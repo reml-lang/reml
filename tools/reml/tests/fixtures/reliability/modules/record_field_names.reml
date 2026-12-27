@@ -1,0 +1,28 @@
+// 欄の名前が標準のレコードと重なっても、書いた名前の欄を読む。
+type Prob = { path: string, message: string }
+fn inner(n: int) -> Result<int, Prob> = if n > 0 then Ok(n) else Err({ path: "p", message: "m" })
+fn gen<T>(x: T, n: int) -> Result<T, Prob> = if n > 0 then Ok(x) else Err({ path: "p", message: "m" })
+fn wrap(n: int) -> Result<int, Prob> = match inner(n) with
+  | .Ok(x) -> Ok(x)
+  | .Err(e) -> Err({ path: "w" + e.path, message: e.message })
+fn gwrap<T>(x: T, n: int) -> Result<T, Prob> = match gen(x, n) with
+  | .Ok(x) -> Ok(x)
+  | .Err(e) -> Err({ path: "w" + e.path, message: e.message })
+fn show(r: Result<int, Prob>) {
+  let _ = match r with
+    | .Ok(x) -> println("{x}")
+    | .Err(e) -> println("{e.path}: {e.message}")
+}
+trait Mk { fn mk(n: int) -> Result<Self, Prob> }
+impl Mk for int { fn mk(n: int) -> Result<Self, Prob> = Err({ path: "p", message: "m" }) }
+fn viaT<T>(n: int) -> Result<T, Prob> where T: Mk = match T.mk(n) with
+  | .Ok(x) -> Ok(x)
+  | .Err(e) -> Err({ path: "w" + e.path, message: e.message })
+fn main() {
+  show(inner(0))
+  show(gen(1, 0))
+  show(wrap(0))
+  show(gwrap(1, 0))
+  show(int.mk(0))
+  show(viaT(0))
+}

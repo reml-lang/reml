@@ -1,0 +1,24 @@
+module triangle
+use package(Scene3d).scene3d as Space
+use package(Draw).draw as Draw
+use package(Game).game as Game
+use std.math.linear.{Quat, Vec3, vec3}
+
+type Control = | Quit
+type Model = { angle: float }
+
+let shape = Space.triangle(vec3(-1, -0.8, 0), vec3(1, -0.8, 0), vec3(0, 1, 0))
+
+fn view(m: Model) -> Space.Scene =
+  Space.scene(
+    camera: Space.look_at(vec3(0, 0, 4)),
+    nodes: [Space.mesh(shape, Space.glow(0xFFB347), turn: Quat.rotate(Vec3.unit_z(), m.angle))])
+
+fn update(m: Model, input: Game.Input<Control>, shown: Game.Display<Model>) -> Model =
+  { angle: m.angle + 0.02 }
+
+fn main() -> int = Game.run("回転する三角形", (480, 320), { angle: 0.0 }, [], update,
+  draw: |canvas, m| {
+    try Space.draw(canvas, view(m))
+    Draw.text(canvas, Draw.point(12, 24), "reml-3d")
+  })

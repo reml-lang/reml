@@ -6,17 +6,22 @@ use super::super::{
 };
 use super::nominal_types::scope_array_length;
 use super::{
-    qualify_source_scheme, qualify_source_type, resolve_source_module_path,
+    embedded, qualify_source_scheme, qualify_source_type, resolve_source_module_path,
     source_callable_import_aliases, source_impl_identity, source_type_decl_name,
     visible_source_names, SourceModuleInput, SourceReexports,
 };
-use crate::parser::ast::{DeclKind, Expr, Ident, TraitDecl, TraitItemKind, UseTree, Visibility};
+use super::super::package_defaults;
+use super::super::trait_defaults::{method_body_call, method_body_name, private_names, uses_any};
+use crate::parser::ast::{
+    DeclKind, Expr, Ident, ImplItem, Module, TraitDecl, TraitItemKind, UseTree, Visibility,
+};
 use crate::span::Span;
 use crate::typeck::trait_artifact::rewrite_trait_array_lengths;
 use crate::typeck::traits::solve::impl_head_intersection;
 use crate::typeck::Scheme;
 use crate::typeck::TypecheckViolation;
 use std::collections::{BTreeMap, HashMap, HashSet};
+use reml_contracts::trait_environment::{package_default_code_name, PackageIdentity};
 use std::sync::Arc;
 
 #[derive(Debug, Default)]
@@ -33,6 +38,7 @@ pub(super) fn scopes(
 ) -> Vec<SourceTraitNames> {
     let mut public = HashMap::new();
     for (source, types) in modules.iter().zip(definition_types) {
+        let private = private_names(source.module);
         for decl in &source.module.decls {
             let DeclKind::Trait(trait_decl) = &decl.kind else {
                 continue;
@@ -45,6 +51,10 @@ pub(super) fn scopes(
             let mut declaration = trait_decl.clone();
             rewrite_trait_array_lengths(&mut declaration, &mut |length| {
                 scope_array_length(source.module_path, length);
+            });
+            // 依存パッケージの実装と、ほかのモジュールの実装は、この宣言から型を読む。
+            embedded::qualify_trait_types(&mut declaration, |name| {
+                types.get(name).filter(|path| embedded::owns(path)).cloned()
             });
             for item in &mut declaration.items {
                 let annotation = match &mut item.kind {
@@ -67,6 +77,20 @@ pub(super) fn scopes(
                             });
                         }
                         Some(type_annotation)
+                    }
+                    TraitItemKind::Function {
+                        signature,
+                        default_body: Some(body),
+                    } if uses_any(body, &private) => {
+                        // 写した本体からは見えない名前を使うので、定義元の関数を呼ぶ。
+                        let method = method_body_name(&trait_decl.name.name, &signature.name.name);
+                        **body = method_body_call(
+                            format!("root.{}.{method}", source.module_path),
+                            trait_decl,
+                            signature,
+                            body.span,
+                        );
+                        None
                     }
                     _ => None,
                 };
@@ -147,6 +171,14 @@ pub(in crate::typeck::driver) fn local_identity(
     module: &str,
     name: &str,
 ) -> TraitIdentity {
+    if embedded::owns(module) {
+        // 内蔵モジュールのトレイトは、どのパッケージで検査しても標準ライブラリの同じ定義になる。
+        return TraitIdentity::resolved_local(
+            PackageIdentity::language().canonical_id(),
+            module,
+            name,
+        );
+    }
     package_id.map_or_else(
         || TraitIdentity::local(module, name),
         |package| TraitIdentity::resolved_local(package, module, name),
@@ -165,6 +197,41 @@ pub(in crate::typeck::driver) struct SourceImplementations {
     locations: HashMap<String, Span>,
 }
 
+/// 公開した固有の関数のうち、値だけで決まらない既定式を持つ引数。
+fn inherent_defaults(module: &Module) -> impl Iterator<Item = (String, usize)> + '_ {
+    module
+        .decls
+        .iter()
+        .filter_map(|decl| match &decl.kind {
+            DeclKind::Impl(implementation) if implementation.trait_ref.is_none() => {
+                Some(implementation)
+            }
+            _ => None,
+        })
+        .flat_map(|implementation| {
+            let target = super::super::normalize_impl_target_for_match(
+                &super::super::canonicalize_impl_generic_label(
+                    &implementation.target.render(),
+                    &implementation.generics,
+                ),
+            );
+            implementation.items.iter().flat_map(move |item| {
+                let function = match item {
+                    ImplItem::Function(function) if function.visibility == Visibility::Public => {
+                        Some(function)
+                    }
+                    _ => None,
+                };
+                let target = target.clone();
+                function.into_iter().flat_map(move |function| {
+                    let name = format!("impl__{target}__{}", function.name.name);
+                    package_defaults::inherent_defaults(function)
+                        .map(move |(slot, ..)| (name.clone(), slot))
+                })
+            })
+        })
+}
+
 impl SourceImplementations {
     pub(in crate::typeck::driver) fn collect(
         source: &SourceModuleInput<'_>,
@@ -176,24 +243,35 @@ impl SourceImplementations {
     ) -> Self {
         let mut result = Self::default();
         let module = source.module_path;
-        let public_types = source
+        // 非公開の型も含める。名前だけで渡すと、他のモジュールの同じ名前の型と重なる。
+        let own_types = source
             .module
             .decls
             .iter()
-            .filter(|decl| decl.visibility == Visibility::Public)
             .filter_map(source_type_decl_name)
             .filter(|name| !name.contains('.'))
             .map(str::to_owned)
             .collect::<HashSet<_>>();
-        let qualify = |value: &mut super::Type| qualify_source_type(value, module, &public_types);
+        let qualify = |value: &mut super::Type| qualify_source_type(value, module, &own_types);
         for (_, _, symbol, binding) in comptime::resolved_trait_defaults(source.module, module, env)
         {
             if let Some(value) = &binding.comptime_value {
                 let mut scheme = binding.scheme.clone();
-                qualify_source_scheme(&mut scheme, module, &public_types);
+                qualify_source_scheme(&mut scheme, module, &own_types);
                 result.bindings.insert(symbol.clone(), scheme);
                 result.default_bindings.insert(symbol.clone());
                 result.comptime_bindings.insert(symbol, value.clone());
+            }
+        }
+        // 固有の関数の既定式も、定義元で検査した関数を呼ぶ。
+        for (name, slot) in inherent_defaults(source.module) {
+            let symbol = package_default_code_name(&name, slot);
+            if let Some(binding) = env.lookup(&symbol) {
+                let mut scheme = binding.scheme.clone();
+                qualify_source_scheme(&mut scheme, module, &own_types);
+                let symbol = format!("root.{module}.{symbol}");
+                result.default_bindings.insert(symbol.clone());
+                result.bindings.insert(symbol, scheme);
             }
         }
         for (id, spec) in local_specs {
@@ -244,7 +322,7 @@ impl SourceImplementations {
                     if let Some(binding) = env.lookup(&method.function_name) {
                         let symbol = format!("root.{module}.{}", method.function_name);
                         let mut scheme = binding.scheme.clone();
-                        qualify_source_scheme(&mut scheme, module, &public_types);
+                        qualify_source_scheme(&mut scheme, module, &own_types);
                         result.bindings.insert(symbol.clone(), scheme);
                         if let Some(value) = &binding.comptime_value {
                             result.comptime_bindings.insert(symbol, value.clone());
@@ -269,6 +347,11 @@ impl SourceImplementations {
             }
         }
         result
+    }
+
+    /// 既定値の展開だけが呼ぶ、このモジュールの関数か。
+    pub(super) fn is_default(&self, symbol: &str) -> bool {
+        self.default_bindings.contains(symbol)
     }
 
     pub(in crate::typeck::driver) fn register_bindings(&self, env: &mut TypeEnv) {

@@ -1,0 +1,201 @@
+module scene3d
+use package(Gltf).gltf as Gltf
+use package(GuiProfile).profile.gui as Low
+use std.math as Math
+use std.math.linear.{Vec3, Mat4, Quat, vec3}
+
+/// 三角形の集まり。`vertices` は位置と法線を6個ずつ、`indices` は頂点の番号を3個ずつ並べる。
+pub type Mesh = { vertices: List<float>, indices: List<int> }
+
+/// 表面。`glow` が 1 なら光の影響を受けず、`color` のまま見える。
+/// `shine` は鏡面反射の強さ、`gloss` は大きいほど反射が小さく鋭くなる。
+pub struct Material { color: int, glow: float, shine: float, gloss: float }
+
+/// 視点。`fov` は縦の画角で、横は窓の縦横比から決まる。
+pub struct Camera { eye: Vec3, target: Vec3, up: Vec3, fov: float, near: float, far: float }
+
+pub type Part =
+  | Model(Mesh, Material)
+  | Lamp(int, float)      // 全方向の光。色と強さ
+  | Sun(Vec3, int, float) // 平行光。進む向き、色、強さ
+  | Empty
+
+/// 場面の要素。`transform` は子にも及ぶ。
+pub type Node = { part: Part, transform: Mat4, children: List<Node> }
+
+pub type Scene = { camera: Camera, nodes: List<Node>, background: int, ambient: float }
+
+// 形
+
+fn flat(points: List<Vec3>, normal: Vec3) -> List<float> =
+  [for p in points -> for n in [p.x, p.y, p.z, normal.x, normal.y, normal.z] -> n]
+
+/// 3点を結ぶ三角形。
+pub fn triangle(a: Vec3, b: Vec3, c: Vec3) -> Mesh =
+  { vertices: flat([a, b, c], (b - a).cross(c - a).normalized), indices: [0, 1, 2] }
+
+/// 原点を中心に、上を向いた長方形。
+pub fn plane(width: float, depth: float) -> Mesh {
+  let (x, z) = (width / 2.0, depth / 2.0)
+  {
+    vertices: flat([vec3(-x, 0, z), vec3(x, 0, z), vec3(x, 0, -z), vec3(-x, 0, -z)], Vec3.unit_y()),
+    indices: [0, 1, 2, 0, 2, 3],
+  }
+}
+
+/// 1辺が `size` の立方体。
+pub fn cube(size: float) -> Mesh {
+  let h = size / 2.0
+  let faces = [
+    (vec3(1, 0, 0), vec3(0, 1, 0)), (vec3(-1, 0, 0), vec3(0, 1, 0)),
+    (vec3(0, 1, 0), vec3(0, 0, 1)), (vec3(0, -1, 0), vec3(0, 0, 1)),
+    (vec3(0, 0, 1), vec3(0, 1, 0)), (vec3(0, 0, -1), vec3(0, 1, 0)),
+  ]
+  {
+    vertices: [for (n, up) in faces -> for value in square(n * h, up * h, n) -> value],
+    indices: [for face in 0..6 -> for corner in [0, 1, 2, 0, 2, 3] -> face * 4 + corner],
+  }
+}
+
+fn square(center: Vec3, up: Vec3, normal: Vec3) -> List<float> {
+  let side = up.cross(normal)
+  flat([center - side - up, center + side - up, center + side + up, center - side + up], normal)
+}
+
+/// 格子を曲げた面。`at` に 0〜1 の位置を2つ渡し、点と法線を受け取る。
+fn surface(columns: int, rows: int, at: (float, float) -> (Vec3, Vec3)) -> Mesh = {
+  vertices: flatten([for i in 0..columns + 1 -> for j in 0..rows + 1 ->
+    at(i as float / columns as float, j as float / rows as float)]),
+  indices: [for i in 0..columns -> for j in 0..rows -> for corner in [0, 1, 3, 0, 3, 2] ->
+    (i + corner / 2) * (rows + 1) + j + corner % 2],
+}
+
+fn flatten(points: List<(Vec3, Vec3)>) -> List<float> =
+  [for (p, n) in points -> for value in [p.x, p.y, p.z, n.x, n.y, n.z] -> value]
+
+/// 原点を中心にした球。
+pub fn sphere(radius: float, segments: int = 32, rings: int = 16) -> Mesh =
+  surface(segments, rings) <| |u, v| {
+    let (around, down) = (u * Math.TAU, v * Math.PI)
+    let n = vec3(Math.sin(down) * Math.cos(around), Math.cos(down), -Math.sin(down) * Math.sin(around))
+    (n * radius, n)
+  }
+
+/// 水平に置いた輪。`major` は輪の半径、`minor` は太さの半径。
+pub fn torus(major: float, minor: float, segments: int = 64, sides: int = 28) -> Mesh =
+  surface(segments, sides) <| |u, v| {
+    let (around, turn) = (u * Math.TAU, -v * Math.TAU)
+    let out = vec3(Math.cos(around), 0, -Math.sin(around))
+    let n = out * Math.cos(turn) + Vec3.unit_y() * Math.sin(turn)
+    (out * major + n * minor, n)
+  }
+
+// 表面
+
+/// 光を受ける表面。
+pub fn paint(color: int, shine: float = 0.0, gloss: float = 32.0) -> Material =
+  Material { color, glow: 0, shine, gloss }
+
+/// 光の影響を受けない単色。
+pub fn glow(color: int) -> Material = Material { color, glow: 1, shine: 0, gloss: 1 }
+
+// 場面
+
+/// 大きさを変え、回してから、`at` へ動かす変換。
+pub fn place(at: Vec3 = Vec3.zero(), turn: Quat = Quat.identity(), size: float = 1.0) -> Mat4 =
+  Mat4.translate(at) * turn.mat4 * Mat4.scale(vec3(size, size, size))
+
+pub fn mesh(shape: Mesh, material: Material, at: Vec3 = Vec3.zero(), turn: Quat = Quat.identity(),
+    size: float = 1.0, children: List<Node> = []) -> Node =
+  { part: .Model(shape, material), transform: place(at, turn, size), children }
+
+pub fn group(children: List<Node>, at: Vec3 = Vec3.zero(), turn: Quat = Quat.identity(),
+    size: float = 1.0) -> Node =
+  { part: .Empty, transform: place(at, turn, size), children }
+
+/// 全方向の光。明るさは距離の2乗に反比例する。
+pub fn lamp(at: Vec3, power: float, color: int = 0xFFFFFF) -> Node =
+  { part: .Lamp(color, power), transform: Mat4.translate(at), children: [] }
+
+/// 遠くから一方向に進む光。
+pub fn sun(toward: Vec3, power: float = 1.0, color: int = 0xFFFFFF) -> Node =
+  { part: .Sun(toward, color, power), transform: Mat4.identity(), children: [] }
+
+pub fn look_at(eye: Vec3, target: Vec3 = Vec3.zero(), fov: float = 0.9) -> Camera =
+  Camera { eye, target, up: Vec3.unit_y(), fov, near: 0.1, far: 1000 }
+
+pub fn scene(camera: Camera, nodes: List<Node>, background: int = 0x101018, ambient: float = 0.05) -> Scene =
+  { camera, nodes, background, ambient }
+
+// 読み込み
+
+/// glTF 2.0 の静的なメッシュと基本色を、1つのノードにまとめる。
+/// `.glb` と、データを中に含む `.gltf` を受け取る。画像、骨格、動きは読まない。
+pub fn model(data: bytes, at: Vec3 = Vec3.zero(), turn: Quat = Quat.identity(),
+    size: float = 1.0) -> Result<Node, DecodeError> {
+  let pieces = try Gltf.read(data)
+  Ok(group([
+    for p in pieces -> {
+      part: .Model({ vertices: p.vertices, indices: p.indices }, if p.unlit then glow(p.color) else paint(p.color)),
+      transform: p.transform, children: [],
+    },
+  ], at, turn, size))
+}
+
+// 描画
+
+fn channel(color: int, unit: int) -> float = ((color / unit) % 256) as float / 255.0
+fn rgb(color: int) -> List<float> = [channel(color, 65536), channel(color, 256), channel(color, 1)]
+
+/// 光の計算は線形の値で行うので、sRGB から戻して強さを掛ける。
+fn light(at: Vec3, color: int, power: float, kind: float) -> List<float> {
+  let tint = [for c in rgb(color) -> (if c <= 0.04045 then c / 12.92 else ((c + 0.055) / 1.055) ** 2.4) * power]
+  [at.x, at.y, at.z, for c in tint -> c, kind]
+}
+
+fn lights(nodes: List<Node>, parent: Mat4) -> List<float> = [
+  for node in nodes -> for value in {
+    let here = parent * node.transform
+    [for n in shining(node.part, here) -> n, for n in lights(node.children, here) -> n]
+  } -> value,
+]
+
+fn shining(part: Part, here: Mat4) -> List<float> =
+  match part with
+  | .Lamp(color, power) -> light(here.transform_point(Vec3.zero()), color, power, 1.0)
+  | .Sun(toward, color, power) -> light(-here.transform_direction(toward), color, power, 0.0)
+  | _ -> []
+
+fn models(nodes: List<Node>, parent: Mat4) -> List<PaintMesh> = [
+  for node in nodes -> for item in {
+    let here = parent * node.transform
+    [for model in instance(node.part, here) -> model, for child in models(node.children, here) -> child]
+  } -> item,
+]
+
+fn instance(part: Part, here: Mat4) -> List<PaintMesh> =
+  match part with
+  | .Model(shape, m) -> [{
+      vertices: shape.vertices, indices: shape.indices,
+      instances: [
+        for y in 0..3 -> for x in 0..4 -> here.rows[y][x],
+        for c in rgb(m.color) -> c,
+        m.glow, m.shine, m.gloss,
+      ],
+    }]
+  | _ -> []
+
+/// 描画先全体に場面を描く。文字や図形は、この後に描くと手前に重なる。
+/// 光は8個まで。GPU で描く窓が必要。
+pub fn draw(canvas: &write Canvas, view: Scene) -> Result<(), GuiError> !{gui, write} {
+  let camera = view.camera
+  let matrix = Mat4.look_at(camera.eye, camera.target, camera.up)
+  let item: PaintScene = {
+    view: [for row in matrix.rows -> for n in row -> n],
+    fov_y: camera.fov, near: camera.near, far: camera.far,
+    ambient: view.ambient, background: view.background,
+    lights: lights(view.nodes, Mat4.identity()),
+    meshes: models(view.nodes, Mat4.identity()),
+  }
+  Low.paint_scene(canvas, item)
+}

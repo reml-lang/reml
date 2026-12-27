@@ -194,12 +194,31 @@ pub extern "C" fn reml_std_collections_list_get_export(
     let Ok(index) = usize::try_from(index) else {
         return std::ptr::null_mut();
     };
-    let values = unsafe { runtime_collect_ptr_list(list) };
-    let Some(&value) = values.get(index) else {
+    let Some(value) = (unsafe { borrowed_list_item(list, index) }) else {
         return std::ptr::null_mut();
     };
     unsafe { inc_ref(value) };
     value
+}
+
+/// Reads the item at `index` without visiting the items after it.
+unsafe fn borrowed_list_item(list: *mut c_void, index: usize) -> Option<*mut c_void> {
+    if list.is_null() {
+        return None;
+    }
+    if unsafe { reml_get_type_tag(list) } == REML_TAG_ARRAY {
+        let array = unsafe { &*list.cast::<RemlArray>() };
+        let len = usize::try_from(array.len).unwrap_or(0);
+        return (index < len && !array.items.is_null()).then(|| unsafe { *array.items.add(index) });
+    }
+    let mut node = list.cast::<crate::parse::ffi::reml_list_node_t>();
+    for _ in 0..index {
+        if node.is_null() {
+            return None;
+        }
+        node = unsafe { (*node).tail };
+    }
+    (!node.is_null()).then(|| unsafe { (*node).head })
 }
 
 /// Canonical type-erased generic ABI for `List.sort_by`.
@@ -673,6 +692,30 @@ unsafe fn collect_list_borrows(
 #[cfg(test)]
 mod native_list_bridge_boundary_tests {
     use super::*;
+
+    #[test]
+    fn get_reads_lists_and_arrays_and_rejects_positions_outside_them() {
+        unsafe {
+            let mut items = [reml_box_i64(7), reml_box_i64(8), reml_box_i64(9)];
+            let list = runtime_build_ptr_list_payload(&items);
+            let array = crate::reml_array_from(3, items.as_mut_ptr());
+            for item in items {
+                dec_ref(item);
+            }
+            for source in [list, array] {
+                for (index, item) in items.into_iter().enumerate() {
+                    let found = reml_std_collections_list_get_export(source, index as i64);
+                    assert_eq!(found, item);
+                    dec_ref(found);
+                }
+                for index in [-1, 3, i64::MAX] {
+                    assert!(reml_std_collections_list_get_export(source, index).is_null());
+                }
+                dec_ref(source);
+            }
+            assert!(reml_std_collections_list_get_export(std::ptr::null_mut(), 0).is_null());
+        }
+    }
 
     #[test]
     fn incomplete_sample_leaves_borrowed_list_and_its_elements_usable() {

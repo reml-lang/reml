@@ -1,0 +1,514 @@
+//! Reml で書いた標準モジュールを、導入したソースに加えて検査する。
+//!
+//! 契約データから作る標準 API と違い、利用者のソースと同じ仕組みで型検査とリンクを行う。
+
+use super::super::{package::{rewrite_annotation, rewrite_declaration_types}, register_scoped_type_decls};
+use super::{SourceModuleInput, TypeEnv, TypecheckConfig, TypecheckDriver, TypecheckReport};
+use crate::parser::{
+    ast::{
+        DeclKind, FunctionSignature, Ident, ImplDecl, ImplItem, Module, ModulePath, Param,
+        RelativeHead, TraitDecl, TraitItemKind, TypeAnnot, UseDecl, UseItem, UseTree, Visibility,
+    },
+    ParserDriver,
+};
+use crate::span::Span;
+use reml_contracts::trait_environment::{
+    PackageIdentity, TraitEnvironmentArtifact, TypeConstructorIdentity,
+};
+use std::{collections::HashSet, sync::OnceLock};
+
+/// 契約データではなく Reml のソースを持つ標準モジュール。
+struct EmbeddedModule {
+    path: &'static str,
+    source: &'static str,
+    parsed: OnceLock<Module>,
+}
+
+static MODULES: [EmbeddedModule; 2] = [
+    EmbeddedModule {
+        path: "std.math.linear",
+        source: include_str!("../../../../../../libraries/std/math/linear.reml"),
+        parsed: OnceLock::new(),
+    },
+    EmbeddedModule {
+        path: "std.encode.data",
+        source: include_str!("../../../../../../libraries/std/encode/data.reml"),
+        parsed: OnceLock::new(),
+    },
+];
+
+impl EmbeddedModule {
+    fn module(&self) -> &Module {
+        self.parsed.get_or_init(|| {
+            let parsed = ParserDriver::parse(self.source);
+            assert!(
+                parsed.diagnostics.is_empty(),
+                "{}: {:?}",
+                self.path,
+                parsed.diagnostics
+            );
+            parsed.value.expect("内蔵モジュールの構文木")
+        })
+    }
+
+    /// `name` がこのモジュール自身か、その項目を指すか調べる。
+    fn owns(&self, name: &str) -> bool {
+        name.strip_prefix(self.path)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
+    }
+
+    /// `module` がこのモジュールの構文木そのものか調べる。まだ解析していなければ、解析せずに答える。
+    fn is(&self, module: &Module) -> bool {
+        self.parsed
+            .get()
+            .is_some_and(|own| std::ptr::eq(own, module))
+    }
+
+    /// ソースには書けない別名で、このモジュールを導入する。
+    fn hidden_use(&self) -> UseDecl {
+        let span = Span::new(0, 0);
+        let ident = |name: &str| Ident {
+            name: name.to_owned(),
+            span,
+        };
+        let mut path = ModulePath::Relative {
+            head: RelativeHead::PlainIdent(ident("std")),
+            segments: self.path.split('.').skip(1).map(ident).collect(),
+        };
+        root_in_package(&mut path);
+        UseDecl {
+            is_pub: false,
+            tree: UseTree::Path {
+                path,
+                alias: Some(ident(&format!("$embedded${}", self.path))),
+            },
+            span,
+        }
+    }
+
+    fn input(&'static self) -> SourceModuleInput<'static> {
+        SourceModuleInput {
+            module_path: self.path,
+            module: self.module(),
+            source: Some(self.source),
+        }
+    }
+}
+
+/// `name` が内蔵モジュール自身か、その項目を指すか調べる。
+pub(in crate::typeck) fn owns(name: &str) -> bool {
+    MODULES.iter().any(|module| module.owns(name))
+}
+
+/// 実装の識別子 `std.math.linear::Add<...>` が、内蔵モジュールの実装か調べる。
+pub(in crate::typeck) fn owns_implementation(identity: &str) -> bool {
+    identity
+        .split_once("::")
+        .is_some_and(|(path, _)| owns(path))
+}
+
+/// 成果物の型の同一性が内蔵モジュールの型なら、どのパッケージでも共通の型名を返す。
+pub(in crate::typeck) fn type_path(identity: &TypeConstructorIdentity) -> Option<String> {
+    (identity.definition_package == PackageIdentity::language() && owns(&identity.module_path))
+        .then(|| format!("{}.{}", identity.module_path, identity.declaration_name))
+}
+
+/// 内蔵モジュールが公開する型の名前を、モジュール名を付けて返す。
+pub(in crate::typeck) fn type_paths() -> impl Iterator<Item = String> {
+    MODULES.iter().flat_map(|module| {
+        module
+            .module()
+            .decls
+            .iter()
+            .filter(|declaration| declaration.visibility == Visibility::Public)
+            .filter_map(|declaration| match &declaration.kind {
+                DeclKind::Type { decl } => Some(&decl.name.name),
+                DeclKind::Struct(decl) => Some(&decl.name.name),
+                DeclKind::Enum(decl) => Some(&decl.name.name),
+                _ => None,
+            })
+            .map(|name| format!("{}.{name}", module.path))
+    })
+}
+
+/// トレイトのメソッドの引数と戻り値に書いた型名を、`resolve` が返す名前にする。
+pub(in crate::typeck) fn qualify_trait_types(
+    declaration: &mut TraitDecl,
+    resolve: impl Fn(&str) -> Option<String>,
+) {
+    for item in &mut declaration.items {
+        if let TraitItemKind::Function { signature, .. } = &mut item.kind {
+            qualify_signature(signature, &declaration.generics, &resolve);
+        }
+    }
+}
+
+/// 実装のメソッドの引数と戻り値に書いた型名を、`resolve` が返す名前にする。
+pub(in crate::typeck) fn qualify_impl_types(
+    declaration: &mut ImplDecl,
+    resolve: impl Fn(&str) -> Option<String>,
+) {
+    for item in &mut declaration.items {
+        match item {
+            ImplItem::Function(function) => qualify_types(
+                &mut function.params,
+                &mut function.ret_type,
+                declaration.generics.iter().chain(&function.generics),
+                &resolve,
+            ),
+            ImplItem::Decl(item) => {
+                if let DeclKind::Fn { signature } = &mut item.kind {
+                    qualify_signature(signature, &declaration.generics, &resolve);
+                }
+            }
+        }
+    }
+}
+
+fn qualify_signature(
+    signature: &mut FunctionSignature,
+    owner: &[Ident],
+    resolve: &impl Fn(&str) -> Option<String>,
+) {
+    qualify_types(
+        &mut signature.params,
+        &mut signature.ret_type,
+        owner.iter().chain(&signature.generics),
+        resolve,
+    );
+}
+
+fn qualify_types<'a>(
+    params: &mut [Param],
+    ret_type: &mut Option<TypeAnnot>,
+    generics: impl Iterator<Item = &'a Ident>,
+    resolve: &impl Fn(&str) -> Option<String>,
+) {
+    let generics = generics
+        .map(|name| name.name.as_str())
+        .collect::<HashSet<_>>();
+    let annotations = params
+        .iter_mut()
+        .filter_map(|parameter| parameter.type_annotation.as_mut())
+        .chain(ret_type);
+    for annotation in annotations {
+        rewrite_annotation(annotation, &mut |name| {
+            if !generics.contains(name.name.as_str()) {
+                if let Some(canonical) = resolve(&name.name) {
+                    name.name = canonical;
+                }
+            }
+        });
+    }
+}
+
+/// 内蔵モジュールの型を、モジュール名を付けた名前で登録する。
+/// 利用側の名前を入れない環境で、依存パッケージの公開した値の型を読むために使う。
+pub(in crate::typeck::driver) fn register_types(env: &mut TypeEnv) {
+    let paths = type_paths().collect::<HashSet<_>>();
+    for module in &MODULES {
+        let qualify = |name: &str| {
+            let path = format!("{}.{name}", module.path);
+            paths.contains(&path).then_some(path)
+        };
+        let declarations = module
+            .module()
+            .decls
+            .iter()
+            .filter_map(|declaration| {
+                let mut declaration = declaration.clone();
+                rewrite_declaration_types(&mut declaration, qualify);
+                let name = match &mut declaration.kind {
+                    DeclKind::Type { decl } => &mut decl.name.name,
+                    DeclKind::Struct(decl) => &mut decl.name.name,
+                    DeclKind::Enum(decl) => &mut decl.name.name,
+                    _ => return None,
+                };
+                *name = qualify(name)?;
+                Some(declaration)
+            })
+            .collect::<Vec<_>>();
+        register_scoped_type_decls(&declarations, env);
+    }
+}
+
+/// 依存パッケージの公開面に内蔵モジュールの型が現れるか調べる。
+/// 現れるときは、利用側が `use` を書かなくても、同じ型を使えるようにする。
+pub fn artifacts_use_embedded_modules(artifacts: &[TraitEnvironmentArtifact]) -> bool {
+    artifacts.iter().any(appears_in)
+}
+
+fn appears_in(artifact: &TraitEnvironmentArtifact) -> bool {
+    let texts = artifact
+        .public_functions
+        .iter()
+        .map(|function| function.signature.as_str())
+        .chain(
+            artifact
+                .type_declarations
+                .iter()
+                .map(|declaration| declaration.declaration.as_str()),
+        )
+        .chain(
+            artifact
+                .public_type_aliases
+                .iter()
+                .map(|alias| alias.definition_module_path.as_str()),
+        );
+    let mut texts = texts.collect::<Vec<_>>();
+    let contracts = [
+        serde_json::to_string(&artifact.public_values),
+        serde_json::to_string(&artifact.traits),
+        serde_json::to_string(&artifact.impls),
+    ];
+    texts.extend(contracts.iter().flatten().map(String::as_str));
+    MODULES
+        .iter()
+        .any(|module| texts.iter().any(|text| text.contains(module.path)))
+}
+
+/// 内蔵モジュールの構文木か調べる。利用者のソースに依存しないため、検査は1回で足りる。
+pub(super) fn is_embedded(module: &Module) -> bool {
+    MODULES.iter().any(|embedded| embedded.is(module))
+}
+
+/// `module` が内蔵モジュールを導入しているか調べる。
+pub fn uses_embedded_module(module: &Module) -> bool {
+    uses_name(module, owns)
+}
+
+fn uses_name(module: &Module, matches: impl Fn(&str) -> bool) -> bool {
+    module.uses.iter().any(|declaration| {
+        let mut found = false;
+        visit(&declaration.tree, &mut |path| found |= matches(path));
+        found
+    })
+}
+
+/// 導入された内蔵モジュールをソースの集合に加え、その `use` を集合の中への参照にする。
+/// 導入がなく、依存パッケージの公開面にも現れなければ `None`。
+pub(super) struct ExpandedSources<'a> {
+    names: Vec<&'a str>,
+    texts: Vec<Option<&'a str>>,
+    modules: Vec<std::borrow::Cow<'a, Module>>,
+}
+
+impl<'a> ExpandedSources<'a> {
+    pub(super) fn new(
+        sources: &[SourceModuleInput<'a>],
+        required_by_dependencies: bool,
+    ) -> Option<Self> {
+        let mut expanded = Self {
+            names: Vec::new(),
+            texts: Vec::new(),
+            modules: Vec::new(),
+        };
+        let used = MODULES
+            .iter()
+            .filter(|module| {
+                // 既に加えた集合を、もう一度広げない。
+                !sources.iter().any(|source| module.is(source.module))
+                    && (required_by_dependencies
+                        || sources
+                            .iter()
+                            .any(|source| uses_name(source.module, |name| module.owns(name))))
+            })
+            .collect::<Vec<_>>();
+        if used.is_empty() {
+            return None;
+        }
+        for source in sources {
+            expanded.names.push(source.module_path);
+            expanded.texts.push(source.source);
+            expanded
+                .modules
+                .push(if uses_embedded_module(source.module) {
+                    std::borrow::Cow::Owned(Module {
+                        uses: source.module.uses.iter().flat_map(link_use).collect(),
+                        ..source.module.clone()
+                    })
+                } else if required_by_dependencies {
+                    // 依存から受け取った値のメソッドも使えるよう、名前を加えずに導入だけを補う。
+                    let mut module = source.module.clone();
+                    module
+                        .uses
+                        .extend(used.iter().map(|module| module.hidden_use()));
+                    std::borrow::Cow::Owned(module)
+                } else {
+                    std::borrow::Cow::Borrowed(source.module)
+                });
+        }
+        for module in used {
+            let input = module.input();
+            expanded.names.push(input.module_path);
+            expanded.texts.push(input.source);
+            expanded
+                .modules
+                .push(std::borrow::Cow::Borrowed(input.module));
+        }
+        Some(expanded)
+    }
+
+    pub(super) fn inputs(&self) -> Vec<SourceModuleInput<'_>> {
+        self.names
+            .iter()
+            .zip(&self.texts)
+            .zip(&self.modules)
+            .map(|((module_path, source), module)| SourceModuleInput {
+                module_path,
+                module: module.as_ref(),
+                source: *source,
+            })
+            .collect()
+    }
+}
+
+impl TypecheckDriver {
+    /// 内蔵モジュールを導入した単独のソースを、ソースの集合として検査する。
+    pub(in crate::typeck::driver) fn infer_with_embedded_modules(
+        module: &Module,
+        config: &TypecheckConfig,
+    ) -> Option<TypecheckReport> {
+        if !uses_embedded_module(module) {
+            return None;
+        }
+        let path = module
+            .header
+            .as_ref()
+            .map(|header| header.path.render().trim_start_matches("::").to_owned())
+            .filter(|path| !path.is_empty())
+            .unwrap_or_else(|| "main".into());
+        let sources = [SourceModuleInput {
+            module_path: &path,
+            module,
+            source: None,
+        }];
+        Some(
+            Self::infer_source_modules(&sources, 0, config).unwrap_or_else(|error| {
+                let mut report = TypecheckReport::default();
+                report.status = super::TypecheckStatus::Failed;
+                report.violations.push(super::TypecheckViolation::property(
+                    module.uses[0].span,
+                    "language.module.source_set_rejected",
+                    error.to_string(),
+                ));
+                report
+            }),
+        )
+    }
+}
+
+fn visit(tree: &UseTree, action: &mut impl FnMut(&str)) {
+    fn items(owner: &str, group: &[UseItem], action: &mut impl FnMut(&str)) {
+        for item in group {
+            let Some(name) = &item.name else { continue };
+            let path = format!("{owner}.{}", name.name);
+            action(&path);
+            items(&path, &item.nested, action);
+        }
+    }
+    let path = match tree {
+        UseTree::Path { path, .. }
+        | UseTree::Item { path, .. }
+        | UseTree::Brace { path, .. }
+        | UseTree::StaticItems { path, .. } => path,
+    };
+    let owner = path.render();
+    action(&owner);
+    if let UseTree::Brace { items: group, .. } | UseTree::StaticItems { items: group, .. } = tree {
+        items(&owner, group, action);
+    }
+}
+
+/// 内蔵モジュールへの `use` を `package` からの参照にする。
+/// `use std.math.{linear, abs}` のように混ざった導入は、契約データの項目と分ける。
+fn link_use(declaration: &UseDecl) -> Vec<UseDecl> {
+    let link = |tree| UseDecl {
+        tree,
+        ..declaration.clone()
+    };
+    let path = match &declaration.tree {
+        UseTree::Path { path, .. }
+        | UseTree::Item { path, .. }
+        | UseTree::Brace { path, .. }
+        | UseTree::StaticItems { path, .. } => path,
+    };
+    if owns(&path.render()) {
+        let mut tree = declaration.tree.clone();
+        match &mut tree {
+            UseTree::Path { path, .. }
+            | UseTree::Item { path, .. }
+            | UseTree::Brace { path, .. }
+            | UseTree::StaticItems { path, .. } => root_in_package(path),
+        }
+        return vec![link(tree)];
+    }
+    let UseTree::Brace { path, items } = &declaration.tree else {
+        return vec![declaration.clone()];
+    };
+    let mut embedded = Vec::new();
+    let rest = split_items(path, items, &mut embedded);
+    let mut result = embedded.into_iter().map(link).collect::<Vec<_>>();
+    if !rest.is_empty() {
+        result.push(link(UseTree::Brace {
+            path: path.clone(),
+            items: rest,
+        }));
+    }
+    result
+}
+
+/// 内蔵モジュールを指す項目を `embedded` へ移し、残りの項目を返す。
+fn split_items(owner: &ModulePath, items: &[UseItem], embedded: &mut Vec<UseTree>) -> Vec<UseItem> {
+    items
+        .iter()
+        .filter_map(|item| {
+            let Some(name) = &item.name else {
+                return Some(item.clone());
+            };
+            let mut path = owner.clone();
+            match &mut path {
+                ModulePath::Root { segments } | ModulePath::Relative { segments, .. } => {
+                    segments.push(name.clone());
+                }
+            }
+            if owns(&path.render()) {
+                root_in_package(&mut path);
+                embedded.push(if item.nested.is_empty() {
+                    UseTree::Path {
+                        path,
+                        alias: item.alias.clone(),
+                    }
+                } else {
+                    UseTree::Brace {
+                        path,
+                        items: item.nested.clone(),
+                    }
+                });
+                return None;
+            }
+            if item.nested.is_empty() {
+                return Some(item.clone());
+            }
+            let nested = split_items(&path, &item.nested, embedded);
+            (!nested.is_empty()).then(|| UseItem {
+                nested,
+                ..item.clone()
+            })
+        })
+        .collect()
+}
+
+/// `std.math.linear` を `package.std.math.linear` にする。
+fn root_in_package(path: &mut ModulePath) {
+    if let ModulePath::Relative {
+        head: RelativeHead::PlainIdent(head),
+        segments,
+    } = path
+    {
+        if head.name == "std" {
+            segments.insert(0, head.clone());
+            head.name = "package".into();
+        }
+    }
+}

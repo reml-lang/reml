@@ -4,7 +4,8 @@ use super::{
     range_to_span, CutParserExt, Expr, FixityKind, IntBase, Literal, LiteralKind, StringKind,
     TokenKind,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 pub(super) fn decode_unicode_escape(hex: &str) -> Option<char> {

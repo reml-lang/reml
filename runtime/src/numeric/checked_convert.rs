@@ -3,9 +3,10 @@
 use std::ffi::c_void;
 
 use reml_analysis_model::fixed_integer_semantics::{
-    div_ceil, evaluate_in_range, evaluate_with_count, modular_mul, modular_pow, ArithmeticError,
-    FixedIntegerOperator, FixedIntegerType, IntegerCountOperation,
+    div_ceil, evaluate_in_range, evaluate_with_count, integer_pow, modular_mul, modular_pow,
+    ArithmeticError, FixedIntegerOperator, FixedIntegerType, IntegerCountOperation,
 };
+use reml_contracts::float_math::RoundingMode;
 
 #[export_name = "reml_std_math_modular_mul_u64_v1"]
 pub extern "C" fn modular_mul_u64(left: u64, right: u64, modulus: u64) -> u64 {
@@ -180,6 +181,18 @@ fn fits_signed_pointer_width(value: i64) -> bool {
 
 unsafe fn domain_error(tag: i32) -> *mut c_void {
     reml_result_err_payload(reml_adt_new(tag, std::ptr::null_mut()))
+}
+
+fn domain_result(result: Result<f64, reml_contracts::float_math::DomainError>) -> *mut c_void {
+    use reml_contracts::float_math::DomainError;
+    unsafe {
+        match result {
+            Ok(value) => ok_float(value),
+            Err(DomainError::NonPositiveValue) => domain_error(DOMAIN_NON_POSITIVE_VALUE),
+            Err(DomainError::InvalidBase) => domain_error(DOMAIN_INVALID_BASE),
+            Err(DomainError::NonFinite) => domain_error(DOMAIN_NON_FINITE),
+        }
+    }
 }
 
 #[export_name = "reml_std_math_abs_i64_v1"]
@@ -385,40 +398,19 @@ pub extern "C" fn try_from_f64(value: f64, target: i32) -> *mut c_void {
     }
 }
 
-fn nearest_even(value: f64) -> f64 {
-    let floor = value.floor();
-    let fraction = value - floor;
-    if fraction < 0.5 {
-        floor
-    } else if fraction > 0.5 {
-        floor + 1.0
-    } else if floor % 2.0 == 0.0 {
-        floor
-    } else {
-        floor + 1.0
-    }
-}
-
 #[export_name = "reml_std_math_round_into_f64_v1"]
 pub extern "C" fn round_into_f64(value: f64, mode: *mut c_void, target: i32) -> *mut c_void {
     if !value.is_finite() {
         return unsafe { conversion_error(ERROR_NON_FINITE) };
     }
-    let rounded = unsafe {
-        if reml_is_ctor_tag(mode, 0) {
-            nearest_even(value)
-        } else if reml_is_ctor_tag(mode, 1) {
-            value.round()
-        } else if reml_is_ctor_tag(mode, 2) {
-            value.trunc()
-        } else if reml_is_ctor_tag(mode, 3) {
-            value.floor()
-        } else if reml_is_ctor_tag(mode, 4) {
-            value.ceil()
-        } else {
-            return conversion_error(ERROR_OUT_OF_RANGE);
-        }
+    let mode = RoundingMode::ALL
+        .into_iter()
+        .zip(0..)
+        .find(|&(_, tag)| unsafe { reml_is_ctor_tag(mode, tag) });
+    let Some((mode, _)) = mode else {
+        return unsafe { conversion_error(ERROR_OUT_OF_RANGE) };
     };
+    let rounded = mode.round(value);
     try_from_f64(rounded, target)
 }
 
@@ -429,22 +421,12 @@ pub extern "C" fn cos_f64(value: f64) -> f64 {
 
 #[export_name = "reml_std_math_exp_f64_v1"]
 pub extern "C" fn exp_f64(value: f64) -> f64 {
-    value.exp()
+    reml_contracts::float_math::exp(value)
 }
 
 #[export_name = "reml_std_math_log_f64_v1"]
 pub extern "C" fn log_f64(value: f64, base: f64) -> *mut c_void {
-    unsafe {
-        if value.is_nan() || !base.is_finite() {
-            domain_error(DOMAIN_NON_FINITE)
-        } else if value <= 0.0 {
-            domain_error(DOMAIN_NON_POSITIVE_VALUE)
-        } else if base <= 0.0 || base == 1.0 {
-            domain_error(DOMAIN_INVALID_BASE)
-        } else {
-            ok_float(value.log(base))
-        }
-    }
+    domain_result(reml_contracts::float_math::checked_log(value, base))
 }
 
 macro_rules! ordered_integer_operation {
@@ -484,22 +466,25 @@ pub extern "C" fn min_f64(left: f64, right: f64) -> f64 {
 
 #[export_name = "reml_std_math_pow_i64_v1"]
 pub extern "C" fn pow_i64(base: i64, exponent: i64) -> i64 {
-    let exponent =
-        u32::try_from(exponent).expect("std.math.pow: integer exponent must be in 0..=u32::MAX");
-    base.checked_pow(exponent)
-        .expect("std.math.pow: signed integer overflow")
+    let ty = FixedIntegerType {
+        bits: 64,
+        signed: true,
+    };
+    checked_integer_or_panic(integer_pow(ty, base.into(), exponent.into())) as i64
 }
 
 #[export_name = "reml_std_math_pow_u64_v1"]
 pub extern "C" fn pow_u64(base: u64, exponent: u64) -> u64 {
-    let exponent = u32::try_from(exponent).expect("std.math.pow: integer exponent must fit u32");
-    base.checked_pow(exponent)
-        .expect("std.math.pow: unsigned integer overflow")
+    let ty = FixedIntegerType {
+        bits: 64,
+        signed: false,
+    };
+    checked_integer_or_panic(integer_pow(ty, base.into(), exponent.into())) as u64
 }
 
 #[export_name = "reml_std_math_pow_f64_v1"]
 pub extern "C" fn pow_f64(base: f64, exponent: f64) -> f64 {
-    base.powf(exponent)
+    reml_contracts::float_math::pow(base, exponent)
 }
 
 macro_rules! saturating_integer_operation {
@@ -554,19 +539,12 @@ pub extern "C" fn sin_f64(value: f64) -> f64 {
 
 #[export_name = "reml_std_math_sqrt_f64_v1"]
 pub extern "C" fn sqrt_f64(value: f64) -> *mut c_void {
-    use reml_contracts::float_math::{checked_sqrt, SqrtError};
-    unsafe {
-        match checked_sqrt(value) {
-            Ok(root) => ok_float(root),
-            Err(SqrtError::NonPositiveValue) => domain_error(DOMAIN_NON_POSITIVE_VALUE),
-            Err(SqrtError::NonFinite) => domain_error(DOMAIN_NON_FINITE),
-        }
-    }
+    domain_result(reml_contracts::float_math::checked_sqrt(value))
 }
 
 #[export_name = "reml_std_math_tan_f64_v1"]
 pub extern "C" fn tan_f64(value: f64) -> f64 {
-    value.tan()
+    reml_contracts::float_math::tan(value)
 }
 
 #[export_name = "reml_std_math_wrapping_add_i64_v1"]

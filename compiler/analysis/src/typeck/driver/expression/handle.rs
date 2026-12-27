@@ -127,7 +127,7 @@ fn infer_operation(
         let annotated_ty = param
             .type_annotation
             .as_ref()
-            .and_then(|annot| type_from_annotation(annot, None, state.env, state.violations));
+            .and_then(|annot| type_from_annotation(annot, state.context.type_generics, state.env, state.violations));
         let ty = annotated_ty
             .clone()
             .or_else(|| declared_ty.clone())

@@ -743,6 +743,42 @@ impl Machine<'_> {
                     "std.collections.table.remove argument mismatch",
                 )),
             },
+            reml_contracts::stdlib::v3::TABLE_GET
+            | reml_contracts::stdlib::v3::TABLE_CONTAINS_KEY => match args.as_slice() {
+                [MirValue::Table(table), key] => {
+                    let found = table
+                        .read(|entries| {
+                            entries
+                                .iter()
+                                .find(|(current, _)| mir_collection_value_eq(current, key))
+                                .map(|(_, value)| value.clone())
+                        })
+                        .map_err(|error| {
+                            self.storage_borrow_diagnostic(function, expr.id, error)
+                        })?;
+                    if name == reml_contracts::stdlib::v3::TABLE_CONTAINS_KEY {
+                        return Ok(MirValue::Bool(found.is_some()));
+                    }
+                    self.allocate(mir_option(found))
+                }
+                _ => Err(at_expr(
+                    &self.program.functions[function].wire.name,
+                    expr,
+                    "execution.mir.type_contract_missing",
+                    format!("{name} argument mismatch"),
+                )),
+            },
+            reml_contracts::stdlib::v3::TABLE_LEN => match args.as_slice() {
+                [MirValue::Table(table)] => table
+                    .read(|entries| MirValue::Int(entries.len() as i128))
+                    .map_err(|error| self.storage_borrow_diagnostic(function, expr.id, error)),
+                _ => Err(at_expr(
+                    &self.program.functions[function].wire.name,
+                    expr,
+                    "execution.mir.type_contract_missing",
+                    "std.collections.table.len argument mismatch",
+                )),
+            },
             "std.collections.table.load_csv" | "std.collections.table.load_csv_with_header" => {
                 use reml_runtime_core::collections::mutable::Table;
                 use std::io::{Cursor, Error, ErrorKind};
@@ -910,7 +946,7 @@ mod try_collect_audit_tests {
                 ("audit_id".into(), mir_some(MirValue::String(id.into()))),
                 (
                     "change_set".into(),
-                    mir_some(adt("@Json.String", vec![MirValue::String(id.into())])),
+                    mir_some(mir_json_string(id)),
                 ),
                 ("capability".into(), mir_none()),
                 (
@@ -918,15 +954,15 @@ mod try_collect_audit_tests {
                     MirValue::Map(vec![
                         (
                             MirValue::String("collector.effect.mem".into()),
-                            adt("@Json.Bool", vec![MirValue::Bool(mem)]),
+                            MirValue::Json(Json::bool(mem).into()),
                         ),
                         (
                             MirValue::String("collector.effect.mem_bytes".into()),
-                            adt("@Json.Number", vec![MirValue::Int(bytes)]),
+                            MirValue::Json(Json::integer(bytes).into()),
                         ),
                         (
                             MirValue::String("batch".into()),
-                            adt("@Json.String", vec![MirValue::String(id.into())]),
+                            mir_json_string(id),
                         ),
                     ]),
                 ),

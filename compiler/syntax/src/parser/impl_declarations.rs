@@ -4,7 +4,8 @@ use super::{
     range_to_span, span_to_range, Attribute, Decl, DeclKind, Function, Ident, ImplDecl, ImplItem,
     TokenKind, TraitRef, TypeAnnot, TypeKind, Visibility, WherePredicate,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 type ImplHeadParts = (

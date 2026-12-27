@@ -86,6 +86,101 @@ mod live {
         }
     }
 
+    /// 1枚の三角形を配置する。色は sRGB、`glow` が1なら光の影響を受けない。
+    fn place(x: f32, z: f32, color: [f32; 3], glow: f32) -> [f32; scene::INSTANCE_FLOATS] {
+        let [r, g, b] = color;
+        [
+            1., 0., 0., x, 0., 1., 0., 0., 0., 0., 1., z, r, g, b, glow, 0., 1.,
+        ]
+    }
+    fn triangle(size: f32) -> Result<scene::Geometry, FrameError> {
+        let points = [[-size, -size], [size, -size], [0., size]];
+        let vertices = points.iter().flat_map(|p| [p[0], p[1], 0., 0., 0., 1.]);
+        Ok(scene::Geometry::new(vertices.collect(), vec![0, 1, 2])?)
+    }
+    fn near(pixels: &[u8], width: usize, at: (usize, usize), expected: [u8; 3]) {
+        let start = (at.1 * width + at.0) * 4;
+        let actual = &pixels[start..start + 3];
+        assert!(
+            actual.iter().zip(expected).all(|(a, e)| a.abs_diff(e) <= 3),
+            "{at:?} は {expected:?} の予定が {actual:?}"
+        );
+    }
+
+    /// 前後関係、光、2D との重なり、メッシュの再利用と解放を画素と転送数で確かめる。
+    fn space(gpu: &mut GpuDevice, key: Generation) {
+        let mut view = scene::View {
+            matrix: [
+                1., 0., 0., 0., 0., 1., 0., 0., 0., 0., 1., -4., 0., 0., 0., 1.,
+            ],
+            fov_y: std::f32::consts::FRAC_PI_2,
+            near: 0.1,
+            far: 100.,
+            ambient: 0.,
+            background: [0., 0., 1.],
+            lights: vec![0., 0., 1., 0.5, 0.5, 0.5, 0.],
+        };
+        let item = |id: usize, size: f32, places: &[f32]| (id, size, places.to_vec());
+        let paint = |c: &mut Canvas<'_>, view: &scene::View, list: &[(usize, f32, Vec<f32>)]| {
+            let loads: Vec<_> = list.iter().map(|i| move || triangle(i.1)).collect();
+            let items: Vec<_> = list
+                .iter()
+                .zip(&loads)
+                .map(|(i, load)| scene::Item {
+                    source: scene::Source {
+                        key: (i.0, 0),
+                        hold: std::rc::Rc::new(()),
+                        load,
+                    },
+                    instances: &i.2,
+                })
+                .collect();
+            c.fill(0., 0., 160., 80., 0xffffffff);
+            c.scene(view, &items)?;
+            c.fill(0., 0., 10., 10., 0xff00ff00);
+            Ok(())
+        };
+        let red = place(0., 0., [1., 0., 0.], 1.);
+        let hidden = place(0., -1., [0., 1., 0.], 1.);
+        let lit = place(3., 0., [1., 1., 1.], 0.);
+        let both = [item(1, 1., &[red, hidden].concat()), item(2, 1.5, &lit)];
+        let pixels = gpu.capture(key, |c| paint(c, &view, &both)).unwrap();
+        let stats = gpu.stats(key).unwrap();
+        assert_eq!((stats.commands, stats.mesh_uploads), (3, 2));
+        let height = (pixels.len() / 8).isqrt();
+        let width = height * 2;
+        let half = (width / 2, height / 2);
+        near(&pixels, width, half, [255, 0, 0]);
+        near(&pixels, width, (width / 4, height / 2), [0, 0, 255]);
+        near(&pixels, width, (height / 20, height / 20), [0, 255, 0]);
+        // 線形の明るさ 0.5 は sRGB で 188。
+        let right = half.0 + half.1 * 3 / 4;
+        near(&pixels, width, (right, height / 2), [188, 188, 188]);
+        if let Some(path) = std::env::var_os("REML_GUI_CAPTURE") {
+            let mut image = format!("P6 {width} {height} 255\n").into_bytes();
+            image.extend(pixels.chunks(4).flat_map(|p| [p[0], p[1], p[2]]));
+            std::fs::write(path, image).unwrap();
+        }
+
+        // 別の値でも中身が同じなら送らない。
+        let same = [item(3, 1., &red), item(4, 1.5, &lit)];
+        gpu.capture(key, |c| paint(c, &view, &same)).unwrap();
+        assert_eq!(gpu.stats(key).unwrap().mesh_uploads, 0);
+        // 使わなくなったメッシュは解放し、再び使うときに送る。
+        gpu.capture(key, |c| paint(c, &view, &same[..1])).unwrap();
+        assert_eq!(gpu.stats(key).unwrap().commands, 4);
+        gpu.capture(key, |c| paint(c, &view, &same)).unwrap();
+        assert_eq!(gpu.stats(key).unwrap().mesh_uploads, 1);
+        view.near = 0.;
+        assert_eq!(
+            gpu.capture(key, |c| paint(c, &view, &same)),
+            Err(FrameError::InvalidScene)
+        );
+        // 次の 2D だけの描画で、残りのメッシュも解放する。
+        gpu.with_frame(key, |_| Ok(())).unwrap();
+        assert_eq!(gpu.stats(key).unwrap().commands, 1);
+    }
+
     pub fn run(path: &Path) {
         static_assertions::assert_not_impl_any!(GpuDevice: Send, Sync);
         static_assertions::assert_not_impl_any!(CpuSurface: Send, Sync);
@@ -171,6 +266,7 @@ mod live {
                 })
                 .unwrap();
             }
+            space(&mut gpu, key);
             let stale = Generation {
                 window_generation: 6,
                 ..key
@@ -213,6 +309,8 @@ mod live {
             assert_eq!(gpu.with_frame(key, scene), Err(FrameError::Stale));
             key = gpu.generation(0).unwrap();
             assert_eq!(gpu.with_frame(key, scene), Ok(Some(())));
+            // 復旧後は原本から送り直し、同じ画像になる。
+            space(&mut gpu, key);
             let resources = gpu.resources(key).unwrap();
             assert!(resources.remove_image(image) && !resources.remove_image(image));
             assert!(resources.remove_font(font));

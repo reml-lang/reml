@@ -1,4 +1,4 @@
-//! 値の表現に基づく不変性、共有、安定したキー比較、タプルのコピーの証明。
+//! 値の表現に基づく不変性、共有、安定したキー比較、コピーの証明。
 
 use super::{
     apply_substitution_fully, builtin_c_integer, lookup_named_type_decl,
@@ -8,6 +8,7 @@ use super::{
 };
 use crate::parser::ast::TypeAnnot;
 use crate::typeck::traits::solve::TRAIT_SOLVER_MAX_DEPTH;
+use reml_contracts::float_math::complex::TYPE_NAME as COMPLEX_TYPE;
 
 pub(super) fn identity() -> TraitIdentity {
     TraitIdentity::local("language.prelude", "Immutable")
@@ -80,16 +81,14 @@ pub(super) fn requirement_proof<'a>(
             Guarantee::CollectionKey
         } else if *trait_identity == shareable {
             Guarantee::Shareable
-        } else if *trait_identity == copy
-            && matches!(target, Type::App { constructor, .. } if constructor == "Tuple")
-        {
-            Guarantee::TupleCopy
+        } else if *trait_identity == copy {
+            Guarantee::Copy
         } else {
             return None;
         };
         let target = apply_substitution_fully(substitution, target);
         let proven = proves(&target, env, assumptions, substitution, guarantee);
-        if guarantee == Guarantee::TupleCopy && !proven {
+        if guarantee == Guarantee::Copy && !proven {
             // 構造的な証明が得られない場合は、通常のトレイト解決へ戻す。
             None
         } else {
@@ -109,7 +108,7 @@ fn proves(
         Guarantee::Immutable => identity(),
         Guarantee::CollectionKey => collection_key_identity(),
         Guarantee::Shareable => shareable_identity(),
-        Guarantee::TupleCopy => copy_identity(),
+        Guarantee::Copy => copy_identity(),
     };
     let assumptions = assumptions
         .iter()
@@ -127,12 +126,48 @@ fn proves(
 }
 
 pub(super) fn can_copy(ty: &Type, state: &super::InferState<'_, '_>) -> bool {
+    state_proves(ty, state, Guarantee::Copy)
+}
+
+/// 値を写して、元の値と一緒に使えるか。
+pub(super) fn can_share(ty: &Type, state: &super::InferState<'_, '_>) -> bool {
+    state_proves(ty, state, Guarantee::Shareable)
+}
+
+/// 型だけで、値を写せると分かるか。
+pub(super) fn is_shareable(ty: &Type, env: &TypeEnv) -> bool {
+    proves(ty, env, &[], &Substitution::default(), Guarantee::Shareable)
+}
+
+/// 利用者が別名で宣言し、値を共有できるレコードの、構造で書いた型。
+///
+/// 別名の名前だけでは、実行側にフィールドの並びが伝わらない。
+pub(super) fn shared_record_shape(
+    ty: &Type,
+    env: &super::TypeEnv,
+    shares: impl Fn(&Type) -> bool,
+) -> Option<Type> {
+    if let Type::Ref { target, mutable } = ty {
+        let shape = shared_record_shape(target, env, shares)?;
+        return Some(Type::reference(shape, *mutable));
+    }
+    let Type::App { constructor, .. } = ty else {
+        return None;
+    };
+    if !env.is_user_type(constructor.as_str()) {
+        return None;
+    }
+    let shape = super::expand_type_aliases(ty, env, &mut Vec::new());
+    (matches!(shape, Type::Record { .. }) && shares(&shape)).then_some(shape)
+}
+
+fn state_proves(ty: &Type, state: &super::InferState<'_, '_>, guarantee: Guarantee) -> bool {
     proves(
         ty,
         state.env,
         state.context.where_trait_obligations,
         state.solver.substitution(),
-        Guarantee::TupleCopy,
+        guarantee,
     )
 }
 
@@ -171,7 +206,7 @@ enum Guarantee {
     Immutable,
     Shareable,
     CollectionKey,
-    TupleCopy,
+    Copy,
 }
 
 struct Proof<'a> {
@@ -202,12 +237,12 @@ impl Proof<'_> {
                                 | BuiltinType::Unit
                         )
                 }
-                Guarantee::TupleCopy => copy_scalar_types().any(|scalar| scalar == *ty),
+                Guarantee::Copy => copy_scalar_types().any(|scalar| scalar == *ty),
             },
             Type::App { constructor, arguments } if constructor == "Tuple" => {
                 arguments.iter().all(|ty| self.check(ty))
             }
-            _ if self.guarantee == Guarantee::TupleCopy => false,
+            Type::Slice { .. } if self.guarantee == Guarantee::Copy => false,
             Type::Record { fields } => fields.values().all(|ty| self.check(ty)),
             Type::Slice { element } | Type::FixedArray { element, .. }
                 if self.guarantee != Guarantee::CollectionKey =>
@@ -223,10 +258,20 @@ impl Proof<'_> {
     }
 
     fn check_declared(&mut self, name: &str, arguments: &[Type]) -> bool {
+        if self.guarantee == Guarantee::Copy && name == COMPLEX_TYPE {
+            return true;
+        }
         let Some(declaration) = lookup_named_type_decl(self.env, name) else {
             return false;
         };
         if declaration.generics.len() != arguments.len() {
+            return false;
+        }
+        // 標準ライブラリの型、直和型と、値に意味を付ける `newtype` は、中身が `Copy` でも自動ではコピーできない。
+        if self.guarantee == Guarantee::Copy
+            && (matches!(declaration.kind, TypeDeclKind::Sum | TypeDeclKind::Newtype)
+                || declaration.span == Span::default())
+        {
             return false;
         }
         if declaration.span == Span::default() {
@@ -251,7 +296,7 @@ impl Proof<'_> {
         // 同じ実体型への再帰を許す。関連型の選択に影響する型引数も照合する。
         let key = (name.to_owned(), arguments.to_vec());
         if self.visiting.contains(&key) {
-            return true;
+            return self.guarantee != Guarantee::Copy;
         }
         if self.visiting.len() >= TRAIT_SOLVER_MAX_DEPTH {
             return false;

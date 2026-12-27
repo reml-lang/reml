@@ -18,10 +18,10 @@ enum CodecHandle {
     NativeCsv(std::sync::Arc<csv_reader::NativeCsvReader>),
     BinaryWriter(BinaryWriter),
     JsonDecoder {
-        _state: JsonDecoder<crate::data::json::Json>,
+        _state: JsonDecoder,
     },
     JsonEncoder {
-        _state: JsonEncoder<crate::data::json::Json>,
+        _state: JsonEncoder,
     },
 }
 
@@ -524,7 +524,7 @@ pub extern "C" fn json_decode_v1(
             let text = std::str::from_utf8(&text).map_err(|_| {
                 CodecError::new("std.encode.json.invalid_input", "input must be UTF-8 Text")
             })?;
-            json_decode::<crate::data::json::Json>(text, options)
+            json_decode(text, options)
         });
         result_payload(result, crate::runtime_json_value)
     }))
@@ -619,7 +619,7 @@ pub extern "C" fn json_read_v1(reader: *mut c_void, options: *mut c_void) -> *mu
                     "typed Bytes pilot requires a Bytes reader adapter",
                 )
             })?;
-            json_read::<crate::data::json::Json>(&bytes, options)
+            json_read(&bytes, options)
         });
         result_payload(result, crate::runtime_json_value)
     }))

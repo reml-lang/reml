@@ -1,0 +1,17 @@
+module Spec.Matrix.S1_1.A3.ReleasedKeywordNames
+
+type alias Job = { actor: int, spec: int, macro: int }
+
+fn macro(spec: int) -> int { spec * 10 }
+
+fn total(job: Job) -> int {
+  let actor = job.actor
+  let spec = job.spec
+  actor + macro(spec: spec) + job.macro
+}
+
+fn main() -> int {
+  let result = total({ actor: 1, spec: 2, macro: 3 })
+  let _ = println("{result}")
+  0
+}

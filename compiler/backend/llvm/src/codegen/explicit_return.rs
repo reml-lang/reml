@@ -141,7 +141,10 @@ pub(super) fn lower_operands(
             }
             vec![*left, *right]
         }
-        MirExprKind::Index { target, index } => vec![*target, *index],
+        MirExprKind::Index { target, index } => {
+            inline_aggregate::element_operands(expr.id, expr_map, ssa)
+                .unwrap_or_else(|| vec![*target, *index])
+        }
         MirExprKind::AsCast { expr, .. }
         | MirExprKind::Propagate { expr }
         | MirExprKind::PerformCall { argument: expr, .. }
@@ -151,6 +154,7 @@ pub(super) fn lower_operands(
         }
         | MirExprKind::FieldAccess { target: expr, .. }
         | MirExprKind::ArrayLength { target: expr }
+        | MirExprKind::ArrayRepeat { value: expr, .. }
         | MirExprKind::TupleAccess { target: expr, .. } => vec![*expr],
         MirExprKind::IterOpen { source } | MirExprKind::IterNext { cursor: source } => {
             vec![*source]
@@ -158,7 +162,9 @@ pub(super) fn lower_operands(
         MirExprKind::FormatCall { args, .. }
         | MirExprKind::Tuple { elements: args }
         | MirExprKind::Array { elements: args } => args.clone(),
-        MirExprKind::Record { fields, .. } => fields.iter().map(|field| field.value).collect(),
+        MirExprKind::Record { fields, .. } => {
+            inline_aggregate::literal_operands(&expr.ty, fields, expr_map, ssa)
+        }
         _ => return None,
     };
     if inputs.iter().copied().collect::<HashSet<_>>().len() != inputs.len() {
@@ -419,6 +425,7 @@ fn contains(
             | MirExprKind::Unsafe { body }
             | MirExprKind::AsCast { expr: body, .. }
             | MirExprKind::ArrayLength { target: body }
+            | MirExprKind::ArrayRepeat { value: body, .. }
             | MirExprKind::Propagate { expr: body }
             | MirExprKind::FieldAccess { target: body, .. }
             | MirExprKind::TupleAccess { target: body, .. }

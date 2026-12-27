@@ -1,0 +1,35 @@
+module Main
+use package.gltf as Gltf
+use std.encode.binary as Binary
+use std.io as IO
+use std.path as Paths
+
+@requires_capability(id: "io.fs.read", stage: "stable")
+fn open_file(path: string) -> Result<bytes, IoError> = IO.read_bytes(Paths.from_string(path), 16777216)
+
+fn describe(data: bytes) -> string = match Gltf.read(data) with
+  | .Err(error) -> error.code
+  | .Ok(pieces) -> {
+    let first = pieces[0]
+    let v = first.vertices
+    var places = ""
+    for piece in pieces {
+      let rows = piece.transform.rows
+      let place = "{rows[0][3]} {rows[1][3]} {rows[2][3]}"
+      places = if places == "" then place else places + " | " + place
+    }
+    "{pieces.len()} color {first.color} {first.unlit} normal {v[3]} {v[4]} {v[5]} at " + places
+  }
+
+fn main() -> int = match open_file("inputs.bin") with
+  | .Err(error) -> { let _ = println(error.message); 1 }
+  | .Ok(data) -> {
+    var at = 0
+    while let Some(size) = Binary.read_u32(data, at, Endian.Little) {
+      match data.slice(at + 4, at + 4 + size) with
+      | .Ok(part) -> { let _ = println(describe(part)) }
+      | .Err(_) -> { let _ = println("slice") }
+      at += 4 + size
+    }
+    0
+  }

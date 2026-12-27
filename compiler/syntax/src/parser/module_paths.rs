@@ -1,7 +1,8 @@
 //! Parses module path anchors, segments, and relative heads with a standalone grammar.
 
 use super::{range_to_span, Ident, ModulePath, RelativeHead, Span, TokenKind};
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 pub(super) fn build_module_path_segment<'src>(

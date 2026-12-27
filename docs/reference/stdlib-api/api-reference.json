@@ -3,11 +3,11 @@
   "generatedAt": "1970-01-01T00:00:00Z",
   "baselineStatus": "frozen-p06-amended-p10b-p12a-p12b-p12c-p13-errors-p13-collections-p13-text-followup-p13-time-p13-io-p13-path-p13-net-p13-concurrency-p13-plan-resource-p13-task-scope-p13-parse-first-p13-parse-second-p13-parse-third-p13-parse-fourth-p13-encode-first-p13-encode-second-p13-encode-third-p13-interop-first-p13-interop-second-p13-platform-signal-p13-system-first-p13-system-second-p13-system-third-p13-system-fourth-p13-system-fifth-p13-system-sixth-p13-db-p13-tools-p30-system-cli-types-p50-collections-first-p50-collections-second-p50-collections-third-p50-concurrency-first-p50-concurrency-second-p50-concurrency-third-p50-concurrency-fourth-p50-concurrency-fifth-p50-official-db-first-p50-official-db-second-p50-official-db-third-p50-profile-host-first-p50-encode-second-p50-encode-third-p50-encode-fourth-p50-encode-fifth-p50-official-encoding-first-p50-official-encoding-second-p50-portable-encoding-first-p50-portable-encoding-second-p50-official-encoding-third-p50-portable-encoding-third-p50-errors-first-p50-errors-second-p50-errors-third-p50-interop-platform-first-p50-interop-platform-second-p50-io-filesystem-first-p50-io-filesystem-second-p50-io-filesystem-third-p50-io-filesystem-fourth-p50-io-filesystem-fifth-p50-official-locale-first-p50-profile-gpu-gui-first-p50-profile-gui-media-second-p50-profile-media-finish-p50-official-math-first-p50-portable-math-first-p50-portable-math-second-p50-portable-math-third-p50-portable-math-test-first-p50-portable-math-test-second-p50-portable-net-test-first-p50-portable-net-first-p50-official-net-first-p50-official-net-second-p50-official-net-third-p50-portable-observe-first-p50-parse-portable-first-p50-random-crypto-identity-first-p50-random-crypto-identity-second-p50-random-crypto-identity-third-p50-profile-service-first-p50-profile-service-second-p50-system-cli-first-p50-system-process-third-p50-system-process-fourth-p50-official-time-first-p50-time-portable-first-p50-time-portable-second-p50-time-portable-test-third-p50-time-portable-test-first-p50-tools-portable-test-first-p50-tools-portable-test-second-p50-tools-portable-test-third-p50-tools-portable-test-sixth-p50-tools-portable-test-fourth",
   "counts": {
-    "candidateDecisions": 2580,
-    "resolvedLogicalApis": 2525,
+    "candidateDecisions": 2594,
+    "resolvedLogicalApis": 2539,
     "supplementalCandidateDecisions": 55,
-    "physicalSurfaces": 2117,
-    "canonicalPhysicalRelations": 1997,
+    "physicalSurfaces": 2133,
+    "canonicalPhysicalRelations": 2013,
     "compatibilityPhysicalRelations": 120,
     "migrations": 187,
     "resolvedMigrationTargets": 173,
@@ -2222,7 +2222,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -3221,7 +3221,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -3937,7 +3937,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime": "runtime/src/official_archive.rs;runtime/src/official_encode.rs;runtime/src/abi.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_archive.rs;runtime/src/official_encode.rs;tools/reml/tests/reml_cli_shell.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_encoding_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_archive.rs;runtime/src/official_encode.rs;tools/reml/tests/reml_cli_shell.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -3981,7 +3981,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime": "runtime/src/official_archive.rs;runtime/src/official_encode.rs;runtime/src/abi.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_archive.rs;runtime/src/official_encode.rs;tools/reml/tests/reml_cli_shell.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_encoding_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_archive.rs;runtime/src/official_encode.rs;tools/reml/tests/reml_cli_shell.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -4025,7 +4025,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime": "runtime/src/official_archive.rs;runtime/src/official_encode.rs;runtime/src/abi.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_archive.rs;runtime/src/official_encode.rs;tools/reml/tests/reml_cli_shell.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_encoding_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_archive.rs;runtime/src/official_encode.rs;tools/reml/tests/reml_cli_shell.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -4069,7 +4069,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime": "runtime/src/official_archive.rs;runtime/src/official_encode.rs;runtime/src/abi.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_archive.rs;runtime/src/official_encode.rs;tools/reml/tests/reml_cli_shell.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_encoding_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_archive.rs;runtime/src/official_encode.rs;tools/reml/tests/reml_cli_shell.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -4113,7 +4113,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime": "runtime/src/official_archive.rs;runtime/src/official_encode.rs;runtime/src/abi.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_archive.rs;runtime/src/official_encode.rs;tools/reml/tests/reml_cli_shell.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_encoding_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_archive.rs;runtime/src/official_encode.rs;tools/reml/tests/reml_cli_shell.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -4157,7 +4157,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime": "runtime/src/official_archive.rs;runtime/src/official_encode.rs;runtime/src/abi.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_archive.rs;runtime/src/official_encode.rs;tools/reml/tests/reml_cli_shell.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_encoding_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_archive.rs;runtime/src/official_encode.rs;tools/reml/tests/reml_cli_shell.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -4201,7 +4201,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime": "runtime/src/official_archive.rs;runtime/src/official_encode.rs;runtime/src/abi.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_archive.rs;runtime/src/official_encode.rs;tools/reml/tests/reml_cli_shell.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_encoding_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_archive.rs;runtime/src/official_encode.rs;tools/reml/tests/reml_cli_shell.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -6459,82 +6459,6 @@
       }
     },
     {
-      "apiId": "P50-official-encoding-type:official.encode:TomlDecode",
-      "canonicalName": "official.encode.TomlDecode",
-      "displayName": "official.encode.TomlDecode",
-      "kind": "type",
-      "family": "encoding",
-      "product": "official-package",
-      "public": true,
-      "surfaceStatus": "logical-candidate",
-      "implementationStatus": "multi-layer-gap",
-      "testStatus": "missing",
-      "referenceStatus": "pending",
-      "specOwner": "libraries/plugins/encoding/reference.md",
-      "owners": {
-        "contract": "N/A: no v3 physical contract surface; P13-existing-types must add or reject it",
-        "frontend": "N/A: no frontend projection; P13-existing-types must add or reject it",
-        "backend": "N/A: type/constructor identity is frontend-owned",
-        "runtime": "N/A: no execution route; P13-existing-types must classify it",
-        "test": "N/A: no v3 fixture evidence; P13-existing-types must add a test or justify N/A"
-      },
-      "availability": {
-        "frontend": "not-audited",
-        "mir": "not-audited",
-        "llvm_aot": "not-audited",
-        "jit": "not-audited",
-        "wasm_wasi": "not-audited",
-        "macos": "not-audited",
-        "linux": "not-audited",
-        "windows": "not-audited"
-      },
-      "physicalSurfaces": [],
-      "migrations": [],
-      "semanticFingerprint": "94e46c3f56820ee0f50d89a64a3f1505e3feb50970c21a503ea7486ba1acc9f4",
-      "lastVerified": "2026-09-04",
-      "discovery": {
-        "definition": "../../../libraries/plugins/encoding/reference.md"
-      }
-    },
-    {
-      "apiId": "P50-official-encoding-type:official.encode:TomlEncode",
-      "canonicalName": "official.encode.TomlEncode",
-      "displayName": "official.encode.TomlEncode",
-      "kind": "type",
-      "family": "encoding",
-      "product": "official-package",
-      "public": true,
-      "surfaceStatus": "logical-candidate",
-      "implementationStatus": "multi-layer-gap",
-      "testStatus": "missing",
-      "referenceStatus": "pending",
-      "specOwner": "libraries/plugins/encoding/reference.md",
-      "owners": {
-        "contract": "N/A: no v3 physical contract surface; P13-existing-types must add or reject it",
-        "frontend": "N/A: no frontend projection; P13-existing-types must add or reject it",
-        "backend": "N/A: type/constructor identity is frontend-owned",
-        "runtime": "N/A: no execution route; P13-existing-types must classify it",
-        "test": "N/A: no v3 fixture evidence; P13-existing-types must add a test or justify N/A"
-      },
-      "availability": {
-        "frontend": "not-audited",
-        "mir": "not-audited",
-        "llvm_aot": "not-audited",
-        "jit": "not-audited",
-        "wasm_wasi": "not-audited",
-        "macos": "not-audited",
-        "linux": "not-audited",
-        "windows": "not-audited"
-      },
-      "physicalSurfaces": [],
-      "migrations": [],
-      "semanticFingerprint": "94e46c3f56820ee0f50d89a64a3f1505e3feb50970c21a503ea7486ba1acc9f4",
-      "lastVerified": "2026-09-04",
-      "discovery": {
-        "definition": "../../../libraries/plugins/encoding/reference.md"
-      }
-    },
-    {
       "apiId": "P50-official-encoding-type:official.encode:TomlOptions",
       "canonicalName": "official.encode.TomlOptions",
       "displayName": "official.encode.TomlOptions",
@@ -6590,7 +6514,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime": "runtime/src/official_archive.rs;runtime/src/official_encode.rs;runtime/src/abi.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_archive.rs;runtime/src/official_encode.rs;tools/reml/tests/reml_cli_shell.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_encoding_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_archive.rs;runtime/src/official_encode.rs;tools/reml/tests/reml_cli_shell.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -6634,7 +6558,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime": "runtime/src/official_encode.rs;runtime/src/abi.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_encode.rs;tools/reml/tests/official_encode_mime_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_encoding_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_encode.rs;tools/reml/tests/official_encode_mime_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -6678,7 +6602,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime": "runtime/src/official_encode.rs;runtime/src/abi.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_encode.rs;tools/reml/tests/official_encode_mime_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_encoding_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_encode.rs;tools/reml/tests/official_encode_mime_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -6722,7 +6646,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime": "runtime/src/official_encode.rs;runtime/src/abi.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_encode.rs;tools/reml/tests/official_encode_mime_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_encoding_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_encode.rs;tools/reml/tests/official_encode_mime_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -6766,7 +6690,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime": "runtime/src/official_encode.rs;runtime/src/abi.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_encode.rs;tools/reml/tests/official_encode_mime_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_encoding_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_encode.rs;tools/reml/tests/official_encode_mime_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -6810,7 +6734,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime": "runtime/src/official_encode.rs;runtime/src/abi.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_encode.rs;tools/reml/tests/official_encode_mime_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_encoding_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_encode.rs;tools/reml/tests/official_encode_mime_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -6854,7 +6778,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime": "runtime/src/official_encode.rs;runtime/src/abi.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_encode.rs;tools/reml/tests/official_encode_mime_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_encoding_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_encode.rs;tools/reml/tests/official_encode_mime_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -6898,7 +6822,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime": "runtime/src/official_encode.rs;runtime/src/abi.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_encode.rs;tools/reml/tests/official_encode_toml_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_toml_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_encode.rs;tools/reml/tests/official_encode_toml_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -6942,7 +6866,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime": "runtime/src/official_encode.rs;runtime/src/abi.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_encode.rs;tools/reml/tests/official_encode_toml_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_toml_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_encode.rs;tools/reml/tests/official_encode_toml_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -8202,7 +8126,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_locale.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_locale.rs;tools/reml/tests/official_locale_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_locale_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_locale.rs;tools/reml/tests/official_locale_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -8246,7 +8170,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_locale.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_locale.rs;tools/reml/tests/official_locale_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_locale_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_locale.rs;tools/reml/tests/official_locale_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -8290,7 +8214,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_locale.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_locale.rs;tools/reml/tests/official_locale_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_locale_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_locale.rs;tools/reml/tests/official_locale_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -8334,7 +8258,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_locale.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_locale.rs;tools/reml/tests/official_locale_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_locale_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_locale.rs;tools/reml/tests/official_locale_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -8378,7 +8302,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_locale.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_locale.rs;tools/reml/tests/official_locale_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_locale_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_locale.rs;tools/reml/tests/official_locale_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -8422,7 +8346,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_locale.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_locale.rs;tools/reml/tests/official_locale_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_locale_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_locale.rs;tools/reml/tests/official_locale_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -8466,7 +8390,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_locale.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_locale.rs;tools/reml/tests/official_locale_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_locale_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_locale.rs;tools/reml/tests/official_locale_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -9460,7 +9384,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_math.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_math.rs;tools/reml/tests/official_math_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_math_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_math.rs;tools/reml/tests/official_math_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -9504,7 +9428,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_math.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_math.rs;tools/reml/tests/official_math_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_math_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_math.rs;tools/reml/tests/official_math_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -9542,7 +9466,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_math.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_math.rs;tools/reml/tests/official_math_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_math_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_math.rs;tools/reml/tests/official_math_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -9580,7 +9504,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_math.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_math.rs;tools/reml/tests/official_math_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_math_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_math.rs;tools/reml/tests/official_math_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -9618,7 +9542,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_math.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_math.rs;tools/reml/tests/official_math_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_math_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_math.rs;tools/reml/tests/official_math_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -9656,7 +9580,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_math.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_math.rs;tools/reml/tests/official_math_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_math_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_math.rs;tools/reml/tests/official_math_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -9707,7 +9631,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_math.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_math.rs;tools/reml/tests/official_math_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_math_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_math.rs;tools/reml/tests/official_math_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -9948,7 +9872,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_first_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -9992,7 +9916,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_first_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -10036,7 +9960,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_first_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -10080,7 +10004,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_first_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -10124,7 +10048,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_first_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -10172,7 +10096,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_first_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -10216,7 +10140,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_first_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -10260,7 +10184,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_first_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -10304,7 +10228,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_second_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -10348,7 +10272,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_second_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -10631,7 +10555,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_second_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -10675,7 +10599,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_second_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -10719,7 +10643,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_second_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -10763,7 +10687,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_second_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -10807,7 +10731,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_second_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -11117,7 +11041,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_third_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -11161,7 +11085,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_third_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -11205,7 +11129,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_third_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -11249,7 +11173,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_third_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -11293,7 +11217,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_third_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -11337,7 +11261,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_net.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_net_third_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_net.rs;tools/reml/tests/official_net_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -12863,7 +12787,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_observe.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_observe_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -12907,7 +12831,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_observe.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_observe_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -12951,7 +12875,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_observe.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_observe_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -12995,7 +12919,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_observe.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_observe_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -13039,7 +12963,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_observe.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_observe_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -13083,7 +13007,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_observe.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_observe_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -13127,7 +13051,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_observe.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_observe_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -13171,7 +13095,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_observe.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_observe_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -13215,7 +13139,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_observe.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_second_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_observe_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_second_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -13259,7 +13183,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_observe.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_second_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_observe_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_second_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -13303,7 +13227,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_observe.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_second_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_observe_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_second_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -13347,7 +13271,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_observe.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_second_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_observe_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_second_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -13391,7 +13315,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_observe.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_second_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_observe_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_second_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -13435,7 +13359,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_observe.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_second_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_observe_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_second_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -13479,7 +13403,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_observe.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_second_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_observe_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_second_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -13523,7 +13447,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_observe.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_second_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_observe_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_second_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -13567,7 +13491,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs",
         "runtime": "runtime/src/official_observe.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_third_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
+        "test": "compiler/frontend/tests/typeck_p50_official_observe_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_observe.rs;runtime/native/tests/official_observe_third_artifact_fixture.c;tools/reml/tests/official_observe_package.rs"
       },
       "availability": {
         "frontend": "supported",
@@ -13611,7 +13535,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_parse.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_parse.rs;runtime/native/tests/official_parse_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_parse_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_parse.rs;runtime/native/tests/official_parse_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -13655,7 +13579,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_parse.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_parse.rs;runtime/native/tests/official_parse_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_parse_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_parse.rs;runtime/native/tests/official_parse_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -13706,7 +13630,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_parse.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_parse.rs;runtime/native/tests/official_parse_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_parse_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_parse.rs;runtime/native/tests/official_parse_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -13757,7 +13681,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_parse.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_parse.rs;runtime/native/tests/official_parse_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_parse_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_parse.rs;runtime/native/tests/official_parse_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -13801,7 +13725,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_parse.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_parse.rs;runtime/native/tests/official_parse_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_parse_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_parse.rs;runtime/native/tests/official_parse_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -13845,7 +13769,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_parse.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_parse.rs;runtime/native/tests/official_parse_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_parse_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/official_parse.rs;runtime/native/tests/official_parse_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -13889,7 +13813,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_testing.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_testing.rs;runtime/native/tests/official_testing_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_testing_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_testing.rs;runtime/native/tests/official_testing_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -13933,7 +13857,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_testing.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_testing.rs;runtime/native/tests/official_testing_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_testing_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_testing.rs;runtime/native/tests/official_testing_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -13977,7 +13901,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_testing.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_testing.rs;runtime/native/tests/official_testing_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_testing_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_testing.rs;runtime/native/tests/official_testing_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -14021,7 +13945,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_testing.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_testing.rs;runtime/native/tests/official_testing_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_testing_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_testing.rs;runtime/native/tests/official_testing_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -14065,7 +13989,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_testing.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_testing.rs;runtime/native/tests/official_testing_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_testing_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_testing.rs;runtime/native/tests/official_testing_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -14109,7 +14033,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_testing.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_testing.rs;runtime/native/tests/official_testing_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_testing_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_testing.rs;runtime/native/tests/official_testing_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -14153,7 +14077,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_testing.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_testing.rs;runtime/native/tests/official_testing_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_testing_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_testing.rs;runtime/native/tests/official_testing_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -15000,7 +14924,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -15044,7 +14968,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -15088,7 +15012,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -15132,7 +15056,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -15176,7 +15100,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_relocation_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_relocation_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -15227,7 +15151,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -15271,7 +15195,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_relocation_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_relocation_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -15322,7 +15246,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_relocation_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_relocation_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -15373,7 +15297,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -15417,7 +15341,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -15468,7 +15392,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -15519,7 +15443,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -15570,7 +15494,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -15621,7 +15545,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -15672,7 +15596,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -15716,7 +15640,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -15767,7 +15691,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -15818,7 +15742,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -15869,7 +15793,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_text.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_relocation_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_text_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_text.rs;runtime/native/tests/official_text_relocation_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -16680,7 +16604,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_time.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_time.rs;runtime/native/tests/official_time_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_time_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_time.rs;runtime/native/tests/official_time_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -16725,7 +16649,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_time.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_time.rs;runtime/native/tests/official_time_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_time_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_time.rs;runtime/native/tests/official_time_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -16770,7 +16694,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_time.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_time.rs;runtime/native/tests/official_time_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_time_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_time.rs;runtime/native/tests/official_time_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -16815,7 +16739,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_time.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_time.rs;runtime/native/tests/official_time_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_time_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_time.rs;runtime/native/tests/official_time_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -16860,7 +16784,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_time.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_time.rs;runtime/native/tests/official_time_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_time_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_time.rs;runtime/native/tests/official_time_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -16905,7 +16829,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_time.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_time.rs;runtime/native/tests/official_time_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_time_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_time.rs;runtime/native/tests/official_time_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -16950,7 +16874,7 @@
         "frontend": "compiler/analysis/src/typeck/driver.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/official_time.rs;runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_official_packages.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_time.rs;runtime/native/tests/official_time_artifact_fixture.c"
+        "test": "compiler/frontend/tests/typeck_p50_official_time_boundaries.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/official_time.rs;runtime/native/tests/official_time_artifact_fixture.c"
       },
       "availability": {
         "frontend": "supported",
@@ -28907,7 +28831,7 @@
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "9530cfa018122432dcfb89f312ef7ea2999d1ff03b23348adad28f4e9f970ec2",
+      "semanticFingerprint": "76b5a7b5908005a378670f368777552d027c6b80fddb52adb95a545552b1badf",
       "lastVerified": "2026-12-10",
       "discovery": {
         "definition": "../../../libraries/std/collections/reference.md",
@@ -28951,7 +28875,7 @@
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "bdad947f06790366299387467493d44c58a992cd498973b1caa1ea48e8a4d3c4",
+      "semanticFingerprint": "5d446e01008ad6df7740ab22c8bc7f716adac3b2b8fcc60323adc4b9bcd3a059",
       "lastVerified": "2026-12-10",
       "discovery": {
         "definition": "../../../libraries/std/collections/reference.md",
@@ -29039,7 +28963,7 @@
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "cd991a84c2a6b77af755a5ddd8ef07d3f1a65ee007990c15c29956717bb7e4de",
+      "semanticFingerprint": "cedf502887057ca63aaec1995f3ee0b95f53eb4f9281a34a7ff43b4a3a827163",
       "lastVerified": "2026-12-10",
       "discovery": {
         "definition": "../../../libraries/std/collections/reference.md",
@@ -29083,7 +29007,7 @@
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "dd44f2e39efd152899d98180d1828da8a7dffbc3e89a661e01159dc1ccc9b70e",
+      "semanticFingerprint": "6d73a0163560486c3b0e7c467ee1a869758eadbe5d4c13737849b16b85348c61",
       "lastVerified": "2026-12-10",
       "discovery": {
         "definition": "../../../libraries/std/collections/reference.md",
@@ -29171,7 +29095,7 @@
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "4ef4d5d94df81cf5ae2645fda1993a2760c13ac453442b077e57e0d8370cef98",
+      "semanticFingerprint": "985f5b024e2f6166ac5ca1d2b9099f3d264bee429ff1a690c12ab648756e5732",
       "lastVerified": "2026-12-10",
       "discovery": {
         "definition": "../../../libraries/std/collections/reference.md",
@@ -29215,7 +29139,7 @@
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "116bf2f6c4afc68b60544234f4895ff2ec68579ef944ed7b5a82236c527ee481",
+      "semanticFingerprint": "a2ec73d636cbaa62dedddd5649ce1e079e000822b30ec0b4b362d5f1b8e5ba7c",
       "lastVerified": "2026-12-10",
       "discovery": {
         "definition": "../../../libraries/std/collections/reference.md",
@@ -33344,11 +33268,11 @@
         "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol",
         "runtime": "runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_p50_collections_function_gap_002.rs;runtime/src/lib.rs;runtime/native/tests/test_std_collections_p50_second_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs"
+        "test": "tools/reml/tests/fixtures/reliability/collections/access_methods.reml"
       },
       "availability": {
         "frontend": "supported",
-        "mir": "not-audited",
+        "mir": "supported",
         "llvm_aot": "supported",
         "jit": "not-audited",
         "wasm_wasi": "not-audited",
@@ -33366,8 +33290,57 @@
       ],
       "migrations": [],
       "semanticFingerprint": "d805da4dc834a693d483c18f018f05ad0725bc5918af5449e755bfe6c4f6689f",
-      "lastVerified": "2026-09-10",
+      "lastVerified": "2026-12-26",
       "sourcePath": "std.collections.map.keys",
+      "discovery": {
+        "definition": "../../../libraries/std/collections/reference.md",
+        "module": "std.collections.map",
+        "alias": "Map",
+        "use": "use std.collections.map as Map"
+      }
+    },
+    {
+      "apiId": "value:std.collections.map.len",
+      "canonicalName": "std.collections.map.len",
+      "displayName": "std.collections.map.len",
+      "sourcePath": "std.collections.map.len",
+      "kind": "function",
+      "family": "collections",
+      "product": "portable-std",
+      "public": true,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "testStatus": "complete",
+      "referenceStatus": "input-ready",
+      "specOwner": "libraries/std/collections/reference.md",
+      "owners": {
+        "contract": "libraries/std/collections/api/map_set.rs",
+        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs",
+        "backend": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol",
+        "runtime": "runtime/src/collections_map_abi.rs",
+        "test": "tools/reml/tests/fixtures/reliability/collections/access_methods.reml"
+      },
+      "availability": {
+        "frontend": "supported",
+        "mir": "not-audited",
+        "direct_runtime": "supported",
+        "fixed_pipeline": "not-audited",
+        "llvm_aot": "supported",
+        "jit": "not-audited",
+        "interpreter": "not-audited",
+        "wasm": "not-audited"
+      },
+      "physicalSurfaces": [
+        {
+          "key": "value:std.collections.map.len",
+          "path": "std.collections.map.len",
+          "relation": "canonical",
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/collections.json#value:std.collections.map.len"
+        }
+      ],
+      "migrations": [],
+      "semanticFingerprint": "4c2a068c335954c8d0824df697188dee501b7d5cce6e3487580415e2c564c745",
+      "lastVerified": "2026-12-07",
       "discovery": {
         "definition": "../../../libraries/std/collections/reference.md",
         "module": "std.collections.map",
@@ -33393,11 +33366,11 @@
         "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol",
         "runtime": "runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_p50_collections_function_gap_002.rs;runtime/src/lib.rs;runtime/native/tests/test_std_collections_p50_second_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs"
+        "test": "tools/reml/tests/fixtures/reliability/collections/access_methods.reml"
       },
       "availability": {
         "frontend": "supported",
-        "mir": "not-audited",
+        "mir": "supported",
         "llvm_aot": "supported",
         "jit": "not-audited",
         "wasm_wasi": "not-audited",
@@ -33415,7 +33388,7 @@
       ],
       "migrations": [],
       "semanticFingerprint": "5ff85cce63ab74f4521613477aed18c5064c384548e2b18b71e841e3d5164635",
-      "lastVerified": "2026-09-10",
+      "lastVerified": "2026-12-26",
       "sourcePath": "std.collections.map.merge",
       "discovery": {
         "definition": "../../../libraries/std/collections/reference.md",
@@ -33442,11 +33415,11 @@
         "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol",
         "runtime": "runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_p50_collections_function_gap_002.rs;runtime/src/lib.rs;runtime/native/tests/test_std_collections_p50_second_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs"
+        "test": "tools/reml/tests/fixtures/reliability/collections/access_methods.reml"
       },
       "availability": {
         "frontend": "supported",
-        "mir": "not-audited",
+        "mir": "supported",
         "llvm_aot": "supported",
         "jit": "not-audited",
         "wasm_wasi": "not-audited",
@@ -33464,7 +33437,7 @@
       ],
       "migrations": [],
       "semanticFingerprint": "e8cdd5fc7f13549e6a9481cd38d6930395eceb01c52e02d1101c057aa90d3c2e",
-      "lastVerified": "2026-09-10",
+      "lastVerified": "2026-12-26",
       "sourcePath": "std.collections.map.remove",
       "discovery": {
         "definition": "../../../libraries/std/collections/reference.md",
@@ -33523,6 +33496,55 @@
       }
     },
     {
+      "apiId": "value:std.collections.map.update",
+      "canonicalName": "std.collections.map.update",
+      "displayName": "std.collections.map.update",
+      "sourcePath": "std.collections.map.update",
+      "kind": "function",
+      "family": "collections",
+      "product": "portable-std",
+      "public": true,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "testStatus": "complete",
+      "referenceStatus": "input-ready",
+      "specOwner": "libraries/std/collections/reference.md",
+      "owners": {
+        "contract": "libraries/std/collections/api/map_set.rs",
+        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs",
+        "backend": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol",
+        "runtime": "runtime/src/collections_map_abi.rs",
+        "test": "tools/reml/tests/fixtures/reliability/collections/access_methods.reml"
+      },
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "direct_runtime": "supported",
+        "fixed_pipeline": "not-audited",
+        "llvm_aot": "supported",
+        "jit": "not-audited",
+        "interpreter": "not-audited",
+        "wasm": "not-audited"
+      },
+      "physicalSurfaces": [
+        {
+          "key": "value:std.collections.map.update",
+          "path": "std.collections.map.update",
+          "relation": "canonical",
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/collections.json#value:std.collections.map.update"
+        }
+      ],
+      "migrations": [],
+      "semanticFingerprint": "9275b80bfcb86735073b6050b2412d5d67048caa5d421c3b6413cb91e7cb1d18",
+      "lastVerified": "2026-12-26",
+      "discovery": {
+        "definition": "../../../libraries/std/collections/reference.md",
+        "module": "std.collections.map",
+        "alias": "Map",
+        "use": "use std.collections.map as Map"
+      }
+    },
+    {
       "apiId": "IAPI-53FD1F484838",
       "canonicalName": "std.collections.map.values",
       "displayName": "std.collections.map.values",
@@ -33540,11 +33562,11 @@
         "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol",
         "runtime": "runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_p50_collections_function_gap_002.rs;runtime/src/lib.rs;runtime/native/tests/test_std_collections_p50_second_contract.c;compiler/backend/llvm/src/builtin_api_routes.rs"
+        "test": "tools/reml/tests/fixtures/reliability/collections/access_methods.reml"
       },
       "availability": {
         "frontend": "supported",
-        "mir": "not-audited",
+        "mir": "supported",
         "llvm_aot": "supported",
         "jit": "not-audited",
         "wasm_wasi": "not-audited",
@@ -33562,7 +33584,7 @@
       ],
       "migrations": [],
       "semanticFingerprint": "20dceea1b5bff727e92d20c2f85eea7f7675db2a2b246793a31962e13ea6c6a5",
-      "lastVerified": "2026-09-10",
+      "lastVerified": "2026-12-26",
       "sourcePath": "std.collections.map.values",
       "discovery": {
         "definition": "../../../libraries/std/collections/reference.md",
@@ -34449,7 +34471,7 @@
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "6acc2316fc1153798775583034f0a4048128f7c0724134b8276b947d07500072",
+      "semanticFingerprint": "e4867208b5f4b9e3db4caf885856dce292c30dd212cc9534013e61d9a6bbbf22",
       "lastVerified": "2026-12-10",
       "discovery": {
         "definition": "../../../libraries/std/collections/reference.md",
@@ -34548,6 +34570,59 @@
       }
     },
     {
+      "apiId": "value:std.collections.table.contains_key",
+      "canonicalName": "std.collections.table.contains_key",
+      "displayName": "std.collections.table.contains_key",
+      "sourcePath": "std.collections.table.contains_key",
+      "kind": "function",
+      "family": "collections",
+      "product": "portable-std",
+      "public": true,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "testStatus": "complete",
+      "referenceStatus": "input-ready",
+      "specOwner": "libraries/std/collections/reference.md",
+      "owners": {
+        "contract": "libraries/std/collections/api/vec_table.rs",
+        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs",
+        "backend": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol",
+        "runtime": "runtime/src/collections_table_abi.rs",
+        "test": "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+      },
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "direct_runtime": "supported",
+        "fixed_pipeline": "not-audited",
+        "llvm_aot": "supported",
+        "jit": "supported",
+        "interpreter": "not-audited",
+        "wasm": "unsupported",
+        "macos": "supported",
+        "linux": "unsupported",
+        "windows": "unsupported",
+        "wasm_wasi": "unsupported"
+      },
+      "physicalSurfaces": [
+        {
+          "key": "value:std.collections.table.contains_key",
+          "path": "std.collections.table.contains_key",
+          "relation": "canonical",
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/collections.json#value:std.collections.table.contains_key"
+        }
+      ],
+      "migrations": [],
+      "semanticFingerprint": "e7f4806eced6bda2ddf92841563f35ad557a1ec9515668adff41396d6e0331bd",
+      "lastVerified": "2026-12-10",
+      "discovery": {
+        "definition": "../../../libraries/std/collections/reference.md",
+        "module": "std.collections.table",
+        "alias": "Table",
+        "use": "use std.collections.table as Table"
+      }
+    },
+    {
       "apiId": "value:std.collections.table.freeze",
       "canonicalName": "std.collections.table.freeze",
       "displayName": "std.collections.table.freeze",
@@ -34601,6 +34676,59 @@
       }
     },
     {
+      "apiId": "value:std.collections.table.get",
+      "canonicalName": "std.collections.table.get",
+      "displayName": "std.collections.table.get",
+      "sourcePath": "std.collections.table.get",
+      "kind": "function",
+      "family": "collections",
+      "product": "portable-std",
+      "public": true,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "testStatus": "complete",
+      "referenceStatus": "input-ready",
+      "specOwner": "libraries/std/collections/reference.md",
+      "owners": {
+        "contract": "libraries/std/collections/api/vec_table.rs",
+        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs",
+        "backend": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol",
+        "runtime": "runtime/src/collections_table_abi.rs",
+        "test": "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+      },
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "direct_runtime": "supported",
+        "fixed_pipeline": "not-audited",
+        "llvm_aot": "supported",
+        "jit": "supported",
+        "interpreter": "not-audited",
+        "wasm": "unsupported",
+        "macos": "supported",
+        "linux": "unsupported",
+        "windows": "unsupported",
+        "wasm_wasi": "unsupported"
+      },
+      "physicalSurfaces": [
+        {
+          "key": "value:std.collections.table.get",
+          "path": "std.collections.table.get",
+          "relation": "canonical",
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/collections.json#value:std.collections.table.get"
+        }
+      ],
+      "migrations": [],
+      "semanticFingerprint": "52937771472c8dcad5b9a6133a9db330c9e369d8189b8d1052270d7cb9ab33d0",
+      "lastVerified": "2026-12-10",
+      "discovery": {
+        "definition": "../../../libraries/std/collections/reference.md",
+        "module": "std.collections.table",
+        "alias": "Table",
+        "use": "use std.collections.table as Table"
+      }
+    },
+    {
       "apiId": "IAPI-02356662A8C6",
       "canonicalName": "std.collections.table.insert",
       "displayName": "std.collections.table.insert",
@@ -34639,7 +34767,7 @@
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "1c285d974d484bceea91b042f358dd7f15725112c548bcd7e92b23414578b112",
+      "semanticFingerprint": "5a1af2d33fe49108e4fc7a07a6622c9e0c9f19071aece1ece863abf45078fa80",
       "lastVerified": "2026-12-10",
       "sourcePath": "std.collections.table.insert",
       "discovery": {
@@ -34694,6 +34822,59 @@
       ],
       "migrations": [],
       "semanticFingerprint": "2a225dbc4fcdc67ba21d82142813a9d5006686fa7086f1df6cdf3d8ea09260e5",
+      "lastVerified": "2026-12-10",
+      "discovery": {
+        "definition": "../../../libraries/std/collections/reference.md",
+        "module": "std.collections.table",
+        "alias": "Table",
+        "use": "use std.collections.table as Table"
+      }
+    },
+    {
+      "apiId": "value:std.collections.table.len",
+      "canonicalName": "std.collections.table.len",
+      "displayName": "std.collections.table.len",
+      "sourcePath": "std.collections.table.len",
+      "kind": "function",
+      "family": "collections",
+      "product": "portable-std",
+      "public": true,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "testStatus": "complete",
+      "referenceStatus": "input-ready",
+      "specOwner": "libraries/std/collections/reference.md",
+      "owners": {
+        "contract": "libraries/std/collections/api/vec_table.rs",
+        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs",
+        "backend": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol",
+        "runtime": "runtime/src/collections_table_abi.rs",
+        "test": "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+      },
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "direct_runtime": "supported",
+        "fixed_pipeline": "not-audited",
+        "llvm_aot": "supported",
+        "jit": "supported",
+        "interpreter": "not-audited",
+        "wasm": "unsupported",
+        "macos": "supported",
+        "linux": "unsupported",
+        "windows": "unsupported",
+        "wasm_wasi": "unsupported"
+      },
+      "physicalSurfaces": [
+        {
+          "key": "value:std.collections.table.len",
+          "path": "std.collections.table.len",
+          "relation": "canonical",
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/collections.json#value:std.collections.table.len"
+        }
+      ],
+      "migrations": [],
+      "semanticFingerprint": "c8a7fb268a3f5797ec2bda67337ad10bbf5740b1136e404541e64b05c3905595",
       "lastVerified": "2026-12-10",
       "discovery": {
         "definition": "../../../libraries/std/collections/reference.md",
@@ -34897,7 +35078,7 @@
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "d41635b2eaa584aafcd0e8d0affc3f165cdfd66ea876ed166468abe83fa849bc",
+      "semanticFingerprint": "3fe21854c2f9a3f16d882aa0d3d72cf4d80cc499c12237dbba54b7746cfa0fd4",
       "lastVerified": "2026-12-10",
       "discovery": {
         "definition": "../../../libraries/std/collections/reference.md",
@@ -34951,6 +35132,59 @@
       ],
       "migrations": [],
       "semanticFingerprint": "6e3788901aa15b8839fb8a02b3b4ff74964c67a2b1d20e631ddbd0123aa842fb",
+      "lastVerified": "2026-12-10",
+      "discovery": {
+        "definition": "../../../libraries/std/collections/reference.md",
+        "module": "std.collections.table",
+        "alias": "Table",
+        "use": "use std.collections.table as Table"
+      }
+    },
+    {
+      "apiId": "value:std.collections.table.update",
+      "canonicalName": "std.collections.table.update",
+      "displayName": "std.collections.table.update",
+      "sourcePath": "std.collections.table.update",
+      "kind": "function",
+      "family": "collections",
+      "product": "portable-std",
+      "public": true,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "testStatus": "complete",
+      "referenceStatus": "input-ready",
+      "specOwner": "libraries/std/collections/reference.md",
+      "owners": {
+        "contract": "libraries/std/collections/api/vec_table.rs",
+        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs",
+        "backend": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol",
+        "runtime": "runtime/src/collections_table_abi.rs",
+        "test": "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+      },
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "direct_runtime": "supported",
+        "fixed_pipeline": "not-audited",
+        "llvm_aot": "supported",
+        "jit": "supported",
+        "interpreter": "not-audited",
+        "wasm": "unsupported",
+        "macos": "supported",
+        "linux": "unsupported",
+        "windows": "unsupported",
+        "wasm_wasi": "unsupported"
+      },
+      "physicalSurfaces": [
+        {
+          "key": "value:std.collections.table.update",
+          "path": "std.collections.table.update",
+          "relation": "canonical",
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/collections.json#value:std.collections.table.update"
+        }
+      ],
+      "migrations": [],
+      "semanticFingerprint": "4e4210cf193936b354a2035bab6a8826e0ffd42f617beda3d9dc9ab14a1f9eea",
       "lastVerified": "2026-12-10",
       "discovery": {
         "definition": "../../../libraries/std/collections/reference.md",
@@ -47402,51 +47636,6 @@
       }
     },
     {
-      "apiId": "P50-encoding-type:JsonDecode",
-      "canonicalName": "std.encode.JsonDecode",
-      "displayName": "std.encode.JsonDecode",
-      "kind": "type",
-      "family": "encode",
-      "product": "portable-std",
-      "public": true,
-      "surfaceStatus": "physical-canonical",
-      "implementationStatus": "test-only",
-      "testStatus": "missing",
-      "referenceStatus": "pending",
-      "specOwner": "libraries/std/encode/reference.md",
-      "owners": {
-        "contract": "compiler/contracts/data/stdlib/v3/families/encode.json#type:JsonDecode",
-        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types",
-        "backend": "N/A: type/constructor identity is frontend-owned",
-        "runtime": "N/A: no execution route; P13-existing-types must classify it",
-        "test": "N/A: no v3 fixture evidence; P13-existing-types must add a test or justify N/A"
-      },
-      "availability": {
-        "frontend": "not-audited",
-        "mir": "not-audited",
-        "llvm_aot": "not-audited",
-        "jit": "not-audited",
-        "wasm_wasi": "not-audited",
-        "macos": "not-audited",
-        "linux": "not-audited",
-        "windows": "not-audited"
-      },
-      "physicalSurfaces": [
-        {
-          "key": "type:JsonDecode",
-          "path": "JsonDecode",
-          "relation": "canonical",
-          "contractOwner": "compiler/contracts/data/stdlib/v3/families/encode.json#type:JsonDecode"
-        }
-      ],
-      "migrations": [],
-      "semanticFingerprint": "2f696047c2bd8b2923bff4c6c88371934cdcc2701d91e0211496fb43e64186d6",
-      "lastVerified": "2026-09-04",
-      "discovery": {
-        "definition": "../../../libraries/std/encode/reference.md"
-      }
-    },
-    {
       "apiId": "P50-encoding-type:JsonDecodeOptions",
       "canonicalName": "std.encode.JsonDecodeOptions",
       "displayName": "std.encode.JsonDecodeOptions",
@@ -47531,51 +47720,6 @@
       ],
       "migrations": [],
       "semanticFingerprint": "6676468e9e82cc16146aee35d4b54bf88a231d5bc57ef1ffbe6886f64acc8296",
-      "lastVerified": "2026-09-04",
-      "discovery": {
-        "definition": "../../../libraries/std/encode/reference.md"
-      }
-    },
-    {
-      "apiId": "P50-encoding-type:JsonEncode",
-      "canonicalName": "std.encode.JsonEncode",
-      "displayName": "std.encode.JsonEncode",
-      "kind": "type",
-      "family": "encode",
-      "product": "portable-std",
-      "public": true,
-      "surfaceStatus": "physical-canonical",
-      "implementationStatus": "test-only",
-      "testStatus": "missing",
-      "referenceStatus": "pending",
-      "specOwner": "libraries/std/encode/reference.md",
-      "owners": {
-        "contract": "compiler/contracts/data/stdlib/v3/families/encode.json#type:JsonEncode",
-        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types",
-        "backend": "N/A: type/constructor identity is frontend-owned",
-        "runtime": "N/A: no execution route; P13-existing-types must classify it",
-        "test": "N/A: no v3 fixture evidence; P13-existing-types must add a test or justify N/A"
-      },
-      "availability": {
-        "frontend": "not-audited",
-        "mir": "not-audited",
-        "llvm_aot": "not-audited",
-        "jit": "not-audited",
-        "wasm_wasi": "not-audited",
-        "macos": "not-audited",
-        "linux": "not-audited",
-        "windows": "not-audited"
-      },
-      "physicalSurfaces": [
-        {
-          "key": "type:JsonEncode",
-          "path": "JsonEncode",
-          "relation": "canonical",
-          "contractOwner": "compiler/contracts/data/stdlib/v3/families/encode.json#type:JsonEncode"
-        }
-      ],
-      "migrations": [],
-      "semanticFingerprint": "4d148a5c54df11e2204b19df1e1b092fb8b016a25c1b73a232e1920ba1211e9a",
       "lastVerified": "2026-09-04",
       "discovery": {
         "definition": "../../../libraries/std/encode/reference.md"
@@ -66474,6 +66618,182 @@
       }
     },
     {
+      "apiId": "value:std.math.acos",
+      "canonicalName": "std.math.acos",
+      "displayName": "std.math.acos",
+      "sourcePath": "std.math.acos",
+      "kind": "function",
+      "family": "math",
+      "product": "portable-std",
+      "public": true,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "testStatus": "complete",
+      "referenceStatus": "input-ready",
+      "specOwner": "libraries/std/math/reference.md",
+      "owners": {
+        "contract": "libraries/std/math/api/scalar.rs",
+        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
+        "backend": "compiler/backend/llvm::direct_native",
+        "runtime": "runtime/src/stdlib/math/scalar.rs",
+        "test": "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+      },
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "physicalSurfaces": [
+        {
+          "key": "value:std.math.acos",
+          "path": "std.math.acos",
+          "relation": "canonical",
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/math.json#value:std.math.acos"
+        }
+      ],
+      "migrations": [],
+      "semanticFingerprint": "44bfa1d15e4308d605bead2725ae9f90963a1a768f0d5b656f802c44be2d492a",
+      "lastVerified": "2026-12-26",
+      "discovery": {
+        "definition": "../../../libraries/std/math/reference.md",
+        "module": "std.math",
+        "alias": "Math",
+        "use": "use std.math as Math"
+      }
+    },
+    {
+      "apiId": "value:std.math.asin",
+      "canonicalName": "std.math.asin",
+      "displayName": "std.math.asin",
+      "sourcePath": "std.math.asin",
+      "kind": "function",
+      "family": "math",
+      "product": "portable-std",
+      "public": true,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "testStatus": "complete",
+      "referenceStatus": "input-ready",
+      "specOwner": "libraries/std/math/reference.md",
+      "owners": {
+        "contract": "libraries/std/math/api/scalar.rs",
+        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
+        "backend": "compiler/backend/llvm::direct_native",
+        "runtime": "runtime/src/stdlib/math/scalar.rs",
+        "test": "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+      },
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "physicalSurfaces": [
+        {
+          "key": "value:std.math.asin",
+          "path": "std.math.asin",
+          "relation": "canonical",
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/math.json#value:std.math.asin"
+        }
+      ],
+      "migrations": [],
+      "semanticFingerprint": "698e46230b1e55973f651a664942328f2bde67304aeaf867fe2345a29c417c62",
+      "lastVerified": "2026-12-26",
+      "discovery": {
+        "definition": "../../../libraries/std/math/reference.md",
+        "module": "std.math",
+        "alias": "Math",
+        "use": "use std.math as Math"
+      }
+    },
+    {
+      "apiId": "value:std.math.atan",
+      "canonicalName": "std.math.atan",
+      "displayName": "std.math.atan",
+      "sourcePath": "std.math.atan",
+      "kind": "function",
+      "family": "math",
+      "product": "portable-std",
+      "public": true,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "testStatus": "complete",
+      "referenceStatus": "input-ready",
+      "specOwner": "libraries/std/math/reference.md",
+      "owners": {
+        "contract": "libraries/std/math/api/scalar.rs",
+        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
+        "backend": "compiler/backend/llvm::direct_native",
+        "runtime": "runtime/src/stdlib/math/scalar.rs",
+        "test": "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+      },
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "physicalSurfaces": [
+        {
+          "key": "value:std.math.atan",
+          "path": "std.math.atan",
+          "relation": "canonical",
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/math.json#value:std.math.atan"
+        }
+      ],
+      "migrations": [],
+      "semanticFingerprint": "36965b951d14ea9361d1b94dc0bf8bf5488258f1de3e55bc7296b8b3588d0e2e",
+      "lastVerified": "2026-12-26",
+      "discovery": {
+        "definition": "../../../libraries/std/math/reference.md",
+        "module": "std.math",
+        "alias": "Math",
+        "use": "use std.math as Math"
+      }
+    },
+    {
+      "apiId": "value:std.math.atan2",
+      "canonicalName": "std.math.atan2",
+      "displayName": "std.math.atan2",
+      "sourcePath": "std.math.atan2",
+      "kind": "function",
+      "family": "math",
+      "product": "portable-std",
+      "public": true,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "testStatus": "complete",
+      "referenceStatus": "input-ready",
+      "specOwner": "libraries/std/math/reference.md",
+      "owners": {
+        "contract": "libraries/std/math/api/scalar.rs",
+        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
+        "backend": "compiler/backend/llvm::direct_native",
+        "runtime": "runtime/src/stdlib/math/scalar.rs",
+        "test": "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+      },
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "physicalSurfaces": [
+        {
+          "key": "value:std.math.atan2",
+          "path": "std.math.atan2",
+          "relation": "canonical",
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/math.json#value:std.math.atan2"
+        }
+      ],
+      "migrations": [],
+      "semanticFingerprint": "bf72ac2b6531cf49fee05a260c035386e0e38da9ed3427c057bc04eb6ec0833f",
+      "lastVerified": "2026-12-26",
+      "discovery": {
+        "definition": "../../../libraries/std/math/reference.md",
+        "module": "std.math",
+        "alias": "Math",
+        "use": "use std.math as Math"
+      }
+    },
+    {
       "apiId": "value:std.math.bits.count_ones",
       "canonicalName": "std.math.bits.count_ones",
       "displayName": "std.math.bits.count_ones",
@@ -66606,6 +66926,50 @@
         "module": "std.math.bits",
         "alias": "Bits",
         "use": "use std.math.bits as Bits"
+      }
+    },
+    {
+      "apiId": "value:std.math.ceil",
+      "canonicalName": "std.math.ceil",
+      "displayName": "std.math.ceil",
+      "sourcePath": "std.math.ceil",
+      "kind": "function",
+      "family": "math",
+      "product": "portable-std",
+      "public": true,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "testStatus": "complete",
+      "referenceStatus": "input-ready",
+      "specOwner": "libraries/std/math/reference.md",
+      "owners": {
+        "contract": "libraries/std/math/api/scalar.rs",
+        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
+        "backend": "compiler/backend/llvm::direct_native",
+        "runtime": "runtime/src/stdlib/math/scalar.rs",
+        "test": "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+      },
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "physicalSurfaces": [
+        {
+          "key": "value:std.math.ceil",
+          "path": "std.math.ceil",
+          "relation": "canonical",
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/math.json#value:std.math.ceil"
+        }
+      ],
+      "migrations": [],
+      "semanticFingerprint": "091cba9d5fca55f2892bef7cc6d82d359b78c053a05c5e7a4480c051ade4d872",
+      "lastVerified": "2026-12-26",
+      "discovery": {
+        "definition": "../../../libraries/std/math/reference.md",
+        "module": "std.math",
+        "alias": "Math",
+        "use": "use std.math as Math"
       }
     },
     {
@@ -67630,6 +67994,50 @@
       }
     },
     {
+      "apiId": "value:std.math.degrees",
+      "canonicalName": "std.math.degrees",
+      "displayName": "std.math.degrees",
+      "sourcePath": "std.math.degrees",
+      "kind": "function",
+      "family": "math",
+      "product": "portable-std",
+      "public": true,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "testStatus": "complete",
+      "referenceStatus": "input-ready",
+      "specOwner": "libraries/std/math/reference.md",
+      "owners": {
+        "contract": "libraries/std/math/api/scalar.rs",
+        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
+        "backend": "compiler/backend/llvm::direct_native",
+        "runtime": "runtime/src/stdlib/math/scalar.rs",
+        "test": "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+      },
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "physicalSurfaces": [
+        {
+          "key": "value:std.math.degrees",
+          "path": "std.math.degrees",
+          "relation": "canonical",
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/math.json#value:std.math.degrees"
+        }
+      ],
+      "migrations": [],
+      "semanticFingerprint": "ea6c2c7cf3e9de83f39008384d1a375053a0ef155838785f5294352bac00890b",
+      "lastVerified": "2026-12-26",
+      "discovery": {
+        "definition": "../../../libraries/std/math/reference.md",
+        "module": "std.math",
+        "alias": "Math",
+        "use": "use std.math as Math"
+      }
+    },
+    {
       "apiId": "IAPI-E72DA8F17477",
       "canonicalName": "std.math.exp",
       "displayName": "std.math.exp",
@@ -67671,6 +68079,94 @@
       "semanticFingerprint": "256c28e789a46adcdc18eee873e59cf7a6eaa7cfffb86615672c987b8cb584d2",
       "lastVerified": "2026-09-12",
       "sourcePath": "std.math.exp",
+      "discovery": {
+        "definition": "../../../libraries/std/math/reference.md",
+        "module": "std.math",
+        "alias": "Math",
+        "use": "use std.math as Math"
+      }
+    },
+    {
+      "apiId": "value:std.math.floor",
+      "canonicalName": "std.math.floor",
+      "displayName": "std.math.floor",
+      "sourcePath": "std.math.floor",
+      "kind": "function",
+      "family": "math",
+      "product": "portable-std",
+      "public": true,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "testStatus": "complete",
+      "referenceStatus": "input-ready",
+      "specOwner": "libraries/std/math/reference.md",
+      "owners": {
+        "contract": "libraries/std/math/api/scalar.rs",
+        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
+        "backend": "compiler/backend/llvm::direct_native",
+        "runtime": "runtime/src/stdlib/math/scalar.rs",
+        "test": "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+      },
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "physicalSurfaces": [
+        {
+          "key": "value:std.math.floor",
+          "path": "std.math.floor",
+          "relation": "canonical",
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/math.json#value:std.math.floor"
+        }
+      ],
+      "migrations": [],
+      "semanticFingerprint": "45ad46c3458d2794212d1dba39b76c84990798052dff48694e1ccf82da505f22",
+      "lastVerified": "2026-12-26",
+      "discovery": {
+        "definition": "../../../libraries/std/math/reference.md",
+        "module": "std.math",
+        "alias": "Math",
+        "use": "use std.math as Math"
+      }
+    },
+    {
+      "apiId": "value:std.math.fract",
+      "canonicalName": "std.math.fract",
+      "displayName": "std.math.fract",
+      "sourcePath": "std.math.fract",
+      "kind": "function",
+      "family": "math",
+      "product": "portable-std",
+      "public": true,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "testStatus": "complete",
+      "referenceStatus": "input-ready",
+      "specOwner": "libraries/std/math/reference.md",
+      "owners": {
+        "contract": "libraries/std/math/api/scalar.rs",
+        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
+        "backend": "compiler/backend/llvm::direct_native",
+        "runtime": "runtime/src/stdlib/math/scalar.rs",
+        "test": "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+      },
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "physicalSurfaces": [
+        {
+          "key": "value:std.math.fract",
+          "path": "std.math.fract",
+          "relation": "canonical",
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/math.json#value:std.math.fract"
+        }
+      ],
+      "migrations": [],
+      "semanticFingerprint": "3760b5b3abd53348d3af7f53af9be8fab6412b16d7c68dd3dc795784352e401f",
+      "lastVerified": "2026-12-26",
       "discovery": {
         "definition": "../../../libraries/std/math/reference.md",
         "module": "std.math",
@@ -67721,6 +68217,50 @@
       "semanticFingerprint": "b9de3edd9358bae67ff7774fec243bd28289a1b231a0c570aa560e05742203b7",
       "lastVerified": "2026-09-12",
       "sourcePath": "std.math.histogram",
+      "discovery": {
+        "definition": "../../../libraries/std/math/reference.md",
+        "module": "std.math",
+        "alias": "Math",
+        "use": "use std.math as Math"
+      }
+    },
+    {
+      "apiId": "value:std.math.lerp",
+      "canonicalName": "std.math.lerp",
+      "displayName": "std.math.lerp",
+      "sourcePath": "std.math.lerp",
+      "kind": "function",
+      "family": "math",
+      "product": "portable-std",
+      "public": true,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "testStatus": "complete",
+      "referenceStatus": "input-ready",
+      "specOwner": "libraries/std/math/reference.md",
+      "owners": {
+        "contract": "libraries/std/math/api/scalar.rs",
+        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
+        "backend": "compiler/backend/llvm::direct_native",
+        "runtime": "runtime/src/stdlib/math/scalar.rs",
+        "test": "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+      },
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "physicalSurfaces": [
+        {
+          "key": "value:std.math.lerp",
+          "path": "std.math.lerp",
+          "relation": "canonical",
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/math.json#value:std.math.lerp"
+        }
+      ],
+      "migrations": [],
+      "semanticFingerprint": "dc0469dc710c2e6f0bedfe712826a21196bd8f71936ab37a55372cec97a3fb19",
+      "lastVerified": "2026-12-26",
       "discovery": {
         "definition": "../../../libraries/std/math/reference.md",
         "module": "std.math",
@@ -68124,6 +68664,50 @@
       }
     },
     {
+      "apiId": "value:std.math.radians",
+      "canonicalName": "std.math.radians",
+      "displayName": "std.math.radians",
+      "sourcePath": "std.math.radians",
+      "kind": "function",
+      "family": "math",
+      "product": "portable-std",
+      "public": true,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "testStatus": "complete",
+      "referenceStatus": "input-ready",
+      "specOwner": "libraries/std/math/reference.md",
+      "owners": {
+        "contract": "libraries/std/math/api/scalar.rs",
+        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
+        "backend": "compiler/backend/llvm::direct_native",
+        "runtime": "runtime/src/stdlib/math/scalar.rs",
+        "test": "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+      },
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "physicalSurfaces": [
+        {
+          "key": "value:std.math.radians",
+          "path": "std.math.radians",
+          "relation": "canonical",
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/math.json#value:std.math.radians"
+        }
+      ],
+      "migrations": [],
+      "semanticFingerprint": "e31ce4266f42918eb719ed9e957ff614c804afb95fb1fc8b68ec5ed4bfc1dfb9",
+      "lastVerified": "2026-12-26",
+      "discovery": {
+        "definition": "../../../libraries/std/math/reference.md",
+        "module": "std.math",
+        "alias": "Math",
+        "use": "use std.math as Math"
+      }
+    },
+    {
       "apiId": "IAPI-9AF57BF2DA24",
       "canonicalName": "std.math.rolling_average",
       "displayName": "std.math.rolling_average",
@@ -68166,6 +68750,50 @@
       "semanticFingerprint": "72aa8c4adca6837f167155310b50c680c35e995b8c1eb7d1903c5b04f5baaf83",
       "lastVerified": "2026-09-12",
       "sourcePath": "std.math.rolling_average",
+      "discovery": {
+        "definition": "../../../libraries/std/math/reference.md",
+        "module": "std.math",
+        "alias": "Math",
+        "use": "use std.math as Math"
+      }
+    },
+    {
+      "apiId": "value:std.math.round",
+      "canonicalName": "std.math.round",
+      "displayName": "std.math.round",
+      "sourcePath": "std.math.round",
+      "kind": "function",
+      "family": "math",
+      "product": "portable-std",
+      "public": true,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "testStatus": "complete",
+      "referenceStatus": "input-ready",
+      "specOwner": "libraries/std/math/reference.md",
+      "owners": {
+        "contract": "libraries/std/math/api/scalar.rs",
+        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
+        "backend": "compiler/backend/llvm::direct_native",
+        "runtime": "runtime/src/stdlib/math/scalar.rs",
+        "test": "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+      },
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "physicalSurfaces": [
+        {
+          "key": "value:std.math.round",
+          "path": "std.math.round",
+          "relation": "canonical",
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/math.json#value:std.math.round"
+        }
+      ],
+      "migrations": [],
+      "semanticFingerprint": "b4bfe9068bc135381327e02e6be1f0f0ef8c0e82f97a2e367d521a22b7729e83",
+      "lastVerified": "2026-12-26",
       "discovery": {
         "definition": "../../../libraries/std/math/reference.md",
         "module": "std.math",
@@ -68412,6 +69040,50 @@
       "semanticFingerprint": "a7e30cbd83d12f976ba5d6401c8e92f6124786ad7d246e0492e2859c44ebcb6d",
       "lastVerified": "2026-12-13",
       "sourcePath": "std.math.sin",
+      "discovery": {
+        "definition": "../../../libraries/std/math/reference.md",
+        "module": "std.math",
+        "alias": "Math",
+        "use": "use std.math as Math"
+      }
+    },
+    {
+      "apiId": "value:std.math.sin_cos",
+      "canonicalName": "std.math.sin_cos",
+      "displayName": "std.math.sin_cos",
+      "sourcePath": "std.math.sin_cos",
+      "kind": "function",
+      "family": "math",
+      "product": "portable-std",
+      "public": true,
+      "surfaceStatus": "physical-canonical",
+      "implementationStatus": "complete",
+      "testStatus": "complete",
+      "referenceStatus": "input-ready",
+      "specOwner": "libraries/std/math/reference.md",
+      "owners": {
+        "contract": "libraries/std/math/api/scalar.rs",
+        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
+        "backend": "compiler/backend/llvm::direct_native",
+        "runtime": "runtime/src/stdlib/math/scalar.rs",
+        "test": "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+      },
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "physicalSurfaces": [
+        {
+          "key": "value:std.math.sin_cos",
+          "path": "std.math.sin_cos",
+          "relation": "canonical",
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/math.json#value:std.math.sin_cos"
+        }
+      ],
+      "migrations": [],
+      "semanticFingerprint": "5fd24553c1c5a661ce997840cd8d9272c24119006c8a27be95153aa985cfc242",
+      "lastVerified": "2026-12-26",
       "discovery": {
         "definition": "../../../libraries/std/math/reference.md",
         "module": "std.math",
@@ -81846,7 +82518,7 @@
         "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/parse.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/parse/ffi.rs",
-        "test": "compiler/frontend/tests/typeck_p50_parse_portable_boundaries.rs;tools/reml/tests/runtime_samples.rs;runtime/native/tests/parse_portable_first_artifact_fixture.c;tests/examples/runtime_smoke/authoring-parse-portable-first-smoke.reml"
+        "test": "compiler/frontend/tests/typeck_p50_parse_portable_boundaries.rs;tools/reml/tests/parse_limits.rs;runtime/native/tests/parse_portable_first_artifact_fixture.c;tests/examples/runtime_smoke/authoring-parse-portable-first-smoke.reml"
       },
       "availability": {
         "frontend": "supported",
@@ -82042,7 +82714,7 @@
         "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/parse.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/parse/ffi.rs",
-        "test": "compiler/frontend/tests/typeck_p50_parse_portable_boundaries.rs;tools/reml/tests/runtime_samples.rs;runtime/native/tests/parse_portable_first_artifact_fixture.c;tests/examples/runtime_smoke/authoring-parse-portable-first-smoke.reml"
+        "test": "compiler/frontend/tests/typeck_p50_parse_portable_boundaries.rs;tools/reml/tests/parse_limits.rs;runtime/native/tests/parse_portable_first_artifact_fixture.c;tests/examples/runtime_smoke/authoring-parse-portable-first-smoke.reml"
       },
       "availability": {
         "frontend": "supported",
@@ -82140,7 +82812,7 @@
         "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/parse.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/parse/ffi.rs",
-        "test": "compiler/frontend/tests/typeck_p50_parse_portable_boundaries.rs;tools/reml/tests/runtime_samples.rs;runtime/native/tests/parse_portable_first_artifact_fixture.c;tests/examples/runtime_smoke/authoring-parse-portable-first-smoke.reml"
+        "test": "compiler/frontend/tests/typeck_p50_parse_portable_boundaries.rs;tools/reml/tests/parse_limits.rs;runtime/native/tests/parse_portable_first_artifact_fixture.c;tests/examples/runtime_smoke/authoring-parse-portable-first-smoke.reml"
       },
       "availability": {
         "frontend": "supported",
@@ -82178,7 +82850,7 @@
         "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/parse.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/parse/ffi.rs",
-        "test": "compiler/frontend/tests/typeck_p50_parse_portable_boundaries.rs;tools/reml/tests/runtime_samples.rs;runtime/native/tests/parse_portable_first_artifact_fixture.c;tests/examples/runtime_smoke/authoring-parse-portable-first-smoke.reml"
+        "test": "compiler/frontend/tests/typeck_p50_parse_portable_boundaries.rs;tools/reml/tests/parse_limits.rs;runtime/native/tests/parse_portable_first_artifact_fixture.c;tests/examples/runtime_smoke/authoring-parse-portable-first-smoke.reml"
       },
       "availability": {
         "frontend": "supported",
@@ -82216,7 +82888,7 @@
         "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/parse.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/parse/ffi.rs",
-        "test": "compiler/frontend/tests/typeck_p50_parse_portable_boundaries.rs;tools/reml/tests/runtime_samples.rs;runtime/native/tests/parse_portable_first_artifact_fixture.c;tests/examples/runtime_smoke/authoring-parse-portable-first-smoke.reml"
+        "test": "compiler/frontend/tests/typeck_p50_parse_portable_boundaries.rs;tools/reml/tests/parse_limits.rs;runtime/native/tests/parse_portable_first_artifact_fixture.c;tests/examples/runtime_smoke/authoring-parse-portable-first-smoke.reml"
       },
       "availability": {
         "frontend": "supported",
@@ -82254,7 +82926,7 @@
         "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/parse.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/parse/ffi.rs",
-        "test": "compiler/frontend/tests/typeck_p50_parse_portable_boundaries.rs;tools/reml/tests/runtime_samples.rs;runtime/native/tests/parse_portable_first_artifact_fixture.c;tests/examples/runtime_smoke/authoring-parse-portable-first-smoke.reml"
+        "test": "compiler/frontend/tests/typeck_p50_parse_portable_boundaries.rs;tools/reml/tests/parse_limits.rs;runtime/native/tests/parse_portable_first_artifact_fixture.c;tests/examples/runtime_smoke/authoring-parse-portable-first-smoke.reml"
       },
       "availability": {
         "frontend": "supported",
@@ -82292,7 +82964,7 @@
         "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/parse.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/parse/ffi.rs",
-        "test": "compiler/frontend/tests/typeck_p50_parse_portable_boundaries.rs;tools/reml/tests/runtime_samples.rs;runtime/native/tests/parse_portable_first_artifact_fixture.c;tests/examples/runtime_smoke/authoring-parse-portable-first-smoke.reml"
+        "test": "compiler/frontend/tests/typeck_p50_parse_portable_boundaries.rs;tools/reml/tests/parse_limits.rs;runtime/native/tests/parse_portable_first_artifact_fixture.c;tests/examples/runtime_smoke/authoring-parse-portable-first-smoke.reml"
       },
       "availability": {
         "frontend": "supported",
@@ -82330,7 +83002,7 @@
         "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/parse.rs;compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs;compiler/backend/llvm/src/codegen.rs",
         "runtime": "runtime/src/parse/ffi.rs",
-        "test": "compiler/frontend/tests/typeck_p50_parse_portable_boundaries.rs;tools/reml/tests/runtime_samples.rs;runtime/native/tests/parse_portable_first_artifact_fixture.c;tests/examples/runtime_smoke/authoring-parse-portable-first-smoke.reml"
+        "test": "compiler/frontend/tests/typeck_p50_parse_portable_boundaries.rs;tools/reml/tests/parse_limits.rs;runtime/native/tests/parse_portable_first_artifact_fixture.c;tests/examples/runtime_smoke/authoring-parse-portable-first-smoke.reml"
       },
       "availability": {
         "frontend": "supported",
@@ -120287,6 +120959,23 @@
       }
     },
     {
+      "canonicalName": "profile.gui.paint_scene",
+      "displayName": "profile.gui.paint_scene",
+      "sourcePath": "profile.gui.paint_scene",
+      "kind": "function",
+      "public": true,
+      "specOwner": "runtime/profiles/gpu-gui/reference.md",
+      "availability": {},
+      "discovery": {
+        "definition": "../../../runtime/profiles/gpu-gui/reference.md",
+        "package": "reml-profile-gui",
+        "dependencyAlias": "Gui",
+        "module": "profile.gui",
+        "alias": "GuiApi",
+        "use": "use package(Gui).profile.gui as GuiApi"
+      }
+    },
+    {
       "canonicalName": "profile.gui.paint_text",
       "displayName": "profile.gui.paint_text",
       "sourcePath": "profile.gui.paint_text",
@@ -121932,6 +122621,177 @@
       }
     },
     {
+      "canonicalName": "std.encode.binary.read_f32",
+      "displayName": "std.encode.binary.read_f32",
+      "sourcePath": "std.encode.binary.read_f32",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/encode/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/encode/reference.md",
+        "module": "std.encode.binary",
+        "alias": "Binary",
+        "use": "use std.encode.binary as Binary"
+      }
+    },
+    {
+      "canonicalName": "std.encode.binary.read_f64",
+      "displayName": "std.encode.binary.read_f64",
+      "sourcePath": "std.encode.binary.read_f64",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/encode/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/encode/reference.md",
+        "module": "std.encode.binary",
+        "alias": "Binary",
+        "use": "use std.encode.binary as Binary"
+      }
+    },
+    {
+      "canonicalName": "std.encode.binary.read_i16",
+      "displayName": "std.encode.binary.read_i16",
+      "sourcePath": "std.encode.binary.read_i16",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/encode/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/encode/reference.md",
+        "module": "std.encode.binary",
+        "alias": "Binary",
+        "use": "use std.encode.binary as Binary"
+      }
+    },
+    {
+      "canonicalName": "std.encode.binary.read_i32",
+      "displayName": "std.encode.binary.read_i32",
+      "sourcePath": "std.encode.binary.read_i32",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/encode/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/encode/reference.md",
+        "module": "std.encode.binary",
+        "alias": "Binary",
+        "use": "use std.encode.binary as Binary"
+      }
+    },
+    {
+      "canonicalName": "std.encode.binary.read_i64",
+      "displayName": "std.encode.binary.read_i64",
+      "sourcePath": "std.encode.binary.read_i64",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/encode/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/encode/reference.md",
+        "module": "std.encode.binary",
+        "alias": "Binary",
+        "use": "use std.encode.binary as Binary"
+      }
+    },
+    {
+      "canonicalName": "std.encode.binary.read_i8",
+      "displayName": "std.encode.binary.read_i8",
+      "sourcePath": "std.encode.binary.read_i8",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/encode/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/encode/reference.md",
+        "module": "std.encode.binary",
+        "alias": "Binary",
+        "use": "use std.encode.binary as Binary"
+      }
+    },
+    {
+      "canonicalName": "std.encode.binary.read_u16",
+      "displayName": "std.encode.binary.read_u16",
+      "sourcePath": "std.encode.binary.read_u16",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/encode/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/encode/reference.md",
+        "module": "std.encode.binary",
+        "alias": "Binary",
+        "use": "use std.encode.binary as Binary"
+      }
+    },
+    {
+      "canonicalName": "std.encode.binary.read_u32",
+      "displayName": "std.encode.binary.read_u32",
+      "sourcePath": "std.encode.binary.read_u32",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/encode/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/encode/reference.md",
+        "module": "std.encode.binary",
+        "alias": "Binary",
+        "use": "use std.encode.binary as Binary"
+      }
+    },
+    {
+      "canonicalName": "std.encode.binary.read_u64",
+      "displayName": "std.encode.binary.read_u64",
+      "sourcePath": "std.encode.binary.read_u64",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/encode/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/encode/reference.md",
+        "module": "std.encode.binary",
+        "alias": "Binary",
+        "use": "use std.encode.binary as Binary"
+      }
+    },
+    {
       "canonicalName": "std.encode.csv.reader_with_mode",
       "displayName": "std.encode.csv.reader_with_mode",
       "sourcePath": "std.encode.csv.reader_with_mode",
@@ -121948,6 +122808,177 @@
         "module": "std.encode.csv",
         "alias": "Csv",
         "use": "use std.encode.csv as Csv"
+      }
+    },
+    {
+      "canonicalName": "std.encode.json.as_bool",
+      "displayName": "std.encode.json.as_bool",
+      "sourcePath": "std.encode.json.as_bool",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/encode/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/encode/reference.md",
+        "module": "std.encode.json",
+        "alias": "Json",
+        "use": "use std.encode.json as Json"
+      }
+    },
+    {
+      "canonicalName": "std.encode.json.as_float",
+      "displayName": "std.encode.json.as_float",
+      "sourcePath": "std.encode.json.as_float",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/encode/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/encode/reference.md",
+        "module": "std.encode.json",
+        "alias": "Json",
+        "use": "use std.encode.json as Json"
+      }
+    },
+    {
+      "canonicalName": "std.encode.json.as_int",
+      "displayName": "std.encode.json.as_int",
+      "sourcePath": "std.encode.json.as_int",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/encode/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/encode/reference.md",
+        "module": "std.encode.json",
+        "alias": "Json",
+        "use": "use std.encode.json as Json"
+      }
+    },
+    {
+      "canonicalName": "std.encode.json.as_string",
+      "displayName": "std.encode.json.as_string",
+      "sourcePath": "std.encode.json.as_string",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/encode/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/encode/reference.md",
+        "module": "std.encode.json",
+        "alias": "Json",
+        "use": "use std.encode.json as Json"
+      }
+    },
+    {
+      "canonicalName": "std.encode.json.fields",
+      "displayName": "std.encode.json.fields",
+      "sourcePath": "std.encode.json.fields",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/encode/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/encode/reference.md",
+        "module": "std.encode.json",
+        "alias": "Json",
+        "use": "use std.encode.json as Json"
+      }
+    },
+    {
+      "canonicalName": "std.encode.json.get",
+      "displayName": "std.encode.json.get",
+      "sourcePath": "std.encode.json.get",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/encode/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/encode/reference.md",
+        "module": "std.encode.json",
+        "alias": "Json",
+        "use": "use std.encode.json as Json"
+      }
+    },
+    {
+      "canonicalName": "std.encode.json.is_null",
+      "displayName": "std.encode.json.is_null",
+      "sourcePath": "std.encode.json.is_null",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/encode/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/encode/reference.md",
+        "module": "std.encode.json",
+        "alias": "Json",
+        "use": "use std.encode.json as Json"
+      }
+    },
+    {
+      "canonicalName": "std.encode.json.item",
+      "displayName": "std.encode.json.item",
+      "sourcePath": "std.encode.json.item",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/encode/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/encode/reference.md",
+        "module": "std.encode.json",
+        "alias": "Json",
+        "use": "use std.encode.json as Json"
+      }
+    },
+    {
+      "canonicalName": "std.encode.json.items",
+      "displayName": "std.encode.json.items",
+      "sourcePath": "std.encode.json.items",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/encode/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/encode/reference.md",
+        "module": "std.encode.json",
+        "alias": "Json",
+        "use": "use std.encode.json as Json"
       }
     },
     {
@@ -123970,6 +125001,63 @@
         "module": "std.testing",
         "alias": "Testing",
         "use": "use std.testing as Testing"
+      }
+    },
+    {
+      "canonicalName": "std.text.bytes.at",
+      "displayName": "std.text.bytes.at",
+      "sourcePath": "std.text.bytes.at",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/text/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/text/reference.md",
+        "module": "std.text.bytes",
+        "alias": "Bytes",
+        "use": "use std.text.bytes as Bytes"
+      }
+    },
+    {
+      "canonicalName": "std.text.bytes.get",
+      "displayName": "std.text.bytes.get",
+      "sourcePath": "std.text.bytes.get",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/text/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/text/reference.md",
+        "module": "std.text.bytes",
+        "alias": "Bytes",
+        "use": "use std.text.bytes as Bytes"
+      }
+    },
+    {
+      "canonicalName": "std.text.bytes.len",
+      "displayName": "std.text.bytes.len",
+      "sourcePath": "std.text.bytes.len",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/text/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "mir": "supported",
+        "llvm_aot": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/text/reference.md",
+        "module": "std.text.bytes",
+        "alias": "Bytes",
+        "use": "use std.text.bytes as Bytes"
       }
     },
     {

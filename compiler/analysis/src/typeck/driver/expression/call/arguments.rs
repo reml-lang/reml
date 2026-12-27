@@ -109,6 +109,10 @@ pub(super) fn expand(
             ]),
             name => reml_contracts::float_math::complex::Operation::from_path(name)
                 .map(|operation| operation.labels())
+                .or_else(|| {
+                    reml_contracts::float_math::scalar::Operation::from_path(name)
+                        .map(|operation| operation.labels())
+                })
                 .or_else(|| builtin_parameter_names(normalized)),
         };
         let shadows_function = env.lookup_source(normalized).is_some_and(|binding| {
@@ -410,6 +414,7 @@ pub(super) fn infer_initial_argument(
             params,
             ret_type.as_ref(),
             body,
+            state.context.type_generics,
             state.env,
             state.var_gen,
             state.violations,

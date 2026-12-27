@@ -2,7 +2,8 @@
 
 use super::module_items::ModuleItem;
 use super::{range_to_span, CutParserExt, Expr, ExprKind, TokenKind};
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 fn make_top_level_defer(body: Expr, span: Range<usize>) -> Expr {

@@ -42,33 +42,42 @@ pub(in crate::typeck::driver) fn infer(
         } else {
             (None, Vec::new(), Type::builtin(BuiltinType::Unit))
         };
-        // The body annotation checks the root return. Exits nested in branches must also be checked.
-        if state.context.root_expr_span != Some(expr.span()) {
-            if let Some(expected) = state.context.root_return_ty {
-                let expected = state.solver.substitution().apply(expected);
-                let expected = expand_type_aliases(&expected, state.env, state.violations);
-                if matches!(expected, Type::Forall { .. }) {
-                    unify_with_span(
-                        state.env,
-                        state.solver,
-                        expected,
-                        ty.clone(),
-                        value.as_ref().map_or(expr.span(), |value| value.span()),
-                        state.violations,
-                    );
-                } else if expected.is_never() {
-                    let actual = state.solver.substitution().apply(&ty);
-                    let actual = expand_type_aliases(&actual, state.env, state.violations);
-                    if !actual.is_never() {
-                        state.violations.push(TypecheckViolation::type_mismatch(
-                            value.as_ref().map_or(expr.span(), |value| value.span()),
-                            expected,
-                            actual,
-                            None,
-                        ));
-                    }
+        // 分岐やブロックの途中にある `return` は、周りの式の型検査では調べられない。
+        // ここで関数の戻り値の型と照合する。
+        let mut ty = ty;
+        if let Some(expected) = state.context.root_return_ty {
+            let span = value.as_ref().map_or(expr.span(), |value| value.span());
+            let expected = state.solver.substitution().apply(expected);
+            let expected = expand_type_aliases(&expected, state.env, state.violations);
+            let actual = state.solver.substitution().apply(&ty);
+            let actual = expand_type_aliases(&actual, state.env, state.violations);
+            let reported = state.violations.len();
+            if expected.is_never() {
+                if !actual.is_never() {
+                    state.violations.push(TypecheckViolation::type_mismatch(
+                        span,
+                        expected.clone(),
+                        actual,
+                        None,
+                    ));
                 }
+            } else if !actual.is_never() && !matches!(actual, Type::Builtin(BuiltinType::Unknown)) {
+                unify_with_span(
+                    state.env,
+                    state.solver,
+                    expected.clone(),
+                    ty.clone(),
+                    span,
+                    state.violations,
+                );
             }
+            if state.violations.len() > reported {
+                // 同じ誤りを関数の本体の検査で繰り返し報告しない。
+                ty = expected;
+            }
+        } else {
+            let span = value.as_ref().map_or(expr.span(), |value| value.span());
+            state.stats.unannotated_returns.push((ty.clone(), span));
         }
         make_typed(
             expr,

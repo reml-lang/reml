@@ -12,6 +12,24 @@ void* reml_std_encode_base64_decode_v1(reml_string_t input, void* options);
 reml_string_t reml_std_encode_base64_encode_v1(void* input, void* options);
 #define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_BINARY_READ_0 "reml_std_encode_binary_read_v1"
 void* reml_std_encode_binary_read_v1(void* reader, void* endian);
+#define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_BINARY_READ_F32_0 "reml_std_encode_binary_read_f32_v1"
+void* reml_std_encode_binary_read_f32_v1(void* bytes, int64_t at, void* endian);
+#define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_BINARY_READ_F64_0 "reml_std_encode_binary_read_f64_v1"
+void* reml_std_encode_binary_read_f64_v1(void* bytes, int64_t at, void* endian);
+#define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_BINARY_READ_I16_0 "reml_std_encode_binary_read_i16_v1"
+void* reml_std_encode_binary_read_i16_v1(void* bytes, int64_t at, void* endian);
+#define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_BINARY_READ_I32_0 "reml_std_encode_binary_read_i32_v1"
+void* reml_std_encode_binary_read_i32_v1(void* bytes, int64_t at, void* endian);
+#define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_BINARY_READ_I64_0 "reml_std_encode_binary_read_i64_v1"
+void* reml_std_encode_binary_read_i64_v1(void* bytes, int64_t at, void* endian);
+#define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_BINARY_READ_I8_0 "reml_std_encode_binary_read_i8_v1"
+void* reml_std_encode_binary_read_i8_v1(void* bytes, int64_t at);
+#define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_BINARY_READ_U16_0 "reml_std_encode_binary_read_u16_v1"
+void* reml_std_encode_binary_read_u16_v1(void* bytes, int64_t at, void* endian);
+#define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_BINARY_READ_U32_0 "reml_std_encode_binary_read_u32_v1"
+void* reml_std_encode_binary_read_u32_v1(void* bytes, int64_t at, void* endian);
+#define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_BINARY_READ_U64_0 "reml_std_encode_binary_read_u64_v1"
+void* reml_std_encode_binary_read_u64_v1(void* bytes, int64_t at, void* endian);
 #define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_BINARY_WRITE_0 "reml_std_encode_binary_write_v1"
 void* reml_std_encode_binary_write_v1(void* writer, void* value, void* endian);
 #define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_CSV_READ_RECORD_0 "reml_std_encode_csv_read_record_v2"
@@ -28,6 +46,14 @@ void* reml_std_encode_hex_decode_v1(reml_string_t input);
 reml_string_t reml_std_encode_hex_encode_v1(void* input, void* letter_case);
 #define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_JSON_ARRAY_0 "reml_std_encode_json_array_v1"
 void* reml_std_encode_json_array_v1(void* values);
+#define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_JSON_AS_BOOL_0 "reml_std_encode_json_as_bool_v1"
+void* reml_std_encode_json_as_bool_v1(void* json);
+#define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_JSON_AS_FLOAT_0 "reml_std_encode_json_as_float_v1"
+void* reml_std_encode_json_as_float_v1(void* json);
+#define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_JSON_AS_INT_0 "reml_std_encode_json_as_int_v1"
+void* reml_std_encode_json_as_int_v1(void* json);
+#define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_JSON_AS_STRING_0 "reml_std_encode_json_as_string_v1"
+void* reml_std_encode_json_as_string_v1(void* json);
 #define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_JSON_BOOL_0 "reml_std_encode_json_bool_v1"
 void* reml_std_encode_json_bool_v1(void* value);
 #define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_JSON_DECODE_0 "reml_std_encode_json_decode_v1"
@@ -38,6 +64,16 @@ void* reml_std_encode_json_decoder_v1(void* options);
 void* reml_std_encode_json_encode_v1(void* value, void* options);
 #define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_JSON_ENCODER_0 "reml_std_encode_json_encoder_v1"
 void* reml_std_encode_json_encoder_v1(void* options);
+#define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_JSON_FIELDS_0 "reml_std_encode_json_fields_v1"
+void* reml_std_encode_json_fields_v1(void* json);
+#define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_JSON_GET_0 "reml_std_encode_json_get_v1"
+void* reml_std_encode_json_get_v1(void* json, reml_string_t key);
+#define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_JSON_IS_NULL_0 "reml_std_encode_json_is_null_v1"
+bool reml_std_encode_json_is_null_v1(void* json);
+#define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_JSON_ITEM_0 "reml_std_encode_json_item_v1"
+void* reml_std_encode_json_item_v1(void* json, int64_t index);
+#define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_JSON_ITEMS_0 "reml_std_encode_json_items_v1"
+void* reml_std_encode_json_items_v1(void* json);
 #define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_JSON_NULL_0 "reml_std_encode_json_null_v1"
 void* reml_std_encode_json_null_v1(void);
 #define REML_V3_SYMBOL_ENCODE_ABI_VALUE_STD_ENCODE_JSON_NUMBER_0 "reml_std_encode_json_number_v1"

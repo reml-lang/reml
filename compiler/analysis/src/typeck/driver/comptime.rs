@@ -236,7 +236,6 @@ pub(super) fn materialize(
         .map(|item| &mut item.body)
         .chain(module.tests.iter_mut().map(|item| &mut item.body))
         .chain(module.active_patterns.iter_mut().map(|item| &mut item.body))
-        .chain(module.actor_specs.iter_mut().map(|item| &mut item.body))
         .chain(
             module
                 .module_bindings
@@ -316,6 +315,7 @@ pub(super) fn materialize_expr(
             visit(callee);
             args.iter_mut().for_each(&mut visit);
         }
+        Expr::ArrayRepeat { value, .. } => visit(value),
         Expr::Tuple { elements }
         | Expr::Array { elements }
         | Expr::FormatCall { args: elements, .. }
@@ -549,6 +549,7 @@ fn validate<'a>(
         }
         Expr::AsCast { expr, .. }
         | Expr::FieldAccess { target: expr, .. }
+        | Expr::ArrayRepeat { value: expr, .. }
         | Expr::TupleAccess { target: expr, .. } => validate(expr, locals, loop_depth),
         Expr::Array { elements } | Expr::Tuple { elements } => elements
             .iter()

@@ -914,6 +914,7 @@ fn expr_references(expr: &MirWireExpr) -> Vec<usize> {
             .collect(),
         MirWireExprKind::LoopControl { .. } => Vec::new(),
         MirWireExprKind::ArrayLength { target } => vec![*target],
+        MirWireExprKind::ArrayRepeat { value, .. } => vec![*value],
         MirWireExprKind::PerformCall { call } => vec![call.argument],
         MirWireExprKind::Handle { target, handler } => {
             let mut result = vec![*target];

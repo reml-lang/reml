@@ -22,7 +22,7 @@ fn resolve_official_package_direct_symbol(id: StdApiId) -> Option<&'static str> 
 fn resolve_runtime_profile_direct_symbol(id: StdApiId) -> Option<&'static str> {
     direct_symbols::resolve_runtime_profile_direct_symbol(id)
 }
-pub(super) use lifecycle::resolve_type_lifecycle;
+pub(super) use lifecycle::{resolve_type_lifecycle, TypeLifecycleAbi};
 
 use super::BuiltinCallKind;
 use reml_api_ids::{RuntimeCallId, StdApiId};

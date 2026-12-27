@@ -737,3 +737,50 @@ fn buffer_iteration_blocks_alias_writes_and_releases_the_loan_on_panic() {
     );
     assert_eq!(result.stdout, "released\n");
 }
+
+#[test]
+fn a_repeated_array_keeps_its_value_once_and_has_a_fixed_length() {
+    use reml_frontend::semantics::typed::TypedExprKind;
+
+    let report = typecheck_source("fn grid() -> float[2][3] = [[0; 3]; 2]\n");
+    assert!(report.violations.is_empty(), "{:?}", report.violations);
+    let body = &find_function(&report, "grid").body;
+    assert_eq!(body.ty, "[[Float; 3]; 2]");
+    let TypedExprKind::ArrayRepeat { value, length } = &body.kind else {
+        panic!("繰り返しの配列ではない: {:?}", body.kind);
+    };
+    assert_eq!((*length, value.ty.as_str()), (2, "[Float; 3]"));
+}
+
+/// 行頭の `.` は、小文字の名前なら前の行に続き、大文字の名前なら新しい式を始める。
+#[test]
+fn only_an_uppercase_name_after_a_leading_dot_starts_an_expression() {
+    use reml_frontend::parser::ast::{ExprKind, StmtKind};
+
+    for (body, statements) in [
+        ("value\n  .Next", 2),
+        ("value\n\n  // 説明\n  .Next(1)", 2),
+        ("value as int\n  .Next", 2),
+        ("value\n  .next", 1),
+        ("value\n  .next()\n  .again()", 1),
+        ("value.Next", 1),
+        ("(value\n  .Next)", 1),
+        ("f(value\n  .Next)", 1),
+        ("value.\n  Next", 1),
+    ] {
+        let module = parse_module(&format!("fn main() {{\n  {body}\n}}\n"));
+        let ExprKind::Block {
+            statements: found, ..
+        } = &module.functions[0].body.kind
+        else {
+            panic!("ブロックではない: {body}");
+        };
+        assert_eq!(found.len(), statements, "{body}");
+        assert!(
+            found
+                .iter()
+                .all(|stmt| matches!(stmt.kind, StmtKind::Expr { .. })),
+            "{body}"
+        );
+    }
+}

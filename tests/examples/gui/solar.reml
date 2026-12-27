@@ -1,0 +1,62 @@
+// 親子関係で公転する星と、同じメッシュを使う1,000個の岩。空白キーで岩を隠す。
+module solar
+use package(Scene3d).scene3d as Space
+use package(Scene3d).scene3d.{Node, Scene}
+use package(Draw).draw as Draw
+use package(Game).game as Game
+use std.math as Math
+use std.math.linear.{Quat, Vec3, vec3}
+
+type Action = | Toggle
+type Model = { time: float, belt: bool }
+type Rock = { at: Vec3, size: float, turn: Quat }
+
+let ball = Space.sphere(1.0)
+let stone = Space.cube(1.0)
+let rocks = [for i in 0..1000 -> rock(i)]
+
+/// 番号から決まる、ばらついた 0〜1 の値。
+fn scatter(i: int, seed: int) -> float {
+  let wave = Math.sin(i as float * 12.9898 + seed as float * 78.233) * 43758.5453
+  wave - Math.floor(wave)
+}
+
+fn rock(i: int) -> Rock {
+  let angle = scatter(i, 1) * Math.TAU
+  let distance = 7.0 + 1.4 * scatter(i, 2)
+  {
+    at: vec3(Math.cos(angle) * distance, 0.5 * scatter(i, 3) - 0.25, Math.sin(angle) * distance),
+    size: 0.04 + 0.1 * scatter(i, 4),
+    turn: Quat.rotate(vec3(scatter(i, 5), 1, scatter(i, 6)).normalized, angle * 5.0),
+  }
+}
+
+fn orbit(speed: float, time: float, children: List<Node>) -> Node =
+  Space.group(children, turn: Quat.rotate(Vec3.unit_y(), speed * time))
+
+fn view(m: Model) -> Scene = Space.scene(
+  camera: Space.look_at(vec3(0, 7, 13)),
+  nodes: [
+    Space.lamp(at: Vec3.zero(), power: 420, color: 0xFFF0D8),
+    Space.mesh(ball, Space.glow(0xFFB347), size: 1.6),
+    orbit(1.6, m.time, [Space.mesh(ball, Space.paint(0xB0A090), at: vec3(3.2, 0, 0), size: 0.4)]),
+    orbit(0.8, m.time, [
+      Space.group(at: vec3(5.4, 0, 0), children: [
+        Space.mesh(ball, Space.paint(0x4F8CFF, shine: 0.5), size: 0.7),
+        orbit(3.0, m.time, [Space.mesh(ball, Space.paint(0xDDDDDD), at: vec3(1.2, 0, 0), size: 0.18)]),
+      ]),
+    ]),
+    when m.belt then orbit(0.15, m.time, [
+      for r in rocks -> Space.mesh(stone, Space.paint(0x998877), at: r.at, turn: r.turn, size: r.size),
+    ]),
+  ])
+
+fn update(m: Model, input: Game.Input<Action>, shown: Game.Display<Model>) -> Model =
+  { time: m.time + 1.0 / 60.0, belt: if Game.pressed(input, Action.Toggle) then !m.belt else m.belt }
+
+fn main() -> int = Game.run("小さな太陽系", (960, 600), { time: 0.0, belt: true },
+  [Game.bind(Action.Toggle, [Game.Source.Space])], update,
+  draw: |canvas, m| {
+    try Space.draw(canvas, view(m))
+    Draw.text(canvas, Draw.point(12, 24), "空白キー: 小惑星の表示")
+  })

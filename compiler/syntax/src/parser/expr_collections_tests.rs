@@ -13,17 +13,19 @@ fn fixture_current<'src>(
         annotation_kind: None,
     });
     recursive(move |expr| {
-        let tuple = build_tuple_literal(&expr);
-        let array = build_array_literal(&expr, &pattern);
+        let paren_or_tuple = super::super::expr_primitives::build_parenthesized_or_tuple(
+            &expr,
+            super::super::SyntaxRecoveryMode::default(),
+        );
+        let length = super::super::type_grammar::build_length(source, ident, ident, &ty);
+        let array = build_array_literal(&expr, &pattern, &length);
         let fields = build_record_fields(&pattern, &ty, &expr, ident);
         let record = build_record_literal(&fields);
         let typed = build_typed_record_literal(upper, &fields, &[]);
         let set = build_set_literal(&expr);
-        let paren = delimited_with_cut(TokenKind::LParen, expr.clone(), TokenKind::RParen);
         choice((
-            tuple,
             super::super::scalar_literals::build_unit_literal(),
-            paren,
+            paren_or_tuple,
             array,
             typed,
             record,
@@ -58,7 +60,7 @@ fn list_item_start_suggests_generators_and_buffer() {
     ] {
         assert!(errors
             .iter()
-            .any(|error| error.expected().any(|item| *item == Some(token))));
+            .any(|error| error.expected().any(|item| item == Some(token))));
     }
 }
 #[test]
@@ -84,4 +86,23 @@ fn record_field_shorthand_preserves_key_spans_and_explicit_values() {
             serde_json::to_value(expected).unwrap()
         );
     }
+}
+
+/// 読み直しがあると入れ子1段ごとに時間が倍になり、この深さでは終わらない。
+#[test]
+fn nested_parentheses_parse_each_expression_once() {
+    let depth = 40;
+    let input = format!("{}1{}", "(".repeat(depth), ")".repeat(depth));
+    let stream = Stream::from_iter(
+        input.len()..input.len() + 1,
+        token_stream(&input).into_iter(),
+    );
+    let (expr, errors) = fixture_current(&input).parse_recovery(stream);
+    assert!(errors.is_empty(), "{errors:?}");
+    assert!(matches!(
+        expr.expect("括弧の中の式").kind,
+        ExprKind::Literal(Literal {
+            value: LiteralKind::Int { .. }
+        })
+    ));
 }

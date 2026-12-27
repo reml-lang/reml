@@ -325,13 +325,13 @@ fn two_system_audit_context_and_policy_routes_resolve_exact_direct_symbols() {
 #[test]
 fn text_routes_classify_native_and_unsupported_operations() {
     let routes = generated_v3_text::ROUTES;
-    assert_eq!(routes.len(), 106);
+    assert_eq!(routes.len(), 109);
     assert_eq!(
         routes
             .iter()
             .filter(|route| route.route == "direct_native")
             .count(),
-        98
+        101
     );
     assert_eq!(
         routes

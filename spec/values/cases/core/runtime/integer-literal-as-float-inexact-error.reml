@@ -1,0 +1,4 @@
+fn main() -> int {
+  let value: float = 9007199254740993
+  0
+}

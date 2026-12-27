@@ -4,7 +4,8 @@ use super::{
     range_to_span, Attribute, CutParserExt, Decl, DeclKind, Expr, Ident, Pattern, PatternKind,
     TokenKind, TypeAnnot, Visibility,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 pub(super) fn build_visible_declaration<'src, A, V, D>(

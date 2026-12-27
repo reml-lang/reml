@@ -1,0 +1,9 @@
+fn main() -> int {
+  var values = [0.5; 65536]
+  values[3] = 2
+  let copied = values
+  values = if copied[3] > 1 then copied else values
+  let same = values == copied
+  let _ = println("{values[3] + values[65535]} {same}")
+  0
+}

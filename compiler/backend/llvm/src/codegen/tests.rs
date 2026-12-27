@@ -20,7 +20,7 @@ use super::{
     ensure_string_value, infer_expr_source_type, infer_propagate_flavor,
     infer_propagate_payload_llvm_type, inline_repeat_max_has_supported_type,
     intrinsic_propagate_payload, is_borrowed_parse_stream_continuation_argument,
-    llvm_instruction_result_type, llvm_placeholder_types, memory_layout_query_value,
+    llvm_instruction_result_type, llvm_placeholder_types, lower_stmt_to_blocks, memory_layout_query_value,
     native_operand_alignment, native_operand_llvm_type, native_writeback_mode,
     normalize_darwin_arm64_string_call_arg, prepare_binding_ownership,
     recover_missing_body_operand, register_propagate_payload_decl, release_borrowed_call_temporary,
@@ -28,7 +28,7 @@ use super::{
     sanitize_llvm_ident, stable_runtime_type_id, writeback_store, BasicBlock, BuiltinCallKind,
     CodegenContext, EmittedValue, LlvmBlock, LlvmBuilder, LlvmInstr, LlvmTerminator, LocalBinding,
     MirCastTarget, MirExpr, MirExprKind, MirFunction, MirLambdaCapture, MirMatchArm, MirPattern,
-    MirPatternKind, OperandPhiBlocks, PropagateFlavor, RecordLiteralField,
+    MirPatternKind, MirStmt, MirStmtKind, OperandPhiBlocks, PropagateFlavor, RecordLiteralField,
     INTRINSIC_PARSE_REPEAT_MAX_OPTION_TO_I64,
 };
 use crate::ffi_lowering::FfiCallSignature;

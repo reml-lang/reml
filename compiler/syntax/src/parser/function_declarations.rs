@@ -4,7 +4,8 @@ use super::{
     range_to_span, record_streaming_success, Attribute, Decl, DeclKind, Expr, Function,
     FunctionSignature, ImplDecl, ImplItem, Span, StreamingState, TokenKind, TypeAnnot, Visibility,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 pub(super) fn build_function_core<'src, V, S, B>(

@@ -111,81 +111,55 @@ pub(in super::super::super) fn apply_std_encode_codecs(
             str_ty.clone(),
         )),
     )?;
-    let decoded_json = registry.next_type_var();
-    registry.register_poly(
-        "std.encode.json.decode",
-        vec![decoded_json],
-        Type::arrow(
+    let json = Type::app("Json", Vec::new());
+    let decode_error = Type::app("DecodeError", Vec::new());
+    let encode_error = Type::app("EncodeError", Vec::new());
+    for (name, parameters, result) in [
+        (
+            "std.encode.json.decode",
             vec![str_ty.clone(), json_decode_options.clone()],
-            result_of(
-                Type::var(decoded_json),
-                Type::app("DecodeError", Vec::new()),
-            ),
+            result_of(json.clone(), decode_error.clone()),
         ),
-    )?;
-    let decoder_json = registry.next_type_var();
-    registry.register_poly(
-        "std.encode.json.decoder",
-        vec![decoder_json],
-        Type::arrow(
+        (
+            "std.encode.json.decoder",
             vec![json_decode_options.clone()],
-            Type::app("JsonDecoder", vec![Type::var(decoder_json)]),
+            Type::app("JsonDecoder", vec![json.clone()]),
         ),
-    )?;
-    let encoded_json = registry.next_type_var();
-    registry.register_poly(
-        "std.encode.json.encode",
-        vec![encoded_json],
-        Type::arrow(
-            vec![Type::var(encoded_json), json_write_options.clone()],
-            result_of(str_ty.clone(), Type::app("EncodeError", Vec::new())),
+        (
+            "std.encode.json.encode",
+            vec![json.clone(), json_write_options.clone()],
+            result_of(str_ty.clone(), encode_error.clone()),
         ),
-    )?;
-    let encoder_json = registry.next_type_var();
-    registry.register_poly(
-        "std.encode.json.encoder",
-        vec![encoder_json],
-        Type::arrow(
+        (
+            "std.encode.json.encoder",
             vec![json_write_options.clone()],
-            Type::app("JsonEncoder", vec![Type::var(encoder_json)]),
+            Type::app("JsonEncoder", vec![json.clone()]),
         ),
-    )?;
-    registry.register(
-        "std.encode.json.parse",
-        Scheme::simple(Type::arrow(
+        (
+            "std.encode.json.parse",
             vec![str_ty, json_limits],
-            result_of(
-                Type::app("Json", Vec::new()),
-                Type::app("DecodeError", Vec::new()),
-            ),
-        )),
-    )?;
-    let read_json = registry.next_type_var();
+            result_of(json.clone(), decode_error.clone()),
+        ),
+    ] {
+        registry.register(name, Scheme::simple(Type::arrow(parameters, result)))?;
+    }
     let read_source = registry.next_type_var();
     registry.register_poly_with_effects(
         "std.encode.json.read",
-        vec![read_json, read_source],
+        vec![read_source],
         Type::arrow(
             vec![Type::var(read_source), json_decode_options],
-            result_of(Type::var(read_json), Type::app("DecodeError", Vec::new())),
+            result_of(json.clone(), decode_error),
         ),
         ["io"],
     )?;
-    let write_json = registry.next_type_var();
     let write_target = registry.next_type_var();
     registry.register_poly_with_effects(
         "std.encode.json.write",
-        vec![write_json, write_target],
+        vec![write_target],
         Type::arrow(
-            vec![
-                Type::var(write_target),
-                Type::var(write_json),
-                json_write_options,
-            ],
-            result_of(
-                Type::builtin(BuiltinType::Unit),
-                Type::app("EncodeError", Vec::new()),
-            ),
+            vec![Type::var(write_target), json, json_write_options],
+            result_of(Type::builtin(BuiltinType::Unit), encode_error),
         ),
         ["io"],
     )

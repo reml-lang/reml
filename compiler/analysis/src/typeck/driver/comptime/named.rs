@@ -329,7 +329,7 @@ fn infer_initializer(
     let mut stats = FunctionStats::default();
     stats.local_bindings = collect_function_bindings(&[], declaration.value);
     let mut constraints = Vec::new();
-    let mut dict_refs = Vec::new();
+    let mut dict_refs = super::super::DictRefDrafts::default();
     let mut loops = LoopContextStack::default();
     let mut state = InferState {
         env,

@@ -1,0 +1,4 @@
+fn main() -> int {
+  let names = ["x"; 3]
+  0
+}

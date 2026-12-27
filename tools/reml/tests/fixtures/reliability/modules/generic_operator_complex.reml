@@ -1,0 +1,26 @@
+use std.collections.list as List
+use std.math.complex as C
+
+fn sum<T>(a: T, b: T) -> T where T: Add = a + b
+fn poly<T>(a: T, b: T) -> T where T: Add, T: Sub, T: Mul = a * b + a - b
+fn power<T>(value: T, count: int) -> T where T: Mul {
+  var result = value
+  for _ in 1..count { result *= value }
+  result
+}
+fn total<T>(values: List<T>, zero: T) -> T where T: Add {
+  var result = zero
+  for value in values { result += value }
+  result
+}
+
+fn main() -> int {
+  let z = C.new(1.0, 2.0)
+  let w = C.new(3.0, -1.0)
+  let a = C.to_string(sum(z, w))
+  let b = C.to_string(poly(z, w))
+  let c = C.to_string(power(z, 3))
+  let d = C.to_string(total([z, w, z], C.new(0.0, 0.0)))
+  let _ = println("{a} {b} {c} {d} {poly(2, 3)} {power(1.5, 3)}")
+  0
+}

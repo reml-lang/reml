@@ -1,12 +1,19 @@
 module Profiles.SystemImageIo
 use package(MediaProfile).profile.media as Media
 
+/// 提供元の返した形式と、プログラムが作った形式を、どちらも分解して読む。
+fn splits(format: MediaFormat, mime: string, name: string) -> bool {
+  let { mime_type, codec } = format
+  mime_type == mime && codec == name
+}
+
 fn check_frame(frames: List<MediaFrame>) -> bool {
   match std.collections.list.head(frames) with
     | Some(frame) -> {
         std.collections.list.len(frames) == 1 &&
         frame.format.mime_type == "application/x-reml-rgba8" &&
         frame.format.codec == "reml.media.rgba8-premultiplied/1" &&
+        splits(frame.format, "application/x-reml-rgba8", "reml.media.rgba8-premultiplied/1") &&
         frame.timestamp_micros == 0 && frame.key_frame &&
         std.encode.hex.encode(frame.data) == "0200000002000000ff0000ff00ff00ff0000ffff80800080"
       }
@@ -77,6 +84,7 @@ fn main() -> int {
                 info.max_input_bytes == 1048576 && info.max_frames_per_call == 1
               if !descriptor_ok then 3
               else if !has_no_echo() then 4
+              else if !splits(png, "image/png", "png") then 6
               else if accepts_png(png) then 0 else 5
             }
           | None -> 2

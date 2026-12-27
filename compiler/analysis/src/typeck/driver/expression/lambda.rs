@@ -2,7 +2,7 @@
 use super::super::{
     bind_callable_parameter, canonical_type_annotation, coerce_expected_literal,
     collect_function_bindings, generator_type, infer_expr_with_state, infer_parameter_shape,
-    make_typed, root_value_expr_span, type_from_annotation, unify_with_span,
+    make_typed, root_value_expr_span, type_from_annotation, unify_unannotated_returns, unify_with_span,
     validate_propagate_requirements, Constraint, Expr, ExprKind, InferState, Type, TypedExprDraft,
     TypedExprKindDraft,
 };
@@ -43,7 +43,14 @@ pub(in crate::typeck::driver) fn infer(
             let ty = param
                 .type_annotation
                 .as_ref()
-                .and_then(|annot| type_from_annotation(annot, None, state.env, state.violations))
+                .and_then(|annot| {
+                    type_from_annotation(
+                        annot,
+                        state.context.type_generics,
+                        state.env,
+                        state.violations,
+                    )
+                })
                 .or_else(|| expected_parameters.get(index).cloned())
                 .unwrap_or_else(|| infer_parameter_shape(&param.pattern, state.var_gen));
             param_types.push(ty.clone());
@@ -62,9 +69,10 @@ pub(in crate::typeck::driver) fn infer(
         let previous_propagate_requirements =
             std::mem::take(&mut state.stats.propagate_requirements);
         let outer_yield_ty = state.stats.yield_ty.take();
+        let outer_returns = std::mem::take(&mut state.stats.unannotated_returns);
         let lambda_return_ty = ret_type
             .as_ref()
-            .and_then(|annot| type_from_annotation(annot, None, &lambda_env, state.violations));
+            .and_then(|annot| type_from_annotation(annot, state.context.type_generics, &lambda_env, state.violations));
         let lambda_context = state
             .context
             .lambda(lambda_return_ty.as_ref(), root_value_expr_span(body));
@@ -83,8 +91,11 @@ pub(in crate::typeck::driver) fn infer(
             };
             infer_expr_with_state(body, &mut lambda_state)
         };
+        let returns = std::mem::replace(&mut state.stats.unannotated_returns, outer_returns);
         if let Some(yield_ty) = std::mem::replace(&mut state.stats.yield_ty, outer_yield_ty) {
             body_result.ty = generator_type(state.solver.substitution().apply(&yield_ty));
+        } else if lambda_return_ty.is_none() {
+            unify_unannotated_returns(&mut body_result, returns, state);
         }
         let lambda_propagate_requirements = std::mem::take(&mut state.stats.propagate_requirements);
         validate_propagate_requirements(

@@ -275,6 +275,7 @@ pub(super) fn register_inherent_arguments(
     function: &Function,
     method: &str,
     parameter_types: &[Type],
+    obligations: &[TraitObligation],
     env: &mut TypeEnv,
 ) -> DefaultArgInfo {
     let mut info = declared_arguments(&function.params, true);
@@ -287,7 +288,10 @@ pub(super) fn register_inherent_arguments(
                 .collect(),
             parameter_types[slot].clone(),
         );
-        let scheme = super::generalize_type(env, signature);
+        let mut obligations = obligations.to_vec();
+        retain_visible_obligations(&mut obligations, &signature);
+        let mut scheme = super::generalize_type(env, signature);
+        scheme.trait_obligations = obligations;
         env.insert(symbol.clone(), scheme);
         set_default_call(&mut info, slot, symbol, value.span, inputs);
     }

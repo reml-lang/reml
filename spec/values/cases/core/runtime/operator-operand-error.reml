@@ -1,0 +1,8 @@
+struct Vec3 { x: float, y: float, z: float }
+
+fn main() -> int {
+  let a = Vec3 { x: 1.0, y: 2.0, z: 3.0 }
+  let b = Vec3 { x: 4.0, y: 5.0, z: 6.0 }
+  let _ = a + b
+  0
+}

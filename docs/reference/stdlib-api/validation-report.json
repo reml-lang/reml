@@ -3,11 +3,11 @@
   "generatedAt": "1970-01-01T00:00:00Z",
   "status": "PASS",
   "counts": {
-    "candidateDecisions": 2580,
-    "resolvedLogicalApis": 2525,
+    "candidateDecisions": 2594,
+    "resolvedLogicalApis": 2539,
     "supplementalCandidateDecisions": 55,
-    "physicalSurfaces": 2117,
-    "canonicalPhysicalRelations": 1997,
+    "physicalSurfaces": 2133,
+    "canonicalPhysicalRelations": 2013,
     "compatibilityPhysicalRelations": 120,
     "migrations": 187,
     "resolvedMigrationTargets": 173,
@@ -25,10 +25,10 @@
     "browser-audit": "not-run"
   },
   "artifactHashes": {
-    "api-reference.json": "5b4e2313a801c82d75ded8707b451389f1cf82c98b121ac17f5defd7b63b9ce6",
-    "api-reference.csv": "8105e7bf2541b2b5b2ee1308f5c48a034af1b230a8a6e282ec12f6035e77329e",
-    "README.md": "64ba8c4c89d75b313e4b501fbb855f52d181f00bf3461f87af0bd6b2490d3c46",
-    "index.html": "eade5bcceb0b504c2a9da87b4c7ba228d123afc1a8fe970af8441f3fa7964f58",
+    "api-reference.json": "d942ef88caa1720172a890f9012264bf07cd656b2c5882215b95a253e8650704",
+    "api-reference.csv": "e28203dde49b7ec9edf89a5b04a760bba057a907b2c83aa485b71a1026f3f99a",
+    "README.md": "a02c7a40c0ae5e7853dfe288b95501d28acad836b0d3905b1f11ee0fb429abbd",
+    "index.html": "20f2c97853d3b7dd3928e9c43795863df61bde96f2bbd95fdcfd599026efa9fa",
     "app.js": "403085db71b0dfce036742810dd5ae735c1a40b933bda16c3c50fe87541ee32b"
   }
 }

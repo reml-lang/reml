@@ -80,6 +80,7 @@ fn is_value_operand(expr: &TypedExprDraft) -> bool {
         TypedExprKindDraft::Tuple { elements } | TypedExprKindDraft::Array { elements } => {
             elements.iter().all(is_value_operand)
         }
+        TypedExprKindDraft::ArrayRepeat { value, .. } => is_value_operand(value),
         _ => false,
     }
 }

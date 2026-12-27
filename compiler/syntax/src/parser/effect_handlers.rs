@@ -246,22 +246,6 @@ fn record_decl(decl: &Decl, diagnostics: &mut Vec<FrontendDiagnostic>) {
         DeclKind::Module(module_decl) => {
             record_module_body(&module_decl.body, diagnostics);
         }
-        DeclKind::Macro(macro_decl) => {
-            for param in &macro_decl.params {
-                if let Some(default) = &param.default {
-                    record(default, diagnostics);
-                }
-            }
-            record(&macro_decl.body, diagnostics);
-        }
-        DeclKind::ActorSpec(actor_spec) => {
-            for param in &actor_spec.params {
-                if let Some(default) = &param.default {
-                    record(default, diagnostics);
-                }
-            }
-            record(&actor_spec.body, diagnostics);
-        }
         _ => {}
     }
 }

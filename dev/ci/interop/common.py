@@ -15,9 +15,8 @@ REML = Path(os.environ.get("REML", ROOT / "tools/reml/target/debug/reml"))
 
 def temporary_project(prefix):
     """指定された一時領域を優先し、不正な指定を黙って無視しない。"""
-    directory = os.environ.get("TMPDIR") or None
-    if directory:
-        directory = os.path.abspath(directory)
+    # ツールは正規化したパスを記録するため、一時領域のリンクを先に解決する。
+    directory = os.path.realpath(os.environ.get("TMPDIR") or tempfile.gettempdir())
     try:
         return tempfile.TemporaryDirectory(prefix=prefix, dir=directory)
     except OSError as error:

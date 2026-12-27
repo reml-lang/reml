@@ -15,6 +15,8 @@ pub(super) struct SignatureDispatch<'a> {
     pub(super) dict_dispatch_call: bool,
     pub(super) dict_dispatch_return: &'a Option<Type>,
     pub(super) trait_resolution_failed: bool,
+    /// `T.decode(value)` の `T`。
+    pub(super) static_target: Option<&'a Type>,
 }
 pub(super) struct CallSignature {
     pub(super) callee_result: TypedExprDraft,
@@ -40,6 +42,7 @@ pub(super) fn infer(
         dict_dispatch_call,
         dict_dispatch_return,
         trait_resolution_failed,
+        static_target,
     } = dispatch;
     let value_member = is_value_member(callee_expr, state.env);
     // Dictionary dispatch supplies the callee for a generic trait call.
@@ -49,7 +52,7 @@ pub(super) fn infer(
     let trait_placeholder_signature = if dict_dispatch_call || trait_resolution_failed {
         let (requires_unsafe, declared_params, declared_result) = qualified_call
             .as_ref()
-            .and_then(|call| dictionary_signature(call, typed_args, state))
+            .and_then(|call| dictionary_signature(call, typed_args, static_target, state))
             .unwrap_or_default();
         let params = typed_args
             .iter()
@@ -292,9 +295,10 @@ pub(super) fn infer(
 }
 
 /// 辞書経由の呼び出しでは、実装関数の代わりにトレイトの宣言から契約を得る。
-fn dictionary_signature(
+pub(super) fn dictionary_signature(
     call: &typed::QualifiedCall,
     args: &[Box<TypedExprDraft>],
+    static_target: Option<&Type>,
     state: &mut InferState<'_, '_>,
 ) -> Option<(bool, Vec<Option<Type>>, Option<Type>)> {
     let identity = state.env.trait_identity(call.owner.as_deref()?)?;
@@ -311,13 +315,18 @@ fn dictionary_signature(
         insert_generic(&mut generics, &generic.name, state.var_gen);
     }
     let mut aliases = HashMap::new();
-    if signature
+    let has_receiver = signature
         .params
         .first()
-        .is_some_and(|param| is_self_param(&param.pattern))
+        .is_some_and(|param| is_self_param(&param.pattern));
+    let self_type = if has_receiver {
+        args.first().map(|receiver| &receiver.ty)
+    } else {
+        static_target
+    };
     {
-        if let Some(receiver) = args.first() {
-            let receiver = state.solver.substitution().apply(&receiver.ty);
+        if let Some(receiver) = self_type {
+            let receiver = state.solver.substitution().apply(receiver);
             let obligation = state
                 .context
                 .where_trait_obligations

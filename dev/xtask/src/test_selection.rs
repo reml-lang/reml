@@ -5,9 +5,9 @@ use std::{
     error::Error,
     fs,
     io::{BufRead, BufReader, Write},
-    path::Path,
+    path::{Path, PathBuf},
     process::{Command, Stdio},
-    time::Instant,
+    time::{Duration, Instant},
 };
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
@@ -44,6 +44,10 @@ const NEEDS_NATIVE: &[&str] = &[
     "tools/reml",
 ];
 const NEEDS_BINARIES: &[&str] = &["compiler/execution", "tools/reml"];
+
+/// 出力先の空きがこれを下回ると、試験を始めず、実行中なら止める。
+const MINIMUM_FREE_GIB: u64 = 8;
+const MINIMUM_FREE_VARIABLE: &str = "REML_TEST_MIN_FREE_GIB";
 
 const BUILD_FAILURE: &str = "(build)";
 const ABNORMAL_EXIT: &str = "(abnormal)";
@@ -206,13 +210,9 @@ fn load_crates(root: &Path) -> Result<Crates> {
 
 fn integration_tests(directory: &Path, document: &toml::Value) -> Result<BTreeSet<String>> {
     let mut names = BTreeSet::new();
-    if let Some(targets) = document.get("test").and_then(toml::Value::as_array) {
-        names.extend(
-            targets
-                .iter()
-                .filter_map(|target| Some(target.get("name")?.as_str()?.to_owned())),
-        );
-    }
+    names.extend(
+        targets_of(document).filter_map(|target| Some(target.get("name")?.as_str()?.to_owned())),
+    );
     let autotests = document
         .get("package")
         .and_then(|package| package.get("autotests")?.as_bool())
@@ -232,14 +232,53 @@ fn integration_tests(directory: &Path, document: &toml::Value) -> Result<BTreeSe
             }
         }
     }
+    // `--test` で名指しすると、機能が足りない対象が1つあるだけで cargo 全体が止まる。
+    let enabled = default_features(document);
+    for target in targets_of(document) {
+        let missing = target
+            .get("required-features")
+            .and_then(toml::Value::as_array)
+            .is_some_and(|features| {
+                features
+                    .iter()
+                    .filter_map(toml::Value::as_str)
+                    .any(|feature| !enabled.contains(feature))
+            });
+        if let (true, Some(name)) = (missing, target.get("name").and_then(toml::Value::as_str)) {
+            names.remove(name);
+        }
+    }
     Ok(names)
+}
+
+fn targets_of(document: &toml::Value) -> impl Iterator<Item = &toml::Value> {
+    let targets = document.get("test").and_then(toml::Value::as_array);
+    targets.into_iter().flatten()
+}
+
+/// `default` から順にたどって有効になる機能。
+fn default_features(document: &toml::Value) -> BTreeSet<&str> {
+    let features = document.get("features").and_then(toml::Value::as_table);
+    let mut enabled = BTreeSet::new();
+    let mut pending = vec!["default"];
+    while let Some(feature) = pending.pop() {
+        if enabled.insert(feature) {
+            let implied = features.and_then(|table| table.get(feature)?.as_array());
+            pending.extend(
+                implied
+                    .into_iter()
+                    .flatten()
+                    .filter_map(toml::Value::as_str),
+            );
+        }
+    }
+    enabled
 }
 
 /// 複数の試験ファイルを `#[path = "..."]` で読み込む統合試験から、対応表を作る。
 fn grouped_tests(directory: &Path, document: &toml::Value) -> Result<BTreeMap<String, String>> {
     let mut files = BTreeMap::new();
-    let targets = document.get("test").and_then(toml::Value::as_array);
-    for target in targets.into_iter().flatten() {
+    for target in targets_of(document) {
         let field = |key| target.get(key).and_then(toml::Value::as_str);
         let (Some(name), Some(path)) = (field("name"), field("path")) else {
             continue;
@@ -607,6 +646,8 @@ fn execute(
         .ok_or("xtask の出力先を確認できません")?
         .join("test-logs");
     fs::create_dir_all(&logs)?;
+    let space = Space::new(root, order)?;
+    space.check()?;
     prepare(root, jobs, &environment)?;
 
     let run = Run {
@@ -616,6 +657,7 @@ fn execute(
         known,
         environment: &environment,
         logs: &logs,
+        space: &space,
     };
     // 1スレッドで長く動くクレートを、CPU を使い切るほかのクレートと同時に進める。
     let (slow, rest): (Vec<_>, Vec<_>) = order
@@ -662,6 +704,7 @@ struct Run<'a> {
     known: &'a BTreeSet<Failure>,
     environment: &'a [(String, String)],
     logs: &'a Path,
+    space: &'a Space,
 }
 
 impl Run<'_> {
@@ -684,7 +727,8 @@ impl Run<'_> {
         let mut writer = fs::File::create(&log)?;
         let mut report = Report::default();
         for arguments in &invocations {
-            let result = cargo_test(self.root, name, arguments, self.environment, &mut writer)?;
+            self.space.check()?;
+            let result = cargo_test(self, name, arguments, &mut writer)?;
             report.passed += result.passed;
             report.failures.extend(result.failures);
         }
@@ -765,20 +809,19 @@ fn invocations(
 }
 
 fn cargo_test(
-    root: &Path,
+    run: &Run,
     name: &str,
     arguments: &[String],
-    environment: &[(String, String)],
     log: &mut fs::File,
 ) -> Result<Report> {
     let (reader, writer) = std::io::pipe()?;
     let mut command = Command::new("cargo");
     command
-        .current_dir(root)
+        .current_dir(run.root)
         .args(["test", "--locked", "--no-fail-fast", "--manifest-path"])
         .arg(format!("{name}/Cargo.toml"))
         .args(arguments)
-        .envs(environment.iter().map(|(key, value)| (key, value)))
+        .envs(run.environment.iter().map(|(key, value)| (key, value)))
         .env("CARGO_TERM_COLOR", "never")
         .stdin(Stdio::null())
         // 対象の見出しは標準エラー、結果は標準出力に出るため、順序を保って一つにまとめる。
@@ -786,7 +829,7 @@ fn cargo_test(
         .stdout(writer);
     #[cfg(unix)]
     if env::var_os("RUSTDOC").is_none() {
-        command.env("RUSTDOC", root.join("dev/xtask/rustdoc-merged.sh"));
+        command.env("RUSTDOC", run.root.join("dev/xtask/rustdoc-merged.sh"));
     }
     let documentation = arguments.iter().any(|argument| argument == "--doc");
     if SERIAL.contains(&name) && !documentation && env::var_os("RUST_TEST_THREADS").is_none() {
@@ -794,15 +837,96 @@ fn cargo_test(
     }
     let mut child = command.spawn()?;
     drop(command);
-    let mut parser = Parser::default();
-    for line in BufReader::new(reader).split(b'\n') {
-        let line = line?;
-        log.write_all(&line)?;
-        log.write_all(b"\n")?;
-        parser.line(&String::from_utf8_lossy(&line));
+    // 空きが尽きた後の失敗は変更の誤りと区別できないため、その前に止める。
+    let (finished, watch) = std::sync::mpsc::channel::<()>();
+    std::thread::scope(|scope| {
+        let output = scope.spawn(move || -> std::io::Result<Parser> {
+            let _finished = finished;
+            let mut parser = Parser::default();
+            for line in BufReader::new(reader).split(b'\n') {
+                let line = line?;
+                log.write_all(&line)?;
+                log.write_all(b"\n")?;
+                parser.line(&String::from_utf8_lossy(&line));
+            }
+            Ok(parser)
+        });
+        let shortage = loop {
+            if let Err(std::sync::mpsc::RecvTimeoutError::Disconnected) =
+                watch.recv_timeout(Duration::from_secs(3))
+            {
+                break None;
+            }
+            if let Err(err) = run.space.check() {
+                child.kill()?;
+                break Some(err);
+            }
+        };
+        let parser = output
+            .join()
+            .expect("試験の出力の読み取りが異常終了しました")?;
+        let status = child.wait()?;
+        match shortage {
+            Some(err) => Err(err),
+            None => Ok(parser.finish(status.success())),
+        }
+    })
+}
+
+/// 試験の出力先と、必要な空き。
+struct Space {
+    directories: BTreeSet<PathBuf>,
+    minimum_gib: u64,
+}
+
+impl Space {
+    fn new(root: &Path, order: &[String]) -> Result<Self> {
+        let minimum_gib = match env::var(MINIMUM_FREE_VARIABLE) {
+            Ok(value) => value.parse().map_err(|_| {
+                format!("{MINIMUM_FREE_VARIABLE} は整数で指定してください: {value}")
+            })?,
+            Err(_) => MINIMUM_FREE_GIB,
+        };
+        // 出力先が別のディスクへのリンクでも、実際のディスクを調べる。
+        let directories = order
+            .iter()
+            .filter_map(|name| fs::canonicalize(root.join(name).join("target")).ok())
+            .chain([root.to_owned()])
+            .collect();
+        Ok(Self {
+            directories,
+            minimum_gib,
+        })
     }
-    let status = child.wait()?;
-    Ok(parser.finish(status.success()))
+
+    fn check(&self) -> Result<()> {
+        if !cfg!(unix) {
+            return Ok(());
+        }
+        let output = Command::new("df")
+            .arg("-Pk")
+            .args(&self.directories)
+            .output()?;
+        match shortage(&String::from_utf8_lossy(&output.stdout), self.minimum_gib) {
+            None => Ok(()),
+            Some((disk, free)) => Err(format!(
+                "{disk} の空きが {free} GiB で、下限の {} GiB に足りないため、試験を止めました。\
+                 変更の誤りによる失敗ではありません。空きを増やすか、{MINIMUM_FREE_VARIABLE} で下限を変えてください",
+                self.minimum_gib
+            )
+            .into()),
+        }
+    }
+}
+
+/// `df -Pk` の出力から、空きが足りないディスクの場所と空き（GiB）を返す。
+fn shortage(output: &str, minimum_gib: u64) -> Option<(String, u64)> {
+    output.lines().skip(1).find_map(|line| {
+        let mut fields = line.split_whitespace().skip(3);
+        let free = fields.next()?.parse::<u64>().ok()? / (1024 * 1024);
+        let disk = fields.skip(1).collect::<Vec<_>>().join(" ");
+        (free < minimum_gib).then_some((disk, free))
+    })
 }
 
 /// `cargo test` の出力から、対象ごとの失敗を集める。
@@ -1115,6 +1239,15 @@ mod tests {
     }
 
     #[test]
+    fn 空きの足りないディスクを見つける() {
+        let output = "Filesystem 1024-blocks Used Available Capacity Mounted on\n\
+             /dev/disk1 500000000 1 104857600 1% /\n\
+             /dev/disk2 500000000 1 7340032 99% /Volumes/Work Disk\n";
+        assert_eq!(shortage(output, 7), None);
+        assert_eq!(shortage(output, 8), Some(("/Volumes/Work Disk".into(), 7)));
+    }
+
+    #[test]
     fn 失敗の種類を区別して集める() {
         let report = parse(
             r#"     Running unittests src/lib.rs (target/debug/deps/a-1)
@@ -1205,6 +1338,33 @@ error: 3 targets failed:"#,
                 vec!["--test", "basic", "--bins", "--examples", "--lib"],
                 vec!["--doc"]
             ]
+        );
+    }
+
+    #[test]
+    fn 既定の機能で動かない統合試験を外す() {
+        let document = toml::from_str(
+            r#"
+            [features]
+            default = ["io"]
+            io = ["path"]
+            path = []
+            wasm = []
+            [[test]]
+            name = "plain"
+            [[test]]
+            name = "implied"
+            required-features = ["path"]
+            [[test]]
+            name = "optional"
+            required-features = ["io", "wasm"]
+            "#,
+        )
+        .unwrap();
+        let directory = Path::new("存在しないディレクトリ");
+        assert_eq!(
+            integration_tests(directory, &document).unwrap(),
+            BTreeSet::from(["plain".to_owned(), "implied".to_owned()])
         );
     }
 

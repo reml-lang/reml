@@ -472,7 +472,9 @@ fn main() -> int {
 
 範囲を変数に保存したり、関数から返したりできます。`for` は要素を一つずつ取り出し、上端を含む範囲は終端を渡した時点で走査位置を完了にします。このため、終端が整数型の最大値でも最後の回を実行でき、その回の `continue` は後始末を実行して走査を終えます。 [整数範囲の実行例](../../compiler/frontend/tests/regression/documents/1-1-syntax/for_range.reml) · [上端を含む範囲の回帰例](../../tools/reml/tests/fixtures/reliability/modules/inclusive_integer_ranges.reml)
 
-借用スライスの要素が `Copy` を満たすときは、`for` で順にコピーできます。全要素が `Copy` のタプルも対象で、`&Point[]` を受け取った関数内で `for (x, y) in points` と座標を分解できます。 [借用スライスと `Copy`](values-and-types.md#e13-array-リテラルの意味論型付けの概要)
+借用スライスの要素が `Copy` を満たすときは、`for` で順にコピーできます。中身がすべて `Copy` のタプル、`struct`、構造レコード、固定長配列も対象です。たとえば、`&Point[]` を受け取った関数内で `for (x, y) in points` と座標を分解できます。 [借用スライスと `Copy`](values-and-types.md#e13-array-リテラルの意味論型付けの概要)
+
+`bytes` の `for` は、先頭から順に、バイトの値を `0` から `255` の `int` として取り出します。 [`bytes` の位置の指定と反復の例](cases/core/runtime/bytes-access-ok.reml)
 
 `Iter<T>` の `for` は列を消費し、反復ごとに次の要素を一つ要求します。`continue` はその回の後始末を終えてから次の要素を要求し、`break` はそこで走査を終えます。`for` が独自に先読みすることはありません。供給元による先読みはその列の契約に従います。 [遅延列の例](../../compiler/frontend/tests/regression/documents/1-1-syntax/for_iter.reml) · [Iter の契約](../../libraries/std/collections/reference.md#2-itert-の性質)
 
@@ -497,6 +499,8 @@ fn main() -> int {
 内側のブロックから抜けるだけではなく、関数に残る処理も打ち切ります。
 
 通常に完了する関数本体では、末尾の式を戻り値にできるため`return`は不要です。
+
+戻り値の型を省いた関数とラムダでも、すべての`return`の値と、通常に完了した本体の値は同じ型になります。違う型があれば `type.mismatch` です。 [適合例](cases/core/runtime/unannotated-return-ok.reml) · [型が違う例](cases/core/runtime/unannotated-return-error.reml)
 
 ```reml
 fn main() -> int {

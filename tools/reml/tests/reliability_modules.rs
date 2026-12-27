@@ -5,6 +5,31 @@ fn repository_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
+const LONG_ARRAY_COPIES: &str = concat!(
+    "0 100\n",
+    "0.5 100 0.5 19\n",
+    "0.5 7 7\n",
+    "false 8 true false\n",
+    "0 101 101 8 8 291\n",
+    "1 1 2 101 1 21\n",
+    "2 101 3 1 1 292\n",
+    "3 3 4 101 3 61\n",
+    "61 1000\n",
+    "n2\n",
+    "3 190\n",
+    "n5\n",
+    "n0\n",
+    "0 5 19 17 18.5\n",
+    "n1\n",
+    "1 6 19 18 18.5\n",
+    "n2\n",
+    "2 7 19 19 18.5\n",
+    "85 255 238 -4800 -inf -16.25\n",
+    "0 190 50 1\n",
+    "4 5 101\n",
+    "9\n",
+);
+
 #[test]
 fn list_items_match_on_mir_and_aot() {
     let repository = repository_root();
@@ -23,6 +48,181 @@ fn integer_bit_operations_match_on_mir_and_aot() {
         let result = run_project(&repository, "integer_bit_operations.reml", engine);
         assert_eq!(result.status.code(), Some(0), "{engine}: {result:?}");
         assert!(result.stderr.is_empty(), "{engine}: {result:?}");
+    }
+}
+
+#[test]
+fn branch_operands_and_aggregates_match_on_mir_and_aot() {
+    let repository = repository_root();
+    for engine in ["mir", "aot"] {
+        let result = run_project(&repository, "branch_operands_and_aggregates.reml", engine);
+        assert_eq!(result.status.code(), Some(0), "{engine}: {result:?}");
+        assert_eq!(
+            result.stdout, b"9 9 5\n1.5 0 1.5 1.5\n10 n=a n=b 2\n1 2 7 0.5 z 200\n3 4 250 6 3\n",
+            "{engine}"
+        );
+        assert!(result.stderr.is_empty(), "{engine}: {result:?}");
+    }
+}
+
+#[test]
+fn float_remainder_and_tangent_match_on_mir_and_aot() {
+    let repository = repository_root();
+    for engine in ["mir", "aot"] {
+        let result = run_project(&repository, "float_remainder_and_tangent.reml", engine);
+        assert_eq!(result.status.code(), Some(0), "{engine}: {result:?}");
+        assert_eq!(
+            result.stdout,
+            b"1.5 1.5 -1.5 1.5 3\n5.5 0.5 1.5 1.5 0.5 2.75\ntrue false false 5.5\n0 true true\nfalse\n",
+            "{engine}"
+        );
+        assert!(result.stderr.is_empty(), "{engine}: {result:?}");
+    }
+}
+
+/// 恒等式と、Python の倍精度で計算した値との比較。許容差は fixture に書いた 1e-12。
+#[test]
+fn linear_algebra_identities_hold_on_mir_and_aot() {
+    let repository = repository_root();
+    for engine in ["mir", "aot"] {
+        let result = run_project(&repository, "linear_algebra.reml", engine);
+        assert_eq!(result.status.code(), Some(0), "{engine}: {result:?}");
+        let output = String::from_utf8_lossy(&result.stdout);
+        assert_eq!(output.lines().count(), 42, "{engine}: {output}");
+        assert!(
+            output.lines().all(|line| line.starts_with("ok ")),
+            "{engine}: {output}"
+        );
+    }
+}
+
+/// 既定の本体と既定式は、書いたモジュールの非公開の名前を使える。
+#[test]
+fn default_bodies_use_private_names_of_their_module() {
+    let repository = repository_root();
+    for engine in ["mir", "aot"] {
+        let result = run_project(&repository, "default_bodies", engine);
+        assert_eq!(result.status.code(), Some(0), "{engine}: {result:?}");
+        assert_eq!(
+            String::from_utf8_lossy(&result.stdout),
+            "main q1~q1 <q1~q1> <(q1,q1)~(q1,q1)> (i6,i6)~(i6,i6)\n42 83 <i9> <q1> <z>\n<b(q1,q1)~b(q1,q1)> <b(i3,i3)~b(i3,i3)> bi1~bi1 ~10 ~2\n",
+            "{engine}"
+        );
+    }
+}
+
+/// `Vec3` をフィールドに持つ型を、モジュールをまたいで使う。
+#[test]
+fn linear_types_cross_project_modules_on_mir_and_aot() {
+    let repository = repository_root();
+    for engine in ["mir", "aot"] {
+        let result = run_project(&repository, "linear_scene", engine);
+        assert_eq!(result.status.code(), Some(0), "{engine}: {result:?}");
+        assert_eq!(
+            String::from_utf8_lossy(&result.stdout),
+            "57 2 1 5\n",
+            "{engine}"
+        );
+    }
+}
+
+#[test]
+fn math_float_functions_match_on_mir_and_aot() {
+    let repository = repository_root();
+    for engine in ["mir", "aot"] {
+        let result = run_project(&repository, "math_float_functions.reml", engine);
+        assert_eq!(result.status.code(), Some(0), "{engine}: {result:?}");
+        assert_eq!(
+            String::from_utf8_lossy(&result.stdout),
+            concat!(
+                "2 3 3 0.5\n",
+                "-3 -2 -3 0.5\n",
+                "0 1 0 0.25\n",
+                "-1 -0 -0 0.75\n",
+                "3 3 3 0\n",
+                "true true true true\n",
+                "true true false false\n",
+                "true true\n",
+                "true true true true\n",
+                "false false false\n",
+                "true true true\n",
+                "1 3 -3 -1\n",
+                "0 true true true\n",
+                "true true 1\n",
+                "true 180 -1.5707963267948966 true\n",
+                "1.5 5 true 1\n",
+                "2 1 0 1\n",
+                "1000\n",
+            ),
+            "{engine}"
+        );
+        assert!(result.stderr.is_empty(), "{engine}: {result:?}");
+    }
+}
+
+#[test]
+fn math_functions_match_on_mir_and_aot() {
+    let repository = repository_root();
+    for engine in ["mir", "aot"] {
+        let result = run_project(&repository, "math_functions.reml", engine);
+        assert_eq!(result.status.code(), Some(0), "{engine}: {result:?}");
+        assert_eq!(
+            String::from_utf8_lossy(&result.stdout),
+            "1 2.718281828459045 0 true\n\
+             3 nonpositive base base\n\
+             nonfinite nonfinite nonpositive\n\
+             3 0.5 -8 true 4\n\
+             -0+ -0+\n\
+             true true -2\n\
+             18446744073709551615 0\n\
+             true 0\n",
+            "{engine}"
+        );
+        assert!(result.stderr.is_empty(), "{engine}: {result:?}");
+    }
+}
+
+#[test]
+fn math_pow_failures_panic_after_cleanup_on_mir_and_aot() {
+    let directory = tempfile::tempdir().expect("べき乗の失敗を試験する領域");
+    for (index, (ty, base, exponent, message)) in [
+        ("int", "2", "64", "integer overflow"),
+        ("uint", "2", "64", "integer overflow"),
+        ("int", "2", "-1", "negative integer exponent"),
+        ("int", "1", "4294967296", "integer overflow"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let source = directory.path().join(format!("pow_failure_{index}.reml"));
+        std::fs::write(
+            &source,
+            format!(
+                r#"use std.math as Math
+fn power(base: {ty}, exponent: {ty}) -> {ty} = Math.pow(base, exponent)
+fn main() -> int {{
+  defer println("cleanup")
+  let _ = println("{{power({base}, {exponent})}}")
+  let _ = println("after")
+  0
+}}
+"#
+            ),
+        )
+        .expect("べき乗の失敗入力");
+        for engine in ["mir", "aot"] {
+            let result = Command::new(env!("CARGO_BIN_EXE_reml"))
+                .args(["run", "--engine", engine])
+                .arg(&source)
+                .output()
+                .expect("reml の起動");
+            assert!(!result.status.success(), "{engine}: {result:?}");
+            assert_eq!(result.stdout, b"cleanup\n", "{engine}: {result:?}");
+            assert!(
+                String::from_utf8_lossy(&result.stderr).contains(message),
+                "{engine}: {result:?}"
+            );
+        }
     }
 }
 
@@ -108,6 +308,61 @@ fn argument_principle_counts_zeros_on_mir_and_aot() {
 }
 
 #[test]
+fn user_operators_keep_order_and_ownership_on_mir_and_aot() {
+    let repository = repository_root();
+    for engine in ["mir", "aot"] {
+        let result = run_project(&repository, "operators", engine);
+        assert_eq!(result.status.code(), Some(0), "{engine}: {result:?}");
+        assert_eq!(result.stdout, b"-20 -20 -10\n", "{engine}: {result:?}");
+
+        let result = run_project(&repository, "operator_branches.reml", engine);
+        assert_eq!(result.status.code(), Some(0), "{engine}: {result:?}");
+        assert_eq!(
+            result.stdout,
+            concat!(
+                "eval 1\neval 2\nadd 2 1\n",
+                "eval 3\neval 4\nadd 3 4\neval 5\nadd 7 5\n",
+                "3 3 12 1 2 ab ab!\n",
+            )
+            .as_bytes(),
+            "{engine}: {result:?}"
+        );
+    }
+}
+
+#[test]
+fn generic_operators_match_on_mir_and_aot() {
+    let repository = repository_root();
+    for (project, stdout) in [
+        // 別のモジュールの汎用関数に、呼び出し側で宣言した型を渡す。
+        ("generic_operators", "3 3 aa 6 aa\n3 1.5 9 3\n"),
+        (
+            "generic_operator_control.reml",
+            "120\n2 2.25 -2\nxx xxx 5\n15 xx\nxx xx x\n",
+        ),
+        (
+            "generic_operator_complex.reml",
+            "4 + 1i 3 + 8i -11 - 2i 5 + 3i 5 3.375\n",
+        ),
+        ("trait_dictionary_types.reml", "3 3 3.5 abc\n"),
+        (
+            "../../../../../../spec/values/cases/core/runtime/operator-bound-ok.reml",
+            "3 3.5 ab 4\n10 abab 4\n1.5 3\n-3 -2.5 -2 2 2.25\n42 aa 4\n3 2 30\n6 aab 6\n6 aab 6\n8 aa 3 2\n3 ab 7 ba\n2\n",
+        ),
+    ] {
+        for engine in ["mir", "aot"] {
+            let result = run_project(&repository, project, engine);
+            assert_eq!(result.status.code(), Some(0), "{project} {engine}: {result:?}");
+            assert_eq!(
+                String::from_utf8_lossy(&result.stdout),
+                stdout,
+                "{project} {engine}: {result:?}"
+            );
+        }
+    }
+}
+
+#[test]
 fn inclusive_integer_ranges_match_on_mir_and_aot() {
     let repository = repository_root();
     for engine in ["mir", "aot"] {
@@ -187,10 +442,292 @@ fn borrowed_tuple_slices_and_copy_tuples_work_on_mir_and_aot() {
     }
 }
 
+/// 文や呼び出しが多い関数でも、AOT のラベル名が LLVM の上限を超えない。
+#[test]
+fn long_functions_build_and_match_on_mir_and_aot() {
+    const STATEMENTS: usize = 400;
+    const CALLS: usize = 150;
+    const DEFERS: usize = 12;
+    let mut source =
+        String::from("fn inc(x: int) -> int = x + 1\n\nfn steps() -> int {\n  var s = 0\n");
+    for i in 0..DEFERS {
+        source += &format!(
+            "  defer println(\"d{i}\")\n  if s % 2 == 0 {{ s += {i} }} else {{ s += 1 }}\n"
+        );
+        source += "  for j in 0..3 {\n    if j == 1 { continue }\n    s += inc(j)\n  }\n";
+    }
+    source += "  s\n}\n\nfn main() -> int {\n  let x0 = 1\n";
+    for i in 1..STATEMENTS {
+        source += &format!("  let x{i} = x{} + 1\n", i - 1);
+    }
+    let calls = (0..CALLS).map(|i| format!("inc({i})")).collect::<Vec<_>>();
+    source += &format!("  let list = [{}]\n", calls.join(", "));
+    source += &format!("  let total = {}\n", calls.join(" + "));
+    source += &format!(
+        "  let last = list[{}]\n  let r = steps()\n  let _ = println(\"{{x{}}} {{last}} {{total}} {{r}}\")\n  0\n}}\n",
+        CALLS - 1,
+        STATEMENTS - 1,
+    );
+    let steps = (0..DEFERS as i64).fold(0, |s, i| s + if s % 2 == 0 { i } else { 1 } + 4);
+    let mut expected = (0..DEFERS)
+        .rev()
+        .map(|i| format!("d{i}\n"))
+        .collect::<String>();
+    expected += &format!("{STATEMENTS} {CALLS} {} {steps}\n", CALLS * (CALLS + 1) / 2);
+
+    let temporary = tempfile::tempdir().expect("長い関数の試験領域");
+    let file = temporary.path().join("long_function.reml");
+    std::fs::write(&file, source).expect("長い関数の入力を書き込む");
+    let file = file.to_str().expect("UTF-8 の試験用パス");
+    for engine in ["mir", "aot"] {
+        let result = run_project(&repository_root(), file, engine);
+        assert_eq!(result.status.code(), Some(0), "{engine}: {result:?}");
+        assert_eq!(
+            String::from_utf8_lossy(&result.stdout),
+            expected,
+            "{engine}"
+        );
+    }
+}
+
+/// 括弧と `if` の入れ子で処理時間が倍々に増えず、深い式でもスタックを使い切らない。
+#[test]
+fn deeply_nested_expressions_match_on_mir_and_aot() {
+    const NESTING: usize = 40;
+    const CALLS: usize = 200;
+    let nest = |core: &str, wrap: &dyn Fn(usize, String) -> String| {
+        (0..NESTING).fold(core.to_owned(), |inner, i| wrap(i, inner))
+    };
+    let source = format!(
+        "fn inc(x: int) -> int = x + 1\n\nfn main() -> int {{\n  let a = {}\n  let b = {}\n  let c = {}{}{}\n  var d = 0\n  {}\n  let _ = println(\"{{a}} {{b}} {{c}} {{d}}\")\n  0\n}}\n",
+        nest("1", &|i, inner| format!("({i} + {inner})")),
+        nest("1", &|i, inner| format!("(if a > {i} then {inner} else 0)")),
+        "inc(".repeat(CALLS),
+        "0",
+        ")".repeat(CALLS),
+        nest("d += 1", &|_, inner| format!("if d >= 0 {{ d += 1\n {inner} }}")),
+    );
+    let expected = format!(
+        "{} 1 {CALLS} {}\n",
+        NESTING * (NESTING - 1) / 2 + 1,
+        NESTING + 1
+    );
+    let temporary = tempfile::tempdir().expect("深い式の試験領域");
+    let file = temporary.path().join("deep_expression.reml");
+    std::fs::write(&file, source).expect("深い式の入力を書き込む");
+    let file = file.to_str().expect("UTF-8 の試験用パス");
+    for engine in ["mir", "aot"] {
+        let result = run_project(&repository_root(), file, engine);
+        assert_eq!(result.status.code(), Some(0), "{engine}: {result:?}");
+        assert_eq!(
+            String::from_utf8_lossy(&result.stdout),
+            expected,
+            "{engine}"
+        );
+    }
+}
+
+/// 操作ごとに標準 API の契約データを読み直すと、MIR の実行時間の上限を超える回数を繰り返す。
+#[test]
+fn buffer_access_loop_finishes_on_mir_and_aot() {
+    let expected = (0..12000).map(|i| i % 7 + 2).sum::<i64>();
+    for engine in ["mir", "aot"] {
+        let result = run_project(&repository_root(), "buffer_access_loop.reml", engine);
+        assert_eq!(result.status.code(), Some(0), "{engine}: {result:?}");
+        assert_eq!(
+            String::from_utf8_lossy(&result.stdout),
+            format!("{expected}\n"),
+            "{engine}"
+        );
+    }
+}
+
+#[test]
+fn copy_aggregates_stay_independent_on_mir_and_aot() {
+    let repository = repository_root();
+    for (fixture, stdout) in [
+        (
+            "aggregate_copy_storage.reml",
+            "14 4002\n2 1 1 -1\n1 2\n3 -2\n3 6 1\n6 3\n3 0\n",
+        ),
+        // 同じフィールドを繰り返し返しても、元の値が中身を失わない。
+        (
+            "aggregate_field_return.reml",
+            concat!(
+                "1 3.5 1.5 4 7 3 11\n1.5 4.5 6 2 9 plain0\n",
+                "1 3.5 1.5 4 7 3 11\n1.5 4.5 6 2 9 plain1\n",
+                "1 3.5 1.5 4 7 3 11\n1.5 4.5 6 2 9 plain2\n",
+            ),
+        ),
+        (
+            "../../../../../../spec/values/cases/core/runtime/aggregate-copy-ok.reml",
+            "1 11 11\n14\n7 2 2\n4 4\n3\n",
+        ),
+        (
+            "../../../../../../spec/values/cases/core/runtime/integer-literal-as-float-ok.reml",
+            "1,1,2 -1,2,3 3 1\n1 -0.5 2 true false 0.25\n1 2 1 2 5 6\n1 4 -inf 0\n3 6 int float\n0 4503599627370496\n",
+        ),
+        (
+            "../../../../../../spec/values/cases/core/runtime/array-repeat-ok.reml",
+            "1 1 0 2\n0 5 0\n1.5 2.5 255 7 true\n60.5 6 3.5 q true\n",
+        ),
+        (
+            "../../../../../../spec/values/cases/core/runtime/float-grid-write-ok.reml",
+            "0.5 4.25 42 1\n3 4 6\n",
+        ),
+        (
+            "../../../../../../spec/source/cases/core/lines/leading-variant-ok.reml",
+            "3 7 4 3\n",
+        ),
+        (
+            // 途中の `return` の値は、外側の期待型に合わせない。
+            "literal_expected_type.reml",
+            "300 2\n7 8\n",
+        ),
+        // 長い配列でもビルドが終わる。値のまま渡すと LLVM が落ちていた長さ。
+        ("array_repeat_long.reml", "2.5 true\n"),
+        ("long_array_literal.reml", "8386560 4095\n"),
+        ("long_array_copies.reml", LONG_ARRAY_COPIES),
+        // 写しを4つ置くとスタックを使い切る長さ。右辺が左辺の変数を書き換える比較も含む。
+        (
+            "long_array_equality.reml",
+            "same true\nchanged on the right false\nafter false\ncall true\nmixed true\n\
+             floats true\nlast true\n",
+        ),
+        (
+            "series_statistics.reml",
+            include_str!("fixtures/reliability/modules/series_statistics.stdout"),
+        ),
+        (
+            "tuple_bindings.reml",
+            "left\nright\n2.5 1.5\n6 false\n1 5\ndropped\nz 7 nested 0.25 4\n9 4 -1\n",
+        ),
+        (
+            "member_defaults.reml",
+            "n7/3 n7 <3> mesh/2 n5/2\n3 1 0\n3\n",
+        ),
+        ("tuple_results.reml", "500 1.5 7 0 1 3 w500 4\n"),
+        ("long_array_parameters.reml", "1.5 1.5 0.5 0.5 1.5 2.5\n"),
+        (
+            "small_struct_values.reml",
+            concat!(
+                "V(3) <-3,-4> <9,8> <2,2> <1,0>\n3 11 12\n<12,16>\n<21,4>\n",
+                "<-3,-4>\nnone\ntrue false\n<-1.125,-1>\n<-3.125,-1>\n",
+            ),
+        ),
+        (
+            "small_struct_nesting.reml",
+            concat!(
+                "<1,2>\n<0,2> 4 <2,2> <2,2>\nnm <1,2> nm <2,2>\n255 200 -3 true 1.5\n",
+                "<2,2> <1,2> 2 true true\ntrue false\n<1,2><1,2><2,2><1,2>\n",
+            ),
+        ),
+        ("small_struct_tasks.reml", "<8,4>\n<3,4>\n"),
+        ("small_struct_modules", "3 7/0.5\n5 3.5\n21/0.5 6\n"),
+        ("same_struct_names", "211 3 2 2\n"),
+        (
+            "struct_array_fields.reml",
+            "21 42 12 8\n7 4 4 6\ntrue false\n1 6\n9 3\n",
+        ),
+        ("destructured_ownership.reml", "571 0\n"),
+        (
+            "destructured_closures.reml",
+            include_str!("fixtures/reliability/modules/destructured_closures.stdout"),
+        ),
+    ] {
+        for engine in ["mir", "aot"] {
+            let result = run_project(&repository, fixture, engine);
+            assert_eq!(
+                result.status.code(),
+                Some(0),
+                "{fixture} {engine}: {result:?}"
+            );
+            assert_eq!(
+                String::from_utf8_lossy(&result.stdout),
+                stdout,
+                "{fixture} {engine}: {result:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn struct_array_field_index_is_checked_on_mir_and_aot() {
+    let repository = repository_root();
+    for engine in ["mir", "aot"] {
+        let result = run_project(&repository, "struct_array_bounds.reml", engine);
+        let stderr = String::from_utf8_lossy(&result.stderr);
+        assert!(!result.status.success(), "{engine}: {result:?}");
+        assert_eq!(result.stdout, b"6\n", "{engine}: {result:?}");
+        assert!(
+            stderr.contains("array index is out of range"),
+            "{engine}: {stderr}"
+        );
+    }
+}
+
+#[test]
+fn capability_functions_link_with_standard_modules_on_mir_and_aot() {
+    let fixture = repository_root()
+        .join("tools/reml/tests/fixtures/reliability/modules/linked_capability.reml");
+    for engine in ["mir", "aot"] {
+        let result = Command::new(env!("CARGO_BIN_EXE_reml"))
+            .args(["run", "--engine", engine, "--capability", "io.fs.read"])
+            .arg(&fixture)
+            .output()
+            .unwrap();
+        assert_eq!(result.status.code(), Some(0), "{engine}: {result:?}");
+        assert_eq!(result.stdout, b"14\n", "{engine}: {result:?}");
+    }
+}
+
+/// 分解した値が残ると、繰り返しの回数に比例して常駐メモリが増える。
+#[cfg(target_os = "macos")]
+#[test]
+fn destructured_values_are_released_on_aot() {
+    let fixtures = repository_root().join("tools/reml/tests/fixtures/reliability/modules");
+    let source = std::fs::read_to_string(fixtures.join("destructured_ownership.reml")).unwrap();
+    assert_eq!(source.matches("0..200 ").count(), 1);
+    let work = std::env::temp_dir().join(format!("reml-destructured-{}", std::process::id()));
+    std::fs::create_dir_all(&work).unwrap();
+    let app = work.join("destructured_ownership.reml");
+    std::fs::write(&app, source.replace("0..200 ", "0..50000 ")).unwrap();
+    let built = Command::new(env!("CARGO_BIN_EXE_reml"))
+        .args(["build", "--engine", "aot"])
+        .arg(&app)
+        .current_dir(&work)
+        .output()
+        .unwrap();
+    assert!(built.status.success(), "{built:?}");
+    let result = Command::new("/usr/bin/time")
+        .arg("-l")
+        .arg(work.join("build/reml/destructured_ownership/native/program"))
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8_lossy(&result.stderr).into_owned();
+    std::fs::remove_dir_all(work).unwrap();
+    assert_eq!(result.status.code(), Some(0), "{stderr}");
+    let resident: usize = stderr
+        .lines()
+        .find(|line| line.contains("maximum resident set size"))
+        .and_then(|line| line.split_whitespace().next()?.parse().ok())
+        .unwrap();
+    // 1回に1個の文字列が残るだけでも、2 MiB を超えて増える。
+    assert!(resident < 16 << 20, "常駐メモリ {resident} バイト");
+}
+
 #[test]
 fn borrowed_tuple_slice_rejects_non_copy_members() {
     let temporary = tempfile::tempdir().expect("タプルの型検査領域");
-    for ty in ["(float, string)", "(float, (int, Buffer<int>))"] {
+    for ty in [
+        "(float, string)",
+        "(float, (int, Buffer<int>))",
+        "{ x: float, name: string }",
+        "{ inner: { items: List<int> } }",
+        "{ run: fn(int) -> int }",
+        "[string; 2]",
+        "Option<int>",
+    ] {
         let source = temporary.path().join("non_copy.reml");
         std::fs::write(
             &source,
@@ -229,6 +766,22 @@ fn gradient_descent_line_fit_matches_on_mir_and_aot() {
         assert_eq!(result.stdout, expected.as_bytes(), "{engine}");
         assert!(result.stderr.is_empty(), "{engine}: {result:?}");
     }
+}
+
+#[test]
+fn arrays_that_cannot_fit_on_the_stack_are_reported_by_aot() {
+    let output = Command::new(env!("CARGO_BIN_EXE_reml"))
+        .args(["run", "--engine", "aot", "-c"])
+        .arg("fn main() -> int {\n  let a = [1; 1200000]\n  a[0] - 1\n}\n")
+        .output()
+        .expect("Reml のプログラムを実行する");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(!output.status.success(), "{output:?}");
+    assert!(
+        stderr.contains("backend.stack.arrays_too_large"),
+        "{stderr}"
+    );
+    assert!(stderr.contains("関数 `main`"), "{stderr}");
 }
 
 #[test]
@@ -505,6 +1058,89 @@ fn update(y: int, x: int) {
                 "{engine}: {result:?}",
             );
         }
+    }
+}
+
+#[test]
+fn float_matrix_checks_runtime_bounds_before_writing() {
+    let directory = tempfile::tempdir().expect("二次元の小数配列の試験領域");
+    let source = directory.path().join("float_matrix.reml");
+    for (row, column) in [(2, 0), (0, 3), (-1, 1), (1, -1)] {
+        std::fs::write(
+            &source,
+            format!(
+                "fn update(y: int, x: int) {{\n  var grid = [[1.5; 3]; 2]\n  \
+                 defer println(\"{{grid[0][0]}} {{grid[1][2]}}\")\n  grid[y][x] = 9\n}}\n\
+                 fn main() -> int {{ update({row}, {column}); 0 }}\n"
+            ),
+        )
+        .expect("範囲外の添字の試験入力を書き込む");
+        for engine in ["mir", "aot"] {
+            let result = Command::new(env!("CARGO_BIN_EXE_reml"))
+                .args(["run", "--engine", engine, "--profile", "debug"])
+                .arg(&source)
+                .output()
+                .expect("範囲外の添字で実行する");
+            assert_eq!(result.stdout, b"1.5 1.5\n", "{engine}: {result:?}");
+            assert!(
+                String::from_utf8_lossy(&result.stderr).contains("execution.program.panic"),
+                "{engine}: {result:?}",
+            );
+        }
+    }
+}
+
+#[test]
+fn array_repeat_and_integer_literals_reject_unsupported_forms() {
+    let directory = tempfile::tempdir().expect("書き味の改善の型検査の試験領域");
+    let source = directory.path().join("invalid.reml");
+    for (input, expected) in [
+        (
+            "let a = [[\"x\"]; 2]",
+            "language.collection.repeat_requires_copy",
+        ),
+        ("let a: List<int> = [0; 3]", "type.mismatch"),
+        ("let a: int[4] = [0; 3]", "type.mismatch"),
+        ("let a: float[2] = [n; 2]", "type.mismatch"),
+        ("let a = [0; 1 + 2]", "parser.syntax.expected_tokens"),
+        ("let a = [0; 3, 4]", "parser.syntax.expected_tokens"),
+        ("let a = [0, 1; 3]", "parser.syntax.expected_tokens"),
+        (
+            "let a = [when true then 1; 3]",
+            "parser.syntax.expected_tokens",
+        ),
+        ("let x: f32 = 16777217", "language.literal.integer_inexact"),
+        (
+            "let x: float = -9007199254740993",
+            "language.literal.integer_inexact",
+        ),
+        ("let x: float = n", "type.mismatch"),
+        ("let x: float = 2 ** 3", "type.mismatch"),
+        ("let x = 2 * 3 * 0.5", "type.mismatch"),
+        ("let x = [1, 1.0]", "type.mismatch"),
+        ("let x: int = 1.0", "type.mismatch"),
+        (
+            "let m: float[2][2] = [[1; 2]; 2]; m[0][0] = 1",
+            "language.collection.immutable_assignment",
+        ),
+    ] {
+        std::fs::write(
+            &source,
+            format!("fn main() -> int {{ let n = 3; {input}; 0 }}\n"),
+        )
+        .expect("型検査の試験入力を書き込む");
+        let result = Command::new(env!("CARGO_BIN_EXE_reml"))
+            .args(["check", "--output", "json"])
+            .arg(&source)
+            .output()
+            .expect("型エラーを確認する");
+        assert!(!result.status.success(), "{input}: {result:?}");
+        let report: serde_json::Value = serde_json::from_slice(&result.stdout).expect("診断 JSON");
+        let diagnostics = report["diagnostics"].as_array().expect("診断の一覧");
+        assert!(
+            diagnostics.iter().any(|entry| entry["code"] == expected),
+            "{input}: {diagnostics:?}",
+        );
     }
 }
 

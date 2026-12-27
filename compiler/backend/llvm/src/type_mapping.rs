@@ -79,6 +79,8 @@ pub enum RemlType {
     String,
     /// Buffer containing parser results.
     ParseResult,
+    /// 箱に入れずに値で渡す小さい `struct`。
+    Struct(String),
     /// Fixed-length array.
     Array {
         /// Element type.
@@ -112,6 +114,14 @@ pub enum RemlType {
         /// Candidate variant layouts.
         variants: Vec<RemlType>,
     },
+}
+
+/// 箱に入れずに値で扱う `struct` の大きさの上限（バイト）。
+const MAX_INLINE_STRUCT_SIZE: u64 = 128;
+
+/// 値で扱う `struct` の LLVM の型名。
+pub(crate) fn struct_llvm_type(name: &str) -> String {
+    format!("%reml.struct.{}", crate::codegen::sanitize_llvm_ident(name))
 }
 
 pub(crate) const INTEGER_SLICE_LLVM_TYPE: &str = "{i64, ptr}";
@@ -219,6 +229,63 @@ impl TypeMappingContext {
 
     pub(crate) fn c_struct(&self, name: &str) -> Option<&(CStructLayout, Vec<CStructField>)> {
         self.c_struct_layouts.get(name)
+    }
+
+    /// 値か共有参照の型名から、箱に入れずに値で扱う `struct` の名前を得る。
+    ///
+    /// すべてのフィールドが数値か、数値の固定長配列か、同じ条件を満たす `struct` で、上限に収まるものを
+    /// 対象にする。
+    /// フィールドは書き換えられないため、共有参照も値で渡せる。
+    pub(crate) fn small_struct<'a>(&self, token: &'a str) -> Option<&'a str> {
+        let token = token.trim();
+        let name = token
+            .strip_prefix('&')
+            .filter(|target| !target.starts_with("write "))
+            .map_or(token, str::trim);
+        let (layout, _) = self.c_struct(name)?;
+        (layout.value.size <= MAX_INLINE_STRUCT_SIZE && self.holds_only_scalars(name))
+            .then_some(name)
+    }
+
+    fn holds_only_scalars(&self, name: &str) -> bool {
+        self.c_struct(name).is_some_and(|(_, fields)| {
+            !fields.is_empty()
+                && fields.iter().all(|field| match &field.ty {
+                    CStructFieldType::Struct { name } => self.holds_only_scalars(name),
+                    CStructFieldType::Array { element, length } => {
+                        *length > 0 && self.is_numeric_array_element(element)
+                    }
+                    ty => self.c_struct_field_scalar(ty).is_some(),
+                })
+        })
+    }
+
+    pub(crate) fn is_numeric_array(&self, ty: &CStructFieldType) -> bool {
+        matches!(ty, CStructFieldType::Array { .. }) && self.is_numeric_array_element(ty)
+    }
+
+    /// 真偽値は C の配置と LLVM の値で幅が違うため、配列の要素には含めない。
+    fn is_numeric_array_element(&self, ty: &CStructFieldType) -> bool {
+        match ty {
+            CStructFieldType::Array { element, length } => {
+                *length > 0 && self.is_numeric_array_element(element)
+            }
+            ty => self
+                .c_struct_field_scalar(ty)
+                .is_some_and(|scalar| scalar != CScalarType::Bool),
+        }
+    }
+
+    /// 関数の引数と戻り値の型を決める。小さい `struct` は値で渡す。
+    pub(crate) fn value_type(&self, token: &str) -> RemlType {
+        self.small_struct(token).map_or_else(
+            || crate::integration::parse_reml_value_type(token),
+            |name| RemlType::Struct(name.into()),
+        )
+    }
+
+    pub(crate) fn c_struct_names(&self) -> impl Iterator<Item = &str> {
+        self.c_struct_layouts.keys().map(String::as_str)
     }
 
     pub fn c_struct_description(&self, name: &str) -> Option<c_struct::CStructDescription> {
@@ -550,6 +617,14 @@ impl TypeMappingContext {
                     description: "{ptr, ptr}".into(),
                 }
             }
+            RemlType::Struct(name) => self.c_struct(name).map_or_else(
+                || self.pointer_layout(),
+                |(layout, _)| TypeLayout {
+                    size: layout.value.size,
+                    align: layout.value.alignment,
+                    description: struct_llvm_type(name),
+                },
+            ),
             RemlType::Array { element, length } => {
                 let element_layout = self.layout_of(element);
                 let size = element_layout.size.checked_mul(*length);

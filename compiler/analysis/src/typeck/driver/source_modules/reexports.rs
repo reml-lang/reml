@@ -341,7 +341,11 @@ impl PublicNames {
                 continue;
             }
             let rendered = normalize_entry_import_path(&path.render());
-            let domain = if matches!(anchor, Some(ModulePathAnchorSyntax::Builtin))
+            // 内蔵モジュールは原文では標準の経路だが、集合に加えたソースとして解決する。
+            let embedded = rendered
+                .strip_prefix("package.")
+                .is_some_and(super::embedded::owns);
+            let domain = if !embedded && matches!(anchor, Some(ModulePathAnchorSyntax::Builtin))
                 || (matches!(anchor, None | Some(ModulePathAnchorSyntax::Implicit))
                     && is_standard_import_path(path))
             {

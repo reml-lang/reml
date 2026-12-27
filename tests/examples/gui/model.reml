@@ -1,0 +1,36 @@
+// glTF の家を読み込んで回す。作業フォルダーの model.gltf を開く。
+module model
+use package(Scene3d).scene3d as Space
+use package(Scene3d).scene3d.{Node, Scene}
+use package(Game).game as Game
+use std.io as IO
+use std.path as Paths
+use std.math.linear.{Quat, Vec3, vec3}
+
+type Action = | Turn
+type Model = { node: Node, angle: float }
+
+fn view(m: Model) -> Scene = Space.scene(
+  camera: Space.look_at(vec3(0, 3, 7), target: vec3(0, 1, 0), fov: 0.7),
+  nodes: [
+    Space.sun(vec3(-1, -2, -1.5), power: 0.9),
+    Space.group([m.node], turn: Quat.rotate(Vec3.unit_y(), m.angle)),
+  ],
+  background: 0x20283A, ambient: 0.12)
+
+fn update(m: Model, input: Game.Input<Action>, shown: Game.Display<Model>) -> Model =
+  m.{ angle: m.angle + (if Game.held(input, Action.Turn) then 0.05 else 0.01) }
+
+@requires_capability(id: "io.fs.read", stage: "stable")
+fn read(path: string) -> Result<bytes, IoError> = IO.read_bytes(Paths.from_string(path), 16777216)
+
+fn main() -> int {
+  let data = match read("model.gltf") with
+    | Ok(data) -> data
+    | Err(_) -> { let _ = println("model.gltf を用意してください"); return 2 }
+  match Space.model(data) with
+  | Err(e) -> { let _ = println(e.message); 3 }
+  | Ok(node) -> Game.run("glTF のモデル", (960, 600), { node, angle: 0.0 },
+      [Game.bind(Action.Turn, [Game.Source.Space])], update,
+      draw: |canvas, m| Space.draw(canvas, view(m)))
+}

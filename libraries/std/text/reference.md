@@ -350,6 +350,28 @@ fn std.text.slice_from_byte(text: string, start: uint) -> Result<string, TextPos
 
 **範囲・失敗と実装の照合（F106）:** `char`の返値表記は基本型の正準名へ同期した。P50 text第7 test-only sliceには、当時のscalar範囲・bounded repeat・Darwin arm64独立C AOTの実証がある。物理ABIの`NULL`や空のABI文字列は、公開契約の正常な空文字列や安定実行失敗と区別して接続を検証する。`repeat`の個数と結果バイト数の上限、公開名ごとのbyte/scalar範囲、各engineでの失敗の扱いは実行台帳F106へ引き継ぎ、内部の失敗carrierを正常な返値として許可しない。
 
+<a name="bytes-を読む"></a>
+
+#### `bytes` を読む
+
+次の宣言の名前は、すべて `std.text.bytes` からの相対名である。`bytes` の値には、`data.len()`、`data.get(i)`、`data.slice(start, end)` とメソッドでも呼べる。
+
+```reml
+fn len(bytes: bytes) -> int
+fn get(bytes: bytes, index: int) -> Option<int>
+fn at(bytes: bytes, index: int) -> int !{panic}
+```
+
+| 書き方 | 結果 | 範囲外 |
+| --- | --- | --- |
+| `data.len()` | バイト数 | — |
+| `data.get(i)` | 0 から数えた位置 `i` のバイトを `0` から `255` の `int` で返す | 負数と末尾以降は `None` |
+| `data[i]` | `at(data, i)` と同じバイト | `panic` |
+| `data.slice(start, end)` | `slice_by_byte(data, start, end)` と同じ | `Err` の `kind` が `InvalidRange` |
+| `for byte in data { … }` | 先頭から順に `int` を取り出す | — |
+
+読み取りは `bytes` を写さず、1回にかかる時間は長さによらない。`slice` は、切り出した範囲を写した独立の `bytes` を返す。途中の数値をまとめて読むには、[`std.encode.binary.read_u32` など](../encode/reference.md#bytes-の途中から数値を読む)を使う。
+
 ### 5.3 ordinary text の反復・分割・変換契約
 
 ```reml

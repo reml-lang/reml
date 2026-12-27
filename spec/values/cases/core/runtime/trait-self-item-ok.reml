@@ -1,0 +1,43 @@
+trait Shape {
+  const SIDES: int
+  fn unit() -> Self
+  fn area(self) -> int
+  fn against_unit(self) -> int {
+    let unit: Self = Self.unit()
+    self.area() - unit.area() + Self.SIDES
+  }
+  fn grown(self, by: int = Self.unit().area()) -> int = self.area() + by
+}
+impl Shape for int {
+  const SIDES: int = 1
+  fn unit() -> Self = 7
+  fn area(self) -> int = self
+}
+struct Square { size: int }
+impl Shape for Square {
+  const SIDES: int = 4
+  fn unit() -> Self = Self.of(1)
+  fn area(self) -> int = self.size * self.size
+}
+impl Square {
+  fn of(size: int) -> Self = Square { size }
+  fn doubled(self) -> Self = Self.of(self.size * 2)
+}
+impl<T> Shape for List<T> where T: Shape {
+  const SIDES: int = 0
+  fn unit() -> Self = [T.unit(), T.unit()]
+  fn area(self) -> int {
+    var total = 0
+    for item in self { total += item.area() }
+    total
+  }
+}
+
+fn main() -> int {
+  let square = Square.of(3)
+  let squares: List<Square> = [square, square.doubled()]
+  let number = 10
+  let _ = println("{number.against_unit()} {number.grown()} {number.grown(by: 5)}")
+  let _ = println("{square.against_unit()} {square.grown()} {squares.against_unit()} {squares.grown()}")
+  0
+}

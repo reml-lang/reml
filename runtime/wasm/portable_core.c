@@ -13,6 +13,20 @@ typedef unsigned long usize;
 typedef int isize;
 typedef long long i64;
 
+/* llc lowers whole-array copies to these. A linked host library may bring its own. */
+__attribute__((weak)) void *memcpy(void *restrict destination, const void *restrict source, usize size) {
+    u8 *output = destination;
+    const u8 *input = source;
+    while (size-- != 0) *output++ = *input++;
+    return destination;
+}
+
+__attribute__((weak)) void *memset(void *destination, int value, usize size) {
+    u8 *output = destination;
+    while (size-- != 0) *output++ = (u8)value;
+    return destination;
+}
+
 typedef struct {
     u32 refcount;
     u32 type_tag;

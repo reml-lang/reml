@@ -1,0 +1,18 @@
+module StdCanonical.LogStoredDiagnostic
+use std.observability.log as Log
+
+fn has_diagnostic(result: Result<LogEvent, LogError>) -> int = match result with
+  | Ok(event) -> match event.diagnostic with
+    | Some(_) -> 0
+    | Option.None -> 1
+  | Err(_) -> 2
+
+fn copy_diagnostic(source: LogEvent, target: LogEvent) -> int = match source.diagnostic with
+  | Some(diagnostic) -> has_diagnostic(Log.error(target, diagnostic))
+  | Option.None -> 3
+
+fn main() -> int = match (Log.event(LogLevel.Info, "source"), Log.event(LogLevel.Info, "target")) with
+  | (Ok(source), Ok(target)) -> match Log.error(source, "message") with
+    | Ok(event) -> copy_diagnostic(event, target)
+    | Err(_) -> 4
+  | _ -> 5

@@ -92,3 +92,32 @@ fn main() -> i64 { Identity.identity(42) }
     assert!(report.can_publish_mir(), "{:?}", report.violations);
     assert_evaluates_to_42(&report);
 }
+
+#[test]
+fn unknown_bounds_are_reported_where_they_are_declared() {
+    let parsed = ParserDriver::parse(
+        r#"
+use package.names.Named
+trait Label { fn label<V>(self, value: V) -> int where V: InTrait }
+struct Pair { x: int }
+impl<T> Label for List<T> where T: InImpl {
+  fn label<V>(self, value: V) -> int where V: InMethod = 1
+}
+fn show<T>(value: T) -> int where T: Named, T: InFunction, T: Pair = 1
+"#,
+    );
+    assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
+    let report = TypecheckDriver::infer_module(parsed.value.as_ref(), &TypecheckConfig::default());
+    let mut unknown = report
+        .violations
+        .iter()
+        .filter(|violation| violation.code == "typeclass.trait.unknown")
+        .map(|violation| violation.message.split('`').nth(1).unwrap_or_default())
+        .collect::<Vec<_>>();
+    unknown.sort_unstable();
+    // `Named` は取り込みの側の問題なので、ここでは報告しない。
+    assert_eq!(
+        unknown,
+        ["InFunction", "InImpl", "InMethod", "InTrait", "Pair"]
+    );
+}

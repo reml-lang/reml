@@ -7,7 +7,9 @@ use std::mem;
 
 use ordered_float::OrderedFloat;
 use reml_contracts::float_math::{
-    is_quantile_probability, pearson, sorted_linear_quantile, PearsonError,
+    is_quantile_probability, pearson,
+    series::{LinearFit, LinearRegression},
+    sorted_linear_quantile, PearsonError,
 };
 
 use crate::prelude::{
@@ -21,8 +23,6 @@ use super::{effects, StatisticsError};
 const QUANTILE_CONTEXT: &str = "math.statistics.quantiles";
 /// Diagnostic context code for `correlation`.
 const CORRELATION_CONTEXT: &str = "math.statistics.correlation";
-/// Diagnostic context code for `linear_regression`.
-const REGRESSION_CONTEXT: &str = "math.statistics.linear_regression";
 
 /// Quantile point used as a `Map` key.
 pub type QuantilePoint = OrderedFloat<f64>;
@@ -274,79 +274,15 @@ pub fn correlation(x: Iter<f64>, y: Iter<f64>) -> Result<f64, StatisticsError> {
 /// - The returned [`LinearModel`] is a value with no borrowed references.
 /// - Thread safety follows `LinearModel`.
 pub fn linear_regression(points: Iter<(f64, f64)>) -> Result<LinearModel, StatisticsError> {
-    let mut count = 0usize;
-    let mut sum_x = 0.0;
-    let mut sum_y = 0.0;
-    let mut sum_xx = 0.0;
-    let mut sum_yy = 0.0;
-    let mut sum_xy = 0.0;
-
+    let mut regression = LinearRegression::default();
     for (x, y) in points.into_iter() {
-        if !x.is_finite() || !y.is_finite() {
-            return Err(StatisticsError::non_finite_input(
-                "linear_regression input must be finite",
-                if !x.is_finite() { x } else { y },
-            )
-            .with_context_code(REGRESSION_CONTEXT));
-        }
-        count += 1;
-        sum_x += x;
-        sum_y += y;
-        sum_xx += x * x;
-        sum_yy += y * y;
-        sum_xy += x * y;
+        regression.push(x, y)?;
     }
-
-    if count < 2 {
-        return Err(StatisticsError::insufficient_data(
-            "linear_regression requires at least two samples",
-        )
-        .with_context_code(REGRESSION_CONTEXT));
-    }
-
-    let n = count as f64;
-    let denominator = n * sum_xx - sum_x * sum_x;
-    let y_variation = n * sum_yy - sum_y * sum_y;
-    if !denominator.is_finite()
-        || !y_variation.is_finite()
-        || denominator < 0.0
-        || y_variation < 0.0
-    {
-        return Err(StatisticsError::numerical_instability(
-            "linear_regression variance could not be computed",
-        )
-        .with_context_code(REGRESSION_CONTEXT));
-    }
-    if denominator == 0.0 {
-        return Err(StatisticsError::invalid_parameter(
-            "linear_regression cannot fit a vertical line",
-        )
-        .with_context_code(REGRESSION_CONTEXT));
-    }
-
-    let numerator = n * sum_xy - sum_x * sum_y;
-    let slope = numerator / denominator;
-    if !slope.is_finite() {
-        return Err(StatisticsError::numerical_instability(
-            "linear_regression slope became non-finite",
-        )
-        .with_context_code(REGRESSION_CONTEXT));
-    }
-    let intercept = (sum_y - slope * sum_x) / n;
-    if !intercept.is_finite() {
-        return Err(StatisticsError::numerical_instability(
-            "linear_regression intercept became non-finite",
-        )
-        .with_context_code(REGRESSION_CONTEXT));
-    }
-
-    let r = if y_variation == 0.0 {
-        0.0
-    } else {
-        ((numerator / denominator.sqrt()) / y_variation.sqrt()).clamp(-1.0, 1.0)
-    };
-    let r_squared = r * r;
-
+    let LinearFit {
+        slope,
+        intercept,
+        r_squared,
+    } = regression.finish()?;
     Ok(LinearModel {
         slope,
         intercept,

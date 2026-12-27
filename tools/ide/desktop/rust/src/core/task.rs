@@ -504,6 +504,24 @@ fn append_engine_arguments(
             }
             reject_options_for_other_engines(options, &["jit"])?;
         }
+        ExecutionEngineId::CraneliftJit => {
+            // `reml run` はこのエンジンで `--cache-dir` だけを使い、ほかの指定を無視する。
+            for (name, present) in [
+                ("optimization", engine_options.optimization.is_some()),
+                ("keepArtifacts", engine_options.keep_artifacts.is_some()),
+            ] {
+                if present {
+                    return Err(format!(
+                        "engine option `{name}` is not valid for {}",
+                        engine_name(options.engine)
+                    ));
+                }
+            }
+            if let Some(cache_directory) = &engine_options.cache_directory {
+                args.extend(["--cache-dir".into(), cache_directory.clone()]);
+            }
+            reject_options_for_other_engines(options, &["aot"])?;
+        }
         ExecutionEngineId::Mir => {
             if let Some(value) = engine_options.max_steps {
                 args.extend(["--mir-max-steps".into(), value.to_string()]);
@@ -586,6 +604,7 @@ fn engine_name(engine: ExecutionEngineId) -> &'static str {
     match engine {
         ExecutionEngineId::Aot => "aot",
         ExecutionEngineId::LlvmJit => "llvm_jit",
+        ExecutionEngineId::CraneliftJit => "cranelift_jit",
         ExecutionEngineId::Mir => "mir",
     }
 }
@@ -1985,6 +2004,33 @@ mod tests {
         assert!(args
             .windows(2)
             .any(|items| items == ["--jit-isolation", "executor"]));
+    }
+
+    #[test]
+    fn cranelift_jitはcache_directoryだけを渡す() {
+        let mut options = canonical_options(ExecutionEngineId::CraneliftJit);
+        options.engine_options.cache_directory = Some("/tmp/cache".into());
+        let mut args = Vec::new();
+        append_engine_arguments(&options, Path::new("/tmp/artifacts"), &mut args).unwrap();
+        assert_eq!(args, ["--cache-dir", "/tmp/cache"]);
+        assert_eq!(super::engine_name(options.engine), "cranelift_jit");
+    }
+
+    #[test]
+    fn cranelift_jitは使わないengine_optionsを拒否する() {
+        for set in [
+            (|value| value.optimization = Some("2".into())) as fn(&mut CanonicalEngineOptions),
+            |value| value.keep_artifacts = Some(true),
+            |value| value.isolation = Some("executor".into()),
+            |value| value.max_steps = Some(1),
+        ] {
+            let mut options = canonical_options(ExecutionEngineId::CraneliftJit);
+            set(&mut options.engine_options);
+            let error =
+                append_engine_arguments(&options, Path::new("/tmp/artifacts"), &mut Vec::new())
+                    .unwrap_err();
+            assert!(error.contains("not valid for cranelift_jit"));
+        }
     }
 
     #[test]

@@ -60,6 +60,9 @@ fn seal_match_coverage_in_expr(
                 seal_match_coverage_in_expr(element, owner, ordinal)?;
             }
         }
+        typed::TypedExprKind::ArrayRepeat { value, .. } => {
+            seal_match_coverage_in_expr(value, owner, ordinal)?;
+        }
         typed::TypedExprKind::Match {
             target,
             arms,

@@ -1,0 +1,25 @@
+type Tray<T> = | Tray(T) | Vacant
+
+impl<T> Tray<T> {
+  fn wrap(value: T) -> Tray<T> = Tray(value)
+  fn none() -> Tray<T> = Vacant
+  fn open(self, other: T) -> T = match self with
+    | Tray(value) -> value
+    | .Vacant -> other
+}
+
+type Two<A, B> = | Two(A, B)
+
+impl<A, B> Two<A, B> {
+  fn of(a: A, b: B) -> Two<A, B> = Two(a, b)
+  fn first(self) -> A = match self with | Two(a, _) -> a
+}
+
+fn main() -> int {
+  let empty: Tray<int> = Tray.none()
+  let text = Tray.wrap("abc").open("z")
+  let two = Two.of(1, "q")
+  let _ = println("{Tray.wrap(3).open(1)} {empty.open(5)} {text} {two.first()}")
+  let _ = println("{Tray.open(Tray.wrap(2.5), 1.0)} {Tray.wrap(value: 4).open(0)}")
+  0
+}

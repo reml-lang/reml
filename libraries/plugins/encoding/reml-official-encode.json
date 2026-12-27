@@ -21,8 +21,6 @@
     {"surfaceKey": "type:MultipartLimits", "canonicalPath": "MultipartLimits", "declarationKind": "opaque-validated-value"},
     {"surfaceKey": "type:MultipartReader", "canonicalPath": "MultipartReader", "declarationKind": "opaque-resource"},
     {"surfaceKey": "type:MultipartWriter", "canonicalPath": "MultipartWriter", "declarationKind": "opaque-resource"},
-    {"surfaceKey": "type:TomlDecode", "canonicalPath": "TomlDecode", "declarationKind": "trait"},
-    {"surfaceKey": "type:TomlEncode", "canonicalPath": "TomlEncode", "declarationKind": "trait"},
     {"surfaceKey": "type:TomlOptions", "canonicalPath": "TomlOptions", "declarationKind": "readonly-record", "fields": ["max_depth", "max_input_bytes", "max_output_bytes", "reject_duplicate_keys"]}
   ],
   "values": [

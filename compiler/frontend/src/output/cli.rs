@@ -701,9 +701,17 @@ mod tests {
         assert_eq!(value["data"]["localization"]["locale"], json!("ja-JP"));
     }
 
+    /// The catalog registry is process-wide, so tests that replace it must not overlap.
+    fn exclusive_catalogs() -> std::sync::MutexGuard<'static, ()> {
+        static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        let guard = LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        clear_catalogs();
+        guard
+    }
+
     #[test]
     fn envelope_projects_catalog_docs_url() {
-        clear_catalogs();
+        let _catalogs = exclusive_catalogs();
         let mut catalog = DiagnosticCatalog::new();
         catalog.insert(
             "parser.syntax.expected_tokens".into(),
@@ -744,7 +752,7 @@ mod tests {
 
     #[test]
     fn lsp_data_embeds_catalog_projection() {
-        clear_catalogs();
+        let _catalogs = exclusive_catalogs();
         let mut catalog = DiagnosticCatalog::new();
         catalog.insert(
             "parser.syntax.expected_tokens".into(),

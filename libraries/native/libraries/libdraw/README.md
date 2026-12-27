@@ -2,6 +2,8 @@
 
 Reskia の C API で矩形、線、画像、配置済みの文字を描く。公開 API は [draw.h](include/draw/draw.h) にある。座標は左上原点、色は乗算前の `0xAARRGGBB`。描画先には乗算済み RGBA8 のバッファまたは借用した Canvas を使う。
 
+立体の描画は [scene.h](include/draw/scene.h) にある。GLES3 の関数表を受け取り、深度つきの専用の描画先に描いてから窓へ写す。Reskia には依存しない。
+
 ## 単独ビルド
 
 CMake 3.24 以降と C17 を使う。隣に `libtextlayout` がない場合は `-DTEXTLAYOUT_SOURCE_DIR=...` で指定する。下の変数はそれぞれ Reskia の `capi/` があるディレクトリとビルド先を指す。

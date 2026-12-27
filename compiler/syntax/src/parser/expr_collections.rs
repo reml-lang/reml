@@ -3,40 +3,22 @@
 use super::{
     delimited_with_cut, range_to_span, CutParserExt, Expr, ExprKind, Ident, Literal, LiteralKind,
     Param, Pattern, RecordField, TokenKind, TypeAnnot,
+    TypeArrayLength,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
-
-pub(super) fn build_tuple_literal<'src, E>(
-    expr: &E,
-) -> impl ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src
-where
-    E: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
-{
-    delimited_with_cut(
-        TokenKind::LParen,
-        expr.clone()
-            .cut()
-            .separated_by(just(TokenKind::Comma))
-            .at_least(2)
-            .allow_trailing(),
-        TokenKind::RParen,
-    )
-    .map_with_span(|elements, span: Range<usize>| {
-        Expr::literal(
-            Literal {
-                value: LiteralKind::Tuple { elements },
-            },
-            range_to_span(span),
-        )
-    })
-}
 
 // 生成節は角括弧の直下だけに現れる。通常の式を含む場合は従来の配列を残す。
 enum Item {
     Value(Expr),
     When(Expr, Box<Item>, super::Span),
     For(Pattern, Expr, Box<Item>, super::Span),
+}
+
+enum Tail {
+    Length(TypeArrayLength),
+    Slots(Vec<Option<Item>>),
 }
 
 impl Item {
@@ -130,13 +112,15 @@ fn generated_list(items: Vec<Item>, span: super::Span) -> Expr {
     Expr::block(statements, span)
 }
 
-pub(super) fn build_array_literal<'src, E, P>(
+pub(super) fn build_array_literal<'src, E, P, L>(
     expr: &E,
     pattern: &P,
+    length: &L,
 ) -> impl ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src
 where
     E: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
     P: ChumskyParser<TokenKind, Pattern, Error = Simple<TokenKind>> + Clone + 'src,
+    L: ChumskyParser<TokenKind, TypeArrayLength, Error = Simple<TokenKind>> + Clone + 'src,
 {
     let value = expr.clone();
     let binding = pattern.clone();
@@ -164,16 +148,46 @@ where
     let end_marker = just(TokenKind::Star)
         .then_ignore(just(TokenKind::RBracket).rewind())
         .map(|_| None);
+    // 最初の要素を一度だけ読み、`;` が続けば繰り返し、それ以外は列として読む。
+    let slot = end_marker.or(item.map(Some)).cut();
+    let rest = choice((
+        just(TokenKind::Semicolon)
+            .ignore_then(length.clone().cut())
+            .map(Tail::Length),
+        just(TokenKind::Comma)
+            .ignore_then(
+                slot.clone()
+                    .separated_by(just(TokenKind::Comma))
+                    .allow_trailing(),
+            )
+            .or_not()
+            .map(|slots| Tail::Slots(slots.unwrap_or_default())),
+    ));
     delimited_with_cut(
         TokenKind::LBracket,
-        end_marker
-            .or(item.map(Some))
-            .cut()
-            .separated_by(just(TokenKind::Comma))
-            .allow_trailing(),
+        slot.then(rest).or_not(),
         TokenKind::RBracket,
     )
-    .try_map(|slots: Vec<Option<Item>>, span: Range<usize>| {
+    .try_map(|contents, span: Range<usize>| {
+        let slots = match contents {
+            Some((Some(Item::Value(value)), Tail::Length(length))) => {
+                let value = LiteralKind::Repeat {
+                    value: Box::new(value),
+                    length,
+                };
+                return Ok(Expr::literal(Literal { value }, range_to_span(span)));
+            }
+            Some((_, Tail::Length(_))) => {
+                return Err(Simple::custom(
+                    span,
+                    "`[値; 長さ]` の値には式を一つ書いてください。生成節と `*` は使えません",
+                ));
+            }
+            Some((first, Tail::Slots(rest))) => {
+                std::iter::once(first).chain(rest).collect::<Vec<_>>()
+            }
+            None => Vec::new(),
+        };
         let extends = slots.last().is_some_and(Option::is_none);
         let items: Vec<_> = slots.into_iter().flatten().collect();
         if items.iter().any(|item| !matches!(item, Item::Value(_))) {

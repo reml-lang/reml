@@ -50,15 +50,7 @@ pub extern "C" fn reml_profile_gui_configure_game_v4(
             let hz = unsafe { int(rate) }.ok_or_else(invalid)?;
             // SAFETY: 登録中のリストを借り、設定には整数の組だけを保存する。
             let entries = unsafe {
-                if bindings.is_null()
-                    || !matches!(
-                        crate::reml_get_type_tag(bindings),
-                        crate::REML_TAG_ARRAY | crate::REML_TAG_LIST
-                    )
-                {
-                    return Err(invalid());
-                }
-                let items = crate::collections_list_abi::runtime_collect_ptr_list(bindings);
+                let items = elements(bindings)?;
                 if items.len() > 512 {
                     return Err(invalid());
                 }

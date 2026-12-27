@@ -2,6 +2,7 @@
 mod composition;
 mod game_frame;
 mod paint;
+mod scene;
 use super::*;
 use std::{
     ptr,
@@ -455,6 +456,22 @@ impl Recording {
     }
 }
 
+/// リストの要素を借りる。
+unsafe fn elements(list: Value) -> Result<Vec<Value>, GuiError> {
+    unsafe {
+        // 空のリストは NULL で渡される。
+        if list.is_null() {
+            return Ok(Vec::new());
+        }
+        if !matches!(
+            crate::reml_get_type_tag(list),
+            crate::REML_TAG_ARRAY | crate::REML_TAG_LIST
+        ) {
+            return Err(invalid());
+        }
+        Ok(crate::collections_list_abi::runtime_collect_ptr_list(list))
+    }
+}
 #[no_mangle]
 pub extern "C" fn reml_profile_gui_fill_v3(owner: Value, rect: Value) -> Value {
     invoke(

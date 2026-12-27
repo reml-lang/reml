@@ -1,8 +1,8 @@
 //! Walks the AST for trace events. The caller owns the event vector and each traversal borrows the AST nodes it needs.
 use super::ast::{
-    ActivePatternDecl, ActorSpecDecl, Decl, DeclKind, EffectCall, EffectDecl, Expr, ExprKind,
-    Function, HandleExpr, InlineAsmExpr, InterpolatedStringSegment, Literal, LiteralKind,
-    LlvmIrExpr, MacroDecl, MatchArm, Module, ModuleBody, Stmt, StmtKind,
+    ActivePatternDecl, Decl, DeclKind, EffectCall, EffectDecl, Expr, ExprKind, Function,
+    HandleExpr, InlineAsmExpr, InterpolatedStringSegment, Literal, LiteralKind, LlvmIrExpr,
+    MatchArm, Module, ModuleBody, Stmt, StmtKind,
 };
 use super::ParserTraceEvent;
 use crate::span::Span;
@@ -83,8 +83,6 @@ fn record_decl_trace_events(decl: &Decl, events: &mut Vec<ParserTraceEvent>) {
         DeclKind::Module(module_decl) => {
             append_module_body_trace_events(&module_decl.body, events);
         }
-        DeclKind::Macro(macro_decl) => record_macro_decl(macro_decl, events),
-        DeclKind::ActorSpec(actor_spec) => record_actor_spec(actor_spec, events),
         DeclKind::Fn { .. }
         | DeclKind::Type { .. }
         | DeclKind::Struct(_)
@@ -249,6 +247,7 @@ fn record_literal_trace_events(literal: &Literal, events: &mut Vec<ParserTraceEv
                 record_expr_trace_events(element, events);
             }
         }
+        LiteralKind::Repeat { value, .. } => record_expr_trace_events(value, events),
         LiteralKind::Record { fields, .. } => {
             for field in fields {
                 record_expr_trace_events(&field.value, events);
@@ -405,22 +404,4 @@ fn record_value_declaration(
     events.push(ParserTraceEvent::expr_enter(label, span));
     record_expr_trace_events(value, events);
     events.push(ParserTraceEvent::expr_leave(label, span));
-}
-
-fn record_macro_decl(macro_decl: &MacroDecl, events: &mut Vec<ParserTraceEvent>) {
-    for param in &macro_decl.params {
-        if let Some(default) = &param.default {
-            record_expr_trace_events(default, events);
-        }
-    }
-    record_expr_trace_events(&macro_decl.body, events);
-}
-
-fn record_actor_spec(actor_spec: &ActorSpecDecl, events: &mut Vec<ParserTraceEvent>) {
-    for param in &actor_spec.params {
-        if let Some(default) = &param.default {
-            record_expr_trace_events(default, events);
-        }
-    }
-    record_expr_trace_events(&actor_spec.body, events);
 }

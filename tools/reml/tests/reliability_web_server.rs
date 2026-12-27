@@ -13,7 +13,8 @@ fn web_server_reads_query_headers_json_and_form_on_aot() {
         .expect("Web サーバーのループバック検証を実行する");
     assert!(
         output.status.success(),
-        "{}",
+        "stdout={}\nstderr={}",
+        String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
     assert_eq!(

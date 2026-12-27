@@ -406,7 +406,10 @@ pub fn validate_table_receiver<'a>(
     call: &MirWireExpr,
     expression: impl FnOnce(usize) -> Option<&'a MirWireExpr>,
 ) -> Result<(), &'static str> {
-    use reml_api_ids::{TABLE_FREEZE, TABLE_INSERT, TABLE_ITER, TABLE_REMOVE, TABLE_SHARE};
+    use reml_api_ids::{
+        TABLE_CONTAINS_KEY, TABLE_FREEZE, TABLE_GET, TABLE_INSERT, TABLE_ITER, TABLE_LEN,
+        TABLE_REMOVE, TABLE_SHARE, TABLE_UPDATE,
+    };
 
     let Some(id) = call.std_api_id else {
         return Ok(());
@@ -414,6 +417,10 @@ pub fn validate_table_receiver<'a>(
     let operation = [
         TABLE_INSERT,
         TABLE_REMOVE,
+        TABLE_GET,
+        TABLE_CONTAINS_KEY,
+        TABLE_LEN,
+        TABLE_UPDATE,
         TABLE_ITER,
         TABLE_FREEZE,
         TABLE_SHARE,
@@ -426,7 +433,10 @@ pub fn validate_table_receiver<'a>(
     let MirWireExprKind::Call { args, .. } = &call.kind else {
         return Ok(());
     };
-    let prefix = if matches!(operation, TABLE_INSERT | TABLE_REMOVE | TABLE_SHARE) {
+    let prefix = if matches!(
+        operation,
+        TABLE_INSERT | TABLE_REMOVE | TABLE_UPDATE | TABLE_SHARE
+    ) {
         "&write Table<"
     } else {
         "&Table<"
@@ -436,10 +446,11 @@ pub fn validate_table_receiver<'a>(
         .copied()
         .and_then(expression)
         .is_some_and(|value| value.ty.starts_with(prefix) && value.ty.ends_with('>'));
-    let result_matches = operation != TABLE_INSERT || call.ty == "Unit" || call.ty == "()";
+    let result_matches =
+        !matches!(operation, TABLE_INSERT | TABLE_UPDATE) || call.ty == "Unit" || call.ty == "()";
     let arity = match operation {
-        TABLE_INSERT => 3,
-        TABLE_REMOVE => 2,
+        TABLE_INSERT | TABLE_UPDATE => 3,
+        TABLE_REMOVE | TABLE_GET | TABLE_CONTAINS_KEY => 2,
         _ => 1,
     };
     if args.len() == arity && receiver_matches && result_matches {
@@ -666,6 +677,10 @@ pub enum MirWireExprKind {
     },
     Array {
         elements: Vec<usize>,
+    },
+    ArrayRepeat {
+        value: usize,
+        length: u64,
     },
     Record {
         fields: Vec<MirRecordField>,
@@ -1777,12 +1792,23 @@ pub struct MirAllocationEvidence {
 
 /// Computes the function body digest bound to the allocation summary.
 pub fn mir_function_allocation_body_sha256(function: &Value) -> Result<String, serde_json::Error> {
+    allocation_body_sha256(|key| function.get(key).cloned())
+}
+
+/// Computes the same digest from a function before it is serialized.
+pub fn serialized_mir_function_allocation_body_sha256(
+    function: &impl Serialize,
+) -> Result<String, serde_json::Error> {
+    let mut function = serde_json::to_value(function)?;
+    allocation_body_sha256(|key| function.get_mut(key).map(Value::take))
+}
+
+fn allocation_body_sha256(
+    mut field: impl FnMut(&str) -> Option<Value>,
+) -> Result<String, serde_json::Error> {
     let mut canonical = serde_json::Map::new();
     for key in ["name", "params", "return_type", "body", "exprs"] {
-        canonical.insert(
-            key.to_string(),
-            function.get(key).cloned().unwrap_or(Value::Null),
-        );
+        canonical.insert(key.to_string(), field(key).unwrap_or(Value::Null));
     }
     // MIR producers and consumers can omit defaults in the same wire contract or
     // serialize them as `null` or empty collections. Drop nested defaults so the digest
@@ -1873,9 +1899,7 @@ impl<E: Serialize> MirFunctionEnvelope<E> {
                 .allocation_body_sha256
                 .as_deref()
                 .ok_or("allocation_summary.body_digest_missing")?;
-            let value =
-                serde_json::to_value(self).map_err(|_| "allocation_summary.body_digest_invalid")?;
-            let actual = mir_function_allocation_body_sha256(&value)
+            let actual = serialized_mir_function_allocation_body_sha256(self)
                 .map_err(|_| "allocation_summary.body_digest_invalid")?;
             if expected != actual {
                 return Err("allocation_summary.body_digest_mismatch");

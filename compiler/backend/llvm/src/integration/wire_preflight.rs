@@ -216,6 +216,7 @@ fn is_known_legacy_expr_kind(kind: &str) -> bool {
             | "tuple_access"
             | "tuple"
             | "array"
+            | "array_repeat"
             | "record"
             | "index"
             | "identifier"

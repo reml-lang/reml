@@ -461,6 +461,7 @@ const RUNTIME_PROFILE_PATHS: &[&str] = &[
     "profile.gui.configure_game",
     "profile.gui.game_frame",
     "profile.gui.paint_image",
+    "profile.gui.paint_scene",
     "profile.gui.paint_text",
     "profile.gui.stop_game",
     "profile.gui.notify",

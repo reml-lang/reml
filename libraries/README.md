@@ -7,7 +7,7 @@ Use the [standard API index](../docs/reference/stdlib-api/README.md) to find fea
 | Provider | Contents |
 | --- | --- |
 | [Standard library](std/README.md) | `std` declarations, implementations, examples, and tests. Review the [compatibility and maintenance criteria](std/maintenance.md) before making changes. |
-| [Official packages](packages/) | Reml code for [drawing](packages/reml-draw/README.md), [GUIs](packages/reml-gui/), [games](packages/reml-game/), and [audio](packages/reml-sound/README.md) |
+| [Official packages](packages/) | Reml code for [drawing](packages/reml-draw/README.md), [3D scenes](packages/reml-3d/README.md), [glTF loading](packages/reml-gltf/README.md), [GUIs](packages/reml-gui/), [games](packages/reml-game/), and [audio](packages/reml-sound/README.md) |
 | [Official plugins](plugins/official-plugins-overview.md) | Extensions and their requirements |
 | [Native libraries](native/README.md) | External sources, [origins and versions](native/sync/README.md), licenses, and tests |
 

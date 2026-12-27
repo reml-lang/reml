@@ -1,5 +1,6 @@
 //! `std.collections.table` の標準契約。
 
+use super::collections_map_set_catalog::option_transform;
 use super::*;
 use crate::stdlib::*;
 
@@ -9,12 +10,17 @@ pub use reml_api_ids::TABLE_REMOVE;
 pub use reml_api_ids::TABLE_ITER;
 pub use reml_api_ids::TABLE_FREEZE;
 pub use reml_api_ids::TABLE_SHARE;
+pub use reml_api_ids::{TABLE_CONTAINS_KEY, TABLE_GET, TABLE_LEN, TABLE_UPDATE};
 const TABLE_CSV: &str = "std.collections.table.load_csv";
 const TABLE_CSV_HEADER: &str = "std.collections.table.load_csv_with_header";
 const VALUES: &[&str] = &[
     TABLE_NEW,
     TABLE_INSERT,
     TABLE_REMOVE,
+    TABLE_GET,
+    TABLE_CONTAINS_KEY,
+    TABLE_LEN,
+    TABLE_UPDATE,
     TABLE_ITER,
     TABLE_FREEZE,
     TABLE_SHARE,
@@ -82,7 +88,7 @@ fn type_surface(path: &str, parameters: &[&str]) -> SurfaceCatalogEntry {
 }
 fn frontend(path: &str) -> FrontendSemantics {
     let signature = signature(path);
-    let binding = if matches!(path, TABLE_ITER | TABLE_FREEZE) {
+    let binding = if matches!(path, TABLE_GET | TABLE_ITER | TABLE_FREEZE) {
         FrontendBinding::Custom {
             id: CustomSchemeId::new(signature.id.clone()),
         }
@@ -140,6 +146,34 @@ fn signature(path: &str) -> Signature {
             &["mem", "write", "panic"],
             Owned,
         ),
+        TABLE_GET => (
+            vec![("table", table(), Borrowed), ("key", k(), Owned)],
+            TypeExpr::named("Option", vec![v()]),
+            &["mem", "panic", "read"],
+            Owned,
+        ),
+        TABLE_CONTAINS_KEY => (
+            vec![("table", table(), Borrowed), ("key", k(), Owned)],
+            TypeExpr::primitive(PrimitiveType::Bool),
+            &["panic", "read"],
+            Copy,
+        ),
+        TABLE_LEN => (
+            vec![("table", table(), Borrowed)],
+            TypeExpr::primitive(PrimitiveType::Int),
+            &["panic", "read"],
+            Copy,
+        ),
+        TABLE_UPDATE => (
+            vec![
+                ("table", table(), BorrowedMut),
+                ("key", k(), Owned),
+                ("f", option_transform(v()), Borrowed),
+            ],
+            unit(),
+            &["mem", "write", "panic"],
+            Copy,
+        ),
         TABLE_ITER => (
             vec![("table", table(), Borrowed)],
             TypeExpr::named(
@@ -184,11 +218,21 @@ fn signature(path: &str) -> Signature {
             .into_iter()
             .map(|name| {
                 let mut parameter = tp(name);
-                if path == TABLE_ITER || (path == TABLE_FREEZE && name == "V") {
+                if path == TABLE_ITER || (matches!(path, TABLE_GET | TABLE_FREEZE) && name == "V") {
                     parameter.constraints.push("Immutable".into());
                     parameter.constraints.push("Shareable".into());
                 }
-                if name == "K" && matches!(path, TABLE_INSERT | TABLE_REMOVE | TABLE_FREEZE) {
+                if name == "K"
+                    && matches!(
+                        path,
+                        TABLE_INSERT
+                            | TABLE_REMOVE
+                            | TABLE_GET
+                            | TABLE_CONTAINS_KEY
+                            | TABLE_UPDATE
+                            | TABLE_FREEZE
+                    )
+                {
                     parameter.constraints.push("CollectionKey".into());
                 }
                 parameter
@@ -309,6 +353,10 @@ fn symbol(path: &str) -> Option<&'static str> {
         TABLE_NEW => "reml_table_new_checked_v2",
         TABLE_INSERT => "reml_table_insert_checked_v2",
         TABLE_REMOVE => "reml_table_remove_checked_v2",
+        TABLE_GET => "reml_table_get_checked_v2",
+        TABLE_CONTAINS_KEY => "reml_table_contains_key_checked_v2",
+        TABLE_LEN => "reml_table_len_checked_v2",
+        TABLE_UPDATE => "reml_table_update_checked_v2",
         TABLE_ITER => "reml_table_iter_checked_v2",
         TABLE_FREEZE => "reml_table_freeze_checked_v2",
         TABLE_SHARE => "reml_table_share_checked_v2",
@@ -346,22 +394,31 @@ fn abi(path: &str) -> Option<ArtifactAbiContractV3> {
             ptr("table", Ownership::BorrowedMut),
             ptr("key", Ownership::Owned),
         ],
+        TABLE_GET | TABLE_CONTAINS_KEY => vec![
+            ptr("table", Ownership::Borrowed),
+            ptr("key", Ownership::Borrowed),
+        ],
+        TABLE_LEN => vec![ptr("table", Ownership::Borrowed)],
+        TABLE_UPDATE => vec![
+            ptr("table", Ownership::BorrowedMut),
+            ptr("key", Ownership::Borrowed),
+            ptr("f", Ownership::Borrowed),
+        ],
         TABLE_SHARE => vec![ptr("table", Ownership::BorrowedMut)],
         TABLE_ITER | TABLE_FREEZE | TABLE_CSV | TABLE_CSV_HEADER => {
             vec![ptr("input", Ownership::Borrowed)]
         }
         _ => unreachable!("table の直接 ABI"),
     };
-    let (result, result_ownership) = if path == TABLE_INSERT {
-        (
-            AbiType::Scalar {
-                scalar: AbiScalar::Void,
-            },
-            Ownership::Copy,
-        )
-    } else {
-        (pointer(), Ownership::Owned)
+    let scalar = match path {
+        TABLE_INSERT | TABLE_UPDATE => Some(AbiScalar::Void),
+        TABLE_CONTAINS_KEY => Some(AbiScalar::Bool),
+        TABLE_LEN => Some(AbiScalar::I64),
+        _ => None,
     };
+    let (result, result_ownership) = scalar.map_or((pointer(), Ownership::Owned), |scalar| {
+        (AbiType::Scalar { scalar }, Ownership::Copy)
+    });
     Some(ArtifactAbiContractV3 {
         abi_key: AbiKey::new(format!("abi:value:{path}")),
         owner: AbiOwnerKey::Surface {
@@ -412,11 +469,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn table_contract_has_eight_native_operations() {
+    fn table_contract_has_twelve_native_operations() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 9);
-        assert_eq!(contract.artifact_abis.len(), 8);
+        assert_eq!(contract.surfaces.len(), 13);
+        assert_eq!(contract.artifact_abis.len(), 12);
         assert!(contract
             .execution
             .iter()

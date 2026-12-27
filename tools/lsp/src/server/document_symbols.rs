@@ -3,9 +3,9 @@ use super::positions::span_to_lsp_range;
 use super::{document_uri_from_params, lsp_symbol_kind};
 use crate::lsp::{protocol::JsonRpcResponse, session::DocumentStore};
 use crate::parser::ast::{
-    ActivePatternDecl, ActorSpecDecl, Decl, DeclKind, EffectDecl, EnumDecl, Function,
-    FunctionSignature, HandlerDecl, Ident, ImplDecl, ImplItem, MacroDecl, Module, ModuleHeader,
-    PatternKind, StructDecl, TraitDecl, TraitItemKind, TypeDecl, TypeDeclBody, TypeRecordField,
+    ActivePatternDecl, Decl, DeclKind, EffectDecl, EnumDecl, Function, FunctionSignature,
+    HandlerDecl, Ident, ImplDecl, ImplItem, Module, ModuleHeader, PatternKind, StructDecl,
+    TraitDecl, TraitItemKind, TypeDecl, TypeDeclBody, TypeRecordField,
 };
 use crate::Span;
 use serde_json::{json, Value};
@@ -106,8 +106,6 @@ fn symbol_from_decl(decl: &Decl, source: &str) -> Option<Value> {
             source,
             build_module_body_symbols(&module_decl.body, source),
         )),
-        DeclKind::Macro(macro_decl) => Some(symbol_from_macro_decl(macro_decl, source)),
-        DeclKind::ActorSpec(actor_spec) => Some(symbol_from_actor_spec_decl(actor_spec, source)),
     }
 }
 
@@ -300,28 +298,6 @@ fn symbol_from_active_pattern_decl(decl: &ActivePatternDecl, source: &str) -> Va
     document_symbol(
         decl.name.name.clone(),
         lsp_symbol_kind::FUNCTION,
-        decl.span,
-        decl.name.span,
-        source,
-        Vec::new(),
-    )
-}
-
-fn symbol_from_macro_decl(decl: &MacroDecl, source: &str) -> Value {
-    document_symbol(
-        decl.name.name.clone(),
-        lsp_symbol_kind::FUNCTION,
-        decl.span,
-        decl.name.span,
-        source,
-        Vec::new(),
-    )
-}
-
-fn symbol_from_actor_spec_decl(decl: &ActorSpecDecl, source: &str) -> Value {
-    document_symbol(
-        decl.name.name.clone(),
-        lsp_symbol_kind::INTERFACE,
         decl.span,
         decl.name.span,
         source,

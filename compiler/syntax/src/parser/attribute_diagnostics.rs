@@ -1,10 +1,9 @@
 //! Walks the AST for attribute diagnostics. The caller owns the diagnostic vector, and each check borrows the nodes it needs.
 
 use super::ast::{
-    self, ActorSpecDecl, Attribute, Decl, DeclKind, Expr, ExprKind, ExternItem, HandleExpr,
-    HandlerDecl, HandlerEntry, ImplDecl, ImplItem, InlineAsmExpr, InterpolatedStringSegment,
-    Literal, LiteralKind, LlvmIrExpr, MacroDecl, MatchArm, Module, ModuleBody, Stmt, StmtKind,
-    TraitDecl,
+    self, Attribute, Decl, DeclKind, Expr, ExprKind, ExternItem, HandleExpr, HandlerDecl,
+    HandlerEntry, ImplDecl, ImplItem, InlineAsmExpr, InterpolatedStringSegment, Literal,
+    LiteralKind, LlvmIrExpr, MatchArm, Module, ModuleBody, Stmt, StmtKind, TraitDecl,
 };
 use super::{validate_extern_ownership_subjects, validate_registered_attributes};
 use crate::attribute_registry::AttributeTarget;
@@ -223,8 +222,6 @@ fn decl_target(decl: &Decl) -> AttributeTarget {
         DeclKind::Effect(_) => AttributeTarget::Effect,
         DeclKind::Handler(_) => AttributeTarget::Handler,
         DeclKind::Module(_) => AttributeTarget::ModuleDeclaration,
-        DeclKind::Macro(_) => AttributeTarget::Macro,
-        DeclKind::ActorSpec(_) => AttributeTarget::ActorSpec,
     }
 }
 
@@ -236,8 +233,6 @@ fn inspect_decl(decl: &Decl, diagnostics: &mut Vec<FrontendDiagnostic>) {
         DeclKind::Module(module_decl) => {
             inspect_module_body(&module_decl.body, diagnostics);
         }
-        DeclKind::Macro(macro_decl) => inspect_macro_decl(macro_decl, diagnostics),
-        DeclKind::ActorSpec(actor_spec) => inspect_actor_spec(actor_spec, diagnostics),
         DeclKind::Let { value, .. }
         | DeclKind::Var { value, .. }
         | DeclKind::Const { value, .. } => {
@@ -378,24 +373,6 @@ fn inspect_handler_decl(handler: &HandlerDecl, diagnostics: &mut Vec<FrontendDia
             HandlerEntry::Return { body, .. } => inspect_expr(body, diagnostics),
         }
     }
-}
-
-fn inspect_macro_decl(macro_decl: &MacroDecl, diagnostics: &mut Vec<FrontendDiagnostic>) {
-    for param in &macro_decl.params {
-        if let Some(default) = &param.default {
-            inspect_expr(default, diagnostics);
-        }
-    }
-    inspect_expr(&macro_decl.body, diagnostics);
-}
-
-fn inspect_actor_spec(actor_spec: &ActorSpecDecl, diagnostics: &mut Vec<FrontendDiagnostic>) {
-    for param in &actor_spec.params {
-        if let Some(default) = &param.default {
-            inspect_expr(default, diagnostics);
-        }
-    }
-    inspect_expr(&actor_spec.body, diagnostics);
 }
 
 fn inspect_trait_items(trait_decl: &TraitDecl, diagnostics: &mut Vec<FrontendDiagnostic>) {

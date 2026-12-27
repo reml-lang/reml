@@ -6,6 +6,8 @@ mod typeck_array_literal;
 mod typeck_c_struct;
 #[path = "../typeck_effect_limit.rs"]
 mod typeck_effect_limit;
+#[path = "../typeck_embedded_modules.rs"]
+mod typeck_embedded_modules;
 #[path = "../typeck_error.rs"]
 mod typeck_error;
 #[path = "../typeck_exhaustiveness.rs"]

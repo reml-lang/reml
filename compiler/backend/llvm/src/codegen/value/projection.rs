@@ -1,4 +1,5 @@
 //! Evaluates tuple and collection projections, extracts and unboxes payloads, and applies the index ABI.
+use super::super::{fixed_array, inline_aggregate};
 use super::super::{
     coerce_numeric_scalar, direct_local_name, emit_managed_value_retain,
     emit_raw_string_owner_call, emit_value_expr, intrinsic_unbox_for_type, is_array_type_token,
@@ -10,7 +11,6 @@ use super::super::{
     INTRINSIC_VALUE_I64,
 };
 use std::collections::HashMap;
-use super::super::fixed_array;
 
 pub(in crate::codegen) fn tuple(
     ty: &str,
@@ -84,6 +84,9 @@ pub(in crate::codegen) fn index(
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &mut LlvmBuilder,
 ) -> EmittedValue {
+    if let Some(value) = inline_aggregate::read_element(*target, *index, expr_map, ssa) {
+        return value;
+    }
     let source = expr_map.get(target).map_or("", |expr| expr.ty.as_str());
     if let Some(layout) = super::super::fixed_array::access_layout(source) {
         return super::super::fixed_array::read(*target, *index, layout, expr_map, ssa);
@@ -139,6 +142,14 @@ fn finish_tuple(ty: &str, value: EmittedValue, ssa: &mut LlvmBuilder) -> Emitted
         mut instrs,
         ..
     } = value;
+    if let Some(aggregate) = inline_aggregate::from_type_token(ty, &ssa.type_mapping) {
+        let value = EmittedValue {
+            ty: ssa.pointer_type(),
+            operand: result,
+            instrs,
+        };
+        return aggregate.unbox_value(value, ssa);
+    }
     if let Some(shape) = fixed_array::owned_shape(ty).or_else(|| fixed_array::read_borrow_shape(ty)) {
         let value = EmittedValue { ty: ssa.pointer_type(), operand: result, instrs };
         return fixed_array::unbox_value(value, shape, ssa);

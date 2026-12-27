@@ -186,7 +186,7 @@ Constraint      ::= Type ":" TraitRef
 
 `WhereClause` は型・traitの要求を付けます。`TraitRef`は[宣言](#2-宣言)で定義します。
 
-`where` の制約は `where T: Trait` の形で、一つの制約にトレイトを一つ書きます。型引数を持つトレイトは `where T: Add<T, T, T>` のように書きます。意味は[トレイトを用いた型の制約（`where` 句）](../values/traits.md#b3-トレイトを用いた型の制約where-句)が定めます。
+`where` の制約は `where T: Trait` の形で、一つの制約にトレイトを一つ書きます。型引数を持つトレイトは `where T: Convert<U>` のように書きます。`+` などの演算子を型パラメータに使うときの制約は、[型パラメータの演算](../values/traits.md#generic_operators)に示します。意味は[トレイトを用いた型の制約（`where` 句）](../values/traits.md#b3-トレイトを用いた型の制約where-句)が定めます。
 
 要求が満たされるかの検査は型システムの規則であり、生成規則だけでは判定しません。
 
@@ -672,6 +672,7 @@ FieldInit       ::= Ident [ ":" Expr ]
 UpdateField     ::= Ident [":" Expr]
 ArrayLiteral    ::= "[" [ListItem { "," ListItem } [","]] "]"
                   | "[" [Expr { "," Expr } ","] "*" "]"
+                  | "[" Expr ";" ArrayLength "]"
 ListItem        ::= "when" Expr "then" ListItem
                   | "for" Pattern "in" Expr "->" ListItem
                   | Expr
@@ -687,9 +688,9 @@ ListItem        ::= "when" Expr "then" ListItem
 
 関数を表す式を評価した後、明示した引数を記述順に評価します。受け手や引数の並びを入れ替える実装差はF40/F43で継続します。
 
-`.` でモジュール、型、値の項目を選択します。tupleの要素は `pair.0` のように0から始まる番号で取り出します。添字式 `xs[index]` には対象・要素型・範囲の検査を適用します。
+`.` でモジュール、型、値の項目を選択します。tupleの要素は `pair.0` のように0から始まる番号で取り出します。添字式 `xs[index]` には対象・要素型・範囲の検査を適用します。対象が `Map` か `Table` なら、`index` はキーとして扱います。 [キーを指定する `[]`](../values/values-and-types.md#キーを指定する-)
 
-式の先頭に置く `.Variant` は、その式位置の期待型からバリアントを選びます。`Owner.Variant { field }` と `.Variant { field }` は、レコード引数を取るバリアントで使えます。
+式の先頭に置く `.Variant` は、その式位置の期待型からバリアントを選びます。`Owner.Variant { field }` と `.Variant { field }` は、レコード引数を取るバリアントで使えます。行頭の `.Variant` は、前の行の式に続かない新しい式です。
 
 `type(T).item` は `T` を型として解決して項目を選択します。同名の値がスコープにある場合も型を参照します。 [型に固有の実装](../values/traits.md#syntax-explicit-type-selection)
 
@@ -717,7 +718,7 @@ ListItem        ::= "when" Expr "then" ListItem
 | `(expr)` / `TupleLiteral` | 前者は括弧付きの式、後者は2要素以上のtupleです。末尾コンマを付けても `(expr,)` は許可しません |
 | `RecordLiteral` / `TypedRecordLiteral` | fieldの値を `name: expr`、既存の同名束縛を使う省略形を `name` と書きます。型名を前置する場合は、その定義とfieldの契約へ照合します |
 | `RecordUpdate` | 後置の `.{` の内側に一つ以上の `name: expr` または `name` を指定します。`name` は `name: name` と同じです。指定した既存フィールドを置き換えた新しい値を作ります。前置の `try` / `!` / `-` より強く結合するため、対象がそれらの式のときは `(try get()).{ a: 0 }` のように括弧を付けます |
-| `ArrayLiteral` | 0要素以上です。要素型を揃えます。生成節を含むときは `List` になります。末尾の単独の `*` は `Buffer` を指定し、各要素には通常の式だけを許します |
+| `ArrayLiteral` | 0要素以上です。要素型を揃えます。生成節を含むときは `List` になります。末尾の単独の `*` は `Buffer` を指定し、各要素には通常の式だけを許します。`[値; 長さ]` は同じ値を並べた固定長配列です。長さには型と同じ [`ArrayLength`](#6-型式) を使います。 [配列の繰り返し](../values/values-and-types.md#array-repeat) |
 
 `ListItem` の最初の2形式を[生成節](../values/expressions.md#list-items)と呼びます。生成節は要素の位置だけに書けます。`for` の反復元に続く `->` は生成節を導き、`do` や本体ブロックは通常の `ForExpr` を導きます。内側の `match` のガードとアームはその式の一部です。
 

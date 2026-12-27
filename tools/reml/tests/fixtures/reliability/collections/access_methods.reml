@@ -1,0 +1,67 @@
+use std.collections.table as Table
+use std.collections.map as Map
+use std.collections.iter as Iter
+
+type Bag = { items: List<int> }
+
+fn total(xs: List<int>) -> int { xs.len() + xs.get(0).unwrap_or(100) }
+fn look(m: Map<string, int>) -> int { m.get("a").unwrap_or(-1) }
+fn size(t: &Table<string, int>) -> int { t.len() }
+fn bump(t: &write Table<string, int>, k: string) -> () {
+  t.update(k, |v| Some(v.unwrap_or(0) + 1))
+}
+fn make() -> List<int> = [4, 5]
+
+fn main() {
+  let xs: List<int> = [7, 8, 9]
+  let b: Bag = { items: [1, 2] }
+  let r0 = xs.len()
+  let r1 = xs.get(1).unwrap_or(0)
+  let r2 = xs.get(5).is_none()
+  let r3 = b.items.len()
+  let r4 = make().len()
+  let r5 = total(xs)
+  let r6 = xs.len()
+  println("{r0} {r1} {r2} {r3} {r4} {r5} {r6}")
+  let m: Map<string, int> = Map.from_list([("a", 1), ("b", 2)])
+  let n = m.insert("c", 3).update("a", |v| Some(v.unwrap_or(0) * 10)).update("b", |_| None).update("z", |v| v)
+  let r0 = look(m)
+  let r1 = look(n)
+  let r2 = n.contains_key("b")
+  let r3 = n.contains_key("z")
+  let r4 = n.get("c").unwrap_or(0)
+  let r5 = m.contains_key("b")
+  println("{r0} {r1} {r2} {r3} {r4} {r5}")
+  let (gone, rest) = m.remove("a")
+  let r0 = gone.unwrap_or(0)
+  let r1 = rest.contains_key("a")
+  println("{r0} {r1}")
+  let r0 = m.len()
+  let r1 = n.len()
+  let r2 = Map.len(rest)
+  let r3 = m.insert("a", 5).len()
+  let r4 = m.remove("q").1.len()
+  println("{r0} {r1} {r2} {r3} {r4}")
+  let last = Iter.fold(Map.keys(n), "", |_, k| k)
+  let sum = Iter.fold(Map.values(n), 0, |all, v| all + v)
+  println("{last} {sum}")
+  let j = m.merge(n, |x, y| x + y)
+  let r0 = j.get("a").unwrap_or(0)
+  let r1 = j.get("b").unwrap_or(0)
+  let r2 = j.get("c").unwrap_or(0)
+  println("{r0} {r1} {r2}")
+  let t: Table<string, int> = Table.new_table()
+  for w in ["b", "a", "b", "c", "b"] { bump(t, w) }
+  t.update("a", |_| None)
+  t.insert("a", 9)
+  t.update("b", |v| v.map(|x| x + 100))
+  for (k, v) in Table.iter(t) { println("{k}={v}") }
+  let r0 = t.len()
+  let r1 = size(t)
+  let r2 = t.get("b").unwrap_or(0)
+  let r3 = t.get("q").is_none()
+  let r4 = t.contains_key("c")
+  let r5 = t.remove("c").unwrap_or(0)
+  let r6 = t.contains_key("c")
+  println("{r0} {r1} {r2} {r3} {r4} {r5} {r6}")
+}

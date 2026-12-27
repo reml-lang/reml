@@ -4,7 +4,8 @@ use super::scalar_literals::{parse_char_literal_value, parse_integer_magnitude};
 use super::{
     range_to_span, CutParserExt, Literal, LiteralKind, Pattern, PatternKind, StringKind, TokenKind,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 fn decode_pattern_string(source: &str, span: Range<usize>) -> (String, StringKind) {

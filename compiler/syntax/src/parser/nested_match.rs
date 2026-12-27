@@ -3,12 +3,14 @@
 use super::ast::{
     Decl, DeclKind, Expr, ExprKind, HandlerEntry, ImplItem, InlineAsmExpr,
     InterpolatedStringSegment, LiteralKind, MatchArm, Module, ModuleBody, Stmt, StmtKind,
+    TraitItemKind,
 };
 use super::{build_diagnostic_from_error, format_simple_error, span_to_range};
 use crate::diagnostic::FrontendDiagnostic;
 use crate::token::{Token, TokenKind};
 use crate::Span;
-use chumsky::error::{Error, Simple};
+use crate::parser::parse_error::Simple;
+use chumsky::error::Error;
 
 struct MatchSource<'a> {
     text: &'a str,
@@ -96,8 +98,6 @@ fn normalize_decl_nested_match_arms(decl: &mut Decl, source: &mut MatchSource<'_
         DeclKind::Module(module_decl) => {
             normalize_module_body_nested_match_arms(&mut module_decl.body, source)
         }
-        DeclKind::Macro(decl) => normalize_expr_nested_match_arms(&mut decl.body, source),
-        DeclKind::ActorSpec(decl) => normalize_expr_nested_match_arms(&mut decl.body, source),
         DeclKind::Test(decl) => normalize_expr_nested_match_arms(&mut decl.body, source),
         DeclKind::Handler(handler) => {
             for entry in &mut handler.entries {
@@ -118,8 +118,18 @@ fn normalize_decl_nested_match_arms(decl: &mut Decl, source: &mut MatchSource<'_
                 }
             }
         }
-        DeclKind::Trait(_)
-        | DeclKind::Fn { .. }
+        DeclKind::Trait(trait_decl) => {
+            for item in &mut trait_decl.items {
+                if let TraitItemKind::Function {
+                    default_body: Some(body),
+                    ..
+                } = &mut item.kind
+                {
+                    normalize_expr_nested_match_arms(body, source);
+                }
+            }
+        }
+        DeclKind::Fn { .. }
         | DeclKind::Effect(_)
         | DeclKind::Type { .. }
         | DeclKind::Struct(_)
@@ -170,6 +180,7 @@ fn normalize_expr_nested_match_arms(expr: &mut Expr, source: &mut MatchSource<'_
                     normalize_expr_nested_match_arms(element, source);
                 }
             }
+            LiteralKind::Repeat { value, .. } => normalize_expr_nested_match_arms(value, source),
             LiteralKind::Record { fields, .. } => {
                 for field in fields {
                     normalize_expr_nested_match_arms(&mut field.value, source);

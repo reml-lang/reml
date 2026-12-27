@@ -1,0 +1,23 @@
+struct Vector { x: float }
+
+impl Mul<Vector> for float {
+  type Output = Vector
+  fn mul(self, other: Vector) -> Vector = Vector { x: self * other.x }
+}
+
+fn scale<T>(value: T, by: float) -> T where float: Mul<T> = by * value
+
+fn middle<T>(a: T, b: T) -> T where T: Add, float: Mul<T> = 0.5 * (a + b)
+
+fn twice<T>(value: T) -> T where float: Mul<T> = scale(scale(value, 2.0), 2.0)
+
+fn scale_all<T>(values: List<T>) -> List<T> where float: Mul<T> =
+  [for value in values -> scale(value, 3.0)]
+
+fn main() -> int {
+  let vector = scale(Vector { x: 2.0 }, 2.0)
+  let _ = println("{scale(1.5, 2.0)} {vector.x} {middle(1.0, 2.0)}")
+  let _ = println("{twice(1.0)} {twice(vector).x}")
+  for value in scale_all([1.0, 2.0]) { let _ = println("{value}") }
+  0
+}

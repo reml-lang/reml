@@ -33,9 +33,12 @@ use reml_mir::{
     integer_literal_value, CapabilityStage, MirFactoryLayout, MirRecordField, MirSumType,
 };
 
+mod adt_method;
 mod algebraic_place;
 mod builtin;
 pub(crate) mod c_structs;
+mod inline_aggregate;
+use inline_aggregate::InlineAggregate;
 mod effect_defer;
 mod escape_analysis;
 mod explicit_return;
@@ -44,6 +47,7 @@ pub(crate) use generic_instances::omit_unused_factory_layouts;
 mod fixed_array;
 mod inline_value;
 mod ir;
+mod long_arrays;
 mod matrix_place;
 mod panic_flow;
 mod storage_loans;
@@ -105,20 +109,6 @@ const INTRINSIC_INT_SUB_CHECKED: &str = "@reml_int_sub_checked";
 const INTRINSIC_INT_MUL_CHECKED: &str = "@reml_int_mul_checked";
 const INTRINSIC_INT_DIV_CHECKED: &str = "@reml_int_div_checked";
 const INTRINSIC_INT_REM_CHECKED: &str = "@reml_int_rem_checked";
-
-/// Int64 binary operation ABI required by `deterministic-checked-scalar/1`.
-///
-/// Returns the successful value and records overflow or division by zero as a runtime trap.
-fn checked_int_binary_intrinsic(operator: &str) -> Option<&'static str> {
-    match operator {
-        "+" => Some(INTRINSIC_INT_ADD_CHECKED),
-        "-" => Some(INTRINSIC_INT_SUB_CHECKED),
-        "*" => Some(INTRINSIC_INT_MUL_CHECKED),
-        "/" => Some(INTRINSIC_INT_DIV_CHECKED),
-        "%" => Some(INTRINSIC_INT_REM_CHECKED),
-        _ => None,
-    }
-}
 const INTRINSIC_BOX_I64: &str = "@reml_box_i64";
 /// Boxes small integers as shared immortal objects. The Wasm runtime has no such entry point.
 const INTRINSIC_BOX_I64_SHARED: &str = "@reml_box_i64_shared";
@@ -444,14 +434,9 @@ fn extract_return_type_from_signature(ty: &str, ssa: &LlvmBuilder) -> Option<Str
 
 /// Checks whether the signature returns Unit.
 fn is_unit_return_signature(ty: &str) -> bool {
-    let mut parts = ty.rsplitn(2, "->");
-    let ret = match parts.next() {
-        Some(value) => value.trim(),
-        None => return false,
-    };
-    if parts.next().is_none() {
+    let Some((_, ret)) = instantiated_function_type(ty) else {
         return false;
-    }
+    };
     let ret = ret.split('!').next().unwrap_or(ret).trim();
     matches!(ret, "()" | "Unit" | "unit" | "void" | "Void")
 }
@@ -463,6 +448,10 @@ struct StringLiteralPool {
     entries: Vec<StringLiteralEntry>,
     /// Index from string contents to entry positions.
     lookup: HashMap<Vec<u8>, usize>,
+    /// Tables of constant array elements in output order.
+    arrays: Vec<String>,
+    /// Index from the type and elements of a table to its LLVM name.
+    array_names: HashMap<String, String>,
 }
 
 /// One string literal entry.
@@ -631,7 +620,11 @@ impl StringLiteralPool {
 
     /// Renders registered strings as LLVM global definitions.
     fn render_globals(&self) -> Vec<String> {
-        self.entries.iter().map(render_string_global).collect()
+        self.entries
+            .iter()
+            .map(render_string_global)
+            .chain(self.arrays.iter().cloned())
+            .collect()
     }
 }
 
@@ -966,6 +959,9 @@ fn native_parameter_ownership(symbol: &str) -> Option<Vec<reml_contracts::stdlib
         "reml_std_io_file_writer_write_v1" => return Some(vec![BorrowedMut, Borrowed]),
         "reml_std_io_file_writer_flush_v1" => return Some(vec![BorrowedMut]),
         _ => {}
+    }
+    if let Some(arity) = adt_method::arity(symbol) {
+        return Some(vec![Borrowed; arity]);
     }
     let shape = native_artifact_shape(symbol)?.clone();
     let AbiShape::Explicit { parameters, .. } = shape else {
@@ -1556,6 +1552,10 @@ fn module_binding_layout_for(
     if llvm_ty == ssa.pointer_type() {
         return mapping.layout_of(&RemlType::Pointer);
     }
+    if let Some(InlineAggregate::Struct(name)) = inline_aggregate::from_llvm_type(llvm_ty, mapping)
+    {
+        return mapping.layout_of(&RemlType::Struct(name));
+    }
     mapping.layout_of(&RemlType::Pointer)
 }
 
@@ -2124,6 +2124,10 @@ pub enum MirExprKind {
     },
     Array {
         elements: Vec<MirExprId>,
+    },
+    ArrayRepeat {
+        value: MirExprId,
+        length: u64,
     },
     /// Record construction with initializers in source order.
     Record {
@@ -3319,6 +3323,25 @@ impl LlvmBuilder {
         self.string_pool.borrow_mut().intern(value.as_bytes())
     }
 
+    /// Registers a table of constant array elements and returns its address.
+    fn constant_array(&mut self, ty: &str, element_ty: &str, elements: &[String]) -> String {
+        let contents = elements
+            .iter()
+            .map(|element| format!("{element_ty} {element}"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let contents = format!("{ty} [{contents}]");
+        let mut pool = self.string_pool.borrow_mut();
+        if let Some(name) = pool.array_names.get(&contents) {
+            return name.clone();
+        }
+        let name = format!("{}{}", long_arrays::CONSTANT_PREFIX, pool.arrays.len());
+        pool.arrays
+            .push(format!("{name} = private unnamed_addr constant {contents}"));
+        pool.array_names.insert(contents, name.clone());
+        name
+    }
+
     /// Registers an LLVM declaration in the module.
     fn register_decl(&mut self, decl: String) {
         self.module_decls.borrow_mut().insert(decl);
@@ -3433,6 +3456,13 @@ impl LlvmBuilder {
             let Some(binding) = scope.get_mut(name) else {
                 continue;
             };
+            if binding
+                .source_ty
+                .as_deref()
+                .is_some_and(|ty| self.type_mapping.small_struct(ty).is_some())
+            {
+                return false;
+            }
             let is_file = binding.source_ty.as_deref().is_some_and(is_file_owner_type);
             let is_storage = binding
                 .source_ty
@@ -3495,8 +3525,15 @@ impl LlvmBuilder {
     }
 
     fn is_user_record(&self, ty: &str) -> bool {
-        self.type_mapping.c_struct(ty).is_some()
-            || self.record_source_layouts.contains_key(ty) && !is_standard_record_type_token(ty)
+        !self.is_small_struct(ty)
+            && (self.type_mapping.c_struct(ty).is_some()
+                || self.record_source_layouts.contains_key(ty)
+                    && !is_standard_record_type_token(ty))
+    }
+
+    /// 箱に入れずに値で扱う `struct` か調べる。
+    fn is_small_struct(&self, ty: &str) -> bool {
+        inline_aggregate::struct_name(ty, &self.type_mapping).is_some()
     }
 
     fn is_inline_owned_aggregate(&self, ty: &str) -> bool {
@@ -3521,6 +3558,9 @@ impl LlvmBuilder {
     }
 
     fn uses_generic_refcount(&self, ty: &str) -> bool {
+        if self.is_small_struct(ty) {
+            return false;
+        }
         is_erased_type_variable(ty)
             || uses_generic_refcount_for_type(ty)
             || self.is_user_record(ty)
@@ -3530,6 +3570,10 @@ impl LlvmBuilder {
 
     /// Resolves a record field's index.
     fn record_field_index(&self, ty: &str, field: &str) -> Option<usize> {
+        // 借用した構造型も、値と同じ並びで読む。
+        let ty = Some(record_reference_target(ty))
+            .filter(|target| target.starts_with('{'))
+            .unwrap_or(ty);
         if let Some((_, fields)) = self.type_mapping.c_struct(ty) {
             return fields.iter().any(|member| member.name == field).then(|| {
                 fields
@@ -3729,6 +3773,26 @@ impl CodegenContext {
                 .push(LoweringDiagnostic::from_legacy_todo(format!(
                     "backend.mir.c_struct.invalid_layout: {error}"
                 )));
+        }
+        self.llvm_ir_builder.type_mapping = self.type_mapping.clone();
+    }
+
+    /// 小さい `struct` を受け渡す関数の引数と戻り値を、値で渡す型にする。
+    pub(crate) fn pass_small_structs_by_value(&self, functions: &mut [MirFunction]) {
+        for function in functions {
+            for (ty, token) in function.params.iter_mut().zip(&function.param_type_tokens) {
+                if self.type_mapping.small_struct(token).is_some() {
+                    *ty = self.type_mapping.value_type(token);
+                }
+            }
+            let result = function.return_type_token.as_deref().or_else(|| {
+                let body = function.body?;
+                let body = function.exprs.iter().find(|expr| expr.id == body)?;
+                Some(body.ty.as_str())
+            });
+            if let Some(name) = result.and_then(|token| self.type_mapping.small_struct(token)) {
+                function.ret = Some(RemlType::Struct(name.into()));
+            }
         }
     }
 
@@ -4589,6 +4653,10 @@ impl CodegenContext {
                         if captures.iter().any(|capture| self.ctor_registry.owns_sync(&capture.ty)))
                     || check_primitive_failures && panic_flow::primitive_can_panic(expr)
                     || !self.target_machine.is_wasm()
+                        && matches!(&expr.kind, MirExprKind::Identifier { summary }
+                            if extract_local_name_from_summary(summary)
+                                .is_some_and(|name| adt_method::can_panic(&name)))
+                    || !self.target_machine.is_wasm()
                         && (matches!(&expr.kind, MirExprKind::PerformCall { effect, .. } if effect == "effect.async.spawn")
                             || expr.std_api_id.is_some_and(|id| {
                                 ["std.concurrency.task.select", "std.concurrency.task.select_cancel_remaining"]
@@ -4932,7 +5000,8 @@ impl CodegenContext {
         }
         self.emit_ctor_helpers();
         self.emit_module_binding_caches();
-        let mut llvm_decls = self.module_decls.borrow().entries.clone();
+        let mut llvm_decls = inline_aggregate::type_definitions(&self.type_mapping);
+        llvm_decls.extend(self.module_decls.borrow().entries.iter().cloned());
         if !matches!(
             self.target_machine.triple,
             Triple::Wasm32UnknownUnknown | Triple::Wasm32WasiP2 | Triple::WindowsMSVC
@@ -4941,12 +5010,29 @@ impl CodegenContext {
         }
         let indirect_calls = (self.target_machine.triple == Triple::WindowsMSVC)
             .then(|| win64_abi::lower_declarations(&mut llvm_decls));
+        let mut register = |decl: &'static str| {
+            if !llvm_decls.iter().any(|entry| entry == decl) {
+                llvm_decls.push(decl.into());
+            }
+        };
         for (generated, function) in self.functions.iter_mut().zip(&mut self.llvm_functions) {
+            let passed_arrays = long_arrays::pass_by_address(function);
+            let copied_arrays = long_arrays::keep_in_memory(function, &mut register);
             let moved_slots = effect_defer::place_entry_slots(function);
+            let array_bytes = long_arrays::stack_bytes(function);
+            if array_bytes > long_arrays::STACK_LIMIT {
+                self.lowering_diagnostics.borrow_mut().push(
+                    LoweringDiagnostic::stack_arrays_too_large(
+                        function.name.clone(),
+                        array_bytes,
+                        long_arrays::STACK_LIMIT,
+                    ),
+                );
+            }
             let lowered_calls = indirect_calls
                 .as_ref()
                 .is_some_and(|calls| win64_abi::lower_calls(function, calls));
-            if moved_slots || lowered_calls {
+            if passed_arrays || copied_arrays || moved_slots || lowered_calls {
                 generated.basic_blocks = function
                     .blocks
                     .iter()
@@ -5395,15 +5481,15 @@ fn build_lambda_function(
             let local_ptr = ssa.new_tmp(&format!("{}_addr", param.name));
             let binding_ty = map_type_token_to_llvm(&param.ty, &ssa)
                 .unwrap_or_else(|| normalize_llvm_type_name(&param.ty, &ssa));
-            let (stored_ty, stored_value) = if let Some(shape) = fixed_array::owned_shape(&param.ty)
+            let (stored_ty, stored_value) = if let Some(aggregate) =
+                inline_aggregate::from_type_token(&param.ty, &ssa.type_mapping)
             {
-                let value = fixed_array::unbox_value(
+                let value = aggregate.unbox_value(
                     EmittedValue {
                         instrs: Vec::new(),
                         ty: ssa.pointer_type(),
                         operand: arg_value,
                     },
-                    shape,
                     &mut ssa,
                 );
                 instrs.extend(value.instrs);
@@ -5829,7 +5915,9 @@ fn collect_free_identifiers(
                 }
             }
         }
-        MirExprKind::FieldAccess { target, .. } | MirExprKind::ArrayLength { target } => {
+        MirExprKind::FieldAccess { target, .. }
+        | MirExprKind::ArrayRepeat { value: target, .. }
+        | MirExprKind::ArrayLength { target } => {
             collect_free_identifiers(*target, expr_map, bound, free, visited);
         }
         MirExprKind::TupleAccess { target, .. } => {
@@ -6737,14 +6825,15 @@ fn build_function_wrapper(mir: &MirFunction, shared: &LlvmSharedContext) -> Llvm
             .and_then(|token| map_type_token_to_llvm(token, &ssa))
             .unwrap_or_else(|| ssa.type_mapping.layout_of(param_ty).description);
         let arg_token = mir.param_type_tokens.get(index).map(String::as_str);
-        let arg_operand = if let Some(shape) = arg_token.and_then(fixed_array::owned_shape) {
-            let value = fixed_array::unbox_value(
+        let arg_operand = if let Some(aggregate) =
+            arg_token.and_then(|token| inline_aggregate::from_type_token(token, &ssa.type_mapping))
+        {
+            let value = aggregate.unbox_value(
                 EmittedValue {
                     ty: ssa.pointer_type(),
                     operand: arg_value,
                     instrs: Vec::new(),
                 },
-                shape,
                 &mut ssa,
             );
             instrs.extend(value.instrs);
@@ -8245,6 +8334,7 @@ fn seed_match_binding_dependencies(
         MirExprKind::FieldAccess { target, .. }
         | MirExprKind::TupleAccess { target, .. }
         | MirExprKind::ArrayLength { target }
+        | MirExprKind::ArrayRepeat { value: target, .. }
         | MirExprKind::Rec { target, .. } => {
             seed_match_binding_dependencies(*target, expr_map, let_bindings, ssa, state);
         }
@@ -9278,6 +9368,7 @@ fn collect_lambda_nested_exprs_inner(
         MirExprKind::FieldAccess { target, .. }
         | MirExprKind::TupleAccess { target, .. }
         | MirExprKind::ArrayLength { target }
+        | MirExprKind::ArrayRepeat { value: target, .. }
         | MirExprKind::Rec { target, .. }
         | MirExprKind::EffectBlock { body: target }
         | MirExprKind::Unsafe { body: target } => {
@@ -9676,10 +9767,7 @@ fn lower_entry_expr_to_blocks(
                         || expr_requires_operand_block_lowering(*left, &expr_map)
                         || expr_requires_operand_block_lowering(*right, &expr_map))
                 {
-                    let (blocks, llvm_blocks) = lower_binary_with_propagate_to_blocks(
-                        body, operator, *left, *right, &expr_map, &mut ssa,
-                    );
-                    return (blocks, llvm_blocks);
+                    return lower_entry_expr_to_blocks_via_operand(&expr_map, body, &mut ssa);
                 }
             }
             _ => {}
@@ -9693,7 +9781,7 @@ fn lower_entry_expr_to_blocks(
                 .extend(emit_raw_string_owner_call(&value.operand, true, &mut ssa));
         } else if expr_map.get(&body).is_some_and(|expr| {
             is_closure_type_token(&expr.ty) || is_erased_type_variable(&expr.ty)
-        }) || is_borrowed_return_binding(body, &expr_map, &ssa)
+        }) || returns_borrowed_value(body, &expr_map, &ssa)
         {
             let source_ty = expr_map.get(&body).map(|expr| expr.ty.as_str());
             value.instrs.extend(emit_managed_value_retain(
@@ -9792,10 +9880,10 @@ fn lower_entry_expr_to_blocks_via_operand(
         operand,
         instrs: Vec::new(),
     };
-    let returns_borrowed_binding = is_borrowed_return_binding(body, expr_map, ssa);
+    let returns_borrowed_value = returns_borrowed_value(body, expr_map, ssa);
     let managed_return_source = expr_map
         .get(&body)
-        .filter(|expr| returns_borrowed_binding || is_erased_type_variable(&expr.ty))
+        .filter(|expr| returns_borrowed_value || is_erased_type_variable(&expr.ty))
         .filter(|_| expr_binding_requires_managed_retain(body, expr_map, ssa));
     if let Some(expr) = managed_return_source {
         // The caller or module binding cache retains the original owner.
@@ -10018,6 +10106,7 @@ fn expr_contains_early_exit(expr_id: MirExprId, expr_map: &HashMap<MirExprId, &M
                 || expr_contains_early_exit(*index, expr_map)
         }
         MirExprKind::TupleAccess { target, .. } => expr_contains_early_exit(*target, expr_map),
+        MirExprKind::ArrayRepeat { value, .. } => expr_contains_early_exit(*value, expr_map),
         MirExprKind::Tuple { elements } | MirExprKind::Array { elements } => elements
             .iter()
             .any(|id| expr_contains_early_exit(*id, expr_map)),
@@ -10556,100 +10645,41 @@ fn lower_call_with_propagate_to_operand_blocks(
     (blocks, llvm_blocks, Some((result, ret_ty)), false)
 }
 
-/// Splits a binary operation containing propagation into blocks.
-fn lower_binary_with_propagate_to_blocks(
+/// Emits the arithmetic of a binary operation whose operands were evaluated in earlier blocks.
+fn emit_binary_step(
     body: MirExprId,
     operator: &str,
-    left: MirExprId,
-    right: MirExprId,
+    exprs: [MirExprId; 2],
+    operands: Vec<(String, String)>,
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &mut LlvmBuilder,
-) -> (Vec<BasicBlock>, Vec<LlvmBlock>) {
-    let mut blocks = Vec::new();
-    let mut llvm_blocks = Vec::new();
-    let mut step_label = "entry".to_string();
-    let mut operands: Vec<String> = Vec::new();
-    let mut operand_tys: Vec<String> = Vec::new();
-    for (next_index, expr_id) in [left, right].into_iter().enumerate() {
-        let next_label = format!("bin{}.step{}", body, next_index);
-        let (step_blocks, step_llvm_blocks, operand, terminated) = lower_expr_to_operand_blocks(
-            step_label.clone(),
-            expr_id,
-            expr_map,
-            ssa,
-            &next_label,
-            None,
-        );
-        blocks.extend(step_blocks);
-        llvm_blocks.extend(step_llvm_blocks);
-        if terminated {
-            return (blocks, llvm_blocks);
-        }
-        if let Some((operand, ty)) = operand {
-            operands.push(operand);
-            operand_tys.push(ty);
-        }
-        step_label = next_label;
-    }
-
-    let lhs = operands.first().cloned().unwrap_or_else(|| "0".into());
-    let rhs = operands.get(1).cloned().unwrap_or_else(|| "0".into());
-    let result = ssa.new_tmp("bin");
-    let mut instrs = vec![LlvmInstr::Comment(format!("exec binary#{body}"))];
-    let mut lhs_operand = lhs.clone();
-    let mut rhs_operand = rhs.clone();
-    if operand_tys.first().map(|ty| ty.as_str()) != Some("i64") {
-        let cast = ssa.new_tmp("lhs_i64");
-        instrs.push(LlvmInstr::Call {
-            result: Some(cast.clone()),
-            ret_ty: "i64".into(),
-            callee: INTRINSIC_VALUE_I64.into(),
-            args: vec![("i64".into(), lhs_operand.clone())],
-        });
-        lhs_operand = cast;
-    }
-    if operand_tys.get(1).map(|ty| ty.as_str()) != Some("i64") {
-        let cast = ssa.new_tmp("rhs_i64");
-        instrs.push(LlvmInstr::Call {
-            result: Some(cast.clone()),
-            ret_ty: "i64".into(),
-            callee: INTRINSIC_VALUE_I64.into(),
-            args: vec![("i64".into(), rhs_operand.clone())],
-        });
-        rhs_operand = cast;
-    }
-    if let Some(callee) = checked_int_binary_intrinsic(operator) {
-        ssa.register_decl(format!("declare i64 {callee}(i64, i64)"));
-        instrs.push(LlvmInstr::Call {
-            result: Some(result.clone()),
-            ret_ty: "i64".into(),
-            callee: callee.into(),
-            args: vec![("i64".into(), lhs_operand), ("i64".into(), rhs_operand)],
-        });
-    } else {
-        ssa.record_recovery_error(
-            "backend.lowering.unsupported_checked_integer_operator",
-            "one of +, -, *, /, %",
-            operator,
-            "checked integer operation is unsupported",
-        );
-        instrs.push(LlvmInstr::Comment(format!(
-            "checked integer operator {operator} unsupported"
-        )));
-    }
-    let block = BasicBlock {
-        label: step_label.clone(),
-        instrs: vec![format!("exec binary#{body}")],
-        terminator: format!("ret {result}"),
+) -> EmittedValue {
+    let mut operands = operands.into_iter().map(|(operand, ty)| EmittedValue {
+        ty,
+        operand,
+        instrs: Vec::new(),
+    });
+    let mut operand = || {
+        operands.next().unwrap_or_else(|| EmittedValue {
+            ty: "i64".into(),
+            operand: "0".into(),
+            instrs: Vec::new(),
+        })
     };
-    let llvm_block = LlvmBlock {
-        label: step_label,
-        instrs,
-        terminator: LlvmTerminator::Ret(Some(result)),
-    };
-    blocks.push(block);
-    llvm_blocks.push(llvm_block);
-    (blocks, llvm_blocks)
+    let (lhs, rhs) = (operand(), operand());
+    let ty = expr_map.get(&body).map_or("", |expr| expr.ty.as_str());
+    let mut value = value::binary::emit_arithmetic(
+        operator,
+        ty,
+        (exprs[0], lhs),
+        (exprs[1], rhs),
+        expr_map,
+        ssa,
+    );
+    value
+        .instrs
+        .insert(0, LlvmInstr::Comment(format!("exec binary#{body}")));
+    value
 }
 
 /// Splits an if/else containing propagation into blocks.
@@ -10891,8 +10921,7 @@ fn lower_binary_with_propagate_to_operand_blocks(
     let mut blocks = Vec::new();
     let mut llvm_blocks = Vec::new();
     let mut step_label = label;
-    let mut operands: Vec<String> = Vec::new();
-    let mut operand_tys: Vec<String> = Vec::new();
+    let mut operands = Vec::new();
     for (next_index, expr_id) in [left, right].into_iter().enumerate() {
         let next_step_label = format!("bin{}.step{}", body, next_index);
         let (step_blocks, step_llvm_blocks, operand, terminated) = lower_expr_to_operand_blocks(
@@ -10908,58 +10937,11 @@ fn lower_binary_with_propagate_to_operand_blocks(
         if terminated {
             return (blocks, llvm_blocks, None, true);
         }
-        if let Some((operand, ty)) = operand {
-            operands.push(operand);
-            operand_tys.push(ty);
-        }
+        operands.extend(operand);
         step_label = next_step_label;
     }
 
-    let lhs = operands.first().cloned().unwrap_or_else(|| "0".into());
-    let rhs = operands.get(1).cloned().unwrap_or_else(|| "0".into());
-    let result = ssa.new_tmp("bin");
-    let mut instrs = vec![LlvmInstr::Comment(format!("exec binary#{body}"))];
-    let mut lhs_operand = lhs.clone();
-    let mut rhs_operand = rhs.clone();
-    if operand_tys.first().map(|ty| ty.as_str()) != Some("i64") {
-        let cast = ssa.new_tmp("lhs_i64");
-        instrs.push(LlvmInstr::Call {
-            result: Some(cast.clone()),
-            ret_ty: "i64".into(),
-            callee: INTRINSIC_VALUE_I64.into(),
-            args: vec![("i64".into(), lhs_operand.clone())],
-        });
-        lhs_operand = cast;
-    }
-    if operand_tys.get(1).map(|ty| ty.as_str()) != Some("i64") {
-        let cast = ssa.new_tmp("rhs_i64");
-        instrs.push(LlvmInstr::Call {
-            result: Some(cast.clone()),
-            ret_ty: "i64".into(),
-            callee: INTRINSIC_VALUE_I64.into(),
-            args: vec![("i64".into(), rhs_operand.clone())],
-        });
-        rhs_operand = cast;
-    }
-    if let Some(callee) = checked_int_binary_intrinsic(operator) {
-        ssa.register_decl(format!("declare i64 {callee}(i64, i64)"));
-        instrs.push(LlvmInstr::Call {
-            result: Some(result.clone()),
-            ret_ty: "i64".into(),
-            callee: callee.into(),
-            args: vec![("i64".into(), lhs_operand), ("i64".into(), rhs_operand)],
-        });
-    } else {
-        ssa.record_recovery_error(
-            "backend.lowering.unsupported_checked_integer_operator",
-            "one of +, -, *, /, %",
-            operator,
-            "checked integer operation is unsupported",
-        );
-        instrs.push(LlvmInstr::Comment(format!(
-            "checked integer operator {operator} unsupported"
-        )));
-    }
+    let value = emit_binary_step(body, operator, [left, right], operands, expr_map, ssa);
     let block = BasicBlock {
         label: step_label.clone(),
         instrs: vec![format!("exec binary#{body}")],
@@ -10967,14 +10949,14 @@ fn lower_binary_with_propagate_to_operand_blocks(
     };
     let llvm_block = LlvmBlock {
         label: step_label,
-        instrs,
+        instrs: value.instrs,
         terminator: LlvmTerminator::Br {
             target: next_label.to_string(),
         },
     };
     blocks.push(block);
     llvm_blocks.push(llvm_block);
-    (blocks, llvm_blocks, Some((result, "i64".into())), false)
+    (blocks, llvm_blocks, Some((value.operand, value.ty)), false)
 }
 
 /// Inputs for lowering an if/else to an operand.
@@ -14021,9 +14003,10 @@ fn lower_block_statements_to_blocks(
 ) -> (Vec<BasicBlock>, Vec<LlvmBlock>, String, bool) {
     let mut blocks = Vec::new();
     let mut llvm_blocks = Vec::new();
-    let mut step_label = label;
+    let mut step_label = label.clone();
     for (index, stmt) in statements.iter().enumerate() {
-        let next_label = format!("{step_label}.stmt{index}");
+        // 前の文のラベルに継ぎ足すと、文の数に比例して長くなり、LLVM の名前の上限を超える。
+        let next_label = format!("{label}.stmt{index}");
         let (stmt_blocks, stmt_llvm_blocks, terminated) = lower_stmt_to_blocks(
             step_label.clone(),
             stmt,
@@ -14042,6 +14025,142 @@ fn lower_block_statements_to_blocks(
     (blocks, llvm_blocks, step_label, false)
 }
 
+/// Returns whether every element of a tuple type is copied out of its box when it is bound.
+fn is_scalar_tuple(ty: &str, ssa: &LlvmBuilder) -> bool {
+    extract_generic_args_from(ty, "Tuple").is_some_and(|elements| {
+        !elements.is_empty()
+            && elements.iter().all(|element| {
+                inline_aggregate::from_type_token(element, &ssa.type_mapping).is_some()
+                    || map_boxed_payload_type_to_llvm(element, ssa)
+                        .is_some_and(|ty| is_direct_scalar_local_type(&ty))
+            })
+    })
+}
+
+/// Returns whether an expression reads the value that a module binding cache keeps.
+fn reads_module_binding(expr_id: MirExprId, expr_map: &HashMap<MirExprId, &MirExpr>) -> bool {
+    let Some(MirExprKind::Call { callee, .. }) = expr_map.get(&expr_id).map(|expr| &expr.kind)
+    else {
+        return false;
+    };
+    expr_map.get(callee).is_some_and(|callee| {
+        matches!(&callee.kind, MirExprKind::Identifier { summary }
+            if summary.contains("__reml_module_binding__"))
+    })
+}
+
+/// Pairs the names in `let (a, b) = (x, y)` with their scalar values.
+/// Returns `None` when the tuple itself is needed.
+fn scalar_tuple_elements<'a>(
+    pattern: &'a MirPattern,
+    value: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &LlvmBuilder,
+) -> Option<Vec<(&'a MirPattern, MirExprId, String)>> {
+    let MirPatternKind::Tuple { elements: patterns } = &pattern.kind else {
+        return None;
+    };
+    let expr = expr_map.get(&value)?;
+    let MirExprKind::Tuple { elements: values } = &expr.kind else {
+        return None;
+    };
+    let types = extract_generic_args_from(&expr.ty, "Tuple")?;
+    let binds_whole_elements = patterns.iter().all(|pattern| {
+        matches!(
+            pattern.kind,
+            MirPatternKind::Var { .. } | MirPatternKind::Wildcard
+        )
+    });
+    if patterns.len() != values.len()
+        || types.len() != values.len()
+        || !binds_whole_elements
+        || !is_scalar_tuple(&expr.ty, ssa)
+    {
+        return None;
+    }
+    Some(
+        patterns
+            .iter()
+            .zip(values)
+            .zip(types)
+            .map(|((pattern, value), ty)| (pattern, *value, ty))
+            .collect(),
+    )
+}
+
+/// Evaluates every element in order, then binds the names without building the tuple.
+fn lower_scalar_tuple_bindings(
+    label: String,
+    elements: Vec<(&MirPattern, MirExprId, String)>,
+    mutable: bool,
+    defer_lifo: Option<&[MirExprId]>,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+    next_label: &str,
+) -> (Vec<BasicBlock>, Vec<LlvmBlock>, bool) {
+    let mut blocks = Vec::new();
+    let mut llvm_blocks: Vec<LlvmBlock> = Vec::new();
+    let mut bindings = Vec::new();
+    let mut current = label.clone();
+    let count = elements.len();
+    for (index, (pattern, value, reml_ty)) in elements.into_iter().enumerate() {
+        let next = if index + 1 == count {
+            next_label.to_string()
+        } else {
+            format!("{label}.element{}", index + 1)
+        };
+        let (value_blocks, value_llvm_blocks, operand, terminated) =
+            lower_expr_to_operand_blocks(current, value, expr_map, ssa, &next, defer_lifo);
+        blocks.extend(value_blocks);
+        llvm_blocks.extend(value_llvm_blocks);
+        if terminated {
+            return (blocks, llvm_blocks, true);
+        }
+        if let (Some((operand, ty)), Some(block)) = (operand, llvm_blocks.last_mut()) {
+            let expected = map_boxed_payload_type_to_llvm(&reml_ty, ssa).unwrap_or(ty.clone());
+            let emitted = EmittedValue {
+                ty,
+                operand,
+                instrs: Vec::new(),
+            };
+            let emitted =
+                coerce_emitted_value_to_llvm_type(emitted, &expected, ssa, "tuple element");
+            block.instrs.extend(emitted.instrs);
+            bindings.push((pattern, emitted.operand, expected, reml_ty));
+        }
+        current = next;
+    }
+    // 右辺をすべて評価してから束縛する。`let (a, b) = (b, a)` は元の値を読む。
+    for (pattern, operand, ty, reml_ty) in bindings {
+        let direct = (!mutable)
+            .then(|| {
+                bind_direct_scalar_pattern_operand(
+                    pattern,
+                    operand.clone(),
+                    ty.clone(),
+                    Some(&reml_ty),
+                    ssa,
+                )
+            })
+            .flatten();
+        let instrs = direct.unwrap_or_else(|| {
+            bind_pattern_operand_recursive(
+                pattern,
+                operand,
+                ty,
+                Some(&reml_ty),
+                false,
+                expr_map,
+                ssa,
+            )
+        });
+        if let Some(block) = llvm_blocks.last_mut() {
+            block.instrs.extend(instrs);
+        }
+    }
+    (blocks, llvm_blocks, false)
+}
+
 /// Lowers a single statement to a sequence of blocks.
 fn lower_stmt_to_blocks(
     label: String,
@@ -14057,6 +14176,31 @@ fn lower_stmt_to_blocks(
             value,
             mutable,
         } => {
+            if let Some(root) =
+                inline_aggregate::destructured_struct(pattern, *value, expr_map, ssa)
+            {
+                let (blocks, mut llvm_blocks, operand, terminated) = lower_expr_to_operand_blocks(
+                    label, root, expr_map, ssa, next_label, defer_lifo,
+                );
+                if let (false, Some((operand, ty)), Some(block)) =
+                    (terminated, operand, llvm_blocks.last_mut())
+                {
+                    let root = EmittedValue {
+                        ty,
+                        operand,
+                        instrs: Vec::new(),
+                    };
+                    block.instrs.extend(inline_aggregate::bind_destructured(
+                        pattern, *value, root, expr_map, ssa,
+                    ));
+                }
+                return (blocks, llvm_blocks, terminated);
+            }
+            if let Some(elements) = scalar_tuple_elements(pattern, *value, expr_map, ssa) {
+                return lower_scalar_tuple_bindings(
+                    label, elements, *mutable, defer_lifo, expr_map, ssa, next_label,
+                );
+            }
             let (blocks, mut llvm_blocks, operand, terminated) =
                 lower_expr_to_operand_blocks(label, *value, expr_map, ssa, next_label, defer_lifo);
             if !terminated {
@@ -14092,20 +14236,6 @@ fn lower_stmt_to_blocks(
                             ssa,
                             &mut block.instrs,
                         );
-                        let channel_endpoints = value_reml_ty
-                            .as_deref()
-                            .and_then(|ty| extract_generic_args_from(ty, "Tuple"))
-                            .is_some_and(|elements| {
-                                !elements.is_empty()
-                                    && elements.iter().all(|ty| is_channel_endpoint_type_token(ty))
-                            });
-                        let destructured = ((owns_sync || channel_endpoints)
-                            && !retain_managed_value
-                            && matches!(
-                                pattern.kind,
-                                MirPatternKind::Record { .. } | MirPatternKind::Tuple { .. }
-                            ))
-                        .then(|| operand.clone());
                         let instrs = if !mutable {
                             bind_direct_scalar_pattern_operand(
                                 pattern,
@@ -14115,10 +14245,10 @@ fn lower_stmt_to_blocks(
                                 ssa,
                             )
                             .unwrap_or_else(|| {
-                                bind_pattern_operand_recursive(
+                                bind_let_pattern(
                                     pattern,
-                                    operand,
-                                    ty,
+                                    *value,
+                                    (operand, ty),
                                     value_reml_ty.as_deref(),
                                     retain_managed_value,
                                     expr_map,
@@ -14126,10 +14256,10 @@ fn lower_stmt_to_blocks(
                                 )
                             })
                         } else {
-                            bind_pattern_operand_recursive(
+                            bind_let_pattern(
                                 pattern,
-                                operand,
-                                ty,
+                                *value,
+                                (operand, ty),
                                 value_reml_ty.as_deref(),
                                 retain_managed_value,
                                 expr_map,
@@ -14137,9 +14267,6 @@ fn lower_stmt_to_blocks(
                             )
                         };
                         block.instrs.extend(instrs);
-                        if let Some(destructured) = destructured {
-                            block.instrs.push(release_inline_arc(destructured, ssa));
-                        }
                     }
                 }
             }
@@ -14161,15 +14288,7 @@ fn lower_stmt_to_blocks(
                                         ssa.resolve_module_binding(&name).is_some()
                                     })
                                 }
-                                MirExprKind::Call { callee, .. } => expr_map
-                                    .get(callee)
-                                    .is_some_and(|callee| match &callee.kind {
-                                        MirExprKind::Identifier { summary } => {
-                                            summary.contains("__reml_module_binding__")
-                                        }
-                                        _ => false,
-                                    }),
-                                _ => false,
+                                _ => reads_module_binding(*expr, expr_map),
                             });
                     // The module binding cache owns the managed value. An identifier read borrows that value,
                     // so even an unused expression must leave the cache's owner intact.
@@ -15580,7 +15699,8 @@ fn intrinsic_propagate_payload(flavor: PropagateFlavor, name: &str, ssa: &LlvmBu
 }
 
 fn uses_collection_value_ptr_abi(call_name: &str) -> bool {
-    matches!(
+    adt_method::arity(call_name).is_some()
+        || matches!(
         call_name,
         "reml_std_collections_list_singleton"
             | "reml_std_collections_array_map_v1"
@@ -15598,8 +15718,12 @@ fn uses_collection_value_ptr_abi(call_name: &str) -> bool {
             | "reml_std_collections_map_remove"
             | "reml_std_collections_set_insert"
             | "reml_std_collections_set_contains"
+            | "reml_std_collections_map_update"
             | "reml_table_insert_checked_v2"
             | "reml_table_remove_checked_v2"
+            | "reml_table_get_checked_v2"
+            | "reml_table_contains_key_checked_v2"
+            | "reml_table_update_checked_v2"
     )
 }
 
@@ -15610,12 +15734,9 @@ fn uses_collection_value_ptr_abi(call_name: &str) -> bool {
 fn uses_owned_boxed_closure_result_abi(call_name: &str) -> bool {
     matches!(
         call_name,
-        "Result.match"
-            | "Result::match"
-            | "Result_u002Ematch"
-            | "reml_std_collections_list_fold"
-            | "reml_std_collections_array_map_v1"
-    ) || storage_loans::returns_boxed_element(call_name)
+        "reml_std_collections_list_fold" | "reml_std_collections_array_map_v1"
+    ) || adt_method::returns_payload(call_name)
+        || storage_loans::returns_boxed_element(call_name)
 }
 
 fn uses_collection_void_result_abi(call_name: &str) -> bool {
@@ -15631,6 +15752,7 @@ fn uses_collection_void_result_abi(call_name: &str) -> bool {
             | "reml_buffer_push_f64_checked_v1"
             | "reml_queue_push_back_checked_v1"
             | "reml_table_insert_checked_v2"
+            | "reml_table_update_checked_v2"
             | "reml_std_random_shuffle_buffer_v2"
     )
 }
@@ -16806,8 +16928,9 @@ fn result_ok_type_label(type_label: &str) -> Option<&str> {
     let mut depth = 0_u32;
     for (index, ch) in body.char_indices() {
         match ch {
-            '<' => depth += 1,
-            '>' => depth = depth.checked_sub(1)?,
+            '>' if body[..index].ends_with('-') => {}
+            '<' | '(' | '[' | '{' => depth += 1,
+            '>' | ')' | ']' | '}' => depth = depth.checked_sub(1)?,
             ',' if depth == 0 => return Some(body[..index].trim()),
             _ => {}
         }
@@ -17325,6 +17448,7 @@ fn infer_expr_type_hint(
         | MirExprKind::TupleAccess { .. }
         | MirExprKind::Tuple { .. }
         | MirExprKind::Array { .. }
+        | MirExprKind::ArrayRepeat { .. }
         | MirExprKind::Record { .. }
         | MirExprKind::Index { .. }
         | MirExprKind::Lambda { .. }
@@ -17714,12 +17838,50 @@ fn uses_generic_refcount_for_type(token: &str) -> bool {
             token.strip_prefix("profile.audio.").unwrap_or(token),
             "AudioNode" | "AudioFormat" | "AudioCue" | "AudioDuck" | "AudioLoop"
         )
-        || token.strip_prefix("pkg__")
-            .and_then(|name| name.split_once("__"))
-            .is_some_and(|(hash, name)| {
-                hash.len() == 16 && hash.bytes().all(|b| b.is_ascii_hexdigit())
-                    && name.rsplit('.').next().is_some_and(is_user_nominal_arc_type_token)
-            })
+        || is_package_arc_type_token(token)
+}
+
+/// Returns whether a token names a reference-counted type declared by a dependency package.
+fn is_package_arc_type_token(token: &str) -> bool {
+    token
+        .strip_prefix("pkg__")
+        .and_then(|name| name.split_once("__"))
+        .is_some_and(|(hash, name)| {
+            hash.len() == 16
+                && hash.bytes().all(|b| b.is_ascii_hexdigit())
+                && name
+                    .rsplit('.')
+                    .next()
+                    .is_some_and(is_user_nominal_arc_type_token)
+        })
+}
+
+/// Returns whether a borrowed argument produced by a branch is released after the call.
+fn control_flow_result_is_owned(ty: &str, ssa: &LlvmBuilder) -> bool {
+    ssa.is_inline_owned_aggregate(ty)
+        || is_erased_type_variable(ty)
+        || is_package_arc_type_token(ty)
+}
+
+/// Emits a branch value that carries its own owner, even when the branch only names a local.
+fn owned_control_flow_result(
+    expr_id: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> EmittedValue {
+    let mut value = emit_value_expr(expr_id, expr_map, ssa);
+    if !expr_binding_requires_managed_retain(expr_id, expr_map, ssa) {
+        return value;
+    }
+    let source_ty = expr_map.get(&expr_id).map(|expr| expr.ty.as_str());
+    if value.ty == ssa.string_type() {
+        let retain = emit_raw_string_owner_call(&value.operand, true, ssa);
+        value.instrs.extend(retain);
+    } else if source_ty.is_some_and(|ty| control_flow_result_is_owned(ty, ssa)) {
+        let retain = emit_managed_value_retain(&value.operand, &value.ty, source_ty, ssa);
+        value.instrs.extend(retain);
+    }
+    value
 }
 
 /// Releases a fresh Reml ARC value passed as a borrowed argument after the call.
@@ -17737,6 +17899,10 @@ fn release_borrowed_call_temporary(
     };
     if storage_loans::is_projection(expr) {
         return storage_loans::release_projection(operand, ssa);
+    }
+    // 値で扱う構造体は所有者を持たない。標準の型と同じ名前でも解放しない。
+    if ssa.is_small_struct(&expr.ty) {
+        return Vec::new();
     }
     let literal_kind = match &expr.kind {
         MirExprKind::Literal { summary } => Some(parse_literal_summary(summary)),
@@ -17782,13 +17948,13 @@ fn release_borrowed_call_temporary(
             | MirExprKind::Lambda { .. }
             | MirExprKind::Tuple { .. }
             | MirExprKind::Array { .. }
+            | MirExprKind::ArrayRepeat { .. }
             | MirExprKind::Record { .. }
     ) || !ssa.is_wasm_target()
         && matches!(expr.kind, MirExprKind::Propagate { .. })
         || aggregate_projection_is_owned(expr, expr_map, ssa)
         || is_owned_nullary_constructor(expr, ssa)
-        || (control_flow_result
-            && (ssa.is_inline_owned_aggregate(&expr.ty) || is_erased_type_variable(&expr.ty)))
+        || (control_flow_result && control_flow_result_is_owned(&expr.ty, ssa))
         || produces_aggregate_literal
         || produces_boxed_scalar_literal
         || produces_layout_description
@@ -17796,7 +17962,10 @@ fn release_borrowed_call_temporary(
         || produces_standard_enum_ctor;
     let produces_raw_string = produces_temporary
         || control_flow_result
-        || matches!(expr.kind, MirExprKind::Binary { .. });
+        || matches!(
+            expr.kind,
+            MirExprKind::Binary { .. } | MirExprKind::FormatCall { .. }
+        );
     if produces_raw_string
         && map_type_token_to_llvm(&expr.ty, ssa).as_deref() == Some(ssa.string_type().as_str())
     {
@@ -17810,7 +17979,7 @@ fn release_borrowed_call_temporary(
         || ssa.uses_generic_refcount(&expr.ty)
         || is_closure_type_token(&expr.ty);
     let is_parse_parser = is_parse_parser_type_token(&expr.ty);
-    let lifecycle = builtin_api_routes::resolve_type_lifecycle(&expr.ty)
+    let lifecycle = type_lifecycle(&expr.ty, ssa)
         .filter(|lifecycle| lifecycle.is_declared_managed_pointer());
     if lifecycle.is_some_and(|entry| entry.is_declared_unique_pointer()) {
         // A unique call result passed by value transfers its sole owner to the
@@ -17937,6 +18106,17 @@ fn emit_box_owned_call(
             operand: payload,
             instrs,
         });
+    }
+    if let Some(aggregate) = inline_aggregate::from_type_token(result_source_ty, &ssa.type_mapping)
+    {
+        let boxed = EmittedValue {
+            ty: ssa.pointer_type(),
+            operand: payload.clone(),
+            instrs,
+        };
+        let mut value = aggregate.unbox_value(boxed, ssa);
+        value.instrs.push(release_inline_arc(payload, ssa));
+        return Some(value);
     }
     let unbox = intrinsic_unbox_for_type(&expected_ty, ssa)?;
     let result = ssa.new_tmp("box_unboxed");
@@ -18096,8 +18276,8 @@ fn map_type_token_for_layout(token: &str, mapping: &TypeMappingContext) -> Optio
     let trimmed = token.trim();
     let lower = trimmed.to_ascii_lowercase();
     let pointer_type = || mapping.layout_of(&RemlType::Pointer).description;
-    if let Some(shape) = fixed_array::owned_shape(trimmed) {
-        return Some(fixed_array::llvm_type(shape));
+    if let Some(aggregate) = inline_aggregate::from_type_token(trimmed, mapping) {
+        return Some(aggregate.llvm_type());
     }
     if reml_analysis_model::fixed_integer_semantics::integer_slice_borrow(trimmed).is_some() {
         return Some(crate::type_mapping::INTEGER_SLICE_LLVM_TYPE.into());
@@ -19328,6 +19508,13 @@ fn emit_generic_layout_bundle_for_type_tokens(
             .find_map(|(template, actual)| {
                 infer_type_variable_binding(template, actual, &requirement.type_variable)
             });
+        // `T.decode(value)` は、実装ごとの腕に分けて呼ぶ。`List<U>` の実装を呼ぶ腕からは、`T` が
+        // `List` でないときに `U` が決まらない。その腕は実行されないので、型引数のまま渡す。
+        let concrete = concrete.or_else(|| {
+            call_name
+                .contains("impl__")
+                .then(|| requirement.type_variable.clone())
+        });
         let Some(concrete) = concrete else {
             ssa.record_recovery_error(
                 "backend.generic_layout.binding_unresolved",
@@ -19467,12 +19654,8 @@ fn emit_layout_bundle(
         }
         let layout = concrete_layout_from_type_token(token, &ssa.type_mapping);
         let carrier_kind = raw_carrier_kind_from_type_token(token, ssa);
-        let boxed_tuple =
-            split_generic_type_token(token).is_some_and(|(constructor, _)| constructor == "Tuple");
-        let permits_boxed_carrier = use_kind == LayoutBundleUse::Invocation
-            || (use_kind == LayoutBundleUse::Forward && (!copyable || boxed_tuple));
-        if permits_boxed_carrier && (layout.is_none() || carrier_kind.is_none()) {
-            // 通常の多相呼び出しはボックス化されたタプルを扱える。
+        if use_kind != LayoutBundleUse::Concrete && (layout.is_none() || carrier_kind.is_none()) {
+            // 通常の多相呼び出しは、ボックス化されたタプルや構造体を扱える。
             // 言語の Copy を満たす場合も、この参照は raw メモリのコピーには使えない。
             layouts.push((
                 slot,
@@ -19704,6 +19887,7 @@ fn instantiated_function_type(function_type: &str) -> Option<(Vec<String>, &str)
     let mut arrow = None;
     for index in 0..bytes.len().saturating_sub(1) {
         match bytes[index] as char {
+            '>' if index > 0 && bytes[index - 1] == b'-' => {}
             '<' => angle += 1,
             '>' => angle = angle.saturating_sub(1),
             '(' => paren += 1,
@@ -19736,6 +19920,7 @@ fn instantiated_function_type(function_type: &str) -> Option<(Vec<String>, &str)
     bracket = 0;
     for (index, ch) in parameters.char_indices() {
         match ch {
+            '>' if parameters[..index].ends_with('-') => {}
             '<' => angle += 1,
             '>' => angle = angle.saturating_sub(1),
             '(' => paren += 1,
@@ -19876,6 +20061,17 @@ fn convert_propagate_payload(
     instrs: &mut Vec<LlvmInstr>,
 ) -> (String, String) {
     if let Some(target_ty) = payload_ty {
+        if let Some(aggregate) = inline_aggregate::from_llvm_type(&target_ty, &ssa.type_mapping) {
+            let boxed = EmittedValue {
+                ty: ssa.pointer_type(),
+                operand: payload_ptr.clone(),
+                instrs: Vec::new(),
+            };
+            let value = aggregate.unbox_value(boxed, ssa);
+            instrs.extend(value.instrs);
+            instrs.push(release_inline_arc(payload_ptr, ssa));
+            return (value.operand, value.ty);
+        }
         if target_ty != ssa.pointer_type() {
             let result = ssa.new_tmp("propagate_value");
             if let Some(unbox) = intrinsic_unbox_for_type(&target_ty, ssa) {
@@ -19957,7 +20153,7 @@ fn infer_expr_llvm_type(
         MirExprKind::Call { callee, .. } => infer_call_return_type(*callee, expr_map, ssa),
         MirExprKind::Binary { operator, .. } => match operator.as_str() {
             "&&" | "and" | "||" | "or" | "==" | "!=" | "<" | "<=" | ">" | ">=" => ssa.bool_type(),
-            "+" | "-" | "*" | "/" => {
+            "+" | "-" | "*" | "/" | "%" => {
                 if is_float_type_token(&expr.ty) {
                     "double".into()
                 } else {
@@ -19967,7 +20163,6 @@ fn infer_expr_llvm_type(
             "**" | "&" | "|" | "^" | "~" | "<<" | ">>" | "lshr" => {
                 map_type_token_to_llvm(&expr.ty, ssa).unwrap_or_else(|| "i64".into())
             }
-            "%" => "i64".into(),
             _ => ssa.pointer_type(),
         },
         MirExprKind::Rec { target, .. } => infer_expr_llvm_type(*target, expr_map, ssa),
@@ -20018,6 +20213,15 @@ fn emit_block_statement_instrs(
                 value: value_id,
                 ..
             } => {
+                if let Some(root) =
+                    inline_aggregate::destructured_struct(pattern, *value_id, expr_map, ssa)
+                {
+                    let root = emit_value_expr(root, expr_map, ssa);
+                    instrs.extend(inline_aggregate::bind_destructured(
+                        pattern, *value_id, root, expr_map, ssa,
+                    ));
+                    continue;
+                }
                 let value = emit_value_expr(*value_id, expr_map, ssa);
                 instrs.extend(value.instrs);
                 let value_reml_ty = infer_expr_source_type(*value_id, expr_map, ssa);
@@ -20028,10 +20232,10 @@ fn emit_block_statement_instrs(
                     ssa,
                     &mut instrs,
                 );
-                instrs.extend(bind_pattern_operand_recursive(
+                instrs.extend(bind_let_pattern(
                     pattern,
-                    value.operand,
-                    value.ty,
+                    *value_id,
+                    (value.operand, value.ty),
                     value_reml_ty.as_deref(),
                     retain_managed_value,
                     expr_map,
@@ -20141,7 +20345,7 @@ fn aggregate_projection_is_owned(
             .filter(|target| is_array_type_token(&target.ty) || is_list_type_token(&target.ty)),
         MirExprKind::FieldAccess { target, .. } if expr.std_api_id.is_none() => expr_map
             .get(target)
-            .filter(|target| ssa.is_user_record(&target.ty)),
+            .filter(|target| ssa.is_user_record(&target.ty) || ssa.is_small_struct(&target.ty)),
         _ => None,
     };
     target.is_some_and(|target| projection_owns_type(&expr.ty, &target.ty, ssa))
@@ -20154,7 +20358,7 @@ fn projection_owns_type(ty: &str, target_ty: &str, ssa: &LlvmBuilder) -> bool {
             && (ssa.uses_generic_refcount(ty)
                 || is_closure_type_token(ty)
                 || is_parse_parser_type_token(ty)
-                || builtin_api_routes::resolve_type_lifecycle(ty).is_some_and(|lifecycle| {
+                || type_lifecycle(ty, ssa).is_some_and(|lifecycle| {
                     lifecycle.is_declared_managed_pointer() && lifecycle.retain_symbol.is_some()
                 })))
 }
@@ -20361,12 +20565,24 @@ fn direct_local_name(
     extract_local_name_from_summary(summary)
 }
 
-/// A return of a borrowed parameter or cached module value needs its own owner.
-fn is_borrowed_return_binding(
+/// A return of a borrowed parameter, cached module value, or component of another value
+/// needs its own owner.
+fn returns_borrowed_value(
     expr_id: MirExprId,
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &LlvmBuilder,
 ) -> bool {
+    let is_component = expr_map.get(&expr_id).is_some_and(|expr| {
+        matches!(
+            expr.kind,
+            MirExprKind::FieldAccess { .. }
+                | MirExprKind::TupleAccess { .. }
+                | MirExprKind::Index { .. }
+        ) && ssa.is_inline_owned_aggregate(&expr.ty)
+    });
+    if is_component {
+        return true;
+    }
     direct_local_name(expr_id, expr_map).is_some_and(|name| {
         ssa.resolve_local(&name).is_none()
             && (ssa.resolve_param(&name).is_some() || ssa.resolve_module_binding(&name).is_some())
@@ -20386,6 +20602,10 @@ fn emit_current_scope_managed_releases(
         .filter(|(name, binding)| {
             escaped_local != Some(name.as_str())
                 && !effect_defer::tracks_io_owner(&binding.ptr, ssa)
+                && !binding
+                    .source_ty
+                    .as_deref()
+                    .is_some_and(|ty| ssa.is_small_struct(ty))
         })
         .filter_map(|(name, binding)| {
             if binding
@@ -20530,7 +20750,7 @@ fn emit_current_scope_unique_releases(
         })
         .filter_map(|(name, binding)| {
             let ty = binding.source_ty.as_deref()?;
-            let release = builtin_api_routes::resolve_type_lifecycle(ty)
+            let release = type_lifecycle(ty, ssa)
                 .filter(|lifecycle| lifecycle.is_declared_unique_pointer())
                 .and_then(|lifecycle| lifecycle.release_symbol)
                 .map(|symbol| format!("@{}", sanitize_llvm_ident(symbol)))
@@ -20748,6 +20968,169 @@ fn bind_pattern_operand(
     )
 }
 
+/// Binds the names of a `let` and, when the pattern takes an owned aggregate apart, releases
+/// that aggregate once every name has an owner of its own.
+fn bind_let_pattern(
+    pattern: &MirPattern,
+    value: MirExprId,
+    (operand, llvm_ty): (String, String),
+    value_reml_ty: Option<&str>,
+    retain_managed_value: bool,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> Vec<LlvmInstr> {
+    let takes_apart = matches!(
+        pattern.kind,
+        MirPatternKind::Tuple { .. }
+            | MirPatternKind::Record { .. }
+            | MirPatternKind::Constructor { .. }
+            | MirPatternKind::Slice(_)
+    );
+    let aggregate = (takes_apart
+        && !retain_managed_value
+        && llvm_ty == ssa.pointer_type()
+        && operand != "null"
+        && !reads_module_binding(value, expr_map)
+        && value_reml_ty.is_some_and(|ty| ssa.uses_generic_refcount(ty)))
+    .then(|| operand.clone());
+    let owns_sync = value_reml_ty.is_some_and(|ty| ssa.ctor_registry.owns_sync(ty));
+    let mut instrs = bind_pattern_operand_recursive(
+        pattern,
+        operand,
+        llvm_ty,
+        value_reml_ty,
+        retain_managed_value,
+        expr_map,
+        ssa,
+    );
+    if let Some(aggregate) = aggregate {
+        let mut names = Vec::new();
+        collect_pattern_binding_names(pattern, &mut names);
+        // 型が分からない名前は集約の中身を借りているので、その場合は集約を残す。
+        if owns_sync || names.iter().all(|name| binding_has_own_value(name, ssa)) {
+            instrs.push(release_inline_arc(aggregate, ssa));
+        }
+    }
+    instrs
+}
+
+/// Returns whether a bound name stays valid after the aggregate it came from is released.
+fn binding_has_own_value(name: &str, ssa: &LlvmBuilder) -> bool {
+    ssa.resolve_local(name).is_some_and(|binding| {
+        binding.ty != ssa.pointer_type()
+            || binding
+                .source_ty
+                .as_deref()
+                .is_some_and(|ty| managed_retain_callee(ty, ssa).is_some())
+    })
+}
+
+/// Returns the function that adds an owner to a value held as a pointer.
+fn managed_retain_callee(ty: &str, ssa: &LlvmBuilder) -> Option<String> {
+    if is_parse_parser_type_token(ty) {
+        return Some(INTRINSIC_PARSE_PARSER_RETAIN.into());
+    }
+    if is_closure_type_token(ty) || ssa.uses_generic_refcount(ty) {
+        return Some(INTRINSIC_INC_REF.into());
+    }
+    type_lifecycle(ty, ssa)
+        .filter(|lifecycle| lifecycle.is_declared_managed_pointer())
+        .and_then(|lifecycle| lifecycle.retain_symbol)
+        .map(|symbol| format!("@{}", sanitize_llvm_ident(symbol)))
+}
+
+/// Gives each name of a pattern an owner. The pattern bindings shared with `match` borrow from
+/// the matched value, whereas the scope of a `let` releases its names.
+fn retain_pattern_bindings(pattern: &MirPattern, ssa: &mut LlvmBuilder) -> Vec<LlvmInstr> {
+    let mut names = Vec::new();
+    collect_pattern_binding_names(pattern, &mut names);
+    let mut fresh = Vec::new();
+    collect_slice_rest_names(pattern, &mut fresh);
+    let mut instrs = Vec::new();
+    for name in names {
+        let Some(binding) = ssa.resolve_local(&name) else {
+            continue;
+        };
+        let source_ty = binding.source_ty.as_deref();
+        // 残りの要素は新しい配列で、同期や入出力の値は束縛の時点で参照を増やしている。
+        if fresh.contains(&name) || source_ty.is_some_and(|ty| is_unique_binding_type(ty, ssa)) {
+            continue;
+        }
+        let string = binding.ty == ssa.string_type();
+        let callee = source_ty
+            .filter(|_| binding.ty == ssa.pointer_type())
+            .and_then(|ty| managed_retain_callee(ty, ssa));
+        if !string && callee.is_none() {
+            continue;
+        }
+        let value = ssa.new_tmp(&format!("{name}_owner"));
+        instrs.push(LlvmInstr::Load {
+            result: value.clone(),
+            ty: binding.ty.clone(),
+            ptr: binding.ptr.clone(),
+        });
+        if string {
+            instrs.extend(emit_raw_string_owner_call(&value, true, ssa));
+        } else if let Some(callee) = callee {
+            register_refcount_decls(ssa);
+            if callee != INTRINSIC_INC_REF {
+                ssa.register_decl(format!("declare void {callee}({})", ssa.pointer_type()));
+            }
+            instrs.push(LlvmInstr::Call {
+                result: None,
+                ret_ty: "void".into(),
+                callee,
+                args: vec![(ssa.pointer_type(), value)],
+            });
+        }
+    }
+    instrs
+}
+
+fn collect_slice_rest_names(pattern: &MirPattern, names: &mut Vec<String>) {
+    match &pattern.kind {
+        MirPatternKind::Slice(slice) => {
+            names.extend(slice.rest.iter().filter_map(|rest| rest.binding.clone()));
+            for item in slice.head.iter().chain(&slice.tail) {
+                collect_slice_rest_names(item, names);
+            }
+        }
+        MirPatternKind::Binding { pattern, .. } => collect_slice_rest_names(pattern, names),
+        MirPatternKind::Tuple { elements: items }
+        | MirPatternKind::Constructor { args: items, .. }
+        | MirPatternKind::Or { variants: items } => {
+            for item in items {
+                collect_slice_rest_names(item, names);
+            }
+        }
+        MirPatternKind::Record { fields, .. } => {
+            for item in fields.iter().filter_map(|field| field.value.as_ref()) {
+                collect_slice_rest_names(item, names);
+            }
+        }
+        MirPatternKind::Active(active) => {
+            if let Some(argument) = &active.argument {
+                collect_slice_rest_names(argument, names);
+            }
+        }
+        _ => {}
+    }
+}
+
+/// 標準の型の解放方法。標準の型と同じ名前の小さい `struct` には、解放するものがない。
+fn type_lifecycle(ty: &str, ssa: &LlvmBuilder) -> Option<builtin_api_routes::TypeLifecycleAbi> {
+    if ssa.is_small_struct(ty) {
+        return None;
+    }
+    builtin_api_routes::resolve_type_lifecycle(ty)
+}
+
+fn is_unique_binding_type(ty: &str, ssa: &LlvmBuilder) -> bool {
+    ssa.ctor_registry.owns_sync(ty)
+        || storage_loans::is_owner(ty)
+        || type_lifecycle(ty, ssa).is_some_and(|lifecycle| lifecycle.is_declared_unique_pointer())
+}
+
 fn bind_direct_scalar_pattern_operand(
     pattern: &MirPattern,
     operand: String,
@@ -20831,8 +21214,13 @@ fn bind_pattern_operand_recursive(
                 let element_llvm_ty = element_reml_ty
                     .and_then(|ty| map_boxed_payload_type_to_llvm(ty, ssa))
                     .unwrap_or_else(|| ssa.pointer_type());
-                let (element_operand, element_instrs) =
-                    emit_tuple_pattern_element(&operand, index, &element_llvm_ty, ssa);
+                let (element_operand, element_instrs) = emit_tuple_pattern_element(
+                    &operand,
+                    index,
+                    element_reml_ty,
+                    &element_llvm_ty,
+                    ssa,
+                );
                 instrs.extend(element_instrs);
                 instrs.extend(bind_pattern_operand_recursive(
                     element,
@@ -20883,14 +21271,39 @@ fn bind_pattern_operand_recursive(
                 let field_llvm_ty = field_reml_ty
                     .and_then(|ty| map_boxed_payload_type_to_llvm(ty, ssa))
                     .unwrap_or_else(|| ssa.pointer_type());
-                let (field_operand, field_instrs) = emit_record_pattern_field(
-                    &operand,
-                    field.key.as_str(),
-                    field_index,
-                    &field_llvm_ty,
-                    false,
-                    ssa,
-                );
+                let inline = inline_aggregate::pattern_field(&operand, &llvm_ty, &field.key, ssa);
+                let (field_operand, field_llvm_ty, field_instrs) = if let Some(value) = inline {
+                    (value.operand, value.ty, value.instrs)
+                } else if needs_named_field_lookup(record_ty) {
+                    let (boxed, _, instrs) = match_record_field(
+                        &operand,
+                        &llvm_ty,
+                        &field.key,
+                        fallback_index,
+                        false,
+                        ssa,
+                    );
+                    let (operand, instrs) = unbox_pattern_payload(
+                        boxed,
+                        instrs,
+                        field_reml_ty,
+                        &field_llvm_ty,
+                        "record_unbox",
+                        ssa,
+                    );
+                    (operand, field_llvm_ty, instrs)
+                } else {
+                    let (operand, instrs) = emit_record_pattern_field(
+                        &operand,
+                        field.key.as_str(),
+                        field_index,
+                        field_reml_ty,
+                        &field_llvm_ty,
+                        false,
+                        ssa,
+                    );
+                    (operand, field_llvm_ty, instrs)
+                };
                 instrs.extend(field_instrs);
                 if let Some(value) = &field.value {
                     instrs.extend(bind_pattern_operand_recursive(
@@ -20947,6 +21360,7 @@ fn bind_pattern_operand_recursive(
                 ssa,
                 &choices,
             ));
+            instrs.extend(retain_pattern_bindings(pattern, ssa));
             instrs.extend(choices.release_active_owners(ssa));
             instrs
         }
@@ -21075,9 +21489,44 @@ fn bind_single_pattern_name(
     instrs
 }
 
+/// Unboxes an aggregate element to the representation that its pattern binding stores.
+fn unbox_pattern_payload(
+    boxed: String,
+    mut instrs: Vec<LlvmInstr>,
+    reml_ty: Option<&str>,
+    expected_ty: &str,
+    prefix: &str,
+    ssa: &mut LlvmBuilder,
+) -> (String, Vec<LlvmInstr>) {
+    if expected_ty == ssa.pointer_type() {
+        return (boxed, instrs);
+    }
+    // Char and the 32-bit integers share a representation but not a box.
+    let boxed_integer = expected_ty == "i32" && !reml_ty.is_some_and(is_char_type_token);
+    if let Some(unbox) = intrinsic_unbox_for_type(expected_ty, ssa).filter(|_| !boxed_integer) {
+        register_unbox_decl(ssa, unbox, expected_ty);
+        let unboxed = ssa.new_tmp(prefix);
+        instrs.push(LlvmInstr::Call {
+            result: Some(unboxed.clone()),
+            ret_ty: expected_ty.to_string(),
+            callee: unbox.into(),
+            args: vec![(ssa.pointer_type(), boxed)],
+        });
+        return (unboxed, instrs);
+    }
+    let value = EmittedValue {
+        ty: ssa.pointer_type(),
+        operand: boxed,
+        instrs,
+    };
+    let value = coerce_emitted_value_to_llvm_type(value, expected_ty, ssa, "pattern element");
+    (value.operand, value.instrs)
+}
+
 fn emit_tuple_pattern_element(
     tuple_operand: &str,
     index: usize,
+    reml_ty: Option<&str>,
     expected_ty: &str,
     ssa: &mut LlvmBuilder,
 ) -> (String, Vec<LlvmInstr>) {
@@ -21097,26 +21546,14 @@ fn emit_tuple_pattern_element(
             (ssa.target_sized_integer_type(), index.to_string()),
         ],
     });
-    if expected_ty != ssa.pointer_type() {
-        if let Some(unbox) = intrinsic_unbox_for_type(expected_ty, ssa) {
-            register_unbox_decl(ssa, unbox, expected_ty);
-            let unboxed = ssa.new_tmp("tuple_unbox");
-            instrs.push(LlvmInstr::Call {
-                result: Some(unboxed.clone()),
-                ret_ty: expected_ty.to_string(),
-                callee: unbox.into(),
-                args: vec![(ssa.pointer_type(), boxed)],
-            });
-            return (unboxed, instrs);
-        }
-    }
-    (boxed, instrs)
+    unbox_pattern_payload(boxed, instrs, reml_ty, expected_ty, "tuple_unbox", ssa)
 }
 
 fn emit_record_pattern_field(
     record_operand: &str,
     field_name: &str,
     field_index: usize,
+    reml_ty: Option<&str>,
     expected_ty: &str,
     optional_trailing_field: bool,
     ssa: &mut LlvmBuilder,
@@ -21185,20 +21622,7 @@ fn emit_record_pattern_field(
     } else {
         boxed
     };
-    if expected_ty != ssa.pointer_type() {
-        if let Some(unbox) = intrinsic_unbox_for_type(expected_ty, ssa) {
-            register_unbox_decl(ssa, unbox, expected_ty);
-            let unboxed = ssa.new_tmp("record_unbox");
-            instrs.push(LlvmInstr::Call {
-                result: Some(unboxed.clone()),
-                ret_ty: expected_ty.to_string(),
-                callee: unbox.into(),
-                args: vec![(ssa.pointer_type(), boxed)],
-            });
-            return (unboxed, instrs);
-        }
-    }
-    (boxed, instrs)
+    unbox_pattern_payload(boxed, instrs, reml_ty, expected_ty, "record_unbox", ssa)
 }
 
 /// Replaces the owner of a string or managed aggregate at an assignment destination.
@@ -21592,7 +22016,7 @@ fn emit_bool_expr(
                 let mut rhs = emit_value_expr(*right, expr_map, ssa);
                 if matches!(operator.as_str(), "==" | "!=") {
                     let types = (lhs_expr_ty, rhs_expr_ty);
-                    match fixed_array::equality((lhs, rhs), types, operator == "!=", ssa) {
+                    match inline_aggregate::equality((lhs, rhs), types, operator == "!=", ssa) {
                         Ok(comparison) => return comparison,
                         Err(operands) => (lhs, rhs) = operands,
                     }
@@ -22190,6 +22614,12 @@ fn emit_value_expr_unlocated(
         }
         MirExprKind::Tuple { elements } => emit_typed_tuple(elements, expr_map, ssa),
         MirExprKind::Array { elements } => emit_typed_array(elements, &expr.ty, expr_map, ssa),
+        MirExprKind::ArrayRepeat { value, length } => {
+            fixed_array::repeat(*value, *length, &expr.ty, expr_map, ssa)
+        }
+        MirExprKind::Record { fields, .. } if ssa.is_small_struct(&expr.ty) => {
+            inline_aggregate::literal(&expr.ty, fields, expr_map, ssa)
+        }
         MirExprKind::Record { fields, type_name } => {
             let type_name = if ssa.type_mapping.c_struct(&expr.ty).is_some()
                 || is_graphics_abi_record(&expr.ty)
@@ -22874,55 +23304,46 @@ fn uses_structural_record_layout(name: &str) -> bool {
     !is_graphics_abi_record(name) && name != reml_contracts::float_math::complex::TYPE_NAME
 }
 
-// フィールド参照のための暗黙の借用で、名目型が構造型に展開されることがある。
-// この場合は宣言順と名前順のどちらでも読める実行時のフィールド名を使う。
-fn needs_named_field_lookup(ty: &str) -> bool {
+fn record_reference_target(ty: &str) -> &str {
     let target = ty.strip_prefix('&').unwrap_or(ty);
-    let target = target.strip_prefix("write ").unwrap_or(target);
-    // 通知や更新は利用者がリプレイ用のリテラルとしても作れる。
-    matches!(
-        target,
-        "MediaFormat" | "GuiMessage" | "GameFrame" | "GameTick" | "WindowKey"
-    ) || is_audio_abi_record(target)
-        || (target.starts_with('{') && ty.starts_with('&'))
+    target.strip_prefix("write ").unwrap_or(target)
 }
 
-fn is_audio_abi_record(name: &str) -> bool {
-    matches!(
-        name.strip_prefix("profile.audio.").unwrap_or(name),
-        "AudioRender"
-            | "AudioNotice"
-            | "AudioError"
-            | "AudioPosition"
-            | "AudioLevel"
-            | "AudioTakeResult"
-            | "AudioSavedTake"
-            | "AudioGap"
-            | "AudioRange"
-            | "AudioBlock"
-    )
+// フィールド参照のための暗黙の借用や、try let で取り出した結果では、名目型が構造型に展開される。
+// 名前順に並ばない標準のレコードかもしれないときは、どちらの並びでも読める
+// 実行時のフィールド名を使う。
+fn needs_named_field_lookup(ty: &str) -> bool {
+    let target = record_reference_target(ty);
+    // 通知や更新は利用者がリプレイ用のリテラルとしても作れる。
+    reml_contracts::stdlib::v3::named_lookup_record(target)
+        || labeled_record_fields(target).is_some_and(|fields| {
+            let names = fields.into_iter().map(|(name, _)| name).collect::<Vec<_>>();
+            reordered_standard_records().contains(&names)
+        })
 }
+
+/// 名前順に並ばないことがある標準のレコードの、名前順に並べたフィールド名。
+fn reordered_standard_records() -> &'static HashSet<Vec<String>> {
+    static RECORDS: std::sync::OnceLock<HashSet<Vec<String>>> = std::sync::OnceLock::new();
+    RECORDS.get_or_init(|| {
+        collect_record_layouts(&[])
+            .into_iter()
+            .filter(|(name, fields)| {
+                !fields.is_sorted() || reml_contracts::stdlib::v3::named_lookup_record(name)
+            })
+            .map(|(_, mut fields)| {
+                fields.sort_unstable();
+                fields
+            })
+            .collect()
+    })
+}
+
+use reml_contracts::stdlib::v3::declaration_order_audio_record as is_audio_abi_record;
 
 // プロファイルの値レコードは runtime_owned_record で確保する。
 // match で Result から取り出した値を引き継ぐときにも同じ ARC 規則を使う。
-fn is_graphics_abi_record(name: &str) -> bool {
-    is_audio_abi_record(name)
-        || matches!(
-            name,
-            "AccessibilityTree"
-                | "GuiMessage"
-                | "GameFrame"
-                | "GameTick"
-                | "GuiSelection"
-                | "WindowKey"
-                | "GpuDeviceInfo"
-                | "GpuError"
-                | "GuiError"
-                | "MediaDecoderInfo"
-                | "MediaError"
-                | "MediaFrame"
-        )
-}
+use reml_contracts::stdlib::v3::declaration_order_record as is_graphics_abi_record;
 
 /// Public functions and resource method bridges that return a native IoError.
 /// Codec calls use the Diagnostic contract.
@@ -23884,7 +24305,7 @@ fn emit_official_wall_timestamp(operand: &str, ssa: &mut LlvmBuilder) -> Emitted
         .enumerate()
         .map(|(index, name)| {
             let (operand, instrs) =
-                emit_record_pattern_field(operand, name, index, &pointer, false, ssa);
+                emit_record_pattern_field(operand, name, index, None, &pointer, false, ssa);
             EmittedValue {
                 ty: pointer.clone(),
                 operand,
@@ -24077,6 +24498,7 @@ fn emit_record_layout_leaf_conversion(
             operand,
             &source_field.name,
             index,
+            None,
             &ssa.pointer_type(),
             (name == "IoError" && source_field.name == "read_exact_eof")
                 || (!to_native
@@ -24898,7 +25320,8 @@ fn standard_enum_ctor_expr_tag(
 
 /// Checks whether the name follows the constructor naming convention.
 fn is_ctor_candidate(name: &str) -> bool {
-    if is_builtin_ctor(name) {
+    // Only names made by the compiler contain `$`, such as the function `Trait$method$name$default$1`.
+    if is_builtin_ctor(name) || name.contains('$') {
         return false;
     }
     let variant = if let Some((_, variant)) = name.rsplit_once("::") {
@@ -25565,8 +25988,10 @@ fn emit_boxed_sequence_from_args(
         });
         for (index, (value, source_ty)) in values.into_iter().enumerate() {
             let was_scalar = value.ty != ssa.pointer_type();
-            let value = if let Some(shape) = source_ty.and_then(fixed_array::owned_shape) {
-                fixed_array::box_value(value, shape, ssa)
+            let value = if let Some(aggregate) =
+                inline_aggregate::of_value(&value, source_ty, &ssa.type_mapping)
+            {
+                aggregate.box_value(value, ssa)
             } else {
                 let value = box_unsigned_integer(value, source_ty, ssa);
                 ensure_tuple_element_pointer(value, ssa)
@@ -25730,8 +26155,10 @@ fn emit_typed_record(
                 coerce_numeric_scalar(value, "i64", !integer.signed, ssa, "record integer boxing");
         }
         let was_scalar = value.ty != ssa.pointer_type();
-        let value = if let Some(shape) = source_ty.and_then(fixed_array::owned_shape) {
-            fixed_array::box_value(value, shape, ssa)
+        let value = if let Some(aggregate) =
+            inline_aggregate::of_value(&value, source_ty, &ssa.type_mapping)
+        {
+            aggregate.box_value(value, ssa)
         } else {
             let value = box_unsigned_integer(value, source_ty, ssa);
             ensure_record_field_pointer(value, ssa)
@@ -27059,6 +27486,9 @@ fn ensure_array_element_pointer(value: EmittedValue, ssa: &mut LlvmBuilder) -> E
     if value.ty == ssa.pointer_type() {
         return value;
     }
+    if let Some(aggregate) = inline_aggregate::of_value(&value, None, &ssa.type_mapping) {
+        return aggregate.box_value(value, ssa);
+    }
 
     let mut instrs = value.instrs;
     let string_ty = ssa.string_type();
@@ -27120,6 +27550,9 @@ fn ensure_array_element_pointer(value: EmittedValue, ssa: &mut LlvmBuilder) -> E
 fn ensure_record_field_pointer(value: EmittedValue, ssa: &mut LlvmBuilder) -> EmittedValue {
     if value.ty == ssa.pointer_type() {
         return value;
+    }
+    if let Some(aggregate) = inline_aggregate::of_value(&value, None, &ssa.type_mapping) {
+        return aggregate.box_value(value, ssa);
     }
 
     let value = if matches!(value.ty.as_str(), "i8" | "i16") {
@@ -27233,10 +27666,8 @@ fn ensure_typed_call_arg_pointer(
     source_ty: Option<&str>,
     ssa: &mut LlvmBuilder,
 ) -> EmittedValue {
-    if let Some(shape) = source_ty.and_then(fixed_array::owned_shape) {
-        if value.ty == fixed_array::llvm_type(shape) {
-            return fixed_array::box_value(value, shape, ssa);
-        }
+    if let Some(aggregate) = inline_aggregate::of_value(&value, source_ty, &ssa.type_mapping) {
+        return aggregate.box_value(value, ssa);
     }
     let value = normalize_boxed_number(value, source_ty, ssa);
     let value = box_unsigned_integer(value, source_ty, ssa);
@@ -27257,8 +27688,8 @@ fn ensure_call_arg_pointer(value: EmittedValue, ssa: &mut LlvmBuilder) -> Emitte
     if value.ty == ssa.pointer_type() {
         return value;
     }
-    if let Some(shape) = fixed_array::llvm_shape(&value.ty) {
-        return fixed_array::box_value(value, shape, ssa);
+    if let Some(aggregate) = inline_aggregate::from_llvm_type(&value.ty, &ssa.type_mapping) {
+        return aggregate.box_value(value, ssa);
     }
 
     let value = if matches!(value.ty.as_str(), "i8" | "i16") {
@@ -27402,8 +27833,8 @@ fn coerce_control_flow_value(
         return value;
     }
     if value.ty == ssa.pointer_type() {
-        if let Some(shape) = fixed_array::llvm_shape(expected_ty) {
-            return fixed_array::unbox_value(value, shape, ssa);
+        if let Some(aggregate) = inline_aggregate::from_llvm_type(expected_ty, &ssa.type_mapping) {
+            return aggregate.unbox_value(value, ssa);
         }
     }
     if expected_ty == ssa.pointer_type() {
@@ -27642,8 +28073,8 @@ fn coerce_emitted_value_to_llvm_type(
         return value;
     }
     if value.ty == ssa.pointer_type() {
-        if let Some(shape) = fixed_array::llvm_shape(expected_ty) {
-            return fixed_array::unbox_value(value, shape, ssa);
+        if let Some(aggregate) = inline_aggregate::from_llvm_type(expected_ty, &ssa.type_mapping) {
+            return aggregate.unbox_value(value, ssa);
         }
     }
     if expected_ty == ssa.bool_type() {
@@ -28553,11 +28984,15 @@ fn option_pattern_payload(
 
 fn match_record_field(
     target: &str,
+    target_ty: &str,
     field: &str,
     fallback: usize,
     known_layout: bool,
     ssa: &mut LlvmBuilder,
-) -> (String, Vec<LlvmInstr>) {
+) -> (String, String, Vec<LlvmInstr>) {
+    if let Some(value) = inline_aggregate::pattern_field(target, target_ty, field, ssa) {
+        return (value.operand, value.ty, value.instrs);
+    }
     let ptr_ty = ssa.pointer_type();
     if known_layout && !ssa.is_wasm_target() {
         let mut instrs = Vec::new();
@@ -28582,10 +29017,10 @@ fn match_record_field(
         let result = ssa.new_tmp("field");
         instrs.push(LlvmInstr::Load {
             result: result.clone(),
-            ty: ptr_ty,
+            ty: ptr_ty.clone(),
             ptr: elem_ptr,
         });
-        return (result, instrs);
+        return (result, ptr_ty, instrs);
     }
     let (index, mut instrs) = emit_string_literal_ptr(&fallback.to_string(), ssa);
     let mut args = vec![(ptr_ty.clone(), target.to_owned())];
@@ -28609,11 +29044,11 @@ fn match_record_field(
     )));
     instrs.push(LlvmInstr::Call {
         result: Some(result.clone()),
-        ret_ty: ptr_ty,
+        ret_ty: ptr_ty.clone(),
         callee: callee.into(),
         args,
     });
-    (result, instrs)
+    (result, ptr_ty, instrs)
 }
 
 fn match_record_indices(
@@ -29173,13 +29608,19 @@ fn emit_nested_pattern_cond(
                     continue;
                 }
                 contains_active |= contains_active_pattern(child);
-                let (value, mut setup) =
-                    match_record_field(target_operand, &field.key, index, known_layout, ssa);
+                let (value, value_ty, mut setup) = match_record_field(
+                    target_operand,
+                    target_ty,
+                    &field.key,
+                    index,
+                    known_layout,
+                    ssa,
+                );
                 let (test, check) = emit_nested_pattern_cond(
                     ssa,
                     child,
                     &value,
-                    ssa.pointer_type().as_str(),
+                    &value_ty,
                     &format!("{target_desc}.{}", field.key),
                     miss_label,
                     "nested_record",
@@ -29882,6 +30323,20 @@ fn bind_pattern_value_with_source(
         });
         value_operand = unboxed;
         value_ty = ssa.string_type();
+    } else if let Some(aggregate) = inline_aggregate::from_llvm_type(&binding_ty, &ssa.type_mapping)
+        .filter(|_| operand_ty == ssa.pointer_type())
+    {
+        let value = aggregate.unbox_value(
+            EmittedValue {
+                ty: operand_ty.into(),
+                operand: value_operand,
+                instrs,
+            },
+            ssa,
+        );
+        instrs = value.instrs;
+        value_operand = value.operand;
+        value_ty = value.ty;
     } else if binding_ty != operand_ty {
         instrs.push(LlvmInstr::Comment(format!(
             "binding type mismatch for {name}: {} vs {}",
@@ -29892,12 +30347,7 @@ fn bind_pattern_value_with_source(
     }
 
     // パターンが借用している値をアーム内で解放できるように、実行時の参照を保持する。
-    let unique_binding = source_reml_ty.is_some_and(|ty| {
-        ssa.ctor_registry.owns_sync(ty)
-            || storage_loans::is_owner(ty)
-            || builtin_api_routes::resolve_type_lifecycle(ty)
-                .is_some_and(|lifecycle| lifecycle.is_declared_unique_pointer())
-    });
+    let unique_binding = source_reml_ty.is_some_and(|ty| is_unique_binding_type(ty, ssa));
     if unique_binding && value_ty == ssa.pointer_type() && value_operand != "null" {
         register_refcount_decls(ssa);
         instrs.push(LlvmInstr::Call {
@@ -30097,7 +30547,11 @@ fn emit_pattern_bindings(
         }
         MirPatternKind::Record { fields, .. } => {
             let mut instrs = Vec::new();
-            let indices = match_record_indices(fields, target_reml_ty, ssa);
+            let structural = pattern
+                .ty
+                .as_deref()
+                .filter(|ty| record_reference_target(ty).starts_with('{'));
+            let indices = match_record_indices(fields, structural.or(target_reml_ty), ssa);
             for (field, (index, known_layout)) in fields.iter().zip(indices) {
                 if field
                     .value
@@ -30106,15 +30560,21 @@ fn emit_pattern_bindings(
                 {
                     continue;
                 }
-                let (field_value, field_instrs) =
-                    match_record_field(target_operand, &field.key, index, known_layout, ssa);
+                let (field_value, field_ty, field_instrs) = match_record_field(
+                    target_operand,
+                    target_ty,
+                    &field.key,
+                    index,
+                    known_layout,
+                    ssa,
+                );
                 instrs.extend(field_instrs);
                 let field_desc = format!("{target_desc}.{}", field.key);
                 if let Some(value) = &field.value {
                     instrs.extend(emit_pattern_bindings(
                         value,
                         &field_value,
-                        ptr_ty.as_str(),
+                        &field_ty,
                         None,
                         &field_desc,
                         expr_map,
@@ -30125,7 +30585,7 @@ fn emit_pattern_bindings(
                     instrs.extend(bind_pattern_value(
                         &field.key,
                         field_value,
-                        ptr_ty.as_str(),
+                        &field_ty,
                         &field_desc,
                         expr_map,
                         ssa,
@@ -30592,9 +31052,8 @@ fn infer_expr_source_type(
                 return Some(expr.ty.clone());
             }
             let declared = expr_map.get(callee).and_then(|callee_expr| {
-                let mut parts = callee_expr.ty.rsplitn(2, "->");
-                let result = parts.next()?.trim();
-                parts.next()?;
+                // 結果の型が関数型を含むことがあるので、最後の矢印では切らない。
+                let (_, result) = instantiated_function_type(&callee_expr.ty)?;
                 let result = result.split('!').next().unwrap_or(result).trim();
                 (!result.is_empty() && result != "unknown" && !result.starts_with('\''))
                     .then(|| result.to_string())

@@ -79,6 +79,7 @@ fn gpu_gui_and_media_profiles_resolve_direct_symbols_and_opaque_lifecycles() {
         ("profile.gui.configure_game", "reml_profile_gui_configure_game_v4"),
         ("profile.gui.game_frame", "reml_profile_gui_game_frame_v4"),
         ("profile.gui.paint_image", "reml_profile_gui_paint_image_v3"),
+        ("profile.gui.paint_scene", "reml_profile_gui_paint_scene_v4"),
         ("profile.gui.paint_text", "reml_profile_gui_paint_text_v3"),
         ("profile.gui.stop_game", "reml_profile_gui_stop_game_v3"),
         ("profile.gui.fill", "reml_profile_gui_fill_v3"),

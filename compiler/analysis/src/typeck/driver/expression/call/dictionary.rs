@@ -1,8 +1,9 @@
 //! Collects dictionary references from proofs and arguments, preserving generation and impl-bound order.
 use super::super::super::{
-    normalize_impl_target_for_match, register_dict_ref, requirement_label, trait_witness_for_call,
-    trait_witness_from_proof, typed, Constraint, ConstraintSolver, DictRefDraft, Span,
-    TraitMethodImpl, TraitMethodImplIndex, TraitObligation, TraitProof, Type, TypedExprDraft,
+    dict_slots, normalize_impl_target_for_match, register_dict_ref, requirement_label,
+    trait_witness_for_call, trait_witness_from_proof, typed, Constraint, ConstraintSolver,
+    DictRefDrafts, Span, TraitMethodImpl, TraitMethodImplIndex, TraitObligation, TraitProof, Type,
+    TypedExprDraft,
 };
 pub(super) struct DictionaryInputs<'a> {
     pub(super) callee_result: &'a TypedExprDraft,
@@ -13,7 +14,7 @@ pub(super) struct DictionaryInputs<'a> {
 }
 pub(super) struct DictionaryState<'a> {
     pub(super) solver: &'a ConstraintSolver,
-    pub(super) dict_refs: &'a mut Vec<DictRefDraft>,
+    pub(super) dict_refs: &'a mut DictRefDrafts,
     pub(super) constraints: &'a mut Vec<Constraint>,
     pub(super) trait_method_impls: &'a TraitMethodImplIndex,
 }
@@ -42,6 +43,8 @@ pub(super) fn collect(
     for arg in typed_args.iter() {
         dict_ids.extend(arg.dict_ref_ids.clone());
     }
+    let slots = dict_slots(obligations);
+    dict_refs.forward_bounds(span, &slots, obligations, &proofs, solver.substitution());
     for (obligation_index, proof) in proofs {
         let proof_ty = obligations
             .get(obligation_index)
@@ -63,6 +66,7 @@ pub(super) fn collect(
             Vec::new(),
             Some(trait_witness_for_call(&proof, trait_method_impls)),
         );
+        dict_refs[dict_ref_id].slot = slots.get(obligation_index).cloned();
         if let Some(argument) = typed_args.iter_mut().find(|argument| {
             normalize_impl_target_for_match(&argument.ty.label())
                 == normalize_impl_target_for_match(&proof.self_type)

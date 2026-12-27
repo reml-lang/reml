@@ -3,7 +3,8 @@
 use super::expr_unary::make_prefix;
 use super::token_driver::continuation_token;
 use super::{range_to_span, span_union, CutParserExt, Expr, ExprKind, Span, TokenKind, UnaryOp};
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 
 /// べき乗の左辺に置かれたときに、先頭の負号をべき全体へ適用する。
 pub(super) struct PowerOperand {

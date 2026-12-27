@@ -7,6 +7,7 @@
 //! are shared by `Diagnostic.extensions` and `Diagnostic.audit_metadata`.
 //! They remain independent of the public `std.math` module names.
 
+use reml_contracts::float_math::series::{SeriesError, SeriesErrorKind};
 use serde_json::{Map, Number, Value};
 
 use crate::prelude::ensure::{DiagnosticSeverity, GuardDiagnostic, IntoDiagnostic};
@@ -218,6 +219,26 @@ impl StatisticsError {
             self.audit_id = Some(audit_id);
         }
         self
+    }
+}
+
+impl From<SeriesError> for StatisticsError {
+    fn from(error: SeriesError) -> Self {
+        let kind = match error.kind {
+            SeriesErrorKind::InsufficientData => StatisticsErrorKind::InsufficientData,
+            SeriesErrorKind::InvalidParameter => StatisticsErrorKind::InvalidParameter,
+            SeriesErrorKind::NonFiniteInput => StatisticsErrorKind::NonFiniteInput,
+            SeriesErrorKind::NumericalInstability => StatisticsErrorKind::NumericalInstability,
+        };
+        let (bucket_index, bucket_label) = error.bucket.unzip();
+        Self {
+            bucket_index,
+            bucket_label,
+            violated_rule: error.rule.map(str::to_owned),
+            value: error.value,
+            context_code: error.context_code,
+            ..Self::new(kind, error.message)
+        }
     }
 }
 

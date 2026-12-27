@@ -22,7 +22,6 @@ const TAG_FLOAT: u32 = 2;
 const TAG_BOOL: u32 = 3;
 const TAG_TUPLE: u32 = 5;
 const TAG_RECORD: u32 = 6;
-const TAG_LIST: u32 = 17;
 const TAG_UINT: u32 = 23;
 const TAG_JSON: u32 = 0x524a;
 
@@ -32,6 +31,7 @@ unsafe extern "C" {
     fn reml_get_type_tag(value: Value) -> u32;
     fn reml_tuple_from(count: i32, items: *const Value) -> Value;
     fn reml_box_i64(value: i64) -> Value;
+    fn reml_list_from_values_v1(count: i64, items: *const Value) -> Value;
 }
 
 struct GuestAllocator;
@@ -103,10 +103,18 @@ unsafe fn boxed_string<'a>(value: Value) -> Option<&'a GuestString> {
     value.cast::<GuestString>().as_ref()
 }
 
-unsafe fn container(values: &[Value], tag: u32) -> Owned {
+unsafe fn map(values: &[Value]) -> Owned {
     let value = reml_array_from(values.len() as i32, values.as_ptr());
-    reml_set_type_tag(value, tag);
+    reml_set_type_tag(value, TAG_MAP);
     Owned(value)
+}
+
+/// `List` は配列より欄が1つ多いので、配列の種類を書き換えて作ることはできない。
+unsafe fn list(values: &[Value]) -> Owned {
+    Owned(reml_list_from_values_v1(
+        values.len() as i64,
+        values.as_ptr(),
+    ))
 }
 
 unsafe fn record(values: &[Value]) -> Owned {
@@ -209,7 +217,7 @@ impl LogEntries<'_> {
         let key = Owned(owner);
         let entry = Owned(reml_tuple_from(2, [key.0, value.0].as_ptr()));
         entries.push(entry.0);
-        Some(container(&entries, TAG_MAP))
+        Some(map(&entries))
     }
 
     unsafe fn sanitized(&self) -> Option<Owned> {
@@ -224,7 +232,7 @@ impl LogEntries<'_> {
             entries.push(Owned(reml_tuple_from(2, [*key_pointer, json.0].as_ptr())));
         }
         let pointers = entries.iter().map(|entry| entry.0).collect::<Vec<_>>();
-        Some(container(&pointers, TAG_MAP))
+        Some(map(&pointers))
     }
 }
 

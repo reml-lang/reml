@@ -272,12 +272,6 @@ fn visit_decl(
         DeclKind::Effect(effect) => {
             visit_effect(effect, source, parse_complete, occurrences);
         }
-        DeclKind::Macro(macro_decl) => {
-            visit!(&macro_decl.body);
-        }
-        DeclKind::ActorSpec(actor_spec) => {
-            visit!(&actor_spec.body);
-        }
     }
 }
 
@@ -346,6 +340,7 @@ fn visit_expr(
                     visit!(element);
                 }
             }
+            LiteralKind::Repeat { value, .. } => visit!(value),
             LiteralKind::Record { fields, .. } => {
                 for field in fields {
                     index_equal_between(

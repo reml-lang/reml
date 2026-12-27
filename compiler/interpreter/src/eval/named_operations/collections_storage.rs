@@ -353,7 +353,8 @@ pub(in crate::eval) fn call(
             | MirValue::UInt(_)
             | MirValue::Float(_)
             | MirValue::Char(_) => true,
-            MirValue::Tuple(items) => items.iter().all(is_copy_value),
+            MirValue::Tuple(items) | MirValue::Array(items) => items.iter().all(is_copy_value),
+            MirValue::Record(fields) => fields.values().all(is_copy_value),
             _ => false,
         }
     }

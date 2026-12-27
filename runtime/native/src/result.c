@@ -212,15 +212,51 @@ static void* reml_call1(void* closure, void* arg0) {
     return reml_call(closure, 1, args);
 }
 
+/*
+ * 値を取り出すメソッドは引数を借用し、呼び出し元が所有する値を返す。
+ * 関数の panic は、生成コードが呼び出し後に調べて伝える。
+ */
+static void* reml_retained(void* value) {
+    inc_ref(value);
+    return value;
+}
+
+static void* reml_apply1(void* closure, void* arg0) {
+    void* args[1] = {arg0};
+    return reml_call_propagating(closure, 1, args);
+}
+
+static void* reml_expect_failed(void* message) {
+    reml_string_t text = reml_unbox_string(message);
+    reml_panic_raise(text.data, text.length);
+    return NULL;
+}
+
+void* Option_u002Eunwrap_or(void* option_value, void* fallback) {
+    return reml_retained(
+        option_value == NULL ? fallback : reml_option_payload(option_value)
+    );
+}
+
+void* Option_u002Eunwrap_or_else(void* option_value, void* fallback) {
+    return option_value == NULL ? reml_call_propagating(fallback, 0, NULL)
+                                : reml_retained(reml_option_payload(option_value));
+}
+
+void* Option_u002Eexpect(void* option_value, void* message) {
+    return option_value == NULL ? reml_expect_failed(message)
+                                : reml_retained(reml_option_payload(option_value));
+}
+
 bool Option_u002Eis_none(void* option_value) {
     return option_value == NULL;
 }
 
 void* Option_u002Ematch(void* option_value, void* some, void* none) {
     if (option_value == NULL) {
-        return reml_call(none, 0, NULL);
+        return reml_call_propagating(none, 0, NULL);
     }
-    return reml_call1(some, reml_option_payload(option_value));
+    return reml_apply1(some, reml_option_payload(option_value));
 }
 
 void* Option_u002Etap_some(void* option_value, void* closure) {
@@ -253,18 +289,40 @@ bool Result_u002Eis_err(void* result_value) {
     return reml_is_ctor_Err(result_value);
 }
 
-void* Result_u002Eunwrap_or_else(void* result_value, void* default_closure) {
-    if (reml_is_ctor_Ok(result_value)) {
-        return reml_ctor_payload_Ok(result_value);
-    }
-    return reml_call1(default_closure, reml_ctor_payload_Err(result_value));
+void* Result_u002Eunwrap_or(void* result_value, void* fallback) {
+    return reml_retained(
+        reml_is_ctor_Ok(result_value) ? reml_ctor_payload_Ok(result_value) : fallback
+    );
+}
+
+void* Result_u002Eunwrap_or_else(void* result_value, void* fallback) {
+    return reml_is_ctor_Ok(result_value)
+        ? reml_retained(reml_ctor_payload_Ok(result_value))
+        : reml_apply1(fallback, reml_ctor_payload_Err(result_value));
+}
+
+void* Result_u002Eexpect(void* result_value, void* message) {
+    return reml_is_ctor_Ok(result_value) ? reml_retained(reml_ctor_payload_Ok(result_value))
+                                         : reml_expect_failed(message);
+}
+
+void* Result_u002Eor_else(void* result_value, void* recover) {
+    return reml_is_ctor_Ok(result_value)
+        ? reml_retained(result_value)
+        : reml_apply1(recover, reml_ctor_payload_Err(result_value));
+}
+
+void* Result_u002Eto_option(void* result_value) {
+    return reml_is_ctor_Ok(result_value)
+        ? reml_option_some(reml_retained(reml_ctor_payload_Ok(result_value)))
+        : NULL;
 }
 
 void* Result_u002Ematch(void* result_value, void* ok, void* err) {
     if (reml_is_ctor_Ok(result_value)) {
-        return reml_call1(ok, reml_ctor_payload_Ok(result_value));
+        return reml_apply1(ok, reml_ctor_payload_Ok(result_value));
     }
-    return reml_call1(err, reml_ctor_payload_Err(result_value));
+    return reml_apply1(err, reml_ctor_payload_Err(result_value));
 }
 
 void* Result_u002Etap_ok(void* result_value, void* closure) {

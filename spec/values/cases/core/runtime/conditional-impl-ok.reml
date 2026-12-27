@@ -1,0 +1,31 @@
+trait Named { fn name(self) -> string }
+
+struct Dog { age: int }
+impl Named for Dog { fn name(self) -> string = "dog{self.age}" }
+impl Named for int { fn name(self) -> string = "{self}" }
+
+type Pair<T> = | Pair(T, T)
+
+impl<T> Named for Pair<T> where T: Named {
+  fn name(self) -> string = match self with
+    | Pair(a, b) -> "({a.name()}, {b.name()})"
+}
+
+// 実装の `where` に書いた演算子も、メソッドの中で使える。
+impl<T> Add<Pair<T>> for Pair<T> where T: Add {
+  type Output = Pair<T>
+  fn add(self, other: Pair<T>) -> Pair<T> = match (self, other) with
+    | (Pair(a, b), Pair(c, d)) -> Pair(a + c, b + d)
+}
+
+fn show<T>(value: T) -> string where T: Named = "<{value.name()}>"
+fn sum<T>(a: T, b: T) -> T where T: Add = a + b
+fn twice<T>(value: T) -> string where T: Named = Pair(value, value).name()
+
+fn main() -> int {
+  let dogs = Pair(Dog { age: 1 }, Dog { age: 2 })
+  let _ = println("{dogs.name()} {show(dogs)} {show(Pair(dogs, dogs))}")
+  let _ = println("{show(Pair(1, 2) + Pair(3, 4))} {show(sum(Pair(1, 2), Pair(5, 6)))}")
+  let _ = println("{twice(Dog { age: 3 })} {twice(7)}")
+  0
+}

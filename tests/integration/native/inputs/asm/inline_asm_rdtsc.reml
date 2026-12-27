@@ -2,7 +2,7 @@ module Examples.Native.Asm.InlineAsmRdtsc
 
 @cfg(target_arch: "x86_64")
 @unstable("inline_asm")
-fn read_cycle_counter_lo() -> Int32 !{native}
+fn read_cycle_counter_lo() -> Int32 !{native, unsafe}
 {
   unsafe {
     var lo: Int32 = 0
@@ -23,7 +23,7 @@ fn read_cycle_counter_lo() -> i32
   0
 }
 
-fn main() -> string !{native}
+fn main() -> string !{native, unsafe}
 {
   let _ = read_cycle_counter_lo()
   "inline_asm=ok"

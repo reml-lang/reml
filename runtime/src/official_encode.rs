@@ -166,26 +166,6 @@ impl TomlCodecError {
     }
 }
 
-pub trait TomlDecode: Sized {
-    fn decode_toml(value: serde_json::Value) -> Result<Self, TomlCodecError>;
-}
-
-pub trait TomlEncode {
-    fn encode_toml(&self) -> Result<serde_json::Value, TomlCodecError>;
-}
-
-impl TomlDecode for crate::data::json::Json {
-    fn decode_toml(value: serde_json::Value) -> Result<Self, TomlCodecError> {
-        Ok(Self::from_serde(value))
-    }
-}
-
-impl TomlEncode for crate::data::json::Json {
-    fn encode_toml(&self) -> Result<serde_json::Value, TomlCodecError> {
-        Ok(self.as_serde().clone())
-    }
-}
-
 fn validate_toml_options(options: TomlOptions) -> Result<TomlOptions, TomlCodecError> {
     (options.max_input_bytes > 0
         && options.max_output_bytes > 0
@@ -290,7 +270,10 @@ fn json_to_toml(
     }
 }
 
-pub fn toml_decode<T: TomlDecode>(text: &str, options: TomlOptions) -> Result<T, TomlCodecError> {
+pub fn toml_decode(
+    text: &str,
+    options: TomlOptions,
+) -> Result<crate::data::json::Json, TomlCodecError> {
     let options = validate_toml_options(options)?;
     if text.len() > options.max_input_bytes {
         return Err(TomlCodecError::new(
@@ -301,19 +284,23 @@ pub fn toml_decode<T: TomlDecode>(text: &str, options: TomlOptions) -> Result<T,
     let value = text.parse::<toml::Value>().map_err(|error| {
         TomlCodecError::new("official.encode.toml.invalid_input", error.to_string())
     })?;
-    T::decode_toml(toml_to_json(value, 1, options.max_depth)?)
+    Ok(crate::data::json::Json::from_serde(toml_to_json(
+        value,
+        1,
+        options.max_depth,
+    )?))
 }
 
-pub fn toml_encode<T: TomlEncode>(value: &T) -> Result<String, TomlCodecError> {
+pub fn toml_encode(value: &crate::data::json::Json) -> Result<String, TomlCodecError> {
     toml_encode_with_options(value, TomlOptions::default())
 }
 
-fn toml_encode_with_options<T: TomlEncode>(
-    value: &T,
+fn toml_encode_with_options(
+    value: &crate::data::json::Json,
     options: TomlOptions,
 ) -> Result<String, TomlCodecError> {
     let options = validate_toml_options(options)?;
-    let value = json_to_toml(value.encode_toml()?, 1, options.max_depth)?;
+    let value = json_to_toml(value.as_serde().clone(), 1, options.max_depth)?;
     if !matches!(value, toml::Value::Table(_)) {
         return Err(TomlCodecError::new(
             "official.encode.toml.root_must_be_table",
@@ -721,7 +708,7 @@ pub extern "C" fn toml_decode_v1(
     catch_unwind(AssertUnwindSafe(|| unsafe {
         let result = toml_options_from_value(options).and_then(|options| {
             let text = toml_text(text)?;
-            toml_decode::<crate::data::json::Json>(&text, options)
+            toml_decode(&text, options)
         });
         toml_result_payload(result, crate::runtime_json_value)
     }))
@@ -1069,7 +1056,7 @@ mod tests {
     #[test]
     fn typed_toml_json_pilot_is_canonical_and_bounded() {
         let options = TomlOptions::default();
-        let decoded = toml_decode::<crate::data::json::Json>(
+        let decoded = toml_decode(
             "name = \"reml\"\nenabled = true\nports = [1, 2]\n",
             options,
         )
@@ -1079,10 +1066,10 @@ mod tests {
         assert_eq!(decoded.as_serde()["ports"], serde_json::json!([1, 2]));
 
         let encoded = toml_encode(&decoded).unwrap();
-        let reparsed = toml_decode::<crate::data::json::Json>(&encoded, options).unwrap();
+        let reparsed = toml_decode(&encoded, options).unwrap();
         assert_eq!(reparsed, decoded);
 
-        let input_error = toml_decode::<crate::data::json::Json>(
+        let input_error = toml_decode(
             "name = \"too large\"",
             TomlOptions {
                 max_input_bytes: 4,
@@ -1113,19 +1100,19 @@ mod tests {
     fn typed_toml_rejects_duplicate_datetime_depth_and_lossy_values() {
         let options = TomlOptions::default();
         assert_eq!(
-            toml_decode::<crate::data::json::Json>("a = 1\na = 2\n", options)
+            toml_decode("a = 1\na = 2\n", options)
                 .unwrap_err()
                 .code,
             "official.encode.toml.invalid_input"
         );
         assert_eq!(
-            toml_decode::<crate::data::json::Json>("created = 1979-05-27T07:32:00Z\n", options,)
+            toml_decode("created = 1979-05-27T07:32:00Z\n", options,)
                 .unwrap_err()
                 .code,
             "official.encode.toml.unsupported_datetime"
         );
         assert_eq!(
-            toml_decode::<crate::data::json::Json>(
+            toml_decode(
                 "[a.b]\nvalue = 1\n",
                 TomlOptions {
                     max_depth: 2,
@@ -1143,7 +1130,7 @@ mod tests {
             "official.encode.toml.unsupported_null"
         );
         assert_eq!(
-            toml_decode::<crate::data::json::Json>(
+            toml_decode(
                 "value = 1\n",
                 TomlOptions {
                     reject_duplicate_keys: false,

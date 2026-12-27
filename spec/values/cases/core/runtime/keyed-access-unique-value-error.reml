@@ -1,0 +1,10 @@
+use std.collections.map as Map
+
+fn first(groups: Map<string, Buffer<int>>) -> int {
+  let group = groups["a"]
+  group[0]
+}
+
+fn main() {
+  let _ = println("{first(Map.empty())}")
+}

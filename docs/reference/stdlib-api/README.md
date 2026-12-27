@@ -2,7 +2,7 @@
 
 型名・関数名・互換名から定義元を探すための生成済み索引です。使用条件と実行環境ごとの対応範囲は、検索結果の定義元を参照してください。 [参照資料の目次](../README.md)
 
-正準論理API 2,525件。物理surface 2,117件。移行関係 187件。
+正準論理API 2,539件。物理surface 2,133件。移行関係 187件。
 
 機械可読版は [JSON](api-reference.json) と [CSV](api-reference.csv)、検索UIは [HTML](index.html) を参照する。
 
@@ -168,8 +168,6 @@
 | `official.encode.MultipartLimits` | type | encoding | official-package | pending |
 | `official.encode.MultipartReader` | type | encoding | official-package | pending |
 | `official.encode.MultipartWriter` | type | encoding | official-package | pending |
-| `official.encode.TomlDecode` | type | encoding | official-package | pending |
-| `official.encode.TomlEncode` | type | encoding | official-package | pending |
 | `official.encode.TomlOptions` | type | encoding | official-package | pending |
 | `official.encode.mime.finish` | function | encoding | official-package | input-ready |
 | `official.encode.mime.format_media_type` | function | encoding | official-package | input-ready |
@@ -810,9 +808,11 @@
 | `std.collections.map.get` | function | collections | portable-std | input-ready |
 | `std.collections.map.insert` | function | collections | portable-std | input-ready |
 | `std.collections.map.keys` | function | collections | portable-std | input-ready |
+| `std.collections.map.len` | function | collections | portable-std | input-ready |
 | `std.collections.map.merge` | function | collections | portable-std | input-ready |
 | `std.collections.map.remove` | function | collections | portable-std | input-ready |
 | `std.collections.map.to_list` | function | collections | portable-std | input-ready |
+| `std.collections.map.update` | function | collections | portable-std | input-ready |
 | `std.collections.map.values` | function | collections | portable-std | input-ready |
 | `std.collections.read_view.borrow_at` | function | collections | portable-std | input-ready |
 | `std.collections.read_view.get` | function | collections | portable-std | input-ready |
@@ -835,14 +835,18 @@
 | `std.collections.slot.set` | function | collections | portable-std | input-ready |
 | `std.collections.slot.share` | function | collections | portable-std | input-ready |
 | `std.collections.table.Table` | type | collections | portable-std | input-ready |
+| `std.collections.table.contains_key` | function | collections | portable-std | input-ready |
 | `std.collections.table.freeze` | function | collections | portable-std | input-ready |
+| `std.collections.table.get` | function | collections | portable-std | input-ready |
 | `std.collections.table.insert` | function | collections | portable-std | input-ready |
 | `std.collections.table.iter` | function | collections | portable-std | input-ready |
+| `std.collections.table.len` | function | collections | portable-std | input-ready |
 | `std.collections.table.load_csv` | function | collections | portable-std | input-ready |
 | `std.collections.table.load_csv_with_header` | function | collections | portable-std | input-ready |
 | `std.collections.table.new_table` | function | collections | portable-std | input-ready |
 | `std.collections.table.remove` | function | collections | portable-std | input-ready |
 | `std.collections.table.share` | function | collections | portable-std | input-ready |
+| `std.collections.table.update` | function | collections | portable-std | input-ready |
 | `std.concurrency.ActorContext` | type | concurrency | portable-std | input-ready |
 | `std.concurrency.ActorRef` | type | concurrency | portable-std | input-ready |
 | `std.concurrency.ActorSystem` | type | concurrency | portable-std | input-ready |
@@ -1078,10 +1082,8 @@
 | `std.encode.FieldChange` | type | encode | portable-std | input-ready |
 | `std.encode.FieldMapping` | type | encode | portable-std | pending |
 | `std.encode.Json` | type | encode | portable-std | input-ready |
-| `std.encode.JsonDecode` | type | encode | portable-std | pending |
 | `std.encode.JsonDecodeOptions` | type | encode | portable-std | pending |
 | `std.encode.JsonDecoder` | type | encode | portable-std | pending |
-| `std.encode.JsonEncode` | type | encode | portable-std | pending |
 | `std.encode.JsonEncoder` | type | encode | portable-std | pending |
 | `std.encode.JsonLimits` | type | encode | portable-std | pending |
 | `std.encode.JsonWriteOptions` | type | encode | portable-std | pending |
@@ -1483,9 +1485,14 @@
 | `std.math.StatisticsErrorKind.InvalidParameter` | constructor | math | portable-std | pending |
 | `std.math.StatisticsErrorKind.NumericalInstability` | constructor | math | portable-std | pending |
 | `std.math.abs` | function | math | portable-std | input-ready |
+| `std.math.acos` | function | math | portable-std | input-ready |
+| `std.math.asin` | function | math | portable-std | input-ready |
+| `std.math.atan` | function | math | portable-std | input-ready |
+| `std.math.atan2` | function | math | portable-std | input-ready |
 | `std.math.bits.count_ones` | function | math | portable-std | input-ready |
 | `std.math.bits.is_set` | function | math | portable-std | input-ready |
 | `std.math.bits.lowest_one_mask` | function | math | portable-std | input-ready |
+| `std.math.ceil` | function | math | portable-std | input-ready |
 | `std.math.checked.add` | function | math | portable-std | input-ready |
 | `std.math.checked.clamp` | function | math | portable-std | input-ready |
 | `std.math.checked.div` | function | math | portable-std | input-ready |
@@ -1508,8 +1515,12 @@
 | `std.math.convert.try_into` | function | math | portable-std | input-ready |
 | `std.math.correlation` | function | math | portable-std | input-ready |
 | `std.math.cos` | function | math | portable-std | input-ready |
+| `std.math.degrees` | function | math | portable-std | input-ready |
 | `std.math.exp` | function | math | portable-std | input-ready |
+| `std.math.floor` | function | math | portable-std | input-ready |
+| `std.math.fract` | function | math | portable-std | input-ready |
 | `std.math.histogram` | function | math | portable-std | input-ready |
+| `std.math.lerp` | function | math | portable-std | input-ready |
 | `std.math.linear_regression` | function | math | portable-std | input-ready |
 | `std.math.log` | function | math | portable-std | input-ready |
 | `std.math.max` | function | math | portable-std | input-ready |
@@ -1518,12 +1529,15 @@
 | `std.math.percentile` | function | math | portable-std | input-ready |
 | `std.math.pow` | function | math | portable-std | input-ready |
 | `std.math.quantiles` | function | math | portable-std | input-ready |
+| `std.math.radians` | function | math | portable-std | input-ready |
 | `std.math.rolling_average` | function | math | portable-std | input-ready |
+| `std.math.round` | function | math | portable-std | input-ready |
 | `std.math.round_to` | function | math | portable-std | input-ready |
 | `std.math.saturating.add` | function | math | portable-std | input-ready |
 | `std.math.saturating.sub` | function | math | portable-std | input-ready |
 | `std.math.sign` | function | math | portable-std | input-ready |
 | `std.math.sin` | function | math | portable-std | input-ready |
+| `std.math.sin_cos` | function | math | portable-std | input-ready |
 | `std.math.sqrt` | function | math | portable-std | input-ready |
 | `std.math.tan` | function | math | portable-std | input-ready |
 | `std.math.truncate_to` | function | math | portable-std | input-ready |

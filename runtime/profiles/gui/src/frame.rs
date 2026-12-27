@@ -6,6 +6,7 @@ mod gpu;
 #[cfg(reml_gui_gpu)]
 pub use gpu::GpuDevice;
 mod resources;
+pub mod scene;
 use commands::Batch;
 pub use commands::{Canvas, FrameStats};
 pub use resources::{FontId, ImageId, Interval, Resources, TextId};
@@ -112,6 +113,8 @@ pub enum FrameError {
     Closed,
     InvalidSize,
     InvalidText,
+    InvalidScene,
+    GpuRequired,
     Allocation,
     Stale,
     Busy,

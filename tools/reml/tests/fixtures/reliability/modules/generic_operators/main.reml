@@ -1,0 +1,13 @@
+module main
+use package.vec3 as L
+struct V { x: float }
+impl Add<V> for V { type Output = V; fn add(self, o: V) -> V = V { x: self.x + o.x } }
+fn twice<T>(a: T) -> T where T: Add = L.sum(a, a)
+fn main() -> int {
+  let v = L.sum(V { x: 1.0 }, V { x: 2.0 })
+  let sa = "a"
+  let w = L.Vec3 { x: 1.0, y: 2.0 }
+  let _ = println("{L.sum(1, 2)} {v.x} {L.sum(sa, sa)} {twice(v).x} {twice(sa)}")
+  let _ = println("{L.lerp(w, w + w, 0.5).y} {L.lerp(1.0, 2.0, 0.5)} {L.total([v, v], v).x} {L.total([w, w], w).x}")
+  0
+}

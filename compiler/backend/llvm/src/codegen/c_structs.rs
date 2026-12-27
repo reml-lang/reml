@@ -30,9 +30,20 @@ pub(super) fn prepare_value_address(
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &mut LlvmBuilder,
 ) -> RawAddress {
+    // 値で扱う構造体は、C へ貸す間だけ箱に入れる。呼び出し元が先に箱へ入れた場合も、箱はここで解放する。
+    let inline = ssa.is_small_struct(name);
+    let value = if inline {
+        ensure_call_arg_pointer(value, ssa)
+    } else {
+        value
+    };
     let mut instrs = value.instrs;
     let address = storage(&value.operand, &mut instrs, ssa);
-    let cleanup = release_borrowed_call_temporary(arg, &value.operand, expr_map, ssa);
+    let cleanup = if inline {
+        vec![release_inline_arc(value.operand.clone(), ssa)]
+    } else {
+        release_borrowed_call_temporary(arg, &value.operand, expr_map, ssa)
+    };
     RawAddress {
         address,
         instrs,
@@ -111,13 +122,15 @@ pub(super) fn read_field(
         "{slot} = getelementptr inbounds i8, ptr {address}, i64 {offset}"
     )));
     let Some(scalar) = ssa.type_mapping.c_struct_field_scalar(&ty) else {
-        return Some((read_value(&ty, &slot, instrs, ssa), "ptr".into()));
+        let value = read_owned_value(&ty, &slot, std::mem::take(instrs), ssa);
+        *instrs = value.instrs;
+        return Some((value.operand, value.ty));
     };
     let (result, llvm_type) = load_scalar(scalar, &slot, alignment, instrs, ssa);
     Some((result, llvm_type))
 }
 
-fn load_scalar(
+pub(super) fn load_scalar(
     scalar: CScalarType,
     address: &str,
     alignment: u64,
@@ -220,7 +233,7 @@ pub(super) fn copy_bytes(
     )));
 }
 
-fn write_array(
+pub(super) fn write_array(
     element: &CStructFieldType,
     length: u64,
     boxed: &str,
@@ -310,7 +323,37 @@ pub(super) fn from_c_bytes(
     finish_record(values, Some(name), false, instrs, owners, Some(source), ssa)
 }
 
-fn read_value(
+/// 配置からフィールドの値を読む。小さい構造体は箱に入れない。
+fn read_owned_value(
+    ty: &CStructFieldType,
+    source: &str,
+    mut instrs: Vec<LlvmInstr>,
+    ssa: &mut LlvmBuilder,
+) -> EmittedValue {
+    if let CStructFieldType::Struct { name } = ty {
+        return struct_from_bytes(name, source, instrs, ssa);
+    }
+    EmittedValue {
+        ty: "ptr".into(),
+        operand: read_value(ty, source, &mut instrs, ssa),
+        instrs,
+    }
+}
+
+fn struct_from_bytes(
+    name: &str,
+    source: &str,
+    instrs: Vec<LlvmInstr>,
+    ssa: &mut LlvmBuilder,
+) -> EmittedValue {
+    if ssa.is_small_struct(name) {
+        inline_aggregate::load(name, source, instrs, ssa)
+    } else {
+        from_c_bytes(name, source, instrs, ssa)
+    }
+}
+
+pub(super) fn read_value(
     ty: &CStructFieldType,
     source: &str,
     instrs: &mut Vec<LlvmInstr>,
@@ -604,6 +647,14 @@ pub(super) fn emit_pointer_operation(
                 value: value.operand,
                 align: layout.alignment,
             });
+        } else if value.ty != ssa.pointer_type() {
+            instrs.extend(value.instrs);
+            instrs.push(LlvmInstr::StoreAligned {
+                ty: value.ty,
+                ptr: address,
+                value: value.operand,
+                align: layout.alignment,
+            });
         } else {
             instrs.extend(value.instrs);
             write_value(&ty, &value.operand, &address, &mut instrs, ssa);
@@ -619,12 +670,7 @@ pub(super) fn emit_pointer_operation(
             instrs,
         });
     }
-    let operand = read_value(&ty, &address, &mut instrs, ssa);
-    Some(EmittedValue {
-        ty: "ptr".into(),
-        operand,
-        instrs,
-    })
+    Some(read_owned_value(&ty, &address, instrs, ssa))
 }
 
 fn pointer_field(
@@ -822,9 +868,15 @@ pub(super) fn call_by_value(
                 ]);
                 pointer
             }
-            AggregateValue::Struct(_) => {
-                instrs.extend(value.instrs);
-                storage(&value.operand, &mut instrs, ssa)
+            AggregateValue::Struct(name) => {
+                if value.ty != ssa.pointer_type() {
+                    let bytes = inline_aggregate::store(name, value, ssa);
+                    instrs.extend(bytes.instrs);
+                    bytes.operand
+                } else {
+                    instrs.extend(value.instrs);
+                    storage(&value.operand, &mut instrs, ssa)
+                }
             }
         };
         arguments.push(("ptr".into(), pointer));
@@ -841,7 +893,9 @@ pub(super) fn call_by_value(
     instrs.extend(cleanup);
 
     match call.result.as_ref().zip(result.as_deref()) {
-        Some((AggregateValue::Struct(name), address)) => from_c_bytes(name, address, instrs, ssa),
+        Some((AggregateValue::Struct(name), address)) => {
+            struct_from_bytes(name, address, instrs, ssa)
+        }
         Some((AggregateValue::Address(pointer), address)) => {
             let alignment = ssa.type_mapping.layout_of(&RemlType::Pointer).align;
             let value = load_native_address(address, alignment, ssa);

@@ -29,7 +29,7 @@ if(PROJECT_IS_TOP_LEVEL AND BUILD_TESTING)
 endif()
 
 if(TARGET gpusurface::gpusurface)
-    add_library(draw_ganesh STATIC src/ganesh.c)
+    add_library(draw_ganesh STATIC src/ganesh.c src/scene.c)
     target_compile_features(draw_ganesh PUBLIC c_std_17)
     target_include_directories(draw_ganesh PRIVATE "${ANGLE_INCLUDE_DIR}")
     target_link_libraries(draw_ganesh PUBLIC draw gpusurface::gpusurface PRIVATE reskia)

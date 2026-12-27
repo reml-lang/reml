@@ -8,6 +8,11 @@ impl CapabilityRegistry {
     /// Returns the registry singleton.
     pub fn registry() -> &'static Self {
         let _test_guard = REGISTRY_TEST_LOCK.read().unwrap();
+        Self::registry_without_test_lock()
+    }
+
+    /// Returns the singleton to a caller that already holds `REGISTRY_TEST_LOCK`.
+    pub(super) fn registry_without_test_lock() -> &'static Self {
         if let Some(instance) = Self::try_get_cached(REGISTRY.read().unwrap()) {
             return instance;
         }

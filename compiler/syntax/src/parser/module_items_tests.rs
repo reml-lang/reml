@@ -1,6 +1,6 @@
 #[test]
 fn module_items_keep_their_categories_in_root_and_nested_modules() {
-    let input="module Outer {effect E\nfn f()=1\npattern (|P|)(x)=x\nlet v=1\nmodule Inner {macro m(x){x}\nactor spec A{}\n2}\n3}";
+    let input="module Outer {effect E\nfn f()=1\npattern (|P|)(x)=x\nlet v=1\nmodule Inner {let a=1\ntype alias B=int\n2}\n3}";
     let parsed = super::super::ParserDriver::parse(input);
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
     let module = parsed.value.expect("Module");

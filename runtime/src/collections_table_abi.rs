@@ -1,13 +1,14 @@
 //! Native table layout, map conversion, and CSV provider diagnostics and ownership.
-use super::buffer_abi::{call_table, wrap_table_owned};
+use super::buffer_abi::{call_table, hold_table, wrap_table_owned};
 use super::collections_iter_owner::runtime_box_iter_values_owned;
 use super::collections_key_abi::{
     reml_collection_key_layout_attach, reml_collection_key_layout_inherit, KeyLayoutOwner,
 };
 use super::collections_map_abi::runtime_map_insert_borrowed_values_owned_map;
 use super::{
-    config_string_from_value, dec_ref, reml_get_type_tag, reml_private_table_insert,
-    reml_private_table_new, reml_private_table_remove, reml_result_err_payload,
+    config_string_from_value, dec_ref, inc_ref, reml_call_with_owned_args_v1, reml_get_type_tag,
+    reml_panic_generation, reml_private_table_find, reml_private_table_insert,
+    reml_private_table_len, reml_private_table_new, reml_private_table_remove, reml_result_err_payload,
     reml_result_ok_payload, reml_tuple_from, runtime_box_string,
     runtime_build_guard_diagnostic_payload, Map_u002Eempty_map, REML_TAG_TABLE,
 };
@@ -15,6 +16,7 @@ use std::ffi::c_void;
 
 unsafe extern "C" {
     fn reml_option_some(value: *mut c_void) -> *mut c_void;
+    fn reml_option_payload(option: *mut c_void) -> *mut c_void;
 }
 
 #[repr(C)]
@@ -78,6 +80,105 @@ pub unsafe extern "C" fn reml_table_remove_checked_v2(
     unsafe {
         dec_ref(key);
         removed_value(removed)
+    }
+}
+
+/// 値の複製を `Option` で返し、テーブルは変更しない。
+#[no_mangle]
+pub unsafe extern "C" fn reml_table_get_checked_v2(
+    table: *mut c_void,
+    key: *mut c_void,
+) -> *mut c_void {
+    unsafe {
+        call_table(table, false, |raw| {
+            let place = reml_private_table_find(raw, key);
+            (!place.is_null()).then(|| {
+                let value = *place;
+                inc_ref(value);
+                value
+            })
+        })
+        .map_or(std::ptr::null_mut(), |value| reml_option_some(value))
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn reml_table_contains_key_checked_v2(
+    table: *mut c_void,
+    key: *mut c_void,
+) -> bool {
+    unsafe {
+        call_table(table, false, |raw| {
+            !reml_private_table_find(raw, key).is_null()
+        })
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn reml_table_len_checked_v2(table: *mut c_void) -> i64 {
+    unsafe { call_table(table, false, |raw| reml_private_table_len(raw)) }
+}
+
+/// 値の所有権を更新関数へ渡して呼ぶ。panic した場合は `Err` を返す。
+///
+/// 結果の `Some` は呼び出し元が所有する値、`None` は項目の削除を表す。
+pub(super) unsafe fn transform_option(
+    current: Option<*mut c_void>,
+    transform: *mut c_void,
+) -> Result<Option<*mut c_void>, ()> {
+    let option = current.map_or(std::ptr::null_mut(), |value| unsafe {
+        reml_option_some(value)
+    });
+    let mut owned = [u8::from(!option.is_null())];
+    let mut args = [option, owned.as_mut_ptr().cast()];
+    let before = unsafe { reml_panic_generation() };
+    let next = unsafe {
+        reml_call_with_owned_args_v1(transform, 1, args.as_mut_ptr(), std::ptr::null_mut(), true)
+    };
+    if unsafe { reml_panic_generation() } != before {
+        return Err(());
+    }
+    if next.is_null() {
+        return Ok(None);
+    }
+    let value = unsafe { reml_option_payload(next) };
+    unsafe {
+        inc_ref(value);
+        dec_ref(next);
+    }
+    Ok(Some(value))
+}
+
+/// 更新関数の実行中は書き込みの借用を保ち、既存の項目の位置を変えない。
+#[no_mangle]
+pub unsafe extern "C" fn reml_table_update_checked_v2(
+    table: *mut c_void,
+    key: *mut c_void,
+    transform: *mut c_void,
+) {
+    let held = unsafe { hold_table(table) };
+    if held.is_null() {
+        return;
+    }
+    // 値を取り出している間も項目は残す。空いた位置は、呼び出しの後で埋めるか取り除く。
+    let current = unsafe {
+        call_table(held, true, |raw| {
+            let place = reml_private_table_find(raw, key);
+            (!place.is_null()).then(|| std::ptr::replace(place, std::ptr::null_mut()))
+        })
+    };
+    let next = unsafe { transform_option(current, transform) };
+    unsafe {
+        if let Ok(Some(value)) = next {
+            // 呼び出し元のキーは借用なので、格納側が受け取る分を保持する。
+            inc_ref(key);
+            super::buffer_abi::reml_table_insert_checked_v2(held, key, value);
+        } else if current.is_some() {
+            if let Some((stored, _)) = call_table(held, true, |raw| remove_entry(raw, key)) {
+                dec_ref(stored);
+            }
+        }
+        dec_ref(held);
     }
 }
 

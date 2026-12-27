@@ -48,6 +48,14 @@ impl Machine<'_> {
             expression,
             position: 0,
             take_counts: vec![0; iter.stages.len()],
+            averages: iter
+                .stages
+                .iter()
+                .map(|stage| match stage {
+                    IterStage::RollingAverage(average) => Some(average.clone()),
+                    _ => None,
+                })
+                .collect(),
             iter,
         }))
     }
@@ -322,6 +330,25 @@ impl Machine<'_> {
                             };
                             remaining.set(next);
                             IterStep::ApplyStage(index + 1, value)
+                        }
+                        Some(IterStage::RollingAverage(_)) => {
+                            let average = match (&mut cursor.borrow_mut().averages[index], value) {
+                                (Some(average), MirValue::Float(value)) => average.push(value),
+                                _ => {
+                                    return Err(self.expr_error(
+                                        function,
+                                        expression,
+                                        "execution.mir.type_contract_missing",
+                                        "rolling_average requires Float values",
+                                    ))
+                                }
+                            };
+                            match average {
+                                Some(average) => {
+                                    IterStep::ApplyStage(index + 1, MirValue::Float(average))
+                                }
+                                None => IterStep::Pull,
+                            }
                         }
                     }
                 }

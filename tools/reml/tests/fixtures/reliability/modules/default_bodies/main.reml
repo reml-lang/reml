@@ -1,0 +1,22 @@
+module main
+use package.names.{Named, pair, show}
+use package.camera.{Camera, bag}
+struct Q { y: int }
+impl Named for Q {
+  const RANK: int = 5
+  fn name(self) -> string = "q{self.y}"
+}
+fn hidden() -> string = "main"
+fn wrap<T>(value: T) -> string where T: Named = pair(value).twice()
+type Box<T> = | Box(T)
+impl<T> Named for Box<T> where T: Named {
+  fn name(self) -> string = match self with | Box(value) -> "b{value.name()}"
+}
+fn boxed<T>(value: T) -> string where T: Named = show(Box(pair(value)))
+fn main() -> int {
+  let (q, z) = (Q { y: 1 }, "z")
+  let _ = println("{hidden()} {q.twice()} {show(q)} {show(pair(q))} {wrap(6)}")
+  let _ = println("{Camera.at(2).y} {Camera.at(2, 3).far()} {bag(9).tag()} {bag(q).tag()} {bag(1).tag(z)}")
+  println("{boxed(q)} {boxed(3)} {Box(1).twice()} {q.ranked()} {Box(q).ranked()}")
+  0
+}

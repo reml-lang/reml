@@ -1,7 +1,8 @@
 //! Parses generic parameters and where clauses and normalizes inline bounds, preserving trait reference validation.
 
 use super::{range_to_span, Ident, TokenKind, TraitRef, TypeAnnot, TypeKind, WherePredicate};
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 type GenericParameters = Vec<(Ident, Vec<TypeAnnot>)>;

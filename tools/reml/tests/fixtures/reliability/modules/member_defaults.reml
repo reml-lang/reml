@@ -1,0 +1,43 @@
+module member_defaults
+
+trait Label {
+  fn label(self) -> string;
+  fn tagged(self, k: int = 2) -> string = "{self.label()}/{k}"
+  fn pick(self, a: Option<int>, b: Option<int>) -> int =
+    match a with
+    | Some(x) ->
+      match b with
+      | Some(y) -> x + y
+      | .None -> x
+    | .None -> 0
+}
+
+impl Label for int { fn label(self) -> string = "n{self}" }
+
+struct Mesh { size: int }
+
+impl Label for Mesh { fn label(self) -> string = "mesh" }
+
+impl Mesh {
+  fn named<T>(self, value: T, tail: string = value.label()) -> string where T: Label {
+    let show = || value.tagged(self.size)
+    "{show()} {tail}"
+  }
+  fn note(self, text: string = "<{self.size}>") -> string = text
+}
+
+fn same<T>(value: T) -> T = value
+
+fn show<T>(value: T) -> string where T: Label {
+  let run = || value.tagged()
+  run()
+}
+
+fn main() -> int {
+  let m = Mesh { size: 3 }
+  let _ = println("{m.named(7)} {m.note()} {show(m)} {show(5)}")
+  let _ = println("{m.pick(Some(1), Some(2))} {m.pick(Some(1), None)} {m.pick(None, None)}")
+  let value = same(Some(3))
+  let _ = println("{match value with | Some(x) -> x | .None -> 0}")
+  0
+}

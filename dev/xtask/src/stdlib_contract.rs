@@ -118,6 +118,14 @@ where
                 let checked_in = fs::read_to_string(&output.path)?;
                 ensure_content_matches(&output.path, &checked_in, &output.content)?;
             }
+            for contract in [
+                reml_contracts::stdlib::v3::profile_gpu_catalog_contract(),
+                reml_contracts::stdlib::v3::profile_gui_catalog_contract(),
+                reml_contracts::stdlib::v3::profile_audio_catalog_contract(),
+                reml_contracts::stdlib::v3::profile_media_catalog_contract(),
+            ] {
+                reml_contracts::stdlib::v3::validate_native_record_order(&contract)?;
+            }
             println!("stdlib contract projections: OK ({} files)", outputs.len());
         }
         other => return Err(format!("stdlib-contractの未対応action: {other}").into()),

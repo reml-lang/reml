@@ -74,6 +74,8 @@ fn main() -> int = head_or_zero([22, 99]) + band(3)
 
 レコードパターンは記述したフィールド名で値を取り出し、内側のパターンを照合します。`{ field }` は同名の束縛を作り、`..` で残りのフィールドを省略できます。
 
+`Point { x, y }` のように、前に `struct` やレコードの型名を書けます。値の分解は `{ x, y }` と同じで、照合する値の型が `Point` でなければ `type.mismatch` になります。汎用型の名前には型引数を書きません。名前がバリアントを指す場合は、そのバリアントのパターンになります。 [適合例](cases/core/runtime/struct-pattern-ok.reml) · [型が違う例](cases/core/runtime/struct-pattern-type-error.reml)
+
 各パターンに必要な型と、結果の束縛は[型の整合性](#d1-マッチパターンの整合性チェック)で確認できます。
 
 文字の範囲は Unicode スカラ値の順序で照合します。`'0'..='9'` は `'0'` と `'9'` を含み、`'A'..'C'` は `'A'` と `'B'` に一致します。`..'A'` と `'A'..` のように片側の境界も省略できます。両方の境界がある場合、下限が上限を超えると `pattern.range.bound_inverted` を報告します。 [文字範囲の回帰例](../../tools/reml/tests/fixtures/reliability/parser/char_ranges.reml)

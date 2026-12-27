@@ -27,7 +27,6 @@ pub(super) fn check(module: &typed::TypedModule) -> Vec<TypecheckViolation> {
         .iter()
         .map(|item| &item.body)
         .chain(module.active_patterns.iter().map(|item| &item.body))
-        .chain(module.actor_specs.iter().map(|item| &item.body))
         .chain(module.tests.iter().map(|item| &item.body))
         .chain(module.module_bindings.iter().map(|item| &item.value));
     let mut violations = Vec::new();

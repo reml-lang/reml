@@ -20,6 +20,19 @@ pub(super) struct ParameterSignature<'a> {
     /// The first argument is the receiver of a resolved inherent or trait method.
     pub(super) self_receiver: bool,
 }
+/// 数値の引数に `float` だけを受け取る標準の数学関数か。
+fn accepts_only_float(id: StdApiId) -> bool {
+    [
+        "std.math.exp",
+        "std.math.log",
+        "std.math.sin",
+        "std.math.sqrt",
+        "std.math.tan",
+    ]
+    .into_iter()
+    .any(|path| id == StdApiId::from_canonical_path(path))
+}
+
 pub(super) fn bind(
     expr: &Expr,
     callee_expr: &Expr,
@@ -84,7 +97,15 @@ pub(super) fn bind(
                 ));
         }
         coerce_array_literal_to_expected_list(arg_result, &expected);
-        coerce_numeric_literal(arg_result, &expected);
+        if matches!(expected, Type::Var(_)) && std_api_id.is_some_and(accepts_only_float) {
+            // 型引数を持つが、使える型は `float` だけなので、引数の型は決まっている。
+            coerce_numeric_literal(
+                arg_result,
+                &Type::builtin(crate::typeck::BuiltinType::Float),
+            );
+        } else {
+            coerce_numeric_literal(arg_result, &expected);
+        }
         if !is_extern && matches!(expected, Type::Builtin(crate::typeck::BuiltinType::Str)) {
             read_borrowed_string(arg_result, state.solver);
         }
@@ -104,6 +125,9 @@ pub(super) fn bind(
                     || id == StdApiId::from_canonical_path(TABLE_SHARE)
             });
         coerce_storage_borrow(arg_result, &expected, sharing, state);
+        if self_receiver && index == 0 {
+            read_shared_receiver(arg_result, &expected, state);
+        }
         if !is_extern {
             coerce_sum_place(arg_result, &expected, state);
             coerce_record_read(arg_result, &expected, state);
@@ -262,9 +286,13 @@ fn coerce_record_read(
     let Type::Ref { target, mutable: false } = expected else {
         return;
     };
-    if matches!(target.as_ref(), Type::Record { .. })
-        && matches!(argument.kind, TypedExprKindDraft::Identifier { .. })
-    {
+    // 借用したレコードの子は、`Copy` でも値を取り出さずに借用を渡す。
+    let place = match &argument.kind {
+        TypedExprKindDraft::Identifier { .. } => true,
+        TypedExprKindDraft::FieldAccess { target, .. } => matches!(target.ty, Type::Ref { .. }),
+        _ => false,
+    };
+    if matches!(target.as_ref(), Type::Record { .. }) && place {
         let actual = state.solver.substitution().apply(&argument.ty);
         let actual = expand_type_aliases(&actual, state.env, state.violations);
         if matches!(actual, Type::Record { .. }) {
@@ -342,8 +370,6 @@ fn shared_receiver_borrow_target<'a>(
     expected: &'a Type,
     state: &InferState<'_, '_>,
 ) -> Option<&'a Type> {
-    use super::super::super::immutable;
-
     let Type::Ref { target, mutable: false } = expected else {
         return None;
     };
@@ -354,14 +380,38 @@ fn shared_receiver_borrow_target<'a>(
         Type::Var(_) => return Some(target),
         _ => {}
     }
+    is_shareable(&actual, state).then_some(target)
+}
+
+// A `self` method can read a borrowed receiver when copying the reference cannot be observed.
+fn read_shared_receiver(
+    argument: &mut TypedExprDraft,
+    expected: &Type,
+    state: &mut InferState<'_, '_>,
+) {
+    let actual = state.solver.substitution().apply(&argument.ty);
+    let Type::Ref {
+        target,
+        mutable: false,
+    } = &actual
+    else {
+        return;
+    };
+    if !matches!(expected, Type::Ref { .. } | Type::Var(_)) && is_shareable(target, state) {
+        argument.ty = (**target).clone();
+    }
+}
+
+fn is_shareable(ty: &Type, state: &InferState<'_, '_>) -> bool {
+    use super::super::super::immutable;
+
     let proof = immutable::requirement_proof(
         state.env,
         state.context.where_trait_obligations,
         state.solver.substitution(),
     );
-    (proof(&immutable::identity(), &actual) == Some(true)
-        && proof(&immutable::shareable_identity(), &actual) == Some(true))
-        .then_some(target)
+    proof(&immutable::identity(), ty) == Some(true)
+        && proof(&immutable::shareable_identity(), ty) == Some(true)
 }
 
 // A `&string` parameter borrows an owned string for the duration of the call.
@@ -533,11 +583,12 @@ fn coerce_fixed_array_borrow(
 
 fn is_borrowable_fixed_array(ty: &Type) -> bool {
     matches!(ty, Type::FixedArray { element, .. }
-        if is_integer(element) || is_float64(element) || is_scalar_integer_array(element))
+        if is_array_scalar(element)
+            || matches!(element.as_ref(), Type::FixedArray { element, .. } if is_array_scalar(element)))
 }
 
-fn is_scalar_integer_array(ty: &Type) -> bool {
-    matches!(ty, Type::FixedArray { element, .. } if is_integer(element))
+fn is_array_scalar(ty: &Type) -> bool {
+    is_integer(ty) || is_float64(ty)
 }
 
 fn is_float64(ty: &Type) -> bool {

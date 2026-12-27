@@ -132,6 +132,60 @@ fn main() -> int {
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 #[test]
+fn llvm_aot_keeps_small_structs_out_of_the_heap() {
+    let source = r#"
+struct Point { x: float, y: float }
+struct Wide { values: [Point; 5] }
+fn step(a: Point, b: Point) -> Point {
+  let moved = a.{ x: a.x + b.x }
+  Point { x: moved.x, y: moved.y * b.y }
+}
+fn first(wide: Wide) -> Wide { wide }
+fn main() -> i64 {
+  let unit = Point { x: 1.0, y: 2.0 }
+  let point = step(unit, unit)
+  let wide = first(Wide { values: [unit, unit, unit, unit, point] })
+  if point.x == 2.0 && point.y == 4.0 && wide.values[4].y == 4.0 { 42 } else { 2 }
+}
+"#;
+    let directory = tempfile::tempdir().unwrap();
+    let artifacts = directory.path().join("artifacts");
+    let output = run(&[
+        "run",
+        "--engine",
+        "aot",
+        "--profile",
+        "debug",
+        "--keep-artifacts",
+        artifacts.to_str().unwrap(),
+        "-c",
+        source,
+    ]);
+    assert_eq!(
+        output.status.code(),
+        Some(42),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let ir = std::fs::read_to_string(artifacts.join("module.ll")).unwrap();
+    assert!(
+        ir.contains("%reml.struct.Point = type { double, double }"),
+        "{ir}"
+    );
+    let step = ir.split_once("define %reml.struct.Point @step(").unwrap().1;
+    let step = step.split_once("\n}").unwrap().0;
+    assert!(
+        !step
+            .lines()
+            .any(|line| line.contains("call ") && !line.contains("@llvm.dbg.")),
+        "{step}"
+    );
+    // 上限を超える `struct` は箱のまま渡す。
+    assert!(ir.contains("define ptr @first(ptr"), "{ir}");
+}
+
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+#[test]
 fn llvm_aot_checked_integer_arithmetic_preserves_signed_and_unsigned_results() {
     let source = r#"
 fn signed_remainder(a: i64, b: i64) -> i64 { a % b }
@@ -4599,6 +4653,33 @@ fn build_and_run_profiles_are_context_specific() {
 }
 
 #[test]
+#[ignore = "LLVM 19とwasm-ldが必要"]
+fn wasm_copies_long_arrays_without_a_c_library() {
+    for target in [
+        &["wasm32-unknown-unknown"][..],
+        &["wasm32-wasip2", "--entry", "command"],
+    ] {
+        let mut args = vec!["run", "--engine", "aot", "--target"];
+        args.extend(target);
+        args.extend([
+            "--code",
+            r#"
+fn build(k: int) -> int {
+  let a = [1; 200]
+  var b = a
+  b[3] = k
+  let z = [0; 100]
+  b[4] + b[3] + z[5]
+}
+fn main() -> int = build(41)
+"#,
+        ]);
+        let output = run(&args);
+        assert_eq!(output.status.code(), Some(42), "{target:?}: {output:?}");
+    }
+}
+
+#[test]
 #[ignore = "LLVM 19とRustのwasm32-unknown-unknownターゲットが必要"]
 fn wasm_observe_builds_event_through_a_function_value() {
     let output = run(&[
@@ -6281,6 +6362,99 @@ fn practical_trait_oracle_has_mir_aot_parity() {
     assert_eq!(witness_events[0], witness_events[1]);
 }
 
+/// 依存パッケージと利用側の両方が、Reml のソースで書いた標準モジュールを使う。
+#[test]
+fn dependency_and_consumer_can_both_use_linear_algebra() {
+    let repository = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .and_then(std::path::Path::parent)
+        .expect("repository root");
+    let frontend = repository
+        .join("compiler/frontend/target/debug")
+        .join(format!("reml_frontend{}", std::env::consts::EXE_SUFFIX));
+    let temp = tempfile::tempdir().expect("temporary package workspace");
+    let path = |name: &str| {
+        temp.path()
+            .join(name)
+            .to_str()
+            .expect("UTF-8 path")
+            .to_owned()
+    };
+    let identity = PackageIdentity {
+        name: "shapes".into(),
+        resolved_version: "1.0.0".into(),
+        source_identity: "registry:https://packages.reml.dev/index".into(),
+        checksum_sha256: "b".repeat(64),
+    };
+    std::fs::write(
+        path("identity.json"),
+        serde_json::to_vec(&identity).expect("serialize dependency identity"),
+    )
+    .expect("write dependency identity");
+    std::fs::write(
+        path("shapes.reml"),
+        "module shapes\nuse std.math.linear.vec3\npub fn height(k: float) -> float = (vec3(0, 3, 4) * k).length\n",
+    )
+    .expect("write dependency source");
+    let export = Command::new(&frontend)
+        .args(["--emit-trait-artifact", &path("traits.json")])
+        .args(["--emit-trait-code-artifact", &path("code.json")])
+        .args(["--package-identity", &path("identity.json")])
+        .arg(path("shapes.reml"))
+        .output()
+        .expect("export dependency artifact");
+    assert!(export.status.success(), "{export:?}");
+    let artifact = TraitEnvironmentArtifact::from_json(
+        &std::fs::read(path("traits.json")).expect("read dependency artifact"),
+    )
+    .expect("validate dependency artifact");
+    let lock = PackageResolutionLock {
+        schema: PACKAGE_RESOLUTION_LOCK_SCHEMA.into(),
+        root: PackageIdentity {
+            name: "consumer".into(),
+            resolved_version: "1.0.0".into(),
+            source_identity: "path:consumer".into(),
+            checksum_sha256: "c".repeat(64),
+        },
+        direct_dependencies: vec![ResolvedDependencyEdge {
+            import_alias: "Shapes".into(),
+            package_id: identity.canonical_id(),
+        }],
+        packages: vec![ResolvedPackageNode {
+            identity,
+            artifact_sha256: trait_artifact_sha256(&artifact).expect("hash dependency artifact"),
+            dependencies: vec![],
+            reexported_packages: vec![],
+        }],
+    };
+    std::fs::write(
+        path("lock.json"),
+        serde_json::to_vec(&lock).expect("serialize package lock"),
+    )
+    .expect("write package lock");
+    std::fs::write(
+        path("app.reml"),
+        "module app\nuse package(Shapes).shapes.height\nuse std.math.linear.vec3\nfn main() -> int { let _ = println(\"{height(2.0)} {vec3(1, 2, 2).length}\"); 0 }\n",
+    )
+    .expect("write consumer source");
+    for engine in ["mir", "aot"] {
+        let output = run(&[
+            "run",
+            "--engine",
+            engine,
+            "--trait-lock",
+            &path("lock.json"),
+            "--trait-artifact",
+            &path("traits.json"),
+            "--trait-code-artifact",
+            &path("code.json"),
+            &path("app.reml"),
+        ]);
+        assert_eq!(output.status.code(), Some(0), "{engine}: {output:?}");
+        assert_eq!(output.stdout, b"10 3\n", "{engine}: {output:?}");
+    }
+}
+
 #[test]
 fn public_cli_links_and_runs_dependency_impl_body_in_mir_and_aot() {
     let repository = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -7529,7 +7703,7 @@ use package(ServiceProfile).profile.service.lifecycle as Lifecycle
 use package(ServiceProfile).profile.service.supervisor as SupervisorApi
 
 fn profile_close(server: Server) -> Result<(), ServiceError> { Http.close(server) }
-fn profile_json<T: JsonEncode>(status: ResponseStatus, value: T) -> Result<Response, ServiceError> { Http.json(status, value) }
+fn profile_json<T>(status: ResponseStatus, value: T) -> Result<Response, ServiceError> { Http.json(status, value) }
 fn profile_listen(address: SocketAddress, options: ServerOptions) -> Result<Server, ServiceError> { Http.listen(address, options) }
 fn profile_read_body(request: &write Request, limit: uint) -> Result<bytes, ServiceError> { Http.read_body(request, limit) }
 fn profile_route(router: Router, method: HttpMethod, pattern: string, callback: (Request) -> Result<Response, ServiceError>) -> Result<Router, ServiceError> { Http.route(router, method, pattern, callback) }

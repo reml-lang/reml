@@ -11,6 +11,8 @@ extern "C" {
     fn dr_gpu_create(device: Raw) -> Raw;
     fn dr_gpu_begin(gpu: Raw, surface: Raw, draw: Raw, width: u32, height: u32, scale: f32) -> i32;
     fn dr_gpu_finish(gpu: Raw, present: bool) -> i32;
+    fn dr_gpu_read(gpu: Raw, width: u32, height: u32, rgba: *mut u8) -> bool;
+    fn dr_gpu_forget(gpu: Raw, ids: *const u64, count: u32);
     fn dr_gpu_drain(gpu: Raw, surface: Raw) -> i32;
     fn dr_gpu_abandon(gpu: Raw);
     fn dr_gpu_destroy(gpu: Raw, surface: Raw);
@@ -257,7 +259,7 @@ impl GpuDevice {
             draw,
             generation,
             size,
-            batch: Batch::default(),
+            batch: Batch::with_depth(),
         };
         driver.attach(window_id, &target)?;
         self.targets.insert(window_id, target);
@@ -312,6 +314,26 @@ impl GpuDevice {
         key: Generation,
         paint: impl FnOnce(&mut Canvas<'_>) -> Result<T, FrameError>,
     ) -> Result<Option<T>, FrameError> {
+        self.frame(key, paint, None)
+    }
+
+    /// 窓に出さずに描き、左上から行順の RGBA を返す。画面の試験に使う。
+    pub fn capture<T>(
+        &mut self,
+        key: Generation,
+        paint: impl FnOnce(&mut Canvas<'_>) -> Result<T, FrameError>,
+    ) -> Result<Vec<u8>, FrameError> {
+        let mut pixels = Vec::new();
+        self.frame(key, paint, Some(&mut pixels))?;
+        Ok(pixels)
+    }
+
+    fn frame<T>(
+        &mut self,
+        key: Generation,
+        paint: impl FnOnce(&mut Canvas<'_>) -> Result<T, FrameError>,
+        capture: Option<&mut Vec<u8>>,
+    ) -> Result<Option<T>, FrameError> {
         let driver = Self::driver(&mut self.driver)?;
         let t = self
             .targets
@@ -338,8 +360,17 @@ impl GpuDevice {
             )
         })?;
         let mut frame = Frame(Some(driver));
-        let result = t.batch.paint(t.draw, paint);
-        frame.finish(result.is_ok())?;
+        let present = capture.is_none();
+        let mut result = t.batch.paint(t.draw, paint);
+        if let (Some(pixels), Ok(_)) = (capture, &result) {
+            pixels.resize(width as usize * height as usize * 4, 0);
+            let gpu = frame.0.as_ref().unwrap().gpu;
+            // SAFETY: 描画の取得中に、寸法と同じ長さの領域へ同期して読む。
+            if !unsafe { dr_gpu_read(gpu, width, height, pixels.as_mut_ptr()) } {
+                result = Err(FrameError::Drawing);
+            }
+        }
+        frame.finish(present && result.is_ok())?;
         result.map(Some)
     }
 
@@ -363,14 +394,19 @@ impl GpuDevice {
     }
 
     pub fn detach(&mut self, key: Generation) -> Result<(), FrameError> {
-        self.target(key)?;
+        let meshes = self.target(key)?.batch.meshes.ids();
         let mut result = Ok(());
         if let Some(driver) = self.driver.as_mut() {
             if driver.surfaces.len() == 1 {
                 self.driver = None;
             } else {
                 if !driver.lost {
+                    driver.pending |= !meshes.is_empty();
                     driver.drain(key.window_id)?;
+                    if !meshes.is_empty() {
+                        // SAFETY: drain がこの窓のコンテキストを有効にした。
+                        unsafe { dr_gpu_forget(driver.gpu, meshes.as_ptr(), meshes.len() as u32) };
+                    }
                 }
                 let surface = driver.surfaces.remove(&key.window_id).unwrap();
                 // SAFETY: 提出完了または喪失後に一度だけ切り離す。

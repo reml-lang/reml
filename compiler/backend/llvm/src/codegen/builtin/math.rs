@@ -493,7 +493,7 @@ fn binary(
         return None;
     }
     let (operation, suffix, ret_ty) = binary_abi(kind, source_kind)?;
-    Some(emit_portable_math_runtime_call(
+    let result = emit_portable_math_runtime_call(
         &format!("reml_std_math_{operation}_{suffix}_v1"),
         &format!("math_{operation}"),
         args.iter()
@@ -502,7 +502,11 @@ fn binary(
         Vec::new(),
         ret_ty.into(),
         ssa,
-    ))
+    );
+    if kind == BuiltinCallKind::MathPow && suffix != "f64" && ssa.record_panic_checkpoint {
+        ssa.panic_checkpoint = Some(result.instrs.len());
+    }
+    Some(result)
 }
 
 fn sign(

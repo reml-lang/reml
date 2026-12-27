@@ -75,11 +75,41 @@ static void* int_map(const int64_t entries[][2], size_t len) {
     return map;
 }
 
+/* The stored length must agree with the entries through node splits, merges and replacements. */
+static void check_map_len(void) {
+    void* map = reml_std_collections_map_empty();
+    assert(reml_std_collections_map_len(NULL) == 0);
+    for (int64_t step = 0; step < 1200; step += 1) {
+        void* key = reml_box_i64((step * 7919) % 401);
+        void* next = step % 3 == 2 ? reml_map_remove(map, (uintptr_t)key, NULL)
+                                   : reml_std_collections_map_insert(map, key, key);
+        dec_ref(map);
+        dec_ref(key);
+        map = next;
+        int64_t entries = 0;
+        for (reml_map_entry_t* entry = reml_map_entries(map); entry != NULL; entry = entry->next) {
+            entries += 1;
+        }
+        assert(reml_std_collections_map_len(map) == entries);
+    }
+    assert(reml_std_collections_map_len(map) > 100);
+    for (int64_t key_value = 0; key_value < 401; key_value += 1) {
+        void* key = reml_box_i64(key_value);
+        void* next = reml_map_remove(map, (uintptr_t)key, NULL);
+        dec_ref(map);
+        dec_ref(key);
+        map = next;
+    }
+    assert(reml_std_collections_map_len(map) == 0);
+    dec_ref(map);
+}
+
 int main(void) {
 #ifdef DEBUG
     size_t allocations_before = reml_debug_get_alloc_count();
     size_t frees_before = reml_debug_get_free_count();
 #endif
+    check_map_len();
     const int64_t source_values[] = {10, 20, 30};
     void* list = int_list(source_values, 3);
     assert(reml_std_collections_list_len(list) == 3);

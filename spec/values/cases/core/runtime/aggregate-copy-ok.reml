@@ -1,0 +1,45 @@
+use std.collections.buffer as Buffer
+
+struct Vec2 { x: float, y: float }
+
+type Body = { at: Vec2, id: int }
+type Edge = [Vec2; 2]
+type Pair<T> = { first: T, second: T }
+
+fn vec(x: float, y: float) -> Vec2 = Vec2 { x: x, y: y }
+
+fn first<T>(values: &Buffer<T>) -> T where T: Copy = values[0]
+
+fn width(points: &Vec2[]) -> float {
+  var result = 0.0
+  for point in points { result += point.x }
+  result
+}
+
+// 借用したレコードから `Copy` のフィールドを取り出す。
+fn place(body: &Body) -> Vec2 = body.at
+
+fn main() -> int {
+  var points: Buffer<Vec2> = [vec(1.0, 2.0), vec(3.0, 4.0), *]
+  let old = points[0]
+  // 取り出した値は、元の場所を書き換えても変わらない。
+  points[0] = vec(old.x + 10.0, old.y)
+  let _ = println("{old.x} {points[0].x} {first(points).x}")
+
+  var total = 0.0
+  for point in points { total += point.x }
+  let _ = println("{total}")
+
+  let bodies: Buffer<Body> = [{ at: old, id: 7 }, *]
+  let body = bodies[0]
+  let _ = println("{body.id} {place(body).y} {place(body).y}")
+
+  let edges: Buffer<Edge> = [[old, points[1]], *]
+  let edge = edges[0]
+  let _ = println("{width(edge)} {edge[1].y}")
+
+  let pairs: Buffer<Pair<Vec2>> = [{ first: old, second: edge[1] }, *]
+  let pair = pairs[0]
+  let _ = println("{pair.second.x}")
+  0
+}

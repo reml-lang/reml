@@ -236,6 +236,7 @@ impl<'a> Body<'a> {
             | MirExprKind::FieldAccess { target: expr, .. }
             | MirExprKind::TupleAccess { target: expr, .. }
             | MirExprKind::ArrayLength { target: expr }
+            | MirExprKind::ArrayRepeat { value: expr, .. }
             | MirExprKind::Unsafe { body: expr }
             | MirExprKind::EffectBlock { body: expr } => self.visit(*expr, refs),
             MirExprKind::Index { target, index } => {

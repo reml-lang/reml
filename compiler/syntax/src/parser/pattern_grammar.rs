@@ -4,7 +4,8 @@ use super::{
     delimited_with_cut, pattern_literals, range_to_span, span_union, CutParserExt, Ident, Pattern,
     PatternKind, PatternRecordField, SlicePatternItem, TokenKind,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 #[derive(Clone)]
@@ -374,7 +375,11 @@ fn make_record_pattern(entries: Vec<RecordPatternEntry>, span: Range<usize>) -> 
     }
     Pattern {
         span: range_to_span(span),
-        kind: PatternKind::Record { fields, has_rest },
+        kind: PatternKind::Record {
+            fields,
+            has_rest,
+            nominal: None,
+        },
     }
 }
 

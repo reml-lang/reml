@@ -230,6 +230,7 @@ pub(super) const GUI_VALUES: &[&str] = &[
     "profile.gui.configure_game",
     "profile.gui.game_frame",
     "profile.gui.paint_image",
+    "profile.gui.paint_scene",
     "profile.gui.paint_text",
     "profile.gui.stop_game",
     "profile.gui.notify",
@@ -511,6 +512,35 @@ fn catalog(profile: Profile) -> StdlibContractV3 {
                 ),
                 record_type(
                     profile,
+                    "PaintMesh",
+                    fields(vec![
+                        ("vertices", floats()),
+                        (
+                            "indices",
+                            TypeExpr::named("List", vec![TypeExpr::primitive(PrimitiveType::Int)]),
+                        ),
+                        ("instances", floats()),
+                    ]),
+                ),
+                record_type(
+                    profile,
+                    "PaintScene",
+                    fields(vec![
+                        ("view", floats()),
+                        ("fov_y", TypeExpr::primitive(PrimitiveType::Float)),
+                        ("near", TypeExpr::primitive(PrimitiveType::Float)),
+                        ("far", TypeExpr::primitive(PrimitiveType::Float)),
+                        ("ambient", TypeExpr::primitive(PrimitiveType::Float)),
+                        ("background", TypeExpr::primitive(PrimitiveType::Int)),
+                        ("lights", floats()),
+                        (
+                            "meshes",
+                            TypeExpr::named("List", vec![TypeExpr::named("PaintMesh", Vec::new())]),
+                        ),
+                    ]),
+                ),
+                record_type(
+                    profile,
                     "PaintText",
                     fields(vec![
                         ("x", TypeExpr::primitive(PrimitiveType::Int)),
@@ -712,6 +742,7 @@ pub fn direct_symbol(path: &str) -> Option<&'static str> {
         "profile.gui.configure_game" => Some("reml_profile_gui_configure_game_v4"),
         "profile.gui.game_frame" => Some("reml_profile_gui_game_frame_v4"),
         "profile.gui.paint_image" => Some("reml_profile_gui_paint_image_v3"),
+        "profile.gui.paint_scene" => Some("reml_profile_gui_paint_scene_v4"),
         "profile.gui.paint_text" => Some("reml_profile_gui_paint_text_v3"),
         "profile.gui.stop_game" => Some("reml_profile_gui_stop_game_v3"),
         "profile.gui.fill" => Some("reml_profile_gui_fill_v3"),
@@ -1006,15 +1037,15 @@ fn signature(path: &str) -> Signature {
             vec!["gui"],
             vec![Ownership::Borrowed, Ownership::Borrowed, Ownership::Owned],
         ),
-        "profile.gui.paint_text" | "profile.gui.paint_image" => (
+        "profile.gui.paint_text" | "profile.gui.paint_image" | "profile.gui.paint_scene" => (
             vec![
                 parameter("canvas", named("Canvas")),
                 parameter(
                     "item",
-                    named(if path == "profile.gui.paint_text" {
-                        "PaintText"
-                    } else {
-                        "PaintImage"
+                    named(match path {
+                        "profile.gui.paint_text" => "PaintText",
+                        "profile.gui.paint_image" => "PaintImage",
+                        _ => "PaintScene",
                     }),
                 ),
             ],
@@ -1186,6 +1217,10 @@ fn wayland_availability(path: &str) -> TargetAvailability {
         "profile.gui.tree" | "profile.gui.layer" | "profile.gui.compose" => (
             Availability::Supported,
             "libraries/packages/reml-gui/gui.reml",
+        ),
+        "profile.gui.paint_scene" => (
+            Availability::Supported,
+            "libraries/packages/reml-3d/scene3d.reml",
         ),
         "profile.gui.configure_game" | "profile.gui.game_frame" => (
             Availability::Supported,
@@ -1580,6 +1615,10 @@ fn fields(entries: Vec<(&str, TypeExpr)>) -> Vec<RecordField> {
         .collect()
 }
 
+fn floats() -> TypeExpr {
+    TypeExpr::named("List", vec![TypeExpr::primitive(PrimitiveType::Float)])
+}
+
 fn text() -> TypeExpr {
     TypeExpr::named("Str", Vec::new())
 }
@@ -1801,7 +1840,7 @@ mod tests {
                 wayland_availability(path).availability.status == Availability::Supported
             })
             .count();
-        assert_eq!(supported, 24);
+        assert_eq!(supported, 25);
         assert_eq!(
             wayland_availability("profile.gui.unknown")
                 .availability
@@ -1817,7 +1856,7 @@ mod tests {
     }
 
     #[test]
-    fn gpu_gui_media_artifact_defines_40_types_55_constructors_and_41_values() {
+    fn gpu_gui_media_artifact_defines_42_types_55_constructors_and_42_values() {
         let gpu = gpu_contract();
         let gui = gui_contract();
         let media = media_contract();
@@ -1825,7 +1864,7 @@ mod tests {
         super::super::validate_contract_v3(&gui).expect("GUI profile contract valid");
         super::super::validate_contract_v3(&media).expect("media profile contract valid");
         assert_eq!(gpu.execution.len(), 10);
-        assert_eq!(gui.execution.len(), 27);
+        assert_eq!(gui.execution.len(), 28);
         assert_eq!(media.execution.len(), 4);
         assert_eq!(
             [gpu.clone(), gui.clone(), media.clone()]
@@ -1833,7 +1872,7 @@ mod tests {
                 .flat_map(|contract| contract.surfaces)
                 .filter(|surface| surface.category == StdlibCategory::Type)
                 .count(),
-            40
+            42
         );
         assert_eq!(
             [gpu, gui, media]

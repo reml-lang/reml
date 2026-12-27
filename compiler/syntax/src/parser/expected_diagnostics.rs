@@ -11,7 +11,8 @@ use crate::diagnostic::{
 use crate::error::Recoverability;
 use crate::span::Span;
 use crate::token::TokenKind;
-use chumsky::error::{Simple, SimpleReason};
+use crate::parser::parse_error::Simple;
+use chumsky::error::SimpleReason;
 impl FormattedSimpleError {
     /// Merges the summary and message.
     pub(super) fn absorb(&mut self, other: FormattedSimpleError) {
@@ -106,7 +107,7 @@ pub(super) fn build_expected_summary(err: &Simple<TokenKind>) -> ExpectedTokensS
             let trimmed = text.trim();
             (!trimmed.is_empty()).then(|| trimmed.to_string())
         });
-    let expectations: Vec<Option<TokenKind>> = err.expected().cloned().collect();
+    let expectations: Vec<Option<TokenKind>> = err.expected().collect();
     let is_expr_context = is_expression_recover_context(&expectations);
 
     record_expected_alternatives(&mut collector, &label, &expectations, is_expr_context);

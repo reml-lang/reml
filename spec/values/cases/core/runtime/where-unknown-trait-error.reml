@@ -1,0 +1,4 @@
+// 呼び出していなくても、存在しないトレイトの制約は宣言で拒否する。
+fn show<T>(value: T) -> int where T: Missing = 1
+
+fn main() -> int = 0

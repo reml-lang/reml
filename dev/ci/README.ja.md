@@ -37,6 +37,7 @@ bash dev/ci/check-local.sh --help
 | プラグイン | ripgrep と Python 3 を用意し、`bash dev/ci/check-phase4-plugin-exit.sh` |
 | 非同期処理 | `bash tests/e2e/verify_async_regression_matrix.sh`。全件は先頭に `REML_E2E_MATRIX=full REML_E2E_MATRIX_RUNTIME=both` を付ける |
 | [ネイティブライブラリ](../../libraries/native/tests/README.md) | `cargo xtask native-sources check` の後、対象 OS の描画・入力・支援技術の試験を選ぶ |
+| AOT の実行ファイルの大きさ（macOS） | `cargo build --locked --release --manifest-path runtime/Cargo.toml --lib` の後に `python3 dev/ci/verify-executable-size.py` |
 | C ABI | `bash dev/examples/run_examples.sh --suite native`、`bash tests/e2e/run_ffi_attribute_e2e.sh` |
 | [方式比較と配布](../xtask/README.ja.md) | `cargo xtask test tests/parity`、`cargo xtask distribution check`。JIT を含めるときは `REML_PARITY_JIT=1` |
 | [MLIR](../xtask/mlir/README.md) | `cargo xtask mlir-compare smoke <新規ディレクトリ>`。全例と再判定はリンク先を参照 |

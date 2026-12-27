@@ -67,6 +67,13 @@
     },
     {
       "kind": "custom_scheme",
+      "id": "std-collections-table-get-v2",
+      "family": "collections",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
       "id": "std-collections-table-iter-v2",
       "family": "collections",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs",

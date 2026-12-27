@@ -24,7 +24,11 @@ fn main() -> int {
   | Err(_) -> 1
   | Ok(_) -> {
       let redirected = std.system.process.stdio(
-        std.system.process.command(std.path.from_string("/usr/bin/true")),
+        // terminate は終了済みの子を拒否するので、止めるまで動き続ける子を使う。
+        std.system.process.args(
+          std.system.process.command(std.path.from_string("/bin/sleep")),
+          std.collections.list.to_iter(["30"]),
+        ),
         stdio_options(),
       )
       match std.system.process.spawn(redirected) with

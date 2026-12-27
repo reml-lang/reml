@@ -5,6 +5,7 @@ use std::collections::{hash_map, BTreeMap, BTreeSet, HashMap};
 use std::rc::Rc;
 
 use crate::span::Span;
+use crate::typeck::driver::operator_traits::{bound_result, is_operator_trait};
 use crate::typeck::traits::model::{TraitIdentity, TraitObligationKey};
 use crate::typeck::{ConstraintSolver, Type, TypeVariable};
 
@@ -25,6 +26,8 @@ pub(crate) struct TraitImplEntry {
     pub(crate) head_arguments: Vec<Type>,
     pub(crate) generic_parameters: Vec<(String, TypeVariable)>,
     pub(crate) requirements: Vec<TraitRequirement>,
+    /// `requirements` の先頭にある、メソッドが辞書を受け取る `where` の制約の数。
+    pub(crate) dictionary_bounds: usize,
     pub(crate) associated_types: BTreeMap<String, Type>,
 }
 
@@ -231,6 +234,17 @@ pub(crate) struct TraitSolverTelemetry {
     pub(crate) module_fuel: usize,
 }
 
+/// 呼び出し側の `where` が満たす、入れ子の制約の証明。
+pub(crate) const ASSUMED_IMPL: &str = "where";
+
+/// 呼び出し側の `where` の制約。
+#[derive(Debug, Clone)]
+pub(crate) struct AssumedBound {
+    pub(crate) trait_identity: TraitIdentity,
+    pub(crate) target: Type,
+    pub(crate) arguments: Vec<Type>,
+}
+
 pub(crate) type BuiltinGoal<'a> = dyn Fn(&TraitIdentity, &Type) -> Option<bool> + 'a;
 
 struct TraitSolverState<'a> {
@@ -243,6 +257,7 @@ struct TraitSolverState<'a> {
     max_depth: usize,
     cache_hits: usize,
     prove_builtin: &'a BuiltinGoal<'a>,
+    assumptions: &'a [AssumedBound],
     builtin_checks: usize,
 }
 
@@ -291,6 +306,25 @@ pub(crate) fn resolve_typed_requirement_entries<'a>(
     trait_impl_index: &'a TraitImplIndex,
     prove_builtin: &BuiltinGoal<'_>,
 ) -> TraitSolveOutcome<'a> {
+    resolve_typed_requirement_entries_in(
+        trait_identity,
+        target,
+        arguments,
+        trait_impl_index,
+        prove_builtin,
+        &[],
+    )
+}
+
+/// `resolve_typed_requirement_entries` と同じ証明を、呼び出し側の制約も使って行う。
+pub(crate) fn resolve_typed_requirement_entries_in<'a>(
+    trait_identity: &TraitIdentity,
+    target: &Type,
+    arguments: Option<&[Type]>,
+    trait_impl_index: &'a TraitImplIndex,
+    prove_builtin: &BuiltinGoal<'_>,
+    assumptions: &[AssumedBound],
+) -> TraitSolveOutcome<'a> {
     resolve_typed_requirement_entries_with_limits(
         trait_identity,
         target,
@@ -298,6 +332,7 @@ pub(crate) fn resolve_typed_requirement_entries<'a>(
         trait_impl_index,
         TraitSolverLimits::default(),
         prove_builtin,
+        assumptions,
     )
 }
 
@@ -308,6 +343,7 @@ fn resolve_typed_requirement_entries_with_limits<'a>(
     trait_impl_index: &'a TraitImplIndex,
     limits: TraitSolverLimits,
     prove_builtin: &BuiltinGoal<'_>,
+    assumptions: &[AssumedBound],
 ) -> TraitSolveOutcome<'a> {
     let mut state = TraitSolverState {
         goals: 0,
@@ -319,6 +355,7 @@ fn resolve_typed_requirement_entries_with_limits<'a>(
         max_depth: 0,
         cache_hits: 0,
         prove_builtin,
+        assumptions,
         builtin_checks: 0,
     };
     let candidates = resolve_typed_goal(
@@ -517,8 +554,35 @@ fn resolve_typed_goal<'a>(
                 .map(|argument| solver.substitution().apply(argument))
                 .collect::<Vec<_>>();
             if !nested_target.free_type_variables().is_empty() {
-                requirements_satisfied = false;
-                break;
+                let assumed = state.assumptions.iter().any(|bound| {
+                    bound.trait_identity == requirement.trait_identity
+                        && solver.substitution().apply(&bound.target) == nested_target
+                        && bound.arguments.len() == nested_arguments.len()
+                        && bound
+                            .arguments
+                            .iter()
+                            .zip(&nested_arguments)
+                            .all(|(bound, goal)| solver.substitution().apply(bound) == *goal)
+                });
+                if assumed {
+                    // 呼び出し側の制約に依存する証明は、共有しない。
+                    state.builtin_checks += 1;
+                    nested_proofs.push(TraitProof {
+                        trait_identity: requirement.trait_identity.clone(),
+                        impl_id: ASSUMED_IMPL.into(),
+                        self_type: nested_target.label(),
+                        explicit_arguments: nested_arguments.iter().map(Type::label).collect(),
+                        substitution: Vec::new(),
+                        nested: Vec::new(),
+                        associated_types: BTreeMap::new(),
+                    });
+                    continue;
+                }
+                // 型変数を中に含む型は、その実装の制約をさらに調べる。
+                if state.assumptions.is_empty() || matches!(nested_target, Type::Var(_)) {
+                    requirements_satisfied = false;
+                    break;
+                }
             }
             let nested = resolve_typed_goal(
                 &requirement.trait_identity,
@@ -530,6 +594,14 @@ fn resolve_typed_goal<'a>(
                 Some(&current),
             );
             if nested.len() != 1 {
+                requirements_satisfied = false;
+                break;
+            }
+            // 演算子の制約は、結果が制約の定める型になる実装だけが満たす。
+            let output = solver
+                .substitution()
+                .apply(bound_result(&requirement.target_ty, &requirement.arguments));
+            if operator_output_differs(&nested[0].proof, &output) {
                 requirements_satisfied = false;
                 break;
             }
@@ -587,6 +659,10 @@ fn resolve_typed_goal<'a>(
         );
     }
     resolved
+}
+
+fn operator_output_differs(proof: &TraitProof, output: &Type) -> bool {
+    is_operator_trait(&proof.trait_identity) && proof.associated_types.get("Output") != Some(output)
 }
 
 fn ancestor_chain_contains(
@@ -865,6 +941,7 @@ mod tests {
             generic_parameters: Vec::new(),
             associated_types: Default::default(),
             requirements: Vec::new(),
+            dictionary_bounds: 0,
         }
     }
 
@@ -878,6 +955,7 @@ mod tests {
             generic_parameters: vec![("$g0".to_string(), variable)],
             associated_types: Default::default(),
             requirements: Vec::new(),
+            dictionary_bounds: 0,
         }
     }
 
@@ -895,6 +973,7 @@ mod tests {
             generic_parameters: Vec::new(),
             associated_types: Default::default(),
             requirements: Vec::new(),
+            dictionary_bounds: 0,
         }
     }
 
@@ -943,6 +1022,7 @@ mod tests {
                 ..TraitSolverLimits::default()
             },
             NO_BUILTIN,
+            &[],
         );
         assert!(candidate
             .failures
@@ -960,6 +1040,7 @@ mod tests {
                 ..TraitSolverLimits::default()
             },
             NO_BUILTIN,
+            &[],
         );
         assert!(goal
             .failures
@@ -977,6 +1058,7 @@ mod tests {
                 ..TraitSolverLimits::default()
             },
             NO_BUILTIN,
+            &[],
         );
         assert!(fuel
             .failures

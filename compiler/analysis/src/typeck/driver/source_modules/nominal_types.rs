@@ -5,7 +5,8 @@ use super::super::{
     rewrite_declaration_types_with_lengths,
 };
 use super::{
-    mir, source_type_decl_name, visible_type_reexports, SourceModuleInput, SourcePackageImports,
+    embedded, mir, source_type_decl_name, visible_type_reexports, SourceModuleInput,
+    SourcePackageImports,
     SourceReexports, TypeEnv, TypecheckReport,
 };
 use crate::parser::ast::{
@@ -38,7 +39,20 @@ impl SourceTypeDeclarations {
     ) -> Self {
         let visible: Vec<_> = modules
             .iter()
-            .map(|source| visible_type_reexports(source, reexports))
+            .enumerate()
+            .map(|(index, source)| {
+                let mut names = visible_type_reexports(source, reexports);
+                // 依存が再公開した標準の型は、この集合に加えた内蔵モジュールの宣言を指す。
+                if let Some(imports) = dependencies.get(index) {
+                    names.extend(
+                        imports
+                            .items
+                            .surface_type_aliases()
+                            .filter(|(_, origin)| embedded::owns(origin)),
+                    );
+                }
+                names
+            })
             .collect();
         let mut declarations = Vec::new();
         let mut named_lengths = Vec::new();

@@ -8,7 +8,6 @@ authoring-collections-ref-get-unique-invalid	1	1	rejected by the type checker
 authoring-db-migration-types-aot-smoke	execution.mir.operation_unsupported	0
 authoring-encode-hex-json-smoke	execution.mir.operation_unsupported	0
 authoring-encode-json-stream-smoke	execution.mir.operation_unsupported	0
-authoring-encode-json-stringify-smoke	execution.mir.operation_unsupported	0
 authoring-errors-availability-smoke	execution.mir.operation_unsupported	0
 authoring-errors-diagnostic-builder-smoke	execution.mir.operation_unsupported	0
 authoring-errors-guards-and-setters-smoke	execution.mir.operation_unsupported	0
@@ -94,10 +93,6 @@ p50-io-filesystem-path-portable-std-multi-layer-gap-002-read-stdin-wasm-smoke	ex
 p50-io-filesystem-path-portable-std-multi-layer-gap-003-aot-smoke	execution.mir.operation_unresolved	0
 p50-io-portable-std-test-only-001-aot-smoke	execution.mir.operation_unsupported	0
 p50-io-portable-std-test-only-002-aot-smoke	execution.mir.operation_unsupported	0
-p50-math-portable-first-aot-smoke	execution.mir.operation_unsupported	0
-p50-math-portable-second-aot-smoke	execution.mir.operation_unsupported	0
-p50-math-portable-test-first-aot-smoke	execution.mir.operation_unsupported	0
-p50-math-portable-third-aot-smoke	execution.mir.operation_unsupported	0
 p50-net-portable-second-aot-smoke	execution.mir.operation_unsupported	0
 p50-net-portable-test-first-aot-smoke	execution.mir.operation_unsupported	0
 p50-observability-portable-first-aot-smoke	execution.mir.operation_unsupported	0
@@ -128,8 +123,8 @@ std-canonical-encode-schema-apply-set-required-smoke	execution.mir.operation_uns
 std-canonical-encode-schema-diff-changed-projection-smoke	execution.mir.operation_unsupported	0
 std-canonical-encode-schema-diff-smoke	execution.mir.operation_unsupported	0
 std-canonical-encode-schema-plan-smoke	execution.mir.operation_unsupported	0
+std-canonical-log-stored-diagnostic-smoke	execution.mir.operation_unsupported	0
 std-canonical-math-lifecycle-smoke	execution.mir.operation_unsupported	0
-std-canonical-math-rolling-average-smoke	execution.mir.operation_unsupported	0
 std-canonical-platform-mac-foundation-nsstring-smoke	execution.mir.operation_unsupported	0
 std-canonical-platform-posix-process-kill-smoke	execution.mir.operation_unsupported	0
 std-canonical-platform-posix-process-spawn-smoke	execution.mir.operation_unsupported	0

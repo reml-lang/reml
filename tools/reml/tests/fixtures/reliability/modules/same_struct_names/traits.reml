@@ -1,0 +1,3 @@
+module traits
+pub trait Tagged { fn tag(self) -> float; }
+pub fn tag_of<T>(value: T) -> float where T: Tagged = value.tag()

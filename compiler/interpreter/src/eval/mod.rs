@@ -6,7 +6,7 @@ use reml_api_ids::{ASSERTION_MISMATCH, ASSERTION_MISMATCH_KEY};
 use reml_mir::MirLoopAction;
 
 mod iteration;
-mod named_operations;
+pub(crate) mod named_operations;
 mod resource;
 pub(crate) mod scheduler;
 pub(crate) mod scoped_io;
@@ -445,6 +445,13 @@ fn error_callback_path(id: StdApiId) -> Option<&'static str> {
         MAP_ERROR => Some("std.errors.result.map_error"),
         _ => None,
     }
+}
+
+fn collection_update_path(id: StdApiId) -> Option<&'static str> {
+    use reml_contracts::stdlib::v3::{MAP_UPDATE, TABLE_UPDATE};
+    [MAP_UPDATE, TABLE_UPDATE]
+        .into_iter()
+        .find(|path| id == StdApiId::from_canonical_path(path))
 }
 
 fn plan_builder_value(id: u64) -> MirValue {
@@ -1609,6 +1616,22 @@ impl<'a> Machine<'a> {
                         machine.allocate(value).map(Flow::Continue)
                     },
                 )
+            }
+            MirWireExprKind::ArrayRepeat { value, length } => {
+                let length = *length;
+                let value = self.eval_expr(function_index, *value);
+                self.after_value(value, move |machine, value| {
+                    // 予算を超える長さでは、要素を並べる前に止める。
+                    let bytes = value.estimated_bytes().saturating_mul(length);
+                    resource::charge_allocation(
+                        &mut machine.usage,
+                        machine.options.budget.max_allocation_bytes,
+                        bytes,
+                    )?;
+                    let length = usize::try_from(length)
+                        .map_err(|_| machine.budget_error("allocation_overflow"))?;
+                    Ok(Flow::Continue(MirValue::Array(vec![value; length])))
+                })
             }
             MirWireExprKind::Literal { value } => {
                 let mut value = self.eval_literal_value(function_index, expr, value)?;
@@ -3427,6 +3450,13 @@ impl<'a> Machine<'a> {
                 return Ok(flow);
             }
         }
+        if let Some(result) = callee_expr
+            .std_api_id
+            .and_then(collection_update_path)
+            .and_then(|name| self.call_collection_update(function, expr, name, &argument_values))
+        {
+            return result;
+        }
         let resolved_operation =
             callee_expr.std_api_id.is_some() || callee_expr.runtime_call_id.is_some();
         if resolved_operation {
@@ -3636,6 +3666,11 @@ impl<'a> Machine<'a> {
                     {
                         return Ok(flow);
                     }
+                }
+                if let Some(result) =
+                    self.call_collection_update(function, expr, name, &argument_values)
+                {
+                    return result;
                 }
                 if is_registered_std_operation(name) {
                     return self

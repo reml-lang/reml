@@ -179,12 +179,6 @@ fn check_roots<'a>(module: &'a typed::TypedModule, checker: &mut Checker<'a>) {
                 .iter()
                 .map(|p| (p.params.as_slice(), &p.body)),
         )
-        .chain(
-            module
-                .actor_specs
-                .iter()
-                .map(|a| (a.params.as_slice(), &a.body)),
-        )
         .chain(module.tests.iter().map(|test| ([].as_slice(), &test.body)))
         .chain(
             module

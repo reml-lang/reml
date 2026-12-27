@@ -52,7 +52,7 @@ pub fn serve_at(address: string, router: Router, max_requests: uint, drain_timeo
 pub fn ResponseStatus.from_int(status: int) -> Result<ResponseStatus, ServiceError>
 pub fn text(status: ResponseStatus, value: string) -> Response
 pub fn html(status: ResponseStatus, value: string) -> Response
-pub fn json<T: JsonEncode>(status: ResponseStatus, value: T)
+pub fn json<T>(status: ResponseStatus, value: T)
   -> Result<Response, ServiceError>
 pub fn redirect(status: ResponseStatus, location: string) -> Result<Response, ServiceError>
 pub fn input_error(error: InputError) -> Response
@@ -79,7 +79,7 @@ pub fn input_error(error: InputError) -> Response
 | --- | --- |
 | `SocketAddress` | [`std.net.addr`](../../../libraries/std/net/reference.md#51-stdnetaddr-と-stdnetnaming)のaddressとport |
 | `Request`、`Response`、`HttpMethod` | [`std.net.http`](../../../libraries/std/net/reference.md#6-stdnethttp)のrequest・response・method |
-| `Json`、`JsonEncode` | [`std.encode` の JSON 契約](../../../libraries/std/encode/reference.md#ポータブル-codec)の値と trait |
+| `Json` | [`std.encode` の JSON 契約](../../../libraries/std/encode/reference.md#ポータブル-codec)の値 |
 | `bytes`、`string` | [言語の基本型](../../../spec/values/values-and-types.md#a1-プリミティブ基本型) |
 
 これらの型 identity を再利用し、profile 固有の同名型を複製してはならない。文字列の正準名は `string` とする。

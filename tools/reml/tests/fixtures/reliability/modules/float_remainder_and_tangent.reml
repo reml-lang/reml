@@ -1,0 +1,36 @@
+use std.math as Math
+
+struct Turn { angle: float, step: f32 }
+
+impl Turn {
+  prop wrapped: float = self.angle % 360.0
+  fn phase(&self) -> f32 { self.step % (0.75 as f32) }
+}
+
+const HALF: float = 5.5 % 2.0
+
+fn wrap(value: float, size: float) -> float = ((value % size) + size) % size
+fn narrow(left: f32, right: f32) -> f32 = left % right
+fn branch(first: bool, value: float) -> float = value % (if first { 2.0 } else { 0.75 })
+fn accumulate() -> float {
+  var total = 10.75
+  total %= 4.0
+  total
+}
+
+fn main() -> int {
+  let turn = Turn { angle: 725.5, step: 2.0 }
+  let _ = println("{HALF} {7.5 % 2.0} {-7.5 % 2.0} {7.5 % -2.0} {wrap(-1.0, 4.0)}")
+  let _ = println("{turn.wrapped} {turn.phase()} {narrow(5.5, 2.0)} {branch(true, 5.5)} {branch(false, 2.0)} {accumulate()}")
+  // 剰余が 0 になるときは被除数の符号を保ち、0 と無限大の扱いは IEEE 754 に従う。
+  let zero = 0.0
+  let infinite = 1.0 / zero
+  let undefined = 1.0 % zero
+  let endless = infinite % 2.0
+  let _ = println("{1.0 / (-6.0 % 3.0) < 0.0} {undefined == undefined} {endless == endless} {5.5 % infinite}")
+  let slope = Math.tan(0.5)
+  let _ = println("{Math.tan(0.0)} {Math.abs(slope - Math.sin(0.5) / Math.cos(0.5)) < 0.000000001} {1.0 / Math.tan(-0.0) < 0.0}")
+  let undefined_slope = Math.tan(infinite)
+  let _ = println("{undefined_slope == undefined_slope}")
+  0
+}

@@ -1,0 +1,19 @@
+use std.concurrency.task as Task
+struct V { x: float, y: float }
+fn show(v: V) -> string = "<{v.x},{v.y}>"
+fn work(v: V, n: int) -> V {
+  let a = spawn async { V { x: v.x + (n as float), y: v.y } }
+  let b = spawn async { v.{ y: 0 } }
+  match (join a, join b) with
+  | (Ok(p), Ok(q)) -> V { x: p.x + q.x, y: p.y + q.y }
+  | _ -> v
+}
+fn main() -> int {
+  let v = V { x: 3, y: 4 }
+  let _ = println(show(work(v, 2)))
+  let r = Task.with_task_scope(|scope| Ok(v))
+  match r with
+  | Ok(w) -> { let _ = println(show(w)) }
+  | Err(_) -> ()
+  0
+}

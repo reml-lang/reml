@@ -64,8 +64,10 @@ pub(super) fn resolve(
         match super::call::inherent_receiver_symbol(env, &ty, &item.name) {
             Ok(Some(name)) if env.is_inherent_item(&name) => {
                 let suffix = format!("__{}", item.name);
+                // 別のモジュールの型は `module.impl__Type__item` と登録される。
                 let owner = name
-                    .strip_prefix("impl__")?
+                    .split_once("impl__")?
+                    .1
                     .strip_suffix(&suffix)?
                     .to_owned();
                 return Some(ResolvedSelection {
@@ -144,7 +146,7 @@ pub(super) fn infer_offset_call(
             state,
         ));
     };
-    let binding = type_from_annotation(argument, None, state.env, state.violations)
+    let binding = type_from_annotation(argument, state.context.type_generics, state.env, state.violations)
         .and_then(|ty| super::super::c_struct_binding(&ty, state.env));
     let Some(binding) = binding else {
         return Some(error(

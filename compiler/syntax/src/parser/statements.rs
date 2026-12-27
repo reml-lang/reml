@@ -5,7 +5,8 @@ use super::{
     build_let_decl_parser, build_var_decl_parser, range_to_span, CutParserExt, Decl, Expr, Ident,
     Param, Pattern, Stmt, StmtKind, TokenKind, TypeAnnot,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 fn build_decl_statement<L, V>(

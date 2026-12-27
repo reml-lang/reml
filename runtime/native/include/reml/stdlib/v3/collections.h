@@ -166,12 +166,16 @@ void* reml_std_collections_map_get(void* map, void* key);
 void* reml_std_collections_map_insert(void* map, void* key, void* value);
 #define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_MAP_KEYS_0 "reml_std_collections_map_keys"
 void* reml_std_collections_map_keys(void* map);
+#define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_MAP_LEN_0 "reml_std_collections_map_len"
+int64_t reml_std_collections_map_len(void* map);
 #define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_MAP_MERGE_0 "reml_std_collections_map_merge"
 void* reml_std_collections_map_merge(void* base, void* delta, void* resolve);
 #define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_MAP_REMOVE_0 "reml_std_collections_map_remove"
 void* reml_std_collections_map_remove(void* map, void* key);
 #define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_MAP_TO_LIST_0 "reml_std_collections_map_to_list"
 void* reml_std_collections_map_to_list(void* input);
+#define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_MAP_UPDATE_0 "reml_std_collections_map_update"
+void* reml_std_collections_map_update(void* map, void* key, void* f);
 #define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_MAP_VALUES_0 "reml_std_collections_map_values"
 void* reml_std_collections_map_values(void* map);
 #define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_QUEUE_LEN_0 "reml_queue_len_checked_v1"
@@ -222,12 +226,18 @@ void* reml_slot_new_checked_v1(void* value);
 void reml_slot_set_checked_v1(void* handle, void* value);
 #define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_SLOT_SHARE_0 "reml_slot_share_checked_v1"
 void* reml_slot_share_checked_v1(void* handle);
+#define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_CONTAINS_KEY_0 "reml_table_contains_key_checked_v2"
+bool reml_table_contains_key_checked_v2(void* table, void* key);
 #define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_FREEZE_0 "reml_table_freeze_checked_v2"
 void* reml_table_freeze_checked_v2(void* input);
+#define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_GET_0 "reml_table_get_checked_v2"
+void* reml_table_get_checked_v2(void* table, void* key);
 #define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_INSERT_0 "reml_table_insert_checked_v2"
 void reml_table_insert_checked_v2(void* table, void* key, void* value);
 #define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_ITER_0 "reml_table_iter_checked_v2"
 void* reml_table_iter_checked_v2(void* input);
+#define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_LEN_0 "reml_table_len_checked_v2"
+int64_t reml_table_len_checked_v2(void* table);
 #define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_LOAD_CSV_0 "reml_std_collections_table_load_csv_v2"
 void* reml_std_collections_table_load_csv_v2(void* input);
 #define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_LOAD_CSV_WITH_HEADER_0 "reml_std_collections_table_load_csv_with_header_v2"
@@ -238,5 +248,7 @@ void* reml_table_new_checked_v2(void);
 void* reml_table_remove_checked_v2(void* table, void* key);
 #define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_SHARE_0 "reml_table_share_checked_v2"
 void* reml_table_share_checked_v2(void* table);
+#define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_UPDATE_0 "reml_table_update_checked_v2"
+void reml_table_update_checked_v2(void* table, void* key, void* f);
 
 #endif /* REML_STDLIB_V3_COLLECTIONS_H */

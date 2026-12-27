@@ -1,7 +1,6 @@
 //! Monomorphizes ordinary generic functions that use owned types based on their resolved calls.
 
 use super::*;
-use crate::integration::parse_reml_value_type;
 use reml_mir::rewrite_type_identifiers;
 use std::collections::VecDeque;
 
@@ -275,13 +274,16 @@ pub(super) struct InstanceAbi {
 #[derive(Debug, Default)]
 pub(super) struct GenericInstances {
     return_type_tokens: HashMap<String, String>,
+    /// トレイトの実装の関数が返す型。
+    implementation_results: HashMap<String, String>,
     templates: HashMap<String, MirFunction>,
     ordering_templates: HashSet<String>,
     instances: HashMap<(String, Vec<String>), InstanceAbi>,
     names: HashSet<String>,
     internal_symbols: HashSet<String>,
-    pending: VecDeque<(MirFunction, Vec<String>)>,
-    ancestry: Vec<String>,
+    pending: VecDeque<(MirFunction, Vec<(String, usize)>)>,
+    /// 生成中の関数を呼び出した側の、関数名と型引数の長さ。
+    ancestry: Vec<(String, usize)>,
     next_name: usize,
 }
 
@@ -291,6 +293,14 @@ impl GenericInstances {
             .extend(functions.iter().filter_map(|function| {
                 let token = function.return_type_token.as_ref()?;
                 (!function.generic_layout_params.is_empty())
+                    .then(|| (function.name.clone(), token.clone()))
+            }));
+        self.implementation_results
+            .extend(functions.iter().filter_map(|function| {
+                let token = function.return_type_token.as_ref()?;
+                function
+                    .name
+                    .contains("impl__")
                     .then(|| (function.name.clone(), token.clone()))
             }));
         self.templates.extend(
@@ -403,6 +413,7 @@ impl GenericInstances {
         if !bindings.values().any(|ty| is_owned_instance_type(ty, ssa))
             && !self.ordering_templates.contains(name)
             && !needs_logging_witness(template)
+            && !has_operator_dictionary(template)
             && !template.param_names.iter().any(|name| {
                 name.as_deref()
                     .is_some_and(crate::integration::is_collector_dictionary_parameter)
@@ -421,7 +432,13 @@ impl GenericInstances {
         if let Some(instance) = self.instances.get(&key) {
             return Some(instance.clone());
         }
-        if self.ancestry.iter().any(|ancestor| ancestor == name) {
+        // 型引数が短くなる再帰は必ず終わる。条件付きの実装は、入れ子の型をたどるたびに短くなる。
+        let size = bindings.values().map(String::len).sum::<usize>();
+        if self
+            .ancestry
+            .iter()
+            .any(|(ancestor, ancestor_size)| ancestor == name && *ancestor_size <= size)
+        {
             ssa.record_recovery_error(
                 "backend.generic_layout.polymorphic_recursion",
                 "同じ具体型への再帰呼び出し",
@@ -447,14 +464,20 @@ impl GenericInstances {
         function.params = function
             .param_type_tokens
             .iter()
-            .map(|ty| parse_reml_value_type(ty))
+            .map(|ty| ssa.type_mapping.value_type(ty))
             .collect();
-        let return_type = parse_reml_value_type(result);
+        let return_type = ssa.type_mapping.value_type(result);
         let llvm_return_type = ssa.type_mapping.layout_of(&return_type).description;
         function.ret = Some(return_type);
         for expr in &mut function.exprs {
             specialize_expr(expr, &replace);
         }
+        select_dictionary_arms(
+            &mut function.exprs,
+            bindings.values(),
+            &self.implementation_results,
+            &ssa.type_mapping,
+        );
         for types in function.callable_layout_types.values_mut() {
             for ty in types {
                 *ty = replace(ty);
@@ -481,10 +504,189 @@ impl GenericInstances {
         self.names.insert(abi.name.clone());
         self.instances.insert(key, abi.clone());
         let mut ancestry = self.ancestry.clone();
-        ancestry.push(name.to_owned());
+        ancestry.push((name.to_owned(), size));
         self.pending.push_back((function, ancestry));
         Some(abi)
     }
+}
+
+/// 演算子の制約を持つ関数か。同じ命令で複数の型を計算できないため、型ごとに生成する。
+fn has_operator_dictionary(function: &MirFunction) -> bool {
+    function
+        .param_names
+        .iter()
+        .flatten()
+        .any(|parameter| is_operator_dictionary(parameter))
+}
+
+fn is_operator_dictionary(parameter: &str) -> bool {
+    parameter.strip_prefix("__dict__").is_some_and(|name| {
+        let name = name.split_once("__").map_or(name, |(name, _)| name);
+        matches!(name, "Add" | "Sub" | "Mul" | "Div" | "Rem" | "Neg")
+    })
+}
+
+/// 辞書で実装を選ぶ分岐から、決まった型では選ばれない実装を除く。
+///
+/// 残すと、文字列を数値の関数へ渡すような成り立たないコードを生成することになる。
+fn select_dictionary_arms<'a>(
+    exprs: &mut [MirExpr],
+    bindings: impl Iterator<Item = &'a String>,
+    results: &HashMap<String, String>,
+    mapping: &TypeMappingContext,
+) {
+    let labels = bindings.collect::<Vec<_>>();
+    let bindings = labels
+        .iter()
+        .map(|ty| mapping.value_type(ty))
+        .collect::<Vec<_>>();
+    let positions: HashMap<MirExprId, usize> = exprs
+        .iter()
+        .enumerate()
+        .map(|(position, expr)| (expr.id, position))
+        .collect();
+    let expression = |id: &MirExprId| positions.get(id).map(|position| &exprs[*position]);
+    let selected = exprs
+        .iter()
+        .enumerate()
+        .filter_map(|(position, expr)| {
+            let MirExprKind::Match { target, arms, .. } = &expr.kind else {
+                return None;
+            };
+            let MirExprKind::Identifier { summary } = &expression(target)?.kind else {
+                return None;
+            };
+            let dictionary = extract_local_name_from_summary(summary)?;
+            if !dictionary.starts_with("__dict__") {
+                return None;
+            }
+            // 演算子の制約では、結果の型から対象の型が分かる。
+            let result = is_operator_dictionary(&dictionary)
+                .then(|| mapping.value_type(&expr.ty))
+                .filter(|ty| bindings.contains(ty));
+            let callee = |body: &MirExprId| match &expression(body)?.kind {
+                MirExprKind::Call { callee, .. } => match &expression(callee)?.kind {
+                    MirExprKind::Identifier { summary } => extract_local_name_from_summary(summary),
+                    _ => None,
+                },
+                _ => None,
+            };
+            // `T.unit()` のように引数から型が分からない呼び出しは、実装が返す型で見分ける。
+            let returning = arms
+                .iter()
+                .filter(|arm| {
+                    callee(&arm.body)
+                        .and_then(|name| results.get(&name))
+                        .is_some_and(|declared| {
+                            is_instance(declared, &expr.ty)
+                                || mapping.value_type(declared) == mapping.value_type(&expr.ty)
+                        })
+                })
+                .map(|arm| arm.body)
+                .collect::<Vec<_>>();
+            let matches_receiver = |arm: &MirMatchArm| {
+                let receiver = expression(&arm.body).and_then(|body| match &body.kind {
+                    MirExprKind::Call { callee, args } => {
+                        Some((expression(args.first()?)?, expression(callee)))
+                    }
+                    MirExprKind::Binary { right, .. } => Some((expression(right)?, None)),
+                    _ => None,
+                });
+                if let Some(result) = &result {
+                    // 演算の枝の型は、演算の結果の型。
+                    return expression(&arm.body)
+                        .is_some_and(|body| mapping.value_type(&body.ty) == *result);
+                }
+                receiver.is_some_and(|(receiver, method)| {
+                    let ty = method
+                        .and_then(|method| implementing_struct(method, mapping))
+                        .unwrap_or_else(|| mapping.value_type(&receiver.ty));
+                    if receiver.ty.contains('\'') {
+                        // 条件付きの実装は、型引数の違う型にも同じ関数を使う。
+                        labels.iter().any(|label| is_instance(&receiver.ty, label))
+                    } else {
+                        bindings.contains(&ty)
+                    }
+                })
+            };
+            let mut bodies = arms
+                .iter()
+                .filter(|arm| returning.is_empty() || returning.contains(&arm.body))
+                .filter(|arm| matches_receiver(arm))
+                .map(|arm| arm.body)
+                .collect::<Vec<_>>();
+            if bodies.is_empty() && returning.len() < arms.len() {
+                bodies = returning;
+            }
+            let first = callee(bodies.first()?);
+            // 同じ実装が、このモジュールの番号と連結時の番号の両方で並ぶことがある。
+            let same = bodies.len() == 1
+                || first.is_some() && bodies.iter().all(|body| callee(body) == first);
+            Some((position, bodies, same))
+        })
+        .collect::<Vec<_>>();
+    for (position, bodies, same) in selected {
+        if same {
+            exprs[position].kind = MirExprKind::Block {
+                statements: Vec::new(),
+                tail: bodies.first().copied(),
+                defers: Vec::new(),
+                defer_lifo: Vec::new(),
+            };
+        } else if let MirExprKind::Match { arms, lowering, .. } = &mut exprs[position].kind {
+            let mut keep = arms
+                .iter()
+                .map(|arm| bodies.contains(&arm.body))
+                .collect::<Vec<_>>();
+            if let Some(plan) = lowering
+                .as_mut()
+                .filter(|plan| plan.arms.len() == keep.len())
+            {
+                let mut kept = keep.iter();
+                plan.arms.retain(|_| kept.next() == Some(&true));
+                plan.arm_count = Some(plan.arms.len());
+            }
+            keep.reverse();
+            arms.retain(|_| keep.pop() == Some(true));
+        }
+    }
+}
+
+/// `ty` が、型変数を含む `pattern` に型を当てはめた形か。
+fn is_instance(pattern: &str, ty: &str) -> bool {
+    let bindings = pattern
+        .split(|character: char| !character.is_alphanumeric() && character != '\'')
+        .filter(|name| name.starts_with('\''))
+        .map(|variable| {
+            Some((
+                variable,
+                infer_type_variable_binding(pattern, ty, variable)?,
+            ))
+        })
+        .collect::<Option<BTreeMap<_, _>>>();
+    bindings.is_some_and(|bindings| {
+        rewrite_type_identifiers(pattern, |name| bindings.get(name).cloned()) == ty
+    })
+}
+
+/// 実装の関数名 `モジュール.impl__…__対象__メソッド` から、対象の小さい `struct` の型を求める。
+///
+/// 枝の式の型は、同じ名前の `struct` が汎用関数の側にもあると、そのモジュールの型になる。
+fn implementing_struct(method: &MirExpr, mapping: &TypeMappingContext) -> Option<RemlType> {
+    let MirExprKind::Identifier { summary } = &method.kind else {
+        return None;
+    };
+    let function = extract_local_name_from_summary(summary)?;
+    let (module, implementation) = function.split_once(".impl__")?;
+    let module = module.strip_prefix("root.").unwrap_or(module);
+    let target = implementation.rsplit("__").nth(1)?;
+    let name = if target.contains('.') {
+        target.to_owned()
+    } else {
+        format!("{module}.{target}")
+    };
+    mapping.small_struct(&name)?;
+    Some(mapping.value_type(&name))
 }
 
 fn needs_logging_witness(function: &MirFunction) -> bool {
@@ -529,6 +731,7 @@ impl LlvmBuilder {
 
 fn is_owned_instance_type(ty: &str, ssa: &LlvmBuilder) -> bool {
     matches!(ty, "Str" | "String")
+        || ssa.is_small_struct(ty)
         || ssa.ctor_registry.owns_sync(ty)
         || ssa.is_inline_owned_aggregate(ty)
         || ssa.record_layout_for(ty).is_some()

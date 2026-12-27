@@ -1,0 +1,14 @@
+module main
+use package.shapes as Shapes
+struct V { x: float }
+impl Add<V> for V { type Output = V; fn add(self, o: V) -> V = V { x: self.x + o.x } }
+impl Mul<int> for Shapes.V { type Output = Shapes.V; fn mul(self, k: int) -> Shapes.V = self.{ a: self.a * k } }
+impl Mul<int> for V { type Output = V; fn mul(self, k: int) -> V = V { x: self.x * (k as float) } }
+fn double(v: V) -> V = Shapes.sum(v, v)
+fn main() -> int {
+  // 別のモジュールに同じ名前の `struct` があっても、型を取り違えない。
+  let _ = println("{double(V { x: 1.5 }).x} {Shapes.show(Shapes.make(7))}")
+  let _ = println("{Shapes.sum(2, 3)} {Shapes.sum(1.5, 2.0)}")
+  let _ = println("{Shapes.show(Shapes.scale(Shapes.make(7), 3))} {Shapes.scale(V { x: 2 }, 3).x}")
+  0
+}

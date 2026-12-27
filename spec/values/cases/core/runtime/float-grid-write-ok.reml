@@ -1,0 +1,14 @@
+fn set(grid: &write float[2][3], y: int, x: int, value: float) -> () !{write} {
+  grid[y][x] = value
+}
+
+fn main() -> int {
+  let original: float[2][3] = [[1, 2, 3], [4, 5, 6]]
+  var grid = original
+  grid[0][2] = 0.5
+  grid[1][0] += 0.25
+  set(grid, 1, 2, 42)
+  let _ = println("{grid[0][2]} {grid[1][0]} {grid[1][2]} {grid[0][0]}")
+  let _ = println("{original[0][2]} {original[1][0]} {original[1][2]}")
+  0
+}

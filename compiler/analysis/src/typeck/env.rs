@@ -160,7 +160,7 @@ pub struct TypecheckConfig {
     /// Whether to enable release and production lints.
     pub production_lints: bool,
     /// パッケージ発行時に、公開関数のI/O借用の流れを検査する。
-    pub analyze_package_scoped_io: bool,
+    pub publishes_package: bool,
 }
 
 impl TypecheckConfig {
@@ -219,7 +219,7 @@ impl Default for TypecheckConfig {
             comptime_evaluator: super::driver::default_evaluator(),
             trace_enabled: false,
             production_lints: false,
-            analyze_package_scoped_io: false,
+            publishes_package: false,
         }
     }
 }
@@ -332,7 +332,7 @@ impl TypecheckConfigBuilder {
             comptime_evaluator: super::driver::default_evaluator(),
             trace_enabled: self.trace_enabled.unwrap_or(false),
             production_lints: self.production_lints.unwrap_or(false),
-            analyze_package_scoped_io: false,
+            publishes_package: false,
         }
     }
 }
@@ -2534,6 +2534,12 @@ impl TypeEnv {
         })
     }
 
+    /// Whether a program declared the type, as opposed to the standard library.
+    pub(crate) fn is_user_type(&self, name: &str) -> bool {
+        self.lookup_type_decl_surface(name)
+            .is_some_and(|metadata| metadata.role == SurfaceRole::UserDefined)
+    }
+
     /// Returns the type names in this scope for the implementation API naming audit.
     #[cfg(test)]
     pub(crate) fn audit_local_type_decl_names(&self) -> Vec<String> {
@@ -3016,20 +3022,26 @@ impl TypeEnv {
 
     /// Collects free type variables throughout the scope.
     fn collect_free_type_variables(&self, vars: &mut HashSet<TypeVariable>) {
+        let mut binding_vars = HashSet::new();
         for binding in self.bindings.values() {
-            let mut binding_vars = binding.scheme.ty.free_type_variables();
+            binding
+                .scheme
+                .ty
+                .collect_free_type_variables(&mut binding_vars);
             for constraint_ty in binding.scheme.constraints.values() {
-                binding_vars.extend(constraint_ty.free_type_variables());
+                constraint_ty.collect_free_type_variables(&mut binding_vars);
             }
             for obligation in &binding.scheme.trait_obligations {
-                binding_vars.extend(obligation.target_ty.free_type_variables());
+                obligation
+                    .target_ty
+                    .collect_free_type_variables(&mut binding_vars);
                 for argument in &obligation.arguments {
-                    binding_vars.extend(argument.free_type_variables());
+                    argument.collect_free_type_variables(&mut binding_vars);
                 }
             }
             vars.extend(
                 binding_vars
-                    .into_iter()
+                    .drain()
                     .filter(|var| !binding.scheme.quantifiers.contains(var)),
             );
         }

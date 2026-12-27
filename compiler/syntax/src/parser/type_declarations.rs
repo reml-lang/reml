@@ -5,7 +5,8 @@ use super::{
     TokenKind, TypeAnnot, TypeDecl, TypeDeclBody, TypeDeclVariant, TypeDeclVariantPayload,
     TypeRecordField, TypeTupleElement, Visibility,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 type TypeDeclarationName = (Ident, Vec<Ident>);

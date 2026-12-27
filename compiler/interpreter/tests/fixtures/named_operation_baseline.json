@@ -3310,7 +3310,7 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "Json.null requires no arguments"
+        "message": "JSON operation argument mismatch"
       },
       "trace": [
         {
@@ -3339,7 +3339,7 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "Json.string requires Str"
+        "message": "JSON operation argument mismatch"
       },
       "trace": [
         {
@@ -3368,7 +3368,7 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "Json.bool requires Bool"
+        "message": "JSON operation argument mismatch"
       },
       "trace": [
         {
@@ -3397,7 +3397,7 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "Json.number requires a finite numeric value"
+        "message": "JSON operation argument mismatch"
       },
       "trace": [
         {
@@ -3426,7 +3426,7 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "Json.array requires List<Json>"
+        "message": "JSON operation argument mismatch"
       },
       "trace": [
         {
@@ -3455,7 +3455,7 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "Json.object requires Map<Str, Json>"
+        "message": "JSON operation argument mismatch"
       },
       "trace": [
         {
@@ -3484,7 +3484,7 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "Json.stringify requires Option<Json>"
+        "message": "JSON operation argument mismatch"
       },
       "trace": [
         {

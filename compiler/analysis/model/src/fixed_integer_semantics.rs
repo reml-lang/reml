@@ -66,14 +66,14 @@ impl FixedIntegerArrayType {
     }
 }
 
-/// 固定幅整数を要素とする、行数と列数が固定の配列。
+/// 固定幅整数か `float` を要素とする、行数と列数が固定の配列。
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub struct FixedIntegerMatrixType {
-    pub row: FixedIntegerArrayType,
+pub struct FixedScalarMatrixType {
+    pub row: FixedScalarArrayType,
     pub rows: u64,
 }
 
-impl FixedIntegerMatrixType {
+impl FixedScalarMatrixType {
     pub fn from_type_token(token: &str) -> Option<Self> {
         let (row, rows) = token
             .trim()
@@ -81,7 +81,7 @@ impl FixedIntegerMatrixType {
             .strip_suffix(']')?
             .rsplit_once(';')?;
         Some(Self {
-            row: FixedIntegerArrayType::from_type_token(row)?,
+            row: FixedScalarArrayType::from_type_token(row)?,
             rows: rows.trim().parse().ok()?,
         })
     }
@@ -156,11 +156,11 @@ pub fn mutable_integer_slice_element(token: &str) -> Option<FixedIntegerType> {
     writable.then_some(element)
 }
 
-/// Whether a fixed scalar array, integer matrix or integer slice borrow permits writes.
+/// Whether a fixed scalar array, scalar matrix or integer slice borrow permits writes.
 pub fn array_borrow_write(token: &str) -> Option<bool> {
     FixedScalarArrayType::borrow_from_type_token(token)
         .map(|(_, write)| write)
-        .or_else(|| FixedIntegerMatrixType::borrow_from_type_token(token).map(|(_, write)| write))
+        .or_else(|| FixedScalarMatrixType::borrow_from_type_token(token).map(|(_, write)| write))
         .or_else(|| integer_slice_borrow(token).map(|(_, write)| write))
 }
 
@@ -176,6 +176,18 @@ pub fn div_ceil(left: i64, right: i64) -> Result<i64, ArithmeticError> {
     } else {
         quotient
     })
+}
+
+/// `std.math.pow` の整数のべき乗。指数は `u32` の範囲に限る。
+pub fn integer_pow(
+    ty: FixedIntegerType,
+    base: i128,
+    exponent: i128,
+) -> Result<i128, ArithmeticError> {
+    if exponent > i128::from(u32::MAX) {
+        return Err(ArithmeticError::Overflow);
+    }
+    evaluate_with_count(IntegerCountOperation::Power, ty, base, exponent)
 }
 
 /// 符号付きの刻みで、終端を含まない整数列を遅延生成する。

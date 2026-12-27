@@ -67,12 +67,6 @@ mod verification_lane;
 /// Process-wide cache for the capability registry.
 static REGISTRY: Lazy<RwLock<Option<&'static CapabilityRegistry>>> =
     Lazy::new(|| RwLock::new(None));
-#[cfg(test)]
-use std::sync::Mutex;
-#[cfg(test)]
-/// Storage for registry instances explicitly retained by tests.
-static LEAKED_FOR_TESTS: Lazy<Mutex<Vec<CapabilityRegistry>>> =
-    Lazy::new(|| Mutex::new(Vec::new()));
 /// Lock that serializes test resets with ordinary registry access.
 static REGISTRY_TEST_LOCK: Lazy<RwLock<()>> = Lazy::new(|| RwLock::new(()));
 /// Schema version used by capability audit metadata.
@@ -1013,26 +1007,9 @@ pub fn reset_for_tests() {
     reset_for_tests_inner();
 }
 
-/// Drops the test registry reference and retains the instance when necessary.
+/// Clears the singleton without freeing the instance, which other tests may still reference.
 fn reset_for_tests_inner() {
-    if let Some(instance) = REGISTRY.write().unwrap().take() {
-        unsafe {
-            #[cfg(test)]
-            {
-                let leaked =
-                    Box::from_raw(instance as *const CapabilityRegistry as *mut CapabilityRegistry);
-                LEAKED_FOR_TESTS.lock().unwrap().push(*leaked);
-            }
-            #[cfg(not(test))]
-            {
-                // Integration tests compile this code without `cfg(test)`. Leak the instance
-                // so concurrent resets cannot free a registry that is still in use.
-                let leaked =
-                    Box::from_raw(instance as *const CapabilityRegistry as *mut CapabilityRegistry);
-                std::mem::forget(leaked);
-            }
-        }
-    }
+    REGISTRY.write().unwrap().take();
 }
 
 #[cfg(test)]
@@ -1042,8 +1019,8 @@ mod tests {
     #[test]
     fn registry_returns_same_instance() {
         let _test_guard = REGISTRY_TEST_LOCK.read().unwrap();
-        let first = CapabilityRegistry::registry() as *const CapabilityRegistry;
-        let second = CapabilityRegistry::registry() as *const CapabilityRegistry;
+        let first = CapabilityRegistry::registry_without_test_lock() as *const CapabilityRegistry;
+        let second = CapabilityRegistry::registry_without_test_lock() as *const CapabilityRegistry;
         assert_eq!(first, second);
     }
 

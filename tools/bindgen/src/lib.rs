@@ -1775,7 +1775,7 @@ fn render_buffer_wrapper(
         .join(", ");
     match buffer.kind {
         BufferKind::ReadOnlySlice => format!(
-            "\npub unsafe fn {}({params}) -> Result<{}, NumericConversionError> !{{ffi, unsafe}} {{\n  let {written}: Result<{C_SIZE_T}, NumericConversionError> = std.math.convert.try_into({}.len);\n  match {written} {{\n    | Ok({count}) -> unsafe {{ Ok({entry}({args})) }}\n    | Err(error) -> Err(error)\n  }}\n}}\n",
+            "\npub unsafe fn {}({params}) -> Result<{}, NumericConversionError> !{{ffi, panic, unsafe}} {{\n  let {written}: Result<{C_SIZE_T}, NumericConversionError> = std.math.convert.try_into({}.len);\n  match {written} {{\n    | Ok({count}) -> unsafe {{ Ok({entry}({args})) }}\n    | Err(error) -> Err(error)\n  }}\n}}\n",
             function.name, function.return_type.reml, buffer.parameter,
         ),
         BufferKind::OutputBytes => format!(

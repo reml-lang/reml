@@ -1,6 +1,8 @@
 //! Float operations shared by the portable native and MIR providers.
 
 pub mod complex;
+pub mod scalar;
+pub mod series;
 
 pub fn sin(value: f64) -> f64 {
     value.sin()
@@ -10,28 +12,54 @@ pub fn cos(value: f64) -> f64 {
     value.cos()
 }
 
+pub fn tan(value: f64) -> f64 {
+    value.tan()
+}
+
+pub fn exp(value: f64) -> f64 {
+    value.exp()
+}
+
+pub fn pow(base: f64, exponent: f64) -> f64 {
+    base.powf(exponent)
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum SqrtError {
+pub enum DomainError {
     NonPositiveValue,
+    InvalidBase,
     NonFinite,
 }
 
-impl SqrtError {
+impl DomainError {
     pub fn constructor(self) -> &'static str {
         match self {
             Self::NonPositiveValue => "DomainError::NonPositiveValue",
+            Self::InvalidBase => "DomainError::InvalidBase",
             Self::NonFinite => "DomainError::NonFinite",
         }
     }
 }
 
-pub fn checked_sqrt(value: f64) -> Result<f64, SqrtError> {
+pub fn checked_sqrt(value: f64) -> Result<f64, DomainError> {
     if value.is_nan() {
-        Err(SqrtError::NonFinite)
+        Err(DomainError::NonFinite)
     } else if value < 0.0 {
-        Err(SqrtError::NonPositiveValue)
+        Err(DomainError::NonPositiveValue)
     } else {
         Ok(value.sqrt())
+    }
+}
+
+pub fn checked_log(value: f64, base: f64) -> Result<f64, DomainError> {
+    if value.is_nan() || !base.is_finite() {
+        Err(DomainError::NonFinite)
+    } else if value <= 0.0 {
+        Err(DomainError::NonPositiveValue)
+    } else if base <= 0.0 || base == 1.0 {
+        Err(DomainError::InvalidBase)
+    } else {
+        Ok(value.log(base))
     }
 }
 
@@ -69,6 +97,46 @@ pub fn round_to(value: f64, places: i128) -> f64 {
 pub fn truncate_to(value: f64, places: i128) -> f64 {
     let factor = 10_f64.powi(places.clamp(0, 255) as i32);
     (value * factor).trunc() / factor
+}
+
+/// Rounding modes of the public `RoundingMode` type, in constructor order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RoundingMode {
+    NearestEven,
+    HalfAwayFromZero,
+    TowardZero,
+    Floor,
+    Ceiling,
+}
+
+impl RoundingMode {
+    pub const ALL: [Self; 5] = [
+        Self::NearestEven,
+        Self::HalfAwayFromZero,
+        Self::TowardZero,
+        Self::Floor,
+        Self::Ceiling,
+    ];
+
+    pub fn constructor(self) -> &'static str {
+        match self {
+            Self::NearestEven => "NearestEven",
+            Self::HalfAwayFromZero => "HalfAwayFromZero",
+            Self::TowardZero => "TowardZero",
+            Self::Floor => "Floor",
+            Self::Ceiling => "Ceiling",
+        }
+    }
+
+    pub fn round(self, value: f64) -> f64 {
+        match self {
+            Self::NearestEven => value.round_ties_even(),
+            Self::HalfAwayFromZero => value.round(),
+            Self::TowardZero => value.trunc(),
+            Self::Floor => value.floor(),
+            Self::Ceiling => value.ceil(),
+        }
+    }
 }
 
 pub fn z_score(value: f64, mean: f64, stddev: f64) -> Option<f64> {

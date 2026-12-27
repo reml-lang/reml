@@ -1,0 +1,25 @@
+// 数値のタプルを受け取った後も、共有しているタプルは使える。
+use std.math as Math
+let SHARED = (1.5, 2)
+fn keep(t: (float, int)) -> (float, int) = t
+fn swap(a: float, b: int, c: bool) -> (int, float, bool) = (b, a, c)
+fn nested(a: float) -> ((float, float), int) = (Math.sin_cos(a), 3)
+fn words(a: string) -> (string, int) = (a, 4)
+fn main() -> int {
+  var total = 0.0
+  let base = (0.5, 7)
+  for i in 0..50 {
+    let (a, b) = SHARED
+    let (c, d) = keep(base)
+    let (e, f, g) = swap(a, b + i, i % 2 == 0)
+    let (h, _) = keep(SHARED)
+    let (j, k) = base
+    var (m, n) = Math.sin_cos(0.0)
+    m += 1.0
+    total += a + c + f + h + j + m + n + (if g then 1.0 else 0.0) + ((b + d + e + k) % 5) as float
+  }
+  let ((p, q), r) = nested(0.0)
+  let (w, x) = words("w{total}")
+  let _ = println("{total} {SHARED.0} {base.1} {p} {q} {r} {w} {x}")
+  0
+}

@@ -1,7 +1,8 @@
 //! Parses qualified and effect names with a standalone grammar, preserving separators and spans.
 
 use super::{range_to_span, span_union, Ident, QualifiedName, TokenKind};
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 pub(super) fn merge_qualified_ident(first: Ident, rest: Vec<Ident>) -> Ident {

@@ -97,8 +97,6 @@ const ENCODE_TYPES: &[&str] = &[
     "MultipartLimits",
     "MultipartReader",
     "MultipartWriter",
-    "TomlDecode",
-    "TomlEncode",
     "TomlOptions",
 ];
 
@@ -555,46 +553,6 @@ fn type_surface(package_id: &str, namespace: &str, name: &str) -> SurfaceCatalog
             ("reader_reusable", boolean()),
             ("remaining_path", option(str_ty())),
         ]),
-        "TomlDecode" | "TomlEncode" => {
-            let decode = name == "TomlDecode";
-            TypeDeclarationKind::Trait {
-                associated_types: Vec::new(),
-                methods: vec![Signature {
-                    id: format!(
-                        "{name}.{}",
-                        if decode { "decode_toml" } else { "encode_toml" }
-                    ),
-                    type_parameters: Vec::new(),
-                    parameters: vec![parameter(
-                        if decode { "value" } else { "self" },
-                        if decode {
-                            TypeExpr::named("Json", Vec::new())
-                        } else {
-                            TypeExpr::variable("Self")
-                        },
-                    )],
-                    result: TypeExpr::named(
-                        "Result",
-                        vec![
-                            if decode {
-                                TypeExpr::variable("Self")
-                            } else {
-                                TypeExpr::named("Json", Vec::new())
-                            },
-                            TypeExpr::named(
-                                if decode { "DecodeError" } else { "EncodeError" },
-                                Vec::new(),
-                            ),
-                        ],
-                    ),
-                    effects: EffectSet::default(),
-                    ownership: OwnershipContract {
-                        parameters: vec![Ownership::Borrowed],
-                        result: Ownership::Owned,
-                    },
-                }],
-            }
-        }
         "TomlOptions" => TypeDeclarationKind::Record {
             fields: vec![
                 RecordField {
@@ -779,17 +737,17 @@ fn signature(path: &str) -> Signature {
             ],
         ),
         "official.encode.toml.decode" => (
-            vec![type_parameter("T", &["TomlDecode"])],
+            vec![],
             vec![
                 parameter("text", named("Text")),
                 parameter("options", named("TomlOptions")),
             ],
-            result(variable("T"), named("DecodeError")),
+            result(named("Json"), named("DecodeError")),
             vec![Ownership::Copy, Ownership::Borrowed],
         ),
         "official.encode.toml.encode" => (
-            vec![type_parameter("T", &["TomlEncode"])],
-            vec![parameter("value", variable("T"))],
+            vec![],
+            vec![parameter("value", named("Json"))],
             result(named("Text"), named("EncodeError")),
             vec![Ownership::Borrowed],
         ),
@@ -850,7 +808,7 @@ mod tests {
         super::super::validate_contract_v3(&archive).expect("archive contract valid");
         super::super::validate_contract_v3(&encode).expect("encode contract valid");
         assert_eq!((archive.surfaces.len(), archive.execution.len()), (36, 7));
-        assert_eq!((encode.surfaces.len(), encode.execution.len()), (20, 9));
+        assert_eq!((encode.surfaces.len(), encode.execution.len()), (18, 9));
         assert!(archive.artifact_abis.iter().all(|abi| abi
             .providers
             .iter()

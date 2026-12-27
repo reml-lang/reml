@@ -1,0 +1,52 @@
+// クロージャを含む組を分解しても、名前は組より長く使え、組は一度だけ解放される。
+module destructured_closures
+
+type Tools = { name: string, apply: (int) -> string }
+
+fn text(a: int, tag: string) -> string = "{tag}{a}-xxxxxxxxxxxxxxxxxxxxxxxx"
+fn pair(k: int) -> ((int) -> string, string) = (|x| text(x + k, "p"), text(k, "n"))
+fn numbered(k: int) -> ((int) -> int, int) = (|x| x + k, k)
+fn nested(k: int) -> (((int) -> int, int), (string) -> string) = ((|x| x * k, 2), |s| "{s}{k}")
+fn two(k: int) -> ((int, (int) -> int) -> int, (string) -> ()) =
+  (|x, f| f(x) + k, |s| { let _ = println(s) })
+fn printer(k: int) -> (string) -> () = |s| { let _ = println("{s}{k}") }
+fn checked(k: int) -> Result<((int) -> int, string), string> =
+  if k < 0 then Err(text(k, "e")) else Ok((|x| x - k, text(k, "r")))
+fn tools(k: int) -> Tools = { name: text(k, "t"), apply: |x| text(x * k, "a") }
+
+/// 解放した領域を別の文字列で埋め、古い参照が残っていれば結果を変える。
+fn churn(a: int) -> int {
+  var n = 0
+  for i in 0..20 { n += text(a + i, "zzzzz").len() }
+  n
+}
+fn check(i: int) -> string {
+  let (f, name) = pair(i)
+  let (g, a) = numbered(i)
+  let ((h, b), tag_with) = nested(i)
+  let whole = pair(i + 1)
+  let (k, _) = whole
+  let (_, label) = pair(i + 2)
+  let { name: tool, apply } = tools(i)
+  let part = match checked(i) with
+    | Ok((m, r)) -> "{m(9)}{r}"
+    | Err(e) -> e
+  let failed = match checked(-i) with
+    | Ok((_, r)) -> r
+    | Err(e) -> e
+  let _ = churn(i)
+  let again = whole.0
+  "{f(1)}{name}|{g(1)}{a}|{h(3)}{b}{tag_with(name)}|{k(2)}{again(2)}{whole.1}|{label}|{tool}{apply(2)}|{part}|{failed}"
+}
+fn main() -> int {
+  let expected = check(5)
+  let _ = println(expected)
+  var bad = 0
+  for i in 0..200 { if check(5) != expected { bad += 1 } }
+  let (combine, say) = two(3)
+  say("said {combine(4, |x| x * 10)}")
+  let show = printer(7)
+  show("shown ")
+  let _ = println("{bad}")
+  bad
+}

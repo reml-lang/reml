@@ -4,7 +4,8 @@ use super::{
     delimited_with_cut, range_to_span, span_union, CutParserExt, Expr, Ident, Literal, LiteralKind,
     Span, TokenKind,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 fn build_effect_arguments<'src, E>(

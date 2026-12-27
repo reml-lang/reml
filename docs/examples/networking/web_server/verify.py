@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import socket
 import subprocess
+import sys
 import tempfile
 from time import monotonic, sleep
 
@@ -136,6 +137,10 @@ def verify(work):
                 assert actual == expected, (method, path, actual, expected, log.read_text())
                 replies.append((method, path, actual))
             assert server.wait(timeout=6) == 0, log.read_text()
+        except Exception:
+            # 接続の失敗や時間切れでは、例外だけではサーバー側の原因が分からない。
+            print(f"サーバーの終了値: {server.poll()}\n{log.read_text()}", file=sys.stderr)
+            raise
         finally:
             if server.poll() is None:
                 server.terminate()

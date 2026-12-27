@@ -35,10 +35,11 @@ pub(in crate::codegen) fn emit(
         "&&" | "and" | "||" | "or" | "==" | "!=" | "<" | "<=" | ">" | ">=" => {
             emit_boolean(expr_id, expr_map, ssa)
         }
-        "+" => emit_add(ty, left, right, expr_map, ssa),
-        "%" => emit_remainder(ty, left, right, expr_map, ssa),
-        "-" => emit_subtract(ty, left, right, expr_map, ssa),
-        "*" => emit_multiply(ty, left, right, expr_map, ssa),
+        "+" | "-" | "*" | "/" | "%" => {
+            let lhs = emit_value_expr(*left, expr_map, ssa);
+            let rhs = emit_value_expr(*right, expr_map, ssa);
+            emit_arithmetic(operator, ty, (*left, lhs), (*right, rhs), expr_map, ssa)
+        }
         "**" => emit_power(ty, left, right, expr_map, ssa),
         "&" | "|" | "^" => {
             let lhs = emit_value_expr(*left, expr_map, ssa);
@@ -60,7 +61,6 @@ pub(in crate::codegen) fn emit(
             };
             emit_checked_integer("shift", op as i32, None, ty, lhs, rhs, ssa)
         }
-        "/" => emit_divide(ty, left, right, expr_map, ssa),
         _ => emit_unsupported(operator, ssa),
     }
 }
@@ -201,67 +201,33 @@ fn emit_boolean(
     }
 }
 
-fn emit_add(
+/// Applies an arithmetic operator to operands that the caller has already evaluated.
+pub(in crate::codegen) fn emit_arithmetic(
+    operator: &str,
     ty: &str,
-    left: &MirExprId,
-    right: &MirExprId,
+    (left, lhs): (MirExprId, EmittedValue),
+    (right, rhs): (MirExprId, EmittedValue),
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &mut LlvmBuilder,
 ) -> EmittedValue {
-    let lhs = emit_value_expr(*left, expr_map, ssa);
-    let rhs = emit_value_expr(*right, expr_map, ssa);
+    use FixedIntegerOperator::{Add, Divide, Multiply, Remainder, Subtract};
+
+    let (integer, float) = match operator {
+        "+" => (Add, "fadd"),
+        "-" => (Subtract, "fsub"),
+        "*" => (Multiply, "fmul"),
+        "/" => (Divide, "fdiv"),
+        "%" => (Remainder, "frem"),
+        _ => return emit_unsupported(operator, ssa),
+    };
     let string_ty = ssa.string_type();
-    let is_stringish = lhs.ty == string_ty || rhs.ty == string_ty;
-    if is_stringish {
-        add_string(lhs, rhs, left, right, expr_map, ssa)
-    } else if is_float_type_token(ty) {
-        arithmetic_float("fadd", ty, lhs, rhs, ssa)
-    } else {
-        arithmetic_integer(FixedIntegerOperator::Add, ty, lhs, rhs, ssa)
+    if operator == "+" && (lhs.ty == string_ty || rhs.ty == string_ty) {
+        return add_string(lhs, rhs, &left, &right, expr_map, ssa);
     }
-}
-
-fn emit_remainder(
-    ty: &str,
-    left: &MirExprId,
-    right: &MirExprId,
-    expr_map: &HashMap<MirExprId, &MirExpr>,
-    ssa: &mut LlvmBuilder,
-) -> EmittedValue {
-    let lhs = emit_value_expr(*left, expr_map, ssa);
-    let rhs = emit_value_expr(*right, expr_map, ssa);
-    arithmetic_integer(FixedIntegerOperator::Remainder, ty, lhs, rhs, ssa)
-}
-
-fn emit_subtract(
-    ty: &str,
-    left: &MirExprId,
-    right: &MirExprId,
-    expr_map: &HashMap<MirExprId, &MirExpr>,
-    ssa: &mut LlvmBuilder,
-) -> EmittedValue {
-    let lhs = emit_value_expr(*left, expr_map, ssa);
-    let rhs = emit_value_expr(*right, expr_map, ssa);
     if is_float_type_token(ty) {
-        arithmetic_float("fsub", ty, lhs, rhs, ssa)
+        arithmetic_float(float, ty, lhs, rhs, ssa)
     } else {
-        arithmetic_integer(FixedIntegerOperator::Subtract, ty, lhs, rhs, ssa)
-    }
-}
-
-fn emit_multiply(
-    ty: &str,
-    left: &MirExprId,
-    right: &MirExprId,
-    expr_map: &HashMap<MirExprId, &MirExpr>,
-    ssa: &mut LlvmBuilder,
-) -> EmittedValue {
-    let lhs = emit_value_expr(*left, expr_map, ssa);
-    let rhs = emit_value_expr(*right, expr_map, ssa);
-    if is_float_type_token(ty) {
-        arithmetic_float("fmul", ty, lhs, rhs, ssa)
-    } else {
-        arithmetic_integer(FixedIntegerOperator::Multiply, ty, lhs, rhs, ssa)
+        arithmetic_integer(integer, ty, lhs, rhs, ssa)
     }
 }
 
@@ -354,22 +320,6 @@ fn emit_bitwise(
         ty,
         operand,
         instrs,
-    }
-}
-
-fn emit_divide(
-    ty: &str,
-    left: &MirExprId,
-    right: &MirExprId,
-    expr_map: &HashMap<MirExprId, &MirExpr>,
-    ssa: &mut LlvmBuilder,
-) -> EmittedValue {
-    let lhs = emit_value_expr(*left, expr_map, ssa);
-    let rhs = emit_value_expr(*right, expr_map, ssa);
-    if is_float_type_token(ty) {
-        arithmetic_float("fdiv", ty, lhs, rhs, ssa)
-    } else {
-        arithmetic_integer(FixedIntegerOperator::Divide, ty, lhs, rhs, ssa)
     }
 }
 

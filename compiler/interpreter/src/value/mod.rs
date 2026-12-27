@@ -55,6 +55,7 @@ impl MirValue {
             Self::String(value) => value.clone(),
             Self::SharedString(value) => value.as_str().to_owned(),
             Self::ByteBuffer(value) => format!("<bytes:{}>", value.len()),
+            Self::Json(value) => Json::stringify(Some(value)),
             Self::Utf8Decoder(_) => "<Utf8Decoder>".into(),
             Self::Rng(_) => "<Rng>".into(),
             Self::AudioHandle(_) => "<AudioHandle>".into(),
@@ -170,6 +171,8 @@ impl MirValue {
             Self::String(value) => value.len() as u64,
             Self::SharedString(value) => value.len() as u64,
             Self::ByteBuffer(value) => value.len() as u64,
+            // 木は共有するので、値ごとには持ち手の大きさだけを数える。
+            Self::Json(_) => std::mem::size_of::<SharedJson>() as u64,
             Self::Utf8Decoder(_) => std::mem::size_of::<reml_text_core::utf8::IncrementalDecoder>() as u64 + 3,
             Self::AudioHandle(_) => std::mem::size_of::<MirAudioHandle>() as u64,
             Self::IoHandle(handle) => 32 + handle.path.len() as u64,

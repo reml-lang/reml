@@ -7,7 +7,7 @@ use core::panic::PanicInfo;
 use core::{mem, ptr, slice, str};
 
 #[cfg(feature = "builder-values")]
-#[path = "../src/observability/logging_value.rs"]
+#[path = "../../libraries/std/observability/src/logging_value.rs"]
 #[allow(dead_code)]
 mod logging_value;
 #[cfg(feature = "builder-values")]

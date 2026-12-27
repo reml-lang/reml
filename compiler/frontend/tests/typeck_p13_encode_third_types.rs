@@ -26,8 +26,8 @@ fn stream_codecs_publish_io_effects_instead_of_accepting_pure_callers() {
 use std.encode.json as JsonCodec
 use std.encode.binary as BinaryCodec
 use std.encode.csv as CsvCodec
-fn json_read(reader: Reader, options: JsonDecodeOptions) -> Result<int, DecodeError> { JsonCodec.read(reader, options) }
-fn json_write(writer: Writer, options: JsonWriteOptions) -> Result<(), EncodeError> { JsonCodec.write(writer, 1, options) }
+fn json_read(reader: Reader, options: JsonDecodeOptions) -> Result<Json, DecodeError> { JsonCodec.read(reader, options) }
+fn json_write(writer: Writer, value: Json, options: JsonWriteOptions) -> Result<(), EncodeError> { JsonCodec.write(writer, value, options) }
 fn binary_read(reader: Reader, endian: Endian) -> Result<int, DecodeError> { BinaryCodec.read(reader, endian) }
 fn binary_write(writer: Writer, endian: Endian) -> Result<(), EncodeError> { BinaryCodec.write(writer, 1, endian) }
 fn csv_read(reader: CsvReader) -> Result<Option<List<string>>, CsvReadError> { CsvCodec.read_record(reader) }

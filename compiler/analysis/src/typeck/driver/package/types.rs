@@ -1,5 +1,6 @@
 //! 依存先の型を定義元の名前空間で解決する。
 
+use super::super::source_modules::embedded;
 use super::super::{register_scoped_type_decls, stdlib_surface, TypeEnv};
 use crate::parser::ast::{
     Decl, DeclKind, Function, Ident, TypeAnnot, TypeArrayLength, TypeDeclBody,
@@ -22,13 +23,17 @@ pub(super) struct PackageTypes {
     symbols: BTreeMap<String, (String, bool)>,
     dependencies: BTreeMap<String, BTreeSet<String>>,
     provider_packages: BTreeSet<String>,
+    pub(super) requires_embedded_modules: bool,
 }
 
 impl PackageTypes {
     pub(super) fn from_artifacts(
         artifacts: &[TraitEnvironmentArtifact],
     ) -> Result<Self, TraitArtifactExportError> {
-        let mut types = Self::default();
+        let mut types = Self {
+            requires_embedded_modules: embedded::artifacts_use_embedded_modules(artifacts),
+            ..Self::default()
+        };
         for artifact in artifacts {
             let package_id = artifact.package.canonical_id();
             types.dependencies.insert(
@@ -40,6 +45,7 @@ impl PackageTypes {
                     .collect(),
             );
             let names = types.names.entry(package_id.clone()).or_default();
+            names.extend(embedded::type_paths().map(|path| (path.clone(), path)));
             for entry in &artifact.type_declarations {
                 let path = format!("{}.{}", entry.module_path, entry.name);
                 let symbol = package_code_symbol(&artifact.package, &path);

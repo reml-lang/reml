@@ -1,0 +1,8 @@
+use std.collections.buffer as Buffer
+
+type Label = { text: string, size: float }
+
+// `string` を含むので、`Label` は `Copy` ではない。
+fn first(labels: &Buffer<Label>) -> Label = labels[0]
+
+fn main() -> int = 0

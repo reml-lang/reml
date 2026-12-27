@@ -1,0 +1,35 @@
+fn note(name: string, value: float) -> float {
+  let _ = println("{name}")
+  value
+}
+
+fn first_or(flag: bool, value: float) -> float {
+  let (a, b) = (value * 2.0, if flag then { return -1.0 } else value + 1.0)
+  a + b
+}
+
+fn main() -> int {
+  // 右辺をすべて評価してから束縛する。
+  let (a, b) = (note("left", 1.5), note("right", 2.5))
+  let (a, b) = (b, a)
+  let _ = println("{a} {b}")
+  var (x, y) = (3, true)
+  for i in 0..3 {
+    let (p, q) = (x, i)
+    x = p + q
+    y = !y
+  }
+  let _ = println("{x} {y}")
+  var n = 1
+  // 後の要素が変数を書き換えても、先に読んだ値は変わらない。
+  let (before, after) = (n, { n = 5
+    n })
+  let _ = println("{before} {after}")
+  let (_, c, small) = (note("dropped", 0.0), 'z', 7 as u8)
+  let (text, (d, e)) = ("nested", (0.25, 4))
+  let _ = println("{c} {small} {text} {d} {e}")
+  let (sum, ratio): (float, float) = (1, if a > 2.0 then 2 else 3)
+  let twice = fn(k: float) = k * ratio + sum
+  let _ = println("{twice(4.0)} {first_or(false, 1.0)} {first_or(true, 1.0)}")
+  0
+}

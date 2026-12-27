@@ -15,10 +15,13 @@ python3 dev/examples/check_conformance.py --area source
 | [モジュールと名前解決](../modules.md) | [S1-1-B2-E02-use-name-conflict](matrix/S1-1-B2-E02-use-name-conflict.reml) | 拒否 `language.use.name_conflict` |
 | [モジュールと名前解決](../modules.md) | [S1-1-B2-E03-reexport-conflict](matrix/S1-1-B2-E03-reexport-conflict.reml) | 拒否 `language.use.name_conflict` |
 | [ソーステキストと字句](../source-text.md) | [bnf-literal-string-raw-multiline](core/literals/bnf-literal-string-raw-multiline.reml) | 受理 |
+| [ソーステキストと字句](../source-text.md) | [leading-variant-ok](core/lines/leading-variant-ok.reml) | 受理、終了値 0 |
 | [ソーステキストと字句](../source-text.md) | [S1-1-A1-E01-utf8-string](matrix/S1-1-A1-E01-utf8-string.reml) | 受理 |
 | [ソーステキストと字句](../source-text.md) | [S1-1-A2-E01-whitespace-comments](matrix/S1-1-A2-E01-whitespace-comments.reml) | 受理 |
 | [ソーステキストと字句](../source-text.md) | [S1-1-A3-E02-bidi-ident-reject](matrix/S1-1-A3-E02-bidi-ident-reject.reml) | 拒否 `unicode.invalid_identifier` |
 | [ソーステキストと字句](../source-text.md) | [S1-1-A3-E03-reserved-ident-reject](matrix/S1-1-A3-E03-reserved-ident-reject.reml) | 拒否 `parser.ident.reserved_keyword` |
+| [ソーステキストと字句](../source-text.md) | [S1-1-A3-E04-released-keyword-names](matrix/S1-1-A3-E04-released-keyword-names.reml) | 受理、終了値 0 |
+| [ソーステキストと字句](../source-text.md) | [S1-1-A3-E05-macro-declaration-reject](matrix/S1-1-A3-E05-macro-declaration-reject.reml) | 拒否 `parser.top_level_expr.disallowed` |
 | [ソーステキストと字句](../source-text.md) | [S1-1-A4-E01-numeric-literals](matrix/S1-1-A4-E01-numeric-literals.reml) | 受理 |
 
 [旧 ID との対応表](../../../tests/conformance/cases.json)には、字句と名前解決に移した旧基本例と規則別の入力 36 件を記録しています。表にない例は処理系の回帰確認用です。標準出力や規則上の根拠がない場合は未判定として扱います。

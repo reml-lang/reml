@@ -1,0 +1,66 @@
+struct Vec3 { x: float, y: float, z: float }
+
+fn vec3(x: float, y: float, z: float) -> Vec3 = Vec3 { x, y, z }
+
+impl Add<Vec3> for Vec3 {
+  type Output = Vec3
+  fn add(self, other: Vec3) -> Vec3 = vec3(self.x + other.x, self.y + other.y, self.z + other.z)
+}
+
+impl Sub<Vec3> for Vec3 {
+  type Output = Vec3
+  fn sub(self, other: Vec3) -> Vec3 = vec3(self.x - other.x, self.y - other.y, self.z - other.z)
+}
+
+impl Mul<float> for Vec3 {
+  type Output = Vec3
+  fn mul(self, other: float) -> Vec3 = vec3(self.x * other, self.y * other, self.z * other)
+}
+
+impl Mul<Vec3> for float {
+  type Output = Vec3
+  fn mul(self, other: Vec3) -> Vec3 = other * self
+}
+
+impl Mul<Vec3> for Vec3 {
+  type Output = float
+  fn mul(self, other: Vec3) -> float = self.x * other.x + self.y * other.y + self.z * other.z
+}
+
+impl Neg for Vec3 {
+  type Output = Vec3
+  fn neg(self) -> Vec3 = vec3(-self.x, -self.y, -self.z)
+}
+
+struct Ray { origin: Vec3, dir: Vec3 }
+
+impl Ray {
+  fn at(&self, t: float) -> Vec3 = self.origin + self.dir * t
+}
+
+fn show(v: Vec3) -> () { let _ = println("{v.x} {v.y} {v.z}") }
+
+fn named(name: string, v: Vec3) -> Vec3 {
+  let _ = println(name)
+  v
+}
+
+fn main() -> int {
+  let dir = vec3(0.0, 0.5, -1.0)
+  let normal = vec3(0.0, 1.0, 0.0)
+  let ray = Ray { origin: vec3(1.0, 2.0, 3.0), dir }
+  let point = ray.at(4.0)
+  let _ = show(point)
+  let _ = show(dir - normal * (2.0 * (dir * normal)))
+  let _ = show(-(2.0 * point))
+  let _ = show(named("left", point) - named("right", normal))
+  var moved = point
+  moved += dir
+  moved *= 2.0
+  let _ = show(moved)
+  let twice: fn(Vec3) -> Vec3 = |v| v + v
+  let shift = |v| v + dir
+  let _ = show(twice(point))
+  let _ = show(shift(point))
+  0
+}

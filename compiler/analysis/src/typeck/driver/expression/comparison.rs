@@ -617,6 +617,7 @@ pub(in crate::typeck::driver) fn specialize_value_references(
     let mut visit = |child: &mut TypedExprDraft| specialize_value_references(child, state);
     match &mut value.kind {
         Record { fields, .. } => fields.iter_mut().for_each(|(_, value)| visit(value)),
+        ArrayRepeat { value, .. } => visit(value),
         Array { elements }
         | Tuple { elements }
         | FormatCall { args: elements, .. }
@@ -750,6 +751,10 @@ pub(in crate::typeck::driver) fn specialize_value_references(
         | Return { value: None }
         | LoopControl { value: None, .. }
         | Unknown => {}
+    }
+    super::binary::overload::specialize(value, state);
+    if let Binary { operator, left, .. } = &value.kind {
+        super::binary::reject_unsupported_operand(operator, value.span, &left.ty, true, state);
     }
     value.dict_ref_ids.extend(first_ref..state.dict_refs.len());
     if let Some(pending) = value.pending_assertion.take() {

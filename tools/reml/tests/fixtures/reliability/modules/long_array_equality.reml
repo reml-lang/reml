@@ -1,0 +1,19 @@
+module long_array_equality
+
+fn show(name: string, value: bool) -> () { let _ = println("{name} {value}") }
+fn make(first: int) -> [int; 40] { var a = [0; 40]; a[0] = first; a }
+fn main() -> int {
+  var a = [1; 40]
+  let b = [1; 40]
+  show("same", a == b)
+  show("changed on the right", a == { a[3] = 9; a })
+  show("after", a == b)
+  show("call", make(4) == make(4))
+  show("mixed", a != make(1))
+  let x = [2.5; 200000]
+  var y = [2.5; 200000]
+  show("floats", x == y)
+  y[199999] = 1.0
+  show("last", x != y)
+  0
+}

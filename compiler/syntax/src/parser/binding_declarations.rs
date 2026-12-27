@@ -4,7 +4,8 @@ use super::{
     range_to_span, CutParserExt, Decl, DeclKind, Expr, ExprKind, Ident, Param, Pattern,
     PatternKind, Span, TokenKind, TypeAnnot, Visibility,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 pub(super) fn build_let_decl_parser<P, Q, R, S, T>(

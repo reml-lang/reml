@@ -1,0 +1,75 @@
+use std.encode.json as Json
+
+fn primitive(json: Json, index: int) -> Option<int> {
+  let meshes = try json.get("meshes")
+  let mesh = try meshes.item(index)
+  let primitive = try mesh.get("primitive")
+  primitive.as_int()
+}
+
+fn int_text(value: Option<int>) -> string {
+  match value with
+  | .Some(value) -> "{value}"
+  | .None -> "-"
+}
+
+fn float_text(value: Option<float>) -> string {
+  match value with
+  | .Some(value) -> "{value}"
+  | .None -> "-"
+}
+
+fn bool_text(value: Option<bool>) -> string {
+  match value with
+  | .Some(value) -> "{value}"
+  | .None -> "-"
+}
+
+fn string_text(value: Option<string>) -> string {
+  match value with
+  | .Some(value) -> "{value}"
+  | .None -> "-"
+}
+
+fn number(json: Json) -> string = "{int_text(json.as_int())}/{float_text(json.as_float())}"
+
+fn child(json: Json, key: string) -> Json {
+  match json.get(key) with
+  | .Some(value) -> value
+  | .None -> Json.null()
+}
+
+fn main() -> int {
+  let text = """{{"meshes": [{{"primitive": 7}}, 2.0, 2.5, 18446744073709551615, "x"], "name": "箱", "on": true, "none": null}}"""
+  let json = match Json.parse(text) with
+  | .Ok(value) -> value
+  | .Err(error) -> panic(error.message)
+  let _ = println("path {int_text(primitive(json, 0))} {int_text(primitive(json, 1))} {int_text(primitive(json, 9))}")
+  let name = child(json, "name")
+  let on = child(json, "on")
+  let none = child(json, "none")
+  let _ = println("name {string_text(name.as_string())} {bool_text(on.as_bool())}")
+  let _ = println("null {none.is_null()} {json.is_null()}")
+  match child(json, "meshes").items() with
+  | .Some(items) -> {
+      let _ = println("items {items.len()}")
+      for item in items {
+        let _ = println("{number(item)} {string_text(item.as_string())} {Json.stringify(Some(item))}")
+      }
+    }
+  | .None -> { let _ = println("not an array") }
+  match json.fields() with
+  | .Some(fields) -> {
+      let found = Json.stringify(fields.get("on"))
+      let _ = println("field {found}")
+    }
+  | .None -> { let _ = println("not an object") }
+  let _ = println("other {json.items().is_some()} {name.fields().is_some()} {json.as_int().is_some()}")
+  match Json.parse("[1, ") with
+  | .Ok(_) -> { let _ = println("parsed") }
+  | .Err(error) -> { let _ = println(error.code) }
+  match Json.parse("[[1]]", { max_depth: 1, max_input_bytes: 100 }) with
+  | .Ok(_) -> { let _ = println("parsed") }
+  | .Err(error) -> { let _ = println(error.code) }
+  0
+}

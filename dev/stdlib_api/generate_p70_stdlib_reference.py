@@ -62,6 +62,7 @@ CHECKED_MATH_FIXTURE = "tests/examples/runtime_smoke/std-canonical-math-checked-
 BIT_QUERIES_AND_ENUMERATE_FIXTURE = (
     "tools/reml/tests/fixtures/reliability/modules/bit_queries_and_enumerate.reml"
 )
+FLOAT_FUNCTIONS_FIXTURE = "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
 COMPLEX_NUMBERS_FIXTURE = "tools/reml/tests/fixtures/reliability/modules/complex_numbers.reml"
 TEXT_GENERATION_FIXTURE = "tools/reml/tests/fixtures/reliability/modules/text_generation.reml"
 FLOAT_TEXT_FIXTURE = "tests/examples/runtime_smoke/std-canonical-text-float-roundtrip-smoke.reml"
@@ -82,6 +83,10 @@ ITER_GENERATION_APIS = {
     "std.collections.iter.empty",
     "std.collections.iter.once",
     "std.collections.iter.try_unfold",
+}
+COLLECTION_ACCESS_FIXTURE = "tools/reml/tests/fixtures/reliability/collections/access_methods.reml"
+MAP_OPERATIONS_ON_MIR = {
+    f"std.collections.map.{name}" for name in ("keys", "merge", "remove", "update", "values")
 }
 TRY_COLLECT = "std.collections.iter.try_collect"
 TRY_COLLECT_FIXTURE = "tests/examples/runtime_smoke/std-canonical-collections-try-collect-audit-smoke.reml"
@@ -311,6 +316,10 @@ def current_reference_name(name: str) -> str | None:
         "std.collections.iter.collect_vec",
         "std.collections.list.of_iter",
         "std.collections.table.to_map",
+        "std.encode.JsonDecode",
+        "std.encode.JsonEncode",
+        "official.encode.TomlDecode",
+        "official.encode.TomlEncode",
         "std.text.as_bytes",
         "std.text.bytes.from_slice",
         "std.text.bytes.decode_utf8",
@@ -906,6 +915,12 @@ def build_reference():
         "tools/reml/tests/fixtures/reliability/collections/table_storage.reml",
         "runtime/src/collections_table_abi.rs",
     ))
+    entries.extend(current_contract_entries(
+        public_entries, baseline_names, COLLECTIONS_CONTRACT,
+        lambda name: name in {"std.collections.map.len", "std.collections.map.update"}, "collections",
+        "libraries/std/collections/api/map_set.rs", COLLECTION_ACCESS_FIXTURE,
+        "runtime/src/collections_map_abi.rs",
+    ))
     collection_signatures = {
         row["surfaceKey"]: row["signature"]
         for row in read(COLLECTIONS_CONTRACT)["contract"]["frontend"]
@@ -928,6 +943,10 @@ def build_reference():
             entry["availability"]["mir"] = "supported"
             entry["owners"]["test"] += f";{COMPLEX_NUMBERS_FIXTURE}"
             entry["lastVerified"] = "2026-12-13"
+        if name in MAP_OPERATIONS_ON_MIR:
+            entry["availability"]["mir"] = "supported"
+            entry["owners"]["test"] = COLLECTION_ACCESS_FIXTURE
+            entry["lastVerified"] = "2026-12-26"
         if name == "std.math.sqrt":
             entry["availability"]["mir"] = "supported"
             entry["owners"]["test"] += f";{TEXT_GENERATION_FIXTURE}"
@@ -975,6 +994,19 @@ def build_reference():
         "runtime/src/stdlib/math/complex.rs",
     ):
         entry["lastVerified"] = "2026-12-13"
+        entries.append(entry)
+    for entry in current_contract_entries(
+        public_entries, baseline_names, MATH_CONTRACT,
+        lambda name: name in {
+            "std.math.floor", "std.math.ceil", "std.math.round", "std.math.fract",
+            "std.math.asin", "std.math.acos", "std.math.atan", "std.math.atan2",
+            "std.math.sin_cos", "std.math.radians", "std.math.degrees", "std.math.lerp",
+        },
+        "math", "libraries/std/math/api/scalar.rs",
+        FLOAT_FUNCTIONS_FIXTURE,
+        "runtime/src/stdlib/math/scalar.rs",
+    ):
+        entry["lastVerified"] = "2026-12-26"
         entries.append(entry)
     entries.extend(current_contract_entries(
         public_entries, baseline_names, TEXT_CONTRACT,

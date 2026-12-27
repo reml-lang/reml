@@ -1,0 +1,37 @@
+type Shape = | Sphere(float) | Union(Shape, Shape) | Box { size: float } | Empty
+
+fn size(shape: Shape) -> float = match shape with
+  | .Sphere(radius) -> radius
+  | .Union(a, b) -> size(a) + size(b)
+  | .Box { size } -> size
+  | .Empty -> 0.0
+
+fn pair() -> Shape {
+  let ball = Shape.Sphere(1.5)
+  .Union(ball, ball)
+}
+
+fn cube() -> Shape {
+  let side = 3
+  let _ = side
+  .Box { size: 7.0 }
+}
+
+// 括弧の中では、これまでどおり前の行に続く。
+fn grouped() -> Shape {
+  let ball = (Shape
+    .Sphere(4.0))
+  ball
+}
+
+// 小文字の名前は前の行に続く。
+fn field() -> int {
+  let point = { x: 2, y: 3 }
+  point
+    .y
+}
+
+fn main() -> int {
+  let _ = println("{size(pair())} {size(cube())} {size(grouped())} {field()}")
+  0
+}

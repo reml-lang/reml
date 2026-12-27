@@ -6,7 +6,8 @@ use super::{
     range_to_span, span_union, CutParserExt, Decl, Expr, ExprKind, Ident, Pattern, Span, Stmt,
     StmtKind, SyntaxRecoveryMode, TokenKind,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 const ASSIGNMENT_EXPRESSION_ERROR: &str =
@@ -272,7 +273,12 @@ fn capture_place(reading: &mut Expr, writing: &mut Expr, bindings: &mut Vec<Stmt
                 }
                 _ => false,
             };
-            if !literal {
+            if !literal && !reassigns_receiver(source, index) {
+                // キーには整数以外もあるので、添字の型は推論に任せる。
+                let saved = bind_temporary(*index.clone(), false, bindings);
+                **index = saved.clone();
+                **saved_index = saved;
+            } else if !literal {
                 // 通常の添字読み取りと同じく、受け手を解決した後で添字を評価する。
                 // Buffer の借用中に同じ受け手を変更する添字は、通常どおり拒否される。
                 let span = index.span;
@@ -291,6 +297,29 @@ fn capture_place(reading: &mut Expr, writing: &mut Expr, bindings: &mut Vec<Stmt
         }
         _ => {}
     }
+}
+
+/// `x[{ x = y; 0 }] += 1` のように、添字のブロックが受け手自身を置き換えるか。
+fn reassigns_receiver(receiver: &Expr, index: &Expr) -> bool {
+    fn root(expr: &Expr) -> Option<&str> {
+        match &expr.kind {
+            ExprKind::Identifier(ident) => Some(&ident.name),
+            ExprKind::FieldAccess { target, .. } | ExprKind::Index { target, .. } => root(target),
+            ExprKind::Unary {
+                operator: UnaryOp::Deref,
+                expr,
+            } => root(expr),
+            _ => None,
+        }
+    }
+    let ExprKind::Block { statements, .. } = &index.kind else {
+        return false;
+    };
+    let receiver = root(receiver);
+    receiver.is_some()
+        && statements.iter().any(
+            |statement| matches!(&statement.kind, StmtKind::Assign { target, .. } if root(target) == receiver),
+        )
 }
 
 fn capture_receiver(reading: &mut Expr, writing: &mut Expr, bindings: &mut Vec<Stmt>) {

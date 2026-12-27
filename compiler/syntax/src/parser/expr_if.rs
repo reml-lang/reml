@@ -4,7 +4,8 @@ use super::{
     range_to_span, Expr, ExprKind, Literal, LiteralKind, MatchArm, Pattern, PatternKind, Span,
     TokenKind,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 fn build_if_head<'src, E>(

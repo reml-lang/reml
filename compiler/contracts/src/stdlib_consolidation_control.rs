@@ -1369,7 +1369,7 @@ mod tests {
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            833
+            872
         );
         assert_eq!(
             contract

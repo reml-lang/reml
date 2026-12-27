@@ -1049,6 +1049,13 @@ unsafe extern "C" {
     fn reml_call(callee: *mut c_void, argc: i64, argv: *mut *mut c_void) -> *mut c_void;
     fn reml_call_propagating(callee: *mut c_void, argc: i64, argv: *mut *mut c_void)
         -> *mut c_void;
+    fn reml_call_with_owned_args_v1(
+        callee: *mut c_void,
+        argc: i64,
+        argv: *mut *mut c_void,
+        layouts: *mut c_void,
+        propagating: bool,
+    ) -> *mut c_void;
     fn reml_effect_defer_push(
         entry: *mut NativeEffectDefer,
         action: unsafe extern "C" fn(*mut c_void),
@@ -1106,6 +1113,8 @@ unsafe extern "C" {
         value: *mut c_void,
         previous: *mut *mut c_void,
     ) -> bool;
+    fn reml_private_table_find(table: *mut c_void, key: *mut c_void) -> *mut *mut c_void;
+    fn reml_private_table_len(table: *mut c_void) -> i64;
     fn reml_private_table_remove(
         table: *mut c_void,
         key: *mut c_void,

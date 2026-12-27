@@ -1,8 +1,10 @@
 //! Exports the cross-package trait environment of a type-checked module.
 
-use super::driver::source_modules::nominal_types::SourceTypes;
+use super::dictionary_link::DispatchTemplate;
+use super::driver::source_modules::{embedded, nominal_types::SourceTypes};
 use super::driver::trait_defaults::{
-    method_parameter_defaults, parameter_default_functions, parameter_default_name,
+    method_body_call, method_body_functions, method_body_name, method_parameter_defaults,
+    parameter_default_functions, parameter_default_name,
 };
 use super::driver::{
     evaluated_length, parse_package_type_declaration, render_type_for_artifact,
@@ -16,7 +18,7 @@ use reml_analysis_model::TRAIT_WITNESS_SCHEMA;
 use reml_contracts::trait_environment::{
     package_default_code_name, CanonicalGoal, CanonicalTypePattern, ImplCodegenFingerprint,
     ImplExport, ImplRequirementExport, ObligationProofBinding, PackageCodeReference,
-    PackageDictionaryParameter, PackageFunctionExport, PackageIdentity, PackageReturnedCallable,
+    PackageDictionaryParameter, PackageFunctionExport, PackageIdentity, PackageMethod, PackageReturnedCallable,
     PackageReturnedCallables, PackageScopedIoBorrows, PackageScopedIoFunction,
     PackageSyncOwnership, PackageTypeDeclaration, TraitAssociatedItemContract,
     TraitAssociatedTypeBound, TraitCodeArtifact, TraitEnvironmentArtifact, TraitEnvironmentError,
@@ -27,14 +29,17 @@ use reml_contracts::trait_environment::{
 use sha2::{Digest, Sha256};
 
 use crate::parser::ast::{
-    BinaryOp, DeclKind, Expr, ExprKind, Function, FunctionSignature, Ident, ImplItem, LiteralKind,
+    BinaryOp, DeclKind, Expr, ExprKind, Function, FunctionSignature, Ident, ImplDecl, ImplItem, LiteralKind,
     Module, PatternKind, TraitDecl, TraitItem, TraitItemKind, TraitRef, TypeAnnot, TypeArrayLength,
     TypeArrayLengthKind, TypeDeclBody, TypeKind, TypeLiteral, TypeRecordField, TypeTupleElement,
     TypeUnionVariant, UnaryOp, VariantPayload, Visibility, WherePredicate,
 };
 pub(super) use crate::parser::path_syntax::canonicalize_selection_paths as artifact_source_paths;
 use crate::parser::ParserDriver;
-use crate::semantics::{mir, typed::TypedModule};
+use crate::semantics::{
+    mir,
+    typed::{TypedFunction, TypedModule},
+};
 use crate::span::Span;
 
 /// パッケージ発行に必要な、ソースモジュールごとの検査済み情報。
@@ -52,9 +57,13 @@ pub(crate) struct TraitArtifactModule {
     comptime_trait_defaults:
         HashMap<(Span, String), reml_contracts::trait_environment::PackageComptimeValue>,
     checked_symbols: HashMap<Span, String>,
+    /// 検査で補った既定メソッドも含む、実行コードを持つ関数の名前。
+    function_names: HashSet<String>,
     proof_sites: Vec<TraitProofSite>,
     function_traits: HashMap<String, HashSet<String>>,
     parameter_default_functions: HashMap<String, (PackageFunctionExport, HashSet<String>)>,
+    /// 署名にそのまま書ける、トレイトの引数の既定式のソース。
+    parameter_default_sources: HashMap<Span, String>,
 }
 
 #[derive(Debug, Clone)]
@@ -66,6 +75,31 @@ struct TraitProofSite {
 }
 
 impl TraitArtifactModule {
+    /// 宣言のソース位置に対応する元のテキストから、引数の既定式を書き写す。
+    pub(crate) fn with_source(mut self, source: Option<&str>) -> Self {
+        self.parameter_default_sources = self
+            .declarations
+            .iter()
+            .filter_map(|decl| match &decl.kind {
+                DeclKind::Trait(declaration) => Some(&declaration.items),
+                _ => None,
+            })
+            .flatten()
+            .filter_map(|item| match &item.kind {
+                TraitItemKind::Function { signature, .. } => Some(&signature.params),
+                _ => None,
+            })
+            .flatten()
+            .filter_map(|param| param.default.as_ref())
+            .filter(|value| portable_dependency_default(value))
+            .filter_map(|value| {
+                let text = source?.get(value.span.start as usize..value.span.end as usize)?;
+                Some((value.span, text.to_owned()))
+            })
+            .collect();
+        self
+    }
+
     pub(crate) fn new(
         path: &str,
         module: &Module,
@@ -164,14 +198,26 @@ impl TraitArtifactModule {
                         .map(|binding| (binding.span, binding.name.clone())),
                 )
                 .collect(),
+            function_names: typed
+                .functions
+                .iter()
+                .map(|function| function.name.clone())
+                .collect(),
             proof_sites: trait_proof_sites(typed),
             function_traits: module
                 .functions
                 .iter()
                 .filter(|function| function.visibility == Visibility::Public)
                 .map(|function| (function.name.name.clone(), function_trait_names(function)))
+                .chain(typed.functions.iter().filter_map(|checked| {
+                    let (implementation, function) = public_method(module, checked)?;
+                    let mut names = function_trait_names(function);
+                    names.extend(predicate_trait_names(&implementation.where_clause));
+                    Some((checked.name.clone(), names))
+                }))
                 .collect(),
             parameter_default_functions,
+            parameter_default_sources: HashMap::new(),
         }
     }
 }
@@ -197,6 +243,135 @@ fn trait_proof_sites(typed: &TypedModule) -> Vec<TraitProofSite> {
                 })
         })
         .collect()
+}
+
+/// 検査済みの関数が、公開型に固有の `impl` で定義した公開項目なら、その宣言を返す。
+fn public_method<'a>(
+    module: &'a Module,
+    checked: &TypedFunction,
+) -> Option<(&'a ImplDecl, &'a Function)> {
+    if !checked.is_public || !checked.name.starts_with("impl__") {
+        return None;
+    }
+    let found = module.decls.iter().find_map(|decl| {
+        let DeclKind::Impl(implementation) = &decl.kind else {
+            return None;
+        };
+        if implementation.trait_ref.is_some() {
+            return None;
+        }
+        implementation.items.iter().find_map(|item| match item {
+            // 既定式の実行コードも同じ範囲を持つので、名前も照合する。
+            ImplItem::Function(function)
+                if function.span == checked.span
+                    && checked.name.ends_with(&format!("__{}", function.name.name)) =>
+            {
+                Some((implementation, function))
+            }
+            _ => None,
+        })
+    })?;
+    let owner = method_owner(found.0);
+    module
+        .decls
+        .iter()
+        .any(|decl| {
+            decl.visibility == Visibility::Public
+                && match &decl.kind {
+                    DeclKind::Type { decl } => decl.name.name == owner,
+                    DeclKind::Struct(decl) => decl.name.name == owner,
+                    DeclKind::Enum(decl) => decl.name.name == owner,
+                    _ => false,
+                }
+        })
+        .then_some(found)
+}
+
+fn method_owner(implementation: &ImplDecl) -> String {
+    let target = implementation.target.render();
+    target.split('<').next().unwrap_or(&target).to_owned()
+}
+
+/// 固有の `impl` の項目を、`Self` を含まない単独の関数の宣言にする。
+fn standalone_method(
+    implementation: &ImplDecl,
+    function: &Function,
+    type_names: &HashMap<String, String>,
+    lengths: &HashMap<String, i64>,
+) -> Function {
+    let generics = &implementation.generics;
+    let mut names = HashMap::<String, String>::new();
+    let resolve = |annotation: &TypeAnnot, names: &HashMap<String, String>| {
+        let mut annotation = annotation.clone();
+        rewrite_annotation_with_lengths(
+            &mut annotation,
+            &mut |name| {
+                if !generics.iter().any(|generic| generic.name == name.name) {
+                    if let Some(resolved) = names
+                        .get(&name.name)
+                        .cloned()
+                        .or_else(|| export_type_name(type_names, &name.name))
+                    {
+                        name.name = resolved;
+                    }
+                }
+            },
+            &mut |length| normalize_array_length(length, lengths),
+        );
+        annotation
+    };
+    let target = resolve(&implementation.target, &names);
+    names.insert("Self".into(), target.render());
+    for item in &implementation.items {
+        let ImplItem::Decl(item) = item else { continue };
+        let DeclKind::Type { decl } = &item.kind else {
+            continue;
+        };
+        if let Some(TypeDeclBody::Alias { ty }) = &decl.body {
+            let resolved = resolve(ty, &names).render();
+            names.insert(format!("Self::{}", decl.name.name), resolved.clone());
+            names.insert(decl.name.name.clone(), resolved);
+        }
+    }
+    let mut function = function.clone();
+    let mut parameters = generics.clone();
+    parameters.extend(
+        std::mem::take(&mut function.generics)
+            .into_iter()
+            .filter(|own| !generics.iter().any(|generic| generic.name == own.name)),
+    );
+    function.generics = parameters;
+    function
+        .where_clause
+        .splice(0..0, implementation.where_clause.iter().cloned());
+    rewrite_function_types_with_lengths(
+        &mut function,
+        |name| {
+            names
+                .get(name)
+                .cloned()
+                .or_else(|| export_type_name(type_names, name))
+        },
+        &mut |length| normalize_array_length(length, lengths),
+    );
+    for param in &mut function.params {
+        if param.type_annotation.is_none()
+            && matches!(&param.pattern.kind, PatternKind::Var(name) if name.name == "self")
+        {
+            param.type_annotation = Some(target.clone());
+        }
+    }
+    function
+}
+
+fn predicate_trait_names(predicates: &[WherePredicate]) -> impl Iterator<Item = String> + '_ {
+    predicates
+        .iter()
+        .flat_map(|predicate| match predicate {
+            WherePredicate::TypeBound { bounds, .. } => bounds.as_slice(),
+            WherePredicate::Trait { trait_ref } => std::slice::from_ref(trait_ref),
+        })
+        .map(|reference| reference.name.name.clone())
 }
 
 fn function_trait_names(function: &Function) -> HashSet<String> {
@@ -494,6 +669,33 @@ pub(crate) fn imported_trait_declarations_from_exports(
                 ))
             })?;
         declaration.items.extend(structured_items);
+        let declared = declaration.clone();
+        for item in &mut declaration.items {
+            let TraitItemKind::Function {
+                signature,
+                default_body,
+            } = &mut item.kind
+            else {
+                continue;
+            };
+            *default_body = exported
+                .items
+                .iter()
+                .find(|item| item.kind == "method" && item.name == signature.name.name)
+                .and_then(|item| item.parameter_defaults.get(&signature.params.len()))
+                .map(|body| {
+                    let symbol = package_symbol(
+                        &exported.identity.definition_package.canonical_id(),
+                        body.function.code_name(),
+                    );
+                    Box::new(method_body_call(
+                        symbol,
+                        &declared,
+                        signature,
+                        signature.span,
+                    ))
+                });
+        }
         declarations.push(declaration);
     }
     Ok(declarations)
@@ -591,8 +793,14 @@ fn annotation_from_scoped_pattern(
             annotation(function_pattern_annotation(*requires_unsafe, generics, labels, args, span)?)
         }
         CanonicalTypePattern::Constructor {
-            name, arguments, ..
+            name,
+            identity,
+            arguments,
         } => {
+            let name = &identity
+                .as_ref()
+                .and_then(embedded::type_path)
+                .unwrap_or_else(|| name.clone());
             let args = arguments
                 .iter()
                 .map(convert)
@@ -906,7 +1114,20 @@ fn export_trait_code_with_locals(
             (local, symbol)
         })
         .collect::<BTreeMap<_, _>>();
+    let dependency_prefixes = environment
+        .dependency_package_identities
+        .iter()
+        .map(|id| package_symbol(id, ""))
+        .collect::<Vec<_>>();
     for declaration in &module.c_structs {
+        // 標準の型と依存パッケージの型は、どのパッケージの実行コードでも同じ名前にする。
+        if embedded::owns(&declaration.name)
+            || dependency_prefixes
+                .iter()
+                .any(|prefix| declaration.name.starts_with(prefix))
+        {
+            continue;
+        }
         code_types.entry(declaration.name.clone()).or_insert_with(|| {
             package_code_symbol(&environment.package, &declaration.name)
         });
@@ -979,7 +1200,7 @@ fn export_trait_code_with_locals(
         }
     }
     let package_id = environment.package.canonical_id();
-    let implementation_names = environment
+    let mut implementation_names = environment
         .impls
         .iter()
         .filter_map(|implementation| {
@@ -994,6 +1215,12 @@ fn export_trait_code_with_locals(
             Some((local, implementation.impl_identity.clone()))
         })
         .collect::<BTreeMap<_, _>>();
+    // 内蔵モジュールの実装は公開しないが、実行コードの中では自分の写しとして区別する。
+    implementation_names.extend(module.impls.keys().filter_map(|local| {
+        let name = local.strip_prefix("root.")?;
+        embedded::owns_implementation(name)
+            .then(|| (local.clone(), format!("{package_id}::{name}")))
+    }));
     if is_source_set {
         for item in environment
             .impls
@@ -1139,13 +1366,14 @@ fn namespace_trait_code_module(
         renames.insert(initializer, format!("__reml_module_binding__{scoped}"));
         renames.insert(name, scoped);
     }
+    let package_id = package.canonical_id();
     for function in functions {
         let name = function["name"].as_str().unwrap_or_default();
         let local_spans = locals.get(name);
         if let Some(scoped) = renames.get(name) {
             function["name"] = serde_json::Value::String(scoped.clone());
         }
-        rewrite_function_identifiers(function, &renames, local_spans);
+        rewrite_function_identifiers(function, &renames, local_spans, &package_id);
     }
     if let Some(bindings) = module
         .get_mut("module_bindings")
@@ -1195,11 +1423,12 @@ fn rewrite_function_identifiers(
     value: &mut serde_json::Value,
     renames: &BTreeMap<String, String>,
     local_spans: Option<&HashSet<Span>>,
+    package: &str,
 ) {
     match value {
         serde_json::Value::Array(items) => {
             for item in items {
-                rewrite_function_identifiers(item, renames, local_spans);
+                rewrite_function_identifiers(item, renames, local_spans, package);
             }
         }
         serde_json::Value::Object(object) => {
@@ -1226,15 +1455,19 @@ fn rewrite_function_identifiers(
                         .get("name")
                         .and_then(serde_json::Value::as_str)
                         .filter(|_| !lexical)
-                        .and_then(|name| renames.get(name))
-                        .cloned()
+                        .and_then(|name| {
+                            renames
+                                .get(name)
+                                .cloned()
+                                .or_else(|| DispatchTemplate::publish(name, package))
+                        })
                     {
                         ident.insert("name".into(), serde_json::Value::String(name));
                     }
                 }
             }
             for nested in object.values_mut() {
-                rewrite_function_identifiers(nested, renames, local_spans);
+                rewrite_function_identifiers(nested, renames, local_spans, package);
             }
         }
         _ => {}
@@ -1397,7 +1630,8 @@ pub fn export_checked_trait_environment(
         HashMap::new(),
         &report.package_array_lengths(),
         &report.shadowed_primitive_types,
-    )];
+    )
+    .with_source(source_text)];
     let mut artifact = export_trait_modules(&modules, package, fingerprints, dependencies, false)?;
     artifact.type_declarations = report.package_type_declarations(module, module_path);
     artifact.public_functions = report.package_function_exports(module, module_path, source_text);
@@ -1591,15 +1825,28 @@ fn export_trait_modules(
                 })
         }))
         .map(|identity| (identity.canonical_id(), identity))
+        .chain(
+            super::driver::operator_traits::artifact_identities()
+                .map(|(canonical, _, identity)| (canonical, identity)),
+        )
         .collect::<BTreeMap<_, _>>();
     let type_constructors = modules
         .iter()
+        .filter(|source| !embedded::owns(&source.path))
         .flat_map(|source| collect_type_constructors(&source.declarations, &package, &source.path))
+        .collect::<Vec<_>>();
+    // 内蔵モジュールの型は、標準ライブラリの定義として参照するだけで、このパッケージの型にはしない。
+    let language = PackageIdentity::language();
+    let embedded_constructors = modules
+        .iter()
+        .filter(|source| embedded::owns(&source.path))
+        .flat_map(|source| collect_type_constructors(&source.declarations, &language, &source.path))
         .collect::<Vec<_>>();
     let all_constructors = dependencies
         .into_iter()
         .flat_map(|snapshot| &snapshot.type_constructors)
-        .chain(&type_constructors);
+        .chain(&type_constructors)
+        .chain(&embedded_constructors);
     let mut type_paths = BTreeMap::new();
     for constructor in all_constructors.clone() {
         let path = format!(
@@ -1610,7 +1857,7 @@ fn export_trait_modules(
             package_code_symbol(&constructor.definition_package, &path),
             constructor.clone(),
         );
-        if constructor.definition_package == package {
+        if constructor.definition_package == package || constructor.definition_package == language {
             type_paths.insert(path, constructor.clone());
         }
     }
@@ -1629,7 +1876,10 @@ fn export_trait_modules(
     }
 
     let mut source_scopes = BTreeMap::new();
-    for source in modules {
+    for source in modules
+        .iter()
+        .filter(|source| !embedded::owns(&source.path))
+    {
         let module_path = source.path.as_str();
         let mut identities = dependency_traits
             .clone()
@@ -1674,11 +1924,18 @@ fn export_trait_modules(
                 .entry(marker.declaration_name.clone())
                 .or_insert(marker);
         }
+        for (_, names, identity) in super::driver::operator_traits::artifact_identities() {
+            for name in names {
+                identities.entry(name).or_insert_with(|| identity.clone());
+            }
+        }
         let type_aliases = collect_type_aliases(&source.declarations);
         let mut type_constructor_map = all_constructors
             .clone()
             .filter(|constructor| {
-                constructor.definition_package != package || constructor.module_path == module_path
+                constructor.module_path == module_path
+                    || constructor.definition_package != package
+                        && constructor.definition_package != language
             })
             .map(|constructor| (constructor.declaration_name.clone(), constructor.clone()))
             .collect::<BTreeMap<_, _>>();
@@ -1744,11 +2001,22 @@ fn export_trait_modules(
                                             replacements
                                                 .insert(generic.name.as_str(), format!("$m{index}"));
                                         }
+                                        let arity = signature.params.len();
+                                        let bodies = default_body.iter().map(|_| (
+                                            arity,
+                                            method_body_name(&identity.declaration_name, &signature.name.name),
+                                            (0..arity).collect::<Vec<_>>(),
+                                        ));
                                         let parameter_defaults = method_parameter_defaults(signature)
-                                            .filter_map(|(slot, _, inputs)| {
-                                                let name = parameter_default_name(
+                                            .map(|(slot, _, inputs)| (
+                                                slot,
+                                                parameter_default_name(
                                                     &identity.declaration_name, &signature.name.name, slot,
-                                                );
+                                                ),
+                                                inputs,
+                                            ))
+                                            .chain(bodies)
+                                            .filter_map(|(slot, name, inputs)| {
                                                 let (function, needed_traits) =
                                                     source.parameter_default_functions.get(&name)?;
                                                 let mut function = function.clone();
@@ -1763,17 +2031,35 @@ fn export_trait_modules(
                                             })
                                             .collect::<BTreeMap<_, _>>();
                                         let mut exported_signature = signature.clone();
-                                        for slot in parameter_defaults.keys() {
-                                            exported_signature.params[*slot].default = None;
+                                        for &slot in parameter_defaults.keys().filter(|slot| **slot < arity) {
+                                            exported_signature.params[slot].default = None;
+                                        }
+                                        // 式の描画は診断用なので、残る既定式は元のテキストで書く。
+                                        let mut default_sources = Vec::new();
+                                        for (slot, param) in exported_signature.params.iter_mut().enumerate() {
+                                            let Some(default) = &mut param.default else {
+                                                continue;
+                                            };
+                                            if let Some(text) = source.parameter_default_sources.get(&default.span) {
+                                                *default = Expr::identifier(Ident {
+                                                    name: format!("__reml_default_{slot}"),
+                                                    span: default.span,
+                                                });
+                                                default_sources.push((default.render(), text));
+                                            }
+                                        }
+                                        let mut rendered = replace_type_tokens(
+                                            &exported_signature.render(),
+                                            &replacements,
+                                        );
+                                        for (placeholder, text) in &default_sources {
+                                            rendered = rendered.replacen(placeholder, text, 1);
                                         }
                                         TraitItemExport {
                                             slot_id: slot_id(&identity, "method", &signature.name.name),
                                             kind: "method".into(),
                                             name: signature.name.name.clone(),
-                                            signature: replace_type_tokens(
-                                                &exported_signature.render(),
-                                                &replacements,
-                                            ),
+                                            signature: rendered,
                                             has_default: default_body.is_some(),
                                             parameter_defaults,
                                             associated_contract: None,
@@ -2049,6 +2335,71 @@ fn export_trait_modules(
                             },
                         })
                         .collect::<Vec<_>>();
+                    // 実装が書かなかったメソッドは、検査で補った既定の本体の実行コードを指す。
+                    for (name, body) in
+                        default_methods(modules, &package, dependencies, &trait_identity)
+                    {
+                        if item_implementations
+                            .iter()
+                            .any(|item| item.kind == "method" && item.item_name == *name)
+                        {
+                            continue;
+                        }
+                        let local = match source
+                            .implementation_symbols
+                            .get(&(source_impl_identity.clone(), name.to_owned()))
+                        {
+                            Some(symbol) => symbol.clone(),
+                            None => {
+                                // 書かれたメソッドがあれば、その名前から実装の接頭辞を得る。
+                                let written = impl_decl.items.iter().find_map(|item| {
+                                    let ImplItem::Function(function) = item else {
+                                        return None;
+                                    };
+                                    let prefix = source
+                                        .checked_symbols
+                                        .get(&function.span)?
+                                        .strip_suffix(function.name.name.as_str())?;
+                                    Some(format!("{prefix}{name}"))
+                                });
+                                let label = super::driver::normalize_impl_target_for_match;
+                                let arguments = explicit_arguments
+                                    .iter()
+                                    .map(|argument| label(argument))
+                                    .collect::<Vec<_>>();
+                                let local = written.unwrap_or_else(|| {
+                                    local_impl_item_symbol(
+                                        &trait_ref.name.name,
+                                        &label(&self_type),
+                                        &arguments,
+                                        name,
+                                    )
+                                });
+                                if !source.function_names.contains(&local) {
+                                    continue;
+                                }
+                                if is_source_set {
+                                    format!("root.{module_path}.{local}")
+                                } else {
+                                    local
+                                }
+                            }
+                        };
+                        let slot = slot_id(&trait_identity, "method", name);
+                        codegen_fingerprints.push(ImplCodegenFingerprint {
+                            impl_identity: impl_identity.clone(),
+                            item_slot_id: slot.clone(),
+                            implementation_sha256: format!("{:x}", Sha256::digest(body.as_bytes())),
+                        });
+                        item_implementations.push(TraitItemImplementation {
+                            slot_id: slot,
+                            kind: "method".into(),
+                            item_name: name.to_owned(),
+                            implementation_symbol: package_code_symbol(&package, &local),
+                            associated_type_value: None,
+                            comptime_value: None,
+                        });
+                    }
                     // 型検査で補った既定値も、実装が供給する確定値として発行する。
                     for binding in source
                         .comptime_bindings
@@ -2177,12 +2528,22 @@ fn export_trait_modules(
     }
 
     let mut proof_bindings = Vec::new();
-    for source in modules {
+    for source in modules
+        .iter()
+        .filter(|source| !embedded::owns(&source.path))
+    {
         for site in &source.proof_sites {
             let witness = &site.witness;
             // 標準のReaderとWriterの実装はMIR内のwitnessで実行時ABIに結び付く。
             // 配布パッケージが提供するトレイト実装としては登録しない。
-            if witness.is_native_io_resource() {
+            // 内蔵モジュールと言語組み込みの演算子の実装も、このパッケージが提供するものではない。
+            if witness.is_native_io_resource()
+                || super::driver::operator_traits::is_builtin_impl(&witness.impl_identity)
+                || witness
+                    .impl_identity
+                    .strip_prefix("root.")
+                    .is_some_and(embedded::owns_implementation)
+            {
                 continue;
             }
             let owner = if witness.trait_definition_package == "<current>" {
@@ -2218,6 +2579,12 @@ fn export_trait_modules(
                 .unwrap_or(&witness.impl_identity);
             let impl_identity = local_to_exported_impl
                 .get(local_impl)
+                .or_else(|| {
+                    // このモジュールの実装は、パッケージ名を付けない名前で登録してある。
+                    local_impl
+                        .strip_prefix(&format!("{package_id}::{}::", source.path))
+                        .and_then(|local| local_to_exported_impl.get(local))
+                })
                 .cloned()
                 .or_else(|| {
                     impls
@@ -2522,11 +2889,18 @@ pub(super) fn public_function_exports(
         .iter()
         .filter(|function| function.is_public && function.name != "main")
         .filter_map(|checked| {
-            let declaration = module.functions.iter().find(|function| {
-                function.binding_key() == checked.name && function.qualified_name.is_none()
-            })?;
+            let method = public_method(module, checked);
+            let declaration = match method {
+                Some((_, function)) => function,
+                None => module.functions.iter().find(|function| {
+                    function.binding_key() == checked.name && function.qualified_name.is_none()
+                })?,
+            };
             let mut resolved;
-            let declaration = if type_names.is_empty() && lengths.is_empty() { declaration } else {
+            let declaration = if let Some((implementation, function)) = method {
+                resolved = standalone_method(implementation, function, type_names, lengths);
+                &resolved
+            } else if type_names.is_empty() && lengths.is_empty() { declaration } else {
                 resolved = declaration.clone();
                 rewrite_function_types_with_lengths(
                     &mut resolved,
@@ -2535,7 +2909,15 @@ pub(super) fn public_function_exports(
                 );
                 &resolved
             };
-            let mut generics = checked.generic_parameters.clone();
+            let mut generics = if method.is_some() {
+                declaration
+                    .generics
+                    .iter()
+                    .map(|generic| generic.name.clone())
+                    .collect()
+            } else {
+                checked.generic_parameters.clone()
+            };
             let mut inferred = BTreeMap::new();
             let mut signature_type = |annotation: Option<&TypeAnnot>, ty: &str| {
                 if let Some(annotation) = annotation {
@@ -2640,11 +3022,16 @@ pub(super) fn public_function_exports(
             Some(PackageFunctionExport {
                 module_path: module_path.trim_start_matches("::").to_owned(),
                 name: checked.name.clone(),
+                method: method.map(|(implementation, function)| PackageMethod {
+                    owner: method_owner(implementation),
+                    name: function.name.name.clone(),
+                    is_prop: function.is_prop,
+                }),
                 linked_name: None,
                 type_syntax: TypeSyntaxVersion::Grouped,
                 signature: artifact_source_paths(format!(
                     "{attribute}{asynchronous}{safety}fn {}{generics}({parameters}) -> {result}{requirements}",
-                    checked.name
+                    method.map_or(&checked.name, |(_, function)| &function.name.name)
                 )),
                 trait_bindings: BTreeMap::new(),
                 effects: checked.effects.clone(),
@@ -2707,6 +3094,7 @@ fn export_trait_parameter_default_functions(
         .map(|function| (function.name.as_str(), function))
         .collect::<HashMap<_, _>>();
     parameter_default_functions(module, true)
+        .chain(method_body_functions(module))
         .filter_map(|mut function| {
             let checked = *functions.get(function.name.name.as_str())?;
             rewrite_function_types_with_lengths(
@@ -2737,6 +3125,7 @@ fn export_trait_parameter_default_functions(
             let scheme = checked.scheme_id.and_then(|id| typed.schemes.get(id));
             let call_effects = checked.exported_call_effects(scheme);
             let export = PackageFunctionExport {
+                method: None,
                 module_path: path.to_owned(),
                 name,
                 signature: artifact_source_paths(signature.render()),
@@ -2805,6 +3194,10 @@ pub(crate) fn portable_dependency_default(expr: &Expr) -> bool {
             | LiteralKind::Array { elements }
             | LiteralKind::Buffer { elements }
             | LiteralKind::Set { elements } => elements.iter().all(portable_dependency_default),
+            LiteralKind::Repeat { value, length } => {
+                matches!(length.kind, TypeArrayLengthKind::Literal { .. })
+                    && portable_dependency_default(value)
+            }
             LiteralKind::Record { type_name, fields } => {
                 type_name.is_none()
                     && fields
@@ -3284,7 +3677,11 @@ fn trait_identity(
     declaration: &TraitDecl,
 ) -> TraitIdentity {
     TraitIdentity {
-        definition_package: package.clone(),
+        definition_package: if embedded::owns(module_path) {
+            PackageIdentity::language()
+        } else {
+            package.clone()
+        },
         module_path: module_path.into(),
         declaration_name: declaration.name.name.clone(),
         declaration_id: format!("{module_path}::{}", declaration.name.name),
@@ -3313,6 +3710,50 @@ fn normalize_code_type_label(label: &str) -> String {
     }
 }
 
+/// 既定の本体を持つメソッドの名前と、その本体を表す文字列。
+///
+/// 依存パッケージのトレイトでは、本体の代わりに宣言したパッケージとその関数で表す。
+fn default_methods<'a>(
+    modules: &'a [TraitArtifactModule],
+    package: &'a PackageIdentity,
+    dependencies: Option<&'a reml_contracts::trait_environment::TraitEnvironmentSnapshot>,
+    identity: &'a TraitIdentity,
+) -> impl Iterator<Item = (&'a str, String)> {
+    let inherited = dependencies
+        .into_iter()
+        .flat_map(|snapshot| &snapshot.traits)
+        .filter(move |declaration| declaration.identity == *identity)
+        .flat_map(|declaration| &declaration.items)
+        .filter(|item| item.kind == "method" && item.has_default)
+        .map(|item| {
+            let body = method_body_name(&identity.declaration_name, &item.name);
+            let owner = identity.definition_package.canonical_id();
+            (item.name.as_str(), format!("{owner}::{body}"))
+        });
+    modules
+        .iter()
+        .filter(move |source| {
+            identity.definition_package == *package
+                && source.path.trim_start_matches("::") == identity.module_path
+        })
+        .flat_map(|source| &source.declarations)
+        .filter_map(move |decl| match &decl.kind {
+            DeclKind::Trait(declaration) if declaration.name.name == identity.declaration_name => {
+                Some(&declaration.items)
+            }
+            _ => None,
+        })
+        .flatten()
+        .filter_map(|item| match &item.kind {
+            TraitItemKind::Function {
+                signature,
+                default_body: Some(body),
+            } => Some((signature.name.name.as_str(), body.render())),
+            _ => None,
+        })
+        .chain(inherited)
+}
+
 fn local_impl_item_symbol(
     trait_name: &str,
     self_type: &str,
@@ -3338,7 +3779,11 @@ fn local_impl_item_symbol(
 }
 
 pub(crate) fn package_code_symbol(package: &PackageIdentity, local_symbol: &str) -> String {
-    let digest = format!("{:x}", Sha256::digest(package.canonical_id().as_bytes()));
+    package_symbol(&package.canonical_id(), local_symbol)
+}
+
+fn package_symbol(package_id: &str, local_symbol: &str) -> String {
+    let digest = format!("{:x}", Sha256::digest(package_id.as_bytes()));
     format!("pkg__{}__{local_symbol}", &digest[..16])
 }
 

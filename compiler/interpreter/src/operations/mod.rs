@@ -397,6 +397,15 @@ pub(super) fn nested_field_operation_name(value: &JsonValue) -> Option<String> {
     Some(format!("{namespace}.{field}"))
 }
 
+pub(super) fn ordering_value(order: CmpOrdering) -> MirValue {
+    let variant = match order {
+        CmpOrdering::Less => "Ordering::Less",
+        CmpOrdering::Equal => "Ordering::Equal",
+        CmpOrdering::Greater => "Ordering::Greater",
+    };
+    adt(variant, Vec::new())
+}
+
 pub(super) fn binary(
     operator: &str,
     left: MirValue,
@@ -404,12 +413,7 @@ pub(super) fn binary(
     result_type: &str,
 ) -> Result<MirValue, String> {
     if operator == "__reml_compare_order" {
-        let variant = match mir_collection_value_cmp(&left, &right) {
-            CmpOrdering::Less => "Ordering::Less",
-            CmpOrdering::Equal => "Ordering::Equal",
-            CmpOrdering::Greater => "Ordering::Greater",
-        };
-        return Ok(adt(variant, Vec::new()));
+        return Ok(ordering_value(mir_collection_value_cmp(&left, &right)));
     }
     if matches!(operator, "==" | "!=" | "<" | "<=" | ">" | ">=") {
         if let Some(order) = mir_string_order(&left, &right) {
@@ -510,6 +514,7 @@ pub(super) fn binary(
         ("-", MirValue::Float(a), MirValue::Float(b)) => Ok(float_result(a - b, result_type)),
         ("*", MirValue::Float(a), MirValue::Float(b)) => Ok(float_result(a * b, result_type)),
         ("/", MirValue::Float(a), MirValue::Float(b)) => Ok(float_result(a / b, result_type)),
+        ("%", MirValue::Float(a), MirValue::Float(b)) => Ok(float_result(a % b, result_type)),
         ("+", MirValue::String(a), MirValue::String(b)) => Ok(MirValue::String(a + &b)),
         ("==", a, b) => Ok(MirValue::Bool(mir_values_equal(&a, &b, false))),
         ("!=", a, b) => Ok(MirValue::Bool(!mir_values_equal(&a, &b, false))),
@@ -1212,56 +1217,15 @@ pub(super) fn mir_url_to_text(url: &BTreeMap<String, MirValue>) -> Result<String
     ))
 }
 
-pub(super) fn mir_json_value_valid(value: &MirValue) -> bool {
-    mir_json_to_serde(value).is_ok()
-}
-
 pub(super) fn mir_json_to_serde(value: &MirValue) -> Result<JsonValue, &'static str> {
-    let MirValue::Constructor { name, args } = value else {
-        return Err("value is not Json");
-    };
-    match (name.as_str(), args.as_slice()) {
-        ("@Json.Null", []) => Ok(JsonValue::Null),
-        ("@Json.String", [MirValue::String(value)]) => Ok(JsonValue::String(value.clone())),
-        ("@Json.Bool", [MirValue::Bool(value)]) => Ok(JsonValue::Bool(*value)),
-        ("@Json.Number", [MirValue::Int(value)]) => i64::try_from(*value)
-            .map(serde_json::Number::from)
-            .map(JsonValue::Number)
-            .map_err(|_| "JSON integer is out of range"),
-        ("@Json.Number", [MirValue::UInt(value)]) => u64::try_from(*value)
-            .map(serde_json::Number::from)
-            .map(JsonValue::Number)
-            .map_err(|_| "JSON unsigned integer is out of range"),
-        ("@Json.Number", [MirValue::Float(value)]) => serde_json::Number::from_f64(*value)
-            .map(JsonValue::Number)
-            .ok_or("JSON number must be finite"),
-        ("@Json.Array", [MirValue::Array(values)]) => values
-            .iter()
-            .map(mir_json_to_serde)
-            .collect::<Result<Vec<_>, _>>()
-            .map(JsonValue::Array),
-        ("@Json.Object", [MirValue::Map(entries)]) => entries
-            .iter()
-            .map(|(key, value)| match key {
-                MirValue::String(key) => Ok((key.clone(), mir_json_to_serde(value)?)),
-                _ => Err("JSON object key must be Str"),
-            })
-            .collect::<Result<serde_json::Map<_, _>, _>>()
-            .map(JsonValue::Object),
-        _ => Err("invalid Json representation"),
+    match value {
+        MirValue::Json(value) => Ok(value.as_serde().clone()),
+        _ => Err("value is not Json"),
     }
 }
 
-pub(super) fn mir_json_option_to_serde(value: &MirValue) -> Result<JsonValue, &'static str> {
-    match adt_payload(value, "None") {
-        Some(None) => return Ok(JsonValue::Null),
-        Some(Some(_)) => return Err("Option.None must not have a payload"),
-        None => {}
-    }
-    match adt_payload(value, "Some") {
-        Some(Some(value)) => mir_json_to_serde(&value),
-        _ => Err("Json.stringify requires Option<Json>"),
-    }
+pub(super) fn mir_json_string(value: impl Into<String>) -> MirValue {
+    MirValue::Json(Json::string(value).into())
 }
 
 pub(super) fn mir_schema_state(value: &MirValue) -> Option<BTreeMap<String, MirValue>> {
@@ -1944,6 +1908,7 @@ pub(super) fn mir_collection_value_cmp(left: &MirValue, right: &MirValue) -> Cmp
             MirValue::Iter(_) => 15,
             MirValue::Record(_) => 16,
             MirValue::Lexer(_) => 17,
+            MirValue::Json(_) => 47,
             MirValue::LexerOutput(_) => 18,
             MirValue::Cst(_) => 19,
             MirValue::Generator(_) => 20,
@@ -2207,35 +2172,7 @@ pub(super) fn mir_iterator_collector_audit(
 }
 
 pub(super) fn mir_json_from_serde(value: JsonValue) -> MirValue {
-    match value {
-        JsonValue::Null => adt("@Json.Null", vec![]),
-        JsonValue::Bool(value) => adt("@Json.Bool", vec![MirValue::Bool(value)]),
-        JsonValue::String(value) => adt("@Json.String", vec![MirValue::String(value)]),
-        JsonValue::Number(value) => {
-            let value = if let Some(int) = value.as_i64() {
-                MirValue::Int(int.into())
-            } else if let Some(int) = value.as_u64() {
-                MirValue::UInt(int.into())
-            } else {
-                MirValue::Float(value.as_f64().expect("JSON number is finite"))
-            };
-            adt("@Json.Number", vec![value])
-        }
-        JsonValue::Array(values) => adt(
-            "@Json.Array",
-            vec![MirValue::Array(
-                values.into_iter().map(mir_json_from_serde).collect(),
-            )],
-        ),
-        JsonValue::Object(values) => {
-            let mut entries = values
-                .into_iter()
-                .map(|(key, value)| (MirValue::String(key), mir_json_from_serde(value)))
-                .collect::<Vec<_>>();
-            entries.sort_by(|(left, _), (right, _)| mir_collection_value_cmp(left, right));
-            adt("@Json.Object", vec![MirValue::Map(entries)])
-        }
-    }
+    MirValue::Json(Json::from_serde(value).into())
 }
 
 pub(super) fn collect_duplicate_key(
@@ -2294,7 +2231,7 @@ fn audit_envelope<'a>(entries: impl IntoIterator<Item = (&'static str, &'a str)>
         .map(|(key, value)| {
             (
                 MirValue::String(key.into()),
-                adt("@Json.String", vec![MirValue::String(value.into())]),
+                mir_json_string(value),
             )
         })
         .collect::<Vec<_>>();
@@ -2380,6 +2317,8 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
     }
     if reml_contracts::stdlib::v3::is_text_position_operation(name)
         || reml_contracts::float_math::complex::Operation::from_path(name).is_some()
+        || reml_contracts::float_math::scalar::Operation::from_path(name).is_some()
+        || reml_contracts::value_reads::contains(name)
     {
         return true;
     }
@@ -2409,6 +2348,7 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.encode.json.array"
             | "std.encode.json.object"
             | "std.encode.json.stringify"
+            | "std.encode.json.parse"
             | "std.errors.diagnostic.from_error"
             | "std.errors.diagnostic.from_str"
             | "std.errors.option.and_then"
@@ -2795,6 +2735,14 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.math.is_finite"
             | "std.math.sin"
             | "std.math.cos"
+            | "std.math.tan"
+            | "std.math.exp"
+            | "std.math.log"
+            | "std.math.pow"
+            | "std.math.sign"
+            | "std.math.saturating.add"
+            | "std.math.saturating.sub"
+            | "std.math.wrapping.add"
             | "std.math.sqrt"
             | "std.math.round_to"
             | "std.math.truncate_to"
@@ -2815,6 +2763,11 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.math.checked.div"
             | "std.math.checked.clamp"
             | "std.math.convert.try_into"
+            | "std.math.convert.round_into"
+            | "std.math.histogram"
+            | "std.math.linear_regression"
+            | "std.math.percentile"
+            | "std.math.rolling_average"
             | "std.math.mean"
             | "std.math.variance"
             | "std.math.quantiles"
@@ -2844,6 +2797,12 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.collections.map.to_list"
             | "std.collections.map.from_list"
             | "std.collections.map.from_pairs"
+            | "std.collections.map.remove"
+            | "std.collections.map.keys"
+            | reml_contracts::stdlib::v3::MAP_LEN
+            | "std.collections.map.values"
+            | "std.collections.map.merge"
+            | reml_contracts::stdlib::v3::MAP_UPDATE
             | "std.collections.set.empty"
             | "std.collections.set.empty_set"
             | "std.collections.set.insert"
@@ -2878,6 +2837,10 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.collections.table.new_table"
             | "std.collections.table.insert"
             | "std.collections.table.remove"
+            | reml_contracts::stdlib::v3::TABLE_GET
+            | reml_contracts::stdlib::v3::TABLE_CONTAINS_KEY
+            | reml_contracts::stdlib::v3::TABLE_LEN
+            | reml_contracts::stdlib::v3::TABLE_UPDATE
             | "std.collections.table.iter"
             | "std.collections.table.load_csv"
             | "std.collections.table.load_csv_with_header"
@@ -3246,8 +3209,6 @@ pub(super) fn mir_diagnostic_from_statistics_error(
         unreachable!("Diagnostic は公開レコード");
     };
     let code = MirValue::String(format!("math.statistics.{kind}"));
-    let kind = adt("@Json.String", vec![MirValue::String(kind.into())]);
-    let entry = (MirValue::String("kind".into()), kind.clone());
     fields.insert("code".into(), mir_some(code.clone()));
     fields.insert("codes".into(), MirValue::Array(vec![code]));
     fields.insert(
@@ -3259,11 +3220,11 @@ pub(super) fn mir_diagnostic_from_statistics_error(
         MirValue::Map(vec![
             (
                 MirValue::String("message".into()),
-                adt("@Json.String", vec![MirValue::String(message.clone())]),
+                mir_json_string(message.clone()),
             ),
             (
                 MirValue::String("numeric.statistics".into()),
-                adt("@Json.Object", vec![MirValue::Map(vec![entry])]),
+                mir_json_from_serde(serde_json::json!({ "kind": kind })),
             ),
         ]),
     );
@@ -3271,7 +3232,7 @@ pub(super) fn mir_diagnostic_from_statistics_error(
         "audit_metadata".into(),
         MirValue::Map(vec![(
             MirValue::String("numeric.statistics.kind".into()),
-            kind,
+            mir_json_string(kind),
         )]),
     );
     Some(MirValue::Record(fields))
@@ -3295,7 +3256,7 @@ pub(super) fn mir_equality_test_failure(actual: String, expected: String) -> Mir
         .map(|(name, value)| {
             (
                 MirValue::String(name.into()),
-                adt("@Json.String", vec![MirValue::String(value)]),
+                mir_json_string(value),
             )
         })
         .collect();
@@ -3485,6 +3446,7 @@ pub(super) fn mir_value_to_json(value: &MirValue) -> JsonValue {
         | MirValue::Parser(_)
         | MirValue::ParserMethod { .. }
         | MirValue::Lexer(_)
+        | MirValue::Json(_)
         | MirValue::LexerOutput(_)
         | MirValue::Cst(_)
         | MirValue::ActorReply(_)

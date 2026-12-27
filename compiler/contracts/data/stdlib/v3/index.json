@@ -25,15 +25,15 @@
     "tools": "families/tools.json"
   },
   "surfaceCounts": {
-    "collections": 165,
+    "collections": 171,
     "concurrency": 259,
     "db": 11,
-    "encode": 119,
+    "encode": 135,
     "errors": 125,
     "interop": 118,
     "interop-platform": 30,
     "io": 126,
-    "math": 93,
+    "math": 105,
     "net": 93,
     "observability": 29,
     "parse": 275,
@@ -43,7 +43,7 @@
     "random-crypto-identity": 76,
     "system": 300,
     "testing-tooling": 42,
-    "text": 156,
+    "text": 159,
     "time": 42,
     "tools": 62
   },
@@ -70,5 +70,5 @@
     "time": "full_plane",
     "tools": "full_plane"
   },
-  "totalSurfaces": 2282
+  "totalSurfaces": 2319
 }

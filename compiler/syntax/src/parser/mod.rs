@@ -1,6 +1,6 @@
 //! Parser driver for the Rust frontend.
 
-use chumsky::error::Simple;
+use crate::parser::parse_error::Simple;
 use chumsky::prelude::*;
 use chumsky::recursive::Recursive;
 use chumsky::stream::Stream;
@@ -24,6 +24,7 @@ pub mod path_syntax;
 pub mod streaming_runner;
 
 mod active_pattern_declarations;
+mod parse_error;
 mod attribute_arguments;
 mod bounded_syntax;
 use attribute_arguments::{
@@ -81,6 +82,7 @@ use interpolation_normalize::{
 };
 mod interpolation_scanner;
 mod interpolation_spans;
+pub use interpolation_spans::rewrite_patterns;
 use binding_declarations::{build_let_decl_parser, build_var_decl_parser};
 #[cfg(test)]
 use interpolation_scanner::scan_interpolation_segments;
@@ -90,7 +92,6 @@ mod module_items;
 use module_items::ModuleItem;
 mod module_paths;
 mod name_paths;
-mod named_block_declarations;
 mod nested_match;
 use nested_match::normalize_nested_match_arms;
 mod nominal_declarations;
@@ -185,16 +186,16 @@ use crate::streaming::{
 use crate::token::{Token, TokenKind};
 use crate::unicode::UnicodeDetail;
 use ast::{
-    ActivePatternDecl, ActorSpecDecl, Attribute, Decl, DeclKind, EffectAnnotation, EffectDecl,
-    EnumDecl, EnumVariant, Expr, ExprKind, ExternItem, FixityKind, Function, FunctionSignature,
-    HandleExpr, HandlerDecl, HandlerEntry, Ident, ImplDecl, ImplItem, InlineAsmExpr,
-    InlineAsmInput, InlineAsmOutput, IntBase, Literal, LiteralKind, LlvmIrExpr, MacroDecl,
-    MatchArm, Module, ModuleBody, ModuleDecl, ModuleHeader, ModulePath, OperationDecl, Param,
-    Pattern, PatternKind, PatternRecordField, QualifiedName, RecordField, RelativeHead,
-    SlicePatternItem, Stmt, StmtKind, StringKind, StructDecl, TestDecl, TraitDecl, TraitItem,
-    TraitRef, TypeAnnot, TypeArrayLength, TypeDecl, TypeDeclBody, TypeDeclVariant,
-    TypeDeclVariantPayload, TypeKind, TypeLiteral, TypeRecordField, TypeTupleElement,
-    TypeUnionVariant, UnaryOp, UseDecl, VariantPayload, Visibility, WherePredicate,
+    ActivePatternDecl, Attribute, Decl, DeclKind, EffectAnnotation, EffectDecl, EnumDecl,
+    EnumVariant, Expr, ExprKind, ExternItem, FixityKind, Function, FunctionSignature, HandleExpr,
+    HandlerDecl, HandlerEntry, Ident, ImplDecl, ImplItem, InlineAsmExpr, InlineAsmInput,
+    InlineAsmOutput, IntBase, Literal, LiteralKind, LlvmIrExpr, MatchArm, Module, ModuleBody,
+    ModuleDecl, ModuleHeader, ModulePath, OperationDecl, Param, Pattern, PatternKind,
+    PatternRecordField, QualifiedName, RecordField, RelativeHead, SlicePatternItem, Stmt, StmtKind,
+    StringKind, StructDecl, TestDecl, TraitDecl, TraitItem, TraitRef, TypeAnnot, TypeArrayLength,
+    TypeDecl, TypeDeclBody, TypeDeclVariant, TypeDeclVariantPayload, TypeKind, TypeLiteral,
+    TypeRecordField, TypeTupleElement, TypeUnionVariant, UnaryOp, UseDecl, VariantPayload,
+    Visibility, WherePredicate,
 };
 
 /// The versioned canonical profile used by the parser.
@@ -275,20 +276,15 @@ pub struct ParserTraceEvent {
 }
 
 /// Compatibility trait that exposes a cut API for Chumsky parsers.
-trait CutParserExt<I, O>: chumsky::Parser<I, O, Error = Simple<I>> + Sized
-where
-    I: Clone + std::hash::Hash + Eq,
-{
+trait CutParserExt<O>: chumsky::Parser<TokenKind, O, Error = Simple<TokenKind>> + Sized {
     /// Provides cut as a no-op for API compatibility.
     fn cut(self) -> Self {
         self
     }
 }
 
-impl<I, O, P> CutParserExt<I, O> for P
-where
-    I: Clone + std::hash::Hash + Eq,
-    P: chumsky::Parser<I, O, Error = Simple<I>> + Sized,
+impl<O, P> CutParserExt<O> for P where
+    P: chumsky::Parser<TokenKind, O, Error = Simple<TokenKind>> + Sized
 {
 }
 
@@ -822,8 +818,9 @@ fn module_parser<'src>(
 
     let int_literal = scalar_literals::build_int_literal(source);
 
+    let dot = token_driver::name_dot(source, statement_line_starts);
     let separator = choice((
-        just(TokenKind::Dot).to(()),
+        dot.to(()),
         just(TokenKind::ColonColon).to(()),
     ));
 
@@ -892,13 +889,18 @@ fn module_parser<'src>(
 
         let fixity_literal = scalar_literals::build_fixity_literal();
 
-        let tuple_literal = expr_collections::build_tuple_literal(&expr);
-
         let unit_literal = scalar_literals::build_unit_literal();
 
-        let paren_expr = expr_primitives::build_parenthesized_expression(&expr, syntax_recovery);
+        let paren_or_tuple = expr_primitives::build_parenthesized_or_tuple(&expr, syntax_recovery);
 
-        let array_literal = expr_collections::build_array_literal(&expr, &pattern_for_expr);
+        let repeat_length = type_grammar::build_length(
+            source,
+            ident_for_expr,
+            qualified_ident,
+            &type_parser_for_expr,
+        );
+        let array_literal =
+            expr_collections::build_array_literal(&expr, &pattern_for_expr, &repeat_length);
 
         let record_literal_fields = expr_collections::build_record_fields(
             &pattern_for_lambda_param,
@@ -922,10 +924,10 @@ fn module_parser<'src>(
         );
 
         let qualified_record_name = ident_for_expr
-            .then_ignore(just(TokenKind::Dot))
+            .then_ignore(dot)
             .then(
                 qualified_tail_ident
-                    .then_ignore(just(TokenKind::Dot))
+                    .then_ignore(dot)
                     .repeated(),
             )
             .then(upper_ident)
@@ -1081,11 +1083,10 @@ fn module_parser<'src>(
             typed_record_literal,
             record_literal,
             set_literal,
-            tuple_literal,
             unit_literal,
+            paren_or_tuple,
             contextual_variant.map(Expr::identifier),
             ident_expr,
-            paren_expr,
         ))
         .boxed();
 
@@ -1483,22 +1484,6 @@ fn module_parser<'src>(
     let impl_decl =
         impl_declarations::build_attributed_impl(&attr_list, empty_impl_decl_raw, &impl_decl_raw);
 
-    let macro_decl_raw = named_block_declarations::build_macro_declaration(
-        &visibility,
-        ident,
-        &params,
-        &block_body_parser,
-    );
-    let macro_decl = value_declarations::build_attributed_declaration(&attr_list, &macro_decl_raw);
-    let actor_spec_decl_raw = named_block_declarations::build_actor_spec_declaration(
-        &visibility,
-        ident,
-        &params,
-        &block_body_parser,
-    );
-    let actor_spec_decl =
-        value_declarations::build_attributed_declaration(&attr_list, &actor_spec_decl_raw);
-
     let effect_operation_name =
         effect_declarations::build_operation_name(ident, thread_operation_keyword_ident());
     let effect_operation = effect_declarations::build_operation(
@@ -1546,8 +1531,6 @@ fn module_parser<'src>(
         .boxed();
 
         let named_items = choice((
-            macro_decl.clone().map(ModuleItem::Decl),
-            actor_spec_decl.clone().map(ModuleItem::Decl),
             active_pattern_decl.clone().map(ModuleItem::ActivePattern),
             method_decl.clone().map(ModuleItem::Decl),
         ))
@@ -2063,7 +2046,10 @@ mod parse_result_tests {
 
     #[test]
     fn lexer_error_generates_diagnostics() {
-        let result = ParserDriver::parse("fn @@@");
+        let result = ParserDriver::parse(
+            "fn use crate::parser::parse_error::Simple;
+@",
+        );
         assert!(
             !result.diagnostics.is_empty(),
             "lexer error should produce diagnostics"
@@ -2117,7 +2103,7 @@ fn build() {
         );
         assert!(
             result.diagnostics.is_empty(),
-            "keyword actor in use path should parse: {:?}",
+            "actor in use path should parse: {:?}",
             result
                 .diagnostics
                 .iter()

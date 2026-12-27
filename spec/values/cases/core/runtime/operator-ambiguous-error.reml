@@ -1,0 +1,17 @@
+struct Size { value: float }
+
+impl Mul<float> for Size {
+  type Output = Size
+  fn mul(self, other: float) -> Size = Size { value: self.value * other }
+}
+
+impl Mul<Size> for Size {
+  type Output = float
+  fn mul(self, other: Size) -> float = self.value * other.value
+}
+
+fn main() -> int {
+  let size = Size { value: 2.0 }
+  let scale = |factor| size * factor
+  0
+}

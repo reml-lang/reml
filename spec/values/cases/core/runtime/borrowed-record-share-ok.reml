@@ -1,0 +1,30 @@
+use std.text.bytes
+
+type Tag = { text: string, size: int }
+type Bag = { name: string, items: List<int>, note: Option<string>, tag: Tag, raw: bytes }
+
+// 値を共有できる型のフィールドは、借用したレコードからも読める。
+fn title(bag: &Bag) -> string = bag.name
+fn items(bag: &Bag) -> List<int> = bag.items
+fn label(bag: &Bag) -> string = "{bag.tag.text}{bag.tag.size}"
+fn note(bag: &Bag) -> string = match bag.note with
+  | Some(text) -> text
+  | .None -> "-"
+fn total(bag: &Bag) -> int {
+  var sum = 0
+  for item in bag.items { sum += item }
+  for byte in bag.raw { sum += byte }
+  sum
+}
+
+fn make(values: List<int>) -> bytes = match bytes.from_list(values) with
+  | .Ok(data) -> data
+  | .Err(_) -> panic("0から255の値だけを渡す")
+
+fn main() -> int {
+  let raw = make([1, 2])
+  let bag: Bag = { name: "b", items: [4, 5], note: Some("n"), tag: { text: "t", size: 1 }, raw: raw }
+  let _ = println("{title(bag)} {items(bag).len()} {label(bag)} {note(bag)} {total(bag)}")
+  let _ = println("{bag.name} {bag.items.len()}")
+  0
+}

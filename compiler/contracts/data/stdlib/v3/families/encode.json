@@ -1372,66 +1372,6 @@
         "specificationOwner": "libraries/std/encode/reference.md"
       },
       {
-        "key": "type:JsonDecode",
-        "canonicalPath": "JsonDecode",
-        "category": "type",
-        "stability": "stable",
-        "namespace": "std.encode",
-        "catalogFamily": "encode",
-        "subfamily": "json",
-        "aliases": [],
-        "declaration": {
-          "kind": "type",
-          "typeParameters": [],
-          "declaration": {
-            "kind": "trait",
-            "associated_types": [],
-            "methods": [
-              {
-                "id": "JsonDecode.decode_json",
-                "typeParameters": [],
-                "parameters": [
-                  {
-                    "name": "json",
-                    "ty": {
-                      "kind": "named",
-                      "path": "Json",
-                      "arguments": []
-                    }
-                  }
-                ],
-                "result": {
-                  "kind": "named",
-                  "path": "Result",
-                  "arguments": [
-                    {
-                      "kind": "variable",
-                      "name": "Self"
-                    },
-                    {
-                      "kind": "named",
-                      "path": "DecodeError",
-                      "arguments": []
-                    }
-                  ]
-                },
-                "effects": {
-                  "effects": [],
-                  "openRow": null
-                },
-                "ownership": {
-                  "parameters": [
-                    "borrowed"
-                  ],
-                  "result": "owned"
-                }
-              }
-            ]
-          }
-        },
-        "specificationOwner": "libraries/std/encode/reference.md"
-      },
-      {
         "key": "type:JsonDecodeOptions",
         "canonicalPath": "JsonDecodeOptions",
         "category": "type",
@@ -1495,66 +1435,6 @@
           "declaration": {
             "kind": "opaque",
             "layout_owner": "runtime/src/encode_codec.rs::JsonDecoder"
-          }
-        },
-        "specificationOwner": "libraries/std/encode/reference.md"
-      },
-      {
-        "key": "type:JsonEncode",
-        "canonicalPath": "JsonEncode",
-        "category": "type",
-        "stability": "stable",
-        "namespace": "std.encode",
-        "catalogFamily": "encode",
-        "subfamily": "json",
-        "aliases": [],
-        "declaration": {
-          "kind": "type",
-          "typeParameters": [],
-          "declaration": {
-            "kind": "trait",
-            "associated_types": [],
-            "methods": [
-              {
-                "id": "JsonEncode.encode_json",
-                "typeParameters": [],
-                "parameters": [
-                  {
-                    "name": "self",
-                    "ty": {
-                      "kind": "variable",
-                      "name": "Self"
-                    }
-                  }
-                ],
-                "result": {
-                  "kind": "named",
-                  "path": "Result",
-                  "arguments": [
-                    {
-                      "kind": "named",
-                      "path": "Json",
-                      "arguments": []
-                    },
-                    {
-                      "kind": "named",
-                      "path": "EncodeError",
-                      "arguments": []
-                    }
-                  ]
-                },
-                "effects": {
-                  "effects": [],
-                  "openRow": null
-                },
-                "ownership": {
-                  "parameters": [
-                    "borrowed"
-                  ],
-                  "result": "owned"
-                }
-              }
-            ]
           }
         },
         "specificationOwner": "libraries/std/encode/reference.md"
@@ -2318,6 +2198,132 @@
         "specificationOwner": "libraries/std/encode/reference.md"
       },
       {
+        "key": "value:std.encode.binary.read_f32",
+        "canonicalPath": "std.encode.binary.read_f32",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.encode.binary",
+        "catalogFamily": "encode",
+        "subfamily": "binary",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/encode/reference.md"
+      },
+      {
+        "key": "value:std.encode.binary.read_f64",
+        "canonicalPath": "std.encode.binary.read_f64",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.encode.binary",
+        "catalogFamily": "encode",
+        "subfamily": "binary",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/encode/reference.md"
+      },
+      {
+        "key": "value:std.encode.binary.read_i16",
+        "canonicalPath": "std.encode.binary.read_i16",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.encode.binary",
+        "catalogFamily": "encode",
+        "subfamily": "binary",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/encode/reference.md"
+      },
+      {
+        "key": "value:std.encode.binary.read_i32",
+        "canonicalPath": "std.encode.binary.read_i32",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.encode.binary",
+        "catalogFamily": "encode",
+        "subfamily": "binary",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/encode/reference.md"
+      },
+      {
+        "key": "value:std.encode.binary.read_i64",
+        "canonicalPath": "std.encode.binary.read_i64",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.encode.binary",
+        "catalogFamily": "encode",
+        "subfamily": "binary",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/encode/reference.md"
+      },
+      {
+        "key": "value:std.encode.binary.read_i8",
+        "canonicalPath": "std.encode.binary.read_i8",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.encode.binary",
+        "catalogFamily": "encode",
+        "subfamily": "binary",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/encode/reference.md"
+      },
+      {
+        "key": "value:std.encode.binary.read_u16",
+        "canonicalPath": "std.encode.binary.read_u16",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.encode.binary",
+        "catalogFamily": "encode",
+        "subfamily": "binary",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/encode/reference.md"
+      },
+      {
+        "key": "value:std.encode.binary.read_u32",
+        "canonicalPath": "std.encode.binary.read_u32",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.encode.binary",
+        "catalogFamily": "encode",
+        "subfamily": "binary",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/encode/reference.md"
+      },
+      {
+        "key": "value:std.encode.binary.read_u64",
+        "canonicalPath": "std.encode.binary.read_u64",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.encode.binary",
+        "catalogFamily": "encode",
+        "subfamily": "binary",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/encode/reference.md"
+      },
+      {
         "key": "value:std.encode.binary.write",
         "canonicalPath": "std.encode.binary.write",
         "category": "value",
@@ -2430,6 +2436,62 @@
         "specificationOwner": "libraries/std/encode/reference.md"
       },
       {
+        "key": "value:std.encode.json.as_bool",
+        "canonicalPath": "std.encode.json.as_bool",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.encode.json",
+        "catalogFamily": "encode",
+        "subfamily": "json",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/encode/reference.md"
+      },
+      {
+        "key": "value:std.encode.json.as_float",
+        "canonicalPath": "std.encode.json.as_float",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.encode.json",
+        "catalogFamily": "encode",
+        "subfamily": "json",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/encode/reference.md"
+      },
+      {
+        "key": "value:std.encode.json.as_int",
+        "canonicalPath": "std.encode.json.as_int",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.encode.json",
+        "catalogFamily": "encode",
+        "subfamily": "json",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/encode/reference.md"
+      },
+      {
+        "key": "value:std.encode.json.as_string",
+        "canonicalPath": "std.encode.json.as_string",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.encode.json",
+        "catalogFamily": "encode",
+        "subfamily": "json",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/encode/reference.md"
+      },
+      {
         "key": "value:std.encode.json.bool",
         "canonicalPath": "std.encode.json.bool",
         "category": "value",
@@ -2488,6 +2550,76 @@
       {
         "key": "value:std.encode.json.encoder",
         "canonicalPath": "std.encode.json.encoder",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.encode.json",
+        "catalogFamily": "encode",
+        "subfamily": "json",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/encode/reference.md"
+      },
+      {
+        "key": "value:std.encode.json.fields",
+        "canonicalPath": "std.encode.json.fields",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.encode.json",
+        "catalogFamily": "encode",
+        "subfamily": "json",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/encode/reference.md"
+      },
+      {
+        "key": "value:std.encode.json.get",
+        "canonicalPath": "std.encode.json.get",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.encode.json",
+        "catalogFamily": "encode",
+        "subfamily": "json",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/encode/reference.md"
+      },
+      {
+        "key": "value:std.encode.json.is_null",
+        "canonicalPath": "std.encode.json.is_null",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.encode.json",
+        "catalogFamily": "encode",
+        "subfamily": "json",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/encode/reference.md"
+      },
+      {
+        "key": "value:std.encode.json.item",
+        "canonicalPath": "std.encode.json.item",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.encode.json",
+        "catalogFamily": "encode",
+        "subfamily": "json",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/encode/reference.md"
+      },
+      {
+        "key": "value:std.encode.json.items",
+        "canonicalPath": "std.encode.json.items",
         "category": "value",
         "stability": "stable",
         "namespace": "std.encode.json",
@@ -3608,19 +3740,6 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:JsonDecode",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "stdlib_type",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
-      },
-      {
         "surfaceKey": "type:JsonDecodeOptions",
         "signature": null,
         "binding": {
@@ -3635,19 +3754,6 @@
       },
       {
         "surfaceKey": "type:JsonDecoder",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "stdlib_type",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
-      },
-      {
-        "surfaceKey": "type:JsonEncode",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -4123,6 +4229,556 @@
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/encode.rs::apply_stdlib_contract_encode_hook"
+      },
+      {
+        "surfaceKey": "value:std.encode.binary.read_f32",
+        "signature": {
+          "id": "std-encode-binary-read_f32-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "bytes"
+              }
+            },
+            {
+              "name": "at",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            },
+            {
+              "name": "endian",
+              "ty": {
+                "kind": "named",
+                "path": "Endian",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "copy",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.encode.binary.read_f64",
+        "signature": {
+          "id": "std-encode-binary-read_f64-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "bytes"
+              }
+            },
+            {
+              "name": "at",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            },
+            {
+              "name": "endian",
+              "ty": {
+                "kind": "named",
+                "path": "Endian",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "copy",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.encode.binary.read_i16",
+        "signature": {
+          "id": "std-encode-binary-read_i16-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "bytes"
+              }
+            },
+            {
+              "name": "at",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            },
+            {
+              "name": "endian",
+              "ty": {
+                "kind": "named",
+                "path": "Endian",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "copy",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.encode.binary.read_i32",
+        "signature": {
+          "id": "std-encode-binary-read_i32-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "bytes"
+              }
+            },
+            {
+              "name": "at",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            },
+            {
+              "name": "endian",
+              "ty": {
+                "kind": "named",
+                "path": "Endian",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "copy",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.encode.binary.read_i64",
+        "signature": {
+          "id": "std-encode-binary-read_i64-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "bytes"
+              }
+            },
+            {
+              "name": "at",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            },
+            {
+              "name": "endian",
+              "ty": {
+                "kind": "named",
+                "path": "Endian",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "copy",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.encode.binary.read_i8",
+        "signature": {
+          "id": "std-encode-binary-read_i8-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "bytes"
+              }
+            },
+            {
+              "name": "at",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "copy"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.encode.binary.read_u16",
+        "signature": {
+          "id": "std-encode-binary-read_u16-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "bytes"
+              }
+            },
+            {
+              "name": "at",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            },
+            {
+              "name": "endian",
+              "ty": {
+                "kind": "named",
+                "path": "Endian",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "copy",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.encode.binary.read_u32",
+        "signature": {
+          "id": "std-encode-binary-read_u32-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "bytes"
+              }
+            },
+            {
+              "name": "at",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            },
+            {
+              "name": "endian",
+              "ty": {
+                "kind": "named",
+                "path": "Endian",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "copy",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.encode.binary.read_u64",
+        "signature": {
+          "id": "std-encode-binary-read_u64-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "bytes"
+              }
+            },
+            {
+              "name": "at",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            },
+            {
+              "name": "endian",
+              "ty": {
+                "kind": "named",
+                "path": "Endian",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "UInt",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "copy",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
         "surfaceKey": "value:std.encode.binary.write",
@@ -4607,6 +5263,190 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/encode.rs::apply_stdlib_contract_encode_hook"
       },
       {
+        "surfaceKey": "value:std.encode.json.as_bool",
+        "signature": {
+          "id": "std-encode-json-as_bool-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "json",
+              "ty": {
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "bool"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.encode.json.as_float",
+        "signature": {
+          "id": "std-encode-json-as_float-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "json",
+              "ty": {
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.encode.json.as_int",
+        "signature": {
+          "id": "std-encode-json-as_int-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "json",
+              "ty": {
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.encode.json.as_string",
+        "signature": {
+          "id": "std-encode-json-as_string-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "json",
+              "ty": {
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "string"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
         "surfaceKey": "value:std.encode.json.bool",
         "signature": {
           "id": "std-encode-json-bool-v1",
@@ -4651,14 +5491,7 @@
         "surfaceKey": "value:std.encode.json.decode",
         "signature": {
           "id": "std-encode-json-decode-v1",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": [
-                "JsonDecode"
-              ]
-            }
-          ],
+          "typeParameters": [],
           "parameters": [
             {
               "name": "arg0",
@@ -4681,8 +5514,9 @@
             "path": "Result",
             "arguments": [
               {
-                "kind": "variable",
-                "name": "T"
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
               },
               {
                 "kind": "named",
@@ -4718,14 +5552,7 @@
         "surfaceKey": "value:std.encode.json.decoder",
         "signature": {
           "id": "std-encode-json-decoder-v1",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": [
-                "JsonDecode"
-              ]
-            }
-          ],
+          "typeParameters": [],
           "parameters": [
             {
               "name": "arg0",
@@ -4741,8 +5568,9 @@
             "path": "JsonDecoder",
             "arguments": [
               {
-                "kind": "variable",
-                "name": "T"
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
               }
             ]
           },
@@ -4772,20 +5600,14 @@
         "surfaceKey": "value:std.encode.json.encode",
         "signature": {
           "id": "std-encode-json-encode-v1",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": [
-                "JsonEncode"
-              ]
-            }
-          ],
+          "typeParameters": [],
           "parameters": [
             {
               "name": "arg0",
               "ty": {
-                "kind": "variable",
-                "name": "T"
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
               }
             },
             {
@@ -4839,14 +5661,7 @@
         "surfaceKey": "value:std.encode.json.encoder",
         "signature": {
           "id": "std-encode-json-encoder-v1",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": [
-                "JsonEncode"
-              ]
-            }
-          ],
+          "typeParameters": [],
           "parameters": [
             {
               "name": "arg0",
@@ -4862,8 +5677,9 @@
             "path": "JsonEncoder",
             "arguments": [
               {
-                "kind": "variable",
-                "name": "T"
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
               }
             ]
           },
@@ -4888,6 +5704,266 @@
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/encode.rs::apply_stdlib_contract_encode_hook"
+      },
+      {
+        "surfaceKey": "value:std.encode.json.fields",
+        "signature": {
+          "id": "std-encode-json-fields-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "json",
+              "ty": {
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Map",
+                "arguments": [
+                  {
+                    "kind": "primitive",
+                    "primitive": "string"
+                  },
+                  {
+                    "kind": "named",
+                    "path": "Json",
+                    "arguments": []
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.encode.json.get",
+        "signature": {
+          "id": "std-encode-json-get-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "json",
+              "ty": {
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
+              }
+            },
+            {
+              "name": "key",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "string"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "copy"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.encode.json.is_null",
+        "signature": {
+          "id": "std-encode-json-is_null-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "json",
+              "ty": {
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "bool"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "copy"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.encode.json.item",
+        "signature": {
+          "id": "std-encode-json-item-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "json",
+              "ty": {
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
+              }
+            },
+            {
+              "name": "index",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "copy"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.encode.json.items",
+        "signature": {
+          "id": "std-encode-json-items-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "json",
+              "ty": {
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "List",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "Json",
+                    "arguments": []
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
         "surfaceKey": "value:std.encode.json.null",
@@ -5087,12 +6163,6 @@
           "id": "std-encode-json-read-v1",
           "typeParameters": [
             {
-              "name": "T",
-              "constraints": [
-                "JsonDecode"
-              ]
-            },
-            {
               "name": "R",
               "constraints": [
                 "Reader"
@@ -5121,8 +6191,9 @@
             "path": "Result",
             "arguments": [
               {
-                "kind": "variable",
-                "name": "T"
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
               },
               {
                 "kind": "named",
@@ -5250,12 +6321,6 @@
           "id": "std-encode-json-write-v1",
           "typeParameters": [
             {
-              "name": "T",
-              "constraints": [
-                "JsonEncode"
-              ]
-            },
-            {
               "name": "W",
               "constraints": [
                 "Writer"
@@ -5273,8 +6338,9 @@
             {
               "name": "arg1",
               "ty": {
-                "kind": "variable",
-                "name": "T"
+                "kind": "named",
+                "path": "Json",
+                "arguments": []
               }
             },
             {
@@ -7775,6 +8841,699 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
+        "surfaceKey": "value:std.encode.binary.read_f32",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.encode.binary.read_f32"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/text_bytes_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.encode.binary.read_f64",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.encode.binary.read_f64"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/text_bytes_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.encode.binary.read_i16",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.encode.binary.read_i16"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/text_bytes_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.encode.binary.read_i32",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.encode.binary.read_i32"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/text_bytes_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.encode.binary.read_i64",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.encode.binary.read_i64"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/text_bytes_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.encode.binary.read_i8",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.encode.binary.read_i8"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/text_bytes_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.encode.binary.read_u16",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.encode.binary.read_u16"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/text_bytes_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.encode.binary.read_u32",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.encode.binary.read_u32"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/text_bytes_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.encode.binary.read_u64",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.encode.binary.read_u64"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "数値の並び順または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/text_bytes_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
         "surfaceKey": "value:std.encode.binary.write",
         "route": {
           "kind": "direct_native",
@@ -8383,6 +10142,314 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
+        "surfaceKey": "value:std.encode.json.as_bool",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.encode.json.as_bool"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/json_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.encode.json.as_float",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.encode.json.as_float"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/json_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.encode.json.as_int",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.encode.json.as_int"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/json_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.encode.json.as_string",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.encode.json.as_string"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/json_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
         "surfaceKey": "value:std.encode.json.bool",
         "route": {
           "kind": "direct_native",
@@ -8761,6 +10828,391 @@
           "kind": "none"
         },
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.encode.json.fields",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.encode.json.fields"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/json_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.encode.json.get",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.encode.json.get"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/json_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.encode.json.is_null",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.encode.json.is_null"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/json_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.encode.json.item",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.encode.json.item"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/json_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.encode.json.items",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.encode.json.items"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/json_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+                ],
+                "reopenCondition": "Json の数値の扱いまたは共有の仕方を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/json_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/json_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
       },
       {
         "surfaceKey": "value:std.encode.json.null",
@@ -11971,6 +14423,573 @@
         "nativeOwner": "not-applicable"
       },
       {
+        "abiKey": "abi:value:std.encode.binary.read_f32",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.encode.binary.read_f32"
+        },
+        "logicalOperation": "std.encode.binary.read_f32",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "at",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "i64"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "endian",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_binary_read_f32_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/text_bytes_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/text_bytes_abi.rs",
+        "nativeOwner": "runtime/src/text_bytes_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.encode.binary.read_f64",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.encode.binary.read_f64"
+        },
+        "logicalOperation": "std.encode.binary.read_f64",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "at",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "i64"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "endian",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_binary_read_f64_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/text_bytes_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/text_bytes_abi.rs",
+        "nativeOwner": "runtime/src/text_bytes_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.encode.binary.read_i16",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.encode.binary.read_i16"
+        },
+        "logicalOperation": "std.encode.binary.read_i16",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "at",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "i64"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "endian",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_binary_read_i16_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/text_bytes_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/text_bytes_abi.rs",
+        "nativeOwner": "runtime/src/text_bytes_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.encode.binary.read_i32",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.encode.binary.read_i32"
+        },
+        "logicalOperation": "std.encode.binary.read_i32",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "at",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "i64"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "endian",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_binary_read_i32_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/text_bytes_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/text_bytes_abi.rs",
+        "nativeOwner": "runtime/src/text_bytes_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.encode.binary.read_i64",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.encode.binary.read_i64"
+        },
+        "logicalOperation": "std.encode.binary.read_i64",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "at",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "i64"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "endian",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_binary_read_i64_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/text_bytes_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/text_bytes_abi.rs",
+        "nativeOwner": "runtime/src/text_bytes_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.encode.binary.read_i8",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.encode.binary.read_i8"
+        },
+        "logicalOperation": "std.encode.binary.read_i8",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "at",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "i64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_binary_read_i8_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/text_bytes_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/text_bytes_abi.rs",
+        "nativeOwner": "runtime/src/text_bytes_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.encode.binary.read_u16",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.encode.binary.read_u16"
+        },
+        "logicalOperation": "std.encode.binary.read_u16",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "at",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "i64"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "endian",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_binary_read_u16_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/text_bytes_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/text_bytes_abi.rs",
+        "nativeOwner": "runtime/src/text_bytes_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.encode.binary.read_u32",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.encode.binary.read_u32"
+        },
+        "logicalOperation": "std.encode.binary.read_u32",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "at",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "i64"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "endian",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_binary_read_u32_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/text_bytes_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/text_bytes_abi.rs",
+        "nativeOwner": "runtime/src/text_bytes_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.encode.binary.read_u64",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.encode.binary.read_u64"
+        },
+        "logicalOperation": "std.encode.binary.read_u64",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "at",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "i64"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "endian",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_binary_read_u64_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/text_bytes_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/text_bytes_abi.rs",
+        "nativeOwner": "runtime/src/text_bytes_abi.rs"
+      },
+      {
         "abiKey": "abi:value:std.encode.binary.write",
         "owner": {
           "kind": "surface",
@@ -12417,6 +15436,194 @@
         "nativeOwner": "not-applicable"
       },
       {
+        "abiKey": "abi:value:std.encode.json.as_bool",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.encode.json.as_bool"
+        },
+        "logicalOperation": "std.encode.json.as_bool",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "json",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_json_as_bool_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/json_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/json_abi.rs",
+        "nativeOwner": "runtime/src/json_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.encode.json.as_float",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.encode.json.as_float"
+        },
+        "logicalOperation": "std.encode.json.as_float",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "json",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_json_as_float_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/json_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/json_abi.rs",
+        "nativeOwner": "runtime/src/json_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.encode.json.as_int",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.encode.json.as_int"
+        },
+        "logicalOperation": "std.encode.json.as_int",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "json",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_json_as_int_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/json_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/json_abi.rs",
+        "nativeOwner": "runtime/src/json_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.encode.json.as_string",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.encode.json.as_string"
+        },
+        "logicalOperation": "std.encode.json.as_string",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "json",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_json_as_string_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/json_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/json_abi.rs",
+        "nativeOwner": "runtime/src/json_abi.rs"
+      },
+      {
         "abiKey": "abi:value:std.encode.json.bool",
         "owner": {
           "kind": "surface",
@@ -12667,6 +15874,256 @@
         ],
         "runtimeOwner": "runtime/src/encode_codec.rs",
         "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.encode.json.fields",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.encode.json.fields"
+        },
+        "logicalOperation": "std.encode.json.fields",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "json",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_json_fields_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/json_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/json_abi.rs",
+        "nativeOwner": "runtime/src/json_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.encode.json.get",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.encode.json.get"
+        },
+        "logicalOperation": "std.encode.json.get",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "json",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "key",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_json_get_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/json_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/json_abi.rs",
+        "nativeOwner": "runtime/src/json_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.encode.json.is_null",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.encode.json.is_null"
+        },
+        "logicalOperation": "std.encode.json.is_null",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "json",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_json_is_null_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/json_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/json_abi.rs",
+        "nativeOwner": "runtime/src/json_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.encode.json.item",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.encode.json.item"
+        },
+        "logicalOperation": "std.encode.json.item",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "json",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "index",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "i64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_json_item_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/json_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/json_abi.rs",
+        "nativeOwner": "runtime/src/json_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.encode.json.items",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.encode.json.items"
+        },
+        "logicalOperation": "std.encode.json.items",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "json",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_encode_json_items_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-encode-value-v1",
+            "sourceOwner": "runtime/src/json_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/json_abi.rs",
+        "nativeOwner": "runtime/src/json_abi.rs"
       },
       {
         "abiKey": "abi:value:std.encode.json.null",

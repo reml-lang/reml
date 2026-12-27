@@ -597,8 +597,6 @@ impl Decl {
             DeclKind::Extern { abi, .. } => format!("{visibility}extern \"{abi}\" ..."),
             DeclKind::Handler(handler) => format!("{visibility}handler {}", handler.name.name),
             DeclKind::Module(decl) => format!("{visibility}module {}", decl.path.render()),
-            DeclKind::Macro(decl) => format!("{visibility}macro {}", decl.name.name),
-            DeclKind::ActorSpec(decl) => format!("{visibility}actor spec {}", decl.name.name),
         }
     }
 }
@@ -676,10 +674,6 @@ pub enum DeclKind {
     Handler(HandlerDecl),
     /// A `module` declaration.
     Module(ModuleDecl),
-    /// A `macro` declaration.
-    Macro(MacroDecl),
-    /// An `actor spec` declaration.
-    ActorSpec(ActorSpecDecl),
 }
 
 /// A first-class test declared at module scope.
@@ -750,9 +744,11 @@ impl TypeDecl {
                 format!("type {}{} = new {}", self.name.name, generics, ty.render())
             }
             Some(TypeDeclBody::Sum { variants }) => format!(
-                "type {}{} = {}",
+                "type {}{} = {}{}",
                 self.name.name,
                 generics,
+                // 1つだけのバリアントは、先頭の `|` がないと型の式として読まれる。
+                if variants.len() == 1 { "| " } else { "" },
                 variants
                     .iter()
                     .map(TypeDeclVariant::render)
@@ -2091,6 +2087,13 @@ pub enum LiteralKind {
         /// The array elements.
         elements: Vec<Expr>,
     },
+    /// 一つの値を繰り返す固定長配列 `[値; 長さ]`。
+    Repeat {
+        /// 一度だけ評価する値。
+        value: Box<Expr>,
+        /// コンパイル時に決まる長さ。
+        length: TypeArrayLength,
+    },
     /// 末尾の `*` で伸縮可能な Buffer を構築するリテラル。
     Buffer {
         /// 初期要素。末尾の `*` は要素に含めない。
@@ -2147,6 +2150,9 @@ impl Literal {
                     .collect::<Vec<_>>()
                     .join(", "),
             ),
+            LiteralKind::Repeat { value, length } => {
+                format!("array([{}; {}])", value.render(), length.raw)
+            }
             LiteralKind::Buffer { elements } => format!(
                 "buffer([{}])",
                 elements
@@ -2268,7 +2274,9 @@ impl Pattern {
                     .collect::<Vec<_>>()
                     .join(", "),
             ),
-            PatternKind::Record { fields, has_rest } => {
+            PatternKind::Record {
+                fields, has_rest, ..
+            } => {
                 let mut parts = fields
                     .iter()
                     .map(|field| match &field.value {
@@ -2391,6 +2399,9 @@ pub enum PatternKind {
         fields: Vec<PatternRecordField>,
         /// Whether the record pattern includes `..`.
         has_rest: bool,
+        /// The struct name in `Point { x, y }`, resolved during type checking.
+        #[serde(skip)]
+        nominal: Option<Ident>,
     },
     /// A constructor pattern.
     Constructor {
@@ -2917,32 +2928,6 @@ impl ActivePatternDecl {
         text.push_str(&self.body.render());
         text
     }
-}
-
-/// AST of a macro declaration.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct MacroDecl {
-    /// The macro name.
-    pub name: Ident,
-    /// The parameters.
-    pub params: Vec<Param>,
-    /// The body expression of the macro.
-    pub body: Expr,
-    /// Span of the entire declaration.
-    pub span: Span,
-}
-
-/// AST of an actor spec declaration.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ActorSpecDecl {
-    /// The actor spec name.
-    pub name: Ident,
-    /// The parameters.
-    pub params: Vec<Param>,
-    /// The body expression of the spec.
-    pub body: Expr,
-    /// Span of the entire declaration.
-    pub span: Span,
 }
 
 /// AST of a function parameter.

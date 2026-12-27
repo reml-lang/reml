@@ -592,3 +592,43 @@ fn failed_initialize_keeps_existing_dependency_catalog_for_implementation() {
     assert_eq!(responses[7]["result"], json!([]));
     assert_eq!(responses[9]["result"], json!([]));
 }
+
+/// 既定のスタックでは型検査が使い切る深さの式を、サーバーの実行ファイルで開く。
+#[test]
+fn server_survives_deeply_nested_calls() {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let depth = 300;
+    let source = format!(
+        "fn inc(x: int) -> int = x + 1\nfn main() -> int = {}0{}\n",
+        "inc(".repeat(depth),
+        ")".repeat(depth)
+    );
+    let uri = "file:///workspace/deep.reml";
+    let mut input = Vec::new();
+    for message in [
+        json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"capabilities":{}}}),
+        json!({"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":uri,"languageId":"reml","version":1,"text":source}}}),
+        json!({"jsonrpc":"2.0","id":2,"method":"textDocument/hover","params":{"textDocument":{"uri":uri},"position":{"line":1,"character":3}}}),
+        json!({"jsonrpc":"2.0","method":"exit","params":{}}),
+    ] {
+        write_lsp_frame(&mut input, &serde_json::to_vec(&message).unwrap()).unwrap();
+    }
+    let mut server = Command::new(env!("CARGO_BIN_EXE_reml-lsp"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("言語サーバーを起動する");
+    let mut stdin = server.stdin.take().unwrap();
+    let writer = std::thread::spawn(move || stdin.write_all(&input));
+    let result = server.wait_with_output().expect("言語サーバーの終了を待つ");
+    writer.join().unwrap().expect("要求を送る");
+    assert!(result.status.success(), "{result:?}");
+    let mut reader = Cursor::new(result.stdout);
+    let mut ids = Vec::new();
+    while let Some(bytes) = read_lsp_frame(&mut reader).unwrap() {
+        ids.push(serde_json::from_slice::<Value>(&bytes).unwrap()["id"].clone());
+    }
+    assert!(ids.contains(&json!(2)), "{ids:?}");
+}

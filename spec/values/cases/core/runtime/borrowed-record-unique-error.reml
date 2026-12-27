@@ -1,0 +1,6 @@
+type Holder = { count: int, data: Option<Buffer<int>> }
+
+// 一意所有の値を含むフィールドは、借用したレコードから取り出せない。
+fn take(holder: &Holder) -> Option<Buffer<int>> = holder.data
+
+fn main() -> int = 0

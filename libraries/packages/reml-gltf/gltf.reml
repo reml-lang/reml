@@ -1,0 +1,386 @@
+// glTF 2.0 の静的なメッシュと基本色を読む。
+//
+// 1つのファイルにまとまった `.glb` と、データ URI だけを使う `.gltf` を受け取る。
+// 外部のファイルは開かない。内容は信頼せず、参照と範囲をすべて確かめる。
+module gltf
+use std.collections.buffer as Buffer
+use std.collections.list as List
+use std.collections.map as Map
+use std.collections.table as Table
+use std.encode.base64 as Base64
+use std.encode.binary as Binary
+use std.encode.data.{Data, field, field_or, field_with, from_json_with, items_with}
+use std.encode.json as Json
+use std.math as Math
+use std.math.linear.{Mat4, Quat, Vec3, vec3}
+use std.text as Text
+
+/// 場面に置いた三角形の集まり。同じメッシュを使う部品は、同じリストを共有する。
+/// `vertices` は位置と法線を6個ずつ、`color` は `0xRRGGBB`。
+pub type Piece = {
+  vertices: List<float>, indices: List<int>, transform: Mat4, color: int, unlit: bool,
+}
+
+type Shape = { vertices: List<float>, indices: List<int>, color: int, unlit: bool }
+
+// 読み取る量の上限
+let max_vertices = 1048576
+let max_indices = 3145728
+let max_pieces = 65536
+
+/// 番号で引く表。
+type Numbered<T> = Map<int, T>
+
+type Document = {
+  scene: Option<int>, scenes: List<Place>, nodes: Numbered<Place>, meshes: Numbered<Mesh>,
+  materials: Numbered<Material>, accessors: Numbered<Accessor>, views: Numbered<View>, sources: List<Source>,
+}
+/// 場面、またはノード。場面の `children` は最上位のノード。
+type Place = { children: List<int>, mesh: Option<int>, local: Mat4 }
+type Mesh = { primitives: List<Primitive> }
+type Primitive = { position: Option<int>, normal: Option<int>, indices: Option<int>, material: Option<int>, mode: int }
+type Material = { color: int, unlit: bool }
+type Accessor = { view: Option<int>, offset: int, component: int, count: int, shape: string, sparse: bool }
+type View = { buffer: int, offset: int, length: int, stride: Option<int> }
+type Source = { uri: Option<string>, length: int }
+
+fn broken() -> DecodeError =
+  { code: "gltf.invalid", message: "glTF の内容が正しくありません。" }
+fn unsupported(message: string) -> DecodeError = { code: "gltf.unsupported", message }
+fn too_large() -> DecodeError = unsupported("glTF の頂点、三角形、または部品が多すぎます。")
+
+fn need<T>(value: Option<T>) -> Result<T, DecodeError> = match value with
+  | .Some(found) -> Ok(found)
+  | .None -> Err(broken())
+fn check(ok: bool) -> Result<(), DecodeError> = if ok then Ok(()) else Err(broken())
+
+fn begins(text: string, prefix: string) -> bool = match Text.split_once(text, prefix) with
+  | .Some((before, _)) -> before == ""
+  | .None -> false
+
+// 文書
+
+fn numbered<T>(items: List<T>) -> Numbered<T> {
+  var found: Numbered<T> = Map.empty()
+  var next = 0
+  for item in items {
+    found = found.insert(next, item)
+    next = next + 1
+  }
+  found
+}
+
+fn has(data: Data, name: string) -> Result<bool, DecodeError> {
+  let found: Option<Data> = try field(data, name)
+  Ok(match found with
+    | .Some(_) -> true
+    | .None -> false)
+}
+
+/// 表の `name` にある並びを `read` で読む。なければ空。
+fn list<T>(
+  data: Data, name: string, read: fn(Data) -> Result<T, DecodeError>,
+) -> Result<List<T>, DecodeError> = field_with(data, name, |all| {
+  let all = match all with
+    | .Null -> Data.Items([])
+    | _ -> all
+  items_with(all, read)
+})
+
+fn vector(n: List<float>) -> Result<Vec3, DecodeError> {
+  try check(n.len() == 3)
+  Ok(vec3(n[0], n[1], n[2]))
+}
+
+fn document(data: Data) -> Result<Document, DecodeError> {
+  let asset: Data = try field(data, "asset")
+  let version: string = try field(asset, "version")
+  if !begins(version, "2.") { return Err(unsupported("glTF 2.0 だけを読めます。")) }
+  let required: List<string> = try field_or(data, "extensionsRequired", [])
+  for name in required {
+    if name != "KHR_materials_unlit" {
+      return Err(unsupported("対応していない拡張が必要な glTF です。"))
+    }
+  }
+  Ok({
+    scene: try field(data, "scene"),
+    scenes: try list(data, "scenes", place),
+    nodes: numbered(try list(data, "nodes", place)),
+    meshes: numbered(try list(data, "meshes", mesh)),
+    materials: numbered(try list(data, "materials", material)),
+    accessors: numbered(try list(data, "accessors", accessor)),
+    views: numbered(try list(data, "bufferViews", view)),
+    sources: try list(data, "buffers", source),
+  })
+}
+
+fn place(data: Data) -> Result<Place, DecodeError> {
+  let below: List<int> = try field_or(data, "nodes", [])
+  let children: List<int> = try field_or(data, "children", below)
+  Ok({ children, mesh: try field(data, "mesh"), local: try local(data) })
+}
+
+fn local(data: Data) -> Result<Mat4, DecodeError> {
+  let columns: Option<List<float>> = try field(data, "matrix")
+  if let Some(m) = columns {
+    try check(m.len() == 16)
+    return Ok(Mat4 { rows: [
+      [m[0], m[4], m[8], m[12]], [m[1], m[5], m[9], m[13]],
+      [m[2], m[6], m[10], m[14]], [m[3], m[7], m[11], m[15]],
+    ] })
+  }
+  let at = try vector(try field_or(data, "translation", [0.0, 0.0, 0.0]))
+  let size = try vector(try field_or(data, "scale", [1.0, 1.0, 1.0]))
+  let r: List<float> = try field_or(data, "rotation", [0.0, 0.0, 0.0, 1.0])
+  try check(r.len() == 4)
+  let turn = Quat { x: r[0], y: r[1], z: r[2], w: r[3] }
+  Ok(Mat4.translate(at) * turn.mat4 * Mat4.scale(size))
+}
+
+fn mesh(data: Data) -> Result<Mesh, DecodeError> =
+  Ok({ primitives: try field_with(data, "primitives", |all| items_with(all, primitive)) })
+
+fn primitive(data: Data) -> Result<Primitive, DecodeError> {
+  let attributes: Data = try field(data, "attributes")
+  Ok({
+    position: try field(attributes, "POSITION"),
+    normal: try field(attributes, "NORMAL"),
+    indices: try field(data, "indices"),
+    material: try field(data, "material"),
+    mode: try field_or(data, "mode", 4),
+  })
+}
+
+fn material(data: Data) -> Result<Material, DecodeError> {
+  let empty = Data.Fields(Map.empty())
+  let surface: Data = try field_or(data, "pbrMetallicRoughness", empty)
+  let tint: List<float> = try field_or(surface, "baseColorFactor", [1.0, 1.0, 1.0, 1.0])
+  try check(tint.len() == 4)
+  let extensions: Data = try field_or(data, "extensions", empty)
+  Ok({
+    color: (level(tint[0]) * 256 + level(tint[1])) * 256 + level(tint[2]),
+    unlit: try has(extensions, "KHR_materials_unlit"),
+  })
+}
+
+/// 線形の強さを 0〜255 の sRGB にする。
+fn level(linear: float) -> int {
+  let c = Math.clamp(linear, 0.0, 1.0)
+  let c = if c <= 0.0031308 then c * 12.92 else 1.055 * c ** (1.0 / 2.4) - 0.055
+  (c * 255.0 + 0.5) as int
+}
+
+fn accessor(data: Data) -> Result<Accessor, DecodeError> = Ok({
+  view: try field(data, "bufferView"),
+  offset: try field_or(data, "byteOffset", 0),
+  component: try field(data, "componentType"),
+  count: try field(data, "count"),
+  shape: try field(data, "type"),
+  sparse: try has(data, "sparse"),
+})
+
+fn view(data: Data) -> Result<View, DecodeError> = Ok({
+  buffer: try field(data, "buffer"),
+  offset: try field_or(data, "byteOffset", 0),
+  length: try field(data, "byteLength"),
+  stride: try field(data, "byteStride"),
+})
+
+fn source(data: Data) -> Result<Source, DecodeError> =
+  Ok({ uri: try field(data, "uri"), length: try field(data, "byteLength") })
+
+// ファイル
+
+fn word(data: bytes, at: int) -> Option<int> = Binary.read_u32(data, at, Endian.Little)
+
+/// `from` から `size` バイトを取り出す。
+fn cut(data: bytes, from: int, size: int) -> Result<bytes, DecodeError> {
+  try check(from >= 0 && size >= 0 && size <= data.len() - from)
+  match data.slice(from, from + size) with
+  | .Ok(part) -> Ok(part)
+  | .Err(_) -> Err(broken())
+}
+
+/// `.glb` を JSON と、あれば本体のバイト列に分ける。`.gltf` は全体が JSON。
+fn split(data: bytes) -> Result<(bytes, Option<bytes>), DecodeError> {
+  if word(data, 0) != Some(0x46546C67) { return Ok((data, None)) }
+  let end = try need(word(data, 8))
+  try check(word(data, 4) == Some(2) && end <= data.len() && word(data, 16) == Some(0x4E4F534A))
+  let size = try need(word(data, 12))
+  let json = try cut(data, 20, size)
+  let next = 20 + size
+  if next + 8 > end || word(data, next + 4) != Some(0x004E4942) { return Ok((json, None)) }
+  let size = try need(word(data, next))
+  try check(size <= end - next - 8)
+  Ok((json, Some(try cut(data, next + 8, size))))
+}
+
+fn load(sources: List<Source>, packed: Option<bytes>) -> Result<List<bytes>, DecodeError> {
+  var first = true
+  Ok([for source in sources -> {
+    let data = match source.uri with
+      | .Some(uri) -> try inline(uri)
+      | .None -> if first then try need(packed) else return Err(broken())
+    first = false
+    // 本体の末尾には、4の倍数へそろえる詰め物が入ることがある。
+    try cut(data, 0, source.length)
+  }])
+}
+
+fn inline(uri: string) -> Result<bytes, DecodeError> {
+  let mark = ";base64,"
+  match Text.split_once(uri, mark) with
+  | .Some((head, body)) when begins(head, "data:") -> Base64.decode(body)
+  | _ -> Err(unsupported("別のファイルを参照する glTF は読めません。.glb を使ってください。"))
+}
+
+// 頂点
+
+/// 要素の並び。要素 `i` は `data` の `start + i * stride` から始まる。
+type Column = { data: bytes, start: int, stride: int, count: int }
+
+/// 大きさ `size` の要素が、すべてデータに収まることを確かめる。
+fn column(file: Document, data: Numbered<bytes>, item: Accessor, size: int) -> Result<Column, DecodeError> {
+  if item.sparse || item.view == None { return Err(unsupported("疎なデータを使う glTF は読めません。")) }
+  let view = try need(file.views.get(try need(item.view)))
+  let source = try need(data.get(view.buffer))
+  let stride = view.stride.unwrap_or(size)
+  try check(view.offset >= 0 && view.length >= 0 && view.length <= source.len() - view.offset)
+  try check(item.offset >= 0 && item.offset <= view.length && item.count > 0 && stride >= size)
+  let room = view.length - item.offset - size
+  try check(room >= 0 && item.count - 1 <= room / stride)
+  Ok({ data: source, start: view.offset + item.offset, stride, count: item.count })
+}
+
+fn vectors(file: Document, data: Numbered<bytes>, index: int) -> Result<Column, DecodeError> {
+  let item = try need(file.accessors.get(index))
+  try check(item.component == 5126 && item.shape == "VEC3")
+  if item.count > max_vertices { return Err(too_large()) }
+  column(file, data, item, 12)
+}
+
+fn number(from: Column, i: int, axis: int) -> float =
+  Binary.read_f32(from.data, from.start + i * from.stride + axis * 4, Endian.Little).unwrap_or(0.0)
+
+fn point(from: Column, i: int) -> Vec3 =
+  vec3(number(from, i, 0), number(from, i, 1), number(from, i, 2))
+
+/// 頂点の番号を読む。`limit` 以上の番号があれば失敗する。
+fn numbers(file: Document, data: Numbered<bytes>, index: int, limit: int) -> Result<List<int>, DecodeError> {
+  let item = try need(file.accessors.get(index))
+  if item.count > max_indices { return Err(too_large()) }
+  let size = match item.component with
+    | 5121 -> 1
+    | 5123 -> 2
+    | 5125 -> 4
+    | _ -> return Err(broken())
+  try check(item.shape == "SCALAR" && item.count % 3 == 0)
+  let from = try column(file, data, item, size)
+  var last = 0
+  let found = [for i in 0..from.count -> {
+    let at = from.start + i * from.stride
+    let n = match size with
+      | 1 -> from.data.get(at)
+      | 2 -> Binary.read_u16(from.data, at, Endian.Little)
+      | _ -> Binary.read_u32(from.data, at, Endian.Little)
+    let n = n.unwrap_or(0)
+    if n > last { last = n }
+    n
+  }]
+  try check(last < limit)
+  Ok(found)
+}
+
+fn shape(file: Document, data: Numbered<bytes>, item: Primitive) -> Result<Shape, DecodeError> {
+  if item.mode != 4 { return Err(unsupported("三角形の一覧でないメッシュは読めません。")) }
+  let points = try vectors(file, data, try need(item.position))
+  let indices = match item.indices with
+    | .Some(index) -> try numbers(file, data, index, points.count)
+    | .None -> [for i in 0..points.count -> i]
+  try check(indices.len() % 3 == 0)
+  let look = match item.material with
+    | .Some(index) -> try need(file.materials.get(index))
+    | .None -> { color: 0xFFFFFF, unlit: false }
+  let (vertices, indices) = match item.normal with
+    | .Some(index) -> {
+      let normals = try vectors(file, data, index)
+      try check(normals.count == points.count)
+      ([for i in 0..points.count -> for axis in 0..6 ->
+        if axis < 3 then number(points, i, axis) else number(normals, i, axis - 3)], indices)
+    }
+    | .None -> (flat(points, Buffer(indices)), [for i in 0..indices.len() -> i])
+  for value in vertices { try check(finite(value)) }
+  Ok({ vertices, indices, color: look.color, unlit: look.unlit })
+}
+
+/// 単精度に収まる、有限の数か。
+fn finite(value: float) -> bool = Math.abs(value) <= 3.4028234663852886e38
+
+/// 法線のないメッシュでは頂点を分け、面ごとの法線を付ける。
+fn flat(points: Column, indices: Buffer<int>) -> List<float> = [
+  for face in 0..Buffer.len(indices) / 3 -> for value in {
+    let a = point(points, indices[face * 3])
+    let b = point(points, indices[face * 3 + 1])
+    let c = point(points, indices[face * 3 + 2])
+    let n = (b - a).cross(c - a).normalized
+    [for p in [a, b, c] -> for value in [p.x, p.y, p.z, n.x, n.y, n.z] -> value]
+  } -> value,
+]
+
+// 場面
+
+/// 表示する場面の最上位のノード。場面がなければ、親のないノードを使う。
+fn roots(file: Document) -> Result<List<int>, DecodeError> {
+  if file.scene != None || file.scenes.len() > 0 {
+    let scene = try need(file.scenes.get(file.scene.unwrap_or(0)))
+    return Ok(scene.children)
+  }
+  var below: Table<int, bool> = Table.new_table()
+  for node in Map.values(file.nodes) {
+    for child in node.children { below[child] = true }
+  }
+  Ok([for i in Map.keys(file.nodes) -> when !below.contains_key(i) then i])
+}
+
+/// 既定の場面に置かれたメッシュを、場面全体の座標で返す。
+pub fn read(data: bytes) -> Result<List<Piece>, DecodeError> {
+  let (head, packed) = try split(data)
+  let text = match Text.utf8.decode(head) with
+    | .Ok(text) -> text
+    | .Err(_) -> return Err(broken())
+  let file: Document = try from_json_with(try Json.parse(text), document)
+  let data = numbered(try load(file.sources, packed))
+  var shapes: Table<int, List<Shape>> = Table.new_table()
+  var seen: Table<int, bool> = Table.new_table()
+  let pieces: Buffer<Piece> = Buffer([])
+  var (vertices, indices) = (0, 0)
+  let waiting = Buffer([for root in List.reverse(try roots(file)) -> (root, Mat4.identity())])
+  while let Some((index, parent)) = Buffer.pop(waiting) {
+    // 親は1つだけなので、同じノードに2度着くのは循環か重複。
+    try check(!seen.contains_key(index))
+    seen[index] = true
+    let node = try need(file.nodes.get(index))
+    let here = parent * node.local
+    for row in here.rows { for value in row { try check(finite(value)) } }
+    if let Some(mesh) = node.mesh {
+      if !shapes.contains_key(mesh) {
+        let found = [for item in (try need(file.meshes.get(mesh))).primitives -> {
+          let found = try shape(file, data, item)
+          vertices += found.vertices.len() / 6
+          indices += found.indices.len()
+          if vertices > max_vertices || indices > max_indices { return Err(too_large()) }
+          found
+        }]
+        shapes[mesh] = found
+      }
+      for s in shapes[mesh] {
+        if Buffer.len(pieces) == max_pieces { return Err(too_large()) }
+        Buffer.push(pieces, {
+          vertices: s.vertices, indices: s.indices, transform: here, color: s.color, unlit: s.unlit,
+        })
+      }
+    }
+    for child in List.reverse(node.children) { Buffer.push(waiting, (child, here)) }
+  }
+  Ok(Buffer.freeze(pieces))
+}

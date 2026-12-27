@@ -254,7 +254,7 @@ fn std_math_completion_items_match_shared_contract() {
         .map(|entry| entry.canonical_path)
         .collect::<std::collections::BTreeSet<_>>();
     assert_eq!(actual, expected);
-    assert_eq!(actual.len(), 24);
+    assert_eq!(actual.len(), 36);
 }
 
 #[test]

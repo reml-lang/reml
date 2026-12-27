@@ -1,9 +1,9 @@
 //! Finds captures and reads their types independently of type variable generation, constraints, solving, and loops.
 use super::super::{
-    collect_pattern_binding_names, lookup_named_type_decl, ActorSpecDecl, BuiltinType, DeclKind, EffectDecl, EnumDecl,
-    Expr, ExprKind, FunctionSignature, HandlerDecl, HandlerEntry, HashMap, HashSet, Ident,
-    InterpolatedStringSegment, LambdaCaptureDraft, LiteralKind, MacroDecl, Param, Pattern, Span,
-    Stmt, StmtKind, StructDecl, TraitDecl, Type, TypeDecl, TypeEnv, TypecheckViolation,
+    collect_pattern_binding_names, lookup_named_type_decl, BuiltinType, DeclKind, EffectDecl,
+    EnumDecl, Expr, ExprKind, FunctionSignature, HandlerDecl, HandlerEntry, HashMap, HashSet,
+    Ident, InterpolatedStringSegment, LambdaCaptureDraft, LiteralKind, Param, Pattern, Span, Stmt,
+    StmtKind, StructDecl, TraitDecl, Type, TypeDecl, TypeEnv, TypecheckViolation,
 };
 
 pub(in crate::typeck::driver) fn infer(
@@ -284,6 +284,7 @@ fn detect_lambda_captures(
                         walk_expr(element, state);
                     }
                 }
+                LiteralKind::Repeat { value, .. } => walk_expr(value, state),
                 LiteralKind::Record { fields, .. } => {
                     for field in fields {
                         walk_expr(&field.value, state);
@@ -375,9 +376,7 @@ fn detect_lambda_captures(
                 | DeclKind::Enum(EnumDecl { name, .. })
                 | DeclKind::Trait(TraitDecl { name, .. })
                 | DeclKind::Effect(EffectDecl { name, .. })
-                | DeclKind::Handler(HandlerDecl { name, .. })
-                | DeclKind::Macro(MacroDecl { name, .. })
-                | DeclKind::ActorSpec(ActorSpecDecl { name, .. }) => {
+                | DeclKind::Handler(HandlerDecl { name, .. }) => {
                     state.insert_binding(name.name.clone());
                 }
                 _ => {}
@@ -400,7 +399,16 @@ fn detect_lambda_captures(
     let mut state = CaptureState::new(function_bindings, params);
     walk_expr(body, &mut state);
     LambdaCaptureReport {
-        captures: state.captures.into_iter().collect(),
-        mut_captures: state.mut_captures.into_iter().collect(),
+        captures: in_source_order(state.captures),
+        mut_captures: in_source_order(state.mut_captures),
     }
+}
+
+/// Orders captures by first use, because engines derive the closure layout from this order.
+fn in_source_order(captures: HashMap<String, Span>) -> Vec<(String, Span)> {
+    let mut captures = captures.into_iter().collect::<Vec<_>>();
+    captures.sort_unstable_by(|(left_name, left), (right_name, right)| {
+        (left.start, left.end, left_name).cmp(&(right.start, right.end, right_name))
+    });
+    captures
 }

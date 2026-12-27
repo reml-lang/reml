@@ -123,15 +123,23 @@ pub(super) fn slice_length(mut value: EmittedValue, ssa: &mut LlvmBuilder) -> Em
     }
 }
 
-fn scalar_type(element: FixedArrayElement) -> String {
+pub(super) fn scalar_type(element: FixedArrayElement) -> String {
     match element {
         FixedArrayElement::Integer(integer) => format!("i{}", integer.bits),
         FixedArrayElement::Float64 => "double".into(),
     }
 }
 
-fn scalar_is_unsigned(element: FixedArrayElement) -> bool {
+pub(super) fn scalar_is_unsigned(element: FixedArrayElement) -> bool {
     matches!(element, FixedArrayElement::Integer(integer) if !integer.signed)
+}
+
+/// 要素をボックス化するときの型名。
+pub(super) fn scalar_label(element: FixedArrayElement) -> String {
+    match element {
+        FixedArrayElement::Integer(integer) => integer.label(),
+        FixedArrayElement::Float64 => "Float64".into(),
+    }
 }
 
 fn element_type(shape: Shape) -> String {
@@ -184,10 +192,7 @@ pub(super) fn box_value(value: EmittedValue, shape: Shape, ssa: &mut LlvmBuilder
         return boxed;
     }
     let element_ty = element_type(shape);
-    let token = match shape.element {
-        FixedArrayElement::Integer(integer) => integer.label(),
-        FixedArrayElement::Float64 => "Float64".into(),
-    };
+    let token = scalar_label(shape.element);
     let array = materialize(value, ssa);
     let mut instrs = array.instrs;
     let pointer = ssa.pointer_type();
@@ -247,7 +252,29 @@ pub(super) fn box_value(value: EmittedValue, shape: Shape, ssa: &mut LlvmBuilder
 }
 
 /// Returns the address of a comparison operand's elements.
-fn compared_elements(value: EmittedValue, shape: Shape, ssa: &mut LlvmBuilder) -> EmittedValue {
+/// Reads a variable in place when `stable`, since copies of long arrays can exhaust the stack.
+fn compared_elements(
+    mut value: EmittedValue,
+    shape: Shape,
+    stable: bool,
+    ssa: &mut LlvmBuilder,
+) -> EmittedValue {
+    let loaded_from = match value.instrs.last().map(long_arrays::inner) {
+        Some(LlvmInstr::Load { result, ty, ptr })
+            if stable && *result == value.operand && *ty == llvm_type(shape) =>
+        {
+            Some(ptr.clone())
+        }
+        _ => None,
+    };
+    if let Some(operand) = loaded_from {
+        value.instrs.pop();
+        return EmittedValue {
+            ty: ssa.pointer_type(),
+            operand,
+            instrs: value.instrs,
+        };
+    }
     let array = if value.ty == ssa.pointer_type() {
         unbox_value(value, shape, ssa)
     } else {
@@ -275,8 +302,15 @@ pub(super) fn equality(
     else {
         return Err(operands);
     };
-    let left = compared_elements(operands.0, shape, ssa);
-    let right = compared_elements(operands.1, shape, ssa);
+    // Evaluating the right operand can change the variable that the left one names.
+    let right_only_reads = operands
+        .1
+        .instrs
+        .iter()
+        .map(long_arrays::inner)
+        .all(|instr| matches!(instr, LlvmInstr::Load { .. } | LlvmInstr::Comment(_)));
+    let left = compared_elements(operands.0, shape, right_only_reads, ssa);
+    let right = compared_elements(operands.1, shape, true, ssa);
     let mut instrs = left.instrs;
     instrs.extend(right.instrs);
     let bool_ty = ssa.bool_type();
@@ -474,6 +508,9 @@ pub(super) fn literal(
     if elements.len() as u64 != shape.length {
         return emit_typed_fallback_value(ssa, ty, "fixed array literal length mismatch");
     }
+    if shape.length > UNROLLED_REPEAT {
+        return long_literal(shape, elements, expr_map, ssa);
+    }
     for (index, id) in elements.iter().enumerate() {
         let element = emit_value_expr(*id, expr_map, ssa);
         let element = coerce_numeric_scalar(
@@ -491,6 +528,225 @@ pub(super) fn literal(
         )));
         operand = result;
     }
+    EmittedValue {
+        ty,
+        operand,
+        instrs,
+    }
+}
+
+/// 長い配列のリテラルを、値を重ねずにメモリへ直接作る。定数の要素は表からまとめて写す。
+fn long_literal(
+    shape: Shape,
+    elements: &[MirExprId],
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> EmittedValue {
+    let ty = llvm_type(shape);
+    let element_ty = element_type(shape);
+    let zero = if element_ty == "double" { "0.0" } else { "0" };
+    let mut instrs = Vec::new();
+    let mut constants = Vec::with_capacity(elements.len());
+    let mut computed = Vec::new();
+    for (index, id) in elements.iter().enumerate() {
+        let element = emit_value_expr(*id, expr_map, ssa);
+        let integer = element.instrs.is_empty()
+            && element.ty != ssa.pointer_type()
+            && element_ty != "double"
+            && element.operand.parse::<i128>().is_ok();
+        let element = if integer {
+            element
+        } else {
+            coerce_numeric_scalar(
+                element,
+                &element_ty,
+                scalar_is_unsigned(shape.element),
+                ssa,
+                "fixed array element",
+            )
+        };
+        let constant = element.instrs.is_empty() && !element.operand.contains('%');
+        instrs.extend(element.instrs);
+        if constant {
+            constants.push(element.operand);
+        } else {
+            constants.push(zero.into());
+            computed.push((index, element.operand));
+        }
+    }
+    let source = if computed.len() == elements.len() {
+        let slot = ssa.new_tmp("literal_array_slot");
+        instrs.push(ssa.scoped_stack_slot(slot.clone(), ty.clone()));
+        slot
+    } else {
+        let table = ssa.constant_array(&ty, &element_ty, &constants);
+        if computed.is_empty() {
+            table
+        } else {
+            let initial = ssa.new_tmp("literal_array_constants");
+            let slot = ssa.new_tmp("literal_array_slot");
+            instrs.extend([
+                ssa.scoped_stack_slot(slot.clone(), ty.clone()),
+                LlvmInstr::Load {
+                    result: initial.clone(),
+                    ty: ty.clone(),
+                    ptr: table,
+                },
+                LlvmInstr::Store {
+                    ty: ty.clone(),
+                    ptr: slot.clone(),
+                    value: initial,
+                },
+            ]);
+            slot
+        }
+    };
+    for (index, value) in computed {
+        let ptr = element_address(&source, &index.to_string(), shape, &mut instrs, ssa);
+        instrs.push(LlvmInstr::Store {
+            ty: element_ty.clone(),
+            ptr,
+            value,
+        });
+    }
+    let operand = ssa.new_tmp("literal_array");
+    instrs.push(LlvmInstr::Load {
+        result: operand.clone(),
+        ty: ty.clone(),
+        ptr: source,
+    });
+    EmittedValue {
+        ty,
+        operand,
+        instrs,
+    }
+}
+
+/// 要素を一つずつ書き並べる配列の長さの上限。これより長い配列はループで埋める。
+pub(super) const UNROLLED_REPEAT: u64 = 16;
+
+/// `[値; 長さ]` を下げる。値は一度だけ計算し、各要素へ同じ値を書く。
+pub(super) fn repeat(
+    value: MirExprId,
+    length: u64,
+    ty: &str,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> EmittedValue {
+    let mut element = emit_value_expr(value, expr_map, ssa);
+    let source_ty = expr_map.get(&value).map(|expr| expr.ty.as_str());
+    if let Some(shape) = shape(ty) {
+        let element_ty = element_type(shape);
+        let element = coerce_numeric_scalar(
+            element,
+            &element_ty,
+            scalar_is_unsigned(shape.element),
+            ssa,
+            "repeated array element",
+        );
+        let array = fill(shape, element, ssa);
+        return if owned_shape(ty).is_some() {
+            array
+        } else {
+            materialize(array, ssa)
+        };
+    }
+
+    let mut cleanup = release_borrowed_call_temporary(value, &element.operand, expr_map, ssa);
+    element = normalize_boxed_number(element, source_ty, ssa);
+    let was_scalar = element.ty != ssa.pointer_type();
+    element = if let Some(aggregate) =
+        inline_aggregate::of_value(&element, source_ty, &ssa.type_mapping)
+    {
+        aggregate.box_value(element, ssa)
+    } else {
+        let element = box_unsigned_integer(element, source_ty, ssa);
+        ensure_tuple_element_pointer(element, ssa)
+    };
+    if was_scalar && element.operand != "null" {
+        cleanup.push(release_inline_arc(element.operand.clone(), ssa));
+    }
+    let pointer = ssa.pointer_type();
+    let mut instrs = element.instrs;
+    let items = if length == 0 {
+        "null".into()
+    } else {
+        let items = ssa.new_tmp("repeated_items");
+        instrs.push(ssa.scoped_stack_slot(items.clone(), format!("[{length} x {pointer}]")));
+        each_array_index(length, &mut instrs, ssa, |index, instrs, ssa| {
+            let slot = boxed_element_address(&items, index, instrs, ssa);
+            instrs.push(LlvmInstr::Store {
+                ty: pointer.clone(),
+                ptr: slot,
+                value: element.operand.clone(),
+            });
+        });
+        items
+    };
+    register_array_from_decl(ssa);
+    let result = ssa.new_tmp("repeated_array");
+    instrs.push(LlvmInstr::Call {
+        result: Some(result.clone()),
+        ret_ty: pointer.clone(),
+        callee: INTRINSIC_ARRAY_FROM.into(),
+        args: vec![
+            (ssa.target_sized_integer_type(), length.to_string()),
+            (pointer.clone(), items),
+        ],
+    });
+    // 配列が各要素を保持した後で、計算した値の所有を一度だけ手放す。
+    instrs.extend(cleanup);
+    EmittedValue {
+        ty: pointer,
+        operand: result,
+        instrs,
+    }
+}
+
+fn fill(shape: Shape, element: EmittedValue, ssa: &mut LlvmBuilder) -> EmittedValue {
+    let ty = llvm_type(shape);
+    let element_ty = element_type(shape);
+    let mut instrs = element.instrs;
+    let zero = matches!(element.operand.as_str(), "0" | "0.0" | "0x0000000000000000");
+    if zero || shape.length == 0 {
+        return EmittedValue {
+            ty,
+            operand: "zeroinitializer".into(),
+            instrs,
+        };
+    }
+    if shape.length <= UNROLLED_REPEAT {
+        let mut operand = "poison".to_string();
+        for index in 0..shape.length {
+            let result = ssa.new_tmp("repeated_array");
+            instrs.push(LlvmInstr::Raw(format!(
+                "{result} = insertvalue {ty} {operand}, {element_ty} {}, {index}",
+                element.operand
+            )));
+            operand = result;
+        }
+        return EmittedValue {
+            ty,
+            operand,
+            instrs,
+        };
+    }
+    let slot = ssa.new_tmp("repeated_array_slot");
+    instrs.push(ssa.scoped_stack_slot(slot.clone(), ty.clone()));
+    each_array_index(shape.length, &mut instrs, ssa, |index, instrs, ssa| {
+        let ptr = element_address(&slot, index, shape, instrs, ssa);
+        instrs.push(LlvmInstr::Store {
+            ty: element_ty.clone(),
+            ptr,
+            value: element.operand.clone(),
+        });
+    });
+    let operand = ssa.new_tmp("repeated_array");
+    instrs.push(LlvmInstr::Load {
+        result: operand.clone(),
+        ty: ty.clone(),
+        ptr: slot,
+    });
     EmittedValue {
         ty,
         operand,
@@ -596,21 +852,37 @@ fn bounds_panic(ssa: &mut LlvmBuilder) -> LlvmInstr {
     }
 }
 
-fn emit_bounds_guard(
-    index: &str,
-    length: &str,
+/// 添字と長さの組をすべて調べ、1つでも範囲外ならパニックにする。
+pub(super) fn emit_bounds_guard(
+    bounds: &[(String, String)],
     check_in_caller: bool,
     instrs: &mut Vec<LlvmInstr>,
     ssa: &mut LlvmBuilder,
 ) {
-    if constant_in_bounds(index, length) {
-        return;
+    let mut valid = None;
+    for (index, length) in bounds {
+        if constant_in_bounds(index, length) {
+            continue;
+        }
+        let (inside, comparison) = in_bounds(index, length, ssa);
+        instrs.push(comparison);
+        valid = Some(match valid {
+            None => inside,
+            Some(before) => {
+                let both = ssa.new_tmp("fixed_indexes_in_bounds");
+                instrs.push(LlvmInstr::Raw(format!(
+                    "{both} = and i1 {before}, {inside}"
+                )));
+                both
+            }
+        });
     }
-    let (valid, comparison) = in_bounds(index, length, ssa);
+    let Some(valid) = valid else {
+        return;
+    };
     let failed = ssa.new_tmp("fixed_index_failed");
     let valid_index = ssa.new_tmp("fixed_index_valid");
     instrs.extend([
-        comparison,
         LlvmInstr::Raw(format!(
             "br i1 {valid}, label {valid_index}, label {failed}"
         )),
@@ -733,8 +1005,7 @@ pub(super) fn read(
 ) -> EmittedValue {
     let (mut region, index) = read_operands(target, index, layout, expr_map, ssa);
     emit_bounds_guard(
-        &index,
-        &region.length,
+        &[(index.clone(), region.length.clone())],
         ssa.record_panic_checkpoint,
         &mut region.instrs,
         ssa,
@@ -877,7 +1148,12 @@ pub(super) fn emit_write(
     let mut instrs = region.instrs;
     instrs.extend(index.instrs);
     instrs.append(&mut value.instrs);
-    emit_bounds_guard(&index.operand, &region.length, false, &mut instrs, ssa);
+    emit_bounds_guard(
+        &[(index.operand.clone(), region.length.clone())],
+        false,
+        &mut instrs,
+        ssa,
+    );
     store(
         &region.base,
         &index.operand,

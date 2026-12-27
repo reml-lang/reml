@@ -93,6 +93,27 @@ impl LoweringDiagnostic {
         }
     }
 
+    /// Reports a function whose fixed arrays cannot fit on the stack.
+    pub fn stack_arrays_too_large(function: impl Into<String>, bytes: u64, limit: u64) -> Self {
+        let function = function.into();
+        let name = function.trim_start_matches('@');
+        let name = name.strip_prefix("__reml_").unwrap_or(name);
+        Self {
+            message: format!(
+                "関数 `{name}` の固定長配列は合わせて {bytes} バイトあり、スタックに置ける {limit} バイトを超えます。長い列には `Buffer` を使ってください。"
+            ),
+            code: "backend.stack.arrays_too_large".to_string(),
+            severity: LoweringSeverity::Error,
+            function: Some(function),
+            expr_id: None,
+            source_span: None,
+            expected_type: None,
+            actual_type: None,
+            recovery_generated: false,
+            publish_blocking: true,
+        }
+    }
+
     /// Reports an unknown MIR expression as a publication-blocking error.
     pub fn unknown_expr(
         function: impl Into<String>,

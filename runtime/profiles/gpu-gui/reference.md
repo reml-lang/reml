@@ -277,6 +277,7 @@ pub fn select_renderer(window: &Window, renderer: GuiRenderer) -> Result<GuiSele
 pub fn fill(canvas: &write Canvas, rect: &PaintRect) -> Result<(), GuiError> !{gui, write}
 pub fn paint_image(canvas: &write Canvas, item: &PaintImage) -> Result<(), GuiError> !{gui, write}
 pub fn paint_text(canvas: &write Canvas, item: &PaintText) -> Result<(), GuiError> !{gui, write}
+pub fn paint_scene(canvas: &write Canvas, item: &PaintScene) -> Result<(), GuiError> !{gui, write}
 pub fn configure_game(window: &Window, hz: int, bindings: &List<GameBinding>) -> Result<(), GuiError> !{gui, write}
 pub fn game_frame(window: &Window, stream: &EventStream<GuiEvent>, paused: bool) -> Result<GameFrame, GuiError> !{gui}
 pub fn stop_game(window: &Window) -> Result<(), GuiError> !{gui}
@@ -319,7 +320,7 @@ macOS と Linux の移設試験用に EGL と GLES を同梱する場合、ホ�
 
 [Reml のゲーム例](../../../tools/reml/tests/fixtures/graphics/system-game.reml) は窓と同じアプリの受信口を使い、`game_frame` を繰り返す。この呼び出しがイベント待機を担当する。最初の呼び出しと休止状態の変更時には待機しない。描画方式が未選択ならゲーム用の既定値 `Gpu` を使う。CPU も許可する例では、最初に `select_renderer` で `Auto` を指定する。ゲーム中も他の窓の通知を受け取るので、複数窓を使うときは識別子と世代を照合する。`stop_game` はゲームの表示更新通知と入力を解除する。窓が有効な間は繰り返し呼べる。次の `game_frame` で新しく開始する。窓の破棄時にも解除する。表示更新通知を利用できない場合は `Unavailable`、描画未構成や仮想提供元では `ProviderMissing` を返す。
 
-[Game.run](../../../libraries/packages/reml-game/game.reml) は初回の `game_frame` より前に `configure_game` を呼ぶ。毎秒1〜1000更新（既定60）、割り当ては512組まで。`GameBinding` の `source` は1〜7が空白・Enter・Escape・左・右・上・下、8〜13がパッドの決定・戻る・左・右・上・下。各入力元は1回だけ指定し、複数の入力元に同じ `action`（1〜512）を割り当てられる。
+[Game.run](../../../libraries/packages/reml-game/game.reml) は初回の `game_frame` より前に `configure_game` を呼ぶ。毎秒1〜1000更新（既定60）、割り当ては0〜512組。`GameBinding` の `source` は1〜7が空白・Enter・Escape・左・右・上・下、8〜13がパッドの決定・戻る・左・右・上・下。各入力元は1回だけ指定し、複数の入力元に同じ `action`（1〜512）を割り当てられる。
 
 | `GameFrame` のフィールド | 使い方 |
 | --- | --- |
@@ -332,6 +333,20 @@ macOS と Linux の移設試験用に EGL と GLES を同梱する場合、ホ�
 | `device: int`、`button: int`、`down: bool`、`disconnected: bool` | パッドの接続番号、ボタン番号、押下状態、切断。操作なしなら番号は0。休止中はメニューに必要な操作だけを扱う |
 
 `paint_image` は `PaintImage` の整数 `x`、`y`、`width`、`height`、`scale`、左上から行順の `pixels: List<int>` を読む。幅と高さは各1〜256、整数倍率は1〜64、色は乗算前の32ビット ARGB。画素数が一致しなければ `InvalidOptions`。`paint_text` は `PaintText` の整数 `x`、`baseline`、`size`（1〜1024）、`argb` と1行の `label` を読む。改行や NUL は不可。`fill` とともに記録順に実行し、画像・フォントはフレームごとに解放する。
+
+<a name="立体の場面"></a>
+
+`paint_scene` は描画先全体に立体の場面を描く。先に記録した描画は隠れ、後に記録した描画は手前に重なる。通常は [reml-3d](../../../libraries/packages/reml-3d/README.md) から使う。`PaintScene` の欄を次に示す。数値が有限でない、または個数が合わないときは `InvalidOptions`（`profile.gui.invalid_scene`）。CPU 描画の窓では、提示するときに `Unavailable` を返す。
+
+| 欄 | 内容 |
+| --- | --- |
+| `view: List<float>` | 世界から視点への 4×4 行列。行優先で16個 |
+| `fov_y`、`near`、`far` | 縦の画角（ラジアン、0〜π）と、描く距離の範囲。横は描画先の縦横比から決まる |
+| `ambient: float`、`background: int` | 0以上の環境光と、`0xRRGGBB` の背景 |
+| `lights: List<float>` | 1個につき7個の数。位置または光へ向かう方向、線形の RGB の強さ、種類（1は全方向、0は平行光）。8個まで |
+| `meshes: List<PaintMesh>` | `vertices` は位置と法線の6個ずつ、`indices` は三角形の番号、`instances` は1個につき18個の数（行列の上3行、sRGB の 0〜1 の色、発光、反射、鋭さ） |
+
+`vertices` と `indices` の値が前のフレームと同じなら読み直さない。別の値でも、中身が同じなら GPU へ送り直さない。使われなくなったメッシュは、次の描画で解放する。
 
 以下は [Rust の Game](../gui/src/game.rs) と [実窓例](../../tests/gui_events/game.rs) の動作。音声、永続化する画像 ID、`Scene`、埋め込み用の直接呼び出しは Rust 側で扱う。
 

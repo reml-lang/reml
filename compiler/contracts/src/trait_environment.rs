@@ -1686,6 +1686,16 @@ pub struct PackageIdentity {
 }
 
 impl PackageIdentity {
+    /// 言語と標準ライブラリの定義元。どのパッケージの成果物でも同じ値になる。
+    pub fn language() -> Self {
+        Self {
+            name: "reml-language".into(),
+            resolved_version: "1".into(),
+            source_identity: "builtin:language.prelude".into(),
+            checksum_sha256: "0".repeat(64),
+        }
+    }
+
     pub fn canonical_id(&self) -> String {
         format!(
             "{}@{}#{}:{}",
@@ -1762,14 +1772,18 @@ impl TraitIdentity {
         Self::prelude_marker("CollectionKey")
     }
 
+    /// 算術演算子に対応する標準トレイト。成果物はこれを宣言できないが、実装はできる。
+    pub fn operator(name: &str) -> Self {
+        Self {
+            module_path: "std.prelude".into(),
+            declaration_id: format!("std.prelude::{name}"),
+            ..Self::prelude_marker(name)
+        }
+    }
+
     fn prelude_marker(name: &str) -> Self {
         Self {
-            definition_package: PackageIdentity {
-                name: "reml-language".into(),
-                resolved_version: "1".into(),
-                source_identity: "builtin:language.prelude".into(),
-                checksum_sha256: "0".repeat(64),
-            },
+            definition_package: PackageIdentity::language(),
             module_path: "language.prelude".into(),
             declaration_name: name.into(),
             declaration_id: format!("language.prelude::{name}"),
@@ -1996,12 +2010,26 @@ pub struct ObligationProofBinding {
     pub impl_identity: String,
 }
 
+/// 型に固有の `impl` で定義した公開項目の所属。
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct PackageMethod {
+    /// 同じモジュールで宣言した公開型の名前。型引数は含めない。
+    pub owner: String,
+    pub name: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub is_prop: bool,
+}
+
 /// A public function interface in a package's verified environment.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct PackageFunctionExport {
     pub module_path: String,
     pub name: String,
+    /// 型に固有の `impl` で定義した項目では、所有する型と、ソース上の名前。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub method: Option<PackageMethod>,
     pub signature: String,
     #[serde(default, skip_serializing_if = "TypeSyntaxVersion::is_legacy")]
     pub type_syntax: TypeSyntaxVersion,
@@ -2254,6 +2282,18 @@ impl PackageDictionaryParameter {
             && !self.implementation_tags.keys().any(String::is_empty)
             && tags.len() == self.implementation_tags.len()
             && tags.iter().all(|tag| **tag >= 0)
+    }
+}
+
+impl PackageMethod {
+    /// 実行コードの名前 `impl__型__項目` と所属が一致するか調べる。
+    fn matches_code_name(&self, code_name: &str) -> bool {
+        !self.name.is_empty()
+            && code_name
+                .strip_prefix("impl__")
+                .and_then(|rest| rest.strip_suffix(&self.name))
+                .and_then(|rest| rest.strip_suffix("__"))
+                .is_some_and(|target| target.split('<').next() == Some(self.owner.as_str()))
     }
 }
 
@@ -2582,7 +2622,7 @@ impl TraitEnvironmentArtifact {
         self.impls
             .sort_by(|left, right| left.impl_identity.cmp(&right.impl_identity));
         for entry in &mut self.impls {
-            entry.requirements.sort();
+            // `requirements` の順は、メソッドが受け取る辞書の順なので並べ替えない。
             entry.item_implementations.sort();
         }
         self.codegen_fingerprints.sort();
@@ -2599,7 +2639,6 @@ impl TraitEnvironmentArtifact {
         let mut canonical = self.impls.clone();
         canonical.sort_by(|left, right| left.impl_identity.cmp(&right.impl_identity));
         for entry in &mut canonical {
-            entry.requirements.sort();
             entry.item_implementations.sort();
         }
         let bytes = serde_json::to_vec(&canonical)
@@ -2671,6 +2710,14 @@ impl TraitEnvironmentArtifact {
                 || function.signature.is_empty()
                 || function.linked_name.as_ref().is_some_and(|name| {
                     name != &format!("root.{}.{}", function.module_path, function.name)
+                })
+                || function.method.as_ref().is_some_and(|method| {
+                    !method.matches_code_name(&function.name)
+                        || !self.type_declarations.iter().any(|declaration| {
+                            declaration.is_public
+                                && declaration.module_path == function.module_path
+                                && declaration.name == method.owner
+                        })
                 })
             {
                 return Err(TraitEnvironmentError::InvalidPackageIdentity(format!(
@@ -3045,7 +3092,7 @@ impl TraitEnvironmentArtifact {
             }
         }
         for exported in &self.traits {
-            if sealed_traits.contains(&&exported.identity) {
+            if exported.identity.definition_package == immutable.definition_package {
                 return Err(TraitEnvironmentError::InvalidPackageIdentity(format!(
                     "成果物で組み込み制約 {} を宣言できません",
                     exported.identity.declaration_name
@@ -3593,9 +3640,9 @@ fn is_builtin_type_pattern_constructor(name: &str, arity: usize) -> bool {
         "Int" | "Int8" | "Int16" | "Int32" | "Int64" | "i8" | "i16" | "i32" | "i64" | "isize"
         | "UInt" | "UInt8" | "UInt16" | "UInt32" | "UInt64" | "u8" | "u16" | "u32" | "u64"
         | "usize" | "Float" | "Float32" | "Float64" | "f32" | "f64" | "Bool" | "Char" | "char"
-        | "Str" | "String" | "Text" | "Bytes" | "Unit" => arity == 0,
-        "Option" | "Array" | "Slice" => arity == 1,
-        "Result" => arity == 2,
+        | "Str" | "String" | "Text" | "Bytes" | "Unit" | "Json" => arity == 0,
+        "Option" | "Array" | "Slice" | "List" | "Set" | "Buffer" => arity == 1,
+        "Result" | "Map" | "Table" => arity == 2,
         "Record" | "Tuple" => true,
         _ => false,
     }
@@ -3876,6 +3923,16 @@ mod tests {
             });
         requirement.refresh_impl_set_sha256().unwrap();
         assert!(requirement.validate().is_ok());
+
+        let mut operator = artifact();
+        operator.impls[0].trait_identity = TraitIdentity::operator("Add");
+        operator.refresh_impl_set_sha256().unwrap();
+        assert!(operator.validate().is_ok());
+        operator.traits[0].identity = TraitIdentity::operator("Add");
+        assert!(matches!(
+            operator.validate(),
+            Err(TraitEnvironmentError::InvalidPackageIdentity(message)) if message.contains("Add")
+        ));
 
         let mut forged_trait = artifact();
         forged_trait.traits[0].identity = marker.clone();

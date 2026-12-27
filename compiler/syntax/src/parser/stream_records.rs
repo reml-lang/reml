@@ -7,7 +7,7 @@ use crate::streaming::{
     TokenSample,
 };
 use crate::token::{Token, TokenKind};
-use chumsky::error::Simple;
+use crate::parser::parse_error::Simple;
 use smallvec::SmallVec;
 use smol_str::SmolStr;
 use std::ops::Range;

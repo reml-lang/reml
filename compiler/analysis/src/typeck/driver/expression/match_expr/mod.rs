@@ -1,7 +1,8 @@
 //! Infers match expressions. The driver entry point handles shared counting and preliminary resolution.
 use super::super::{
-    algebraic_place, analyze_match_exhaustiveness, bind_pattern_to_env_with_type,
-    check_bool_condition, constrain_unresolved_target_from_pattern, detect_duplicate_bindings,
+    accepts_numeric_literal_type, algebraic_place, analyze_match_exhaustiveness, apply_numeric_literal_type,
+    bind_pattern_to_env_with_type,
+    check_bool_condition, coerce_numeric_literal, constrain_unresolved_target_from_pattern, detect_duplicate_bindings,
     expand_type_aliases, expr_exits_control_flow, StmtKind,
     infer_expr_with_state, lower_typed_pattern, make_typed, pattern_referent, typed,
     typed_match_coverage, validate_pattern_against_type, Expr, ExprKind, InferState, MatchArm,
@@ -64,7 +65,7 @@ pub(in crate::typeck::driver) fn infer(
         for arm in arms {
             let ArmDraft {
                 guard: typed_guard_draft,
-                body: body_result,
+                body: mut body_result,
                 body_had_violations,
                 excluded_pattern,
             } = infer_arm(
@@ -79,6 +80,7 @@ pub(in crate::typeck::driver) fn infer(
             if arm.requires_exit {
                 check_leaves(&arm.body, &body_result, state);
             } else {
+                align_literals(&mut typed_arms, &mut body_result, &mut arm_types, state);
                 arm_types.observe(&arm.body, &body_result, body_had_violations, state);
             }
             dicts.extend(body_result.dict_ref_ids.clone());
@@ -240,6 +242,35 @@ pub(super) fn pattern_scope(
 }
 
 // Collect the guard's dictionary references before the body's, changing only the scope.
+/// 整数リテラルの腕を、ほかの腕で決まった数値の型に合わせる。
+fn align_literals(
+    arms: &mut [TypedMatchArmDraft],
+    body: &mut TypedExprDraft,
+    arm_types: &mut ArmTypes,
+    state: &mut InferState<'_, '_>,
+) {
+    let Some(current) = arm_types.current(state.solver) else {
+        return;
+    };
+    let current = expand_type_aliases(&current, state.env, state.violations);
+    let ty = state.solver.substitution().apply(&body.ty);
+    let ty = expand_type_aliases(&ty, state.env, state.violations);
+    let numeric = |ty: &Type| matches!(ty, Type::Builtin(builtin) if builtin.is_numeric());
+    if current == ty || !numeric(&current) || !numeric(&ty) {
+        return;
+    }
+    coerce_numeric_literal(body, &current);
+    let literal = |arm: &TypedMatchArmDraft| {
+        arm.body.ty.is_never() || accepts_numeric_literal_type(&arm.body, &ty)
+    };
+    if body.ty != current && arms.iter().all(literal) {
+        for arm in arms.iter_mut().filter(|arm| !arm.body.ty.is_never()) {
+            apply_numeric_literal_type(&mut arm.body, &ty);
+        }
+        arm_types.replace(ty);
+    }
+}
+
 fn infer_arm(
     arm: &MatchArm,
     target_type: &Type,

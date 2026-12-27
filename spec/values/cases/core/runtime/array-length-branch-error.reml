@@ -1,0 +1,9 @@
+fn pick(flag: bool) -> int {
+  let values = match flag with
+    | true -> [1]
+    | false -> []
+  let _ = values
+  0
+}
+
+fn main() -> int = pick(true)

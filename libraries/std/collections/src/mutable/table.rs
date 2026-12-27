@@ -919,15 +919,14 @@ mod tests {
     use std::{
         fs,
         path::PathBuf,
-        time::{SystemTime, UNIX_EPOCH},
+        sync::atomic::{AtomicU64, Ordering},
     };
 
     fn unique_temp_csv_path() -> PathBuf {
-        let nanos = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .expect("system time should be after unix epoch")
-            .as_nanos();
-        std::env::temp_dir().join(format!("reml-table-load-csv-{nanos}.csv"))
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let sequence = NEXT.fetch_add(1, Ordering::Relaxed);
+        let process = std::process::id();
+        std::env::temp_dir().join(format!("reml-table-load-csv-{process}-{sequence}.csv"))
     }
 
     #[test]

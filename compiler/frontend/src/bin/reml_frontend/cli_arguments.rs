@@ -137,7 +137,7 @@ pub(super) fn parse_args_from_cli(
     );
 
     let mut typecheck_config = builder.build();
-    typecheck_config.analyze_package_scoped_io = output_paths.emit_trait_artifact.is_some();
+    typecheck_config.publishes_package = output_paths.emit_trait_artifact.is_some();
     if let Some(directory) = typecheck_options.comptime_cache_directory {
         typecheck_config.comptime_cache = Some(reml_frontend::typeck::ComptimeCacheOptions {
             directory,

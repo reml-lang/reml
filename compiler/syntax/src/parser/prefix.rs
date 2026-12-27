@@ -212,7 +212,7 @@ pub(super) fn parse_module_path_segment(tokens: &[Token], start: usize) -> Optio
         | TokenKind::KeywordTest
         | TokenKind::KeywordExpect
         | TokenKind::KeywordRequire => parse_ident_with_index(tokens, start),
-        TokenKind::KeywordActor | TokenKind::KeywordThen => {
+        TokenKind::KeywordThen => {
             let name = token
                 .lexeme
                 .clone()

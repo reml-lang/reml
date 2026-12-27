@@ -1,0 +1,35 @@
+type Camera = { at: [float; 2], id: i32 }
+
+struct Vec3 { x: float, y: float, z: float, id: i32 }
+
+impl Vec3 {
+  prop square: float = self.x * self.x + self.y * self.y + self.z * self.z
+  prop next: i32 = self.id + (1 as i32)
+  fn weighted(&self) -> float { self.x + self.y * 2.0 }
+}
+
+// 分岐を含む被演算子は、式の型で計算する。
+fn diffuse(light: float) -> float = 0.5 * (if light > 0.0 then light else 0.0)
+fn half(first: bool) -> f32 = (0.5 as f32) * (if first { (3.0 as f32) } else { (1.0 as f32) })
+fn shift(first: bool, value: float) -> float = value / (if first { 2.0 } else { 4.0 }) - 1.0
+fn small(first: bool, value: u8) -> u8 = value + (if first { (1 as u8) } else { (2 as u8) })
+fn label(first: bool) -> string = "n=" + (if first { "a" } else { "b" })
+fn remainder(first: bool) -> int = 17 % (if first { 5 } else { 3 })
+
+// 固定長配列と固定幅の数値を、タプルとレコードから取り出す。
+fn pair() -> ([float; 2], i32, f32, char, u8) { ([1.0, 2.0], 7, 0.5, 'z', 200) }
+fn nested() -> (([int; 3], int), [u8; 2]) { (([1, 2, 3], 4), [9, 250]) }
+fn camera() -> Camera { { at: [5.0, 6.0], id: 3 } }
+
+fn main() -> int {
+  let v = Vec3 { x: 1.0, y: 2.0, z: 2.0, id: 8 }
+  let _ = println("{v.square} {v.next} {v.weighted()}")
+  let _ = println("{diffuse(3.0)} {diffuse(-3.0)} {half(true)} {shift(true, 5.0)}")
+  let _ = println("{small(true, 9)} {label(true)} {label(false)} {remainder(true)}")
+  let (a, b, c, d, e) = pair()
+  let ((p, q), r) = nested()
+  let { at, id } = camera()
+  let _ = println("{a[0]} {a[1]} {b} {c} {d} {e}")
+  let _ = println("{p[2]} {q} {r[1]} {at[1]} {id}")
+  0
+}

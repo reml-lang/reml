@@ -6,7 +6,7 @@ use crate::stdlib::{
     Availability, AvailabilityContract, AvailabilityEvidence, CallingConvention, EffectSet, Engine,
     EngineAvailability, EvidencePolicy, FrontendBinding, NativeFallbackPolicyV2, Ownership,
     OwnershipContract, Parameter, PrimitiveType, Signature, Stability, StdlibCategory,
-    TargetAvailability, TypeExpr, TypeParameter,
+    TargetAvailability, TypeExpr,
 };
 
 use super::{
@@ -368,16 +368,13 @@ fn signature(path: &str) -> Signature {
             vec![Ownership::Borrowed; 3],
         ),
         "official.net.http.get_json" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec!["JsonDecode".into()],
-            }],
+            Vec::new(),
             vec![
                 parameter("client", named("Client")),
                 parameter("url", named("Url")),
                 parameter("options", named("RequestOptions")),
             ],
-            result(TypeExpr::variable("T")),
+            result(named("Json")),
             vec!["net".into(), "io.async".into()],
             vec![Ownership::Borrowed; 3],
         ),

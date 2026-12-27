@@ -254,6 +254,10 @@ bool reml_raw_memory_borrow_region_v1(void* handle, uint64_t length, uint64_t el
 void* reml_raw_memory_register_c_array_handle_v2(void* array, uint64_t length,
                                                  uint32_t scalar_tag, uint64_t row_length,
                                                  uint32_t unit, bool writable, void** out_owner);
+/** Copies a borrowed slice of `count` contiguous integers into a temporary C region. */
+void* reml_raw_memory_register_c_slice_handle_v1(const uint8_t* data, uint64_t count,
+                                                 uint64_t length, uint32_t scalar_tag,
+                                                 uint32_t unit, void** out_owner);
 typedef struct {
     void** slot;
     void* owner;
@@ -1964,6 +1968,7 @@ void* reml_std_collections_map_empty_map(void);
 void* reml_std_collections_map_insert(void* map_ptr, void* key, void* value);
 void* reml_std_collections_map_from_pairs(void* pairs_ptr);
 bool reml_std_collections_map_contains_key(void* map_ptr, void* key);
+int64_t reml_std_collections_map_len(void* map_ptr);
 void* reml_std_collections_map_from_list(void* entries);
 void* reml_std_collections_map_get(void* map_ptr, void* key);
 bool reml_std_collections_map_contains(void* map_ptr, reml_string_t key);
@@ -2321,6 +2326,7 @@ typedef struct reml_map_node reml_map_node_t;
 typedef struct {
     reml_map_entry_t* head;
     reml_map_node_t* root;
+    int64_t len; ///< Number of entries. Always current.
 } reml_map_t;
 
 /** Returns the key-ordered entry list of the map, building it on first use. Null for an empty map. */

@@ -1952,6 +1952,7 @@ impl<'a, 'output> FunctionEmitter<'a, 'output> {
                         TypeParser::new(self.sum_types).parse(&self.expression(*iterator)?.ty),
                         Ok(ValueType::Buffer(_))
                     ),
+                    Some("bytes") => true,
                     _ => false,
                 };
                 if !supported {

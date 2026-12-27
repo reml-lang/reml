@@ -342,6 +342,7 @@ fn format_reml_type(ty: &RemlType) -> String {
         RemlType::Pointer => "ptr".to_string(),
         RemlType::String => "string".to_string(),
         RemlType::ParseResult => "ParseResult".to_string(),
+        RemlType::Struct(name) => name.clone(),
         RemlType::Array { element, length } => {
             format!("[{}; {}]", format_reml_type(element), length)
         }

@@ -120,4 +120,4 @@ macOS arm64 で独自の部品を支援技術に公開する場合は [AccessKit
 
 [libgamehost](libraries/libgamehost/README.md) はゲームの入出力を扱う。Linux では [Wayland のフレーム通知](libraries/libgamehost/wayland.c) を使う。提示前に窓ごとに最大1件を予約し、通知を受けると解放する。窓を破棄するときは未処理の予約を取り消す。[音声](libraries/libgamehost/audio.c)と[ゲームパッド](libraries/libgamehost/joystick.c)の利用には対応する開発ヘッダーが必要になる。
 
-macOS 14 以降で窓の表示更新通知を利用する。GameController の拡張パッドと NSSound を使い、UI スレッドで接続・破棄する。表示リンクにはアプリを再入させず、共通のイベント待機を起こす。パッドは接続ごとに番号を採番し、既に別のハンドラーがあるボタンを変更しない。[実窓試験](tests/README.md) と同じ CTest に仮想パッド試験を含める。[IDE の埋め込み](../../tools/ide/native/README.md#ゲームペインの試験) には CPU 描画と固定更新だけを組み込む。
+macOS 14 以降で窓の表示更新通知を利用する。GameController の拡張パッドと NSSound を使い、UI スレッドで接続・破棄する。表示リンクにはアプリを再入させず、共通のイベント待機を起こす。パッドは接続ごとに番号を採番し、既に別のハンドラーがあるボタンを変更しない。[実窓試験](tests/README.md) と同じ CTest に仮想パッド試験を含める。

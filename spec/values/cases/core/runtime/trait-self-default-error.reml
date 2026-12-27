@@ -1,0 +1,8 @@
+// `self` を受け取らない関数では、省略した引数の `Self` を呼び出しから決められない。
+trait Shape {
+  fn unit() -> Self
+  fn scaled(by: int = Self.unit().area()) -> int
+  fn area(self) -> int
+}
+
+fn main() -> int = 0

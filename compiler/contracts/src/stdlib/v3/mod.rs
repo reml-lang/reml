@@ -26,6 +26,8 @@ mod db_catalog;
 mod declaration_catalog;
 #[path = "../../../../../libraries/std/encode/api/values.rs"]
 mod encode_catalog;
+#[path = "../../../../../libraries/std/encode/api/reads.rs"]
+mod encode_reads_catalog;
 #[path = "../../../../../libraries/std/errors/api/values.rs"]
 mod errors_catalog;
 mod execution;
@@ -42,6 +44,9 @@ mod io_catalog;
 mod key;
 #[path = "../../../../../libraries/std/math/api/complex.rs"]
 mod math_complex_catalog;
+#[path = "../../../../../libraries/std/math/api/scalar.rs"]
+mod math_scalar_catalog;
+mod native_operation;
 #[path = "../../../../../libraries/std/math/api/values.rs"]
 mod math_values_catalog;
 #[path = "../../../../../libraries/std/net/api/declarations.rs"]
@@ -98,6 +103,7 @@ mod provider_members;
 #[path = "../../../../../libraries/std/crypto-identity/api/values.rs"]
 mod random_crypto_identity_catalog;
 mod record_layout;
+mod record_order;
 mod representatives;
 mod runtime_type_lifecycles;
 mod surface;
@@ -113,6 +119,8 @@ mod system_inspect_catalog;
 mod system_runtime_catalog;
 #[path = "../../../../../libraries/std/testing/api/values.rs"]
 mod testing_catalog;
+#[path = "../../../../../libraries/std/text/api/bytes.rs"]
+mod text_bytes_catalog;
 #[path = "../../../../../libraries/std/text/api/values.rs"]
 mod text_catalog;
 #[path = "../../../../../libraries/std/time/api/values.rs"]
@@ -135,7 +143,10 @@ pub use collections_iter_catalog::{
     ITER_COLLECT_BUFFER, ITER_MAX_WITH_KEY,
 };
 pub use collections_list_catalog::catalog_contract as collections_list_catalog_contract;
-pub use collections_map_set_catalog::catalog_contract as collections_map_set_catalog_contract;
+pub use collections_map_set_catalog::{
+    catalog_contract as collections_map_set_catalog_contract, MAP_CONTAINS_KEY, MAP_GET, MAP_LEN,
+    MAP_UPDATE,
+};
 pub use collections_ref_box_catalog::catalog_contract as collections_ref_box_catalog_contract;
 pub use collections_storage_catalog::{
     catalog_contract as collections_storage_catalog_contract, is_storage_projection,
@@ -147,8 +158,9 @@ pub use collections_storage_catalog::{
     STORAGE_PROJECTIONS,
 };
 pub use collections_vec_table_catalog::{
-    catalog_contract as collections_vec_table_catalog_contract, TABLE_FREEZE, TABLE_INSERT,
-    TABLE_ITER, TABLE_NEW, TABLE_REMOVE, TABLE_SHARE,
+    catalog_contract as collections_vec_table_catalog_contract, TABLE_CONTAINS_KEY, TABLE_FREEZE,
+    TABLE_GET, TABLE_INSERT, TABLE_ITER, TABLE_LEN, TABLE_NEW, TABLE_REMOVE, TABLE_SHARE,
+    TABLE_UPDATE,
 };
 pub use concurrency_channel_atomic_catalog::catalog_contract as concurrency_channel_atomic_catalog_contract;
 pub use concurrency_declarations_catalog::catalog_contract as concurrency_declarations_catalog_contract;
@@ -326,6 +338,7 @@ pub use random_crypto_identity_catalog::{
     RANDOM_WEIGHTED_INDEX_SYMBOL,
 };
 pub use record_layout::*;
+pub use record_order::*;
 pub use representatives::*;
 pub use runtime_type_lifecycles::*;
 pub use surface::*;

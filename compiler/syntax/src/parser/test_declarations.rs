@@ -4,7 +4,8 @@ use super::{
     parse_string_literal_value, range_to_span, Attribute, CutParserExt, Decl, DeclKind, Expr,
     Ident, TestDecl, TokenKind, Visibility,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 type TestParts = (

@@ -1,0 +1,20 @@
+module vec3
+
+pub struct Vec3 { x: float, y: float, z: float }
+
+pub fn make(x: float, y: float, z: float) -> Vec3 = Vec3 { x, y, z }
+
+impl Add<Vec3> for Vec3 {
+  type Output = Vec3
+  fn add(self, other: Vec3) -> Vec3 = make(self.x + other.x, self.y + other.y, self.z + other.z)
+}
+
+impl Mul<float> for Vec3 {
+  type Output = Vec3
+  fn mul(self, other: float) -> Vec3 = make(self.x * other, self.y * other, self.z * other)
+}
+
+impl Neg for Vec3 {
+  type Output = Vec3
+  fn neg(self) -> Vec3 = self * -1.0
+}

@@ -1,0 +1,78 @@
+use std.collections.iter as Iter
+use std.collections.list as List
+
+struct Vec2 { x: float, y: float }
+
+impl Add<Vec2> for Vec2 {
+  type Output = Vec2
+  fn add(self, other: Vec2) -> Vec2 = Vec2 { x: self.x + other.x, y: self.y + other.y }
+}
+
+impl Mul<float> for Vec2 {
+  type Output = Vec2
+  fn mul(self, other: float) -> Vec2 = Vec2 { x: self.x * other, y: self.y * other }
+}
+
+impl Neg for Vec2 {
+  type Output = Vec2
+  fn neg(self) -> Vec2 = Vec2 { x: -self.x, y: -self.y }
+}
+
+type Pair<T> = { first: T, second: T }
+
+fn sum<T>(a: T, b: T) -> T where T: Add = a + b
+fn sum4<T>(a: T, b: T, c: T, d: T) -> T where T: Add = a + b + c + d
+fn lerp<T>(from: T, to: T, at: float) -> T where T: Add, T: Mul<float> =
+  from * (1.0 - at) + to * at
+fn flip<T>(value: T) -> T where T: Neg = -value
+fn rest<T>(a: T, b: T) -> T where T: Div, T: Rem, T: Sub = a / b - a % b
+
+// 制約を別の汎用関数へ渡す。
+fn twice<T>(value: T) -> T where T: Add = sum(value, value)
+
+// 型パラメータは、引数の型の中だけに現れてもよい。
+fn joined<T>(pair: Pair<T>) -> T where T: Add = pair.first + pair.second
+fn made<T>(make: fn(int) -> T) -> T where T: Add = make(1) + make(2)
+
+fn total<T>(values: List<T>, zero: T) -> T where T: Add {
+  var result = zero
+  for value in values { result += value }
+  result
+}
+
+// 関数の中のクロージャも、関数の制約を使う。
+fn folded<T>(values: List<T>, zero: T) -> T where T: Add =
+  Iter.fold(List.iter(values), zero, |left, right| left + right)
+
+// 名前の違う型パラメータの制約を区別する。
+fn both<T, U>(a: T, b: U) -> (T, U) where T: Add, U: Add = (a + a, b + b)
+
+// メソッドの名前でも呼べる。
+fn method<T>(a: T, b: T) -> T where T: Add = a.add(b)
+
+fn apply<T>(operation: fn(T, T) -> T, a: T, b: T) -> T = operation(a, b)
+
+fn main() -> int {
+  let v = Vec2 { x: 1.0, y: 2.0 }
+  let a = "a"
+  let b = "b"
+  let _ = println("{sum(1, 2)} {sum(1.5, 2.0)} {sum(a, b)} {sum(v, v).y}")
+  let _ = println("{sum4(1, 2, 3, 4)} {sum4(a, b, a, b)} {sum4(v, v, v, v).x}")
+  let _ = println("{lerp(1.0, 3.0, 0.25)} {lerp(v, sum(v, v), 0.5).y}")
+  let _ = println("{flip(3)} {flip(2.5)} {flip(v).y} {rest(7, 2)} {rest(7.5, 2.0)}")
+  let _ = println("{twice(21)} {twice(a)} {twice(v).y}")
+  let numbers: Pair<int> = { first: 1, second: 2 }
+  let vectors: Pair<Vec2> = { first: v, second: v }
+  let _ = println("{joined(numbers)} {joined(vectors).x} {made(|n| n * 10)}")
+  let _ = println("{total([1, 2, 3], 0)} {total([a, b], a)} {total([v, v], v).y}")
+  let _ = println("{folded([1, 2, 3], 0)} {folded([a, b], a)} {folded([v, v], v).y}")
+  let (number, text) = both(4, a)
+  let _ = println("{number} {text} {method(1, 2)} {method(v, v).x}")
+  let named = sum
+  let _ = println("{apply(sum, 1, 2)} {apply(sum, a, b)} {named(3, 4)} {named(b, a)}")
+
+  // 注釈のない引数の型は、使った場所の型に決まる。
+  let add = |left, right| left + right
+  let _ = println("{add(v, v).x}")
+  0
+}

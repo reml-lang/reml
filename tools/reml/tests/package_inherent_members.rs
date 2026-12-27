@@ -12,7 +12,7 @@ impl Rect {
 }
 
 impl<T> Holder<T> {
-  pub fn weight(&self) -> int = 4
+  pub fn weight(&self, by: int = 1, plus extra: int = 2) -> int = by + extra
 }
 
 pub fn rect() -> Rect = Rect { width: 3 }
@@ -24,7 +24,7 @@ const MAIN: &str = "module main
 
 use package.helper as helper
 
-fn main() -> int = helper.rect().scaled(10) + helper.rect().twice + helper.held().weight()
+fn main() -> int = helper.rect().scaled(10) + helper.rect().twice + helper.held().weight(plus: 3)
 ";
 
 #[test]

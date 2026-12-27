@@ -460,7 +460,7 @@ fn signature(path: &str) -> Signature {
             vec![Ownership::Borrowed],
         ),
         "profile.service.http.json" => (
-            vec![tp("T", &["JsonEncode"])],
+            vec![tp("T", &[])],
             vec![
                 p("status", named("ResponseStatus")),
                 p("value", TypeExpr::variable("T")),

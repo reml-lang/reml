@@ -963,7 +963,7 @@ fn slice<T>(items: List<T>, range: Range<int>) -> Result<List<T>, BoundsError>
 
 `append` は左、右の順で要素を並べたリストを返す。両方の入力は呼出し後も使えるため、要素型には `Shareable` が必要になる。一意所有の要素は、消費する `for` や分解で移動できる。 コレクションの公開契約
 
-`xs.push_front(value)` は `std.collections.list.push_front(xs, value)` と同じ先頭追加を行う。結果は追加後の新しいリストで、`xs` の要素と順序は保たれる。
+`xs.push_front(value)` は `std.collections.list.push_front(xs, value)` と同じ先頭追加を行う。結果は追加後の新しいリストで、`xs` の要素と順序は保たれる。`xs.get(index)` と `xs.len()` も同名の関数と同じ結果を返す。`&List<T>` から呼ぶときは、`List<T>` に `Shareable` が必要になる。
 
 ```reml
 let base: List<int> = [1, 2]
@@ -989,7 +989,7 @@ for value in values {
 
 LLVM AOT の `List.fold` は走査元を保持し、先頭から要素を一つずつ取得する。走査に必要な作業領域は入力の要素数に依存しない。`f` が `panic` を起こした時点で走査を終了し、その時点で保持している蓄積値を解放して呼び出し元へ伝える。 [勾配降下法の例](../../../docs/examples/numerics/gradient_descent_line_fit/main.reml)
 
-`len(list)` は `std.collections.list.len(list)` と同じ要素数を返す。空のリストの要素数は `0` である。
+`len(list)` と `list.len()` は `std.collections.list.len(list)` と同じ要素数を返す。空のリストの要素数は `0` である。
 
 `to_iter` はリストの先頭から順に要素を返す `Iter<T>` を作る。`len(list)` と `List.to_iter(list)` は公開 MIR と LLVM AOT で使える。 [離散フーリエ変換の実行例](../../../docs/examples/numerics/discrete_fourier_transform/main.reml)
 
@@ -1169,10 +1169,13 @@ Listへ戻した後も`@pure`契約を維持し、collectorは追加の可変状
 `Map<K, V>`は、キーの型`K`と値の型`V`を持つ不透明な永続型である。内部のノード、フィールド、コンストラクタは公開しない。利用者は公開関数を通じてMapを作り、検索・更新する。
 
 ```reml
+@must_use
 pub type Map<K, V>
 
 fn empty<K, V>() -> Map<K, V>
 fn get<K: CollectionKey, V>(map: Map<K, V>, key: K) -> Option<V>
+fn contains_key<K: CollectionKey, V>(map: Map<K, V>, key: K) -> bool
+fn len<K, V>(map: Map<K, V>) -> int
 fn insert<K: CollectionKey, V>(map: Map<K, V>, key: K, value: V) -> Map<K, V>
 fn update<K: CollectionKey, V>(map: Map<K, V>, key: K, f: (Option<V>) -> Option<V>) -> Map<K, V>
 fn merge<K: CollectionKey, V>(base: Map<K, V>, delta: Map<K, V>, f: (V, V) -> V) -> Map<K, V>
@@ -1187,7 +1190,17 @@ fn from_pairs<K: CollectionKey, V>(pairs: List<(K, V)>) -> Result<Map<K, V>, Col
 
 `get`は公開境界で値の`Option<V>`を返し、Rust内部の`Option<&V>`とは区別する。`keys` / `values`は`Iter`、`remove`は削除値の有無と新しいMapの組を返す。引数と返値は上記の宣言で、操作別の順序・衝突・所有権は同§5以降で確認する。
 
-**実装との照合:** 選定frontendでは`update` / `from_iter`の公開入口が未解決であり、既存の宣言との接続はF261/F274で追跡する。また、修飾された未宣言memberの受理だけを公開constructorの存在証明にしない。不透明型・名前解決・各engineの対応はF260を含む実行台帳で区別して記録する。文書の同期を全実行経路の適合完了とはしない。
+`get`、`contains_key`、`len`、`insert`、`update`、`remove`、`merge` は `map.get(key)` のようにメソッドとしても呼べる。`map[key]` は値を読み、キーがなければ `panic` する。`Map` は不変なので `map[key] = value` は書けず、`map = map.insert(key, value)` で置き換える。結果を使わない更新には `effects.contract.must_use` を警告する。 [キーを指定する `[]`](../../../spec/values/values-and-types.md#キーを指定する-)
+
+`len` は登録したキーの数を返す。要素数は `Map` が保持しているので、大きさによらず一定の時間で済む。
+
+`update` は、キーに対応する値を `Option<V>` として `f` へ一度だけ渡し、`f` が返した `Some` の値を登録する。`None` を返すとキーを取り除く。キーがなく `f` も `None` を返したときは、同じ内容の `Map` を返す。
+
+```reml
+let counts = counts.update(word, |count| Some(count.unwrap_or(0) + 1))
+```
+
+**実装との照合:** 選定frontendでは`from_iter`の公開入口が未解決であり、既存の宣言との接続はF261/F274で追跡する。また、修飾された未宣言memberの受理だけを公開constructorの存在証明にしない。不透明型・名前解決・各engineの対応はF260を含む実行台帳で区別して記録する。文書の同期を全実行経路の適合完了とはしない。
 
 ### 5. シグネチャ差分の統一方針
 
@@ -1422,10 +1435,10 @@ fn unique_ids(ids: Iter<string>) -> Result<Set<string>, string> {
 | 範囲 | このsliceで扱う入口 |
 | --- | --- |
 | 空のMap・Set | 正準`Map.empty` / `Set.empty`と互換`Map.empty_map` / `Set.empty_set` |
-| Mapの基本操作 | `Map.insert/get/contains/contains_key/to_list/from_list/from_pairs` |
+| Mapの基本操作 | `Map.insert/get/contains/contains_key/len/update/remove/merge/keys/values/to_list/from_list/from_pairs` |
 | Setの基本操作 | `Set.insert/contains/is_empty/to_list/from_list/difference` |
 | 有限List sourceの列処理 | `List.iter`からの`Iter.map/filter/take/fold/try_fold`と、`collect_list/collect_buffer/collect_set/collect_map` |
-| 挿入順つきの可変表 | `Table.new_table/insert/remove/iter/freeze/share` と `Iter.collect_table` |
+| 挿入順つきの可変表 | `Table.new_table/get/contains_key/len/insert/update/remove/iter/freeze/share` と `Iter.collect_table` |
 
 MapとSetのMIR値表現は、キー・要素の安定順序を扱い、入力を変更せず新しい値を返す更新経路を持つ。Setの入力保持・scope後List利用などの成功例と、複数Mapを同時に使う式の期待外結果は区別して記録している。機能名の掲載だけで、すべての組み合わせ・比較型・owner収支への適合を保証しない（F261/F272/F280）。
 
@@ -1442,12 +1455,16 @@ MapとSetのMIR値表現は、キー・要素の安定順序を扱い、入力�
 
 ### 4. 公開型と基本 API
 
-以下の名前は `std.collections.table` に属する。関数の引数型に応じて読み取り借用と書き込み借用を行うので、呼び出し側は `Table.insert(table, key, value)` と書ける。
+以下の名前は `std.collections.table` に属する。関数の引数型に応じて読み取り借用と書き込み借用を行うので、呼び出し側は `Table.insert(table, key, value)` と書ける。`get`、`contains_key`、`len`、`insert`、`update`、`remove` は `table.insert(key, value)` のようにメソッドとしても呼べる。
 
 | 操作と型 | 効果 |
 | --- | --- |
 | `new_table<K, V>() -> Table<K, V>` | `mem`, `panic` |
 | `insert<K: CollectionKey, V>(&write Table<K, V>, K, V) -> ()` | `mem`, `write`, `panic` |
+| `get<K: CollectionKey, V>(&Table<K, V>, K) -> Option<V>`。`V` に `Immutable` と `Shareable` を要求 | `mem`, `panic`, `read` |
+| `contains_key<K: CollectionKey, V>(&Table<K, V>, K) -> bool` | `mem`, `panic`, `read` |
+| `len<K, V>(&Table<K, V>) -> int` | `mem`, `panic`, `read` |
+| `update<K: CollectionKey, V>(&write Table<K, V>, K, (Option<V>) -> Option<V>) -> ()` | `mem`, `write`, `panic` |
 | `remove<K: CollectionKey, V>(&write Table<K, V>, K) -> Option<V>` | `mem`, `write`, `panic` |
 | `iter<K, V>(&Table<K, V>) -> Iter<(K, V)>`。`K` と `V` に `Immutable` と `Shareable` を要求 | `mem`, `panic`, `read` |
 | `freeze<K, V>(&Table<K, V>) -> Map<K, V>`。`K` に `CollectionKey`、`V` に `Immutable` と `Shareable` を要求 | `mem`, `panic`, `read` |
@@ -1455,6 +1472,25 @@ MapとSetのMIR値表現は、キー・要素の安定順序を扱い、入力�
 | `load_csv(Path)`、`load_csv_with_header(Path)` | `io`。両方とも `Result<Table<string, string>, Diagnostic>` を返す |
 
 `insert` は渡されたキーと値の所有権を受け取る。テーブルを更新した後は元のハンドルを使い続ける。旧 `insert` が返した別名を保持していた箇所は、必要に応じて `share` を使う。旧 `to_map` からは `freeze` へ移行する。
+
+`get` は値を写して返すので、`Buffer` のような一意所有の値には使えない。一意所有の値は `update` で受け渡すか、`remove` で取り出す。`get` と `contains_key` の時間は要素数に比例しない。
+
+`update` は、格納していた値を `Option<V>` として `f` へ移し、`f` が返した `Some` の値を格納する。`None` を返すとキーを取り除く。値を写さないので、一意所有の値もその場で更新できる。
+
+- 既存のキーの値を置き換えたときは、キーの位置を保つ。新しいキーは末尾に加わる。
+- `f` を呼んでいる間は書き込み借用を保つ。`f` の中から同じ格納先を使うと、借用の競合になる。
+- `f` が `panic` すると、そのキーを取り除いた状態になる。値は `f` に移しているため、元には戻らない。
+
+```reml
+let groups: Table<string, Buffer<int>> = Table.new_table()
+groups.update("odd", |group| {
+  let group = group.unwrap_or_else(|| Buffer([]))
+  group.push(1)
+  Some(group)
+})
+```
+
+`table[key]` は値を読み、キーがなければ `panic` する。`table[key] = value` は `insert` と同じである。 [キーを指定する `[]`](../../../spec/values/values-and-types.md#キーを指定する-)
 
 ### 5. 順序とスナップショット
 

@@ -1,0 +1,14 @@
+module camera
+use package.names.Named
+pub struct Camera { x: int, y: int }
+fn base() -> int = 40
+impl Camera {
+  pub fn at(x: int, y: int = base() + x) -> Camera = Camera { x, y }
+  pub fn far(self, by: int = self.x * base()) -> int = self.y + by
+}
+pub type Bag<T> = | Bag(T, int)
+impl<T> Bag<T> where T: Named {
+  pub fn first(self) -> T = match self with | Bag(value, _) -> value
+  pub fn tag(self, text: string = self.first().name()) -> string = "<{text}>"
+}
+pub fn bag<T>(value: T) -> Bag<T> = Bag(value, 1)

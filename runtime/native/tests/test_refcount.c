@@ -496,6 +496,30 @@ void test_destructor_string_shared_buffer_no_double_free(void) {
     PASS();
 }
 
+/* ========== Test 12: a long List is released without recursion ========== */
+
+void test_destructor_long_list(void) {
+    TEST("test_destructor_long_list");
+
+    enum { COUNT = 1000000 };
+    reml_list_node_t* list = NULL;
+    for (int i = 0; i < COUNT; i++) {
+        reml_list_node_t* node = (reml_list_node_t*)mem_alloc(sizeof(reml_list_node_t));
+        reml_set_type_tag(node, REML_TAG_LIST);
+        node->head = NULL;
+        node->tail = list;
+        list = node;
+    }
+    reml_list_node_t* shared = list->tail;
+    inc_ref(shared);
+    dec_ref(list);
+    ASSERT(reml_get_type_tag(shared) == REML_TAG_LIST, "shared tail must survive");
+    ASSERT(shared->tail != NULL, "shared tail must keep its nodes");
+    dec_ref(shared);
+
+    PASS();
+}
+
 /* ========== Main ========== */
 
 int main(void) {
@@ -513,6 +537,10 @@ int main(void) {
     test_multiple_inc_dec();
     test_destructor_string_owned_buffer();
     test_destructor_string_shared_buffer_no_double_free();
+#ifndef DEBUG
+    // The DEBUG runtime logs every reference count change.
+    test_destructor_long_list();
+#endif
 
     printf("\n========================================\n");
     printf("All %d tests passed!\n", test_passed);

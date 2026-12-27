@@ -26,6 +26,13 @@ impl ArmTypes {
             candidates: Vec::new(),
         }
     }
+    pub(super) fn current(&self, solver: &ConstraintSolver) -> Option<Type> {
+        Some(solver.substitution().apply(self.current.as_ref()?))
+    }
+    /// 腕の整数リテラルを読み替えた後の型に置き換える。
+    pub(super) fn replace(&mut self, ty: Type) {
+        self.current = Some(ty);
+    }
     pub(super) fn observe(
         &mut self,
         body: &Expr,

@@ -1,0 +1,65 @@
+module series_statistics
+
+use std.collections.list as List
+
+fn numbers() -> Iter<float> {
+  let values: List<float> = [4.0, 1.0, 3.0, 2.0, 5.5]
+  List.iter(values)
+}
+fn bad() -> Iter<float> {
+  let values: List<float> = [1.0, 9.0]
+  List.iter(values)
+}
+fn empty() -> Iter<float> {
+  let values: List<float> = []
+  List.iter(values)
+}
+fn show(r: Result<LinearModel, StatisticsError>) -> () {
+  match r with
+  | .Ok(m) -> { let _ = println("l {m.slope} {m.intercept} {m.r_squared}") }
+  | .Err(e) -> { let _ = println("l {e.message}") }
+}
+fn hist(r: Result<List<HistogramBucketState>, Diagnostic>) -> () {
+  match r with
+  | .Ok(states) -> {
+      for s in states {
+        let t = Option.unwrap_or(s.sum, 0.0)
+        let c = s.count
+        let _ = println("h {s.bucket.label} {c} {t}")
+      }
+    }
+  | .Err(e) -> { let _ = println("h {e.message}") }
+}
+fn conv(r: Result<int, NumericConversionError>) -> () {
+  match r with
+  | .Ok(v) -> { let _ = println("c {v}") }
+  | .Err(NumericConversionError.NonFinite) -> { let _ = println("c nonfinite") }
+  | .Err(NumericConversionError.OutOfRange) -> { let _ = println("c range") }
+  | .Err(_) -> { let _ = println("c other") }
+}
+fn main() -> int {
+  let _ = println("p {Option.unwrap_or(std.math.percentile(numbers(), 0.3), -1.0)}")
+  let _ = println("p {Option.unwrap_or(std.math.percentile(empty(), 0.3), -1.0)}")
+  let _ = println("p {Option.unwrap_or(std.math.percentile(numbers(), 7.0), -1.0)}")
+  for v in std.math.rolling_average(2, numbers()) { let _ = println("r {v}") }
+  let points: List<(float, float)> = [(1.0, 2.0), (2.0, 4.0), (3.0, 6.1)]
+  let vertical: List<(float, float)> = [(1.0, 2.0), (1.0, 4.0)]
+  let one: List<(float, float)> = [(1.0, 2.0)]
+  show(std.math.linear_regression(List.iter(points)))
+  show(std.math.linear_regression(List.iter(vertical)))
+  show(std.math.linear_regression(List.iter(one)))
+  let buckets: List<HistogramBucket> = [{ label: "low", min: 0.0, max: 3.0 }, { label: "high", min: 3.0, max: 5.5 }, { label: "top", min: 5.5, max: 6.0 }]
+  let same: List<HistogramBucket> = [{ label: "low", min: 0.0, max: 3.0 }, { label: "low", min: 3.0, max: 5.5 }]
+  let none: List<HistogramBucket> = []
+  hist(std.math.histogram(numbers(), buckets))
+  hist(std.math.histogram(bad(), buckets))
+  hist(std.math.histogram(empty(), buckets))
+  hist(std.math.histogram(numbers(), same))
+  hist(std.math.histogram(numbers(), none))
+  conv(std.math.convert.round_into(2.5, RoundingMode.NearestEven))
+  conv(std.math.convert.round_into(2.5, RoundingMode.HalfAwayFromZero))
+  conv(std.math.convert.round_into(-3.5, RoundingMode.NearestEven))
+  conv(std.math.convert.round_into(1.0e300, RoundingMode.NearestEven))
+  conv(std.math.convert.round_into(1.0 / 0.0, RoundingMode.NearestEven))
+  0
+}

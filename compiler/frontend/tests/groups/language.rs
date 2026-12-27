@@ -54,8 +54,6 @@ mod list_items;
 mod manifest_dump;
 #[path = "../manifest_integration.rs"]
 mod manifest_integration;
-#[path = "../named_block_declaration_metadata.rs"]
-mod named_block_declaration_metadata;
 #[path = "../native_embedding_mir.rs"]
 mod native_embedding_mir;
 #[path = "../nominal_declaration_metadata.rs"]

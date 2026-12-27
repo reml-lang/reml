@@ -114,6 +114,19 @@ pub(crate) unsafe fn compare_bytes_values(
     Some(left.len().cmp(&right.len()))
 }
 
+/// 内容を写さずに `bytes` の要素を読む。
+pub(crate) unsafe fn bytes_len(value: *mut c_void) -> i64 {
+    unsafe { borrowed_bytes(value) }.map_or(0, |bytes| bytes.len() as i64)
+}
+
+pub(crate) unsafe fn read_bytes<T>(
+    value: *mut c_void,
+    read: impl FnOnce(&dyn Fn(usize) -> Option<u8>) -> Option<T>,
+) -> Option<T> {
+    let bytes = unsafe { borrowed_bytes(value) }?;
+    read(&|index| bytes.get(index))
+}
+
 unsafe fn borrowed_bytes<'a>(value: *mut c_void) -> Option<BorrowedBytes<'a>> {
     if value.is_null() {
         return Some(BorrowedBytes::Contiguous(&[]));

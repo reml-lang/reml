@@ -16,10 +16,12 @@ fn main() -> int {
   counter.value = counter.value + 1
 
   let table: Table<string, int> = TableOps.new_table()
-  let table = TableOps.insert(table, "k", 1)
-  let _map = TableOps.to_map(table)
+  table["k"] = 1
+  table["k"] += 1
+  table.update("n", |count| Some(count.unwrap_or(0) + 1))
+  let snapshot = TableOps.freeze(table)
   match (reserved, removed, compacted) with
   | (Ok(_), Some(2), Ok(_)) ->
-    if Work.len(numbers) == 1 && observer.value == 1 then 0 else 1
+    if Work.len(numbers) == 1 && observer.value == 1 && snapshot["k"] == 2 && table.len() == 2 then 0 else 1
   | _ -> 2
 }

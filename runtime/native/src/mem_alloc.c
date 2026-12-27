@@ -108,6 +108,7 @@ typedef struct reml_slab_chunk {
     uint32_t used_bump;
     uint32_t in_use;
     _Atomic(uint32_t) remote_count;
+    bool full;
 } reml_slab_chunk_t;
 
 _Static_assert(sizeof(reml_slab_chunk_t) <= REML_SLAB_HEADER_SIZE,
@@ -115,7 +116,10 @@ _Static_assert(sizeof(reml_slab_chunk_t) <= REML_SLAB_HEADER_SIZE,
 
 typedef struct reml_slab_pool {
     reml_slab_chunk_t* active[REML_SLAB_NUM_CLASSES];
+    /* Chunks that may have a free slot. */
     reml_slab_chunk_t* chunks[REML_SLAB_NUM_CLASSES];
+    /* Chunks found exhausted. Keeping them apart bounds the search for a free slot. */
+    reml_slab_chunk_t* full[REML_SLAB_NUM_CLASSES];
 } reml_slab_pool_t;
 
 /* Global chunk directory for O(1) lock-free lookup in mem_free (seqlock-protected). */
@@ -235,6 +239,31 @@ static void reml_slab_chunk_drain_remote(reml_slab_chunk_t* chunk) {
     chunk->in_use -= drained;
 }
 
+/** @brief Links a chunk at the head of the list matching its `full` flag. */
+static void reml_slab_chunk_link(reml_slab_pool_t* pool, reml_slab_chunk_t* chunk, bool full) {
+    reml_slab_chunk_t** head = full ? &pool->full[chunk->size_class] : &pool->chunks[chunk->size_class];
+    chunk->full = full;
+    chunk->prev = NULL;
+    chunk->next = *head;
+    if (*head != NULL) {
+        (*head)->prev = chunk;
+    }
+    *head = chunk;
+}
+
+static void reml_slab_chunk_unlink(reml_slab_pool_t* pool, reml_slab_chunk_t* chunk) {
+    if (chunk->prev != NULL) {
+        chunk->prev->next = chunk->next;
+    } else if (chunk->full) {
+        pool->full[chunk->size_class] = chunk->next;
+    } else {
+        pool->chunks[chunk->size_class] = chunk->next;
+    }
+    if (chunk->next != NULL) {
+        chunk->next->prev = chunk->prev;
+    }
+}
+
 static void reml_slab_pool_destroy(void* arg) {
     reml_slab_pool_t* pool = (reml_slab_pool_t*)arg;
     if (pool == NULL) {
@@ -242,8 +271,9 @@ static void reml_slab_pool_destroy(void* arg) {
     }
     tls_slab_pool = NULL;
     tls_slab_exited = true;
-    for (int cls = 0; cls < REML_SLAB_NUM_CLASSES; ++cls) {
-        reml_slab_chunk_t* chunk = pool->chunks[cls];
+    for (int list = 0; list < 2 * REML_SLAB_NUM_CLASSES; ++list) {
+        int cls = list / 2;
+        reml_slab_chunk_t* chunk = list % 2 != 0 ? pool->full[cls] : pool->chunks[cls];
         while (chunk != NULL) {
             reml_slab_chunk_t* next = chunk->next;
             reml_slab_chunk_drain_remote(chunk);
@@ -298,12 +328,6 @@ static reml_slab_chunk_t* reml_slab_chunk_new(reml_slab_pool_t* pool, int cls) {
     uint32_t slot_size = k_slab_slot_sizes[cls];
     chunk->magic = REML_SLAB_MAGIC;
     chunk->owner = pool;
-    chunk->next = pool->chunks[cls];
-    chunk->prev = NULL;
-    if (pool->chunks[cls] != NULL) {
-        pool->chunks[cls]->prev = chunk;
-    }
-    pool->chunks[cls] = chunk;
     chunk->local_free = NULL;
     atomic_init(&chunk->remote_free, 0);
     chunk->size_class = (uint32_t)cls;
@@ -312,6 +336,7 @@ static reml_slab_chunk_t* reml_slab_chunk_new(reml_slab_pool_t* pool, int cls) {
     chunk->used_bump = 0;
     chunk->in_use = 0;
     atomic_init(&chunk->remote_count, 0);
+    reml_slab_chunk_link(pool, chunk, false);
     return chunk;
 }
 
@@ -333,13 +358,28 @@ static inline void* reml_slab_chunk_pop(reml_slab_chunk_t* chunk) {
 }
 
 static void* reml_slab_alloc_slow(reml_slab_pool_t* pool, int cls) {
-    for (reml_slab_chunk_t* chunk = pool->chunks[cls]; chunk != NULL; chunk = chunk->next) {
+    // Every step returns or moves one chunk away, so the cost is amortized over earlier frees.
+    while (pool->chunks[cls] != NULL) {
+        reml_slab_chunk_t* chunk = pool->chunks[cls];
         reml_slab_chunk_drain_remote(chunk);
         void* slot = reml_slab_chunk_pop(chunk);
         if (slot != NULL) {
             pool->active[cls] = chunk;
             return slot;
         }
+        reml_slab_chunk_unlink(pool, chunk);
+        reml_slab_chunk_link(pool, chunk, true);
+    }
+    // Other threads cannot relink a chunk, so look for their frees before taking new memory.
+    for (reml_slab_chunk_t* chunk = pool->full[cls]; chunk != NULL; chunk = chunk->next) {
+        if (atomic_load_explicit(&chunk->remote_free, memory_order_relaxed) == 0) {
+            continue;
+        }
+        reml_slab_chunk_unlink(pool, chunk);
+        reml_slab_chunk_link(pool, chunk, false);
+        reml_slab_chunk_drain_remote(chunk);
+        pool->active[cls] = chunk;
+        return reml_slab_chunk_pop(chunk);
     }
     reml_slab_chunk_t* fresh = reml_slab_chunk_new(pool, cls);
     if (fresh == NULL) {
@@ -380,17 +420,12 @@ static bool reml_slab_free(reml_object_header_t* header) {
         chunk->local_free = slot;
         chunk->in_use -= 1;
         if (chunk->in_use == 0 && chunk != pool->active[chunk->size_class]) {
-            uint32_t cls = chunk->size_class;
-            if (chunk->prev != NULL) {
-                chunk->prev->next = chunk->next;
-            } else {
-                pool->chunks[cls] = chunk->next;
-            }
-            if (chunk->next != NULL) {
-                chunk->next->prev = chunk->prev;
-            }
+            reml_slab_chunk_unlink(pool, chunk);
             reml_slab_dir_remove(chunk_addr);
             free(chunk);
+        } else if (chunk->full) {
+            reml_slab_chunk_unlink(pool, chunk);
+            reml_slab_chunk_link(pool, chunk, false);
         }
         return true;
     }

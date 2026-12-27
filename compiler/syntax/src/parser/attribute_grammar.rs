@@ -4,7 +4,8 @@ use super::{
     delimited_with_cut, range_to_span, Attribute, CutParserExt, Expr, Ident, Span, TokenKind,
 };
 use crate::attribute_registry::{lookup_attribute, AttributeArgumentSchema};
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 pub(super) fn build_attribute_list<'src, P, Q>(

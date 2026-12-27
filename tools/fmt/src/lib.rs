@@ -11,9 +11,11 @@ use crate::typeck::{TypecheckConfig, TypecheckDriver};
 use serde::Serialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use std::collections::HashSet;
 
 /// CLI からの整形依頼と出力を扱う。
 pub mod cli;
+mod generated_names;
 
 /// Formatter wire contract version.
 pub const FORMATTER_VERSION: &str = "reml.formatter/1";
@@ -201,7 +203,12 @@ pub fn format_document(text: &str) -> FormatOutcome {
         parsed.diagnostics.is_empty() && parsed.value.is_some() && lexed.errors.is_empty();
 
     let candidate = if selected {
-        format_selected_token_gaps(&normalized, &lexed.tokens, &parsed.path_syntax)
+        format_selected_token_gaps(
+            &normalized,
+            &lexed.tokens,
+            &parsed.path_syntax,
+            &operator_indices(&parsed, &lexed.tokens),
+        )
     } else {
         normalized.clone()
     };
@@ -281,12 +288,15 @@ fn format_selected_token_gaps(
     source: &str,
     tokens: &[crate::token::Token],
     paths: &[PathSyntaxNode],
+    operators: &OperatorIndices,
 ) -> String {
     let mut output = String::with_capacity(source.len());
     let mut cursor = 0usize;
     let mut previous = None;
     let mut follows_write_modifier = false;
     let mut follows_inclusive_range = false;
+    let mut follows_prefix = false;
+    let mut in_effect_row = false;
     let mut in_use_stmt = false;
     let mut import_brace_depth = 0usize;
     let mut type_owners = paths
@@ -311,6 +321,12 @@ fn format_selected_token_gaps(
             return source.to_string();
         }
         let gap = &source[cursor..start];
+        // Type brackets are spaced like square brackets, not like comparison operators.
+        let kind = match token.kind {
+            TokenKind::Lt if !operators.angles.contains(&index) => TokenKind::LBracket,
+            TokenKind::Gt if !operators.angles.contains(&index) => TokenKind::RBracket,
+            kind => kind,
+        };
         if token.kind == TokenKind::At
             && tokens
                 .get(index + 1)
@@ -346,7 +362,7 @@ fn format_selected_token_gaps(
         if token.kind == TokenKind::KeywordUse {
             in_use_stmt = true;
         }
-        let compact_import_gap = import_brace_depth > 0
+        let compact_brace_gap = (import_brace_depth > 0 || in_effect_row)
             && (previous == Some(TokenKind::LBrace) || token.kind == TokenKind::RBrace)
             && gap.bytes().all(|byte| matches!(byte, b' ' | b'\t'));
         if start < type_owner_end {
@@ -365,13 +381,20 @@ fn format_selected_token_gaps(
         {
             // 区切りを詰めると、可変借用が `write` 型への読み取り借用に変わり得る。
             output.push(' ');
-        } else if !compact_import_gap {
+        } else if follows_prefix && gap.bytes().all(|byte| matches!(byte, b' ' | b'\t')) {
+            // A prefix operator is attached to its operand.
+        } else if !compact_brace_gap {
             let previous_operator = if follows_inclusive_range {
                 Some(TokenKind::DotDot)
             } else {
                 previous
             };
-            output.push_str(&canonical_gap(previous_operator, token.kind, gap));
+            if previous_operator == Some(TokenKind::DotDot) && operators.prefixes.contains(&index) {
+                // A signed bound keeps its gap like an unsigned one.
+                output.push_str(gap);
+            } else {
+                output.push_str(&canonical_gap(previous_operator, kind, gap));
+            }
         }
         after_group = outer_item && token.kind == TokenKind::RBracket;
         output.push_str(&source[start..end]);
@@ -386,10 +409,87 @@ fn format_selected_token_gaps(
             && &source[start..end] == "write";
         follows_inclusive_range =
             previous == Some(TokenKind::DotDot) && token.kind == TokenKind::Assign;
-        previous = Some(token.kind);
+        // `!{io}` lists effects, while `!{ value }` negates a block.
+        if token.kind == TokenKind::LBrace && previous == Some(TokenKind::Not) {
+            in_effect_row = !operators.prefixes.contains(&(index - 1));
+        } else if token.kind == TokenKind::RBrace {
+            in_effect_row = false;
+        }
+        follows_prefix = matches!(token.kind, TokenKind::Not | TokenKind::Tilde)
+            || operators.prefixes.contains(&index);
+        previous = Some(kind);
     }
     output.push_str(&source[cursor..]);
     output
+}
+
+/// Indices of tokens whose role cannot be read from the token kind.
+#[derive(Default)]
+struct OperatorIndices {
+    /// `<` and `>` used as comparison or shift operators, not as type brackets.
+    angles: HashSet<usize>,
+    /// `-`, `*`, `**`, `!`, and `~` used as prefix operators, or `-` as the sign of a literal pattern.
+    prefixes: HashSet<usize>,
+}
+
+/// Locates operators from the syntax tree.
+///
+/// An angle operator lies between the operands of its binary expression. A prefix operator
+/// is the first token of its unary expression or literal pattern.
+fn operator_indices(
+    parsed: &crate::parser::ParseResult<crate::parser::ast::Module>,
+    tokens: &[crate::token::Token],
+) -> OperatorIndices {
+    let mut indices = OperatorIndices::default();
+    let mut pending = parsed
+        .value
+        .as_ref()
+        .and_then(|module| serde_json::to_value(module).ok())
+        .into_iter()
+        .collect::<Vec<_>>();
+    while let Some(value) = pending.pop() {
+        if value["kind"] == "binary" {
+            if let (Some(start), Some(end)) = (
+                value["left"]["span"]["end"].as_u64(),
+                value["right"]["span"]["start"].as_u64(),
+            ) {
+                let first = tokens.partition_point(|token| u64::from(token.span.start) < start);
+                indices.angles.extend(
+                    tokens
+                        .iter()
+                        .enumerate()
+                        .skip(first)
+                        .take_while(|(_, token)| u64::from(token.span.start) < end)
+                        .filter(|(_, token)| matches!(token.kind, TokenKind::Lt | TokenKind::Gt))
+                        .map(|(index, _)| index),
+                );
+            }
+        }
+        if value["kind"]["kind"] == "unary" || value["kind"]["kind"] == "literal" {
+            if let Some(index) = value["span"]["start"].as_u64().and_then(|start| {
+                tokens
+                    .binary_search_by_key(&start, |token| u64::from(token.span.start))
+                    .ok()
+            }) {
+                if matches!(
+                    tokens[index].kind,
+                    TokenKind::Minus
+                        | TokenKind::Star
+                        | TokenKind::Power
+                        | TokenKind::Not
+                        | TokenKind::Tilde
+                ) {
+                    indices.prefixes.insert(index);
+                }
+            }
+        }
+        match value {
+            Value::Object(object) => pending.extend(object.into_iter().map(|(_, value)| value)),
+            Value::Array(values) => pending.extend(values),
+            _ => {}
+        }
+    }
+    indices
 }
 
 fn canonical_gap(previous: Option<TokenKind>, current: TokenKind, gap: &str) -> String {
@@ -475,6 +575,9 @@ fn canonical_gap(previous: Option<TokenKind>, current: TokenKind, gap: &str) -> 
                 | TokenKind::RBracket
         )
     {
+        return String::new();
+    }
+    if previous == TokenKind::LBrace && current == TokenKind::RBrace {
         return String::new();
     }
     if current == TokenKind::LBrace || previous == TokenKind::LBrace || current == TokenKind::RBrace
@@ -589,6 +692,7 @@ fn typed_mir_fingerprint(
         "mir": report.mir,
     });
     strip_source_identity(&mut value);
+    generated_names::canonicalize(&mut value);
     Some(value)
 }
 
@@ -596,8 +700,11 @@ fn strip_spans(value: &mut Value) {
     match value {
         Value::Object(object) => {
             object.remove("span");
-            if let Some(operator) = object.get_mut("backward_operator") {
-                *operator = Value::Bool(true);
+            // These fields hold spans under other names, so keep only their presence.
+            for key in ["backward_operator", "body_span"] {
+                if let Some(position) = object.get_mut(key) {
+                    *position = Value::Bool(true);
+                }
             }
             for value in object.values_mut() {
                 strip_spans(value);
@@ -678,6 +785,201 @@ mod tests {
     }
 
     #[test]
+    fn type_brackets_are_compact_and_comparisons_keep_their_spacing() {
+        for (source, expected) in [
+            (
+                "module M\nfn d(a: string) -> View<Msg> = B(a)\n",
+                "module M\nfn d(a: string) -> View<Msg> = B(a)\n",
+            ),
+            (
+                "fn d < T > (a:Foo < Bar < T >>,b:List<int>)->List < T > =a\n",
+                "fn d<T>(a: Foo<Bar<T>>, b: List<int>) -> List<T> = a\n",
+            ),
+            (
+                "trait Echo < T > { fn echo(value:T)->T; }\nimpl Echo < int > for int { fn echo(value:int)->int=value }\n",
+                "trait Echo<T> { fn echo(value: T) -> T; }\nimpl Echo<int> for int { fn echo(value: int) -> int = value }\n",
+            ),
+            (
+                "fn f(a:int,b:int)->bool = a<b && (b)>(a) && a<<1>b>>1\n",
+                "fn f(a: int, b: int) -> bool = a < b && (b) > (a) && a << 1 > b >> 1\n",
+            ),
+            (
+                "fn f(a:int,b:int)->Option<bool> = if a<b then Some(a>b) else g(a<b,b>(a))\n",
+                "fn f(a: int, b: int) -> Option<bool> = if a < b then Some(a > b) else g(a < b, b > (a))\n",
+            ),
+        ] {
+            let outcome = format_document(source);
+            assert!(outcome.semantic_preserved, "{source}");
+            assert_eq!(outcome.formatted, expected);
+            assert_eq!(format_document_text(expected), expected);
+        }
+    }
+
+    #[test]
+    fn repeated_arrays_and_leading_variants_keep_their_meaning() {
+        for (source, expected) in [
+            (
+                "fn f()->float[2][2] = [ [0.0;2] ;  2 ]\n",
+                "fn f() -> float[2][2] = [[0.0; 2]; 2]\n",
+            ),
+            // 行頭の `.Union` は新しい式、`.map` は前の行の続き。改行はどちらも残す。
+            (
+                "fn f(a:Shape)->Shape {\n  let b = a\n  .Union(a,b)\n}\n",
+                "fn f(a: Shape) -> Shape {\n  let b = a\n  .Union(a, b)\n}\n",
+            ),
+            (
+                "fn f(a:List<int>)->List<int> {\n  a\n    .map(g)\n}\n",
+                "fn f(a: List<int>) -> List<int> {\n  a\n    .map(g)\n}\n",
+            ),
+        ] {
+            let outcome = format_document(source);
+            assert!(outcome.semantic_preserved, "{source}");
+            assert_eq!(outcome.formatted, expected);
+        }
+    }
+
+    #[test]
+    fn prefix_operators_are_attached_to_their_operands() {
+        for (source, expected) in [
+            (
+                "fn f(a:int)->int=if a < -1 then -a else - 1\n",
+                "fn f(a: int) -> int = if a < -1 then -a else -1\n",
+            ),
+            (
+                "fn f(a:int,b:int)->int = a-1- -b+(- a)*-a**- 2 - (b)-(-1)\n",
+                "fn f(a: int, b: int) -> int = a - 1 - -b + (-a) * -a ** -2 - (b) - (-1)\n",
+            ),
+            (
+                "fn f(a:int)->int = g(-a,b:-1,[- 1,-a][0])\n",
+                "fn f(a: int) -> int = g(-a, b: -1, [-1, -a][0])\n",
+            ),
+            (
+                "fn f(a:int)->int { var b=-a; b=- 1; b-=-1; return -b }\n",
+                "fn f(a: int) -> int { var b = -a; b = -1; b -= -1; return -b }\n",
+            ),
+            (
+                "fn f(a:int)->int = match a with | -1 -> - 2 | -5..=-2 -> -3 | _ -> a-4\n",
+                "fn f(a: int) -> int = match a with | -1 -> -2 | -5..=-2 -> -3 | _ -> a - 4\n",
+            ),
+            (
+                "fn f(a:bool,b:int)->bool = ! a&&!(! a)&&~ b==~b\n",
+                "fn f(a: bool, b: int) -> bool = !a && !(!a) && ~b == ~b\n",
+            ),
+            (
+                "fn f(a:&int,b:int)->int = * a*b*(*a)\n",
+                "fn f(a: &int, b: int) -> int = *a * b * (*a)\n",
+            ),
+            (
+                "fn f(a:& &int,b:int)->int = b** ** a\n",
+                "fn f(a: & &int, b: int) -> int = b ** **a\n",
+            ),
+            (
+                "fn f(a:int)->int = -\n  a\n",
+                "fn f(a: int) -> int = -\n  a\n",
+            ),
+        ] {
+            let outcome = format_document(source);
+            assert!(outcome.semantic_preserved, "{source}");
+            assert_eq!(outcome.formatted, expected);
+            assert_eq!(format_document_text(expected), expected);
+        }
+    }
+
+    #[test]
+    fn effect_rows_are_compact() {
+        for (source, expected) in [
+            (
+                "fn f()->int ! { io,write } {1}\n",
+                "fn f() -> int !{io, write} { 1 }\n",
+            ),
+            (
+                "fn f()->int !{ io.blocking }=1\n",
+                "fn f() -> int !{io.blocking} = 1\n",
+            ),
+            (
+                "fn f()->int !{\n  io,\n  write\n} {1}\n",
+                "fn f() -> int !{\n  io,\n  write\n} { 1 }\n",
+            ),
+            (
+                "fn f(a:bool)->bool = ! {a}\n",
+                "fn f(a: bool) -> bool = !{ a }\n",
+            ),
+        ] {
+            let outcome = format_document(source);
+            assert!(outcome.semantic_preserved, "{source}");
+            assert_eq!(outcome.formatted, expected);
+            assert_eq!(format_document_text(expected), expected);
+        }
+    }
+
+    #[test]
+    fn empty_braces_stay_closed() {
+        for (source, expected) in [
+            ("struct S {}\n", "struct S {}\n"),
+            ("struct S{ }\n", "struct S {}\n"),
+            ("struct S {\n}\n", "struct S {\n}\n"),
+            ("fn f()->() !{} {}\n", "fn f() -> () !{} {}\n"),
+            ("fn f()->int=effect {} 1\n", "fn f() -> int = effect {} 1\n"),
+        ] {
+            let outcome = format_document(source);
+            assert!(outcome.semantic_preserved, "{source}");
+            assert_eq!(outcome.formatted, expected);
+            assert_eq!(format_document_text(expected), expected);
+        }
+    }
+
+    #[test]
+    fn type_declaration_bodies_do_not_block_formatting() {
+        for (source, expected) in [
+            (
+                "type A=B\nfn f(a:int)->int=a\n",
+                "type A = B\nfn f(a: int) -> int = a\n",
+            ),
+            (
+                "type A = {a:int}\nfn f(a:int)->int=a\n",
+                "type A = { a: int }\nfn f(a: int) -> int = a\n",
+            ),
+            (
+                "fn f(a:int)->int=a\ntype A = B\n",
+                "fn f(a: int) -> int = a\ntype A = B\n",
+            ),
+        ] {
+            let outcome = format_document(source);
+            assert!(outcome.semantic_preserved, "{source}");
+            assert_eq!(outcome.formatted, expected);
+            assert_eq!(format_document_text(expected), expected);
+        }
+    }
+
+    #[test]
+    fn changed_type_declaration_bodies_are_not_equivalent() {
+        let original = crate::analysis::analyze_source("type A = { a: int }\n");
+        for changed in [
+            "type A = { a: string }\n",
+            "type A = { b: int }\n",
+            "type A = int\n",
+            "type A\n",
+        ] {
+            let candidate = crate::analysis::analyze_source(changed);
+            assert!(!semantic_equivalent(&original, &candidate), "{changed}");
+        }
+    }
+
+    #[test]
+    fn calculator_example_keeps_its_type_annotations() {
+        let source = include_str!("../../../docs/examples/gui/calculator/main.reml");
+        let outcome = format_document(source);
+        assert!(outcome.semantic_preserved);
+        for signature in [
+            "fn digit(label: string) -> View<Msg> =\n",
+            "fn operator(label: string) -> View<Msg> =\n",
+            "fn view(m: Model) -> View<Msg> = Column([\n",
+        ] {
+            assert!(outcome.formatted.contains(signature), "{signature}");
+        }
+    }
+
+    #[test]
     fn selected_slice_preserves_semantics_tokens_and_is_idempotent() {
         let source = r###"module 整形
 // line comment:  spacing stays
@@ -721,11 +1023,14 @@ fn main() -> int {
 
     #[test]
     fn record_update_formats_dot_brace_without_compacting_fields() {
-        let source = "use std.collections.{list.{empty}}\nfn f(p: Point) -> Point = p . { x:1, y:2 }\n";
+        let source =
+            "use std.collections.{list.{empty}}\nfn f(p: Point) -> Point = p . { x:1, y:2 }\n";
         let outcome = format_document(source);
         assert!(outcome.semantic_preserved, "{outcome:?}");
         assert!(
-            outcome.formatted.contains("use std.collections.{list.{empty}}"),
+            outcome
+                .formatted
+                .contains("use std.collections.{list.{empty}}"),
             "{}",
             outcome.formatted
         );

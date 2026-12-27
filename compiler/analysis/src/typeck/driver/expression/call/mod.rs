@@ -8,6 +8,8 @@ use super::super::{
     TypedInterpolatedStringSegmentDraft,
 };
 
+use super::super::operator_traits;
+use super::binary::overload;
 use super::operand_bindings::{bind_operand, with_operand_bindings};
 
 mod arguments;
@@ -172,6 +174,14 @@ fn infer_call(
     let ExprKind::Call { callee, args } = &expr.kind else {
         unreachable!("式dispatchの担当不一致")
     };
+    let expected_success = state
+        .stats
+        .expected_success
+        .take_if(|(span, _)| *span == expr.span)
+        .map(|(_, ty)| ty);
+    let selection =
+        syntax::static_trait_selection(callee, state.context, state.env, state.violations);
+    let callee = selection.as_ref().unwrap_or(callee);
     if let Some(result) = super::list_items::operation(expr, callee, args, state) {
         return result;
     }
@@ -270,7 +280,9 @@ fn infer_call(
             Vec::new(),
         );
     };
-    let explicit_witness = syntax::explicit_witness(callee, state.env, state.violations);
+    let explicit_witness =
+        syntax::explicit_witness(callee, state.context, state.env, state.violations);
+    let static_target = explicit_witness.0.clone();
     // レシーバーで宣言を特定してから、残りの実引数を宣言順に割り当てる。
     let receiver_expr = method_call
         .as_ref()
@@ -311,6 +323,23 @@ fn infer_call(
         }
         outcome
     });
+    if let (ExprKind::FieldAccess { field, .. }, Some(value), None, false) =
+        (&callee.kind, &receiver, &backward, from_pipe)
+    {
+        if let Some(operator) = overload::bound_method(value, &field.name, args.len(), state) {
+            let mut operands = vec![value.as_ref().clone()];
+            for arg in args {
+                operands.push(super::super::infer_expr_with_state(arg, state));
+            }
+            let symbol = operator_traits::symbol_of(operator);
+            let call = overload::resolve(expr.span, operator, symbol, &mut operands, state);
+            if let Some(call) =
+                call.or_else(|| overload::reject(expr.span, operator, symbol, &operands, state))
+            {
+                return call;
+            }
+        }
+    }
     // A primitive's `to_string()` has the same meaning as interpolating the receiver alone.
     if args.is_empty()
         && backward.is_none()
@@ -424,8 +453,17 @@ fn infer_call(
             }
             let name = render_qualified_access(callee)?;
             let scheme = &state.env.lookup_source(&name)?.scheme;
-            let mut ty = scheme.ty.clone();
-            if let (Some(wanted), Type::Arrow { result, .. }) = (expected, &ty) {
+            // 宣言の型変数のまま渡すと、引数の構築子の型引数が呼び出しをまたいで固定される。
+            let mut ty = scheme.instantiate(state.var_gen);
+            let wanted = match (&ty, expected, &expected_success) {
+                (Type::Arrow { result, .. }, Some(wanted), _) => Some((result.as_ref(), wanted)),
+                // `try f(…)` では、成功した値の型が分かっている。
+                (Type::Arrow { result, .. }, None, Some(wanted)) => {
+                    obligations::success_type(result).map(|success| (success, wanted))
+                }
+                _ => None,
+            };
+            if let Some((result, wanted)) = wanted {
                 // 仮の照合で宣言の型変数や呼び出し側の未決定変数を固定しない。
                 // 後段の通常の呼び出し検査で制約・効果・型の不一致を検査する。
                 if !scheme.quantifiers.is_empty() {
@@ -479,26 +517,40 @@ fn infer_call(
         dict_dispatch_call,
         dict_dispatch_return,
         trait_resolution_failed,
-    } = early_dispatch.unwrap_or_else(|| {
-        dispatch::resolve(
-            expr,
-            callee,
-            syntax::CallSyntax {
-                qualified_call,
-                desugared_callee,
-                method_call,
-                receiver_method_call,
-            },
-            &mut expanded_args,
-            &mut typed_args,
-            explicit_witness,
-            None,
-            state,
-        )
-    });
+        ..
+    } = early_dispatch
+        .map(|mut outcome| {
+            if outcome.select_by_arguments {
+                dispatch::select_by_arguments(expr, callee, &typed_args, &mut outcome, state);
+            }
+            outcome
+        })
+        .unwrap_or_else(|| {
+            dispatch::resolve(
+                expr,
+                callee,
+                syntax::CallSyntax {
+                    qualified_call,
+                    desugared_callee,
+                    method_call,
+                    receiver_method_call,
+                },
+                &mut expanded_args,
+                &mut typed_args,
+                explicit_witness,
+                None,
+                state,
+            )
+        });
     if !trait_resolution_failed {
         check_property_use(callee, qualified_call.as_ref(), is_member_access, state);
     }
+    // `T.decode(value)` の第1引数は、レシーバーではない。
+    let static_dictionary_call = dict_dispatch_call
+        && static_target.is_some()
+        && qualified_call.as_ref().is_some_and(|call| {
+            !dispatch::call_has_receiver(call.owner.as_deref(), call.name.as_deref(), state)
+        });
     let callee_expr = desugared_callee.as_ref().unwrap_or(callee);
     let signature::CallSignature {
         mut callee_result,
@@ -520,9 +572,31 @@ fn infer_call(
             dict_dispatch_call,
             dict_dispatch_return: &dict_dispatch_return,
             trait_resolution_failed,
+            static_target: static_target.as_ref(),
         },
         state,
     );
+    if let (Some(target), Some(call), Some(_)) = (
+        &static_target,
+        &qualified_call,
+        resolved_impl
+            .as_ref()
+            .filter(|implementation| !implementation.has_receiver),
+    ) {
+        // `impl<T> Decode for List<T>` の `T` を、選んだ型から決める。
+        let declared = signature::dictionary_signature(call, &typed_args, Some(target), state)
+            .and_then(|(_, _, result)| result);
+        if let (Some(declared), Type::Arrow { result, .. }) = (declared, &callee_result.ty) {
+            unify_with_span(
+                state.env,
+                state.solver,
+                declared,
+                result.as_ref().clone(),
+                expr.span,
+                state.violations,
+            );
+        }
+    }
     if let Some((value, operator)) = backward.filter(|_| !has_declaration_slots) {
         if let Type::Arrow { parameters, .. } = &callee_result.ty {
             let implicit = usize::from(implicit_receiver.is_some());
@@ -572,7 +646,7 @@ fn infer_call(
                 .as_ref()
                 .is_some_and(|implementation| implementation.has_receiver)
                 || (resolved_receiver_ty.is_some()
-                    && (dict_dispatch_call
+                    && (dict_dispatch_call && !static_dictionary_call
                         || qualified_call.as_ref().is_some_and(|call| {
                             matches!(call.kind, super::super::typed::QualifiedCallKind::TypeMethod)
                         }))),
@@ -602,6 +676,13 @@ fn infer_call(
         expr.span,
         callee_result.std_api_id,
         &callee_trait_obligations,
+        state,
+    );
+    obligations::determine_by_result(
+        &callee_trait_obligations,
+        &result_type,
+        expected,
+        expected_success.as_ref(),
         state,
     );
     let callee_trait_proofs = validate_call_trait_obligations(
@@ -749,6 +830,9 @@ fn infer_call(
             typed_args.len(),
         );
         if let Some(plan) = call.evaluation.as_mut() {
+            if dict_dispatch_call && call.witness.is_some() {
+                plan.receiver_evaluations = u8::from(!static_dictionary_call);
+            }
             if !evaluation_order.is_empty() {
                 plan.argument_order = evaluation_order.iter().map(|slot| *slot as u32).collect();
             }

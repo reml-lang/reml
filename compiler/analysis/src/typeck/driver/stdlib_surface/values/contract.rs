@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use reml_contracts::stdlib::{
     self, EffectSet, FrontendBinding, Ownership, PrimitiveType, Signature, TypeExpr,
 };
+use reml_contracts::value_reads;
 
 use super::*;
 
@@ -822,11 +823,13 @@ pub(in super::super::super) fn apply_stdlib_contract_text(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
-    apply_entries(env, var_gen, |path| path == stdlib::v3::TEXT_GENERATE)?;
+    let generated =
+        |path: &str| path == stdlib::v3::TEXT_GENERATE || value_reads::BYTES.contains(&path);
+    apply_entries(env, var_gen, generated)?;
     let contract = stdlib::v3::authored_contract_ref();
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| {
-            path.starts_with("std.text.") && *path != stdlib::v3::TEXT_GENERATE
+            path.starts_with("std.text.") && !generated(path)
         })
         .collect::<Vec<_>>();
     assert_eq!(
@@ -977,9 +980,11 @@ pub(in super::super::super) fn apply_stdlib_contract_encode(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
+    let generated = |path: &str| path.starts_with("std.encode.") && value_reads::contains(path);
+    apply_entries(env, var_gen, generated)?;
     let contract = stdlib::v3::authored_contract_ref();
     let registrations = v3_registrations()
-        .filter(|(_, path, _, _, _)| path.starts_with("std.encode."))
+        .filter(|(_, path, _, _, _)| path.starts_with("std.encode.") && !generated(path))
         .collect::<Vec<_>>();
     assert_eq!(
         registrations.len(),
@@ -989,6 +994,7 @@ pub(in super::super::super) fn apply_stdlib_contract_encode(
             .filter(|surface| {
                 surface.category == stdlib::StdlibCategory::Value
                     && surface.canonical_path.starts_with("std.encode.")
+                    && !generated(&surface.canonical_path)
             })
             .count(),
         "std.encode contract projection drift"
@@ -2145,6 +2151,7 @@ fn apply_entries(
                         | stdlib::v3::SLOT_FREEZE
                         | stdlib::v3::BUFFER_FREEZE
                         | stdlib::v3::READ_VIEW_GET
+                        | stdlib::v3::TABLE_GET
                         | stdlib::v3::TABLE_ITER
                         | stdlib::v3::TABLE_FREEZE
                 ) =>
@@ -2315,6 +2322,10 @@ fn apply_entries(
                 | stdlib::v3::READ_VIEW_LEN
                 | stdlib::v3::TABLE_INSERT
                 | stdlib::v3::TABLE_REMOVE
+                | stdlib::v3::TABLE_GET
+                | stdlib::v3::TABLE_CONTAINS_KEY
+                | stdlib::v3::TABLE_LEN
+                | stdlib::v3::TABLE_UPDATE
                 | stdlib::v3::TABLE_ITER
                 | stdlib::v3::TABLE_FREEZE
                 | stdlib::v3::TABLE_SHARE

@@ -4,7 +4,8 @@ use super::{
     declaration_leaves::build_effect_tag_list, range_to_span, token_driver::has_line_break, Expr,
     ExprKind, Ident, TokenKind,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 /// `effect {タグ} 式またはブロック` を読む。

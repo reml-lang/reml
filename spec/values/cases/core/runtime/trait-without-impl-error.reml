@@ -1,0 +1,10 @@
+trait Named {
+  fn name(self) -> int
+}
+
+fn read<T>(value: T) -> int where T: Named = value.name()
+
+fn main() -> int {
+  let _ = println("{read(3)}")
+  0
+}

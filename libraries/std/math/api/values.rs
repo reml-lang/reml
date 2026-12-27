@@ -176,6 +176,7 @@ pub fn catalog_contract() -> StdlibContractV3 {
         artifact_abis: VALUES.iter().flat_map(|path| artifact_abis(path)).collect(),
     };
     super::math_complex_catalog::extend(&mut contract);
+    super::math_scalar_catalog::extend(&mut contract);
     for (path, _) in ANGLE_CONSTANTS {
         contract.surfaces.push(surface(path));
         contract.frontend.push(angle_constant_frontend(path));
@@ -1351,10 +1352,10 @@ mod tests {
     #[test]
     fn v3_contract_covers_portable_math_values() {
         let contract = catalog_contract();
-        assert_eq!(contract.surfaces.len(), 58);
-        assert_eq!(contract.frontend.len(), 58);
-        assert_eq!(contract.execution.len(), 58);
-        assert_eq!(contract.artifact_abis.len(), 72);
+        assert_eq!(contract.surfaces.len(), 70);
+        assert_eq!(contract.frontend.len(), 70);
+        assert_eq!(contract.execution.len(), 70);
+        assert_eq!(contract.artifact_abis.len(), 84);
         assert!(contract
             .execution
             .iter()
@@ -1377,7 +1378,7 @@ mod tests {
                 .iter()
                 .filter(|entry| entry.binding == FrontendBinding::Generated)
                 .count(),
-            24
+            36
         );
         for (path, _) in ANGLE_CONSTANTS {
             let key = SurfaceKey::from_category_path(StdlibCategory::Value, path);

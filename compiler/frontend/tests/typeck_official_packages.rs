@@ -448,8 +448,6 @@ fn write<W: Writer>(writer: &write MultipartWriter, output: &write W, part: Mime
         package: "reml-official-encode",
         alias: "OfficialEncode",
         consumer: r#"use package(OfficialEncode).official.encode.toml as Toml
-fn decode<T: TomlDecode>(text: string, options: TomlOptions) -> Result<T, DecodeError> { Toml.decode(text, options) }
-fn encode<T: TomlEncode>(value: T) -> Result<string, EncodeError> { Toml.encode(value) }
 fn decode_json(text: string, options: TomlOptions) -> Result<Json, DecodeError> { Toml.decode(text, options) }
 fn encode_json(value: Json) -> Result<string, EncodeError> { Toml.encode(value) }
 fn options() -> TomlOptions { { max_input_bytes: 4096, max_output_bytes: 4096, max_depth: 32, reject_duplicate_keys: true } }

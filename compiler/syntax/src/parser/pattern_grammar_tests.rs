@@ -20,12 +20,12 @@ where
             // 旧構文との比較では、先頭のドットと名前の後のレコード開始記号を除く。
             let after_name = error
                 .expected()
-                .any(|token| *token == Some(TokenKind::ColonColon));
+                .any(|token| token == Some(TokenKind::ColonColon));
             let mut expected: Vec<_> = error
                 .expected()
                 .filter(|token| {
-                    **token != Some(TokenKind::Dot)
-                        && (!after_name || **token != Some(TokenKind::LBrace))
+                    *token != Some(TokenKind::Dot)
+                        && (!after_name || *token != Some(TokenKind::LBrace))
                 })
                 .map(|token| format!("{token:?}"))
                 .collect();

@@ -1,0 +1,6 @@
+module shapes
+pub struct V { a: int, b: float }
+pub fn make(a: int) -> V = V { a: a, b: 0.5 }
+pub fn show(v: V) -> string = "{v.a}/{v.b}"
+pub fn sum<T>(a: T, b: T) -> T where T: Add = a + b
+pub fn scale<T>(a: T, k: int) -> T where T: Mul<int> = a * k

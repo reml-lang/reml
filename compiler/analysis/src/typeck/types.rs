@@ -676,7 +676,7 @@ impl Type {
     }
 
     /// Collects free type variables recursively.
-    fn collect_free_type_variables(&self, vars: &mut HashSet<TypeVariable>) {
+    pub(super) fn collect_free_type_variables(&self, vars: &mut HashSet<TypeVariable>) {
         match self {
             Type::Var(variable) => {
                 vars.insert(*variable);

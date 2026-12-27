@@ -1,6 +1,7 @@
 //! Canonical manifest contract for Reml standard APIs.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::sync::OnceLock;
 
 // These names also occur in the frozen logical product projections.
 const RETIRED_CLOCK_OPERATIONS: [&str; 2] = ["std.time.monotonic_now", "std.time.timestamp_now"];
@@ -252,6 +253,7 @@ impl StdApiTargetAvailability {
             ]
             .contains(&path)
             || crate::float_math::complex::Operation::from_path(path).is_some()
+            || crate::float_math::scalar::Operation::from_path(path).is_some()
         {
             return Some(Self::UnsupportedInitial);
         }
@@ -361,41 +363,64 @@ pub fn canonical_value_path(id: StdApiId) -> Option<String> {
     if retired_collection_message(id).is_some() || retired_utf8_conversion_message(id).is_some() {
         return None;
     }
-    manifest()
-        .entries
-        .into_iter()
-        .find_map(|entry| {
-            (entry.category == StdApiCategory::Value && entry.id() == Some(id))
-                .then(|| entry.identity_path.unwrap_or(entry.source_path))
-        })
-        .or_else(|| crate::stdlib::v3::official_parse_value_path(id).map(str::to_owned))
-        .or_else(|| {
-            crate::stdlib::v3::runtime_profile_operation(id).map(|(_, path)| path.to_owned())
-        })
-        .or_else(|| {
-            [
-                include_str!("../data/stdlib/logical/products/portable-std.json"),
-                include_str!("../data/stdlib/logical/products/runtime-profile.json"),
-                include_str!("../data/stdlib/logical/products/official-package.json"),
-                include_str!("../data/stdlib/logical/products/internal.json"),
-            ]
-            .into_iter()
-            .find_map(|source| {
-                let product: Value = serde_json::from_str(source)
-                    .expect("checked-in product projectionはJSONとして妥当");
-                product
-                    .get("entries")?
-                    .as_array()?
-                    .iter()
-                    .find_map(|entry| {
-                        let path = entry.get("canonicalName")?.as_str()?;
-                        (entry.get("kind")?.as_str()? == "function"
-                            && !RETIRED_CLOCK_OPERATIONS.contains(&path)
-                            && StdApiId::from_canonical_path(path) == id)
-                            .then(|| path.to_string())
-                    })
-            })
-        })
+    canonical_value_paths()
+        .get(&id)
+        .map(String::as_str)
+        .or_else(|| crate::stdlib::v3::official_parse_value_path(id))
+        .or_else(|| crate::stdlib::v3::runtime_profile_operation(id).map(|(_, path)| path))
+        .or_else(|| logical_function_paths().get(&id).map(String::as_str))
+        .map(str::to_owned)
+}
+
+/// Value paths of the canonical manifest. Interpreters resolve an operation on every call,
+/// so the checked-in JSON is parsed only once per process.
+fn canonical_value_paths() -> &'static HashMap<StdApiId, String> {
+    static PATHS: OnceLock<HashMap<StdApiId, String>> = OnceLock::new();
+    PATHS.get_or_init(|| {
+        let mut paths = HashMap::new();
+        for entry in manifest().entries {
+            if entry.category != StdApiCategory::Value {
+                continue;
+            }
+            if let Some(id) = entry.id() {
+                paths
+                    .entry(id)
+                    .or_insert_with(|| entry.identity_path.unwrap_or(entry.source_path));
+            }
+        }
+        paths
+    })
+}
+
+/// Function paths retained in the logical product projections.
+fn logical_function_paths() -> &'static HashMap<StdApiId, String> {
+    static PATHS: OnceLock<HashMap<StdApiId, String>> = OnceLock::new();
+    PATHS.get_or_init(|| {
+        let mut paths = HashMap::new();
+        for source in [
+            include_str!("../data/stdlib/logical/products/portable-std.json"),
+            include_str!("../data/stdlib/logical/products/runtime-profile.json"),
+            include_str!("../data/stdlib/logical/products/official-package.json"),
+            include_str!("../data/stdlib/logical/products/internal.json"),
+        ] {
+            let product: Value = serde_json::from_str(source)
+                .expect("checked-in product projectionはJSONとして妥当");
+            let Some(entries) = product.get("entries").and_then(Value::as_array) else {
+                continue;
+            };
+            for entry in entries {
+                let field = |name| entry.get(name).and_then(Value::as_str);
+                if let (Some("function"), Some(path)) = (field("kind"), field("canonicalName")) {
+                    if !RETIRED_CLOCK_OPERATIONS.contains(&path) {
+                        paths
+                            .entry(StdApiId::from_canonical_path(path))
+                            .or_insert_with(|| path.to_owned());
+                    }
+                }
+            }
+        }
+        paths
+    })
 }
 
 /// Checks whether the path and ID identify the same value entry in the canonical manifest.
@@ -490,10 +515,10 @@ mod tests {
     #[test]
     fn checked_in_manifest_is_unique_and_complete() {
         let manifest = manifest();
-        assert_eq!(manifest.counts.values, 1_125);
-        assert_eq!(manifest.counts.types, 572);
+        assert_eq!(manifest.counts.values, 1_164);
+        assert_eq!(manifest.counts.types, 570);
         assert_eq!(manifest.counts.constructors, 585);
-        assert_eq!(manifest.counts.total, 2_282);
+        assert_eq!(manifest.counts.total, 2_319);
         validate_manifest(&manifest).expect("canonical manifestは有効であること");
     }
 
@@ -516,7 +541,7 @@ mod tests {
             .map(|entry| entry.canonical_path)
             .collect::<BTreeSet<_>>();
         assert_eq!(observed, authored);
-        assert_eq!(authored.len(), 58);
+        assert_eq!(authored.len(), 70);
     }
 
     #[test]
@@ -553,10 +578,10 @@ mod tests {
         assert_eq!(
             counts,
             BTreeMap::from([
-                (StdApiTargetAvailability::Pure, 590),
+                (StdApiTargetAvailability::Pure, 613),
                 (StdApiTargetAvailability::WasiP2, 72),
                 (StdApiTargetAvailability::NativeOnly, 121),
-                (StdApiTargetAvailability::UnsupportedInitial, 342),
+                (StdApiTargetAvailability::UnsupportedInitial, 358),
             ])
         );
     }

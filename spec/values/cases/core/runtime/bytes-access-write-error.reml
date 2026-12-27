@@ -1,0 +1,9 @@
+use std.text.bytes
+
+fn clear(data: bytes) -> bytes {
+  var result = data
+  result[0] = 0
+  result
+}
+
+fn main() -> int = 0

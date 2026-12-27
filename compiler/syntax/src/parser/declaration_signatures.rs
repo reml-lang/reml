@@ -4,7 +4,8 @@ use super::{
     range_to_span, EffectAnnotation, FunctionSignature, Ident, Param, QualifiedName, Span,
     TokenKind, TypeAnnot, TypeKind, WherePredicate,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 type FunctionPrefix = (((bool, bool), Span), QualifiedName);

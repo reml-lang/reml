@@ -1,0 +1,46 @@
+// 分解した名前が元の値を捨てた後も使え、元の値を残したときも二重に解放されない。
+module destructured_ownership
+
+type Pair = | Pair(string, List<string>)
+type Record = { name: string, items: List<string> }
+
+fn text(a: int, tag: string) -> string = "{tag}{a}-xxxxxxxxxxxxxxxxxxxxxxxx"
+fn pair(a: int) -> (string, List<string>) = (text(a, "p"), [text(a, "q"), "{a}"])
+fn array(a: int) -> string[2] = [text(a, "a"), "b{a}yyyyyyyyyyyyyyyyyyyyyyyyyyyyy"]
+fn lists(a: int) -> List<string>[2] = [[text(a, "m")], [text(a, "n"), "{a}"]]
+fn case(a: int) -> Pair = Pair(text(a, "w"), [text(a, "v")])
+fn record(a: int) -> Record = { name: text(a, "r"), items: [text(a, "s")] }
+
+/// 解放した領域を別の文字列で埋め、古い参照が残っていれば結果を変える。
+fn churn(a: int) -> int {
+  var n = 0
+  for i in 0..20 { n += text(a + i, "zzzzz").len() }
+  n
+}
+fn read(m: string[2]) -> string {
+  let [a, b] = m
+  a + b
+}
+fn check(i: int) -> string {
+  let kept = array(i)
+  let first = read(kept)
+  let (a, b) = pair(i)
+  let [c, d] = array(i + 1)
+  let [e, f] = lists(i)
+  let Pair(g, h) = case(i)
+  let { name, items } = record(i)
+  let ((k, l), [m, ..rest]) = (pair(i + 2), array(i + 3))
+  let whole = pair(i + 4)
+  let (o, p) = whole
+  let _ = churn(i)
+  var out = "{first}|{read(kept)}|{a}|{b[0]}{b[1]}|{c}{d}|{e[0]}{f[1]}|{g}{h[0]}|{name}{items[0]}|{k}{l[1]}{m}{rest[0]}|{whole.0}{o}{p[1]}"
+  for (x, y) in [pair(i), pair(i + 1)] { out = out + x + y[1] }
+  out
+}
+fn main() -> int {
+  let expected = check(5)
+  var bad = 0
+  for i in 0..200 { if check(5) != expected { bad += 1 } }
+  println("{expected.len()} {bad}")
+  bad
+}

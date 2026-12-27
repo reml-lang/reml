@@ -91,6 +91,366 @@ fn float64_id(value: f64) -> f64 = value
 }
 
 #[test]
+fn arithmetic_and_ordering_reject_types_without_the_operator() {
+    let declarations = "struct V { x: float }\ntype alias A = V\ntype R = { x: float }\n";
+    for (parameter, operators) in [
+        ("V", &["+", "-", "*", "/", "%", "<", ">="][..]),
+        ("A", &["+", "<"]),
+        ("R", &["+", "<"]),
+        ("(int, int)", &["+", "<"]),
+        ("[float; 2]", &["+", "<"]),
+        ("bool", &["+", "<"]),
+        ("char", &["+"]),
+        ("string", &["-", "*"]),
+    ] {
+        for operator in operators {
+            let report = typecheck(&format!(
+                "{declarations}fn main(a: {parameter}, b: {parameter}) -> () {{\n  let _ = a {operator} b\n  ()\n}}\n"
+            ));
+            assert_eq!(
+                violation_codes(&report),
+                ["type.mismatch"],
+                "{parameter} {operator}: {:?}",
+                report.violations
+            );
+            assert!(
+                report.violations[0]
+                    .message
+                    .contains(&format!("演算子 `{operator}`")),
+                "{:?}",
+                report.violations
+            );
+        }
+    }
+
+    // The operand types of this lambda are known only after its body is inferred.
+    let report = typecheck(&format!(
+        "{declarations}fn main(v: V, w: V) -> () {{\n  let _ = (|a, b| a + b)(v, w)\n  ()\n}}\n"
+    ));
+    assert_eq!(
+        violation_codes(&report),
+        ["type.mismatch"],
+        "{:?}",
+        report.violations
+    );
+}
+
+const OPERATOR_IMPLS: &str = r#"struct V { x: float }
+struct W { x: float }
+impl Mul<float> for V {
+  type Output = V
+  fn mul(self, other: float) -> V = V { x: self.x * other }
+}
+impl Mul<V> for V {
+  type Output = float
+  fn mul(self, other: V) -> float = self.x * other.x
+}
+impl Neg for V {
+  type Output = V
+  fn neg(self) -> V = V { x: -self.x }
+}
+"#;
+
+#[test]
+fn user_operators_select_implementations_by_both_operands() {
+    for (expression, ty) in [
+        ("v * 2.0", "V"),
+        ("v * v", "float"),
+        ("-v * 2.0", "V"),
+        ("-(v * v)", "float"),
+        ("(if v.x > 0.0 then v else -v) * v", "float"),
+    ] {
+        let source = |ty: &str| {
+            format!(
+                "{OPERATOR_IMPLS}fn main(v: V) -> () {{\n  let _: {ty} = {expression}\n  ()\n}}\n"
+            )
+        };
+        let report = typecheck(&source(ty));
+        assert!(report.is_success(), "{expression}: {:?}", report.violations);
+        assert_eq!(violation_codes(&typecheck(&source("W"))), ["type.mismatch"]);
+    }
+}
+
+#[test]
+fn user_operators_report_what_is_missing() {
+    for (expression, code, message, note) in [
+        (
+            "v * true",
+            "type.mismatch",
+            "`V` と `bool`",
+            "使える組み合わせ: `V * V`、`V * float`",
+        ),
+        (
+            "2.0 * v",
+            "type.mismatch",
+            "`float` と `V`",
+            "`impl Mul<V> for float`",
+        ),
+        (
+            "v + v",
+            "type.mismatch",
+            "`+` は `V`",
+            "`impl Add<V> for V`",
+        ),
+        (
+            "v * w",
+            "type.mismatch",
+            "`V` と `W`",
+            "`impl Mul<W> for V`",
+        ),
+        ("-w", "type.mismatch", "`-` は `W`", "`impl Neg for W`"),
+        (
+            "(|k| v * k)",
+            "typeclass.impl.ambiguous",
+            "型注釈",
+            "`V * float`",
+        ),
+        (
+            "(|a, b| a * b)(v, v)",
+            "type.mismatch",
+            "決まっていません",
+            "型注釈",
+        ),
+    ] {
+        let report = typecheck(&format!(
+            "{OPERATOR_IMPLS}fn main(v: V, w: W) -> () {{\n  let _ = {expression}\n  ()\n}}\n"
+        ));
+        assert_eq!(
+            violation_codes(&report),
+            [code],
+            "{expression}: {:?}",
+            report.violations
+        );
+        let violation = &report.violations[0];
+        assert!(
+            violation.message.contains(message),
+            "{expression}: {violation:?}"
+        );
+        assert!(
+            format!("{:?}", violation.notes).contains(note),
+            "{expression}: {violation:?}"
+        );
+    }
+}
+
+#[test]
+fn operators_ignore_a_local_trait_with_the_same_name() {
+    let local = "trait Add<Rhs> { fn plus(self, other: Rhs) -> int }\nstruct V { x: int }\nimpl Add<V> for V { fn plus(self, other: V) -> int = self.x + other.x }\n";
+    let body = "fn main(v: V) -> int = (v + v).x + v.plus(v)\n";
+    let report = typecheck(&format!("{local}{body}"));
+    assert_eq!(
+        violation_codes(&report),
+        ["type.mismatch"],
+        "{:?}",
+        report.violations
+    );
+    assert!(
+        format!("{:?}", report.violations[0].notes).contains("impl std.prelude.Add<V> for V"),
+        "{:?}",
+        report.violations
+    );
+    let standard = "impl std.prelude.Add<V> for V {\n  type Output = V\n  fn add(self, other: V) -> V = V { x: self.x + other.x }\n}\n";
+    let report = typecheck(&format!("{local}{standard}{body}"));
+    assert!(report.is_success(), "{:?}", report.violations);
+}
+
+#[test]
+fn builtin_operators_cannot_be_redefined() {
+    let report = typecheck("impl Add<int> for int {\n  type Output = int\n  fn add(self, other: int) -> int = self\n}\n");
+    assert_eq!(
+        violation_codes(&report),
+        ["typeclass.impl.orphan"],
+        "{:?}",
+        report.violations
+    );
+}
+
+#[test]
+fn arithmetic_and_ordering_accept_builtin_operands() {
+    for (parameter, operators) in [
+        ("int", &["+", "-", "*", "/", "%", "<"][..]),
+        ("u8", &["+", "-", "*", "/", "%", "<"]),
+        ("f32", &["+", "-", "*", "/", "<"]),
+        ("float", &["+", "-", "*", "/", "<"]),
+        ("string", &["+", "<"]),
+        ("char", &["<"]),
+    ] {
+        for operator in operators {
+            let report = typecheck(&format!(
+                "type alias A = {parameter}\nfn main(a: A, b: {parameter}) -> () {{\n  let _ = a {operator} b\n  ()\n}}\n"
+            ));
+            assert!(
+                report.is_success(),
+                "{parameter} {operator}: {:?}",
+                report.violations
+            );
+        }
+    }
+    // The message has a standard library type name that differs from `string` only in spelling.
+    let report = typecheck(
+        "fn main(error: IoError) -> string = match error.operation with\n  | Some(name) -> \"{name}: \" + error.message\n  | _ -> \"\" + error.message\n",
+    );
+    assert!(report.is_success(), "violations: {:?}", report.violations);
+}
+
+#[test]
+fn generic_operators_need_a_bound() {
+    for (function, message, note) in [
+        (
+            "fn f<T>(a: T, b: T) -> T = a + b",
+            "`+` を型パラメータ `T`",
+            "where T: Add`",
+        ),
+        (
+            "fn f<T>(a: T) -> T = -a",
+            "`-` を型パラメータ `T`",
+            "where T: Neg`",
+        ),
+        (
+            "fn f<T>(a: T, k: float) -> T = a * k",
+            "`T` と `float`",
+            "where T: Mul<float>`",
+        ),
+        (
+            "fn f<T>(k: float, a: T) -> T = k * a",
+            "`float` と `T`",
+            "where float: Mul<T>`",
+        ),
+        (
+            "fn f<T>(a: T, b: T) -> T where T: Add = a - b",
+            "`-` を型パラメータ `T`",
+            "where T: Sub`",
+        ),
+        (
+            "fn f<T>(a: T, b: T) -> T where T: Mul<float> = a * b",
+            "`*` を型パラメータ `T`",
+            "where T: Mul`",
+        ),
+        (
+            "fn f<T, U>(a: T, b: T) -> T where U: Add = a + b",
+            "`+` を型パラメータ `T`",
+            "where T: Add`",
+        ),
+        ("fn f(a, b) = a + b", "型が決まりません", "型注釈"),
+        ("let f = |a, b| a + b", "型が決まりません", "型注釈"),
+        (
+            "fn f() -> () { let g = |a, b| a + b }",
+            "型が決まりません",
+            "型注釈",
+        ),
+    ] {
+        let report = typecheck(&format!("{function}\n"));
+        assert_eq!(
+            violation_codes(&report),
+            ["type.mismatch"],
+            "{function}: {:?}",
+            report.violations
+        );
+        let violation = &report.violations[0];
+        assert!(
+            violation.message.contains(message),
+            "{function}: {violation:?}"
+        );
+        assert!(
+            format!("{:?}", violation.notes).contains(note),
+            "{function}: {violation:?}"
+        );
+    }
+}
+
+#[test]
+fn operator_bounds_keep_the_operand_type() {
+    let functions = format!(
+        "{OPERATOR_IMPLS}fn double<T>(a: T) -> T where T: Add = a + a\nfn square<T>(a: T) -> T where T: Mul = a * a\nfn scale<T>(a: T, k: float) -> T where T: Mul<float> = a * k\nfn flip<T>(a: T) -> T where T: Neg = -a\n"
+    );
+    for (expression, ty) in [
+        ("double(1)", "int"),
+        ("double(1.5)", "float"),
+        ("double(\"a\")", "string"),
+        ("scale(v, 2.0)", "V"),
+        ("v * 2", "V"),
+        (
+            "{ let f = |a, b| a * b; let _ = f(1.5, 2.0); f(1, 2) }",
+            "float",
+        ),
+        ("scale(1.5, 2.0)", "float"),
+        ("flip(v)", "V"),
+        ("{ let f = |a, b| a * b; f(1.5, 2.0) }", "float"),
+    ] {
+        let report = typecheck(&format!(
+            "{functions}fn main(v: V) -> () {{\n  let _: {ty} = {expression}\n  ()\n}}\n"
+        ));
+        assert!(report.is_success(), "{expression}: {:?}", report.violations);
+    }
+    for (expression, code) in [
+        // The dot product returns `float`, so `V` cannot stand for the result.
+        ("square(v)", "type.mismatch"),
+        ("square(\"a\")", "typeclass.obligation.missing"),
+        ("double(v)", "typeclass.obligation.missing"),
+        ("double(true)", "typeclass.obligation.missing"),
+        ("scale(1, 2.0)", "typeclass.obligation.missing"),
+        // A closure without annotations has one operand type.
+        (
+            "{ let f = |a, b| a * b; let _ = f(1.5, 2.0); let n = 1; f(n, n) }",
+            "type.mismatch",
+        ),
+    ] {
+        let report = typecheck(&format!(
+            "{functions}fn main(v: V) -> () {{\n  let _ = {expression}\n  ()\n}}\n"
+        ));
+        assert!(
+            violation_codes(&report).contains(&code),
+            "{expression}: {:?}",
+            report.violations
+        );
+    }
+}
+
+#[test]
+fn borrowed_struct_fields_keep_their_declared_type() {
+    for body in ["self.x", "self.x * self.x"] {
+        let report = typecheck(&format!(
+            "struct V {{ x: float }}\nimpl V {{\n  fn get(&self) -> string {{ {body} }}\n}}\n"
+        ));
+        assert_eq!(
+            violation_codes(&report),
+            ["type.mismatch"],
+            "{body}: {:?}",
+            report.violations
+        );
+    }
+}
+
+#[test]
+fn math_functions_reject_types_outside_their_contract() {
+    for (function, ty) in [
+        ("sin(a)", "f32"),
+        ("cos(a)", "f32"),
+        ("tan(a)", "f32"),
+        ("exp(a)", "f32"),
+        ("sqrt(a)", "f32"),
+        ("abs(a)", "f32"),
+        ("sign(a)", "f32"),
+        ("min(a, a)", "f32"),
+        ("max(a, a)", "i32"),
+        ("pow(a, a)", "f32"),
+    ] {
+        let source = |ty: &str| {
+            format!("use std.math as Math\nfn main(a: {ty}) -> () {{\n  let _ = Math.{function}\n  ()\n}}\n")
+        };
+        let report = typecheck(&source(ty));
+        assert_eq!(
+            violation_codes(&report),
+            ["type.mismatch"],
+            "{function}: {:?}",
+            report.violations
+        );
+        let report = typecheck(&source("float"));
+        assert!(report.is_success(), "{function}: {:?}", report.violations);
+    }
+}
+
+#[test]
 fn canonical_numeric_aliases_share_one_identity() {
     let report = typecheck(
         r#"
@@ -353,7 +713,11 @@ fn convert(value: i32) -> Result<c_int, NumericConversionError> = std.math.conve
     );
     let diagnostics = typecheck(&implicit);
     assert!(
-        violation_codes(&diagnostics).iter().filter(|&&code| code == "type.mismatch").count() >= 2,
+        violation_codes(&diagnostics)
+            .iter()
+            .filter(|&&code| code == "type.mismatch")
+            .count()
+            >= 2,
         "{:?}",
         diagnostics.violations
     );

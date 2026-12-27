@@ -1,15 +1,87 @@
 //! Infers binary expressions. The driver entry point handles shared counting and preliminary resolution.
 use super::super::{
-    coerce_numeric_literal, combine_numeric_types, expand_type_aliases, infer_expr_with_expected,
-    infer_expr_with_state, lookup_type_decl_with_qualified_fallback, make_typed,
-    read_borrowed_string, unify_with_span, BinaryOp, BuiltinType, Constraint, Expr, ExprKind,
-    InferState, Span, StdApiId, Type, TypecheckViolation, TypedExprDraft, TypedExprKindDraft,
-};
-use reml_contracts::float_math::complex::{
-    Operation as ComplexOperation, TYPE_NAME as COMPLEX_TYPE,
+    apply_substitution_fully, coerce_numeric_literal, combine_numeric_types, expand_type_aliases,
+    infer_expr_with_expected, infer_expr_with_state, lookup_type_decl_with_qualified_fallback,
+    make_typed, operator_traits, read_borrowed_string, unify_with_span, BinaryOp, BuiltinType,
+    Constraint, Expr, ExprKind, InferState, Span, StdApiId, Type, TypecheckViolation,
+    TypedExprDraft, TypedExprKindDraft, ViolationNote,
 };
 
 mod complex;
+pub(super) mod overload;
+
+/// 組み込みの算術・順序演算を持たない型の演算を拒否する。未確定の型は確定後にもう一度調べる。
+pub(super) fn reject_unsupported_operand(
+    operator: &str,
+    span: Span,
+    ty: &Type,
+    settled: bool,
+    state: &mut InferState<'_, '_>,
+) {
+    let arithmetic = matches!(operator, "+" | "-" | "*" | "/" | "%");
+    if !arithmetic && !matches!(operator, "<" | "<=" | ">" | ">=") {
+        return;
+    }
+    // 両辺の型の不一致や Complex の診断を出した式には重ねて出さない。
+    if state
+        .violations
+        .iter()
+        .any(|violation| violation.span == Some(span) && !violation.is_warning())
+    {
+        return;
+    }
+    let ty = apply_substitution_fully(state.solver.substitution(), ty);
+    if let Some(operator_trait) = operator_traits::binary(operator).filter(|_| settled) {
+        let types = [ty.clone(), ty.clone()];
+        if overload::reject_unbound(span, operator_trait, operator, &types, true, state) {
+            return;
+        }
+    }
+    let ty = expand_type_aliases(&ty, state.env, state.violations);
+    let value = match &ty {
+        Type::Ref { target, .. } => target.as_ref(),
+        ty => ty,
+    };
+    let unsupported = match value {
+        Type::Builtin(BuiltinType::Str) => arithmetic && operator != "+",
+        Type::Builtin(BuiltinType::Char) => arithmetic,
+        Type::Builtin(BuiltinType::Bool | BuiltinType::Bytes | BuiltinType::Unit)
+        | Type::FixedArray { .. }
+        | Type::Slice { .. }
+        | Type::Record { .. }
+        | Type::Arrow { .. } => true,
+        Type::App { constructor, .. } => {
+            constructor.as_str() == "Tuple"
+                || lookup_type_decl_with_qualified_fallback(state.env, constructor).is_some()
+        }
+        _ => false,
+    };
+    if unsupported {
+        let mut violation = TypecheckViolation::type_mismatch(
+            span,
+            Type::builtin(BuiltinType::Float),
+            ty.clone(),
+            None,
+        );
+        violation.message = format!(
+            "演算子 `{operator}` は `{}` に適用できません。",
+            ty.source_display()
+        );
+        // 実装はあるのに、式を調べた時点では型が決まっていなかった。
+        let implemented = operator_traits::binary(operator)
+            .is_some_and(|operator_trait| overload::is_implemented(operator_trait, value, state));
+        if implemented {
+            violation.message = format!(
+                "演算子 `{operator}` を調べる時点で、被演算子の型 `{}` が決まっていません。",
+                value.source_display()
+            );
+            violation.notes.push(ViolationNote::plain(
+                "ラムダの引数などに型注釈を付けてください。",
+            ));
+        }
+        state.violations.push(violation);
+    }
+}
 
 // 複合代入の左辺は構文解析時に一度だけ評価して保存される。
 fn compound_left(left: &Expr) -> bool {
@@ -59,26 +131,31 @@ pub(in crate::typeck::driver) fn infer(
             let expected = expand_type_aliases(&expected, state.env, state.violations);
             coerce_numeric_literal(&mut right_result, &expected);
         }
-        let complex_ty = Type::app(COMPLEX_TYPE, Vec::new());
-        if matches!(operator, BinaryOp::Add | BinaryOp::Sub | BinaryOp::Mul) {
-            let left_ty = state.solver.substitution().apply(&left_result.ty);
-            let right_ty = state.solver.substitution().apply(&right_result.ty);
-            if matches!(left_ty, Type::App { .. }) || matches!(right_ty, Type::App { .. }) {
-                let left_ty = expand_type_aliases(&left_ty, state.env, state.violations);
-                let right_ty = expand_type_aliases(&right_ty, state.env, state.violations);
-                let float_ty = Type::builtin(BuiltinType::Float);
-                let complex_on_left = left_ty == complex_ty && right_ty == float_ty;
-                if complex_on_left || (left_ty == float_ty && right_ty == complex_ty) {
-                    return complex::mixed(
-                        expr,
-                        operator,
-                        left_result,
-                        right_result,
-                        complex_on_left,
-                    );
-                }
+        let operator_trait = operator_traits::binary(operator.symbol());
+        let mut operands = [left_result, right_result];
+        if let Some(operator_trait) = operator_trait {
+            if let Some(call) = overload::resolve(
+                expr.span,
+                operator_trait,
+                operator.symbol(),
+                &mut operands,
+                state,
+            ) {
+                return call;
             }
         }
+        if let Some(call) = complex::resolve(expr, operator, &mut operands, state) {
+            return call;
+        }
+        if let Some(operator_trait) = operator_trait {
+            let symbol = operator.symbol();
+            if let Some(failed) =
+                overload::reject(expr.span, operator_trait, symbol, &operands, state)
+            {
+                return failed;
+            }
+        }
+        [left_result, right_result] = operands;
         state.stats.constraints += 1;
         state.metrics.record_constraint("binary.operands");
         state.constraints.push(Constraint::equal(
@@ -96,43 +173,7 @@ pub(in crate::typeck::driver) fn infer(
         );
         let left_ty = state.solver.substitution().apply(&left_result.ty);
         let right_ty = state.solver.substitution().apply(&right_result.ty);
-        let is_complex = |ty: &Type, state: &mut InferState<'_, '_>| {
-            matches!(ty, Type::App { .. })
-                && expand_type_aliases(ty, state.env, state.violations) == complex_ty
-        };
-        if is_complex(&left_ty, state) && is_complex(&right_ty, state) {
-            let operation = match operator {
-                BinaryOp::Add => Some(ComplexOperation::Add),
-                BinaryOp::Sub => Some(ComplexOperation::Sub),
-                BinaryOp::Mul => Some(ComplexOperation::Mul),
-                _ => None,
-            };
-            if let Some(operation) = operation {
-                let path = operation.path();
-                let signature = Type::arrow(vec![complex_ty.clone(); 2], complex_ty.clone());
-                let mut callee =
-                    super::comparison::identifier(expr.span, path, signature, Vec::new());
-                callee.std_api_id = Some(StdApiId::from_canonical_path(path));
-                return super::comparison::invoke(
-                    callee,
-                    vec![left_result, right_result],
-                    complex_ty,
-                );
-            }
-            let mut violation = TypecheckViolation::type_mismatch(
-                expr.span,
-                Type::builtin(BuiltinType::Float),
-                complex_ty,
-                matches!(operator, BinaryOp::Div).then(|| {
-                    "複素数の除算には `std.math.complex.checked_div` を使ってください。".into()
-                }),
-            );
-            violation.message = format!(
-                "演算子 `{}` は `Complex` に適用できません。",
-                operator.symbol()
-            );
-            state.violations.push(violation);
-        }
+        reject_unsupported_operand(operator.symbol(), expr.span, &left_ty, false, state);
         if matches!(operator, BinaryOp::Eq | BinaryOp::Ne) {
             if let Some(comparison) = super::comparison::operator(
                 expr,
@@ -203,6 +244,10 @@ pub(in crate::typeck::driver) fn infer(
                     && right == Type::builtin(BuiltinType::Str)
                 {
                     Type::builtin(BuiltinType::Str)
+                } else if let Type::Var(_) = &left {
+                    // 型が決まる前の演算。結果も被演算子と同じ型とみなし、後で調べ直す。
+                    state.stats.undecided_operands.push(left.clone());
+                    left
                 } else {
                     combine_numeric_types(&left, &right)
                 }

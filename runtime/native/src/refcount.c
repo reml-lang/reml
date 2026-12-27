@@ -266,23 +266,14 @@ void inc_ref(void* ptr) {
 #endif
 }
 
-/**
- * @brief Decrements the reference count.
- *
- * Called when code releases an object reference, such as at scope exit or on overwrite.
- * At zero references, dispatches to the type-specific destructor, recursively
- * releases references to child objects, and frees the memory.
- *
- * @param ptr Object pointer immediately after its header.
- * @note A null pointer is a no-op.
- */
-void dec_ref(void* ptr) {
+/** Drops one reference and returns whether the caller must destroy the object. */
+static bool release_reference(void* ptr) {
     if (ptr == NULL) {
         // Skip null pointers.
-        return;
+        return false;
     }
     if (reml_raw_memory_is_handle_v1(ptr)) {
-        return;
+        return false;
     }
 
     // Find the header from the payload pointer.
@@ -301,18 +292,38 @@ void dec_ref(void* ptr) {
 #endif
 
     // Destroy the object when its reference count reaches zero.
-    if (previous == 1) {
+    return previous == 1;
+}
+
+/** Runs the steps shared by every destructor, before the object's fields are released. */
+static void begin_destroy(void* ptr) {
 #ifdef DEBUG
-        fprintf(stderr, "[DEBUG] dec_ref: destroying object at %p (type_tag=%u)\n",
-                ptr, header->type_tag);
-        atomic_fetch_add(&destroy_count, 1);
+    fprintf(stderr, "[DEBUG] dec_ref: destroying object at %p (type_tag=%u)\n",
+            ptr, REML_GET_HEADER(ptr)->type_tag);
+    atomic_fetch_add(&destroy_count, 1);
 #endif
 
-        // Run the object's private finalizer exactly once, before destroying its fields.
-        (void)reml_object_run_finalizer(ptr, NULL);
+    // Run the object's private finalizer exactly once, before destroying its fields.
+    (void)reml_object_run_finalizer(ptr, NULL);
 
-        // Remove metadata first so a reused address cannot expose old source metadata.
-        reml_source_metadata_unregister(ptr);
+    // Remove metadata first so a reused address cannot expose old source metadata.
+    reml_source_metadata_unregister(ptr);
+}
+
+/**
+ * @brief Decrements the reference count.
+ *
+ * Called when code releases an object reference, such as at scope exit or on overwrite.
+ * At zero references, dispatches to the type-specific destructor, recursively
+ * releases references to child objects, and frees the memory.
+ *
+ * @param ptr Object pointer immediately after its header.
+ * @note A null pointer is a no-op.
+ */
+void dec_ref(void* ptr) {
+    if (release_reference(ptr)) {
+        reml_object_header_t* header = REML_GET_HEADER(ptr);
+        begin_destroy(ptr);
 
         // Dispatch to the type-specific destructor.
         switch (header->type_tag & REML_TYPE_TAG_MASK) {
@@ -498,18 +509,28 @@ static void destroy_foreign_owner(void* ptr) {
     }
 }
 
-/** Releases the shared head and tail owned by the persistent List node. */
+/**
+ * Releases the shared head and tail owned by the persistent List node.
+ * Nodes that become unreferenced are freed in a loop, so a long List does not
+ * exhaust the stack.
+ */
 static void destroy_list(void* ptr) {
     reml_list_node_t* node = (reml_list_node_t*)ptr;
-    void* head = node->head;
-    reml_list_node_t* tail = node->tail;
-    node->head = NULL;
-    node->tail = NULL;
-    if (head != NULL) {
+    for (;;) {
+        void* head = node->head;
+        reml_list_node_t* tail = node->tail;
+        node->head = NULL;
+        node->tail = NULL;
         dec_ref(head);
-    }
-    if (tail != NULL) {
-        dec_ref(tail);
+        // The caller frees the first node.
+        if (node != ptr) {
+            mem_free(node);
+        }
+        if (!release_reference(tail)) {
+            return;
+        }
+        begin_destroy(tail);
+        node = tail;
     }
 }
 

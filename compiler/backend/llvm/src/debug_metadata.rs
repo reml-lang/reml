@@ -248,6 +248,7 @@ fn collect_local_bindings_from_expr(
         | MirExprKind::Unsafe { body: expr }
         | MirExprKind::FieldAccess { target: expr, .. }
         | MirExprKind::ArrayLength { target: expr }
+        | MirExprKind::ArrayRepeat { value: expr, .. }
         | MirExprKind::TupleAccess { target: expr, .. } => {
             collect_local_bindings_from_expr(*expr, expr_map, bindings);
         }
@@ -1087,6 +1088,7 @@ fn reml_type_debug_label(ty: &RemlType) -> String {
         RemlType::Pointer => "ptr".to_string(),
         RemlType::String => "str".to_string(),
         RemlType::ParseResult => "ParseResult".to_string(),
+        RemlType::Struct(name) => name.clone(),
         RemlType::Array { element, length } => {
             format!("[{}; {length}]", reml_type_debug_label(element))
         }

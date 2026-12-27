@@ -80,6 +80,10 @@ pub const GENERATOR_YIELD: EffectOpId = EffectOpId::from_manifest_key("effect.ge
 // 宣言と MIR の検査が共用する正準名。ID 算出の入力は両者で同じにする。
 pub const TABLE_INSERT: &str = "std.collections.table.insert";
 pub const TABLE_REMOVE: &str = "std.collections.table.remove";
+pub const TABLE_GET: &str = "std.collections.table.get";
+pub const TABLE_CONTAINS_KEY: &str = "std.collections.table.contains_key";
+pub const TABLE_LEN: &str = "std.collections.table.len";
+pub const TABLE_UPDATE: &str = "std.collections.table.update";
 pub const TABLE_ITER: &str = "std.collections.table.iter";
 pub const TABLE_FREEZE: &str = "std.collections.table.freeze";
 pub const TABLE_SHARE: &str = "std.collections.table.share";

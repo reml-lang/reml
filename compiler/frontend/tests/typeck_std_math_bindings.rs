@@ -330,7 +330,7 @@ fn invalid() -> LinearModel {
 #[test]
 fn first_math_batch_rejects_invalid_argument_types() {
     for source in [
-        "fn invalid() -> float { std.math.clamp(1, 0.0, 2.0) }",
+        "fn invalid() -> float { std.math.clamp(true, 0.0, 2.0) }",
         "fn invalid(values: Iter<float>) { let _ = std.math.percentile(values, true) }",
         "fn invalid(values: Iter<float>) { let _ = std.math.rolling_average(1.0, values) }",
         "fn invalid() -> float { std.math.round_to(1.0, false) }",
@@ -350,9 +350,9 @@ fn first_math_batch_rejects_invalid_argument_types() {
 #[test]
 fn second_math_batch_rejects_invalid_argument_types() {
     for source in [
-        "fn invalid() -> float { std.math.truncate_to(1, 2) }",
+        "fn invalid() -> float { std.math.truncate_to(true, 2) }",
         "fn invalid() -> float { std.math.truncate_to(1.0, 2.0) }",
-        "fn invalid() -> Option<float> { std.math.z_score(1.0, 0, 1.0) }",
+        "fn invalid() -> Option<float> { std.math.z_score(1.0, false, 1.0) }",
     ] {
         let report = typecheck_source(source);
         assert!(

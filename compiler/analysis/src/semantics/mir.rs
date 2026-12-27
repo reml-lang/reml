@@ -289,6 +289,14 @@ impl MirModule {
     /// assert_eq!(mir.schema_version, MIR_SCHEMA_VERSION);
     /// ```
     pub fn from_typed_module(module: &typed::TypedModule) -> Self {
+        let mut mir = Self::lower_without_allocation_contracts(module);
+        mir.refresh_allocation_artifact_contracts();
+        mir
+    }
+
+    /// 割り当て契約のハッシュを付けずに変換する。呼び出し側は、内容を確定した後に
+    /// `refresh_allocation_artifact_contracts` を呼ぶ。
+    pub(crate) fn lower_without_allocation_contracts(module: &typed::TypedModule) -> Self {
         let mut qualified_calls = BTreeMap::new();
         let mut functions: Vec<MirFunction> = module
             .functions
@@ -357,9 +365,6 @@ impl MirModule {
                 mir_pattern
             })
             .collect();
-        for function in &mut functions {
-            attach_allocation_artifact_contract(function);
-        }
         Self {
             schema_version: MIR_SCHEMA_VERSION,
             producer: MirProducer::frontend(env!("CARGO_PKG_VERSION")),
@@ -1258,9 +1263,8 @@ impl From<&MirParam> for MirParameter {
 fn attach_allocation_artifact_contract(function: &mut MirFunction) {
     function.allocation_summary_schema = Some("reml.allocation-summary/1".to_string());
     function.allocation_body_sha256 = None;
-    function.allocation_body_sha256 = serde_json::to_value(&*function)
-        .ok()
-        .and_then(|value| reml_mir::mir_function_allocation_body_sha256(&value).ok());
+    function.allocation_body_sha256 =
+        reml_mir::serialized_mir_function_allocation_body_sha256(function).ok();
 }
 
 impl TryFrom<&MirFunction> for MirFunctionEnvelope<MirPilotExpr> {
@@ -1297,12 +1301,8 @@ impl TryFrom<&MirFunction> for MirFunctionEnvelope<MirPilotExpr> {
             exprs,
             dict_ref_ids: function.dict_ref_ids.clone(),
         };
-        let value =
-            serde_json::to_value(&envelope).map_err(|_| MirPilotSubsetError::NonPrimitiveType {
-                found: "allocation body digest serialization".to_string(),
-            })?;
         envelope.allocation_body_sha256 = Some(
-            reml_mir::mir_function_allocation_body_sha256(&value).map_err(|_| {
+            reml_mir::serialized_mir_function_allocation_body_sha256(&envelope).map_err(|_| {
                 MirPilotSubsetError::NonPrimitiveType {
                     found: "allocation body digest serialization".to_string(),
                 }
@@ -1681,6 +1681,7 @@ fn project_scalar_literal(literal: &Literal) -> Result<MirScalarLiteral, MirPilo
         LiteralKind::Bytes { .. }
         | LiteralKind::Tuple { .. }
         | LiteralKind::Array { .. }
+        | LiteralKind::Repeat { .. }
         | LiteralKind::Buffer { .. }
         | LiteralKind::Set { .. }
         | LiteralKind::Record { .. } => Err(MirPilotSubsetError::OutsidePilot {
@@ -1861,6 +1862,11 @@ pub enum MirExprKind {
     /// Array construction with element expression IDs in source order.
     Array {
         elements: Vec<MirExprId>,
+    },
+    /// 一度だけ評価した値を並べた固定長配列の構築。
+    ArrayRepeat {
+        value: MirExprId,
+        length: u64,
     },
     /// Record construction with field initializers in source order.
     Record {
@@ -2561,6 +2567,19 @@ fn lower_function(
         generic_layout_params: scheme
             .into_iter()
             .flat_map(|scheme| scheme.quantifiers.iter())
+            // 制約だけに現れる型引数には、呼び出しの引数から配置を渡せない。
+            .filter(|type_variable| {
+                !function
+                    .dict_params
+                    .iter()
+                    .any(|param| param.target_ty == **type_variable)
+                    || function
+                        .params
+                        .iter()
+                        .map(|param| param.ty.as_str())
+                        .chain([function.return_type.as_str()])
+                        .any(|ty| mentions_type_variable(ty, type_variable))
+            })
             .map(|type_variable| reml_mir::MirGenericLayoutParam {
                 schema_version: "reml.generic-layout-param/1".to_string(),
                 type_variable: type_variable.clone(),
@@ -2911,6 +2930,10 @@ impl MirExprBuilder {
                     .iter()
                     .map(|element| self.lower_expr(element))
                     .collect(),
+            },
+            typed::TypedExprKind::ArrayRepeat { value, length } => MirExprKind::ArrayRepeat {
+                value: self.lower_expr(value),
+                length: *length,
             },
             typed::TypedExprKind::Record { fields, type_name } => MirExprKind::Record {
                 fields: fields
@@ -3672,6 +3695,18 @@ impl MirExprBuilder {
         let inclusive = witness.source_kind == "inclusive_integer_range";
         let integer_range = inclusive || witness.source_kind == "integer_range";
         let buffer = witness.source_kind == "buffer";
+        // 長さと要素を標準関数で読む走査対象。
+        let reads = match witness.source_kind.as_str() {
+            "buffer" => Some((
+                reml_contracts::stdlib::v3::BUFFER_LEN,
+                reml_contracts::stdlib::v3::BUFFER_GET,
+            )),
+            "bytes" => Some((
+                reml_contracts::value_reads::BYTES_LEN,
+                reml_contracts::value_reads::BYTES_AT,
+            )),
+            _ => None,
+        };
         let loop_id = self.exprs.len();
         let iterator = if buffer {
             self.emit_for_call(
@@ -3721,10 +3756,9 @@ impl MirExprBuilder {
                 )
             };
             (endpoint(self, 0), endpoint(self, 1), "end")
-        } else if buffer {
-            use reml_contracts::stdlib::v3::BUFFER_LEN;
+        } else if let Some((length, _)) = reads {
             let length = self.emit_for_call(
-                span, BUFFER_LEN, Some(StdApiId::from_canonical_path(BUFFER_LEN)),
+                span, length, Some(StdApiId::from_canonical_path(length)),
                 vec![source], "Int",
             );
             (integer(self, 0), length, "length")
@@ -3769,10 +3803,9 @@ impl MirExprBuilder {
         };
         let item = if integer_range {
             index
-        } else if buffer {
-            use reml_contracts::stdlib::v3::BUFFER_GET;
+        } else if let Some((_, element)) = reads {
             self.emit_for_call(
-                span, BUFFER_GET, Some(StdApiId::from_canonical_path(BUFFER_GET)),
+                span, element, Some(StdApiId::from_canonical_path(element)),
                 vec![source, index], element_ty,
             )
         } else {
@@ -4638,6 +4671,9 @@ fn collect_match_lowerings_from_expr(
                 collect_match_lowerings_from_expr(element, owner, plans);
             }
         }
+        typed::TypedExprKind::ArrayRepeat { value, .. } => {
+            collect_match_lowerings_from_expr(value, owner, plans);
+        }
         typed::TypedExprKind::Match {
             target,
             arms,
@@ -5171,4 +5207,12 @@ mod shared_contract_tests {
             assert_eq!(native_writeback_mode(&operand), expected, "type={label}");
         }
     }
+}
+
+/// 型の表記 `ty` に、型引数 `'t1` そのものが現れるか。`'t12` の一部とは区別する。
+fn mentions_type_variable(ty: &str, variable: &str) -> bool {
+    ty.match_indices(variable).any(|(start, _)| {
+        !ty[start + variable.len()..]
+            .starts_with(|next: char| next.is_ascii_alphanumeric() || next == '_')
+    })
 }

@@ -288,6 +288,22 @@ impl TypecheckViolation {
                     issue.trait_name, item
                 ),
             ),
+            ConformanceIssueKind::DefaultSelfUnavailable => (
+                TypecheckViolationKind::TraitAssociatedType,
+                "typeclass.default.self_unavailable",
+                format!(
+                    "メソッド `{}.{}` は `self` を受け取らないため、既定の引数で `Self` の項目を使えません。",
+                    issue.trait_name, item
+                ),
+            ),
+            ConformanceIssueKind::DefaultConstUnavailable(name) => (
+                TypecheckViolationKind::TraitAssociatedType,
+                "typeclass.default.const_unavailable",
+                format!(
+                    "メソッド `{}.{}` の既定の引数では、関連定数 `{}` を使えません。既定の本体の中で使ってください。",
+                    issue.trait_name, item, name
+                ),
+            ),
             ConformanceIssueKind::SupertraitUnknown => (
                 TypecheckViolationKind::TraitSupertrait,
                 "typeclass.supertrait.unknown",
@@ -464,6 +480,22 @@ impl TypecheckViolation {
             )];
         }
         violation
+    }
+
+    /// 条件付きの実装が必要とする辞書を、呼び出し側が受け取っていない。
+    pub(in crate::typeck::driver) fn conditional_dictionary_unavailable(
+        span: Span,
+        implementation: &str,
+    ) -> Self {
+        let head = implementation.rsplit("::").next().unwrap_or(implementation);
+        let target = head.split('<').next().unwrap_or(head);
+        let target = target.rsplit('.').next().unwrap_or(target);
+        Self {
+            message: format!(
+                "`{target}` の条件付きの実装に必要な辞書を、この呼び出しから渡せません。型引数の制約を関数の `where` に書いてください。"
+            ),
+            ..Self::trait_dictionary_unavailable(span, target)
+        }
     }
 
     pub(in crate::typeck::driver) fn trait_dictionary_unavailable(

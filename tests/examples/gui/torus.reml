@@ -1,0 +1,38 @@
+// 光を受けて回る輪。矢印キーで向きを変える。
+module torus
+use package(Scene3d).scene3d as Space
+use package(Draw).draw as Draw
+use package(Game).game as Game
+use std.math.linear.{Quat, Vec3, vec3}
+
+type Control = Left | Right | Up | Down
+type Model = { tilt: float, spin: float }
+
+let ring = Space.torus(1.0, 0.42)
+let ball = Space.sphere(0.3)
+let floor = Space.plane(8, 8)
+
+fn view(m: Model) -> Space.Scene = Space.scene(
+  camera: Space.look_at(vec3(0, 1.6, 4.2)),
+  nodes: [
+    Space.sun(toward: vec3(-0.5, -0.8, -0.6)),
+    Space.lamp(at: vec3(1.8, 0.6, 1.2), power: 20, color: 0xFF9050),
+    Space.mesh(ring, Space.paint(0x5AC8E6, shine: 0.6, gloss: 48),
+      turn: Quat.rotate(Vec3.unit_x(), m.tilt) * Quat.rotate(Vec3.unit_y(), m.spin)),
+    Space.mesh(ball, Space.paint(0xF0F0F0, shine: 0.9, gloss: 96)),
+    Space.mesh(floor, Space.paint(0x40485C), at: vec3(0, -1.5, 0)),
+  ])
+
+fn update(m: Model, input: Game.Input<Control>, shown: Game.Display<Model>) -> Model {
+  let step = |less, more| (if Game.held(input, more) then 0.03 else 0.0) - (if Game.held(input, less) then 0.03 else 0.0)
+  { tilt: m.tilt + step(Control.Up, Control.Down), spin: m.spin + 0.01 + step(Control.Left, Control.Right) }
+}
+
+fn main() -> int = Game.run("光を受ける輪", (640, 480), { tilt: 0.9, spin: 0.4 }, [
+    Game.bind(Control.Left, [Game.Source.Left]), Game.bind(Control.Right, [Game.Source.Right]),
+    Game.bind(Control.Up, [Game.Source.Up]), Game.bind(Control.Down, [Game.Source.Down]),
+  ], update,
+  draw: |canvas, m| {
+    try Space.draw(canvas, view(m))
+    Draw.text(canvas, Draw.point(12, 24), "矢印キーで回す")
+  })

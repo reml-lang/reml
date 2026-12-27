@@ -36,6 +36,8 @@ use num_bigint::{BigInt, BigUint};
 #[cfg(feature = "ratio")]
 use num_rational::BigRational;
 
+use reml_contracts::float_math::series;
+
 use crate::prelude::iter::{EffectLabels, Iter};
 
 pub use error::{NumericError, NumericErrorKind, StatisticsError, StatisticsErrorKind};
@@ -321,31 +323,9 @@ pub fn percentile<T>(iter: Iter<T>, percentile: T) -> Option<T>
 where
     T: Floating,
 {
-    if percentile.is_nan() {
-        return None;
-    }
-    let mut values: Vec<T> = iter.into_iter().collect();
-    if values.is_empty() {
-        return None;
-    }
-    if values.len() == 1 {
-        return values.first().cloned();
-    }
-    effects::record_mem_copy(values.len().saturating_mul(mem::size_of::<T>()));
-    values.sort_by(|a, b| a.total_cmp(b));
-    let p = percentile.clamp(T::zero(), T::one()).to_f64();
-    let steps = (values.len() - 1) as f64;
-    let rank = p * steps;
-    let lower = rank.floor();
-    let upper = rank.ceil();
-    if lower == upper {
-        return values.get(lower as usize).cloned();
-    }
-    let lower_value = values[lower as usize].clone();
-    let upper_value = values[upper as usize].clone();
-    let weight = T::try_from_f64(rank - lower)?;
-    let span = upper_value.clone() - lower_value.clone();
-    Some(lower_value + span * weight)
+    let samples: Vec<f64> = iter.into_iter().map(|value| value.to_f64()).collect();
+    effects::record_mem_copy(samples.len().saturating_mul(mem::size_of::<f64>()));
+    series::percentile(samples, percentile.to_f64()).and_then(T::try_from_f64)
 }
 
 /// Computes the median, taking the lower middle value for even-sized inputs.

@@ -193,10 +193,8 @@ const TYPES: &[(&str, &[&str], &str)] = &[
     ("EncodeError", &[], "codec_error"),
     ("Endian", &[], "binary"),
     ("LetterCase", &[], "hex"),
-    ("JsonDecode", &[], "json"),
     ("JsonDecodeOptions", &[], "json"),
     ("JsonDecoder", &["T"], "json"),
-    ("JsonEncode", &[], "json"),
     ("JsonEncoder", &["T"], "json"),
     ("JsonLimits", &[], "json"),
     ("JsonWriteOptions", &[], "json"),
@@ -274,12 +272,14 @@ pub fn catalog_contract() -> StdlibContractV3 {
         .collect::<Vec<_>>();
     execution.sort_by(|left, right| left.surface_key.cmp(&right.surface_key));
     artifact_abis.sort_by(|left, right| left.abi_key.cmp(&right.abi_key));
-    StdlibContractV3 {
+    let mut contract = StdlibContractV3 {
         surfaces,
         frontend,
         execution,
         artifact_abis,
-    }
+    };
+    super::encode_reads_catalog::extend(&mut contract);
+    contract
 }
 
 fn type_surface(path: &str, parameters: &[&str], lane: &str) -> SurfaceCatalogEntry {
@@ -424,8 +424,6 @@ fn type_surface(path: &str, parameters: &[&str], lane: &str) -> SurfaceCatalogEn
         "DecodeError" | "EncodeError" => record(vec![("code", string()), ("message", string())]),
         "BinaryDecode" => binary_trait_declaration("BinaryDecode"),
         "BinaryEncode" => binary_trait_declaration("BinaryEncode"),
-        "JsonDecode" => json_trait_declaration(true),
-        "JsonEncode" => json_trait_declaration(false),
         "CsvReader" => TypeDeclarationKind::Opaque {
             layout_owner: "runtime/src/encode_codec.rs::CsvReader".into(),
         },
@@ -521,45 +519,6 @@ fn type_surface(path: &str, parameters: &[&str], lane: &str) -> SurfaceCatalogEn
             declaration,
         }),
         specification_owner: "libraries/std/encode/reference.md".into(),
-    }
-}
-
-fn json_trait_declaration(decode: bool) -> TypeDeclarationKind {
-    let name = if decode { "JsonDecode" } else { "JsonEncode" };
-    let self_ty = TypeExpr::variable("Self");
-    TypeDeclarationKind::Trait {
-        associated_types: Vec::new(),
-        methods: vec![Signature {
-            id: format!(
-                "{name}.{}",
-                if decode { "decode_json" } else { "encode_json" }
-            ),
-            type_parameters: Vec::new(),
-            parameters: vec![Parameter {
-                name: if decode { "json" } else { "self" }.into(),
-                ty: if decode {
-                    TypeExpr::named("Json", vec![])
-                } else {
-                    self_ty.clone()
-                },
-            }],
-            result: TypeExpr::named(
-                "Result",
-                vec![
-                    if decode {
-                        self_ty
-                    } else {
-                        TypeExpr::named("Json", vec![])
-                    },
-                    TypeExpr::named(if decode { "DecodeError" } else { "EncodeError" }, vec![]),
-                ],
-            ),
-            effects: EffectSet::default(),
-            ownership: OwnershipContract {
-                parameters: vec![Ownership::Borrowed],
-                result: Ownership::Owned,
-            },
-        }],
     }
 }
 
@@ -1011,36 +970,24 @@ fn signature(path: &str) -> Option<Signature> {
             string(),
         ),
         "std.encode.json.decode" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec!["JsonDecode".into()],
-            }],
+            vec![],
             vec![string(), named("JsonDecodeOptions", vec![])],
-            named("Result", vec![var(), named("DecodeError", vec![])]),
+            named("Result", vec![json(), named("DecodeError", vec![])]),
         ),
         "std.encode.json.decoder" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec!["JsonDecode".into()],
-            }],
+            vec![],
             vec![named("JsonDecodeOptions", vec![])],
-            named("JsonDecoder", vec![var()]),
+            named("JsonDecoder", vec![json()]),
         ),
         "std.encode.json.encode" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec!["JsonEncode".into()],
-            }],
-            vec![var(), named("JsonWriteOptions", vec![])],
+            vec![],
+            vec![json(), named("JsonWriteOptions", vec![])],
             named("Result", vec![string(), named("EncodeError", vec![])]),
         ),
         "std.encode.json.encoder" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec!["JsonEncode".into()],
-            }],
+            vec![],
             vec![named("JsonWriteOptions", vec![])],
-            named("JsonEncoder", vec![var()]),
+            named("JsonEncoder", vec![json()]),
         ),
         "std.encode.json.parse" => (
             vec![],
@@ -1050,23 +997,15 @@ fn signature(path: &str) -> Option<Signature> {
         "std.encode.json.read" => (
             vec![
                 TypeParameter {
-                    name: "T".into(),
-                    constraints: vec!["JsonDecode".into()],
-                },
-                TypeParameter {
                     name: "R".into(),
                     constraints: vec!["Reader".into()],
                 },
             ],
             vec![TypeExpr::variable("R"), named("JsonDecodeOptions", vec![])],
-            named("Result", vec![var(), named("DecodeError", vec![])]),
+            named("Result", vec![json(), named("DecodeError", vec![])]),
         ),
         "std.encode.json.write" => (
             vec![
-                TypeParameter {
-                    name: "T".into(),
-                    constraints: vec!["JsonEncode".into()],
-                },
                 TypeParameter {
                     name: "W".into(),
                     constraints: vec!["Writer".into()],
@@ -1074,7 +1013,7 @@ fn signature(path: &str) -> Option<Signature> {
             ],
             vec![
                 TypeExpr::variable("W"),
-                var(),
+                json(),
                 named("JsonWriteOptions", vec![]),
             ],
             named(
@@ -1884,11 +1823,11 @@ fn direct_abi(path: &str) -> ArtifactAbiContractV3 {
 mod tests {
     use super::*;
     #[test]
-    fn encode_contract_groups_56_values_into_10_lanes() {
+    fn encode_contract_groups_74_values_into_10_lanes() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 119);
-        assert_eq!(contract.frontend.len(), 119);
+        assert_eq!(contract.surfaces.len(), 135);
+        assert_eq!(contract.frontend.len(), 135);
         assert_eq!(
             contract
                 .execution
@@ -1897,7 +1836,7 @@ mod tests {
                 .count(),
             0
         );
-        assert_eq!(contract.artifact_abis.len(), 56);
+        assert_eq!(contract.artifact_abis.len(), 74);
         assert_eq!(
             contract
                 .surfaces
@@ -1913,7 +1852,7 @@ mod tests {
                 .iter()
                 .filter(|entry| entry.category == StdlibCategory::Type)
                 .count(),
-            50
+            48
         );
     }
 

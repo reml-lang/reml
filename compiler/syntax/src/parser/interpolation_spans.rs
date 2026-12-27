@@ -1,19 +1,102 @@
 //! Remaps interpolation spans while preserving the visitation order of expressions, statements, arms, and handlers.
 
 use super::ast::{
-    DeclKind, Expr, ExprKind, HandleExpr, HandlerEntry, InlineAsmExpr, InterpolatedStringSegment,
-    LlvmIrExpr, MatchArm, ModulePath, Pattern, PatternKind, RelativeHead, SlicePatternItem, Stmt,
-    StmtKind, TypeAnnot, TypeKind, TypeUnionVariant, VariantPayload,
+    Decl, DeclKind, Expr, ExprKind, HandleExpr, HandlerEntry, ImplItem, InlineAsmExpr,
+    InterpolatedStringSegment, LlvmIrExpr, MatchArm, Module, ModulePath, Pattern, PatternKind,
+    RelativeHead, SlicePatternItem, Stmt, StmtKind, TraitItemKind, TypeAnnot, TypeKind,
+    TypeUnionVariant, VariantPayload,
 };
 use crate::span::Span;
 
-pub(super) fn remap_expr_span(expr: &mut Expr, remap: &impl Fn(Span) -> Span) {
-    expr.span = remap(expr.span);
+/// 式の中を巡って、位置とパターンを書き換える。
+pub(super) trait Rewrite {
+    fn span(&self, span: Span) -> Span;
+    fn pattern(&self, _: &mut Pattern) {}
+}
+
+impl<F: Fn(Span) -> Span> Rewrite for F {
+    fn span(&self, span: Span) -> Span {
+        self(span)
+    }
+}
+
+struct Patterns<'a>(&'a dyn Fn(&mut Pattern));
+
+impl Rewrite for Patterns<'_> {
+    fn span(&self, span: Span) -> Span {
+        span
+    }
+
+    fn pattern(&self, pattern: &mut Pattern) {
+        (self.0)(pattern);
+    }
+}
+
+/// モジュールの全てのパターンを、外側から順に書き換える。
+pub fn rewrite_patterns(module: &mut Module, rewrite: &dyn Fn(&mut Pattern)) {
+    let remap = &Patterns(rewrite);
+    for function in &mut module.functions {
+        remap_params(&mut function.params, remap);
+        remap_expr_span(&mut function.body, remap);
+    }
+    for pattern in &mut module.active_patterns {
+        remap_params(&mut pattern.params, remap);
+        remap_expr_span(&mut pattern.body, remap);
+    }
+    rewrite_declarations(&mut module.decls, remap);
+    for expr in &mut module.exprs {
+        remap_expr_span(expr, remap);
+    }
+}
+
+fn rewrite_declarations(declarations: &mut [Decl], remap: &Patterns<'_>) {
+    for declaration in declarations {
+        match &mut declaration.kind {
+            DeclKind::Let { pattern, value, .. } | DeclKind::Var { pattern, value, .. } => {
+                remap_pattern(pattern, remap);
+                remap_expr_span(value, remap);
+            }
+            DeclKind::Const { value, .. } => remap_expr_span(value, remap),
+            DeclKind::Test(test) => remap_expr_span(&mut test.body, remap),
+            DeclKind::Trait(declaration) => {
+                for item in &mut declaration.items {
+                    if let TraitItemKind::Function {
+                        signature,
+                        default_body,
+                    } = &mut item.kind
+                    {
+                        remap_params(&mut signature.params, remap);
+                        if let Some(body) = default_body {
+                            remap_expr_span(body, remap);
+                        }
+                    }
+                }
+            }
+            DeclKind::Impl(implementation) => {
+                for item in &mut implementation.items {
+                    match item {
+                        ImplItem::Function(function) => {
+                            remap_params(&mut function.params, remap);
+                            remap_expr_span(&mut function.body, remap);
+                        }
+                        ImplItem::Decl(declaration) => {
+                            rewrite_declarations(std::slice::from_mut(declaration), remap);
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+pub(super) fn remap_expr_span(expr: &mut Expr, remap: &impl Rewrite) {
+    expr.span = remap.span(expr.span);
     match &mut expr.kind {
         ExprKind::InterpolatedString { segments, .. } => remap_segments(segments, remap),
         ExprKind::Call { callee, args } => remap_call(callee, args, remap),
         ExprKind::PerformCall { call } => {
-            call.effect.span = remap(call.effect.span);
+            call.effect.span = remap.span(call.effect.span);
             remap_expr_span(&mut call.argument, remap);
         }
         ExprKind::AsCast { expr, target } => {
@@ -38,7 +121,7 @@ pub(super) fn remap_expr_span(expr: &mut Expr, remap: &impl Fn(Span) -> Span) {
             right,
             backward_operator,
         } => {
-            *backward_operator = backward_operator.map(remap);
+            *backward_operator = backward_operator.map(|span| remap.span(span));
             remap_expr_span(left, remap);
             remap_expr_span(right, remap);
         }
@@ -49,13 +132,13 @@ pub(super) fn remap_expr_span(expr: &mut Expr, remap: &impl Fn(Span) -> Span) {
         ExprKind::RecordUpdate { target, fields } => {
             remap_expr_span(target, remap);
             for field in fields {
-                field.key.span = remap(field.key.span);
+                field.key.span = remap.span(field.key.span);
                 remap_expr_span(&mut field.value, remap);
             }
         }
         ExprKind::FieldAccess { target, field, .. } => {
             remap_expr_span(target, remap);
-            field.span = remap(field.span);
+            field.span = remap.span(field.span);
         }
         ExprKind::TupleAccess { target, .. } => remap_expr_span(target, remap),
         ExprKind::Index { target, index } => {
@@ -114,24 +197,24 @@ pub(super) fn remap_expr_span(expr: &mut Expr, remap: &impl Fn(Span) -> Span) {
         }
         ExprKind::InlineAsm(asm) => remap_asm(asm, remap),
         ExprKind::LlvmIr(ir) => remap_llvm_inputs(ir, remap),
-        ExprKind::Identifier(ident) => ident.span = remap(ident.span),
+        ExprKind::Identifier(ident) => ident.span = remap.span(ident.span),
         ExprKind::ModulePath(path) => {
             let segments = match path {
                 ModulePath::Root { segments } => segments,
                 ModulePath::Relative { head, segments } => {
                     if let RelativeHead::PlainIdent(ident) = head {
-                        ident.span = remap(ident.span);
+                        ident.span = remap.span(ident.span);
                     }
                     segments
                 }
             };
             for segment in segments {
-                segment.span = remap(segment.span);
+                segment.span = remap.span(segment.span);
             }
         }
         ExprKind::TypeSelection { owner, item } => {
             remap_type(owner, remap);
-            item.span = remap(item.span);
+            item.span = remap.span(item.span);
         }
         ExprKind::WitnessSelection {
             trait_ref,
@@ -140,13 +223,13 @@ pub(super) fn remap_expr_span(expr: &mut Expr, remap: &impl Fn(Span) -> Span) {
         } => {
             remap_type(trait_ref, remap);
             remap_type(self_type, remap);
-            item.span = remap(item.span);
+            item.span = remap.span(item.span);
         }
         ExprKind::Literal(_) | ExprKind::FixityLiteral(_) | ExprKind::Continue => {}
     }
 }
 
-fn remap_segments(segments: &mut [InterpolatedStringSegment], remap: &impl Fn(Span) -> Span) {
+fn remap_segments(segments: &mut [InterpolatedStringSegment], remap: &impl Rewrite) {
     for segment in segments {
         if let InterpolatedStringSegment::Expr { expr } = segment {
             remap_expr_span(expr, remap);
@@ -154,7 +237,7 @@ fn remap_segments(segments: &mut [InterpolatedStringSegment], remap: &impl Fn(Sp
     }
 }
 
-fn remap_call(callee: &mut Expr, args: &mut [Expr], remap: &impl Fn(Span) -> Span) {
+fn remap_call(callee: &mut Expr, args: &mut [Expr], remap: &impl Rewrite) {
     remap_expr_span(callee, remap);
     for arg in args {
         remap_expr_span(arg, remap);
@@ -165,7 +248,7 @@ fn remap_if_branches(
     condition: &mut Expr,
     then_branch: &mut Expr,
     else_branch: &mut Option<Box<Expr>>,
-    remap: &impl Fn(Span) -> Span,
+    remap: &impl Rewrite,
 ) {
     remap_expr_span(condition, remap);
     remap_expr_span(then_branch, remap);
@@ -174,13 +257,13 @@ fn remap_if_branches(
     }
 }
 
-fn remap_match_arms(target: &mut Expr, arms: &mut [MatchArm], remap: &impl Fn(Span) -> Span) {
+fn remap_match_arms(target: &mut Expr, arms: &mut [MatchArm], remap: &impl Rewrite) {
     remap_expr_span(target, remap);
     for arm in arms {
-        arm.span = remap(arm.span);
+        arm.span = remap.span(arm.span);
         remap_pattern(&mut arm.pattern, remap);
         if let Some(alias) = &mut arm.alias {
-            alias.span = remap(alias.span);
+            alias.span = remap.span(alias.span);
         }
         if let Some(guard) = &mut arm.guard {
             remap_expr_span(guard, remap);
@@ -189,10 +272,10 @@ fn remap_match_arms(target: &mut Expr, arms: &mut [MatchArm], remap: &impl Fn(Sp
     }
 }
 
-fn remap_handler(handle: &mut HandleExpr, remap: &impl Fn(Span) -> Span) {
+fn remap_handler(handle: &mut HandleExpr, remap: &impl Rewrite) {
     remap_expr_span(&mut handle.target, remap);
-    handle.handler.span = remap(handle.handler.span);
-    handle.handler.name.span = remap(handle.handler.name.span);
+    handle.handler.span = remap.span(handle.handler.span);
+    handle.handler.name.span = remap.span(handle.handler.name.span);
     for entry in &mut handle.handler.entries {
         match entry {
             HandlerEntry::Operation {
@@ -202,30 +285,30 @@ fn remap_handler(handle: &mut HandleExpr, remap: &impl Fn(Span) -> Span) {
                 span,
                 ..
             } => {
-                name.span = remap(name.span);
+                name.span = remap.span(name.span);
                 remap_params(params, remap);
                 remap_expr_span(body, remap);
-                *span = remap(*span);
+                *span = remap.span(*span);
             }
             HandlerEntry::Return {
                 value_ident,
                 body,
                 span,
             } => {
-                value_ident.span = remap(value_ident.span);
+                value_ident.span = remap.span(value_ident.span);
                 remap_expr_span(body, remap);
-                *span = remap(*span);
+                *span = remap.span(*span);
             }
         }
     }
 }
 
-fn remap_block(statements: &mut [Stmt], defers: &mut [Expr], remap: &impl Fn(Span) -> Span) {
+fn remap_block(statements: &mut [Stmt], defers: &mut [Expr], remap: &impl Rewrite) {
     for stmt in statements {
-        stmt.span = remap(stmt.span);
+        stmt.span = remap.span(stmt.span);
         match &mut stmt.kind {
             StmtKind::Decl { decl } => {
-                decl.span = remap(decl.span);
+                decl.span = remap.span(decl.span);
                 match &mut decl.kind {
                     DeclKind::Let {
                         pattern,
@@ -250,7 +333,7 @@ fn remap_block(statements: &mut [Stmt], defers: &mut [Expr], remap: &impl Fn(Spa
                         type_annotation,
                         ..
                     } => {
-                        name.span = remap(name.span);
+                        name.span = remap.span(name.span);
                         remap_expr_span(value, remap);
                         remap_type(type_annotation, remap);
                     }
@@ -272,7 +355,7 @@ fn remap_block(statements: &mut [Stmt], defers: &mut [Expr], remap: &impl Fn(Spa
     }
 }
 
-fn remap_asm(asm: &mut InlineAsmExpr, remap: &impl Fn(Span) -> Span) {
+fn remap_asm(asm: &mut InlineAsmExpr, remap: &impl Rewrite) {
     for output in &mut asm.outputs {
         remap_expr_span(&mut output.target, remap);
     }
@@ -281,16 +364,16 @@ fn remap_asm(asm: &mut InlineAsmExpr, remap: &impl Fn(Span) -> Span) {
     }
 }
 
-fn remap_llvm_inputs(ir: &mut LlvmIrExpr, remap: &impl Fn(Span) -> Span) {
+fn remap_llvm_inputs(ir: &mut LlvmIrExpr, remap: &impl Rewrite) {
     remap_type(&mut ir.result_type, remap);
     for input in &mut ir.inputs {
         remap_expr_span(input, remap);
     }
 }
 
-fn remap_params(params: &mut [super::ast::Param], remap: &impl Fn(Span) -> Span) {
+fn remap_params(params: &mut [super::ast::Param], remap: &impl Rewrite) {
     for param in params {
-        param.span = remap(param.span);
+        param.span = remap.span(param.span);
         remap_pattern(&mut param.pattern, remap);
         if let Some(ty) = &mut param.type_annotation {
             remap_type(ty, remap);
@@ -301,10 +384,11 @@ fn remap_params(params: &mut [super::ast::Param], remap: &impl Fn(Span) -> Span)
     }
 }
 
-fn remap_pattern(pattern: &mut Pattern, remap: &impl Fn(Span) -> Span) {
-    pattern.span = remap(pattern.span);
+fn remap_pattern(pattern: &mut Pattern, remap: &impl Rewrite) {
+    remap.pattern(pattern);
+    pattern.span = remap.span(pattern.span);
     match &mut pattern.kind {
-        PatternKind::Var(name) => name.span = remap(name.span),
+        PatternKind::Var(name) => name.span = remap.span(name.span),
         PatternKind::Tuple { elements } | PatternKind::Or { variants: elements } => {
             for element in elements {
                 remap_pattern(element, remap);
@@ -312,14 +396,14 @@ fn remap_pattern(pattern: &mut Pattern, remap: &impl Fn(Span) -> Span) {
         }
         PatternKind::Record { fields, .. } => {
             for field in fields {
-                field.key.span = remap(field.key.span);
+                field.key.span = remap.span(field.key.span);
                 if let Some(value) = &mut field.value {
                     remap_pattern(value, remap);
                 }
             }
         }
         PatternKind::Constructor { name, args, .. } => {
-            name.span = remap(name.span);
+            name.span = remap.span(name.span);
             for arg in args {
                 remap_pattern(arg, remap);
             }
@@ -329,14 +413,16 @@ fn remap_pattern(pattern: &mut Pattern, remap: &impl Fn(Span) -> Span) {
             remap_expr_span(guard, remap);
         }
         PatternKind::Binding { name, pattern, .. } => {
-            name.span = remap(name.span);
+            name.span = remap.span(name.span);
             remap_pattern(pattern, remap);
         }
         PatternKind::Slice { elements } => {
             for element in elements {
                 match element {
                     SlicePatternItem::Element(pattern) => remap_pattern(pattern, remap),
-                    SlicePatternItem::Rest { ident: Some(ident) } => ident.span = remap(ident.span),
+                    SlicePatternItem::Rest { ident: Some(ident) } => {
+                        ident.span = remap.span(ident.span)
+                    }
                     SlicePatternItem::Rest { ident: None } => {}
                 }
             }
@@ -347,7 +433,7 @@ fn remap_pattern(pattern: &mut Pattern, remap: &impl Fn(Span) -> Span) {
             }
         }
         PatternKind::ActivePattern { name, argument, .. } => {
-            name.span = remap(name.span);
+            name.span = remap.span(name.span);
             if let Some(argument) = argument {
                 remap_pattern(argument, remap);
             }
@@ -356,22 +442,22 @@ fn remap_pattern(pattern: &mut Pattern, remap: &impl Fn(Span) -> Span) {
     }
 }
 
-fn remap_type(ty: &mut TypeAnnot, remap: &impl Fn(Span) -> Span) {
-    ty.span = remap(ty.span);
+fn remap_type(ty: &mut TypeAnnot, remap: &impl Rewrite) {
+    ty.span = remap.span(ty.span);
     match &mut ty.kind {
-        TypeKind::Ident { name } => name.span = remap(name.span),
+        TypeKind::Ident { name } => name.span = remap.span(name.span),
         TypeKind::App { callee, args } => {
-            callee.span = remap(callee.span);
+            callee.span = remap.span(callee.span);
             for arg in args {
                 remap_type(arg, remap);
             }
         }
         TypeKind::Array { element, length } => {
             remap_type(element, remap);
-            length.span = remap(length.span);
+            length.span = remap.span(length.span);
             match &mut length.kind {
                 super::ast::TypeArrayLengthKind::Literal { .. } => {}
-                super::ast::TypeArrayLengthKind::Name { name } => name.span = remap(name.span),
+                super::ast::TypeArrayLengthKind::Name { name } => name.span = remap.span(name.span),
                 super::ast::TypeArrayLengthKind::Projection { projection } => {
                     remap_type(projection, remap)
                 }
@@ -394,12 +480,12 @@ fn remap_type(ty: &mut TypeAnnot, remap: &impl Fn(Span) -> Span) {
             item,
         } => {
             remap_type(self_type, remap);
-            trait_ref.name.span = remap(trait_ref.name.span);
-            trait_ref.span = remap(trait_ref.span);
+            trait_ref.name.span = remap.span(trait_ref.name.span);
+            trait_ref.span = remap.span(trait_ref.span);
             for arg in &mut trait_ref.args {
                 remap_type(arg, remap);
             }
-            item.span = remap(item.span);
+            item.span = remap.span(item.span);
         }
         TypeKind::Tuple { elements } => remap_tuple_types(elements, remap),
         TypeKind::Record { fields } => remap_record_types(fields, remap),
@@ -411,13 +497,13 @@ fn remap_type(ty: &mut TypeAnnot, remap: &impl Fn(Span) -> Span) {
             ..
         } => {
             for name in generics {
-                name.span = remap(name.span);
+                name.span = remap.span(name.span);
             }
             for param in params {
                 remap_type(param, remap);
             }
             for label in param_labels.iter_mut().flatten() {
-                label.span = remap(label.span);
+                label.span = remap.span(label.span);
             }
             remap_type(ret, remap);
         }
@@ -430,8 +516,8 @@ fn remap_type(ty: &mut TypeAnnot, remap: &impl Fn(Span) -> Span) {
                         payload,
                         span,
                     } => {
-                        name.span = remap(name.span);
-                        *span = remap(*span);
+                        name.span = remap.span(name.span);
+                        *span = remap.span(*span);
                         match payload {
                             Some(VariantPayload::Tuple { elements }) => {
                                 remap_tuple_types(elements, remap)
@@ -449,18 +535,18 @@ fn remap_type(ty: &mut TypeAnnot, remap: &impl Fn(Span) -> Span) {
     }
 }
 
-fn remap_tuple_types(elements: &mut [super::ast::TypeTupleElement], remap: &impl Fn(Span) -> Span) {
+fn remap_tuple_types(elements: &mut [super::ast::TypeTupleElement], remap: &impl Rewrite) {
     for element in elements {
         if let Some(label) = &mut element.label {
-            label.span = remap(label.span);
+            label.span = remap.span(label.span);
         }
         remap_type(&mut element.ty, remap);
     }
 }
 
-fn remap_record_types(fields: &mut [super::ast::TypeRecordField], remap: &impl Fn(Span) -> Span) {
+fn remap_record_types(fields: &mut [super::ast::TypeRecordField], remap: &impl Rewrite) {
     for field in fields {
-        field.label.span = remap(field.label.span);
+        field.label.span = remap.span(field.label.span);
         remap_type(&mut field.ty, remap);
         if let Some(default) = &mut field.default_expr {
             remap_expr_span(default, remap);

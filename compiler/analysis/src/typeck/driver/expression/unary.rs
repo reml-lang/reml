@@ -1,9 +1,10 @@
 //! Infers unary expressions. The driver entry point handles shared counting and preliminary resolution.
 use super::super::{
-    expand_type_aliases, infer_expr_with_expected, infer_expr_with_state, make_typed, typed,
-    unify_with_span, BuiltinType, Constraint, Expr, ExprKind, Ident, InferState, IntBase, Literal,
-    LiteralKind, Type, TypedExprDraft, TypedExprKindDraft, UnaryOp,
+    expand_type_aliases, infer_expr_with_expected, infer_expr_with_state, make_typed,
+    operator_traits, typed, unify_with_span, BuiltinType, Constraint, Expr, ExprKind, Ident,
+    InferState, IntBase, Literal, LiteralKind, Type, TypedExprDraft, TypedExprKindDraft, UnaryOp,
 };
+use super::binary::overload;
 
 pub(in crate::typeck::driver) fn infer(
     expr: &Expr,
@@ -42,6 +43,23 @@ pub(in crate::typeck::driver) fn infer(
                 Vec::new(),
             );
         }
+        let result = if matches!(operator, UnaryOp::Neg) {
+            let mut operands = [result];
+            if let Some(call) =
+                overload::resolve(expr.span, operator_traits::NEG, "-", &mut operands, state)
+            {
+                return call;
+            }
+            if let Some(failed) =
+                overload::reject(expr.span, operator_traits::NEG, "-", &operands, state)
+            {
+                return failed;
+            }
+            let [result] = operands;
+            result
+        } else {
+            result
+        };
         let deref_element_ty =
             (matches!(operator, UnaryOp::Deref)).then(|| state.var_gen.fresh_type());
         let expected = match operator {

@@ -1,13 +1,12 @@
 //! Resolves method, trait, and receiver dispatch using solver proofs and declaration identities.
 use super::super::super::{
-    BuiltinType,
-    declared_record_field_type, explicit_trait_head_matches,
+    declared_record_field_type, explicit_trait_head_matches, filter_trait_candidates_by_arguments,
     filter_trait_candidates_by_return_type, impl_target_label_from_type, infer_expr_boxed,
     inherent_function_has_receiver, is_builtin_structural_receiver_method,
     lookup_trait_method_return_type, normalize_impl_target_for_match,
-    read_borrowed_string, resolve_prelude_receiver_method, resolve_trait_associated_item, resolve_trait_method_by_name,
+    read_borrowed_receiver, read_borrowed_string, resolve_prelude_receiver_method, resolve_trait_associated_item, resolve_trait_method_by_name,
     resolve_trait_method_impl, trait_method_has_receiver, trait_solver_failure_from_blocked, type_is_stringifiable, typed,
-    unify_with_span, ConstraintSolver, Expr, FunctionContext, Ident, InferState, Span,
+    unify_with_span, BuiltinType, ConstraintSolver, Expr, FunctionContext, Ident, InferState, Span,
     TraitMethodImpl, Type, TypeEnv, TypecheckViolation, TypedExprDraft,
 };
 use super::syntax::CallSyntax;
@@ -19,6 +18,8 @@ pub(super) struct DispatchOutcome {
     pub(super) dict_dispatch_call: bool,
     pub(super) dict_dispatch_return: Option<Type>,
     pub(super) trait_resolution_failed: bool,
+    /// 同じトレイトの実装が複数あり、残りの引数の型で選ぶ必要がある。
+    pub(super) select_by_arguments: bool,
 }
 // Keep boxing TypedExprDraft to limit the size of recursive stack frames.
 #[allow(clippy::vec_box)]
@@ -47,6 +48,7 @@ pub(super) fn resolve(
         dict_dispatch_call: false,
         dict_dispatch_return: None,
         trait_resolution_failed: false,
+        select_by_arguments: false,
     };
     if let Some(method) = method_call.as_ref() {
         resolve_method(
@@ -81,6 +83,29 @@ pub(super) fn resolve(
     }
     outcome
 }
+/// レシーバーだけでは決まらなかった実装を、型を推論した引数から選ぶ。
+#[allow(clippy::vec_box)]
+pub(super) fn select_by_arguments(
+    expr: &Expr,
+    callee: &Expr,
+    typed_args: &[Box<TypedExprDraft>],
+    outcome: &mut DispatchOutcome,
+    state: &mut InferState<'_, '_>,
+) {
+    resolve_qualified(
+        expr,
+        callee,
+        typed_args,
+        (&None, &[]),
+        outcome,
+        QualifiedState {
+            env: state.env,
+            solver: state.solver,
+            violations: state.violations,
+            context: state.context,
+        },
+    );
+}
 pub(super) struct MethodState<'a, 'ctx> {
     pub(super) env: &'a TypeEnv,
     pub(super) solver: &'a ConstraintSolver,
@@ -110,11 +135,24 @@ fn resolve_method(
         context,
     } = state;
     let (_, method_name, method_span) = method_call;
-    // `prop` は `&self` の中からも読むため、参照の受け手は参照先で解決する。
+    // `&self` の中から呼べるよう、参照の型そのものへの実装がなければ参照先で解決する。
     let property = env.has_prop_named(method_name);
     let receiver_type = |ty: Type| {
-        if property {
-            super::super::super::pattern_referent(&ty).clone()
+        let referent = super::super::super::pattern_referent(&ty);
+        if *referent != ty
+            && (property
+                || resolve_trait_method_by_name(
+                    context.trait_method_impls,
+                    method_name,
+                    &ty,
+                    context,
+                    env,
+                    solver.substitution(),
+                )
+                .0
+                .is_empty())
+        {
+            referent.clone()
         } else {
             ty
         }
@@ -134,6 +172,7 @@ fn resolve_method(
         resolved_impl,
         resolved_receiver_ty,
         trait_resolution_failed,
+        select_by_arguments,
         ..
     } = outcome;
     if let Some(first_arg) = typed_args.first() {
@@ -203,7 +242,7 @@ fn resolve_method(
                         span: *method_span,
                     }));
                     if let Some(receiver) = typed_args.first_mut() {
-                        read_borrowed_string(receiver, solver);
+                        read_borrowed_receiver(receiver, env, context, solver, violations);
                     }
                 } else {
                     if let Some((code, reason)) = trait_solver_failure_from_blocked(&blocked) {
@@ -224,6 +263,21 @@ fn resolve_method(
                     }
                     *trait_resolution_failed = true;
                 }
+            } else if candidates.len() > 1
+                && candidates.iter().all(|(_, candidate)| {
+                    candidate.declaring_trait_id == candidates[0].1.declaring_trait_id
+                })
+            {
+                *qualified_call = Some(typed::QualifiedCall {
+                    kind: typed::QualifiedCallKind::TraitMethod,
+                    owner: Some(candidates[0].0.clone()),
+                    name: Some(method_name.clone()),
+                    impl_id: None,
+                    witness: None,
+                    identity: None,
+                    evaluation: None,
+                });
+                *select_by_arguments = true;
             } else if candidates.len() > 1 {
                 let trait_names = candidates
                     .iter()
@@ -389,11 +443,34 @@ fn resolve_receiver(
                     name: prelude_name,
                     span: *method_span,
                 }));
-                read_borrowed_string(&mut receiver_result, state.solver);
+                read_borrowed_receiver(
+                    &mut receiver_result,
+                    state.env,
+                    state.context,
+                    state.solver,
+                    state.violations,
+                );
                 typed_args.insert(0, receiver_result);
             }
         }
     }
+}
+
+/// 名前の指すトレイトの関数が、レシーバーを取るか。
+pub(super) fn call_has_receiver(
+    owner: Option<&str>,
+    method: Option<&str>,
+    state: &InferState<'_, '_>,
+) -> bool {
+    owner.zip(method).is_some_and(|(owner, method)| {
+        trait_method_has_receiver(
+            state.context.trait_method_impls,
+            owner,
+            method,
+            state.env,
+            None,
+        )
+    })
 }
 
 fn converts_to_string(receiver: &Type) -> bool {
@@ -535,6 +612,7 @@ fn resolve_qualified(
         dict_dispatch_call,
         dict_dispatch_return,
         trait_resolution_failed,
+        ..
     } = outcome;
     if let Some(call) = qualified_call.as_mut() {
         if matches!(
@@ -563,6 +641,41 @@ fn resolve_qualified(
                         call.kind = typed::QualifiedCallKind::TypeAssoc;
                     }
                     call.impl_id = Some(target);
+                } else if let Some((symbol, target)) =
+                    super::super::super::imported_static_member(owner, method, env)
+                {
+                    if inherent_function_has_receiver(env, &symbol, target) {
+                        *resolved_receiver_ty = typed_args
+                            .first()
+                            .map(|argument| solver.substitution().apply(&argument.ty));
+                    } else {
+                        call.kind = typed::QualifiedCallKind::TypeAssoc;
+                    }
+                } else {
+                    let matches = super::super::super::generic_member_symbols(owner, method, env);
+                    if let [(symbol, target, has_receiver)] = matches.as_slice() {
+                        *desugared_callee = Some(Expr::identifier(Ident {
+                            name: symbol.clone(),
+                            span: callee.span(),
+                        }));
+                        if *has_receiver {
+                            call.kind = typed::QualifiedCallKind::TypeMethod;
+                            *resolved_receiver_ty = typed_args
+                                .first()
+                                .map(|argument| solver.substitution().apply(&argument.ty));
+                        } else {
+                            call.kind = typed::QualifiedCallKind::TypeAssoc;
+                        }
+                        call.impl_id = Some(target.clone());
+                    } else if !matches.is_empty() {
+                        violations.push(TypecheckViolation::inherent_method_ambiguous(
+                            callee.span(),
+                            method,
+                            owner,
+                            matches.into_iter().map(|(symbol, ..)| symbol).collect(),
+                        ));
+                        *trait_resolution_failed = true;
+                    }
                 }
             }
         } else if matches!(call.kind, typed::QualifiedCallKind::TraitMethod) {
@@ -618,6 +731,14 @@ fn resolve_qualified(
                                     explicit_witness_arguments,
                                 )
                             });
+                        }
+                        if candidates.len() > 1 {
+                            filter_trait_candidates_by_arguments(
+                                &mut candidates,
+                                typed_args,
+                                env,
+                                solver.substitution(),
+                            );
                         }
                         if candidates.len() > 1 && context.root_expr_span == Some(expr.span) {
                             if let Some(expected) = context.root_return_ty {
@@ -688,12 +809,27 @@ fn resolve_qualified(
                             );
                         }
                     }
+                } else if let Some(target) = explicit_witness_target
+                    .as_ref()
+                    .map(|target| solver.substitution().apply(target))
+                    .filter(|target| {
+                        matches!(target, Type::Var(_))
+                            && context.where_trait_obligations.iter().any(|bound| {
+                                env.trait_identity(owner) == Some(&bound.trait_identity)
+                                    && solver.substitution().apply(&bound.target_ty) == *target
+                            })
+                    })
+                {
+                    // `T.decode(value)` は、制約の辞書が示す実装を呼ぶ。
+                    *dict_dispatch_call = true;
+                    *resolved_receiver_ty = Some(target);
                 } else {
                     let (mut candidates, blocked) = resolve_trait_associated_item(
                         context.trait_method_impls,
                         trait_name,
                         method.as_str(),
                         "method",
+                        explicit_witness_target.as_ref(),
                         context,
                         env,
                         solver.substitution(),
@@ -756,7 +892,11 @@ fn resolve_qualified(
                             span: callee.span(),
                         }));
                         call.impl_id = Some(impl_spec.impl_id.clone());
-                        *resolved_receiver_ty = Some(impl_spec.head_target.clone());
+                        *resolved_receiver_ty = Some(
+                            explicit_witness_target
+                                .clone()
+                                .unwrap_or_else(|| impl_spec.head_target.clone()),
+                        );
                         *resolved_impl = Some(Box::new(impl_spec));
                     }
                 }

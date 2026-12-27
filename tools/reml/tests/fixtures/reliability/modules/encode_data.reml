@@ -1,0 +1,81 @@
+use std.encode.json as Json
+use std.collections.map as Map
+use std.encode.data.{Data, Encode, Decode, field, record, from_json, to_json, mismatch}
+
+struct Point { x: float, y: float }
+impl Decode for Point {
+  fn decode(data: Data) -> Result<Self, DecodeError> =
+    Ok(Point { x: try field(data, "x"), y: try field(data, "y") })
+}
+impl Encode for Point {
+  fn encode(self: Self) -> Result<Data, EncodeError> =
+    Ok(record([("x", try self.x.encode()), ("y", try self.y.encode())]))
+}
+enum Shape = | Dot(Point) | Line(List<Point>) | Nothing
+impl Decode for Shape {
+  fn decode(data: Data) -> Result<Self, DecodeError> {
+    let kind: string = try field(data, "kind")
+    match kind with
+    | "dot" -> Ok(Shape.Dot(try field(data, "at")))
+    | "line" -> Ok(Shape.Line(try field(data, "points")))
+    | "nothing" -> Ok(Shape.Nothing)
+    | _ -> Err(mismatch("shape", data))
+  }
+}
+impl Encode for Shape {
+  fn encode(self: Self) -> Result<Data, EncodeError> = match self with
+    | .Dot(p) -> Ok(record([("kind", Data.Text("dot")), ("at", try p.encode())]))
+    | .Line(ps) -> Ok(record([("kind", Data.Text("line")), ("points", try ps.encode())]))
+    | .Nothing -> Ok(record([("kind", Data.Text("nothing"))]))
+}
+type Scene = { name: string, note: Option<string>, visible: bool, count: int, shapes: List<Shape>, named: Map<string, Point>, extra: Json }
+impl Decode for Scene {
+  fn decode(data: Data) -> Result<Self, DecodeError> = Ok({
+    name: try field(data, "name"), note: try field(data, "note"), visible: try field(data, "visible"),
+    count: try field(data, "count"), shapes: try field(data, "shapes"), named: try field(data, "named"),
+    extra: try field(data, "extra") })
+}
+impl Encode for Scene {
+  fn encode(self: Self) -> Result<Data, EncodeError> = Ok(record([
+    ("name", try self.name.encode()), ("note", try self.note.encode()), ("visible", try self.visible.encode()),
+    ("count", try self.count.encode()), ("shapes", try self.shapes.encode()), ("named", try self.named.encode()),
+    ("extra", try self.extra.encode())]))
+}
+fn trip(text: string) -> Result<string, DecodeError> {
+  let scene: Scene = try from_json(try Json.parse(text))
+  match to_json(scene) with
+  | .Ok(back) -> Ok(Json.stringify(Some(back)))
+  | .Err(error) -> Ok("encode {error.message}")
+}
+fn show(text: string) { let _ = match trip(text) with
+  | .Ok(value) -> println(value)
+  | .Err(error) -> println("{error.code} {error.message}") }
+fn wide<T>(value: T) where T: Encode { let _ = match to_json(value) with
+  | .Ok(back) -> println(Json.stringify(Some(back)))
+  | .Err(error) -> println("{error.code} {error.message}") }
+fn main() {
+  let head = "{{\"name\":\"n\",\"visible\":true,\"count\":3,\"named\":{{\"a\":{{\"x\":1,\"y\":2}}}},\"extra\":{{\"k\":[1,null,2.5]}},\"other\":1,"
+  let tail = "\"shapes\":[{{\"kind\":\"dot\",\"at\":{{\"x\":1,\"y\":2}}}},{{\"kind\":\"line\",\"points\":[{{\"x\":1,\"y\":2}}]}},{{\"kind\":\"nothing\"}}]}}"
+  show(head + tail)
+  show(head + "\"note\":null," + tail)
+  show(head + "\"note\":\"hello\"," + tail)
+  show(head + "\"note\":5," + tail)
+  show(head + "\"shapes\":[{{\"kind\":\"line\",\"points\":[{{\"x\":1,\"y\":2}},{{\"x\":1,\"y\":true}}]}}]}}")
+  show(head + "\"shapes\":[{{\"kind\":\"cube\"}}]}}")
+  show("{{")
+  let zero = 0.0
+  let bad: List<float> = [1.5, 1.0 / zero]
+  wide(bad)
+  let some: List<Option<int>> = [Some(1), None]
+  wide(some)
+  wide(Data.Items([Data.Null, Data.Time("2026-12-27"), Data.Bool(true)]))
+  wide("text")
+  let empty: List<int> = []
+  wide(empty)
+  match Json.parse("9223372036854775808") with
+  | .Ok(big) -> { let n: Result<int, DecodeError> = from_json(big)
+    let _ = match n with
+    | .Ok(n) -> println("{n}")
+    | .Err(error) -> println(error.message) }
+  | .Err(_) -> ()
+}

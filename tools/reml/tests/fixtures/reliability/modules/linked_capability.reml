@@ -1,0 +1,11 @@
+// 標準ライブラリの Reml モジュールを連結しても、権限の宛先は同じ関数を指す。
+module linked_capability
+use std.math.linear.{vec3}
+
+@requires_capability(id: "io.fs.read", stage: "stable")
+fn read(n: float) -> float = vec3(n, 2, 3).length_squared
+
+fn main() -> int {
+  println("{read(1)}")
+  0
+}

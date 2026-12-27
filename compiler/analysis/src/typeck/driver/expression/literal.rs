@@ -1,11 +1,12 @@
 //! Infers literal expressions. The driver entry point handles shared counting and preliminary resolution.
 use super::super::{
-    coerce_expected_literal, declared_record_field_type, decode_limits, expand_type_aliases,
-    finalize_typed_expr, infer_expr_with_expected,
+    coerce_expected_literal, comptime, declared_record_field_type, decode_limits,
+    expand_type_aliases, finalize_typed_expr, immutable, infer_expr_with_expected,
     lookup_imported_type_decl, make_typed, type_for_literal, unify_with_span,
-    validate_integer_constants, Constraint, Expr, ExprKind, HashSet, InferState, Literal,
+    validate_integer_constants, BuiltinType, Constraint, Expr, ExprKind, HashSet, InferState, Literal,
     LiteralKind, Type, TypeDeclKind, TypecheckViolation, TypedExprDraft, TypedExprKindDraft,
 };
+use crate::parser::ast::TypeArrayLength;
 
 pub(in crate::typeck::driver) fn infer(
     expr: &Expr,
@@ -68,6 +69,7 @@ pub(in crate::typeck::driver) fn infer(
                 state,
             )
         }
+        LiteralKind::Repeat { value, length } => infer_repeat(expr, value, length, expected, state),
         LiteralKind::Set { elements } => {
             infer_collection(expr, literal, elements, CollectionKind::Set, None, state)
         }
@@ -91,6 +93,55 @@ pub(in crate::typeck::driver) fn infer(
             )
         }
     }
+}
+
+/// `[値; 長さ]` は値を一度だけ評価し、同じ値を固定長配列の各要素へコピーする。
+fn infer_repeat(
+    expr: &Expr,
+    value: &Expr,
+    length: &TypeArrayLength,
+    expected: Option<&Type>,
+    state: &mut InferState<'_, '_>,
+) -> TypedExprDraft {
+    let expected_element = match resolve_literal_expectation(expected, state) {
+        Some(Type::FixedArray { element, .. }) => Some(*element),
+        _ => None,
+    };
+    let mut result = infer_expr_with_expected(value, expected_element.as_ref(), state);
+    if let Some(expected) = &expected_element {
+        coerce_expected_literal(&mut result, expected, state);
+    }
+    let element = state.solver.substitution().apply(&result.ty);
+    if !element.is_never()
+        && !matches!(element, Type::Builtin(BuiltinType::Unknown))
+        && !immutable::can_copy(&element, state)
+    {
+        state
+            .violations
+            .push(TypecheckViolation::record_field_error(
+                value.span,
+                "language.collection.repeat_requires_copy",
+                format!(
+                    "`[値; 長さ]` の値はコピーできる型に限ります。`{}` は `Copy` を満たしません。",
+                    element.source_display()
+                ),
+            ));
+    }
+    let length = comptime::resolve_array_length(state.env, length, state.violations);
+    let dicts = result.dict_ref_ids.clone();
+    let ty = match length {
+        Some(length) => Type::fixed_array(element, length),
+        None => Type::builtin(BuiltinType::Unknown),
+    };
+    make_typed(
+        expr,
+        TypedExprKindDraft::ArrayRepeat {
+            value: Box::new(result),
+            length: length.unwrap_or_default(),
+        },
+        ty,
+        dicts,
+    )
 }
 
 pub(super) fn resolve_literal_expectation(

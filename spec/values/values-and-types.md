@@ -146,6 +146,8 @@ Prelude の型を、基本型、構造型、言語コアの代数的データ型
 
 期待型が固定幅型なら、その値が範囲内の場合だけ期待型へ具体化（specialize）し、範囲外はコンパイルエラーにします。
 
+期待型か、演算の相手の型が `float` か `f32` なら、整数リテラルをその型の値として読みます。`let x: float = 1` や `2 * x` と書けます。変数や、整数リテラルだけの演算の型は変わりません。 [小数の位置に書く整数リテラル](type-inference.md#integer-literal-as-float)
+
 既に型を持つ値には、幅や符号の有無が異なる型どうし、または整数と浮動小数点の間での暗黙promotionを行いません。
 
 明示変換の`as`は、変換に失敗すると診断で停止する契約です。失敗を値として扱う場合は`TryFrom`の検査付き変換を使います。
@@ -238,6 +240,8 @@ nativeのindexやABI表現（carrier）へ変換する境界では、値域を�
 **浮動小数点演算。** `f32` / `f64`の演算はIEEE 754:2019に厳密に準拠し、丸めは「最近接・同距離は偶数方向」とします。
 
 `NaN`は静かに伝播し、NaNの生成自体を理由に停止しません。符号付きゼロと正負の無限大も、IEEEの規則に従って扱います。
+
+`f32` / `f64` の `%` は、0方向へ丸めた商に対する剰余を誤差なしで返します。結果の符号は被除数に従い、結果が0のときも被除数の符号を保ちます。たとえば `-7.5 % 2.0` は `-1.5`、`7.5 % -2.0` は `1.5` です。右辺が0のとき、または左辺が無限大のときは `NaN` になり、`panic` しません。左辺が有限で右辺が無限大のときは左辺を返します。 [適合例](cases/core/runtime/float-remainder-ok.reml)
 
 この算術の規則と、以下に示す浮動小数点から整数への失敗し得るcastは区別してください。
 
@@ -350,7 +354,7 @@ aliasと独立した型の区別は[型エイリアス（別名）とニュー�
 
 格納順に並べ替えるために、副作用のあるfield式の評価順を変えてはなりません。
 
-**構造レコードのフィールド読み取り。** `Copy` を満たすフィールドは、レコードを移動せず値を読み取れます。`&` で読み取り借用したレコードでも同じように読み取れます。借用レコードの子レコードと `Buffer`、`Slot`、`Queue`、`ReadView`、`Table` のフィールドは読み取り用に貸し直せます。例えば `image.sums[index]` は子の `Buffer` を読み取り、`image.width` は `int` の値を返します。 [値の受渡しと借用](../control/bindings-and-ownership.md#値の受渡しと借用) · [積分画像の実行例](../../docs/examples/numerics/integral_image/main.reml)
+**構造レコードのフィールド読み取り。** `Copy` を満たすフィールドは、レコードを移動せず値を読み取れます。`&` で読み取り借用したレコードでも同じように読み取れます。借用したレコードからは、`string`、`bytes`、`List` のように値を共有できる型のフィールドも読めます。読み取った値は、元のレコードと別に使い続けられます。借用レコードの子レコードと `Buffer`、`Slot`、`Queue`、`ReadView`、`Table` のフィールドは読み取り用に貸し直せます。例えば `image.sums[index]` は子の `Buffer` を読み取り、`image.width` は `int` の値を返します。`Option<Buffer<int>>` のように一意所有の値を含むフィールドは取り出せず、`ownership.storage.borrowed_field_requires_copy` になります。 [適合例](cases/core/runtime/borrowed-record-share-ok.reml) · [拒否する例](cases/core/runtime/borrowed-record-unique-error.reml) · [値の受渡しと借用](../control/bindings-and-ownership.md#値の受渡しと借用) · [積分画像の実行例](../../docs/examples/numerics/integral_image/main.reml)
 
 **レコードの更新。** `元の式.{ x: 新しい式 }` は、指定フィールドを置き換えた新しいレコードを作ります。元のレコードは変更せず、指定しなかったフィールドの値はそのまま保持します。元の式は一度だけ評価し、その後で更新式を記述順に評価します。
 
@@ -453,6 +457,29 @@ native側は、header、field式を先に評価するlowering、nominalを含む
 
 要素の型が整合しない`[1, "a"]`などは拒否します。
 
+<a name="array-repeat"></a>
+
+同じ値を並べるときは `[値; 長さ]` と書きます。`[0.0; 4]` は `float[4]`、`[[0.0; 4]; 4]` は `float[4][4]` です。
+
+- 値は、長さにかかわらず一度だけ評価します。長さが0のときも評価します。
+- 値の型は [`Copy`](#copy_values) を満たす必要があります。満たさなければ `language.collection.repeat_requires_copy` を報告します。
+- 長さは型の `[T; N]` と同じ形で、整数、`comptime let` の名前、整数の関連値のどれかです。変数や `W * H` のような式は書けません。
+- 結果は固定長配列です。`List<T>` や `Buffer<T>` にはなりません。生成節やほかの要素とは一緒に書けません。
+
+```reml
+comptime let SIZE = 3
+
+fn main() -> int {
+  var grid: float[SIZE][SIZE] = [[0; SIZE]; SIZE]
+  grid[1][1] = 42
+  grid[1][1] as int
+}
+```
+
+固定長配列は値なので、別の束縛へ移したり、引数や戻り値で受け渡したりするたびに全体を写します。長い配列は `&` か `&write` で渡すと、写さずに読み書きできます。大きな表や、実行時に長さが決まる列には `Buffer` を使います。`==` と `!=` は要素を順に比べます。
+
+AOT は固定長配列をスタックに置きます。一つの関数で合わせて7 MiBを超えると、ビルド時に `backend.stack.arrays_too_large` を報告します。
+
 固定長配列の型は `[T; N]` または `T[N]` と書きます。両方とも型 `T` の要素を `N` 個持つ同じ型を表し、長さはコンパイル時に確定します。`T[A][B]` は C と同じ寸法順で、`B` 要素の行を `A` 個持つ `[[T; B]; A]` です。括弧内で確定した型に寸法を付けると、その型を要素とする配列になります。たとえば `(T[A])[B]` は `[[T; A]; B]` です。
 
 `std.collections.array.map` は固定長配列の各要素を変換し、入力と同じ長さの固定長配列を返します。要素型は変換関数の戻り値から推論します。 [固定長配列の変換](../../libraries/std/collections/reference.md#22-固定長配列の変換)
@@ -465,7 +492,7 @@ native側は、header、field式を先に評価するlowering、nominalを含む
 
 `int[H][W]` の行 `table[y]` は、読み取り引数 `&int[]` や `&int[W]` にそのまま渡せます。行の添字は一度評価し、範囲を確認してから選んだ行を呼び出し中だけ借用します。LLVM AOT はボックス化された行を連続する整数の一時領域に展開して渡します。
 
-固定幅整数の `T[H][W]` は、局所の `var` または `&write T[H][W]` を通して `table[y][x] = value` と書けます。行を `0 <= y < H`、列を `0 <= x < W` で個別に検査します。定数添字の範囲外は `language.collection.index_out_of_bounds` を報告します。実行時の範囲外は書き込み前に `panic` します。独立した配列値のコピーと、同じ配列の他の要素は元の値を保ちます。LLVM AOT では二次元配列を行の配列として格納し、書き込む行と外側の配列を作り直します。他の行は共有します。書き込み借用では両方の長さが型に含まれます。
+固定幅整数と `float` の `T[H][W]` は、局所の `var` または `&write T[H][W]` を通して `table[y][x] = value` と書けます。行を `0 <= y < H`、列を `0 <= x < W` で個別に検査します。定数添字の範囲外は `language.collection.index_out_of_bounds` を報告します。実行時の範囲外は書き込み前に `panic` します。独立した配列値のコピーと、同じ配列の他の要素は元の値を保ちます。LLVM AOT では二次元配列を行の配列として格納し、書き込む行と外側の配列を作り直します。他の行は共有します。書き込み借用では両方の長さが型に含まれます。
 
 ```reml
 fn set(table: &write int[2][3], y: int, x: int, value: int) {
@@ -488,7 +515,34 @@ fn main() -> int {
 
 固定幅整数の `&[T]` 引数には、要素型が同じ固定長配列や借用スライスを渡せます。`&write [T]` を渡した場合は読み取り用として再借用します。借用スライスを `for` で走査する場合は要素型に `Copy` が必要です。走査開始時のスライスの長さを上限に、添字 0 から順に要素をコピーします。
 
-タプルは全要素が `Copy` を満たすとき `Copy` を満たします。入れ子のタプルにも同じ規則を適用し、`T: Copy` の型制約も要素の判定に使えます。例えば `Point` を `(float, float)` の別名とすると、`&Point[]` を `for (x, y) in points` で走査できます。 [ループ式](expressions.md#ループ式-while--for) · [タプルの走査例](../../tools/reml/tests/fixtures/reliability/modules/borrowed_tuple_slice.reml)
+<a name="copy_values"></a>
+
+`Copy` を満たす値は、`Buffer` や借用スライスなどの格納場所から、元の値を残したまま取り出せます。次の型は、中身がすべて `Copy` を満たすときに `Copy` を満たします。宣言は要りません。
+
+- タプルと固定長配列は、すべての要素。
+- 構造レコードと `struct` は、すべてのフィールド。`type Body = { … }` のような別名や、型引数を持つレコードも同じです。
+
+整数、浮動小数点数、`bool`、`char`、`Unit`、標準の `Complex` は `Copy` です。`string`、`List`、`Buffer` などの所有する値、クロージャ、直和型、`newtype` は `Copy` ではなく、これらを含む型も `Copy` になりません。取り出した値は独立しているので、元の場所を書き換えても変わりません。
+
+```reml
+use std.collections.buffer as Buffer
+
+struct Vec2 { x: float, y: float }
+
+fn main() -> int {
+  var points: Buffer<Vec2> = [Vec2 { x: 1.0, y: 2.0 }, *]
+  let old = points[0]
+  points[0] = Vec2 { x: old.x + 1.0, y: old.y }
+  let _ = println("{old.x} {points[0].x}")
+  0
+}
+```
+
+[適合例](cases/core/runtime/aggregate-copy-ok.reml) · [`Copy` でない型の例](cases/core/runtime/aggregate-copy-error.reml)
+
+入れ子にも同じ規則を適用し、`T: Copy` の型制約も要素の判定に使えます。例えば `Point` を `(float, float)` の別名とすると、`&Point[]` を `for (x, y) in points` で走査できます。 [ループ式](expressions.md#ループ式-while--for) · [タプルの走査例](../../tools/reml/tests/fixtures/reliability/modules/borrowed_tuple_slice.reml)
+
+`unsafe` の生メモリ操作が受け付ける型は、この規則では広がりません。`struct` やレコードは、`Copy` でも生のポインターから読み書きできません。
 
 組み込みの `len(a)` は、固定長配列、借用スライス、`Buffer<T>`、`Queue<T>`、`List<T>` の要素数を `int` で返します。引数は一度評価します。固定長配列では型の長さ、スライスでは借用した範囲の長さ、`Buffer<T>` と `Queue<T>` では呼び出し時点の要素数を返します。`List<T>` では `std.collections.list.len` と同じ動作をします。`len` は呼び出しに使う組み込み名で、同名の束縛がスコープ内にあればその束縛が優先されます。 [List の長さ](../../libraries/std/collections/reference.md#12-stdcollectionslist) · [Buffer の長さ](../../libraries/std/collections/reference.md#20-slot-と-buffer-の試験提供) · [Queue の長さ](../../libraries/std/collections/reference.md#21-queue)
 
@@ -512,6 +566,45 @@ fn main() -> int {
 [array_values.reml](../../tests/conformance/documents/spec/1-1-syntax/array_values.reml)はこの例に対応します。
 
 `xs[i]` は対象、添字の順に評価します。添字 `i` は0以上かつ要素数未満である必要があります。範囲外の添字は `panic` になります。一意所有の配列要素を取り出す場合は分解パターンを使います。リストから一意所有の要素を取り出す場合は、分解パターン、`List.pop_front`、または消費する `for` を使います。 [ネイティブ AOT の実行仕様](../../compiler/execution/reference/execution-modes.md#41-cli-で選ぶ代替ネイティブ-aot)
+
+<a name="キーを指定する-"></a>
+
+#### キーを指定する `[]`
+
+`Map` と `Table` の `x[k]` は、キー `k` に対応する値を読みます。`Table` には `x[k] = v` と複合代入でも書き込めます。
+
+| 書き方 | `Table<K, V>` | `Map<K, V>` |
+| --- | --- | --- |
+| `x[k]` | `V` を返します。キーがなければ `panic` です | 同じです |
+| `x[k] = v` | キーがなければ末尾に加え、あれば位置を保って値を置き換えます | `language.collection.immutable_assignment` です。`x = x.insert(k, v)` と書きます |
+| `x[k] += v` など | 読み取った値で計算して書き込みます。キーがなければ、右辺を評価する前に `panic` します | 同じ診断です |
+
+```reml
+use std.collections.table as Table
+
+fn main() {
+  let stock: Table<string, int> = Table.new_table()
+  stock["apple"] = 3
+  stock["apple"] += 1
+  let ids: Table<int, string> = Table.new_table()
+  ids[30] = "三十"
+  println("{ids[30]}")
+}
+```
+
+[keyed-access-ok.reml](cases/core/runtime/keyed-access-ok.reml) は、読み書きの順序と対象の例です。
+
+- **キー:** `CollectionKey` を満たす型を使えます。整数のキーも位置とは解釈しません。上の `ids[30]` は、30番目の要素ではなくキー `30` の値を読みます。
+- **キーがない場合:** 普通に起こるなら、`Option<V>` を返す `x.get(k)` を使います。`[]` は、キーがあると分かっている場合に使います。
+- **値の型:** 読み取りは値を写して返します。`Table` の値には `Immutable` と `Shareable`、`Map` の値には `Shareable` が必要です。`Buffer` のような一意所有の値は `Table.update` と `remove` で扱います。
+- **所有権と権限:** 読み取りは対象を消費せず、借用からも読めます。`Table` への書き込みは、`let` で束縛した所有ハンドルと `&write Table<K, V>` からできます。`&Table<K, V>` からはできません。
+- **評価の順序:** 対象、キー、右辺の順に、それぞれ一度だけ評価します。
+- **型の注釈:** 対象の型が決まらないまま整数以外で読むと、`type.index.annotation_required` です。
+- **入れ子:** `x[a][b]` は、内側の値を写せる場合に読めます。`Map` や `List` を値に持つ `x[a][b] = v` は書けません。
+
+[`Map` と `Table` の操作](../../libraries/std/collections/reference.md#16-stdcollectionstable)
+
+`bytes` の `data[i]` は、位置 `i` のバイトを `0` から `255` の `int` で読みます。範囲外の位置は `panic` です。範囲外も扱うには、`Option<int>` を返す `data.get(i)` を使います。`bytes` は不変なので、`data[i] = v` は `language.collection.immutable_assignment` です。[bytes-access-ok.reml](cases/core/runtime/bytes-access-ok.reml) は、位置の指定と反復の例です。[`bytes` を読む操作](../../libraries/std/text/reference.md#bytes-を読む)
 
 空の `[]` は、期待型がなければ長さ0の固定長配列を選びます。`[]` と `[*]` の要素型は期待型や利用箇所の制約から具体化します。固定長の不一致は `type.mismatch` を報告します。 [型検査の詳細](type-inference.md#c4-リテラル数値や配列などのデフォルト型)
 

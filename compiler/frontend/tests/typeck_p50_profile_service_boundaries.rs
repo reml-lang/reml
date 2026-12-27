@@ -98,7 +98,7 @@ fn preset() -> ServerOptions { Http.safe_options() }
 fn validate(status: int) -> Result<ResponseStatus, ServiceError> { ResponseStatus.from_int(status) }
 fn created() -> ResponseStatus { ResponseStatus.Created }
 fn text(status: ResponseStatus, value: string) -> Response { Http.text(status, value) }
-fn json<T: JsonEncode>(status: ResponseStatus, value: T) -> Result<Response, ServiceError> { Http.json(status, value) }
+fn json<T>(status: ResponseStatus, value: T) -> Result<Response, ServiceError> { Http.json(status, value) }
 "#,
     );
     assert!(

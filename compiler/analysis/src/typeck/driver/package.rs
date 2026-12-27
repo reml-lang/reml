@@ -3,7 +3,8 @@
 //! Keeps resolved dependencies in local state. Builds an artifact only after checking publication eligibility.
 use super::super::trait_artifact::{self, TraitArtifactExportError, TraitArtifactFingerprints};
 use super::{
-    expand_trait_default_methods, model_identity_from_artifact, CurrentPackageContext,
+    expand_trait_default_methods, model_identity_from_artifact, trait_defaults::MethodBodies,
+    CurrentPackageContext,
     LockedPackageArtifact, PackageTypecheckOutput, ResolvedPackageContext, SourceTypeImports,
     TypecheckDriver, TypecheckReport,
 };
@@ -24,7 +25,8 @@ pub(super) use items::SourceDependencyReexports;
 pub(super) use types::rewrite_annotation;
 pub(in crate::typeck) use types::{
     parse_declaration as parse_package_type_declaration, rewrite_annotation_with_lengths,
-    rewrite_declaration_types_with_lengths, rewrite_function_types_with_lengths,
+    rewrite_declaration_types, rewrite_declaration_types_with_lengths,
+    rewrite_function_types_with_lengths,
 };
 
 impl TypecheckDriver {
@@ -169,7 +171,9 @@ impl PackageImports {
         let mut traits = self.traits.clone();
         let mut identities = self.identities.clone();
         self.items.extend_traits(&mut traits, &mut identities);
-        let expanded = module.map(|module| expand_trait_default_methods(module, &traits));
+        let expanded = module.map(|module| {
+            expand_trait_default_methods(module, &traits, MethodBodies::published_by(config, false))
+        });
         let current_package_id = context.package.canonical_id();
         let mut report = match expanded.as_ref() {
             Some(module) => TypecheckDriver::infer_module_from_ast(

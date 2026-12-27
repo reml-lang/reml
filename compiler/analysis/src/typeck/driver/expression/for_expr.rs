@@ -63,6 +63,18 @@ pub(in crate::typeck::driver) fn infer(
                     ForSource::Buffer,
                 )
             }
+            // 要素は 0〜255 の整数。
+            ty if matches!(
+                super::super::pattern_referent(ty),
+                Type::Builtin(BuiltinType::Bytes)
+            ) =>
+            {
+                start_result.ty = Type::builtin(BuiltinType::Bytes);
+                let _ = state
+                    .solver
+                    .unify(element_ty.clone(), Type::builtin(BuiltinType::Int));
+                (ty.clone(), ForSource::Bytes)
+            }
             _ => (
                 Type::app("List", vec![element_ty.clone()]),
                 ForSource::Sequence,

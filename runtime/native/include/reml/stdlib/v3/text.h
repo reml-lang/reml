@@ -16,8 +16,14 @@ void* reml_std_text_builder_new_v1(void);
 void* reml_std_text_builder_push_str_v1(void* builder, reml_string_t text);
 #define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_BYTE_LEN_0 "reml_std_text_byte_len_v1"
 int64_t reml_std_text_byte_len_v1(reml_string_t value);
+#define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_BYTES_AT_0 "reml_std_text_bytes_at_v1"
+int64_t reml_std_text_bytes_at_v1(void* bytes, int64_t index);
 #define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_BYTES_FROM_LIST_0 "reml_std_text_bytes_from_list_v1"
 void* reml_std_text_bytes_from_list_v1(void* input);
+#define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_BYTES_GET_0 "reml_std_text_bytes_get_v1"
+void* reml_std_text_bytes_get_v1(void* bytes, int64_t index);
+#define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_BYTES_LEN_0 "reml_std_text_bytes_len_v1"
+int64_t reml_std_text_bytes_len_v1(void* bytes);
 #define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_BYTES_SLICE_BY_BYTE_0 "reml_std_text_bytes_slice_by_byte_v1"
 void* reml_std_text_bytes_slice_by_byte_v1(void* bytes, int64_t start, int64_t end);
 #define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_CHAR_IS_ALPHABETIC_0 "reml_std_text_char_is_alphabetic_v1"

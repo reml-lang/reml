@@ -7,7 +7,8 @@ use crate::parser::ast::{
     TraitItemKind, TypeAnnot, WherePredicate,
 };
 use crate::span::Span;
-use crate::typeck::driver::normalize_effect_tag_name;
+use crate::typeck::driver::trait_defaults::{constants_in_defaults, unresolvable_self_defaults};
+use crate::typeck::driver::{normalize_effect_tag_name, source_modules::embedded};
 use crate::typeck::trait_artifact::rewrite_declaration_array_lengths;
 
 use super::model::{ImplIdentity, StructuredTraitRef, TraitIdentity, TraitObligationKey};
@@ -44,6 +45,9 @@ pub(crate) enum ConformanceIssueKind {
     ExtraAssociatedType,
     DuplicateAssociatedType,
     SupertraitUnknown,
+    DefaultSelfUnavailable,
+    /// 既定の引数が使う関連定数の名前。
+    DefaultConstUnavailable(String),
     SupertraitCycle {
         path: String,
     },
@@ -196,6 +200,7 @@ pub(crate) fn validate_module_with_imported(
     module: &Module,
     imported_traits: &[TraitDecl],
     mut resolve_array_length: impl FnMut(&mut crate::parser::ast::TypeArrayLength),
+    standard_type: impl Fn(&str) -> Option<String>,
 ) -> (Vec<ImplIdentity>, Vec<ConformanceIssue>) {
     let module_path = module
         .header
@@ -213,6 +218,15 @@ pub(crate) fn validate_module_with_imported(
         .cloned()
         .map(|mut decl| {
             rewrite_declaration_array_lengths(&mut decl, &mut resolve_array_length);
+            match &mut decl.kind {
+                DeclKind::Trait(declaration) => {
+                    embedded::qualify_trait_types(declaration, &standard_type);
+                }
+                DeclKind::Impl(declaration) => {
+                    embedded::qualify_impl_types(declaration, &standard_type);
+                }
+                _ => {}
+            }
             decl
         })
         .collect::<Vec<_>>();
@@ -228,6 +242,36 @@ pub(crate) fn validate_module_with_imported(
     let mut issues = Vec::new();
 
     validate_supertrait_graph(module, &traits, &mut issues);
+    for decl in &local_declarations {
+        let DeclKind::Trait(declaration) = &decl.kind else {
+            continue;
+        };
+        for item in &declaration.items {
+            let TraitItemKind::Function { signature, .. } = &item.kind else {
+                continue;
+            };
+            issues.extend(
+                constants_in_defaults(declaration, signature)
+                    .into_iter()
+                    .map(|(name, span)| ConformanceIssue {
+                        kind: ConformanceIssueKind::DefaultConstUnavailable(name),
+                        trait_name: declaration.name.name.clone(),
+                        item_name: Some(signature.name.name.clone()),
+                        span,
+                        related_span: Some(signature.span),
+                    }),
+            );
+            issues.extend(
+                unresolvable_self_defaults(signature).map(|span| ConformanceIssue {
+                    kind: ConformanceIssueKind::DefaultSelfUnavailable,
+                    trait_name: declaration.name.name.clone(),
+                    item_name: Some(signature.name.name.clone()),
+                    span,
+                    related_span: Some(signature.span),
+                }),
+            );
+        }
+    }
 
     for decl in &local_declarations {
         let DeclKind::Impl(impl_decl) = &decl.kind else {
@@ -278,6 +322,70 @@ pub(crate) fn validate_module_with_imported(
         validate_impl_items(trait_decl, impl_decl, &mut issues);
     }
     (identities, issues)
+}
+
+/// Reports the traits named in `where` clauses that no visible declaration defines.
+///
+/// Items that default expansion copies from a trait of another module are skipped, because their
+/// bounds use the names visible in that module.
+pub(crate) fn unknown_bounds(
+    module: &Module,
+    known: impl Fn(&str) -> bool,
+) -> Vec<ConformanceIssue> {
+    let mut clauses = module
+        .functions
+        .iter()
+        .map(|function| function.where_clause.as_slice())
+        .collect::<Vec<_>>();
+    for decl in &module.decls {
+        match &decl.kind {
+            DeclKind::Trait(declaration) => {
+                clauses.extend(
+                    declaration
+                        .items
+                        .iter()
+                        .filter_map(|item| match &item.kind {
+                            TraitItemKind::Function { signature, .. } => {
+                                Some(signature.where_clause.as_slice())
+                            }
+                            _ => None,
+                        }),
+                );
+            }
+            DeclKind::Impl(declaration) => {
+                clauses.push(&declaration.where_clause);
+                clauses.extend(declaration.items.iter().filter_map(|item| match item {
+                    ImplItem::Function(function)
+                        if declaration.span.start <= function.span.start
+                            && function.span.end <= declaration.span.end =>
+                    {
+                        Some(function.where_clause.as_slice())
+                    }
+                    _ => None,
+                }));
+            }
+            _ => {}
+        }
+    }
+    let mut reported = BTreeSet::new();
+    clauses
+        .into_iter()
+        .flatten()
+        .filter_map(|predicate| match predicate {
+            WherePredicate::TypeBound { bounds, .. } => Some(bounds),
+            WherePredicate::Trait { .. } => None,
+        })
+        .flatten()
+        .filter(|bound| !known(&bound.name.name))
+        .filter(|bound| reported.insert((bound.span.start, bound.name.name.clone())))
+        .map(|bound| ConformanceIssue {
+            kind: ConformanceIssueKind::UnknownTrait,
+            trait_name: bound.name.name.clone(),
+            item_name: None,
+            span: bound.span,
+            related_span: None,
+        })
+        .collect()
 }
 
 fn validate_supertrait_graph(
@@ -522,6 +630,15 @@ fn validate_impl_items(
             impl_substitution.insert(projection, selected);
         }
     }
+    // `via(Trait<Args> for Self)::Item` names the same type as `Self.Item` inside this contract.
+    let own_projections = impl_decl.trait_ref.as_ref().map(|reference| {
+        let own = normalize_rendered_type(&reference.render(), &impl_substitution);
+        let target = normalize_rendered_type(&impl_decl.target.render(), &impl_substitution);
+        [
+            format!("<{target}as{own}>::"),
+            format!("via({own}for{target})::"),
+        ]
+    });
 
     for (name, contract) in &contracts {
         let Some(method) = methods.get(name) else {
@@ -541,6 +658,9 @@ fn validate_impl_items(
             method,
             &trait_substitution,
             &impl_substitution,
+            own_projections
+                .as_ref()
+                .map_or(&[], |projections| projections),
         ) {
             issues.push(ConformanceIssue {
                 kind: ConformanceIssueKind::SignatureMismatch { expected, actual },
@@ -656,6 +776,7 @@ fn signature_mismatch(
     actual: &ImplMethod<'_>,
     base_trait_substitution: &HashMap<String, String>,
     base_impl_substitution: &HashMap<String, String>,
+    own_projections: &[String],
 ) -> Option<(String, String)> {
     let mut trait_substitution = base_trait_substitution.clone();
     for (index, generic) in expected.generics.iter().enumerate() {
@@ -665,18 +786,25 @@ fn signature_mismatch(
     for (index, name) in actual.generic_names().into_iter().enumerate() {
         actual_substitution.insert(name.to_string(), format!("$M{index}"));
     }
+    // 項目の名前は選ばれた型に置き換わっているので、投影の前置きを外せばその型になる。
+    let annotation = |annotation: Option<&TypeAnnot>, substitution: &HashMap<String, String>| {
+        own_projections.iter().fold(
+            normalize_annotation(annotation, substitution),
+            |rendered, prefix| rendered.replace(prefix, ""),
+        )
+    };
     let expected_params = expected
         .params
         .iter()
-        .map(|param| normalize_annotation(param.type_annotation.as_ref(), &trait_substitution))
+        .map(|param| annotation(param.type_annotation.as_ref(), &trait_substitution))
         .collect::<Vec<_>>();
     let actual_params = actual
         .params()
         .iter()
-        .map(|param| normalize_annotation(param.type_annotation.as_ref(), &actual_substitution))
+        .map(|param| annotation(param.type_annotation.as_ref(), &actual_substitution))
         .collect::<Vec<_>>();
-    let expected_return = normalize_annotation(expected.ret_type.as_ref(), &trait_substitution);
-    let actual_return = normalize_annotation(actual.ret_type(), &actual_substitution);
+    let expected_return = annotation(expected.ret_type.as_ref(), &trait_substitution);
+    let actual_return = annotation(actual.ret_type(), &actual_substitution);
     let expected_effect = normalize_effect(expected.effect.as_ref());
     let actual_effect = normalize_effect(actual.effect());
     let expected_where = normalize_where_clause(&expected.where_clause, &trait_substitution);

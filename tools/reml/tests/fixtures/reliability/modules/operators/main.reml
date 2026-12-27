@@ -1,0 +1,18 @@
+module main
+
+use package.vec3 as Vector
+
+struct Scale { by: float }
+
+impl Mul<Scale> for Vector.Vec3 {
+  type Output = Vector.Vec3
+  fn mul(self, other: Scale) -> Vector.Vec3 = self * other.by
+}
+
+fn main() -> int {
+  let start = Vector.make(1.0, 2.0, 3.0)
+  let step = Vector.make(0.5, 0.0, -1.0)
+  let end = -(start + step * 2.0) * Scale { by: 10.0 }
+  let _ = println("{end.x} {end.y} {end.z}")
+  0
+}

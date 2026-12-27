@@ -184,7 +184,7 @@ realm・Registryとの接続で残る差はF34、FFI呼出しの安全境界はF
 | 評価段階（phase） | 属性が意味を持つ最初の段階。後段のconsumerでも追加の照合を行う場合がある。構文・構造検査の順序は[正準構文と namespace](#1-正準構文と-namespace)を参照する |
 | 意味の担当（semantic owner）とcarrier | どの担当が契約を構成・検査し、どの構造や成果物に情報を保持するかを示す。型やfield名の記載だけで、全targetの実装・検証完了を主張しない |
 
-`CfgTargets` は次の20 targetの集合である。
+`CfgTargets` は次の18 targetの集合である。
 
 たとえば `ExternBlock` と `ExternFunction`、`Trait` と `TraitMethod` は異なる区分なので、一方の許可を他方へ読み替えない。
 
@@ -194,13 +194,13 @@ realm・Registryとの接続で残る差はF34、FFI呼出しの安全境界はF
 | 関数・test | `Test`, `Function`, `ActivePattern`, `FunctionSignature` |
 | 型・trait・impl | `Type`, `Struct`, `Enum`, `Trait`, `Impl` |
 | 束縛 | `Let`, `Var`, `Const` |
-| その他の宣言とblock | `ExternBlock`, `Effect`, `Handler`, `Macro`, `ActorSpec`, `Block` |
+| その他の宣言とblock | `ExternBlock`, `Effect`, `Handler`, `Block` |
 
 **条件付きコンパイルとtestの選出情報。**
 
 | 属性（安定性 / 反復） | 対象 | 引数schema |
 | --- | --- | --- |
-| `cfg`<br>Stable / Repeatable | CfgTargets（上記の20 target） | positional 1 `cfg_predicate` |
+| `cfg`<br>Stable / Repeatable | CfgTargets（上記の18 target） | positional 1 `cfg_predicate` |
 | `tag`<br>Experimental / Repeatable（重複値禁止） | Test | positional 1..N non-empty string |
 | `timeout`<br>Experimental / Single | Test | positional 1 non-empty string。正の整数に `ms`・`s`・`m` を続けた時間を文字列で指定する |
 | `ignore`<br>Experimental / Single | Test | named required `reason:non_empty_string` |

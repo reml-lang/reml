@@ -1,0 +1,22 @@
+p 2.2
+p -1
+p 5.5
+r 2.5
+r 2
+r 2.5
+r 3.75
+l 2.0499999999999994 -0.06666666666666583 0.9998017446471051
+l linear_regression cannot fit a vertical line
+l linear_regression requires at least two samples
+h low 2 3
+h high 2 7
+h top 1 5.5
+h math.statistics: value 9 does not fit any histogram bucket
+h math.statistics: histogram requires at least one sample value
+h math.statistics: bucket label `low` is duplicated
+h math.statistics: histogram requires at least one bucket
+c 2
+c 3
+c -4
+c range
+c nonfinite

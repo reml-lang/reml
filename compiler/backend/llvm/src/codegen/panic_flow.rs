@@ -12,7 +12,8 @@ pub(super) fn effect_can_panic(effect: &str) -> bool {
 pub(super) const MATH_CLAMP: StdApiId = StdApiId::from_canonical_path("std.math.clamp");
 
 pub(super) fn resource_callback_can_panic(symbol: &str) -> bool {
-    matches!(
+    super::adt_method::can_panic(symbol)
+        || matches!(
         symbol,
         "reml_std_interop_resource_borrow_v1"
             | "reml_std_interop_resource_close_v1"
@@ -68,6 +69,11 @@ pub(super) fn resource_callback_can_panic(symbol: &str) -> bool {
             | "reml_table_new_typed_v2"
             | "reml_table_insert_checked_v2"
             | "reml_table_remove_checked_v2"
+            | "reml_table_get_checked_v2"
+            | "reml_table_contains_key_checked_v2"
+            | "reml_table_len_checked_v2"
+            | "reml_table_update_checked_v2"
+            | "reml_std_collections_map_update"
             | "reml_table_iter_checked_v2"
             | "reml_table_share_checked_v2"
             | "reml_table_freeze_checked_v2"
@@ -86,6 +92,7 @@ pub(super) fn primitive_can_panic(expr: &MirExpr) -> bool {
         reml_contracts::stdlib::v3::PARALLEL_REDUCE_RANGE,
         "std.collections.iter.range",
         "std.math.div_ceil",
+        reml_contracts::value_reads::BYTES_AT,
     ]
         .iter()
         .any(|name| expr.std_api_id == Some(StdApiId::from_canonical_path(name)))
@@ -93,7 +100,10 @@ pub(super) fn primitive_can_panic(expr: &MirExpr) -> bool {
         return true;
     }
     const MATH_ABS: StdApiId = StdApiId::from_canonical_path("std.math.abs");
-    if expr.std_api_id == Some(MATH_ABS) && FixedIntegerType::from_type_token(&expr.ty).is_some() {
+    const MATH_POW: StdApiId = StdApiId::from_canonical_path("std.math.pow");
+    if matches!(expr.std_api_id, Some(MATH_ABS | MATH_POW))
+        && FixedIntegerType::from_type_token(&expr.ty).is_some()
+    {
         return true;
     }
     const BIT_IS_SET: StdApiId = StdApiId::from_canonical_path("std.math.bits.is_set");
@@ -825,9 +835,12 @@ pub(super) fn propagate_checked(
     let mark = ssa.pending_exit.len();
     if let MirExprKind::Index { target, .. } = expr.kind {
         // 範囲外では要素を取得せず、評価済みの対象だけを解放する。
-        if let Some((_, value)) = ssa.evaluated_operands.get(&target) {
+        // `m.rows[y][x]` は `m` を先に評価している。
+        let owner = inline_aggregate::element_operands(expr.id, expr_map, ssa)
+            .map_or(target, |operands| operands[0]);
+        if let Some((_, value)) = ssa.evaluated_operands.get(&owner) {
             ssa.pending_exit
-                .push(PendingValue::Temporary(target, value.clone()));
+                .push(PendingValue::Temporary(owner, value.clone()));
         }
     }
     let cleanup = propagate(failed, expr_map, ssa);

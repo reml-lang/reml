@@ -626,6 +626,15 @@ impl LlvmTerminator {
         }
     }
 
+    /// Returns the operand of a `ret`, which is empty for `ret void`.
+    pub(super) fn returned_value_mut(&mut self) -> Option<&mut Option<String>> {
+        match self {
+            Self::Ret(value) | Self::ExplicitReturn(value) => Some(value),
+            Self::Located { terminator, .. } => terminator.returned_value_mut(),
+            _ => None,
+        }
+    }
+
     pub(super) fn is_explicit_return(&self) -> bool {
         match self {
             Self::ExplicitReturn(_) => true,
@@ -642,6 +651,18 @@ impl LlvmTerminator {
             } => then_bb == label || else_bb == label,
             Self::Located { terminator, .. } => terminator.branches_to(label),
             _ => false,
+        }
+    }
+
+    /// Returns the labels that the terminator can branch to.
+    pub(super) fn targets(&self) -> Vec<&str> {
+        match self {
+            Self::Br { target } => vec![target],
+            Self::BrCond {
+                then_bb, else_bb, ..
+            } => vec![then_bb, else_bb],
+            Self::Located { terminator, .. } => terminator.targets(),
+            _ => Vec::new(),
         }
     }
 
@@ -806,7 +827,7 @@ impl ModuleIr {
 }
 
 /// Normalizes a name for use as an LLVM label.
-fn sanitize_llvm_label(source: &str) -> String {
+pub(super) fn sanitize_llvm_label(source: &str) -> String {
     let mut buf = String::new();
     for ch in source.chars() {
         if ch.is_ascii_alphanumeric() || ch == '_' || ch == '.' {
@@ -826,7 +847,43 @@ fn sanitize_llvm_label(source: &str) -> String {
     {
         buf.insert(0, '_');
     }
-    buf
+    shorten_llvm_label(buf)
+}
+
+/// Longest label emitted as is. LLVM rejects local names over 1,024 bytes.
+const MAX_LLVM_LABEL_LEN: usize = 160;
+
+/// Labels grow with each nested or chained expression. Long ones keep a readable prefix
+/// and are told apart by a 128-bit FNV-1a hash of the whole label, so every reference to
+/// a block yields the same name without a rename table.
+fn shorten_llvm_label(label: String) -> String {
+    if label.len() <= MAX_LLVM_LABEL_LEN {
+        return label;
+    }
+    let hash = label.bytes().fold(
+        0x6c62_272e_07bb_0142_62b8_2175_6295_c58d_u128,
+        |hash, byte| {
+            (hash ^ u128::from(byte)).wrapping_mul(0x0000_0000_0100_0000_0000_0000_0000_013b)
+        },
+    );
+    // `sanitize_llvm_label` leaves only ASCII, so the prefix ends on a character boundary.
+    format!("{}.h{hash:032x}", &label[..96])
+}
+
+#[cfg(test)]
+mod label_tests {
+    use super::sanitize_llvm_label;
+
+    #[test]
+    fn long_labels_are_short_stable_and_distinct() {
+        let chain = "entry.call_ok".repeat(400);
+        let first = sanitize_llvm_label(&format!("{chain}.a"));
+        let second = sanitize_llvm_label(&format!("{chain}.b"));
+        assert!(first.len() < 1024);
+        assert_ne!(first, second);
+        assert_eq!(first, sanitize_llvm_label(&format!("{chain}.a")));
+        assert_eq!(sanitize_llvm_label("entry.stmt1"), "entry.stmt1");
+    }
 }
 
 fn escape_llvm_string(value: &str) -> String {

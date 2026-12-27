@@ -1,0 +1,17 @@
+use std.collections.table as Table
+
+fn main() {
+  let t: Table<string, Buffer<int>> = Table.new_table()
+  for i in 0..5 {
+    t.update(if i % 2 == 0 { "even" } else { "odd" }, |v| {
+      match v with
+      | .Some(b) -> { b.push(i); Some(b) }
+      | .None -> { let b: Buffer<int> = Buffer([]); b.push(i); Some(b) }
+    })
+  }
+  println("{t.len()}")
+  println(if t.contains_key("odd") { "odd" } else { "-" })
+  match t.remove("even") with
+  | .Some(b) -> println("{b.len()} {b[2]}")
+  | .None -> println("none")
+}

@@ -1,0 +1,51 @@
+use std.collections.buffer as Buffer
+
+struct V { x: float, y: float }
+type Sub = { v: V, n: int }
+type Label = { name: string, v: V }
+type Pair = (V, int)
+type Whole = { sub: Sub, v: V, pair: Pair, corners: [V; 2], data: Buffer<V> }
+type Plain = { sub: Sub, pair: Pair, corners: [V; 2], numbers: List<int>, label: Label }
+
+fn v(x: float) -> V = V { x: x, y: x + 0.5 }
+fn whole() -> Whole = {
+  sub: { v: v(1.0), n: 2 }, v: v(3.0), pair: (v(4.0), 5), corners: [v(6.0), v(7.0)], data: [v(10.0), *]
+}
+fn plain(n: int) -> Plain = {
+  sub: { v: v(1.0), n: n }, pair: (v(4.0), 5), corners: [v(6.0), v(7.0)],
+  numbers: [n, 9], label: { name: "plain{n}", v: v(9.0) }
+}
+
+// 本体が一つの式でも、取り出した値は呼び出し側が所有する。
+fn sub(o: &Whole) -> Sub = o.sub
+fn direct(o: &Whole) -> V = o.v
+fn nested(o: &Whole) -> V = o.sub.v
+fn pair(o: &Whole) -> Pair = o.pair
+fn corners(o: &Whole) -> [V; 2] = o.corners
+fn block(o: &Whole) -> V {
+  let _ = 1
+  o.v
+}
+
+// 子のレコードを、値を取り出さずに借用の引数へ渡す。
+fn borrowed(sub: &Sub) -> float = sub.v.x
+fn forward(o: &Whole) -> float = borrowed(o.sub) + o.data[0].x
+
+fn owned_sub(o: Plain) -> Sub = o.sub
+fn owned_pair(o: Plain) -> Pair = o.pair
+fn owned_corners(o: Plain) -> [V; 2] = o.corners
+fn owned_numbers(o: Plain) -> List<int> = o.numbers
+fn owned_label(o: Plain) -> Label = o.label
+
+fn main() -> int {
+  let o = whole()
+  // 同じフィールドを繰り返し読む。
+  for i in 0..3 {
+    let _ = println("{sub(o).v.x} {direct(o).y} {nested(o).y} {pair(o).0.x} {corners(o)[1].x} {block(o).x} {forward(o)}")
+    let numbers = owned_numbers(plain(i))
+    let total = len(numbers)
+    let label = owned_label(plain(i))
+    let _ = println("{owned_sub(plain(i)).v.y} {owned_pair(plain(i)).0.y} {owned_corners(plain(i))[0].x} {total} {label.v.x} {label.name}")
+  }
+  0
+}

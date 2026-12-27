@@ -2,6 +2,7 @@
 //!
 //! Each stage passes its artifacts to the next without retaining mutable inference state.
 use super::newtype_layouts::NewtypeLayouts;
+use reml_contracts::trait_environment::package_default_code_name;
 use super::package::{
     imported_traits_from_lock, resolved_package_context, PackageItemImports,
     SourceDependencyReexports,
@@ -19,7 +20,7 @@ use super::{
     TypecheckReport, TypecheckStatus,
 };
 use crate::parser::ast::{
-    Decl, DeclKind, Ident, Module, ModulePath, RelativeHead, TypeDecl, TypeDeclBody, UseDecl,
+    Decl, DeclKind, Ident, ImplItem, Module, ModulePath, RelativeHead, TypeDecl, TypeDeclBody, UseDecl,
     UseItem, UseTree, Visibility,
 };
 use crate::parser::path_syntax::PathSyntaxNode;
@@ -33,11 +34,12 @@ use crate::typeck::{
 use reml_contracts::trait_environment::{
     merge_trait_environments, resolve_trait_artifact_graph, PackageItemAlias,
     PackageResolutionLock, PackageReturnedCallable, PackageTypeDeclaration, PackageValueExport,
-    TraitEnvironmentArtifact, TypeSyntaxVersion,
+    TraitEnvironmentArtifact, TypeSyntaxVersion, BUILTIN_DEFINITION_PACKAGE,
 };
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 pub(in crate::typeck) mod editor;
+pub(in crate::typeck) mod embedded;
 pub(in crate::typeck) mod incremental_cache;
 pub(in crate::typeck) mod nominal_types;
 mod reexports;
@@ -364,6 +366,22 @@ impl TypecheckDriver {
         editor_symbols: Option<EditorSymbols<'_>>,
     ) -> Result<(TypecheckReport, BTreeMap<String, editor::EditorImport>), SourceModuleTypecheckError>
     {
+        if let Some(expanded) = embedded::ExpandedSources::new(
+            modules,
+            package_imports
+                .iter()
+                .any(|imports| imports.items.requires_embedded_modules()),
+        ) {
+            return Self::infer_source_modules_with_dependencies(
+                &expanded.inputs(),
+                entry_index,
+                config,
+                path_syntax,
+                package_imports,
+                editor_queries,
+                editor_symbols,
+            );
+        }
         let mut module_graph = validate_source_set(modules, entry_index)?;
         let original_entry = modules[entry_index];
         let mut foreign = SourceDependencyReexports::collect(
@@ -443,7 +461,7 @@ impl TypecheckDriver {
             .violations
             .extend(reexports.violations.iter().cloned());
         let names = SourceLinkNames::collect(modules, &checked, entry_index, &reexports);
-        let functions = modules
+        let mut functions = modules
             .iter()
             .zip(&checked)
             .zip(&names.local_names)
@@ -468,7 +486,7 @@ impl TypecheckDriver {
                 .iter()
                 .map(|function| (function.module_path.as_str(), function.name.as_str())),
         );
-        let values = modules
+        let mut values = modules
             .iter()
             .zip(&checked)
             .zip(&names.local_names)
@@ -488,20 +506,36 @@ impl TypecheckDriver {
                 .iter()
                 .map(|value| (value.module_path.as_str(), value.name.as_str())),
         );
-        let type_declarations = modules
+        let mut type_declarations = modules
             .iter()
             .zip(&checked)
             .flat_map(|(source, report)| {
                 report.package_type_declarations(source.module, source.module_path)
             })
             .collect::<Vec<_>>();
-        let type_aliases = public_item_aliases(
+        let mut type_aliases = public_item_aliases(
             &reexports,
             type_declarations
                 .iter()
                 .filter(|decl| decl.is_public)
                 .map(|decl| (decl.module_path.as_str(), decl.name.as_str())),
         );
+        // 内蔵モジュールの型は標準の型なので、組み込みの型と同じ形で再公開する。
+        for alias in &mut type_aliases {
+            if embedded::owns(&alias.definition_module_path) {
+                alias.definition_package_id = Some(BUILTIN_DEFINITION_PACKAGE.to_owned());
+            }
+        }
+        // 内蔵モジュールは、このパッケージの公開面に含めない。再公開した関数と値の写しだけを残す。
+        let published = |aliases: &[PackageItemAlias], module: &str, name: &str| {
+            !embedded::owns(module)
+                || aliases.iter().any(|alias| {
+                    alias.definition_module_path == module && alias.definition_name == name
+                })
+        };
+        functions.retain(|item| published(&function_aliases, &item.module_path, &item.name));
+        values.retain(|item| published(&value_aliases, &item.module_path, &item.name));
+        type_declarations.retain(|item| !embedded::owns(&item.module_path));
         let trait_aliases = public_item_aliases(
             &reexports,
             modules.iter().flat_map(|source| {
@@ -544,7 +578,7 @@ impl TypecheckDriver {
                 .iter()
                 .map(|imports| imports.items.scoped_io_imports())
                 .collect::<Vec<_>>();
-            let paths = config.analyze_package_scoped_io.then(|| {
+            let paths = config.publishes_package.then(|| {
                 modules
                     .iter()
                     .map(|source| source.module_path)
@@ -556,7 +590,7 @@ impl TypecheckDriver {
             checked[module].violations.push(diagnostic);
         }
         let (ownership, sync_ownership) = {
-            let paths = config.analyze_package_scoped_io.then(|| {
+            let paths = config.publishes_package.then(|| {
                 modules
                     .iter()
                     .map(|source| source.module_path)
@@ -692,6 +726,7 @@ fn trait_artifact_module(
         &report.package_array_lengths(),
         &report.shadowed_primitive_types,
     )
+    .with_source(source.source)
 }
 
 fn public_item_aliases<'a>(
@@ -1320,6 +1355,7 @@ fn collect_declaration_schemes(
                     source.module,
                     false,
                 ))
+                .chain(super::trait_defaults::private_body_functions(source.module))
                 .chain(super::expression::variants::default_functions(source.module, true))
                 .collect::<Vec<_>>();
             register_module_functions(
@@ -1449,6 +1485,8 @@ struct SourceProjectImports {
     /// Reports already decoded from the incremental cache during `collect_public_imports`,
     /// keyed by `body_key` to avoid double disk reads and JSON deserialization.
     cached_reports: HashMap<String, (String, TypecheckReport)>,
+    /// 内蔵モジュールの検査結果。
+    embedded_reports: HashMap<usize, TypecheckReport>,
 }
 
 #[derive(Default)]
@@ -1488,6 +1526,7 @@ fn collect_public_imports(
     for (index, (source, schemes)) in modules.iter().zip(&declaration_schemes.functions).enumerate() {
         for helper in super::trait_defaults::parameter_default_functions(source.module, true)
             .into_iter()
+            .chain(super::trait_defaults::private_body_functions(source.module))
             .chain(super::expression::variants::default_functions(source.module, true))
         {
             if let Some(scheme) = schemes.get(&helper.name.name) {
@@ -1532,6 +1571,9 @@ fn collect_public_imports(
                         .insert(format!("root.{owner}.{}", helper.name.name), scheme.clone());
                 }
             }
+        }
+        for (name, info) in inherent_arguments(source) {
+            function_defaults.insert(name, info);
         }
         signatures.extend(
             source
@@ -1595,6 +1637,9 @@ fn collect_public_imports(
         let mut effects_changed = false;
         for &index in initialization_order {
             let source = &modules[index];
+            if preliminary.contains_key(&index) && embedded::is_embedded(source.module) {
+                continue;
+            }
             let mut cached_report = None;
             if let (Some(cache), Some(cfg_hash), Some(target)) = (
                 prelim_cache.as_ref(),
@@ -1702,6 +1747,9 @@ fn collect_public_imports(
                 }
                 inferred
             };
+            // 初回は、ほかのモジュールのメソッドや実装がまだ見えない。型エラーのある仮の結果から
+            // 「効果が不明」を取り込むと、解決した後も消えない。
+            let settled = report.can_publish_mir();
             for function in report
                 .typed_module
                 .functions
@@ -1709,7 +1757,7 @@ fn collect_public_imports(
                 .filter(|function| function.is_public)
             {
                 let public_name = format!("{}.{}", source.module_path, function.name);
-                if !signatures.contains_key(&public_name) && report.can_publish_mir() {
+                if !signatures.contains_key(&public_name) && settled {
                     if let Some(mut scheme) =
                         report.source_function_schemes.get(&function.name).cloned()
                     {
@@ -1719,8 +1767,9 @@ fn collect_public_imports(
                     }
                 }
                 if let Some(signature) = signatures.get_mut(&public_name) {
-                    effects_changed |= signature
-                        .merge_effect_summary(&function.effects, function.unresolved_effects);
+                    effects_changed |= settled
+                        && signature
+                            .merge_effect_summary(&function.effects, function.unresolved_effects);
                     if let Some(scheme) = function
                         .scheme_id
                         .and_then(|id| report.typed_module.schemes.get(id))
@@ -1756,8 +1805,9 @@ fn collect_public_imports(
             for function in &report.typed_module.functions {
                 let name = format!("root.{}.{}", source.module_path, function.name);
                 if let Some(signature) = default_signatures.get_mut(&name) {
-                    effects_changed |= signature
-                        .merge_effect_summary(&function.effects, function.unresolved_effects);
+                    effects_changed |= settled
+                        && signature
+                            .merge_effect_summary(&function.effects, function.unresolved_effects);
                     if let Some(scheme) = function
                         .scheme_id
                         .and_then(|id| report.typed_module.schemes.get(id))
@@ -1842,7 +1892,9 @@ fn collect_public_imports(
         let report = &preliminary[&index];
         for function in &report.typed_module.functions {
             let name = format!("root.{}.{}", source.module_path, function.name);
-            if default_signatures.contains_key(&name) && !function.dict_params.is_empty() {
+            let is_default = default_signatures.contains_key(&name)
+                || report.source_implementations.is_default(&name);
+            if is_default && !function.dict_params.is_empty() {
                 let mut lowering = ConstrainedFunctionLowering::from_function(function);
                 lowering.link_impls(&report.source_implementations.aliases);
                 collector_functions.insert(name, lowering);
@@ -1858,9 +1910,15 @@ fn collect_public_imports(
             if !public_definitions.insert(public_name.clone()) {
                 return Err(SourceModuleTypecheckError::DuplicateDefinition(public_name));
             }
-            let scheme = signatures.get(&public_name).cloned().ok_or_else(|| {
-                SourceModuleTypecheckError::MissingFunctionScheme(public_name.clone())
-            })?;
+            let Some(scheme) = signatures.get(&public_name).cloned() else {
+                if !report.can_publish_mir() {
+                    // 本体に型エラーがある。内部エラーで隠さず、その診断を報告する。
+                    continue;
+                }
+                return Err(SourceModuleTypecheckError::MissingFunctionScheme(
+                    public_name,
+                ));
+            };
             let mir_function = report
                 .mir
                 .functions
@@ -1934,7 +1992,60 @@ fn collect_public_imports(
         collector_functions,
         callables,
         cached_reports: prelim_cached_reports,
+        embedded_reports: modules
+            .iter()
+            .enumerate()
+            .filter(|(_, source)| embedded::is_embedded(source.module))
+            .filter_map(|(index, _)| Some((index, preliminary.remove(&index)?)))
+            .collect(),
     })
+}
+
+/// 公開した固有の関数の引数名と既定式を、取り込み先に渡す。
+///
+/// 値だけで決まらない既定式は、定義元で検査した関数の呼び出しに置き換える。
+fn inherent_arguments<'a>(
+    source: &SourceModuleInput<'a>,
+) -> impl Iterator<Item = (String, DefaultArgInfo)> + 'a {
+    let module_path = source.module_path;
+    source
+        .module
+        .decls
+        .iter()
+        .filter_map(|decl| match &decl.kind {
+            DeclKind::Impl(implementation) if implementation.trait_ref.is_none() => {
+                Some(implementation)
+            }
+            _ => None,
+        })
+        .flat_map(move |implementation| {
+            let target =
+                super::normalize_impl_target_for_match(&super::canonicalize_impl_generic_label(
+                    &implementation.target.render(),
+                    &implementation.generics,
+                ));
+            implementation.items.iter().filter_map(move |item| {
+                let ImplItem::Function(function) = item else {
+                    return None;
+                };
+                (function.visibility == Visibility::Public).then(|| {
+                    let mut info = package_defaults::declared_arguments(&function.params, true);
+                    info.label_module = Some(module_path.to_owned());
+                    let method = format!("impl__{target}__{}", function.name.name);
+                    for (slot, value, inputs) in package_defaults::inherent_defaults(function) {
+                        let symbol = package_default_code_name(&method, slot);
+                        package_defaults::set_default_call(
+                            &mut info,
+                            slot,
+                            format!("root.{module_path}.{symbol}"),
+                            value.span,
+                            inputs,
+                        );
+                    }
+                    (format!("{module_path}.{method}"), info)
+                })
+            })
+        })
 }
 
 fn merge_returned_summary(
@@ -2045,7 +2156,7 @@ fn visible_source_names<'a, T: Clone + 'a>(
 
 pub(super) fn source_visible_name(name: String) -> String {
     // 自パッケージにある同名のソース定義で標準ライブラリの登録名を上書きしない。
-    if name.starts_with("std.") {
+    if name.starts_with("std.") && !embedded::owns(&name) {
         format!("package.{name}")
     } else {
         name
@@ -2220,6 +2331,10 @@ fn check_source_bodies_once(
     let mut cache_corrupt = 0usize;
     let mut cache_skipped = 0usize;
     for (index, source) in modules.iter().enumerate() {
+        if let Some(report) = imports.embedded_reports.get(&index) {
+            checked.push(report.clone());
+            continue;
+        }
         let mut body_key_opt = None;
         if let (Some(cache), Some(cfg_hash), Some(target)) = (
             cache.as_ref(),
@@ -2535,6 +2650,20 @@ fn link_source_reports(
         report.mir.functions.retain(|function| {
             function.name != "__reml_module_init" || function.definition.is_some()
         });
+        let linked_name = |name: &str| {
+            local_names
+                .get(name)
+                .cloned()
+                .unwrap_or_else(|| format!("root.{}.{name}", source.module_path.trim_matches('.')))
+        };
+        // 見出しは `関数名#式の番号`。関数名と揃えないと、別のモジュールやパッケージの同名の関数と重なる。
+        report.mir.qualified_calls = std::mem::take(&mut report.mir.qualified_calls)
+            .into_iter()
+            .map(|(key, call)| match key.split_once('#') {
+                Some((owner, expression)) => (format!("{}#{expression}", linked_name(owner)), call),
+                None => (key, call),
+            })
+            .collect();
         let mut original_locals = std::mem::take(&mut report.local_references);
         for function in &mut report.mir.functions {
             let local_references = original_locals.remove(&function.name);
@@ -2559,13 +2688,10 @@ fn link_source_reports(
                     }
                 }
             }
-            function.name = local_names.get(&function.name).cloned().unwrap_or_else(|| {
-                format!(
-                    "root.{}.{}",
-                    source.module_path.trim_matches('.'),
-                    function.name
-                )
-            });
+            function.name = linked_name(&function.name);
+            for requirement in &mut function.capability_requirements {
+                requirement.target.clone_from(&function.name);
+            }
             if let Some(local_references) = local_references {
                 report
                     .local_references
@@ -2573,9 +2699,7 @@ fn link_source_reports(
             }
             function.allocation_body_sha256 = None;
             function.allocation_body_sha256 =
-                serde_json::to_value(&*function).ok().and_then(|value| {
-                    reml_mir::mir_function_allocation_body_sha256(&value).ok()
-                });
+                reml_mir::serialized_mir_function_allocation_body_sha256(function).ok();
         }
     }
     newtype_layouts

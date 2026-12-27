@@ -39,6 +39,64 @@ fn fn_lambda_checks_explicit_return_type_against_both_exit_forms() {
     }
 }
 
+/// 途中の `return` も、周りの式ではなく関数の戻り値の型と照合する。
+#[test]
+fn every_return_matches_the_declared_return_type() {
+    for (function, codes) in [
+        (
+            "f(c: bool) -> bool { if c then { return 42 }; true }",
+            &["type.mismatch"][..],
+        ),
+        ("f(c: bool) -> bool { return 42 }", &["type.mismatch"]),
+        (
+            "f(c: bool) -> bool { if c then { return 42 } else true }",
+            &["type.mismatch"],
+        ),
+        (
+            "f(c: bool) -> bool { let x: int = if c then { return 42 } else 2; true }",
+            &["type.mismatch"],
+        ),
+        (
+            "f(c: bool) -> int { if c then { return }; 1 }",
+            &["type.mismatch"],
+        ),
+        (
+            "f(c: int) -> string { match c with | 0 -> { return 1 } | _ -> \"a\" }",
+            &["type.mismatch"],
+        ),
+        ("f<T>(v: T) -> T { return 42 }", &["type.mismatch"]),
+        (
+            "f(c: bool) -> u8 { if c then { return 300 }; 1 }",
+            &["language.literal.integer_out_of_range"],
+        ),
+        (
+            "f(c: bool) -> int { let x: u8 = if c then { return 300 } else 2; 1 }",
+            &[],
+        ),
+        (
+            "f(c: bool) -> float { if c then { return 1 } else { return 2 } }",
+            &[],
+        ),
+        ("f(c: bool) -> () { if c then { return }; () }", &[]),
+        (
+            "f<T>(v: T, c: bool) -> T { if c then { return v }; v }",
+            &[],
+        ),
+        (
+            "f(xs: &int[]) -> List<int> { if len(xs) == 0 then { return [] }; [1] }",
+            &[],
+        ),
+    ] {
+        let report = typecheck_source(&format!("fn {function}\nfn main() -> int = 0"));
+        let found = report
+            .violations
+            .iter()
+            .map(|violation| violation.code)
+            .collect::<Vec<_>>();
+        assert_eq!(found, codes, "{function}: {:?}", report.violations);
+    }
+}
+
 #[test]
 fn backward_pipe_binds_the_last_slot_with_defaults_and_forward_pipe() {
     const DECLARATIONS: &str = concat!(
@@ -211,7 +269,7 @@ fn custom_type_and_function_must_use_contracts_are_preserved() {
     );
     assert_eq!(
         report.typed_module.must_use_types,
-        vec!["Option", "Result", "Ticket"]
+        vec!["Map", "Option", "Result", "Ticket"]
     );
     assert_eq!(report.typed_module.must_use_functions, vec!["issue"]);
 }

@@ -914,6 +914,51 @@ fn timing_high() -> Result<()> {
     launch_or_stage(&binary, "timing_high", "タイミング")
 }
 
+// 立体の作例を開き、10回提示した後に閉じる。
+#[test]
+#[ignore = "GPU 描画対応の実窓が必要"]
+fn scenes() -> Result<()> {
+    let tmp = tempfile::tempdir()?;
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let packages = official_packages();
+    let draw = packages.join("reml-draw/draw.reml");
+    let scene = packages.join("reml-3d/scene3d.reml");
+    let source = include_str!("../../../../libraries/packages/reml-game/game.reml");
+    let shown = "      shown = Some(current)";
+    let start = "  var shown = unseen(initial)";
+    assert_eq!(source.matches(shown).count(), 1);
+    assert_eq!(source.matches(start).count(), 1);
+    let game = tmp.path().join("game.reml");
+    let close = "      count += 1\n      if count == 10 { try Low.request_close(win) }";
+    fs::write(
+        &game,
+        source
+            .replace(start, &format!("{start}\n  var count = 0"))
+            .replace(shown, &format!("{shown}\n{close}")),
+    )?;
+    let path = root.join("tests/examples/gui/model.gltf").canonicalize()?;
+    for name in ["triangle", "torus", "solar", "model"] {
+        let app = tmp.path().join(format!("{name}.reml"));
+        let example = fs::read_to_string(root.join(format!("tests/examples/gui/{name}.reml")))?;
+        let reads = name == "model";
+        assert_eq!(example.contains("read(\"model.gltf\")"), reads);
+        fs::write(
+            &app,
+            example.replace("read(\"model.gltf\")", &format!("read({path:?})")),
+        )?;
+        let grants: &[&str] = if reads { &["io.fs.read"] } else { &[] };
+        let libraries = [draw.clone(), scene.clone(), game.clone()];
+        let binary = build_with_grants(&app, &tmp.path().join(name), &libraries, grants)?;
+        let launch = if reads {
+            "gui@experimental,io.fs.read@stable"
+        } else {
+            "gui@experimental"
+        };
+        launch::assert_launch(&binary, name, &[(launch, 0)]);
+    }
+    Ok(())
+}
+
 #[test]
 #[ignore = "二つの実窓が必要"]
 fn typed_events() -> Result<()> {

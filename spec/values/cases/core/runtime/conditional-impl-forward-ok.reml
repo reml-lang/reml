@@ -1,0 +1,35 @@
+trait Named { fn name(self) -> string }
+impl Named for int { fn name(self) -> string = "{self}" }
+impl Named for string { fn name(self) -> string = "'{self}'" }
+
+type Pair<T> = | Pair(T, T)
+impl<T> Named for Pair<T> where T: Named {
+  fn name(self) -> string = match self with
+    | Pair(a, b) -> "({a.name()}, {b.name()})"
+}
+type Both<A, B> = | Both(A, B)
+impl<A, B> Named for Both<A, B> where A: Named, B: Named {
+  fn name(self) -> string = match self with
+    | Both(a, b) -> "[{a.name()} {b.name()}]"
+}
+
+fn show<T>(value: T) -> string where T: Named = value.name()
+
+// `T` が決まらないままの `Pair<T>` も、受け取った `T` の実装を使って渡せる。
+fn twice<T>(value: T) -> string where T: Named = show(Pair(value, value))
+fn mix<A, B>(a: A, b: B) -> string where A: Named, B: Named = show(Both(Pair(a, a), b))
+fn nest<T>(value: T) -> string where T: Named = twice(Pair(value, value))
+fn repeat<T>(count: int, value: T) -> string where T: Named =
+  if count == 0 then twice(value) else repeat(count - 1, value)
+fn later<T>(value: T) -> string where T: Named {
+  let run = || twice(value)
+  run()
+}
+
+fn main() -> int {
+  let _ = println("{twice(1)} {twice(Pair(2, 3))}")
+  let text = "a"
+  let _ = println("{mix(text, 4)} {nest(5)}")
+  let _ = println("{repeat(3, text)} {later(6)}")
+  0
+}

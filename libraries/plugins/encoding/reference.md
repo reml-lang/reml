@@ -302,12 +302,12 @@ package identity は[パッケージの識別と有効化](#パッケージの�
 汎用の型付き TOML は `reml-official-encode` の `official.encode.toml` が扱う。プロジェクトマニフェストの型と検証は [`std.encode.manifest`](../../std/encode/reference.md#1-位置付け)を参照する。
 
 ```reml
-fn decode<T: TomlDecode>(
+fn decode(
   text: string,
   options: TomlOptions = TomlOptions.strict(),
-) -> Result<T, DecodeError>
+) -> Result<Json, DecodeError>
 
-fn encode<T: TomlEncode>(value: T) -> Result<string, EncodeError>
+fn encode(value: Json) -> Result<string, EncodeError>
 ```
 
 この2 API の product は `official-package` である。core checked std registry や portable-std fallback へ登録してはならない。
@@ -315,14 +315,6 @@ fn encode<T: TomlEncode>(value: T) -> Result<string, EncodeError>
 解決済み `reml-official-encode` artifact の identity、version、checksum を検証した consumer にだけ登録する。
 
 ```reml
-trait TomlDecode {
-  fn decode_toml(value: Json) -> Result<Self, DecodeError>
-}
-
-trait TomlEncode {
-  fn encode_toml(self: Self) -> Result<Json, EncodeError>
-}
-
 type TomlOptions = {
   max_input_bytes: int,
   max_output_bytes: int,
@@ -342,9 +334,7 @@ native record ABI の物理 field 順は、他の Reml record と同じ Unicode 
 
 source 上の記述順に依存してはならない。
 
-初回の正準 adapter は、既存の owned `Json` carrier に限定する。任意の `T` を、型情報なしで erase してはならない。
-
-`Json` 以外の実装を追加できるのは、package trait artifact が coherence を満たす明示 impl を提供した場合だけである。
+読み書きする値は `Json` である。自作の型は、[`std.encode.data`](../../std/encode/reference.md#自作の型を変換する)の `from_json` と `to_json` で変換する。
 
 `TomlOptions.strict()` の値は次のとおりである。
 

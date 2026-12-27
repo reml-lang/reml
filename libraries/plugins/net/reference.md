@@ -81,11 +81,11 @@ pub type CloseCode = uint
 | 対象 | 再利用・構築・所有の条件 |
 | --- | --- |
 | `Request`、`Response`、`Client`、`HttpError`、`Url` | `std.net` の同名型と同じ carrier を使う。 |
-| `JsonDecode` | `std.encode.JsonDecode` を使う。 |
+| `Json` | `std.encode.json` の `Json` を使う。 |
 | `RequestOptions` | 利用者が構築できる readonly record。`max_body_bytes` と `max_json_depth` は、いずれも1以上でなければならない。 |
 | `BodyReader` | body bytes を単独で所有する、一意所有の opaque handle。 |
 
-既存 HTTP 型は[std.net §6](../../std/net/reference.md#6-stdnethttp)、`Url` は[std.net §5](../../std/net/reference.md#5-stdneturl)、`JsonDecode` は[std.encode §8.3](../../std/encode/reference.md#83-portable-base64--binary--csv--hex--typed-json-codec)を参照する。資源の移譲・解放は[HTTP 資源の所有と解放](#http-資源の所有と解放)、HTTP の上限と decode は[本文の上限・取消し・JSON デコード](#本文の上限取消しjson-デコード)と読み合わせる。共有型・trait の同一性は実行台帳F808、package 固有型の readonly・構築権限・所有は実行台帳F809で照合する。
+既存 HTTP 型は[std.net §6](../../std/net/reference.md#6-stdnethttp)、`Url` は[std.net §5](../../std/net/reference.md#5-stdneturl)、`Json` は[std.encode](../../std/encode/reference.md#ポータブル-codec)を参照する。資源の移譲・解放は[HTTP 資源の所有と解放](#http-資源の所有と解放)、HTTP の上限と decode は[本文の上限・取消し・JSON デコード](#本文の上限取消しjson-デコード)と読み合わせる。共有型の同一性は実行台帳F808、package 固有型の readonly・構築権限・所有は実行台帳F809で照合する。
 
 ## HTTP
 
@@ -103,7 +103,7 @@ pub fn official.net.http.body_stream(response: Response) -> BodyReader
 pub fn official.net.http.client(options: ClientOptions) -> Result<Client, HttpError>
 pub fn official.net.http.close(response: Response) -> Result<(), HttpError> !{net}
 pub fn official.net.http.get(client: Client, url: Url, options: RequestOptions) -> Result<Response, HttpError> !{net, io.async}
-pub fn official.net.http.get_json<T: JsonDecode>(client: Client, url: Url, options: RequestOptions) -> Result<T, HttpError> !{net, io.async}
+pub fn official.net.http.get_json(client: Client, url: Url, options: RequestOptions) -> Result<Json, HttpError> !{net, io.async}
 pub fn official.net.http.header(request: Request, name: HeaderName, value: string) -> Request
 pub fn official.net.http.query(request: Request, name: string, value: string) -> Request
 ```

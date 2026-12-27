@@ -7,7 +7,8 @@ use super::{
     Function, FunctionSignature, Ident, Param, Pattern, PatternKind, TokenKind, TraitItem,
     TypeAnnot, Visibility,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 /// `prop` はこの位置だけの文脈語で、ほかの場所では通常の名前として使える。

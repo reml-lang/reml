@@ -5,7 +5,8 @@ use std::{fs, path::Path, process::Command};
 #[test]
 fn parser_expectations_and_read_only_references_agree_in_mir_and_native() {
     let temporary = tempfile::tempdir().unwrap();
-    let root = temporary.path().join("fixtures");
+    // 保存領域はリンクを含むパスを拒否する。macOS の既定の一時領域 `/var` はリンクなので、先に解決する。
+    let root = temporary.path().canonicalize().unwrap().join("fixtures");
     fs::create_dir(&root).unwrap();
     let files: &[(&str, &[u8])] = &[
         ("parser.input", b"fixture input"),

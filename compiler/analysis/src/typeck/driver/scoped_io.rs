@@ -72,17 +72,7 @@ pub(super) fn check<'a>(
             functions.insert((module, function.name.as_str()), code);
             roots.push(code);
         }
-        for (params, body) in items
-            .active_patterns
-            .iter()
-            .map(|p| (&p.params, &p.body))
-            .chain(
-                items
-                    .actor_specs
-                    .iter()
-                    .map(|actor| (&actor.params, &actor.body)),
-            )
-        {
+        for (params, body) in items.active_patterns.iter().map(|p| (&p.params, &p.body)) {
             roots.push(Code {
                 module,
                 body,

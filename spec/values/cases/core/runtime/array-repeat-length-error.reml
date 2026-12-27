@@ -1,0 +1,5 @@
+fn main() -> int {
+  let count = 3
+  let values = [0; count]
+  0
+}

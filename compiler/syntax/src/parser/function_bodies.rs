@@ -1,7 +1,8 @@
 //! Builds function and method bodies from the assignment target, statement list, and body parsers.
 
 use super::{build_stmt_parser, Expr, Ident, Param, Pattern, Stmt, TokenKind, TypeAnnot};
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 
 pub(super) fn build_statement_block<'src, S>(
     stmt: S,

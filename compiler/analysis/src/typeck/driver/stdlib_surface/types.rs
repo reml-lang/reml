@@ -657,6 +657,7 @@ pub(in super::super) fn prelude_type_env() -> TypeEnv {
         static PRELUDE_TYPE_ENV: TypeEnv = {
             let mut env = TypeEnv::new();
             apply_prelude_types(&mut env);
+            super::super::operator_traits::register(&mut env);
             env
         };
     }
@@ -785,6 +786,7 @@ fn build_stdlib_trait_declarations() -> Vec<TraitDecl> {
                 span,
             })
         })
+        .chain(super::super::operator_traits::declarations())
         .collect()
 }
 

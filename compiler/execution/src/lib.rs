@@ -97,14 +97,15 @@ pub(crate) fn sanitized_frontend_diagnostics(
     fallback_code: &str,
     fallback_message: &str,
 ) -> Vec<ExecutionDiagnostic> {
-    let parsed = serde_json::from_slice::<serde_json::Value>(stdout).ok();
-    let diagnostics = parsed
-        .as_ref()
-        .and_then(|value| value.get("diagnostics"))
-        .and_then(serde_json::Value::as_array);
-    let extracted = diagnostics
-        .into_iter()
-        .flatten()
+    let (diagnostics, truncated) = match serde_json::from_slice::<serde_json::Value>(stdout) {
+        Ok(mut output) => match output.get_mut("diagnostics").map(Value::take) {
+            Some(Value::Array(diagnostics)) => (diagnostics, false),
+            _ => (Vec::new(), false),
+        },
+        Err(_) => (complete_diagnostics(stdout), true),
+    };
+    let mut extracted = diagnostics
+        .iter()
         .map(|diagnostic| {
             let code = diagnostic
                 .get("code")
@@ -218,8 +219,40 @@ pub(crate) fn sanitized_frontend_diagnostics(
             details: Default::default(),
         }]
     } else {
+        if truncated {
+            extracted.push(ExecutionDiagnostic {
+                code: "execution.frontend.diagnostics_truncated".into(),
+                message: format!(
+                    "only the first {} diagnostics are shown; run `reml check` to see all of them",
+                    extracted.len()
+                ),
+                stage: Some("frontend".into()),
+                details: Default::default(),
+            });
+        }
         extracted
     }
+}
+
+/// Reads the diagnostics that precede the cut in frontend output longer than the capture limit.
+fn complete_diagnostics(stdout: &[u8]) -> Vec<Value> {
+    const KEY: &[u8] = b"\"diagnostics\":";
+    let Some(start) = stdout.windows(KEY.len()).position(|bytes| bytes == KEY) else {
+        return Vec::new();
+    };
+    let mut rest = stdout[start + KEY.len()..].trim_ascii_start();
+    let mut separator = b'[';
+    let mut diagnostics = Vec::new();
+    while let Some(items) = rest.strip_prefix(&[separator]) {
+        let mut values = serde_json::Deserializer::from_slice(items).into_iter::<Value>();
+        let Some(Ok(diagnostic)) = values.next() else {
+            break;
+        };
+        rest = items[values.byte_offset()..].trim_ascii_start();
+        diagnostics.push(diagnostic);
+        separator = b',';
+    }
+    diagnostics
 }
 
 /// 実行結果にもフロントエンドと同じ設定値・項目別出所を記録する。
@@ -1537,6 +1570,32 @@ mod tests {
         let encoded = serde_json::to_string(&diagnostics).unwrap();
         assert!(!encoded.contains("PRIVATE_SOURCE"));
         assert!(!encoded.contains("reml-inline-secret"));
+    }
+
+    #[test]
+    fn truncated_frontend_output_keeps_the_complete_diagnostics() {
+        let output = serde_json::to_vec(&json!({
+            "command": "Check",
+            "diagnostics": [
+                {"code": "first", "message": "a, [b]"},
+                {"code": "second", "message": "c"},
+                {"code": "third", "message": "d"},
+            ],
+            "summary": {},
+        }))
+        .unwrap();
+        let cut = |marker: &str| {
+            let position = std::str::from_utf8(&output).unwrap().find(marker).unwrap();
+            sanitized_frontend_diagnostics(&output[..position], "fallback", "failed")
+                .into_iter()
+                .map(|diagnostic| diagnostic.code)
+                .collect::<Vec<_>>()
+        };
+        let truncated = "execution.frontend.diagnostics_truncated";
+        assert_eq!(cut("\"third"), ["first", "second", truncated]);
+        assert_eq!(cut("\"summary"), ["first", "second", "third", truncated]);
+        assert_eq!(cut("\"first"), ["fallback"]);
+        assert_eq!(cut("\"diagnostics"), ["fallback"]);
     }
 
     #[test]

@@ -1,4 +1,5 @@
 #include <draw/ganesh.h>
+#include <draw/scene.h>
 #include <capi/reskia_ffi.h>
 #include <GLES3/gl3.h>
 #include <stdlib.h>
@@ -10,6 +11,8 @@ struct dr_gpu {
     gp_surface *active;
     sk_surface_t framebuffer;
     dr_context *draw;
+    dr_space *space;
+    uint32_t width, height;
     bool lost;
 };
 
@@ -38,6 +41,41 @@ static gp_result checked(dr_gpu *gpu, gp_result result)
 {
     if (result == GP_LOST) dr_gpu_abandon(gpu);
     return result;
+}
+
+/* 2D の命令を先に提出し、GL を直接使った後は Ganesh に状態を読み直させる。 */
+static bool enter_space(dr_gpu *gpu)
+{
+    if (!GrDirectContext_flushAndSubmitWithResult(gpu->context, false).success) return false;
+    if (!gpu->space) gpu->space = dr_space_create(gp_lookup, gpu->device);
+    return gpu->space;
+}
+
+static bool run_space(void *data, const dr_command *command)
+{
+    dr_gpu *gpu = data;
+    if (!command->resource || !enter_space(gpu)) return false;
+    bool result = true;
+    if (command->op == DR_FORGET) dr_space_forget(gpu->space, command->resource, command->color);
+    else result = dr_space_draw(gpu->space, (dr_scene *)command->resource, gpu->width, gpu->height);
+    GrDirectContext_resetContext(gpu->context, UINT32_MAX);
+    return result;
+}
+
+bool dr_gpu_read(dr_gpu *gpu, uint32_t width, uint32_t height, uint8_t *rgba)
+{
+    if (!gpu || !gpu->active || !gpu->draw || gpu->lost || !rgba || width != gpu->width ||
+        height != gpu->height || !enter_space(gpu)) return false;
+    bool result = dr_space_read(gpu->space, width, height, rgba);
+    GrDirectContext_resetContext(gpu->context, UINT32_MAX);
+    return result;
+}
+
+void dr_gpu_forget(dr_gpu *gpu, const uint64_t *ids, uint32_t count)
+{
+    if (!gpu || gpu->lost || !gpu->space) return;
+    dr_space_forget(gpu->space, ids, count);
+    GrDirectContext_resetContext(gpu->context, UINT32_MAX);
 }
 
 gp_result dr_gpu_begin(dr_gpu *gpu, gp_surface *surface, dr_context *draw,
@@ -71,6 +109,9 @@ gp_result dr_gpu_begin(dr_gpu *gpu, gp_surface *surface, dr_context *draw,
     reskia_canvas_t *canvas = SkSurface_getCanvas(reskia_surface_borrow_from_handle(gpu->framebuffer));
     if (!dr_begin_canvas(draw, canvas, scale)) goto fail;
     gpu->draw = draw;
+    gpu->width = width;
+    gpu->height = height;
+    dr_set_space(draw, run_space, gpu);
     SkCanvas_clearColor(canvas, 0);
     return GP_OK;
 
@@ -82,7 +123,10 @@ fail:
 gp_result dr_gpu_finish(dr_gpu *gpu, bool present)
 {
     if (!gpu || !gpu->active) return GP_INVALID;
-    if (gpu->draw) dr_end(gpu->draw);
+    if (gpu->draw) {
+        dr_set_space(gpu->draw, NULL, NULL);
+        dr_end(gpu->draw);
+    }
     gpu->draw = NULL;
     gp_result status = gpu->lost ? GP_LOST : GP_OK;
     /* 中止した描画も現在の窓で提出を終え、次の窓に持ち越さない。 */
@@ -118,6 +162,8 @@ void dr_gpu_destroy(dr_gpu *gpu, gp_surface *last)
     if (gpu->active) dr_gpu_finish(gpu, false);
     if (gpu->context) {
         if (dr_gpu_drain(gpu, last) != GP_OK) dr_gpu_abandon(gpu);
+        dr_space_destroy(gpu->space, !gpu->lost);
+        if (!gpu->lost) GrDirectContext_resetContext(gpu->context, UINT32_MAX);
         Reskia_DirectContext_Release(gpu->context);
     }
     static_sk_color_space_delete(gpu->color_space);

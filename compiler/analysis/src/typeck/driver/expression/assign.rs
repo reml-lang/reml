@@ -5,7 +5,7 @@ use super::super::{
     InferState, Literal, LiteralKind, Span, Type, TypecheckViolation, TypedExprDraft,
     TypedExprKindDraft, TypedStmtDraft, TypedStmtKindDraft, ViolationNote,
 };
-use reml_contracts::stdlib::v3::{BUFFER_SET, SLOT_SET};
+use reml_contracts::stdlib::v3::{BUFFER_SET, SLOT_SET, TABLE_INSERT};
 
 pub(super) fn storage_receiver(
     receiver: &TypedExprDraft,
@@ -20,7 +20,8 @@ pub(super) fn storage_receiver(
     };
     matches!(
         accessed,
-        Type::App { constructor, arguments } if constructor.as_str() == container && arguments.len() == 1
+        Type::App { constructor, arguments } if constructor.as_str() == container
+            && arguments.len() == if matches!(container, "Map" | "Table") { 2 } else { 1 }
     )
 }
 
@@ -36,6 +37,7 @@ pub(super) fn infer_statement(
     let mut borrowed_array_is_writable = false;
     let mut matrix_row = None;
     let mut sum_place = None;
+    let mut is_map = false;
     let target_result = match &target.kind {
         ExprKind::Unary {
             operator: crate::parser::ast::UnaryOp::Deref,
@@ -76,15 +78,18 @@ pub(super) fn infer_statement(
             index,
         } => {
             let inferred = infer_expr_with_state(receiver, state);
-            if storage_receiver(&inferred, "Buffer", state) {
-                return store(
-                    span,
-                    BUFFER_SET,
-                    vec![(**receiver).clone(), (**index).clone(), value.clone()],
-                    inferred,
-                    state,
-                );
+            for (container, operation) in [("Buffer", BUFFER_SET), ("Table", TABLE_INSERT)] {
+                if storage_receiver(&inferred, container, state) {
+                    return store(
+                        span,
+                        operation,
+                        vec![(**receiver).clone(), (**index).clone(), value.clone()],
+                        inferred,
+                        state,
+                    );
+                }
             }
+            is_map = storage_receiver(&inferred, "Map", state);
             let ty = state.solver.substitution().apply(&inferred.ty);
             let ty = expand_type_aliases(&ty, state.env, state.violations);
             let array_ty = match &ty {
@@ -97,8 +102,7 @@ pub(super) fn infer_statement(
                 _ => &ty,
             };
             if let Type::FixedArray { element, length } = array_ty {
-                if matches!(element.as_ref(), Type::Builtin(builtin) if builtin.is_integer() || *builtin == BuiltinType::Float)
-                {
+                if writable_element(element) {
                     fixed_array_length = Some(*length);
                 }
             }
@@ -125,8 +129,7 @@ pub(super) fn infer_statement(
                     _ => &base_ty,
                 };
                 if let Type::FixedArray { element, length } = matrix {
-                    if matches!(element.as_ref(), Type::FixedArray { element, .. }
-                        if matches!(element.as_ref(), Type::Builtin(builtin) if builtin.is_integer()))
+                    if matches!(element.as_ref(), Type::FixedArray { element, .. } if writable_element(element))
                     {
                         matrix_row = Some((base.as_ref(), row.as_ref(), *length));
                     }
@@ -180,6 +183,12 @@ pub(super) fn infer_statement(
             violation.notes = vec![ViolationNote::plain(
                 "再代入する場合は `var` の束縛全体を置き換えてください。",
             )];
+            if is_map {
+                violation.message = "`Map` は不変なので、`[]` で書き込めません。".to_string();
+                violation.notes = vec![ViolationNote::plain(
+                    "`m = m.insert(k, v)` で新しい `Map` に置き換えるか、その場で書き換えられる `Table` を使ってください。",
+                )];
+            }
             state.violations.push(violation);
         }
         _ => {
@@ -218,6 +227,11 @@ pub(super) fn infer_statement(
         },
         dicts,
     )
+}
+
+/// 配列の中へ直接書き込める要素の型か。
+fn writable_element(ty: &Type) -> bool {
+    matches!(ty, Type::Builtin(builtin) if builtin.is_integer() || *builtin == BuiltinType::Float)
 }
 
 fn check_constant_index(index: &Expr, length: u64, state: &mut InferState<'_, '_>) {

@@ -2176,7 +2176,7 @@ mod tests {
 
     #[test]
     fn direct_native_symbols_cover_parse_apis_used_by_language_samples() {
-        assert_eq!(contract_direct_native_symbols().len(), 833);
+        assert_eq!(contract_direct_native_symbols().len(), 872);
         for path in ["std.parse.parse_f64", "std.parse.parse_i64"] {
             assert!(
                 direct_native_symbol(StdApiId::from_canonical_path(path)).is_some(),

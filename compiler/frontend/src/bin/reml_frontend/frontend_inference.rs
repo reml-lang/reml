@@ -6,8 +6,9 @@ use reml_contracts::trait_environment::{
 use reml_frontend::{
     parser::{ast::Module, path_syntax::dependency_use_declarations},
     typeck::{
-        SourceModuleInput, TraitArtifactExportError, TraitArtifactFingerprints, TypecheckConfig,
-        TypecheckDriver, TypecheckReport, TypecheckStatus, TypecheckViolation,
+        artifacts_use_embedded_modules, uses_embedded_module, SourceModuleInput,
+        TraitArtifactExportError, TraitArtifactFingerprints, TypecheckConfig, TypecheckDriver,
+        TypecheckReport, TypecheckStatus, TypecheckViolation,
     },
 };
 use sha2::{Digest, Sha256};
@@ -64,7 +65,11 @@ pub(super) fn infer_from_package_lock(
 ) -> Result<TypecheckReport, Box<dyn std::error::Error>> {
     let lock = read_resolution_lock(lock_path)?;
     let available_artifacts = read_trait_artifacts(artifact_paths)?;
-    let report = if !source.additional.is_empty() {
+    // Reml で書いた標準モジュールの型は、依存の公開面に現れるだけでも定義が要る。
+    let embedded = source.module.is_some_and(|module| {
+        uses_embedded_module(module) || artifacts_use_embedded_modules(&available_artifacts)
+    });
+    let report = if !source.additional.is_empty() || embedded {
         infer_from_source_set(source, config, Some((&lock, &available_artifacts)))
     } else {
         let module_path = package_module_path(source.module, source.input);
@@ -146,11 +151,16 @@ pub(super) fn infer_from_source_set(
     let Some(entry_module) = source.module else {
         return Ok(TypecheckReport::default());
     };
-    let entry_path = declared_module_path(
-        source.input,
-        entry_module,
-        "language.module.entry_header_missing",
-    )?;
+    // 単独のファイルは、内蔵モジュールと組にするときもモジュール名を省ける。
+    let entry_path = if source.additional.is_empty() && entry_module.header.is_none() {
+        "main".to_owned()
+    } else {
+        declared_module_path(
+            source.input,
+            entry_module,
+            "language.module.entry_header_missing",
+        )?
+    };
     let entry_path = entry_path.trim_start_matches("::").to_string();
     let modules = source_module_views(entry_module, &entry_path, source);
     let path_syntax = std::iter::once(source.entry_path_syntax)

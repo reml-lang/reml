@@ -302,19 +302,46 @@ pub extern "C" fn reml_std_collections_map_merge_export(
     merged
 }
 
+/// 更新関数へ値の複製を渡し、結果を反映した新しい `Map` を返す。入力は変更しない。
+#[export_name = "reml_std_collections_map_update"]
+pub extern "C" fn reml_std_collections_map_update_export(
+    map_ptr: *mut c_void,
+    key: *mut c_void,
+    transform: *mut c_void,
+) -> *mut c_void {
+    let mut value = 0usize;
+    let current = unsafe { reml_map_find(map_ptr, key as usize, &mut value) }.then(|| {
+        let value = value as *mut c_void;
+        unsafe { inc_ref(value) };
+        value
+    });
+    match unsafe { super::collections_table_abi::transform_option(current, transform) } {
+        Err(()) => std::ptr::null_mut(),
+        Ok(Some(value)) => unsafe {
+            let next = Map_u002Einsert(map_ptr, key as usize, value as usize);
+            dec_ref(value);
+            next
+        },
+        Ok(None) => unsafe { super::reml_map_remove(map_ptr, key as usize, std::ptr::null_mut()) },
+    }
+}
+
 #[export_name = "reml_std_collections_map_remove"]
 pub extern "C" fn reml_std_collections_map_remove_export(
     map_ptr: *mut c_void,
     key: *mut c_void,
 ) -> *mut c_void {
-    let mut removed: *mut c_void = std::ptr::null_mut();
-    let remainder = unsafe { super::reml_map_remove(map_ptr, key as usize, &mut removed) };
+    let remainder = unsafe { super::reml_map_remove(map_ptr, key as usize, std::ptr::null_mut()) };
     if remainder.is_null() {
         return std::ptr::null_mut();
     }
+    let removed = reml_std_collections_map_get_export(map_ptr, key);
     let mut fields = [removed, remainder];
     let result = unsafe { reml_tuple_from(fields.len() as i64, fields.as_mut_ptr()) };
-    unsafe { dec_ref(remainder) };
+    unsafe {
+        dec_ref(removed);
+        dec_ref(remainder);
+    }
     result
 }
 

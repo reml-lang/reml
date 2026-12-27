@@ -2,8 +2,9 @@
 use super::super::super::{
     is_value_member, lookup_qualified_type_constructor, normalize_builtin_member_alias,
     render_qualified_access, resolve_qualified_call, resolve_static_member_callee,
-    trait_method_exists, type_from_annotation, typed, Expr, ExprKind, FunctionContext, Ident, Span,
-    Type, TypeEnv, TypeKind, TypecheckViolation,
+    static_trait_function_exists, static_traits, trait_method_exists, type_from_annotation, typed,
+    BuiltinType, Expr, ExprKind, FunctionContext, Ident, Span, Type, TypeAnnot, TypeEnv, TypeKind,
+    TypecheckViolation,
 };
 use super::super::type_selection;
 pub(super) struct CallSyntax {
@@ -147,6 +148,7 @@ pub(super) fn resolve(
 
 pub(super) fn explicit_witness(
     callee: &Expr,
+    context: FunctionContext<'_>,
     env: &TypeEnv,
     violations: &mut Vec<TypecheckViolation>,
 ) -> (Option<Type>, Vec<Type>) {
@@ -156,11 +158,13 @@ pub(super) fn explicit_witness(
         ..
     } = &callee.kind
     {
-        let target = type_from_annotation(self_type, None, env, violations);
+        let target = type_from_annotation(self_type, context.type_generics, env, violations);
         let arguments = match &trait_ref.kind {
             TypeKind::App { args, .. } => args
                 .iter()
-                .filter_map(|argument| type_from_annotation(argument, None, env, violations))
+                .filter_map(|argument| {
+                    type_from_annotation(argument, context.type_generics, env, violations)
+                })
                 .collect(),
             _ => Vec::new(),
         };
@@ -168,4 +172,92 @@ pub(super) fn explicit_witness(
     } else {
         (None, Vec::new())
     }
+}
+
+/// `T.decode(value)` のように型から選んだトレイトの関数を、`via(Trait for T)::decode` と同じ形にする。
+///
+/// 型そのものが持つ項目を先に使い、レシーバーを取るメソッドは対象にしない。
+pub(super) fn static_trait_selection(
+    callee: &Expr,
+    context: FunctionContext<'_>,
+    env: &TypeEnv,
+    violations: &mut Vec<TypecheckViolation>,
+) -> Option<Expr> {
+    let (owner, item) = match &callee.kind {
+        ExprKind::TypeSelection { owner, item } => ((**owner).clone(), item),
+        ExprKind::FieldAccess { target, field, .. } if !is_value_member(callee, env) => {
+            let name = render_qualified_access(target)?;
+            let owner = TypeAnnot {
+                kind: TypeKind::Ident {
+                    name: Ident {
+                        name,
+                        span: target.span(),
+                    },
+                },
+                annotation_kind: None,
+                span: target.span(),
+            };
+            (owner, field)
+        }
+        _ => return None,
+    };
+    let bounded = |name: &str| {
+        context
+            .type_generics
+            .is_some_and(|generics| generics.contains_key(name))
+    };
+    if let (ExprKind::FieldAccess { target, .. }, TypeKind::Ident { name }) =
+        (&callee.kind, &owner.kind)
+    {
+        let names_type = bounded(&name.name)
+            || env.lookup_type_decl(&name.name).is_some()
+            || matches!(type_from_annotation(&owner, None, env, &mut Vec::new()),
+                Some(Type::Builtin(builtin)) if builtin != BuiltinType::Unknown);
+        if !names_type
+            || env.trait_identity(&name.name).is_some()
+            || resolve_static_member_callee(target, &item.name, env).is_some()
+            || render_qualified_access(callee).is_some_and(|name| env.lookup(&name).is_some())
+        {
+            return None;
+        }
+    }
+    if !static_trait_function_exists(context, &item.name, env) {
+        return None;
+    }
+    let mut ignored = Vec::new();
+    if matches!(callee.kind, ExprKind::TypeSelection { .. })
+        && type_selection::resolve(&owner, item, callee.span, env, &mut ignored).is_some()
+    {
+        return None;
+    }
+    let ty = type_from_annotation(&owner, context.type_generics, env, &mut ignored)?;
+    let mut traits = static_traits(&ty, &item.name, context, env);
+    traits.sort();
+    traits.dedup();
+    if traits.len() > 1 {
+        violations.push(TypecheckViolation::trait_method_ambiguous(
+            item.span,
+            &item.name,
+            &ty.label(),
+            traits.clone(),
+        ));
+    }
+    let name = traits.into_iter().next()?;
+    Some(Expr {
+        kind: ExprKind::WitnessSelection {
+            trait_ref: Box::new(TypeAnnot {
+                kind: TypeKind::Ident {
+                    name: Ident {
+                        name,
+                        span: item.span,
+                    },
+                },
+                annotation_kind: None,
+                span: item.span,
+            }),
+            self_type: Box::new(owner),
+            item: item.clone(),
+        },
+        span: callee.span,
+    })
 }

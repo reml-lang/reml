@@ -803,7 +803,10 @@ pub fn write_change_set_to_temp_dir(change_set: &ChangeSet) -> io::Result<PathBu
         .unwrap_or_default()
         .as_millis();
     let seq = CHANGE_SET_SEQ.fetch_add(1, Ordering::Relaxed);
-    path.push(format!("reml-config-change-set-{timestamp}-{seq}.json"));
+    let process = std::process::id();
+    path.push(format!(
+        "reml-config-change-set-{timestamp}-{process}-{seq}.json"
+    ));
     write_change_set_to_path(change_set, &path)?;
     Ok(path)
 }

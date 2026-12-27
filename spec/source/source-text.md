@@ -84,19 +84,40 @@ frontend CLI では `--lex-profile ascii` に対応します。これは字句�
 
 LLVM バックエンドでは、非 ASCII 文字を `_uXXXX` や `_uXXXXXX` の形式へ符号化した内部名を使います。ソース上の名前と、バックエンドで使う名前を区別してください。
 
-**キーワード。** 次の表は、構文で特別な役割を持つ主な語を用途別に示します。予約語と、特定の位置でだけキーワードとして解釈する語を区別します。
+**予約語。** 次の49語は予約語です。変数、関数、仮引数、レコードのフィールドなどの名前には使えません。使うと `parser.ident.reserved_keyword` などの構文エラーになります。
 
-表に掲載されているからといって、すべての位置で名前として使えないわけではありません。
-
-| 用途 | 主な語 |
+| 用途 | 予約語 |
 | --- | --- |
-| モジュール・可視性 | `module`, `use`, `as`, `pub`, `self`, `super` |
-| 宣言と定義 | `let`, `var`, `const`, `fn`, `type`, `alias`, `new`, `trait`, `impl`, `extern`, `effect`, `handler` |
-| 制御構文 | `if`, `then`, `else`, `match`, `with`, `when`, `for`, `in`, `while`, `do`, `loop`, `break`, `continue`, `return`, `try`, `defer`, `unsafe` |
-| 非同期・再帰 | `async`, `await`, `yield`, `spawn`, `join`, `rec` |
-| 効果操作 | `perform`, `handle`。旧 `do` は[効果宣言とハンドラ構文（実験段階）](../control/effects.md#b5-効果宣言とハンドラ構文実験段階)の履歴と下の差分注記を参照してください |
-| 型制約・その他 | `where`, `true`, `false` |
-| 文脈キーワード | `operation`, `pattern`, `test`, `expect`, `require` |
+| モジュール・可視性 | `module`, `use`, `as`, `pub`, `super` |
+| 宣言と定義 | `let`, `var`, `const`, `comptime`, `fn`, `type`, `alias`, `new`, `struct`, `enum`, `trait`, `impl`, `extern`, `effect`, `handler` |
+| 制御構文 | `if`, `then`, `else`, `match`, `with`, `when`, `for`, `in`, `while`, `loop`, `do`, `break`, `continue`, `return`, `defer`, `try`, `unsafe` |
+| 非同期 | `async`, `await`, `spawn`, `join`, `yield` |
+| 効果操作 | `perform`, `handle` |
+| 再帰・所有権・型制約・真偽値 | `rec`, `move`, `where`, `true`, `false` |
+
+例外として、次の位置では一部の予約語を名前に使えます。
+
+- **`.` の後ろのメンバー名:** `struct`、`use`、`new`、`then`、`match`、`spawn`、`join`。
+- **フィールド名と仮引数名:** `new`。
+
+旧 `do` による効果操作は[効果宣言とハンドラ構文（実験段階）](../control/effects.md#b5-効果宣言とハンドラ構文実験段階)の履歴と下の差分注記を参照してください。
+
+**文脈キーワード。** 次の語は、示した位置でだけ特別な意味を持ちます。それ以外の位置では名前に使えます。
+
+| 語 | 特別な意味を持つ位置 |
+| --- | --- |
+| `test` | モジュール直下のテスト宣言 |
+| `expect`, `require` | テスト本体の文頭 |
+| `keep` | `let` と `var` の直前 |
+| `operation` | `effect` 宣言とハンドラの中の操作 |
+| `pattern` | アクティブパターンの宣言 |
+| `prop` | `trait` と `impl` の中の算出プロパティ |
+| `write` | 書き込みができる借用の型 `&write T` |
+| `via` | トレイトを指定する型の射影 |
+| `self` | メソッドの受け手と、相対モジュールパスの先頭 |
+| `resume` | 呼び出しの形 `resume(value)`。ハンドラの継続を再開する |
+
+`std` と `package` はモジュールパスの先頭で起点を表します。属性の引数や `inline_asm` などの中だけで使う語は、[形式文法](../grammar/grammar.md)の各項目に示します。`int` や `string` などの型名は予約語ではありません。
 
 **主な記号。** 演算に使う記号と、区切りや構文に使う記号があります。式の結び付きは[演算子と優先順位](../values/expressions.md#d-演算子と優先順位)、生成規則は[形式文法（EBNF）](../grammar/grammar.md)を参照してください。
 
@@ -230,7 +251,18 @@ frontend は、診断のために元の綴り（raw spelling）を保持でき�
 | --- | --- |
 | 丸括弧・角括弧の中 | 式や引数の途中で改行できます |
 | 式の続きが必要な位置 | たとえば行末の `a +` には右辺が、`config.` にはメンバー名が続きます |
-| 完結した式の次の行の先頭 | `|>`、`<|`、`.` は直前の式を受け取ります |
+| 完結した式の次の行の先頭 | `|>`、`<|` と、小文字の名前や番号が続く `.` は直前の式を受け取ります |
+
+行頭の `.` に大文字で始まる名前が続く場合は、[期待型から選ぶバリアント](../grammar/grammar.md#4-式)で始まる新しい式として読みます。前の行の式には続きません。直前の式から大文字の名前を選ぶときは、`.` と名前を同じ行に置くか、式全体を括弧で囲みます。
+
+```reml
+type Shape = | Sphere(float) | Union(Shape, Shape)
+
+fn pair() -> Shape {
+  let ball = Shape.Sphere(1.0)
+  .Union(ball, ball)
+}
+```
 
 `<|` を行末に置くと、右辺の式が次の行に続きます。空行やコメントだけの行を挟めます。`;` で区切った次の行の `<|` は左辺がないため構文エラーになります。
 

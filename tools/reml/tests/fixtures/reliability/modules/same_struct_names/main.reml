@@ -1,0 +1,13 @@
+module main
+use package.traits.{Tagged, tag_of}
+use package.other.total
+// `other` にも、同じ名前で同じトレイトを実装した非公開の型がある。
+struct P { x: float, tag: float }
+impl Tagged for P { fn tag(self) -> float = self.tag }
+impl Add<P> for P { type Output = P; fn add(self, o: P) -> P = P { x: self.x + o.x, tag: 2 } }
+fn sum<T>(a: T, b: T) -> T where T: Add = a + b
+fn main() -> int {
+  let v = sum(P { x: 2, tag: 0 }, P { x: 1, tag: 0 })
+  let _ = println("{total()} {v.x} {v.tag()} {tag_of(v)}")
+  0
+}

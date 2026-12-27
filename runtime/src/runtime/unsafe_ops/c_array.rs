@@ -35,11 +35,37 @@ pub unsafe extern "C" fn reml_raw_memory_register_c_array_handle_v2(
     out_owner: *mut *mut c_void,
 ) -> *mut c_void {
     unsafe { out_owner.write(ptr::null_mut()) };
-    let Some(mut storage) =
-        (unsafe { copy_region(array, length, scalar_tag, row_length, unit, writable) })
-    else {
+    let storage = unsafe { copy_region(array, length, scalar_tag, row_length, unit, writable) };
+    unsafe { register_storage(storage, out_owner) }
+}
+
+/// Registers a temporary copy of a contiguous integer slice.
+///
+/// # Safety
+/// `data` points to `count` initialized elements of the scalar type, and `out_owner` is valid
+/// writable storage.
+#[no_mangle]
+pub unsafe extern "C" fn reml_raw_memory_register_c_slice_handle_v1(
+    data: *const u8,
+    count: u64,
+    length: u64,
+    scalar_tag: u32,
+    unit: u32,
+    out_owner: *mut *mut c_void,
+) -> *mut c_void {
+    unsafe { out_owner.write(ptr::null_mut()) };
+    let storage = unsafe { copy_slice(data, count, length, scalar_tag, unit) };
+    unsafe { register_storage(storage, out_owner) }
+}
+
+unsafe fn register_storage(
+    storage: Option<ArrayStorage>,
+    out_owner: *mut *mut c_void,
+) -> *mut c_void {
+    let Some(mut storage) = storage else {
         return ptr::null_mut();
     };
+    let writable = storage.writable;
     let mut handle = ptr::null_mut();
     let result = unsafe {
         register_raw_handle(
@@ -60,6 +86,40 @@ pub unsafe extern "C" fn reml_raw_memory_register_c_array_handle_v2(
         unsafe { (*scope).array_storage = Some(storage) };
     }
     handle
+}
+
+unsafe fn copy_slice(
+    data: *const u8,
+    count: u64,
+    length: u64,
+    scalar_tag: u32,
+    unit: u32,
+) -> Option<ArrayStorage> {
+    let scalar = CScalarType::from_ffi_descriptor_tag(u8::try_from(scalar_tag).ok()?)?;
+    let size = usize::try_from(scalar.byte_size()).ok()?;
+    let length = usize::try_from(length).ok()?;
+    let available = usize::try_from(count).ok()?.checked_mul(size)?;
+    let bytes = match unit {
+        0 => length.checked_mul(size)?,
+        1 => length,
+        _ => return None,
+    };
+    if bytes > available || (data.is_null() && bytes != 0) {
+        return None;
+    }
+    let mut words = Vec::new();
+    let count = bytes.div_ceil(size_of::<u64>()).max(1);
+    words.try_reserve_exact(count).ok()?;
+    words.resize(count, 0_u64);
+    if bytes != 0 {
+        unsafe { ptr::copy_nonoverlapping(data, words.as_mut_ptr().cast::<u8>(), bytes) };
+    }
+    Some(ArrayStorage {
+        words,
+        bytes,
+        scalar,
+        writable: false,
+    })
 }
 
 unsafe fn copy_region(
@@ -316,4 +376,39 @@ unsafe fn store_scalar(
         _ => return None,
     }
     Some(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn integer_slices_are_copied_within_their_length() {
+        let samples = [1_u16, 2, 3, 0xabcd];
+        let tag = u32::from(
+            CScalarType::from_type_token("u16")
+                .and_then(CScalarType::ffi_descriptor_tag)
+                .unwrap(),
+        );
+        let copy = |length, unit| unsafe {
+            copy_slice(
+                samples.as_ptr().cast(),
+                samples.len() as u64,
+                length,
+                tag,
+                unit,
+            )
+        };
+        let all = copy(4, 0).unwrap();
+        assert_eq!(all.bytes, 8);
+        let copied =
+            unsafe { std::slice::from_raw_parts(all.words.as_ptr().cast::<u16>(), samples.len()) };
+        assert_eq!(copied, samples);
+        assert_eq!(copy(3, 1).unwrap().bytes, 3);
+        assert_eq!(copy(0, 0).unwrap().bytes, 0);
+        assert!(copy(5, 0).is_none());
+        assert!(copy(9, 1).is_none());
+        assert!(copy(u64::MAX, 0).is_none());
+        assert!(copy(1, 2).is_none());
+    }
 }

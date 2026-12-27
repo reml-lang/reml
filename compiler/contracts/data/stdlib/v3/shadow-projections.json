@@ -3,7 +3,7 @@
   "generatedBy": "cargo xtask stdlib-contract generate",
   "families": {
     "collections": {
-      "surfaceCount": 165,
+      "surfaceCount": 171,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/collections.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/collections.rs",
@@ -33,7 +33,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/db.mk"
     },
     "encode": {
-      "surfaceCount": 119,
+      "surfaceCount": 135,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/encode.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/encode.rs",
@@ -83,7 +83,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/io.mk"
     },
     "math": {
-      "surfaceCount": 93,
+      "surfaceCount": 105,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/math.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/math.rs",
@@ -183,7 +183,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/testing-tooling.mk"
     },
     "text": {
-      "surfaceCount": 156,
+      "surfaceCount": 159,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/text.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/text.rs",

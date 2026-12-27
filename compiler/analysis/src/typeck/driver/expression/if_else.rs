@@ -55,6 +55,10 @@ pub(in crate::typeck::driver) fn infer(
                 || (is_default_numeric(&else_ty) && !is_default_numeric(&then_ty))
             {
                 coerce_numeric_literal(&mut else_result, &then_ty);
+            } else if then_ty != else_ty {
+                // 一方が整数リテラルで、もう一方の型が `float` のとき。
+                coerce_numeric_literal(&mut then_result, &else_ty);
+                coerce_numeric_literal(&mut else_result, &then_ty);
             }
             state.metrics.record_constraint("conditional");
             state.constraints.push(Constraint::equal(

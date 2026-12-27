@@ -1,0 +1,6 @@
+use std.collections.map as Map
+
+fn main() {
+  var ports: Map<string, int> = Map.empty()
+  ports["http"] = 80
+}

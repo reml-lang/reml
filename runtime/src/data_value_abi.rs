@@ -4,6 +4,7 @@ use super::{
     reml_get_type_tag, REML_TAG_FOREIGN_OWNER,
 };
 use std::ffi::c_void;
+use crate::data::json::SharedJson;
 
 const RUNTIME_JSON_MAGIC: u64 = 0x52454D4C_4A534F4E; // "REMLJSON"
 const RUNTIME_MANIFEST_MAGIC: u64 = 0x52454D4C_4D414E49; // "REMLMANI"
@@ -13,7 +14,7 @@ const RUNTIME_TIMESTAMP_MAGIC: u64 = 0x52454D4C_54494D45; // "REMLTIME"
 #[repr(C)]
 struct RuntimeJsonValue {
     magic: u64,
-    value: crate::data::json::Json,
+    value: SharedJson,
 }
 
 #[repr(C)]
@@ -67,10 +68,10 @@ extern "C" fn release_runtime_timestamp_value(payload: *mut c_void) {
     }
 }
 
-pub(super) fn runtime_json_value(value: crate::data::json::Json) -> *mut c_void {
+pub(super) fn runtime_json_value(value: impl Into<SharedJson>) -> *mut c_void {
     let payload = Box::into_raw(Box::new(RuntimeJsonValue {
         magic: RUNTIME_JSON_MAGIC,
-        value,
+        value: value.into(),
     })) as *mut c_void;
     let owner =
         unsafe { reml_foreign_owner_new(payload, release_runtime_json_value as *mut c_void) };
@@ -83,6 +84,10 @@ pub(super) fn runtime_json_value(value: crate::data::json::Json) -> *mut c_void 
 pub(super) unsafe fn runtime_json_from_value(
     value: *mut c_void,
 ) -> Option<&'static crate::data::json::Json> {
+    unsafe { runtime_shared_json(value) }.map(|value| &**value)
+}
+
+pub(super) unsafe fn runtime_shared_json(value: *mut c_void) -> Option<&'static SharedJson> {
     if value.is_null() || unsafe { reml_get_type_tag(value) } != REML_TAG_FOREIGN_OWNER {
         return None;
     }

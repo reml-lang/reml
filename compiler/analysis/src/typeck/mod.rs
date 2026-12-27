@@ -7,6 +7,8 @@
 mod capability;
 /// Public API for generating and solving constraints.
 pub mod constraint;
+/// Names shared by trait dispatch lowering and dictionary linking.
+pub mod dictionary_link;
 /// Driver for type checking and report generation.
 mod driver;
 /// Type inference environment and configuration API.
@@ -33,7 +35,7 @@ pub use constraint::iterator::{
 /// Public constraint and substitution API.
 pub use constraint::{Constraint, ConstraintSolver, ConstraintSolverError, Substitution};
 pub use driver::{
-    resolve_source_module_path, visit_typed_expr, EditorImport, EditorImportQuery,
+    artifacts_use_embedded_modules, resolve_source_module_path, uses_embedded_module, visit_typed_expr, EditorImport, EditorImportQuery,
     EditorLocalSymbols,
 };
 /// Public API for running type checks and reading reports.

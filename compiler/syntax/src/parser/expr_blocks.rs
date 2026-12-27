@@ -2,7 +2,8 @@
 
 use super::{expr_primitives::build_statement_with_separators, token_driver::has_line_break};
 use super::{range_to_span, Attribute, Expr, ExprKind, Span, Stmt, TokenKind};
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 pub(super) fn build_raw_block<'src, S>(

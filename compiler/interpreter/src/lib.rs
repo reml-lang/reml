@@ -5,6 +5,7 @@
 #![allow(clippy::approx_constant, clippy::result_large_err)]
 
 use reml_api_ids::{EffectOpId, RuntimeCallId, StdApiId, GENERATOR_FROM_THUNK, GENERATOR_YIELD};
+use reml_contracts::float_math::series::RollingAverage;
 use reml_contracts::execution::{runtime_operation, ExecutionProfileId};
 use reml_contracts::execution_graph::{
     validate_execution_graph, ExecutionGraph, ExecutionGraphBuilder, ExecutionGraphCapture,
@@ -49,6 +50,7 @@ use reml_parse_plan::{
     WhitespaceClass,
     PLAN_FORMAT_VERSION, RULE_PLAN_FORMAT_VERSION,
 };
+use reml_runtime_core::data::json::{Json, SharedJson};
 use serde::{Deserialize, Serialize};
 use serde_json::Value as JsonValue;
 use sha2::{Digest, Sha256};
@@ -360,6 +362,7 @@ pub enum MirValue {
     String(String),
     SharedString(Arc<String>),
     ByteBuffer(MirBytes),
+    Json(SharedJson),
     Utf8Decoder(Rc<RefCell<reml_text_core::utf8::IncrementalDecoder>>),
     IoHandle(Rc<MirIoHandle>),
     DirectoryRoot(Rc<MirDirectoryRoot>),
@@ -589,6 +592,7 @@ struct IterCursor {
     iter: IterValue,
     position: usize,
     take_counts: Vec<usize>,
+    averages: Vec<Option<RollingAverage>>,
 }
 
 #[derive(Debug)]
@@ -627,6 +631,8 @@ enum IterStage {
     Enumerate(Rc<Cell<u64>>),
     Take(usize),
     TakeGenerator(Rc<Cell<usize>>),
+    /// 走査を始めるときの状態。途中の状態はカーソルが持つ。
+    RollingAverage(RollingAverage),
 }
 
 /// Minimal representation of a parser handle held by the MIR engine.
@@ -2656,6 +2662,7 @@ fn mir_value_to_plan(value: MirValue) -> Result<PlanValue, PlanCallbackError> {
         | MirValue::Parser(_)
         | MirValue::ParserMethod { .. }
         | MirValue::Lexer(_)
+        | MirValue::Json(_)
         | MirValue::LexerOutput(_)
         | MirValue::Cst(_)
         | MirValue::Closure(_) => Err(PlanCallbackError {

@@ -1,7 +1,8 @@
 //! Static grammar for identifier tokens that borrows source text and span information.
 
 use super::{range_to_span, Ident, TokenKind};
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 pub(super) fn build_ident<'src>(

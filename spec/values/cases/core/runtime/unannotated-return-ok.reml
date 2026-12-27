@@ -1,0 +1,27 @@
+// 戻り値の型を省いた関数では、全ての `return` と末尾の値が同じ型になる。
+fn first_large(values: List<int>) {
+  for value in values {
+    if value > 10 { return value }
+  }
+  0
+}
+
+fn sign(value: int) {
+  if value < 0 { return -1 } else { return 1 }
+}
+
+fn report(flag: bool) {
+  if flag { return }
+  let _ = println("報告")
+}
+
+fn main() -> int {
+  let clamp = |value| {
+    if value > 9 { return 9 }
+    value
+  }
+  report(true)
+  report(false)
+  let _ = println("{first_large([3, 12, 40])} {first_large([3])} {sign(-5)} {sign(5)} {clamp(20)} {clamp(4)}")
+  0
+}

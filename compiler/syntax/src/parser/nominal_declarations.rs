@@ -5,7 +5,8 @@ use super::{
     EnumVariant, Expr, Ident, StructDecl, TokenKind, TypeAnnot, TypeRecordField, TypeTupleElement,
     VariantPayload, Visibility,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 type DeclarationName = (Ident, Vec<Ident>);

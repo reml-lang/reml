@@ -1,4 +1,4 @@
-use reml_frontend::parser::ast::{DeclKind, ExprKind};
+use reml_frontend::parser::ast::ExprKind;
 use reml_frontend::parser::ParserDriver;
 
 #[test]
@@ -40,12 +40,15 @@ fn main() = async move { await old_main() }
 }
 
 #[test]
-fn parses_module_block_macro_and_actor_spec() {
+fn accepts_actor_spec_and_macro_as_names() {
     let source = r#"
-module Sample.Core {
-  macro build(value) { value }
-  actor spec Greeter(name) { name }
-  let value = 1
+type alias Job = { actor: int, spec: int, macro: int }
+
+fn macro(spec: int) -> int { spec }
+
+fn actor(job: Job) -> int {
+  let spec = job.spec
+  job.actor + macro(spec: spec) + job.macro
 }
 "#;
     let parsed = ParserDriver::parse(source);
@@ -55,28 +58,23 @@ module Sample.Core {
         parsed.diagnostics
     );
     let module = parsed.value.expect("module");
-    let module_decl = module
-        .decls
+    let names: Vec<_> = module
+        .functions
         .iter()
-        .find_map(|decl| match &decl.kind {
-            DeclKind::Module(decl) => Some(decl),
-            _ => None,
-        })
-        .expect("module decl");
-    assert!(
-        module_decl
-            .body
-            .decls
-            .iter()
-            .any(|decl| matches!(decl.kind, DeclKind::Macro(_))),
-        "macro 宣言が見つかりません"
-    );
-    assert!(
-        module_decl
-            .body
-            .decls
-            .iter()
-            .any(|decl| matches!(decl.kind, DeclKind::ActorSpec(_))),
-        "actor spec 宣言が見つかりません"
-    );
+        .map(|func| func.name.name.as_str())
+        .collect();
+    assert_eq!(names, ["macro", "actor"]);
+}
+
+#[test]
+fn rejects_removed_macro_and_actor_spec_declarations() {
+    for source in [
+        "macro build(value) { value }\n",
+        "actor spec Greeter(name) { name }\n",
+        "module Sample.Core {\n  macro build(value) { value }\n}\n",
+        "module Sample.Core {\n  actor spec Greeter(name) { name }\n}\n",
+    ] {
+        let parsed = ParserDriver::parse(source);
+        assert!(!parsed.diagnostics.is_empty(), "accepted: {source}");
+    }
 }

@@ -87,7 +87,6 @@ fn roots(module: &TypedModule) -> impl Iterator<Item = &TypedExpr> {
         .chain(module.tests.iter().map(|item| &item.body))
         .chain(module.module_bindings.iter().map(|item| &item.value))
         .chain(module.active_patterns.iter().map(|item| &item.body))
-        .chain(module.actor_specs.iter().map(|item| &item.body))
 }
 
 fn ignores_payloads(arms: &[TypedMatchArm]) -> bool {

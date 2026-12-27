@@ -27,7 +27,9 @@ use reml_frontend::{
     output::cli::CliExitCode,
     parser::{ast::Module, path_syntax::PathSyntaxNode, ParseResult, RunConfig},
     streaming::{RuntimeBridgeSignal, StreamFlowMetrics, StreamFlowState},
-    typeck::{RuntimeCapability, TypecheckConfig, TypecheckDriver, TypecheckReport},
+    typeck::{
+        uses_embedded_module, RuntimeCapability, TypecheckConfig, TypecheckDriver, TypecheckReport,
+    },
 };
 use reml_runtime::test as runtime_test;
 use reml_runtime_core::audit::AuditEvent;
@@ -131,7 +133,10 @@ pub(super) fn select_typecheck_report(
             lock_path,
             request.artifact_paths,
         )?
-    } else if !source.additional.is_empty() {
+    } else if !source.additional.is_empty()
+        // 公開する署名は原文から既定値を写すため、内蔵モジュールを使う単独のファイルも原文と一緒に渡す。
+        || source.module.is_some_and(uses_embedded_module)
+    {
         frontend_inference::infer_from_source_set(source, request.config, None)?
     } else if source.module.is_some() {
         TypecheckDriver::infer_module(source.module, request.config)

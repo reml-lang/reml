@@ -48,7 +48,8 @@ P30の台帳は当時の移行案と論理API IDを記録している。各API�
 | --- | --- |
 | 数値の基本trait | `Numeric`, `Floating` |
 | 数学定数 | `PI`, `TAU` |
-| 基本演算・集計 | `lerp`, `mean`, `variance`, `percentile`, `median`, `mode`, `range` |
+| 基本演算・集計 | `lerp`, `floor`, `ceil`, `round`, `fract`, `mean`, `variance`, `percentile`, `median`, `mode`, `range` |
+| 三角関数・角度 | `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `sin_cos`, `radians`, `degrees` |
 | 複素数 | [`std.math.complex`](#43-複素数) |
 | 統計・系列処理 | `histogram`, `rolling_average`, `z_score`, `quantiles`, `correlation`, `linear_regression` |
 
@@ -84,7 +85,6 @@ trait Floating<T> {
 
 type OrderedFloat<T> = Floating<T>
 
-fn lerp<T: Floating>(start: T, end: T, t: T) -> T
 fn mean(iter: Iter<float>) -> Result<float, StatisticsError>
 fn variance(iter: Iter<float>) -> Result<float, StatisticsError>
 fn percentile(iter: Iter<float>, p: float) -> Option<float>
@@ -151,6 +151,11 @@ pub enum RoundingMode = NearestEven | HalfAwayFromZero | TowardZero | Floor | Ce
 pub enum DomainError = NonPositiveValue | InvalidBase | NonFinite
 
 fn abs<T: Signed>(value: T) -> T
+fn acos(value: float) -> float
+fn asin(value: float) -> float
+fn atan(value: float) -> float
+fn atan2(y: float, x: float) -> float
+fn ceil(value: float) -> float
 fn checked.add<T: Integer>(left: T, right: T) -> Result<T, ArithmeticError>
 fn checked.clamp(value: float, lower: float, upper: float) -> Result<float, ClampError>
 fn checked.div<T: Integer>(left: T, right: T) -> Result<T, ArithmeticError>
@@ -167,19 +172,26 @@ fn bits.trailing_zeros<T: Integer>(value: T) -> int
 fn convert.round_into<T: float, U: Integer>(value: T, mode: RoundingMode) -> Result<U, NumericConversionError>
 fn convert.try_into<T, U: TryFrom<T>>(value: T) -> Result<U, NumericConversionError>
 fn cos<T: float>(value: T) -> T
+fn degrees(value: float) -> float
 fn div_ceil(left: int, right: int) -> int !{panic}
 fn exp<T: float>(value: T) -> T
+fn floor(value: float) -> float
+fn fract(value: float) -> float
 fn is_finite(value: float) -> bool
+fn lerp(start: float, end: float, t: float) -> float
 fn log<T: float>(value: T, base: T) -> Result<T, DomainError>
 fn max<T: Ord>(left: T, right: T) -> T
 fn min<T: Ord>(left: T, right: T) -> T
 fn modular.mul(left: u64, right: u64, modulus: u64) -> u64 !{panic}
 fn modular.pow(base: u64, exponent: u64, modulus: u64) -> u64 !{panic}
 fn pow<T: Number>(base: T, exponent: T) -> T
+fn radians(value: float) -> float
+fn round(value: float) -> float
 fn saturating.add<T: Integer>(left: T, right: T) -> T
 fn saturating.sub<T: Integer>(left: T, right: T) -> T
 fn sign<T: Signed>(value: T) -> Ordering
 fn sin<T: float>(value: T) -> T
+fn sin_cos(angle: float) -> (float, float)
 fn sqrt<T: float>(value: T) -> Result<T, DomainError>
 fn tan<T: float>(value: T) -> T
 fn wrapping.add<T: Integer>(left: T, right: T) -> T
@@ -216,7 +228,7 @@ frontendはtrait obligationを一意に証明し、型付きMIRは具体的なso
 | `modular.mul` | 数学的な積の余りを `u64` で返す。積が `u64` の値域を超える場合も、余りを求めてから `u64` に収める |
 | `modular.pow` | `base` の `exponent` 乗の余りを `u64` で返す。指数が0の場合は `1 % modulus` を返す |
 | `abs(Int::MIN)` | wrapせず、stable arithmetic overflow diagnosticで停止する |
-| 整数`pow` | 指数は0以上かつ`u32`範囲。負指数または演算overflowはstable arithmetic diagnosticで停止する |
+| 整数`pow` | 指数は0以上かつ`u32`範囲。負指数は `negative integer exponent`、範囲を超える指数と演算overflowは `integer overflow` で `panic` する |
 | `saturating.add` / `sub` | 具体整数型の上下限で飽和する |
 | `wrapping.add` | `int` / `uint`の加算を2^64を法として行う。`int`の結果は同じ64-bit二の補数bit列として解釈する |
 
@@ -242,7 +254,20 @@ frontendはtrait obligationを一意に証明し、型付きMIRは具体的なso
 
 `convert.round_into`は非有限値を拒否し、指定したmodeで丸めた後にdestination整数範囲を検査する。`NearestEven`は厳密なhalf tieを偶数側へ、`HalfAwayFromZero`は0から離れる側へ丸める。
 
-`sin` と `cos` の引数はラジアンで指定します。どちらも `float` について公開 MIR と LLVM AOT で使えます。
+`sin`、`cos`、`tan` の引数はラジアンで指定します。いずれも `float` について公開 MIR と LLVM AOT で使えます。`exp`、`log`、`pow`、`sign`、`saturating.add`、`saturating.sub`、`wrapping.add` も、対応する型について両方で同じ結果を返します。
+
+`floor`、`ceil`、`round`、`fract`、`asin`、`acos`、`atan`、`atan2`、`sin_cos`、`radians`、`degrees`、`lerp` は `float` だけを受け取り、公開 MIR と LLVM AOT で同じ計算を使います。整数の変数や `f32` の値を渡すときは `as float` で変換します。
+
+| 操作 | 結果 |
+| --- | --- |
+| `floor` / `ceil` | 値を超えない最大の整数 / 値を下回らない最小の整数 |
+| `round` | 最も近い整数。ちょうど中間の値は0から離れる側へ丸める。`round(2.5)` は `3`、`round(-2.5)` は `-3` |
+| `fract` | `value - floor(value)`。結果は0以上1未満。`fract(-2.75)` は `0.25` |
+| `asin` / `acos` / `atan` | 角度をラジアンで返す。範囲は順に -π/2 から π/2、0 から π、-π/2 から π/2 |
+| `atan2(y, x)` | 点 `(x, y)` の偏角。引数は `y`、`x` の順。範囲は -π から π |
+| `sin_cos(angle)` | `sin(angle)` と `cos(angle)` の組。`let (s, c) = Math.sin_cos(angle)` と受け取る |
+| `radians` / `degrees` | 度からラジアンへ / ラジアンから度への変換 |
+| `lerp(start, end, t)` | `start * (1 - t) + end * t`。`start` と `end` が有限なら、`t` が0のとき `start`、1のとき `end` に等しい。`t` を0から1の範囲に制限しない |
 
 `sqrt` は `float` の平方根を検査付きで求めます。公開 MIR と LLVM AOT は同じ規則で `Result<float, DomainError>` を返します。 [球面の法線を求める例](../../../docs/examples/numerics/sphere_shading/main.reml)
 
@@ -253,6 +278,14 @@ frontendはtrait obligationを一意に証明し、型付きMIRは具体的なso
 | `cos` | NaN / InfはNaN。符号付き0は`1.0` |
 | `exp` | NaNはNaN、正の無限大は正の無限大、負の無限大は正の0。有限値のoverflowは正の無限大、underflowは正の0 |
 | `sin` / `tan` | 有限な符号付き0を保持する。NaNと正負の無限大はNaN |
+| `floor` / `ceil` / `round` | 符号付き0、正負の無限大、NaNを保持する。`ceil(-0.25)` と `round(-0.25)` は `-0.0` |
+| `fract` | 整数と符号付き0は `+0.0`。NaNと正負の無限大はNaN |
+| `asin` / `acos` | 値が-1から1の範囲外ならNaN。`asin` は符号付き0を保持する |
+| `atan` | 正負の無限大は π/2 と -π/2。符号付き0を保持し、NaNはNaN |
+| `atan2` | `atan2(0.0, 0.0)` は `0.0`、`atan2(0.0, -1.0)` は π、`atan2(-0.0, -1.0)` は -π。引数のどちらかがNaNならNaN |
+| `sin_cos` | 各要素は `sin` と `cos` の結果と同じ |
+| `radians` / `degrees` | 符号付き0、正負の無限大、NaNを保持する |
+| `lerp` | 上の式の `float` 演算に従う。`start`、`end`、`t` に無限大があると、`t` が0や1でもNaNになりうる |
 | `sqrt` | NaNは`NonFinite`。0未満は負の無限大も含め`NonPositiveValue`。正負の0は成功して符号を保持し、正の無限大も成功する |
 
 `exp`の旧説明「NaNと無限大を保持」は、負の無限大に対する結果を読み違えないよう、既存providerと回帰試験の定義へ同期した。これは、今回すべてのengineで実行確認したという意味ではない。
@@ -327,6 +360,66 @@ fn main() -> int {
   0
 }
 ```
+
+### 4.4 ベクトル・行列・四元数
+
+`std.math.linear` は、3次元のグラフィックスで使う `Vec2`、`Vec3`、`Vec4`、`Mat4`、`Quat` を定めます。宣言と本体は [Reml のソース](linear.reml)にあり、使うソースと一緒に型検査します。
+
+```reml
+use std.math.linear.{Mat4, Vec3, vec3}
+
+fn on_screen(point: Vec3, angle: float) -> Vec3 {
+  let model = Mat4.translate(vec3(0, 0, -4)) * Mat4.rotate_y(angle)
+  let lens = Mat4.perspective(fov_y: 0.8, aspect: 1.5, near: 0.1, far: 100)
+  (lens * model).transform_point(point)
+}
+```
+
+| 規約 | 内容 |
+| --- | --- |
+| 成分 | `float` |
+| 座標 | 右手系。カメラは `-z` を向く |
+| 角度 | ラジアン。軸の先から見て反時計回りが正 |
+| 積の順序 | 列ベクトルに左から掛ける。`a * b` は `b` を先に適用する |
+| 行列の並び | `rows[行][列]`。平行移動の量は4列目に入る |
+| 投影後の深度 | 手前が -1、奥が 1 |
+
+ベクトルは `vec2(x, y)`、`vec3(x, y, z)`、`vec4(x, y, z, w)` で作ります。`Vec2`、`Vec3`、`Vec4` で使える操作は次のとおりです。
+
+| 書き方 | 結果 |
+| --- | --- |
+| `a + b`、`a - b`、`-a` | 成分ごとの和、差、符号の反転 |
+| `a * 2.0`、`2.0 * a`、`a / 2.0` | 各成分と数値の積、商 |
+| `a.times(b)`、`a.min(b)`、`a.max(b)`、`a.abs` | 成分ごとの積、小さいほう、大きいほう、絶対値 |
+| `a.dot(b)`、`a.distance(b)` | 内積、2点の距離 |
+| `a.length`、`a.length_squared` | 長さ、長さの2乗 |
+| `a.normalized` | 長さを1にしたベクトル。長さが0なら0ベクトル |
+| `a.try_normalized` | 長さを1にした `Some`。長さが0なら `None` |
+| `a.lerp(end, t)` | `a` と `end` の間の点。`t` の範囲は制限しない |
+| `Vec3.zero()`、`Vec3.unit_x()` | 0ベクトル、軸の向きの単位ベクトル。`Vec4` は `zero()` だけを持つ |
+
+`a.cross(b)` は `Vec3` だけにある右手系の外積です。`a.reflect(normal)` は `Vec2` と `Vec3` で使え、`normal` には単位ベクトルを渡します。成分を選ぶときは `Vec3` の `xy`、`Vec4` の `xy` と `xyz`、成分を足すときは `with_z` と `with_w` を使います。ベクトルどうしの `*` は、内積と成分ごとの積を取り違えないように定義していません。
+
+`Mat4` は `identity()`、`translate(by)`、`scale(by)`、`rotate_x(angle)`、`rotate_y(angle)`、`rotate_z(angle)`、`rotate(axis, angle)`、`look_at(eye, target, up = vec3(0, 1, 0))`、`perspective(fov_y, aspect, near, far)`、`orthographic(left, right, bottom, top, near, far)` で作ります。`fov_y` は縦の画角です。
+
+- `m * n` は行列の積、`m * v` は `Vec4` の変換です。
+- `m.transform_point(p)` は点を変換して `w` で割ります。`m.transform_direction(d)` は平行移動を無視します。
+- `m.transposed` は転置行列、`m.determinant` は行列式です。
+- `m.inverse` は `Option<Mat4>` です。行列式が0か、逆行列を有限の値で求められないときは `None` です。
+- `look_at` の `eye` と `target` が同じ場合や、`up` が視線と平行な場合は、向きが決まらず、逆行列のない行列になります。
+
+`Quat` は回転を表します。`identity()` と `rotate(axis, angle)` で作ります。
+
+- `a * b` は、`b` の後に `a` を行う回転です。`q * v` は `Vec3` を回します。
+- `a.slerp(end, t)` は短い側を通り、一定の速さで向きを補間します。
+- `q.mat4` は同じ回転の行列、`q.conjugate` は逆の回転、`q.normalized` は長さを1にした四元数です。
+- 回転として使う四元数の長さは1にします。計算を重ねて長さがずれたら `normalized` を使います。
+
+`rotate` の `axis` の長さは問いません。長さが0なら回転しません。
+
+これらは標準の型なので、どのパッケージでも同じ型です。パッケージの公開関数の引数や戻り値、公開する型のフィールドに `Vec3` を使えば、利用側で作った `Vec3` をそのまま渡せます。`pub use std.math.linear.Vec3` で再公開しても、別の型にはなりません。依存パッケージから受け取った `Vec3` には、`std.math.linear` を `use` しなくても演算とメソッドを使えます。型の名前を書くときは `use` が必要です。
+
+三角関数と数値の比較を使うため、対応する実行エンジンは `sin`、`cos`、`acos`、`min`、`max` と同じです。使わない関数も型検査の対象になるので、`use` を書いたソースの検査は、書かない場合より時間がかかります。
 
 ## 5. 統計・データ品質サポート
 

@@ -43,6 +43,8 @@ struct dr_context {
     sk_surface_t surface;
     reskia_canvas_t *canvas;
     int saved;
+    dr_space_run space;
+    void *space_data;
 };
 
 struct dr_image {
@@ -302,10 +304,20 @@ bool dr_execute(dr_context *context, const dr_command *commands, size_t count)
         case DR_TEXT:
             if (!draw_line(context, c->fonts, c->resource, a[0], a[1], c->color, NULL, 0)) return false;
             break;
+        case DR_SCENE:
+        case DR_FORGET:
+            if (!context->space || !context->space(context->space_data, c)) return false;
+            break;
         default: return false;
         }
     }
     return true;
+}
+
+void dr_set_space(dr_context *context, dr_space_run run, void *data)
+{
+    context->space = run;
+    context->space_data = data;
 }
 
 void dr_end(dr_context *context)

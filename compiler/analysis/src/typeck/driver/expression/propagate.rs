@@ -125,6 +125,7 @@ pub(in crate::typeck::driver) fn site(
         return infer_expr_with_expected(expr, expected, state);
     }
     // 期待型によって外側の型や伝播回数を変えない。
+    expect_success(expr, expected, state);
     let result = infer_expr_with_state(expr, state);
     let ty = state.solver.substitution().apply(&result.ty);
     let ty = expand_type_aliases(&ty, state.env, state.violations);
@@ -180,8 +181,16 @@ pub(super) fn statement(
     result
 }
 
+/// `let p: P = try decode(value)` の `P` を、呼び出しの型引数を決めるために伝える。
+fn expect_success(expr: &Expr, expected: Option<&Type>, state: &mut InferState<'_, '_>) {
+    state.stats.expected_success = expected
+        .filter(|_| matches!(expr.kind, ExprKind::Call { .. }))
+        .map(|ty| (expr.span, ty.clone()));
+}
+
 pub(in crate::typeck::driver) fn infer(
     expr: &Expr,
+    expected: Option<&Type>,
     state: &mut InferState<'_, '_>,
 ) -> TypedExprDraft {
     let ExprKind::Propagate { expr: inner, mode } = &expr.kind else {
@@ -236,6 +245,7 @@ pub(in crate::typeck::driver) fn infer(
         }
         Propagation::Binding | Propagation::Explicit => {
             let before = state.violations.len();
+            expect_success(inner, expected, state);
             let result = infer_expr_with_state(inner, state);
             let hint = match &result.kind {
                 TypedExprKindDraft::FieldAccess { target, field } => {

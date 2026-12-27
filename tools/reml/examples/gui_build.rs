@@ -150,7 +150,7 @@ impl Packages {
 
 fn main() -> Result<()> {
     let mut input = env::args_os().skip(1).peekable();
-    const USAGE: &str = "使い方: gui_build [--virtual-audio] [--virtual-gui] [--capability ID] アプリ.reml 新しい出力先 [music.reml] [sound.reml] [graph.reml] [performance.reml] [processor.reml] [draw.reml] [gui.reml] [game.reml] [sound_ui.reml] [sound_view.reml]";
+    const USAGE: &str = "使い方: gui_build [--virtual-audio] [--virtual-gui] [--capability ID] アプリ.reml 新しい出力先 [music.reml] [sound.reml] [graph.reml] [performance.reml] [processor.reml] [draw.reml] [scene3d.reml] [gui.reml] [game.reml] [sound_ui.reml] [sound_view.reml]";
     if input.peek().is_some_and(|s| s == "--help") {
         println!("{USAGE}");
         return Ok(());
@@ -259,7 +259,7 @@ fn prepare_packages(
         || libraries.iter().any(|path| {
             matches!(
                 path.file_stem().and_then(|s| s.to_str()),
-                Some("events" | "gui" | "game" | "draw" | "sound_ui" | "sound_view")
+                Some("events" | "gui" | "game" | "draw" | "scene3d" | "sound_ui" | "sound_view")
             )
         });
     if gui {
@@ -288,11 +288,26 @@ fn prepare_packages(
         )?;
         packages.add(work, "Events", "reml-events", &events)?;
     }
+    let named = |name: &str| {
+        libraries
+            .iter()
+            .any(|path| path.file_stem().and_then(|s| s.to_str()) == Some(name))
+    };
+    if named("scene3d") && !named("gltf") {
+        let gltf = work.join("gltf.reml");
+        fs::write(
+            &gltf,
+            include_str!("../../../libraries/packages/reml-gltf/gltf.reml"),
+        )?;
+        packages.add(work, "Gltf", "reml-gltf", &gltf)?;
+    }
     for library in libraries {
         let (alias, name) = match library.file_stem().and_then(|s| s.to_str()) {
             Some("events") => ("Events", "reml-events"),
             Some("gui") => ("Gui", "reml-gui"),
             Some("draw") => ("Draw", "reml-draw"),
+            Some("gltf") => ("Gltf", "reml-gltf"),
+            Some("scene3d") => ("Scene3d", "reml-3d"),
             Some("game") => ("Game", "reml-game"),
             Some("sound") => ("Sound", "reml-sound"),
             Some("sound_ui") => ("SoundUi", "reml-sound-ui"),

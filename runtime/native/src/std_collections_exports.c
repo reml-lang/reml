@@ -549,13 +549,14 @@ typedef struct {
     uintptr_t split_key;
     uintptr_t split_value;
     reml_map_node_t* right;
+    bool replaced; ///< The key was already present, so the number of entries is unchanged.
 } reml_btree_insert_res_t;
 
 static reml_btree_insert_res_t reml_btree_insert(
     const reml_map_node_t* node, uintptr_t key, uintptr_t value,
     const reml_collection_key_layout_t* layout
 ) {
-    reml_btree_insert_res_t res = {NULL, false, 0, 0, NULL};
+    reml_btree_insert_res_t res = {NULL, false, 0, 0, NULL, false};
     if (node == NULL) {
         reml_map_node_t* leaf = reml_map_node_alloc(true, 1);
         inc_ref((void*)key);
@@ -571,6 +572,7 @@ static reml_btree_insert_res_t reml_btree_insert(
     if (found) {
         // Keep the stored key, as an update of an existing key always has.
         res.node = reml_btree_clone_replace_value(node, pos, value);
+        res.replaced = true;
         return res;
     }
 
@@ -640,6 +642,7 @@ static reml_btree_insert_res_t reml_btree_insert(
         reml_btree_insert(node->children[pos], key, value, layout);
     if (!child_res.split) {
         res.node = reml_btree_clone_replace_child(node, pos, child_res.node);
+        res.replaced = child_res.replaced;
         return res;
     }
 
@@ -714,12 +717,16 @@ static reml_btree_insert_res_t reml_btree_insert(
     return res;
 }
 
-/** Returns a new tree with the key bound to the value. The input tree is not consumed. */
+/**
+ * Returns a new tree with the key bound to the value. The input tree is not consumed.
+ * Adds one to `len` when the key is new.
+ */
 static reml_map_node_t* reml_map_node_insert(
     const reml_map_node_t* node, uintptr_t key, uintptr_t value,
-    const reml_collection_key_layout_t* layout
+    const reml_collection_key_layout_t* layout, int64_t* len
 ) {
     reml_btree_insert_res_t res = reml_btree_insert(node, key, value, layout);
+    *len += res.replaced ? 0 : 1;
     if (!res.split) {
         return res.node;
     }
@@ -1044,7 +1051,8 @@ reml_map_node_t* reml_map_tree_insert(
     const reml_map_node_t* root, uintptr_t key, uintptr_t value,
     const reml_collection_key_layout_t* layout
 ) {
-    return reml_map_node_insert(root, key, value, layout);
+    int64_t added = 0;
+    return reml_map_node_insert(root, key, value, layout, &added);
 }
 
 bool reml_map_tree_find(
@@ -1188,6 +1196,7 @@ REML_WEAK void* Map_u002Eempty_map(void) {
     reml_set_type_tag(map, REML_TAG_MAP);
     map->head = NULL;
     map->root = NULL;
+    map->len = 0;
     return map;
 }
 
@@ -1196,7 +1205,9 @@ REML_WEAK void* Map_u002Einsert(void* map_ptr, uintptr_t key, uintptr_t value) {
     reml_map_t* result = (reml_map_t*)Map_u002Eempty_map();
     reml_collection_key_layout_inherit(result, source);
     const reml_collection_key_layout_t* layout = reml_collection_key_layout(source);
-    result->root = reml_map_node_insert(source == NULL ? NULL : source->root, key, value, layout);
+    result->len = source == NULL ? 0 : source->len;
+    result->root = reml_map_node_insert(
+        source == NULL ? NULL : source->root, key, value, layout, &result->len);
     return result;
 }
 
@@ -1217,11 +1228,13 @@ void* reml_map_remove(void* map_ptr, uintptr_t key, void** removed_out) {
         reml_map_node_remove(source->root, key, layout, &found, &removed_value);
     if (found) {
         result->root = new_root;
+        result->len = source->len - 1;
         if (removed_out != NULL) {
             *removed_out = (void*)removed_value;
         }
     } else {
         result->root = reml_map_node_retain(source->root);
+        result->len = source->len;
     }
     return result;
 }
@@ -1303,6 +1316,10 @@ REML_WEAK void* reml_std_collections_map_insert(void* map_ptr, void* key, void* 
 
 REML_WEAK bool reml_std_collections_map_contains_key(void* map_ptr, void* key) {
     return Map_u002Econtains_key(map_ptr, (uintptr_t)key);
+}
+
+REML_WEAK int64_t reml_std_collections_map_len(void* map_ptr) {
+    return map_ptr == NULL ? 0 : ((const reml_map_t*)map_ptr)->len;
 }
 
 #if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
@@ -1530,6 +1547,38 @@ bool reml_private_table_insert(void* table_ptr, void* key_ptr, void* value_ptr, 
     table->tail = entry;
     table->len += 1;
     return true;
+}
+
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((visibility("hidden")))
+#endif
+/** 指定したキーの値の格納位置を返す。キーがなければ NULL を返し、所有権は動かさない。 */
+void** reml_private_table_find(void* table_ptr, void* key_ptr) {
+    reml_table_t* table = (reml_table_t*)table_ptr;
+    if (table == NULL || reml_get_type_tag(table) != REML_TAG_TABLE || table->bucket_count == 0) {
+        return NULL;
+    }
+    uintptr_t key = (uintptr_t)key_ptr;
+    const reml_collection_key_layout_t* layout = reml_collection_key_layout(table);
+    uint64_t hash = reml_table_key_hash(key, 0);
+    size_t idx = (size_t)hash & (table->bucket_count - 1);
+    for (reml_table_entry_t* entry = table->buckets[idx]; entry != NULL; entry = entry->hash_next) {
+        if (entry->hash == hash
+            && reml_collection_key_equals_with_layout(layout, entry->key, key)) {
+            return (void**)&entry->value;
+        }
+    }
+    return NULL;
+}
+
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((visibility("hidden")))
+#endif
+int64_t reml_private_table_len(void* table_ptr) {
+    const reml_table_t* table = (const reml_table_t*)table_ptr;
+    return table == NULL || reml_get_type_tag((void*)table) != REML_TAG_TABLE
+        ? 0
+        : (int64_t)table->len;
 }
 
 #if defined(__GNUC__) || defined(__clang__)

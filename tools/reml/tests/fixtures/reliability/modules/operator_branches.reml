@@ -1,0 +1,35 @@
+struct Point { x: float }
+
+impl Add<Point> for Point {
+  type Output = Point
+  fn add(self, other: Point) -> Point {
+    let _ = println("add {self.x} {other.x}")
+    Point { x: self.x + other.x }
+  }
+}
+
+fn merge(left: Point, right: Point) -> Point = Point { x: left.x + right.x }
+
+fn pick(flag: bool, yes: string, no: string) -> string = join_text((if flag then yes else no), "!")
+
+fn join_text(left: string, right: string) -> string = left + right
+
+fn point(x: float) -> Point {
+  let _ = println("eval {x}")
+  Point { x }
+}
+
+fn main() -> int {
+  let first = point(1.0)
+  let second = point(2.0)
+  // 分岐が選んだ変数は、呼び出しの後も使える。
+  let called = merge((if called_first(first) then first else second), second)
+  let summed = (if first.x > 1.0 then first else second) + first
+  let ordered = point(3.0) + point(4.0) + point(5.0)
+  let word = "a" + "b"
+  let picked = pick(true, word, "c")
+  let _ = println("{called.x} {summed.x} {ordered.x} {first.x} {second.x} {word} {picked}")
+  0
+}
+
+fn called_first(point: Point) -> bool = point.x < 2.0

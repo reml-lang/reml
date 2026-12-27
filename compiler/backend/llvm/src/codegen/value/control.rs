@@ -1,8 +1,8 @@
 //! Handles value expression exit markers, ownership during propagation, wrappers, and branches.
 use super::super::{
     effective_predecessor_label, emit_bool_expr, emit_managed_value_retain, emit_unit_value,
-    emit_value_expr, expr_binding_requires_managed_retain, EmittedValue, LlvmBuilder, LlvmInstr,
-    MirExpr, MirExprId,
+    emit_value_expr, expr_binding_requires_managed_retain, owned_control_flow_result, EmittedValue,
+    LlvmBuilder, LlvmInstr, MirExpr, MirExprId,
 };
 use std::collections::HashMap;
 
@@ -101,8 +101,8 @@ pub(in crate::codegen) fn if_else(
     let then_label = ssa.new_tmp("if_then");
     let else_label = ssa.new_tmp("if_else");
     let end_label = ssa.new_tmp("if_end");
-    let then_value = emit_value_expr(*then_branch, expr_map, ssa);
-    let else_value = emit_value_expr(*else_branch, expr_map, ssa);
+    let then_value = owned_control_flow_result(*then_branch, expr_map, ssa);
+    let else_value = owned_control_flow_result(*else_branch, expr_map, ssa);
     let then_predecessor = effective_predecessor_label(&then_label[1..], &then_value.instrs);
     let else_predecessor = effective_predecessor_label(&else_label[1..], &else_value.instrs);
     instrs.push(LlvmInstr::Raw(format!(

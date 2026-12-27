@@ -107,13 +107,6 @@ pub(super) fn check(
                 Cow::Owned(format!("test:{}", item.identifier)),
                 &item.body,
             )
-        }))
-        .chain(module.actor_specs.iter().map(|item| {
-            (
-                item.name.as_str(),
-                Cow::Borrowed(item.name.as_str()),
-                &item.body,
-            )
         }));
 
     for (owner, scope, body) in roots {

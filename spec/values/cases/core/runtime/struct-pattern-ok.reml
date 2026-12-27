@@ -1,0 +1,35 @@
+struct Point { x: int, y: int }
+type Boxed<T> = { value: T, at: Point }
+type alias Position = Point
+type Shape = | Dot(Point) | Nothing
+// 型と同じ名前のバリアントは、`.` を付けるとバリアントを指す。
+type Label = | Label { text: string } | Blank
+
+fn add(Point { x, y }: Point) -> int = x + y
+
+fn weight(shape: Shape) -> int = match shape with
+  | Dot(Point { x: 1, y }) -> y
+  | Dot(Point { x, .. }) -> x * 10
+  | .Nothing -> 0
+
+fn text_of(label: Label) -> string = match label with
+  | .Label { text } -> text
+  | .Blank -> "-"
+
+fn main() -> int {
+  let Point { x, .. } = Point { x: 1, y: 2 }
+  let Boxed { value, at: Point { y, .. } } = { value: "箱", at: Point { x: 5, y: 6 } }
+  let Position { x: left, y: top } = Point { x: 7, y: 8 }
+  var total = 0
+  for Point { x: a, y: b } in [Point { x: 1, y: 2 }, Point { x: 3, y: 4 }] {
+    total += a * b
+  }
+  let _ = println("{x} {value} {y} {left} {top} {total}")
+  let first = weight(Dot(Point { x: 1, y: 9 }))
+  let second = weight(Dot(Point { x: 2, y: 9 }))
+  let sum = add(Point { x: 3, y: 4 })
+  let _ = println("{first} {second} {weight(.Nothing)} {sum}")
+  let named = text_of(.Label { text: "札" })
+  let _ = println("{named} {text_of(.Blank)}")
+  0
+}

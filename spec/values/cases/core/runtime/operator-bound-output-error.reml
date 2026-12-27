@@ -1,0 +1,14 @@
+struct Vec2 { x: float, y: float }
+
+// 内積の結果は `float` なので、`Vec2: Mul` の制約を満たさない。
+impl Mul<Vec2> for Vec2 {
+  type Output = float
+  fn mul(self, other: Vec2) -> float = self.x * other.x + self.y * other.y
+}
+
+fn square<T>(value: T) -> T where T: Mul = value * value
+
+fn main() -> int {
+  let _ = square(Vec2 { x: 1.0, y: 2.0 })
+  0
+}

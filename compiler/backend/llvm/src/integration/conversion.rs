@@ -325,6 +325,7 @@ fn convert_expr_kind(kind: MirExprKindJson) -> MirExprKind {
         }
         MirExprKindJson::Tuple { elements } => MirExprKind::Tuple { elements },
         MirExprKindJson::Array { elements } => MirExprKind::Array { elements },
+        MirExprKindJson::ArrayRepeat { value, length } => MirExprKind::ArrayRepeat { value, length },
         MirExprKindJson::Record { fields, type_name, .. } => MirExprKind::Record { fields, type_name },
         MirExprKindJson::Index { target, index } => MirExprKind::Index { target, index },
         MirExprKindJson::Identifier { ident } => MirExprKind::Identifier {

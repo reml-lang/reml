@@ -1,6 +1,8 @@
 //! Rust frontend CLI (`reml_frontend`). Analyzes input files and emits JSON.
 #![allow(unexpected_cfgs)]
 
+use reml_contracts::worker_stack::run_on_compiler_stack;
+
 #[cfg(test)]
 use serde_json::json;
 #[cfg(test)]
@@ -139,33 +141,17 @@ mod plugin_error_tests;
 mod plugin_presentation;
 
 /// CLI entry point for analysis, type checking, and output.
-#[cfg(windows)]
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    const FRONTEND_STACK_BYTES: usize = 8 * 1024 * 1024;
-
-    let worker = std::thread::Builder::new()
-        .name("reml-frontend".to_string())
-        .stack_size(FRONTEND_STACK_BYTES)
-        .spawn(|| cli_entry::run_cli().map_err(|error| format!("{error:?}")))?;
-    match worker.join() {
-        Ok(Ok(())) => Ok(()),
-        // 他の OS で `main` がエラーを返した場合と同じ表示にする。文字列化して
-        // 包み直すと、エラー種別（NotFound など）が失われる。
-        Ok(Err(error)) => {
-            eprintln!("Error: {error}");
-            std::process::exit(1);
-        }
-        Err(_) => Err(std::io::Error::new(
-            std::io::ErrorKind::Other,
-            "reml frontend worker panicked",
-        )
-        .into()),
+    let result = run_on_compiler_stack("reml-frontend", || {
+        cli_entry::run_cli().map_err(|error| format!("{error:?}"))
+    })?;
+    if let Err(error) = result {
+        // `main` がエラーを返した場合と同じ表示にする。文字列化して包み直すと、
+        // エラー種別（NotFound など）が失われる。
+        eprintln!("Error: {error}");
+        std::process::exit(1);
     }
-}
-
-#[cfg(not(windows))]
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    cli_entry::run_cli()
+    Ok(())
 }
 
 #[path = "reml_frontend/source_module_input.rs"]
@@ -280,6 +266,8 @@ use lsp_settings::parse_lsp_config_value;
 #[path = "reml_frontend/cli_help.rs"]
 mod cli_help;
 
+#[path = "reml_frontend/dictionary_linking.rs"]
+mod dictionary_linking;
 #[path = "reml_frontend/mir_linking.rs"]
 mod mir_linking;
 

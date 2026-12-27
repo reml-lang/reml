@@ -1,0 +1,29 @@
+struct V { x: float, y: float }
+struct P { a: V, b: V, n: int }
+struct Big { a: P, b: P, c: V }
+type Named = { v: V, s: string }
+struct Small8 { r: u8, g: u8, b: i16, c: bool, f: f32 }
+fn show(v: V) -> string = "<{v.x},{v.y}>"
+fn mk(k: float) -> Big {
+  let v = V { x: k, y: k }
+  let p = P { a: v, b: v.{ x: 0 }, n: 3 }
+  Big { a: p, b: p.{ n: 4 }, c: v }
+}
+fn sm(s: Small8) -> Small8 = s.{ r: 255, b: -3 }
+fn main() -> int {
+  let v = V { x: 1, y: 2 }
+  let _ = println(show(v))
+  let g = mk(2.0)
+  let _ = println("{show(g.a.b)} {g.b.n} {show(g.c)} {show(g.b.a)}")
+  let n: Named = { v: v, s: "nm" }
+  let n2 = n.{ v: g.c }
+  let _ = println("{n.s} {show(n.v)} {n2.s} {show(n2.v)}")
+  let s = sm(Small8 { r: 1, g: 200, b: 5, c: true, f: 1.5 })
+  let _ = println("{s.r} {s.g} {s.b} {s.c} {s.f}")
+  let arr = [v, v, g.c, v]
+  let _ = println("{show(arr[2])} {show(arr[1])} {arr[2].x} {v == arr[1]} {v != arr[2]}")
+  let _ = println("{(1.0, v) == (1.0, v)} {Some(v) == Some(g.c)}")
+  for q in arr { let _ = print(show(q)) }
+  let _ = println("")
+  0
+}

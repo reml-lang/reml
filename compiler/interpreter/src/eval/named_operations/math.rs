@@ -1,11 +1,50 @@
 //! Portable Float operations and statistics over MIR iterators.
 use super::super::{iteration::IterVisit, *};
 use reml_analysis_model::fixed_integer_semantics::{
-    div_ceil, evaluate_in_range, evaluate_with_count, modular_mul, modular_pow, ArithmeticError,
-    FixedIntegerOperator, FixedIntegerType, IntegerCountOperation,
+    div_ceil, evaluate_in_range, evaluate_with_count, integer_pow, modular_mul, modular_pow,
+    ArithmeticError, FixedIntegerOperator, FixedIntegerType, IntegerCountOperation,
 };
-use reml_contracts::float_math::{self, ClampError, MomentsError};
+use reml_contracts::float_math::{
+    self,
+    scalar::Output,
+    series::{self, Bucket, BucketCount, HistogramCounter, LinearRegression, SeriesError},
+    ClampError, MomentsError,
+};
 use std::ops::ControlFlow;
+
+/// `float` だけを受け取る関数を、ランタイムと共有する計算で評価する。
+pub(in crate::eval) fn call_scalar(
+    machine: &mut Machine<'_>,
+    function: usize,
+    expr: &MirWireExpr,
+    name: &str,
+    args: &[MirValue],
+) -> Result<MirValue, MirDiagnostic> {
+    let floats = args
+        .iter()
+        .map(|value| match value {
+            MirValue::Float(value) => Some(*value),
+            _ => None,
+        })
+        .collect::<Option<Vec<_>>>();
+    let operation = float_math::scalar::Operation::from_path(name);
+    match operation
+        .zip(floats)
+        .and_then(|(operation, args)| operation.evaluate(&args))
+    {
+        Some(Output::Single(value)) => Ok(MirValue::Float(value)),
+        Some(Output::Pair(first, second)) => machine.allocate(MirValue::Tuple(vec![
+            MirValue::Float(first),
+            MirValue::Float(second),
+        ])),
+        None => Err(at_expr(
+            &machine.program.functions[function].wire.name,
+            expr,
+            "execution.mir.type_contract_missing",
+            format!("{name} requires float arguments"),
+        )),
+    }
+}
 
 pub(in crate::eval) fn call(
     machine: &mut Machine<'_>,
@@ -52,8 +91,68 @@ pub(in crate::eval) fn call(
         }
         ("std.math.sin", [MirValue::Float(value)]) => Ok(MirValue::Float(float_math::sin(*value))),
         ("std.math.cos", [MirValue::Float(value)]) => Ok(MirValue::Float(float_math::cos(*value))),
-        ("std.math.sqrt", [MirValue::Float(value)]) => {
-            machine.allocate(match float_math::checked_sqrt(*value) {
+        ("std.math.tan", [MirValue::Float(value)]) => Ok(MirValue::Float(float_math::tan(*value))),
+        ("std.math.exp", [MirValue::Float(value)]) => Ok(MirValue::Float(float_math::exp(*value))),
+        ("std.math.pow", [MirValue::Float(base), MirValue::Float(exponent)]) => {
+            Ok(MirValue::Float(float_math::pow(*base, *exponent)))
+        }
+        ("std.math.pow", [base, exponent]) => {
+            let signed = matches!(base, MirValue::Int(_));
+            let ty = FixedIntegerType { bits: 64, signed };
+            let (Some(base), Some(exponent)) = (integer(base), integer(exponent)) else {
+                return Err(at_expr(
+                    &machine.program.functions[function].wire.name,
+                    expr,
+                    "execution.mir.type_contract_missing",
+                    format!("{name} requires matching numeric types"),
+                ));
+            };
+            match integer_pow(ty, base, exponent) {
+                Ok(value) if signed => Ok(MirValue::Int(value)),
+                Ok(value) => Ok(MirValue::UInt(value as u128)),
+                Err(error) => Machine::value_from_flow(machine.panicked(
+                    function,
+                    expr.id,
+                    error.diagnostic_message().into(),
+                )),
+            }
+        }
+        ("std.math.sign", [value @ (MirValue::Int(_) | MirValue::Float(_))]) => {
+            let order = match value {
+                MirValue::Float(value) => value.total_cmp(&0.0),
+                MirValue::Int(value) => value.cmp(&0),
+                _ => unreachable!(),
+            };
+            Ok(ordering_value(order))
+        }
+        (
+            "std.math.saturating.add" | "std.math.saturating.sub" | "std.math.wrapping.add",
+            [MirValue::Int(left), MirValue::Int(right)],
+        ) => {
+            let (left, right) = (*left as i64, *right as i64);
+            Ok(MirValue::Int(i128::from(match name {
+                "std.math.saturating.add" => left.saturating_add(right),
+                "std.math.saturating.sub" => left.saturating_sub(right),
+                _ => left.wrapping_add(right),
+            })))
+        }
+        (
+            "std.math.saturating.add" | "std.math.saturating.sub" | "std.math.wrapping.add",
+            [MirValue::UInt(left), MirValue::UInt(right)],
+        ) => {
+            let (left, right) = (*left as u64, *right as u64);
+            Ok(MirValue::UInt(u128::from(match name {
+                "std.math.saturating.add" => left.saturating_add(right),
+                "std.math.saturating.sub" => left.saturating_sub(right),
+                _ => left.wrapping_add(right),
+            })))
+        }
+        ("std.math.sqrt" | "std.math.log", [MirValue::Float(value), base @ ..]) => {
+            let result = match base {
+                [MirValue::Float(base)] => float_math::checked_log(*value, *base),
+                _ => float_math::checked_sqrt(*value),
+            };
+            machine.allocate(match result {
                 Ok(root) => adt("Ok", vec![MirValue::Float(root)]),
                 Err(error) => adt("Err", vec![adt(error.constructor(), Vec::new())]),
             })
@@ -230,19 +329,43 @@ pub(in crate::eval) fn call(
             };
             machine.allocate(result)
         }
+        (
+            "std.math.convert.round_into",
+            [MirValue::Float(value), MirValue::Constructor { name: mode, .. }],
+        ) => {
+            let mode = float_math::RoundingMode::ALL
+                .into_iter()
+                .find(|candidate| candidate.constructor() == mir_constructor_leaf(mode));
+            let bounds = conversion_target(&expr.ty).and_then(FixedIntegerType::bounds);
+            let (Some(mode), Some((min, max))) = (mode, bounds) else {
+                return Err(at_expr(
+                    &machine.program.functions[function].wire.name,
+                    expr,
+                    "execution.mir.operation_unsupported",
+                    format!("MIR engine does not implement this conversion: {}", expr.ty),
+                ));
+            };
+            // 範囲外の値は、`i128` への変換が両端へ丸めても範囲外のまま残る。
+            let rounded = mode.round(*value) as i128;
+            let result = if !value.is_finite() {
+                adt(
+                    "Err",
+                    vec![adt("NumericConversionError::NonFinite", Vec::new())],
+                )
+            } else if !(min..=max).contains(&rounded) {
+                adt(
+                    "Err",
+                    vec![adt("NumericConversionError::OutOfRange", Vec::new())],
+                )
+            } else if min < 0 {
+                adt("Ok", vec![MirValue::Int(rounded)])
+            } else {
+                adt("Ok", vec![MirValue::UInt(rounded as u128)])
+            };
+            machine.allocate(result)
+        }
         ("std.math.convert.try_into", [value]) => {
-            use reml_mir::c_scalar::{CIntegerDataModel, CIntegerType};
-
-            let target = expr
-                .ty
-                .strip_prefix("Result<")
-                .and_then(|ty| ty.split_once(','))
-                .and_then(|(ty, _)| {
-                    FixedIntegerType::from_type_token(ty).or_else(|| {
-                        let c_type = CIntegerType::from_mir_token(ty.trim())?;
-                        Some(CIntegerDataModel::native()?.integer(c_type))
-                    })
-                });
+            let target = conversion_target(&expr.ty);
             let (Some((target, (min, max))), Some(value)) = (
                 target.and_then(|target| target.bounds().map(|bounds| (target, bounds))),
                 integer(value),
@@ -336,6 +459,91 @@ pub(in crate::eval) fn call(
                 })
             })
         }
+        ("std.math.percentile", [MirValue::Iter(iter), MirValue::Float(percentile)]) => {
+            let percentile = *percentile;
+            machine.evaluate_iter(function, expr, iter, move |machine, samples| {
+                let samples = samples
+                    .iter()
+                    .filter_map(|sample| match sample {
+                        MirValue::Float(value) => Some(*value),
+                        _ => None,
+                    })
+                    .collect();
+                let value = series::percentile(samples, percentile).map(MirValue::Float);
+                machine.allocate(mir_option(value))
+            })
+        }
+        ("std.math.rolling_average", [MirValue::Int(window), MirValue::Iter(iter)]) => {
+            let window = usize::try_from(*window).unwrap_or(0);
+            let iter = match RollingAverage::new(window) {
+                Some(average) => {
+                    let mut iter = iter.clone();
+                    iter.stages.push(IterStage::RollingAverage(average));
+                    iter
+                }
+                None => IterValue::from_values(Vec::new()),
+            };
+            machine.allocate(MirValue::Iter(iter))
+        }
+        ("std.math.linear_regression", [MirValue::Iter(iter)]) => machine.drain_iter(
+            function,
+            expr,
+            iter,
+            Ok(LinearRegression::default()),
+            |_, state, point| {
+                let result = state.and_then(|mut regression| match point {
+                    MirValue::Tuple(point) => match point.as_slice() {
+                        [MirValue::Float(x), MirValue::Float(y)] => {
+                            regression.push(*x, *y).map(|()| regression)
+                        }
+                        _ => unreachable!("型検査済みの点は2つの Float を持つ"),
+                    },
+                    _ => unreachable!("型検査済みの点はタプルである"),
+                });
+                IterVisit::Complete(Ok(if result.is_ok() {
+                    ControlFlow::Continue(result)
+                } else {
+                    ControlFlow::Break(result)
+                }))
+            },
+            |machine, output| {
+                machine.allocate(match output.and_then(|regression| regression.finish()) {
+                    Ok(model) => adt(
+                        "Ok",
+                        vec![MirValue::Record(BTreeMap::from([
+                            ("slope".into(), MirValue::Float(model.slope)),
+                            ("intercept".into(), MirValue::Float(model.intercept)),
+                            ("r_squared".into(), MirValue::Float(model.r_squared)),
+                        ]))],
+                    ),
+                    Err(error) => series_failure(&error),
+                })
+            },
+        ),
+        ("std.math.histogram", [MirValue::Iter(iter), MirValue::Array(buckets)]) => {
+            let Some(buckets) = histogram_buckets(buckets.to_vec()) else {
+                return Err(at_expr(
+                    &machine.program.functions[function].wire.name,
+                    expr,
+                    "execution.mir.type_contract_missing",
+                    format!("{name} requires HistogramBucket records"),
+                ));
+            };
+            machine.evaluate_iter(function, expr, iter, move |machine, samples| {
+                let states = HistogramCounter::new(buckets).and_then(|mut counter| {
+                    for sample in samples {
+                        if let MirValue::Float(value) = sample {
+                            counter.push(value)?;
+                        }
+                    }
+                    counter.finish()
+                });
+                machine.allocate(match states {
+                    Ok(states) => histogram_states(states),
+                    Err(error) => histogram_failure(&error),
+                })
+            })
+        }
         _ => Err(at_expr(
             &machine.program.functions[function].wire.name,
             expr,
@@ -343,6 +551,88 @@ pub(in crate::eval) fn call(
             format!("{name} argument mismatch"),
         )),
     }
+}
+
+/// `Result<U, ...>` の `U` を、固定幅の整数として読む。
+fn conversion_target(result: &str) -> Option<FixedIntegerType> {
+    use reml_mir::c_scalar::{CIntegerDataModel, CIntegerType};
+
+    let (ty, _) = result.strip_prefix("Result<")?.split_once(',')?;
+    FixedIntegerType::from_type_token(ty).or_else(|| {
+        let c_type = CIntegerType::from_mir_token(ty.trim())?;
+        Some(CIntegerDataModel::native()?.integer(c_type))
+    })
+}
+
+fn series_failure(error: &SeriesError) -> MirValue {
+    statistics_failure(error.kind.constructor(), &error.message)
+}
+
+fn histogram_buckets(buckets: Vec<MirValue>) -> Option<Vec<Bucket>> {
+    buckets
+        .into_iter()
+        .map(|bucket| {
+            let MirValue::Record(fields) = bucket else {
+                return None;
+            };
+            match (fields.get("label"), fields.get("min"), fields.get("max")) {
+                (
+                    Some(MirValue::String(label)),
+                    Some(MirValue::Float(min)),
+                    Some(MirValue::Float(max)),
+                ) => Some(Bucket {
+                    label: label.to_string(),
+                    min: *min,
+                    max: *max,
+                }),
+                _ => None,
+            }
+        })
+        .collect()
+}
+
+fn histogram_states(states: Vec<BucketCount>) -> MirValue {
+    let states = states
+        .into_iter()
+        .map(|BucketCount { bucket, count, sum }| {
+            let bucket = MirValue::Record(BTreeMap::from([
+                ("label".into(), MirValue::String(bucket.label.into())),
+                ("min".into(), MirValue::Float(bucket.min)),
+                ("max".into(), MirValue::Float(bucket.max)),
+            ]));
+            MirValue::Record(BTreeMap::from([
+                ("bucket".into(), bucket),
+                ("count".into(), MirValue::UInt(count.into())),
+                ("sum".into(), mir_option(sum.map(MirValue::Float))),
+            ]))
+        })
+        .collect();
+    adt("Ok", vec![MirValue::Array(states)])
+}
+
+fn histogram_failure(error: &SeriesError) -> MirValue {
+    let details = error.diagnostic();
+    let map = |entries: serde_json::Map<String, serde_json::Value>| {
+        MirValue::Map(
+            entries
+                .into_iter()
+                .map(|(key, value)| (MirValue::String(key.into()), mir_json_from_serde(value)))
+                .collect(),
+        )
+    };
+    let mut diagnostic = mir_diagnostic_from_string(details.message);
+    if let MirValue::Record(fields) = &mut diagnostic {
+        let code = MirValue::String(details.code.into());
+        fields.insert("code".into(), mir_some(code.clone()));
+        fields.insert("codes".into(), MirValue::Array(vec![code]));
+        fields.insert(
+            "domain".into(),
+            mir_some(adt("DiagnosticDomain::Runtime", Vec::new())),
+        );
+        fields.insert("extensions".into(), map(details.extensions));
+        fields.insert("audit_metadata".into(), map(details.audit_metadata));
+    }
+    adt("Err", vec![diagnostic])
 }
 
 fn statistics_failure(kind: &str, message: &str) -> MirValue {

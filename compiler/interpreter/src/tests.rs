@@ -316,6 +316,36 @@ fn mir_supported_std_operations_exist_in_the_canonical_manifest() {
     }
 }
 
+/// `std.math` の契約が公開 MIR で使えるとする関数は、評価器にも登録されている。
+#[test]
+fn math_functions_that_claim_mir_support_are_implemented() {
+    use reml_contracts::stdlib::v3::{math_values_catalog_contract, ExecutionRouteV3};
+    use reml_contracts::stdlib::{Availability, Engine};
+
+    let missing = math_values_catalog_contract()
+        .execution
+        .into_iter()
+        .filter(|entry| !matches!(entry.route, ExecutionRouteV3::FrontendOnly))
+        .filter(|entry| {
+            entry.availability.engines.iter().any(|row| {
+                row.engine == Engine::PublicMir
+                    && row.availability.status == Availability::Supported
+            })
+        })
+        .map(|entry| {
+            entry
+                .surface_key
+                .as_str()
+                .trim_start_matches("value:")
+                .to_owned()
+        })
+        .filter(|path| {
+            mir_std_operation_availability(path) == MirStdOperationAvailability::Unsupported
+        })
+        .collect::<std::collections::BTreeSet<_>>();
+    assert!(missing.is_empty(), "評価器にない公開操作: {missing:?}");
+}
+
 #[test]
 fn rtdtih_selected_routes_match_mir_implementations() {
     use reml_contracts::stdlib_route_coverage::{coverage, RouteAvailability};
@@ -441,26 +471,14 @@ fn url_parse_and_build_use_ascii_authority_hosts() {
 
 #[test]
 fn rndpech_json_stringify_preserves_escaping_and_key_order() {
-    let value = adt(
-        "@Json.Object",
-        vec![MirValue::Map(vec![
-            (
-                MirValue::String("z".into()),
-                adt("@Json.Number", vec![MirValue::Int(2)]),
-            ),
-            (
-                MirValue::String("a".into()),
-                adt("@Json.String", vec![MirValue::String("line\n\"q\"".into())]),
-            ),
-        ])],
-    );
-    let rendered = mir_json_option_to_serde(&adt("Some", vec![value]))
-        .unwrap()
-        .to_string();
-    assert_eq!(rendered, r#"{"a":"line\n\"q\"","z":2}"#);
+    let value = mir_json_from_serde(serde_json::json!({"z": 2, "a": "line\n\"q\""}));
     assert_eq!(
-        mir_json_option_to_serde(&adt("None", Vec::new())).unwrap(),
-        JsonValue::Null
+        crate::eval::named_operations::json::stringify(&adt("Some", vec![value])).unwrap(),
+        r#"{"a":"line\n\"q\"","z":2}"#
+    );
+    assert_eq!(
+        crate::eval::named_operations::json::stringify(&adt("None", Vec::new())).unwrap(),
+        "null"
     );
 }
 
@@ -520,11 +538,11 @@ fn p30_027_assert_eq_returns_an_owned_diagnostic() {
         Some(&MirValue::Map(vec![
             (
                 MirValue::String("actual".into()),
-                adt("@Json.String", vec![MirValue::String("7".into())]),
+                mir_json_string("7"),
             ),
             (
                 MirValue::String("expected".into()),
-                adt("@Json.String", vec![MirValue::String("8".into())]),
+                mir_json_string("8"),
             ),
         ]))
     );

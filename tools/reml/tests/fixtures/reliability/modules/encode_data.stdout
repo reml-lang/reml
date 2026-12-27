@@ -1,0 +1,13 @@
+{"count":3,"extra":{"k":[1,null,2.5]},"name":"n","named":{"a":{"x":1.0,"y":2.0}},"shapes":[{"at":{"x":1.0,"y":2.0},"kind":"dot"},{"kind":"line","points":[{"x":1.0,"y":2.0}]},{"kind":"nothing"}],"visible":true}
+{"count":3,"extra":{"k":[1,null,2.5]},"name":"n","named":{"a":{"x":1.0,"y":2.0}},"shapes":[{"at":{"x":1.0,"y":2.0},"kind":"dot"},{"kind":"line","points":[{"x":1.0,"y":2.0}]},{"kind":"nothing"}],"visible":true}
+{"count":3,"extra":{"k":[1,null,2.5]},"name":"n","named":{"a":{"x":1.0,"y":2.0}},"note":"hello","shapes":[{"at":{"x":1.0,"y":2.0},"kind":"dot"},{"kind":"line","points":[{"x":1.0,"y":2.0}]},{"kind":"nothing"}],"visible":true}
+std.encode.data.mismatch $.note: expected string, found int
+std.encode.data.mismatch $.shapes[0].points[1].y: expected float, found bool
+std.encode.data.mismatch $.shapes[0]: expected shape, found table
+std.encode.json.invalid_input EOF while parsing an object at line 1 column 1
+std.encode.data.unsupported $: a non-finite number has no JSON form
+[1,null]
+std.encode.data.unsupported $: a time has no JSON form
+"text"
+[]
+$: expected int, found float

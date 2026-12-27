@@ -1,0 +1,10 @@
+module shapes
+use std.math.linear as L
+use std.math.linear.{Vec3, Quat}
+pub struct Ball { center: Vec3, radius: float }
+impl Ball {
+  pub prop far: float = self.center.length + self.radius
+  pub fn moved(self, by: Vec3) -> Ball = self.{ center: self.center + by }
+}
+pub fn area_of(b: Ball) -> float = b.radius * b.center.dot(b.center)
+pub fn spin(v: Vec3) -> Vec3 = L.Quat.rotate(axis: L.Vec3.unit_y(), angle: 1) * v

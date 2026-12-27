@@ -20,6 +20,7 @@ pub(super) enum Command {
         scale: f32,
         rgba: Vec<u8>,
     },
+    Scene(scene::Scene),
 }
 
 pub(super) fn append(owner: Value, command: Command) -> Result<(), GuiError> {
@@ -164,7 +165,7 @@ impl Assets {
                     self.images.push(id);
                     images.push(id);
                 }
-                Command::Fill(_) => (),
+                Command::Fill(_) | Command::Scene(_) => (),
             }
         }
         Ok(Prepared {
@@ -198,6 +199,7 @@ impl Prepared<'_> {
         for cmd in self.commands {
             match cmd {
                 Command::Fill(f) => c.fill(f.x, f.y, f.width, f.height, f.argb),
+                Command::Scene(scene) => scene.draw(c)?,
                 Command::Text {
                     x, baseline, argb, ..
                 } => c.text(
@@ -224,7 +226,10 @@ impl Prepared<'_> {
 pub(super) fn execute(window: &Window, commands: &[Command]) -> Result<Option<()>, GuiError> {
     let mut resources = Assets::default();
     let result = (|| {
-        let scene = if commands.iter().any(|c| !matches!(c, Command::Fill(_))) {
+        let scene = if commands
+            .iter()
+            .any(|c| matches!(c, Command::Text { .. } | Command::Image { .. }))
+        {
             window.with_resources(|r| resources.prepare(r, commands))?
         } else {
             Prepared {

@@ -7,7 +7,8 @@ use super::token_driver::delimiter_insertion_span;
 use super::SyntaxRecoveryLimits;
 use crate::diagnostic::FrontendDiagnostic;
 use crate::token::{Token, TokenKind};
-use chumsky::{error::Simple, stream::Stream, Parser};
+use crate::parser::parse_error::Simple;
+use chumsky::{stream::Stream, Parser};
 use std::ops::Range;
 
 pub(super) struct GrammarResult {

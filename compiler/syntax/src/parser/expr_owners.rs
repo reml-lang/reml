@@ -1,7 +1,8 @@
 //! 型やトレイトの実装を明示した項目選択を解析する。
 
 use super::{range_to_span, CutParserExt, Expr, ExprKind, Ident, TokenKind, TypeAnnot};
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 pub(super) fn build_type_owner_selection<'src, T, I>(

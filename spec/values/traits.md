@@ -45,7 +45,19 @@ fn render<T>(value: T) -> string where T: Show {
 
 **トレイト実装の検査。** 現行の意味規則では、具体型に対する実装・型引数を持つ実装・条件付き実装について、参照するtraitの存在と型引数の個数を検査します。必要なmethodと既定実装の集合、余分・重複したmethod、型置換後の引数・戻り値・効果・method自身の型引数も検査対象です。
 
+借用した値 `&T` からも、`T` に実装したトレイトのメソッドを呼べます。`&self` のメソッドの中や、`prop` の既定の本体の中でも同じです。`self` を値で受け取るメソッドを `&T` から呼べるのは、`T` が変更できない共有可能な型の場合です。 [適合例](cases/core/runtime/trait-borrowed-receiver-ok.reml)
+
+制約に使うトレイトの実装は、関数を定義する時点ではなくてもかまいません。呼び出しで実装が見つからなければ `typeclass.obligation.missing` になります。 [適合例](cases/core/runtime/trait-without-impl-ok.reml) · [呼び出す例](cases/core/runtime/trait-without-impl-error.reml)
+
 trait宣言の `where` は各implの暗黙の要件となります。既定methodはimplの対象型・型引数で置換して合成します。
+
+既定の本体と引数の既定式の名前は、トレイトを宣言した場所で決まります。呼び出す側や実装する側に同じ名前があっても、混ざりません。 [適合例](cases/core/runtime/trait-default-names-ok.reml)
+
+**`Self` の項目。** トレイトの既定の本体と `impl` の本体では、実装する型の関数を `Self.unit()`、関連定数を `Self.SIDES` と書けます。関連定数は `SIDES` とも書けます。どちらも、その実装の値です。本体の中の型注釈にも `Self` を使えます。 [適合例](cases/core/runtime/trait-self-item-ok.reml)
+
+- `self` を受け取るメソッドでは、引数の既定式にも `Self.unit()` を書けます。`self` を受け取らない関数の既定式では、実装する型が決まらないので `typeclass.default.self_unavailable` になります。 [拒否する例](cases/core/runtime/trait-self-default-error.reml)
+- 引数の既定式では、関連定数を使えません。`typeclass.default.const_unavailable` になります。 [拒否する例](cases/core/runtime/trait-const-default-error.reml)
+- 関連定数を型パラメータから `via(Shape for T)::SIDES` と読むことはできません。
 
 空のmarker implと、具体的な期待戻り値型によって一意に選べるreceiverなしのtrait関数も、この契約に含みます。
 
@@ -71,7 +83,7 @@ impl Counter {
 
 以前ここにあった `impl Vec<T>` はこの所有条件の例にならないため、同一moduleのnominal型へ置き換えました。
 
-依存packageの型への固有implの公開実行も、この保証には含めません。
+固有implを書けるのは、型を定義したpackageの中だけです。依存packageの型に公開された固有メソッドは、[利用側から呼べます](#inherent-members-across-packages)。
 
 関連関数・関連定数・関連型と上位トレイトは[関連項目と上位トレイト](#b21-関連itemとsupertrait)で定めます。
 
@@ -119,7 +131,7 @@ traitのidentityは宣言元package・module・宣言に基づき、import alias
 
 foreign primitive等への固有implは所有規則で拒否します。
 
-未承認のrecord identity、依存パッケージの型への固有impl、GAT、trait object/dynamic dispatch、JIT実行は上の保証に含めません。
+未承認のrecord identity、GAT、trait object/dynamic dispatch、JIT実行は上の保証に含めません。
 
 **関連型の正準表記。** D013に従い、関連型は`via(TraitRef for Type)::Item`、関連constは`via(TraitRef for Type)::CONST`で選択します。
 
@@ -168,6 +180,16 @@ fn main() -> int {
 `Self`とtrait引数を固定する場合は`via(TraitRef for Type)::method(...)`を使います。receiverなしの関数も、witnessを一意に証明できなければ曖昧性として拒否します。
 
 `value.method(...)`は、宣言のreceiver metadataと解決済みwitnessが揃う場合に、第一引数をreceiverとして渡す糖衣構文です。traitのreceiver糖衣は受理を維持しますが、公式generatorは明示呼出しを生成します。
+
+<a id="型を指定した呼び出し"></a>
+
+**型を指定した呼び出し。** レシーバーを取らない関数は、型の名前に続けて `Type.method(...)` と呼べます。複合型は `type(List<int>).method(...)` と書きます。汎用関数の中では、制約のある型パラメータも `T.method(...)` と指定できます。呼び出し側が渡した実装を使います。
+
+- 型に同じ名前の固有項目があれば、そちらを選びます。
+- 同じ名前の関数を持つトレイトが複数ある場合は `typeclass.method.ambiguous` で拒否します。`via(TraitRef for Type)::method(...)` でトレイトを指定します。
+- 戻り値にだけ現れる型引数は、結果を受け取る側の型から決まります。`let user: User = try make(1)` では、`try` が取り出す値の型を使います。どちらからも決まらなければ、曖昧性として拒否します。
+
+[適合例](cases/core/runtime/trait-static-call-ok.reml) · [拒否する例](cases/core/runtime/trait-static-call-ambiguous-error.reml)
 
 返り値の型にも次のメソッドがあり、各呼出しを一意に解決できれば`value.method_a().method_b()`と連鎖できます。
 
@@ -226,6 +248,12 @@ fn main() -> int = read_score(40) + read_score(true)
 
 未証明の自由型変数を残した要求、missing、ambiguous、同じgoalのcycle、型構造が成長し続ける要求、資源上限超過を成功へ昇格させてはなりません。安定した診断を出し、実行artifactを公開しません。
 
+`impl<T> Named for Pair<T> where T: Named` のような条件付きの実装も、具体的な型の値なら `where T: Named` の関数へ渡せます。汎用関数の中では、型が決まらないままの `Pair<T>` も別の制約付きの関数へ渡せます。受け取った `T` の実装から `Pair<T>` の実装を組み立てます。 [適合例](cases/core/runtime/conditional-impl-ok.reml) · [汎用関数の中で渡す例](cases/core/runtime/conditional-impl-forward-ok.reml)
+
+自分を呼ぶたびに `T` を `Pair<T>` に変える関数のように、必要な実装が限りなく増えるプログラムは、実行コードを作るときに `language.trait.dictionary_recursion` で拒否します。
+
+`where` に書いたトレイトは、宣言した時点で名前を解決します。関数を呼び出していなくても、存在しないトレイトは `typeclass.trait.unknown` で拒否します。関数、トレイトのメソッド、`impl` のどの `where` でも同じです。 [適合例](cases/core/runtime/where-unknown-trait-error.reml)
+
 **辞書と関数値。** 選んだ操作を渡す辞書は、Typed/MIRの関数parameterと呼出しargumentへ対応します。
 
 canonical proofとobligation slotの対応を保持します。可視implが一件だけでも、generic関数をそのimplへ固定してhidden dictionary ABIを取り除いてはなりません。
@@ -255,7 +283,7 @@ canonical proofとobligation slotの対応を保持します。可視implが一�
 
 schema version、定義package/module、宣言identityを保持し、表示用のimpl名や旧ABI aliasを解決keyへ逆利用しません。
 
-- 型aliasは展開して比較します。別名だけで同じ型への重複implを作ることはできません。
+- 型aliasは展開して比較します。別名だけで同じ型への重複implを作ることはできません。レコード型に付けた別名は例外で、同じ形でもそれぞれに実装を付けられます。注釈のないレコードは、同じ形の別名が1つなら、その実装を使います。複数あるときは、注釈で選びます。
 - newtypeは、宣言元を含む別の型identityを持つため、基底型とは別のimplを持てます。
 - 同じtrait名と`Self`でも、明示trait型引数が異なれば別の要求です。単に「一つの型に同名traitは一つ」としては判定しません。
 
@@ -289,9 +317,28 @@ D002の所有条件は、対象が現在のpackageで定義したnominal型/newt
 
 aliasをtargetに書く形、primitive、structural型、foreign targetは`typeclass.inherent.owner_not_local`で拒否し、実行artifactを公開しません。
 
-現行の実行保証は型を宣言したモジュール内で定義した、具体型に対する固有 `impl`です。
+現行の実行保証は、型を宣言したモジュール内で定義した固有 `impl` です。対象は具体型と、`impl<T> Tray<T>` のような汎用型です。汎用型の関数は、`Tray.wrap(3)` のように型引数を書かずに呼べます。型引数は、引数と、結果の使われ方から決まります。`type(Tray<int>).get(tray)` のように書いて選ぶこともできます。`impl Tray<int>` と `impl Tray<string>` のように、同じ名前の関数を持つ実装が複数あるときは、書かなければ `typeclass.inherent.method_ambiguous` になります。 [適合例](cases/core/runtime/generic-static-call-ok.reml)
 
-同じパッケージ内の別モジュールから固有メソッドを参照する際の名前解決と、実装の所有検査の対応は F76 で照合します。依存パッケージで定義された型は、上記の所有条件を満たしません。 実行台帳のF76
+同じパッケージ内の別モジュールからは、公開した固有メソッドと `prop` を `value.item`、レシーバーを取らない関数を `Type.item(...)` または `Alias.Type.item(...)` で参照できます。既定値も省略でき、既定式は定義したモジュールで評価するので、非公開の関数や定数を使っていてもかまいません。効果は定義したモジュールで求めたものを使います。[`std.math.linear`](../../libraries/std/math/reference.md#44-ベクトル行列四元数) の型も同じ規則に従い、依存パッケージの公開面を通して受け取った値にも使えます。
+
+<a id="inherent-members-across-packages"></a>
+
+依存パッケージで定義した公開型の、公開した固有メソッド、`prop`、レシーバーを取らない関数も、同じ書き方で使えます。
+
+- 受け取った値の `value.item` は、型の名前を `use` しなくても解決します。`Type.item(...)` と書くには、型の名前が見えている必要があります。
+- 引数名の指定と既定値の省略もできます。既定式は定義したパッケージで評価するので、非公開の関数や定数を使っていてもかまいません。
+- 所有権、効果、`where` の制約は、定義したパッケージで求めたものを利用側で検査します。
+- 非公開の項目は利用側から使えません。非公開型の項目は公開面に含めません。
+- トレイトの `impl` が書かずに受け継いだ既定メソッドも、その実装を持つ依存パッケージの型から呼べます。
+
+**依存パッケージのトレイトの実装。** 依存パッケージの公開トレイトを自分の型に実装し、その値を依存パッケージの制約付きの関数へ渡せます。
+
+- 依存パッケージの関数がさらに別の制約付きの関数を呼ぶ場合や、複数のパッケージが同じトレイトを使う場合も、同じ実装が選ばれます。演算子のトレイトの実装も渡せます。
+- 既定の本体を持つメソッドは、実装に書かなければ宣言したパッケージの本体を使います。本体が非公開の関数を使っていてもかまいません。
+- 条件付きの実装でも、既定の本体を持つメソッドを省略できます。
+- 既定の本体が使う関連定数は、宣言したパッケージの値ではなく、それぞれの実装の値です。
+
+実装の所有検査の対応は F76 で照合します。依存パッケージで定義された型は、上記の所有条件を満たしません。 実行台帳のF76
 
 **解決の結果と辞書。** 型変数が残る`where`要求は、定義側で無理に確定せず呼出し側へ持ち上げます。
 
@@ -330,6 +377,8 @@ traitのimpl headと関連項目の意味判定は、構造化された情報に
 型制約を持つ公開関数とその既定式については、実行コードが受け取るトレイト辞書の順序と、定義元が収録した実装に対応する判別値も記録します。呼出し側は型検査で選んだ実装に対応する値を渡します。実行コードへ渡せる辞書がない場合は `typeclass.dictionary.unavailable` を報告します。
 
 複数ファイルのパッケージでは、各トレイトの宣言元と各実装の定義モジュールを記録します。関数・値・型・公開トレイトを `pub use` で再公開した場合は、再公開名を元の定義パッケージとモジュールに結び付けます。公開関数の署名にあるトレイト名は、その関数の定義元で解決した宣言を指します。依存先にある同名のトレイトやニュータイプ、ADTは、定義が異なれば別のものとして扱います。型別名は定義元の文脈で解決します。
+
+`std.math.linear` の型は標準の型です。公開関数や公開型に使っても、配布する型宣言と実装には含めず、標準の定義への参照として記録します。利用側は同じ標準の型へ解決するため、異なるパッケージの間でも型は一致します。
 
 標準APIを再公開した場合は、単一・複数ファイルのいずれでも、公開名に対応する `definition_package_id` に予約済みの起点 `builtin` を記録します。成果物の検証では `std` の起点を確認し、公開カタログにある項目は種類も照合します。利用側は依存ロックで再公開元のパッケージを解決し、参照先と種類をコンパイラの公開登録表で確認します。標準APIのAPI ID、型、効果は元の定義から引き継ぎます。
 
@@ -437,15 +486,15 @@ nested projectionやfuel上限、package境界をすべて今回再検証した�
 
 | 演算子 | 対応トレイト | 呼び出されるメソッド |
 | :---: | :--- | :--- |
-| `+` | `Add<A, B, R>` | `add(a, b) -> R` |
-| `-` | `Sub<A, B, R>` | `sub(a, b) -> R` |
-| `*` | `Mul<A, B, R>` | `mul(a, b) -> R` |
-| `/` | `Div<A, B, R>` | `div(a, b) -> R` |
-| `%` | `Rem<A, B, R>` | `rem(a, b) -> R` |
+| `+` | `Add<Rhs>` | `add(self, other: Rhs) -> Output` |
+| `-` | `Sub<Rhs>` | `sub(self, other: Rhs) -> Output` |
+| `*` | `Mul<Rhs>` | `mul(self, other: Rhs) -> Output` |
+| `/` | `Div<Rhs>` | `div(self, other: Rhs) -> Output` |
+| `%` | `Rem<Rhs>` | `rem(self, other: Rhs) -> Output` |
 | `**` | `Pow<A, B, R>` | 現行の処理系は組み込みのべき乗として型を検査する。対応型は [数値演算とキャスト（型変換）の挙動](values-and-types.md#a6-数値演算とキャスト型変換の挙動) に従う |
 | `&`、`\|`、`^`、`~` | 組み込み | 固定幅整数のビット AND・OR・XOR・反転 |
 | `<<`、`>>` | 組み込み | 左シフト・右シフト |
-| `-` (単項) | `Neg<A, R>` | `neg(a) -> R` (正負反転) |
+| `-` (単項) | `Neg` | `neg(self) -> Output` (正負反転) |
 | `!` | `Not<A, R>` | `not(a) -> R` (`bool` の論理否定) |
 | `==` | `Eq<A, B>` | `eq(a, b) -> bool` (`!=` はこの結果の否定) |
 | `<` | `Lt<A, B>` | `lt(a, b) -> bool` |
@@ -453,17 +502,91 @@ nested projectionやfuel上限、package境界をすべて今回再検証した�
 | `>` | `Gt<A, B>` | `gt(a, b) -> bool` |
 | `>=` | `Ge<A, B>` | `ge(a, b) -> bool` |
 
-`A` / `B` / `R`は順にoperandと結果の型パラメータです。比較の結果は`bool`です。
+算術のトレイトでは、実装する型が左辺、`Rhs` が右辺、関連型 `Output` が結果の型です。ほかの行の `A` / `B` / `R` は、順に被演算子と結果の型を表します。比較の結果は `bool` です。
+
+<a name="user_operators"></a>
+
+### 利用者の型の算術演算子
+
+`+`、`-`、`*`、`/`、`%` と単項の `-` は、利用者の型にも使えます。対応するトレイトを実装してください。
+
+```reml
+struct Vec2 { x: float, y: float }
+
+impl Add<Vec2> for Vec2 {
+  type Output = Vec2
+  fn add(self, other: Vec2) -> Vec2 = Vec2 { x: self.x + other.x, y: self.y + other.y }
+}
+
+impl Mul<float> for Vec2 {
+  type Output = Vec2
+  fn mul(self, other: float) -> Vec2 = Vec2 { x: self.x * other, y: self.y * other }
+}
+
+impl Mul<Vec2> for float {
+  type Output = Vec2
+  fn mul(self, other: Vec2) -> Vec2 = other * self
+}
+
+fn main() -> int {
+  var at = Vec2 { x: 1.0, y: 2.0 }
+  at += 0.5 * Vec2 { x: 4.0, y: 6.0 }
+  let _ = println("{at.x} {at.y}")
+  0
+}
+```
+
+- 標準のトレイトの宣言は `trait Add<Rhs> { type Output; fn add(self, other: Rhs) -> Output }` です。`Neg` は `trait Neg { type Output; fn neg(self) -> Output }` です。`use` は要りません。
+- 実装は両辺の型の組で選びます。左辺が同じ型でも、右辺の型が違えば別の実装を書けます。`a * b` の実装から `b * a` は作りません。
+- 両辺を記述順に一度ずつ評価してから、選んだメソッドを呼び出します。複合代入 `a += b` は `a = a + b` と同じ実装を使います。
+- 数値リテラルは、実装が受け取る数値型に合わせます。書いたままの型に合う実装があれば、それを優先します。なければ、`v * 2` の `2` のような整数リテラルを `float` として渡せます。
+- `Immutable` と `Shareable` を満たす値を借用した被演算子は、参照先の値として渡します。
+- ラムダの引数などで片方の型が決まっていない場合、合う実装が一つならそれを使います。複数なら `typeclass.impl.ambiguous` になるので、`fn(引数: 型) = 式` の形で引数の型を書いてください。両方の型が決まっていない場合は、関数の本体を調べ終えた時点の型で実装を選びます。
+- 合う実装がなければ `type.mismatch` になります。診断には、使える組み合わせと、書くべき `impl` の見出しを示します。
+- 組み込みの型どうしの演算は変わりません。実装を書ける範囲は[所有の規則](decisions/trait-implementation.md)に従うため、`impl Add<int> for int` は `typeclass.impl.orphan` になります。
+- 自分で `Add` という名前のトレイトを宣言したモジュールでは、標準のトレイトを `std.prelude.Add` と書きます。
+
+[適合例](cases/core/runtime/operator-impl-ok.reml)
 
 標準の `std.math.complex.Complex` どうしの `+`、`-`、`*` は、それぞれ `std.math.complex.add`、`sub`、`mul` を呼び出します。両辺を記述順に一度ずつ評価します。除算の失敗は `std.math.complex.checked_div` の `Result` で扱います。 [複素数の契約](../../libraries/std/math/reference.md#43-複素数)
 
 同じ型の値を比較する `std.testing.assert_equal` は、`==` に選ばれる `Eq.eq` を使います。比較の回数、型制約、不一致時の表示は[標準アサーションの仕様](../../libraries/std/testing/reference.md#3-assertion-api)を参照してください。
 
+組み込みの対応も実装もない型に `+`、`-`、`*`、`/`、`%` を使うと `type.mismatch` になります。`<`、`<=`、`>`、`>=` を、組み込みの対応がない型に使った場合も同じです。たとえば `bool` どうしの `<` が該当します。順序の演算子は、利用者が実装したトレイトを呼び出しません。 [適合例](cases/core/runtime/operator-operand-error.reml)
+
+<a name="generic_operators"></a>
+
+### 型パラメータの演算
+
+型パラメータの値に算術演算子を使うには、`where` に演算子のトレイトを書きます。
+
+```reml
+fn sum<T>(a: T, b: T) -> T where T: Add = a + b
+
+fn lerp<T>(from: T, to: T, at: float) -> T where T: Add, T: Mul<float> =
+  from * (1.0 - at) + to * at
+
+fn main() -> int {
+  let _ = println("{sum(1, 2)} {lerp(1.0, 3.0, 0.25)}")
+  0
+}
+```
+
+- `T: Add` は `T + T` を、`T: Mul<float>` は `T * float` を使えることを表します。`T: Neg` は単項の `-` です。型引数を省いたときの右辺は `T` です。
+- 演算子の制約は、対象が型パラメータなら、結果が左辺と同じ型になることも求めます。`T: Add` があれば、`a + b` の型は `T` です。結果が別の型になる実装は制約を満たしません。たとえば、内積として `float` を返す `impl Mul<Vec2> for Vec2` は、`Vec2: Mul` の制約を満たさず、`type.mismatch` になります。 [適合例](cases/core/runtime/operator-bound-output-error.reml)
+- 組み込みの整数型、`float`、`f32` は、`Add`、`Sub`、`Mul`、`Div`、`Rem` の制約を満たします。`Neg` は、符号付きの整数型と小数型が満たします。`string` は `Add` だけを満たします。計算の結果は、その型の値に演算子を直接使った場合と同じです。
+- 標準の `Complex` は、`Add`、`Sub`、`Mul` の制約を満たします。割り算と剰余の演算子はなく、`Complex: Mul<float>` のような `float` との演算の制約も満たしません。
+- 制約のない型パラメータの演算は `type.mismatch` です。診断に、書くべき制約を示します。 [適合例](cases/core/runtime/operator-bound-missing-error.reml)
+- 左辺の型が決まっていて、型パラメータが右辺だけに現れる演算には、`where float: Mul<T>` と書きます。`2.0 * value` の型は `T` です。このように対象が具体的な型で、引数が型パラメータの制約では、結果が引数と同じ型になることを求めます。 [適合例](cases/core/runtime/operator-bound-right-ok.reml) · [実装がない場合](cases/core/runtime/operator-bound-right-error.reml)
+- トレイトの実装のメソッドの中では、実装の `where` に書いた演算子の制約も使えます。 [適合例](cases/core/runtime/conditional-impl-ok.reml)
+
+[適合例](cases/core/runtime/operator-bound-ok.reml)
+
 通常の整数演算の型制約・overflow・castは[数値型identityとlayout型](values-and-types.md#a11-数値型identityとlayout型)/[数値演算とキャスト（型変換）の挙動](values-and-types.md#a6-数値演算とキャスト型変換の挙動)、評価順と短絡は[演算子と優先順位](expressions.md#d-演算子と優先順位)を参照してください。
 
 `&&` と `||` の短絡評価、`|>` と `<|` による呼び出しは、コンパイラが特別に処理する構文です。それぞれの評価順と評価回数は構文の規則に従います。
 
-演算子は表にある正準のトレイト項目に対応します。たとえば `+` が使う項目は、利用者のスコープに同じ名前の `Add` を定義しても変わりません。利用者の実装と演算子の接続範囲、未対応オペランドの検査は、実行台帳の F74 を参照してください。
+演算子は表にある正準のトレイト項目に対応します。たとえば `+` が使う項目は、利用者のスコープに同じ名前の `Add` を定義しても変わりません。
 
 <a name="b12-mvpでトレイトが提供される主な型"></a>
 
@@ -483,9 +606,9 @@ MVPで列挙する主な型と対応は次のとおりです。これは全型�
 
 > **型検査と実行の範囲。** 選定した整数/Floatの四則、Boolの比較/論理否定、Strの連結/等価比較、UIntの加算は静的0・補助MIR42でした。
 >
-> ただし、これは表の全トレイトの辞書dispatchを検証した結果ではありません。Floatの`%`は静的0でも補助MIRで失敗し、`!1`は型不一致でした。
+> ただし、これは表の全トレイトの辞書dispatchを検証した結果ではありません。`!1`は型不一致でした。
 >
-> 浮動小数点の剰余は F74、単項負号は F73 を参照してください。
+> 浮動小数点の剰余は[数値演算とキャスト（型変換）の挙動](values-and-types.md#a6-数値演算とキャスト型変換の挙動)、単項負号は F73 を参照してください。
 >
 > MVPの表、正準型identity、現行の実行保証を同じ意味で使いません。
 

@@ -1,10 +1,12 @@
 //! Borrowed UTF-8 validation, byte-to-integer conversion, and native builder mutable borrow ABI.
+use crate::native_value_codec::{bytes_len, read_bytes};
 use crate::text_unicode_error_abi::p50_text_unicode_error_result;
 use crate::{
     net_box_string, net_bytes_from_value, ok_result, reml_get_type_tag, reml_result_ok_payload,
     reml_unbox_i64, runtime_box_string, runtime_collect_ptr_list, runtime_string_from_abi,
     runtime_string_to_abi, REML_TAG_INT,
 };
+use reml_contracts::value_reads::{self, BinaryNumber, Number};
 use std::ffi::c_void;
 
 unsafe extern "C" {
@@ -407,4 +409,88 @@ mod text_bytes_boundary_tests {
             0
         );
     }
+}
+
+unsafe extern "C" {
+    fn reml_option_some(value: *mut c_void) -> *mut c_void;
+    fn reml_panic_raise(message: *const u8, length: i64);
+}
+
+unsafe fn byte_at(bytes: *mut c_void, index: i64) -> Option<i64> {
+    let index = usize::try_from(index).ok()?;
+    unsafe { read_bytes(bytes, |byte| byte(index)) }.map(i64::from)
+}
+
+#[export_name = "reml_std_text_bytes_len_v1"]
+pub unsafe extern "C" fn text_bytes_len(bytes: *mut c_void) -> i64 {
+    unsafe { bytes_len(bytes) }
+}
+
+#[export_name = "reml_std_text_bytes_get_v1"]
+pub unsafe extern "C" fn text_bytes_get(bytes: *mut c_void, index: i64) -> *mut c_void {
+    unsafe {
+        byte_at(bytes, index).map_or(std::ptr::null_mut(), |byte| {
+            reml_option_some(crate::reml_box_i64(byte))
+        })
+    }
+}
+
+#[export_name = "reml_std_text_bytes_at_v1"]
+pub unsafe extern "C" fn text_bytes_at(bytes: *mut c_void, index: i64) -> i64 {
+    unsafe { byte_at(bytes, index) }.unwrap_or_else(|| {
+        let message = value_reads::BYTES_AT_PANIC;
+        reml_panic_raise(message.as_ptr(), message.len() as i64);
+        0
+    })
+}
+
+/// `endian` の `Big` は 0、`Little` は 1。1バイトの値では使わない。
+unsafe fn binary_number(
+    number: BinaryNumber,
+    bytes: *mut c_void,
+    at: i64,
+    endian: *mut c_void,
+) -> *mut c_void {
+    unsafe {
+        let little = !endian.is_null() && crate::reml_is_ctor_tag(endian, 1);
+        let value = read_bytes(bytes, |byte| number.read(at, little, byte));
+        value.map_or(std::ptr::null_mut(), |value| {
+            reml_option_some(match value {
+                Number::Int(value) => crate::reml_box_i64(value),
+                Number::UInt(value) => crate::reml_box_u64(value),
+                Number::Float(value) => crate::reml_box_float(value),
+            })
+        })
+    }
+}
+
+#[export_name = "reml_std_encode_binary_read_i8_v1"]
+pub unsafe extern "C" fn binary_read_i8(bytes: *mut c_void, at: i64) -> *mut c_void {
+    unsafe { binary_number(BinaryNumber::I8, bytes, at, std::ptr::null_mut()) }
+}
+
+macro_rules! binary_numbers {
+    ($($symbol:literal $name:ident => $number:ident;)+) => {
+        $(
+            #[export_name = $symbol]
+            pub unsafe extern "C" fn $name(
+                bytes: *mut c_void,
+                at: i64,
+                endian: *mut c_void,
+            ) -> *mut c_void {
+                unsafe { binary_number(BinaryNumber::$number, bytes, at, endian) }
+            }
+        )+
+    };
+}
+
+binary_numbers! {
+    "reml_std_encode_binary_read_u16_v1" binary_read_u16 => U16;
+    "reml_std_encode_binary_read_i16_v1" binary_read_i16 => I16;
+    "reml_std_encode_binary_read_u32_v1" binary_read_u32 => U32;
+    "reml_std_encode_binary_read_i32_v1" binary_read_i32 => I32;
+    "reml_std_encode_binary_read_u64_v1" binary_read_u64 => U64;
+    "reml_std_encode_binary_read_i64_v1" binary_read_i64 => I64;
+    "reml_std_encode_binary_read_f32_v1" binary_read_f32 => F32;
+    "reml_std_encode_binary_read_f64_v1" binary_read_f64 => F64;
 }

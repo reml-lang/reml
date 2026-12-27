@@ -7,6 +7,7 @@
 
 #include "../include/reml_runtime.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <assert.h>
 #include <string.h>
 
@@ -146,6 +147,73 @@ void test_multiple_allocations(void) {
 /**
  * Main function.
  */
+/** Fills the block with a value derived from its index, or checks it. */
+static void* stamped(size_t index) {
+    size_t size = 8 + index % 14 * 8;
+    unsigned char* ptr = mem_alloc(size);
+    assert(ptr != NULL);
+    memset(ptr, (int)(index % 251), size);
+    return ptr;
+}
+
+static void check_and_free(void* block, size_t index) {
+    size_t size = 8 + index % 14 * 8;
+    unsigned char* ptr = block;
+    assert(ptr[0] == index % 251 && ptr[size - 1] == index % 251);
+    mem_free(ptr);
+}
+
+/**
+ * Test 7: Reusing scattered slots while most blocks stay alive.
+ *
+ * Exhausted chunks leave the search list and must return after any later free.
+ */
+void test_scattered_reuse(void) {
+    TEST_BEGIN("Scattered reuse among live blocks");
+    enum { BLOCKS = 200000 };
+    void** blocks = malloc(BLOCKS * sizeof(void*));
+    assert(blocks != NULL);
+    for (size_t i = 0; i < BLOCKS; ++i) blocks[i] = stamped(i);
+    for (size_t round = 0; round < 4; ++round) {
+        for (size_t i = round; i < BLOCKS; i += 97) check_and_free(blocks[i], i);
+        for (size_t i = round; i < BLOCKS; i += 97) blocks[i] = stamped(i);
+    }
+    for (size_t i = 0; i < BLOCKS; ++i) check_and_free(blocks[i], i);
+    free(blocks);
+    TEST_END();
+}
+
+#ifndef REML_PLATFORM_WINDOWS
+#include <pthread.h>
+
+enum { SHARED_BLOCKS = 20000 };
+
+static void* free_from_other_thread(void* data) {
+    void** blocks = data;
+    for (size_t i = 0; i < SHARED_BLOCKS; i += 3) check_and_free(blocks[i], i);
+    return NULL;
+}
+
+/**
+ * Test 8: Reusing blocks that another thread returned to exhausted chunks.
+ */
+void test_remote_free(void) {
+    TEST_BEGIN("Blocks returned by another thread");
+    void** blocks = malloc(SHARED_BLOCKS * sizeof(void*));
+    assert(blocks != NULL);
+    for (size_t i = 0; i < SHARED_BLOCKS; ++i) blocks[i] = stamped(i);
+    for (int round = 0; round < 3; ++round) {
+        pthread_t thread;
+        assert(pthread_create(&thread, NULL, free_from_other_thread, blocks) == 0);
+        assert(pthread_join(thread, NULL) == 0);
+        for (size_t i = 0; i < SHARED_BLOCKS; i += 3) blocks[i] = stamped(i);
+    }
+    for (size_t i = 0; i < SHARED_BLOCKS; ++i) check_and_free(blocks[i], i);
+    free(blocks);
+    TEST_END();
+}
+#endif
+
 int main(void) {
     printf("==================================================\n");
     printf("Memory Allocator Test Suite\n");
@@ -157,6 +225,10 @@ int main(void) {
     test_large_allocation();
     test_type_tag();
     test_multiple_allocations();
+    test_scattered_reuse();
+#ifndef REML_PLATFORM_WINDOWS
+    test_remote_free();
+#endif
 
     printf("\n==================================================\n");
     printf("Test Results: %d/%d passed\n", passed, test_count);

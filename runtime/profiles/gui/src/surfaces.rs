@@ -19,6 +19,14 @@ fn error(cause: FrameError) -> GuiError {
         FrameError::InvalidSize | FrameError::InvalidText => {
             (GuiErrorKind::InvalidOptions, "profile.gui.invalid_options")
         }
+        FrameError::InvalidScene => return crate::profile_gui::space::Invalid.into(),
+        FrameError::GpuRequired => {
+            return GuiError::new(
+                GuiErrorKind::Unavailable,
+                "profile.gui.gpu_required",
+                "立体の描画には GPU が必要です。",
+            )
+        }
         FrameError::Allocation => (GuiErrorKind::LimitExceeded, "profile.gui.allocation"),
         FrameError::Cancelled => (GuiErrorKind::ProviderFailure, "profile.gui.cancelled"),
         _ => (GuiErrorKind::ProviderFailure, "profile.gui.drawing"),

@@ -4,7 +4,8 @@ use super::{
     delimited_with_cut, parse_string_literal_value, range_to_span, CutParserExt, Expr, Ident,
     Literal, LiteralKind, RecordField, Span, TokenKind,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 fn build_test_parser_keyword<'src, I>(

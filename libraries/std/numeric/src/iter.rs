@@ -2,8 +2,9 @@
 //!
 //! Supports moving averages and z-scores over `Iter<f64>`.
 
-use std::collections::VecDeque;
 use std::mem;
+
+use reml_contracts::float_math::series::RollingAverage;
 
 use crate::numeric::effects;
 use crate::prelude::iter::Iter;
@@ -34,11 +35,10 @@ use crate::prelude::iter::Iter;
 ///
 /// See also: [`Iter::scan`], [`crate::numeric::mean`]
 pub fn rolling_average(window: usize, values: Iter<f64>) -> Iter<f64> {
-    if window == 0 {
+    let Some(state) = RollingAverage::new(window) else {
         return Iter::empty();
-    }
+    };
     effects::record_mem_copy(window.saturating_mul(mem::size_of::<f64>()));
-    let state = RollingWindowState::new(window);
     values.scan(state, move |state, value| state.push(value))
 }
 
@@ -75,48 +75,5 @@ pub fn z_score(value: f64, mean: f64, stddev: f64) -> Option<f64> {
         Some(score)
     } else {
         None
-    }
-}
-
-/// Internal state for a moving average.
-#[derive(Clone, Debug)]
-struct RollingWindowState {
-    /// Window size used for the mean.
-    window: usize,
-    /// Current sum.
-    sum: f64,
-    /// Ring buffer of recent values.
-    values: VecDeque<f64>,
-}
-
-impl RollingWindowState {
-    /// Initializes the state for a window of the given size.
-    fn new(window: usize) -> Self {
-        Self {
-            window,
-            sum: 0.0,
-            values: VecDeque::with_capacity(window),
-        }
-    }
-
-    /// Adds a value and returns the average when enough values are available.
-    fn push(&mut self, value: f64) -> Option<f64> {
-        if !value.is_finite() {
-            self.values.clear();
-            self.sum = f64::NAN;
-            return Some(f64::NAN);
-        }
-        self.values.push_back(value);
-        self.sum += value;
-        if self.values.len() > self.window {
-            if let Some(removed) = self.values.pop_front() {
-                self.sum -= removed;
-            }
-        }
-        if self.values.len() == self.window {
-            Some(self.sum / self.window as f64)
-        } else {
-            None
-        }
     }
 }

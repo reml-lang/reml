@@ -1,0 +1,25 @@
+trait Shape {
+  fn area(self) -> int
+  fn sides(&self) -> int
+  prop doubled: int = self.area() * 2
+  fn summary(&self) -> int = self.doubled + self.area() + self.sides()
+}
+
+struct Square { side: int }
+
+impl Shape for Square {
+  fn area(self) -> int = self.side * self.side
+  fn sides(&self) -> int = 4
+}
+
+fn describe(shape: &Square) -> int = shape.area() + shape.sides()
+
+impl Square {
+  fn described(&self) -> int = describe(self)
+}
+
+fn main() -> int {
+  let square = Square { side: 3 }
+  let _ = println("{square.doubled} {square.summary()} {square.described()}")
+  0
+}

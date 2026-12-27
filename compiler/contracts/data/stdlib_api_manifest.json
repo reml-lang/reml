@@ -2,10 +2,10 @@
   "schemaVersion": "reml.std-api-manifest/1",
   "source": "compiler/contracts/src/stdlib/v3::authored_contract",
   "counts": {
-    "values": 1125,
-    "types": 572,
+    "values": 1164,
+    "types": 570,
     "constructors": 585,
-    "total": 2282
+    "total": 2319
   },
   "entries": [
     {
@@ -5473,12 +5473,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "JsonDecode",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "JsonDecodeOptions",
       "ownerNamespace": "std.encode",
       "runtimeOwner": "language.prelude"
@@ -5486,12 +5480,6 @@
     {
       "category": "type",
       "sourcePath": "JsonDecoder",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "JsonEncode",
       "ownerNamespace": "std.encode",
       "runtimeOwner": "language.prelude"
     },
@@ -8047,6 +8035,12 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.collections.map.len",
+      "ownerNamespace": "std.collections.map",
+      "runtimeOwner": "std.collections.map"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.collections.map.merge",
       "ownerNamespace": "std.collections.map",
       "runtimeOwner": "std.collections.map"
@@ -8060,6 +8054,12 @@
     {
       "category": "value",
       "sourcePath": "std.collections.map.to_list",
+      "ownerNamespace": "std.collections.map",
+      "runtimeOwner": "std.collections.map"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.collections.map.update",
       "ownerNamespace": "std.collections.map",
       "runtimeOwner": "std.collections.map"
     },
@@ -8215,7 +8215,19 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.collections.table.contains_key",
+      "ownerNamespace": "std.collections.table",
+      "runtimeOwner": "std.collections.table"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.collections.table.freeze",
+      "ownerNamespace": "std.collections.table",
+      "runtimeOwner": "std.collections.table"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.collections.table.get",
       "ownerNamespace": "std.collections.table",
       "runtimeOwner": "std.collections.table"
     },
@@ -8228,6 +8240,12 @@
     {
       "category": "value",
       "sourcePath": "std.collections.table.iter",
+      "ownerNamespace": "std.collections.table",
+      "runtimeOwner": "std.collections.table"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.collections.table.len",
       "ownerNamespace": "std.collections.table",
       "runtimeOwner": "std.collections.table"
     },
@@ -8258,6 +8276,12 @@
     {
       "category": "value",
       "sourcePath": "std.collections.table.share",
+      "ownerNamespace": "std.collections.table",
+      "runtimeOwner": "std.collections.table"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.collections.table.update",
       "ownerNamespace": "std.collections.table",
       "runtimeOwner": "std.collections.table"
     },
@@ -9001,6 +9025,60 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.encode.binary.read_f32",
+      "ownerNamespace": "std.encode.binary",
+      "runtimeOwner": "std.encode.binary"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.encode.binary.read_f64",
+      "ownerNamespace": "std.encode.binary",
+      "runtimeOwner": "std.encode.binary"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.encode.binary.read_i16",
+      "ownerNamespace": "std.encode.binary",
+      "runtimeOwner": "std.encode.binary"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.encode.binary.read_i32",
+      "ownerNamespace": "std.encode.binary",
+      "runtimeOwner": "std.encode.binary"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.encode.binary.read_i64",
+      "ownerNamespace": "std.encode.binary",
+      "runtimeOwner": "std.encode.binary"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.encode.binary.read_i8",
+      "ownerNamespace": "std.encode.binary",
+      "runtimeOwner": "std.encode.binary"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.encode.binary.read_u16",
+      "ownerNamespace": "std.encode.binary",
+      "runtimeOwner": "std.encode.binary"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.encode.binary.read_u32",
+      "ownerNamespace": "std.encode.binary",
+      "runtimeOwner": "std.encode.binary"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.encode.binary.read_u64",
+      "ownerNamespace": "std.encode.binary",
+      "runtimeOwner": "std.encode.binary"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.encode.binary.write",
       "ownerNamespace": "std.encode.binary",
       "runtimeOwner": "std.encode.binary"
@@ -9049,6 +9127,30 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.encode.json.as_bool",
+      "ownerNamespace": "std.encode.json",
+      "runtimeOwner": "std.encode.json"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.encode.json.as_float",
+      "ownerNamespace": "std.encode.json",
+      "runtimeOwner": "std.encode.json"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.encode.json.as_int",
+      "ownerNamespace": "std.encode.json",
+      "runtimeOwner": "std.encode.json"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.encode.json.as_string",
+      "ownerNamespace": "std.encode.json",
+      "runtimeOwner": "std.encode.json"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.encode.json.bool",
       "ownerNamespace": "std.encode.json",
       "runtimeOwner": "std.encode.json"
@@ -9074,6 +9176,36 @@
     {
       "category": "value",
       "sourcePath": "std.encode.json.encoder",
+      "ownerNamespace": "std.encode.json",
+      "runtimeOwner": "std.encode.json"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.encode.json.fields",
+      "ownerNamespace": "std.encode.json",
+      "runtimeOwner": "std.encode.json"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.encode.json.get",
+      "ownerNamespace": "std.encode.json",
+      "runtimeOwner": "std.encode.json"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.encode.json.is_null",
+      "ownerNamespace": "std.encode.json",
+      "runtimeOwner": "std.encode.json"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.encode.json.item",
+      "ownerNamespace": "std.encode.json",
+      "runtimeOwner": "std.encode.json"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.encode.json.items",
       "ownerNamespace": "std.encode.json",
       "runtimeOwner": "std.encode.json"
     },
@@ -10327,6 +10459,30 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.math.acos",
+      "ownerNamespace": "std.math",
+      "runtimeOwner": "std.math.acos"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.math.asin",
+      "ownerNamespace": "std.math",
+      "runtimeOwner": "std.math.asin"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.math.atan",
+      "ownerNamespace": "std.math",
+      "runtimeOwner": "std.math.atan"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.math.atan2",
+      "ownerNamespace": "std.math",
+      "runtimeOwner": "std.math.atan2"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.math.bits.count_ones",
       "ownerNamespace": "std.math.bits",
       "runtimeOwner": "std.math.bits"
@@ -10354,6 +10510,12 @@
       "sourcePath": "std.math.bits.trailing_zeros",
       "ownerNamespace": "std.math.bits",
       "runtimeOwner": "std.math.bits"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.math.ceil",
+      "ownerNamespace": "std.math",
+      "runtimeOwner": "std.math.ceil"
     },
     {
       "category": "value",
@@ -10501,6 +10663,12 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.math.degrees",
+      "ownerNamespace": "std.math",
+      "runtimeOwner": "std.math.degrees"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.math.div_ceil",
       "ownerNamespace": "std.math",
       "runtimeOwner": "std.math.div_ceil"
@@ -10513,6 +10681,18 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.math.floor",
+      "ownerNamespace": "std.math",
+      "runtimeOwner": "std.math.floor"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.math.fract",
+      "ownerNamespace": "std.math",
+      "runtimeOwner": "std.math.fract"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.math.histogram",
       "ownerNamespace": "std.math",
       "runtimeOwner": "std.math.histogram"
@@ -10522,6 +10702,12 @@
       "sourcePath": "std.math.is_finite",
       "ownerNamespace": "std.math",
       "runtimeOwner": "std.math.is_finite"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.math.lerp",
+      "ownerNamespace": "std.math",
+      "runtimeOwner": "std.math.lerp"
     },
     {
       "category": "value",
@@ -10585,9 +10771,21 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.math.radians",
+      "ownerNamespace": "std.math",
+      "runtimeOwner": "std.math.radians"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.math.rolling_average",
       "ownerNamespace": "std.math",
       "runtimeOwner": "std.math.rolling_average"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.math.round",
+      "ownerNamespace": "std.math",
+      "runtimeOwner": "std.math.round"
     },
     {
       "category": "value",
@@ -10618,6 +10816,12 @@
       "sourcePath": "std.math.sin",
       "ownerNamespace": "std.math",
       "runtimeOwner": "std.math.sin"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.math.sin_cos",
+      "ownerNamespace": "std.math",
+      "runtimeOwner": "std.math.sin_cos"
     },
     {
       "category": "value",
@@ -13297,7 +13501,25 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.text.bytes.at",
+      "ownerNamespace": "std.text.bytes",
+      "runtimeOwner": "std.text.bytes"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.text.bytes.from_list",
+      "ownerNamespace": "std.text.bytes",
+      "runtimeOwner": "std.text.bytes"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.text.bytes.get",
+      "ownerNamespace": "std.text.bytes",
+      "runtimeOwner": "std.text.bytes"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.text.bytes.len",
       "ownerNamespace": "std.text.bytes",
       "runtimeOwner": "std.text.bytes"
     },

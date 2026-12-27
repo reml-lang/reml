@@ -1,0 +1,15 @@
+// 実装がなくても、制約を使う関数を定義できる。呼ばない限り実行には影響しない。
+trait Named {
+  fn name(self) -> int
+}
+
+fn read<T>(value: T) -> int where T: Named {
+  let name = value.name()
+  if name > 0 { return name }
+  value.name() + 1
+}
+
+fn main() -> int {
+  let _ = println("ok")
+  0
+}

@@ -1,5 +1,5 @@
 //! Type-specific JSON constructor decoding and cloning of borrowed inputs.
-use super::data_value_abi::{runtime_json_from_value, runtime_json_value};
+use super::data_value_abi::{runtime_json_from_value, runtime_json_value, runtime_shared_json};
 use super::{
     config_string_from_value, reml_boxed_int_is_unsigned, reml_get_type_tag, reml_unbox_bool,
     reml_unbox_float, reml_unbox_i64, runtime_collect_ptr_list, REML_TAG_ARRAY, REML_TAG_BOOL,
@@ -7,7 +7,11 @@ use super::{
 };
 use std::ffi::c_void;
 
-use super::collections_map_abi::runtime_map_entries;
+use super::collections_map_abi::{runtime_map_entries, runtime_map_insert_owned_local};
+
+unsafe extern "C" {
+    fn reml_option_some(value: *mut c_void) -> *mut c_void;
+}
 
 #[export_name = "reml_std_encode_json_null_v1"]
 pub extern "C" fn reml_std_encode_json_null_v1() -> *mut c_void {
@@ -100,6 +104,101 @@ pub extern "C" fn reml_std_encode_json_object_v1(values: *mut c_void) -> *mut c_
         return std::ptr::null_mut();
     };
     runtime_json_value(crate::data::json::Json::object(decoded))
+}
+
+/// 値があれば `Some`、なければ `None`（NULL）を返す。
+unsafe fn option(value: Option<*mut c_void>) -> *mut c_void {
+    value.map_or(std::ptr::null_mut(), |value| unsafe {
+        reml_option_some(value)
+    })
+}
+
+#[export_name = "reml_std_encode_json_get_v1"]
+pub unsafe extern "C" fn json_get(
+    json: *mut c_void,
+    key: crate::parse::ffi::reml_string_t,
+) -> *mut c_void {
+    unsafe {
+        let key = crate::runtime_string_from_abi(key);
+        option(
+            runtime_shared_json(json)
+                .and_then(|value| value.get(&key))
+                .map(runtime_json_value),
+        )
+    }
+}
+
+#[export_name = "reml_std_encode_json_item_v1"]
+pub unsafe extern "C" fn json_item(json: *mut c_void, index: i64) -> *mut c_void {
+    unsafe {
+        option(
+            runtime_shared_json(json)
+                .and_then(|value| value.item(index))
+                .map(runtime_json_value),
+        )
+    }
+}
+
+#[export_name = "reml_std_encode_json_items_v1"]
+pub unsafe extern "C" fn json_items(json: *mut c_void) -> *mut c_void {
+    unsafe {
+        let items = runtime_shared_json(json).and_then(|value| value.items());
+        option(items.map(|items| {
+            crate::runtime_owned_list(items.into_iter().map(runtime_json_value).collect())
+        }))
+    }
+}
+
+#[export_name = "reml_std_encode_json_fields_v1"]
+pub unsafe extern "C" fn json_fields(json: *mut c_void) -> *mut c_void {
+    unsafe {
+        let fields = runtime_shared_json(json).and_then(|value| value.fields());
+        option(fields.map(|fields| {
+            fields
+                .into_iter()
+                .fold(crate::Map_u002Eempty_map(), |map, (key, child)| {
+                    let key = crate::runtime_box_string(key);
+                    runtime_map_insert_owned_local(map, key, runtime_json_value(child))
+                })
+        }))
+    }
+}
+
+#[export_name = "reml_std_encode_json_is_null_v1"]
+pub unsafe extern "C" fn json_is_null(json: *mut c_void) -> bool {
+    unsafe { runtime_shared_json(json) }.is_some_and(|value| value.is_null())
+}
+
+#[export_name = "reml_std_encode_json_as_bool_v1"]
+pub unsafe extern "C" fn json_as_bool(json: *mut c_void) -> *mut c_void {
+    unsafe {
+        let value = runtime_shared_json(json).and_then(|value| value.as_bool());
+        option(value.map(|value| crate::reml_box_bool(value.into())))
+    }
+}
+
+#[export_name = "reml_std_encode_json_as_int_v1"]
+pub unsafe extern "C" fn json_as_int(json: *mut c_void) -> *mut c_void {
+    unsafe {
+        let value = runtime_shared_json(json).and_then(|value| value.as_int());
+        option(value.map(|value| crate::reml_box_i64(value)))
+    }
+}
+
+#[export_name = "reml_std_encode_json_as_float_v1"]
+pub unsafe extern "C" fn json_as_float(json: *mut c_void) -> *mut c_void {
+    unsafe {
+        let value = runtime_shared_json(json).and_then(|value| value.as_float());
+        option(value.map(|value| crate::reml_box_float(value)))
+    }
+}
+
+#[export_name = "reml_std_encode_json_as_string_v1"]
+pub unsafe extern "C" fn json_as_string(json: *mut c_void) -> *mut c_void {
+    unsafe {
+        let value = runtime_shared_json(json).and_then(|value| value.as_str());
+        option(value.map(|value| crate::runtime_box_string(value)))
+    }
 }
 
 #[cfg(test)]

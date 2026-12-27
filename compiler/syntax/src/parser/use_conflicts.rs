@@ -224,12 +224,6 @@ fn collect_decl_binding(decl: &Decl, bindings: &mut Vec<BindingName>) {
                 });
             }
         }
-        DeclKind::Macro(decl) => {
-            record_decl_ident(&decl.name, bindings);
-        }
-        DeclKind::ActorSpec(decl) => {
-            record_decl_ident(&decl.name, bindings);
-        }
         DeclKind::Impl(_) | DeclKind::Test(_) => {}
     }
 }

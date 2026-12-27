@@ -3,10 +3,11 @@
 use super::super::source_modules::{
     builtin_definition,
     editor::{EditorImportTarget, EditorValue},
+    embedded,
 };
 use super::super::{
-    build_generic_map_from_names, model_identity_from_artifact, register_module_functions,
-    semantic_definition_identity, stdlib_surface, type_from_annotation, typed,
+    build_generic_map_from_names, impl_target_to_type_label, model_identity_from_artifact,
+    register_module_functions, semantic_definition_identity, stdlib_surface, type_from_annotation, typed,
     ConstrainedFunctionLowering, DefaultArgInfo, PackageCodeKind, PackageCodeReference,
     PackageReexports, ReturnedCallableImports, ReturnedCallableSummary, Scheme, Type, TypeEnv,
     TypeVarGen, TypecheckReport, TypecheckViolation,
@@ -39,11 +40,16 @@ use reml_contracts::trait_environment::{
     PackageTypeDeclaration, PackageValueExport, TraitEnvironmentArtifact, TraitExport,
     TypeSyntaxVersion, BUILTIN_DEFINITION_PACKAGE,
 };
+use reml_mir::rewrite_type_identifiers;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 #[derive(Default)]
 pub(in crate::typeck::driver) struct PackageItemImports {
     items: Vec<ImportedItem>,
+    /// 依存パッケージの公開型に固有の項目。値を受け取れば使えるので、`use` の有無によらず登録する。
+    methods: Vec<ImportedItem>,
+    /// 算出プロパティを持つ型と、その名前。
+    props: Vec<(String, String)>,
     namespaces: Vec<ImportedNamespace>,
     violations: Vec<TypecheckViolation>,
     reexports: PackageReexports,
@@ -81,6 +87,8 @@ struct ImportedTraitParameterDefault {
     method: String,
     slot: usize,
     inputs: Vec<usize>,
+    /// 引数ではなく、メソッドの既定の本体。
+    is_body: bool,
     function: ImportedItem,
 }
 
@@ -360,6 +368,10 @@ fn validate_builtin_aliases(
         for (kind, aliases) in public_alias_groups(artifact) {
             for alias in aliases.iter().filter(|alias| alias.is_builtin()) {
                 let path = alias.definition_path();
+                if kind == StaticItemKind::Type && embedded::type_paths().any(|name| name == path) {
+                    validated.insert(alias, None);
+                    continue;
+                }
                 let (_, api_id) = builtin_definition(&path)
                     .filter(|(actual, _)| *actual == kind)
                     .ok_or_else(|| {
@@ -376,7 +388,7 @@ fn validate_builtin_aliases(
 
 impl PackageItemImports {
     fn callable_items(&self) -> impl Iterator<Item = &ImportedItem> {
-        self.items.iter().flat_map(|item| {
+        self.items.iter().chain(&self.methods).flat_map(|item| {
             std::iter::once(item).chain(
                 item.trait_parameter_defaults
                     .iter()
@@ -391,6 +403,7 @@ impl PackageItemImports {
         use super::super::cursor_ownership::ImportedFunction;
         self.items
             .iter()
+            .chain(&self.methods)
             .filter_map(|item| {
                 let ImportedDeclaration::Function(function) = &item.declaration else {
                     return None;
@@ -450,12 +463,18 @@ impl PackageItemImports {
     ) -> HashMap<&str, &PackageScopedIoFunction> {
         self.items
             .iter()
+            .chain(&self.methods)
             .flat_map(|item| {
                 item.scoped_io.iter().flat_map(|contract| {
                     item.names.iter().map(move |name| (name.as_str(), contract))
                 })
             })
             .collect()
+    }
+
+    /// 依存パッケージの公開面に、内蔵モジュールの型が現れるか。
+    pub(in crate::typeck::driver) fn requires_embedded_modules(&self) -> bool {
+        self.types.requires_embedded_modules
     }
 
     pub(in crate::typeck::driver) fn resolve(
@@ -471,6 +490,7 @@ impl PackageItemImports {
             types,
             ..Self::default()
         };
+        result.import_methods(artifacts)?;
         let Some(module) = module else {
             return Ok(result);
         };
@@ -485,7 +505,11 @@ impl PackageItemImports {
         for artifact in artifacts {
             let package_id = artifact.package.canonical_id();
             packages.insert(package_id.clone(), &artifact.package);
-            for export in &artifact.public_functions {
+            for export in artifact
+                .public_functions
+                .iter()
+                .filter(|export| export.method.is_none())
+            {
                 let definition =
                     semantic_definition_identity(&package_id, &export.module_path, &export.name);
                 insert_public_item(
@@ -737,6 +761,45 @@ impl PackageItemImports {
         Ok(result)
     }
 
+    fn import_methods(
+        &mut self,
+        artifacts: &[TraitEnvironmentArtifact],
+    ) -> Result<(), TraitArtifactExportError> {
+        for artifact in artifacts {
+            let package_id = artifact.package.canonical_id();
+            for export in &artifact.public_functions {
+                let Some(method) = &export.method else {
+                    continue;
+                };
+                // 同じパッケージの別のモジュールの型と同じく、`module.impl__Type__item` で引く。
+                let name = package_code_symbol(
+                    &artifact.package,
+                    &format!("{}.{}", export.module_path, export.name),
+                );
+                let definition =
+                    semantic_definition_identity(&package_id, &export.module_path, &export.name);
+                self.methods.push(ImportedItem::parse(
+                    &definition.def_id,
+                    &ExportedItem::Function(export),
+                    artifact,
+                    BTreeSet::from([name]),
+                    &self.types,
+                )?);
+                if method.is_prop {
+                    let owner = package_code_symbol(
+                        &artifact.package,
+                        &format!("{}.{}", export.module_path, method.owner),
+                    );
+                    self.props.push((
+                        super::super::props::imported_key(&owner),
+                        method.name.clone(),
+                    ));
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub(in crate::typeck::driver) fn editor_import(
         &self,
         local_name: &str,
@@ -794,7 +857,7 @@ impl PackageItemImports {
     pub(in crate::typeck::driver) fn must_use_functions(
         &self,
     ) -> impl Iterator<Item = (String, String)> + '_ {
-        self.items.iter().flat_map(|item| {
+        self.items.iter().chain(&self.methods).flat_map(|item| {
             let owner = match &item.declaration {
                 ImportedDeclaration::Function(function)
                     if function
@@ -879,16 +942,29 @@ impl PackageItemImports {
         for namespace in &self.namespaces {
             env.mark_imported_namespace_alias(&namespace.name, &namespace.symbol);
         }
+        for name in self.methods.iter().flat_map(|item| &item.names) {
+            env.insert_inherent_symbol(name.clone());
+        }
+        for (owner, name) in &self.props {
+            env.insert_prop(owner, name);
+        }
         let mut value_types = TypeEnv::new();
         stdlib_surface::types::apply_prelude_types(&mut value_types);
         self.types
             .register_provider_type_declarations(&mut value_types);
+        if self.types.requires_embedded_modules {
+            embedded::register_types(&mut value_types);
+        }
         self.types.register(&mut value_types, &HashMap::new());
         for item in &self.items {
             let ImportedDeclaration::Trait(declaration, identity) = &item.declaration else {
                 continue;
             };
-            for default in &item.trait_parameter_defaults {
+            for default in item
+                .trait_parameter_defaults
+                .iter()
+                .filter(|default| !default.is_body)
+            {
                 let signature = trait_method_signature(declaration, &default.method)
                     .expect("既定式の対象メソッドを読み込み時に検証済み");
                 let entry = defaults
@@ -1201,9 +1277,7 @@ impl PackageItemImports {
             }
             if changed {
                 function.allocation_body_sha256 =
-                    serde_json::to_value(&*function).ok().and_then(|value| {
-                        reml_mir::mir_function_allocation_body_sha256(&value).ok()
-                    });
+                    reml_mir::serialized_mir_function_allocation_body_sha256(function).ok();
             }
         }
     }
@@ -1346,7 +1420,10 @@ impl ImportedItem {
                 export.code_name(),
                 ImportedDeclaration::Function(Box::new(parse_function_signature(
                     &export.signature,
-                    &export.name,
+                    export
+                        .method
+                        .as_ref()
+                        .map_or(&export.name, |method| &method.name),
                     stable_id,
                     export.type_syntax,
                 )?)),
@@ -1611,10 +1688,13 @@ fn imported_trait_parameter_defaults(
         let signature =
             trait_method_signature(declaration, &item.name).ok_or_else(invalid_contract)?;
         for (&slot, default) in &item.parameter_defaults {
-            if !signature
-                .params
-                .get(slot)
-                .is_some_and(|param| param.default.is_none())
+            // 引数の数と同じ位置は、メソッドの既定の本体を表す。
+            let is_body = slot == signature.params.len();
+            if !is_body
+                && !signature
+                    .params
+                    .get(slot)
+                    .is_some_and(|param| param.default.is_none())
                 || default
                     .inputs
                     .iter()
@@ -1622,11 +1702,12 @@ fn imported_trait_parameter_defaults(
             {
                 return Err(invalid_contract());
             }
-            let local_name = super::super::trait_defaults::parameter_default_name(
-                &export.identity.declaration_name,
-                &item.name,
-                slot,
-            );
+            let trait_name = &export.identity.declaration_name;
+            let local_name = if is_body {
+                super::super::trait_defaults::method_body_name(trait_name, &item.name)
+            } else {
+                super::super::trait_defaults::parameter_default_name(trait_name, &item.name, slot)
+            };
             let code_name = default.function.code_name();
             let linked_name = format!("root.{}.{local_name}", export.identity.module_path);
             if code_name != local_name && code_name != linked_name {
@@ -1643,7 +1724,17 @@ fn imported_trait_parameter_defaults(
             let ImportedDeclaration::Function(helper) = &mut function.declaration else {
                 return Err(invalid_contract());
             };
-            if helper.params.len() != default.inputs.len() {
+            // 既定の本体は、引数の後で関連定数の値も受け取る。
+            let constants = if is_body {
+                export
+                    .items
+                    .iter()
+                    .filter(|item| item.kind == "associated_const")
+                    .count()
+            } else {
+                0
+            };
+            if helper.params.len() != default.inputs.len() + constants {
                 return Err(invalid_contract());
             }
             helper.name.name = symbol;
@@ -1656,6 +1747,7 @@ fn imported_trait_parameter_defaults(
                 method: item.name.clone(),
                 slot,
                 inputs: default.inputs.clone(),
+                is_body,
                 function,
             });
         }
@@ -1675,7 +1767,8 @@ fn parse_dictionaries(
     contracts
         .iter()
         .map(|contract| {
-            if contract.param_index >= arity || !names.insert(&contract.name) {
+            // 戻り値だけに現れる型の辞書は、引数の次の位置を指す。
+            if contract.param_index > arity || !names.insert(&contract.name) {
                 return Err(TraitArtifactExportError::InvalidImportedContract(format!(
                     "公開関数の辞書を割り当てられません: {stable_id} {}",
                     contract.name,
@@ -1685,14 +1778,22 @@ fn parse_dictionaries(
                 .implementation_tags
                 .iter()
                 .map(|(id, tag)| {
+                    // 実装の識別子の中の数値型は、作った場所によって `Int` と `Int64` のどちらでも書かれる。
+                    let canonical = |identity: &str| {
+                        rewrite_type_identifiers(identity, |name| {
+                            Some(impl_target_to_type_label(name))
+                        })
+                    };
+                    let expected = canonical(id);
                     let impl_identity = artifact
                         .impls
                         .iter()
                         .find_map(|implementation| {
                             let prefix = format!("{package}::{}::", implementation.module_path);
                             let local = implementation.impl_identity.strip_prefix(&prefix)?;
-                            ((implementation.module_path == owner && id == local)
-                                || id == &format!("root.{}::{local}", implementation.module_path))
+                            let local = canonical(local);
+                            ((implementation.module_path == owner && expected == local)
+                                || expected == format!("root.{}::{local}", implementation.module_path))
                                 .then(|| implementation.impl_identity.clone())
                         })
                         .unwrap_or_else(|| id.clone());
@@ -1703,12 +1804,16 @@ fn parse_dictionaries(
                         explicit_arguments: Vec::new(),
                         methods: Vec::new(),
                         collect_error_audit: false,
+                        external: None,
                     }
                 })
                 .collect();
             Ok(typed::DictParam {
                 schema_version: 1,
-                trait_package: contract.trait_package.clone(),
+                trait_package: contract
+                    .trait_package
+                    .clone()
+                    .or_else(|| Some(package.clone())),
                 trait_module: contract.trait_module.clone(),
                 name: contract.name.clone(),
                 trait_name: contract.trait_name.clone(),
@@ -1716,6 +1821,7 @@ fn parse_dictionaries(
                 target_ty: contract.target_ty.clone(),
                 impl_candidates,
                 param_index: contract.param_index,
+                open: true,
             })
         })
         .collect()
@@ -1752,6 +1858,11 @@ fn imported_lowering(
         return_type: result.label(),
         forwarded_dict_params: Vec::new(),
         proof_impls: HashMap::new(),
+        slots: Default::default(),
+        alias_of: None,
+        shadowed: false,
+        implements: None,
+        conditional: Default::default(),
     })
 }
 

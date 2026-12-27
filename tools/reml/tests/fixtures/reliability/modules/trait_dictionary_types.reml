@@ -1,0 +1,14 @@
+trait Plus { fn plus(self, other: Self) -> Self }
+impl Plus for int { fn plus(self, other: int) -> int = self + other }
+impl Plus for float { fn plus(self, other: float) -> float = self + other }
+impl Plus for string { fn plus(self, other: string) -> string = self + other }
+struct V { x: float }
+impl Plus for V { fn plus(self, other: V) -> V = V { x: self.x + other.x } }
+fn sum<T>(a: T, b: T) -> T where T: Plus = a.plus(b)
+fn sum3<T>(a: T, b: T, c: T) -> T where T: Plus = sum(sum(a, b), c)
+fn main() -> int {
+  let v = sum(V { x: 1.0 }, V { x: 2.0 })
+  let s = sum3("a", "b", "c")
+  let _ = println("{v.x} {sum(1, 2)} {sum(1.5, 2.0)} {s}")
+  0
+}

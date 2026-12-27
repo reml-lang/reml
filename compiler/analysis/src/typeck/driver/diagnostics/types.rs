@@ -417,6 +417,23 @@ impl TypecheckViolation {
         }
     }
 
+    /// 整数リテラルを浮動小数点型として読むと値が変わる。
+    pub(in crate::typeck::driver) fn integer_literal_inexact(
+        span: Span,
+        ty: &str,
+        raw: &str,
+    ) -> Self {
+        let mut violation = Self::integer_constant_overflow(span, ty);
+        let ty =
+            reml_contracts::canonical_language_profile::builtin_type_source_name(ty).unwrap_or(ty);
+        violation.code = "language.literal.integer_inexact";
+        violation.message = format!("整数リテラル `{raw}` を `{ty}` で正確に表せません");
+        violation.notes = vec![ViolationNote::plain(
+            "丸めた値でよければ、小数点か指数を付けて浮動小数点数として書いてください。",
+        )];
+        violation
+    }
+
     pub(in crate::typeck::driver) fn integer_constant_overflow(span: Span, ty: &str) -> Self {
         let ty =
             reml_contracts::canonical_language_profile::builtin_type_source_name(ty).unwrap_or(ty);
@@ -473,9 +490,10 @@ impl TypecheckViolation {
             kind: TypecheckViolationKind::TypeMismatch,
             code: "type.mismatch",
             message: format!(
-                "期待する型は `{}` ですが、実際の型は `{}` です。",
+                "期待する型は `{}` ですが、実際の型は `{}` です。{}",
                 expected.source_display(),
-                actual.source_display()
+                actual.source_display(),
+                array_length_hint(&expected, &actual)
             ),
             span: Some(span),
             notes,
@@ -489,5 +507,22 @@ impl TypecheckViolation {
             pattern_missing_ranges: None,
             pattern_range: None,
         }
+    }
+}
+
+/// `[1]` と `[]` は長さの違う固定長配列として推論されるため、`List` の注釈を勧める。
+fn array_length_hint(expected: &Type, actual: &Type) -> String {
+    match (expected, actual) {
+        (
+            Type::FixedArray { element, length },
+            Type::FixedArray {
+                element: other,
+                length: found,
+            },
+        ) if length != found => format!(
+            "長さの変わる値には `List<{}>` の注釈を付けてください。",
+            if *length == 0 { other } else { element }.source_display()
+        ),
+        _ => String::new(),
     }
 }

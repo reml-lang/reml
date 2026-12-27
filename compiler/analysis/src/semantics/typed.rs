@@ -72,9 +72,6 @@ pub struct TypedModule {
     >,
     #[serde(skip)]
     pub(crate) comptime_projection_lengths: std::collections::HashMap<String, i64>,
-    /// Actor specifications.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub actor_specs: Vec<TypedActorSpec>,
     /// Extern definitions.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub externs: Vec<TypedExtern>,
@@ -252,6 +249,9 @@ pub struct DictParam {
     pub impl_candidates: Vec<DictImplCandidate>,
     /// The argument position.
     pub param_index: usize,
+    /// Whether callers in other modules may supply implementations outside this table.
+    #[serde(skip)]
+    pub(crate) open: bool,
 }
 
 /// A dictionary ABI candidate. The `tag` is a discriminator local to this table.
@@ -265,6 +265,9 @@ pub struct DictImplCandidate {
     /// Whether the selected standard Collector uses the standard CollectError as its associated Error.
     #[serde(skip)]
     pub(crate) collect_error_audit: bool,
+    /// The witness of an implementation that the callee does not know. Linking assigns its tag.
+    #[serde(skip)]
+    pub(crate) external: Option<DictRefId>,
 }
 
 /// Method slot and implementation symbol for an impl candidate.
@@ -349,23 +352,6 @@ pub struct TypedActivePattern {
     /// 本体と呼出し先から推論した効果。
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub effects: Vec<String>,
-    /// The body expression.
-    pub body: TypedExpr,
-    /// IDs of referenced dictionaries.
-    pub dict_ref_ids: Vec<DictRefId>,
-}
-
-/// A typed actor specification.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct TypedActorSpec {
-    /// The actor name.
-    pub name: String,
-    /// The definition span.
-    pub span: Span,
-    /// The parameters.
-    pub params: Vec<TypedParam>,
-    /// The return type.
-    pub return_type: String,
     /// The body expression.
     pub body: TypedExpr,
     /// IDs of referenced dictionaries.
@@ -607,6 +593,8 @@ pub enum TypedExprKind {
     Tuple { elements: Vec<TypedExpr> },
     /// Typed array elements, evaluated in source order.
     Array { elements: Vec<TypedExpr> },
+    /// 一度だけ評価した値を並べた固定長配列。
+    ArrayRepeat { value: Box<TypedExpr>, length: u64 },
     Record {
         fields: Vec<(String, TypedExpr)>,
         type_name: Option<String>,

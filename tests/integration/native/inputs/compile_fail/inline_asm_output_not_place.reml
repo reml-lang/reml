@@ -2,7 +2,7 @@ module Examples.Native.CompileFail.InlineAsmOutputNotPlace
 
 @cfg(target_family: "unix")
 @unstable("inline_asm")
-unsafe fn invalid_output() -> Unit !{native}
+unsafe fn invalid_output() -> Unit !{native, unsafe}
 {
   unsafe {
     inline_asm(

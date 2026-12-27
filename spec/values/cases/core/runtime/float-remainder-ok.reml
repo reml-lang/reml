@@ -1,0 +1,9 @@
+fn narrow(left: f32, right: f32) -> f32 = left % right
+
+fn main() -> int {
+  let _ = println("{7.5 % 2.0} {-7.5 % 2.0} {7.5 % -2.0} {narrow(2.5, 2.0)}")
+  let zero = 0.0
+  let undefined = 1.0 % zero
+  let _ = println("{undefined != undefined} {1.0 / (-6.0 % 3.0) < 0.0} {5.5 % (1.0 / zero)}")
+  0
+}

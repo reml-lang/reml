@@ -1,7 +1,8 @@
 //! Connects unary recursion and builds owned AST nodes for prefix expressions.
 
 use super::{range_to_span, span_union, Expr, ExprKind, Span, TokenKind, UnaryOp};
-use chumsky::{error::Simple, prelude::*, recursive::Recursive, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, recursive::Recursive, Parser as ChumskyParser};
 use std::ops::Range;
 
 fn build_prefix_operator(

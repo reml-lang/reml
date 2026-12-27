@@ -300,6 +300,11 @@ impl ConstraintSolver {
         self.rigid_variables.extend(variables);
     }
 
+    /// 宣言した型パラメータの型変数か。
+    pub(super) fn is_rigid(&self, variable: TypeVariable) -> bool {
+        self.rigid_variables.contains(&variable)
+    }
+
     /// Returns the current substitution.
     pub fn substitution(&self) -> &Substitution {
         &self.substitution

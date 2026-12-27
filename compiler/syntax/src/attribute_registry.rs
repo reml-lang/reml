@@ -32,8 +32,6 @@ pub enum AttributeTarget {
     Handler,
     HandlerOperation,
     ModuleDeclaration,
-    Macro,
-    ActorSpec,
     Block,
 }
 
@@ -64,8 +62,6 @@ impl AttributeTarget {
             Self::Handler => "handler",
             Self::HandlerOperation => "handler operation",
             Self::ModuleDeclaration => "module declaration",
-            Self::Macro => "macro",
-            Self::ActorSpec => "actor spec",
             Self::Block => "block",
         }
     }
@@ -211,8 +207,6 @@ const CFG_TARGETS: &[AttributeTarget] = &[
     AttributeTarget::Effect,
     AttributeTarget::Handler,
     AttributeTarget::ModuleDeclaration,
-    AttributeTarget::Macro,
-    AttributeTarget::ActorSpec,
     AttributeTarget::Block,
 ];
 const TYPE_AND_FUNCTION_TARGETS: &[AttributeTarget] = &[

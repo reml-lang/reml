@@ -1405,8 +1405,50 @@
         "specificationOwner": "libraries/std/text/reference.md"
       },
       {
+        "key": "value:std.text.bytes.at",
+        "canonicalPath": "std.text.bytes.at",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.text.bytes",
+        "catalogFamily": "text",
+        "subfamily": "bytes",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
         "key": "value:std.text.bytes.from_list",
         "canonicalPath": "std.text.bytes.from_list",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.text.bytes",
+        "catalogFamily": "text",
+        "subfamily": "bytes",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "value:std.text.bytes.get",
+        "canonicalPath": "std.text.bytes.get",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.text.bytes",
+        "catalogFamily": "text",
+        "subfamily": "bytes",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "value:std.text.bytes.len",
+        "canonicalPath": "std.text.bytes.len",
         "category": "value",
         "stability": "stable",
         "namespace": "std.text.bytes",
@@ -3680,6 +3722,55 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook"
       },
       {
+        "surfaceKey": "value:std.text.bytes.at",
+        "signature": {
+          "id": "std-text-bytes-at-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "bytes"
+              }
+            },
+            {
+              "name": "index",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "int"
+          },
+          "effects": {
+            "effects": [
+              "panic"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "copy"
+            ],
+            "result": "copy"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
         "surfaceKey": "value:std.text.bytes.from_list",
         "signature": {
           "id": "p50-text-portable-v1:std.text.bytes.from_list",
@@ -3735,6 +3826,98 @@
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook"
+      },
+      {
+        "surfaceKey": "value:std.text.bytes.get",
+        "signature": {
+          "id": "std-text-bytes-get-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "bytes"
+              }
+            },
+            {
+              "name": "index",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "copy"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.text.bytes.len",
+        "signature": {
+          "id": "std-text-bytes-len-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "bytes"
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "int"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "copy"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
         "surfaceKey": "value:std.text.bytes.slice_by_byte",
@@ -8632,6 +8815,83 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
+        "surfaceKey": "value:std.text.bytes.at",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.text.bytes.at"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "bytes の配置または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "bytes の配置または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "bytes の配置または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "bytes の配置または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/text_bytes_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
         "surfaceKey": "value:std.text.bytes.from_list",
         "route": {
           "kind": "direct_native",
@@ -8766,6 +9026,160 @@
           "kind": "none"
         },
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.text.bytes.get",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.text.bytes.get"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "bytes の配置または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "bytes の配置または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "bytes の配置または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "bytes の配置または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/text_bytes_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.text.bytes.len",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.text.bytes.len"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "bytes の配置または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "bytes の配置または範囲外の扱いを変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "bytes の配置または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_bytes_abi.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+                ],
+                "reopenCondition": "bytes の配置または範囲外の扱いを変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/bytes_reads.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/text_bytes_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
       },
       {
         "surfaceKey": "value:std.text.bytes.slice_by_byte",
@@ -22648,6 +23062,60 @@
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
+        "abiKey": "abi:value:std.text.bytes.at",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.text.bytes.at"
+        },
+        "logicalOperation": "std.text.bytes.at",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "index",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "i64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "i64"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_text_bytes_at_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-text-bytes-v1",
+            "sourceOwner": "runtime/src/text_bytes_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/text_bytes_abi.rs",
+        "nativeOwner": "runtime/src/text_bytes_abi.rs"
+      },
+      {
         "abiKey": "abi:value:std.text.bytes.from_list",
         "owner": {
           "kind": "surface",
@@ -22693,6 +23161,107 @@
         ],
         "runtimeOwner": "libraries/std/text/src",
         "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.text.bytes.get",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.text.bytes.get"
+        },
+        "logicalOperation": "std.text.bytes.get",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "index",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "i64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_text_bytes_get_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-text-bytes-v1",
+            "sourceOwner": "runtime/src/text_bytes_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/text_bytes_abi.rs",
+        "nativeOwner": "runtime/src/text_bytes_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.text.bytes.len",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.text.bytes.len"
+        },
+        "logicalOperation": "std.text.bytes.len",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "bytes",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "i64"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_text_bytes_len_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-text-bytes-v1",
+            "sourceOwner": "runtime/src/text_bytes_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/text_bytes_abi.rs",
+        "nativeOwner": "runtime/src/text_bytes_abi.rs"
       },
       {
         "abiKey": "abi:value:std.text.bytes.slice_by_byte",

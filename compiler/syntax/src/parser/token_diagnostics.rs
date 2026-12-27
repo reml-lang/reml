@@ -111,7 +111,6 @@ fn is_path_segment_kind(kind: TokenKind) -> bool {
         kind,
         TokenKind::Identifier
             | TokenKind::UpperIdentifier
-            | TokenKind::KeywordActor
             | TokenKind::KeywordThen
             | TokenKind::KeywordTest
             | TokenKind::KeywordExpect
@@ -232,9 +231,6 @@ fn is_reserved_keyword_literal(literal: &str) -> bool {
             | "operation"
             | "handler"
             | "pattern"
-            | "actor"
-            | "spec"
-            | "macro"
             | "if"
             | "then"
             | "else"

@@ -7,6 +7,8 @@
 | ボタンの有効状態と価格を更新する | [星の劇場](tickets_high.reml) | `Gui` | [窓と通知を直接扱う版](tickets.reml) |
 | 編集中の内容をキーで追跡する | [メモ](notes.reml) | `Gui` | — |
 | 画像と任意の描画を重ねる | [重ね描画](layers.reml) | `Gui` と `Draw` | — |
+| 立体を描き、親子関係で動かす | [三角形](triangle.reml)、[輪](torus.reml)、[太陽系](solar.reml) | `Scene3d` と `Game` | — |
+| 3D モデルのファイルを表示する | [glTF の家](model.reml) | `Scene3d` と `Game` | — |
 | 押したときに見えていた位置で得点を計算する | [タイミング](timing_high.reml) | `Game` と `Draw` | [固定更新を直接扱う版](timing.reml) |
 
 GUI の基本操作を一つずつ試すには、[カウンター](basics/counter/README.md)（ボタン）、[あいさつ](basics/greeting/README.md)（入力欄）、[海辺の風景](basics/landscape/README.md)（キャンバス）を参照してください。
@@ -51,6 +53,16 @@ GUI の基本操作を一つずつ試すには、[カウンター](basics/counte
 
 [Game.run](../../../libraries/packages/reml-game/game.reml) は既定で毎秒60回、1回の受信につき最大5回更新する。空白キーとパッドの決定を同じ `.Decide` に割り当てる。`Game.at_press` で最後に提示した表示を参照するため、計算上の位置がすでに帯を越えていても、押したときに帯の中なら成功する。同じ得点の表示からは一度だけ加点できる。
 
+<a name="立体の作例"></a>
+
+## [三角形](triangle.reml)、[輪](torus.reml)、[太陽系](solar.reml)、[glTF の家](model.reml)
+
+[reml-3d](../../../libraries/packages/reml-3d/README.md) で場面の値を作り、`Game.run` の `draw` で描く。GPU で描ける macOS arm64 の窓が必要。
+
+- 三角形は最小の例。輪は光と反射を確かめられる。
+- 太陽系は、公転を親子関係だけで表す。小惑星の1,000個は同じ立方体で、`for` で並べたノードを描く側がまとめる。空白キーで表示を切り替える。
+- glTF の家は、作業フォルダーの [model.gltf](model.gltf) を読む。空白キーを押している間、速く回る。ファイルを読む権限が要るので、ビルドに `--capability io.fs.read`、起動時の `REML_LAUNCH_CAPABILITIES` に `io.fs.read@stable` を加える。別のファイルに置き換えると、そのモデルを表示する。
+
 ## 実行
 
 macOS arm64 のデスクトップで、[実窓の開発環境](../../../docs/guides/runtime/gui.md#開発機で実行する) と GUI を組み込んだランタイムを使う。`system` 提供元を選び、[公開 AOT 試験と同じパッケージ解決情報](../../../tools/reml/tests/profile_gpu_gui.rs) を用意する。[ビルド補助](../../../tools/reml/examples/gui_build.rs) を使うと解決ファイルを自動生成できる。リポジトリ直下で `REML_FRONTEND`、`REML_BACKEND`、`REML` をビルド済みコマンドの絶対パスに設定する。未指定なら各開発用の `target/debug` を使う。`W` は実窓の環境準備に使った作業先。出力ディレクトリには毎回新しい名前を指定する。
@@ -68,7 +80,7 @@ cargo run --offline --locked --manifest-path tools/reml/Cargo.toml \
 REML_LAUNCH_CAPABILITIES=gui@experimental "$W/high/build/reml/tickets_high/native/program"
 ```
 
-他の高水準版も同じ設定で実行する。`Events` の解決は補助コマンドが行う。次の例では各ウィンドウを閉じると次に進む。
+立体の作例には `libraries/packages/reml-draw/draw.reml libraries/packages/reml-3d/scene3d.reml libraries/packages/reml-game/game.reml` をこの順で渡す。他の高水準版も同じ設定で実行する。`Events` の解決は補助コマンドが行う。次の例では各ウィンドウを閉じると次に進む。
 
 ```sh
 for name in notes layers timing_high; do

@@ -1,11 +1,12 @@
 //! Parses and folds postfix suffixes in order, preserving the special resume call form.
 
-use super::token_driver::continuation_token;
+use super::token_driver::{continuation_token, name_dot};
 use super::{
     range_to_span, span_union, CutParserExt, Expr, ExprKind, Ident, Literal, LiteralKind, Param,
     Pattern, PatternKind, RecordField, Span, Stmt, StmtKind, TokenKind,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 #[derive(Clone)]
@@ -87,10 +88,6 @@ where
             name: "struct".to_string(),
             span: range_to_span(span),
         }),
-        just(TokenKind::KeywordActor).map_with_span(|_, span: Range<usize>| Ident {
-            name: "actor".to_string(),
-            span: range_to_span(span),
-        }),
         just(TokenKind::KeywordUse).map_with_span(|_, span: Range<usize>| Ident {
             name: "use".to_string(),
             span: range_to_span(span),
@@ -149,6 +146,7 @@ where
 }
 
 fn build_postfix_suffix<'src, C, X, T, U, F>(
+    source: &'src str,
     call_args: C,
     index_access: X,
     tuple_index: T,
@@ -164,7 +162,7 @@ where
     F: ChumskyParser<TokenKind, Ident, Error = Simple<TokenKind>> + Clone + 'src,
 {
     let separator = choice((
-        just(TokenKind::Dot).to(false),
+        name_dot(source, line_starts).to(false),
         continuation_token(TokenKind::ColonColon, line_starts).to(true),
     ));
     choice((
@@ -395,6 +393,7 @@ where
         });
 
     let postfix = build_postfix_suffix(
+        source,
         call_args,
         index_access,
         tuple_index,

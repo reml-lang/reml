@@ -6,7 +6,8 @@ use super::super::{
     lookup_type_decl_with_qualified_fallback, make_typed, normalize_builtin_member_alias,
     render_qualified_access, type_from_annotation, unresolved_source_namespace_member,
     unresolved_std_namespace_member, warn_deprecated_alias, BuiltinType, Expr, ExprKind, Ident,
-    InferState, Type, TypeDeclKind, TypecheckViolation, TypedExprDraft, TypedExprKindDraft,
+    InferState, Type, TypeDeclKind, TypeEnv, TypecheckViolation, TypedExprDraft,
+    TypedExprKindDraft,
 };
 use crate::parser::ast::TypeDeclBody;
 
@@ -285,6 +286,8 @@ pub(super) fn infer_with_receiver(
         let structural_record = matches!(record_shape, Type::Record { .. });
         let field_target = if structural_record && matches!(target_ty, Type::Ref { .. }) {
             &record_shape
+        } else if is_c_struct(sequence, state.env) {
+            sequence
         } else {
             &target_ty
         };
@@ -297,6 +300,8 @@ pub(super) fn infer_with_receiver(
             let mut field_ty = state.solver.substitution().apply(&field_ty);
             if structural_record {
                 let resolved = expand_type_aliases(&field_ty, state.env, state.violations);
+                // 別名のままでは、実行側が値の所有を判断できない。
+                field_ty = resolved.clone();
                 if super::super::immutable::can_copy(&resolved, state) {
                     mark_record_read(&mut target_result, state);
                 } else if matches!(target_ty, Type::Ref { .. }) {
@@ -305,13 +310,26 @@ pub(super) fn infer_with_receiver(
                             if matches!(constructor.as_str(), "Buffer" | "Slot" | "Queue" | "ReadView" | "Table"))
                     {
                         field_ty = Type::reference(resolved, false);
-                    } else {
+                    } else if !super::super::immutable::can_share(&resolved, state) {
                         state.violations.push(TypecheckViolation::unique_ownership(
                             field.span,
                             "ownership.storage.borrowed_field_requires_copy",
                             "借用レコードからこのフィールドの所有権を取り出せません。",
                             Vec::new(),
                         ));
+                    }
+                }
+                if matches!(
+                    target_result.kind,
+                    TypedExprKindDraft::Identifier { .. } | TypedExprKindDraft::FieldAccess { .. }
+                ) {
+                    let ty = state.solver.substitution().apply(&target_result.ty);
+                    if let Some(shape) =
+                        super::super::immutable::shared_record_shape(&ty, state.env, |shape| {
+                            super::super::immutable::can_share(shape, state)
+                        })
+                    {
+                        target_result.ty = shape;
                     }
                 }
             }
@@ -389,6 +407,12 @@ pub(super) fn infer_with_receiver(
             Vec::new(),
         )
     }
+}
+
+fn is_c_struct(ty: &Type, env: &TypeEnv) -> bool {
+    matches!(ty, Type::App { constructor, .. }
+        if lookup_type_decl_with_qualified_fallback(env, constructor)
+            .is_some_and(|declaration| declaration.kind == TypeDeclKind::CStruct))
 }
 
 /// Copy フィールドを読むときは、元の束縛と途中のフィールドを移動しない。

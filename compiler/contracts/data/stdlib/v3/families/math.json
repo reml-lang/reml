@@ -846,6 +846,62 @@
         "specificationOwner": "libraries/std/math/reference.md"
       },
       {
+        "key": "value:std.math.acos",
+        "canonicalPath": "std.math.acos",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.math",
+        "catalogFamily": "math",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/math/reference.md"
+      },
+      {
+        "key": "value:std.math.asin",
+        "canonicalPath": "std.math.asin",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.math",
+        "catalogFamily": "math",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/math/reference.md"
+      },
+      {
+        "key": "value:std.math.atan",
+        "canonicalPath": "std.math.atan",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.math",
+        "catalogFamily": "math",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/math/reference.md"
+      },
+      {
+        "key": "value:std.math.atan2",
+        "canonicalPath": "std.math.atan2",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.math",
+        "catalogFamily": "math",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/math/reference.md"
+      },
+      {
         "key": "value:std.math.bits.count_ones",
         "canonicalPath": "std.math.bits.count_ones",
         "category": "value",
@@ -909,6 +965,20 @@
         "namespace": "std.math.bits",
         "catalogFamily": "math",
         "subfamily": "bits",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/math/reference.md"
+      },
+      {
+        "key": "value:std.math.ceil",
+        "canonicalPath": "std.math.ceil",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.math",
+        "catalogFamily": "math",
+        "subfamily": null,
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -1252,6 +1322,20 @@
         "specificationOwner": "libraries/std/math/reference.md"
       },
       {
+        "key": "value:std.math.degrees",
+        "canonicalPath": "std.math.degrees",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.math",
+        "catalogFamily": "math",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/math/reference.md"
+      },
+      {
         "key": "value:std.math.div_ceil",
         "canonicalPath": "std.math.div_ceil",
         "category": "value",
@@ -1280,6 +1364,34 @@
         "specificationOwner": "libraries/std/math/reference.md"
       },
       {
+        "key": "value:std.math.floor",
+        "canonicalPath": "std.math.floor",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.math",
+        "catalogFamily": "math",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/math/reference.md"
+      },
+      {
+        "key": "value:std.math.fract",
+        "canonicalPath": "std.math.fract",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.math",
+        "catalogFamily": "math",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/math/reference.md"
+      },
+      {
         "key": "value:std.math.histogram",
         "canonicalPath": "std.math.histogram",
         "category": "value",
@@ -1296,6 +1408,20 @@
       {
         "key": "value:std.math.is_finite",
         "canonicalPath": "std.math.is_finite",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.math",
+        "catalogFamily": "math",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/math/reference.md"
+      },
+      {
+        "key": "value:std.math.lerp",
+        "canonicalPath": "std.math.lerp",
         "category": "value",
         "stability": "stable",
         "namespace": "std.math",
@@ -1448,8 +1574,36 @@
         "specificationOwner": "libraries/std/math/reference.md"
       },
       {
+        "key": "value:std.math.radians",
+        "canonicalPath": "std.math.radians",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.math",
+        "catalogFamily": "math",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/math/reference.md"
+      },
+      {
         "key": "value:std.math.rolling_average",
         "canonicalPath": "std.math.rolling_average",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.math",
+        "catalogFamily": "math",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/math/reference.md"
+      },
+      {
+        "key": "value:std.math.round",
+        "canonicalPath": "std.math.round",
         "category": "value",
         "stability": "stable",
         "namespace": "std.math",
@@ -1520,6 +1674,20 @@
       {
         "key": "value:std.math.sin",
         "canonicalPath": "std.math.sin",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.math",
+        "catalogFamily": "math",
+        "subfamily": null,
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/math/reference.md"
+      },
+      {
+        "key": "value:std.math.sin_cos",
+        "canonicalPath": "std.math.sin_cos",
         "category": "value",
         "stability": "stable",
         "namespace": "std.math",
@@ -2180,6 +2348,170 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme"
       },
       {
+        "surfaceKey": "value:std.math.acos",
+        "signature": {
+          "id": "std-math-acos-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "float"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "copy"
+            ],
+            "result": "copy"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.math.asin",
+        "signature": {
+          "id": "std-math-asin-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "float"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "copy"
+            ],
+            "result": "copy"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.math.atan",
+        "signature": {
+          "id": "std-math-atan-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "float"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "copy"
+            ],
+            "result": "copy"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.math.atan2",
+        "signature": {
+          "id": "std-math-atan2-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "y",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            },
+            {
+              "name": "x",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "float"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "copy",
+              "copy"
+            ],
+            "result": "copy"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
         "surfaceKey": "value:std.math.bits.count_ones",
         "signature": {
           "id": "std-math-bits-count_ones-v1",
@@ -2433,6 +2765,45 @@
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme"
+      },
+      {
+        "surfaceKey": "value:std.math.ceil",
+        "signature": {
+          "id": "std-math-ceil-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "float"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "copy"
+            ],
+            "result": "copy"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
         "surfaceKey": "value:std.math.checked.add",
@@ -3768,6 +4139,45 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme"
       },
       {
+        "surfaceKey": "value:std.math.degrees",
+        "signature": {
+          "id": "std-math-degrees-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "float"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "copy"
+            ],
+            "result": "copy"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
         "surfaceKey": "value:std.math.div_ceil",
         "signature": {
           "id": "std-math-div_ceil-v1",
@@ -3863,6 +4273,84 @@
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme"
+      },
+      {
+        "surfaceKey": "value:std.math.floor",
+        "signature": {
+          "id": "std-math-floor-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "float"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "copy"
+            ],
+            "result": "copy"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.math.fract",
+        "signature": {
+          "id": "std-math-fract-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "float"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "copy"
+            ],
+            "result": "copy"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
         "surfaceKey": "value:std.math.histogram",
@@ -3966,6 +4454,61 @@
           },
           "ownership": {
             "parameters": [
+              "copy"
+            ],
+            "result": "copy"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.math.lerp",
+        "signature": {
+          "id": "std-math-lerp-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "start",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            },
+            {
+              "name": "end",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            },
+            {
+              "name": "t",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "float"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "copy",
+              "copy",
               "copy"
             ],
             "result": "copy"
@@ -4599,6 +5142,45 @@
         "sourceOwner": "std.math.quantiles"
       },
       {
+        "surfaceKey": "value:std.math.radians",
+        "signature": {
+          "id": "std-math-radians-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "float"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "copy"
+            ],
+            "result": "copy"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
         "surfaceKey": "value:std.math.rolling_average",
         "signature": {
           "id": "int-iter-float-to-iter-float-v1",
@@ -4656,6 +5238,45 @@
         "aliases": [],
         "fingerprintPolicy": "exact",
         "sourceOwner": "std.math.rolling_average"
+      },
+      {
+        "surfaceKey": "value:std.math.round",
+        "signature": {
+          "id": "std-math-round-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "float"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "copy"
+            ],
+            "result": "copy"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
         "surfaceKey": "value:std.math.round_to",
@@ -4908,6 +5529,55 @@
         "aliases": [],
         "fingerprintPolicy": "custom_scheme",
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme"
+      },
+      {
+        "surfaceKey": "value:std.math.sin_cos",
+        "signature": {
+          "id": "std-math-sin_cos-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "angle",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Tuple",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "float"
+              },
+              {
+                "kind": "primitive",
+                "primitive": "float"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "copy"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
         "surfaceKey": "value:std.math.sqrt",
@@ -5469,6 +6139,314 @@
         "backendOwner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering"
       },
       {
+        "surfaceKey": "value:std.math.acos",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.math.acos"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/stdlib/math/scalar.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.math.asin",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.math.asin"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/stdlib/math/scalar.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.math.atan",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.math.atan"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/stdlib/math/scalar.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.math.atan2",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.math.atan2"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/stdlib/math/scalar.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
         "surfaceKey": "value:std.math.bits.count_ones",
         "route": {
           "kind": "custom_llvm",
@@ -5983,6 +6961,83 @@
           "kind": "none"
         },
         "backendOwner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering"
+      },
+      {
+        "surfaceKey": "value:std.math.ceil",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.math.ceil"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/stdlib/math/scalar.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
       },
       {
         "surfaceKey": "value:std.math.checked.add",
@@ -8443,6 +9498,83 @@
         "backendOwner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering"
       },
       {
+        "surfaceKey": "value:std.math.degrees",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.math.degrees"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/stdlib/math/scalar.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
         "surfaceKey": "value:std.math.div_ceil",
         "route": {
           "kind": "custom_llvm",
@@ -8652,6 +9784,160 @@
           "kind": "none"
         },
         "backendOwner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering"
+      },
+      {
+        "surfaceKey": "value:std.math.floor",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.math.floor"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/stdlib/math/scalar.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.math.fract",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.math.fract"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/stdlib/math/scalar.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
       },
       {
         "surfaceKey": "value:std.math.histogram",
@@ -8866,6 +10152,83 @@
             "llvm_aot"
           ],
           "owner": "runtime/src/numeric/checked_convert.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.math.lerp",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.math.lerp"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/stdlib/math/scalar.rs"
         },
         "nativeFallback": {
           "kind": "none"
@@ -9977,6 +11340,83 @@
         "backendOwner": "compiler/backend/llvm::direct_native"
       },
       {
+        "surfaceKey": "value:std.math.radians",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.math.radians"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/stdlib/math/scalar.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
         "surfaceKey": "value:std.math.rolling_average",
         "route": {
           "kind": "direct_native",
@@ -10089,6 +11529,83 @@
         "nativeFallback": {
           "kind": "feature_unavailable",
           "id": "std.math.rolling_average.native"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.math.round",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.math.round"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/stdlib/math/scalar.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
         },
         "backendOwner": "compiler/backend/llvm::direct_native"
       },
@@ -10631,6 +12148,83 @@
           "kind": "none"
         },
         "backendOwner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering"
+      },
+      {
+        "surfaceKey": "value:std.math.sin_cos",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.math.sin_cos"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/stdlib/math/scalar.rs",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+                ],
+                "reopenCondition": "計算の規則または特殊値の結果を変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/modules/math_float_functions.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/stdlib/math/scalar.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
       },
       {
         "surfaceKey": "value:std.math.sqrt",
@@ -11410,6 +13004,239 @@
         ],
         "runtimeOwner": "runtime/src/numeric/checked_convert.rs",
         "nativeOwner": "runtime/src/numeric/checked_convert.rs"
+      },
+      {
+        "abiKey": "abi:value:std.math.acos",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.math.acos"
+        },
+        "logicalOperation": "std.math.acos",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "f64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "f64"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_math_acos_f64_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-math-scalar-v1",
+            "sourceOwner": "runtime/src/stdlib/math/scalar.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/math/scalar.rs",
+        "nativeOwner": "runtime/src/stdlib/math/scalar.rs"
+      },
+      {
+        "abiKey": "abi:value:std.math.asin",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.math.asin"
+        },
+        "logicalOperation": "std.math.asin",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "f64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "f64"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_math_asin_f64_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-math-scalar-v1",
+            "sourceOwner": "runtime/src/stdlib/math/scalar.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/math/scalar.rs",
+        "nativeOwner": "runtime/src/stdlib/math/scalar.rs"
+      },
+      {
+        "abiKey": "abi:value:std.math.atan",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.math.atan"
+        },
+        "logicalOperation": "std.math.atan",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "f64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "f64"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_math_atan_f64_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-math-scalar-v1",
+            "sourceOwner": "runtime/src/stdlib/math/scalar.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/math/scalar.rs",
+        "nativeOwner": "runtime/src/stdlib/math/scalar.rs"
+      },
+      {
+        "abiKey": "abi:value:std.math.atan2",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.math.atan2"
+        },
+        "logicalOperation": "std.math.atan2",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "y",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "f64"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "x",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "f64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "f64"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_math_atan2_f64_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-math-scalar-v1",
+            "sourceOwner": "runtime/src/stdlib/math/scalar.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/math/scalar.rs",
+        "nativeOwner": "runtime/src/stdlib/math/scalar.rs"
+      },
+      {
+        "abiKey": "abi:value:std.math.ceil",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.math.ceil"
+        },
+        "logicalOperation": "std.math.ceil",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "f64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "f64"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_math_ceil_f64_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-math-scalar-v1",
+            "sourceOwner": "runtime/src/stdlib/math/scalar.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/math/scalar.rs",
+        "nativeOwner": "runtime/src/stdlib/math/scalar.rs"
       },
       {
         "abiKey": "abi:value:std.math.checked.add:reml_std_math_checked_add_fixed_v1",
@@ -13757,6 +15584,51 @@
         "nativeOwner": "runtime/src/numeric/checked_convert.rs"
       },
       {
+        "abiKey": "abi:value:std.math.degrees",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.math.degrees"
+        },
+        "logicalOperation": "std.math.degrees",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "f64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "f64"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_math_degrees_f64_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-math-scalar-v1",
+            "sourceOwner": "runtime/src/stdlib/math/scalar.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/math/scalar.rs",
+        "nativeOwner": "runtime/src/stdlib/math/scalar.rs"
+      },
+      {
         "abiKey": "abi:value:std.math.div_ceil:reml_std_math_div_ceil_i64_v1",
         "owner": {
           "kind": "surface",
@@ -13877,6 +15749,96 @@
         "nativeOwner": "runtime/src/numeric/checked_convert.rs"
       },
       {
+        "abiKey": "abi:value:std.math.floor",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.math.floor"
+        },
+        "logicalOperation": "std.math.floor",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "f64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "f64"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_math_floor_f64_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-math-scalar-v1",
+            "sourceOwner": "runtime/src/stdlib/math/scalar.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/math/scalar.rs",
+        "nativeOwner": "runtime/src/stdlib/math/scalar.rs"
+      },
+      {
+        "abiKey": "abi:value:std.math.fract",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.math.fract"
+        },
+        "logicalOperation": "std.math.fract",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "f64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "f64"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_math_fract_f64_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-math-scalar-v1",
+            "sourceOwner": "runtime/src/stdlib/math/scalar.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/math/scalar.rs",
+        "nativeOwner": "runtime/src/stdlib/math/scalar.rs"
+      },
+      {
         "abiKey": "abi:value:std.math.histogram",
         "owner": {
           "kind": "surface",
@@ -13975,6 +15937,67 @@
         ],
         "runtimeOwner": "runtime/src/numeric/checked_convert.rs",
         "nativeOwner": "runtime/src/numeric/checked_convert.rs"
+      },
+      {
+        "abiKey": "abi:value:std.math.lerp",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.math.lerp"
+        },
+        "logicalOperation": "std.math.lerp",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "start",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "f64"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "end",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "f64"
+              },
+              "ownership": "copy"
+            },
+            {
+              "name": "t",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "f64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "f64"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_math_lerp_f64_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-math-scalar-v1",
+            "sourceOwner": "runtime/src/stdlib/math/scalar.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/math/scalar.rs",
+        "nativeOwner": "runtime/src/stdlib/math/scalar.rs"
       },
       {
         "abiKey": "abi:value:std.math.linear_regression",
@@ -14982,6 +17005,51 @@
         "nativeOwner": "runtime/native/src/std_math_exports.c"
       },
       {
+        "abiKey": "abi:value:std.math.radians",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.math.radians"
+        },
+        "logicalOperation": "std.math.radians",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "f64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "f64"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_math_radians_f64_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-math-scalar-v1",
+            "sourceOwner": "runtime/src/stdlib/math/scalar.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/math/scalar.rs",
+        "nativeOwner": "runtime/src/stdlib/math/scalar.rs"
+      },
+      {
         "abiKey": "abi:value:std.math.rolling_average",
         "owner": {
           "kind": "surface",
@@ -15035,6 +17103,51 @@
         ],
         "runtimeOwner": "runtime/src/stdlib/math/abi.rs",
         "nativeOwner": "runtime/native/src/std_math_exports.c"
+      },
+      {
+        "abiKey": "abi:value:std.math.round",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.math.round"
+        },
+        "logicalOperation": "std.math.round",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "value",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "f64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "f64"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_math_round_f64_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-math-scalar-v1",
+            "sourceOwner": "runtime/src/stdlib/math/scalar.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/math/scalar.rs",
+        "nativeOwner": "runtime/src/stdlib/math/scalar.rs"
       },
       {
         "abiKey": "abi:value:std.math.round_to",
@@ -15516,6 +17629,52 @@
         ],
         "runtimeOwner": "runtime/src/numeric/checked_convert.rs",
         "nativeOwner": "runtime/src/numeric/checked_convert.rs"
+      },
+      {
+        "abiKey": "abi:value:std.math.sin_cos",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.math.sin_cos"
+        },
+        "logicalOperation": "std.math.sin_cos",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "angle",
+              "ty": {
+                "kind": "scalar",
+                "scalar": "f64"
+              },
+              "ownership": "copy"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_math_sin_cos_f64_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-math-scalar-v1",
+            "sourceOwner": "runtime/src/stdlib/math/scalar.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/stdlib/math/scalar.rs",
+        "nativeOwner": "runtime/src/stdlib/math/scalar.rs"
       },
       {
         "abiKey": "abi:value:std.math.sqrt:reml_std_math_sqrt_f64_v1",

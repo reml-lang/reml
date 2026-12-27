@@ -1,0 +1,15 @@
+module names
+pub trait Named {
+  const RANK: int = 1
+  fn name(self) -> string
+  fn twice(self) -> string = "{self.name()}{hidden()}{self.name()}"
+  fn ranked(self) -> string = "{hidden()}{Self.RANK + RANK}"
+}
+fn hidden() -> string = "~"
+pub type Pair<T> = | Pair(T, T)
+impl<T> Named for Pair<T> where T: Named {
+  fn name(self) -> string = match self with | Pair(a, b) -> "({a.name()},{b.name()})"
+}
+impl Named for int { fn name(self) -> string = "i{self}" }
+pub fn show<T>(value: T) -> string where T: Named = "<{value.twice()}>"
+pub fn pair<T>(value: T) -> Pair<T> = Pair(value, value)

@@ -1,0 +1,38 @@
+use std.collections.list as List
+use std.collections.iter as Iter
+struct V { x: float, y: float }
+type Shape = | Dot(V) | Seg { a: V, b: V } | Many(List<V>)
+trait Say { fn say(&self) -> string }
+impl Say for V { fn say(&self) -> string = "V({self.x})" }
+impl Neg for V { type Output = V; fn neg(self) -> V = V { x: -self.x, y: -self.y } }
+impl Mul<float> for V { type Output = V; fn mul(self, k: float) -> V = V { x: self.x * k, y: self.y * k } }
+let origin = V { x: 9, y: 8 }
+fn table() -> V[2] = [V { x: 1, y: 1 }, V { x: 2, y: 2 }]
+let unit = V { x: 1, y: 0 }
+fn show(v: V) -> string = "<{v.x},{v.y}>"
+fn area(s: Shape) -> float =
+  match s with
+  | Dot(v) -> v.x
+  | Seg { a, b } -> a.x + b.y
+  | Many(vs) -> vs |> List.fold(0.0, |s, v| s + v.x)
+fn apply(f: V -> V, v: V) -> V = f(f(v))
+fn compose(k: float) -> (V -> V) = |v| v * k
+fn early(v: V) -> Option<V> { if v.x < 0.0 { return None }
+  Some(-v) }
+fn main() -> int {
+  let v = V { x: 3, y: 4 }
+  let _ = println("{v.say()} {show(-v)} {show(origin)} {show(table()[1])} {show(unit)}")
+  let _ = println("{area(Dot(v))} {area(Seg { a: v, b: origin })} {area(Many([v, origin]))}")
+  let _ = println(show(apply(compose(2.0), v)))
+  let _ = println(show(apply(|q| q.{ x: q.x + origin.x }, v)))
+  match early(v) with | Some(w) -> { let _ = println(show(w)) } | .None -> ()
+  match early(-v) with | Some(w) -> { let _ = println(show(w)) } | .None -> { let _ = println("none") }
+  let _ = println("{v == V { x: 3, y: 4 }} {V { x: 0.0 / 0.0, y: 0 } == V { x: 0.0 / 0.0, y: 0 }}")
+  var acc = origin
+  for i in 0..3 { acc = -acc * 0.5
+    if i == 2 { break } }
+  let _ = println(show(acc))
+  while acc.x > -3.0 { acc = acc.{ x: acc.x - 1.0 } }
+  let _ = println(show(acc))
+  0
+}

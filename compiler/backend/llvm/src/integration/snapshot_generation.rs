@@ -141,7 +141,7 @@ pub(super) fn generate_snapshot_with_run_config(
     target_machine: TargetMachine,
     runtime_symbols: Vec<String>,
     metadata: Vec<String>,
-    functions: Vec<MirFunction>,
+    mut functions: Vec<MirFunction>,
     mut options: SnapshotRunConfigOptions,
 ) -> BackendDiffSnapshot {
     let module_name = module_name.into();
@@ -149,6 +149,7 @@ pub(super) fn generate_snapshot_with_run_config(
     let sync_owner_types = std::mem::take(&mut options.sync_owner_types);
     let source_map = options.source_map.clone();
     let mut codegen = initialize_codegen(&target_machine, runtime_symbols, options);
+    codegen.pass_small_structs_by_value(&mut functions);
     emit_registered_functions(
         &mut codegen,
         &functions,

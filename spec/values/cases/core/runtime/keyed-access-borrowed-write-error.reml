@@ -1,0 +1,10 @@
+use std.collections.table as Table
+
+fn put(counts: &Table<string, int>) -> () {
+  counts["a"] = 1
+}
+
+fn main() {
+  let counts: Table<string, int> = Table.new_table()
+  put(counts)
+}

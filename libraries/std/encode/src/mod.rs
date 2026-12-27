@@ -1,42 +1,24 @@
 //! 符号化、バイナリ、CSV、JSON の値変換と上限検査。
 
 use std::fmt;
-use std::marker::PhantomData;
 
 use base64::engine::general_purpose::{STANDARD, STANDARD_NO_PAD, URL_SAFE, URL_SAFE_NO_PAD};
 use base64::Engine as _;
-use serde::de::{DeserializeSeed, MapAccess, SeqAccess, Visitor};
 
 use reml_runtime_core::csv::CsvReader as SharedCsvReader;
 pub use reml_runtime_core::csv::{CsvError, CsvOptions, CsvReadMode};
+use reml_runtime_core::data::json_read;
+pub use reml_runtime_core::data::json_read::JsonReadOptions as JsonDecodeOptions;
 
 const DEFAULT_MAX_DECODED_BYTES: usize = 16 * 1024 * 1024;
 const DEFAULT_MAX_BINARY_BYTES: usize = 16 * 1024 * 1024;
-const DEFAULT_MAX_JSON_BYTES: usize = 16 * 1024 * 1024;
-const DEFAULT_MAX_JSON_DEPTH: usize = 128;
+use json_read::{DEFAULT_MAX_BYTES as DEFAULT_MAX_JSON_BYTES, DEFAULT_MAX_DEPTH as DEFAULT_MAX_JSON_DEPTH};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum LetterCase {
     #[default]
     Lower,
     Upper,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct JsonDecodeOptions {
-    pub max_input_bytes: usize,
-    pub max_depth: usize,
-    pub reject_duplicate_keys: bool,
-}
-
-impl Default for JsonDecodeOptions {
-    fn default() -> Self {
-        Self {
-            max_input_bytes: DEFAULT_MAX_JSON_BYTES,
-            max_depth: DEFAULT_MAX_JSON_DEPTH,
-            reject_duplicate_keys: true,
-        }
-    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -71,44 +53,22 @@ impl Default for JsonWriteOptions {
     }
 }
 
-pub trait JsonDecode: Sized {
-    fn decode_json(value: crate::data::json::Json) -> Result<Self, CodecError>;
-}
-
-pub trait JsonEncode {
-    fn encode_json(&self) -> Result<crate::data::json::Json, CodecError>;
-}
-
-impl JsonDecode for crate::data::json::Json {
-    fn decode_json(value: crate::data::json::Json) -> Result<Self, CodecError> {
-        Ok(value)
-    }
-}
-
-impl JsonEncode for crate::data::json::Json {
-    fn encode_json(&self) -> Result<crate::data::json::Json, CodecError> {
-        Ok(self.clone())
-    }
-}
-
 #[derive(Clone, Debug)]
-pub struct JsonDecoder<T> {
+pub struct JsonDecoder {
     options: JsonDecodeOptions,
     terminal: bool,
-    marker: PhantomData<fn() -> T>,
 }
 
-impl<T: JsonDecode> JsonDecoder<T> {
+impl JsonDecoder {
     pub fn new(options: JsonDecodeOptions) -> Result<Self, CodecError> {
         validate_json_decode_options(options)?;
         Ok(Self {
             options,
             terminal: false,
-            marker: PhantomData,
         })
     }
 
-    pub fn decode(&mut self, text: &str) -> Result<T, CodecError> {
+    pub fn decode(&mut self, text: &str) -> Result<crate::data::json::Json, CodecError> {
         if self.terminal {
             return Err(CodecError::new(
                 "std.encode.json.decoder_terminal",
@@ -124,25 +84,23 @@ impl<T: JsonDecode> JsonDecoder<T> {
 }
 
 #[derive(Debug)]
-pub struct JsonEncoder<T> {
+pub struct JsonEncoder {
     options: JsonWriteOptions,
     output: Vec<u8>,
     terminal: bool,
-    marker: PhantomData<fn() -> T>,
 }
 
-impl<T: JsonEncode> JsonEncoder<T> {
+impl JsonEncoder {
     pub fn new(options: JsonWriteOptions) -> Result<Self, CodecError> {
         validate_json_write_options(options)?;
         Ok(Self {
             options,
             output: Vec::new(),
             terminal: false,
-            marker: PhantomData,
         })
     }
 
-    pub fn encode(&mut self, value: &T) -> Result<&[u8], CodecError> {
+    pub fn encode(&mut self, value: &crate::data::json::Json) -> Result<&[u8], CodecError> {
         if self.terminal {
             return Err(CodecError::new(
                 "std.encode.json.encoder_terminal",
@@ -206,6 +164,12 @@ impl CodecError {
             code,
             message: message.into(),
         }
+    }
+}
+
+impl From<json_read::JsonReadError> for CodecError {
+    fn from(error: json_read::JsonReadError) -> Self {
+        Self::new(error.code, error.message)
     }
 }
 
@@ -343,141 +307,24 @@ pub(super) fn json_options_from_limits(
     })
 }
 
-struct JsonSeed {
-    depth: usize,
+pub fn json_decode(
+    text: &str,
     options: JsonDecodeOptions,
-}
-
-impl<'de> DeserializeSeed<'de> for JsonSeed {
-    type Value = serde_json::Value;
-
-    fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        if self.depth > self.options.max_depth {
-            return Err(serde::de::Error::custom("JSON_DEPTH_LIMIT"));
-        }
-        deserializer.deserialize_any(JsonVisitor {
-            depth: self.depth,
-            options: self.options,
-        })
-    }
-}
-
-struct JsonVisitor {
-    depth: usize,
-    options: JsonDecodeOptions,
-}
-
-impl<'de> Visitor<'de> for JsonVisitor {
-    type Value = serde_json::Value;
-
-    fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str("a bounded JSON value")
-    }
-
-    fn visit_bool<E>(self, value: bool) -> Result<Self::Value, E> {
-        Ok(serde_json::Value::Bool(value))
-    }
-
-    fn visit_i64<E>(self, value: i64) -> Result<Self::Value, E> {
-        Ok(serde_json::Value::Number(value.into()))
-    }
-
-    fn visit_u64<E>(self, value: u64) -> Result<Self::Value, E> {
-        Ok(serde_json::Value::Number(value.into()))
-    }
-
-    fn visit_f64<E: serde::de::Error>(self, value: f64) -> Result<Self::Value, E> {
-        serde_json::Number::from_f64(value)
-            .map(serde_json::Value::Number)
-            .ok_or_else(|| E::custom("JSON_NON_FINITE_NUMBER"))
-    }
-
-    fn visit_str<E: serde::de::Error>(self, value: &str) -> Result<Self::Value, E> {
-        Ok(serde_json::Value::String(value.to_owned()))
-    }
-
-    fn visit_string<E>(self, value: String) -> Result<Self::Value, E> {
-        Ok(serde_json::Value::String(value))
-    }
-
-    fn visit_none<E>(self) -> Result<Self::Value, E> {
-        Ok(serde_json::Value::Null)
-    }
-
-    fn visit_unit<E>(self) -> Result<Self::Value, E> {
-        Ok(serde_json::Value::Null)
-    }
-
-    fn visit_seq<A: SeqAccess<'de>>(self, mut sequence: A) -> Result<Self::Value, A::Error> {
-        let mut values = Vec::new();
-        while let Some(value) = sequence.next_element_seed(JsonSeed {
-            depth: self.depth + 1,
-            options: self.options,
-        })? {
-            values.push(value);
-        }
-        Ok(serde_json::Value::Array(values))
-    }
-
-    fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
-        let mut values = serde_json::Map::new();
-        while let Some(key) = map.next_key::<String>()? {
-            if self.options.reject_duplicate_keys && values.contains_key(&key) {
-                return Err(serde::de::Error::custom("JSON_DUPLICATE_KEY"));
-            }
-            let value = map.next_value_seed(JsonSeed {
-                depth: self.depth + 1,
-                options: self.options,
-            })?;
-            values.insert(key, value);
-        }
-        Ok(serde_json::Value::Object(values))
-    }
-}
-
-pub fn json_decode<T: JsonDecode>(text: &str, options: JsonDecodeOptions) -> Result<T, CodecError> {
+) -> Result<crate::data::json::Json, CodecError> {
     validate_json_decode_options(options)?;
-    if text.len() > options.max_input_bytes {
-        return Err(CodecError::new(
-            "std.encode.json.input_limit_exceeded",
-            "JSON input byte limit exceeded",
-        ));
-    }
-    let mut deserializer = serde_json::Deserializer::from_str(text);
-    let parsed = JsonSeed { depth: 1, options }
-        .deserialize(&mut deserializer)
-        .and_then(|value| {
-            deserializer.end()?;
-            Ok(value)
-        })
-        .map_err(|error| {
-            let message = error.to_string();
-            let code = if message.contains("JSON_DUPLICATE_KEY") {
-                "std.encode.json.duplicate_key"
-            } else if message.contains("JSON_DEPTH_LIMIT") {
-                "std.encode.json.depth_limit_exceeded"
-            } else {
-                "std.encode.json.invalid_input"
-            };
-            CodecError::new(code, message)
-        })?;
-    T::decode_json(crate::data::json::Json::from_serde(parsed))
+    Ok(json_read::read(text, options)?)
 }
 
-pub fn json_encode<T: JsonEncode>(
-    value: &T,
+pub fn json_encode(
+    value: &crate::data::json::Json,
     options: JsonWriteOptions,
 ) -> Result<String, CodecError> {
     validate_json_write_options(options)?;
     // serde_json's default map is lexicographically ordered. Accept sort_keys=false to preserve its semantics.
-    let json = value.encode_json()?;
     let output = if options.pretty {
-        serde_json::to_string_pretty(json.as_serde())
+        serde_json::to_string_pretty(value.as_serde())
     } else {
-        serde_json::to_string(json.as_serde())
+        serde_json::to_string(value.as_serde())
     }
     .map_err(|error| CodecError::new("std.encode.json.encode_failed", error.to_string()))?;
     if output.len() > options.max_output_bytes {
@@ -493,16 +340,19 @@ pub fn json_parse(text: &str, limits: JsonLimits) -> Result<crate::data::json::J
     json_decode(text, json_options_from_limits(limits)?)
 }
 
-pub fn json_read<T: JsonDecode>(bytes: &[u8], options: JsonDecodeOptions) -> Result<T, CodecError> {
+pub fn json_read(
+    bytes: &[u8],
+    options: JsonDecodeOptions,
+) -> Result<crate::data::json::Json, CodecError> {
     let text = std::str::from_utf8(bytes).map_err(|_| {
         CodecError::new("std.encode.json.invalid_input", "input must be UTF-8 Text")
     })?;
     json_decode(text, options)
 }
 
-pub fn json_write<T: JsonEncode>(
+pub fn json_write(
     writer: &mut BinaryWriter,
-    value: &T,
+    value: &crate::data::json::Json,
     options: JsonWriteOptions,
 ) -> Result<(), CodecError> {
     let text = json_encode(value, options)?;
@@ -877,19 +727,19 @@ mod tests {
     #[test]
     fn json_typed_pilot_is_bounded_strict_and_terminal_after_error() {
         let options = JsonDecodeOptions::default();
-        let value = json_decode::<crate::data::json::Json>(r#"{"b":2,"a":1}"#, options).unwrap();
+        let value = json_decode(r#"{"b":2,"a":1}"#, options).unwrap();
         assert_eq!(
             json_encode(&value, JsonWriteOptions::default()).unwrap(),
             r#"{"a":1,"b":2}"#
         );
         assert_eq!(
-            json_decode::<crate::data::json::Json>(r#"{"a":1,"a":2}"#, options)
+            json_decode(r#"{"a":1,"a":2}"#, options)
                 .unwrap_err()
                 .code,
             "std.encode.json.duplicate_key"
         );
         assert_eq!(
-            json_decode::<crate::data::json::Json>(
+            json_decode(
                 "[[0]]",
                 JsonDecodeOptions {
                     max_depth: 2,
@@ -900,7 +750,7 @@ mod tests {
             .code,
             "std.encode.json.depth_limit_exceeded"
         );
-        let mut decoder = JsonDecoder::<crate::data::json::Json>::new(options).unwrap();
+        let mut decoder = JsonDecoder::new(options).unwrap();
         assert!(decoder.decode("{").is_err());
         assert_eq!(
             decoder.decode("null").unwrap_err().code,
@@ -951,7 +801,7 @@ mod tests {
             .code,
             "std.encode.json.invalid_limits"
         );
-        let read = json_read::<crate::data::json::Json>(br#"[2,1]"#, JsonDecodeOptions::default())
+        let read = json_read(br#"[2,1]"#, JsonDecodeOptions::default())
             .unwrap();
         assert_eq!(
             json_encode(&read, JsonWriteOptions::default()).unwrap(),
@@ -978,7 +828,7 @@ mod tests {
         assert_eq!(writer.as_bytes(), before);
 
         let mut encoder =
-            JsonEncoder::<crate::data::json::Json>::new(JsonWriteOptions::default()).unwrap();
+            JsonEncoder::new(JsonWriteOptions::default()).unwrap();
         assert_eq!(encoder.encode(&value).unwrap(), br#"{"a":1,"b":2}"#);
     }
 }

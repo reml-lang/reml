@@ -170,12 +170,6 @@ enum RawToken {
     KeywordEffect,
     #[token("handler")]
     KeywordHandler,
-    #[token("actor")]
-    KeywordActor,
-    #[token("spec")]
-    KeywordSpec,
-    #[token("macro")]
-    KeywordMacro,
     #[token("if")]
     KeywordIf,
     #[token("then")]
@@ -705,15 +699,6 @@ fn lex_source_impl(text: &str, options: LexerOptions, stop_on_error: bool) -> Le
             }
             Ok(RawToken::KeywordHandler) => {
                 push_keyword(&mut tokens, span, TokenKind::KeywordHandler, "handler")
-            }
-            Ok(RawToken::KeywordActor) => {
-                push_keyword(&mut tokens, span, TokenKind::KeywordActor, "actor")
-            }
-            Ok(RawToken::KeywordSpec) => {
-                push_keyword(&mut tokens, span, TokenKind::KeywordSpec, "spec")
-            }
-            Ok(RawToken::KeywordMacro) => {
-                push_keyword(&mut tokens, span, TokenKind::KeywordMacro, "macro")
             }
             Ok(RawToken::KeywordIf) => push_keyword(&mut tokens, span, TokenKind::KeywordIf, "if"),
             Ok(RawToken::KeywordThen) => {

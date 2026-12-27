@@ -11,7 +11,8 @@ use crate::error::Recoverability;
 use crate::span::Span;
 use crate::streaming::StreamingState;
 use crate::token::{Token, TokenKind};
-use chumsky::{error::Simple, prelude::just, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::just, Parser as ChumskyParser};
 use std::ops::Range;
 
 type MappedParseErrors = (
@@ -111,6 +112,27 @@ pub(super) fn continuation_token(
     line_starts: &[usize],
 ) -> impl ChumskyParser<TokenKind, TokenKind, Error = Simple<TokenKind>> + Copy + '_ {
     continued(just(token), line_starts)
+}
+
+/// 名前の区切りの `.` を読む。行頭の `.Variant` は区切りではなく、新しい式の始まりとして残す。
+pub(super) fn name_dot<'src>(
+    source: &'src str,
+    line_starts: &'src [usize],
+) -> impl ChumskyParser<TokenKind, TokenKind, Error = Simple<TokenKind>> + Copy + 'src {
+    just(TokenKind::Dot).try_map(move |token, span: Range<usize>| {
+        let starts_variant = line_starts.binary_search(&span.start).is_ok()
+            && source[span.end..]
+                .trim_start()
+                .starts_with(char::is_uppercase);
+        if starts_variant {
+            Err(Simple::custom(
+                span,
+                "行頭の `.` に大文字で始まる名前が続く場合は、新しい式として読みます。前の行の式を続けるときは括弧で囲んでください",
+            ))
+        } else {
+            Ok(token)
+        }
+    })
 }
 
 pub(super) fn continued<'src, P, T>(

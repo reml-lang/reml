@@ -38,7 +38,9 @@ Add `--list` to print the selection without running it. If only one integration 
 
 The command first builds the runtimes and executables it needs. On Apple Silicon Macs it uses the [setup script](../toolchains/setup-macos-toolchain.sh) environment unless `LLVM_CONFIG` is set. On Windows, prepare the executables yourself. Logs for each crate go to `test-logs/` in the xtask output directory. Tests in `runtime` share process-wide state, so they run on one thread, except for documentation examples, while the other crates run in parallel.
 
-The exit status is nonzero only for failures missing from the [known failures](data/known_failures.tsv). Tests that now pass are reported so you can remove them from the list. Each line has the crate, target, and test name, separated by tabs. The test name `(build)` marks a target that does not compile and is skipped. `(abnormal)` marks a target that exited without reporting results. Do not add entries just to let new failures through.
+The command checks free space on the output disks before and during the run and stops below 8 GiB, because failures on a full disk look like real ones. Set `REML_TEST_MIN_FREE_GIB` to change the limit. It never deletes build output. The first `test all` can use more than 50 GiB.
+
+The exit status is nonzero only when space runs out or for failures missing from the [known failures](data/known_failures.tsv). Tests that now pass are reported so you can remove them from the list. Each line has the crate, target, and test name, separated by tabs. The test name `(build)` marks a target that does not compile and is skipped. `(abnormal)` marks a target that exited without reporting results. Do not add entries just to let new failures through.
 
 ### Prepare executables
 

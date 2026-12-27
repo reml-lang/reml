@@ -10,6 +10,7 @@ mod collections_list;
 mod collections_map;
 mod collections_set;
 mod collections_storage;
+mod collections_update;
 mod complex;
 mod concurrency_actor;
 mod concurrency_channel;
@@ -22,7 +23,7 @@ mod diagnostics;
 mod duration;
 mod host;
 mod io;
-mod json;
+pub(crate) mod json;
 mod lsp;
 mod math;
 mod parse_bytes;
@@ -47,6 +48,7 @@ mod test_runner;
 mod text;
 mod text_position;
 mod text_pretty;
+mod value_reads;
 mod text_regex;
 mod text_unicode;
 mod text_utf8;
@@ -275,7 +277,8 @@ impl Machine<'_> {
             | "std.encode.json.number"
             | "std.encode.json.array"
             | "std.encode.json.object"
-            | "std.encode.json.stringify" => json::call(
+            | "std.encode.json.stringify"
+            | "std.encode.json.parse" => json::call(
                 &mut self.value_operation_context(function, expr),
                 name,
                 args,
@@ -799,8 +802,14 @@ impl Machine<'_> {
             | "std.parse.stream.StreamOutcome" => {
                 self.call_parse_stream_operation(function, expr, name, args)
             }
+            name if reml_contracts::value_reads::contains(name) => {
+                value_reads::call(self, function, expr, name, &args)
+            }
             name if reml_contracts::float_math::complex::Operation::from_path(name).is_some() => {
                 complex::call(self, function, expr, name, &args)
+            }
+            name if reml_contracts::float_math::scalar::Operation::from_path(name).is_some() => {
+                math::call_scalar(self, function, expr, name, &args)
             }
             "std.math.abs"
             | "std.math.min"
@@ -809,6 +818,14 @@ impl Machine<'_> {
             | "std.math.is_finite"
             | "std.math.sin"
             | "std.math.cos"
+            | "std.math.tan"
+            | "std.math.exp"
+            | "std.math.log"
+            | "std.math.pow"
+            | "std.math.sign"
+            | "std.math.saturating.add"
+            | "std.math.saturating.sub"
+            | "std.math.wrapping.add"
             | "std.math.sqrt"
             | "std.math.round_to"
             | "std.math.truncate_to"
@@ -829,6 +846,11 @@ impl Machine<'_> {
             | "std.math.checked.div"
             | "std.math.checked.clamp"
             | "std.math.convert.try_into"
+            | "std.math.convert.round_into"
+            | "std.math.histogram"
+            | "std.math.linear_regression"
+            | "std.math.percentile"
+            | "std.math.rolling_average"
             | "std.math.mean"
             | "std.math.variance"
             | "std.math.quantiles"
@@ -858,11 +880,28 @@ impl Machine<'_> {
             | "std.collections.map.contains_key"
             | "std.collections.map.to_list"
             | "std.collections.map.from_list"
-            | "std.collections.map.from_pairs" => collections_map::call(
+            | "std.collections.map.from_pairs"
+            | "std.collections.map.remove"
+            | "std.collections.map.keys"
+            | reml_contracts::stdlib::v3::MAP_LEN
+            | "std.collections.map.values" => collections_map::call(
                 &mut self.value_operation_context(function, expr),
                 name,
                 args,
             ),
+            "std.collections.map.merge" => self.merge_maps(function, expr, args),
+            reml_contracts::stdlib::v3::MAP_UPDATE | reml_contracts::stdlib::v3::TABLE_UPDATE => {
+                match self.call_collection_update(function, expr, name, &args) {
+                    Some(Ok(Flow::Continue(value))) => Ok(value),
+                    Some(Ok(Flow::Panic(error)) | Err(error)) => Err(error),
+                    _ => Err(self.expr_error(
+                        function,
+                        expr.id,
+                        "execution.mir.type_contract_missing",
+                        "update にはコレクション、キー、更新関数が必要です",
+                    )),
+                }
+            }
             reml_contracts::stdlib::v3::BUFFER_GENERATE => self.generate_buffer(function, expr, args, false),
             reml_contracts::stdlib::v3::BUFFER_MAX_BY_KEY => self.buffer_max_by_key(function, expr, args),
             reml_contracts::stdlib::v3::PARALLEL_GENERATE => self.generate_buffer(function, expr, args, true),
@@ -953,6 +992,9 @@ impl Machine<'_> {
             | "std.collections.table.new_table"
             | "std.collections.table.insert"
             | "std.collections.table.remove"
+            | reml_contracts::stdlib::v3::TABLE_GET
+            | reml_contracts::stdlib::v3::TABLE_CONTAINS_KEY
+            | reml_contracts::stdlib::v3::TABLE_LEN
             | "std.collections.table.iter"
             | "std.collections.table.load_csv"
             | "std.collections.table.load_csv_with_header"

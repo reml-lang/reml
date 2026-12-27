@@ -177,6 +177,7 @@ fn covers(types: &[Type], rows: Vec<Row<'_>>, env: &TypeEnv) -> bool {
                     let PatternKind::Record {
                         fields: written,
                         has_rest,
+                        ..
                     } = kind
                     else {
                         return None;
@@ -429,4 +430,96 @@ fn covers_int(ty: &Type, tail_types: &[Type], rows: &[Row<'_>], env: &TypeEnv) -
             .collect();
         covers(tail_types, at_value, env)
     })
+}
+
+/// `Point { x, y }` の `Point` がバリアントでなくレコードの型を指すなら、レコードの分解として扱う。
+///
+/// 構文だけではバリアントと区別できないため、型の宣言がそろってから書き換える。
+pub(super) fn name_records(module: &Module, env: &TypeEnv) -> Option<Module> {
+    use std::cell::Cell;
+
+    let found = Cell::new(false);
+    let mut rewritten = module.clone();
+    crate::parser::rewrite_patterns(&mut rewritten, &|pattern| {
+        let PatternKind::Constructor { name, args, .. } = &pattern.kind else {
+            return;
+        };
+        let [Pattern {
+            kind: PatternKind::Record {
+                fields, has_rest, ..
+            },
+            ..
+        }] = args.as_slice()
+        else {
+            return;
+        };
+        // `.Box { size }` は、照合する型のバリアントだけを指す。
+        if name.name.starts_with("::")
+            || env.lookup_type_constructor(&name.name).is_some()
+            || lookup_type_decl_with_qualified_fallback(env, &name.name.replace("::", "."))
+                .is_none()
+        {
+            return;
+        }
+        found.set(true);
+        pattern.kind = PatternKind::Record {
+            fields: fields.clone(),
+            has_rest: *has_rest,
+            nominal: Some(name.clone()),
+        };
+    });
+    found.get().then_some(rewritten)
+}
+
+/// 型名を付けたレコードのパターンが照合する型。型引数は未定のまま置く。
+pub(super) fn named_record_type(
+    name: &Ident,
+    env: &TypeEnv,
+    var_gen: &mut TypeVarGen,
+) -> Option<Type> {
+    let declaration = lookup_type_decl_with_qualified_fallback(env, &name.name.replace("::", "."))?;
+    Some(Type::app(
+        declaration.name.clone(),
+        declaration
+            .generics
+            .iter()
+            .map(|_| var_gen.fresh_type())
+            .collect(),
+    ))
+}
+
+/// パターンに書いた型名と、照合する値の型が同じかを調べる。
+pub(super) fn matches_named_record(
+    name: &Ident,
+    target: &Type,
+    env: &TypeEnv,
+    var_gen: &mut TypeVarGen,
+    violations: &mut Vec<TypecheckViolation>,
+) -> bool {
+    let Some(expected) = named_record_type(name, env, var_gen) else {
+        return true;
+    };
+    let same = match (&expected, target) {
+        (
+            Type::App { constructor, .. },
+            Type::App {
+                constructor: actual,
+                ..
+            },
+        ) if constructor == actual => true,
+        _ => {
+            let expected = expand_type_aliases(&expected, env, &mut Vec::new());
+            let target = expand_type_aliases(target, env, &mut Vec::new());
+            ConstraintSolver::new().unify(expected, target).is_ok()
+        }
+    };
+    if !same {
+        violations.push(TypecheckViolation::type_mismatch(
+            name.span,
+            target.clone(),
+            expected,
+            Some("パターンの型名を、照合する値の型に合わせてください。".into()),
+        ));
+    }
+    same
 }

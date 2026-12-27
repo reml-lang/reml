@@ -6,11 +6,11 @@
   ],
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "entries": 2282,
-    "values": 1125,
-    "types": 572,
+    "entries": 2319,
+    "values": 1164,
+    "types": 570,
     "constructors": 585,
-    "authoredCatalog": 2282,
+    "authoredCatalog": 2319,
     "legacyCatalog": 0
   },
   "entries": [
@@ -18715,29 +18715,6 @@
     },
     {
       "category": "type",
-      "surfaceKey": "JsonDecode",
-      "family": "encode",
-      "subfamily": "json",
-      "baselinePresence": true,
-      "currentPresence": true,
-      "states": {
-        "catalog": "closed",
-        "frontend": "closed",
-        "execution": "not_applicable",
-        "backend": "not_applicable",
-        "abi": "not_applicable",
-        "availability": "not_applicable"
-      },
-      "oldOwners": [
-        "std.encode",
-        "language.prelude"
-      ],
-      "findings": [],
-      "gate": "SIC2-G10",
-      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
-    },
-    {
-      "category": "type",
       "surfaceKey": "JsonDecodeOptions",
       "family": "encode",
       "subfamily": "json",
@@ -18762,29 +18739,6 @@
     {
       "category": "type",
       "surfaceKey": "JsonDecoder",
-      "family": "encode",
-      "subfamily": "json",
-      "baselinePresence": true,
-      "currentPresence": true,
-      "states": {
-        "catalog": "closed",
-        "frontend": "closed",
-        "execution": "not_applicable",
-        "backend": "not_applicable",
-        "abi": "not_applicable",
-        "availability": "not_applicable"
-      },
-      "oldOwners": [
-        "std.encode",
-        "language.prelude"
-      ],
-      "findings": [],
-      "gate": "SIC2-G10",
-      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
-    },
-    {
-      "category": "type",
-      "surfaceKey": "JsonEncode",
       "family": "encode",
       "subfamily": "json",
       "baselinePresence": true,
@@ -28582,6 +28536,29 @@
     },
     {
       "category": "value",
+      "surfaceKey": "std.collections.map.len",
+      "family": "collections",
+      "subfamily": "map_persistent",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.collections.map",
+        "std.collections.map"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
       "surfaceKey": "std.collections.map.merge",
       "family": "collections",
       "subfamily": "map_persistent",
@@ -28629,6 +28606,29 @@
     {
       "category": "value",
       "surfaceKey": "std.collections.map.to_list",
+      "family": "collections",
+      "subfamily": "map_persistent",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.collections.map",
+        "std.collections.map"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.collections.map.update",
       "family": "collections",
       "subfamily": "map_persistent",
       "baselinePresence": true,
@@ -29226,7 +29226,53 @@
     },
     {
       "category": "value",
+      "surfaceKey": "std.collections.table.contains_key",
+      "family": "collections",
+      "subfamily": "table_mutable",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.collections.table",
+        "std.collections.table"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
       "surfaceKey": "std.collections.table.freeze",
+      "family": "collections",
+      "subfamily": "table_mutable",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.collections.table",
+        "std.collections.table"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.collections.table.get",
       "family": "collections",
       "subfamily": "table_mutable",
       "baselinePresence": true,
@@ -29273,6 +29319,29 @@
     {
       "category": "value",
       "surfaceKey": "std.collections.table.iter",
+      "family": "collections",
+      "subfamily": "table_mutable",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.collections.table",
+        "std.collections.table"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.collections.table.len",
       "family": "collections",
       "subfamily": "table_mutable",
       "baselinePresence": true,
@@ -29388,6 +29457,29 @@
     {
       "category": "value",
       "surfaceKey": "std.collections.table.share",
+      "family": "collections",
+      "subfamily": "table_mutable",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.collections.table",
+        "std.collections.table"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.collections.table.update",
       "family": "collections",
       "subfamily": "table_mutable",
       "baselinePresence": true,
@@ -32239,6 +32331,213 @@
     },
     {
       "category": "value",
+      "surfaceKey": "std.encode.binary.read_f32",
+      "family": "encode",
+      "subfamily": "binary",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.encode.binary",
+        "std.encode.binary"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.encode.binary.read_f64",
+      "family": "encode",
+      "subfamily": "binary",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.encode.binary",
+        "std.encode.binary"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.encode.binary.read_i16",
+      "family": "encode",
+      "subfamily": "binary",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.encode.binary",
+        "std.encode.binary"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.encode.binary.read_i32",
+      "family": "encode",
+      "subfamily": "binary",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.encode.binary",
+        "std.encode.binary"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.encode.binary.read_i64",
+      "family": "encode",
+      "subfamily": "binary",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.encode.binary",
+        "std.encode.binary"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.encode.binary.read_i8",
+      "family": "encode",
+      "subfamily": "binary",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.encode.binary",
+        "std.encode.binary"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.encode.binary.read_u16",
+      "family": "encode",
+      "subfamily": "binary",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.encode.binary",
+        "std.encode.binary"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.encode.binary.read_u32",
+      "family": "encode",
+      "subfamily": "binary",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.encode.binary",
+        "std.encode.binary"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.encode.binary.read_u64",
+      "family": "encode",
+      "subfamily": "binary",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.encode.binary",
+        "std.encode.binary"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
       "surfaceKey": "std.encode.binary.write",
       "family": "encode",
       "subfamily": "binary",
@@ -32423,6 +32722,98 @@
     },
     {
       "category": "value",
+      "surfaceKey": "std.encode.json.as_bool",
+      "family": "encode",
+      "subfamily": "json",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.encode.json",
+        "std.encode.json"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.encode.json.as_float",
+      "family": "encode",
+      "subfamily": "json",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.encode.json",
+        "std.encode.json"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.encode.json.as_int",
+      "family": "encode",
+      "subfamily": "json",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.encode.json",
+        "std.encode.json"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.encode.json.as_string",
+      "family": "encode",
+      "subfamily": "json",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.encode.json",
+        "std.encode.json"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
       "surfaceKey": "std.encode.json.bool",
       "family": "encode",
       "subfamily": "json",
@@ -32516,6 +32907,121 @@
     {
       "category": "value",
       "surfaceKey": "std.encode.json.encoder",
+      "family": "encode",
+      "subfamily": "json",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.encode.json",
+        "std.encode.json"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.encode.json.fields",
+      "family": "encode",
+      "subfamily": "json",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.encode.json",
+        "std.encode.json"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.encode.json.get",
+      "family": "encode",
+      "subfamily": "json",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.encode.json",
+        "std.encode.json"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.encode.json.is_null",
+      "family": "encode",
+      "subfamily": "json",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.encode.json",
+        "std.encode.json"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.encode.json.item",
+      "family": "encode",
+      "subfamily": "json",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.encode.json",
+        "std.encode.json"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.encode.json.items",
       "family": "encode",
       "subfamily": "json",
       "baselinePresence": true,
@@ -37322,6 +37828,98 @@
     },
     {
       "category": "value",
+      "surfaceKey": "std.math.acos",
+      "family": "math",
+      "subfamily": "acos",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.math",
+        "std.math.acos"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.math.asin",
+      "family": "math",
+      "subfamily": "asin",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.math",
+        "std.math.asin"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.math.atan",
+      "family": "math",
+      "subfamily": "atan",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.math",
+        "std.math.atan"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.math.atan2",
+      "family": "math",
+      "subfamily": "atan2",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.math",
+        "std.math.atan2"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
       "surfaceKey": "std.math.bits.count_ones",
       "family": "math",
       "subfamily": "bits",
@@ -37430,6 +38028,29 @@
       "oldOwners": [
         "std.math.bits",
         "std.math.bits"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.math.ceil",
+      "family": "math",
+      "subfamily": "ceil",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.math",
+        "std.math.ceil"
       ],
       "findings": [],
       "gate": "SIC2-G10",
@@ -37989,6 +38610,29 @@
     },
     {
       "category": "value",
+      "surfaceKey": "std.math.degrees",
+      "family": "math",
+      "subfamily": "degrees",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.math",
+        "std.math.degrees"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
       "surfaceKey": "std.math.div_ceil",
       "family": "math",
       "subfamily": "div_ceil",
@@ -38035,6 +38679,52 @@
     },
     {
       "category": "value",
+      "surfaceKey": "std.math.floor",
+      "family": "math",
+      "subfamily": "floor",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.math",
+        "std.math.floor"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.math.fract",
+      "family": "math",
+      "subfamily": "fract",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.math",
+        "std.math.fract"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
       "surfaceKey": "std.math.histogram",
       "family": "math",
       "subfamily": "histogram",
@@ -38074,6 +38764,29 @@
       "oldOwners": [
         "std.math",
         "std.math.is_finite"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.math.lerp",
+      "family": "math",
+      "subfamily": "lerp",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.math",
+        "std.math.lerp"
       ],
       "findings": [],
       "gate": "SIC2-G10",
@@ -38311,6 +39024,29 @@
     },
     {
       "category": "value",
+      "surfaceKey": "std.math.radians",
+      "family": "math",
+      "subfamily": "radians",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.math",
+        "std.math.radians"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
       "surfaceKey": "std.math.rolling_average",
       "family": "math",
       "subfamily": "rolling_average",
@@ -38327,6 +39063,29 @@
       "oldOwners": [
         "std.math",
         "std.math.rolling_average"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.math.round",
+      "family": "math",
+      "subfamily": "round",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.math",
+        "std.math.round"
       ],
       "findings": [],
       "gate": "SIC2-G10",
@@ -38442,6 +39201,29 @@
       "oldOwners": [
         "std.math",
         "std.math.sin"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.math.sin_cos",
+      "family": "math",
+      "subfamily": "sin_cos",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.math",
+        "std.math.sin_cos"
       ],
       "findings": [],
       "gate": "SIC2-G10",
@@ -48707,7 +49489,76 @@
     },
     {
       "category": "value",
+      "surfaceKey": "std.text.bytes.at",
+      "family": "text",
+      "subfamily": "bytes",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.text.bytes",
+        "std.text.bytes"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
       "surfaceKey": "std.text.bytes.from_list",
+      "family": "text",
+      "subfamily": "bytes",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.text.bytes",
+        "std.text.bytes"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.text.bytes.get",
+      "family": "text",
+      "subfamily": "bytes",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.text.bytes",
+        "std.text.bytes"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.text.bytes.len",
       "family": "text",
       "subfamily": "bytes",
       "baselinePresence": true,

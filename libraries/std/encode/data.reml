@@ -1,0 +1,246 @@
+//! 自作の型と、JSON などの形式との間で値を変換する。
+//!
+//! 型は `Data` との変換だけを書く。形式の側は `Data` と自分の値を変換するので、形式を加えても
+//! 型の実装は変わらない。
+module std.encode.data
+
+use std.collections.map as Map
+use std.encode.json as Json
+
+/// 形式に依存しない値。
+pub enum Data =
+  | Null
+  | Bool(bool)
+  | Int(int)
+  | Float(float)
+  | Text(string)
+  | Bytes(bytes)
+  /// RFC 3339 の形で書いた日時、日付、時刻。
+  | Time(string)
+  | Items(List<Data>)
+  | Fields(Map<string, Data>)
+
+pub trait Encode {
+  fn encode(self: Self) -> Result<Data, EncodeError>
+}
+
+pub trait Decode {
+  fn decode(data: Data) -> Result<Self, DecodeError>
+}
+
+/// 失敗した場所は、`message` の先頭に `.users[2].name: ` の形で付ける。
+fn decode_error(message: string) -> DecodeError =
+  { code: "std.encode.data.mismatch", message: ": " + message }
+
+fn encode_error(message: string) -> EncodeError =
+  { code: "std.encode.data.unsupported", message: ": " + message }
+
+/// 値の種類が違うことを示す失敗を作る。
+pub fn mismatch(expected: string, data: Data) -> DecodeError {
+  let actual = kind(data)
+  decode_error("expected {expected}, found {actual}")
+}
+
+/// 値の種類の名前。
+pub fn kind(data: Data) -> string = match data with
+  | .Null -> "null"
+  | .Bool(_) -> "bool"
+  | .Int(_) -> "int"
+  | .Float(_) -> "float"
+  | .Text(_) -> "string"
+  | .Bytes(_) -> "bytes"
+  | .Time(_) -> "time"
+  | .Items(_) -> "list"
+  | .Fields(_) -> "table"
+
+fn within<T>(place: string, result: Result<T, DecodeError>) -> Result<T, DecodeError> = match result with
+  | .Ok(value) -> Ok(value)
+  | .Err(error) -> Err({ code: error.code, message: place + error.message })
+
+/// 表の `name` を読む。
+///
+/// `Option` として読むときは、キーがない場合も `null` も `None` になる。ほかの型では失敗する。
+pub fn field<T>(data: Data, name: string) -> Result<T, DecodeError> where T: Decode =
+  field_with(data, name, |value| T.decode(value))
+
+/// 表の `name` を `read` で読む。キーがなければ `Data.Null` を渡す。
+pub fn field_with<T>(
+  data: Data, name: string, read: fn(Data) -> Result<T, DecodeError>,
+) -> Result<T, DecodeError> {
+  let entries = try fields(data)
+  match entries.get(name) with
+  | .Some(value) -> within("." + name, read(value))
+  | .None -> match read(Data.Null) with
+    | .Ok(value) -> Ok(value)
+    | .Err(_) -> within("." + name, Err(decode_error("value is missing")))
+}
+
+/// 表の `name` を読む。キーがないか `null` なら `fallback` を返す。
+pub fn field_or<T>(data: Data, name: string, fallback: T) -> Result<T, DecodeError> where T: Decode {
+  let entries = try fields(data)
+  match entries.get(name) with
+  | .None -> Ok(fallback)
+  | .Some(.Null) -> Ok(fallback)
+  | .Some(value) -> within("." + name, T.decode(value))
+}
+
+/// 表の中身を取り出す。
+pub fn fields(data: Data) -> Result<Map<string, Data>, DecodeError> = match data with
+  | .Fields(entries) -> Ok(entries)
+  | _ -> Err(mismatch("table", data))
+
+/// 並びの要素を、順に `read` で読む。
+pub fn items_with<T>(data: Data, read: fn(Data) -> Result<T, DecodeError>) -> Result<List<T>, DecodeError> {
+  let values = try items(data)
+  var next = 0
+  Ok([for value in values -> {
+    let index = next
+    next = next + 1
+    try within("[{index}]", read(value))
+  }])
+}
+
+/// 列の中身を取り出す。
+pub fn items(data: Data) -> Result<List<Data>, DecodeError> = match data with
+  | .Items(values) -> Ok(values)
+  | _ -> Err(mismatch("list", data))
+
+/// 名前と値の組から表を作る。`null` の値は省く。
+pub fn record(entries: List<(string, Data)>) -> Data {
+  var result: Map<string, Data> = Map.empty()
+  for (name, value) in entries {
+    match value with
+    | .Null -> ()
+    | _ -> { result = result.insert(name, value) }
+  }
+  Data.Fields(result)
+}
+
+/// 値を JSON にする。
+pub fn to_json<T>(value: T) -> Result<Json, EncodeError> where T: Encode =
+  match json_of(try value.encode()) with
+  | .Ok(json) -> Ok(json)
+  | .Err(error) -> Err({ code: error.code, message: "$" + error.message })
+
+/// JSON から値を作る。
+pub fn from_json<T>(json: Json) -> Result<T, DecodeError> where T: Decode =
+  from_json_with(json, |data| T.decode(data))
+
+/// JSON から、`read` で値を作る。
+pub fn from_json_with<T>(json: Json, read: fn(Data) -> Result<T, DecodeError>) -> Result<T, DecodeError> =
+  within("$", read(of_json(json)))
+
+fn json_of(data: Data) -> Result<Json, EncodeError> = match data with
+  | .Null -> Ok(Json.null())
+  | .Bool(value) -> Ok(Json.bool(value))
+  | .Int(value) -> Ok(Json.number(value))
+  | .Float(value) ->
+    if value - value == 0.0 then Ok(Json.number(value))
+    else Err(encode_error("a non-finite number has no JSON form"))
+  | .Text(value) -> Ok(Json.string(value))
+  | .Bytes(_) -> Err(encode_error("bytes have no JSON form"))
+  | .Time(_) -> Err(encode_error("a time has no JSON form"))
+  | .Items(values) -> Ok(Json.array([for value in values -> try json_of(value)]))
+  | .Fields(entries) -> {
+    var result: Map<string, Json> = Map.empty()
+    for (name, value) in Map.to_list(entries) {
+      result = result.insert(name, try json_of(value))
+    }
+    Ok(Json.object(result))
+  }
+
+fn of_json(json: Json) -> Data {
+  if let Some(value) = json.as_string() { return Data.Text(value) }
+  if let Some(value) = json.as_int() { return Data.Int(value) }
+  if let Some(value) = json.as_float() { return Data.Float(value) }
+  if let Some(value) = json.as_bool() { return Data.Bool(value) }
+  if let Some(values) = json.items() { return Data.Items([for value in values -> of_json(value)]) }
+  if let Some(entries) = json.fields() {
+    var result: Map<string, Data> = Map.empty()
+    for (name, value) in Map.to_list(entries) { result = result.insert(name, of_json(value)) }
+    return Data.Fields(result)
+  }
+  Data.Null
+}
+
+impl Encode for Data { fn encode(self: Self) -> Result<Data, EncodeError> = Ok(self) }
+impl Decode for Data { fn decode(data: Data) -> Result<Self, DecodeError> = Ok(data) }
+
+impl Encode for Json { fn encode(self: Self) -> Result<Data, EncodeError> = Ok(of_json(self)) }
+impl Decode for Json {
+  fn decode(data: Data) -> Result<Self, DecodeError> = match json_of(data) with
+    | .Ok(json) -> Ok(json)
+    | .Err(error) -> Err({ code: "std.encode.data.mismatch", message: error.message })
+}
+
+impl Encode for bool { fn encode(self: Self) -> Result<Data, EncodeError> = Ok(Data.Bool(self)) }
+impl Decode for bool {
+  fn decode(data: Data) -> Result<Self, DecodeError> = match data with
+    | .Bool(value) -> Ok(value)
+    | _ -> Err(mismatch("bool", data))
+}
+
+impl Encode for int { fn encode(self: Self) -> Result<Data, EncodeError> = Ok(Data.Int(self)) }
+impl Decode for int {
+  fn decode(data: Data) -> Result<Self, DecodeError> = match data with
+    | .Int(value) -> Ok(value)
+    | _ -> Err(mismatch("int", data))
+}
+
+impl Encode for float { fn encode(self: Self) -> Result<Data, EncodeError> = Ok(Data.Float(self)) }
+impl Decode for float {
+  fn decode(data: Data) -> Result<Self, DecodeError> = match data with
+    | .Float(value) -> Ok(value)
+    | .Int(value) -> Ok(value as float)
+    | _ -> Err(mismatch("float", data))
+}
+
+impl Encode for string { fn encode(self: Self) -> Result<Data, EncodeError> = Ok(Data.Text(self)) }
+impl Decode for string {
+  fn decode(data: Data) -> Result<Self, DecodeError> = match data with
+    | .Text(value) -> Ok(value)
+    | _ -> Err(mismatch("string", data))
+}
+
+impl Encode for bytes { fn encode(self: Self) -> Result<Data, EncodeError> = Ok(Data.Bytes(self)) }
+impl Decode for bytes {
+  fn decode(data: Data) -> Result<Self, DecodeError> = match data with
+    | .Bytes(value) -> Ok(value)
+    | _ -> Err(mismatch("bytes", data))
+}
+
+impl<T> Encode for Option<T> where T: Encode {
+  fn encode(self: Self) -> Result<Data, EncodeError> = match self with
+    | .Some(value) -> value.encode()
+    | .None -> Ok(Data.Null)
+}
+impl<T> Decode for Option<T> where T: Decode {
+  fn decode(data: Data) -> Result<Self, DecodeError> = match data with
+    | .Null -> Ok(None)
+    | _ -> Ok(Some(try T.decode(data)))
+}
+
+impl<T> Encode for List<T> where T: Encode {
+  fn encode(self: Self) -> Result<Data, EncodeError> =
+    Ok(Data.Items([for value in self -> try value.encode()]))
+}
+impl<T> Decode for List<T> where T: Decode {
+  fn decode(data: Data) -> Result<Self, DecodeError> = items_with(data, |value| T.decode(value))
+}
+
+impl<T> Encode for Map<string, T> where T: Encode {
+  fn encode(self: Self) -> Result<Data, EncodeError> {
+    var result: Map<string, Data> = Map.empty()
+    for (name, value) in Map.to_list(self) { result = result.insert(name, try value.encode()) }
+    Ok(Data.Fields(result))
+  }
+}
+impl<T> Decode for Map<string, T> where T: Decode {
+  fn decode(data: Data) -> Result<Self, DecodeError> {
+    var result: Map<string, T> = Map.empty()
+    for (name, value) in Map.to_list(try fields(data)) {
+      result = result.insert(name, try within("." + name, T.decode(value)))
+    }
+    Ok(result)
+  }
+}

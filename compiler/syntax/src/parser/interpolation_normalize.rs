@@ -2,8 +2,8 @@
 
 use super::ast::{
     Decl, DeclKind, Expr, ExprKind, HandleExpr, HandlerEntry, ImplItem, InlineAsmExpr,
-    InterpolatedStringSegment, Literal, LiteralKind, LlvmIrExpr, MatchArm, Module, Stmt, StmtKind,
-    StringKind,
+    InterpolatedStringSegment, Literal, LiteralKind, LlvmIrExpr, MatchArm, Module, Param, Stmt,
+    StmtKind, StringKind, TraitItemKind,
 };
 use super::interpolation_scanner::scan_interpolation_with_literal_braces;
 use super::interpolation_spans::remap_expr_span;
@@ -37,6 +37,7 @@ pub(super) fn normalize_string_interpolations(
         syntax_recovery,
     };
     for function in &mut module.functions {
+        normalize_parameter_defaults(&mut function.params, &mut diagnostics);
         normalize_expr_string_interpolation(&mut function.body, &mut diagnostics);
     }
     for active_pattern in &mut module.active_patterns {
@@ -70,14 +71,37 @@ fn normalize_decl_string_interpolation(decl: &mut Decl, diagnostics: &mut Interp
             for item in &mut impl_decl.items {
                 match item {
                     ImplItem::Function(function) => {
+                        normalize_parameter_defaults(&mut function.params, diagnostics);
                         normalize_expr_string_interpolation(&mut function.body, diagnostics);
                     }
                     ImplItem::Decl(decl) => normalize_decl_string_interpolation(decl, diagnostics),
                 }
             }
         }
+        DeclKind::Trait(trait_decl) => {
+            for item in &mut trait_decl.items {
+                match &mut item.kind {
+                    TraitItemKind::Function {
+                        signature,
+                        default_body,
+                    } => {
+                        normalize_parameter_defaults(&mut signature.params, diagnostics);
+                        if let Some(body) = default_body {
+                            normalize_expr_string_interpolation(body, diagnostics);
+                        }
+                    }
+                    TraitItemKind::AssociatedConst {
+                        default: Some(value),
+                        ..
+                    } => normalize_expr_string_interpolation(value, diagnostics),
+                    TraitItemKind::AssociatedConst { default: None, .. }
+                    | TraitItemKind::AssociatedType { .. } => {}
+                }
+            }
+        }
         DeclKind::Module(module_decl) => {
             for function in &mut module_decl.body.functions {
+                normalize_parameter_defaults(&mut function.params, diagnostics);
                 normalize_expr_string_interpolation(&mut function.body, diagnostics);
             }
             for active_pattern in &mut module_decl.body.active_patterns {
@@ -91,6 +115,12 @@ fn normalize_decl_string_interpolation(decl: &mut Decl, diagnostics: &mut Interp
             }
         }
         _ => {}
+    }
+}
+
+fn normalize_parameter_defaults(params: &mut [Param], diagnostics: &mut InterpolationInput<'_>) {
+    for value in params.iter_mut().filter_map(|param| param.default.as_mut()) {
+        normalize_expr_string_interpolation(value, diagnostics);
     }
 }
 
@@ -119,6 +149,9 @@ fn normalize_expr_string_interpolation(expr: &mut Expr, diagnostics: &mut Interp
                 normalize_expr_string_interpolation(element, diagnostics);
             }
         }
+        ExprKind::Literal(Literal {
+            value: LiteralKind::Repeat { value, .. },
+        }) => normalize_expr_string_interpolation(value, diagnostics),
         ExprKind::InterpolatedString { segments, .. } => normalize_segments(segments, diagnostics),
         ExprKind::AsCast { expr: inner, .. } => {
             normalize_expr_string_interpolation(inner, diagnostics);

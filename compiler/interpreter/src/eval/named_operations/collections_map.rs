@@ -71,6 +71,15 @@ pub(in crate::eval) fn call(
                 )),
             }
         }
+        reml_contracts::stdlib::v3::MAP_LEN => match args.as_slice() {
+            [MirValue::Map(entries)] => Ok(MirValue::Int(entries.len() as i128)),
+            _ => Err(at_expr(
+                function_name,
+                expr,
+                "execution.mir.type_contract_missing",
+                "std.collections.map.len argument mismatch",
+            )),
+        },
         "std.collections.map.to_list" => match args.as_slice() {
             [MirValue::Map(entries)] => context.allocate(MirValue::Array(
                 entries
@@ -83,6 +92,41 @@ pub(in crate::eval) fn call(
                 expr,
                 "execution.mir.type_contract_missing",
                 "std.collections.map.to_list argument mismatch",
+            )),
+        },
+        "std.collections.map.keys" | "std.collections.map.values" => match args.as_slice() {
+            [MirValue::Map(entries)] => {
+                let values = entries
+                    .iter()
+                    .map(|(key, value)| if name.ends_with("keys") { key } else { value })
+                    .cloned()
+                    .collect();
+                context.allocate(MirValue::Iter(IterValue::from_values(values)))
+            }
+            _ => Err(at_expr(
+                function_name,
+                expr,
+                "execution.mir.type_contract_missing",
+                format!("{name} argument mismatch"),
+            )),
+        },
+        "std.collections.map.remove" => match args.as_slice() {
+            [MirValue::Map(entries), key] => {
+                let mut result = entries.clone();
+                let removed = result
+                    .iter()
+                    .position(|(current, _)| mir_collection_value_eq(current, key))
+                    .map(|index| result.remove(index).1);
+                context.allocate(MirValue::Tuple(vec![
+                    mir_option(removed),
+                    MirValue::Map(result),
+                ]))
+            }
+            _ => Err(at_expr(
+                function_name,
+                expr,
+                "execution.mir.type_contract_missing",
+                "std.collections.map.remove argument mismatch",
             )),
         },
         "std.collections.map.from_list" => match args.as_slice() {

@@ -4,7 +4,8 @@ use super::{
     delimiter_recovery::closing_delimiter, range_to_span, Expr, ExprKind, Ident, MatchArm, Pattern,
     PatternKind, SyntaxRecoveryMode, TokenKind,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 type MatchTail = (Option<Expr>, bool, Option<Ident>);

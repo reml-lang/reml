@@ -1,8 +1,8 @@
 //! ゲストの構造型Diagnosticを構築し、ログに保持するメタデータを加工する。
 
 use super::{
-    boxed_string, container, inc_ref, items, owned_record, record, reml_adt_new, reml_box_i64,
-    GuestString, LogEntries, Owned, Value, TAG_LIST, TAG_MAP, TAG_RECORD,
+    boxed_string, inc_ref, items, list, map, owned_record, record, reml_adt_new, reml_box_i64,
+    GuestString, LogEntries, Owned, Value, TAG_MAP, TAG_RECORD,
 };
 use core::ptr;
 
@@ -19,9 +19,9 @@ pub(super) unsafe fn fields<'a>(value: Value) -> Option<&'a [Value; DIAGNOSTIC_F
 
 unsafe fn diagnostic(message: Value, code: &'static str, audit: Value) -> Value {
     let code = Owned(GuestString::literal(code).box_string());
-    let codes = container(&[code.0], TAG_LIST);
-    let empty_list = container(&[], TAG_LIST);
-    let empty_map = container(&[], TAG_MAP);
+    let codes = list(&[code.0]);
+    let empty_list = list(&[]);
+    let empty_map = map(&[]);
     let none = ptr::null_mut();
     let audit = if audit.is_null() {
         record(&[none, none, none, empty_map.0])

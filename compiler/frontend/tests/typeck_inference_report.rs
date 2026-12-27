@@ -32,7 +32,7 @@ fn typecheck_source_with_config(source: &str, config: &TypecheckConfig) -> Typec
 
 #[test]
 fn typecheck_report_emits_typed_function_summary() {
-    let report = typecheck_source("fn sum(x_int, y_int) = x_int + y_int");
+    let report = typecheck_source("fn sum(x_int, y_int) = if true then x_int else y_int");
     assert_eq!(report.status, TypecheckStatus::Success);
     assert!(report.is_success());
     assert!(report.can_publish_mir());
@@ -414,6 +414,63 @@ fn execution_graph_closure_captures_survive_the_module_boundary() {
 }
 
 #[test]
+fn lambda_captures_follow_first_use_in_every_analysis() {
+    fn collect(value: &Value, captures: &mut Vec<Vec<String>>) {
+        match value {
+            Value::Object(object) => {
+                if let Some(Value::Array(items)) = object.get("captures") {
+                    captures.push(
+                        items
+                            .iter()
+                            .map(|item| item["name"].as_str().expect("capture name").to_string())
+                            .collect(),
+                    );
+                }
+                object.values().for_each(|value| collect(value, captures));
+            }
+            Value::Array(values) => values.iter().for_each(|value| collect(value, captures)),
+            _ => {}
+        }
+    }
+
+    for (source, expected) in [
+        (
+            "fn apply(g: fn(int) -> int) -> int = g(1)\n\
+             fn f(a: int, b: int, c: int, d: int, e: int) -> int = apply(|x| x + d + b + e + a + c + d)",
+            vec!["d", "b", "e", "a", "c"],
+        ),
+        (
+            "trait P { fn p(self) -> int; }\n\
+             trait Q { fn q(self) -> int; }\n\
+             trait R { fn r(self) -> int; }\n\
+             trait S { fn s(self) -> int; }\n\
+             impl P for int { fn p(self) -> int = 1 }\n\
+             impl Q for int { fn q(self) -> int = 2 }\n\
+             impl R for int { fn r(self) -> int = 3 }\n\
+             impl S for int { fn s(self) -> int = 4 }\n\
+             fn apply(g: fn(int) -> int) -> int = g(1)\n\
+             fn f<A: P + Q + R + S>(a: A) -> int = apply(|x| x + a.s() + a.r() + a.q() + a.p())",
+            vec!["a", "__dict__P", "__dict__Q", "__dict__R", "__dict__S"],
+        ),
+    ] {
+        // Hash maps get new seeds in each analysis, so a dependency on their order shows up here.
+        for _ in 0..16 {
+            let report = typecheck_source(source);
+            assert!(report.is_success(), "violations: {:?}", report.violations);
+            for carrier in [
+                serde_json::to_value(&report.typed_module).expect("typed module"),
+                serde_json::to_value(&report.mir).expect("MIR"),
+            ] {
+                let mut captures = Vec::new();
+                collect(&carrier, &mut captures);
+                assert!(!captures.is_empty());
+                assert!(captures.iter().all(|names| *names == expected), "{captures:?}");
+            }
+        }
+    }
+}
+
+#[test]
 fn execution_graph_reports_unresolved_dynamic_callable_effects_with_spans() {
     let report = typecheck_source(
         "fn left() -> int = 1\nfn right() -> int = 2\nfn bad() -> ExecutionGraph<Unit, int> = std.concurrency.plan.flow(if true { left } else { right })",
@@ -429,7 +486,7 @@ fn execution_graph_reports_unresolved_dynamic_callable_effects_with_spans() {
 
 #[test]
 fn typecheck_report_serializes_typed_module_and_metrics() {
-    let report = typecheck_source("fn pair(x_int, y_int) = x_int + y_int");
+    let report = typecheck_source("fn pair(x_int, y_int) = if true then x_int else y_int");
     assert_eq!(report.metrics.typed_functions, 1);
     assert!(report.metrics.constraints_total >= 1);
     let serialized =

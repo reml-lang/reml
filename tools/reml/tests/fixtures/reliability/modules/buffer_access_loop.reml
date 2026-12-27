@@ -1,0 +1,12 @@
+use std.collections.buffer as Buffer
+
+fn main() -> int {
+  var values: Buffer<int> = [1, 2, *]
+  var total = 0
+  for i in 0..12000 {
+    values[0] = i % 7
+    total += values[0] + values[1]
+  }
+  let _ = println("{total}")
+  0
+}

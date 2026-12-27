@@ -43,14 +43,19 @@ void dr_end(dr_context *context);
 /* 呼び出し中だけ資源を借りて、配列順に描画する。 */
 enum dr_opcode {
     DR_FILL, DR_STROKE, DR_SAVE, DR_RESTORE, DR_TRANSLATE, DR_SCALE, DR_ROTATE,
-    DR_CLIP, DR_IMAGE, DR_TEXT
+    DR_CLIP, DR_IMAGE, DR_TEXT, DR_SCENE, DR_FORGET
 };
 typedef struct {
     uint32_t op, color;
     float args[5];
-    const void *resource; /* DR_IMAGE は dr_image、DR_TEXT は tl_line */
+    /* DR_IMAGE は dr_image、DR_TEXT は tl_line、DR_SCENE は dr_scene、DR_FORGET は
+     * color 個のメッシュ ID。 */
+    const void *resource;
     dr_context *fonts;   /* DR_TEXT で行の整形に使ったエンジンのキャッシュ */
 } dr_command;
 bool dr_execute(dr_context *context, const dr_command *commands, size_t count);
+/* 立体の命令を実行する処理。GPU の描画中だけ登録する。 */
+typedef bool (*dr_space_run)(void *data, const dr_command *command);
+void dr_set_space(dr_context *context, dr_space_run run, void *data);
 
 #endif

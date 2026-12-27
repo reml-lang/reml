@@ -1,0 +1,9 @@
+fn label(value: int) {
+  if value > 0 { return value }
+  "なし"
+}
+
+fn main() -> int {
+  let _ = println("{label(0)}")
+  0
+}

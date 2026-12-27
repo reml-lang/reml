@@ -6,7 +6,7 @@
 
 | 担当 | 検査と対象 | 次に判断すること |
 | --- | --- | --- |
-| [標準 API](../../../libraries/std/maintenance.md) | `node dev/stdlib_api/generate.mjs --check` で値 API 226件の完了証跡が不足 | 各 ID の実行経路と完了証跡を対応付ける。生成物、登録、実行証跡の判定を分け、保留17件と互換187件の扱いを維持する |
+| [標準 API](../../../libraries/std/maintenance.md) | `node dev/stdlib_api/generate.mjs --check` で値 API 238件の完了証跡が不足 | 各 ID の実行経路と完了証跡を対応付ける。生成物、登録、実行証跡の判定を分け、保留17件と互換187件の扱いを維持する |
 | [命名監査](../../scripts/api_naming_audit/) | `node dev/scripts/api_naming_audit/audit.mjs --check` の `formalFindings` 10件（[一覧](../../scripts/api_naming_audit/findings.jsonl)の `API-NAMING-0001` 〜 `API-NAMING-0010`）。終了値は0 | 公開名と互換名の根拠を確認し、変更時は移行先を定めてから監査を再実行する |
 | [Wasm 実行](../../../compiler/execution/src/engines/component_wasm.rs) | [V14-B005](../../../docs/books/programming/examples/V14/check/component_surface.reml) でレコード分解の代わりに `echo_record({ x: 2, y: 3 }).x - 2` を返すと、WASI 0.2 reactor のリンク時に `reml_field_access` が未解決になる | 直接のフィールド参照と分解の生成コードを比較し、同じ入力で Wasmtime の往復試験を行う |
 | [C 連携](../../../tools/bindgen/) | `python3 dev/ci/interop/verify-bindgen.py` の `sum_samples` | 推論した `!{panic, ffi}` と宣言 `!{unsafe, ffi}` の差による `effects.contract.mismatch` を検討する。データ配置の検査は独立して実行する |

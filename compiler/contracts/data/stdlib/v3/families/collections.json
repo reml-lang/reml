@@ -2566,6 +2566,20 @@
         "specificationOwner": "libraries/std/collections/reference.md"
       },
       {
+        "key": "value:std.collections.map.len",
+        "canonicalPath": "std.collections.map.len",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.collections.map",
+        "catalogFamily": "collections",
+        "subfamily": "map_persistent",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/collections/reference.md"
+      },
+      {
         "key": "value:std.collections.map.merge",
         "canonicalPath": "std.collections.map.merge",
         "category": "value",
@@ -2596,6 +2610,20 @@
       {
         "key": "value:std.collections.map.to_list",
         "canonicalPath": "std.collections.map.to_list",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.collections.map",
+        "catalogFamily": "collections",
+        "subfamily": "map_persistent",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/collections/reference.md"
+      },
+      {
+        "key": "value:std.collections.map.update",
+        "canonicalPath": "std.collections.map.update",
         "category": "value",
         "stability": "stable",
         "namespace": "std.collections.map",
@@ -2964,8 +2992,36 @@
         "specificationOwner": "libraries/std/collections/reference.md"
       },
       {
+        "key": "value:std.collections.table.contains_key",
+        "canonicalPath": "std.collections.table.contains_key",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.collections.table",
+        "catalogFamily": "collections",
+        "subfamily": "table_mutable",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/collections/reference.md"
+      },
+      {
         "key": "value:std.collections.table.freeze",
         "canonicalPath": "std.collections.table.freeze",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.collections.table",
+        "catalogFamily": "collections",
+        "subfamily": "table_mutable",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/collections/reference.md"
+      },
+      {
+        "key": "value:std.collections.table.get",
+        "canonicalPath": "std.collections.table.get",
         "category": "value",
         "stability": "stable",
         "namespace": "std.collections.table",
@@ -2994,6 +3050,20 @@
       {
         "key": "value:std.collections.table.iter",
         "canonicalPath": "std.collections.table.iter",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.collections.table",
+        "catalogFamily": "collections",
+        "subfamily": "table_mutable",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/collections/reference.md"
+      },
+      {
+        "key": "value:std.collections.table.len",
+        "canonicalPath": "std.collections.table.len",
         "category": "value",
         "stability": "stable",
         "namespace": "std.collections.table",
@@ -3064,6 +3134,20 @@
       {
         "key": "value:std.collections.table.share",
         "canonicalPath": "std.collections.table.share",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.collections.table",
+        "catalogFamily": "collections",
+        "subfamily": "table_mutable",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/collections/reference.md"
+      },
+      {
+        "key": "value:std.collections.table.update",
+        "canonicalPath": "std.collections.table.update",
         "category": "value",
         "stability": "stable",
         "namespace": "std.collections.table",
@@ -9834,6 +9918,64 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs"
       },
       {
+        "surfaceKey": "value:std.collections.map.len",
+        "signature": {
+          "id": "std-collections-map-len-v1",
+          "typeParameters": [
+            {
+              "name": "K",
+              "constraints": []
+            },
+            {
+              "name": "V",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "named",
+                "path": "Map",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "K"
+                  },
+                  {
+                    "kind": "variable",
+                    "name": "V"
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "int"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs"
+      },
+      {
         "surfaceKey": "value:std.collections.map.merge",
         "signature": {
           "id": "std-collections-map-merge-v1",
@@ -10099,6 +10241,117 @@
           },
           "ownership": {
             "parameters": [
+              "owned"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs"
+      },
+      {
+        "surfaceKey": "value:std.collections.map.update",
+        "signature": {
+          "id": "std-collections-map-update-v1",
+          "typeParameters": [
+            {
+              "name": "K",
+              "constraints": [
+                "CollectionKey"
+              ]
+            },
+            {
+              "name": "V",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "named",
+                "path": "Map",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "K"
+                  },
+                  {
+                    "kind": "variable",
+                    "name": "V"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "arg1",
+              "ty": {
+                "kind": "variable",
+                "name": "K"
+              }
+            },
+            {
+              "name": "arg2",
+              "ty": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "kind": "named",
+                    "path": "Option",
+                    "arguments": [
+                      {
+                        "kind": "variable",
+                        "name": "V"
+                      }
+                    ]
+                  }
+                ],
+                "result": {
+                  "kind": "named",
+                  "path": "Option",
+                  "arguments": [
+                    {
+                      "kind": "variable",
+                      "name": "V"
+                    }
+                  ]
+                },
+                "effects": {
+                  "effects": [],
+                  "openRow": null
+                }
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Map",
+            "arguments": [
+              {
+                "kind": "variable",
+                "name": "K"
+              },
+              {
+                "kind": "variable",
+                "name": "V"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "owned",
+              "owned",
               "owned"
             ],
             "result": "owned"
@@ -11560,6 +11813,77 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/expression/assign.rs"
       },
       {
+        "surfaceKey": "value:std.collections.table.contains_key",
+        "signature": {
+          "id": "std-collections-table-contains_key-v2",
+          "typeParameters": [
+            {
+              "name": "K",
+              "constraints": [
+                "CollectionKey"
+              ]
+            },
+            {
+              "name": "V",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "table",
+              "ty": {
+                "kind": "named",
+                "path": "Table",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "K"
+                  },
+                  {
+                    "kind": "variable",
+                    "name": "V"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "key",
+              "ty": {
+                "kind": "variable",
+                "name": "K"
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "bool"
+          },
+          "effects": {
+            "effects": [
+              "panic",
+              "read"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "owned"
+            ],
+            "result": "copy"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs"
+      },
+      {
         "surfaceKey": "value:std.collections.table.freeze",
         "signature": {
           "id": "std-collections-table-freeze-v2",
@@ -11629,6 +11953,88 @@
         "binding": {
           "kind": "custom",
           "id": "std-collections-table-freeze-v2"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs"
+      },
+      {
+        "surfaceKey": "value:std.collections.table.get",
+        "signature": {
+          "id": "std-collections-table-get-v2",
+          "typeParameters": [
+            {
+              "name": "K",
+              "constraints": [
+                "CollectionKey"
+              ]
+            },
+            {
+              "name": "V",
+              "constraints": [
+                "Immutable",
+                "Shareable"
+              ]
+            }
+          ],
+          "parameters": [
+            {
+              "name": "table",
+              "ty": {
+                "kind": "named",
+                "path": "Table",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "K"
+                  },
+                  {
+                    "kind": "variable",
+                    "name": "V"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "key",
+              "ty": {
+                "kind": "variable",
+                "name": "K"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "variable",
+                "name": "V"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "mem",
+              "panic",
+              "read"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "owned"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "custom",
+          "id": "std-collections-table-get-v2"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -11793,6 +12199,67 @@
         "binding": {
           "kind": "custom",
           "id": "std-collections-table-iter-v2"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs"
+      },
+      {
+        "surfaceKey": "value:std.collections.table.len",
+        "signature": {
+          "id": "std-collections-table-len-v2",
+          "typeParameters": [
+            {
+              "name": "K",
+              "constraints": []
+            },
+            {
+              "name": "V",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "table",
+              "ty": {
+                "kind": "named",
+                "path": "Table",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "K"
+                  },
+                  {
+                    "kind": "variable",
+                    "name": "V"
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "int"
+          },
+          "effects": {
+            "effects": [
+              "panic",
+              "read"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "copy"
+          }
+        },
+        "binding": {
+          "kind": "generated"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -12115,6 +12582,111 @@
               "borrowed_mut"
             ],
             "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs"
+      },
+      {
+        "surfaceKey": "value:std.collections.table.update",
+        "signature": {
+          "id": "std-collections-table-update-v2",
+          "typeParameters": [
+            {
+              "name": "K",
+              "constraints": [
+                "CollectionKey"
+              ]
+            },
+            {
+              "name": "V",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "table",
+              "ty": {
+                "kind": "named",
+                "path": "Table",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "K"
+                  },
+                  {
+                    "kind": "variable",
+                    "name": "V"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "key",
+              "ty": {
+                "kind": "variable",
+                "name": "K"
+              }
+            },
+            {
+              "name": "f",
+              "ty": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "kind": "named",
+                    "path": "Option",
+                    "arguments": [
+                      {
+                        "kind": "variable",
+                        "name": "V"
+                      }
+                    ]
+                  }
+                ],
+                "result": {
+                  "kind": "named",
+                  "path": "Option",
+                  "arguments": [
+                    {
+                      "kind": "variable",
+                      "name": "V"
+                    }
+                  ]
+                },
+                "effects": {
+                  "effects": [],
+                  "openRow": null
+                }
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "unit"
+          },
+          "effects": {
+            "effects": [
+              "mem",
+              "write",
+              "panic"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed_mut",
+              "owned",
+              "borrowed"
+            ],
+            "result": "copy"
           }
         },
         "binding": {
@@ -22617,6 +23189,142 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
+        "surfaceKey": "value:std.collections.map.len",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.collections.map.len"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current provider/loweringで実装を確認",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [
+                  "compiler/frontend"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current provider/loweringで実装を確認",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [
+                  "runtime"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current provider/loweringで実装を確認",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [
+                  "compiler/backend/llvm/src/codegen.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current provider/loweringで実装を確認",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [
+                  "runtime"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/native/src/std_collections_exports.c"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "SIC2-W5-collections-map-set-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
         "surfaceKey": "value:std.collections.map.merge",
         "route": {
           "kind": "direct_native",
@@ -22893,6 +23601,142 @@
         "route": {
           "kind": "direct_native",
           "abi_key": "abi:value:std.collections.map.to_list"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current provider/loweringで実装を確認",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [
+                  "compiler/frontend"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "current provider/loweringで実装を確認",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [
+                  "runtime"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current provider/loweringで実装を確認",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [
+                  "compiler/backend/llvm/src/codegen.rs"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current provider/loweringで実装を確認",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [
+                  "runtime"
+                ],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "not_audited",
+                "reason": "optional profileは未監査として明示",
+                "owner": "SIC2-W5-collections-map-set-FG5",
+                "evidence": [],
+                "reopenCondition": "provider、engine、target evidenceが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/src/lib.rs"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "SIC2-W5-collections-map-set-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.collections.map.update",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.collections.map.update"
         },
         "availability": {
           "engines": [
@@ -25664,10 +26508,294 @@
         "backendOwner": "compiler/interpreter/src/eval/named_operations/collections_storage.rs"
       },
       {
+        "surfaceKey": "value:std.collections.table.contains_key",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.collections.table.contains_key"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "compiler/frontend"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "runtime"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "対象経路は未監査",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "対象経路は未監査",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "対象ターゲットの Table 格納 ABI は未提供",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "arm64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "対象ターゲットの Table 格納 ABI は未提供",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot",
+            "public_mir",
+            "jit"
+          ],
+          "owner": "SIC2-W5-collections-vec-table-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
         "surfaceKey": "value:std.collections.table.freeze",
         "route": {
           "kind": "direct_native",
           "abi_key": "abi:value:std.collections.table.freeze"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "compiler/frontend"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "runtime"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "対象経路は未監査",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "対象経路は未監査",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "対象ターゲットの Table 格納 ABI は未提供",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "arm64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "対象ターゲットの Table 格納 ABI は未提供",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot",
+            "public_mir",
+            "jit"
+          ],
+          "owner": "SIC2-W5-collections-vec-table-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.collections.table.get",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.collections.table.get"
         },
         "availability": {
           "engines": [
@@ -25952,6 +27080,148 @@
         "route": {
           "kind": "direct_native",
           "abi_key": "abi:value:std.collections.table.iter"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "compiler/frontend"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "runtime"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "対象経路は未監査",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "対象経路は未監査",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "対象ターゲットの Table 格納 ABI は未提供",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "arm64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "対象ターゲットの Table 格納 ABI は未提供",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot",
+            "public_mir",
+            "jit"
+          ],
+          "owner": "SIC2-W5-collections-vec-table-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.collections.table.len",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.collections.table.len"
         },
         "availability": {
           "engines": [
@@ -26662,6 +27932,148 @@
         "route": {
           "kind": "direct_native",
           "abi_key": "abi:value:std.collections.table.share"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "compiler/frontend"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "runtime"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "fixed_pipeline",
+              "availability": {
+                "status": "not_audited",
+                "reason": "対象経路は未監査",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "対象経路は未監査",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "unsupported",
+                "reason": "対象ターゲットの Table 格納 ABI は未提供",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "arm64-apple-darwin",
+              "availability": {
+                "status": "supported",
+                "reason": "Table の所有権と借用を公開経路で検証",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [
+                  "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+                ],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "unsupported",
+                "reason": "対象ターゲットの Table 格納 ABI は未提供",
+                "owner": "SIC2-W5-collections-vec-table-FG5",
+                "evidence": [],
+                "reopenCondition": "格納 ABI または実行エンジンの対応範囲が変わる"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot",
+            "public_mir",
+            "jit"
+          ],
+          "owner": "SIC2-W5-collections-vec-table-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
+        "surfaceKey": "value:std.collections.table.update",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.collections.table.update"
         },
         "availability": {
           "engines": [
@@ -30976,6 +32388,52 @@
         "nativeOwner": "not-applicable"
       },
       {
+        "abiKey": "abi:value:std.collections.map.len",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.collections.map.len"
+        },
+        "logicalOperation": "std.collections.map.len",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "map",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "i64"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "native_archive",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_collections_map_len",
+            "role": "canonical",
+            "strength": "weak_c",
+            "abiVariant": "std-collections-map-set-v1",
+            "sourceOwner": "runtime/native/src/std_collections_exports.c",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "not-applicable",
+        "nativeOwner": "runtime/native/src/std_collections_exports.c"
+      },
+      {
         "abiKey": "abi:value:std.collections.map.merge",
         "owner": {
           "kind": "surface",
@@ -31133,6 +32591,71 @@
             "target": "native",
             "featureCondition": [],
             "symbol": "reml_std_collections_map_to_list",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-collections-map-set-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/lib.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.collections.map.update",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.collections.map.update"
+        },
+        "logicalOperation": "std.collections.map.update",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "map",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "key",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "f",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_collections_map_update",
             "role": "canonical",
             "strength": "strong_rust",
             "abiVariant": "std-collections-map-set-v1",
@@ -32361,6 +33884,61 @@
         "nativeOwner": "runtime/src/buffer_abi.rs"
       },
       {
+        "abiKey": "abi:value:std.collections.table.contains_key",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.collections.table.contains_key"
+        },
+        "logicalOperation": "std.collections.table.contains_key",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "table",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "key",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_table_contains_key_checked_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-collections-table-v2",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/lib.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
         "abiKey": "abi:value:std.collections.table.freeze",
         "owner": {
           "kind": "surface",
@@ -32397,6 +33975,62 @@
             "target": "native",
             "featureCondition": [],
             "symbol": "reml_table_freeze_checked_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-collections-table-v2",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/lib.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.collections.table.get",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.collections.table.get"
+        },
+        "logicalOperation": "std.collections.table.get",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "table",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "key",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_table_get_checked_v2",
             "role": "canonical",
             "strength": "strong_rust",
             "abiVariant": "std-collections-table-v2",
@@ -32508,6 +34142,52 @@
             "target": "native",
             "featureCondition": [],
             "symbol": "reml_table_iter_checked_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-collections-table-v2",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/lib.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.collections.table.len",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.collections.table.len"
+        },
+        "logicalOperation": "std.collections.table.len",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "table",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "i64"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_table_len_checked_v2",
             "role": "canonical",
             "strength": "strong_rust",
             "abiVariant": "std-collections-table-v2",
@@ -32742,6 +34422,70 @@
             "target": "native",
             "featureCondition": [],
             "symbol": "reml_table_share_checked_v2",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-collections-table-v2",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/lib.rs",
+        "nativeOwner": "not-applicable"
+      },
+      {
+        "abiKey": "abi:value:std.collections.table.update",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.collections.table.update"
+        },
+        "logicalOperation": "std.collections.table.update",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "table",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed_mut"
+            },
+            {
+              "name": "key",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "f",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "void"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_table_update_checked_v2",
             "role": "canonical",
             "strength": "strong_rust",
             "abiVariant": "std-collections-table-v2",

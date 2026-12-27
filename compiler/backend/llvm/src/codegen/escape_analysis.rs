@@ -94,6 +94,7 @@ fn collect_subtree_ids(
             | MirExprKind::Rec { target: inner, .. }
             | MirExprKind::FieldAccess { target: inner, .. }
             | MirExprKind::TupleAccess { target: inner, .. }
+            | MirExprKind::ArrayRepeat { value: inner, .. }
             | MirExprKind::EffectBlock { body: inner }
             | MirExprKind::Unsafe { body: inner } => stack.push(*inner),
             MirExprKind::FormatCall { args, .. }

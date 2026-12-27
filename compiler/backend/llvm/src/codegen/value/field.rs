@@ -78,10 +78,19 @@ pub(in crate::codegen) fn emit(
             );
         }
     }
+    if let Some(value) = super::super::inline_aggregate::field(&target_value, field, ssa) {
+        return value;
+    }
     let mut target_value = target_value;
     if let Some((operand, field_ty)) = expr_map.get(target).and_then(|expression| {
+        // 共有参照は値と同じ実体を指すため、参照先の配置から読む。
+        let owner = expression.ty.trim();
+        let owner = owner
+            .strip_prefix('&')
+            .filter(|target| !target.starts_with("write "))
+            .map_or(owner, str::trim);
         super::super::c_structs::read_field(
-            &expression.ty,
+            owner,
             field,
             &target_value.operand,
             &mut target_value.instrs,
@@ -99,9 +108,12 @@ pub(in crate::codegen) fn emit(
             operand,
             instrs: target_value.instrs,
         };
-        if let Some(shape) = super::super::fixed_array::owned_shape(ty) {
+        if let Some(aggregate) =
+            super::super::inline_aggregate::from_type_token(ty, &ssa.type_mapping)
+                .filter(|_| value.ty == ssa.pointer_type())
+        {
             let owner = value.operand.clone();
-            let mut value = super::super::fixed_array::unbox_value(value, shape, ssa);
+            let mut value = aggregate.unbox_value(value, ssa);
             value.instrs.push(super::super::release_inline_arc(owner, ssa));
             return value;
         }
@@ -352,19 +364,41 @@ fn record_field(
     }
     let (field_ptr, field_instrs) = emit_string_literal_ptr(&field_label, ssa);
     instrs.extend(field_instrs);
-    register_field_access_decl(ssa);
     instrs.push(LlvmInstr::Comment(format!(
         "field_access {}.{}",
         target_operand, field
     )));
+    let mut args = vec![
+        (ssa.pointer_type(), target_operand),
+        (ssa.pointer_type(), field_ptr),
+    ];
+    // 型名から並びが分からないレコードは、値が持つ項目の名前で読む。ほかのレコードの並びから
+    // 推測した位置は、値が名前を持たないときにだけ使う。
+    let guessed = ssa
+        .record_field_index("Record<unknown>", field)
+        .filter(|_| !ssa.is_wasm_target());
+    let callee = match guessed {
+        Some(index) => {
+            let (index, setup) = emit_string_literal_ptr(&index.to_string(), ssa);
+            instrs.extend(setup);
+            args.push((ssa.pointer_type(), index));
+            let callee = "@reml_record_pattern_field";
+            let pointer = ssa.pointer_type();
+            ssa.register_decl(format!(
+                "declare {pointer} {callee}({pointer}, {pointer}, {pointer})"
+            ));
+            callee
+        }
+        None => {
+            register_field_access_decl(ssa);
+            INTRINSIC_FIELD_ACCESS
+        }
+    };
     instrs.push(LlvmInstr::Call {
         result: Some(result.clone()),
         ret_ty: ssa.pointer_type(),
-        callee: INTRINSIC_FIELD_ACCESS.into(),
-        args: vec![
-            (ssa.pointer_type(), target_operand),
-            (ssa.pointer_type(), field_ptr),
-        ],
+        callee: callee.into(),
+        args,
     });
     let result_ty = ssa.pointer_type();
     let result_operand = unwrap_parser_field(result, ty, &mut instrs, ssa);
@@ -825,41 +859,6 @@ fn parse_span(
     }
 }
 
-// try let で音声の結果を取り出すと、所有する値でも構造型に展開される。
-// その名前順を、ランタイムが宣言順に格納したレコードの添字として使わない。
-fn expanded_audio_record(ty: &str) -> bool {
-    use reml_contracts::stdlib::v3::{
-        profile_audio_catalog_contract, SurfaceDeclaration, TypeDeclarationKind,
-    };
-    use std::sync::OnceLock;
-
-    let Some(fields) = super::super::labeled_record_fields(ty) else {
-        return false;
-    };
-    static LAYOUTS: OnceLock<Vec<Vec<String>>> = OnceLock::new();
-    let layouts = LAYOUTS.get_or_init(|| {
-        profile_audio_catalog_contract()
-            .surfaces
-            .into_iter()
-            .filter(|s| super::super::is_audio_abi_record(&s.canonical_path))
-            .filter_map(|s| {
-                let SurfaceDeclaration::Type(decl) = s.declaration else {
-                    return None;
-                };
-                let TypeDeclarationKind::Record { fields } = decl.declaration else {
-                    return None;
-                };
-                let mut names: Vec<_> = fields.into_iter().map(|f| f.name).collect();
-                names.sort_unstable();
-                Some(names)
-            })
-            .collect()
-    });
-    layouts
-        .iter()
-        .any(|names| names.iter().eq(fields.iter().map(|(label, _)| label)))
-}
-
 fn record_field_label(
     target: &MirExprId,
     field: &str,
@@ -871,9 +870,7 @@ fn record_field_label(
         .and_then(|target_expr| {
             // MediaFormatは利用者のレコードと提供元の返すレコードで物理順が異なる。
             // どちらにも登録済みのフィールド名で参照する。
-            if super::super::needs_named_field_lookup(&target_expr.ty)
-                || expanded_audio_record(&target_expr.ty)
-            {
+            if super::super::needs_named_field_lookup(&target_expr.ty) {
                 return None;
             }
             if target_expr.ty == "RunConfigBuilder" {
@@ -898,11 +895,14 @@ fn record_field_label(
                     }
                 }
             }
+            // 構造型に展開した型があれば、同じ名前の標準のレコードと取り違えない。
+            let structural =
+                target_expr.ty.starts_with("&{") || target_expr.ty.starts_with("&write {");
             infer_expr_source_type(*target, expr_map, ssa)
                 .as_deref()
+                .filter(|_| !structural)
                 .and_then(|source_ty| ssa.record_field_index(source_ty, field))
                 .or_else(|| ssa.record_field_index(&target_expr.ty, field))
-                .or_else(|| ssa.record_field_index("Record<unknown>", field))
                 .map(|index| index.to_string())
         })
         .unwrap_or_else(|| field.to_owned())

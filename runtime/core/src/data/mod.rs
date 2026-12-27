@@ -13,6 +13,7 @@ mod base_lane;
 pub mod change_set;
 /// Pure runtime implementation of JSON constructors and serialization.
 pub mod json;
+pub mod json_read;
 /// Phase A implementation of schema inference, quality validation, and statistics.
 pub mod quality_stats;
 /// Schema definitions and validation rules.

@@ -1,7 +1,8 @@
 //! while式とfor式を構文解析する。
 
 use super::{range_to_span, statements, Expr, ExprKind, Pattern, TokenKind};
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 pub(super) fn build_delimited_body<'src, E, B, A>(

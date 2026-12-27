@@ -352,12 +352,14 @@ pub fn catalog_contract() -> StdlibContractV3 {
             .map(declaration_frontend),
     );
     frontend.sort_by(|left, right| left.surface_key.cmp(&right.surface_key));
-    StdlibContractV3 {
+    let mut contract = StdlibContractV3 {
         surfaces,
         frontend,
         execution: values().map(execution).collect(),
         artifact_abis: values().filter_map(direct_abi).collect(),
-    }
+    };
+    super::text_bytes_catalog::extend(&mut contract);
+    contract
 }
 
 fn position_range_fields(end: &str, start: &str) -> Vec<RecordField> {
@@ -1938,17 +1940,17 @@ mod tests {
     fn text_contract_has_unique_values_and_native_routes() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 156);
-        assert_eq!(contract.frontend.len(), 156);
-        assert_eq!(contract.execution.len(), 106);
-        assert_eq!(contract.artifact_abis.len(), 98);
+        assert_eq!(contract.surfaces.len(), 159);
+        assert_eq!(contract.frontend.len(), 159);
+        assert_eq!(contract.execution.len(), 109);
+        assert_eq!(contract.artifact_abis.len(), 101);
         assert_eq!(
             contract
                 .execution
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            98
+            101
         );
         assert_eq!(
             contract

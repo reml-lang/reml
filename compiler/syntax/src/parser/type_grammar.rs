@@ -6,7 +6,8 @@ use super::{
     CutParserExt, Expr, Ident, Span, TokenKind, TraitRef, TypeAnnot, TypeArrayLength, TypeKind,
     TypeLiteral, TypeRecordField, TypeTupleElement, TypeUnionVariant, VariantPayload,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use reml_contracts::trait_environment::TypeSyntaxVersion;
 use std::ops::Range;
 
@@ -201,6 +202,28 @@ where
             .map_with_span(|variants, span: Range<usize>| make_union_type(variants, span))
             .boxed()
     })
+}
+
+/// 式の `[値; 長さ]` で使う長さ。型の `[T; N]` と同じ形を読む。
+pub(super) fn build_length<'src, I, Q, T>(
+    source: &'src str,
+    ident: I,
+    qualified_ident: Q,
+    ty: &T,
+) -> impl ChumskyParser<TokenKind, TypeArrayLength, Error = Simple<TokenKind>> + Clone + 'src
+where
+    I: ChumskyParser<TokenKind, Ident, Error = Simple<TokenKind>> + Copy + 'src,
+    Q: ChumskyParser<TokenKind, Ident, Error = Simple<TokenKind>> + Copy + 'src,
+    T: ChumskyParser<TokenKind, TypeAnnot, Error = Simple<TokenKind>> + Clone + 'src,
+{
+    let args = ty
+        .clone()
+        .separated_by(just(TokenKind::Comma))
+        .allow_trailing()
+        .delimited_by(just(TokenKind::Lt), just(TokenKind::Gt));
+    let projection_trait = build_projection_trait(qualified_ident, &args);
+    let projection = build_projection_type(ty, &projection_trait, ident);
+    build_array_length(source, qualified_ident, &projection)
 }
 
 fn build_string_literal_type<'src>(

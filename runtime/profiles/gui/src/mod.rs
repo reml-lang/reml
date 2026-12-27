@@ -15,6 +15,7 @@ use win32 as desktop;
 
 #[cfg(reml_gui_canvas)]
 pub mod frame;
+pub mod space;
 
 #[cfg(reml_gui_canvas)]
 pub mod ui;

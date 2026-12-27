@@ -14,6 +14,11 @@ use crate::stdlib::{
     TargetAvailability, TypeExpr, TypeParameter,
 };
 
+pub const MAP_GET: &str = "std.collections.map.get";
+pub const MAP_CONTAINS_KEY: &str = "std.collections.map.contains_key";
+pub const MAP_LEN: &str = "std.collections.map.len";
+pub const MAP_UPDATE: &str = "std.collections.map.update";
+
 const VALUES: &[&str] = &[
     "std.collections.map.from_pairs",
     "std.collections.map.from_list",
@@ -25,8 +30,10 @@ const VALUES: &[&str] = &[
     "std.collections.map.contains",
     "std.collections.map.to_list",
     "std.collections.map.keys",
+    MAP_LEN,
     "std.collections.map.merge",
     "std.collections.map.remove",
+    MAP_UPDATE,
     "std.collections.map.values",
     "std.collections.set.empty",
     "std.collections.set.empty_set",
@@ -154,6 +161,7 @@ fn compares_keys(path: &str) -> bool {
             | "std.collections.map.contains"
             | "std.collections.map.merge"
             | "std.collections.map.remove"
+            | MAP_UPDATE
             | "std.collections.set.insert"
             | "std.collections.set.contains"
             | "std.collections.set.difference"
@@ -212,6 +220,11 @@ fn signature(path: &str) -> Signature {
             vec![map(k(), value())],
             n("Iter", vec![k()]),
         ),
+        MAP_LEN => (
+            vec!["K", "V"],
+            vec![map(k(), value())],
+            TypeExpr::primitive(PrimitiveType::Int),
+        ),
         "std.collections.map.merge" => (
             vec!["K", "V"],
             vec![
@@ -229,6 +242,11 @@ fn signature(path: &str) -> Signature {
             vec!["K", "V"],
             vec![map(k(), value()), k()],
             tuple(n("Option", vec![value()]), map(k(), value())),
+        ),
+        MAP_UPDATE => (
+            vec!["K", "V"],
+            vec![map(k(), value()), k(), option_transform(value())],
+            map(k(), value()),
         ),
         "std.collections.map.values" => (
             vec!["K", "V"],
@@ -288,6 +306,15 @@ fn signature(path: &str) -> Signature {
             parameters: vec![Ownership::Owned; count],
             result: Ownership::Owned,
         },
+    }
+}
+/// `(Option<V>) -> Option<V>`: 値を受け取り、`None` を返すと項目を削除する更新関数。
+pub(super) fn option_transform(value: TypeExpr) -> TypeExpr {
+    let option = TypeExpr::named("Option", vec![value]);
+    TypeExpr::Function {
+        parameters: vec![option.clone()],
+        result: Box::new(option),
+        effects: EffectSet::default(),
     }
 }
 fn tp(name: &str) -> TypeParameter {
@@ -445,8 +472,10 @@ fn direct_symbol(path: &str) -> Option<&'static str> {
         "std.collections.map.get" => "reml_std_collections_map_get",
         "std.collections.map.to_list" => "reml_std_collections_map_to_list",
         "std.collections.map.keys" => "reml_std_collections_map_keys",
+        MAP_LEN => "reml_std_collections_map_len",
         "std.collections.map.merge" => "reml_std_collections_map_merge",
         "std.collections.map.remove" => "reml_std_collections_map_remove",
+        MAP_UPDATE => "reml_std_collections_map_update",
         "std.collections.map.values" => "reml_std_collections_map_values",
         "std.collections.set.empty" => "reml_std_collections_set_empty",
         "std.collections.set.empty_set" => "reml_std_collections_set_empty_set",
@@ -468,6 +497,7 @@ fn direct_source(path: &str) -> &'static str {
         "std.collections.map.insert"
             | "std.collections.map.empty"
             | "std.collections.map.contains_key"
+            | MAP_LEN
             | "std.collections.set.empty"
             | "std.collections.set.empty_set"
             | "std.collections.set.len"
@@ -510,6 +540,7 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
             Ownership::Owned,
         ),
         "std.collections.map.remove" => (vec![p("map"), p("key")], ptr(), Ownership::Owned),
+        MAP_UPDATE => (vec![p("map"), p("key"), p("f")], ptr(), Ownership::Owned),
         "std.collections.map.get" => (vec![p("map"), p("key")], ptr(), Ownership::Owned),
         "std.collections.map.contains_key" => (
             vec![p("map"), p("key")],
@@ -523,6 +554,13 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
             vec![p("set"), p("value")],
             AbiType::Scalar {
                 scalar: AbiScalar::Bool,
+            },
+            Ownership::Copy,
+        ),
+        MAP_LEN => (
+            vec![p("map")],
+            AbiType::Scalar {
+                scalar: AbiScalar::I64,
             },
             Ownership::Copy,
         ),
@@ -600,17 +638,17 @@ mod tests {
     use super::*;
     use crate::stdlib::v3::validate_contract_v3;
     #[test]
-    fn map_set_contract_classifies_24_values_and_two_types() {
+    fn map_set_contract_classifies_26_values_and_two_types() {
         let c = catalog_contract();
         validate_contract_v3(&c).unwrap();
-        assert_eq!(c.surfaces.len(), 26);
-        assert_eq!(c.artifact_abis.len(), 22);
+        assert_eq!(c.surfaces.len(), 28);
+        assert_eq!(c.artifact_abis.len(), 24);
         assert_eq!(
             c.execution
                 .iter()
                 .filter(|e| matches!(e.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            19
+            21
         );
         assert_eq!(
             c.execution

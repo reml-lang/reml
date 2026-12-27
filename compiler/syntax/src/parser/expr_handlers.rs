@@ -5,7 +5,8 @@ use super::{
     delimited_with_cut, range_to_span, Attribute, CutParserExt, Expr, ExprKind, HandleExpr,
     HandlerDecl, HandlerEntry, Ident, Param, Pattern, TokenKind, TypeAnnot,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 fn build_handler_parameter<'src, P, T, E>(

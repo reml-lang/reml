@@ -6,7 +6,8 @@ use super::{
     merge_qualified_ident, range_to_span, span_union, CutParserExt, Expr, ExprKind, Ident,
     TokenKind, TypeAnnot, TypeKind,
 };
-use chumsky::{error::Simple, prelude::*, Parser as ChumskyParser};
+use crate::parser::parse_error::Simple;
+use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
 fn build_upper_target_name<'src, U, S, Q>(

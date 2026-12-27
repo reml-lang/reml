@@ -1,0 +1,10 @@
+module other
+use package.traits.{Tagged, tag_of}
+struct P { x: float, tag: float }
+impl Tagged for P { fn tag(self) -> float = self.tag }
+impl Add<P> for P { type Output = P; fn add(self, o: P) -> P = P { x: self.x + o.x, tag: 1 } }
+fn sum<T>(a: T, b: T) -> T where T: Add = a + b
+pub fn total() -> float {
+  let v = sum(P { x: 1, tag: 0 }, P { x: 1, tag: 0 })
+  v.x * 100 + v.tag() * 10 + tag_of(v)
+}

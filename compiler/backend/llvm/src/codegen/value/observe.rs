@@ -70,8 +70,11 @@ pub(super) fn convert_argument(
             instrs.push(release_inline_arc(record.operand, ssa));
             Some(diagnostic)
         }
-        "Diagnostic" => {
-            let converted = RecordBoundaryConversion::for_type(ty)?.emit(value, true, ssa);
+        // フィールドから取り出した値の型は、別名を展開したレコードになる。型検査が認める
+        // レコードは `Diagnostic` だけで、利用者の実装は先に処理している。
+        ty if ty == "Diagnostic" || ty.starts_with('{') => {
+            let converted =
+                RecordBoundaryConversion::for_type("Diagnostic")?.emit(value, true, ssa);
             instrs.extend(converted.instrs);
             Some(converted.operand)
         }

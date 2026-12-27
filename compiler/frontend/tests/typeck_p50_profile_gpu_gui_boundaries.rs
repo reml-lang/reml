@@ -132,6 +132,7 @@ fn resolved_profile_typecheck(package_name: &str, consumer: &str) -> TypecheckRe
                     "fill",
                     "game_frame",
                     "paint_image",
+                    "paint_scene",
                     "paint_text",
                     "stop_game",
                     "receive",

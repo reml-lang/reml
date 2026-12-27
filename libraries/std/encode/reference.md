@@ -73,6 +73,115 @@ fn stringify(value: Option<Json>) -> string   // `@pure`
 
 Reml からの呼出しでは、MIR と LLVM AOT が非有限数を構築時に診断する。LLVM AOT は既存の `execution.program.panic` を使い、失敗箇所の `defer` を実行する。関数値として呼び出した場合も同じ入出力契約が適用される。 非有限数と明示した null の対照
 
+#### `Json` の中身を読む
+
+次の関数は、`json.get("name")` のようにメソッドでも呼べる。種類の合わない値からは `None` を返す。
+
+```reml
+fn get(json: Json, key: string) -> Option<Json>
+fn item(json: Json, index: int) -> Option<Json>
+fn items(json: Json) -> Option<List<Json>>
+fn fields(json: Json) -> Option<Map<string, Json>>
+fn is_null(json: Json) -> bool
+fn as_bool(json: Json) -> Option<bool>
+fn as_int(json: Json) -> Option<int>
+fn as_float(json: Json) -> Option<float>
+fn as_string(json: Json) -> Option<string>
+```
+
+| API | `None` になる場合と、値の扱い |
+| --- | --- |
+| `get(json, key)` | object でないか、キーがない。値が JSON の `null` なら `Some` で返す |
+| `item(json, index)` | 配列でないか、位置が負数または末尾以降 |
+| `items(json)` / `fields(json)` | 配列でない／object でない。空なら空の `List`／`Map` を返す |
+| `as_int(json)` | 数でないか、`int` で正確に表せない。`3.0` と `1e3` は `3` と `1000` になり、`2.5` は `None` になる |
+| `as_float(json)` | 数でない。整数も最も近い `float` にする |
+| `as_bool(json)` / `as_string(json)` | 真偽値でない／文字列でない。数や文字列へ変換しない |
+
+`get`、`item`、`items`、`fields` が返す `Json` は、元の値と内容を共有する。大きな値から一部を取り出しても、中身は写さない。
+
+深い値は、`Option` を返す関数の中で `try` を使って順にたどる。
+
+```reml
+use std.encode.json as Json
+
+fn first_name(json: Json) -> Option<string> {
+  let users = try json.get("users")
+  let user = try users.item(0)
+  let name = try user.get("name")
+  name.as_string()
+}
+```
+
+#### 自作の型を変換する
+
+`std.encode.data` は、自作の型と `Json` の間で値を変換する。型には `Encode` と `Decode` を実装する。どちらも形式に依存しない `Data` との変換なので、形式ごとに実装を分けなくてよい。
+
+```reml
+use std.encode.json as Json
+use std.encode.data.{Data, Decode, Encode, field, from_json, record, to_json}
+
+type User = { name: string, age: int, email: Option<string> }
+
+impl Decode for User {
+  fn decode(data: Data) -> Result<Self, DecodeError> = Ok({
+    name: try field(data, "name"),
+    age: try field(data, "age"),
+    email: try field(data, "email"),
+  })
+}
+
+impl Encode for User {
+  fn encode(self: Self) -> Result<Data, EncodeError> = Ok(record([
+    ("name", try self.name.encode()),
+    ("age", try self.age.encode()),
+    ("email", try self.email.encode()),
+  ]))
+}
+
+fn read_users(text: string) -> Result<List<User>, DecodeError> =
+  from_json(try Json.parse(text))
+```
+
+```reml
+pub enum Data =
+  | Null | Bool(bool) | Int(int) | Float(float) | Text(string) | Bytes(bytes)
+  | Time(string) | Items(List<Data>) | Fields(Map<string, Data>)
+
+pub trait Encode { fn encode(self: Self) -> Result<Data, EncodeError> }
+pub trait Decode { fn decode(data: Data) -> Result<Self, DecodeError> }
+
+pub fn from_json<T>(json: Json) -> Result<T, DecodeError> where T: Decode
+pub fn to_json<T>(value: T) -> Result<Json, EncodeError> where T: Encode
+pub fn field<T>(data: Data, name: string) -> Result<T, DecodeError> where T: Decode
+pub fn field_or<T>(data: Data, name: string, fallback: T) -> Result<T, DecodeError> where T: Decode
+pub fn from_json_with<T>(json: Json, read: fn(Data) -> Result<T, DecodeError>) -> Result<T, DecodeError>
+pub fn field_with<T>(data: Data, name: string, read: fn(Data) -> Result<T, DecodeError>) -> Result<T, DecodeError>
+pub fn items_with<T>(data: Data, read: fn(Data) -> Result<T, DecodeError>) -> Result<List<T>, DecodeError>
+pub fn record(entries: List<(string, Data)>) -> Data
+pub fn fields(data: Data) -> Result<Map<string, Data>, DecodeError>
+pub fn items(data: Data) -> Result<List<Data>, DecodeError>
+pub fn mismatch(expected: string, data: Data) -> DecodeError
+pub fn kind(data: Data) -> string
+```
+
+`bool`、`int`、`float`、`string`、`bytes`、`Json`、`Data` と、中身を変換できる `Option<T>`、`List<T>`、`Map<string, T>` は、初めから両方を実装している。固定長配列は `List` にして渡す。
+
+| 対象 | 規則 |
+| --- | --- |
+| `Option` | 読むときは、キーがない場合も `null` も `None` になる。`record` は `null` の値を省く |
+| 省略できる値 | `field_or` は、キーがない場合も `null` も `fallback` を返す |
+| 知らないキー | `field` で読まなければ無視する |
+| 数 | `int` は、`int` で正確に表せる数だけを読む。`float` は整数も読む。`int` の範囲を超える整数は、`Data` では最も近い `float` になる |
+| 表せない値 | `to_json` は、`Bytes`、`Time`、有限でない `Float` を `std.encode.data.unsupported` で拒否する。文字列などへ変えない |
+| 種類の違う値 | `std.encode.data.mismatch` で拒否する |
+
+失敗の `message` は、`$.users[2].name: expected string, found int` のように、場所から始まる。場所は `field`、`List`、`Map` の変換が付ける。
+
+`Decode` を実装しない型は、読み方の関数を `from_json_with`、`field_with`、`items_with` へ渡す。失敗の場所は同じように付く。`field_with` は、キーがなければ `Data.Null` を渡す。配布するパッケージの `type P = { … }` にも、この方法を使う。レコード型の別名はほかのパッケージと同じ型になり得るので、標準のトレイトを実装して配布すると `typeclass.impl.orphan` になる。
+
+選択肢のある型は、種類を表す欄を `field` で読んで分ける。当てはまる種類がなければ `mismatch` で失敗を作る。
+
 **実装注記:** 次の表は、値の公開契約と ABI・実行方式の対応を示す。
 
 | 対象 | 実装上の扱い |
@@ -632,14 +741,6 @@ pub type CsvReadError = {
 
 pub enum LetterCase = Lower | Upper
 
-pub trait JsonDecode {
-  fn decode_json(json: Json) -> Result<Self, DecodeError>
-}
-
-pub trait JsonEncode {
-  fn encode_json(self: Self) -> Result<Json, EncodeError>
-}
-
 pub type JsonDecodeOptions = {
   max_input_bytes: int,
   max_depth: int,
@@ -670,13 +771,13 @@ fn std.encode.csv.read_record(reader: &write CsvReader) -> Result<Option<List<st
 fn std.encode.csv.write_record<W: Writer>(writer: &write W, fields: Iter<string>, options: CsvOptions = CsvOptions.default()) -> Result<(), EncodeError> !{io}
 fn std.encode.hex.decode(text: string) -> Result<bytes, DecodeError>
 fn std.encode.hex.encode(bytes: bytes, case: LetterCase = LetterCase.Lower) -> string
-fn std.encode.json.decode<T: JsonDecode>(text: string, options: JsonDecodeOptions = JsonDecodeOptions.strict()) -> Result<T, DecodeError>
-fn std.encode.json.decoder<T: JsonDecode>(options: JsonDecodeOptions = JsonDecodeOptions.strict()) -> JsonDecoder<T>
-fn std.encode.json.encode<T: JsonEncode>(value: T, options: JsonWriteOptions = JsonWriteOptions.compact()) -> Result<string, EncodeError>
-fn std.encode.json.encoder<T: JsonEncode>(options: JsonWriteOptions = JsonWriteOptions.compact()) -> JsonEncoder<T>
+fn std.encode.json.decode(text: string, options: JsonDecodeOptions = JsonDecodeOptions.strict()) -> Result<Json, DecodeError>
+fn std.encode.json.decoder(options: JsonDecodeOptions = JsonDecodeOptions.strict()) -> JsonDecoder<Json>
+fn std.encode.json.encode(value: Json, options: JsonWriteOptions = JsonWriteOptions.compact()) -> Result<string, EncodeError>
+fn std.encode.json.encoder(options: JsonWriteOptions = JsonWriteOptions.compact()) -> JsonEncoder<Json>
 fn std.encode.json.parse(text: string, limits: JsonLimits = JsonLimits.safe()) -> Result<Json, DecodeError>
-fn std.encode.json.read<T: JsonDecode, R: Reader>(reader: &write R, options: JsonDecodeOptions = JsonDecodeOptions.strict()) -> Result<T, DecodeError> !{io}
-fn std.encode.json.write<T: JsonEncode, W: Writer>(writer: &write W, value: T, options: JsonWriteOptions = JsonWriteOptions.compact()) -> Result<(), EncodeError> !{io}
+fn std.encode.json.read<R: Reader>(reader: &write R, options: JsonDecodeOptions = JsonDecodeOptions.strict()) -> Result<Json, DecodeError> !{io}
+fn std.encode.json.write<W: Writer>(writer: &write W, value: Json, options: JsonWriteOptions = JsonWriteOptions.compact()) -> Result<(), EncodeError> !{io}
 ```
 
 **options の既定値。** 次の表は、各 factory が定める意味上の既定値を示す。
@@ -697,6 +798,28 @@ fn std.encode.json.write<T: JsonEncode, W: Writer>(writer: &write W, value: T, o
 - `write` は encode に成功した後にだけ出力へ追記する。失敗時は部分出力を残さない。
 
 実装注記として、current native v1 の試行対象（pilot）は `u16/u32/u64/i16/i32/i64` の型付き primitive adapter と、Bytes 用に単相化した fixture adapter である。使用する adapter は型辞書または単相化（monomorphized）adapter が選ぶ。
+
+#### `bytes` の途中から数値を読む
+
+`bytes` の位置を指定して読むには、次の関数を使う。`Reader` は使わず、`bytes` も写さない。
+
+```reml
+fn std.encode.binary.read_i8(bytes: bytes, at: int) -> Option<int>
+fn std.encode.binary.read_u16(bytes: bytes, at: int, endian: Endian) -> Option<int>
+fn std.encode.binary.read_i16(bytes: bytes, at: int, endian: Endian) -> Option<int>
+fn std.encode.binary.read_u32(bytes: bytes, at: int, endian: Endian) -> Option<int>
+fn std.encode.binary.read_i32(bytes: bytes, at: int, endian: Endian) -> Option<int>
+fn std.encode.binary.read_u64(bytes: bytes, at: int, endian: Endian) -> Option<u64>
+fn std.encode.binary.read_i64(bytes: bytes, at: int, endian: Endian) -> Option<int>
+fn std.encode.binary.read_f32(bytes: bytes, at: int, endian: Endian) -> Option<float>
+fn std.encode.binary.read_f64(bytes: bytes, at: int, endian: Endian) -> Option<float>
+```
+
+- `at` は先頭を 0 とするバイト位置である。値の大きさに揃っていなくてもよい。
+- 値の一部でも範囲の外にあれば `None` を返す。`at` が負数のときも同じである。
+- `read_u64` だけは `u64` を返す。ほかの整数は `int` に収まる。
+- 1バイトの符号なし整数は [`data.get(at)`](../text/reference.md#bytes-を読む) で読む。
+- `read_f32` と `read_f64` は、非有限の値もそのまま返す。
 
 **CSV の読取り。** delimiter と quote は、互いに異なる1バイトの ASCII 非制御文字でなければならない。record の解釈と失敗は次に従う。
 
@@ -723,12 +846,12 @@ fn std.encode.json.write<T: JsonEncode, W: Writer>(writer: &write W, value: T, o
 
 **JSON の変換と上限。** 深さ・入出力長の上限、重複 key、構文の違反は、安定した `std.encode.json.*` code で拒否する。JSON の非有限数は許可しない。`parse` は `JsonLimits` の上限を strict decode へ写像し、重複 key の拒否を弱めず、owned `Json` を返す。
 
-`JsonDecode` / `JsonEncode` では、任意の `T` を型のない pointer へ消去しない。current native v1 は、既存の owned `Json` 表現を具象の型付き adapter として使う。trait 辞書または単相化 adapter を後から追加できる境界を保つ。
+これらの関数は `Json` を読み書きする。自作の型は、[`std.encode.data`](#自作の型を変換する)の `from_json` と `to_json` で `Json` と変換する。
 
 | JSON resource | 所有する状態と契約 |
 | --- | --- |
 | `JsonDecoder<T>` | options と終端状態を所有する一意のリソース。parse に失敗した後は終端状態になる。 |
-| `JsonEncoder<T>` | write options、出力 buffer、終端状態を所有する一意のリソース。current native v1 の型付き pilot は `Json` に限定する。 |
+| `JsonEncoder<T>` | write options、出力 buffer、終端状態を所有する一意のリソース。 |
 
 両リソースの release ABI は、stale、二重解放、異なる kind の利用を拒否する。
 

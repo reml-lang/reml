@@ -1,5 +1,5 @@
 //! Resolves calls in order and handles constructors, direct and closure ABIs, and ownership.
-use super::super::{fixed_array, storage_loans};
+use super::super::{fixed_array, inline_aggregate, storage_loans};
 use super::super::{
     append_native_launch_id, authored_artifact_provider, box_unsigned_integer,
     builtin::constructors::append_collection_key_args, builtin_api_routes,
@@ -430,6 +430,7 @@ fn emit_extern(
     });
     let mut args = Vec::with_capacity(operands.len());
     let mut address_releases = Vec::new();
+    let mut slices = HashMap::new();
     let mut operands = operands.into_iter();
     for (index, (operand, ty)) in operands.by_ref().take(fixed_count).zip(&signature.args).enumerate() {
         let abi = ssa.type_mapping.layout_of(ty).description;
@@ -442,9 +443,25 @@ fn emit_extern(
                 source_args[index], &operand.operand, expr_map, ssa,
             ));
             super::super::c_structs::unbox_pointer(operand, address.nullable, ssa)
+        } else if operand.ty == INTEGER_SLICE_LLVM_TYPE
+            && pointer_arguments.iter().any(|(position, parameter)| {
+                *position == index
+                    && matches!(
+                        parameter,
+                        CParameterType::BorrowedRegion {
+                            from_array: true,
+                            mutable: false,
+                            ..
+                        }
+                    )
+            })
+        {
+            // The slice already points at C-compatible elements, so it is registered below.
+            slices.insert(index, operand.operand.clone());
+            operand
         } else if abi == ssa.pointer_type()
             && operand.ty != abi
-            && expr_map.get(&source_args[index]).and_then(|expr| fixed_array::owned_shape(&expr.ty)).is_some()
+            && inline_aggregate::from_llvm_type(&operand.ty, &ssa.type_mapping).is_some()
         {
             ensure_typed_call_arg_pointer(operand, Some(&expr_map[&source_args[index]].ty), ssa)
         } else {
@@ -498,6 +515,14 @@ fn emit_extern(
                 .and_then(|name| ssa.resolve_local(&name))
                 .filter(|local| local.value_operand.is_none());
             let length = &args[buffer.length_index].1;
+            if let Some(slice) = slices.get(index) {
+                let (handle, owner, preparation) =
+                    register_slice_argument(slice, length, *scalar, buffer.unit as u32, ssa);
+                instrs.extend(preparation);
+                args[*index].1 = handle.clone();
+                value_borrow_owners.push((handle, owner));
+                continue;
+            }
             let (handle, owner, preparation) = register_array_argument(
                 array, length, *scalar, *row_length, buffer.unit as u32, *mutable, ssa,
             );
@@ -762,6 +787,62 @@ pub(in crate::codegen) fn register_array_argument(
             ],
         },
         LlvmInstr::Load { result: owner.clone(), ty: pointer, ptr: owner_slot },
+    ];
+    (handle, owner, instructions)
+}
+
+/// Copies the elements of a borrowed integer slice into a temporary C region.
+fn register_slice_argument(
+    slice: &str,
+    length: &str,
+    scalar: CScalarType,
+    unit: u32,
+    ssa: &mut LlvmBuilder,
+) -> (String, String, Vec<LlvmInstr>) {
+    let pointer = ssa.pointer_type();
+    let owner_slot = ssa.new_tmp("slice_c_owner_slot");
+    let handle = ssa.new_tmp("slice_c_handle");
+    let owner = ssa.new_tmp("slice_c_owner");
+    let count = ssa.new_tmp("slice_c_count");
+    let data = ssa.new_tmp("slice_c_data");
+    let symbol = "@reml_raw_memory_register_c_slice_handle_v1";
+    let tag = scalar
+        .ffi_descriptor_tag()
+        .expect("C array elements use an ABI scalar");
+    ssa.register_decl(format!(
+        "declare {pointer} {symbol}({pointer}, i64, i64, i32, i32, {pointer})"
+    ));
+    let field = |result: &String, index| LlvmInstr::ExtractValue {
+        result: result.clone(),
+        aggregate_ty: INTEGER_SLICE_LLVM_TYPE.into(),
+        aggregate: slice.into(),
+        index,
+    };
+    let instructions = vec![
+        field(&count, 0),
+        field(&data, 1),
+        LlvmInstr::Alloca {
+            result: owner_slot.clone(),
+            ty: pointer.clone(),
+        },
+        LlvmInstr::Call {
+            result: Some(handle.clone()),
+            ret_ty: pointer.clone(),
+            callee: symbol.into(),
+            args: vec![
+                (pointer.clone(), data),
+                ("i64".into(), count),
+                ("i64".into(), length.into()),
+                ("i32".into(), tag.to_string()),
+                ("i32".into(), unit.to_string()),
+                (pointer.clone(), owner_slot.clone()),
+            ],
+        },
+        LlvmInstr::Load {
+            result: owner.clone(),
+            ty: pointer,
+            ptr: owner_slot,
+        },
     ];
     (handle, owner, instructions)
 }
@@ -1932,11 +2013,8 @@ fn constructor_payload(
             };
             release_payload = value.ty != ssa.pointer_type();
             let ty = expr_map.get(&args[0]).map(|expr| expr.ty.as_str());
-            if let Some(shape) = ty
-                .and_then(fixed_array::owned_shape)
-                .filter(|shape| value.ty == fixed_array::llvm_type(*shape))
-            {
-                fixed_array::box_value(value, shape, ssa)
+            if let Some(aggregate) = inline_aggregate::of_value(&value, ty, &ssa.type_mapping) {
+                aggregate.box_value(value, ssa)
             } else {
                 let value = normalize_boxed_number(value, ty, ssa);
                 let value = box_unsigned_integer(value, ty, ssa);
@@ -2063,6 +2141,7 @@ fn direct_parameter_types(call_name: &str, ssa: &LlvmBuilder) -> Option<Vec<Stri
         | "reml_read_view_len_checked_v1"
         | "reml_slot_share_checked_v1"
         | "reml_buffer_share_checked_v1"
+        | "reml_table_len_checked_v2"
         | "reml_table_iter_checked_v2"
         | "reml_table_freeze_checked_v2"
         | "reml_table_share_checked_v2" => return Some(vec![pointer]),
@@ -2074,7 +2153,17 @@ fn direct_parameter_types(call_name: &str, ssa: &LlvmBuilder) -> Option<Vec<Stri
         | "reml_buffer_borrow_at_checked_v1"
         | "reml_read_view_borrow_at_checked_v1"
         | "reml_buffer_reserve_checked_v1"
-        | "reml_buffer_push_i64_checked_v1" => return Some(vec![pointer, "i64".into()]),
+        | "reml_buffer_push_i64_checked_v1"
+        | "reml_std_text_bytes_get_v1"
+        | "reml_std_text_bytes_at_v1"
+        | "reml_std_encode_binary_read_i8_v1"
+        | "reml_std_encode_json_item_v1" => return Some(vec![pointer, "i64".into()]),
+        symbol
+            if symbol.starts_with("reml_std_encode_binary_read_")
+                && symbol != "reml_std_encode_binary_read_v1" =>
+        {
+            return Some(vec![pointer.clone(), "i64".into(), pointer]);
+        }
         "reml_buffer_push_f64_checked_v1" => return Some(vec![pointer, "double".into()]),
         "reml_buffer_set_checked_v1" => return Some(vec![pointer.clone(), "i64".into(), pointer]),
         "reml_buffer_set_i64_checked_v1" => {
@@ -2089,10 +2178,12 @@ fn direct_parameter_types(call_name: &str, ssa: &LlvmBuilder) -> Option<Vec<Stri
         | "reml_queue_push_back_checked_v1" => {
             return Some(vec![pointer.clone(), pointer]);
         }
-        "reml_table_insert_checked_v2" => {
+        "reml_table_insert_checked_v2" | "reml_table_update_checked_v2" => {
             return Some(vec![pointer.clone(), pointer.clone(), pointer])
         }
-        "reml_table_remove_checked_v2" => return Some(vec![pointer.clone(), pointer]),
+        "reml_table_remove_checked_v2"
+        | "reml_table_get_checked_v2"
+        | "reml_table_contains_key_checked_v2" => return Some(vec![pointer.clone(), pointer]),
         "reml_std_io_reader_read_buffer_v2" | "reml_std_io_file_reader_read_buffer_v2" => {
             return Some(vec![pointer.clone(), pointer]);
         }
@@ -2804,10 +2895,9 @@ fn prepare_direct_result_view(
                     return None;
                 }
                 let storage_element = storage_loans::returns_boxed_element(call_name);
-                if let Some(shape) = fixed_array::owned_shape(ty) {
-                    let mut unboxed = fixed_array::unbox_value(
+                if let Some(aggregate) = inline_aggregate::from_type_token(ty, &ssa.type_mapping) {
+                    let mut unboxed = aggregate.unbox_value(
                         EmittedValue { ty: ssa.pointer_type(), operand: result.clone(), instrs: Vec::new() },
-                        shape,
                         ssa,
                     );
                     instrs.append(&mut unboxed.instrs);
@@ -2854,7 +2944,9 @@ fn prepare_direct_result_view(
                         .function_layout_requirements(call_name)
                         .is_some_and(|requirements| !requirements.is_empty())
                 {
-                    if (storage_element || call_name == "reml_std_collections_list_fold")
+                    if (storage_element
+                        || call_name == "reml_std_collections_list_fold"
+                        || super::super::adt_method::returns_payload(call_name))
                         && *expected_ret_ty == ssa.string_type()
                     {
                         instrs.extend(emit_raw_string_owner_call(&unboxed, true, ssa));
@@ -3234,10 +3326,11 @@ pub(in crate::codegen) fn finish_indirect_result(
             instrs,
         };
     }
-    if let Some(shape) = typed_result.and_then(fixed_array::owned_shape) {
-        let mut value = fixed_array::unbox_value(
+    if let Some(aggregate) =
+        typed_result.and_then(|ty| inline_aggregate::from_type_token(ty, &ssa.type_mapping))
+    {
+        let mut value = aggregate.unbox_value(
             EmittedValue { instrs, ty: ssa.pointer_type(), operand: result.clone() },
-            shape,
             ssa,
         );
         value.instrs.push(release_inline_arc(result, ssa));

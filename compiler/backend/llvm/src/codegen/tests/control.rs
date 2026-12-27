@@ -2,6 +2,24 @@
 use super::super::{emit_pattern_bindings, LoopTargets, PatternChoices};
 use super::*;
 
+/// 分岐の結果を一時的に使うとき、依存パッケージの型も自分の型と同じく解放する。
+#[test]
+fn branch_results_of_dependency_types_carry_an_owner() {
+    let (_codegen, builder) = test_builder();
+    for (ty, owned) in [
+        ("pkg__0123456789abcdef__scene.Node", true),
+        ("pkg__0123456789abcdef__scene.t0", false),
+        ("pkg__scene.Node", false),
+        ("Int", false),
+    ] {
+        assert_eq!(
+            super::super::control_flow_result_is_owned(ty, &builder),
+            owned,
+            "{ty}"
+        );
+    }
+}
+
 #[test]
 fn loop_pattern_bindings_use_a_single_stack_slot_per_function_call() {
     let (_codegen, mut builder) = test_builder();
@@ -323,18 +341,26 @@ fn table_bindings_release_owned_handles_at_scope_exit() {
     assert!(super::super::uses_owned_boxed_closure_result_abi(
         "reml_slot_get_checked_v1"
     ));
-    assert!(super::super::uses_owned_boxed_closure_result_abi(
-        "Result_u002Ematch"
-    ));
-    assert!(super::super::uses_owned_boxed_closure_result_abi(
-        "Result::match"
-    ));
-    assert!(super::super::uses_owned_boxed_closure_result_abi(
-        "Result.match"
-    ));
-    assert!(!super::super::uses_owned_boxed_closure_result_abi(
-        "Result_u002Eunwrap_or_else"
-    ));
+    for symbol in [
+        "Result_u002Ematch",
+        "Result::match",
+        "Result.match",
+        "Result_u002Eunwrap_or_else",
+        "Option.expect",
+    ] {
+        assert!(
+            super::super::uses_owned_boxed_closure_result_abi(symbol),
+            "{symbol}"
+        );
+    }
+    // 返すのは箱に入った値そのものなので、中身を取り出さない。
+    for symbol in ["Result.or_else", "Result.to_option"] {
+        assert!(super::super::uses_collection_value_ptr_abi(symbol));
+        assert!(
+            !super::super::uses_owned_boxed_closure_result_abi(symbol),
+            "{symbol}"
+        );
+    }
 }
 
 #[test]
@@ -878,4 +904,79 @@ fn std_runtime_inspect_canonical_names_are_matched() {
         resolve_canonical("std.system.inspect.execution_metrics_scope.resolved_limits"),
         Some(BuiltinCallKind::InspectResolvedLimits)
     ));
+}
+
+#[test]
+fn destructuring_a_returned_tuple_releases_it_after_retaining_managed_elements() {
+    let releases = |callee: &str, ty: &str| {
+        let (_codegen, mut builder) = test_builder();
+        let expression = |id, ty: &str, kind| MirExpr {
+            id,
+            span: None,
+            ty: ty.into(),
+            std_api_id: None,
+            runtime_call_id: None,
+            kind,
+        };
+        let name = |name: &str| MirPattern {
+            ty: None,
+            kind: MirPatternKind::Var { name: name.into() },
+        };
+        let expressions = [
+            expression(
+                0,
+                &format!("() -> {ty}"),
+                MirExprKind::Identifier {
+                    summary: callee.into(),
+                },
+            ),
+            expression(
+                1,
+                ty,
+                MirExprKind::Call {
+                    callee: 0,
+                    args: Vec::new(),
+                },
+            ),
+        ];
+        let map = expressions.iter().map(|expr| (expr.id, expr)).collect();
+        let statement = MirStmt {
+            kind: MirStmtKind::Let {
+                pattern: MirPattern {
+                    ty: Some(ty.into()),
+                    kind: MirPatternKind::Tuple {
+                        elements: vec![name("left"), name("right")],
+                    },
+                },
+                value: 1,
+                mutable: false,
+            },
+        };
+        let (_, blocks, _) =
+            lower_stmt_to_blocks("entry".into(), &statement, None, &map, &mut builder, "next");
+        let ir = blocks
+            .iter()
+            .flat_map(|block| &block.instrs)
+            .map(LlvmInstr::describe)
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert_eq!(ir.matches("@reml_tuple_get").count(), 2, "{ir}");
+        let find = |name: &str| ir.rfind(name).map_or(0, |at| at + 1);
+        // 要素の参照を増やす前に、タプルを手放してはならない。
+        assert!(
+            ir.matches("@inc_ref").count() == 0 || find("@inc_ref") < find("@dec_ref"),
+            "{ir}"
+        );
+        (
+            ir.matches("@inc_ref").count(),
+            ir.matches("@dec_ref").count(),
+        )
+    };
+    assert_eq!(releases("pair", "Tuple<Float, Int>"), (0, 1));
+    assert_eq!(releases("pair", "Tuple<List<Int>, Int>"), (1, 1));
+    // モジュールの束縛はキャッシュが所有する。
+    assert_eq!(
+        releases("__reml_module_binding__pair", "Tuple<Float, Int>"),
+        (0, 0)
+    );
 }

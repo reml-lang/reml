@@ -1,13 +1,13 @@
 //! ボックス化された固定長二次元配列の書き込みを下げる。
 
 use super::*;
-use reml_analysis_model::fixed_integer_semantics::FixedIntegerMatrixType;
+use reml_analysis_model::fixed_integer_semantics::{FixedArrayElement, FixedScalarMatrixType};
 
 pub(super) struct Place {
     root: MirExprId,
     row: MirExprId,
     column: MirExprId,
-    element: FixedIntegerType,
+    element: FixedArrayElement,
 }
 
 pub(super) fn assignment_place(
@@ -29,8 +29,8 @@ pub(super) fn assignment_place(
         return None;
     };
     let ty = &exprs.get(&root)?.ty;
-    let matrix = FixedIntegerMatrixType::from_type_token(ty)
-        .or_else(|| FixedIntegerMatrixType::borrow_from_type_token(ty).map(|(matrix, _)| matrix))?;
+    let matrix = FixedScalarMatrixType::from_type_token(ty)
+        .or_else(|| FixedScalarMatrixType::borrow_from_type_token(ty).map(|(matrix, _)| matrix))?;
     Some(Place {
         root,
         row,
@@ -44,9 +44,9 @@ pub(super) fn borrow_local(
     ty: &str,
     ssa: &mut LlvmBuilder,
 ) -> Option<EmittedValue> {
-    let (_, writable) = FixedIntegerMatrixType::borrow_from_type_token(ty)?;
+    let (_, writable) = FixedScalarMatrixType::borrow_from_type_token(ty)?;
     let source = binding.source_ty.as_deref()?;
-    if writable && FixedIntegerMatrixType::from_type_token(source).is_some() {
+    if writable && FixedScalarMatrixType::from_type_token(source).is_some() {
         return Some(EmittedValue {
             ty: ssa.pointer_type(),
             operand: binding.ptr.clone(),
@@ -61,7 +61,7 @@ pub(super) fn borrow_local(
 }
 
 pub(super) fn is_writable_borrow(ty: &str) -> bool {
-    FixedIntegerMatrixType::borrow_from_type_token(ty).is_some_and(|(_, mutable)| mutable)
+    FixedScalarMatrixType::borrow_from_type_token(ty).is_some_and(|(_, mutable)| mutable)
 }
 
 pub(super) fn load_matrix(mut place: EmittedValue, ssa: &mut LlvmBuilder) -> EmittedValue {
@@ -104,7 +104,7 @@ fn store(
     row: EmittedValue,
     column: EmittedValue,
     value: EmittedValue,
-    element: FixedIntegerType,
+    element: FixedArrayElement,
     ssa: &mut LlvmBuilder,
     instrs: &mut Vec<LlvmInstr>,
 ) -> String {
@@ -112,12 +112,13 @@ fn store(
     let column = coerce_numeric_scalar(column, "i64", false, ssa, "matrix column");
     let value = coerce_numeric_scalar(
         value,
-        &format!("i{}", element.bits),
-        !element.signed,
+        &fixed_array::scalar_type(element),
+        fixed_array::scalar_is_unsigned(element),
         ssa,
         "fixed matrix assignment",
     );
-    let value = ensure_typed_call_arg_pointer(value, Some(&element.label()), ssa);
+    let value =
+        ensure_typed_call_arg_pointer(value, Some(&fixed_array::scalar_label(element)), ssa);
     instrs.extend(row.instrs);
     instrs.extend(column.instrs);
     instrs.extend(value.instrs);

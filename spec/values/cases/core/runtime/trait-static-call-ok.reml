@@ -1,0 +1,44 @@
+trait Sample {
+  fn sample(n: int) -> Option<Self>
+  fn label() -> string
+}
+impl Sample for int {
+  fn sample(n: int) -> Option<Self> = if n < 0 then None else Some(n + 1)
+  fn label() -> string = "int"
+}
+type Named = { name: string, size: int }
+impl Sample for Named {
+  fn sample(n: int) -> Option<Self> = Some({ name: "n{n}", size: n })
+  fn label() -> string = "Named"
+}
+impl<T> Sample for List<T> where T: Sample {
+  fn sample(n: int) -> Option<Self> {
+    let first: T = try T.sample(n)
+    let second = try T.sample(n + 1)
+    Some([first, second])
+  }
+  fn label() -> string {
+    let inner = T.label()
+    "List<{inner}>"
+  }
+}
+
+// `T` は戻り値にだけ現れるので、受け取る側の型から決まる。
+fn make<T>(n: int) -> Option<T> where T: Sample = T.sample(n)
+fn make_or<T>(n: int, fallback: T) -> Option<T> where T: Sample = T.sample(n)
+fn label_of<T>(value: T) -> string where T: Sample = T.label()
+
+fn run() -> Option<string> {
+  let number: int = try make(1)
+  let named: List<Named> = try make(2)
+  let nested: List<List<int>> = try make_or(3, [])
+  let direct = try int.sample(4)
+  let listed = try type(List<int>).sample(5)
+  // 注釈のないレコードにも、同じ形の別名への実装を使う。
+  let label = label_of([for i in 0..1 -> { name: "", size: i }])
+  Some("{number} {named[1].name} {nested[1][0]} {direct} {listed[1]} {label}")
+}
+
+fn main() -> int = match run() with
+  | .Some(text) -> { let _ = println(text); 0 }
+  | .None -> 1

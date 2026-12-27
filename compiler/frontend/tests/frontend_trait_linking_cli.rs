@@ -529,3 +529,110 @@ pub fn measure<T>(input: T, value: int = Score.score(input)) -> int where T: Sco
     assert!(String::from_utf8_lossy(&missing.stderr).contains("language.package.code_missing"));
     assert!(!root.path().join("missing.mir").exists());
 }
+
+#[test]
+fn operators_use_implementations_from_a_dependency() {
+    let temporary = tempdir().unwrap();
+    let root = temporary.path();
+    let source = r#"module shapes
+pub struct V { x: int }
+pub fn make(x: int) -> V = V { x }
+pub fn sum<T>(a: T, b: T) -> T where T: Add = a + b
+pub fn scaled<T>(a: T, b: T) -> T where T: Add, T: Mul<int> = a * 2 + b
+impl Add<V> for V {
+  type Output = V
+  fn add(self, other: V) -> V = V { x: self.x + other.x }
+}
+impl Mul<int> for V {
+  type Output = V
+  fn mul(self, other: int) -> V = V { x: self.x * other }
+}
+impl Neg for V {
+  type Output = V
+  fn neg(self) -> V = V { x: -self.x }
+}
+"#;
+    let parsed = ParserDriver::parse(source);
+    assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
+    let module = parsed.value.unwrap();
+    let report = TypecheckDriver::infer_module(
+        Some(&module),
+        &TypecheckConfig {
+            publishes_package: true,
+            ..Default::default()
+        },
+    );
+    assert!(report.is_success(), "{:?}", report.violations);
+    let identity = PackageIdentity {
+        name: "shapes".into(),
+        resolved_version: "1.0.0".into(),
+        source_identity: "path:shapes".into(),
+        checksum_sha256: "a".repeat(64),
+    };
+    let environment = export_trait_environment_with_source(
+        &module,
+        &report.typed_module,
+        identity.clone(),
+        "shapes",
+        TraitArtifactFingerprints {
+            compiler: "fixture".into(),
+            stdlib: "fixture".into(),
+            source: "fixture".into(),
+        },
+        source,
+    )
+    .unwrap();
+    let code = export_trait_code(&environment, &report.mir).unwrap();
+    let lock = PackageResolutionLock {
+        schema: PACKAGE_RESOLUTION_LOCK_SCHEMA.into(),
+        root: PackageIdentity {
+            name: "consumer".into(),
+            resolved_version: "1.0.0".into(),
+            source_identity: "path:consumer".into(),
+            checksum_sha256: "b".repeat(64),
+        },
+        direct_dependencies: vec![ResolvedDependencyEdge {
+            import_alias: "Dependency".into(),
+            package_id: identity.canonical_id(),
+        }],
+        packages: vec![ResolvedPackageNode {
+            identity,
+            artifact_sha256: trait_artifact_sha256(&environment).unwrap(),
+            dependencies: vec![],
+            reexported_packages: vec![],
+        }],
+    };
+    fs::write(
+        root.join("environment.json"),
+        environment.to_canonical_json().unwrap(),
+    )
+    .unwrap();
+    fs::write(root.join("code.json"), code.to_canonical_json().unwrap()).unwrap();
+    fs::write(root.join("lock.json"), serde_json::to_vec(&lock).unwrap()).unwrap();
+    fs::write(
+        root.join("main.reml"),
+        "module consumer\nuse package(Dependency).shapes as Shapes\nfn main() -> int {\n  var v = Shapes.make(3) + Shapes.make(4) * 2\n  v += Shapes.make(1)\n  (-v).x + Shapes.sum(Shapes.make(100), v).x + Shapes.sum(1000, 2) + Shapes.scaled(v, v).x\n}\n",
+    )
+    .unwrap();
+    let output = run(root, &[]);
+    assert!(output.status.success(), "{output:?}");
+    let bytes = fs::read(root.join("mir.json")).unwrap();
+    let program = reml_interpreter::ExecutableMirProgram::load_json(&bytes).unwrap();
+    let result = program.run("main", vec![], Default::default());
+    assert!(result.diagnostic.is_none(), "{:?}", result.diagnostic);
+    assert_eq!(result.value.as_deref(), Some("1138"));
+
+    // The linker adds the implementations that the dependency cannot see to the dictionary.
+    fs::write(
+        root.join("main.reml"),
+        "module consumer\nuse package(Dependency).shapes as Shapes\nstruct W { x: int }\nimpl Add<W> for W {\n  type Output = W\n  fn add(self, other: W) -> W = W { x: self.x + other.x }\n}\nfn main() -> int = Shapes.sum(W { x: 1 }, W { x: 2 }).x\n",
+    )
+    .unwrap();
+    let output = run(root, &[]);
+    assert!(output.status.success(), "{output:?}");
+    let bytes = fs::read(root.join("mir.json")).unwrap();
+    let program = reml_interpreter::ExecutableMirProgram::load_json(&bytes).unwrap();
+    let result = program.run("main", vec![], Default::default());
+    assert!(result.diagnostic.is_none(), "{:?}", result.diagnostic);
+    assert_eq!(result.value.as_deref(), Some("3"));
+}

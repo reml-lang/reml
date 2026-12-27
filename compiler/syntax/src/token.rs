@@ -128,12 +128,6 @@ pub enum TokenKind {
     KeywordHandler,
     /// The `pattern` keyword.
     KeywordPattern,
-    /// The `actor` keyword.
-    KeywordActor,
-    /// The `spec` keyword.
-    KeywordSpec,
-    /// The `macro` keyword.
-    KeywordMacro,
     /// The `if` keyword.
     KeywordIf,
     /// The `then` keyword.
@@ -333,9 +327,6 @@ impl TokenKind {
             KeywordOperation => "operation",
             KeywordHandler => "handler",
             KeywordPattern => "pattern",
-            KeywordActor => "actor",
-            KeywordSpec => "spec",
-            KeywordMacro => "macro",
             KeywordIf => "if",
             KeywordThen => "then",
             KeywordElse => "else",

@@ -1,0 +1,36 @@
+// 配列を持つ構造体を、引数、戻り値、分解、比較、更新で値として渡す。
+module struct_array_fields
+
+struct Grid { rows: float[2][3] }
+struct Tagged { id: int, marks: int[4], grid: Grid }
+
+fn grid(start: float) -> Grid =
+  Grid { rows: [[start, start + 1.0, start + 2.0], [start + 3.0, start + 4.0, start + 5.0]] }
+fn sum(g: Grid) -> float {
+  var total = 0.0
+  for y in 0..2 { for x in 0..3 { total += g.rows[y][x] } }
+  total
+}
+fn doubled(g: Grid) -> Grid {
+  var rows = g.rows
+  for y in 0..2 { for x in 0..3 { rows[y][x] = rows[y][x] * 2.0 } }
+  Grid { rows }
+}
+fn at(g: Grid, y: int, x: int) -> float = g.rows[y][x]
+
+fn main() -> int {
+  let first = grid(1)
+  let second = doubled(first)
+  println("{sum(first)} {sum(second)} {at(second, 1, 2)} {grid(5).rows[1][0]}")
+  let t = Tagged { id: 7, marks: [3, 1, 4, 1], grid: second }
+  let { id, marks, grid: inner } = t
+  println("{id} {marks[2]} {inner.rows[0][1]} {t.grid.rows[0][2]}")
+  let same = first == grid(1)
+  let differs = first == second
+  println("{same} {differs}")
+  let [top, bottom] = first.rows
+  println("{top[0]} {bottom[2]}")
+  let changed = t.{ marks: [9, 1, 4, 1] }
+  println("{changed.marks[0]} {t.marks[0]}")
+  0
+}

@@ -32,7 +32,7 @@
 | 03・解析 | `canonical_language_profile`、`dsl_export`、`embedding_map`、`trait_environment` | 言語設定・解析結果 → パッケージ、IDE、コード生成 | 言語版、埋込み位置、型環境の証拠とハッシュ |
 | 03・ドライバー | `build`、`execution`、`target_profile`、`target_layout` | ビルド要求と対象 → エンジン、検証ツール | プロファイル、対象 ABI、結果と終了状態 |
 | 03・実行基盤 | `channel_metrics`、`concurrency_model`、`concurrency_progress`、`concurrency_trace`、`execution_graph`、`execution_graph_abi` | 実行計画 → 実行側 → 計測・追跡 | 実行グラフの ABI と順序、観測値 |
-| 03・実行基盤 | `float_math`、`native_embedding`、`runtime_link_contract`、`resource_cost`、`resource_limits` | 値・呼出規約・制限 → コード生成、ホスト、ランタイム | 数値境界、シンボル、値の所有・解放条件、制限単位 |
+| 03・実行基盤 | `float_math`、`native_embedding`、`runtime_link_contract`、`value_reads`、`resource_cost`、`resource_limits`、`worker_stack` | 値・呼出規約・制限 → コード生成、ホスト、ランタイム | 数値境界、シンボル、値の所有・解放条件、制限単位、コンパイラの各段階のスタック |
 | 03・Wasm と WASI | `wasm_artifact`、`wasm_component`、`wasi_async`、`wasi_capability` | 生成物・インポート → ホストの事前検査、配布ツール | マニフェスト、WIT と権限の対応 |
 | 04・CLI | `cli`、`cli_decoder`、`cli_surface`、`testing` | 宣言 → CLI、補完、IDE、試験報告 | 引数、出力の版と診断、試験結果 |
 | 04・計測と配布 | `measurement`、`promotion` | 実行記録 → 計測・リリース検証 | 証拠の版、単位と判定条件 |

@@ -804,10 +804,6 @@ fn prune_decl(
             provenance.scope = scope;
         }
         DeclKind::Test(test) => prune_expr(&mut test.body, env, errors, provenance),
-        DeclKind::Macro(macro_decl) => prune_expr(&mut macro_decl.body, env, errors, provenance),
-        DeclKind::ActorSpec(actor_spec) => {
-            prune_expr(&mut actor_spec.body, env, errors, provenance)
-        }
         DeclKind::Handler(handler) => {
             for entry in &mut handler.entries {
                 match entry {

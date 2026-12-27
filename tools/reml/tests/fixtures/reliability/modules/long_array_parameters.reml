@@ -1,0 +1,15 @@
+fn next(a: float[2048], i: int) -> float[2048] {
+  var b = a
+  b[i % 2048] = a[(i + 1) % 2048] + 1.0
+  b
+}
+fn pick(a: float[2048], b: float[2048], first: bool) -> float[2048] = if first then a else b
+fn main() -> int {
+  let original: float[2048] = [0.5; 2048]
+  var a = original
+  for i in 0..5 { a = next(a, i) }
+  let kept = pick(a, original, false)
+  let taken = pick(a, original, true)
+  let _ = println("{a[0]} {a[4]} {original[0]} {kept[0]} {taken[1]} {next(taken, 0)[0]}")
+  0
+}

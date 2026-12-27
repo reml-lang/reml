@@ -5,6 +5,9 @@ use reml_frontend::parser::ast::Module;
 use reml_frontend::parser::path_syntax::PathSyntaxNode;
 use reml_frontend::semantic_query::build_function_query;
 use reml_frontend::semantic_query::build_function_query_with_lock;
+use reml_frontend::typeck::artifacts_use_embedded_modules;
+use reml_frontend::typeck::uses_embedded_module;
+use reml_frontend::typeck::SourceModuleInput;
 use reml_frontend::typeck::TraitArtifactFingerprints;
 use reml_frontend::typeck::TypecheckConfig;
 use reml_frontend::typeck::TypecheckDriver;
@@ -100,6 +103,22 @@ fn infer_report(
             .as_ref()
             .map(|header| header.path.render())
             .ok_or("semantic-query requires an explicit module header")?;
+        if uses_embedded_module(module) || artifacts_use_embedded_modules(available_artifacts) {
+            let sources = [SourceModuleInput {
+                module_path: module_path.trim_start_matches("::"),
+                module,
+                source: Some(source),
+            }];
+            return TypecheckDriver::infer_source_modules_with_lock(
+                &sources,
+                0,
+                config,
+                &[path_syntax],
+                lock,
+                available_artifacts,
+            )
+            .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error.to_string()).into());
+        }
         Ok(
             TypecheckDriver::infer_package_module_from_lock_with_path_syntax(
                 Some(module),

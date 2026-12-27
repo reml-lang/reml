@@ -1,0 +1,27 @@
+use std.text as Text
+use std.encode.json as Json
+fn text_of(n: int) -> string {
+  match Text.generate(n, |i| if i % 2 == 0 { '1' } else { ',' }) with
+  | .Ok(value) -> value
+  | .Err(_) -> ""
+}
+fn main() -> int {
+  let text = text_of(700001)
+  let data = Text.utf8.encode(text)
+  var sum = 0
+  for byte in data { sum = sum + byte }
+  for i in 0..data.len() { sum = sum + data[i] }
+  let json = match Json.parse("[" + text + "]") with
+  | .Ok(value) -> value
+  | .Err(error) -> panic(error.message)
+  var i = 0
+  while let .Some(item) = json.item(i) {
+    if let .Some(value) = item.as_int() { sum = sum + value }
+    i = i + 1
+  }
+  if let .Some(items) = json.items() {
+    for item in items { if let .Some(value) = item.as_int() { sum = sum + value } }
+  }
+  let _ = println("{sum} {i}")
+  0
+}

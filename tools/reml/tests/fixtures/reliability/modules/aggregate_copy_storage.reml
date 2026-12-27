@@ -1,0 +1,56 @@
+use std.collections.buffer as Buffer
+use std.collections.queue as Queue
+struct V { x: float, y: float }
+type Seg = (V, V)
+type Grid = [[V; 2]; 2]
+type Opt = { v: V, t: (int, [V; 2]) }
+fn v(x: float) -> V = V { x: x, y: -x }
+fn work(n: int) -> float {
+  var ps: Buffer<V> = [*]
+  for i in 0..n { Buffer.push(ps, v(1.0)) }
+  var r = 0.0
+  for i in 0..n {
+    let p = ps[i]
+    ps[i] = V { x: p.x + 1.0, y: p.y }
+    let q = ps[i]
+    r += p.x + q.x
+  }
+  for p in ps { r += p.x + p.y }
+  Buffer.swap(ps, 0, 1)
+  match Buffer.pop(ps) with
+  | .Some(p) -> r + p.x
+  | .None -> r
+}
+fn pick(ps: &Buffer<V>, big: bool) -> V {
+  if big then ps[1] else ps[0]
+}
+fn both<T>(ps: &Buffer<T>) -> (T, T) where T: Copy = (ps[0], ps[0])
+fn each<T>(xs: &T[], f: fn(T) -> float) -> float where T: Copy {
+  var r = 0.0
+  for x in xs { r += f(x) }
+  r
+}
+fn main() -> int {
+  let _ = println("{work(3)} {work(1000)}")
+  var ps: Buffer<V> = [v(1.0), v(2.0), *]
+  let (aa, bb) = both(ps)
+  let _ = println("{pick(ps, true).x} {pick(ps, false).x} {aa.x} {bb.y}")
+  var segs: Buffer<Seg> = [(v(1.0), v(2.0)), *]
+  let (s, t) = segs[0]
+  let _ = println("{s.x} {t.x}")
+  var gs: Buffer<Grid> = [[[v(1.0), v(2.0)], [v(3.0), v(4.0)]], *]
+  let g = gs[0]
+  let _ = println("{g[1][0].x} {g[0][1].y}")
+  var os: Buffer<Opt> = [*]
+  Buffer.push(os, { v: v(1.0), t: (3, [v(5.0), v(6.0)]) })
+  let o = os[0]
+  let (n, w) = o.t
+  let _ = println("{n} {w[1].x} {o.v.x}")
+  let arr = [v(1.0), v(2.0), v(3.0)]
+  let _ = println("{each(arr, |p| p.x)} {each([1.0, 2.0], |p| p)}")
+  let kept = ps[1]
+  let f = |z| kept.x + z
+  ps[1] = v(0.0)
+  let _ = println("{f(1.0)} {ps[1].x}")
+  0
+}

@@ -1,0 +1,24 @@
+struct Vec2 { x: float, y: float }
+
+trait Times<B> {
+  type Output
+  fn times(self, other: B) -> <Self as Times<B>>::Output
+}
+
+impl Times<float> for Vec2 {
+  type Output = Vec2
+  fn times(self, other: float) -> Vec2 = Vec2 { x: self.x * other, y: self.y * other }
+}
+
+impl Times<Vec2> for Vec2 {
+  type Output = float
+  fn times(self, other: Vec2) -> float = self.x * other.x + self.y * other.y
+}
+
+fn main() -> int {
+  let v = Vec2 { x: 1.0, y: 2.0 }
+  let scaled = v.times(2.0)
+  let same = Times.times(v, 2.0)
+  let _ = println("{scaled.x} {v.times(v)} {same.x} {Times.times(v, v)}")
+  0
+}

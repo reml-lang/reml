@@ -146,7 +146,7 @@ fn inner_call_result_binding_is_observed_with_real_module_env() {
     let mut stats = FunctionStats::default();
     let mut metrics = TypecheckMetrics::default();
     let mut violations = Vec::new();
-    let mut dict_refs = Vec::new();
+    let mut dict_refs = DictRefDrafts::default();
     let mut loop_context = LoopContextStack::default();
     let trait_names = collect_trait_names(&module);
     let trait_impl_index =
@@ -313,7 +313,7 @@ fn nested_match_under_map_get_outer_arm_keeps_inner_arms_in_real_module_env() {
     let mut stats = FunctionStats::default();
     let mut metrics = TypecheckMetrics::default();
     let mut violations = Vec::new();
-    let mut dict_refs = Vec::new();
+    let mut dict_refs = DictRefDrafts::default();
     let mut loop_context = LoopContextStack::default();
 
     stdlib_surface::types::apply_prelude_types(&mut env);

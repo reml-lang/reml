@@ -1720,6 +1720,15 @@ pub(super) unsafe fn call_table<T: Default>(
     checked(unsafe { with_table(owner, write, body) })
 }
 
+/// 解放するまで書き込みの借用を保つハンドルを返す。借用できなければ NULL を返す。
+pub(super) unsafe fn hold_table(owner: Value) -> Value {
+    checked(
+        unsafe { expect_storage(owner, HandleKind::Table) }
+            .and_then(|table| table.borrow(true))
+            .and_then(|table| require_handle(box_buffer(table))),
+    )
+}
+
 /// キーと値を受け取り、現在の格納位置を更新する。
 #[no_mangle]
 pub unsafe extern "C" fn reml_table_insert_checked_v2(owner: Value, key: Value, value: Value) {

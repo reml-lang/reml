@@ -1,0 +1,7 @@
+// 関連定数の値は実装ごとに違うので、省略した引数の値には使えない。
+trait Shape {
+  const SIDES: int
+  fn repeated(self, count: int = Self.SIDES) -> int
+}
+
+fn main() -> int = 0

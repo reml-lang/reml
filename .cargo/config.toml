@@ -14,7 +14,9 @@ rustflags = ["-Dnon-fmt-panics"]
 
 [target.aarch64-apple-darwin]
 # macOS の標準 linker で不安定化するケースを避けるため lld を使用する。
-rustflags = ["-C", "link-arg=-fuse-ld=lld"]
+# LLVM が無関係な静的変数を1つにまとめると、AOT の実行ファイルから使わない部品を
+# 外せなくなるため、このまとめ処理を止める（dev/ci/verify-executable-size.py で確かめる）。
+rustflags = ["-C", "link-arg=-fuse-ld=lld", "-C", "llvm-args=-enable-global-merge=false"]
 
 [target.x86_64-apple-darwin]
 # Intel macOS でも同じ linker 設定を適用する。

@@ -3,6 +3,7 @@
 //! `reml_backend` reads MIR and emits LLVM IR for the selected target triple.
 //! It can write to a file or to standard output.
 
+use reml_contracts::worker_stack::run_on_compiler_stack;
 use reml_llvm_backend::{
     generate_snapshot_from_mir_json, OptimizationLevel, TargetMachineBuilder, Triple,
 };
@@ -1056,6 +1057,13 @@ fn emit_cgu_units(
 
 /// Entry point for `reml_backend`.
 fn main() {
+    if let Err(error) = run_on_compiler_stack("reml-backend", run) {
+        eprintln!("コード生成用のスレッドを起動できません: {error}");
+        std::process::exit(1);
+    }
+}
+
+fn run() {
     let args = match parse_args() {
         Ok(args) => args,
         Err(err) => {
