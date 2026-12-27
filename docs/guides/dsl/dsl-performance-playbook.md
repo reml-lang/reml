@@ -52,17 +52,16 @@ DSLファーストアプローチを運用する際の性能測定・最適化�
 
 ```reml
 fn run_dsl_benchmark(config: BenchConfig) -> Result<BenchReport, Diagnostic> = {
-  let setup = try prepare_environment(config);
-  let scope = config.execution_scope?;
-  let metrics = try register_dsl_metrics(&scope, config.dsl_id);
-  let start = Stopwatch::now();
-  let result = try execute_dsl(config.plan, config.input);
-  let elapsed = start.elapsed();
+  let setup = try prepare_environment(config)
+  let scope = try config.execution_scope
+  let metrics = try register_dsl_metrics(scope, config.dsl_id)
+  let start = Stopwatch.now()
+  let result = try execute_dsl(config.plan, config.input)
+  let elapsed = start.elapsed()
 
-  match result {
-    Ok(_) => record_dsl_success(metrics, elapsed),
-    Err(diag) => record_dsl_failure(metrics, diag, elapsed),
-  }
+  match result with
+  | Ok(_) -> record_dsl_success(metrics, elapsed)
+  | Err(diag) -> record_dsl_failure(metrics, diag, elapsed)
 
   collect_report(metrics)
 }

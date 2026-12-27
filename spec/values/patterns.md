@@ -48,7 +48,7 @@
 `main`の結果は22 + 20 = 42です。
 
 ```reml
-fn head_or_zero(xs: [int]) -> int =
+fn head_or_zero(xs: List<int>) -> int =
   match xs with
   | [head, ..tail] -> head
   | [] -> 0

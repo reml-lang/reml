@@ -832,7 +832,7 @@ type Outcome<T, E> = | Success(T) | Failure(E)
 // 合成型に別名を付ける
 type alias Pair = (int, bool)
 type alias Fixed4 = [int; 4]
-type alias Slice = [int]
+type alias Slice = &[int]
 type alias Point = { x: int, y: int }
 type alias Mapper = (int, bool) -> string
 type alias RefPair = (&int, &write int)

@@ -2659,10 +2659,9 @@ let named = location.map(raw, fn(value) {
 AST型そのものへ`Missing` variantを加える案もあります。
 
 ```reml
-enum SettingValue {
-  Present(Value),
-  Missing,
-}
+type SettingValue =
+  | Present(Value)
+  | Missing
 ```
 
 この形には、下流が欠落をpattern matchで扱わなければならないという利点があります。その反面、型検査、最適化、実行など、妥当なprogramだけを扱いたい処理へeditor専用状態が漏れます。
@@ -2863,11 +2862,10 @@ type Setting = {
   value: SettingValue,
 }
 
-enum SettingValue {
-  Number(int),
-  Text(string),
-  Flag(bool),
-}
+type SettingValue =
+  | Number(int)
+  | Text(string)
+  | Flag(bool)
 ```
 
 この型では、`8080`の前後の空白やtoken間隔を区別しません。一方、数値、文字列、真偽値の違いは実行時の扱いを変えるため、sum typeのvariantとして残します。V04で学んだ「取り得る状態を型で閉じる」設計を、parserの出力にも適用できます。
@@ -3769,10 +3767,9 @@ H001〜H010では小さなparserと設計境界を一問ずつ確認し、H011�
 最初に結果型を決めます。字句層の部品なら`Parser<bool>`で足ります。Sproutの値階層へ直接入れるなら、例えば次の共通型を選びます。
 
 ```reml
-enum Value {
-  BoolValue(bool),
+type Value =
+  | BoolValue(bool)
   // 他のvalue kindはH010で統合する
-}
 ```
 
 二つの枝は、選択する前に同じ結果型へ写します。`Parse.keyword(sc, text)`はkeywordを読み、識別子が続く場合を拒否し、必要な後置空白も`sc`に委ねます。成功値の`()`を意味値へ変えるのが`map`です。
@@ -3780,10 +3777,10 @@ enum Value {
 ```reml
 let bool_value: Parser<Value> =
   Parse.keyword(sc, "true")
-    .map(_ => Value::BoolValue(true))
+    .map(_ => Value.BoolValue(true))
     .or(
       Parse.keyword(sc, "false")
-        .map(_ => Value::BoolValue(false))
+        .map(_ => Value.BoolValue(false))
     )
 ```
 

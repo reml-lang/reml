@@ -1612,7 +1612,7 @@ fn cst_doc(printer: CstPrinter, node: CstNode) -> Doc
 最初の例は、文字列と`softline`を組み合わせた`Doc`を、`group`でまとめて描画する。仕様上の返値は`"let x = 1"`である。この9文字の表示幅は指定幅`10`に収まり、`softline`は空白になる。
 
 ```reml
-use builtin.std.text.pretty as Pretty
+use std.text.pretty as Pretty
 
 fn main() -> string {
   let doc = Pretty.group(
@@ -1628,9 +1628,9 @@ fn main() -> string {
 次は、呼出し側からparserを受け取るhelperの断片であり、単独起動する`main`は含まない。`Parser<T>`を再定義せず、標準のparser型を使う。CST用の入口`std.parse.cst.run_with_cst`へparser・入力・設定の3引数を渡し、設定はopaqueな`RunConfig`の値を生成する`std.parse.run_config.default`から得る。
 
 ```reml
-use builtin.std.parse.cst as Cst
-use builtin.std.parse.run_config as Config
-use builtin.std.text.pretty as Pretty
+use std.parse.cst as Cst
+use std.parse.run_config as Config
+use std.text.pretty as Pretty
 
 fn format_with_cst<T>(parser: Parser<T>, input: string) -> string {
   let result = Cst.run_with_cst(parser, input, Config.default())

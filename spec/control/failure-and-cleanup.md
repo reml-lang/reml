@@ -271,7 +271,7 @@ fn main() -> int {
 リソースの取得に成功してから解放を予約する配置は、次のように表せます。これは元の `File.open` / `writeAll` / `close` というAPI名を残した**構造説明の断片**です。`File` / `Error` の定義やimportを省いており、現行の標準APIを単独で実行できる例ではありません。
 
 ```reml
-fn write(path: string, bytes: [u8]) -> Result<(), Error> = {
+fn write(path: string, bytes: &[u8]) -> Result<(), Error> = {
   let f = try File.open(path, "wb")
   defer f.close()
   try f.writeAll(bytes)
@@ -342,7 +342,7 @@ fn main() -> int {
 fn strictly_positive(n: i64) -> Result<i64, Error> =
   if n <= 0 then Err(Error.Invalid) else Ok(n)
 
-fn total(xs: [i64]) -> Result<i64, Error> = {
+fn total(xs: List<i64>) -> Result<i64, Error> = {
   let ys = try (xs |> map(strictly_positive) |> sequence)
   sumOk(ys)
 }

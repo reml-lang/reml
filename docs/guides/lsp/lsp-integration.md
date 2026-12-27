@@ -23,7 +23,7 @@
 ```reml
 let cfg = {
   trace : false,
-  locale : Some(Locale::new("ja-JP")),
+  locale : Some(Locale.new("ja-JP")),
   extensions : {
     lsp : {
       highlight : true,
@@ -36,7 +36,7 @@ let cfg = {
       sources : ["workspace://l10n/ja"],
       fallback : "en-US"
     },
-    logging : { format := "json" },
+    logging : { format: "json" },
     audit : Some(event => audit_log(event))
   }
 }

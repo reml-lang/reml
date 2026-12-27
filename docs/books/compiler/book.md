@@ -7339,7 +7339,7 @@ ASTへ型を与え、trait、effect、capability、stageを解決し、共有MIR
 
 ## 1. プログラムに書かれていない型を決める
 
-V04でparserが組み立てたASTには、sourceに明記された型注釈だけが入っています。`let answer = 42`の`answer`が`Int`であることや、`let id = |x| x`の引数と戻り値が同じ型であることは、ASTだけを眺めてもまだ確定していません。V06で読むtype checkerは、この「書かれていないが、式の使われ方から決められる型」をRustの値として表し、関係を集め、矛盾しない代入を作り、後段が利用できるtyped nodeへ固定します。
+V04でparserが組み立てたASTには、sourceに明記された型注釈だけが入っています。`let answer = 42`の`answer`が`Int`であることや、`let id = x => x`の引数と戻り値が同じ型であることは、ASTだけを眺めてもまだ確定していません。V06で読むtype checkerは、この「書かれていないが、式の使われ方から決められる型」をRustの値として表し、関係を集め、矛盾しない代入を作り、後段が利用できるtyped nodeへ固定します。
 
 型推論を魔法の一語で済ませると、実装を直す時に入口が見えません。Reml frontendでは責務を少なくとも五つに分けています。`Type`が型そのものの構造を持ち、`Scheme`が多相的に再利用できる束縛を表し、`TypeEnv`が名前からschemeを引き、`Constraint`が二つの型の関係を記録し、`ConstraintSolver`が`Substitution`を更新します。巨大な`driver.rs`はこれらを式、pattern、関数、moduleのASTへ接続します。
 
@@ -7364,7 +7364,7 @@ flowchart LR
 
 ```reml
 fn main() = {
-    let id = |x| x
+    let id = x => x
     let one = id(1)
     let yes = id(true)
     (one, yes)
@@ -8474,7 +8474,7 @@ schemeをsimpleにした事実と、violationを出す事実は別です。expan
 
 <!-- walkthrough -->
 
-`let id = |x| x`のvalueはLambdaなのでnon-expansiveです。推論型`('t60)->'t60`から、envに含まれない`t60`を量化します。schemeは1つの量化変数を持ち、2回のlookupでそれぞれ別のfresh Typeへinstantiateされます。
+`let id = x => x`のvalueはLambdaなのでnon-expansiveです。推論型`('t60)->'t60`から、envに含まれない`t60`を量化します。schemeは1つの量化変数を持ち、2回のlookupでそれぞれ別のfresh Typeへinstantiateされます。
 
 ### ウォークスルー30――expansive call
 
@@ -8811,7 +8811,7 @@ Equal(Int,Int)、Equal(Int,Bool)、HasCapability(Int, iter.array)を持つreport
 
 ```reml
 fn main() = {
-    let id = |x| x
+    let id = x => x
     let one = id(1)
     let yes = id(true)
     (one, yes)
@@ -8927,13 +8927,13 @@ report.functionsにはmain summary、constraintsにはcall由来Equal等、metri
 
 ### 失敗変種B――identityをself applicationにする
 
-`let id = |x| x(x)`へ変えます。xの型がαであり、call shapeからαをArrow(α,β)へbindしようとするためoccurs checkに失敗します。unify_with_spanがviolationを作り、body draftとlambda draftはUnknown/freshを含んだまま残り得ます。generalizationへ進む際にも、env free setとpartial substitutionが影響します。
+`let id = x => x(x)`へ変えます。xの型がαであり、call shapeからαをArrow(α,β)へbindしようとするためoccurs checkに失敗します。unify_with_spanがviolationを作り、body draftとlambda draftはUnknown/freshを含んだまま残り得ます。generalizationへ進む際にも、env free setとpartial substitutionが影響します。
 
 このcaseをdebugする際、原因はSchemeの量化ではありません。失敗はbinding schemeを作る前のlambda body callで起きます。phase順を知っていれば調査範囲を狭められます。
 
 ### 失敗変種C――idをmutableにする
 
-`var id = |x| x`の場合は、mutable flagとvalue restriction policyが働きます。annotationなしのVarに対してviolationが出る経路があり、bindingがgeneralizedになるかsimpleになるかはcaller/helperのcurrent条件を確認します。理論的期待だけで断言せず、`infer_binding_with_value`と`scheme_for_binding`、should_report helperを合わせてtestします。
+`var id = x => x`の場合は、mutable flagとvalue restriction policyが働きます。annotationなしのVarに対してviolationが出る経路があり、bindingがgeneralizedになるかsimpleになるかはcaller/helperのcurrent条件を確認します。理論的期待だけで断言せず、`infer_binding_with_value`と`scheme_for_binding`、should_report helperを合わせてtestします。
 
 ### ウォークスルー41――二回利用testの最小assert
 
