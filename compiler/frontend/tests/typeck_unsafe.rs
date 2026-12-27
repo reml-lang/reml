@@ -59,7 +59,7 @@ fn unsafe_calls_cannot_escape_contract_checks() {
             "effects.unsafe.call_required",
         ),
         (
-            "fn probe() -> i32 = unsafe { let deferred = || { mark() }; deferred() }",
+            "fn probe() -> i32 = unsafe { let deferred = () => { mark() }; deferred() }",
             "effects.unsafe.call_required",
         ),
         ("fn probe() -> fn() -> i32 = mark", "type.mismatch"),

@@ -1,4 +1,4 @@
 fn increment_all(xs) {
   pipe(xs)
-    |> map(|value| value + 1)
+    |> map(value => value + 1)
 }

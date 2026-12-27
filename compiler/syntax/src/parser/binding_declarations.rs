@@ -96,6 +96,7 @@ fn make_let_function_decl(
             params,
             ret_type,
             body: Box::new(body),
+            arrow: false,
         },
     };
     let pattern = Pattern {

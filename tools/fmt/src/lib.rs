@@ -510,6 +510,7 @@ fn canonical_gap(previous: Option<TokenKind>, current: TokenKind, gap: &str) -> 
             || matches!(
                 previous,
                 TokenKind::Arrow
+                    | TokenKind::DoubleArrow
                     | TokenKind::Bar
                     | TokenKind::Colon
                     | TokenKind::Comma
@@ -1010,15 +1011,23 @@ fn main() -> int {
         let source = r#"
 fn apply(value: int, action: (int) -> int) -> int { action(value) }
 fn main() -> int {
-  match apply(1) <| |x| { x+1 } with
-  | 2 -> apply(40, |x| { x+2 })
+  match apply(1) <| x => { x+1 } with
+  | 2 -> apply(40, x => { x+2 })
   | _ -> 0
 }
 "#;
         let outcome = format_document(source);
         assert!(outcome.semantic_preserved, "{outcome:?}");
-        assert!(outcome.formatted.contains("apply(1) <| |x|"));
-        assert!(outcome.formatted.contains("apply(40, |x|"));
+        assert!(outcome.formatted.contains("apply(1) <| x =>"));
+        assert!(outcome.formatted.contains("apply(40, x =>"));
+    }
+
+    #[test]
+    fn arrow_keeps_a_space_before_a_leading_dot_variant() {
+        let source = "fn f() -> Option<int> = g(e =>.Some(e))\n";
+        let formatted = format_document_text(source);
+        assert!(formatted.contains("g(e => .Some(e))"), "{formatted}");
+        assert_eq!(format_document_text(&formatted), formatted);
     }
 
     #[test]
@@ -1049,7 +1058,7 @@ fn main() -> int {
             "{functions}fn main() -> int {{\n  match with apply(20) as x,\n    apply(x as int+1) as y {{ x+y }} with\n  | 41 -> 42\n  | _ -> 0\n}}\n"
         );
         let nested = format!(
-            "{functions}fn main() -> int {{\n  match apply(20, |x| {{\n    apply(x as int+1, |y| {{ x+y }})\n  }}) with\n  | 41 -> 42\n  | _ -> 0\n}}\n"
+            "{functions}fn main() -> int {{\n  match apply(20, x => {{\n    apply(x as int+1, y => {{ x+y }})\n  }}) with\n  | 41 -> 42\n  | _ -> 0\n}}\n"
         );
         let parsed_grouped = crate::analysis::analyze_source(&grouped);
         let parsed_nested = crate::analysis::analyze_source(&nested);

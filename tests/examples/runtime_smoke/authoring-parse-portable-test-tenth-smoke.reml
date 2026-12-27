@@ -30,7 +30,7 @@ fn main() -> int {
     | Some(_) -> false
   let located_ok = match Parse.run_partial(Parse.located(Parse.int10()), "42!", config).result.value with
     | Some(item) -> {
-        let mapped = Parse.location.map(item, |text| Text.append(text, "!"))
+        let mapped = Parse.location.map(item, text => Text.append(text, "!"))
         mapped.value == "42!" && mapped.span.start.byte == 0 && mapped.span.end.byte == 2 && !mapped.synthetic
       }
     | Option.None -> false

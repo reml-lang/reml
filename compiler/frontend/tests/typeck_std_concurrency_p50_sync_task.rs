@@ -45,7 +45,7 @@ fn task_ops(
   let _: () = Task.cancel(task, reason)
   let _: Cancellation = Task.cancellation(scope)
   let _: Result<int, AsyncError> = Task.race(tasks, cancellation)
-  Task.with_deadline(deadline, |_| Ok(7))
+  Task.with_deadline(deadline, _ => Ok(7))
 }
 "#,
     );

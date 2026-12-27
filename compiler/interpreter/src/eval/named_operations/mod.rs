@@ -278,6 +278,8 @@ impl Machine<'_> {
             | "std.encode.json.array"
             | "std.encode.json.object"
             | "std.encode.json.stringify"
+            | "std.encode.json.decode"
+            | "std.encode.json.encode"
             | "std.encode.json.parse" => json::call(
                 &mut self.value_operation_context(function, expr),
                 name,

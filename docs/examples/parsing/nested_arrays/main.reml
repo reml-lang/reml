@@ -19,7 +19,7 @@ fn string_value(s: string) -> Json = .Str { value: s }
 fn array_value(items: List<Json>) -> Json = .Array { items }
 
 fn json() -> Parser<Json> =
-  Parse.recursive("json", |json| {
+  Parse.recursive("json", json => {
     let nothing = sym("null").map(null_value)
     let yes = sym("true").map(bool_true)
     let no = sym("false").map(bool_false)

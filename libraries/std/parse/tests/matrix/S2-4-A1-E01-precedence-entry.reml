@@ -8,8 +8,8 @@ let atom: Parser<int> = ok(1)
 
 let expr: Parser<int> =
   precedence(atom, { operand_label: "expression", space: sc })
-    .level(|lvl| {
-      lvl.infixl(Lex.symbol(sc, "+").map(|_| (|a, b| a + b)))
+    .level(lvl => {
+      lvl.infixl(Lex.symbol(sc, "+").map(_ => ((a, b) => a + b)))
     })
     .build()
 

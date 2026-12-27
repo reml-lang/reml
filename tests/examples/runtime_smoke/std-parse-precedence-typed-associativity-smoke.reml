@@ -8,17 +8,17 @@ fn subtract(left: int, right: int) -> int {
 
 fn main() -> int {
   let atom = Parse.or(
-    Parse.map(Parse.string("雪"), |_| 10),
+    Parse.map(Parse.string("雪"), _ => 10),
     Parse.or(
-      Parse.map(Parse.string("b"), |_| 3),
-      Parse.map(Parse.string("c"), |_| 2),
+      Parse.map(Parse.string("b"), _ => 3),
+      Parse.map(Parse.string("c"), _ => 2),
     ),
   )
-  let left = Parse.map(Parse.string("+"), |_| subtract)
-  let right = Parse.map(Parse.string("^"), |_| subtract)
-  let nonassoc = Parse.map(Parse.string("<"), |_| subtract)
+  let left = Parse.map(Parse.string("+"), _ => subtract)
+  let right = Parse.map(Parse.string("^"), _ => subtract)
+  let nonassoc = Parse.map(Parse.string("<"), _ => subtract)
   let parser = Parse.op.precedence(atom, {})
-    .level(|level| level.infixl(left).infixr(right).infixn(nonassoc))
+    .level(level => level.infixl(left).infixr(right).infixn(nonassoc))
     .build()
   let config = Parse.run_config.default()
   let left_result = Parse.run(parser, "雪+b+c", config)

@@ -5,7 +5,7 @@ use std.encode.schema as Schema
 use std.path as Path
 
 fn build_schema() -> Schema<Json> =
-  Schema.schema("AuditEnvelope", |_builder| ())
+  Schema.schema("AuditEnvelope", _builder => ())
 
 fn main() -> string {
   let _: (Schema<Json>, Schema<Json>) -> Result<MigrationPlan<Json>, MigrationError> =

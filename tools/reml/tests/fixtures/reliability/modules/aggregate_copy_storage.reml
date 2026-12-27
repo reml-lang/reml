@@ -47,9 +47,9 @@ fn main() -> int {
   let (n, w) = o.t
   let _ = println("{n} {w[1].x} {o.v.x}")
   let arr = [v(1.0), v(2.0), v(3.0)]
-  let _ = println("{each(arr, |p| p.x)} {each([1.0, 2.0], |p| p)}")
+  let _ = println("{each(arr, p => p.x)} {each([1.0, 2.0], p => p)}")
   let kept = ps[1]
-  let f = |z| kept.x + z
+  let f = z => kept.x + z
   ps[1] = v(0.0)
   let _ = println("{f(1.0)} {ps[1].x}")
   0

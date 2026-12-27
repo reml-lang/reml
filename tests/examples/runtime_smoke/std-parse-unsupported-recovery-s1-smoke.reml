@@ -4,7 +4,7 @@ use std.parse as Parse
 use std.collections.list as List
 
 fn bracketed() -> Parser<string> {
-  Parse.do_notation(|bind| {
+  Parse.do_notation(bind => {
     let _open = bind(Parse.string("["))
     let body = bind(Parse.string("ok"))
     let _close = bind(Parse.string("]"))

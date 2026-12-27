@@ -2,11 +2,11 @@ use std.concurrency.task as Task
 use std.time.duration as Duration
 
 fn mark(path: string) !{io, io.blocking} {
-  let _ = std.io.with_writer(std.path.from_string(path), |_writer| Ok(()))
+  let _ = std.io.with_writer(std.path.from_string(path), _writer => Ok(()))
 }
 
 fn marked(path: string) -> bool !{io, io.blocking} {
-  Result.is_ok(std.io.with_reader(std.path.from_string(path), |_reader| Ok(())))
+  Result.is_ok(std.io.with_reader(std.path.from_string(path), _reader => Ok(())))
 }
 
 fn spinning_body(_child: Child) -> Result<i64, string> {

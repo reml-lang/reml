@@ -25,7 +25,7 @@ fn short_circuit(initial: Summary) -> bool {
   let _ = Channel.try_send(sender, 1)
   let _ = Channel.try_send(sender, 2)
   let _ = Channel.try_send(sender, 3)
-  let source = Generator.from_fn(|| match Channel.try_receive(receiver) with
+  let source = Generator.from_fn(() => match Channel.try_receive(receiver) with
     | Ok(TryReceiveState.Item(value)) -> Some(value)
     | _ -> None)
   match Iter.try_fold(Iter.from_generator(source), initial, checked) with

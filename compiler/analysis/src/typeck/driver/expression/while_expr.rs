@@ -55,7 +55,7 @@ pub(in crate::typeck::driver) fn infer(
         )
     } else {
         check_bool_condition(
-            condition.span(),
+            condition,
             &condition_result.ty,
             state.violations,
             state.context,

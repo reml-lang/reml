@@ -21,7 +21,7 @@ fn Test.fuzz_bytes(config: FuzzConfig, f: ([int]) -> Result<(), TestError>) -> R
 
 fn main() -> int {
   let config: FuzzConfig = { seed: [1, 2, 3], max_cases: 4, max_bytes: 8 }
-  let outcome = Test.fuzz_bytes(config, |_| Ok(()))
+  let outcome = Test.fuzz_bytes(config, _ => Ok(()))
   match outcome with
     | Ok(_) -> 0
     | Err(_) -> 1

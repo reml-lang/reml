@@ -58,7 +58,7 @@ impl BlockInferenceResult {
             StmtKind::Expect { condition } | StmtKind::Require { condition } => {
                 let condition_result = infer_expr_with_state(condition, state);
                 check_bool_condition(
-                    condition.span,
+                    condition,
                     &condition_result.ty,
                     state.violations,
                     state.context,

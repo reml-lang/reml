@@ -4,7 +4,7 @@ use crate::stdlib::{
     Availability, AvailabilityContract, AvailabilityEvidence, CallingConvention, EffectSet, Engine,
     EngineAvailability, EvidencePolicy, FrontendBinding, NativeFallbackPolicyV2, Ownership,
     OwnershipContract, Parameter, PrimitiveType, Signature, Stability, StdlibCategory,
-    TargetAvailability, TypeExpr, TypeParameter,
+    TargetAvailability, TypeExpr,
 };
 
 use super::{
@@ -460,10 +460,10 @@ fn signature(path: &str) -> Signature {
             vec![Ownership::Borrowed],
         ),
         "profile.service.http.json" => (
-            vec![tp("T", &[])],
+            vec![],
             vec![
                 p("status", named("ResponseStatus")),
-                p("value", TypeExpr::variable("T")),
+                p("value", named("Json")),
             ],
             service_result(named("Response")),
             vec![],
@@ -952,12 +952,6 @@ fn p(name: &str, ty: TypeExpr) -> Parameter {
     Parameter {
         name: name.into(),
         ty,
-    }
-}
-fn tp(name: &str, constraints: &[&str]) -> TypeParameter {
-    TypeParameter {
-        name: name.into(),
-        constraints: constraints.iter().map(|value| (*value).into()).collect(),
     }
 }
 fn fields(values: Vec<(&str, TypeExpr)>) -> Vec<RecordField> {

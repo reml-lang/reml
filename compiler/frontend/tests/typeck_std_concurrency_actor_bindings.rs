@@ -36,7 +36,7 @@ fn init_state() -> int {
 fn on_message(_message: int, _state: int, _ctx: ActorContext) -> Future<()> {
   Task.future.map(
     Task.sleep_async(Duration.from_millis(1)),
-    |_| ()
+    _ => ()
   )
 }
 
@@ -92,7 +92,7 @@ fn init_state() -> int { 0 }
 fn on_message(_message: int, _state: int, _ctx: ActorContext) -> Future<()> {
   Task.future.map(
     Task.sleep_async(Duration.from_millis(1)),
-    |_| ()
+    _ => ()
   )
 }
 

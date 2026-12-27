@@ -239,6 +239,7 @@ realm・Registryとの接続で残る差はF34、FFI呼出しの安全境界はF
 | 属性（安定性 / 反復） | 対象 | 引数schema |
 | --- | --- | --- |
 | `pure`<br>Stable / Single | Function, ImplFunction, ActivePattern | none |
+| `derive`<br>Stable / Single | Type, Struct, Enum | positional 1..N qualified trait name |
 | `must_use`<br>Stable / Single | Function, FunctionSignature, ImplFunction, Type, Struct, Enum | none |
 | `must_await`<br>Stable / Single | Function | none |
 | `no_panic`<br>Stable / Single | Fn | none |
@@ -254,6 +255,7 @@ realm・Registryとの接続で残る差はF34、FFI呼出しの安全境界はF
 | 属性 | 評価段階 / 意味の担当 | 保持・利用する情報（carrier） |
 | --- | --- | --- |
 | `pure` | TypeEffect<br>`frontend.effects` | Typed+MIR attributes |
+| `derive` | TypeEffect<br>`frontend.typeck` | `MirModule.impls` |
 | `must_use` | TypeEffect<br>`frontend.typeck` | `MustUseContracts` |
 | `must_await` | TypeEffect<br>`frontend.typeck` | direct-call discard checker |
 | `no_panic` | TypeEffect<br>`frontend.effects` | transitive effect row |
@@ -520,6 +522,29 @@ backendとMIR interpreterは、schemaの欠落・未知version、summaryの不�
 本体の digest、および summary と根拠の整合をそれぞれ検査する。`NoAlloc` に `MayAlloc` または `Unknown` の根拠がある成果物は、MIR 実行器と LLVM バックエンドが `allocation_summary.evidence_mismatch` を含む診断で拒否する。
 
 成果物に保存したハンドラ本体のダイジェストを読み戻す際の検査は F35 を参照する。 実行台帳
+
+<a name="derive"></a>
+
+### 実装を作る `@derive`
+
+`@derive(Encode, Decode)` は、型の宣言から `std.encode.data` のトレイトの実装を作る。指定できるのは、`use` で導入した `std.encode.data` の `Encode` と `Decode` だけである。`as` で付けた別名も使える。
+
+```reml
+use std.encode.data.{Encode, Decode}
+
+@derive(Encode, Decode)
+type Shape =
+  | Circle(float)
+  | Rect { width: float, height: float }
+  | Empty
+```
+
+- 対象は、直和型、`struct`、レコード型の別名である。ほかの型、`new` で作る型、`..` を含む変種には付けられない。
+- 型引数のある型では、すべての型引数に同じトレイトの制約を付けた実装になる。
+- 作った実装は、同じ場所に手で書いた実装と同じように扱う。所有と重複の規則も同じである。
+- 指定できない名前や対象は、属性の位置で `typeclass.derive.unsupported` として拒否する。欄の型がトレイトを実装していなければ、その理由を属性の位置で報告する。
+
+値の表し方は[型の変換](../../libraries/std/encode/reference.md#自作の型を変換する)で定める。
 
 <a name="46-discard契約"></a>
 

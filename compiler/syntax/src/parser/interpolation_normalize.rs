@@ -1,7 +1,7 @@
 //! Normalizes interpolation AST nodes and emits diagnostics using borrowed nodes, spans, and a diagnostic vector.
 
 use super::ast::{
-    Decl, DeclKind, Expr, ExprKind, HandleExpr, HandlerEntry, ImplItem, InlineAsmExpr,
+    Decl, DeclKind, Expr, ExprKind, HandleExpr, HandlerEntry, Ident, ImplItem, InlineAsmExpr,
     InterpolatedStringSegment, Literal, LiteralKind, LlvmIrExpr, MatchArm, Module, Param, Stmt,
     StmtKind, StringKind, TraitItemKind,
 };
@@ -135,6 +135,9 @@ fn normalize_expr_string_interpolation(expr: &mut Expr, diagnostics: &mut Interp
             value: LiteralKind::Record { fields, .. },
         }) => {
             for field in fields {
+                if field.quoted {
+                    normalize_key(&mut field.key, diagnostics);
+                }
                 normalize_expr_string_interpolation(&mut field.value, diagnostics);
             }
         }
@@ -229,6 +232,28 @@ fn normalize_expr_string_interpolation(expr: &mut Expr, diagnostics: &mut Interp
         | ExprKind::TypeSelection { .. }
         | ExprKind::WitnessSelection { .. }
         | ExprKind::Continue => {}
+    }
+}
+
+/// 文字列で書いたキーの `{{` を戻す。キーには式を埋め込めない。
+fn normalize_key(key: &mut Ident, input: &mut InterpolationInput<'_>) {
+    if input.source[key.span.start as usize..].starts_with('r') {
+        return;
+    }
+    let mut text = Expr::string(key.name.clone(), key.span);
+    normalize_expr_string_interpolation(&mut text, input);
+    match text.kind {
+        ExprKind::Literal(Literal {
+            value: LiteralKind::String { value, .. },
+        }) => key.name = value,
+        _ => input.diagnostics.push(
+            FrontendDiagnostic::new("キーの文字列には式を埋め込めません")
+                .with_code("parser.record.interpolated_key")
+                .with_severity(DiagnosticSeverity::Error)
+                .with_domain(DiagnosticDomain::Parser)
+                .with_recoverability(Recoverability::Recoverable)
+                .with_span(key.span),
+        ),
     }
 }
 

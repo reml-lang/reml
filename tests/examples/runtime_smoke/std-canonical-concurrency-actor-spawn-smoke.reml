@@ -10,7 +10,7 @@ fn init_state() -> int {
 fn on_message(_message: int, _state: int, _ctx: ActorContext) -> Future<()> {
   std.concurrency.task.future.map(
     std.concurrency.task.sleep_async(Duration.from_millis(1)),
-    |_| ()
+    _ => ()
   )
 }
 

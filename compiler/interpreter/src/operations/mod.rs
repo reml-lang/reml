@@ -2348,6 +2348,8 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.encode.json.array"
             | "std.encode.json.object"
             | "std.encode.json.stringify"
+            | "std.encode.json.decode"
+            | "std.encode.json.encode"
             | "std.encode.json.parse"
             | "std.errors.diagnostic.from_error"
             | "std.errors.diagnostic.from_str"

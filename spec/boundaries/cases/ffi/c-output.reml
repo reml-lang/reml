@@ -30,7 +30,7 @@ fn count_or_error(written: size_t) -> Result<size_t, COutputError> {
 }
 
 unsafe fn compress(capacity: size_t) -> Result<bytes, COutputError> {
-  unsafe { bytes_output(capacity, |out, cap| unsafe { count_or_error(checked_compress2(out, cap)) }) }
+  unsafe { bytes_output(capacity, (out, cap) => unsafe { count_or_error(checked_compress2(out, cap)) }) }
 }
 
 unsafe fn main() -> i64 {
@@ -57,9 +57,9 @@ unsafe fn check_output(actual: bytes, capacity: size_t) -> i64 {
 
 unsafe fn check_label(capacity: size_t) -> i64 {
   unsafe {
-    let label = string_output(capacity, |out, cap| unsafe { count_or_error(format_label(out, cap)) });
-    let unterminated = string_output(capacity, |out, cap| unsafe { count_or_error(missing_terminator(out, cap)) });
-    let overlong = bytes_output(capacity, |out, cap| unsafe { count_or_error(invalid_length(out, cap)) });
+    let label = string_output(capacity, (out, cap) => unsafe { count_or_error(format_label(out, cap)) });
+    let unterminated = string_output(capacity, (out, cap) => unsafe { count_or_error(missing_terminator(out, cap)) });
+    let overlong = bytes_output(capacity, (out, cap) => unsafe { count_or_error(invalid_length(out, cap)) });
     match (label, unterminated, overlong) {
       | (Ok(original), Err(COutputError.InvalidTerminator), Err(COutputError.InvalidLength)) -> check_edit(original, capacity)
       | _ -> 5
@@ -69,9 +69,9 @@ unsafe fn check_label(capacity: size_t) -> i64 {
 
 unsafe fn check_edit(original: CString, capacity: size_t) -> i64 {
   unsafe {
-    let result = with_edit(original, capacity, |out, cap| unsafe { count_or_error(update_label(out, cap)) });
+    let result = with_edit(original, capacity, (out, cap) => unsafe { count_or_error(update_label(out, cap)) });
     match result {
-      | Ok(changed) -> match (with_view(original, |view| from_c_string(view)), with_view(changed, |view| from_c_string(view))) {
+      | Ok(changed) -> match (with_view(original, view => from_c_string(view)), with_view(changed, view => from_c_string(view))) {
           | (Ok(Ok(before)), Ok(Ok(after))) -> if before == "sensor-42" && after == "Sensor-42" { 42 } else { 6 }
           | _ -> 7
         }

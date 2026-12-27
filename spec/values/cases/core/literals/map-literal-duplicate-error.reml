@@ -1,0 +1,4 @@
+fn main() {
+  let limits: Map<string, int> = { retry: 1, "retry": 2 }
+  println("{limits.len()}")
+}

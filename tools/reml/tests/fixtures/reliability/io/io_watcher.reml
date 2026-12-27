@@ -67,7 +67,7 @@ fn main() -> int !{io, io.blocking, write} {
   let capacity: uint = if burst then 1 else 1024
   let one: uint = 1
   let limits: WatchLimits = { event_queue_capacity: capacity, exclude_patterns: List.empty(), max_depth: None, max_events_per_second: Some(one) }
-  match IO.watch_with_limits(List.singleton(Path.from_string("watched")), limits, |event, stop| record_and_stop(event, stop)) with
+  match IO.watch_with_limits(List.singleton(Path.from_string("watched")), limits, (event, stop) => record_and_stop(event, stop)) with
   | Ok(watcher) -> {
     record("ready", "ready")
     match observe(watcher) with

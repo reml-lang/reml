@@ -10,14 +10,14 @@ fn sym(text: string) -> Parser<()> {
 
 fn term() -> Parser<int> {
   choice([
-    map(sym("1"), |_| 1),
-    map(sym("2"), |_| 2),
-    map(sym("3"), |_| 3),
+    map(sym("1"), _ => 1),
+    map(sym("2"), _ => 2),
+    map(sym("3"), _ => 3),
   ])
 }
 
 fn op_add() -> Parser<(int, int) -> int> {
-  sym("+").map(|_| (|a, b| a + b))
+  sym("+").map(_ => ((a, b) => a + b))
 }
 
 let expr =
@@ -27,7 +27,7 @@ let expr =
       rec(expr)
         .then(sym("+"))
         .then(term())
-        .map(|((a, _), b)| a + b),
+        .map((((a, _), b)) => a + b),
       term(),
     ]),
   )

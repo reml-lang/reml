@@ -4,7 +4,7 @@ fn early<T>(a: T, b: T, k: bool) -> T where T: Add {
   if k { return a + b }
   a + b + b
 }
-fn curry<T>(a: T) -> fn(T) -> T where T: Add = |b| a + b
+fn curry<T>(a: T) -> fn(T) -> T where T: Add = b => a + b
 fn cat<T>(a: T, b: T) -> (T, List<T>) where T: Add = (a + b, [a + b, a])
 fn main() -> int {
   let a8: i8 = 100

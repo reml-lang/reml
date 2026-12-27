@@ -3,7 +3,7 @@ use std.concurrency.task as Task
 use std.time as Clock
 
 fn token(cancelled: bool) -> Result<Cancellation, AsyncError> {
-  Task.with_task_scope(|scope| {
+  Task.with_task_scope(scope => {
     let value = Task.cancellation(scope)
     if cancelled { let _ = Task.task_scope.cancel_all(scope, None) }
     Ok(value)

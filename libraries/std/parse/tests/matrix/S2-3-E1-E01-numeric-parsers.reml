@@ -21,7 +21,7 @@ let parser =
   int10_value
     |> then_with(Lex.int(10) |> Lex.lexeme_with(sc))
     |> then_with(float_value)
-    |> map_with(|_| ())
+    |> map_with(_ => ())
     |> rule_with("root")
 
 fn main() -> string {

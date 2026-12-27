@@ -282,3 +282,14 @@ D001〜D012をapprovedとして固定した。D007はG0 close時点ではowner�
 全alias候補の分類はalias候補分類台帳、
 formatter現状はcurrent formatter mode matrixを
 証跡とする。RCLP-0ではaccepted syntax、formatter output、stdlib lifecycle entryを削除していない。
+
+## 4. 追補: ラムダの表記（2026-12-27）
+
+- 判断: ラムダの正準表記を `(params) => body` とし、引数が1個の名前か `_` だけなら括弧を省けることにする。縦棒の `|params| body` と `|| body` は、互換期間を置かずに拒否する。
+- 型: 仮引数の型と戻り値型は `(x: int) -> int => body` のように書ける。`match` のガードと生成節の反復元では、括弧の外にある最初の `->` を区切りとして読む。`fn(...) { ... }` と `fn(...) = expr` も引き続き使える。
+- レコードの欄だけで使えた `{ f: (x) -> body }` は、文法にない書き方だったので取り除く。
+- 理由: 縦棒は `||` 演算子、直和型、`match` のアームの区切りと同じ記号で、引数のないラムダが `||` 演算子に見えていた。
+- 登録: `syntax.lambda.untyped-form` と `compat.lambda.bar`（`language.lambda.bar_retired`、書き換え案あり）。
+- 版: プロファイルは7のままにする。版を上げると lock ファイルの edition も変わるが、旧表記を読み続ける版を設けないため、分ける必要がない。
+- 規則の正本は[無名関数（ラムダ）](../values/expressions.md#c5-無名関数ラムダ)と[文法](../grammar/grammar.md#4-式)である。
+- owner: parser / diagnostic / formatter / language spec。

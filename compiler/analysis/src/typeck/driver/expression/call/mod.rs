@@ -452,7 +452,17 @@ fn infer_call(
                 return None;
             }
             let name = render_qualified_access(callee)?;
-            let scheme = &state.env.lookup_source(&name)?.scheme;
+            // 別のモジュールの実装の関数は、選ばれたときだけ参照できる。
+            let selected = early_dispatch
+                .as_ref()
+                .and_then(|dispatch| dispatch.resolved_impl.as_ref())
+                .is_some_and(|implementation| implementation.function_name == name);
+            let binding = if selected {
+                state.env.lookup(&name)
+            } else {
+                state.env.lookup_source(&name)
+            };
+            let scheme = &binding?.scheme;
             // 宣言の型変数のまま渡すと、引数の構築子の型引数が呼び出しをまたいで固定される。
             let mut ty = scheme.instantiate(state.var_gen);
             let wanted = match (&ty, expected, &expected_success) {

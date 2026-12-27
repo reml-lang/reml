@@ -26,7 +26,7 @@ fn rejects_capacity(capacity: int) -> bool {
 
 fn collects_in_order() -> bool {
   let values = ListOps.empty() |> ListOps.push_back(3) |> ListOps.push_back(7)
-  let source = ListOps.iter(values) |> Iter.map(|value| value * 2)
+  let source = ListOps.iter(values) |> Iter.map(value => value * 2)
   match Work.from_iter(source) with
   | Ok(buffer) -> {
     buffer[0] = 42

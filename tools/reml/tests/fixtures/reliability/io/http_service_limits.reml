@@ -4,11 +4,11 @@ use std.net.addr as Addr
 use std.system.env as Env
 
 fn marker_exists(path: string) -> bool !{io, io.blocking} {
-    Result.is_ok(std.io.with_reader(std.path.from_string(path), |_| Ok(())))
+    Result.is_ok(std.io.with_reader(std.path.from_string(path), _ => Ok(())))
 }
 
 fn mark_ready() -> bool !{io, io.blocking} {
-    Result.is_ok(std.io.with_writer(std.path.from_string("ready"), |_| Ok(())))
+    Result.is_ok(std.io.with_writer(std.path.from_string("ready"), _ => Ok(())))
 }
 
 fn echo(request: Request) -> Result<Response, ServiceError> {
@@ -93,7 +93,7 @@ fn main() -> i64 {
         else {
             match Addr.parse_socket(address) with
             | Err(_) -> 2
-            | Ok(endpoint) -> match Task.with_task_scope(|scope| Ok(serve(endpoint, mode, scope))) with
+            | Ok(endpoint) -> match Task.with_task_scope(scope => Ok(serve(endpoint, mode, scope))) with
               | Ok(status) -> status
               | Err(_) -> 7
         }

@@ -8,11 +8,11 @@ fn combine(condition: int, middle: int, other: int) -> int {
 
 fn main() -> int {
   let atom = Parse.or(
-    Parse.map(Parse.string("雪"), |_| 2),
-    Parse.or(Parse.map(Parse.string("b"), |_| 3), Parse.map(Parse.string("c"), |_| 4)),
+    Parse.map(Parse.string("雪"), _ => 2),
+    Parse.or(Parse.map(Parse.string("b"), _ => 3), Parse.map(Parse.string("c"), _ => 4)),
   )
-  let question = Parse.map(Parse.string("?"), |_| ())
-  let colon = Parse.map(Parse.string(":"), |_| ())
+  let question = Parse.map(Parse.string("?"), _ => ())
+  let colon = Parse.map(Parse.string(":"), _ => ())
   let delimiters = { head: question, mid: colon }
   let parser = Parse.op.precedence(atom, {})
     .level(fn(level: OpLevel<int>) {
@@ -20,8 +20,8 @@ fn main() -> int {
         .ternary({ build: combine, head: delimiters.head, mid: delimiters.mid })
         .ternary({
           build: combine,
-          head: Parse.map(Parse.string("~"), |_| ()),
-          mid: Parse.map(Parse.string("/"), |_| ()),
+          head: Parse.map(Parse.string("~"), _ => ()),
+          mid: Parse.map(Parse.string("/"), _ => ()),
         })
     })
     .build()

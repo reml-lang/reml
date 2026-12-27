@@ -5,10 +5,10 @@ use std.collections.list as List
 fn main() -> int {
   let no_items: List<int> = []
   let values: List<int> = [10, 20, 30]
-  match List.find_index(values, |value| value > 15) with
+  match List.find_index(values, value => value > 15) with
   | Some(1) -> ()
   | _ -> { return 1 }
-  match List.find_index(values, |value| value > 99) with
+  match List.find_index(values, value => value > 99) with
   | .None -> ()
   | _ -> { return 2 }
   match List.pop_back(values) with

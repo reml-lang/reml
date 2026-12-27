@@ -66,11 +66,11 @@ fn view(m: Model) -> View<Msg> {
   let width = progress(done, total)
   Column([
     Row([
-      TextField(m.draft, key: 1, on_change: |s| Msg.Edit(s), grow: 1),
+      TextField(m.draft, key: 1, on_change: s => Msg.Edit(s), grow: 1),
       Button("追加", on_press: .Add, enabled: can_add(m), key: 2, width: 76),
     ], gap: 8),
     Text(summary, key: 3),
-    CanvasView(|canvas| paint(canvas, width),
+    CanvasView(canvas => paint(canvas, width),
       alt: summary, key: 4, width: 400, height: 10),
     when total == 0 then
       Text("予定を入力して「追加」を押してください", key: 5),

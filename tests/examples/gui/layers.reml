@@ -23,7 +23,7 @@ fn view(x: int) -> View<Msg> {
   }
   Column([
     Stack([
-      CanvasView(|canvas| paint(canvas, x), alt: "緑の台と位置", key: 10, width: 288, height: 104),
+      CanvasView(canvas => paint(canvas, x), alt: "緑の台と位置", key: 10, width: 288, height: 104),
       Image(marker, alt: "黄色い目印", key: 11),
     ]),
     Row([

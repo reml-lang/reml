@@ -275,7 +275,7 @@ pub fn write_sequence(path: string, format: AudioFormat, notes: List<ScheduledTo
     | Ok(n) -> n
   // 短音用。一括処理時の PCM は最大64 MiB、WAV は最大32 MiB とヘッダー。
   if size.count > 16777216 / (if format.channels == 1 then 1 else 2) then return Err(.TooLarge)
-  let rendered = with_offline(format) <| |s| { synthesize(s, notes, size) }
+  let rendered = with_offline(format) <| s => { synthesize(s, notes, size) }
   match rendered with
   | Err(reason) -> Err(.Session(reason))
   | Ok(audio) -> {
@@ -333,14 +333,14 @@ fn listen_to(s: &write AudioSession, path: string, limit: int) -> Result<AudioPo
 }
 
 pub fn play_file(path: string) -> Result<AudioPosition, SessionError> =
-  with_output(stereo()) <| |s| { listen_to(s, path, -1) }
+  with_output(stereo()) <| s => { listen_to(s, path, -1) }
 
 pub fn preview(path: string, duration: Span) -> Result<AudioPosition, FileError> {
   let count = match length(stereo(), duration) with
     | Err(reason) -> return Err(.Timing(reason))
     | Ok(n) -> n.count
   if count == 0 then return Err(.Timing(.Empty))
-  let result = with_output(stereo()) <| |s| { listen_to(s, path, count) }
+  let result = with_output(stereo()) <| s => { listen_to(s, path, count) }
   match result with
   | Err(reason) -> Err(.Session(reason))
   | Ok(state) -> Ok(state)
@@ -356,7 +356,7 @@ pub fn capture_for(duration: Span) -> Result<AudioTakeResult, CaptureError> {
     | Err(reason) -> return Err(.Timing(reason))
     | Ok(n) -> n
   if limit.count == 0 then return Err(.Timing(.Empty))
-  let result = with_input(format) <| |s| {
+  let result = with_input(format) <| s => {
     try let id = record(s, limit)
     Low.finish_input(s, id, 3)
   }

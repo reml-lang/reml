@@ -13,7 +13,7 @@ fn main() -> int {
     | Option.None -> true
     | Some(_) -> false
   println("std.parse text literal checkpoint=int-auto")
-  let int_auto = match Parse.run_partial(Parse.map(Parse.int_auto(), |pair| pair.0 == 16 && pair.1 == "CA_FE"), "0xCA_FE!", config).result.value with
+  let int_auto = match Parse.run_partial(Parse.map(Parse.int_auto(), pair => pair.0 == 16 && pair.1 == "CA_FE"), "0xCA_FE!", config).result.value with
     | Some(true) -> true
     | _ -> false
   println("std.parse text literal checkpoint=int-auto-missing")
@@ -28,7 +28,7 @@ fn main() -> int {
     | Option.None -> true
     | Some(_) -> false
   println("std.parse text literal checkpoint=raw")
-  let raw = match Parse.run_partial(Parse.map(Parse.string_raw(), |value| value == "raw\\n"), "r\"raw\\n\"!", config).result.value with
+  let raw = match Parse.run_partial(Parse.map(Parse.string_raw(), value => value == "raw\\n"), "r\"raw\\n\"!", config).result.value with
     | Some(true) -> true
     | _ -> false
   println("std.parse text literal checkpoint=raw-hash")

@@ -23,7 +23,7 @@ let parser =
     |> then_with(Lex.Parse.one_of("+-"))
     |> then_with(Parse.take_while(is_tail))
     |> then_with(Lex.Parse.line_ending())
-    |> map_with(|_| ())
+    |> map_with(_ => ())
     |> rule_with("root")
 
 fn main() -> string {

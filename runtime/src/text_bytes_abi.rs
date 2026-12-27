@@ -102,6 +102,20 @@ pub extern "C" fn reml_runtime_std_text_bytes_slice_by_byte_v1(
     start: i64,
     end: i64,
 ) -> *mut c_void {
+    let range = usize::try_from(start).ok().zip(usize::try_from(end).ok());
+    // 切り出す分だけを読む。全体を写すと、少しずつ読み進める処理が長さの2乗で遅くなる。
+    let part = range
+        .filter(|(start, end)| start <= end && end <= &(unsafe { bytes_len(bytes) } as usize))
+        .and_then(|(start, end)| unsafe {
+            read_bytes(bytes, |byte| {
+                (start..end).map(byte).collect::<Option<Vec<_>>>()
+            })
+        });
+    if let Some(part) = part {
+        return unsafe {
+            reml_result_ok_payload(crate::bytes_array_abi::runtime_box_bytes_array(&part))
+        };
+    }
     let bytes = match unsafe { net_bytes_from_value(bytes) } {
         Ok(bytes) => bytes,
         Err(message) => {
@@ -110,11 +124,7 @@ pub extern "C" fn reml_runtime_std_text_bytes_slice_by_byte_v1(
             };
         }
     };
-    let slice = usize::try_from(start)
-        .ok()
-        .zip(usize::try_from(end).ok())
-        .and_then(|(start, end)| bytes.get(start..end));
-    match slice {
+    match range.and_then(|(start, end)| bytes.get(start..end)) {
         Some(slice) => unsafe {
             reml_result_ok_payload(crate::bytes_array_abi::runtime_box_bytes_array(slice))
         },

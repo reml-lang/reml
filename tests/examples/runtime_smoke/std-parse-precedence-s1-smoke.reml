@@ -8,18 +8,18 @@ fn subtract_values(left: int, right: int) -> int {
 }
 
 let atom = Parse.or(
-  Parse.map(Parse.string("a"), |_| 10),
+  Parse.map(Parse.string("a"), _ => 10),
   Parse.or(
-    Parse.map(Parse.string("b"), |_| 3),
-    Parse.map(Parse.string("c"), |_| 2),
+    Parse.map(Parse.string("b"), _ => 3),
+    Parse.map(Parse.string("c"), _ => 2),
   ),
 )
 
-let subtract = Parse.map(Parse.string("-"), |_| subtract_values)
+let subtract = Parse.map(Parse.string("-"), _ => subtract_values)
 
 fn main() -> int {
   let builder = Parse.op.precedence(atom, {})
-  let configured = builder.level(|level| level.infixl(subtract))
+  let configured = builder.level(level => level.infixl(subtract))
   let parser = configured.build()
   let parsed = match Parse.run(parser, "a-b-c", Parse.run_config.default()).value with
     | Some(5) -> true
@@ -28,7 +28,7 @@ fn main() -> int {
 
   let legacy = OpBuilder.new()
   let legacy_level = legacy.level(10, "infix_left", ["+"])
-  let legacy_parser = legacy_level.build(Parse.map(Parse.string("n"), |_| ()))
+  let legacy_parser = legacy_level.build(Parse.map(Parse.string("n"), _ => ()))
   let legacy_parsed = match Parse.run(
     legacy_parser,
     "n+n+n",
@@ -41,7 +41,7 @@ fn main() -> int {
     .level(50, "prefix", ["!"])
     .level(40, "postfix", ["?"])
     .level(30, "infix_right", ["^"])
-    .build(Parse.map(Parse.string("n"), |_| ()))
+    .build(Parse.map(Parse.string("n"), _ => ()))
   let decorated_ok = match Parse.run(
     decorated,
     "!n?^!n?^!n?",
@@ -52,7 +52,7 @@ fn main() -> int {
 
   let nonassoc = OpBuilder.new()
     .level(10, "infix_nonassoc", ["<"])
-    .build(Parse.map(Parse.string("n"), |_| ()))
+    .build(Parse.map(Parse.string("n"), _ => ()))
   let nonassoc_reject = match Parse.run(
     nonassoc,
     "n<n<n",
@@ -63,7 +63,7 @@ fn main() -> int {
 
   let ternary = OpBuilder.new()
     .level(10, "ternary", ["?", ":"])
-    .build(Parse.map(Parse.string("n"), |_| ()))
+    .build(Parse.map(Parse.string("n"), _ => ()))
   let ternary_ok = match Parse.run(
     ternary,
     "n?n:n",

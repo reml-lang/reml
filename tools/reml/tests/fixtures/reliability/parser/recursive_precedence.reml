@@ -1,14 +1,14 @@
 use std.parse as Parse
 
-fn atom() -> Parser<int> = Parse.string("1").map(|_| 1)
+fn atom() -> Parser<int> = Parse.string("1").map(_ => 1)
 fn add(left: int, right: int) -> int = left + right
 
 fn grammar() -> Parser<int> =
-  Parse.recursive("expression", |expr| {
+  Parse.recursive("expression", expr => {
     let operand = atom().or(Parse.between(Parse.string("("), expr, Parse.string(")")))
-    let plus = Parse.string("+").map(|_| add)
+    let plus = Parse.string("+").map(_ => add)
     Parse.op.precedence(operand, {})
-      .level(|level| level.infixl(plus))
+      .level(level => level.infixl(plus))
       .build()
   })
 

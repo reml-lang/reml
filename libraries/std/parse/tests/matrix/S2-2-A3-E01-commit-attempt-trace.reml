@@ -14,7 +14,7 @@ let paren =
       Parse.skip_l(sym("("), Parse.cut_here()),
       Parse.skip_r(Parse.cut(sym("42")), sym(")"))
     ),
-    |_| ()
+    _ => ()
   )
 
 let value =

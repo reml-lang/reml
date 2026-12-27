@@ -15,7 +15,7 @@ let parser =
         padded(sym("x"), sc),
         lexeme(sc, sym("y"))
       ),
-      |_| ()
+      _ => ()
     ),
     eof()
   )

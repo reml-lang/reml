@@ -37,7 +37,7 @@ fn max_with_key_stops_after_panic() {
 use std.collections.iter as Iter
 
 fn main() -> int {
-  let _ = Iter.max_with_key(Iter.range(0, 3), |index| {
+  let _ = Iter.max_with_key(Iter.range(0, 3), index => {
     let _ = printf("{}\n", index)
     if index == 1 then panic("評価失敗")
     index
@@ -87,7 +87,7 @@ fn main() -> int = 0
             r#"
 use std.collections.iter as Iter
 fn rejected(a: &write float[2]) -> Option<(int, float)> =
-  Iter.max_with_key(Iter.range(0, 2), |index| a[index])
+  Iter.max_with_key(Iter.range(0, 2), index => a[index])
 fn main() -> int = 0
 "#,
             "ownership.storage.borrow_escape",

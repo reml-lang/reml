@@ -13,7 +13,7 @@ let parser =
     |> then_with(Lex.peek())
     |> then_with(Lex.satisfy(is_b))
     |> then_with(Parse.eof())
-    |> map_with(|_| ())
+    |> map_with(_ => ())
     |> rule_with("root")
 
 fn main() -> string {

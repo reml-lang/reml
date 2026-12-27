@@ -13,7 +13,7 @@ fn worker() -> int {
 }
 
 pub fn main() -> int {
-  let fiber = perform Thread.spawn_fiber(|| worker())
+  let fiber = perform Thread.spawn_fiber(() => worker())
   let _ = perform Thread.join_fiber(fiber)
   0
 }

@@ -370,11 +370,11 @@ fn inferred_cursor_owners_reject_reuse_through_import_aliases_and_pipes() {
             "cursor",
         ),
         (
-            "let generator = Generator.from_fn(|| Some(7))\nlet _ = generator |> Cursor.from_generator()\nlet cursor = Cursor.from_generator(generator)\nCursor.collect_list(cursor)",
+            "let generator = Generator.from_fn(() => Some(7))\nlet _ = generator |> Cursor.from_generator()\nlet cursor = Cursor.from_generator(generator)\nCursor.collect_list(cursor)",
             "generator",
         ),
         (
-            "let cursor = Generator.from_fn(|| Some(7)) |> Cursor.from_generator() |> Cursor.take(1)\nlet _ = Cursor.collect_list(cursor)\nCursor.collect_list(cursor)",
+            "let cursor = Generator.from_fn(() => Some(7)) |> Cursor.from_generator() |> Cursor.take(1)\nlet _ = Cursor.collect_list(cursor)\nCursor.collect_list(cursor)",
             "cursor",
         ),
     ] {

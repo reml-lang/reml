@@ -3,7 +3,7 @@ module Spec.Matrix.S1_1.C5.LambdaBlock
 use std.errors
 
 fn main() -> int {
-  let bump_square = |it| {
+  let bump_square = it => {
     let y = it + 1
     y * y
   }

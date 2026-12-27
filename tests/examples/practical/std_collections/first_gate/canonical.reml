@@ -27,8 +27,8 @@ fn entries() -> List<(string, int)> {
 fn iter_window(xs: List<int>) -> Result<CollectOutcome<List<int>>, CollectError> {
   xs
     |> list_iter
-    |> iter_map(|x| x + 1)
-    |> iter_filter(|x| x > 2)
+    |> iter_map(x => x + 1)
+    |> iter_filter(x => x > 2)
     |> iter_drop(1)
     |> iter_take(2)
     |> collect_list
@@ -37,15 +37,15 @@ fn iter_window(xs: List<int>) -> Result<CollectOutcome<List<int>>, CollectError>
 fn zipped(xs: List<int>) -> Result<CollectOutcome<List<(int, string)>>, CollectError> {
   let iter = xs
     |> list_iter
-    |> iter_map(|x| x + 1)
-    |> iter_filter(|x| x > 2)
+    |> iter_map(x => x + 1)
+    |> iter_filter(x => x > 2)
     |> iter_drop(1)
     |> iter_take(2)
   iter |> iter_zip(list_iter(labels())) |> collect_list
 }
 
 fn checked_sum(xs: List<int>) -> Result<int, string> {
-  list_iter(xs) |> try_fold(0, |acc, x| Ok(acc + x))
+  list_iter(xs) |> try_fold(0, (acc, x) => Ok(acc + x))
 }
 
 fn index_map() -> Map<string, int> {

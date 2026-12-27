@@ -3,7 +3,7 @@ fn mark(label: string, value: int) -> int !{io} {
   value
 }
 fn main() -> int !{io} =
-  ({ println("callee"); |first, second| first + second })(
+  ({ println("callee"); (first, second) => first + second })(
     mark("first", 40),
     mark("second", 2)
   )

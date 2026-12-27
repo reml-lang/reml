@@ -1,0 +1,684 @@
+//! TOML 1.0 の文書と、自作の型や `Data` との間で値を変換する。
+module std.encode.toml
+
+use std.collections.list as List
+use std.collections.map as Map
+use std.text as Text
+use std.text.convert as Convert
+use std.text.utf8 as Utf8
+use package.std.encode.data.{Data, Encode, Decode, strict, kind}
+
+/// 配列、インラインの表、ドットでつないだキーを入れ子にできる深さ。
+const MAX_DEPTH: int = 128
+
+/// 読んでいる途中の表。始め方によって、後から加えられる項目が違う。
+type Table = { entries: Map<string, Node>, state: TableState }
+
+enum TableState =
+  /// `[a.b]` の `a` のように、途中の名前としてだけ現れた。
+  | Implied
+  /// `[a]` で始めた。
+  | Opened
+  /// `a.b = 1` の `a` のように、ドットでつないだキーで作った。
+  | Dotted
+
+enum Node =
+  | Leaf(Data)
+  | Branch(Table)
+  /// `[[a]]` で始めた表の並び。
+  | Rows(Map<int, Table>)
+
+/// TOML から値を作る。
+pub fn from_toml<T>(text: string) -> Result<T, DecodeError> where T: Decode {
+  let data = try parse(text)
+  let value: Result<T, DecodeError> = T.decode(data)
+  rooted(value)
+}
+
+/// TOML から値を作る。型が読まなかったキーがあれば失敗する。
+pub fn from_toml_strict<T>(text: string) -> Result<T, DecodeError> where T: Encode, T: Decode {
+  let value: Result<T, DecodeError> = strict(try parse(text))
+  rooted(value)
+}
+
+/// 値を TOML にする。
+pub fn to_toml<T>(value: T) -> Result<string, EncodeError> where T: Encode =
+  match value.encode() with
+  | .Ok(data) -> stringify(data)
+  | .Err(error) -> Err({ code: error.code, message: "$" + error.message })
+
+fn rooted<T>(result: Result<T, DecodeError>) -> Result<T, DecodeError> = match result with
+  | .Ok(value) -> Ok(value)
+  | .Err(error) -> Err({ code: error.code, message: "$" + error.message })
+
+/// TOML の文書を読む。失敗の `message` は `3:5: ` のように、行と桁で始まる。
+pub fn parse(text: string) -> Result<Data, DecodeError> {
+  let data = Utf8.encode(text)
+  let size = data.len()
+  var root = new_table(TableState.Opened)
+  var path: List<string> = []
+  var at = 0
+  while at < size {
+    at = skip_blank(data, at)
+    if at >= size { break }
+    let start = at
+    if data[at] == 91 {
+      let rows = byte_at(data, at + 1) == 91
+      let (names, next) = try read_path(data, skip_space(data, at + (if rows then 2 else 1)))
+      at = next
+      for _ in 0..(if rows then 2 else 1) {
+        if byte_at(data, at) != 93 { return Err(syntax(data, at, "expected `]`")) }
+        at = at + 1
+      }
+      root = try open_table(root, names, 0, rows, data, start)
+      path = names
+    } else {
+      let (names, next) = try read_path(data, at)
+      if byte_at(data, next) != 61 { return Err(syntax(data, next, "expected `=`")) }
+      let (value, end) = try read_value(data, skip_space(data, next + 1), 0)
+      root = try add_entry(root, path, names, value, data, start)
+      at = end
+    }
+    at = try end_line(data, at)
+  }
+  Ok(finish(root))
+}
+
+fn new_table(state: TableState) -> Table = { entries: Map.empty(), state: state }
+
+fn finish(table: Table) -> Data {
+  var result: Map<string, Data> = Map.empty()
+  for (name, node) in Map.to_list(table.entries) {
+    let value = match node with
+      | .Leaf(value) -> value
+      | .Branch(inner) -> finish(inner)
+      | .Rows(rows) -> Data.Items([for (_, row) in Map.to_list(rows) -> finish(row)])
+    result = result.insert(name, value)
+  }
+  Data.Fields(result)
+}
+
+fn duplicate(data: bytes, at: int, name: string) -> DecodeError {
+  let error = syntax(data, at, "`{name}` is already defined")
+  { code: "std.encode.toml.duplicate_key", message: error.message }
+}
+
+/// `[a.b]` か `[[a.b]]` の表を始める。
+fn open_table(
+  table: Table, names: List<string>, index: int, rows: bool, data: bytes, at: int,
+) -> Result<Table, DecodeError> {
+  let name = name_at(names, index)
+  let last = index + 1 == names.len()
+  let node = match table.entries.get(name) with
+    | .None ->
+      if !last { Node.Branch(try open_table(new_table(TableState.Implied), names, index + 1, rows, data, at)) }
+      else if rows { Node.Rows(Map.empty().insert(0, new_table(TableState.Opened))) }
+      else { Node.Branch(new_table(TableState.Opened)) }
+    | .Some(.Branch(inner)) -> match inner.state with
+      | .Dotted ->
+        // `[a.b]` は開けないが、その下の `[a.b.c]` は開ける。
+        if last { return Err(duplicate(data, at, name)) }
+        else { Node.Branch(try open_table(inner, names, index + 1, rows, data, at)) }
+      | .Implied ->
+        if !last { Node.Branch(try open_table(inner, names, index + 1, rows, data, at)) }
+        else if rows { return Err(duplicate(data, at, name)) }
+        else { Node.Branch({ entries: inner.entries, state: TableState.Opened }) }
+      | .Opened ->
+        if last { return Err(duplicate(data, at, name)) }
+        else { Node.Branch(try open_table(inner, names, index + 1, rows, data, at)) }
+    | .Some(.Rows(items)) ->
+      if last {
+        if !rows { return Err(duplicate(data, at, name)) }
+        Node.Rows(items.insert(items.len(), new_table(TableState.Opened)))
+      } else {
+        Node.Rows(items.insert(items.len() - 1, try open_table(last_row(items), names, index + 1, rows, data, at)))
+      }
+    | .Some(.Leaf(_)) -> { return Err(duplicate(data, at, name)) }
+  Ok({ entries: table.entries.insert(name, node), state: table.state })
+}
+
+/// 今の表 `path` に、`names` の項目を加える。
+fn add_entry(
+  root: Table, path: List<string>, names: List<string>, value: Data, data: bytes, at: int,
+) -> Result<Table, DecodeError> = add_under(root, path, 0, names, value, data, at)
+
+fn add_under(
+  table: Table, path: List<string>, index: int, names: List<string>, value: Data, data: bytes, at: int,
+) -> Result<Table, DecodeError> {
+  if index == path.len() { return add_dotted(table, names, 0, value, data, at) }
+  let name = name_at(path, index)
+  let node = match table.entries.get(name) with
+    | .Some(.Branch(inner)) -> Node.Branch(try add_under(inner, path, index + 1, names, value, data, at))
+    | .Some(.Rows(items)) ->
+      Node.Rows(items.insert(items.len() - 1, try add_under(last_row(items), path, index + 1, names, value, data, at)))
+    | _ -> { return Err(duplicate(data, at, name)) }
+  Ok({ entries: table.entries.insert(name, node), state: table.state })
+}
+
+fn add_dotted(
+  table: Table, names: List<string>, index: int, value: Data, data: bytes, at: int,
+) -> Result<Table, DecodeError> {
+  let name = name_at(names, index)
+  let last = index + 1 == names.len()
+  let node = match table.entries.get(name) with
+    | .None ->
+      if last then Node.Leaf(value)
+      else Node.Branch(try add_dotted(new_table(TableState.Dotted), names, index + 1, value, data, at))
+    | .Some(.Branch(inner)) -> match inner.state with
+      | .Opened -> { return Err(duplicate(data, at, name)) }
+      | _ ->
+        if last { return Err(duplicate(data, at, name)) }
+        else {
+          let opened: Table = { entries: inner.entries, state: TableState.Dotted }
+          Node.Branch(try add_dotted(opened, names, index + 1, value, data, at))
+        }
+    | _ -> { return Err(duplicate(data, at, name)) }
+  Ok({ entries: table.entries.insert(name, node), state: table.state })
+}
+
+fn name_at(names: List<string>, index: int) -> string = match names.get(index) with
+  | .Some(name) -> name
+  | .None -> ""
+
+fn last_row(items: Map<int, Table>) -> Table = match items.get(items.len() - 1) with
+  | .Some(row) -> row
+  | .None -> new_table(TableState.Opened)
+
+/// `index` のバイト。末尾を過ぎていれば `-1`。
+fn byte_at(data: bytes, index: int) -> int = if index < data.len() then data[index] else -1
+
+fn is_space(byte: int) -> bool = byte == 32 || byte == 9
+
+fn skip_space(data: bytes, start: int) -> int {
+  var at = start
+  while is_space(byte_at(data, at)) { at = at + 1 }
+  at
+}
+
+/// 空白、改行、コメントを読み飛ばす。
+fn skip_blank(data: bytes, start: int) -> int {
+  var at = start
+  loop {
+    at = skip_space(data, at)
+    let byte = byte_at(data, at)
+    if byte == 10 { at = at + 1 }
+    else if byte == 13 && byte_at(data, at + 1) == 10 { at = at + 2 }
+    else if byte == 35 { at = skip_comment(data, at) }
+    else { break }
+  }
+  at
+}
+
+fn skip_comment(data: bytes, start: int) -> int {
+  var at = start
+  while at < data.len() && data[at] != 10 && !is_control(data[at]) { at = at + 1 }
+  at
+}
+
+fn end_line(data: bytes, start: int) -> Result<int, DecodeError> {
+  var at = skip_space(data, start)
+  if byte_at(data, at) == 35 { at = skip_comment(data, at) }
+  if byte_at(data, at) == 13 && byte_at(data, at + 1) == 10 { at = at + 1 }
+  if at < data.len() && data[at] != 10 { return Err(syntax(data, at, "expected the end of the line")) }
+  Ok(at)
+}
+
+/// 文字列とコメントに書けない制御文字。タブは書ける。
+fn is_control(byte: int) -> bool = (byte >= 0 && byte < 32 && byte != 9) || byte == 127
+
+fn is_bare(byte: int) -> bool =
+  (byte >= 48 && byte <= 57) || (byte >= 65 && byte <= 90) || (byte >= 97 && byte <= 122) || byte == 45 || byte == 95
+
+/// 行と桁を付けた失敗を作る。桁は文字で数える。
+fn syntax(data: bytes, at: int, message: string) -> DecodeError {
+  var line = 1
+  var column = 1
+  for index in 0..at {
+    let byte = byte_at(data, index)
+    if byte == 10 {
+      line = line + 1
+      column = 1
+    } else if byte >= 0 && (byte < 128 || byte >= 192) { column = column + 1 }
+  }
+  { code: "std.encode.toml.syntax", message: "{line}:{column}: {message}" }
+}
+
+fn slice(data: bytes, start: int, end: int) -> string = match data.slice(start, end) with
+  | .Ok(part) -> match Utf8.decode(part) with
+    | .Ok(text) -> text
+    | .Err(_) -> ""
+  | .Err(_) -> ""
+
+/// `a."b c".d` のようなキーと、その後の位置を読む。
+fn read_path(data: bytes, start: int) -> Result<(List<string>, int), DecodeError> {
+  var names: List<string> = []
+  var at = start
+  loop {
+    let byte = byte_at(data, at)
+    if byte == 34 || byte == 39 {
+      let (name, next) = try read_line_string(data, at)
+      names = List.push_back(names, name)
+      at = next
+    } else {
+      let from = at
+      while is_bare(byte_at(data, at)) { at = at + 1 }
+      if at == from { return Err(syntax(data, at, "expected a key")) }
+      names = List.push_back(names, slice(data, from, at))
+    }
+    if names.len() > MAX_DEPTH { return Err(too_deep(data, at)) }
+    at = skip_space(data, at)
+    if byte_at(data, at) != 46 { return Ok((names, at)) }
+    at = skip_space(data, at + 1)
+  }
+}
+
+fn too_deep(data: bytes, at: int) -> DecodeError {
+  let error = syntax(data, at, "values are nested deeper than {MAX_DEPTH}")
+  { code: "std.encode.toml.depth", message: error.message }
+}
+
+fn read_value(data: bytes, at: int, depth: int) -> Result<(Data, int), DecodeError> {
+  let byte = byte_at(data, at)
+  if byte == 34 || byte == 39 {
+    let many = byte_at(data, at + 1) == byte && byte_at(data, at + 2) == byte
+    let (text, next) = try (if many { read_long_string(data, at) } else { read_line_string(data, at) })
+    return Ok((Data.Text(text), next))
+  }
+  if byte == 91 || byte == 123 {
+    if depth >= MAX_DEPTH { return Err(too_deep(data, at)) }
+    if byte == 91 { return read_array(data, at, depth + 1) }
+    return read_inline_table(data, at, depth + 1)
+  }
+  read_scalar(data, at)
+}
+
+fn read_array(data: bytes, start: int, depth: int) -> Result<(Data, int), DecodeError> {
+  var items: Map<int, Data> = Map.empty()
+  var at = skip_blank(data, start + 1)
+  while byte_at(data, at) != 93 {
+    let (value, next) = try read_value(data, at, depth)
+    items = items.insert(items.len(), value)
+    at = skip_blank(data, next)
+    if byte_at(data, at) == 44 { at = skip_blank(data, at + 1) }
+    else if byte_at(data, at) != 93 { return Err(syntax(data, at, "expected `,` or `]`")) }
+  }
+  Ok((Data.Items([for (_, item) in Map.to_list(items) -> item]), at + 1))
+}
+
+fn read_inline_table(data: bytes, start: int, depth: int) -> Result<(Data, int), DecodeError> {
+  var table = new_table(TableState.Dotted)
+  var at = skip_space(data, start + 1)
+  if byte_at(data, at) == 125 { return Ok((finish(table), at + 1)) }
+  loop {
+    let (names, next) = try read_path(data, at)
+    if byte_at(data, next) != 61 { return Err(syntax(data, next, "expected `=`")) }
+    let (value, end) = try read_value(data, skip_space(data, next + 1), depth)
+    table = try add_dotted(table, names, 0, value, data, at)
+    at = skip_space(data, end)
+    if byte_at(data, at) == 125 { return Ok((finish(table), at + 1)) }
+    if byte_at(data, at) != 44 { return Err(syntax(data, at, "expected `,` or `}}`")) }
+    at = skip_space(data, at + 1)
+  }
+}
+
+/// `"…"` か `'…'` を読む。
+fn read_line_string(data: bytes, start: int) -> Result<(string, int), DecodeError> {
+  let quote = data[start]
+  var text = ""
+  var at = start + 1
+  var from = at
+  loop {
+    let byte = byte_at(data, at)
+    if byte == quote { return Ok((text + slice(data, from, at), at + 1)) }
+    if byte < 0 || is_control(byte) { return Err(syntax(data, at, "the string is not closed")) }
+    if byte == 92 && quote == 34 {
+      let (value, next) = try read_escape(data, at)
+      text = text + slice(data, from, at) + value
+      at = next
+      from = next
+    } else { at = at + 1 }
+  }
+}
+
+/// `"""…"""` か `'''…'''` を読む。直後の改行は含めない。
+fn read_long_string(data: bytes, start: int) -> Result<(string, int), DecodeError> {
+  let quote = data[start]
+  var text = ""
+  var at = start + 3
+  if byte_at(data, at) == 10 { at = at + 1 }
+  else if byte_at(data, at) == 13 && byte_at(data, at + 1) == 10 { at = at + 2 }
+  var from = at
+  loop {
+    let byte = byte_at(data, at)
+    if byte == quote {
+      var end = at
+      while byte_at(data, end) == quote { end = end + 1 }
+      let count = end - at
+      // 終わりの3つの前に、引用符を2つまで書ける。
+      if count > 5 { return Err(syntax(data, at, "too many quotation marks")) }
+      if count >= 3 { return Ok((text + slice(data, from, end - 3), end)) }
+      at = end
+    } else if byte < 0 || (is_control(byte) && byte != 10 && !(byte == 13 && byte_at(data, at + 1) == 10)) {
+      return Err(syntax(data, at, "the string is not closed"))
+    } else if byte == 92 && quote == 34 {
+      text = text + slice(data, from, at)
+      let line = skip_space(data, at + 1)
+      let after = byte_at(data, line)
+      if after == 10 || (after == 13 && byte_at(data, line + 1) == 10) {
+        // 行末の `\` は、次の文字までの空白と改行を取り除く。
+        at = line
+        while is_space(byte_at(data, at)) || byte_at(data, at) == 10 || byte_at(data, at) == 13 { at = at + 1 }
+      } else {
+        let (value, next) = try read_escape(data, at)
+        text = text + value
+        at = next
+      }
+      from = at
+    } else { at = at + 1 }
+  }
+}
+
+fn read_escape(data: bytes, at: int) -> Result<(string, int), DecodeError> {
+  let byte = byte_at(data, at + 1)
+  let next = at + 2
+  if byte == 98 { return Ok((Text.from_char(8 as char), next)) }
+  if byte == 116 { return Ok(("\t", next)) }
+  if byte == 110 { return Ok(("\n", next)) }
+  if byte == 102 { return Ok((Text.from_char(12 as char), next)) }
+  if byte == 114 { return Ok(("\r", next)) }
+  if byte == 34 { return Ok(("\"", next)) }
+  if byte == 92 { return Ok(("\\", next)) }
+  let count = if byte == 117 then 4 else if byte == 85 then 8 else 0
+  if count == 0 { return Err(syntax(data, at, "unknown escape")) }
+  var code = 0
+  for index in next..(next + count) {
+    let digit = digit_of(byte_at(data, index))
+    if digit < 0 || digit >= 16 { return Err(syntax(data, at, "expected {count} hexadecimal digits")) }
+    code = code * 16 + digit
+  }
+  if code > 0x10FFFF || (code >= 0xD800 && code <= 0xDFFF) {
+    return Err(syntax(data, at, "the escape is not a Unicode scalar value"))
+  }
+  Ok((Text.from_char(code as char), next + count))
+}
+
+/// 16進までの数字の値。数字でなければ `-1`。
+fn digit_of(byte: int) -> int =
+  if byte >= 48 && byte <= 57 then byte - 48
+  else if byte >= 97 && byte <= 102 then byte - 87
+  else if byte >= 65 && byte <= 70 then byte - 55
+  else -1
+
+/// 数、真偽値、日時を読む。
+fn read_scalar(data: bytes, start: int) -> Result<(Data, int), DecodeError> {
+  var at = start
+  while is_bare(byte_at(data, at)) || byte_at(data, at) == 43 || byte_at(data, at) == 46 || byte_at(data, at) == 58 {
+    at = at + 1
+  }
+  // 日付と時刻の間には、空白も書ける。
+  if at - start == 10 && byte_at(data, at) == 32 && is_date(data, start) && digit_of(byte_at(data, at + 1)) >= 0 {
+    at = at + 1
+    while is_bare(byte_at(data, at)) || byte_at(data, at) == 43 || byte_at(data, at) == 46 || byte_at(data, at) == 58 {
+      at = at + 1
+    }
+  }
+  let word = slice(data, start, at)
+  if word == "" { return Err(syntax(data, start, "expected a value")) }
+  if word == "true" { return Ok((Data.Bool(true), at)) }
+  if word == "false" { return Ok((Data.Bool(false), at)) }
+  if let Some(time) = time_of(word) { return Ok((Data.Time(time), at)) }
+  match number_of(word) with
+  | .Some(value) -> Ok((value, at))
+  | .None -> Err(syntax(data, start, "`{word}` is not a value"))
+}
+
+fn is_date(data: bytes, start: int) -> bool =
+  digits(data, start, 4) >= 0 && byte_at(data, start + 4) == 45 && digits(data, start + 5, 2) >= 0 &&
+    byte_at(data, start + 7) == 45 && digits(data, start + 8, 2) >= 0
+
+/// `count` 桁の10進数。数字でなければ `-1`。
+fn digits(data: bytes, start: int, count: int) -> int {
+  var value = 0
+  for index in start..(start + count) {
+    let digit = digit_of(byte_at(data, index))
+    if digit < 0 || digit > 9 { return -1 }
+    value = value * 10 + digit
+  }
+  value
+}
+
+/// 日時、日付、時刻を RFC 3339 の形に揃える。どれでもなければ `None`。
+fn time_of(word: string) -> Option<string> {
+  let data = Utf8.encode(word)
+  let size = data.len()
+  if !is_date(data, 0) {
+    return if time_end(data, 0) == size then Some(word) else None
+  }
+  let year = digits(data, 0, 4)
+  let month = digits(data, 5, 2)
+  let day = digits(data, 8, 2)
+  if month < 1 || month > 12 || day < 1 || day > days_in(year, month) { return None }
+  if size == 10 { return Some(word) }
+  let separator = data[10]
+  if separator != 84 && separator != 116 && separator != 32 { return None }
+  let end = time_end(data, 11)
+  if end < 0 { return None }
+  let local = slice(data, 0, 10) + "T" + slice(data, 11, end)
+  if end == size { return Some(local) }
+  if end + 1 == size && (data[end] == 90 || data[end] == 122) { return Some(local + "Z") }
+  if end + 6 != size || (data[end] != 43 && data[end] != 45) || data[end + 3] != 58 { return None }
+  let hour = digits(data, end + 1, 2)
+  let minute = digits(data, end + 4, 2)
+  if hour < 0 || hour > 23 || minute < 0 || minute > 59 { return None }
+  Some(local + slice(data, end, size))
+}
+
+/// `HH:MM:SS` と小数部の後の位置。時刻でなければ `-1`。
+fn time_end(data: bytes, start: int) -> int {
+  let hour = digits(data, start, 2)
+  let minute = digits(data, start + 3, 2)
+  let second = digits(data, start + 6, 2)
+  if hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 60 { return -1 }
+  if byte_at(data, start + 2) != 58 || byte_at(data, start + 5) != 58 { return -1 }
+  var at = start + 8
+  if byte_at(data, at) == 46 {
+    at = at + 1
+    let from = at
+    while digits(data, at, 1) >= 0 { at = at + 1 }
+    if at == from { return -1 }
+  }
+  at
+}
+
+fn days_in(year: int, month: int) -> int =
+  if month == 2 {
+    if (year % 4 == 0 && year % 100 != 0) || year % 400 == 0 then 29 else 28
+  }
+  else if month == 4 || month == 6 || month == 9 || month == 11 { 30 }
+  else { 31 }
+
+fn number_of(word: string) -> Option<Data> {
+  let data = Utf8.encode(word)
+  let size = data.len()
+  let signed = data[0] == 43 || data[0] == 45
+  let first = if signed then 1 else 0
+  let rest = slice(data, first, size)
+  if rest == "inf" { return Some(Data.Float(if data[0] == 45 then -1.0 / 0.0 else 1.0 / 0.0)) }
+  if rest == "nan" { return Some(Data.Float(0.0 / 0.0)) }
+  let mark = byte_at(data, 1)
+  if data[0] == 48 && (mark == 120 || mark == 111 || mark == 98) {
+    let base = if mark == 120 then 16 else if mark == 111 then 8 else 2
+    let end = digits_end(data, 2, base)
+    return if end == size then integer_of(data, 2, base, false) else None
+  }
+  let whole = digits_end(data, first, 10)
+  if whole < 0 || (data[first] == 48 && whole > first + 1) { return None }
+  if whole == size { return integer_of(data, first, 10, data[0] == 45) }
+  var at = whole
+  if data[at] == 46 { at = digits_end(data, at + 1, 10) }
+  if at < 0 { return None }
+  if byte_at(data, at) == 101 || byte_at(data, at) == 69 {
+    let sign = byte_at(data, at + 1)
+    at = digits_end(data, at + (if sign == 43 || sign == 45 then 2 else 1), 10)
+  }
+  if at != size { return None }
+  var text = if data[0] == 45 then "-" else ""
+  var from = first
+  for index in first..size {
+    if data[index] == 95 {
+      text = text + slice(data, from, index)
+      from = index + 1
+    }
+  }
+  match Convert.parse_float(text + slice(data, from, size)) with
+  | .Ok(value) -> Some(Data.Float(value))
+  | .Err(_) -> None
+}
+
+/// `_` で区切った数字の並びの後の位置。数字がないか、`_` の位置が正しくなければ `-1`。
+fn digits_end(data: bytes, start: int, base: int) -> int {
+  var at = start
+  var digit = false
+  loop {
+    let value = digit_of(byte_at(data, at))
+    if value >= 0 && value < base { digit = true }
+    else if byte_at(data, at) == 95 && digit { digit = false }
+    else { break }
+    at = at + 1
+  }
+  if digit then at else -1
+}
+
+/// `int` に収まらない整数は `None`。負の数の側で足すので、最小の値も読める。
+fn integer_of(data: bytes, start: int, base: int, negative: bool) -> Option<Data> {
+  let least = -9223372036854775807 - 1
+  var value = 0
+  for index in start..data.len() {
+    let digit = digit_of(data[index])
+    if digit >= 0 {
+      if value < (least + digit) / base { return None }
+      value = value * base - digit
+    }
+  }
+  if negative { return Some(Data.Int(value)) }
+  if value == least then None else Some(Data.Int(-value))
+}
+
+/// TOML の文書を作る。表でない値と、`null`、`Bytes` は書けない。
+pub fn stringify(data: Data) -> Result<string, EncodeError> = match data with
+  | .Fields(entries) -> write_table(entries, "", "$", 0)
+  | _ -> Err(unsupported("$", "a document must be a table, found {kind(data)}"))
+
+fn unsupported(place: string, message: string) -> EncodeError =
+  { code: "std.encode.toml.unsupported", message: "{place}: {message}" }
+
+/// 値の行を先に、表を後に書く。`header` は `a.b` の形の、この表の名前。
+fn write_table(entries: Map<string, Data>, header: string, place: string, depth: int) -> Result<string, EncodeError> {
+  if depth > MAX_DEPTH { return Err(unsupported(place, "values are nested deeper than {MAX_DEPTH}")) }
+  var lines = ""
+  var tables = ""
+  for (name, value) in Map.to_list(entries) {
+    let key = write_key(name)
+    let path = if header == "" then key else header + "." + key
+    let here = place + "." + name
+    match value with
+    | .Fields(inner) -> {
+      let body = try write_table(inner, path, here, depth + 1)
+      // 中に表しかなければ、見出しは要らない。
+      let plain = inner.len() == 0 || !Text.starts_with(body, "\n")
+      let title = if plain then "\n[{path}]\n" else ""
+      tables = tables + title + body
+    }
+    | .Items(items) when all_tables(items) -> {
+      var index = 0
+      for item in items {
+        if let .Fields(inner) = item {
+          tables = tables + "\n[[{path}]]\n" + try write_table(inner, path, "{here}[{index}]", depth + 1)
+        }
+        index = index + 1
+      }
+    }
+    | _ -> { lines = lines + key + " = " + (try write_value(value, here, depth)) + "\n" }
+  }
+  // 文書は空行から始めない。
+  if header == "" && lines == "" {
+    let data = Utf8.encode(tables)
+    return Ok(slice(data, 1, data.len()))
+  }
+  Ok(lines + tables)
+}
+
+fn all_tables(items: List<Data>) -> bool {
+  for item in items {
+    match item with
+    | .Fields(_) -> ()
+    | _ -> { return false }
+  }
+  items.len() > 0
+}
+
+fn write_value(data: Data, place: string, depth: int) -> Result<string, EncodeError> {
+  if depth > MAX_DEPTH { return Err(unsupported(place, "values are nested deeper than {MAX_DEPTH}")) }
+  match data with
+  | .Bool(value) -> Ok(if value then "true" else "false")
+  | .Int(value) -> Ok("{value}")
+  | .Float(value) ->
+    if value != value then Ok("nan")
+    else if value - value != 0.0 then Ok(if value > 0.0 then "inf" else "-inf")
+    else Ok(Convert.format_float(value))
+  | .Text(value) -> Ok(write_text(value))
+  | .Time(value) -> match time_of(value) with
+    | .Some(time) -> Ok(time)
+    | .None -> Err(unsupported(place, "`{value}` is not a date or a time"))
+  | .Items(items) -> {
+    var text = ""
+    var index = 0
+    for item in items {
+      let value = try write_value(item, "{place}[{index}]", depth + 1)
+      text = if index == 0 then value else text + ", " + value
+      index = index + 1
+    }
+    Ok("[" + text + "]")
+  }
+  | .Fields(entries) -> {
+    var text = ""
+    for (name, value) in Map.to_list(entries) {
+      let item = write_key(name) + " = " + try write_value(value, place + "." + name, depth + 1)
+      text = if text == "" then item else text + ", " + item
+    }
+    Ok(if text == "" then "{{}}" else "{{ " + text + " }}")
+  }
+  | _ -> Err(unsupported(place, "{kind(data)} has no TOML form"))
+}
+
+fn write_key(name: string) -> string {
+  let data = Utf8.encode(name)
+  for index in 0..data.len() {
+    if !is_bare(data[index]) { return write_text(name) }
+  }
+  if name == "" then "\"\"" else name
+}
+
+fn write_text(text: string) -> string {
+  let data = Utf8.encode(text)
+  var result = "\""
+  var from = 0
+  for index in 0..data.len() {
+    let byte = data[index]
+    if byte == 34 || byte == 92 || byte == 9 || is_control(byte) {
+      result = result + slice(data, from, index) + escape_of(byte)
+      from = index + 1
+    }
+  }
+  result + slice(data, from, data.len()) + "\""
+}
+
+fn escape_of(byte: int) -> string =
+  if byte == 34 then "\\\""
+  else if byte == 92 then "\\\\"
+  else if byte == 9 then "\\t"
+  else if byte == 10 then "\\n"
+  else if byte == 13 then "\\r"
+  else "\\u00" + hex_digit(byte / 16) + hex_digit(byte % 16)
+
+fn hex_digit(value: int) -> string = Text.from_char((if value < 10 then value + 48 else value + 55) as char)

@@ -1,0 +1,6 @@
+fn on_pair(f: fn((int, int)) -> int) -> int = f((3, 4))
+
+fn main() -> int {
+  let add = (a, b) => a + b
+  on_pair(add)
+}

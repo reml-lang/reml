@@ -1,0 +1,14 @@
+{"at":{"x":1.0,"y":2.0},"color":"Red","found":{"type":"Hit","value":{"id":7}},"shapes":[{"type":"Circle","value":1.5},{"type":"Rect","w":1.5},{"type":"Line","values":[1,2]},{"type":"Dot"}],"tree":{"children":[{"children":[],"value":2}],"value":1}}
+std.encode.data.mismatch $.shapes[0].values: expected 2 items, found 1
+std.encode.data.mismatch $.shapes[0].values[1]: expected int, found bool
+std.encode.data.mismatch $.shapes[0].type: unknown variant "Lin", expected one of "Circle", "Rect", "Line", "Dot"
+std.encode.data.mismatch $.shapes[0].type: value is missing
+std.encode.data.mismatch $.color: unknown variant "Blue", expected one of "Red", "Green"
+std.encode.data.mismatch $.color: expected string, found int
+a
+std.encode.data.unknown_field $.nmae: unknown field
+std.encode.data.unknown_field $.shapes[1].d: unknown field
+{"items":[{"id":1}]}
+{"inner":{"id":1},"note":"no type name"}
+{"mail":"m","name":"q","shapes":[{"type":"Dot"}]}
+3

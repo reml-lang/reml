@@ -12,7 +12,7 @@ fn update(name: string, msg: Msg) -> string =
 fn view(name: string) -> View<Msg> = Column([
   Text("お名前"),
   Row([
-    TextField(name, key: 10, on_change: |text| Msg.Edit(text), grow: 1),
+    TextField(name, key: 10, on_change: text => Msg.Edit(text), grow: 1),
     Button("消去", on_press: .Clear, enabled: name != ""),
   ], gap: 8),
   when name != "" then Text("こんにちは、{name}さん！"),

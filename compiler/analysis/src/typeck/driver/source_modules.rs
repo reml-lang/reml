@@ -371,8 +371,11 @@ impl TypecheckDriver {
             package_imports
                 .iter()
                 .any(|imports| imports.items.requires_embedded_modules()),
+            package_imports
+                .iter()
+                .flat_map(|imports| imports.items.type_declarations()),
         ) {
-            return Self::infer_source_modules_with_dependencies(
+            let mut result = Self::infer_source_modules_with_dependencies(
                 &expanded.inputs(),
                 entry_index,
                 config,
@@ -380,7 +383,9 @@ impl TypecheckDriver {
                 package_imports,
                 editor_queries,
                 editor_symbols,
-            );
+            )?;
+            embedded::derive_attribute::restore_spans(&mut result.0, &expanded.origins);
+            return Ok(result);
         }
         let mut module_graph = validate_source_set(modules, entry_index)?;
         let original_entry = modules[entry_index];
@@ -1721,6 +1726,7 @@ fn collect_public_imports(
                     config,
                     &[],
                     SourceTypeImports {
+                        module_path: Some(source.module_path),
                         function_signatures: Some(&visible_signatures),
                         extern_signatures: Some(&visible_externs),
                         function_defaults: Some(&visible_defaults),
@@ -2437,6 +2443,7 @@ fn check_source_bodies_once(
             config,
             &visible_imports,
             SourceTypeImports {
+                module_path: Some(source.module_path),
                 function_signatures: Some(&imports.default_signatures),
                 extern_signatures: Some(&visible_externs),
                 function_defaults: Some(&visible_defaults),

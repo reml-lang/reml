@@ -43,7 +43,7 @@ fn invalid_json(origin: string, options: RequestOptions) -> bool {
 }
 
 fn cancel_during_response(origin: string) -> bool {
-  let check = Task.with_task_scope(|scope| {
+  let check = Task.with_task_scope(scope => {
     let options = request_options(Task.cancellation(scope))
     let timer = spawn async {
       let _ = await Task.sleep_async(Duration.from_millis(700))
@@ -66,7 +66,7 @@ fn cancel_during_response(origin: string) -> bool {
 }
 
 fn main() -> i64 {
-  let live = Task.with_task_scope(|scope| Ok(request_options(Task.cancellation(scope))))
+  let live = Task.with_task_scope(scope => Ok(request_options(Task.cancellation(scope))))
   match (std.system.env.get("REML_HTTP_ORIGIN"), live) with
   | (Ok(Option.Some(origin)), Ok(options)) -> {
     if !parallel_requests(origin, options) { 2 }

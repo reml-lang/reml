@@ -188,6 +188,7 @@ pub(super) fn remap_expr_span(expr: &mut Expr, remap: &impl Rewrite) {
             params,
             ret_type,
             body,
+            ..
         } => {
             remap_params(params, remap);
             if let Some(ty) = ret_type {

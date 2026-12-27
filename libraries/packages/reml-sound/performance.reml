@@ -138,9 +138,9 @@ fn render(s: &write AudioSession, music: Song, destination: Option<string>, trac
 fn audio_format(song: Song) -> AudioFormat =
   Sound.stereo().{ rate: song.rate, voices: 256, clips: len(song.lines) }
 
-pub fn play(song: Song, trace: (bool, int) -> () = |on, at| ()) -> Result<Report, Sound.SessionError> =
-  Sound.with_output(audio_format(song)) <| |s| { render(s, song, None, trace) }
+pub fn play(song: Song, trace: (bool, int) -> () = (on, at) => ()) -> Result<Report, Sound.SessionError> =
+  Sound.with_output(audio_format(song)) <| s => { render(s, song, None, trace) }
 
-pub fn write_wav(path: string, song: Song, trace: (bool, int) -> () = |on, at| ())
+pub fn write_wav(path: string, song: Song, trace: (bool, int) -> () = (on, at) => ())
     -> Result<Report, Sound.SessionError> =
-  Sound.with_offline(audio_format(song)) <| |s| { render(s, song, Some(path), trace) }
+  Sound.with_offline(audio_format(song)) <| s => { render(s, song, Some(path), trace) }

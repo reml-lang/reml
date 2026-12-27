@@ -31,7 +31,7 @@ fn pair(left: ArgDecoder<bool>, right: ArgDecoder<string>) -> ArgDecoder<(bool, 
     Cli.zip(left, right)
 
 fn transform(decoder: ArgDecoder<bool>) -> ArgDecoder<string> =
-    Cli.map(decoder, |value| if value then "on" else "off")
+    Cli.map(decoder, value => if value then "on" else "off")
 
 fn commands(entries: List<CliCommand<string>>) -> ArgDecoder<string> =
     Cli.subcommands(entries)

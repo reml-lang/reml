@@ -3,6 +3,6 @@ module Spec.Matrix.S1_1.C2.ApplyChained
 use std.errors
 
 fn main() -> int {
-  let total = (|a| |b| b + 1)(1)(2)
+  let total = (a => b => b + 1)(1)(2)
   total
 }

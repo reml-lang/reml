@@ -26,19 +26,19 @@ fn sc() -> Parser<()> {
 fn sym(token: string) -> Parser<()> = Parse.symbol(sc(), token)
 
 fn number_token() -> Parser<string> {
-  Parse.token(Parse.int10(), sc()).map(|pair| pair.0)
+  Parse.token(Parse.int10(), sc()).map(pair => pair.0)
 }
 
 fn identifier_token() -> Parser<string> {
-  Parse.token(Parse.identifier(), sc()).map(|pair| pair.0)
+  Parse.token(Parse.identifier(), sc()).map(pair => pair.0)
 }
 
 fn symbol_token() -> Parser<string> {
   let parser =
-    sym("+").map(|_| "+")
-      .or(sym("-").map(|_| "-"))
-      .or(sym("*").map(|_| "*"))
-      .or(sym("/").map(|_| "/"))
+    sym("+").map(_ => "+")
+      .or(sym("-").map(_ => "-"))
+      .or(sym("*").map(_ => "*"))
+      .or(sym("/").map(_ => "/"))
       .or(identifier_token())
   parser
 }
@@ -54,7 +54,7 @@ fn list_from_items(items: List<Expr>) -> Expr = ListExpr(items)
 fn symbol_from_name(name: string) -> Expr = Symbol(name)
 
 fn expr_parser() -> Parser<Expr> {
-  Parse.recursive("lisp.expr", |self|
+  Parse.recursive("lisp.expr", self =>
     sym("(").skip_l(Parse.many(self)).skip_r(sym(")")).map(list_from_items)
       .or(number_expr())
       .or(symbol_token().map(symbol_from_name))

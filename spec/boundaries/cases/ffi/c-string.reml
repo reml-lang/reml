@@ -16,7 +16,7 @@ unsafe fn main() -> i64 {
     | Err(_) -> 1
     | Ok(prefix) -> match append(prefix, "✓") {
         | Err(_) -> 2
-        | Ok(label) -> match with_view(label, |view| from_c_string(view)) {
+        | Ok(label) -> match with_view(label, view => from_c_string(view)) {
             | Ok(Ok(text)) -> if text == "Reml✓" && reject_nul() && verify_raw_view() { check_views(label) } else { 3 }
             | _ -> 4
           }
@@ -31,8 +31,8 @@ unsafe fn verify_raw_view() -> bool {
     | (Ok(one_byte), Ok(two_bytes)) -> unsafe {
         let zero: u8 = 0;
         let pointer = std.interop.c.raw.addr_of(zero);
-        let valid = with_raw_view(pointer, one_byte, |view| from_c_string(view));
-        let outside = with_raw_view(pointer, two_bytes, |view| from_c_string(view));
+        let valid = with_raw_view(pointer, one_byte, view => from_c_string(view));
+        let outside = with_raw_view(pointer, two_bytes, view => from_c_string(view));
         match (valid, outside) {
           | (Ok(Ok(text)), Err(CStringError.InvalidRange)) -> text == ""
           | _ -> false
@@ -50,11 +50,11 @@ fn reject_nul() -> bool {
 }
 
 unsafe fn check_views(label: std.interop.c.string.CString) -> i64 {
-  match with_c_string("", |view| validate_nul_terminated(view)) {
-    | Ok(Ok(_)) -> match with_view(label, |view| view) {
+  match with_c_string("", view => validate_nul_terminated(view)) {
+    | Ok(Ok(_)) -> match with_view(label, view => view) {
         | Ok(expired) -> match from_c_string(expired) {
             | Err(CStringError.ExpiredView) -> unsafe {
-                match with_view(label, |view| unsafe { read_label(view) }) {
+                match with_view(label, view => unsafe { read_label(view) }) {
                   | Ok(result) -> if result == read_label(c"Reml✓") { result as i64 } else { 9 }
                   | Err(_) -> 7
                 }

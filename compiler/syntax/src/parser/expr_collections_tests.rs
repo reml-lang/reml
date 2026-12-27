@@ -19,7 +19,7 @@ fn fixture_current<'src>(
         );
         let length = super::super::type_grammar::build_length(source, ident, ident, &ty);
         let array = build_array_literal(&expr, &pattern, &length);
-        let fields = build_record_fields(&pattern, &ty, &expr, ident);
+        let fields = build_record_fields("", &expr, ident);
         let record = build_record_literal(&fields);
         let typed = build_typed_record_literal(upper, &fields, &[]);
         let set = build_set_literal(&expr);
@@ -78,7 +78,7 @@ fn record_field_shorthand_preserves_key_spans_and_explicit_values() {
             let key = key.clone();
             let value = value.clone();
             let value = value.unwrap_or_else(|| Expr::identifier(key.clone()));
-            RecordField { key, value }
+            RecordField { key, quoted: false, value }
         };
         let current = make_record_field(key.clone(), value);
         assert_eq!(

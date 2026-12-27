@@ -18,10 +18,10 @@ fn violations(source: &str) -> Vec<&'static str> {
 fn parallel_rejects_io_and_mutable_captures() {
     for code in [
         r#"fn example() -> Result<int[*], ParallelError> =
-  Par.generate(8, |i| { let _ = println("{i}"); i })"#,
+  Par.generate(8, i => { let _ = println("{i}"); i })"#,
         r#"fn example() -> Result<int[*], ParallelError> {
   var total = 0
-  Par.generate(8, |i| { total += i; total })
+  Par.generate(8, i => { total += i; total })
 }"#,
     ] {
         let source = format!("use std.concurrency.parallel as Par\n{code}");
@@ -38,7 +38,7 @@ fn parallel_allows_a_read_only_scalar_and_local_updates() {
     let source = r#"
 use std.concurrency.parallel as Par
 fn example(bias: int) -> Result<int[*], ParallelError> =
-  Par.generate(8) <| |i| {
+  Par.generate(8) <| i => {
     var total = i
     total += bias
     total
@@ -53,7 +53,7 @@ fn parallel_api_values_cannot_bypass_callback_validation() {
 use std.concurrency.parallel as Par
 fn example() -> Result<int[*], ParallelError> {
   let generate = Par.generate
-  generate(8, |i| i)
+  generate(8, i => i)
 }
 "#;
     assert!(violations(source).contains(&"effects.contract.safety_violation"));
@@ -83,7 +83,7 @@ fn parallel_capture_allows_only_read_only_int_lists() {
             r#"use std.concurrency.parallel as Par
 fn example() -> Result<int[*], ParallelError> {{
   {binding}
-  Par.generate(8) <| |i| {{
+  Par.generate(8) <| i => {{
     i + len(items)
   }}
 }}

@@ -25,7 +25,7 @@ pub fn double(p: Point) -> Point = p * 2
 pub fn far(shape: Shape) -> Vec3 = match shape with | Dot(v) -> v | Segment { from, to } -> from + to
 pub fn shift(v: Vec3, by: Vec3 = vec3(1, 1, 1)) -> Vec3 = v + by
 pub fn moved(m: Mat4, v: Vec3) -> Vec3 = m.transform_point(v)
-pub fn adder(by: Vec3) -> fn(Vec3) -> Vec3 = |v| v + by
+pub fn adder(by: Vec3) -> fn(Vec3) -> Vec3 = v => v + by
 pub fn twice(v: Vec3, f: fn(Vec3) -> Vec3) -> Vec3 = f(f(v))
 pub fn sum<T>(a: T, b: T) -> T where T: Add = a + b
 pub fn size<T>(value: T) -> float where T: Area = value.area()
@@ -62,7 +62,7 @@ impl Mesh {
   pub prop total: float = self.size * (self.count as float)
   pub fn map(self, f: fn(float) -> float) -> Mesh = self.{ size: f(self.size) }
   pub fn pair<T>(self, value: T) -> (float, T) = (self.size, value)
-  pub fn named<T>(self, value: T, tail: string = value.label()) -> string where T: Label { let show = || value.tagged(self.size); "{show()} {tail}" }
+  pub fn named<T>(self, value: T, tail: string = value.label()) -> string where T: Label { let show = () => value.tagged(self.size); "{show()} {tail}" }
   pub fn report(self) -> () { let _ = println("size {self.size}") }
   fn secret(self) -> int = 1
 }
@@ -270,7 +270,7 @@ fn main() -> int {
   let _ = println("{total.x} {S.edge()[1].z} {along(S.some(v))} {along(.None)}")
   let _ = println("{S.far(Shape.Dot(v)).y} {S.far(Shape.Segment { from: v, to: v }).z}")
   let _ = println("{shift(v).x} {shift(v, by: v).x} {S.moved(Mat4.translate(by: v), v).x}")
-  let _ = println("{adder(v)(v).y} {twice(v, |w| w * 2).x} {sum(v, v).z} {v.area()} {size(v)}")
+  let _ = println("{adder(v)(v).y} {twice(v, w => w * 2).x} {sum(v, v).z} {v.area()} {size(v)}")
   0
 }
 "#,
@@ -368,7 +368,7 @@ fn main() -> int {
   let m = mesh(3)
   let (p, t) = ("p", "t")
   let _ = println("{m.moved().size} {m.moved(by: 1).size} {m.moved(1, scale: 0).size} {m.put().total}")
-  let _ = println("{m.put(Some(4)).count} {m.put(.None).count} {m.map(|x| x + 0.5).size} {m.pair(p).1}")
+  let _ = println("{m.put(Some(4)).count} {m.put(.None).count} {m.map(x => x + 0.5).size} {m.pair(p).1}")
   let _ = println("{Mesh.of(2, count: 3).total} {S.Mesh.of(4).size} {type(Mesh).of(5).size} {Mesh.put(m).count}")
   let _ = println("{m.named(7)} {m.named(7, tail: t)}")
   let _ = println("{Tray.Tray(3).get()} {Tray.Tray(3).swap(to: true).get()} {type(Tray<int>).get(Tray.Tray(4))}")
@@ -502,7 +502,7 @@ impl Named for P { fn name(self) -> string = "p{self.x}" }
 impl Named for int { fn name(self) -> string = "i{self}" }
 pub fn show<T>(value: T) -> string where T: Named = value.name()
 pub fn both<T>(value: T) -> string where T: Named = "{show(value)}+{value.wrapped()}"
-pub fn mapped<T>(value: T) -> string where T: Named { let f = || value_name(value); f() }
+pub fn mapped<T>(value: T) -> string where T: Named { let f = () => value_name(value); f() }
 pub fn paired<T>(value: T) -> string where T: Named = both(Pair(value, value))
 pub fn total<T>(a: T, b: T) -> int where T: Score = a.score(b.score(1))
 pub fn sum<T>(a: T, b: T) -> T where T: Add = a + b + b
@@ -885,4 +885,54 @@ fn main() -> int { let _ = println(grow(2, 1)); 0 }
             "{engine}: {output:?}"
         );
     }
+}
+
+#[test]
+fn records_and_derived_types_convert_across_package_boundaries() {
+    const USERS: &str = r#"module users
+use std.encode.data.{Encode, Decode, to_json}
+@derive(Encode, Decode)
+pub enum Role = | Admin | Member(int)
+pub type User = { name: string, role: Role, mail: Option<string> }
+pub fn save(user: User) -> Result<Json, EncodeError> = to_json(user)
+"#;
+    let workspace = Workspace::new().publish("users", USERS, &[]);
+    let artifact = workspace.artifact("users");
+    // レコードの変換は利用側でも作れるので、発行するのは直和型の実装だけ。
+    assert_eq!(artifact.impls.len(), 2, "{:?}", artifact.impls);
+    workspace.assert_output(
+        &["users"],
+        r#"module app
+use package(Users).users.{Role, User, save}
+use std.encode.data.{Encode, Decode, from_json, to_json}
+use std.encode.json as Json
+type Team = { users: List<User>, lead: Role }
+fn text(json: Result<Json, EncodeError>) -> string = match json with
+  | .Ok(json) -> Json.stringify(Some(json))
+  | .Err(error) -> error.message
+fn trip(json: Json) -> string {
+  let team: Result<Team, DecodeError> = from_json(json)
+  match team with | .Ok(team) -> text(to_json(team)) | .Err(error) -> error.message
+}
+fn main() -> int {
+  let user: User = { name: "a", role: Role.Member(3), mail: None }
+  let team: Team = { users: [user], lead: Role.Admin }
+  let _ = println(text(save(user)))
+  let _ = match to_json(team) with
+    | .Ok(json) -> println(trip(json))
+    | .Err(error) -> println(error.message)
+  let _ = println(trip(Json.null()))
+  0
+}
+"#,
+        "{\"name\":\"a\",\"role\":{\"type\":\"Member\",\"value\":3}}\n\
+         {\"lead\":{\"type\":\"Admin\"},\"users\":[{\"name\":\"a\",\"role\":{\"type\":\"Member\",\"value\":3}}]}\n\
+         $: expected table, found null\n",
+    );
+    // `std.encode.data` を導入しない利用側でも、変換を使う関数を呼べる。
+    workspace.assert_output(
+        &["users"],
+        "module app\nuse package(Users).users.{Role, save}\nuse std.encode.json as Json\nfn main() -> int { let _ = match save({ name: \"b\", role: Role.Admin, mail: Some(\"m\") }) with | .Ok(json) -> println(Json.stringify(Some(json))) | .Err(_) -> println(\"error\"); 0 }\n",
+        "{\"mail\":\"m\",\"name\":\"b\",\"role\":{\"type\":\"Admin\"}}\n",
+    );
 }

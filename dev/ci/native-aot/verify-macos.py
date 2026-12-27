@@ -1960,11 +1960,11 @@ fn call(value: Option<i64>, callback: fn(Option<i64>) -> Option<i64>) -> Option<
 fn main() -> i64 {
   defer {
     let direct = named(Some(40))
-    let negative = call(absent(), |value| -> Option<i64> {
+    let negative = call(absent(), fn(value) -> Option<i64> {
       let n = value?
       return Some(n)
     })
-    let local = |value: Option<i64>| -> Option<i64> {
+    let local = fn(value: Option<i64>) -> Option<i64> {
       let n = value?
       return Some(n + 2)
     }
@@ -2186,8 +2186,8 @@ def verify_scoped_io():
         (io_source("scoped-copy", """
 fn main() -> i64 !{io, io_blocking} {
   let expected: uint = 6
-  let result = std.io.with_reader(std.path.from_string(INPUT_PATH), |reader| {
-    std.io.with_writer(std.path.from_string(OUTPUT_PATH), |writer| {
+  let result = std.io.with_reader(std.path.from_string(INPUT_PATH), reader => {
+    std.io.with_writer(std.path.from_string(OUTPUT_PATH), writer => {
       std.io.stream.copy(reader, writer)
     })
   })
@@ -2199,9 +2199,9 @@ fn main() -> i64 !{io, io_blocking} {
 """), 42, "", True, None),
         (io_source("scoped-result-error", """
 fn main() -> i64 !{io, io_blocking} {
-  let result = std.io.with_reader(std.path.from_string(INPUT_PATH), |reader| -> Result<uint, IoError> {
+  let result = std.io.with_reader(std.path.from_string(INPUT_PATH), fn(reader) -> Result<uint, IoError> {
     defer { std.io.println("Result の後始末") }
-    let size = std.io.with_writer(std.path.from_string(MISSING_PATH), |writer| {
+    let size = std.io.with_writer(std.path.from_string(MISSING_PATH), writer => {
       std.io.stream.copy(reader, writer)
     })?
     Ok(size)
@@ -2217,12 +2217,12 @@ fn fail(reader: Reader, writer: Writer) -> Result<uint, IoError> !{io, io_blocki
 }
 fn main() -> i64 !{io, io_blocking} {
   defer { std.io.println("呼び出し元の後始末") }
-  let _ = std.io.with_reader(std.path.from_string(INPUT_PATH), |reader| {
+  let _ = std.io.with_reader(std.path.from_string(INPUT_PATH), reader => {
     defer {
       std.io.println("Reader の後始末")
       panic("Reader の後始末の失敗")
     }
-    std.io.with_writer(std.path.from_string(OUTPUT_PATH), |writer| {
+    std.io.with_writer(std.path.from_string(OUTPUT_PATH), writer => {
       fail(reader, writer)
     })
   })
@@ -2358,7 +2358,7 @@ fn work() -> string {
   defer { std.io.println("呼び出し元の残る後始末") }
   defer {
     let reason = "ラムダの" + "失敗"
-    let fail = |marker: i64| -> Unit {
+    let fail = fn(marker: i64) -> Unit {
       defer { std.io.println("ラムダ内の後始末") }
       panic(reason)
     }
@@ -2477,7 +2477,7 @@ def verify_iter_callbacks():
     cases = (
         (source("iter-fold-scalar", """
 fn main() -> i64 {
-  Generator.from_fn(|| Some(2))
+  Generator.from_fn(() => Some(2))
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(2)
     |> std.collections.iter.fold(38, |acc: i64, value: i64| { acc + value })
@@ -2643,7 +2643,7 @@ fn count_none(acc: i64, value: Option<i64>) -> i64 {
   match value { | None -> acc + 1 | Some(x) -> x }
 }
 fn main() -> i64 {
-  Generator.from_fn(|| Some(2))
+  Generator.from_fn(() => Some(2))
     |> std.collections.iter.from_generator
     |> std.collections.iter.map(nothing)
     |> std.collections.iter.take(2)
@@ -2681,14 +2681,14 @@ fn main() -> i64 {
 """), "入力済\n入口の後始末\n", "変換に失敗", 16),
         (source("iter-map-nested", """
 fn sum(value: i64) -> i64 {
-  Generator.from_fn(|| Some(value))
+  Generator.from_fn(() => Some(value))
     |> std.collections.iter.from_generator
     |> std.collections.iter.map(|n: i64| { n + 1 })
     |> std.collections.iter.take(2)
     |> std.collections.iter.fold(0, |acc: i64, n: i64| { acc + n })
 }
 fn main() -> i64 {
-  Generator.from_fn(|| Some(3))
+  Generator.from_fn(() => Some(3))
     |> std.collections.iter.from_generator
     |> std.collections.iter.map(sum)
     |> std.collections.iter.take(2)
@@ -2853,7 +2853,7 @@ fn main() -> i64 {
 """), "生成の後始末\n入口の後始末\n", "array index is out of range", None),
         (source("iter-filter-nested-terminal", """
 fn paired(value: i64) -> bool {
-  let answer = Generator.from_fn(|| Some(value))
+  let answer = Generator.from_fn(() => Some(value))
     |> std.collections.iter.from_generator
     |> std.collections.iter.filter(|n: i64| { n > 0 })
     |> std.collections.iter.take(2)
@@ -2861,7 +2861,7 @@ fn paired(value: i64) -> bool {
   answer == 4
 }
 fn main() -> i64 {
-  Generator.from_fn(|| Some(2))
+  Generator.from_fn(() => Some(2))
     |> std.collections.iter.from_generator
     |> std.collections.iter.filter(paired)
     |> std.collections.iter.take(2)
@@ -2921,7 +2921,7 @@ fn update(acc: Option<string>, item: i64) -> Result<Option<string>, string> {
 }
 fn main() -> i64 {
   let initial: Option<string> = None
-  let result = Generator.from_fn(|| Some(2))
+  let result = Generator.from_fn(() => Some(2))
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(2)
     |> std.collections.iter.try_fold(initial, update)
@@ -3166,7 +3166,7 @@ fn main() -> i64 {
 """), "生成の後始末\n入口の後始末\n", "収集前の生成に失敗", None),
         (source("iter-collect-list-nested", """
 fn collect_inner(n: i64) -> List<i64> {
-  let result = Generator.from_fn(|| Some(n))
+  let result = Generator.from_fn(() => Some(n))
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(2)
     |> std.collections.iter.collect_list
@@ -3177,7 +3177,7 @@ fn add_inner(acc: i64, values: List<i64>) -> i64 {
     |> std.collections.iter.fold(acc, |sum: i64, n: i64| { sum + n })
 }
 fn main() -> i64 {
-  let result = Generator.from_fn(|| Some(2))
+  let result = Generator.from_fn(() => Some(2))
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(2)
     |> std.collections.iter.map(collect_inner)
@@ -3285,7 +3285,7 @@ fn sum(values: Vec<i64>, acc: i64) -> i64 {
   }
 }
 fn main() -> i64 {
-  let result = Generator.from_fn(|| Some(4))
+  let result = Generator.from_fn(() => Some(4))
     |> std.collections.iter.from_generator
     |> std.collections.iter.take(10)
     |> std.collections.iter.collect_vec
@@ -5799,7 +5799,7 @@ fn pick(flag: bool) -> Option<bool> {
   if flag { Some(true) } else { None }
 }
 fn main() -> i64 {
-  let check = |take: bool, pass: bool| -> Option<i64> {
+  let check = fn(take: bool, pass: bool) -> Option<i64> {
     defer { std.io.println("後始末") }
     if take && pick(pass)? { Some(42) } else { Some(1) }
   }

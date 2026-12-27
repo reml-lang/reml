@@ -31,7 +31,7 @@ fn Result.and_then(value: Result<int, string>, f: (int) -> Result<int, string>) 
     | Err(e) -> Err(e)
 
 fn increment(value: Option<int>) -> Option<int> =
-  value |> Option.map(|x| x + 1)
+  value |> Option.map(x => x + 1)
 
 fn parse(flag: bool) -> Result<int, string> =
   if flag then Ok(1) else Err("missing")
@@ -39,7 +39,7 @@ fn parse(flag: bool) -> Result<int, string> =
 fn add_one(x: int) -> Result<int, string> = Ok(x + 1)
 
 fn main() -> Result<int, string> {
-  let _ = Option.ok_or(increment(Some(1)), || { "none" })
-  let mapped = Result.map(parse(true), |x| x + 1)
+  let _ = Option.ok_or(increment(Some(1)), () => { "none" })
+  let mapped = Result.map(parse(true), x => x + 1)
   Result.and_then(mapped, add_one)
 }

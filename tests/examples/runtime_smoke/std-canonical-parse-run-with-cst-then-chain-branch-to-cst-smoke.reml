@@ -13,13 +13,13 @@ fn kw(text: string) -> Parser<()> {
 }
 
 fn number() -> Parser<string> {
-  Parse.token(Parse.int10(), sc).map(|pair| pair.0)
+  Parse.token(Parse.int10(), sc).map(pair => pair.0)
 }
 
 fn let_number() -> Parser<string> {
   kw("let")
     .then(number())
-    .map(|parts| parts.1)
+    .map(parts => parts.1)
 }
 
 fn main() -> int {

@@ -14,9 +14,9 @@ fn result(old: Schema<int>, next: Schema<int>) -> int {
 }
 
 fn main() -> int {
-  let old: Schema<int> = Schema.schema("Config#field=host:string", |_builder| ())
-  let optional: Schema<int> = Schema.schema("Config#field=host:string,field=port:int:optional", |_builder| ())
-  let required: Schema<int> = Schema.schema("Config#field=host:string,field=port:int", |_builder| ())
-  let annotated: Schema<int> = Schema.schema("Config#field=host:string:desc=Connection", |_builder| ())
+  let old: Schema<int> = Schema.schema("Config#field=host:string", _builder => ())
+  let optional: Schema<int> = Schema.schema("Config#field=host:string,field=port:int:optional", _builder => ())
+  let required: Schema<int> = Schema.schema("Config#field=host:string,field=port:int", _builder => ())
+  let annotated: Schema<int> = Schema.schema("Config#field=host:string:desc=Connection", _builder => ())
   result(old, old) + result(old, optional) + result(old, required) + result(old, annotated)
 }

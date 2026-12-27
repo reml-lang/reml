@@ -9,7 +9,7 @@ fn build_integral_image(pixels: &int[], width: int, height: int) -> Result<Integ
 
   // 上端と左端を 0 で埋め、各セルに左上からの累積和を格納する。
   let stride = width + 1
-  let sums = try Buffer.generate(stride * (height + 1), |_| 0)
+  let sums = try Buffer.generate(stride * (height + 1), _ => 0)
 
   for y in 0..height {
     var row_sum = 0

@@ -24,12 +24,12 @@ fn main() -> int {
   let many_empty_reject = match Parse.run(Parse.many(Parse.ok("x")), "x", config).value with
     | Option.None -> true | Some(_) -> false
   let map_ok = match Parse.run(
-    Parse.map(Parse.string("a"), |value| Text.append(value, "!")),
+    Parse.map(Parse.string("a"), value => Text.append(value, "!")),
     "a",
     config,
   ).value with | Some("a!") -> true | _ -> false
   let map_with_ok = match Parse.run(
-    Parse.map_with(Parse.string("a"), |value| Text.append(value, "?")),
+    Parse.map_with(Parse.string("a"), value => Text.append(value, "?")),
     "a",
     config,
   ).value with | Some("a?") -> true | _ -> false

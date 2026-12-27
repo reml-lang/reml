@@ -12,13 +12,13 @@ fn load_config(path: string, audit: AuditSink) -> Result<AppConfig, Diagnostic> 
   let file_path = try path(path);
   let start = try std.time.now();
 
-  let config = try with_reader(file_path.clone(), |reader| {
+  let config = try with_reader(file_path.clone(), reader => {
     reader
       |> buffered(capacity: 64 * 1024)
       |> read_line
       |> Iter.from
-      |> std.collections.iter.take_while(|line| line.is_some())
-      |> std.collections.iter.map(|line| line.expect("line"))
+      |> std.collections.iter.take_while(line => line.is_some())
+      |> std.collections.iter.map(line => line.expect("line"))
       |> Config.parse_yaml()
   });
 

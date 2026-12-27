@@ -124,7 +124,7 @@ fn make() -> (fn(int, int) -> Result<Unit, Testing.TestFailure>, int) = {
 }
 ";
     const CAPTURES: &str = "fn apply(g: fn(int) -> int) -> int = g(1)
-fn f(a: int, b: int, c: int, d: int, e: int) -> int = apply(|x| x + a + b + c + d + e)
+fn f(a: int, b: int, c: int, d: int, e: int) -> int = apply(x => x + a + b + c + d + e)
 ";
     const GRAPH: &str =
         include_str!("../../../tests/examples/runtime_smoke/typed-execution-graph.reml");

@@ -6,7 +6,7 @@ fn main() -> string {
     { input: "beta", expected: "beta" },
   ]
 
-  let outcome = Test.table_test(cases, |value| value)
+  let outcome = Test.table_test(cases, value => value)
   match outcome with
     | Ok(_) -> "table:ok"
     | Err(_) -> "table:error"

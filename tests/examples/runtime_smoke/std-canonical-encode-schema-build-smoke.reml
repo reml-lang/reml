@@ -3,7 +3,7 @@ module Runtime.Smoke.StdCanonicalEncodeSchemaBuild
 use std.encode.schema as Schema
 
 fn build_schema() -> Schema<Json> =
-  Schema.schema("AuditEnvelope", |_builder| ())
+  Schema.schema("AuditEnvelope", _builder => ())
 
 fn main() -> int {
   let _: Schema<Json> = build_schema()

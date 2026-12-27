@@ -23,13 +23,13 @@ type BasicError = { code: string }
 
 fn failure(code: string) -> BasicError = { code: code }
 fn sc() -> Parser<()> = Parse.whitespace() |> Parse.skip_many
-fn symbol(text: string, token: Token) -> Parser<Token> = Parse.symbol(sc(), text).map(|_| token)
+fn symbol(text: string, token: Token) -> Parser<Token> = Parse.symbol(sc(), text).map(_ => token)
 
 fn raw_token() -> Parser<Token> {
   symbol("<=", LessEqual)
     .or(symbol("+", Plus)).or(symbol("-", Minus)).or(symbol("*", Star)).or(symbol("/", Slash))
-    .or(Parse.token(Parse.int10(), sc()).map(|pair| NumberText(pair.0)))
-    .or(Parse.token(Parse.identifier(), sc()).map(|pair| Word(pair.0)))
+    .or(Parse.token(Parse.int10(), sc()).map(pair => NumberText(pair.0)))
+    .or(Parse.token(Parse.identifier(), sc()).map(pair => Word(pair.0)))
 }
 
 fn tokenize(source: string) -> Result<List<Token>, BasicError> {

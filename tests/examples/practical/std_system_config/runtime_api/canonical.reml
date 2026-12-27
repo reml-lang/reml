@@ -37,7 +37,7 @@ type alias AppConfig = {
 
 fn app_schema() -> Schema<AppConfig> =
   // current gate treats Schema<T> as the public runtime-bridge façade, not the schema owner.
-  Schema.schema("AppConfig", |_builder| ())
+  Schema.schema("AppConfig", _builder => ())
 
 fn desired_config() -> AppConfig =
   {

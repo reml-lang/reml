@@ -80,6 +80,7 @@ pub(super) fn rewrite(
                 params: params.clone(),
                 ret_type: None,
                 body: Box::new(body.clone()),
+                arrow: false,
             },
             span,
         };

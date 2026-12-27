@@ -229,17 +229,17 @@ fn standard_module_import_binds_its_name_without_importing_members() {
             false,
         ),
         (
-            "use std.errors\nfn main() -> int { let _ = ensure(true, || \"bad\"); 42 }",
+            "use std.errors\nfn main() -> int { let _ = ensure(true, () => \"bad\"); 42 }",
             false,
             false,
         ),
         (
-            "use std.errors\nfn main() -> int { let _ = errors.ensure(true, || \"bad\"); 42 }",
+            "use std.errors\nfn main() -> int { let _ = errors.ensure(true, () => \"bad\"); 42 }",
             true,
             true,
         ),
         (
-            "use std.errors.{ensure}\nfn main() -> int { let _ = ensure(true, || \"bad\"); 42 }",
+            "use std.errors.{ensure}\nfn main() -> int { let _ = ensure(true, () => \"bad\"); 42 }",
             true,
             true,
         ),

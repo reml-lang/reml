@@ -10,7 +10,7 @@ fn main() -> int {
     max_cases : 4,
     max_bytes : 8,
   }
-  let outcome = Test.fuzz_bytes(config, |_| Ok(()))
+  let outcome = Test.fuzz_bytes(config, _ => Ok(()))
   let code = match outcome with
     | Ok(_) -> 0
     | Err(_) -> 1

@@ -1,0 +1,4 @@
+fn main() -> int {
+  let next = |x| x + 1
+  next(1)
+}

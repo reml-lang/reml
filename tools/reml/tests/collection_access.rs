@@ -141,7 +141,7 @@ fn expect_reports_its_message() {
 #[test]
 fn table_update_removes_the_key_when_the_callback_panics() {
     expect_panic(
-        "use std.collections.table as Table\nfn main() {\n  let t: Table<string, int> = Table.new_table()\n  t[\"a\"] = 1\n  t[\"b\"] = 2\n  defer { println(\"{t.len()}\") }\n  t.update(\"a\", |_| panic(\"stop\"))\n}\n",
+        "use std.collections.table as Table\nfn main() {\n  let t: Table<string, int> = Table.new_table()\n  t[\"a\"] = 1\n  t[\"b\"] = 2\n  defer { println(\"{t.len()}\") }\n  t.update(\"a\", _ => panic(\"stop\"))\n}\n",
         "1\n",
         "stop",
     );
@@ -150,7 +150,7 @@ fn table_update_removes_the_key_when_the_callback_panics() {
 #[test]
 fn table_update_rejects_the_same_table_inside_the_callback() {
     expect_panic(
-        "use std.collections.table as Table\nfn main() {\n  let t: Table<string, int> = Table.new_table()\n  let other = Table.share(t)\n  t.update(\"a\", |v| { other[\"b\"] = 2; v })\n}\n",
+        "use std.collections.table as Table\nfn main() {\n  let t: Table<string, int> = Table.new_table()\n  let other = Table.share(t)\n  t.update(\"a\", v => { other[\"b\"] = 2; v })\n}\n",
         "",
         "借用が競合",
     );
@@ -176,6 +176,46 @@ fn user_types_convert_through_format_independent_data() {
     expect_output(
         include_str!("fixtures/reliability/modules/encode_data.reml"),
         include_str!("fixtures/reliability/modules/encode_data.stdout"),
+    );
+}
+
+#[test]
+fn records_and_derived_types_convert_without_handwritten_code() {
+    expect_output(
+        include_str!("fixtures/reliability/modules/encode_derive.reml"),
+        include_str!("fixtures/reliability/modules/encode_derive.stdout"),
+    );
+}
+
+#[test]
+fn json_encode_and_decode_agree_between_engines() {
+    expect_output(
+        include_str!("fixtures/reliability/modules/json_encode.reml"),
+        include_str!("fixtures/reliability/modules/json_encode.stdout"),
+    );
+}
+
+#[test]
+fn json_and_map_literals_build_the_same_values_on_both_engines() {
+    expect_output(
+        include_str!("fixtures/reliability/modules/json_literal.reml"),
+        include_str!("fixtures/reliability/modules/json_literal.stdout"),
+    );
+}
+
+#[test]
+fn json_values_are_read_by_view_and_path() {
+    expect_output(
+        include_str!("fixtures/reliability/modules/json_read.reml"),
+        include_str!("fixtures/reliability/modules/json_read.stdout"),
+    );
+}
+
+#[test]
+fn toml_documents_and_declared_types_round_trip() {
+    expect_output(
+        include_str!("fixtures/reliability/modules/toml_codec.reml"),
+        include_str!("fixtures/reliability/modules/toml_codec.stdout"),
     );
 }
 

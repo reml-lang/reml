@@ -3,7 +3,7 @@ module Runtime.Smoke.StdCanonicalEncodeSchemaApplySetDescriptionConflict
 use std.encode.schema as Schema
 
 fn build_schema() -> Schema<Json> =
-  Schema.schema("AuditEnvelope#field=trace_id:int:desc=TraceId", |_builder| ())
+  Schema.schema("AuditEnvelope#field=trace_id:int:desc=TraceId", _builder => ())
 
 fn left_only_patch() -> Patch<Json> =
   Schema.set_description("trace_id", None)

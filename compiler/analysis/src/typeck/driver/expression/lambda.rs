@@ -1,7 +1,8 @@
 //! Infers lambda expressions. The driver entry point handles shared counting and preliminary resolution.
 use super::super::{
     bind_callable_parameter, canonical_type_annotation, coerce_expected_literal,
-    collect_function_bindings, generator_type, infer_expr_with_state, infer_parameter_shape,
+    expand_type_aliases, untuple_arrow_parameters,
+    collect_function_bindings, generator_type, infer_expr_with_state, lambda_parameter_type,
     make_typed, root_value_expr_span, type_from_annotation, unify_unannotated_returns, unify_with_span,
     validate_propagate_requirements, Constraint, Expr, ExprKind, InferState, Type, TypedExprDraft,
     TypedExprKindDraft,
@@ -16,12 +17,20 @@ pub(in crate::typeck::driver) fn infer(
         params,
         ret_type,
         body,
-        ..
+        arrow,
     } = &expr.kind
     else {
         unreachable!("式dispatchの担当不一致")
     };
     {
+        let expected = expected
+            .map(|ty| state.solver.substitution().apply(ty))
+            .map(|ty| expand_type_aliases(&ty, state.env, state.violations));
+        let expected_count = match &expected {
+            Some(Type::Arrow { parameters, .. }) => Some(parameters.len()),
+            _ => None,
+        };
+        let params = &*untuple_arrow_parameters(params, *arrow, expected_count);
         let captures = super::captures::infer(
             body,
             params,
@@ -32,7 +41,6 @@ pub(in crate::typeck::driver) fn infer(
         let mut lambda_env = state.env.enter_scope();
         let mut param_types = Vec::new();
         let mut param_bindings = Vec::new();
-        let expected = expected.map(|ty| state.solver.substitution().apply(ty));
         let expected_parameters = match &expected {
             Some(Type::Arrow { parameters, .. }) if parameters.len() == params.len() => {
                 parameters.as_slice()
@@ -40,19 +48,14 @@ pub(in crate::typeck::driver) fn infer(
             _ => &[],
         };
         for (index, param) in params.iter().enumerate() {
-            let ty = param
-                .type_annotation
-                .as_ref()
-                .and_then(|annot| {
-                    type_from_annotation(
-                        annot,
-                        state.context.type_generics,
-                        state.env,
-                        state.violations,
-                    )
-                })
-                .or_else(|| expected_parameters.get(index).cloned())
-                .unwrap_or_else(|| infer_parameter_shape(&param.pattern, state.var_gen));
+            let ty = lambda_parameter_type(
+                param,
+                expected_parameters.get(index),
+                state.context.type_generics,
+                state.env,
+                state.var_gen,
+                state.violations,
+            );
             param_types.push(ty.clone());
             param_bindings.push(bind_callable_parameter(
                 param,

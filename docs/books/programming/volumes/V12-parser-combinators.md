@@ -348,8 +348,8 @@ use std.parse as Parse
 let sc = Parse.whitespace() |> Parse.skip_many
 
 fn sym(text: string) -> Parser<()> = Parse.symbol(sc, text)
-fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
-fn number() -> Parser<string> = Parse.token(Parse.int10(), sc).map(|pair| pair.0)
+fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(pair => pair.0)
+fn number() -> Parser<string> = Parse.token(Parse.int10(), sc).map(pair => pair.0)
 
 let assignment: Parser<string> =
   Parse.rule(
@@ -381,8 +381,8 @@ let sc = Parse.whitespace() |> Parse.skip_many
 
 ```reml
 fn sym(text: string) -> Parser<()> = Parse.symbol(sc, text)
-fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
-fn number() -> Parser<string> = Parse.token(Parse.int10(), sc).map(|pair| pair.0)
+fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(pair => pair.0)
+fn number() -> Parser<string> = Parse.token(Parse.int10(), sc).map(pair => pair.0)
 ```
 
 `sym`は指定した記号を読み、その後、`sc`で次の字句開始位置まで進めます。成功値は`()`です。代入記号`=`が存在することは文法上必要ですが、今の成功値へ記号自体を残す必要はありません。
@@ -496,7 +496,7 @@ Parser<A> ──成功(value: A, 次位置 j)──▶ map変換 ──▶ 成�
 
 固定語`true`では、構文上の成功値を`()`にできます。入力が`true`であることはparser定義がすでに知っているため、固定語そのものを成功値へ残さなくてもよいからです。`map`で`BoolValue(true)`のような構築子へ写せば、下流は元の文字列を比較せず真偽値として扱えます。
 
-ここで、`map(|_| "true")`のように文字列へそろえる設計も可能です。後続の選択肢を同じ`string`型へそろえ、まず文法合成だけを実行確認したい教材では有用です。一方、完成したASTでは、文字列より真偽値の構築子へ早く写したほうが、不正な状態を型で減らせます。どちらが正しいかは、その段階で観測したいことによります。
+ここで、`map(_ => "true")`のように文字列へそろえる設計も可能です。後続の選択肢を同じ`string`型へそろえ、まず文法合成だけを実行確認したい教材では有用です。一方、完成したASTでは、文字列より真偽値の構築子へ早く写したほうが、不正な状態を型で減らせます。どちらが正しいかは、その段階で観測したいことによります。
 
 ### 成功しただけでは検査済みとは限らない
 
@@ -602,7 +602,7 @@ C003のV12-E001は、識別子を残し、`=`、数字列、`eof`の値を`skip_
 
 旧V12 pilotでは、tuple accessを含む一部の入れ子式が公開検査を通ってもMIR実行で停止し、実行可能教材を`skip_l`/`skip_r`中心に保つ制約がありました。この説明を現在へそのまま持ち越してはいけません。
 
-現行の標準ライブラリ再構築では、選定されたparserのtuple payloadとtuple access経路が修正され、固定パイプラインで成功しています。V12-E001でも、`Parse.token(...).map(|pair| pair.0)`というtuple要素アクセスを含むソースが、公開CLIの検査・MIR試験・MIR実行を通ります。したがって「tuple accessは一律に検査限定」という旧境界は現行の事実ではありません。
+現行の標準ライブラリ再構築では、選定されたparserのtuple payloadとtuple access経路が修正され、固定パイプラインで成功しています。V12-E001でも、`Parse.token(...).map(pair => pair.0)`というtuple要素アクセスを含むソースが、公開CLIの検査・MIR試験・MIR実行を通ります。したがって「tuple accessは一律に検査限定」という旧境界は現行の事実ではありません。
 
 ただし、この成功から任意の深さのtuple、任意のrecord構築、すべてのparser形状、すべての実行エンジンまで保証してはいけません。現行の証拠が示すのは、選定されたtoken payloadの要素アクセスと代表的なmap・then経路です。新しいrecord ASTを実行可能教材として追加する場合は、その具体的な型、構築式、入力、実行経路を改めて検証します。
 
@@ -1016,13 +1016,13 @@ let sc =
     |> Parse.skip_many
 
 fn sym(text: string) -> Parser<()> = Parse.symbol(sc, text)
-fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
+fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(pair => pair.0)
 
 fn raw_value() -> Parser<string> {
-  Parse.token(Parse.string_lit(), sc).map(|pair| pair.0)
-    .or(Parse.token(Parse.int10(), sc).map(|pair| pair.0))
-    .or(Parse.keyword(sc, "true").map(|_| "true"))
-    .or(Parse.keyword(sc, "false").map(|_| "false"))
+  Parse.token(Parse.string_lit(), sc).map(pair => pair.0)
+    .or(Parse.token(Parse.int10(), sc).map(pair => pair.0))
+    .or(Parse.keyword(sc, "true").map(_ => "true"))
+    .or(Parse.keyword(sc, "false").map(_ => "false"))
 }
 
 fn assignment() -> Parser<string> {
@@ -1520,13 +1520,13 @@ let sc =
 
 fn sym(text: string) -> Parser<()> = Parse.symbol(sc, text)
 fn kw(text: string) -> Parser<()> = Parse.keyword(sc, text)
-fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
+fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(pair => pair.0)
 
 fn raw_value() -> Parser<string> {
-  Parse.token(Parse.string_lit(), sc).map(|pair| pair.0)
-    .or(Parse.token(Parse.int10(), sc).map(|pair| pair.0))
-    .or(kw("true").map(|_| "true"))
-    .or(kw("false").map(|_| "false"))
+  Parse.token(Parse.string_lit(), sc).map(pair => pair.0)
+    .or(Parse.token(Parse.int10(), sc).map(pair => pair.0))
+    .or(kw("true").map(_ => "true"))
+    .or(kw("false").map(_ => "false"))
 }
 
 fn setting() -> Parser<string> {
@@ -1589,7 +1589,7 @@ fn main() -> int {
 | `ident` | 識別子と後続`sc` | 識別子の`string` |
 | `raw_value` | 文字列・整数・真偽値のいずれか | 説明用に共通化した`string` |
 
-`Parse.token(...).map(|pair| pair.0)`は、token wrapperが返すtupleから認識値を取り出します。C004で同期したとおり、V12の選定tuple payload/accessは現在の公開CLI固定パイプラインで実行可能です。旧pilotの「tuple accessは一律にMIR未接続」という説明へ戻してはいけません。
+`Parse.token(...).map(pair => pair.0)`は、token wrapperが返すtupleから認識値を取り出します。C004で同期したとおり、V12の選定tuple payload/accessは現在の公開CLI固定パイプラインで実行可能です。旧pilotの「tuple accessは一律にMIR未接続」という説明へ戻してはいけません。
 
 `raw_value`は文字列、整数、`true`、`false`を同じ`string`へ写します。これはchoiceの共通型と文書実行を小さく証明するための教材設計です。完成domain modelなら`StringValue`、`IntValue`、`BoolValue`のような直和型へ写す方が、値の種類を失いません。
 
@@ -1778,7 +1778,7 @@ value := primitive
 | parser構築循環 | 完成前のparser値を自分の定義から参照する | `Parse.recursive`で仮参照を渡す |
 | 左再帰 | 同じ入力位置から自分を先に呼ぶ | 文法変形、または明示対応engine |
 
-`Parse.recursive("value", |self| ...)`は、構築中のruleの仮参照`self`をbuild関数へ一度渡し、そのbuild関数が返した完成parserへ結び付けます。通常の関数呼出しで`value()`の構築中に再び`value()`を呼ぶと、最初のparser値が完成しないまま次の構築を始めます。`recursive`が解くのは、このparser構築循環です。
+`Parse.recursive("value", self => ...)`は、構築中のruleの仮参照`self`をbuild関数へ一度渡し、そのbuild関数が返した完成parserへ結び付けます。通常の関数呼出しで`value()`の構築中に再び`value()`を呼ぶと、最初のparser値が完成しないまま次の構築を始めます。`recursive`が解くのは、このparser構築循環です。
 
 仮参照を完成parserへ結び付ける前に実行するのはprogramming errorです。仕様はこの経路を`parser.recursive.uninitialized`で失敗させます。`recursive`を使えば、あらゆる再帰文法が自動的に安全になるという意味ではありません。
 
@@ -1786,7 +1786,7 @@ value := primitive
 
 ```reml
 fn nested_number() -> Parser<string> {
-  Parse.recursive("nested_number", |self| {
+  Parse.recursive("nested_number", self => {
     number().or(sym("(").skip_l(self).skip_r(sym(")")))
   })
 }
@@ -3780,10 +3780,10 @@ enum Value {
 ```reml
 let bool_value: Parser<Value> =
   Parse.keyword(sc, "true")
-    .map(|_| Value::BoolValue(true))
+    .map(_ => Value::BoolValue(true))
     .or(
       Parse.keyword(sc, "false")
-        .map(|_| Value::BoolValue(false))
+        .map(_ => Value::BoolValue(false))
     )
 ```
 
@@ -3857,7 +3857,7 @@ struct Setting {
 let setting: Parser<Setting> =
   ident()
     .then(Parse.skip_l(sym("="), raw_value()))
-    .map(|parts| Setting {
+    .map(parts => Setting {
       key: parts.0,
       value: parts.1,
     })
@@ -3946,7 +3946,7 @@ fn sym(text: string) -> Parser<()> {
 }
 
 fn ident() -> Parser<string> {
-  Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
+  Parse.token(Parse.identifier(), sc).map(pair => pair.0)
 }
 ```
 

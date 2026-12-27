@@ -26,7 +26,7 @@ fn main() -> int {
     { input: "alpha", expected: "alpha" },
     { input: "beta", expected: "beta" },
   ]
-  let outcome = Test.table_test(cases, |value| value)
+  let outcome = Test.table_test(cases, value => value)
   match outcome with
     | Ok(_) -> 0
     | Err(_) -> 1

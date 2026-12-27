@@ -3,7 +3,7 @@ module Examples.Practical.StdEncode.Schema.BasicOk
 use std.encode.schema as Schema
 
 fn build_schema() -> Schema<Json> =
-  Schema.schema("AuditEnvelope", |_builder| ())
+  Schema.schema("AuditEnvelope", _builder => ())
 
 fn main() -> string {
   let _: (Iter<Json>) -> Result<SchemaRecord<Json>, DataError> = Schema.infer_schema

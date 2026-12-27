@@ -181,7 +181,7 @@ fn std_encode_fourth_slice_uses_exact_schema_build_transform_and_stats_signature
 use std.encode.schema as Schema
 
 fn build<T>(name: string) -> Schema<T> {
-  Schema.schema(name, |_builder| ())
+  Schema.schema(name, _builder => ())
 }
 
 fn project<T>(value: Schema<T>, fields: List<string>) -> Schema<T> {

@@ -6,21 +6,21 @@ let sc = Parse.space()
 fn sym(s: string) -> Parser<()> = Parse.symbol(sc, s)
 
 let int_value: Parser<int> =
-  sym("1").map(|_| 1)
-    .or(sym("2").map(|_| 2))
-    .or(sym("3").map(|_| 3))
-    .or(sym("4").map(|_| 4))
+  sym("1").map(_ => 1)
+    .or(sym("2").map(_ => 2))
+    .or(sym("3").map(_ => 3))
+    .or(sym("4").map(_ => 4))
 
 let expr: Parser<int> =
   Parse.precedence(int_value)
-    .level(|lvl| {
-      lvl.infixl(sym("*").map(|_| (|a, b| a * b)))
+    .level(lvl => {
+      lvl.infixl(sym("*").map(_ => ((a, b) => a * b)))
     })
-    .level(|lvl| {
-      lvl.infixl(sym("+").map(|_| (|a, b| a + b)))
+    .level(lvl => {
+      lvl.infixl(sym("+").map(_ => ((a, b) => a + b)))
     })
-    .level(|lvl| {
-      lvl.infixl(sym("|>").map(|_| (|a, b| a * 100 + b)))
+    .level(lvl => {
+      lvl.infixl(sym("|>").map(_ => ((a, b) => a * 100 + b)))
     })
     .build()
 

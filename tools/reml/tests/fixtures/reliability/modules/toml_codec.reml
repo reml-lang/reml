@@ -1,0 +1,77 @@
+// TOML と自作の型の往復、TOML の値の読み書き、誤りの場所。
+use std.encode.data.{Data, Decode, Encode, from_json, to_json}
+use std.encode.toml as Toml
+
+@derive(Encode, Decode)
+type Level = | Debug | Info
+
+type Server = { host: string, port: int, tags: List<string> }
+type Config = { title: string, ratio: float, level: Level, server: Server, workers: List<Server>, note: Option<string> }
+
+fn show(text: string) = match Toml.parse(text) with
+  | .Ok(data) -> match Toml.stringify(data) with
+    | .Ok(text) -> println(text)
+    | .Err(error) -> println("{error.code} {error.message}")
+  | .Err(error) -> println("{error.code} {error.message}")
+
+fn config(text: string, strict: bool) -> Result<Config, DecodeError> =
+  if strict then Toml.from_toml_strict(text) else Toml.from_toml(text)
+
+fn typed(text: string, strict: bool) = match config(text, strict) with
+  | .Ok(config) -> match Toml.to_toml(config) with
+    | .Ok(text) -> println(text)
+    | .Err(error) -> println(error.message)
+  | .Err(error) -> println("{error.code} {error.message}")
+
+/// 同じ型を、JSON と TOML の両方で往復する。
+fn both(text: string) -> Result<string, DecodeError> {
+  let first = try config(text, false)
+  let second: Config = match to_json(first) with
+    | .Ok(json) -> try from_json(json)
+    | .Err(_) -> first
+  match (Toml.to_toml(first), Toml.to_toml(second)) with
+  | (.Ok(left), .Ok(right)) -> Ok("json == toml: {left == right}")
+  | _ -> Ok("cannot write")
+}
+
+fn main() {
+  let text = """
+# 設定
+title = "例"
+ratio = 1
+level = "Info"
+
+[server]
+host = 'a\\b'
+port = 8_080
+tags = ["x", "y",]
+
+[[workers]]
+host = "w1"
+port = 1
+tags = []
+[[workers]]
+host = "w2"
+port = 2
+tags = ["z"]
+"""
+  let _ = typed(text, true)
+  let _ = println(match both(text) with | .Ok(line) -> line | .Err(error) -> error.message)
+  let _ = typed("extra = 1\n" + text, false)
+  let _ = typed("extra = 1\n" + text, true)
+  let _ = typed("title = 3", false)
+  let _ = show("a.b.c = 1\na.d = 1979-05-27 07:32:00z\ne = [1.5, inf, -nan, 0xff, 0b11]\nf = {{ x = 1, y.z = '' }}\n\"k k\" = \"\\u00e9\\t\"")
+  let _ = show("d = [1979-05-27, 07:32:00.5, 1979-05-27T07:32:00-07:00]")
+  let _ = show("low = -9223372036854775808\nhigh = 9223372036854775807")
+  let _ = show("over = 9223372036854775808")
+  let _ = show("a = 1\n\n a = 2")
+  let _ = show("[a]\n[a]")
+  let _ = show("a = 1979-02-29")
+  let _ = show("あ = 1")
+  let _ = show("a = 01")
+  let _ = show("a = {{ b = 1 }}\n[a.c]")
+  let list: List<Option<int>> = [Some(1), None]
+  match Toml.to_toml({ list: list }) with
+  | .Ok(text) -> println(text)
+  | .Err(error) -> println("{error.code} {error.message}")
+}

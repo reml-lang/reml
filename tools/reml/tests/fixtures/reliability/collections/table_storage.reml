@@ -37,7 +37,7 @@ fn collection() -> bool {
       let table = collected.value
       let snapshot = Work.iter(table)
       put(table, 2, 0)
-      Iter.fold(snapshot, 0, |sum, pair| sum + pair.1) == 49 && lookup(table, 2) == 0
+      Iter.fold(snapshot, 0, (sum, pair) => sum + pair.1) == 49 && lookup(table, 2) == 0
     }
     | Err(_) -> false
 }

@@ -5,7 +5,7 @@ use std.path as Path
 use std.system.config as Config
 
 fn main() -> int !{io, io_blocking, config, write} {
-  let schema: Schema<int> = Schema.schema("Missing", |_builder| ())
+  let schema: Schema<int> = Schema.schema("Missing", _builder => ())
   match Config.load(Path.from_string("missing-config-file.yaml"), schema) with
   | Ok(_) -> 1
   | Err(error) -> {

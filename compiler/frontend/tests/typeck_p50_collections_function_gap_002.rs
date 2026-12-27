@@ -25,7 +25,7 @@ fn slice(xs: List<int>, range: Range<int>) -> Result<List<int>, BoundsError> { L
 fn to_iter(xs: List<int>) -> Iter<int> { List.to_iter(xs) }
 fn keys(xs: Map<int, string>) -> Iter<int> { Map.keys(xs) }
 fn merge(left: Map<int, string>, right: Map<int, string>) -> Map<int, string> {
-  Map.merge(left, right, |base, delta| base)
+  Map.merge(left, right, (base, delta) => base)
 }
 fn remove_key(xs: Map<int, string>) -> (Option<string>, Map<int, string>) { Map.remove(xs, 1) }
 fn values(xs: Map<int, string>) -> Iter<string> { Map.values(xs) }
@@ -48,7 +48,7 @@ fn bad(xs: Map<int, string>) -> List<int> { Map.keys(xs) }
         r#"
 use std.collections.map as Map
 fn bad(left: Map<int, string>, right: Map<int, string>) -> Map<int, string> {
-  Map.merge(left, right, |key, base, delta| base)
+  Map.merge(left, right, (key, base, delta) => base)
 }
 "#,
     ] {

@@ -69,8 +69,8 @@ fn record_update_uses_dot_brace_and_rejects_legacy_forms() {
         ("fn f() = p\n  .{ x: 1 }", true),
         ("fn f() = { let q = p.{ x: 1 }; q }", true),
         ("fn f() = (try get()).{ x: 1 }", true),
-        ("fn f() = run() <| |x| { x }", true),
-        ("fn f() = run() <| || { 1 }", true),
+        ("fn f() = run() <| x => { x }", true),
+        ("fn f() = run() <| () => { 1 }", true),
         ("fn f() = p.{}", false),
         ("fn f() = { ..p, x: 1 }", false),
         ("fn f() = { ..p }", false),
@@ -113,12 +113,14 @@ fn state_writes_are_spelled_write_and_mut_is_not_a_modifier() {
 #[test]
 fn typed_bar_lambdas_and_omitted_delimiters_are_rejected() {
     for (source, accepted) in [
-        ("fn f() = |x, y| x + y", true),
-        ("fn f() = || { 1 }", true),
+        ("fn f() = (x, y) => x + y", true),
+        ("fn f() = () => { 1 }", true),
         ("fn f() = fn(x: int) -> int = x", true),
         ("fn f(x) = match x with | a -> a", true),
         ("fn f(xs) = for x in xs do g(x)", true),
         ("fn f<T>() -> T where T: Show !{io} = g()", true),
+        ("fn f() = |x| x", false),
+        ("fn f() = || 1", false),
         ("fn f() = |x: int| x", false),
         ("fn f() = |x| -> int x", false),
         ("fn f() = || -> int 1", false),

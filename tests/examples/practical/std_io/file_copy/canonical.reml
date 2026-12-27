@@ -13,12 +13,12 @@ fn sandbox_destination(dst: PathBuf, root: PathBuf) -> Result<PathBuf, PathSecur
 }
 
 fn resolve_path_buf(raw: string) -> PathBuf {
-  Result.match(Path.path(raw), |value| value, |_e| resolve_path_buf(raw))
+  Result.match(Path.path(raw), value => value, _e => resolve_path_buf(raw))
 }
 
 fn copy_into_sandbox(src: Path, dst: Path) -> Result<CopyReport, IoError> !{io, io_blocking} {
-  let bytes = try IO.with_reader(src, |reader| {
-    IO.with_writer(dst, |writer| {
+  let bytes = try IO.with_reader(src, reader => {
+    IO.with_writer(dst, writer => {
       IO.stream.copy(reader, writer)
     })
   })

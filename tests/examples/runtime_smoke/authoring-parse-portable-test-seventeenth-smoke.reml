@@ -20,7 +20,7 @@ fn verify_stream() -> Result<int, StreamAccessError> {
     config,
   ).value with | Some("x") -> true | _ -> false
   let spaces_ascii = Parse.run_partial(
-    Parse.map(Parse.then(Parse.spaces0(), Parse.position()), |(_, position)| position.start.byte == 0),
+    Parse.map(Parse.then(Parse.spaces0(), Parse.position()), (_, position) => position.start.byte == 0),
     "\u{3000}",
     ascii_config,
   )
@@ -43,7 +43,7 @@ fn verify_stream() -> Result<int, StreamAccessError> {
     empty.end.line == 1 &&
     empty.end.column == 1
   let spanned_ok = match Parse.run(
-    Parse.map(Parse.spanned(Parse.string("ab")), |(value, captured)|
+    Parse.map(Parse.spanned(Parse.string("ab")), (value, captured) =>
       value == "ab" && captured.start.byte == 0 && captured.end.byte == 2
     ),
     "ab",

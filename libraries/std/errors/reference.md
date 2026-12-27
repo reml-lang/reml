@@ -219,14 +219,14 @@ fn lookup_user(
   make_not_found: fn(string, string) -> Diagnostic,
 ) -> Result<User, Diagnostic> =
   MapOps.get(users, name)
-    |> Option.ok_or(|| make_not_found("user", name))
+    |> Option.ok_or(() => make_not_found("user", name))
 
 fn ensure_ascii(
   text: string,
   is_ascii: fn(string) -> bool,
   make_invalid_value: fn(string) -> Diagnostic,
 ) -> Result<string, Diagnostic> = {
-  try Errors.ensure(is_ascii(text), || make_invalid_value(text))
+  try Errors.ensure(is_ascii(text), () => make_invalid_value(text))
   Ok(text)
 }
 ```
@@ -558,7 +558,7 @@ fn load<E>(
   to_diagnostic: fn(E) -> Diagnostic,
 ) -> Result<string, Diagnostic> =
   read_text(path)
-    |> Result.tap_err(|e| record_failure("io.read.failed", e))
+    |> Result.tap_err(e => record_failure("io.read.failed", e))
     |> Result.map_err(to_diagnostic)
 ```
 

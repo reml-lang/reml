@@ -8,7 +8,7 @@ let parser =
   Lex.Parse.forbid_bidi_controls()
     |> then_with(Lex.identifier())
     |> then_with(eof())
-    |> map_with(|_| ())
+    |> map_with(_ => ())
     |> rule_with("root")
 
 fn main() -> bool {

@@ -55,6 +55,7 @@ pub(super) fn complete_constructor_record(
             default.clone()
         };
         fields.push(RecordField {
+            quoted: false,
             key: Ident {
                 name: field.label.name.clone(),
                 span,

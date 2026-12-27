@@ -24,7 +24,7 @@ fn command() -> CliCommand<Action> {
   let input = Cli.positional("input", "input file", decode_text)
   let output = Cli.positional("output", "output file", decode_text)
   let strict = Cli.flag("strict", "strict mode")
-  let parse = Cli.command("parse", "parse input", Cli.map(input, |path| Action.Parse(path)))
+  let parse = Cli.command("parse", "parse input", Cli.map(input, path => Action.Parse(path)))
   let validate = Cli.command("validate", "validate input", Cli.map(Cli.zip(strict, input), validate_action))
   let format = Cli.command("format", "format input", Cli.map(Cli.zip(input, output), format_action))
   let commands = List.push_back(List.push_back(List.singleton(parse), validate), format)

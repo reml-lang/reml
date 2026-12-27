@@ -40,12 +40,12 @@ fn selection_and_radix_padding_require_the_documented_types() {
     for (name, source, expected) in [
         (
             "non_integer_key",
-            "fn select(buffer: &int[*]) -> Option<int> = Buffer.max_by_key(buffer, |n| n > 0)",
+            "fn select(buffer: &int[*]) -> Option<int> = Buffer.max_by_key(buffer, n => n > 0)",
             "typeclass.obligation.missing",
         ),
         (
             "non_copy_element",
-            "fn select(buffer: &Option<int>[*]) -> Option<Option<int>> = Buffer.max_by_key(buffer, |_| 0)",
+            "fn select(buffer: &Option<int>[*]) -> Option<Option<int>> = Buffer.max_by_key(buffer, _ => 0)",
             "typeclass.obligation.missing",
         ),
         (

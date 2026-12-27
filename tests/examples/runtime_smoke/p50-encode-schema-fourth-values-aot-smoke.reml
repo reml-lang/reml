@@ -39,7 +39,7 @@ fn compile_stats(
 }
 
 fn main() -> int {
-  let source: Schema<int> = Schema.schema("Source", |_builder| ())
+  let source: Schema<int> = Schema.schema("Source", _builder => ())
   let fields = List.push_back(List.empty(), "value")
   let projected = Schema.project_schema(source, fields)
   let schemas = List.push_back(List.empty(), projected)

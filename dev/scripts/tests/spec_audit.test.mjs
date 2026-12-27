@@ -94,5 +94,6 @@ test("ラムダの廃止済み構文だけを診断コードとして認める",
   const schema = JSON.parse(fs.readFileSync(file, "utf8"));
   const matcher = new RegExp(schema.$defs.alias.properties.diagnosticCode.pattern);
   assert.equal(matcher.test("language.lambda.arrow_retired"), true);
+  assert.equal(matcher.test("language.lambda.bar_retired"), true);
   assert.equal(matcher.test("language.lambda.other"), false);
 });

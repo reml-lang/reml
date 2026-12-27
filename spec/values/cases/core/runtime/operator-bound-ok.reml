@@ -42,7 +42,7 @@ fn total<T>(values: List<T>, zero: T) -> T where T: Add {
 
 // 関数の中のクロージャも、関数の制約を使う。
 fn folded<T>(values: List<T>, zero: T) -> T where T: Add =
-  Iter.fold(List.iter(values), zero, |left, right| left + right)
+  Iter.fold(List.iter(values), zero, (left, right) => left + right)
 
 // 名前の違う型パラメータの制約を区別する。
 fn both<T, U>(a: T, b: U) -> (T, U) where T: Add, U: Add = (a + a, b + b)
@@ -63,7 +63,7 @@ fn main() -> int {
   let _ = println("{twice(21)} {twice(a)} {twice(v).y}")
   let numbers: Pair<int> = { first: 1, second: 2 }
   let vectors: Pair<Vec2> = { first: v, second: v }
-  let _ = println("{joined(numbers)} {joined(vectors).x} {made(|n| n * 10)}")
+  let _ = println("{joined(numbers)} {joined(vectors).x} {made(n => n * 10)}")
   let _ = println("{total([1, 2, 3], 0)} {total([a, b], a)} {total([v, v], v).y}")
   let _ = println("{folded([1, 2, 3], 0)} {folded([a, b], a)} {folded([v, v], v).y}")
   let (number, text) = both(4, a)
@@ -72,7 +72,7 @@ fn main() -> int {
   let _ = println("{apply(sum, 1, 2)} {apply(sum, a, b)} {named(3, 4)} {named(b, a)}")
 
   // 注釈のない引数の型は、使った場所の型に決まる。
-  let add = |left, right| left + right
+  let add = (left, right) => left + right
   let _ = println("{add(v, v).x}")
   0
 }

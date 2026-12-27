@@ -9,7 +9,7 @@ fn dot([a0, a1]: int[2], [b0, b1]: int[2]) -> int = a0 * b0 + a1 * b1
 fn multiply(a: Matrix, [[b00, b01], [b10, b11]]: Matrix) -> Matrix {
   let col0 = [b00, b10]
   let col1 = [b01, b11]
-  Array.map(a, |row| [dot(row, col0), dot(row, col1)])
+  Array.map(a, row => [dot(row, col0), dot(row, col1)])
 }
 
 fn matrix_power(base: Matrix, exponent: int) -> Matrix {

@@ -1,0 +1,35 @@
+use std.encode.json as Json
+type Size = { w: int, h: int }
+fn show(value: Json) { let _ = println(Json.stringify(Some(value))) }
+fn make(name: string, tags: List<string>, size: Size) -> Json = {
+  name, tags, size,
+  "content-type": "text/plain", "{{x}}": 1.5,
+  ok: true, neg: -2.5, extra: Json.null(),
+  items: [for i in [1, 2, 3] -> { id: i }],
+  mixed: ["a", 1, false, [], {}, [for t in tags -> t]],
+  nested: { a: { b: [1, 2] } },
+  sizes: [size, size],
+}
+fn wrap() -> Result<Json, string> = Ok({ a: 1 })
+fn pick(c: bool) -> Json = if c { { a: 1 } } else { [1, 2] }
+fn first(v: Option<int>) -> int = match v with | .Some(n) -> n | .None -> -1
+fn main() {
+  show(make("x", ["p", "q"], { w: 1, h: 2 }))
+  show({ a: 1 })
+  show([1, "b"])
+  show([])
+  show(pick(true)); show(pick(false))
+  match wrap() with | .Ok(v) -> show(v) | .Err(_) -> ()
+  let m: Map<string, int> = { "a-b": 1, c: 2 }
+  let k = "a-b"
+  let _ = println("{first(m.get(k))} {m.len()}")
+  let e: Map<string, float> = {}
+  let _ = println("{e.len()}")
+  let deep: Map<string, List<int>> = { xs: [1, 2], ys: [] }
+  let x = "xs"
+  let _ = println("{first(deep.get(x) |> Option.map(v => 7))}")
+  let empty: Json = {}
+  show(empty)
+  let xs: List<Json> = [{ a: 1 }, ["b"]]
+  show(Json.array(xs))
+}

@@ -10,7 +10,7 @@
   }
 )
 fn register_audit_bridge(registry: CapabilityRegistry) {
-  registry.register("system.audit_bridge", |ctx| {
+  registry.register("system.audit_bridge", ctx => {
     ctx.audit.log("bridge.stage", ctx.stage);
     ctx.io.attach_path("/var/log/reml/audit.jsonl");
     ctx

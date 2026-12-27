@@ -47,7 +47,7 @@ fn swap<T, U>(pair: (T, U)) -> (U, T) = (pair.1, pair.0)
 **関数型が束縛する型パラメータ。** `fn<T>(T) -> T` は、呼び出すたびに型パラメータを新しく具体化できる関数の型です。宣言の `fn make<T>` に付けた `T` は `make` の呼び出しで決まり、戻り値型の `fn<U>` に付けた `U` は戻り値を呼ぶたびに決まります。
 
 ```reml
-fn make<T>(base: T) -> fn<U>(U) -> (T, U) = |value| (base, value)
+fn make<T>(base: T) -> fn<U>(U) -> (T, U) = value => (base, value)
 
 fn main() -> i64 {
   let pair = make(40)
@@ -158,9 +158,9 @@ fn main() -> i64 {
 
 一般化する変数は、単一化による置換を反映した型と環境で判断する。外側の関数の引数などに結び付く変数を、内側の束縛だけで独立に量化してはならない。
 
-算術演算子の被演算子になった変数も量化しない。演算は型ごとに違うため、`let add = |a, b| a + b` の引数の型は、`add` を使う場所の型で一つに決まる。関数やモジュールの束縛を調べ終えても決まらなければ `type.mismatch` になるので、`fn(a: int, b) = a + b` のように引数の型を書く。複数の型で使うときは、[制約を付けた関数](traits.md#generic_operators)として宣言する。 [適合例](cases/core/runtime/operator-operand-undecided-error.reml)
+算術演算子の被演算子になった変数も量化しない。演算は型ごとに違うため、`let add = (a, b) => a + b` の引数の型は、`add` を使う場所の型で一つに決まる。関数やモジュールの束縛を調べ終えても決まらなければ `type.mismatch` になるので、`fn(a: int, b) = a + b` のように引数の型を書く。複数の型で使うときは、[制約を付けた関数](traits.md#generic_operators)として宣言する。 [適合例](cases/core/runtime/operator-operand-undecided-error.reml)
 
-`let` でタプルやレコードを分解した場合は、元の値の型スキームが量化した変数のうち、各要素の型や制約に現れるものをそれぞれの束縛へ引き継ぐ。たとえば `let (id, _) = (|value| value, 0)` の `id` は、同じ束縛のまま `id(40)` と `id(true)` の両方で使える。レコードから恒等関数を取り出した場合にも同じ規則を使う。共有参照の要素型に結び付いた変数は、分解した後も同じ型を共有する。
+`let` でタプルやレコードを分解した場合は、元の値の型スキームが量化した変数のうち、各要素の型や制約に現れるものをそれぞれの束縛へ引き継ぐ。たとえば `let (id, _) = (value => value, 0)` の `id` は、同じ束縛のまま `id(40)` と `id(true)` の両方で使える。レコードから恒等関数を取り出した場合にも同じ規則を使う。共有参照の要素型に結び付いた変数は、分解した後も同じ型を共有する。
 
 また、`occurs check` が拒否するのは、例えば推論変数 `α` を `α -> β` と等しくするような循環である。名前を持つ再帰的なデータ型の宣言とは区別する。
 
@@ -170,7 +170,7 @@ fn main() -> i64 {
 
 ```reml
 fn main() -> int {
-  let id = |value| value
+  let id = value => value
   let number = id(40)
   let flag = id(true)
   if flag then number + 2 else 0
@@ -218,7 +218,7 @@ fn main() -> int {
 次の `id` は `make_id()` を一度評価して得た関数である。`id(40)` と `id(true)` では、それぞれの呼び出しに必要な型を推論する。 [実行例](../../tests/conformance/documents/spec/1-2-types-Inference/function_factory_generalization.reml)
 
 ```reml
-fn make_id<T>() -> fn(T) -> T = |value| value
+fn make_id<T>() -> fn(T) -> T = value => value
 
 fn main() -> int {
   let id = make_id()
@@ -231,7 +231,7 @@ fn main() -> int {
 
 純粋なコンストラクタ、呼出し結果、注釈、効果集計をどう対応させるかは実行台帳のF77で追跡する。
 
-局所束縛では、例えば `var count = 0` は単相であるため受理される一方、注釈なしの多相候補 `var id = |value| value` は `language.inference.value_restriction` で拒否される。
+局所束縛では、例えば `var count = 0` は単相であるため受理される一方、注釈なしの多相候補 `var id = value => value` は `language.inference.value_restriction` で拒否される。
 
 仕様上の効果連携用キー `effects.contract.value_restriction` と、現行のこの診断は分けて読む。
 

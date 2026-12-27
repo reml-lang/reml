@@ -15,7 +15,7 @@ fn no_text(result: ParseResult<string>) -> bool {
 }
 
 fn owned_take() -> ParseResultWithRest<string> {
-  let parser = Parse.take_while(|c| c == 'あ' || c == 'い')
+  let parser = Parse.take_while(c => c == 'あ' || c == 'い')
   Parse.run_partial(parser, "あい!", Parse.run_config.default())
 }
 
@@ -23,12 +23,12 @@ fn main() -> int {
   let config = Parse.run_config.default()
 
   let take_unicode = has_text(
-    Parse.run_partial(Parse.take_while(|c| c == 'あ' || c == 'い'), "あいA", config).result.value,
+    Parse.run_partial(Parse.take_while(c => c == 'あ' || c == 'い'), "あいA", config).result.value,
     "あい",
   )
-  let take_zero = has_text(Parse.run_partial(Parse.take_while(|c| c == 'あ'), "A", config).result.value, "")
-  let take_one = has_text(Parse.run_partial(Parse.take_while1(|c| c == 'あ'), "ああA", config).result.value, "ああ")
-  let take_one_missing = no_text(Parse.run(Parse.take_while1(|c| c == 'あ'), "A", config))
+  let take_zero = has_text(Parse.run_partial(Parse.take_while(c => c == 'あ'), "A", config).result.value, "")
+  let take_one = has_text(Parse.run_partial(Parse.take_while1(c => c == 'あ'), "ああA", config).result.value, "ああ")
+  let take_one_missing = no_text(Parse.run(Parse.take_while1(c => c == 'あ'), "A", config))
 
   let terminated_ok = has_text(
     Parse.run_partial(Parse.terminated(Parse.string("値"), Parse.string(";")), "値;tail", config).result.value,
@@ -82,7 +82,7 @@ fn main() -> int {
     | Err(_) -> false
 
   let stream = Parse.stream.run_stream_v2(
-    Parse.take_while(|c| c == 'あ' || c == 'い'),
+    Parse.take_while(c => c == 'あ' || c == 'い'),
     Parse.stream.feeder("あいA", true),
     Parse.stream.config_v2(1024, 1024, 64, 4096, false),
   )

@@ -13,7 +13,7 @@ let term = sym("n")
 let op_add =
   Parse.map(
     sym("+"),
-    |_| (|_, _| ())
+    _ => ((_, _) => ())
   )
 
 let expr =

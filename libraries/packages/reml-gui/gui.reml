@@ -129,7 +129,7 @@ fn paint<M>(canvas: &write Canvas, items: View<M>) -> Result<(), GuiError> {
 pub fn present<M>(win: &Window, items: View<M>) -> Result<(), GuiError> {
   for item in items.nodes {
     if item.node.kind >= 8 {
-      return Low.with_frame(win) <| |canvas| { paint(canvas, items) }
+      return Low.with_frame(win) <| canvas => { paint(canvas, items) }
     }
   }
   Low.tree(win, controls(items))
@@ -188,7 +188,7 @@ pub fn start<Model, Msg>(title: string, size: (int, int), initial: Model,
 pub fn run<Model, Msg>(title: string, size: (int, int), initial: Model,
     update: (Model, Msg) -> Model, view: (Model) -> View<Msg>,
     identifier: string = "dev.reml.gui", renderer: GuiRenderer = GuiRenderer.Auto,
-    can_close: (Model) -> bool = |model| true) -> int =
+    can_close: (Model) -> bool = model => true) -> int =
   match start(title, size, initial, update, view, identifier, renderer, can_close) with
   | Ok(_) -> 0
   | Err(e) -> {

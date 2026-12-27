@@ -3,9 +3,9 @@ use std.encode.schema as Schema
 
 fn required_is(patch: Patch<Json>, initial: bool, expected: bool) -> bool {
   let original: Schema<Json> = if initial then
-    Schema.schema("Envelope#field=trace_id:int:required", |_builder| ())
+    Schema.schema("Envelope#field=trace_id:int:required", _builder => ())
   else
-    Schema.schema("Envelope#field=trace_id:int:optional", |_builder| ())
+    Schema.schema("Envelope#field=trace_id:int:optional", _builder => ())
   let diff = Schema.diff(original, Schema.apply_patch(original, patch))
   match List.head(diff.modified) with
     | Some(change) -> change.previous.required == initial && change.current.required == expected
@@ -38,7 +38,7 @@ fn field_type_conflict() -> bool {
 }
 
 fn independent_attributes(optional: Patch<Json>) -> bool {
-  let original: Schema<Json> = Schema.schema("Envelope#field=trace_id:int:required:desc=Old", |_builder| ())
+  let original: Schema<Json> = Schema.schema("Envelope#field=trace_id:int:required:desc=Old", _builder => ())
   let annotation: Patch<Json> = Schema.set_description("trace_id", Some("New"))
   match Schema.merge_patches(optional, annotation) with
     | Ok(merged) -> {
@@ -64,7 +64,7 @@ fn same_effect(ordered: Patch<Json>, optional: Patch<Json>) -> bool {
 }
 
 fn distinct_fields(optional: Patch<Json>) -> bool {
-  let original: Schema<Json> = Schema.schema("Envelope#field=trace_id:int,field=span_id:int", |_builder| ())
+  let original: Schema<Json> = Schema.schema("Envelope#field=trace_id:int,field=span_id:int", _builder => ())
   let span = Schema.set_required("span_id", false)
   match Schema.merge_patches(span, optional) with
     | Ok(merged) -> {

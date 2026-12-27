@@ -14,7 +14,7 @@ fn sym(text: string) -> Parse.Parser<()> {
 
 fn integer() -> Parse.Parser<int> {
   Lex.lexeme(sc, Lex.int(10))
-    .and_then(|digits|
+    .and_then(digits =>
       match Parse.parse_i64(digits, 10) with
       | Ok(v) -> Parse.ok(v)
       | Err(_) -> Parse.fail("整数として解釈できません")
@@ -32,8 +32,8 @@ type ExprLevel = {
 
 let expr_levels: List<ExprLevel> = [
   { prefix: [
-      sym("+").map(|_| (|x| x)),
-      sym("-").map(|_| (|x| 0 - x)),
+      sym("+").map(_ => (x => x)),
+      sym("-").map(_ => (x => 0 - x)),
     ],
     infixl: [],
     infixr: [],
@@ -44,8 +44,8 @@ let expr_levels: List<ExprLevel> = [
   { prefix: [],
     postfix: [],
     infixl: [
-      sym("*").map(|_| (fn(a: int, b: int) = a * b)),
-      sym("/").map(|_| (fn(a: int, b: int) = a / b)),
+      sym("*").map(_ => (fn(a: int, b: int) = a * b)),
+      sym("/").map(_ => (fn(a: int, b: int) = a / b)),
     ],
     infixr: [],
     infixn: [],
@@ -54,8 +54,8 @@ let expr_levels: List<ExprLevel> = [
   { prefix: [],
     postfix: [],
     infixl: [
-      sym("+").map(|_| (fn(a: int, b: int) = a + b)),
-      sym("-").map(|_| (fn(a: int, b: int) = a - b)),
+      sym("+").map(_ => (fn(a: int, b: int) = a + b)),
+      sym("-").map(_ => (fn(a: int, b: int) = a - b)),
     ],
     infixr: [],
     infixn: [],
@@ -70,7 +70,7 @@ let expr_levels: List<ExprLevel> = [
       {
         head: sym("?"),
         mid: sym(":"),
-        build: (|c, t, f| if c == 0 then f else t),
+        build: ((c, t, f) => if c == 0 then f else t),
       }
     ],
   },

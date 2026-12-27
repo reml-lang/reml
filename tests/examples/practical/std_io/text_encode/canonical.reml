@@ -9,9 +9,9 @@ fn create_writer(path: string) -> Result<Writer, IoError> !{io, io_blocking, wri
 }
 
 fn encode_text(path: string) -> Result<int, string> !{io, io_blocking, write} {
-  let writer: Writer = try Errors.map_error(create_writer(path), |failure| failure.message)
+  let writer: Writer = try Errors.map_error(create_writer(path), failure => failure.message)
   let options: TextEncodeOptions = IO.encode_options_default()
-  Errors.map_error(IO.encode_stream(writer, "Reml", options), |failure| failure.message)
+  Errors.map_error(IO.encode_stream(writer, "Reml", options), failure => failure.message)
 }
 
 fn main() -> int !{io, io_blocking, write} {

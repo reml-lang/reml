@@ -10,8 +10,8 @@ fn main() -> int {
     |> List.push_back(3)
     |> List.push_back(4)
   let total = List.iter(values)
-    |> Iter.map(|value| if value <= 2 then value * 10 else 1 / 0)
+    |> Iter.map(value => if value <= 2 then value * 10 else 1 / 0)
     |> Iter.take(2)
-    |> Iter.fold(0, |acc, value| acc + value)
+    |> Iter.fold(0, (acc, value) => acc + value)
   if total == 30 then 0 else 1
 }

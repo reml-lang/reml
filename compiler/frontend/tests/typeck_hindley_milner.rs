@@ -91,7 +91,7 @@ fn canonical_nested_match_list_helper_source() -> String {
         "  | Option.None -> acc",
         "}",
         "fn collect_validation_errors(expected_map: Map<string, string>, entries: List<Entry>) -> List<Diagnostic> {",
-        "  List.fold(entries, List.empty(), |acc, entry| {",
+        "  List.fold(entries, List.empty(), (acc, entry) => {",
         "    collect_validation_error(expected_map, acc, entry)",
         "  })",
         "}",
@@ -464,7 +464,7 @@ fn fully_qualified_interop_resource_opaque_type_resolves_to_contract_identity() 
     let report = typecheck_source(
         "use std.interop.resource as resource\n\
 fn exercise(owned: std.interop.resource.OwnedHandle<int>) -> int !{ffi} =\n\
-  match resource.borrow(owned, |_borrowed| Ok(0)) with\n\
+  match resource.borrow(owned, _borrowed => Ok(0)) with\n\
   | Err(_) -> 1\n\
   | Ok(value) -> value",
     );
@@ -743,7 +743,7 @@ fn list_fold_callback_returning_map_via_match_is_typechecked() {
         "use std.collections.list as List\n\
 use std.collections.map as Map\n\
 fn build(env: Map<string, int>, pairs: List<(string, int)>) -> Map<string, int> {\n\
-  List.fold(pairs, env, |acc, pair| {\n\
+  List.fold(pairs, env, (acc, pair) => {\n\
     match pair with\n\
     | (param, value) -> Map.insert(acc, param, value)\n\
   })\n\
@@ -765,7 +765,7 @@ fn list_any_callback_is_typechecked() {
     let report = typecheck_source(
         "use std.collections.list as List\n\
 fn has_large(xs: List<int>, threshold: int) -> bool {\n\
-  List.any(xs, |x| x > threshold)\n\
+  List.any(xs, x => x > threshold)\n\
 }",
     );
     assert!(
@@ -967,7 +967,7 @@ fn collect_validation_error(expected_signatures: Map<string, Signature>, acc: Li
   | Err(diagnostic) -> List.push_back(acc, diagnostic)\n\
 }\n\
 fn collect_validation_errors(expected_signatures: Map<string, Signature>, entries: List<Entry>) -> List<Diagnostic> {\n\
-  List.fold(entries, List.empty(), |acc, entry| {\n\
+  List.fold(entries, List.empty(), (acc, entry) => {\n\
     collect_validation_error(expected_signatures, acc, entry)\n\
   })\n\
 }",

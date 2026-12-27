@@ -127,7 +127,7 @@ fn drive<M, A>(win: &Window, events: &EventStream<GuiEvent>, initial: M,
     if frame.pending { saved = remember(frame.poll, shown, saved) }
     if frame.draw {
       let current = model
-      try Low.with_frame(win) <| |canvas| { draw(canvas, current) }
+      try Low.with_frame(win) <| canvas => { draw(canvas, current) }
       shown = Some(current)
     }
   }
@@ -153,7 +153,7 @@ pub fn run<M, A>(title: string, size: (int, int), initial: M,
     bindings: List<Binding<A>>, update: (M, Input<A>, Display<M>) -> M,
     draw: (&write Canvas, M) -> Result<(), GuiError>, tick_rate: int = 60,
     renderer: GuiRenderer = GuiRenderer.Auto, identifier: string = "dev.reml.game",
-    paused: (M) -> bool = |m| false, on_resume: (M) -> M = |m| m) -> int {
+    paused: (M) -> bool = m => false, on_resume: (M) -> M = m => m) -> int {
   let (width, height) = size
   let config: ApplicationOptions = { identifier, display_name: title, background: false }
   let options: WindowOptions = { title, width, height, visible: true }

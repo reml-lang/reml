@@ -125,7 +125,7 @@ fn arithmetic_and_ordering_reject_types_without_the_operator() {
 
     // The operand types of this lambda are known only after its body is inferred.
     let report = typecheck(&format!(
-        "{declarations}fn main(v: V, w: V) -> () {{\n  let _ = (|a, b| a + b)(v, w)\n  ()\n}}\n"
+        "{declarations}fn main(v: V, w: V) -> () {{\n  let _ = ((a, b) => a + b)(v, w)\n  ()\n}}\n"
     ));
     assert_eq!(
         violation_codes(&report),
@@ -200,13 +200,13 @@ fn user_operators_report_what_is_missing() {
         ),
         ("-w", "type.mismatch", "`-` は `W`", "`impl Neg for W`"),
         (
-            "(|k| v * k)",
+            "(k => v * k)",
             "typeclass.impl.ambiguous",
             "型注釈",
             "`V * float`",
         ),
         (
-            "(|a, b| a * b)(v, v)",
+            "((a, b) => a * b)(v, v)",
             "type.mismatch",
             "決まっていません",
             "型注釈",
@@ -332,9 +332,9 @@ fn generic_operators_need_a_bound() {
             "where T: Add`",
         ),
         ("fn f(a, b) = a + b", "型が決まりません", "型注釈"),
-        ("let f = |a, b| a + b", "型が決まりません", "型注釈"),
+        ("let f = (a, b) => a + b", "型が決まりません", "型注釈"),
         (
-            "fn f() -> () { let g = |a, b| a + b }",
+            "fn f() -> () { let g = (a, b) => a + b }",
             "型が決まりません",
             "型注釈",
         ),
@@ -370,12 +370,12 @@ fn operator_bounds_keep_the_operand_type() {
         ("scale(v, 2.0)", "V"),
         ("v * 2", "V"),
         (
-            "{ let f = |a, b| a * b; let _ = f(1.5, 2.0); f(1, 2) }",
+            "{ let f = (a, b) => a * b; let _ = f(1.5, 2.0); f(1, 2) }",
             "float",
         ),
         ("scale(1.5, 2.0)", "float"),
         ("flip(v)", "V"),
-        ("{ let f = |a, b| a * b; f(1.5, 2.0) }", "float"),
+        ("{ let f = (a, b) => a * b; f(1.5, 2.0) }", "float"),
     ] {
         let report = typecheck(&format!(
             "{functions}fn main(v: V) -> () {{\n  let _: {ty} = {expression}\n  ()\n}}\n"
@@ -391,7 +391,7 @@ fn operator_bounds_keep_the_operand_type() {
         ("scale(1, 2.0)", "typeclass.obligation.missing"),
         // A closure without annotations has one operand type.
         (
-            "{ let f = |a, b| a * b; let _ = f(1.5, 2.0); let n = 1; f(n, n) }",
+            "{ let f = (a, b) => a * b; let _ = f(1.5, 2.0); let n = 1; f(n, n) }",
             "type.mismatch",
         ),
     ] {

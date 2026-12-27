@@ -5,19 +5,19 @@ let sc = Parse.space()
 fn sym(s: string) -> Parser<()> = Parse.symbol(sc, s)
 
 let int_value: Parser<int> =
-  sym("0").map(|_| 0)
-    .or(sym("1").map(|_| 1))
-    .or(sym("2").map(|_| 2))
-    .or(sym("3").map(|_| 3))
-    .or(sym("4").map(|_| 4))
+  sym("0").map(_ => 0)
+    .or(sym("1").map(_ => 1))
+    .or(sym("2").map(_ => 2))
+    .or(sym("3").map(_ => 3))
+    .or(sym("4").map(_ => 4))
 
 let expr: Parser<int> =
   Parse.precedence(int_value)
-    .level(|lvl| {
+    .level(lvl => {
       lvl.ternary({
         head: sym("?"),
         mid: sym(":"),
-        build: |cond, t, f| t,
+        build: (cond, t, f) => t,
       })
     })
     .build()

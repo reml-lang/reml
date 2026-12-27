@@ -1,0 +1,18 @@
+// 1引数の関数が期待される場所では、`(a, b) => 式` がタプル1個を分解する。
+use std.collections.iter as Iter
+use std.collections.list as List
+
+type Pair = fn((int, int)) -> int
+
+fn make(base: int) -> Pair = (a: int, b: int) -> int => a * b + base
+
+fn main() -> int {
+  let items = List.empty() |> List.push_back(("a", (1, 2))) |> List.push_back(("b", (3, 4)))
+  let lines = List.iter(items)
+    |> Iter.map((name: string, (x, y)) => "{name}{x + y}")
+    |> Iter.fold("", (all, line) => all + line)
+  let total = List.iter(items) |> Iter.fold(0, (sum, (_, (x, y))) => sum + x * y)
+  let f = make(100)
+  let _ = println("{lines} {total} {f((5, 6))}")
+  0
+}

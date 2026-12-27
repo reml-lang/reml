@@ -32,15 +32,15 @@ fn sc() -> Parser<()> = Parse.whitespace() |> Parse.skip_many
 fn sym(text: string) -> Parser<()> = Parse.symbol(sc(), text)
 
 fn raw_token() -> Parser<Token> {
-  sym(Text.from_char('{')).map(|_| LBrace)
-    .or(sym(Text.from_char('}')).map(|_| RBrace))
-    .or(sym("[").map(|_| LBracket))
-    .or(sym("]").map(|_| RBracket))
-    .or(sym(":").map(|_| Colon))
-    .or(sym(",").map(|_| Comma))
-    .or(Parse.token(Parse.string_lit(), sc()).map(|pair| StringToken(pair.0)))
-    .or(Parse.token(Parse.int10(), sc()).map(|pair| NumberToken(pair.0)))
-    .or(Parse.token(Parse.identifier(), sc()).map(|pair| WordToken(pair.0)))
+  sym(Text.from_char('{')).map(_ => LBrace)
+    .or(sym(Text.from_char('}')).map(_ => RBrace))
+    .or(sym("[").map(_ => LBracket))
+    .or(sym("]").map(_ => RBracket))
+    .or(sym(":").map(_ => Colon))
+    .or(sym(",").map(_ => Comma))
+    .or(Parse.token(Parse.string_lit(), sc()).map(pair => StringToken(pair.0)))
+    .or(Parse.token(Parse.int10(), sc()).map(pair => NumberToken(pair.0)))
+    .or(Parse.token(Parse.identifier(), sc()).map(pair => WordToken(pair.0)))
 }
 
 fn token_stream() -> Parser<List<Token>> =

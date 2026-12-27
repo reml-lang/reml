@@ -3,7 +3,7 @@ use reml_contracts::stdlib::{v3::graphics_parameter_ownership, Ownership};
 
 use super::super::super::{
     coerce_array_literal_to_expected_list, coerce_numeric_literal, decode_limits,
-    expand_type_aliases, infer_expr_boxed, infer_lambda_with_expected_signature, read_borrowed_string, unify_with_span,
+    expand_type_aliases, infer_expr_boxed, infer_lambda_with_expected_signature, read_borrowed_string, untuple_arrow_parameters, unify_with_span,
     validate_raw_memory_copy_constraint, validate_schema_mapping_literal,
     validate_std_encode_json_number_constraint, validate_std_math_constraint, Constraint,
     ExpectedLambdaSignature, Expr, ExprKind, InferState, StdApiId, Type, TypedExprDraft,
@@ -200,12 +200,17 @@ pub(super) fn bind(
             params,
             ret_type,
             body,
-            ..
+            arrow,
         } = &arg_expr.kind
         else {
             continue;
         };
         let expected = state.solver.substitution().apply(param_ty);
+        let expected_count = match &expected {
+            Type::Arrow { parameters, .. } => Some(parameters.len()),
+            _ => None,
+        };
+        let params = &*untuple_arrow_parameters(params, *arrow, expected_count);
         *arg_result = match &expected {
             Type::Arrow {
                 parameters, result, ..

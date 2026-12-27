@@ -4,11 +4,11 @@ use std.concurrency.task as Task
 use std.time as Clock
 
 fn mark(path: string) -> bool !{io, io.blocking} {
-  Result.is_ok(std.io.with_writer(std.path.from_string(path), |_writer| Ok(())))
+  Result.is_ok(std.io.with_writer(std.path.from_string(path), _writer => Ok(())))
 }
 
 fn marked(path: string) -> bool !{io, io.blocking} {
-  Result.is_ok(std.io.with_reader(std.path.from_string(path), |_reader| Ok(())))
+  Result.is_ok(std.io.with_reader(std.path.from_string(path), _reader => Ok(())))
 }
 
 fn wait_for_operation(path: string, cancellation: Cancellation) -> bool {
@@ -68,7 +68,7 @@ fn udp_pending(address: SocketAddress, cancellation: Cancellation) -> Result<boo
 }
 
 fn main() -> i64 {
-  let token = Task.with_task_scope(|scope| Ok(Task.cancellation(scope)))
+  let token = Task.with_task_scope(scope => Ok(Task.cancellation(scope)))
   match (std.system.env.get("REML_TCP_ADDRESS"), std.system.env.get("REML_UDP_ADDRESS"), token) with
   | (Ok(Option.Some(tcp)), Ok(Option.Some(udp)), Ok(cancellation)) ->
     match (std.net.addr.parse_socket(tcp), std.net.addr.parse_socket(udp)) with

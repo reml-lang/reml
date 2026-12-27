@@ -11,13 +11,13 @@ fn main() -> int !{io, write, io_blocking, mem, panic, read} {
     match active.read_exact(0) with
     | Err(_) -> 2
     | Ok(empty) -> {
-      let reader_invalid = match IO.with_reader(src, |reader| Ok(reader)) with
+      let reader_invalid = match IO.with_reader(src, reader => Ok(reader)) with
         | Err(_) -> false
         | Ok(reader) -> {
           let buffer: Buffer<u8> = Buffer([])
           Result.is_err(reader.read(buffer)) && Result.is_err(reader.read_exact(0))
         }
-      let writer_invalid = match IO.with_writer(dst, |writer| Ok(writer)) with
+      let writer_invalid = match IO.with_writer(dst, writer => Ok(writer)) with
         | Err(_) -> false
         | Ok(writer) -> Result.is_err(writer.write(empty)) && Result.is_err(writer.flush())
       if reader_invalid && writer_invalid then 0 else 3

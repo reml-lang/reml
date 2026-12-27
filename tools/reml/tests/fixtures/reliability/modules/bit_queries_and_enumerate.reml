@@ -39,7 +39,7 @@ fn main() -> int {
   var seen = 0
   let selected = List.iter(words)
     |> Iter.enumerate
-    |> Iter.filter(|(_, word)| word != "skip")
+    |> Iter.filter((_, word) => word != "skip")
   for (i, word) in selected {
     if seen == 0 && (i != 0 || word != "A") then return 11
     if seen == 1 && (i != 2 || word != "C") then return 12
@@ -48,7 +48,7 @@ fn main() -> int {
   if seen != 2 then return 13
 
   let filtered_first = List.iter(words)
-    |> Iter.filter(|word| word != "skip")
+    |> Iter.filter(word => word != "skip")
     |> Iter.enumerate
   var position = 0
   for (i, _) in filtered_first {

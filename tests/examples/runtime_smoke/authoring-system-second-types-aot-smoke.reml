@@ -20,7 +20,7 @@ fn make_error() -> AuditError {
 }
 
 fn make_sink() -> AuditSink {
-  |_diagnostic| { Ok(()) }
+  _diagnostic => { Ok(()) }
 }
 
 fn main() -> int {

@@ -310,7 +310,7 @@ fn main() -> int {
   let _ = Text.split_whitespace("reml language")
   let _ = Text.string.slice_by_scalar("reml", 0, 2)
   let _ = Text.string.slice_from_scalar("reml", 1)
-  let _ = Text.string.all("reml", |c| c != 'x')
+  let _ = Text.string.all("reml", c => c != 'x')
   let _ = Text.string.char_len("reml")
   let _ = Text.string.char_at("reml", 0)
   let _ = Text.string.chars("reml")

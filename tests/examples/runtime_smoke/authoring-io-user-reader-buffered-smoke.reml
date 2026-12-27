@@ -22,7 +22,7 @@ fn forwarded<R: Reader>(reader: R) -> Result<BufferedReader<R>, { cause: IoError
 fn open_wrapped() -> Result<BufferedReader<WrappedReader>, IoError> !{io, write, io_blocking} {
   let inner = try IO.reader_open("lines.txt")
   let wrapped = WrappedReader({ inner: inner })
-  Errors.map_error(forwarded(wrapped), |failure| failure.cause)
+  Errors.map_error(forwarded(wrapped), failure => failure.cause)
 }
 fn owned_line() -> Result<string, IoError> !{io, write, io_blocking, panic, read} {
   let reader = try open_wrapped()

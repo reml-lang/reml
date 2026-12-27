@@ -21,7 +21,7 @@ let entry =
           Parse.then_(kw("let"), sym("x")),
           Parse.skip_l(sym("="), sym("1"))
         ),
-        |_| ()
+        _ => ()
       )
     )
   )

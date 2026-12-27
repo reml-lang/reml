@@ -55,7 +55,7 @@ Music.song(clock, [Music.part(left, bass), Music.part(right, bell)])
 
 ```reml
 let config = Sound.stereo().{ rate: 44100, voices: 4 }
-try let frames = Sound.with_offline(config) <| |s| {
+try let frames = Sound.with_offline(config) <| s => {
   try Sound.render_wav(s, Sound.frames(4))
   Sound.next_frame(s)
 }

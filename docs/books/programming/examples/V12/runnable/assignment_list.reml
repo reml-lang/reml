@@ -8,13 +8,13 @@ let sc =
     |> Parse.skip_many
 
 fn sym(text: string) -> Parser<()> = Parse.symbol(sc, text)
-fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
+fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(pair => pair.0)
 
 fn raw_value() -> Parser<string> {
-  Parse.token(Parse.string_lit(), sc).map(|pair| pair.0)
-    .or(Parse.token(Parse.int10(), sc).map(|pair| pair.0))
-    .or(Parse.keyword(sc, "true").map(|_| "true"))
-    .or(Parse.keyword(sc, "false").map(|_| "false"))
+  Parse.token(Parse.string_lit(), sc).map(pair => pair.0)
+    .or(Parse.token(Parse.int10(), sc).map(pair => pair.0))
+    .or(Parse.keyword(sc, "true").map(_ => "true"))
+    .or(Parse.keyword(sc, "false").map(_ => "false"))
 }
 
 fn assignment() -> Parser<string> {

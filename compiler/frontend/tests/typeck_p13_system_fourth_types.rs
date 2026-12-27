@@ -151,7 +151,7 @@ fn scheduled(event: TimerEvent) -> Instant { event.scheduled }
 
     for (source, expected) in [
         (
-            "fn bad(duration: Duration) -> Result<TimerHandle, RealTimeError> { std.system.runtime.realtime.create_timer(duration, |_event| 42) }",
+            "fn bad(duration: Duration) -> Result<TimerHandle, RealTimeError> { std.system.runtime.realtime.create_timer(duration, _event => 42) }",
             "type.mismatch",
         ),
         (
@@ -163,7 +163,7 @@ fn scheduled(event: TimerEvent) -> Instant { event.scheduled }
             "effects.contract.no_blocking",
         ),
         (
-            "@no_panic\nfn bad(duration: Duration) -> Result<TimerHandle, RealTimeError> { std.system.runtime.realtime.create_timer(duration, |_event| panic(\"本体の失敗\")) }",
+            "@no_panic\nfn bad(duration: Duration) -> Result<TimerHandle, RealTimeError> { std.system.runtime.realtime.create_timer(duration, _event => panic(\"本体の失敗\")) }",
             "effects.contract.no_panic",
         ),
     ] {

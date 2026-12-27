@@ -7,4 +7,4 @@ let ident = lexeme(sc, identifier(DefaultId))
 
 let reservedSet = {"fn","let","var","type","match","with","if","then","else","use","pub","return","true","false"}
 let nonReservedIdent =
-  ident.andThen(|name| if reservedstd.collections.set.contains(name) then fail("reserved") else ok(name))
+  ident.andThen(name => if reservedstd.collections.set.contains(name) then fail("reserved") else ok(name))

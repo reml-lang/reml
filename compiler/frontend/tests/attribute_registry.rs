@@ -323,8 +323,8 @@ fn ownership_v1_is_structural_and_legacy_shape_is_rejected() {
 fn normative_catalog_covers_every_registry_entry() {
     assert_eq!(
         ATTRIBUTE_SPECS.len(),
-        27,
-        "公開カタログには27属性を掲載する"
+        28,
+        "公開カタログには28属性を掲載する"
     );
     let unique = ATTRIBUTE_SPECS
         .iter()

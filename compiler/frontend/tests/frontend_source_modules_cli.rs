@@ -404,7 +404,7 @@ fn destructured_parameters_are_available_in_bodies_and_source_module_defaults() 
         "helper.reml",
         "module Helper\n\
          pub fn combine((left, right): (int, int), total: int = left + right) -> int {\n\
-             let add = |(x, y)| x + y\n\
+             let add = ((x, y)) => x + y\n\
              add((left, total))\n\
          }",
     );
@@ -619,9 +619,9 @@ fn source_reexports_keep_builtin_and_workspace_entries_distinct() {
         "use package.Audit.Facade.validate\n",
         "use package.Audit.Facade.{errors.{ensure as check}}\n",
         "fn main() -> i64 {\n",
-        "  let _ = Guards.errors.ensure(true, || \"error\")\n",
-        "  let _ = validate(true, || \"error\")\n",
-        "  let _ = check(true, || \"error\")\n",
+        "  let _ = Guards.errors.ensure(true, () => \"error\")\n",
+        "  let _ = validate(true, () => \"error\")\n",
+        "  let _ = check(true, () => \"error\")\n",
         "  Guards.local_ensure()\n",
         "}",
     );
@@ -841,7 +841,7 @@ fn source_factory_generalizes_once_through_a_reexport_and_tracks_the_invocation(
     write(
         dir.path(),
         "factory.reml",
-        "module Audit.Factory\npub fn make<T>() -> fn(T) -> T !{} = |value| { let _ = println(\"called\"); value }",
+        "module Audit.Factory\npub fn make<T>() -> fn(T) -> T !{} = value => { let _ = println(\"called\"); value }",
     );
     write(
         dir.path(),
@@ -917,7 +917,7 @@ fn source_factory_propagates_effects_through_a_forwarding_definition() {
     write(
         dir.path(),
         "factory.reml",
-        "module Audit.Factory\npub fn make() -> fn(i64) -> i64 !{} = |value| { let _ = println(\"called\"); value }",
+        "module Audit.Factory\npub fn make() -> fn(i64) -> i64 !{} = value => { let _ = println(\"called\"); value }",
     );
     write(
         dir.path(),
@@ -969,7 +969,7 @@ fn source_factory_keeps_effectful_generators_monomorphic() {
     write(
         dir.path(),
         "factory.reml",
-        "module Audit.Factory\npub fn make<T>() -> fn(T) -> T !{io} { let _ = println(\"creating\"); |value| value }",
+        "module Audit.Factory\npub fn make<T>() -> fn(T) -> T !{io} { let _ = println(\"creating\"); value => value }",
     );
     write(
         dir.path(),
@@ -1006,12 +1006,12 @@ fn source_factory_propagates_unknown_effects_and_release_warnings() {
         dir.path(),
         "factory.reml",
         r#"module Audit.Factory
-pub fn opaque(source: fn(i64) -> i64) -> fn(i64) -> i64 !{} = |value| source(value)
-pub fn checked() -> fn(i64) -> i64 !{} = |value| Option.expect(Some(value), "missing")"#,
+pub fn opaque(source: fn(i64) -> i64) -> fn(i64) -> i64 !{} = value => source(value)
+pub fn checked() -> fn(i64) -> i64 !{} = value => Option.expect(Some(value), "missing")"#,
     );
     for (body, effects, code, status) in [
         (
-            "let callback = opaque(|value| { let _ = println(\"called\"); value }); callback(42)",
+            "let callback = opaque(value => { let _ = println(\"called\"); value }); callback(42)",
             "io",
             "effects.contract.unproven",
             1,

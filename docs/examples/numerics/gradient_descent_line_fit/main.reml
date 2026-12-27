@@ -9,11 +9,11 @@ fn predict(line: Line, x: float) -> float = line.slope * x + line.intercept
 
 fn mean_squared_error(points: List<Point>, line: Line) -> Result<float, StatisticsError> =
   List.to_iter(points)
-  |> Iter.map(|(x, y)| (predict(line, x) - y) ** 2.0)
+  |> Iter.map((x, y) => (predict(line, x) - y) ** 2.0)
   |> Math.mean()
 
 fn gradient_sums(points: List<Point>, line: Line) -> (float, float) =
-  List.fold(points, (0.0, 0.0), |(slope_sum, intercept_sum), (x, y)| {
+  List.fold(points, (0.0, 0.0), ((slope_sum, intercept_sum), (x, y)) => {
     let error = predict(line, x) - y
     (slope_sum + error * x, intercept_sum + error)
   })

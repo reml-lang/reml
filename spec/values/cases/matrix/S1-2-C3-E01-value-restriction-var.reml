@@ -3,6 +3,6 @@ module Spec.Matrix.S1_2.C3.ValueRestrictionVar
 use std.errors
 
 fn main() -> int {
-  var id = |x| x
+  var id = x => x
   id(1)
 }

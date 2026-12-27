@@ -46,7 +46,7 @@ fn automatic_sites_and_expansion() {
     let partial = "fn f() { try { ke";
     let labels = completions(partial, 0, partial.len() as u32);
     assert!(labels.iter().any(|v| v["label"] == "keep var"));
-    for scope in ["async", "async move", "defer", "|x|", "with run() as x"] {
+    for scope in ["async", "async move", "defer", "x =>", "with run() as x"] {
         let partial = format!("fn f() {{ try {{ {scope} {{ ke");
         assert!(
             !completions(&partial, 0, partial.len() as u32)
@@ -70,14 +70,14 @@ fn nested_callbacks_identify_the_innermost_parameter() {
     let source = include_str!("../../../../../spec/control/cases/try/related-check.reml");
     let (detail, _) = inspect(source, "try read(b)");
     assert!(
-        detail.contains("|b|") && detail.contains("scope") && detail.contains("Result"),
+        detail.contains("`b =>`") && detail.contains("scope") && detail.contains("Result"),
         "{detail}"
     );
 }
 
 #[test]
 fn callback_boundary_and_delayed_work() {
-    let source = "fn run(f: (int) -> Result<int, int>) -> Result<int, int> = f(1)\nfn f() -> Result<int, int> = run() <| |v| { return Ok(v) }";
+    let source = "fn run(f: (int) -> Result<int, int>) -> Result<int, int> = f(1)\nfn f() -> Result<int, int> = run() <| v => { return Ok(v) }";
     let (detail, _) = inspect(source, "return");
     assert!(
         detail.contains("コールバック") && detail.contains("run") && detail.contains("Result"),

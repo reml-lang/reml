@@ -6,15 +6,15 @@ use std.parse as Lex
 fn sym(s: string) -> Parser<()> = symbol(space(), s)
 
 let int_value: Parser<int> =
-  Lex.int(10).map(|_| 0)
+  Lex.int(10).map(_ => 0)
 
 let expr: Parser<int> =
   precedence(int_value, { operand_label: "expression" })
-    .level(|lvl| {
-      lvl.infixl(sym("*").map(|_| (|a, b| a * b)))
+    .level(lvl => {
+      lvl.infixl(sym("*").map(_ => ((a, b) => a * b)))
     })
-    .level(|lvl| {
-      lvl.infixl(sym("+").map(|_| (|a, b| a + b)))
+    .level(lvl => {
+      lvl.infixl(sym("+").map(_ => ((a, b) => a + b)))
     })
     .build()
 

@@ -17,7 +17,7 @@ fn sym(text: string) -> Parse.Parser<()> {
 
 fn integer() -> Parse.Parser<int> {
   Lex.lexeme(sc, Lex.int(10))
-    .and_then(|digits|
+    .and_then(digits =>
       match Parse.parse_i64(digits, 10) with
       | Ok(v) -> Parse.ok(v)
       | Err(_) -> Parse.fail("整数として解釈できません")
@@ -31,7 +31,7 @@ let expr_left_recursion_direct: Parse.Parser<int> =
       rec(expr_left_recursion_direct)
         .then(sym("+"))
         .then(integer())
-        .map(|((a, _), b)| a + b),
+        .map((((a, _), b)) => a + b),
       integer(),
     ]),
   )

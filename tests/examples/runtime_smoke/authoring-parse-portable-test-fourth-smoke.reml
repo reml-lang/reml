@@ -3,10 +3,10 @@ module Runtime.Smoke.AuthoringParsePortableTestFourth
 use std.parse as Parse
 
 let term = Parse.or(
-  Parse.map(Parse.string("a"), |_| 10),
+  Parse.map(Parse.string("a"), _ => 10),
   Parse.or(
-    Parse.map(Parse.string("b"), |_| 3),
-    Parse.map(Parse.string("c"), |_| 2),
+    Parse.map(Parse.string("b"), _ => 3),
+    Parse.map(Parse.string("c"), _ => 2),
   ),
 )
 
@@ -14,7 +14,7 @@ fn subtract_values(left: int, right: int) -> int {
   left - right
 }
 
-let subtract = Parse.map(Parse.string("-"), |_| subtract_values)
+let subtract = Parse.map(Parse.string("-"), _ => subtract_values)
 
 fn main() -> int {
   let config = Parse.run_config.default()

@@ -1,0 +1,5 @@
+use std.encode.json as Json
+
+fn body(ratio: float) -> Json = { ratio: ratio }
+
+fn main() { println(Json.stringify(Some(body(0.5)))) }

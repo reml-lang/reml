@@ -9,11 +9,11 @@ fn subtract_values(left: int, right: int) -> int {
 
 fn main() -> int {
   SurveyIO::println("authoring parse precedence builder lifecycle=start")
-  let atom = Parse::map(Parse::string("a"), |_| 10)
-  let subtract = Parse::map(Parse::string("-"), |_| subtract_values)
+  let atom = Parse::map(Parse::string("a"), _ => 10)
+  let subtract = Parse::map(Parse::string("-"), _ => subtract_values)
   let base = Parse.op::precedence(atom, {})
   let copied = base
-  let configured = base.level(|level| level.infixl(subtract))
+  let configured = base.level(level => level.infixl(subtract))
   let base_parser = base.build()
   let copied_parser = copied.build()
   let configured_parser = configured.build()

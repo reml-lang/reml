@@ -1,0 +1,69 @@
+level = "Info"
+ratio = 1.0
+title = "例"
+
+[server]
+host = "a\\\\b"
+port = 8080
+tags = ["x", "y"]
+
+[[workers]]
+host = "w1"
+port = 1
+tags = []
+
+[[workers]]
+host = "w2"
+port = 2
+tags = ["z"]
+
+json == toml: true
+level = "Info"
+ratio = 1.0
+title = "例"
+
+[server]
+host = "a\\\\b"
+port = 8080
+tags = ["x", "y"]
+
+[[workers]]
+host = "w1"
+port = 1
+tags = []
+
+[[workers]]
+host = "w2"
+port = 2
+tags = ["z"]
+
+std.encode.data.unknown_field $.extra: unknown field
+std.encode.data.mismatch $.level: value is missing
+e = [1.5, inf, nan, 255, 3]
+"k k" = "é\t"
+
+[a]
+d = 1979-05-27T07:32:00Z
+
+[a.b]
+c = 1
+
+[f]
+x = 1
+
+[f.y]
+z = ""
+
+d = [1979-05-27, 07:32:00.5, 1979-05-27T07:32:00-07:00]
+
+high = 9223372036854775807
+low = -9223372036854775808
+
+std.encode.toml.syntax 1:8: `9223372036854775808` is not a value
+std.encode.toml.duplicate_key 3:2: `a` is already defined
+std.encode.toml.duplicate_key 2:1: `a` is already defined
+std.encode.toml.syntax 1:5: `1979-02-29` is not a value
+std.encode.toml.syntax 1:1: expected a key
+std.encode.toml.syntax 1:5: `01` is not a value
+std.encode.toml.duplicate_key 2:1: `a` is already defined
+std.encode.toml.unsupported $.list[1]: null has no TOML form

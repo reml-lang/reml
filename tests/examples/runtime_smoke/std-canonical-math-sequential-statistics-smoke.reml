@@ -15,7 +15,7 @@ fn average_and_variance(items: List<float>) -> Result<(float, float), Statistics
 }
 
 fn values_work() -> bool {
-  let samples = Iter.map(List.iter(pair(1.0, 3.0)), |value| value * 2.0)
+  let samples = Iter.map(List.iter(pair(1.0, 3.0)), value => value * 2.0)
   match (average_and_variance(pair(1.0, 3.0)), average_and_variance(List.singleton(4.0)), Math.mean(samples)) with
     | (Ok((average, population)), Ok((single, spread)), Ok(mapped_average)) ->
       average == 2.0 && population == 1.0 && single == 4.0 && spread == 0.0 && mapped_average == 4.0

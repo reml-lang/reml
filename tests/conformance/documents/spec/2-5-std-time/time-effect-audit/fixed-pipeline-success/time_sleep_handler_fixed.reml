@@ -8,7 +8,7 @@ effect Time : time {
 }
 
 fn main() -> int {
-  let result = Task.with_task_scope(|scope| {
+  let result = Task.with_task_scope(scope => {
     let cancellation = Task.cancellation(scope)
     let negative = Clock.duration.seconds(-1)
     handle perform Time.sleep((negative, cancellation)) with handler Time {

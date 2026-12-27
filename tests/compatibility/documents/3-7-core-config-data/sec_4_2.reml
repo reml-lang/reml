@@ -13,7 +13,7 @@ impl Constraint<string> for EmailFormat {
   }
 }
 
-let hardenedSchema = userSchema.with_(|s| {
+let hardenedSchema = userSchema.with_(s => {
   s.constraint("email", EmailFormat)
    .constraint("score", Range.new(-10.0, 10.0))
 })

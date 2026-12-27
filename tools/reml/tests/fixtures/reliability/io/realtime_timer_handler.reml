@@ -32,7 +32,7 @@ fn run_cancelled() -> bool {
 }
 
 fn start_checked(before: Instant, label: string) -> Result<TimerHandle, RealTimeError> {
-  let callback = |event| {
+  let callback = event => {
     if earlier(event.scheduled, before) ||
       earlier(event.fired_at, event.scheduled) ||
       !finished(Realtime.cancel_timer(event.timer_handle)) ||
@@ -55,7 +55,7 @@ fn run_handler() -> bool {
 }
 
 fn run_failed() -> bool {
-  match Realtime.create_timer(Clock.duration.from_millis(0), |_event| panic("タイマーの本体が失敗しました")) with
+  match Realtime.create_timer(Clock.duration.from_millis(0), _event => panic("タイマーの本体が失敗しました")) with
   | Err(_) -> false
   | Ok(timer) ->
       is_timer_error(Realtime.wait_timer(timer), RealTimeErrorKind.HandlerFailed) &&
@@ -65,7 +65,7 @@ fn run_failed() -> bool {
 
 fn run_invalid_capture() -> bool {
   let shared = Slot(8)
-  let callback = |_event| {
+  let callback = _event => {
     if shared.value == 8 then panic("可変の捕捉値がワーカーに渡されました") else ()
   }
   match Realtime.create_timer(Clock.duration.from_millis(0), callback) with

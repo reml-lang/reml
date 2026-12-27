@@ -5,7 +5,7 @@ use std.errors
 fn main() -> int {
   let id = {
     let _ = println("effect")
-    |x| x
+    x => x
   }
   let a = id(1)
   let b = id(true)

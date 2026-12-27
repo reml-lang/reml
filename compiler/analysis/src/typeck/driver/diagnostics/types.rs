@@ -493,7 +493,7 @@ impl TypecheckViolation {
                 "期待する型は `{}` ですが、実際の型は `{}` です。{}",
                 expected.source_display(),
                 actual.source_display(),
-                array_length_hint(&expected, &actual)
+                array_length_hint(&expected, &actual) + tuple_parameter_hint(&expected, &actual)
             ),
             span: Some(span),
             notes,
@@ -524,5 +524,30 @@ fn array_length_hint(expected: &Type, actual: &Type) -> String {
             if *length == 0 { other } else { element }.source_display()
         ),
         _ => String::new(),
+    }
+}
+
+/// タプル1個を渡す場所に、要素と同じ個数の引数を取る関数があれば、分解する書き方を勧める。
+fn tuple_parameter_hint(expected: &Type, actual: &Type) -> &'static str {
+    let (
+        Type::Arrow { parameters, .. },
+        Type::Arrow {
+            parameters: found, ..
+        },
+    ) = (expected, actual)
+    else {
+        return "";
+    };
+    match parameters.as_slice() {
+        [Type::App {
+            constructor,
+            arguments,
+        }] if found.len() > 1
+            && constructor.as_str() == "Tuple"
+            && arguments.len() == found.len() =>
+        {
+            "タプル1個を受け取るラムダは、引数を `((a, b)) => 式` のように二重の括弧で囲みます。"
+        }
+        _ => "",
     }
 }

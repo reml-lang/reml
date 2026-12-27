@@ -6,7 +6,7 @@ use super::super::{package::{rewrite_annotation, rewrite_declaration_types}, reg
 use super::{SourceModuleInput, TypeEnv, TypecheckConfig, TypecheckDriver, TypecheckReport};
 use crate::parser::{
     ast::{
-        DeclKind, FunctionSignature, Ident, ImplDecl, ImplItem, Module, ModulePath, Param,
+        Decl, DeclKind, FunctionSignature, Ident, ImplDecl, ImplItem, Module, ModulePath, Param,
         RelativeHead, TraitDecl, TraitItemKind, TypeAnnot, UseDecl, UseItem, UseTree, Visibility,
     },
     ParserDriver,
@@ -17,22 +17,35 @@ use reml_contracts::trait_environment::{
 };
 use std::{collections::HashSet, sync::OnceLock};
 
+mod derived;
+pub(in crate::typeck::driver) mod derive_attribute;
+
 /// 契約データではなく Reml のソースを持つ標準モジュール。
 struct EmbeddedModule {
     path: &'static str,
     source: &'static str,
+    /// このモジュールが使う、ほかの内蔵モジュール。
+    requires: &'static [&'static str],
     parsed: OnceLock<Module>,
 }
 
-static MODULES: [EmbeddedModule; 2] = [
+static MODULES: [EmbeddedModule; 3] = [
     EmbeddedModule {
         path: "std.math.linear",
         source: include_str!("../../../../../../libraries/std/math/linear.reml"),
+        requires: &[],
         parsed: OnceLock::new(),
     },
     EmbeddedModule {
         path: "std.encode.data",
         source: include_str!("../../../../../../libraries/std/encode/data.reml"),
+        requires: &[],
+        parsed: OnceLock::new(),
+    },
+    EmbeddedModule {
+        path: "std.encode.toml",
+        source: include_str!("../../../../../../libraries/std/encode/toml.reml"),
+        requires: &["std.encode.data"],
         parsed: OnceLock::new(),
     },
 ];
@@ -291,17 +304,26 @@ pub(super) struct ExpandedSources<'a> {
     names: Vec<&'a str>,
     texts: Vec<Option<&'a str>>,
     modules: Vec<std::borrow::Cow<'a, Module>>,
+    /// `@derive` から作った実装の位置と、その属性の位置。
+    pub(super) origins: Vec<derive_attribute::Origin>,
 }
 
 impl<'a> ExpandedSources<'a> {
-    pub(super) fn new(
+    pub(super) fn new<'t>(
         sources: &[SourceModuleInput<'a>],
         required_by_dependencies: bool,
+        dependency_types: impl Iterator<Item = &'t Decl>,
     ) -> Option<Self> {
         let mut expanded = Self {
             names: Vec::new(),
             texts: Vec::new(),
             modules: Vec::new(),
+            origins: Vec::new(),
+        };
+        let imported = |module: &EmbeddedModule| {
+            sources
+                .iter()
+                .any(|source| uses_name(source.module, |name| module.owns(name)))
         };
         let used = MODULES
             .iter()
@@ -309,9 +331,10 @@ impl<'a> ExpandedSources<'a> {
                 // 既に加えた集合を、もう一度広げない。
                 !sources.iter().any(|source| module.is(source.module))
                     && (required_by_dependencies
-                        || sources
-                            .iter()
-                            .any(|source| uses_name(source.module, |name| module.owns(name))))
+                        || imported(module)
+                        || MODULES.iter().any(|user| {
+                            user.requires.contains(&module.path) && imported(user)
+                        }))
             })
             .collect::<Vec<_>>();
         if used.is_empty() {
@@ -320,13 +343,15 @@ impl<'a> ExpandedSources<'a> {
         for source in sources {
             expanded.names.push(source.module_path);
             expanded.texts.push(source.source);
-            expanded
-                .modules
-                .push(if uses_embedded_module(source.module) {
-                    std::borrow::Cow::Owned(Module {
+            let module = if uses_embedded_module(source.module) {
+                    let mut module = Module {
                         uses: source.module.uses.iter().flat_map(link_use).collect(),
                         ..source.module.clone()
-                    })
+                    };
+                    if derive_attribute::is_used(&module) {
+                        derive_attribute::expand(&mut module, &mut expanded.origins);
+                    }
+                    std::borrow::Cow::Owned(module)
                 } else if required_by_dependencies {
                     // 依存から受け取った値のメソッドも使えるよう、名前を加えずに導入だけを補う。
                     let mut module = source.module.clone();
@@ -336,8 +361,14 @@ impl<'a> ExpandedSources<'a> {
                     std::borrow::Cow::Owned(module)
                 } else {
                     std::borrow::Cow::Borrowed(source.module)
-                });
+                };
+            expanded.modules.push(module);
         }
+        let derived = used
+            .iter()
+            .any(|module| module.path == "std.encode.data")
+            .then(|| derived::module(expanded.modules.iter().map(AsRef::as_ref), dependency_types))
+            .flatten();
         for module in used {
             let input = module.input();
             expanded.names.push(input.module_path);
@@ -345,6 +376,11 @@ impl<'a> ExpandedSources<'a> {
             expanded
                 .modules
                 .push(std::borrow::Cow::Borrowed(input.module));
+        }
+        if let Some(module) = derived {
+            expanded.names.push(derived::PATH);
+            expanded.texts.push(None);
+            expanded.modules.push(std::borrow::Cow::Owned(module));
         }
         Some(expanded)
     }

@@ -6,7 +6,7 @@ fn main() -> int {
   let limits: ParseLimits = Parse.parse_limits.new(64, 64, 64, 64, 64)
   let pure: Parser<int> = Parse.parser.pure(7)
   let cut: Parser<int> = Parse.parser.cut(pure)
-  let mapped: Parser<int> = Parse.parser.map(cut, |value| value)
+  let mapped: Parser<int> = Parse.parser.map(cut, value => value)
   let chosen: Parser<int> = Parse.parser.or(mapped, Parse.parser.pure(8))
   let recovered: Parser<int> = Parse.parser.recover(chosen, Parse.eof(), 9)
   let parser: Parser<List<int>> = Parse.parser.repeat(recovered, 1, Some(2))

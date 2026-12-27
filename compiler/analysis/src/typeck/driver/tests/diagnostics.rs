@@ -109,7 +109,7 @@ fn backward_pipe_binds_the_last_slot_with_defaults_and_forward_pipe() {
     ));
     assert!(report.violations.is_empty(), "{:?}", report.violations);
     let duplicate = typecheck_source(&format!(
-        "{DECLARATIONS}fn main() -> int = apply(20, transform: |x| x) <| fn(x: int) {{ x }}"
+        "{DECLARATIONS}fn main() -> int = apply(20, transform: x => x) <| fn(x: int) {{ x }}"
     ));
     assert!(violation_codes(&duplicate).contains("call.named_arg.duplicate"));
 }
@@ -289,7 +289,7 @@ fn must_use_resolves_immutable_aliases_and_rejects_shadowed_origins() {
            42\n\
          }\n\
          fn shadowed(compute: fn() -> int) -> int { compute(); 42 }\n\
-         fn changed() -> int { var callback = compute; callback = || 7; callback(); 42 }\n\
+         fn changed() -> int { var callback = compute; callback = () => 7; callback(); 42 }\n\
          fn dynamic_value(action: fn() -> Option<int>) -> int { action(); 42 }",
     );
     let warnings = report

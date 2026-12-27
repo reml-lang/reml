@@ -14,7 +14,7 @@ pub fn resource_borrow_panic(owner: OwnedHandle<i64>) -> i64 !{ffi, io, panic} {
 }
 
 fn borrow_constant<T>(owner: OwnedHandle<T>) -> Result<i64, FfiError> !{ffi} =
-  Resource.borrow(owner, |_borrowed| Ok(42))
+  Resource.borrow(owner, _borrowed => Ok(42))
 
 pub fn resource_borrow_ok(owner: OwnedHandle<i64>) -> i64 !{ffi} {
   match borrow_constant(owner) with
@@ -44,7 +44,7 @@ pub fn resource_recover_transfer(owner: OwnedHandle<i64>) -> i64 !{ffi} {
   match Resource.transfer(limited, OwnershipTarget.NativeHost) with
   | Ok(_) -> 40
   | Err((recovered, error)) -> {
-      let rejected = match Resource.borrow(recovered, |_borrowed| Ok(0)) with
+      let rejected = match Resource.borrow(recovered, _borrowed => Ok(0)) with
         | Ok(_) -> false
         | Err(problem) -> problem.message == "resource.borrow.limit_exceeded"
       match Resource.close(recovered) with

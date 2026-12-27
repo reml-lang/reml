@@ -38,7 +38,7 @@ fn shortest_path(graph: &List<int>[], start: int, goal: int) -> Option<List<int>
 fn show_path(graph: &List<int>[], start: int, goal: int) -> () {
   let _ = match shortest_path(graph, start, goal) with
   | Some(path) -> {
-    let labels = Iter.map(List.iter(path), |node| "{node}")
+    let labels = Iter.map(List.iter(path), node => "{node}")
     match Text.join(labels, " -> ") with
     | Ok(line) -> println(line)
     | Err(_) -> println("経路を表示できません")

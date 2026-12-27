@@ -170,7 +170,7 @@ fn affine(device: &write GpuDevice, dst: &write GpuBuffer<f32>, src: &GpuBuffer<
   Gpu.affine_into(device, dst, src, offset: 1.0 as f32, scale: 2.0 as f32)
 }
 fn scoped(info: GpuDeviceInfo, limits: DeviceLimits) -> Result<f32[*], GpuError> !{gpu} {
-  Gpu.with_device(info, limits) <| |device| {
+  Gpu.with_device(info, limits) <| device => {
     let buffer: GpuBuffer<f32> = try Gpu.zeros(device, 7)
     Gpu.download(device, buffer)
   }
@@ -181,7 +181,7 @@ fn scoped(info: GpuDeviceInfo, limits: DeviceLimits) -> Result<f32[*], GpuError>
 fn gui_frame_scope_checks_storage_return_capture_and_effects() {
     let good = r#"use package(ProfileFixture).profile.gui as Gui
 fn paint(window: &Window, rect: PaintRect) -> Result<(), GuiError> !{gui, write} {
-  Gui.with_frame(window) <| |canvas| { Gui.fill(canvas, rect) }
+  Gui.with_frame(window) <| canvas => { Gui.fill(canvas, rect) }
 }
 "#;
     let report = resolved_profile_typecheck("reml-profile-gui", good);
@@ -207,7 +207,7 @@ fn paint(window: &Window, rect: PaintRect) -> Result<(), GuiError> !{gui, write}
         let source = format!(
             r#"use package(ProfileFixture).profile.gui as Gui
 fn paint(window: &Window, rect: PaintRect) -> Result<{output}, GuiError> !{{gui}} {{
-  Gui.with_frame(window) <| |canvas| {{ {body} }}
+  Gui.with_frame(window) <| canvas => {{ {body} }}
 }}
 "#
         );
@@ -289,7 +289,7 @@ fn gui_frame_requires_clock_and_file_effects_separately() {
 use std.time as Time
 use std.io.fs as Fs
 fn paint(window: &Window, path: Path) -> Result<(), GuiError> !{{gui, {effects}}} {{
-  Gui.with_frame(window) <| |_canvas| {{
+  Gui.with_frame(window) <| _canvas => {{
     let _ = {call}
     Ok(())
   }}
@@ -315,12 +315,12 @@ fn paint(window: &Window, path: Path) -> Result<(), GuiError> !{{gui, {effects}}
 fn gpu_device_scope_checks_borrow_escape_and_callback_effects() {
     let escape = r#"use package(ProfileFixture).profile.gpu as Gpu
 fn escape(info: GpuDeviceInfo, limits: DeviceLimits) -> Result<&write GpuDevice, GpuError> {
-  Gpu.with_device(info, limits) <| |device| { Ok(device) }
+  Gpu.with_device(info, limits) <| device => { Ok(device) }
 }
 "#;
     let hidden_effect = r#"use package(ProfileFixture).profile.gpu as Gpu
 fn run(info: GpuDeviceInfo, limits: DeviceLimits) -> Result<(), GpuError> !{gpu} {
-  Gpu.with_device(info, limits) <| |_device| {
+  Gpu.with_device(info, limits) <| _device => {
     panic("本体の効果")
     Ok(())
   }

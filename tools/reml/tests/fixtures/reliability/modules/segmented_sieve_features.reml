@@ -43,20 +43,20 @@ fn check_parallel() -> Result<bool, ParallelError> {
   let primes: List<int> = [3, 5, 7]
   let result = try Par.reduce_range(
     2..9, chunk_size: 3, identity: 0,
-    map: |lo, hi| {
+    map: (lo, hi) => {
       var count = 0
       for p in primes {
         if lo <= p && p < hi { count += p }
       }
       count
     },
-    merge: |before, next| before * 10 + next,
+    merge: (before, next) => before * 10 + next,
   )
-  let empty = try Par.reduce_range(5..2, 4, 81, |_, _| panic("empty map"), |_, _| panic("empty merge"))
+  let empty = try Par.reduce_range(5..2, 4, 81, (_, _) => panic("empty map"), (_, _) => panic("empty merge"))
   let minimum = -9223372036854775807 - 1
   let maximum = 9223372036854775807
-  let wide = try Par.reduce_range(minimum..maximum, maximum, 0, |_, _| 1, |a, b| a + b)
-  let invalid = match Par.reduce_range(0..3, 0, 0, |lo, _| lo, |a, b| a + b) with
+  let wide = try Par.reduce_range(minimum..maximum, maximum, 0, (_, _) => 1, (a, b) => a + b)
+  let invalid = match Par.reduce_range(0..3, 0, 0, (lo, _) => lo, (a, b) => a + b) with
   | Err(ParallelError.InvalidSize) -> true
   | _ -> false
   Ok(result == 420 && empty == 81 && wide == 3 && invalid)

@@ -11,6 +11,9 @@ python3 dev/examples/check_conformance.py --area compile-time
 | 規則 | 入力 | 期待する結果 |
 | --- | --- | --- |
 | [属性契約](../attributes.md) | [bnf-attr-cfg-let-gate-ok](core/attributes/bnf-attr-cfg-let-gate-ok.reml) | 受理 |
+| [属性契約](../attributes.md) | [derive-encode-decode-ok](core/attributes/derive-encode-decode-ok.reml) | 受理 |
+| [属性契約](../attributes.md) | [derive-newtype-error](core/attributes/derive-newtype-error.reml) | 拒否 `typeclass.derive.unsupported` |
+| [属性契約](../attributes.md) | [derive-unknown-trait-error](core/attributes/derive-unknown-trait-error.reml) | 拒否 `typeclass.derive.unsupported` |
 | [属性契約](../attributes.md) | [S1-1-B6a-E01-intrinsic-valid](matrix/S1-1-B6a-E01-intrinsic-valid.reml) | 受理 |
 | [属性契約](../attributes.md) | [S1-1-B6a-E02-intrinsic-invalid](matrix/S1-1-B6a-E02-intrinsic-invalid.reml) | 拒否 `language.attribute.invalid_arguments` |
 | [属性契約](../attributes.md) | [S1-1-B6c-E01-cfg-basic](matrix/S1-1-B6c-E01-cfg-basic.reml) | 受理 |

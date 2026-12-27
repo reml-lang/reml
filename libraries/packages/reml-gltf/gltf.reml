@@ -80,7 +80,7 @@ fn has(data: Data, name: string) -> Result<bool, DecodeError> {
 /// 表の `name` にある並びを `read` で読む。なければ空。
 fn list<T>(
   data: Data, name: string, read: fn(Data) -> Result<T, DecodeError>,
-) -> Result<List<T>, DecodeError> = field_with(data, name, |all| {
+) -> Result<List<T>, DecodeError> = field_with(data, name, all => {
   let all = match all with
     | .Null -> Data.Items([])
     | _ -> all
@@ -138,7 +138,7 @@ fn local(data: Data) -> Result<Mat4, DecodeError> {
 }
 
 fn mesh(data: Data) -> Result<Mesh, DecodeError> =
-  Ok({ primitives: try field_with(data, "primitives", |all| items_with(all, primitive)) })
+  Ok({ primitives: try field_with(data, "primitives", all => items_with(all, primitive)) })
 
 fn primitive(data: Data) -> Result<Primitive, DecodeError> {
   let attributes: Data = try field(data, "attributes")

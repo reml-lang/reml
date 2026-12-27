@@ -382,6 +382,7 @@ fn visit_expr(
             params,
             ret_type: _,
             body,
+            ..
         } => {
             for param in params {
                 if let Some(default) = &param.default {

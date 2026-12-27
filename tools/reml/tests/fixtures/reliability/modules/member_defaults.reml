@@ -20,7 +20,7 @@ impl Label for Mesh { fn label(self) -> string = "mesh" }
 
 impl Mesh {
   fn named<T>(self, value: T, tail: string = value.label()) -> string where T: Label {
-    let show = || value.tagged(self.size)
+    let show = () => value.tagged(self.size)
     "{show()} {tail}"
   }
   fn note(self, text: string = "<{self.size}>") -> string = text
@@ -29,7 +29,7 @@ impl Mesh {
 fn same<T>(value: T) -> T = value
 
 fn show<T>(value: T) -> string where T: Label {
-  let run = || value.tagged()
+  let run = () => value.tagged()
   run()
 }
 

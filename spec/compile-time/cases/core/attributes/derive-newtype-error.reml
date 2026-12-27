@@ -1,0 +1,6 @@
+use std.encode.data.{Encode}
+
+@derive(Encode)
+type Id = new int
+
+fn main() { }

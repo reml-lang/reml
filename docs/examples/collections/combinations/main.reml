@@ -13,8 +13,8 @@ fn show_combinations(items: List<string>, k: int) -> Result<(), UnicodeError> {
 
     let selected = List.iter(items)
       |> Iter.enumerate
-      |> Iter.filter(|(i, _)| Bits.is_set(mask, i))
-      |> Iter.map(|(_, item)| item)
+      |> Iter.filter((i, _) => Bits.is_set(mask, i))
+      |> Iter.map((_, item) => item)
 
     let line = try Text.join(selected, ", ")
     let _ = println("[{line}]")

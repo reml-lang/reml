@@ -165,7 +165,7 @@ use std.concurrency.task as Task
 use std.time.duration as Duration
 
 fn delayed_value() -> Future<int> {
-  Task.future.map(Task.sleep_async(Duration.from_millis(1)), |_| 42)
+  Task.future.map(Task.sleep_async(Duration.from_millis(1)), _ => 42)
 }
 
 fn main() -> int {
@@ -194,7 +194,7 @@ use std.time.duration as Duration
 
 fn main() -> int {
   let future: Future<int> =
-    Task.future.map(Task.sleep_async(Duration.from_millis(1)), |_| 42)
+    Task.future.map(Task.sleep_async(Duration.from_millis(1)), _ => 42)
   let task: Task<int> = Task.spawn(future)
   match Task.join_task(task) with
     | Ok(42) -> 0
@@ -287,9 +287,9 @@ fn run_scope() -> Result<(), AsyncError> {
       cancel_on_timeout: true,
       origin: Some("book.v10"),
     },
-    |scope| {
+    scope => {
       let future: Future<int> =
-        Task.future.map(Task.sleep_async(Duration.from_millis(1)), |_| 1)
+        Task.future.map(Task.sleep_async(Duration.from_millis(1)), _ => 1)
       let _: Task<int> = Task.task_scope.spawn(scope, future)
       let _: Result<(), AsyncError> = Task.task_scope.join_all(scope)
       Task.task_scope.cancel_all(scope, None)
@@ -329,9 +329,9 @@ fn scoped() -> Result<(), AsyncError> {
       cancel_on_timeout: true,
       origin: None,
     },
-    |scope| {
+    scope => {
       let future: Future<int> =
-        Task.future.map(Task.sleep_async(Duration.from_millis(1)), |_| 42)
+        Task.future.map(Task.sleep_async(Duration.from_millis(1)), _ => 42)
       let _: Task<int> = Task.task_scope.spawn(scope, future)
       let _: Result<(), AsyncError> = Task.task_scope.join_all(scope)
       Task.task_scope.cancel_all(scope, None)
@@ -533,7 +533,7 @@ use std.time.duration as Duration
 
 fn main() -> int {
   let source: Future<int> =
-    Task.future.map(Task.sleep_async(Duration.from_millis(10)), |_| 42)
+    Task.future.map(Task.sleep_async(Duration.from_millis(10)), _ => 42)
   let timed: Future<Result<int, AsyncError>> =
     Task.timeout(source, Duration.from_millis(5))
   let task: Task<Result<int, AsyncError>> = Task.spawn(timed)
@@ -1015,16 +1015,16 @@ fn on_message(message: InventoryMessage, stock: int, _context: ActorContext) -> 
 
 fn main() -> int {
   let system = Actor.in_memory_system()
-  match Actor.spawn_actor(system, || 7, on_message) with
+  match Actor.spawn_actor(system, () => 7, on_message) with
     | Err(_) -> 10
     | Ok(inventory) -> {
         let timeout = Duration.from_millis(300)
-        let requested = Actor.ask(inventory, |reply_to| GetStock("A-17", reply_to), timeout)
+        let requested = Actor.ask(inventory, reply_to => GetStock("A-17", reply_to), timeout)
         let asked = Task.join_task(Task.spawn(requested))
         let decoded = Actor.ask_with(
           inventory,
-          |reply_to| GetStock("A-17", reply_to),
-          |quantity| Ok(quantity + 1),
+          reply_to => GetStock("A-17", reply_to),
+          quantity => Ok(quantity + 1),
           timeout
         )
         let transformed = Task.join_task(Task.spawn(decoded))

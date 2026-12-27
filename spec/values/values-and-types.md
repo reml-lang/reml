@@ -440,6 +440,47 @@ fn main() -> int {
 
 native側は、header、field式を先に評価するlowering、nominalを含むrecordのUnicode順への正規化を読み合わせた範囲であり、全targetのABIを実行した結果ではない。
 
+### `Json` と `Map` のリテラル
+
+期待する型が `Json` か `Map<string, T>` の位置では、レコードと同じ波括弧で値を作れます。期待する型は、型注釈、引数の型、戻り値の型などから決まります。
+
+```reml
+use std.encode.json as Json
+
+fn body(name: string, tags: List<string>) -> Json = {
+  name,
+  tags,
+  "content-type": "text/plain",
+  size: { w: 3, h: 4 },
+  items: [for id in [1, 2] -> { id: id }],
+}
+
+fn main() {
+  let limits: Map<string, int> = { "max-age": 60, retry: 3 }
+  let _ = println(Json.stringify(Some(body("a", ["x", "y"]))))
+  println("{limits.len()}")
+}
+```
+
+キーは、識別子か文字列で書きます。文字列のキーには省略形がなく、`{式}` を埋め込めません（`parser.record.interpolated_key`）。期待する型がほかの型の位置に文字列のキーを書くと、`type.record.literal.string_key` になります。同じキーを2回書くと `type.record.literal.duplicate_field` です。値は書いた順に評価し、できた値のキーは昇順に並びます。
+
+`{}` は空の値です。ただし、関数の本体と `if` の分岐に直接書いた `{}` は、期待する型によらず空のブロックです。省略形の欄が1つだけの `{ name }` も、`name` を値とするブロックです。1つだけのときは `{ name: name }` と書きます。
+
+`Json` のリテラルでは、内側の波括弧と角括弧も `Json` になります。値の位置には、次のものを置けます。
+
+| 値 | できる `Json` |
+| --- | --- |
+| `string`、`bool`、整数、浮動小数点数のリテラル | 対応する値 |
+| `Json` | そのままの値 |
+| 上の型か、この表の型だけでできた `List<T>` とレコード | 配列とオブジェクト |
+| `Map<string, Json>` | オブジェクト |
+
+ほかの型の値は `type.json.literal_value` で拒否します。変換が失敗しうるので、`try std.encode.data.to_json(value)` のように先に変換します。`float` の変数も、有限でない値を `Json` にできないので対象外です。有限だと分かっていれば `std.encode.json.number(value)` と書きます。
+
+変換するのは波括弧か角括弧の内側だけです。`let value: Json = "text"` のような単独の値は変換せず、`std.encode.json.string("text")` と書きます。
+
+[受理する例](cases/core/literals/json-literal-ok.reml) · [拒否する例](cases/core/literals/json-literal-float-error.reml)
+
 <a name="e13-array-リテラルの意味論型付けの概要"></a>
 <a name="array-リテラルの意味論型付けの概要"></a>
 

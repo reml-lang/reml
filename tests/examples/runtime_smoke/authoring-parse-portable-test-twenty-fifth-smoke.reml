@@ -9,7 +9,7 @@ let specification = "\u007B\"version\":1,\"initial_mode\":\"default\",\"modes\":
 fn decode_lexeme(token: TokenView) -> string = token.lexeme
 
 fn owned_decoder() -> Parser<TypedToken<string>> {
-  Parse.token_decode(Parse.token_view_lexeme("if"), |token| token.lexeme)
+  Parse.token_decode(Parse.token_view_lexeme("if"), token => token.lexeme)
 }
 
 fn no_str(result: ParseResult<string>) -> bool {

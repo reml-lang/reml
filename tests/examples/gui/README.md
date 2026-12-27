@@ -18,7 +18,7 @@ GUI の基本操作を一つずつ試すには、[カウンター](basics/counte
 ## 高水準版で共通の規則
 
 - 固定位置の部品で `key` を省くと表示順の1から始まる番号を使う。明示した0も同じ意味になる。繰り返し生成する行にはデータに由来する一意の正のキーを指定する。固定行の自動番号と重ならない範囲を使う。重複すると表示前にエラーになる。
-- 窓の既定値は `identifier: "dev.reml.gui"`、`renderer: GuiRenderer.Auto`、`can_close: |model| true`。`can_close` は閉鎖要求のたびに現在のモデルを受け取る。偽なら閉鎖を取り消して待機に戻る。
+- 窓の既定値は `identifier: "dev.reml.gui"`、`renderer: GuiRenderer.Auto`、`can_close: model => true`。`can_close` は閉鎖要求のたびに現在のモデルを受け取る。偽なら閉鎖を取り消して待機に戻る。
 - `Gui.run` は終了値を返す。`Gui.start` にすべての引数を渡すと `Result<(), GuiError>` を直接受け取れる。処理と解放の両方が失敗したときは先に発生したエラーを返す。すでにホストが待機を担当する IDE への埋め込みには低水準 API を使う。
 
 低水準版の2例は [`reml-profile-gui` の公開 API](../../../runtime/profiles/gpu-gui/reference.md#profilegui) だけを使う。`GuiProfile` はパッケージの解決時に与える別名。`text`、`button`、`view`、`advance` などは例の中で定義した関数。

@@ -19,7 +19,7 @@ fn build_message(scope: RootScope) -> Result<Msg, GcError> {
 fn spawn_echo(system: ActorSystem) -> Result<MailboxBridge<Msg>, ActorError> {
   let def = {
     name: "Echo",
-    on_message: |msg| {
+    on_message: msg => {
       match msg with
       | Ping(_) -> Ok(())
       | Msg.Stop -> Ok(())

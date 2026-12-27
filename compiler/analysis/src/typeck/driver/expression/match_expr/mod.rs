@@ -299,7 +299,7 @@ fn infer_arm(
         };
         let guard_result = infer_expr_with_state(guard, &mut arm_state);
         check_bool_condition(
-            guard.span(),
+            guard,
             &guard_result.ty,
             state.violations,
             state.context,

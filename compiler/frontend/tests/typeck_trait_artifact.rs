@@ -1213,7 +1213,7 @@ fn apply_default(f: <Local as Factory<Local>>::Identity) -> i64 =
 fn apply_impl(f: <Local as Factory<Local>>::Output) -> i64 =
     if f(true) then f(42) else 0
 fn main() -> i64 {
-    let identity: fn<T>(T) -> T = |value| value
+    let identity: fn<T>(T) -> T = value => value
     apply_default(identity) + apply_impl(identity) - 42
 }
 "#,

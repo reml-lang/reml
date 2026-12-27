@@ -34,12 +34,12 @@ fn parse_int_value(digits: string) -> Parser<Value> {
 pub fn config_parser() -> Parser<Config> {
   let key = lexeme(Parse.identifier())
   let int_value = lexeme(Parse.int10()).and_then(parse_int_value)
-  let str_value = lexeme(Parse.string_lit()).map(|value| Value.StrValue(value))
+  let str_value = lexeme(Parse.string_lit()).map(value => Value.StrValue(value))
   let value = Parse.or(int_value, str_value)
   let entry = key
     .then(Parse.skip_l(sym("="), value))
-    .map(|(key, value)| Entry { key: key, value: value })
+    .map((key, value) => Entry { key: key, value: value })
   let body = Parse.skip_l(sym(r"{"), Parse.many(entry)).skip_r(sym(r"}"))
   let start = Parse.skip_l(space(), Parse.keyword(space(), "config"))
-  Parse.rule("lite.config", Parse.skip_l(start, body).map(|entries| Config { entries: entries }))
+  Parse.rule("lite.config", Parse.skip_l(start, body).map(entries => Config { entries: entries }))
 }

@@ -20,7 +20,7 @@ fn main() -> int {
     | Err(_) -> panic("抽選範囲が不正です")
 
     let row = thresholds[state]
-    state = match Iter.find(Iter.range(0, len(row), 1), |i| draw < row[i]) with
+    state = match Iter.find(Iter.range(0, len(row), 1), i => draw < row[i]) with
     | Some(next) -> next
     | .None -> panic("遷移の重みが不正です")
 

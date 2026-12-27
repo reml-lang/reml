@@ -75,7 +75,7 @@ fn check_all(loopback_v4: SocketAddress, loopback_v6: SocketAddress, listen_addr
 }
 
 fn main() -> i64 {
-  let token = Task.with_task_scope(|scope| Ok(Task.cancellation(scope)))
+  let token = Task.with_task_scope(scope => Ok(Task.cancellation(scope)))
   match (Addr.parse_socket("127.0.0.1:0"), Addr.parse_socket("[::1]:0"), Addr.parse_socket("0.0.0.0:0"), token) with
   | (Ok(loopback_v4), Ok(loopback_v6), Ok(listen_address), Ok(cancellation)) ->
     check_all(loopback_v4, loopback_v6, listen_address, cancellation)

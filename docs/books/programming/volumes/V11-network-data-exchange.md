@@ -280,7 +280,7 @@ module Book.V11.SchemaMigrationSurface
 use std.encode.schema as Schema
 use std.db.migration as Migration
 
-fn build(name: string) -> Schema<Json> = Schema.schema(name, |_builder| ())
+fn build(name: string) -> Schema<Json> = Schema.schema(name, _builder => ())
 
 fn main() -> int {
   let old = build("Session")
@@ -1145,7 +1145,7 @@ module Book.V11.MigrationDataType
 use std.db.migration as Migration
 use std.encode.schema as Schema
 
-fn schema() -> Schema<string> = Schema.schema("Session", |_builder| ())
+fn schema() -> Schema<string> = Schema.schema("Session", _builder => ())
 
 fn main() -> int {
   let _ = Migration.verify_migration("old", 1, schema())

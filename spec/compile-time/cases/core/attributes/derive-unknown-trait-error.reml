@@ -1,0 +1,4 @@
+@derive(Show)
+type Shape = | Circle(int) | Dot
+
+fn main() { }

@@ -11,7 +11,7 @@ fn statement_value() -> Parse.Parser<int> {
     .skip_l(Parse.expect_ident())
     .skip_l(Parse.expect_symbol("="))
     .then(Parse.expect_int())
-    .map(|(_, value)| value)
+    .map(((_, value)) => value)
 }
 
 fn statement_recovering() -> Parse.Parser<int> {
@@ -23,7 +23,7 @@ fn statement_recovering() -> Parse.Parser<int> {
   // `until` は同期点を消費する設計（2-5 §E-1）。
   Parse.recover_with_default(
     stmt,
-    Parse.expect_symbol(";").map(|_| ()),
+    Parse.expect_symbol(";").map(_ => ()),
     0
   )
 }

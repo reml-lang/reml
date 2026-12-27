@@ -4,15 +4,15 @@ module destructured_closures
 type Tools = { name: string, apply: (int) -> string }
 
 fn text(a: int, tag: string) -> string = "{tag}{a}-xxxxxxxxxxxxxxxxxxxxxxxx"
-fn pair(k: int) -> ((int) -> string, string) = (|x| text(x + k, "p"), text(k, "n"))
-fn numbered(k: int) -> ((int) -> int, int) = (|x| x + k, k)
-fn nested(k: int) -> (((int) -> int, int), (string) -> string) = ((|x| x * k, 2), |s| "{s}{k}")
+fn pair(k: int) -> ((int) -> string, string) = (x => text(x + k, "p"), text(k, "n"))
+fn numbered(k: int) -> ((int) -> int, int) = (x => x + k, k)
+fn nested(k: int) -> (((int) -> int, int), (string) -> string) = ((x => x * k, 2), s => "{s}{k}")
 fn two(k: int) -> ((int, (int) -> int) -> int, (string) -> ()) =
-  (|x, f| f(x) + k, |s| { let _ = println(s) })
-fn printer(k: int) -> (string) -> () = |s| { let _ = println("{s}{k}") }
+  ((x, f) => f(x) + k, s => { let _ = println(s) })
+fn printer(k: int) -> (string) -> () = s => { let _ = println("{s}{k}") }
 fn checked(k: int) -> Result<((int) -> int, string), string> =
-  if k < 0 then Err(text(k, "e")) else Ok((|x| x - k, text(k, "r")))
-fn tools(k: int) -> Tools = { name: text(k, "t"), apply: |x| text(x * k, "a") }
+  if k < 0 then Err(text(k, "e")) else Ok((x => x - k, text(k, "r")))
+fn tools(k: int) -> Tools = { name: text(k, "t"), apply: x => text(x * k, "a") }
 
 /// 解放した領域を別の文字列で埋め、古い参照が残っていれば結果を変える。
 fn churn(a: int) -> int {
@@ -44,7 +44,7 @@ fn main() -> int {
   var bad = 0
   for i in 0..200 { if check(5) != expected { bad += 1 } }
   let (combine, say) = two(3)
-  say("said {combine(4, |x| x * 10)}")
+  say("said {combine(4, x => x * 10)}")
   let show = printer(7)
   show("shown ")
   let _ = println("{bad}")

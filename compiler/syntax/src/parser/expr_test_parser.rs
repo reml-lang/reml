@@ -143,14 +143,17 @@ fn make_case_record(
     let name_value = make_optional_case_name(name_expr, span);
     let fields = vec![
         RecordField {
+            quoted: false,
             key: key_name,
             value: name_value,
         },
         RecordField {
+            quoted: false,
             key: key_source,
             value: source_expr,
         },
         RecordField {
+            quoted: false,
             key: key_expect,
             value: expect_expr,
         },

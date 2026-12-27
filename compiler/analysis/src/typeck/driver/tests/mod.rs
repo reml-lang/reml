@@ -10,6 +10,7 @@ mod inference;
 mod propagation;
 mod registry;
 mod safety;
+mod tuple_lambdas;
 
 fn canonical_nested_match_collect_source() -> String {
     [

@@ -17,7 +17,7 @@ try let voice = Sound.play(session, clip, options)
 
 ```reml
 let format = Sound.stereo().{ rate: 44100, voices: 4 }
-let result = Sound.with_offline(format) <| |s| {
+let result = Sound.with_offline(format) <| s => {
   try Sound.render_wav(s, Sound.frames(64))
   Sound.next_frame(s)
 }
@@ -214,7 +214,7 @@ try Graph.ramp(session, voice, pan, to: 1.0, duration: Sound.frames(24000))
 `use package(Processor).processor as Dsp` で読み込む。次はクリップ全体のピークを0.8に合わせてから、先頭の480フレームをフェードインし、区間ごとに倍率を半減する。
 
 ```reml
-let filter = Dsp.processor(1.0) <| |level, block| {
+let filter = Dsp.processor(1.0) <| (level, block) => {
   let sound = block |> Dsp.fade_in(480) |> Dsp.gain(level)
   { state: level * 0.5, samples: sound.samples }
 }

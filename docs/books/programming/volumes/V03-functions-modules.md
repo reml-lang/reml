@@ -2561,7 +2561,7 @@ let even = apply(3, is_even)
 fn(pace: int) -> bool { pace >= target }
 ```
 
-`fn(...)`、矢印、波括弧には、それぞれ異なる役割があります。型を書かないときは `|pace| pace >= target` の縦棒形式も使えます。
+`fn(...)`、矢印、波括弧には、それぞれ異なる役割があります。同じ処理は `(pace: int) -> bool => (pace >= target)` とも、型を省いて `pace => (pace >= target)` とも書けます。
 
 | 構文 | 役割 | この例の意味 |
 |---|---|---|
@@ -2926,7 +2926,7 @@ fn pace_checker(target: int) -> fn(int) -> bool {
 ```text
 作成側:
   target = 80
-  reached = |pace| pace >= target
+  reached = pace => (pace >= target)
 
 呼び出し側:
   target = 100

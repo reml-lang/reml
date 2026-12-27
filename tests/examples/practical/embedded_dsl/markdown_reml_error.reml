@@ -10,11 +10,11 @@ let reml_space =
     |> Parse.skip_many
 
 fn ident() -> Parser<string> {
-  Parse.token(Parse.identifier(), reml_space).map(|pair| pair.0)
+  Parse.token(Parse.identifier(), reml_space).map(pair => pair.0)
 }
 
 fn number() -> Parser<string> {
-  Parse.token(Parse.int10(), reml_space).map(|pair| pair.0)
+  Parse.token(Parse.int10(), reml_space).map(pair => pair.0)
 }
 
 let reml_stmt: Parser<()> =
@@ -24,7 +24,7 @@ let reml_stmt: Parser<()> =
       .then(ident())
       .then(Parse.symbol(reml_space, "="))
       .then(number())
-      .map(|_| ())
+      .map(_ => ())
   )
 
 let reml_block = embedded_dsl(
@@ -37,7 +37,7 @@ let reml_block = embedded_dsl(
   context: std.tools.ContextBridge.inherit(["scope", "type_env"])
 )
 
-let markdown = Parse.rule("markdown", reml_block.map(|_| ()))
+let markdown = Parse.rule("markdown", reml_block.map(_ => ()))
 
 fn main() -> string {
   let input = "```reml\nlet answer = 42\n"

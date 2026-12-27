@@ -802,7 +802,7 @@ fn identity(value: TemplateValue, _args: List<TemplateValue>) -> Result<Template
     Ok(value)
 }
 let ill_effect = {
-    let identity = |value, _args| { println("side effect"); Ok(value) }
+    let identity = (value, _args) => { println("side effect"); Ok(value) }
     Filters.register_pure(Filters.empty(), "side_effect", identity)
 }
 "#,
@@ -814,7 +814,7 @@ fn identity(value: TemplateValue, _args: List<TemplateValue>) -> Result<Template
     Ok(value)
 }
 test filter_shadowing {
-    let identity = |value, _args| { println("side effect"); Ok(value) }
+    let identity = (value, _args) => { println("side effect"); Ok(value) }
     expect match Filters.register_pure(Filters.empty(), "side_effect", identity) {
     | Ok(_) -> true
     | Err(_) -> false

@@ -11,14 +11,14 @@ use std.system.diagnostics as Diagnostics
 use std.system.cli as Cli
 
 fn int_schema() -> Schema<int> =
-  Schema.schema("P50SystemPortable002Int", |_builder| ())
+  Schema.schema("P50SystemPortable002Int", _builder => ())
 
 fn diagnostic() -> Diagnostic =
   Diag.finish(Diag.with_code(Diag.builder("p50 system portable 002"), "p50.system.portable.002"))
 
 fn parse_stream(path: Path, schema: Schema<int>) -> Result<Result<int, Diagnostic>, IoError> !{io, io_blocking, config, write} {
-  IO.with_reader(path, |reader| {
-    let buffered: BufferedReader<Reader> = try Errors.map_error(IO.buffered(reader, 4096), |failure| failure.cause)
+  IO.with_reader(path, reader => {
+    let buffered: BufferedReader<Reader> = try Errors.map_error(IO.buffered(reader, 4096), failure => failure.cause)
     Ok(Config.parse_yaml_stream(buffered, schema))
   })
 }

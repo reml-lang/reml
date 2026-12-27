@@ -44,7 +44,7 @@ module sample.config
 // @dsl_export を使用し、DSLの構成や能力(capability)をコンパイラに伝えます
 @dsl_export(category: "config", requires_capabilities: ["std.encode.manifest"], version: "0.1")
 pub fn config_dsl() -> Parser<AppConfig> =
-  root_object(|builder| builder)
+  root_object(builder => builder)
 
 @dsl_export(name: "config_orchestrator", requires_capabilities: ["std.encode.manifest"])
 pub fn config_orchestrator() -> ExecutionGraph<(), AppConfig> =

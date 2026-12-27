@@ -2,8 +2,7 @@
 
 use super::{
     delimited_with_cut, range_to_span, CutParserExt, Expr, ExprKind, Ident, Literal, LiteralKind,
-    Param, Pattern, RecordField, TokenKind, TypeAnnot,
-    TypeArrayLength,
+    Pattern, RecordField, TokenKind, TypeAnnot, TypeArrayLength,
 };
 use crate::parser::parse_error::Simple;
 use chumsky::{prelude::*, Parser as ChumskyParser};
@@ -110,6 +109,23 @@ fn generated_list(items: Vec<Item>, span: super::Span) -> Expr {
         closing,
     )));
     Expr::block(statements, span)
+}
+
+/// `[for item in source -> value]` と同じ式を作る。
+pub fn generated_list_from(item: Ident, source: Expr, value: Expr, span: super::Span) -> Expr {
+    let pattern = Pattern {
+        span: item.span,
+        kind: super::ast::PatternKind::Var(item),
+    };
+    generated_list(
+        vec![Item::For(
+            pattern,
+            source,
+            Box::new(Item::Value(value)),
+            span,
+        )],
+        span,
+    )
 }
 
 pub(super) fn build_array_literal<'src, E, P, L>(
@@ -239,44 +255,17 @@ where
         })
 }
 
-fn build_record_field<'src, P, T, E, I>(
-    pattern_for_lambda_param: &P,
-    type_parser_for_expr: &T,
-    expr: &E,
-    ident: I,
-) -> impl ChumskyParser<TokenKind, RecordField, Error = Simple<TokenKind>> + Clone + 'src
-where
-    P: ChumskyParser<TokenKind, Pattern, Error = Simple<TokenKind>> + Clone + 'src,
-    T: ChumskyParser<TokenKind, TypeAnnot, Error = Simple<TokenKind>> + Clone + 'src,
-    E: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
-    I: ChumskyParser<TokenKind, Ident, Error = Simple<TokenKind>> + Copy + 'src,
-{
-    let record_lambda_param =
-        build_record_lambda_parameter(pattern_for_lambda_param, type_parser_for_expr, expr);
-
-    let record_lambda_params = build_record_lambda_parameters(&record_lambda_param);
-
-    let record_field_lambda = build_record_field_lambda(&record_lambda_params, expr);
-
-    let record_field_value = choice((record_field_lambda, expr.clone()));
-
-    build_record_literal_field(ident, record_field_value)
-}
-
-pub(super) fn build_record_fields<'src, P, T, E, I>(
-    pattern_for_lambda_param: &P,
-    type_parser_for_expr: &T,
+pub(super) fn build_record_fields<'src, E, I>(
+    source: &'src str,
     expr: &E,
     ident: I,
 ) -> impl ChumskyParser<TokenKind, Vec<RecordField>, Error = Simple<TokenKind>> + Clone + 'src
 where
-    P: ChumskyParser<TokenKind, Pattern, Error = Simple<TokenKind>> + Clone + 'src,
-    T: ChumskyParser<TokenKind, TypeAnnot, Error = Simple<TokenKind>> + Clone + 'src,
     E: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
     I: ChumskyParser<TokenKind, Ident, Error = Simple<TokenKind>> + Copy + 'src,
 {
     let record_literal_field =
-        build_record_field(pattern_for_lambda_param, type_parser_for_expr, expr, ident);
+        build_quoted_field(source, expr.clone()).or(build_record_literal_field(ident, expr.clone()));
 
     just(TokenKind::LBrace)
         .ignore_then(
@@ -289,19 +278,15 @@ where
 }
 
 /// `.{ field: value }` の波括弧部分。項目は一つ以上、省略形と末尾コンマを許す。
-pub(super) fn build_record_update_fields<'src, P, T, E, I>(
-    pattern_for_lambda_param: &P,
-    type_parser_for_expr: &T,
+pub(super) fn build_record_update_fields<'src, E, I>(
     expr: &E,
     ident: I,
 ) -> impl ChumskyParser<TokenKind, Vec<RecordField>, Error = Simple<TokenKind>> + Clone + 'src
 where
-    P: ChumskyParser<TokenKind, Pattern, Error = Simple<TokenKind>> + Clone + 'src,
-    T: ChumskyParser<TokenKind, TypeAnnot, Error = Simple<TokenKind>> + Clone + 'src,
     E: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
     I: ChumskyParser<TokenKind, Ident, Error = Simple<TokenKind>> + Copy + 'src,
 {
-    let field = build_record_field(pattern_for_lambda_param, type_parser_for_expr, expr, ident);
+    let field = build_record_literal_field(ident, expr.clone());
 
     just(TokenKind::LBrace)
         .ignore_then(
@@ -362,71 +347,6 @@ where
         })
 }
 
-fn build_record_lambda_parameter<'src, P, T, E>(
-    pattern_for_lambda_param: &P,
-    type_parser_for_expr: &T,
-    expr: &E,
-) -> impl ChumskyParser<TokenKind, Param, Error = Simple<TokenKind>> + Clone + 'src
-where
-    P: ChumskyParser<TokenKind, Pattern, Error = Simple<TokenKind>> + Clone + 'src,
-    T: ChumskyParser<TokenKind, TypeAnnot, Error = Simple<TokenKind>> + Clone + 'src,
-    E: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
-{
-    pattern_for_lambda_param
-        .clone()
-        .then(
-            just(TokenKind::Colon)
-                .ignore_then(type_parser_for_expr.clone())
-                .or_not(),
-        )
-        .then(just(TokenKind::Assign).ignore_then(expr.clone()).or_not())
-        .map(|((pattern, ty), default)| Param {
-            external_label: None,
-            span: pattern.span,
-            pattern,
-            type_annotation: ty,
-            default,
-        })
-}
-
-fn build_record_lambda_parameters<'src, P>(
-    record_lambda_param: &P,
-) -> impl ChumskyParser<TokenKind, Vec<Param>, Error = Simple<TokenKind>> + Clone + 'src
-where
-    P: ChumskyParser<TokenKind, Param, Error = Simple<TokenKind>> + Clone + 'src,
-{
-    just(TokenKind::LParen)
-        .ignore_then(
-            record_lambda_param
-                .clone()
-                .separated_by(just(TokenKind::Comma))
-                .allow_trailing(),
-        )
-        .then_ignore(just(TokenKind::RParen))
-}
-
-fn build_record_field_lambda<'src, P, E>(
-    record_lambda_params: &P,
-    expr: &E,
-) -> impl ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src
-where
-    P: ChumskyParser<TokenKind, Vec<Param>, Error = Simple<TokenKind>> + Clone + 'src,
-    E: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
-{
-    record_lambda_params
-        .clone()
-        .then_ignore(just(TokenKind::Arrow))
-        .then(expr.clone())
-        .map_with_span(|(params, body), span: Range<usize>| Expr {
-            span: range_to_span(span),
-            kind: ExprKind::Lambda {
-                params,
-                ret_type: None,
-                body: Box::new(body),
-            },
-        })
-}
-
 fn build_record_literal_field<'src, I, V>(
     ident: I,
     record_field_value: V,
@@ -444,9 +364,35 @@ where
         .map(|(key, value)| make_record_field(key, value))
 }
 
+/// `"content-type": value`。識別子にできないキーを文字列で書く。省略形はない。
+fn build_quoted_field<'src, V>(
+    source: &'src str,
+    value: V,
+) -> impl ChumskyParser<TokenKind, RecordField, Error = Simple<TokenKind>> + Clone + 'src
+where
+    V: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
+{
+    super::expr_primitives::build_string_value(source)
+        .map_with_span(|name, span: Range<usize>| Ident {
+            name,
+            span: range_to_span(span),
+        })
+        .then_ignore(just(TokenKind::Colon))
+        .then(value)
+        .map(|(key, value)| RecordField {
+            key,
+            quoted: true,
+            value,
+        })
+}
+
 pub(super) fn make_record_field(key: Ident, value: Option<Expr>) -> RecordField {
     let value = value.unwrap_or_else(|| Expr::identifier(key.clone()));
-    RecordField { key, value }
+    RecordField {
+        key,
+        quoted: false,
+        value,
+    }
 }
 
 #[cfg(test)]

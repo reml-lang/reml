@@ -3,6 +3,6 @@ module Spec.Matrix.S1_2.C4.AnnotationBidirectional
 use std.errors
 
 fn main() -> int {
-  let to_int: (bool) -> int = |flag| if flag then 1 else 0
+  let to_int: (bool) -> int = flag => if flag then 1 else 0
   to_int(true)
 }

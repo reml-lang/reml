@@ -669,6 +669,7 @@ TypedRecordLiteral ::= UpperIdent RecordLiteral
                      | Ident "." { MemberIdent "." } UpperIdent RecordLiteral
                      | ContextualConstructor RecordLiteral
 FieldInit       ::= Ident [ ":" Expr ]
+                  | StringLiteral ":" Expr
 UpdateField     ::= Ident [":" Expr]
 ArrayLiteral    ::= "[" [ListItem { "," ListItem } [","]] "]"
                   | "[" [Expr { "," Expr } ","] "*" "]"
@@ -716,7 +717,7 @@ ListItem        ::= "when" Expr "then" ListItem
 | --- | --- |
 | `()` | 単位値です。[リテラル & 字句要素](#7-リテラル--字句要素)の `UnitLiteral` で定義します |
 | `(expr)` / `TupleLiteral` | 前者は括弧付きの式、後者は2要素以上のtupleです。末尾コンマを付けても `(expr,)` は許可しません |
-| `RecordLiteral` / `TypedRecordLiteral` | fieldの値を `name: expr`、既存の同名束縛を使う省略形を `name` と書きます。型名を前置する場合は、その定義とfieldの契約へ照合します |
+| `RecordLiteral` / `TypedRecordLiteral` | fieldの値を `name: expr`、既存の同名束縛を使う省略形を `name` と書きます。型名を前置する場合は、その定義とfieldの契約へ照合します。文字列のキー `"name": expr` は、期待する型が `Json` か `Map<string, T>` の位置だけで使えます。 [`Json` と `Map` のリテラル](../values/values-and-types.md#json-と-map-のリテラル) |
 | `RecordUpdate` | 後置の `.{` の内側に一つ以上の `name: expr` または `name` を指定します。`name` は `name: name` と同じです。指定した既存フィールドを置き換えた新しい値を作ります。前置の `try` / `!` / `-` より強く結合するため、対象がそれらの式のときは `(try get()).{ a: 0 }` のように括弧を付けます |
 | `ArrayLiteral` | 0要素以上です。要素型を揃えます。生成節を含むときは `List` になります。末尾の単独の `*` は `Buffer` を指定し、各要素には通常の式だけを許します。`[値; 長さ]` は同じ値を並べた固定長配列です。長さには型と同じ [`ArrayLength`](#6-型式) を使います。 [配列の繰り返し](../values/values-and-types.md#array-repeat) |
 
@@ -728,7 +729,7 @@ tuple・record・arrayの末尾コンマを許します。recordの省略形で�
 
 fieldの値の評価順とABIの格納順は別です。
 
-`{}`のような空の波括弧は、この非空の `RecordLiteral` と区別し、[文とブロック](#3-文とブロック)のblockとの関係を確認してください。
+`{}`のような空の波括弧は、期待する型が `Json` か `Map<string, T>` なら空の値になり、それ以外はブロックになります。この非空の `RecordLiteral` と区別し、[文とブロック](#3-文とブロック)のblockとの関係を確認してください。
 
 **旧record表記。** 明示fieldを `:` へ同期しました。D003当初の `=` をreader-only互換候補とした記録は履歴として読み、現行[タプル / レコード / 配列](../values/values-and-types.md#e1-タプル--レコード--配列)/H・profile 5・parserの正準形へ混ぜません。
 
@@ -880,19 +881,40 @@ frontendの受理、型付きABI情報の保持、LLVMのpre/post検証、object
 **無名関数。** `Lambda` は関数の値を作る形です。作成と、本体の呼出しを区別してください。
 
 ```ebnf
-Lambda          ::= BarLambdaHead Expr
+Lambda          ::= ArrowParams "=>" Expr
                   | "fn" "(" LambdaParams? ")" [RetType] FnBody
-BarLambdaHead   ::= "||" | "|" [BarParams] "|"
-BarParams       ::= Pattern { "," Pattern } [","]
+ArrowParams     ::= Ident
+                  | "_"
+                  | "(" LambdaParams? ")" [RetType]
 LambdaParams    ::= LambdaParam { "," LambdaParam } [","]
-LambdaParam     ::= Pattern [":" Type]
+LambdaParam     ::= LambdaPattern [":" Type]
+LambdaPattern   ::= Ident
+                  | "_"
+                  | "(" LambdaPattern "," LambdaPattern { "," LambdaPattern } [","] ")"
 ```
 
-引数は0個以上で、縦棒形式で引数が0個の場合は `|| body` と書きます。縦棒形式には型注釈と戻り値型を書けません。型を書くときは `fn(...)` を使います。ラムダの仮引数に外部ラベルと既定式はありません。正準言語プロファイル7では旧 `fn(...) => 式` を診断し、`=` または直接のブロックを案内します。
+引数は0個以上です。`=>` 形式で引数が1個の名前か `_` だけなら括弧を省けます。0個の場合、2個以上の場合、タプルを分解する場合、型を書く場合は括弧で囲みます。
+
+`(` で始まる式は、対応する `)` の直後が `=>` か、戻り値型を挟んだ `-> 型 =>` のときだけ引数の並びとして読みます。それ以外は、括弧で囲んだ式、タプル、`()` のいずれかです。
+
+`match` のガードと、リストの生成節の反復元では、括弧の外にある最初の `->` を区切りとして読みます。戻り値型の始まりにはなりません。`| n when (ok) -> y => y` のガードは `(ok)`、アームの値は `y => y` です。戻り値型のあるラムダをこれらの式へ直接書くときは、ラムダを括弧で囲みます。`any((q) -> bool => ok(q))` のように呼出しの括弧の中なら、そのまま書けます。
+
+`=>` は、引数の名前、`_`、引数を閉じる `)`、または戻り値型の末尾と同じ行に置きます。戻り値型の `->` も `)` と同じ行に置きます。丸括弧の中でも同じです。`=>` の後ろと、引数や戻り値型の括弧の中では改行できます。戻り値型が `>` で終わるときは、`Result<int, string> => 式` のように `=>` の前に空白を置きます。続けて書くと `>=` と読まれるためです。
+
+本体は `=>` の右側の式全体です。`x => y => x + y` は `x => (y => x + y)` と同じです。
+
+型は、どちらの形式でも仮引数ごとに省けます。どちらの形式の仮引数にも、外部ラベルと既定式はありません。
+
+正準言語プロファイル7では、廃止した書き方を次のように診断します。
+
+| 書き方 | 診断コード | 書き換え |
+| --- | --- | --- |
+| `\|x\| 式`、`\|\| 式` | `language.lambda.bar_retired` | `x => 式`、`() => 式` |
+| `fn(...) => 式` | `language.lambda.arrow_retired` | `=` または直接のブロック |
 
 通常完了する本体の値が返却値になり、明示した戻り値型には本体を整合させます。引数のパターン分解・外側の字句スコープにある束縛の捕捉は[無名関数（ラムダ）](../values/expressions.md#c5-無名関数ラムダ)と1.2に従います。
 
-閉じる縦棒、既定式の拒否、戻り値型、旧表記の受理期間の照合は実行記録を参照してください。型の括弧と縦棒の結合は[型式](#6-型式)を参照してください。
+既定式の拒否、戻り値型、旧表記の受理期間の照合は実行記録を参照してください。型の括弧と縦棒の結合は[型式](#6-型式)を参照してください。
 
 **効果の発生と再開。** 操作宣言・handlerの構造は[宣言](#2-宣言)、型・効果・継続の契約は[効果宣言とハンドラ構文（実験段階）](../control/effects.md#b5-効果宣言とハンドラ構文実験段階)と1.3を参照してください。
 

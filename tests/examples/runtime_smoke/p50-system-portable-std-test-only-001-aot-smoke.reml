@@ -7,7 +7,7 @@ use std.encode.schema as Schema
 use std.collections.list as List
 
 fn schema() -> Schema<int> =
-  Schema.schema("P50SystemConfig", |_builder| ())
+  Schema.schema("P50SystemConfig", _builder => ())
 
 fn sink(_diagnostic: Diagnostic) -> Result<(), AuditError> {
   Ok(())

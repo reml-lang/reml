@@ -6,8 +6,8 @@ use std.concurrency.task as Task
 use std.time.duration as Duration
 
 fn main() -> int {
-  let outcome = Task.with_task_scope(|scope| {
-    let future = Task.future.map(Task.sleep_async(Duration.from_millis(1)), |_| Slots.new(42))
+  let outcome = Task.with_task_scope(scope => {
+    let future = Task.future.map(Task.sleep_async(Duration.from_millis(1)), _ => Slots.new(42))
     let owner = Task.task_scope.spawn(scope, future)
     let tasks = List.singleton(owner)
     let cancellation = Task.cancellation(scope)

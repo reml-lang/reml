@@ -56,7 +56,7 @@ fn update(m: Model, input: Game.Input<Action>, shown: Game.Display<Model>) -> Mo
 
 fn main() -> int = Game.run("小さな太陽系", (960, 600), { time: 0.0, belt: true },
   [Game.bind(Action.Toggle, [Game.Source.Space])], update,
-  draw: |canvas, m| {
+  draw: (canvas, m) => {
     try Space.draw(canvas, view(m))
     Draw.text(canvas, Draw.point(12, 24), "空白キー: 小惑星の表示")
   })

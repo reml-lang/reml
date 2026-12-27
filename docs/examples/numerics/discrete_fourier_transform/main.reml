@@ -8,7 +8,7 @@ const TAU: float = 6.283185307179586
 
 fn dft(samples: List<Complex>) -> Result<Complex[*], CollectError> {
   let size = len(samples)
-  Buffer.generate(size, |k| {
+  Buffer.generate(size, k => {
     let step = -TAU * (k as float) / (size as float)
     var sum = C.new(0.0, 0.0)
     for (n, sample) in Iter.enumerate(List.to_iter(samples)) {

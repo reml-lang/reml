@@ -35,7 +35,7 @@ let parser =
         ),
         Parse.skip_l(sym("|"), until)
       ),
-      |_| ()
+      _ => ()
     ),
     Parse.eof()
   )

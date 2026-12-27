@@ -1021,6 +1021,7 @@ fn qualify_trait_item_references(
             params,
             ret_type,
             body,
+            ..
         } => {
             params
                 .iter_mut()

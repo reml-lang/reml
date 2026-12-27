@@ -20,9 +20,9 @@ fn checked_factory_result_is_generalized_without_repeating_the_call() {
     use reml_mir::MirFactoryLayout;
 
     for factory in [
-        "fn factory<T>() -> fn(T) -> T = |value| value",
-        "fn factory<T>() -> fn(T) -> T { var ready = false; ready = true; let id = |value| if ready then value else value; id }",
-        "fn factory<T>(ready: bool = true) -> fn(T) -> T = if ready then |value| value else |value| value",
+        "fn factory<T>() -> fn(T) -> T = value => value",
+        "fn factory<T>() -> fn(T) -> T { var ready = false; ready = true; let id = value => if ready then value else value; id }",
+        "fn factory<T>(ready: bool = true) -> fn(T) -> T = if ready then value => value else value => value",
     ] {
         let call = if factory.contains("ready: Bool") { "factory(true)" } else { "factory()" };
         let source = format!(
@@ -69,13 +69,13 @@ fn checked_factory_result_is_generalized_without_repeating_the_call() {
 #[test]
 fn factory_generalization_keeps_effects_and_shared_state_monomorphic() {
     for (setup, factory, binding) in [
-        ("", "fn factory<T>() -> fn(T) -> T { println(\"creating\"); |value| value }", "let id = factory()"),
-        ("", "fn factory<T>() -> fn(T) -> T = |value| value", "var id = factory()"),
-        ("", "fn factory<T>() -> fn(T) -> T = |value| value", "let id: fn(int) -> int = factory()"),
-        ("", "fn factory<T>(ready: bool = { println(\"default\"); true }) -> fn(T) -> T = if ready then |value| value else |value| value", "let id = factory()"),
+        ("", "fn factory<T>() -> fn(T) -> T { println(\"creating\"); value => value }", "let id = factory()"),
+        ("", "fn factory<T>() -> fn(T) -> T = value => value", "var id = factory()"),
+        ("", "fn factory<T>() -> fn(T) -> T = value => value", "let id: fn(int) -> int = factory()"),
+        ("", "fn factory<T>(ready: bool = { println(\"default\"); true }) -> fn(T) -> T = if ready then value => value else value => value", "let id = factory()"),
         (
             "",
-            "fn factory<T>(state: Slot<Option<T>>) -> fn(T) -> T = |value| { state.value = Some(value); value }",
+            "fn factory<T>(state: Slot<Option<T>>) -> fn(T) -> T = value => { state.value = Some(value); value }",
             "let state = Slot(None); let id = factory(state)",
         ),
     ] {
@@ -95,17 +95,17 @@ fn explicitly_quantified_factory_results_are_instantiated_at_each_call() {
 
     for source in [
         "fn same<T>(value: T) -> T = value
-         fn factory() -> fn<T>(T) -> T = |value| same(value)
+         fn factory() -> fn<T>(T) -> T = value => same(value)
          fn main() -> int { let id = factory(); let number = id(40); if id(true) then number + 2 else 0 }",
-        "fn factory<T>(base: T) -> fn<U>(U) -> (T, U) = |value| (base, value)
+        "fn factory<T>(base: T) -> fn<U>(U) -> (T, U) = value => (base, value)
          fn main() -> int { let pair = factory(40); let (_, flag) = pair(true); let (base, offset) = pair(2); if flag then base + offset else 0 }",
-        "fn factory<T>(base: T) -> fn<T>(T) -> T = |value| value
+        "fn factory<T>(base: T) -> fn<T>(T) -> T = value => value
          fn main() -> int { let id = factory(false); if id(true) then id(42) else 0 }",
-        "fn factory() -> fn<T>(T) -> T { return |value| value }
+        "fn factory() -> fn<T>(T) -> T { return value => value }
          fn apply(id: fn<U>(U) -> U) -> int { if id(true) then id(42) else 0 }
          fn main() -> int = apply(factory())",
         "type alias Identity = fn<U>(U) -> U
-         fn main() -> int { let id: Identity = |value| value; if id(true) then id(42) else 0 }",
+         fn main() -> int { let id: Identity = value => value; if id(true) then id(42) else 0 }",
     ] {
         let parsed = ParserDriver::parse(source);
         assert!(parsed.diagnostics.is_empty(), "{source}: {:?}", parsed.diagnostics);
@@ -132,15 +132,15 @@ fn explicitly_quantified_factory_results_are_instantiated_at_each_call() {
 #[test]
 fn explicitly_quantified_factory_results_reject_fixed_types_and_shared_state() {
     for source in [
-        "fn factory() -> fn<T>(T) -> T = |value| 42",
-        "fn factory<T>(base: T) -> fn<T>(T) -> T = |value| base",
+        "fn factory() -> fn<T>(T) -> T = value => 42",
+        "fn factory<T>(base: T) -> fn<T>(T) -> T = value => base",
         "fn factory(ready: bool) -> fn<T>(T) -> T {
-             if ready then { return |value| 42 }
-             |value| value
+             if ready then { return value => 42 }
+             value => value
          }",
         "fn factory() -> fn<T>(T) -> T {
              let state = Slot(None)
-             |value| { state.value = Some(value); value }
+             value => { state.value = Some(value); value }
          }",
     ] {
         let parsed = ParserDriver::parse(source);
@@ -164,31 +164,31 @@ fn explicitly_quantified_factory_results_reject_fixed_types_and_shared_state() {
 fn returned_callable_effects_distinguish_creation_and_invocation() {
     for (factory, body, bound, diagnostic) in [
         (
-            "fn factory() -> fn<T>(T) -> T !{} = |value| value",
+            "fn factory() -> fn<T>(T) -> T !{} = value => value",
             "let id = factory(); let number = id(40); if id(true) then number + 2 else 0",
             "",
             None,
         ),
         (
-            "fn factory<T>() -> fn(T) -> T !{} = |value| { println(\"called\"); value }",
+            "fn factory<T>() -> fn(T) -> T !{} = value => { println(\"called\"); value }",
             "let id = factory(); let number = id(40); if id(true) then number + 2 else 0",
             "io",
             None,
         ),
         (
-            "fn factory() -> fn<T>(T) -> T !{} = |value| { println(\"called\"); value }",
+            "fn factory() -> fn<T>(T) -> T !{} = value => { println(\"called\"); value }",
             "let _ = factory(); 42",
             "",
             None,
         ),
         (
-            "fn factory() -> fn<T>(T) -> T !{} = |value| { println(\"called\"); value }",
+            "fn factory() -> fn<T>(T) -> T !{} = value => { println(\"called\"); value }",
             "factory()(42)",
             "",
             Some("effects.contract.mismatch"),
         ),
         (
-            "fn factory() -> fn<T>(T) -> T !{io} { println(\"creating\"); |value| value }",
+            "fn factory() -> fn<T>(T) -> T !{io} { println(\"creating\"); value => value }",
             "let _ = factory(); 42",
             "",
             Some("effects.contract.mismatch"),
@@ -231,7 +231,7 @@ fn returned_callable_effects_follow_alternative_returns_and_wrappers() {
         fn log(value: i64) -> i64 { println("called"); value }
         fn factory(ready: bool) -> fn(i64) -> i64 !{} {
             if ready then { return log }
-            let id = |value| value
+            let id = value => value
             id
         }
         fn forward() -> fn(i64) -> i64 !{} = factory(true)
@@ -291,7 +291,7 @@ fn returned_callable_effects_follow_captured_immutable_functions() {
         fn log(value: i64) -> i64 { println("called"); value }
         fn factory() -> fn(i64) -> i64 !{} {
             let captured = log
-            |value| captured(value)
+            value => captured(value)
         }
         fn main() -> i64 !{io} = factory()(42)
     "#;
@@ -305,12 +305,12 @@ fn returned_callable_effects_follow_captured_immutable_functions() {
 fn returned_callable_effects_remain_unproven_for_opaque_values() {
     for (factory, main) in [
         (
-            "fn factory(source: fn(i64) -> i64) -> fn(i64) -> i64 !{} = |value| source(value)",
-            "let call = factory(|value| value); call(42)",
+            "fn factory(source: fn(i64) -> i64) -> fn(i64) -> i64 !{} = value => source(value)",
+            "let call = factory(value => value); call(42)",
         ),
         (
-            "fn factory() -> fn(i64) -> i64 !{} = |value| value",
-            "var call = factory(); call = |value| { println(\"dynamic\"); value }; call(42)",
+            "fn factory() -> fn(i64) -> i64 !{} = value => value",
+            "var call = factory(); call = value => { println(\"dynamic\"); value }; call(42)",
         ),
     ] {
         let source = format!("{factory}\nfn main() -> i64 !{{}} {{ {main} }}");
@@ -334,8 +334,8 @@ fn returned_callable_effects_remain_unproven_for_opaque_values() {
 #[test]
 fn tuple_and_record_destructuring_preserve_generalized_function_types() {
     for binding in [
-        "let (id, _) = (|value| value, 0)",
-        "let { id, .. } = { id: |value| value, ignored: 0 }",
+        "let (id, _) = (value => value, 0)",
+        "let { id, .. } = { id: value => value, ignored: 0 }",
     ] {
         let source = format!(
             "fn main() -> int !{{}} {{ {binding}; let number = id(40); if id(true) then number + 2 else 0 }}"
@@ -355,8 +355,8 @@ fn tuple_and_record_destructuring_preserve_generalized_function_types() {
 #[test]
 fn effect_bounds_follow_functions_destructured_from_literals() {
     for binding in [
-        "let (report, _) = (|| { println(\"called\"); 42 }, 0)",
-        "let {report, ..} = {report: || { println(\"called\"); 42 }, ignored: 0}",
+        "let (report, _) = (() => { println(\"called\"); 42 }, 0)",
+        "let {report, ..} = {report: () => { println(\"called\"); 42 }, ignored: 0}",
     ] {
         let source = format!("fn main() -> int !{{}} {{ {binding}; report() }}");
         let parsed = ParserDriver::parse(&source);
@@ -371,9 +371,9 @@ fn effect_bounds_follow_functions_destructured_from_literals() {
 #[test]
 fn destructuring_keeps_shared_slot_types_monomorphic() {
     for binding in [
-        "let (store, _) = (|value| { state.value = Some(value); value }, 0)",
-        "let {store, ..} = {store: |value| { state.value = Some(value); value }, ignored: 0}",
-        "let store = |value| { state.value = Some(value); value }",
+        "let (store, _) = (value => { state.value = Some(value); value }, 0)",
+        "let {store, ..} = {store: value => { state.value = Some(value); value }, ignored: 0}",
+        "let store = value => { state.value = Some(value); value }",
     ] {
         for (call, can_publish) in [("store(42)", true), ("store(true)", false)] {
             let source = format!(
@@ -488,12 +488,12 @@ fn pipe_placeholder_diagnostic_shows_an_explicit_lambda() {
             parsed
                 .diagnostics
                 .iter()
-                .any(|diagnostic| { diagnostic.message.contains("value |> (|x| f(arg, x))") }),
+                .any(|diagnostic| { diagnostic.message.contains("value |> (x => f(arg, x))") }),
             "{source}: {:?}",
             parsed.diagnostics
         );
     }
-    let parsed = ParserDriver::parse("fn main() -> int = 0 |> (|_| 42)");
+    let parsed = ParserDriver::parse("fn main() -> int = 0 |> (_ => 42)");
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
 }
 
@@ -512,7 +512,7 @@ fn statement_boundaries_and_tail_values_survive_formatting() {
         ("fn main() -> int { 20\r\n-2\r\n42\r\n}", 3, true, true),
         ("fn main() -> int { (44\n-2) }", 1, true, true),
         ("fn main() -> int { 20 +\n22 }", 1, true, true),
-        ("fn main() -> int { 42\n|> (|n| n) }", 1, true, true),
+        ("fn main() -> int { 42\n|> (n => n) }", 1, true, true),
         ("fn main() -> int { (42, 0)\n.0 }", 1, true, true),
         ("fn main() -> Unit { 42; let value = 0 }", 2, false, true),
     ] {
@@ -569,7 +569,7 @@ fn yield_checks_the_generator_return_type_in_its_own_scope() {
             Some("type.mismatch"),
         ),
         (
-            "fn main() -> int { let generate = || { yield 42 }; 42 }",
+            "fn main() -> int { let generate = () => { yield 42 }; 42 }",
             None,
         ),
         (
@@ -1922,7 +1922,7 @@ module SpecAudit.TypeCastPrint.FormatInferredLambda
 use std.collections.list as List
 
 fn labels(names: List<string>) -> List<string> {
-  List.map(names, |name| format("name={}", name))
+  List.map(names, name => format("name={}", name))
 }
 "#,
     )
@@ -2108,8 +2108,8 @@ fn main() -> int {
 fn std_errors_module_and_explicit_item_imports_resolve_the_same_definitions() {
     let source = r#"
 fn main() -> Result<int, string> {
-  let first = ENSURE(true, || "error")
-  let second = ENSURE_NOT_NULL(Some(42), || "missing")
+  let first = ENSURE(true, () => "error")
+  let second = ENSURE_NOT_NULL(Some(42), () => "missing")
   second
 }
 "#;
@@ -3447,6 +3447,7 @@ fn make_lambda(param: &str, body: Expr) -> Expr {
             params: vec![param],
             ret_type: None,
             body: Box::new(body),
+            arrow: false,
         },
     }
 }
@@ -3625,7 +3626,7 @@ fn assignment_effect_depends_on_whether_the_binding_can_be_observed_outside() {
             false,
         ),
         (
-            "@pure\nfn main() -> int { let _ = |x| { var y = x; y =  40; y }; 42 }",
+            "@pure\nfn main() -> int { let _ = x => { var y = x; y =  40; y }; 42 }",
             false,
             false,
         ),
@@ -3645,12 +3646,12 @@ fn assignment_effect_depends_on_whether_the_binding_can_be_observed_outside() {
             false,
         ),
         (
-            "@pure\nfn main() -> fn() -> int { var x = 1; x = 42; || x }",
+            "@pure\nfn main() -> fn() -> int { var x = 1; x = 42; () => x }",
             false,
             false,
         ),
         (
-            "@pure\nfn main() -> fn() -> int { var x = 1; x = 42; || { x = 40; x } }",
+            "@pure\nfn main() -> fn() -> int { var x = 1; x = 42; () => { x = 40; x } }",
             true,
             true,
         ),
@@ -3823,7 +3824,7 @@ fn effect_limit_diagnostic_points_to_each_invocation_and_the_annotation() {
             &["panic"][..],
         ),
         (
-            "fn make() -> fn(int) -> int !{} = |value| { let _ = println(\"called\"); value }\nfn main() -> int !{} = make()(42)",
+            "fn make() -> fn(int) -> int !{} = value => { let _ = println(\"called\"); value }\nfn main() -> int !{} = make()(42)",
             "!{}",
             "make()(42)",
             None,
@@ -3831,7 +3832,7 @@ fn effect_limit_diagnostic_points_to_each_invocation_and_the_annotation() {
             &["io"][..],
         ),
         (
-            "fn main() -> int !{} { let callback = |value| { let _ = println(\"called\"); value }; let _ = callback(1); callback(42) }",
+            "fn main() -> int !{} { let callback = value => { let _ = println(\"called\"); value }; let _ = callback(1); callback(42) }",
             "!{}",
             "callback(1)",
             Some("callback(42)"),

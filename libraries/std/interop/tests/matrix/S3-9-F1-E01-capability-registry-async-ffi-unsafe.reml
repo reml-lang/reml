@@ -80,23 +80,23 @@ type UnsafeCapability = {
 
 fn main() -> Result<AsyncMetrics, CapabilityError> {
   let async_cap = {
-    create_runtime: |_| Ok({ id: "runtime" }),
-    spawn_task: |_future| Ok({ task_id: "task", value: None }),
-    schedule_timer: |_duration, _callback| Ok("timer"),
-    get_metrics: || Ok({ pending_tasks: 0 }),
+    create_runtime: _ => Ok({ id: "runtime" }),
+    spawn_task: _future => Ok({ task_id: "task", value: None }),
+    schedule_timer: (_duration, _callback) => Ok("timer"),
+    get_metrics: () => Ok({ pending_tasks: 0 }),
   }
   let _ffi_cap = {
-    load_library: |path, _security| Ok({ id: path }),
-    resolve_symbol: |lib, name| Ok({ name: name }),
-    verify_abi: |_symbol, _sig| Ok(()),
-    call_function: |_symbol, _args| Ok({ raw: "ok" }),
+    load_library: (path, _security) => Ok({ id: path }),
+    resolve_symbol: (lib, name) => Ok({ name: name }),
+    verify_abi: (_symbol, _sig) => Ok(()),
+    call_function: (_symbol, _args) => Ok({ raw: "ok" }),
   }
   let _unsafe_cap = {
-    enable_raw_pointers: |_policy| Ok(()),
-    allocate_raw: |_size, _align| Ok({ addr: 1 }),
-    deallocate_raw: |_ptr, _size, _align| Ok(()),
-    track_allocation: |_ptr, _size| Ok("alloc"),
-    verify_pointer: |ptr| Ok({ addr: ptr.addr, size: 0 }),
+    enable_raw_pointers: _policy => Ok(()),
+    allocate_raw: (_size, _align) => Ok({ addr: 1 }),
+    deallocate_raw: (_ptr, _size, _align) => Ok(()),
+    track_allocation: (_ptr, _size) => Ok("alloc"),
+    verify_pointer: ptr => Ok({ addr: ptr.addr, size: 0 }),
   }
   async_cap.get_metrics()
 }

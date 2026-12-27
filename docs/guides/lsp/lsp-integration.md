@@ -37,7 +37,7 @@ let cfg = {
       fallback : "en-US"
     },
     logging : { format := "json" },
-    audit : Some(|event| audit_log(event))
+    audit : Some(event => audit_log(event))
   }
 }
 ```
@@ -81,7 +81,7 @@ let cfg = {
 
 ```reml
 fn to_lsp_diagnostics(diags: List<Diagnostic>) -> List<LspDiagnostic> =
-  diags.map(|d| LspDiagnostic {
+  diags.map(d => LspDiagnostic {
     range = span_to_range(d.at),
     severity = map_severity(d.severity),
     message = d.message,

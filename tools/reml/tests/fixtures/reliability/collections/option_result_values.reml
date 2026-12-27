@@ -5,25 +5,25 @@ fn err() -> Result<int, string> = .Err("abc")
 
 fn main() {
   let a = some().unwrap_or(1) + none().unwrap_or(1)
-  let b = some().unwrap_or_else(|| 1) + none().unwrap_or_else(|| 2)
-  let c = some().match(|x| x * 2, || 0) + none().match(|x| x, || 5)
+  let b = some().unwrap_or_else(() => 1) + none().unwrap_or_else(() => 2)
+  let c = some().match(x => x * 2, () => 0) + none().match(x => x, () => 5)
   let d = some().expect("値がない")
   println("{a} {b} {c} {d}")
   let a = ok().unwrap_or(1) + err().unwrap_or(1)
-  let b = ok().unwrap_or_else(|e| 0) + err().unwrap_or_else(|e| e.len())
-  let c = ok().match(|x| x * 2, |e| 0) + err().match(|x| x, |e| e.len())
+  let b = ok().unwrap_or_else(e => 0) + err().unwrap_or_else(e => e.len())
+  let c = ok().match(x => x * 2, e => 0) + err().match(x => x, e => e.len())
   let d = ok().expect("失敗した")
-  let e = err().or_else(|e| .Ok(e.len() * 3)).unwrap_or(0)
+  let e = err().or_else(e => .Ok(e.len() * 3)).unwrap_or(0)
   let f = ok().to_option().is_some() && err().to_option().is_none()
   println("{a} {b} {c} {d} {e} {f}")
   let half: Option<float> = .Some(0.5)
   let word: Option<string> = .None
   let flag: Option<bool> = .Some(true)
-  let shown = word.map(|w| w + "!").unwrap_or("空")
+  let shown = word.map(w => w + "!").unwrap_or("空")
   println("{half.unwrap_or(1.0)} {shown} {flag.unwrap_or(false)}")
   for i in 0..100 {
     let text: Option<string> = .Some("v{i}")
-    let copy = text.map(|x| "x").unwrap_or("-")
+    let copy = text.map(x => "x").unwrap_or("-")
     if copy.len() != 1 { let _ = println("壊れた値") }
   }
 }

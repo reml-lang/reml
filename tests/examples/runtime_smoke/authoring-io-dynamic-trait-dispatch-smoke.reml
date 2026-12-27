@@ -17,7 +17,7 @@ fn main() -> int !{io, write, io_blocking, mem, panic, read} {
         match second.read(buffer) with
         | Err(_) -> 4
         | Ok(count) -> {
-          let copied = IO.with_writer(std.path.from_string("dynamic-output.txt"), |writer| {
+          let copied = IO.with_writer(std.path.from_string("dynamic-output.txt"), writer => {
             let written = try writer.write(bytes)
             let _ = try writer.flush()
             Ok(written)

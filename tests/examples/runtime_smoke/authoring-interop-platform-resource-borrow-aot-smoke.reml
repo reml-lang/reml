@@ -4,7 +4,7 @@ use std.interop.resource as resource
 fn exercise_borrow(
   owned: std.interop.resource.OwnedHandle<int>
 ) -> int !{ffi} =
-  match resource.borrow(owned, |_borrowed| Ok(0)) with
+  match resource.borrow(owned, _borrowed => Ok(0)) with
   | Err(_) -> 1
   | Ok(value) -> value
 

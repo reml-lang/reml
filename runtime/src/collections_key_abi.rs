@@ -459,17 +459,6 @@ unsafe fn record_fields(value: *mut c_void) -> Option<Vec<RemlNamedRecordField>>
         .then_some(fields)
 }
 
-/// メタデータに記録されたフィールド名と、レコードが所有するフィールド値を読む。
-pub(super) unsafe fn named_record_values(value: *mut c_void) -> Option<Vec<(String, *mut c_void)>> {
-    unsafe { record_fields(value) }?
-        .into_iter()
-        .map(|field| {
-            let name = std::str::from_utf8(unsafe { name_bytes(field.name) }?).ok()?;
-            Some((name.to_owned(), field.value))
-        })
-        .collect()
-}
-
 unsafe fn source_variant(value: *mut c_void) -> Option<RemlSourceVariant> {
     if unsafe { reml_get_type_tag(value) } != REML_TAG_ADT {
         return None;

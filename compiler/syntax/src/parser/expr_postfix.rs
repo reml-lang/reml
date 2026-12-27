@@ -23,7 +23,7 @@ fn invalid_call_placeholder(
     just(TokenKind::Underscore).validate(|_, span: Range<usize>, emit| {
         emit(Simple::custom(
             span.clone(),
-            "呼び出しの引数に `_` は使えません。パイプで渡す位置は `value |> (|x| f(arg, x))` のようにラムダで指定してください",
+            "呼び出しの引数に `_` は使えません。パイプで渡す位置は `value |> (x => f(arg, x))` のようにラムダで指定してください",
         ));
         Expr::literal(Literal { value: LiteralKind::Unit }, range_to_span(span))
     })
@@ -49,7 +49,7 @@ where
     ));
     ident_for_expr
         .then_ignore(separator)
-        .then(choice((invalid_call_placeholder(), expr.clone())).cut())
+        .then(choice((expr.clone(), invalid_call_placeholder())).cut())
         .map_with_span(|(name, value), span: Range<usize>| {
             Expr::assign(Expr::identifier(name), value, range_to_span(span))
         })
@@ -66,7 +66,8 @@ where
 {
     continuation_token(TokenKind::LParen, line_starts)
         .ignore_then(
-            choice((named_call_arg, invalid_call_placeholder(), expr.clone()))
+            // `_ => 式` を先に試し、`_` だけの引数を診断する。
+            choice((named_call_arg, expr.clone(), invalid_call_placeholder()))
                 .cut()
                 .separated_by(just(TokenKind::Comma))
                 .allow_trailing()
@@ -314,6 +315,7 @@ where
                         params: vec![param],
                         ret_type: None,
                         body: Box::new(block),
+                        arrow: false,
                     },
                 });
                 let call = fold_call(callee, args, call_span);

@@ -41,10 +41,10 @@ extern "C" {
 }
 fn main() -> int {
   let _capability = {
-    load_library: |path, _security| Ok({ id: path }),
-    resolve_symbol: |_lib, name| Ok({ name: name }),
-    verify_abi: |_symbol, _sig| Ok(()),
-    call_function: |_symbol, _args| Ok({ raw: "ok" }),
+    load_library: (path, _security) => Ok({ id: path }),
+    resolve_symbol: (_lib, name) => Ok({ name: name }),
+    verify_abi: (_symbol, _sig) => Ok(()),
+    call_function: (_symbol, _args) => Ok({ raw: "ok" }),
   }
   0
 }

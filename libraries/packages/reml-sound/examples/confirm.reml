@@ -41,7 +41,7 @@ fn application(automatic: bool) -> int {
   let bytes = match IO.read_bytes(Paths.from_string("confirm.wav"), 4194304) with
     | Err(_) -> return 1
     | Ok(data) -> data
-  let result = Sound.with_output(Sound.stereo()) <| |s| {
+  let result = Sound.with_output(Sound.stereo()) <| s => {
     try let clip = Sound.decode(s, bytes)
     let model: Model = { count: 0, busy: false, clip, status: "" }
     let replay: List<Msg> = [when automatic then Msg.Confirm]

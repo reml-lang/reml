@@ -20,12 +20,16 @@ pub(in crate::typeck::driver) fn infer(
         unreachable!("式dispatchの担当不一致")
     };
     {
+        // 空の分岐は、期待する型が `Json` や `Map` でも、空の値ではなく書き忘れとして扱う。
+        let expected_of = |branch: &Expr| {
+            expected.filter(|_| !super::json_literal::is_empty_braces(branch))
+        };
         let condition_result = infer_expr_with_state(condition, state);
         let violation_count_before_then = state.violations.len();
         let mut then_result = if else_branch.is_none() && super::propagate::active(state) {
             super::propagate::statement(then_branch, state, false)
         } else {
-            infer_expr_with_expected(then_branch, expected, state)
+            infer_expr_with_expected(then_branch, expected_of(then_branch), state)
         };
         let then_had_violations = state.violations.len() > violation_count_before_then;
         let synthetic_else = Expr::literal(
@@ -36,7 +40,7 @@ pub(in crate::typeck::driver) fn infer(
         );
         let else_expr = else_branch.as_deref().unwrap_or(&synthetic_else);
         let violation_count_before_else = state.violations.len();
-        let mut else_result = infer_expr_with_expected(else_expr, expected, state);
+        let mut else_result = infer_expr_with_expected(else_expr, expected_of(else_expr), state);
         let else_had_violations = state.violations.len() > violation_count_before_else;
         let then_exits = expr_exits_control_flow(then_branch);
         let else_exits = expr_exits_control_flow(else_expr);
@@ -88,7 +92,7 @@ pub(in crate::typeck::driver) fn infer(
                 && matches!(resolved_else, Type::Builtin(BuiltinType::Unknown));
             if unknown_then_without_branch_violation || unknown_else_without_branch_violation {
                 check_bool_condition(
-                    condition.span(),
+                    condition,
                     &condition_result.ty,
                     state.violations,
                     state.context,
@@ -123,26 +127,29 @@ pub(in crate::typeck::driver) fn infer(
             }
         }
         check_bool_condition(
-            condition.span(),
+            condition,
             &condition_result.ty,
             state.violations,
             state.context,
         );
         let then_ty = state.solver.substitution().apply(&then_result.ty);
         let else_ty = state.solver.substitution().apply(&else_result.ty);
+        // 別名を付けた型と、その元の型は同じ型として比べる。
+        let then_expanded = expand_type_aliases(&then_ty, state.env, state.violations);
+        let else_expanded = expand_type_aliases(&else_ty, state.env, state.violations);
         let ty = if then_exits && !else_exits {
             else_ty.clone()
         } else if else_exits && !then_exits {
             then_ty.clone()
-        } else if expand_type_aliases(&then_ty, state.env, state.violations).is_never() {
+        } else if then_expanded.is_never() {
             else_ty.clone()
-        } else if expand_type_aliases(&else_ty, state.env, state.violations).is_never() {
+        } else if else_expanded.is_never() {
             then_ty.clone()
-        } else if then_ty == else_ty {
+        } else if then_ty == else_ty || then_expanded == else_expanded {
             then_ty
         } else {
-            let mut then_shape = then_ty;
-            let mut else_shape = else_ty;
+            let mut then_shape = then_expanded;
+            let mut else_shape = else_expanded;
             then_shape.forget_call_effects();
             else_shape.forget_call_effects();
             if then_shape == else_shape {

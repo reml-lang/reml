@@ -18,7 +18,7 @@ fn scope_with_options(
     join_timeout: Some({ seconds: 0, nanos: 1000000 }),
     cancel_on_timeout: cancel_on_timeout,
     origin: Some(origin),
-  }, |_scope| {
+  }, _scope => {
     let t1 = spawn async {
       let _ = reml_async_sleep_ms_cancelable(join_timeout_ms * 100, token)
       1

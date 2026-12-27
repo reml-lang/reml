@@ -84,7 +84,7 @@ fn block_tail_and_boundaries() {
         "try { let r = 42 |> try nested; let n = r; n }",
         "try { let r = try nested(42); let n = r; n }",
         "try { let r = match nested(1) with | Ok(a) -> a | Err(e) -> Err(e); r }",
-        "try { let f = |x| { let r = read(x); r }; f(42) }",
+        "try { let f = x => { let r = read(x); r }; f(42) }",
         "try { let _ = read(1); return Err(3) }",
         "try (if true then read(42) else read(0))",
         "try (match 42 with | n -> read(n))",

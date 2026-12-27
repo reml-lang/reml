@@ -4,7 +4,7 @@ use std.random as Random
 
 // 1 から n までの整数が昇順に並んだ Buffer を作る。
 fn make_sequence(n: int) -> Result<int[*], CollectError> {
-  Buffer.generate(n, |index| index + 1)
+  Buffer.generate(n, index => index + 1)
 }
 
 // 標準ライブラリの Fisher–Yates で並びをその場でシャッフルする

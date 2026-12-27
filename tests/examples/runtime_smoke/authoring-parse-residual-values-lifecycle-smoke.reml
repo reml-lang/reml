@@ -21,7 +21,7 @@ fn main() -> int {
           )
           match located_result.value with
           | Some(item) -> {
-              let mapped = Parse.location.map(item, |text| Text.append(text, "!"))
+              let mapped = Parse.location.map(item, text => Text.append(text, "!"))
               let merged = Parse.location.merge(mapped, item.span)
               let outcome = Parse.stream.run_stream_v2(
                 Parse.string("ok"),

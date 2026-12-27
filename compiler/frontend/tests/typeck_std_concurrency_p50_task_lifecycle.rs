@@ -33,7 +33,7 @@ fn signatures(
   let _: Task<()> = TaskApi.task_scope.spawn(scope, TaskApi.sleep_async(Duration.from_millis(1)))
   let _: Result<(), AsyncError> = TaskApi.task_scope.join_all(scope)
   let _: Result<(), AsyncError> = TaskApi.task_scope.cancel_all(scope, None)
-  let _: Future<Result<int, AsyncError>> = TaskApi.timeout(TaskApi.future.map(TaskApi.sleep_async(Duration.from_millis(1)), |_| 1), Duration.from_millis(5))
+  let _: Future<Result<int, AsyncError>> = TaskApi.timeout(TaskApi.future.map(TaskApi.sleep_async(Duration.from_millis(1)), _ => 1), Duration.from_millis(5))
 }
 "#,
     );

@@ -3,7 +3,7 @@ module Runtime.Smoke.StdCanonicalEncodeSchemaApplyReplaceFieldTypeConflict
 use std.encode.schema as Schema
 
 fn build_schema() -> Schema<Json> =
-  Schema.schema("AuditEnvelope#field=trace_id:int", |_builder| ())
+  Schema.schema("AuditEnvelope#field=trace_id:int", _builder => ())
 
 fn left_only_patch() -> Patch<Json> =
   Schema.replace_field_type("trace_id", "String")

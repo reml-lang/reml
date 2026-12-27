@@ -8,7 +8,7 @@ let sc: Parser<()> =
 
 fn kw(text: string) -> Parser<()> {
   Lex.keyword(sc, text)
-    |> map_with(|_| ())
+    |> map_with(_ => ())
 }
 
 let reserved =

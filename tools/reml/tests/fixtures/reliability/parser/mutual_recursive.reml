@@ -6,8 +6,8 @@ fn no_space() -> Parser<Unit> = Parse.ok(())
 fn sym(text: string) -> Parser<Unit> = Parse.symbol(no_space(), text)
 
 fn grammar() -> Parser<string> {
-  Parse.recursive("expr", |expr| {
-    let type_parser = Parse.recursive("type", |type_self| {
+  Parse.recursive("expr", expr => {
+    let type_parser = Parse.recursive("type", type_self => {
       Parse.string("T")
         .or(sym("[").skip_l(expr).skip_r(sym("]")))
         .or(sym("<").skip_l(type_self).skip_r(sym(">")))

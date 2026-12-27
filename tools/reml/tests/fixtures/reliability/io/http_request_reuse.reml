@@ -4,7 +4,7 @@ use std.net.http as Http
 use std.net.url as Url
 
 fn cancellation(cancelled: bool) -> Result<Cancellation, AsyncError> {
-  Task.with_task_scope(|scope| {
+  Task.with_task_scope(scope => {
     let token = Task.cancellation(scope)
     if cancelled { let _ = Task.task_scope.cancel_all(scope, None) }
     Ok(token)

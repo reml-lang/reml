@@ -2859,8 +2859,8 @@ use std.path as Path
 test flush_failure {
   let input: Path = Path.from_string("input.txt")
   let output: Path = Path.from_string("output.txt")
-  let result = Io.with_reader(input, |reader| {
-    Io.with_writer(output, |writer| {
+  let result = Io.with_reader(input, reader => {
+    Io.with_writer(output, writer => {
       match Io.stream.copy(reader, writer) with
       | Err(error) -> Err(error)
       | Ok(_) -> writer.flush()
@@ -7002,7 +7002,7 @@ fn rollback_to(transaction: &write Transaction, savepoint: Savepoint) -> Result<
 }
 
 fn transact(connection: &write Connection, options: TransactionOptions) -> Result<int, DbError> {
-  Db.transaction.with_transaction(connection, options, |_transaction| Ok(1))
+  Db.transaction.with_transaction(connection, options, _transaction => Ok(1))
 }
 
 fn migration_validate<T>(old: Schema<T>, next_schema: Schema<T>) -> Result<MigrationPlan<T>, MigrationError> {
@@ -7703,7 +7703,7 @@ use package(ServiceProfile).profile.service.lifecycle as Lifecycle
 use package(ServiceProfile).profile.service.supervisor as SupervisorApi
 
 fn profile_close(server: Server) -> Result<(), ServiceError> { Http.close(server) }
-fn profile_json<T>(status: ResponseStatus, value: T) -> Result<Response, ServiceError> { Http.json(status, value) }
+fn profile_json(status: ResponseStatus, value: Json) -> Result<Response, ServiceError> { Http.json(status, value) }
 fn profile_listen(address: SocketAddress, options: ServerOptions) -> Result<Server, ServiceError> { Http.listen(address, options) }
 fn profile_read_body(request: &write Request, limit: uint) -> Result<bytes, ServiceError> { Http.read_body(request, limit) }
 fn profile_route(router: Router, method: HttpMethod, pattern: string, callback: (Request) -> Result<Response, ServiceError>) -> Result<Router, ServiceError> { Http.route(router, method, pattern, callback) }

@@ -66,7 +66,7 @@ pub(super) fn completions(source: &str, line: u32, character: u32) -> Vec<Value>
                 let inherited = scopes.last().copied().unwrap_or(false);
                 let active = match (previous_token, last) {
                     (_, Some(K::KeywordTry)) => true,
-                    (_, Some(K::KeywordAsync | K::KeywordDefer | K::Bar))
+                    (_, Some(K::KeywordAsync | K::KeywordDefer | K::DoubleArrow))
                     | (Some(K::KeywordAsync), Some(K::KeywordMove))
                     | (Some(K::KeywordAs), Some(K::Identifier)) => false,
                     _ => inherited,
@@ -181,9 +181,14 @@ pub(super) fn hover(
                     .map(|p| p.name.as_str())
                     .collect::<Vec<_>>()
                     .join(", ");
+                let head = if names.is_empty() || names.contains(['(', ',']) {
+                    format!("({names}) =>")
+                } else {
+                    format!("{names} =>")
+                };
                 Some((
                     n.span,
-                    format!("内側のコールバック `|{names}|`　`{}`", n.ty),
+                    format!("内側のコールバック `{head}`　`{}`", n.ty),
                 ))
             }
             Kind::Async { body, .. } if contains(body.span, area) => {

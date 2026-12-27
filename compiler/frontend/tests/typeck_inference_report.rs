@@ -398,7 +398,7 @@ fn execution_graph_builder_preserves_latent_effects_in_schemes_and_mir() {
 #[test]
 fn execution_graph_closure_captures_survive_the_module_boundary() {
     let report = typecheck_source(
-        "fn make(seed: int) -> ExecutionGraph<Unit, int> = std.concurrency.plan.flow(|| seed)",
+        "fn make(seed: int) -> ExecutionGraph<Unit, int> = std.concurrency.plan.flow(() => seed)",
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);
     let make = &report.typed_module.functions[0];
@@ -436,7 +436,7 @@ fn lambda_captures_follow_first_use_in_every_analysis() {
     for (source, expected) in [
         (
             "fn apply(g: fn(int) -> int) -> int = g(1)\n\
-             fn f(a: int, b: int, c: int, d: int, e: int) -> int = apply(|x| x + d + b + e + a + c + d)",
+             fn f(a: int, b: int, c: int, d: int, e: int) -> int = apply(x => x + d + b + e + a + c + d)",
             vec!["d", "b", "e", "a", "c"],
         ),
         (
@@ -449,7 +449,7 @@ fn lambda_captures_follow_first_use_in_every_analysis() {
              impl R for int { fn r(self) -> int = 3 }\n\
              impl S for int { fn s(self) -> int = 4 }\n\
              fn apply(g: fn(int) -> int) -> int = g(1)\n\
-             fn f<A: P + Q + R + S>(a: A) -> int = apply(|x| x + a.s() + a.r() + a.q() + a.p())",
+             fn f<A: P + Q + R + S>(a: A) -> int = apply(x => x + a.s() + a.r() + a.q() + a.p())",
             vec!["a", "__dict__P", "__dict__Q", "__dict__R", "__dict__S"],
         ),
     ] {

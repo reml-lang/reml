@@ -19,9 +19,9 @@ fn on_message(request: Request, stock: int, _context: ActorContext) -> Future<()
 
 fn main() -> int {
   let system = Actor.in_memory_system()
-  match Actor.spawn_actor(system, || 42, on_message) with
+  match Actor.spawn_actor(system, () => 42, on_message) with
     | Ok(target) -> {
-        let requested = Actor.ask(target, |reply_to| GetStock(reply_to), Duration.from_millis(300))
+        let requested = Actor.ask(target, reply_to => GetStock(reply_to), Duration.from_millis(300))
         match Task.join_task(Task.spawn(requested)) with
           | Ok(Ok(42)) -> 0
           | _ -> 1

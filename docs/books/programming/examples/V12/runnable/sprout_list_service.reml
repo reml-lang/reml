@@ -20,8 +20,8 @@ let sc =
 
 fn sym(text: string) -> Parser<()> = Parse.symbol(sc, text)
 fn kw(text: string) -> Parser<()> = Parse.keyword(sc, text)
-fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
-fn number() -> Parser<string> = Parse.token(Parse.int10(), sc).map(|pair| pair.0)
+fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(pair => pair.0)
+fn number() -> Parser<string> = Parse.token(Parse.int10(), sc).map(pair => pair.0)
 
 fn integer_list() -> Parser<List<string>> {
   sym("[")
@@ -44,7 +44,7 @@ fn service() -> Parser<Service> {
   let enabled =
     kw("enabled")
       .skip_l(sym("="))
-      .skip_l(kw("true").map(|_| "true").or(kw("false").map(|_| "false")))
+      .skip_l(kw("true").map(_ => "true").or(kw("false").map(_ => "false")))
   let settings = ports.then(enabled)
   let body =
     sym(Text.from_char('{'))

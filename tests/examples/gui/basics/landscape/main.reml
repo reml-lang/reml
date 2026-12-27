@@ -19,7 +19,7 @@ fn paint(canvas: &write Canvas, night: bool) -> Result<(), GuiError> !{gui, writ
 }
 
 fn view(night: bool) -> View<Msg> = Column([
-  CanvasView(|canvas| paint(canvas, night), key: 10, width: 288, height: 144,
+  CanvasView(canvas => paint(canvas, night), key: 10, width: 288, height: 144,
     alt: if night then "夜の海と月" else "昼の海と太陽"),
   Button(if night then "昼にする" else "夜にする", on_press: .Toggle),
 ], padding: 16, gap: 8)

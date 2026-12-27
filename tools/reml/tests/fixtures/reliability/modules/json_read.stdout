@@ -1,0 +1,17 @@
+array 3
+float 0.5
+bool true
+null
+object 4
+ok 30
+std.encode.data.mismatch $.users[5].age: value is missing
+std.encode.data.mismatch $.users[1].age: expected int, found null
+std.encode.data.mismatch $.users[2].name: expected int, found string
+std.encode.data.mismatch $.users: expected table, found list
+std.encode.data.mismatch $.ratio: expected list, found float
+std.encode.data.path path must be a list of keys and indexes
+std.encode.data.path path must be a list of keys and indexes
+absent
+b
+admin
+ok 3

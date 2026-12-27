@@ -13,7 +13,7 @@ let parser =
     |> then_with(Lex.identifier() |> Lex.lexeme_with(sc))
     |> then_with(Lex.symbol(sc, "="))
     |> then_with(Lex.int(10) |> Lex.lexeme_with(sc))
-    |> map_with(|_| ())
+    |> map_with(_ => ())
     |> rule_with("root")
 
 fn main() -> string {

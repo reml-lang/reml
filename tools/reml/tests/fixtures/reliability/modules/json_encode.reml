@@ -1,0 +1,20 @@
+use std.encode.json as Json
+fn show(r: Result<string, EncodeError>) { let _ = match r with | Ok(s) -> println(s) | Err(e) -> println("{e.code}: {e.message}") }
+fn read(r: Result<Json, DecodeError>) { let _ = match r with | Ok(v) -> println(Json.stringify(Some(v))) | Err(e) -> println("{e.code}: {e.message}") }
+fn main() -> int {
+  let text = "{{\"b\":[1,2.5,null],\"a\":\"\u{3042}\\n\"}}"
+  match Json.decode(text) with
+  | Ok(v) -> {
+    show(Json.encode(v))
+    show(Json.encode(v, { pretty: true, sort_keys: false, max_output_bytes: 1000 }))
+    show(Json.encode(v, { pretty: false, sort_keys: true, max_output_bytes: 5 }))
+    show(Json.encode(v, { pretty: false, sort_keys: true, max_output_bytes: 0 }))
+  }
+  | Err(e) -> { let _ = println(e.message) }
+  read(Json.decode("{{\"a\":1,\"a\":2}}"))
+  read(Json.decode("{{\"a\":1,\"a\":2}}", { max_input_bytes: 100, max_depth: 3, reject_duplicate_keys: false }))
+  read(Json.decode("[[[[1]]]]", { max_input_bytes: 100, max_depth: 3, reject_duplicate_keys: true }))
+  read(Json.decode("[1]", { max_input_bytes: 0, max_depth: 3, reject_duplicate_keys: true }))
+  read(Json.decode("[1,"))
+  0
+}

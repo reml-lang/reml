@@ -13,7 +13,7 @@ fn main() -> int {
     max_cases : 4,
     max_bytes : 8,
   }
-  match Test.fuzz_bytes(config, |_| Err(failure())) with
+  match Test.fuzz_bytes(config, _ => Err(failure())) with
   | Err(_) -> 0
   | Ok(_) -> 1
 }

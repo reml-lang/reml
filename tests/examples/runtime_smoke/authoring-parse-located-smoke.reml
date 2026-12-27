@@ -11,7 +11,7 @@ fn main() -> int {
   )
   match result.value with
   | Some(item) -> {
-      let mapped = Parse.location.map(item, |text| Text.append(text, "!"))
+      let mapped = Parse.location.map(item, text => Text.append(text, "!"))
       if mapped.value == "42!" && mapped.span.start.byte == 0 && mapped.span.end.byte == 2
       then { println("authoring parse located=ok"); 0 }
       else { println("authoring parse located=ng"); 1 }

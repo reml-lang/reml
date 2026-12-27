@@ -82,6 +82,7 @@ use interpolation_normalize::{
 };
 mod interpolation_scanner;
 mod interpolation_spans;
+pub use expr_collections::generated_list_from;
 pub use interpolation_spans::rewrite_patterns;
 use binding_declarations::{build_let_decl_parser, build_var_decl_parser};
 #[cfg(test)]
@@ -684,6 +685,7 @@ fn parse_tokens(
     let statement_line_starts = token_driver::statement_line_starts(tokens, source);
     let assignment_prefixes =
         expr_assignment::assignment_prefixes(&token_pairs, &statement_line_starts);
+    let arrow_lambda_starts = expr_lambdas::arrow_lambda_starts(&token_pairs);
     let bounded = options.syntax_recovery == SyntaxRecoveryMode::Collect
         && options.syntax_limits.is_configured();
     let syntax_recovery = if bounded {
@@ -696,6 +698,7 @@ fn parse_tokens(
         streaming_state,
         &statement_line_starts,
         &assignment_prefixes,
+        &arrow_lambda_starts,
         syntax_recovery,
         type_syntax,
     );
@@ -799,6 +802,7 @@ fn module_parser<'src>(
     streaming_state: &StreamingState,
     statement_line_starts: &'src [usize],
     assignment_prefixes: &'src [usize],
+    arrow_lambda_starts: &'src [usize],
     syntax_recovery: SyntaxRecoveryMode,
     type_syntax: TypeSyntaxVersion,
 ) -> impl chumsky::Parser<TokenKind, Module, Error = Simple<TokenKind>> + Clone + 'src {
@@ -902,20 +906,10 @@ fn module_parser<'src>(
         let array_literal =
             expr_collections::build_array_literal(&expr, &pattern_for_expr, &repeat_length);
 
-        let record_literal_fields = expr_collections::build_record_fields(
-            &pattern_for_lambda_param,
-            &type_parser_for_expr,
-            &expr,
-            ident,
-        );
+        let record_literal_fields = expr_collections::build_record_fields(source, &expr, ident);
 
         let record_literal = expr_collections::build_record_literal(&record_literal_fields);
-        let record_update_fields = expr_collections::build_record_update_fields(
-            &pattern_for_lambda_param,
-            &type_parser_for_expr,
-            &expr,
-            ident,
-        );
+        let record_update_fields = expr_collections::build_record_update_fields(&expr, ident);
 
         let typed_record_literal = expr_collections::build_typed_record_literal(
             upper_ident,
@@ -1047,11 +1041,20 @@ fn module_parser<'src>(
         .boxed();
         let fn_lambda_expr =
             expr_lambdas::build_fn_lambda(&lambda_params, &type_for_lambda_return, &fn_lambda_body);
-        let bar_lambda_expr =
-            expr_lambdas::build_bar_lambda(&pattern_for_lambda_param, &lambda_body_expr);
+        let retired_bar_lambda_expr =
+            expr_lambdas::build_retired_bar_lambda(&pattern_for_lambda_param, &lambda_body_expr);
+        let arrow_lambda_expr = expr_lambdas::build_arrow_lambda(
+            &pattern_for_lambda_param,
+            &lambda_param,
+            &type_for_lambda_return,
+            &lambda_body_expr,
+            source,
+            arrow_lambda_starts,
+        );
         let test_parser_expr = expr_test_parser::build_test_parser(source, lower_ident, &expr);
 
         let special_atoms = choice((
+            arrow_lambda_expr,
             inline_asm_expr,
             llvm_ir_expr,
             test_parser_expr,
@@ -1066,7 +1069,7 @@ fn module_parser<'src>(
             effect_block_expr,
             match_expr,
             handle_expr,
-            bar_lambda_expr,
+            retired_bar_lambda_expr,
             fn_lambda_expr,
         ))
         .boxed();

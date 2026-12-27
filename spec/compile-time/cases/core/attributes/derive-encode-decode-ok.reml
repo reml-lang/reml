@@ -1,0 +1,18 @@
+use std.encode.data.{Encode, Decode, from_json, to_json}
+use std.encode.json as Json
+
+@derive(Encode, Decode)
+type Shape = | Circle(int) | Rect { w: int, h: int } | Dot
+
+fn main() {
+  let shapes: List<Shape> = [.Circle(2), .Rect { w: 3, h: 4 }, .Dot]
+  match to_json(shapes) with
+  | .Ok(json) -> {
+    let _ = println(Json.stringify(Some(json)))
+    let back: Result<List<Shape>, DecodeError> = from_json(json)
+    match back with
+    | .Ok(values) -> println("{values.len()}")
+    | .Err(error) -> println(error.message)
+  }
+  | .Err(error) -> println(error.message)
+}

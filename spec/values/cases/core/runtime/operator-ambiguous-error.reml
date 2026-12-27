@@ -12,6 +12,6 @@ impl Mul<Size> for Size {
 
 fn main() -> int {
   let size = Size { value: 2.0 }
-  let scale = |factor| size * factor
+  let scale = factor => size * factor
   0
 }

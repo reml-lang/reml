@@ -34,10 +34,10 @@ fn read_lines(buffered: BufferedReader<Reader>) -> Result<bool, IoError> {
 
 fn verify() -> Result<bool, IoError> {
   let opened = try Fs.reader_open("lines.txt")
-  let direct = try read_lines(try Errors.map_error(Fs.buffered(opened, 0), |failure| failure.cause))
-  let custom = try Errors.map_error(Fs.buffered(EmptyReader(()), 0), |failure| failure.cause)
+  let direct = try read_lines(try Errors.map_error(Fs.buffered(opened, 0), failure => failure.cause))
+  let custom = try Errors.map_error(Fs.buffered(EmptyReader(()), 0), failure => failure.cause)
   let custom_end = try Fs.read_line(custom)
-  let invalid = try Errors.map_error(Fs.buffered(try Fs.reader_open("invalid.txt"), 4096), |failure| failure.cause)
+  let invalid = try Errors.map_error(Fs.buffered(try Fs.reader_open("invalid.txt"), 4096), failure => failure.cause)
   let invalid_utf8 = match Fs.read_line(invalid) with
   | Ok(_) -> false
   | Err(error) -> match error.kind with | IoErrorKind.InvalidInput -> true | _ -> false

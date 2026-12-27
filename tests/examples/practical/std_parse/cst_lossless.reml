@@ -19,11 +19,11 @@ fn kw(text: string) -> Parser<()> {
 }
 
 fn ident() -> Parser<string> {
-  Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
+  Parse.token(Parse.identifier(), sc).map(pair => pair.0)
 }
 
 fn number() -> Parser<string> {
-  Parse.token(Parse.int10(), sc).map(|pair| pair.0)
+  Parse.token(Parse.int10(), sc).map(pair => pair.0)
 }
 
 let let_stmt: Parser<()> =
@@ -33,7 +33,7 @@ let let_stmt: Parser<()> =
       .then(ident())
       .then(sym("="))
       .then(number())
-      .map(|_| ())
+      .map(_ => ())
   )
 
 fn main() -> string {

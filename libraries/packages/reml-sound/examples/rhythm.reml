@@ -52,6 +52,6 @@ fn main() -> int =
   | (Ok(low), Ok(high)) -> {
       let code = save("rhythm.wav", .Sample(low, 0.4, -1.0), .Sample(high, 0.4, 1.0))
       if code != 0 then return code
-      save("synth.wav", .Synth(|p, n| instrument(p, -1.0, n)), .Synth(|p, n| instrument(p, 1.0, n)))
+      save("synth.wav", .Synth((p, n) => instrument(p, -1.0, n)), .Synth((p, n) => instrument(p, 1.0, n)))
     }
   | _ -> 2

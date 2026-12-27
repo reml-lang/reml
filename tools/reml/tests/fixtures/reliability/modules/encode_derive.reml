@@ -1,0 +1,63 @@
+//! レコードの自動の変換と `@derive`。
+use std.encode.data.{Encode, Decode, Data, from_json, from_json_strict, to_json}
+use std.encode.json as Json
+@derive(Encode, Decode)
+enum Color = | Red | Green
+@derive(Encode, Decode)
+type Shape = | Circle(float) | Rect { w: float, h: Option<float> } | Line(int, int) | Dot
+@derive(Encode, Decode)
+struct Point { x: float, y: float }
+@derive(Encode, Decode)
+type Tree = { value: int, children: List<Tree> }
+@derive(Encode, Decode)
+type Found<T> = | Hit(T) | Miss
+type Scene = { shapes: List<Shape>, color: Color, at: Point, tree: Tree, found: Found<{ id: int }> }
+fn trip(text: string) -> Result<string, DecodeError> {
+  let scene: Scene = try from_json(try Json.parse(text))
+  match to_json(scene) with
+  | .Ok(back) -> Ok(Json.stringify(Some(back)))
+  | .Err(error) -> Ok("encode {error.message}")
+}
+fn show(text: string) { let _ = match trip(text) with
+  | .Ok(value) -> println(value)
+  | .Err(error) -> println("{error.code} {error.message}") }
+type Page<T> = { items: List<T>, next: Option<string> }
+type User = { name: string, mail: Option<string>, shapes: List<Shape> }
+fn strictly(text: string) {
+  let user: Result<User, DecodeError> = match Json.parse(text) with
+    | .Ok(json) -> from_json_strict(json)
+    | .Err(error) -> Err(error)
+  let _ = match user with
+  | .Ok(value) -> println(value.name)
+  | .Err(error) -> println("{error.code} {error.message}")
+}
+fn wide<T>(value: T) where T: Encode { let _ = match to_json(value) with
+  | .Ok(back) -> println(Json.stringify(Some(back)))
+  | .Err(error) -> println("{error.code} {error.message}") }
+// 本体だけに現れる型引数の値を、同じ型引数の関数へ渡せる。
+fn again<T>(data: Data) -> Result<T, DecodeError> where T: Encode, T: Decode {
+  let value: T = try T.decode(data)
+  wide(value)
+  Ok(value)
+}
+fn main() {
+  let tail = "\"at\":{{\"x\":1,\"y\":2}},\"tree\":{{\"value\":1,\"children\":[{{\"value\":2,\"children\":[]}}]}},\"found\":{{\"type\":\"Hit\",\"value\":{{\"id\":7}}}}}}"
+  show("{{\"shapes\":[{{\"type\":\"Circle\",\"value\":1.5}},{{\"type\":\"Rect\",\"w\":1.5}},{{\"type\":\"Line\",\"values\":[1,2]}},{{\"type\":\"Dot\"}}],\"color\":\"Red\"," + tail)
+  show("{{\"shapes\":[{{\"type\":\"Line\",\"values\":[1]}}],\"color\":\"Red\"," + tail)
+  show("{{\"shapes\":[{{\"type\":\"Line\",\"values\":[1,true]}}],\"color\":\"Red\"," + tail)
+  show("{{\"shapes\":[{{\"type\":\"Lin\"}}],\"color\":\"Red\"," + tail)
+  show("{{\"shapes\":[{{\"typ\":\"Lin\"}}],\"color\":\"Red\"," + tail)
+  show("{{\"shapes\":[],\"color\":\"Blue\"," + tail)
+  show("{{\"shapes\":[],\"color\":1," + tail)
+  strictly("{{\"name\":\"a\",\"mail\":null,\"shapes\":[],\"x\":null}}")
+  strictly("{{\"name\":\"a\",\"nmae\":1,\"shapes\":[]}}")
+  strictly("{{\"name\":\"a\",\"shapes\":[{{\"type\":\"Dot\"}},{{\"type\":\"Rect\",\"w\":1,\"h\":2,\"d\":3}}]}}")
+  let page: Page<{ id: int }> = { items: [{ id: 1 }], next: None }
+  wide(page)
+  wide({ note: "no type name", inner: Some({ id: 1 }) })
+  let user: User = { name: "q", mail: Some("m"), shapes: [Shape.Dot] }
+  match user.encode() with
+  | .Ok(data) -> wide(data)
+  | .Err(_) -> ()
+  let _: Result<int, DecodeError> = again(Data.Int(3))
+}

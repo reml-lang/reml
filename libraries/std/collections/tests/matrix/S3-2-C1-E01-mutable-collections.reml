@@ -18,7 +18,7 @@ fn main() -> int {
   let table: Table<string, int> = TableOps.new_table()
   table["k"] = 1
   table["k"] += 1
-  table.update("n", |count| Some(count.unwrap_or(0) + 1))
+  table.update("n", count => Some(count.unwrap_or(0) + 1))
   let snapshot = TableOps.freeze(table)
   match (reserved, removed, compacted) with
   | (Ok(_), Some(2), Ok(_)) ->

@@ -1,0 +1,6 @@
+use std.encode.json as Json
+
+fn main() {
+  let value: Json = "text"
+  println(Json.stringify(Some(value)))
+}

@@ -1,0 +1,7 @@
+use std.encode.json as Json
+
+fn main() {
+  let id = 1
+  let value: Json = { "item-{id}": 1 }
+  println(Json.stringify(Some(value)))
+}

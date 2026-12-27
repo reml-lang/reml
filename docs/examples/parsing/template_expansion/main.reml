@@ -10,7 +10,7 @@ fn plain_part(text: string) -> Part = .Plain { text }
 fn template() -> Parser<List<Part>> {
   let slot = Parse.between(Parse.string("{{"), Parse.identifier(), Parse.string("}}"))
     .map(slot_part)
-  let plain = Parse.take_while1(|ch| ch != '{')
+  let plain = Parse.take_while1(ch => ch != '{')
     .map(plain_part)
   slot.or(plain).many()
 }

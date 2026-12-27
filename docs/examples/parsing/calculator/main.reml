@@ -11,8 +11,8 @@ fn decimal_char(ch: char) -> bool =
   | _ -> false
 
 fn number() -> Parser<Calculation> =
-  Parse.lexeme(Parse.hspace0(), Parse.take_while1(|ch| decimal_char(ch)))
-    .map(|token| Convert.parse_finite_float(token) |> Result.map_err(|_| "数値が必要です"))
+  Parse.lexeme(Parse.hspace0(), Parse.take_while1(ch => decimal_char(ch)))
+    .map(token => Convert.parse_finite_float(token) |> Result.map_err(_ => "数値が必要です"))
 
 fn symbol(text: string) -> Parser<()> = Parse.symbol(Parse.hspace0(), text)
 
@@ -29,16 +29,16 @@ fn divide(left: Calculation, right: Calculation) -> Calculation {
 }
 
 fn grammar() -> Parser<Calculation> =
-  Parse.recursive("式", |expr| {
+  Parse.recursive("式", expr => {
     let atom = number().or(Parse.between(symbol("("), expr, symbol(")")))
     let plus = symbol("+")
     let minus = symbol("-")
     let times = symbol("*")
     let slash = symbol("/")
     Parse.op.precedence(atom, {})
-      .level(|level| level.prefix(plus.map(|_| positive)).prefix(minus.map(|_| negative)))
-      .level(|level| level.infixl(times.map(|_| multiply)).infixl(slash.map(|_| divide)))
-      .level(|level| level.infixl(plus.map(|_| add)).infixl(minus.map(|_| subtract)))
+      .level(level => level.prefix(plus.map(_ => positive)).prefix(minus.map(_ => negative)))
+      .level(level => level.infixl(times.map(_ => multiply)).infixl(slash.map(_ => divide)))
+      .level(level => level.infixl(plus.map(_ => add)).infixl(minus.map(_ => subtract)))
       .build()
   })
 
@@ -52,7 +52,7 @@ fn calculate(parser: Parser<Calculation>, text: string) -> Calculation {
 
 fn run() -> Result<(), IoError> {
   let parser = grammar()
-  IO.with_stdin_lines() <| |lines| {
+  IO.with_stdin_lines() <| lines => {
     for item in lines {
       let line = Text.trim(try item)
       if line == "quit" then break

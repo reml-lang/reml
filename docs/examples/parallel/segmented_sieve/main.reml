@@ -49,8 +49,8 @@ fn count_primes() -> Result<int, ParallelError> {
   let primes = base_primes()
   let odd_total = try Par.reduce_range(
     0..odd_count, chunk_size: 64, identity: 0,
-    map: |lo, hi| count_segment(3 + 2 * lo, hi - lo, primes),
-    merge: |a, b| a + b,
+    map: (lo, hi) => count_segment(3 + 2 * lo, hi - lo, primes),
+    merge: (a, b) => a + b,
   )
   Ok(1 + odd_total)  // 偶数の素数 2 を足す。
 }

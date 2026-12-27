@@ -333,6 +333,18 @@ fn infer_record(
         } else {
             field.key.name.as_str()
         };
+        if field.quoted {
+            state
+                .violations
+                .push(TypecheckViolation::record_field_error(
+                    field.key.span,
+                    "type.record.literal.string_key",
+                    format!(
+                        "文字列のキー `\"{}\"` は、`Json` か `Map<string, T>` を期待する位置だけで使えます。",
+                        field.key.name
+                    ),
+                ));
+        }
         if !labels.insert(canonical_name) {
             state
                 .violations
@@ -424,6 +436,6 @@ pub(super) fn declared_record_shape(ty: &Type, state: &mut InferState<'_, '_>) -
 
 fn validate_embedded_literals(result: TypedExprDraft, state: &mut InferState<'_, '_>) {
     // The typed AST for array and set literals omits typed element nodes.
-    let result = finalize_typed_expr(result, state.solver.substitution());
+    let result = finalize_typed_expr(result, state.solver.substitution(), state.env);
     validate_integer_constants(&result, state.violations);
 }

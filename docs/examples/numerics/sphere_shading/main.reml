@@ -17,7 +17,7 @@ fn shade(x: float, y: float, light: Vec3) -> char =
   | Err(_) -> ' '
 
 fn render_row(y: float, light: Vec3) -> Result<string, CollectError> =
-  Text.generate(41, |col| shade(((col - 20) as float) / 20.0, y, light))
+  Text.generate(41, col => shade(((col - 20) as float) / 20.0, y, light))
 
 fn main() -> int {
   // 左上手前にある光源へ向かう単位ベクトル。

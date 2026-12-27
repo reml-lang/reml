@@ -43,12 +43,12 @@ fn view(m: Model) -> View<Msg> = Column([
   Row([
     Text("摂氏 °C", width: 84),
     TextField(m.celsius, key: 10,
-      on_change: |s| Msg.Celsius(s), grow: 1),
+      on_change: s => Msg.Celsius(s), grow: 1),
   ], gap: 8),
   Row([
     Text("華氏 °F", width: 84),
     TextField(m.fahrenheit, key: 11,
-      on_change: |s| Msg.Fahrenheit(s), grow: 1),
+      on_change: s => Msg.Fahrenheit(s), grow: 1),
   ], gap: 8),
   Button("クリア", on_press: .Clear,
     enabled: m.celsius != "" || m.fahrenheit != ""),

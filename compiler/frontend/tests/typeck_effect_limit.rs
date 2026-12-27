@@ -50,8 +50,8 @@ fn rejects_effects_above_the_bound() {
     exceeded(&format!("{SAY}fn f() -> int !{{io}} {{ effect {{}} say() }}\n"));
     // 推論で効果が決まる呼び先も同じ。
     exceeded("fn say() -> int { println(\"a\"); 1 }\nfn f() -> int { effect {} say() }\n");
-    exceeded("fn f() -> int { let g = |x| { println(\"a\"); x }; effect {} g(1) }\n");
-    exceeded("fn f() -> int { let g = |x| effect {} { println(\"a\"); x }; g(1) }\n");
+    exceeded("fn f() -> int { let g = x => { println(\"a\"); x }; effect {} g(1) }\n");
+    exceeded("fn f() -> int { let g = x => effect {} { println(\"a\"); x }; g(1) }\n");
     // 波括弧のない式は、右側の全体が対象。
     exceeded("fn f() -> int { effect {} 1 + { println(\"a\"); 2 } }\n");
     exceeded("let x: int = effect {} { println(\"a\"); 1 }\n");
@@ -70,7 +70,7 @@ fn writes_are_judged_relative_to_the_bounded_range() {
 
 #[test]
 fn creating_a_closure_or_future_does_not_run_it() {
-    accepted("fn f() { let g = effect {} { |x| { println(\"a\"); x } } }\n");
+    accepted("fn f() { let g = effect {} { x => { println(\"a\"); x } } }\n");
     accepted(&format!("{LATER}async fn f() -> int {{ let next = effect {{}} later(); await next }}\n"));
 }
 

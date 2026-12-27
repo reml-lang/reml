@@ -11,14 +11,14 @@ let sc: Parser<()> =
 
 fn kw(text: string) -> Parser<()> {
   Lex.keyword(sc, text)
-    |> map_with(|_| ())
+    |> map_with(_ => ())
 }
 
 let ident =
   label("identifier",
     Lex.lexeme(sc, Lex.identifier())
   )
-  |> map_with(|_| ())
+  |> map_with(_ => ())
 
 let parser =
   rule(

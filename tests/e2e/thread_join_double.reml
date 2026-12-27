@@ -10,7 +10,7 @@ effect Thread : fiber {
 }
 
 pub fn main() -> int {
-  let fiber = perform Thread.spawn(|| 1)
+  let fiber = perform Thread.spawn(() => 1)
   let _ = perform Thread.join(fiber)
   let _ = perform Thread.join(fiber)
   0

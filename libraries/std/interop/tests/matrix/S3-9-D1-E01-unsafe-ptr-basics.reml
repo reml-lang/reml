@@ -59,6 +59,6 @@ fn main() -> Result<Span<int>, UnsafeError> {
   let raw = addr_of(0)
   let tagged = tag(raw, "input")
   let _ = tagged
-  let span = unsafe { audited_unsafe_block("read", raw, |value| span_from_raw_parts(value, 4)) }
+  let span = unsafe { audited_unsafe_block("read", raw, value => span_from_raw_parts(value, 4)) }
   span
 }

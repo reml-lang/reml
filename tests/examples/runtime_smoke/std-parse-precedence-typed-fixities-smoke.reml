@@ -20,26 +20,26 @@ fn subtract(left: int, right: int) -> int {
 
 fn main() -> int {
   let atom = Parse.or(
-    Parse.map(Parse.string("a"), |_| 10),
-    Parse.map(Parse.string("b"), |_| 3),
+    Parse.map(Parse.string("a"), _ => 10),
+    Parse.map(Parse.string("b"), _ => 3),
   )
-  let neg = Parse.map(Parse.string("-"), |_| negate)
-  let inc = Parse.map(Parse.string("!"), |_| add_one)
-  let twice = Parse.map(Parse.string("*"), |_| double)
+  let neg = Parse.map(Parse.string("-"), _ => negate)
+  let inc = Parse.map(Parse.string("!"), _ => add_one)
+  let twice = Parse.map(Parse.string("*"), _ => double)
   let base = Parse.op.precedence(atom, {})
   let postfix_first = base
-    .level(|level| level.postfix(inc))
-    .level(|level| level.prefix(neg))
+    .level(level => level.postfix(inc))
+    .level(level => level.prefix(neg))
     .build()
   let prefix_first = base
-    .level(|level| level.prefix(neg))
-    .level(|level| level.postfix(inc))
+    .level(level => level.prefix(neg))
+    .level(level => level.postfix(inc))
     .build()
   let same_level = base
-    .level(|level| level.prefix(neg).prefix(twice).postfix(inc).postfix(twice))
+    .level(level => level.prefix(neg).prefix(twice).postfix(inc).postfix(twice))
     .build()
   let nonassoc = base
-    .level(|level| level.infixn(Parse.map(Parse.string("<"), |_| subtract)))
+    .level(level => level.infixn(Parse.map(Parse.string("<"), _ => subtract)))
     .build()
 
   let a = Parse.run(postfix_first, "-a!", Parse.run_config.default()).value

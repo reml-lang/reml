@@ -18,7 +18,7 @@ fn update(m: Model, input: Game.Input<Control>, shown: Game.Display<Model>) -> M
   { angle: m.angle + 0.02 }
 
 fn main() -> int = Game.run("回転する三角形", (480, 320), { angle: 0.0 }, [], update,
-  draw: |canvas, m| {
+  draw: (canvas, m) => {
     try Space.draw(canvas, view(m))
     Draw.text(canvas, Draw.point(12, 24), "reml-3d")
   })

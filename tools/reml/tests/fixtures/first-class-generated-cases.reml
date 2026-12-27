@@ -8,7 +8,7 @@ fn failure() -> Diagnostic {
 
 test generated_cases "同じ名前" {
   let config = { seed: Text.utf8.encode("A"), max_cases: 3, max_bytes: 4 }
-  let result = Test.fuzz_bytes(config, |bytes| {
+  let result = Test.fuzz_bytes(config, bytes => {
     match Text.utf8.decode(bytes) with
       | Ok(value) -> if value == "" then Ok(()) else Err(failure())
       | Err(_) -> Err(failure())

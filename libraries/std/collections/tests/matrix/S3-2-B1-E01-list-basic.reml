@@ -42,6 +42,6 @@ fn main() -> int {
     |> StdList.push_front(3)
     |> StdList.push_front(2)
     |> StdList.push_front(1)
-  let doubled = StdList.map(items, |x| x * 2)
+  let doubled = StdList.map(items, x => x * 2)
   sum(doubled)
 }

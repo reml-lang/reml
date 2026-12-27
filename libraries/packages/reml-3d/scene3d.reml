@@ -75,7 +75,7 @@ fn flatten(points: List<(Vec3, Vec3)>) -> List<float> =
 
 /// 原点を中心にした球。
 pub fn sphere(radius: float, segments: int = 32, rings: int = 16) -> Mesh =
-  surface(segments, rings) <| |u, v| {
+  surface(segments, rings) <| (u, v) => {
     let (around, down) = (u * Math.TAU, v * Math.PI)
     let n = vec3(Math.sin(down) * Math.cos(around), Math.cos(down), -Math.sin(down) * Math.sin(around))
     (n * radius, n)
@@ -83,7 +83,7 @@ pub fn sphere(radius: float, segments: int = 32, rings: int = 16) -> Mesh =
 
 /// 水平に置いた輪。`major` は輪の半径、`minor` は太さの半径。
 pub fn torus(major: float, minor: float, segments: int = 64, sides: int = 28) -> Mesh =
-  surface(segments, sides) <| |u, v| {
+  surface(segments, sides) <| (u, v) => {
     let (around, turn) = (u * Math.TAU, -v * Math.TAU)
     let out = vec3(Math.cos(around), 0, -Math.sin(around))
     let n = out * Math.cos(turn) + Vec3.unit_y() * Math.sin(turn)

@@ -11,13 +11,13 @@ let sc =
 
 fn sym(text: string) -> Parser<()> = Parse.symbol(sc, text)
 fn kw(text: string) -> Parser<()> = Parse.keyword(sc, text)
-fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
+fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(pair => pair.0)
 
 fn raw_value() -> Parser<string> {
-  Parse.token(Parse.string_lit(), sc).map(|pair| pair.0)
-    .or(Parse.token(Parse.int10(), sc).map(|pair| pair.0))
-    .or(kw("true").map(|_| "true"))
-    .or(kw("false").map(|_| "false"))
+  Parse.token(Parse.string_lit(), sc).map(pair => pair.0)
+    .or(Parse.token(Parse.int10(), sc).map(pair => pair.0))
+    .or(kw("true").map(_ => "true"))
+    .or(kw("false").map(_ => "false"))
 }
 
 fn setting() -> Parser<string> {

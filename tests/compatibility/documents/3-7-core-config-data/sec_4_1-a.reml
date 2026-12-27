@@ -1,6 +1,6 @@
 use builtin.std.encode.schema as Schema
 
-let userSchema = Schema.build("User", |s| {
+let userSchema = Schema.build("User", s => {
   s.field("id", { dtype : Guid, constraints : [], meta : { nullable: false } })
    .field("email", { dtype : Text, constraints : [], meta : { nullable : false, description : "連絡先" } })
    .field("signup_at", { dtype : DateTime, constraints : [], meta : { nullable: false } })

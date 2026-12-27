@@ -1,0 +1,16 @@
+{"a":"あ\n","b":[1,2.5,null]}
+{
+  "a": "あ\n",
+  "b": [
+    1,
+    2.5,
+    null
+  ]
+}
+std.encode.json.output_limit_exceeded: JSON output byte limit exceeded
+std.encode.json.invalid_options: max_output_bytes must be positive
+std.encode.json.duplicate_key: JSON_DUPLICATE_KEY at line 1 column 10
+{"a":2}
+std.encode.json.depth_limit_exceeded: JSON_DEPTH_LIMIT at line 1 column 3
+std.encode.json.invalid_options: max_input_bytes must be positive
+std.encode.json.invalid_input: EOF while parsing a value at line 1 column 3

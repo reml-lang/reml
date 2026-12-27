@@ -24,10 +24,10 @@ fn main() -> int {
   let partial_failure = match Parse.run_partial(Parse.string("z"), "ab", builder_config).result.value with
     | Option.None -> true
     | _ -> false
-  let satisfy_ok = match Parse.run_partial(Parse.satisfy(|c| c == 'あ'), "あ!", configured).result.value with
+  let satisfy_ok = match Parse.run_partial(Parse.satisfy(c => c == 'あ'), "あ!", configured).result.value with
     | Some('あ') -> true
     | _ -> false
-  let satisfy_false = match Parse.run(Parse.satisfy(|c| c == 'あ'), "い", configured).value with
+  let satisfy_false = match Parse.run(Parse.satisfy(c => c == 'あ'), "い", configured).value with
     | Option.None -> true
     | _ -> false
 

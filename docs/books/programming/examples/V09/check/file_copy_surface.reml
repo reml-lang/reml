@@ -5,8 +5,8 @@ use std.path as Path
 use std.system.env as Env
 
 fn copy_file(source: Path, destination: Path) -> Result<u64, IoError> !{io, io_blocking} {
-  IO.with_reader(source, |reader| {
-    IO.with_writer(destination, |writer| {
+  IO.with_reader(source, reader => {
+    IO.with_writer(destination, writer => {
       IO.stream.copy(reader, writer)
     })
   })

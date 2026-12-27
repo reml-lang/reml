@@ -28,5 +28,5 @@ fn example() -> () = {
     .build()
 
   let state = { stack: [], frames: [{ ip: 0 }] }
-  let _ = Vm.run(code, state, |state, op| { exec_op(state, op) })
+  let _ = Vm.run(code, state, (state, op) => { exec_op(state, op) })
 }

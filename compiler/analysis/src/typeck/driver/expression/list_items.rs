@@ -5,7 +5,7 @@ use super::super::{
     StdApiId, Stmt, StmtKind, Type, TypedExprDraft, TypedExprKindDraft, TypedStmtDraft,
     TypedStmtKindDraft,
 };
-use crate::parser::ast::{LIST_BUILDER, LIST_EMIT, LIST_FINISH};
+use crate::parser::ast::{Decl, Pattern, Visibility, LIST_BUILDER, LIST_EMIT, LIST_FINISH};
 use reml_mir::LIST_FINISH_SYMBOL;
 use reml_contracts::stdlib::v3::{BUFFER_NEW, BUFFER_PUSH};
 
@@ -15,6 +15,41 @@ pub(in crate::typeck::driver) fn is_builder(stmt: &Stmt) -> bool {
     };
     matches!(&decl.kind, DeclKind::Let { pattern, .. }
         if matches!(&pattern.kind, PatternKind::Var(name) if name.name == LIST_BUILDER))
+}
+
+/// 構文検査の後で作る `let name = value`。
+pub(super) fn binding(name: Ident, value: Expr, span: crate::span::Span) -> Stmt {
+    Stmt {
+        kind: StmtKind::Decl {
+            decl: Box::new(Decl {
+                attrs: Vec::new(),
+                visibility: Visibility::Private,
+                kind: DeclKind::Let {
+                    comptime: false,
+                    pattern: Pattern {
+                        kind: PatternKind::Var(name),
+                        span,
+                    },
+                    type_annotation: None,
+                    value,
+                },
+                span,
+            }),
+        },
+        span,
+        terminated_with_semicolon: false,
+    }
+}
+
+/// ブロックの末尾に置く式。
+pub(super) fn tail(expr: Expr) -> Stmt {
+    Stmt {
+        span: expr.span,
+        kind: StmtKind::Expr {
+            expr: Box::new(expr),
+        },
+        terminated_with_semicolon: false,
+    }
 }
 
 // 生成節で作ったブロックだけ、先頭の一時領域にリスト全体の期待型を伝える。
@@ -108,7 +143,11 @@ pub(super) fn operation(
             Type::app("List", vec![element]),
         ));
     }
-    let mut value = infer_expr_with_expected(&args[1], Some(&element), state);
+    let mut value = if state.context.in_json_items && super::json_literal::is_json(&element, state) {
+        super::json_literal::element(&args[1], state)
+    } else {
+        infer_expr_with_expected(&args[1], Some(&element), state)
+    };
     coerce_expected_literal(&mut value, &element, state);
     if !value.ty.is_never() {
         unify_with_span(

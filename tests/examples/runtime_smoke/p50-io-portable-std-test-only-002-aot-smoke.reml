@@ -26,11 +26,11 @@ fn main() -> int !{io, io_blocking, write, panic, read} {
   let writer_ok = Result.is_ok(IO.writer_create(created_text))
   let scoped_reader_ok = Result.is_ok(IO.with_reader(
     Path.from_string(input_text),
-    |reader| Ok(())
+    reader => Ok(())
   ))
   let scoped_writer_ok = Result.is_ok(IO.with_writer(
     scoped,
-    |writer| Ok(())
+    writer => Ok(())
   ))
 
   if line_ok && sync_ok && writer_ok && scoped_reader_ok && scoped_writer_ok then 0 else 1

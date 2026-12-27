@@ -3,7 +3,7 @@ module Spec.Matrix.S1_2.C3.ValueRestrictionVarAnnotated
 use std.errors
 
 fn main() -> int {
-  var id: (int) -> int = |x| x
+  var id: (int) -> int = x => x
   let result = id(10)
   result
 }

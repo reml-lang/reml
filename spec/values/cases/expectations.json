@@ -76,5 +76,18 @@
   {"input": "core/runtime/trait-const-default-error.reml", "rule": "traits", "outcome": "reject", "code": "typeclass.default.const_unavailable"},
   {"input": "core/runtime/borrowed-record-share-ok.reml", "rule": "values-and-types", "outcome": "accept", "exit": 0, "stdout": ["b 2 t1 n 12", "b 2"]},
   {"input": "core/runtime/borrowed-record-unique-error.reml", "rule": "values-and-types", "outcome": "reject", "code": "ownership.storage.borrowed_field_requires_copy"},
-  {"input": "core/runtime/trait-default-names-ok.reml", "rule": "traits", "outcome": "accept", "exit": 0, "stdout": ["20 6"]}
+  {"input": "core/runtime/trait-default-names-ok.reml", "rule": "traits", "outcome": "accept", "exit": 0, "stdout": ["20 6"]},
+  {"input": "core/literals/json-literal-float-error.reml", "rule": "values-and-types", "outcome": "reject", "code": "type.json.literal_value"},
+  {"input": "core/literals/json-literal-interpolated-key-error.reml", "rule": "values-and-types", "outcome": "reject", "code": "parser.record.interpolated_key"},
+  {"input": "core/literals/json-literal-key-error.reml", "rule": "values-and-types", "outcome": "reject", "code": "type.record.literal.string_key"},
+  {"input": "core/literals/json-literal-ok.reml", "rule": "values-and-types", "outcome": "accept", "exit": 0, "stdout": ["{\"content-type\":\"text/plain\",\"items\":[{\"id\":1},{\"id\":2}],\"mixed\":[\"a\",1,true,[],{},null],\"name\":\"a\",\"size\":{\"h\":4,\"w\":3},\"tags\":[\"x\"],\"{id}\":-1.5}", "2 0"]},
+  {"input": "core/literals/json-scalar-error.reml", "rule": "values-and-types", "outcome": "reject", "code": "type.mismatch"},
+  {"input": "core/literals/map-literal-duplicate-error.reml", "rule": "values-and-types", "outcome": "reject", "code": "type.record.literal.duplicate_field"},
+  {"input": "core/runtime/lambda-bar-empty-error.reml", "rule": "expressions", "outcome": "reject", "code": "language.lambda.bar_retired"},
+  {"input": "core/runtime/lambda-bar-error.reml", "rule": "expressions", "outcome": "reject", "code": "language.lambda.bar_retired"},
+  {"input": "core/runtime/lambda-fn-tuple-error.reml", "rule": "expressions", "outcome": "reject", "code": "type.mismatch"},
+  {"input": "core/runtime/lambda-forms-ok.reml", "rule": "expressions", "outcome": "accept", "exit": 0, "stdout": ["2 7 5 9 12 5 8", "12 12 14"]},
+  {"input": "core/runtime/lambda-tuple-variable-error.reml", "rule": "expressions", "outcome": "reject", "code": "type.mismatch"},
+  {"input": "core/runtime/lambda-typed-ok.reml", "rule": "expressions", "outcome": "accept", "exit": 0, "stdout": ["2 8 7 5", "12 -1", "7 1"]},
+  {"input": "core/runtime/lambda-typed-return-error.reml", "rule": "expressions", "outcome": "reject", "code": "type.mismatch"}
 ]

@@ -1,0 +1,37 @@
+// 別名を付けたレコードを、後ろで宣言した関数を通して受け渡しても、解放と保持がそろう。
+type Row = { items: List<int>, size: int }
+type Holder = { row: Row, key: int }
+type Pair<A> = { first: A, rest: List<A> }
+
+fn forward(i: int) -> Row = build(i)
+fn holder(i: int) -> Holder = hold(i)
+fn hold(i: int) -> Holder = { row: forward(i), key: 1 }
+fn pair(i: int) -> Pair<int> = make_pair(i)
+fn make_pair(i: int) -> Pair<int> = { first: i, rest: [i] }
+fn build(i: int) -> Row = { items: [i], size: 1 }
+
+fn same(row: Row) -> Row = row
+fn choose(row: Row, i: int) -> int {
+  let chosen = if i % 2 == 0 then row else forward(i)
+  chosen.items.len()
+}
+fn early(i: int) -> Row {
+  if i < 0 { return forward(i) }
+  let row: Row = forward(i)
+  row
+}
+fn split(i: int) -> (Row, int) = (forward(i), 0)
+
+fn once(i: int) -> int {
+  var row = forward(i)
+  row = same(forward(i))
+  let inner = holder(i).row
+  let (left, zero) = split(i)
+  row.items.len() + inner.items.len() + choose(forward(i), i) + early(i).size + pair(i).rest.len() + left.size + zero
+}
+
+fn main() {
+  var total = 0
+  for i in 0..200 { total = total + once(i) }
+  println("{total}")
+}

@@ -197,15 +197,15 @@ fn explicit_effect_bounds_limit_direct_and_transitive_effects() {
 #[test]
 fn effect_bounds_distinguish_creating_and_invoking_local_functions() {
     let report = typecheck_source(
-        "fn factory(stop: bool) -> fn() -> int !{} = || if stop then panic(\"stop\") else 42\n\
-         fn allowed() -> int !{panic} { let fail = || panic(\"stop\"); let call = fail; call() }\n\
-         fn harmless() -> int !{} { let answer = || 42; answer() }",
+        "fn factory(stop: bool) -> fn() -> int !{} = () => if stop then panic(\"stop\") else 42\n\
+         fn allowed() -> int !{panic} { let fail = () => panic(\"stop\"); let call = fail; call() }\n\
+         fn harmless() -> int !{} { let answer = () => 42; answer() }",
     );
     assert!(report.can_publish_mir(), "{:?}", report.violations);
     assert_eq!(report.typed_module.functions[0].effects.len(), 0);
 
     let report = typecheck_source(
-        "fn forbidden() -> int !{} { let fail = || panic(\"stop\"); let call = fail; call() }",
+        "fn forbidden() -> int !{} { let fail = () => panic(\"stop\"); let call = fail; call() }",
     );
     assert!(violation_codes(&report).contains("effects.contract.mismatch"));
     assert!(!report.can_publish_mir());
@@ -227,7 +227,7 @@ fn effect_bounds_follow_module_function_aliases() {
     let report = typecheck_source(
         "fn invoke(callback: fn() -> int) -> int = callback()\n\
          let forwarded = invoke\n\
-         fn main() -> int !{} = forwarded(|| 42)",
+         fn main() -> int !{} = forwarded(() => 42)",
     );
     assert!(violation_codes(&report).contains("effects.contract.unproven"));
     assert!(!report.can_publish_mir());

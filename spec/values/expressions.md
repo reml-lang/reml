@@ -98,7 +98,7 @@ fn mark(label: string, value: int) -> int !{io} {
   value
 }
 fn main() -> int !{io} =
-  ({ println("callee"); |first, second| first + second })(
+  ({ println("callee"); (first, second) => first + second })(
     mark("first", 40),
     mark("second", 2)
   )
@@ -219,36 +219,62 @@ fn popcount(x: i64) -> i64 !{native} = x
 
 ラムダは、その場で関数の値を作る構文です。
 
-`|引数| 本体`、`fn(引数) = 式`、`fn(引数) { ... }` と書き、作った値を変数に束縛したり、別の関数へ渡したりして使います。型を書かない場合は縦棒形式、仮引数や戻り値の型を書く場合は `fn(...)` 形式を使います。戻り値型を明示する場合は、仮引数列の直後に `-> 型` を置きます。その型は、通常完了した本体の値と明示的な `return` の値に共通して適用します。
+`引数 => 本体`、`fn(引数) = 式`、`fn(引数) { ... }` と書き、作った値を変数に束縛したり、別の関数へ渡したりして使います。どちらの形式でも、仮引数の型は `(x: int)` のように、戻り値型は引数を閉じる括弧の直後に `-> 型` と書けます。`=>` 形式で型を書くときは、引数が1個でも括弧で囲みます。その型は、通常完了した本体の値と明示的な `return` の値に共通して適用します。
 
 ラムダの作成と本体の呼出しは別です。
 
-* **単行のラムダ**: `|x, y| x + y`
-* **型を明記したラムダ**: `fn(x: i64) -> i64 { x * 2 }`
-* **複数行のブロックラムダ**: `|it| { let y = it + 1; y * y }`
+* **引数が1個**: `x => x + 1`
+* **引数が2個以上**: `(x, y) => x + y`
+* **引数なし**: `() => 7`
+* **ブロックの本体**: `it => { let y = it + 1; y * y }`
+* **型を明記したラムダ**: `(x: i64) -> i64 => x * 2`、`fn(x: i64) -> i64 { x * 2 }`
 
-引数にはパターンも使えます。
+引数には、名前、`_`、タプルを分解するパターンを使えます。
 
-ラムダ自身の仮引数には外部ラベルと既定式を付けられません。正準言語プロファイル7から `fn(...) => 式` は構文エラーです。`=>` を `=` に置き換えるか、ブロック本体の前の `=>` を取り除いてください。`test_parser` の `case "入力" => 期待値` では引き続き `=>` を使います。
+ラムダ自身の仮引数には外部ラベルと既定式を付けられません。正準言語プロファイル7から `fn(...) => 式` は構文エラーです。`=>` を `=` に置き換えるか、ブロック本体の前の `=>` を取り除いてください。縦棒を使う `|x| 式` と `|| 式` も構文エラーです。`x => 式` と `() => 式` に書き換えてください。`test_parser` の `case "入力" => 期待値` では引き続き `=>` を使います。
 
 次の`add_pair`はタプル1個を引数に取り、その2要素を束縛します。
 
-引数2個を取る`|left, right| ...`とは呼出しの形が異なります。
+期待される型がない場所では、引数2個を取る`(left, right) => ...`とは呼出しの形が異なります。
 
 ```reml
 fn main() -> int {
-  let add_pair = |(left, right)| left + right
+  let add_pair = ((left, right)) => left + right
   add_pair((20, 22))
 }
 ```
 
 [lambda_patterns.reml](../../tests/conformance/documents/spec/1-1-syntax/lambda_patterns.reml)はこの例に対応し、仕様上は42を返します。
 
+**期待される型によるタプルの分解。** 引数を1個取る関数が期待される場所では、2個以上の引数を持つ `=>` 形式のラムダを、タプル1個を分解するラムダとして扱います。このとき `(a, b) => 式` は `((a, b)) => 式` と、`(a: int, b: int) => 式` は `((a, b): (int, int)) => 式` と同じ意味です。`(a: int, b) => 式` のように一部の引数だけに型を書いたときは、残りの要素の型を期待される型から決めます。
+
+```reml
+use std.collections.iter as Iter
+use std.collections.list as List
+
+fn main() -> int {
+  let pairs = List.empty() |> List.push_back((1, 2)) |> List.push_back((3, 4))
+  List.iter(pairs) |> Iter.map((x, y) => x * y) |> Iter.fold(0, (sum, value) => sum + value)
+}
+```
+
+`Iter.map` は引数を1個取る関数を受け取るので、`(x, y)` はタプルを分解します。`Iter.fold` は引数を2個取る関数を受け取るので、`(sum, value)` は2個の引数です。`main` は14を返します。
+
+期待される引数の型がまだ決まっていないときは、ラムダの引数と同じ要素数のタプルと定めます。要素数の違うタプルや、タプルでない型が期待されるときは型エラーです。
+
+次の場合は分解せず、書いたとおりの個数の引数とします。
+
+* 期待される関数の引数が2個以上のとき。
+* 期待される型がないとき、または関数かどうか決まっていないとき。たとえば `let add = (a, b) => a + b` は2引数の関数です。
+* `fn(a, b) = 式` の形で書いたとき。
+
+この規則は、その場に書いたラムダだけに適用します。2引数の関数を値として渡しても、タプル1個を取る関数には変わりません。[lambda-forms-ok](cases/core/runtime/lambda-forms-ok.reml) で書き方と分解を、[lambda-typed-ok](cases/core/runtime/lambda-typed-ok.reml) で型を書いたラムダを、[lambda-tuple-variable-error](cases/core/runtime/lambda-tuple-variable-error.reml) で変数に入れたラムダの拒否を確認できます。
+
 **外側の束縛の捕捉。** ラムダの外側の字句スコープにあり、その位置から参照できる束縛を、本体で暗黙的に使えます。
 
 これをcapture（捕捉）と呼びます。
 
-たとえば`offset = 40`を束縛した文脈の`|value| value + offset`は、その`offset`も使って計算します。
+たとえば`offset = 40`を束縛した文脈の`value => value + offset`は、その`offset`も使って計算します。
 
 [lambda_capture.reml](../../tests/compatibility/documents/1-1-syntax/lambda_capture.reml)は2を渡して42を返す例です。
 
@@ -329,8 +355,8 @@ fn main() -> int {
 `with f(a) as x, g(x) as y { ... }` は、一つ以上の括弧付き呼び出しをコンマで区切って並べる式です。各呼び出しに `as` と束縛名を続けます。末尾にもコンマを置けます。この例は、コールバックを引数に直接書いた次の式と同じです。
 
 ```reml
-f(a, |x| {
-  g(x, |y| {
+f(a, x => {
+  g(x, y => {
     ...
   })
 })
@@ -550,7 +576,7 @@ fn main() -> int {
 
 * **後置演算**: 呼出し、添字、フィールドアクセスは同じ最上位で結びつきます。
 
-  呼出しの後ろからラムダを渡すには[逆向きパイプ](#逆向きパイプ-)を使います。`f(a) <| |x| { x + 1 }` は、ラムダが `f` の最後の仮引数なら `f(a, |x| { x + 1 })` と同じです。引数なしのラムダには `f() <| || { ... }` を使えます。最後の仮引数でない場合は、ラムダを括弧の中に書きます。資源の取得と解放は呼び出し先が管理します。
+  呼出しの後ろからラムダを渡すには[逆向きパイプ](#逆向きパイプ-)を使います。`f(a) <| x => { x + 1 }` は、ラムダが `f` の最後の仮引数なら `f(a, x => { x + 1 })` と同じです。引数なしのラムダには `f() <| () => { ... }` を使えます。最後の仮引数でない場合は、ラムダを括弧の中に書きます。資源の取得と解放は呼び出し先が管理します。
 * **キーワードによる単項構文**: `async` / `await` / `spawn` / `join` / `yield` / `try` は、論理否定や逆参照（優先度14）と同じ順位で結びつきます。
 
   非同期処理の型と配置条件は[非同期処理とタスク](../control/suspended-computation.md#c61-非同期処理とタスク-async--await--spawn--join)〜[ジェネレータと送出](../control/suspended-computation.md#c62-ジェネレータと送出-yield)を参照してください。`try get().value` はフィールドから得た値を伝播し、`(try get()).value` は成功値のフィールドを読みます。伝播する値の型と脱出先は[`try` による失敗の伝播](../control/failure-and-cleanup.md#c8-try-による失敗の伝播)に従います。
@@ -624,7 +650,7 @@ fn main() -> int {
 ```reml
 fn add(value: int, amount: int) -> int = value + amount
 fn main() -> int =
-  40 |> add(amount: 1) |> (|value| value + 1)
+  40 |> add(amount: 1) |> (value => value + 1)
 ```
 
 [pipe_values.reml](../../tests/conformance/documents/spec/1-1-syntax/pipe_values.reml)はこの例に対応します。
@@ -730,8 +756,8 @@ fn join3(a: string, b: string, c: string) -> string =
 // 変換結果の個数を数える。数値の合計や成功件数ではない
 let r = "1 2 3"
   |> Text.split(" ")
-  |> Iter.map(|part| Text.convert.parse_int(part))
-  |> Iter.fold(0, |acc, result| acc + 1)
+  |> Iter.map(part => Text.convert.parse_int(part))
+  |> Iter.fold(0, (acc, result) => acc + 1)
 
 // 代数的データ型(ADT)とパターンマッチ
 type Expr = | Int(i64) | Add(Expr, Expr) | Neg(Expr)

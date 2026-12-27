@@ -185,17 +185,17 @@ fn build(xs: List<int>) -> List<int> {
   let _ = List.pop_front(xs)
   let _ = List.reverse(xs)
   let _ = List.contains(xs, 1)
-  let _ = List.find_index(xs, |x| x > 0)
-  let _ = List.map(xs, |x| x)
-  let _ = List.any(xs, |x| x > 0)
-  let _ = List.filter(xs, |x| x > 0)
+  let _ = List.find_index(xs, x => x > 0)
+  let _ = List.map(xs, x => x)
+  let _ = List.any(xs, x => x > 0)
+  let _ = List.filter(xs, x => x > 0)
   let zs = List.append(xs, ys)
   let ws = List.push_front(zs, 0)
   List.push_back(ws, 2)
 }
 
 fn fold_sum(xs: List<int>) -> int {
-  List.fold(xs, 0, |acc, _x| acc)
+  List.fold(xs, 0, (acc, _x) => acc)
 }
 
 fn iter_view(xs: List<int>) -> Iter<int> {
@@ -203,7 +203,7 @@ fn iter_view(xs: List<int>) -> Iter<int> {
 }
 
 fn sorted_pairs(xs: List<(int, int)>) -> List<(int, int)> {
-  List.sort_by(xs, |(key, _value)| key)
+  List.sort_by(xs, (key, _value) => key)
 }
 
 fn pair_up(xs: List<int>, ys: List<string>) -> List<(int, string)> {
@@ -219,7 +219,7 @@ fn make_range() -> List<int> {
 }
 
 fn visit_all(xs: List<int>) -> Unit {
-  List.for_each(xs, |_x| ())
+  List.for_each(xs, _x => ())
 }
 "#,
     );
@@ -368,7 +368,7 @@ fn load_with_header(path: Path) -> Result<Table<string, string>, Diagnostic> !{i
 }
 
 fn mainline() -> Result<bool, Diagnostic> {
-  Result.map(load_fixture(), |table| Map.contains(Table.freeze(table), "alpha"))
+  Result.map(load_fixture(), table => Map.contains(Table.freeze(table), "alpha"))
 }
 "#,
     );
@@ -513,8 +513,8 @@ fn difference_set() -> Set<int> {
 
 fn mainline(xs: List<int>) -> Result<CollectOutcome<List<int>>, CollectError> {
   let iter0 = List.iter(xs)
-  let iter1 = Iter.map(iter0, |x| x + 1)
-  let iter2 = Iter.filter(iter1, |x| x > 2)
+  let iter1 = Iter.map(iter0, x => x + 1)
+  let iter2 = Iter.filter(iter1, x => x > 2)
   let iter3 = Iter.drop(iter2, 1)
   let iter4 = Iter.take(iter3, 2)
   let _ = Map.get(index_map(), "alpha")

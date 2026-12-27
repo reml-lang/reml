@@ -173,7 +173,7 @@ fn finish(decoder: MediaDecoder) -> Result<List<MediaFrame>, MediaError> !{media
 
 fn retry_gpu(info: GpuDeviceInfo) -> bool {
   let limits: DeviceLimits = { max_command_bytes: 8, max_in_flight_submissions: 1 }
-  let scoped = Gpu.with_device(info, limits) <| |device| { Gpu.zeros(device, 1) }
+  let scoped = Gpu.with_device(info, limits) <| device => { Gpu.zeros(device, 1) }
   let zeros_unavailable = match scoped with
     | Err(error) -> error.kind == GpuErrorKind.Unsupported
     | Ok(_) -> false
@@ -238,7 +238,7 @@ fn main() -> int {
                   | Ok(event) -> event.kind == GuiMessageKind.Empty
                   | Err(_) -> false
                 let rect: PaintRect = { x: 1, y: 2, width: 16, height: 16, argb: 4294901760 }
-                let painted = Gui.with_frame(child) <| |canvas| { Gui.fill(canvas, rect) }
+                let painted = Gui.with_frame(child) <| canvas => { Gui.fill(canvas, rect) }
                 let closed = Result.is_ok(Gui.close(app))
                 let child_closed = match Gui.accessibility(child) with
                   | Err(error) -> error.kind == GuiErrorKind.Closed

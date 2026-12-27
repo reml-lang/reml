@@ -11,7 +11,7 @@ fn work(v: V, n: int) -> V {
 fn main() -> int {
   let v = V { x: 3, y: 4 }
   let _ = println(show(work(v, 2)))
-  let r = Task.with_task_scope(|scope| Ok(v))
+  let r = Task.with_task_scope(scope => Ok(v))
   match r with
   | Ok(w) -> { let _ = println(show(w)) }
   | Err(_) -> ()

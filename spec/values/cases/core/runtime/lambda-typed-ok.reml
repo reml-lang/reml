@@ -1,0 +1,25 @@
+fn on_pair(f: fn((int, int)) -> int) -> int = f((3, 4))
+fn any(f: fn(int) -> bool) -> bool = f(5)
+
+fn main() -> int {
+  let next = (x: int) => x + 1
+  let twice = (x) -> int => x * 2
+  let seven = () -> int => 7
+  let add = (n: int) -> fn(int) -> int => x => x + n
+  let add_two = add(2)
+  let _ = println("{next(1)} {twice(4)} {seven()} {add_two(3)}")
+
+  // 1引数の関数が期待される場所では、型を書いてもタプル1個を分解する。
+  let _ = println("{on_pair((a: int, b: int) -> int => a * b)} {on_pair((a: int, b) => a - b)}")
+
+  // ガードと反復元では、括弧の外にある最初の `->` が区切りになる。
+  let ok = true
+  let pick = match 3 with
+    | n when (ok) -> y => y + n
+    | _ -> (y: int) -> int => y
+  let second = match 3 with
+    | n when any((q: int) -> bool => (q > n)) -> 1
+    | _ -> 0
+  let _ = println("{pick(4)} {second}")
+  0
+}

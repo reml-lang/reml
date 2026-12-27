@@ -11,7 +11,7 @@ let parser =
   Parse.string_lit()
     |> Lex.lexeme_with(sc)
     |> then_with(Parse.string_lit() |> Lex.lexeme_with(sc))
-    |> map_with(|_| ())
+    |> map_with(_ => ())
     |> rule_with("root")
 
 fn main() -> string {

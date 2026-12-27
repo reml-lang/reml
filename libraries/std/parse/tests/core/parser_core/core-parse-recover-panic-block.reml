@@ -10,13 +10,13 @@ fn let_statement() -> Parse.Parser<()> {
     .skip_l(Parse.expect_ident())
     .skip_l(Parse.expect_symbol("="))
     .skip_l(Parse.expect_int())
-    .map(|_| ())
+    .map(_ => ())
     .skip_r(Parse.expect_symbol(";"))
 }
 
 fn block() -> Parse.Parser<()> {
   let body = Parse.many(let_statement())
-    .map(|_| ())
+    .map(_ => ())
 
   let parser =
     Parse.between(

@@ -23,6 +23,6 @@ fn Option.unwrap_or_else(value: Option<int>, default: () -> int) -> int {
 
 fn main() -> int {
   Some(3)
-    |> Option.tap_some(|_v| ())
-    |> Option.unwrap_or_else(|| 0)
+    |> Option.tap_some(_v => ())
+    |> Option.unwrap_or_else(() => 0)
 }

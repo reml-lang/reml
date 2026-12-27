@@ -162,11 +162,11 @@ use std.system.config as Config
 pub type AppConfig
 
 fn app_schema() -> Schema<AppConfig> {
-  Schema.schema("AppConfig", |_builder| ())
+  Schema.schema("AppConfig", _builder => ())
 }
 
 fn parse_stream(reader: Reader) -> Result<Result<AppConfig, Diagnostic>, IoError> !{io, io_blocking, write, config} {
-  let buffered_reader: BufferedReader<Reader> = try Errors.map_error(IO.buffered(reader, 4096), |failure| failure.cause)
+  let buffered_reader: BufferedReader<Reader> = try Errors.map_error(IO.buffered(reader, 4096), failure => failure.cause)
   Ok(Config.parse_yaml_stream(buffered_reader, app_schema()))
 }
 "#,
@@ -196,12 +196,12 @@ use std.system.config as Config
 pub type AppConfig
 
 fn app_schema() -> Schema<AppConfig> {
-  Schema.schema("AppConfig", |_builder| ())
+  Schema.schema("AppConfig", _builder => ())
 }
 
 fn open_buffered_reader(path: Path) -> Result<BufferedReader<Reader>, IoError> !{io, io_blocking, write} {
   let reader = try IO.reader_open(Path.to_string(path))
-  Errors.map_error(IO.buffered(reader, 64 * 1024), |failure| failure.cause)
+  Errors.map_error(IO.buffered(reader, 64 * 1024), failure => failure.cause)
 }
 
 fn run_config_load(path: Path) -> Result<Result<AppConfig, Diagnostic>, IoError> !{io, io_blocking, write, config} {

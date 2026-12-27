@@ -27,9 +27,9 @@ fn make_lex_pack() {
       .or(Parse.comment_block("/*", "*/", nested: false)))
     |> Parse.skip_many
 
-  let lexeme = (|p| Lex.lexeme(space, p))
-  let symbol = (|text| Lex.symbol(space, text))
-  let keyword = (|text| Lex.keyword(space, text))
+  let lexeme = (p => Lex.lexeme(space, p))
+  let symbol = (text => Lex.symbol(space, text))
+  let keyword = (text => Lex.keyword(space, text))
 
   let identifier =
     Parse.label("identifier",
@@ -41,7 +41,7 @@ fn make_lex_pack() {
 
   let number =
     Parse.rule("lexpack.number",
-      number_token.and_then(|repr|
+      number_token.and_then(repr =>
         match Parse.parse_f64(repr) with
         | Ok(value) -> Parse.ok(value)
         | Err(_) -> Parse.fail(format("数値として解釈できません: {repr}"))
@@ -79,9 +79,9 @@ fn lex_run_config(lex) -> RunConfig {
 
 fn value(lex) -> Parse.Parser<Value> {
   Parse.choice([
-    lex.identifier.map(|name| Var(name)),
-    lex.number.map(|n| Num(n)),
-    lex.string_literal.map(|s| Str(s)),
+    lex.identifier.map(name => Var(name)),
+    lex.number.map(n => Num(n)),
+    lex.string_literal.map(s => Str(s)),
   ])
 }
 
@@ -91,7 +91,7 @@ fn assignment(lex) -> Parse.Parser<Assignment> {
       .skip_l(lex.symbol("="))
       .then(value(lex))
       .skip_l(lex.symbol(";"))
-      .map(|(name, value)| { name, value })
+      .map(((name, value)) => { name, value })
   )
 }
 
@@ -110,7 +110,7 @@ fn format_value(value: Value) -> string {
 
 fn format_assignments(assignments: List<Assignment>) -> string {
   let parts = assignments
-    |> std.collections.list.map(|a| format("%s=%s", [a.name, format_value(a.value)]))
+    |> std.collections.list.map(a => format("%s=%s", [a.name, format_value(a.value)]))
   format("assignments=[%s]", [Text.join(parts, ",")])
 }
 

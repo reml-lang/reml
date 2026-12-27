@@ -7,7 +7,7 @@ fn main() -> int {
     { input : "alpha", expected : "beta" },
     { input : "unreached", expected : "unreached" },
   ]
-  match Test.table_test(cases, |value| value) with
+  match Test.table_test(cases, value => value) with
   | Ok(_) -> 1
   | Err(_) -> 0
 }

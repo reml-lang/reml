@@ -9,12 +9,12 @@ fn sym(text: string) -> Parser<()> {
 }
 
 let pow_op =
-  Parse.map(sym("^"), |_| (|_, _| ()))
+  Parse.map(sym("^"), _ => ((_, _) => ()))
 
 let add_op =
   Parse.or(
-    Parse.map(sym("+"), |_| (|_, _| ())),
-    Parse.map(sym("-"), |_| (|_, _| ()))
+    Parse.map(sym("+"), _ => ((_, _) => ())),
+    Parse.map(sym("-"), _ => ((_, _) => ()))
   )
 
 let power = Parse.chainr1(sym("n"), pow_op)

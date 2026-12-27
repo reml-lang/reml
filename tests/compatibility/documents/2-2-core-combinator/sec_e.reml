@@ -9,15 +9,15 @@ let expr: Parser<i64> = rule("expr", chainl1(term, addOp))
 let term: Parser<i64> = rule("term", chainl1(factor, mulOp))
 
 let addOp: Parser<(i64,i64)->i64> =
-  (sym("+").map(|_| (|a,b| a+b)))
-  .or(sym("-").map(|_| (|a,b| a-b)))
+  (sym("+").map(_ => ((a,b) => a+b)))
+  .or(sym("-").map(_ => ((a,b) => a-b)))
 
 let mulOp: Parser<(i64,i64)->i64> =
-  (sym("*").map(|_| (|a,b| a*b)))
-  .or(sym("/").map(|_| (|a,b| a/b)))
+  (sym("*").map(_ => ((a,b) => a*b)))
+  .or(sym("/").map(_ => ((a,b) => a/b)))
 
 let factor: Parser<i64> = rule("factor",
-  (sym("(").then(cut(expr)).then(sym(")")).map(|(_,v,_)| v))   // 括弧に cut
-    .or(sym("-").then(factor).map(|(_,x)| 0 - x))               // 単項 -
+  (sym("(").then(cut(expr)).then(sym(")")).map(((_,v,_)) => v))   // 括弧に cut
+    .or(sym("-").then(factor).map(((_,x)) => 0 - x))               // 単項 -
     .or(int)
 )

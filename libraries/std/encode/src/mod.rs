@@ -9,6 +9,8 @@ use reml_runtime_core::csv::CsvReader as SharedCsvReader;
 pub use reml_runtime_core::csv::{CsvError, CsvOptions, CsvReadMode};
 use reml_runtime_core::data::json_read;
 pub use reml_runtime_core::data::json_read::JsonReadOptions as JsonDecodeOptions;
+use reml_runtime_core::data::json_write;
+pub use reml_runtime_core::data::json_write::JsonWriteOptions;
 
 const DEFAULT_MAX_DECODED_BYTES: usize = 16 * 1024 * 1024;
 const DEFAULT_MAX_BINARY_BYTES: usize = 16 * 1024 * 1024;
@@ -22,13 +24,6 @@ pub enum LetterCase {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct JsonWriteOptions {
-    pub pretty: bool,
-    pub sort_keys: bool,
-    pub max_output_bytes: usize,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct JsonLimits {
     pub max_depth: usize,
     pub max_input_bytes: usize,
@@ -39,16 +34,6 @@ impl Default for JsonLimits {
         Self {
             max_depth: DEFAULT_MAX_JSON_DEPTH,
             max_input_bytes: DEFAULT_MAX_JSON_BYTES,
-        }
-    }
-}
-
-impl Default for JsonWriteOptions {
-    fn default() -> Self {
-        Self {
-            pretty: false,
-            sort_keys: true,
-            max_output_bytes: DEFAULT_MAX_JSON_BYTES,
         }
     }
 }
@@ -320,20 +305,7 @@ pub fn json_encode(
     options: JsonWriteOptions,
 ) -> Result<String, CodecError> {
     validate_json_write_options(options)?;
-    // serde_json's default map is lexicographically ordered. Accept sort_keys=false to preserve its semantics.
-    let output = if options.pretty {
-        serde_json::to_string_pretty(value.as_serde())
-    } else {
-        serde_json::to_string(value.as_serde())
-    }
-    .map_err(|error| CodecError::new("std.encode.json.encode_failed", error.to_string()))?;
-    if output.len() > options.max_output_bytes {
-        return Err(CodecError::new(
-            "std.encode.json.output_limit_exceeded",
-            "JSON output byte limit exceeded",
-        ));
-    }
-    Ok(output)
+    Ok(json_write::write(value, options)?)
 }
 
 pub fn json_parse(text: &str, limits: JsonLimits) -> Result<crate::data::json::Json, CodecError> {

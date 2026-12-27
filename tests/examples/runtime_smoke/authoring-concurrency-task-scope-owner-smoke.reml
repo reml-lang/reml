@@ -9,7 +9,7 @@ fn scoped() -> Result<int, AsyncError> {
       cancel_on_timeout: true,
       origin: Some("p13-016.task-scope"),
     },
-    |_scope| Ok(42)
+    _scope => Ok(42)
   )
 }
 

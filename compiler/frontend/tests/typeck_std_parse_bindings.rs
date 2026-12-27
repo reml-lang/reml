@@ -443,8 +443,8 @@ use std.text.char as Char
 fn main() -> int {
   let _: Parser<string> = std.parse.string_lit()
   let _: Parser<string> = std.parse.string_case_insensitive("select")
-  let _: Parser<char> = std.parse.satisfy(|c| Char.is_xid_start(c))
-  let _: Parser<string> = std.parse.take_while(|c| Char.is_xid_continue(c))
+  let _: Parser<char> = std.parse.satisfy(c => Char.is_xid_start(c))
+  let _: Parser<string> = std.parse.take_while(c => Char.is_xid_continue(c))
   0
 }
 "#,
@@ -491,7 +491,7 @@ use std.parse as Parse
 
 fn main() -> int {
   let _: Parser<int> = std.parse.choice([std.parse.ok(1), std.parse.ok(2)])
-  let _: Parser<int> = std.parse.map(std.parse.ok(1), |x| x)
+  let _: Parser<int> = std.parse.map(std.parse.ok(1), x => x)
   0
 }
 "#,
@@ -516,7 +516,7 @@ use std.parse as Parse
 use std.parse as P
 
 fn parser() -> Parser<int> {
-  std.parse.do_notation(|bind| {
+  std.parse.do_notation(bind => {
     let n = bind(std.parse.ok(1))
     std.parse.ok(n)
   })
@@ -526,9 +526,9 @@ fn main() -> int {
   let _: Parser<string> = std.parse.string("hi")
   let _: Parser<char> = std.parse.char('a')
   let _: Parser<int> = std.parse.choice([std.parse.ok(1), std.parse.ok(2)])
-  let _: Parser<int> = std.parse.map(std.parse.ok(1), |x| x)
+  let _: Parser<int> = std.parse.map(std.parse.ok(1), x => x)
   let _: Parser<int> = std.parse.choice([std.parse.ok(1), std.parse.ok(2)])
-  let _: Parser<int> = std.parse.map(std.parse.ok(1), |x| x)
+  let _: Parser<int> = std.parse.map(std.parse.ok(1), x => x)
   let _: Parser<string> = std.parse.delimited(std.parse.char('['), std.parse.string("x"), std.parse.char(']'))
   let _: Parser<int> = std.parse.skip_r(std.parse.ok(1), std.parse.ok(()))
   let _: Parser<Option<int>> = std.parse.opt(std.parse.ok(1))
@@ -565,11 +565,11 @@ fn sc() -> Parser<()> {
 fn sym(token: string) -> Parser<()> = std.parse.symbol(sc(), token)
 
 fn number_token() -> Parser<string> {
-  std.parse.token(std.parse.int10(), sc()).map(|pair| pair.0)
+  std.parse.token(std.parse.int10(), sc()).map(pair => pair.0)
 }
 
 fn raw_symbol_token() -> Parser<string> {
-  sym("(").map(|_| "(").or(number_token())
+  sym("(").map(_ => "(").or(number_token())
 }
 
 fn token_stream() -> Parser<List<string>> {
@@ -672,7 +672,7 @@ fn main() -> int {
   let value: Parser<int> = std.parse.ok(1)
   let separator: Parser<string> = std.parse.string_case_insensitive(",")
   let trivia: Parser<()> = std.parse.whitespace()
-  let _: Parser<int> = std.parse.and_then(value, |n| std.parse.ok(n))
+  let _: Parser<int> = std.parse.and_then(value, n => std.parse.ok(n))
   let _: Parser<int> = std.parse.skip_l(trivia, value)
   let _: Parser<int> = std.parse.skip_l_with(trivia, value)
   let _: Parser<int> = std.parse.skip_r(value, trivia)
@@ -681,7 +681,7 @@ fn main() -> int {
   let _: Parser<List<int>> = std.parse.sep_by1(value, separator)
   let _: Parser<List<int>> = std.parse.many_till(value, separator)
   let _: Parser<()> = std.parse.not_followed_by(value)
-  let _: Parser<string> = std.parse.take_while(|c| Char.is_xid_continue(c))
+  let _: Parser<string> = std.parse.take_while(c => Char.is_xid_continue(c))
   let _: Parser<()> = std.parse.comment_line("//")
   let _: Parser<()> = std.parse.comment_block("/*", "*/", true)
   let _: Parser<()> = std.parse.skip_many(trivia)

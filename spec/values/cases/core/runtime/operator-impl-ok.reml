@@ -58,8 +58,8 @@ fn main() -> int {
   moved += dir
   moved *= 2.0
   let _ = show(moved)
-  let twice: fn(Vec3) -> Vec3 = |v| v + v
-  let shift = |v| v + dir
+  let twice: fn(Vec3) -> Vec3 = v => v + v
+  let shift = v => v + dir
   let _ = show(twice(point))
   let _ = show(shift(point))
   0

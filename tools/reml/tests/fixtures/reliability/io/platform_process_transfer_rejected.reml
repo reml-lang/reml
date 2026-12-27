@@ -10,7 +10,7 @@ fn use_platform_after_transfer(process: ProcessHandle) -> bool {
 
 fn transfer_scoped_child(command: Command) -> Result<ProcessHandle, ChildScopeError<(Child, ProcessError)>> {
   let duration = std.time.duration.from_millis(1000)
-  std.system.process.with_child(command, duration, duration, |child| std.platform.system.process.from_child(child))
+  std.system.process.with_child(command, duration, duration, child => std.platform.system.process.from_child(child))
 }
 
 fn main() -> i64 = 42

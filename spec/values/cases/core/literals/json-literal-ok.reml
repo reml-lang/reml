@@ -1,0 +1,20 @@
+use std.encode.json as Json
+
+type Size = { w: int, h: int }
+
+fn body(name: string, tags: List<string>, size: Size) -> Json = {
+  name,
+  tags,
+  size,
+  "content-type": "text/plain",
+  "{{id}}": -1.5,
+  mixed: ["a", 1, true, [], {}, Json.null()],
+  items: [for id in [1, 2] -> { id: id }],
+}
+
+fn main() {
+  let _ = println(Json.stringify(Some(body("a", ["x"], { w: 3, h: 4 }))))
+  let limits: Map<string, int> = { "max-age": 60, retry: 3 }
+  let empty: Map<string, int> = {}
+  println("{limits.len()} {empty.len()}")
+}

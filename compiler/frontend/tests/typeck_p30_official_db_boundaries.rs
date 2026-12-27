@@ -175,7 +175,7 @@ fn rollback_to(transaction: &write Transaction, savepoint: Savepoint) -> Result<
 }
 
 fn transact(connection: &write Connection, options: TransactionOptions) -> Result<int, DbError> {
-  Db.transaction.with_transaction(connection, options, |_transaction| Ok(1))
+  Db.transaction.with_transaction(connection, options, _transaction => Ok(1))
 }
 
 fn migration_validate<T>(old: Schema<T>, next_schema: Schema<T>) -> Result<MigrationPlan<T>, MigrationError> {

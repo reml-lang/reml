@@ -10,7 +10,7 @@ fn statement_value() -> Parse.Parser<int> {
     .skip_l(Parse.expect_ident())
     .skip_l(Parse.expect_symbol("="))
     .then(Parse.expect_int())
-    .map(|(_, value)| value)
+    .map(((_, value)) => value)
 }
 
 fn statement() -> Parse.Parser<int> {

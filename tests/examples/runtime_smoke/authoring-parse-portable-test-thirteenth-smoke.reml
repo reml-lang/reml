@@ -35,10 +35,10 @@ fn main() -> int {
   let parsed_int = Parse.parse_i64("7f", 16)
   let int_ok = match parsed_int with | Ok(127) -> true | _ -> false
 
-  let atom = Parse.map(Parse.string("a"), |_| 10)
-  let subtract = Parse.map(Parse.string("-"), |_| subtract_values)
+  let atom = Parse.map(Parse.string("a"), _ => 10)
+  let subtract = Parse.map(Parse.string("-"), _ => subtract_values)
   let base = Parse.op.precedence(atom, { operand_label: "expression" })
-  let configured = base.level(|level| level.infixl(subtract))
+  let configured = base.level(level => level.infixl(subtract))
   let precedence_base = match Parse.run(base.build(), "a", config).value with
     | Some(10) -> true | _ -> false
   let precedence_infix = match Parse.run(configured.build(), "a-a", config).value with

@@ -743,6 +743,12 @@ fn sums_named_like_standard_owners_are_released_on_aot() {
     assert_resident_memory_is_bounded("standard_name_sums");
 }
 
+#[cfg(target_os = "macos")]
+#[test]
+fn records_named_by_an_alias_are_released_on_aot() {
+    assert_resident_memory_is_bounded("record_alias_ownership");
+}
+
 /// 値が残ると、繰り返しの回数に比例して常駐メモリが増える。
 #[cfg(target_os = "macos")]
 fn assert_resident_memory_is_bounded(name: &str) {
@@ -905,12 +911,12 @@ fn fixed_array_map_rejects_invalid_types() {
     for (name, body, diagnostic) in [
         (
             "buffer",
-            "let _ = Array.map([1, *], |value| value)",
+            "let _ = Array.map([1, *], value => value)",
             "type.array_map.argument",
         ),
         (
             "length",
-            "let _: int[3] = Array.map([1, 2], |value| value)",
+            "let _: int[3] = Array.map([1, 2], value => value)",
             "type.mismatch",
         ),
         (
@@ -1346,6 +1352,16 @@ fn main() -> int {{
 }
 
 #[test]
+fn arrow_lambdas_untuple_one_argument_on_mir_and_llvm_aot() {
+    let repository = repository_root();
+    for engine in ["mir", "aot"] {
+        let result = run_project(&repository, "tuple_lambdas.reml", engine);
+        assert_eq!(result.status.code(), Some(0), "{engine}: {result:?}");
+        assert_eq!(result.stdout, b"a3b7 14 130\n", "{engine}: {result:?}");
+    }
+}
+
+#[test]
 fn miller_rabin_iter_all_short_circuits_on_mir_and_llvm_aot() {
     let repository = repository_root();
     for engine in ["mir", "aot"] {
@@ -1398,7 +1414,7 @@ fn glyph(index: int, fail_at: int) -> char {
 
 fn main() -> int {
   defer println("caller")
-  let _ = Text.generate(4, |index| glyph(index, 1))
+  let _ = Text.generate(4, index => glyph(index, 1))
   let _ = println("after")
   0
 }
@@ -3214,14 +3230,14 @@ fn parallel_collections_propagate_panics_after_cleanup() {
     let input = tempfile::tempdir().expect("並列化テストの一時領域");
     let source = input.path().join("parallel_failure.reml");
     for call in [
-        r#"Par.generate(16, |i| {
+        r#"Par.generate(16, i => {
     if i == 1 || i == 8 then panic("parallel generate")
     i
   })"#,
         r#"Par.reduce_chunks([0, 1, 2, 3], 1, 0, fail_on_chunk, add)"#,
         r#"Par.reduce_chunks([0, 1, 2, 3], 1, 0, first, fail_on_merge)"#,
         r#"Par.reduce_range(0..12, 1, 0, fail_on_range, unexpected_merge)"#,
-        r#"Par.reduce_range(0..8, 2, 0, |lo, _| lo, fail_on_merge)"#,
+        r#"Par.reduce_range(0..8, 2, 0, (lo, _) => lo, fail_on_merge)"#,
     ] {
         std::fs::write(
             &source,

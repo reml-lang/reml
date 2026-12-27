@@ -1,7 +1,7 @@
 //! Normalizes and initially infers receiver, named, and default arguments, keeping expansion and inference state separate.
 use super::super::super::{
     expr_ident_name, infer_expr_boxed, infer_expr_with_expected, is_value_member,
-    placeholder_lambda_expr, render_qualified_access, typed, BTreeMap, Expr, ExprKind, InferState,
+    placeholder_lambda_expr, untuple_arrow_parameters, render_qualified_access, typed, BTreeMap, Expr, ExprKind, InferState,
     Span, Type, TypecheckViolation, TypedExprDraft, ViolationNote,
 };
 
@@ -406,9 +406,14 @@ pub(super) fn infer_initial_argument(
         params,
         ret_type,
         body,
-        ..
+        arrow,
     } = &arg.kind
     {
+        let expected_count = expected.and_then(|ty| match state.solver.substitution().apply(ty) {
+            Type::Arrow { parameters, .. } => Some(parameters.len()),
+            _ => None,
+        });
+        let params = &*untuple_arrow_parameters(params, *arrow, expected_count);
         return Box::new(placeholder_lambda_expr(
             arg,
             params,

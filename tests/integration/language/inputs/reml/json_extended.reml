@@ -27,15 +27,15 @@ fn sym(space: Parser<()>, text: string) -> Parser<()> = Parse.symbol(space, text
 
 fn raw_token(extended: bool) -> Parser<Token> {
   let space = sc(extended)
-  sym(space, Text.from_char('{')).map(|_| LBrace)
-    .or(sym(space, Text.from_char('}')).map(|_| RBrace))
-    .or(sym(space, "[").map(|_| LBracket))
-    .or(sym(space, "]").map(|_| RBracket))
-    .or(sym(space, ":").map(|_| Colon))
-    .or(sym(space, ",").map(|_| Comma))
-    .or(Parse.token(Parse.string_lit(), space).map(|pair| StringToken(pair.0)))
-    .or(Parse.token(Parse.int10(), space).map(|pair| NumberToken(pair.0)))
-    .or(Parse.token(Parse.identifier(), space).map(|pair| WordToken(pair.0)))
+  sym(space, Text.from_char('{')).map(_ => LBrace)
+    .or(sym(space, Text.from_char('}')).map(_ => RBrace))
+    .or(sym(space, "[").map(_ => LBracket))
+    .or(sym(space, "]").map(_ => RBracket))
+    .or(sym(space, ":").map(_ => Colon))
+    .or(sym(space, ",").map(_ => Comma))
+    .or(Parse.token(Parse.string_lit(), space).map(pair => StringToken(pair.0)))
+    .or(Parse.token(Parse.int10(), space).map(pair => NumberToken(pair.0)))
+    .or(Parse.token(Parse.identifier(), space).map(pair => WordToken(pair.0)))
 }
 
 fn token_stream(extended: bool) -> Parser<List<Token>> {

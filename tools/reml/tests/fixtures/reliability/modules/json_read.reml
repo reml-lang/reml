@@ -1,0 +1,57 @@
+use std.encode.json as Json
+use std.encode.data as Data
+
+@derive(Data.Encode, Data.Decode)
+type Role = | Admin | Guest
+
+type User = { name: string, age: Option<int> }
+
+fn describe(json: Json) -> string = match json.view() with
+  | .Null -> "null"
+  | .Bool(value) -> "bool {value}"
+  | .Int(value) -> "int {value}"
+  | .Float(value) -> "float {value}"
+  | .String(value) -> "string {value}"
+  | .Array(items) -> "array {items.len()}"
+  | .Object(fields) -> "object {fields.len()}"
+
+fn show_int(result: Result<int, DecodeError>) = match result with
+  | .Ok(value) -> println("ok {value}")
+  | .Err(error) -> println("{error.code} {error.message}")
+
+fn main() {
+  let doc: Json = {
+    users: [{ name: "a", age: 1 }, { name: "b", age: null_value() }, { name: "c", age: 30, role: "Admin" }],
+    ratio: 0.5, on: true, none: Json.null(),
+  }
+  for key in ["users", "ratio", "on", "none"] {
+    if let Some(value) = doc.get(key) { let _ = println(describe(value)) }
+  }
+  let _ = println(describe(doc))
+  let _ = show_int(doc.at(["users", 2, "age"]))
+  let _ = show_int(doc.at(["users", 5, "age"]))
+  let _ = show_int(doc.at(["users", 1, "age"]))
+  let _ = show_int(doc.at(["users", 2, "name"]))
+  let _ = show_int(doc.at(["users", "x"]))
+  let _ = show_int(doc.at(["ratio", 0]))
+  let _ = show_int(doc.at(["users", true]))
+  let _ = show_int(doc.at(Json.string("users")))
+
+  let missing: Result<Option<int>, DecodeError> = doc.at(["none", "deep", 3])
+  let _ = match missing with
+  | .Ok(.None) -> println("absent")
+  | _ -> println("unexpected")
+  let user: Result<User, DecodeError> = doc.at(["users", 1])
+  let _ = match user with
+  | .Ok(user) -> println(user.name)
+  | .Err(error) -> println(error.message)
+  let role: Result<Role, DecodeError> = doc.at(["users", 2, "role"])
+  let _ = match role with
+  | .Ok(.Admin) -> println("admin")
+  | .Ok(.Guest) -> println("guest")
+  | .Err(error) -> println(error.message)
+  let length = doc.at_with(["users"], data => Ok((try Data.items(data)).len()))
+  show_int(length)
+}
+
+fn null_value() -> Json = Json.null()

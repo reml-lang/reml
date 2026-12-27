@@ -3,7 +3,7 @@ module Runtime.Smoke.StdCanonicalEncodeSchemaApplyLeftNestedFourItemCombine
 use std.encode.schema as Schema
 
 fn build_schema() -> Schema<Json> =
-  Schema.schema("AuditEnvelope#field=trace_id:int:required:desc=TraceId", |_builder| ())
+  Schema.schema("AuditEnvelope#field=trace_id:int:required:desc=TraceId", _builder => ())
 
 fn left_nested_patch() -> Patch<Json> =
   Schema.combine_patches(

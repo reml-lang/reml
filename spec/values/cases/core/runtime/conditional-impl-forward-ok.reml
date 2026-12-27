@@ -22,7 +22,7 @@ fn nest<T>(value: T) -> string where T: Named = twice(Pair(value, value))
 fn repeat<T>(count: int, value: T) -> string where T: Named =
   if count == 0 then twice(value) else repeat(count - 1, value)
 fn later<T>(value: T) -> string where T: Named {
-  let run = || twice(value)
+  let run = () => twice(value)
   run()
 }
 

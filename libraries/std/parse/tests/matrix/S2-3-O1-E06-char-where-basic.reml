@@ -4,7 +4,7 @@ use std.parse as Parse
 use std.parse as Lex
 
 let parser =
-  Lex.char_where(|ch| ch == 'A')
+  Lex.char_where(ch => ch == 'A')
     |> skip_r(Lex.string("!"))
     |> rule_with("char_where")
 

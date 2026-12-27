@@ -56,7 +56,7 @@ fn drive(s: &write AudioSession, win: &Window, events: &EventStream<GuiEvent>,
       }
       if dirty && !automatic {
         let snapshot = p
-        let painted = Low.with_frame(win) <| |canvas| { draw(canvas, snapshot) }
+        let painted = Low.with_frame(win) <| canvas => { draw(canvas, snapshot) }
         if !Result.is_ok(painted) then return Ok(5)
         dirty = false
       }
@@ -90,8 +90,8 @@ fn drive(s: &write AudioSession, win: &Window, events: &EventStream<GuiEvent>,
 }
 
 fn application(automatic: bool) -> int {
-  let result = Sound.with_output(Sound.stereo()) <| |s| {
-    let shown = Ui.window(s, "星の定位", (480, 220), automatic) <| |session, win, events| {
+  let result = Sound.with_output(Sound.stereo()) <| s => {
+    let shown = Ui.window(s, "星の定位", (480, 220), automatic) <| (session, win, events) => {
       match drive(session, win, events, automatic) with
       | Err(e) -> { let _ = println(e.code); Ok(3) }
       | Ok(code) -> Ok(code)

@@ -12,7 +12,7 @@ fn main() -> int {
 
   Result.match(
     Path.path("/workspace"),
-    |root| if sandboxed(root) then 0 else 1,
-    |_error| 2,
+    root => if sandboxed(root) then 0 else 1,
+    _error => 2,
   )
 }

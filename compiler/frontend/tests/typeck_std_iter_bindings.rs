@@ -29,14 +29,14 @@ use std.collections.iter as Iter
 
 fn map_filter(xs: Iter<int>) -> Iter<int> {
   xs
-    |> Iter.map(|x| x + 1)
-    |> Iter.filter(|x| x > 0)
+    |> Iter.map(x => x + 1)
+    |> Iter.filter(x => x > 0)
     |> Iter.drop(1)
     |> Iter.take(2)
 }
 
 fn flatten(xss: Iter<Iter<int>>) -> Iter<int> {
-  Iter.flat_map(xss, |inner| inner)
+  Iter.flat_map(xss, inner => inner)
 }
 
 fn zip_pairs(xs: Iter<int>, ys: Iter<int>) -> Iter<(int, int)> {
@@ -83,7 +83,7 @@ fn std_iter_try_fold_failure_path_is_typechecked() {
 use std.collections.iter as Iter
 
 fn sum_until_error(xs: Iter<int>) -> Result<int, string> {
-  Iter.try_fold(xs, 0, |acc, x| if x > 10 then Err("too_large") else Ok(acc + x))
+  Iter.try_fold(xs, 0, (acc, x) => if x > 10 then Err("too_large") else Ok(acc + x))
 }
 "#,
     );
@@ -144,8 +144,8 @@ fn labels() -> List<string> {
 
 fn window(xs: List<int>) -> Result<CollectOutcome<List<int>>, CollectError> {
   let iter0 = List.iter(xs)
-  let iter1 = Iter.map(iter0, |x| x + 1)
-  let iter2 = Iter.filter(iter1, |x| x > 2)
+  let iter1 = Iter.map(iter0, x => x + 1)
+  let iter2 = Iter.filter(iter1, x => x > 2)
   let iter3 = Iter.drop(iter2, 1)
   let iter4 = Iter.take(iter3, 2)
   Iter.collect_list(iter4)
@@ -153,15 +153,15 @@ fn window(xs: List<int>) -> Result<CollectOutcome<List<int>>, CollectError> {
 
 fn zipped(xs: List<int>) -> Result<CollectOutcome<List<(int, string)>>, CollectError> {
   let iter0 = List.iter(xs)
-  let iter1 = Iter.map(iter0, |x| x + 1)
-  let iter2 = Iter.filter(iter1, |x| x > 2)
+  let iter1 = Iter.map(iter0, x => x + 1)
+  let iter2 = Iter.filter(iter1, x => x > 2)
   let iter3 = Iter.drop(iter2, 1)
   let iter4 = Iter.take(iter3, 2)
   Iter.collect_list(Iter.zip(iter4, List.iter(labels())))
 }
 
 fn total(xs: List<int>) -> Result<int, string> {
-  Iter.try_fold(List.iter(xs), 0, |acc, x| Ok(acc + x))
+  Iter.try_fold(List.iter(xs), 0, (acc, x) => Ok(acc + x))
 }
 "#,
     );

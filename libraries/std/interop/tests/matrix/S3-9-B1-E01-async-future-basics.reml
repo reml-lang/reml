@@ -40,10 +40,10 @@ fn block_on<T>(_future: Future<T>) -> Result<T, AsyncError> =
   Err({ kind: RuntimeUnavailable, message: "runtime not wired" })
 
 fn sleep_async(_duration: Duration) -> Future<Unit> =
-  { poll: |_| Pending }
+  { poll: _ => Pending }
 
 fn ready_value() -> Future<int> =
-  { poll: |_| Ready(3) }
+  { poll: _ => Ready(3) }
 
 fn main() -> Result<int, AsyncError> {
   let scheduler = { id: "default" }

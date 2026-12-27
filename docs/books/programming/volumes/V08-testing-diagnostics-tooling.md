@@ -613,7 +613,7 @@ fn main() -> int {
     { input : "alpha", expected : "alpha" },
     { input : "beta", expected : "beta" },
   ]
-  match Test.table_test(cases, |value| value) with
+  match Test.table_test(cases, value => value) with
   | Ok(_) -> 0
   | Err(_) -> 1
 }
@@ -655,7 +655,7 @@ fn main() -> int {
     max_cases : 8,
     max_bytes : 16,
   }
-  match Test.fuzz_bytes(config, |_| Ok(())) with
+  match Test.fuzz_bytes(config, _ => Ok(())) with
   | Ok(_) -> 0
   | Err(_) -> 1
 }

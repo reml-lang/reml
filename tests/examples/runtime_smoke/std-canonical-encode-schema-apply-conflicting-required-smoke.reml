@@ -4,7 +4,7 @@ use std.collections.list as List
 use std.encode.schema as Schema
 
 fn build_schema() -> Schema<Json> =
-  Schema.schema("AuditEnvelope#field=trace_id:int:required", |_builder| ())
+  Schema.schema("AuditEnvelope#field=trace_id:int:required", _builder => ())
 
 fn conflicting_patch() -> Patch<Json> =
   Schema.combine_patches(

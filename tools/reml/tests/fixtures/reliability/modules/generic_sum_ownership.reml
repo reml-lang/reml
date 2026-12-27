@@ -59,7 +59,7 @@ fn check(i: int) -> string {
   let left: Two<Crate<string>, string> = L(a)
   let sides = side(swap(left)) + side(L(at)) + side(R(wrap(av, "m")))
   let xs = [a, b, wrap("l{i}", "")]
-  let run = |tag| { let copy: string = tag
+  let run = tag => { let copy: string = tag
     copy + open(xs[0]) + open(a) }
   let record = { one: a, many: xs }
   var last = a

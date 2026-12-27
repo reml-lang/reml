@@ -30,7 +30,7 @@ fn is_prime(n: u64) -> bool {
   let s = Bits.trailing_zeros(last)
   let d = last >> s
 
-  bases |> List.iter |> Iter.all(|base| passes_base(n, base, d, s))
+  bases |> List.iter |> Iter.all(base => passes_base(n, base, d, s))
 }
 
 fn main() -> int {

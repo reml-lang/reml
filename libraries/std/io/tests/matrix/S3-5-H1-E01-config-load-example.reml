@@ -32,7 +32,7 @@ fn with_reader<T>(path: Path, f: (FileReader) -> Result<T, IoError>) -> Result<T
 fn Config.parse_yaml(text: string) -> Result<AppConfig, Diagnostic> = Ok({ loaded: true })
 
 fn load_config(path_text: string) -> Result<AppConfig, Diagnostic> =
-  match with_reader(path(path_text), |reader| {
+  match with_reader(path(path_text), reader => {
     let _ = buffered(reader, 64 * 1024)
     match Config.parse_yaml("{ key: value }") with
       | Ok(config) -> Ok(config)

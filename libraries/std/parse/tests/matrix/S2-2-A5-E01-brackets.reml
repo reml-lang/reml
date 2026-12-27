@@ -23,7 +23,7 @@ let parser =
         ),
         delimited_value
       ),
-      |_| ()
+      _ => ()
     ),
     Parse.eof()
   )

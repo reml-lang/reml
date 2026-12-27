@@ -17,7 +17,7 @@ let parser =
     "root",
     map(
       then_(ident, skip_l(eq, ident)),
-      |_| ()
+      _ => ()
     )
   )
 

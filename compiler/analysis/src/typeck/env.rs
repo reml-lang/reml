@@ -1591,6 +1591,8 @@ pub(super) struct ValueBindingsSnapshot {
 #[derive(Debug, Clone)]
 pub struct TypeEnv {
     bindings: Shared<IndexMap<String, Binding>>,
+    /// 検査中の関数の型引数。本体の束縛では総称化しない。
+    rigid_type_variables: Shared<HashSet<TypeVariable>>,
     requested_comptime_lengths:
         Option<Rc<RefCell<BTreeMap<String, Option<ComptimeImplDependency>>>>>,
     comptime_trait_scope: Option<Rc<super::driver::ComptimeTraitScope>>,
@@ -1635,6 +1637,7 @@ impl TypeEnv {
     pub fn new() -> Self {
         Self {
             bindings: Shared::default(),
+            rigid_type_variables: Shared::default(),
             requested_comptime_lengths: None,
             comptime_trait_scope: None,
             comptime_projections: Rc::default(),
@@ -2792,6 +2795,7 @@ impl TypeEnv {
     pub fn enter_scope(&self) -> TypeEnv {
         TypeEnv {
             bindings: Shared::default(),
+            rigid_type_variables: Shared::default(),
             requested_comptime_lengths: self.requested_comptime_lengths.clone(),
             comptime_trait_scope: self.comptime_trait_scope.clone(),
             comptime_projections: Rc::clone(&self.comptime_projections),
@@ -2826,6 +2830,13 @@ impl TypeEnv {
 
     pub(crate) fn insert_trait_arity(&mut self, name: impl Into<String>, arity: usize) {
         self.trait_arities.insert(name.into(), arity);
+    }
+
+    pub(super) fn add_rigid_type_variables(
+        &mut self,
+        variables: impl IntoIterator<Item = TypeVariable>,
+    ) {
+        self.rigid_type_variables.extend(variables);
     }
 
     pub(super) fn set_generalizable_results(
@@ -3040,6 +3051,7 @@ impl TypeEnv {
 
     /// Collects free type variables throughout the scope.
     fn collect_free_type_variables(&self, vars: &mut HashSet<TypeVariable>) {
+        vars.extend(self.rigid_type_variables.iter().copied());
         let mut binding_vars = HashSet::new();
         for binding in self.bindings.values() {
             binding

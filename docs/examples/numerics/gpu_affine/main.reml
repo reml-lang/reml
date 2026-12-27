@@ -14,7 +14,7 @@ fn verify_affine(info: GpuDeviceInfo, count: int) -> Result<bool, GpuError> {
     Buffer.push(values, ((i % 97) - 48) as f32)
 
   let limits: DeviceLimits = { max_command_bytes: 8, max_in_flight_submissions: 1 }
-  Gpu.with_device(info, limits) <| |device| {
+  Gpu.with_device(info, limits) <| device => {
     let src: GpuBuffer<f32> = try Gpu.upload(device, values)
     var dst = try Gpu.zeros(device, count)
     var submission = try Gpu.affine_into(device, dst, src, scale: scale, offset: offset)

@@ -1198,12 +1198,10 @@ pub extern "C" fn json_v2(status: *mut c_void, value: *mut c_void) -> *mut c_voi
             return boundary_error();
         };
         let outcome = (|| {
-            let body = if let Some(json) = crate::runtime_json_from_value(value) {
-                serde_json::to_vec(json.as_serde())
-            } else {
-                serde_json::to_vec(&json_record(value, 0)?)
-            }
-            .map_err(|error| json_encode_failed(error.to_string()))?;
+            let json = crate::runtime_json_from_value(value)
+                .ok_or_else(|| json_encode_failed("value is not Json"))?;
+            let body = serde_json::to_vec(json.as_serde())
+                .map_err(|error| json_encode_failed(error.to_string()))?;
             if body.len() > MAX_BODY_BYTES {
                 return Err(ServiceError::new(
                     ServiceErrorKind::BodyTooLarge,
@@ -1216,57 +1214,6 @@ pub extern "C" fn json_v2(status: *mut c_void, value: *mut c_void) -> *mut c_voi
         result(outcome, |value| value)
     }))
     .unwrap_or_else(|_| boundary_error())
-}
-
-fn json_record(value: *mut c_void, depth: usize) -> Result<serde_json::Value, ServiceError> {
-    const MAX_RECORD_DEPTH: usize = 64;
-    if depth >= MAX_RECORD_DEPTH {
-        return Err(json_encode_failed("JSON record nesting exceeds hard limit"));
-    }
-    let fields = unsafe { crate::collections_key_abi::named_record_values(value) }
-        .ok_or_else(|| json_encode_failed("value is neither Json nor a named-field record"))?;
-    let mut object = serde_json::Map::new();
-    for (name, field) in fields {
-        let field = json_record_member(field, depth + 1).map_err(|mut error| {
-            error.message = format!("JSON field {name}: {}", error.message);
-            error
-        })?;
-        object.insert(name, field);
-    }
-    Ok(serde_json::Value::Object(object))
-}
-
-fn json_record_member(value: *mut c_void, depth: usize) -> Result<serde_json::Value, ServiceError> {
-    use serde_json::Value;
-
-    if let Some(json) = unsafe { crate::runtime_json_from_value(value) } {
-        return Ok(json.as_serde().clone());
-    }
-    if value.is_null() {
-        return Err(json_encode_failed("unsupported JSON record field"));
-    }
-    match unsafe { crate::reml_get_type_tag(value) } {
-        crate::REML_TAG_BOOL => Ok(Value::Bool(unsafe { crate::reml_unbox_bool(value) })),
-        crate::REML_TAG_INT => {
-            let bits = unsafe { crate::reml_unbox_i64(value) };
-            let number = if unsafe { crate::reml_boxed_int_is_unsigned(value) } {
-                serde_json::Number::from(bits as u64)
-            } else {
-                serde_json::Number::from(bits)
-            };
-            Ok(Value::Number(number))
-        }
-        crate::REML_TAG_FLOAT => {
-            serde_json::Number::from_f64(unsafe { crate::reml_unbox_float(value) })
-                .map(Value::Number)
-                .ok_or_else(|| json_encode_failed("JSON numbers must be finite"))
-        }
-        crate::REML_TAG_STRING => unsafe { crate::net_string_from_value(value) }
-            .map(Value::String)
-            .ok_or_else(|| json_encode_failed("JSON string is invalid")),
-        crate::REML_TAG_RECORD => json_record(value, depth),
-        _ => Err(json_encode_failed("unsupported JSON record field")),
-    }
 }
 
 fn json_encode_failed(message: impl Into<String>) -> ServiceError {

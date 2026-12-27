@@ -3,15 +3,15 @@ use std.concurrency.task as Task
 use std.time as Clock
 
 fn marked(path: string) -> bool !{io, io.blocking} {
-  Result.is_ok(std.io.with_reader(std.path.from_string(path), |_reader| Ok(())))
+  Result.is_ok(std.io.with_reader(std.path.from_string(path), _reader => Ok(())))
 }
 
 fn mark(path: string) -> bool !{io, io.blocking} {
-  Result.is_ok(std.io.with_writer(std.path.from_string(path), |_writer| Ok(())))
+  Result.is_ok(std.io.with_writer(std.path.from_string(path), _writer => Ok(())))
 }
 
 fn token(cancel: bool) -> Result<Cancellation, AsyncError> {
-  Task.with_task_scope(|scope| {
+  Task.with_task_scope(scope => {
     let cancellation = Task.cancellation(scope)
     if cancel { let _ = Task.task_scope.cancel_all(scope, None) }
     Ok(cancellation)
@@ -78,7 +78,7 @@ fn check_sync_wait(cancellation: Cancellation) -> bool {
 }
 
 fn check_active_cancellation() -> Result<bool, AsyncError> {
-  Task.with_task_scope(|scope| {
+  Task.with_task_scope(scope => {
     let cancellation = Task.cancellation(scope)
     let trigger = spawn async {
       while !marked("cancel-started") { () }

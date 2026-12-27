@@ -10,7 +10,7 @@ let sc: Parser<()> =
 let parser =
   Lex.Parse.string_multiline(true)
     |> Lex.lexeme_with(sc)
-    |> map_with(|_| ())
+    |> map_with(_ => ())
     |> rule_with("root")
 
 fn main() -> string {

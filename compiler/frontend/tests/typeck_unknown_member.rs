@@ -21,7 +21,7 @@ fn unknown_members_of_builtin_containers_are_rejected() {
     for source in [
         "fn f() -> int { let xs = [1, 2]; let _ = xs.no_such_method(1); 0 }\n",
         "fn f(xs: List<int>) -> int { let _ = xs.push_back(3); 0 }\n",
-        "fn f(xs: List<int>) -> int { let _ = xs.map(|x| x); 0 }\n",
+        "fn f(xs: List<int>) -> int { let _ = xs.map(x => x); 0 }\n",
         "fn f(o: Option<int>) -> int { let _ = o.no_such_method(); 0 }\n",
         "fn f(r: Result<int, string>) -> int { let _ = r.no_such_method; 0 }\n",
     ] {

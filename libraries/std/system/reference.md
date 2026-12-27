@@ -957,7 +957,7 @@ fn config_extension_from_ctx(ctx: ConfigLintContext, issue: ConfigIssue) -> Conf
     manifest_path: ctx.manifest_path,
     key_path: issue.key_path,
     profile: ctx.profile,
-    compatibility: ctx.compatibility.map(|compat|
+    compatibility: ctx.compatibility.map(compat =>
       ConfigCompatibilityDigest {
         format: compat.format,
         profile: compat.profile,

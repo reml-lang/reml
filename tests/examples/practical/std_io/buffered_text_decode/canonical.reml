@@ -6,14 +6,14 @@ use std.errors.result as Errors
 
 fn preview_first_line(path: string) -> Result<Option<string>, IoError> !{io, io_blocking, write, read, panic} {
   let reader: Reader = try IO.reader_open(path)
-  let buffered_reader: BufferedReader<Reader> = try Errors.map_error(IO.buffered(reader, 4096), |failure| failure.cause)
+  let buffered_reader: BufferedReader<Reader> = try Errors.map_error(IO.buffered(reader, 4096), failure => failure.cause)
   IO.read_line(buffered_reader)
 }
 
 fn decode_text(path: string) -> Result<string, string> !{io, io_blocking, write} {
-  let reader: Reader = try Errors.map_error(IO.reader_open(path), |failure| failure.message)
+  let reader: Reader = try Errors.map_error(IO.reader_open(path), failure => failure.message)
   let options: TextDecodeOptions = IO.decode_options_default()
-  Errors.map_error(IO.decode_stream(reader, options), |failure| failure.message)
+  Errors.map_error(IO.decode_stream(reader, options), failure => failure.message)
 }
 
 fn main() -> int !{io, io_blocking, write, read, panic} {

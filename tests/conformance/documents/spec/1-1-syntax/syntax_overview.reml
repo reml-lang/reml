@@ -9,8 +9,8 @@ fn join3(a: string, b: string, c: string) -> string =
 // 変換結果の個数を数える。数値の合計や成功件数ではない
 let r = "1 2 3"
   |> Text.split(" ")
-  |> Iter.map(|part| Text.convert.parse_int(part))
-  |> Iter.fold(0, |acc, result| acc + 1)
+  |> Iter.map(part => Text.convert.parse_int(part))
+  |> Iter.fold(0, (acc, result) => acc + 1)
 
 // 代数的データ型(ADT)とパターンマッチ
 type Expr = | Int(i64) | Add(Expr, Expr) | Neg(Expr)

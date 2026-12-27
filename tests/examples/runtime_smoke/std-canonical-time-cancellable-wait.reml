@@ -12,7 +12,7 @@ fn via_effect(duration: Duration, cancellation: Cancellation) -> Result<(), Asyn
 }
 
 fn sample(cancel_before: bool) -> Result<int, AsyncError> {
-  Task.with_task_scope(|scope| {
+  Task.with_task_scope(scope => {
     let cancellation = Task.cancellation(scope)
     let duration = Clock.duration.from_millis(5)
     if cancel_before {

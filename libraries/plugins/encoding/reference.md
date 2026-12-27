@@ -299,7 +299,7 @@ package identity は[パッケージの識別と有効化](#パッケージの�
 
 ### 型付き TOML の読み書き
 
-汎用の型付き TOML は `reml-official-encode` の `official.encode.toml` が扱う。プロジェクトマニフェストの型と検証は [`std.encode.manifest`](../../std/encode/reference.md#1-位置付け)を参照する。
+`official.encode.toml` は、TOML と `Json` を変換する。自作の型との変換と、日時を含む文書には、依存の要らない標準の [`std.encode.toml`](../../std/encode/reference.md#toml-と変換する) を使う。プロジェクトマニフェストの型と検証は [`std.encode.manifest`](../../std/encode/reference.md#1-位置付け)を参照する。
 
 ```reml
 fn decode(

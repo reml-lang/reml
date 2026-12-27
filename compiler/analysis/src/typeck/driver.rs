@@ -137,6 +137,8 @@ pub struct SourceModuleInput<'a> {
 
 #[derive(Clone, Copy, Default)]
 struct SourceTypeImports<'a> {
+    /// ソースの集合の中での、このモジュールの名前。`module` 宣言がなくても付く。
+    module_path: Option<&'a str>,
     function_signatures: Option<&'a HashMap<String, Scheme>>,
     extern_signatures: Option<&'a HashMap<String, (Scheme, SurfaceMetadata)>>,
     function_defaults: Option<&'a HashMap<String, DefaultArgInfo>>,
@@ -344,6 +346,8 @@ struct FunctionContext<'a> {
     in_defer: bool,
     /// Whether inference is inside the lexical scope of an explicit unsafe block.
     in_unsafe_block: bool,
+    /// `Json` のリテラルの生成節を検査しているか。
+    in_json_items: bool,
 }
 
 /// Default parameter values and their display names.
@@ -437,6 +441,7 @@ impl<'a> FunctionContext<'a> {
             in_return_handler: false,
             in_defer: false,
             in_unsafe_block: false,
+            in_json_items: false,
         }
     }
 
@@ -462,6 +467,7 @@ impl<'a> FunctionContext<'a> {
             in_return_handler: false,
             in_defer: false,
             in_unsafe_block: false,
+            in_json_items: false,
         }
     }
 
@@ -492,6 +498,7 @@ impl<'a> FunctionContext<'a> {
             in_return_handler: false,
             in_defer: false,
             in_unsafe_block: false,
+            in_json_items: false,
         }
     }
 
@@ -507,6 +514,7 @@ impl<'a> FunctionContext<'a> {
             in_return_handler: false,
             in_defer: false,
             in_unsafe_block: false,
+            in_json_items: false,
             ..self
         }
     }
@@ -868,6 +876,7 @@ impl TypecheckDriver {
                         fields: fields
                             .iter()
                             .map(|(name, value)| RecordField {
+                                quoted: false,
                                 key: Ident {
                                     name: (*name).into(),
                                     span: default_span,
@@ -899,6 +908,16 @@ impl TypecheckDriver {
             ("max_depth", default_int(128)),
             ("max_input_bytes", default_int(codec_input_limit)),
         ]);
+        let json_decode = default_record(&[
+            ("max_input_bytes", default_int(codec_input_limit)),
+            ("max_depth", default_int(128)),
+            ("reject_duplicate_keys", Expr::bool(true, default_span)),
+        ]);
+        let json_write = default_record(&[
+            ("pretty", Expr::bool(false, default_span)),
+            ("sort_keys", Expr::bool(true, default_span)),
+            ("max_output_bytes", default_int(codec_input_limit)),
+        ]);
         let lower = Expr::identifier(Ident {
             name: "LetterCase::Lower".into(),
             span: default_span,
@@ -919,6 +938,8 @@ impl TypecheckDriver {
             ("std.encode.csv.reader", "reader", "options", csv_default),
             ("std.encode.hex.encode", "bytes", "case", lower),
             ("std.encode.json.parse", "text", "limits", json_limits),
+            ("std.encode.json.decode", "text", "options", json_decode),
+            ("std.encode.json.encode", "value", "options", json_write),
         ] {
             default_args.insert(
                 api.into(),
@@ -1407,7 +1428,10 @@ impl TypecheckDriver {
         {
             module_env.insert_trait_arity(name.clone(), *arity);
         }
-        let local_module_path = current_module_path.map(str::to_string).unwrap_or_else(|| {
+        let local_module_path = current_module_path
+            .or(source_imports.module_path)
+            .map(str::to_string)
+            .unwrap_or_else(|| {
             module
                 .header
                 .as_ref()
@@ -1955,6 +1979,13 @@ impl TypecheckDriver {
             source_imports.trait_names,
             source_imports.source_types,
         ));
+        violations.extend(
+            source_modules::embedded::derive_attribute::rejected(module)
+                .into_iter()
+                .map(|(span, reason)| {
+                    TypecheckViolation::property(span, "typeclass.derive.unsupported", reason)
+                }),
+        );
         violations.extend(detect_inherent_impl_ownership(module));
         violations.extend(props::validate(module, &imported_traits));
         violations.extend(detect_unconstrained_impl_generics(module));
@@ -2033,7 +2064,7 @@ impl TypecheckDriver {
                         );
                         let substitution = solver.substitution().clone();
                         let value_ty = substitution.apply(&value_result.ty);
-                        let typed_value = finalize_typed_expr(value_result, &substitution);
+                        let typed_value = finalize_typed_expr(value_result, &substitution, &module_env);
                         if let Some(name) = pattern_binding_name(pattern) {
                             module_env.mark_module_value(&name);
                             module_decl_stats.store_scope_bindings(
@@ -2125,7 +2156,7 @@ impl TypecheckDriver {
                                 &mut violations,
                             );
                         }
-                        let typed_value = finalize_typed_expr(value_result, &substitution);
+                        let typed_value = finalize_typed_expr(value_result, &substitution, &module_env);
                         module_env.mark_module_value(&name.name);
                         if let Some(value) = comptime::pattern_constant(&typed_value, &module_env) {
                             module_env.set_pattern_constant(&name.name, std::sync::Arc::new(value));
@@ -2176,7 +2207,7 @@ impl TypecheckDriver {
                         );
                         let substitution = solver.substitution().clone();
                         let value_ty = substitution.apply(&value_result.ty);
-                        let typed_value = finalize_typed_expr(value_result, &substitution);
+                        let typed_value = finalize_typed_expr(value_result, &substitution, &module_env);
                         if let Some(name) = pattern_binding_name(pattern) {
                             module_env.mark_module_value(&name);
                             module_decl_stats.store_scope_bindings(
@@ -2281,7 +2312,7 @@ impl TypecheckDriver {
                     test.body.span,
                 ));
             }
-            let body = finalize_typed_expr(body_draft, &substitution);
+            let body = finalize_typed_expr(body_draft, &substitution, &module_env);
             if test_type == unit || test_type == result {
                 validate_explicit_test_returns(
                     &body,
@@ -2396,9 +2427,9 @@ impl TypecheckDriver {
             }
             let typed_params = param_bindings
                 .into_iter()
-                .map(|binding| binding.into_typed(&substitution))
+                .map(|binding| binding.into_typed(&FinalTypes { substitution: &substitution, env: &module_env }))
                 .collect::<Vec<_>>();
-            let typed_body = finalize_typed_expr(typed_body_draft, &substitution);
+            let typed_body = finalize_typed_expr(typed_body_draft, &substitution, &module_env);
             let dict_ref_ids = typed_body.dict_ref_ids.clone();
             let is_valid = if active.is_partial {
                 matches!(return_kind, ActiveReturnKind::Option)
@@ -2449,6 +2480,7 @@ impl TypecheckDriver {
             let mut param_bindings = Vec::new();
             let generic_map = build_generic_map(&function.generics, &mut var_gen);
             solver.add_rigid_variables(generic_map.values().copied());
+            env.add_rigid_type_variables(generic_map.values().copied());
             let generic_map_ref = if generic_map.is_empty() {
                 None
             } else {
@@ -2544,7 +2576,7 @@ impl TypecheckDriver {
                     let saved_default = previous_references
                         .is_some()
                         .then(|| default_result.clone());
-                    let result = finalize_typed_expr(default_result, solver.substitution());
+                    let result = finalize_typed_expr(default_result, solver.substitution(), &module_env);
                     validate_integer_constants(&result, &mut violations);
                     if let (Some((mut references, mut sources)), Some(saved_default)) =
                         (previous_references, saved_default)
@@ -2712,7 +2744,7 @@ impl TypecheckDriver {
             }
             let typed_params = param_bindings
                 .into_iter()
-                .map(|binding| binding.into_typed(&substitution))
+                .map(|binding| binding.into_typed(&FinalTypes { substitution: &substitution, env: &module_env }))
                 .collect::<Vec<_>>();
             let mut typed_params = typed_params;
             for dict_param in &dict_params {
@@ -2729,16 +2761,18 @@ impl TypecheckDriver {
                 .map(|param| param.ty.clone())
                 .collect::<Vec<_>>();
 
-            let typed_body = finalize_typed_expr(typed_body, &substitution);
+            let typed_body = finalize_typed_expr(typed_body, &substitution, &module_env);
             let dict_ref_ids = typed_body.dict_ref_ids.clone();
-            let return_label = resolved_return.label();
+            let return_label = FinalTypes { substitution: &substitution, env: &module_env }
+                .apply(&resolved_return)
+                .label();
 
             for (position, inputs, default, references, sources) in package_defaults {
                 let symbol = reml_contracts::trait_environment::package_default_code_name(
                     &function.name.name,
                     position,
                 );
-                let body = finalize_typed_expr(default, &substitution);
+                let body = finalize_typed_expr(default, &substitution, &module_env);
                 let dictionaries = dict_params
                     .iter()
                     .filter_map(|dictionary| {
@@ -2921,7 +2955,7 @@ impl TypecheckDriver {
                         }
                         all_constraints.append(&mut constraints);
                         let substitution = solver.substitution().clone();
-                        let typed_value = finalize_typed_expr(value_result, &substitution);
+                        let typed_value = finalize_typed_expr(value_result, &substitution, &module_env);
                         let symbol = impl_method_function_name(
                             impl_decl.trait_ref.as_ref(),
                             &impl_decl.target,
@@ -2958,6 +2992,7 @@ impl TypecheckDriver {
                     insert_generic(&mut generic_map, generic.name.as_str(), &mut var_gen);
                 }
                 solver.add_rigid_variables(generic_map.values().copied());
+            env.add_rigid_type_variables(generic_map.values().copied());
                 let generic_map_ref = if generic_map.is_empty() {
                     None
                 } else {
@@ -3242,7 +3277,7 @@ impl TypecheckDriver {
 
                 let typed_params = param_bindings
                     .into_iter()
-                    .map(|binding| binding.into_typed(&substitution))
+                    .map(|binding| binding.into_typed(&FinalTypes { substitution: &substitution, env: &module_env }))
                     .collect::<Vec<_>>();
                 let mut typed_params = typed_params;
                 typed_params.extend(dict_params.iter().map(|dictionary| typed::TypedParam {
@@ -3257,12 +3292,14 @@ impl TypecheckDriver {
                     .map(|param| param.ty.clone())
                     .collect::<Vec<_>>();
 
-                let typed_body = finalize_typed_expr(typed_body, &substitution);
+                let typed_body = finalize_typed_expr(typed_body, &substitution, &module_env);
                 let dict_ref_ids = typed_body.dict_ref_ids.clone();
-                let return_label = resolved_return.label();
+                let return_label = FinalTypes { substitution: &substitution, env: &module_env }
+                .apply(&resolved_return)
+                .label();
 
                 for (slot, inputs, symbol, default) in method_defaults {
-                    let default = finalize_typed_expr(default, &substitution);
+                    let default = finalize_typed_expr(default, &substitution, &module_env);
                     validate_integer_constants(&default, &mut violations);
                     let dictionaries = dict_params
                         .iter()
@@ -3377,7 +3414,7 @@ impl TypecheckDriver {
                 loop_context: &mut loop_context,
             };
             let result = infer_expr_with_state(expr, &mut infer_state);
-            let mut result = finalize_typed_expr(result, solver.substitution());
+            let mut result = finalize_typed_expr(result, solver.substitution(), &module_env);
             validate_integer_constants(&result, &mut violations);
             if violations.iter().all(TypecheckViolation::is_warning) {
                 comptime::materialize_expr(&mut result, &module_env, &mut violations);
@@ -11416,34 +11453,62 @@ fn trait_solver_failure_from_blocked(blocked: &[String]) -> Option<(&'static str
     })
 }
 
-/// 型の中のレコードを、同じ形の別名に付けた実装の対象に置き換える。
+/// 型の中の別名を展開し、レコードを、同じ形の別名に付けた実装の対象に置き換える。
 ///
 /// 値から推論したレコードは名前を持たないので、別名への実装とそのままでは一致しない。
+/// 逆に、レコードの形に付けた実装は、別名のままでは一致しない。
 fn declared_records(ty: &Type, index: &TraitImplIndex, env: &TypeEnv) -> Option<Type> {
-    fn replace(ty: &mut Type, heads: &[(&Type, Type)]) -> bool {
-        let mut named = heads.iter().filter_map(|(head, record)| {
-            let mut solver = ConstraintSolver::new();
-            matches!(ty, Type::Record { .. }).then_some(())?;
-            solver.unify(record.clone(), ty.clone()).ok()?;
-            Some(solver.substitution().apply(head))
-        });
-        // 同じ形の別名が複数あれば、どの実装を使うか決められない。
-        let head = named
-            .next()
-            .filter(|head| named.all(|other| other == *head));
-        if let Some(head) = head {
-            *ty = head;
-            return true;
+    fn replace(ty: &mut Type, heads: &[(&Type, Type)], env: &TypeEnv, open: &mut Vec<String>) {
+        if matches!(ty, Type::Record { .. }) {
+            let mut named = heads.iter().filter_map(|(head, record)| {
+                let mut solver = ConstraintSolver::new();
+                solver.unify(record.clone(), ty.clone()).ok()?;
+                Some(solver.substitution().apply(head))
+            });
+            // 同じ形の別名が複数あれば、どの実装を使うか決められない。
+            let head = named
+                .next()
+                .filter(|head| named.all(|other| other == *head));
+            if let Some(head) = head {
+                *ty = head;
+                return;
+            }
         }
         match ty {
-            Type::App { arguments, .. } => arguments
-                .iter_mut()
-                .fold(false, |found, argument| replace(argument, heads) | found),
-            Type::Record { fields } => fields
-                .values_mut()
-                .fold(false, |found, field| replace(field, heads) | found),
-            Type::FixedArray { element, .. } | Type::Slice { element } => replace(element, heads),
-            _ => false,
+            Type::App { constructor, .. } => {
+                let named = heads.iter().any(|(head, _)| {
+                    matches!(head, Type::App { constructor: head, .. } if head == constructor)
+                });
+                // 自分を含むレコードは、内側の名前を残す。
+                if !named && !open.iter().any(|name| name == constructor.as_str()) {
+                    let name = constructor.to_string();
+                    let expanded = expand_type_aliases(ty, env, &mut Vec::new());
+                    let same = matches!((&*ty, &expanded),
+                        (Type::App { constructor: left, .. }, Type::App { constructor: right, .. })
+                            if left == right);
+                    if !same {
+                        *ty = expanded;
+                        open.push(name);
+                        replace(ty, heads, env, open);
+                        open.pop();
+                        return;
+                    }
+                }
+                if let Type::App { arguments, .. } = ty {
+                    for argument in arguments {
+                        replace(argument, heads, env, open);
+                    }
+                }
+            }
+            Type::Record { fields } => {
+                for field in fields.values_mut() {
+                    replace(field, heads, env, open);
+                }
+            }
+            Type::FixedArray { element, .. } | Type::Slice { element } => {
+                replace(element, heads, env, open)
+            }
+            _ => {}
         }
     }
     let heads = index
@@ -11455,8 +11520,9 @@ fn declared_records(ty: &Type, index: &TraitImplIndex, env: &TypeEnv) -> Option<
             matches!(record, Type::Record { .. }).then_some((&entry.head_target, record))
         })
         .collect::<Vec<_>>();
-    let mut declared = expand_type_aliases(ty, env, &mut Vec::new());
-    replace(&mut declared, &heads).then_some(declared)
+    let mut declared = ty.clone();
+    replace(&mut declared, &heads, env, &mut Vec::new());
+    (declared != *ty).then_some(declared)
 }
 
 /// Proves obligations instantiated from the callee scheme after applying the caller's substitution.
@@ -11760,18 +11826,15 @@ fn resolve_trait_method_impl(
     for candidate in targets.values().flatten() {
         // A record value has no name of its own, so match it against the record an alias
         // target stands for and then prove the goal for the declared target.
-        let target_ty = if matches!(target_ty, Type::Record { .. })
-            && ConstraintSolver::new()
-                .unify(
-                    expand_type_aliases(&candidate.head_target, env, &mut Vec::new()),
-                    target_ty.clone(),
-                )
-                .is_ok()
-        {
-            &candidate.head_target
-        } else {
-            target_ty
-        };
+        let declared = matches!(target_ty, Type::Record { .. })
+            .then(|| {
+                let mut solver = ConstraintSolver::new();
+                let record = expand_type_aliases(&candidate.head_target, env, &mut Vec::new());
+                solver.unify(record, target_ty.clone()).ok()?;
+                Some(solver.substitution().apply(&candidate.head_target))
+            })
+            .flatten();
+        let target_ty = declared.as_ref().unwrap_or(target_ty);
         let mut head_solver = ConstraintSolver::new();
         if head_solver
             .unify(candidate.head_target.clone(), target_ty.clone())
@@ -11811,6 +11874,14 @@ fn resolve_trait_method_impl(
     }
     candidates.sort_by(|left, right| left.impl_id.cmp(&right.impl_id));
     if candidates.is_empty() {
+        if let Some(declared) = declared_records(target_ty, context.trait_impl_index, env) {
+            let named = resolve_trait_method_impl(
+                index, trait_name, method_name, &declared, context, env, substitution,
+            );
+            if !named.0.is_empty() {
+                return named;
+            }
+        }
         blocked.extend(
             targets
                 .values()
@@ -15768,6 +15839,9 @@ fn infer_expr_with_state_inner(
     if let Some(variant) = expression::variants::infer(expr, expected, state) {
         return variant;
     }
+    if let Some(json) = expression::json_literal::infer(expr, expected, state) {
+        return json;
+    }
     if matches!(
         expr.kind,
         ExprKind::ModulePath(_) | ExprKind::FieldAccess { .. } | ExprKind::WitnessSelection { .. }
@@ -15858,19 +15932,14 @@ fn infer_lambda_with_expected_signature(
     let mut param_types = Vec::new();
     let mut param_bindings = Vec::new();
     for (index, param) in params.iter().enumerate() {
-        let ty = param
-            .type_annotation
-            .as_ref()
-            .and_then(|annot| {
-                type_from_annotation(
-                    annot,
-                    state.context.type_generics,
-                    state.env,
-                    state.violations,
-                )
-            })
-            .or_else(|| expected.params.get(index).cloned())
-            .unwrap_or_else(|| infer_parameter_shape(&param.pattern, state.var_gen));
+        let ty = lambda_parameter_type(
+            param,
+            expected.params.get(index),
+            state.context.type_generics,
+            state.env,
+            state.var_gen,
+            state.violations,
+        );
         param_types.push(ty.clone());
         param_bindings.push(bind_callable_parameter(
             param,
@@ -15972,6 +16041,118 @@ fn infer_lambda_with_expected_signature(
     )
 }
 
+/// 分解した引数のうち、型を書いていない要素の印。`_` は型の位置に書けないので、利用者の型とは重ならない。
+const UNWRITTEN_ELEMENT_TYPE: &str = "_";
+
+/// 期待される関数の引数が1個で、`=>` 形式のラムダの引数が2個以上なら、タプル1個を分解する引数に直す。
+/// `(a, b) => 式` は `((a, b)) => 式` と、`(a: A, b: B) => 式` は `((a, b): (A, B)) => 式` と同じ引数になる。
+fn untuple_arrow_parameters<'a>(
+    params: &'a [Param],
+    arrow: bool,
+    expected_count: Option<usize>,
+) -> std::borrow::Cow<'a, [Param]> {
+    let (true, Some(1), [first, _, ..]) = (arrow, expected_count, params) else {
+        return std::borrow::Cow::Borrowed(params);
+    };
+    let last = &params[params.len() - 1];
+    let end = last
+        .type_annotation
+        .as_ref()
+        .map_or(last.span.end, |ty| ty.span.end);
+    let span = Span::new(first.span.start, end);
+    let typed = params.iter().any(|param| param.type_annotation.is_some());
+    let element_type = |param: &Param| TypeTupleElement {
+        label: None,
+        ty: param.type_annotation.clone().unwrap_or_else(|| TypeAnnot {
+            span: param.span,
+            kind: TypeKind::Ident {
+                name: Ident {
+                    name: UNWRITTEN_ELEMENT_TYPE.into(),
+                    span: param.span,
+                },
+            },
+            annotation_kind: None,
+        }),
+    };
+    std::borrow::Cow::Owned(vec![Param {
+        external_label: None,
+        pattern: Pattern {
+            span,
+            kind: PatternKind::Tuple {
+                elements: params.iter().map(|param| param.pattern.clone()).collect(),
+            },
+        },
+        type_annotation: typed.then(|| TypeAnnot {
+            span,
+            kind: TypeKind::Tuple {
+                elements: params.iter().map(element_type).collect(),
+            },
+            annotation_kind: None,
+        }),
+        default: None,
+        span,
+    }])
+}
+
+fn is_unwritten_element_type(ty: &TypeAnnot) -> bool {
+    matches!(&ty.kind, TypeKind::Ident { name } if name.name == UNWRITTEN_ELEMENT_TYPE)
+}
+
+/// ラムダの引数の型。書かれた型、期待される型、パターンの形の順に決める。
+/// 分解した引数の一部だけに型があれば、残りの要素は期待される型から決める。
+fn lambda_parameter_type(
+    param: &Param,
+    expected: Option<&Type>,
+    generics: Option<&HashMap<String, TypeVariable>>,
+    env: &TypeEnv,
+    var_gen: &mut TypeVarGen,
+    violations: &mut Vec<TypecheckViolation>,
+) -> Type {
+    if let (
+        Some(TypeAnnot {
+            kind: TypeKind::Tuple { elements },
+            ..
+        }),
+        PatternKind::Tuple { elements: patterns },
+    ) = (&param.type_annotation, &param.pattern.kind)
+    {
+        if elements
+            .iter()
+            .any(|element| is_unwritten_element_type(&element.ty))
+        {
+            let expected = match expected {
+                Some(Type::App {
+                    constructor,
+                    arguments,
+                }) if constructor.as_str() == "Tuple" && arguments.len() == elements.len() => {
+                    arguments.as_slice()
+                }
+                _ => &[],
+            };
+            let types = elements
+                .iter()
+                .zip(patterns)
+                .enumerate()
+                .map(|(index, (element, pattern))| {
+                    let written = if is_unwritten_element_type(&element.ty) {
+                        expected.get(index).cloned()
+                    } else {
+                        type_from_annotation(&element.ty, generics, env, violations)
+                    };
+                    written.unwrap_or_else(|| infer_parameter_shape(pattern, var_gen))
+                })
+                .collect();
+            return Type::app("Tuple", types);
+        }
+    }
+    param
+        .type_annotation
+        .as_ref()
+        .and_then(|annot| type_from_annotation(annot, generics, env, violations))
+        .or_else(|| expected.cloned())
+        .unwrap_or_else(|| infer_parameter_shape(&param.pattern, var_gen))
+}
+
 fn placeholder_lambda_expr(
     expr: &Expr,
     params: &[Param],
@@ -15985,21 +16166,14 @@ fn placeholder_lambda_expr(
     let mut param_types = Vec::new();
     let mut param_bindings = Vec::new();
     for param in params {
-        let ty = param
-            .type_annotation
-            .as_ref()
-            .and_then(|annot| type_from_annotation(annot, generics, env, violations))
-            .unwrap_or_else(|| infer_parameter_shape(&param.pattern, var_gen));
+        let ty = lambda_parameter_type(param, None, generics, env, var_gen, violations);
         param_types.push(ty.clone());
         param_bindings.push(ParamBinding {
             display: param.pattern.render(),
             pattern: None,
             span: param.span,
             ty,
-            annotation: param
-                .type_annotation
-                .as_ref()
-                .map(canonical_type_annotation),
+            annotation: written_annotation(param),
         });
     }
     let result_ty = ret_type
@@ -16269,7 +16443,9 @@ fn expand_type_aliases_with_resolver(ty: &Type, resolver: &mut TypeAliasResolver
                 return Type::builtin(BuiltinType::UInt);
             }
             if let Some(binding) = resolver.env.lookup_type_decl(constructor.as_str()) {
-                if binding.kind == TypeDeclKind::Alias {
+                if binding.kind == TypeDeclKind::Alias
+                    && (!resolver.keep_native_records || has_source_body(binding))
+                {
                     if let Some(TypeDeclBody::Alias { ty: alias_ty }) = binding.body.as_ref() {
                         // A named record may refer to itself. The inner reference keeps its name.
                         let recursive_record = matches!(alias_ty.kind, TypeKind::Record { .. })
@@ -16687,7 +16863,7 @@ fn infer_binding(
     );
     keep_operands_monomorphic(&mut scheme, state);
     bind_pattern_to_env(pattern, &scheme, state.env, state.var_gen, false);
-    let value = finalize_typed_expr(value_result, state.solver.substitution());
+    let value = finalize_typed_expr(value_result, state.solver.substitution(), state.env);
     validate_integer_constants_inner(&value, constant, state.violations);
     value.dict_ref_ids
 }
@@ -20186,6 +20362,8 @@ struct TypeAliasResolver<'a> {
     projection_fuel: usize,
     source_annotation: bool,
     require_declared_path: bool,
+    /// 標準やネイティブのレコードは、生成側が名前で配置を引くので展開しない。
+    keep_native_records: bool,
     violations: &'a mut Vec<TypecheckViolation>,
 }
 
@@ -20199,6 +20377,7 @@ impl<'a> TypeAliasResolver<'a> {
             projection_fuel: 0,
             source_annotation: true,
             require_declared_path: false,
+            keep_native_records: false,
             violations,
         }
     }
@@ -22040,12 +22219,12 @@ struct ParamBinding {
 }
 
 impl ParamBinding {
-    fn into_typed(self, substitution: &Substitution) -> typed::TypedParam {
+    fn into_typed(self, types: &FinalTypes<'_>) -> typed::TypedParam {
         typed::TypedParam {
             name: self.display,
             pattern: self.pattern,
             span: self.span,
-            ty: substitution.apply(&self.ty).label(),
+            ty: types.apply(&self.ty).label(),
             annotation: self.annotation,
         }
     }
@@ -22063,6 +22242,14 @@ fn infer_parameter_shape(pattern: &Pattern, var_gen: &mut TypeVarGen) -> Type {
         PatternKind::Binding { pattern, .. } => infer_parameter_shape(pattern, var_gen),
         _ => var_gen.fresh_type(),
     }
+}
+
+/// 引数に書かれた型。分解した引数の一部だけに型があれば、全体の注釈はないものとする。
+fn written_annotation(param: &Param) -> Option<String> {
+    let annotation = param.type_annotation.as_ref()?;
+    let partial = matches!(&annotation.kind, TypeKind::Tuple { elements }
+        if elements.iter().any(|element| is_unwritten_element_type(&element.ty)));
+    (!partial).then(|| canonical_type_annotation(annotation))
 }
 
 fn bind_callable_parameter(
@@ -22099,10 +22286,7 @@ fn bind_callable_parameter(
         pattern,
         span: param.span,
         ty,
-        annotation: param
-            .type_annotation
-            .as_ref()
-            .map(canonical_type_annotation),
+        annotation: written_annotation(param),
     }
 }
 
@@ -23168,9 +23352,79 @@ fn std_api_id_from_lowering_name(name: &str) -> Option<StdApiId> {
 }
 
 /// Finalizes a typed handler declaration.
+/// ソースに本体を書いた型か調べる。標準の契約から登録した型は本体の位置を持たない。
+fn has_source_body(binding: &TypeDeclBinding) -> bool {
+    binding.body_span.is_some()
+}
+
+/// 推論を終えた式へ書き込む型。
+///
+/// レコードの別名は並びに直す。名前のまま残すと、生成側が共有の値と分からず、
+/// 束縛の解放や、返す引数の保持を出さない。
+struct FinalTypes<'a> {
+    substitution: &'a Substitution,
+    env: &'a TypeEnv,
+}
+
+impl FinalTypes<'_> {
+    fn apply(&self, ty: &Type) -> Type {
+        self.without_aliases(self.substitution.apply(ty))
+    }
+
+    fn apply_fully(&self, ty: &Type) -> Type {
+        self.without_aliases(apply_substitution_fully(self.substitution, ty))
+    }
+
+    fn without_aliases(&self, ty: Type) -> Type {
+        if self.names_alias(&ty) {
+            let mut violations = Vec::new();
+            let mut resolver = TypeAliasResolver {
+                keep_native_records: true,
+                ..TypeAliasResolver::from_definition(self.env, &mut violations)
+            };
+            expand_type_aliases_with_resolver(&ty, &mut resolver)
+        } else {
+            ty
+        }
+    }
+
+    fn names_alias(&self, ty: &Type) -> bool {
+        match ty {
+            Type::App {
+                constructor,
+                arguments,
+            } => {
+                self.env
+                    .lookup_type_decl(constructor.as_str())
+                    .is_some_and(|binding| {
+                        binding.kind == TypeDeclKind::Alias && has_source_body(binding)
+                    })
+                    || arguments.iter().any(|argument| self.names_alias(argument))
+            }
+            Type::Record { fields } => fields.iter().any(|(_, ty)| self.names_alias(ty)),
+            Type::Arrow {
+                parameters, result, ..
+            } => parameters.iter().any(|ty| self.names_alias(ty)) || self.names_alias(result),
+            Type::FixedArray { element, .. } | Type::Slice { element, .. } => {
+                self.names_alias(element)
+            }
+            Type::Ref { target, .. } => self.names_alias(target),
+            _ => false,
+        }
+    }
+}
+
+fn finalize_typed_expr(
+    expr: TypedExprDraft,
+    substitution: &Substitution,
+    env: &TypeEnv,
+) -> typed::TypedExpr {
+    finalize_expr(expr, &FinalTypes { substitution, env })
+}
+
 fn finalize_typed_handler_decl(
     handler: TypedHandlerDeclDraft,
-    substitution: &Substitution,
+    finals: &FinalTypes<'_>,
 ) -> typed::TypedHandlerDecl {
     let entries = handler
         .entries
@@ -23185,9 +23439,9 @@ fn finalize_typed_handler_decl(
                 name,
                 params: params
                     .into_iter()
-                    .map(|binding| binding.into_typed(substitution))
+                    .map(|binding| binding.into_typed(finals))
                     .collect(),
-                body: finalize_typed_expr(body, substitution),
+                body: finalize_expr(body, finals),
                 span,
             },
             TypedHandlerEntryDraft::Return {
@@ -23196,7 +23450,7 @@ fn finalize_typed_handler_decl(
                 span,
             } => typed::TypedHandlerEntry::Return {
                 value_ident,
-                body: finalize_typed_expr(body, substitution),
+                body: finalize_expr(body, finals),
                 span,
             },
         })
@@ -23213,9 +23467,9 @@ fn finalize_typed_handler_decl(
 /// Finalizes a typed expression.
 fn finalize_lambda_capture(
     capture: LambdaCaptureDraft,
-    substitution: &Substitution,
+    finals: &FinalTypes<'_>,
 ) -> typed::TypedLambdaCapture {
-    let ty = substitution.apply(&capture.ty);
+    let ty = finals.apply(&capture.ty);
     let parallel_int_list = capture.parallel_list_binding && matches!(
         &ty,
         Type::App { constructor, arguments }
@@ -23230,13 +23484,13 @@ fn finalize_lambda_capture(
     }
 }
 
-fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typed::TypedExpr {
-    let ty = substitution.apply(&expr.ty);
+fn finalize_expr(expr: TypedExprDraft, finals: &FinalTypes<'_>) -> typed::TypedExpr {
+    let ty = finals.apply(&expr.ty);
     let kind = match expr.kind {
         TypedExprKindDraft::Record { fields, type_name } => typed::TypedExprKind::Record {
             fields: fields
                 .into_iter()
-                .map(|(name, value)| (name, finalize_typed_expr(value, substitution)))
+                .map(|(name, value)| (name, finalize_expr(value, finals)))
                 .collect(),
             type_name,
         },
@@ -23244,17 +23498,17 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
         TypedExprKindDraft::Tuple { elements } => typed::TypedExprKind::Tuple {
             elements: elements
                 .into_iter()
-                .map(|element| finalize_typed_expr(element, substitution))
+                .map(|element| finalize_expr(element, finals))
                 .collect(),
         },
         TypedExprKindDraft::Array { elements } => typed::TypedExprKind::Array {
             elements: elements
                 .into_iter()
-                .map(|element| finalize_typed_expr(element, substitution))
+                .map(|element| finalize_expr(element, finals))
                 .collect(),
         },
         TypedExprKindDraft::ArrayRepeat { value, length } => typed::TypedExprKind::ArrayRepeat {
-            value: Box::new(finalize_typed_expr(*value, substitution)),
+            value: Box::new(finalize_expr(*value, finals)),
             length,
         },
         TypedExprKindDraft::InterpolatedString { segments } => {
@@ -23267,7 +23521,7 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
                         }
                         TypedInterpolatedStringSegmentDraft::Expr(expr) => {
                             typed::TypedInterpolatedStringSegment::Expr {
-                                expr: Box::new(finalize_typed_expr(*expr, substitution)),
+                                expr: Box::new(finalize_expr(*expr, finals)),
                             }
                         }
                     })
@@ -23275,7 +23529,7 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
             }
         }
         TypedExprKindDraft::AsCast { expr, target } => typed::TypedExprKind::AsCast {
-            expr: Box::new(finalize_typed_expr(*expr, substitution)),
+            expr: Box::new(finalize_expr(*expr, finals)),
             target,
         },
         TypedExprKindDraft::Identifier { ident } => typed::TypedExprKind::Identifier { ident },
@@ -23284,16 +23538,16 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
             typed::TypedExprKind::ExternAddress { binding }
         }
         TypedExprKindDraft::FieldAccess { target, field } => typed::TypedExprKind::FieldAccess {
-            target: Box::new(finalize_typed_expr(*target, substitution)),
+            target: Box::new(finalize_expr(*target, finals)),
             field,
         },
         TypedExprKindDraft::TupleAccess { target, index } => typed::TypedExprKind::TupleAccess {
-            target: Box::new(finalize_typed_expr(*target, substitution)),
+            target: Box::new(finalize_expr(*target, finals)),
             index,
         },
         TypedExprKindDraft::Index { target, index } => typed::TypedExprKind::Index {
-            target: Box::new(finalize_typed_expr(*target, substitution)),
-            index: Box::new(finalize_typed_expr(*index, substitution)),
+            target: Box::new(finalize_expr(*target, finals)),
+            index: Box::new(finalize_expr(*index, finals)),
         },
         TypedExprKindDraft::Block {
             comptime,
@@ -23304,19 +23558,19 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
             comptime,
             statements: statements
                 .into_iter()
-                .map(|stmt| finalize_typed_stmt(stmt, substitution))
+                .map(|stmt| finalize_typed_stmt(stmt, finals))
                 .collect(),
-            tail: tail.map(|tail| Box::new(finalize_typed_expr(*tail, substitution))),
+            tail: tail.map(|tail| Box::new(finalize_expr(*tail, finals))),
             defers: defers
                 .into_iter()
-                .map(|defer| finalize_typed_expr(defer, substitution))
+                .map(|defer| finalize_expr(defer, finals))
                 .collect(),
         },
         TypedExprKindDraft::Return { value } => typed::TypedExprKind::Return {
-            value: value.map(|value| Box::new(finalize_typed_expr(*value, substitution))),
+            value: value.map(|value| Box::new(finalize_expr(*value, finals))),
         },
         TypedExprKindDraft::Propagate { expr } => typed::TypedExprKind::Propagate {
-            expr: Box::new(finalize_typed_expr(*expr, substitution)),
+            expr: Box::new(finalize_expr(*expr, finals)),
         },
         TypedExprKindDraft::Binary {
             operator,
@@ -23324,24 +23578,24 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
             right,
         } => typed::TypedExprKind::Binary {
             operator,
-            left: Box::new(finalize_typed_expr(*left, substitution)),
-            right: Box::new(finalize_typed_expr(*right, substitution)),
+            left: Box::new(finalize_expr(*left, finals)),
+            right: Box::new(finalize_expr(*right, finals)),
         },
         TypedExprKindDraft::Match {
             target,
             arms,
             coverage,
         } => typed::TypedExprKind::Match {
-            target: Box::new(finalize_typed_expr(*target, substitution)),
+            target: Box::new(finalize_expr(*target, finals)),
             arms: arms
                 .into_iter()
                 .map(|arm| typed::TypedMatchArm {
                     pattern: arm.pattern,
                     guard: arm
                         .guard
-                        .map(|guard| finalize_typed_expr(guard, substitution)),
+                        .map(|guard| finalize_expr(guard, finals)),
                     alias: arm.alias,
-                    body: finalize_typed_expr(arm.body, substitution),
+                    body: finalize_expr(arm.body, finals),
                 })
                 .collect(),
             coverage: Box::new(coverage),
@@ -23357,10 +23611,10 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
             evaluation_order,
             is_constructor,
         } => typed::TypedExprKind::Call {
-            callee: Box::new(finalize_typed_expr(*callee, substitution)),
+            callee: Box::new(finalize_expr(*callee, finals)),
             args: args
                 .into_iter()
-                .map(|arg| finalize_typed_expr(arg, substitution))
+                .map(|arg| finalize_expr(arg, finals))
                 .collect(),
             qualified,
             extern_binding,
@@ -23368,7 +23622,7 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
             invoked_latent_effects,
             invocation_types: invocation_types
                 .iter()
-                .map(|ty| apply_substitution_fully(substitution, ty).label())
+                .map(|ty| finals.apply_fully(ty).label())
                 .collect(),
             evaluation_order,
             is_constructor,
@@ -23382,7 +23636,7 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
             placeholders,
             args: args
                 .into_iter()
-                .map(|arg| finalize_typed_expr(arg, substitution))
+                .map(|arg| finalize_expr(arg, finals))
                 .collect(),
         },
         TypedExprKindDraft::Lambda {
@@ -23398,13 +23652,13 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
                 .collect(),
             params: params
                 .into_iter()
-                .map(|binding| binding.into_typed(substitution))
+                .map(|binding| binding.into_typed(finals))
                 .collect(),
             return_annotation,
-            body: Box::new(finalize_typed_expr(*body, substitution)),
+            body: Box::new(finalize_expr(*body, finals)),
             captures: captures
                 .into_iter()
-                .map(|capture| finalize_lambda_capture(capture, substitution))
+                .map(|capture| finalize_lambda_capture(capture, finals))
                 .collect(),
         },
         TypedExprKindDraft::PerformCall { call } => typed::TypedExprKind::PerformCall {
@@ -23413,18 +23667,18 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
                 owner: call.owner,
                 operation: call.operation,
                 handler_identity: call.handler_identity,
-                argument: Box::new(finalize_typed_expr(*call.argument, substitution)),
+                argument: Box::new(finalize_expr(*call.argument, finals)),
             },
         },
         TypedExprKindDraft::Resume { value } => typed::TypedExprKind::Resume {
-            value: Box::new(finalize_typed_expr(*value, substitution)),
+            value: Box::new(finalize_expr(*value, finals)),
         },
         TypedExprKindDraft::Handle { target, handler } => typed::TypedExprKind::Handle {
-            target: Box::new(finalize_typed_expr(*target, substitution)),
-            handler: finalize_typed_handler_decl(handler, substitution),
+            target: Box::new(finalize_expr(*target, finals)),
+            handler: finalize_typed_handler_decl(handler, finals),
         },
         TypedExprKindDraft::EffectBlock { body, bound } => typed::TypedExprKind::EffectBlock {
-            body: Box::new(finalize_typed_expr(*body, substitution)),
+            body: Box::new(finalize_expr(*body, finals)),
             bound,
         },
         TypedExprKindDraft::Async {
@@ -23432,27 +23686,27 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
             is_move,
             captures,
         } => typed::TypedExprKind::Async {
-            body: Box::new(finalize_typed_expr(*body, substitution)),
+            body: Box::new(finalize_expr(*body, finals)),
             is_move,
             captures: captures
                 .into_iter()
-                .map(|capture| finalize_lambda_capture(capture, substitution))
+                .map(|capture| finalize_lambda_capture(capture, finals))
                 .collect(),
         },
         TypedExprKindDraft::Await { expr } => typed::TypedExprKind::Await {
-            expr: Box::new(finalize_typed_expr(*expr, substitution)),
+            expr: Box::new(finalize_expr(*expr, finals)),
         },
         TypedExprKindDraft::Yield { expr } => typed::TypedExprKind::Yield {
-            expr: Box::new(finalize_typed_expr(*expr, substitution)),
+            expr: Box::new(finalize_expr(*expr, finals)),
         },
         TypedExprKindDraft::Spawn { expr } => typed::TypedExprKind::Spawn {
-            expr: Box::new(finalize_typed_expr(*expr, substitution)),
+            expr: Box::new(finalize_expr(*expr, finals)),
         },
         TypedExprKindDraft::Join { expr } => typed::TypedExprKind::Join {
-            expr: Box::new(finalize_typed_expr(*expr, substitution)),
+            expr: Box::new(finalize_expr(*expr, finals)),
         },
         TypedExprKindDraft::Unsafe { body } => typed::TypedExprKind::Unsafe {
-            body: Box::new(finalize_typed_expr(*body, substitution)),
+            body: Box::new(finalize_expr(*body, finals)),
         },
         TypedExprKindDraft::InlineAsm {
             template,
@@ -23466,14 +23720,14 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
                 .into_iter()
                 .map(|output| typed::TypedInlineAsmOutput {
                     constraint: output.constraint,
-                    target: Box::new(finalize_typed_expr(*output.target, substitution)),
+                    target: Box::new(finalize_expr(*output.target, finals)),
                 })
                 .collect(),
             inputs: inputs
                 .into_iter()
                 .map(|input| typed::TypedInlineAsmInput {
                     constraint: input.constraint,
-                    expr: Box::new(finalize_typed_expr(*input.expr, substitution)),
+                    expr: Box::new(finalize_expr(*input.expr, finals)),
                 })
                 .collect(),
             clobbers,
@@ -23488,7 +23742,7 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
             template,
             inputs: inputs
                 .into_iter()
-                .map(|input| finalize_typed_expr(input, substitution))
+                .map(|input| finalize_expr(input, finals))
                 .collect(),
         },
         TypedExprKindDraft::IfElse {
@@ -23496,9 +23750,9 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
             then_branch,
             else_branch,
         } => typed::TypedExprKind::IfElse {
-            condition: Box::new(finalize_typed_expr(*condition, substitution)),
-            then_branch: Box::new(finalize_typed_expr(*then_branch, substitution)),
-            else_branch: Box::new(finalize_typed_expr(*else_branch, substitution)),
+            condition: Box::new(finalize_expr(*condition, finals)),
+            then_branch: Box::new(finalize_expr(*then_branch, finals)),
+            else_branch: Box::new(finalize_expr(*else_branch, finals)),
         },
         TypedExprKindDraft::While {
             pattern,
@@ -23506,8 +23760,8 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
             body,
         } => typed::TypedExprKind::While {
             pattern,
-            condition: Box::new(finalize_typed_expr(*condition, substitution)),
-            body: Box::new(finalize_typed_expr(*body, substitution)),
+            condition: Box::new(finalize_expr(*condition, finals)),
+            body: Box::new(finalize_expr(*body, finals)),
         },
         TypedExprKindDraft::For {
             pattern,
@@ -23517,8 +23771,8 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
             source_kind,
         } => typed::TypedExprKind::For {
             pattern,
-            iterator: Box::new(finalize_typed_expr(*iterator, substitution)),
-            body: Box::new(finalize_typed_expr(*body, substitution)),
+            iterator: Box::new(finalize_expr(*iterator, finals)),
+            body: Box::new(finalize_expr(*body, finals)),
             witness: (source_kind != ForSource::Iterator).then(|| {
                 Box::new(typed::TypedFiniteForWitness {
                     schema: String::new(),
@@ -23537,23 +23791,23 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
                         _ => "index_from_zero_to_entry_length",
                     }
                     .into(),
-                    element_type: substitution.apply(&element_type).label(),
+                    element_type: finals.apply(&element_type).label(),
                     witness_sha256: String::new(),
                 })
             }),
             iter_element: (source_kind == ForSource::Iterator)
-                .then(|| substitution.apply(&element_type).label()),
+                .then(|| finals.apply(&element_type).label()),
         },
         TypedExprKindDraft::Rec { target, ident } => typed::TypedExprKind::Rec {
-            target: Box::new(finalize_typed_expr(*target, substitution)),
+            target: Box::new(finalize_expr(*target, finals)),
             ident,
         },
         TypedExprKindDraft::Loop { body } => typed::TypedExprKind::Loop {
-            body: Box::new(finalize_typed_expr(*body, substitution)),
+            body: Box::new(finalize_expr(*body, finals)),
         },
         TypedExprKindDraft::LoopControl { action, value } => typed::TypedExprKind::LoopControl {
             action,
-            value: value.map(|value| Box::new(finalize_typed_expr(*value, substitution))),
+            value: value.map(|value| Box::new(finalize_expr(*value, finals))),
         },
         TypedExprKindDraft::Unknown => typed::TypedExprKind::Unknown,
     };
@@ -23572,7 +23826,7 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
                     .iter()
                     .map(|ty| {
                         ty.as_ref()
-                            .map(|ty| apply_substitution_fully(substitution, ty).label())
+                            .map(|ty| finals.apply_fully(ty).label())
                     })
                     .collect();
                 Some(reml_mir::MirFactoryLayout::Instantiation { types })
@@ -23584,36 +23838,36 @@ fn finalize_typed_expr(expr: TypedExprDraft, substitution: &Substitution) -> typ
 }
 
 /// Finalizes a typed statement.
-fn finalize_typed_stmt(stmt: TypedStmtDraft, substitution: &Substitution) -> typed::TypedStmt {
+fn finalize_typed_stmt(stmt: TypedStmtDraft, finals: &FinalTypes<'_>) -> typed::TypedStmt {
     let kind = match stmt.kind {
         TypedStmtKindDraft::Let { pattern, value } => typed::TypedStmtKind::Let {
             pattern,
-            value: finalize_typed_expr(*value, substitution),
+            value: finalize_expr(*value, finals),
         },
         TypedStmtKindDraft::Var { pattern, value } => typed::TypedStmtKind::Var {
             pattern,
-            value: finalize_typed_expr(*value, substitution),
+            value: finalize_expr(*value, finals),
         },
         TypedStmtKindDraft::Expr { expr } => typed::TypedStmtKind::Expr {
-            expr: finalize_typed_expr(*expr, substitution),
+            expr: finalize_expr(*expr, finals),
         },
         TypedStmtKindDraft::Assign {
             target,
             value,
             local_var,
         } => typed::TypedStmtKind::Assign {
-            target: finalize_typed_expr(*target, substitution),
-            value: Box::new(finalize_typed_expr(*value, substitution)),
+            target: finalize_expr(*target, finals),
+            value: Box::new(finalize_expr(*value, finals)),
             local_var,
         },
         TypedStmtKindDraft::Defer { expr } => typed::TypedStmtKind::Defer {
-            expr: finalize_typed_expr(*expr, substitution),
+            expr: finalize_expr(*expr, finals),
         },
         TypedStmtKindDraft::Expect { condition } => typed::TypedStmtKind::Expect {
-            condition: finalize_typed_expr(*condition, substitution),
+            condition: finalize_expr(*condition, finals),
         },
         TypedStmtKindDraft::Require { condition } => typed::TypedStmtKind::Require {
-            condition: finalize_typed_expr(*condition, substitution),
+            condition: finalize_expr(*condition, finals),
         },
     };
     typed::TypedStmt {
@@ -25377,7 +25631,7 @@ fn execution_graph_type_arguments(label: &str) -> Option<(String, String)> {
 
 /// Checks that the condition is a Bool.
 fn check_bool_condition(
-    span: Span,
+    condition: &Expr,
     ty: &Type,
     violations: &mut Vec<TypecheckViolation>,
     context: FunctionContext<'_>,
@@ -25388,11 +25642,17 @@ fn check_bool_condition(
     {
         return;
     }
-    violations.push(TypecheckViolation::condition_literal_bool(
-        span,
+    let mut violation = TypecheckViolation::condition_literal_bool(
+        condition.span(),
         ty.clone(),
         context.name.map(|name| name.to_string()),
-    ));
+    );
+    if matches!(condition.kind, ExprKind::Lambda { .. }) {
+        violation.notes.push(ViolationNote::plain(
+            "`x => 式` はラムダです。大小を比べるときは `>=` を使ってください".to_string(),
+        ));
+    }
+    violations.push(violation);
 }
 
 /// Detects capability violations.

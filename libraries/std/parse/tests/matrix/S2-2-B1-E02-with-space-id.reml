@@ -12,7 +12,7 @@ let parser =
   skip_r(
     map(
       then_(sym("x"), sym("y")),
-      |_| ()
+      _ => ()
     ),
     eof()
   ).with_space(sc)

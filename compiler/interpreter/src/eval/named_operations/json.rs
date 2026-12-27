@@ -2,6 +2,7 @@
 use super::super::*;
 use super::ValueOperationContext;
 use reml_runtime_core::data::json_read::{self, JsonReadOptions};
+use reml_runtime_core::data::json_write::{self, JsonWriteOptions};
 
 pub(in crate::eval) fn call(
     context: &mut ValueOperationContext<'_>,
@@ -38,16 +39,16 @@ pub(in crate::eval) fn call(
                 .map_err(|message| mismatch(context, message));
         }
         ("std.encode.json.parse", [MirValue::String(text), MirValue::Record(limits)]) => {
-            return context.allocate(match parse(text, limits) {
-                Ok(value) => adt("Ok", vec![MirValue::Json(value.into())]),
-                Err((code, message)) => adt(
-                    "Err",
-                    vec![MirValue::Record(BTreeMap::from([
-                        ("code".into(), MirValue::String(code.into())),
-                        ("message".into(), MirValue::String(message)),
-                    ]))],
-                ),
-            });
+            let result = parse(text, limits).map(|value| MirValue::Json(value.into()));
+            return context.allocate(result_value(result));
+        }
+        ("std.encode.json.decode", [MirValue::String(text), MirValue::Record(options)]) => {
+            let result = decode(text, options).map(|value| MirValue::Json(value.into()));
+            return context.allocate(result_value(result));
+        }
+        ("std.encode.json.encode", [MirValue::Json(value), MirValue::Record(options)]) => {
+            let result = encode(value, options).map(MirValue::String);
+            return context.allocate(result_value(result));
         }
         _ => Err("JSON operation argument mismatch"),
     };
@@ -86,19 +87,68 @@ pub(crate) fn stringify(value: &MirValue) -> Result<String, &'static str> {
     }
 }
 
-fn parse(text: &str, limits: &BTreeMap<String, MirValue>) -> Result<Json, (&'static str, String)> {
-    let positive = |name: &str| match limits.get(name) {
+type JsonFailure = (&'static str, String);
+
+fn result_value(result: Result<MirValue, JsonFailure>) -> MirValue {
+    match result {
+        Ok(value) => adt("Ok", vec![value]),
+        Err((code, message)) => adt(
+            "Err",
+            vec![MirValue::Record(BTreeMap::from([
+                ("code".into(), MirValue::String(code.into())),
+                ("message".into(), MirValue::String(message)),
+            ]))],
+        ),
+    }
+}
+
+fn positive_field(fields: &BTreeMap<String, MirValue>, name: &str) -> Option<usize> {
+    match fields.get(name) {
         Some(MirValue::Int(value)) if *value > 0 => {
-            Ok(usize::try_from(*value).unwrap_or(usize::MAX))
+            Some(usize::try_from(*value).unwrap_or(usize::MAX))
         }
-        _ => Err((
-            "std.encode.json.invalid_limits",
-            format!("{name} must be positive"),
-        )),
+        _ => None,
+    }
+}
+
+fn flag(fields: &BTreeMap<String, MirValue>, name: &str) -> bool {
+    matches!(fields.get(name), Some(MirValue::Bool(true)))
+}
+
+/// 正の整数の上限を読む。`code` は、値が正でないときの失敗の種類。
+fn limit(
+    fields: &BTreeMap<String, MirValue>,
+    name: &str,
+    code: &'static str,
+) -> Result<usize, JsonFailure> {
+    positive_field(fields, name).ok_or_else(|| (code, format!("{name} must be positive")))
+}
+
+const INVALID_OPTIONS: &str = "std.encode.json.invalid_options";
+const INVALID_LIMITS: &str = "std.encode.json.invalid_limits";
+
+fn encode(value: &Json, options: &BTreeMap<String, MirValue>) -> Result<String, JsonFailure> {
+    let options = JsonWriteOptions {
+        pretty: flag(options, "pretty"),
+        sort_keys: flag(options, "sort_keys"),
+        max_output_bytes: limit(options, "max_output_bytes", INVALID_OPTIONS)?,
     };
+    json_write::write(value, options).map_err(|error| (error.code, error.message))
+}
+
+fn decode(text: &str, options: &BTreeMap<String, MirValue>) -> Result<Json, JsonFailure> {
     let options = JsonReadOptions {
-        max_depth: positive("max_depth")?,
-        max_input_bytes: positive("max_input_bytes")?,
+        max_input_bytes: limit(options, "max_input_bytes", INVALID_OPTIONS)?,
+        max_depth: limit(options, "max_depth", INVALID_OPTIONS)?,
+        reject_duplicate_keys: flag(options, "reject_duplicate_keys"),
+    };
+    json_read::read(text, options).map_err(|error| (error.code, error.message))
+}
+
+fn parse(text: &str, limits: &BTreeMap<String, MirValue>) -> Result<Json, JsonFailure> {
+    let options = JsonReadOptions {
+        max_depth: limit(limits, "max_depth", INVALID_LIMITS)?,
+        max_input_bytes: limit(limits, "max_input_bytes", INVALID_LIMITS)?,
         reject_duplicate_keys: true,
     };
     json_read::read(text, options).map_err(|error| (error.code, error.message))

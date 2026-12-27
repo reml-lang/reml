@@ -8,8 +8,8 @@ fn join3(a: string, b: string, c: string) -> string =
 // ラムダとパイプ
 let r = "1 2 3"
   |> split(" ")
-  |> map(|s| parse_int(s))
-  |> fold(0, |acc| acc + 1)
+  |> map(s => parse_int(s))
+  |> fold(0, acc => acc + 1)
   //           ↑ パイプ値の占位
 
 // ADT と match

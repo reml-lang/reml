@@ -39,7 +39,7 @@ fn check(i: int) -> string {
   let b = a
   let rules = [a, later(b, parser(i + 1), i % 2 == 0)]
   let kept = { rule: a, count: 1 }
-  let run = |n| { let k: int = n
+  let run = n => { let k: int = n
     rule(a) + rule(rules[1]) }
   let c = buffer(i)
   var d = c

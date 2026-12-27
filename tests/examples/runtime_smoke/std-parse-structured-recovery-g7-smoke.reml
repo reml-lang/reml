@@ -3,7 +3,7 @@ module Runtime.Smoke.StdParseStructuredRecoveryG7
 use std.parse as Parse
 
 fn sync() -> Parser<()> {
-  Parse.string(";").map(|_| ())
+  Parse.string(";").map(_ => ())
 }
 
 fn main() -> int {

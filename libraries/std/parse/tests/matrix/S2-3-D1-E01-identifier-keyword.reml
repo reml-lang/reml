@@ -7,8 +7,8 @@ let sc: Parser<()> =
   Lex.whitespace()
     |> Parse.skip_many
 
-let keyword_if = Lex.keyword(sc, "if").map(|_| ())
-let ident = Lex.identifier().map(|_| ())
+let keyword_if = Lex.keyword(sc, "if").map(_ => ())
+let ident = Lex.identifier().map(_ => ())
 
 let parser =
   rule(

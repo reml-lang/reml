@@ -1,7 +1,7 @@
 use std.text as Text
 use std.encode.json as Json
 fn text_of(n: int) -> string {
-  match Text.generate(n, |i| if i % 2 == 0 { '1' } else { ',' }) with
+  match Text.generate(n, i => if i % 2 == 0 { '1' } else { ',' }) with
   | .Ok(value) -> value
   | .Err(_) -> ""
 }

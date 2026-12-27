@@ -1,7 +1,7 @@
 module RuntimeSmoke.AuthoringIterLazyAdaptersLifecycle
 
 pub fn main() -> int {
-  let total = Generator.from_fn(|| Some(2))
+  let total = Generator.from_fn(() => Some(2))
     |> std.collections.iter.from_generator
     |> std.collections.iter.map(fn(value: int) { value + 1 })
     |> std.collections.iter.filter(fn(value: int) { value > 0 })

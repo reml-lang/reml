@@ -91,3 +91,48 @@ fn implementations_passed_to_a_module_are_listed_in_the_same_order_every_time() 
         assert_eq!(order(), first);
     }
 }
+
+#[test]
+fn derived_conversions_report_problems_at_the_attribute() {
+    let import = "use std.encode.data.{Encode, Decode, to_json}\n";
+    for (source, code) in [
+        ("@derive(Show)\ntype A = | B", "typeclass.derive.unsupported"),
+        ("@derive(Encode, Encode)\ntype A = | B", "typeclass.derive.unsupported"),
+        ("@derive(Encode)\ntype A = int", "typeclass.derive.unsupported"),
+        ("@derive(Encode)\ntype A = new int", "typeclass.derive.unsupported"),
+        ("@derive(Encode)\ntype A = | B(fn(int) -> int)", "typeclass.method.missing"),
+    ] {
+        let report = check(&format!("{import}{source}"));
+        let violation = report
+            .violations
+            .iter()
+            .find(|violation| violation.code == code)
+            .unwrap_or_else(|| panic!("{source}: {:?}", report.violations));
+        assert_eq!(violation.span.unwrap().start as usize, import.len(), "{source}");
+    }
+    assert_eq!(
+        codes("@derive(Encode)\ntype A = | B"),
+        ["typeclass.derive.unsupported"]
+    );
+    // 変換できない欄を持つレコードは、変換を使う場所で報告する。
+    assert_eq!(
+        codes(&format!(
+            "{import}type A = {{ run: fn(int) -> int }}\nfn save(a: A) -> Result<Json, EncodeError> = to_json(a)"
+        )),
+        ["typeclass.obligation.missing"]
+    );
+}
+
+#[test]
+fn handwritten_conversions_take_precedence_over_derived_ones() {
+    assert_eq!(
+        codes(
+            "use std.encode.data.{Data, Encode, Decode, to_json, from_json}\n\
+             type A = { name: string }\n\
+             impl Encode for A { fn encode(self: Self) -> Result<Data, EncodeError> = Ok(Data.Text(self.name)) }\n\
+             fn save(a: A) -> Result<Json, EncodeError> = to_json(a)\n\
+             fn load(json: Json) -> Result<A, DecodeError> = from_json(json)"
+        ),
+        Vec::<&str>::new()
+    );
+}

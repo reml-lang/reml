@@ -12,7 +12,7 @@ impl Collector<f64, Histogram> for HistogramCollector {
   fn push(self: &write Self, value: f64) -> Result<(), Self::Error> {
     let bucket = self.find_bucket(value)
       .ok_or(HistogramError::OutOfRange(value))?;
-    *self = HistogramCollector({ buckets: self.buckets.update(bucket, |count| count.unwrap_or(0) + 1) });
+    *self = HistogramCollector({ buckets: self.buckets.update(bucket, count => count.unwrap_or(0) + 1) });
     Ok(())
   }
 

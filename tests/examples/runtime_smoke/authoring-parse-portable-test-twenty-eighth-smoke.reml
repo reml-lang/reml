@@ -30,7 +30,7 @@ fn main() -> int {
     base_config,
   ).value with | Some("b") -> true | _ -> false
 
-  let sync = Parse.map(Parse.string(";"), |_| ())
+  let sync = Parse.map(Parse.string(";"), _ => ())
   let recovered = match Parse.run_partial(
     Parse.recover(Parse.string("ok"), sync, "recover"),
     "bad;",

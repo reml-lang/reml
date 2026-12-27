@@ -130,9 +130,9 @@ fn drive<T, M>(s: &write AudioSession, win: &Window, events: &EventStream<GuiEve
 
 pub fn run<T, M>(s: &write AudioSession, title: string, size: (int, int), initial: T,
     update: (T, M) -> Change<T, M>, view: (T) -> Gui.View<M>,
-    replay: List<M> = [], check: (T) -> int = |model| 0) -> Result<int, GuiError> {
+    replay: List<M> = [], check: (T) -> int = model => 0) -> Result<int, GuiError> {
   let background = len(replay) > 0
-  Ui.window(s, title, size, background) <| |session, win, events| {
+  Ui.window(s, title, size, background) <| (session, win, events) => {
     drive(session, win, events, initial, update, view, replay, check)
   }
 }

@@ -12,7 +12,7 @@ let parser =
     |> Lex.lexeme_with(sc)
     |> then_with(Lex.Parse.string_raw() |> Lex.lexeme_with(sc))
     |> then_with(Lex.Parse.string_multiline(true) |> Lex.lexeme_with(sc))
-    |> map_with(|_| ())
+    |> map_with(_ => ())
     |> rule_with("root")
 
 fn main() -> string {

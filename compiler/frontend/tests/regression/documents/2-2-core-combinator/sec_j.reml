@@ -38,10 +38,10 @@ let plugin = {
   metadata : metadata,
   capabilities : [cap_atomic.clone(), cap_trace.clone()],
   dependencies : [],
-  register : |reg| {
+  register : reg => {
     try reg.register_capability(cap_atomic.clone());
     try reg.register_capability(cap_trace.clone());
-    try reg.register_parser("render", |_| render);
+    try reg.register_parser("render", _ => render);
   }
 }
 

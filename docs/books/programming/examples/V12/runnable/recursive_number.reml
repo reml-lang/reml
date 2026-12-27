@@ -7,7 +7,7 @@ fn sym(text: string) -> Parser<()> = Parse.symbol(no_space(), text)
 fn number() -> Parser<string> = Parse.int10()
 
 fn nested_number() -> Parser<string> {
-  Parse.recursive("nested_number", |self| {
+  Parse.recursive("nested_number", self => {
     number().or(sym("(").skip_l(self).skip_r(sym(")")))
   })
 }

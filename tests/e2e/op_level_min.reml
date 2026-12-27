@@ -13,7 +13,7 @@ fn sym(s: string) -> Parser<()> =
 let int_value: Parser<int> =
   Lex.int(10)
     |> Lex.lexeme_with(sc())
-    |> andThen(|digits|
+    |> andThen(digits =>
         match Lex.parse_i64(digits) with
         | Ok(v) -> Parse.ok(v)
         | Err(_) -> Parse.fail("整数として解釈できません")
@@ -21,11 +21,11 @@ let int_value: Parser<int> =
 
 let expr: Parser<int> =
   precedence(int_value, { space: sc() })
-    .level(|lvl| {
-      lvl.infixl(sym("*").map(|_| (|a, b| a * b)))
+    .level(lvl => {
+      lvl.infixl(sym("*").map(_ => ((a, b) => a * b)))
     })
-    .level(|lvl| {
-      lvl.infixl(sym("+").map(|_| (|a, b| a + b)))
+    .level(lvl => {
+      lvl.infixl(sym("+").map(_ => ((a, b) => a + b)))
     })
     .build()
 

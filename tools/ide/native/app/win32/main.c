@@ -66,7 +66,7 @@ typedef enum { THEN_NOTHING, THEN_QUIT, THEN_OPEN, THEN_CLOSE_TAB, THEN_RUN, THE
 static const char sample[] =
     "// Reml IDE (Windows)\n"
     "// 日本語の表示と、ポインターとホイールの操作を確かめる窓です。\n"
-    "fn 合計(値: List<Int>) -> Int = 値 |> fold(0, |a, b| a + b)\n"
+    "fn 合計(値: List<Int>) -> Int = 値 |> fold(0, (a, b) => a + b)\n"
     "\n"
     "fn main() {\n"
     "    let 名前 = \"世界\"\n"

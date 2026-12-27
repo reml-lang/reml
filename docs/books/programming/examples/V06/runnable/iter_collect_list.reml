@@ -9,7 +9,7 @@ fn main() -> int {
     |> List.push_back(2)
     |> List.push_back(3)
   let collected = List.iter(values)
-    |> Iter.map(|value| value * 10)
+    |> Iter.map(value => value * 10)
     |> Iter.collect_list
   match collected with
   | Ok(outcome) ->

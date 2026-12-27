@@ -2,6 +2,7 @@
 pub(super) mod field_access;
 pub(super) mod identifier;
 pub(super) mod index;
+pub(super) mod json_literal;
 pub(super) mod list_items;
 pub(super) mod literal;
 pub(super) mod module_path;

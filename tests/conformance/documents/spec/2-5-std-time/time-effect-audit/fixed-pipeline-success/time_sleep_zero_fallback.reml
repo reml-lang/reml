@@ -7,7 +7,7 @@ effect Time : time {
 }
 
 fn main() -> int {
-  let result = Task.with_task_scope(|scope| {
+  let result = Task.with_task_scope(scope => {
     let cancellation = Task.cancellation(scope)
     perform Time.sleep((std.time.duration.seconds(0), cancellation))
   })

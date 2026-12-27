@@ -4,6 +4,7 @@
 //! 型の実装は変わらない。
 module std.encode.data
 
+use std.collections.list as List
 use std.collections.map as Map
 use std.encode.json as Json
 
@@ -61,7 +62,7 @@ fn within<T>(place: string, result: Result<T, DecodeError>) -> Result<T, DecodeE
 ///
 /// `Option` として読むときは、キーがない場合も `null` も `None` になる。ほかの型では失敗する。
 pub fn field<T>(data: Data, name: string) -> Result<T, DecodeError> where T: Decode =
-  field_with(data, name, |value| T.decode(value))
+  field_with(data, name, value => T.decode(value))
 
 /// 表の `name` を `read` で読む。キーがなければ `Data.Null` を渡す。
 pub fn field_with<T>(
@@ -105,6 +106,69 @@ pub fn items(data: Data) -> Result<List<Data>, DecodeError> = match data with
   | .Items(values) -> Ok(values)
   | _ -> Err(mismatch("list", data))
 
+/// 値を読む。型が読まなかったキーがあれば失敗する。
+///
+/// 読んだ値を書き戻し、元の値にだけあるキーを探す。値が `null` のキーは数えない。
+pub fn strict<T>(data: Data) -> Result<T, DecodeError> where T: Encode, T: Decode {
+  let value: T = try T.decode(data)
+  let written: Result<Data, EncodeError> = value.encode()
+  match written with
+  | .Ok(known) -> match unknown_field(data, known) with
+    | .Some(place) -> Err({ code: "std.encode.data.unknown_field", message: place + ": unknown field" })
+    | .None -> Ok(value)
+  | .Err(error) -> Err({ code: "std.encode.data.mismatch", message: error.message })
+}
+
+/// `data` にあって `known` にないキーの場所。
+fn unknown_field(data: Data, known: Data) -> Option<string> {
+  match (data, known) with
+  | (.Fields(entries), .Fields(known)) -> {
+    for (name, value) in Map.to_list(entries) {
+      match (value, known.get(name)) with
+      | (.Null, _) -> ()
+      | (_, .None) -> { return Some("." + name) }
+      | (_, .Some(other)) -> {
+        if let Some(place) = unknown_field(value, other) { return Some("." + name + place) }
+      }
+    }
+    None
+  }
+  | (.Items(values), .Items(known)) -> {
+    var index = 0
+    for value in values {
+      if let Some(other) = List.get(known, index) {
+        if let Some(place) = unknown_field(value, other) { return Some("[{index}]" + place) }
+      }
+      index = index + 1
+    }
+    None
+  }
+  | _ -> None
+}
+
+/// 文字列を読む。
+pub fn text(data: Data) -> Result<string, DecodeError> = match data with
+  | .Text(value) -> Ok(value)
+  | _ -> Err(mismatch("string", data))
+
+/// 表の `name` にある、`count` 個の要素を持つ並びから、`index` 番目を読む。
+pub fn element<T>(data: Data, name: string, index: int, count: int) -> Result<T, DecodeError> where T: Decode =
+  field_with(data, name, value => {
+    let values = try items(value)
+    let length = List.length(values)
+    if length != count { return Err(decode_error("expected {count} items, found {length}")) }
+    match values.get(index) with
+    | .Some(item) -> within("[{index}]", T.decode(item))
+    | .None -> Err(decode_error("item {index} is missing"))
+  })
+
+/// 変種の名前が、どの変種とも一致しないことを示す失敗を作る。`place` は名前を読んだ場所。
+pub fn unknown_variant(place: string, found: string, expected: List<string>) -> DecodeError {
+  var names = ""
+  for name in expected { names = if names == "" then "\"{name}\"" else "{names}, \"{name}\"" }
+  { code: "std.encode.data.mismatch", message: place + ": unknown variant \"{found}\", expected one of {names}" }
+}
+
 /// 名前と値の組から表を作る。`null` の値は省く。
 pub fn record(entries: List<(string, Data)>) -> Data {
   var result: Map<string, Data> = Map.empty()
@@ -124,11 +188,108 @@ pub fn to_json<T>(value: T) -> Result<Json, EncodeError> where T: Encode =
 
 /// JSON から値を作る。
 pub fn from_json<T>(json: Json) -> Result<T, DecodeError> where T: Decode =
-  from_json_with(json, |data| T.decode(data))
+  from_json_with(json, data => T.decode(data))
+
+/// JSON から値を作る。型が読まなかったキーがあれば失敗する。
+pub fn from_json_strict<T>(json: Json) -> Result<T, DecodeError> where T: Encode, T: Decode {
+  let value: Result<T, DecodeError> = strict(of_json(json))
+  within("$", value)
+}
 
 /// JSON から、`read` で値を作る。
 pub fn from_json_with<T>(json: Json, read: fn(Data) -> Result<T, DecodeError>) -> Result<T, DecodeError> =
   within("$", read(of_json(json)))
+
+/// `Json` の中身を、パターンで分けられる形にしたもの。
+///
+/// `int` で正確に表せる数は `Int`、ほかの数は `Float` になる。
+pub enum JsonView =
+  | Null
+  | Bool(bool)
+  | Int(int)
+  | Float(float)
+  | String(string)
+  | Array(List<Json>)
+  | Object(Map<string, Json>)
+
+/// `Json` の一部を読む。
+pub trait ReadJson {
+  /// 値を1段だけ開く。
+  fn view(self: Self) -> JsonView
+
+  /// `path` の場所にある値を読む。`path` はキーと番号の配列で、`["users", 2, "age"]` のように書く。
+  ///
+  /// `Option` として読むときは、場所がないときも `null` のときも `None` になる。
+  fn at<T>(self: Self, path: Json) -> Result<T, DecodeError> where T: Decode
+
+  /// `path` の場所にある値を `read` で読む。場所がなければ `Data.Null` を渡す。
+  fn at_with<T>(self: Self, path: Json, read: fn(Data) -> Result<T, DecodeError>) -> Result<T, DecodeError>
+}
+
+impl ReadJson for Json {
+  fn view(self: Self) -> JsonView = view_of(self)
+  fn at<T>(self: Self, path: Json) -> Result<T, DecodeError> where T: Decode =
+    read_at(self, path, data => T.decode(data))
+  fn at_with<T>(self: Self, path: Json, read: fn(Data) -> Result<T, DecodeError>) -> Result<T, DecodeError> =
+    read_at(self, path, read)
+}
+
+fn view_of(json: Json) -> JsonView {
+  if let Some(value) = json.as_string() { return JsonView.String(value) }
+  if let Some(value) = json.as_int() { return JsonView.Int(value) }
+  if let Some(value) = json.as_float() { return JsonView.Float(value) }
+  if let Some(value) = json.as_bool() { return JsonView.Bool(value) }
+  if let Some(values) = json.items() { return JsonView.Array(values) }
+  if let Some(entries) = json.fields() { return JsonView.Object(entries) }
+  JsonView.Null
+}
+
+fn json_kind(json: Json) -> string = match view_of(json) with
+  | .Null -> "null"
+  | .Bool(_) -> "bool"
+  | .Int(_) -> "int"
+  | .Float(_) -> "float"
+  | .String(_) -> "string"
+  | .Array(_) -> "list"
+  | .Object(_) -> "table"
+
+fn read_at<T>(json: Json, path: Json, read: fn(Data) -> Result<T, DecodeError>) -> Result<T, DecodeError> {
+  let steps = match path.items() with
+    | .Some(steps) -> steps
+    | .None -> { return Err(path_error()) }
+  var place = "$"
+  var current = Some(json)
+  for step in steps {
+    if let Some(name) = step.as_string() {
+      if let Some(value) = current { current = try within(place, key_of(value, name)) }
+      place = place + "." + name
+    } else if let Some(index) = step.as_int() {
+      if let Some(value) = current { current = try within(place, item_of(value, index)) }
+      place = "{place}[{index}]"
+    } else {
+      return Err(path_error())
+    }
+  }
+  match current with
+  | .Some(value) -> within(place, read(of_json(value)))
+  | .None -> match read(Data.Null) with
+    | .Ok(value) -> Ok(value)
+    | .Err(_) -> within(place, Err(decode_error("value is missing")))
+}
+
+fn path_error() -> DecodeError =
+  { code: "std.encode.data.path", message: "path must be a list of keys and indexes" }
+
+/// 表の `name` の値。`null` は、キーのない表として扱う。
+fn key_of(json: Json, name: string) -> Result<Option<Json>, DecodeError> = match view_of(json) with
+  | .Object(entries) -> Ok(entries.get(name))
+  | .Null -> Ok(None)
+  | _ -> Err(decode_error("expected table, found {json_kind(json)}"))
+
+fn item_of(json: Json, index: int) -> Result<Option<Json>, DecodeError> = match view_of(json) with
+  | .Array(values) -> Ok(values.get(index))
+  | .Null -> Ok(None)
+  | _ -> Err(decode_error("expected list, found {json_kind(json)}"))
 
 fn json_of(data: Data) -> Result<Json, EncodeError> = match data with
   | .Null -> Ok(Json.null())
@@ -225,7 +386,7 @@ impl<T> Encode for List<T> where T: Encode {
     Ok(Data.Items([for value in self -> try value.encode()]))
 }
 impl<T> Decode for List<T> where T: Decode {
-  fn decode(data: Data) -> Result<Self, DecodeError> = items_with(data, |value| T.decode(value))
+  fn decode(data: Data) -> Result<Self, DecodeError> = items_with(data, value => T.decode(value))
 }
 
 impl<T> Encode for Map<string, T> where T: Encode {

@@ -19,7 +19,7 @@ fn std.collections.iter.collect_list(iter: Iter) -> List<int> =
 fn main() -> List<int> {
   [1, 2, 3, 4,]
     |> Iter.from_list
-    |> std.collections.iter.filter(|x| x % 2 == 0)
-    |> std.collections.iter.map(|x| x * 10)
+    |> std.collections.iter.filter(x => x % 2 == 0)
+    |> std.collections.iter.map(x => x * 10)
     |> std.collections.iter.collect_list
 }

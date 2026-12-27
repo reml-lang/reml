@@ -136,7 +136,7 @@ fn drive(s: &write AudioSession, clips: Clips, win: &Window, events: &EventStrea
     | Ok(left) -> { tail = left }
     if frame.draw {
       let current = model
-      try Low.with_frame(win) <| |canvas| { draw(canvas, current) }
+      try Low.with_frame(win) <| canvas => { draw(canvas, current) }
     }
   }
 }
@@ -173,7 +173,7 @@ fn play(s: &write AudioSession, song: bytes, effect_wav: bytes, automatic: bool,
   try Sound.volume(s, bus, 0.18)
   if automatic then return check(s, clips)
   try Sound.connect_output(s)
-  let result = Ui.window(s, "星の音", (400, 280), false) <| |session, win, events| {
+  let result = Ui.window(s, "星の音", (400, 280), false) <| (session, win, events) => {
     drive(session, clips, win, events)
   }
   match result with
@@ -186,7 +186,7 @@ fn run(song: bytes, effect_wav: bytes, automatic: bool) -> int {
   let routing = match routes(format) with
     | Err(_) -> return 6
     | Ok(value) -> value
-  let result = Sound.with_offline(format) <| |session| {
+  let result = Sound.with_offline(format) <| session => {
     play(session, song, effect_wav, automatic, routing)
   }
   match result with

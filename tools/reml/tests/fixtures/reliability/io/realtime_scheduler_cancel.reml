@@ -2,11 +2,11 @@ use std.concurrency.task as Task
 use std.system.runtime.realtime as Realtime
 
 fn mark_ready() !{io, io.blocking} {
-  let _ = std.io.with_writer(std.path.from_string("scheduler-body-ready"), |_writer| Ok(()))
+  let _ = std.io.with_writer(std.path.from_string("scheduler-body-ready"), _writer => Ok(()))
 }
 
 fn is_ready() -> bool !{io, io.blocking} {
-  Result.is_ok(std.io.with_reader(std.path.from_string("scheduler-body-ready"), |_reader| Ok(())))
+  Result.is_ok(std.io.with_reader(std.path.from_string("scheduler-body-ready"), _reader => Ok(())))
 }
 
 fn while_scheduled() -> Result<i64, string> {

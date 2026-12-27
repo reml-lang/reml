@@ -10,9 +10,9 @@ fn scoped() -> Result<(), AsyncError> {
       cancel_on_timeout: true,
       origin: None,
     },
-    |scope| {
+    scope => {
       let future: Future<int> =
-        Task.future.map(Task.sleep_async(Duration.from_millis(1)), |_| 42)
+        Task.future.map(Task.sleep_async(Duration.from_millis(1)), _ => 42)
       let _: Task<int> = Task.task_scope.spawn(scope, future)
       let _: Result<(), AsyncError> = Task.task_scope.join_all(scope)
       Task.task_scope.cancel_all(scope, None)

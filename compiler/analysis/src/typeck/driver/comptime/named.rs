@@ -352,7 +352,7 @@ fn infer_initializer(
     );
     expression::comparison::specialize_value_references(&mut draft, &mut state);
     let ty = env.lookup(&declaration.name.name)?.scheme.ty.clone();
-    let value = finalize_typed_expr(draft, solver.substitution());
+    let value = finalize_typed_expr(draft, solver.substitution(), &env);
     validate_integer_constants(&value, violations);
     if violations.iter().any(|diagnostic| !diagnostic.is_warning()) {
         return None;

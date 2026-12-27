@@ -13,6 +13,7 @@ use crate::span::Span;
 use crate::token::TokenKind;
 use crate::parser::parse_error::Simple;
 use chumsky::error::SimpleReason;
+use reml_contracts::canonical_language_profile::SemanticRole;
 impl FormattedSimpleError {
     /// Merges the summary and message.
     pub(super) fn absorb(&mut self, other: FormattedSimpleError) {
@@ -50,31 +51,7 @@ pub(super) fn build_diagnostic_from_error(
         summary,
         inserted_delimiter,
     } = error;
-    if message == super::expr_lambdas::RETIRED_LAMBDA_ARROW {
-        let alias = super::canonical_profile()
-            .compatibility_alias(
-                reml_contracts::canonical_language_profile::SemanticRole::LambdaBodySeparator,
-                "=>",
-            )
-            .expect("ラムダの旧表記が登録されている");
-        let mut diagnostic = FrontendDiagnostic::new(message)
-            .with_severity(DiagnosticSeverity::Error)
-            .with_domain(DiagnosticDomain::Parser)
-            .with_code(alias.diagnostic_code.as_str())
-            .with_recoverability(Recoverability::Recoverable);
-        if let Some(span) = span {
-            diagnostic = diagnostic.with_span(span);
-            if let Some(canonical) = alias
-                .redirect_id
-                .as_deref()
-                .and_then(|id| super::canonical_profile().canonical_entry(id))
-            {
-                diagnostic.add_fixit(DiagnosticFixIt::replace(
-                    span,
-                    canonical.canonical_spelling.as_str(),
-                ));
-            }
-        }
+    if let Some(diagnostic) = lambda_syntax_diagnostic(&message, span) {
         return diagnostic;
     }
     let mut diagnostic = FrontendDiagnostic::new(message)
@@ -95,6 +72,54 @@ pub(super) fn build_diagnostic_from_error(
     attach_expected_note(&mut diagnostic, &summary);
 
     diagnostic.with_recoverability(Recoverability::Recoverable)
+}
+
+/// 廃止したラムダの書き方の診断を、書き換え案と一緒に作る。
+fn lambda_syntax_diagnostic(message: &str, span: Option<Span>) -> Option<FrontendDiagnostic> {
+    use super::expr_lambdas::{
+        RETIRED_BAR_LAMBDA_EMPTY, RETIRED_BAR_LAMBDA_LIST, RETIRED_BAR_LAMBDA_NAME,
+        RETIRED_LAMBDA_ARROW,
+    };
+    let retired = |role, spelling| {
+        super::canonical_profile()
+            .compatibility_alias(role, spelling)
+            .expect("ラムダの旧表記が登録されている")
+            .diagnostic_code
+            .as_str()
+    };
+    let bar = || retired(SemanticRole::LambdaForm, "|params| body");
+    // 前後の区切りを別々に置き換えれば、引数の文字列に触らずに直せる。
+    let (code, open, close, close_len) = match message {
+        RETIRED_LAMBDA_ARROW => (
+            retired(SemanticRole::LambdaBodySeparator, "=>"),
+            None,
+            "=",
+            2,
+        ),
+        RETIRED_BAR_LAMBDA_EMPTY => (bar(), None, "() =>", 0),
+        RETIRED_BAR_LAMBDA_NAME => (bar(), Some(""), " =>", 1),
+        RETIRED_BAR_LAMBDA_LIST => (bar(), Some("("), ") =>", 1),
+        _ => return None,
+    };
+    let mut diagnostic = FrontendDiagnostic::new(message.to_string())
+        .with_severity(DiagnosticSeverity::Error)
+        .with_domain(DiagnosticDomain::Parser)
+        .with_code(code)
+        .with_recoverability(Recoverability::Recoverable);
+    if let Some(span) = span {
+        diagnostic = diagnostic.with_span(span);
+        if let Some(text) = open {
+            let start = Span::new(span.start, span.start + 1);
+            diagnostic.add_fixit(DiagnosticFixIt::replace(start, text));
+        }
+        let end = if close_len == 0 {
+            span
+        } else {
+            Span::new(span.end - close_len, span.end)
+        };
+        diagnostic.add_fixit(DiagnosticFixIt::replace(end, close));
+    }
+    Some(diagnostic)
 }
 
 /// Builds a summary of the expected tokens.

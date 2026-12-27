@@ -43,7 +43,7 @@ Remlは関数を既定で純粋とみなし、式や関数が生む作用を効�
 
 ```reml
 fn main() -> int {
-  let id = |value| value
+  let id = value => value
   let number = id(40)
   let flag = id(true)
   if flag then number + 2 else 0
@@ -104,7 +104,7 @@ fn main() -> int {
 
 ```reml
 fn make_report() -> fn(i64) -> i64 !{} =
-  |value| { println("called"); value }
+  value => { println("called"); value }
 
 fn main() -> i64 !{io} {
   let report = make_report()

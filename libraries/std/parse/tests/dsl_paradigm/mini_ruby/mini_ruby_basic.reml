@@ -10,7 +10,7 @@ type RubyValue =
   | IntValue(int)
 
 let string_class = Object.class_builder("String")
-  .method("length", |_, _| { Ok(IntValue(5)) })
+  .method("length", (_, _) => { Ok(IntValue(5)) })
   .build()
 
 fn run_string_length(scope: RootScope) -> Result<int, DispatchError> {
@@ -27,7 +27,7 @@ fn run_string_length(scope: RootScope) -> Result<int, DispatchError> {
 
 fn main() -> int {
   let heap = Gc.new(GcStrategy.Arena)
-  Gc.with_scope(heap, |scope| {
+  Gc.with_scope(heap, scope => {
     match run_string_length(scope) with
     | Ok(value) -> value
     | Err(_) -> 0

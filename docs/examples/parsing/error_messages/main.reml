@@ -6,7 +6,7 @@ fn setting() -> Parser<()> =
   Parse.lexeme(blank(), Parse.identifier())
     .skip_r(Parse.symbol(blank(), "="))
     .skip_r(Parse.lexeme(blank(), Parse.int10()))
-    .map(|_| ())
+    .map(_ => ())
 
 fn check(number: int, line: string) -> () {
   let result = Parse.parse_all(setting(), line)

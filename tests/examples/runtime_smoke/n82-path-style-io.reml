@@ -19,9 +19,9 @@ fn main() -> int !{io, io.blocking} {
     | Err(error) -> Err(error)
   match (Path.parse(filename), normalized_foreign) with
   | (Ok(native), Ok(foreign)) -> {
-    let foreign_read = IO.with_reader(foreign, |_reader| Ok(1))
-    let foreign_write = IO.with_writer(foreign, |_writer| Ok(2))
-    let native_read = IO.with_reader(native, |_reader| Ok(42))
+    let foreign_read = IO.with_reader(foreign, _reader => Ok(1))
+    let foreign_write = IO.with_writer(foreign, _writer => Ok(2))
+    let native_read = IO.with_reader(native, _reader => Ok(42))
     if saw_style_error(foreign_read) && saw_style_error(foreign_write) then
       match native_read with | Ok(42) -> 42 | _ -> 3
     else 2

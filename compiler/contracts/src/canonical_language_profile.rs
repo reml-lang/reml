@@ -17,6 +17,7 @@ pub enum SemanticRole {
     FormatterResultStatus,
     AssignmentOperator,
     LambdaBodySeparator,
+    LambdaForm,
     RecordLiteralFieldSeparator,
     EffectInvocationKeyword,
     MatchGuardKeyword,
@@ -555,7 +556,8 @@ impl CanonicalLanguageProfile {
             let aliases = entry
                 .aliases
                 .iter()
-                .map(|alias| alias.spelling.as_str())
+                // 表の区切りと取り違えないように、綴りの縦棒を避ける。
+                .map(|alias| alias.spelling.replace('|', "\\|"))
                 .collect::<Vec<_>>()
                 .join(", ");
             output.push_str(&format!(
@@ -660,6 +662,7 @@ mod tests {
             [
                 "compat.declaration.conductor",
                 "compat.lambda.arrow",
+                "compat.lambda.bar",
                 "compat.path.root-anchor",
                 "compat.path.builtin-anchor",
                 "compat.path.leading-colons",
@@ -758,6 +761,9 @@ mod tests {
         assert!(profile.aliases.iter().all(|alias| !alias.id.starts_with("compat.type.")));
         assert!(human
             .contains("| `syntax.lambda.expression-body` | `LambdaBodySeparator` | `=` | => |"));
+        assert!(human.contains(
+            r"| `syntax.lambda.untyped-form` | `LambdaForm` | `(params) => body` | \|params\| body |"
+        ));
         // 既存の構文や用途付き型の登録は過去のスナップショットと照合する。
         let migrated_ids = profile
             .aliases
@@ -765,7 +771,9 @@ mod tests {
             .filter(|alias| {
                 matches!(
                     alias.role,
-                    SemanticRole::BuiltinTypeName | SemanticRole::LambdaBodySeparator
+                    SemanticRole::BuiltinTypeName
+                        | SemanticRole::LambdaBodySeparator
+                        | SemanticRole::LambdaForm
                 )
             })
             .filter_map(|alias| alias.redirect_id.as_deref())

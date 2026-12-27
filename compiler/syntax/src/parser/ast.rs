@@ -629,7 +629,7 @@ pub enum DeclKind {
     /// A `const` declaration.
     Const {
         /// Whether the declaration requires an embedded compile-time value.
-        #[serde(skip_serializing_if = "is_false")]
+        #[serde(default, skip_serializing_if = "is_false")]
         comptime: bool,
         /// The constant name.
         name: Ident,
@@ -1229,7 +1229,7 @@ pub enum TraitItemKind {
     /// An associated constant declaration.
     AssociatedConst {
         /// Whether the implementing item must provide a compile-time value.
-        #[serde(skip_serializing_if = "is_false")]
+        #[serde(default, skip_serializing_if = "is_false")]
         comptime: bool,
         /// The associated constant's name.
         name: Ident,
@@ -1537,6 +1537,10 @@ pub enum ExprKind {
         ret_type: Option<TypeAnnot>,
         /// The body expression.
         body: Box<Expr>,
+        /// 引数が2個以上の `=>` 形式か。1引数の関数が期待される場所では、引数をタプル1個の分解として扱う。
+        /// 引数が0個か1個なら書き方で意味が変わらないので、偽にする。
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        arrow: bool,
     },
     /// A pipe expression.
     Pipe {
@@ -2119,6 +2123,9 @@ pub enum LiteralKind {
 pub struct RecordField {
     /// The field name.
     pub key: Ident,
+    /// 名前を `"content-type"` のように文字列で書いたか。
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub quoted: bool,
     /// The field value.
     pub value: Expr,
 }
@@ -3372,7 +3379,7 @@ pub struct Stmt {
     /// Span of the entire statement.
     pub span: Span,
     /// セミコロンで明示的に終わる文は、ブロックの末尾値にならない。
-    #[serde(skip_serializing_if = "is_false")]
+    #[serde(default, skip_serializing_if = "is_false")]
     pub terminated_with_semicolon: bool,
 }
 

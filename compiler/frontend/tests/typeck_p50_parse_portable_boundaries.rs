@@ -20,7 +20,7 @@ fn main() -> int {
   let limits: ParseLimits = std.parse.parse_limits.new(-1, -1, -1, -1, -1)
   let pure: Parser<int> = std.parse.ok(7)
   let cut: Parser<int> = std.parse.cut(pure)
-  let mapped: Parser<string> = std.parse.map(cut, |n| "ok")
+  let mapped: Parser<string> = std.parse.map(cut, n => "ok")
   let chosen: Parser<string> = std.parse.or(mapped, std.parse.ok("fallback"))
   let recovered: Parser<string> = std.parse.recover(chosen, std.parse.eof(), "recovered")
   let max: Option<int> = None
@@ -201,7 +201,7 @@ fn parse_test_only_slice_01_rejects_invalid_argument_types() {
         r#"
 fn main() -> int {
   let _: Parser<int> = std.parse.bytes.byte("65")
-  let _: Parser<int> = std.parse.and_then(std.parse.ok(1), |value| value)
+  let _: Parser<int> = std.parse.and_then(std.parse.ok(1), value => value)
   0
 }
 "#,
@@ -987,7 +987,7 @@ fn surfaces(parser: Parser<int>, tokens: LexerOutput, lex: LexProfile, limits: P
   let configured: RunConfig = std.parse.run_config.with_recovery(limited, recovery)
   let _: ParseResultWithRest<int> = std.parse.run_partial(parser, "input", configured)
   let _: ParseResult<int> = std.parse.run_tokens(parser, tokens, configured)
-  std.parse.satisfy(|c| c == 'x')
+  std.parse.satisfy(c => c == 'x')
 }
 
 fn main() -> int { 0 }
@@ -1017,7 +1017,7 @@ fn surfaces(parser: Parser<int>, tokens: LexerOutput, lex: LexProfile, limits: P
   let _: RunConfig = std.parse.run_config.with_recovery(base, lex)
   let _: ParseResultWithRest<int> = std.parse.run_partial(parser, 1, base)
   let _: ParseResult<int> = std.parse.run_tokens(parser, "tokens", base)
-  let _: Parser<int> = std.parse.satisfy(|c| c == 'x')
+  let _: Parser<int> = std.parse.satisfy(c => c == 'x')
   0
 }
 
@@ -1363,8 +1363,8 @@ fn parse_test_only_slice_24_preserves_eight_full_signatures() {
 use std.parse as Parse
 
 fn surfaces(left: Parser<int>, right: Parser<string>, end: Parser<char>, space: Parser<()>) -> Parser<string> {
-  let _: Parser<string> = std.parse.take_while(|c| c == 'あ')
-  let _: Parser<string> = std.parse.take_while1(|c| c == 'い')
+  let _: Parser<string> = std.parse.take_while(c => c == 'あ')
+  let _: Parser<string> = std.parse.take_while1(c => c == 'い')
   let _: Parser<int> = std.parse.terminated(left, end)
   let _: Parser<(int, string)> = std.parse.then(left, right)
   let _: Parser<(int, string)> = std.parse.then_with(left, right)
@@ -1393,8 +1393,8 @@ fn parse_test_only_slice_24_rejects_invalid_argument_types() {
     let report = typecheck(
         r#"
 fn surfaces(left: Parser<int>, right: Parser<string>, end: Parser<char>, bad_space: Parser<int>) -> int {
-  let _: Parser<string> = std.parse.take_while(|c| c)
-  let _: Parser<int> = std.parse.take_while1(|c| c == 'い')
+  let _: Parser<string> = std.parse.take_while(c => c)
+  let _: Parser<int> = std.parse.take_while1(c => c == 'い')
   let _: Parser<string> = std.parse.terminated(left, end)
   let _: Parser<(string, int)> = std.parse.then(left, right)
   let _: Parser<int> = std.parse.then_with(left, right)
@@ -1420,7 +1420,7 @@ fn parse_test_only_slice_25_preserves_eight_full_signatures() {
 use std.parse as Parse
 
 fn surfaces(specification: LexerSpec, parser: Parser<TokenView>) -> LexerOutput {
-  let _: Parser<TypedToken<string>> = std.parse.token_decode(parser, |token| token.lexeme)
+  let _: Parser<TypedToken<string>> = std.parse.token_decode(parser, token => token.lexeme)
   let _: Parser<string> = std.parse.token_kind(7)
   let _: Parser<string> = std.parse.token_lexeme("name")
   let _: Parser<Span> = Parse.token_position
@@ -1449,7 +1449,7 @@ fn parse_test_only_slice_25_rejects_invalid_argument_types() {
     let report = typecheck(
         r#"
 fn surfaces(specification: LexerSpec, parser: Parser<TokenView>) -> int {
-  let _: Parser<TypedToken<int>> = std.parse.token_decode(parser, |token| token.lexeme)
+  let _: Parser<TypedToken<int>> = std.parse.token_decode(parser, token => token.lexeme)
   let _: Parser<string> = std.parse.token_kind("7")
   let _: Parser<TokenView> = std.parse.token_lexeme("name")
   let _: Parser<int> = std.parse.token_position

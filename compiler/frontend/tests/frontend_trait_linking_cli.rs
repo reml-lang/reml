@@ -171,7 +171,7 @@ fn packaged_io_borrow_tracks_which_tuple_field_leaves_the_scope() {
             format!(
                 "use package(Dependency).ReaderHelpers.pair\n\
                  fn probe(path: Path) -> Result<{ty}, IoError> !{{io, io_blocking}} {{\n\
-                   std.io.with_reader(path, |r| {{ let (borrowed, count) = pair(r); Ok({selected}) }})\n\
+                   std.io.with_reader(path, r => {{ let (borrowed, count) = pair(r); Ok({selected}) }})\n\
                  }}"
             ),
         )

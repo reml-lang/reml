@@ -1171,10 +1171,10 @@ sourceの役割は、保持値から要素の供給手順への境界を越え�
 
 ### 7.4 `map`は要素型を変える
 
-イテレータadapterの`map`は、供給された一要素へ変換関数を適用し、その結果を後続へ渡します。`Iter.map(source, |value| value * 2)`なら、各`int`を二倍した別の`int`へ写します。
+イテレータadapterの`map`は、供給された一要素へ変換関数を適用し、その結果を後続へ渡します。`Iter.map(source, value => value * 2)`なら、各`int`を二倍した別の`int`へ写します。
 
 ```reml
-let doubled = Iter.map(source, |value| value * 2)
+let doubled = Iter.map(source, value => value * 2)
 ```
 
 この例では変換前後の型名がどちらも`int`なので、型変化が見えにくいかもしれません。一般形では、入力要素型`T`から出力要素型`U`へ変わります。
@@ -1197,7 +1197,7 @@ Iter<int> -- map(int -> string) --> Iter<string>
 `filter`は、一要素を受け取って`bool`を返す述語を使い、`true`になった要素だけを後続へ渡します。
 
 ```reml
-let selected = Iter.filter(source, |value| value > 5)
+let selected = Iter.filter(source, value => value > 5)
 ```
 
 型の流れは次の形です。
@@ -1258,7 +1258,7 @@ Iter<T> -- take(int) --> Iter<T>
 `fold`は、初期の蓄積値と各要素をclosureへ渡し、更新された蓄積値を次の要素へ引き継ぎます。終端まで進んだときの蓄積値が最終結果です。
 
 ```reml
-Iter.fold(0, |acc, value| acc + value)
+Iter.fold(0, (acc, value) => acc + value)
 ```
 
 一般形では、要素型`T`と蓄積型`Acc`を次のように読みます。
@@ -1336,10 +1336,10 @@ result:  Acc
 
 ```reml
 let total = List.iter(values)
-  |> Iter.map(|value| value * 2)
-  |> Iter.filter(|value| value > 5)
+  |> Iter.map(value => value * 2)
+  |> Iter.filter(value => value > 5)
   |> Iter.take(3)
-  |> Iter.fold(0, |acc, value| acc + value)
+  |> Iter.fold(0, (acc, value) => acc + value)
 ```
 
 型検査は、各adapterの引数と返り値、closureの引数型と返り値型、最後の`total`までの型接続を確認します。たとえば、`filter`のclosureが`bool`を返すことや、`take`の件数が`int`であることは、正負fixtureで検査できます。

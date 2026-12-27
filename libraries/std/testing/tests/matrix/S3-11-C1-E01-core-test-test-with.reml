@@ -34,7 +34,7 @@ fn Test.test_with(policy: SnapshotPolicy, name: string, body: () -> Result<(), T
 
 fn main() -> int {
   let policy = { mode: "verify", normalize: true, max_bytes: 16 }
-  let outcome = Test.test_with(policy, "std_tools_test_with", || Test.assert_eq(2, 2))
+  let outcome = Test.test_with(policy, "std_tools_test_with", () => Test.assert_eq(2, 2))
   match outcome with
     | Ok(_) -> 0
     | Err(_) -> 1

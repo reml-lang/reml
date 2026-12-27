@@ -389,8 +389,8 @@ fn sum_positive(
 ) -> Result<int, Diagnostic> =
   xs
     |> List.iter
-    |> Iter.try_fold(0, |acc, x| {
-        try Errors.ensure(x >= 0, || make_invalid_value(x))
+    |> Iter.try_fold(0, (acc, x) => {
+        try Errors.ensure(x >= 0, () => make_invalid_value(x))
         Ok(acc + x)
       })
 ```
@@ -464,7 +464,7 @@ fn process_large_dataset<Record, Summary, ProcessError>(
   data
     |> Iter.buffered(1000, BufferStrategy.Block)
     |> Iter.map(validate_record)
-    |> Iter.try_fold(initial, |summary, record| {
+    |> Iter.try_fold(initial, (summary, record) => {
         update_summary(summary, try record)
       })
 ```
@@ -1197,7 +1197,7 @@ fn from_pairs<K: CollectionKey, V>(pairs: List<(K, V)>) -> Result<Map<K, V>, Col
 `update` は、キーに対応する値を `Option<V>` として `f` へ一度だけ渡し、`f` が返した `Some` の値を登録する。`None` を返すとキーを取り除く。キーがなく `f` も `None` を返したときは、同じ内容の `Map` を返す。
 
 ```reml
-let counts = counts.update(word, |count| Some(count.unwrap_or(0) + 1))
+let counts = counts.update(word, count => Some(count.unwrap_or(0) + 1))
 ```
 
 **実装との照合:** 選定frontendでは`from_iter`の公開入口が未解決であり、既存の宣言との接続はF261/F274で追跡する。また、修飾された未宣言memberの受理だけを公開constructorの存在証明にしない。不透明型・名前解決・各engineの対応はF260を含む実行台帳で区別して記録する。文書の同期を全実行経路の適合完了とはしない。
@@ -1417,7 +1417,7 @@ use std.collections.set as Set
 
 fn unique_ids(ids: Iter<string>) -> Result<Set<string>, string> {
   let initial: Set<string> = Set.from_list(List.empty())
-  Iter.try_fold(ids, initial, |seen, id|
+  Iter.try_fold(ids, initial, (seen, id) =>
     if Set.contains(seen, id) then Err(id)
     else Ok(Set.insert(seen, id))
   )
@@ -1483,8 +1483,8 @@ MapとSetのMIR値表現は、キー・要素の安定順序を扱い、入力�
 
 ```reml
 let groups: Table<string, Buffer<int>> = Table.new_table()
-groups.update("odd", |group| {
-  let group = group.unwrap_or_else(|| Buffer([]))
+groups.update("odd", group => {
+  let group = group.unwrap_or_else(() => Buffer([]))
   group.push(1)
   Some(group)
 })

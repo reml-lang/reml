@@ -52,7 +52,7 @@ pub fn serve_at(address: string, router: Router, max_requests: uint, drain_timeo
 pub fn ResponseStatus.from_int(status: int) -> Result<ResponseStatus, ServiceError>
 pub fn text(status: ResponseStatus, value: string) -> Response
 pub fn html(status: ResponseStatus, value: string) -> Response
-pub fn json<T>(status: ResponseStatus, value: T)
+pub fn json(status: ResponseStatus, value: Json)
   -> Result<Response, ServiceError>
 pub fn redirect(status: ResponseStatus, location: string) -> Result<Response, ServiceError>
 pub fn input_error(error: InputError) -> Response
@@ -252,10 +252,10 @@ closed または foreign handle を再利用してはならない。
 | --- | --- | --- |
 | `text` | UTF-8 bytesと `text/plain; charset=utf-8` を持つ `Response` を生成する | `Response` を直接返す |
 | `html` | 渡した HTML を UTF-8 で送り、`text/html; charset=utf-8` を設定する | `Response` を直接返す |
-| `json` | 対応する値を決定的な UTF-8 JSON へ符号化する | 符号化失敗は `JsonEncodeFailed`、16 MiB超過は `BodyTooLarge` を返す |
+| `json` | `Json` を決定的な UTF-8 JSON へ符号化する | 符号化失敗は `JsonEncodeFailed`、16 MiB超過は `BodyTooLarge` を返す |
 | `redirect` | `Location` と空の本文を持つ応答を生成する | 301・302・303・307・308を受け付ける。位置には1文字以上の ASCII 可視文字を渡す |
 
-ネイティブの `json` は `Json` と、名前付きフィールドを持つレコードを受け取る。レコードでは元のフィールド名を JSON のキーにし、文字列、真偽値、整数、有限の浮動小数点数、入れ子のレコード、および `Json` のフィールドを符号化する。対応外のフィールドや非有限の数値は `JsonEncodeFailed` で返す。
+`json` が受け取る値は `Json` だけである。`Http.json(.Ok, { status: "ok" })` のように、本文を [`Json` のリテラル](../../../spec/values/values-and-types.md#json-と-map-のリテラル)で書ける。型を決めたレコードや列挙型は、[`std.encode.data`](../../../libraries/std/encode/reference.md) の `to_json` で `Json` にしてから渡す。変換できない値は、応答を作る前に型検査か `to_json` の `Err` で分かる。
 
 `html` は呼び出し側が組み立てた HTML をそのまま本文にする。外部入力を埋め込むときは、HTML 用のエスケープを行うテンプレートを使える。 [テンプレートの HTML モード](../../../libraries/std/text/reference.md#119-reml-official-text-v01-contract)
 

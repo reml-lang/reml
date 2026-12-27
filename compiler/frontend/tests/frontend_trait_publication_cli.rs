@@ -76,7 +76,7 @@ fn locked_reexport_preserves_returned_callable_contract() {
         concat!(
             "module lib.factory\n",
             "fn log(value: int) -> int { let _ = println(\"callback\"); value }\n",
-            "pub fn make<T>() -> fn(T) -> T !{} = |value| value\n",
+            "pub fn make<T>() -> fn(T) -> T !{} = value => value\n",
             "pub fn typed() -> fn(int) -> int !{} = log\n",
         ),
     )
@@ -315,9 +315,9 @@ fn effect_bounds_use_the_completeness_of_package_functions_and_defaults() {
     };
     fs::write(root.join("lock.json"), serde_json::to_vec(&lock).unwrap()).unwrap();
     for entry in [
-        "fn main() -> int !{} = invoke(|| 42)",
-        "fn main() -> int !{} = choose(|| 42)",
-        "fn main() -> int !{} = forwarded(|| 42)",
+        "fn main() -> int !{} = invoke(() => 42)",
+        "fn main() -> int !{} = choose(() => 42)",
+        "fn main() -> int !{} = forwarded(() => 42)",
     ] {
         let output = validate_consumer(entry, "environment.json", true);
         assert_eq!(output.status.code(), Some(1), "{output:?}");
@@ -328,7 +328,7 @@ fn effect_bounds_use_the_completeness_of_package_functions_and_defaults() {
         assert!(!root.join("consumer.mir.json").exists());
     }
     let output = validate_consumer(
-        "fn main() -> int !{} = choose(|| 0, value: ready() + answer() - 42)",
+        "fn main() -> int !{} = choose(() => 0, value: ready() + answer() - 42)",
         "environment.json",
         true,
     );

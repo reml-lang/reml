@@ -12,7 +12,7 @@ let parser =
   Parse.skip_r(
     Parse.map(
       Parse.then_(Parse.position(), Parse.spanned(sym("x"))),
-      |_| ()
+      _ => ()
     ),
     Parse.eof()
   )

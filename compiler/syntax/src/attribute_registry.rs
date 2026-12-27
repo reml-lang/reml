@@ -217,6 +217,11 @@ const TYPE_AND_FUNCTION_TARGETS: &[AttributeTarget] = &[
     AttributeTarget::Struct,
     AttributeTarget::Enum,
 ];
+const DATA_TYPE_TARGETS: &[AttributeTarget] = &[
+    AttributeTarget::Type,
+    AttributeTarget::Struct,
+    AttributeTarget::Enum,
+];
 const EXTERN_FUNCTION_TARGETS: &[AttributeTarget] = &[AttributeTarget::ExternFunction];
 const EFFECT_TARGETS: &[AttributeTarget] = &[AttributeTarget::Effect];
 const HANDLER_TARGETS: &[AttributeTarget] = &[AttributeTarget::Handler];
@@ -486,6 +491,21 @@ pub static ATTRIBUTE_SPECS: &[AttributeSpec] = &[
         phase: AttributePhase::TypeEffect,
         carrier: "TypedFunction.attributes/MirFunction.attributes",
         owner: "frontend.effects",
+        stability: AttributeStability::Stable,
+    },
+    AttributeSpec {
+        name: "derive",
+        aliases: &[],
+        targets: DATA_TYPE_TARGETS,
+        arguments: AttributeArgumentSchema::Positional {
+            min: 1,
+            max: None,
+            value: AttributeValueKind::QualifiedName,
+        },
+        multiplicity: AttributeMultiplicity::Single,
+        phase: AttributePhase::TypeEffect,
+        carrier: "MirModule.impls",
+        owner: "frontend.typeck",
         stability: AttributeStability::Stable,
     },
     AttributeSpec {

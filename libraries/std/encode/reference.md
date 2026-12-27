@@ -30,7 +30,7 @@
 | 実行時設定 | [`std.system`](../system/reference.md)の `std.system.config.*` | 有効な設定値と互換モードの解決を同章へ委ねる |
 | migration の運用 | [`std.db`](../db/reference.md)の `std.db.migration.*` | 計画、バックアップ、ロールバック、検証実務を同章へ委ねる。論理配置と現行物理互換名の関係は同章§1.1を参照する |
 
-`std.encode.manifest` は Reml manifest モデル専用である。任意の型を TOML へ変換し、TOML から復元する汎用 codec とは区別する。汎用の型付き TOML codec 候補は core portable std に含めず、独立 package `reml-official-encode` の `official.encode.toml` に置く。公開契約と明示依存の条件は[公式 Encoding Packages](../../plugins/encoding/reference.md)を参照する。
+`std.encode.manifest` は Reml manifest モデル専用である。任意の型と TOML の変換には [`std.encode.toml`](#toml-と変換する) を使う。独立 package `reml-official-encode` の `official.encode.toml` は `Json` との変換だけを扱い、日時を読めない。契約は[公式 Encoding Packages](../../plugins/encoding/reference.md)を参照する。
 
 ### 1.1 本章の読み方
 
@@ -73,6 +73,10 @@ fn stringify(value: Option<Json>) -> string   // `@pure`
 
 Reml からの呼出しでは、MIR と LLVM AOT が非有限数を構築時に診断する。LLVM AOT は既存の `execution.program.panic` を使い、失敗箇所の `defer` を実行する。関数値として呼び出した場合も同じ入出力契約が適用される。 非有限数と明示した null の対照
 
+#### リテラルで `Json` を作る
+
+期待する型が `Json` の位置では、`string` や `object` を呼ばずに `{ name: "a", tags: ["x", "y"] }` と書ける。置ける値と文字列のキーは、[`Json` と `Map` のリテラル](../../../spec/values/values-and-types.md#json-と-map-のリテラル)で定める。
+
 #### `Json` の中身を読む
 
 次の関数は、`json.get("name")` のようにメソッドでも呼べる。種類の合わない値からは `None` を返す。
@@ -113,34 +117,108 @@ fn first_name(json: Json) -> Option<string> {
 }
 ```
 
-#### 自作の型を変換する
+#### 場所を指定して `Json` を読む
 
-`std.encode.data` は、自作の型と `Json` の間で値を変換する。型には `Encode` と `Decode` を実装する。どちらも形式に依存しない `Data` との変換なので、形式ごとに実装を分けなくてよい。
+`std.encode.data` を導入すると、`view`、`at`、`at_with` を `Json` のメソッドとして使える。
 
 ```reml
 use std.encode.json as Json
-use std.encode.data.{Data, Decode, Encode, field, from_json, record, to_json}
+use std.encode.data as Data
+
+fn describe(json: Json) -> string = match json.view() with
+  | .Object(fields) -> "object {fields.len()}"
+  | .Array(items) -> "array {items.len()}"
+  | .String(text) -> text
+  | _ -> "other"
+
+fn third_age(json: Json) -> Result<int, DecodeError> = json.at(["users", 2, "age"])
+```
+
+```reml
+pub enum JsonView =
+  | Null | Bool(bool) | Int(int) | Float(float) | String(string)
+  | Array(List<Json>) | Object(Map<string, Json>)
+
+fn view(self: Self) -> JsonView
+fn at<T>(self: Self, path: Json) -> Result<T, DecodeError> where T: Decode
+fn at_with<T>(self: Self, path: Json, read: fn(Data) -> Result<T, DecodeError>) -> Result<T, DecodeError>
+```
+
+| API | 規則 |
+| --- | --- |
+| `view` | 値を1段だけ開く。`int` で正確に表せる数は `Int`、ほかの数は `Float` になる |
+| `at` | `path` に、キーの文字列と番号を並べた配列を渡す。文字列と整数のほかは `std.encode.data.path` で拒否する |
+| 場所がないとき | キーや番号がない場合と、途中が `null` の場合は、`Option` として読めば `None`、ほかの型なら `$.users[5].age: value is missing` になる |
+| 途中の種類が違うとき | `$.users: expected table, found list` のように、読めなかった場所と種類を示す |
+
+あってもなくてもよい値を一つ読むだけなら `get` や `as_string` を、どこで失敗したかを知りたいときは `at` を、種類で処理を分けるときは `view` を使う。
+
+#### 自作の型を変換する
+
+`std.encode.data` は、自作の型と `Json` の間で値を変換する。レコードは、変換を書かなくてもそのまま渡せる。
+
+```reml
+use std.encode.json as Json
+use std.encode.data.{Decode, Encode, from_json, to_json}
 
 type User = { name: string, age: int, email: Option<string> }
 
-impl Decode for User {
+fn read_users(text: string) -> Result<List<User>, DecodeError> =
+  from_json(try Json.parse(text))
+
+fn write_user(user: User) -> Result<Json, EncodeError> = to_json(user)
+```
+
+直和型と `struct` には、`@derive` を付ける。
+
+```reml
+use std.encode.data.{Decode, Encode}
+
+@derive(Encode, Decode)
+enum Role = | Admin | Guest
+
+@derive(Encode, Decode)
+type Shape =
+  | Circle(float)
+  | Rect { width: float, height: float }
+  | Line(int, int)
+  | Empty
+
+@derive(Encode, Decode)
+struct Point { x: float, y: float }
+```
+
+| 型 | 表し方 |
+| --- | --- |
+| レコード、`struct` | 欄の名前をキーにした表 |
+| 引数のない変種だけの型 | 変種の名前の文字列。`"Admin"` |
+| 引数が1つの変種 | `{"type": "Circle", "value": 1.5}` |
+| 引数が2つ以上の変種 | `{"type": "Line", "values": [1, 2]}` |
+| 欄に名前のある変種 | `{"type": "Rect", "width": 1.0, "height": 2.0}` |
+| 引数のない変種 | `{"type": "Empty"}` |
+
+レコードの変換は、欄の型がすべて変換できるときに使える。自分自身を含むレコードには `@derive` を付ける。
+
+キーの名前や表し方を変えるときは、`Encode` と `Decode` を手で実装する。どちらも形式に依存しない `Data` との変換なので、形式ごとに実装を分けなくてよい。手で書いた実装は、自動の変換より優先する。同じ欄の名前を持つレコードは、欄の型が違っても、手で書いた実装の対象にならなければ変換できない。
+
+```reml
+use std.encode.data.{Data, Decode, Encode, field, record}
+
+type Account = { name: string, email: Option<string> }
+
+impl Decode for Account {
   fn decode(data: Data) -> Result<Self, DecodeError> = Ok({
-    name: try field(data, "name"),
-    age: try field(data, "age"),
-    email: try field(data, "email"),
+    name: try field(data, "userName"),
+    email: try field(data, "mail"),
   })
 }
 
-impl Encode for User {
+impl Encode for Account {
   fn encode(self: Self) -> Result<Data, EncodeError> = Ok(record([
-    ("name", try self.name.encode()),
-    ("age", try self.age.encode()),
-    ("email", try self.email.encode()),
+    ("userName", try self.name.encode()),
+    ("mail", try self.email.encode()),
   ]))
 }
-
-fn read_users(text: string) -> Result<List<User>, DecodeError> =
-  from_json(try Json.parse(text))
 ```
 
 ```reml
@@ -153,6 +231,8 @@ pub trait Decode { fn decode(data: Data) -> Result<Self, DecodeError> }
 
 pub fn from_json<T>(json: Json) -> Result<T, DecodeError> where T: Decode
 pub fn to_json<T>(value: T) -> Result<Json, EncodeError> where T: Encode
+pub fn from_json_strict<T>(json: Json) -> Result<T, DecodeError> where T: Encode, T: Decode
+pub fn strict<T>(data: Data) -> Result<T, DecodeError> where T: Encode, T: Decode
 pub fn field<T>(data: Data, name: string) -> Result<T, DecodeError> where T: Decode
 pub fn field_or<T>(data: Data, name: string, fallback: T) -> Result<T, DecodeError> where T: Decode
 pub fn from_json_with<T>(json: Json, read: fn(Data) -> Result<T, DecodeError>) -> Result<T, DecodeError>
@@ -161,7 +241,10 @@ pub fn items_with<T>(data: Data, read: fn(Data) -> Result<T, DecodeError>) -> Re
 pub fn record(entries: List<(string, Data)>) -> Data
 pub fn fields(data: Data) -> Result<Map<string, Data>, DecodeError>
 pub fn items(data: Data) -> Result<List<Data>, DecodeError>
+pub fn element<T>(data: Data, name: string, index: int, count: int) -> Result<T, DecodeError> where T: Decode
+pub fn text(data: Data) -> Result<string, DecodeError>
 pub fn mismatch(expected: string, data: Data) -> DecodeError
+pub fn unknown_variant(place: string, found: string, expected: List<string>) -> DecodeError
 pub fn kind(data: Data) -> string
 ```
 
@@ -171,16 +254,52 @@ pub fn kind(data: Data) -> string
 | --- | --- |
 | `Option` | 読むときは、キーがない場合も `null` も `None` になる。`record` は `null` の値を省く |
 | 省略できる値 | `field_or` は、キーがない場合も `null` も `fallback` を返す |
-| 知らないキー | `field` で読まなければ無視する |
+| 知らないキー | 無視する。`from_json_strict` は、読んだ値を書き戻して比べ、値が `null` でないキーが残れば `std.encode.data.unknown_field` で拒否する |
 | 数 | `int` は、`int` で正確に表せる数だけを読む。`float` は整数も読む。`int` の範囲を超える整数は、`Data` では最も近い `float` になる |
 | 表せない値 | `to_json` は、`Bytes`、`Time`、有限でない `Float` を `std.encode.data.unsupported` で拒否する。文字列などへ変えない |
 | 種類の違う値 | `std.encode.data.mismatch` で拒否する |
 
 失敗の `message` は、`$.users[2].name: expected string, found int` のように、場所から始まる。場所は `field`、`List`、`Map` の変換が付ける。
 
-`Decode` を実装しない型は、読み方の関数を `from_json_with`、`field_with`、`items_with` へ渡す。失敗の場所は同じように付く。`field_with` は、キーがなければ `Data.Null` を渡す。配布するパッケージの `type P = { … }` にも、この方法を使う。レコード型の別名はほかのパッケージと同じ型になり得るので、標準のトレイトを実装して配布すると `typeclass.impl.orphan` になる。
+`Decode` を実装しない型は、読み方の関数を `from_json_with`、`field_with`、`items_with` へ渡す。失敗の場所は同じように付く。`field_with` は、キーがなければ `Data.Null` を渡す。
 
-選択肢のある型は、種類を表す欄を `field` で読んで分ける。当てはまる種類がなければ `mismatch` で失敗を作る。
+配布するパッケージのレコード型は、利用側でも自動で変換できる。レコード型の別名はほかのパッケージと同じ型になり得るので、手で書いた実装や `@derive` を付けて配布すると `typeclass.impl.orphan` になる。表し方を変えたいときは、`struct` にするか、読み方の関数を渡す。
+
+選択肢のある型を手で書くときは、種類を表す欄を `field` で読んで分ける。当てはまる種類がなければ `unknown_variant` で失敗を作る。
+
+#### TOML と変換する
+
+`std.encode.toml` は、自作の型と TOML 1.0 の文書を変換する。`Encode` と `Decode` を使うので、JSON のために書いた型をそのまま渡せる。
+
+```reml
+use std.encode.data.{Decode, Encode}
+use std.encode.toml as Toml
+
+type Server = { host: string, port: int }
+type Config = { title: string, server: Server, workers: List<Server> }
+
+fn read(text: string) -> Result<Config, DecodeError> = Toml.from_toml(text)
+fn write(config: Config) -> Result<string, EncodeError> = Toml.to_toml(config)
+```
+
+```reml
+pub fn from_toml<T>(text: string) -> Result<T, DecodeError> where T: Decode
+pub fn from_toml_strict<T>(text: string) -> Result<T, DecodeError> where T: Encode, T: Decode
+pub fn to_toml<T>(value: T) -> Result<string, EncodeError> where T: Encode
+pub fn parse(text: string) -> Result<Data, DecodeError>
+pub fn stringify(data: Data) -> Result<string, EncodeError>
+```
+
+| 対象 | 規則 |
+| --- | --- |
+| 日時 | 日付、時刻、日時を `Data.Time` の文字列として読む。区切りは `T`、協定世界時は `Z` にそろえる。`Json` を通さないので、読んだ日時をそのまま書き戻せる |
+| 整数 | `int` の範囲を超える整数は `std.encode.toml.syntax` で拒否する。近い `float` に変えない |
+| `None` と `null` | レコードの欄なら省く。`List` の要素や文書の全体なら、`std.encode.toml.unsupported` で拒否する |
+| 表せない値 | `Bytes`、日時として読めない `Time`、表でない文書を `std.encode.toml.unsupported` で拒否する |
+| 書き方 | キーの順に並べ、表の並びは `[[名前]]` にする。コメントと元の書き方は残らない |
+| 知らないキー | `from_toml` は無視し、`from_toml_strict` は拒否する |
+
+構文の誤りの `message` は、``3:5: expected `=` `` のように、1から数えた行と桁で始まる。桁は文字で数える。同じキーを2回定義すると `std.encode.toml.duplicate_key`、値が深すぎると `std.encode.toml.depth` になる。
 
 **実装注記:** 次の表は、値の公開契約と ABI・実行方式の対応を示す。
 
@@ -432,7 +551,7 @@ impl<T> SchemaBuilder<T> {
 <details>
 <summary>2026-04-09のbuild lane検証履歴</summary>
 
-2026-04-09 時点の最初の fixed pipeline owner は [std-canonical-encode-schema-build-smoke.reml](../../../tests/examples/runtime_smoke/std-canonical-encode-schema-build-smoke.reml) である。current contract は `Schema.schema("Name", |_builder| ())` の build lane に限定し、当時の出力名は [スキーマ構築の記録](../decisions/smoke-history.md#stdencode) を参照する。
+2026-04-09 時点の最初の fixed pipeline owner は [std-canonical-encode-schema-build-smoke.reml](../../../tests/examples/runtime_smoke/std-canonical-encode-schema-build-smoke.reml) である。current contract は `Schema.schema("Name", _builder => ())` の build lane に限定し、当時の出力名は [スキーマ構築の記録](../decisions/smoke-history.md#stdencode) を参照する。
 
 </details>
 

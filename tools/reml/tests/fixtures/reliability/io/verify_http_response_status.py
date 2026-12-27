@@ -53,7 +53,7 @@ def main():
         "600 InvalidStatus profile.service.invalid_status",
         "700 InvalidStatus profile.service.invalid_status",
         "named 201 201",
-        "encode JsonEncodeFailed profile.service.json_encode_failed",
+        "literal 201",
         "limit 201",
         "oversize BodyTooLarge profile.service.body_too_large",
     ], result

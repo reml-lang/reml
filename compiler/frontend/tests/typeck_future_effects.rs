@@ -169,7 +169,7 @@ fn deadline() -> Future<Result<i64, AsyncError>> !{mem} =
   Task.timeout(async { let _ = println("body"); 42 }, Duration.from_millis(10))
 fn mapping(value: Future<i64>, mapper: fn(i64) -> i64) -> Future<i64> !{mem} =
   Task.future.map(value, mapper)
-fn prepare() -> Future<i64> !{mem} = mapping(async { 42 }, |v| { let _ = println("mapper"); v })
+fn prepare() -> Future<i64> !{mem} = mapping(async { 42 }, v => { let _ = println("mapper"); v })
 "#;
     let accepted = infer(&format!(
         "{definitions}\nfn wait() -> () !{{mem, scheduler, io.timer}} = await sleep()\n\
@@ -201,7 +201,7 @@ fn prepare() -> Future<i64> !{mem} = mapping(async { 42 }, |v| { let _ = println
 fn mapping_keeps_effects_of_futures_returned_by_mapper() {
     let source = r#"
 use std.concurrency.task as Task
-fn make() -> Future<Future<i64>> !{mem} = Task.future.map(async { 42 }, |_| async { let _ = println("inner"); 42 })
+fn make() -> Future<Future<i64>> !{mem} = Task.future.map(async { 42 }, _ => async { let _ = println("inner"); 42 })
 fn outer_only() -> Future<i64> !{mem, scheduler} = await make()
 fn full() -> i64 !{mem, scheduler, io} = await outer_only()
 "#;
@@ -221,7 +221,7 @@ fn mapping(value: Future<Future<i64>>, mapper: fn(Future<i64>) -> i64) -> Future
   Task.future.map(value, mapper)
 fn extract(value: Future<i64>) -> i64 = await value
 "#;
-    for mapper in ["extract", "|value| await value"] {
+    for mapper in ["extract", "value => await value"] {
         let accepted = infer(&format!(
             "{definitions}\nfn main() -> i64 !{{io, scheduler, mem}} = await mapping(input(), {mapper})"
         ));
@@ -396,7 +396,7 @@ pub fn mapping(value: Future<i64>, mapper: fn(i64) -> i64) -> Future<i64> !{mem}
     };
     let input = r#"
 use package(FutureLib).sample.provider as Provider
-fn mapped() -> Future<i64> !{mem} = Provider.mapping(async { 42 }, |v| { let _ = println("mapper"); v })
+fn mapped() -> Future<i64> !{mem} = Provider.mapping(async { 42 }, v => { let _ = println("mapper"); v })
 fn main() -> Result<i64, AsyncError> !{scheduler, mem} = join (Provider.schedule(Provider.forward(Provider.extract(Provider.nest()))))
 fn run() -> i64 !{scheduler, mem} = await mapped()
 "#;

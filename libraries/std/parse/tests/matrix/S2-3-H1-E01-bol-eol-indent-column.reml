@@ -10,9 +10,9 @@ let parser =
     |> then_with(Lex.Parse.line_ending())
     |> then_with(Lex.Parse.indent_eq(1))
     |> then_with(Lex.Parse.indent_gt(0))
-    |> then_with(Lex.column() |> map_with(|_| ()))
+    |> then_with(Lex.column() |> map_with(_ => ()))
     |> then_with(Lex.string("tail"))
-    |> map_with(|_| ())
+    |> map_with(_ => ())
     |> rule_with("root")
 
 fn main() -> string {

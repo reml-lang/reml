@@ -8,7 +8,7 @@ fn diagnostic_to_lsp(diag: Diagnostic) -> LspDiagnostic {
     severity: severity_to_lsp(diag.severity),
     code: diag.code,
     message: diag.message,
-    related_information: diag.secondary.map(|span| span_to_related_info(span)),
+    related_information: diag.secondary.map(span => span_to_related_info(span)),
     data: diag.audit.metadata.to_json(),
   }
 }

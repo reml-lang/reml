@@ -29,7 +29,7 @@ fn update(m: Model, msg: Msg) -> Model =
 fn row(note: Note) -> View<Msg> {
   let id = note.id
   Row([
-    TextField(note.text, key: id * 2, on_change: |text| Msg.Edit(id, text), grow: 1),
+    TextField(note.text, key: id * 2, on_change: text => Msg.Edit(id, text), grow: 1),
     Button("削除", on_press: .Remove(id), key: id * 2 + 1, width: 72),
   ], gap: 6)
 }

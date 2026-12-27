@@ -16,7 +16,7 @@ fn report(flag: bool) {
 }
 
 fn main() -> int {
-  let clamp = |value| {
+  let clamp = value => {
     if value > 9 { return 9 }
     value
   }

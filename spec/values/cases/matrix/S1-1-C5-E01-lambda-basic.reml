@@ -3,6 +3,6 @@ module Spec.Matrix.S1_1.C5.LambdaBasic
 use std.errors
 
 fn main() -> int {
-  let add = |a, b| a + b
+  let add = (a, b) => a + b
   add(1, 2)
 }

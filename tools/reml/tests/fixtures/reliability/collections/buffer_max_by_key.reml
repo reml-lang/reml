@@ -24,7 +24,7 @@ fn main() -> int {
   let wide: u64[*] = [1, 18446744073709551615, *]
   let highest = Buffer.max_by_key(values, fitness)
   let missing = Buffer.max_by_key(empty, unexpected)
-  let unsigned = Buffer.max_by_key(wide, |value| value)
+  let unsigned = Buffer.max_by_key(wide, value => value)
   match (highest, missing, unsigned) with
   | (Some(selected), None, Some(maximum)) -> {
     let _ = printf("{:016b} {:03b} {:06o} {:08x} {:06X} {}\n", 5, 9, 9, 31, 31, maximum)

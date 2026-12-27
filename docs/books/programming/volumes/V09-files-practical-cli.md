@@ -219,8 +219,8 @@ fn stays_in_root(raw: string, root: PathBuf) -> bool {
 fn main() -> int {
   Result.match(
     Path.path("/workspace"),
-    |root| if stays_in_root("logs/output.txt", root) && !stays_in_root("../escape.txt", root) then 0 else 1,
-    |_error| 2,
+    root => if stays_in_root("logs/output.txt", root) && !stays_in_root("../escape.txt", root) then 0 else 1,
+    _error => 2,
   )
 }
 ```
@@ -496,8 +496,8 @@ use std.path as Path
 use std.system.env as Env
 
 fn copy_file(source: Path, destination: Path) -> Result<u64, IoError> !{io, io_blocking} {
-  IO.with_reader(source, |reader| {
-    IO.with_writer(destination, |writer| {
+  IO.with_reader(source, reader => {
+    IO.with_writer(destination, writer => {
       IO.stream.copy(reader, writer)
     })
   })

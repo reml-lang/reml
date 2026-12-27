@@ -4,14 +4,14 @@ use std.collections.iter as Iter
 
 fn map_filter(xs: Iter<int>) -> Iter<int> {
   xs
-    |> Iter.map(|x| x + 1)
-    |> Iter.filter(|x| x > 0)
+    |> Iter.map(x => x + 1)
+    |> Iter.filter(x => x > 0)
     |> Iter.drop(1)
     |> Iter.take(2)
 }
 
 fn flatten(xss: Iter<Iter<int>>) -> Iter<int> {
-  Iter.flat_map(xss, |inner| inner)
+  Iter.flat_map(xss, inner => inner)
 }
 
 fn zip_pairs(xs: Iter<int>, ys: Iter<int>) -> Iter<(int, int)> {

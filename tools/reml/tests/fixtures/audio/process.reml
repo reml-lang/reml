@@ -43,7 +43,7 @@ fn main() -> int {
   match Dsp.process_file("five.wav", "out-4.wav", bad, 4, channels: 1) with
   | Err(.InvalidBlock(4)) -> ()
   | _ -> return 7
-  let down = Dsp.processor(1.0) <| |level, block| {
+  let down = Dsp.processor(1.0) <| (level, block) => {
     let result = Dsp.gain(block, level)
     { state: level * 0.5, samples: result.samples }
   }

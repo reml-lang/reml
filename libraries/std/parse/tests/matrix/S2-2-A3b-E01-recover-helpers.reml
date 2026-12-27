@@ -12,7 +12,7 @@ fn stmt() -> Parser<()> {
   sym("let")
     .skip_l(sym("x"))
     .skip_l(sym(";"))
-    .map(|_| ())
+    .map(_ => ())
 }
 
 fn sync() -> Parser<()> {
@@ -25,7 +25,7 @@ let recover_missing_stmt = Parse.recover_missing(stmt(), sync(), ";", ())
 let recover_panic_stmt = Parse.panic_until(stmt(), sync(), ())
 
 let block =
-  Parse.between(sym("{"), Parse.many(stmt()).map(|_| ()), sym("}"))
+  Parse.between(sym("{"), Parse.many(stmt()).map(_ => ()), sym("}"))
 
 let recover_block = Parse.panic_block(block, sym("{"), sym("}"), ())
 

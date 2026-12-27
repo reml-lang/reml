@@ -32,5 +32,5 @@ fn main() -> int {
   | Err(e) -> { let _ = println(e.message); 3 }
   | Ok(node) -> Game.run("glTF のモデル", (960, 600), { node, angle: 0.0 },
       [Game.bind(Action.Turn, [Game.Source.Space])], update,
-      draw: |canvas, m| Space.draw(canvas, view(m)))
+      draw: (canvas, m) => Space.draw(canvas, view(m)))
 }

@@ -28,5 +28,5 @@ fn main() -> Result<File, IoError> {
   let file = { fd: 3 }
   let scoped = guard(file, close)
   let inner = into_inner(scoped)
-  with_reader(inner, |reader| Ok(reader))
+  with_reader(inner, reader => Ok(reader))
 }

@@ -16,9 +16,9 @@ fn main() -> int {
   let zero_config = Parse.run_config.with_recovery(base, collect_zero)
   let fail_fast_config = Parse.run_config.with_recovery(base, fail_fast)
 
-  let sync = Parse.map(Parse.string(";"), |_| ())
-  let open = Parse.map(Parse.string("("), |_| ())
-  let close = Parse.map(Parse.string(")"), |_| ())
+  let sync = Parse.map(Parse.string(";"), _ => ())
+  let open = Parse.map(Parse.string("("), _ => ())
+  let close = Parse.map(Parse.string(")"), _ => ())
 
   let inserted = match Parse.run_partial(
     Parse.recover_with_insert(Parse.string("ok"), sync, ")", "inserted"),

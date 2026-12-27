@@ -5,8 +5,8 @@ use std.parse as Parse
 let sc = Parse.whitespace() |> Parse.skip_many
 
 fn sym(text: string) -> Parser<()> = Parse.symbol(sc, text)
-fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(|pair| pair.0)
-fn number() -> Parser<string> = Parse.token(Parse.int10(), sc).map(|pair| pair.0)
+fn ident() -> Parser<string> = Parse.token(Parse.identifier(), sc).map(pair => pair.0)
+fn number() -> Parser<string> = Parse.token(Parse.int10(), sc).map(pair => pair.0)
 
 let assignment: Parser<string> =
   Parse.rule(

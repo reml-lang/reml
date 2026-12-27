@@ -14,9 +14,9 @@ fn area(s: Shape) -> float =
   match s with
   | Dot(v) -> v.x
   | Seg { a, b } -> a.x + b.y
-  | Many(vs) -> vs |> List.fold(0.0, |s, v| s + v.x)
+  | Many(vs) -> vs |> List.fold(0.0, (s, v) => s + v.x)
 fn apply(f: V -> V, v: V) -> V = f(f(v))
-fn compose(k: float) -> (V -> V) = |v| v * k
+fn compose(k: float) -> (V -> V) = v => v * k
 fn early(v: V) -> Option<V> { if v.x < 0.0 { return None }
   Some(-v) }
 fn main() -> int {
@@ -24,7 +24,7 @@ fn main() -> int {
   let _ = println("{v.say()} {show(-v)} {show(origin)} {show(table()[1])} {show(unit)}")
   let _ = println("{area(Dot(v))} {area(Seg { a: v, b: origin })} {area(Many([v, origin]))}")
   let _ = println(show(apply(compose(2.0), v)))
-  let _ = println(show(apply(|q| q.{ x: q.x + origin.x }, v)))
+  let _ = println(show(apply(q => q.{ x: q.x + origin.x }, v)))
   match early(v) with | Some(w) -> { let _ = println(show(w)) } | .None -> ()
   match early(-v) with | Some(w) -> { let _ = println(show(w)) } | .None -> { let _ = println("none") }
   let _ = println("{v == V { x: 3, y: 4 }} {V { x: 0.0 / 0.0, y: 0 } == V { x: 0.0 / 0.0, y: 0 }}")

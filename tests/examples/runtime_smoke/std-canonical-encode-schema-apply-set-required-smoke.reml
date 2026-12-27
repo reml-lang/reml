@@ -3,7 +3,7 @@ module Runtime.Smoke.StdCanonicalEncodeSchemaApplySetRequired
 use std.encode.schema as Schema
 
 fn build_schema() -> Schema<Json> =
-  Schema.schema("AuditEnvelope#field=trace_id:int:required", |_builder| ())
+  Schema.schema("AuditEnvelope#field=trace_id:int:required", _builder => ())
 
 fn set_required_patch() -> Patch<Json> =
   Schema.set_required("trace_id", false)

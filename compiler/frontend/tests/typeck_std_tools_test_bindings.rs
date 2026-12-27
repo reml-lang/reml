@@ -116,7 +116,7 @@ fn main() -> string {
     max_cases: 4,
     max_bytes: 8,
   }
-  let outcome = Test.fuzz_bytes(config, |_| Ok(()))
+  let outcome = Test.fuzz_bytes(config, _ => Ok(()))
   match outcome with
     | Ok(_) -> "fuzz:ok"
     | Err(_) -> "fuzz:error"

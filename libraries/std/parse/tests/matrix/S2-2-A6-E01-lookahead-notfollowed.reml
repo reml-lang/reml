@@ -18,7 +18,7 @@ let parser =
         Parse.then_(Parse.lookahead(kw_if), kw_if),
         Parse.not_followed_by(sym("x"))
       ),
-      |_| ()
+      _ => ()
     ),
     Parse.eof()
   )

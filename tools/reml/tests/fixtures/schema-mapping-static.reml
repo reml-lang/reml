@@ -41,8 +41,8 @@ fn prepare(source: Schema<User>, target: Schema<Id>) -> Result<ValidatedMapping<
 }
 
 fn main() -> int {
-  let source: Schema<User> = Schema.schema("User#field=user_id:string", |_builder| ())
-  let target: Schema<Id> = Schema.schema("Id#field=id:int", |_builder| ())
+  let source: Schema<User> = Schema.schema("User#field=user_id:string", _builder => ())
+  let target: Schema<Id> = Schema.schema("Id#field=id:int", _builder => ())
   match prepare(source, target) with
     | Ok(plan) ->
         match Schema.apply_mapping(plan, { user_id: "42" }) with

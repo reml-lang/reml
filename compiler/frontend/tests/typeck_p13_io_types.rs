@@ -575,34 +575,34 @@ fn open_other(reader: Reader) -> Result<Reader, IoError> !{io, io_blocking} {
   std.io.reader_open("other.txt")
 }
 fn owned(path: Path) -> Result<Reader, IoError> !{io, io_blocking} {
-  std.io.with_reader(path, |reader| open_other(reader))
+  std.io.with_reader(path, reader => open_other(reader))
 }
 fn immediate(path: Path) -> Result<int, IoError> !{io, io_blocking} {
-  std.io.with_reader(path, |reader| {
-    let local = || { let _ = reader; 42 }
+  std.io.with_reader(path, reader => {
+    let local = () => { let _ = reader; 42 }
     Ok(local())
   })
 }
 fn read_inside(path: Path) -> Result<bytes, IoError> !{io, io_blocking, write} {
-  std.io.with_reader(path, |reader| reader.read_exact(0))
+  std.io.with_reader(path, reader => reader.read_exact(0))
 }
 fn buffer_inside(path: Path) -> Result<Option<string>, IoError> !{io, io_blocking, write, panic, read} {
-  std.io.with_reader(path, |reader| {
-    let buffer = try Errors.map_error(std.io.buffered(reader, 256), |failure| failure.cause)
+  std.io.with_reader(path, reader => {
+    let buffer = try Errors.map_error(std.io.buffered(reader, 256), failure => failure.cause)
     std.io.read_line(buffer)
   })
 }
 fn escaped(path: Path) -> Result<Reader, IoError> !{io, io_blocking} {
-  std.io.with_reader(path, |reader| Ok(same(reader)))
+  std.io.with_reader(path, reader => Ok(same(reader)))
 }
 fn captured(path: Path) -> Result<fn() -> Reader, IoError> !{io, io_blocking} {
-  std.io.with_reader(path, |reader| Ok(|| { reader }))
+  std.io.with_reader(path, reader => Ok(() => { reader }))
 }
 fn buffered_escape(path: Path) -> Result<BufferedReader<Reader>, IoError> !{io, io_blocking, write} {
-  std.io.with_reader(path, |reader| Errors.map_error(std.io.buffered(reader, 256), |failure| failure.cause))
+  std.io.with_reader(path, reader => Errors.map_error(std.io.buffered(reader, 256), failure => failure.cause))
 }
 fn failed_buffer_escape(path: Path) -> Result<Option<Reader>, IoError> !{io, io_blocking, write} {
-  std.io.with_reader(path, |reader| {
+  std.io.with_reader(path, reader => {
     match std.io.buffered(reader, -1) with
     | Err(failure) -> Ok(Some(failure.reader))
     | Ok(_) -> Ok(None)
@@ -623,7 +623,7 @@ fn scoped_lines_keeps_the_iterator_in_scope_but_can_return_a_line() {
     let report = check(
         r#"
 fn first_line(path: Path) -> Result<string, IoError> {
-  std.io.with_lines(path) <| |lines| {
+  std.io.with_lines(path) <| lines => {
     for item in lines {
       return Ok(try item)
     }
@@ -631,10 +631,10 @@ fn first_line(path: Path) -> Result<string, IoError> {
   }
 }
 fn escaped(path: Path) -> Result<Iter<Result<string, IoError>>, IoError> {
-  std.io.with_lines(path) <| |lines| { Ok(lines) }
+  std.io.with_lines(path) <| lines => { Ok(lines) }
 }
 fn captured(path: Path) -> Result<fn() -> Iter<Result<string, IoError>>, IoError> {
-  std.io.with_lines(path) <| |lines| { Ok(|| { lines }) }
+  std.io.with_lines(path) <| lines => { Ok(() => { lines }) }
 }
 "#,
     );

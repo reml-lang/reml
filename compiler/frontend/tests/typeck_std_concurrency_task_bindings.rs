@@ -114,11 +114,11 @@ fn spawn_flow() -> Result<(), AsyncError> {
       cancel_on_timeout: true,
       origin: Some("typeck.std.concurrency.task"),
     },
-    |scope| {
+    scope => {
       let future: Future<int> =
         Task.future.map(
           Task.sleep_async(Duration.from_millis(1)),
-          |_| 1
+          _ => 1
         )
       let _: Task<int> = Task.task_scope.spawn(scope, future)
       let _: Result<(), AsyncError> = Task.task_scope.join_all(scope)
@@ -150,7 +150,7 @@ use std.time.duration as Duration
 
 fn spawn_join_flow() -> Result<int, AsyncError> {
   let future: Future<int> =
-    Task.future.map(Task.sleep_async(Duration.from_millis(1)), |_| 42)
+    Task.future.map(Task.sleep_async(Duration.from_millis(1)), _ => 42)
   let task: Task<int> = Task.spawn(future)
   Task.join_task(task)
 }
@@ -198,7 +198,7 @@ use std.concurrency.task as Task
 use std.time.duration as Duration
 
 fn operations(scope: TaskScope, future: Future<int>) {
-  let _: Future<string> = Task.future.map(future, |value| "ok")
+  let _: Future<string> = Task.future.map(future, value => "ok")
   let _: Result<RestartStrategy, AsyncError> = Task.restart_strategy.permanent(3, Duration.from_millis(10))
   let _: Task<int> = Task.task_scope.spawn(scope, future)
   let _: Result<(), AsyncError> = Task.task_scope.join_all(scope)
