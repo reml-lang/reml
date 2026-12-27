@@ -766,7 +766,14 @@ pub(super) fn emit_checked_blocks(
     ssa.record_panic_checkpoint = true;
     let mut result = emit_value_expr(expr.id, expr_map, ssa);
     ssa.record_panic_checkpoint = false;
-    let checkpoint = ssa.panic_checkpoint.take();
+    let mut checkpoint = ssa.panic_checkpoint.take();
+    abandonment::hold_across_calls(
+        expr,
+        &mut result.instrs,
+        checkpoint.as_mut(),
+        expr_map,
+        ssa,
+    );
     let diverges = expr.ty == "Never";
     let success = |label, instrs| {
         if diverges {

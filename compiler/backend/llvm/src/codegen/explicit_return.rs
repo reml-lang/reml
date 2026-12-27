@@ -15,6 +15,8 @@ pub(super) struct Scope {
     pub(super) io_owner_defers: Vec<(String, String)>,
     pub(super) handler_cells: Vec<handler_cells::Owner>,
     pub(super) abandon_defers: Vec<String>,
+    /// `temporaries` のうち、放棄に備えて登録したものの記録。
+    pub(super) temporary_defers: Vec<String>,
     pub(super) storage_loan_defers: HashMap<String, (String, String)>,
     pub(super) temporaries: Vec<(MirExprId, String)>,
     pub(super) borrowed_bindings: bool,
@@ -182,6 +184,21 @@ pub(super) fn lower_operands(
     let mut blocks = Vec::new();
     let mut llvm_blocks = Vec::new();
     let mut operands = HashMap::new();
+    let registered = ssa
+        .return_scopes
+        .last()
+        .expect("有効なスコープ")
+        .temporary_defers
+        .len();
+    // 後の引数が中断しうるときだけ、評価済みの一時値を放棄に備えて登録する。
+    let last_suspending = ssa
+        .releases_when_abandoned
+        .then(|| {
+            inputs
+                .iter()
+                .rposition(|id| abandonment::may_suspend(*id, expr_map, ssa))
+        })
+        .flatten();
     for (index, id) in inputs.into_iter().enumerate() {
         let following = format!("{step}.expr{}.operand{index}", expr.id);
         let (child, llvm_child, operand, terminated) =
@@ -189,11 +206,9 @@ pub(super) fn lower_operands(
         blocks.extend(child);
         llvm_blocks.extend(llvm_child);
         if terminated {
-            ssa.return_scopes
-                .last_mut()
-                .expect("有効なスコープ")
-                .temporaries
-                .truncate(mark);
+            let scope = ssa.return_scopes.last_mut().expect("有効なスコープ");
+            scope.temporaries.truncate(mark);
+            scope.temporary_defers.truncate(registered);
             return Some((blocks, llvm_blocks, None, true));
         }
         let (operand, ty) = recover_missing_body_operand(operand, ssa);
@@ -202,8 +217,51 @@ pub(super) fn lower_operands(
             .expect("有効なスコープ")
             .temporaries
             .push((id, operand.clone()));
+        if last_suspending.is_some_and(|last| index < last) {
+            let instrs = abandonment::register_temporary(id, &operand, expr_map, ssa);
+            if !instrs.is_empty() {
+                let next = format!("{following}.held");
+                blocks.push(BasicBlock {
+                    label: following.clone(),
+                    instrs: vec![format!("hold operand#{id}")],
+                    terminator: format!("br {next}"),
+                });
+                llvm_blocks.push(LlvmBlock {
+                    label: following,
+                    instrs,
+                    terminator: LlvmTerminator::Br {
+                        target: next.clone(),
+                    },
+                });
+                operands.insert(id, (ty, operand));
+                step = next;
+                continue;
+            }
+        }
         operands.insert(id, (ty, operand));
         step = following;
+    }
+    let held = ssa
+        .return_scopes
+        .last_mut()
+        .expect("有効なスコープ")
+        .temporary_defers
+        .split_off(registered);
+    if !held.is_empty() {
+        let next = format!("{step}.evaluated");
+        blocks.push(BasicBlock {
+            label: step.clone(),
+            instrs: vec![format!("release holds of expr#{}", expr.id)],
+            terminator: format!("br {next}"),
+        });
+        llvm_blocks.push(LlvmBlock {
+            label: step,
+            instrs: abandonment::unregister(&held, ssa),
+            terminator: LlvmTerminator::Br {
+                target: next.clone(),
+            },
+        });
+        step = next;
     }
     ssa.return_scopes
         .last_mut()
@@ -235,7 +293,8 @@ pub(super) fn lower_operands(
         llvm_blocks.extend(code);
         return Some((blocks, llvm_blocks, result, terminated));
     }
-    let value = emit_value_expr(expr.id, expr_map, ssa);
+    let mut value = emit_value_expr(expr.id, expr_map, ssa);
+    abandonment::hold_across_calls(expr, &mut value.instrs, None, expr_map, ssa);
     ssa.evaluated_operands = outer;
     if expr.ty == "Never" {
         let terminal = LlvmBlock {
@@ -329,6 +388,8 @@ pub(super) fn is_scoped_exit(expr: &MirExpr, ssa: &LlvmBuilder) -> bool {
                 MirExprKind::Panic { .. } | MirExprKind::Call { .. } => true,
                 MirExprKind::Identifier { summary } => extract_local_name_from_summary(summary)
                     .is_some_and(|name| ssa.resolve_module_binding(&name).is_some()),
+                // 途中の一時値を登録できるよう、中断する前にブロックを分ける。
+                MirExprKind::PerformCall { .. } if ssa.releases_when_abandoned => true,
                 _ => panic_flow::primitive_can_panic(expr),
             }
 }
@@ -370,7 +431,7 @@ pub(super) fn requires_scope_blocks(
     }) || (ssa.has_effect_scope && contains_effect_scope(root, expr_map))
 }
 
-fn contains(
+pub(super) fn contains(
     root: MirExprId,
     expr_map: &HashMap<MirExprId, &MirExpr>,
     predicate: impl Fn(&MirExpr) -> bool,
@@ -635,6 +696,7 @@ pub(super) fn scope_releases(
     } else {
         emit_current_scope_managed_releases(escaped, ssa)
     };
+    releases.extend(abandonment::unregister(&scope.temporary_defers, ssa));
     for (id, operand) in scope.temporaries.into_iter().rev() {
         releases.extend(release_borrowed_call_temporary(id, &operand, expr_map, ssa));
     }
@@ -681,6 +743,7 @@ pub(super) fn can_elide_tail_panic_check(
             || !scope.io_owner_defers.is_empty()
             || !scope.handler_cells.is_empty()
             || !scope.abandon_defers.is_empty()
+            || !scope.temporary_defers.is_empty()
             || !scope.storage_loan_defers.is_empty()
         {
             return false;

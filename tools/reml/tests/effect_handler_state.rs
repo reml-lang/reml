@@ -175,7 +175,7 @@ fn main() -> int = {
     }
 }
 
-/// 再開した計算と放棄した計算のどちらでも、受け渡した値と局所変数が残らない。
+/// 再開した計算と放棄した計算のどちらでも、受け渡した値、局所変数、一時値が残らない。
 #[cfg(target_os = "macos")]
 #[test]
 fn handlers_release_transferred_and_abandoned_values_on_aot() {
@@ -225,7 +225,7 @@ fn handlers_transfer_values_on_mir_and_aot() {
         assert_eq!(result.status.code(), Some(0), "{engine}: {result:?}");
         assert_eq!(
             String::from_utf8_lossy(&result.stdout),
-            "11360\n",
+            "25695\n",
             "{engine}: {result:?}"
         );
     }

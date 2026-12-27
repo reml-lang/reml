@@ -5457,7 +5457,10 @@ fn build_lambda_function(
     shared: &LlvmSharedContext,
 ) -> LlvmFunction {
     let mut ssa = LlvmBuilder::new(shared, function_name);
-    ssa.handler_shared_names = Rc::new(handler_cells::shared_names(expr_map, shared.handlers_capture_write_borrow));
+    ssa.handler_shared_names = Rc::new(handler_cells::shared_names(
+        expr_map,
+        shared.handlers_capture_write_borrow,
+    ));
     ssa.releases_when_abandoned = ssa.suspending_functions.contains(function_name);
     ssa.invocation_layout_parameters = ssa.callable_layout_types(expr_id).to_vec();
     let mut stub_params = vec![
@@ -5855,7 +5858,9 @@ fn bind_handler_payload_params(
                 _ => source_ty
                     .as_deref()
                     .and_then(|ty| inline_aggregate::from_type_token(ty, &ssa.type_mapping))
-                    .map_or(payload_value.clone(), |aggregate| aggregate.unbox_value(payload_value, ssa)),
+                    .map_or(payload_value.clone(), |aggregate| {
+                        aggregate.unbox_value(payload_value, ssa)
+                    }),
             };
         }
         instrs.extend(payload_value.instrs.clone());
@@ -5915,7 +5920,9 @@ fn bind_handler_payload_params(
                 _ => source_ty
                     .as_deref()
                     .and_then(|ty| inline_aggregate::from_type_token(ty, &ssa.type_mapping))
-                    .map_or(elem_value.clone(), |aggregate| aggregate.unbox_value(elem_value, ssa)),
+                    .map_or(elem_value.clone(), |aggregate| {
+                        aggregate.unbox_value(elem_value, ssa)
+                    }),
             };
         }
         instrs.extend(elem_value.instrs.clone());
@@ -6841,7 +6848,10 @@ fn build_effect_handle_target_function(
                     "declare {pointer} {INTRINSIC_HANDLER_RETURN_OWNED}({pointer}, {pointer}, {pointer})"
                 ));
                 let handler = (pointer.clone(), return_symbol.to_string());
-                (INTRINSIC_HANDLER_RETURN_OWNED, vec![handler, (pointer.clone(), output), env])
+                (
+                    INTRINSIC_HANDLER_RETURN_OWNED,
+                    vec![handler, (pointer.clone(), output), env],
+                )
             } else {
                 let resume = (pointer.clone(), "null".to_string());
                 (return_symbol, vec![resume, (pointer.clone(), output), env])
@@ -7638,11 +7648,7 @@ fn build_c_main_wrapper(
 }
 
 /// 標準出力へ書けなかった場合は、成功の終了コードを 1 にする。Wasm は WASI アダプターが扱う。
-fn stdio_exit_status(
-    status: String,
-    ssa: &mut LlvmBuilder,
-    instrs: &mut Vec<LlvmInstr>,
-) -> String {
+fn stdio_exit_status(status: String, ssa: &mut LlvmBuilder, instrs: &mut Vec<LlvmInstr>) -> String {
     if ssa.is_wasm {
         return status;
     }
@@ -9706,7 +9712,10 @@ fn lower_entry_expr_to_blocks(
     }
     let mut ssa = LlvmBuilder::new(shared, function_name);
     ssa.enable_raw_owner_slots(&expr_map);
-    ssa.handler_shared_names = Rc::new(handler_cells::shared_names(&expr_map, shared.handlers_capture_write_borrow));
+    ssa.handler_shared_names = Rc::new(handler_cells::shared_names(
+        &expr_map,
+        shared.handlers_capture_write_borrow,
+    ));
     ssa.releases_when_abandoned = ssa.suspending_functions.contains(function_name);
     ssa.set_rec_binding_name(module_binding_name_from_function(function_name));
     let param_tokens = ssa
@@ -13058,6 +13067,16 @@ fn lower_match_to_operand_blocks(
         ty: target_ty,
         instrs: mut target_instrs,
     } = target_value;
+    // 腕の実行中に放棄されうるときは、対象の値も後始末へ登録する。
+    let target_hold = abandonment::hold_match_target(
+        *target,
+        arms,
+        &target_operand,
+        owns_target,
+        expr_map,
+        ssa,
+        &mut target_instrs,
+    );
     let match_result_type = normalize_llvm_type_name(&expr.ty, ssa);
     let entry_target = format!("match{match_id}.arm0.pat");
     let result_ptr = ssa.new_tmp("match_result_addr");
@@ -13088,6 +13107,7 @@ fn lower_match_to_operand_blocks(
         } else if ssa.return_abi.is_some() {
             scope.temporaries.push((*target, target_operand.clone()));
         }
+        scope.temporary_defers.extend(target_hold.clone());
         let next_arm = if index + 1 == arms.len() {
             miss_label.clone()
         } else {
@@ -13181,6 +13201,14 @@ fn lower_match_to_operand_blocks(
         });
         let mut llvm_bind_instrs = vec![LlvmInstr::Comment(format!("bind pattern arm{index}"))];
         llvm_bind_instrs.extend(bind_instrs);
+        let arm_holds = if abandonment::arm_may_suspend(arm, expr_map, ssa) {
+            let mut releases = release_match_bindings(None, ssa);
+            releases.extend(choices.release_temporaries(ssa));
+            abandonment::hold_released(releases, ssa, &mut llvm_bind_instrs)
+        } else {
+            Vec::new()
+        };
+        let arm_start = llvm_blocks.len() + 1;
         llvm_blocks.push(LlvmBlock {
             label: bind_label.clone(),
             instrs: llvm_bind_instrs,
@@ -13196,6 +13224,16 @@ fn lower_match_to_operand_blocks(
                 let block = LlvmBlock {
                     label: format!("{label}.release_bindings"),
                     instrs: release_match_bindings(None, ssa),
+                    terminator: LlvmTerminator::Br { target: guard_miss },
+                };
+                guard_miss = block.label.clone();
+                blocks.push(llvm_block_to_basic_block(&block));
+                llvm_blocks.push(block);
+            }
+            if !arm_holds.is_empty() {
+                let block = LlvmBlock {
+                    label: format!("{label}.release_holds"),
+                    instrs: abandonment::unregister(&arm_holds, ssa),
                     terminator: LlvmTerminator::Br { target: guard_miss },
                 };
                 guard_miss = block.label.clone();
@@ -13238,13 +13276,16 @@ fn lower_match_to_operand_blocks(
         }
 
         if let Some(commit_label) = commit_label {
-            ssa.return_scopes
-                .last_mut()
-                .expect("有効なスコープ")
-                .owned_match_target = None;
+            let scope = ssa.return_scopes.last_mut().expect("有効なスコープ");
+            scope.owned_match_target = None;
+            scope
+                .temporary_defers
+                .retain(|record| Some(record) != target_hold.as_ref());
+            let mut instrs = abandonment::unregister(target_hold.as_slice(), ssa);
+            instrs.push(release_inline_arc(target_operand.clone(), ssa));
             let commit = LlvmBlock {
                 label: commit_label,
-                instrs: vec![release_inline_arc(target_operand.clone(), ssa)],
+                instrs,
                 terminator: LlvmTerminator::Br {
                     target: selected_label,
                 },
@@ -13427,6 +13468,15 @@ fn lower_match_to_operand_blocks(
             }
         }
         choices.release_at_arm_exits(&mut llvm_blocks[arm_body_start..], &end_label, ssa);
+        if !arm_holds.is_empty() {
+            for block in &mut llvm_blocks[arm_start..] {
+                if block.terminator.branches_to(&end_label) {
+                    block
+                        .instrs
+                        .splice(0..0, abandonment::unregister(&arm_holds, ssa));
+                }
+            }
+        }
         ssa.pop_scope();
     }
     if in_loop {
@@ -13457,7 +13507,11 @@ fn lower_match_to_operand_blocks(
         terminator: format!("br {next_label}"),
     });
     let result_value = ssa.new_tmp("match_result");
-    let mut end_instrs = Vec::new();
+    let mut end_instrs = if owns_target {
+        Vec::new()
+    } else {
+        abandonment::unregister(target_hold.as_slice(), ssa)
+    };
     let target_is_owned_temporary = expr_map.get(target).is_some_and(|target_expr| {
         matches!(
             target_expr.kind,
@@ -14444,19 +14498,18 @@ fn lower_stmt_to_blocks(
                 lower_expr_to_operand_blocks(label, *expr, expr_map, ssa, next_label, defer_lifo);
             if !terminated {
                 if let (Some((operand, _)), Some(block)) = (operand, llvm_blocks.last_mut()) {
-                    let borrowed_module_binding =
-                        (ssa.current_function_name() == "__reml_module_init"
-                            && expr_map.get(expr).is_some_and(|value| {
-                                matches!(value.kind, MirExprKind::Call { .. })
-                            }))
-                            || expr_map.get(expr).is_some_and(|value| match &value.kind {
-                                MirExprKind::Identifier { summary } => {
-                                    extract_local_name_from_summary(summary).is_some_and(|name| {
-                                        ssa.resolve_module_binding(&name).is_some()
-                                    })
-                                }
-                                _ => reads_module_binding(*expr, expr_map),
-                            });
+                    let borrowed_module_binding = (ssa.current_function_name()
+                        == "__reml_module_init"
+                        && expr_map
+                            .get(expr)
+                            .is_some_and(|value| matches!(value.kind, MirExprKind::Call { .. })))
+                        || expr_map.get(expr).is_some_and(|value| match &value.kind {
+                            MirExprKind::Identifier { summary } => {
+                                extract_local_name_from_summary(summary)
+                                    .is_some_and(|name| ssa.resolve_module_binding(&name).is_some())
+                            }
+                            _ => reads_module_binding(*expr, expr_map),
+                        });
                     // The module binding cache owns the managed value. An identifier read borrows that value,
                     // so even an unused expression must leave the cache's owner intact.
                     if !borrowed_module_binding {
@@ -15868,30 +15921,30 @@ fn intrinsic_propagate_payload(flavor: PropagateFlavor, name: &str, ssa: &LlvmBu
 fn uses_collection_value_ptr_abi(call_name: &str) -> bool {
     adt_method::arity(call_name).is_some()
         || matches!(
-        call_name,
-        "reml_std_collections_list_singleton"
-            | "reml_std_collections_array_map_v1"
-            | "reml_std_collections_list_fold"
-            | "reml_std_collections_iter_once"
-            | "reml_std_collections_iter_unfold"
-            | "reml_std_collections_iter_try_unfold"
-            | "reml_std_collections_iter_try_fold"
-            | "reml_iter_try_fold_propagating"
-            | "reml_std_collections_list_push_front"
-            | "reml_std_collections_list_push_back"
-            | "reml_std_collections_map_insert"
-            | "reml_std_collections_map_get"
-            | "reml_std_collections_map_contains_key"
-            | "reml_std_collections_map_remove"
-            | "reml_std_collections_set_insert"
-            | "reml_std_collections_set_contains"
-            | "reml_std_collections_map_update"
-            | "reml_table_insert_checked_v2"
-            | "reml_table_remove_checked_v2"
-            | "reml_table_get_checked_v2"
-            | "reml_table_contains_key_checked_v2"
-            | "reml_table_update_checked_v2"
-    )
+            call_name,
+            "reml_std_collections_list_singleton"
+                | "reml_std_collections_array_map_v1"
+                | "reml_std_collections_list_fold"
+                | "reml_std_collections_iter_once"
+                | "reml_std_collections_iter_unfold"
+                | "reml_std_collections_iter_try_unfold"
+                | "reml_std_collections_iter_try_fold"
+                | "reml_iter_try_fold_propagating"
+                | "reml_std_collections_list_push_front"
+                | "reml_std_collections_list_push_back"
+                | "reml_std_collections_map_insert"
+                | "reml_std_collections_map_get"
+                | "reml_std_collections_map_contains_key"
+                | "reml_std_collections_map_remove"
+                | "reml_std_collections_set_insert"
+                | "reml_std_collections_set_contains"
+                | "reml_std_collections_map_update"
+                | "reml_table_insert_checked_v2"
+                | "reml_table_remove_checked_v2"
+                | "reml_table_get_checked_v2"
+                | "reml_table_contains_key_checked_v2"
+                | "reml_table_update_checked_v2"
+        )
 }
 
 /// Native ABI for returning a generic closure's value through `void*`.
@@ -17708,7 +17761,10 @@ fn has_structural_equality(ty: &str, registry: &CtorRegistry) -> bool {
         .trim();
     let base = ty.split_once('<').map_or(ty, |(base, _)| base);
     (ty.starts_with('{') && ty.ends_with('}'))
-        || matches!(base, "Tuple" | "List" | "Map" | "Set" | "Json" | "Timestamp")
+        || matches!(
+            base,
+            "Tuple" | "List" | "Map" | "Set" | "Json" | "Timestamp"
+        )
         || registry.key_records.contains_key(ty)
         || registry.sum_types.contains(base)
         || is_standard_sum_type_token(ty)
@@ -18147,8 +18203,8 @@ fn release_borrowed_call_temporary(
         || ssa.uses_generic_refcount(&expr.ty)
         || is_closure_type_token(&expr.ty);
     let is_parse_parser = ssa.is_parse_parser(&expr.ty);
-    let lifecycle = type_lifecycle(&expr.ty, ssa)
-        .filter(|lifecycle| lifecycle.is_declared_managed_pointer());
+    let lifecycle =
+        type_lifecycle(&expr.ty, ssa).filter(|lifecycle| lifecycle.is_declared_managed_pointer());
     if lifecycle.is_some_and(|entry| entry.is_declared_unique_pointer()) {
         // A unique call result passed by value transfers its sole owner to the
         // callee. Releasing it again in the caller would be a double drop.
@@ -20601,7 +20657,8 @@ fn emit_managed_value_retain(
             args: vec![(ssa.pointer_type(), operand.to_string())],
         }];
     }
-    if source_ty.is_some_and(|ty| ssa.is_parse_result(ty)) && llvm_ty == parse_result_llvm_type(ssa) {
+    if source_ty.is_some_and(|ty| ssa.is_parse_result(ty)) && llvm_ty == parse_result_llvm_type(ssa)
+    {
         return emit_parse_result_owner_call(operand, INTRINSIC_PARSE_RESULT_RETAIN, ssa);
     }
     if llvm_ty == ssa.pointer_type()
@@ -20702,7 +20759,8 @@ fn move_sync_component(
 ) -> bool {
     let ty = expr_map.get(&id).map(|expr| expr.ty.as_str());
     value.ty == ssa.pointer_type()
-        && ty.is_some_and(|ty| ssa.ctor_registry.owns_sync(ty) || ssa.ctor_registry.owns_storage(ty))
+        && ty
+            .is_some_and(|ty| ssa.ctor_registry.owns_sync(ty) || ssa.ctor_registry.owns_storage(ty))
         && !prepare_binding_ownership(id, ty, expr_map, ssa, &mut value.instrs)
 }
 
@@ -30570,9 +30628,8 @@ fn bind_pattern_value_with_source(
         value: value_operand,
     });
     if unique_binding
-        && source_reml_ty.is_some_and(|ty| {
-            ssa.ctor_registry.owns_file(ty) || ssa.ctor_registry.owns_storage(ty)
-        })
+        && source_reml_ty
+            .is_some_and(|ty| ssa.ctor_registry.owns_file(ty) || ssa.ctor_registry.owns_storage(ty))
         && binding_ty == ssa.pointer_type()
     {
         effect_defer::register_io_owner(&ptr, ssa, &mut instrs);
@@ -31219,7 +31276,9 @@ fn infer_expr_source_type(
     let expr = expr_map.get(&expr_id)?;
     match &expr.kind {
         MirExprKind::Lambda { .. } if is_closure_type_token(&expr.ty) => Some(expr.ty.clone()),
-        MirExprKind::Identifier { .. } if ssa.ctor_registry.storage_borrow_mode(&expr.ty).is_some() => {
+        MirExprKind::Identifier { .. }
+            if ssa.ctor_registry.storage_borrow_mode(&expr.ty).is_some() =>
+        {
             // 引数の評価順を保つために置く一時束縛にも借用型を伝える。
             Some(expr.ty.clone())
         }

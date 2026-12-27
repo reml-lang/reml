@@ -116,10 +116,72 @@ fn abandoned(index: int) -> int = {
     }
 }
 
+fn put(value: int) -> int = { perform Cell::put(value); value }
+
+fn found(index: int) -> Option<string> = Some("found{index}")
+
+// 引数、式の途中の値、`match` の対象を持ったまま放棄される。
+fn argument(text: string, entry: Item, value: int) -> int =
+  text.len() + entry.count + value + (perform Cell::take(()))
+
+fn passed(index: int) -> int = argument("arg{index}", item(index), put(index))
+
+fn concatenated(index: int) -> int = {
+  let text = "left{index}" + "right{(perform Cell::take(()))}"
+  text.len()
+}
+
+fn collected(index: int) -> int = {
+  let names: List<string> = ["first{index}", "second{(perform Cell::take(()))}"]
+  names.len()
+}
+
+fn called(index: int) -> int = {
+  let label = "label{index}"
+  let add = (text: string, value: int) => text.len() + label.len() + value + (perform Cell::take(()))
+  add("closure{index}", index)
+}
+
+fn matched(index: int) -> int = {
+  let size = match found(index) with
+    | .Some(text) when put(index) < 0 -> 0
+    | .Some(text) -> text.len() + put(index)
+    | .None -> 0
+  match numbers(index) with
+    | [head, ..rest] -> head + rest.len() + size + (perform Cell::take(()))
+    | _ -> size
+}
+
+// 一時値を持ったままループと関数を抜ける。
+fn jumped(index: int) -> int = {
+  var total = 0
+  for step in 0..3 {
+    total = total + argument_size("jump{index}", if step == 1 { continue } else { put(step) })
+  }
+  argument_size("leave{index}", if index % 2 == 0 { return total } else { put(index) })
+}
+
+fn argument_size(text: string, value: int) -> int = text.len() + value
+
+fn temporaries(kind: int, index: int) -> int =
+  handle (match kind with
+    | 0 -> passed(index)
+    | 1 -> concatenated(index)
+    | 2 -> collected(index)
+    | 3 -> called(index)
+    | 4 -> matched(index)
+    | _ -> jumped(index)) with
+    handler Cell {
+      operation put(value, resume) { let done: int = resume(()); done + 1 }
+      operation take(resume) { 1 }
+      return value { value }
+    }
+
 fn main() -> int = {
   var total = 0
   for index in 0..200 {
     total = total + resumed(index) + captured(index) + abandoned(index)
+    for kind in 0..6 { total = total + temporaries(kind, index) }
   }
   println("{total}")
   0
