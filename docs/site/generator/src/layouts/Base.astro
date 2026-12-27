@@ -2,7 +2,7 @@
 import { nav, sitePages } from '../lib/docs.mjs';
 import '../styles/site.css';
 
-const SITE_DESCRIPTION = 'Reml は、パーサーコンビネーターと静的保証に重点を置いたプログラミング言語です。';
+const SITE_DESCRIPTION = 'Reml は、型と効果を静的に検査する、式指向の汎用プログラミング言語です。';
 const { title, description, noindex = false, current = '/', crumbs = [] } = Astro.props;
 const trail = [{ label: 'ホーム', url: '/' }, ...crumbs];
 const site = sitePages.map((x) => ({ key: x.page.url, title: x.label, url: x.page.url }));

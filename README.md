@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md) · [Language specification](spec/README.md) · [Examples](docs/examples/README.md) · [Contribution policy](CONTRIBUTING.md)
 
-Reml is a statically typed programming language. You can combine small parsers to build your own languages and developer tools. The compiler checks types, tracks function effects, and verifies resource ownership.
+Reml is a statically typed, expression-oriented, general-purpose programming language. The compiler infers most types and checks effects, such as I/O, and resource ownership at compile time. The standard library covers files, networking, and parallel processing, and includes parsing tools for reading your own grammars.
 
 The language and its APIs are under active development. See the [current status](docs/site/status.md). The Japanese specification defines the language rules.
 

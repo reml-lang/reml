@@ -2,7 +2,7 @@
 
 [日本語](home.ja.md)
 
-Reml (Readable & Expressive Meta Language) is a statically typed programming language. You can combine small parsers to build your own languages and developer tools.
+Reml (Readable & Expressive Meta Language) is a statically typed, expression-oriented, general-purpose programming language. The compiler infers most types and checks effects, such as I/O, and resource ownership at compile time. The standard library covers files, networking, and parallel processing, and includes parsing tools for reading your own grammars.
 
 [Get started](getting-started.md) · [Read the language specification](../../spec/README.md)
 

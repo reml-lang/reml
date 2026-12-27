@@ -2,7 +2,7 @@
 
 [English](home.md)
 
-Reml（Readable & Expressive Meta Language）は、小さなパーサーを組み合わせて言語や開発ツールを作るための静的型付き言語です。
+Reml（Readable & Expressive Meta Language）は、式を中心にプログラムを組み立てる、静的型付きの汎用プログラミング言語です。型の多くは推論され、入出力などの作用やリソースの所有権もコンパイル時に検査されます。標準ライブラリには、ファイル、通信、並列処理に加え、独自の文法を読み取るための構文解析の機能があります。
 
 [はじめる](getting-started.ja.md) · [言語仕様を読む](../../spec/README.ja.md)
 
