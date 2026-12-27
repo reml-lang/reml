@@ -33,21 +33,21 @@ fn main() -> int {
   let data = match bytes.from_list([255, 254, 1, 128, 0, 0, 192, 63]) with
   | .Ok(value) -> value
   | .Err(_) -> panic("bytes")
-  let _ = println("len {data.len()} first {data[0]} last {data[7]}")
-  let _ = println("get {int_text(data.get(2))} {int_text(data.get(8))} {int_text(data.get(-1))}")
-  let _ = println("sum {sum(data)}")
-  let _ = println("i8 {int_text(binary.read_i8(data, 1))} {int_text(binary.read_i8(data, 8))}")
-  let _ = println("u16 {int_text(binary.read_u16(data, 0, little))} {int_text(binary.read_u16(data, 0, big))}")
-  let _ = println("i16 {int_text(binary.read_i16(data, 0, little))} {int_text(binary.read_i16(data, 7, little))}")
-  let _ = println("u32 {int_text(binary.read_u32(data, 0, little))} {int_text(binary.read_u32(data, 5, little))}")
-  let _ = println("i32 {int_text(binary.read_i32(data, 0, little))} {int_text(binary.read_i32(data, 0, big))}")
-  let _ = println("u64 {uint_text(binary.read_u64(data, 0, big))} {uint_text(binary.read_u64(data, 1, big))}")
-  let _ = println("i64 {int_text(binary.read_i64(data, 0, big))}")
-  let _ = println("f32 {float_text(binary.read_f32(data, 4, little))} {float_text(binary.read_f32(data, 5, little))}")
-  let _ = println("f64 {float_text(binary.read_f64(data, 0, little))} {float_text(binary.read_f64(data, -1, little))}")
+  println("len {data.len()} first {data[0]} last {data[7]}")
+  println("get {int_text(data.get(2))} {int_text(data.get(8))} {int_text(data.get(-1))}")
+  println("sum {sum(data)}")
+  println("i8 {int_text(binary.read_i8(data, 1))} {int_text(binary.read_i8(data, 8))}")
+  println("u16 {int_text(binary.read_u16(data, 0, little))} {int_text(binary.read_u16(data, 0, big))}")
+  println("i16 {int_text(binary.read_i16(data, 0, little))} {int_text(binary.read_i16(data, 7, little))}")
+  println("u32 {int_text(binary.read_u32(data, 0, little))} {int_text(binary.read_u32(data, 5, little))}")
+  println("i32 {int_text(binary.read_i32(data, 0, little))} {int_text(binary.read_i32(data, 0, big))}")
+  println("u64 {uint_text(binary.read_u64(data, 0, big))} {uint_text(binary.read_u64(data, 1, big))}")
+  println("i64 {int_text(binary.read_i64(data, 0, big))}")
+  println("f32 {float_text(binary.read_f32(data, 4, little))} {float_text(binary.read_f32(data, 5, little))}")
+  println("f64 {float_text(binary.read_f64(data, 0, little))} {float_text(binary.read_f64(data, -1, little))}")
   match data.slice(4, 8) with
   | .Ok(part) -> { let _ = println("slice {part.len()} {float_text(binary.read_f32(part, 0, little))}") }
   | .Err(_) -> { let _ = println("slice error") }
-  let _ = println("at {bytes.at(data, 3)}")
+  println("at {bytes.at(data, 3)}")
   0
 }

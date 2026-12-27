@@ -40,7 +40,7 @@ fn main() -> int !{io, write, mem, panic, read} {
     | Err(_) -> 2
     | Ok(written) -> {
       if read == 1 && alternate == 1 && written == 4 && alternate_byte == (255 as u8) && buffer[0] == (65 as u8) && Result.is_ok(writer.flush()) && Result.is_ok(reader.read_exact(4)) {
-        let _ = println("user Reader Writer dispatch")
+        println("user Reader Writer dispatch")
         0
       } else { 3 }
     }

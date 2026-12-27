@@ -5,7 +5,7 @@ fn main() -> int {
   for value in [10, 20, 30] do queue.push_back(value)
 
   if let Some(value) = queue.pop_front() {
-    let _ = println("{value}")
+    println("{value}")
   }
   queue.push_back(40)
 

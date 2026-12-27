@@ -17,7 +17,7 @@ fn main() -> int {
   Work.push(root, 7)
   if Work.len(root) == 7 && Work.len(shared) == 7 && View.len(view) == 7 &&
      root[0] == 1 && shared[5] == 6 && shared[6] == 7 && view[6] == 7 {
-    let _ = println("共有したバッファの伸長と更新を確認しました")
+    println("共有したバッファの伸長と更新を確認しました")
     0
   } else { 1 }
 }

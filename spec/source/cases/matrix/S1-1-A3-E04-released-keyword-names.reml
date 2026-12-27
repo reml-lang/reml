@@ -12,6 +12,6 @@ fn total(job: Job) -> int {
 
 fn main() -> int {
   let result = total({ actor: 1, spec: 2, macro: 3 })
-  let _ = println("{result}")
+  println("{result}")
   0
 }

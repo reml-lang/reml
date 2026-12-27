@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringTimeCompoundStringLifecycle
 
 fn main() -> int {
   let joined = ("a" + "b") + ("c" + "d")
-  let _ = println(joined)
-  let _ = println(("a" + "b") + ("c" + "d"))
+  println(joined)
+  println(("a" + "b") + ("c" + "d"))
   if joined == "abcd" { 0 } else { 1 }
 }

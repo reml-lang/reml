@@ -69,8 +69,8 @@ fn main() -> int {
     generation += 1
   }
 
-  let _ = printf("目標 {:016b}\n", TARGET)
-  let _ = println("世代 0 の最良適応度 {initial_score}/{GENE_BITS}")
-  let _ = printf("世代 {} の最良個体 {:016b}（適応度 {}/{}）\n", generation, best, fitness(best), GENE_BITS)
+  printf("目標 {:016b}\n", TARGET)
+  println("世代 0 の最良適応度 {initial_score}/{GENE_BITS}")
+  printf("世代 {} の最良個体 {:016b}（適応度 {}/{}）\n", generation, best, fitness(best), GENE_BITS)
   if best == TARGET then 0 else 1
 }

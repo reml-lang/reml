@@ -12,5 +12,5 @@ fn main() -> int {
   let result = Parse.run(assignment, "port = 8080 trailing", Parse.run_config.default())
   match result.value with
   | Some(_) -> 0
-  | Option.None -> { let _ = println("V12_PARSE_TRAILING_INPUT"); 1 }
+  | Option.None -> { println("V12_PARSE_TRAILING_INPUT"); 1 }
 }

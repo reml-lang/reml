@@ -46,7 +46,7 @@ fn review_config(
       let _ = diff_to_table(diff)
       let diag: Diagnostic = "config changes detected"
       let _ = emit(diag, audit)
-      let _ = println(render_summary(diff, OutputFormat.Markdown))
+      println(render_summary(diff, OutputFormat.Markdown))
       Err("config.manual_review")
     }
 

@@ -673,7 +673,7 @@ pub(super) fn emit(program: &Program) -> String {
     if program.has_panic {
         il.push_str("  call $reml_panic_finish()\n");
     }
-    il.push_str("  ret %result\n}\n");
+    il.push_str("  %status =w call $reml_stdio_exit_status(w %result)\n  ret %status\n}\n");
     il
 }
 

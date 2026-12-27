@@ -24,7 +24,7 @@ fn passed(result: Result<Unit, Diagnostic>) -> bool {
   match result with
     | Ok(_) -> true
     | Err(error) -> {
-        let _ = println(error.message)
+        println(error.message)
         false
       }
 }
@@ -64,22 +64,22 @@ fn main() -> int {
   let round_trip_ok = passed(Test.assert_round_trip_case("round-trip", Add(Int(1), Int(2)), Add(Int(1), Int(2))))
   let parser_ok = passed(check_parser())
   if !scalar_ok then {
-    let _ = println("authoring test source projection=scalar_failed")
+    println("authoring test source projection=scalar_failed")
     1
   } else if !adt_ok then {
-    let _ = println("authoring test source projection=adt_failed")
+    println("authoring test source projection=adt_failed")
     2
   } else if !record_ok then {
-    let _ = println("authoring test source projection=record_failed")
+    println("authoring test source projection=record_failed")
     3
   } else if !round_trip_ok then {
-    let _ = println("authoring test source projection=round_trip_failed")
+    println("authoring test source projection=round_trip_failed")
     5
   } else if !parser_ok then {
-    let _ = println("authoring test source projection=parser_failed")
+    println("authoring test source projection=parser_failed")
     4
   } else {
-    let _ = println("authoring test source projection=ok")
+    println("authoring test source projection=ok")
     0
   }
 }

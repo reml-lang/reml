@@ -32,6 +32,6 @@ fn field() -> int {
 }
 
 fn main() -> int {
-  let _ = println("{size(pair())} {size(cube())} {size(grouped())} {field()}")
+  println("{size(pair())} {size(cube())} {size(grouped())} {field()}")
   0
 }

@@ -42,15 +42,15 @@ fn main() -> int {
     | Ok(deadline) -> {
       let tests = List.push_front(cases(64), Testing.test("同じ名前", fail))
       let report = Testing.run_with(tests, options(deadline, 512), None, 1)
-      let _ = println(Testing.render(report, ReportFormat.Json))
-      let _ = println(Testing.render(report, ReportFormat.Human))
+      println(Testing.render(report, ReportFormat.Json))
+      println(Testing.render(report, ReportFormat.Human))
       let fits = Testing.run(cases(1), options(deadline, 4096))
-      let _ = println(Testing.render(fits, ReportFormat.Json))
+      println(Testing.render(fits, ReportFormat.Json))
       let compact = Testing.run(cases(1), options(deadline, 48))
-      let _ = println(Testing.render(compact, ReportFormat.Json))
+      println(Testing.render(compact, ReportFormat.Json))
       let tiny = Testing.run(cases(1), options(deadline, 1))
-      let _ = println(Testing.render(tiny, ReportFormat.Json))
-      let _ = println(Testing.render(tiny, ReportFormat.Human))
+      println(Testing.render(tiny, ReportFormat.Json))
+      println(Testing.render(tiny, ReportFormat.Human))
       if retains_attempts(report) then 0 else 3
     }
 }

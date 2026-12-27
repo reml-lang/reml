@@ -122,7 +122,8 @@ def execute(args, path, rule, legacy, baseline):
                 errors.append(f"移動前と終了状態か診断列が不一致 {previous} → {observation}")
     if rule:
         with tempfile.TemporaryDirectory() as tmp:
-            options = ["--experimental-effects"] if rule.get("experimental_effects") else []
+            experimental = ["--experimental-effects"] if rule.get("experimental_effects") else []
+            options = list(experimental)
             mir = Path(tmp) / "mir.json"
             if rule.get("effects"):
                 options.extend(["--emit-mir", str(mir)])
@@ -134,7 +135,7 @@ def execute(args, path, rule, legacy, baseline):
                 errors.extend(issues + [f"実際の終了値 {status}、診断 {[d.get('code') for d in diagnostics]}"])
             if "exit" in rule and args.reml:
                 result = subprocess.run(
-                    [args.reml, "run", "--engine", "mir", ROOT / path],
+                    [args.reml, "run", "--engine", "mir", *experimental, ROOT / path],
                     cwd=tmp, capture_output=True, text=True, timeout=120,
                 )
                 if result.returncode != rule["exit"] or result.stdout.splitlines() != rule["stdout"]:

@@ -1779,7 +1779,7 @@ fn render_buffer_wrapper(
             function.name, function.return_type.reml, buffer.parameter,
         ),
         BufferKind::OutputBytes => format!(
-            "\npub unsafe fn {}({params}) -> Result<bytes, {C_OUTPUT_ERROR_TYPE}> !{{ffi, unsafe}} {{\n  unsafe {{\n    std.interop.c.memory.with_output({}, |{out}, {count}| unsafe {{\n      let {written} = {entry}({args});\n      let {signed}: Result<i64, NumericConversionError> = std.math.convert.try_into({written});\n      match {signed} {{\n        | Ok(_) -> Ok({written})\n        | Err(_) -> Err({C_OUTPUT_ERROR_TYPE}.CallFailed)\n      }}\n    }})\n  }}\n}}\n",
+            "\npub unsafe fn {}({params}) -> Result<bytes, {C_OUTPUT_ERROR_TYPE}> !{{ffi, unsafe}} {{\n  unsafe {{\n    std.interop.c.memory.with_output({}, ({out}, {count}) => unsafe {{\n      let {written} = {entry}({args});\n      let {signed}: Result<i64, NumericConversionError> = std.math.convert.try_into({written});\n      match {signed} {{\n        | Ok(_) -> Ok({written})\n        | Err(_) -> Err({C_OUTPUT_ERROR_TYPE}.CallFailed)\n      }}\n    }})\n  }}\n}}\n",
             function.name, buffer.length,
         ),
     }

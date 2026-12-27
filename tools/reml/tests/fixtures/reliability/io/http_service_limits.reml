@@ -24,7 +24,7 @@ fn large_response(_request: Request) -> Result<Response, ServiceError> {
 fn report_exit(outcome: Result<ServeReport, ServiceError>) -> i64 {
     match outcome with
     | Err(error) -> {
-        let _ = println(error.code)
+        println(error.code)
         match error.kind with
         | ServiceErrorKind.InvalidOptions -> 3
         | _ -> 8
@@ -33,11 +33,11 @@ fn report_exit(outcome: Result<ServeReport, ServiceError>) -> i64 {
         let reason = match report.reason with
         | ServeReason.RequestLimitReached -> "request_limit"
         | ServeReason.ShutdownRequested -> "shutdown"
-        let _ = println(std.text.convert.format_int(report.accepted as i64))
-        let _ = println(std.text.convert.format_int(report.served as i64))
-        let _ = println(std.text.convert.format_int(report.rejected as i64))
-        let _ = println(reason)
-        let _ = println(if report.forced { "forced" } else { "drained" })
+        println(std.text.convert.format_int(report.accepted as i64))
+        println(std.text.convert.format_int(report.served as i64))
+        println(std.text.convert.format_int(report.rejected as i64))
+        println(reason)
+        println(if report.forced { "forced" } else { "drained" })
         42
     }
 }

@@ -3,6 +3,6 @@ struct Vector { x: float }
 fn scale<T>(value: T) -> T where float: Mul<T> = 2.0 * value
 
 fn main() -> int {
-  let _ = println("{scale(Vector { x: 2.0 }).x}")
+  println("{scale(Vector { x: 2.0 }).x}")
   0
 }

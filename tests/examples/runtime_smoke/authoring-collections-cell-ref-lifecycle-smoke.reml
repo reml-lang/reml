@@ -26,7 +26,7 @@ fn main() -> int {
   shared.value = 12
 
   let snapshot = get_temporary_list()
-  let _ = println("authoring collections slot lifecycle=ok")
+  println("authoring collections slot lifecycle=ok")
   let shared_ok = location.value == 12 && finish_slot_early(true) == 7
   let temporary_ok = get_temporary_scalar() == 31 && List.length(snapshot) == 3
   if shared_ok && temporary_ok then 0 else 1

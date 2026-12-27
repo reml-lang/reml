@@ -1,15 +1,15 @@
 fn index() -> int {
-  let _ = println("index")
+  println("index")
   0
 }
 
 fn delta() -> int {
-  let _ = println("delta")
+  println("delta")
   5
 }
 
 fn condition(label: string, value: bool) -> bool {
-  let _ = println(label)
+  println(label)
   value
 }
 
@@ -20,7 +20,7 @@ fn update_first(values: &write int[]) -> Result<(), string> !{write} {
 }
 
 fn make_values() -> int[*] {
-  let _ = println("receiver")
+  println("receiver")
   [30, *]
 }
 

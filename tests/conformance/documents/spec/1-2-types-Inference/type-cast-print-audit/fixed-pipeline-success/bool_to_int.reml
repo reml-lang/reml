@@ -3,6 +3,6 @@ module SpecAudit.TypeCastPrint.FixedPipeline.BoolToInt
 fn main() -> int {
   let flag = true
   let n = flag as i64
-  let _ = println(format("{}", n))
+  println(format("{}", n))
   0
 }

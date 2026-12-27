@@ -87,6 +87,6 @@ fn main() -> int {
        rejected("service broken " + braced(" ports = [1,] enabled = true ")) &&
        rejected("service broken " + braced(" ports = [1, true] enabled = true ")) &&
        rejected("service broken " + braced(" ports = [[1]] enabled = true "))
-  then { let _ = println("V12 sprout-list-service=ok"); 0 }
-  else { let _ = println("V12 sprout-list-service=ng"); 1 }
+  then { println("V12 sprout-list-service=ok"); 0 }
+  else { println("V12 sprout-list-service=ng"); 1 }
 }

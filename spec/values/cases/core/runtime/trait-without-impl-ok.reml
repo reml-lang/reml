@@ -10,6 +10,6 @@ fn read<T>(value: T) -> int where T: Named {
 }
 
 fn main() -> int {
-  let _ = println("ok")
+  println("ok")
   0
 }

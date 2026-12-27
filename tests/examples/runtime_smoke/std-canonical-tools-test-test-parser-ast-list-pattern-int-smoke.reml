@@ -23,7 +23,7 @@ fn parser() -> Parser<List<int>> {
 }
 
 fn main() -> int {
-  let _ = println("[std-canonical-tools-test-test-parser-ast-list-pattern-int] start")
+  println("[std-canonical-tools-test-test-parser-ast-list-pattern-int] start")
   let matcher = Test.matcher.list([Test.matcher.pattern("1")])
   let expectation = Test.expectation.ast(matcher)
   let parser_case = Test.case("ast-list-pattern-int", "ignored", expectation)
@@ -31,6 +31,6 @@ fn main() -> int {
   let code = match outcome with
     | Ok(_) -> 0
     | Err(_) -> 1
-  let _ = println("[std-canonical-tools-test-test-parser-ast-list-pattern-int] checkpoint: consumed")
+  println("[std-canonical-tools-test-test-parser-ast-list-pattern-int] checkpoint: consumed")
   code
 }

@@ -205,6 +205,23 @@ fn bytes.from_list(values: List<int>) -> Result<bytes, UnicodeError> // effect {
 | `text.starts_with(prefix)` | `std.text.starts_with(text, prefix)` |
 | `value.to_string()` | `value` だけを埋め込んだ文字列補間 `"{value}"` |
 
+`TextBuilder` の値にも、同じ形でメソッドを書けます。`out.push_str(text)` は `std.text.builder.push_str(out, text)`、`out.finish()` は `std.text.builder.finish(out)` です。`push_str` は可変の借用を受け取るので、`let out` で束縛した値を追加できます。自分の関数へ渡すときは、仮引数を `&write TextBuilder` にします。[実行例](../../../spec/values/cases/calls/text-builder-methods.reml)
+
+```reml
+use std.text as Text
+
+fn row(out: &write TextBuilder, y: int) -> () {
+  for x in 0..3 { out.push_str("{x},{y};") }
+}
+
+fn main() -> int {
+  let out = Text.builder.new()
+  row(out, 1)
+  let image = out.finish()
+  0
+}
+```
+
 `to_string()` は `string`、`&string`、数値、`bool`、`char` の値で使えます。型が呼び出し位置で定まらないレシーバーは、この置き換えの対象外です。[実行例](../../../spec/values/cases/calls/string-methods.reml)
 
 | 操作 | 入力・返値・所有権 |
@@ -212,7 +229,7 @@ fn bytes.from_list(values: List<int>) -> Result<bytes, UnicodeError> // effect {
 | `append` | 2つの文字列を連結し、入力ownerと独立したowned `string`を返す |
 | `utf8.encode` | 入力のスカラ値列を保ち、UTF-8のバイト列を、入力と独立した所有値 `bytes` として返す |
 | `byte_len` | UTF-8のバイト数を返す。Unicodeスカラ値数ではない |
-| `builder.new` | 新しい`TextBuilder`を得る |
+| `builder.new` | 新しい`TextBuilder`を得る。公開 MIR と LLVM AOT で実行できる |
 | `builder.push_str` | builderを可変借用して追加する。返値は`Unit`であり、builderのownerは返さない |
 | `builder.finish` | builderのownerを消費し、独立したowned `string`を返す。終了後のbuilder再利用はfail-closedとする |
 | `utf8.decode` | 入力 `bytes` を借用し、成功時は独立した所有値 `string` を返す。不正UTF-8では `UnicodeError::InvalidUtf8` と最初の不正バイト位置を返す |

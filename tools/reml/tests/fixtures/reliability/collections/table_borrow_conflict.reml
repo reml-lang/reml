@@ -17,7 +17,7 @@ fn main() -> int {
   let shared = Work.share(table)
   defer {
     let saved = inspect(table)
-    let _ = println("cleanup:{saved}")
+    println("cleanup:{saved}")
     ()
   }
   overlap(table, shared)

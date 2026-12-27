@@ -33,7 +33,7 @@ fn total_primes() -> Result<int, ParallelError> {
 fn main() -> int {
   match total_primes() with
   | Ok(total) -> {
-    let _ = println("10000 未満の素数は {total} 個")
+    println("10000 未満の素数は {total} 個")
     0
   }
   | Err(_) -> 1

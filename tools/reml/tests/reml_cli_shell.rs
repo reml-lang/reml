@@ -3548,23 +3548,25 @@ fn standard_io_buffered_returns_reader_on_invalid_capacity() {
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 #[test]
-fn standard_io_print_and_writers_return_typed_results() {
+fn standard_io_print_returns_unit_and_writers_return_typed_results() {
     let directory = tempfile::tempdir().unwrap();
     let cases = [
         (
             include_str!("fixtures/reliability/io/io_print_results.reml"),
             "前=2a/{7}・行\n\n",
             "診断\n",
-            43,
+            0,
+            1,
         ),
         (
             include_str!("fixtures/reliability/io/io_stdio_writer.reml"),
             "書込み",
             "診断",
+            42,
             44,
         ),
     ];
-    for (index, (program, stdout, stderr, closed_pipe_status)) in cases.into_iter().enumerate() {
+    for (index, (program, stdout, stderr, status, closed_pipe_status)) in cases.into_iter().enumerate() {
         let source = directory.path().join(format!("output-{index}.reml"));
         std::fs::write(&source, program).unwrap();
         for engine in ["mir", "aot"] {
@@ -3579,7 +3581,7 @@ fn standard_io_print_and_writers_return_typed_results() {
             let output = command.arg(&source).output().unwrap();
             assert_eq!(
                 output.status.code(),
-                Some(42),
+                Some(status),
                 "engine={engine} case={index}\n{}",
                 String::from_utf8_lossy(&output.stderr),
             );

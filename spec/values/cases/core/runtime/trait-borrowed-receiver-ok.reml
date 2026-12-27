@@ -20,6 +20,6 @@ impl Square {
 
 fn main() -> int {
   let square = Square { side: 3 }
-  let _ = println("{square.doubled} {square.summary()} {square.described()}")
+  println("{square.doubled} {square.summary()} {square.described()}")
   0
 }

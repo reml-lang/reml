@@ -19,7 +19,7 @@ fn same(a: Mat4, b: Mat4) -> bool {
 }
 
 fn check(name: string, ok: bool) -> () {
-  let _ = println(if ok then "ok {name}" else "NG {name}")
+  println(if ok then "ok {name}" else "NG {name}")
 }
 
 fn vectors() -> () {

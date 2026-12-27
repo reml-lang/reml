@@ -27,7 +27,7 @@ fn main() {
   for key in ["users", "ratio", "on", "none"] {
     if let Some(value) = doc.get(key) { let _ = println(describe(value)) }
   }
-  let _ = println(describe(doc))
+  println(describe(doc))
   let _ = show_int(doc.at(["users", 2, "age"]))
   let _ = show_int(doc.at(["users", 5, "age"]))
   let _ = show_int(doc.at(["users", 1, "age"]))

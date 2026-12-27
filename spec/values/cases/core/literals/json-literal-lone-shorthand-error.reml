@@ -1,0 +1,7 @@
+use std.encode.json as Json
+
+fn main() -> int {
+  let name = "a"
+  let body: Json = [{ name }]
+  0
+}

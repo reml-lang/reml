@@ -1,0 +1,5 @@
+fn main() -> int {
+  let scores: Map<string, int> = { sun: 5 }
+  let _ = println("score {scores["sun"]}")
+  0
+}

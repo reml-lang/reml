@@ -9,7 +9,7 @@ fn show(m: Model) {
   let black = count(m.board, 1)
   let white = count(m.board, -1)
   let turn = status(m, black, white)
-  let _ = println("黒 {black}　白 {white}　　{turn}")
+  println("黒 {black}　白 {white}　　{turn}")
 }
 
 fn main() -> int {

@@ -12,6 +12,6 @@ impl Sized for Tile { fn size(self) -> int = self.width }
 fn main() -> int {
   let scale = 3
   let tile = Tile { width: 2 }
-  let _ = println("{tile.scaled()} {tile.scaled(by: scale)}")
+  println("{tile.scaled()} {tile.scaled(by: scale)}")
   0
 }

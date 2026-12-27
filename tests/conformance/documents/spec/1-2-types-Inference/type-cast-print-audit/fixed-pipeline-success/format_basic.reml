@@ -3,6 +3,6 @@ module SpecAudit.TypeCastPrint.FormatBasic
 fn main() -> int {
   let answer = 42
   let s = format("answer={}", answer)
-  let _ = println(s)
+  println(s)
   0
 }

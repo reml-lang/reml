@@ -30,11 +30,11 @@ fn next_state(current: Weather, draw: int) -> Weather {
 fn main() -> int {
   let rng = Random.seeded(1, RandomAlgorithm.Stable)
   var state = Weather.Sunny
-  let _ = printf("0日目 {}\n", name(state))
+  printf("0日目 {}\n", name(state))
   for day in 1..=12 {
     let draw = (Random.float(rng) * 8.0) as int
     state = next_state(state, draw)
-    let _ = printf("{}日目 {}\n", day, name(state))
+    printf("{}日目 {}\n", day, name(state))
   }
   0
 }

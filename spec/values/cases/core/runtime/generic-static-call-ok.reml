@@ -19,7 +19,7 @@ fn main() -> int {
   let empty: Tray<int> = Tray.none()
   let text = Tray.wrap("abc").open("z")
   let two = Two.of(1, "q")
-  let _ = println("{Tray.wrap(3).open(1)} {empty.open(5)} {text} {two.first()}")
-  let _ = println("{Tray.open(Tray.wrap(2.5), 1.0)} {Tray.wrap(value: 4).open(0)}")
+  println("{Tray.wrap(3).open(1)} {empty.open(5)} {text} {two.first()}")
+  println("{Tray.open(Tray.wrap(2.5), 1.0)} {Tray.wrap(value: 4).open(0)}")
   0
 }

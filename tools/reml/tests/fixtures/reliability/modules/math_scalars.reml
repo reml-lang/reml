@@ -8,12 +8,12 @@ type alias Real = float
 comptime let FULL_TURN: float = 2.0 * Math.PI
 
 fn observe_complex(z: Z) -> Z {
-  let _ = println("complex")
+  println("complex")
   z
 }
 
 fn observe_real(x: Real) -> Real {
-  let _ = println("real")
+  println("real")
   x
 }
 

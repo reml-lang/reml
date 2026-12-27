@@ -13,6 +13,8 @@ pub(super) struct Scope {
     pub(super) defers: Vec<MirExprId>,
     pub(super) effect_defers: HashMap<MirExprId, effect_defer::Registration>,
     pub(super) io_owner_defers: Vec<(String, String)>,
+    pub(super) handler_cells: Vec<handler_cells::Owner>,
+    pub(super) abandon_defers: Vec<String>,
     pub(super) storage_loan_defers: HashMap<String, (String, String)>,
     pub(super) temporaries: Vec<(MirExprId, String)>,
     pub(super) borrowed_bindings: bool,
@@ -677,6 +679,8 @@ pub(super) fn can_elide_tail_panic_check(
         if !scope.defers.is_empty()
             || !scope.effect_defers.is_empty()
             || !scope.io_owner_defers.is_empty()
+            || !scope.handler_cells.is_empty()
+            || !scope.abandon_defers.is_empty()
             || !scope.storage_loan_defers.is_empty()
         {
             return false;

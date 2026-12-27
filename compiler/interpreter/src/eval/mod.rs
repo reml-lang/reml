@@ -912,6 +912,7 @@ impl<'a> Machine<'a> {
             breakpoints: Vec::new(),
             stdout: Vec::new(),
             stderr: Vec::new(),
+            stdout_failed: false,
             closure_generation: 0,
             cleanup_mode: false,
             cleanup_started: None,
@@ -1004,6 +1005,8 @@ impl<'a> Machine<'a> {
                     cst_observation,
                     if diagnostic.is_some() || main_error.is_some() {
                         Some(1)
+                    } else if self.stdout_failed && exit == Some(0) {
+                        Some(1)
                     } else {
                         exit
                     },
@@ -1080,6 +1083,11 @@ impl<'a> Machine<'a> {
                     MirValue::UInt(value) => i32::try_from(value).ok(),
                     MirValue::Unit => Some(0),
                     _ => Some(0),
+                };
+                let exit = if self.stdout_failed && exit == Some(0) {
+                    Some(1)
+                } else {
+                    exit
                 };
                 (Some(value.display()), exit, None)
             }

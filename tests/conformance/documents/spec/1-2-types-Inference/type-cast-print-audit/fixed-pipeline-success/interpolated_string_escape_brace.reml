@@ -3,6 +3,6 @@ module SpecAudit.TypeCastPrint.InterpolatedStringEscapeBrace
 fn main() -> int {
   let value = 7
   let s = "left={{ value={value} }}"
-  let _ = println(s)
+  println(s)
   0
 }

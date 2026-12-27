@@ -1463,11 +1463,8 @@ fn io_dependencies(path: &str) -> Vec<RegistrationDependency> {
         "std.io.stream.close" => &["Close", "IoError"],
         "std.io.decode_stream" => &["Reader", "TextDecodeOptions"],
         "std.io.encode_stream" => &["Writer", "TextEncodeOptions"],
-        "std.io.print"
-        | "std.io.println"
-        | "std.io.eprintln"
-        | "std.io.format_error"
-        | "std.io.eprintln_error" => &["IoError"],
+        "std.io.print" | "std.io.println" | "std.io.eprintln" => &[],
+        "std.io.format_error" | "std.io.eprintln_error" => &["IoError"],
         "std.io.stdout" | "std.io.stderr" => &["Writer"],
         "std.io.log_io" => &[],
         _ => unreachable!("fixed io path"),
@@ -1532,11 +1529,9 @@ fn io_signature(path: &str) -> Signature {
             vec![named("Path")],
             io_result(named("FileMetadata")),
         ),
-        "std.io.print" | "std.io.println" | "std.io.eprintln" => {
-            (vec![], vec![string()], io_result(unit()))
-        }
+        "std.io.print" | "std.io.println" | "std.io.eprintln" => (vec![], vec![string()], unit()),
         "std.io.format_error" => (vec![], vec![named("IoError")], string()),
-        "std.io.eprintln_error" => (vec![], vec![named("IoError")], io_result(unit())),
+        "std.io.eprintln_error" => (vec![], vec![named("IoError")], unit()),
         "std.io.stdout" | "std.io.stderr" => (vec![], vec![], named("Writer")),
         "std.io.fs.atomic_replace" | "std.io.fs.move_path" => (
             vec![],
@@ -1994,7 +1989,7 @@ mod tests {
     use crate::{stdlib::v3::validate_frontend_contract_v3, stdlib_api::manifest};
 
     #[test]
-    fn println_preserves_io_effect_and_returns_an_owned_io_result() {
+    fn println_preserves_io_effect_and_returns_unit() {
         let contract = catalog_contract();
         let surface = contract
             .surfaces
@@ -2024,16 +2019,7 @@ mod tests {
         assert_eq!(signature.effects.effects, ["io"]);
         assert_eq!(signature.ownership.parameters, [Ownership::Borrowed]);
         assert_eq!(signature.ownership.result, Ownership::Owned);
-        assert_eq!(
-            signature.result,
-            TypeExpr::named(
-                "Result",
-                vec![
-                    TypeExpr::primitive(PrimitiveType::Unit),
-                    TypeExpr::named("IoError", vec![]),
-                ]
-            ),
-        );
+        assert_eq!(signature.result, TypeExpr::primitive(PrimitiveType::Unit));
 
         let execution = contract
             .execution

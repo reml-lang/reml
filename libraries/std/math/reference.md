@@ -355,8 +355,8 @@ use std.math.complex as C
 fn main() -> int {
   let z = C.new(re: 3.0, im: 4.0)
   let w = C.new(1.0, -2.0)
-  let _ = printf("z * w = {}\n", C.to_string(z * w))
-  let _ = printf("z * 2.0 + 1.0 = {}\n", C.to_string(z * 2.0 + 1.0))
+  printf("z * w = {}\n", C.to_string(z * w))
+  printf("z * 2.0 + 1.0 = {}\n", C.to_string(z * 2.0 + 1.0))
   0
 }
 ```

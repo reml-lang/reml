@@ -30,7 +30,7 @@ fn made<T>(value: T) -> int where T: Make, T: Named = T.make().name() + value.na
 
 fn main() -> int {
   let (a, b) = (A { v: 4 }, B { w: 2 })
-  let _ = println("{a.hold(b)} {Box(b).hold(a)} {hold_twice(a, b)} {hold_twice(Box(b), a)}")
-  let _ = println("{a.both(b)} {Box(b).both(a)} {hold_both(a, Box(b))} {made(a)} {made(b)}")
+  println("{a.hold(b)} {Box(b).hold(a)} {hold_twice(a, b)} {hold_twice(Box(b), a)}")
+  println("{a.both(b)} {Box(b).both(a)} {hold_both(a, Box(b))} {made(a)} {made(b)}")
   0
 }

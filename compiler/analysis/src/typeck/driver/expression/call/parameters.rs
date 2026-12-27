@@ -490,6 +490,7 @@ fn coerce_storage_borrow(
     if !matches!(target.as_ref(), Type::App { constructor, arguments }
     if match constructor.as_str() {
         "Slot" | "Buffer" | "Queue" => arguments.len() == 1,
+        "TextBuilder" => arguments.is_empty(),
         "ReadView" => !mutable && arguments.len() == 1,
         "Table" => arguments.len() == 2,
         _ => false,

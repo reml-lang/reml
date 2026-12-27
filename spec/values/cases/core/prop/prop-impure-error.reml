@@ -2,7 +2,7 @@ struct Rect { width: int }
 
 impl Rect {
   prop noisy: int {
-    let _ = println("read")
+    println("read")
     self.width
   }
 }

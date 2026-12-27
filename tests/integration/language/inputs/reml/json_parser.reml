@@ -259,11 +259,11 @@ fn run_tests() -> Result<Unit, Diagnostic> {
 fn main() -> int {
   match run_tests() with
   | Ok(_) -> {
-    let _ = println("json_parser result=ok")
+    println("json_parser result=ok")
     0
   }
   | Err(_) -> {
-    let _ = println("json_parser result=ng")
+    println("json_parser result=ng")
     1
   }
 }

@@ -14,13 +14,13 @@ fn main() -> int {
   if a != 2 || b != 1 || c != 4 || d != 3 then return 2
 
   let labels: string[3] = Array.map([1, 2, 3], value => {
-    let _ = println("{value}")
+    println("{value}")
     "n={value}"
   })
   if len(labels) != 3 || labels[0] != "n=1" || labels[2] != "n=3" then return 3
   let empty: int[0] = []
   let mapped_empty: string[0] = Array.map(empty, _ => {
-    let _ = println("empty")
+    println("empty")
     ""
   })
   if len(mapped_empty) != 0 then return 4

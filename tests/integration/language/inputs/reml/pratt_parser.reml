@@ -176,10 +176,10 @@ fn main() -> int {
     Test.check(expect_error("(1 + 2"), "pratt negative case 2 failed") &&
     Test.check(expect_error("unknown"), "pratt negative case 3 failed")
   if passed then {
-    let _ = println("pratt_parser result=ok")
+    println("pratt_parser result=ok")
     0
   } else {
-    let _ = println("pratt_parser result=ng")
+    println("pratt_parser result=ng")
     1
   }
 }

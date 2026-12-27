@@ -14,7 +14,7 @@ fn main() -> int {
   let first = press(press(flagged, .Right), .Open)
   assert(first.clues[27] == 0 && !contains(first.opened, 26))
   assert(List.len(first.opened) >= 8)
-  let _ = println("初手は空白　旗のマスは閉じたまま")
+  println("初手は空白　旗のマスは閉じたまま")
 
   var mines = 0
   var target = 0
@@ -37,7 +37,7 @@ fn main() -> int {
   let lost = press(first.{ cursor: target }, .Open)
   assert(lost.phase == Phase.Lost)
   assert(List.len(press(lost, .Open).opened) == 0)
-  let _ = println("地雷 {mines} 個　地雷を開くと終了")
+  println("地雷 {mines} 個　地雷を開くと終了")
 
   var m = press(press(first, .Left), .Flag)
   for i in 0..64 {
@@ -47,7 +47,7 @@ fn main() -> int {
   }
   let n = List.len(m.opened)
   assert(n == 54 && m.phase == Phase.Won)
-  let _ = println("安全な {n} マスを開いてクリア")
+  println("安全な {n} マスを開いてクリア")
   assert(press(m, .Reset).phase == Phase.Playing)
   0
 }

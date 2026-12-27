@@ -50,15 +50,15 @@ fn verify_metal(infos: List<GpuDeviceInfo>) -> Result<bool, GpuError> {
 fn report(result: Result<bool, GpuError>) -> int {
   match result with
     | Ok(true) -> {
-        let _ = println("Metal と CPU の結果が一致しました (0, 1, 4103 要素)")
+        println("Metal と CPU の結果が一致しました (0, 1, 4103 要素)")
         0
       }
     | Ok(false) -> {
-        let _ = println("Metal の利用または CPU 参照値との照合に失敗しました")
+        println("Metal の利用または CPU 参照値との照合に失敗しました")
         1
       }
     | Err(_) -> {
-        let _ = println("GPU の転送、計算、または完了待ちに失敗しました")
+        println("GPU の転送、計算、または完了待ちに失敗しました")
         2
       }
 }

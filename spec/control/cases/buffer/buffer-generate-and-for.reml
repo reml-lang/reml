@@ -14,7 +14,7 @@ fn capacity_overflow(error: CollectError) -> bool {
 
 fn main() -> int {
   let generated = Buffer.generate(3, index => {
-    let _ = println(format("{}", index));
+    println(format("{}", index));
     index + 10
   });
   let empty: Result<int[*], CollectError> = Buffer.generate(0, _index => panic("empty"));

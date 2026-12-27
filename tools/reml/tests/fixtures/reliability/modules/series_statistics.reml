@@ -25,7 +25,7 @@ fn hist(r: Result<List<HistogramBucketState>, Diagnostic>) -> () {
       for s in states {
         let t = Option.unwrap_or(s.sum, 0.0)
         let c = s.count
-        let _ = println("h {s.bucket.label} {c} {t}")
+        println("h {s.bucket.label} {c} {t}")
       }
     }
   | .Err(e) -> { let _ = println("h {e.message}") }
@@ -38,9 +38,9 @@ fn conv(r: Result<int, NumericConversionError>) -> () {
   | .Err(_) -> { let _ = println("c other") }
 }
 fn main() -> int {
-  let _ = println("p {Option.unwrap_or(std.math.percentile(numbers(), 0.3), -1.0)}")
-  let _ = println("p {Option.unwrap_or(std.math.percentile(empty(), 0.3), -1.0)}")
-  let _ = println("p {Option.unwrap_or(std.math.percentile(numbers(), 7.0), -1.0)}")
+  println("p {Option.unwrap_or(std.math.percentile(numbers(), 0.3), -1.0)}")
+  println("p {Option.unwrap_or(std.math.percentile(empty(), 0.3), -1.0)}")
+  println("p {Option.unwrap_or(std.math.percentile(numbers(), 7.0), -1.0)}")
   for v in std.math.rolling_average(2, numbers()) { let _ = println("r {v}") }
   let points: List<(float, float)> = [(1.0, 2.0), (2.0, 4.0), (3.0, 6.1)]
   let vertical: List<(float, float)> = [(1.0, 2.0), (1.0, 4.0)]

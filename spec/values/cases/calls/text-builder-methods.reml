@@ -1,0 +1,15 @@
+use std.text as Text
+
+fn row(out: &write TextBuilder, y: int) -> () {
+  for x in 0..3 { out.push_str("{x},{y};") }
+}
+
+fn main() -> int {
+  let out = Text.builder.new()
+  out.push_str("P3\n")
+  Text.builder.push_str(out, "a\n")
+  row(out, 1)
+  let text = out.finish()
+  let _ = println("{text.len()} {text.starts_with(\"P3\")}")
+  0
+}

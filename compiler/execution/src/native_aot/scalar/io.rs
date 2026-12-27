@@ -104,7 +104,7 @@ impl Lowerer<'_> {
         }
         match runtime {
             IoRuntime::Print | IoRuntime::Println | IoRuntime::Eprintln => {
-                self.check_type(id, self.check_io_result(id, ty)?, ScalarType::Unit)?;
+                self.check_type(id, ty, ScalarType::Unit)?;
             }
             IoRuntime::Stdout | IoRuntime::Stderr => {
                 self.check_type(id, ty, ScalarType::Writer)?;

@@ -1,7 +1,7 @@
 use std.collections.buffer as Buffer
 
 fn fitness(value: int) -> int {
-  let _ = printf("評価 {}\n", value)
+  printf("評価 {}\n", value)
   if value < 0 then -value else value
 }
 
@@ -15,7 +15,7 @@ fn main() -> int {
     let previous = left
     left = right
     right = previous
-    let _ = printf("交換 {} {}\n", left[0], right[0])
+    printf("交換 {} {}\n", left[0], right[0])
     iteration += 1
   }
 
@@ -27,10 +27,10 @@ fn main() -> int {
   let unsigned = Buffer.max_by_key(wide, value => value)
   match (highest, missing, unsigned) with
   | (Some(selected), None, Some(maximum)) -> {
-    let _ = printf("{:016b} {:03b} {:06o} {:08x} {:06X} {}\n", 5, 9, 9, 31, 31, maximum)
+    printf("{:016b} {:03b} {:06o} {:08x} {:06X} {}\n", 5, 9, 9, 31, 31, maximum)
     let hex = format("{:04x}", 17)
     let negative: i8 = -1
-    let _ = printf("{} {:016x}\n", hex, negative)
+    printf("{} {:016x}\n", hex, negative)
     if selected == -3 then 0 else 1
   }
   | _ -> 1

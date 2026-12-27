@@ -25,7 +25,7 @@ fn main() -> int {
   match (exact.value, run_trailing.value, all_trailing.value, run_trivia.value, all_trivia.value) {
   | (Some("é"), Option.None, Option.None, Some("é"), Some("é")) -> {
     let message = Parse.diagnostics_first_message(run_trailing)
-    let _ = println(message)
+    println(message)
     if message == "" then 8
     else if !is_prefix(prefix, 2) then 9
     else if !is_prefix(partial, 2) then 10

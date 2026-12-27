@@ -39,10 +39,10 @@ fn main() -> int {
     let label = C.to_string(start)
     match solve(start, max_steps) with
     | Ok((root, steps)) -> {
-      let _ = printf("{} → ({:.10}, {:.10})（{} 回）\n", label, root.re, root.im, steps)
+      printf("{} → ({:.10}, {:.10})（{} 回）\n", label, root.re, root.im, steps)
     }
     | Err(message) -> {
-      let _ = printf("{}（上限 {} 回）→ {}\n", label, max_steps, message)
+      printf("{}（上限 {} 回）→ {}\n", label, max_steps, message)
     }
   }
   0

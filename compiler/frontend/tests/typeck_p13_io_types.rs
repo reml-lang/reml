@@ -749,7 +749,7 @@ fn temporary(prefix: string) -> Result<TempDir, IoError> !{io, io_blocking} {
 fn descendants(path: Path, depth: uint, entries: uint) -> Result<List<PathBuf>, IoError> !{io, io_blocking} {
   std.io.fs.walk(path, depth, entries)
 }
-fn raw_print(text: string) -> Result<Unit, IoError> !{io} { std.io.print(text) }
+fn raw_print(text: string) -> () !{io} { std.io.print(text) }
 fn bytes(path: Path, limit: uint) -> Result<bytes, IoError> !{io, io_blocking} {
   std.io.read_bytes(path, limit)
 }
@@ -786,7 +786,7 @@ fn p50_filesystem_second_slice_rejects_invalid_arguments_and_use_after_close() {
 fn p50_filesystem_slice_checks_eight_canonical_signatures_and_effects() {
     let report = check(
         r#"
-fn stderr_line(text: string) -> Result<Unit, IoError> !{io} { std.io.eprintln(text) }
+fn stderr_line(text: string) -> () !{io} { std.io.eprintln(text) }
 fn replace(source: Path, destination: Path) -> Result<Unit, IoError> !{io, io_blocking} { std.io.fs.atomic_replace(source, destination) }
 fn copy_path(source: Path, destination: Path) -> Result<uint, IoError> !{io, io_blocking} { std.io.fs.copy_file(source, destination) }
 fn mkdir(path: Path) -> Result<Unit, IoError> !{io, io_blocking} { std.io.fs.create_dir(path) }

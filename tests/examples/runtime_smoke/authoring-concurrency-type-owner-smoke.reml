@@ -44,6 +44,6 @@ fn main() -> int {
   let ok = origin_code(retained_origin) == 5 && backoff_code(retained_backoff) == 1 && policy_code(retained_policy) == 1
   let _ = kind
   let _ = pressure
-  let _ = println(label)
+  println(label)
   if ok { 0 } else { 1 }
 }

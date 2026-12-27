@@ -343,7 +343,7 @@ fn infer_top(expr: Expr) -> Result<Scheme, string> {
 fn run_success(name: string, expr: Expr, expected: ExpectedTy) -> bool {
   match infer_top(expr) with
   | Err(message) -> {
-    let _ = IO.println("FAIL " + name + " : " + message)
+    IO.println("FAIL " + name + " : " + message)
     false
   }
   | Ok(scheme) ->
@@ -351,10 +351,10 @@ fn run_success(name: string, expr: Expr, expected: ExpectedTy) -> bool {
     | Forall(_, ty) -> {
       let rendered = render_scheme(scheme)
       if matches_expected(ty, expected) then {
-        let _ = IO.println("PASS " + name + " : " + rendered)
+        IO.println("PASS " + name + " : " + rendered)
         true
       } else {
-        let _ = IO.println("FAIL " + name + " : " + rendered)
+        IO.println("FAIL " + name + " : " + rendered)
         false
       }
     }
@@ -363,15 +363,15 @@ fn run_success(name: string, expr: Expr, expected: ExpectedTy) -> bool {
 fn run_error(name: string, expr: Expr, expected_code: string) -> bool {
   match infer_top(expr) with
   | Ok(scheme) -> {
-    let _ = IO.println("FAIL " + name + " : " + render_scheme(scheme))
+    IO.println("FAIL " + name + " : " + render_scheme(scheme))
     false
   }
   | Err(message) ->
     if message == expected_code then {
-      let _ = IO.println("PASS " + name + " : " + message)
+      IO.println("PASS " + name + " : " + message)
       true
     } else {
-      let _ = IO.println("FAIL " + name + " : " + message)
+      IO.println("FAIL " + name + " : " + message)
       false
     }
 }
@@ -380,14 +380,14 @@ fn run_unify_error(name: string, left: Ty, right: Ty, expected_code: string) -> 
   match unify(State(2, SubstNil), left, right) with
   | InferenceError(message) ->
     if message == expected_code then {
-      let _ = IO.println("PASS " + name + " : " + message)
+      IO.println("PASS " + name + " : " + message)
       true
     } else {
-      let _ = IO.println("FAIL " + name + " : " + message)
+      IO.println("FAIL " + name + " : " + message)
       false
     }
   | Inferred(ty, _) -> {
-    let _ = IO.println("FAIL " + name + " : " + render_ty(ty))
+    IO.println("FAIL " + name + " : " + render_ty(ty))
     false
   }
 }
@@ -422,10 +422,10 @@ fn main() -> int {
   let t11 = run_unify_error("occurs_check", TVar(0), TFun(TVar(0), TVar(1)), "occurs_check")
   let passed = t1 && t2 && t3 && t4 && t5 && t6 && t7 && t8 && t9 && t10 && t11
   if passed then {
-    let _ = IO.println("hindley_milner result=ok")
+    IO.println("hindley_milner result=ok")
     0
   } else {
-    let _ = IO.println("hindley_milner result=ng")
+    IO.println("hindley_milner result=ng")
     1
   }
 }

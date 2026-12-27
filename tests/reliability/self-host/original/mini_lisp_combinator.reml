@@ -146,11 +146,11 @@ fn run_tests() -> Result<Unit, Diagnostic> {
 fn main() -> int {
   match run_tests() with
   | Ok(_) -> {
-    let _ = println("mini_lisp_combinator result=ok")
+    println("mini_lisp_combinator result=ok")
     0
   }
   | Err(_) -> {
-    let _ = println("mini_lisp_combinator result=ng")
+    println("mini_lisp_combinator result=ng")
     1
   }
 }

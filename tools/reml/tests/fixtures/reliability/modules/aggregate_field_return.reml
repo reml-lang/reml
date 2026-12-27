@@ -41,11 +41,11 @@ fn main() -> int {
   let o = whole()
   // 同じフィールドを繰り返し読む。
   for i in 0..3 {
-    let _ = println("{sub(o).v.x} {direct(o).y} {nested(o).y} {pair(o).0.x} {corners(o)[1].x} {block(o).x} {forward(o)}")
+    println("{sub(o).v.x} {direct(o).y} {nested(o).y} {pair(o).0.x} {corners(o)[1].x} {block(o).x} {forward(o)}")
     let numbers = owned_numbers(plain(i))
     let total = len(numbers)
     let label = owned_label(plain(i))
-    let _ = println("{owned_sub(plain(i)).v.y} {owned_pair(plain(i)).0.y} {owned_corners(plain(i))[0].x} {total} {label.v.x} {label.name}")
+    println("{owned_sub(plain(i)).v.y} {owned_pair(plain(i)).0.y} {owned_corners(plain(i))[0].x} {total} {label.v.x} {label.name}")
   }
   0
 }

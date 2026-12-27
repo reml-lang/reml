@@ -1,7 +1,7 @@
 module Spec.GapClosure.Std.Text.S03
 
 fn main() -> int {
-  let _ = println("[text-s03] start")
+  println("[text-s03] start")
   let builder = std.text.builder.new()
   let _ = std.text.builder.push_str(builder, "reml")
   let built = std.text.builder.finish(builder)
@@ -11,7 +11,7 @@ fn main() -> int {
   match std.text.replace(built, pattern, "R") with
   | Ok(replaced) -> {
       let prefixed = std.text.starts_with(replaced, "R")
-      let _ = println("[text-s03] builder/search done")
+      println("[text-s03] builder/search done")
       if prefixed then 0 else 1
     }
   | Err(_) -> 2

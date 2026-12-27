@@ -172,11 +172,12 @@ pub(super) fn result_type(
             Type::arrow(vec![], Type::app("Option", vec![elem]))
         }
         _ if matches!(target_ty, Type::Builtin(ty) if ty != BuiltinType::Unknown) => {
-            violations.push(TypecheckViolation::value_unresolved_ident(
+            violations.push(TypecheckViolation::value_unknown_member(
                 field.span,
-                &format!("{target_ty}.{}", field.name),
+                &target_ty.source_display().to_string(),
+                &field.name,
             ));
-            Type::builtin(BuiltinType::Unknown)
+            var_gen.fresh_type()
         }
         _ => {
             // 組込みの集合・選択型にはフィールドがない。未知の名前をここで拒否する。
@@ -197,9 +198,10 @@ pub(super) fn result_type(
                 _ => false,
             };
             if fieldless {
-                violations.push(TypecheckViolation::value_unresolved_ident(
+                violations.push(TypecheckViolation::value_unknown_member(
                     field.span,
-                    format!("{}.{}", storage.label(), field.name).as_str(),
+                    &storage.source_display().to_string(),
+                    &field.name,
                 ));
             }
             var_gen.fresh_type()

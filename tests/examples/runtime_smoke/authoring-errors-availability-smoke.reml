@@ -15,7 +15,7 @@ fn main() -> int !{runtime, io} {
       let redacted = Diag.redact(Diag.from_error("secret detail"), RedactionPolicy.Strict)
       let combined = Diag.with_cause(redacted, Diag.from_error("root cause"))
       let rendered = Diag.render(combined, DiagnosticStyle.Compact)
-      let _ = println(rendered)
+      println(rendered)
       if rendered == "errors.from_str: [redacted]" then 0 else 3
     }
 }

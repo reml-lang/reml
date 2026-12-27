@@ -9,7 +9,7 @@ fn shoot(m: Model, seen: Model) -> Model {
 }
 
 fn show(m: Model) {
-  let _ = println("撮影 {m.shots} / 5　得点 {m.score}")
+  println("撮影 {m.shots} / 5　得点 {m.score}")
 }
 
 fn main() -> int {

@@ -40,13 +40,13 @@ fn check(i: int) -> string {
 }
 fn main() -> int {
   let expected = check(5)
-  let _ = println(expected)
+  println(expected)
   var bad = 0
   for i in 0..200 { if check(5) != expected { bad += 1 } }
   let (combine, say) = two(3)
   say("said {combine(4, x => x * 10)}")
   let show = printer(7)
   show("shown ")
-  let _ = println("{bad}")
+  println("{bad}")
   bad
 }

@@ -11,7 +11,7 @@ fn press(m: Model, label: string) -> Model {
 fn keys(labels: List<string>) -> Model {
   var m = initial()
   for label in labels { m = press(m, label) }
-  let _ = println(view(m).nodes[1].node.label)
+  println(view(m).nodes[1].node.label)
   m
 }
 

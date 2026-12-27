@@ -60,18 +60,18 @@ fn main() -> int {
   match Clock.deadline.after(Clock.duration.from_millis(5000)) with
     | Err(_) -> 2
     | Ok(deadline) -> {
-      let _ = println(format_json(run_cases(deadline), ReportFormat.Json))
-      let _ = println(format_json(duplicate_id_report(deadline), ReportFormat.Json))
-      let _ = println(format_human(run_cases(deadline)))
+      println(format_json(run_cases(deadline), ReportFormat.Json))
+      println(format_json(duplicate_id_report(deadline), ReportFormat.Json))
+      println(format_human(run_cases(deadline)))
       let report = run_cases(deadline)
       match (List.pop_front(report.cases), List.pop_front(report.failures)) with
         | (Some((case, _)), Some((failure, rest))) -> match (case.status, failure.diagnostic, List.pop_front(rest)) with
           | (TestCaseStatus.Failed, Some(diagnostic), Some((panicked, _))) -> {
-            let _ = println(case.id)
-            let _ = println(failure.code)
-            let _ = println(failure.message)
-            let _ = println(diagnostic.message)
-            let _ = println(panicked.code)
+            println(case.id)
+            println(failure.code)
+            println(failure.message)
+            println(diagnostic.message)
+            println(panicked.code)
             0
           }
           | _ -> 3

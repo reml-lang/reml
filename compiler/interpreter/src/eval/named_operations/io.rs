@@ -393,6 +393,20 @@ impl Machine<'_> {
         Ok(())
     }
 
+    /// `print` 系の出力。標準出力の失敗は記録して、終了コードで知らせる。
+    fn print_stdio(&mut self, stream: &str, bytes: &[u8], newline: bool) {
+        let Err(error) = self.write_stdio(stream, bytes, newline) else {
+            return;
+        };
+        if stream != "stdout" || std::mem::replace(&mut self.stdout_failed, true) {
+            return;
+        }
+        if !error.kind.contains("BrokenPipe") {
+            self.stderr
+                .extend_from_slice("reml: 標準出力への書き込みに失敗しました\n".as_bytes());
+        }
+    }
+
     fn stdio_writer_call(
         &mut self,
         stream: &str,
@@ -1002,8 +1016,8 @@ impl Machine<'_> {
                     message,
                 );
                 if name == "std.io.eprintln_error" {
-                    let result = self.write_stdio("stderr", line.as_bytes(), true);
-                    self.allocate(stdio_result(result.map(|()| MirValue::Unit), "write"))
+                    self.print_stdio("stderr", line.as_bytes(), true);
+                    Ok(MirValue::Unit)
                 } else {
                     self.allocate(MirValue::String(line))
                 }
@@ -1018,8 +1032,8 @@ impl Machine<'_> {
                     ));
                 };
                 let stream = if name == "std.io.eprintln" { "stderr" } else { "stdout" };
-                let result = self.write_stdio(stream, value.as_bytes(), name != "std.io.print");
-                self.allocate(stdio_result(result.map(|()| MirValue::Unit), "write"))
+                self.print_stdio(stream, value.as_bytes(), name != "std.io.print");
+                Ok(MirValue::Unit)
             }
             "std.io.stdout" => self.allocate(adt("@Stdout", vec![])),
             "std.io.stderr" => self.allocate(adt("@Stderr", vec![])),

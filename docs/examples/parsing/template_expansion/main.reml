@@ -30,7 +30,7 @@ fn main() -> int {
       | .Plain { text } -> { let _ = print(text) }
       | .Slot { name } -> { let _ = print(lookup(name)) }
     }
-    let _ = println("")
+    println("")
     0
   }
   | Option.None -> 1

@@ -15,7 +15,7 @@ fn main() -> int {
     config,
   ).result
   let message = Parse.diagnostics_first_message(single)
-  let _ = println(message)
+  println(message)
   let single_ok = match single.value with
     | Some("fallback") -> true
     | _ -> false

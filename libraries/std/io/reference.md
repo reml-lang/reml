@@ -255,15 +255,13 @@ pub fn std.io.stream.copy<R: Reader, W: Writer>(reader: R, writer: W) -> Result<
 pub fn std.io.stream.close<R: Close>(resource: R) -> Result<(), IoError> !{io}
 pub fn std.io.fs.metadata(path: Path) -> Result<FileMetadata, IoError> !{io, io.blocking}
 pub fn std.io.fs.remove(path: Path) -> Result<(), IoError> !{io, io.blocking}
-pub fn std.io.print(text: string) -> Result<(), IoError> !{io}
-pub fn std.io.read_bytes(path: Path, limit: uint) -> Result<bytes, IoError> !{io, io.blocking}
-pub fn std.io.read_stdin(limit: uint) -> Result<bytes, IoError> !{io, io.blocking}
-pub fn std.io.read_text(path: Path, max_input_bytes: uint, options: TextDecodeOptions) -> Result<string, IoError> !{io, io.blocking}
-pub fn std.io.write_text(path: Path, text: string) -> Result<(), IoError> !{io, io.blocking}
-pub fn std.io.append_text(path: Path, text: string) -> Result<(), IoError> !{io, io.blocking}
-pub fn std.io.write_text_with_options(path: Path, text: string, options: FileOptions) -> Result<(), IoError> !{io, io.blocking}
-pub fn std.io.with_lines<T>(path: Path, callback: (Iter<Result<string, IoError>>) -> Result<T, IoError>) -> Result<T, IoError> !{io, io.blocking}
-pub fn std.io.with_stdin_lines<T>(callback: (Iter<Result<string, IoError>>) -> Result<T, IoError>) -> Result<T, IoError> !{io, io.blocking}
+pub fn std.io.print(text: string) -> () !{io}
+pub fn std.io.println(text: string) -> () !{io}
+pub fn std.io.eprintln(text: string) -> () !{io}
+pub fn std.io.eprintln_error(error: IoError) -> () !{io}
+pub fn std.io.stdout() -> Writer !{io}
+pub fn std.io.stderr() -> Writer !{io}
+fn printf(template: string, args: ...) -> () !{io}
 ```
 
 `std.io.copy`、`std.io.metadata`、`std.io.remove`のソース互換入口は、コンパイラ整理のC10で廃止した。移行するコードでは次の正準名を使う。
@@ -1182,9 +1180,16 @@ fn printf(template: string, args: ...) -> Result<(), IoError> !{io}
 
 入力Strはborrowし、呼出し後もcallerが所有する。
 
-`eprintln_error(error)` は `IoError` を借用し、`eprintln(format_error(error))` と同じ一行を標準エラーへ出力する。書き込めた場合は `Ok(())` を返し、書き込みに失敗した場合はその出力エラーを `Err(IoError)` で返す。公開 MIR とネイティブ LLVM AOT で提供する。
+`eprintln_error(error)` は `IoError` を借用し、`eprintln(format_error(error))` と同じ一行を標準エラーへ出力する。公開 MIR とネイティブ LLVM AOT で提供する。
 
-所定の全バイトを出力先へ渡せた場合は `Ok(())` を返す。途中で書き込みに失敗した場合は `Err(IoError)` を返し、先に書き込まれたバイトは出力先に残り得る。呼び出し側は `try println(text)` で失敗を伝播し、`let _ = println(text)` で結果を明示的に破棄できる。Prelude の `print` と `println` はそれぞれ `std.io.print` と `std.io.println` を参照する。
+`print`、`println`、`printf`、`eprintln`、`eprintln_error` の戻り値は `()` である。呼び出し側で失敗を受け取らない。
+
+- **標準出力へ書けなかった場合:** 処理は続く。`main` が成功で終わっても、プロセスの終了コードは1になる。最初の失敗で標準エラーに1行を出力する。読み手が閉じた場合（`| head` など）は、この1行を出さない。
+- **標準エラーへ書けなかった場合:** 知らせる先がないため、無視する。
+
+出力し続けるプログラムは、読み手が閉じても止まらない。その場で失敗を扱う場合や、失敗したら処理を打ち切る場合は、`stdout()` と `std.io.stream.write_all` を使う。WASI では `stdout()` を使えないため、失敗は終了コードだけで分かる。
+
+Prelude の `print` と `println` はそれぞれ `std.io.print` と `std.io.println` を参照する。
 
 組み込みの `printf` は、`printf("値={}\n", value)` のように直接呼び出す。第1引数を文字列リテラルとし、残りの引数をソース順に一度ずつ評価して `format` と同じ規則で整形する。整形結果には `std.io.print` の出力・エラー契約が適用される。同じ名前の関数や束縛がスコープにあれば、その名前解決を優先する。 [書式指定](../text/reference.md#62-文字列補間と-format)
 

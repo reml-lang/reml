@@ -63,7 +63,7 @@ fn main() -> int {
        rejected("service api " + braced(" port = maybe ")) &&
        rejected("service api " + open_braced(" port = 8080")) &&
        rejected("service api " + braced("") + " trailing")
-    then { let _ = println("V12 sprout-service=ok"); 0 }
-    else { let _ = println("V12 sprout-service=ng"); 1 }
-  | Option.None -> { let _ = println("V12 sprout-service=ng"); 1 }
+    then { println("V12 sprout-service=ok"); 0 }
+    else { println("V12 sprout-service=ng"); 1 }
+  | Option.None -> { println("V12 sprout-service=ng"); 1 }
 }

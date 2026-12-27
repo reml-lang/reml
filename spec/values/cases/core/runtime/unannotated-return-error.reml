@@ -4,6 +4,6 @@ fn label(value: int) {
 }
 
 fn main() -> int {
-  let _ = println("{label(0)}")
+  println("{label(0)}")
   0
 }

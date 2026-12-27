@@ -208,7 +208,7 @@ pub(super) fn run_registered(id: MirExprId, ssa: &LlvmBuilder) -> Option<[LlvmIn
     ])
 }
 
-fn remove_registration(record: &str, ssa: &LlvmBuilder) -> LlvmInstr {
+pub(super) fn remove_registration(record: &str, ssa: &LlvmBuilder) -> LlvmInstr {
     ssa.module_decls
         .borrow_mut()
         .insert(format!("declare void {REMOVE}(ptr)"));
@@ -239,8 +239,18 @@ pub(super) fn register_owner_slot(
     ssa: &mut LlvmBuilder,
     instrs: &mut Vec<LlvmInstr>,
 ) {
+    register_slot(slot, record, RELEASE_OWNER_SLOT, ssa, instrs);
+}
+
+pub(super) fn register_slot(
+    slot: &str,
+    record: &str,
+    action: &str,
+    ssa: &mut LlvmBuilder,
+    instrs: &mut Vec<LlvmInstr>,
+) {
     ssa.register_decl(format!("declare void {PUSH}(ptr, ptr, ptr)"));
-    ssa.register_decl(format!("declare void {RELEASE_OWNER_SLOT}(ptr)"));
+    ssa.register_decl(format!("declare void {action}(ptr)"));
     instrs.push(LlvmInstr::EntryAlloca {
         result: record.into(),
         ty: "{ ptr, ptr, ptr }".into(),
@@ -251,7 +261,7 @@ pub(super) fn register_owner_slot(
         callee: PUSH.into(),
         args: vec![
             (ssa.pointer_type(), record.into()),
-            (ssa.pointer_type(), RELEASE_OWNER_SLOT.into()),
+            (ssa.pointer_type(), action.into()),
             (ssa.pointer_type(), slot.into()),
         ],
     });
@@ -300,7 +310,7 @@ pub(super) fn release_io_owners(escaped: Option<&str>, ssa: &LlvmBuilder) -> Vec
     let escaped_slot = escaped
         .and_then(|name| ssa.scopes.last()?.get(name))
         .map(|binding| binding.ptr.as_str());
-    let mut instrs = Vec::new();
+    let mut instrs = abandonment::unregister_current_scope(ssa);
     if let Some(scope) = ssa.return_scopes.last() {
         for (slot, record) in scope.io_owner_defers.iter().rev() {
             instrs.push(remove_registration(record, ssa));

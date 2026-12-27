@@ -51,6 +51,7 @@ mod text_pretty;
 mod value_reads;
 mod text_regex;
 mod text_unicode;
+mod text_builder;
 mod text_utf8;
 mod url;
 
@@ -521,6 +522,9 @@ impl Machine<'_> {
             | "std.text.utf8.finish" => text_utf8::call(
                 &mut self.value_operation_context(function, expr), name, args,
             ),
+            "std.text.builder.new" | "std.text.builder.push_str" | "std.text.builder.finish" => {
+                text_builder::call(&mut self.value_operation_context(function, expr), name, args)
+            }
             name if reml_contracts::stdlib::v3::is_text_position_operation(name) => {
                 text_position::call(&mut self.value_operation_context(function, expr), name, args)
             }

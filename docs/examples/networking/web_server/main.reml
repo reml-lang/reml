@@ -51,7 +51,7 @@ fn main() -> int {
   match run(address) with
   | Ok(_) -> 0
   | Err(error) -> {
-    let _ = IO.eprintln(error.code + ": " + error.message)
+    IO.eprintln(error.code + ": " + error.message)
     1
   }
 }

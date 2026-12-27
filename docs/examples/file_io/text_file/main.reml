@@ -9,8 +9,8 @@ fn write_and_show(path: Path) -> Result<(), IoError> {
   IO.with_lines(path) <| lines => {
     for item in lines {
       let line = try item
-      try print(line)
-      try print("\n")
+      print(line)
+      print("\n")
     }
     Ok(())
   }

@@ -25,6 +25,6 @@ pub fn render_result(input: string) -> string {
 }
 
 fn main() -> int {
-  let _ = println(render_result(r"config { port = 8080 }"))
+  println(render_result(r"config { port = 8080 }"))
   0
 }

@@ -56,23 +56,23 @@ fn main() -> int {
   let v = Vec2 { x: 1.0, y: 2.0 }
   let a = "a"
   let b = "b"
-  let _ = println("{sum(1, 2)} {sum(1.5, 2.0)} {sum(a, b)} {sum(v, v).y}")
-  let _ = println("{sum4(1, 2, 3, 4)} {sum4(a, b, a, b)} {sum4(v, v, v, v).x}")
-  let _ = println("{lerp(1.0, 3.0, 0.25)} {lerp(v, sum(v, v), 0.5).y}")
-  let _ = println("{flip(3)} {flip(2.5)} {flip(v).y} {rest(7, 2)} {rest(7.5, 2.0)}")
-  let _ = println("{twice(21)} {twice(a)} {twice(v).y}")
+  println("{sum(1, 2)} {sum(1.5, 2.0)} {sum(a, b)} {sum(v, v).y}")
+  println("{sum4(1, 2, 3, 4)} {sum4(a, b, a, b)} {sum4(v, v, v, v).x}")
+  println("{lerp(1.0, 3.0, 0.25)} {lerp(v, sum(v, v), 0.5).y}")
+  println("{flip(3)} {flip(2.5)} {flip(v).y} {rest(7, 2)} {rest(7.5, 2.0)}")
+  println("{twice(21)} {twice(a)} {twice(v).y}")
   let numbers: Pair<int> = { first: 1, second: 2 }
   let vectors: Pair<Vec2> = { first: v, second: v }
-  let _ = println("{joined(numbers)} {joined(vectors).x} {made(n => n * 10)}")
-  let _ = println("{total([1, 2, 3], 0)} {total([a, b], a)} {total([v, v], v).y}")
-  let _ = println("{folded([1, 2, 3], 0)} {folded([a, b], a)} {folded([v, v], v).y}")
+  println("{joined(numbers)} {joined(vectors).x} {made(n => n * 10)}")
+  println("{total([1, 2, 3], 0)} {total([a, b], a)} {total([v, v], v).y}")
+  println("{folded([1, 2, 3], 0)} {folded([a, b], a)} {folded([v, v], v).y}")
   let (number, text) = both(4, a)
-  let _ = println("{number} {text} {method(1, 2)} {method(v, v).x}")
+  println("{number} {text} {method(1, 2)} {method(v, v).x}")
   let named = sum
-  let _ = println("{apply(sum, 1, 2)} {apply(sum, a, b)} {named(3, 4)} {named(b, a)}")
+  println("{apply(sum, 1, 2)} {apply(sum, a, b)} {named(3, 4)} {named(b, a)}")
 
   // 注釈のない引数の型は、使った場所の型に決まる。
   let add = (left, right) => left + right
-  let _ = println("{add(v, v).x}")
+  println("{add(v, v).x}")
   0
 }

@@ -8,8 +8,8 @@ fn main() -> int {
   | Err(_) -> 2
   | Ok(value) -> {
       let some_text = JsonCodec.stringify(Some(value))
-      let _ = println(none_text)
-      let _ = println(some_text)
+      println(none_text)
+      println(some_text)
       if none_text == "null" && some_text == "[2,1]" then 0 else 3
     }
 }

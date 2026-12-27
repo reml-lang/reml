@@ -4,7 +4,7 @@ use std.errors
 
 fn main() -> int {
   let id = {
-    let _ = println("effect")
+    println("effect")
     x => x
   }
   let a = id(1)

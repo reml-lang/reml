@@ -19,6 +19,6 @@ fn main() -> int {
   let v = Vec2 { x: 1.0, y: 2.0 }
   let scaled = v.times(2.0)
   let same = Times.times(v, 2.0)
-  let _ = println("{scaled.x} {v.times(v)} {same.x} {Times.times(v, v)}")
+  println("{scaled.x} {v.times(v)} {same.x} {Times.times(v, v)}")
   0
 }

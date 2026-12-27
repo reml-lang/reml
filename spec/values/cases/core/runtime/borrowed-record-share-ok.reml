@@ -24,7 +24,7 @@ fn make(values: List<int>) -> bytes = match bytes.from_list(values) with
 fn main() -> int {
   let raw = make([1, 2])
   let bag: Bag = { name: "b", items: [4, 5], note: Some("n"), tag: { text: "t", size: 1 }, raw: raw }
-  let _ = println("{title(bag)} {items(bag).len()} {label(bag)} {note(bag)} {total(bag)}")
-  let _ = println("{bag.name} {bag.items.len()}")
+  println("{title(bag)} {items(bag).len()} {label(bag)} {note(bag)} {total(bag)}")
+  println("{bag.name} {bag.items.len()}")
   0
 }

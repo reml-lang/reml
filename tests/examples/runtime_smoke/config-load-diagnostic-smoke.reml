@@ -9,7 +9,7 @@ fn main() -> int !{io, io_blocking, config, write} {
   match Config.load(Path.from_string("missing-config-file.yaml"), schema) with
   | Ok(_) -> 1
   | Err(error) -> {
-    let _ = println(error.message)
+    println(error.message)
     if error.message == "" { 2 } else if error.code == None { 3 } else { 0 }
   }
 }

@@ -969,7 +969,7 @@ fn slice<T>(items: List<T>, range: Range<int>) -> Result<List<T>, BoundsError>
 let base: List<int> = [1, 2]
 let values = base.push_front(3)
 for value in values {
-  let _ = printf("{}\n", value)
+  printf("{}\n", value)
 }
 ```
 

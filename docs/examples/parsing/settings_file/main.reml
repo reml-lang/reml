@@ -45,7 +45,7 @@ fn main() -> int {
   match Parse.parse_all(settings(), source).value with
   | Some(entries) -> {
     for entry in entries {
-      let _ = println("{entry.key}: {show(entry.value)}")
+      println("{entry.key}: {show(entry.value)}")
     }
     0
   }

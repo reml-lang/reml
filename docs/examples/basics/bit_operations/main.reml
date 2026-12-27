@@ -9,11 +9,11 @@ fn main() -> int {
   let updated = read_only ^ execute
 
   if (updated & read) == read && (updated & write) == 0 {
-    let _ = println("permissions = {updated}")
+    println("permissions = {updated}")
   }
 
-  let _ = println("3 ** 4 = {3 ** 4}")
-  let _ = println("2.0 ** -3 = {2.0 ** -3}")
+  println("3 ** 4 = {3 ** 4}")
+  println("2.0 ** -3 = {2.0 ** -3}")
   match Checked.shl(updated, 8) with
   | Ok(_) -> 1
   | Err(_) -> 0

@@ -45,17 +45,17 @@ fn main() -> int {
   | Some(line) ->
     match (mean_squared_error(points, initial), mean_squared_error(points, line)) with
     | (Ok(before), Ok(after)) -> {
-      let _ = printf("初期 MSE = {:.4}\n", before)
-      let _ = printf("y = {:.4}x + {:.4}\n", line.slope, line.intercept)
-      let _ = printf("最終 MSE = {:.4}\n", after)
+      printf("初期 MSE = {:.4}\n", before)
+      printf("y = {:.4}x + {:.4}\n", line.slope, line.intercept)
+      printf("最終 MSE = {:.4}\n", after)
       0
     }
     | (Err(error), _) | (_, Err(error)) -> {
-      let _ = println(error.message)
+      println(error.message)
       1
     }
   | .None -> {
-    let _ = println("データ点がありません")
+    println("データ点がありません")
     1
   }
 }

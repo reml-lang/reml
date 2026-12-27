@@ -5,14 +5,14 @@ use std.tools.test as Test
 fn refused<T>(result: Result<T, Diagnostic>, message: string) -> bool {
   match result with
     | Ok(_) -> {
-        let _ = println("expected failure: {message}")
+        println("expected failure: {message}")
         false
       }
     | Err(error) ->
         if std.text.contains(error.message, message) then true
         else {
-          let _ = println(message)
-          let _ = println(error.message)
+          println(message)
+          println(error.message)
           false
         }
 }
@@ -21,7 +21,7 @@ fn passed<T>(result: Result<T, Diagnostic>) -> bool {
   match result with
     | Ok(_) -> true
     | Err(error) -> {
-        let _ = println(error.message)
+        println(error.message)
         false
       }
 }

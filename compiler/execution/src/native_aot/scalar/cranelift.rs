@@ -556,6 +556,7 @@ fn register_runtime_symbols(builder: &mut cranelift_jit::JITBuilder) -> Vec<&'st
         fn reml_source_metadata_register_variant();
         fn reml_std_collections_list_len();
         fn reml_std_io_println();
+        fn reml_stdio_exit_status();
         fn reml_string_release();
         fn reml_string_retain();
         fn reml_tuple_from();
@@ -597,6 +598,7 @@ fn register_runtime_symbols(builder: &mut cranelift_jit::JITBuilder) -> Vec<&'st
         ("reml_source_metadata_register_variant", reml_source_metadata_register_variant as *const u8),
         ("reml_std_collections_list_len", reml_std_collections_list_len as *const u8),
         ("reml_std_io_println", reml_std_io_println as *const u8),
+        ("reml_stdio_exit_status", reml_stdio_exit_status as *const u8),
         ("reml_string_release", reml_string_release as *const u8),
         ("reml_string_retain", reml_string_retain as *const u8),
         ("reml_tuple_from", reml_tuple_from as *const u8),
@@ -2033,6 +2035,13 @@ fn compile_into_module<M: Module>(
         &[pointer],
         &[],
     )?;
+    let exit_status = declare(
+        &mut module,
+        "reml_stdio_exit_status",
+        Linkage::Import,
+        &[types::I32],
+        &[types::I32],
+    )?;
     let panic_finish = program
         .has_panic
         .then(|| declare(&mut module, "reml_panic_finish", Linkage::Import, &[], &[]))
@@ -2055,6 +2064,7 @@ fn compile_into_module<M: Module>(
         .signature
         .clone();
     let stack = module.declare_func_in_func(stack, &mut context.func);
+    let exit_status = module.declare_func_in_func(exit_status, &mut context.func);
     let entrypoint = module.declare_func_in_func(functions[program.main], &mut context.func);
     let panic_finish = panic_finish.map(|id| module.declare_func_in_func(id, &mut context.func));
     let capture_c_borrow_grant =
@@ -2113,6 +2123,8 @@ fn compile_into_module<M: Module>(
             builder.ins().call(finish, &[]);
         }
         let code = builder.ins().ireduce(types::I32, value);
+        let call = builder.ins().call(exit_status, &[code]);
+        let code = builder.inst_results(call)[0];
         builder.ins().return_(&[code]);
         builder.seal_all_blocks();
         builder.finalize(frontend_config);

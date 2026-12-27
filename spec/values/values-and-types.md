@@ -457,14 +457,16 @@ fn body(name: string, tags: List<string>) -> Json = {
 
 fn main() {
   let limits: Map<string, int> = { "max-age": 60, retry: 3 }
-  let _ = println(Json.stringify(Some(body("a", ["x", "y"]))))
+  println(Json.stringify(Some(body("a", ["x", "y"]))))
   println("{limits.len()}")
 }
 ```
 
 キーは、識別子か文字列で書きます。文字列のキーには省略形がなく、`{式}` を埋め込めません（`parser.record.interpolated_key`）。期待する型がほかの型の位置に文字列のキーを書くと、`type.record.literal.string_key` になります。同じキーを2回書くと `type.record.literal.duplicate_field` です。値は書いた順に評価し、できた値のキーは昇順に並びます。
 
-`{}` は空の値です。ただし、関数の本体と `if` の分岐に直接書いた `{}` は、期待する型によらず空のブロックです。省略形の欄が1つだけの `{ name }` も、`name` を値とするブロックです。1つだけのときは `{ name: name }` と書きます。
+`{}` は空の値です。ただし、関数の本体と `if` の分岐に直接書いた `{}` は、期待する型によらず空のブロックです。省略形の欄が1つだけの `{ name }` も、`name` を値とするブロックです。1つだけのときは `{ name: name }` か、末尾にカンマを付けた `{ name, }` と書きます。
+
+`Json` か `Map` のリテラルの中の `{ name }` は、欄にしたつもりの書き間違いと区別できないので、`type.record.literal.lone_shorthand` で拒否します。`Json`、`Map`、`name` という欄だけを持つレコードが期待される位置でも、`name` が数値、文字列、`List`、`Option` のように型の合わない値なら、同じ診断になります。[拒否する例](cases/core/literals/json-literal-lone-shorthand-error.reml)
 
 `Json` のリテラルでは、内側の波括弧と角括弧も `Json` になります。値の位置には、次のものを置けます。
 
@@ -574,7 +576,7 @@ fn main() -> int {
   var points: Buffer<Vec2> = [Vec2 { x: 1.0, y: 2.0 }, *]
   let old = points[0]
   points[0] = Vec2 { x: old.x + 1.0, y: old.y }
-  let _ = println("{old.x} {points[0].x}")
+  println("{old.x} {points[0].x}")
   0
 }
 ```

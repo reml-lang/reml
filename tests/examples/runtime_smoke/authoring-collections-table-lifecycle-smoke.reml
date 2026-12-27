@@ -31,7 +31,7 @@ fn main() -> int {
   let early_map = Table.freeze(early_table(true))
   let map_items = Map.to_list(map)
   let early_items = Map.to_list(early_map)
-  let _ = println("authoring collections table lifecycle=ok")
+  println("authoring collections table lifecycle=ok")
   match (Map.get(map, "alpha"), updated) with
     | (Some(before), Some(after)) ->
       if before == 3 && after == 9 && List.length(map_items) == 2 && List.length(early_items) == 1 then 0 else 1

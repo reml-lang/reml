@@ -12,8 +12,8 @@ fn main() -> int {
   let borrowed = { z : "unused", a : "first" }
   let value = { z : mark(choose(borrowed)), a : mark("second") }
   let copy = value
-  let _ = println(choose(copy))
-  let _ = println(choose(borrowed))
+  println(choose(copy))
+  println(choose(borrowed))
   let container = { inner : borrowed, count : 1 }
   let optional = returned(copy)
   let same = match optional with | Some(item) -> pattern(item) == "second" | Option.None -> false

@@ -31,6 +31,6 @@ fn main() -> int {
   let source = "host = \"127.0.0.1\"\nport = 8080\nenabled = true\n"
   let result = Parse.run(document, source, Parse.run_config.default())
   match result.value with
-  | Some(_) -> { let _ = println("V12 assignment-list=ok"); 0 }
-  | Option.None -> { let _ = println("V12 assignment-list=ng"); 1 }
+  | Some(_) -> { println("V12 assignment-list=ok"); 0 }
+  | Option.None -> { println("V12 assignment-list=ng"); 1 }
 }

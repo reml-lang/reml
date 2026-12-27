@@ -48,7 +48,7 @@ fn main() -> int {
   let source = "[1, [true, null], [[\"reml\"]], []]"
   match Parse.parse_all(blank().skip_l(json()), source).value with
   | Some(value) -> {
-    let _ = println("入れ子の深さ = {depth(value)}")
+    println("入れ子の深さ = {depth(value)}")
     0
   }
   | Option.None -> 1

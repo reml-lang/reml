@@ -229,6 +229,7 @@ pub(super) fn primitive_can_panic(expr: &MirExpr) -> bool {
         ),
         MirExprKind::Index { .. }
         | MirExprKind::Handle { .. }
+        | MirExprKind::Resume { .. }
         | MirExprKind::IterOpen { .. }
         | MirExprKind::IterNext { .. } => true,
         MirExprKind::PerformCall { effect, .. } => effect_can_panic(effect),

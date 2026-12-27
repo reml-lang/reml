@@ -43,6 +43,6 @@ fn main() -> int {
   let reml_result = unsafe checksum(Some(head))
   let c_result = (unsafe example_list_checksum(Some(head))) as int
   if reml_result != 312 || c_result != 312 { return 3 }
-  let _ = printf("{}\n", reml_result)
+  printf("{}\n", reml_result)
   0
 }

@@ -14,8 +14,8 @@ fn zone_name(input: string) -> string {
 fn main() -> int {
   let name = zone_name("UTC+09:00")
   let message = zone_name("UTC+99:00")
-  let _ = println(message)
-  let _ = println(name)
+  println(message)
+  println(name)
   match Time.timezone("UTC+99:00") with
   | Ok(_) -> 1
   | Err(error) -> {

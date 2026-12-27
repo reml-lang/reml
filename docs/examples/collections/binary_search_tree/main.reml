@@ -28,7 +28,7 @@ impl Tree {
   fn print_sorted(&self) -> () {
     if let .Node { value, left, right } = self {
       left.print_sorted()
-      let _ = println("{value}")
+      println("{value}")
       right.print_sorted()
     }
   }
@@ -37,8 +37,8 @@ impl Tree {
 fn main() -> int {
   let keys: List<int> = [8, 3, 10, 1, 6, 14, 6]
   let tree = List.fold(keys, Tree.Empty, insert)
-  let _ = println("contains(6) = {tree.contains(6)}")
-  let _ = println("contains(5) = {tree.contains(5)}")
+  println("contains(6) = {tree.contains(6)}")
+  println("contains(5) = {tree.contains(5)}")
   tree.print_sorted()
   0
 }

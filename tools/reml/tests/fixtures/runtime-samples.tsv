@@ -62,7 +62,6 @@ authoring-system-second-operation-unsupported	execution.mir.operation_unsupporte
 authoring-system-sixth-operation-unsupported	execution.mir.operation_unsupported	0
 authoring-system-sixth-types-aot-smoke	execution.mir.operation_unsupported	0
 authoring-system-third-operation-unsupported	execution.mir.operation_unsupported	0
-authoring-text-builder-pattern-error-lifecycle-smoke	execution.mir.operation_unsupported	0
 authoring-text-unicode-owned-boundary-smoke	execution.mir.operation_unsupported	0
 authoring-time-unsupported-routes	execution.mir.operation_unsupported	0
 authoring-time-zone-lifecycle-smoke	execution.mir.operation_unsupported	0

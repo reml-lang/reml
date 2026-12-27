@@ -10,10 +10,10 @@ fn main() -> int {
     | (_, _) -> 1
   let pages = pages + 8
   if rating == 2 && pages == 80 then {
-    let _ = println("V02 session-patterns=ok")
+    println("V02 session-patterns=ok")
     0
   } else {
-    let _ = println("V02 session-patterns=ng")
+    println("V02 session-patterns=ng")
     1
   }
 }

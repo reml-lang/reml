@@ -33,6 +33,77 @@ pub(super) fn detect_handle_missing_with_tokens(tokens: &[Token]) -> Vec<Fronten
     diags
 }
 
+/// 補間の `{…}` の中で `"` を書くと、文字列がそこで終わって次のトークンが密着する。
+pub(super) fn detect_quotes_in_interpolation(tokens: &[Token]) -> Vec<FrontendDiagnostic> {
+    tokens
+        .windows(2)
+        .filter_map(|window| {
+            let [head, next] = window else { return None };
+            if head.kind != TokenKind::StringLiteral
+                || head.span.end != next.span.start
+                || !matches!(
+                    next.kind,
+                    TokenKind::Identifier
+                        | TokenKind::UpperIdentifier
+                        | TokenKind::IntLiteral
+                        | TokenKind::StringLiteral
+                )
+                || !has_open_interpolation(head.lexeme.as_deref()?)
+            {
+                return None;
+            }
+            let mut diagnostic = FrontendDiagnostic::new(
+                "補間の `{…}` の中の `\"` で、文字列がそこで終わっています。`\\\"` と書くか、文字列全体を `\"\"\"` で囲んでください",
+            )
+            .with_severity(DiagnosticSeverity::Error)
+            .with_domain(DiagnosticDomain::Parser)
+            .with_code("language.string.quote_in_interpolation")
+            .with_recoverability(Recoverability::Recoverable)
+            .with_span(Span::new(head.span.end - 1, next.span.end));
+            diagnostic.add_note(DiagnosticNote::new(
+                "language.string.quote_in_interpolation.hint",
+                "例: `\"{m[\\\"key\\\"]}\"` または `\"\"\"{m[\"key\"]}\"\"\"`",
+            ));
+            Some(diagnostic)
+        })
+        .take(1)
+        .collect()
+}
+
+/// 通常の文字列の中身に、閉じていない補間の `{` があるか。
+fn has_open_interpolation(lexeme: &str) -> bool {
+    let Some(body) = lexeme
+        .strip_prefix('"')
+        .filter(|body| !body.starts_with("\"\""))
+        .and_then(|body| body.strip_suffix('"'))
+    else {
+        return false;
+    };
+    let mut depth = 0usize;
+    let mut chars = body.chars().peekable();
+    while let Some(ch) = chars.next() {
+        match ch {
+            '\\' => {
+                // `\u{…}` の波括弧は補間ではない。
+                if chars.next() == Some('u') {
+                    for ch in chars.by_ref() {
+                        if ch == '}' {
+                            break;
+                        }
+                    }
+                }
+            }
+            '{' if depth == 0 && chars.peek() == Some(&'{') => {
+                chars.next();
+            }
+            '{' => depth += 1,
+            '}' => depth = depth.saturating_sub(1),
+            _ => {}
+        }
+    }
+    depth > 0
+}
+
 /// Detects reserved words used as identifiers.
 pub(super) fn detect_reserved_identifier_diagnostics(tokens: &[Token]) -> Vec<FrontendDiagnostic> {
     let mut diags = Vec::new();

@@ -1140,7 +1140,7 @@ paceの計算、入力値の領域検証、表示用データの構築は、外�
 module Book.V05.EffectAnnotation
 
 fn report(value: int) -> int !{io} {
-  let _ = println("V05 effect-annotation=ok")
+  println("V05 effect-annotation=ok")
   value
 }
 

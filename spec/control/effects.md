@@ -130,7 +130,7 @@ fn main() -> i64 !{io} {
 fn main() -> int !{io} {
   let total = effect {} 20 + 22
   effect {io} {
-    let _ = println("合計を確かめました")
+    println("合計を確かめました")
   }
   total
 }
@@ -724,6 +724,10 @@ fn main() -> i64 =
 次の二つは、宣言・対象計算を省いた操作節の断片です。`operation get(resume) { let result = resume(1); result }` はperform地点へ `1` を渡して再開し、再開先全体の完了値を `result` として受け取ります。
 
 `operation get(resume) { resume(1) }` は、その完了値をそのままハンドラの結果として返します。
+
+**外側の変数の共有。** 対象計算と各節は、`handle` の外側で宣言した `var` と、`&write` で受け取った借用先を外側のコードと共有します。どこで代入しても、以後の節、再開した計算、`handle` を終えた後の外側から新しい値が見えます。
+
+継続を再開しても、再開せずに放棄しても、代入は巻き戻りません。
 
 再開はワンショットが既定です。同じ継続の複数回再開は `effects.handler.invalid_resume` となります。
 

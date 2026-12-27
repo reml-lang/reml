@@ -8,12 +8,12 @@ fn main() -> int {
   match Parse.lexer_spec.decode(specification) with
     | Ok(lexer) -> {
       let output = Parse.tokenize(lexer, "g5-smoke", "if == =")
-      let _ = println(Parse.lexer_output.to_json(output, false))
-      let _ = println(Parse.lexer_output.to_json(output, true))
+      println(Parse.lexer_output.to_json(output, false))
+      println(Parse.lexer_output.to_json(output, true))
       0
     }
     | Err(message) -> {
-      let _ = println(message)
+      println(message)
       1
     }
 }

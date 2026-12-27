@@ -1,0 +1,6 @@
+use std.path as Path
+
+fn main() -> int {
+  let p = Path.from_string("x").unwrap()
+  0
+}

@@ -33,7 +33,7 @@ fn verify_random_range() {
   match Random.int(rng, -4..5) with
   | Ok(value) -> {
     if value < -4 || value >= 5 then panic("区間外の抽選")
-    let _ = printf("整数 {}\n", value)
+    printf("整数 {}\n", value)
   }
   | Err(_) -> panic("有効な区間")
   let _ = Random.next_u64(control)
@@ -65,7 +65,7 @@ fn verify_weights() {
 fn verify_find() {
   let items = Iter.enumerate(Iter.range(0, 5, 1))
   match Iter.find(items, (index, value) => {
-    let _ = printf("検索 {} {}\n", index, value)
+    printf("検索 {} {}\n", index, value)
     value >= 2
   }) with
   | Some((2, 2)) -> ()

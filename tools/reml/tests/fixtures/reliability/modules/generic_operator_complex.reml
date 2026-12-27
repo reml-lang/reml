@@ -21,6 +21,6 @@ fn main() -> int {
   let b = C.to_string(poly(z, w))
   let c = C.to_string(power(z, 3))
   let d = C.to_string(total([z, w, z], C.new(0.0, 0.0)))
-  let _ = println("{a} {b} {c} {d} {poly(2, 3)} {power(1.5, 3)}")
+  println("{a} {b} {c} {d} {poly(2, 3)} {power(1.5, 3)}")
   0
 }

@@ -8,6 +8,6 @@ fn turned(v: Vec3) -> Vec3 !{} = spin(v)
 fn main() -> int {
   let a = Ball { center: vec3(0, 3, 4), radius: 2 }
   let b = Ball { center: vec3(0, 0, 0), radius: 1 }
-  let _ = println("{quiet(a)} {Pair { a, b }.gap} {turned(vec3(1, 0, 0)).length} {a.moved(by: vec3(0, 0, 1)).center.z}")
+  println("{quiet(a)} {Pair { a, b }.gap} {turned(vec3(1, 0, 0)).length} {a.moved(by: vec3(0, 0, 1)).center.z}")
   0
 }

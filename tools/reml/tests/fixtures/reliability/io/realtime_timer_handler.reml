@@ -39,7 +39,7 @@ fn start_checked(before: Instant, label: string) -> Result<TimerHandle, RealTime
       !is_timer_error(Realtime.wait_timer(event.timer_handle), RealTimeErrorKind.SelfWait)
     then panic("イベントの時刻または自己待機の結果が異なります")
     else {
-      let _ = Io.println(label)
+      Io.println(label)
       ()
     }
   }

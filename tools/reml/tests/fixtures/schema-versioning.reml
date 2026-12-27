@@ -7,8 +7,8 @@ fn result(old: Schema<int>, next: Schema<int>) -> int {
         0
       }
     | Err(error) -> {
-        let _ = println(error.component)
-        let _ = println(error.version)
+        println(error.component)
+        println(error.version)
         1
       }
 }

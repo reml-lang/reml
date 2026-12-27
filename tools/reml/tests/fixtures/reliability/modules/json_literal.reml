@@ -22,12 +22,12 @@ fn main() {
   match wrap() with | .Ok(v) -> show(v) | .Err(_) -> ()
   let m: Map<string, int> = { "a-b": 1, c: 2 }
   let k = "a-b"
-  let _ = println("{first(m.get(k))} {m.len()}")
+  println("{first(m.get(k))} {m.len()}")
   let e: Map<string, float> = {}
-  let _ = println("{e.len()}")
+  println("{e.len()}")
   let deep: Map<string, List<int>> = { xs: [1, 2], ys: [] }
   let x = "xs"
-  let _ = println("{first(deep.get(x) |> Option.map(v => 7))}")
+  println("{first(deep.get(x) |> Option.map(v => 7))}")
   let empty: Json = {}
   show(empty)
   let xs: List<Json> = [{ a: 1 }, ["b"]]

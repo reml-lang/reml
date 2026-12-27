@@ -4,13 +4,13 @@ fn early(stop: bool) -> int {
 }
 
 fn main() -> int {
-  let _ = println("{early(true)} {early(false)}")
+  println("{early(true)} {early(false)}")
   let pick = 1
   let arm: u8 = match pick with
     | 0 -> 6
     | 1 -> 7
     | _ -> 9
   let branch: u8 = if pick == 0 then 5 else 8
-  let _ = println("{arm} {branch}")
+  println("{arm} {branch}")
   0
 }

@@ -493,7 +493,9 @@ impl TypecheckViolation {
                 "期待する型は `{}` ですが、実際の型は `{}` です。{}",
                 expected.source_display(),
                 actual.source_display(),
-                array_length_hint(&expected, &actual) + tuple_parameter_hint(&expected, &actual)
+                array_length_hint(&expected, &actual)
+                    + tuple_parameter_hint(&expected, &actual)
+                    + numeric_cast_hint(&expected, &actual)
             ),
             span: Some(span),
             notes,
@@ -507,6 +509,17 @@ impl TypecheckViolation {
             pattern_missing_ranges: None,
             pattern_range: None,
         }
+    }
+}
+
+/// 整数と浮動小数点数は自動では変換しない。
+fn numeric_cast_hint(expected: &Type, actual: &Type) -> &'static str {
+    let is_int = |ty: &Type| matches!(ty, Type::Builtin(builtin) if builtin.is_integer());
+    let is_float = |ty: &Type| matches!(ty, Type::Builtin(BuiltinType::Float));
+    if is_int(expected) && is_float(actual) || is_float(expected) && is_int(actual) {
+        "整数と浮動小数点数は自動では変換しません。`値 as float` か `値 as int` と書いてください。"
+    } else {
+        ""
     }
 }
 

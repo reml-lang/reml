@@ -33,6 +33,7 @@ use reml_mir::{
     integer_literal_value, CapabilityStage, MirFactoryLayout, MirRecordField, MirSumType,
 };
 
+mod abandonment;
 mod adt_method;
 mod algebraic_place;
 mod builtin;
@@ -43,6 +44,7 @@ mod effect_defer;
 mod escape_analysis;
 mod explicit_return;
 mod generic_instances;
+mod handler_cells;
 pub(crate) use generic_instances::omit_unused_factory_layouts;
 mod fixed_array;
 mod inline_value;
@@ -165,6 +167,8 @@ const INTRINSIC_STRING_COMPARE: &str = "@string_compare";
 const INTRINSIC_STR_CONCAT: &str = "@reml_str_concat";
 const INTRINSIC_STR_CONCAT_PARTS: &str = "@reml_str_concat_parts";
 const INTRINSIC_PERFORM: &str = "@reml_perform1";
+const INTRINSIC_PERFORM_OWNED: &str = "@reml_perform_owned_v1";
+const INTRINSIC_HANDLER_RETURN_OWNED: &str = "@reml_effect_handler_return_owned_v1";
 const INTRINSIC_PERFORM_STANDARD_IO_OWNED: &str = "@reml_perform_standard_io_owned_v1";
 const INTRINSIC_EFFECT_STACK_PUSH: &str = "@reml_effect_stack_push";
 const INTRINSIC_EFFECT_STACK_POP: &str = "@reml_effect_stack_pop";
@@ -2804,6 +2808,12 @@ struct LlvmBuilder {
     pending_exit: Vec<panic_flow::PendingValue>,
     return_positions: Rc<HashSet<MirExprId>>,
     non_escaping_allocs: Rc<HashSet<MirExprId>>,
+    /// Mutable locals that an effect handler shares with the enclosing code.
+    handler_shared_names: Rc<HashSet<String>>,
+    /// Whether owned bindings are registered for release when a handler abandons this function.
+    releases_when_abandoned: bool,
+    /// Addresses of the heap cells that hold those locals in this function.
+    handler_cells: HashSet<String>,
     running_defer: bool,
     defer_exit: Option<panic_flow::DeferExit>,
     pattern_panic_exit: Option<String>,
@@ -2831,6 +2841,10 @@ struct LlvmBuilder {
     active_signatures: Rc<HashMap<String, ActivePatternSignature>>,
     /// Pre-erasure source type tokens for function parameters.
     function_param_type_tokens: Rc<HashMap<String, Vec<String>>>,
+    /// Whether some handler writes through a `&write` parameter of its enclosing function.
+    handlers_capture_write_borrow: bool,
+    /// Functions that a handler may abandon while they are suspended.
+    suspending_functions: Rc<HashSet<String>>,
     /// Generic target layout requirements for each function.
     function_layout_requirements: Rc<HashMap<String, Vec<reml_mir::MirGenericLayoutParam>>>,
     /// Function return types.
@@ -2899,6 +2913,10 @@ struct LlvmSharedContext {
     function_signatures: Rc<HashMap<String, Vec<String>>>,
     active_signatures: Rc<HashMap<String, ActivePatternSignature>>,
     function_param_type_tokens: Rc<HashMap<String, Vec<String>>>,
+    /// Whether some handler writes through a `&write` parameter of its enclosing function.
+    handlers_capture_write_borrow: bool,
+    /// Functions that a handler may abandon while they are suspended.
+    suspending_functions: Rc<HashSet<String>>,
     function_layout_requirements: Rc<HashMap<String, Vec<reml_mir::MirGenericLayoutParam>>>,
     /// Function return types.
     function_return_types: Rc<HashMap<String, String>>,
@@ -2928,6 +2946,9 @@ impl LlvmSharedContext {
             pending_exit: Vec::new(),
             return_positions: Rc::default(),
             non_escaping_allocs: Rc::default(),
+            handler_shared_names: Rc::default(),
+            releases_when_abandoned: false,
+            handler_cells: HashSet::new(),
             running_defer: false,
             defer_exit: None,
             pattern_panic_exit: None,
@@ -2948,6 +2969,8 @@ impl LlvmSharedContext {
             function_signatures: self.function_signatures.clone(),
             active_signatures: self.active_signatures.clone(),
             function_param_type_tokens: self.function_param_type_tokens.clone(),
+            handlers_capture_write_borrow: self.handlers_capture_write_borrow,
+            suspending_functions: self.suspending_functions.clone(),
             function_layout_requirements: self.function_layout_requirements.clone(),
             function_return_types: self.function_return_types.clone(),
             logging_witnesses: self.logging_witnesses.clone(),
@@ -3249,6 +3272,8 @@ impl LlvmBuilder {
             function_signatures: self.function_signatures.clone(),
             active_signatures: self.active_signatures.clone(),
             function_param_type_tokens: self.function_param_type_tokens.clone(),
+            handlers_capture_write_borrow: self.handlers_capture_write_borrow,
+            suspending_functions: self.suspending_functions.clone(),
             function_layout_requirements: self.function_layout_requirements.clone(),
             function_return_types: self.function_return_types.clone(),
             logging_witnesses: self.logging_witnesses.clone(),
@@ -3792,6 +3817,10 @@ pub struct CodegenContext {
     function_signatures: Rc<HashMap<String, Vec<String>>>,
     active_signatures: Rc<HashMap<String, ActivePatternSignature>>,
     function_param_type_tokens: Rc<HashMap<String, Vec<String>>>,
+    /// Whether some handler writes through a `&write` parameter of its enclosing function.
+    handlers_capture_write_borrow: bool,
+    /// Functions that a handler may abandon while they are suspended.
+    suspending_functions: Rc<HashSet<String>>,
     function_layout_requirements: Rc<HashMap<String, Vec<reml_mir::MirGenericLayoutParam>>>,
     function_return_types: Rc<HashMap<String, String>>,
     logging_witnesses: Rc<LoggingWitnesses>,
@@ -3905,6 +3934,8 @@ impl CodegenContext {
             function_signatures: self.function_signatures.clone(),
             active_signatures: self.active_signatures.clone(),
             function_param_type_tokens: self.function_param_type_tokens.clone(),
+            handlers_capture_write_borrow: self.handlers_capture_write_borrow,
+            suspending_functions: self.suspending_functions.clone(),
             function_layout_requirements: self.function_layout_requirements.clone(),
             function_return_types: self.function_return_types.clone(),
             logging_witnesses: self.logging_witnesses.clone(),
@@ -3969,6 +4000,8 @@ impl CodegenContext {
             function_signatures,
             active_signatures: Rc::new(HashMap::new()),
             function_param_type_tokens,
+            handlers_capture_write_borrow: false,
+            suspending_functions: Rc::default(),
             function_layout_requirements,
             function_return_types,
             logging_witnesses: Rc::new(HashMap::new()),
@@ -4759,6 +4792,10 @@ impl CodegenContext {
         }
         self.function_signatures = Rc::new(signatures);
         self.function_param_type_tokens = Rc::new(param_type_tokens);
+        self.handlers_capture_write_borrow = handler_cells::capture_write_borrow(functions);
+        if !self.target_machine.is_wasm() {
+            self.suspending_functions = Rc::new(abandonment::suspending_functions(functions));
+        }
         self.function_layout_requirements = Rc::new(layout_requirements);
     }
 
@@ -5420,6 +5457,8 @@ fn build_lambda_function(
     shared: &LlvmSharedContext,
 ) -> LlvmFunction {
     let mut ssa = LlvmBuilder::new(shared, function_name);
+    ssa.handler_shared_names = Rc::new(handler_cells::shared_names(expr_map, shared.handlers_capture_write_borrow));
+    ssa.releases_when_abandoned = ssa.suspending_functions.contains(function_name);
     ssa.invocation_layout_parameters = ssa.callable_layout_types(expr_id).to_vec();
     let mut stub_params = vec![
         format!("{} %env", ssa.pointer_type()),
@@ -5737,6 +5776,8 @@ fn spawn_builder_from_outer(outer: &LlvmBuilder, name: impl Into<String>) -> Llv
     builder
         .source_function_name
         .clone_from(&outer.source_function_name);
+    builder.handler_shared_names = outer.handler_shared_names.clone();
+    builder.releases_when_abandoned = outer.releases_when_abandoned;
     builder
 }
 
@@ -5811,7 +5852,10 @@ fn bind_handler_payload_params(
                 _ if expected_ty == ssa.string_type() => {
                     ensure_string_value(payload_value, ssa, "handler payload")
                 }
-                _ => payload_value,
+                _ => source_ty
+                    .as_deref()
+                    .and_then(|ty| inline_aggregate::from_type_token(ty, &ssa.type_mapping))
+                    .map_or(payload_value.clone(), |aggregate| aggregate.unbox_value(payload_value, ssa)),
             };
         }
         instrs.extend(payload_value.instrs.clone());
@@ -5868,7 +5912,10 @@ fn bind_handler_payload_params(
                 _ if expected_ty == ssa.string_type() => {
                     ensure_string_value(elem_value, ssa, "handler payload tuple")
                 }
-                _ => elem_value,
+                _ => source_ty
+                    .as_deref()
+                    .and_then(|ty| inline_aggregate::from_type_token(ty, &ssa.type_mapping))
+                    .map_or(elem_value.clone(), |aggregate| aggregate.unbox_value(elem_value, ssa)),
             };
         }
         instrs.extend(elem_value.instrs.clone());
@@ -5902,6 +5949,8 @@ struct HandlerCaptureInfo {
     ty: String,
     source_ty: Option<String>,
     is_parse_parser: bool,
+    /// Whether the environment holds the address of a shared cell instead of a copied value.
+    shared: bool,
 }
 
 /// Pairs each handler capture value with its metadata.
@@ -5909,6 +5958,8 @@ struct HandlerCaptureInfo {
 struct HandlerCaptureValue {
     info: HandlerCaptureInfo,
     value: EmittedValue,
+    /// Whether `value` is a cell made for this environment, which becomes its only owner.
+    wrapped: bool,
 }
 
 /// Checks whether a name is in the set of bound scopes.
@@ -6139,13 +6190,12 @@ fn collect_free_identifiers(
     }
 }
 
-/// Collects the variables captured by a handler along with their values.
-fn collect_handle_capture_values(
+/// Collects the outer names that a handle target or its handler clauses refer to.
+fn collect_handle_free_names(
     target: MirExprId,
     handler: &MirHandlerDecl,
     expr_map: &HashMap<MirExprId, &MirExpr>,
-    ssa: &mut LlvmBuilder,
-) -> Vec<HandlerCaptureValue> {
+) -> HashSet<String> {
     let mut referenced = HashSet::new();
     let mut visited = HashSet::new();
     let mut bound: Vec<HashSet<String>> = Vec::new();
@@ -6183,39 +6233,67 @@ fn collect_handle_capture_values(
         }
     }
 
-    let mut names: Vec<String> = referenced.into_iter().collect();
+    referenced
+}
+
+/// Collects the variables captured by a handler along with their values.
+fn collect_handle_capture_values(
+    target: MirExprId,
+    handler: &MirHandlerDecl,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> Vec<HandlerCaptureValue> {
+    let mut names: Vec<String> = collect_handle_free_names(target, handler, expr_map)
+        .into_iter()
+        .collect();
     names.sort();
 
     let mut captures = Vec::new();
     for name in names {
-        if let Some(binding) = ssa.resolve_local(&name) {
-            let value = emit_local_binding_value(binding.clone(), ssa, &format!("{name}_capture"));
+        let binding = ssa.resolve_local(&name).or_else(|| {
+            ssa.resolve_param(&name).map(|ty| LocalBinding {
+                ptr: String::new(),
+                value_operand: Some(format!("%{}", llvm_parameter_name(&name))),
+                ty: ty.clone(),
+                source_ty: None,
+                is_parse_parser: false,
+            })
+        });
+        let Some(binding) = binding else {
+            continue;
+        };
+        let mut info = HandlerCaptureInfo {
+            name,
+            ty: binding.ty.clone(),
+            source_ty: binding.source_ty.clone(),
+            is_parse_parser: binding.is_parse_parser,
+            shared: ssa.handler_cells.contains(&binding.ptr),
+        };
+        if info.shared {
             captures.push(HandlerCaptureValue {
-                info: HandlerCaptureInfo {
-                    name,
-                    ty: binding.ty,
-                    source_ty: binding.source_ty,
-                    is_parse_parser: binding.is_parse_parser,
+                info,
+                value: EmittedValue {
+                    ty: ssa.pointer_type(),
+                    operand: binding.ptr,
+                    instrs: Vec::new(),
                 },
-                value,
+                wrapped: false,
             });
             continue;
         }
-        if let Some(param_ty) = ssa.resolve_param(&name) {
-            captures.push(HandlerCaptureValue {
-                info: HandlerCaptureInfo {
-                    name: name.clone(),
-                    ty: param_ty.clone(),
-                    source_ty: None,
-                    is_parse_parser: false,
-                },
-                value: EmittedValue {
-                    ty: param_ty.clone(),
-                    operand: format!("%{}", llvm_parameter_name(&name)),
-                    instrs: Vec::new(),
-                },
-            });
+        let borrow = handler_cells::borrow_type(&info.name, info.source_ty.as_deref(), expr_map);
+        let mut value = emit_local_binding_value(binding, ssa, &format!("{}_capture", info.name));
+        let wrapped = borrow.is_some();
+        if wrapped {
+            value = handler_cells::wrap_borrow(value, ssa);
+            info.source_ty = borrow;
+            info.shared = true;
         }
+        captures.push(HandlerCaptureValue {
+            info,
+            value,
+            wrapped,
+        });
     }
     captures
 }
@@ -6233,7 +6311,12 @@ fn emit_handler_env_tuple(captures: &[HandlerCaptureValue], ssa: &mut LlvmBuilde
         .iter()
         .map(|capture| capture.value.clone())
         .collect();
-    emit_tuple_value_from_args(values, ssa)
+    let mut env = emit_tuple_value_from_args(values, ssa);
+    for capture in captures.iter().filter(|capture| capture.wrapped) {
+        env.instrs
+            .push(release_inline_arc(capture.value.operand.clone(), ssa));
+    }
+    env
 }
 
 /// Packs lambda captures into a tuple environment.
@@ -6445,6 +6528,21 @@ fn bind_handler_env_captures(
                 (ssa.target_sized_integer_type(), index.to_string()),
             ],
         });
+        if capture.shared {
+            // The environment keeps the cell alive, so the address stays valid here.
+            ssa.handler_cells.insert(raw_value.clone());
+            ssa.bind_local(
+                capture.name.clone(),
+                LocalBinding {
+                    ptr: raw_value,
+                    value_operand: None,
+                    ty: capture.ty.clone(),
+                    source_ty: capture.source_ty.clone(),
+                    is_parse_parser: capture.is_parse_parser,
+                },
+            );
+            continue;
+        }
         let value = EmittedValue {
             ty: ssa.pointer_type(),
             operand: raw_value,
@@ -6460,6 +6558,10 @@ fn bind_handler_env_captures(
             ensure_char_value(value, ssa, "handler env")
         } else if capture.ty == "double" {
             ensure_f64_value(value, ssa, "handler env")
+        } else if let Some(aggregate) =
+            inline_aggregate::from_llvm_type(&capture.ty, &ssa.type_mapping)
+        {
+            aggregate.unbox_value(value, ssa)
         } else {
             value
         };
@@ -6662,14 +6764,7 @@ fn build_effect_handler_function(
     }
     if !terminated {
         let (operand, ty) = recover_missing_body_operand(operand, &mut ssa);
-        let value = ensure_call_arg_pointer(
-            EmittedValue {
-                ty,
-                operand,
-                instrs: Vec::new(),
-            },
-            &mut ssa,
-        );
+        let value = value::effect::transfer_result(body, operand, ty, expr_map, &mut ssa).0;
         blocks.push(LlvmBlock {
             label: done.into(),
             instrs: value.instrs,
@@ -6733,31 +6828,30 @@ fn build_effect_handle_target_function(
     }
     if !terminated {
         let (operand, ty) = recover_missing_body_operand(operand, &mut ssa);
-        let value = ensure_call_arg_pointer(
-            EmittedValue {
-                ty,
-                operand,
-                instrs: Vec::new(),
-            },
-            &mut ssa,
-        );
+        let (value, owned) =
+            value::effect::transfer_result(target, operand, ty, expr_map, &mut ssa);
         let mut instrs = value.instrs;
         let mut output = value.operand;
         if let Some(return_symbol) = return_handler {
-            let release_input =
-                release_borrowed_call_temporary(target, &output, expr_map, &mut ssa);
+            let pointer = ssa.pointer_type();
             let result = ssa.new_tmp("handle_return");
+            let env = (pointer.clone(), "%env".to_string());
+            let (callee, args) = if owned && output != "null" {
+                ssa.register_decl(format!(
+                    "declare {pointer} {INTRINSIC_HANDLER_RETURN_OWNED}({pointer}, {pointer}, {pointer})"
+                ));
+                let handler = (pointer.clone(), return_symbol.to_string());
+                (INTRINSIC_HANDLER_RETURN_OWNED, vec![handler, (pointer.clone(), output), env])
+            } else {
+                let resume = (pointer.clone(), "null".to_string());
+                (return_symbol, vec![resume, (pointer.clone(), output), env])
+            };
             instrs.push(LlvmInstr::Call {
                 result: Some(result.clone()),
-                ret_ty: ssa.pointer_type(),
-                callee: return_symbol.into(),
-                args: vec![
-                    (ssa.pointer_type(), "null".into()),
-                    (ssa.pointer_type(), output),
-                    (ssa.pointer_type(), "%env".into()),
-                ],
+                ret_ty: pointer,
+                callee: callee.into(),
+                args,
             });
-            instrs.extend(release_input);
             output = result;
         }
         register_resume_return_if_needed_decl(&mut ssa);
@@ -7516,6 +7610,7 @@ fn build_c_main_wrapper(
             },
         );
         let status = shutdown_status(format!("i32 {phi}"), &mut teardown);
+        let status = stdio_exit_status(status, &mut ssa, &mut teardown);
         teardown.push(panic_flow::finish(&mut ssa));
         blocks.push(LlvmBlock {
             label: teardown_block.into(),
@@ -7526,6 +7621,7 @@ fn build_c_main_wrapper(
         user_instrs.extend(exit_instrs);
         user_instrs.extend(teardown);
         let status = shutdown_status(exit_value, &mut user_instrs);
+        let status = stdio_exit_status(status, &mut ssa, &mut user_instrs);
         blocks.push(LlvmBlock {
             label: user_block_label,
             instrs: user_instrs,
@@ -7539,6 +7635,26 @@ fn build_c_main_wrapper(
         attributes: Vec::new(),
         blocks,
     }
+}
+
+/// 標準出力へ書けなかった場合は、成功の終了コードを 1 にする。Wasm は WASI アダプターが扱う。
+fn stdio_exit_status(
+    status: String,
+    ssa: &mut LlvmBuilder,
+    instrs: &mut Vec<LlvmInstr>,
+) -> String {
+    if ssa.is_wasm {
+        return status;
+    }
+    let symbol = "@reml_stdio_exit_status";
+    ssa.register_decl(format!("declare i32 {symbol}(i32)"));
+    instrs.push(LlvmInstr::Call {
+        result: Some("%stdio_exit_status".into()),
+        ret_ty: "i32".into(),
+        callee: symbol.into(),
+        args: vec![("i32".into(), status.trim_start_matches("i32 ").into())],
+    });
+    "i32 %stdio_exit_status".into()
 }
 
 /// Generates the private v1 entry export for a Core Wasm reactor.
@@ -8642,6 +8758,8 @@ fn collect_llvm_ir_uses(
         function_signatures: Rc::new(HashMap::new()),
         active_signatures: Rc::new(HashMap::new()),
         function_param_type_tokens: Rc::new(HashMap::new()),
+        handlers_capture_write_borrow: false,
+        suspending_functions: Rc::default(),
         function_layout_requirements: Rc::new(HashMap::new()),
         function_return_types: Rc::new(HashMap::new()),
         logging_witnesses: Rc::new(HashMap::new()),
@@ -9588,6 +9706,8 @@ fn lower_entry_expr_to_blocks(
     }
     let mut ssa = LlvmBuilder::new(shared, function_name);
     ssa.enable_raw_owner_slots(&expr_map);
+    ssa.handler_shared_names = Rc::new(handler_cells::shared_names(&expr_map, shared.handlers_capture_write_borrow));
+    ssa.releases_when_abandoned = ssa.suspending_functions.contains(function_name);
     ssa.set_rec_binding_name(module_binding_name_from_function(function_name));
     let param_tokens = ssa
         .function_param_type_tokens(function_name)
@@ -17999,6 +18119,7 @@ fn release_borrowed_call_temporary(
             | MirExprKind::Record { .. }
     ) || !ssa.is_wasm_target()
         && matches!(expr.kind, MirExprKind::Propagate { .. })
+        || value::effect::result_is_owned(expr, ssa)
         || aggregate_projection_is_owned(expr, expr_map, ssa)
         || is_owned_nullary_constructor(expr, ssa)
         || (control_flow_result && control_flow_result_is_owned(&expr.ty, ssa))
@@ -20774,6 +20895,7 @@ fn emit_current_scope_managed_releases(
         };
         instrs.push(emit_pointer_release(&callee, value, ssa));
     }
+    instrs.extend(handler_cells::release_current_scope(ssa));
     instrs
 }
 
@@ -20826,6 +20948,7 @@ fn emit_current_scope_unique_releases(
         };
         instrs.push(emit_pointer_release(&callee, value, ssa));
     }
+    instrs.extend(handler_cells::release_current_scope(ssa));
     instrs
 }
 
@@ -21443,14 +21566,12 @@ fn bind_single_pattern_name(
         retain_managed_value
     };
     let ptr = ssa.new_tmp(&format!("{name}_addr"));
-    let mut instrs = vec![
-        ssa.scoped_stack_slot(ptr.clone(), llvm_ty.clone()),
-        LlvmInstr::Store {
-            ty: llvm_ty.clone(),
-            ptr: ptr.clone(),
-            value: operand.clone(),
-        },
-    ];
+    let mut instrs = handler_cells::binding_slot(name, &ptr, &llvm_ty, ssa);
+    instrs.push(LlvmInstr::Store {
+        ty: llvm_ty.clone(),
+        ptr: ptr.clone(),
+        value: operand.clone(),
+    });
     if llvm_ty == ssa.string_type() && retain_managed_value {
         instrs.extend(emit_raw_string_owner_call(&operand, true, ssa));
     }
@@ -21524,6 +21645,7 @@ fn bind_single_pattern_name(
     {
         effect_defer::register_io_owner(&ptr, ssa, &mut instrs);
     }
+    abandonment::register_binding(&ptr, &llvm_ty, value_reml_ty, ssa, &mut instrs);
     ssa.bind_local(
         name.to_string(),
         LocalBinding {
@@ -23420,9 +23542,6 @@ fn native_io_error_result(symbol: &str) -> bool {
     matches!(
         symbol,
         "reml_std_io_open"
-            | "reml_std_io_print"
-            | "reml_std_io_println"
-            | "reml_std_io_eprintln"
             | "reml_std_io_create"
             | "reml_std_io_sync_all"
             | "reml_std_io_sync_data"
@@ -30444,7 +30563,7 @@ fn bind_pattern_value_with_source(
     }
 
     let ptr = ssa.new_tmp(&format!("{name}_addr"));
-    instrs.push(ssa.scoped_stack_slot(ptr.clone(), binding_ty.clone()));
+    instrs.extend(handler_cells::binding_slot(name, &ptr, &binding_ty, ssa));
     instrs.push(LlvmInstr::Store {
         ty: value_ty.clone(),
         ptr: ptr.clone(),

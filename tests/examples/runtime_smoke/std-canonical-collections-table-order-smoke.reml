@@ -53,7 +53,7 @@ fn main() -> int {
       reinserted_keys == 231 && retained_keys == 231 &&
       map_keys == 123 && map_values == 923 && saved_keys == 213
     then {
-      let _ = println("table order and views ok")
+      println("table order and views ok")
       0
     }
     else 1

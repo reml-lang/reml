@@ -3,6 +3,6 @@ module SpecAudit.TypeCastPrint.FormatHex
 fn main() -> int {
   let value = 255
   let s = format("hex={:x}", value)
-  let _ = println(s)
+  println(s)
   0
 }

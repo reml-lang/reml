@@ -26,7 +26,7 @@ fn main() -> int !{io, write, io_blocking, mem, panic, read} {
           | Err(_) -> 5
           | Ok(written) -> {
             if count == 7 && written == 7 && Result.is_err(reader.read_exact(1)) {
-              let _ = println("dynamic Reader Writer dispatch")
+              println("dynamic Reader Writer dispatch")
               0
             } else { 7 }
           }

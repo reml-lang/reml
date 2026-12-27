@@ -10,6 +10,6 @@ fn main() -> int {
   for i in 0..5 { a = next(a, i) }
   let kept = pick(a, original, false)
   let taken = pick(a, original, true)
-  let _ = println("{a[0]} {a[4]} {original[0]} {kept[0]} {taken[1]} {next(taken, 0)[0]}")
+  println("{a[0]} {a[4]} {original[0]} {kept[0]} {taken[1]} {next(taken, 0)[0]}")
   0
 }

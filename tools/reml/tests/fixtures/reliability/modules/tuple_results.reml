@@ -20,6 +20,6 @@ fn main() -> int {
   }
   let ((p, q), r) = nested(0.0)
   let (w, x) = words("w{total}")
-  let _ = println("{total} {SHARED.0} {base.1} {p} {q} {r} {w} {x}")
+  println("{total} {SHARED.0} {base.1} {p} {q} {r} {w} {x}")
   0
 }

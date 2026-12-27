@@ -15,22 +15,22 @@ fn main() -> int {
   var count = [0; 1]
   let once = [next(count); 5]
   let none = [next(count); 0]
-  let _ = println("{once[0]} {once[4]} {len(none)} {count[0]}")
+  println("{once[0]} {once[4]} {len(none)} {count[0]}")
 
   // 行は互いに独立している。
   var grid: float[SIZE][SIZE] = [[0; SIZE]; SIZE]
   grid[1][2] = 5
-  let _ = println("{grid[0][2]} {grid[1][2]} {grid[2][2]}")
+  println("{grid[0][2]} {grid[1][2]} {grid[2][2]}")
 
   let cells = [Cell { x: 1.5, n: 2 }; SIZE]
   let pairs = [(1, 2.5); 2]
   let bytes: u8[3] = [255; 3]
-  let _ = println("{cells[3].x} {pairs[1].1} {bytes[2]} {TABLE[3]} {[true; 20][19]}")
+  println("{cells[3].x} {pairs[1].1} {bytes[2]} {TABLE[3]} {[true; 20][19]}")
 
   var long = [1.5; 40]
   long[39] = 2
   var sum = 0.0
   for value in long { sum += value }
-  let _ = println("{sum} {total([2; 3])} {filled(3.5)[2]} {filled('q')[0]} {[2; 3] == [2, 2, 2]}")
+  println("{sum} {total([2; 3])} {filled(3.5)[2]} {filled('q')[0]} {[2; 3] == [2, 2, 2]}")
   0
 }

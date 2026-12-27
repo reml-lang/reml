@@ -13,10 +13,10 @@ fn project(record: AuthoringRecord) -> int {
 fn main() -> int {
   let record = build_record("sum", 19, 23)
   if project(record) == 42 then {
-    let _ = println("authoring_record_source_metadata result=ok")
+    println("authoring_record_source_metadata result=ok")
     0
   } else {
-    let _ = println("authoring_record_source_metadata result=ng")
+    println("authoring_record_source_metadata result=ng")
     1
   }
 }

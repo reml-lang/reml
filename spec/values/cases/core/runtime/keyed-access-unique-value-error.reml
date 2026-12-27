@@ -6,5 +6,5 @@ fn first(groups: Map<string, Buffer<int>>) -> int {
 }
 
 fn main() {
-  let _ = println("{first(Map.empty())}")
+  println("{first(Map.empty())}")
 }

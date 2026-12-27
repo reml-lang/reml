@@ -11,6 +11,6 @@ fn main() -> int {
     Text.utf8.encode("\u{12}4"),
     config
   )
-  let _ = println("observed")
+  println("observed")
   0
 }

@@ -11,7 +11,7 @@ fn has_task(m: Model, id: int, title: string, done: bool) -> bool {
 fn show(m: Model) {
   let nodes = view(m).nodes
   assert(nodes[4].node.label == nodes[5].node.label)
-  let _ = println(nodes[4].node.label)
+  println(nodes[4].node.label)
 }
 
 fn main() -> int {

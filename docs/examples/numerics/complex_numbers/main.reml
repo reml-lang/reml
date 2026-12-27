@@ -2,7 +2,7 @@ use std.math.complex as C
 use std.math.complex.{Complex}
 
 fn show(label: string, value: Complex) -> () {
-  let _ = printf("{} = {}\n", label, C.to_string(value))
+  printf("{} = {}\n", label, C.to_string(value))
 }
 
 fn show_quotient(label: string, z: Complex, w: Complex) -> () =
@@ -24,7 +24,7 @@ fn main() -> int {
   show("z * w", z * w)
   show_quotient("z / w", z, w)
   show("conj(z)", C.conj(z))
-  let _ = printf("|z|^2 = {}\n", C.abs_squared(z))
+  printf("|z|^2 = {}\n", C.abs_squared(z))
   show_quotient("z / 0", z, C.new(0.0, 0.0))
   0
 }

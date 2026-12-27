@@ -3,6 +3,6 @@ struct Size { x: int, y: int }
 
 fn main() -> int {
   let Size { x, y } = Point { x: 1, y: 2 }
-  let _ = println("{x + y}")
+  println("{x + y}")
   0
 }

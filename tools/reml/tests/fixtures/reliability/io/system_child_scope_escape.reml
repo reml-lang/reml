@@ -10,7 +10,7 @@ fn escape_through_failure(command: Command) -> Result<i64, ChildScopeError<Child
 
 fn callback_effect_exceeds_limit(command: Command) -> Result<i64, ChildScopeError<string>> !{process, io.blocking} {
   std.system.process.with_child(command, Duration.from_millis(10), Duration.from_millis(10), _child => {
-    let _ = println("本体の効果")
+    println("本体の効果")
     Ok(42)
   })
 }

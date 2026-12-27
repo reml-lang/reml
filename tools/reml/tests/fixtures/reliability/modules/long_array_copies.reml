@@ -17,53 +17,53 @@ fn main() -> int {
   // 写した後に元を変える。
   let old = a
   a[0] = 100
-  let _ = println("{old[0]} {a[0]}")
+  println("{old[0]} {a[0]}")
   // 入れ替え
   var b = [0.5; 20]
   let t = a
   a = b
   b = t
-  let _ = println("{a[0]} {b[0]} {a[19]} {b[19]}")
+  println("{a[0]} {b[0]} {a[19]} {b[19]}")
   // 後の引数が元を書き換える。
   let pair = (a, poke(a, 7.0), a)
-  let _ = println("{pair.0[0]} {pair.1} {pair.2[0]}")
+  println("{pair.0[0]} {pair.1} {pair.2[0]}")
   let same = a == { a[0] = 8.0
     a }
-  let _ = println("{same} {a[0]} {a == a} {a == b}")
+  println("{same} {a[0]} {a == a} {a == b}")
   // 分岐と繰り返しをまたぐ。
   for i in 0..4 {
     let before = a
     a = if i % 2 == 0 then b else [i as float; 20]
     b = before
     a[i] += 1
-    let _ = println("{i} {a[0]} {a[i]} {b[0]} {before[i]} {sum(a)}")
+    println("{i} {a[0]} {a[i]} {b[0]} {before[i]} {sum(a)}")
   }
   // 走査中の書き換えは、走査する値に影響しない。
   var seen = 0.0
   for x in a { a[19] = 1000
     seen += x }
-  let _ = println("{seen} {a[19]}")
+  println("{seen} {a[19]}")
   let m = match note(2) with | 0 -> a | 2 -> old | _ -> b
-  let _ = println("{m[3]} {sum(m)}")
+  println("{m[3]} {sum(m)}")
   // 計算した要素を含むリテラル
   let x = note(5)
   var i = 0
   while i < 3 {
     let lit = [0, 1, 2, 3, 4, 5, 6, note(i), 8, 9, 10, 11, x + i, 13, 14, 15, 16, 17, 18, 19]
-    let _ = println("{lit[7]} {lit[12]} {lit[19]} {TABLE[i + 17]} {SHARED[17]}")
+    println("{lit[7]} {lit[12]} {lit[19]} {TABLE[i + 17]} {SHARED[17]}")
     i += 1
   }
   let all = [x * 0, x * 1, x * 2, x * 3, x * 4, x * 5, x * 6, x * 7, x * 8, x * 9, x * 10, x * 11, x * 12, x * 13, x * 14, x * 15, x * 16, x * 17]
   let bytes: u8[18] = [255, 254, 253, 252, 251, 250, 249, 248, 247, 246, 245, 244, 243, 242, 241, 240, 239, 238]
   let small: i16[17] = [0, -300, -600, -900, -1200, -1500, -1800, -2100, -2400, -2700, -3000, -3300, -3600, -3900, -4200, -4500, -4800]
   let neg: float[17] = [-0, -1.25, -2.25, -3.25, -4.25, -5.25, -6.25, -7.25, -8.25, -9.25, -10.25, -11.25, -12.25, -13.25, -14.25, -15.25, -16.25]
-  let _ = println("{all[17]} {bytes[0]} {bytes[17]} {small[16]} {1.0 / neg[0]} {neg[16]}")
+  println("{all[17]} {bytes[0]} {bytes[17]} {small[16]} {1.0 / neg[0]} {neg[16]}")
   let zero = [0.0; 20]
   a = zero
-  let _ = println("{sum(a)} {sum(pass(old))} {change(old)[1]} {old[1]}")
+  println("{sum(a)} {sum(pass(old))} {change(old)[1]} {old[1]}")
   let g = fn(k: int) = old[k] + zero[k]
   let h = [old, zero, b]
-  let _ = println("{g(4)} {h[0][5]} {h[2][0]}")
+  println("{g(4)} {h[0][5]} {h[2][0]}")
   let bx = Some(old)
   let _ = match bx with | Some(v) -> println("{v[9]}") | .None -> println("none")
   0

@@ -33,10 +33,10 @@ fn check_parser() -> Result<Unit, Diagnostic> {
 }
 
 fn main() -> int {
-  let _ = println("[std-canonical-tools-test-test-parser-error] start")
+  println("[std-canonical-tools-test-test-parser-error] start")
   let code = match check_parser() with
     | Ok(_) -> 0
     | Err(_) -> 1
-  let _ = println("[std-canonical-tools-test-test-parser-error] checkpoint: consumed")
+  println("[std-canonical-tools-test-test-parser-error] checkpoint: consumed")
   code
 }

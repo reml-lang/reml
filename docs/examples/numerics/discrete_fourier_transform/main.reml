@@ -25,12 +25,12 @@ fn main() -> int {
   | Ok(spectrum) -> {
     for k in 0..len(spectrum) {
       let value = spectrum.read_at(k)
-      let _ = printf("X[{}] = ({:.6}, {:.6})\n", k, value.re, value.im)
+      printf("X[{}] = ({:.6}, {:.6})\n", k, value.re, value.im)
     }
     0
   }
   | Err(_) -> {
-    let _ = println("変換結果を格納する Buffer を確保できませんでした")
+    println("変換結果を格納する Buffer を確保できませんでした")
     1
   }
 }

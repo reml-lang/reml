@@ -10,6 +10,6 @@ fn main() -> int {
     message: "demo"
   )
   let _json = Lsp.encode_publish("file:///demo.reml", List.singleton(diag))
-  let _ = println("[std-canonical-tools-lsp] publish ok")
+  println("[std-canonical-tools-lsp] publish ok")
   0
 }

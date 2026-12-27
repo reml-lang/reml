@@ -1,5 +1,5 @@
 fn mark(label: string, index: int) -> int {
-  let _ = println(label)
+  println(label)
   index
 }
 

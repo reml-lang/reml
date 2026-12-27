@@ -7,9 +7,9 @@ fn press(m: Model, key: Action) -> Model {
 
 fn show(m: Model) {
   for lamp in m.lamps {
-    let _ = print(if lamp then "●" else "○")
+    print(if lamp then "●" else "○")
   }
-  let _ = println("　{m.moves} 手")
+  println("　{m.moves} 手")
 }
 
 fn main() -> int {

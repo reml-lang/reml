@@ -17,10 +17,10 @@ fn project(value: AuthoringValue) -> int {
 fn main() -> int {
   let value = build_named("answer", 42)
   if project(value) == 42 then {
-    let _ = println("authoring_adt_source_metadata result=ok")
+    println("authoring_adt_source_metadata result=ok")
     0
   } else {
-    let _ = println("authoring_adt_source_metadata result=ng")
+    println("authoring_adt_source_metadata result=ng")
     1
   }
 }

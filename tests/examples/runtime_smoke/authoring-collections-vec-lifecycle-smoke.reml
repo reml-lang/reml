@@ -29,7 +29,7 @@ fn main() -> int {
     | .None -> false
   if popped && Work.len(moved) == 5 && moved[0] == 1 && moved[4] == 5 &&
      Work.len(first) == 1 && first[0] == 7 && Work.len(second) == 1 && second[0] == 8 {
-    let _ = println("バッファの構築・移動・取り出しを確認しました")
+    println("バッファの構築・移動・取り出しを確認しました")
     0
   } else { 1 }
 }

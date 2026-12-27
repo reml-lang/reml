@@ -390,7 +390,7 @@ fn main() -> int {
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 #[test]
-fn eprintln_error_returns_the_stderr_write_result() {
+fn eprintln_error_writes_one_line_and_ignores_stderr_failure() {
     use std::process::Stdio;
 
     let temporary = tempfile::tempdir().unwrap();
@@ -406,11 +406,8 @@ fn main() -> int {
   match IO.read_text(Paths.from_string("missing.txt"), 16, IO.decode_options_default()) with
   | Ok(_) -> 2
   | Err(original) -> {
-    let reported = IO.eprintln_error(original)
-    if original.kind != IoErrorKind.NotFound then return 4
-    match reported with
-    | Ok(_) -> 0
-    | Err(write_error) -> if write_error.kind == IoErrorKind.BrokenPipe then 42 else 3
+    IO.eprintln_error(original)
+    if original.kind != IoErrorKind.NotFound then 4 else 0
   }
 }
 "#,
@@ -453,7 +450,7 @@ fn main() -> int {
         .stderr(Stdio::from(writer))
         .output()
         .unwrap();
-    assert_eq!(closed_stderr.status.code(), Some(42), "{closed_stderr:?}");
+    assert_eq!(closed_stderr.status.code(), Some(0), "{closed_stderr:?}");
     assert!(closed_stderr.stdout.is_empty());
 }
 

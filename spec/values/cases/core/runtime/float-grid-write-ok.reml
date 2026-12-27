@@ -8,7 +8,7 @@ fn main() -> int {
   grid[0][2] = 0.5
   grid[1][0] += 0.25
   set(grid, 1, 2, 42)
-  let _ = println("{grid[0][2]} {grid[1][0]} {grid[1][2]} {grid[0][0]}")
-  let _ = println("{original[0][2]} {original[1][0]} {original[1][2]}")
+  println("{grid[0][2]} {grid[1][0]} {grid[1][2]} {grid[0][0]}")
+  println("{original[0][2]} {original[1][0]} {original[1][2]}")
   0
 }

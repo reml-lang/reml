@@ -533,7 +533,7 @@ impl Mul<Vec2> for float {
 fn main() -> int {
   var at = Vec2 { x: 1.0, y: 2.0 }
   at += 0.5 * Vec2 { x: 4.0, y: 6.0 }
-  let _ = println("{at.x} {at.y}")
+  println("{at.x} {at.y}")
   0
 }
 ```
@@ -569,7 +569,7 @@ fn lerp<T>(from: T, to: T, at: float) -> T where T: Add, T: Mul<float> =
   from * (1.0 - at) + to * at
 
 fn main() -> int {
-  let _ = println("{sum(1, 2)} {lerp(1.0, 3.0, 0.25)}")
+  println("{sum(1, 2)} {lerp(1.0, 3.0, 0.25)}")
   0
 }
 ```

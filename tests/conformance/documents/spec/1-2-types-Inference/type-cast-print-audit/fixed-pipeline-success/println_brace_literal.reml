@@ -2,6 +2,6 @@ module SpecAudit.TypeCastPrint.PrintlnBraceLiteral
 
 fn main() -> int {
   let n = 42
-  let _ = println("plain={{{n}}}")
+  println("plain={{{n}}}")
   0
 }

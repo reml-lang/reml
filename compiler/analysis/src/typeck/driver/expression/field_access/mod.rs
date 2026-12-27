@@ -358,9 +358,10 @@ pub(super) fn infer_with_receiver(
         if is_nominal_record_type(&target_ty, state.env) || private_zoned_local {
             state
                 .violations
-                .push(TypecheckViolation::value_unresolved_ident(
+                .push(TypecheckViolation::value_unknown_member(
                     field.span,
-                    format!("{}.{}", target_ty, field.name).as_str(),
+                    &target_ty.source_display().to_string(),
+                    &field.name,
                 ));
             return make_typed(
                 expr,
@@ -368,7 +369,7 @@ pub(super) fn infer_with_receiver(
                     target: Box::new(target_result),
                     field: field.clone(),
                 },
-                Type::builtin(BuiltinType::Unknown),
+                state.var_gen.fresh_type(),
                 Vec::new(),
             );
         }

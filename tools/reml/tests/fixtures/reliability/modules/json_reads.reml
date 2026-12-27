@@ -44,27 +44,27 @@ fn main() -> int {
   let json = match Json.parse(text) with
   | .Ok(value) -> value
   | .Err(error) -> panic(error.message)
-  let _ = println("path {int_text(primitive(json, 0))} {int_text(primitive(json, 1))} {int_text(primitive(json, 9))}")
+  println("path {int_text(primitive(json, 0))} {int_text(primitive(json, 1))} {int_text(primitive(json, 9))}")
   let name = child(json, "name")
   let on = child(json, "on")
   let none = child(json, "none")
-  let _ = println("name {string_text(name.as_string())} {bool_text(on.as_bool())}")
-  let _ = println("null {none.is_null()} {json.is_null()}")
+  println("name {string_text(name.as_string())} {bool_text(on.as_bool())}")
+  println("null {none.is_null()} {json.is_null()}")
   match child(json, "meshes").items() with
   | .Some(items) -> {
-      let _ = println("items {items.len()}")
+      println("items {items.len()}")
       for item in items {
-        let _ = println("{number(item)} {string_text(item.as_string())} {Json.stringify(Some(item))}")
+        println("{number(item)} {string_text(item.as_string())} {Json.stringify(Some(item))}")
       }
     }
   | .None -> { let _ = println("not an array") }
   match json.fields() with
   | .Some(fields) -> {
       let found = Json.stringify(fields.get("on"))
-      let _ = println("field {found}")
+      println("field {found}")
     }
   | .None -> { let _ = println("not an object") }
-  let _ = println("other {json.items().is_some()} {name.fields().is_some()} {json.as_int().is_some()}")
+  println("other {json.items().is_some()} {name.fields().is_some()} {json.as_int().is_some()}")
   match Json.parse("[1, ") with
   | .Ok(_) -> { let _ = println("parsed") }
   | .Err(error) -> { let _ = println(error.code) }

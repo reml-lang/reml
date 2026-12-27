@@ -12,18 +12,18 @@ fn mk(k: float) -> Big {
 fn sm(s: Small8) -> Small8 = s.{ r: 255, b: -3 }
 fn main() -> int {
   let v = V { x: 1, y: 2 }
-  let _ = println(show(v))
+  println(show(v))
   let g = mk(2.0)
-  let _ = println("{show(g.a.b)} {g.b.n} {show(g.c)} {show(g.b.a)}")
+  println("{show(g.a.b)} {g.b.n} {show(g.c)} {show(g.b.a)}")
   let n: Named = { v: v, s: "nm" }
   let n2 = n.{ v: g.c }
-  let _ = println("{n.s} {show(n.v)} {n2.s} {show(n2.v)}")
+  println("{n.s} {show(n.v)} {n2.s} {show(n2.v)}")
   let s = sm(Small8 { r: 1, g: 200, b: 5, c: true, f: 1.5 })
-  let _ = println("{s.r} {s.g} {s.b} {s.c} {s.f}")
+  println("{s.r} {s.g} {s.b} {s.c} {s.f}")
   let arr = [v, v, g.c, v]
-  let _ = println("{show(arr[2])} {show(arr[1])} {arr[2].x} {v == arr[1]} {v != arr[2]}")
-  let _ = println("{(1.0, v) == (1.0, v)} {Some(v) == Some(g.c)}")
+  println("{show(arr[2])} {show(arr[1])} {arr[2].x} {v == arr[1]} {v != arr[2]}")
+  println("{(1.0, v) == (1.0, v)} {Some(v) == Some(g.c)}")
   for q in arr { let _ = print(show(q)) }
-  let _ = println("")
+  println("")
   0
 }

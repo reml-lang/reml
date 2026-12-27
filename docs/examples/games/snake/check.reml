@@ -18,7 +18,7 @@ fn main() -> int {
   assert(m.body[0] == 105 && List.len(m.body) == 4)
   assert(!occupied(m.body, m.food))
   let length = List.len(m.body)
-  let _ = println("リンゴを食べた　長さ {length}")
+  println("リンゴを食べた　長さ {length}")
 
   // 次に進む 18 番が、尾の場合と胴体の場合を比べる。
   let looped = start.{ body: [17, 33, 34, 18] }
@@ -28,12 +28,12 @@ fn main() -> int {
   let wall = step(start.{ body: [31, 30, 29] })
   assert(wall.phase == Phase.Lost && step(wall).phase == Phase.Lost)
   assert(press(wall, .Start).phase == Phase.Playing)
-  let _ = println("衝突で終了　空白キーで再開")
+  println("衝突で終了　空白キーで再開")
 
   let full = step(start.{
     body: [for i in 0..191 -> 190 - i], food: 191
   })
   assert(full.phase == Phase.Won)
-  let _ = println("全マス制覇！")
+  println("全マス制覇！")
   0
 }

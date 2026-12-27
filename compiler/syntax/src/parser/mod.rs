@@ -119,8 +119,8 @@ mod token_diagnostics;
 use token_diagnostics::{
     detect_chained_static_selection_diagnostics, detect_handle_missing_with_tokens,
     detect_invalid_char_literal_diagnostics, detect_invalid_string_unicode_escapes,
-    detect_invalid_test_scope_diagnostics, detect_reserved_identifier_diagnostics,
-    detect_unsupported_test_generics_diagnostics,
+    detect_invalid_test_scope_diagnostics, detect_quotes_in_interpolation,
+    detect_reserved_identifier_diagnostics, detect_unsupported_test_generics_diagnostics,
 };
 mod expected_tokens;
 use expected_tokens::{

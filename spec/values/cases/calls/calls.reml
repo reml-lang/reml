@@ -7,12 +7,12 @@ fn envelope(signal: int, gain: int = 1) -> Result<int, int> =
   if gain < 0 then Err(7) else Ok(signal * gain)
 
 fn marked(n: int) -> int {
-  let _ = println("入力 {n}")
+  println("入力 {n}")
   n
 }
 
 fn finish(signal: int, change: (int) -> int, offset: int) -> Result<int, int> {
-  let _ = println("後段 {signal}")
+  println("後段 {signal}")
   Ok(change(signal + offset))
 }
 

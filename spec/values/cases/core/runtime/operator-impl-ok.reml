@@ -41,7 +41,7 @@ impl Ray {
 fn show(v: Vec3) -> () { let _ = println("{v.x} {v.y} {v.z}") }
 
 fn named(name: string, v: Vec3) -> Vec3 {
-  let _ = println(name)
+  println(name)
   v
 }
 

@@ -15,6 +15,6 @@ fn main() -> int {
   )
   let diagnostic_copy = diagnostic
   let _ = diagnostic_copy
-  let _ = println("authoring tools lsp related lifecycle=ok")
+  println("authoring tools lsp related lifecycle=ok")
   0
 }

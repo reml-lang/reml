@@ -12,7 +12,7 @@ fn main() -> int {
   let pace = pace_per_hour(72, 45)
   let label = summary(pace, 80)
   if pace == 96 && label == "steady" then {
-    let _ = println("V03 session-functions=ok")
+    println("V03 session-functions=ok")
     0
   } else {
     1

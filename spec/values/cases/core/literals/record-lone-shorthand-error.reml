@@ -1,0 +1,5 @@
+type User = { name: string }
+
+fn make(name: string) -> User = { name }
+
+fn main() -> int = 0

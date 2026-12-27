@@ -1834,7 +1834,7 @@ fn main() -> int {
   let pace = pace_per_hour(72, 45)
   let label = summary(pace, 80)
   if pace == 96 && label == "steady" then {
-    let _ = println("V03 session-functions=ok")
+    println("V03 session-functions=ok")
     0
   } else {
     1
@@ -3673,7 +3673,7 @@ fn apply(value: int, predicate: fn(int) -> bool) -> bool {
 fn main() -> int {
   let reached = pace_checker(80)
   if apply(96, reached) then {
-    let _ = println("V03 session-closure=ok")
+    println("V03 session-closure=ok")
     0
   } else {
     1
@@ -4941,10 +4941,10 @@ fn main() -> int {
     if pace >= target then "steady" else "slow"
   }
   if title == "Parser Notes" && pace == 96 && summary == "steady" then {
-    let _ = println("V02 session-values=ok")
+    println("V02 session-values=ok")
     0
   } else {
-    let _ = println("V02 session-values=ng")
+    println("V02 session-values=ng")
     1
   }
 }
@@ -5059,7 +5059,7 @@ fn main() -> int {
   let pace = pace_per_hour(72, 45)
   let label = summary(pace, 80)
   if pace == 96 && label == "steady" then {
-    let _ = println("V03 session-functions=ok")
+    println("V03 session-functions=ok")
     0
   } else {
     1
@@ -5148,7 +5148,7 @@ fn apply(value: int, predicate: fn(int) -> bool) -> bool {
 fn main() -> int {
   let reached = pace_checker(80)
   if apply(96, reached) then {
-    let _ = println("V03 session-closure=ok")
+    println("V03 session-closure=ok")
     0
   } else {
     1

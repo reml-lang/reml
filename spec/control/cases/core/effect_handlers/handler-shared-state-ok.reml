@@ -1,0 +1,25 @@
+module spec.core.effect_handlers.handler_shared_state_ok
+
+@effect_stage("experimental")
+@effect_realm("local")
+effect Counter : state {
+  operation add : int -> ()
+  operation read : () -> int
+}
+
+fn count() -> int = {
+  perform Counter::add(20)
+  perform Counter::add(1)
+  perform Counter::read(())
+}
+
+fn main() -> int = {
+  var total = 0
+  let result = handle count() with
+    handler Counter {
+      operation add(value, resume) { total = total + value; resume(()) }
+      operation read(resume) { resume(total) }
+      return value { value }
+    }
+  result + total
+}

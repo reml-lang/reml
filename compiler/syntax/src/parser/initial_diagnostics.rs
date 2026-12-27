@@ -3,9 +3,9 @@
 use super::{
     detect_chained_static_selection_diagnostics, detect_handle_missing_with_tokens,
     detect_invalid_char_literal_diagnostics, detect_invalid_string_unicode_escapes,
-    detect_invalid_test_scope_diagnostics, detect_reserved_identifier_diagnostics,
-    detect_unsupported_test_generics_diagnostics, CODE_INTERNAL_STATE, CODE_MISSING_TOKEN,
-    CODE_UNEXPECTED_STRUCTURE, CODE_UNKNOWN_TOKEN,
+    detect_invalid_test_scope_diagnostics, detect_quotes_in_interpolation,
+    detect_reserved_identifier_diagnostics, detect_unsupported_test_generics_diagnostics,
+    CODE_INTERNAL_STATE, CODE_MISSING_TOKEN, CODE_UNEXPECTED_STRUCTURE, CODE_UNKNOWN_TOKEN,
 };
 use crate::diagnostic::{
     DiagnosticBuilder, DiagnosticDomain, DiagnosticFixIt, DiagnosticNote, DiagnosticSeverity,
@@ -66,6 +66,9 @@ fn append_lexer_diagnostics(
 }
 
 fn append_token_diagnostics(diagnostics: &mut DiagnosticBuilder, tokens: &[Token]) {
+    diagnostics
+        .extend(detect_quotes_in_interpolation(tokens))
+        .expect("token diagnostics must include severity/domain/code");
     diagnostics
         .extend(detect_handle_missing_with_tokens(tokens))
         .expect("token diagnostics must include severity/domain/code");

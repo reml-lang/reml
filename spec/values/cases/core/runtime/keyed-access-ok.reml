@@ -9,15 +9,15 @@ fn put(t: &write Table<string, int>, k: string) -> () {
   t[k] *= 6
 }
 fn key(name: string) -> string {
-  let _ = println("key {name}")
+  println("key {name}")
   name
 }
 fn amount(n: int) -> int {
-  let _ = println("amount {n}")
+  println("amount {n}")
   n
 }
 fn table() -> Table<string, int> {
-  let _ = println("table")
+  println("table")
   let t: Table<string, int> = Table.new_table()
   t.insert("a", 1)
   t
@@ -35,29 +35,29 @@ fn main() {
   let k = "a"
   t[k] -= 1
   let v0 = m[key("b")]
-  let _ = println("{t[k]} {t.len()} {v0}")
+  println("{t[k]} {t.len()} {v0}")
   let v1 = m.contains_key("b")
-  let _ = println("{read(m, t)} {v1}")
+  println("{read(m, t)} {v1}")
   put(t, "z")
   let v2 = t["z"]
-  let _ = println("{v2}")
+  println("{v2}")
   table()[key("a")] += amount(1)
   let ids: Map<int, string> = Map.empty().insert(30, "x").insert(3, "three").insert(10, "y")
-  let _ = println(ids[3] + ids[30])
+  println(ids[3] + ids[30])
   let order: Table<int, string> = Table.new_table()
   order[9] = "nine"
   order[0] = "zero"
   order[9] += "!"
-  let _ = println(order[0] + order[9])
+  println(order[0] + order[9])
   let shop: Shop = { stock: t, names: ids }
   shop.stock["q"] = 4
   shop.stock[key("q")] += 1
   let v3 = shop.stock["q"]
-  let _ = println("{v3} {shop.names[10]}")
+  println("{v3} {shop.names[10]}")
   let grid: Table<string, List<int>> = Table.new_table()
   grid["r"] = [4, 5, 6]
   let v4 = grid["r"][1]
-  let _ = println("{v4}")
+  println("{v4}")
   let on: Table<string, bool> = Table.new_table()
   on["x"] = false
   on["x"] ||= true
@@ -66,5 +66,5 @@ fn main() {
   f["x"] /= 2.0
   let v5 = on["x"]
   let v6 = f["x"]
-  let _ = println("{v5} {v6}")
+  println("{v5} {v6}")
 }

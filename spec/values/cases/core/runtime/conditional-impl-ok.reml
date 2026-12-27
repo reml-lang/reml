@@ -24,8 +24,8 @@ fn twice<T>(value: T) -> string where T: Named = Pair(value, value).name()
 
 fn main() -> int {
   let dogs = Pair(Dog { age: 1 }, Dog { age: 2 })
-  let _ = println("{dogs.name()} {show(dogs)} {show(Pair(dogs, dogs))}")
-  let _ = println("{show(Pair(1, 2) + Pair(3, 4))} {show(sum(Pair(1, 2), Pair(5, 6)))}")
-  let _ = println("{twice(Dog { age: 3 })} {twice(7)}")
+  println("{dogs.name()} {show(dogs)} {show(Pair(dogs, dogs))}")
+  println("{show(Pair(1, 2) + Pair(3, 4))} {show(sum(Pair(1, 2), Pair(5, 6)))}")
+  println("{twice(Dog { age: 3 })} {twice(7)}")
   0
 }

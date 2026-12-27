@@ -1,6 +1,6 @@
 //! Parses and decodes literal patterns, turning raw strings into regex patterns and preserving the escape rules for regular strings.
 
-use super::scalar_literals::{parse_char_literal_value, parse_integer_magnitude};
+use super::scalar_literals::{parse_char_literal_value, parse_integer_magnitude, raw_string_body};
 use super::{
     range_to_span, CutParserExt, Literal, LiteralKind, Pattern, PatternKind, StringKind, TokenKind,
 };
@@ -10,8 +10,8 @@ use std::ops::Range;
 
 fn decode_pattern_string(source: &str, span: Range<usize>) -> (String, StringKind) {
     let slice = &source[span.start..span.end];
-    if slice.starts_with("r\"") && slice.ends_with('"') && slice.len() >= 3 {
-        (slice[2..slice.len() - 1].to_string(), StringKind::Raw)
+    if let Some(body) = raw_string_body(slice) {
+        (body.to_string(), StringKind::Raw)
     } else if slice.starts_with("\"\"\"") && slice.ends_with("\"\"\"") && slice.len() >= 6 {
         (slice[3..slice.len() - 3].to_string(), StringKind::Multiline)
     } else if slice.starts_with('"') && slice.ends_with('"') && slice.len() >= 2 {

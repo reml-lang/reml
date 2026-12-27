@@ -27,6 +27,6 @@ fn main() -> int {
   let one = bins[1]
   let two = bins[2]
   let three = bins[3]
-  let _ = println("[{zero}, {one}, {two}, {three}]")
+  println("[{zero}, {one}, {two}, {three}]")
   0
 }

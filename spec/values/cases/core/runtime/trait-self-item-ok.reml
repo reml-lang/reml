@@ -37,7 +37,7 @@ fn main() -> int {
   let square = Square.of(3)
   let squares: List<Square> = [square, square.doubled()]
   let number = 10
-  let _ = println("{number.against_unit()} {number.grown()} {number.grown(by: 5)}")
-  let _ = println("{square.against_unit()} {square.grown()} {squares.against_unit()} {squares.grown()}")
+  println("{number.against_unit()} {number.grown()} {number.grown(by: 5)}")
+  println("{square.against_unit()} {square.grown()} {squares.against_unit()} {squares.grown()}")
   0
 }

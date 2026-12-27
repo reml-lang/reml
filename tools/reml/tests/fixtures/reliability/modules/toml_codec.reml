@@ -56,7 +56,7 @@ port = 2
 tags = ["z"]
 """
   let _ = typed(text, true)
-  let _ = println(match both(text) with | .Ok(line) -> line | .Err(error) -> error.message)
+  println(match both(text) with | .Ok(line) -> line | .Err(error) -> error.message)
   let _ = typed("extra = 1\n" + text, false)
   let _ = typed("extra = 1\n" + text, true)
   let _ = typed("title = 3", false)

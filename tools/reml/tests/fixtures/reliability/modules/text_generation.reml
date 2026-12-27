@@ -3,7 +3,7 @@ use std.math.complex as C
 use std.text as Text
 
 fn glyph(index: int) -> char {
-  let _ = println("{index}")
+  println("{index}")
   Text.char_at("A猫🙂", index)
 }
 

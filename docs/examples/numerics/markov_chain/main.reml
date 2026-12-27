@@ -11,12 +11,12 @@ fn main() -> int {
 
   let rng = Random.seeded(1, RandomAlgorithm.Stable)
   var state = 0
-  let _ = printf("0日目 {}\n", weather[state])
+  printf("0日目 {}\n", weather[state])
   for day in 1..=12 {
     state = match Random.weighted_index(rng, transition[state]) with
     | Ok(next) -> next
     | Err(_) -> panic("遷移の重みが不正です")
-    let _ = printf("{}日目 {}\n", day, weather[state])
+    printf("{}日目 {}\n", day, weather[state])
   }
   0
 }

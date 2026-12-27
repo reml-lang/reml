@@ -3,6 +3,6 @@ module SpecAudit.TypeCastPrint.InterpolatedStringBasic
 fn main() -> int {
   let name = "Reml"
   let s = "hello {name}"
-  let _ = println(s)
+  println(s)
   0
 }

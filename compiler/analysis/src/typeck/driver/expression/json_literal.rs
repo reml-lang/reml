@@ -7,7 +7,7 @@ use super::super::{
     TypecheckViolation, TypedExprDraft, TypedExprKindDraft,
 };
 use super::literal::resolve_literal_expectation;
-use crate::parser::ast::{RecordField, StringKind};
+use crate::parser::ast::{RecordField, StmtKind, StringKind};
 use crate::span::Span;
 
 /// 変換する値を一度だけ評価するための名前。`$` は利用者の識別子に現れない。
@@ -67,6 +67,87 @@ fn is_generated_list(expr: &Expr) -> bool {
         if statements.first().is_some_and(super::list_items::is_builder))
 }
 
+/// `{ name }` のような、名前1つだけのブロック。欄が1つのレコードの省略形と書き間違えやすい。
+fn lone_name(expr: &Expr) -> Option<&Ident> {
+    let ExprKind::Block {
+        comptime: false,
+        attrs,
+        statements,
+        defers,
+    } = &expr.kind
+    else {
+        return None;
+    };
+    if !attrs.is_empty() || !defers.is_empty() || statements.len() != 1 {
+        return None;
+    }
+    let StmtKind::Expr { expr } = &statements[0].kind else {
+        return None;
+    };
+    match &expr.kind {
+        ExprKind::Identifier(name)
+            if !statements[0].terminated_with_semicolon
+                && !name.name.starts_with(char::is_uppercase) =>
+        {
+            Some(name)
+        }
+        _ => None,
+    }
+}
+
+fn lone_name_violation(expr: &Expr, name: &Ident) -> TypecheckViolation {
+    let name = &name.name;
+    TypecheckViolation::record_field_error(
+        expr.span,
+        "type.record.literal.lone_shorthand",
+        format!(
+            "`{{ {name} }}` は欄を作らず、`{name}` の値そのものになります。欄にするには `{{ {name}: {name} }}` か `{{ {name}, }}` と書いてください"
+        ),
+    )
+}
+
+/// `Json`、`Map`、同じ名前の欄を持つレコードが期待される位置の `{ name }` で、
+/// `name` が数値や文字列など型の合わない値なら、書き間違いとして報告する。
+pub(in crate::typeck::driver) fn misused_lone_name(
+    expr: &Expr,
+    expected: Option<&Type>,
+    state: &mut InferState<'_, '_>,
+) -> Option<TypedExprDraft> {
+    let name = lone_name(expr)?;
+    // 関数の本体では、戻り値の型は末尾の式に伝わる。
+    let returned = state
+        .context
+        .root_return_ty
+        .filter(|_| state.context.root_expr_span == Some(name.span));
+    let expected = resolve_literal_expectation(expected.or(returned), state)?;
+    let wants_fields = is_json(&expected, state)
+        || text_map_value(&expected).is_some()
+        || matches!(&super::super::expand_type_aliases(&expected, state.env, state.violations),
+            Type::Record { fields } if fields.len() == 1 && fields.contains_key(name.name.as_str()));
+    if !wants_fields {
+        return None;
+    }
+    let before = state.violations.len();
+    let mut value = infer_expr_with_expected(&Expr::identifier(name.clone()), None, state);
+    if state.violations.len() > before {
+        state.violations.truncate(before);
+        return None;
+    }
+    let ty = state.solver.substitution().apply(&value.ty);
+    let ty = super::super::expand_type_aliases(&ty, state.env, state.violations);
+    let cannot_be = match &ty {
+        Type::Builtin(BuiltinType::Unknown) => false,
+        Type::Builtin(_) => !ty.is_never(),
+        _ => app_argument(&ty, "List").is_some() || app_argument(&ty, "Option").is_some(),
+    };
+    if !cannot_be {
+        return None;
+    }
+    state.violations.push(lone_name_violation(expr, name));
+    value.ty = expected;
+    Some(value)
+}
+
 /// `expr` が `Json` か `Map` を期待する位置のリテラルなら、その値を組み立てる。
 pub(in crate::typeck::driver) fn infer(
     expr: &Expr,
@@ -94,6 +175,15 @@ pub(in crate::typeck::driver) fn infer(
         _ => &[],
     };
     let values = entries(fields, state, |field, state| {
+        if let Some(name) = lone_name(field) {
+            let keyed = is_json(&value, state) || text_map_value(&value).is_some();
+            if keyed {
+                state.violations.push(lone_name_violation(field, name));
+                let mut result = infer_expr_with_expected(field, None, state);
+                result.ty = value.clone();
+                return result;
+            }
+        }
         let mut result = infer_expr_with_expected(field, Some(&value), state);
         coerce_expected_literal(&mut result, &value, state);
         if !result.ty.is_never() {
@@ -144,7 +234,13 @@ pub(super) fn element(expr: &Expr, state: &mut InferState<'_, '_>) -> TypedExprD
             state.context.in_json_items = previous;
             wrap("array", expr, list, state)
         }
-        _ => scalar(expr, state),
+        _ => match lone_name(expr) {
+            Some(name) => {
+                state.violations.push(lone_name_violation(expr, name));
+                poisoned(infer_expr_with_expected(expr, None, state))
+            }
+            None => scalar(expr, state),
+        },
     }
 }
 

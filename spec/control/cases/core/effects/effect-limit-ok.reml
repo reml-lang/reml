@@ -7,7 +7,7 @@ fn main() -> int !{io} {
     count += base
   }
   effect {io} {
-    let _ = println("checked")
+    println("checked")
   }
   count * 2
 }

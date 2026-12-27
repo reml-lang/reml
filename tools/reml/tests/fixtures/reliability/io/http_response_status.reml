@@ -40,7 +40,7 @@ fn describe_status(number: i64) {
         text + " " + describe_json(Http.json(status, std.encode.json.string("json")))
     }
     | Err(error) -> error_label(error)
-    let _ = println(std.text.convert.format_int(number) + " " + outcome)
+    println(std.text.convert.format_int(number) + " " + outcome)
 }
 
 fn mark_ready() -> bool !{io, io.blocking} {
@@ -67,11 +67,11 @@ fn main() -> i64 {
     describe_status(700)
     let created = ResponseStatus.Created
     let named_text = std.text.convert.format_int(Http.text(created, "text").status)
-    let _ = println("named " + named_text + " " + describe_json(Http.json(created, std.encode.json.null())))
-    let _ = println("literal " + describe_json(Http.json(created, { id: 42, tags: ["a"] })))
-    let _ = println("limit " + describe_json(Http.json(
+    println("named " + named_text + " " + describe_json(Http.json(created, std.encode.json.null())))
+    println("literal " + describe_json(Http.json(created, { id: 42, tags: ["a"] })))
+    println("limit " + describe_json(Http.json(
         created, std.encode.json.string(std.text.string.repeat("x", 16777214)))))
-    let _ = println("oversize " + describe_json(Http.json(
+    println("oversize " + describe_json(Http.json(
         created, std.encode.json.string(std.text.string.repeat("x", 16777215)))))
     match std.system.env.get("REML_STATUS_ADDRESS") with
     | Ok(Option.Some(value)) -> match Addr.parse_socket(value) with

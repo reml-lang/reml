@@ -16,6 +16,7 @@ python3 dev/examples/check_conformance.py --area values
 | --- | --- | --- |
 | [式と評価](../expressions.md) | [calls](calls/calls.reml) | 受理、終了値 0 |
 | [式と評価](../expressions.md) | [units](calls/units.reml) | 受理、終了値 0 |
+| [式と評価](../expressions.md) | [text-builder-methods](calls/text-builder-methods.reml) | 受理 |
 | [式と評価](../expressions.md) | [bnf-ifexpr-blocks-ok](core/control_flow/bnf-ifexpr-blocks-ok.reml) | 受理 |
 | [式と評価](../expressions.md) | [bnf-loopexpr-break-value-ok](core/control_flow/bnf-loopexpr-break-value-ok.reml) | 受理 |
 | [式と評価](../expressions.md) | [bnf-whileexpr-condition-bool-ok](core/control_flow/bnf-whileexpr-condition-bool-ok.reml) | 受理 |
@@ -32,6 +33,7 @@ python3 dev/examples/check_conformance.py --area values
 | [式と評価](../expressions.md) | [constructor-value-ok](core/runtime/constructor-value-ok.reml) | 受理、終了値 43 |
 | [式と評価](../expressions.md) | [main-result-err](core/runtime/main-result-err.reml) | 受理、終了値 1 |
 | [式と評価](../expressions.md) | [unknown-member-error](core/runtime/unknown-member-error.reml) | 拒否 `language.scope.unresolved_ident` |
+| [式と評価](../expressions.md) | [unknown-method-error](core/runtime/unknown-method-error.reml) | 拒否 `language.scope.unresolved_ident` |
 | [式と評価](../expressions.md) | [function-duplicate-error](core/runtime/function-duplicate-error.reml) | 拒否 `language.function.duplicate` |
 | [値と型](../values-and-types.md) | [float-remainder-ok](core/runtime/float-remainder-ok.reml) | 受理、終了値 0 |
 | [トレイト](../traits.md) | [split-impl-ok](core/runtime/split-impl-ok.reml) | 受理、終了値 16 |
@@ -96,7 +98,11 @@ python3 dev/examples/check_conformance.py --area values
 | [式と評価](../expressions.md) | [lambda-fn-tuple-error](core/runtime/lambda-fn-tuple-error.reml) | 拒否 `type.mismatch` |
 | [値と型](../values-and-types.md) | [json-literal-ok](core/literals/json-literal-ok.reml) | 受理、終了値 0 |
 | [値と型](../values-and-types.md) | [json-literal-float-error](core/literals/json-literal-float-error.reml) | 拒否 `type.json.literal_value` |
+| [値と型](../values-and-types.md) | [interpolation-quote-error](core/literals/interpolation-quote-error.reml) | 拒否 `language.string.quote_in_interpolation` |
 | [値と型](../values-and-types.md) | [json-literal-key-error](core/literals/json-literal-key-error.reml) | 拒否 `type.record.literal.string_key` |
+| [値と型](../values-and-types.md) | [json-literal-lone-shorthand-error](core/literals/json-literal-lone-shorthand-error.reml) | 拒否 `type.record.literal.lone_shorthand` |
+| [値と型](../values-and-types.md) | [raw-string-ok](core/literals/raw-string-ok.reml) | 受理 |
+| [値と型](../values-and-types.md) | [record-lone-shorthand-error](core/literals/record-lone-shorthand-error.reml) | 拒否 `type.record.literal.lone_shorthand` |
 | [値と型](../values-and-types.md) | [json-literal-interpolated-key-error](core/literals/json-literal-interpolated-key-error.reml) | 拒否 `parser.record.interpolated_key` |
 | [値と型](../values-and-types.md) | [map-literal-duplicate-error](core/literals/map-literal-duplicate-error.reml) | 拒否 `type.record.literal.duplicate_field` |
 | [値と型](../values-and-types.md) | [json-scalar-error](core/literals/json-scalar-error.reml) | 拒否 `type.mismatch` |

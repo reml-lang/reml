@@ -7,6 +7,6 @@ fn main() -> int {
     values[0] = i % 7
     total += values[0] + values[1]
   }
-  let _ = println("{total}")
+  println("{total}")
   0
 }

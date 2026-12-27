@@ -4,6 +4,6 @@ impl Left for int { fn label() -> string = "left" }
 impl Right for int { fn label() -> string = "right" }
 
 fn main() -> int {
-  let _ = println(int.label())
+  println(int.label())
   0
 }

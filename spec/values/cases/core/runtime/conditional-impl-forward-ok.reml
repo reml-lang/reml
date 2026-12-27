@@ -27,9 +27,9 @@ fn later<T>(value: T) -> string where T: Named {
 }
 
 fn main() -> int {
-  let _ = println("{twice(1)} {twice(Pair(2, 3))}")
+  println("{twice(1)} {twice(Pair(2, 3))}")
   let text = "a"
-  let _ = println("{mix(text, 4)} {nest(5)}")
-  let _ = println("{repeat(3, text)} {later(6)}")
+  println("{mix(text, 4)} {nest(5)}")
+  println("{repeat(3, text)} {later(6)}")
   0
 }

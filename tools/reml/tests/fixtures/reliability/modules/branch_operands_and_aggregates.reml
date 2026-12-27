@@ -23,13 +23,13 @@ fn camera() -> Camera { { at: [5.0, 6.0], id: 3 } }
 
 fn main() -> int {
   let v = Vec3 { x: 1.0, y: 2.0, z: 2.0, id: 8 }
-  let _ = println("{v.square} {v.next} {v.weighted()}")
-  let _ = println("{diffuse(3.0)} {diffuse(-3.0)} {half(true)} {shift(true, 5.0)}")
-  let _ = println("{small(true, 9)} {label(true)} {label(false)} {remainder(true)}")
+  println("{v.square} {v.next} {v.weighted()}")
+  println("{diffuse(3.0)} {diffuse(-3.0)} {half(true)} {shift(true, 5.0)}")
+  println("{small(true, 9)} {label(true)} {label(false)} {remainder(true)}")
   let (a, b, c, d, e) = pair()
   let ((p, q), r) = nested()
   let { at, id } = camera()
-  let _ = println("{a[0]} {a[1]} {b} {c} {d} {e}")
-  let _ = println("{p[2]} {q} {r[1]} {at[1]} {id}")
+  println("{a[0]} {a[1]} {b} {c} {d} {e}")
+  println("{p[2]} {q} {r[1]} {at[1]} {id}")
   0
 }

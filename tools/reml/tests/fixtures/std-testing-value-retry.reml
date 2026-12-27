@@ -52,10 +52,10 @@ fn main() -> int {
     | Err(_) -> 2
     | Ok(deadline) -> {
       let report = run_selected(deadline)
-      let _ = println(Testing.render(report, ReportFormat.Json))
+      println(Testing.render(report, ReportFormat.Json))
       let none_selected: Option<List<string>> = Some(List.empty())
-      let _ = println(Testing.render(run_other(deadline, none_selected, 0), ReportFormat.Json))
-      let _ = println(Testing.render(run_other(deadline, None, 11), ReportFormat.Json))
+      println(Testing.render(run_other(deadline, none_selected, 0), ReportFormat.Json))
+      println(Testing.render(run_other(deadline, None, 11), ReportFormat.Json))
       0
     }
 }

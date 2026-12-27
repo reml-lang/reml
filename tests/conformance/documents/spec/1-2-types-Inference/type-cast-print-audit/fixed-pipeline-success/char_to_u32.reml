@@ -4,6 +4,6 @@ fn main() -> int {
   let ch = 'A'
   let code = ch as u32
   let widened = code as i64
-  let _ = println(format("{}", widened))
+  println(format("{}", widened))
   0
 }

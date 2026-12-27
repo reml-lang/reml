@@ -1,14 +1,13 @@
 use std.io as Io
 
-fn write_lines() -> Result<Unit, IoError> !{io} {
-  try printf("前={:x}/{{{}}}", 42, 7)
-  try print("・")
-  try println("行\n")
+fn write_lines() -> () !{io} {
+  printf("前={:x}/{{{}}}", 42, 7)
+  print("・")
+  println("行\n")
   Io.eprintln("診断")
 }
 
 fn main() -> int {
-  match write_lines() with
-  | Ok(_) -> 42
-  | Err(error) -> if error.kind == IoErrorKind.BrokenPipe then 43 else 1
+  write_lines()
+  0
 }

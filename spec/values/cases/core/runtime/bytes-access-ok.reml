@@ -16,17 +16,17 @@ fn make(values: List<int>) -> bytes {
 }
 
 fn source() -> bytes {
-  let _ = println("source")
+  println("source")
   make([7, 0, 9])
 }
 
 fn main() -> int {
   let data = make([10, 200, 255])
-  let _ = println("{data[0]} {data[data.len() - 1]} {data[0] + data[1]}")
-  let _ = println("{data.get(1).unwrap_or(-1)} {data.get(3).unwrap_or(-1)} {data.get(-1).unwrap_or(-1)}")
-  let _ = println("{checksum(data)} {checksum(make([]))}")
+  println("{data[0]} {data[data.len() - 1]} {data[0] + data[1]}")
+  println("{data.get(1).unwrap_or(-1)} {data.get(3).unwrap_or(-1)} {data.get(-1).unwrap_or(-1)}")
+  println("{checksum(data)} {checksum(make([]))}")
   for byte in source() { let _ = println("{byte}") }
   let halves: List<int> = [for byte in data -> byte / 2]
-  let _ = println("{halves.len()} {halves[1]}")
+  println("{halves.len()} {halves[1]}")
   0
 }

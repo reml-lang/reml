@@ -935,6 +935,7 @@ void reml_effect_defer_pop(reml_effect_defer_t* defer);
 void reml_effect_defer_remove_v1(reml_effect_defer_t* defer);
 /** Clears and releases the owning Reml value stored in a lexical scope slot. */
 void reml_effect_release_owner_slot_v1(void* env);
+void reml_effect_release_string_slot_v1(void* env);
 
 /**
  * Internal trampoline for resuming a continuation.
@@ -1833,6 +1834,8 @@ void print_i64(int64_t value);
  * @param[in] value String value to print.
  * @return Always NULL in the current implementation.
  */
+void reml_stdio_record_failure(int reader_closed);
+int32_t reml_stdio_exit_status(int32_t status);
 void* reml_print_str(reml_string_t value);
 void* reml_println_str(reml_string_t value);
 void* reml_eprintln_str(reml_string_t value);
@@ -2674,6 +2677,12 @@ void* reml_perform(const char* effect, ...);
  */
 void* reml_perform1(const char* effect, void* payload);
 void* reml_perform_standard_io_v1(const char* effect, void* payload, uint64_t launch);
+/** Performs an effect and consumes the payload reference, also when the computation is abandoned. */
+void* reml_perform_owned_v1(const char* effect, void* payload);
+/** Runs a handler's return clause and consumes the reference to the target's value. */
+void* reml_effect_handler_return_owned_v1(
+    void* (*handler)(void* resume, void* payload, void* env), void* value, void* env_ptr
+);
 /** Takes ownership of a standard Io payload until delivery or continuation discard. */
 void* reml_perform_standard_io_owned_v1(const char* effect, void* payload, uint64_t launch);
 

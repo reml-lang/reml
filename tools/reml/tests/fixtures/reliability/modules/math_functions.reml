@@ -21,13 +21,13 @@ fn main() -> int {
   let greatest = 9223372036854775807
   let full: uint = 18446744073709551615
   let one: uint = 1
-  let _ = println("{Math.exp(0.0)} {Math.exp(1.0)} {Math.exp(-infinite)} {Math.exp(infinite) == infinite}")
-  let _ = println("{log_text(8.0, 2.0)} {log_text(0.0, 2.0)} {log_text(2.0, 1.0)} {log_text(2.0, -3.0)}")
-  let _ = println("{log_text(undefined, 2.0)} {log_text(2.0, infinite)} {log_text(-1.0, 1.0)}")
-  let _ = println("{Math.pow(9.0, 0.5)} {Math.pow(2.0, -1.0)} {Math.pow(-2, 3)} {Math.pow(-2, 63) == least} {Math.pow(one + one, one + one)}")
-  let _ = println("{sign_text(Math.sign(-5))}{sign_text(Math.sign(0))}{sign_text(Math.sign(5))} {sign_text(Math.sign(-0.0))}{sign_text(Math.sign(0.0))}{sign_text(Math.sign(2.5))}")
-  let _ = println("{Math.saturating.add(greatest, 1) == greatest} {Math.saturating.sub(least, 1) == least} {Math.saturating.sub(3, 5)}")
-  let _ = println("{Math.saturating.add(full, one)} {Math.saturating.sub(one, full)}")
-  let _ = println("{Math.wrapping.add(greatest, 1) == least} {Math.wrapping.add(full, one)}")
+  println("{Math.exp(0.0)} {Math.exp(1.0)} {Math.exp(-infinite)} {Math.exp(infinite) == infinite}")
+  println("{log_text(8.0, 2.0)} {log_text(0.0, 2.0)} {log_text(2.0, 1.0)} {log_text(2.0, -3.0)}")
+  println("{log_text(undefined, 2.0)} {log_text(2.0, infinite)} {log_text(-1.0, 1.0)}")
+  println("{Math.pow(9.0, 0.5)} {Math.pow(2.0, -1.0)} {Math.pow(-2, 3)} {Math.pow(-2, 63) == least} {Math.pow(one + one, one + one)}")
+  println("{sign_text(Math.sign(-5))}{sign_text(Math.sign(0))}{sign_text(Math.sign(5))} {sign_text(Math.sign(-0.0))}{sign_text(Math.sign(0.0))}{sign_text(Math.sign(2.5))}")
+  println("{Math.saturating.add(greatest, 1) == greatest} {Math.saturating.sub(least, 1) == least} {Math.saturating.sub(3, 5)}")
+  println("{Math.saturating.add(full, one)} {Math.saturating.sub(one, full)}")
+  println("{Math.wrapping.add(greatest, 1) == least} {Math.wrapping.add(full, one)}")
   0
 }

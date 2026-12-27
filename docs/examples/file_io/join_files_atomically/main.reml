@@ -20,7 +20,7 @@ fn main() -> int {
   match join_files(first, second, dst) with
   | Ok(_) -> 0
   | Err(error) -> {
-    let _ = IO.eprintln_error(error)
+    IO.eprintln_error(error)
     1
   }
 }

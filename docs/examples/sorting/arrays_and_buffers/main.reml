@@ -43,7 +43,7 @@ fn main() -> int {
   if matches && count == 5 && original[0] == 4 &&
       fixed[0] == 1 && fixed[1] == 2 && fixed[2] == 3 && fixed[3] == 4 && fixed[4] == 4 &&
       empty.len() == 0 && one.len() == 1 && one[0] == 7 {
-    let _ = println(format("[{}, {}, {}, {}, {}]", fixed[0], fixed[1], fixed[2], fixed[3], fixed[4]));
+    println(format("[{}, {}, {}, {}, {}]", fixed[0], fixed[1], fixed[2], fixed[3], fixed[4]));
     0
   } else {
     1

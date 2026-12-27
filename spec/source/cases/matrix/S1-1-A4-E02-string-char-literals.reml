@@ -13,6 +13,6 @@ line2"""
   let _ = multiline
   let ch = 'A'
   let _ = ch
-  let _ = println(normal)
+  println(normal)
   0
 }

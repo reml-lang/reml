@@ -2930,10 +2930,10 @@ fn main() -> int {
     if pace >= target then "steady" else "slow"
   }
   if title == "Parser Notes" && pace == 96 && summary == "steady" then {
-    let _ = println("V02 session-values=ok")
+    println("V02 session-values=ok")
     0
   } else {
-    let _ = println("V02 session-values=ng")
+    println("V02 session-values=ng")
     1
   }
 }
@@ -4295,10 +4295,10 @@ fn main() -> int {
     | (_, _) -> 1
   let pages = pages + 8
   if rating == 2 && pages == 80 then {
-    let _ = println("V02 session-patterns=ok")
+    println("V02 session-patterns=ok")
     0
   } else {
-    let _ = println("V02 session-patterns=ng")
+    println("V02 session-patterns=ng")
     1
   }
 }
@@ -8032,7 +8032,7 @@ fn main() -> int {
   let pace = pace_per_hour(72, 45)
   let label = summary(pace, 80)
   if pace == 96 && label == "steady" then {
-    let _ = println("V03 session-functions=ok")
+    println("V03 session-functions=ok")
     0
   } else {
     1
@@ -9871,7 +9871,7 @@ fn apply(value: int, predicate: fn(int) -> bool) -> bool {
 fn main() -> int {
   let reached = pace_checker(80)
   if apply(96, reached) then {
-    let _ = println("V03 session-closure=ok")
+    println("V03 session-closure=ok")
     0
   } else {
     1
@@ -11139,10 +11139,10 @@ fn main() -> int {
     if pace >= target then "steady" else "slow"
   }
   if title == "Parser Notes" && pace == 96 && summary == "steady" then {
-    let _ = println("V02 session-values=ok")
+    println("V02 session-values=ok")
     0
   } else {
-    let _ = println("V02 session-values=ng")
+    println("V02 session-values=ng")
     1
   }
 }
@@ -11257,7 +11257,7 @@ fn main() -> int {
   let pace = pace_per_hour(72, 45)
   let label = summary(pace, 80)
   if pace == 96 && label == "steady" then {
-    let _ = println("V03 session-functions=ok")
+    println("V03 session-functions=ok")
     0
   } else {
     1
@@ -11346,7 +11346,7 @@ fn apply(value: int, predicate: fn(int) -> bool) -> bool {
 fn main() -> int {
   let reached = pace_checker(80)
   if apply(96, reached) then {
-    let _ = println("V03 session-closure=ok")
+    println("V03 session-closure=ok")
     0
   } else {
     1
@@ -21692,7 +21692,7 @@ paceの計算、入力値の領域検証、表示用データの構築は、外�
 module Book.V05.EffectAnnotation
 
 fn report(value: int) -> int !{io} {
-  let _ = println("V05 effect-annotation=ok")
+  println("V05 effect-annotation=ok")
   value
 }
 
@@ -42561,8 +42561,8 @@ let assignment: Parser<string> =
 fn main() -> int {
   let result = Parse.run(assignment, "port = 8080", Parse.run_config.default())
   match result.value with
-  | Some("port") -> { let _ = println("V12 assignment=ok"); 0 }
-  | _ -> { let _ = println("V12 assignment=ng"); 1 }
+  | Some("port") -> { println("V12 assignment=ok"); 0 }
+  | _ -> { println("V12 assignment=ng"); 1 }
 }
 ```
 
@@ -43240,8 +43240,8 @@ fn main() -> int {
   let source = "host = \"127.0.0.1\"\nport = 8080\nenabled = true\n"
   let result = Parse.run(document, source, Parse.run_config.default())
   match result.value with
-  | Some(_) -> { let _ = println("V12 assignment-list=ok"); 0 }
-  | Option.None -> { let _ = println("V12 assignment-list=ng"); 1 }
+  | Some(_) -> { println("V12 assignment-list=ok"); 0 }
+  | Option.None -> { println("V12 assignment-list=ng"); 1 }
 }
 ```
 
@@ -43773,9 +43773,9 @@ fn main() -> int {
        rejected("service api " + braced(" port = maybe ")) &&
        rejected("service api " + open_braced(" port = 8080")) &&
        rejected("service api " + braced("") + " trailing")
-    then { let _ = println("V12 sprout-service=ok"); 0 }
-    else { let _ = println("V12 sprout-service=ng"); 1 }
-  | Option.None -> { let _ = println("V12 sprout-service=ng"); 1 }
+    then { println("V12 sprout-service=ok"); 0 }
+    else { println("V12 sprout-service=ng"); 1 }
+  | Option.None -> { println("V12 sprout-service=ng"); 1 }
 }
 ```
 

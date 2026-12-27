@@ -13,6 +13,6 @@ fn main() -> int {
     |> Iter.fold("", (all, line) => all + line)
   let total = List.iter(items) |> Iter.fold(0, (sum, (_, (x, y))) => sum + x * y)
   let f = make(100)
-  let _ = println("{lines} {total} {f((5, 6))}")
+  println("{lines} {total} {f((5, 6))}")
   0
 }

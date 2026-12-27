@@ -59,13 +59,13 @@ fn main() -> int {
   match viterbi(observations) with
   | Ok((path, probability)) -> {
     for day in 0..len(observations) {
-      let _ = printf("{}日目 傘={} 推定={}\n", day + 1, umbrella[observations[day]], weather[path[day]])
+      printf("{}日目 傘={} 推定={}\n", day + 1, umbrella[observations[day]], weather[path[day]])
     }
-    let _ = printf("経路と観測の同時確率 {:.10}\n", probability)
+    printf("経路と観測の同時確率 {:.10}\n", probability)
     0
   }
   | Err(_) -> {
-    let _ = println("推定用の領域を確保できません")
+    println("推定用の領域を確保できません")
     1
   }
 }

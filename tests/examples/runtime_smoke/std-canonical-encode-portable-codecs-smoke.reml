@@ -17,9 +17,9 @@ fn main() -> int {
   let encoded = Base64.encode(Text.utf8.encode("Reml"), standard)
   let encoded_url_safe = Base64.encode(Text.utf8.encode("~~~"), url_safe)
   let encoded_no_padding = Base64.encode(Text.utf8.encode("Reml"), no_padding)
-  let _ = println(encoded)
-  let _ = println(encoded_url_safe)
-  let _ = println(encoded_no_padding)
+  println(encoded)
+  println(encoded_url_safe)
+  println(encoded_no_padding)
   if encoded == "UmVtbA==" then
     if encoded_url_safe == "fn5-" then
       if encoded_no_padding == "UmVtbA" then 0 else 3

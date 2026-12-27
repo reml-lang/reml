@@ -33,7 +33,7 @@ fn print_sequence(label: string, data: &int[*]) -> () {
   for value in data {
     let _ = std.io.print(format(" {}", value))
   }
-  let _ = println("")
+  println("")
 }
 
 fn main() -> int {

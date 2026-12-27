@@ -26813,7 +26813,7 @@
       "legacy_names": [],
       "family": "io-filesystem-path",
       "public_tier": "canonical",
-      "signature_or_declaration": "fn println(text: Text) -> Result<(), IoError> !{io}",
+      "signature_or_declaration": "fn println(text: Text) -> Unit !{io}",
       "availability": "portable-std",
       "effect_contract": "XCT-LIMITS;XCT-PATH;XCT-RESOURCE;XCT-RESULT-DIAGNOSTIC;XCT-STREAM;XCT-TEXT-BYTES",
       "compatibility_status": "draft-canonical",

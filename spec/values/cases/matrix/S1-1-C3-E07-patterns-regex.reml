@@ -10,6 +10,6 @@ fn classify(text: string) -> int {
 
 fn main() -> int {
   let status = classify("aaa")
-  let _ = println(if status == 1 then "ok" else "ng")
+  println(if status == 1 then "ok" else "ng")
   0
 }

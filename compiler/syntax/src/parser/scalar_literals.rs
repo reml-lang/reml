@@ -145,10 +145,21 @@ pub(super) fn string_source_offsets(
     })
 }
 
+/// `r"..."` と `r#"..."#` の中身。生文字列でなければ `None`。
+pub(super) fn raw_string_body(lexeme: &str) -> Option<&str> {
+    let rest = lexeme.strip_prefix('r')?;
+    let quoted = rest.trim_start_matches('#');
+    let hashes = &rest[..rest.len() - quoted.len()];
+    quoted
+        .strip_prefix('"')?
+        .strip_suffix(hashes)?
+        .strip_suffix('"')
+}
+
 pub(super) fn parse_string_literal_value(source: &str, span: Range<usize>) -> String {
     let slice = &source[span.start..span.end];
-    if slice.starts_with("r\"") && slice.ends_with('"') && slice.len() >= 3 {
-        return slice[2..slice.len() - 1].to_string();
+    if let Some(body) = raw_string_body(slice) {
+        return body.to_string();
     }
     if slice.starts_with("\"\"\"") && slice.ends_with("\"\"\"") && slice.len() >= 6 {
         return slice[3..slice.len() - 3].to_string();
@@ -262,7 +273,7 @@ pub(super) fn build_string_literal<'src>(
 ) -> impl ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src {
     just(TokenKind::StringLiteral).map_with_span(move |_, span: Range<usize>| {
         let slice = &source[span.start..span.end];
-        let string_kind = if slice.starts_with("r\"") {
+        let string_kind = if raw_string_body(slice).is_some() {
             StringKind::Raw
         } else if slice.starts_with("\"\"\"") {
             StringKind::Multiline

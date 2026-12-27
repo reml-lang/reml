@@ -4,7 +4,7 @@ use std.tools.test as Test
 use std.text.bytes as Bytes
 
 fn main() -> int {
-  let _ = println("[std-canonical-tools-test-fuzz-bytes] start")
+  println("[std-canonical-tools-test-fuzz-bytes] start")
   let config = {
     seed : std.text.utf8.encode("seed"),
     max_cases : 4,
@@ -14,6 +14,6 @@ fn main() -> int {
   let code = match outcome with
     | Ok(_) -> 0
     | Err(_) -> 1
-  let _ = println("[std-canonical-tools-test-fuzz-bytes] checkpoint: consumed")
+  println("[std-canonical-tools-test-fuzz-bytes] checkpoint: consumed")
   code
 }

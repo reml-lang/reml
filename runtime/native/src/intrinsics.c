@@ -1613,6 +1613,13 @@ void reml_effect_release_owner_slot_v1(void* env) {
     dec_ref(owner);
 }
 
+void reml_effect_release_string_slot_v1(void* env) {
+    reml_string_t* slot = env;
+    reml_string_t owner = *slot;
+    *slot = (reml_string_t){0};
+    reml_string_release(owner);
+}
+
 static void reml_effect_defer_unwind(reml_effect_defer_t* base) {
     reml_effect_defer_t** top = reml_effect_defer_slot();
     while (*top != base && *top != NULL) {
@@ -1945,6 +1952,12 @@ static void reml_effect_discard_perform(void* env) {
     }
     reml_effect_defer_unwind(base);
     *masks = previous_masks;
+}
+
+/** 操作節ごと放棄されたとき、中断した計算を片付けて再開用フレームも解放する。 */
+static void reml_effect_drop_resume_frame(void* env) {
+    reml_effect_discard_perform(env);
+    mem_free(env);
 }
 
 /** Checks whether the given effect allows reentrant resume. */
@@ -2298,6 +2311,9 @@ void* reml_effect_handle_run(reml_effect_handle_target_fn target, void* env_ptr)
         panic("effect handle scope allocation failed");
     }
     memset(scope, 0, sizeof(reml_effect_handle_scope_t));
+    // 外側のハンドラがこの handle ごと放棄すると、下の free には到達しない。
+    reml_effect_defer_t cleanup;
+    reml_effect_defer_push(&cleanup, free, scope);
     scope->effect_depth = reml_effect_stack_depth();
     scope->effect_mask_base = *reml_effect_stack_mask_slot();
     scope->defer_base = *reml_effect_defer_slot();
@@ -2308,9 +2324,13 @@ void* reml_effect_handle_run(reml_effect_handle_target_fn target, void* env_ptr)
     int aborted = setjmp(scope->env);
     if (aborted == 0) {
         void* result = target(scope, env_ptr);
+        // 対象計算が panic で途中から戻ると、完了値を届ける処理を通らない。
+        // 再開を待つ操作節へ戻し、節の後始末を実行させる。
+        result = reml_effect_resume_return_if_needed(scope, result);
         reml_effect_stack_unwind_to(scope->effect_depth);
         *reml_effect_stack_mask_slot() = scope->effect_mask_base;
         g_effect_handle_scope = scope->prev;
+        reml_effect_defer_pop(&cleanup);
         free(scope);
         return result;
     }
@@ -2319,6 +2339,7 @@ void* reml_effect_handle_run(reml_effect_handle_target_fn target, void* env_ptr)
     *reml_effect_stack_mask_slot() = scope->effect_mask_base;
     reml_effect_handle_unwind_resumes(scope);
     g_effect_handle_scope = scope->prev;
+    reml_effect_defer_pop(&cleanup);
     free(scope);
     return result;
 }
@@ -5683,7 +5704,9 @@ static void* reml_thread_join_perform(void* fiber_handle) {
 /** Dispatches by effect name to a built-in operation or a registered handler. */
 extern void* reml_std_io_effect_v1(const char* effect, void* payload, uint64_t launch);
 
-static void* reml_perform_impl(const char* effect, void* payload, bool standard_io, uint64_t launch) {
+static void* reml_perform_impl(
+    const char* effect, void* payload, bool standard_io, bool payload_owned, uint64_t launch
+) {
     if (effect == NULL) {
         panic("perform effect is null");
     }
@@ -5816,10 +5839,10 @@ static void* reml_perform_impl(const char* effect, void* payload, bool standard_
         // 操作節で生じる効果からは中断した処理を一つの後始末として扱う。
         // 通常の再開後に操作節へ戻っても、処理済みの defer は復活しない。
         *reml_effect_defer_slot() = handle_scope->defer_base;
-        reml_effect_defer_push(&pending, reml_effect_discard_perform, resume_frame);
+        reml_effect_defer_push(&pending, reml_effect_drop_resume_frame, resume_frame);
     }
     reml_effect_defer_t handler_payload_cleanup;
-    if (standard_io) {
+    if (payload_owned) {
         // perform 側が再開して引数を解放した後も、操作節は自分の引数を読める。
         inc_ref(payload);
         reml_effect_defer_push(&handler_payload_cleanup, dec_ref, payload);
@@ -5837,7 +5860,7 @@ static void* reml_perform_impl(const char* effect, void* payload, bool standard_
     if (handle_scope != NULL) {
         *masks = mask.previous;
     }
-    if (standard_io) {
+    if (payload_owned) {
         reml_effect_defer_pop(&handler_payload_cleanup);
         dec_ref(payload);
     }
@@ -5846,13 +5869,19 @@ static void* reml_perform_impl(const char* effect, void* payload, bool standard_
     }
     if (resume_frame->resumed == 0) {
         if (handle_scope != NULL) {
-            reml_effect_discard_perform(resume_frame);
+            reml_effect_drop_resume_frame(resume_frame);
             reml_effect_handle_abort(handle_scope, result);
         }
         resume_frame->resumed = 1;
         resume_frame->data = NULL;
         reml_continuation_free(cont);
-    } else if (g_completing_resume != NULL) {
+        return result;
+    }
+    if (handle_scope != NULL) {
+        // `resume` は節の外へ持ち出せないため、節が終われば参照は残らない。
+        mem_free(resume_frame);
+    }
+    if (g_completing_resume != NULL) {
         return reml_complete_resumed_handler_result(result);
     }
     return result;
@@ -5868,7 +5897,7 @@ void* reml_perform(const char* effect, ...) {
     va_start(args, effect);
     void* payload = va_arg(args, void*);
     va_end(args);
-    return reml_perform_impl(effect, payload, false, 0);
+    return reml_perform_impl(effect, payload, false, false, 0);
 }
 
 /**
@@ -5878,12 +5907,39 @@ void* reml_perform(const char* effect, ...) {
  * @return Result of the effect.
  */
 void* reml_perform1(const char* effect, void* payload) {
-    return reml_perform_impl(effect, payload, false, 0);
+    return reml_perform_impl(effect, payload, false, false, 0);
+}
+
+/**
+ * @brief Performs an effect and consumes the payload reference.
+ *
+ * The payload is released after the operation returns, or when the handler abandons the
+ * suspended computation.
+ */
+void* reml_perform_owned_v1(const char* effect, void* payload) {
+    reml_effect_defer_t cleanup;
+    reml_effect_defer_push(&cleanup, dec_ref, payload);
+    void* result = reml_perform_impl(effect, payload, false, true, 0);
+    reml_effect_defer_pop(&cleanup);
+    dec_ref(payload);
+    return result;
+}
+
+/** Runs a handler's return clause and consumes the reference to the target's value. */
+void* reml_effect_handler_return_owned_v1(
+    reml_effect_handler_fn handler, void* value, void* env_ptr
+) {
+    reml_effect_defer_t cleanup;
+    reml_effect_defer_push(&cleanup, dec_ref, value);
+    void* result = handler(NULL, value, env_ptr);
+    reml_effect_defer_pop(&cleanup);
+    dec_ref(value);
+    return result;
 }
 
 /* A frontend-resolved standard Io operation keeps ordinary handler lookup. */
 void* reml_perform_standard_io_v1(const char* effect, void* payload, uint64_t launch) {
-    return reml_perform_impl(effect, payload, true, launch);
+    return reml_perform_impl(effect, payload, true, true, launch);
 }
 
 void* reml_perform_standard_io_owned_v1(const char* effect, void* payload, uint64_t launch) {

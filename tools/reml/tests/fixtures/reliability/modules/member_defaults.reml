@@ -35,9 +35,9 @@ fn show<T>(value: T) -> string where T: Label {
 
 fn main() -> int {
   let m = Mesh { size: 3 }
-  let _ = println("{m.named(7)} {m.note()} {show(m)} {show(5)}")
-  let _ = println("{m.pick(Some(1), Some(2))} {m.pick(Some(1), None)} {m.pick(None, None)}")
+  println("{m.named(7)} {m.note()} {show(m)} {show(5)}")
+  println("{m.pick(Some(1), Some(2))} {m.pick(Some(1), None)} {m.pick(None, None)}")
   let value = same(Some(3))
-  let _ = println("{match value with | Some(x) -> x | .None -> 0}")
+  println("{match value with | Some(x) -> x | .None -> 0}")
   0
 }

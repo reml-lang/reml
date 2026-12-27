@@ -399,42 +399,44 @@ static const char* reml_io_write_all_stdio(reml_os_file_t* output, const char* b
     return NULL;
 }
 
-static void* reml_io_print(void* text, reml_os_file_t output, bool newline, const char* message) {
-    if (text == NULL || reml_get_type_tag(text) != REML_TAG_STRING) {
-        return reml_io_error_result("io.invalid_input", "print expects a Str");
-    }
+/* 戻り値は `()`。標準出力の失敗は記録し、終了コードで知らせる。標準エラーの失敗は知らせる先がない。 */
+static void* reml_io_print(void* text, reml_os_file_t output, bool newline, bool report) {
+    if (text == NULL || reml_get_type_tag(text) != REML_TAG_STRING) return NULL;
     reml_string_t value = reml_unbox_string(text);
     if (value.length < 0 || (value.length > 0 && value.data == NULL) ||
         (uint64_t)value.length > SIZE_MAX) {
-        return reml_io_error_result("io.invalid_input", "print received an invalid Str");
+        return NULL;
     }
+    const char* failure = NULL;
 #if !defined(_WIN32)
     reml_stdio_sigpipe_guard_t guard;
     int signal_error = reml_stdio_block_sigpipe(&guard);
     if (signal_error != 0) {
         errno = signal_error;
-        return reml_io_error_result(reml_io_errno_code(), message);
-    }
+        failure = reml_io_errno_code();
+    } else
 #endif
-    const char* failure = reml_io_write_all_stdio(&output, value.data, (size_t)value.length);
-    if (failure == NULL && newline) failure = reml_io_write_all_stdio(&output, "\n", 1);
+    {
+        failure = reml_io_write_all_stdio(&output, value.data, (size_t)value.length);
+        if (failure == NULL && newline) failure = reml_io_write_all_stdio(&output, "\n", 1);
 #if !defined(_WIN32)
-    reml_stdio_restore_sigpipe(&guard, failure == NULL ? 0 : errno);
+        reml_stdio_restore_sigpipe(&guard, failure == NULL ? 0 : errno);
 #endif
-    if (failure == NULL) return reml_result_ok_payload(NULL);
-    return reml_io_error_result_with_operation(failure, reml_static_string(message), "write");
+    }
+    if (failure != NULL && report) reml_stdio_record_failure(strcmp(failure, "io.broken_pipe") == 0);
+    return NULL;
 }
 
 REML_WEAK void* reml_std_io_print(void* text) {
-    return reml_io_print(text, reml_os_stdout(), false, "could not write to standard output");
+    return reml_io_print(text, reml_os_stdout(), false, true);
 }
 
 REML_WEAK void* reml_std_io_println(void* text) {
-    return reml_io_print(text, reml_os_stdout(), true, "could not write to standard output");
+    return reml_io_print(text, reml_os_stdout(), true, true);
 }
 
 REML_WEAK void* reml_std_io_eprintln(void* text) {
-    return reml_io_print(text, reml_os_stderr(), true, "could not write to standard error");
+    return reml_io_print(text, reml_os_stderr(), true, false);
 }
 
 static void reml_io_stdio_release(void* stream) {

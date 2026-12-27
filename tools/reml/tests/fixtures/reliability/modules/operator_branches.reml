@@ -3,7 +3,7 @@ struct Point { x: float }
 impl Add<Point> for Point {
   type Output = Point
   fn add(self, other: Point) -> Point {
-    let _ = println("add {self.x} {other.x}")
+    println("add {self.x} {other.x}")
     Point { x: self.x + other.x }
   }
 }
@@ -15,7 +15,7 @@ fn pick(flag: bool, yes: string, no: string) -> string = join_text((if flag then
 fn join_text(left: string, right: string) -> string = left + right
 
 fn point(x: float) -> Point {
-  let _ = println("eval {x}")
+  println("eval {x}")
   Point { x }
 }
 
@@ -28,7 +28,7 @@ fn main() -> int {
   let ordered = point(3.0) + point(4.0) + point(5.0)
   let word = "a" + "b"
   let picked = pick(true, word, "c")
-  let _ = println("{called.x} {summed.x} {ordered.x} {first.x} {second.x} {word} {picked}")
+  println("{called.x} {summed.x} {ordered.x} {first.x} {second.x} {word} {picked}")
   0
 }
 

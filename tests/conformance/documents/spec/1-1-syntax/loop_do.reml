@@ -1,5 +1,5 @@
 fn items() -> int[2] {
-  let _ = println("items")
+  println("items")
   [20, 22]
 }
 

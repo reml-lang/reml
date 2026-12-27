@@ -16,17 +16,17 @@ fn main() -> int {
           match Parse.run_tokens(grammar, tokens, Parse.run_config.default()).value with
             | Some(_) -> 0
             | _ -> {
-              let _ = println("g6-token-parse-failed")
+              println("g6-token-parse-failed")
               2
             }
         }
         | Err(message) -> {
-          let _ = println(message)
+          println(message)
           3
         }
     }
     | _ -> {
-      let _ = println("g6-direct-parse-failed")
+      println("g6-direct-parse-failed")
       1
     }
 }

@@ -128,8 +128,16 @@ pub(super) fn reject_selection(
         let encoded = encode_outcome(&outcome, output.outcome_contract_version, None);
         fs::write(path, encoded).unwrap_or_else(|error| fail(error.to_string()));
     }
-    let _ = streams(&outcome);
-    exit(outcome)
+    let stdout_failed = streams(&outcome).unwrap_or(false);
+    exit(with_stdout_failure(outcome, stdout_failed))
+}
+
+/// 成功した実行で出力を書けなかった場合は、終了コードを 1 にする。
+fn with_stdout_failure(mut outcome: ExecutionOutcome, failed: bool) -> ExecutionOutcome {
+    if failed && outcome.exit_status == Some(0) {
+        outcome.exit_status = Some(1);
+    }
+    outcome
 }
 
 pub(super) fn request_identity(
@@ -214,7 +222,8 @@ pub(super) fn finish(
                 "details": diagnostic.details,
             }))
         }));
-    let _ = streams(&outcome);
+    let stdout_failed = streams(&outcome).unwrap_or(false);
+    let outcome = with_stdout_failure(outcome, stdout_failed);
     finish_events(
         &outcome,
         output.event_stream_path.as_deref(),
@@ -262,9 +271,19 @@ pub(super) fn finish(
     exit(outcome)
 }
 
-fn streams(outcome: &ExecutionOutcome) -> io::Result<()> {
-    let _ = io::stdout().write_all(outcome.stdout.as_bytes());
+/// 標準出力への書き込みに失敗したかを返す。
+fn streams(outcome: &ExecutionOutcome) -> io::Result<bool> {
+    let mut stdout = io::stdout().lock();
+    let written = stdout
+        .write_all(outcome.stdout.as_bytes())
+        .and_then(|()| stdout.flush());
     let mut stderr = io::stderr().lock();
+    if let Err(error) = &written {
+        // 読み手が閉じた場合（`| head` など）は、知らせるまでもない。
+        if error.kind() != io::ErrorKind::BrokenPipe {
+            writeln!(stderr, "reml: 標準出力への書き込みに失敗しました")?;
+        }
+    }
     stderr.write_all(outcome.stderr.as_bytes())?;
     for diagnostic in &outcome.diagnostics {
         let line = format!("{}: {}", diagnostic.code, diagnostic.message);
@@ -304,7 +323,7 @@ fn streams(outcome: &ExecutionOutcome) -> io::Result<()> {
             }
         }
     }
-    Ok(())
+    Ok(written.is_err())
 }
 
 fn finish_events(

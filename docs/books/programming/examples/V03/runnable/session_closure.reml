@@ -11,7 +11,7 @@ fn apply(value: int, predicate: fn(int) -> bool) -> bool {
 fn main() -> int {
   let reached = pace_checker(80)
   if apply(96, reached) then {
-    let _ = println("V03 session-closure=ok")
+    println("V03 session-closure=ok")
     0
   } else {
     1

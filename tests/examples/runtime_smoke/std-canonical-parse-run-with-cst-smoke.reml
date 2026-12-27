@@ -36,7 +36,7 @@ let let_stmt: Parser<string> =
   )
 
 fn main() -> int {
-  let _ = println("[std-canonical-parse-run-with-cst] start")
+  println("[std-canonical-parse-run-with-cst] start")
   let input = "let answer = 42\n"
   let result = std.parse.cst.run_with_cst(let_stmt, input, Parse.run_config.default())
   match result.value with
@@ -46,9 +46,9 @@ fn main() -> int {
           Pretty.cst_doc(Pretty.cst_printer(), output.cst),
           80
         )
-      let _ = println(rendered)
-      let _ = println("[std-canonical-parse-run-with-cst] checkpoint: rendered")
-      let _ = println("[std-canonical-parse-run-with-cst] end")
+      println(rendered)
+      println("[std-canonical-parse-run-with-cst] checkpoint: rendered")
+      println("[std-canonical-parse-run-with-cst] end")
       0
     }
     | Option.None -> 1

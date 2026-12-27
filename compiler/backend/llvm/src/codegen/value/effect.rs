@@ -4,16 +4,167 @@ use super::super::{
     build_effect_resume_stub, collect_handle_capture_values, emit_handler_env_tuple,
     emit_string_literal_ptr, emit_value_expr, ensure_bool_value, ensure_call_arg_pointer,
     ensure_char_value, ensure_f64_value, ensure_i64_value, ensure_string_value,
-    ensure_typed_call_arg_pointer, expr_binding_requires_managed_retain, handler_stub_symbol,
+    ensure_typed_call_arg_pointer, emit_managed_value_retain, emit_raw_string_owner_call,
+    expr_binding_requires_managed_retain, extract_local_name_from_summary, handler_stub_symbol,
+    inline_aggregate, is_closure_type_token, parse_result_llvm_type, release_inline_arc,
     infer_expr_llvm_type, map_type_token_to_llvm, register_effect_handle_run_decl,
     register_perform_decl, register_refcount_decls, register_resume_invoke_decl,
     register_resume_trampoline_decl, release_borrowed_call_temporary, resume_stub_symbol,
     sanitize_llvm_symbol, EmittedValue, HandlerCaptureInfo, LlvmBuilder, LlvmInstr, MirExpr,
     MirExprId, MirExprKind, MirHandlerDecl, MirHandlerEntry, MirHandlerParam, INTRINSIC_DEC_REF,
     INTRINSIC_EFFECT_HANDLE_RUN, INTRINSIC_EFFECT_HANDLE_RUN_OWNED, INTRINSIC_INC_REF,
-    INTRINSIC_PERFORM, INTRINSIC_PERFORM_STANDARD_IO_OWNED, INTRINSIC_RESUME_INVOKE,
+    INTRINSIC_PERFORM, INTRINSIC_PERFORM_OWNED, INTRINSIC_PERFORM_STANDARD_IO_OWNED, INTRINSIC_RESUME_INVOKE,
 };
 use std::collections::HashMap;
+
+/// 利用者が定義した操作の結果、`handle` と `resume` の結果は、受け取り側が所有する。
+pub(in crate::codegen) fn result_is_owned(expr: &MirExpr, ssa: &LlvmBuilder) -> bool {
+    !ssa.is_wasm_target()
+        && match &expr.kind {
+            MirExprKind::Handle { .. } | MirExprKind::Resume { .. } => true,
+            MirExprKind::PerformCall {
+                effect,
+                standard_io,
+                ..
+            } => !standard_io && is_user_operation(effect),
+            _ => false,
+        }
+}
+
+fn is_user_operation(effect: &str) -> bool {
+    !effect.starts_with("effect.")
+}
+
+/// 共通の参照カウントで、ハンドラとの受け渡しの所有権を表せる型か。
+fn is_transferable_pointer(ty: &str, ssa: &LlvmBuilder) -> bool {
+    ssa.uses_generic_refcount(ty) || is_closure_type_token(ty)
+}
+
+/// 値を箱に入れ、所有権ごとハンドラの境界を越えて渡す。
+///
+/// 二つ目の値は、受け取り側が箱を `dec_ref` で解放できるかを表す。
+fn transfer(
+    expr_id: MirExprId,
+    mut value: EmittedValue,
+    borrowed: bool,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> (EmittedValue, bool) {
+    let source_ty = expr_map.get(&expr_id).map(|expr| expr.ty.as_str());
+    if ssa.is_wasm_target() {
+        return (ensure_call_arg_pointer(value, ssa), false);
+    }
+    if value.ty == ssa.pointer_type() {
+        if borrowed {
+            let retain = emit_managed_value_retain(&value.operand, &value.ty, source_ty, ssa);
+            value.instrs.extend(retain);
+        }
+        let owned = source_ty.is_some_and(|ty| is_transferable_pointer(ty, ssa));
+        return (value, owned);
+    }
+    let owned = value.ty != parse_result_llvm_type(ssa);
+    let raw_string = (value.ty == ssa.string_type()).then(|| value.operand.clone());
+    let mut boxed = ensure_call_arg_pointer(value, ssa);
+    if let Some(raw) = raw_string {
+        // 文字列の箱は自分の参照を持つので、元の一時値は別に解放する。
+        let release = release_borrowed_call_temporary(expr_id, &raw, expr_map, ssa);
+        boxed.instrs.extend(release);
+    }
+    (boxed, owned)
+}
+
+/// 節や対象式の結果を、所有権付きの箱にする。
+pub(in crate::codegen) fn transfer_result(
+    body: MirExprId,
+    operand: String,
+    ty: String,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> (EmittedValue, bool) {
+    let borrowed = returns_borrowed(body, expr_map, ssa);
+    let value = EmittedValue {
+        ty,
+        operand,
+        instrs: Vec::new(),
+    };
+    transfer(body, value, borrowed, expr_map, ssa)
+}
+
+/// 節の引数や捕捉した値を、そのまま結果として返すか。
+///
+/// ブロックを抜けた後も束縛が見える名前は、節の外側に所有者がいる。
+fn returns_borrowed(
+    body: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &LlvmBuilder,
+) -> bool {
+    let Some(expr) = expr_map.get(&body) else {
+        return false;
+    };
+    match &expr.kind {
+        MirExprKind::Block {
+            tail: Some(tail), ..
+        } => {
+            // これらの型は、ブロックの出口で既に参照を増やしている。
+            let retained = ssa.is_inline_owned_aggregate(&expr.ty)
+                || is_closure_type_token(&expr.ty)
+                || super::super::is_erased_type_variable(&expr.ty);
+            !retained && returns_borrowed(*tail, expr_map, ssa)
+        }
+        MirExprKind::Identifier { summary } => extract_local_name_from_summary(summary)
+            .is_some_and(|name| {
+                ssa.resolve_local(&name).is_some()
+                    || ssa.resolve_param(&name).is_some()
+                    || ssa.resolve_module_binding(&name).is_some()
+            }),
+        _ => expr_binding_requires_managed_retain(body, expr_map, ssa),
+    }
+}
+
+/// ハンドラの境界から受け取った値を取り出し、不要になった箱を解放する。
+fn receive(
+    expected_ty: String,
+    source_ty: Option<&str>,
+    received: EmittedValue,
+    context: &str,
+    ssa: &mut LlvmBuilder,
+) -> EmittedValue {
+    let owner = received.operand.clone();
+    let release = !ssa.is_wasm_target();
+    if release {
+        if let Some(aggregate) = source_ty
+            .and_then(|ty| inline_aggregate::from_type_token(ty, &ssa.type_mapping))
+        {
+            let mut value = aggregate.unbox_value(received, ssa);
+            let retain = emit_managed_value_retain(&value.operand, &value.ty, source_ty, ssa);
+            value.instrs.extend(retain);
+            value.instrs.push(release_inline_arc(owner, ssa));
+            return value;
+        }
+    }
+    let string = expected_ty == ssa.string_type();
+    let mut value = if expected_ty == "i64" {
+        ensure_i64_value(received, ssa, context)
+    } else if expected_ty == ssa.bool_type() {
+        ensure_bool_value(received, ssa, context)
+    } else if string {
+        ensure_string_value(received, ssa, context)
+    } else if expected_ty == "i32" {
+        ensure_char_value(received, ssa, context)
+    } else if expected_ty == "double" {
+        ensure_f64_value(received, ssa, context)
+    } else {
+        return received;
+    };
+    if release {
+        if string {
+            let retain = emit_raw_string_owner_call(&value.operand, true, ssa);
+            value.instrs.extend(retain);
+        }
+        value.instrs.push(release_inline_arc(owner, ssa));
+    }
+    value
+}
 
 pub(in crate::codegen) fn yield_value(
     argument: MirExprId,
@@ -66,10 +217,16 @@ pub(in crate::codegen) fn perform(
 ) -> EmittedValue {
     let value = emit_value_expr(*argument, expr_map, ssa);
     let native_io = standard_io && !ssa.is_wasm_target();
+    let user_operation = !standard_io && is_user_operation(effect);
     let borrowed_payload = native_io
         && value.ty == ssa.pointer_type()
         && expr_binding_requires_managed_retain(*argument, expr_map, ssa);
-    let value = ensure_call_arg_pointer(value, ssa);
+    let (value, owned_payload) = if user_operation {
+        let borrowed = expr_binding_requires_managed_retain(*argument, expr_map, ssa);
+        transfer(*argument, value, borrowed, expr_map, ssa)
+    } else {
+        (ensure_call_arg_pointer(value, ssa), false)
+    };
     let mut instrs = value.instrs;
     let standard_name = standard_io.then(|| {
         let operation = effect.rsplit([':', '.']).next().unwrap_or(effect);
@@ -107,6 +264,12 @@ pub(in crate::codegen) fn perform(
         ));
         append_native_launch_id(&mut instrs, &mut args, ssa);
         INTRINSIC_PERFORM_STANDARD_IO_OWNED
+    } else if owned_payload && args[1].1 != "null" {
+        let pointer = ssa.pointer_type();
+        ssa.register_decl(format!(
+            "declare {pointer} {INTRINSIC_PERFORM_OWNED}({pointer}, {pointer})"
+        ));
+        INTRINSIC_PERFORM_OWNED
     } else {
         register_perform_decl(ssa);
         INTRINSIC_PERFORM
@@ -135,7 +298,12 @@ pub(in crate::codegen) fn perform(
         instrs,
     };
     let expected_ty = infer_expr_llvm_type(expr_id, expr_map, ssa);
-    finish_perform(expected_ty, performed, ssa)
+    if user_operation {
+        let source_ty = expr_map.get(&expr_id).map(|expr| expr.ty.as_str());
+        receive(expected_ty, source_ty, performed, "perform", ssa)
+    } else {
+        finish_perform(expected_ty, performed, ssa)
+    }
 }
 
 pub(in crate::codegen) fn handle(
@@ -183,7 +351,13 @@ pub(in crate::codegen) fn handle(
         ssa.panic_checkpoint = Some(instrs.len());
     }
     let expected_ty = infer_expr_llvm_type(expr_id, expr_map, ssa);
-    finish_handle(expected_ty, handled, instrs, ssa)
+    let handled = EmittedValue {
+        ty: ssa.pointer_type(),
+        operand: handled,
+        instrs,
+    };
+    let source_ty = expr_map.get(&expr_id).map(|expr| expr.ty.as_str());
+    receive(expected_ty, source_ty, handled, "handle resume", ssa)
 }
 
 pub(in crate::codegen) fn resume(
@@ -192,9 +366,10 @@ pub(in crate::codegen) fn resume(
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &mut LlvmBuilder,
 ) -> EmittedValue {
-    let payload = ensure_call_arg_pointer(emit_value_expr(*value, expr_map, ssa), ssa);
-    let mut instrs = payload.instrs;
+    let payload = emit_value_expr(*value, expr_map, ssa);
     if ssa.resolve_param("resume").is_none() {
+        let payload = ensure_call_arg_pointer(payload, ssa);
+        let mut instrs = payload.instrs;
         instrs.push(LlvmInstr::Comment(
             "resume outside handler -> passthrough".into(),
         ));
@@ -204,6 +379,9 @@ pub(in crate::codegen) fn resume(
             instrs,
         };
     }
+    let borrowed = expr_binding_requires_managed_retain(*value, expr_map, ssa);
+    let (payload, _) = transfer(*value, payload, borrowed, expr_map, ssa);
+    let mut instrs = payload.instrs;
     register_resume_invoke_decl(ssa);
     let result = ssa.new_tmp("resume_call");
     instrs.push(LlvmInstr::Comment("resume call via resume frame".into()));
@@ -216,13 +394,18 @@ pub(in crate::codegen) fn resume(
             (ssa.pointer_type(), payload.operand),
         ],
     });
+    // 再開した計算か後続の操作節が panic すると null が返る。値を取り出す前に
+    // この節の後始末へ分岐し、最初の診断を保つ。
+    if ssa.record_panic_checkpoint && !ssa.is_wasm_target() {
+        ssa.panic_checkpoint = Some(instrs.len());
+    }
     let resumed = EmittedValue {
         ty: ssa.pointer_type(),
         operand: result,
         instrs,
     };
     let expected_ty = map_type_token_to_llvm(ty, ssa).unwrap_or_else(|| ssa.pointer_type());
-    finish_resume(expected_ty, resumed, ssa)
+    receive(expected_ty, Some(ty), resumed, "resume", ssa)
 }
 
 struct PreparedHandle {
@@ -394,38 +577,6 @@ fn install_target(
     target_symbol
 }
 
-fn finish_handle(
-    expected_ty: String,
-    handled: String,
-    mut instrs: Vec<LlvmInstr>,
-    ssa: &mut LlvmBuilder,
-) -> EmittedValue {
-    let resumed_value = EmittedValue {
-        ty: ssa.pointer_type(),
-        operand: handled,
-        instrs: Vec::new(),
-    };
-    let resumed_value = if expected_ty == "i64" {
-        ensure_i64_value(resumed_value, ssa, "handle resume")
-    } else if expected_ty == ssa.bool_type() {
-        ensure_bool_value(resumed_value, ssa, "handle resume")
-    } else if expected_ty == ssa.string_type() {
-        ensure_string_value(resumed_value, ssa, "handle resume")
-    } else if expected_ty == "i32" {
-        ensure_char_value(resumed_value, ssa, "handle resume")
-    } else if expected_ty == "double" {
-        ensure_f64_value(resumed_value, ssa, "handle resume")
-    } else {
-        resumed_value
-    };
-    instrs.extend(resumed_value.instrs.clone());
-    EmittedValue {
-        ty: resumed_value.ty,
-        operand: resumed_value.operand,
-        instrs,
-    }
-}
-
 fn finish_perform(
     expected_ty: String,
     performed: EmittedValue,
@@ -439,25 +590,5 @@ fn finish_perform(
         ensure_string_value(performed, ssa, "perform")
     } else {
         performed
-    }
-}
-
-fn finish_resume(
-    expected_ty: String,
-    resumed: EmittedValue,
-    ssa: &mut LlvmBuilder,
-) -> EmittedValue {
-    if expected_ty == "i64" {
-        ensure_i64_value(resumed, ssa, "resume")
-    } else if expected_ty == ssa.bool_type() {
-        ensure_bool_value(resumed, ssa, "resume")
-    } else if expected_ty == ssa.string_type() {
-        ensure_string_value(resumed, ssa, "resume")
-    } else if expected_ty == "i32" {
-        ensure_char_value(resumed, ssa, "resume")
-    } else if expected_ty == "double" {
-        ensure_f64_value(resumed, ssa, "resume")
-    } else {
-        resumed
     }
 }

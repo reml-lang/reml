@@ -23,18 +23,18 @@ fn let_number() -> Parser<string> {
 }
 
 fn main() -> int {
-  let _ = println("[std-canonical-parse-run-with-cst-then-chain-branch-to-cst] start")
+  println("[std-canonical-parse-run-with-cst-then-chain-branch-to-cst] start")
   let input = "let 42"
   let baseline = Parse.run(let_number(), input, Parse.run_config.default())
   let cst = std.parse.cst.run_with_cst(let_number(), input, Parse.run_config.default())
   match baseline.value with
     | Some(_) -> {
-        let _ = println("[std-canonical-parse-run-with-cst-then-chain-branch-to-cst] checkpoint: baseline-branch")
+        println("[std-canonical-parse-run-with-cst-then-chain-branch-to-cst] checkpoint: baseline-branch")
         match cst.value with
           | Some(output) -> {
             let _ = output.cst
-            let _ = println("[std-canonical-parse-run-with-cst-then-chain-branch-to-cst] checkpoint: cst-field")
-            let _ = println("[std-canonical-parse-run-with-cst-then-chain-branch-to-cst] end")
+            println("[std-canonical-parse-run-with-cst-then-chain-branch-to-cst] checkpoint: cst-field")
+            println("[std-canonical-parse-run-with-cst-then-chain-branch-to-cst] end")
             0
           }
           | Option.None -> 2

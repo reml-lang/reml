@@ -22,6 +22,6 @@ fn main() -> int {
   if let .Some(items) = json.items() {
     for item in items { if let .Some(value) = item.as_int() { sum = sum + value } }
   }
-  let _ = println("{sum} {i}")
+  println("{sum} {i}")
   0
 }

@@ -323,6 +323,19 @@ impl TypecheckViolation {
         }
     }
 
+    /// 値の型にない欄やメソッドを参照した診断。名前空間の参照と読み違えない文面にする。
+    pub(in crate::typeck::driver) fn value_unknown_member(
+        span: Span,
+        type_label: &str,
+        member: &str,
+    ) -> Self {
+        let mut violation = Self::value_unresolved_ident(span, member);
+        violation.message =
+            format!("型 `{type_label}` には `{member}` という欄もメソッドもありません。");
+        violation.notes = Vec::new();
+        violation
+    }
+
     pub(in crate::typeck::driver) fn cfg_excluded_name(
         span: Span,
         name: &str,

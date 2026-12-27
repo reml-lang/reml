@@ -13414,6 +13414,53 @@ fn io_borrows_first_argument(id: Option<StdApiId>) -> bool {
     .any(|path| id == Some(StdApiId::from_canonical_path(path)))
 }
 
+/// 参照の仮引数へ渡す引数は、所有者を消費しない。引数の位置を `borrowed` へ加える。
+fn collect_reference_arguments(module: &Module, borrowed: &mut HashSet<Span>) {
+    let functions = module
+        .functions
+        .iter()
+        .chain(module.decls.iter().flat_map(|decl| match &decl.kind {
+            DeclKind::Module(module_decl) => module_decl.body.functions.as_slice(),
+            _ => &[],
+        }))
+        .collect::<Vec<_>>();
+    let references = functions
+        .iter()
+        .map(|function| {
+            let positions = function
+                .params
+                .iter()
+                .enumerate()
+                .filter(|(_, param)| {
+                    param.type_annotation.as_ref().is_some_and(|annotation| {
+                        matches!(annotation.kind, TypeKind::Ref { .. })
+                    })
+                })
+                .map(|(index, _)| index)
+                .collect::<Vec<_>>();
+            (function.name.name.as_str(), positions)
+        })
+        .collect::<HashMap<_, _>>();
+    for function in &functions {
+        visit_expr(&function.body, &mut |node| {
+            let ExprKind::Call { callee, args } = &node.kind else {
+                return;
+            };
+            let Some(positions) = call_callee_label(callee)
+                .and_then(|label| references.get(label.as_str()))
+            else {
+                return;
+            };
+            borrowed.extend(
+                positions
+                    .iter()
+                    .filter_map(|&index| args.get(index))
+                    .map(|argument| argument.span),
+            );
+        });
+    }
+}
+
 /// Checks source-level unique owners and recognizes resolved standard I/O borrows.
 fn detect_unique_owner_use_after_move(
     module: &Module,
@@ -13432,6 +13479,7 @@ fn detect_unique_owner_use_after_move(
             }
         });
     }
+    collect_reference_arguments(module, &mut io_calls);
     let mut unique_factories = module
         .functions
         .iter()
@@ -13616,7 +13664,7 @@ fn detect_unique_owner_use_after_move_in_expr(
                         ) && label.to_ascii_lowercase().contains("stream"))
                 });
             for (index, argument) in args.iter().enumerate() {
-                if borrowed && index == 0 {
+                if borrowed && index == 0 || io_calls.contains(&argument.span) {
                     if let ExprKind::Identifier(binding) = &argument.kind {
                         if let Some(owner) = unique_bindings.get(&binding.name) {
                             events.push((
@@ -14505,6 +14553,16 @@ fn resolve_prelude_receiver_method(target_ty: &Type, method: &str) -> Option<Str
             _ => return None,
         }
         .into());
+    }
+    if matches!(storage, Type::App { constructor, .. } if constructor.as_str() == "TextBuilder") {
+        return Some(
+            match method {
+                "push_str" => "std.text.builder.push_str",
+                "finish" => "std.text.builder.finish",
+                _ => return None,
+            }
+            .into(),
+        );
     }
     if matches!(storage, Type::Builtin(BuiltinType::Str)) {
         // Strings have no runtime fields, so method syntax calls the std.text function.
@@ -15838,6 +15896,9 @@ fn infer_expr_with_state_inner(
     state.metrics.record_token_count(expr.span.len() as usize);
     if let Some(variant) = expression::variants::infer(expr, expected, state) {
         return variant;
+    }
+    if let Some(value) = expression::json_literal::misused_lone_name(expr, expected, state) {
+        return value;
     }
     if let Some(json) = expression::json_literal::infer(expr, expected, state) {
         return json;

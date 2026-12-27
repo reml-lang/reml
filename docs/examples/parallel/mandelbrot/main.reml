@@ -36,7 +36,7 @@ fn main() -> int {
   | Err(_) -> return 1
 
   for row in 0..len(image) {
-    let _ = println(Buffer.read_at(image, row))
+    println(Buffer.read_at(image, row))
   }
   0
 }

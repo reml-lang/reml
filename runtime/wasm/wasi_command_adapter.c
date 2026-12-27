@@ -155,12 +155,15 @@ static __attribute__((noinline, noreturn)) void reml_wasi_reported_panic(u64 loc
 }
 #endif
 
+/* 標準出力への書き込みに失敗したら、終了コード 1 で知らせる。 */
+static int reml_wasi_stdout_failed = 0;
+
 static void *print(u32 stream, const u8 *data, int length, int newline) {
     static const u8 line_feed = '\n';
     int error = length < 0 || write_stream(stream, data, (usize)length) != 0
         || (newline && write_stream(stream, &line_feed, 1) != 0);
     wasi_stream_drop(stream);
-    if (error) reml_wasi_command_failed();
+    if (error) reml_wasi_stdout_failed = 1;
     return (void *)0;
 }
 
@@ -206,34 +209,30 @@ static void *stdio_error(int kind, const u8 *message, int length) {
     return wrap_result(1, error);
 }
 
-static void *print_result(void *text, u32 stream, int newline, const u8 *message, int message_length) {
-    static const u8 invalid[] = "print received an invalid Str";
+static void *print_result(void *text, u32 stream, int newline, int report) {
     static const u8 line_feed = '\n';
     reml_string value = text == (void *)0 ? (reml_string){(void *)0, -1} : reml_unbox_string(text);
     if (value.length < 0 || (value.length > 0 && value.data == (void *)0)) {
         wasi_stream_drop(stream);
-        return stdio_error(3, invalid, sizeof(invalid) - 1);
+        return (void *)0;
     }
     u32 error = write_stream(stream, value.data, (usize)value.length);
     if (error == 0 && newline) error = write_stream(stream, &line_feed, 1);
     wasi_stream_drop(stream);
-    if (error == 0) return wrap_result(0, (void *)0);
-    return stdio_error(error == WASI_STREAM_CLOSED ? 13 : 3, message, message_length);
+    if (error != 0 && report) reml_wasi_stdout_failed = 1;
+    return (void *)0;
 }
 
 void *reml_std_io_print(void *text) {
-    static const u8 message[] = "could not write to standard output";
-    return print_result(text, wasi_get_stdout(), 0, message, sizeof(message) - 1);
+    return print_result(text, wasi_get_stdout(), 0, 1);
 }
 
 void *reml_std_io_println(void *text) {
-    static const u8 message[] = "could not write to standard output";
-    return print_result(text, wasi_get_stdout(), 1, message, sizeof(message) - 1);
+    return print_result(text, wasi_get_stdout(), 1, 1);
 }
 
 void *reml_std_io_eprintln(void *text) {
-    static const u8 message[] = "could not write to standard error";
-    return print_result(text, wasi_get_stderr(), 1, message, sizeof(message) - 1);
+    return print_result(text, wasi_get_stderr(), 1, 0);
 }
 
 void *reml_std_io_read_stdin(i64 limit) {
@@ -388,6 +387,7 @@ int reml_wasi_run(void) {
 #endif
         wasi_exit_with_code((u8)status);
     }
+    if (reml_wasi_stdout_failed) wasi_exit_with_code(1);
 
 #ifdef REML_WASI_FILE_TRANSFORM
     u32 argc = 0;

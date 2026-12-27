@@ -610,10 +610,10 @@ fn parse_llvm_result_type(rest: &str) -> Option<String> {
         return Some("ptr".to_string());
     }
     if let Some(value) = rest.strip_prefix("call ") {
-        return value.split_whitespace().next().map(str::to_string);
+        return leading_llvm_type(value);
     }
     if let Some(value) = rest.strip_prefix("load ") {
-        return value.split_once(',').map(|(ty, _)| ty.trim().to_string());
+        return leading_llvm_type(value);
     }
     for opcode in ["trunc ", "zext ", "sext "] {
         if let Some(value) = rest.strip_prefix(opcode) {
@@ -630,6 +630,23 @@ fn parse_llvm_result_type(rest: &str) -> Option<String> {
         }
         _ => None,
     }
+}
+
+/// Reads the type at the start of `text`, keeping aggregates such as `{ptr, i64}` whole.
+fn leading_llvm_type(text: &str) -> Option<String> {
+    let mut depth = 0usize;
+    let end = text
+        .char_indices()
+        .find(|(_, ch)| {
+            match ch {
+                '{' | '<' | '[' | '(' => depth += 1,
+                '}' | '>' | ']' | ')' => depth = depth.saturating_sub(1),
+                _ => {}
+            }
+            depth == 0 && (*ch == ',' || ch.is_whitespace())
+        })
+        .map_or(text.len(), |(index, _)| index);
+    (end > 0).then(|| text[..end].to_string())
 }
 
 pub(super) fn find_alloca_for_local_binding(allocas: &[String], name: &str) -> Option<String> {
@@ -1218,6 +1235,15 @@ mod tests {
             parse_llvm_value_result("  %flag = icmp eq i64 %a, %b"),
             Some(("i1".to_string(), "%flag".to_string()))
         );
+        for line in [
+            "  %text = load {ptr, i64}, ptr %text_addr",
+            "  %text = call {ptr, i64} @reml_unbox_string(ptr %box)",
+        ] {
+            assert_eq!(
+                parse_llvm_value_result(line),
+                Some(("{ptr, i64}".to_string(), "%text".to_string()))
+            );
+        }
         assert_eq!(
             parse_llvm_value_result("  %addr = alloca i64"),
             None,

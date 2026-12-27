@@ -16,8 +16,8 @@ fn scale_all<T>(values: List<T>) -> List<T> where float: Mul<T> =
 
 fn main() -> int {
   let vector = scale(Vector { x: 2.0 }, 2.0)
-  let _ = println("{scale(1.5, 2.0)} {vector.x} {middle(1.0, 2.0)}")
-  let _ = println("{twice(1.0)} {twice(vector).x}")
+  println("{scale(1.5, 2.0)} {vector.x} {middle(1.0, 2.0)}")
+  println("{twice(1.0)} {twice(vector).x}")
   for value in scale_all([1.0, 2.0]) { let _ = println("{value}") }
   0
 }

@@ -17,7 +17,7 @@ fn main() -> int {
           let monotonic_again = monotonic
           let _ = wall_again
           let _ = monotonic_again
-          let _ = println("authoring_time_lifecycle result=ok")
+          println("authoring_time_lifecycle result=ok")
           0
         }
         | Err(_) -> 4

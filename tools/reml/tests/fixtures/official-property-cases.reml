@@ -30,15 +30,15 @@ fn print_attempt(attempts: List<official.testing.CaseAttempt>) -> Unit {
         | (Some(failure), Some(evidence)) ->
           match (failure.diagnostic, evidence.original, evidence.shrunk, evidence.evidence_error) with
             | (Some(diagnostic), Some(original), Some(shrunk), Option.None) -> {
-              let _ = println(failure.code)
-              let _ = println(failure.message)
-              let _ = println(diagnostic.message)
-              let _ = println(original)
-              let _ = println(shrunk)
+              println(failure.code)
+              println(failure.message)
+              println(diagnostic.message)
+              println(original)
+              println(shrunk)
               let seed = attempt.seed
               let shrink_attempts = evidence.shrink_attempts
-              let _ = println("{seed}")
-              let _ = println("{shrink_attempts}")
+              println("{seed}")
+              println("{shrink_attempts}")
               ()
             }
             | _ -> panic("プロパティテストの失敗に診断と反例が必要")
@@ -56,8 +56,8 @@ fn print_cases(cases: List<official.testing.CaseResult>) -> Unit {
         | TestCaseStatus.Skipped -> "skipped"
         | TestCaseStatus.NotRun -> "not_run"
         | TestCaseStatus.Excluded -> "excluded"
-      let _ = println(item.id)
-      let _ = println(state)
+      println(item.id)
+      println(state)
       let _ = match item.reason with
         | Some(reason) -> { let _ = println(reason); () }
         | Option.None -> ()

@@ -41,7 +41,7 @@ fn main() -> int {
   ]
   for n in samples {
     let prime = is_prime(n)
-    let _ = println("{n}: {prime}")
+    println("{n}: {prime}")
   }
   0
 }

@@ -11,7 +11,7 @@ fn start(m: Model) -> Model {
 }
 
 fn show(m: Model) {
-  let _ = println("星 {m.score}　ミス {m.misses} / 3")
+  println("星 {m.score}　ミス {m.misses} / 3")
 }
 
 fn main() -> int {

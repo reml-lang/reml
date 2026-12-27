@@ -472,10 +472,10 @@ fn main() -> int {
     if pace >= target then "steady" else "slow"
   }
   if title == "Parser Notes" && pace == 96 && summary == "steady" then {
-    let _ = println("V02 session-values=ok")
+    println("V02 session-values=ok")
     0
   } else {
-    let _ = println("V02 session-values=ng")
+    println("V02 session-values=ng")
     1
   }
 }
@@ -1837,10 +1837,10 @@ fn main() -> int {
     | (_, _) -> 1
   let pages = pages + 8
   if rating == 2 && pages == 80 then {
-    let _ = println("V02 session-patterns=ok")
+    println("V02 session-patterns=ok")
     0
   } else {
-    let _ = println("V02 session-patterns=ng")
+    println("V02 session-patterns=ng")
     1
   }
 }

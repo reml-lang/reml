@@ -208,6 +208,6 @@ fn main() -> int {
   ]
   var sum = 0
   for value in table { sum += value }
-  let _ = println("{sum} {table[4095]}")
+  println("{sum} {table[4095]}")
   0
 }

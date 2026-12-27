@@ -1,6 +1,6 @@
 fn show(count: int) {
   let items = view(count).nodes
-  let _ = println(items[1].node.label)
+  println(items[1].node.label)
   assert(items[4].node.enabled == (count > 0))
 }
 

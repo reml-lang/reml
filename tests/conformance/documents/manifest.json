@@ -127,8 +127,8 @@
       "path": "tests/conformance/documents/spec/1-1-syntax/adt_values.reml",
       "source_path": "spec/values/values-and-types.md",
       "source_status": "current_source_matched",
-      "source_block_start": 768,
-      "source_block_end": 777,
+      "source_block_start": 770,
+      "source_block_end": 779,
       "content_sha256": "797509234898fd9d461fb87df0e8af27939e58e840e883065d8d2201e159ad6b",
       "test_owners": [],
       "validation_level": "parse"
@@ -139,8 +139,8 @@
       "path": "tests/conformance/documents/spec/1-1-syntax/array_values.reml",
       "source_path": "spec/values/values-and-types.md",
       "source_status": "current_source_matched",
-      "source_block_start": 598,
-      "source_block_end": 605,
+      "source_block_start": 600,
+      "source_block_end": 607,
       "content_sha256": "62fe4d082f0816d8753ac5d9ddb59f25685492931f4f8c02b88be362abdede3c",
       "test_owners": [],
       "validation_level": "parse"
@@ -567,7 +567,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "69232b606a761e84c3b105fa54f0996b34d2496cb04ded9ee9ca5453ed6235f0",
+      "content_sha256": "f8aae85ed9333357c9c3c9a2a7e51df1af55c95871ffa4aaa576566067868c01",
       "test_owners": [],
       "validation_level": "parse"
     },
@@ -659,7 +659,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "1d4c04f6d9d7ab3fd0a46b0c4b47c2b0915210132a9868ba66ef08aab1aa02d9",
+      "content_sha256": "cf7df659064c7cdc62a23757dffd19de911eb0ab24bb18f05152d6ad0eb45090",
       "test_owners": [
         "tools/reml/tests/reliability_modules.rs"
       ],
@@ -1245,8 +1245,8 @@
       "path": "tests/conformance/documents/spec/1-1-syntax/statement_terminators.reml",
       "source_path": "spec/source/source-text.md",
       "source_status": "current_source_matched",
-      "source_block_start": 273,
-      "source_block_end": 279,
+      "source_block_start": 277,
+      "source_block_end": 283,
       "content_sha256": "cd3955bab4cd227488caaa429caea01c599a72bfa1807f3015d0b49a7bb875ce",
       "test_owners": [],
       "validation_level": "parse"
@@ -1441,8 +1441,8 @@
       "path": "tests/conformance/documents/spec/1-2-types-Inference/newtype_values.reml",
       "source_path": "spec/values/values-and-types.md",
       "source_status": "current_source_matched",
-      "source_block_start": 718,
-      "source_block_end": 730,
+      "source_block_start": 720,
+      "source_block_end": 732,
       "content_sha256": "e25415e10098ae1e5d61e751ac7776341693c40b0601725e26255cc96868d6de",
       "test_owners": [],
       "validation_level": "parse"
@@ -1719,7 +1719,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "7fd3cbb402fb08755c80f96cd79121cd6e7885d3997d6ed875114f8571111955",
+      "content_sha256": "4684cc41ad4b52417ddf7148faf2680ec979128420d169642fbb2feb53c9906b",
       "test_owners": [],
       "validation_level": "parse"
     },
@@ -1731,7 +1731,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "eaa155f8bfcd0c23505a662916c88e8a7ec54d82ebb1e8e743b7aaffa770b70e",
+      "content_sha256": "6d9874b2a3e088eb106c35c743f44778622160fbbc131ac9e454cafe6060f762",
       "test_owners": [],
       "validation_level": "parse"
     },
@@ -1743,7 +1743,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "a123860bd6a511d0b6c9807c148fd643bfd47c24bbc2602e1ac5bfe1f8be634b",
+      "content_sha256": "2623363552e455aa55ae7525a027cb2ffaf8e9b09c3096f298bb81c1e4ffbf61",
       "test_owners": [],
       "validation_level": "parse"
     },
@@ -1755,7 +1755,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "ab19433536199b3747e379122f4aa78e5e04aebc1520b9cb2c5de43899ecf2f1",
+      "content_sha256": "f3ae6b1e826568d3285eb87c53ef604dae8ac50d9ad39054782ff3674c950e94",
       "test_owners": [],
       "validation_level": "parse"
     },
@@ -1767,7 +1767,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "0347ce9e2e6685d4283eced75dc5fd19d4972670267568c064bff76d12d53b24",
+      "content_sha256": "298414014f066aa2c925a5306fda85b24fa9dd4c9ba151a348166fdb62a4604a",
       "test_owners": [],
       "validation_level": "parse"
     },
@@ -1779,7 +1779,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "083429a295f24307ae450eafd207780142c2879f6939452c8208b986761fc15d",
+      "content_sha256": "ff675b2291fe7420436f0df56c5ec76651b6b9f6a66ab4b4dac1527c9642486e",
       "test_owners": [],
       "validation_level": "parse"
     },
@@ -1791,7 +1791,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "f3a79677e8f11f2bea7c173d41dedbe4867ac3b6e33c47ae208cfc88b3ec10f8",
+      "content_sha256": "478ae1799ffdb13a4cc6e1213e10612b92e8b6ec79181893ec6724da80673f7d",
       "test_owners": [],
       "validation_level": "parse"
     },
@@ -1803,7 +1803,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "e5372a6f1f044cf344546a6f07ec523ea8e9143ebb6cc10577b07a3c6ff3037c",
+      "content_sha256": "6bec3b7f0b7a8243c80f6f6f423660f06cf2a6ed3f246e99b89bcb437263bdaf",
       "test_owners": [],
       "validation_level": "parse"
     },
@@ -1815,7 +1815,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "bff1862c3dd5ed5ec95b70bc0fefcadd285afc1edc161112609e2918679a85c3",
+      "content_sha256": "3e3a7a62090a4a741ce8d3a7a825ed4951768b787f8bb91b3b23f6a8986dc276",
       "test_owners": [],
       "validation_level": "parse"
     },
@@ -1827,7 +1827,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "7a6cf490ef93d7e77c630d8b5183b3db30d4e8649e55f441a4b9987555d32fde",
+      "content_sha256": "7db8b88062e998a909aab3d1fcad76ed5bf1be280a5b39cb4532fb5fc805b481",
       "test_owners": [],
       "validation_level": "parse"
     },
@@ -1839,7 +1839,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "8ed63ef5980b65e5284c3d6afa991f10e3dff1a8a5052986c888087808f48f8d",
+      "content_sha256": "bf7e6e1618dd28179ad7884af554c0d084258e27f40bb61ab2ee5ee5dd00dd22",
       "test_owners": [],
       "validation_level": "parse"
     },
@@ -1851,7 +1851,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "6c94a3165fb6d7c7680680c354e93e72b10d3aeed79001503da52c4f69a2923d",
+      "content_sha256": "cbc521ee9ecd8c1736db908b62c89f889ae1fb355f45172f4ebc3e8529f93386",
       "test_owners": [],
       "validation_level": "parse"
     },
@@ -1863,7 +1863,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "38bb7c660675de65c2590de0e67a22a71205b4001df1ffa9e3b473a746d2c033",
+      "content_sha256": "582bb02e24273cd709d3979f169b5bcf54662f43ddbbb2528c45ee23efa9f232",
       "test_owners": [],
       "validation_level": "parse"
     },
@@ -1987,7 +1987,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "c75d55a5fa2977530aea746823e9b8e0c5a7132624588534a8df149709e56580",
+      "content_sha256": "77ac145cf7471f0fdbcd8a00215fd2290023dbed832956826075b94e1c7e87c4",
       "test_owners": [
         "compiler/frontend/tests/spec_core/mod.rs"
       ],
@@ -2001,7 +2001,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "ab41cdabadf33618f4591c69f54cb3e204d38ac59368247bd6a1cbe6dc8d70a8",
+      "content_sha256": "cfe0cf82c4140a90a267455583b8660d7b1abff4b072e5289285a03d5404e5d0",
       "test_owners": [
         "compiler/frontend/tests/spec_core/mod.rs"
       ],
@@ -2015,7 +2015,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "cf01e2b663120fc019c8fcca6e0d9dcb24205ba7390ddc8729d9bc6c6820c2ab",
+      "content_sha256": "fec6c52ca6ddb01a0db5466c1583824d05bf9b0336192cce8e316e3d79ef1feb",
       "test_owners": [
         "compiler/frontend/tests/spec_core/mod.rs"
       ],
@@ -2071,7 +2071,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "5ea7b18a9472478b973cef89de4daba955256a0d20504f9bfae77bf513a0487b",
+      "content_sha256": "83f983e3bd86427e48bfe6eb5c794572357a89bb325beced27b09b1b618be3fe",
       "test_owners": [
         "compiler/frontend/tests/spec_core/mod.rs"
       ],
@@ -2085,7 +2085,7 @@
       "source_status": "promoted_test_fixture",
       "source_block_start": null,
       "source_block_end": null,
-      "content_sha256": "6b88a903397c074ecb789747db73b921f64c790a8633fb0a0410d7d49f28f420",
+      "content_sha256": "654ef8f7a910a0efb2239d758b5b4d723f6a4601a82c777de1b7edd1f04c3a75",
       "test_owners": [],
       "validation_level": "parse"
     },
@@ -2175,8 +2175,8 @@
       "path": "tests/conformance/documents/spec/1-3-effects-safety/effect_annotation.reml",
       "source_path": "spec/control/effects.md",
       "source_status": "current_source_matched",
-      "source_block_start": 1075,
-      "source_block_end": 1078,
+      "source_block_start": 1079,
+      "source_block_end": 1082,
       "content_sha256": "85a4b6ccd41a940eb3dee5004d622b3b6257449598c0c2aba141dbc32d12b401",
       "test_owners": [],
       "validation_level": "parse"

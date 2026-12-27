@@ -1,0 +1,19 @@
+use std.encode.json as Json
+
+fn kind(path: string) -> int = match path with
+  | r#"a"b"# -> 1
+  | _ -> 0
+
+fn main() -> int {
+  let plain = r#"plain"#
+  let text = r#"[{"name": "{sun}", "path": "C:\tmp"}]"#
+  let nested = r##"a "# b"##
+  let _ = println("{plain.len()} {nested}")
+  let _ = println(text)
+  let matched = kind(r#"a"b"#)
+  let _ = println("{matched}")
+  let _ = match Json.parse(text) with
+    | Ok(value) -> println(Json.stringify(Some(value)))
+    | Err(error) -> println(error.message)
+  0
+}

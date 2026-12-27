@@ -183,6 +183,7 @@ pub(crate) struct Machine<'a> {
     pub(crate) breakpoints: Vec<BreakpointSnapshot>,
     pub(crate) stdout: Vec<u8>,
     pub(crate) stderr: Vec<u8>,
+    pub(crate) stdout_failed: bool,
     pub(crate) closure_generation: u64,
     pub(crate) cleanup_mode: bool,
     pub(crate) cleanup_started: Option<Instant>,

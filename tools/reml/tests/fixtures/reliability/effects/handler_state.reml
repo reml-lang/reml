@@ -1,0 +1,194 @@
+// ハンドラと外側のコードが `var` を共有する。書き換えは再開と放棄のあとも残る。
+module reliability.effects.handler_state
+
+use std.collections.list as List
+
+@effect_stage("experimental")
+@effect_realm("local")
+effect Cell : state {
+  operation put : int -> ()
+  operation take : () -> int
+}
+
+@effect_stage("experimental")
+@effect_realm("local")
+effect Tick : state {
+  operation tick : () -> ()
+}
+
+@effect_stage("experimental")
+@effect_realm("local")
+effect Scalars : state {
+  operation add : float -> float
+  operation flip : bool -> bool
+  operation swap : char -> char
+}
+
+type Entry = { count: int, name: string }
+struct Point { x: int, y: int }
+type Shape = | Dot(int) | Empty
+
+fn update() -> int = {
+  perform Cell::put(50)
+  let read = perform Cell::take(())
+  perform Cell::put(read + 1)
+  perform Cell::take(())
+}
+
+fn integers(start: int) -> string = {
+  var total = start
+  let result = handle { total = total + 5; let read = update(); total = total + 1000; read } with
+    handler Cell {
+      operation put(value, resume) { total = total + value; resume(()) }
+      operation take(resume) { resume(total) }
+      return value { total = total + 1; value }
+    }
+  "{result} {total}"
+}
+
+fn after_resume() -> string = {
+  var log = "log"
+  let result = handle update() with
+    handler Cell {
+      operation put(value, resume) { let done = resume(()); log = "{log}-{value}"; done }
+      operation take(resume) { log = "{log}?"; resume(1) }
+      return value { value }
+    }
+  "{result} {log}"
+}
+
+fn abandoned() -> string = {
+  var total = 0
+  let result = handle update() with
+    handler Cell {
+      operation put(value, resume) { total = total + value; resume(()) }
+      operation take(resume) { total = total + 1; 7 }
+      return value { value }
+    }
+  "{result} {total}"
+}
+
+fn scalars() -> string = {
+  var sum = 0.25
+  var on = false
+  var last = 'a'
+  let result = handle {
+    let first = perform Scalars::flip(true)
+    let second = perform Scalars::swap('z')
+    "{first} {second} {perform Scalars::add(1.5)}"
+  } with
+    handler Scalars {
+      operation add(value, resume) { sum = sum + value; resume(sum) }
+      operation flip(value, resume) { let old = on; on = value; resume(old) }
+      operation swap(value, resume) { let old = last; last = value; resume(old) }
+      return value { value }
+    }
+  "{result} | {sum} {on} {last}"
+}
+
+fn managed(seed: int) -> int = {
+  let prefix = "p{seed}"
+  var text = "a{seed}"
+  var entry = Entry { count: 0, name: "n" }
+  var point = Point { x: 0, y: 7 }
+  var items: List<string> = List.singleton("first")
+  var saved: Option<string> = None
+  let result = handle update() with
+    handler Cell {
+      operation put(value, resume) {
+        text = "{text}-{value}"
+        entry = Entry { count: value, name: "{entry.name}{value}" }
+        point = Point { x: value, y: point.y + 1 }
+        items = List.push_back(items, "{prefix}{value}")
+        saved = Some("{prefix}!")
+        resume(())
+      }
+      operation take(resume) { resume(entry.count) }
+      return value { value }
+    }
+  let kept = match saved with | .Some(value) -> value.len() | .None -> 0
+  result + text.len() + entry.name.len() + point.x + point.y + List.len(items) + kept
+}
+
+fn write_through(matrix: &write int[2][2], shape: &write Shape, values: &write [i64]) -> int = {
+  handle update() with
+    handler Cell {
+      operation put(value, resume) {
+        matrix[1][0] = value
+        *shape = Dot(value)
+        values[1] = values[1] + value
+        resume(())
+      }
+      operation take(resume) { resume(values[1]) }
+      return value { value }
+    }
+}
+
+fn borrowed() -> string = {
+  var matrix: int[2][2] = [[1, 2], [3, 4]]
+  var shape: Shape = Empty
+  var values: i64[3] = [5, 6, 7]
+  let result = write_through(matrix, shape, values)
+  let dot = match shape with | .Dot(value) -> value | .Empty -> 0
+  "{result} {matrix[1][0]} {matrix[1][1]} {dot} {values[1]} {values[2]}"
+}
+
+fn nested_update() -> int = {
+  perform Tick::tick(())
+  perform Cell::put(3)
+  perform Tick::tick(())
+  perform Cell::take(())
+}
+
+fn nested() -> string = {
+  var total = 0
+  let result: int = handle (handle nested_update() with
+    handler Tick { operation tick(resume) { total = total + 100; resume(()) } }) with
+    handler Cell {
+      operation put(value, resume) { total = total + value; resume(()) }
+      operation take(resume) { resume(total) }
+      return value { value }
+    }
+  "{result} {total}"
+}
+
+fn deferred() -> () = {
+  var text = "d"
+  defer println("defer {text}")
+  let result = handle update() with
+    handler Cell {
+      operation put(value, resume) { text = "{text}{value}"; resume(()) }
+      operation take(resume) { resume(1) }
+      return value { value }
+    }
+  println("body {result}")
+}
+
+fn main() -> int = {
+  println(integers(0))
+  println(after_resume())
+  println(abandoned())
+  println(scalars())
+  println(borrowed())
+  println(nested())
+  deferred()
+  let local = (start: int) => {
+    var total = start
+    let result = handle update() with
+      handler Cell {
+        operation put(value, resume) { total = total + value; resume(()) }
+        operation take(resume) { resume(total) }
+        return value { value }
+      }
+    result + total
+  }
+  println("{local(1)}")
+  var index = 0
+  var sum = 0
+  while index < 200 {
+    sum = sum + managed(index)
+    index = index + 1
+  }
+  println("{sum}")
+  0
+}

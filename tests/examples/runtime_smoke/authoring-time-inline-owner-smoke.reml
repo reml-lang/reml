@@ -18,7 +18,7 @@ fn main() -> int {
   let format = formats[0]
   match format with
   | TimeFormat.Custom(pattern) -> {
-    let _ = println(pattern)
+    println(pattern)
     if input == "yyyy-MM" && valid { 0 } else { 2 }
   }
   | _ -> 1

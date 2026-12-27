@@ -17,6 +17,6 @@ let assignment: Parser<string> =
 fn main() -> int {
   let result = Parse.run(assignment, "port = 8080", Parse.run_config.default())
   match result.value with
-  | Some("port") -> { let _ = println("V12 assignment=ok"); 0 }
-  | _ -> { let _ = println("V12 assignment=ng"); 1 }
+  | Some("port") -> { println("V12 assignment=ok"); 0 }
+  | _ -> { println("V12 assignment=ng"); 1 }
 }

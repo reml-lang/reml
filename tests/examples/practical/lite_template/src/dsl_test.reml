@@ -26,7 +26,7 @@ pub fn test_snapshot() -> string {
 fn main() -> int {
   let table = test_table()
   let snapshot = test_snapshot()
-  let _ = println(table)
-  let _ = println(snapshot)
+  println(table)
+  println(snapshot)
   if table == "table:ok" && snapshot == "snapshot:ok" then 0 else 1
 }

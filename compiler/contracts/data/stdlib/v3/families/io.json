@@ -4508,19 +4508,8 @@
             }
           ],
           "result": {
-            "kind": "named",
-            "path": "Result",
-            "arguments": [
-              {
-                "kind": "primitive",
-                "primitive": "unit"
-              },
-              {
-                "kind": "named",
-                "path": "IoError",
-                "arguments": []
-              }
-            ]
+            "kind": "primitive",
+            "primitive": "unit"
           },
           "effects": {
             "effects": [
@@ -4539,12 +4528,7 @@
           "kind": "generated"
         },
         "registrationPhase": "dependent_value",
-        "dependsOn": [
-          {
-            "kind": "surface",
-            "key": "type:IoError"
-          }
-        ],
+        "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "exact",
@@ -4566,19 +4550,8 @@
             }
           ],
           "result": {
-            "kind": "named",
-            "path": "Result",
-            "arguments": [
-              {
-                "kind": "primitive",
-                "primitive": "unit"
-              },
-              {
-                "kind": "named",
-                "path": "IoError",
-                "arguments": []
-              }
-            ]
+            "kind": "primitive",
+            "primitive": "unit"
           },
           "effects": {
             "effects": [
@@ -5894,19 +5867,8 @@
             }
           ],
           "result": {
-            "kind": "named",
-            "path": "Result",
-            "arguments": [
-              {
-                "kind": "primitive",
-                "primitive": "unit"
-              },
-              {
-                "kind": "named",
-                "path": "IoError",
-                "arguments": []
-              }
-            ]
+            "kind": "primitive",
+            "primitive": "unit"
           },
           "effects": {
             "effects": [
@@ -5925,12 +5887,7 @@
           "kind": "generated"
         },
         "registrationPhase": "dependent_value",
-        "dependsOn": [
-          {
-            "kind": "surface",
-            "key": "type:IoError"
-          }
-        ],
+        "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "exact",
@@ -5951,19 +5908,8 @@
             }
           ],
           "result": {
-            "kind": "named",
-            "path": "Result",
-            "arguments": [
-              {
-                "kind": "primitive",
-                "primitive": "unit"
-              },
-              {
-                "kind": "named",
-                "path": "IoError",
-                "arguments": []
-              }
-            ]
+            "kind": "primitive",
+            "primitive": "unit"
           },
           "effects": {
             "effects": [
@@ -5982,12 +5928,7 @@
           "kind": "generated"
         },
         "registrationPhase": "dependent_value",
-        "dependsOn": [
-          {
-            "kind": "surface",
-            "key": "type:IoError"
-          }
-        ],
+        "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "exact",

@@ -5,6 +5,6 @@ trait Named {
 fn read<T>(value: T) -> int where T: Named = value.name()
 
 fn main() -> int {
-  let _ = println("{read(3)}")
+  println("{read(3)}")
   0
 }

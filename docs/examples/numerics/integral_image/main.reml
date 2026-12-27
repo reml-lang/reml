@@ -46,7 +46,7 @@ fn main() -> int {
   let image = match build_integral_image(pixels, width: 4, height: 3) with
   | Ok(image) -> image
   | Err(_) -> {
-    let _ = println("積分画像を確保できません")
+    println("積分画像を確保できません")
     return 1
   }
 

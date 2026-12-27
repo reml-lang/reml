@@ -360,8 +360,8 @@ let assignment: Parser<string> =
 fn main() -> int {
   let result = Parse.run(assignment, "port = 8080", Parse.run_config.default())
   match result.value with
-  | Some("port") -> { let _ = println("V12 assignment=ok"); 0 }
-  | _ -> { let _ = println("V12 assignment=ng"); 1 }
+  | Some("port") -> { println("V12 assignment=ok"); 0 }
+  | _ -> { println("V12 assignment=ng"); 1 }
 }
 ```
 
@@ -1039,8 +1039,8 @@ fn main() -> int {
   let source = "host = \"127.0.0.1\"\nport = 8080\nenabled = true\n"
   let result = Parse.run(document, source, Parse.run_config.default())
   match result.value with
-  | Some(_) -> { let _ = println("V12 assignment-list=ok"); 0 }
-  | Option.None -> { let _ = println("V12 assignment-list=ng"); 1 }
+  | Some(_) -> { println("V12 assignment-list=ok"); 0 }
+  | Option.None -> { println("V12 assignment-list=ng"); 1 }
 }
 ```
 
@@ -1572,9 +1572,9 @@ fn main() -> int {
        rejected("service api " + braced(" port = maybe ")) &&
        rejected("service api " + open_braced(" port = 8080")) &&
        rejected("service api " + braced("") + " trailing")
-    then { let _ = println("V12 sprout-service=ok"); 0 }
-    else { let _ = println("V12 sprout-service=ng"); 1 }
-  | Option.None -> { let _ = println("V12 sprout-service=ng"); 1 }
+    then { println("V12 sprout-service=ok"); 0 }
+    else { println("V12 sprout-service=ng"); 1 }
+  | Option.None -> { println("V12 sprout-service=ng"); 1 }
 }
 ```
 

@@ -319,7 +319,7 @@ fn main() -> i64 { let lower = 0; lower.make() }
         report
             .violations
             .iter()
-            .any(|violation| violation.code == "type.mismatch"),
+            .any(|violation| violation.code == "language.scope.unresolved_ident"),
         "{:?}",
         report.violations
     );

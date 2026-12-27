@@ -1410,6 +1410,7 @@ pub const JIT_CORE_RUNTIME_SYMBOLS: &[&str] = &[
     "reml_effect_stack_pop",
     "reml_effect_stack_push",
     "reml_effect_stack_set_stack_base",
+    "reml_stdio_exit_status",
     "reml_field_access",
     "reml_record_pattern_field",
     "reml_index_access",

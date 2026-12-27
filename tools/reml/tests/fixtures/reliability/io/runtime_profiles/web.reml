@@ -20,7 +20,7 @@ fn fetch(cancellation: Cancellation) -> int {
           | Err(_) -> 4
         | Err(error) -> match error.kind with
           | WebErrorKind.CapabilityDenied -> {
-              let _ = println(error.message)
+              println(error.message)
               43
           }
           | _ -> 3

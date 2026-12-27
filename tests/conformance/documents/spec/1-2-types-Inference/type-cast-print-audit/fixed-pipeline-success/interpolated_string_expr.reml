@@ -3,6 +3,6 @@ module SpecAudit.TypeCastPrint.InterpolatedStringExpr
 fn main() -> int {
   let total = 1 + 2
   let s = "sum = {total + 3}"
-  let _ = println(s)
+  println(s)
   0
 }

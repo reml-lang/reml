@@ -1,0 +1,126 @@
+module reliability.effects.handler_ownership
+
+type Item = { count: int, name: string }
+
+struct Point {
+  x: int,
+  y: int,
+}
+
+@effect_stage("experimental")
+@effect_realm("local")
+effect Text : state {
+  operation send : string -> string
+}
+
+@effect_stage("experimental")
+@effect_realm("local")
+effect Object : state {
+  operation swap : Item -> Item
+}
+
+@effect_stage("experimental")
+@effect_realm("local")
+effect Values : state {
+  operation list : List<int> -> List<int>
+  operation array : int[3] -> int[3]
+  operation point : Point -> Point
+}
+
+@effect_stage("experimental")
+@effect_realm("local")
+effect Cell : state {
+  operation put : int -> ()
+  operation take : () -> int
+}
+
+@effect_stage("experimental")
+@effect_realm("local")
+effect Tick : state {
+  operation tick : () -> ()
+}
+
+fn numbers(index: int) -> List<int> = [index, index + 1000, 3]
+
+fn item(index: int) -> Item = { count: index + 1000, name: "item{index}" }
+
+// 値を渡して再開する。引数、再開の値、節の結果、`return` 節の値を受け渡す。
+fn resumed(index: int) -> int = {
+  let text = handle { let sent = perform Text::send("text{index}"); perform Text::send(sent) } with
+    handler Text {
+      operation send(value, resume) { let done: string = resume("{value}!"); done }
+      return value { "{value}?" }
+    }
+  let held = item(index)
+  let swapped = handle perform Object::swap(held) with
+    handler Object {
+      operation swap(value, resume) { resume(value) }
+      return value { value }
+    }
+  let total = handle {
+    let items = perform Values::list(numbers(index))
+    let array = perform Values::array([index, index + 1, 3])
+    let point = perform Values::point(Point { x: index, y: 2 })
+    items.len() + array[2] + point.y
+  } with
+    handler Values {
+      operation list(value, resume) { resume(value) }
+      operation array(value, resume) { resume(value) }
+      operation point(value, resume) { resume(value) }
+      return value { value }
+    }
+  text.len() + swapped.name.len() + held.name.len() + total
+}
+
+// 捕捉した配列を節から返す。
+fn captured(index: int) -> int = {
+  let held = [index, 8, 9]
+  let array = handle { let sent = perform Values::array([1, 2, 3]); sent } with
+    handler Values {
+      operation list(value, resume) { resume(value) }
+      operation array(value, resume) { held }
+      operation point(value, resume) { resume(value) }
+      return value { value }
+    }
+  array[1] + held[2]
+}
+
+fn suspended(index: int) -> int = {
+  let label = "label{index}"
+  var log = "log"
+  let entry = item(index)
+  for name in ["first{index}", "second{index}"] {
+    let line = "{name}{label}"
+    log = "{log}{line}"
+    perform Cell::put(log.len() + 1000)
+  }
+  let taken = perform Cell::take(())
+  taken + log.len() + entry.name.len()
+}
+
+// 内側の `handle` ごと放棄される。
+fn nested(index: int) -> int = {
+  let label = "nested{index}"
+  let inner = handle suspended(index) with
+    handler Tick { operation tick(resume) { resume(()) } }
+  inner + label.len()
+}
+
+fn abandoned(index: int) -> int = {
+  let owner = "owner{index}"
+  handle nested(index) with
+    handler Cell {
+      operation put(value, resume) { let done: int = resume(()); done + 1 }
+      operation take(resume) { owner.len() }
+      return value { value }
+    }
+}
+
+fn main() -> int = {
+  var total = 0
+  for index in 0..200 {
+    total = total + resumed(index) + captured(index) + abandoned(index)
+  }
+  println("{total}")
+  0
+}

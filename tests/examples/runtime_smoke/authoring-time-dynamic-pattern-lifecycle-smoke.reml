@@ -24,8 +24,8 @@ fn main() -> int {
   let copy = text
   let returned = identity(copy)
   let nested = from_input(returned)
-  let _ = println(nested)
-  let _ = println(pattern_text())
+  println(nested)
+  println(pattern_text())
   if text == "yyyy-MM" {
     if nested == "yyyy-MM" { 0 } else { 21 }
   } else { 20 }

@@ -7,7 +7,7 @@ fn render(value: string) -> string { value }
 fn render_number(value: int) -> string = "{value}"
 
 fn main() -> int {
-  let _ = println("[std-canonical-tools-test-table-test] start")
+  println("[std-canonical-tools-test-table-test] start")
   let cases: List<{ input: string, expected: string }> = [
     { input : "alpha", expected : "alpha" },
     { input : "beta", expected : "beta" },
@@ -20,6 +20,6 @@ fn main() -> int {
   let number_code = match Test.table_test(numbers, render_number) with
     | Ok(_) -> if List.len(numbers) == 1 then 0 else 2
     | Err(_) -> 2
-  let _ = println("[std-canonical-tools-test-table-test] checkpoint: consumed")
+  println("[std-canonical-tools-test-table-test] checkpoint: consumed")
   code + number_code
 }

@@ -24,22 +24,22 @@ fn main() -> int {
   let old = points[0]
   // 取り出した値は、元の場所を書き換えても変わらない。
   points[0] = vec(old.x + 10.0, old.y)
-  let _ = println("{old.x} {points[0].x} {first(points).x}")
+  println("{old.x} {points[0].x} {first(points).x}")
 
   var total = 0.0
   for point in points { total += point.x }
-  let _ = println("{total}")
+  println("{total}")
 
   let bodies: Buffer<Body> = [{ at: old, id: 7 }, *]
   let body = bodies[0]
-  let _ = println("{body.id} {place(body).y} {place(body).y}")
+  println("{body.id} {place(body).y} {place(body).y}")
 
   let edges: Buffer<Edge> = [[old, points[1]], *]
   let edge = edges[0]
-  let _ = println("{width(edge)} {edge[1].y}")
+  println("{width(edge)} {edge[1].y}")
 
   let pairs: Buffer<Pair<Vec2>> = [{ first: old, second: edge[1] }, *]
   let pair = pairs[0]
-  let _ = println("{pair.second.x}")
+  println("{pair.second.x}")
   0
 }

@@ -14,7 +14,7 @@ fn main() -> int {
   match result.value with
     | Some(output) -> {
         let rendered = Pretty.render(Pretty.cst_doc(Pretty.cst_printer(), output.cst), 80)
-        let _ = println(rendered)
+        println(rendered)
         if output.ast == "fallback" && rendered == input && result.recovered then 0 else 1
       }
     | Option.None -> 1

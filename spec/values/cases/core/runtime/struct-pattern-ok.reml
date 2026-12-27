@@ -24,12 +24,12 @@ fn main() -> int {
   for Point { x: a, y: b } in [Point { x: 1, y: 2 }, Point { x: 3, y: 4 }] {
     total += a * b
   }
-  let _ = println("{x} {value} {y} {left} {top} {total}")
+  println("{x} {value} {y} {left} {top} {total}")
   let first = weight(Dot(Point { x: 1, y: 9 }))
   let second = weight(Dot(Point { x: 2, y: 9 }))
   let sum = add(Point { x: 3, y: 4 })
-  let _ = println("{first} {second} {weight(.Nothing)} {sum}")
+  println("{first} {second} {weight(.Nothing)} {sum}")
   let named = text_of(.Label { text: "札" })
-  let _ = println("{named} {text_of(.Blank)}")
+  println("{named} {text_of(.Blank)}")
   0
 }

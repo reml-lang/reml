@@ -20,6 +20,6 @@ fn main() -> int {
     7,
     List.singleton(diagnostic),
   )
-  let _ = println(payload)
+  println(payload)
   0
 }

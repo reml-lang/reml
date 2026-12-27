@@ -9,16 +9,16 @@ fn cat<T>(a: T, b: T) -> (T, List<T>) where T: Add = (a + b, [a + b, a])
 fn main() -> int {
   let a8: i8 = 100
   let b8: i8 = 20
-  let _ = println("{sum(a8, b8)}")
+  println("{sum(a8, b8)}")
   let u: u32 = 7
   let v: u32 = 2
-  let _ = println("{quot(u, v)} {quot(7.5, 2.0)} {quot(-7, 2)}")
+  println("{quot(u, v)} {quot(7.5, 2.0)} {quot(-7, 2)}")
   let s = "x"
-  let _ = println("{early(s, s, true)} {early(s, s, false)} {early(1, 2, false)}")
+  println("{early(s, s, true)} {early(s, s, false)} {early(1, 2, false)}")
   let f = curry(10)
   let g = curry(s)
-  let _ = println("{f(5)} {g(s)}")
+  println("{f(5)} {g(s)}")
   let (p, q) = cat(s, s)
-  let _ = println("{p} {q[0]} {q[1]}")
+  println("{p} {q[0]} {q[1]}")
   0
 }

@@ -29,7 +29,7 @@ fn main() -> int {
     match render_row(y, light) with
     | Ok(line) -> { let _ = println(line) }
     | Err(_) -> {
-      let _ = println("行を生成できませんでした")
+      println("行を生成できませんでした")
       return 1
     }
   }

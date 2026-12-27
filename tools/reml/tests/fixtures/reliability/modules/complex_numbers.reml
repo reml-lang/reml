@@ -7,7 +7,7 @@ type alias Z = std.math.complex.Complex
 type alias Samples = List<Z>
 
 fn operand(label: string, value: Z) -> Z {
-  let _ = println(label)
+  println(label)
   value
 }
 
@@ -17,7 +17,7 @@ fn is_quotient(z: Z, w: Z, re: float, im: float) -> bool =
   | Err(_) -> false
 
 fn observe_samples(samples: Samples) -> Samples {
-  let _ = println("samples")
+  println("samples")
   samples
 }
 
@@ -93,7 +93,7 @@ fn main() -> int {
   | Err(_) -> return 15
   if C.abs(large) <= 1e308 || C.abs(large) >= inf then return 16
   if C.to_string(C.new(0.0, -0.0)) != "0 - 0i" then return 17
-  let _ = println(C.to_string(z * z + w))
+  println(C.to_string(z * z + w))
   let status = check_collections()
   if status != 0 then return status
   check_polar(inf)

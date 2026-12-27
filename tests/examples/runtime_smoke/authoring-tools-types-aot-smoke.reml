@@ -26,6 +26,6 @@ fn main() -> int {
   let _ = position_copy
   let _ = diagnostic_copy
   let _ = server_copy
-  let _ = println("authoring tools types aot=ok")
+  println("authoring tools types aot=ok")
   format_code(OutputFormat.Json)
 }

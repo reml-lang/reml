@@ -3,9 +3,9 @@ fn show(name: string) {
   assert(items[3].node.label == name)
   assert(items[4].node.enabled == (name != ""))
   if len(items) == 5 {
-    let _ = println("あいさつなし")
+    println("あいさつなし")
   } else {
-    let _ = println(items[5].node.label)
+    println(items[5].node.label)
   }
 }
 

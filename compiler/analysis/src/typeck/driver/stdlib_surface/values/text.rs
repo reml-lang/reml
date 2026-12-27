@@ -397,7 +397,7 @@ pub(in super::super::super) fn apply_text_extensions(
     registry.register_poly(
         "std.text.builder.push_str",
         Vec::new(),
-        Type::arrow(vec![text_builder_ty.clone(), str_ty.clone()], unit),
+        Type::arrow(vec![Type::reference(text_builder_ty.clone(), true), str_ty.clone()], unit),
     )?;
     registry.register_poly(
         "std.text.builder.finish",

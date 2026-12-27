@@ -63,11 +63,11 @@ fn print_attempts(attempts: List<official.testing.CaseAttempt>) -> Unit {
     | Option.None -> ()
     | Some((attempt, rest)) -> {
       let ordinal = attempt.attempt
-      let _ = println("attempt {ordinal}")
+      println("attempt {ordinal}")
       let _ = match (attempt.failure, attempt.counterexample) with
         | (Some(error), Some(evidence)) -> {
-          let _ = println(error.code)
-          let _ = println(error.message)
+          println(error.code)
+          println(error.message)
           let _ = match error.diagnostic with
             | Some(diagnostic) -> { let _ = println(diagnostic.message); () }
             | Option.None -> ()
@@ -91,8 +91,8 @@ fn print_cases(cases: List<official.testing.CaseResult>) -> Unit {
         | TestCaseStatus.Skipped -> "skipped"
         | TestCaseStatus.NotRun -> "not_run"
         | TestCaseStatus.Excluded -> "excluded"
-      let _ = println(item.id)
-      let _ = println(state)
+      println(item.id)
+      println(state)
       let _ = match item.reason with
         | Some(reason) -> { let _ = println(reason); () }
         | Option.None -> ()

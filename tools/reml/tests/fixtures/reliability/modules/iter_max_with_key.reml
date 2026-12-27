@@ -2,7 +2,7 @@ use std.collections.iter as Iter
 
 fn traced(scores: &float[4]) -> Option<(int, float)> =
   Iter.max_with_key(Iter.range(0, len(scores)), index => {
-    let _ = printf("評価 {}\n", index)
+    printf("評価 {}\n", index)
     scores[index]
   })
 
@@ -21,14 +21,14 @@ fn main() -> int {
   let saved = scores
   put(scores, 3, -0.5)
   scores[1] = -0.5
-  let _ = printf("コピー {:.1} 更新 {:.1}\n", saved[3], scores[3])
+  printf("コピー {:.1} 更新 {:.1}\n", saved[3], scores[3])
 
   let _ = match traced(scores) with
   | Some((index, score)) -> printf("最大 {} {:.1}\n", index, score)
   | .None -> panic("最大値がありません")
 
   let _ = match Iter.max_with_key(Iter.range(0, 0), index => {
-    let _ = println("空のキーを評価")
+    println("空のキーを評価")
     index
   }) with
   | Some(_) -> panic("空の反復です")

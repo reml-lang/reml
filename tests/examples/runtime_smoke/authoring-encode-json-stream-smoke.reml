@@ -15,7 +15,7 @@ fn main() -> int {
   | Ok(value) -> match JsonCodec.encode(value, write_options) with
     | Err(_) -> 3
     | Ok(text) -> {
-      let _ = println(text)
+      println(text)
       match parse_json("[", limits) with
       | Ok(_) -> 4
       | Err(_) -> if text == "[2,1]" then 0 else 5

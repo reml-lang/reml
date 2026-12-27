@@ -14,8 +14,8 @@ fn check(number: int, line: string) -> () {
   | Some(_) -> { let _ = println("{number} 行目: 正しい") }
   | Option.None -> {
     let message = Parse.diagnostics_first_message(result)
-    let _ = println("{number} 行目: {line}")
-    let _ = println("  {message}")
+    println("{number} 行目: {line}")
+    println("  {message}")
   }
 }
 

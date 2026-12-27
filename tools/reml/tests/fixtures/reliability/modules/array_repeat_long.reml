@@ -4,6 +4,6 @@ fn main() -> int {
   let copied = values
   values = if copied[3] > 1 then copied else values
   let same = values == copied
-  let _ = println("{values[3] + values[65535]} {same}")
+  println("{values[3] + values[65535]} {same}")
   0
 }

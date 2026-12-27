@@ -21,13 +21,13 @@ fn parser() -> Parser<int> {
 }
 
 fn main() -> int {
-  let _ = println("[std-canonical-tools-test-test-parser-ast-pattern-int] start")
+  println("[std-canonical-tools-test-test-parser-ast-pattern-int] start")
   let expectation = Test.expectation.ast(Test.matcher.pattern("1"))
   let parser_case = Test.case("ast-pattern-int", "ignored", expectation)
   let outcome = Test.test_parser(parser(), [parser_case])
   let code = match outcome with
     | Ok(_) -> 0
     | Err(_) -> 1
-  let _ = println("[std-canonical-tools-test-test-parser-ast-pattern-int] checkpoint: consumed")
+  println("[std-canonical-tools-test-test-parser-ast-pattern-int] checkpoint: consumed")
   code
 }

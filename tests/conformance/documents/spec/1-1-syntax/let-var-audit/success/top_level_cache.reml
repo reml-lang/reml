@@ -1,7 +1,7 @@
 module Spec.Syntax.LetVarAudit.Success.TopLevelCache
 
 let cached_value = {
-  let _ = println("[let-var-audit] cached initializer")
+  println("[let-var-audit] cached initializer")
   42
 }
 

@@ -15,13 +15,13 @@ fn open_archive(name: string, settings: ArchiveLimits) -> Option<ArchiveReader> 
   | Ok(source) -> { match Archive.open(ArchiveFormat.Tar, source, settings) with
     | Ok(reader) -> Some(reader)
     | Err(error) -> {
-      let _ = IO.eprintln(error.code)
-      let _ = IO.eprintln(error.message)
+      IO.eprintln(error.code)
+      IO.eprintln(error.message)
       None
     }
   }
   | Err(error) -> {
-    let _ = IO.eprintln(error.message)
+    IO.eprintln(error.message)
     None
   }
 }
@@ -41,8 +41,8 @@ fn publish() -> bool {
       report.input_bytes == 10240 && report.output_bytes == 8 &&
       Path.to_string(report.destination) == "published"
     | (_, Err(error)) -> {
-      let _ = IO.eprintln(error.code)
-      let _ = IO.eprintln(error.message)
+      IO.eprintln(error.code)
+      IO.eprintln(error.message)
       false
     }
     | _ -> false

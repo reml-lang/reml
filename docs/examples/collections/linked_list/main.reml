@@ -27,7 +27,7 @@ fn main() -> int {
   let empty: Chain<int> = Nil
   let values = empty.push_front(2).push_front(1).push_front(3)
   for value in values {
-    let _ = printf("{}\n", value)
+    printf("{}\n", value)
   }
   0
 }

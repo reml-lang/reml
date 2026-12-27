@@ -15,6 +15,6 @@ fn nested_number() -> Parser<string> {
 fn main() -> int {
   let result = Parse.run(nested_number(), "(((42)))", Parse.run_config.default())
   match result.value with
-  | Some("42") -> { let _ = println("V12 recursive-number=ok"); 0 }
-  | _ -> { let _ = println("V12 recursive-number=ng"); 1 }
+  | Some("42") -> { println("V12 recursive-number=ok"); 0 }
+  | _ -> { println("V12 recursive-number=ng"); 1 }
 }

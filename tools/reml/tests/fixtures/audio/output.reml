@@ -30,7 +30,7 @@ fn main() -> int {
   match test_output() with
   | Ok(code) -> code
   | Err(error) -> {
-      let _ = println(error.code)
+      println(error.code)
       if error.kind == AudioErrorKind.Denied then 9 else 2
     }
 }

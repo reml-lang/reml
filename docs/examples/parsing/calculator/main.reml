@@ -58,8 +58,8 @@ fn run() -> Result<(), IoError> {
       if line == "quit" then break
       if line == "" then continue
       match calculate(parser, line) with
-      | Ok(value) -> try println(Convert.format_float(value))
-      | Err(message) -> try IO.eprintln("エラー: {message}")
+      | Ok(value) -> println(Convert.format_float(value))
+      | Err(message) -> IO.eprintln("エラー: {message}")
     }
     Ok(())
   }
@@ -69,7 +69,7 @@ fn main() -> int {
   match run() with
   | Ok(()) -> 0
   | Err(error) -> {
-    let _ = IO.eprintln_error(error)
+    IO.eprintln_error(error)
     1
   }
 }

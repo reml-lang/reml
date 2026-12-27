@@ -59,6 +59,6 @@ fn main() -> int {
   let total = match count_primes() with
   | Ok(count) -> count
   | Err(_) -> return 1
-  let _ = println("10000 未満の素数は {total} 個")
+  println("10000 未満の素数は {total} 個")
   0
 }

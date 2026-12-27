@@ -13,13 +13,13 @@ fn main() -> int {
   let split = ((a, b)) => a - b
   let typed = fn(x: int) -> int { x * 2 }
   let first = nested(1)
-  let _ = println("{next(1)} {seven()} {ignore(0)} {square(2)} {first(2)} {split((9, 4))} {typed(4)}")
+  println("{next(1)} {seven()} {ignore(0)} {square(2)} {first(2)} {split((9, 4))} {typed(4)}")
 
   // 1引数の関数が期待される場所では、タプル1個を分解する。
   let pairs = List.empty() |> List.push_back((1, 2)) |> List.push_back((3, 4))
   let total = List.iter(pairs)
     |> Iter.map((x, y) => x * y)
     |> Iter.fold(0, (sum, value) => sum + value)
-  let _ = println("{on_pair((a, b) => a * b)} {on_two((a, b) => a * b)} {total}")
+  println("{on_pair((a, b) => a * b)} {on_two((a, b) => a * b)} {total}")
   0
 }

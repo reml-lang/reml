@@ -31,7 +31,7 @@ fn main() -> int {
   | Some(items) -> {
     for item in items { let _ = println(item) }
     let count = List.fold(items, 0, (acc, _) => acc + 1)
-    let _ = println("{count}")
+    println("{count}")
     0
   }
   | Option.None -> 1

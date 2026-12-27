@@ -3,6 +3,6 @@ module Spec.Matrix.S1_1.A1.Utf8String
 use std.errors
 
 fn main() -> int {
-  let _ = println("こんにちは")
+  println("こんにちは")
   0
 }
