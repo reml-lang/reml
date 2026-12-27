@@ -387,6 +387,58 @@ fn main() -> int {
     );
 }
 
+/// 依存パッケージの型引数のある直和型も、共有した後まで内容が残り、すべて解放される。
+#[test]
+fn generic_sums_of_dependencies_are_shared_and_released() {
+    let source = r#"module app
+use package(Solid).solid.Tray
+type Own<T> = | Own(T, string)
+fn accept<V>(value: V) -> int = 1
+fn text(t: Tray<string>) -> string = t.get()
+fn inside(o: Own<Tray<string>>) -> string = match o with | Own(t, tag) -> text(t) + tag
+fn check(i: int) -> string {
+  let (name, tag) = ("n{i}", "t{i}")
+  let a = Tray.Tray(name)
+  let b = a
+  let c = a.swap(tag)
+  let held = [a, c, Tray.Tray(tag)]
+  let count = accept(Tray.Tray(i)) + accept(Tray.Tray(name))
+  "{text(a)}{text(b)}{text(c)} {text(held[0])}{text(held[2])} {inside(Own(a, tag))} {count}"
+}
+fn main() -> int {
+  var total = 0
+  for i in 0..20 { total = total + check(i).len() }
+  println("{check(3)} {total}")
+  0
+}
+"#;
+    let workspace = Workspace::new().publish("solid", SOLID, &[]);
+    workspace.assert_output(&["solid"], source, "n3n3t3 n3t3 n3t3 2 430\n");
+    #[cfg(target_os = "macos")]
+    {
+        workspace.write(
+            "consumer.reml",
+            source.replace("0..20 ", "0..100000 ").as_bytes(),
+        );
+        let mut options = workspace.lock("consumer", &["solid"]);
+        options.push("consumer.reml".into());
+        let reml = Path::new(env!("CARGO_BIN_EXE_reml"));
+        let built = workspace.run(reml, &["build", "--engine", "aot"], &options);
+        assert!(built.status.success(), "{built:?}");
+        let program = "build/reml/consumer/native/program".to_owned();
+        let result = workspace.run(Path::new("/usr/bin/time"), &["-l"], &[program]);
+        assert!(result.status.success(), "{result:?}");
+        let stderr = String::from_utf8_lossy(&result.stderr);
+        let resident: usize = stderr
+            .lines()
+            .find(|line| line.contains("maximum resident set size"))
+            .and_then(|line| line.split_whitespace().next()?.parse().ok())
+            .unwrap();
+        // 1回に1個の値が残るだけでも、3 MiB を超えて増える。
+        assert!(resident < 4 << 20, "常駐メモリ {resident} バイト");
+    }
+}
+
 #[test]
 fn members_follow_reexports_and_chained_dependencies() {
     Workspace::new()
@@ -480,6 +532,59 @@ const OTHER: &str = r#"module other
 use package(Names).names.{Named, show}
 pub fn other<T>(value: T) -> string where T: Named = "({show(value)})"
 "#;
+
+const HOLDERS: &str = r#"module holders
+use package(Names).names.{Named, pair}
+pub trait Local { fn weight(self) -> int }
+impl Local for int { fn weight(self) -> int = self }
+fn hidden<V>(value: V) -> string where V: Named = "[{value.name()}]"
+pub trait Holder {
+  fn hold<V>(self, other: V) -> string where V: Named
+  fn echo<V>(self, other: V) -> string where V: Named = "{other.name()}{other.name()}"
+  fn boxed<V>(self, other: V) -> string where V: Named = hidden(other)
+  fn heavy<V>(self, other: V) -> int where V: Local = other.weight() * 2
+}
+pub struct Shelf { base: int }
+impl Holder for Shelf {
+  fn hold<V>(self, other: V) -> string where V: Named = "{self.base}{pair(other).name()}"
+}
+pub fn holding<X, V>(holder: X, value: V) -> string where X: Holder, V: Named =
+  "{holder.hold(value)} {holder.echo(pair(value))} {holder.boxed(value)}"
+"#;
+
+/// メソッド自身の制約は、宣言したパッケージの名前で解決する。
+/// 利用側は、制約のトレイトを取り込まなくてもよく、同じ名前の別のトレイトを持ってもよい。
+#[test]
+fn bounds_of_trait_methods_cross_package_boundaries() {
+    let workspace =
+        Workspace::new()
+            .publish("names", NAMES, &[])
+            .publish("holders", HOLDERS, &["names"]);
+    workspace.assert_output(
+        &["holders", "names"],
+        r#"module app
+use package(Holders).holders.{Holder, Local, Shelf, holding}
+use package(Names).names
+struct Q { y: int }
+trait Named { fn title(self) -> int }
+impl Named for Q { fn title(self) -> int = self.y * 100 }
+impl names.Named for Q { fn name(self) -> string = "q{self.y}" }
+impl Local for Q { fn weight(self) -> int = self.y }
+struct Own { k: int }
+impl Holder for Own {
+  fn hold<V>(self, other: V) -> string where V: names.Named = "{self.k}{other.name()}"
+}
+fn main() -> int {
+  let (q, shelf, own) = (Q { y: 1 }, Shelf { base: 7 }, Own { k: 8 })
+  let _ = println("{shelf.hold(q)} {shelf.echo(2)} {shelf.boxed(q)} {shelf.heavy(q)}")
+  let _ = println("{own.hold(q)} {own.echo(q)} {own.boxed(3)} {own.heavy(4)} {q.title()}")
+  let _ = println("{holding(own, q)} {holding(shelf, 5)}")
+  0
+}
+"#,
+        "7(q1,q1) i2i2 [q1] 2\n8q1 q1q1 [i3] 8 100\n8q1 (q1,q1)(q1,q1) [q1] 7(i5,i5) (i5,i5)(i5,i5) [i5]\n",
+    );
+}
 
 /// 依存パッケージの関数が、そのパッケージの知らない実装を辞書で受け取る。
 #[test]

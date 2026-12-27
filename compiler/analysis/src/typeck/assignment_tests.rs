@@ -239,3 +239,66 @@ fn snapshots_require_structurally_immutable_values() {
         );
     }
 }
+
+/// 標準の一意所有型と同じ名前でも、自作の型は共有できる。標準の型の検査は変わらない。
+#[test]
+fn program_types_named_like_unique_owners_are_shared() {
+    let infer = |source: &str| {
+        let parsed = crate::parser::ParserDriver::parse(source);
+        assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
+        crate::typeck::TypecheckDriver::infer_module(
+            parsed.value.as_ref(),
+            &crate::typeck::TypecheckConfig::default(),
+        )
+    };
+    for name in [
+        "Iter",
+        "Generator",
+        "Continuation",
+        "MutexGuard",
+        "ReadGuard",
+        "WriteGuard",
+        "Buffer",
+        "Box",
+    ] {
+        let report = infer(&format!(
+            "type {name}<T> = | {name}(T, string)
+             fn read(value: {name}<int>) -> int = match value with | {name}(n, tag) -> n
+             fn probe(value: {name}<int>) -> int {{ let other = value; read(value) + read(other) }}"
+        ));
+        assert!(report.can_publish_mir(), "{name}: {:?}", report.violations);
+    }
+    for name in [
+        "Permit",
+        "Client",
+        "Child",
+        "ProcessHandle",
+        "MappedMemory",
+        "SharedMemory",
+        "File",
+    ] {
+        let report = infer(&format!(
+            "type {name} = | {name}(int)
+             fn read(value: {name}) -> int = match value with | {name}(n) -> n
+             fn probe(value: {name}) -> int {{ let other = value; read(value) + read(other) }}"
+        ));
+        assert!(report.can_publish_mir(), "{name}: {:?}", report.violations);
+    }
+    // 標準の所有型と、それを持つ自作の型は、移動を検査し続ける。
+    for source in [
+        "fn probe(value: Iter<int>) { let a = value; let b = value; () }",
+        "fn probe(value: Permit) { let a = value; let b = value; () }",
+        "type Client = | Client(Permit)
+         fn probe(value: Client) { let a = value; let b = value; () }",
+    ] {
+        let report = infer(source);
+        assert!(
+            report
+                .violations
+                .iter()
+                .any(|item| item.code == "ownership.unique.use_after_move"),
+            "{source}: {:?}",
+            report.violations
+        );
+    }
+}

@@ -1,0 +1,18 @@
+module main
+use package.parts.{Item, Leaf, Rack as Case, item, leaf, num, rack, step}
+
+type Shelf = { item: Item<string>, leaves: List<Leaf>, inner: Case }
+type Slot<T> = { value: T, leaf: Leaf }
+type Item2 = Item<string>
+type Named = { item: Item2, pair: (Leaf, int) }
+
+fn first(shelf: Shelf) -> string = step(shelf.item)
+fn held(slot: Slot<Item<string>>) -> string = "{step(slot.value)}{num(slot.leaf)}"
+fn named(value: Named) -> string = match value.pair with | (part, n) -> "{step(value.item)}{num(part) + n}"
+
+fn main() -> int {
+  let shelf: Shelf = { item: item(1), leaves: [leaf(2), leaf(3)], inner: rack() }
+  let slot: Slot<Item<string>> = { value: item(4), leaf: leaf(5) }
+  println("{first(shelf)} {num(shelf.leaves[1])} {step(shelf.inner.item)}{num(shelf.inner.leaf)} {held(slot)} {named({ item: item(6), pair: (leaf(6), 1) })}")
+  0
+}

@@ -55,6 +55,7 @@ fn closure_factory_specializes_for_an_authored_profile_record() {
             type_variable: "'t0".into(),
             copy_witness_param: None,
             copy_witness_trait: None,
+            dictionary_params: Vec::new(),
         });
     let functions = [factory];
     let mut codegen = CodegenContext::new(TargetMachineBuilder::new().build(), Vec::new());
@@ -439,6 +440,7 @@ fn generic_layout_bundle_contains_the_target_layout_for_concrete_types() {
             type_variable: "'t7".into(),
             copy_witness_param: None,
             copy_witness_trait: Some("language.prelude::Copy".into()),
+            dictionary_params: Vec::new(),
         });
     let mut codegen = CodegenContext::new(TargetMachineBuilder::new().build(), Vec::new());
     codegen.preload_function_signatures(&[function]);
@@ -474,6 +476,7 @@ fn wasm_generic_layout_can_use_a_type_variable_that_only_appears_in_the_result()
         type_variable: "'t7".into(),
         copy_witness_param: None,
         copy_witness_trait: None,
+        dictionary_params: Vec::new(),
     }];
     let target = TargetMachineBuilder::for_triple(Triple::Wasm32UnknownUnknown).build();
     let mut codegen = CodegenContext::new(target, Vec::new());
@@ -514,6 +517,7 @@ fn direct_calls_and_closures_share_one_hidden_bundle_for_the_generic_abi() {
             type_variable: "'t7".into(),
             copy_witness_param: None,
             copy_witness_trait: Some("language.prelude::Copy".into()),
+            dictionary_params: Vec::new(),
         });
     let mut codegen = CodegenContext::new(TargetMachineBuilder::new().build(), Vec::new());
     let generated = codegen.emit_function(&function);
@@ -537,6 +541,7 @@ fn generic_layout_uses_instantiated_record_alias_for_iteration_item() {
             type_variable: "'t1".into(),
             copy_witness_param: None,
             copy_witness_trait: None,
+            dictionary_params: Vec::new(),
         });
     let mut codegen = CodegenContext::new(TargetMachineBuilder::new().build(), Vec::new());
     codegen.preload_function_signatures(&[function]);
@@ -577,6 +582,7 @@ fn generic_calls_retain_and_forward_the_current_bundle() {
         type_variable: "'t7".into(),
         copy_witness_param: None,
         copy_witness_trait: Some("language.prelude::Copy".into()),
+        dictionary_params: Vec::new(),
     };
     let mut callee = MirFunction::new("callee", "ccc");
     callee.params.push(RemlType::Pointer);
@@ -617,6 +623,7 @@ fn generic_calls_project_caller_layouts_and_add_concrete_entries() {
         type_variable: type_variable.into(),
         copy_witness_param: None,
         copy_witness_trait: None,
+        dictionary_params: Vec::new(),
     };
     let mut callee = MirFunction::new("callee", "ccc");
     callee.param_type_tokens = vec!["Ptr<'t1>".into(), "'t2".into(), "Ptr<'t3>".into()];
@@ -670,6 +677,7 @@ fn first_class_generic_functions_keep_instantiated_layout_in_the_closure_environ
             type_variable: "'t7".into(),
             copy_witness_param: None,
             copy_witness_trait: Some("language.prelude::Copy".into()),
+            dictionary_params: Vec::new(),
         });
     let mut codegen = CodegenContext::new(TargetMachineBuilder::new().build(), Vec::new());
     codegen.preload_function_names(&[function.clone()]);

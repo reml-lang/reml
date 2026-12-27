@@ -19,7 +19,7 @@ use super::super::{
     intrinsic_unbox_for_type,
     is_borrowed_parse_stream_continuation_argument, is_char_type_token, is_closure_type_token,
     is_embedded_dsl_function_type, is_official_parse_generic_symbol, is_parse_do_bind_call,
-    is_parse_result_type_token, is_profile_net_generic_symbol, is_profile_platform_generic_symbol,
+    is_profile_net_generic_symbol, is_profile_platform_generic_symbol,
     map_type_token_to_llvm, module_binding_cached_function_name, module_binding_name_from_function,
     move_sync_component, native_callback_context_record, native_closure_signature,
     native_io_diagnostic_result, native_io_error_result, native_parameter_ownership,
@@ -2447,7 +2447,7 @@ fn prepare_direct_argument(
         || transfers_storage_element
             && arg_source_ty.is_some_and(|ty| ssa.ctor_registry.owns_language_parameter(ty))
         || arg_source_ty
-            .and_then(builtin_api_routes::resolve_type_lifecycle)
+            .and_then(|ty| super::super::type_lifecycle(ty, ssa))
             .is_some_and(|lifecycle| lifecycle.is_declared_unique_pointer());
     let moved = is_unique
         && !unique_argument_is_borrowed
@@ -2822,7 +2822,7 @@ fn convert_direct_result(
     // The historical native ABI returns ParseResult directly as a `{ ptr, ptr }` aggregate.
     // Even if the generated contract describes a public record, relayout to the ordinary
     // record carrier would apply a pointer GEP to an aggregate value.
-    let record_result_plan = if is_parse_result_type_token(ty)
+    let record_result_plan = if ssa.is_parse_result(ty)
         || matches!(
             call_name,
             "reml_std_parse_parse_prefix_v1" | "reml_std_system_cli_parse" | "reml_std_io_log_io"

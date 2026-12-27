@@ -1,0 +1,8 @@
+module names
+pub trait Named { fn name(self) -> int }
+impl Named for int { fn name(self) -> int = self }
+pub type Pair<T> = | Pair(T, T)
+impl<T> Named for Pair<T> where T: Named {
+  fn name(self) -> int = match self with | Pair(a, b) -> a.name() * 10 + b.name()
+}
+pub fn pair<T>(value: T) -> Pair<T> = Pair(value, value)

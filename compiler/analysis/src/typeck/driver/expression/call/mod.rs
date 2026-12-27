@@ -585,7 +585,7 @@ fn infer_call(
     ) {
         // `impl<T> Decode for List<T>` の `T` を、選んだ型から決める。
         let declared = signature::dictionary_signature(call, &typed_args, Some(target), state)
-            .and_then(|(_, _, result)| result);
+            .and_then(|(_, _, result, _)| result);
         if let (Some(declared), Type::Arrow { result, .. }) = (declared, &callee_result.ty) {
             unify_with_span(
                 state.env,

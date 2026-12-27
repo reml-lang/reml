@@ -172,6 +172,7 @@ mod layout_tests {
                 type_variable: variable.into(),
                 copy_witness_param: None,
                 copy_witness_trait: None,
+                dictionary_params: Vec::new(),
             });
         let result = factory.specializable_result.clone().unwrap();
         factory = factory.with_exprs(
@@ -472,9 +473,21 @@ impl GenericInstances {
         for expr in &mut function.exprs {
             specialize_expr(expr, &replace);
         }
+        let targets = template
+            .generic_layout_params
+            .iter()
+            .flat_map(|layout| {
+                let target = bindings.get(layout.type_variable.as_str());
+                layout
+                    .dictionary_params
+                    .iter()
+                    .filter_map(move |dictionary| Some((dictionary.as_str(), target?)))
+            })
+            .collect::<HashMap<_, _>>();
         select_dictionary_arms(
             &mut function.exprs,
             bindings.values(),
+            &targets,
             &self.implementation_results,
             &ssa.type_mapping,
         );
@@ -529,17 +542,15 @@ fn is_operator_dictionary(parameter: &str) -> bool {
 /// 辞書で実装を選ぶ分岐から、決まった型では選ばれない実装を除く。
 ///
 /// 残すと、文字列を数値の関数へ渡すような成り立たないコードを生成することになる。
+/// `targets` は、辞書の名前から、その辞書が実装を選ぶ型。
 fn select_dictionary_arms<'a>(
     exprs: &mut [MirExpr],
     bindings: impl Iterator<Item = &'a String>,
+    targets: &HashMap<&str, &'a String>,
     results: &HashMap<String, String>,
     mapping: &TypeMappingContext,
 ) {
-    let labels = bindings.collect::<Vec<_>>();
-    let bindings = labels
-        .iter()
-        .map(|ty| mapping.value_type(ty))
-        .collect::<Vec<_>>();
+    let every_label = bindings.collect::<Vec<_>>();
     let positions: HashMap<MirExprId, usize> = exprs
         .iter()
         .enumerate()
@@ -553,6 +564,7 @@ fn select_dictionary_arms<'a>(
             let MirExprKind::Match { target, arms, .. } = &expr.kind else {
                 return None;
             };
+            let total = arms.len();
             let MirExprKind::Identifier { summary } = &expression(target)?.kind else {
                 return None;
             };
@@ -560,6 +572,16 @@ fn select_dictionary_arms<'a>(
             if !dictionary.starts_with("__dict__") {
                 return None;
             }
+            // 同じトレイトを求める型引数が2つあっても、この辞書が指すのは一方だけ。
+            let target = targets
+                .get(dictionary.as_str())
+                .copied()
+                .filter(|_| !is_operator_dictionary(&dictionary));
+            let labels = target.map_or_else(|| every_label.clone(), |target| vec![target]);
+            let bindings = labels
+                .iter()
+                .map(|ty| mapping.value_type(ty))
+                .collect::<Vec<_>>();
             // 演算子の制約では、結果の型から対象の型が分かる。
             let result = is_operator_dictionary(&dictionary)
                 .then(|| mapping.value_type(&expr.ty))
@@ -570,6 +592,19 @@ fn select_dictionary_arms<'a>(
                     _ => None,
                 },
                 _ => None,
+            };
+            let named = arms
+                .iter()
+                .filter(|arm| {
+                    target
+                        .zip(callee(&arm.body))
+                        .is_some_and(|(target, method)| implements_for(&method, target))
+                })
+                .collect::<Vec<_>>();
+            let arms = if named.is_empty() {
+                arms.iter().collect::<Vec<_>>()
+            } else {
+                named
             };
             // `T.unit()` のように引数から型が分からない呼び出しは、実装が返す型で見分ける。
             let returning = arms
@@ -617,6 +652,9 @@ fn select_dictionary_arms<'a>(
                 .collect::<Vec<_>>();
             if bodies.is_empty() && returning.len() < arms.len() {
                 bodies = returning;
+            }
+            if bodies.is_empty() && arms.len() < total {
+                bodies = arms.iter().map(|arm| arm.body).collect();
             }
             let first = callee(bodies.first()?);
             // 同じ実装が、このモジュールの番号と連結時の番号の両方で並ぶことがある。
@@ -666,6 +704,27 @@ fn is_instance(pattern: &str, ty: &str) -> bool {
         .collect::<Option<BTreeMap<_, _>>>();
     bindings.is_some_and(|bindings| {
         rewrite_type_identifiers(pattern, |name| bindings.get(name).cloned()) == ty
+    })
+}
+
+/// 実装の関数名 `モジュール.impl__…__対象__メソッド` が、`ty` の実装のものか。
+fn implements_for(function: &str, ty: &str) -> bool {
+    let (module, implementation) = match function.split_once(".impl__") {
+        Some((module, implementation)) => (
+            module.strip_prefix("root.").unwrap_or(module),
+            implementation,
+        ),
+        None => match function.strip_prefix("impl__") {
+            Some(implementation) => ("", implementation),
+            None => return false,
+        },
+    };
+    implementation.rsplit("__").nth(1).is_some_and(|target| {
+        target == ty
+            || ty
+                .strip_prefix(module)
+                .and_then(|name| name.strip_prefix('.'))
+                == Some(target)
     })
 }
 

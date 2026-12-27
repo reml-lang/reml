@@ -12,7 +12,7 @@ use reml_contracts::target_layout::c_struct::{
     self, CStructDeclaration, CStructField, CStructFieldType, CStructLayout, CValueLayout,
 };
 use reml_contracts::target_layout::{MemoryLayoutQuery, PhysicalTargetLayoutError};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::sync::Arc;
 
 /// Simplified Reml types used to estimate layouts.
@@ -168,6 +168,16 @@ pub struct TypeMappingContext {
     data_layout: DataLayoutSpec,
     c_integer_model: Option<CIntegerDataModel>,
     c_struct_layouts: Arc<BTreeMap<String, (CStructLayout, Vec<CStructField>)>>,
+    /// プログラムと依存パッケージが宣言した直和型の名前。
+    declared_sums: Arc<HashSet<String>>,
+}
+
+/// 型引数を除いた名前を返す。宣言は名前だけで登録されている。
+pub(crate) fn nominal_name(token: &str) -> &str {
+    token
+        .strip_suffix('>')
+        .and_then(|token| token.split_once('<'))
+        .map_or(token, |(name, _)| name)
 }
 
 impl TypeMappingContext {
@@ -276,8 +286,20 @@ impl TypeMappingContext {
         }
     }
 
+    pub(crate) fn register_declared_sums(&mut self, names: impl Iterator<Item = String>) {
+        self.declared_sums = Arc::new(names.collect());
+    }
+
+    pub(crate) fn declares_sum(&self, token: &str) -> bool {
+        self.declared_sums.contains(nominal_name(token))
+    }
+
     /// 関数の引数と戻り値の型を決める。小さい `struct` は値で渡す。
+    /// 標準の型と同じ名前でも、宣言された直和型はポインタで渡す。
     pub(crate) fn value_type(&self, token: &str) -> RemlType {
+        if self.declares_sum(token) {
+            return RemlType::Pointer;
+        }
         self.small_struct(token).map_or_else(
             || crate::integration::parse_reml_value_type(token),
             |name| RemlType::Struct(name.into()),
@@ -522,6 +544,7 @@ impl TypeMappingContext {
             data_layout,
             c_integer_model: None,
             c_struct_layouts: Arc::default(),
+            declared_sums: Arc::default(),
         }
     }
 

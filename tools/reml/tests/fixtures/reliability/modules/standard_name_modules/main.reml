@@ -1,0 +1,21 @@
+module main
+use package.handles.{Buffer, Iter, ParseResult, Permit, buffer, iter, owner, parsed, permit, step, text, value}
+
+fn twice(v: Iter<string>) -> string {
+  let w = v
+  step(v) + step(w)
+}
+fn both(v: Buffer<string>) -> string = text(v) + text(v)
+
+fn main() -> int {
+  let a = iter(1)
+  let b = buffer(2)
+  let c = b
+  let d = parsed(3)
+  let e = d
+  let f = permit(4)
+  let g = f
+  let shelf = { iter: a, results: [d, e] }
+  println("{twice(a)} {text(b)}{text(c)} {value(d)}{value(e)} {owner(f)}{owner(g)} {twice(shelf.iter)}{value(shelf.results[1])} {both(b)}{both(c)}")
+  0
+}

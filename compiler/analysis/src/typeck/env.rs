@@ -2491,7 +2491,10 @@ impl TypeEnv {
             let Some(binding) = self.lookup_type_decl(origin).cloned() else {
                 continue;
             };
-            if self.type_decls.contains_key(alias) {
+            // 取り込んだ自作の型は、同じ名前の標準の型より優先する。標準の型の宣言は位置を持たない。
+            if self.type_decls.get(alias).is_some_and(|existing| {
+                existing.span != Span::default() || binding.span == Span::default()
+            }) {
                 continue;
             }
             let metadata = self
@@ -2909,6 +2912,21 @@ impl TypeEnv {
             .get(identity)
             .map(Rc::as_ref)
             .or_else(|| self.parent.as_deref()?.trait_declaration(identity))
+    }
+
+    /// 見えているトレイトの宣言。同じトレイトが2回以上現れることもある。
+    pub(crate) fn trait_declarations(&self) -> Vec<(&TraitIdentity, &TraitDecl)> {
+        let mut declarations = self
+            .parent
+            .as_deref()
+            .map(TypeEnv::trait_declarations)
+            .unwrap_or_default();
+        declarations.extend(
+            self.trait_declarations
+                .iter()
+                .map(|(identity, declaration)| (identity, declaration.as_ref())),
+        );
+        declarations
     }
 
     pub(crate) fn insert_associated_type_projection_rule(

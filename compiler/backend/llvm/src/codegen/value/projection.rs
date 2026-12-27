@@ -3,7 +3,7 @@ use super::super::{fixed_array, inline_aggregate};
 use super::super::{
     coerce_numeric_scalar, direct_local_name, emit_managed_value_retain,
     emit_raw_string_owner_call, emit_value_expr, intrinsic_unbox_for_type, is_array_type_token,
-    is_list_type_token, is_parse_parser_type_token, map_type_token_to_llvm, projection_owns_type,
+    is_list_type_token, map_type_token_to_llvm, projection_owns_type,
     register_foreign_owner_decls, register_index_access_decl, register_tuple_get_decl,
     register_unbox_decl, release_borrowed_call_temporary, release_inline_arc, EmittedValue,
     FixedIntegerType, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, INTRINSIC_ARRAY_GET,
@@ -154,7 +154,7 @@ fn finish_tuple(ty: &str, value: EmittedValue, ssa: &mut LlvmBuilder) -> Emitted
         let value = EmittedValue { ty: ssa.pointer_type(), operand: result, instrs };
         return fixed_array::unbox_value(value, shape, ssa);
     }
-    if is_parse_parser_type_token(ty) {
+    if ssa.is_parse_parser(ty) {
         register_foreign_owner_decls(ssa);
         let payload = ssa.new_tmp("tuple_parse_value");
         instrs.push(LlvmInstr::Call {

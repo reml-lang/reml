@@ -1,0 +1,36 @@
+// メソッド自身の `where` は、実装の本体と、トレイトを通した呼び出しで使える。
+trait Named { fn name(self) -> int }
+trait Make { fn make() -> Self }
+trait Holder {
+  fn hold<V>(self, other: V) -> int where V: Named
+  fn both<V>(self, other: V) -> int where Self: Named, V: Named = self.name() * 100 + other.name()
+}
+
+struct A { v: int }
+struct B { w: int }
+type Box<T> = | Box(T)
+
+impl Named for A { fn name(self) -> int = self.v }
+impl Named for B { fn name(self) -> int = self.w * 10 }
+impl<T> Named for Box<T> where T: Named {
+  fn name(self) -> int = match self with | Box(value) -> value.name() + 1
+}
+impl Make for A { fn make() -> A = A { v: 3 } }
+impl Make for B { fn make() -> B = B { w: 3 } }
+
+impl Holder for A { fn hold<V>(self, other: V) -> int where V: Named = self.v + other.name() }
+impl<T> Holder for Box<T> where T: Named {
+  fn hold<V>(self, other: V) -> int where V: Named = self.name() * other.name()
+}
+
+fn hold_twice<T, V>(holder: T, other: V) -> int where T: Holder, V: Named =
+  holder.hold(other) + holder.hold(Box(other))
+fn hold_both<T, V>(holder: T, other: V) -> int where T: Holder, T: Named, V: Named = holder.both(other)
+fn made<T>(value: T) -> int where T: Make, T: Named = T.make().name() + value.name()
+
+fn main() -> int {
+  let (a, b) = (A { v: 4 }, B { w: 2 })
+  let _ = println("{a.hold(b)} {Box(b).hold(a)} {hold_twice(a, b)} {hold_twice(Box(b), a)}")
+  let _ = println("{a.both(b)} {Box(b).both(a)} {hold_both(a, Box(b))} {made(a)} {made(b)}")
+  0
+}

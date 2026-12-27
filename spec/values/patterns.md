@@ -265,9 +265,9 @@ fn main() -> int =
 | パターン | 検査する条件と診断 |
 | --- | --- |
 | 名前、`_` | 対応する値の型を使う。名前は束縛し、`_`は束縛しない。同一パターン内の重複した束縛名は `pattern.binding.duplicate_name`。 |
-| リテラル | 対象と照合できる型かを検査する。値が等しいかの判定と、型の整合性を分ける。 |
+| リテラル | 対象と照合できる型かを検査し、合わなければ `type.mismatch`。値が等しいかの判定と、型の整合性を分ける。 |
 | タプル、レコード | 確定した`Tuple`型では要素数を一致させ、不一致は `pattern.tuple.arity_mismatch`。対応する要素型を内側へ渡す。未確定型に対して要素数を早期確定しない。recordではfield名とその型を照合し、既知のrecordの未知fieldは `type.record.pattern.unknown_field`。 |
-| コンストラクタ（`Some(x)`など） | 対象のバリアント定義とpayloadを照合する。引数数の不一致は `type.sum.constructor_arity_mismatch`。payloadの型が合うことと、payloadのすべての値に一致することは別である。 |
+| コンストラクタ（`Some(x)`など） | 対象のバリアント定義とpayloadを照合する。別の型のコンストラクタは `type.mismatch`（[適合例](cases/core/runtime/pattern-constructor-type-error.reml)）。引数数の不一致は `type.sum.constructor_arity_mismatch`。payloadの型が合うことと、payloadのすべての値に一致することは別である。 |
 | スライス（`[head, ..tail]`など） | 配列・スライス・`List<T>` の要素型を使う。対象型の不一致は `pattern.slice.type_mismatch`、1パターン内の`..`の重複は `pattern.slice.multiple_rest`。長さや各要素の一致条件は網羅性にも関わる。 |
 | 範囲（`1..10`など） | 対象と境界が同じ比較可能な型かを検査する。型の不一致は `pattern.range.type_mismatch`、上下限の逆転は `pattern.range.bound_inverted`。`..`と`..=`の上限の扱いは[パターンマッチの活用](#c3-パターンマッチの活用)に従う。 |
 | `when`のガード | 条件式は`bool`型でなければならない。パターンで束縛した名前を参照でき、偽なら後続アームへ進む。 |
@@ -305,7 +305,7 @@ fn main() -> int {
 
 ガード付きの最初のアームだけで、`Measured`の全域を処理したことにはしない。
 
-たとえば整数を `true` や `(head, _)` と照合すると、対象型にパターンの型が合わないため `type.mismatch` を報告する。
+たとえば整数を `true` や `(head, _)`、`Some(value)` と照合すると、対象型にパターンの型が合わないため `type.mismatch` を報告する。
 
 初期化式の型を網羅する分解束縛の検査は[束縛と所有権](../control/bindings-and-ownership.md#値束縛とパターンの分解let--var)を参照する。
 

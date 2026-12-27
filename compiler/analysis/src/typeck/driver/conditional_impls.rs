@@ -3,13 +3,18 @@
 //! 実装のメソッドは、`where` の制約ごとに辞書を1つ受け取る。直接の呼び出しでは、型検査の証明に
 //! 含まれる入れ子の証明から辞書を作る。実装そのものを辞書として渡すときは、入れ子の証明を付けた
 //! 印を渡し、連結時に、入れ子の辞書を埋めた関数を作る。
+//!
+//! `fn hold<V>(self, other: V) where V: Named` のような、メソッド自身の制約の辞書もここで作る。
+//! どの実装を呼ぶかは辞書で決まることがあるので、トレイトの宣言から同じ並びを求める。
 use super::{
-    collect_dict_candidates, dictionary_candidate, dictionary_value, forward_dictionary, immutable,
-    implementation_reference, link_dictionary_impls, name_dict_params,
+    build_generic_map, collect_dict_candidates, collect_where_requirements_with_map,
+    dictionary_candidate, dictionary_value, forward_dictionary, immutable,
+    implementation_reference, insert_generic, link_dictionary_impls, name_dict_params,
     normalize_impl_target_for_match, operator_traits, typed,
     typed_call_expr, typed_identifier, TraitIdentity, TraitImplIndex,
-    TraitMethodImplIndex, TraitRequirement, TypeEnv,
+    TraitMethodImplIndex, TraitRequirement, TypeEnv, TypeVarGen, unique_requirements,
 };
+use crate::parser::ast::TraitItemKind;
 use crate::span::Span;
 use crate::typeck::dictionary_link;
 use crate::typeck::traits::solve::ASSUMED_IMPL;
@@ -19,6 +24,8 @@ use std::{cell::RefCell, collections::HashMap};
 pub(super) struct ConditionalImplementations {
     /// 条件付きの実装のメソッドが受け取る辞書。
     parameters: HashMap<String, Vec<typed::DictParam>>,
+    /// 自身の `where` を持つメソッドの関数名と、辞書で選ぶ呼び出しの名前から、受け取る辞書。
+    method_bounds: HashMap<String, Vec<typed::DictParam>>,
     /// メソッドの関数名から、条件付きの実装。
     methods: HashMap<String, String>,
     /// すべてのメソッドを載せた、実装ごとの証明。
@@ -136,7 +143,8 @@ impl ConditionalImplementations {
                     .insert(entry.impl_id.clone(), parameters);
             }
         }
-        if collected.parameters.is_empty() {
+        collected.collect_method_bounds(implementations, methods, env);
+        if collected.parameters.is_empty() && collected.method_bounds.is_empty() {
             return collected;
         }
         for method in methods.values().flat_map(HashMap::values).flatten() {
@@ -169,6 +177,71 @@ impl ConditionalImplementations {
         collected
     }
 
+    fn collect_method_bounds(
+        &mut self,
+        implementations: &TraitImplIndex,
+        methods: &TraitMethodImplIndex,
+        env: &TypeEnv,
+    ) {
+        for (identity, declaration) in env.trait_declarations() {
+            for item in &declaration.items {
+                let TraitItemKind::Function { signature, .. } = &item.kind else {
+                    continue;
+                };
+                if signature.where_clause.is_empty() {
+                    continue;
+                }
+                let mut var_gen = TypeVarGen::default();
+                let mut generics = build_generic_map(&declaration.generics, &mut var_gen);
+                for name in signature
+                    .generics
+                    .iter()
+                    .map(|generic| generic.name.as_str())
+                {
+                    insert_generic(&mut generics, name, &mut var_gen);
+                }
+                insert_generic(&mut generics, "Self", &mut var_gen);
+                let requirements = unique_requirements(collect_where_requirements_with_map(
+                    &signature.where_clause,
+                    Some(&generics),
+                    env,
+                    &mut Vec::new(),
+                ));
+                let parameters = parameters(&requirements, implementations, methods, env);
+                if parameters.is_empty() {
+                    continue;
+                }
+                let template = dictionary_link::DispatchTemplate {
+                    identity: [
+                        identity.definition_package.clone(),
+                        identity.module_path.clone(),
+                        identity.declaration_name.clone(),
+                    ],
+                    method: signature.name.name.clone(),
+                    operator: false,
+                };
+                let functions = methods
+                    .iter()
+                    .filter(|(key, _)| {
+                        key.trait_identity == *identity && key.method_name == template.method
+                    })
+                    .flat_map(|(_, targets)| targets.values().flatten())
+                    .filter(|method| method.item_kind == "method")
+                    .map(|method| method.function_name.clone());
+                for function in functions.chain([template.symbol()]) {
+                    self.method_bounds.insert(function, parameters.clone());
+                }
+            }
+        }
+    }
+
+    /// 自身の `where` を持つメソッドと、受け取る辞書。
+    pub(super) fn method_bounds(&self) -> impl Iterator<Item = (&str, &[typed::DictParam])> {
+        self.method_bounds
+            .iter()
+            .map(|(method, parameters)| (method.as_str(), parameters.as_slice()))
+    }
+
     pub(super) fn methods(&self) -> impl Iterator<Item = (&str, &str, &[typed::DictParam])> {
         self.methods.iter().map(|(method, implementation)| {
             (
@@ -180,7 +253,18 @@ impl ConditionalImplementations {
     }
 
     /// 条件付きの実装は、入れ子の辞書によって別の関数になるので、番号の表から外す。
+    ///
+    /// 実装のメソッドは連結時の番号の辞書を受け取り、ほかの関数へ渡すので、渡される側も受け取れるようにする。
     pub(super) fn open(&self, parameter: &mut typed::DictParam) {
+        parameter.open |= self
+            .parameters
+            .values()
+            .chain(self.method_bounds.values())
+            .flatten()
+            .any(|received| {
+                received.trait_module == parameter.trait_module
+                    && received.trait_name == parameter.trait_name
+            });
         let provides = self.parameters.keys().any(|implementation| {
             self.references
                 .get(implementation)
@@ -242,6 +326,18 @@ impl ConditionalImplementations {
             .collect()
     }
 
+    /// `proof` が指す証明から、`parameter` に渡す辞書を作る。
+    pub(super) fn proven(
+        &self,
+        span: Span,
+        parameter: &typed::DictParam,
+        proof: typed::DictRefId,
+        forwarded: &[typed::DictParam],
+    ) -> Option<typed::TypedExpr> {
+        let (_, witness) = self.proofs.get(&proof)?;
+        self.argument(span, parameter, witness, forwarded)
+    }
+
     fn argument(
         &self,
         span: Span,
@@ -257,9 +353,33 @@ impl ConditionalImplementations {
         }
         let label = |ty: &String| normalize_impl_target_for_match(ty);
         let arguments = witness.explicit_args.iter().map(label).collect::<Vec<_>>();
+        self.forward(
+            span,
+            parameter,
+            &label(&witness.self_type),
+            &arguments,
+            forwarded,
+        )
+    }
+
+    /// 呼び出し側が受け取った、`target` の辞書を渡す。
+    pub(super) fn forward(
+        &self,
+        span: Span,
+        parameter: &typed::DictParam,
+        target: &str,
+        arguments: &[String],
+        forwarded: &[typed::DictParam],
+    ) -> Option<typed::TypedExpr> {
         let forwarded = forwarded.iter().find(|provided| {
-            proves(witness, provided)
-                && provided.target_ty == label(&witness.self_type)
+            provided.trait_module == parameter.trait_module
+                && provided.trait_name == parameter.trait_name
+                && provided
+                    .trait_package
+                    .as_ref()
+                    .zip(parameter.trait_package.as_ref())
+                    .is_none_or(|(provided, required)| provided == required)
+                && provided.target_ty == target
                 && provided.trait_arguments == arguments
         })?;
         let mut required = parameter.clone();

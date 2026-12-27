@@ -1331,8 +1331,8 @@
       "path": "tests/conformance/documents/spec/1-2-types-Inference/associated_values.reml",
       "source_path": "spec/values/traits.md",
       "source_status": "current_source_matched",
-      "source_block_start": 433,
-      "source_block_end": 457,
+      "source_block_start": 446,
+      "source_block_end": 470,
       "content_sha256": "08916f557e45ed5c058c834f1fe53deaf70d3f95b802fd0caeb86b330835c487",
       "test_owners": [],
       "validation_level": "parse"
@@ -1645,8 +1645,8 @@
       "path": "tests/conformance/documents/spec/1-2-types-Inference/trait_values.reml",
       "source_path": "spec/values/traits.md",
       "source_status": "current_source_matched",
-      "source_block_start": 152,
-      "source_block_end": 166,
+      "source_block_start": 158,
+      "source_block_end": 172,
       "content_sha256": "1e2466bf94e5431b78da21eee79c8e8e4c23efc7123242abb380e2b3f3d71106",
       "test_owners": [],
       "validation_level": "parse"
@@ -2151,8 +2151,8 @@
       "path": "tests/conformance/documents/spec/1-2-types-Inference/where_values.reml",
       "source_path": "spec/values/traits.md",
       "source_status": "current_source_matched",
-      "source_block_start": 207,
-      "source_block_end": 223,
+      "source_block_start": 213,
+      "source_block_end": 229,
       "content_sha256": "22867b0bea9bad81168eb66b7a82a1c8bbac8174b35eded98019a507bfb41151",
       "test_owners": [],
       "validation_level": "parse"

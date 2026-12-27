@@ -5,7 +5,7 @@ use super::super::{
     emit_typed_fallback_value, ensure_bool_value, ensure_char_value, ensure_f64_value,
     ensure_i64_value, ensure_string_value, extract_local_name_from_summary,
     format_operand_from_summary, function_parameter_type_tokens, function_wrapper_symbol,
-    is_char_type_token, is_embedded_dsl_function_type, is_parse_parser_type_token,
+    is_char_type_token, is_embedded_dsl_function_type,
     is_runtime_closure_provider, map_type_token_to_llvm, module_binding_cached_function_name,
     normalize_llvm_type_name, owned_args_closure_constructor, register_closure_new_decl,
     register_refcount_decls, release_inline_arc, sanitize_llvm_ident, standard_enum_ctor_tag,
@@ -126,7 +126,7 @@ fn path_constant(std_api_id: Option<StdApiId>, ssa: &mut LlvmBuilder) -> Option<
 
 fn recursive_parser(name: &str, ty: &str, ssa: &mut LlvmBuilder) -> Option<EmittedValue> {
     if let Some(override_name) = ssa.rec_inline_override() {
-        if override_name == name && is_parse_parser_type_token(ty) {
+        if override_name == name && ssa.is_parse_parser(ty) {
             let (cell_operand, mut instrs) = ssa.ensure_rec_cell();
             let decl = format!(
                 "declare {} {}({})",

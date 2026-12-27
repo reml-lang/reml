@@ -1,0 +1,7 @@
+module bins
+use package.holders.Echo
+pub trait Named { fn title(self) -> int }
+pub struct Bin { k: int }
+impl Named for Bin { fn title(self) -> int = self.k }
+impl Echo for Bin { }
+pub fn five(bin: Bin) -> int = bin.echo(5) + bin.title()

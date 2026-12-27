@@ -1,0 +1,15 @@
+module handles
+
+pub type Iter<T> = | Iter(T, string)
+pub type Buffer<T> = | Buffer(T, string)
+pub type ParseResult<T> = | ParseResult(T, string)
+pub type Permit = | Permit(string)
+
+pub fn iter(i: int) -> Iter<string> = Iter("i{i}", "x")
+pub fn buffer(i: int) -> Buffer<string> = Buffer("b{i}", "y")
+pub fn parsed(i: int) -> ParseResult<string> = ParseResult("r{i}", "z")
+pub fn permit(i: int) -> Permit = Permit("p{i}")
+pub fn step(v: Iter<string>) -> string = match v with | Iter(a, b) -> a
+pub fn text(v: Buffer<string>) -> string = match v with | Buffer(a, b) -> a
+pub fn value(v: ParseResult<string>) -> string = match v with | ParseResult(a, b) -> a
+pub fn owner(v: Permit) -> string = match v with | Permit(a) -> a

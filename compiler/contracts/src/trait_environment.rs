@@ -1860,6 +1860,9 @@ pub struct TraitExport {
     pub type_syntax: TypeSyntaxVersion,
     pub generic_parameters: Vec<String>,
     pub requirements: Vec<CanonicalGoal>,
+    /// メソッドの `where` に書いた名前が、宣言したモジュールで指すトレイト。
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub trait_bindings: BTreeMap<String, TraitIdentity>,
     pub items: Vec<TraitItemExport>,
 }
 
@@ -3815,6 +3818,7 @@ mod tests {
                 type_syntax: TypeSyntaxVersion::LegacyTuple,
                 generic_parameters: vec!["T".into()],
                 requirements: vec![],
+                trait_bindings: BTreeMap::new(),
                 items: vec![TraitItemExport {
                     slot_id: "show:method:show".into(),
                     kind: "method".into(),

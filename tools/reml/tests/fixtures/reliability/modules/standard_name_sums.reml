@@ -1,0 +1,59 @@
+// 標準の型は所有者が1つに決まっていても、同じ名前の自作の直和型は共有できる。
+module standard_name_sums
+
+type Parser<T> = | Parser(T, string)
+type Buffer<T> = | Buffer(T, string)
+type Permit<T> = | Permit(T, string)
+type ParseResult<T> = | ParseResult(T, string)
+type Iter<T> = | Iter(T, string)
+type Client = | Client(string)
+
+fn parser(i: int) -> Parser<string> = Parser("p{i}", "q{i}")
+fn rule<T>(p: Parser<T>) -> T = match p with | Parser(v, tag) -> v
+fn later(p: Parser<string>, q: Parser<string>, take: bool) -> Parser<string> {
+  if take { return p }
+  q
+}
+fn buffer(i: int) -> Buffer<string> = Buffer("b{i}", "c{i}")
+fn text<T>(b: Buffer<T>) -> string = match b with | Buffer(v, tag) -> tag
+fn size(b: &Buffer<string>) -> int = match b with | Buffer(v, tag) -> 1
+fn refill(b: &write Buffer<string>, i: int) -> () { *b = buffer(i) }
+fn code(p: Permit<int>) -> int = match p with | Permit(v, tag) -> v
+
+fn parsed(i: int) -> ParseResult<string> = ParseResult("r{i}", "s{i}")
+fn value(p: ParseResult<string>) -> string = match p with | ParseResult(v, tag) -> v
+fn step<T>(p: Iter<T>) -> T = match p with | Iter(v, tag) -> v
+fn host(c: Client) -> string = match c with | Client(name) -> name
+fn shared(i: int, p: ParseResult<string>) -> string {
+  let q = p
+  let held = [q, parsed(i + 1)]
+  let a = Iter("i{i}", "j")
+  let b = a
+  let c = Client("h{i}")
+  let d = c
+  "{value(p)}{value(q)}{value(held[1])}{step(a)}{step(b)}{host(c)}{host(d)}"
+}
+
+fn check(i: int) -> string {
+  let a = parser(i)
+  let b = a
+  let rules = [a, later(b, parser(i + 1), i % 2 == 0)]
+  let kept = { rule: a, count: 1 }
+  let run = |n| { let k: int = n
+    rule(a) + rule(rules[1]) }
+  let c = buffer(i)
+  var d = c
+  let lent = size(d)
+  refill(d, i + 2)
+  let (e, f) = (c, Some(d))
+  let last = match f with | Some(g) -> text(g) | .None -> "none"
+  let total = code(Permit(i, "x")) + lent
+  "{rule(b)}{rule(kept.rule)}{run(1)}{rule(parser(i + 3))} {text(c)}{text(d)}{text(e)}{last}{text(buffer(i + 4))} {total} {shared(i, parsed(i))}"
+}
+fn main() -> int {
+  let expected = check(5)
+  var bad = 0
+  for i in 0..200 { if check(5) != expected { bad += 1 } }
+  println("{expected} {bad}")
+  bad
+}

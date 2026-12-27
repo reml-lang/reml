@@ -8,7 +8,7 @@ use super::nominal_types::scope_array_length;
 use super::{
     embedded, qualify_source_scheme, qualify_source_type, resolve_source_module_path,
     source_callable_import_aliases, source_impl_identity, source_type_decl_name,
-    visible_source_names, SourceModuleInput, SourceReexports,
+    visible_source_names, SourceModuleInput, SourcePackageImports, SourceReexports,
 };
 use super::super::package_defaults;
 use super::super::trait_defaults::{method_body_call, method_body_name, private_names, uses_any};
@@ -16,7 +16,9 @@ use crate::parser::ast::{
     DeclKind, Expr, Ident, ImplItem, Module, TraitDecl, TraitItemKind, UseTree, Visibility,
 };
 use crate::span::Span;
-use crate::typeck::trait_artifact::rewrite_trait_array_lengths;
+use crate::typeck::trait_artifact::{
+    package_symbol, rewrite_trait_array_lengths, trait_bounds_mut,
+};
 use crate::typeck::traits::solve::impl_head_intersection;
 use crate::typeck::Scheme;
 use crate::typeck::TypecheckViolation;
@@ -28,6 +30,15 @@ use std::sync::Arc;
 pub(in crate::typeck::driver) struct SourceTraitNames {
     pub(in crate::typeck::driver) declarations: Vec<TraitDecl>,
     pub(in crate::typeck::driver) identities: HashMap<String, TraitIdentity>,
+    /// 宣言の制約だけに現れるトレイトの、型引数の数。
+    pub(in crate::typeck::driver) bound_arities: HashMap<String, usize>,
+}
+
+/// 制約に書いた名前が、宣言したモジュールで指すトレイト。
+struct BoundTrait {
+    name: String,
+    identity: TraitIdentity,
+    arity: usize,
 }
 
 pub(super) fn scopes(
@@ -35,6 +46,7 @@ pub(super) fn scopes(
     reexports: &SourceReexports,
     package_id: Option<&str>,
     definition_types: &[HashMap<String, String>],
+    package_imports: &[SourcePackageImports<'_>],
 ) -> Vec<SourceTraitNames> {
     let mut public = HashMap::new();
     for (source, types) in modules.iter().zip(definition_types) {
@@ -122,7 +134,7 @@ pub(super) fn scopes(
         }
     }
     reexports.add_aliases(&mut public);
-    modules
+    let visible = modules
         .iter()
         .map(|source| {
             let mut visible = visible_source_names(source, public.iter());
@@ -148,8 +160,36 @@ pub(super) fn scopes(
             }
             let mut visible = visible.into_iter().collect::<Vec<_>>();
             visible.sort_by(|(left, _), (right, _)| left.cmp(right));
+            visible
+        })
+        .collect::<Vec<_>>();
+    let bounds = modules
+        .iter()
+        .zip(&visible)
+        .enumerate()
+        .map(|(index, (source, visible))| {
+            let names = bound_traits(source, visible, package_id, package_imports.get(index));
+            (source.module_path, names)
+        })
+        .collect::<HashMap<_, _>>();
+    visible
+        .into_iter()
+        .map(|visible| {
             let mut scope = SourceTraitNames::default();
             for (name, (mut declaration, identity)) in visible {
+                let owner = bounds.get(identity.module_path.as_str());
+                for bound in trait_bounds_mut(&mut declaration) {
+                    let Some(target) = owner.and_then(|names| names.get(&bound.name.name)) else {
+                        continue;
+                    };
+                    bound.name.name.clone_from(&target.name);
+                    scope
+                        .identities
+                        .insert(target.name.clone(), target.identity.clone());
+                    scope
+                        .bound_arities
+                        .insert(target.name.clone(), target.arity);
+                }
                 if name.contains('.') {
                     // 型注釈と静的メンバー解決が使う内部パスも、同じ宣言に結び付ける。
                     let internal = name.replace('.', "::");
@@ -164,6 +204,71 @@ pub(super) fn scopes(
             scope
         })
         .collect()
+}
+
+/// `source` の宣言が制約に書ける、このパッケージと依存パッケージのトレイト。
+/// ほかのモジュールは、同じ名前で別のトレイトを指すことがあるので、`use` では作れない名前を付ける。
+fn bound_traits(
+    source: &SourceModuleInput<'_>,
+    visible: &[(String, (TraitDecl, TraitIdentity))],
+    package_id: Option<&str>,
+    imports: Option<&SourcePackageImports<'_>>,
+) -> HashMap<String, BoundTrait> {
+    let mut names = HashMap::new();
+    if let Some(imports) = imports {
+        let mut declarations = imports.environment.traits.to_vec();
+        let mut identities = imports.environment.identities.clone();
+        imports
+            .items
+            .extend_traits(&mut declarations, &mut identities);
+        for declaration in declarations {
+            let name = declaration.name.name;
+            let Some(identity) = identities.get(&name) else {
+                continue;
+            };
+            let path = format!("{}.{}", identity.module_path, identity.declaration_name);
+            let bound = BoundTrait {
+                name: package_symbol(&identity.definition_package, &path),
+                identity: identity.clone(),
+                arity: declaration.generics.len(),
+            };
+            names.insert(name, bound);
+        }
+    }
+    let local = source.module.decls.iter().filter_map(|decl| {
+        let DeclKind::Trait(declaration) = &decl.kind else {
+            return None;
+        };
+        let name = &declaration.name.name;
+        let identity = local_identity(package_id, source.module_path, name);
+        Some((name, declaration, identity))
+    });
+    let visible = visible
+        .iter()
+        .map(|(name, (declaration, identity))| (name, declaration, identity.clone()));
+    for (name, declaration, identity) in visible.chain(local) {
+        let owner = identity.module_path.replace('.', "::");
+        let bound = BoundTrait {
+            name: format!("package::{owner}::{}", identity.declaration_name),
+            arity: declaration.generics.len(),
+            identity,
+        };
+        if name.contains('.') {
+            names.insert(name.replace('.', "::"), bound);
+        } else {
+            names.insert(name.clone(), bound);
+        }
+    }
+    names
+}
+
+/// 診断に書くトレイトの名前。制約のために付けた名前は、宣言の名前へ戻す。
+pub(in crate::typeck) fn display_bound_name(name: &str) -> &str {
+    if name.starts_with("package::") || name.starts_with("pkg__") {
+        name.rsplit([':', '.']).next().unwrap_or(name)
+    } else {
+        name
+    }
 }
 
 pub(in crate::typeck::driver) fn local_identity(

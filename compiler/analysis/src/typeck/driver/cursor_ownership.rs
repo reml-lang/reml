@@ -231,11 +231,12 @@ pub(super) fn mir_sync_owner_types(module: &super::mir::MirModule, env: &TypeEnv
     types
         .into_iter()
         .filter(|ty| {
-            !is_direct_sync_owner(ty)
-                && !is_parse_continuation(ty)
+            let lookup_type = |name: &str| env.lookup_type_decl(name);
+            let standard = !is_program_type(ty, &lookup_type);
+            !(standard && (is_direct_sync_owner(ty) || is_parse_continuation(ty)))
                 && !is_graphics_owner(ty, &|name| env.lookup_type_decl(name))
                 // Client単体の解放は既存のversioned lifecycle ABIに委ねる。
-                && !is_http_client(ty)
+                && !(standard && is_http_client(ty))
                 && !is_crypto_owner(ty, &|name| env.lookup_type_decl(name))
                 && contains_sync_owner(
                     ty,
@@ -246,6 +247,15 @@ pub(super) fn mir_sync_owner_types(module: &super::mir::MirModule, env: &TypeEnv
         })
         .map(str::to_owned)
         .collect()
+}
+
+/// プログラムが宣言した型か調べる。標準の型の宣言は位置を持たない。
+fn is_program_type<'a>(
+    ty: &str,
+    lookup_type: &impl Fn(&str) -> Option<&'a TypeDeclBinding>,
+) -> bool {
+    let name = ty.split_once('<').map_or(ty, |(name, _)| name);
+    lookup_type(name).is_some_and(|decl| decl.span != Span::default())
 }
 
 fn is_direct_sync_owner(ty: &str) -> bool {
@@ -324,6 +334,14 @@ pub(super) fn storage_borrow_mode(ty: &str) -> Option<StorageBorrowMode> {
     } else {
         storage_name(ty.strip_prefix('&')?).map(|_| StorageBorrowMode::Read)
     }
+}
+
+/// 標準の格納型か固定長配列の借用か調べる。同じ名前の自作の型は含めない。
+pub(super) fn borrows_standard_storage(ty: &str, env: &TypeEnv) -> bool {
+    let target = ty.strip_prefix('&').unwrap_or(ty);
+    let target = target.strip_prefix("write ").unwrap_or(target);
+    storage_borrow_mode(ty).is_some()
+        && !is_program_type(target, &|name| env.lookup_type_decl(name))
 }
 
 fn scoped_key_read_borrow(ty: &str) -> bool {
@@ -462,11 +480,13 @@ fn contains_sync_owner<'a>(
         return *contains_owner;
     }
     let platform_type = ty.strip_prefix("std.platform.").unwrap_or(ty);
-    if is_direct_sync_owner(ty)
-        || is_parse_continuation(ty)
+    let standard = !is_program_type(ty, lookup_type);
+    if standard
+        && (is_direct_sync_owner(ty)
+            || is_parse_continuation(ty)
+            || matches!(platform_type, "MappedMemory" | "SharedMemory")
+            || is_http_client(ty))
         || is_task_owner(ty, lookup_type)
-        || matches!(platform_type, "MappedMemory" | "SharedMemory")
-        || is_http_client(ty)
         || is_crypto_owner(ty, lookup_type)
         || is_graphics_owner(ty, lookup_type)
         || storage_name(ty)
@@ -981,11 +1001,15 @@ impl<'module> Checker<'module> {
     }
 
     fn is_unique(&self, ty: &str) -> bool {
-        ty.starts_with("Iter<")
-            || ty.starts_with("Generator<")
-            || matches!(ty, "Child" | "ProcessHandle")
-            || self.owns_sync(ty)
-            || self.contexts[&self.module].host_profile_enabled
+        let context = self.contexts[&self.module];
+        let standard = !is_program_type(ty, &|name| context.types.get(name));
+        self.owns_sync(ty)
+            || standard
+                && (ty.starts_with("Iter<")
+                    || ty.starts_with("Generator<")
+                    || matches!(ty, "Child" | "ProcessHandle"))
+            || standard
+                && context.host_profile_enabled
                 && matches!(
                     ty.strip_prefix("profile.host.").unwrap_or(ty),
                     "Host" | "CapabilityGrant" | "EventLoop" | "EventLoopOptions" | "SuspendToken"

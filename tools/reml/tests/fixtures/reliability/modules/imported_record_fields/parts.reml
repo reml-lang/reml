@@ -1,0 +1,9 @@
+module parts
+pub type Item<T> = | Item(T, string)
+pub type Leaf = | Leaf(int)
+pub type Rack = { item: Item<string>, leaf: Leaf }
+pub fn item(i: int) -> Item<string> = Item("i{i}", "x")
+pub fn leaf(i: int) -> Leaf = Leaf(i)
+pub fn step(v: Item<string>) -> string = match v with | Item(a, b) -> a
+pub fn num(v: Leaf) -> int = match v with | Leaf(a) -> a
+pub fn rack() -> Rack = { item: item(7), leaf: leaf(8) }

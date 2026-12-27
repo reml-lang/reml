@@ -254,6 +254,8 @@ fn main() -> int = read_score(40) + read_score(true)
 
 `where` に書いたトレイトは、宣言した時点で名前を解決します。関数を呼び出していなくても、存在しないトレイトは `typeclass.trait.unknown` で拒否します。関数、トレイトのメソッド、`impl` のどの `where` でも同じです。 [適合例](cases/core/runtime/where-unknown-trait-error.reml)
 
+トレイトのメソッドには、メソッド自身の型パラメータや `Self` への制約を `where` で付けられます。実装は同じ制約を書き、本体でその操作を使えます。呼び出しごとに制約を証明し、満たさなければ `typeclass.obligation.missing` で拒否します。制約に書いた名前はトレイトを宣言したモジュールで解決するので、呼び出す側と実装する側は、同じトレイトを別の名前で取り込めます。 [適合例](cases/core/runtime/method-bound-ok.reml) · [満たさない場合](cases/core/runtime/method-bound-error.reml)
+
 **辞書と関数値。** 選んだ操作を渡す辞書は、Typed/MIRの関数parameterと呼出しargumentへ対応します。
 
 canonical proofとobligation slotの対応を保持します。可視implが一件だけでも、generic関数をそのimplへ固定してhidden dictionary ABIを取り除いてはなりません。

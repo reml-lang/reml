@@ -75,6 +75,7 @@ pub(super) fn link_dictionaries(root: &mut Value) -> io::Result<()> {
                 &mut qualified_calls,
             );
             settle_nested_dispatches(expressions);
+            keep_returned_type(expressions, &signatures);
         }
     });
     root["qualified_calls"] = qualified_calls;
@@ -606,6 +607,52 @@ fn settle_nested_dispatches(expressions: &mut [Value]) {
             if ty.as_str().is_some_and(|ty| !ty.starts_with('\'')) {
                 expressions[positions[&body]]["ty"] = ty;
             }
+        }
+    }
+}
+
+/// Drops the implementations that cannot return the type an enclosing arm has already fixed.
+///
+/// In `T.make().name()`, the arm for `A.name` needs an `A`, but `T.make` is chosen by the dictionary
+/// of another trait, so the arms that return other types are still there.
+fn keep_returned_type(expressions: &mut [Value], signatures: &HashMap<String, Signature>) {
+    let positions = expressions
+        .iter()
+        .enumerate()
+        .filter_map(|(position, expression)| Some((expression["id"].as_u64()?, position)))
+        .collect::<HashMap<_, _>>();
+    let plans = expressions
+        .iter()
+        .enumerate()
+        .filter_map(|(position, expression)| {
+            let expected = expression["ty"].as_str().filter(|ty| !ty.contains('\''))?;
+            dispatch_bodies(expression, expressions, &positions)?;
+            let keep = expression["kind"]["arms"]
+                .as_array()?
+                .iter()
+                .map(|arm| {
+                    let body = &expressions[*positions.get(&arm["body"].as_u64()?)?];
+                    let generic = body["ty"].as_str().is_some_and(|ty| ty.starts_with('\''));
+                    let callee = callee_name(body, expressions, &positions)?;
+                    Some(generic && signatures.get(callee)?.result == expected)
+                })
+                .collect::<Option<Vec<_>>>()?;
+            (keep.contains(&true) && keep.contains(&false)).then_some((position, keep))
+        })
+        .collect::<Vec<_>>();
+    for (position, keep) in plans {
+        let kind = &mut expressions[position]["kind"];
+        for arms in [&["arms"][..], &["lowering", "arms"]] {
+            let arms = arms
+                .iter()
+                .fold(&mut *kind, |value, field| &mut value[*field]);
+            if let Some(arms) = arms.as_array_mut().filter(|arms| arms.len() == keep.len()) {
+                let mut kept = keep.iter();
+                arms.retain(|_| kept.next() == Some(&true));
+            }
+        }
+        if kind["lowering"]["arm_count"].is_number() {
+            kind["lowering"]["arm_count"] = json!(keep.iter().filter(|keep| **keep).count());
         }
     }
 }

@@ -1,0 +1,24 @@
+module holders
+use package.names.{Named, pair}
+pub trait Holder {
+  fn base(self) -> int
+  fn hold<V>(self, other: V) -> int where V: Named = weight(self.base(), other)
+  fn merge<V, W>(self, a: V, b: W) -> int where V: Named, W: Named
+}
+fn weight<V>(base: int, value: V) -> int where V: Named = base * 1000 + value.name()
+pub struct Shelf { base: int }
+impl Holder for Shelf {
+  fn base(self) -> int = self.base
+  fn merge<V, W>(self, a: V, b: W) -> int where V: Named, W: Named = a.name() - b.name()
+}
+pub type Crate<T> = | Crate(T)
+impl<T> Holder for Crate<T> where T: Named {
+  fn base(self) -> int = match self with | Crate(value) -> value.name()
+  fn hold<V>(self, other: V) -> int where V: Named = self.base() * 100 + pair(other).name()
+  fn merge<V, W>(self, a: V, b: W) -> int where V: Named, W: Named = self.hold(a) + self.hold(b)
+}
+pub fn holding<X, V>(holder: X, value: V) -> int where X: Holder, V: Named =
+  holder.hold(value) + holder.hold(pair(value))
+pub fn fixed<X>(holder: X) -> int where X: Holder = holder.merge(1, pair(2))
+pub fn pack<T>(value: T) -> Crate<T> = Crate(value)
+pub trait Echo { fn echo<V>(self, other: V) -> int where V: Named = other.name() * 2 }

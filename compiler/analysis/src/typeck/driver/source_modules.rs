@@ -47,7 +47,7 @@ use editor::{EditorImportQuery, EditorImportTarget, EditorLocalSymbols, LocalSym
 use nominal_types::SourceTypeDeclarations;
 pub(super) use reexports::builtin_definition;
 use reexports::SourceReexports;
-pub(super) mod traits;
+pub(in crate::typeck) mod traits;
 
 #[derive(Clone, Copy)]
 enum EditorSymbols<'a> {
@@ -420,7 +420,13 @@ impl TypecheckDriver {
             .first()
             .map(|imports| imports.environment.current.package_id);
         let types = SourceTypeDeclarations::collect(modules, &reexports, package_imports);
-        let trait_names = traits::scopes(modules, &reexports, package, &types.definition_names);
+        let trait_names = traits::scopes(
+            modules,
+            &reexports,
+            package,
+            &types.definition_names,
+            package_imports,
+        );
         let schemes = collect_declaration_schemes(modules, &types, &trait_names, package_imports);
         let mut imports = collect_public_imports(
             modules,
@@ -1323,6 +1329,9 @@ fn collect_declaration_schemes(
                 .chain(&source_traits.identities)
             {
                 env.insert_trait_identity(name.clone(), identity.clone());
+            }
+            for (name, arity) in &source_traits.bound_arities {
+                env.insert_trait_arity(name.clone(), *arity);
             }
             register_local_trait_declarations(
                 source.module,

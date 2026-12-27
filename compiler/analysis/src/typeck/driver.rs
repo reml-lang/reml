@@ -1400,6 +1400,13 @@ impl TypecheckDriver {
         for (name, identity) in imported_trait_identities {
             module_env.insert_trait_identity(name.clone(), identity.clone());
         }
+        for (name, arity) in source_imports
+            .trait_names
+            .into_iter()
+            .flat_map(|names| &names.bound_arities)
+        {
+            module_env.insert_trait_arity(name.clone(), *arity);
+        }
         let local_module_path = current_module_path.map(str::to_string).unwrap_or_else(|| {
             module
                 .header
@@ -1841,6 +1848,11 @@ impl TypecheckDriver {
                 |name| {
                     let name = &lookup_named_type_decl(&module_env, name)?.name;
                     source_modules::embedded::owns(name).then(|| name.clone())
+                },
+                |name| {
+                    module_env
+                        .trait_identity(name)
+                        .map(TraitIdentity::canonical_id)
                 },
             );
         // 取り込んだ名前を解決できないのは `use` の側の問題なので、トレイトの有無は分からない。
@@ -3013,20 +3025,19 @@ impl TypecheckDriver {
                         &mut violations,
                     )
                 });
-                let mut inherent_where = Vec::new();
-                if impl_decl.trait_ref.is_none() {
-                    inherent_where.extend(impl_decl.where_clause.iter().cloned());
-                    inherent_where.extend(function.where_clause.iter().cloned());
-                }
-                let implementation_where = if impl_decl.trait_ref.is_some() {
-                    &impl_decl.where_clause
+                // トレイトの実装では、メソッド自身の辞書を、実装の辞書より先に受け取る。
+                let (first, second) = if impl_decl.trait_ref.is_some() {
+                    (&function.where_clause, &impl_decl.where_clause)
                 } else {
-                    &inherent_where
+                    (&impl_decl.where_clause, &function.where_clause)
                 };
-                let scheme_obligations = collect_scheme_trait_obligations_with_map(
+                let implementation_where = &[first.as_slice(), second].concat();
+                let scheme_obligations = collect_method_obligations(
                     implementation_where,
                     generic_map_ref,
+                    &alias_args,
                     &env,
+                    &mut var_gen,
                     &mut violations,
                 );
                 let copy_bounds = collect_copy_bound_variables(implementation_where, &generic_map);
@@ -3140,35 +3151,66 @@ impl TypecheckDriver {
                     .collect::<Vec<_>>();
                 let function_type = Type::arrow(param_types.clone(), resolved_return.clone())
                     .with_call_safety(function.is_unsafe);
+                let (type_names, selected) =
+                    bind_type_names(generic_map_ref, &alias_args, &mut var_gen);
                 let requirements = collect_where_requirements_with_map(
                     implementation_where,
-                    generic_map_ref,
+                    Some(&type_names),
                     &env,
                     &mut violations,
-                );
+                )
+                .into_iter()
+                .map(|requirement| TraitRequirement {
+                    target_ty: apply_substitution_fully(&selected, &requirement.target_ty),
+                    arguments: requirement
+                        .arguments
+                        .iter()
+                        .map(|argument| apply_substitution_fully(&selected, argument))
+                        .collect(),
+                    ..requirement
+                })
+                .collect::<Vec<_>>();
                 let (dict_params, obligations) = if impl_decl.trait_ref.is_some() {
-                    let requirements = unique_requirements(
-                        requirements
-                            .into_iter()
-                            .map(|requirement| TraitRequirement {
-                                target_ty: substitution.apply(&requirement.target_ty),
-                                arguments: requirement
-                                    .arguments
-                                    .iter()
-                                    .map(|argument| substitution.apply(argument))
-                                    .collect(),
-                                ..requirement
-                            })
-                            .collect(),
-                    );
+                    let own = collect_where_requirements_with_map(
+                        &function.where_clause,
+                        Some(&type_names),
+                        &env,
+                        &mut Vec::new(),
+                    )
+                    .len();
+                    let mut requirements = requirements
+                        .into_iter()
+                        .map(|requirement| TraitRequirement {
+                            target_ty: substitution.apply(&requirement.target_ty),
+                            arguments: requirement
+                                .arguments
+                                .iter()
+                                .map(|argument| substitution.apply(argument))
+                                .collect(),
+                            ..requirement
+                        })
+                        .collect::<Vec<_>>();
+                    let implementation = requirements.split_off(own);
+                    let mut requirements = unique_requirements(requirements);
+                    requirements.extend(unique_requirements(implementation));
                     let dict_params = conditional_impls::parameters(
                         &requirements,
                         &trait_impl_index,
                         &trait_method_impls,
                         &env,
                     );
-                    // 呼び出しの証明は、メソッドの関数ではなくトレイトの実装から得る。
-                    (dict_params, Vec::new())
+                    // 実装の `where` の証明は、メソッドの関数ではなくトレイトの実装から得る。
+                    let obligations = collect_method_obligations(
+                        &function.where_clause,
+                        generic_map_ref,
+                        &alias_args,
+                        &env,
+                        &mut var_gen,
+                        &mut Vec::new(),
+                    );
+                    let obligations =
+                        signature_trait_obligations(obligations, &function_type, &substitution);
+                    (dict_params, obligations)
                 } else {
                     let dict_params = collect_dict_params(
                         &requirements,
@@ -3481,7 +3523,7 @@ impl TypecheckDriver {
             &module_env,
             &mut violations,
         );
-        violations.extend(detect_unique_owner_use_after_move(module, &typed_module));
+        violations.extend(detect_unique_owner_use_after_move(module, &typed_module, &module_env));
         let (source_ownership, sync_ownership) = if source_imports.callable_contracts.is_some() {
             (
                 Some(cursor_ownership::ModuleContext::new(
@@ -5110,21 +5152,26 @@ fn register_impl_method_decls(
                         env,
                         violations,
                     );
+                    // トレイトの実装の `where` は、呼び出しごとに実装の証明で確かめる。
                     let mut obligations = Vec::new();
                     if impl_decl.trait_ref.is_none() {
-                        obligations = collect_scheme_trait_obligations_with_map(
+                        obligations = collect_method_obligations(
                             &impl_decl.where_clause,
                             generic_map_ref,
+                            &alias_args,
                             env,
+                            var_gen,
                             violations,
                         );
-                        obligations.extend(collect_scheme_trait_obligations_with_map(
-                            &function.where_clause,
-                            generic_map_ref,
-                            env,
-                            violations,
-                        ));
                     }
+                    obligations.extend(collect_method_obligations(
+                        &function.where_clause,
+                        generic_map_ref,
+                        &alias_args,
+                        env,
+                        var_gen,
+                        violations,
+                    ));
                     if impl_decl.trait_ref.is_none() {
                         default_args.insert(
                             function_name.clone(),
@@ -5841,10 +5888,21 @@ fn register_imported_trait_impl_bindings(
                     if signature.is_async {
                         result = future_type(result);
                     }
-                    let scheme = generalize_type(
-                        env,
-                        Type::arrow(parameters, result).with_call_safety(signature.is_unsafe),
-                    );
+                    let ty = Type::arrow(parameters, result).with_call_safety(signature.is_unsafe);
+                    let mut scheme = generalize_type(env, ty.clone());
+                    if !signature.where_clause.is_empty() {
+                        // `Self` とトレイトの型引数は、この実装の型に置き換える。
+                        let obligations = collect_method_obligations(
+                            &signature.where_clause,
+                            method_generics,
+                            &alias_args,
+                            env,
+                            var_gen,
+                            violations,
+                        );
+                        scheme.trait_obligations =
+                            signature_trait_obligations(obligations, &ty, &Substitution::default());
+                    }
                     env.insert(item.implementation_symbol.clone(), scheme);
                 }
                 "associated_const" => {
@@ -7715,6 +7773,43 @@ fn trait_requirement_from_trait_ref(
 }
 
 /// Collects where predicates using the existing generic variable map.
+/// `Self` と関連型の名前に型変数を割り当て、その変数を `types` の型へ置き換える代入を返す。
+fn bind_type_names(
+    generics: Option<&HashMap<String, TypeVariable>>,
+    types: &HashMap<String, Type>,
+    var_gen: &mut TypeVarGen,
+) -> (HashMap<String, TypeVariable>, Substitution) {
+    let mut names = generics.cloned().unwrap_or_default();
+    let mut solver = ConstraintSolver::new();
+    for (name, ty) in types {
+        if !names.contains_key(name) {
+            let variable = var_gen.next_type_var();
+            names.insert(name.clone(), variable);
+            let _ = solver.unify(Type::var(variable), ty.clone());
+        }
+    }
+    (names, solver.substitution().clone())
+}
+
+/// 実装のメソッドの `where` から、`Self` を実装する型に置き換えた制約を作る。
+fn collect_method_obligations(
+    predicates: &[WherePredicate],
+    generics: Option<&HashMap<String, TypeVariable>>,
+    types: &HashMap<String, Type>,
+    env: &TypeEnv,
+    var_gen: &mut TypeVarGen,
+    violations: &mut Vec<TypecheckViolation>,
+) -> Vec<TraitObligation> {
+    if predicates.is_empty() {
+        return Vec::new();
+    }
+    let (names, selected) = bind_type_names(generics, types, var_gen);
+    collect_scheme_trait_obligations_with_map(predicates, Some(&names), env, violations)
+        .into_iter()
+        .map(|obligation| obligation.map_types(|ty| apply_substitution_fully(&selected, ty)))
+        .collect()
+}
+
 fn collect_where_requirements_with_map(
     predicates: &[WherePredicate],
     generic_map_ref: Option<&HashMap<String, TypeVariable>>,
@@ -9566,6 +9661,8 @@ struct ConstrainedFunctionLowering {
     shadowed: bool,
     /// 条件付きの実装のメソッドなら、その実装。
     implements: Option<String>,
+    /// トレイトのメソッドなら、メソッド自身の `where` の辞書。
+    method: Option<Vec<typed::DictParam>>,
     conditional: std::rc::Rc<conditional_impls::ConditionalImplementations>,
 }
 
@@ -9651,6 +9748,24 @@ impl ConstrainedFunctionLowering {
             alias_of: None,
             shadowed: false,
             implements: None,
+            method: None,
+            conditional: Default::default(),
+        }
+    }
+
+    /// 辞書の渡し方だけが決まる、トレイトのメソッド。
+    fn trait_method() -> Self {
+        Self {
+            dict_params: Vec::new(),
+            source_params: Vec::new(),
+            return_type: String::new(),
+            forwarded_dict_params: Vec::new(),
+            proof_impls: HashMap::new(),
+            slots: Default::default(),
+            alias_of: None,
+            shadowed: false,
+            implements: None,
+            method: None,
             conditional: Default::default(),
         }
     }
@@ -9694,15 +9809,43 @@ impl ConstrainedFunctionLowering {
             })
     }
 
-    /// 条件付きの実装のメソッドに渡す辞書を加える。加えられなければ、その呼び出しを記録する。
+    /// トレイトのメソッドに渡す辞書を加える。加えられなければ、その呼び出しを記録する。
+    ///
+    /// メソッド自身の `where` の辞書の後に、条件付きの実装の辞書を並べる。
     fn push_implementation_arguments(
         &self,
         span: Span,
         value: &typed::TypedExpr,
         arguments: &mut Vec<typed::TypedExpr>,
     ) -> bool {
+        for (position, parameter) in self.method.iter().flatten().enumerate() {
+            let slot = DictSlot::at(self.method.as_deref().unwrap_or_default(), position);
+            let argument = match self.slots.proof(span, &slot, &value.dict_ref_ids) {
+                Some(proof) => {
+                    self.conditional
+                        .proven(span, parameter, proof, &self.forwarded_dict_params)
+                }
+                None => self
+                    .slots
+                    .forwarded
+                    .get(&(span, slot))
+                    .and_then(|(target, provided)| {
+                        self.conditional.forward(
+                            span,
+                            parameter,
+                            target,
+                            provided,
+                            &self.forwarded_dict_params,
+                        )
+                    }),
+            };
+            match argument {
+                Some(argument) => arguments.push(argument),
+                None => self.conditional.fail(span, &parameter.trait_name),
+            }
+        }
         let Some(implementation) = &self.implements else {
-            return false;
+            return self.method.is_some();
         };
         match self.conditional.arguments(
             span,
@@ -9724,34 +9867,15 @@ impl ConstrainedFunctionLowering {
         value: &typed::TypedExpr,
     ) -> Option<typed::TypedExpr> {
         let dict_param = &self.dict_params[position];
-        let slot = DictSlot {
-            trait_module: dict_param.trait_module.clone(),
-            trait_name: dict_param.trait_name.clone(),
-            ordinal: self.dict_params[..position]
-                .iter()
-                .filter(|other| {
-                    other.trait_module == dict_param.trait_module
-                        && other.trait_name == dict_param.trait_name
-                })
-                .count(),
-        };
-        let proof = value
-            .dict_ref_ids
-            .iter()
-            .filter(|id| {
-                self.slots
-                    .proofs
-                    .get(id)
-                    .is_some_and(|(at, provided)| *at == span && *provided == slot)
-            })
-            .max();
+        let slot = DictSlot::at(&self.dict_params, position);
+        let proof = self.slots.proof(span, &slot, &value.dict_ref_ids);
         if let Some(argument) = proof.and_then(|proof| {
             self.conditional
-                .dictionary(span, dict_param, *proof, &self.forwarded_dict_params)
+                .dictionary(span, dict_param, proof, &self.forwarded_dict_params)
         }) {
             return Some(argument);
         }
-        let proof = proof.and_then(|id| self.proof_impls.get(id));
+        let proof = proof.and_then(|id| self.proof_impls.get(&id));
         if let Some(candidate) = dictionary_candidate(dict_param, proof.map(String::as_str)) {
             return Some(dictionary_value(span, candidate));
         }
@@ -9800,6 +9924,34 @@ fn proof_impl_identity<'a>(
                 .any(|candidate| candidate.impl_identity == impl_identity.as_str())
         })
         .map(String::as_str)
+}
+
+/// 辞書で選ぶメソッドが自身の `where` を持つなら、その呼び出しに証明を引き継ぐ。
+fn dispatched_method<'a>(
+    dispatch: &typed::TypedExpr,
+    target: &typed::TypedExpr,
+    body: &'a typed::TypedExpr,
+    functions: &HashMap<String, ConstrainedFunctionLowering>,
+) -> std::borrow::Cow<'a, typed::TypedExpr> {
+    let name = |expr: &'a typed::TypedExpr| match &expr.kind {
+        typed::TypedExprKind::Identifier { ident } => Some(ident.name.as_str()),
+        _ => None,
+    };
+    let selects = matches!(&target.kind, typed::TypedExprKind::Identifier { ident }
+        if ident.name.starts_with("__dict__"));
+    let method = match &body.kind {
+        typed::TypedExprKind::Call { callee, .. } if selects => name(callee),
+        _ => None,
+    };
+    if !method
+        .and_then(|method| constrained_function(functions, method))
+        .is_some_and(|function| function.method.is_some())
+    {
+        return std::borrow::Cow::Borrowed(body);
+    }
+    let mut body = body.clone();
+    body.dict_ref_ids.extend(&dispatch.dict_ref_ids);
+    std::borrow::Cow::Owned(body)
 }
 
 fn rewrite_expr_add_dict_args(
@@ -9971,7 +10123,10 @@ fn rewrite_expr_add_dict_args(
                             .as_ref()
                             .map(|guard| rewrite_expr_add_dict_args(guard, &functions)),
                         alias: arm.alias.clone(),
-                        body: rewrite_expr_add_dict_args(&arm.body, &functions),
+                        body: rewrite_expr_add_dict_args(
+                            &dispatched_method(expr, target, &arm.body, &functions),
+                            &functions,
+                        ),
                     }
                 })
                 .collect(),
@@ -10843,20 +10998,15 @@ fn apply_dict_passing(
     for (method, implementation, dict_params) in conditional.methods() {
         let function = dict_function_map
             .entry(method.to_owned())
-            .or_insert_with(|| ConstrainedFunctionLowering {
-                dict_params: Vec::new(),
-                source_params: Vec::new(),
-                return_type: String::new(),
-                forwarded_dict_params: Vec::new(),
-                proof_impls: HashMap::new(),
-                slots: Default::default(),
-                alias_of: None,
-                shadowed: false,
-                implements: None,
-                conditional: Default::default(),
-            });
+            .or_insert_with(ConstrainedFunctionLowering::trait_method);
         function.dict_params = dict_params.to_vec();
         function.implements = Some(implementation.to_owned());
+    }
+    for (method, dict_params) in conditional.method_bounds() {
+        dict_function_map
+            .entry(method.to_owned())
+            .or_insert_with(ConstrainedFunctionLowering::trait_method)
+            .method = Some(dict_params.to_vec());
     }
     for function in dict_function_map.values_mut() {
         function.proof_impls = proof_impls.clone();
@@ -13197,7 +13347,9 @@ fn io_borrows_first_argument(id: Option<StdApiId>) -> bool {
 fn detect_unique_owner_use_after_move(
     module: &Module,
     typed_module: &typed::TypedModule,
+    env: &TypeEnv,
 ) -> Vec<TypecheckViolation> {
+    let is_unique_owned_type = |annotation: &TypeAnnot| is_unique_owned_type(annotation, env);
     let mut violations = Vec::new();
     let mut io_calls = HashSet::new();
     for function in &typed_module.functions {
@@ -13230,6 +13382,7 @@ fn detect_unique_owner_use_after_move(
     for function in &module.functions {
         detect_unique_owner_use_after_move_in_function(
             function,
+            env,
             &unique_factories,
             &io_calls,
             &mut violations,
@@ -13240,6 +13393,7 @@ fn detect_unique_owner_use_after_move(
             for function in &module_decl.body.functions {
                 detect_unique_owner_use_after_move_in_function(
                     function,
+                    env,
                     &unique_factories,
                     &io_calls,
                     &mut violations,
@@ -13252,6 +13406,7 @@ fn detect_unique_owner_use_after_move(
 
 fn detect_unique_owner_use_after_move_in_function(
     function: &Function,
+    env: &TypeEnv,
     unique_factories: &HashSet<String>,
     io_calls: &HashSet<Span>,
     violations: &mut Vec<TypecheckViolation>,
@@ -13263,7 +13418,7 @@ fn detect_unique_owner_use_after_move_in_function(
             parameter
                 .type_annotation
                 .as_ref()
-                .is_some_and(is_unique_owned_type)
+                .is_some_and(|annotation| is_unique_owned_type(annotation, env))
         })
         .filter_map(|parameter| match &parameter.pattern.kind {
             PatternKind::Var(binding) => Some(binding.name.clone()),
@@ -13279,9 +13434,16 @@ fn detect_unique_owner_use_after_move_in_function(
     );
 }
 
-fn is_unique_owned_type(annotation: &TypeAnnot) -> bool {
+fn is_unique_owned_type(annotation: &TypeAnnot, env: &TypeEnv) -> bool {
     match &annotation.kind {
         TypeKind::Ident { name } | TypeKind::App { callee: name, .. } => {
+            // 標準の型と同じ名前でも、プログラムが宣言した型は共有できる。
+            if env
+                .lookup_type_decl(&name.name)
+                .is_some_and(|declaration| declaration.span != Span::default())
+            {
+                return false;
+            }
             let leaf = name.name.rsplit('.').next().unwrap_or(name.name.as_str());
             matches!(
                 leaf,
@@ -15932,7 +16094,6 @@ fn expand_type_aliases(ty: &Type, env: &TypeEnv, violations: &mut Vec<TypecheckV
 }
 
 /// Returns the field type of a named record alias, retaining the type identity for later nested access.
-/// Avoid deep expansion here so trait resolution can still use the declared field type name.
 fn declared_record_field_type(
     target: &Type,
     field_name: &str,
@@ -15990,35 +16151,13 @@ fn declared_record_field_type(
     let field = fields
         .iter()
         .find(|candidate| candidate.label.name == field_name)?;
-    // Other aliases are transparent, as in signatures; a kept name would hide a scalar from lowering.
-    let keeps_name = |name: &str| {
-        lookup_type_decl_with_qualified_fallback(env, name).is_some_and(|declaration| {
-            !matches!(
-                declaration.body.as_ref(),
-                Some(TypeDeclBody::Alias { ty }) if !matches!(ty.kind, TypeKind::Record { .. })
-            )
-        })
-    };
-    match &field.ty.kind {
-        TypeKind::Ident { name } if keeps_name(name.name.as_str()) => {
-            Some(Type::app(name.name.clone(), Vec::new()))
-        }
-        TypeKind::App { callee, args } if keeps_name(callee.name.as_str()) => {
-            let resolved_args = args
-                .iter()
-                .map(|argument| {
-                    resolve_type_annot_with_args(argument, Some(&alias_args), env, violations)
-                })
-                .collect();
-            Some(Type::app(callee.name.clone(), resolved_args))
-        }
-        _ => Some(resolve_type_annot_with_args(
-            &field.ty,
-            Some(&alias_args),
-            env,
-            violations,
-        )),
-    }
+    // As in signatures, an imported type resolves to its defining name and a record alias stays named.
+    Some(resolve_type_annot_with_args(
+        &field.ty,
+        Some(&alias_args),
+        env,
+        violations,
+    ))
 }
 
 /// Checks whether a record, sum type, or opaque wrapper has a closed set of public fields.
@@ -16964,8 +17103,8 @@ fn bind_pattern_to_env_with_type_inner(
                             arg, &project(inner_ty, env), env, var_gen, violations,
                         );
                     }
+                    return;
                 }
-                return;
             }
             if let Some((ok_ty, err_ty)) = result_inner_types(target_ty) {
                 match name.name.as_str() {
@@ -18642,6 +18781,30 @@ fn validate_slice_pattern(
     }
 }
 
+/// 構築子が属する型と、照合する値の型が合うか。型が決まっていなければ合うものとする。
+fn pattern_owner_matches(target: &Type, owner: &str, env: &TypeEnv) -> bool {
+    let target = expand_type_aliases(target, env, &mut Vec::new());
+    let Type::App { constructor, .. } = &target else {
+        return is_unknown_type(&target);
+    };
+    // 取り込んだ型は、短い名前とモジュールを含む名前のどちらでも表される。
+    let short = |name: &str| name.rsplit(['.', ':']).next().map(str::to_owned);
+    short(constructor) == short(owner)
+}
+
+/// リテラルのパターンが、照合する値の型に合うか。型が決まっていなければ合うものとする。
+fn literal_pattern_matches(
+    target: &Type,
+    env: &TypeEnv,
+    accepts: impl Fn(BuiltinType) -> bool,
+) -> bool {
+    match expand_type_aliases(target, env, &mut Vec::new()) {
+        Type::Builtin(builtin) => builtin == BuiltinType::Unknown || accepts(builtin),
+        Type::Var(_) => true,
+        _ => false,
+    }
+}
+
 /// Validates a pattern against a type.
 fn validate_pattern_against_type(
     pattern: &Pattern,
@@ -18650,6 +18813,13 @@ fn validate_pattern_against_type(
     var_gen: &mut TypeVarGen,
     violations: &mut Vec<TypecheckViolation>,
 ) {
+    // `Never` の値は現れないので、どのパターンで受けてもよい。
+    let unreachable = Type::builtin(BuiltinType::Unknown);
+    let target_ty = if expand_type_aliases(target_ty, env, &mut Vec::new()).is_never() {
+        &unreachable
+    } else {
+        target_ty
+    };
     let target_ty = pattern_referent(target_ty);
     if matches!(
         pattern.kind,
@@ -18842,6 +19012,22 @@ fn validate_pattern_against_type(
                     _ => {}
                 }
             }
+            if !name.name.contains("::") {
+                let parent = binding.or_else(|| core_constructors::bare(&name.name));
+                if let Some(binding) = parent {
+                    if !pattern_owner_matches(target_ty, &binding.parent, env) {
+                        violations.push(TypecheckViolation::type_mismatch(
+                            name.span,
+                            target_ty.clone(),
+                            Type::app(
+                                binding.parent.clone(),
+                                vec![Type::builtin(BuiltinType::Unknown); binding.generics.len()],
+                            ),
+                            Some(format!("`{}` が属する型を照合してください。", name.name)),
+                        ));
+                    }
+                }
+            }
             for arg in args {
                 validate_pattern_against_type(
                     arg,
@@ -18897,6 +19083,24 @@ fn validate_pattern_against_type(
             }
         }
         PatternKind::Record { fields, .. } => {
+            let has_no_fields = match expand_type_aliases(target_ty, env, &mut Vec::new()) {
+                Type::Builtin(builtin) => builtin != BuiltinType::Unknown,
+                Type::App { constructor, .. } => {
+                    matches!(constructor.as_ref(), "Tuple" | "List" | "Option" | "Result")
+                }
+                _ => false,
+            };
+            if has_no_fields {
+                violations.push(TypecheckViolation::type_mismatch(
+                    pattern.span,
+                    target_ty.clone(),
+                    Type::record(fields.iter().map(|field| {
+                        (field.key.name.clone(), Type::builtin(BuiltinType::Unknown))
+                    })),
+                    None,
+                ));
+                return;
+            }
             for field in fields {
                 let field_ty =
                     declared_record_field_type(target_ty, &field.key.name, env, violations);
@@ -18980,11 +19184,9 @@ fn validate_pattern_against_type(
                         raw,
                     ));
                 }
-            } else if matches!(target_ty, Type::Builtin(builtin)
-                if *builtin != BuiltinType::Unknown
-                    && !builtin.is_signed_integer()
-                    && !builtin.is_unsigned_integer())
-            {
+            } else if !literal_pattern_matches(target_ty, env, |builtin| {
+                builtin.is_signed_integer() || builtin.is_unsigned_integer()
+            }) {
                 violations.push(TypecheckViolation::type_mismatch(
                     pattern.span,
                     target_ty.clone(),
@@ -19005,6 +19207,58 @@ fn validate_pattern_against_type(
                     pattern.span,
                     target_ty.clone(),
                     bool_ty,
+                    None,
+                ));
+            }
+        }
+        PatternKind::Literal(Literal {
+            value: LiteralKind::String { .. },
+        }) => {
+            if !is_string_like(target_ty)
+                && !literal_pattern_matches(target_ty, env, |builtin| {
+                    is_string_like(&Type::builtin(builtin))
+                })
+            {
+                violations.push(TypecheckViolation::type_mismatch(
+                    pattern.span,
+                    target_ty.clone(),
+                    Type::builtin(BuiltinType::Str),
+                    None,
+                ));
+            }
+        }
+        PatternKind::Literal(Literal {
+            value: LiteralKind::Float { .. },
+        }) => {
+            if !literal_pattern_matches(target_ty, env, BuiltinType::is_float) {
+                violations.push(TypecheckViolation::type_mismatch(
+                    pattern.span,
+                    target_ty.clone(),
+                    Type::builtin(BuiltinType::Float),
+                    None,
+                ));
+            }
+        }
+        PatternKind::Literal(Literal {
+            value: LiteralKind::Unit,
+        }) => {
+            if !literal_pattern_matches(target_ty, env, |builtin| builtin == BuiltinType::Unit) {
+                violations.push(TypecheckViolation::type_mismatch(
+                    pattern.span,
+                    target_ty.clone(),
+                    Type::builtin(BuiltinType::Unit),
+                    None,
+                ));
+            }
+        }
+        PatternKind::Literal(Literal {
+            value: LiteralKind::Char { .. },
+        }) => {
+            if !literal_pattern_matches(target_ty, env, |builtin| builtin == BuiltinType::Char) {
+                violations.push(TypecheckViolation::type_mismatch(
+                    pattern.span,
+                    target_ty.clone(),
+                    Type::builtin(BuiltinType::Char),
                     None,
                 ));
             }
@@ -20203,11 +20457,11 @@ fn type_from_annotation_kind_with_generics(
                     return Some(ty.clone());
                 }
             }
-            if name.name == "Self" || name.name.starts_with("Self::") {
-                return Some(Type::app(name.name.clone(), Vec::new()));
-            }
             if let Some(var) = generics.and_then(|map| map.get(name.name.as_str())) {
                 return Some(Type::var(*var));
+            }
+            if name.name == "Self" || name.name.starts_with("Self::") {
+                return Some(Type::app(name.name.clone(), Vec::new()));
             }
             if let Some(binding) = resolver.lookup_decl(&name.name) {
                 return expand_type_alias(name, span, Vec::new(), generics, binding, resolver);
@@ -23376,6 +23630,21 @@ struct DictSlot {
     ordinal: usize,
 }
 
+impl DictSlot {
+    /// `parameters` の `position` 番目の辞書の位置。
+    fn at(parameters: &[typed::DictParam], position: usize) -> Self {
+        let parameter = &parameters[position];
+        let same_trait = |other: &&typed::DictParam| {
+            other.trait_module == parameter.trait_module && other.trait_name == parameter.trait_name
+        };
+        Self {
+            trait_module: parameter.trait_module.clone(),
+            trait_name: parameter.trait_name.clone(),
+            ordinal: parameters[..position].iter().filter(same_trait).count(),
+        }
+    }
+}
+
 /// 制約ごとの辞書の位置を、型引数を当てはめる前の制約から求める。
 fn dict_slots(obligations: &[TraitObligation]) -> Vec<DictSlot> {
     let mut seen = Vec::<(&TraitObligation, usize)>::new();
@@ -23499,6 +23768,26 @@ impl DictRefDrafts {
 struct DictionarySlots {
     proofs: HashMap<typed::DictRefId, (Span, DictSlot)>,
     forwarded: HashMap<(Span, DictSlot), (String, Vec<String>)>,
+}
+
+impl DictionarySlots {
+    /// `span` の呼び出しで、`slot` の制約を満たした証明。
+    fn proof(
+        &self,
+        span: Span,
+        slot: &DictSlot,
+        references: &[typed::DictRefId],
+    ) -> Option<typed::DictRefId> {
+        references
+            .iter()
+            .filter(|id| {
+                self.proofs
+                    .get(id)
+                    .is_some_and(|(at, provided)| *at == span && provided == slot)
+            })
+            .max()
+            .copied()
+    }
 }
 
 /// Registers a dictionary reference.
@@ -28048,7 +28337,7 @@ fn apply_function_effect_contracts(
             if function
                 .params
                 .iter()
-                .any(|param| cursor_ownership::storage_borrow_mode(&param.ty).is_some())
+                .any(|param| cursor_ownership::borrows_standard_storage(&param.ty, env))
             {
                 facts
                     .allocation_sources
@@ -29103,7 +29392,7 @@ fn collect_function_effect_facts_for_body(
                 ));
                 return;
             }
-            if args.iter().any(|arg| cursor_ownership::storage_borrow_mode(&arg.ty).is_some()) {
+            if args.iter().any(|arg| cursor_ownership::borrows_standard_storage(&arg.ty, env)) {
                 facts.record_effect("panic", expr.span);
                 facts.allocation_sources.push(storage_borrow_allocation(owner, expr.span));
             }

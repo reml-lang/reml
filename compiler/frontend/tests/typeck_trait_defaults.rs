@@ -103,7 +103,7 @@ struct Pair { x: int }
 impl<T> Label for List<T> where T: InImpl {
   fn label<V>(self, value: V) -> int where V: InMethod = 1
 }
-fn show<T>(value: T) -> int where T: Named, T: InFunction, T: Pair = 1
+fn show<T>(value: T) -> int where T: Named, T: Debug, T: InFunction, T: Pair = 1
 "#,
     );
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
@@ -115,7 +115,7 @@ fn show<T>(value: T) -> int where T: Named, T: InFunction, T: Pair = 1
         .map(|violation| violation.message.split('`').nth(1).unwrap_or_default())
         .collect::<Vec<_>>();
     unknown.sort_unstable();
-    // `Named` は取り込みの側の問題なので、ここでは報告しない。
+    // `Named` は取り込みの側の問題なので、ここでは報告しない。`Debug` は標準の関数が要求する。
     assert_eq!(
         unknown,
         ["InFunction", "InImpl", "InMethod", "InTrait", "Pair"]

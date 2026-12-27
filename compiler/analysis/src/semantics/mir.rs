@@ -2598,6 +2598,12 @@ fn lower_function(
                     .map(|obligation| {
                         format!("{}::{}", obligation.trait_module, obligation.trait_name)
                     }),
+                dictionary_params: function
+                    .dict_params
+                    .iter()
+                    .filter(|param| param.target_ty == *type_variable)
+                    .map(|param| param.name.clone())
+                    .collect(),
             })
             .collect(),
         varargs: function.varargs,

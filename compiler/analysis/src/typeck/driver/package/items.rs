@@ -1862,6 +1862,7 @@ fn imported_lowering(
         alias_of: None,
         shadowed: false,
         implements: None,
+        method: None,
         conditional: Default::default(),
     })
 }

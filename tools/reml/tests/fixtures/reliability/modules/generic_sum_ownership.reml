@@ -1,0 +1,86 @@
+// 型引数のある直和型の値を、束縛せずに渡しても、共有しても、内容が残り、すべて解放される。
+module generic_sum_ownership
+
+type Crate<T> = | Crate(T, string)
+type Tree<T> = | Leaf | Node(Tree<T>, T, Tree<T>)
+type Two<A, B> = | L(A) | R(B)
+// 標準の `Box<T>` は1か所だけが所有する型だが、同じ名前の自作の型は共有できる。
+type Box<T> = | Box(T, string)
+struct Small { v: int }
+trait Named { fn name(self) -> string }
+impl<T> Named for Crate<T> { fn name(self) -> string = label(self) }
+
+fn accept<V>(v: V) -> int = 1
+fn wrap<T>(v: T, tag: string) -> Crate<T> = Crate(v, tag)
+fn label<T>(c: Crate<T>) -> string = match c with | Crate(v, tag) -> tag
+fn open<T>(c: Crate<T>) -> T = match c with | Crate(v, tag) -> v
+fn first<T>(a: Crate<T>, b: Crate<T>) -> Crate<T> = a
+fn choose<T>(a: Crate<T>, b: Crate<T>, take: bool) -> Crate<T> {
+  if take { return a }
+  b
+}
+fn small(c: Crate<Small>) -> int = match c with | Crate(s, tag) -> s.v
+fn insert(t: Tree<string>, k: string) -> Tree<string> = match t with
+  | .Leaf -> Node(Leaf, k, Leaf)
+  | Node(l, v, r) -> if k < v then Node(insert(l, k), v, r) else Node(l, v, insert(r, k))
+fn walk(t: Tree<string>) -> string = match t with
+  | .Leaf -> ""
+  | Node(l, v, r) -> walk(l) + v + walk(r)
+fn swap<A, B>(t: Two<A, B>) -> Two<B, A> = match t with | L(a) -> R(a) | R(b) -> L(b)
+fn side(t: Two<string, Crate<string>>) -> string = match t with | L(a) -> a | R(b) -> label(b) + open(b)
+fn parse(i: int) -> Result<Crate<string>, string> =
+  if i % 2 == 0 then Err("e{i}") else Ok(wrap("v{i}", "w{i}"))
+fn both(i: int, j: int) -> Result<Crate<string>, string> {
+  let a = try parse(i)
+  let b = try parse(j)
+  Ok(first(b, a))
+}
+fn text(r: Result<Crate<string>, string>) -> string = match r with | Ok(c) -> label(c) + open(c) | Err(e) -> e
+fn boxed(b: Box<string>) -> string = match b with | Box(v, tag) -> v + tag
+
+/// 解放した領域を別の値で埋め、古い参照が残っていれば結果を変える。
+fn churn(i: int) -> int {
+  let xs = ["n{i}a", "n{i}b", "n{i}c"]
+  let ys = [wrap(xs[0], xs[1]), wrap(xs[2], xs[0])]
+  if label(ys[0]) == xs[1] then 1 else 0
+}
+fn check(i: int) -> string {
+  let (av, at) = ("a{i}", "b{i}")
+  let passed = accept(Crate(i, at)) + accept(Crate(av, "s")) + small(Crate(Small { v: i }, "s"))
+  let named = wrap(i, at).name()
+  let a = wrap(av, at)
+  let inner = open(Crate(a, "outer"))
+  let b = choose(a, wrap("c{i}", "d{i}"), i % 2 == 0)
+  let _ = churn(i)
+  let picked = open(inner) + open(b) + label(first(a, b)) + label(if i > 2 then a else wrap(av, "t"))
+  var tree: Tree<string> = Leaf
+  for k in 0..4 { tree = insert(tree, "{(k * 3 + i) % 4}") }
+  let grown = insert(tree, "x")
+  let left: Two<Crate<string>, string> = L(a)
+  let sides = side(swap(left)) + side(L(at)) + side(R(wrap(av, "m")))
+  let xs = [a, b, wrap("l{i}", "")]
+  let run = |tag| { let copy: string = tag
+    copy + open(xs[0]) + open(a) }
+  let record = { one: a, many: xs }
+  var last = a
+  last = b
+  last = wrap("z{i}", "")
+  let (p, q) = (wrap(last, at), Some(last))
+  let held = match q with | Some(c) -> open(c) | .None -> "none"
+  let x = Box(av, at)
+  let y = x
+  let _ = churn(i)
+  let boxes = boxed(x) + boxed(y) + boxed(Box(av, "u"))
+  let kept = open(record.one) + open(record.many[2]) + open(open(p)) + held + run("r")
+  let same = a == wrap(av, at)
+  "{passed} {named} {picked} {walk(tree)}{walk(grown)} {sides} {text(both(i, i + 2))}{text(both(1, i))} {kept} {boxes} {same}"
+}
+fn main() -> int {
+  let expected = check(5)
+  var bad = 0
+  for i in 0..200 { if check(5) != expected { bad += 1 } }
+  println(expected)
+  println(check(2))
+  println("{bad}")
+  bad
+}

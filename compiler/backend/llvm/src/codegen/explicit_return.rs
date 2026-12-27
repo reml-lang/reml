@@ -496,7 +496,7 @@ pub(super) fn lower(
         .filter(|_| {
             source_ty.is_some_and(|ty| ssa.ctor_registry.owns_sync(ty))
                 || source_ty
-                    .and_then(builtin_api_routes::resolve_type_lifecycle)
+                    .and_then(|ty| type_lifecycle(ty, ssa))
                     .is_some_and(|lifecycle| lifecycle.is_declared_unique_pointer())
         });
     if returned.is_some_and(|id| expr_binding_requires_managed_retain(id, expr_map, ssa)) {

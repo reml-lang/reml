@@ -1,6 +1,6 @@
 //! Determines a call's signature and trait obligations from the callee's source.
 use super::super::super::{
-    attach_std_api_id, build_generic_map, infer_expr_with_state, insert_generic, is_self_param,
+    attach_std_api_id, build_generic_map, collect_scheme_trait_obligations_with_map, infer_expr_with_state, insert_generic, is_self_param,
     is_value_member, lookup_trait_method_return_type, make_typed, render_qualified_access,
     type_from_annotation_with_alias_args, typed, warn_deprecated_alias, BuiltinType, Expr,
     ExprKind, FactoryLayoutDraft, Ident, InferState, TraitMethodImpl, TraitObligation, Type,
@@ -50,7 +50,7 @@ pub(super) fn infer(
     // identifier before dictionary rewriting. Keep only the required signature in the
     // typed draft. apply_dict_passing will select the concrete implementation callee.
     let trait_placeholder_signature = if dict_dispatch_call || trait_resolution_failed {
-        let (requires_unsafe, declared_params, declared_result) = qualified_call
+        let (requires_unsafe, declared_params, declared_result, bounds) = qualified_call
             .as_ref()
             .and_then(|call| dictionary_signature(call, typed_args, static_target, state))
             .unwrap_or_default();
@@ -82,7 +82,7 @@ pub(super) fn infer(
                     })
                     .unwrap_or_else(|| state.var_gen.fresh_type())
             });
-        Some((params, result, requires_unsafe))
+        Some((params, result, requires_unsafe, bounds))
     } else {
         None
     };
@@ -104,7 +104,7 @@ pub(super) fn infer(
         }
     });
     let mut factory_type_arguments = Vec::new();
-    let (mut callee_result, callee_trait_obligations) = if let Some((params, result, requires_unsafe)) =
+    let (mut callee_result, callee_trait_obligations) = if let Some((params, result, requires_unsafe, bounds)) =
         &trait_placeholder_signature
     {
         (
@@ -114,7 +114,7 @@ pub(super) fn infer(
                 Type::arrow(params.clone(), result.clone()).with_call_safety(*requires_unsafe),
                 Vec::new(),
             ),
-            Vec::new(),
+            bounds.clone(),
         )
     } else if let Some((name, ty)) = &constructor_call {
         (
@@ -226,7 +226,7 @@ pub(super) fn infer(
         }
         callee_result.ty = expected;
         (params, result, true)
-    } else if let Some((params, result, _)) = trait_placeholder_signature {
+    } else if let Some((params, result, ..)) = trait_placeholder_signature {
         (params, result, true)
     } else if let Some((params, result)) =
         callback_signature(callee_result.std_api_id, typed_args, state)
@@ -300,7 +300,7 @@ pub(super) fn dictionary_signature(
     args: &[Box<TypedExprDraft>],
     static_target: Option<&Type>,
     state: &mut InferState<'_, '_>,
-) -> Option<(bool, Vec<Option<Type>>, Option<Type>)> {
+) -> Option<(bool, Vec<Option<Type>>, Option<Type>, Vec<TraitObligation>)> {
     let identity = state.env.trait_identity(call.owner.as_deref()?)?;
     let declaration = state.env.trait_declaration(identity)?;
     let method = call.name.as_deref()?;
@@ -358,7 +358,24 @@ pub(super) fn dictionary_signature(
         .map(|param| param.type_annotation.as_ref().and_then(resolve))
         .collect();
     let result = signature.ret_type.as_ref().and_then(resolve);
-    Some((signature.is_unsafe, parameters, result))
+    let bounds = if signature.where_clause.is_empty() {
+        Vec::new()
+    } else {
+        // `Self` とトレイトの型引数は、受け手から決まった型に合わせる。
+        insert_generic(&mut generics, "Self", state.var_gen);
+        for (name, ty) in &aliases {
+            if let Some(variable) = generics.get(name) {
+                let _ = state.solver.unify(Type::var(*variable), ty.clone());
+            }
+        }
+        collect_scheme_trait_obligations_with_map(
+            &signature.where_clause,
+            Some(&generics),
+            state.env,
+            &mut Vec::new(),
+        )
+    };
+    Some((signature.is_unsafe, parameters, result, bounds))
 }
 
 fn generic_reader_signature(

@@ -130,6 +130,7 @@ fn corpus() -> TraitEnvironmentArtifact {
             type_syntax: Default::default(),
             generic_parameters: vec![],
             requirements: vec![],
+            trait_bindings: Default::default(),
             items: vec![],
         }],
         impls,

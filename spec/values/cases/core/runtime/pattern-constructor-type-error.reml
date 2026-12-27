@@ -1,0 +1,7 @@
+// `int` の値は、`Option` の構築子では受けられない。
+fn read(value: int) -> int =
+  match value with
+  | Some(inner) -> inner
+  | _ -> 0
+
+fn main() -> int = read(1)

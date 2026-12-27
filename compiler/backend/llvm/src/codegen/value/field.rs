@@ -9,7 +9,7 @@ use super::super::{
     emit_url_field_access, emit_value_expr, ensure_call_arg_pointer, ensure_char_value,
     ensure_record_field_pointer, extract_local_name_from_summary, infer_expr_source_type,
     instantiated_function_type, intrinsic_unbox_for_type, is_char_type_token,
-    is_official_parse_generic_symbol, is_parse_parser_type_token, is_parse_result_type_token,
+    is_official_parse_generic_symbol,
     is_profile_net_generic_symbol, is_profile_platform_generic_symbol, map_type_token_to_llvm,
     native_callback_context_record, native_closure_signature, native_function_arity,
     native_io_diagnostic_result, native_io_error_result, native_record_boundary_plan,
@@ -67,7 +67,7 @@ pub(in crate::codegen) fn emit(
         // Only the historical native ABI for `run` and `run_with_cst` returns a two-pointer aggregate by value.
         // ParseResult obtained through a public record carrier, such as `run_partial.result`,
         // is a pointer, so use the ordinary nominal record field path below.
-        if is_parse_result_type_token(&target_expr.ty)
+        if ssa.is_parse_result(&target_expr.ty)
             && (target_value.ty == parse_result_llvm_type(ssa) || target_value.operand == "null")
         {
             return parse_result_field(
@@ -981,7 +981,7 @@ fn unwrap_parser_field(
     instrs: &mut Vec<LlvmInstr>,
     ssa: &mut LlvmBuilder,
 ) -> String {
-    if !is_parse_parser_type_token(ty) {
+    if !ssa.is_parse_parser(ty) {
         return field;
     }
     register_foreign_owner_decls(ssa);

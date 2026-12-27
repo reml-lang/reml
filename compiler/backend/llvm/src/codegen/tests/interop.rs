@@ -659,6 +659,7 @@ fn raw_generic_bodies_lower_all_memory_operations_using_the_v2_layout_carrier() 
         type_variable: "'t7".into(),
         copy_witness_param: None,
         copy_witness_trait: Some("language.prelude::Copy".into()),
+        dictionary_params: Vec::new(),
     };
     let mut function = MirFunction::new("generic_raw", "ccc");
     function.params = vec![RemlType::Pointer, RemlType::Pointer, RemlType::Pointer];

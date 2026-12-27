@@ -1747,6 +1747,9 @@ pub struct MirGenericLayoutParam {
     /// Canonical `Copy` obligation identity, including built-ins.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub copy_witness_trait: Option<String>,
+    /// Names of the dictionary parameters that select an implementation for this type variable.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub dictionary_params: Vec<String>,
 }
 
 /// Conservative summary of whether the function may allocate on the heap at runtime.
@@ -2553,6 +2556,7 @@ mod tests {
             type_variable: "'t7".to_string(),
             copy_witness_param: Some("__dict_copy_t7".to_string()),
             copy_witness_trait: Some("language.prelude::Copy".to_string()),
+            dictionary_params: Vec::new(),
         };
         let encoded = serde_json::to_string(&layout).expect("layout parameter should serialize");
         let decoded: MirGenericLayoutParam =

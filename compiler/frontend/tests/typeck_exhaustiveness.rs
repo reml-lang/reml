@@ -420,3 +420,63 @@ fn check(regex: Regex) -> bool =
             .collect::<Vec<_>>()
     );
 }
+
+#[test]
+fn patterns_of_unrelated_types_are_rejected() {
+    let declarations = r#"
+type Choice = | A(int) | B
+type Id = int
+struct Point { x: int }
+"#;
+    let check = |ty: &str, pattern: &str| {
+        let source = format!(
+            "{declarations}fn read(value: {ty}) -> int = match value with | {pattern} -> 1 | _ -> 0\n"
+        );
+        let module = parse_module(&source);
+        TypecheckDriver::infer_module(Some(&module), &TypecheckConfig::default())
+    };
+    for (ty, pattern) in [
+        ("int", "Some(v)"),
+        ("int", "Ok(v)"),
+        ("Id", "Some(v)"),
+        ("bool", "A(v)"),
+        ("Choice", "Some(v)"),
+        ("Option<int>", "Ok(v)"),
+        ("Option<int>", "A(v)"),
+        ("Result<int, string>", "Some(v)"),
+        ("(int, int)", "Some(v)"),
+        ("(int, int)", "(Some(v), _)"),
+        ("Option<int>", "Some(Some(v))"),
+        ("Option<int>", "1"),
+        ("int", "1.5"),
+        ("int", "\"a\""),
+        ("int", "'a'"),
+        ("string", "1"),
+        ("int", "()"),
+        ("Option<int>", "{ x }"),
+    ] {
+        let report = check(ty, pattern);
+        assert!(
+            has_violation(&report, "type.mismatch"),
+            "{ty}: {pattern}: {:?}",
+            report.violations
+        );
+    }
+    for (ty, pattern) in [
+        ("Id", "1"),
+        ("Choice", "A(v)"),
+        ("Option<Choice>", "Some(A(v))"),
+        ("Option<int>", "Some(1)"),
+        ("Result<int, string>", "Err(\"a\")"),
+        ("float", "1.5"),
+        ("char", "'a'"),
+        ("Point", "{ x }"),
+    ] {
+        let report = check(ty, pattern);
+        assert!(
+            !has_violation(&report, "type.mismatch"),
+            "{ty}: {pattern}: {:?}",
+            report.violations
+        );
+    }
+}

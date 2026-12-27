@@ -1,0 +1,22 @@
+module main
+use package.bins.{Bin, five}
+use package.holders.{Echo, Holder, Shelf, fixed, holding, pack}
+use package.names
+struct Q { y: int }
+struct R { y: int }
+impl names.Named for Q { fn name(self) -> int = self.y }
+impl names.Named for R { fn name(self) -> int = -self.y }
+struct Own { y: int }
+impl Holder for Own {
+  fn base(self) -> int = self.y
+  fn merge<V, W>(self, a: V, b: W) -> int where V: names.Named, W: names.Named = self.y * a.name() * b.name()
+}
+fn main() -> int {
+  let (q, r) = (Q { y: 3 }, R { y: 4 })
+  let (shelf, own) = (Shelf { base: 1 }, Own { y: 2 })
+  let _ = println("{shelf.hold(q)} {shelf.hold(7)} {own.hold(r)} {pack(q).hold(r)}")
+  let _ = println("{shelf.merge(q, r)} {own.merge(r, q)} {pack(r).merge(q, 5)} {pack(1).merge(r, names.pair(q))}")
+  let _ = println("{holding(shelf, q)} {holding(own, r)} {holding(pack(q), 1)} {holding(pack(names.pair(1)), r)}")
+  let _ = println("{fixed(shelf)} {fixed(own)} {fixed(pack(q))} {Bin { k: 1 }.echo(r)} {five(Bin { k: 1 })}")
+  0
+}

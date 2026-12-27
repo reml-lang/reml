@@ -526,12 +526,20 @@ struct CtorRegistry {
 
 impl CtorRegistry {
     fn owns_sync(&self, token: &str) -> bool {
-        is_sync_owner_type(token)
+        is_sync_owner_type(token) && !self.declares_sum(token)
             || self.sync_owner_types.contains(token)
             || (!self.sync_owner_types.is_empty()
                 && self
                     .sync_owner_types
                     .contains(&reml_mir::normalize_mir_type_label(token)))
+    }
+
+    /// Returns whether a token names a sum type declared by the program or its dependencies.
+    ///
+    /// Declarations are registered by name alone, so the type arguments are ignored.
+    fn declares_sum(&self, token: &str) -> bool {
+        self.sum_types
+            .contains(crate::type_mapping::nominal_name(token))
     }
 
     fn variant_payload_type(&self, sum_ty: Option<&str>, ctor_name: &str) -> Option<&str> {
@@ -584,7 +592,22 @@ impl CtorRegistry {
     }
 
     fn owns_language_parameter(&self, token: &str) -> bool {
-        self.owns_sync(token) || is_file_owner_type(token) || storage_loans::is_owner(token)
+        self.owns_sync(token) || self.owns_file(token) || self.owns_storage(token)
+    }
+
+    fn owns_file(&self, token: &str) -> bool {
+        is_file_owner_type(token) && !self.declares_sum(token)
+    }
+
+    /// 標準の格納型か調べる。同じ名前の自作の直和型は共有できるので含めない。
+    fn owns_storage(&self, token: &str) -> bool {
+        storage_loans::is_owner(token) && !self.declares_sum(token)
+    }
+
+    /// 標準の格納型の借用なら、書き込めるかどうかを返す。
+    fn storage_borrow_mode(&self, token: &str) -> Option<bool> {
+        let (writable, target) = storage_loans::borrow_mode(token)?;
+        (!self.declares_sum(target)).then_some(writable)
     }
 
     /// Returns the tag for a constructor.
@@ -3042,7 +3065,7 @@ impl LlvmBuilder {
         operand: &str,
         source_ty: Option<&str>,
     ) -> Vec<LlvmInstr> {
-        if source_ty.is_some_and(is_parse_result_type_token) {
+        if source_ty.is_some_and(|ty| self.is_parse_result(ty)) {
             return emit_parse_result_owner_call(operand, INTRINSIC_PARSE_RESULT_RELEASE, self);
         }
         if self.owned_parse_temporaries.remove(operand) {
@@ -3074,7 +3097,7 @@ impl LlvmBuilder {
         }
         if operand != "null" {
             if let Some(symbol) = source_ty
-                .and_then(builtin_api_routes::resolve_type_lifecycle)
+                .and_then(|ty| type_lifecycle(ty, self))
                 .filter(|lifecycle| lifecycle.is_declared_managed_pointer())
                 .and_then(|lifecycle| lifecycle.release_symbol)
             {
@@ -3463,11 +3486,14 @@ impl LlvmBuilder {
             {
                 return false;
             }
-            let is_file = binding.source_ty.as_deref().is_some_and(is_file_owner_type);
+            let is_file = binding
+                .source_ty
+                .as_deref()
+                .is_some_and(|ty| self.ctor_registry.owns_file(ty));
             let is_storage = binding
                 .source_ty
                 .as_deref()
-                .is_some_and(storage_loans::is_owner);
+                .is_some_and(|ty| self.ctor_registry.owns_storage(ty));
             if (is_file || is_storage)
                 && !self.is_wasm
                 && !return_scope
@@ -3488,6 +3514,7 @@ impl LlvmBuilder {
                 || binding
                     .source_ty
                     .as_deref()
+                    .filter(|ty| !self.ctor_registry.declares_sum(ty))
                     .and_then(builtin_api_routes::resolve_type_lifecycle)
                     .is_some_and(|lifecycle| lifecycle.is_declared_unique_pointer());
             if is_unique {
@@ -3553,8 +3580,18 @@ impl LlvmBuilder {
             || self.is_declared_sum(ty)
     }
 
+    /// 標準のパーサーか調べる。同じ名前の自作の直和型は含めない。
+    fn is_parse_parser(&self, ty: &str) -> bool {
+        is_parse_parser_type_token(ty) && !self.is_declared_sum(ty)
+    }
+
+    /// 標準の解析結果か調べる。同じ名前の自作の直和型は含めない。
+    fn is_parse_result(&self, ty: &str) -> bool {
+        is_parse_result_type_token(ty) && !self.is_declared_sum(ty)
+    }
+
     fn is_declared_sum(&self, ty: &str) -> bool {
-        self.ctor_registry.sum_types.contains(ty)
+        self.ctor_registry.declares_sum(ty)
     }
 
     fn uses_generic_refcount(&self, ty: &str) -> bool {
@@ -3763,6 +3800,11 @@ pub struct CodegenContext {
 }
 
 impl CodegenContext {
+    pub(crate) fn register_declared_sums(&mut self, sums: &[MirSumType]) {
+        self.type_mapping
+            .register_declared_sums(sums.iter().map(|sum| sum.name.clone()));
+    }
+
     pub(crate) fn register_c_structs(
         &mut self,
         declarations: &[reml_contracts::target_layout::c_struct::CStructDeclaration],
@@ -3781,7 +3823,9 @@ impl CodegenContext {
     pub(crate) fn pass_small_structs_by_value(&self, functions: &mut [MirFunction]) {
         for function in functions {
             for (ty, token) in function.params.iter_mut().zip(&function.param_type_tokens) {
-                if self.type_mapping.small_struct(token).is_some() {
+                if self.type_mapping.small_struct(token).is_some()
+                    || self.type_mapping.declares_sum(token)
+                {
                     *ty = self.type_mapping.value_type(token);
                 }
             }
@@ -3790,8 +3834,12 @@ impl CodegenContext {
                 let body = function.exprs.iter().find(|expr| expr.id == body)?;
                 Some(body.ty.as_str())
             });
-            if let Some(name) = result.and_then(|token| self.type_mapping.small_struct(token)) {
-                function.ret = Some(RemlType::Struct(name.into()));
+            let result = result.filter(|token| {
+                self.type_mapping.small_struct(token).is_some()
+                    || self.type_mapping.declares_sum(token)
+            });
+            if let Some(token) = result {
+                function.ret = Some(self.type_mapping.value_type(token));
             }
         }
     }
@@ -4286,7 +4334,7 @@ impl CodegenContext {
         if mir
             .param_type_tokens
             .iter()
-            .any(|ty| storage_loans::borrow_mode(ty).is_some())
+            .any(|ty| self.ctor_registry.storage_borrow_mode(ty).is_some())
         {
             storage_loans::lower_function(
                 mir,
@@ -5541,7 +5589,7 @@ fn build_lambda_function(
                 ptr: local_ptr.clone(),
                 value: stored_value,
             });
-            if is_file_owner_type(&param.ty) || storage_loans::is_owner(&param.ty) {
+            if ssa.ctor_registry.owns_file(&param.ty) || ssa.ctor_registry.owns_storage(&param.ty) {
                 effect_defer::register_io_owner(&local_ptr, &mut ssa, &mut instrs);
             }
             ssa.bind_local(
@@ -6229,8 +6277,7 @@ fn emit_lambda_env_tuple(
             // type retains canonical type information even if the local binding lost its auxiliary flag.
             // Storing a raw Parser in a generic RC tuple would read it back as a foreign owner and
             // cause a type tag mismatch. Select the managed wrapper using both sources of information.
-            let is_parse_parser =
-                binding.is_parse_parser || is_parse_parser_type_token(&capture.ty);
+            let is_parse_parser = binding.is_parse_parser || ssa.is_parse_parser(&capture.ty);
             let mut value =
                 emit_local_binding_value(binding, ssa, &format!("{}_capture", capture.name));
             if ssa.ctor_registry.owns_sync(&capture.ty) {
@@ -6295,7 +6342,7 @@ fn emit_lambda_env_tuple(
                 operand: format!("%{}", llvm_parameter_name(&capture.name)),
                 instrs: Vec::new(),
             };
-            if is_parse_parser_type_token(&capture.ty) && value.operand != "null" {
+            if ssa.is_parse_parser(&capture.ty) && value.operand != "null" {
                 register_parse_parser_retain_decl(ssa);
                 register_foreign_owner_decls(ssa);
                 let owner = ssa.new_tmp("parse_capture_owner");
@@ -6494,7 +6541,7 @@ fn bind_lambda_env_captures(
                 operand: address,
                 instrs: Vec::new(),
             }
-        } else if is_parse_parser_type_token(&capture.ty) {
+        } else if ssa.is_parse_parser(&capture.ty) {
             register_foreign_owner_decls(ssa);
             let payload = ssa.new_tmp("lambda_parse_capture");
             instrs.push(LlvmInstr::Call {
@@ -8478,8 +8525,8 @@ fn seed_match_target_binding_by_name(
         .and_then(|expr| {
             source_ty
                 .as_deref()
-                .map(is_parse_parser_type_token)
-                .or_else(|| Some(is_parse_parser_type_token(&expr.ty)))
+                .map(|ty| ssa.is_parse_parser(ty))
+                .or_else(|| Some(ssa.is_parse_parser(&expr.ty)))
         })
         .unwrap_or(false);
     let ptr = ssa.new_tmp(&format!("{name}_addr"));
@@ -9579,7 +9626,7 @@ fn lower_entry_expr_to_blocks(
                 ptr: ptr.clone(),
                 value: format!("%{}", llvm_parameter_name(name)),
             });
-            if is_file_owner_type(token) || storage_loans::is_owner(token) {
+            if ssa.ctor_registry.owns_file(token) || ssa.ctor_registry.owns_storage(token) {
                 effect_defer::register_io_owner(&ptr, &mut ssa, &mut owner_param_inits);
             }
             ssa.bind_local(
@@ -9806,7 +9853,7 @@ fn lower_entry_expr_to_blocks(
         && rec_cell_operand.is_some()
         && expr_map
             .get(&body)
-            .map(|expr| is_parse_parser_type_token(&expr.ty))
+            .map(|expr| ssa.is_parse_parser(&expr.ty))
             .unwrap_or(false);
     let ret_value = format!("{} {}", value.ty, value.operand);
     let block = BasicBlock {
@@ -9912,7 +9959,7 @@ fn lower_entry_expr_to_blocks_via_operand(
         && rec_cell_operand.is_some()
         && expr_map
             .get(&body)
-            .map(|expr| is_parse_parser_type_token(&expr.ty))
+            .map(|expr| ssa.is_parse_parser(&expr.ty))
             .unwrap_or(false);
     let ret_value = format!("{operand_ty} {operand}");
     blocks.push(BasicBlock {
@@ -13299,7 +13346,7 @@ fn lower_match_to_operand_blocks(
             MirExprKind::FieldAccess { target, field } => {
                 url_projection_spec(*target, field, expr_map, ssa).is_some()
                     || expr_map.get(target).is_some_and(|source| {
-                        is_parse_result_type_token(&source.ty)
+                        ssa.is_parse_result(&source.ty)
                             && matches!(source.kind, MirExprKind::Call { .. })
                     })
             }
@@ -17978,7 +18025,7 @@ fn release_borrowed_call_temporary(
         || produces_standard_enum_ctor
         || ssa.uses_generic_refcount(&expr.ty)
         || is_closure_type_token(&expr.ty);
-    let is_parse_parser = is_parse_parser_type_token(&expr.ty);
+    let is_parse_parser = ssa.is_parse_parser(&expr.ty);
     let lifecycle = type_lifecycle(&expr.ty, ssa)
         .filter(|lifecycle| lifecycle.is_declared_managed_pointer());
     if lifecycle.is_some_and(|entry| entry.is_declared_unique_pointer()) {
@@ -18264,7 +18311,7 @@ fn map_type_token_to_llvm(token: &str, ssa: &LlvmBuilder) -> Option<String> {
 }
 
 fn map_boxed_payload_type_to_llvm(token: &str, ssa: &LlvmBuilder) -> Option<String> {
-    if is_parse_result_type_token(token) {
+    if ssa.is_parse_result(token) {
         // コンテナ内の解析結果は公開レコードを指す。
         Some(ssa.pointer_type())
     } else {
@@ -18297,7 +18344,7 @@ fn map_type_token_for_layout(token: &str, mapping: &TypeMappingContext) -> Optio
     if is_parse_parser_type_token(trimmed) || is_parse_run_config_type_token(trimmed) {
         return Some(pointer_type());
     }
-    if is_parse_result_type_token(trimmed) {
+    if is_parse_result_type_token(trimmed) && !mapping.declares_sum(trimmed) {
         let pointer = pointer_type();
         return Some(format!("{{{pointer}, {pointer}}}"));
     }
@@ -20357,7 +20404,7 @@ fn projection_owns_type(ty: &str, target_ty: &str, ssa: &LlvmBuilder) -> bool {
         || (ssa.ctor_registry.owns_sync(target_ty)
             && (ssa.uses_generic_refcount(ty)
                 || is_closure_type_token(ty)
-                || is_parse_parser_type_token(ty)
+                || ssa.is_parse_parser(ty)
                 || type_lifecycle(ty, ssa).is_some_and(|lifecycle| {
                     lifecycle.is_declared_managed_pointer() && lifecycle.retain_symbol.is_some()
                 })))
@@ -20424,7 +20471,7 @@ fn emit_managed_value_retain(
     if operand == "null" {
         return Vec::new();
     }
-    if source_ty.is_some_and(is_parse_parser_type_token) {
+    if source_ty.is_some_and(|ty| ssa.is_parse_parser(ty)) {
         register_parse_parser_retain_decl(ssa);
         return vec![LlvmInstr::Call {
             result: None,
@@ -20433,7 +20480,7 @@ fn emit_managed_value_retain(
             args: vec![(ssa.pointer_type(), operand.to_string())],
         }];
     }
-    if source_ty.is_some_and(is_parse_result_type_token) && llvm_ty == parse_result_llvm_type(ssa) {
+    if source_ty.is_some_and(|ty| ssa.is_parse_result(ty)) && llvm_ty == parse_result_llvm_type(ssa) {
         return emit_parse_result_owner_call(operand, INTRINSIC_PARSE_RESULT_RETAIN, ssa);
     }
     if llvm_ty == ssa.pointer_type()
@@ -20452,7 +20499,7 @@ fn emit_managed_value_retain(
         }];
     }
     let Some(symbol) = source_ty
-        .and_then(builtin_api_routes::resolve_type_lifecycle)
+        .and_then(|ty| type_lifecycle(ty, ssa))
         .filter(|lifecycle| lifecycle.is_declared_managed_pointer())
         .and_then(|lifecycle| lifecycle.retain_symbol)
     else {
@@ -20511,9 +20558,9 @@ fn prepare_binding_ownership(
         return false;
     }
     let is_unique = value_reml_ty
-        .is_some_and(|ty| ssa.ctor_registry.owns_sync(ty) || storage_loans::is_owner(ty))
+        .is_some_and(|ty| ssa.ctor_registry.owns_sync(ty) || ssa.ctor_registry.owns_storage(ty))
         || value_reml_ty
-            .and_then(builtin_api_routes::resolve_type_lifecycle)
+            .and_then(|ty| type_lifecycle(ty, ssa))
             .is_some_and(|lifecycle| lifecycle.is_declared_unique_pointer());
     if is_unique {
         if let Some(name) = direct_local_name(expr_id, expr_map) {
@@ -20534,7 +20581,7 @@ fn move_sync_component(
 ) -> bool {
     let ty = expr_map.get(&id).map(|expr| expr.ty.as_str());
     value.ty == ssa.pointer_type()
-        && ty.is_some_and(|ty| ssa.ctor_registry.owns_sync(ty) || storage_loans::is_owner(ty))
+        && ty.is_some_and(|ty| ssa.ctor_registry.owns_sync(ty) || ssa.ctor_registry.owns_storage(ty))
         && !prepare_binding_ownership(id, ty, expr_map, ssa, &mut value.instrs)
 }
 
@@ -20611,7 +20658,7 @@ fn emit_current_scope_managed_releases(
             if binding
                 .source_ty
                 .as_deref()
-                .map(is_parse_result_type_token)
+                .map(|ty| ssa.is_parse_result(ty))
                 .unwrap_or(false)
                 && binding.ty == parse_result_llvm_type(ssa)
             {
@@ -20643,7 +20690,7 @@ fn emit_current_scope_managed_releases(
             let lifecycle = binding
                 .source_ty
                 .as_deref()
-                .and_then(builtin_api_routes::resolve_type_lifecycle)
+                .and_then(|ty| type_lifecycle(ty, ssa))
                 .filter(|lifecycle| lifecycle.is_declared_managed_pointer())?;
             Some((name.clone(), binding.clone(), Some(lifecycle), false))
         })
@@ -20680,7 +20727,7 @@ fn emit_current_scope_managed_releases(
         let is_parse_result = binding
             .source_ty
             .as_deref()
-            .map(is_parse_result_type_token)
+            .map(|ty| ssa.is_parse_result(ty))
             .unwrap_or(false)
             && binding.ty == parse_result_llvm_type(ssa);
         if is_parse_result {
@@ -21027,7 +21074,7 @@ fn binding_has_own_value(name: &str, ssa: &LlvmBuilder) -> bool {
 
 /// Returns the function that adds an owner to a value held as a pointer.
 fn managed_retain_callee(ty: &str, ssa: &LlvmBuilder) -> Option<String> {
-    if is_parse_parser_type_token(ty) {
+    if ssa.is_parse_parser(ty) {
         return Some(INTRINSIC_PARSE_PARSER_RETAIN.into());
     }
     if is_closure_type_token(ty) || ssa.uses_generic_refcount(ty) {
@@ -21117,9 +21164,10 @@ fn collect_slice_rest_names(pattern: &MirPattern, names: &mut Vec<String>) {
     }
 }
 
-/// 標準の型の解放方法。標準の型と同じ名前の小さい `struct` には、解放するものがない。
+/// 標準の型の解放方法。標準の型と同じ名前でも、小さい `struct` には解放するものがなく、
+/// 利用者が宣言した直和型は共有の参照カウントで管理する。
 fn type_lifecycle(ty: &str, ssa: &LlvmBuilder) -> Option<builtin_api_routes::TypeLifecycleAbi> {
-    if ssa.is_small_struct(ty) {
+    if ssa.is_small_struct(ty) || ssa.is_declared_sum(ty) {
         return None;
     }
     builtin_api_routes::resolve_type_lifecycle(ty)
@@ -21127,7 +21175,7 @@ fn type_lifecycle(ty: &str, ssa: &LlvmBuilder) -> Option<builtin_api_routes::Typ
 
 fn is_unique_binding_type(ty: &str, ssa: &LlvmBuilder) -> bool {
     ssa.ctor_registry.owns_sync(ty)
-        || storage_loans::is_owner(ty)
+        || ssa.ctor_registry.owns_storage(ty)
         || type_lifecycle(ty, ssa).is_some_and(|lifecycle| lifecycle.is_declared_unique_pointer())
 }
 
@@ -21376,10 +21424,10 @@ fn bind_single_pattern_name(
     ssa: &mut LlvmBuilder,
 ) -> Vec<LlvmInstr> {
     let is_parse_parser = value_reml_ty
-        .map(is_parse_parser_type_token)
+        .map(|ty| ssa.is_parse_parser(ty))
         .unwrap_or(false);
     let is_parse_result = value_reml_ty
-        .map(is_parse_result_type_token)
+        .map(|ty| ssa.is_parse_result(ty))
         .unwrap_or(false);
     let is_closure = value_reml_ty.map(is_closure_type_token).unwrap_or(false);
     let is_reml_rc_aggregate = value_reml_ty
@@ -21452,7 +21500,7 @@ fn bind_single_pattern_name(
         || is_reml_rc_aggregate;
     if retain_managed_value && operand != "null" && !has_special_retain {
         if let Some(lifecycle) = value_reml_ty
-            .and_then(builtin_api_routes::resolve_type_lifecycle)
+            .and_then(|ty| type_lifecycle(ty, ssa))
             .filter(|lifecycle| lifecycle.is_declared_managed_pointer())
         {
             if let Some(symbol) = lifecycle.retain_symbol {
@@ -21468,9 +21516,9 @@ fn bind_single_pattern_name(
         }
     }
     if value_reml_ty.is_some_and(|ty| {
-        is_file_owner_type(ty)
+        ssa.ctor_registry.owns_file(ty)
             || is_io_handle_type(ty)
-            || storage_loans::is_owner(ty)
+            || ssa.ctor_registry.owns_storage(ty)
             || matches!(ty, "Reader" | "std.io.Reader")
     }) && llvm_ty == ssa.pointer_type()
     {
@@ -21659,7 +21707,7 @@ fn assign_target_operand(
                 && binding
                     .source_ty
                     .as_deref()
-                    .is_some_and(storage_loans::is_owner)
+                    .is_some_and(|ty| ssa.ctor_registry.owns_storage(ty))
                 && ssa.return_scopes.iter().any(|scope| {
                     scope
                         .io_owner_defers
@@ -22450,9 +22498,7 @@ fn emit_value_expr(
     }
     let produces_owned_parse_temporary = expr_map
         .get(&expr_id)
-        .map(|expr| {
-            is_parse_parser_type_token(&expr.ty) && matches!(expr.kind, MirExprKind::Call { .. })
-        })
+        .map(|expr| ssa.is_parse_parser(&expr.ty) && matches!(expr.kind, MirExprKind::Call { .. }))
         .unwrap_or(false);
     let produces_owned_closure_temporary = expr_map
         .get(&expr_id)
@@ -23326,12 +23372,35 @@ fn needs_named_field_lookup(ty: &str) -> bool {
 fn reordered_standard_records() -> &'static HashSet<Vec<String>> {
     static RECORDS: std::sync::OnceLock<HashSet<Vec<String>>> = std::sync::OnceLock::new();
     RECORDS.get_or_init(|| {
+        use reml_contracts::stdlib::v3::{
+            profile_audio_catalog_contract, profile_gpu_catalog_contract,
+            profile_gui_catalog_contract, profile_media_catalog_contract, SurfaceDeclaration,
+            TypeDeclarationKind,
+        };
+
+        // `MediaFormat` のように提供元と利用者の両方が作るレコードは、配置の一覧にない。
+        let profiles = [
+            profile_audio_catalog_contract(),
+            profile_gpu_catalog_contract(),
+            profile_gui_catalog_contract(),
+            profile_media_catalog_contract(),
+        ]
+        .into_iter()
+        .flat_map(|contract| contract.surfaces)
+        .filter_map(|surface| match surface.declaration {
+            SurfaceDeclaration::Type(declaration) => match declaration.declaration {
+                TypeDeclarationKind::Record { fields } => {
+                    Some(fields.into_iter().map(|field| field.name).collect())
+                }
+                _ => None,
+            },
+            _ => None,
+        });
         collect_record_layouts(&[])
-            .into_iter()
-            .filter(|(name, fields)| {
-                !fields.is_sorted() || reml_contracts::stdlib::v3::named_lookup_record(name)
-            })
-            .map(|(_, mut fields)| {
+            .into_values()
+            .filter(|fields| !fields.is_sorted())
+            .chain(profiles)
+            .map(|mut fields: Vec<String>| {
                 fields.sort_unstable();
                 fields
             })
@@ -25775,7 +25844,7 @@ fn emit_tuple_literal_value_from_elements(
             }
             if element_tys
                 .get(index)
-                .map(|ty| is_parse_parser_type_token(ty))
+                .map(|ty| ssa.is_parse_parser(ty))
                 .unwrap_or(false)
                 && value.operand != "null"
             {
@@ -25878,7 +25947,7 @@ fn emit_typed_tuple(
                 ssa,
             ));
         }
-        if source_ty.is_some_and(is_parse_parser_type_token) && value.operand != "null" {
+        if source_ty.is_some_and(|ty| ssa.is_parse_parser(ty)) && value.operand != "null" {
             value = wrap_parse_element(value, ssa);
             cleanup.push(release_inline_arc(value.operand.clone(), ssa));
         } else if !moved_sync
@@ -25936,7 +26005,7 @@ fn emit_typed_array(
                 ssa,
             ));
         }
-        if source_ty.is_some_and(is_parse_parser_type_token) && value.operand != "null" {
+        if source_ty.is_some_and(|ty| ssa.is_parse_parser(ty)) && value.operand != "null" {
             value = wrap_parse_element(value, ssa);
             cleanup.push(release_inline_arc(value.operand.clone(), ssa));
         }
@@ -26146,7 +26215,7 @@ fn emit_typed_record(
                 cleanup.extend(release);
             }
         }
-        if source_ty.is_some_and(is_parse_parser_type_token) && value.operand != "null" {
+        if source_ty.is_some_and(|ty| ssa.is_parse_parser(ty)) && value.operand != "null" {
             value = wrap_parse_element(value, ssa);
             temporary_fields.push(value.operand.clone());
         }
@@ -30382,7 +30451,9 @@ fn bind_pattern_value_with_source(
         value: value_operand,
     });
     if unique_binding
-        && source_reml_ty.is_some_and(|ty| is_file_owner_type(ty) || storage_loans::is_owner(ty))
+        && source_reml_ty.is_some_and(|ty| {
+            ssa.ctor_registry.owns_file(ty) || ssa.ctor_registry.owns_storage(ty)
+        })
         && binding_ty == ssa.pointer_type()
     {
         effect_defer::register_io_owner(&ptr, ssa, &mut instrs);
@@ -31029,7 +31100,7 @@ fn infer_expr_source_type(
     let expr = expr_map.get(&expr_id)?;
     match &expr.kind {
         MirExprKind::Lambda { .. } if is_closure_type_token(&expr.ty) => Some(expr.ty.clone()),
-        MirExprKind::Identifier { .. } if storage_loans::borrow_mode(&expr.ty).is_some() => {
+        MirExprKind::Identifier { .. } if ssa.ctor_registry.storage_borrow_mode(&expr.ty).is_some() => {
             // 引数の評価順を保つために置く一時束縛にも借用型を伝える。
             Some(expr.ty.clone())
         }

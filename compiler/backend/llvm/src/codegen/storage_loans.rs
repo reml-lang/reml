@@ -14,12 +14,13 @@ pub(super) fn is_owner(token: &str) -> bool {
     })
 }
 
-pub(super) fn borrow_mode(token: &str) -> Option<bool> {
-    if let Some(ty) = token.strip_prefix("&write ") {
-        is_owner(ty).then_some(true)
-    } else {
-        is_owner(token.strip_prefix('&')?).then_some(false)
-    }
+/// 借用に書き込めるかどうかと、借用先の型を返す。
+pub(super) fn borrow_mode(token: &str) -> Option<(bool, &str)> {
+    let (writable, target) = match token.strip_prefix("&write ") {
+        Some(target) => (true, target),
+        None => (false, token.strip_prefix('&')?),
+    };
+    is_owner(target).then_some((writable, target))
 }
 
 pub(super) fn is_projection(expr: &MirExpr) -> bool {
@@ -130,7 +131,7 @@ pub(super) fn lower_function(mir: &MirFunction, llvm: &mut LlvmFunction, ssa: &m
         .zip(&mir.param_type_tokens)
         .enumerate()
     {
-        if let Some(writable) = borrow_mode(ty) {
+        if let Some(writable) = ssa.ctor_registry.storage_borrow_mode(ty) {
             let name = parameter
                 .split_once(' ')
                 .expect("LLVM 借用引数の型と名前")
@@ -159,7 +160,9 @@ pub(super) fn lower_lambda(
     ssa: &mut LlvmBuilder,
 ) {
     if ssa.triple != Triple::AppleDarwinArm64
-        || !params.iter().any(|param| borrow_mode(&param.ty).is_some())
+        || !params
+            .iter()
+            .any(|param| ssa.ctor_registry.storage_borrow_mode(&param.ty).is_some())
     {
         return;
     }
@@ -173,7 +176,7 @@ pub(super) fn lower_lambda(
     let mut loans = Vec::new();
     for (index, parameter) in params.iter().enumerate() {
         let input = load_argument("%__reml_storage_input_argv", index, "ptr", &mut prefix, ssa);
-        let value = if let Some(writable) = borrow_mode(&parameter.ty) {
+        let value = if let Some(writable) = ssa.ctor_registry.storage_borrow_mode(&parameter.ty) {
             let output = ssa.new_tmp("storage_lambda_loan");
             loans.push(EntryLoan {
                 input,

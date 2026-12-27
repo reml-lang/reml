@@ -1808,3 +1808,42 @@ fn function_wrappers_recover_fixed_width_scalars_from_boxed_carriers() {
     assert!(wrapper_ir.contains("fptrunc double"));
     assert!(wrapper_ir.contains("to float"));
 }
+
+/// 直和型の宣言は名前だけで登録されるので、型引数の有無で所有の扱いを変えない。
+#[test]
+fn declared_sums_use_the_shared_refcount_with_type_arguments() {
+    let (_codegen, mut builder) = test_builder();
+    assert!(!builder.uses_generic_refcount("Box<Str>"));
+    assert!(super::super::is_unique_binding_type("Box<Str>", &builder));
+    let sums = ["Crate", "Box"].map(|name| reml_mir::MirSumType {
+        name: name.into(),
+        type_parameters: vec!["'t0".into()],
+        variants: Vec::new(),
+    });
+    builder.ctor_registry =
+        std::rc::Rc::new(super::super::collect_declared_ctor_registry(&[], &sums));
+    for ty in ["Crate", "Crate<i64>", "Crate<Crate<Str>>", "Box<Str>"] {
+        assert!(builder.uses_generic_refcount(ty), "{ty}");
+        assert!(!super::super::is_unique_binding_type(ty, &builder), "{ty}");
+    }
+    for name in ["Parser", "Buffer", "Permit", "File"] {
+        std::rc::Rc::make_mut(&mut builder.ctor_registry)
+            .sum_types
+            .insert(name.into());
+    }
+    for ty in ["Parser<Str>", "Buffer<Str>", "Permit<i64>", "File"] {
+        assert!(!builder.is_parse_parser(ty), "{ty}");
+        assert!(!builder.ctor_registry.owns_language_parameter(ty), "{ty}");
+        assert!(builder.uses_generic_refcount(ty), "{ty}");
+    }
+    let registry = &builder.ctor_registry;
+    assert_eq!(registry.storage_borrow_mode("&write Buffer<Str>"), None);
+    assert_eq!(
+        registry.storage_borrow_mode("&write Queue<Str>"),
+        Some(true)
+    );
+    assert!(registry.owns_storage("Table<Str, i64>"));
+    for ty in ["&Crate<i64>", "&write Crate<i64>", "Other<Crate<i64>>"] {
+        assert!(!builder.is_declared_sum(ty), "{ty}");
+    }
+}

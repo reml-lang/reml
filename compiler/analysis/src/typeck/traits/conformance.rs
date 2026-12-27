@@ -1,6 +1,8 @@
 //! Validates an impl declaration against its trait contract before solving.
 
+use std::collections::hash_map::DefaultHasher;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::hash::{Hash, Hasher};
 
 use crate::parser::ast::{
     DeclKind, EffectAnnotation, Function, FunctionSignature, ImplItem, Module, TraitDecl,
@@ -8,8 +10,9 @@ use crate::parser::ast::{
 };
 use crate::span::Span;
 use crate::typeck::driver::trait_defaults::{constants_in_defaults, unresolvable_self_defaults};
-use crate::typeck::driver::{normalize_effect_tag_name, source_modules::embedded};
-use crate::typeck::trait_artifact::rewrite_declaration_array_lengths;
+use crate::typeck::driver::source_modules::{embedded, traits::display_bound_name};
+use crate::typeck::driver::normalize_effect_tag_name;
+use crate::typeck::trait_artifact::{predicate_bounds_mut, rewrite_declaration_array_lengths};
 
 use super::model::{ImplIdentity, StructuredTraitRef, TraitIdentity, TraitObligationKey};
 
@@ -201,6 +204,7 @@ pub(crate) fn validate_module_with_imported(
     imported_traits: &[TraitDecl],
     mut resolve_array_length: impl FnMut(&mut crate::parser::ast::TypeArrayLength),
     standard_type: impl Fn(&str) -> Option<String>,
+    trait_identity: impl Fn(&str) -> Option<String>,
 ) -> (Vec<ImplIdentity>, Vec<ConformanceIssue>) {
     let module_path = module
         .header
@@ -319,10 +323,15 @@ pub(crate) fn validate_module_with_imported(
             definition_span: impl_decl.span,
             requirements: Vec::new(),
         });
-        validate_impl_items(trait_decl, impl_decl, &mut issues);
+        validate_impl_items(trait_decl, impl_decl, &trait_identity, &mut issues);
     }
     (identities, issues)
 }
+
+/// 標準の関数が契約で要求する、宣言のない制約。これらの関数を呼ぶ汎用関数も `where` に書く。
+const STANDARD_CONSTRAINTS: [&str; 7] = [
+    "Debug", "Eq", "Floating", "Integer", "Numeric", "Ord", "Show",
+];
 
 /// Reports the traits named in `where` clauses that no visible declaration defines.
 ///
@@ -376,7 +385,10 @@ pub(crate) fn unknown_bounds(
             WherePredicate::Trait { .. } => None,
         })
         .flatten()
-        .filter(|bound| !known(&bound.name.name))
+        .filter(|bound| {
+            let name = bound.name.name.as_str();
+            !STANDARD_CONSTRAINTS.contains(&name) && !known(name)
+        })
         .filter(|bound| reported.insert((bound.span.start, bound.name.name.clone())))
         .map(|bound| ConformanceIssue {
             kind: ConformanceIssueKind::UnknownTrait,
@@ -482,6 +494,7 @@ fn validate_supertrait_graph(
 fn validate_impl_items(
     trait_decl: &TraitDecl,
     impl_decl: &crate::parser::ast::ImplDecl,
+    trait_identity: &dyn Fn(&str) -> Option<String>,
     issues: &mut Vec<ConformanceIssue>,
 ) {
     let trait_name = trait_decl.name.name.clone();
@@ -661,6 +674,7 @@ fn validate_impl_items(
             own_projections
                 .as_ref()
                 .map_or(&[], |projections| projections),
+            trait_identity,
         ) {
             issues.push(ConformanceIssue {
                 kind: ConformanceIssueKind::SignatureMismatch { expected, actual },
@@ -777,6 +791,7 @@ fn signature_mismatch(
     base_trait_substitution: &HashMap<String, String>,
     base_impl_substitution: &HashMap<String, String>,
     own_projections: &[String],
+    trait_identity: &dyn Fn(&str) -> Option<String>,
 ) -> Option<(String, String)> {
     let mut trait_substitution = base_trait_substitution.clone();
     for (index, generic) in expected.generics.iter().enumerate() {
@@ -807,8 +822,10 @@ fn signature_mismatch(
     let actual_return = annotation(actual.ret_type(), &actual_substitution);
     let expected_effect = normalize_effect(expected.effect.as_ref());
     let actual_effect = normalize_effect(actual.effect());
-    let expected_where = normalize_where_clause(&expected.where_clause, &trait_substitution);
-    let actual_where = normalize_where_clause(actual.where_clause(), &actual_substitution);
+    let expected_where =
+        normalize_where_clause(&expected.where_clause, &trait_substitution, trait_identity);
+    let actual_where =
+        normalize_where_clause(actual.where_clause(), &actual_substitution, trait_identity);
     let mismatch = expected.generics.len() != actual.generics_len()
         || expected_params != actual_params
         || expected_return != actual_return
@@ -817,7 +834,13 @@ fn signature_mismatch(
         || expected_where != actual_where
         || expected.is_async != actual.is_async()
         || expected.is_unsafe != actual.is_unsafe();
-    mismatch.then(|| (expected.render(), actual.render()))
+    mismatch.then(|| {
+        let mut expected = expected.clone();
+        for bound in predicate_bounds_mut(&mut expected.where_clause) {
+            bound.name.name = display_bound_name(&bound.name.name).to_owned();
+        }
+        (expected.render(), actual.render())
+    })
 }
 
 fn normalize_effect(effect: Option<&EffectAnnotation>) -> Vec<String> {
@@ -834,7 +857,17 @@ fn normalize_effect(effect: Option<&EffectAnnotation>) -> Vec<String> {
 fn normalize_where_clause(
     predicates: &[WherePredicate],
     substitution: &HashMap<String, String>,
+    trait_identity: &dyn Fn(&str) -> Option<String>,
 ) -> Vec<String> {
+    // 同じトレイトを、宣言と実装が別の名前で書くことがある。
+    let mut predicates = predicates.to_vec();
+    for bound in predicate_bounds_mut(&mut predicates) {
+        if let Some(identity) = trait_identity(&bound.name.name) {
+            let mut hasher = DefaultHasher::new();
+            identity.hash(&mut hasher);
+            bound.name.name = format!("$B{:x}", hasher.finish());
+        }
+    }
     let mut normalized = predicates
         .iter()
         .map(|predicate| normalize_rendered_type(&predicate.render(), substitution))

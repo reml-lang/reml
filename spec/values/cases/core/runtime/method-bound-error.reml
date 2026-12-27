@@ -1,0 +1,7 @@
+// メソッド自身の `where` を満たさない引数は、呼び出しで拒否する。
+trait Named { fn name(self) -> int }
+trait Holder { fn hold<V>(self, other: V) -> int where V: Named }
+struct A { v: int }
+impl Holder for A { fn hold<V>(self, other: V) -> int where V: Named = other.name() }
+
+fn main() -> int = A { v: 1 }.hold(true)

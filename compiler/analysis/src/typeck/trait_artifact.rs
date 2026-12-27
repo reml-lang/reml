@@ -668,6 +668,16 @@ pub(crate) fn imported_trait_declarations_from_exports(
                     exported.identity.canonical_id()
                 ))
             })?;
+        for item in &mut declaration.items {
+            let TraitItemKind::Function { signature, .. } = &mut item.kind else {
+                continue;
+            };
+            for bound in predicate_bounds_mut(&mut signature.where_clause) {
+                if let Some(identity) = exported.trait_bindings.get(&bound.name.name) {
+                    bound.name.name = imported_bound_name(identity);
+                }
+            }
+        }
         declaration.items.extend(structured_items);
         let declared = declaration.clone();
         for item in &mut declaration.items {
@@ -2157,8 +2167,25 @@ fn export_trait_modules(
                             },
                         )
                         .collect::<Result<Vec<_>, _>>()?;
+                    let mut declared = trait_decl.clone();
+                    let trait_bindings = declared
+                        .items
+                        .iter_mut()
+                        .filter_map(|item| match &mut item.kind {
+                            TraitItemKind::Function { signature, .. } => {
+                                Some(predicate_bounds_mut(&mut signature.where_clause))
+                            }
+                            _ => None,
+                        })
+                        .flatten()
+                        .filter_map(|bound| {
+                            let name = &bound.name.name;
+                            Some((name.clone(), identities.get(name)?.clone()))
+                        })
+                        .collect();
                     traits.push(TraitExport {
                         identity,
+                        trait_bindings,
                         type_syntax: TypeSyntaxVersion::Grouped,
                         visibility: match decl.visibility {
                             Visibility::Public => "public",
@@ -2815,6 +2842,51 @@ pub(in crate::typeck) fn rewrite_trait_array_lengths(
             }
         }
     }
+}
+
+/// トレイトの宣言が制約に書いたトレイトを順に渡す。
+pub(in crate::typeck) fn trait_bounds_mut(
+    declaration: &mut TraitDecl,
+) -> impl Iterator<Item = &mut TraitRef> {
+    let TraitDecl {
+        where_clause,
+        items,
+        ..
+    } = declaration;
+    predicate_bounds_mut(where_clause).chain(items.iter_mut().flat_map(|item| {
+        let (predicates, bounds) = match &mut item.kind {
+            TraitItemKind::Function { signature, .. } => {
+                (signature.where_clause.as_mut_slice(), Default::default())
+            }
+            TraitItemKind::AssociatedType { bounds, .. } => {
+                (Default::default(), bounds.as_mut_slice())
+            }
+            TraitItemKind::AssociatedConst { .. } => Default::default(),
+        };
+        predicate_bounds_mut(predicates).chain(bounds)
+    }))
+}
+
+pub(in crate::typeck) fn predicate_bounds_mut(
+    predicates: &mut [WherePredicate],
+) -> impl Iterator<Item = &mut TraitRef> {
+    predicates.iter_mut().flat_map(|predicate| match predicate {
+        WherePredicate::TypeBound { bounds, .. } => bounds.as_mut_slice(),
+        WherePredicate::Trait { trait_ref } => std::slice::from_mut(trait_ref),
+    })
+}
+
+/// 利用側の名前に左右されない、別のパッケージのトレイトの名前。
+/// 標準のトレイトは、どのパッケージでも同じ名前で引ける。
+fn imported_bound_name(identity: &TraitIdentity) -> String {
+    if identity.definition_package == PackageIdentity::language() {
+        return identity.declaration_name.clone();
+    }
+    package_trait_symbol(
+        &identity.definition_package,
+        &identity.module_path,
+        &identity.declaration_name,
+    )
 }
 
 fn normalize_bounds(predicates: &mut [WherePredicate], normalize: &mut impl FnMut(&mut TypeAnnot)) {
@@ -3782,7 +3854,7 @@ pub(crate) fn package_code_symbol(package: &PackageIdentity, local_symbol: &str)
     package_symbol(&package.canonical_id(), local_symbol)
 }
 
-fn package_symbol(package_id: &str, local_symbol: &str) -> String {
+pub(in crate::typeck) fn package_symbol(package_id: &str, local_symbol: &str) -> String {
     let digest = format!("{:x}", Sha256::digest(package_id.as_bytes()));
     format!("pkg__{}__{local_symbol}", &digest[..16])
 }

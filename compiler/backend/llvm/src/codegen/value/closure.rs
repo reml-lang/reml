@@ -1,6 +1,6 @@
 //! Builds closures and recursive bindings, borrowing the same SSA values for captures and recursion state.
 use super::super::{
-    emit_lambda_env_tuple, emit_value_expr, is_parse_parser_type_token, lambda_stub_symbol,
+    emit_lambda_env_tuple, emit_value_expr, lambda_stub_symbol,
     owned_args_closure_constructor, register_closure_new_decl, register_refcount_decls,
     wrap_rec_cell_parser_with_rule, EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId,
     MirLambdaCapture, MirLambdaParam, INTRINSIC_CLOSURE_NEW, INTRINSIC_DEC_REF,
@@ -110,7 +110,7 @@ pub(in crate::codegen) fn rec(
 fn try_rec_parser(ident: &Option<String>, ty: &str, ssa: &mut LlvmBuilder) -> Option<EmittedValue> {
     if let Some(name) = ident.as_deref() {
         if let Some(binding) = ssa.rec_binding_name().map(|binding| binding.to_string()) {
-            if binding == name && is_parse_parser_type_token(ty) {
+            if binding == name && ssa.is_parse_parser(ty) {
                 let (cell_operand, mut instrs) = ssa.ensure_rec_cell();
                 let decl = format!(
                     "declare {} {}({})",

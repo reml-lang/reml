@@ -111,6 +111,36 @@ fn default_bodies_use_private_names_of_their_module() {
     }
 }
 
+/// メソッド自身の制約は、宣言したモジュールの名前で解決し、辞書で渡す。
+#[test]
+fn bounds_of_trait_methods_cross_project_modules() {
+    let repository = repository_root();
+    for engine in ["mir", "aot"] {
+        let result = run_project(&repository, "method_bounds", engine);
+        assert_eq!(result.status.code(), Some(0), "{engine}: {result:?}");
+        assert_eq!(
+            String::from_utf8_lossy(&result.stdout),
+            "1003 1007 1996 256\n7 -24 -712 519\n2036 3952 732 1672\n-21 44 853 -8 11\n",
+            "{engine}"
+        );
+    }
+}
+
+/// 型引数ごとの辞書と、辞書で選んだ値へ続けて使う辞書が、別々の小さい `struct` を指す。
+#[test]
+fn method_bounds_select_implementations_on_aot() {
+    let output = Command::new(env!("CARGO_BIN_EXE_reml"))
+        .args(["run", "--engine", "aot"])
+        .arg(repository_root().join("spec/values/cases/core/runtime/method-bound-ok.reml"))
+        .output()
+        .expect("AOT を起動する");
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "24 84 49 189\n420 2104 421 7 50\n"
+    );
+}
+
 /// `Vec3` をフィールドに持つ型を、モジュールをまたいで使う。
 #[test]
 fn linear_types_cross_project_modules_on_mir_and_aot() {
@@ -631,6 +661,20 @@ fn copy_aggregates_stay_independent_on_mir_and_aot() {
         ),
         ("destructured_ownership.reml", "571 0\n"),
         (
+            "generic_sum_ownership.reml",
+            concat!(
+                "7 b5 a5c5b5b5 01230123x b5a5b5ma5 w7v7w5v5 a5l5z5z5ra5a5 a5b5a5b5a5u true\n",
+                "4 b2 a2a2b2t 01230123x b2a2b2ma2 e2e2 a2l2z2z2ra2a2 a2b2a2b2a2u true\n",
+                "0\n",
+            ),
+        ),
+        (
+            "standard_name_sums.reml",
+            "p5p5p5p6p8 c5c7c5c7c9 6 r5r5r6i5i5h5h5 0\n",
+        ),
+        ("standard_name_modules", "i1i1 b2b2 r3r3 p4p4 i1i1r3 b2b2b2b2\n"),
+        ("imported_record_fields", "i1 3 i78 i45 i67\n"),
+        (
             "destructured_closures.reml",
             include_str!("fixtures/reliability/modules/destructured_closures.stdout"),
         ),
@@ -681,16 +725,33 @@ fn capability_functions_link_with_standard_modules_on_mir_and_aot() {
     }
 }
 
-/// 分解した値が残ると、繰り返しの回数に比例して常駐メモリが増える。
 #[cfg(target_os = "macos")]
 #[test]
 fn destructured_values_are_released_on_aot() {
+    assert_resident_memory_is_bounded("destructured_ownership");
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn generic_sum_values_are_released_on_aot() {
+    assert_resident_memory_is_bounded("generic_sum_ownership");
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn sums_named_like_standard_owners_are_released_on_aot() {
+    assert_resident_memory_is_bounded("standard_name_sums");
+}
+
+/// 値が残ると、繰り返しの回数に比例して常駐メモリが増える。
+#[cfg(target_os = "macos")]
+fn assert_resident_memory_is_bounded(name: &str) {
     let fixtures = repository_root().join("tools/reml/tests/fixtures/reliability/modules");
-    let source = std::fs::read_to_string(fixtures.join("destructured_ownership.reml")).unwrap();
+    let source = std::fs::read_to_string(fixtures.join(format!("{name}.reml"))).unwrap();
     assert_eq!(source.matches("0..200 ").count(), 1);
-    let work = std::env::temp_dir().join(format!("reml-destructured-{}", std::process::id()));
+    let work = std::env::temp_dir().join(format!("reml-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&work).unwrap();
-    let app = work.join("destructured_ownership.reml");
+    let app = work.join(format!("{name}.reml"));
     std::fs::write(&app, source.replace("0..200 ", "0..50000 ")).unwrap();
     let built = Command::new(env!("CARGO_BIN_EXE_reml"))
         .args(["build", "--engine", "aot"])
@@ -701,7 +762,7 @@ fn destructured_values_are_released_on_aot() {
     assert!(built.status.success(), "{built:?}");
     let result = Command::new("/usr/bin/time")
         .arg("-l")
-        .arg(work.join("build/reml/destructured_ownership/native/program"))
+        .arg(work.join(format!("build/reml/{name}/native/program")))
         .output()
         .unwrap();
     let stderr = String::from_utf8_lossy(&result.stderr).into_owned();
