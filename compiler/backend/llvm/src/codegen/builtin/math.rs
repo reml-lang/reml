@@ -30,7 +30,8 @@ fn portable_math_numeric_kind(type_token: &str) -> Option<i32> {
 
 fn conversion_integer(token: &str, ssa: &LlvmBuilder) -> Option<FixedIntegerType> {
     FixedIntegerType::from_type_token(token).or_else(|| {
-        ssa.type_mapping.c_integer(CIntegerType::from_mir_token(token)?)
+        ssa.type_mapping
+            .c_integer(CIntegerType::from_mir_token(token)?)
     })
 }
 
@@ -167,7 +168,9 @@ pub(in crate::codegen) fn emit(
                 "bit count result",
             ))
         }
-        BuiltinCallKind::MathModularMul | BuiltinCallKind::MathModularPow | BuiltinCallKind::MathDivCeil => {
+        BuiltinCallKind::MathModularMul
+        | BuiltinCallKind::MathModularPow
+        | BuiltinCallKind::MathDivCeil => {
             let (symbol, arity) = match kind {
                 BuiltinCallKind::MathModularMul => ("reml_std_math_modular_mul_u64_v1", 3),
                 BuiltinCallKind::MathModularPow => ("reml_std_math_modular_pow_u64_v1", 3),
@@ -215,7 +218,13 @@ pub(in crate::codegen) fn emit(
             );
             if kind == BuiltinCallKind::MathIsSet {
                 // 検査付き右シフトの結果から最下位ビットを取り出す。
-                Some(coerce_numeric_scalar(shifted, "i1", true, ssa, "is_set result"))
+                Some(coerce_numeric_scalar(
+                    shifted,
+                    "i1",
+                    true,
+                    ssa,
+                    "is_set result",
+                ))
             } else {
                 Some(shifted)
             }
@@ -267,14 +276,8 @@ fn abs_or_cos(
     }
     let value = emit_value_expr(args[0], expr_map, ssa);
     let (symbol, prefix, ret_ty) = abs_or_cos_abi(kind, source_kind)?;
-    let result = emit_portable_math_runtime_call(
-        symbol,
-        prefix,
-        vec![value],
-        Vec::new(),
-        ret_ty,
-        ssa,
-    );
+    let result =
+        emit_portable_math_runtime_call(symbol, prefix, vec![value], Vec::new(), ret_ty, ssa);
     if kind == BuiltinCallKind::MathAbs && source_kind == Some(0) && ssa.record_panic_checkpoint {
         ssa.panic_checkpoint = Some(result.instrs.len());
     }
@@ -493,6 +496,22 @@ fn binary(
         return None;
     }
     let (operation, suffix, ret_ty) = binary_abi(kind, source_kind)?;
+    if matches!(
+        kind,
+        BuiltinCallKind::MathSaturatingAdd
+            | BuiltinCallKind::MathSaturatingSub
+            | BuiltinCallKind::MathWrappingAdd
+    ) {
+        // 呼び出しを残すと、ループがベクトル化されないため命令へ直接下げる。
+        return Some(inline_integer(
+            kind,
+            operation,
+            suffix == "i64",
+            args,
+            expr_map,
+            ssa,
+        ));
+    }
     let result = emit_portable_math_runtime_call(
         &format!("reml_std_math_{operation}_{suffix}_v1"),
         &format!("math_{operation}"),
@@ -507,6 +526,51 @@ fn binary(
         ssa.panic_checkpoint = Some(result.instrs.len());
     }
     Some(result)
+}
+
+/// `int` / `uint` の wrap と飽和の加減算。どちらも 64 ビット幅。
+fn inline_integer(
+    kind: BuiltinCallKind,
+    operation: &str,
+    signed: bool,
+    args: &[MirExprId],
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> EmittedValue {
+    let left = emit_value_expr(args[0], expr_map, ssa);
+    let right = emit_value_expr(args[1], expr_map, ssa);
+    let mut instrs = left.instrs;
+    instrs.extend(right.instrs);
+    let result = ssa.new_tmp(&format!("math_{operation}"));
+    if kind == BuiltinCallKind::MathWrappingAdd {
+        instrs.push(LlvmInstr::BinOp {
+            result: result.clone(),
+            op: "add".into(),
+            ty: "i64".into(),
+            lhs: left.operand,
+            rhs: right.operand,
+        });
+    } else {
+        let sign = if signed { "s" } else { "u" };
+        let direction = if kind == BuiltinCallKind::MathSaturatingAdd {
+            "add"
+        } else {
+            "sub"
+        };
+        let callee = format!("@llvm.{sign}{direction}.sat.i64");
+        ssa.register_decl(format!("declare i64 {callee}(i64, i64)"));
+        instrs.push(LlvmInstr::Call {
+            result: Some(result.clone()),
+            ret_ty: "i64".into(),
+            callee,
+            args: vec![("i64".into(), left.operand), ("i64".into(), right.operand)],
+        });
+    }
+    EmittedValue {
+        ty: "i64".into(),
+        operand: result,
+        instrs,
+    }
 }
 
 fn sign(

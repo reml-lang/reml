@@ -62,6 +62,19 @@ fn bounded(id: MirExprId, expr_map: &HashMap<MirExprId, &MirExpr>) -> bool {
     let Some(expr) = expr_map.get(&id) else {
         return false;
     };
+    if let MirExprKind::Call { callee, args } = &expr.kind {
+        // 呼び出しの形でも、1命令に下げる演算は仕事量が定数になる。
+        if matches!(
+            resolve_builtin_call_kind(*callee, expr_map),
+            Some(
+                BuiltinCallKind::MathWrappingAdd
+                    | BuiltinCallKind::MathSaturatingAdd
+                    | BuiltinCallKind::MathSaturatingSub
+            )
+        ) {
+            return scalar(&expr.ty) && args.iter().all(|arg| bounded(*arg, expr_map));
+        }
+    }
     if expr.std_api_id.is_some() || expr.runtime_call_id.is_some() {
         return false;
     }
@@ -105,6 +118,105 @@ fn bounded(id: MirExprId, expr_map: &HashMap<MirExprId, &MirExpr>) -> bool {
                 && tail.is_none_or(go)
         }
         _ => false,
+    }
+}
+
+/// 条件 `i < n` のループで、桁あふれを検査せずに済む添字の加算を返す。
+///
+/// 条件を通った時点で `i` は型の上限より小さいので、その後 `i` が変わらないまま
+/// 実行する `i = i + 1` はあふれない。`i` への代入が本体の直下のこの1文だけで、
+/// 同じ名前の束縛もない場合に限る。呼び出しを含むループは、効果の操作などで
+/// 加算が繰り返される可能性を考えず、対象にしない ([`batchable`] を前提にする)。
+pub(super) fn bounded_increment(
+    condition: Option<MirExprId>,
+    body: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+) -> Option<MirExprId> {
+    let condition = condition?;
+    let MirExprKind::Binary { operator, left, .. } = &expr_map.get(&condition)?.kind else {
+        return None;
+    };
+    let index = local_name(*left, expr_map)?;
+    if operator != "<" {
+        return None;
+    }
+    let MirExprKind::Block { statements, .. } = &expr_map.get(&body)?.kind else {
+        return None;
+    };
+    let names_index = |id: &MirExprId| local_name(*id, expr_map).as_ref() == Some(&index);
+    let increment = statements.iter().find_map(|stmt| {
+        let MirStmtKind::Assign { target, value } = &stmt.kind else {
+            return None;
+        };
+        let MirExprKind::Binary {
+            operator,
+            left,
+            right,
+        } = &expr_map.get(value)?.kind
+        else {
+            return None;
+        };
+        let one = matches!(
+            &expr_map.get(right)?.kind,
+            MirExprKind::Literal { summary }
+                if matches!(parse_literal_summary(summary), LiteralSummary::Int(1))
+        );
+        (names_index(target) && names_index(left) && operator == "+" && one).then_some(*value)
+    })?;
+    let writes = writes_to(condition, &index, expr_map) + writes_to(body, &index, expr_map);
+    (writes == 1).then_some(increment)
+}
+
+/// 識別子の式が指す局所の名前。
+fn local_name(id: MirExprId, expr_map: &HashMap<MirExprId, &MirExpr>) -> Option<String> {
+    match &expr_map.get(&id)?.kind {
+        MirExprKind::Identifier { summary } => extract_local_name_from_summary(summary),
+        _ => None,
+    }
+}
+
+/// 式の中で `name` を書き換えるか、同じ名前を束縛する箇所の数。
+/// [`bounded`] を通る式の形だけをたどる。
+fn writes_to(id: MirExprId, name: &str, expr_map: &HashMap<MirExprId, &MirExpr>) -> usize {
+    let Some(expr) = expr_map.get(&id) else {
+        return 0;
+    };
+    let go = |id| writes_to(id, name, expr_map);
+    match &expr.kind {
+        MirExprKind::BreakValue { value } => go(*value),
+        MirExprKind::Call { args, .. } => args.iter().map(|arg| go(*arg)).sum(),
+        MirExprKind::AsCast { expr, .. } => go(*expr),
+        MirExprKind::Binary { left, right, .. } => go(*left) + go(*right),
+        MirExprKind::Index { index, .. } => go(*index),
+        MirExprKind::IfElse {
+            condition,
+            then_branch,
+            else_branch,
+        } => go(*condition) + go(*then_branch) + go(*else_branch),
+        MirExprKind::Block {
+            statements, tail, ..
+        } => {
+            let in_statements: usize = statements
+                .iter()
+                .map(|stmt| match &stmt.kind {
+                    MirStmtKind::Let { pattern, value, .. } => {
+                        let shadows = matches!(
+                            &pattern.kind,
+                            MirPatternKind::Var { name: bound } if bound == name
+                        );
+                        usize::from(shadows) + go(*value)
+                    }
+                    MirStmtKind::Expr { expr } => go(*expr),
+                    MirStmtKind::Assign { target, value } => {
+                        let writes = local_name(*target, expr_map).as_deref() == Some(name);
+                        usize::from(writes) + go(*target) + go(*value)
+                    }
+                    MirStmtKind::Defer { .. } => 0,
+                })
+                .sum();
+            in_statements + tail.map_or(0, go)
+        }
+        _ => 0,
     }
 }
 

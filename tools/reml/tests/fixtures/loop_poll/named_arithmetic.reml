@@ -1,0 +1,47 @@
+// `wrapping` / `saturating` は呼び出しではなく命令になる。型の境界で結果を確かめる。
+
+use std.math
+
+fn wrap_all(xs: &write [i64], ys: &[i64]) -> () !{write, panic} {
+  var i = 0
+  while i < len(xs) {
+    xs[i] = math.wrapping.add(xs[i], ys[i])
+    i = i + 1
+  }
+}
+
+fn saturate_add(xs: &write [i64], ys: &[i64]) -> () !{write, panic} {
+  var i = 0
+  while i < len(xs) {
+    xs[i] = math.saturating.add(xs[i], ys[i])
+    i = i + 1
+  }
+}
+
+fn saturate_sub(xs: &write [i64], ys: &[i64]) -> () !{write, panic} {
+  var i = 0
+  while i < len(xs) {
+    xs[i] = math.saturating.sub(xs[i], ys[i])
+    i = i + 1
+  }
+}
+
+fn main() -> () !{io, write, panic} {
+  let max = 9223372036854775807
+  let min = -9223372036854775807 - 1
+  var a: [i64; 3000] = [max; 3000]
+  var b: [i64; 3000] = [1 as i64; 3000]
+  wrap_all(a, b)
+  println("wrap={a[0] == min},{a[2999] == min}")
+  saturate_sub(a, b)
+  println("low={a[0] == min},{a[2999] == min}")
+  var c: [i64; 3000] = [max - 1; 3000]
+  saturate_add(c, b)
+  saturate_add(c, b)
+  println("high={c[0] == max},{c[2999] == max}")
+
+  let top = (max as uint) + (max as uint) + (1 as uint)
+  let zero = 0 as uint
+  let one = 1 as uint
+  println("uint={math.wrapping.add(top, one) == zero},{math.saturating.add(top, one) == top},{math.saturating.sub(zero, one) == zero}")
+}

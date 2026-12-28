@@ -96,3 +96,81 @@ fn a_batched_loop_observes_cancellation() {
         "spawned\ncancel-requested\njoined=err\n"
     );
 }
+
+#[test]
+fn named_arithmetic_is_inlined_and_keeps_its_results() {
+    let source = include_str!("fixtures/loop_poll/named_arithmetic.reml");
+    let directory = tempfile::tempdir().expect("作業用ディレクトリ");
+    let path = directory.path().join("named.reml");
+    std::fs::write(&path, source).expect("ソースを書く");
+    for optimization in ["0", "2"] {
+        let artifacts = directory.path().join(optimization);
+        let output = Command::new(env!("CARGO_BIN_EXE_reml"))
+            .args(["build", "--optimization", optimization, "--keep-artifacts"])
+            .arg(&artifacts)
+            .arg(&path)
+            .output()
+            .expect("Reml のプログラムをビルドする");
+        assert!(output.status.success(), "O{optimization}: {output:?}");
+        let output = Command::new(artifacts.join("program"))
+            .output()
+            .expect("プログラムを実行する");
+        assert!(output.status.success(), "O{optimization}: {output:?}");
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout),
+            "wrap=true,true\nlow=true,true\nhigh=true,true\nuint=true,true,true\n",
+            "O{optimization}"
+        );
+        let ir = std::fs::read_to_string(artifacts.join("module.ll")).expect("LLVM IR を読む");
+        assert!(
+            !ir.contains("@reml_std_math_wrapping_") && !ir.contains("@reml_std_math_saturating_")
+        );
+        assert_eq!(ir.matches(".latch:\n").count(), 3, "{ir}");
+    }
+}
+
+#[test]
+fn only_a_bounded_increment_skips_the_overflow_check() {
+    let directory = tempfile::tempdir().expect("作業用ディレクトリ");
+    let source = directory.path().join("increments.reml");
+    std::fs::write(&source, include_str!("fixtures/loop_poll/increments.reml"))
+        .expect("ソースを書く");
+    let artifacts = directory.path().join("artifacts");
+    let output = Command::new(env!("CARGO_BIN_EXE_reml"))
+        .args(["build", "--keep-artifacts"])
+        .arg(&artifacts)
+        .arg(&source)
+        .output()
+        .expect("Reml のプログラムをビルドする");
+    assert!(output.status.success(), "{output:?}");
+    let output = Command::new(artifacts.join("program"))
+        .output()
+        .expect("プログラムを実行する");
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "plain=44988000\nunsigned=255\nothers=3001,3000,3002\n"
+    );
+    let ir = std::fs::read_to_string(artifacts.join("module.ll")).expect("LLVM IR を読む");
+    for (function, unchecked) in [
+        ("plain", 1),
+        ("unsigned", 1),
+        ("inclusive", 0),
+        ("two_steps", 0),
+        ("by_two", 0),
+    ] {
+        let body = ir
+            .split("\ndefine ")
+            .find(|part| {
+                part.lines()
+                    .next()
+                    .is_some_and(|line| line.contains(&format!("@{function}(")))
+            })
+            .unwrap_or_else(|| panic!("{function} の定義がない"));
+        assert_eq!(
+            body.matches("= add nsw i64 ").count() + body.matches("= add nuw ").count(),
+            unchecked,
+            "{function}:\n{body}"
+        );
+    }
+}

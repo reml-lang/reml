@@ -826,10 +826,10 @@
   {
     "counter": 1,
     "declarations": [
-      "declare i64 @reml_std_math_saturating_add_i64_v1(i64, i64)"
+      "declare i64 @llvm.sadd.sat.i64(i64, i64)"
     ],
     "hint": null,
-    "instructions": "[Call { result: Some(\"%math_saturating_add1\"), ret_ty: \"i64\", callee: \"@reml_std_math_saturating_add_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "instructions": "[Call { result: Some(\"%math_saturating_add1\"), ret_ty: \"i64\", callee: \"@llvm.sadd.sat.i64\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
     "kind": "MathSaturatingAdd",
     "operand": "%math_saturating_add1",
     "source_types": [
@@ -841,10 +841,10 @@
   {
     "counter": 1,
     "declarations": [
-      "declare i64 @reml_std_math_saturating_add_u64_v1(i64, i64)"
+      "declare i64 @llvm.uadd.sat.i64(i64, i64)"
     ],
     "hint": null,
-    "instructions": "[Call { result: Some(\"%math_saturating_add1\"), ret_ty: \"i64\", callee: \"@reml_std_math_saturating_add_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "instructions": "[Call { result: Some(\"%math_saturating_add1\"), ret_ty: \"i64\", callee: \"@llvm.uadd.sat.i64\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
     "kind": "MathSaturatingAdd",
     "operand": "%math_saturating_add1",
     "source_types": [
@@ -856,10 +856,10 @@
   {
     "counter": 1,
     "declarations": [
-      "declare i64 @reml_std_math_saturating_sub_i64_v1(i64, i64)"
+      "declare i64 @llvm.ssub.sat.i64(i64, i64)"
     ],
     "hint": null,
-    "instructions": "[Call { result: Some(\"%math_saturating_sub1\"), ret_ty: \"i64\", callee: \"@reml_std_math_saturating_sub_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "instructions": "[Call { result: Some(\"%math_saturating_sub1\"), ret_ty: \"i64\", callee: \"@llvm.ssub.sat.i64\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
     "kind": "MathSaturatingSub",
     "operand": "%math_saturating_sub1",
     "source_types": [
@@ -871,10 +871,10 @@
   {
     "counter": 1,
     "declarations": [
-      "declare i64 @reml_std_math_saturating_sub_u64_v1(i64, i64)"
+      "declare i64 @llvm.usub.sat.i64(i64, i64)"
     ],
     "hint": null,
-    "instructions": "[Call { result: Some(\"%math_saturating_sub1\"), ret_ty: \"i64\", callee: \"@reml_std_math_saturating_sub_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "instructions": "[Call { result: Some(\"%math_saturating_sub1\"), ret_ty: \"i64\", callee: \"@llvm.usub.sat.i64\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
     "kind": "MathSaturatingSub",
     "operand": "%math_saturating_sub1",
     "source_types": [
@@ -885,11 +885,9 @@
   },
   {
     "counter": 1,
-    "declarations": [
-      "declare i64 @reml_std_math_wrapping_add_i64_v1(i64, i64)"
-    ],
+    "declarations": [],
     "hint": null,
-    "instructions": "[Call { result: Some(\"%math_wrapping_add1\"), ret_ty: \"i64\", callee: \"@reml_std_math_wrapping_add_i64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "instructions": "[BinOp { result: \"%math_wrapping_add1\", op: \"add\", ty: \"i64\", lhs: \"%arg0\", rhs: \"%arg1\" }]",
     "kind": "MathWrappingAdd",
     "operand": "%math_wrapping_add1",
     "source_types": [
@@ -900,11 +898,9 @@
   },
   {
     "counter": 1,
-    "declarations": [
-      "declare i64 @reml_std_math_wrapping_add_u64_v1(i64, i64)"
-    ],
+    "declarations": [],
     "hint": null,
-    "instructions": "[Call { result: Some(\"%math_wrapping_add1\"), ret_ty: \"i64\", callee: \"@reml_std_math_wrapping_add_u64_v1\", args: [(\"i64\", \"%arg0\"), (\"i64\", \"%arg1\")] }]",
+    "instructions": "[BinOp { result: \"%math_wrapping_add1\", op: \"add\", ty: \"i64\", lhs: \"%arg0\", rhs: \"%arg1\" }]",
     "kind": "MathWrappingAdd",
     "operand": "%math_wrapping_add1",
     "source_types": [

@@ -2821,6 +2821,8 @@ struct LlvmBuilder {
     has_effect_scope: bool,
     owns_parameters: bool,
     evaluated_operands: HashMap<MirExprId, OperandValue>,
+    /// ループ条件により、桁あふれしないと分かっている加算。
+    unchecked_increments: HashSet<MirExprId>,
     /// Mapping from parameter names to types.
     param_types: HashMap<String, String>,
     /// String literal pool.
@@ -2956,6 +2958,7 @@ impl LlvmSharedContext {
             has_effect_scope: false,
             owns_parameters: false,
             evaluated_operands: HashMap::new(),
+            unchecked_increments: HashSet::new(),
             callable_layout_types: self.callable_layout_types.clone(),
             factory_layouts: self.factory_layouts.clone(),
             invocation_layout_parameters: Vec::new(),
@@ -5218,7 +5221,9 @@ impl CodegenContext {
                 *entry = "define available_externally ptr @reml_adt_payload(ptr %p) {\nentry:\n  %is_null = icmp eq ptr %p, null\n  br i1 %is_null, label %ret_null, label %check_type\ncheck_type:\n  %hdr_ptr = getelementptr inbounds i8, ptr %p, i64 -4\n  %raw_tag = load i32, ptr %hdr_ptr, align 4\n  %masked = and i32 %raw_tag, 65535\n  %is_adt = icmp eq i32 %masked, 8\n  br i1 %is_adt, label %load_payload, label %bad_tag\nload_payload:\n  %payload_ptr = getelementptr inbounds i8, ptr %p, i64 8\n  %payload = load ptr, ptr %payload_ptr, align 8\n  ret ptr %payload\nret_null:\n  ret ptr null\nbad_tag:\n  call void @reml_panic_raise(ptr null, i64 0)\n  ret ptr null\n}".into();
             } else if entry == "declare i64 @reml_unbox_i64(ptr)" {
                 needs_panic_raise = true;
-                *entry = "define available_externally i64 @reml_unbox_i64(ptr %p) {\nentry:\n  %is_null = icmp eq ptr %p, null\n  br i1 %is_null, label %bad, label %check_type\ncheck_type:\n  %hdr_ptr = getelementptr inbounds i8, ptr %p, i64 -4\n  %raw_tag = load i32, ptr %hdr_ptr, align 4\n  %masked = and i32 %raw_tag, 65535\n  %is_int = icmp eq i32 %masked, 1\n  br i1 %is_int, label %load_val, label %bad\nload_val:\n  %val = load i64, ptr %p, align 8\n  ret i64 %val\nbad:\n  call void @reml_panic_raise(ptr null, i64 0)\n  ret i64 0\n}".into();
+                // `reml_get_type_tag` reports `REML_TAG_UINT_BOX` (24) as `REML_TAG_INT` (1),
+                // so reading the header directly has to accept both.
+                *entry = "define available_externally i64 @reml_unbox_i64(ptr %p) {\nentry:\n  %is_null = icmp eq ptr %p, null\n  br i1 %is_null, label %bad, label %check_type\ncheck_type:\n  %hdr_ptr = getelementptr inbounds i8, ptr %p, i64 -4\n  %raw_tag = load i32, ptr %hdr_ptr, align 4\n  %masked = and i32 %raw_tag, 65535\n  %is_signed = icmp eq i32 %masked, 1\n  %is_unsigned = icmp eq i32 %masked, 24\n  %is_int = or i1 %is_signed, %is_unsigned\n  br i1 %is_int, label %load_val, label %bad\nload_val:\n  %val = load i64, ptr %p, align 8\n  ret i64 %val\nbad:\n  call void @reml_panic_raise(ptr null, i64 0)\n  ret i64 0\n}".into();
             }
         }
         if needs_panic_raise && !has_panic_raise {
@@ -13720,6 +13725,10 @@ fn lower_expr_to_operand_blocks(
                 && loop_poll::batchable(condition, *body, expr_map))
             .then(|| loop_poll::Batch::new(&condition_label, ssa));
             entry_instrs.extend(batch.iter().map(|batch| batch.slot_instr(ssa)));
+            if batch.is_some() {
+                ssa.unchecked_increments
+                    .extend(loop_poll::bounded_increment(condition, *body, expr_map));
+            }
             let mut llvm_blocks = vec![LlvmBlock {
                 label,
                 instrs: entry_instrs,

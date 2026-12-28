@@ -469,7 +469,7 @@ fn portable_math_lowers_to_versioned_runtime_abis_by_concrete_type() {
             BuiltinCallKind::MathSaturatingAdd,
             &[1, 2][..],
             "Int",
-            "reml_std_math_saturating_add_i64_v1",
+            "@llvm.sadd.sat.i64",
         ),
         (
             BuiltinCallKind::MathSign,
@@ -499,7 +499,8 @@ fn portable_math_lowers_to_versioned_runtime_abis_by_concrete_type() {
             BuiltinCallKind::MathWrappingAdd,
             &[1, 2][..],
             "Int",
-            "reml_std_math_wrapping_add_i64_v1",
+            // 呼び出しではなく加算の命令になる。
+            "op: \"add\"",
         ),
     ] {
         let (_codegen, mut builder) = test_builder();

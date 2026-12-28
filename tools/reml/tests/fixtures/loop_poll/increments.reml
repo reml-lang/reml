@@ -1,0 +1,53 @@
+// 条件が `i < n` のループは、添字の `i = i + 1` を検査せずに済ませる。
+// それ以外の形は検査を残す。
+
+fn plain(n: i64) -> i64 !{panic} {
+  var i = 0
+  var sum = 0
+  while i < n {
+    sum = sum + i
+    i = i + 1
+  }
+  sum * 10 + i
+}
+
+fn unsigned(n: u8) -> u8 !{panic} {
+  var i = 0 as u8
+  while i < n {
+    i = i + 1
+  }
+  i
+}
+
+fn inclusive(n: i64) -> i64 !{panic} {
+  var i = 0
+  while i <= n {
+    i = i + 1
+  }
+  i
+}
+
+fn two_steps(n: i64) -> i64 !{panic} {
+  var i = 0
+  while i < n {
+    if i == 3 then {
+      i = i + 1
+    } else ()
+    i = i + 1
+  }
+  i
+}
+
+fn by_two(n: i64) -> i64 !{panic} {
+  var i = 0
+  while i < n {
+    i = i + 2
+  }
+  i
+}
+
+fn main() -> () !{io, panic} {
+  println("plain={plain(3000)}")
+  println("unsigned={unsigned(255 as u8)}")
+  println("others={inclusive(3000)},{two_steps(3000)},{by_two(3001)}")
+}
