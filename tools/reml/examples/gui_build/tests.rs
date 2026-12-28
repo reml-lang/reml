@@ -46,6 +46,21 @@ fn audio_mir(app: &Path, work: &Path, grants: &[&str], expected: i32) -> Result<
     Ok(output.stdout)
 }
 
+/// 譜面は音声機器と音声対応ランタイムを使わないため、通常の実行でビルドを確かめる。
+#[test]
+fn score_package_builds_without_audio() -> Result<()> {
+    let root = tempfile::tempdir()?;
+    let binary = build_with_provider(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/audio/music.reml"),
+        &root.path().join("work"),
+        &[sound_package().join("music.reml")],
+        &[],
+        false,
+        false,
+    )?;
+    execute(&mut Command::new(binary))
+}
+
 #[test]
 #[ignore = "音声対応の公開 CLI と静的ランタイムが必要"]
 fn offline_audio_music_and_recording() -> Result<()> {

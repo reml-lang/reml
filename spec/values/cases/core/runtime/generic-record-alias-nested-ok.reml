@@ -1,0 +1,14 @@
+// 総称型別名のレコードがコレクションの要素にあっても、型引数のまま別の総称関数へ渡せる。
+type Cell<A> = { value: A }
+type Row<A> = { cells: List<Cell<A>> }
+
+fn keep<A>(row: Row<A>) -> Row<A> = row
+
+fn forward<A>(row: Row<A>) -> Row<A> = keep(row)
+
+fn main() -> int = {
+  let numbers = forward({ cells: [{ value: 40 }, { value: 2 }] })
+  let texts = forward({ cells: [{ value: "a" }] })
+  if len(texts.cells) != 1 then return 1
+  numbers.cells[0].value + numbers.cells[1].value
+}

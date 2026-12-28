@@ -1,5 +1,6 @@
 module Examples.Audio.Record
 use package(Sound).sound as Sound
+use package(AudioProfile).profile.audio as Low
 
 fn capture(s: &write AudioSession) -> Result<int, AudioError> {
   try let first = Sound.record(s, Sound.frames(240000))
@@ -11,26 +12,25 @@ fn capture(s: &write AudioSession) -> Result<int, AudioError> {
   match Sound.recording(s, first, .Finish) with
   | Ok(_) -> return Ok(11)
   | Err(e) -> { if !(e.kind == AudioErrorKind.StaleId) then return Ok(33) }
-  // 仮想入力だけの比較試験。待機時間の基準には使わない。
-  for i in 0..100000 {
-    try let level = Sound.level(s, id)
-    if level.frames == 960 {
-      try let result = Sound.recording(s, id, .Check)
-      match result with
-      | .None -> return Ok(12)
-      | Some(done) -> {
-          if !(done.frames == 960 && done.reason == AudioTakeReason.Limit) then return Ok(42)
-          if !(len(done.gaps) == 0) then return Ok(43)
-          try let ranges = Sound.waveform(done.take, 8)
-          if !(len(ranges) == 8) then return Ok(45)
-          if !(ranges[0].low == 0.0 && ranges[7].high == 0.0) then return Ok(46)
-          try let saved = Sound.save(done.take, "record.wav")
-          if !(saved.frames == 960 && saved.clipped == 0) then return Ok(48)
-          return Ok(0)
-        }
+  try let level = Sound.level(s, id)
+  if level.frames > 960 then return Ok(12)
+  // 仮想入力の進み方は実時間に従う。問い合わせ回数で待たず、録音の進行で完了を待つ。
+  try let early = Sound.recording(s, id, .Check)
+  try let finished = match early with
+    | .None -> Low.finish_input(s, id, 3)
+    | Some(done) -> Ok(Some(done))
+  match finished with
+  | .None -> Ok(13)
+  | Some(done) -> {
+      if !(done.frames == 960 && done.reason == AudioTakeReason.Limit) then return Ok(42)
+      if !(len(done.gaps) == 0) then return Ok(43)
+      try let ranges = Sound.waveform(done.take, 8)
+      if !(len(ranges) == 8) then return Ok(45)
+      if !(ranges[0].low == 0.0 && ranges[7].high == 0.0) then return Ok(46)
+      try let saved = Sound.save(done.take, "record.wav")
+      if !(saved.frames == 960 && saved.clipped == 0) then return Ok(48)
+      Ok(0)
     }
-  }
-  Ok(13)
 }
 
 fn run() -> Result<int, AudioError> {

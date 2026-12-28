@@ -105,6 +105,13 @@ tools/reml/target/debug/examples/gui_build --capability io.fs.read --capability 
 
 ビルド補助は `AudioProfile` と `Sound` の識別情報、ロック、公開成果物を作成し、`reml build --engine aot` を呼び出す。`--capability` によるファイル権限の指定は CLI から直接実行する場合に使う。上記のように実行物を直接起動する場合は `REML_LAUNCH_CAPABILITIES` で付与する。実行先ごとの確認状況は試験記録に記載する。
 
+譜面パッケージのビルドは、音声機器と音声対応ランタイムがなくても確かめられる。合成と保存を含む作例の試験には、上の手順 1・2 の準備と `orc-jit` 対応の CLI が必要になる。
+
+```sh
+cargo test --locked --manifest-path tools/reml/Cargo.toml --example gui_build score_package
+cargo test --locked --manifest-path tools/reml/Cargo.toml --features orc-jit --example gui_build offline_audio -- --ignored
+```
+
 ## 確定ボタンと星集め
 
 音声を使う画面だけ [SoundUi](sound_ui.reml) を追加する。出力接続済みのセッションを窓ごとに渡し、`window` が終了時に監視と出力を解除する。`SoundView.run` は更新で `{ model, command }` を返し、専用セッションで一度に一つ再生する。`Started` では待ち続け、終了・取消し・失敗で指定したメッセージを返す。取消しでも既に機器へ送った区間は変化しない。ゲームでは `Sound.buses` に列挙値の識別関数を渡す。識別値の重複、未登録、バス数の上限を検査し、宣言順に番号を割り当てる。

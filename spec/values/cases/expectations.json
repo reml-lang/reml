@@ -95,5 +95,6 @@
   {"input": "core/runtime/lambda-forms-ok.reml", "rule": "expressions", "outcome": "accept", "exit": 0, "stdout": ["2 7 5 9 12 5 8", "12 12 14"]},
   {"input": "core/runtime/lambda-tuple-variable-error.reml", "rule": "expressions", "outcome": "reject", "code": "type.mismatch"},
   {"input": "core/runtime/lambda-typed-ok.reml", "rule": "expressions", "outcome": "accept", "exit": 0, "stdout": ["2 8 7 5", "12 -1", "7 1"]},
-  {"input": "core/runtime/lambda-typed-return-error.reml", "rule": "expressions", "outcome": "reject", "code": "type.mismatch"}
+  {"input": "core/runtime/lambda-typed-return-error.reml", "rule": "expressions", "outcome": "reject", "code": "type.mismatch"},
+  {"input": "core/runtime/generic-record-alias-nested-ok.reml", "rule": "values-and-types", "outcome": "accept", "exit": 42, "stdout": []}
 ]

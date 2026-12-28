@@ -18602,6 +18602,22 @@ fn infer_type_variable_binding(template: &str, actual: &str, variable: &str) -> 
             .find_map(|(template, actual)| infer_type_variable_binding(template, actual, variable))
             .or_else(|| infer_type_variable_binding(template_result, actual_result, variable));
     }
+    // Record aliases reach the backend expanded to `{label: type}`, so match them field by field.
+    if let (Some(template_fields), Some(actual_fields)) = (
+        labeled_record_fields(template),
+        labeled_record_fields(actual),
+    ) {
+        if template_fields.len() != actual_fields.len() {
+            return None;
+        }
+        return template_fields.iter().zip(&actual_fields).find_map(
+            |((template_label, template), (actual_label, actual))| {
+                (template_label == actual_label)
+                    .then(|| infer_type_variable_binding(template, actual, variable))
+                    .flatten()
+            },
+        );
+    }
     let (template_name, template_args) = split_generic_type_token(template)?;
     let (actual_name, actual_args) = split_generic_type_token(actual)?;
     if template_name != actual_name || template_args.len() != actual_args.len() {
