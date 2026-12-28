@@ -34,6 +34,9 @@ impl<T> Score for Wrapped<T> where T: Score { fn score(self) -> int = self.item.
 type Held<T> = new { at: CMutPtr<T> }
 impl<T> Held<T> where T: CValue { fn get(self) -> T = unsafe C.load_unchecked(self.at) }
 
+type Counted<T> = new { at: CMutPtr<T>, count: int }
+impl<T> Counted<T> where T: CValue { fn last(self) -> T = unsafe C.load_unchecked(C.offset(self.at, self.count - 1)) }
+
 fn read<T: CValue>(address: CMutPtr<T>) -> T = unsafe C.load_unchecked(address)
 unsafe fn external<T: CValue>(address: CMutPtr<T>) -> T = unsafe { let _ = abs(-1); C.load_unchecked(address) }
 unsafe fn twice<T: CValue>(address: CMutPtr<T>, value: T) -> (T, T) = unsafe {
@@ -63,6 +66,7 @@ fn main() -> int = unsafe {
   let value: (CMutPtr<f64>) -> f64 = read
   if value(real) != 1.5 { return 6 }
   if Held({ at: whole }).get() != 21 || Held({ at: real }).get() != 1.5 { return 7 }
+  if Counted({ at: whole, count: 1 }).last() != 21 || Counted({ at: real, count: 1 }).last() != 1.5 { return 14 }
   if many(whole, 3) != 21 || many(real, 3) != 1.5 { return 8 }
   if total(whole) != 42 { return 9 }
   if doubled(whole) != 42 || doubled(real) != 3.0 { return 10 }

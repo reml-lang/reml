@@ -4,6 +4,7 @@
 
 ## 未リリース
 
+- 欄が2つ以上ある総称の型のメソッドから C ポインタの先を読み書きすると、AOT のビルドが `backend.c_pointer.generic_access_unsupported` で失敗するのを直しました。
 - C ポインタを移動する `offset` / `offset_mut` と、参照先の型を変える `cast` / `cast_mut` を `std.interop.c.pointer` に加えました。`unsafe C.load_unchecked(C.offset(items, i))` のように、総称関数でも配列の要素を読み書きできます。読み書きや `extern "C"` の引数に直接書いた場合、AOT はアドレスの箱を確保しません。[C ポインタの操作](libraries/std/interop/reference.md)
 - `C.as_const` を関数値として渡すと、AOT の実行ファイルが異常終了していました。`type.c_pointer.operation_requires_direct_call` でビルド前に拒否します。`p => C.as_const(p)` と書けば動きます。
 - AOT で、総称関数、クロージャ、トレイトのメソッド、`Map` などを通した `i32` と `u32` が、負の値や 1,114,111 を超える値で `char scalar value out of range` になり停止するのを直しました。`char` と同じ形で受け渡していたのが原因です。

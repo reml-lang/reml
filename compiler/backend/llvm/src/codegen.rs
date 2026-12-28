@@ -20382,6 +20382,7 @@ fn instantiated_function_type(function_type: &str) -> Option<(Vec<String>, &str)
     angle = 0;
     paren = 0;
     bracket = 0;
+    let mut brace = 0usize;
     for (index, ch) in parameters.char_indices() {
         match ch {
             '>' if parameters[..index].ends_with('-') => {}
@@ -20391,7 +20392,9 @@ fn instantiated_function_type(function_type: &str) -> Option<(Vec<String>, &str)
             ')' => paren = paren.saturating_sub(1),
             '[' => bracket += 1,
             ']' => bracket = bracket.saturating_sub(1),
-            ',' if angle == 0 && paren == 0 && bracket == 0 => {
+            '{' => brace += 1,
+            '}' => brace = brace.saturating_sub(1),
+            ',' if angle == 0 && paren == 0 && bracket == 0 && brace == 0 => {
                 result.push(parameters[start..index].trim().to_string());
                 start = index + ch.len_utf8();
             }
