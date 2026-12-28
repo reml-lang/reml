@@ -203,10 +203,20 @@ impl Workspace {
     }
 
     fn assert_output(&self, dependencies: &[&str], source: &str, expected: &str) {
+        self.assert_engines(&["mir", "aot"], dependencies, source, expected);
+    }
+
+    fn assert_engines(
+        &self,
+        engines: &[&str],
+        dependencies: &[&str],
+        source: &str,
+        expected: &str,
+    ) {
         self.write("consumer.reml", source.as_bytes());
         let mut options = self.lock("consumer", dependencies);
         options.push("consumer.reml".into());
-        for engine in ["mir", "aot"] {
+        for engine in engines {
             let output = self.run(
                 Path::new(env!("CARGO_BIN_EXE_reml")),
                 &["run", "--engine", engine],
@@ -934,5 +944,26 @@ fn main() -> int {
         &["users"],
         "module app\nuse package(Users).users.{Role, save}\nuse std.encode.json as Json\nfn main() -> int { let _ = match save({ name: \"b\", role: Role.Admin, mail: Some(\"m\") }) with | .Ok(json) -> println(Json.stringify(Some(json))) | .Err(_) -> println(\"error\"); 0 }\n",
         "{\"mail\":\"m\",\"name\":\"b\",\"role\":{\"type\":\"Admin\"}}\n",
+    );
+}
+
+/// 依存パッケージの `@link` は、利用側が何も書かなくても効く。
+#[cfg(target_os = "macos")]
+#[test]
+fn a_dependency_carries_its_link_requests() {
+    let workspace = Workspace::new().publish(
+        "sound",
+        r#"module sound
+@link(framework: "AudioToolbox")
+extern "C" { fn AudioComponentCount(description: Option<CPtr<u8>>) -> u32; }
+pub fn available() -> bool = unsafe AudioComponentCount(None) as int >= 0
+"#,
+        &[],
+    );
+    workspace.assert_engines(
+        &["aot"],
+        &["sound"],
+        "module app\nuse package(Sound).sound.available\nfn main() -> int { let _ = println(\"{available()}\"); 0 }\n",
+        "true\n",
     );
 }

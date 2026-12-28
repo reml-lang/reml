@@ -1,0 +1,53 @@
+module main
+use package.reals as Reals
+
+struct Whole { value: i64 }
+struct Real { value: f64 }
+struct Pair { first: i64, second: i64 }
+
+extern "C" {
+  @link_name("probe") fn as_i64(value: i64) -> i64;
+  @link_name("probe") fn as_two(value: i64, other: i64) -> i64;
+  @link_name("probe") fn as_u64(value: u64) -> u64;
+  @link_name("probe") fn as_i8(value: i8) -> i8;
+  @link_name("probe") fn as_u8(value: u8) -> u8;
+  @link_name("probe") fn as_bool(value: u8) -> bool;
+  @link_name("probe") fn as_pointer(value: CPtr<u8>) -> CPtr<u8>;
+  @link_name("probe") fn as_nullable(value: Option<CPtr<u8>>) -> Option<CPtr<u8>>;
+  @link_name("probe") fn as_unit(value: i64);
+  @link_name("probe") fn as_text(value: std.interop.c.string.CStrView) -> u64;
+  @link_name("probe") fn as_mixed(real: f64, whole: i64) -> f64;
+  @link_name("probe") fn as_mixed_whole(real: f64, whole: i64) -> i64;
+  @link_name("probe") fn as_variadic(value: i64, ...) -> i64;
+  @link_name("probe") fn as_whole(value: Whole) -> Whole;
+  @link_name("probe") fn as_real(value: Real) -> Real;
+  @link_name("probe") fn as_pair(value: Pair) -> Pair;
+  @link_name("probe") fn as_crossed(value: Whole) -> Real;
+  @link_name("probe_single") fn single_f32(value: f32) -> f32;
+  @link_name("probe_single") fn single_i32(value: i32) -> i32;
+}
+
+fn apply(call: std.interop.c.function.FnPtr<(i64, i64), i64>, value: i64) -> i64 = unsafe call(value, 0)
+
+fn main() -> int = unsafe {
+  if as_i64(41) != 42 { return 1 }
+  if Reals.probe(1.5) != 2.0 { return 2 }
+  if as_u64(41) != 42 { return 3 }
+  if as_i8(-5) != -4 { return 4 }
+  if as_u8(200) != 201 { return 5 }
+  if !as_bool(0) { return 6 }
+  let start = match as_nullable(None) { | Some(address) -> address | .None -> return 7 }
+  if as_pointer(start) != std.interop.c.pointer.offset(start, 1) { return 8 }
+  as_unit(1)
+  if as_text(c"text") == 0 { return 9 }
+  if as_mixed(1.5, 41) != 2.0 || as_mixed_whole(1.5, 41) != 42 { return 10 }
+  if as_variadic(41, 7 as i64) != 42 { return 11 }
+  if as_whole(Whole { value: 41 }).value != 42 { return 12 }
+  if as_real(Real { value: 1.5 }).value != 2.0 { return 13 }
+  let pair = as_pair(Pair { first: 41, second: 7 })
+  if pair.first != 42 || pair.second != 7 { return 14 }
+  let _ = as_crossed(Whole { value: 1 })
+  if single_f32(1.5) != 2.0 || single_i32(41) != 42 { return 15 }
+  if apply(as_two, 41) != 42 { return 16 }
+  0
+}

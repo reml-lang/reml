@@ -1,0 +1,3 @@
+module reals
+extern "C" { @link_name("probe") fn as_f64(value: f64) -> f64; }
+pub fn probe(value: f64) -> f64 = unsafe as_f64(value)

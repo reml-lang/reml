@@ -372,7 +372,7 @@ ExternSignature ::= FnSignature
                   | "fn" Ident [GenericParams] "(" Params "," "..." ")" [RetType] [WhereClause] [EffectAnnot]
 ```
 
-ABI文字列の後に、単一の関数項目または同じABIの項目群を置きます。単一項目にも `@link_name` などの属性を付けられます。上の可変長引数形では、固定引数の後に `, ...` を置きます。これは[宣言の種類](../source/modules.md#b4-宣言の種類)を示すもので、backendでの選定・結合・実行の保証ではありません。
+ABI文字列の後に、単一の関数項目または同じABIの項目群を置きます。単一項目にも `@link_name` などの属性を付けられます。必要なライブラリを示す `@link` は、`extern` の前に置きます。上の可変長引数形では、固定引数の後に `, ...` を置きます。これは[宣言の種類](../source/modules.md#b4-宣言の種類)を示すもので、backendでの選定・結合・実行の保証ではありません。
 
 外部symbol、ABI/callconv、target、pointerの所有権、戻り値などは[FFI](../boundaries/native-interop.md#45-ffi)の契約に従います。呼出しに必要な `unsafe` 境界と `ffi` 効果は[FFI と unsafe ブロック](../boundaries/native-interop.md#d1-ffi-と-unsafe-ブロック)を参照してください。
 

@@ -11,6 +11,7 @@ use reml_api_ids::{EffectOpId, RuntimeCallId, StdApiId};
 
 pub mod c_scalar;
 pub mod collection_key;
+pub mod extern_links;
 pub mod native_io;
 
 /// 直和型の書き込み借用を、一時的な読み取り借用に変える内部演算子。
@@ -1215,6 +1216,9 @@ pub struct MirExternBinding {
     /// Normalized ownership contract for `reml.ffi-ownership/1`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub ownership_contracts: Vec<MirFfiOwnershipContract>,
+    /// Libraries requested with `@link`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<extern_links::MirExternLink>,
 }
 
 impl MirExternBinding {
@@ -2652,6 +2656,7 @@ mod tests {
                 allocator_domain: None,
                 destructor_symbol: None,
             }],
+            links: vec![extern_links::MirExternLink::Library("c".into())],
         };
         let encoded = serde_json::to_string(&extern_item).expect("extern should serialize");
         assert!(encoded.contains("\"abi\":\"C\""));

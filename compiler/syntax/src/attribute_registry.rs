@@ -223,6 +223,7 @@ const DATA_TYPE_TARGETS: &[AttributeTarget] = &[
     AttributeTarget::Enum,
 ];
 const EXTERN_FUNCTION_TARGETS: &[AttributeTarget] = &[AttributeTarget::ExternFunction];
+const EXTERN_BLOCK_TARGETS: &[AttributeTarget] = &[AttributeTarget::ExternBlock];
 const EFFECT_TARGETS: &[AttributeTarget] = &[AttributeTarget::Effect];
 const HANDLER_TARGETS: &[AttributeTarget] = &[AttributeTarget::Handler];
 const HANDLES_TARGETS: &[AttributeTarget] = &[
@@ -303,6 +304,20 @@ const OWNERSHIP_ARGUMENTS: &[AttributeNamedArgumentSpec] = &[
     },
     AttributeNamedArgumentSpec {
         name: "destructor",
+        aliases: &[],
+        value: AttributeValueKind::NonEmptyString,
+        required: false,
+    },
+];
+const LINK_ARGUMENTS: &[AttributeNamedArgumentSpec] = &[
+    AttributeNamedArgumentSpec {
+        name: "framework",
+        aliases: &[],
+        value: AttributeValueKind::NonEmptyString,
+        required: false,
+    },
+    AttributeNamedArgumentSpec {
+        name: "library",
         aliases: &[],
         value: AttributeValueKind::NonEmptyString,
         required: false,
@@ -680,6 +695,17 @@ pub static ATTRIBUTE_SPECS: &[AttributeSpec] = &[
         phase: AttributePhase::Backend,
         carrier: "MirFunction.attributes",
         owner: "backend.optimizer",
+        stability: AttributeStability::Experimental,
+    },
+    AttributeSpec {
+        name: "link",
+        aliases: &[],
+        targets: EXTERN_BLOCK_TARGETS,
+        arguments: AttributeArgumentSchema::Named(LINK_ARGUMENTS),
+        multiplicity: AttributeMultiplicity::Repeatable,
+        phase: AttributePhase::TypeEffect,
+        carrier: "MirExternBinding.links",
+        owner: "frontend.ffi",
         stability: AttributeStability::Experimental,
     },
     AttributeSpec {

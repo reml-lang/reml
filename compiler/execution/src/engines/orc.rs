@@ -738,6 +738,7 @@ pub fn run_orc(options: &OrcOptions, toolchain: &OrcToolchain) -> ExecutionOutco
         if stage == "frontend" {
             if let Some(diagnostic) =
                 reml_driver::preflight::unsupported_mir_engine_diagnostic(&mir, "orc")
+                    .or_else(|| crate::native_links::unsupported_engine(&mir, "orc"))
             {
                 let mut outcome = rejection(
                     options,

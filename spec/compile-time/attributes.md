@@ -155,7 +155,7 @@ realm・Registryとの接続で残る差はF34、FFI呼出しの安全境界はF
 
 属性が登録済みであることと、その利用を許すことを区別してください。
 
-**外部関数の属性。** extern関数では `@link_name` / `@target` / `@callconv` / `@ownership` を使います。
+**外部関数の属性。** extern関数では `@link_name` / `@target` / `@callconv` / `@ownership` を使います。`extern` 宣言の全体には `@link` を付け、必要な OS のライブラリを指定します。
 
 署名、ABI、symbol、可変長引数の有無、target、呼出規約、引数/返値ごとの所有権契約をTyped/MIRに保持し、呼出式は解決済み `extern_binding` を参照します。
 
@@ -286,6 +286,7 @@ realm・Registryとの接続で残る差はF34、FFI呼出しの安全境界はF
 
 | 属性（安定性 / 反復） | 対象 | 引数schema |
 | --- | --- | --- |
+| `link`<br>Experimental / Repeatable | `extern` のまとまり | named: exactly one of `framework:string` / `library:string`。名前は英数字と `_`、`+`、`.`、`-` だけで、先頭の `-` は不可 |
 | `link_name`<br>Stable / Single | ExternFn | positional 1 non-empty string |
 | `target`<br>Experimental / Single | ExternFn | positional 1 canonical target triple |
 | `callconv`<br>Experimental / Single | ExternFn | positional 1 enum(`c`,`system`,`aapcs64`,`win64`) |
@@ -293,6 +294,7 @@ realm・Registryとの接続で残る差はF34、FFI呼出しの安全境界はF
 
 | 属性 | 評価段階 / 意味の担当 | 保持・利用する情報（carrier） |
 | --- | --- | --- |
+| `link` | TypeEffect<br>`frontend.ffi` | `MirExternBinding.links` |
 | `link_name` | TypeEffect<br>`frontend.ffi` | `ExternContract.symbol` |
 | `target` | TypeEffect<br>`frontend.ffi` | `ExternContract.target` |
 | `callconv` | TypeEffect<br>`frontend.ffi` | `ExternContract.calling_convention` |

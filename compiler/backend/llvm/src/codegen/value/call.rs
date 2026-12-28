@@ -1,5 +1,5 @@
 //! Resolves calls in order and handles constructors, direct and closure ABIs, and ownership.
-use super::super::{fixed_array, inline_aggregate, storage_loans};
+use super::super::{extern_declarations, fixed_array, inline_aggregate, storage_loans};
 use super::super::{
     append_native_launch_id, authored_artifact_provider, box_typed_scalar, box_unless_pointer,
     builtin::constructors::append_collection_key_args, builtin_api_routes,
@@ -367,13 +367,14 @@ pub(in crate::codegen) fn emit_extern_address(
     signature: &FfiCallSignature,
     ssa: &mut LlvmBuilder,
 ) -> EmittedValue {
-    let args = signature
+    let parameters = signature
         .args
         .iter()
-        .map(|ty| (extern_argument_type(ty, ssa), String::new()))
-        .collect::<Vec<_>>();
+        .map(|ty| extern_argument_type(ty, ssa))
+        .collect::<Vec<_>>()
+        .join(", ");
     let ret_ty = extern_result_type(signature.ret.as_ref(), ssa);
-    register_direct_call_decl(ssa, &signature.name, &ret_ty, &args);
+    extern_declarations::register(ssa, &signature.name, &ret_ty, &parameters);
     EmittedValue {
         ty: ssa.pointer_type(),
         operand: format!("@{}", sanitize_llvm_ident(&signature.name)),
@@ -602,13 +603,13 @@ fn emit_extern(
     let ret_ty = extern_result_type(signature.ret.as_ref(), ssa);
     let foreign = target.unwrap_or_else(|| {
         let name = sanitize_llvm_ident(&signature.name);
+        let parameters = args[..fixed_count].iter().map(|(ty, _)| ty.as_str()).collect::<Vec<_>>().join(", ");
         if signature.variadic {
-            let parameters = args[..fixed_count].iter().map(|(ty, _)| ty.as_str()).collect::<Vec<_>>().join(", ");
-            ssa.register_decl(format!("declare {ret_ty} @{name}({parameters}, ...)"));
+            extern_declarations::register(ssa, &signature.name, &ret_ty, &format!("{parameters}, ..."));
             let fixed_abi = signature.args.iter().map(|ty| ssa.type_mapping.layout_of(ty).description).collect::<Vec<_>>().join(", ");
             format!("({fixed_abi}, ...) @{name}")
         } else {
-            register_direct_call_decl(ssa, &signature.name, &ret_ty, &args);
+            extern_declarations::register(ssa, &signature.name, &ret_ty, &parameters);
             format!("@{name}")
         }
     });

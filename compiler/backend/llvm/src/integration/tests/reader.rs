@@ -420,6 +420,74 @@ fn matching_extern_metadata_lowers_link_symbol_and_call() -> Result<(), MirSnaps
     Ok(())
 }
 
+/// 同じ C 関数を違う型で呼ぶと、型を持たない宣言と、それぞれの型の呼び出しになる。
+#[test]
+fn one_symbol_with_several_signatures_uses_a_neutral_declaration() -> Result<(), MirSnapshotError> {
+    let external = |name: &str, ty: &str| {
+        serde_json::json!({
+            "name": name, "abi": "C", "symbol": "probe",
+            "params": [{"name": "value", "ty": ty}], "return_type": ty,
+            "calling_convention": "c", "span": {"start": 0, "end": 1}
+        })
+    };
+    let function = |name: &str, ty: &str| {
+        serde_json::json!({
+            "name": format!("use_{name}"), "span": {"start": 2, "end": 20},
+            "params": [{"name": "value", "ty": ty, "span": {"start": 6, "end": 7}}], "return_type": ty,
+            "exprs": [
+                {"id": 0, "ty": format!("({ty}) -> {ty}"), "kind": {"kind": "identifier", "ident": {"name": name, "span": {"start": 2, "end": 5}}}},
+                {"id": 1, "ty": ty, "kind": {"kind": "identifier", "ident": {"name": "value", "span": {"start": 6, "end": 7}}}},
+                {"id": 2, "ty": ty, "kind": {"kind": "call", "callee": 0, "args": [1], "extern_binding": name}}
+            ],
+            "body": 2
+        })
+    };
+    let spec = serde_json::json!({
+        "schema_version": "frontend-mir/0.8",
+        "producer": {"name": "reml-frontend", "version": "0.0.0"},
+        "target_contract": {"name": "reml-backend-mir", "version": "0.4"},
+        "module": "extern_signatures",
+        "externs": [external("whole", "i64"), external("real", "f64")],
+        "functions": [function("whole", "i64"), function("real", "f64")]
+    });
+    let tmp = env::temp_dir().join(format!("reml_extern_signatures_{}.json", std::process::id()));
+    fs::write(&tmp, spec.to_string())?;
+    for triple in [
+        Triple::AppleDarwinArm64,
+        Triple::LinuxGNU,
+        Triple::WindowsMSVC,
+    ] {
+        let target = TargetMachineBuilder::new().with_triple(triple).build();
+        let snapshot = generate_snapshot_from_mir_json(
+            &tmp,
+            target,
+            Vec::new(),
+            Vec::new(),
+            "extern_signatures",
+        )?;
+        assert!(
+            snapshot.lowering_diagnostics.is_empty(),
+            "{triple:?}: {:?}",
+            snapshot.lowering_diagnostics
+        );
+        let declarations = snapshot
+            .llvm_decls
+            .iter()
+            .filter(|declaration| declaration.contains("@probe("))
+            .collect::<Vec<_>>();
+        assert_eq!(declarations, ["declare void @probe()"], "{triple:?}");
+        let calls = snapshot
+            .functions
+            .iter()
+            .map(|function| function.llvm_ir.as_str())
+            .collect::<String>();
+        assert!(calls.contains("call i64 @probe(i64 "), "{triple:?}: {calls}");
+        assert!(calls.contains("call double @probe(double "), "{triple:?}: {calls}");
+    }
+    fs::remove_file(tmp)?;
+    Ok(())
+}
+
 #[test]
 fn borrowed_pointer_contract_reaches_llvm_call_lowering() -> Result<(), MirSnapshotError> {
     let spec = r#"

@@ -202,6 +202,9 @@ pub(super) fn validate_attribute_arguments(
     if spec.name == "ownership" && issues.is_empty() {
         issues.extend(ownership_argument_issues(attr));
     }
+    if spec.name == "link" && issues.is_empty() {
+        append_link_issue(attr, &mut issues);
+    }
     if spec.name == "timeout" && issues.is_empty() {
         append_timeout_issue(attr, &mut issues);
     }
@@ -289,6 +292,34 @@ fn relabel_ownership_shape(issues: &mut [AttributeArgumentIssue]) {
             issue.reason = "legacy_function_level_string_removed";
             issue.expected = "@ownership(parameter: \"name\", mode: \"borrowed\", lifetime: \"call\") or @ownership(result: true, mode: \"owned\", allocator: \"domain\", destructor: \"symbol\")".to_string();
         }
+    }
+}
+
+fn append_link_issue(attr: &Attribute, issues: &mut Vec<AttributeArgumentIssue>) {
+    let [argument] = attr.args.as_slice() else {
+        issues.push(AttributeArgumentIssue {
+            code: "language.attribute.argument.constraint",
+            reason: "link_kind_required",
+            field: None,
+            expected: "framework|library".to_string(),
+            actual: attr.args.len().to_string(),
+            span: attr.span,
+        });
+        return;
+    };
+    let Some((kind, value)) = named_attribute_argument(argument) else {
+        return;
+    };
+    let name = string_literal_value(value).unwrap_or_default();
+    if !reml_mir::extern_links::is_link_name(name) {
+        issues.push(AttributeArgumentIssue {
+            code: "language.attribute.argument.constraint",
+            reason: "invalid_link_name",
+            field: Some(kind.name.clone()),
+            expected: "[A-Za-z0-9_+.][A-Za-z0-9_+.-]*".to_string(),
+            actual: name.to_string(),
+            span: value.span,
+        });
     }
 }
 

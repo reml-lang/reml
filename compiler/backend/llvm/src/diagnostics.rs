@@ -134,6 +134,34 @@ impl LoweringDiagnostic {
         }
     }
 
+    /// 1つにまとめられない C 関数の宣言を報告する。
+    pub(crate) fn extern_symbol_conflict(
+        conflict: &crate::codegen::extern_declarations::SymbolConflict,
+    ) -> Self {
+        use crate::codegen::extern_declarations::SymbolConflict;
+
+        let message = match conflict {
+            SymbolConflict::Defined(symbol) => format!(
+                "C 関数 `{symbol}` と同じ名前の Reml 関数があります。Reml 側の関数の名前を変えてください"
+            ),
+            SymbolConflict::Internal(symbol) => format!(
+                "`{symbol}` は処理系が内部で使う関数なので、別の型の C 関数として宣言できません"
+            ),
+        };
+        Self {
+            message,
+            code: "backend.mir.extern.symbol_conflict".to_string(),
+            severity: LoweringSeverity::Error,
+            function: None,
+            expr_id: None,
+            source_span: None,
+            expected_type: None,
+            actual_type: None,
+            recovery_generated: false,
+            publish_blocking: true,
+        }
+    }
+
     /// Reports an unknown MIR expression as a publication-blocking error.
     pub fn unknown_expr(
         function: impl Into<String>,

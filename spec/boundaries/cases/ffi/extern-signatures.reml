@@ -1,0 +1,20 @@
+// 1つの C 関数を、名前と型を変えて何度でも宣言できる。それぞれの型で呼び出す。
+struct Quotient { quot: i32, rem: i32 }
+struct Packed { both: i64 }
+extern "C" {
+  @link_name("labs") fn abs_signed(value: i64) -> i64;
+  @link_name("labs") fn abs_unsigned(value: i64) -> u64;
+  @link_name("strtod") fn parse_real(text: std.interop.c.string.CStrView, end: Option<CPtr<u8>>) -> f64;
+  @link_name("strtod") fn parse_only(text: std.interop.c.string.CStrView, end: Option<CPtr<u8>>);
+  @link_name("div") fn divide(a: i32, b: i32) -> Quotient;
+  @link_name("div") fn divide_packed(a: i32, b: i32) -> Packed;
+}
+fn main() -> int = unsafe {
+  if abs_signed(-3) != 3 || abs_unsigned(-3) != 3 { return 1 }
+  parse_only(c"0.25", None)
+  if parse_real(c"1.5", None) != 1.5 { return 2 }
+  let result = divide(7, 2)
+  if result.quot != 3 || result.rem != 1 { return 3 }
+  if divide_packed(7, 2).both != 4294967299 { return 4 }
+  0
+}

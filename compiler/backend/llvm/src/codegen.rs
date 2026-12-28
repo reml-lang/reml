@@ -44,6 +44,7 @@ use inline_aggregate::InlineAggregate;
 mod effect_defer;
 mod escape_analysis;
 mod explicit_return;
+pub(crate) mod extern_declarations;
 mod generic_instances;
 mod handler_cells;
 pub(crate) use generic_instances::omit_unused_factory_layouts;
@@ -479,6 +480,8 @@ struct ModuleDecls {
     entries: Vec<String>,
     /// Set used to detect duplicates.
     seen: HashSet<String>,
+    /// Declarations of the C functions named in the source.
+    externs: extern_declarations::ExternDeclarations,
 }
 
 impl ModuleDecls {
@@ -490,6 +493,7 @@ impl ModuleDecls {
 
     /// Registers a declaration if it is new.
     fn insert(&mut self, decl: String) {
+        self.externs.note_internal(&decl);
         if self.seen.insert(decl.clone()) {
             self.entries.push(decl);
         }
@@ -5192,14 +5196,19 @@ impl CodegenContext {
         self.emit_module_binding_caches();
         let mut llvm_decls = inline_aggregate::type_definitions(&self.type_mapping);
         llvm_decls.extend(self.module_decls.borrow().entries.iter().cloned());
+        // 宣言をまとめると引数の型が消えるので、Windows で渡し方を変える関数を先に調べる。
+        let indirect_calls = (self.target_machine.triple == Triple::WindowsMSVC)
+            .then(|| win64_abi::lower_declarations(&mut llvm_decls.clone()));
+        let externs_merged = self.merge_extern_declarations(&mut llvm_decls);
         if !matches!(
             self.target_machine.triple,
             Triple::Wasm32UnknownUnknown | Triple::Wasm32WasiP2 | Triple::WindowsMSVC
         ) {
             Self::inline_hot_runtime_decls(&mut llvm_decls);
         }
-        let indirect_calls = (self.target_machine.triple == Triple::WindowsMSVC)
-            .then(|| win64_abi::lower_declarations(&mut llvm_decls));
+        if indirect_calls.is_some() {
+            win64_abi::lower_declarations(&mut llvm_decls);
+        }
         let mut register = |decl: &'static str| {
             if !llvm_decls.iter().any(|entry| entry == decl) {
                 llvm_decls.push(decl.into());
@@ -5233,7 +5242,9 @@ impl CodegenContext {
                 generated.llvm_ir = self.llvm_ir_builder.render_ir(function);
             }
         }
-        self.reject_confused_addresses();
+        if externs_merged {
+            self.reject_confused_addresses();
+        }
         for address_type in [false, true].map(crate::type_mapping::c_address_llvm_type) {
             let used = self
                 .functions
@@ -5274,6 +5285,31 @@ impl CodegenContext {
             bridge_metadata: self.bridge_metadata.clone(),
             lowering_diagnostics: self.lowering_diagnostics.borrow().clone(),
         }
+    }
+
+    /// 型が複数ある C 関数の宣言を1つにまとめる。まとめられない名前があれば
+    /// ビルドを止め、偽を返す。
+    fn merge_extern_declarations(&self, decls: &mut Vec<String>) -> bool {
+        let defined = self
+            .llvm_functions
+            .iter()
+            .map(|function| {
+                sanitize_llvm_global(&function.name)
+                    .trim_start_matches('@')
+                    .to_owned()
+            })
+            .collect();
+        let conflicts = self
+            .module_decls
+            .borrow()
+            .externs
+            .resolve(decls, &defined);
+        self.lowering_diagnostics.borrow_mut().extend(
+            conflicts
+                .iter()
+                .map(LoweringDiagnostic::extern_symbol_conflict),
+        );
+        conflicts.is_empty()
     }
 
     /// 番地と箱を取り違えた関数があれば、メモリを壊す前にビルドを止める。

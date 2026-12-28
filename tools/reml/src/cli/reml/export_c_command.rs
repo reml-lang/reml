@@ -64,9 +64,13 @@ fn export(root: &Path, output: &Path) -> Result<(), String> {
             .arg(&mir)
             .arg(&project.root),
     )?;
-    let mir_data: Value =
-        serde_json::from_slice(&std::fs::read(&mir).map_err(|error| error.to_string())?)
-            .map_err(|error| error.to_string())?;
+    let mir_bytes = std::fs::read(&mir).map_err(|error| error.to_string())?;
+    let mir_data: Value = serde_json::from_slice(&mir_bytes).map_err(|error| error.to_string())?;
+    let links = reml_mir::extern_links::used_extern_links(&mir_bytes)?
+        .iter()
+        .filter_map(|link| link.linker_arguments("macos"))
+        .flatten()
+        .collect::<Vec<_>>();
     let exports = select_exports(&mir_data, &ffi.exports)?;
     let (header, implementation) = render(&exports);
     std::fs::write(&header_file, header).map_err(|error| error.to_string())?;
@@ -115,6 +119,10 @@ fn export(root: &Path, output: &Path) -> Result<(), String> {
         let staged = publish.path().join(name);
         std::fs::copy(&artifact, &staged).map_err(|error| error.to_string())?;
         std::fs::rename(staged, output.join(name)).map_err(|error| error.to_string())?;
+    }
+    if !links.is_empty() {
+        // 静的ライブラリには、依存するライブラリの指定を残せない。
+        println!("`@link` により、利用側のリンクに追加する引数: {}", links.join(" "));
     }
     Ok(())
 }

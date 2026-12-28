@@ -1,0 +1,4 @@
+// ライブラリ名として、リンカの引数は書けない。
+@link(library: "-lz")
+extern "C" fn labs(value: i64) -> i64;
+fn main() -> int = 0

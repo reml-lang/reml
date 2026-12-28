@@ -68,8 +68,36 @@ impl AggregateCall {
             })
     }
 
+    /// 境界関数の名前。同じ C 関数を別の型で呼ぶときは、型ごとに分ける。
     pub fn bridge_symbol(&self) -> String {
-        format!("__reml_c_value_{}", self.symbol)
+        let mut name = format!("__reml_c_value_{}", self.symbol);
+        for value in self.result.iter().chain(&self.params) {
+            name.push('_');
+            name.push_str(&value.label());
+        }
+        if self.result.is_none() {
+            name.push_str("_void");
+        }
+        name
+    }
+}
+
+impl AggregateValue {
+    /// 呼び出し規約を分ける目印。ポインタは、指す型が違っても同じ渡し方になる。
+    fn label(&self) -> String {
+        match self {
+            Self::Scalar(CScalarType::Integer(integer)) => {
+                format!("{}{}", if integer.signed { 'i' } else { 'u' }, integer.bits)
+            }
+            Self::Scalar(CScalarType::Float32) => "f32".into(),
+            Self::Scalar(CScalarType::Float64) => "f64".into(),
+            Self::Scalar(CScalarType::Bool) => "bool".into(),
+            Self::Address(_) => "ptr".into(),
+            Self::Struct(name) => {
+                let name = crate::codegen::sanitize_llvm_ident(name);
+                format!("s{}{name}", name.len())
+            }
+        }
     }
 }
 
@@ -118,14 +146,7 @@ pub(super) fn source(
         let Some(call) = AggregateCall::describe(binding, &module.c_structs) else {
             continue;
         };
-        if let Some(previous) = calls.insert(call.symbol.clone(), call.clone()) {
-            if previous.params != call.params || previous.result != call.result {
-                return Err(format!(
-                    "外部 C シンボル `{}` の値渡し・値返しの署名が一致しません",
-                    call.symbol
-                ));
-            }
-        }
+        calls.entry(call.bridge_symbol()).or_insert(call);
     }
     if calls.is_empty() {
         return Ok(None);
@@ -148,6 +169,16 @@ pub(super) fn source(
         .collect::<BTreeMap<_, _>>();
     let mut written = BTreeSet::new();
     let mut output = "#include <stddef.h>\n#include <stdint.h>\n\n".to_owned();
+    let symbols = calls.values().map(|call| &call.symbol).collect::<BTreeSet<_>>();
+    if symbols.len() != calls.len() {
+        // 同じ関数を別の型で呼ぶと、最適化が片方の型に揃えて値を壊すことがある。
+        output.push_str("#pragma clang optimize off\n");
+    }
+    output.push_str(
+        "#define REML_TEXT_(value) #value\n\
+         #define REML_TEXT(value) REML_TEXT_(value)\n\
+         #define REML_SYMBOL(name) __asm__(REML_TEXT(__USER_LABEL_PREFIX__) name)\n\n",
+    );
     for name in names.values() {
         writeln!(output, "{name};").expect("String の書き込み");
     }
@@ -244,7 +275,14 @@ fn append_shim(call: &AggregateCall, names: &BTreeMap<&str, String>, output: &mu
     } else {
         params.join(", ")
     };
-    writeln!(output, "extern {result} {}({original});", call.symbol).expect("String の書き込み");
+    let bridge = call.bridge_symbol();
+    let target = format!("{bridge}_target");
+    writeln!(
+        output,
+        "extern {result} {target}({original}) REML_SYMBOL(\"{}\");",
+        call.symbol
+    )
+    .expect("String の書き込み");
     let mut bridge_params = Vec::new();
     if call.result.is_some() {
         bridge_params.push("void *result".into());
@@ -257,8 +295,7 @@ fn append_shim(call: &AggregateCall, names: &BTreeMap<&str, String>, output: &mu
     );
     writeln!(
         output,
-        "void {}({}) {{",
-        call.bridge_symbol(),
+        "void {bridge}({}) {{",
         bridge_params.join(", ")
     )
     .expect("String の書き込み");
@@ -277,13 +314,12 @@ fn append_shim(call: &AggregateCall, names: &BTreeMap<&str, String>, output: &mu
     if call.result.is_some() {
         writeln!(
             output,
-            "    {result} value = {}({});\n    __builtin_memcpy(result, &value, sizeof(value));",
-            call.symbol,
+            "    {result} value = {target}({});\n    __builtin_memcpy(result, &value, sizeof(value));",
             arguments.join(", ")
         )
         .expect("String の書き込み");
     } else {
-        writeln!(output, "    {}({});", call.symbol, arguments.join(", "))
+        writeln!(output, "    {target}({});", arguments.join(", "))
             .expect("String の書き込み");
     }
     writeln!(output, "}}\n").expect("String の書き込み");

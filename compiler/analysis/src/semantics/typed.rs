@@ -387,6 +387,9 @@ pub struct TypedExtern {
     /// Per-parameter and return ownership contract validated and normalized from source.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub ownership_contracts: Vec<reml_mir::MirFfiOwnershipContract>,
+    /// Libraries requested with `@link`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<reml_mir::extern_links::MirExternLink>,
 }
 
 /// A typed extern parameter contract.

@@ -4,6 +4,9 @@
 
 ## 未リリース
 
+- `extern` の前に `@link(framework: "AudioToolbox")` や `@link(library: "objc")` と書いて、OS のライブラリをリンクできるようにしました。`reml.toml` は要りません。別のモジュールやパッケージに書いた指定も、使う側の設定なしで効きます。AOT で使え、`framework` は macOS だけです。
+- 1つの C 関数を、`@link_name` で名前を分けて違う型で何度でも宣言できるようにしました。`objc_msgSend` のように、呼び方によって引数や戻り値の型が変わる関数を使えます。以前は AOT のビルドが LLVM の二重定義で失敗していました。LLVM AOT で使えます。[外部関数の宣言](spec/boundaries/native-interop.md#外部関数の宣言extern)
+- 呼び出す C 関数と同じ名前の Reml 関数がある場合などに、`backend.mir.extern.symbol_conflict` で原因の名前を示すようにしました。値で `struct` を渡す C 関数では、誤って Reml 関数が呼ばれることがありました。
 - `CPtr<T>`、`CMutPtr<T>` と、それらを一度 `Option` で包んだ型を、変数、関数の引数と戻り値でアドレスのまま扱うようにしました。以前は値ごとに箱を確保していました。`offset` で移動したポインタを変数に入れて使うループ、ポインタを使う自作の配列、`while let Some(node) = current` で C の連結リストをたどる処理が速くなります。`List` やレコードなどに入れるときは、これまでどおり箱を使います。[C ポインタの操作](libraries/std/interop/reference.md)
 - AOT で `Result.from_option` を使うとリンクに失敗するのを直しました。`i32`、`u32`、`char` を返す関数の本体が `panic(...)` だけのとき、ビルドが `backend.lowering.unsupported_call_argument` で失敗するのも直しました。
 - AOT で、`if`、`match`、ブロックが選んだクロージャ、`Iter`、`Table` を使うと、二重に解放して異常終了することがあるのを直しました。例: `let h = if c { f } else { keep(k) }`。

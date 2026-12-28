@@ -24,6 +24,7 @@ use std::sync::atomic::{AtomicI32, Ordering};
 pub mod architecture;
 pub mod cache;
 pub mod native_aot;
+pub(crate) mod native_links;
 pub mod project;
 pub mod registry;
 pub mod source_input;
@@ -1032,6 +1033,7 @@ pub(crate) fn run_aot_lane_mode(
         "profile": profile_name(plan.request.profile),
     })];
     let mut active_cgu_objects: Option<Vec<String>> = None;
+    let mut extern_links = Vec::new();
     for stage in &plan.stages {
         if stage.stage == "llvm_object" && active_cgu_objects.is_some() {
             timings.push(ExecutionStageTiming {
@@ -1082,12 +1084,20 @@ pub(crate) fn run_aot_lane_mode(
                 link_with_bridge = Some(args);
             }
         }
-        let args = link_with_bridge.as_deref().unwrap_or(&stage.args);
+        let mut args = link_with_bridge.as_deref().unwrap_or(&stage.args);
+        let args_with_links: Vec<String>;
         let mut output = None;
         if stage.stage == "link" {
             // Try without the default frameworks first; fall back to the full link when
             // the program really needs them (undefined symbols).
-            if let Some(minimal) = reml_llvm_backend::runtime_link::macos_minimal_link_args(args) {
+            // `@link` names are added after that, so the ones the source asks for stay.
+            let minimal = reml_llvm_backend::runtime_link::macos_minimal_link_args(args);
+            if !extern_links.is_empty() {
+                args_with_links = args.iter().chain(&extern_links).cloned().collect();
+                args = &args_with_links;
+            }
+            if let Some(mut minimal) = minimal {
+                minimal.extend(extern_links.iter().cloned());
                 let attempt =
                     command_output(&stage.program, &minimal, None, stage.timeout_ms, false);
                 if attempt.as_ref().is_ok_and(|result| result.status.success()) {
@@ -1164,6 +1174,16 @@ pub(crate) fn run_aot_lane_mode(
                             None
                         } else {
                             validate_aot_mir_capabilities(&plan.request)
+                        }
+                    })
+                    .or_else(|| {
+                        let mir = Path::new(&plan.request.mir_path);
+                        match native_links::link_arguments(mir, &plan.request.target) {
+                            Ok(links) => {
+                                extern_links = links;
+                                None
+                            }
+                            Err(diagnostic) => Some(diagnostic),
                         }
                     });
                     if let Some(diagnostic) = diagnostic {

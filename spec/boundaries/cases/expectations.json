@@ -1,4 +1,7 @@
 [
+  {"input": "ffi/extern-link.reml", "rule": "native-interop", "outcome": "accept"},
+  {"input": "ffi/extern-link-invalid-name.reml", "rule": "native-interop", "outcome": "reject", "code": "language.attribute.invalid_arguments"},
+  {"input": "ffi/extern-signatures.reml", "rule": "native-interop", "outcome": "accept"},
   {"input": "ffi/generic-pointer-access.reml", "rule": "native-interop", "outcome": "accept"},
   {"input": "ffi/generic-pointer-access-unconstrained.reml", "rule": "native-interop", "outcome": "reject", "code": "type.c_pointer.pointee_unsupported"},
   {"input": "ffi/pointer-cast-unresolved.reml", "rule": "native-interop", "outcome": "reject", "code": "type.c_pointer.cast_target_unresolved"},

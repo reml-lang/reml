@@ -1296,10 +1296,11 @@ fn compile_core_wasm_impl(
             retained.map(|path| path.to_string_lossy().into_owned()),
         );
     }
-    if let Some(diagnostic) = reml_driver::preflight::unsupported_mir_engine_diagnostic(
-        &mir,
-        if wasi_command { "wasi" } else { "wasm" },
-    ) {
+    let engine = if wasi_command { "wasi" } else { "wasm" };
+    if let Some(diagnostic) =
+        reml_driver::preflight::unsupported_mir_engine_diagnostic(&mir, engine)
+            .or_else(|| crate::native_links::unsupported_engine(&mir, engine))
+    {
         return outcome(
             options,
             ExecutionTerminationKind::Rejected,

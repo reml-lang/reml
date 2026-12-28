@@ -570,17 +570,11 @@ fn build_plan(
             .map(|path| path.to_string_lossy().into_owned()),
     );
     let windows = cfg!(windows) || selected.target == Some(NativeAotTarget::WindowsX64);
-    link_args.extend(ffi_libraries.iter().map(|name| {
-        if windows {
-            if name.ends_with(".lib") {
-                name.clone()
-            } else {
-                format!("{name}.lib")
-            }
-        } else {
-            format!("-l{name}")
-        }
-    }));
+    link_args.extend(
+        ffi_libraries
+            .iter()
+            .map(|name| reml_mir::extern_links::library_argument(name, windows)),
+    );
     let stage = |name: &str, program: &Path, args| AotCommand {
         stage: name.into(),
         program: program.to_path_buf(),

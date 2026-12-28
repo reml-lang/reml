@@ -31,12 +31,20 @@ fn plain(mut instr: &LlvmInstr) -> &LlvmInstr {
 
 /// 箱を受け取るランタイム関数か、同じモジュールで定義した関数か。C の関数は番地を受け取る。
 fn takes_boxes(callee: &str, defined: &HashSet<String>) -> bool {
+    runtime_takes_boxes(callee) || defined.contains(callee)
+}
+
+fn runtime_takes_boxes(callee: &str) -> bool {
     matches!(callee, "@inc_ref" | "@dec_ref")
         || callee.starts_with("@reml_box_")
         || callee.starts_with("@reml_unbox_")
         || callee.starts_with("@reml_option_")
         || callee.starts_with("@reml_result_")
-        || defined.contains(callee)
+}
+
+/// 箱を扱うランタイム関数か。番地を扱う C 関数としては宣言できない。
+pub(super) fn handles_boxes(callee: &str) -> bool {
+    BOX_SOURCES.contains(&callee) || runtime_takes_boxes(callee)
 }
 
 /// 番地の型の引数を持てる関数か。C の関数には、別名を外した `ptr` で渡す。

@@ -6,6 +6,8 @@ use reml_frontend::typeck::{TypecheckConfig, TypecheckDriver};
 fn extern_metadata_is_lossless_from_ast_through_shared_mir() {
     let parsed = ParserDriver::parse(
         r#"
+@link(framework: "Foundation")
+@link(library: "objc")
 extern "C" {
   @target("arm64-apple-darwin")
   @link_name("native_sum")
@@ -67,4 +69,11 @@ extern "C" {
     assert_eq!(shared.target.as_deref(), Some("arm64-apple-darwin"));
     assert!(shared.ownership.is_none());
     assert_eq!(shared.ownership_contracts, typed.ownership_contracts);
+    assert_eq!(
+        shared.links,
+        [
+            reml_mir::extern_links::MirExternLink::Framework("Foundation".into()),
+            reml_mir::extern_links::MirExternLink::Library("objc".into()),
+        ]
+    );
 }

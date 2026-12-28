@@ -853,7 +853,7 @@ fn build_artifacts_with_events(
         stages.push(llc_asm_stage);
     }
 
-    let clang_invocation = resolve_clang_invocation(&object_path, &executable_path)?;
+    let clang_invocation = resolve_clang_invocation(&mir_path, &object_path, &executable_path)?;
     let clang_stage = run_stage(
         "clang",
         &clang_invocation,
@@ -2293,6 +2293,7 @@ fn resolve_llc_asm_invocation(
 }
 
 fn resolve_clang_invocation(
+    mir_path: &Path,
     object_path: &Path,
     executable_path: &Path,
 ) -> Result<CommandInvocation, String> {
@@ -2327,6 +2328,16 @@ fn resolve_clang_invocation(
         args.push("-lm".to_string());
     } else {
         return Err("このプラットフォームでは clang リンクをサポートしていません。".to_string());
+    }
+    let mir = std::fs::read(mir_path)
+        .map_err(|err| format!("MIR を読めません: {} ({err})", mir_path.display()))?;
+    for link in reml_mir::extern_links::used_extern_links(&mir)? {
+        args.extend(
+            link.linker_arguments(std::env::consts::OS)
+                .ok_or_else(|| {
+                    format!("フレームワーク `{}` は macOS でだけ使えます。", link.name())
+                })?,
+        );
     }
 
     Ok(CommandInvocation {

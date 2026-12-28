@@ -417,6 +417,7 @@ impl MirModule {
                     target: extern_item.target.clone(),
                     ownership: extern_item.ownership.clone(),
                     ownership_contracts: extern_item.ownership_contracts.clone(),
+                    links: extern_item.links.clone(),
                 })
                 .collect(),
             dict_refs: module.dict_refs.clone(),
@@ -839,6 +840,7 @@ impl TryFrom<&MirExtern> for SharedExternBinding {
             target: extern_item.target.clone(),
             ownership: extern_item.ownership.clone(),
             ownership_contracts: extern_item.ownership_contracts.clone(),
+            links: extern_item.links.clone(),
         })
     }
 }
@@ -1225,6 +1227,9 @@ pub struct MirExtern {
     /// The verified versioned ownership contract.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub ownership_contracts: Vec<reml_mir::MirFfiOwnershipContract>,
+    /// Libraries requested with `@link`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<reml_mir::extern_links::MirExternLink>,
 }
 
 /// MIR representation of an extern parameter.
@@ -5049,6 +5054,7 @@ mod shared_contract_tests {
             target: None,
             ownership: None,
             ownership_contracts: Vec::new(),
+            links: Vec::new(),
         };
         let projected = SharedExternBinding::try_from(&extern_item).expect("extern should project");
         assert_eq!(projected.abi, SharedExternAbi::C);

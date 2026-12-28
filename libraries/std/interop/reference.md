@@ -817,6 +817,24 @@ fn with_abi_adaptation(fn_ptr: ForeignFunction, conv: CallingConvention) -> Resu
 
 `extern "C"` は既定のC呼出規約を示す。callback trampolineはRemlクロージャとC関数ポインタを橋渡しし、`errno`やreturn codeは`Result`へ正規化する標準パターンを持つ。各境界の詳細は§6.4・§6.5を参照する。
 
+1つの C 関数を違う型で使うときは、宣言ごとに Reml 側の名前を変え、`@link_name` に同じ名前を書く。型ごとに正しいレジスタで値を受け渡す。型の食い違いは警告しないため、C 側が受け付ける型かは呼び出し側が確かめる。 [規則](../../../spec/boundaries/native-interop.md#外部関数の宣言extern)
+
+```reml
+extern "C" {
+  @link_name("labs") fn abs_signed(value: i64) -> i64;
+  @link_name("labs") fn abs_unsigned(value: i64) -> u64;
+}
+```
+
+OS のライブラリにある関数を使うときは、`extern` の前に `@link` を書く。macOS のフレームワークは `framework`、それ以外は `library` で指定する。使う側のプロジェクトに設定は要らない。 [規則](../../../spec/boundaries/native-interop.md#外部関数の宣言extern)
+
+```reml
+@link(framework: "AudioToolbox")
+extern "C" {
+  fn AudioComponentCount(description: Option<CPtr<u8>>) -> u32;
+}
+```
+
 Reml の固定長配列 `[T; N]` と、読み取り借用・書き込み借用のスライス `&[T]`・`&write [T]` は、現行の C 外部宣言で引数・戻り値に直接指定できない。型検査は `ffi.contract.sequence_layout_required` を返す。C 側がポインタと長さを取る場合は、C 宣言と一致する明示的なポインタ型・整数幅を使い、所有者と呼び出し中の借用を FFI 契約で指定する。
 
 固定幅スカラー署名の `FnPtr<Args, Ret>` を使い、Reml から C のコードアドレスを間接呼び出しできる。コードアドレスは条件を満たす extern 宣言の参照、または C の戻り値から取得する。対応する C 関数へ引数として渡すこともできる。選定済みの署名、`unsafe` と `ffi` の要件、NULL の扱いは [1.9 §4.5](../../../spec/boundaries/native-interop.md#45-ffi) を参照する。

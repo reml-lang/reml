@@ -13043,6 +13043,7 @@ fn collect_externs(decls: &[Decl], env: &TypeEnv) -> Vec<typed::TypedExtern> {
 fn collect_externs_from_decl(decl: &Decl, env: &TypeEnv, externs: &mut Vec<typed::TypedExtern>) {
     match &decl.kind {
         DeclKind::Extern { abi, functions, .. } => {
+            let links = extract_extern_links(&decl.attrs);
             for item in functions {
                 let name = item.signature.binding_key();
                 let Some(symbol) = resolve_extern_symbol(abi, &item.signature.name.name, &item.attrs)
@@ -13072,6 +13073,7 @@ fn collect_externs_from_decl(decl: &Decl, env: &TypeEnv, externs: &mut Vec<typed
                     target: extract_extern_attribute(&item.attrs, "target"),
                     ownership: None,
                     ownership_contracts,
+                    links: links.clone(),
                 });
             }
         }
@@ -13242,6 +13244,21 @@ fn extract_ownership_contracts(
                 allocator_domain: attribute_named_string(attr, "allocator"),
                 destructor_symbol: attribute_named_string(attr, "destructor"),
             })
+        })
+        .collect()
+}
+
+/// `extern` のまとまりに付けた `@link` を、書いた順で取り出す。
+fn extract_extern_links(attrs: &[Attribute]) -> Vec<reml_mir::extern_links::MirExternLink> {
+    use reml_mir::extern_links::MirExternLink;
+
+    attrs
+        .iter()
+        .filter(|attr| attr.name.name == "link")
+        .filter_map(|attr| {
+            attribute_named_string(attr, "framework")
+                .map(MirExternLink::Framework)
+                .or_else(|| attribute_named_string(attr, "library").map(MirExternLink::Library))
         })
         .collect()
 }

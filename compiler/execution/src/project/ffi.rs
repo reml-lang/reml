@@ -8,12 +8,7 @@ use super::FrontendManifest;
 
 pub(super) fn validate(root: &Path, config: &NativeFfiSection) -> Result<(), String> {
     for library in &config.libraries {
-        if library.is_empty()
-            || library.starts_with('-')
-            || !library
-                .bytes()
-                .all(|ch| ch.is_ascii_alphanumeric() || b"_+.-".contains(&ch))
-        {
+        if !reml_mir::extern_links::is_link_name(library) {
             return Err(format!(
                 "ffi.build.config_invalid: C ライブラリ名が不正です ({library})"
             ));

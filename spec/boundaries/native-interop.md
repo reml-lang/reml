@@ -225,6 +225,35 @@ externの署名、外部symbol、ABI、target、呼出規約、所有権を一�
 
 `extern "C" fn` と `extern "C" { ... }` の各外部関数で、宣言の識別子が C の単純な識別子（先頭が ASCII 英字または `_`、以降が ASCII 英数字または `_`）なら、`@link_name` を省略できる。省略時は宣言の識別子をリンク名に使い、モジュール修飾やインポートの別名はリンク名に含めない。異なるリンク名を使うときは `@link_name("...")` を指定する。明示属性が不正な場合や、属性を省略できない宣言にリンク名がない場合は診断する。
 
+1つの C 関数を、`@link_name` で同じリンク名を指定し、違う型で何度でも宣言できる。呼び出しは、それぞれの宣言の型の呼出規約に従う。引数の数、引数と戻り値の型、固定長と可変長、値で渡す `struct` が違ってもよい。別々のモジュールに置いた宣言も同じ扱いになる。型の食い違いは警告しない。それぞれの型が C 関数の受け付ける形であることは、`unsafe` で呼ぶ側が保証する。LLVM AOT で使え、QBE、Cranelift、MLIR 経路は型の違う宣言を拒否する。 [複数の型の適合例](cases/ffi/extern-signatures.reml)
+
+呼び出す C 関数のリンク名が、同じ実行ファイルの Reml 関数の名前と重なるか、処理系が内部で使う関数の名前と重なって型が合わない場合は、`backend.mir.extern.symbol_conflict` で拒否する。
+
+外部関数を提供する OS のライブラリは、`extern` 宣言の前に `@link` で指定する。指定は宣言と一緒に伝わるため、別のモジュールやパッケージから使う側は何も書かなくてよい。
+
+```reml
+@link(framework: "Foundation")
+@link(library: "objc")
+extern "C" {
+  fn objc_getClass(name: std.interop.c.string.CStrView) -> Option<CPtr<u8>>;
+}
+```
+
+| 指定 | macOS | Linux | Windows |
+| --- | --- | --- | --- |
+| `framework: "名前"` | `-framework 名前` | 拒否 | 拒否 |
+| `library: "名前"` | `-l名前` | `-l名前` | `名前.lib` |
+
+- 1つの `@link` に、`framework` と `library` のどちらか1つを書く。複数を指定するときは `@link` を繰り返す。
+- `extern` 宣言の全体に付ける。`{ ... }` の中の関数ごとには付けられない。
+- 名前に使えるのは英数字と `_`、`+`、`.`、`-` で、`-` では始められない。違反は `language.attribute.invalid_arguments` で拒否する。
+- プログラムが宣言内の関数を1つでも使えば、その宣言の指定をすべてリンクする。どの関数も使わない宣言の指定は無視する。使うかどうかは、取り込んだモジュールの関数も含めて判定し、`main` から呼ばれるかは問わない。
+- 使う宣言に `framework` があり、対象が macOS でなければ `ffi.link.framework_unsupported` で拒否する。OS ごとの指定は `@cfg(target_os: "macos")` などで選ぶ。
+- AOT で使える。JIT と Wasm は、指定のある関数を使う入力を `execution.engine.unsupported` で拒否する。
+- 指定したライブラリがあるかは、リンク時に初めて分かる。
+
+[OS ごとに指定する適合例](cases/ffi/extern-link.reml) ・ [不正な名前の例](cases/ffi/extern-link-invalid-name.reml)
+
 宣言の構文は[宣言の種類](../source/modules.md#b4-宣言の種類)、呼出しに必要な `unsafe` と効果の規則は[FFI と unsafe ブロック](#d1-ffi-と-unsafe-ブロック)を参照する。
 
 属性の検査に通ったことは、外部symbolの結合や呼出しの安全性を確認したことではない。

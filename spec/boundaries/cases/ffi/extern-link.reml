@@ -1,0 +1,24 @@
+// OS のライブラリをソースで指定する。OS ごとの指定は `@cfg` で選ぶ。
+@cfg(target_os: "macos")
+@link(framework: "Foundation")
+@link(library: "objc")
+extern "C" { fn objc_getClass(name: std.interop.c.string.CStrView) -> Option<CPtr<u8>>; }
+
+@cfg(target_os: "macos")
+fn available() -> bool = unsafe objc_getClass(c"NSProcessInfo").is_some()
+
+@cfg(target_os: "linux")
+@link(library: "m")
+extern "C" fn cos(value: f64) -> f64;
+
+@cfg(target_os: "linux")
+fn available() -> bool = unsafe cos(0.0) == 1.0
+
+@cfg(target_os: "windows")
+@link(library: "kernel32")
+extern "C" fn GetCurrentProcessId() -> u32;
+
+@cfg(target_os: "windows")
+fn available() -> bool = unsafe GetCurrentProcessId() != 0
+
+fn main() -> int = if available() { 0 } else { 1 }

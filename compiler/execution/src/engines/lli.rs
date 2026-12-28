@@ -355,6 +355,7 @@ pub fn run_lli(options: &LliOptions, toolchain: &LliToolchain) -> ExecutionOutco
         if stage == "frontend" {
             if let Some(diagnostic) =
                 reml_driver::preflight::unsupported_mir_engine_diagnostic(&mir, "lli")
+                    .or_else(|| crate::native_links::unsupported_engine(&mir, "lli"))
             {
                 let mut outcome = failed_with_termination(
                     options,

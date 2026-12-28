@@ -812,6 +812,7 @@ mod tests {
             target: Some(target.into()),
             ownership: None,
             ownership_contracts: Vec::new(),
+            links: Vec::new(),
         }
     }
 

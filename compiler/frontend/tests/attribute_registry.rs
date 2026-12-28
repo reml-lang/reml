@@ -323,8 +323,8 @@ fn ownership_v1_is_structural_and_legacy_shape_is_rejected() {
 fn normative_catalog_covers_every_registry_entry() {
     assert_eq!(
         ATTRIBUTE_SPECS.len(),
-        28,
-        "公開カタログには28属性を掲載する"
+        29,
+        "公開カタログには29属性を掲載する"
     );
     let unique = ATTRIBUTE_SPECS
         .iter()
@@ -368,4 +368,47 @@ fn registered_targets_do_not_overclaim_unconsumed_trait_items() {
         lookup_attribute("must_await").expect("must_await").targets,
         &[AttributeTarget::Function]
     );
+}
+
+#[test]
+fn link_requires_one_kind_and_a_safe_name() {
+    let source = |attribute: &str| {
+        format!("{attribute}\nextern \"C\" {{ fn labs(value: i64) -> i64; }}")
+    };
+    for valid in [
+        "@link(framework: \"Foundation\")\n@link(library: \"objc\")",
+        "@[link(library: \"stdc++\"), link(library: \"pcre2-8\")]",
+    ] {
+        let result = ParserDriver::parse(&source(valid));
+        assert!(result.diagnostics.is_empty(), "{valid}: {:?}", result.diagnostics);
+    }
+    for (attribute, reason, highlighted) in [
+        ("@link()", "link_kind_required", "@link()"),
+        (
+            "@link(framework: \"A\", library: \"b\")",
+            "link_kind_required",
+            "@link(framework: \"A\", library: \"b\")",
+        ),
+        ("@link(\"z\")", "named_argument_required", "\"z\""),
+        ("@link(library: \"-lz\")", "invalid_link_name", "\"-lz\""),
+        ("@link(library: \"a b\")", "invalid_link_name", "\"a b\""),
+        ("@link(framework: \"a,b\")", "invalid_link_name", "\"a,b\""),
+    ] {
+        let source = source(attribute);
+        let diagnostic = diagnostic_for_reason(&source, reason);
+        assert_eq!(
+            diagnostic.code.as_deref(),
+            Some("language.attribute.invalid_arguments")
+        );
+        let span = diagnostic.primary_span().expect("位置");
+        assert_eq!(
+            &source[span.start as usize..span.end as usize],
+            highlighted,
+            "{attribute}"
+        );
+    }
+    assert!(has_code(
+        "extern \"C\" { @link(library: \"z\") fn labs(value: i64) -> i64; }",
+        "language.attribute.invalid_target"
+    ));
 }

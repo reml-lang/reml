@@ -1053,6 +1053,7 @@ pub(super) fn call_by_value(
         arguments.push(("ptr".into(), pointer));
     }
 
+    super::extern_declarations::reference(ssa, &call.symbol);
     let shim = call.bridge_symbol();
     register_direct_call_decl(ssa, &shim, "void", &arguments);
     instrs.push(LlvmInstr::Call {

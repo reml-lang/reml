@@ -158,10 +158,17 @@ fn append_argument_diagnostics(
 ) {
     for issue in validate_attribute_arguments(attr, spec) {
         let field = issue.field.as_deref().unwrap_or("<positional>");
-        let mut diagnostic = FrontendDiagnostic::new(format!(
-            "`@{}` の引数 `{field}` が属性schemaと一致しません。",
-            spec.name
-        ))
+        let message = match issue.reason {
+            "link_kind_required" | "named_argument_required" if spec.name == "link" => {
+                "`@link` には `framework` と `library` のどちらか1つを書いてください。".into()
+            }
+            "invalid_link_name" => format!(
+                "`@link` の名前 `{}` が不正です。英数字と `_`、`+`、`.`、`-` を使い、`-` で始めないでください。",
+                issue.actual
+            ),
+            _ => format!("`@{}` の引数 `{field}` が属性schemaと一致しません。", spec.name),
+        };
+        let mut diagnostic = FrontendDiagnostic::new(message)
         .with_severity(DiagnosticSeverity::Error)
         .with_domain(DiagnosticDomain::Parser)
         .with_code("language.attribute.invalid_arguments")
