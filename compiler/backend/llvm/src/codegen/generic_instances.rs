@@ -866,7 +866,7 @@ impl LlvmBuilder {
 
 fn is_owned_instance_type(ty: &str, ssa: &LlvmBuilder) -> bool {
     matches!(ty, "Str" | "String")
-        || ssa.is_small_struct(ty)
+        || ssa.is_unboxed_value(ty)
         || ssa.ctor_registry.owns_sync(ty)
         || ssa.is_inline_owned_aggregate(ty)
         || ssa.record_layout_for(ty).is_some()

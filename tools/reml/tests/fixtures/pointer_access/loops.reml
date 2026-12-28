@@ -1,0 +1,18 @@
+// ポインタを変数、引数、戻り値で持つだけのループは、番地の箱を作らない。
+use std.interop.c.pointer as C
+extern "C" { fn calloc(count: u64, size: u64) -> CMutPtr<f64>; }
+fn next(p: CMutPtr<f64>) -> CMutPtr<f64> = unsafe C.offset_mut(p, 1)
+fn walk(start: CMutPtr<f64>, count: int) -> f64 {
+  var p = start
+  var total = 0.0
+  var i = 0
+  while i < count {
+    let here = if i % 2 == 0 { p } else { unsafe C.offset_mut(start, i) }
+    unsafe C.store_unchecked(here, unsafe C.load_unchecked(here) + 1.0)
+    total = total + unsafe C.load_unchecked(here)
+    p = next(p)
+    i = i + 1
+  }
+  total
+}
+fn main() -> int = if walk(unsafe calloc(100, 8), 100) == 100.0 { 0 } else { 1 }

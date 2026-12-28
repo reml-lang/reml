@@ -130,6 +130,52 @@ fn option_and_result_methods_return_owned_values() {
 }
 
 #[test]
+fn branches_and_pipelines_keep_the_values_they_choose() {
+    expect_output(
+        include_str!("fixtures/reliability/collections/branch_owned_values.reml"),
+        "143500 10200 100798\n",
+    );
+}
+
+/// 呼び出しのたびに作るクロージャ、`Iter`、文字列、`Table` などを残さない。使用量は macOS の関数で調べる。
+#[test]
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+fn temporary_closures_and_iterators_are_released() {
+    for optimization in ["0", "2"] {
+        let output = Command::new(env!("CARGO_BIN_EXE_reml"))
+            .args(["run", "--engine", "aot", "--optimization", optimization])
+            .args(["--capability", "ffi", "--capability", "native", "-c"])
+            .arg(include_str!(
+                "fixtures/reliability/collections/released_values.reml"
+            ))
+            .output()
+            .expect("Reml のプログラムを実行する");
+        assert!(output.status.success(), "{output:?}");
+        assert_eq!(String::from_utf8_lossy(&output.stdout), "18 18\n36 28 38\n終了\n");
+    }
+}
+
+/// 値を返す型の関数が必ず停止しても、ビルドできる。
+#[test]
+fn functions_that_always_panic_build_for_every_scalar_result() {
+    for (ty, test) in [
+        ("i32", "== 1"),
+        ("u32", "== 1"),
+        ("char", "== 'a'"),
+        ("i64", "== 1"),
+        ("string", "== \"a\""),
+    ] {
+        expect_panic(
+            &format!(
+                "fn stop() -> {ty} = panic(\"止まる\")\nfn main() {{\n  println(\"start\")\n  if stop() {test} {{ println(\"続いた\") }}\n}}\n"
+            ),
+            "start\n",
+            "止まる",
+        );
+    }
+}
+
+#[test]
 fn expect_reports_its_message() {
     expect_panic(
         "fn main() {\n  let value: Option<int> = .None\n  println(\"start\")\n  let _ = value.expect(\"値がない\")\n}\n",

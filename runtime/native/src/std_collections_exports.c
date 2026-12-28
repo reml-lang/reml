@@ -83,6 +83,11 @@ REML_WEAK int reml_collection_value_compare(uintptr_t lhs, uintptr_t rhs) {
             int compared = string_compare(&ls, &rs);
             return (compared > 0) - (compared < 0);
         }
+        case REML_TAG_C_ADDRESS: {
+            uintptr_t lvalue = (uintptr_t)*(void* const*)lptr;
+            uintptr_t rvalue = (uintptr_t)*(void* const*)rptr;
+            return (lvalue > rvalue) - (lvalue < rvalue);
+        }
         default:
             return lhs < rhs ? -1 : 1;
     }

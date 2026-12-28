@@ -37,7 +37,7 @@ use super::super::{
     INTRINSIC_UNBOX_BOOL, INTRINSIC_UNBOX_I64, INTRINSIC_UNBOX_STRING,
 };
 use crate::{ffi_lowering::FfiCallSignature, target_machine::Triple, type_mapping::RemlType};
-use crate::type_mapping::INTEGER_SLICE_LLVM_TYPE;
+use crate::type_mapping::{C_ADDRESS_LLVM_TYPE, INTEGER_SLICE_LLVM_TYPE};
 use reml_api_ids::{ASSERTION_MISMATCH, ASSERTION_MISMATCH_SYMBOL, GENERATOR_FROM_THUNK};
 use reml_mir::c_scalar::{
     c_variadic_scalar, CForeignPointee, CFunctionPointer, CObjectPointer, COwnedPointer, CParameterType, CScalarType, C_CALLBACK_BIND, C_CALLBACK_FREE,
@@ -73,17 +73,7 @@ pub(in crate::codegen) fn emit(
             .then_some(callee)
             .into_iter()
             .chain(args)
-            .enumerate()
-            .map(|(index, arg)| {
-                if external.takes_address(index) {
-                    let address = super::super::c_structs::emit_computed_address(*arg, expr_map, ssa);
-                    if let Some(address) = address {
-                        ssa.computed_addresses.insert(address.operand.clone());
-                        return address;
-                    }
-                }
-                emit_value_expr(*arg, expr_map, ssa)
-            })
+            .map(|arg| emit_value_expr(*arg, expr_map, ssa))
             .collect();
         return external.emit(operands, args, expr_map, ssa);
     }
@@ -218,17 +208,6 @@ pub(in crate::codegen) fn c_call_signature<'a>(
 impl CCall<'_> {
     pub(in crate::codegen) fn is_indirect(&self) -> bool {
         matches!(self, Self::Indirect(_))
-    }
-
-    /// 引数が、空にならない C オブジェクトの番地か。
-    pub(in crate::codegen) fn takes_address(&self, index: usize) -> bool {
-        let Self::Direct(external) = self else {
-            return false;
-        };
-        external.pointer_arguments.iter().any(|(position, parameter)| {
-            *position == index
-                && matches!(parameter, CParameterType::Address(address) if !address.nullable)
-        })
     }
 
     pub(in crate::codegen) fn emit(
@@ -459,13 +438,11 @@ fn emit_extern(
             CParameterType::Address(address) if *position == index => Some(address),
             _ => None,
         });
-        let operand = if object_pointer.is_some() && ssa.computed_addresses.remove(&operand.operand) {
-            operand
-        } else if let Some(address) = object_pointer {
+        let operand = if let Some(address) = object_pointer {
             address_releases.extend(release_borrowed_call_temporary(
                 source_args[index], &operand.operand, expr_map, ssa,
             ));
-            super::super::c_structs::unbox_pointer(operand, address.nullable, ssa)
+            super::super::c_structs::to_native(operand, address.nullable, ssa)
         } else if operand.ty == INTEGER_SLICE_LLVM_TYPE
             && pointer_arguments.iter().any(|(position, parameter)| {
                 *position == index
@@ -756,7 +733,7 @@ fn emit_extern(
         instrs,
     };
     if let Some(address) = address_result.filter(|_| !external.has_borrowed_callback()) {
-        super::super::c_structs::box_pointer(value, address.nullable, ssa)
+        super::super::c_structs::from_native(value, address.nullable)
     } else {
         value
     }
@@ -1927,7 +1904,7 @@ fn indirect(
     }
     release_indirect_temporaries(
         borrowed_temporaries,
-        &callee_operand,
+        (*callee, &callee_operand),
         expr_map,
         &mut instrs,
         ssa,
@@ -2002,6 +1979,10 @@ fn try_some(
     let arg = *args.first()?;
     let mut value = emit_value_expr(arg, expr_map, ssa);
     let source_ty = expr_map.get(&arg).map(|expr| expr.ty.as_str());
+    if value.ty == C_ADDRESS_LLVM_TYPE {
+        // 番地は null にならないため、`Some` は型だけを変える。
+        return Some(super::super::c_structs::from_native(value, true));
+    }
     let pointer_type = ssa.pointer_type();
     if !move_sync_component(arg, &mut value, expr_map, ssa)
         && value.ty == pointer_type
@@ -2527,7 +2508,11 @@ fn prepare_direct_argument(
         param_types
             .as_ref()
             .and_then(|params| params.get(index).cloned())
-            .or_else(|| arg_expr.and_then(|expr| map_type_token_to_llvm(&expr.ty, ssa)))
+            .or_else(|| {
+                arg_expr
+                    .and_then(|expr| map_type_token_to_llvm(&expr.ty, ssa))
+                    .map(|ty| native_carrier(ty, ssa))
+            })
             .unwrap_or_else(|| value.ty.clone())
     };
     if let Some(shape) = abi.param_type_tokens.as_ref()
@@ -2553,6 +2538,14 @@ fn prepare_direct_argument(
         prepare_pointer_argument(call_name, argument, abi, prepared, ssa);
     } else {
         prepare_scalar_argument(call_name, argument, arg_ty, prepared, ssa);
+    }
+}
+
+/// モジュールの外にあるランタイム関数が受け渡す型。番地は箱に入れて渡す。
+fn native_carrier(ty: String, ssa: &LlvmBuilder) -> String {
+    match inline_aggregate::from_llvm_type(&ty, &ssa.type_mapping) {
+        Some(inline_aggregate::InlineAggregate::Address { .. }) => ssa.pointer_type(),
+        _ => ty,
     }
 }
 
@@ -2791,7 +2784,11 @@ fn direct_return_abi(call_name: &str, ty: &str, ssa: &LlvmBuilder) -> DirectRetu
     } else {
         ssa.function_return_type(call_name)
             .cloned()
-            .or_else(|| expected_ret_ty.clone())
+            .or_else(|| {
+                let ty = expected_ret_ty.clone()?;
+                let in_module = call_name.starts_with("__reml_module_binding_cached__");
+                Some(if in_module { ty } else { native_carrier(ty, ssa) })
+            })
             .unwrap_or_else(|| ssa.pointer_type())
     };
     DirectReturnAbi {
@@ -3253,6 +3250,10 @@ fn prepare_indirect_arguments(
         if !ssa.is_wasm_target()
             && !compiler_boxed
             && source_ty.is_some_and(|ty| ssa.ctor_registry.owns_language_parameter(ty))
+            // 借用する仮引数には貸すだけなので、呼び出しの後で一時値を解放する。
+            && !parameter_tokens
+                .and_then(|params| params.get(index))
+                .is_some_and(|token| token.starts_with('&'))
         {
             if prepare_binding_ownership(*arg, source_ty, expr_map, ssa, &mut value.instrs) {
                 register_refcount_decls(ssa);
@@ -3323,7 +3324,7 @@ fn emit_argument_ownership(
 
 fn release_indirect_temporaries(
     borrowed_temporaries: Vec<(MirExprId, String, bool)>,
-    callee_operand: &str,
+    (callee, callee_operand): (MirExprId, &str),
     expr_map: &HashMap<MirExprId, &MirExpr>,
     instrs: &mut Vec<LlvmInstr>,
     ssa: &mut LlvmBuilder,
@@ -3337,7 +3338,12 @@ fn release_indirect_temporaries(
             ));
         }
     }
-    instrs.extend(ssa.release_discarded_owned_value(callee_operand, None));
+    // `make()(x)` のように、関数が返したクロージャを変数に入れずに呼ぶ場合も解放する。
+    let mut releases = release_borrowed_call_temporary(callee, callee_operand, expr_map, ssa);
+    if releases.is_empty() {
+        releases = ssa.release_discarded_owned_value(callee_operand, None);
+    }
+    instrs.extend(releases);
 }
 
 pub(in crate::codegen) fn finish_indirect_result(

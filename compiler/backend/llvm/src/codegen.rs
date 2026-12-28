@@ -34,6 +34,7 @@ use reml_mir::{
 };
 
 mod abandonment;
+mod address_check;
 mod adt_method;
 mod algebraic_place;
 mod builtin;
@@ -2894,8 +2895,6 @@ struct LlvmBuilder {
     parse_arg_cleanup_scopes: Vec<Vec<String>>,
     /// Reml RC closure created by expression evaluation and still awaiting a binding, return, or argument consumption.
     owned_closure_temporaries: HashSet<String>,
-    /// 箱に入れずに計算し、外部関数の引数として消費されるのを待つ C の番地。
-    computed_addresses: HashSet<String>,
     /// Values whose reference counts are decremented after a callback, tracked separately for each nested parse call.
     closure_arg_cleanup_scopes: Vec<Vec<String>>,
     /// Name of a local after its uniquely owned value moves to another binding.
@@ -3012,7 +3011,6 @@ impl LlvmSharedContext {
             owned_parse_temporaries: HashSet::new(),
             parse_arg_cleanup_scopes: Vec::new(),
             owned_closure_temporaries: HashSet::new(),
-            computed_addresses: HashSet::new(),
             closure_arg_cleanup_scopes: Vec::new(),
             moved_unique_locals: HashSet::new(),
         }
@@ -3654,9 +3652,13 @@ impl LlvmBuilder {
         inline_aggregate::struct_name(ty, &self.type_mapping).is_some()
     }
 
+    /// 箱に入れずに値で扱い、解放するものを持たない型か調べる。
+    fn is_unboxed_value(&self, ty: &str) -> bool {
+        self.is_small_struct(ty) || crate::type_mapping::c_address_nullability(ty).is_some()
+    }
+
     fn is_inline_owned_aggregate(&self, ty: &str) -> bool {
         foreign_pointer_argument(ty).is_some()
-            || reml_mir::c_scalar::CObjectPointer::from_type_token(ty).is_some()
             || is_channel_endpoint_type_token(ty)
             || ty.starts_with("Tuple<")
             || ty.starts_with("Range<")
@@ -3686,7 +3688,7 @@ impl LlvmBuilder {
     }
 
     fn uses_generic_refcount(&self, ty: &str) -> bool {
-        if self.is_small_struct(ty) {
+        if self.is_unboxed_value(ty) {
             return false;
         }
         is_erased_type_variable(ty)
@@ -3916,13 +3918,16 @@ impl CodegenContext {
         self.llvm_ir_builder.type_mapping = self.type_mapping.clone();
     }
 
-    /// 小さい `struct` を受け渡す関数の引数と戻り値を、値で渡す型にする。
-    pub(crate) fn pass_small_structs_by_value(&self, functions: &mut [MirFunction]) {
+    /// 小さい `struct` と C ポインタを受け渡す関数の引数と戻り値を、値で渡す型にする。
+    pub(crate) fn pass_unboxed_values(&self, functions: &mut [MirFunction]) {
+        let by_value = |token: &str| {
+            self.type_mapping.small_struct(token).is_some()
+                || crate::type_mapping::c_address_nullability(token).is_some()
+                || self.type_mapping.declares_sum(token)
+        };
         for function in functions {
             for (ty, token) in function.params.iter_mut().zip(&function.param_type_tokens) {
-                if self.type_mapping.small_struct(token).is_some()
-                    || self.type_mapping.declares_sum(token)
-                {
+                if by_value(token) {
                     *ty = self.type_mapping.value_type(token);
                 }
             }
@@ -3931,12 +3936,35 @@ impl CodegenContext {
                 let body = function.exprs.iter().find(|expr| expr.id == body)?;
                 Some(body.ty.as_str())
             });
-            let result = result.filter(|token| {
-                self.type_mapping.small_struct(token).is_some()
-                    || self.type_mapping.declares_sum(token)
-            });
+            let result = result.filter(|token| by_value(token));
             if let Some(token) = result {
                 function.ret = Some(self.type_mapping.value_type(token));
+            }
+        }
+    }
+
+    /// 借用する引数に書いた一時値を、`&Table<K, V>` ではなく `Table<K, V>` として扱う。
+    ///
+    /// フロントエンドは引数の式に仮引数と同じ借用の型を付ける。変数とその欄は借用のままだが、
+    /// それ以外の式と、一時値の欄は値を所有するので、呼び出しの後で解放する。
+    pub(crate) fn own_storage_temporaries(&self, functions: &mut [MirFunction]) {
+        for function in functions {
+            let owners: Vec<_> = {
+                let by_id = function.exprs.iter().map(|expr| (expr.id, expr)).collect();
+                function
+                    .exprs
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(index, expr)| {
+                        let (_, owner) = storage_loans::borrow_mode(&expr.ty)?;
+                        (!self.type_mapping.declares_sum(owner)
+                            && storage_loans::makes_temporary(expr, &by_id))
+                        .then(|| (index, owner.to_owned()))
+                    })
+                    .collect()
+            };
+            for (index, owner) in owners {
+                function.exprs[index].ty = owner;
             }
         }
     }
@@ -5205,6 +5233,18 @@ impl CodegenContext {
                 generated.llvm_ir = self.llvm_ir_builder.render_ir(function);
             }
         }
+        self.reject_confused_addresses();
+        for address_type in [false, true].map(crate::type_mapping::c_address_llvm_type) {
+            let used = self
+                .functions
+                .iter()
+                .any(|entry| entry.llvm_ir.contains(address_type))
+                || llvm_decls.iter().any(|entry| entry.contains(address_type));
+            if used {
+                // 別名は、使う宣言より前に置く必要がある。
+                llvm_decls.insert(0, format!("{address_type} = type ptr"));
+            }
+        }
         let mut globals = self.string_pool.borrow().render_globals();
         globals.extend(self.module_globals.borrow().entries.clone());
         let instances = self.generic_instances.borrow();
@@ -5233,6 +5273,22 @@ impl CodegenContext {
             target_context: self.target_context.clone(),
             bridge_metadata: self.bridge_metadata.clone(),
             lowering_diagnostics: self.lowering_diagnostics.borrow().clone(),
+        }
+    }
+
+    /// 番地と箱を取り違えた関数があれば、メモリを壊す前にビルドを止める。
+    fn reject_confused_addresses(&self) {
+        let defined = self
+            .llvm_functions
+            .iter()
+            .map(|function| sanitize_llvm_global(&function.name))
+            .collect::<HashSet<_>>();
+        for function in &self.llvm_functions {
+            if let Some(instruction) = address_check::find_mismatch(function, &defined) {
+                self.lowering_diagnostics.borrow_mut().push(
+                    LoweringDiagnostic::confused_c_address(function.name.clone(), &instruction),
+                );
+            }
         }
     }
 
@@ -7220,6 +7276,8 @@ fn build_function_wrapper(mir: &MirFunction, shared: &LlvmSharedContext) -> Llvm
         .body
         .and_then(|id| mir.exprs.iter().find(|expr| expr.id == id))
         .map(|expr| expr.ty.as_str())
+        // `panic(...)` だけの本体は `Never` になる。戻り値の箱は宣言した型で選ぶ。
+        .filter(|ty| *ty != "Never")
         .or(mir.return_type_token.as_deref())
         .or(match mir.ret {
             Some(RemlType::Char) => Some("char"),
@@ -12079,6 +12137,7 @@ fn lower_block_propagate_with_defers_to_if_blocks(
     let err_label = format!("{label}.err");
     let cond_label = format!("{label}.cond");
     let flavor = infer_propagate_flavor(ty_hint, ssa);
+    let value_ty = value.ty.clone();
     let residual = value.operand.clone();
     let mut entry_instrs = vec![LlvmInstr::Comment(format!("exec propagate#{body}"))];
     entry_instrs.extend(value.instrs);
@@ -12132,29 +12191,13 @@ fn lower_block_propagate_with_defers_to_if_blocks(
         .with_debug_expr_id(body),
     };
 
-    let payload = ssa.new_tmp("propagate_payload");
-    let ctor_name = match flavor {
-        PropagateFlavor::Option => "Some",
-        PropagateFlavor::Result => "Ok",
-        PropagateFlavor::Invalid => "InvalidPropagate",
-    };
-    if matches!(flavor, PropagateFlavor::Result) {
-        register_ctor_check_decl(ssa, "Ok");
-    }
-    register_propagate_payload_decl(ssa, flavor, ctor_name);
     let mut ok_instrs = vec![LlvmInstr::Comment(format!(
         "propagate ok#{body} -> payload"
     ))];
-    ok_instrs.push(LlvmInstr::Call {
-        result: Some(payload.clone()),
-        ret_ty: ssa.pointer_type(),
-        callee: intrinsic_propagate_payload(flavor, ctor_name, ssa),
-        args: vec![(ssa.pointer_type(), residual.clone())],
-    });
+    let payload = take_propagate_payload(flavor, &value_ty, &residual, ssa, &mut ok_instrs);
     emit_defer_lifo_instrs(defer_lifo, expr_map, ssa, &mut ok_instrs);
-    let payload_ty = infer_propagate_payload_llvm_type(ty_hint, ssa);
     let (payload_value, payload_value_ty) =
-        convert_propagate_payload(payload.clone(), payload_ty, ssa, &mut ok_instrs);
+        convert_propagate_payload(&payload, ty_hint, ssa, &mut ok_instrs);
     let result = if payload_value_ty == result_type {
         payload_value
     } else if payload_value_ty == ssa.pointer_type() {
@@ -12172,7 +12215,7 @@ fn lower_block_propagate_with_defers_to_if_blocks(
             result: Some(result.clone()),
             ret_ty: result_type.to_string(),
             callee: intrinsic_value_for_type(result_type, ssa).into(),
-            args: vec![(result_type.to_string(), payload)],
+            args: vec![(result_type.to_string(), payload.operand)],
         });
         result
     };
@@ -12199,7 +12242,7 @@ fn lower_block_propagate_with_defers_to_if_blocks(
         instrs: vec![format!("propagate err#{body} -> return residual")],
         terminator: format!("ret {residual}"),
     };
-    let residual_ret = format!("{} {}", ssa.pointer_type(), residual);
+    let residual_ret = propagated_return(flavor, &residual, ssa);
     let err_llvm_block = LlvmBlock {
         label: err_label,
         instrs: err_instrs,
@@ -12491,6 +12534,7 @@ fn lower_propagate_value_to_blocks(
     let err_label = format!("propagate.err#{body}");
     let cond_label = format!("propagate.cond#{body}");
     let flavor = infer_propagate_flavor(ty_hint, ssa);
+    let value_ty = value.ty.clone();
     let residual = value.operand.clone();
     let mut entry_instrs = vec![LlvmInstr::Comment(format!("exec propagate#{body}"))];
     entry_instrs.extend(value.instrs);
@@ -12545,28 +12589,12 @@ fn lower_propagate_value_to_blocks(
         .with_debug_expr_id(body),
     };
 
-    let payload = ssa.new_tmp("propagate_payload");
-    let payload_ty = infer_propagate_payload_llvm_type(ty_hint, ssa);
     let mut ok_instrs = vec![LlvmInstr::Comment(format!(
         "propagate ok#{body} -> payload"
     ))];
-    let ctor_name = match flavor {
-        PropagateFlavor::Option => "Some",
-        PropagateFlavor::Result => "Ok",
-        PropagateFlavor::Invalid => "InvalidPropagate",
-    };
-    if matches!(flavor, PropagateFlavor::Result) {
-        register_ctor_check_decl(ssa, "Ok");
-    }
-    register_propagate_payload_decl(ssa, flavor, ctor_name);
-    ok_instrs.push(LlvmInstr::Call {
-        result: Some(payload.clone()),
-        ret_ty: ssa.pointer_type(),
-        callee: intrinsic_propagate_payload(flavor, ctor_name, ssa),
-        args: vec![(ssa.pointer_type(), value.operand.clone())],
-    });
+    let payload = take_propagate_payload(flavor, &value_ty, &residual, ssa, &mut ok_instrs);
     let (payload_value, payload_value_ty) =
-        convert_propagate_payload(payload.clone(), payload_ty, ssa, &mut ok_instrs);
+        convert_propagate_payload(&payload, ty_hint, ssa, &mut ok_instrs);
     let payload_ret = format!("{payload_value_ty} {payload_value}");
     let ok_block = BasicBlock {
         label: ok_label.clone(),
@@ -12589,7 +12617,7 @@ fn lower_propagate_value_to_blocks(
         instrs: vec![LlvmInstr::Comment(format!(
             "propagate err#{body} -> return residual"
         ))],
-        terminator: LlvmTerminator::Ret(Some(format!("{} {}", ssa.pointer_type(), residual)))
+        terminator: LlvmTerminator::Ret(Some(propagated_return(flavor, &residual, ssa)))
             .with_debug_expr_id(body),
     };
 
@@ -12614,6 +12642,7 @@ fn lower_propagate_value_to_match_blocks(
     let err_label = format!("arm{arm_index}.propagate_err#{body}");
     let cond_label = format!("arm{arm_index}.propagate_cond#{body}");
     let flavor = infer_propagate_flavor(ty_hint, ssa);
+    let value_ty = value.ty.clone();
     let residual = value.operand.clone();
     let mut entry_instrs = vec![LlvmInstr::Comment(format!("exec propagate#{body}"))];
     entry_instrs.extend(value.instrs);
@@ -12667,28 +12696,12 @@ fn lower_propagate_value_to_match_blocks(
         .with_debug_expr_id(body),
     };
 
-    let payload = ssa.new_tmp("propagate_payload");
-    let payload_ty = infer_propagate_payload_llvm_type(ty_hint, ssa);
-    let ctor_name = match flavor {
-        PropagateFlavor::Option => "Some",
-        PropagateFlavor::Result => "Ok",
-        PropagateFlavor::Invalid => "InvalidPropagate",
-    };
-    if matches!(flavor, PropagateFlavor::Result) {
-        register_ctor_check_decl(ssa, "Ok");
-    }
-    register_propagate_payload_decl(ssa, flavor, ctor_name);
     let mut ok_instrs = vec![LlvmInstr::Comment(format!(
         "propagate ok#{body} -> payload"
     ))];
-    ok_instrs.push(LlvmInstr::Call {
-        result: Some(payload.clone()),
-        ret_ty: ssa.pointer_type(),
-        callee: intrinsic_propagate_payload(flavor, ctor_name, ssa),
-        args: vec![(ssa.pointer_type(), residual.clone())],
-    });
+    let payload = take_propagate_payload(flavor, &value_ty, &residual, ssa, &mut ok_instrs);
     let (payload_value, payload_value_ty) =
-        convert_propagate_payload(payload.clone(), payload_ty, ssa, &mut ok_instrs);
+        convert_propagate_payload(&payload, ty_hint, ssa, &mut ok_instrs);
     let result = if payload_value_ty == result_type {
         payload_value
     } else if payload_value_ty == ssa.pointer_type() {
@@ -12706,7 +12719,7 @@ fn lower_propagate_value_to_match_blocks(
             result: Some(result.clone()),
             ret_ty: result_type.to_string(),
             callee: intrinsic_value_for_type(result_type, ssa).into(),
-            args: vec![(result_type.to_string(), payload)],
+            args: vec![(result_type.to_string(), payload.operand)],
         });
         result
     };
@@ -12734,7 +12747,7 @@ fn lower_propagate_value_to_match_blocks(
         instrs: vec![LlvmInstr::Comment(format!(
             "propagate err#{body} -> return residual"
         ))],
-        terminator: LlvmTerminator::Ret(Some(format!("{} {}", ssa.pointer_type(), residual)))
+        terminator: LlvmTerminator::Ret(Some(propagated_return(flavor, &residual, ssa)))
             .with_debug_expr_id(body),
     };
 
@@ -12759,6 +12772,7 @@ fn lower_propagate_value_to_if_blocks(
     let err_label = format!("{label}.err");
     let cond_label = format!("{label}.cond");
     let flavor = infer_propagate_flavor(ty_hint, ssa);
+    let value_ty = value.ty.clone();
     let residual = value.operand.clone();
     let mut entry_instrs = vec![LlvmInstr::Comment(format!("exec propagate#{body}"))];
     entry_instrs.extend(value.instrs);
@@ -12812,28 +12826,12 @@ fn lower_propagate_value_to_if_blocks(
         .with_debug_expr_id(body),
     };
 
-    let payload = ssa.new_tmp("propagate_payload");
-    let payload_ty = infer_propagate_payload_llvm_type(ty_hint, ssa);
-    let ctor_name = match flavor {
-        PropagateFlavor::Option => "Some",
-        PropagateFlavor::Result => "Ok",
-        PropagateFlavor::Invalid => "InvalidPropagate",
-    };
-    if matches!(flavor, PropagateFlavor::Result) {
-        register_ctor_check_decl(ssa, "Ok");
-    }
-    register_propagate_payload_decl(ssa, flavor, ctor_name);
     let mut ok_instrs = vec![LlvmInstr::Comment(format!(
         "propagate ok#{body} -> payload"
     ))];
-    ok_instrs.push(LlvmInstr::Call {
-        result: Some(payload.clone()),
-        ret_ty: ssa.pointer_type(),
-        callee: intrinsic_propagate_payload(flavor, ctor_name, ssa),
-        args: vec![(ssa.pointer_type(), residual.clone())],
-    });
+    let payload = take_propagate_payload(flavor, &value_ty, &residual, ssa, &mut ok_instrs);
     let (payload_value, payload_value_ty) =
-        convert_propagate_payload(payload.clone(), payload_ty, ssa, &mut ok_instrs);
+        convert_propagate_payload(&payload, ty_hint, ssa, &mut ok_instrs);
     let result = if payload_value_ty == result_type {
         payload_value
     } else if payload_value_ty == ssa.pointer_type() {
@@ -12851,7 +12849,7 @@ fn lower_propagate_value_to_if_blocks(
             result: Some(result.clone()),
             ret_ty: result_type.to_string(),
             callee: intrinsic_value_for_type(result_type, ssa).into(),
-            args: vec![(result_type.to_string(), payload)],
+            args: vec![(result_type.to_string(), payload.operand)],
         });
         result
     };
@@ -12879,7 +12877,7 @@ fn lower_propagate_value_to_if_blocks(
         instrs: vec![LlvmInstr::Comment(format!(
             "propagate err#{body} -> return residual"
         ))],
-        terminator: LlvmTerminator::Ret(Some(format!("{} {}", ssa.pointer_type(), residual)))
+        terminator: LlvmTerminator::Ret(Some(propagated_return(flavor, &residual, ssa)))
             .with_debug_expr_id(body),
     };
 
@@ -12918,6 +12916,7 @@ fn lower_propagate_operand_to_blocks(
     let err_label = format!("{label}.err");
     let cond_label = format!("{label}.cond");
     let flavor = infer_propagate_flavor(ty_hint, ssa);
+    let value_ty = value.ty.clone();
     let residual = value.operand.clone();
     let mut entry_instrs = vec![LlvmInstr::Comment(format!("exec propagate#{body}"))];
     entry_instrs.extend(value.instrs);
@@ -12971,28 +12970,12 @@ fn lower_propagate_operand_to_blocks(
         .with_debug_expr_id(body),
     };
 
-    let payload = ssa.new_tmp("propagate_payload");
-    let payload_ty = infer_propagate_payload_llvm_type(ty_hint, ssa);
-    let ctor_name = match flavor {
-        PropagateFlavor::Option => "Some",
-        PropagateFlavor::Result => "Ok",
-        PropagateFlavor::Invalid => "InvalidPropagate",
-    };
-    if matches!(flavor, PropagateFlavor::Result) {
-        register_ctor_check_decl(ssa, "Ok");
-    }
-    register_propagate_payload_decl(ssa, flavor, ctor_name);
     let mut ok_instrs = vec![LlvmInstr::Comment(format!(
         "propagate ok#{body} -> payload"
     ))];
-    ok_instrs.push(LlvmInstr::Call {
-        result: Some(payload.clone()),
-        ret_ty: ssa.pointer_type(),
-        callee: intrinsic_propagate_payload(flavor, ctor_name, ssa),
-        args: vec![(ssa.pointer_type(), residual.clone())],
-    });
+    let payload = take_propagate_payload(flavor, &value_ty, &residual, ssa, &mut ok_instrs);
     let (payload_value, payload_value_ty) =
-        convert_propagate_payload(payload.clone(), payload_ty, ssa, &mut ok_instrs);
+        convert_propagate_payload(&payload, ty_hint, ssa, &mut ok_instrs);
     let ok_block = BasicBlock {
         label: ok_label.clone(),
         instrs: vec![format!("propagate ok#{body} -> {next_label}")],
@@ -13010,7 +12993,7 @@ fn lower_propagate_operand_to_blocks(
     let mut err_instrs = vec![LlvmInstr::Comment(format!(
         "propagate err#{body} -> return residual"
     ))];
-    let result = Some(format!("{} {}", ssa.pointer_type(), residual));
+    let result = Some(propagated_return(flavor, &residual, ssa));
     if ssa.panic_propagation {
         let mark = ssa.pending_exit.len();
         let pending = if matches!(flavor, PropagateFlavor::Result) {
@@ -13019,7 +13002,7 @@ fn lower_propagate_operand_to_blocks(
                 temporary: None,
             }
         } else {
-            panic_flow::PendingValue::Boxed(residual)
+            panic_flow::PendingValue::Boxed("null".into())
         };
         ssa.pending_exit.push(pending);
         let terminal = LlvmTerminator::ExplicitReturn(result).with_debug_expr_id(body);
@@ -14346,11 +14329,8 @@ fn retain_block_tail(
             return;
         }
     }
-    if source_ty.is_some_and(|ty| {
-        ssa.is_inline_owned_aggregate(ty)
-            || is_closure_type_token(ty)
-            || is_erased_type_variable(ty)
-    }) && expr_binding_requires_managed_retain(tail, expr_map, ssa)
+    if source_ty.is_some_and(|ty| control_flow_result_is_owned(ty, ssa))
+        && expr_binding_requires_managed_retain(tail, expr_map, ssa)
         && escaped.is_none_or(|name| {
             !ssa.scopes
                 .last()
@@ -14579,7 +14559,7 @@ fn lower_stmt_to_blocks(
             if !terminated {
                 if let Some((operand, ty)) = operand {
                     if let Some(block) = llvm_blocks.last_mut() {
-                        let value_reml_ty = infer_expr_source_type(*value, expr_map, ssa);
+                        let value_reml_ty = infer_binding_source_type(*value, expr_map, ssa);
                         let owns_sync = ty == ssa.pointer_type()
                             && value_reml_ty
                                 .as_deref()
@@ -17360,7 +17340,7 @@ fn emit_builtin_call_inner(
         return builtin::parse_explicit::emit_mir(kind, args, expr_map, ssa);
     }
     if let Some(route) = builtin::errors_generic::route(kind) {
-        return builtin::errors_generic::emit_mir(route, args, expr_map, ssa);
+        return builtin::errors_generic::emit_mir(route, args, result_type_hint, expr_map, ssa);
     }
     match kind {
         BuiltinCallKind::CPointer(operation) => {
@@ -18209,7 +18189,6 @@ fn is_erased_type_variable(token: &str) -> bool {
 /// Keeps nominal records and sums with explicit typed lifecycles separate from generic ARC values.
 fn uses_generic_refcount_for_type(token: &str) -> bool {
     if foreign_pointer_argument(token).is_some()
-        || reml_mir::c_scalar::CObjectPointer::from_type_token(token).is_some()
         || is_io_handle_type(token)
         || storage_loans::is_owner(token)
     {
@@ -18250,6 +18229,11 @@ fn control_flow_result_is_owned(ty: &str, ssa: &LlvmBuilder) -> bool {
     ssa.is_inline_owned_aggregate(ty)
         || is_erased_type_variable(ty)
         || is_package_arc_type_token(ty)
+        || is_closure_type_token(ty)
+        || ssa.uses_generic_refcount(ty)
+            && !ssa.ctor_registry.owns_sync(ty)
+            && !ssa.ctor_registry.owns_storage(ty)
+        || type_lifecycle(ty, ssa).is_some_and(|entry| entry.is_declared_shared_pointer())
 }
 
 /// Emits a branch value that carries its own owner, even when the branch only names a local.
@@ -18289,10 +18273,11 @@ fn release_borrowed_call_temporary(
     if storage_loans::is_projection(expr) {
         return storage_loans::release_projection(operand, ssa);
     }
-    // 値で扱う構造体は所有者を持たない。標準の型と同じ名前でも解放しない。
-    if ssa.is_small_struct(&expr.ty) {
+    // 値で扱う構造体と番地は所有者を持たない。標準の型と同じ名前でも解放しない。
+    if ssa.is_unboxed_value(&expr.ty) {
         return Vec::new();
     }
+    let owns_storage = ssa.ctor_registry.owns_storage(&expr.ty);
     let literal_kind = match &expr.kind {
         MirExprKind::Literal { summary } => Some(parse_literal_summary(summary)),
         _ => None,
@@ -18344,7 +18329,8 @@ fn release_borrowed_call_temporary(
         || value::effect::result_is_owned(expr, ssa)
         || aggregate_projection_is_owned(expr, expr_map, ssa)
         || is_owned_nullary_constructor(expr, ssa)
-        || (control_flow_result && control_flow_result_is_owned(&expr.ty, ssa))
+        || (control_flow_result
+            && (owns_storage || control_flow_result_is_owned(&expr.ty, ssa)))
         || produces_aggregate_literal
         || produces_boxed_scalar_literal
         || produces_layout_description
@@ -18371,9 +18357,10 @@ fn release_borrowed_call_temporary(
     let is_parse_parser = ssa.is_parse_parser(&expr.ty);
     let lifecycle =
         type_lifecycle(&expr.ty, ssa).filter(|lifecycle| lifecycle.is_declared_managed_pointer());
-    if lifecycle.is_some_and(|entry| entry.is_declared_unique_pointer()) {
+    if !owns_storage && lifecycle.is_some_and(|entry| entry.is_declared_unique_pointer()) {
         // A unique call result passed by value transfers its sole owner to the
         // callee. Releasing it again in the caller would be a double drop.
+        // `Table` などの格納型は、受け取る側が所有する引数を呼び出しの準備で除いてある。
         return Vec::new();
     }
     if !produces_temporary || (!uses_generic_refcount && !is_parse_parser && lifecycle.is_none()) {
@@ -18826,7 +18813,11 @@ fn concrete_layout_from_type_token(
         RemlType::F64
     } else if mapped == mapping.layout_of(&RemlType::String).description {
         RemlType::String
-    } else if mapped == mapping.layout_of(&RemlType::Pointer).description {
+    } else if mapped == mapping.layout_of(&RemlType::Pointer).description
+        || [false, true]
+            .map(crate::type_mapping::c_address_llvm_type)
+            .contains(&&*mapped)
+    {
         RemlType::Pointer
     } else {
         return None;
@@ -20512,8 +20503,9 @@ fn infer_propagate_payload_llvm_type(
     let result_args = extract_generic_args_from(ty_hint, "Result");
     if let Some(args) = result_args {
         if let Some(first) = args.first() {
+            let is_address = crate::type_mapping::c_address_nullability(first).is_some();
             if first.trim().starts_with("Record<")
-                || first.trim().starts_with("Option<")
+                || first.trim().starts_with("Option<") && !is_address
                 || first.trim() == "Url"
             {
                 // 保持するのは Result 直下の値。Option や ParseResult の中身は展開しない。
@@ -20545,13 +20537,67 @@ fn infer_propagate_payload_llvm_type(
     None
 }
 
-/// Converts the propagated payload to the specified type.
+/// `try` が取り出した中身。番地のまま持つ `Option` では番地、それ以外では所有する箱になる。
+fn take_propagate_payload(
+    flavor: PropagateFlavor,
+    value_ty: &str,
+    residual: &str,
+    ssa: &mut LlvmBuilder,
+    instrs: &mut Vec<LlvmInstr>,
+) -> EmittedValue {
+    if c_structs::is_nullable_address(value_ty) {
+        let address = EmittedValue {
+            ty: value_ty.into(),
+            operand: residual.into(),
+            instrs: Vec::new(),
+        };
+        return c_structs::from_native(address, false);
+    }
+    let ctor_name = match flavor {
+        PropagateFlavor::Option => "Some",
+        PropagateFlavor::Result => "Ok",
+        PropagateFlavor::Invalid => "InvalidPropagate",
+    };
+    if matches!(flavor, PropagateFlavor::Result) {
+        register_ctor_check_decl(ssa, "Ok");
+    }
+    register_propagate_payload_decl(ssa, flavor, ctor_name);
+    let payload = ssa.new_tmp("propagate_payload");
+    instrs.push(LlvmInstr::Call {
+        result: Some(payload.clone()),
+        ret_ty: ssa.pointer_type(),
+        callee: intrinsic_propagate_payload(flavor, ctor_name, ssa),
+        args: vec![(ssa.pointer_type(), residual.into())],
+    });
+    EmittedValue {
+        ty: ssa.pointer_type(),
+        operand: payload,
+        instrs: Vec::new(),
+    }
+}
+
+/// `try` が呼び出し元へ返す値。`None` は、箱と番地のどちらの `Option` でも null になる。
+fn propagated_return(flavor: PropagateFlavor, residual: &str, ssa: &LlvmBuilder) -> String {
+    let returned = if matches!(flavor, PropagateFlavor::Option) {
+        "null"
+    } else {
+        residual
+    };
+    format!("{} {returned}", ssa.pointer_type())
+}
+
+/// Converts the propagated payload to the type inside `ty_hint`.
 fn convert_propagate_payload(
-    payload_ptr: String,
-    payload_ty: Option<PropagatePayloadType>,
+    payload: &EmittedValue,
+    ty_hint: &str,
     ssa: &mut LlvmBuilder,
     instrs: &mut Vec<LlvmInstr>,
 ) -> (String, String) {
+    if payload.ty != ssa.pointer_type() {
+        return (payload.operand.clone(), payload.ty.clone());
+    }
+    let payload_ptr = payload.operand.clone();
+    let payload_ty = infer_propagate_payload_llvm_type(ty_hint, ssa);
     if let Some(payload_ty) = payload_ty {
         let target_ty = payload_ty.llvm_ty;
         let source_ty = payload_ty.source_ty.as_deref();
@@ -20729,7 +20775,7 @@ fn emit_block_statement_instrs(
                 }
                 let value = emit_value_expr(*value_id, expr_map, ssa);
                 instrs.extend(value.instrs);
-                let value_reml_ty = infer_expr_source_type(*value_id, expr_map, ssa);
+                let value_reml_ty = infer_binding_source_type(*value_id, expr_map, ssa);
                 let retain_managed_value = prepare_binding_ownership(
                     *value_id,
                     value_reml_ty.as_deref(),
@@ -20853,13 +20899,22 @@ fn aggregate_projection_is_owned(
             .filter(|target| ssa.is_user_record(&target.ty) || ssa.is_small_struct(&target.ty)),
         _ => None,
     };
-    target.is_some_and(|target| projection_owns_type(&expr.ty, &target.ty, ssa))
+    target.is_some_and(|target| projection_owns_type(&expr.ty, target, expr_map, ssa))
 }
 
-fn projection_owns_type(ty: &str, target_ty: &str, ssa: &LlvmBuilder) -> bool {
+/// 取り出した値が、取り出し元とは別の所有者を持つか。
+///
+/// 一時値から取り出した値も保持する。そうしないと、取り出し元を解放できない。
+fn projection_owns_type(
+    ty: &str,
+    target: &MirExpr,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &LlvmBuilder,
+) -> bool {
     matches!(ty, "Str" | "String")
         || ssa.is_inline_owned_aggregate(ty)
-        || (ssa.ctor_registry.owns_sync(target_ty)
+        || ((ssa.ctor_registry.owns_sync(&target.ty)
+            || storage_loans::makes_temporary(target, expr_map))
             && (ssa.uses_generic_refcount(ty)
                 || is_closure_type_token(ty)
                 || ssa.is_parse_parser(ty)
@@ -21629,7 +21684,7 @@ fn collect_slice_rest_names(pattern: &MirPattern, names: &mut Vec<String>) {
 /// 標準の型の解放方法。標準の型と同じ名前でも、小さい `struct` には解放するものがなく、
 /// 利用者が宣言した直和型は共有の参照カウントで管理する。
 fn type_lifecycle(ty: &str, ssa: &LlvmBuilder) -> Option<builtin_api_routes::TypeLifecycleAbi> {
-    if ssa.is_small_struct(ty) || ssa.is_declared_sum(ty) {
+    if ssa.is_unboxed_value(ty) || ssa.is_declared_sum(ty) {
         return None;
     }
     builtin_api_routes::resolve_type_lifecycle(ty)
@@ -22136,6 +22191,37 @@ fn emit_record_pattern_field(
 /// Replaces the owner of a string or managed aggregate at an assignment destination.
 /// Persistent collections (Map, Set) are reference-counted values like user sums. An assignment
 /// that replaces one must release the old value, or each `m = Map.insert(m, ...)` leaks a version.
+/// クロージャや `Iter` のように、複数の変数が参照カウントで共有できる型か。
+fn is_shared_binding_type(ty: &str, ssa: &LlvmBuilder) -> bool {
+    !is_unique_binding_type(ty, ssa)
+        && !ssa.is_small_struct(ty)
+        && !ssa.is_parse_result(ty)
+        // パーサーは `rebind_target_operand` が保持と解放を行う。
+        && !ssa.is_parse_parser(ty)
+        && managed_retain_callee(ty, ssa).is_some()
+}
+
+/// `var` へ代入する前に、変数が持っていた古い値を解放する。
+fn release_shared_binding(
+    operand: String,
+    source_ty: Option<&str>,
+    ssa: &mut LlvmBuilder,
+) -> Vec<LlvmInstr> {
+    let Some(ty) = source_ty else {
+        return vec![release_inline_arc(operand, ssa)];
+    };
+    match type_lifecycle(ty, ssa)
+        .filter(|lifecycle| lifecycle.is_declared_managed_pointer())
+        .and_then(|lifecycle| lifecycle.release_symbol)
+    {
+        Some(symbol) if !is_closure_type_token(ty) && !ssa.uses_generic_refcount(ty) => {
+            let callee = format!("@{}", sanitize_llvm_ident(symbol));
+            vec![emit_pointer_release(&callee, operand, ssa)]
+        }
+        _ => vec![release_inline_arc(operand, ssa)],
+    }
+}
+
 fn is_persistent_collection_type(ty: &str) -> bool {
     ty.starts_with("Map<") || ty.starts_with("Set<")
 }
@@ -22210,7 +22296,8 @@ fn assign_target_operand(
                     && binding.source_ty.as_deref().is_some_and(|ty| {
                         fixed_array::shape(ty).is_none()
                             && (ssa.is_inline_owned_aggregate(ty)
-                                || is_persistent_collection_type(ty))
+                                || is_persistent_collection_type(ty)
+                                || is_shared_binding_type(ty, ssa))
                     })
         })
     {
@@ -22241,8 +22328,14 @@ fn assign_target_operand(
         if is_string {
             instrs.extend(emit_raw_string_owner_call(&old, false, ssa));
         } else {
-            instrs.push(release_inline_arc(old, ssa));
+            instrs.extend(release_shared_binding(
+                old,
+                binding.source_ty.as_deref(),
+                ssa,
+            ));
         }
+        // 代入した値は変数が所有するので、一時値としては解放しない。
+        ssa.owned_closure_temporaries.remove(&operand);
     }
     instrs.extend(rebind_target_operand(
         target_id,
@@ -22520,6 +22613,14 @@ fn emit_bool_expr(
                 let is_bool_compare = lhs_expr_ty.is_some_and(is_bool_type_token)
                     || rhs_expr_ty.is_some_and(is_bool_type_token);
                 let fixed_integer = lhs_expr_ty.and_then(FixedIntegerType::from_type_token);
+                if matches!(operator.as_str(), "==" | "!=") {
+                    let unequal = operator == "!=";
+                    if let Some(comparison) =
+                        c_structs::emit_address_equality((*left, *right), unequal, expr_map, ssa)
+                    {
+                        return comparison;
+                    }
+                }
                 let mut lhs = emit_value_expr(*left, expr_map, ssa);
                 let mut rhs = emit_value_expr(*right, expr_map, ssa);
                 if matches!(operator.as_str(), "==" | "!=") {
@@ -22983,6 +23084,17 @@ fn emit_value_expr(
         })
         .unwrap_or(false);
     let mut value = emit_value_expr_unlocated(expr_id, expr_map, ssa);
+    if let Some(expr) = expr_map.get(&expr_id) {
+        // `try` を含む式は、中身ではなく外側の値を返すことがあるため、対象にしない。
+        let owned = match &expr.kind {
+            MirExprKind::Call { .. } => Some(true),
+            MirExprKind::Identifier { .. } | MirExprKind::FieldAccess { .. } => Some(false),
+            _ => None,
+        };
+        if let Some(owned) = owned {
+            value = c_structs::normalize_option(&expr.ty, value, owned, ssa);
+        }
+    }
     value.instrs = value
         .instrs
         .into_iter()
@@ -29531,24 +29643,32 @@ struct PatternBlockInput<'a> {
     target_desc: &'a str,
 }
 
+/// `Some` の中身と、その LLVM の型を返す。
 fn option_pattern_payload(
     operand: &str,
+    option_ty: &str,
     instrs: &mut Vec<LlvmInstr>,
     ssa: &mut LlvmBuilder,
-) -> String {
-    if ssa.is_wasm_target() {
-        return operand.to_string();
+) -> (String, String) {
+    if c_structs::is_nullable_address(option_ty) {
+        return (
+            operand.into(),
+            crate::type_mapping::C_ADDRESS_LLVM_TYPE.into(),
+        );
     }
     let ptr_ty = ssa.pointer_type();
+    if ssa.is_wasm_target() {
+        return (operand.to_string(), ptr_ty);
+    }
     let result = ssa.new_tmp("option_payload");
     ssa.register_decl(format!("declare {ptr_ty} @reml_option_payload({ptr_ty})"));
     instrs.push(LlvmInstr::Call {
         result: Some(result.clone()),
         ret_ty: ptr_ty.clone(),
         callee: "@reml_option_payload".into(),
-        args: vec![(ptr_ty, operand.to_string())],
+        args: vec![(ptr_ty.clone(), operand.to_string())],
     });
-    result
+    (result, ptr_ty)
 }
 
 fn match_record_field(
@@ -29887,7 +30007,10 @@ fn emit_active_pattern_cond(
         );
         return ("false".into(), instrs);
     }
-    if is_partial && (result_ty != ptr_ty || !result_source_type.starts_with("Option<")) {
+    let is_address = c_structs::is_nullable_address(&result_ty);
+    if is_partial
+        && (result_ty != ptr_ty && !is_address || !result_source_type.starts_with("Option<"))
+    {
         ssa.record_recovery_error(
             "backend.lowering.active_pattern_carrier",
             &ptr_ty,
@@ -29960,7 +30083,7 @@ fn emit_active_pattern_cond(
         instrs.push(LlvmInstr::Raw(format!("{}:", &has_payload[1..])));
     }
     let (payload, payload_ty) = if is_partial {
-        (option_pattern_payload(&result, &mut instrs, ssa), ptr_ty)
+        option_pattern_payload(&result, &result_ty, &mut instrs, ssa)
     } else if result_ty == "void" {
         ("null".into(), ptr_ty)
     } else {
@@ -30020,7 +30143,8 @@ fn emit_nested_pattern_cond(
 ) -> (String, Vec<LlvmInstr>) {
     match &pattern.kind {
         MirPatternKind::Constructor { name, args } => {
-            let nested_option = target_desc.contains(".Some");
+            let nested_option =
+                target_desc.contains(".Some") && !c_structs::is_nullable_address(target_ty);
             let (outer_cond, mut instrs) = if name == "None" && nested_option {
                 let cond = ssa.new_tmp(hint);
                 ssa.register_decl(format!(
@@ -30089,8 +30213,8 @@ fn emit_nested_pattern_cond(
                 "br i1 {outer_cond}, label {success}, label {miss}"
             )));
             instrs.push(LlvmInstr::Raw(format!("{}:", &success[1..])));
-            let payload = if name == "Some" {
-                option_pattern_payload(target_operand, &mut instrs, ssa)
+            let (payload, payload_ty) = if name == "Some" {
+                option_pattern_payload(target_operand, target_ty, &mut instrs, ssa)
             } else {
                 let payload = ssa.new_tmp("nested_payload");
                 register_ctor_payload_decl(ssa, name);
@@ -30100,7 +30224,7 @@ fn emit_nested_pattern_cond(
                     callee: intrinsic_ctor_payload(name),
                     args: vec![(ssa.pointer_type(), target_operand.to_string())],
                 });
-                payload
+                (payload, ssa.pointer_type())
             };
 
             for (index, arg) in args.iter().enumerate() {
@@ -30110,8 +30234,8 @@ fn emit_nested_pattern_cond(
                 ) {
                     continue;
                 }
-                let arg_operand = if args.len() == 1 {
-                    payload.clone()
+                let (arg_operand, arg_ty) = if args.len() == 1 {
+                    (payload.clone(), payload_ty.clone())
                 } else {
                     register_tuple_get_decl(ssa);
                     let element = ssa.new_tmp("nested_ctor_elem");
@@ -30124,13 +30248,13 @@ fn emit_nested_pattern_cond(
                             (ssa.target_sized_integer_type(), index.to_string()),
                         ],
                     });
-                    element
+                    (element, ssa.pointer_type())
                 };
                 let (arg_cond, arg_instrs) = emit_nested_pattern_cond(
                     ssa,
                     arg,
                     &arg_operand,
-                    ssa.pointer_type().as_str(),
+                    &arg_ty,
                     &format!("{target_desc}.{name}.{index}"),
                     miss_label,
                     "nested_ctor",
@@ -30608,7 +30732,7 @@ fn emit_pattern_blocks_inner(
             };
 
             let payload_desc = format!("payload({target_desc}.{name})");
-            let (payload_var, mut payload_instrs) = if name == "Some" {
+            let (payload_var, payload_ty, mut payload_instrs) = if name == "Some" {
                 let only_bindings = args.iter().all(|arg| {
                     matches!(
                         &arg.kind,
@@ -30616,21 +30740,22 @@ fn emit_pattern_blocks_inner(
                     )
                 });
                 let mut instrs = Vec::new();
-                let payload = if only_bindings {
+                let (payload, payload_ty) = if only_bindings {
                     // 変数とワイルドカードの一致判定ではペイロードを読まない。
-                    target_operand.to_string()
+                    (target_operand.to_string(), ssa.pointer_type())
                 } else {
                     instrs.push(LlvmInstr::Comment(format!(
                         "{payload_desc} <- {target_desc} (Some payload)"
                     )));
-                    option_pattern_payload(target_operand, &mut instrs, ssa)
+                    option_pattern_payload(target_operand, target_ty, &mut instrs, ssa)
                 };
-                (payload, instrs)
+                (payload, payload_ty, instrs)
             } else {
                 let payload_var = ssa.new_tmp("payload");
                 register_ctor_payload_decl(ssa, name);
                 (
                     payload_var.clone(),
+                    ssa.pointer_type(),
                     vec![
                         LlvmInstr::Comment(format!("{payload_desc} <- {target_desc}")),
                         LlvmInstr::Call {
@@ -30647,7 +30772,7 @@ fn emit_pattern_blocks_inner(
                     ssa,
                     arg,
                     &payload_var,
-                    &ssa.pointer_type(),
+                    &payload_ty,
                     &payload_desc,
                     next_arm_label,
                     "ctor",
@@ -31177,18 +31302,20 @@ fn emit_pattern_bindings(
             } else {
                 None
             };
-            let (payload_operand, mut instrs) = if name == "Some" {
+            let (payload_operand, payload_ty, mut instrs) = if name == "Some" {
                 let mut instrs = vec![LlvmInstr::Comment(format!(
                     "ctor payload Some <- {target_desc}"
                 ))];
                 // ネイティブの Some は、空の List などの null 値をラップする。
-                let payload = option_pattern_payload(target_operand, &mut instrs, ssa);
-                (payload, instrs)
+                let (payload, payload_ty) =
+                    option_pattern_payload(target_operand, target_ty, &mut instrs, ssa);
+                (payload, payload_ty, instrs)
             } else {
                 let payload = ssa.new_tmp("payload");
                 register_ctor_payload_decl(ssa, name);
                 (
                     payload.clone(),
+                    ptr_ty.clone(),
                     vec![
                         LlvmInstr::Comment(format!("ctor payload {name} <- {target_desc}")),
                         LlvmInstr::Call {
@@ -31231,7 +31358,7 @@ fn emit_pattern_bindings(
                 instrs.extend(emit_pattern_bindings(
                     &args[0],
                     &payload_operand,
-                    ptr_ty.as_str(),
+                    &payload_ty,
                     payload_reml_ty,
                     &payload_desc,
                     expr_map,
@@ -31591,6 +31718,43 @@ fn emit_or_pattern_bindings(
 
 fn type_token_is_concrete(ty: &str) -> bool {
     !ty.contains("'t")
+}
+
+/// `let` や `var` で束縛する値の型を求める。
+///
+/// 仮引数に書いた `T` のような名前しか分からない値は、式の型変数で表す。`T` のままでは、
+/// 参照カウントで共有する値と分からず、保持と解放が抜ける。
+fn infer_binding_source_type(
+    expr_id: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &LlvmBuilder,
+) -> Option<String> {
+    let inferred = infer_expr_source_type(expr_id, expr_map, ssa);
+    let Some(expr) = expr_map
+        .get(&expr_id)
+        .filter(|expr| is_erased_type_variable(&expr.ty) && !calls_standard_api(expr, expr_map))
+    else {
+        return inferred;
+    };
+    inferred
+        .filter(|ty| {
+            // 具体的な型を推論できた値は、その型に決められた方法で解放する。
+            ssa.is_unboxed_value(ty)
+                || map_type_token_to_llvm(ty, ssa).is_some_and(|ty| ty != ssa.pointer_type())
+                || managed_retain_callee(ty, ssa).is_some()
+                || type_lifecycle(ty, ssa).is_some()
+        })
+        .or_else(|| Some(expr.ty.clone()))
+}
+
+/// 利用者の関数以外を呼ぶ式か。`p.map(f)` は、型変数のままでも専用の解放が要るパーサーを返す。
+fn calls_standard_api(expr: &MirExpr, expr_map: &HashMap<MirExprId, &MirExpr>) -> bool {
+    matches!(&expr.kind, MirExprKind::Call { callee, .. }
+        if expr.std_api_id.is_some()
+            || expr_map.get(callee).is_none_or(|callee| {
+                callee.std_api_id.is_some()
+                    || !matches!(callee.kind, MirExprKind::Identifier { .. })
+            }))
 }
 
 fn infer_expr_source_type(

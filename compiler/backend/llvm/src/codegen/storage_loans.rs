@@ -23,6 +23,34 @@ pub(super) fn borrow_mode(token: &str) -> Option<(bool, &str)> {
     is_owner(target).then_some((writable, target))
 }
 
+/// 変数やその欄を指さず、格納型の値を所有する式か。
+pub(super) fn makes_temporary<'a>(
+    mut expr: &'a MirExpr,
+    expr_map: &HashMap<MirExprId, &'a MirExpr>,
+) -> bool {
+    while let MirExprKind::FieldAccess { target, .. } | MirExprKind::TupleAccess { target, .. } =
+        &expr.kind
+    {
+        let Some(target) = expr_map.get(target) else {
+            return false;
+        };
+        expr = target;
+    }
+    matches!(
+        &expr.kind,
+        MirExprKind::Call { .. }
+            | MirExprKind::Record { .. }
+            | MirExprKind::Tuple { .. }
+            | MirExprKind::Propagate { .. }
+            | MirExprKind::Block { .. }
+            | MirExprKind::IfElse { .. }
+            | MirExprKind::Match { .. }
+            | MirExprKind::Loop { .. }
+            | MirExprKind::EffectBlock { .. }
+            | MirExprKind::Unsafe { .. }
+    ) && !is_projection(expr)
+}
+
 pub(super) fn is_projection(expr: &MirExpr) -> bool {
     matches!(&expr.kind, MirExprKind::Call { .. })
         && expr

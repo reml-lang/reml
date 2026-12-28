@@ -102,11 +102,12 @@ fn result_string_propagation_retains_the_raw_owner_before_releasing_the_payload(
     let (_codegen, mut builder) = test_builder();
     let mut instrs = Vec::new();
     let (value, ty) = super::super::convert_propagate_payload(
-        "%owned_string_payload".into(),
-        Some(super::super::PropagatePayloadType {
-            llvm_ty: builder.string_type(),
-            source_ty: Some("string".into()),
-        }),
+        &super::super::EmittedValue {
+            ty: "ptr".into(),
+            operand: "%owned_string_payload".into(),
+            instrs: Vec::new(),
+        },
+        "Result<string, string>",
         &mut builder,
         &mut instrs,
     );

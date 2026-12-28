@@ -1,0 +1,38 @@
+// C ポインタは番地で比べる。同じ番地は、別々に求めても、値の中に入れても等しい。
+use std.interop.c.pointer as C
+struct Slot { at: CMutPtr<u8>, id: i32 }
+type Span = { start: CMutPtr<u8>, length: int }
+type Place = | At(CMutPtr<u8>) | Range(int, CMutPtr<u8>) | Nowhere
+extern "C" {
+  fn calloc(count: u64, size: u64) -> CMutPtr<u8>;
+  fn free(address: CMutPtr<u8>) -> ();
+  @link_name("strchr") fn find(text: CPtr<u8>, byte: i32) -> Option<CPtr<u8>>;
+}
+fn span(start: CMutPtr<u8>) -> Span = { start: start, length: 4 }
+fn main() -> int = unsafe {
+  let first = calloc(4, 1)
+  let again = C.offset_mut(C.offset_mut(first, 1), -1)
+  let next = C.offset_mut(first, 1)
+  if first != again || first == next { return 1 }
+  if !(first == again) || !(first != next) { return 2 }
+  // 読み取り用のポインタとも比べられる。
+  if C.as_const(first) != again || C.as_const(first) == next { return 3 }
+
+  // C が返した番地と `None`。
+  let found = find(first, 0)
+  if found != Some(C.as_const(first)) || found == Some(C.as_const(next)) { return 4 }
+  let missing = find(first, 7)
+  if missing != C.null() || missing == found { return 5 }
+
+  // コンテナと自作の型の中。
+  if [first] != [again] || [first] == [next] { return 6 }
+  if (first, 1) != (again, 1) || (first, 1) == (next, 1) { return 7 }
+  if span(first) != span(again) || span(first) == span(next) { return 8 }
+  if Slot { at: first, id: 1 } != Slot { at: again, id: 1 } { return 9 }
+  if Slot { at: first, id: 1 } == Slot { at: next, id: 1 } { return 10 }
+  if At(first) != At(again) || At(first) == At(next) { return 11 }
+  if Range(1, first) != Range(1, again) || Range(1, first) == Range(1, next) { return 12 }
+  if Some([Some(first)]) != Some([Some(again)]) || Some([Some(first)]) == Some([Some(next)]) { return 13 }
+  free(first)
+  0
+}

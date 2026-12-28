@@ -14,11 +14,9 @@ static void* result_with_owned_payload(int32_t tag, void* payload) {
     return result;
 }
 
-static void* error_thunk_result(void* error_thunk, bool reject_null) {
+/* `None` と `()` は NULL で表すので、関数の結果が NULL でも `Err` に入れる。 */
+static void* error_thunk_result(void* error_thunk) {
     void* error = reml_call(error_thunk, 0, NULL);
-    if (error == NULL && reject_null) {
-        return NULL;
-    }
     void* result = reml_adt_new(REML_ERRORS_RESULT_TAG_ERR, error);
     if (error != NULL) {
         dec_ref(error);
@@ -56,15 +54,14 @@ static void* map_result_owned(
     if (reml_is_ctor_tag(result, pass_tag)) {
         return result;
     }
-    if (!reml_is_ctor_tag(result, mapped_tag)) {
+    if (closure == NULL || !reml_is_ctor_tag(result, mapped_tag)) {
         dec_ref(result);
         return NULL;
     }
-    void* mapped = call_with_owned_argument(closure, reml_adt_payload(result), result);
-    if (mapped == NULL) {
-        return NULL;
-    }
-    return result_with_owned_payload(mapped_tag, mapped);
+    return result_with_owned_payload(
+        mapped_tag,
+        call_with_owned_argument(closure, reml_adt_payload(result), result)
+    );
 }
 
 void* reml_std_errors_option_none_v1(void) {
@@ -97,7 +94,7 @@ void* reml_std_errors_option_ok_or_v1(void* option, void* error) {
             reml_take_ctor_payload_Some(option)
         );
     }
-    return error_thunk_result(error, true);
+    return error == NULL ? NULL : error_thunk_result(error);
 }
 
 void* reml_std_errors_ensure_v1(void* condition, void* error) {
@@ -107,14 +104,14 @@ void* reml_std_errors_ensure_v1(void* condition, void* error) {
     if (reml_unbox_bool(condition)) {
         return reml_adt_new(REML_ERRORS_RESULT_TAG_OK, NULL);
     }
-    return error_thunk_result(error, false);
+    return error_thunk_result(error);
 }
 
 void* reml_std_errors_ensure_not_null_v1(void* value, void* error) {
     if (value != NULL) {
         return result_with_owned_payload(REML_ERRORS_RESULT_TAG_OK, value);
     }
-    return error_thunk_result(error, false);
+    return error_thunk_result(error);
 }
 
 void* reml_std_errors_result_err_v1(void* error) {

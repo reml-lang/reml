@@ -5,7 +5,9 @@
 //! 変換はこのモジュールに集める。
 
 use super::*;
-use crate::type_mapping::struct_llvm_type as struct_type;
+use crate::type_mapping::{
+    c_address_llvm_type, c_address_nullability, struct_llvm_type as struct_type,
+};
 use reml_analysis_model::fixed_integer_semantics::FixedScalarArrayType;
 use reml_contracts::target_layout::c_struct::CStructFieldType;
 use reml_mir::c_scalar::CScalarType;
@@ -14,6 +16,10 @@ use reml_mir::c_scalar::CScalarType;
 pub(super) enum InlineAggregate {
     Array(FixedScalarArrayType),
     Struct(String),
+    /// `CPtr` か `CMutPtr` の番地。`Option` に包んだ型では null を許す。
+    Address {
+        nullable: bool,
+    },
 }
 
 /// 値か共有参照の型名から、箱に入れない `struct` の名前を得る。
@@ -25,9 +31,16 @@ pub(super) fn from_type_token(ty: &str, mapping: &TypeMappingContext) -> Option<
     fixed_array::owned_shape(ty)
         .map(InlineAggregate::Array)
         .or_else(|| struct_name(ty, mapping).map(|name| InlineAggregate::Struct(name.into())))
+        .or_else(|| c_address_nullability(ty).map(|nullable| InlineAggregate::Address { nullable }))
 }
 
 pub(super) fn from_llvm_type(ty: &str, mapping: &TypeMappingContext) -> Option<InlineAggregate> {
+    if let Some(nullable) = [false, true]
+        .into_iter()
+        .find(|nullable| ty == c_address_llvm_type(*nullable))
+    {
+        return Some(InlineAggregate::Address { nullable });
+    }
     fixed_array::llvm_shape(ty)
         .map(InlineAggregate::Array)
         .or_else(|| {
@@ -86,12 +99,14 @@ impl InlineAggregate {
         match self {
             Self::Array(shape) => fixed_array::llvm_type(*shape),
             Self::Struct(name) => struct_type(name),
+            Self::Address { nullable } => c_address_llvm_type(*nullable).into(),
         }
     }
 
     pub(super) fn box_value(&self, value: EmittedValue, ssa: &mut LlvmBuilder) -> EmittedValue {
         let name = match self {
             Self::Array(shape) => return fixed_array::box_value(value, *shape, ssa),
+            Self::Address { nullable } => return c_structs::box_pointer(value, *nullable, ssa),
             Self::Struct(name) => name,
         };
         let bytes = store(name, value, ssa);
@@ -102,6 +117,7 @@ impl InlineAggregate {
     pub(super) fn unbox_value(&self, value: EmittedValue, ssa: &mut LlvmBuilder) -> EmittedValue {
         let name = match self {
             Self::Array(shape) => return fixed_array::unbox_value(value, *shape, ssa),
+            Self::Address { nullable } => return c_structs::unbox_pointer(value, *nullable, ssa),
             Self::Struct(name) => name,
         };
         let mut instrs = value.instrs;

@@ -75,6 +75,8 @@ pub enum RemlType {
     CInteger(CIntegerType),
     /// Raw pointer.
     Pointer,
+    /// `CPtr` か `CMutPtr` の番地。箱に入れずに渡す。`Option` に包んだ型では、null が `None` を表す。
+    CAddress { nullable: bool },
     /// String, stored as a pointer and length.
     String,
     /// Buffer containing parser results.
@@ -122,6 +124,31 @@ const MAX_INLINE_STRUCT_SIZE: u64 = 128;
 /// 値で扱う `struct` の LLVM の型名。
 pub(crate) fn struct_llvm_type(name: &str) -> String {
     format!("%reml.struct.{}", crate::codegen::sanitize_llvm_ident(name))
+}
+
+/// 箱に入れない C の番地。LLVM では `ptr` と同じ型で、コード生成の中でだけ箱と区別する。
+pub(crate) const C_ADDRESS_LLVM_TYPE: &str = "%reml.c_address";
+
+/// null を許す番地。`Option<CPtr<T>>` と `Option<CMutPtr<T>>` の値で、null が `None` を表す。
+pub(crate) const NULLABLE_C_ADDRESS_LLVM_TYPE: &str = "%reml.c_nullable_address";
+
+pub(crate) fn c_address_llvm_type(nullable: bool) -> &'static str {
+    if nullable {
+        NULLABLE_C_ADDRESS_LLVM_TYPE
+    } else {
+        C_ADDRESS_LLVM_TYPE
+    }
+}
+
+/// 番地のまま扱う型名なら、null を許すかを返す。`CPtr<T>`、`CMutPtr<T>` と、それを1度だけ
+/// `Option` に包んだ型が当たる。値と共有参照は同じ扱いになる。
+pub(crate) fn c_address_nullability(token: &str) -> Option<bool> {
+    let token = token.trim();
+    let token = token
+        .strip_prefix('&')
+        .filter(|target| !target.starts_with("write "))
+        .unwrap_or(token);
+    reml_mir::c_scalar::CObjectPointer::from_type_token(token).map(|pointer| pointer.nullable)
 }
 
 pub(crate) const INTEGER_SLICE_LLVM_TYPE: &str = "{i64, ptr}";
@@ -294,11 +321,14 @@ impl TypeMappingContext {
         self.declared_sums.contains(nominal_name(token))
     }
 
-    /// 関数の引数と戻り値の型を決める。小さい `struct` は値で渡す。
+    /// 関数の引数と戻り値の型を決める。小さい `struct` と C ポインタは値で渡す。
     /// 標準の型と同じ名前でも、宣言された直和型はポインタで渡す。
     pub(crate) fn value_type(&self, token: &str) -> RemlType {
         if self.declares_sum(token) {
             return RemlType::Pointer;
+        }
+        if let Some(nullable) = c_address_nullability(token) {
+            return RemlType::CAddress { nullable };
         }
         self.small_struct(token).map_or_else(
             || crate::integration::parse_reml_value_type(token),
@@ -621,6 +651,10 @@ impl TypeMappingContext {
                 }
             }
             RemlType::Pointer => self.pointer_layout(),
+            RemlType::CAddress { nullable } => TypeLayout {
+                description: c_address_llvm_type(*nullable).into(),
+                ..self.pointer_layout()
+            },
             RemlType::String => {
                 let pointer = self.pointer_layout();
                 let length_bits = self.data_layout.pointer_size_bits(0);

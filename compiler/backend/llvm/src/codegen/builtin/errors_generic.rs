@@ -2,7 +2,9 @@
 use super::super::{
     box_unless_pointer, emit_array_element_expr, emit_consumed_diagnostic_builder,
     emit_managed_value_retain, emit_pointer_direct_call, emit_value_expr, infer_expr_source_type,
-    prepare_binding_ownership, BuiltinCallKind, EmittedValue, LlvmBuilder, MirExpr, MirExprId,
+    map_type_token_to_llvm, prepare_binding_ownership, release_borrowed_call_temporary,
+    release_inline_arc, value::call::finish_indirect_result, BuiltinCallKind, EmittedValue,
+    LlvmBuilder, MirExpr, MirExprId,
 };
 use std::collections::HashMap;
 
@@ -87,6 +89,7 @@ pub(in crate::codegen) fn route(
 pub(in crate::codegen) fn emit_mir(
     route: (&str, &str, usize),
     args: &[MirExprId],
+    result_type: Option<&str>,
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &mut LlvmBuilder,
 ) -> Option<EmittedValue> {
@@ -109,6 +112,9 @@ pub(in crate::codegen) fn emit_mir(
         | "reml_std_errors_result_ok_v1" => 1,
         _ => 0,
     };
+    // それ以外の引数は借りるだけなので、呼び出しのために作った値はここで解放する。
+    let mut borrowed = Vec::new();
+    let releases_arguments = !symbol.starts_with("reml_std_errors_diagnostic_with_");
     let values = args
         .iter()
         .enumerate()
@@ -136,10 +142,51 @@ pub(in crate::codegen) fn emit_mir(
                 }
             }
             let source = infer_expr_source_type(arg, expr_map, ssa);
-            box_unless_pointer(value, source.as_deref(), ssa)
+            let compiler_boxed = value.ty != ssa.pointer_type();
+            // 箱は文字列の中身を保持し直すので、式が作った分はここで手放す。
+            let made_string = if value.ty == ssa.string_type() {
+                release_borrowed_call_temporary(arg, &value.operand, expr_map, ssa)
+            } else {
+                Vec::new()
+            };
+            let mut value = box_unless_pointer(value, source.as_deref(), ssa);
+            value.instrs.extend(made_string);
+            if releases_arguments && index >= consumed_arguments {
+                borrowed.push((arg, value.operand.clone(), compiler_boxed));
+            }
+            value
         })
         .collect();
-    Some(emit_pointer_direct_call(symbol, prefix, values, ssa))
+    let mut result = emit_pointer_direct_call(symbol, prefix, values, ssa);
+    for (arg, operand, compiler_boxed) in borrowed {
+        if compiler_boxed {
+            result.instrs.push(release_inline_arc(operand, ssa));
+        } else {
+            let release = release_borrowed_call_temporary(arg, &operand, expr_map, ssa);
+            result.instrs.extend(release);
+        }
+    }
+    // 真偽値や取り出した中身は箱で返る。型が分かれば値を取り出し、箱を解放する。
+    let returns_scalar = matches!(
+        symbol,
+        "reml_std_errors_result_is_ok_v1"
+            | "reml_std_errors_result_is_err_v1"
+            | "reml_std_errors_result_unwrap_or_v1"
+    );
+    let Some((source, llvm_ty)) = result_type
+        .filter(|_| returns_scalar)
+        .and_then(|ty| Some((ty, map_type_token_to_llvm(ty, ssa)?)))
+    else {
+        return Some(result);
+    };
+    Some(finish_indirect_result(
+        false,
+        Some(source),
+        llvm_ty,
+        result.operand,
+        result.instrs,
+        ssa,
+    ))
 }
 
 pub(in crate::codegen) fn emit_inline(

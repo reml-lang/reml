@@ -1110,7 +1110,7 @@ fn reml_type_debug_label(ty: &RemlType) -> String {
         RemlType::CSize => reml_mir::c_scalar::C_SIZE_T.to_string(),
         RemlType::CPtrDiff => reml_mir::c_scalar::C_PTRDIFF_T.to_string(),
         RemlType::CInteger(ty) => ty.mir_token().to_string(),
-        RemlType::Pointer => "ptr".to_string(),
+        RemlType::Pointer | RemlType::CAddress { .. } => "ptr".to_string(),
         RemlType::String => "str".to_string(),
         RemlType::ParseResult => "ParseResult".to_string(),
         RemlType::Struct(name) => name.clone(),

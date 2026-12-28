@@ -1,0 +1,39 @@
+// 中断をまたぐポインタ、タスクの結果、パニックと取り消しの後始末。
+use std.interop.c.pointer as C
+use std.concurrency.task as Task
+extern "C" { fn calloc(count: u64, size: u64) -> CMutPtr<i64>; }
+async fn one() -> int { 1 }
+async fn moved(p: CMutPtr<i64>) -> CMutPtr<i64> {
+  let n = await one()
+  var q = unsafe C.offset_mut(p, n)
+  let m = await one()
+  q = unsafe C.offset_mut(q, m)
+  q
+}
+fn stops(p: CMutPtr<i64>, n: int) -> CMutPtr<i64> {
+  let text = "x" + n.to_string()
+  let q = unsafe C.offset_mut(p, 1)
+  let held = (q, text)
+  if n > 0 { panic("stop" + text) }
+  held.0
+}
+fn spins(p: CMutPtr<i64>) -> i64 {
+  var i = 0
+  loop { let q = unsafe C.offset_mut(p, i); i = if unsafe C.load_unchecked(q) == 0 then 1 - i else 0 }
+}
+async fn main() -> int {
+  let p = unsafe calloc(4, 8)
+  if await moved(p) != unsafe C.offset_mut(p, 2) { return 1 }
+  var i = 0
+  while i < 50 {
+    let failed = spawn async { stops(p, 1) }
+    match join failed { | Ok(_) -> return 2 | Err(_) -> () }
+    i = i + 1
+  }
+  let finished = spawn async { stops(p, 0) }
+  match join finished { | Ok(q) -> if q != unsafe C.offset_mut(p, 1) { return 3 } | Err(_) -> return 4 }
+  let cancelled = spawn async { let text = "held" + (1).to_string(); let n = spins(p); n + text.len() }
+  let _ = Task.cancel(cancelled, None)
+  match join cancelled { | Ok(_) -> return 5 | Err(_) -> () }
+  0
+}

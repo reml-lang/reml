@@ -150,7 +150,9 @@ fn corrected_value() -> u32 {
 
 [配置の適合例](cases/layout/layout_api.reml)では、宣言から求めたレイアウトと、サイズだけを変えたレイアウトを照合します。
 
-`CPtr<T>`、`CMutPtr<T>` と、それらを一度 `Option` で包んだ型のフィールドは C ポインタを一つ格納します。`struct Node { value: i32, next: Option<CMutPtr<Node>> }` のように、ポインタを介して宣言中の型を参照できます。`None` は C の null を表します。 [C ポインタの操作](../../libraries/std/interop/reference.md#75-stdinteropcpointer)
+`CPtr<T>`、`CMutPtr<T>` と、それらを一度 `Option` で包んだ型のフィールドは C ポインタを一つ格納します。`struct Node { value: i32, next: Option<CMutPtr<Node>> }` のように、ポインタを介して宣言中の型を参照できます。`None` は C の null を表します。
+
+C ポインタどうしの `==` と `!=` は、番地が同じかを比べます。`None` は `None` とだけ等しくなります。`Option`、`List`、タプル、レコード、`struct`、直和型の中のポインタも、同じ規則で比べます。参照先の内容は読まないので、`unsafe` は要りません。 [適合例](cases/ffi/pointer-equality.reml)。操作の一覧は次を参照してください。 [C ポインタの操作](../../libraries/std/interop/reference.md#75-stdinteropcpointer)
 
 <a name="c-ポインタの先の値cvalue"></a>
 

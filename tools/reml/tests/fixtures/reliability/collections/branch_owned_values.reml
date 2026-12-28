@@ -1,0 +1,38 @@
+// 分岐やブロックが選んだ値は、元の変数と結果のどちらから使っても壊れない。
+use std.collections.iter as Iter
+use std.collections.list as List
+use std.collections.table as Table
+
+fn keep(k: int) -> fn(int) -> int = x => x + k
+fn compose(f: fn(int) -> int, g: fn(int) -> int) -> fn(int) -> int = x => g(f(x))
+fn table(k: int) -> Table<int, int> { let t: Table<int, int> = Table.new_table(); t[k] = k; t }
+fn numbers(k: int) -> Iter<int> = List.iter(List.push_back(List.singleton(k), 2))
+fn sum(items: Iter<int>) -> int { var t = 0; for x in items { t = t + x }; t }
+
+fn closures(k: int) -> int {
+  let f = keep(k)
+  let even = k % 2 == 0
+  let g = if even { f } else { keep(k) }
+  let h = match even { | true -> { let twice = k * 2; let _ = twice; f } | false -> keep(k) }
+  g(1) + g(2) + h(3) + f(4) + compose(f, h)(5) + keep(k)(6)
+}
+fn tables(k: int) -> int {
+  let first = table(k)
+  let chosen = if k % 2 == 0 { first } else { table(k + 1) }
+  chosen.len() + chosen.get(k).unwrap_or(1)
+}
+fn pipes(k: int) -> int {
+  var t = 0
+  for x in List.iter(List.singleton(k)) |> Iter.map(x => x + k) { t = t + x }
+  for x in List.iter(List.push_back(List.singleton(k), 2)) |> Iter.filter(x => x > 1) |> Iter.map(x => x * 2) { t = t + x }
+  let items = numbers(k)
+  t + sum(if k % 2 == 0 { items } else { numbers(k + 1) })
+}
+
+fn main() {
+  var a = 0
+  var b = 0
+  var c = 0
+  for k in 0..200 { a = a + closures(k); b = b + tables(k); c = c + pipes(k) }
+  println("{a} {b} {c}")
+}

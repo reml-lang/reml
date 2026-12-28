@@ -68,11 +68,12 @@ fn result_propagation_transfers_payload_ownership_and_consumes_the_outer_owner()
 
     let mut instrs = Vec::new();
     let (value, ty) = super::super::convert_propagate_payload(
-        "%owned_payload".into(),
-        Some(super::super::PropagatePayloadType {
-            llvm_ty: "i64".into(),
-            source_ty: Some("i64".into()),
-        }),
+        &super::super::EmittedValue {
+            ty: "ptr".into(),
+            operand: "%owned_payload".into(),
+            instrs: Vec::new(),
+        },
+        "Result<i64, string>",
         &mut builder,
         &mut instrs,
     );

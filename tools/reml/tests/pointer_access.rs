@@ -105,38 +105,98 @@ fn generic_functions_access_c_memory_like_concrete_ones() {
     }
 }
 
-/// 移動と型変換を引数にする読み書きは、番地の箱を確保しない。
+/// 同じ番地を別々に求めても、値の中に入れても等しい。
+#[test]
+fn pointers_compare_by_address() {
+    let case = path("../../spec/boundaries/cases/ffi/pointer-equality.reml");
+    for optimization in ["0", "2"] {
+        let output = run(&["--optimization", optimization, case.to_str().unwrap()]);
+        assert_eq!(output.status.code(), Some(0), "{output:?}");
+    }
+}
+
+/// 変数、引数、戻り値では番地のまま、値の中とクロージャでは箱に入れて、同じ番地を受け渡す。
+#[test]
+fn pointers_keep_their_address_across_boundaries() {
+    for optimization in ["0", "2"] {
+        for fixture in [
+            "boundaries.reml",
+            "nullable.reml",
+            "tasks.reml",
+            "loops.reml",
+            "links.reml",
+        ] {
+            let case = path("tests/fixtures/pointer_access").join(fixture);
+            let output = run(&["--optimization", optimization, case.to_str().unwrap()]);
+            assert_eq!(
+                output.status.code(),
+                Some(0),
+                "O{optimization} {fixture}: {output:?}"
+            );
+        }
+    }
+}
+
+/// 移動と型変換を引数にする読み書きも、番地や `Option` に包んだ番地を受け渡すループも、箱を確保しない。
 #[test]
 fn computed_addresses_do_not_allocate() {
-    let directory = tempfile::tempdir().expect("作業用ディレクトリ");
-    let artifacts = directory.path().join("artifacts");
-    let output = Command::new(env!("CARGO_BIN_EXE_reml"))
-        .args(["build", "--optimization", "2", "--keep-artifacts"])
-        .arg(&artifacts)
-        .arg(path("tests/fixtures/pointer_access/moves.reml"))
-        .output()
-        .expect("Reml のプログラムをビルドする");
-    assert!(output.status.success(), "{output:?}");
     // 型ごとに複製した関数は、最適化で呼び出し元に埋め込まれる前の IR で調べる。
-    for (file, function) in [
-        ("module.opt.ll", "@numbers("),
-        ("module.opt.ll", "@fields("),
-        ("module.opt.ll", "@bytes("),
-        ("module.ll", "@__reml_specialized_"),
+    for (fixture, functions) in [
+        (
+            "moves.reml",
+            [
+                ("module.opt.ll", "@numbers("),
+                ("module.opt.ll", "@fields("),
+                ("module.opt.ll", "@bytes("),
+                ("module.ll", "@__reml_specialized_"),
+            ]
+            .as_slice(),
+        ),
+        (
+            "loops.reml",
+            [("module.ll", "@walk("), ("module.ll", "@next(")].as_slice(),
+        ),
+        (
+            "links.reml",
+            [
+                ("module.ll", "@following("),
+                ("module.ll", "@link("),
+                ("module.ll", "@walk("),
+                ("module.ll", "@last("),
+            ]
+            .as_slice(),
+        ),
     ] {
-        let ir = std::fs::read_to_string(artifacts.join(file)).expect("LLVM IR を読む");
-        let bodies = ir
-            .split("\ndefine ")
-            .filter(|part| {
-                let signature = part.lines().next().unwrap_or_default();
-                signature.contains(function)
-                    && (function != "@__reml_specialized_" || signature.contains("double %value"))
-            })
-            .collect::<Vec<_>>();
-        assert!(!bodies.is_empty(), "{function} の定義がない");
-        for body in bodies {
-            let body = body.split("\n}").next().unwrap_or(body);
-            assert!(!body.contains("@mem_alloc"), "{function}:\n{body}");
+        let directory = tempfile::tempdir().expect("作業用ディレクトリ");
+        let artifacts = directory.path().join("artifacts");
+        let output = Command::new(env!("CARGO_BIN_EXE_reml"))
+            .args(["build", "--optimization", "2", "--keep-artifacts"])
+            .arg(&artifacts)
+            .arg(path("tests/fixtures/pointer_access").join(fixture))
+            .output()
+            .expect("Reml のプログラムをビルドする");
+        assert!(output.status.success(), "{output:?}");
+        for (file, function) in functions {
+            let ir = std::fs::read_to_string(artifacts.join(file)).expect("LLVM IR を読む");
+            let bodies = ir
+                .split("\ndefine ")
+                .filter(|part| {
+                    let signature = part.lines().next().unwrap_or_default();
+                    signature.contains(function)
+                        && (*function != "@__reml_specialized_"
+                            || signature.contains("double %value"))
+                })
+                .collect::<Vec<_>>();
+            assert!(!bodies.is_empty(), "{function} の定義がない");
+            for body in bodies {
+                let body = body.split("\n}").next().unwrap_or(body);
+                assert!(!body.contains("@mem_alloc"), "{function}:\n{body}");
+                if fixture != "moves.reml" {
+                    for counted in ["@inc_ref", "@dec_ref"] {
+                        assert!(!body.contains(counted), "{function}:\n{body}");
+                    }
+                }
+            }
         }
     }
 }

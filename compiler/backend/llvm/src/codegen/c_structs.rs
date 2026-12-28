@@ -4,6 +4,7 @@ use reml_mir::c_scalar::{CIntegerType, CObjectPointer, CScalarType};
 use reml_contracts::target_layout::c_struct::{CStructFieldType, CValueLayout};
 
 use super::*;
+use crate::type_mapping::{c_address_llvm_type, NULLABLE_C_ADDRESS_LLVM_TYPE};
 
 pub(super) struct CBorrow {
     pub(super) name: String,
@@ -333,6 +334,12 @@ fn read_owned_value(
     if let CStructFieldType::Struct { name } = ty {
         return struct_from_bytes(name, source, instrs, ssa);
     }
+    if let CStructFieldType::Pointer { nullable, .. } = ty {
+        let alignment = ssa.type_mapping.c_struct_field_layout(ty).unwrap().alignment;
+        let value = load_native_address(source, alignment, *nullable, ssa);
+        instrs.extend(value.instrs);
+        return EmittedValue { instrs, ..value };
+    }
     EmittedValue {
         ty: "ptr".into(),
         operand: read_value(ty, source, &mut instrs, ssa),
@@ -362,7 +369,7 @@ pub(super) fn read_value(
     match ty {
         CStructFieldType::Pointer { nullable, .. } => {
             let alignment = ssa.type_mapping.c_struct_field_layout(ty).unwrap().alignment;
-            let value = load_native_address(source, alignment, ssa);
+            let value = load_native_address(source, alignment, *nullable, ssa);
             let value = box_pointer(value, *nullable, ssa);
             instrs.extend(value.instrs);
             value.operand
@@ -402,23 +409,33 @@ pub(super) fn read_value(
     }
 }
 
-fn load_native_address(source: &str, alignment: u64, ssa: &mut LlvmBuilder) -> EmittedValue {
+fn load_native_address(
+    source: &str,
+    alignment: u64,
+    nullable: bool,
+    ssa: &mut LlvmBuilder,
+) -> EmittedValue {
+    let ty = c_address_llvm_type(nullable);
     let operand = ssa.new_tmp("c_address");
     EmittedValue {
-        ty: "ptr".into(),
+        ty: ty.into(),
         instrs: vec![LlvmInstr::Raw(format!(
-            "{operand} = load ptr, ptr {source}, align {alignment}"
+            "{operand} = load {ty}, ptr {source}, align {alignment}"
         ))],
         operand,
     }
 }
 
+/// ランタイムが箱の中の番地どうしを比べるための型タグ。`reml_runtime.h` と揃える。
+const REML_TAG_C_ADDRESS: u32 = 28;
+
 // An erased Reml value owns only this cell. The C address is never passed to ARC.
-pub(super) fn box_address(mut value: EmittedValue, ssa: &mut LlvmBuilder) -> EmittedValue {
+fn box_address(mut value: EmittedValue, ssa: &mut LlvmBuilder) -> EmittedValue {
     let layout = ssa.type_mapping.layout_of(&RemlType::Pointer);
     let operand = ssa.new_tmp("c_address_box");
     let size_ty = ssa.type_mapping.target_sized_integer_type();
     ssa.register_decl(format!("declare ptr @mem_alloc({size_ty})"));
+    ssa.register_decl("declare void @reml_set_type_tag(ptr, i32)".into());
     value.instrs.extend([
         LlvmInstr::Call {
             result: Some(operand.clone()),
@@ -432,17 +449,62 @@ pub(super) fn box_address(mut value: EmittedValue, ssa: &mut LlvmBuilder) -> Emi
             value: value.operand,
             align: layout.align,
         },
+        LlvmInstr::Raw(format!(
+            "call void @reml_set_type_tag(ptr {operand}, i32 {REML_TAG_C_ADDRESS})"
+        )),
     ]);
+    value.ty = "ptr".into();
     value.operand = operand;
     value
 }
 
-pub(super) fn unbox_address(value: EmittedValue, ssa: &mut LlvmBuilder) -> EmittedValue {
+fn unbox_address(value: EmittedValue, ssa: &mut LlvmBuilder) -> EmittedValue {
     let alignment = ssa.type_mapping.layout_of(&RemlType::Pointer).align;
-    let loaded = load_native_address(&value.operand, alignment, ssa);
+    let loaded = load_native_address(&value.operand, alignment, false, ssa);
     let mut instrs = value.instrs;
     instrs.extend(loaded.instrs);
     EmittedValue { instrs, ..loaded }
+}
+
+/// C から受け取った番地を Reml の値にする。番地はそのまま使う。
+pub(super) fn from_native(mut value: EmittedValue, nullable: bool) -> EmittedValue {
+    value.ty = c_address_llvm_type(nullable).into();
+    value
+}
+
+/// Reml の値から C へ渡す番地を得る。箱に入っていれば取り出す。
+pub(super) fn to_native(value: EmittedValue, nullable: bool, ssa: &mut LlvmBuilder) -> EmittedValue {
+    if value.ty == "ptr" {
+        unbox_pointer(value, nullable, ssa)
+    } else {
+        value
+    }
+}
+
+/// 番地のまま持つ `Option` か。
+pub(super) fn is_nullable_address(llvm_ty: &str) -> bool {
+    llvm_ty == NULLABLE_C_ADDRESS_LLVM_TYPE
+}
+
+/// `Option` の値を、中身のポインタが番地なら番地にそろえる。箱に入れたままの値と `None` を直す。
+pub(super) fn normalize_option(
+    ty: &str,
+    value: EmittedValue,
+    owned: bool,
+    ssa: &mut LlvmBuilder,
+) -> EmittedValue {
+    if value.ty != "ptr" || crate::type_mapping::c_address_nullability(ty) != Some(true) {
+        return value;
+    }
+    if value.operand == "null" {
+        return from_native(value, true);
+    }
+    let owner = value.operand.clone();
+    let mut value = unbox_pointer(value, true, ssa);
+    if owned {
+        value.instrs.push(release_inline_arc(owner, ssa));
+    }
+    value
 }
 
 /// 通常の Option と同じ None / Some 表現を使い、C のアドレスは ARC の外に置く。
@@ -454,14 +516,15 @@ pub(super) fn box_pointer(value: EmittedValue, nullable: bool, ssa: &mut LlvmBui
     let size_ty = ssa.type_mapping.target_sized_integer_type();
     let symbol = "@__reml_box_nullable_c_address";
     ssa.register_decl(format!("declare ptr @mem_alloc({size_ty})"));
+    ssa.register_decl("declare void @reml_set_type_tag(ptr, i32)".into());
     ssa.register_decl(format!(
         "define internal ptr {symbol}(ptr %address) alwaysinline {{\n\
          entry:\n  %empty = icmp eq ptr %address, null\n  br i1 %empty, label %none, label %some\n\
          none:\n  ret ptr null\n\
-         some:\n  %box = call ptr @mem_alloc({size_ty} {})\n  store ptr %address, ptr %box, align {}\n  ret ptr %box\n}}",
+         some:\n  %box = call ptr @mem_alloc({size_ty} {})\n  store ptr %address, ptr %box, align {}\n  call void @reml_set_type_tag(ptr %box, i32 {REML_TAG_C_ADDRESS})\n  ret ptr %box\n}}",
         layout.size, layout.align
     ));
-    call_nullable_conversion(value, symbol, ssa)
+    call_nullable_conversion(value, symbol, "ptr", ssa)
 }
 
 pub(super) fn unbox_pointer(value: EmittedValue, nullable: bool, ssa: &mut LlvmBuilder) -> EmittedValue {
@@ -476,17 +539,23 @@ pub(super) fn unbox_pointer(value: EmittedValue, nullable: bool, ssa: &mut LlvmB
          none:\n  ret ptr null\n\
          some:\n  %address = load ptr, ptr %box, align {alignment}\n  ret ptr %address\n}}"
     ));
-    call_nullable_conversion(value, symbol, ssa)
+    call_nullable_conversion(value, symbol, NULLABLE_C_ADDRESS_LLVM_TYPE, ssa)
 }
 
-fn call_nullable_conversion(mut value: EmittedValue, symbol: &str, ssa: &mut LlvmBuilder) -> EmittedValue {
+fn call_nullable_conversion(
+    mut value: EmittedValue,
+    symbol: &str,
+    result_ty: &str,
+    ssa: &mut LlvmBuilder,
+) -> EmittedValue {
     let result = ssa.new_tmp("nullable_c_address");
     value.instrs.push(LlvmInstr::Call {
         result: Some(result.clone()),
-        ret_ty: "ptr".into(),
+        ret_ty: result_ty.into(),
         callee: symbol.into(),
-        args: vec![("ptr".into(), value.operand)],
+        args: vec![(value.ty, value.operand)],
     });
+    value.ty = result_ty.into();
     value.operand = result;
     value
 }
@@ -518,140 +587,44 @@ pub(super) fn accesses_type_parameter(callee: &MirExpr) -> bool {
             .is_some_and(|pointer| pointer.target.starts_with('\''))
 }
 
-/// 番地だけを計算する呼び出し。`count` があれば移動、なければ型変換。
-struct ComputedAddress {
-    call: MirExprId,
-    address: MirExprId,
-    count: Option<MirExprId>,
-}
-
-fn computed_address(
-    mut id: MirExprId,
-    expr_map: &HashMap<MirExprId, &MirExpr>,
-    ssa: &LlvmBuilder,
-) -> Option<ComputedAddress> {
-    if ssa.is_wasm_target() {
-        return None;
-    }
-    loop {
-        if ssa.evaluated_operands.contains_key(&id) {
-            return None;
-        }
-        match &expr_map.get(&id)?.kind {
-            MirExprKind::Unsafe { body } => id = *body,
-            MirExprKind::Block {
-                statements,
-                tail: Some(tail),
-                defers,
-                defer_lifo,
-            } if statements.is_empty() && defers.is_empty() && defer_lifo.is_empty() => id = *tail,
-            MirExprKind::Call { callee, args } => {
-                let BuiltinCallKind::CPointer(operation) =
-                    resolve_builtin_call_kind(*callee, expr_map)?
-                else {
-                    return None;
-                };
-                let (address, count) = match (operation, args.as_slice()) {
-                    (PointerOperation::Offset, [address, count]) => (*address, Some(*count)),
-                    (PointerOperation::Cast | PointerOperation::AsConst, [address]) => {
-                        (*address, None)
-                    }
-                    _ => return None,
-                };
-                return Some(ComputedAddress {
-                    call: id,
-                    address,
-                    count,
-                });
-            }
-            _ => return None,
-        }
-    }
-}
-
-/// 呼び出しの前に評価する引数。番地として使う引数は、移動と型変換の内側の式に分ける。
-pub(super) fn call_operands(
-    callee: MirExprId,
-    args: &[MirExprId],
-    expr_map: &HashMap<MirExprId, &MirExpr>,
-    ssa: &LlvmBuilder,
-) -> Vec<MirExprId> {
-    fn split(
-        id: MirExprId,
-        expr_map: &HashMap<MirExprId, &MirExpr>,
-        ssa: &LlvmBuilder,
-        operands: &mut Vec<MirExprId>,
-    ) {
-        if let Some(computed) = computed_address(id, expr_map, ssa) {
-            split(computed.address, expr_map, ssa, operands);
-            operands.extend(computed.count);
-        } else {
-            operands.push(id);
-        }
-    }
-
-    let operation = match resolve_builtin_call_kind(callee, expr_map) {
-        Some(BuiltinCallKind::CPointer(operation)) => Some(operation),
-        _ => None,
-    };
-    let external = value::call::c_call_signature(callee, args, expr_map);
-    let mut operands = Vec::with_capacity(args.len());
-    for (index, arg) in args.iter().enumerate() {
-        let takes_address = match operation {
-            Some(
-                PointerOperation::Offset
-                | PointerOperation::Load
-                | PointerOperation::Store
-                | PointerOperation::LoadField
-                | PointerOperation::StoreField,
-            ) => index == 0,
-            Some(_) => false,
-            None => external
-                .as_ref()
-                .is_some_and(|external| external.takes_address(index)),
-        };
-        if takes_address {
-            split(*arg, expr_map, ssa, &mut operands);
-        } else {
-            operands.push(*arg);
-        }
-    }
-    operands
-}
-
-/// 移動と型変換の呼び出しなら、番地を箱に入れずに計算する。それ以外の式では何も生成しない。
-pub(super) fn emit_computed_address(
+/// C ポインタの式から番地を得る。式が箱を作った場合はここで解放する。
+fn emit_pointer(
     id: MirExprId,
-    expr_map: &HashMap<MirExprId, &MirExpr>,
-    ssa: &mut LlvmBuilder,
-) -> Option<EmittedValue> {
-    let computed = computed_address(id, expr_map, ssa)?;
-    let mut value = match computed.count {
-        Some(count) => emit_offset(computed.address, count, expr_map, ssa)?,
-        None => emit_address(computed.address, expr_map, ssa),
-    };
-    value.instrs = value
-        .instrs
-        .into_iter()
-        .map(|instr| instr.with_fallback_debug_expr_id(computed.call))
-        .collect();
-    Some(value)
-}
-
-/// `CPtr` か `CMutPtr` の式から番地を得る。式が作った箱はここで解放する。
-fn emit_address(
-    id: MirExprId,
+    nullable: bool,
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &mut LlvmBuilder,
 ) -> EmittedValue {
-    if let Some(address) = emit_computed_address(id, expr_map, ssa) {
-        return address;
-    }
     let value = emit_value_expr(id, expr_map, ssa);
     let cleanup = release_borrowed_call_temporary(id, &value.operand, expr_map, ssa);
-    let mut address = unbox_address(value, ssa);
+    let mut address = to_native(value, nullable, ssa);
     address.instrs.extend(cleanup);
     address
+}
+
+/// C ポインタどうしの `==` と `!=` を、箱ではなく番地で比べる。`None` は null として扱う。
+pub(super) fn emit_address_equality(
+    (left, right): (MirExprId, MirExprId),
+    unequal: bool,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> Option<(String, Vec<LlvmInstr>)> {
+    let nullable = |id| {
+        CObjectPointer::from_type_token(&expr_map.get(&id)?.ty).map(|pointer| pointer.nullable)
+    };
+    let nullable = nullable(left).filter(|value| nullable(right) == Some(*value))?;
+    let left = emit_pointer(left, nullable, expr_map, ssa);
+    let right = emit_pointer(right, nullable, expr_map, ssa);
+    let result = ssa.new_tmp("c_address_equal");
+    let mut instrs = left.instrs;
+    instrs.extend(right.instrs);
+    instrs.push(LlvmInstr::Icmp {
+        result: result.clone(),
+        pred: if unequal { "ne" } else { "eq" }.into(),
+        ty: "ptr".into(),
+        lhs: left.operand,
+        rhs: right.operand,
+    });
+    Some((result, instrs))
 }
 
 fn emit_offset(
@@ -664,7 +637,7 @@ fn emit_offset(
     if pointer.nullable {
         return None;
     }
-    let mut address = emit_address(address_id, expr_map, ssa);
+    let mut address = emit_pointer(address_id, false, expr_map, ssa);
     let layout = pointer_pointee(&pointer.target, ssa)
         .and_then(|ty| ssa.type_mapping.c_struct_field_layout(&ty));
     let Some(layout) = layout else {
@@ -715,12 +688,11 @@ pub(super) fn emit_pointer_operation(
         return None;
     }
     if operation == PointerOperation::Null && args.is_empty() {
-        return Some(unit());
+        return Some(from_native(unit(), true));
     }
     if operation == PointerOperation::Offset {
         let [address, count] = args else { return None };
-        let moved = emit_offset(*address, *count, expr_map, ssa)?;
-        return Some(box_address(moved, ssa));
+        return emit_offset(*address, *count, expr_map, ssa);
     }
 
     let (id, selector, stored) = match (operation, args) {
@@ -738,22 +710,10 @@ pub(super) fn emit_pointer_operation(
     };
     let pointer = CObjectPointer::from_type_token(&expr_map.get(&id)?.ty)?;
     if matches!(operation, PointerOperation::AsConst | PointerOperation::Cast) {
-        // 番地は変わらないので、同じ箱を共有する。
-        let mut value = emit_value_expr(id, expr_map, ssa);
-        let cleanup = release_borrowed_call_temporary(id, &value.operand, expr_map, ssa);
-        if cleanup.is_empty() {
-            value.instrs.extend(emit_managed_value_retain(
-                &value.operand,
-                "ptr",
-                Some(&expr_map[&id].ty),
-                ssa,
-            ));
-        }
-        return Some(value);
+        return (!pointer.nullable).then(|| emit_pointer(id, false, expr_map, ssa));
     }
     if operation == PointerOperation::IsNull {
-        let value = emit_value_expr(id, expr_map, ssa);
-        let cleanup = release_borrowed_call_temporary(id, &value.operand, expr_map, ssa);
+        let value = emit_pointer(id, pointer.nullable, expr_map, ssa);
         let mut instrs = value.instrs;
         let operand = ssa.new_tmp("c_address_is_null");
         instrs.push(LlvmInstr::Icmp {
@@ -763,7 +723,6 @@ pub(super) fn emit_pointer_operation(
             lhs: value.operand,
             rhs: "null".into(),
         });
-        instrs.extend(cleanup);
         return Some(EmittedValue {
             ty: "i1".into(),
             operand,
@@ -777,7 +736,7 @@ pub(super) fn emit_pointer_operation(
         operand: mut address,
         mut instrs,
         ..
-    } = emit_address(id, expr_map, ssa);
+    } = emit_pointer(id, false, expr_map, ssa);
 
     let target = &pointer.target;
     let ty = if let Some(selector) = selector {
@@ -1043,14 +1002,7 @@ pub(super) fn call_by_value(
     });
 
     for (id, contract) in args.iter().zip(&call.params) {
-        let computed = match contract {
-            AggregateValue::Address(address) if !address.nullable => {
-                emit_computed_address(*id, expr_map, ssa)
-            }
-            _ => None,
-        };
-        let is_computed = computed.is_some();
-        let value = computed.unwrap_or_else(|| emit_value_expr(*id, expr_map, ssa));
+        let value = emit_value_expr(*id, expr_map, ssa);
         cleanup.extend(release_borrowed_call_temporary(
             *id,
             &value.operand,
@@ -1078,11 +1030,7 @@ pub(super) fn call_by_value(
                 pointer
             }
             AggregateValue::Address(address) => {
-                let value = if is_computed {
-                    value
-                } else {
-                    unbox_pointer(value, address.nullable, ssa)
-                };
+                let value = to_native(value, address.nullable, ssa);
                 let pointer = ssa.new_tmp("c_value_address_argument");
                 instrs.extend(value.instrs);
                 instrs.extend([
@@ -1121,9 +1069,9 @@ pub(super) fn call_by_value(
         }
         Some((AggregateValue::Address(pointer), address)) => {
             let alignment = ssa.type_mapping.layout_of(&RemlType::Pointer).align;
-            let value = load_native_address(address, alignment, ssa);
+            let value = load_native_address(address, alignment, pointer.nullable, ssa);
             instrs.extend(value.instrs);
-            box_pointer(EmittedValue { instrs, ..value }, pointer.nullable, ssa)
+            EmittedValue { instrs, ..value }
         }
         Some((AggregateValue::Scalar(scalar), address)) => {
             let ty = scalar_llvm_type(*scalar);

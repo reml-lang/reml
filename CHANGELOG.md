@@ -4,6 +4,17 @@
 
 ## 未リリース
 
+- `CPtr<T>`、`CMutPtr<T>` と、それらを一度 `Option` で包んだ型を、変数、関数の引数と戻り値でアドレスのまま扱うようにしました。以前は値ごとに箱を確保していました。`offset` で移動したポインタを変数に入れて使うループ、ポインタを使う自作の配列、`while let Some(node) = current` で C の連結リストをたどる処理が速くなります。`List` やレコードなどに入れるときは、これまでどおり箱を使います。[C ポインタの操作](libraries/std/interop/reference.md)
+- AOT で `Result.from_option` を使うとリンクに失敗するのを直しました。`i32`、`u32`、`char` を返す関数の本体が `panic(...)` だけのとき、ビルドが `backend.lowering.unsupported_call_argument` で失敗するのも直しました。
+- AOT で、`if`、`match`、ブロックが選んだクロージャ、`Iter`、`Table` を使うと、二重に解放して異常終了することがあるのを直しました。例: `let h = if c { f } else { keep(k) }`。
+- AOT で `Result` の `map` や `map_err` に渡したクロージャが `None` や `()` を返すと、誤った値になるのを直しました。
+- AOT で、`compose(f, g)(x)` のように返ったクロージャをその場で呼ぶ処理、`|>` でつないだ `Iter.map` / `Iter.filter` を `for` で回す処理、`and_then` などに渡したクロージャが、呼ぶたびにメモリへ残っていたのを直しました。
+- AOT で、`make_table().len()` のように `Table`、`Buffer`、`Slot`、`ReadView` を変数に入れずに使うと、呼ぶたびにメモリへ残っていたのを直しました。`&Table<K, V>` などの引数へ直接渡す場合と、関数が返したレコードの `Table` の欄を使う場合も含みます。
+- AOT で、関数が返したレコードの `Map` やクロージャの欄を `make().names.len()` や `let f = make().add` のように取り出すと、レコードがメモリに残っていたのを直しました。
+- AOT で、変数に入れたクロージャや `Iter` を別の `var` へ代入すると、二重に解放して異常終了することがあるのを直しました。代入のたびに古い値がメモリに残ることもなくなりました。
+- AOT で、総称関数が引数を `let x = a; x` のように変数を経由して返すと、元の値を早く解放し、異常終了することがあるのを直しました。
+- AOT で `Option` の `ok_or` と `tap_some`、`Result` の `tap_ok`、`tap_err`、`map` を呼ぶと、元の値を二重に解放し、後で壊れた値を読んだり異常終了したりすることがあるのを直しました。
+- C ポインタの `==` と `!=` が、同じ番地でも等しくないと判定することがあるのを直しました。`Option`、`List`、レコードなどの中のポインタも番地で比べます。
 - 欄が2つ以上ある総称の型のメソッドから C ポインタの先を読み書きすると、AOT のビルドが `backend.c_pointer.generic_access_unsupported` で失敗するのを直しました。
 - C ポインタを移動する `offset` / `offset_mut` と、参照先の型を変える `cast` / `cast_mut` を `std.interop.c.pointer` に加えました。`unsafe C.load_unchecked(C.offset(items, i))` のように、総称関数でも配列の要素を読み書きできます。読み書きや `extern "C"` の引数に直接書いた場合、AOT はアドレスの箱を確保しません。[C ポインタの操作](libraries/std/interop/reference.md)
 - `C.as_const` を関数値として渡すと、AOT の実行ファイルが異常終了していました。`type.c_pointer.operation_requires_direct_call` でビルド前に拒否します。`p => C.as_const(p)` と書けば動きます。

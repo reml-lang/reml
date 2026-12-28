@@ -35,7 +35,9 @@ pub(super) fn finish_aggregate_projection(
     ssa: &mut LlvmBuilder,
 ) -> EmittedValue {
     let target_ty = expr_map.get(&target).map_or("", |expr| expr.ty.as_str());
-    let owns_value = projection_owns_type(ty, target_ty, ssa);
+    let owns_value = expr_map
+        .get(&target)
+        .is_some_and(|target| projection_owns_type(ty, target, expr_map, ssa));
     if owns_value {
         if value.ty == ssa.string_type() {
             value

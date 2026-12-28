@@ -1,0 +1,193 @@
+// `Option` に包んだポインタは、null を `None` とする番地で持つ。どこへ渡しても、番地と `None` を保つ。
+use std.interop.c.pointer as C
+use std.collections.list as List
+use std.collections.iter as Iter
+extern "C" {
+  fn calloc(count: u64, size: u64) -> CMutPtr<i64>;
+  @link_name("calloc") fn links(count: u64, size: u64) -> CMutPtr<Option<CMutPtr<i64>>>;
+  @link_name("calloc") fn nodes(count: u64, size: u64) -> CMutPtr<Node>;
+  @link_name("realloc") fn resized(address: Option<CMutPtr<i64>>, size: u64) -> Option<CMutPtr<i64>>;
+  @link_name("free") fn release(address: Option<CMutPtr<i64>>) -> ();
+}
+type alias Address = CMutPtr<i64>
+type alias Maybe = Option<CMutPtr<i64>>
+struct Node { value: i64, next: Option<CMutPtr<Node>> }
+let base: Address = unsafe calloc(8, 8)
+let linked: CMutPtr<Maybe> = unsafe links(2, 8)
+let list: CMutPtr<Node> = unsafe nodes(3, 16)
+let some_base: Maybe = Some(base)
+let nothing: Maybe = .None
+
+fn next(p: Address) -> Address = unsafe C.offset_mut(p, 1)
+fn read(p: Address) -> int = unsafe C.load_unchecked(p)
+fn found(p: Address, ok: bool) -> Maybe = if ok { Some(p) } else { None }
+fn same<T>(value: T) -> T = value
+
+// 作る、比べる、分ける。
+fn matched(value: Maybe) -> int = match value {
+  | Some(p) when p == base -> 1
+  | Some(p) -> 2 + read(p)
+  | .None -> 0
+}
+fn either(p: Maybe, q: Maybe) -> Maybe = match (p, q) { | (Some(_), _) -> p | (_, Some(x)) -> Some(x) | _ -> .None }
+fn opened(value: Maybe) -> int {
+  let Some(p) = value else { return -1 }
+  read(p)
+}
+fn forms() -> int {
+  if matched(some_base) != 1 || matched(Some(next(base))) != 3 || matched(nothing) != 0 { return 1 }
+  if found(base, true) != some_base || found(base, false) != None || Some(base) == found(next(base), true) { return 2 }
+  if (unsafe C.is_null(some_base)) || !(unsafe C.is_null(nothing)) || (unsafe C.null()) != nothing { return 3 }
+  if either(None, some_base) != some_base || either(some_base, None) != some_base || either(None, None) != None { return 4 }
+  if opened(some_base) != 0 || opened(None) != -1 { return 5 }
+  let text = if let Some(p) = found(next(base), true) { "a" + read(p).to_string() } else { "none" }
+  if text != "a1" { return 6 }
+  var held: Maybe = .None
+  var i = 0
+  while i < 3 { held = match held { | Some(p) -> Some(next(p)) | .None -> Some(base) }; i = i + 1 }
+  if held != Some(next(next(base))) { return 7 }
+  held = None
+  if held != nothing { return 8 }
+  0
+}
+
+// `try` は、中身の型が違う `Option` の間でも `None` を返す。
+fn moved(value: Maybe) -> Maybe { let p = try value; Some(next(p)) }
+fn number(value: Maybe) -> Option<int> { let p = try value; Some(read(p)) }
+fn named(value: Option<string>, p: Address) -> Maybe { let text = try value; if text == "a" { Some(p) } else { .None } }
+fn deferred(value: Maybe) -> Option<string> {
+  let text = "b" + read(base).to_string()
+  defer { let _ = text.len() }
+  let p = try moved(value)
+  Some(text + read(p).to_string())
+}
+fn ended(value: Maybe) -> Option<Address> { let p = try value; .Some(p) }
+fn propagated() -> int {
+  if moved(some_base) != Some(next(base)) || moved(None) != None { return 1 }
+  if number(moved(some_base)) != Some(1) || number(None) != None { return 2 }
+  if named(Some("a"), base) != some_base || named(Some("b"), base) != None || named(None, base) != None { return 3 }
+  if deferred(some_base) != Some("b01") || deferred(None) != None { return 4 }
+  if ended(some_base) != some_base || ended(None) != None { return 5 }
+  0
+}
+
+// 二重の `Option` は、外側だけを箱にする。
+fn nested(value: Option<Maybe>) -> int = match value {
+  | Some(Some(p)) -> 2 + read(p)
+  | Some(.None) -> 1
+  | .None -> 0
+}
+fn inner(value: Option<Maybe>) -> Maybe { let held = try value; held }
+fn doubled() -> int {
+  if nested(Some(some_base)) != 2 || nested(Some(nothing)) != 1 || nested(None) != 0 { return 1 }
+  if inner(Some(some_base)) != some_base || inner(Some(nothing)) != None || inner(None) != None { return 2 }
+  if Some(some_base) == Some(nothing) || Some(nothing) == None || Some(some_base) != Some(found(base, true)) { return 3 }
+  if let Some(held) = Some(nothing) { if held != None { return 4 } } else { return 5 }
+  let three: Option<Option<Maybe>> = Some(Some(nothing))
+  match three { | Some(Some(Some(_))) -> 6 | Some(Some(.None)) -> 0 | _ -> 7 }
+}
+
+// 標準の関数、総称関数、クロージャ、関数値。
+trait Known { fn known(self) -> bool }
+impl Known for Option<CMutPtr<i64>> { fn known(self) -> bool = self != None }
+fn keep(p: Maybe) -> () -> Maybe = () => p
+fn apply<A, B>(f: (A) -> B, value: A) -> B = f(value)
+fn library() -> int {
+  if some_base.map(next) != Some(next(base)) || nothing.map(next) != None { return 1 }
+  if some_base.map((p: Address) => read(p) + 5) != Some(5) { return 2 }
+  if nothing.unwrap_or(next(base)) != next(base) || some_base.unwrap_or(next(base)) != base { return 3 }
+  if some_base.and_then((p: Address) => found(next(p), true)) != Some(next(base)) { return 4 }
+  if some_base.and_then((p: Address) => found(p, false)) != None { return 5 }
+  if some_base.ok_or(() => "no") != Ok(base) || nothing.ok_or(() => "no") != Err("no") { return 6 }
+  if !some_base.is_some() || !nothing.is_none() { return 7 }
+  if some_base.match((p: Address) => read(p) + 1, () => 9) != 1 || nothing.match((p: Address) => read(p), () => 9) != 9 { return 12 }
+  if some_base.expect("empty") != base || some_base.unwrap_or_else(() => next(base)) != base || nothing.unwrap_or_else(() => next(base)) != next(base) { return 13 }
+  if some_base.tap_some((p: Address) => { let _ = read(p); () }) != some_base { return 14 }
+  let made: Result<Address, string> = Ok(base)
+  if made.to_option() != some_base { return 15 }
+  if same(some_base) != some_base || same(nothing) != None { return 8 }
+  if keep(some_base)() != some_base || keep(None)() != None { return 9 }
+  if apply(moved, some_base) != Some(next(base)) || apply(matched, nothing) != 0 { return 10 }
+  if !some_base.known() || nothing.known() { return 11 }
+  0
+}
+
+// 値の中身。
+type Record = { at: Maybe, name: string }
+type Place = | At(Maybe) | Pair(Maybe, int) | Held { at: Maybe }
+fn place(value: Place) -> Maybe = match value { | At(p) -> p | Pair(Some(p), n) -> Some(unsafe C.offset_mut(p, n)) | Pair(_, _) -> .None | Held { at } -> at }
+fn checked(value: Maybe, ok: bool) -> Result<Maybe, string> = if ok { Ok(value) } else { Err("no") }
+fn unchecked(value: Maybe, ok: bool) -> Result<int, string> { let p = try checked(value, ok); Ok(matched(p)) }
+fn values() -> int {
+  let record: Record = { at: some_base, name: "a" }
+  let { at, name } = record
+  if at != some_base || record.at != at || name != "a" { return 1 }
+  let (p, n, q) = (some_base, 3, nothing)
+  if p != some_base || n != 3 || q != None { return 2 }
+  if place(At(None)) != None || place(Pair(p, 1)) != Some(next(base)) || place(Pair(q, 1)) != None || place(Held { at: p }) != p { return 3 }
+  if unchecked(p, true) != Ok(1) || unchecked(q, true) != Ok(0) || unchecked(p, false) != Err("no") { return 4 }
+  let fixed: [Maybe; 2] = [some_base, .None]
+  if fixed[0] != some_base || fixed[1] != None { return 5 }
+  let all: List<Maybe> = [some_base, .None, Some(next(base))]
+  var total = 0
+  for item in all { total = total * 10 + matched(item) }
+  if total != 103 || all[1] != None || all[2] != Some(next(base)) { return 6 }
+  match all { | [Some(first), .None, ..rest] -> if first != base || rest[0] != all[2] { return 7 } | _ -> return 8 }
+  let addresses: List<Address> = [base, next(base)]
+  if (List.iter(addresses) |> Iter.find((p: Address) => p != base)) != Some(next(base)) { return 9 }
+  if (List.iter(addresses) |> Iter.find((p: Address) => read(p) > 5)) != None { return 10 }
+  0
+}
+
+// C の領域、構造体の欄、C の関数。
+fn total(head: Option<CMutPtr<Node>>) -> int {
+  var current = head
+  var total = 0
+  while let Some(node) = current { total = total + (unsafe node.value); current = unsafe node.next }
+  total
+}
+fn memory() -> int = unsafe {
+  C.store_unchecked(linked, Some(next(base)))
+  C.store_unchecked(C.offset_mut(linked, 1), None)
+  if C.load_unchecked(linked) != Some(next(base)) || C.load_unchecked(C.offset_mut(linked, 1)) != None { return 1 }
+  let second = C.offset_mut(list, 1)
+  list.value = 4
+  list.next = Some(second)
+  second.value = 5
+  second.next = None
+  if total(Some(list)) != 9 || total(list.next) != 5 || total(None) != 0 { return 2 }
+  let whole = C.load_unchecked(list)
+  if whole.next != Some(second) || total(whole.next) != 5 { return 3 }
+  let made = Node { value: 7, next: Some(list) }
+  if total(made.next) != 9 { return 4 }
+  C.store_unchecked(C.offset_mut(list, 2), made)
+  if total(Some(C.offset_mut(list, 2))) != 16 { return 5 }
+  let fresh = resized(None, 16)
+  let Some(p) = fresh else { return 6 }
+  C.store_unchecked(p, 8)
+  if number(resized(fresh, 32)) != Some(8) { return 7 }
+  release(None)
+  0
+}
+
+fn main() -> int {
+  var i = 0
+  while i < 8 { unsafe C.store_unchecked(C.offset_mut(base, i), i); i = i + 1 }
+  // 解放し過ぎると、繰り返すうちに壊れた箱を読む。
+  i = 0
+  while i < 20000 {
+    var code = forms()
+    if code != 0 { return 10 + code }
+    code = propagated()
+    if code != 0 { return 20 + code }
+    code = doubled()
+    if code != 0 { return 30 + code }
+    code = library()
+    if code != 0 { return 40 + code }
+    code = values()
+    if code != 0 { return 60 + code }
+    i = i + 1
+  }
+  let code = memory()
+  if code != 0 { 80 + code } else { 0 }
+}

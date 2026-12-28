@@ -214,7 +214,11 @@ mod adt_callback_boundary_tests {
             assert!(reml_is_ctor_tag(ok, RESULT_TAG_OK));
             assert_eq!(CALLS.load(Ordering::SeqCst), 1);
             dec_ref(ok);
-            assert!(reml_std_errors_option_ok_or_v1(std::ptr::null_mut(), null).is_null());
+            // 関数が返した NULL は `None` か `()` を表すので、値として `Err` に入れる。
+            let absent = reml_std_errors_option_ok_or_v1(std::ptr::null_mut(), null);
+            assert!(reml_is_ctor_tag(absent, RESULT_TAG_ERR));
+            assert!(reml_adt_payload(absent).is_null());
+            dec_ref(absent);
             assert_eq!(CALLS.load(Ordering::SeqCst), 2);
             let false_value = crate::reml_box_bool(0);
             let ensured = reml_std_errors_ensure_v1(false_value, null);
@@ -258,11 +262,13 @@ mod adt_callback_boundary_tests {
                 assert!(function(crate::reml_adt_new(99, std::ptr::null_mut()), closure).is_null());
             }
             assert_eq!(CALLS.load(Ordering::SeqCst), 7);
-            assert!(reml_std_errors_result_map_v1(
+            let mapped = reml_std_errors_result_map_v1(
                 reml_std_errors_result_ok_v1(crate::reml_box_i64(17)),
-                null
-            )
-            .is_null());
+                null,
+            );
+            assert!(reml_is_ctor_tag(mapped, RESULT_TAG_OK));
+            assert!(reml_adt_payload(mapped).is_null());
+            dec_ref(mapped);
             assert_eq!(CALLS.load(Ordering::SeqCst), 8);
             dec_ref(closure);
             dec_ref(null);

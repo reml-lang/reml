@@ -114,6 +114,26 @@ impl LoweringDiagnostic {
         }
     }
 
+    /// C の番地と、番地を入れた箱を取り違えた関数を報告する。コンパイラの不具合を示す。
+    pub fn confused_c_address(function: impl Into<String>, instruction: &str) -> Self {
+        let function = function.into();
+        Self {
+            message: format!(
+                "関数 `{}` で C ポインタの番地と箱を取り違えています（コンパイラの不具合です）: {instruction}",
+                function.trim_start_matches('@')
+            ),
+            code: "backend.c_pointer.address_confused".to_string(),
+            severity: LoweringSeverity::Error,
+            function: Some(function),
+            expr_id: None,
+            source_span: None,
+            expected_type: None,
+            actual_type: None,
+            recovery_generated: false,
+            publish_blocking: true,
+        }
+    }
+
     /// Reports an unknown MIR expression as a publication-blocking error.
     pub fn unknown_expr(
         function: impl Into<String>,

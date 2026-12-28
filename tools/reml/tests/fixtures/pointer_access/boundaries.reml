@@ -1,0 +1,143 @@
+// 番地のまま持つ場所と、箱に入れる場所の間を、同じポインタが行き来しても番地が変わらない。
+use std.interop.c.pointer as C
+use std.collections.list as List
+use std.collections.iter as Iter
+extern "C" {
+  fn calloc(count: u64, size: u64) -> CMutPtr<i64>;
+  @link_name("calloc") fn slots(count: u64, size: u64) -> CMutPtr<CMutPtr<i64>>;
+  @link_name("calloc") fn links(count: u64, size: u64) -> CMutPtr<Option<CMutPtr<i64>>>;
+}
+type alias Address = CMutPtr<i64>
+let base: Address = unsafe calloc(8, 8)
+let table: CMutPtr<Address> = unsafe slots(2, 8)
+let linked: CMutPtr<Option<Address>> = unsafe links(2, 8)
+
+fn next(p: Address) -> Address = unsafe C.offset_mut(p, 1)
+fn read(p: Address) -> int = unsafe C.load_unchecked(p)
+
+// 変数、分岐、ループ、途中で抜ける処理。
+fn chosen(p: Address, n: int) -> Address = if n == 0 { p } else { match n { | 1 -> next(p) | _ -> next(next(p)) } }
+fn early(p: Address, n: int) -> Address {
+  let text = "a" + n.to_string()
+  let q = next(p)
+  if text == "a1" { return q }
+  p
+}
+fn locals() -> int {
+  if chosen(base, 0) != base || chosen(base, 1) != next(base) || read(chosen(base, 2)) != 2 { return 1 }
+  if early(base, 1) != next(base) || early(base, 2) != base { return 2 }
+  var p = base
+  var i = 0
+  while true { let q = next(p); i = i + 1; if i == 2 { continue }; p = q; if i > 2 { break } }
+  if read(p) != 2 { return 3 }
+  let q = loop { let q = next(p); break q }
+  if read(q) != 3 { return 4 }
+  let _ = q
+  0
+}
+
+// 総称関数、クロージャ、関数値、トレイト。
+trait Step { fn step(self) -> Self; fn value(self) -> int }
+impl Step for CMutPtr<i64> { fn step(self) -> CMutPtr<i64> = next(self) fn value(self) -> int = read(self) }
+fn stepped<T: Step>(value: T) -> int = value.step().value()
+fn same<T>(value: T) -> T = value
+fn pair<K, V>(key: K, value: V) -> (K, V) = (key, value)
+fn first<A, B>(values: (A, B)) -> A = values.0
+fn call<T>(make: (int) -> T) -> T = make(1)
+fn mover(p: Address) -> (int) -> Address = i => unsafe C.offset_mut(p, i)
+fn both(f: (Address) -> Address, g: (Address) -> Address) -> (Address) -> Address = p => g(f(p))
+fn functions() -> int {
+  if stepped(base) != 1 || base.step().value() != 1 { return 1 }
+  if same(base) != base || pair("a", base).1 != base || first((base, "a")) != base { return 2 }
+  let move_by = mover(base)
+  if read(move_by(3)) != 3 || call(move_by) != next(base) { return 3 }
+  let keep: (Address) -> Address = same
+  let twice = both(next, next)
+  if keep(base) != base || read(twice(base)) != 2 { return 4 }
+  if (base |> next |> next) != twice(base) { return 5 }
+  0
+}
+
+// 値の中身。
+struct Cursor { at: Address, count: i64 }
+type Named = { at: Address, name: string }
+type Place = | At(Address) | Moved(Address, int) | Held { at: Address, count: int } | Maybe(Option<Address>)
+fn place(value: Place) -> Address = match value {
+  | At(p) -> p
+  | Moved(p, n) -> unsafe C.offset_mut(p, n)
+  | Held { at, count } -> unsafe C.offset_mut(at, count)
+  | Maybe(Some(p)) -> p
+  | Maybe(_) -> base
+}
+fn triple(p: Address) -> (Address, int, CPtr<i64>) = (p, 3, unsafe C.as_const(next(p)))
+fn values() -> int {
+  let cursor = Cursor { at: next(base), count: 1 }
+  let named: Named = { at: cursor.at, name: "a" }
+  let { at, name } = named
+  if read(cursor.at) != 1 || at != named.at || name != "a" { return 1 }
+  if place(At(base)) != base || read(place(Moved(base, 2))) != 2 { return 2 }
+  if read(place(Held { at: base, count: 3 })) != 3 || place(Maybe(Some(at))) != at { return 3 }
+  let (p, n, q) = triple(base)
+  if p != base || n != 3 || (unsafe C.load_unchecked(q)) != 1 { return 4 }
+  let guarded = match triple(base) { | (p, 3, q) when p == base -> unsafe C.load_unchecked(q) | _ -> 0 }
+  if guarded != 1 { return 5 }
+  let fixed: [Address; 2] = [base, next(base)]
+  if [fixed[1], fixed[0]] != [next(base), base] { return 6 }
+  0
+}
+fn lists() -> int {
+  let all: List<Address> = List.empty() |> List.push_back(base) |> List.push_back(next(base)) |> List.push_back(next(next(base)))
+  var total = 0
+  for p in all { total = total + read(p) }
+  for p in List.iter(all) |> Iter.filter((p: Address) => p != base) |> Iter.map((p: Address) => next(p)) { total = total + read(p) }
+  if total != 8 { return 1 }
+  match all { | [head, ..rest] -> if head != base || rest[0] != all[1] { return 2 } | _ -> return 3 }
+  0
+}
+
+// `Option` と `Result`。
+fn found(p: Address, ok: bool) -> Option<Address> = if ok { Some(p) } else { None }
+fn checked(p: Address, ok: bool) -> Result<Address, string> = if ok { Ok(p) } else { Err("no") }
+fn try_found(p: Address, ok: bool) -> Option<int> { let q = try found(p, ok); Some(read(q)) }
+fn try_checked(p: Address, ok: bool) -> Result<int, string> { let q = try checked(p, ok); Ok(read(q)) }
+fn wrapped() -> int {
+  let p = next(base)
+  if try_found(p, true) != Some(1) || try_found(p, false) != None { return 1 }
+  if try_checked(p, true) != Ok(1) || try_checked(p, false) != Err("no") { return 2 }
+  if found(p, true).map(read) != Some(1) || found(p, false).unwrap_or(base) != base { return 3 }
+  if let Some(q) = found(p, true) { if q != p { return 4 } } else { return 5 }
+  0
+}
+
+// C の領域に置いたポインタ。
+fn memory() -> int = unsafe {
+  C.store_unchecked(table, base)
+  C.store_unchecked(C.offset_mut(table, 1), next(base))
+  if C.load_unchecked(table) != base || read(C.load_unchecked(C.offset_mut(table, 1))) != 1 { return 1 }
+  C.store_unchecked(linked, Some(next(base)))
+  match C.load_unchecked(linked) { | Some(p) -> if p != next(base) { return 2 } | .None -> return 3 }
+  match C.load_unchecked(C.offset_mut(linked, 1)) { | Some(_) -> 4 | .None -> 0 }
+}
+
+fn main() -> int {
+  var i = 0
+  while i < 8 { unsafe C.store_unchecked(C.offset_mut(base, i), i); i = i + 1 }
+  // 解放し過ぎると、繰り返すうちに壊れた箱を読む。
+  i = 0
+  while i < 1000 {
+    var code = locals()
+    if code != 0 { return 10 + code }
+    code = functions()
+    if code != 0 { return 20 + code }
+    code = values()
+    if code != 0 { return 30 + code }
+    code = lists()
+    if code != 0 { return 40 + code }
+    code = wrapped()
+    if code != 0 { return 50 + code }
+    code = memory()
+    if code != 0 { return 60 + code }
+    i = i + 1
+  }
+  0
+}

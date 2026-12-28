@@ -45,9 +45,11 @@
     "counter": 2,
     "declarations": [
       "declare ptr @reml_box_bool(i1)",
-      "declare ptr @reml_std_errors_ensure_v1(ptr, ptr)"
+      "declare ptr @reml_std_errors_ensure_v1(ptr, ptr)",
+      "declare void @inc_ref(ptr)",
+      "declare void @dec_ref(ptr)"
     ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_bool\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_bool\", args: [(\"i1\", \"%arg0\")] }, Call { result: Some(\"%errors_ensure2\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_ensure_v1\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%arg1\")] }]",
+    "instructions": "[Comment(\"call arg boxing -> @reml_box_bool\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_bool\", args: [(\"i1\", \"%arg0\")] }, Call { result: Some(\"%errors_ensure2\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_ensure_v1\", args: [(\"ptr\", \"%box1\"), (\"ptr\", \"%arg1\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }]",
     "kind": "ErrorsEnsure",
     "operand": "%errors_ensure2",
     "type": "ptr"
@@ -83,7 +85,7 @@
       "declare ptr @reml_box_string({ptr, i64})",
       "declare ptr @reml_std_errors_option_ok_or_v1(ptr, ptr)"
     ],
-    "instructions": "[Call { result: None, ret_ty: \"void\", callee: \"@inc_ref\", args: [(\"ptr\", \"%arg0\")] }, Call { result: None, ret_ty: \"void\", callee: \"@reml_string_retain\", args: [(\"{ptr, i64}\", \"%arg1\")] }, Comment(\"call arg boxing -> @reml_box_string\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_string\", args: [(\"{ptr, i64}\", \"%arg1\")] }, Call { result: Some(\"%errors_option_ok_or2\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_option_ok_or_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%box1\")] }]",
+    "instructions": "[Call { result: None, ret_ty: \"void\", callee: \"@inc_ref\", args: [(\"ptr\", \"%arg0\")] }, Call { result: None, ret_ty: \"void\", callee: \"@reml_string_retain\", args: [(\"{ptr, i64}\", \"%arg1\")] }, Comment(\"call arg boxing -> @reml_box_string\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_string\", args: [(\"{ptr, i64}\", \"%arg1\")] }, Call { result: Some(\"%errors_option_ok_or2\"), ret_ty: \"ptr\", callee: \"@reml_std_errors_option_ok_or_v1\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%box1\")] }, Call { result: None, ret_ty: \"void\", callee: \"@dec_ref\", args: [(\"ptr\", \"%box1\")] }]",
     "kind": "ErrorsOptionOkOr",
     "operand": "%errors_option_ok_or2",
     "type": "ptr"

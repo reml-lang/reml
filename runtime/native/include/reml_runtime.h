@@ -91,6 +91,7 @@ typedef enum {
     REML_TAG_PATH_POSIX = 25, ///< POSIX Path or PathBuf with the boxed string payload layout.
     REML_TAG_PATH_WINDOWS = 26, ///< Windows Path or PathBuf with the boxed string payload layout.
     REML_TAG_C_STRUCT = 27, ///< レコードのヘッダーに対象 C ABI の値領域が続く。
+    REML_TAG_C_ADDRESS = 28, ///< `CPtr` か `CMutPtr` の番地を1つ持つ箱。番地の先は所有しない。
     // Planned additions in Phase 2 and later:
     // REML_TAG_SLICE, REML_TAG_CUSTOM, ...
 } reml_type_tag_t;

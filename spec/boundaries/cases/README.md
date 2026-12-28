@@ -14,6 +14,7 @@ python3 dev/examples/check_conformance.py --area boundaries
 | [ネイティブ連携](../native-interop.md) | [generic-pointer-access](ffi/generic-pointer-access.reml) | 受理 |
 | [ネイティブ連携](../native-interop.md) | [generic-pointer-access-unconstrained](ffi/generic-pointer-access-unconstrained.reml) | 拒否 `type.c_pointer.pointee_unsupported` |
 | [ネイティブ連携](../native-interop.md) | [pointer-cast-unresolved](ffi/pointer-cast-unresolved.reml) | 拒否 `type.c_pointer.cast_target_unresolved` |
+| [ネイティブ連携](../native-interop.md) | [pointer-equality](ffi/pointer-equality.reml) | 受理 |
 | [ネイティブ連携](../native-interop.md) | [pointer-offset-cast](ffi/pointer-offset-cast.reml) | 受理 |
 | [ネイティブ連携](../native-interop.md) | [layout_api](layout/layout_api.reml) | 受理 |
 | [ネイティブ連携](../native-interop.md) | [S1-1-B4e-E02-extern-block](matrix/S1-1-B4e-E02-extern-block.reml) | 受理 |

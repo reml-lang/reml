@@ -1,0 +1,115 @@
+// 繰り返しの前後で使用中のメモリ区画の数が変わらないことを、macOS の標準ライブラリで調べる。
+use std.collections.buffer as Work
+use std.collections.iter as Iter
+use std.collections.list as List
+use std.collections.map as Map
+use std.collections.table as Table
+use std.errors.result as Q
+use std.interop.c.pointer as C
+
+struct Zone { version: i64 }
+struct Statistics { blocks: u32, used: u64, peak: u64, allocated: u64 }
+extern "C" {
+  fn calloc(count: u64, size: u64) -> CMutPtr<Statistics>;
+  fn malloc_zone_statistics(zone: Option<CMutPtr<Zone>>, result: CMutPtr<Statistics>) -> ();
+}
+
+fn keep(k: int) -> fn(int) -> int = x => x + k
+fn compose(f: fn(int) -> int, g: fn(int) -> int) -> fn(int) -> int = x => g(f(x))
+fn made(k: int) -> Result<string, string> = if k % 2 == 0 { Ok("v{k}") } else { Err("e{k}") }
+
+fn immediate(k: int) -> int = compose(keep(k), keep(1))(2)
+fn chosen(k: int) -> int { let f = keep(k); let g = if k % 2 == 0 { f } else { keep(1) }; g(2) + f(3) }
+fn iterated(k: int) -> int {
+  var t = 0
+  for x in List.iter(List.push_back(List.singleton(k), 2)) |> Iter.map(x => x + k) |> Iter.filter(x => x > 1) { t = t + x }
+  t
+}
+fn chained(k: int) -> int {
+  let suffix = "s{k}"
+  let next = Q.and_then(made(k), v => Q.ok(v + suffix))
+  let error = made(k).map_err(e => e + suffix)
+  Q.unwrap_or(next, "n{k}").len() + error.unwrap_or("x{k}").len()
+}
+
+// 所有者が一人の型を、変数に入れずに借りる。
+type Held = new { table: Table<int, string>, count: int }
+fn table(k: int) -> Table<int, string> { let t: Table<int, string> = Table.new_table(); t[k] = "v{k}"; t }
+fn held(k: int) -> Held = Held({ table: table(k), count: k })
+fn size(t: &Table<int, string>) -> int = t.len()
+fn grown(t: &write Table<int, string>) -> int { t[-1] = "x"; t.len() }
+fn taken(t: Table<int, string>) -> int = t.len()
+fn lent(f: fn(&Table<int, string>) -> int, k: int) -> int = f(table(k))
+
+fn borrowed(k: int) -> int {
+  let kept = table(k)
+  let direct = table(k).len() + table(k)[k].len() + table(k).get(k).unwrap_or("").len()
+  let passed = size(table(k)) + grown(table(k)) + taken(table(k)) + lent(size, k)
+  let field = held(k).table.len() + size(held(k).table)
+  let chosen = (if k % 2 == 0 { kept } else { table(1) }).len()
+  var visited = 0
+  for (_, text) in Table.iter(table(k)) { visited = visited + text.len() }
+  direct + passed + field + chosen + visited
+}
+fn buffered(k: int) -> int {
+  let made = () => Buffer(["a{k}", "b"])
+  let popped = match Work.pop(made()) { | Some(text) -> text.len() | .None -> 0 }
+  let slot = Slot(k).value
+  Work.len(made()) + Work.read_at(made(), 0).len() + Work.len(Work.share(made())) + popped + slot
+}
+
+// 関数が返したレコードの欄を直接使う。
+type Tools = new { names: Map<int, string>, add: fn(int) -> int }
+fn tools(k: int) -> Tools = Tools({ names: Map.empty().insert(k, "v{k}"), add: x => x + k })
+fn projected(k: int) -> int {
+  let names = tools(k).names
+  let add = tools(k).add
+  let kept = tools(k)
+  let chosen = (if k % 2 == 0 { kept } else { tools(1) }).names.len()
+  tools(k).names.len() + tools(k).add(1) + names.len() + add(1) + chosen + kept.add(1)
+}
+
+// クロージャと Iter を代入し直す。代入した値は元の変数でも使える。
+fn reassigned(k: int) -> int {
+  let kept = (x: int) => x + k
+  var f = (x: int) => x - k
+  f = kept
+  for i in 0..3 { f = (x: int) => x + i }
+  let last = f(1)
+  f = kept
+  let numbers = Iter.range(0, 3)
+  var i = Iter.range(0, 9)
+  i = numbers
+  last + f(1) + kept(1) + Iter.fold(i, 0, (sum, x) => sum + x)
+}
+
+// 型引数の値を、変数を経由して返す。
+fn through<T>(first: T, second: T) -> T { let a = first; var b = second; b = a; b }
+fn generic(k: int) -> int {
+  let add = (x: int) => x + k
+  let text = "a{k}"
+  through(add, x => x)(1) + add(1) + through(text, "b").len() + text.len() + through(k, 1)
+}
+
+fn blocks(statistics: CMutPtr<Statistics>) -> int = unsafe {
+  malloc_zone_statistics(None, statistics)
+  statistics.blocks as int
+}
+fn growth(statistics: CMutPtr<Statistics>, step: fn(int) -> int) -> int {
+  // 最初の数回だけ作られる内部の領域を除く。
+  for k in 0..20 { let _ = step(k) }
+  let before = blocks(statistics)
+  for k in 0..1000 { let _ = step(k) }
+  blocks(statistics) - before
+}
+
+fn main() {
+  let statistics = unsafe calloc(1, 32)
+  for (name, step) in [("即時", immediate), ("分岐", chosen), ("反復", iterated), ("連鎖", chained), ("借用", borrowed), ("格納", buffered), ("欄", projected), ("代入", reassigned), ("総称", generic)] {
+    let grown = growth(statistics, step)
+    if grown > 100 { println("{name}: {grown}") }
+  }
+  println("{borrowed(10)} {buffered(10)}")
+  println("{projected(10)} {reassigned(10)} {generic(10)}")
+  println("終了")
+}

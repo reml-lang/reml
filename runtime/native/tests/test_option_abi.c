@@ -2,6 +2,7 @@
 #include <assert.h>
 
 void* Option_u002Eok_or(void* option_value, void* err_closure);
+void* Result_u002Efrom_option(void* option_value, void* error);
 void* Generator_u002Efrom_fn(void* closure);
 
 static int pulls;
@@ -87,10 +88,26 @@ int main(void) {
     assert(reml_option_payload(reml_adt_payload(result)) == NULL);
     dec_ref(result);
 
-    void* legacy = Option_u002Eok_or(reml_option_some(NULL), NULL);
+    // `ok_or` は引数を借用する。
+    void* borrowed = reml_option_some(NULL);
+    void* legacy = Option_u002Eok_or(borrowed, NULL);
+    dec_ref(borrowed);
     assert(reml_is_ctor_tag(legacy, 0));
     assert(reml_adt_payload(legacy) == NULL);
     dec_ref(legacy);
+
+    // `from_option` も引数を借用し、`Some(None)` と `None` を区別する。
+    void* error = reml_box_i64(7);
+    void* nested = reml_option_some(NULL);
+    void* present = Result_u002Efrom_option(nested, error);
+    void* missing = Result_u002Efrom_option(NULL, error);
+    assert(reml_is_ctor_tag(present, 0) && reml_adt_payload(present) == NULL);
+    assert(reml_is_ctor_tag(missing, 1));
+    assert(reml_unbox_i64(reml_adt_payload(missing)) == 7);
+    dec_ref(present);
+    dec_ref(missing);
+    dec_ref(nested);
+    dec_ref(error);
     verify_nullable_fold((void*)fold_nullable, false);
     verify_nullable_fold((void*)fold_failure, true);
 #ifdef DEBUG

@@ -10,3 +10,6 @@ pub unsafe fn swap<T: CValue>(address: CMutPtr<T>, value: T) -> T = unsafe {
   write(address, value)
   before
 }
+pub fn after(address: CMutPtr<Cell>) -> CMutPtr<Cell> = unsafe std.interop.c.pointer.offset_mut(address, 1)
+pub fn keep<T>(value: T) -> T = value
+pub fn apply(address: CMutPtr<Cell>, by: (CMutPtr<Cell>) -> CMutPtr<Cell>) -> CMutPtr<Cell> = by(address)

@@ -14,6 +14,7 @@ const METHODS: &[(&str, usize, bool, bool)] = &[
     ("Result.match", 3, true, true),
     ("Result.or_else", 2, false, true),
     ("Result.to_option", 1, false, false),
+    ("Result.from_option", 2, false, false),
 ];
 
 fn method(symbol: &str) -> Option<&'static (&'static str, usize, bool, bool)> {

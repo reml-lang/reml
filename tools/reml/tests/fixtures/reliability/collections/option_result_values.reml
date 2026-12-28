@@ -26,4 +26,26 @@ fn main() {
     let copy = text.map(x => "x").unwrap_or("-")
     if copy.len() != 1 { let _ = println("壊れた値") }
   }
+  // 値を借りて返す関数の後でも、元の値と結果の両方を使える。
+  for i in 0..100 {
+    let given: Option<string> = .Some("v{i}")
+    let good: Result<string, string> = given.ok_or(() => "e")
+    let tapped = given.tap_some(x => ())
+    let bad: Result<string, string> = .Err("e{i}")
+    let kept = (good.tap_ok(x => ()), good.tap_err(x => ()), bad.tap_ok(x => ()), bad.tap_err(x => ()), bad.map(x => x))
+    let other = "w{i}"
+    if given != Some("v{i}") || tapped != given || good != Ok("v{i}") || other != "w{i}" { let _ = println("壊れた値") }
+    if kept != (good, good, bad, bad, bad) || bad != Err("e{i}") { let _ = println("壊れた結果") }
+  }
+  // `Option` から `Result` を作り、`None` や `()` を返す変換も値として受け取る。
+  for i in 0..100 {
+    let made: Result<string, string> = Result.from_option(Some("v{i}"), "なし")
+    let absent: Result<string, string> = Result.from_option(None, "e{i}")
+    let bad: Result<int, string> = .Err("e{i}")
+    let empty: Result<int, Option<string>> = bad.map_err(e => None)
+    let unit = made.map(v => ())
+    let next = made.and_then(v => Ok(v + "!{i}"))
+    if made != Ok("v{i}") || absent != Err("e{i}") || empty != Err(None) || unit != Ok(()) { let _ = println("壊れた変換") }
+    if next != Ok("v{i}!{i}") || absent.unwrap_or("n{i}") != "n{i}" || made.unwrap_or("") != "v{i}" { let _ = println("壊れた続き") }
+  }
 }

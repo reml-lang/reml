@@ -1,10 +1,10 @@
 //! Handles block scope, tail exits, defer, and ownership transfer.
 use super::super::{
-    aggregate_projection_is_owned, direct_local_name, emit_block_statement_instrs,
+    aggregate_projection_is_owned, control_flow_result_is_owned, direct_local_name, emit_block_statement_instrs,
     emit_current_scope_managed_releases, emit_defer_lifo_instrs, emit_managed_value_retain,
     emit_raw_string_owner_call, emit_returned_parameter_retain, emit_typed_fallback_value,
     emit_unit_value, emit_value_expr, expr_binding_requires_managed_retain,
-    is_erased_type_variable, map_type_token_to_llvm, raw_string_identifier_is_borrowed,
+    map_type_token_to_llvm, raw_string_identifier_is_borrowed,
     EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, MirExprKind, MirStmt,
 };
 use std::collections::HashMap;
@@ -260,10 +260,21 @@ fn retain_returned_value(
         let source_ty = tail
             .and_then(|tail_id| expr_map.get(&tail_id))
             .map(|tail_expr| tail_expr.ty.as_str());
+        // 所有者を一人に限る値は、外側の変数から移す。残すと、変数と結果の両方が解放する。
+        let moved = escaped.is_some_and(|name| {
+            source_ty.is_some_and(|ty| {
+                ssa.ctor_registry.owns_sync(ty) || ssa.ctor_registry.owns_storage(ty)
+            }) && !ssa
+                .scopes
+                .last()
+                .is_some_and(|scope| scope.contains_key(name))
+                && ssa.relinquish_unique_local(name, &mut tail_value.instrs)
+        });
+        if moved {
+            return;
+        }
         if escaped.is_some_and(|name| {
-            if source_ty
-                .is_some_and(|ty| ssa.is_inline_owned_aggregate(ty) || is_erased_type_variable(ty))
-            {
+            if source_ty.is_some_and(|ty| control_flow_result_is_owned(ty, ssa)) {
                 !ssa.scopes
                     .last()
                     .is_some_and(|scope| scope.contains_key(name))

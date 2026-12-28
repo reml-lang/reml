@@ -1,0 +1,39 @@
+// null で終わるポインタをたどるループは、`Option` の箱も番地の箱も作らない。
+use std.interop.c.pointer as C
+struct Node { value: i64, next: Option<CMutPtr<Node>> }
+extern "C" { fn calloc(count: u64, size: u64) -> CMutPtr<Node>; }
+fn following(node: CMutPtr<Node>) -> Option<CMutPtr<Node>> = unsafe node.next
+fn link(first: CMutPtr<Node>, count: int) -> Option<CMutPtr<Node>> {
+  var head: Option<CMutPtr<Node>> = None
+  var i = 0
+  while i < count {
+    let node = unsafe C.offset_mut(first, i)
+    unsafe { node.value = 1; node.next = head }
+    head = Some(node)
+    i = i + 1
+  }
+  head
+}
+fn walk(head: Option<CMutPtr<Node>>) -> int {
+  var current = head
+  var total = 0
+  while let Some(node) = current {
+    total = total + unsafe node.value
+    current = following(node)
+  }
+  total
+}
+fn last(head: Option<CMutPtr<Node>>) -> Option<CMutPtr<Node>> {
+  var node = try head
+  while !(unsafe C.is_null(node.next)) {
+    node = match following(node) { | Some(next) -> next | .None -> return None }
+  }
+  Some(node)
+}
+fn main() -> int {
+  let nodes = unsafe calloc(100, 16)
+  let head = link(nodes, 100)
+  if walk(head) != 100 || walk(None) != 0 { return 1 }
+  if last(head) != Some(nodes) || last(None) != None { return 2 }
+  0
+}

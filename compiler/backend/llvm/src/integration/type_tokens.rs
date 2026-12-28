@@ -18,6 +18,9 @@ pub(crate) fn parse_reml_value_type(token: &str) -> RemlType {
             RemlType::ReadOnlyIntegerSlice
         };
     }
+    if let Some(nullable) = crate::type_mapping::c_address_nullability(token) {
+        return RemlType::CAddress { nullable };
+    }
     match parse_reml_type(token) {
         RemlType::Array { element, .. } if FixedScalarArrayType::from_type_token(token).is_none() => {
             RemlType::Slice(element)

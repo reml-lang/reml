@@ -2,7 +2,7 @@
 use super::super::{emit_pattern_bindings, LoopTargets, PatternChoices};
 use super::*;
 
-/// 分岐の結果を一時的に使うとき、依存パッケージの型も自分の型と同じく解放する。
+/// 分岐の結果を一時的に使うとき、依存パッケージの型、クロージャ、`Iter` も自分の型と同じく解放する。
 #[test]
 fn branch_results_of_dependency_types_carry_an_owner() {
     let (_codegen, builder) = test_builder();
@@ -11,6 +11,10 @@ fn branch_results_of_dependency_types_carry_an_owner() {
         ("pkg__0123456789abcdef__scene.t0", false),
         ("pkg__scene.Node", false),
         ("Int", false),
+        ("(Int) -> Int", true),
+        ("Iter<Int>", true),
+        // 所有者が一人の値は、分岐が変数から移して渡す。
+        ("Table<Int, Int>", false),
     ] {
         assert_eq!(
             super::super::control_flow_result_is_owned(ty, &builder),
