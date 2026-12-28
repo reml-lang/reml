@@ -11,15 +11,10 @@ fn any_expr(expr: &Expr, predicate: &mut impl FnMut(&Expr) -> bool) -> bool {
         }
         ExprKind::PerformCall { call } => any_expr(&call.argument, predicate),
         ExprKind::Resume { value } => any_expr(value, predicate),
-        ExprKind::InlineAsm(asm) => {
-            asm.outputs
-                .iter()
-                .any(|output| any_expr(&output.target, predicate))
-                || asm
-                    .inputs
-                    .iter()
-                    .any(|input| any_expr(&input.expr, predicate))
-        }
+        ExprKind::Asm(asm) => asm
+            .operands
+            .iter()
+            .any(|operand| any_expr(&operand.value, predicate)),
         ExprKind::LlvmIr(ir) => ir.inputs.iter().any(|input| any_expr(input, predicate)),
         ExprKind::Lambda { body, .. }
         | ExprKind::Loop { body }
@@ -110,33 +105,6 @@ fn any_expr(expr: &Expr, predicate: &mut impl FnMut(&Expr) -> bool) -> bool {
             any_expr(target, predicate) || any_expr(value, predicate)
         }
     }
-}
-
-#[test]
-fn parses_inline_asm_expr() {
-    let source = r#"
-fn main() = unsafe {
-  inline_asm(
-    "rdtsc",
-    outputs("=a": lo),
-    inputs("=d": hi),
-    clobbers("rcx"),
-    options("volatile")
-  )
-}
-"#;
-    let parsed = ParserDriver::parse(source);
-    assert!(
-        parsed.diagnostics.is_empty(),
-        "diagnostics: {:?}",
-        parsed.diagnostics
-    );
-    let module = parsed.value.expect("module");
-    let body = &module.functions[0].body;
-    let found = any_expr(body, &mut |expr| {
-        matches!(expr.kind, ExprKind::InlineAsm(_))
-    });
-    assert!(found, "inline_asm 式が検出できません");
 }
 
 #[test]

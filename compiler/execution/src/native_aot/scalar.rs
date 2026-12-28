@@ -1035,7 +1035,7 @@ fn validate_effect_boundary(function: &WireFunction) -> Result<(), String> {
     for expr in &function.exprs {
         let operation = match &expr.kind {
             MirWireExprKind::Async { .. } | MirWireExprKind::Await { .. } => "async/await",
-            MirWireExprKind::InlineAsm { .. } => "インラインアセンブリ",
+            MirWireExprKind::Asm { .. } => "インラインアセンブリ",
             MirWireExprKind::LlvmIr { .. } => "LLVM IR の埋め込み",
             _ if expr.runtime_call_id.is_some() => "内部ランタイム呼び出し",
             _ => {

@@ -154,6 +154,8 @@ pub enum TokenKind {
     KeywordDefer,
     /// The `unsafe` keyword.
     KeywordUnsafe,
+    /// The `asm` keyword.
+    KeywordAsm,
     /// The `perform` keyword.
     KeywordPerform,
     /// The `do` keyword.
@@ -340,6 +342,7 @@ impl TokenKind {
             KeywordReturn => "return",
             KeywordDefer => "defer",
             KeywordUnsafe => "unsafe",
+            KeywordAsm => "asm",
             KeywordPerform => "perform",
             KeywordDo => "do",
             KeywordHandle => "handle",

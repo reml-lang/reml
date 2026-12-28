@@ -240,7 +240,7 @@ pub const MIR_VARIANT_INVENTORY: &[MirVariantInventoryEntry] = &[
         support: MirSupportLevel::NativeUnsupported,
     },
     MirVariantInventoryEntry {
-        variant: "inline_asm",
+        variant: "asm",
         phase: "B7",
         support: MirSupportLevel::NativeUnsupported,
     },

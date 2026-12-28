@@ -1,0 +1,4 @@
+@cfg(target_arch: "x86_64")
+@unstable("asm")
+fn read_counter() -> (u32, u32) !{native, unsafe} =
+  unsafe asm -> (lo: u32 in eax, hi: u32 in edx) options(nomem, preserves_flags) { "rdtsc" }

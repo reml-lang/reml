@@ -1,9 +1,8 @@
 //! Normalizes nested match expressions using borrowed source and mutable AST nodes, preserving visitation and arm relocation order.
 
 use super::ast::{
-    Decl, DeclKind, Expr, ExprKind, HandlerEntry, ImplItem, InlineAsmExpr,
-    InterpolatedStringSegment, LiteralKind, MatchArm, Module, ModuleBody, Stmt, StmtKind,
-    TraitItemKind,
+    Decl, DeclKind, Expr, ExprKind, HandlerEntry, ImplItem, InterpolatedStringSegment, LiteralKind,
+    MatchArm, Module, ModuleBody, Stmt, StmtKind, TraitItemKind,
 };
 use super::{build_diagnostic_from_error, format_simple_error, span_to_range};
 use crate::diagnostic::FrontendDiagnostic;
@@ -260,7 +259,11 @@ fn normalize_expr_nested_match_arms(expr: &mut Expr, source: &mut MatchSource<'_
             normalize_expr_nested_match_arms(&mut handle.target, source);
             normalize_handler_entries(&mut handle.handler.entries, source);
         }
-        ExprKind::InlineAsm(asm) => normalize_asm_operands(asm, source),
+        ExprKind::Asm(asm) => {
+            for operand in &mut asm.operands {
+                normalize_expr_nested_match_arms(&mut operand.value, source);
+            }
+        }
         ExprKind::LlvmIr(ir) => {
             for input in &mut ir.inputs {
                 normalize_expr_nested_match_arms(input, source);
@@ -410,20 +413,12 @@ fn normalize_handler_entries(entries: &mut [HandlerEntry], source: &mut MatchSou
     }
 }
 
-fn normalize_asm_operands(asm: &mut InlineAsmExpr, source: &mut MatchSource<'_>) {
-    for output in &mut asm.outputs {
-        normalize_expr_nested_match_arms(&mut output.target, source);
-    }
-    for input in &mut asm.inputs {
-        normalize_expr_nested_match_arms(&mut input.expr, source);
-    }
-}
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::parser::ast::{
-        HandleExpr, HandlerDecl, Ident, InlineAsmInput, InlineAsmOutput, Pattern, PatternKind,
-        StringKind,
+        AsmExpr, AsmOperand, AsmOperandMode, AsmTemplate, HandleExpr, HandlerDecl, Ident, Pattern,
+        PatternKind, StringKind,
     };
     use crate::span::Span;
     use serde_json::Value;
@@ -590,18 +585,21 @@ mod tests {
                 2,
                 Expr {
                     span,
-                    kind: ExprKind::InlineAsm(InlineAsmExpr {
-                        template: "nop".into(),
-                        outputs: vec![InlineAsmOutput {
-                            constraint: "=r".into(),
-                            target: child.clone(),
-                        }],
-                        inputs: vec![InlineAsmInput {
-                            constraint: "r".into(),
-                            expr: child,
-                        }],
+                    kind: ExprKind::Asm(AsmExpr {
+                        operands: [child.clone(), child]
+                            .map(|value| AsmOperand {
+                                name: None,
+                                mode: AsmOperandMode::Value,
+                                value,
+                                register: None,
+                                implicit: false,
+                            })
+                            .into(),
+                        results: Vec::new(),
+                        scratch: Vec::new(),
                         clobbers: Vec::new(),
                         options: Vec::new(),
+                        template: AsmTemplate::default(),
                     }),
                 },
             ),

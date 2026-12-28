@@ -5,7 +5,7 @@
   {"id": "1-1-syntax/lambda_capture.reml", "parseComplete": true, "diagnosticCount": 0, "aliases": []},
   {"id": "1-1-syntax/match_patterns.reml", "parseComplete": true, "diagnosticCount": 0, "aliases": []},
   {"id": "1-1-syntax/named_argument_order.reml", "parseComplete": true, "diagnosticCount": 0, "aliases": []},
-  {"id": "1-1-syntax/native_inline_asm.reml", "parseComplete": true, "diagnosticCount": 0, "aliases": []},
+  {"id": "1-1-syntax/native_asm.reml", "parseComplete": true, "diagnosticCount": 0, "aliases": []},
   {"id": "1-1-syntax/native_llvm_ir.reml", "parseComplete": true, "diagnosticCount": 0, "aliases": []},
   {"id": "1-1-syntax/pattern_names.reml", "parseComplete": true, "diagnosticCount": 0, "aliases": []},
   {"id": "1-1-syntax/propagate_config.reml", "parseComplete": true, "diagnosticCount": 0, "aliases": []},

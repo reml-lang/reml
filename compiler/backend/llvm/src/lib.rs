@@ -6,6 +6,7 @@
 //! Helper APIs such as [`generate_snapshot`] are also available.
 
 /// Metadata types and conversions used at the LLVM boundary.
+pub mod asm_diagnostics;
 pub mod bridge_metadata;
 /// Lowers MIR to LLVM IR.
 pub mod codegen;

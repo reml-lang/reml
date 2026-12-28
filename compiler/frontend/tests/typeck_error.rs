@@ -181,59 +181,59 @@ fn intrinsic_invalid_type_is_reported() {
 }
 
 #[test]
-fn inline_asm_missing_effect_is_reported() {
-    let report = typecheck_source(r#"fn read() = unsafe { inline_asm("rdtsc") }"#);
+fn asm_missing_effect_is_reported() {
+    let report = typecheck_source(r#"fn read() = unsafe asm { "rdtsc" }"#);
     assert!(
         report
             .violations
             .iter()
-            .any(|entry| entry.code == "native.inline_asm.missing_effect"),
-        "native.inline_asm.missing_effect が報告される"
+            .any(|entry| entry.code == "native.asm.missing_effect"),
+        "native.asm.missing_effect が報告される"
     );
 }
 
 #[test]
-fn inline_asm_missing_cfg_is_reported() {
-    let report = typecheck_source(r#"fn read() !{native} = unsafe { inline_asm("rdtsc") }"#);
+fn asm_missing_cfg_is_reported() {
+    let report = typecheck_source(r#"fn read() !{native} = unsafe asm { "rdtsc" }"#);
     assert!(
         report
             .violations
             .iter()
-            .any(|entry| entry.code == "native.inline_asm.missing_cfg"),
-        "native.inline_asm.missing_cfg が報告される"
+            .any(|entry| entry.code == "native.asm.missing_cfg"),
+        "native.asm.missing_cfg が報告される"
     );
 }
 
 #[test]
-fn inline_asm_missing_unstable_annotation_is_reported() {
+fn asm_missing_unstable_annotation_is_reported() {
     let report = typecheck_source(
         r#"
 @cfg(target_arch: "x86_64")
-fn read() !{native} = unsafe { inline_asm("rdtsc") }
+fn read() !{native} = unsafe asm { "rdtsc" }
 "#,
     );
     assert!(
         report
             .violations
             .iter()
-            .any(|entry| { entry.code == "native.inline_asm.unstable_annotation_missing" }),
-        "native.inline_asm.unstable_annotation_missing が報告される"
+            .any(|entry| { entry.code == "native.asm.unstable_annotation_missing" }),
+        "native.asm.unstable_annotation_missing が報告される"
     );
 }
 
 #[test]
-fn inline_asm_wrong_unstable_kind_is_not_a_matching_gate() {
+fn asm_wrong_unstable_kind_is_not_a_matching_gate() {
     let report = typecheck_source(
         r#"
 @cfg(target_arch: "x86_64")
 @unstable("llvm_ir")
-fn read() !{native} = unsafe { inline_asm("rdtsc") }
+fn read() !{native} = unsafe asm { "rdtsc" }
 "#,
     );
     assert!(report
         .violations
         .iter()
-        .any(|entry| entry.code == "native.inline_asm.unstable_annotation_missing"));
+        .any(|entry| entry.code == "native.asm.unstable_annotation_missing"));
 }
 
 #[test]
@@ -241,8 +241,8 @@ fn native_unstable_typo_and_duplicate_are_rejected() {
     let typo = ParserDriver::parse(
         r#"
 @cfg(target_arch: "x86_64")
-@unstable("inline_asn")
-fn read() !{native} = unsafe { inline_asm("rdtsc") }
+@unstable("asn")
+fn read() !{native} = unsafe asm { "rdtsc" }
 "#,
     );
     assert!(typo.diagnostics.iter().any(|diagnostic| {
@@ -256,9 +256,9 @@ fn read() !{native} = unsafe { inline_asm("rdtsc") }
     let duplicate = typecheck_source(
         r#"
 @cfg(target_arch: "x86_64")
-@unstable("inline_asm")
-@unstable("inline_asm")
-fn read() !{native} = unsafe { inline_asm("rdtsc") }
+@unstable("asm")
+@unstable("asm")
+fn read() !{native} = unsafe asm { "rdtsc" }
 "#,
     );
     assert!(
@@ -276,12 +276,12 @@ fn read() !{native} = unsafe { inline_asm("rdtsc") }
 }
 
 #[test]
-fn inline_asm_unrelated_cfg_is_not_a_target_gate() {
+fn asm_unrelated_cfg_is_not_a_target_gate() {
     let report = typecheck_source(
         r#"
 @cfg(feature: "native")
-@unstable("inline_asm")
-fn read() !{native} = unsafe { inline_asm("rdtsc") }
+@unstable("asm")
+fn read() !{native} = unsafe asm { "rdtsc" }
 "#,
     );
     assert!(
@@ -294,18 +294,18 @@ fn read() !{native} = unsafe { inline_asm("rdtsc") }
 }
 
 #[test]
-fn inline_asm_matching_native_gates_are_accepted() {
+fn asm_matching_native_gates_are_accepted() {
     let report = typecheck_source(
         r#"
 @cfg(target_arch: "x86_64")
-@unstable("inline_asm")
-fn read() !{native} = unsafe { inline_asm("rdtsc") }
+@unstable("asm")
+fn read() !{native} = unsafe asm { "rdtsc" }
 "#,
     );
     assert!(
         report.violations.iter().all(|entry| {
-            entry.code != "native.inline_asm.missing_cfg"
-                && entry.code != "native.inline_asm.unstable_annotation_missing"
+            entry.code != "native.asm.missing_cfg"
+                && entry.code != "native.asm.unstable_annotation_missing"
                 && entry.code != "native.target_cfg.invalid"
         }),
         "matching gate に native escape hatch 診断が出ない: {:?}",
@@ -318,7 +318,7 @@ fn read() !{native} = unsafe { inline_asm("rdtsc") }
 }
 
 #[test]
-fn inline_asm_target_cfg_mismatch_is_rejected() {
+fn asm_target_cfg_mismatch_is_rejected() {
     let config = TypecheckConfig::builder()
         .native_target(NativeTargetContext {
             triple: Some("aarch64-apple-darwin".to_string()),
@@ -330,8 +330,8 @@ fn inline_asm_target_cfg_mismatch_is_rejected() {
     let report = typecheck_with_config(
         r#"
 @cfg(target_arch: "x86_64")
-@unstable("inline_asm")
-fn read() !{native} = unsafe { inline_asm("rdtsc") }
+@unstable("asm")
+fn read() !{native} = unsafe asm { "rdtsc" }
 "#,
         config,
     );
@@ -342,53 +342,6 @@ fn read() !{native} = unsafe { inline_asm("rdtsc") }
             .any(|entry| entry.code == "native.target_cfg.unsupported"),
         "native.target_cfg.unsupported が報告される"
     );
-}
-
-#[test]
-fn inline_asm_invalid_type_is_reported() {
-    let report = typecheck_source(
-        r#"
-@cfg(target_arch: "x86_64")
-fn read(s: Str) !{native} = unsafe { inline_asm("nop", inputs("r": s)) }
-"#,
-    );
-    assert!(
-        report
-            .violations
-            .iter()
-            .any(|entry| entry.code == "native.inline_asm.invalid_type"),
-        "native.inline_asm.invalid_type が報告される"
-    );
-}
-
-#[test]
-fn inline_asm_output_requires_a_mutable_place() {
-    let literal = typecheck_source(
-        r#"
-@cfg(target_arch: "x86_64")
-@unstable("inline_asm")
-fn bad() !{native} = unsafe { inline_asm("", outputs("=r": 1)) }
-"#,
-    );
-    assert!(literal
-        .violations
-        .iter()
-        .any(|entry| entry.code == "native.inline_asm.output_invalid"));
-
-    let immutable = typecheck_source(
-        r#"
-@cfg(target_arch: "x86_64")
-@unstable("inline_asm")
-fn bad() !{native} {
-  let output: Int64 = 0
-  unsafe { inline_asm("", outputs("=r": output)) }
-}
-"#,
-    );
-    assert!(immutable
-        .violations
-        .iter()
-        .any(|entry| entry.code == "language.binding.immutable_assignment"));
 }
 
 #[test]
@@ -506,8 +459,8 @@ fn native_construct_without_capability_is_denied() {
     let report = typecheck_with_config(
         r#"
 @cfg(target_arch: "x86_64")
-@unstable("inline_asm")
-fn read() !{native} = unsafe { inline_asm("nop") }
+@unstable("asm")
+fn read() !{native} = unsafe asm { "nop" }
 "#,
         config,
     );
@@ -534,15 +487,15 @@ fn native_construct_with_insufficient_capability_stage_is_denied() {
             stage_trace: Vec::new(),
         })
         .runtime_capabilities(vec![RuntimeCapability::new(
-            "native.inline_asm",
+            "native.asm",
             StageId::stable(),
         )])
         .build();
     let report = typecheck_with_config(
         r#"
 @cfg(target_arch: "x86_64")
-@unstable("inline_asm")
-fn read() !{native} = unsafe { inline_asm("nop") }
+@unstable("asm")
+fn read() !{native} = unsafe asm { "nop" }
 "#,
         config,
     );

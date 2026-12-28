@@ -1392,15 +1392,15 @@ pub type CapabilityStatusDetail = {
 
 ### 22.2 Native escape hatch capability
 
-`native.embed`・`native.inline_asm`・`native.llvm_ir` について、本章が公開側で定義するのは Capability ID・Stage・security gate だけである。実行実体や backend 固有 ABI の正本は [`internal`](../internal.md) とし、責務を次のように分ける。
+`native.embed`・`native.asm`・`native.llvm_ir` について、本章が公開側で定義するのは Capability ID・Stage・security gate だけである。実行実体や backend 固有 ABI の正本は [`internal`](../internal.md) とし、責務を次のように分ける。
 
 | Capability | 公開責務 | 実装責務 |
 | --- | --- | --- |
 | `native.embed` | 埋め込み実行の opt-in gate、Stage、effect_scope | 埋め込み ABI、context lifecycle、host 連携 |
-| `native.inline_asm` | 危険機能の明示 opt-in、security / audit gate | 命令列の検証、target 別 lowering、backend 制約 |
+| `native.asm` | 危険機能の明示 opt-in、security / audit gate | 命令列の検証、target 別 lowering、backend 制約 |
 | `native.llvm_ir` | LLVM IR 直接注入の opt-in gate、監査対象化 | IR verifier、target layout 整合、codegen bridge |
 
-`native.inline_asm` と `native.llvm_ir` のStageはmacOS arm64で `Stable`、その他の対象で `Experimental` とする。`native.embed` の既定Stageは `Experimental` とする。いずれも `effect_scope` に `{unsafe, security, audit}` を含める。実行可能な構文とバックエンドは言語仕様の対応表に従う。 [native構文の対応表](../../../spec/boundaries/native-interop.md#c71-ネイティブエスケープハッチinline-asm--llvm-ir)
+`native.asm` と `native.llvm_ir` のStageはmacOS arm64で `Stable`、その他の対象で `Experimental` とする。`native.embed` の既定Stageは `Experimental` とする。いずれも `effect_scope` に `{unsafe, security, audit}` を含める。実行可能な構文とバックエンドは言語仕様の対応表に従う。 [native構文の対応表](../../../spec/boundaries/native-interop.md#c71-ネイティブエスケープハッチinline-asm--llvm-ir)
 
 capability registry が返す `CapabilityDescriptor` には、`provider = RuntimeComponent | ExternalBridge` を記録する。frontend・CLI・diagnostics が実体詳細に依存しないようにするためである。内部の native handle や共有 descriptor の表現と、この公開条件の対応は F388 で照合する。
 

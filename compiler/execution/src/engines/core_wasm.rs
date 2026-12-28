@@ -564,7 +564,7 @@ fn run_stage(
                     .is_some_and(|phase| phase.starts_with("manifest_"))
                     || matches!(
                         diagnostic.code.as_str(),
-                        "target.wasm.inline_asm_unsupported" | "target.wasm.llvm_ir_unsupported"
+                        "target.wasm.asm_unsupported" | "target.wasm.llvm_ir_unsupported"
                     )
             }) {
                 return Err(diagnostics);

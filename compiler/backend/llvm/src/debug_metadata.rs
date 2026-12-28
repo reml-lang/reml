@@ -11,16 +11,24 @@ use crate::codegen::{
 use crate::integration::BackendDiffSnapshot;
 use crate::type_mapping::RemlType;
 
+pub(crate) fn mir_expr_location<'a>(
+    map: &'a SharedDebugInfo,
+    function: &str,
+    expr: usize,
+) -> Option<&'a reml_mir::MirDebugLocation> {
+    map.locations.iter().find(|location| {
+        location.kind == "expr"
+            && location.mir_id == Some(expr)
+            && location.scope.function == function
+    })
+}
+
 pub(crate) fn mir_expr_source_location<'a>(
     map: &'a SharedDebugInfo,
     function: &str,
     expr: usize,
 ) -> Option<(&'a str, u32, u32)> {
-    let location = map.locations.iter().find(|location| {
-        location.kind == "expr"
-            && location.mir_id == Some(expr)
-            && location.scope.function == function
-    })?;
+    let location = mir_expr_location(map, function, expr)?;
     let range = &location.source;
     let file = map.sources.iter().find(|file| file.id == range.file_id)?;
     Some((
@@ -280,7 +288,7 @@ fn collect_local_bindings_from_expr(
                 collect_local_bindings_from_expr(*arg, expr_map, bindings);
             }
         }
-        MirExprKind::InlineAsm {
+        MirExprKind::Asm {
             outputs, inputs, ..
         } => {
             for output in outputs {

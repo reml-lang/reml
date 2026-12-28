@@ -1,5 +1,9 @@
 //! 構文、意味解析、診断。実行ファイルを減らすため、複数の試験ファイルをまとめる。
 
+#[path = "../asm_parser.rs"]
+mod asm_parser;
+#[path = "../asm_typeck.rs"]
+mod asm_typeck;
 #[path = "../attribute_registry.rs"]
 mod attribute_registry;
 #[path = "../canonical_call_identity.rs"]

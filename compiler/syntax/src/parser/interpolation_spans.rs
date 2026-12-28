@@ -1,7 +1,7 @@
 //! Remaps interpolation spans while preserving the visitation order of expressions, statements, arms, and handlers.
 
 use super::ast::{
-    Decl, DeclKind, Expr, ExprKind, HandleExpr, HandlerEntry, ImplItem, InlineAsmExpr,
+    AsmExpr, Decl, DeclKind, Expr, ExprKind, HandleExpr, HandlerEntry, ImplItem,
     InterpolatedStringSegment, LlvmIrExpr, MatchArm, Module, ModulePath, Pattern, PatternKind,
     RelativeHead, SlicePatternItem, Stmt, StmtKind, TraitItemKind, TypeAnnot, TypeKind,
     TypeUnionVariant, VariantPayload,
@@ -196,7 +196,7 @@ pub(super) fn remap_expr_span(expr: &mut Expr, remap: &impl Rewrite) {
             }
             remap_expr_span(body, remap);
         }
-        ExprKind::InlineAsm(asm) => remap_asm(asm, remap),
+        ExprKind::Asm(asm) => remap_asm_expr(asm, remap),
         ExprKind::LlvmIr(ir) => remap_llvm_inputs(ir, remap),
         ExprKind::Identifier(ident) => ident.span = remap.span(ident.span),
         ExprKind::ModulePath(path) => {
@@ -356,13 +356,27 @@ fn remap_block(statements: &mut [Stmt], defers: &mut [Expr], remap: &impl Rewrit
     }
 }
 
-fn remap_asm(asm: &mut InlineAsmExpr, remap: &impl Rewrite) {
-    for output in &mut asm.outputs {
-        remap_expr_span(&mut output.target, remap);
+fn remap_asm_expr(asm: &mut AsmExpr, remap: &impl Rewrite) {
+    for operand in &mut asm.operands {
+        if let Some(name) = &mut operand.name {
+            name.span = remap.span(name.span);
+        }
+        remap_expr_span(&mut operand.value, remap);
+        if let Some(register) = &mut operand.register {
+            register.span = remap.span(register.span);
+        }
     }
-    for input in &mut asm.inputs {
-        remap_expr_span(&mut input.expr, remap);
+    for item in asm.results.iter_mut().chain(&mut asm.scratch) {
+        item.name.span = remap.span(item.name.span);
+        remap_type(&mut item.ty, remap);
+        if let Some(register) = &mut item.register {
+            register.span = remap.span(register.span);
+        }
     }
+    for name in asm.clobbers.iter_mut().chain(&mut asm.options) {
+        name.span = remap.span(name.span);
+    }
+    asm.template.span = remap.span(asm.template.span);
 }
 
 fn remap_llvm_inputs(ir: &mut LlvmIrExpr, remap: &impl Rewrite) {
@@ -559,8 +573,8 @@ fn remap_record_types(fields: &mut [super::ast::TypeRecordField], remap: &impl R
 mod tests {
     use super::*;
     use crate::parser::ast::{
-        HandlerDecl, Ident, InlineAsmInput, InlineAsmOutput, Pattern, PatternKind, StringKind,
-        TypeAnnot, TypeKind,
+        AsmExpr, AsmOperand, AsmOperandMode, AsmTemplate, HandlerDecl, Ident, Pattern, PatternKind,
+        StringKind, TypeAnnot, TypeKind,
     };
     use serde_json::Value;
 
@@ -580,7 +594,7 @@ mod tests {
                         "while",
                         "block",
                         "handle",
-                        "inline_asm",
+                        "asm",
                         "llvm_ir",
                         "match",
                     ]
@@ -708,18 +722,21 @@ mod tests {
                 2,
                 Expr {
                     span,
-                    kind: ExprKind::InlineAsm(InlineAsmExpr {
-                        template: "nop".into(),
-                        outputs: vec![InlineAsmOutput {
-                            constraint: "=r".into(),
-                            target: child.clone(),
-                        }],
-                        inputs: vec![InlineAsmInput {
-                            constraint: "r".into(),
-                            expr: child.clone(),
-                        }],
+                    kind: ExprKind::Asm(AsmExpr {
+                        operands: [child.clone(), child.clone()]
+                            .map(|value| AsmOperand {
+                                name: None,
+                                mode: AsmOperandMode::Value,
+                                value,
+                                register: None,
+                                implicit: false,
+                            })
+                            .into(),
+                        results: Vec::new(),
+                        scratch: Vec::new(),
                         clobbers: Vec::new(),
                         options: Vec::new(),
+                        template: AsmTemplate::default(),
                     }),
                 },
             ),

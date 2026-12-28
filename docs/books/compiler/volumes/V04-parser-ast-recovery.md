@@ -981,7 +981,7 @@ Binaryと左右identifierのspanはすべてouter string literalと同じにな�
 
 ### 全variant巡回は保守コストを持つ
 
-`normalize_expr_string_interpolation`はCall、Binary、IfElse、Match、Block、Handle、InlineAsm、LlvmIrなど多数のvariantへ手書きで降ります。新ExprKindを追加しwildcardで吸収してしまうと、その下のstringが正規化されない可能性があります。
+`normalize_expr_string_interpolation`はCall、Binary、IfElse、Match、Block、Handle、Asm、LlvmIrなど多数のvariantへ手書きで降ります。新ExprKindを追加しwildcardで吸収してしまうと、その下のstringが正規化されない可能性があります。
 
 さらにDeclKind::ImplやModuleは専用の再帰を持ちます。型record defaultのようなcross-edgeがすべて巡回されているかもreview対象です。AST visitor frameworkがない場合、こうしたpassごとの巨大matchが同期点になります。
 

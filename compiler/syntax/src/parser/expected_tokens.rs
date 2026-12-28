@@ -21,6 +21,7 @@ pub(super) fn is_expression_recover_context(expectations: &[Option<TokenKind>]) 
 pub(super) fn expression_expected_tokens() -> Vec<ExpectedToken> {
     use ExpectedToken as ET;
     vec![
+        ET::keyword("asm"),
         ET::keyword("async"),
         ET::keyword("await"),
         ET::keyword("yield"),

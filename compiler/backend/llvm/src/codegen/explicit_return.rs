@@ -500,7 +500,17 @@ pub(super) fn contains(
             | MirExprKind::Array { elements: args }
             | MirExprKind::LlvmIr { inputs: args, .. } => args.iter().copied().any(child),
             MirExprKind::Record { fields, .. } => fields.iter().any(|field| child(field.value)),
-            MirExprKind::InlineAsm { inputs, .. } => inputs.iter().any(|input| child(input.expr)),
+            MirExprKind::Asm { inputs, .. } => inputs.iter().any(|input| {
+                // The statement checks the index of an element that it passes by address.
+                match expr_map.get(&input.expr).map(|expr| &expr.kind) {
+                    Some(MirExprKind::Index { target, index })
+                        if input.constraint.starts_with('*') =>
+                    {
+                        child(*target) || child(*index)
+                    }
+                    _ => child(input.expr),
+                }
+            }),
             MirExprKind::Panic { argument } | MirExprKind::Return { value: argument } => {
                 argument.is_some_and(child)
             }

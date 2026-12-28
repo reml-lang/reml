@@ -996,7 +996,7 @@ fn invalid_extern_native_envelopes_exit_two_without_writing_ir() {
         (
             "asm_option",
             bad_option,
-            "backend.mir.inline_asm.option.unsupported",
+            "backend.mir.asm.option.unsupported",
         ),
         (
             "asm_input",
@@ -1006,7 +1006,7 @@ fn invalid_extern_native_envelopes_exit_two_without_writing_ir() {
         (
             "asm_operand_type",
             missing_asm_operand_type,
-            "native.inline_asm.typed_contract_missing",
+            "native.asm.typed_contract_missing",
         ),
         (
             "llvm_result_abi",
@@ -1061,7 +1061,7 @@ fn native_constructs_without_unstable_annotations_fail_closed() {
     assert!(!llvm.as_path().exists(), "failure IR must not be published");
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
-        stderr.contains("native.inline_asm.unstable_annotation_missing"),
+        stderr.contains("native.asm.unstable_annotation_missing"),
         "stderr={stderr}"
     );
     assert!(
@@ -1079,7 +1079,7 @@ fn matching_annotations_do_not_bypass_disabled_compiler_feature() {
         serde_json::from_slice(&fs::read(&fixture).unwrap()).unwrap();
     *payload.pointer_mut("/externs").unwrap() = serde_json::json!([]);
     *payload.pointer_mut("/functions/0/attributes").unwrap() =
-        serde_json::json!(["unstable:inline_asm", "unstable:llvm_ir"]);
+        serde_json::json!(["unstable:asm", "unstable:llvm_ir"]);
     let mir = TempPath::new("native_feature_disabled", "json");
     let llvm = TempPath::new("native_feature_disabled", "ll");
     fs::write(mir.as_path(), serde_json::to_vec(&payload).unwrap()).unwrap();
@@ -1117,11 +1117,7 @@ fn invalid_or_duplicate_unstable_annotations_fail_closed() {
         ),
         (
             "native_unstable_duplicate",
-            serde_json::json!([
-                "unstable:inline_asm",
-                "unstable:inline_asm",
-                "unstable:llvm_ir"
-            ]),
+            serde_json::json!(["unstable:asm", "unstable:asm", "unstable:llvm_ir"]),
         ),
     ] {
         let mut payload: serde_json::Value =
@@ -1157,7 +1153,7 @@ fn annotated_native_constructs_are_emitted_exactly_once() {
         serde_json::from_slice(&fs::read(fixture).unwrap()).unwrap();
     *payload.pointer_mut("/externs").unwrap() = serde_json::json!([]);
     *payload.pointer_mut("/functions/0/attributes").unwrap() =
-        serde_json::json!(["unstable:inline_asm", "unstable:llvm_ir"]);
+        serde_json::json!(["unstable:asm", "unstable:llvm_ir"]);
 
     let os = std::env::consts::OS;
     let arch = std::env::consts::ARCH;
@@ -1222,7 +1218,7 @@ fn llvm_ir_operand_type_mismatch_fails_before_publication() {
         serde_json::from_slice(&fs::read(fixture).unwrap()).unwrap();
     *payload.pointer_mut("/externs").unwrap() = serde_json::json!([]);
     *payload.pointer_mut("/functions/0/attributes").unwrap() =
-        serde_json::json!(["unstable:inline_asm", "unstable:llvm_ir"]);
+        serde_json::json!(["unstable:asm", "unstable:llvm_ir"]);
     *payload
         .pointer_mut("/functions/0/exprs/3/kind/template")
         .unwrap() = serde_json::json!("%0 = add i32 $0, 1");
@@ -1266,7 +1262,7 @@ fn llvm_ir_pointer_address_space_mismatch_fails_before_publication() {
         serde_json::from_slice(&fs::read(fixture).unwrap()).unwrap();
     *payload.pointer_mut("/externs").unwrap() = serde_json::json!([]);
     *payload.pointer_mut("/functions/0/attributes").unwrap() =
-        serde_json::json!(["unstable:inline_asm", "unstable:llvm_ir"]);
+        serde_json::json!(["unstable:asm", "unstable:llvm_ir"]);
     *payload
         .pointer_mut("/functions/0/exprs/3/kind/template")
         .unwrap() = serde_json::json!("%0 = ptrtoint ptr addrspace(3) $0 to i64");
@@ -1315,7 +1311,7 @@ fn llvm_ir_pointer_result_address_space_mismatch_fails_before_publication() {
         serde_json::from_slice(&fs::read(fixture).unwrap()).unwrap();
     *payload.pointer_mut("/externs").unwrap() = serde_json::json!([]);
     *payload.pointer_mut("/functions/0/attributes").unwrap() =
-        serde_json::json!(["unstable:inline_asm", "unstable:llvm_ir"]);
+        serde_json::json!(["unstable:asm", "unstable:llvm_ir"]);
     *payload
         .pointer_mut("/functions/0/exprs/3/kind/template")
         .unwrap() = serde_json::json!("%0 = inttoptr i64 $0 to ptr addrspace(3)");
@@ -1364,7 +1360,7 @@ fn llvm_verifier_failure_blocks_publication() {
         serde_json::from_slice(&fs::read(fixture).unwrap()).unwrap();
     *payload.pointer_mut("/externs").unwrap() = serde_json::json!([]);
     *payload.pointer_mut("/functions/0/attributes").unwrap() =
-        serde_json::json!(["unstable:inline_asm", "unstable:llvm_ir"]);
+        serde_json::json!(["unstable:asm", "unstable:llvm_ir"]);
     *payload
         .pointer_mut("/functions/0/exprs/3/kind/template")
         .unwrap() = serde_json::json!("%0 = add i64 $0");
@@ -1411,7 +1407,7 @@ fn missing_native_typed_contract_fails_closed() {
         serde_json::from_slice(&fs::read(fixture).unwrap()).unwrap();
     *payload.pointer_mut("/externs").unwrap() = serde_json::json!([]);
     *payload.pointer_mut("/functions/0/attributes").unwrap() =
-        serde_json::json!(["unstable:inline_asm", "unstable:llvm_ir"]);
+        serde_json::json!(["unstable:asm", "unstable:llvm_ir"]);
     payload
         .pointer_mut("/functions/0/exprs/2/kind/inputs/0")
         .unwrap()
@@ -1444,14 +1440,14 @@ fn missing_native_typed_contract_fails_closed() {
     assert!(!llvm.as_path().exists(), "failure IR must not be published");
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
-        stderr.contains("native.inline_asm.typed_contract_missing"),
+        stderr.contains("native.asm.typed_contract_missing"),
         "stderr={stderr}"
     );
 }
 
 #[cfg(feature = "native-unstable")]
 #[test]
-fn inline_asm_output_writeback_contract_fails_closed() {
+fn asm_output_writeback_contract_fails_closed() {
     let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures/mir/mir-extern-native-canonical.json");
     let base: serde_json::Value = serde_json::from_slice(&fs::read(fixture).unwrap()).unwrap();
@@ -1459,12 +1455,12 @@ fn inline_asm_output_writeback_contract_fails_closed() {
         (
             "writeback_missing",
             None,
-            "native.inline_asm.typed_contract_missing",
+            "native.asm.typed_contract_missing",
         ),
         (
             "writeback_mismatch",
             Some("pointer"),
-            "native.inline_asm.writeback_mismatch",
+            "native.asm.writeback_mismatch",
         ),
     ] {
         let mut payload = base.clone();
@@ -1501,9 +1497,9 @@ fn inline_asm_output_writeback_contract_fails_closed() {
 
 #[cfg(feature = "native-unstable")]
 #[test]
-fn inline_asm_scalar_output_uses_typed_writeback_alignment() {
+fn asm_scalar_output_uses_typed_writeback_alignment() {
     let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/fixtures/mir/mir-inline-asm-scalar-output.json");
+        .join("tests/fixtures/mir/mir-asm-scalar-output.json");
     let mut payload: serde_json::Value =
         serde_json::from_slice(&fs::read(fixture).unwrap()).unwrap();
     let os = std::env::consts::OS;
@@ -1544,9 +1540,9 @@ fn inline_asm_scalar_output_uses_typed_writeback_alignment() {
 
 #[cfg(feature = "native-unstable")]
 #[test]
-fn inline_asm_multiple_outputs_preserve_order_and_emit_once() {
+fn asm_multiple_outputs_preserve_order_and_emit_once() {
     let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/fixtures/mir/mir-inline-asm-scalar-output.json");
+        .join("tests/fixtures/mir/mir-asm-scalar-output.json");
     let mut payload: serde_json::Value =
         serde_json::from_slice(&fs::read(fixture).unwrap()).unwrap();
     let exprs = payload
@@ -1624,7 +1620,7 @@ fn inline_asm_multiple_outputs_preserve_order_and_emit_once() {
 #[test]
 fn native_branches_are_emitted_once_at_each_optimization_level() {
     let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/fixtures/mir/mir-inline-asm-scalar-output.json");
+        .join("tests/fixtures/mir/mir-asm-scalar-output.json");
     let mut payload: serde_json::Value =
         serde_json::from_slice(&fs::read(fixture).unwrap()).unwrap();
     let function = payload
@@ -1638,8 +1634,8 @@ fn native_branches_are_emitted_once_at_each_optimization_level() {
         "exprs".into(),
         serde_json::json!([
             {"id":0,"span":{"start":0,"end":4},"ty":"Bool","dict_ref_ids":[],"kind":{"kind":"literal","value":{"kind":"bool","value":true}}},
-            {"id":1,"span":{"start":5,"end":15},"ty":"()","dict_ref_ids":[],"kind":{"kind":"inline_asm","template":"nop","outputs":[],"inputs":[],"clobbers":[],"options":["volatile"]}},
-            {"id":2,"span":{"start":16,"end":26},"ty":"()","dict_ref_ids":[],"kind":{"kind":"inline_asm","template":"nop","outputs":[],"inputs":[],"clobbers":[],"options":["volatile"]}},
+            {"id":1,"span":{"start":5,"end":15},"ty":"()","dict_ref_ids":[],"kind":{"kind":"asm","template":"nop","outputs":[],"inputs":[],"clobbers":[],"options":["volatile"]}},
+            {"id":2,"span":{"start":16,"end":26},"ty":"()","dict_ref_ids":[],"kind":{"kind":"asm","template":"nop","outputs":[],"inputs":[],"clobbers":[],"options":["volatile"]}},
             {"id":3,"span":{"start":0,"end":26},"ty":"()","dict_ref_ids":[],"kind":{"kind":"if_else","condition":0,"then_branch":1,"else_branch":2}},
             {"id":4,"span":{"start":0,"end":26},"ty":"()","dict_ref_ids":[],"kind":{"kind":"unsafe","body":3}},
             {"id":5,"span":{"start":0,"end":26},"ty":"()","dict_ref_ids":[],"kind":{"kind":"block","tail":4}}
@@ -1692,7 +1688,7 @@ fn x86_constraint_is_rejected_for_aarch64_before_publication() {
         serde_json::from_slice(&fs::read(fixture).unwrap()).unwrap();
     *payload.pointer_mut("/externs").unwrap() = serde_json::json!([]);
     *payload.pointer_mut("/functions/0/attributes").unwrap() =
-        serde_json::json!(["unstable:inline_asm", "unstable:llvm_ir"]);
+        serde_json::json!(["unstable:asm", "unstable:llvm_ir"]);
     *payload
         .pointer_mut("/functions/0/exprs/2/kind/inputs/0/constraint")
         .unwrap() = serde_json::json!("a");
@@ -1719,14 +1715,14 @@ fn x86_constraint_is_rejected_for_aarch64_before_publication() {
     assert!(!llvm.as_path().exists(), "failure IR must not be published");
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
-        stderr.contains("native.inline_asm.invalid_constraint"),
+        stderr.contains("native.asm.invalid_constraint"),
         "stderr={stderr}"
     );
 }
 
 #[cfg(feature = "native-unstable")]
 #[test]
-fn inline_asm_register_conflicts_fail_before_publication() {
+fn asm_register_conflicts_fail_before_publication() {
     let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures/mir/mir-extern-native-canonical.json");
     let base: serde_json::Value = serde_json::from_slice(&fs::read(fixture).unwrap()).unwrap();
@@ -1735,19 +1731,19 @@ fn inline_asm_register_conflicts_fail_before_publication() {
             "explicit_clobber_conflict",
             "{ax}",
             serde_json::json!(["rax"]),
-            "native.inline_asm.register_conflict",
+            "native.asm.register_conflict",
         ),
         (
             "reserved_stack_pointer",
             "{rsp}",
             serde_json::json!([]),
-            "native.inline_asm.reserved_register",
+            "native.asm.reserved_register",
         ),
     ] {
         let mut payload = base.clone();
         *payload.pointer_mut("/externs").unwrap() = serde_json::json!([]);
         *payload.pointer_mut("/functions/0/attributes").unwrap() =
-            serde_json::json!(["unstable:inline_asm", "unstable:llvm_ir"]);
+            serde_json::json!(["unstable:asm", "unstable:llvm_ir"]);
         *payload
             .pointer_mut("/functions/0/exprs/2/kind/inputs/0/constraint")
             .unwrap() = serde_json::json!(constraint);
@@ -1784,10 +1780,10 @@ fn inline_asm_register_conflicts_fail_before_publication() {
     target_arch = "aarch64"
 ))]
 #[test]
-fn aarch64_inline_asm_compiles_links_and_runs() {
+fn aarch64_asm_compiles_links_and_runs() {
     let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let fixture = manifest.join("tests/fixtures/mir/mir-inline-asm-aarch64-e2e.json");
-    let harness = manifest.join("tests/fixtures/native/inline_asm_scalar_output_harness.c");
+    let fixture = manifest.join("tests/fixtures/mir/mir-asm-aarch64-e2e.json");
+    let harness = manifest.join("tests/fixtures/native/asm_scalar_output_harness.c");
     let llvm = TempPath::new("native_aarch64_e2e", "ll");
     let object = TempPath::new("native_aarch64_e2e", "o");
     let executable = TempPath::new("native_aarch64_e2e", "out");
@@ -1847,10 +1843,10 @@ fn aarch64_inline_asm_compiles_links_and_runs() {
     target_arch = "x86_64"
 ))]
 #[test]
-fn x86_64_linux_inline_asm_compiles_links_and_runs() {
+fn x86_64_linux_asm_compiles_links_and_runs() {
     let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let fixture = manifest.join("tests/fixtures/mir/mir-inline-asm-scalar-output.json");
-    let harness = manifest.join("tests/fixtures/native/inline_asm_scalar_output_harness.c");
+    let fixture = manifest.join("tests/fixtures/mir/mir-asm-scalar-output.json");
+    let harness = manifest.join("tests/fixtures/native/asm_scalar_output_harness.c");
     let mut payload: serde_json::Value =
         serde_json::from_slice(&fs::read(fixture).unwrap()).unwrap();
     payload["run_config"] = serde_json::json!({

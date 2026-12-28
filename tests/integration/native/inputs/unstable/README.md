@@ -8,4 +8,4 @@
 - 実行可能な例は`../asm/`と`../llvm_ir/`、negative例は`../compile_fail/`を参照します。
 
 ## サンプル
-- `inline-asm-prototype.reml`: 旧構文検討時の素振り用（実行対象外）
+- `asm-prototype.reml`: 旧構文検討時の素振り用（実行対象外）

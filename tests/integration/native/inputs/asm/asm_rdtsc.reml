@@ -1,0 +1,23 @@
+module Examples.Native.Asm.AsmRdtsc
+
+@cfg(target_arch: "x86_64")
+@unstable("asm")
+fn read_cycle_counter_lo() -> i32 !{native, unsafe}
+{
+  let (lo, _) = unsafe asm -> (lo: i32 in eax, hi: i32 in edx) options(nomem, preserves_flags) {
+    "rdtsc"
+  }
+  lo
+}
+
+@cfg(not(target_arch: "x86_64"))
+fn read_cycle_counter_lo() -> i32
+{
+  0
+}
+
+fn main() -> string !{native, unsafe}
+{
+  let _ = read_cycle_counter_lo()
+  "asm=ok"
+}

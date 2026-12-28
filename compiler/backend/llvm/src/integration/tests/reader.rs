@@ -225,7 +225,7 @@ fn tracked_extern_native_fixture_preserves_shared_variants() -> Result<(), MirSn
     assert!(function
         .exprs
         .iter()
-        .any(|expr| matches!(expr.kind, MirExprKind::InlineAsm { .. })));
+        .any(|expr| matches!(expr.kind, MirExprKind::Asm { .. })));
     assert!(function
         .exprs
         .iter()

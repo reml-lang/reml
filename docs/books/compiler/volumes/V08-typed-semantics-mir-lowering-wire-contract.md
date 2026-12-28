@@ -986,11 +986,11 @@ async familyをeffectへ縮約すると、scheduler固有のprimitiveをMIR core
 
 dedicated shared Async/Await variantが残っている理由はcurrent sourceだけから断定しません。migration途中、別producer、互換fixture、将来設計かもしれません。dead variantを削除する前にrepository全体のserde fixturesとconsumer matchを検索します。
 
-### B.12 Unsafe、InlineAsm、LlvmIr、Unknown
+### B.12 Unsafe、Asm、LlvmIr、Unknown
 
 Unsafe wrapperは「内部の全操作が安全になった」というmarkerではありません。むしろsource authorがescape hatch scopeを明示したことを保持します。backendがunsafeの存在だけでvalidationを省略するなら危険であり、native operandとtarget featureを別に検査します。
 
-InlineAsm optionsは共有enumへのprojectionで未対応variantを拒否し得ます。template、operand constraints、clobber、options、dialect、volatileなどのfieldごとにbackendの対応を確認します。LLVM IRも文字列を信頼して直接emitせず、parse/verifyを行う必要があります。
+Asm optionsは共有enumへのprojectionで未対応variantを拒否し得ます。template、operand constraints、clobber、options、dialect、volatileなどのfieldごとにbackendの対応を確認します。LLVM IRも文字列を信頼して直接emitせず、parse/verifyを行う必要があります。
 
 Unknownにはrecoveryとforward compatibilityの二つの文脈があります。typed Unknownが成功artifactへ入るならconsumerのUnknown policyが必要です。共有enumの`serde(other)` Unknownは未知tagを吸収しますが、schema exact checkを先に通すため未来schema全体を黙認する用途ではありません。
 

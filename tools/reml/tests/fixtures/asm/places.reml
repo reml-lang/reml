@@ -1,0 +1,80 @@
+// 読むだけの `mem` と、命令が壊す入力。
+struct Row { values: [i64; 3] }
+
+@cfg(target_arch: "aarch64")
+fn load(xs: &[u8], i: i64) -> i64 !{native, unsafe, panic} =
+  unsafe asm(cell: mem xs[i]) -> (n: i64) options(pure) { "ldrb ${n:w}, $cell" }
+
+fn note(at: i64) -> i64 !{io} {
+  println("index {at}")
+  at
+}
+
+// 隣の要素も読めるので、写しではなく元の番地が渡っている。
+@cfg(target_arch: "aarch64")
+fn sixteen(xs: &[u8], i: i64) -> i64 !{native, unsafe, panic} =
+  unsafe asm(block: mem xs[i]) -> (n: i64) scratch(v: simd) {
+    "ld1 {$v.16b}, $block\naddv ${v:b}, $v.16b\nfmov ${n:w}, ${v:s}"
+  }
+
+@cfg(target_arch: "aarch64")
+fn reads(row: Row, by_value: [u16; 2]) -> i64 !{native, unsafe, panic, io} {
+  let fixed = [5, 6]
+  let scalar: i16 = -3
+  let real = 2.5
+  let sum = unsafe asm(a: mem row.values[1], b: mem by_value[1], c: mem fixed[note(1)], s: mem scalar)
+    -> (sum: i64) scratch(t: i64) {
+    """
+    ldr $sum, $a
+    ldrh ${t:w}, $b
+    add $sum, $sum, $t
+    ldr $t, $c
+    add $sum, $sum, $t
+    ldrsh $t, $s
+    add $sum, $sum, $t
+    """
+  }
+  let same = unsafe asm(r: mem real) -> (same: f64) { "ldr $same, $r" }
+  if same == real then sum else 0
+}
+
+// `pure` でも、直前に書いた値を読む。
+@cfg(target_arch: "aarch64")
+fn latest() -> i64 !{native, unsafe, panic} {
+  var xs = [0, 0]
+  var total = 0
+  var i = 0
+  while i < 100 {
+    xs[1] = i
+    total = total + unsafe asm(cell: mem xs[1]) -> (n: i64) options(pure) { "ldr $n, $cell" }
+    unsafe asm(cell: var mem xs[1]) options(nomem) { "str xzr, $cell" }
+    total = total + xs[1]
+    i = i + 1
+  }
+  total
+}
+
+// 命令が入力のレジスタを壊しても、次に使う値は変わらない。
+@cfg(target_arch: "aarch64")
+fn destroyed(a: i64, b: u8, c: f64) -> i64 !{native, unsafe} {
+  let first = unsafe asm(a in x1, b in w2, c in d3, 4 in x4) -> (first: i64 in x0)
+    clobbers(x1, x2, v3, x4) {
+    "add x0, x1, x2\nadd x0, x0, x4\nfcvtzs x4, d3\nadd x0, x0, x4\nmov x1, #0\nmov x2, #0\nfmov d3, xzr"
+  }
+  let second = unsafe asm(a in x1, b in w2, c in d3) -> (second: i64 in x0) clobbers(x1, x2) {
+    "add x0, x1, x2\nfcvtzs x1, d3\nadd x0, x0, x1\nsub x1, x0, x2\nfcvtzs x2, d3\nsub x1, x1, x2\nmov x2, #9"
+  }
+  first * 1000 + second
+}
+
+@cfg(target_arch: "aarch64")
+fn main() -> () !{native, unsafe, panic, io} {
+  let bytes: [u8; 20] = [3; 20]
+  println("{load(bytes, 19)} {sixteen(bytes, 4)}")
+  println("{reads(Row { values: [1, 2, 3] }, [7, 65535])}")
+  println("{latest()}")
+  println("{destroyed(70, 7, 100.0)}")
+  var x = 1
+  unsafe asm(var x) options(pure) { "add $x, $x, #1" }
+  println("{x}")
+}

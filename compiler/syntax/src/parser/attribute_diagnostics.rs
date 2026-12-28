@@ -2,8 +2,8 @@
 
 use super::ast::{
     self, Attribute, Decl, DeclKind, Expr, ExprKind, ExternItem, HandleExpr, HandlerDecl,
-    HandlerEntry, ImplDecl, ImplItem, InlineAsmExpr, InterpolatedStringSegment, Literal,
-    LiteralKind, LlvmIrExpr, MatchArm, Module, ModuleBody, Stmt, StmtKind, TraitDecl,
+    HandlerEntry, ImplDecl, ImplItem, InterpolatedStringSegment, Literal, LiteralKind, LlvmIrExpr,
+    MatchArm, Module, ModuleBody, Stmt, StmtKind, TraitDecl,
 };
 use super::{validate_extern_ownership_subjects, validate_registered_attributes};
 use crate::attribute_registry::AttributeTarget;
@@ -126,7 +126,11 @@ fn inspect_expr(expr: &Expr, diagnostics: &mut Vec<FrontendDiagnostic>) {
         ExprKind::Call { callee, args } => inspect_call(callee, args, diagnostics),
         ExprKind::PerformCall { call } => inspect_expr(&call.argument, diagnostics),
         ExprKind::Resume { value } => inspect_expr(value, diagnostics),
-        ExprKind::InlineAsm(asm) => inspect_asm(asm, diagnostics),
+        ExprKind::Asm(asm) => {
+            for operand in &asm.operands {
+                inspect_expr(&operand.value, diagnostics);
+            }
+        }
         ExprKind::LlvmIr(ir) => inspect_llvm_inputs(ir, diagnostics),
         ExprKind::Lambda { body, .. }
         | ExprKind::Loop { body }
@@ -302,15 +306,6 @@ fn inspect_call(callee: &Expr, args: &[Expr], diagnostics: &mut Vec<FrontendDiag
     inspect_expr(callee, diagnostics);
     for arg in args {
         inspect_expr(arg, diagnostics);
-    }
-}
-
-fn inspect_asm(asm: &InlineAsmExpr, diagnostics: &mut Vec<FrontendDiagnostic>) {
-    for output in &asm.outputs {
-        inspect_expr(&output.target, diagnostics);
-    }
-    for input in &asm.inputs {
-        inspect_expr(&input.expr, diagnostics);
     }
 }
 

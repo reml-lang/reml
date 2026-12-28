@@ -1,0 +1,6 @@
+module Examples.Native.CompileFail.AsmOutputNotPlace
+
+@cfg(target_family: "unix")
+@unstable("asm")
+fn invalid_output() -> () !{native, unsafe} =
+  unsafe asm(output: var 0) { "nop // $output" }

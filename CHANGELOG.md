@@ -9,8 +9,8 @@
 - **互換性のない変更:** AOT では `spawn`、`Task.spawn`、`task_scope.spawn` の計算をワーカースレッドで実行するのを既定にしました。以前は起動した時点で完了まで実行したため、終わらない計算は取り消せませんでした。実行順が変わります。`handle` の中で起動した計算は、従来どおりその場で実行します。従来の実行順にするには `REML_ASYNC_SCHEDULER=0` を指定します。
 - AOT で、呼び出しを含まない内側のループのキャンセル確認を最大 1024 回ごとにまとめました。`float` の配列を処理するループがベクトル化されるようになります。[ループでのキャンセル確認](libraries/std/concurrency/reference.md)
 - AOT の最適化 1 と 2 で、`u64` やその固定長配列を含むタプルを `let (a, b) = f()` で受けると、値が 0 になるか panic するのを直しました。最適化 0 では起きません。
-- `inline_asm` の出力先に配列の要素を指定すると LLVM の検証で失敗するのと、読み書き兼用の `+r`、メモリ出力の `=m` がビルドに失敗するのを直しました。`addr_of` で得たポインタを渡すと実行時に異常終了するのも直しました。
-- `inline_asm` の出力先は、代入で書き込める場所に限ります。タプル要素などは `native.inline_asm.output_invalid` で拒否します。[インラインアセンブリ](spec/boundaries/native-interop.md#c71-ネイティブエスケープハッチinline-asm--llvm-ir)
+- **互換性のない変更:** `inline_asm(...)` を廃止し、`asm` 式に置き換えました。制約の文字列と番号の代わりに、名前と型でオペランドを書き、結果を値として受け取ります（例: `unsafe asm(a, b) -> (sum: i64) { "add $sum, $a, $b" }`）。古い書き方は `native.asm.retired_syntax` で拒否します。Capability は `native.asm`、属性は `@unstable("asm")`、診断と監査情報の名前は `native.asm.*` に変わり、`asm` は予約語になりました。[`asm` 式の契約](spec/boundaries/native-interop.md#asm-式の契約)
+- `asm` 式では、配列の要素の読み書き、格納場所の受け渡し（`mem`、`var mem`）、`addr_of` で得たポインタの入力が使えます。組み立てられない命令は、元のファイルの行で示します。
 - 総称型別名のレコードがコレクションの要素などにある値を、型引数のまま別の総称関数へ渡すと、AOT のビルドが `backend.generic_layout.binding_unresolved` で失敗するのを直しました。譜面パッケージ `music.reml` を読み込むプログラムがビルドできます。
 - 効果ハンドラを使う AOT のプログラムで、`perform` のたびに再開用の領域と受け渡した値がメモリに残っていたのを直しました。再開せずに放棄した計算が持つ局所変数、引数や式の途中の一時値、`match` の対象と、内側の `handle` の管理領域も解放します。
 - 固定長配列を効果の操作に渡すと、または節が外側の固定長配列を返すと、AOT で `array target is not an array` になるのを直しました。

@@ -92,11 +92,11 @@ if [[ "${SUITE}" == "native" ]]; then
     --features native-unstable --test backend_cli llvm_verifier_failure_blocks_publication
 
   NATIVE_SOURCES=(
-    "${ROOT}/tests/integration/native/inputs/asm/inline_asm_scalar_output.reml"
+    "${ROOT}/tests/integration/native/inputs/asm/asm_scalar_output.reml"
     "${ROOT}/tests/integration/native/inputs/llvm_ir/llvm_ir_add_i32.reml"
   )
   if [[ "$(uname -m)" == "x86_64" ]]; then
-    NATIVE_SOURCES+=("${ROOT}/tests/integration/native/inputs/asm/inline_asm_rdtsc.reml")
+    NATIVE_SOURCES+=("${ROOT}/tests/integration/native/inputs/asm/asm_rdtsc.reml")
   fi
   for source in "${NATIVE_SOURCES[@]}"; do
     echo "==> checking ${source#${ROOT}/}"
@@ -104,7 +104,7 @@ if [[ "${SUITE}" == "native" ]]; then
       --bin reml_frontend -- \
       --output json \
       --effect-stage experimental \
-      --runtime-capabilities native.inline_asm@experimental,native.llvm_ir@experimental \
+      --runtime-capabilities native.asm@experimental,native.llvm_ir@experimental \
       "${source}" >/dev/null
   done
 
@@ -113,14 +113,14 @@ if [[ "${SUITE}" == "native" ]]; then
     --bin reml_frontend -- \
     --output json \
     --effect-stage experimental \
-    --runtime-capabilities native.inline_asm@experimental,native.llvm_ir@experimental \
-    "${ROOT}/tests/integration/native/inputs/compile_fail/inline_asm_output_not_place.reml" \
+    --runtime-capabilities native.asm@experimental,native.llvm_ir@experimental \
+    "${ROOT}/tests/integration/native/inputs/compile_fail/asm_output_not_place.reml" \
     >"${NATIVE_DIAGNOSTIC_LOG}" 2>&1; then
     echo "compile-fail sample が成功してしまいました" >&2
     rm -f "${NATIVE_DIAGNOSTIC_LOG}"
     exit 1
   fi
-  if ! grep -q 'native.inline_asm.output_invalid' "${NATIVE_DIAGNOSTIC_LOG}"; then
+  if ! grep -q 'native.asm.place' "${NATIVE_DIAGNOSTIC_LOG}"; then
     echo "compile-fail sample の診断codeが一致しません" >&2
     sed -n '1,120p' "${NATIVE_DIAGNOSTIC_LOG}" >&2
     rm -f "${NATIVE_DIAGNOSTIC_LOG}"

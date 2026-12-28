@@ -734,7 +734,7 @@ pub(in crate::typeck::driver) fn specialize_value_references(
                 }
             }
         }
-        InlineAsm {
+        Asm {
             inputs, outputs, ..
         } => {
             for input in inputs {

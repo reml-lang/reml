@@ -210,7 +210,7 @@ fn is_known_legacy_expr_kind(kind: &str) -> bool {
             | "async"
             | "await"
             | "unsafe"
-            | "inline_asm"
+            | "asm"
             | "llvm_ir"
             | "field_access"
             | "tuple_access"

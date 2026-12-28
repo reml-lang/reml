@@ -29,6 +29,7 @@ pub(super) fn storage_receiver(
 #[derive(Default)]
 struct ElementPlace<'a> {
     fixed_array_length: Option<u64>,
+    integer_slice: bool,
     writable_integer_slice: bool,
     array_is_borrowed: bool,
     borrowed_array_is_writable: bool,
@@ -86,9 +87,9 @@ fn element_place<'a>(
             }
         }
     }
-    place.writable_integer_slice = place.borrowed_array_is_writable
-        && matches!(array_ty, Type::Slice { element }
-            if matches!(element.as_ref(), Type::Builtin(builtin) if builtin.is_integer()));
+    place.integer_slice = matches!(array_ty, Type::Slice { element }
+        if matches!(element.as_ref(), Type::Builtin(builtin) if builtin.is_integer()));
+    place.writable_integer_slice = place.borrowed_array_is_writable && place.integer_slice;
     place
 }
 
@@ -103,7 +104,7 @@ fn written_local(place: &Expr, state: &InferState<'_, '_>) -> Option<Span> {
     }
 }
 
-/// Infers an `inline_asm` output, which follows the places that assignment accepts.
+/// Infers an assembly output, which follows the places that assignment accepts.
 ///
 /// Returns `false` when the target is not such a place; the caller reports it unless a more
 /// specific diagnostic has already been added.
@@ -143,6 +144,38 @@ pub(super) fn infer_asm_output(
         }
         _ => (infer_expr_with_state(target, state), false),
     }
+}
+
+/// Infers an assembly operand that is read through its address.
+///
+/// Returns `false` when the value has no address that keeps its neighbors in place.
+pub(super) fn infer_asm_read(
+    target: &Expr,
+    state: &mut InferState<'_, '_>,
+) -> (TypedExprDraft, bool) {
+    let ExprKind::Index {
+        target: receiver,
+        index,
+    } = &target.kind
+    else {
+        let named = matches!(
+            target.kind,
+            ExprKind::Identifier(_) | ExprKind::FieldAccess { .. }
+        );
+        return (infer_expr_with_state(target, state), named);
+    };
+    let inferred = infer_expr_with_state(receiver, state);
+    let element = element_place(receiver, &inferred, state);
+    let result = super::index::infer_with_receiver(target, Some(inferred), state);
+    let addressable = match element.fixed_array_length {
+        _ if element.matrix_row.is_some() => false,
+        Some(length) => {
+            check_constant_index(index, length, state);
+            true
+        }
+        None => element.integer_slice,
+    };
+    (result, addressable)
 }
 
 pub(super) fn infer_statement(

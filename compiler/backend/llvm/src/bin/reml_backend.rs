@@ -335,11 +335,15 @@ fn run_llvm_gate_command(
     if output.status.success() {
         return Ok(());
     }
-    let stderr = String::from_utf8_lossy(&output.stderr)
-        .lines()
-        .take(8)
-        .collect::<Vec<_>>()
-        .join(" | ");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    if stage == "cgu_llc" {
+        // The caller reads the assembler's errors from these lines.
+        return Err(format!(
+            "native.llvm.verification_failed stage={stage} status={}\n{stderr}",
+            output.status,
+        ));
+    }
+    let stderr = stderr.lines().take(8).collect::<Vec<_>>().join(" | ");
     let source = llvm_source_marker(&stderr, source_ir)
         .map(|marker| format!(" source={marker}"))
         .unwrap_or_default();

@@ -1,0 +1,1 @@
+{"scenario":"tests/examples/native/asm/asm_rdtsc.reml","metadata":{"native.asm.used":true,"asm.template_hash":"d2b4ad2cc20e7bcb","asm.constraints":["=&{eax}","=&{edx}"]}}

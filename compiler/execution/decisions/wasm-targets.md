@@ -64,7 +64,7 @@ compiler/runtime内部symbol、record/string/closure layoutをguideやsampleのp
 
 - M1/M2のpanicはabort/trapへ変換する。
 - native unwind ABIをWasmへ持ち込まない。
-- `inline_asm`、arbitrary LLVM IR、native C FFI、dynamic linkingはcompile-time fail-closedにする。
+- `asm`、arbitrary LLVM IR、native C FFI、dynamic linkingはcompile-time fail-closedにする。
 - unsupported pathをhost/native executionへfallbackしない。
 
 ## D6. guest allocator / RC（採用）

@@ -1,0 +1,110 @@
+type Word = u32
+
+const STEP: i64 = 3
+
+// 狭い整数は、型の符号に従って広げてから渡す。
+@cfg(target_arch: "aarch64")
+fn widen(a: u8, b: i8, c: u16, d: i16) -> (i64, i64, i64, i64) !{native, unsafe} {
+  let byte = a + 0
+  unsafe asm -> (w: i64, x: i64, y: i64, z: i64) options(pure) {
+    """
+    mov ${w:w}, $byte
+    sxtw $x, $b
+    mov ${y:w}, $c
+    sxtw $z, $d
+    """
+  }
+}
+
+@cfg(target_arch: "aarch64")
+fn widen_var(start: u8) -> (i64, u8) !{native, unsafe} {
+  var value = start
+  let seen = unsafe asm(var value) -> (seen: i64) {
+    "mov ${seen:w}, $value\nadd $value, $value, #1"
+  }
+  (seen, value)
+}
+
+// 別名の型、推論された変数、名前の直後に続く数字。
+@cfg(target_arch: "aarch64")
+fn alias_type(w: Word) -> Word !{native, unsafe} {
+  let other = w
+  unsafe asm -> (sum: Word) options(pure) { "add $sum, $w, $other" }
+}
+
+fn note(at: i64) -> i64 !{io} {
+  println("index {at}")
+  at
+}
+
+@cfg(target_arch: "aarch64")
+fn elements() -> i64 !{native, unsafe, io} {
+  var xs = [10, 20, 30]
+  let sum = unsafe asm(a: xs[note(0)], var_b: var xs[note(1)], cell: var mem xs[note(2)]) -> (sum: i64) {
+    "ldr $sum, $cell\nadd $sum, $sum, $a\nadd $var_b, $var_b, #1\nstr $a, $cell"
+  }
+  sum * 10000 + xs[1] * 100 + xs[2]
+}
+
+@cfg(target_arch: "aarch64")
+fn constants(x: i64) -> i64 !{native, unsafe} =
+  unsafe asm(step: const STEP * 2, low: const -1) -> (y: i64) options(pure) {
+    "add $y, $x, #$step\nadd $y, $y, #$low"
+  }
+
+// 入力と結果で、同じレジスタを違う型で使う。
+@cfg(target_arch: "aarch64")
+fn shared_register(x: i64) -> u8 !{native, unsafe} =
+  unsafe asm(x in x3) -> (low: u8 in x3) options(pure) { "add x3, x3, #1" }
+
+@cfg(target_arch: "aarch64")
+fn fixed(x: f64, n: i64) -> f64 !{native, unsafe} =
+  unsafe asm(x in v5, n in x9) -> (y: f64 in d6) scratch(t: simd in v7, k: i64 in x10) clobbers(x11) {
+    "mov x11, x9\nmov x10, x11\nscvtf d7, x10\nfadd d6, d5, d7"
+  }
+
+@cfg(target_arch: "aarch64")
+fn captured(base: i64) -> i64 !{native, unsafe} {
+  let add = fn(x: i64) -> i64 { unsafe asm -> (y: i64) options(pure) { "add $y, $x, $base" } }
+  add(1) + add(2)
+}
+
+@cfg(target_arch: "aarch64")
+fn nested(x: i64) -> i64 !{native, unsafe} =
+  unsafe asm(a: asm -> (y: i64) { "add $y, $x, #1" }, b: asm -> (y: i64) { "add $y, $x, #2" })
+    -> (z: i64) { "mul $z, $a, $b" }
+
+// 結果を使わなくても、命令は書いた回数だけ動く。
+@cfg(target_arch: "aarch64")
+fn repeated() -> i64 !{native, unsafe} {
+  var total = [0]
+  var i = 0
+  while i < 1000 {
+    let _ = unsafe asm(cell: var mem total[0]) -> (t: i64) { "ldr $t, $cell\nadd $t, $t, #1\nstr $t, $cell" }
+    i = i + 1
+  }
+  total[0]
+}
+
+@cfg(target_arch: "aarch64")
+fn dollar() -> i64 !{native, unsafe} =
+  unsafe asm -> (y: i64) options(pure) { "mov $y, #7 // $$1 {a|b}" }
+
+@cfg(target_arch: "aarch64")
+fn main() -> () !{native, unsafe, io} {
+  let (byte, signed_byte, half, signed_half) = widen(255, -128, 65535, -32768)
+  println("{byte} {signed_byte} {half} {signed_half}")
+  let (seen, next) = widen_var(200)
+  println("{seen} {next}")
+  let (last, wrapped) = widen_var(255)
+  println("{last} {wrapped}")
+  println("{alias_type(21)}")
+  println("{elements()}")
+  println("{constants(10)}")
+  println("{shared_register(511)} {shared_register(41)}")
+  println("{fixed(0.5, 2)}")
+  println("{captured(10)}")
+  println("{nested(4)}")
+  println("{repeated()}")
+  println("{dollar()}")
+}

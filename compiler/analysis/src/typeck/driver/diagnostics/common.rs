@@ -160,8 +160,7 @@ impl TypecheckViolation {
             | TypecheckViolationKind::LoopControl
             | TypecheckViolationKind::DeferControlEscape
             | TypecheckViolationKind::IntrinsicInvalidType
-            | TypecheckViolationKind::NativeInlineAsmInvalidType
-            | TypecheckViolationKind::NativeInlineAsmOutputInvalid
+            | TypecheckViolationKind::NativeAsmInvalid
             | TypecheckViolationKind::NativeLlvmIrInvalidType
             | TypecheckViolationKind::NativeTargetCfgInvalid
             | TypecheckViolationKind::NativeTargetCfgUnsupported
@@ -224,9 +223,9 @@ impl TypecheckViolation {
             | TypecheckViolationKind::InvalidYieldContext
             | TypecheckViolationKind::ActivePatternEffectViolation
             | TypecheckViolationKind::IntrinsicMissingEffect
-            | TypecheckViolationKind::NativeInlineAsmMissingEffect
-            | TypecheckViolationKind::NativeInlineAsmMissingCfg
-            | TypecheckViolationKind::NativeInlineAsmUnstableAnnotationMissing
+            | TypecheckViolationKind::NativeAsmMissingEffect
+            | TypecheckViolationKind::NativeAsmMissingCfg
+            | TypecheckViolationKind::NativeAsmUnstableAnnotationMissing
             | TypecheckViolationKind::NativeLlvmIrMissingEffect
             | TypecheckViolationKind::NativeLlvmIrMissingCfg
             | TypecheckViolationKind::NativeLlvmIrUnstableAnnotationMissing

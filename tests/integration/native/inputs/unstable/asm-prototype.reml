@@ -1,12 +1,12 @@
-module Examples.Native.Unstable.InlineAsmPrototype
+module Examples.Native.Unstable.AsmPrototype
 
 // NOTE: Phase 4 では解析のみ。feature "native-unstable" がないと診断される想定。
-@unstable("inline_asm")
+@unstable("asm")
 // effect {native, unsafe}
 fn main() -> string
 {
   unsafe {
-    inline_asm("rdtsc")
+    asm { "rdtsc" }
   }
-  "inline asm prototype"
+  "asm prototype"
 }

@@ -196,6 +196,8 @@ enum RawToken {
     KeywordDefer,
     #[token("unsafe")]
     KeywordUnsafe,
+    #[token("asm")]
+    KeywordAsm,
     #[token("perform")]
     KeywordPerform,
     #[token("do")]
@@ -734,6 +736,9 @@ fn lex_source_impl(text: &str, options: LexerOptions, stop_on_error: bool) -> Le
             }
             Ok(RawToken::KeywordUnsafe) => {
                 push_keyword(&mut tokens, span, TokenKind::KeywordUnsafe, "unsafe")
+            }
+            Ok(RawToken::KeywordAsm) => {
+                push_keyword(&mut tokens, span, TokenKind::KeywordAsm, "asm")
             }
             Ok(RawToken::KeywordPerform) => {
                 push_keyword(&mut tokens, span, TokenKind::KeywordPerform, "perform")

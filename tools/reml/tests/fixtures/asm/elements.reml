@@ -5,10 +5,8 @@ unsafe fn array_elements() -> i64 !{native, unsafe} {
   let before = xs
   var y: i64 = 0
   let i: i64 = 1
-  unsafe {
-    inline_asm("mov $0, #30", outputs("=r": xs[i]))
-    inline_asm("mov $0, #5\nmov $1, #7", outputs("=r": xs[0], "=r": y))
-  }
+  unsafe asm(x: var xs[i]) { "mov $x, #30" }
+  unsafe asm(x: var xs[0], var y) { "mov $x, #5\nmov $y, #7" }
   xs[0] * 1000 + xs[1] * 10 + y + before[1] * 100000
 }
 
@@ -16,9 +14,7 @@ unsafe fn array_elements() -> i64 !{native, unsafe} {
 @cfg(target_arch: "aarch64")
 unsafe fn byte_element() -> i64 !{native, unsafe} {
   var xs: [u8; 2] = [0 as u8, 0 as u8]
-  unsafe {
-    inline_asm("mov ${0:w}, #200", outputs("=r": xs[1]))
-  }
+  unsafe asm(x: var xs[1]) { "mov $x, #200" }
   xs[0] as i64 * 1000 + xs[1] as i64
 }
 
@@ -29,11 +25,9 @@ unsafe fn read_write() -> i64 !{native, unsafe} {
   var b: i64 = 0
   var xs = [0, 40]
   let c: i64 = 10
-  unsafe {
-    inline_asm("add $0, $0, $2\nmov $1, #2", outputs("+r": a, "=&r": b), inputs("r": c))
-    inline_asm("add $0, $0, #2", outputs("+r": xs[1]))
-    inline_asm("add x0, x0, #1", outputs("+{x0}": b))
-  }
+  unsafe asm(var a, var b, c) { "add $a, $a, $c\nmov $b, #2" }
+  unsafe asm(x: var xs[1]) { "add $x, $x, #2" }
+  unsafe asm(var b in x0) { "add x0, x0, #1" }
   a * 10000 + b * 100 + xs[1]
 }
 
@@ -41,9 +35,7 @@ unsafe fn read_write() -> i64 !{native, unsafe} {
 @cfg(target_arch: "aarch64")
 unsafe fn read_write_float() -> i64 !{native, unsafe} {
   var x: f64 = 21.0
-  unsafe {
-    inline_asm("fadd ${0:d}, ${0:d}, ${0:d}", outputs("+&w": x))
-  }
+  unsafe asm(var x) { "fadd $x, $x, $x" }
   if x == 42.0 then 42 else 0
 }
 
@@ -52,14 +44,11 @@ unsafe fn read_write_float() -> i64 !{native, unsafe} {
 unsafe fn memory_outputs() -> i64 !{native, unsafe} {
   var out: i64 = 0
   var total: i64 = 40
-  var t: i64 = 0
   var xs = [0, 0]
   let v: i64 = 7
-  unsafe {
-    inline_asm("str $1, $0", outputs("=m": out), inputs("r": v))
-    inline_asm("stlr $1, $0", outputs("=Q": xs[1]), inputs("r": v))
-    inline_asm("ldr $1, $0\nadd $1, $1, #2\nstr $1, $0", outputs("+m": total, "=&r": t))
-  }
+  unsafe asm(cell: var mem out, v) { "str $v, $cell" }
+  unsafe asm(cell: var mem xs[1], v) { "stlr $v, $cell" }
+  unsafe asm(cell: var mem total) scratch(t: i64) { "ldr $t, $cell\nadd $t, $t, #2\nstr $t, $cell" }
   out * 10000 + xs[1] * 1000 + total + xs[0]
 }
 
@@ -72,9 +61,7 @@ unsafe fn addr_of_pointer() -> i64 !{native, unsafe} {
   unsafe {
     let p = std.interop.c.raw.addr_of(x)
     while i < 2 {
-      var t: i64 = 0
-      inline_asm("ldr $0, [$1]", outputs("=r": t), inputs("r": p), clobbers("memory"))
-      sum = sum + t
+      sum = sum + asm(p) -> (t: i64) { "ldr $t, [$p]" }
       i = i + 1
     }
   }

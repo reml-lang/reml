@@ -1738,8 +1738,8 @@ pub enum ExprKind {
         /// The value to assign.
         value: Box<Expr>,
     },
-    /// An inline assembly expression.
-    InlineAsm(InlineAsmExpr),
+    /// An `asm` expression.
+    Asm(AsmExpr),
     /// An embedded LLVM IR expression.
     LlvmIr(LlvmIrExpr),
 }
@@ -1972,37 +1972,97 @@ pub struct EffectCall {
     pub argument: Box<Expr>,
 }
 
-/// An inline assembly output.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct InlineAsmOutput {
-    /// The constraint string.
-    pub constraint: String,
-    /// The output target expression.
-    pub target: Expr,
+/// How an operand reaches the template of an `asm` expression.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AsmOperandMode {
+    /// The value is passed in.
+    #[default]
+    Value,
+    /// The place is read before the template and written back after it.
+    Var,
+    /// The storage of the place is passed as an address to read from.
+    Mem,
+    /// The storage of the place is passed as an address to read and write.
+    VarMem,
+    /// The value is a compile-time integer written into the template.
+    Const,
 }
 
-/// An inline assembly input.
+/// An operand of an `asm` expression.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct InlineAsmInput {
-    /// The constraint string.
-    pub constraint: String,
-    /// The input expression.
-    pub expr: Expr,
+pub struct AsmOperand {
+    /// The name used by the template. A bare variable gives its own name, and a fixed register
+    /// needs none.
+    pub name: Option<Ident>,
+    /// How the operand reaches the template.
+    pub mode: AsmOperandMode,
+    /// The operand value or place.
+    pub value: Expr,
+    /// The fixed register, if one is requested.
+    pub register: Option<Ident>,
+    /// Whether the operand is a variable that only the template names.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub implicit: bool,
 }
 
-/// AST of an inline assembly expression.
+/// A result or scratch register of an `asm` expression.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct InlineAsmExpr {
-    /// The assembly template string.
-    pub template: String,
-    /// Output specifications.
-    pub outputs: Vec<InlineAsmOutput>,
-    /// Input specifications.
-    pub inputs: Vec<InlineAsmInput>,
-    /// Clobber specifications for registers or other state.
-    pub clobbers: Vec<String>,
-    /// Additional assembly options.
-    pub options: Vec<String>,
+pub struct AsmRegister {
+    /// The name used by the template.
+    pub name: Ident,
+    /// The type, or `simd` for a scratch vector register.
+    pub ty: TypeAnnot,
+    /// The fixed register, if one is requested.
+    pub register: Option<Ident>,
+}
+
+/// The instructions of an `asm` expression.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AsmTemplate {
+    /// The text after string escapes are decoded.
+    pub text: String,
+    /// The position of the string literal.
+    pub span: Span,
+    /// Pairs of an offset in the text and its position in the source. The text between two pairs
+    /// has the same length in both. Left out of the serialized tree, which is compared without
+    /// positions.
+    #[serde(skip)]
+    pub offsets: Vec<(u32, u32)>,
+}
+
+impl AsmTemplate {
+    /// Finds the source position of a part of the text.
+    pub fn span_of(&self, range: std::ops::Range<usize>) -> Span {
+        let position = |offset: usize| {
+            let index = self
+                .offsets
+                .partition_point(|&(text, _)| text as usize <= offset);
+            let (text, source) = self.offsets.get(index.checked_sub(1)?)?;
+            Some(source + (offset as u32 - text))
+        };
+        match (position(range.start), position(range.end)) {
+            (Some(start), Some(end)) => Span::new(start, end),
+            _ => self.span,
+        }
+    }
+}
+
+/// AST of an `asm` expression.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct AsmExpr {
+    /// The operands in source order.
+    pub operands: Vec<AsmOperand>,
+    /// The registers that become the value of the expression.
+    pub results: Vec<AsmRegister>,
+    /// The registers used only inside the template.
+    pub scratch: Vec<AsmRegister>,
+    /// Registers changed without being listed elsewhere.
+    pub clobbers: Vec<Ident>,
+    /// Guarantees given by the author.
+    pub options: Vec<Ident>,
+    /// The instructions.
+    pub template: AsmTemplate,
 }
 
 /// AST of an embedded LLVM IR expression.

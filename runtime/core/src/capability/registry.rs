@@ -1049,7 +1049,7 @@ mod tests {
     #[test]
     fn native_embedding_capabilities_include_security_audit_and_unsafe() {
         let handles = builtin_capabilities();
-        for id in ["native.inline_asm", "native.llvm_ir"] {
+        for id in ["native.asm", "native.llvm_ir"] {
             let descriptor = handles
                 .iter()
                 .map(CapabilityHandle::descriptor)

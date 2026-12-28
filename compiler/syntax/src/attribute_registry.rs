@@ -236,7 +236,7 @@ const DSL_EXPORT_TARGETS: &[AttributeTarget] = &[AttributeTarget::Function, Attr
 
 const INLINE_MODES: &[&str] = &["always", "never"];
 const CALLING_CONVENTIONS: &[&str] = &["c", "system", "aapcs64", "win64"];
-const UNSTABLE_KINDS: &[&str] = &["inline_asm", "llvm_ir"];
+const UNSTABLE_KINDS: &[&str] = &["asm", "llvm_ir"];
 const OWNERSHIP_MODES: &[&str] = &["borrowed", "transferred", "owned"];
 const OWNERSHIP_LIFETIMES: &[&str] = &["call", "static", reml_mir::c_scalar::RETAINED_CALLBACK_LIFETIME];
 const OWNERSHIP_MUTABILITY: &[&str] = &["const", "mut"];

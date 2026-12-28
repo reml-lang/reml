@@ -5,19 +5,18 @@ use super::{
 };
 use crate::codegen::{
     summarize_pattern, ActivePatternKind, MatchArmLowering, MatchLoweringPlan,
-    MirActivePatternCall, MirCastTarget, MirExpr, MirExprKind, MirFunction, MirHandlerDecl,
-    MirHandlerEntry, MirHandlerParam, MirInlineAsmInput, MirInlineAsmOutput, MirJumpTarget,
-    MirLambdaCapture, MirLambdaParam, MirMatchArm, MirPattern, MirPatternKind,
-    MirPatternRecordField, MirSlicePattern, MirSliceRest, MirSourceSpan, MirStmt, MirStmtKind,
-    PatternLowering,
+    MirActivePatternCall, MirAsmInput, MirAsmOutput, MirCastTarget, MirExpr, MirExprKind,
+    MirFunction, MirHandlerDecl, MirHandlerEntry, MirHandlerParam, MirJumpTarget, MirLambdaCapture,
+    MirLambdaParam, MirMatchArm, MirPattern, MirPatternKind, MirPatternRecordField,
+    MirSlicePattern, MirSliceRest, MirSourceSpan, MirStmt, MirStmtKind, PatternLowering,
 };
 use crate::ffi_lowering::FfiCallSignature;
 use reml_mir::{
     CapabilityStage, MirActivePatternEnvelope as SharedActivePatternEnvelope,
-    MirActivePatternKind as SharedActivePatternKind, MirCastTarget as MirCastTargetJson,
-    MirExternBinding as SharedExternBinding, MirFunctionEnvelope,
-    MirHandlerDecl as SharedHandlerDecl, MirHandlerEntry as SharedHandlerEntry,
-    MirInlineAsmOption as SharedInlineAsmOption, MirIntBase, MirMatchArm as SharedMatchArm,
+    MirActivePatternKind as SharedActivePatternKind, MirAsmOption as SharedAsmOption,
+    MirCastTarget as MirCastTargetJson, MirExternBinding as SharedExternBinding,
+    MirFunctionEnvelope, MirHandlerDecl as SharedHandlerDecl,
+    MirHandlerEntry as SharedHandlerEntry, MirIntBase, MirMatchArm as SharedMatchArm,
     MirMatchLoweringPlan as MatchLoweringPlanJson, MirParameter, MirPattern as SharedPattern,
     MirPatternKind as SharedPatternKind, MirPatternLowering as PatternLoweringJson, MirPilotExpr,
     MirPilotExprKind, MirPilotSubsetError, MirScalarLiteral, MirSlicePattern as SharedSlicePattern,
@@ -26,7 +25,7 @@ use reml_mir::{
     MirWireStmtKind as MirStmtKindJson,
 };
 use reml_mir::{
-    MirInlineAsmInput as SharedAsmInput, MirInlineAsmOutput as SharedAsmOutput,
+    MirAsmInput as SharedAsmInput, MirAsmOutput as SharedAsmOutput,
     MirLambdaCapture as SharedLambdaCapture, MirLambdaParam as SharedLambdaParam,
 };
 use serde_json::Value;
@@ -104,7 +103,7 @@ fn can_specialize(function: &MirFunctionEnvelope<MirExprJson>, collector: bool) 
             matches!(
                 expr.kind,
                 MirExprKindJson::Unsafe { .. }
-                    | MirExprKindJson::InlineAsm { .. }
+                    | MirExprKindJson::Asm { .. }
                     | MirExprKindJson::LlvmIr { .. }
                     | MirExprKindJson::Call {
                         extern_binding: Some(_),
@@ -291,13 +290,13 @@ fn convert_expr_kind(kind: MirExprKindJson) -> MirExprKind {
         MirExprKindJson::Async { .. } => MirExprKind::Unknown,
         MirExprKindJson::Await { .. } => MirExprKind::Unknown,
         MirExprKindJson::Unsafe { body } => MirExprKind::Unsafe { body },
-        MirExprKindJson::InlineAsm {
+        MirExprKindJson::Asm {
             template,
             outputs,
             inputs,
             clobbers,
             options,
-        } => MirExprKind::InlineAsm {
+        } => MirExprKind::Asm {
             template,
             outputs: convert_asm_outputs(outputs),
             inputs: convert_asm_inputs(inputs),
@@ -375,13 +374,13 @@ impl TryFrom<MirPilotExprKind> for MirExprKind {
             MirPilotExprKind::Resume { value } => Self::Resume { value },
             MirPilotExprKind::EffectBlock { body } => Self::EffectBlock { body },
             MirPilotExprKind::Unsafe { body } => Self::Unsafe { body },
-            MirPilotExprKind::InlineAsm {
+            MirPilotExprKind::Asm {
                 template,
                 outputs,
                 inputs,
                 clobbers,
                 options,
-            } => Self::InlineAsm {
+            } => Self::Asm {
                 template,
                 outputs: convert_asm_outputs(outputs),
                 inputs: convert_asm_inputs(inputs),
@@ -736,10 +735,10 @@ fn convert_handler_entry(entry: SharedHandlerEntry) -> MirHandlerEntry {
     }
 }
 
-fn convert_asm_outputs(outputs: Vec<SharedAsmOutput>) -> Vec<MirInlineAsmOutput> {
+fn convert_asm_outputs(outputs: Vec<SharedAsmOutput>) -> Vec<MirAsmOutput> {
     outputs
         .into_iter()
-        .map(|output| MirInlineAsmOutput {
+        .map(|output| MirAsmOutput {
             constraint: output.constraint,
             target: output.target,
             operand_type: output.operand_type,
@@ -748,10 +747,10 @@ fn convert_asm_outputs(outputs: Vec<SharedAsmOutput>) -> Vec<MirInlineAsmOutput>
         .collect()
 }
 
-fn convert_asm_inputs(inputs: Vec<SharedAsmInput>) -> Vec<MirInlineAsmInput> {
+fn convert_asm_inputs(inputs: Vec<SharedAsmInput>) -> Vec<MirAsmInput> {
     inputs
         .into_iter()
-        .map(|input| MirInlineAsmInput {
+        .map(|input| MirAsmInput {
             constraint: input.constraint,
             expr: input.expr,
             operand_type: input.operand_type,
@@ -759,15 +758,15 @@ fn convert_asm_inputs(inputs: Vec<SharedAsmInput>) -> Vec<MirInlineAsmInput> {
         .collect()
 }
 
-fn convert_asm_options(options: Vec<SharedInlineAsmOption>) -> Vec<String> {
+fn convert_asm_options(options: Vec<SharedAsmOption>) -> Vec<String> {
     options
         .into_iter()
         .map(|option| {
             match option {
-                SharedInlineAsmOption::Volatile => "volatile",
-                SharedInlineAsmOption::SideEffect => "sideeffect",
-                SharedInlineAsmOption::AlignStack => "alignstack",
-                SharedInlineAsmOption::AlignStackAlias => "align_stack",
+                SharedAsmOption::Volatile => "volatile",
+                SharedAsmOption::SideEffect => "sideeffect",
+                SharedAsmOption::AlignStack => "alignstack",
+                SharedAsmOption::AlignStackAlias => "align_stack",
             }
             .to_string()
         })

@@ -1483,7 +1483,7 @@ pub extern "C" fn reml_raw_memory_asm_address_v1(value: *mut c_void) -> *mut c_v
     {
         Ok(address) => address as *mut c_void,
         Err(_) => {
-            raise_ffi_borrow_panic("E7201: inline_asm pointer is expired or belongs to another thread");
+            raise_ffi_borrow_panic("E7201: asm pointer is expired or belongs to another thread");
             std::ptr::null_mut()
         }
     }

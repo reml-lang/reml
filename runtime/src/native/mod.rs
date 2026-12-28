@@ -2,7 +2,7 @@
 //!
 //! Builds audit metadata for intrinsic calls and embedding entry points
 //! that use `effect {native}`.
-//! Add audit information with [`insert_inline_asm_audit_metadata`](crate::native::insert_inline_asm_audit_metadata)
+//! Add audit information with [`insert_asm_audit_metadata`](crate::native::insert_asm_audit_metadata)
 //! and perform operations through intrinsic helpers such as [`sqrt_f64`](crate::native::sqrt_f64).
 
 use serde_json::Value;
@@ -27,7 +27,7 @@ pub const SIGNATURE_CTPOP_I32: &str = "(i32) -> i32";
 /// Type signature of the memory copy intrinsic.
 pub const SIGNATURE_MEMCPY_P0_P0_I64: &str = "(ptr, ptr, i64) -> void";
 
-/// Inserts `native.inline_asm.*` audit metadata into an `AuditEnvelope`.
+/// Inserts `native.asm.*` audit metadata into an `AuditEnvelope`.
 ///
 /// Records the inline assembly template hash and constraint string.
 ///
@@ -35,15 +35,15 @@ pub const SIGNATURE_MEMCPY_P0_P0_I64: &str = "(ptr, ptr, i64) -> void";
 ///
 /// ```
 /// use reml_runtime::audit::AuditEnvelope;
-/// use reml_runtime::native::insert_inline_asm_audit_metadata;
+/// use reml_runtime::native::insert_asm_audit_metadata;
 /// use serde_json::Value;
 ///
 /// let mut envelope = AuditEnvelope::new();
 /// let constraints = ["=r", "r"];
-/// insert_inline_asm_audit_metadata(&mut envelope, "hash123", &constraints);
+/// insert_asm_audit_metadata(&mut envelope, "hash123", &constraints);
 ///
 /// assert_eq!(
-///     envelope.metadata.get("native.inline_asm.used"),
+///     envelope.metadata.get("native.asm.used"),
 ///     Some(&Value::Bool(true))
 /// );
 /// ```
@@ -53,12 +53,12 @@ pub const SIGNATURE_MEMCPY_P0_P0_I64: &str = "(ptr, ptr, i64) -> void";
 /// - The operation borrows the `AuditEnvelope` mutably.
 /// - Borrows `constraints` only for the duration of the call.
 /// - The operation is thread-safe as long as the caller does not share the `AuditEnvelope`.
-pub fn insert_inline_asm_audit_metadata<S: AsRef<str>>(
+pub fn insert_asm_audit_metadata<S: AsRef<str>>(
     envelope: &mut AuditEnvelope,
     template_hash: &str,
     constraints: &[S],
 ) {
-    record_inline_asm_audit_metadata(envelope, template_hash, constraints);
+    record_asm_audit_metadata(envelope, template_hash, constraints);
 }
 
 /// Inserts `native.llvm_ir.*` audit metadata into an `AuditEnvelope`.
@@ -176,14 +176,14 @@ pub(crate) fn record_intrinsic_audit_metadata(
 }
 
 /// Records audit metadata for an inline assembly call.
-pub(crate) fn record_inline_asm_audit_metadata<S: AsRef<str>>(
+pub(crate) fn record_asm_audit_metadata<S: AsRef<str>>(
     envelope: &mut AuditEnvelope,
     template_hash: &str,
     constraints: &[S],
 ) {
     envelope
         .metadata
-        .insert("native.inline_asm.used".into(), Value::Bool(true));
+        .insert("native.asm.used".into(), Value::Bool(true));
     envelope.metadata.insert(
         "asm.template_hash".into(),
         Value::String(template_hash.to_string()),

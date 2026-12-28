@@ -1,8 +1,8 @@
 //! Walks the AST for trace events. The caller owns the event vector and each traversal borrows the AST nodes it needs.
 use super::ast::{
     ActivePatternDecl, Decl, DeclKind, EffectCall, EffectDecl, Expr, ExprKind, Function,
-    HandleExpr, InlineAsmExpr, InterpolatedStringSegment, Literal, LiteralKind, LlvmIrExpr,
-    MatchArm, Module, ModuleBody, Stmt, StmtKind,
+    HandleExpr, InterpolatedStringSegment, Literal, LiteralKind, LlvmIrExpr, MatchArm, Module,
+    ModuleBody, Stmt, StmtKind,
 };
 use super::ParserTraceEvent;
 use crate::span::Span;
@@ -157,7 +157,11 @@ fn record_expr_trace_events(expr: &Expr, events: &mut Vec<ParserTraceEvent>) {
         ExprKind::Resume { value } => {
             record_expr_trace_events(value, events);
         }
-        ExprKind::InlineAsm(asm) => record_asm(asm, events),
+        ExprKind::Asm(asm) => {
+            for operand in &asm.operands {
+                record_expr_trace_events(&operand.value, events);
+            }
+        }
         ExprKind::LlvmIr(ir) => record_llvm_inputs(ir, events),
         ExprKind::Lambda { body, .. } => {
             record_expr_trace_events(body, events);
@@ -300,7 +304,7 @@ fn expr_trace_kind(expr: &Expr) -> &'static str {
         ExprKind::Return { .. } => "return",
         ExprKind::Defer { .. } => "defer",
         ExprKind::Assign { .. } => "assign",
-        ExprKind::InlineAsm(_) => "inline-asm",
+        ExprKind::Asm(_) => "asm",
         ExprKind::LlvmIr(_) => "llvm-ir",
     }
 }
@@ -344,15 +348,6 @@ fn record_perform(call: &EffectCall, span: Span, events: &mut Vec<ParserTraceEve
     ));
     record_expr_trace_events(&call.argument, events);
     events.push(ParserTraceEvent::effect_exit("perform", span, label));
-}
-
-fn record_asm(asm: &InlineAsmExpr, events: &mut Vec<ParserTraceEvent>) {
-    for output in &asm.outputs {
-        record_expr_trace_events(&output.target, events);
-    }
-    for input in &asm.inputs {
-        record_expr_trace_events(&input.expr, events);
-    }
 }
 
 fn record_llvm_inputs(ir: &LlvmIrExpr, events: &mut Vec<ParserTraceEvent>) {

@@ -1190,6 +1190,30 @@ pub(crate) fn run_aot_lane_mode(
             Ok(output) => {
                 let frontend_failure = stage.stage == "frontend";
                 let stderr = String::from_utf8_lossy(&output.stderr);
+                if matches!(stage.stage.as_str(), "backend" | "llvm_object") {
+                    let mir_path = Path::new(&plan.request.mir_path);
+                    let (diagnostics, stderr) =
+                        asm_instruction_diagnostics(&stderr, mir_path, &stage.stage);
+                    if !diagnostics.is_empty() {
+                        return ExecutionOutcome {
+                            compatibility: expected.clone(),
+                            engine: ExecutionEngineId::Aot,
+                            profile: plan.request.profile,
+                            target: plan.request.target.clone(),
+                            termination: ExecutionTerminationKind::Rejected,
+                            exit_status: output.status.code(),
+                            signal: exit_signal(&output.status),
+                            stdout: String::new(),
+                            stderr,
+                            diagnostics,
+                            audit,
+                            timings,
+                            artifact_directory: None,
+                            cache_key: None,
+                            cache_status: ExecutionCacheStatus::Disabled,
+                        };
+                    }
+                }
                 let stdlib_rejection = (stage.stage == "backend")
                     .then(|| stdlib_backend_rejection(&stderr))
                     .flatten();
@@ -1407,6 +1431,52 @@ fn stage_failure_code(stage: &str) -> &'static str {
         "link" => "execution.aot.link_failed",
         _ => "execution.aot.stage_failed",
     }
+}
+
+/// Reports the assembler's errors about `asm` at their source lines, and returns the other text.
+fn asm_instruction_diagnostics(
+    stderr: &str,
+    mir_path: &Path,
+    stage: &str,
+) -> (Vec<ExecutionDiagnostic>, String) {
+    let debug = || {
+        let mir = std::fs::read(mir_path).ok()?;
+        let mut module = serde_json::from_slice::<Value>(&mir).ok()?;
+        serde_json::from_value::<reml_mir::MirDebugInfo>(module["debug"].take()).ok()
+    };
+    // The assembler's errors are the only ones that need the source positions.
+    let Some(debug) = stderr.contains("error: ").then(debug).flatten() else {
+        return (Vec::new(), stderr.to_string());
+    };
+    let (errors, rest) = reml_llvm_backend::asm_diagnostics::read_errors(stderr, &debug);
+    if errors.is_empty() {
+        return (Vec::new(), rest);
+    }
+    // The backend's summary of the failed step says nothing more than the errors.
+    let rest = rest
+        .lines()
+        .filter(|line| !line.is_empty() && !line.contains("stage=cgu_llc"))
+        .map(|line| format!("{line}\n"))
+        .collect();
+    let diagnostics = errors
+        .into_iter()
+        .map(|error| {
+            let instruction = error
+                .instruction
+                .map(|instruction| format!("（展開後の命令: `{instruction}`）"))
+                .unwrap_or_default();
+            ExecutionDiagnostic {
+                code: "native.asm.instruction".into(),
+                message: format!(
+                    "{}:{}:{}: 命令を組み立てられません: {}{instruction}",
+                    error.file, error.line, error.column, error.message
+                ),
+                stage: Some(stage.into()),
+                details: Default::default(),
+            }
+        })
+        .collect();
+    (diagnostics, rest)
 }
 
 pub(crate) fn stdlib_backend_rejection(stderr: &str) -> Option<(&'static str, &str)> {

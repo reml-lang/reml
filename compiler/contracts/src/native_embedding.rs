@@ -10,7 +10,7 @@ pub struct NativeEmbeddingCapabilityContract {
     pub runtime_effect_scope: &'static [&'static str],
 }
 
-pub const INLINE_ASM_PRIMARY_EFFECT_SCOPE: &[&str] = &["native.inline_asm"];
+pub const ASM_PRIMARY_EFFECT_SCOPE: &[&str] = &["native.asm"];
 pub const LLVM_IR_PRIMARY_EFFECT_SCOPE: &[&str] = &["native.llvm_ir"];
 pub const NATIVE_EMBEDDING_AUXILIARY_EFFECT_SCOPE: &[&str] = &["unsafe", "security", "audit"];
 pub const NATIVE_EMBEDDING_RUNTIME_EFFECT_SCOPE: &[&str] =
@@ -22,9 +22,9 @@ pub fn native_embedding_stable_target(os: &str, arch: &str) -> bool {
 
 pub const NATIVE_EMBEDDING_CAPABILITIES: &[NativeEmbeddingCapabilityContract] = &[
     NativeEmbeddingCapabilityContract {
-        id: "native.inline_asm",
+        id: "native.asm",
         stage: "experimental",
-        primary_effect_scope: INLINE_ASM_PRIMARY_EFFECT_SCOPE,
+        primary_effect_scope: ASM_PRIMARY_EFFECT_SCOPE,
         auxiliary_effect_scope: NATIVE_EMBEDDING_AUXILIARY_EFFECT_SCOPE,
         runtime_effect_scope: NATIVE_EMBEDDING_RUNTIME_EFFECT_SCOPE,
     },

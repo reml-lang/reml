@@ -186,12 +186,12 @@ generator の状態・操作は [std.collections §10.1](collections/reference.m
 
 ### 8.3 native escape hatch 実装境界
 
-`native.embed` / `native.inline_asm` / `native.llvm_ir` のような危険機能は、公開 Capability ID 自体は [std.system §22.2](system/reference.md#222-native-escape-hatch-capability) に残し、本節では実装実体だけを扱う。
+`native.embed` / `native.asm` / `native.llvm_ir` のような危険機能は、公開 Capability ID 自体は [std.system §22.2](system/reference.md#222-native-escape-hatch-capability) に残し、本節では実装実体だけを扱う。
 
 | 機能 | 本節で扱う実装責務 | 公開面との境界 |
 | --- | --- | --- |
 | `native.embed` | 埋め込み ABI、context lifecycle、host function table、version handshake | `reml_create_context` / `reml_load_module` / `reml_run` / `reml_dispose_context` 相当の bridge は internal interop の実装詳細である |
-| `native.inline_asm` | target ごとの命令・制約・clobberの検証、LLVMへの受け渡し | 公開の制約に従い、Capabilityを検査した入力を対象環境の機械語に変換する |
+| `native.asm` | target ごとの命令・制約・clobberの検証、LLVMへの受け渡し | 公開の制約に従い、Capabilityを検査した入力を対象環境の機械語に変換する |
 | `native.llvm_ir` | IR verifier、target data layout の照合、最適化、symbol visibility の制御 | 公開の型と命令の範囲に従い、IR断片を検査・変換する |
 
 利用者が記述する構文、型、効果、制約の正本は言語仕様とする。 [構文と対応環境](../../spec/boundaries/native-interop.md#c71-ネイティブエスケープハッチinline-asm--llvm-ir) [型・効果・命令の検査](../../spec/boundaries/native-interop.md#effect_native_semantics_boundary) 実行台帳F515

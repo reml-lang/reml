@@ -4066,7 +4066,7 @@ fn collect_experimental_effect_syntax_in_expr(
         | ExprKind::ModulePath(_)
         | ExprKind::TypeSelection { .. }
         | ExprKind::WitnessSelection { .. }
-        | ExprKind::InlineAsm(_)
+        | ExprKind::Asm(_)
         | ExprKind::LlvmIr(_)
         | ExprKind::Continue => {}
     }
@@ -9546,24 +9546,24 @@ fn rewrite_expr_for_dict_dispatch(
         typed::TypedExprKind::Unsafe { body } => typed::TypedExprKind::Unsafe {
             body: Box::new(rewrite_expr_for_dict_dispatch(body, dict_params)),
         },
-        typed::TypedExprKind::InlineAsm {
+        typed::TypedExprKind::Asm {
             template,
             outputs,
             inputs,
             clobbers,
             options,
-        } => typed::TypedExprKind::InlineAsm {
+        } => typed::TypedExprKind::Asm {
             template: template.clone(),
             outputs: outputs
                 .iter()
-                .map(|output| typed::TypedInlineAsmOutput {
+                .map(|output| typed::TypedAsmOutput {
                     constraint: output.constraint.clone(),
                     target: Box::new(rewrite_expr_for_dict_dispatch(&output.target, dict_params)),
                 })
                 .collect(),
             inputs: inputs
                 .iter()
-                .map(|input| typed::TypedInlineAsmInput {
+                .map(|input| typed::TypedAsmInput {
                     constraint: input.constraint.clone(),
                     expr: Box::new(rewrite_expr_for_dict_dispatch(&input.expr, dict_params)),
                 })
@@ -10367,17 +10367,17 @@ fn rewrite_expr_add_dict_args(
         typed::TypedExprKind::Unsafe { body } => typed::TypedExprKind::Unsafe {
             body: Box::new(rewrite_expr_add_dict_args(body, dict_function_map)),
         },
-        typed::TypedExprKind::InlineAsm {
+        typed::TypedExprKind::Asm {
             template,
             outputs,
             inputs,
             clobbers,
             options,
-        } => typed::TypedExprKind::InlineAsm {
+        } => typed::TypedExprKind::Asm {
             template: template.clone(),
             outputs: outputs
                 .iter()
-                .map(|output| typed::TypedInlineAsmOutput {
+                .map(|output| typed::TypedAsmOutput {
                     constraint: output.constraint.clone(),
                     target: Box::new(rewrite_expr_add_dict_args(
                         &output.target,
@@ -10387,7 +10387,7 @@ fn rewrite_expr_add_dict_args(
                 .collect(),
             inputs: inputs
                 .iter()
-                .map(|input| typed::TypedInlineAsmInput {
+                .map(|input| typed::TypedAsmInput {
                     constraint: input.constraint.clone(),
                     expr: Box::new(rewrite_expr_add_dict_args(&input.expr, dict_function_map)),
                 })
@@ -14054,12 +14054,9 @@ fn visit_expr_for_opbuilder(
         ExprKind::Resume { value } => {
             visit_expr_for_opbuilder(value, tracker, violations);
         }
-        ExprKind::InlineAsm(asm) => {
-            for output in &asm.outputs {
-                visit_expr_for_opbuilder(&output.target, tracker, violations);
-            }
-            for input in &asm.inputs {
-                visit_expr_for_opbuilder(&input.expr, tracker, violations);
+        ExprKind::Asm(asm) => {
+            for operand in &asm.operands {
+                visit_expr_for_opbuilder(&operand.value, tracker, violations);
             }
         }
         ExprKind::LlvmIr(ir) => {
@@ -15933,7 +15930,7 @@ fn infer_expr_with_state_inner(
         ExprKind::PerformCall { .. } => expression::perform_call::infer(expr, state),
         ExprKind::Resume { .. } => expression::resume::infer(expr, state),
         ExprKind::Handle { .. } => expression::handle::infer(expr, state),
-        ExprKind::InlineAsm(_) => expression::inline_asm::infer(expr, state),
+        ExprKind::Asm(_) => expression::asm::infer(expr, state),
         ExprKind::LlvmIr(_) => expression::llvm_ir::infer(expr, state),
         ExprKind::Loop { .. } => expression::loop_expr::infer(expr, state),
         ExprKind::Unsafe { .. } => expression::unsafe_block::infer(expr, state),
@@ -18161,12 +18158,9 @@ fn collect_function_bindings(params: &[Param], body: &Expr) -> HashSet<String> {
             }
             ExprKind::PerformCall { call } => walk_expr(&call.argument, bindings),
             ExprKind::Resume { value } => walk_expr(value, bindings),
-            ExprKind::InlineAsm(asm) => {
-                for output in &asm.outputs {
-                    walk_expr(&output.target, bindings);
-                }
-                for input in &asm.inputs {
-                    walk_expr(&input.expr, bindings);
+            ExprKind::Asm(asm) => {
+                for operand in &asm.operands {
+                    walk_expr(&operand.value, bindings);
                 }
             }
             ExprKind::LlvmIr(ir) => {
@@ -22016,10 +22010,10 @@ enum TypedExprKindDraft {
     Unsafe {
         body: Box<TypedExprDraft>,
     },
-    InlineAsm {
+    Asm {
         template: String,
-        outputs: Vec<InlineAsmOutputDraft>,
-        inputs: Vec<InlineAsmInputDraft>,
+        outputs: Vec<AsmOutputDraft>,
+        inputs: Vec<AsmInputDraft>,
         clobbers: Vec<String>,
         options: Vec<String>,
     },
@@ -22211,7 +22205,7 @@ fn attach_handler_identity(expr: &mut TypedExprDraft, handler: &HandlerDecl) {
         | TypedExprKindDraft::ExternAddress { .. }
         | TypedExprKindDraft::Return { value: None }
         | TypedExprKindDraft::LoopControl { value: None, .. }
-        | TypedExprKindDraft::InlineAsm { .. }
+        | TypedExprKindDraft::Asm { .. }
         | TypedExprKindDraft::Unknown => {}
     }
 }
@@ -22241,13 +22235,13 @@ enum TypedHandlerEntryDraft {
 }
 
 #[derive(Clone)]
-struct InlineAsmOutputDraft {
+struct AsmOutputDraft {
     constraint: String,
     target: Box<TypedExprDraft>,
 }
 
 #[derive(Clone)]
-struct InlineAsmInputDraft {
+struct AsmInputDraft {
     constraint: String,
     expr: Box<TypedExprDraft>,
 }
@@ -22422,7 +22416,7 @@ fn unstable_attribute_strings(attrs: &[Attribute]) -> Vec<String> {
         }) = &attr.args[0].kind
         {
             match value.as_str() {
-                "inline_asm" => values.push("unstable:inline_asm".to_string()),
+                "asm" => values.push("unstable:asm".to_string()),
                 "llvm_ir" => values.push("unstable:llvm_ir".to_string()),
                 _ => {}
             }
@@ -23769,24 +23763,24 @@ fn finalize_expr(expr: TypedExprDraft, finals: &FinalTypes<'_>) -> typed::TypedE
         TypedExprKindDraft::Unsafe { body } => typed::TypedExprKind::Unsafe {
             body: Box::new(finalize_expr(*body, finals)),
         },
-        TypedExprKindDraft::InlineAsm {
+        TypedExprKindDraft::Asm {
             template,
             outputs,
             inputs,
             clobbers,
             options,
-        } => typed::TypedExprKind::InlineAsm {
+        } => typed::TypedExprKind::Asm {
             template,
             outputs: outputs
                 .into_iter()
-                .map(|output| typed::TypedInlineAsmOutput {
+                .map(|output| typed::TypedAsmOutput {
                     constraint: output.constraint,
                     target: Box::new(finalize_expr(*output.target, finals)),
                 })
                 .collect(),
             inputs: inputs
                 .into_iter()
-                .map(|input| typed::TypedInlineAsmInput {
+                .map(|input| typed::TypedAsmInput {
                     constraint: input.constraint,
                     expr: Box::new(finalize_expr(*input.expr, finals)),
                 })
@@ -26837,12 +26831,12 @@ struct NativeEscapeContext {
     has_cfg_attribute: bool,
     native_target_cfgs: Vec<NativeTargetCfg>,
     native_target: Option<super::env::NativeTargetContext>,
-    inline_asm_grant: Option<StageRequirement>,
+    asm_grant: Option<StageRequirement>,
     llvm_ir_grant: Option<StageRequirement>,
     required_capability_stage: StageRequirement,
     has_native_effect: bool,
     stable_native_embedding: bool,
-    has_inline_asm_unstable: bool,
+    has_asm_unstable: bool,
     has_llvm_ir_unstable: bool,
     function_name: Option<String>,
 }
@@ -26853,7 +26847,7 @@ impl NativeEscapeContext {
         let mut next = self.clone();
         next.has_cfg_attribute |= attrs_have_cfg(attrs);
         next.native_target_cfgs.extend(native_target_cfgs(attrs));
-        next.has_inline_asm_unstable |= attrs_have_unstable(attrs, "inline_asm");
+        next.has_asm_unstable |= attrs_have_unstable(attrs, "asm");
         next.has_llvm_ir_unstable |= attrs_have_unstable(attrs, "llvm_ir");
         next
     }
@@ -26978,7 +26972,7 @@ fn validate_native_unstable_attrs(
             ));
             continue;
         };
-        if !matches!(kind.as_str(), "inline_asm" | "llvm_ir") {
+        if !matches!(kind.as_str(), "asm" | "llvm_ir") {
             violations.push(TypecheckViolation::native_unstable_annotation_invalid(
                 attr.span,
                 function.clone(),
@@ -27021,12 +27015,12 @@ fn detect_native_escape_hatch_violations(
         has_cfg_attribute: false,
         native_target_cfgs: Vec::new(),
         native_target: config.native_target.clone(),
-        inline_asm_grant: capability_grant("native.inline_asm"),
+        asm_grant: capability_grant("native.asm"),
         llvm_ir_grant: capability_grant("native.llvm_ir"),
         required_capability_stage: required_stage,
         has_native_effect: false,
         stable_native_embedding,
-        has_inline_asm_unstable: false,
+        has_asm_unstable: false,
         has_llvm_ir_unstable: false,
         function_name: None,
     };
@@ -27157,22 +27151,29 @@ fn walk_native_escape_expr(
         ExprKind::AsCast { expr, .. } => {
             walk_native_escape_expr(expr, context, violations);
         }
-        ExprKind::InlineAsm(_) => {
+        ExprKind::Asm(asm) => {
+            for operand in &asm.operands {
+                walk_native_escape_expr(&operand.value, context, violations);
+            }
+            violations.extend(expression::asm::check_template(
+                asm,
+                context.native_target.as_ref(),
+            ));
             if context.wasm_target() {
                 violations.push(TypecheckViolation::native_wasm_unsupported(
                     expr.span,
-                    "inline_asm",
-                    "target.wasm.inline_asm_unsupported",
+                    "asm",
+                    "target.wasm.asm_unsupported",
                 ));
                 return;
             }
             violations.extend(context.check_capability(
                 expr.span,
-                "native.inline_asm",
-                context.inline_asm_grant.as_ref(),
+                "native.asm",
+                context.asm_grant.as_ref(),
             ));
             if !context.has_native_effect {
-                violations.push(TypecheckViolation::inline_asm_missing_effect(
+                violations.push(TypecheckViolation::asm_missing_effect(
                     expr.span,
                     context.function_name.clone(),
                 ));
@@ -27184,7 +27185,7 @@ fn walk_native_escape_expr(
                         context.function_name.clone(),
                     ));
                 } else {
-                    violations.push(TypecheckViolation::inline_asm_missing_cfg(
+                    violations.push(TypecheckViolation::asm_missing_cfg(
                         expr.span,
                         context.function_name.clone(),
                     ));
@@ -27200,8 +27201,8 @@ fn walk_native_escape_expr(
                     actual,
                 ));
             }
-            if !context.stable_native_embedding && !context.has_inline_asm_unstable {
-                violations.push(TypecheckViolation::inline_asm_unstable_annotation_missing(
+            if !context.stable_native_embedding && !context.has_asm_unstable {
+                violations.push(TypecheckViolation::asm_unstable_annotation_missing(
                     expr.span,
                     context.function_name.clone(),
                 ));
@@ -27654,12 +27655,9 @@ fn visit_expr(expr: &Expr, visitor: &mut impl FnMut(&Expr)) {
         ExprKind::Resume { value } => {
             visit_expr(value, visitor);
         }
-        ExprKind::InlineAsm(asm) => {
-            for output in &asm.outputs {
-                visit_expr(&output.target, visitor);
-            }
-            for input in &asm.inputs {
-                visit_expr(&input.expr, visitor);
+        ExprKind::Asm(asm) => {
+            for operand in &asm.operands {
+                visit_expr(&operand.value, visitor);
             }
         }
         ExprKind::LlvmIr(ir) => {
@@ -29678,7 +29676,7 @@ fn collect_function_effect_facts_for_body(
         typed::TypedExprKind::Join { .. } => {
             facts.record_effect(future_effects::SCHEDULER, expr.span);
         }
-        typed::TypedExprKind::InlineAsm { .. } | typed::TypedExprKind::LlvmIr { .. } => {
+        typed::TypedExprKind::Asm { .. } | typed::TypedExprKind::LlvmIr { .. } => {
             facts.record_effect("native", expr.span);
             facts.record_effect("unsafe", expr.span);
         }
@@ -30508,7 +30506,7 @@ fn push_typed_expr_children<'a>(
                 }
             }
         }
-        typed::TypedExprKind::InlineAsm {
+        typed::TypedExprKind::Asm {
             outputs, inputs, ..
         } => {
             for output in outputs {
@@ -30735,7 +30733,7 @@ fn walk_typed_expr_for_must_await(
         | typed::TypedExprKind::Join { expr: inner } => {
             walk_typed_expr_for_must_await(inner, must_await_functions, violations);
         }
-        typed::TypedExprKind::InlineAsm {
+        typed::TypedExprKind::Asm {
             outputs, inputs, ..
         } => {
             for output in outputs {

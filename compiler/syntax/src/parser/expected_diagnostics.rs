@@ -54,6 +54,17 @@ pub(super) fn build_diagnostic_from_error(
     if let Some(diagnostic) = lambda_syntax_diagnostic(&message, span) {
         return diagnostic;
     }
+    if message == super::expr_asm::RETIRED_ASM {
+        let diagnostic = FrontendDiagnostic::new(message)
+            .with_severity(DiagnosticSeverity::Error)
+            .with_domain(DiagnosticDomain::Parser)
+            .with_code("native.asm.retired_syntax")
+            .with_recoverability(Recoverability::Recoverable);
+        return match span {
+            Some(span) => diagnostic.with_span(span),
+            None => diagnostic,
+        };
+    }
     let mut diagnostic = FrontendDiagnostic::new(message)
         .with_severity(DiagnosticSeverity::Error)
         .with_domain(DiagnosticDomain::Parser)

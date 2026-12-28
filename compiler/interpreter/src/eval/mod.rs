@@ -2437,7 +2437,7 @@ impl<'a> Machine<'a> {
                 "execution.mir.unsafe_policy_denied",
                 "unsafe MIR is denied",
             )),
-            MirWireExprKind::InlineAsm { .. } | MirWireExprKind::LlvmIr { .. } => Err(at_expr(
+            MirWireExprKind::Asm { .. } | MirWireExprKind::LlvmIr { .. } => Err(at_expr(
                 &self.program.functions[function_index].wire.name,
                 expr,
                 "execution.mir.native_unsupported",

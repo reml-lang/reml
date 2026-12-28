@@ -236,12 +236,9 @@ fn detect_lambda_captures(
                     state.pop_scope();
                 }
             }
-            ExprKind::InlineAsm(asm) => {
-                for output in &asm.outputs {
-                    walk_expr(&output.target, state);
-                }
-                for input in &asm.inputs {
-                    walk_expr(&input.expr, state);
+            ExprKind::Asm(asm) => {
+                for operand in &asm.operands {
+                    walk_expr(&operand.value, state);
                 }
             }
             ExprKind::LlvmIr(ir) => {

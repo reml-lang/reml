@@ -86,7 +86,7 @@ const SPECIAL_CAPABILITIES: &[(&str, &str)] = &[
     ("security", "security"),
     ("trace", "trace"),
     ("native.embed", "native.embed"),
-    ("native.inline_asm", "native.inline_asm"),
+    ("native.asm", "native.asm"),
     ("native.llvm_ir", "native.llvm_ir"),
     (
         "platform.win32.kernel32.call",
@@ -242,7 +242,7 @@ impl CapabilityDescriptor {
     fn with_id(id: &str) -> Self {
         let stage = match id {
             "runtime.async" => StageId::stable(),
-            "runtime.actor" | "native.embed" | "native.inline_asm" | "native.llvm_ir" => {
+            "runtime.actor" | "native.embed" | "native.asm" | "native.llvm_ir" => {
                 StageId::experimental()
             }
             "panic"

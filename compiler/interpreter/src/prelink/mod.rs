@@ -543,7 +543,7 @@ impl ExecutableMirProgram {
                         "execution.mir.variant_unsupported",
                         "async execution is Experimental and unsupported",
                     )),
-                    MirWireExprKind::InlineAsm { .. } | MirWireExprKind::LlvmIr { .. } => Some((
+                    MirWireExprKind::Asm { .. } | MirWireExprKind::LlvmIr { .. } => Some((
                         "execution.mir.native_unsupported",
                         "native embedding is unsupported by the mir engine",
                     )),
@@ -933,7 +933,7 @@ fn expr_references(expr: &MirWireExpr) -> Vec<usize> {
         | MirWireExprKind::Async { body, .. }
         | MirWireExprKind::Unsafe { body } => vec![*body],
         MirWireExprKind::Await { expr } => vec![*expr],
-        MirWireExprKind::InlineAsm {
+        MirWireExprKind::Asm {
             outputs, inputs, ..
         } => outputs
             .iter()

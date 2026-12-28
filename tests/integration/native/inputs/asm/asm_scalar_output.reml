@@ -1,0 +1,18 @@
+module Examples.Native.Asm.AsmScalarOutput
+
+@cfg(target_arch: "aarch64")
+@unstable("asm")
+fn capture_register() -> i64 !{native, unsafe} =
+  unsafe asm -> (output: i64) { "mov $output, #42" }
+
+// x86_64 では命令文から名前を参照できないので、固定レジスタで受け取る。
+@cfg(target_arch: "x86_64")
+@unstable("asm")
+fn capture_register() -> i64 !{native, unsafe} =
+  unsafe asm -> (output: i64 in rax) { "movq $$42, %rax" }
+
+fn main() -> string !{native, unsafe}
+{
+  let _ = capture_register()
+  "asm_scalar_output=ok"
+}

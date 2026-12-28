@@ -352,7 +352,7 @@ pub(super) fn materialize_expr(
                 }
             }
         }
-        Expr::InlineAsm {
+        Expr::Asm {
             outputs, inputs, ..
         } => {
             for output in outputs {

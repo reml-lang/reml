@@ -3353,7 +3353,7 @@ fn expr_contains_array(expr: &Expr) -> bool {
             expr_contains_array(target) || expr_contains_array(value)
         }
         ExprKind::Break { value } => value.as_ref().is_some_and(|expr| expr_contains_array(expr)),
-        ExprKind::InlineAsm(_) | ExprKind::LlvmIr(_) => false,
+        ExprKind::Asm(_) | ExprKind::Asm(_) | ExprKind::LlvmIr(_) => false,
     }
 }
 

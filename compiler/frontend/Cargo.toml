@@ -57,8 +57,8 @@ name = "dsl_export_descriptor_contract"
 path = "tests/dsl_export_descriptor_contract.rs"
 
 [[test]]
-name = "inline_asm_parser"
-path = "tests/inline_asm_parser.rs"
+name = "llvm_ir_parser"
+path = "tests/llvm_ir_parser.rs"
 
 [[test]]
 name = "spec_core"

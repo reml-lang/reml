@@ -1,6 +1,6 @@
 //! AST traversal and target registry for cfg diagnostics. Configuration only builds the registry. The legacy traversal entry point remains disconnected.
 use super::ast::{
-    Attribute, BinaryOp, EffectCall, Expr, ExprKind, HandleExpr, HandlerEntry, InlineAsmExpr,
+    Attribute, BinaryOp, EffectCall, Expr, ExprKind, HandleExpr, HandlerEntry,
     InterpolatedStringSegment, Literal, LiteralKind, LlvmIrExpr, MatchArm, Module, Stmt, StmtKind,
 };
 use super::RunConfig;
@@ -96,7 +96,11 @@ fn inspect_cfg_expr(
         | ExprKind::Index { target: inner, .. } => {
             inspect_cfg_expr(inner, diagnostics, registry);
         }
-        ExprKind::InlineAsm(asm) => inspect_cfg_asm(asm, diagnostics, registry),
+        ExprKind::Asm(asm) => {
+            for operand in &asm.operands {
+                inspect_cfg_expr(&operand.value, diagnostics, registry);
+            }
+        }
         ExprKind::LlvmIr(ir) => inspect_cfg_llvm_inputs(ir, diagnostics, registry),
         ExprKind::Call { callee, args } => inspect_cfg_call(callee, args, diagnostics, registry),
         ExprKind::RecordUpdate { target, fields } => {
@@ -303,19 +307,6 @@ fn inspect_cfg_block(
     evaluate_cfg_attributes(attrs, diagnostics, registry);
     for stmt in statements {
         inspect_cfg_stmt(stmt, diagnostics, registry);
-    }
-}
-
-fn inspect_cfg_asm(
-    asm: &InlineAsmExpr,
-    diagnostics: &mut Vec<FrontendDiagnostic>,
-    registry: &CfgTargetRegistry,
-) {
-    for output in &asm.outputs {
-        inspect_cfg_expr(&output.target, diagnostics, registry);
-    }
-    for input in &asm.inputs {
-        inspect_cfg_expr(&input.expr, diagnostics, registry);
     }
 }
 

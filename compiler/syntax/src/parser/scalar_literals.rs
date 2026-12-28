@@ -100,7 +100,7 @@ fn append_unicode_escape(
 }
 
 pub(super) struct StringSourceOffsets {
-    boundaries: Vec<(usize, usize)>,
+    pub(super) boundaries: Vec<(usize, usize)>,
     pub(super) literal_braces: Vec<usize>,
 }
 
@@ -143,6 +143,39 @@ pub(super) fn string_source_offsets(
         boundaries,
         literal_braces,
     })
+}
+
+/// Maps offsets in the value of a string literal to offsets in the literal.
+///
+/// Reads the literal the same way as `parse_string_literal_value`.
+pub(super) fn string_value_offsets(lexeme: &str) -> StringSourceOffsets {
+    let start = if let Some(body) = raw_string_body(lexeme) {
+        lexeme
+            .find('"')
+            .map_or(0, |quote| quote + 1)
+            .min(lexeme.len() - body.len())
+    } else if lexeme.starts_with("\"\"\"") && lexeme.ends_with("\"\"\"") && lexeme.len() >= 6 {
+        3
+    } else {
+        let prefix = if lexeme.starts_with("\\\"") { 2 } else { 1 };
+        let body = lexeme
+            .get(prefix..lexeme.len().saturating_sub(prefix))
+            .unwrap_or_default();
+        let mut boundaries = vec![(0, prefix)];
+        unescape_string(
+            body,
+            |_| {},
+            |end, source_end| boundaries.push((end, source_end + prefix)),
+        );
+        return StringSourceOffsets {
+            boundaries,
+            literal_braces: Vec::new(),
+        };
+    };
+    StringSourceOffsets {
+        boundaries: vec![(0, start)],
+        literal_braces: Vec::new(),
+    }
 }
 
 /// `r"..."` と `r#"..."#` の中身。生文字列でなければ `None`。

@@ -1,9 +1,9 @@
 //! Evaluates inline assembly, lays out ABI outputs, emits the call, and writes results back.
 use super::super::{
     direct_local_name, emit_unit_value, emit_value_expr, fixed_array, native_operand_alignment,
-    native_operand_llvm_type, panic_flow, parse_inline_asm_options, rebind_target_operand,
-    writeback_store, EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, MirInlineAsmInput,
-    MirInlineAsmOutput, MirSourceSpan,
+    native_operand_llvm_type, panic_flow, parse_asm_options, rebind_target_operand,
+    writeback_store, EmittedValue, LlvmBuilder, LlvmInstr, MirAsmInput, MirAsmOutput, MirExpr,
+    MirExprId, MirSourceSpan,
 };
 use std::collections::HashMap;
 
@@ -12,8 +12,8 @@ pub(in crate::codegen) struct Source<'a> {
     pub(in crate::codegen) expr_id: MirExprId,
     pub(in crate::codegen) source_span: Option<&'a MirSourceSpan>,
     pub(in crate::codegen) template: &'a str,
-    pub(in crate::codegen) outputs: &'a [MirInlineAsmOutput],
-    pub(in crate::codegen) inputs: &'a [MirInlineAsmInput],
+    pub(in crate::codegen) outputs: &'a [MirAsmOutput],
+    pub(in crate::codegen) inputs: &'a [MirAsmInput],
     pub(in crate::codegen) clobbers: &'a [String],
     pub(in crate::codegen) options: &'a [String],
 }
@@ -28,10 +28,23 @@ struct Output {
     ty: String,
     alignment: u64,
     constraint: String,
+    // How to extend a `+` register operand narrower than a register.
+    widened: Option<&'static str>,
     // `+` operands also feed their current value or storage back in as an input.
     read_write: bool,
     // Memory operands are written through a pointer instead of returned in a register.
     memory: bool,
+}
+
+impl Output {
+    /// The type that the assembly sees, which differs from the target's for widened operands.
+    fn register_type(&self) -> &str {
+        if self.widened.is_some() {
+            "i32"
+        } else {
+            &self.ty
+        }
+    }
 }
 
 struct Constraint {
@@ -75,7 +88,7 @@ pub(in crate::codegen) fn emit(
         .map(|span| format!("{}:{}", span.start, span.end))
         .unwrap_or_else(|| "unknown".to_string());
     instrs.push(LlvmInstr::Comment(format!(
-        "reml.native inline_asm expr#{expr_id} span={span}"
+        "reml.native asm expr#{expr_id} span={span}"
     )));
     let input_values = evaluate_inputs(inputs, expr_map, &mut instrs, ssa);
     let outputs = evaluate_outputs(outputs, expr_map, &mut instrs, ssa);
@@ -104,7 +117,11 @@ pub(in crate::codegen) fn emit(
             args.push(memory_argument(output, ssa));
         } else {
             constraints.push(index.to_string());
-            args.push((output.ty.clone(), current_value(output, &mut instrs, ssa)));
+            let mut value = current_value(output, &mut instrs, ssa);
+            if let Some(extension) = output.widened {
+                value = widen(extension, &output.ty, value, &mut instrs, ssa);
+            }
+            args.push((output.register_type().into(), value));
         }
     }
     constraints.extend(clobbers.iter().map(|clobber| format!("~{{{clobber}}}")));
@@ -112,15 +129,15 @@ pub(in crate::codegen) fn emit(
     let returned: Vec<&Output> = outputs.iter().filter(|output| !output.memory).collect();
     let ret_ty = match returned.as_slice() {
         [] => "void".to_string(),
-        [output] => output.ty.clone(),
+        [output] => output.register_type().to_string(),
         many => {
-            let types: Vec<&str> = many.iter().map(|output| output.ty.as_str()).collect();
+            let types: Vec<&str> = many.iter().map(|output| output.register_type()).collect();
             format!("{{{}}}", types.join(", "))
         }
     };
     let call_result = (!returned.is_empty()).then(|| ssa.new_tmp("asm"));
-    let (sideeffect, alignstack) = parse_inline_asm_options(options);
-    instrs.push(LlvmInstr::InlineAsm {
+    let (sideeffect, alignstack) = parse_asm_options(options);
+    instrs.push(LlvmInstr::Asm {
         result: call_result.clone(),
         ret_ty: ret_ty.clone(),
         template: template.to_owned(),
@@ -128,6 +145,7 @@ pub(in crate::codegen) fn emit(
         args,
         sideeffect,
         alignstack,
+        line_marks: ssa.asm_line_marks(expr_id),
     });
 
     if let Some(aggregate) = call_result {
@@ -144,25 +162,48 @@ pub(in crate::codegen) fn emit(
                 });
                 extracted
             };
+            let value = if output.widened.is_some() {
+                let narrow = ssa.new_tmp("asm_narrow");
+                instrs.push(LlvmInstr::Raw(format!(
+                    "{narrow} = trunc i32 {value} to {}",
+                    output.ty
+                )));
+                narrow
+            } else {
+                value
+            };
             write_back(output, value, &mut instrs, expr_map, ssa);
         }
     }
-    instrs.push(LlvmInstr::Comment(format!(
-        "inline_asm expr#{expr_id} -> unit"
-    )));
+    instrs.push(LlvmInstr::Comment(format!("asm expr#{expr_id} -> unit")));
     let mut result = emit_unit_value(ssa);
     result.instrs = instrs;
     result
 }
 
 fn evaluate_inputs(
-    inputs: &[MirInlineAsmInput],
+    inputs: &[MirAsmInput],
     expr_map: &HashMap<MirExprId, &MirExpr>,
     instrs: &mut Vec<LlvmInstr>,
     ssa: &mut LlvmBuilder,
 ) -> Vec<EmittedValue> {
     let mut input_values = Vec::new();
     for input in inputs {
+        let memory = input.constraint.starts_with('*');
+        // An element is passed where it is, so that the assembly can read its neighbors.
+        let element = memory
+            .then(|| fixed_array::assignment_place(input.expr, expr_map))
+            .flatten();
+        if let Some(element) = element {
+            let (address, ty) = fixed_array::element_pointer(element, expr_map, ssa);
+            instrs.extend(address.instrs);
+            input_values.push(EmittedValue {
+                ty: format!("{} elementtype({ty})", address.ty),
+                operand: address.operand,
+                instrs: Vec::new(),
+            });
+            continue;
+        }
         let mut value = emit_value_expr(input.expr, expr_map, ssa);
         instrs.extend(std::mem::take(&mut value.instrs));
         if let Some(operand_type) = input.operand_type.as_ref() {
@@ -172,14 +213,81 @@ fn evaluate_inputs(
             if is_pointer(operand_type) {
                 value.operand = machine_address(value.operand, instrs, ssa);
             }
+            if let Some(extension) = narrow_extension(operand_type).filter(|_| !memory) {
+                value.operand = widen(extension, &value.ty, value.operand, instrs, ssa);
+                value.ty = "i32".into();
+            }
+        }
+        if memory {
+            value = store_operand(value, instrs, ssa);
         }
         input_values.push(value);
     }
     input_values
 }
 
+/// Puts a value in memory for an operand that the assembly reads through an address.
+fn store_operand(
+    value: EmittedValue,
+    instrs: &mut Vec<LlvmInstr>,
+    ssa: &mut LlvmBuilder,
+) -> EmittedValue {
+    let slot = ssa.new_tmp("asm_operand");
+    instrs.extend([
+        LlvmInstr::EntryAlloca {
+            result: slot.clone(),
+            ty: value.ty.clone(),
+        },
+        LlvmInstr::Store {
+            ty: value.ty.clone(),
+            ptr: slot.clone(),
+            value: value.operand,
+        },
+    ]);
+    EmittedValue {
+        ty: format!("{} elementtype({})", ssa.pointer_type(), value.ty),
+        operand: slot,
+        instrs: Vec::new(),
+    }
+}
+
 fn is_pointer(operand_type: &reml_mir::NativeOperandType) -> bool {
     matches!(operand_type, reml_mir::NativeOperandType::Pointer { .. })
+}
+
+/// The instruction that extends an integer narrower than a register, if the type is one.
+///
+/// LLVM leaves the upper bits of such an operand undefined.
+fn narrow_extension(operand_type: &reml_mir::NativeOperandType) -> Option<&'static str> {
+    use reml_mir::{NativeIntegerSignedness, NativeOperandType};
+    match operand_type {
+        NativeOperandType::Integer {
+            bits: 8 | 16,
+            signedness,
+        } => Some(match signedness {
+            NativeIntegerSignedness::Signed => "sext",
+            NativeIntegerSignedness::Unsigned => "zext",
+        }),
+        _ => None,
+    }
+}
+
+fn widen(
+    extension: &str,
+    ty: &str,
+    value: String,
+    instrs: &mut Vec<LlvmInstr>,
+    ssa: &mut LlvmBuilder,
+) -> String {
+    // A literal has its full value at any width, and an immediate constraint needs it as is.
+    if !value.starts_with('%') {
+        return value;
+    }
+    let wide = ssa.new_tmp("asm_wide");
+    instrs.push(LlvmInstr::Raw(format!(
+        "{wide} = {extension} {ty} {value} to i32"
+    )));
+    wide
 }
 
 /// Raw pointers may be registry handles, which assembly cannot dereference.
@@ -209,7 +317,7 @@ fn machine_address(value: String, instrs: &mut Vec<LlvmInstr>, ssa: &mut LlvmBui
 }
 
 fn evaluate_outputs(
-    outputs: &[MirInlineAsmOutput],
+    outputs: &[MirAsmOutput],
     expr_map: &HashMap<MirExprId, &MirExpr>,
     instrs: &mut Vec<LlvmInstr>,
     ssa: &mut LlvmBuilder,
@@ -243,7 +351,7 @@ fn evaluate_outputs(
             .and_then(|operand| native_operand_alignment(operand, ssa.type_mapping.data_layout()))
             .unwrap_or_else(|| {
                 ssa.record_recovery_error(
-                    "native.inline_asm.alignment_unresolved",
+                    "native.asm.alignment_unresolved",
                     "target ABI alignment",
                     "unresolved",
                     "inline asm output alignment could not be resolved",
@@ -261,6 +369,11 @@ fn evaluate_outputs(
             constraint: constraint.rendered,
             read_write: constraint.read_write,
             memory: constraint.memory,
+            widened: output
+                .operand_type
+                .as_ref()
+                .filter(|_| constraint.read_write && !constraint.memory)
+                .and_then(narrow_extension),
         };
         // A `+` register operand that holds a pointer is read as an address too.
         if lowered_output.read_write
@@ -305,7 +418,7 @@ fn memory_argument(output: &Output, ssa: &mut LlvmBuilder) -> (String, String) {
 
 fn missing_storage(ssa: &mut LlvmBuilder) -> String {
     ssa.record_recovery_error(
-        "native.inline_asm.output_invalid",
+        "native.asm.output_invalid",
         "addressable output",
         "unresolved",
         "inline asm operand needs a local variable or array element",

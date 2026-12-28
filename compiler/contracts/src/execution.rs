@@ -1172,7 +1172,7 @@ pub const MIR_EXECUTION_SEMANTICS: &[MirSemanticDescriptor] = &[
         mir_engine: "unsupported",
     },
     MirSemanticDescriptor {
-        node: "expr.inline_asm",
+        node: "expr.asm",
         owner: "native.backend",
         first_phase: "A4",
         mir_engine: "unsupported",

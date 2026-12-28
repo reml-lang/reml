@@ -1239,22 +1239,9 @@ fn qualify_trait_item_references(
                 const_names,
             );
         }
-        ExprKind::InlineAsm(asm) => {
-            for output in &mut asm.outputs {
-                qualify_trait_item_references(
-                    &mut output.target,
-                    owner,
-                    method_names,
-                    const_names,
-                );
-            }
-            for input in &mut asm.inputs {
-                qualify_trait_item_references(
-                    &mut input.expr,
-                    owner,
-                    method_names,
-                    const_names,
-                );
+        ExprKind::Asm(asm) => {
+            for operand in &mut asm.operands {
+                qualify_trait_item_references(&mut operand.value, owner, method_names, const_names);
             }
         }
         ExprKind::LlvmIr(ir) => {

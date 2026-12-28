@@ -297,12 +297,12 @@ pub enum MirPilotExprKind {
     Unsafe {
         body: usize,
     },
-    InlineAsm {
+    Asm {
         template: String,
-        outputs: Vec<MirInlineAsmOutput>,
-        inputs: Vec<MirInlineAsmInput>,
+        outputs: Vec<MirAsmOutput>,
+        inputs: Vec<MirAsmInput>,
         clobbers: Vec<String>,
-        options: Vec<MirInlineAsmOption>,
+        options: Vec<MirAsmOption>,
     },
     LlvmIr {
         result_type: String,
@@ -648,12 +648,12 @@ pub enum MirWireExprKind {
     Unsafe {
         body: usize,
     },
-    InlineAsm {
+    Asm {
         template: String,
-        outputs: Vec<MirInlineAsmOutput>,
-        inputs: Vec<MirInlineAsmInput>,
+        outputs: Vec<MirAsmOutput>,
+        inputs: Vec<MirAsmInput>,
         clobbers: Vec<String>,
-        options: Vec<MirInlineAsmOption>,
+        options: Vec<MirAsmOption>,
     },
     LlvmIr {
         result_type: String,
@@ -1153,6 +1153,9 @@ pub struct MirDebugLocation {
     pub mir_id: Option<usize>,
     pub source: MirDebugRange,
     pub scope: MirDebugScope,
+    /// Source offsets where the lines of an `asm` template start.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub asm_lines: Vec<u32>,
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -1305,7 +1308,7 @@ pub struct MirExternParameter {
 
 /// inline asm output operand.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
-pub struct MirInlineAsmOutput {
+pub struct MirAsmOutput {
     pub constraint: String,
     pub target: usize,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1375,7 +1378,7 @@ pub enum NativeWritebackMode {
 
 /// inline asm input operand.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
-pub struct MirInlineAsmInput {
+pub struct MirAsmInput {
     pub constraint: String,
     pub expr: usize,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1384,7 +1387,7 @@ pub struct MirInlineAsmInput {
 
 /// Set of inline assembly options explicitly interpreted by the backend.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
-pub enum MirInlineAsmOption {
+pub enum MirAsmOption {
     #[serde(rename = "volatile")]
     Volatile,
     #[serde(rename = "sideeffect")]
@@ -2659,9 +2662,9 @@ mod tests {
         );
         let variants = vec![
             MirPilotExprKind::Unsafe { body: 0 },
-            MirPilotExprKind::InlineAsm {
+            MirPilotExprKind::Asm {
                 template: "nop".into(),
-                outputs: vec![MirInlineAsmOutput {
+                outputs: vec![MirAsmOutput {
                     constraint: "=r".into(),
                     target: 0,
                     operand_type: Some(NativeOperandType::Integer {
@@ -2670,7 +2673,7 @@ mod tests {
                     }),
                     writeback: Some(NativeWritebackMode::Scalar),
                 }],
-                inputs: vec![MirInlineAsmInput {
+                inputs: vec![MirAsmInput {
                     constraint: "r".into(),
                     expr: 0,
                     operand_type: Some(NativeOperandType::Integer {
@@ -2679,7 +2682,7 @@ mod tests {
                     }),
                 }],
                 clobbers: vec!["memory".into()],
-                options: vec![MirInlineAsmOption::Volatile],
+                options: vec![MirAsmOption::Volatile],
             },
             MirPilotExprKind::LlvmIr {
                 result_type: "i64".into(),
@@ -2700,7 +2703,7 @@ mod tests {
             serde_json::from_str::<Vec<MirPilotExprKind>>(&encoded).unwrap(),
             variants
         );
-        assert!(serde_json::from_str::<MirInlineAsmOption>("\"future\"").is_err());
+        assert!(serde_json::from_str::<MirAsmOption>("\"future\"").is_err());
     }
 
     #[test]
@@ -2787,6 +2790,7 @@ mod tests {
                 scope: MirDebugScope {
                     function: "main".into(),
                 },
+                asm_lines: vec![0],
             }],
         };
         let encoded = serde_json::to_string(&(plugin.clone(), debug.clone()))

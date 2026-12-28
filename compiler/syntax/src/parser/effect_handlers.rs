@@ -1,7 +1,7 @@
 //! Reports missing `with` keywords in handle expressions. Borrows the AST and writes to the caller's diagnostic vector.
 use super::ast::{
-    Decl, DeclKind, Expr, ExprKind, InlineAsmExpr, InterpolatedStringSegment, LlvmIrExpr, MatchArm,
-    Module, ModuleBody, Stmt, StmtKind,
+    Decl, DeclKind, Expr, ExprKind, InterpolatedStringSegment, LlvmIrExpr, MatchArm, Module,
+    ModuleBody, Stmt, StmtKind,
 };
 use crate::diagnostic::{DiagnosticDomain, DiagnosticNote, DiagnosticSeverity, FrontendDiagnostic};
 use crate::error::Recoverability;
@@ -55,7 +55,11 @@ fn record(expr: &Expr, diagnostics: &mut Vec<FrontendDiagnostic>) {
         ExprKind::Call { callee, args } => record_call(callee, args, diagnostics),
         ExprKind::PerformCall { call } => record(&call.argument, diagnostics),
         ExprKind::Resume { value } => record(value, diagnostics),
-        ExprKind::InlineAsm(asm) => record_asm(asm, diagnostics),
+        ExprKind::Asm(asm) => {
+            for operand in &asm.operands {
+                record(&operand.value, diagnostics);
+            }
+        }
         ExprKind::LlvmIr(ir) => record_llvm_inputs(ir, diagnostics),
         ExprKind::Lambda { body, .. }
         | ExprKind::Loop { body }
@@ -172,15 +176,6 @@ fn record_call(callee: &Expr, args: &[Expr], diagnostics: &mut Vec<FrontendDiagn
     record(callee, diagnostics);
     for arg in args {
         record(arg, diagnostics);
-    }
-}
-
-fn record_asm(asm: &InlineAsmExpr, diagnostics: &mut Vec<FrontendDiagnostic>) {
-    for output in &asm.outputs {
-        record(&output.target, diagnostics);
-    }
-    for input in &asm.inputs {
-        record(&input.expr, diagnostics);
     }
 }
 

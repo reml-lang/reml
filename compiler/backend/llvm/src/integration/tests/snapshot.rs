@@ -866,7 +866,7 @@ fn llvm_ir_record_literal_layout_is_sorted_by_field_name() -> Result<(), MirSnap
 fn native_embedding_audit_records_stable_identity_and_toolchain_context(
 ) -> Result<(), MirSnapshotError> {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/fixtures/mir/mir-inline-asm-aarch64-e2e.json");
+        .join("tests/fixtures/mir/mir-asm-aarch64-e2e.json");
     let target_machine = TargetMachineBuilder::for_triple(Triple::AppleDarwinArm64)
         .with_optimization_level(OptimizationLevel::O2)
         .build();
@@ -882,9 +882,9 @@ fn native_embedding_audit_records_stable_identity_and_toolchain_context(
         "compiler.version=",
         "native.llvm.required_major=19",
         "backend.opt_level=O2",
-        "native.inline_asm.used=true",
-        "native.inline_asm.expr_id=2",
-        "native.inline_asm.source_span=9:30",
+        "native.asm.used=true",
+        "native.asm.expr_id=2",
+        "native.asm.source_span=9:30",
         "asm.template_hash=",
         "asm.constraints=",
         "asm.options=",

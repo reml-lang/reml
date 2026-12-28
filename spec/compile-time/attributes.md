@@ -223,7 +223,7 @@ realm・Registryとの接続で残る差はF34、FFI呼出しの安全境界はF
 | 属性（安定性 / 反復） | 対象 | 引数schema |
 | --- | --- | --- |
 | `intrinsic`<br>Experimental / Single | Fn | positional 1 non-empty string |
-| `unstable`<br>Experimental / Repeatable | Fn | positional 1 enum(`inline_asm`,`llvm_ir`) |
+| `unstable`<br>Experimental / Repeatable | Fn | positional 1 enum(`asm`,`llvm_ir`) |
 | `dsl_export`<br>Stable / Single | Function, Const | named optional `name:non_empty_string`, `category:non_empty_string`, `version:non_empty_string`, `allows_effects:string[]`, `requires_capabilities:string[]`, `stage_bounds:record` |
 
 | 属性 | 評価段階 / 意味の担当 | 保持・利用する情報（carrier） |
@@ -591,7 +591,7 @@ discard契約は、使用を求める値を暗黙に捨てたことを**警告**
 
 式の形とnativeの利用条件は[ネイティブエスケープハッチ（Inline ASM / LLVM IR）](../boundaries/native-interop.md#c71-ネイティブエスケープハッチinline-asm--llvm-ir)も参照する。
 
-`@unstable("inline_asm")` / `@unstable("llvm_ir")` は、包含する関数またはimpl内の関数に付ける。実体を持たないtrait項目や、`unsafe`ブロック自体は付与対象外とする。
+`@unstable("asm")` / `@unstable("llvm_ir")` は、包含する関数またはimpl内の関数に付ける。実体を持たないtrait項目や、`unsafe`ブロック自体は付与対象外とする。
 
 異なるkindを指定しても必要なkindの代わりにはならず、同じkindの重複も拒否する。
 
@@ -601,17 +601,13 @@ discard契約は、使用を求める値を暗黙に捨てたことを**警告**
 
 ```reml
 @cfg(target_arch: "x86_64")
-@unstable("inline_asm")
-unsafe fn native_marker() -> () !{native} {
-  unsafe {
-    inline_asm("nop")
-  }
-}
+@unstable("asm")
+fn native_marker() -> () !{native, unsafe} = unsafe asm { "nop" }
 ```
 
-必要なgrantは、この例では `native.inline_asm` である。`unsafe fn` と本体の `unsafe` 区画、`!{native}` は別の役割を持つ。
+必要なgrantは、この例では `native.asm` である。本体の `unsafe` と `!{native, unsafe}` は別の役割を持つ。
 
-式のoutput/inputや型付きABIの条件は[ネイティブエスケープハッチ（Inline ASM / LLVM IR）](../boundaries/native-interop.md#c71-ネイティブエスケープハッチinline-asm--llvm-ir)と[`effect {native}` の意味と境界](../boundaries/native-interop.md#effect_native_semantics_boundary)に従う。
+オペランド、結果、型付きABIの条件は[ネイティブエスケープハッチ（Inline ASM / LLVM IR）](../boundaries/native-interop.md#c71-ネイティブエスケープハッチinline-asm--llvm-ir)と[`effect {native}` の意味と境界](../boundaries/native-interop.md#effect_native_semantics_boundary)に従う。
 
 条件付きコンパイルで除去された関数の本体は、そのターゲットでの検証対象外となる。
 

@@ -505,12 +505,9 @@ fn visit_expr(
             visit!(target);
             visit!(value);
         }
-        ExprKind::InlineAsm(asm) => {
-            for output in &asm.outputs {
-                visit!(&output.target);
-            }
-            for input in &asm.inputs {
-                visit!(&input.expr);
+        ExprKind::Asm(asm) => {
+            for operand in &asm.operands {
+                visit!(&operand.value);
             }
         }
         ExprKind::LlvmIr(ir) => {

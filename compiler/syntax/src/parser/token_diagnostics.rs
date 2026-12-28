@@ -315,6 +315,7 @@ fn is_reserved_keyword_literal(literal: &str) -> bool {
             | "return"
             | "defer"
             | "unsafe"
+            | "asm"
             | "perform"
             | "do"
             | "handle"

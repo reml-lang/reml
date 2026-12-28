@@ -28,23 +28,23 @@ impl TypecheckViolation {
         }
     }
 
-    /// Builds a diagnostic for an effect missing from an `inline_asm` expression.
-    pub(in crate::typeck::driver) fn inline_asm_missing_effect(
+    /// Builds a diagnostic for an effect missing from an `asm` expression.
+    pub(in crate::typeck::driver) fn asm_missing_effect(
         span: Span,
         function: Option<String>,
     ) -> Self {
         let label = function.unwrap_or_else(|| "unknown".to_string());
         let message = format!(
-            "`inline_asm` を含む関数 `{}` は `!{{native}}` を必ず指定する必要があります。",
+            "`asm` を含む関数 `{}` は `!{{native}}` を必ず指定する必要があります。",
             label
         );
         Self {
-            kind: TypecheckViolationKind::NativeInlineAsmMissingEffect,
-            code: "native.inline_asm.missing_effect",
+            kind: TypecheckViolationKind::NativeAsmMissingEffect,
+            code: "native.asm.missing_effect",
             message,
             span: Some(span),
             notes: vec![ViolationNote::plain(
-                "例: `fn read() !{native} = unsafe { inline_asm(...) }` のように効果注釈を追加してください。",
+                "例: `fn read() !{native} = unsafe asm { \"...\" }` のように効果注釈を追加してください。",
             )],
             capability: None,
             function: Some(label),
@@ -88,16 +88,12 @@ impl TypecheckViolation {
         }
     }
 
-    /// Builds a diagnostic for a missing cfg predicate on `inline_asm`.
-    pub(in crate::typeck::driver) fn inline_asm_missing_cfg(
-        span: Span,
-        function: Option<String>,
-    ) -> Self {
-        let message =
-            "`inline_asm` は `@cfg(target_...)` によるターゲット限定が必須です。".to_string();
+    /// Builds a diagnostic for a missing cfg predicate on `asm`.
+    pub(in crate::typeck::driver) fn asm_missing_cfg(span: Span, function: Option<String>) -> Self {
+        let message = "`asm` は `@cfg(target_...)` によるターゲット限定が必須です。".to_string();
         Self {
-            kind: TypecheckViolationKind::NativeInlineAsmMissingCfg,
-            code: "native.inline_asm.missing_cfg",
+            kind: TypecheckViolationKind::NativeAsmMissingCfg,
+            code: "native.asm.missing_cfg",
             message,
             span: Some(span),
             notes: vec![ViolationNote::plain(
@@ -142,16 +138,15 @@ impl TypecheckViolation {
         }
     }
 
-    /// Builds a diagnostic for a missing unstable attribute on `inline_asm`.
-    pub(in crate::typeck::driver) fn inline_asm_unstable_annotation_missing(
+    /// Builds a diagnostic for a missing unstable attribute on `asm`.
+    pub(in crate::typeck::driver) fn asm_unstable_annotation_missing(
         span: Span,
         function: Option<String>,
     ) -> Self {
-        let message = "`inline_asm` は `@unstable(\"inline_asm\")` による明示 opt-in が必須です。"
-            .to_string();
+        let message = "`asm` は `@unstable(\"asm\")` による明示 opt-in が必須です。".to_string();
         Self {
-            kind: TypecheckViolationKind::NativeInlineAsmUnstableAnnotationMissing,
-            code: "native.inline_asm.unstable_annotation_missing",
+            kind: TypecheckViolationKind::NativeAsmUnstableAnnotationMissing,
+            code: "native.asm.unstable_annotation_missing",
             message,
             span: Some(span),
             notes: vec![ViolationNote::plain(
@@ -208,7 +203,7 @@ impl TypecheckViolation {
             message: format!("native escape hatch の `@unstable` 属性が不正です: {detail}"),
             span: Some(span),
             notes: vec![ViolationNote::plain(
-                "許可される値は `inline_asm` と `llvm_ir` で、同じ値は1回だけ指定できます。",
+                "許可される値は `asm` と `llvm_ir` で、同じ値は1回だけ指定できます。",
             )],
             capability: None,
             function,
@@ -299,11 +294,16 @@ impl TypecheckViolation {
         }
     }
 
-    pub(in crate::typeck::driver) fn native_unsafe_required(span: Span, construct: &str) -> Self {
+    /// Builds a diagnostic for an `asm` expression that does not fit its operands or target.
+    pub(in crate::typeck::driver) fn asm_invalid(
+        span: Span,
+        code: &'static str,
+        message: String,
+    ) -> Self {
         Self {
-            kind: TypecheckViolationKind::NativeUnsafeRequired,
-            code: "native.unsafe_required",
-            message: format!("`{construct}` を `unsafe` 式または `unsafe {{ ... }}` で囲んでください。"),
+            kind: TypecheckViolationKind::NativeAsmInvalid,
+            code,
+            message,
             span: Some(span),
             notes: Vec::new(),
             capability: None,
@@ -318,52 +318,15 @@ impl TypecheckViolation {
         }
     }
 
-    /// Builds a diagnostic for an invalid `inline_asm` type.
-    pub(in crate::typeck::driver) fn inline_asm_invalid_type(
-        span: Span,
-        ty_label: String,
-        function: Option<String>,
-    ) -> Self {
-        let message = format!(
-            "`inline_asm` の型 `{}` は ABI 安全/Copy 制約に違反しています。",
-            ty_label
-        );
+    pub(in crate::typeck::driver) fn native_unsafe_required(span: Span, construct: &str) -> Self {
         Self {
-            kind: TypecheckViolationKind::NativeInlineAsmInvalidType,
-            code: "native.inline_asm.invalid_type",
-            message,
+            kind: TypecheckViolationKind::NativeUnsafeRequired,
+            code: "native.unsafe_required",
+            message: format!("`{construct}` を `unsafe` 式または `unsafe {{ ... }}` で囲んでください。"),
             span: Some(span),
-            notes: vec![ViolationNote::plain(
-                "Int/UInt/Float/Bool/Char/Unit と Ptr/&T、それらのみで構成される Tuple のみ許可されます。",
-            )],
+            notes: Vec::new(),
             capability: None,
-            function,
-            expected: None,
-            recover: None,
-            iterator_stage: None,
-            capability_mismatch: None,
-            pattern_missing_variants: None,
-            pattern_missing_ranges: None,
-            pattern_range: None,
-        }
-    }
-
-    /// Builds a diagnostic when an `inline_asm` output is not a writable place expression.
-    pub(in crate::typeck::driver) fn inline_asm_output_invalid(
-        span: Span,
-        function: Option<String>,
-    ) -> Self {
-        Self {
-            kind: TypecheckViolationKind::NativeInlineAsmOutputInvalid,
-            code: "native.inline_asm.output_invalid",
-            message: "`inline_asm` outputには書き込み可能な変数か配列要素が必要です。"
-                .to_string(),
-            span: Some(span),
-            notes: vec![ViolationNote::plain(
-                "`var` の変数か、代入で書き込める配列・sliceの要素を指定してください。タプル要素とrecordのfieldは書き込めません。",
-            )],
-            capability: None,
-            function,
+            function: None,
             expected: None,
             recover: None,
             iterator_stage: None,

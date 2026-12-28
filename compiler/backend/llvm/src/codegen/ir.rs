@@ -401,7 +401,7 @@ pub enum LlvmInstr {
         args: Vec<(String, String)>,
     },
     /// Inline assembly call.
-    InlineAsm {
+    Asm {
         result: Option<String>,
         ret_ty: String,
         template: String,
@@ -409,6 +409,8 @@ pub enum LlvmInstr {
         args: Vec<(String, String)>,
         sideeffect: bool,
         alignstack: bool,
+        /// Marks that lead the assembler's errors back to the source, one for each line.
+        line_marks: Vec<u64>,
     },
     /// `extractvalue`.
     ExtractValue {
@@ -520,7 +522,7 @@ impl LlvmInstr {
                     format!("call {ret_ty} {callee}({args_rendered})")
                 }
             }
-            LlvmInstr::InlineAsm {
+            LlvmInstr::Asm {
                 result,
                 ret_ty,
                 template,
@@ -528,6 +530,7 @@ impl LlvmInstr {
                 args,
                 sideeffect,
                 alignstack,
+                line_marks,
             } => {
                 let args_rendered = args
                     .iter()
@@ -548,13 +551,22 @@ impl LlvmInstr {
                 };
                 let template = escape_llvm_string(template);
                 let constraints = escape_llvm_string(constraints);
+                let marks = if line_marks.is_empty() {
+                    String::new()
+                } else {
+                    let marks: Vec<_> = line_marks
+                        .iter()
+                        .map(|mark| format!("i64 {mark}"))
+                        .collect();
+                    format!(", !srcloc !{{{}}}", marks.join(", "))
+                };
                 if let Some(var) = result {
                     format!(
-                        "{var} = call {ret_ty} asm{flags} \"{template}\", \"{constraints}\"({args_rendered})"
+                        "{var} = call {ret_ty} asm{flags} \"{template}\", \"{constraints}\"({args_rendered}){marks}"
                     )
                 } else {
                     format!(
-                        "call {ret_ty} asm{flags} \"{template}\", \"{constraints}\"({args_rendered})"
+                        "call {ret_ty} asm{flags} \"{template}\", \"{constraints}\"({args_rendered}){marks}"
                     )
                 }
             }
@@ -693,7 +705,7 @@ impl LlvmTerminator {
 
 /// Information used to log inline assembly.
 #[derive(Clone, Debug)]
-pub struct InlineAsmUse {
+pub struct AsmUse {
     /// Function name.
     pub function: String,
     /// Stable MIR expression ID.
@@ -773,7 +785,7 @@ pub struct ModuleIr {
     /// Unstable API usage.
     pub unstable_uses: Vec<UnstableUse>,
     /// Inline assembly usage.
-    pub inline_asm_uses: Vec<InlineAsmUse>,
+    pub asm_uses: Vec<AsmUse>,
     /// Raw LLVM IR usage.
     pub llvm_ir_uses: Vec<LlvmIrUse>,
     /// Windows toolchain configuration.

@@ -13,6 +13,8 @@ use std::ops::Range;
 
 /// Defines the public parser API and result types.
 pub mod api;
+/// Reads the references in `asm` templates.
+pub mod asm_template;
 /// Defines the abstract syntax tree.
 pub mod ast;
 /// Tracks reader-only compatibility syntax and emits profile-specific diagnostics.
@@ -45,6 +47,7 @@ use effect_operations::collect_effect_operation_diagnostics;
 mod effect_handlers;
 use effect_handlers::collect_effect_handler_diagnostics;
 mod effect_declarations;
+mod expr_asm;
 mod expr_assignment;
 mod expr_blocks;
 mod expr_cast;
@@ -52,7 +55,6 @@ mod expr_collections;
 mod expr_effect_blocks;
 mod expr_handlers;
 mod expr_if;
-mod expr_inline_asm;
 mod expr_jumps;
 mod expr_lambdas;
 mod expr_llvm_ir;
@@ -187,11 +189,11 @@ use crate::streaming::{
 use crate::token::{Token, TokenKind};
 use crate::unicode::UnicodeDetail;
 use ast::{
-    ActivePatternDecl, Attribute, Decl, DeclKind, EffectAnnotation, EffectDecl, EnumDecl,
-    EnumVariant, Expr, ExprKind, ExternItem, FixityKind, Function, FunctionSignature, HandleExpr,
-    HandlerDecl, HandlerEntry, Ident, ImplDecl, ImplItem, InlineAsmExpr, InlineAsmInput,
-    InlineAsmOutput, IntBase, Literal, LiteralKind, LlvmIrExpr, MatchArm, Module, ModuleBody,
-    ModuleDecl, ModuleHeader, ModulePath, OperationDecl, Param, Pattern, PatternKind,
+    ActivePatternDecl, AsmExpr, AsmOperand, AsmOperandMode, AsmRegister, AsmTemplate, Attribute,
+    Decl, DeclKind, EffectAnnotation, EffectDecl, EnumDecl, EnumVariant, Expr, ExprKind,
+    ExternItem, FixityKind, Function, FunctionSignature, HandleExpr, HandlerDecl, HandlerEntry,
+    Ident, ImplDecl, ImplItem, IntBase, Literal, LiteralKind, LlvmIrExpr, MatchArm, Module,
+    ModuleBody, ModuleDecl, ModuleHeader, ModulePath, OperationDecl, Param, Pattern, PatternKind,
     PatternRecordField, QualifiedName, RecordField, RelativeHead, SlicePatternItem, Stmt, StmtKind,
     StringKind, StructDecl, TestDecl, TraitDecl, TraitItem, TraitRef, TypeAnnot, TypeArrayLength,
     TypeDecl, TypeDeclBody, TypeDeclVariant, TypeDeclVariantPayload, TypeKind, TypeLiteral,
@@ -971,8 +973,8 @@ fn module_parser<'src>(
 
         let string_literal_value = expr_primitives::build_string_value(source);
 
-        let inline_asm_expr =
-            expr_inline_asm::build_inline_asm(lower_ident, string_literal_value, &expr);
+        let asm_expr = expr_asm::build_asm(source, lower_ident, &type_parser_for_expr, &expr);
+        let retired_asm_expr = expr_asm::build_retired_asm(lower_ident);
 
         let llvm_ir_expr = expr_llvm_ir::build_llvm_ir(
             lower_ident,
@@ -1055,7 +1057,8 @@ fn module_parser<'src>(
 
         let special_atoms = choice((
             arrow_lambda_expr,
-            inline_asm_expr,
+            asm_expr,
+            retired_asm_expr,
             llvm_ir_expr,
             test_parser_expr,
             type_owner_selection,

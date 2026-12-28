@@ -118,15 +118,15 @@ deferはLIFOの出力、入れ子、return/Result伝播/panicでcleanup出力が
 | 例 | 役割 | 確認した範囲 |
 | --- | --- | --- |
 | [unsafe_boundary.reml](../../../../../compiler/frontend/tests/regression/documents/1-1-syntax/unsafe_boundary.reml) | unsafeの配置を示す元の関数例 | safe fnのままではmissing_effect。F27/F30の未修正差 |
-| [native_inline_asm.reml](../../../../compatibility/documents/1-1-syntax/native_inline_asm.reml) | x86_64のrdtsc、UInt32のoutput2個、必要な宣言属性 | host aarch64ではcfg除去。本体の型/命令/backendの成功ではない |
+| [native_asm.reml](../../../../compatibility/documents/1-1-syntax/native_asm.reml) | x86_64のrdtsc、UInt32の結果2個、必要な宣言属性 | host aarch64ではcfg除去。本体の型/命令/backendの成功ではない |
 | [native_llvm_ir.reml](../../../../compatibility/documents/1-1-syntax/native_llvm_ir.reml) | aarch64のInt32加算templateと仮引数 | Experimental grant付きで静的検査0・MIR生成。native未実行 |
-| [native_inline_asm_macos.reml](native_inline_asm_macos.reml) | macOS arm64の汎用レジスタ間のInt64加算 | LLVM AOTで最適化0・2とも終了42。`--capability native.inline_asm` が必要 |
+| [native_asm_macos.reml](native_asm_macos.reml) | macOS arm64の汎用レジスタ間のInt64加算 | LLVM AOTで最適化0・2とも終了42。`--capability native.asm` が必要 |
 | [native_llvm_ir_macos.reml](native_llvm_ir_macos.reml) | macOS arm64の `add nsw i32` によるInt32加算 | LLVM AOTで最適化0・2とも終了42。`--capability native.llvm_ir` が必要 |
 | [propagate_config.reml](../../../../compatibility/documents/1-1-syntax/propagate_config.reml) | ?の成功値をOkへ戻すread_configへ提供定義とmainを追加 | 成功42、読込失敗1、解析失敗2。補助MIRのstdout/stderr空 |
 
 最初の3件は本文ブロックと完全一致する。propagate_configは本文のread_configを保持し、入力・解析を模した定義を補う。旧末尾の`parse_config(text)?`はConfigを返して型不一致となり、新しい`Ok(...)`との対照を保存した（F53）。
 
-nativeの静的検査は`--effect-stage experimental`と、対応する`--runtime-capabilities native.inline_asm@experimental`または`native.llvm_ir@experimental`で実施した。除去されたx86例、activeなLLVM例、別のaarch64 asm対照を区別する。後者は元のx86命令・registerを検証する対照ではない。UInt32初期値literalのWarningは明示castの対照とともにF55へ残した。
+nativeの静的検査は`--effect-stage experimental`と、対応する`--runtime-capabilities native.asm@experimental`または`native.llvm_ir@experimental`で実施した。除去されたx86例、activeなLLVM例、別のaarch64 asm対照を区別する。後者は元のx86命令・registerを検証する対照ではない。UInt32初期値literalのWarningは明示castの対照とともにF55へ残した。
 
 ?のoperand/container/error型/境界の不正入力は専用診断で拒否され、MIR未生成だった。OptionのTとUが異なる形、戻り値推論、内側lambda、成功後の続行と失敗時cleanupも比較した。複数Err payloadアームと部分Someによるcoverageの差はF54として元入力を保持し、単一Errアームの対照の成功で隠していない。
 

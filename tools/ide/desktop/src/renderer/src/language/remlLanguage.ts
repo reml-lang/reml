@@ -17,7 +17,7 @@ const declarationKeywords = [
   "trait",
 ];
 
-const controlKeywords = ["if", "else", "match", "return"];
+const controlKeywords = ["if", "else", "match", "return", "unsafe", "asm"];
 const primitiveTypes = ["Bool", "Int", "Float", "String", "Unit", "Never"];
 const builtinConstants = ["true", "false"];
 
@@ -37,6 +37,7 @@ export function ensureRemlLanguage(monaco: typeof Monaco) {
     tokenizer: {
       root: [
         [/\/\/.*$/, "comment"],
+        [/"""/, { token: "string.quote", bracket: "@open", next: "@multilineString" }],
         [/"([^"\\]|\\.)*$/, "string.invalid"],
         [/"/, { token: "string.quote", bracket: "@open", next: "@string" }],
         [/\b\d+(\.\d+)?\b/, "number"],
@@ -46,7 +47,7 @@ export function ensureRemlLanguage(monaco: typeof Monaco) {
         [/::|->|=>|:=|==|!=|<=|>=|&&|\|\|/, "operator"],
         [/[=:+\-*/%!?|&]/, "operator"],
         [/[A-Z][\w-]*/, { cases: { "@primitiveTypes": "type.builtin", "@default": "type.identifier" } }],
-        [/[a-z_][\w-]*(?=\s*\()/, "function"],
+        [/[a-z_][\w-]*(?=\s*\()/, { cases: { "@controlKeywords": "keyword.control", "@default": "function" } }],
         [
           /[a-zA-Z_][\w-]*/,
           {
@@ -58,6 +59,11 @@ export function ensureRemlLanguage(monaco: typeof Monaco) {
             },
           },
         ],
+      ],
+      multilineString: [
+        [/[^"]+/, "string"],
+        [/"""/, { token: "string.quote", bracket: "@close", next: "@pop" }],
+        [/"/, "string"],
       ],
       string: [
         [/[^\\"]+/, "string"],

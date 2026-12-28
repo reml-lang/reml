@@ -530,7 +530,7 @@ flowchart TD
 `canonical_effect_taxonomy`は`async`や`io.async`を`runtime.async`へ寄せるaliasを持ちます。descriptor解決でもasync prefixはruntime.async IDに到達します。そのdescriptorのstageはstableで、主要scopeは`runtime.async`、補助scopeは`runtime`です。表記の正規化は、元のeffect名をtyped callから消す処理とは別です。taxonomyはpolicy照合用の正準語彙です。
 
 <!-- walkthrough -->
-### Walkthrough 24: `native.inline_asm`は単なるunsafeではない
+### Walkthrough 24: `native.asm`は単なるunsafeではない
 
 native inline assemblyはspecial IDとして解決され、experimental stageを持ちます。effect scopeもnative contract定数に基づく複数の要求へつながります。functionが`unsafe` annotationを持つだけでは、experimental stageとruntime capability提供が自動的に満たされるわけではありません。静的なunsafe annotation、syntax/target gate、capability/stageを別々に通す必要があります。
 
@@ -976,7 +976,7 @@ debugでは最終diagnostic文字列から逆に推測しすぎません。trait
 
 このファイルは一見すると巨大なmatch表です。しかし読み方は、入力正規化、分類、descriptor構築、集合化、runtime表現の五段に分けられます。最初に`CapabilityPattern`とspecial ID一覧を見ます。patternはprefixと最終IDの対応、specialは完全一致が必要な語彙です。次に`CapabilityDescriptor::resolve`の判定順を紙へ書きます。空、colon除去、lowercase、console segmentのspecial branch、`::`から`.`、special exact、prefix、user-defined fallbackという順序が、表の内容以上に意味を持ちます。
 
-次に`with_id`へ進み、stage assignmentとeffect scope assignmentを別々に記録します。同じmatch式または近接するhelperにあっても、stageは許容rank、scopeは関連契約です。IDを一つ選び、`resolve`から`with_id`へ入り、primary/auxiliary scopeまで実値を追います。`io`、`runtime.async`、`ffi`、`audit`、`native.inline_asm`の五件を比較すると、group ID、stable ID、experimental ID、補助scopeの違いが見えます。
+次に`with_id`へ進み、stage assignmentとeffect scope assignmentを別々に記録します。同じmatch式または近接するhelperにあっても、stageは許容rank、scopeは関連契約です。IDを一つ選び、`resolve`から`with_id`へ入り、primary/auxiliary scopeまで実値を追います。`io`、`runtime.async`、`ffi`、`audit`、`native.asm`の五件を比較すると、group ID、stable ID、experimental ID、補助scopeの違いが見えます。
 
 `canonical_effect_taxonomy`はdescriptor resolverと似ているため、同じ関数だと思い込みやすいです。二つの入力集合を作り、両APIの結果を比較します。alias正規化結果とcapability descriptor IDが一致するcase、一致の前にspecial handlingが入るcase、user-definedへ落ちるcaseを分けます。重複配列は`canonical_effect_taxonomies`へ渡し、BTreeSetによるsort/dedupを確認します。
 

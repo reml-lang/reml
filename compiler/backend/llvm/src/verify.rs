@@ -461,9 +461,7 @@ impl Verifier {
             }
             if !unstable.annotation_present {
                 let code = match &unstable.kind {
-                    crate::unstable::UnstableKind::InlineAsm => {
-                        "native.inline_asm.unstable_annotation_missing"
-                    }
+                    crate::unstable::UnstableKind::Asm => "native.asm.unstable_annotation_missing",
                     crate::unstable::UnstableKind::LlvmIr => {
                         "native.llvm_ir.unstable_annotation_missing"
                     }
@@ -496,121 +494,110 @@ impl Verifier {
                 );
             }
         }
-        for inline_asm in &module.inline_asm_uses {
+        for asm in &module.asm_uses {
             let diagnostic_start = diagnostics.len();
-            audit.record_value("native.inline_asm.used", &Value::Bool(true));
-            audit.record("native.inline_asm.expr_id", inline_asm.expr_id.to_string());
-            if let Some((start, end)) = inline_asm.source_span {
-                audit.record("native.inline_asm.source_span", format!("{start}:{end}"));
+            audit.record_value("native.asm.used", &Value::Bool(true));
+            audit.record("native.asm.expr_id", asm.expr_id.to_string());
+            if let Some((start, end)) = asm.source_span {
+                audit.record("native.asm.source_span", format!("{start}:{end}"));
             }
-            audit.record("asm.template_hash", inline_asm.template_hash.clone());
+            audit.record("asm.template_hash", asm.template_hash.clone());
             audit.record(
                 "asm.output_alignments",
-                serde_json::to_string(&inline_asm.output_alignments)
-                    .unwrap_or_else(|_| format!("{:?}", inline_asm.output_alignments)),
+                serde_json::to_string(&asm.output_alignments)
+                    .unwrap_or_else(|_| format!("{:?}", asm.output_alignments)),
             );
-            let constraint_values = Value::Array(
-                inline_asm
-                    .constraints
-                    .iter()
-                    .cloned()
-                    .map(Value::String)
-                    .collect(),
-            );
+            let constraint_values =
+                Value::Array(asm.constraints.iter().cloned().map(Value::String).collect());
             audit.record_value("asm.constraints", &constraint_values);
             audit.record_value(
                 "asm.options",
-                &Value::Array(
-                    inline_asm
-                        .options
-                        .iter()
-                        .cloned()
-                        .map(Value::String)
-                        .collect(),
-                ),
+                &Value::Array(asm.options.iter().cloned().map(Value::String).collect()),
             );
-            if !inline_asm.typed_contract_present {
+            if !asm.typed_contract_present {
                 diagnostics.push(
                     Diagnostic::new(
                         "Native",
-                        "native.inline_asm.typed_contract_missing",
+                        "native.asm.typed_contract_missing",
                         "Inline ASMにfrontend確定済みのABI型契約がありません。",
                     )
-                    .with_extension("asm.template_hash", inline_asm.template_hash.clone()),
+                    .with_extension("asm.template_hash", asm.template_hash.clone()),
                 );
             }
-            if !inline_asm.writeback_mismatches.is_empty() {
+            if !asm.writeback_mismatches.is_empty() {
                 diagnostics.push(
                     Diagnostic::new(
                         "Native",
-                        "native.inline_asm.writeback_mismatch",
+                        "native.asm.writeback_mismatch",
                         "Inline ASM outputのABI型とwriteback方式が一致しません。",
                     )
-                    .with_extension("asm.template_hash", inline_asm.template_hash.clone())
+                    .with_extension("asm.template_hash", asm.template_hash.clone())
                     .with_extension(
                         "asm.writeback_mismatches",
-                        serde_json::to_string(&inline_asm.writeback_mismatches)
-                            .unwrap_or_else(|_| format!("{:?}", inline_asm.writeback_mismatches)),
+                        serde_json::to_string(&asm.writeback_mismatches)
+                            .unwrap_or_else(|_| format!("{:?}", asm.writeback_mismatches)),
                     ),
                 );
             }
-            if !inline_asm.alignment_resolved {
+            if !asm.alignment_resolved {
                 diagnostics.push(
                     Diagnostic::new(
                         "Native",
-                        "native.inline_asm.alignment_unresolved",
+                        "native.asm.alignment_unresolved",
                         "Inline ASM outputのalignmentをtarget data layoutから解決できません。",
                     )
-                    .with_extension("asm.template_hash", inline_asm.template_hash.clone())
+                    .with_extension("asm.template_hash", asm.template_hash.clone())
                     .with_extension("target.triple", module.target.triple.as_str()),
                 );
             }
-            if inline_asm.constraints.iter().any(|constraint| {
-                !is_inline_asm_constraint_valid(constraint, &module.target.triple)
-            }) {
+            if asm
+                .constraints
+                .iter()
+                .any(|constraint| !is_asm_constraint_valid(constraint, &module.target.triple))
+            {
                 diagnostics.push(
                     Diagnostic::new(
                         "Native",
-                        "native.inline_asm.invalid_constraint",
+                        "native.asm.invalid_constraint",
                         "Inline ASM の制約文字列が無効です。",
                     )
-                    .with_extension("asm.template_hash", inline_asm.template_hash.clone())
+                    .with_extension("asm.template_hash", asm.template_hash.clone())
                     .with_extension("target.triple", module.target.triple.as_str())
                     .with_extension(
                         "asm.constraints",
-                        serde_json::to_string(&inline_asm.constraints)
-                            .unwrap_or_else(|_| format!("{:?}", inline_asm.constraints)),
+                        serde_json::to_string(&asm.constraints)
+                            .unwrap_or_else(|_| format!("{:?}", asm.constraints)),
                     ),
                 );
             }
-            if let Some(register) = inline_asm_reserved_register(
-                &inline_asm.operand_constraints,
-                &inline_asm.clobbers,
+            if let Some(register) = asm_reserved_register(
+                &asm.operand_constraints,
+                &asm.clobbers,
                 &module.target.triple,
             ) {
                 diagnostics.push(
                     Diagnostic::new(
                         "Native",
-                        "native.inline_asm.reserved_register",
+                        "native.asm.reserved_register",
                         "Inline ASMで予約レジスタをoperandまたはclobberに指定できません。",
                     )
-                    .with_extension("asm.template_hash", inline_asm.template_hash.clone())
+                    .with_extension("asm.template_hash", asm.template_hash.clone())
                     .with_extension("asm.register", register)
                     .with_extension("target.triple", module.target.triple.as_str()),
                 );
             }
-            if let Some(register) = inline_asm_register_conflict(
-                &inline_asm.operand_constraints,
-                &inline_asm.clobbers,
+            if let Some(register) = asm_register_conflict(
+                &asm.operand_constraints,
+                &asm.clobbers,
                 &module.target.triple,
             ) {
                 diagnostics.push(
                     Diagnostic::new(
                         "Native",
-                        "native.inline_asm.register_conflict",
+                        "native.asm.register_conflict",
                         "Inline ASMのexplicit registerが別operandまたはclobberと競合しています。",
                     )
-                    .with_extension("asm.template_hash", inline_asm.template_hash.clone())
+                    .with_extension("asm.template_hash", asm.template_hash.clone())
                     .with_extension("asm.register", register)
                     .with_extension("target.triple", module.target.triple.as_str()),
                 );
@@ -618,10 +605,10 @@ impl Verifier {
             for diagnostic in &mut diagnostics[diagnostic_start..] {
                 diagnostic
                     .extensions
-                    .insert("mir.function".into(), inline_asm.function.clone());
+                    .insert("mir.function".into(), asm.function.clone());
                 diagnostic
                     .extensions
-                    .insert("mir.expr_id".into(), inline_asm.expr_id.to_string());
+                    .insert("mir.expr_id".into(), asm.expr_id.to_string());
             }
         }
         for llvm_ir in &module.llvm_ir_uses {
@@ -767,7 +754,7 @@ fn is_reml_constructor_declaration(symbol: &str) -> bool {
 }
 
 /// Checks whether an inline assembly constraint string is suitable for verification.
-fn is_inline_asm_constraint_valid(constraint: &str, triple: &Triple) -> bool {
+fn is_asm_constraint_valid(constraint: &str, triple: &Triple) -> bool {
     if matches!(triple, Triple::Wasm32UnknownUnknown | Triple::Wasm32WasiP2) {
         return false;
     }
@@ -837,7 +824,7 @@ fn is_inline_asm_constraint_valid(constraint: &str, triple: &Triple) -> bool {
     }
 }
 
-fn inline_asm_reserved_register(
+fn asm_reserved_register(
     constraints: &[String],
     clobbers: &[String],
     triple: &Triple,
@@ -850,22 +837,32 @@ fn inline_asm_reserved_register(
         .map(str::to_string)
 }
 
-fn inline_asm_register_conflict(
+fn asm_register_conflict(
     constraints: &[String],
     clobbers: &[String],
     triple: &Triple,
 ) -> Option<String> {
-    let mut seen = HashSet::new();
-    for register in constraints
+    // An input and an output may name the same register: the first gives it a value and the
+    // second reads what the assembly leaves there. A `+` output is both.
+    let mut read = HashSet::new();
+    let mut written = HashSet::new();
+    let operands = constraints.iter().filter_map(|constraint| {
+        let register = explicit_constraint_register(constraint)?;
+        let constraint = constraint.trim();
+        let output = constraint.starts_with(['=', '+']);
+        Some((register, !constraint.starts_with('='), output))
+    });
+    let clobbers = clobbers
         .iter()
-        .filter_map(|constraint| explicit_constraint_register(constraint))
-        .chain(clobbers.iter().map(String::as_str))
-    {
+        .map(|register| (register.as_str(), true, true));
+    for (register, reads, writes) in operands.chain(clobbers) {
         if matches!(register, "memory" | "cc" | "dirflag" | "fpsr" | "flags") {
             continue;
         }
         let canonical = canonical_register(register, triple);
-        if !seen.insert(canonical.clone()) {
+        let repeated = (reads && !read.insert(canonical.clone()))
+            | (writes && !written.insert(canonical.clone()));
+        if repeated {
             return Some(canonical);
         }
     }
@@ -957,7 +954,7 @@ fn is_void_llvm_ir_result(result_type: &str) -> bool {
 
 fn wasm_unstable_diagnostic_code(kind: &crate::unstable::UnstableKind) -> &'static str {
     match kind {
-        crate::unstable::UnstableKind::InlineAsm => "target.wasm.inline_asm_unsupported",
+        crate::unstable::UnstableKind::Asm => "target.wasm.asm_unsupported",
         crate::unstable::UnstableKind::LlvmIr => "target.wasm.llvm_ir_unsupported",
     }
 }
@@ -967,28 +964,18 @@ mod native_constraint_tests {
     use super::*;
 
     #[test]
-    fn inline_asm_constraints_are_target_aware() {
-        assert!(is_inline_asm_constraint_valid("a", &Triple::LinuxGNU));
-        assert!(!is_inline_asm_constraint_valid(
-            "a",
-            &Triple::AppleDarwinArm64
-        ));
-        assert!(is_inline_asm_constraint_valid(
-            "{x0}",
-            &Triple::AppleDarwinArm64
-        ));
-        assert!(!is_inline_asm_constraint_valid("{x0}", &Triple::LinuxGNU));
-        assert!(is_inline_asm_constraint_valid(
-            "~{memory}",
-            &Triple::LinuxGNU
-        ));
+    fn asm_constraints_are_target_aware() {
+        assert!(is_asm_constraint_valid("a", &Triple::LinuxGNU));
+        assert!(!is_asm_constraint_valid("a", &Triple::AppleDarwinArm64));
+        assert!(is_asm_constraint_valid("{x0}", &Triple::AppleDarwinArm64));
+        assert!(!is_asm_constraint_valid("{x0}", &Triple::LinuxGNU));
+        assert!(is_asm_constraint_valid("~{memory}", &Triple::LinuxGNU));
         assert_eq!(
-            inline_asm_register_conflict(&["{ax}".into()], &["rax".into()], &Triple::LinuxGNU)
-                .as_deref(),
+            asm_register_conflict(&["{ax}".into()], &["rax".into()], &Triple::LinuxGNU).as_deref(),
             Some("rax")
         );
         assert_eq!(
-            inline_asm_register_conflict(
+            asm_register_conflict(
                 &["{w0}".into(), "{x0}".into()],
                 &[],
                 &Triple::AppleDarwinArm64
@@ -996,8 +983,22 @@ mod native_constraint_tests {
             .as_deref(),
             Some("x0")
         );
+        for (operands, conflict) in [
+            (["={x0}", "{x0}"], None),
+            (["=&{x0}", "{w1}"], None),
+            (["={x0}", "={w0}"], Some("x0")),
+            (["{x0}", "{x0}"], Some("x0")),
+            (["+{x0}", "{x0}"], Some("x0")),
+        ] {
+            assert_eq!(
+                asm_register_conflict(&operands.map(String::from), &[], &Triple::AppleDarwinArm64)
+                    .as_deref(),
+                conflict,
+                "{operands:?}"
+            );
+        }
         assert_eq!(
-            inline_asm_reserved_register(&["{rsp}".into()], &[], &Triple::LinuxGNU).as_deref(),
+            asm_reserved_register(&["{rsp}".into()], &[], &Triple::LinuxGNU).as_deref(),
             Some("rsp")
         );
     }
@@ -1005,8 +1006,8 @@ mod native_constraint_tests {
     #[test]
     fn wasm_native_embedding_diagnostics_are_stable() {
         assert_eq!(
-            wasm_unstable_diagnostic_code(&crate::unstable::UnstableKind::InlineAsm),
-            "target.wasm.inline_asm_unsupported"
+            wasm_unstable_diagnostic_code(&crate::unstable::UnstableKind::Asm),
+            "target.wasm.asm_unsupported"
         );
         assert_eq!(
             wasm_unstable_diagnostic_code(&crate::unstable::UnstableKind::LlvmIr),

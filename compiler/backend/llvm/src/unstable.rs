@@ -10,13 +10,13 @@
 /// ```
 /// use reml_llvm_backend::unstable::UnstableKind;
 ///
-/// let kind = UnstableKind::InlineAsm;
-/// assert_eq!(kind.as_label(), "inline_asm");
+/// let kind = UnstableKind::Asm;
+/// assert_eq!(kind.as_label(), "asm");
 /// ```
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum UnstableKind {
     /// Unstable API that uses inline assembly.
-    InlineAsm,
+    Asm,
     /// Unstable API that supplies LLVM IR directly.
     LlvmIr,
 }
@@ -29,7 +29,7 @@ impl UnstableKind {
     /// ```
     /// use reml_llvm_backend::unstable::UnstableKind;
     ///
-    /// assert_eq!(UnstableKind::InlineAsm.as_label(), "inline_asm");
+    /// assert_eq!(UnstableKind::Asm.as_label(), "asm");
     /// assert_eq!(UnstableKind::LlvmIr.as_label(), "llvm_ir");
     /// ```
     ///
@@ -38,7 +38,7 @@ impl UnstableKind {
     /// - Returns a borrowed static string without transferring ownership.
     pub fn as_label(&self) -> &'static str {
         match self {
-            UnstableKind::InlineAsm => "inline_asm",
+            UnstableKind::Asm => "asm",
             UnstableKind::LlvmIr => "llvm_ir",
         }
     }
@@ -71,7 +71,7 @@ pub enum UnstableStatus {
 ///
 /// let info = UnstableUse {
 ///     function: "foo".to_string(),
-///     kind: UnstableKind::InlineAsm,
+///     kind: UnstableKind::Asm,
 ///     payload: None,
 ///     annotation_present: true,
 ///     status: UnstableStatus::Enabled,
@@ -102,12 +102,12 @@ impl UnstableUse {
     ///
     /// let use_inline = UnstableUse {
     ///     function: "foo".to_string(),
-    ///     kind: UnstableKind::InlineAsm,
+    ///     kind: UnstableKind::Asm,
     ///     payload: None,
     ///     annotation_present: true,
     ///     status: UnstableStatus::Enabled,
     /// };
-    /// assert_eq!(use_inline.describe(), "inline_asm");
+    /// assert_eq!(use_inline.describe(), "asm");
     ///
     /// let use_llvm_ir = UnstableUse {
     ///     function: "bar".to_string(),
@@ -153,7 +153,7 @@ pub struct UnstableRequest {
 
 /// Parses an `unstable:` attribute into a request.
 ///
-/// Recognizes `unstable:inline_asm` and `unstable:llvm_ir` and treats text after `=` as the payload.
+/// Recognizes `unstable:asm` and `unstable:llvm_ir` and treats text after `=` as the payload.
 /// Leading and trailing whitespace is ignored.
 ///
 /// # Examples
@@ -161,9 +161,9 @@ pub struct UnstableRequest {
 /// ```
 /// use reml_llvm_backend::unstable::{parse_unstable_attribute, UnstableKind};
 ///
-/// let request = parse_unstable_attribute("unstable:inline_asm=foo")
+/// let request = parse_unstable_attribute("unstable:asm=foo")
 ///     .expect("attribute should be parsed");
-/// assert_eq!(request.kind, UnstableKind::InlineAsm);
+/// assert_eq!(request.kind, UnstableKind::Asm);
 /// assert_eq!(request.payload.as_deref(), Some("foo"));
 ///
 /// assert!(parse_unstable_attribute("unstable:unknown").is_none());
@@ -174,10 +174,10 @@ pub struct UnstableRequest {
 /// - An empty payload is returned as `None`.
 pub fn parse_unstable_attribute(attr: &str) -> Option<UnstableRequest> {
     let trimmed = attr.trim();
-    if let Some(rest) = trimmed.strip_prefix("unstable:inline_asm") {
+    if let Some(rest) = trimmed.strip_prefix("unstable:asm") {
         if rest.trim().is_empty() || rest.trim_start().starts_with('=') {
             return Some(UnstableRequest {
-                kind: UnstableKind::InlineAsm,
+                kind: UnstableKind::Asm,
                 payload: parse_payload(rest),
             });
         }
@@ -233,9 +233,9 @@ mod tests {
 
     #[test]
     fn unstable_attribute_requires_an_exact_kind_token() {
-        assert!(parse_unstable_attribute("unstable:inline_asm").is_some());
+        assert!(parse_unstable_attribute("unstable:asm").is_some());
         assert!(parse_unstable_attribute("unstable:llvm_ir=fragment").is_some());
         assert!(parse_unstable_attribute("unstable:inline_asn").is_none());
-        assert!(parse_unstable_attribute("unstable:inline_asm_typo").is_none());
+        assert!(parse_unstable_attribute("unstable:asm_typo").is_none());
     }
 }

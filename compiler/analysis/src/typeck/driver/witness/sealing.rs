@@ -201,7 +201,7 @@ fn seal_match_coverage_in_expr(
                 }
             }
         }
-        typed::TypedExprKind::InlineAsm {
+        typed::TypedExprKind::Asm {
             outputs, inputs, ..
         } => {
             for output in outputs {

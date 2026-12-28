@@ -58,7 +58,7 @@ mod value;
 mod win64_abi;
 use ir::locate_llvm_blocks;
 pub use ir::{
-    BasicBlock, GeneratedFunction, InlineAsmUse, LlvmBlock, LlvmFunction, LlvmInstr, LlvmIrUse,
+    AsmUse, BasicBlock, GeneratedFunction, LlvmBlock, LlvmFunction, LlvmInstr, LlvmIrUse,
     LlvmTerminator, LocatedLlvmBlock, LocatedLlvmInstr, ModuleIr,
 };
 
@@ -1665,9 +1665,9 @@ fn hash_template(template: &str) -> String {
 }
 
 /// Lists the source constraints of an assembly operand set for verification and audit.
-fn build_inline_asm_constraint_list(
-    outputs: &[MirInlineAsmOutput],
-    inputs: &[MirInlineAsmInput],
+fn build_asm_constraint_list(
+    outputs: &[MirAsmOutput],
+    inputs: &[MirAsmInput],
     clobbers: &[String],
 ) -> Vec<String> {
     let mut constraints = Vec::new();
@@ -1684,7 +1684,7 @@ fn build_inline_asm_constraint_list(
 }
 
 /// Extracts `sideeffect` and `alignstack` from inline assembly options.
-fn parse_inline_asm_options(options: &[String]) -> (bool, bool) {
+fn parse_asm_options(options: &[String]) -> (bool, bool) {
     let mut sideeffect = false;
     let mut alignstack = false;
     for option in options {
@@ -2271,10 +2271,10 @@ pub enum MirExprKind {
         body: MirExprId,
     },
     /// inline asm.
-    InlineAsm {
+    Asm {
         template: String,
-        outputs: Vec<MirInlineAsmOutput>,
-        inputs: Vec<MirInlineAsmInput>,
+        outputs: Vec<MirAsmOutput>,
+        inputs: Vec<MirAsmInput>,
         clobbers: Vec<String>,
         options: Vec<String>,
     },
@@ -2301,7 +2301,7 @@ pub enum MirCastTarget {
 
 /// Inline assembly output operand.
 #[derive(Clone, Debug)]
-pub struct MirInlineAsmOutput {
+pub struct MirAsmOutput {
     /// Constraint string.
     pub constraint: String,
     /// Destination expression ID.
@@ -2314,7 +2314,7 @@ pub struct MirInlineAsmOutput {
 
 /// Inline assembly input operand.
 #[derive(Clone, Debug)]
-pub struct MirInlineAsmInput {
+pub struct MirAsmInput {
     /// Constraint string.
     pub constraint: String,
     /// Input expression ID.
@@ -3167,6 +3167,17 @@ impl LlvmBuilder {
         crate::debug_metadata::mir_expr_source_location(map, &self.source_function_name, id)
     }
 
+    /// Returns a mark for each line of an assembly template. See `asm_diagnostics`.
+    fn asm_line_marks(&self, id: MirExprId) -> Vec<u64> {
+        self.source_map
+            .as_ref()
+            .and_then(|map| {
+                crate::debug_metadata::mir_expr_location(map, &self.source_function_name, id)
+            })
+            .map(crate::asm_diagnostics::line_marks)
+            .unwrap_or_default()
+    }
+
     fn record_recovery_error(
         &self,
         code: &str,
@@ -3797,7 +3808,7 @@ pub struct CodegenContext {
     module_metadata: Vec<String>,
     intrinsic_uses: Vec<IntrinsicUse>,
     unstable_uses: Vec<UnstableUse>,
-    inline_asm_uses: Vec<InlineAsmUse>,
+    asm_uses: Vec<AsmUse>,
     llvm_ir_uses: Vec<LlvmIrUse>,
     target_context: TargetDiagnosticContext,
     bridge_metadata: BridgeMetadataContext,
@@ -3981,7 +3992,7 @@ impl CodegenContext {
             module_metadata: Vec::new(),
             intrinsic_uses: Vec::new(),
             unstable_uses: Vec::new(),
-            inline_asm_uses: Vec::new(),
+            asm_uses: Vec::new(),
             llvm_ir_uses: Vec::new(),
             target_context,
             bridge_metadata,
@@ -4131,8 +4142,8 @@ impl CodegenContext {
             }
             lowered_calls.push(lowered);
         }
-        let mut inline_asm_annotation_present = false;
-        let mut inline_asm_annotation_payload = None;
+        let mut asm_annotation_present = false;
+        let mut asm_annotation_payload = None;
         let mut llvm_ir_annotation_present = false;
         let mut llvm_ir_annotation_payload = None;
         for attr in &mir.attributes {
@@ -4144,19 +4155,19 @@ impl CodegenContext {
             }
             if let Some(request) = parse_unstable_attribute(attr) {
                 match request.kind {
-                    UnstableKind::InlineAsm => {
-                        if inline_asm_annotation_present {
+                    UnstableKind::Asm => {
+                        if asm_annotation_present {
                             self.lowering_diagnostics.borrow_mut().push(
                                 LoweringDiagnostic::policy_error(
                                     "native.unstable.annotation_invalid",
                                     mir.name.clone(),
                                     attr.clone(),
-                                    "inline_asm の unstable 属性が重複しています。",
+                                    "asm の unstable 属性が重複しています。",
                                 ),
                             );
                         }
-                        inline_asm_annotation_present = true;
-                        inline_asm_annotation_payload = request.payload;
+                        asm_annotation_present = true;
+                        asm_annotation_payload = request.payload;
                     }
                     UnstableKind::LlvmIr => {
                         if llvm_ir_annotation_present {
@@ -4184,15 +4195,14 @@ impl CodegenContext {
                     ));
             }
         }
-        let mut has_inline_asm = false;
+        let mut has_asm = false;
         let mut has_llvm_ir = false;
         if !mir.exprs.is_empty() {
-            let inline_asm_uses =
-                collect_inline_asm_uses(&mir.name, &mir.exprs, &self.type_mapping);
+            let asm_uses = collect_asm_uses(&mir.name, &mir.exprs, &self.type_mapping);
             let llvm_ir_uses = collect_llvm_ir_uses(&mir.name, &mir.exprs, &self.type_mapping);
-            has_inline_asm = !inline_asm_uses.is_empty();
+            has_asm = !asm_uses.is_empty();
             has_llvm_ir = !llvm_ir_uses.is_empty();
-            self.inline_asm_uses.extend(inline_asm_uses);
+            self.asm_uses.extend(asm_uses);
             self.llvm_ir_uses.extend(llvm_ir_uses);
         }
         let unstable_status = if native_unstable_enabled() {
@@ -4201,12 +4211,12 @@ impl CodegenContext {
             UnstableStatus::Disabled
         };
         let stable_native_embedding = self.target_machine.triple == Triple::AppleDarwinArm64;
-        if !stable_native_embedding && (has_inline_asm || inline_asm_annotation_present) {
+        if !stable_native_embedding && (has_asm || asm_annotation_present) {
             self.unstable_uses.push(UnstableUse {
                 function: mir.name.clone(),
-                kind: UnstableKind::InlineAsm,
-                payload: inline_asm_annotation_payload,
-                annotation_present: inline_asm_annotation_present,
+                kind: UnstableKind::Asm,
+                payload: asm_annotation_payload,
+                annotation_present: asm_annotation_present,
                 status: unstable_status.clone(),
             });
         }
@@ -5154,7 +5164,7 @@ impl CodegenContext {
             metadata: self.module_metadata,
             intrinsic_uses: self.intrinsic_uses,
             unstable_uses: self.unstable_uses,
-            inline_asm_uses: self.inline_asm_uses,
+            asm_uses: self.asm_uses,
             llvm_ir_uses: self.llvm_ir_uses,
             windows_toolchain: self.target_machine.windows_toolchain.clone(),
             target_context: self.target_context.clone(),
@@ -6184,7 +6194,7 @@ fn collect_free_identifiers(
         MirExprKind::Unsafe { body } => {
             collect_free_identifiers(*body, expr_map, bound, free, visited);
         }
-        MirExprKind::InlineAsm {
+        MirExprKind::Asm {
             outputs, inputs, ..
         } => {
             for output in outputs {
@@ -7938,14 +7948,14 @@ fn parse_tuple_pattern_names(source: &str) -> Option<Vec<String>> {
 }
 
 /// Collects inline assembly usage from an expression tree.
-fn collect_inline_asm_uses(
+fn collect_asm_uses(
     function: &str,
     exprs: &[MirExpr],
     type_mapping: &TypeMappingContext,
-) -> Vec<InlineAsmUse> {
+) -> Vec<AsmUse> {
     let mut uses = Vec::new();
     for expr in exprs {
-        if let MirExprKind::InlineAsm {
+        if let MirExprKind::Asm {
             template,
             outputs,
             inputs,
@@ -7953,7 +7963,7 @@ fn collect_inline_asm_uses(
             options,
         } = &expr.kind
         {
-            let constraints = build_inline_asm_constraint_list(outputs, inputs, clobbers);
+            let constraints = build_asm_constraint_list(outputs, inputs, clobbers);
             let operand_constraints = outputs
                 .iter()
                 .map(|output| output.constraint.clone())
@@ -7981,7 +7991,7 @@ fn collect_inline_asm_uses(
                 .collect::<Vec<_>>();
             let alignment_resolved = resolved_alignments.iter().all(Option::is_some);
             let output_alignments = resolved_alignments.into_iter().flatten().collect();
-            uses.push(InlineAsmUse {
+            uses.push(AsmUse {
                 function: function.to_string(),
                 expr_id: expr.id,
                 source_span: expr.span.as_ref().map(|span| (span.start, span.end)),
@@ -8601,7 +8611,7 @@ fn seed_match_binding_dependencies(
         MirExprKind::Resume { value } => {
             seed_match_binding_dependencies(*value, expr_map, let_bindings, ssa, state);
         }
-        MirExprKind::InlineAsm { inputs, .. } => {
+        MirExprKind::Asm { inputs, .. } => {
             for input in inputs {
                 seed_match_binding_dependencies(input.expr, expr_map, let_bindings, ssa, state);
             }
@@ -9658,7 +9668,7 @@ fn collect_lambda_nested_exprs_inner(
                 }
             }
         }
-        MirExprKind::InlineAsm { inputs, .. } => {
+        MirExprKind::Asm { inputs, .. } => {
             for input in inputs {
                 collect_lambda_nested_exprs_inner(input.expr, expr_map, nested, visited);
             }
@@ -17709,7 +17719,7 @@ fn infer_expr_type_hint(
         | MirExprKind::Binary { .. }
         | MirExprKind::IterOpen { .. }
         | MirExprKind::IterNext { .. }
-        | MirExprKind::InlineAsm { .. }
+        | MirExprKind::Asm { .. }
         | MirExprKind::Unknown => "Result".into(),
     }
 }
@@ -20452,7 +20462,7 @@ fn infer_expr_llvm_type(
         MirExprKind::LlvmIr { result_type, .. } => {
             map_type_token_to_llvm(result_type, ssa).unwrap_or_else(|| ssa.pointer_type())
         }
-        MirExprKind::InlineAsm { .. } => ssa.pointer_type(),
+        MirExprKind::Asm { .. } => ssa.pointer_type(),
         _ => ssa.pointer_type(),
     }
 }
@@ -22921,14 +22931,14 @@ fn emit_value_expr_unlocated(
             value::control::effect_block(expr_id, body, expr_map, ssa)
         }
         MirExprKind::Unsafe { body } => value::control::unsafe_block(expr_id, body, expr_map, ssa),
-        MirExprKind::InlineAsm {
+        MirExprKind::Asm {
             template,
             outputs,
             inputs,
             clobbers,
             options,
-        } => value::inline_asm::emit(
-            value::inline_asm::Source {
+        } => value::asm::emit(
+            value::asm::Source {
                 expr_id,
                 source_span: expr.span.as_ref(),
                 template,

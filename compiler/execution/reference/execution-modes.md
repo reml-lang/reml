@@ -299,7 +299,7 @@ engineごとに別の対応表を正本としてはならない。
 
 `unknown` は実行せず拒否する。
 
-`unsafe`、`inline_asm`、`llvm_ir` は初期MIR engineでは未対応とし、AOT/JITではnative policyとbackendが担当する。
+`unsafe`、`asm`、`llvm_ir` は初期MIR engineでは未対応とし、AOT/JITではnative policyとbackendが担当する。
 
 明示した多相関数型では、MIRの `callable_layout_types` にラムダが束縛する型変数と、間接呼び出しで具体化した型引数を宣言順に記録する。生成時に固定した型のレイアウト表はクロージャの環境が保持し、呼び出し時の表は呼び出し中に借用する。実行する各ツールは、この情報を含むMIRを同じ版の共有契約で読む。 [関数型の型パラメータ](../../../spec/values/type-inference.md#a3-型変数とスコープジェネリクス)
 
@@ -577,7 +577,7 @@ inspectionやtraceの有無によって、programのoutcomeを変えてはなら
 
 旧inventoryの `ExperimentalUnsupported` 表示と現在のfeature capabilityの対応はSRR台帳F156で照合する。
 
-`inline_asm`、`llvm_ir!`、raw pointer、arbitrary extern callは未対応である。
+`asm`、`llvm_ir!`、raw pointer、arbitrary extern callは未対応である。
 
 将来nativeへ委譲する場合も、別のengine IDを持つ明示hybrid engineとして設計する。現在の `mir` からnativeへ暗黙fallbackする許可を与えるものではない。
 
@@ -624,6 +624,7 @@ codeは失敗の種類を識別し、messageまたはcauseは下位toolの詳細
 | 分類 | stable code |
 | --- | --- |
 | AOT入力・段階 | `execution.aot.source_unavailable`, `execution.aot.pipeline_invalid`, `execution.aot.frontend_failed`, `execution.aot.backend_failed`, `execution.aot.object_failed`, `execution.aot.link_plan_failed`, `execution.aot.link_failed` |
+| AOTでの `asm` 式の命令 | `native.asm.instruction`。組み立てられない命令を、元のソースの行で示す。続けて `execution.aot.object_failed` などの段階のcodeも出る |
 | AOT実行・artifact | `execution.aot.launch_failed`, `execution.aot.timed_out`, `execution.aot.artifact_directory_invalid`, `execution.aot.keep_artifacts_denied`, `execution.aot.executable_unavailable` |
 | cache | `execution.cache.fingerprint_failed`, `execution.cache.read_failed`, `execution.cache.publish_failed` |
 | JIT環境・入力 | `execution.jit.source_unavailable`, `execution.jit.compiler_unavailable`, `execution.jit.llvm_version_mismatch`, `execution.jit.frontend_failed`, `execution.jit.backend_failed`, `execution.jit.compile_timed_out`, `execution.jit.module_unavailable` |

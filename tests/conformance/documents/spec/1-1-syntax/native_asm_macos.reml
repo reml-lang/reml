@@ -1,0 +1,8 @@
+@cfg(target_os: "macos")
+@cfg(target_arch: "aarch64")
+fn add_native(a: i64, b: i64) -> i64 !{native, unsafe} =
+  unsafe asm(a, b) -> (sum: i64) options(pure) { "add $sum, $a, $b" }
+
+@cfg(target_os: "macos")
+@cfg(target_arch: "aarch64")
+fn main() -> i64 !{native, unsafe} = add_native(19, 23)

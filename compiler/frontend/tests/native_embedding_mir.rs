@@ -20,7 +20,7 @@ fn native_mir(source: &str) -> MirModule {
             stage_trace: Vec::new(),
         })
         .runtime_capabilities(vec![
-            RuntimeCapability::new("native.inline_asm", StageId::experimental()),
+            RuntimeCapability::new("native.asm", StageId::experimental()),
             RuntimeCapability::new("native.llvm_ir", StageId::experimental()),
         ])
         .build();
@@ -44,34 +44,32 @@ fn native_escape_hatches_are_lowered_exactly_once() {
 module NativeOnce
 
 @cfg(target_arch: "x86_64")
-@unstable("inline_asm")
+@unstable("asm")
 unsafe fn asm_once() -> Unit !{native, unsafe}
 {
   unsafe {
-    inline_asm("nop", options("volatile"))
+    asm { "nop" }
   }
 }
 
 @cfg(target_arch: "x86_64")
-@unstable("inline_asm")
+@unstable("asm")
 unsafe fn asm_output_once() -> i64 !{native, unsafe}
 {
   unsafe {
-    var output: i64 = 0
-    inline_asm("", outputs("=r": output), options("volatile"))
-    output
+    asm -> (output: i64 in rax) { "" }
   }
 }
 
 @cfg(target_arch: "x86_64")
-@unstable("inline_asm")
+@unstable("asm")
 unsafe fn asm_branch_once(flag: bool) -> Unit !{native, unsafe}
 {
   unsafe {
     if flag then {
-      inline_asm("nop", options("volatile"))
+      asm { "nop" }
     } else {
-      inline_asm("nop", options("volatile"))
+      asm { "nop" }
     }
   }
 }
@@ -98,12 +96,9 @@ unsafe fn add_once(a: int, b: int) -> int !{native, unsafe}
     let asm_count = asm
         .exprs
         .iter()
-        .filter(|expr| matches!(expr.kind, MirExprKind::InlineAsm { .. }))
+        .filter(|expr| matches!(expr.kind, MirExprKind::Asm { .. }))
         .count();
-    assert_eq!(
-        asm_count, 1,
-        "single source inline_asm must have one MIR node"
-    );
+    assert_eq!(asm_count, 1, "single source asm must have one MIR node");
 
     let asm_output = mir
         .functions
@@ -111,7 +106,7 @@ unsafe fn add_once(a: int, b: int) -> int !{native, unsafe}
         .find(|function| function.name == "asm_output_once")
         .expect("asm_output_once MIR");
     let output_contract = asm_output.exprs.iter().find_map(|expr| match &expr.kind {
-        MirExprKind::InlineAsm { outputs, .. } => outputs.first(),
+        MirExprKind::Asm { outputs, .. } => outputs.first(),
         _ => None,
     });
     let output_contract = output_contract.expect("inline asm output contract");
@@ -132,7 +127,7 @@ unsafe fn add_once(a: int, b: int) -> int !{native, unsafe}
     let branch_asm_ids = asm_branch
         .exprs
         .iter()
-        .filter_map(|expr| matches!(expr.kind, MirExprKind::InlineAsm { .. }).then_some(expr.id))
+        .filter_map(|expr| matches!(expr.kind, MirExprKind::Asm { .. }).then_some(expr.id))
         .collect::<Vec<_>>();
     assert_eq!(
         branch_asm_ids.len(),

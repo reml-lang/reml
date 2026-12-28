@@ -24,7 +24,7 @@ C.3で参照する[active_patterns.reml](../1-1-syntax/active_patterns.reml)は�
 
 D.1のputs宣言は構文を示す断片で、外部symbol/ownership/target等を補う必要がある。今回の正確な本文断片はffi.contract.symbol_missingでMIR未発行だった。symbol付きscalar extern等の21入力は静的対照だけで、外部関数は実行していない。D導入〜D.1の記録は`reports/spec-readability-revision/SRR-20261030-41/`を参照する。既存の抽出資産は変更・削除していない。
 
-D.2のpopcountはintrinsicとtarget別配置を示す既存の宣言例で、xは仮本体である。今回、正確な[既存ASM例](../../../../compatibility/documents/1-1-syntax/native_inline_asm.reml)はhostのcfgで除去、[既存LLVM IR例](../../../../compatibility/documents/1-1-syntax/native_llvm_ir.reml)はgrant付きでMIRへ保存された。これらをbackend/機械語/算法の確認とはしない。D.2の26静的対照と参照・表示確認は`reports/spec-readability-revision/SRR-20261030-42/`。公開fixtureの追加・既存Remlファイルの変更はない。
+D.2のpopcountはintrinsicとtarget別配置を示す既存の宣言例で、xは仮本体である。今回、正確な[既存ASM例](../../../../compatibility/documents/1-1-syntax/native_asm.reml)はhostのcfgで除去、[既存LLVM IR例](../../../../compatibility/documents/1-1-syntax/native_llvm_ir.reml)はgrant付きでMIRへ保存された。これらをbackend/機械語/算法の確認とはしない。D.2の26静的対照と参照・表示確認は`reports/spec-readability-revision/SRR-20261030-42/`。公開fixtureの追加・既存Remlファイルの変更はない。
 
 D.3のdeferは、[defer_lifo.reml](defer_lifo.reml)を完全例として追加した。標準出力はbody・second・firstの順、mainは42。正確な公開ファイルの静的検査と補助MIRで確認した。既存の[block_defer.reml](../1-1-syntax/block_defer.reml)も戻り値2、出力なしを再確認した。元のFile.open/writeAll/closeは型・API定義を省いた構造説明の断片として本文に残し、単独実行例とはしない。未到達deferの実行はF91、後始末panicによる残処理停止と元の失敗の喪失はF92の対照であり、適合する挙動とは数えない。38静的・14補助実行と意味/表示/監査の記録は`reports/spec-readability-revision/SRR-20261030-43/`。実ファイル解放、RC順序、公開CLI/AOT/JIT、budget/取消し、raw pointer値は実行していない。
 

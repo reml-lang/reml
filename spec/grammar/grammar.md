@@ -651,7 +651,7 @@ Primary         ::= Literal
                   | LoopControlExpr
                   | UnsafeBlock
                   | EffectExpr
-                  | InlineAsmExpr
+                  | AsmExpr
                   | LlvmIrExpr
                   | Block
                   | ComptimeExpr
@@ -823,42 +823,47 @@ EffectExpr      ::= "effect" "{" EffectTags? "}" (Block | Expr)
 
 本体は `}` と同じ行で始めます。`{` で始まるブロックは対応する `}` で終わり、それ以外は右側の式全体が本体です。`unsafe` や `try` のような前置の式とは異なり、`effect {} a() + b()` は `a()` と `b()` の両方を対象にします。代入は文なので、波括弧なしには書けません。`effect` の次が名前の場合は、効果の宣言です。検査の規則は[効果の上限を指定する式](../control/effects.md#effect_limit_expression)を参照してください。
 
-**native式の利用条件。** `inline_asm` と `llvm_ir!` の正式対応範囲は言語仕様の対応表に従います。 [対応表](../boundaries/native-interop.md#c71-ネイティブエスケープハッチinline-asm--llvm-ir)
+**native式の利用条件。** `asm` と `llvm_ir!` の正式対応範囲は言語仕様の対応表に従います。 [対応表](../boundaries/native-interop.md#c71-ネイティブエスケープハッチinline-asm--llvm-ir)
 
 | 条件 | 確認する内容 |
 | --- | --- |
-| `unsafe` ブロック | 危険な操作を置く範囲を示します |
+| `unsafe` | `unsafe` 式か `unsafe` ブロックで、危険な操作を置く範囲を示します |
 | `!{native, unsafe}` | 包含関数でnative操作とunsafe操作の効果を宣言します |
-| `@unstable` | 実験的な対象で `"inline_asm"` または `"llvm_ir"` を、使う構文に合わせて指定します |
+| `@unstable` | 実験的な対象で `"asm"` または `"llvm_ir"` を、使う構文に合わせて指定します |
 | targetを限定する `@cfg` | architecture / OS / familyなど、適用するtargetの条件を示します |
-| Capabilityの許可 | 実際に使う `native.inline_asm` / `native.llvm_ir` のCapabilityを、その対象に必要なStageで許可します |
+| Capabilityの許可 | 実際に使う `native.asm` / `native.llvm_ir` のCapabilityを、その対象に必要なStageで許可します |
 
 属性の形は1.9、型・安全条件・Capability・targetの境界は[`effect {native}` の意味と境界](../boundaries/native-interop.md#effect_native_semantics_boundary)を正本とします。ソースの例は[ネイティブエスケープハッチ（Inline ASM / LLVM IR）](../boundaries/native-interop.md#c71-ネイティブエスケープハッチinline-asm--llvm-ir)を参照してください。
 
 `cfg`で除去された本体の型・register・機械語までは静的検査済みとみなしません。
 
+**アセンブリの埋込み。** `asm` は、命令文を CPU のアセンブリとして埋め込む式です。オペランド、結果、補助の指定、命令文の順に書きます。
+
 ```ebnf
-InlineAsmExpr   ::= "inline_asm" "(" StringLiteral InlineAsmTail? ")"
-InlineAsmTail   ::= "," InlineAsmArg { "," InlineAsmArg } [","]
-InlineAsmArg    ::= InlineAsmOutputs
-                  | InlineAsmInputs
-                  | InlineAsmClobbers
-                  | InlineAsmOptions
-InlineAsmOutputs ::= "outputs" "(" InlineAsmOutputList? ")"
-InlineAsmInputs  ::= "inputs" "(" InlineAsmInputList? ")"
-InlineAsmOutputList ::= InlineAsmOutput { "," InlineAsmOutput } [","]
-InlineAsmInputList  ::= InlineAsmInput { "," InlineAsmInput } [","]
-InlineAsmOutput ::= StringLiteral ":" LValue
-InlineAsmInput  ::= StringLiteral ":" Expr
-InlineAsmClobbers ::= "clobbers" "(" StringLiteral { "," StringLiteral } [","] ")"
-InlineAsmOptions  ::= "options" "(" StringLiteral { "," StringLiteral } [","] ")"
+AsmExpr         ::= "asm" [ "(" [ AsmOperand { "," AsmOperand } [","] ] ")" ]
+                    [ "->" "(" AsmResult { "," AsmResult } [","] ")" ]
+                    { AsmClause } "{" StringLiteral "}"
+AsmOperand      ::= [ LowerIdent ":" ] [ "var" [ "mem" ] | "mem" | "const" ] Expr [ "in" LowerIdent ]
+AsmResult       ::= LowerIdent ":" Type [ "in" LowerIdent ]
+AsmClause       ::= "scratch"  "(" AsmScratch { "," AsmScratch } [","] ")"
+                  | "clobbers" "(" LowerIdent { "," LowerIdent } [","] ")"
+                  | "options"  "(" LowerIdent { "," LowerIdent } [","] ")"
+AsmScratch      ::= LowerIdent ":" ( Type | "simd" ) [ "in" LowerIdent ]
 ```
 
-最初の文字列はtemplateです。`outputs`はconstraint文字列と出力先、`inputs`はconstraint文字列と入力式を組にします。
+同じ種類の補助の指定（`scratch`、`clobbers`、`options`）は一度だけ書けます。命令文の `{` があるまで式は終わらないので、`->` や補助の指定の前で改行できます。
 
-出力先は変更可能なplace（格納場所）である必要があり、`LValue`という候補だけで書戻し可能とは判断しません。immutable bindingやreadonlyのrecord fieldなどの条件は[`effect {native}` の意味と境界](../boundaries/native-interop.md#d2-effect-native-の意味と境界)に従います。
+オペランドの名前は、式が1つの変数名なら省けます。`fd in x0` は `fd: fd in x0` と同じです。`in` でレジスタを指定したオペランドは、`4 in x16` のように名前なしでも書けます。`mem`、`var mem`、`const` に `in` は付けられません。`mem`、`scratch`、`clobbers`、`options`、`simd` は、この式の決まった位置だけで意味を持ち、ほかでは名前に使えます。
 
-`clobbers`は破壊するregister、`options`は動作の指定です。targetごとのregister/constraint、ABI型、出力の書戻し方式・alignment、複数出力の対応は別に検証します。空の `clobbers()` / `options()` や反復句のまとめ方など、略記とparserの受理範囲の差はF113/F66へ残します。
+命令文は、通常、複数行、生文字列のどれでも書けます。`{` と `}` は書いたとおりの文字で、補間も `{{` の変換もしません。命令文の中の参照は次の形です。
+
+```ebnf
+AsmReference    ::= "$" LowerIdent
+                  | "${" LowerIdent [ ":" LowerIdent ] "}"
+                  | "$$"
+```
+
+名前の意味、型とレジスタの対応、`options` の一覧、診断は[`asm` 式の契約](../boundaries/native-interop.md#asm-式の契約)に従います。
 
 **LLVM IRの埋込み。** 結果の型とtemplateを明示し、必要なら入力式を渡します。
 

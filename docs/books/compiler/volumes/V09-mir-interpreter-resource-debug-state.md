@@ -33,7 +33,7 @@ interpreter crateはlocal dependencyとして`reml_contracts`だけを持ち、s
 
 `MIR_VARIANT_INVENTORY`はwire expression variantへPractical、ExperimentalUnsupported、NativeUnsupportedを付けます。これはsupport状況をmachine-readableにする試みです。scalar、block、closure、match、call等はPractical、async/effect群はExperimentalUnsupported、unsafe/inline asm/LLVM IRはNativeUnsupportedと記録されます。
 
-ここには重要なcurrent-source上の差があります。preflightはAsync/Await、Unsafe、InlineAsm/LlvmIr、Unknownを拒否しますが、PerformCall、Handle、Resume、EffectBlockは拒否しません。evaluatorにはこれらeffect branchの実装があります。したがってinventoryのeffect四項を「loaderが必ず拒否する」と説明してはいけません。ラベルは公開inventoryの宣言であり、実際のreachable behaviorはpreflightとevaluatorを照合して決めます。この差はcharacterization testと設計判断が必要な不整合です。
+ここには重要なcurrent-source上の差があります。preflightはAsync/Await、Unsafe、Asm/LlvmIr、Unknownを拒否しますが、PerformCall、Handle、Resume、EffectBlockは拒否しません。evaluatorにはこれらeffect branchの実装があります。したがってinventoryのeffect四項を「loaderが必ず拒否する」と説明してはいけません。ラベルは公開inventoryの宣言であり、実際のreachable behaviorはpreflightとevaluatorを照合して決めます。この差はcharacterization testと設計判断が必要な不整合です。
 
 ```mermaid
 flowchart TB
@@ -46,7 +46,7 @@ flowchart TB
 <!-- walkthrough -->
 ### Walkthrough 1: supportを三箇所で確認する
 
-あるvariantが使えるか調べるとき、inventory entry、`preflight_variants`、`eval_expr_kind`の三箇所を読みます。Asyncはinventoryでexperimental、preflightで拒否、evaluatorでもerrorとなり一致します。PerformCallはinventoryでexperimental unsupportedですが、preflightを通り、evaluatorがhandler探索を行います。InlineAsmはnative unsupportedであり、load時に拒否されます。一つの表だけを正本にしません。
+あるvariantが使えるか調べるとき、inventory entry、`preflight_variants`、`eval_expr_kind`の三箇所を読みます。Asyncはinventoryでexperimental、preflightで拒否、evaluatorでもerrorとなり一致します。PerformCallはinventoryでexperimental unsupportedですが、preflightを通り、evaluatorがhandler探索を行います。Asmはnative unsupportedであり、load時に拒否されます。一つの表だけを正本にしません。
 
 ## 3. wire envelopeを内部programへ変える
 
@@ -779,7 +779,7 @@ Handleはtargetとoperation/return entry bodiesを列挙します。handler para
 
 ### B.6 native
 
-InlineAsmはoutput targetとinput expr、LLVM IRはinputsを列挙します。loadは結局native unsupportedですが、malformed referenceを先にprelinkで拒否し得ます。failure priorityとしては、danglingがnative unsupportedより先になります。unsupported featureでもstructural validationを省かない設計です。
+Asmはoutput targetとinput expr、LLVM IRはinputsを列挙します。loadは結局native unsupportedですが、malformed referenceを先にprelinkで拒否し得ます。failure priorityとしては、danglingがnative unsupportedより先になります。unsupported featureでもstructural validationを省かない設計です。
 
 ### B.7 DFS complexity
 

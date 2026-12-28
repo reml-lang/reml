@@ -84,13 +84,13 @@ frontend CLI では `--lex-profile ascii` に対応します。これは字句�
 
 LLVM バックエンドでは、非 ASCII 文字を `_uXXXX` や `_uXXXXXX` の形式へ符号化した内部名を使います。ソース上の名前と、バックエンドで使う名前を区別してください。
 
-**予約語。** 次の49語は予約語です。変数、関数、仮引数、レコードのフィールドなどの名前には使えません。使うと `parser.ident.reserved_keyword` などの構文エラーになります。
+**予約語。** 次の50語は予約語です。変数、関数、仮引数、レコードのフィールドなどの名前には使えません。使うと `parser.ident.reserved_keyword` などの構文エラーになります。
 
 | 用途 | 予約語 |
 | --- | --- |
 | モジュール・可視性 | `module`, `use`, `as`, `pub`, `super` |
 | 宣言と定義 | `let`, `var`, `const`, `comptime`, `fn`, `type`, `alias`, `new`, `struct`, `enum`, `trait`, `impl`, `extern`, `effect`, `handler` |
-| 制御構文 | `if`, `then`, `else`, `match`, `with`, `when`, `for`, `in`, `while`, `loop`, `do`, `break`, `continue`, `return`, `defer`, `try`, `unsafe` |
+| 制御構文 | `if`, `then`, `else`, `match`, `with`, `when`, `for`, `in`, `while`, `loop`, `do`, `break`, `continue`, `return`, `defer`, `try`, `unsafe`, `asm` |
 | 非同期 | `async`, `await`, `spawn`, `join`, `yield` |
 | 効果操作 | `perform`, `handle` |
 | 再帰・所有権・型制約・真偽値 | `rec`, `move`, `where`, `true`, `false` |
@@ -117,7 +117,7 @@ LLVM バックエンドでは、非 ASCII 文字を `_uXXXX` や `_uXXXXXX` の�
 | `self` | メソッドの受け手と、相対モジュールパスの先頭 |
 | `resume` | 呼び出しの形 `resume(value)`。ハンドラの継続を再開する |
 
-`std` と `package` はモジュールパスの先頭で起点を表します。属性の引数や `inline_asm` などの中だけで使う語は、[形式文法](../grammar/grammar.md)の各項目に示します。`int` や `string` などの型名は予約語ではありません。
+`std` と `package` はモジュールパスの先頭で起点を表します。属性の引数や `asm` などの中だけで使う語は、[形式文法](../grammar/grammar.md)の各項目に示します。`int` や `string` などの型名は予約語ではありません。
 
 **主な記号。** 演算に使う記号と、区切りや構文に使う記号があります。式の結び付きは[演算子と優先順位](../values/expressions.md#d-演算子と優先順位)、生成規則は[形式文法（EBNF）](../grammar/grammar.md)を参照してください。
 

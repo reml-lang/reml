@@ -1,7 +1,7 @@
 //! Builds the block scope and typed expression. The statements module aggregates statements and handles the tail expression.
 use super::super::{
-    make_typed, typed, BuiltinType, Expr, ExprKind, InferState, Stmt, Type, TypedExprDraft,
-    TypedExprKindDraft, TypedStmtDraft,
+    infer_expr_with_state, make_typed, typed, BuiltinType, Expr, ExprKind, InferState, Stmt, Type,
+    TypedExprDraft, TypedExprKindDraft, TypedStmtDraft, TypedStmtKindDraft,
 };
 mod statements;
 
@@ -37,6 +37,62 @@ pub(in crate::typeck::driver) fn infer(
             defers: result.defer_exprs,
         },
         result.ty,
+        result.dict_ref_ids,
+    )
+}
+
+/// Infers a block generated for `expr`: statements, then `body`, then the value of `tail`.
+pub(in crate::typeck::driver) fn infer_generated(
+    expr: &Expr,
+    statements: &[Stmt],
+    body: impl FnOnce(&mut InferState<'_, '_>) -> TypedExprDraft,
+    tail: &Expr,
+    state: &mut InferState<'_, '_>,
+) -> TypedExprDraft {
+    let mut env = state.env.enter_scope();
+    let mut state = InferState {
+        env: &mut env,
+        var_gen: state.var_gen,
+        solver: state.solver,
+        constraints: state.constraints,
+        stats: state.stats,
+        metrics: state.metrics,
+        violations: state.violations,
+        dict_refs: state.dict_refs,
+        context: state.context,
+        loop_context: state.loop_context,
+    };
+    let mut result = BlockInferenceResult {
+        ty: Type::builtin(BuiltinType::Unknown),
+        dict_ref_ids: Vec::new(),
+        tail_expr: None,
+        defer_exprs: Vec::new(),
+        statements: Vec::new(),
+        terminated: false,
+    };
+    for statement in statements {
+        result.infer_statement(statement, None, false, &mut state);
+    }
+    let body = body(&mut state);
+    result.dict_ref_ids.extend(body.dict_ref_ids.clone());
+    result.statements.push(TypedStmtDraft {
+        span: expr.span,
+        kind: TypedStmtKindDraft::Expr {
+            expr: Box::new(body),
+        },
+    });
+    let tail = infer_expr_with_state(tail, &mut state);
+    result.dict_ref_ids.extend(tail.dict_ref_ids.clone());
+    let ty = tail.ty.clone();
+    make_typed(
+        expr,
+        TypedExprKindDraft::Block {
+            comptime: false,
+            statements: result.statements,
+            tail: Some(Box::new(tail)),
+            defers: result.defer_exprs,
+        },
+        ty,
         result.dict_ref_ids,
     )
 }

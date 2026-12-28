@@ -561,6 +561,7 @@ fn canonical_gap(previous: Option<TokenKind>, current: TokenKind, gap: &str) -> 
             previous,
             TokenKind::Identifier
                 | TokenKind::UpperIdentifier
+                | TokenKind::KeywordAsm
                 | TokenKind::RParen
                 | TokenKind::RBracket
         )
@@ -583,6 +584,9 @@ fn canonical_gap(previous: Option<TokenKind>, current: TokenKind, gap: &str) -> 
     }
     if current == TokenKind::LBrace || previous == TokenKind::LBrace || current == TokenKind::RBrace
     {
+        return " ".to_string();
+    }
+    if previous == TokenKind::RParen && current == TokenKind::Identifier {
         return " ".to_string();
     }
     if gap.is_empty() && !needs_word_separator(previous, current) {
@@ -771,6 +775,29 @@ mod tests {
         let once = format_document_text(source);
         assert_eq!(once, "module Demo\n// keep this comment\n");
         assert_eq!(format_document_text(&once), once);
+    }
+
+    #[test]
+    fn formats_asm_expressions() {
+        for (source, expected) in [
+            (
+                "fn f(a:u64)->u64=unsafe asm (k:const 2,var a,c:var mem b [0],4 in x16,x in x0)->(y:u64 in x1)scratch (v:simd) options(pure,nomem){\"add $y, $a, #$k\"}\n",
+                "fn f(a: u64) -> u64 = unsafe asm(k: const 2, var a, c: var mem b[0], 4 in x16, x in x0) -> (y: u64 in x1) scratch(v: simd) options(pure, nomem) { \"add $y, $a, #$k\" }\n",
+            ),
+            (
+                "fn f() -> () = unsafe asm{ \"dmb ish\" }\n",
+                "fn f() -> () = unsafe asm { \"dmb ish\" }\n",
+            ),
+            (
+                "fn f(a: u64) -> u64 =\n  unsafe asm(a in x0) // 入力\n    -> (y: u64) {\n    \"\"\"\n    ld1  {v0.16b},  [$a]\n    \"\"\"\n  }\n",
+                "fn f(a: u64) -> u64 =\n  unsafe asm(a in x0) // 入力\n    -> (y: u64) {\n    \"\"\"\n    ld1  {v0.16b},  [$a]\n    \"\"\"\n  }\n",
+            ),
+        ] {
+            let outcome = format_document(source);
+            assert!(outcome.semantic_preserved, "{source}");
+            assert_eq!(outcome.formatted, expected);
+            assert_eq!(format_document_text(expected), expected);
+        }
     }
 
     #[test]

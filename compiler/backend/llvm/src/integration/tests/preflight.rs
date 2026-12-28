@@ -605,7 +605,7 @@ fn extern_native_preflight_reports_all_stable_codes() {
     *value
         .pointer_mut("/functions/0/exprs/2/kind/inputs/0/constraint")
         .unwrap() = serde_json::json!("");
-    expect(value, "backend.mir.inline_asm.constraint.invalid");
+    expect(value, "backend.mir.asm.constraint.invalid");
     let mut value = base();
     *value
         .pointer_mut("/functions/0/exprs/2/kind/outputs")
@@ -614,7 +614,7 @@ fn extern_native_preflight_reports_all_stable_codes() {
         "operand_type":{"kind":"integer","bits":64,"signedness":"signed"},
         "writeback":"scalar"
     }]);
-    expect(value, "native.inline_asm.output_invalid");
+    expect(value, "native.asm.output_invalid");
     let mut value = base();
     *value.pointer_mut("/functions/0/exprs/0/kind").unwrap() = serde_json::json!({
         "kind":"identifier","ident":{"name":"lo","span":{"start":20,"end":21}}
@@ -625,22 +625,22 @@ fn extern_native_preflight_reports_all_stable_codes() {
         {"constraint":"=r","target":0,"operand_type":{"kind":"integer","bits":64,"signedness":"signed"},"writeback":"scalar"},
         {"constraint":"=r","target":0,"operand_type":{"kind":"integer","bits":64,"signedness":"signed"},"writeback":"scalar"}
     ]);
-    expect(value, "backend.mir.inline_asm.output.duplicate");
+    expect(value, "backend.mir.asm.output.duplicate");
     let mut value = base();
     *value
         .pointer_mut("/functions/0/exprs/2/kind/clobbers")
         .unwrap() = serde_json::json!(["memory", "memory"]);
-    expect(value, "backend.mir.inline_asm.clobber.invalid");
+    expect(value, "backend.mir.asm.clobber.invalid");
     let mut value = base();
     *value
         .pointer_mut("/functions/0/exprs/2/kind/options/0")
         .unwrap() = serde_json::json!("future");
-    expect(value, "backend.mir.inline_asm.option.unsupported");
+    expect(value, "backend.mir.asm.option.unsupported");
     let mut value = base();
     *value
         .pointer_mut("/functions/0/exprs/2/kind/options")
         .unwrap() = serde_json::json!(["volatile", "volatile"]);
-    expect(value, "backend.mir.inline_asm.option.duplicate");
+    expect(value, "backend.mir.asm.option.duplicate");
     let mut value = base();
     *value
         .pointer_mut("/functions/0/exprs/3/kind/template")
@@ -674,8 +674,7 @@ fn extern_native_preflight_reports_all_stable_codes() {
         expect(value, code);
     }
     let mut value = base();
-    *value.pointer_mut("/functions/0/exprs/2/kind/kind").unwrap() =
-        serde_json::json!("inline_asm_future");
+    *value.pointer_mut("/functions/0/exprs/2/kind/kind").unwrap() = serde_json::json!("asm_future");
     expect(value, "backend.mir.native.kind.unsupported");
 }
 

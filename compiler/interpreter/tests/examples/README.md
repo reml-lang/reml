@@ -19,5 +19,5 @@ reml run --engine mir --profile deterministic --mir-trace \
 
 resource limitは`--mir-max-steps`、`--mir-max-call-depth`、`--mir-max-allocation-bytes`、`--timeout-ms`で指定する。step実行は`--mir-step into|over|out`と`--mir-step-reference-depth`を使う。
 
-async/effect、plugin bootstrap、FFI、pointer、`inline_asm`、`llvm_ir!`はsilent
+async/effect、plugin bootstrap、FFI、pointer、`asm`、`llvm_ir!`はsilent
 fallbackせずstable diagnosticで拒否する。

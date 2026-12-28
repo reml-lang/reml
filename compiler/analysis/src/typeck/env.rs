@@ -1876,6 +1876,18 @@ impl TypeEnv {
         }
     }
 
+    /// Looks up a parameter or a variable of the enclosing function.
+    pub(crate) fn lookup_local(&self, name: &str) -> Option<&Binding> {
+        let binding = self.lookup(name)?;
+        let declared_here = !binding.module_value
+            && !binding.imported
+            && binding.semantic_definition.is_none()
+            && self
+                .lookup_surface_metadata(name)
+                .is_some_and(|surface| surface.visibility == SurfaceVisibility::User);
+        declared_here.then_some(binding)
+    }
+
     pub(crate) fn mark_module_value(&mut self, name: &str) {
         if let Some(binding) = self.bindings.get_mut(name) {
             binding.module_value = true;

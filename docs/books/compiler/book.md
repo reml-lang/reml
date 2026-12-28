@@ -4900,7 +4900,7 @@ Binaryと左右identifierのspanはすべてouter string literalと同じにな�
 
 ### 全variant巡回は保守コストを持つ
 
-`normalize_expr_string_interpolation`はCall、Binary、IfElse、Match、Block、Handle、InlineAsm、LlvmIrなど多数のvariantへ手書きで降ります。新ExprKindを追加しwildcardで吸収してしまうと、その下のstringが正規化されない可能性があります。
+`normalize_expr_string_interpolation`はCall、Binary、IfElse、Match、Block、Handle、Asm、LlvmIrなど多数のvariantへ手書きで降ります。新ExprKindを追加しwildcardで吸収してしまうと、その下のstringが正規化されない可能性があります。
 
 さらにDeclKind::ImplやModuleは専用の再帰を持ちます。型record defaultのようなcross-edgeがすべて巡回されているかもreview対象です。AST visitor frameworkがない場合、こうしたpassごとの巨大matchが同期点になります。
 
@@ -10135,7 +10135,7 @@ flowchart TD
 `canonical_effect_taxonomy`は`async`や`io.async`を`runtime.async`へ寄せるaliasを持ちます。descriptor解決でもasync prefixはruntime.async IDに到達します。そのdescriptorのstageはstableで、主要scopeは`runtime.async`、補助scopeは`runtime`です。表記の正規化は、元のeffect名をtyped callから消す処理とは別です。taxonomyはpolicy照合用の正準語彙です。
 
 <!-- walkthrough -->
-#### Walkthrough 24: `native.inline_asm`は単なるunsafeではない
+#### Walkthrough 24: `native.asm`は単なるunsafeではない
 
 native inline assemblyはspecial IDとして解決され、experimental stageを持ちます。effect scopeもnative contract定数に基づく複数の要求へつながります。functionが`unsafe` annotationを持つだけでは、experimental stageとruntime capability提供が自動的に満たされるわけではありません。静的なunsafe annotation、syntax/target gate、capability/stageを別々に通す必要があります。
 
@@ -10581,7 +10581,7 @@ debugでは最終diagnostic文字列から逆に推測しすぎません。trait
 
 このファイルは一見すると巨大なmatch表です。しかし読み方は、入力正規化、分類、descriptor構築、集合化、runtime表現の五段に分けられます。最初に`CapabilityPattern`とspecial ID一覧を見ます。patternはprefixと最終IDの対応、specialは完全一致が必要な語彙です。次に`CapabilityDescriptor::resolve`の判定順を紙へ書きます。空、colon除去、lowercase、console segmentのspecial branch、`::`から`.`、special exact、prefix、user-defined fallbackという順序が、表の内容以上に意味を持ちます。
 
-次に`with_id`へ進み、stage assignmentとeffect scope assignmentを別々に記録します。同じmatch式または近接するhelperにあっても、stageは許容rank、scopeは関連契約です。IDを一つ選び、`resolve`から`with_id`へ入り、primary/auxiliary scopeまで実値を追います。`io`、`runtime.async`、`ffi`、`audit`、`native.inline_asm`の五件を比較すると、group ID、stable ID、experimental ID、補助scopeの違いが見えます。
+次に`with_id`へ進み、stage assignmentとeffect scope assignmentを別々に記録します。同じmatch式または近接するhelperにあっても、stageは許容rank、scopeは関連契約です。IDを一つ選び、`resolve`から`with_id`へ入り、primary/auxiliary scopeまで実値を追います。`io`、`runtime.async`、`ffi`、`audit`、`native.asm`の五件を比較すると、group ID、stable ID、experimental ID、補助scopeの違いが見えます。
 
 `canonical_effect_taxonomy`はdescriptor resolverと似ているため、同じ関数だと思い込みやすいです。二つの入力集合を作り、両APIの結果を比較します。alias正規化結果とcapability descriptor IDが一致するcase、一致の前にspecial handlingが入るcase、user-definedへ落ちるcaseを分けます。重複配列は`canonical_effect_taxonomies`へ渡し、BTreeSetによるsort/dedupを確認します。
 
@@ -12554,11 +12554,11 @@ async familyをeffectへ縮約すると、scheduler固有のprimitiveをMIR core
 
 dedicated shared Async/Await variantが残っている理由はcurrent sourceだけから断定しません。migration途中、別producer、互換fixture、将来設計かもしれません。dead variantを削除する前にrepository全体のserde fixturesとconsumer matchを検索します。
 
-#### B.12 Unsafe、InlineAsm、LlvmIr、Unknown
+#### B.12 Unsafe、Asm、LlvmIr、Unknown
 
 Unsafe wrapperは「内部の全操作が安全になった」というmarkerではありません。むしろsource authorがescape hatch scopeを明示したことを保持します。backendがunsafeの存在だけでvalidationを省略するなら危険であり、native operandとtarget featureを別に検査します。
 
-InlineAsm optionsは共有enumへのprojectionで未対応variantを拒否し得ます。template、operand constraints、clobber、options、dialect、volatileなどのfieldごとにbackendの対応を確認します。LLVM IRも文字列を信頼して直接emitせず、parse/verifyを行う必要があります。
+Asm optionsは共有enumへのprojectionで未対応variantを拒否し得ます。template、operand constraints、clobber、options、dialect、volatileなどのfieldごとにbackendの対応を確認します。LLVM IRも文字列を信頼して直接emitせず、parse/verifyを行う必要があります。
 
 Unknownにはrecoveryとforward compatibilityの二つの文脈があります。typed Unknownが成功artifactへ入るならconsumerのUnknown policyが必要です。共有enumの`serde(other)` Unknownは未知tagを吸収しますが、schema exact checkを先に通すため未来schema全体を黙認する用途ではありません。
 
@@ -13336,7 +13336,7 @@ interpreter crateはlocal dependencyとして`reml_contracts`だけを持ち、s
 
 `MIR_VARIANT_INVENTORY`はwire expression variantへPractical、ExperimentalUnsupported、NativeUnsupportedを付けます。これはsupport状況をmachine-readableにする試みです。scalar、block、closure、match、call等はPractical、async/effect群はExperimentalUnsupported、unsafe/inline asm/LLVM IRはNativeUnsupportedと記録されます。
 
-ここには重要なcurrent-source上の差があります。preflightはAsync/Await、Unsafe、InlineAsm/LlvmIr、Unknownを拒否しますが、PerformCall、Handle、Resume、EffectBlockは拒否しません。evaluatorにはこれらeffect branchの実装があります。したがってinventoryのeffect四項を「loaderが必ず拒否する」と説明してはいけません。ラベルは公開inventoryの宣言であり、実際のreachable behaviorはpreflightとevaluatorを照合して決めます。この差はcharacterization testと設計判断が必要な不整合です。
+ここには重要なcurrent-source上の差があります。preflightはAsync/Await、Unsafe、Asm/LlvmIr、Unknownを拒否しますが、PerformCall、Handle、Resume、EffectBlockは拒否しません。evaluatorにはこれらeffect branchの実装があります。したがってinventoryのeffect四項を「loaderが必ず拒否する」と説明してはいけません。ラベルは公開inventoryの宣言であり、実際のreachable behaviorはpreflightとevaluatorを照合して決めます。この差はcharacterization testと設計判断が必要な不整合です。
 
 ```mermaid
 flowchart TB
@@ -13349,7 +13349,7 @@ flowchart TB
 <!-- walkthrough -->
 ### Walkthrough 1: supportを三箇所で確認する
 
-あるvariantが使えるか調べるとき、inventory entry、`preflight_variants`、`eval_expr_kind`の三箇所を読みます。Asyncはinventoryでexperimental、preflightで拒否、evaluatorでもerrorとなり一致します。PerformCallはinventoryでexperimental unsupportedですが、preflightを通り、evaluatorがhandler探索を行います。InlineAsmはnative unsupportedであり、load時に拒否されます。一つの表だけを正本にしません。
+あるvariantが使えるか調べるとき、inventory entry、`preflight_variants`、`eval_expr_kind`の三箇所を読みます。Asyncはinventoryでexperimental、preflightで拒否、evaluatorでもerrorとなり一致します。PerformCallはinventoryでexperimental unsupportedですが、preflightを通り、evaluatorがhandler探索を行います。Asmはnative unsupportedであり、load時に拒否されます。一つの表だけを正本にしません。
 
 ## 3. wire envelopeを内部programへ変える
 
@@ -14082,7 +14082,7 @@ Handleはtargetとoperation/return entry bodiesを列挙します。handler para
 
 #### B.6 native
 
-InlineAsmはoutput targetとinput expr、LLVM IRはinputsを列挙します。loadは結局native unsupportedですが、malformed referenceを先にprelinkで拒否し得ます。failure priorityとしては、danglingがnative unsupportedより先になります。unsupported featureでもstructural validationを省かない設計です。
+Asmはoutput targetとinput expr、LLVM IRはinputsを列挙します。loadは結局native unsupportedですが、malformed referenceを先にprelinkで拒否し得ます。failure priorityとしては、danglingがnative unsupportedより先になります。unsupported featureでもstructural validationを省かない設計です。
 
 #### B.7 DFS complexity
 
@@ -17887,7 +17887,7 @@ intrinsic specにrequired featureがあり、`TargetMachine.features`に存在�
 
 ### 9.11 inline LLVM/assemblyは二重鍵で許可する
 
-`unstable.rs`は`unstable:inline_asm`と`unstable:llvm_ir`を厳密にparseします。annotationが存在するだけでは足りず、compilerが`native-unstable` feature付きでbuildされている必要があります。typoした`inline_asn`やprefixが長い`inline_asm_typo`を受けないtestは、部分一致によるauthority拡大を防ぎます。
+`unstable.rs`は`unstable:asm`と`unstable:llvm_ir`を厳密にparseします。annotationが存在するだけでは足りず、compilerが`native-unstable` feature付きでbuildされている必要があります。typoした`asn`やprefixが長い`asm_typo`を受けないtestは、部分一致によるauthority拡大を防ぎます。
 
 annotationは「このsourceが危険機能を意図して使う」という宣言、compile featureは「このcompiler配布物が危険機能を実装・許可する」という宣言です。二つを分けることで、通常compilerへ細工したMIRを渡すだけではnative fragmentを有効化できません。
 

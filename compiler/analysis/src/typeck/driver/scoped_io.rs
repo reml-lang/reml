@@ -856,7 +856,7 @@ impl<'a> Checker<'a, '_> {
                 Kind::Unknown
                     | Kind::Unsafe { .. }
                     | Kind::Handle { .. }
-                    | Kind::InlineAsm { .. }
+                    | Kind::Asm { .. }
                     | Kind::LlvmIr { .. }
             )
         {
@@ -1180,7 +1180,7 @@ impl<'a> Checker<'a, '_> {
                 let mut result = Value::default();
                 for child in children {
                     let value = self.expression(module, child, env, returned);
-                    if matches!(expr.kind, Kind::InlineAsm { .. } | Kind::LlvmIr { .. }) {
+                    if matches!(expr.kind, Kind::Asm { .. } | Kind::LlvmIr { .. }) {
                         self.check_unresolved_call(site, std::slice::from_ref(&value));
                     } else if self.summarizing && !value.borrows().is_empty() {
                         self.check_unresolved_call(site, std::slice::from_ref(&value));

@@ -338,11 +338,11 @@ FFI全体の境界・所有権・効果は[FFI と unsafe ブロック](#d1-ffi-
 
 ## インラインアセンブリと LLVM IR
 
-`inline_asm`と`llvm_ir!`は、`unsafe`境界の内側で使用するnative構文です。macOS arm64のLLVM AOTではどちらも正式対応です。macOS 15.8.3・LLVM 19.1.7で、各例を最適化0・2でビルドして終了値42を確認しました。
+`asm`と`llvm_ir!`は、`unsafe`境界の内側で使用するnative構文です。macOS arm64のLLVM AOTではどちらも正式対応です。macOS 15.8.3・LLVM 19.1.7で、各例を最適化0・2でビルドして終了値42を確認しました。
 
 | 対象 | 正式対応 | Capability |
 | --- | --- | --- |
-| macOS arm64・LLVM AOT | `inline_asm`、`llvm_ir!` | それぞれ `native.inline_asm`、`native.llvm_ir`。Stable Stage |
+| macOS arm64・LLVM AOT | `asm`、`llvm_ir!` | それぞれ `native.asm`、`native.llvm_ir`。Stable Stage |
 
 | 条件 | 役割 |
 | --- | --- |
@@ -350,27 +350,20 @@ FFI全体の境界・所有権・効果は[FFI と unsafe ブロック](#d1-ffi-
 | 包含関数の `!{native, unsafe}` | ABI・メモリ境界を跨ぐ処理と `unsafe` 操作の効果を宣言する |
 | targetを限定する `@cfg` | 適用するCPU、OSまたはfamilyを限定する |
 | Capability許可 | 実際の構文に対応するIDを公開CLIの `--capability` などで明示する |
-| 一致する `@unstable` | 実験的な対象で `"inline_asm"` または `"llvm_ir"` を指定する。正式対応の対象では省略できる |
+| 一致する `@unstable` | 実験的な対象で `"asm"` または `"llvm_ir"` を指定する。正式対応の対象では省略できる |
 
 条件の検査順と属性の引数は[属性（Attributes）](../compile-time/attributes.md#b6-属性attributes)、型・命令・レジスタの制約と診断は[`effect {native}` の意味と境界](#d2-effect-native-の意味と境界)に従います。 [条件付きコンパイル](../compile-time/attributes.md#条件付きコンパイル属性-cfg) [不安定機能属性](../compile-time/attributes.md#不安定機能属性-unstable) [nativeの検査](#effect_native_semantics_boundary)
 
-`inline_asm`のoutput先は、`var`の変数か、代入で書き込める配列・整数sliceの要素です。タプル要素、recordのfield、二次元配列の要素は指定できません。
-
-**インラインアセンブリ (`inline_asm`)**
+**インラインアセンブリ (`asm`)**
 
 ```reml
 @cfg(target_os: "macos")
 @cfg(target_arch: "aarch64")
-unsafe fn add_native(a: i64, b: i64) -> i64 !{native, unsafe} {
-  var output: i64 = 0
-  unsafe {
-    inline_asm("add $0, $1, $2", outputs("=r": output), inputs("r": a, "r": b))
-  }
-  output
-}
+fn add_native(a: i64, b: i64) -> i64 !{native, unsafe} =
+  unsafe asm(a, b) -> (sum: i64) options(pure) { "add $sum, $a, $b" }
 ```
 
-`$0` が出力、`$1` と `$2` が入力です。テンプレートはAArch64の命令表記を使い、`i64` の値を汎用レジスタに渡します。 [macOSで実行できる例](../../tests/conformance/documents/spec/1-1-syntax/native_inline_asm_macos.reml) [実験的なx86-64の宣言例](../../tests/compatibility/documents/1-1-syntax/native_inline_asm.reml)
+`a` と `b` を入力として渡し、`sum` に書いた値が式の値になります。レジスタは処理系が選び、命令文では名前で参照します。書き方と条件は[`asm` 式の契約](#asm-式の契約)にあります。 [macOSで実行できる例](../../tests/conformance/documents/spec/1-1-syntax/native_asm_macos.reml) [実験的なx86-64の宣言例](../../tests/compatibility/documents/1-1-syntax/native_asm.reml)
 
 **LLVM中間表現の直接埋め込み (`llvm_ir!`)**
 
@@ -387,10 +380,102 @@ unsafe fn add_native(a: i32, b: i32) -> i32 !{native, unsafe} {
 Remlの`i32`にLLVMの`i32`が対応します。`nsw`付きの加算では、呼び出し側が結果の符号付きオーバーフローを防ぐ必要があります。 [macOSで実行できる例](../../tests/conformance/documents/spec/1-1-syntax/native_llvm_ir_macos.reml) [実験的な宣言例](../../tests/compatibility/documents/1-1-syntax/native_llvm_ir.reml)
 
 ```sh
-reml build --engine aot --backend llvm --optimization 2 --capability native.inline_asm \
-  --keep-artifacts ./asm-build tests/conformance/documents/spec/1-1-syntax/native_inline_asm_macos.reml
+reml build --engine aot --backend llvm --optimization 2 --capability native.asm \
+  --keep-artifacts ./asm-build tests/conformance/documents/spec/1-1-syntax/native_asm_macos.reml
 ./asm-build/program
 ```
+
+### `asm` 式の契約
+
+構文は[形式文法](../grammar/grammar.md)、利用条件は[対応表](#c71-ネイティブエスケープハッチinline-asm--llvm-ir)を参照してください。
+
+```reml
+// システムコール。結果と fd は同じ x0 を使い、x1 は壊れる
+let (value, failed) = unsafe asm(fd in x0, bytes in x1, length in x2, 4 in x16)
+  -> (value: i64 in x0, failed: u64) clobbers(x1) { "svc #0x80\ncset $failed, cs" }
+
+// 配列の要素から16バイトを読む。v は作業用のレジスタ
+let sum = unsafe asm(block: mem xs[i]) -> (sum: i64) scratch(v: simd) {
+  """
+  ld1 {$v.16b}, $block
+  addv ${v:b}, $v.16b
+  fmov ${sum:w}, ${v:s}
+  """
+}
+```
+
+**命令文からの参照。** `$名前` は、オペランド、結果、作業用のレジスタのうち、その名前のレジスタ、格納場所、定数を表します。どれでもない名前は、`asm` 式から見えるローカル変数か仮引数を指し、その値を入力として渡します。`${名前:修飾}` はレジスタの表記を選びます。`$$` は `$` 1文字です。`$0` のような番号は使えません。
+
+結果と作業用のレジスタには、`asm` 式から見えるローカル変数や仮引数と同じ名前を付けられません。オペランド、結果、作業用の名前は重複できません。固定レジスタを除き、命令文で使わない名前もエラーです。
+
+**オペランド。**
+
+| 書き方 | 意味 |
+| --- | --- |
+| `name: 式` | 値を渡す。命令文で書き換えてはならない。固定レジスタの入力を壊す場合は、同じレジスタを `clobbers` に書く |
+| `name: var 場所` | 現在の値を渡し、終わったら書き戻す。`var` の変数か、代入できる固定長配列・整数 slice の要素 |
+| `name: mem 場所` | 読むための格納場所を渡す。命令文では `[x8]` のような番地の指定になる。変数か、固定長配列・整数 slice の要素。命令文で書き込んではならない |
+| `name: var mem 場所` | 読み書きする格納場所を渡す。場所の条件は `var` と同じ |
+| `name: const 式` | コンパイル時に決まる整数。10進数で命令文に埋め込む。`#` は付かない |
+
+オペランドの式は左から順に一度ずつ評価し、その後に、命令文に現れた変数を出てくる順に読みます。要素の添字も一度だけ評価し、範囲を検査します。範囲外なら、命令を実行せずに `panic` します。`mem` の範囲検査は、指定した1要素だけを調べます。命令がその先も読み書きするときは、範囲に収まることを作者が確かめます。
+
+タプル要素、レコードのフィールド、二次元配列の要素には書き込めません。書き込めない変数を指定すると `language.binding.immutable_assignment`、レコードのフィールドでは `language.record.immutable_assignment` になります。
+
+**型とレジスタ（AArch64）。**
+
+| 型 | レジスタ | `$name` の展開 | 指定できる修飾 |
+| --- | --- | --- | --- |
+| `i64`、`u64`、ポインタ | 汎用 | `x0` | `w`、`x` |
+| `i32`、`u32` | 汎用 | `w0` | `w`、`x` |
+| `i8`、`u8`、`i16`、`u16` | 汎用 | `w0`。入力は型の符号に従って32ビットに広げる | `w`、`x` |
+| `f64` | SIMD | `d0` | `b`、`h`、`s`、`d`、`q`、`v` |
+| `f32` | SIMD | `s0` | 同上 |
+| `simd`（作業用だけ） | SIMD | `v0` | 同上 |
+
+32ビット以下の整数を `x` で参照したとき、上位32ビットの値は決まっていません。狭い整数の結果は、下位の型幅のビットを読みます。タプル、配列、文字列、`bool`、`char` など、表にない型は渡せません。
+
+ポインタは結果と作業用には使えません。入力では参照先の番地になり、`addr_of` で得たポインタも同じです。失効した登録を指すポインタなら、命令の前に `panic` します。参照先の範囲、整列、書込みの可否は呼び出し側で保証します。
+
+**AArch64 以外の対象。** 命令文から `$名前` を参照できません。`in` で固定レジスタを指定し、命令文にはレジスタ名をそのまま書きます。 [x86-64の例](../../tests/compatibility/documents/1-1-syntax/native_asm.reml)
+
+**結果。** 結果が1つなら、式の値はその値です。2つ以上なら、書いた順のタプルです。`->` を省くと `()` です。命令文は、すべての結果に値を書き込まなければなりません。
+
+**レジスタの割り当て。** 結果、`var`、作業用のレジスタは、互いに、またほかのオペランドとも別のレジスタになります。入力どうしは、値が同じなら同じレジスタになることがあります。
+
+`in x0` は固定レジスタを指定します。入力と結果で同じレジスタを指定すると、入力の値が入った状態で始まり、終わったときの値が結果になります。`clobbers` に入力と同じレジスタを指定すると、命令の後でその値は残っていないものとして扱います。それ以外の重複と、`sp` などの予約レジスタは拒否します。
+
+**副作用。** 何も指定しない `asm` は、メモリを読み書きし、条件フラグを変え、外から見える動作をするものとして扱います。使わない結果があっても削除しません。`options` で、作者が次のことを保証します。
+
+| `options` | 作者が保証すること | 効果 |
+| --- | --- | --- |
+| `pure` | 結果はオペランドだけで決まり、`mem` のほかはメモリに触れず、ほかの動作もしない | 結果を使わなければ削除できる。`nomem` を含む。結果か `var` が必要で、`var mem` とは併用できない |
+| `nomem` | `mem` と `var mem` で渡した要素のほかは、メモリを読み書きしない | 前後のメモリの値を使い続けられる |
+| `preserves_flags` | 条件フラグを変えない | フラグを壊さないとみなす |
+| `alignstack` | — | 命令の前でスタックを対象の境界に揃える |
+
+`clobbers` には、結果にも `var` にも作業用にも書いていないのに壊すレジスタを書きます。命令文は `sp` を変えたり、スタックに積んだりしてはなりません。CPU拡張を要する命令は、対応するCPUとツールチェーンの上で使います。実行時のCPU機能は呼び出し側で保証します。LLVMへ渡した制約、clobber、指定は監査に記録します。
+
+**診断。**
+
+| 入力 | コード |
+| --- | --- |
+| 見つからない名前 | `native.asm.unknown_name` |
+| `$0`、`$` の後ろが名前でない | `native.asm.reference` |
+| 命令文で使っていないオペランドや結果 | `native.asm.unused_operand` |
+| 名前の重複 | `native.asm.duplicate_name` |
+| 結果や作業用の名前が、見えている変数と同じ | `native.asm.result_shadows` |
+| 表にない型 | `native.asm.operand_type` |
+| `mem` や `var` に渡せない場所 | `native.asm.place` |
+| `const` がコンパイル時に決まらない | `native.asm.const_operand` |
+| レジスタの種類に合わない修飾 | `native.asm.modifier` |
+| 名前付きのラベル（`loop:`）。`1:` と `1b`、`1f` を使う | `native.asm.named_label` |
+| 固定レジスタの重複、予約レジスタ | `native.asm.register_conflict`、`native.asm.reserved_register` |
+| 知らない `options` | `native.asm.option` |
+| 結果も `var` もない `pure`、`var mem` のある `pure` | `native.asm.pure_without_result`、`native.asm.pure_memory_write` |
+| AArch64 以外で `$名前` を使う | `native.asm.target_unsupported` |
+| 組み立てられない命令。元の行と展開後の命令を示す | `native.asm.instruction` |
+| 廃止した `inline_asm(...)` | `native.asm.retired_syntax` |
 
 <a name="d2-effect-native-の意味と境界"></a>
 <a name="effect_native_semantics_boundary"></a>
@@ -402,7 +487,7 @@ nativeに関する条件は、ソースの利用、型付きABI契約、LLVMで�
 
 `native` は、ABI/メモリ境界を跨ぐネイティブ操作を監査対象として記録する効果です。`unsafe` を置き換えません。
 
-`@intrinsic` や `std.interop` / `internal` 側の埋め込みAPIを使う関数/モジュールは、`native` 効果注釈を必須とします。`inline_asm` / `llvm_ir!` には、nativeとunsafeの両方の条件を適用します。
+`@intrinsic` や `std.interop` / `internal` 側の埋め込みAPIを使う関数/モジュールは、`native` 効果注釈を必須とします。`asm` / `llvm_ir!` には、nativeとunsafeの両方の条件を適用します。
 
 ソースの構文例は [ネイティブエスケープハッチ（Inline ASM / LLVM IR）](#c71-ネイティブエスケープハッチinline-asm--llvm-ir)、属性の引数・対象は [属性契約](../compile-time/attributes.md)を参照してください。
 
@@ -414,13 +499,13 @@ nativeに関する条件は、ソースの利用、型付きABI契約、LLVMで�
 
 | 条件 | 違反時の診断・扱い |
 | --- | --- |
-| `!{native}` を宣言する | `native.inline_asm.missing_effect` / `native.llvm_ir.missing_effect` / `native.intrinsic.missing_effect` |
-| `inline_asm` / `llvm_ir!` を `@cfg` のtarget条件で限定する。キーは `target_arch` / `target_os` / `target_family` | inline asm / LLVM IRの属性欠落は `native.inline_asm.missing_cfg` / `native.llvm_ir.missing_cfg`。target条件でない場合は `native.target_cfg.invalid`、compile targetとの不一致は `native.target_cfg.unsupported` |
-| 実験的な対象では対応する `@unstable("inline_asm")` / `@unstable("llvm_ir")` を指定する | 欠落は `native.inline_asm.unstable_annotation_missing` / `native.llvm_ir.unstable_annotation_missing`。正式対応の対象では省略できる |
+| `!{native}` を宣言する | `native.asm.missing_effect` / `native.llvm_ir.missing_effect` / `native.intrinsic.missing_effect` |
+| `asm` / `llvm_ir!` を `@cfg` のtarget条件で限定する。キーは `target_arch` / `target_os` / `target_family` | inline asm / LLVM IRの属性欠落は `native.asm.missing_cfg` / `native.llvm_ir.missing_cfg`。target条件でない場合は `native.target_cfg.invalid`、compile targetとの不一致は `native.target_cfg.unsupported` |
+| 実験的な対象では対応する `@unstable("asm")` / `@unstable("llvm_ir")` を指定する | 欠落は `native.asm.unstable_annotation_missing` / `native.llvm_ir.unstable_annotation_missing`。正式対応の対象では省略できる |
 | unstableのkindを文字列かつ既知名とし、同kindを重複させない | native側では `native.unstable.annotation_invalid`。source属性の構造診断は1.9にも従う |
 | `unsafe`の境界と効果を示す | ブロックの欠落は `native.unsafe_required`、効果の欠落は `effects.contract.mismatch` |
-| 実際に使う構文のCapability許可を持つ | `native.inline_asm` / `native.llvm_ir` を実使用から要求する。許可の欠落は `native.capability.denied`、許可のStage不足は `effects.contract.stage_mismatch` |
-| 構文を実行できるtargetとバックエンドを選ぶ | Wasmは `target.wasm.inline_asm_unsupported` / `target.wasm.llvm_ir_unsupported`。QBE・Craneliftでは `execution.aot.backend_unsupported`、MIR実行では `execution.mir.native_unsupported` |
+| 実際に使う構文のCapability許可を持つ | `native.asm` / `native.llvm_ir` を実使用から要求する。許可の欠落は `native.capability.denied`、許可のStage不足は `effects.contract.stage_mismatch` |
+| 構文を実行できるtargetとバックエンドを選ぶ | Wasmは `target.wasm.asm_unsupported` / `target.wasm.llvm_ir_unsupported`。QBE・Craneliftでは `execution.aot.backend_unsupported`、MIR実行では `execution.mir.native_unsupported` |
 
 > **現行frontendの診断（2026-10-30）。** 選定したnative違反では、warningでもMIRを発行せず非ゼロ終了となりました。未知の kind や文字列以外の引数を使った検証入力には `language.attribute.invalid_arguments` とnative側の診断が併存します。
 >
@@ -434,10 +519,9 @@ nativeに関する条件は、ソースの利用、型付きABI契約、LLVMで�
 
 | 対象 | 必須条件・失敗時の扱い |
 | --- | --- |
-| operand / 結果のABI契約 | 欠落は `native.inline_asm.typed_contract_missing` / `native.llvm_ir.typed_contract_missing` として成果物生成前に拒否する |
-| inline asm outputのwriteback | scalar / pointer / reference / indirect aggregateの方式を保持する。欠落は `native.inline_asm.typed_contract_missing`、ABI型との矛盾は `native.inline_asm.writeback_mismatch`。複数outputは宣言順のLLVM struct要素へ一対一に対応させる |
-| output target | `var`の変数、または代入で書き込める固定長配列・整数sliceの要素に限る。要素の添字は一度だけ評価し、範囲を検査する。literal/計算式、タプル要素、二次元配列の要素、書き込めない配列の要素は `native.inline_asm.output_invalid`、immutableな変数は `language.binding.immutable_assignment`。record fieldはreadonlyなので、mutableな束縛からの参照も `language.record.immutable_assignment` |
-| output storeのalignment | compile targetのLLVM data layoutとABI契約から解決し、`store ... align N` へ明示する。解決不能な型/address spaceは `native.inline_asm.alignment_unresolved`。hostの既定値へfallbackしない |
+| operand / 結果のABI契約 | 欠落は `native.asm.typed_contract_missing` / `native.llvm_ir.typed_contract_missing` として成果物生成前に拒否する |
+| `asm` の結果と `var` のwriteback | scalar / pointer / reference / indirect aggregateの方式を保持する。欠落は `native.asm.typed_contract_missing`、ABI型との矛盾は `native.asm.writeback_mismatch`。複数ある場合は、宣言順にLLVM struct要素へ一対一に対応させる |
+| 書き戻すときのalignment | compile targetのLLVM data layoutとABI契約から解決し、`store ... align N` へ明示する。解決不能な型/address spaceは `native.asm.alignment_unresolved`。hostの既定値へfallbackしない |
 
 `llvm_ir!` のplaceholder型・結果型はABI契約と一致させます。不一致は `native.llvm_ir.operand_type_mismatch` / `native.llvm_ir.result_type_mismatch` で拒否し、暗黙のwidening・narrowing・bitcastは行いません。
 
@@ -445,15 +529,7 @@ pointerはaddress spaceまで一致させます。
 
 aggregateは `indirect` とされたものだけをopaque pointerとして渡し、target data layoutが未確定のdirect aggregateを推測しません。
 
-inline asmのexplicit registerはtargetごとにaliasを正規化します。同一registerの重複は `native.inline_asm.register_conflict`、stack pointerやplatform予約registerの使用は `native.inline_asm.reserved_register` として成果物生成前に拒否します。
-
-macOS arm64ではAArch64のアセンブリ方言とLLVMのoperand表記を使います。`outputs("=r": place)` と `inputs("r": value)` は汎用レジスタを割り当て、`$0` から出力、入力の順に参照します。`w` / `x` は浮動小数点・SIMDレジスタの制約、`I` / `J` / `K` / `L` / `M` / `N` は即値、`m` / `Q` はメモリの制約です。明示レジスタや結合operandは対象LLVMが認める組み合わせに従います。
-
-出力の制約を `+` で始めると、`outputs("+r": x)` のように出力先の現在値を読んでから書き戻します。番号は出力1つ分で、入力の番号は変わりません。`=m` や `+m` のようなメモリ制約の出力は、テンプレートが出力先の格納域を直接読み書きします。
-
-`Ptr<T>` などのポインタを入力や `+r` に渡すと、テンプレートには参照先のアドレスが入ります。`addr_of` で得たポインタも同じです。失効した登録を指すポインタは、命令の前にpanicします。参照先の範囲、整列、書込みの可否は呼び出し側で保証します。ポインタ型の出力には、テンプレートが書いた値がそのまま入ります。
-
-テンプレートが出力以外のレジスタや条件フラグを変更する場合は `clobbers` に指定します。operandに含まれないメモリを読み書きする場合は `clobbers("memory")` を指定します。`options("volatile")` はLLVM上で副作用のある命令列として扱われます。CPU拡張を要する命令は対応するCPUとツールチェーン上で使います。実行時のCPU機能は呼び出し側で保証します。制約・clobber・optionは監査に記録します。
+`asm` の固定レジスタはtargetごとに別名を正規化します。重複は `native.asm.register_conflict`、stack pointerやplatform予約registerの使用は `native.asm.reserved_register` として成果物生成前に拒否します。
 
 **LLVM IRの範囲とlowering。** `llvm_ir!` は、分岐やループを含まないstraight-lineの算術・bit演算・比較・変換からなる、定義済みsubsetに限ります。
 

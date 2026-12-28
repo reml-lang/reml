@@ -1,7 +1,7 @@
 //! Checks the shape and assignment position of rec expressions using borrowed AST nodes and diagnostics.
 use super::ast::{
-    Decl, DeclKind, Expr, ExprKind, HandlerEntry, InlineAsmExpr, InterpolatedStringSegment,
-    LlvmIrExpr, MatchArm, Module, Stmt, StmtKind,
+    Decl, DeclKind, Expr, ExprKind, HandlerEntry, InterpolatedStringSegment, LlvmIrExpr, MatchArm,
+    Module, Stmt, StmtKind,
 };
 use crate::diagnostic::{DiagnosticDomain, DiagnosticSeverity, FrontendDiagnostic};
 use crate::error::Recoverability;
@@ -56,7 +56,11 @@ fn walk_expr(expr: &Expr, diagnostics: &mut Vec<FrontendDiagnostic>) {
         ExprKind::Call { callee, args } => walk_call(callee, args, diagnostics),
         ExprKind::PerformCall { call } => walk_expr(&call.argument, diagnostics),
         ExprKind::Resume { value } => walk_expr(value, diagnostics),
-        ExprKind::InlineAsm(asm) => walk_asm(asm, diagnostics),
+        ExprKind::Asm(asm) => {
+            for operand in &asm.operands {
+                walk_expr(&operand.value, diagnostics);
+            }
+        }
         ExprKind::LlvmIr(ir) => walk_llvm_inputs(ir, diagnostics),
         ExprKind::Pipe { left, right, .. } | ExprKind::Binary { left, right, .. } => {
             walk_expr(left, diagnostics);
@@ -179,15 +183,6 @@ fn walk_call(callee: &Expr, args: &[Expr], diagnostics: &mut Vec<FrontendDiagnos
     walk_expr(callee, diagnostics);
     for arg in args {
         walk_expr(arg, diagnostics);
-    }
-}
-
-fn walk_asm(asm: &InlineAsmExpr, diagnostics: &mut Vec<FrontendDiagnostic>) {
-    for output in &asm.outputs {
-        walk_expr(&output.target, diagnostics);
-    }
-    for input in &asm.inputs {
-        walk_expr(&input.expr, diagnostics);
     }
 }
 

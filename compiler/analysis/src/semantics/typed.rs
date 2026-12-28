@@ -844,13 +844,13 @@ pub enum TypedExprKind {
         body: Box<TypedExpr>,
     },
     /// Inline assembly.
-    InlineAsm {
+    Asm {
         /// The assembly template.
         template: String,
         /// The output operands.
-        outputs: Vec<TypedInlineAsmOutput>,
+        outputs: Vec<TypedAsmOutput>,
         /// The input operands.
-        inputs: Vec<TypedInlineAsmInput>,
+        inputs: Vec<TypedAsmInput>,
         /// The clobbers.
         clobbers: Vec<String>,
         /// The assembly options.
@@ -968,7 +968,7 @@ pub struct TypedEffectMeta {
 
 /// Type information for an inline assembly output.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct TypedInlineAsmOutput {
+pub struct TypedAsmOutput {
     /// The constraint string.
     pub constraint: String,
     /// The output target expression.
@@ -977,7 +977,7 @@ pub struct TypedInlineAsmOutput {
 
 /// Type information for an inline assembly input.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct TypedInlineAsmInput {
+pub struct TypedAsmInput {
     /// The constraint string.
     pub constraint: String,
     /// The input expression.

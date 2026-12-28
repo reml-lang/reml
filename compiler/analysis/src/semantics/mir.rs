@@ -20,20 +20,20 @@ use reml_mir::{
     MirActivePatternCall as SharedActivePatternCall,
     MirActivePatternEnvelope as SharedActivePatternEnvelope,
     MirActivePatternKind as SharedActivePatternKind,
-    MirActiveReturnCarrier as SharedActiveReturnCarrier, MirDebugFunction, MirDebugInfo,
-    MirDebugLocation, MirDebugRange, MirDebugScope, MirDebugSource,
+    MirActiveReturnCarrier as SharedActiveReturnCarrier, MirAsmInput as SharedAsmInput,
+    MirAsmOption as SharedAsmOption, MirAsmOutput as SharedAsmOutput, MirDebugFunction,
+    MirDebugInfo, MirDebugLocation, MirDebugRange, MirDebugScope, MirDebugSource,
     MirEffectCall as SharedEffectCall, MirEffectMeta as SharedEffectMeta, MirEnvelopeHeader,
     MirExecutableBodyEnvelope, MirExternAbi as SharedExternAbi,
     MirExternBinding as SharedExternBinding, MirFunctionEnvelope,
     MirHandlerDecl as SharedHandlerDecl, MirHandlerEntry as SharedHandlerEntry,
-    MirIdentifier as SharedIdentifier, MirInlineAsmInput as SharedInlineAsmInput,
-    MirInlineAsmOption as SharedInlineAsmOption, MirInlineAsmOutput as SharedInlineAsmOutput,
-    MirIntBase, MirJumpTarget as SharedJumpTarget, MirMatchArm as SharedMatchArm, MirParameter,
-    MirPattern as SharedPattern, MirPatternKind as SharedPatternKind,
-    MirPatternRecordField as SharedPatternRecordField, MirPilotExpr, MirPilotExprKind,
-    MirPilotSubsetError, MirPluginBootstrap, MirPrimitiveType, MirProducer, MirRecordField,
-    MirScalarLiteral, MirSlicePattern as SharedSlicePattern, MirSliceRest as SharedSliceRest,
-    MirStringKind, MirTaggedPatternKind as SharedTaggedPatternKind, MirTargetContract,
+    MirIdentifier as SharedIdentifier, MirIntBase, MirJumpTarget as SharedJumpTarget,
+    MirMatchArm as SharedMatchArm, MirParameter, MirPattern as SharedPattern,
+    MirPatternKind as SharedPatternKind, MirPatternRecordField as SharedPatternRecordField,
+    MirPilotExpr, MirPilotExprKind, MirPilotSubsetError, MirPluginBootstrap, MirPrimitiveType,
+    MirProducer, MirRecordField, MirScalarLiteral, MirSlicePattern as SharedSlicePattern,
+    MirSliceRest as SharedSliceRest, MirStringKind,
+    MirTaggedPatternKind as SharedTaggedPatternKind, MirTargetContract,
     NativeAggregatePassMode as SharedNativeAggregatePassMode,
     NativeIntegerSignedness as SharedNativeIntegerSignedness,
     NativeOperandType as SharedNativeOperandType,
@@ -878,6 +878,7 @@ pub fn debug_info_from_module_source(
             scope: MirDebugScope {
                 function: function.name.clone(),
             },
+            asm_lines: Vec::new(),
         });
         next_location_id += 1;
 
@@ -890,6 +891,7 @@ pub fn debug_info_from_module_source(
                 scope: MirDebugScope {
                     function: function.name.clone(),
                 },
+                asm_lines: asm_lines(expr, source),
             });
             next_location_id += 1;
         }
@@ -945,6 +947,7 @@ pub fn debug_info_from_module_sources(
                 scope: MirDebugScope {
                     function: function.name.clone(),
                 },
+                asm_lines: Vec::new(),
             });
             next_location_id += 1;
             for expr in &function.exprs {
@@ -958,6 +961,7 @@ pub fn debug_info_from_module_sources(
                     scope: MirDebugScope {
                         function: function.name.clone(),
                     },
+                    asm_lines: asm_lines(expr, source),
                 });
                 next_location_id += 1;
             }
@@ -969,6 +973,20 @@ pub fn debug_info_from_module_sources(
         functions,
         locations,
     }
+}
+
+/// Finds where each line of an `asm` template starts in the source.
+fn asm_lines(expr: &MirExpr, source: &str) -> Vec<u32> {
+    let MirExprKind::Asm { .. } = &expr.kind else {
+        return Vec::new();
+    };
+    source
+        .get(expr.span.start as usize..expr.span.end as usize)
+        .map(crate::parser::asm_template::asm_literal_lines)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|offset| expr.span.start + offset as u32)
+        .collect()
 }
 
 fn compute_line_starts(source: &str) -> Vec<u32> {
@@ -1546,17 +1564,17 @@ impl TryFrom<&MirExpr> for MirPilotExpr {
             MirExprKind::Resume { value } => MirPilotExprKind::Resume { value: *value },
             MirExprKind::EffectBlock { body } => MirPilotExprKind::EffectBlock { body: *body },
             MirExprKind::Unsafe { body } => MirPilotExprKind::Unsafe { body: *body },
-            MirExprKind::InlineAsm {
+            MirExprKind::Asm {
                 template,
                 outputs,
                 inputs,
                 clobbers,
                 options,
-            } => MirPilotExprKind::InlineAsm {
+            } => MirPilotExprKind::Asm {
                 template: template.clone(),
                 outputs: outputs
                     .iter()
-                    .map(|output| SharedInlineAsmOutput {
+                    .map(|output| SharedAsmOutput {
                         constraint: output.constraint.clone(),
                         target: output.target,
                         operand_type: Some(output.operand_type.clone()),
@@ -1565,7 +1583,7 @@ impl TryFrom<&MirExpr> for MirPilotExpr {
                     .collect(),
                 inputs: inputs
                     .iter()
-                    .map(|input| SharedInlineAsmInput {
+                    .map(|input| SharedAsmInput {
                         constraint: input.constraint.clone(),
                         expr: input.expr,
                         operand_type: Some(input.operand_type.clone()),
@@ -1575,12 +1593,12 @@ impl TryFrom<&MirExpr> for MirPilotExpr {
                 options: options
                     .iter()
                     .map(|option| match option.as_str() {
-                        "volatile" => Ok(SharedInlineAsmOption::Volatile),
-                        "sideeffect" => Ok(SharedInlineAsmOption::SideEffect),
-                        "alignstack" => Ok(SharedInlineAsmOption::AlignStack),
-                        "align_stack" => Ok(SharedInlineAsmOption::AlignStackAlias),
+                        "volatile" => Ok(SharedAsmOption::Volatile),
+                        "sideeffect" => Ok(SharedAsmOption::SideEffect),
+                        "alignstack" => Ok(SharedAsmOption::AlignStack),
+                        "align_stack" => Ok(SharedAsmOption::AlignStackAlias),
                         other => Err(MirPilotSubsetError::UnsupportedVariant {
-                            kind: format!("inline_asm.option.{other}"),
+                            kind: format!("asm.option.{other}"),
                         }),
                     })
                     .collect::<Result<Vec<_>, _>>()?,
@@ -1989,13 +2007,13 @@ pub enum MirExprKind {
         body: MirExprId,
     },
     /// Inline assembly.
-    InlineAsm {
+    Asm {
         /// The assembly template.
         template: String,
         /// The output operands.
-        outputs: Vec<MirInlineAsmOutput>,
+        outputs: Vec<MirAsmOutput>,
         /// The input operands.
-        inputs: Vec<MirInlineAsmInput>,
+        inputs: Vec<MirAsmInput>,
         /// The clobbers.
         clobbers: Vec<String>,
         /// The assembly options.
@@ -2097,7 +2115,7 @@ pub struct MirEffectMeta {
 
 /// A MIR inline assembly output.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct MirInlineAsmOutput {
+pub struct MirAsmOutput {
     /// The constraint string.
     pub constraint: String,
     /// The output target expression ID.
@@ -2110,7 +2128,7 @@ pub struct MirInlineAsmOutput {
 
 /// A MIR inline assembly input.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct MirInlineAsmInput {
+pub struct MirAsmInput {
     /// The constraint string.
     pub constraint: String,
     /// The input expression ID.
@@ -3339,19 +3357,19 @@ impl MirExprBuilder {
             typed::TypedExprKind::Unsafe { body } => MirExprKind::Unsafe {
                 body: self.lower_expr(body),
             },
-            typed::TypedExprKind::InlineAsm {
+            typed::TypedExprKind::Asm {
                 template,
                 outputs,
                 inputs,
                 clobbers,
                 options,
-            } => MirExprKind::InlineAsm {
+            } => MirExprKind::Asm {
                 template: template.clone(),
                 outputs: outputs
                     .iter()
                     .map(|output| {
                         let operand_type = native_operand_type(&output.target.ty);
-                        MirInlineAsmOutput {
+                        MirAsmOutput {
                             constraint: output.constraint.clone(),
                             target: self.lower_expr(&output.target),
                             writeback: native_writeback_mode(&operand_type),
@@ -3361,7 +3379,7 @@ impl MirExprBuilder {
                     .collect(),
                 inputs: inputs
                     .iter()
-                    .map(|input| MirInlineAsmInput {
+                    .map(|input| MirAsmInput {
                         constraint: input.constraint.clone(),
                         expr: self.lower_expr(&input.expr),
                         operand_type: native_operand_type(&input.expr.ty),
@@ -4808,7 +4826,7 @@ fn collect_match_lowerings_from_expr(
                 }
             }
         }
-        typed::TypedExprKind::InlineAsm {
+        typed::TypedExprKind::Asm {
             outputs, inputs, ..
         } => {
             for output in outputs {
@@ -5038,10 +5056,10 @@ mod shared_contract_tests {
         let native = expr(
             2,
             "()",
-            MirExprKind::InlineAsm {
+            MirExprKind::Asm {
                 template: "nop".into(),
                 outputs: vec![],
-                inputs: vec![MirInlineAsmInput {
+                inputs: vec![MirAsmInput {
                     constraint: "r".into(),
                     expr: 0,
                     operand_type: SharedNativeOperandType::Integer {
@@ -5054,7 +5072,7 @@ mod shared_contract_tests {
             },
         );
         assert!(
-            matches!(MirPilotExpr::try_from(&native).unwrap().kind, MirPilotExprKind::InlineAsm { options, .. } if options == vec![SharedInlineAsmOption::Volatile])
+            matches!(MirPilotExpr::try_from(&native).unwrap().kind, MirPilotExprKind::Asm { options, .. } if options == vec![SharedAsmOption::Volatile])
         );
         assert!(matches!(
             MirPilotExpr::try_from(&expr(3, "i64", MirExprKind::Unsafe { body: 0 }))

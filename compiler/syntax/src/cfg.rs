@@ -943,12 +943,9 @@ fn prune_expr(
                 }
             }
         }
-        ExprKind::InlineAsm(asm) => {
-            for output in &mut asm.outputs {
-                prune_expr(&mut output.target, env, errors, provenance);
-            }
-            for input in &mut asm.inputs {
-                prune_expr(&mut input.expr, env, errors, provenance);
+        ExprKind::Asm(asm) => {
+            for operand in &mut asm.operands {
+                prune_expr(&mut operand.value, env, errors, provenance);
             }
         }
         ExprKind::LlvmIr(ir) => {

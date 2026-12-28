@@ -683,7 +683,7 @@ intrinsic specにrequired featureがあり、`TargetMachine.features`に存在�
 
 ### 9.11 inline LLVM/assemblyは二重鍵で許可する
 
-`unstable.rs`は`unstable:inline_asm`と`unstable:llvm_ir`を厳密にparseします。annotationが存在するだけでは足りず、compilerが`native-unstable` feature付きでbuildされている必要があります。typoした`inline_asn`やprefixが長い`inline_asm_typo`を受けないtestは、部分一致によるauthority拡大を防ぎます。
+`unstable.rs`は`unstable:asm`と`unstable:llvm_ir`を厳密にparseします。annotationが存在するだけでは足りず、compilerが`native-unstable` feature付きでbuildされている必要があります。typoした`asn`やprefixが長い`asm_typo`を受けないtestは、部分一致によるauthority拡大を防ぎます。
 
 annotationは「このsourceが危険機能を意図して使う」という宣言、compile featureは「このcompiler配布物が危険機能を実装・許可する」という宣言です。二つを分けることで、通常compilerへ細工したMIRを渡すだけではnative fragmentを有効化できません。
 

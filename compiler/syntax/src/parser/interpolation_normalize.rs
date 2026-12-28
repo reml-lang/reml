@@ -1,7 +1,7 @@
 //! Normalizes interpolation AST nodes and emits diagnostics using borrowed nodes, spans, and a diagnostic vector.
 
 use super::ast::{
-    Decl, DeclKind, Expr, ExprKind, HandleExpr, HandlerEntry, Ident, ImplItem, InlineAsmExpr,
+    Decl, DeclKind, Expr, ExprKind, HandleExpr, HandlerEntry, Ident, ImplItem,
     InterpolatedStringSegment, Literal, LiteralKind, LlvmIrExpr, MatchArm, Module, Param, Stmt,
     StmtKind, StringKind, TraitItemKind,
 };
@@ -223,7 +223,11 @@ fn normalize_expr_string_interpolation(expr: &mut Expr, diagnostics: &mut Interp
             normalize_expr_string_interpolation(value, diagnostics);
         }
         ExprKind::Lambda { body, .. } => normalize_expr_string_interpolation(body, diagnostics),
-        ExprKind::InlineAsm(asm) => normalize_asm(asm, diagnostics),
+        ExprKind::Asm(asm) => {
+            for operand in &mut asm.operands {
+                normalize_expr_string_interpolation(&mut operand.value, diagnostics);
+            }
+        }
         ExprKind::LlvmIr(ir) => normalize_llvm_inputs(ir, diagnostics),
         ExprKind::Literal(_)
         | ExprKind::FixityLiteral(_)
@@ -467,15 +471,6 @@ fn normalize_block(
     }
 }
 
-fn normalize_asm(asm: &mut InlineAsmExpr, diagnostics: &mut InterpolationInput<'_>) {
-    for output in &mut asm.outputs {
-        normalize_expr_string_interpolation(&mut output.target, diagnostics);
-    }
-    for input in &mut asm.inputs {
-        normalize_expr_string_interpolation(&mut input.expr, diagnostics);
-    }
-}
-
 fn normalize_llvm_inputs(ir: &mut LlvmIrExpr, diagnostics: &mut InterpolationInput<'_>) {
     for input in &mut ir.inputs {
         normalize_expr_string_interpolation(input, diagnostics);
@@ -563,8 +558,8 @@ fn normalize_literal_kind(
 mod tests {
     use super::*;
     use crate::parser::ast::{
-        HandlerDecl, Ident, InlineAsmInput, InlineAsmOutput, Pattern, PatternKind, TypeAnnot,
-        TypeKind, Visibility,
+        AsmExpr, AsmOperand, AsmOperandMode, AsmTemplate, HandlerDecl, Ident, Pattern, PatternKind,
+        TypeAnnot, TypeKind, Visibility,
     };
     use serde_json::Value;
 
@@ -728,18 +723,21 @@ fn mixed() = "例\u{7B}{42}\u{7D}""#,
                 2,
                 Expr {
                     span,
-                    kind: ExprKind::InlineAsm(InlineAsmExpr {
-                        template: "nop".into(),
-                        outputs: vec![InlineAsmOutput {
-                            constraint: "=r".into(),
-                            target: child.clone(),
-                        }],
-                        inputs: vec![InlineAsmInput {
-                            constraint: "r".into(),
-                            expr: child.clone(),
-                        }],
+                    kind: ExprKind::Asm(AsmExpr {
+                        operands: [child.clone(), child.clone()]
+                            .map(|value| AsmOperand {
+                                name: None,
+                                mode: AsmOperandMode::Value,
+                                value,
+                                register: None,
+                                implicit: false,
+                            })
+                            .into(),
+                        results: Vec::new(),
+                        scratch: Vec::new(),
                         clobbers: Vec::new(),
                         options: Vec::new(),
+                        template: AsmTemplate::default(),
                     }),
                 },
             ),

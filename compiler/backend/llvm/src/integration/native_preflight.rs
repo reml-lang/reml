@@ -84,7 +84,7 @@ fn required_native_array<'a>(
     })
 }
 
-fn validate_inline_asm(
+fn validate_asm(
     map: &serde_json::Map<String, Value>,
     exprs: &[Value],
     ids: &BTreeSet<usize>,
@@ -567,9 +567,9 @@ fn validate_native_function(
         };
         let result = match kind.get("kind").and_then(Value::as_str) {
             Some("unsafe") => require_native_ref(kind, "body", &ids, name, expr_id),
-            Some("inline_asm") => validate_inline_asm(kind, exprs, &ids, name, expr_id),
+            Some("asm") => validate_asm(kind, exprs, &ids, name, expr_id),
             Some("llvm_ir") => validate_llvm_ir(kind, &ids, name, expr_id),
-            Some(value) if value.starts_with("inline_asm_") || value.starts_with("llvm_ir_") => {
+            Some(value) if value.starts_with("asm_") || value.starts_with("llvm_ir_") => {
                 Err(MirExternNativeEnvelopeError::new(
                     "backend.mir.native.kind.unsupported",
                     format!("function={name} expr={expr_id} kind={value}"),
@@ -746,7 +746,7 @@ fn validate_asm_outputs(
         let target = validate_asm_output_reference(output, ids, function, expr)?;
         if !targets.insert(target) {
             return Err(MirExternNativeEnvelopeError::new(
-                "backend.mir.inline_asm.output.duplicate",
+                "backend.mir.asm.output.duplicate",
                 format!("function={function} expr={expr} target={target}"),
             ));
         }
@@ -770,7 +770,7 @@ fn validate_asm_inputs(
             .is_none()
         {
             return Err(MirExternNativeEnvelopeError::new(
-                "backend.mir.inline_asm.constraint.invalid",
+                "backend.mir.asm.constraint.invalid",
                 format!("function={function} expr={expr}"),
             ));
         }
@@ -796,7 +796,7 @@ fn validate_asm_inputs(
             .is_none()
         {
             return Err(MirExternNativeEnvelopeError::new(
-                "native.inline_asm.typed_contract_missing",
+                "native.asm.typed_contract_missing",
                 format!("function={function} expr={expr} input={input_expr}"),
             ));
         }
@@ -816,13 +816,13 @@ fn validate_asm_clobbers(
             .filter(|value| !value.trim().is_empty())
             .ok_or_else(|| {
                 MirExternNativeEnvelopeError::new(
-                    "backend.mir.inline_asm.clobber.invalid",
+                    "backend.mir.asm.clobber.invalid",
                     format!("function={function} expr={expr}"),
                 )
             })?;
         if !seen_clobbers.insert(value) {
             return Err(MirExternNativeEnvelopeError::new(
-                "backend.mir.inline_asm.clobber.invalid",
+                "backend.mir.asm.clobber.invalid",
                 format!("function={function} expr={expr} clobber={value}"),
             ));
         }
@@ -839,7 +839,7 @@ fn validate_asm_options(
     for option in options {
         let value = option.as_str().ok_or_else(|| {
             MirExternNativeEnvelopeError::new(
-                "backend.mir.inline_asm.option.unsupported",
+                "backend.mir.asm.option.unsupported",
                 format!("function={function} expr={expr}"),
             )
         })?;
@@ -848,13 +848,13 @@ fn validate_asm_options(
             "volatile" | "sideeffect" | "alignstack" | "align_stack"
         ) {
             return Err(MirExternNativeEnvelopeError::new(
-                "backend.mir.inline_asm.option.unsupported",
+                "backend.mir.asm.option.unsupported",
                 format!("function={function} expr={expr} option={value}"),
             ));
         }
         if !seen_options.insert(value) {
             return Err(MirExternNativeEnvelopeError::new(
-                "backend.mir.inline_asm.option.duplicate",
+                "backend.mir.asm.option.duplicate",
                 format!("function={function} expr={expr} option={value}"),
             ));
         }
@@ -875,7 +875,7 @@ fn validate_asm_output_reference(
         .is_none()
     {
         return Err(MirExternNativeEnvelopeError::new(
-            "backend.mir.inline_asm.constraint.invalid",
+            "backend.mir.asm.constraint.invalid",
             format!("function={function} expr={expr}"),
         ));
     }
@@ -910,7 +910,7 @@ fn validate_asm_output_target(
         Some("identifier" | "field_access" | "tuple_access" | "index")
     ) {
         return Err(MirExternNativeEnvelopeError::new(
-            "native.inline_asm.output_invalid",
+            "native.asm.output_invalid",
             format!("function={function} expr={expr} output={target}"),
         ));
     }
@@ -926,7 +926,7 @@ fn validate_asm_output_writeback(
     let operand_type = output.get("operand_type");
     if operand_type.and_then(native_abi_llvm_type).is_none() {
         return Err(MirExternNativeEnvelopeError::new(
-            "native.inline_asm.typed_contract_missing",
+            "native.asm.typed_contract_missing",
             format!("function={function} expr={expr} output={target}"),
         ));
     }
@@ -934,7 +934,7 @@ fn validate_asm_output_writeback(
         .and_then(native_abi_writeback_mode)
         .ok_or_else(|| {
             MirExternNativeEnvelopeError::new(
-                "native.inline_asm.typed_contract_missing",
+                "native.asm.typed_contract_missing",
                 format!("function={function} expr={expr} output={target} writeback unsupported"),
             )
         })?;
@@ -943,13 +943,13 @@ fn validate_asm_output_writeback(
         .and_then(Value::as_str)
         .ok_or_else(|| {
             MirExternNativeEnvelopeError::new(
-                "native.inline_asm.typed_contract_missing",
+                "native.asm.typed_contract_missing",
                 format!("function={function} expr={expr} output={target} writeback missing"),
             )
         })?;
     if actual_writeback != expected_writeback {
         return Err(MirExternNativeEnvelopeError::new(
-            "native.inline_asm.writeback_mismatch",
+            "native.asm.writeback_mismatch",
             format!(
                 "function={function} expr={expr} output={target} expected={expected_writeback} actual={actual_writeback}"
             ),
