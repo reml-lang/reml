@@ -1,9 +1,8 @@
 //! Infers inline assembly expressions. The driver entry point handles shared counting and preliminary resolution.
 use super::super::{
-    assignment_target_root, infer_expr_with_state, make_typed, native_abi_type_allowed,
-    validate_assignment_target_mutability, BuiltinType, Expr, ExprKind, InferState,
-    InlineAsmInputDraft, InlineAsmOutputDraft, Type, TypecheckViolation, TypedExprDraft,
-    TypedExprKindDraft,
+    infer_expr_with_state, make_typed, native_abi_type_allowed, BuiltinType, Expr, ExprKind,
+    InferState, InlineAsmInputDraft, InlineAsmOutputDraft, Type, TypecheckViolation,
+    TypedExprDraft, TypedExprKindDraft,
 };
 
 pub(in crate::typeck::driver) fn infer(
@@ -27,17 +26,16 @@ pub(in crate::typeck::driver) fn infer(
         let mut dicts = Vec::new();
         let mut invalid_label = None;
         for output in &asm.outputs {
-            if assignment_target_root(&output.target).is_none() {
+            let reported = state.violations.len();
+            let (result, writable) = super::assign::infer_asm_output(&output.target, state);
+            if !writable && state.violations.len() == reported {
                 state
                     .violations
                     .push(TypecheckViolation::inline_asm_output_invalid(
                         output.target.span(),
                         state.context.name.map(|name| name.to_string()),
                     ));
-            } else {
-                validate_assignment_target_mutability(&output.target, state.env, state.violations);
             }
-            let result = infer_expr_with_state(&output.target, state);
             dicts.extend(result.dict_ref_ids.clone());
             let resolved = state.solver.substitution().apply(&result.ty);
             if invalid_label.is_none() && !native_abi_type_allowed(&resolved) {

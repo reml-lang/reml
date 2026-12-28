@@ -356,11 +356,11 @@ impl TypecheckViolation {
         Self {
             kind: TypecheckViolationKind::NativeInlineAsmOutputInvalid,
             code: "native.inline_asm.output_invalid",
-            message: "`inline_asm` outputには書き込み可能な変数またはplace式が必要です。"
+            message: "`inline_asm` outputには書き込み可能な変数か配列要素が必要です。"
                 .to_string(),
             span: Some(span),
             notes: vec![ViolationNote::plain(
-                "identifier、field、tuple element、index以外の式はoutput targetにできません。",
+                "`var` の変数か、代入で書き込める配列・sliceの要素を指定してください。タプル要素とrecordのfieldは書き込めません。",
             )],
             capability: None,
             function,

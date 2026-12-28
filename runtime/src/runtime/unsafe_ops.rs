@@ -1469,6 +1469,26 @@ pub unsafe extern "C" fn reml_raw_memory_borrow_c_struct_handle_v1(
     }
 }
 
+/// Resolves the value of a pointer operand used by inline assembly to a machine address.
+///
+/// A live handle becomes its registered address. Any other value is already an address and is
+/// returned unchanged. An expired handle begins a panic and returns null.
+#[no_mangle]
+pub extern "C" fn reml_raw_memory_asm_address_v1(value: *mut c_void) -> *mut c_void {
+    if value as usize & !RAW_POINTER_HANDLE_MASK != RAW_POINTER_HANDLE_PREFIX {
+        return value;
+    }
+    match raw_pointer_handle_resolve(value)
+        .and_then(|token| RAW_MEMORY_REGISTRY.validate_range(token, 0, 0))
+    {
+        Ok(address) => address as *mut c_void,
+        Err(_) => {
+            raise_ffi_borrow_panic("E7201: inline_asm pointer is expired or belongs to another thread");
+            std::ptr::null_mut()
+        }
+    }
+}
+
 /// Converts the underlying address of an opaque handle to an owned `Str` without accessing the pointee.
 #[no_mangle]
 pub unsafe extern "C" fn reml_raw_memory_debug_repr_handle_v1(handle: *mut c_void) -> *mut c_void {
@@ -2505,6 +2525,35 @@ mod raw_memory_registry_tests {
             );
         }
         unsafe { super::reml_raw_memory_release_call_borrows_v1(&mut scope) };
+    }
+
+    #[test]
+    fn assembly_operands_resolve_handles_and_keep_addresses() {
+        let value = 42_i32;
+        let address = &value as *const i32 as usize;
+        let plain = address as *mut std::ffi::c_void;
+        assert_eq!(super::reml_raw_memory_asm_address_v1(plain), plain);
+        assert!(super::reml_raw_memory_asm_address_v1(std::ptr::null_mut()).is_null());
+
+        let mut handle = std::ptr::null_mut();
+        let mut owner = std::ptr::null_mut();
+        let result = unsafe {
+            reml_raw_memory_register_handle_v1(
+                address as u64,
+                4,
+                4,
+                true,
+                false,
+                &mut handle,
+                &mut owner,
+            )
+        };
+        assert_ne!(handle, plain);
+        assert_eq!(super::reml_raw_memory_asm_address_v1(handle), plain);
+        unsafe {
+            crate::dec_ref(result);
+            super::reml_raw_memory_release_transient_handle_v1(handle, owner);
+        }
     }
 
     #[test]

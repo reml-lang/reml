@@ -1135,6 +1135,33 @@ fn store(
     });
 }
 
+/// Checks the index once and returns the element's address, for operands that are read and
+/// written in place.
+pub(super) fn element_pointer(
+    place: AssignmentPlace,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> (EmittedValue, String) {
+    let region = array_region(place.target, place.layout, true, expr_map, ssa);
+    let index = emit_value_expr(place.index, expr_map, ssa);
+    let index = coerce_numeric_scalar(index, "i64", false, ssa, "fixed array index");
+    let mut instrs = region.instrs;
+    instrs.extend(index.instrs);
+    emit_bounds_guard(
+        &[(index.operand.clone(), region.length.clone())],
+        false,
+        &mut instrs,
+        ssa,
+    );
+    let ptr = subscript_address(&region.base, &index.operand, place.layout, &mut instrs, ssa);
+    let element = EmittedValue {
+        ty: ssa.pointer_type(),
+        operand: ptr,
+        instrs,
+    };
+    (element, scalar_type(place.layout.element()))
+}
+
 pub(super) fn emit_write(
     place: AssignmentPlace,
     value: MirExprId,

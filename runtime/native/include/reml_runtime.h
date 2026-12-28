@@ -181,6 +181,9 @@ bool reml_raw_layout_bundle_get_v1(
 /** Checks whether the registry issued the given opaque raw handle without dereferencing it. */
 bool reml_raw_memory_is_handle_v1(void* handle);
 
+/** Returns the address behind a live raw handle; other pointer values are returned unchanged. */
+void* reml_raw_memory_asm_address_v1(void* value);
+
 /**
  * Registers a memory range and returns an owned `Result<(), UnsafeError>`.
  * On success, the caller owns the scope owner. Its final `dec_ref` revokes the token.

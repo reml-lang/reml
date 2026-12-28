@@ -217,6 +217,11 @@ REML_WEAK bool reml_raw_memory_is_handle_v1(void* handle) {
     (void)handle;
     return false;
 }
+
+/* Without the registry no handle exists, so the value is already an address. */
+REML_WEAK void* reml_raw_memory_asm_address_v1(void* value) {
+    return value;
+}
 #endif
 
 static void* raw_addr_of_impl(int64_t value) { return (void*)(uintptr_t)value; }

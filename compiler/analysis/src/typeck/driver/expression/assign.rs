@@ -25,6 +25,126 @@ pub(super) fn storage_receiver(
     )
 }
 
+/// What an index receiver allows a write to do.
+#[derive(Default)]
+struct ElementPlace<'a> {
+    fixed_array_length: Option<u64>,
+    writable_integer_slice: bool,
+    array_is_borrowed: bool,
+    borrowed_array_is_writable: bool,
+    matrix_row: Option<(&'a Expr, &'a Expr, u64)>,
+}
+
+fn element_place<'a>(
+    receiver: &'a Expr,
+    inferred: &TypedExprDraft,
+    state: &mut InferState<'_, '_>,
+) -> ElementPlace<'a> {
+    let mut place = ElementPlace::default();
+    let ty = state.solver.substitution().apply(&inferred.ty);
+    let ty = expand_type_aliases(&ty, state.env, state.violations);
+    let array_ty = match &ty {
+        Type::Ref { target, mutable } => {
+            place.array_is_borrowed = true;
+            place.borrowed_array_is_writable =
+                *mutable && matches!(receiver.kind, ExprKind::Identifier(_));
+            target.as_ref()
+        }
+        _ => &ty,
+    };
+    if let Type::FixedArray { element, length } = array_ty {
+        if writable_element(element) {
+            place.fixed_array_length = Some(*length);
+        }
+    }
+    if let (
+        Some(_),
+        ExprKind::Index {
+            target: base,
+            index: row,
+        },
+        TypedExprKindDraft::Index {
+            target: typed_base, ..
+        },
+    ) = (place.fixed_array_length, &receiver.kind, &inferred.kind)
+    {
+        let base_ty = state.solver.substitution().apply(&typed_base.ty);
+        let base_ty = expand_type_aliases(&base_ty, state.env, state.violations);
+        let matrix = match &base_ty {
+            Type::Ref { target, mutable } => {
+                place.array_is_borrowed = true;
+                place.borrowed_array_is_writable =
+                    *mutable && matches!(base.kind, ExprKind::Identifier(_));
+                target.as_ref()
+            }
+            _ => &base_ty,
+        };
+        if let Type::FixedArray { element, length } = matrix {
+            if matches!(element.as_ref(), Type::FixedArray { element, .. } if writable_element(element))
+            {
+                place.matrix_row = Some((base.as_ref(), row.as_ref(), *length));
+            }
+        }
+    }
+    place.writable_integer_slice = place.borrowed_array_is_writable
+        && matches!(array_ty, Type::Slice { element }
+            if matches!(element.as_ref(), Type::Builtin(builtin) if builtin.is_integer()));
+    place
+}
+
+/// The declaration span of the local variable that a write changes.
+fn written_local(place: &Expr, state: &InferState<'_, '_>) -> Option<Span> {
+    match &place.kind {
+        ExprKind::Identifier(ident) => state
+            .env
+            .lookup(&ident.name)
+            .and_then(|binding| binding.local_var_span),
+        _ => None,
+    }
+}
+
+/// Infers an `inline_asm` output, which follows the places that assignment accepts.
+///
+/// Returns `false` when the target is not such a place; the caller reports it unless a more
+/// specific diagnostic has already been added.
+pub(super) fn infer_asm_output(
+    target: &Expr,
+    state: &mut InferState<'_, '_>,
+) -> (TypedExprDraft, bool) {
+    match &target.kind {
+        ExprKind::Identifier(_) | ExprKind::FieldAccess { .. } => {
+            validate_assignment_target_mutability(target, state.env, state.violations);
+            (infer_expr_with_state(target, state), true)
+        }
+        ExprKind::Index {
+            target: receiver,
+            index,
+        } => {
+            let inferred = infer_expr_with_state(receiver, state);
+            // These containers are written by calling them, not by storing to an address.
+            let by_call = ["Buffer", "Table", "Map"]
+                .iter()
+                .any(|container| storage_receiver(&inferred, container, state));
+            let element = element_place(receiver, &inferred, state);
+            let result = super::index::infer_with_receiver(target, Some(inferred), state);
+            let writable = match element.fixed_array_length {
+                // A two-dimensional array element has no address to hand to the assembly.
+                _ if element.matrix_row.is_some() => false,
+                Some(length)
+                    if written_local(receiver, state).is_some()
+                        || element.borrowed_array_is_writable =>
+                {
+                    check_constant_index(index, length, state);
+                    true
+                }
+                _ => element.writable_integer_slice,
+            };
+            (result, writable && !by_call)
+        }
+        _ => (infer_expr_with_state(target, state), false),
+    }
+}
+
 pub(super) fn infer_statement(
     span: Span,
     target: &Expr,
@@ -90,54 +210,12 @@ pub(super) fn infer_statement(
                 }
             }
             is_map = storage_receiver(&inferred, "Map", state);
-            let ty = state.solver.substitution().apply(&inferred.ty);
-            let ty = expand_type_aliases(&ty, state.env, state.violations);
-            let array_ty = match &ty {
-                Type::Ref { target, mutable } => {
-                    array_is_borrowed = true;
-                    borrowed_array_is_writable =
-                        *mutable && matches!(receiver.kind, ExprKind::Identifier(_));
-                    target.as_ref()
-                }
-                _ => &ty,
-            };
-            if let Type::FixedArray { element, length } = array_ty {
-                if writable_element(element) {
-                    fixed_array_length = Some(*length);
-                }
-            }
-            if let (
-                Some(_),
-                ExprKind::Index {
-                    target: base,
-                    index: row,
-                },
-                TypedExprKindDraft::Index {
-                    target: typed_base, ..
-                },
-            ) = (fixed_array_length, &receiver.kind, &inferred.kind)
-            {
-                let base_ty = state.solver.substitution().apply(&typed_base.ty);
-                let base_ty = expand_type_aliases(&base_ty, state.env, state.violations);
-                let matrix = match &base_ty {
-                    Type::Ref { target, mutable } => {
-                        array_is_borrowed = true;
-                        borrowed_array_is_writable =
-                            *mutable && matches!(base.kind, ExprKind::Identifier(_));
-                        target.as_ref()
-                    }
-                    _ => &base_ty,
-                };
-                if let Type::FixedArray { element, length } = matrix {
-                    if matches!(element.as_ref(), Type::FixedArray { element, .. } if writable_element(element))
-                    {
-                        matrix_row = Some((base.as_ref(), row.as_ref(), *length));
-                    }
-                }
-            }
-            writable_integer_slice = borrowed_array_is_writable
-                && matches!(array_ty, Type::Slice { element }
-                    if matches!(element.as_ref(), Type::Builtin(builtin) if builtin.is_integer()));
+            let element = element_place(receiver, &inferred, state);
+            fixed_array_length = element.fixed_array_length;
+            writable_integer_slice = element.writable_integer_slice;
+            array_is_borrowed = element.array_is_borrowed;
+            borrowed_array_is_writable = element.borrowed_array_is_writable;
+            matrix_row = element.matrix_row;
             super::index::infer_with_receiver(target, Some(inferred), state)
         }
         _ => infer_expr_with_state(target, state),
@@ -150,13 +228,7 @@ pub(super) fn infer_statement(
         }
         _ => target,
     };
-    let local_var = match &place.kind {
-        ExprKind::Identifier(ident) => state
-            .env
-            .lookup(&ident.name)
-            .and_then(|binding| binding.local_var_span),
-        _ => None,
-    };
+    let local_var = written_local(place, state);
     let expected = sum_place
         .clone()
         .unwrap_or_else(|| state.solver.substitution().apply(&target_result.ty));

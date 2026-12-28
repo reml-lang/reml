@@ -1663,7 +1663,7 @@ fn hash_template(template: &str) -> String {
     format!("{:016x}", hasher.finish())
 }
 
-/// Builds the inline assembly constraint string from outputs, inputs, and clobbers.
+/// Lists the source constraints of an assembly operand set for verification and audit.
 fn build_inline_asm_constraint_list(
     outputs: &[MirInlineAsmOutput],
     inputs: &[MirInlineAsmInput],
@@ -10566,7 +10566,6 @@ fn lower_call_with_propagate_to_blocks(
 
 type OperandValue = (String, String);
 type OperandBlockLowering = (Vec<BasicBlock>, Vec<LlvmBlock>, Option<OperandValue>, bool);
-type InlineAsmOutputTarget = (MirExprId, Option<OperandValue>, String, u64);
 
 /// Splits a call containing propagation into blocks and returns its operand.
 fn lower_call_with_propagate_to_operand_blocks(
@@ -22906,7 +22905,6 @@ fn emit_value_expr_unlocated(
             value::inline_asm::Source {
                 expr_id,
                 source_span: expr.span.as_ref(),
-                ty: &expr.ty,
                 template,
                 outputs,
                 inputs,

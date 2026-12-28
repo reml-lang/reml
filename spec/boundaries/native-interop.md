@@ -354,7 +354,7 @@ FFI全体の境界・所有権・効果は[FFI と unsafe ブロック](#d1-ffi-
 
 条件の検査順と属性の引数は[属性（Attributes）](../compile-time/attributes.md#b6-属性attributes)、型・命令・レジスタの制約と診断は[`effect {native}` の意味と境界](#d2-effect-native-の意味と境界)に従います。 [条件付きコンパイル](../compile-time/attributes.md#条件付きコンパイル属性-cfg) [不安定機能属性](../compile-time/attributes.md#不安定機能属性-unstable) [nativeの検査](#effect_native_semantics_boundary)
 
-`inline_asm`のoutput先は、代入可能な場所（mutable place）でなければなりません。
+`inline_asm`のoutput先は、`var`の変数か、代入で書き込める配列・整数sliceの要素です。タプル要素、recordのfield、二次元配列の要素は指定できません。
 
 **インラインアセンブリ (`inline_asm`)**
 
@@ -436,7 +436,7 @@ nativeに関する条件は、ソースの利用、型付きABI契約、LLVMで�
 | --- | --- |
 | operand / 結果のABI契約 | 欠落は `native.inline_asm.typed_contract_missing` / `native.llvm_ir.typed_contract_missing` として成果物生成前に拒否する |
 | inline asm outputのwriteback | scalar / pointer / reference / indirect aggregateの方式を保持する。欠落は `native.inline_asm.typed_contract_missing`、ABI型との矛盾は `native.inline_asm.writeback_mismatch`。複数outputは宣言順のLLVM struct要素へ一対一に対応させる |
-| output target | mutableなidentifierまたはfield / tuple element / indexのplace式に限る。literal/計算式は `native.inline_asm.output_invalid`、immutable bindingは `language.binding.immutable_assignment`。record fieldはreadonlyなので、mutableな束縛からの参照も `language.record.immutable_assignment` |
+| output target | `var`の変数、または代入で書き込める固定長配列・整数sliceの要素に限る。要素の添字は一度だけ評価し、範囲を検査する。literal/計算式、タプル要素、二次元配列の要素、書き込めない配列の要素は `native.inline_asm.output_invalid`、immutableな変数は `language.binding.immutable_assignment`。record fieldはreadonlyなので、mutableな束縛からの参照も `language.record.immutable_assignment` |
 | output storeのalignment | compile targetのLLVM data layoutとABI契約から解決し、`store ... align N` へ明示する。解決不能な型/address spaceは `native.inline_asm.alignment_unresolved`。hostの既定値へfallbackしない |
 
 `llvm_ir!` のplaceholder型・結果型はABI契約と一致させます。不一致は `native.llvm_ir.operand_type_mismatch` / `native.llvm_ir.result_type_mismatch` で拒否し、暗黙のwidening・narrowing・bitcastは行いません。
@@ -448,6 +448,10 @@ aggregateは `indirect` とされたものだけをopaque pointerとして渡し
 inline asmのexplicit registerはtargetごとにaliasを正規化します。同一registerの重複は `native.inline_asm.register_conflict`、stack pointerやplatform予約registerの使用は `native.inline_asm.reserved_register` として成果物生成前に拒否します。
 
 macOS arm64ではAArch64のアセンブリ方言とLLVMのoperand表記を使います。`outputs("=r": place)` と `inputs("r": value)` は汎用レジスタを割り当て、`$0` から出力、入力の順に参照します。`w` / `x` は浮動小数点・SIMDレジスタの制約、`I` / `J` / `K` / `L` / `M` / `N` は即値、`m` / `Q` はメモリの制約です。明示レジスタや結合operandは対象LLVMが認める組み合わせに従います。
+
+出力の制約を `+` で始めると、`outputs("+r": x)` のように出力先の現在値を読んでから書き戻します。番号は出力1つ分で、入力の番号は変わりません。`=m` や `+m` のようなメモリ制約の出力は、テンプレートが出力先の格納域を直接読み書きします。
+
+`Ptr<T>` などのポインタを入力や `+r` に渡すと、テンプレートには参照先のアドレスが入ります。`addr_of` で得たポインタも同じです。失効した登録を指すポインタは、命令の前にpanicします。参照先の範囲、整列、書込みの可否は呼び出し側で保証します。ポインタ型の出力には、テンプレートが書いた値がそのまま入ります。
 
 テンプレートが出力以外のレジスタや条件フラグを変更する場合は `clobbers` に指定します。operandに含まれないメモリを読み書きする場合は `clobbers("memory")` を指定します。`options("volatile")` はLLVM上で副作用のある命令列として扱われます。CPU拡張を要する命令は対応するCPUとツールチェーン上で使います。実行時のCPU機能は呼び出し側で保証します。制約・clobber・optionは監査に記録します。
 

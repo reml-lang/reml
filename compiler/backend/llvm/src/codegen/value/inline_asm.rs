@@ -1,9 +1,9 @@
 //! Evaluates inline assembly, lays out ABI outputs, emits the call, and writes results back.
 use super::super::{
-    build_inline_asm_constraint_list, emit_unit_value, emit_value_expr, map_type_token_to_llvm,
-    native_operand_alignment, native_operand_llvm_type, parse_inline_asm_options,
-    rebind_target_operand, EmittedValue, InlineAsmOutputTarget, LlvmBuilder, LlvmInstr, MirExpr,
-    MirExprId, MirInlineAsmInput, MirInlineAsmOutput, MirSourceSpan,
+    direct_local_name, emit_unit_value, emit_value_expr, fixed_array, native_operand_alignment,
+    native_operand_llvm_type, panic_flow, parse_inline_asm_options, rebind_target_operand,
+    writeback_store, EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, MirInlineAsmInput,
+    MirInlineAsmOutput, MirSourceSpan,
 };
 use std::collections::HashMap;
 
@@ -11,13 +11,51 @@ use std::collections::HashMap;
 pub(in crate::codegen) struct Source<'a> {
     pub(in crate::codegen) expr_id: MirExprId,
     pub(in crate::codegen) source_span: Option<&'a MirSourceSpan>,
-    pub(in crate::codegen) ty: &'a str,
     pub(in crate::codegen) template: &'a str,
     pub(in crate::codegen) outputs: &'a [MirInlineAsmOutput],
     pub(in crate::codegen) inputs: &'a [MirInlineAsmInput],
     pub(in crate::codegen) clobbers: &'a [String],
     pub(in crate::codegen) options: &'a [String],
 }
+// Where one output operand is stored and how it reaches the assembly.
+struct Output {
+    target: MirExprId,
+    // The value of a plain variable target. Element targets have none.
+    loaded: Option<(String, String)>,
+    // Storage of the target: the element address, or the variable's slot.
+    place: Option<String>,
+    element: bool,
+    ty: String,
+    alignment: u64,
+    constraint: String,
+    // `+` operands also feed their current value or storage back in as an input.
+    read_write: bool,
+    // Memory operands are written through a pointer instead of returned in a register.
+    memory: bool,
+}
+
+struct Constraint {
+    rendered: String,
+    read_write: bool,
+    memory: bool,
+}
+
+/// Translates a source output constraint into the form LLVM IR accepts.
+fn lower_output_constraint(constraint: &str) -> Constraint {
+    let constraint = constraint.trim();
+    let read_write = constraint.starts_with('+');
+    let body = constraint.trim_start_matches(['=', '+']);
+    let core = body.trim_start_matches(['&', '%', '*', '?', '!']);
+    let memory = matches!(core, "m" | "o" | "V" | "Q");
+    let modifiers = body[..body.len() - core.len()].replace('*', "");
+    let indirect = if memory { "*" } else { "" };
+    Constraint {
+        rendered: format!("={modifiers}{indirect}{core}"),
+        read_write,
+        memory,
+    }
+}
+
 pub(in crate::codegen) fn emit(
     source: Source<'_>,
     expr_map: &HashMap<MirExprId, &MirExpr>,
@@ -26,7 +64,6 @@ pub(in crate::codegen) fn emit(
     let Source {
         expr_id,
         source_span,
-        ty,
         template,
         outputs,
         inputs,
@@ -41,50 +78,81 @@ pub(in crate::codegen) fn emit(
         "reml.native inline_asm expr#{expr_id} span={span}"
     )));
     let input_values = evaluate_inputs(inputs, expr_map, &mut instrs, ssa);
-    let output_targets = evaluate_outputs(outputs, expr_map, &mut instrs, ssa);
-    let constraint_list = build_inline_asm_constraint_list(outputs, inputs, clobbers);
-    let constraints = constraint_list.join(",");
+    let outputs = evaluate_outputs(outputs, expr_map, &mut instrs, ssa);
+
+    // LLVM takes the arguments in constraint order: memory outputs, inputs, then the
+    // inputs that carry `+` operands. Appending the latter keeps the template's numbering.
+    let mut constraints = Vec::new();
+    let mut args = Vec::new();
+    for output in &outputs {
+        constraints.push(output.constraint.clone());
+        if output.memory {
+            args.push(memory_argument(output, ssa));
+        }
+    }
+    for (input, value) in inputs.iter().zip(input_values) {
+        constraints.push(input.constraint.clone());
+        args.push((value.ty, value.operand));
+    }
+    for (index, output) in outputs.iter().enumerate() {
+        if !output.read_write {
+            continue;
+        }
+        if output.memory {
+            let core = output.constraint.rsplit('*').next().unwrap_or("m");
+            constraints.push(format!("*{core}"));
+            args.push(memory_argument(output, ssa));
+        } else {
+            constraints.push(index.to_string());
+            args.push((output.ty.clone(), current_value(output, &mut instrs, ssa)));
+        }
+    }
+    constraints.extend(clobbers.iter().map(|clobber| format!("~{{{clobber}}}")));
+
+    let returned: Vec<&Output> = outputs.iter().filter(|output| !output.memory).collect();
+    let ret_ty = match returned.as_slice() {
+        [] => "void".to_string(),
+        [output] => output.ty.clone(),
+        many => {
+            let types: Vec<&str> = many.iter().map(|output| output.ty.as_str()).collect();
+            format!("{{{}}}", types.join(", "))
+        }
+    };
+    let call_result = (!returned.is_empty()).then(|| ssa.new_tmp("asm"));
     let (sideeffect, alignstack) = parse_inline_asm_options(options);
-    let ret_ty = return_type(&output_targets, ssa);
-    let (call_result, call) = build_call(
-        template,
-        constraints,
-        (sideeffect, alignstack),
-        &input_values,
-        &ret_ty,
-        !output_targets.is_empty(),
-        ssa,
-    );
-    instrs.push(call);
+    instrs.push(LlvmInstr::InlineAsm {
+        result: call_result.clone(),
+        ret_ty: ret_ty.clone(),
+        template: template.to_owned(),
+        constraints: constraints.join(","),
+        args,
+        sideeffect,
+        alignstack,
+    });
+
+    if let Some(aggregate) = call_result {
+        for (index, output) in returned.iter().enumerate() {
+            let value = if returned.len() == 1 {
+                aggregate.clone()
+            } else {
+                let extracted = ssa.new_tmp("asm_out");
+                instrs.push(LlvmInstr::ExtractValue {
+                    result: extracted.clone(),
+                    aggregate_ty: ret_ty.clone(),
+                    aggregate: aggregate.clone(),
+                    index,
+                });
+                extracted
+            };
+            write_back(output, value, &mut instrs, expr_map, ssa);
+        }
+    }
+    instrs.push(LlvmInstr::Comment(format!(
+        "inline_asm expr#{expr_id} -> unit"
+    )));
     let mut result = emit_unit_value(ssa);
     result.instrs = instrs;
-    if output_targets.is_empty() {
-        result.instrs.push(LlvmInstr::Comment(format!(
-            "inline_asm expr#{expr_id} -> unit"
-        )));
-        return result;
-    }
-    let aggregate = call_result.unwrap_or_else(|| ssa.new_tmp("asm_missing"));
-    if output_targets.len() == 1 {
-        return write_single_output(
-            expr_id,
-            ty,
-            aggregate,
-            &output_targets,
-            result,
-            expr_map,
-            ssa,
-        );
-    }
-    write_multiple_outputs(
-        expr_id,
-        aggregate,
-        ret_ty,
-        output_targets,
-        result,
-        expr_map,
-        ssa,
-    )
+    result
 }
 
 fn evaluate_inputs(
@@ -101,10 +169,43 @@ fn evaluate_inputs(
             if let Some(abi_type) = native_operand_llvm_type(operand_type) {
                 value.ty = abi_type;
             }
+            if is_pointer(operand_type) {
+                value.operand = machine_address(value.operand, instrs, ssa);
+            }
         }
         input_values.push(value);
     }
     input_values
+}
+
+fn is_pointer(operand_type: &reml_mir::NativeOperandType) -> bool {
+    matches!(operand_type, reml_mir::NativeOperandType::Pointer { .. })
+}
+
+/// Raw pointers may be registry handles, which assembly cannot dereference.
+fn machine_address(value: String, instrs: &mut Vec<LlvmInstr>, ssa: &mut LlvmBuilder) -> String {
+    let ptr_ty = ssa.pointer_type();
+    let callee = "@reml_raw_memory_asm_address_v1";
+    ssa.register_decl(format!("declare {ptr_ty} {callee}({ptr_ty})"));
+    let generation = panic_flow::generation(ssa, instrs);
+    let address = ssa.new_tmp("asm_address");
+    instrs.push(LlvmInstr::Call {
+        result: Some(address.clone()),
+        ret_ty: ptr_ty.clone(),
+        callee: callee.into(),
+        args: vec![(ptr_ty, value)],
+    });
+    let changed = panic_flow::changed(generation, ssa, instrs);
+    let failed = ssa.new_tmp("asm_address_failed");
+    let done = ssa.new_tmp("asm_address_done");
+    instrs.extend([
+        LlvmInstr::Raw(format!("br i1 {changed}, label {failed}, label {done}")),
+        LlvmInstr::Raw(format!("{}:", failed.trim_start_matches('%'))),
+        panic_flow::finish(ssa),
+        LlvmInstr::Raw("unreachable".into()),
+        LlvmInstr::Raw(format!("{}:", done.trim_start_matches('%'))),
+    ]);
+    address
 }
 
 fn evaluate_outputs(
@@ -112,17 +213,31 @@ fn evaluate_outputs(
     expr_map: &HashMap<MirExprId, &MirExpr>,
     instrs: &mut Vec<LlvmInstr>,
     ssa: &mut LlvmBuilder,
-) -> Vec<InlineAsmOutputTarget> {
-    let mut output_targets: Vec<InlineAsmOutputTarget> = Vec::new();
+) -> Vec<Output> {
+    let mut lowered = Vec::new();
     for output in outputs {
-        let target_value = emit_value_expr(output.target, expr_map, ssa);
-        instrs.extend(target_value.instrs);
-        let output_ty = output
+        // An element is addressed once, so that its index is not evaluated again
+        // for reading and writing back.
+        let element = fixed_array::assignment_place(output.target, expr_map);
+        let is_element = element.is_some();
+        let (loaded, place) = if let Some(element) = element {
+            let (address, _) = fixed_array::element_pointer(element, expr_map, ssa);
+            instrs.extend(address.instrs);
+            (None, Some(address.operand))
+        } else {
+            let value = emit_value_expr(output.target, expr_map, ssa);
+            instrs.extend(value.instrs);
+            let slot = direct_local_name(output.target, expr_map)
+                .and_then(|name| ssa.resolve_local(&name))
+                .map(|binding| binding.ptr);
+            (Some((value.operand, value.ty)), slot)
+        };
+        let ty = output
             .operand_type
             .as_ref()
             .and_then(native_operand_llvm_type)
             .unwrap_or_else(|| ssa.pointer_type());
-        let output_alignment = output
+        let alignment = output
             .operand_type
             .as_ref()
             .and_then(|operand| native_operand_alignment(operand, ssa.type_mapping.data_layout()))
@@ -135,131 +250,91 @@ fn evaluate_outputs(
                 );
                 1
             });
-        output_targets.push((
-            output.target,
-            Some((target_value.operand, target_value.ty)),
-            output_ty,
-            output_alignment,
-        ));
-    }
-    output_targets
-}
-
-fn return_type(output_targets: &[InlineAsmOutputTarget], ssa: &LlvmBuilder) -> String {
-    if output_targets.is_empty() {
-        "void".into()
-    } else if output_targets.len() == 1 {
-        output_targets
-            .first()
-            .map(|(_, _, ty, _)| ty.clone())
-            .unwrap_or_else(|| ssa.pointer_type())
-    } else {
-        let joined = output_targets
-            .iter()
-            .map(|(_, _, ty, _)| ty.clone())
-            .collect::<Vec<_>>()
-            .join(", ");
-        format!("{{{joined}}}")
-    }
-}
-
-fn build_call(
-    template: &str,
-    constraints: String,
-    options: (bool, bool),
-    input_values: &[EmittedValue],
-    ret_ty: &str,
-    has_outputs: bool,
-    ssa: &mut LlvmBuilder,
-) -> (Option<String>, LlvmInstr) {
-    let call_result = if !has_outputs {
-        None
-    } else {
-        Some(ssa.new_tmp("asm"))
-    };
-    let call = LlvmInstr::InlineAsm {
-        result: call_result.clone(),
-        ret_ty: ret_ty.to_owned(),
-        template: template.to_owned(),
-        constraints,
-        args: input_values
-            .iter()
-            .map(|value| (value.ty.clone(), value.operand.clone()))
-            .collect(),
-        sideeffect: options.0,
-        alignstack: options.1,
-    };
-    (call_result, call)
-}
-
-fn write_single_output(
-    expr_id: MirExprId,
-    ty: &str,
-    aggregate: String,
-    output_targets: &[InlineAsmOutputTarget],
-    mut result: EmittedValue,
-    expr_map: &HashMap<MirExprId, &MirExpr>,
-    ssa: &mut LlvmBuilder,
-) -> EmittedValue {
-    let (target_id, target_operand, output_ty, output_alignment) = output_targets
-        .first()
-        .cloned()
-        .unwrap_or((expr_id, None, ssa.pointer_type(), 1));
-    result.instrs.extend(rebind_target_operand(
-        target_id,
-        target_operand,
-        aggregate.clone(),
-        output_ty.clone(),
-        Some(output_alignment),
-        expr_map,
-        ssa,
-    ));
-    if let Some(expr_ty) = map_type_token_to_llvm(ty, ssa) {
-        if expr_ty == output_ty {
-            return EmittedValue {
-                ty: expr_ty,
-                operand: aggregate,
-                instrs: result.instrs,
-            };
+        let constraint = lower_output_constraint(&output.constraint);
+        let mut lowered_output = Output {
+            target: output.target,
+            loaded,
+            place,
+            element: is_element,
+            ty,
+            alignment,
+            constraint: constraint.rendered,
+            read_write: constraint.read_write,
+            memory: constraint.memory,
+        };
+        // A `+` register operand that holds a pointer is read as an address too.
+        if lowered_output.read_write
+            && !lowered_output.memory
+            && output.operand_type.as_ref().is_some_and(is_pointer)
+        {
+            let value = current_value(&lowered_output, instrs, ssa);
+            lowered_output.loaded = Some((
+                machine_address(value, instrs, ssa),
+                lowered_output.ty.clone(),
+            ));
         }
+        lowered.push(lowered_output);
     }
-    result.instrs.push(LlvmInstr::Comment(format!(
-        "inline_asm expr#{expr_id} -> output stored"
-    )));
-    result
+    lowered
 }
 
-fn write_multiple_outputs(
-    expr_id: MirExprId,
-    aggregate: String,
-    ret_ty: String,
-    output_targets: Vec<InlineAsmOutputTarget>,
-    mut result: EmittedValue,
+/// Reads what a `+` operand holds before the assembly runs.
+fn current_value(output: &Output, instrs: &mut Vec<LlvmInstr>, ssa: &mut LlvmBuilder) -> String {
+    match (&output.loaded, &output.place) {
+        (Some((value, _)), _) => value.clone(),
+        (None, Some(place)) => {
+            let value = ssa.new_tmp("asm_current");
+            instrs.push(LlvmInstr::Load {
+                result: value.clone(),
+                ty: output.ty.clone(),
+                ptr: place.clone(),
+            });
+            value
+        }
+        (None, None) => missing_storage(ssa),
+    }
+}
+
+fn memory_argument(output: &Output, ssa: &mut LlvmBuilder) -> (String, String) {
+    let place = output.place.clone().unwrap_or_else(|| missing_storage(ssa));
+    (
+        format!("{} elementtype({})", ssa.pointer_type(), output.ty),
+        place,
+    )
+}
+
+fn missing_storage(ssa: &mut LlvmBuilder) -> String {
+    ssa.record_recovery_error(
+        "native.inline_asm.output_invalid",
+        "addressable output",
+        "unresolved",
+        "inline asm operand needs a local variable or array element",
+    );
+    "null".into()
+}
+
+fn write_back(
+    output: &Output,
+    value: String,
+    instrs: &mut Vec<LlvmInstr>,
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &mut LlvmBuilder,
-) -> EmittedValue {
-    for (index, (target_id, target_operand, output_ty, output_alignment)) in
-        output_targets.into_iter().enumerate()
-    {
-        let extracted = ssa.new_tmp("asm_out");
-        result.instrs.push(LlvmInstr::ExtractValue {
-            result: extracted.clone(),
-            aggregate_ty: ret_ty.clone(),
-            aggregate: aggregate.clone(),
-            index,
-        });
-        result.instrs.extend(rebind_target_operand(
-            target_id,
-            target_operand,
-            extracted,
-            output_ty,
-            Some(output_alignment),
+) {
+    match &output.place {
+        Some(place) if output.element => instrs.push(writeback_store(
+            output.ty.clone(),
+            place.clone(),
+            value,
+            Some(output.alignment),
+        )),
+        _ => instrs.extend(rebind_target_operand(
+            output.target,
+            output.loaded.clone(),
+            value,
+            output.ty.clone(),
+            Some(output.alignment),
             expr_map,
             ssa,
-        ));
+        )),
     }
-    result.instrs.push(LlvmInstr::Comment(format!(
-        "inline_asm expr#{expr_id} -> outputs stored"
-    )));
-    result
 }
