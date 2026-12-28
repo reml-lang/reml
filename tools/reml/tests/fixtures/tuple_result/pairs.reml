@@ -1,0 +1,30 @@
+fn unsigned_flag(a: u64) -> (u64, bool) = (a, a != 0)
+
+fn unsigned_pair(a: u64, b: u64) -> (u64, u64) = (b, a)
+
+fn signed_flag(a: i64) -> (i64, bool) = (a, a != 0)
+
+fn mixed_pair(a: i64, b: u64) -> (i64, u64) = (a, b)
+
+fn narrow_pair(a: u8, b: u32) -> (u8, u32) = (a, b)
+
+fn unsigned_array(a: u64) -> ([u64; 4], bool) = ([a, a + 1, a + 2, a + 3], a != 0)
+
+fn signed_array(a: i64) -> ([i64; 4], bool) = ([a, a + 1, a + 2, a + 3], a != 0)
+
+fn main() -> () !{io} {
+  let (value, flag) = unsigned_flag(2)
+  println("u64,bool={value},{flag}")
+  let (first, second) = unsigned_pair(3, 18446744073709551615)
+  println("u64,u64={first},{second}")
+  let (negative, nonzero) = signed_flag(-4)
+  println("i64,bool={negative},{nonzero}")
+  let (signed, unsigned) = mixed_pair(-5, 6)
+  println("i64,u64={signed},{unsigned}")
+  let (byte, word) = narrow_pair(255, 4294967295)
+  println("u8,u32={byte},{word}")
+  let (words, filled) = unsigned_array(7)
+  println("[u64; 4],bool={words[0]},{words[3]},{filled}")
+  let (integers, present) = signed_array(-8)
+  println("[i64; 4],bool={integers[0]},{integers[3]},{present}")
+}

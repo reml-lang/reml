@@ -36,6 +36,17 @@ pub(super) fn lower(
     let mut check = Vec::new();
     let mut success = Vec::new();
     let failure = match operator.as_str() {
+        "+" if ssa.unchecked_increments.contains(&expr.id) => {
+            let flag = if fixed.signed { "nsw" } else { "nuw" };
+            success.push(LlvmInstr::BinOp {
+                result: result.clone(),
+                op: format!("add {flag}"),
+                ty: ty.clone(),
+                lhs,
+                rhs,
+            });
+            None
+        }
         "+" | "-" | "*" => {
             let op = match operator.as_str() {
                 "+" => "add",
