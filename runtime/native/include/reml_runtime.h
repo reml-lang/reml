@@ -1348,6 +1348,11 @@ bool reml_native_task_run_job_v1(void* resume, void* payload, void* (*resolve)(v
 void* reml_native_task_call_payload_v1(void* closure);
 void reml_native_task_request_cancel_v1(void* task, void* reason);
 void* reml_native_task_join_result_v1(void* task);
+bool reml_native_task_workers_enabled_v1(void);
+void* reml_native_task_spawn_v1(void* future, uint64_t scope_id);
+void reml_native_task_scope_cancel_members_v1(uint64_t scope_id);
+void* reml_native_task_scope_join_members_v1(uint64_t scope_id);
+void reml_native_task_drain_spawned_v1(void);
 void* reml_native_task_start_select_candidate_v1(void* future);
 void reml_native_task_release_select_candidate_v1(void* handle);
 bool reml_native_task_is_select_candidate_v1(void);

@@ -1,0 +1,20 @@
+// 呼び出しのないループ (確認をまとめる対象) が、別のワーカーで実行中でも取り消されることを確かめる。
+
+use std.concurrency.task as Task
+
+fn spin() -> i64 !{panic} {
+  var i = 0
+  loop {
+    i = if i < 1000000 then i + 1 else 0
+  }
+}
+
+fn main() -> () {
+  let job = spawn async { spin() }
+  println("spawned")
+  let _ = Task.cancel(job, None)
+  println("cancel-requested")
+  match join job with
+  | Ok(_) -> println("joined=ok")
+  | Err(_) -> println("joined=err")
+}

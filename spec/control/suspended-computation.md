@@ -28,7 +28,7 @@ taskを一度だけ消費する規則、取消し、scope、Stage / Capability�
 
 次の例は、40と2を計算する2つのFutureを登録し、完了値の和42を返す形を示します。
 
-特定のスレッド数や公平性、実際に同時に進むことまで、この記法だけで保証するわけではありません。
+特定のスレッド数や公平性、実際に同時に進むことまで、この記法だけで保証するわけではありません。ネイティブ LLVM AOT の実行方法と、ハンドラの扱いは[標準ライブラリの起動の説明](../../libraries/std/concurrency/reference.md#9-stdconcurrencytask-task--taskscope-契約)にあります。
 
 ```reml
 fn task_sum() -> Result<int, AsyncError> {

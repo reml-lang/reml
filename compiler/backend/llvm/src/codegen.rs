@@ -50,6 +50,7 @@ mod fixed_array;
 mod inline_value;
 mod ir;
 mod long_arrays;
+mod loop_poll;
 mod matrix_place;
 mod panic_flow;
 mod storage_loans;
@@ -13709,10 +13710,16 @@ fn lower_expr_to_operand_blocks(
             let condition_label = format!("{label}.loop{expr_id}.head");
             let body_label = format!("{label}.loop{expr_id}.body");
             let exit_label = format!("{label}.loop{expr_id}.exit");
-            let entry_instrs = result
+            let mut entry_instrs: Vec<_> = result
                 .iter()
                 .map(|result| ssa.scoped_stack_slot(result.slot.clone(), result.llvm_ty.clone()))
                 .collect();
+            let polls = ssa.panic_propagation && !ssa.is_wasm_target() && !ssa.running_defer;
+            let batch = (polls
+                && !matches!(expr.kind, MirExprKind::WhileMatch { .. })
+                && loop_poll::batchable(condition, *body, expr_map))
+            .then(|| loop_poll::Batch::new(&condition_label, ssa));
+            entry_instrs.extend(batch.iter().map(|batch| batch.slot_instr(ssa)));
             let mut llvm_blocks = vec![LlvmBlock {
                 label,
                 instrs: entry_instrs,
@@ -13721,11 +13728,21 @@ fn lower_expr_to_operand_blocks(
                 },
             }];
             let mut branch_label = condition_label.clone();
-            if ssa.panic_propagation && !ssa.is_wasm_target() && !ssa.running_defer {
+            // `continue` と本体の末尾が戻る位置。確認をまとめる場合は数える側へ戻る。
+            let mut repeat_label = condition_label.clone();
+            if polls {
                 branch_label = format!("{condition_label}.test");
+                let mut passed = branch_label.clone();
+                if let Some(batch) = &batch {
+                    let (refill_label, refill) = batch.refill(&branch_label);
+                    passed = refill_label;
+                    repeat_label = batch.latch.clone();
+                    llvm_blocks.push(refill);
+                    llvm_blocks.push(batch.latch_block(&condition_label, &branch_label, ssa));
+                }
                 llvm_blocks.extend(panic_flow::cancellation_checkpoint(
                     condition_label.clone(),
-                    branch_label.clone(),
+                    passed,
                     expr_map,
                     ssa,
                 ));
@@ -13772,7 +13789,7 @@ fn lower_expr_to_operand_blocks(
             let target = LoopTargets {
                 scope_depth: ssa.scopes.len(),
                 pending_depth: ssa.pending_exit.len(),
-                head: condition_label.clone(),
+                head: repeat_label.clone(),
                 exit: exit_label.clone(),
                 result: result.clone(),
             };
@@ -13783,7 +13800,7 @@ fn lower_expr_to_operand_blocks(
                         *body,
                         expr_map,
                         ssa,
-                        &condition_label,
+                        &repeat_label,
                         Some(target),
                     )
                 } else {
@@ -13793,7 +13810,7 @@ fn lower_expr_to_operand_blocks(
                         *body,
                         expr_map,
                         ssa,
-                        &condition_label,
+                        &repeat_label,
                         defer_lifo,
                     );
                     ssa.loop_targets.pop();

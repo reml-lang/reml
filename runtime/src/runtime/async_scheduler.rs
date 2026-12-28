@@ -318,13 +318,15 @@ impl Scheduler {
 static SCHEDULER: OnceLock<Scheduler> = OnceLock::new();
 
 /// Checks the environment to determine whether async scheduling is enabled.
+///
+/// Workers are used unless `REML_ASYNC_SCHEDULER` is `0` or `false`.
 fn scheduler_enabled() -> bool {
     match env::var(ENV_ASYNC_SCHEDULER) {
         Ok(flag) => {
             let flag = flag.trim();
-            flag == "1" || flag.eq_ignore_ascii_case("true")
+            flag != "0" && !flag.eq_ignore_ascii_case("false")
         }
-        Err(_) => false,
+        Err(_) => true,
     }
 }
 

@@ -1,0 +1,64 @@
+// 確認をまとめる区切り (1024 回) をまたぐループの結果が変わらないことを確かめる。
+
+fn evens(n: i64) -> i64 !{panic} {
+  var i = 0
+  var count = 0
+  while i < n {
+    i = i + 1
+    if i % 2 != 0 then continue else ()
+    count = count + 1
+  }
+  count
+}
+
+fn first_over(limit: i64) -> i64 !{panic} {
+  var i = 0
+  loop {
+    i = i + 1
+    if i > limit then break i else ()
+  }
+}
+
+fn nested(outer: i64, inner: i64) -> i64 !{panic} {
+  var total = 0
+  var y = 0
+  while y < outer {
+    var x = 0
+    while x < inner {
+      total = total + 1
+      x = x + 1
+    }
+    y = y + 1
+  }
+  total
+}
+
+fn scale(xs: &write float[4096]) -> () !{write, panic} {
+  var i = 0
+  while i < 4096 {
+    xs[i] = xs[i] * 2.0
+    i = i + 1
+  }
+}
+
+fn twice(x: i64) -> i64 !{panic} { x * 2 }
+
+fn with_call(n: i64) -> i64 !{panic} {
+  var i = 0
+  var total = 0
+  while i < n {
+    total = total + twice(i)
+    i = i + 1
+  }
+  total
+}
+
+fn main() -> () !{io, write, panic} {
+  println("evens={evens(0)},{evens(1024)},{evens(5001)}")
+  println("first_over={first_over(0)},{first_over(1023)},{first_over(4096)}")
+  println("nested={nested(3, 2000)},{nested(2000, 3)}")
+  var xs: float[4096] = [1.5; 4096]
+  scale(xs)
+  println("scaled={xs[0]},{xs[1024]},{xs[4095]}")
+  println("with_call={with_call(3000)}")
+}

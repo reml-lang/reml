@@ -42,6 +42,10 @@ extern "C" {
     );
     fn reml_native_task_request_cancel_v1(task: *mut c_void, reason: *mut c_void);
     fn reml_native_task_join_result_v1(task: *mut c_void) -> *mut c_void;
+    fn reml_native_task_workers_enabled_v1() -> bool;
+    fn reml_native_task_spawn_v1(future: *mut c_void, scope_id: u64) -> *mut c_void;
+    fn reml_native_task_scope_cancel_members_v1(scope_id: u64);
+    fn reml_native_task_scope_join_members_v1(scope_id: u64) -> *mut c_void;
     fn reml_native_task_start_select_candidate_v1(future: *mut c_void) -> *mut c_void;
     fn reml_native_task_release_select_candidate_v1(task: *mut c_void);
     fn reml_native_task_is_select_candidate_v1() -> bool;
@@ -672,6 +676,9 @@ pub extern "C" fn reml_std_concurrency_task_timeout(
 
 #[export_name = "reml_std_concurrency_task_spawn"]
 pub extern "C" fn reml_std_concurrency_task_spawn(future: *mut c_void) -> *mut c_void {
+    if is_future(future) && unsafe { reml_native_task_workers_enabled_v1() } {
+        return unsafe { reml_native_task_spawn_v1(future, 0) };
+    }
     p50_spawn_ready_task(future, None, None).unwrap_or(std::ptr::null_mut())
 }
 
@@ -710,6 +717,11 @@ pub extern "C" fn reml_std_concurrency_task_task_scope_spawn(
     if scope_state.cancelled.load(Ordering::Acquire) || scope_state.closed.load(Ordering::Acquire) {
         return std::ptr::null_mut();
     }
+    if let Some(scope_id) = scope_state.registry_id() {
+        if is_future(future) && unsafe { reml_native_task_workers_enabled_v1() } {
+            return unsafe { reml_native_task_spawn_v1(future, scope_id as u64) };
+        }
+    }
     let task = p50_spawn_ready_task(future, None, None).unwrap_or_else(|| {
         p50_task_owner_with_supervision(RuntimeP50TaskOutcome::Unavailable, None, None)
     });
@@ -735,6 +747,12 @@ pub extern "C" fn reml_std_concurrency_task_task_scope_join_all(scope: *mut c_vo
         return error;
     }
     drop(children);
+    if let Some(scope_id) = scope_state.registry_id() {
+        let failure = unsafe { reml_native_task_scope_join_members_v1(scope_id as u64) };
+        if !failure.is_null() {
+            return failure;
+        }
+    }
     scope_state.closed.store(true, Ordering::Release);
     scope_state.close_registry_entry();
     unsafe { reml_result_ok_payload(std::ptr::null_mut()) }
@@ -759,6 +777,9 @@ pub extern "C" fn reml_std_concurrency_task_task_scope_cancel_all(
             .lock()
             .expect("P50 task scope mutex poisoned");
         cancel_task_children(children.iter().copied());
+    }
+    if let Some(scope_id) = scope_state.registry_id() {
+        unsafe { reml_native_task_scope_cancel_members_v1(scope_id as u64) };
     }
     scope_state.close_registry_entry();
     unsafe { reml_result_ok_payload(std::ptr::null_mut()) }
@@ -1388,7 +1409,7 @@ mod lifecycle_tests {
             let sleeping = super::reml_std_concurrency_task_sleep_async(delay);
             assert!(super::p50_future_from_value(sleeping).is_some());
             let task = super::reml_std_concurrency_task_spawn(sleeping);
-            assert!(super::p50_task_from_value(task).is_some());
+            assert!(!task.is_null());
             let joined = super::reml_std_concurrency_task_join_task(task);
             assert!(reml_is_ctor_Ok(joined));
             dec_ref(joined);
@@ -1504,9 +1525,6 @@ mod lifecycle_tests {
                 ),
                 1
             );
-            let joined_again = super::reml_std_concurrency_task_join_task(child);
-            assert_async_error_kind(decode_err_payload(joined_again), 11);
-            dec_ref(joined_again);
             assert_eq!(
                 super::reml_std_concurrency_task_scope_finish_registered(
                     scope_id as i64,
@@ -1515,7 +1533,11 @@ mod lifecycle_tests {
                 ),
                 0
             );
+            // ワーカーで実行する子は、ネイティブのスコープ終了で回収する。
             super::reml_std_concurrency_task_scope_end(scope_id);
+            let joined_again = super::reml_std_concurrency_task_join_task(child);
+            assert_async_error_kind(decode_err_payload(joined_again), 11);
+            dec_ref(joined_again);
             dec_ref(child);
             dec_ref(future);
             dec_ref(scope);
@@ -1532,10 +1554,10 @@ mod lifecycle_tests {
                 ),
                 1
             );
+            super::reml_std_concurrency_task_scope_end(scope_id);
             let joined_again = super::reml_std_concurrency_task_join_task(child);
             assert_async_error_kind(decode_err_payload(joined_again), 11);
             dec_ref(joined_again);
-            super::reml_std_concurrency_task_scope_end(scope_id);
             dec_ref(child);
             dec_ref(future);
             dec_ref(scope);

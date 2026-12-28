@@ -55,6 +55,9 @@ typedef struct reml_effect_stack_mask {
 /** Returns the current thread's active clause masks for continuation save and restore. */
 reml_effect_stack_mask_t** reml_effect_stack_mask_slot(void);
 
+/** 現在のスレッドが、専用のハンドラの積み場所を使うかを切り替える。 */
+void reml_effect_stack_use_thread_local(int enabled);
+
 /**
  * @brief Returns the effect stack for the current execution context.
  *

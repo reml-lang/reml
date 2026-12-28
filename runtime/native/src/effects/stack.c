@@ -25,6 +25,13 @@ static reml_fiber_context_t* g_fallback_fiber = NULL;
 /** Current effect stack storage used when TLS is disabled. */
 static reml_effect_stack_t* g_fallback_stack = NULL;
 static REML_THREAD_LOCAL reml_effect_stack_mask_t* g_effect_stack_masks = NULL;
+/** 非同期ワーカーは、他のスレッドと共有しないハンドラの積み場所を使う。 */
+static REML_THREAD_LOCAL int g_use_thread_effect_stack = 0;
+static REML_THREAD_LOCAL reml_effect_stack_t g_thread_effect_stack;
+
+void reml_effect_stack_use_thread_local(int enabled) {
+    g_use_thread_effect_stack = enabled != 0;
+}
 
 reml_effect_stack_mask_t** reml_effect_stack_mask_slot(void) {
     return &g_effect_stack_masks;
@@ -179,6 +186,9 @@ reml_effect_stack_t* reml_effect_stack_current(void) {
     }
     if (g_current_fiber != NULL && g_current_fiber->effect_stack != NULL) {
         return g_current_fiber->effect_stack;
+    }
+    if (g_use_thread_effect_stack) {
+        return &g_thread_effect_stack;
     }
     return reml_effect_stack_global();
 }

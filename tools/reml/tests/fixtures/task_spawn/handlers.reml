@@ -1,0 +1,80 @@
+// ワーカー上のタスクでの `perform`。タスクごとのハンドラは混ざらず、呼び出し側のハンドラは
+// その場の実行で使え、待ち合わせ側のハンドラはワーカーへ渡した子へ漏れない。
+
+effect Ask : state {
+  operation ask : int -> int
+}
+
+fn work(n: int) -> int !{state} {
+  var sum = 0
+  var i = 0
+  while i < 500 {
+    let got = handle {
+      let value = perform Ask.ask(i)
+      value + 1
+    } with handler Ask {
+      operation ask(k, resume) { if k % 2 == 0 then resume(k) else n }
+      return result { result }
+    }
+    sum = sum + got
+    i = i + 1
+  }
+  sum
+}
+
+fn main() -> () {
+  let job0 = spawn async { work(0) }
+  let job1 = spawn async { work(1) }
+  let job2 = spawn async { work(2) }
+  let job3 = spawn async { work(3) }
+  let value0 = match join job0 with
+    | Ok(v) -> v
+    | Err(_) -> -1
+  println("task={value0}")
+  let value1 = match join job1 with
+    | Ok(v) -> v
+    | Err(_) -> -1
+  println("task={value1}")
+  let value2 = match join job2 with
+    | Ok(v) -> v
+    | Err(_) -> -1
+  println("task={value2}")
+  let value3 = match join job3 with
+    | Ok(v) -> v
+    | Err(_) -> -1
+  println("task={value3}")
+
+  let outer = handle {
+    let job = spawn async { perform Ask.ask(0) }
+    match join job with
+      | Ok(v) -> v
+      | Err(_) -> -1
+  } with handler Ask {
+    operation ask(_n, resume) { resume(42) }
+    return result { result }
+  }
+  println("outer={outer}")
+
+  let job = spawn async {
+    let child = spawn async {
+      handle { perform Ask.ask(0) } with handler Ask {
+        operation ask(_n, resume) { resume(1) }
+        return result { result }
+      }
+    }
+    handle {
+      let own = perform Ask.ask(0)
+      let got = match join child with
+        | Ok(v) -> v
+        | Err(_) -> -1
+      own * 10 + got
+    } with handler Ask {
+      operation ask(_n, resume) { resume(42) }
+      return result { result }
+    }
+  }
+  let nested = match join job with
+    | Ok(v) -> v
+    | Err(_) -> -1
+  println("nested={nested}")
+}

@@ -756,6 +756,7 @@ bool reml_callback_call_with_panic_reason_v1(
 
 void reml_panic_finish(void) {
     if (g_panic.generation == 0) {
+        reml_native_task_drain_spawned_v1();
         return;
     }
     reml_string_t message = g_panic.message;

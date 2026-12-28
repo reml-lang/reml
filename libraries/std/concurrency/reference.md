@@ -504,6 +504,12 @@ fn task_scope.cancel_all(scope: &TaskScope, reason: Option<string>) -> Result<()
 
 `spawn`、`spawn_supervised`、`task_scope.spawn` では、`scheduler` と渡されたFutureの潜在効果を起動側で検査する。 [非同期構文とFutureの効果](../../../spec/control/suspended-computation.md#c61-非同期処理とタスク-async--await--spawn--join)
 
+**ネイティブ実行のワーカー。** LLVM AOT では、`spawn`、`Task.spawn`、`task_scope.spawn` で起動した計算をワーカースレッドで実行し、起動した側は完了を待たずに先へ進む。回収していないタスクがある状態で `main` が正常に終わる場合は、その完了を待ってから終了する。環境変数 `REML_ASYNC_SCHEDULER` を `0` にすると、起動した時点でその場で完了まで実行する。このとき終わらない計算は起動から戻らず、取り消せない。決定的な実行プロファイル (`--profile deterministic`) はこの設定を使う。ワーカー数は `REML_ASYNC_WORKERS` で指定できる。
+
+ワーカー上の計算は、そのタスクが設置したハンドラへ `perform` できる。呼び出し側のハンドラは別のスレッドから使えないため、利用者定義のハンドラがある状態 (`handle` の中、またはそこから呼ばれた関数の中) で起動した計算は、ワーカーへ渡さずその場で完了まで実行する。このとき終わらない計算は起動から戻らず、取り消せない。ハンドラのないワーカー上で利用者定義の効果を `perform` すると、`effects.handler.invalid_resume` で失敗する。`spawn_supervised` は起動した時点でその場で実行する。
+
+**ループでのキャンセル確認。** LLVM AOT は、実行中のタスクへのキャンセル要求をループの条件を評価する前に確認する。条件と本体が整数・`float`・`Bool`・`Char` の演算と固定長配列・slice の要素の読み書きだけで、呼び出し・確保・内側のループを含まない `while` と `loop` は、最大 1024 回の反復ごとに確認する。それ以外のループは反復ごとに確認する。
+
 `future.map`、`sleep_async`、`timeout`、`select`、`select_cancel_remaining` の構築には、実行状態の保存に伴う `mem` を計上する。引数の評価に伴う効果も構築時に検査する。返されたFutureを待機または起動するときに、次の効果を `scheduler` とともに検査する。
 
 | API | Futureの潜在効果 |

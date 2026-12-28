@@ -4,6 +4,8 @@
 
 ## 未リリース
 
+- **互換性のない変更:** AOT では `spawn`、`Task.spawn`、`task_scope.spawn` の計算をワーカースレッドで実行するのを既定にしました。以前は起動した時点で完了まで実行したため、終わらない計算は取り消せませんでした。実行順が変わります。`handle` の中で起動した計算は、従来どおりその場で実行します。従来の実行順にするには `REML_ASYNC_SCHEDULER=0` を指定します。
+- AOT で、呼び出しを含まない内側のループのキャンセル確認を最大 1024 回ごとにまとめました。`float` の配列を処理するループがベクトル化されるようになります。[ループでのキャンセル確認](libraries/std/concurrency/reference.md)
 - `inline_asm` の出力先に配列の要素を指定すると LLVM の検証で失敗するのと、読み書き兼用の `+r`、メモリ出力の `=m` がビルドに失敗するのを直しました。`addr_of` で得たポインタを渡すと実行時に異常終了するのも直しました。
 - `inline_asm` の出力先は、代入で書き込める場所に限ります。タプル要素などは `native.inline_asm.output_invalid` で拒否します。[インラインアセンブリ](spec/boundaries/native-interop.md#c71-ネイティブエスケープハッチinline-asm--llvm-ir)
 - 総称型別名のレコードがコレクションの要素などにある値を、型引数のまま別の総称関数へ渡すと、AOT のビルドが `backend.generic_layout.binding_unresolved` で失敗するのを直しました。譜面パッケージ `music.reml` を読み込むプログラムがビルドできます。

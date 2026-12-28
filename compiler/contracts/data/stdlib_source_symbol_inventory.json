@@ -29,17 +29,17 @@
   ],
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "total": 3448,
+    "total": 3460,
     "rustExports": 1971,
-    "nativeDefinitions": 793,
-    "nativePrototypes": 65,
-    "headerPrototypes": 608,
+    "nativeDefinitions": 799,
+    "nativePrototypes": 66,
+    "headerPrototypes": 613,
     "functionLikeMacros": 11,
     "contractProviders": 1095,
     "legacyStdlibProviders": 0,
     "legacyStdlibCandidates": 974,
     "runtimePrimitives": 60,
-    "outOfStdlibScope": 1319,
+    "outOfStdlibScope": 1331,
     "unclassifiedStdlibCandidates": 0
   },
   "entries": [
@@ -3612,7 +3612,7 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_native_task_start_select_candidate_v1",
+      "rawSymbol": "reml_native_task_workers_enabled_v1",
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
@@ -3625,7 +3625,7 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_native_task_release_select_candidate_v1",
+      "rawSymbol": "reml_native_task_spawn_v1",
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
@@ -3638,7 +3638,7 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_native_task_is_select_candidate_v1",
+      "rawSymbol": "reml_native_task_scope_cancel_members_v1",
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
@@ -3651,7 +3651,7 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_native_async_error_to_structural_v1",
+      "rawSymbol": "reml_native_task_scope_join_members_v1",
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
@@ -3664,7 +3664,7 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_native_task_race_poll_v3",
+      "rawSymbol": "reml_native_task_drain_spawned_v1",
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
@@ -3677,7 +3677,59 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_native_task_race_cancel_remaining_v1",
+      "rawSymbol": "reml_native_task_start_select_candidate_v1",
+      "kind": "header_prototype",
+      "strength": "unknown",
+      "sourcePath": "runtime/native/include/reml_runtime.h",
+      "line": 1356,
+      "cfgConditions": [
+        "#ifndef REML_RUNTIME_H"
+      ],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_native_task_release_select_candidate_v1",
+      "kind": "header_prototype",
+      "strength": "unknown",
+      "sourcePath": "runtime/native/include/reml_runtime.h",
+      "line": 1357,
+      "cfgConditions": [
+        "#ifndef REML_RUNTIME_H"
+      ],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_native_task_is_select_candidate_v1",
+      "kind": "header_prototype",
+      "strength": "unknown",
+      "sourcePath": "runtime/native/include/reml_runtime.h",
+      "line": 1358,
+      "cfgConditions": [
+        "#ifndef REML_RUNTIME_H"
+      ],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_native_async_error_to_structural_v1",
+      "kind": "header_prototype",
+      "strength": "unknown",
+      "sourcePath": "runtime/native/include/reml_runtime.h",
+      "line": 1359,
+      "cfgConditions": [
+        "#ifndef REML_RUNTIME_H"
+      ],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_native_task_race_poll_v3",
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
@@ -3690,20 +3742,7 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_native_task_note_race_cleanup_incomplete_v1",
-      "kind": "header_prototype",
-      "strength": "unknown",
-      "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1363,
-      "cfgConditions": [
-        "#ifndef REML_RUNTIME_H"
-      ],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_panic_raise_capability_denied_v1",
+      "rawSymbol": "reml_native_task_race_cancel_remaining_v1",
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
@@ -3716,33 +3755,7 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_panic_raise_attribute_capability_denied_v1",
-      "kind": "header_prototype",
-      "strength": "unknown",
-      "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1366,
-      "cfgConditions": [
-        "#ifndef REML_RUNTIME_H"
-      ],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_capture_launch_capabilities_v1",
-      "kind": "header_prototype",
-      "strength": "unknown",
-      "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1367,
-      "cfgConditions": [
-        "#ifndef REML_RUNTIME_H"
-      ],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_check_launch_capability_v1",
+      "rawSymbol": "reml_native_task_note_race_cleanup_incomplete_v1",
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
@@ -3755,20 +3768,7 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_release_launch_capabilities_v1",
-      "kind": "header_prototype",
-      "strength": "unknown",
-      "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1369,
-      "cfgConditions": [
-        "#ifndef REML_RUNTIME_H"
-      ],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_panic_finish",
+      "rawSymbol": "reml_panic_raise_capability_denied_v1",
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
@@ -3781,7 +3781,20 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_callback_call_with_panic_reason_v1",
+      "rawSymbol": "reml_panic_raise_attribute_capability_denied_v1",
+      "kind": "header_prototype",
+      "strength": "unknown",
+      "sourcePath": "runtime/native/include/reml_runtime.h",
+      "line": 1371,
+      "cfgConditions": [
+        "#ifndef REML_RUNTIME_H"
+      ],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_capture_launch_capabilities_v1",
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
@@ -3794,11 +3807,63 @@
       "canonicalPaths": []
     },
     {
+      "rawSymbol": "reml_check_launch_capability_v1",
+      "kind": "header_prototype",
+      "strength": "unknown",
+      "sourcePath": "runtime/native/include/reml_runtime.h",
+      "line": 1373,
+      "cfgConditions": [
+        "#ifndef REML_RUNTIME_H"
+      ],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_release_launch_capabilities_v1",
+      "kind": "header_prototype",
+      "strength": "unknown",
+      "sourcePath": "runtime/native/include/reml_runtime.h",
+      "line": 1374,
+      "cfgConditions": [
+        "#ifndef REML_RUNTIME_H"
+      ],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_panic_finish",
+      "kind": "header_prototype",
+      "strength": "unknown",
+      "sourcePath": "runtime/native/include/reml_runtime.h",
+      "line": 1375,
+      "cfgConditions": [
+        "#ifndef REML_RUNTIME_H"
+      ],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_callback_call_with_panic_reason_v1",
+      "kind": "header_prototype",
+      "strength": "unknown",
+      "sourcePath": "runtime/native/include/reml_runtime.h",
+      "line": 1377,
+      "cfgConditions": [
+        "#ifndef REML_RUNTIME_H"
+      ],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
       "rawSymbol": "reml_source_metadata_register_adt",
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1378,
+      "line": 1383,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -3811,7 +3876,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1384,
+      "line": 1389,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -3824,7 +3889,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1393,
+      "line": 1398,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -3837,7 +3902,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1394,
+      "line": 1399,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -3850,7 +3915,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1399,
+      "line": 1404,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -3863,7 +3928,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1400,
+      "line": 1405,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -3876,7 +3941,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1401,
+      "line": 1406,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -3889,7 +3954,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1407,
+      "line": 1412,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -3902,7 +3967,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1408,
+      "line": 1413,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -3915,7 +3980,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1409,
+      "line": 1414,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -3928,7 +3993,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1410,
+      "line": 1415,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -3941,7 +4006,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1411,
+      "line": 1416,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -3954,7 +4019,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1412,
+      "line": 1417,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -3967,7 +4032,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1421,
+      "line": 1426,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -3980,7 +4045,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1424,
+      "line": 1429,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -3993,7 +4058,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1425,
+      "line": 1430,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4006,7 +4071,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1427,
+      "line": 1432,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4019,7 +4084,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1428,
+      "line": 1433,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4032,7 +4097,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1430,
+      "line": 1435,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4045,7 +4110,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1433,
+      "line": 1438,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4058,7 +4123,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1485,
+      "line": 1490,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4071,7 +4136,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1486,
+      "line": 1491,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4084,7 +4149,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1490,
+      "line": 1495,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4097,7 +4162,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1491,
+      "line": 1496,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4110,7 +4175,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1492,
+      "line": 1497,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4123,7 +4188,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1493,
+      "line": 1498,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4136,7 +4201,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1500,
+      "line": 1505,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4149,7 +4214,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1502,
+      "line": 1507,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4162,7 +4227,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1506,
+      "line": 1511,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4175,7 +4240,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1509,
+      "line": 1514,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4190,7 +4255,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1510,
+      "line": 1515,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4205,7 +4270,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1511,
+      "line": 1516,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4220,7 +4285,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1516,
+      "line": 1521,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4235,7 +4300,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1525,
+      "line": 1530,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4250,7 +4315,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1528,
+      "line": 1533,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4265,7 +4330,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1531,
+      "line": 1536,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4280,7 +4345,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1535,
+      "line": 1540,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4295,7 +4360,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1539,
+      "line": 1544,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4310,7 +4375,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1543,
+      "line": 1548,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4325,7 +4390,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1546,
+      "line": 1551,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4340,7 +4405,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1550,
+      "line": 1555,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4355,7 +4420,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1564,
+      "line": 1569,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4368,7 +4433,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1579,
+      "line": 1584,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4381,7 +4446,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1590,
+      "line": 1595,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4394,7 +4459,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1603,
+      "line": 1608,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4407,7 +4472,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1615,
+      "line": 1620,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4420,7 +4485,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1625,
+      "line": 1630,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4433,7 +4498,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1633,
+      "line": 1638,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4446,7 +4511,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1641,
+      "line": 1646,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4459,7 +4524,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1651,
+      "line": 1656,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4472,7 +4537,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1654,
+      "line": 1659,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4485,7 +4550,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1657,
+      "line": 1662,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4498,7 +4563,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1660,
+      "line": 1665,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4511,7 +4576,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1668,
+      "line": 1673,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4524,7 +4589,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1676,
+      "line": 1681,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4537,7 +4602,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1684,
+      "line": 1689,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4550,7 +4615,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1692,
+      "line": 1697,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4563,7 +4628,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1700,
+      "line": 1705,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4576,7 +4641,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1708,
+      "line": 1713,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4589,7 +4654,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1716,
+      "line": 1721,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4602,7 +4667,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1724,
+      "line": 1729,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4615,7 +4680,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1726,
+      "line": 1731,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4628,7 +4693,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1727,
+      "line": 1732,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4641,7 +4706,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1728,
+      "line": 1733,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4654,7 +4719,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1736,
+      "line": 1741,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4667,7 +4732,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1744,
+      "line": 1749,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4680,7 +4745,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1755,
+      "line": 1760,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4693,7 +4758,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1765,
+      "line": 1770,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4706,7 +4771,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1768,
+      "line": 1773,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4719,7 +4784,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1769,
+      "line": 1774,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4732,7 +4797,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1770,
+      "line": 1775,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4745,7 +4810,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1780,
+      "line": 1785,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4758,7 +4823,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1789,
+      "line": 1794,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4771,7 +4836,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1794,
+      "line": 1799,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4784,7 +4849,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1795,
+      "line": 1800,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4797,7 +4862,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1800,
+      "line": 1805,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4810,7 +4875,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1818,
+      "line": 1823,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4823,7 +4888,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1819,
+      "line": 1824,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4836,7 +4901,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1832,
+      "line": 1837,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4849,7 +4914,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1840,
+      "line": 1845,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4862,7 +4927,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1841,
+      "line": 1846,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4875,7 +4940,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1842,
+      "line": 1847,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4888,7 +4953,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1843,
+      "line": 1848,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4901,7 +4966,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1844,
+      "line": 1849,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4914,7 +4979,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1851,
+      "line": 1856,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4927,7 +4992,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1856,
+      "line": 1861,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4940,7 +5005,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1861,
+      "line": 1866,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4953,7 +5018,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1866,
+      "line": 1871,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4966,7 +5031,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1871,
+      "line": 1876,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4981,7 +5046,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1879,
+      "line": 1884,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -4996,7 +5061,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1884,
+      "line": 1889,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5011,7 +5076,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1889,
+      "line": 1894,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5026,7 +5091,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1899,
+      "line": 1904,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5041,7 +5106,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1900,
+      "line": 1905,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5056,7 +5121,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1901,
+      "line": 1906,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5071,7 +5136,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1904,
+      "line": 1909,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5086,7 +5151,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1911,
+      "line": 1916,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5099,7 +5164,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1912,
+      "line": 1917,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5112,7 +5177,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1913,
+      "line": 1918,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5125,7 +5190,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1914,
+      "line": 1919,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5138,7 +5203,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1915,
+      "line": 1920,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5151,7 +5216,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1918,
+      "line": 1923,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5166,7 +5231,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1919,
+      "line": 1924,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5181,7 +5246,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1920,
+      "line": 1925,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5196,7 +5261,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1921,
+      "line": 1926,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5211,7 +5276,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1922,
+      "line": 1927,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5226,7 +5291,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1923,
+      "line": 1928,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5239,7 +5304,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1924,
+      "line": 1929,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5252,7 +5317,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1925,
+      "line": 1930,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5265,7 +5330,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1926,
+      "line": 1931,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5278,7 +5343,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1927,
+      "line": 1932,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5291,7 +5356,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1928,
+      "line": 1933,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5304,7 +5369,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1933,
+      "line": 1938,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5317,7 +5382,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1936,
+      "line": 1941,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5330,7 +5395,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1937,
+      "line": 1942,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5343,7 +5408,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1938,
+      "line": 1943,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5356,7 +5421,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1939,
+      "line": 1944,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5369,7 +5434,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1940,
+      "line": 1945,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5382,7 +5447,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1941,
+      "line": 1946,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5395,7 +5460,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1942,
+      "line": 1947,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5408,7 +5473,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1943,
+      "line": 1948,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5421,7 +5486,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1944,
+      "line": 1949,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5434,7 +5499,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1945,
+      "line": 1950,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5447,7 +5512,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1946,
+      "line": 1951,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5460,7 +5525,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1947,
+      "line": 1952,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5473,7 +5538,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1948,
+      "line": 1953,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5486,7 +5551,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1949,
+      "line": 1954,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5499,7 +5564,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1950,
+      "line": 1955,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5512,7 +5577,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1951,
+      "line": 1956,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5525,7 +5590,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1952,
+      "line": 1957,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5538,7 +5603,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1953,
+      "line": 1958,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5551,7 +5616,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1954,
+      "line": 1959,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5564,7 +5629,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1955,
+      "line": 1960,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5577,7 +5642,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1956,
+      "line": 1961,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5590,7 +5655,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1959,
+      "line": 1964,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5605,7 +5670,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1960,
+      "line": 1965,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5620,7 +5685,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1961,
+      "line": 1966,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5635,7 +5700,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1962,
+      "line": 1967,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5650,7 +5715,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1963,
+      "line": 1968,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5665,7 +5730,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1964,
+      "line": 1969,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5680,7 +5745,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1965,
+      "line": 1970,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5695,7 +5760,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1966,
+      "line": 1971,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5710,7 +5775,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1967,
+      "line": 1972,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5725,7 +5790,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1968,
+      "line": 1973,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5740,7 +5805,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1969,
+      "line": 1974,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5755,7 +5820,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1970,
+      "line": 1975,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5770,7 +5835,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1971,
+      "line": 1976,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5785,7 +5850,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1972,
+      "line": 1977,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5800,7 +5865,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1973,
+      "line": 1978,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5813,7 +5878,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1974,
+      "line": 1979,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5828,7 +5893,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1975,
+      "line": 1980,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5843,7 +5908,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1976,
+      "line": 1981,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5858,7 +5923,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1977,
+      "line": 1982,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5873,7 +5938,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1978,
+      "line": 1983,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5888,7 +5953,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1979,
+      "line": 1984,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5903,7 +5968,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1980,
+      "line": 1985,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5916,7 +5981,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1981,
+      "line": 1986,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5931,7 +5996,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1982,
+      "line": 1987,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5946,7 +6011,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1983,
+      "line": 1988,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5961,7 +6026,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1984,
+      "line": 1989,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5976,7 +6041,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1985,
+      "line": 1990,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -5991,7 +6056,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1989,
+      "line": 1994,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6004,7 +6069,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1990,
+      "line": 1995,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6017,7 +6082,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1991,
+      "line": 1996,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6030,7 +6095,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1992,
+      "line": 1997,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6043,7 +6108,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1993,
+      "line": 1998,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6058,7 +6123,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1994,
+      "line": 1999,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6073,7 +6138,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1995,
+      "line": 2000,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6088,7 +6153,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1996,
+      "line": 2001,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6103,7 +6168,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1997,
+      "line": 2002,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6118,7 +6183,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1998,
+      "line": 2003,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6133,7 +6198,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 1999,
+      "line": 2004,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6148,7 +6213,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2000,
+      "line": 2005,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6163,7 +6228,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2001,
+      "line": 2006,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6178,7 +6243,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2002,
+      "line": 2007,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6193,7 +6258,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2003,
+      "line": 2008,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6206,7 +6271,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2004,
+      "line": 2009,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6219,7 +6284,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2005,
+      "line": 2010,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6232,7 +6297,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2006,
+      "line": 2011,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6245,7 +6310,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2007,
+      "line": 2012,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6258,7 +6323,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2008,
+      "line": 2013,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6271,7 +6336,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2013,
+      "line": 2018,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6284,7 +6349,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2018,
+      "line": 2023,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6297,7 +6362,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2025,
+      "line": 2030,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6312,7 +6377,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2026,
+      "line": 2031,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6325,7 +6390,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2027,
+      "line": 2032,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6338,7 +6403,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2030,
+      "line": 2035,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6351,7 +6416,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2031,
+      "line": 2036,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6364,7 +6429,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2032,
+      "line": 2037,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6377,7 +6442,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2033,
+      "line": 2038,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6390,7 +6455,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2034,
+      "line": 2039,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6403,7 +6468,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2035,
+      "line": 2040,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6416,7 +6481,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2036,
+      "line": 2041,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6429,7 +6494,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2046,
+      "line": 2051,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6444,7 +6509,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2049,
+      "line": 2054,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6459,7 +6524,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2050,
+      "line": 2055,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6474,7 +6539,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2057,
+      "line": 2062,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6489,7 +6554,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2058,
+      "line": 2063,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6504,7 +6569,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2059,
+      "line": 2064,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6519,7 +6584,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2060,
+      "line": 2065,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6534,7 +6599,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2061,
+      "line": 2066,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6549,7 +6614,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2062,
+      "line": 2067,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6564,7 +6629,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2063,
+      "line": 2068,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6579,7 +6644,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2064,
+      "line": 2069,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6594,7 +6659,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2065,
+      "line": 2070,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6609,7 +6674,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2066,
+      "line": 2071,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6622,7 +6687,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2067,
+      "line": 2072,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6635,7 +6700,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2068,
+      "line": 2073,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6648,7 +6713,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2069,
+      "line": 2074,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6661,7 +6726,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2070,
+      "line": 2075,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6674,7 +6739,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2071,
+      "line": 2076,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6687,7 +6752,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2072,
+      "line": 2077,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6700,7 +6765,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2073,
+      "line": 2078,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6713,7 +6778,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2074,
+      "line": 2079,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6726,7 +6791,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2075,
+      "line": 2080,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6739,7 +6804,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2076,
+      "line": 2081,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6752,7 +6817,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2077,
+      "line": 2082,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6765,7 +6830,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2078,
+      "line": 2083,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6778,7 +6843,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2079,
+      "line": 2084,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6791,7 +6856,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2080,
+      "line": 2085,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6804,7 +6869,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2085,
+      "line": 2090,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6817,7 +6882,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2090,
+      "line": 2095,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6830,7 +6895,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2091,
+      "line": 2096,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6843,7 +6908,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2092,
+      "line": 2097,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6856,7 +6921,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2093,
+      "line": 2098,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6869,7 +6934,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2094,
+      "line": 2099,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6882,7 +6947,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2095,
+      "line": 2100,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6895,7 +6960,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2096,
+      "line": 2101,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6908,7 +6973,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2097,
+      "line": 2102,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6921,7 +6986,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2098,
+      "line": 2103,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6934,7 +6999,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2101,
+      "line": 2106,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6947,7 +7012,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2107,
+      "line": 2112,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6962,7 +7027,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2108,
+      "line": 2113,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6975,7 +7040,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2128,
+      "line": 2133,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -6988,7 +7053,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2138,
+      "line": 2143,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7001,7 +7066,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2141,
+      "line": 2146,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7014,7 +7079,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2144,
+      "line": 2149,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7027,7 +7092,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2147,
+      "line": 2152,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7040,7 +7105,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2150,
+      "line": 2155,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7053,7 +7118,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2153,
+      "line": 2158,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7066,7 +7131,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2156,
+      "line": 2161,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7079,7 +7144,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2159,
+      "line": 2164,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7092,7 +7157,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2180,
+      "line": 2185,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7105,7 +7170,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2189,
+      "line": 2194,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7118,7 +7183,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2192,
+      "line": 2197,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7131,7 +7196,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2201,
+      "line": 2206,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7144,7 +7209,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2209,
+      "line": 2214,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7157,7 +7222,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2220,
+      "line": 2225,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7170,7 +7235,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2229,
+      "line": 2234,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7183,7 +7248,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2238,
+      "line": 2243,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7196,7 +7261,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2247,
+      "line": 2252,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7209,7 +7274,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2252,
+      "line": 2257,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7222,7 +7287,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2257,
+      "line": 2262,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7235,7 +7300,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2266,
+      "line": 2271,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7248,7 +7313,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2269,
+      "line": 2274,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7261,7 +7326,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2278,
+      "line": 2283,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7274,7 +7339,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2279,
+      "line": 2284,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7287,7 +7352,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2280,
+      "line": 2285,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7300,7 +7365,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2281,
+      "line": 2286,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7313,7 +7378,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2282,
+      "line": 2287,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7326,7 +7391,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2284,
+      "line": 2289,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7339,7 +7404,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2287,
+      "line": 2292,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7352,7 +7417,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2300,
+      "line": 2305,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7365,7 +7430,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2339,
+      "line": 2344,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7378,7 +7443,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2342,
+      "line": 2347,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7391,7 +7456,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2345,
+      "line": 2350,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7404,7 +7469,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2348,
+      "line": 2353,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7417,7 +7482,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2351,
+      "line": 2356,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7430,7 +7495,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2356,
+      "line": 2361,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7443,7 +7508,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2361,
+      "line": 2366,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7456,7 +7521,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2406,
+      "line": 2411,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7469,7 +7534,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2407,
+      "line": 2412,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7482,7 +7547,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2408,
+      "line": 2413,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7495,7 +7560,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2415,
+      "line": 2420,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7508,7 +7573,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2423,
+      "line": 2428,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7521,7 +7586,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2431,
+      "line": 2436,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7534,7 +7599,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2439,
+      "line": 2444,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7547,7 +7612,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2447,
+      "line": 2452,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7560,7 +7625,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2457,
+      "line": 2462,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7573,7 +7638,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2465,
+      "line": 2470,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7586,7 +7651,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2473,
+      "line": 2478,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7599,7 +7664,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2481,
+      "line": 2486,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7612,7 +7677,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2489,
+      "line": 2494,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7625,7 +7690,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2497,
+      "line": 2502,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7638,7 +7703,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2507,
+      "line": 2512,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7651,7 +7716,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2517,
+      "line": 2522,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7664,7 +7729,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2527,
+      "line": 2532,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7677,7 +7742,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2537,
+      "line": 2542,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7690,7 +7755,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2540,
+      "line": 2545,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7703,7 +7768,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2543,
+      "line": 2548,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7716,7 +7781,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2546,
+      "line": 2551,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7729,7 +7794,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2554,
+      "line": 2559,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7742,7 +7807,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2557,
+      "line": 2562,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7757,7 +7822,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2558,
+      "line": 2563,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7770,7 +7835,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2560,
+      "line": 2565,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7783,7 +7848,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2568,
+      "line": 2573,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7796,7 +7861,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2587,
+      "line": 2592,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7809,7 +7874,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2590,
+      "line": 2595,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7822,7 +7887,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2593,
+      "line": 2598,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7835,7 +7900,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2598,
+      "line": 2603,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7848,7 +7913,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2607,
+      "line": 2612,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7861,7 +7926,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2617,
+      "line": 2622,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7874,7 +7939,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2626,
+      "line": 2631,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7887,7 +7952,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2636,
+      "line": 2641,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7900,7 +7965,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2639,
+      "line": 2644,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7913,7 +7978,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2648,
+      "line": 2653,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7926,7 +7991,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2650,
+      "line": 2655,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7939,7 +8004,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2652,
+      "line": 2657,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7952,7 +8017,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2653,
+      "line": 2658,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7965,7 +8030,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2657,
+      "line": 2662,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7978,7 +8043,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2660,
+      "line": 2665,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -7991,7 +8056,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2663,
+      "line": 2668,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -8004,7 +8069,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2672,
+      "line": 2677,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -8017,7 +8082,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2681,
+      "line": 2686,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -8030,7 +8095,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2682,
+      "line": 2687,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -8043,7 +8108,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2684,
+      "line": 2689,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -8056,7 +8121,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2690,
+      "line": 2695,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -8069,7 +8134,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2700,
+      "line": 2705,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -8082,7 +8147,7 @@
       "kind": "function_like_macro",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2714,
+      "line": 2719,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -8095,7 +8160,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2733,
+      "line": 2738,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -8108,7 +8173,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2736,
+      "line": 2741,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -8121,7 +8186,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2739,
+      "line": 2744,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -8134,7 +8199,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2742,
+      "line": 2747,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -8147,7 +8212,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2745,
+      "line": 2750,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H"
       ],
@@ -8157,20 +8222,6 @@
     },
     {
       "rawSymbol": "reml_debug_print_alloc_stats",
-      "kind": "header_prototype",
-      "strength": "unknown",
-      "sourcePath": "runtime/native/include/reml_runtime.h",
-      "line": 2751,
-      "cfgConditions": [
-        "#ifndef REML_RUNTIME_H",
-        "#ifdef DEBUG"
-      ],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "reml_debug_get_alloc_count",
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
@@ -8184,7 +8235,7 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_debug_get_free_count",
+      "rawSymbol": "reml_debug_get_alloc_count",
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
@@ -8198,11 +8249,25 @@
       "canonicalPaths": []
     },
     {
-      "rawSymbol": "reml_debug_print_refcount_stats",
+      "rawSymbol": "reml_debug_get_free_count",
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_runtime.h",
       "line": 2766,
+      "cfgConditions": [
+        "#ifndef REML_RUNTIME_H",
+        "#ifdef DEBUG"
+      ],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_debug_print_refcount_stats",
+      "kind": "header_prototype",
+      "strength": "unknown",
+      "sourcePath": "runtime/native/include/reml_runtime.h",
+      "line": 2771,
       "cfgConditions": [
         "#ifndef REML_RUNTIME_H",
         "#ifdef DEBUG"
@@ -9046,11 +9111,22 @@
       "canonicalPaths": []
     },
     {
+      "rawSymbol": "reml_effect_stack_use_thread_local",
+      "kind": "native_definition",
+      "strength": "strong",
+      "sourcePath": "runtime/native/src/effects/stack.c",
+      "line": 32,
+      "cfgConditions": [],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
       "rawSymbol": "reml_effect_stack_mask_slot",
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/effects/stack.c",
-      "line": 29,
+      "line": 36,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9061,7 +9137,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/effects/stack.c",
-      "line": 95,
+      "line": 102,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9072,7 +9148,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/effects/stack.c",
-      "line": 108,
+      "line": 115,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9083,7 +9159,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/effects/stack.c",
-      "line": 134,
+      "line": 141,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9094,7 +9170,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/effects/stack.c",
-      "line": 158,
+      "line": 165,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9105,7 +9181,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/effects/stack.c",
-      "line": 167,
+      "line": 174,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9116,7 +9192,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/effects/stack.c",
-      "line": 191,
+      "line": 201,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9127,7 +9203,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/effects/stack.c",
-      "line": 202,
+      "line": 212,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9138,7 +9214,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/effects/stack.c",
-      "line": 216,
+      "line": 226,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9149,7 +9225,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/effects/stack.c",
-      "line": 230,
+      "line": 240,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9160,7 +9236,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/effects/stack.c",
-      "line": 247,
+      "line": 257,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9171,7 +9247,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/effects/stack.c",
-      "line": 275,
+      "line": 285,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9182,7 +9258,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/effects/stack.c",
-      "line": 303,
+      "line": 313,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9193,7 +9269,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/effects/stack.c",
-      "line": 308,
+      "line": 318,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9204,7 +9280,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/effects/stack.c",
-      "line": 325,
+      "line": 335,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9215,7 +9291,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/effects/stack.c",
-      "line": 367,
+      "line": 377,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9519,11 +9595,22 @@
       "canonicalPaths": []
     },
     {
+      "rawSymbol": "reml_native_task_workers_enabled_v1",
+      "kind": "native_prototype",
+      "strength": "unknown",
+      "sourcePath": "runtime/native/src/intrinsics.c",
+      "line": 51,
+      "cfgConditions": [],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
       "rawSymbol": "reml_async_scheduler_enqueue",
       "kind": "native_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 55,
+      "line": 56,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9534,7 +9621,7 @@
       "kind": "native_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 62,
+      "line": 63,
       "cfgConditions": [
         "#if defined(REML_RUNTIME_RUST_EMBEDDED)"
       ],
@@ -9547,7 +9634,7 @@
       "kind": "native_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 63,
+      "line": 64,
       "cfgConditions": [
         "#if defined(REML_RUNTIME_RUST_EMBEDDED)"
       ],
@@ -9562,7 +9649,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 71,
+      "line": 72,
       "cfgConditions": [
         "#if defined(__GNUC__) || defined(__clang__)"
       ],
@@ -9575,25 +9662,12 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 78,
+      "line": 79,
       "cfgConditions": [
         "#else"
       ],
       "classification": "runtime_primitive",
       "classificationReason": "core runtime ABI prefix; stdlib logical operationへのjoinなし",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "__attribute__",
-      "kind": "native_prototype",
-      "strength": "unknown",
-      "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 83,
-      "cfgConditions": [
-        "#if defined(__APPLE__) && (defined(__GNUC__) || defined(__clang__))"
-      ],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
       "canonicalPaths": []
     },
     {
@@ -9624,10 +9698,23 @@
     },
     {
       "rawSymbol": "__attribute__",
+      "kind": "native_prototype",
+      "strength": "unknown",
+      "sourcePath": "runtime/native/src/intrinsics.c",
+      "line": 86,
+      "cfgConditions": [
+        "#if defined(__APPLE__) && (defined(__GNUC__) || defined(__clang__))"
+      ],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "__attribute__",
       "kind": "native_definition",
       "strength": "weak",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 93,
+      "line": 94,
       "cfgConditions": [
         "#if defined(__APPLE__) && (defined(__GNUC__) || defined(__clang__))",
         "#if !defined(REML_RUNTIME_IO_HOOK_STRICT)",
@@ -9642,7 +9729,7 @@
       "kind": "native_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 100,
+      "line": 101,
       "cfgConditions": [
         "#if defined(__APPLE__) && (defined(__GNUC__) || defined(__clang__))",
         "#else"
@@ -9656,23 +9743,10 @@
       "kind": "native_definition",
       "strength": "weak",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 104,
+      "line": 105,
       "cfgConditions": [
         "#if defined(__APPLE__) && (defined(__GNUC__) || defined(__clang__))",
         "#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))"
-      ],
-      "classification": "out_of_stdlib_scope",
-      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
-      "canonicalPaths": []
-    },
-    {
-      "rawSymbol": "__attribute__",
-      "kind": "native_prototype",
-      "strength": "weak",
-      "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 111,
-      "cfgConditions": [
-        "#elif defined(__GNUC__) || defined(__clang__)"
       ],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9706,10 +9780,23 @@
     },
     {
       "rawSymbol": "__attribute__",
+      "kind": "native_prototype",
+      "strength": "weak",
+      "sourcePath": "runtime/native/src/intrinsics.c",
+      "line": 114,
+      "cfgConditions": [
+        "#elif defined(__GNUC__) || defined(__clang__)"
+      ],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "__attribute__",
       "kind": "native_definition",
       "strength": "weak",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 121,
+      "line": 122,
       "cfgConditions": [
         "#elif defined(__GNUC__) || defined(__clang__)",
         "#if !defined(REML_RUNTIME_IO_HOOK_STRICT)",
@@ -9724,7 +9811,7 @@
       "kind": "native_prototype",
       "strength": "weak",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 128,
+      "line": 129,
       "cfgConditions": [
         "#elif defined(__GNUC__) || defined(__clang__)",
         "#else"
@@ -9738,7 +9825,7 @@
       "kind": "native_definition",
       "strength": "weak",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 132,
+      "line": 133,
       "cfgConditions": [
         "#elif defined(__GNUC__) || defined(__clang__)",
         "#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))"
@@ -9752,7 +9839,7 @@
       "kind": "native_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 139,
+      "line": 140,
       "cfgConditions": [
         "#else"
       ],
@@ -9765,7 +9852,7 @@
       "kind": "native_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 140,
+      "line": 141,
       "cfgConditions": [
         "#else"
       ],
@@ -9778,7 +9865,7 @@
       "kind": "native_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 141,
+      "line": 142,
       "cfgConditions": [
         "#else"
       ],
@@ -9791,7 +9878,7 @@
       "kind": "native_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 144,
+      "line": 145,
       "cfgConditions": [
         "#else"
       ],
@@ -9804,7 +9891,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 205,
+      "line": 206,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9815,7 +9902,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 293,
+      "line": 294,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -9826,7 +9913,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 471,
+      "line": 472,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9837,7 +9924,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 483,
+      "line": 484,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9848,7 +9935,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 492,
+      "line": 493,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9859,7 +9946,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 501,
+      "line": 502,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9870,7 +9957,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 510,
+      "line": 511,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9881,7 +9968,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 637,
+      "line": 638,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9892,7 +9979,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 804,
+      "line": 805,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9903,7 +9990,7 @@
       "kind": "native_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 869,
+      "line": 870,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9914,7 +10001,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 1251,
+      "line": 1252,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9925,7 +10012,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 1255,
+      "line": 1256,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9936,7 +10023,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 1306,
+      "line": 1307,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9947,7 +10034,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 1312,
+      "line": 1313,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9958,7 +10045,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 1323,
+      "line": 1324,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9969,7 +10056,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 1340,
+      "line": 1341,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9980,7 +10067,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 1344,
+      "line": 1345,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -9991,7 +10078,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 1354,
+      "line": 1355,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10002,7 +10089,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 1381,
+      "line": 1382,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10013,7 +10100,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 1406,
+      "line": 1407,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10024,7 +10111,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 1431,
+      "line": 1432,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10035,7 +10122,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 1466,
+      "line": 1467,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10046,7 +10133,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 1588,
+      "line": 1589,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10057,7 +10144,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 1595,
+      "line": 1596,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10068,7 +10155,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 1609,
+      "line": 1610,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10079,7 +10166,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 1616,
+      "line": 1617,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10090,7 +10177,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 1676,
+      "line": 1677,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10101,7 +10188,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 1682,
+      "line": 1683,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10112,7 +10199,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 1998,
+      "line": 1999,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10123,7 +10210,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 2058,
+      "line": 2060,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10134,7 +10221,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 2077,
+      "line": 2079,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10145,7 +10232,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 2130,
+      "line": 2132,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10156,7 +10243,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 2219,
+      "line": 2221,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10167,7 +10254,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 2232,
+      "line": 2234,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10178,7 +10265,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 2304,
+      "line": 2306,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10189,7 +10276,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 2347,
+      "line": 2349,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10200,7 +10287,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 2360,
+      "line": 2362,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10211,7 +10298,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 2452,
+      "line": 2454,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10222,7 +10309,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 2461,
+      "line": 2463,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10233,7 +10320,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 2483,
+      "line": 2485,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10244,7 +10331,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 2530,
+      "line": 2532,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10255,7 +10342,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 2540,
+      "line": 2542,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10266,7 +10353,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 2801,
+      "line": 2816,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10277,7 +10364,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3075,
+      "line": 3090,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10288,7 +10375,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3085,
+      "line": 3100,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10299,7 +10386,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3203,
+      "line": 3218,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10310,7 +10397,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3222,
+      "line": 3237,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10321,7 +10408,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3237,
+      "line": 3252,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10332,7 +10419,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3266,
+      "line": 3281,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10343,7 +10430,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3309,
+      "line": 3324,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10354,7 +10441,7 @@
       "kind": "native_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3359,
+      "line": 3376,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10365,7 +10452,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3366,
+      "line": 3383,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10376,7 +10463,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3376,
+      "line": 3393,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10387,7 +10474,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3400,
+      "line": 3417,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10398,7 +10485,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3408,
+      "line": 3425,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10409,7 +10496,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3416,
+      "line": 3433,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10420,7 +10507,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3438,
+      "line": 3455,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10431,7 +10518,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3478,
+      "line": 3495,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10442,7 +10529,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3495,
+      "line": 3512,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10453,7 +10540,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3509,
+      "line": 3526,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10464,7 +10551,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3825,
+      "line": 3842,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10475,7 +10562,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3916,
+      "line": 3933,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10486,7 +10573,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3922,
+      "line": 3939,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -10500,7 +10587,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3936,
+      "line": 3953,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10511,7 +10598,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 3988,
+      "line": 4005,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10522,7 +10609,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4111,
+      "line": 4128,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10533,7 +10620,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4121,
+      "line": 4138,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10544,7 +10631,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4134,
+      "line": 4151,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10555,7 +10642,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4143,
+      "line": 4160,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10566,7 +10653,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4157,
+      "line": 4174,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10577,7 +10664,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4171,
+      "line": 4188,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10588,7 +10675,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4184,
+      "line": 4201,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10599,7 +10686,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4197,
+      "line": 4214,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10610,7 +10697,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4211,
+      "line": 4228,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10621,7 +10708,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4225,
+      "line": 4242,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10632,7 +10719,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4240,
+      "line": 4257,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10643,7 +10730,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4539,
+      "line": 4556,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10654,7 +10741,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4546,
+      "line": 4563,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10665,7 +10752,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4551,
+      "line": 4568,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10676,7 +10763,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4570,
+      "line": 4587,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10687,7 +10774,18 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4575,
+      "line": 4592,
+      "cfgConditions": [],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_native_task_workers_enabled_v1",
+      "kind": "native_definition",
+      "strength": "strong",
+      "sourcePath": "runtime/native/src/intrinsics.c",
+      "line": 4645,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10698,7 +10796,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4625,
+      "line": 4652,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10709,7 +10807,7 @@
       "kind": "native_definition",
       "strength": "weak",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4640,
+      "line": 4667,
       "cfgConditions": [
         "#if defined(__GNUC__) || defined(__clang__)",
         "#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))"
@@ -10723,7 +10821,7 @@
       "kind": "native_definition",
       "strength": "weak",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4656,
+      "line": 4683,
       "cfgConditions": [
         "#if defined(__GNUC__) || defined(__clang__)",
         "#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))"
@@ -10737,7 +10835,7 @@
       "kind": "native_prototype",
       "strength": "weak",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4661,
+      "line": 4688,
       "cfgConditions": [
         "#if defined(__GNUC__) || defined(__clang__)"
       ],
@@ -10750,7 +10848,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4673,
+      "line": 4700,
       "cfgConditions": [
         "#else",
         "#if !defined(REML_RUNTIME_RUST_EMBEDDED)"
@@ -10764,7 +10862,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4687,
+      "line": 4714,
       "cfgConditions": [
         "#else",
         "#if !defined(REML_RUNTIME_RUST_EMBEDDED)"
@@ -10778,7 +10876,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4692,
+      "line": 4719,
       "cfgConditions": [
         "#else",
         "#if !defined(REML_RUNTIME_RUST_EMBEDDED)"
@@ -10792,7 +10890,7 @@
       "kind": "native_definition",
       "strength": "weak",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4799,
+      "line": 4826,
       "cfgConditions": [
         "#if defined(__GNUC__) || defined(__clang__)",
         "#if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))"
@@ -10806,7 +10904,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4811,
+      "line": 4838,
       "cfgConditions": [
         "#else",
         "#if !defined(REML_RUNTIME_RUST_EMBEDDED)"
@@ -10820,7 +10918,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4823,
+      "line": 4850,
       "cfgConditions": [
         "#else",
         "#if defined(_MSC_VER) && defined(REML_RUNTIME_RUST_EMBEDDED)"
@@ -10834,7 +10932,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 4839,
+      "line": 4866,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10845,7 +10943,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 5000,
+      "line": 5027,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10856,7 +10954,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 5017,
+      "line": 5044,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10867,7 +10965,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 5022,
+      "line": 5049,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10878,7 +10976,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 5104,
+      "line": 5135,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10889,7 +10987,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 5172,
+      "line": 5203,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10900,7 +10998,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 5242,
+      "line": 5273,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10911,7 +11009,51 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 5249,
+      "line": 5280,
+      "cfgConditions": [],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_native_task_spawn_v1",
+      "kind": "native_definition",
+      "strength": "strong",
+      "sourcePath": "runtime/native/src/intrinsics.c",
+      "line": 5297,
+      "cfgConditions": [],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_native_task_scope_cancel_members_v1",
+      "kind": "native_definition",
+      "strength": "strong",
+      "sourcePath": "runtime/native/src/intrinsics.c",
+      "line": 5317,
+      "cfgConditions": [],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_native_task_scope_join_members_v1",
+      "kind": "native_definition",
+      "strength": "strong",
+      "sourcePath": "runtime/native/src/intrinsics.c",
+      "line": 5328,
+      "cfgConditions": [],
+      "classification": "out_of_stdlib_scope",
+      "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
+      "canonicalPaths": []
+    },
+    {
+      "rawSymbol": "reml_native_task_drain_spawned_v1",
+      "kind": "native_definition",
+      "strength": "strong",
+      "sourcePath": "runtime/native/src/intrinsics.c",
+      "line": 5353,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10922,7 +11064,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 5428,
+      "line": 5532,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10933,7 +11075,7 @@
       "kind": "native_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 5705,
+      "line": 5809,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -10944,7 +11086,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 5895,
+      "line": 6000,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10955,7 +11097,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 5909,
+      "line": 6014,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10966,7 +11108,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 5919,
+      "line": 6024,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10977,7 +11119,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 5929,
+      "line": 6034,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10988,7 +11130,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 5941,
+      "line": 6046,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -10999,7 +11141,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 5945,
+      "line": 6050,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -11010,7 +11152,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/intrinsics.c",
-      "line": 5959,
+      "line": 6064,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -11955,7 +12097,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/panic.c",
-      "line": 777,
+      "line": 778,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -11966,7 +12108,7 @@
       "kind": "native_definition",
       "strength": "strong",
       "sourcePath": "runtime/native/src/panic.c",
-      "line": 795,
+      "line": 796,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -24382,7 +24524,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 532,
+      "line": 536,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -24393,7 +24535,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 572,
+      "line": 576,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24406,7 +24548,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 590,
+      "line": 594,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24419,7 +24561,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 628,
+      "line": 632,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24432,7 +24574,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 648,
+      "line": 652,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24445,7 +24587,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 656,
+      "line": 660,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24458,7 +24600,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 674,
+      "line": 678,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24471,7 +24613,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 679,
+      "line": 686,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24484,7 +24626,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 703,
+      "line": 710,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24497,7 +24639,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 726,
+      "line": 738,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24510,7 +24652,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 744,
+      "line": 762,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24523,7 +24665,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 768,
+      "line": 789,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24536,7 +24678,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 777,
+      "line": 798,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24549,7 +24691,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 785,
+      "line": 806,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24562,7 +24704,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 793,
+      "line": 814,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24575,7 +24717,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 801,
+      "line": 822,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24588,7 +24730,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 806,
+      "line": 827,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24601,7 +24743,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 814,
+      "line": 835,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24614,7 +24756,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 830,
+      "line": 851,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24627,7 +24769,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 852,
+      "line": 873,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24640,7 +24782,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 906,
+      "line": 927,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24653,7 +24795,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 911,
+      "line": 932,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
@@ -24666,7 +24808,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 1649,
+      "line": 1671,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -24677,7 +24819,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 1654,
+      "line": 1676,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -24688,7 +24830,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/concurrency_task_abi.rs",
-      "line": 1659,
+      "line": 1681,
       "cfgConditions": [],
       "classification": "legacy_stdlib_candidate",
       "classificationReason": "stdlib-like symbolまたはknown stdlib source owner",
@@ -34758,7 +34900,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/runtime/async_scheduler.rs",
-      "line": 456,
+      "line": 458,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -34769,7 +34911,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/runtime/async_scheduler.rs",
-      "line": 471,
+      "line": 473,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -34780,7 +34922,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/runtime/async_scheduler.rs",
-      "line": 945,
+      "line": 947,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -34791,7 +34933,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/runtime/async_scheduler.rs",
-      "line": 970,
+      "line": 972,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",
@@ -34802,7 +34944,7 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/runtime/async_scheduler.rs",
-      "line": 980,
+      "line": 982,
       "cfgConditions": [],
       "classification": "out_of_stdlib_scope",
       "classificationReason": "stdlib候補条件に該当しないruntime/native source symbol",

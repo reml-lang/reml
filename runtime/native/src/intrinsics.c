@@ -48,6 +48,7 @@ extern void* Map_u002Eempty_map(void);
 extern void* Map_u002Einsert(void* map_ptr, uintptr_t key, uintptr_t value);
 extern void* Set_u002Efrom_list(void* values);
 static int reml_async_scheduler_is_enabled(void);
+bool reml_native_task_workers_enabled_v1(void);
 static int reml_async_try_unbox_i64(void* value, int64_t* out);
 static int reml_async_try_duration_ms(void* value, int64_t* out_ms);
 static void* reml_async_drain_resume_queue(void);
@@ -1997,6 +1998,7 @@ static int reml_async_in_scheduler_thread(void) {
  */
 void reml_std_concurrency_task_set_scheduler_thread(int enabled) {
     g_async_scheduler_thread = enabled != 0 ? 1 : 0;
+    reml_effect_stack_use_thread_local(g_async_scheduler_thread);
 }
 
 /** Trampoline that resumes the perform continuation from an async resume frame. */
@@ -2610,6 +2612,8 @@ typedef struct reml_async_task {
     void* failure;
     void* result;
     struct reml_async_task* next;
+    bool scoped_member;   /* task_scope.spawn で起動した子 */
+    bool dispatched;   /* ワーカーへ渡したタスク。正常終了前に完了を待つ */
 } reml_async_task_t;
 
 typedef struct {
@@ -2642,8 +2646,19 @@ static bool reml_async_task_run_queued_locked(reml_async_task_t* task) {
     inc_ref(payload);
     uint64_t previous_scope = g_async_task_scope_current;
     g_async_task_scope_current = task->scope_id;
+    size_t depth = task->dispatched ? reml_effect_stack_depth() : 0;
     pthread_mutex_unlock(&g_async_task_mutex);
+    // ワーカーへ渡した子を待ち合わせ側で実行するときは、待ち合わせ側のハンドラを見せない。
+    reml_effect_stack_mask_t** masks = reml_effect_stack_mask_slot();
+    reml_effect_stack_mask_t mask;
+    if (depth > 0) {
+        mask = (reml_effect_stack_mask_t){reml_effect_stack_current(), 0, depth, *masks};
+        *masks = &mask;
+    }
     reml_async_task_run(task, payload, reml_async_resolve_payload);
+    if (depth > 0) {
+        *masks = mask.previous;
+    }
     dec_ref(payload);
     g_async_task_scope_current = previous_scope;
     pthread_mutex_lock(&g_async_task_mutex);
@@ -3348,6 +3363,8 @@ static reml_async_task_t* reml_async_task_new(void* payload, bool started) {
     task->cancel_requested = false;
     task->cancel_reason = (reml_string_t){0};
     task->scope_cancel_requested = false;
+    task->scoped_member = false;
+    task->dispatched = false;
     task->queued_payload = payload;
     task->failure = NULL;
     task->result = NULL;
@@ -4621,6 +4638,16 @@ static int reml_async_scheduler_is_enabled(void) {
     return 0;
 }
 
+/**
+ * `spawn` はワーカーで実行する。`REML_ASYNC_SCHEDULER` が `0` / `false` なら起動した場で実行する。
+ * `await` の再開は、従来どおり明示的に有効にした場合だけワーカーを使う。
+ */
+bool reml_native_task_workers_enabled_v1(void) {
+    const char* flag = getenv("REML_ASYNC_SCHEDULER");
+    return flag == NULL
+        || (strcmp(flag, "0") != 0 && strcmp(flag, "false") != 0 && strcmp(flag, "FALSE") != 0);
+}
+
 /** Resets the cached async scheduler setting to its initial state. */
 void reml_std_concurrency_task_scheduler_reset_config_cache(void) {
     g_async_scheduler_enabled = -1;
@@ -4797,7 +4824,7 @@ static void reml_async_scheduler_start(void) {
 /** Public entry point for submitting a resume job to the async scheduler. */
 #if !(defined(_WIN32) && defined(REML_RUNTIME_RUST_EMBEDDED))
 __attribute__((weak)) int reml_async_scheduler_enqueue(void* resume_ptr, void* payload) {
-    if (!reml_async_scheduler_is_enabled()) {
+    if (!reml_native_task_workers_enabled_v1()) {
         return 0;
     }
     reml_async_scheduler_start();
@@ -4809,7 +4836,7 @@ __attribute__((weak)) int reml_async_scheduler_enqueue(void* resume_ptr, void* p
 /** Public entry point for submitting a resume job to the async scheduler. */
 #if !defined(REML_RUNTIME_RUST_EMBEDDED)
 int reml_async_scheduler_enqueue(void* resume_ptr, void* payload) {
-    if (!reml_async_scheduler_is_enabled()) {
+    if (!reml_native_task_workers_enabled_v1()) {
         return 0;
     }
     reml_async_scheduler_start();
@@ -4821,7 +4848,7 @@ int reml_async_scheduler_enqueue(void* resume_ptr, void* payload) {
 /* COFF alternatename fallback used when rustc omits the strong Rust export
  * from an integration-test executable. Keep the native scheduler semantics. */
 int reml_windows_fallback_async_scheduler_enqueue(void* resume_ptr, void* payload) {
-    if (!reml_async_scheduler_is_enabled()) {
+    if (!reml_native_task_workers_enabled_v1()) {
         return 0;
     }
     reml_async_scheduler_start();
@@ -4898,7 +4925,7 @@ static void* reml_async_wait_and_drain_resume_queue(void) {
 static void* reml_async_await_handler(void* resume_ptr, void* payload, void* env_ptr) {
     (void)env_ptr;
     int scheduled = 0;
-    if (reml_async_scheduler_enqueue != NULL) {
+    if (reml_async_scheduler_is_enabled() && reml_async_scheduler_enqueue != NULL) {
         scheduled = reml_async_scheduler_enqueue(resume_ptr, payload) != 0;
     }
     if (!scheduled) {
@@ -5043,12 +5070,14 @@ static void* reml_async_spawn_perform(void* payload) {
     reml_async_task_t* task = reml_async_task_new(payload, false);
     uint64_t id = task->id;
     int scheduled = 0;
-    if (reml_async_scheduler_enqueue != NULL) {
+    // 呼び出し側のハンドラは別のスレッドから使えないため、ある間はその場で実行する。
+    if (reml_effect_stack_depth() == 0 && reml_async_scheduler_enqueue != NULL) {
         reml_async_task_frame_t* frame =
             (reml_async_task_frame_t*)mem_alloc(sizeof(reml_async_task_frame_t));
         frame->frame = (reml_resume_frame_t){.fn = reml_async_task_complete_resume};
         frame->task_id = id;
         inc_ref(payload);
+        task->dispatched = true;
         scheduled = reml_async_scheduler_enqueue(&frame->frame, payload) != 0;
         if (!scheduled) {
             dec_ref(payload);
@@ -5057,6 +5086,8 @@ static void* reml_async_spawn_perform(void* payload) {
     }
     if (!scheduled) {
         pthread_mutex_lock(&g_async_task_mutex);
+        // その場で実行するタスクは、打ち切られて未完了のまま残っても終了前に待たない。
+        task->dispatched = false;
         reml_async_task_run_queued_locked(task);
         pthread_mutex_unlock(&g_async_task_mutex);
     }
@@ -5260,6 +5291,79 @@ void* reml_native_task_join_result_v1(void* task) {
         return reml_panic_task_failure_result(cancellation, false);
     }
     return reml_result_ok_payload(value);
+}
+
+/** 標準APIの起動。`scope_id` が0でなければ、そのスコープの子として登録する。 */
+void* reml_native_task_spawn_v1(void* future, uint64_t scope_id) {
+    uint64_t previous = g_async_task_scope_current;
+    if (scope_id != 0) {
+        g_async_task_scope_current = scope_id;
+    }
+    void* handle = reml_async_spawn_perform(future);
+    g_async_task_scope_current = previous;
+    if (scope_id != 0) {
+        uint64_t id = reml_async_task_id_from_value(handle, NULL);
+        pthread_mutex_lock(&g_async_task_mutex);
+        reml_async_task_t* task = reml_async_task_lookup_locked(id);
+        if (task != NULL) {
+            task->scoped_member = true;
+        }
+        pthread_mutex_unlock(&g_async_task_mutex);
+    }
+    return handle;
+}
+
+/** `task_scope.cancel_all` の対象となる、未完了の子へ取消しを要求する。 */
+void reml_native_task_scope_cancel_members_v1(uint64_t scope_id) {
+    pthread_mutex_lock(&g_async_task_mutex);
+    for (reml_async_task_t* task = g_async_task_head; task != NULL; task = task->next) {
+        if (task->scope_id == scope_id && task->scoped_member && !task->joined && !task->completed) {
+            (void)reml_async_task_request_locked(task, (reml_string_t){0});
+        }
+    }
+    pthread_mutex_unlock(&g_async_task_mutex);
+}
+
+/** `task_scope.join_all`。起動順に回収し、最初の失敗を返す。すべて成功すれば NULL。 */
+void* reml_native_task_scope_join_members_v1(uint64_t scope_id) {
+    for (;;) {
+        uint64_t next = 0;
+        pthread_mutex_lock(&g_async_task_mutex);
+        for (reml_async_task_t* task = g_async_task_head; task != NULL; task = task->next) {
+            if (task->scope_id == scope_id && task->scoped_member && !task->joined
+                && (next == 0 || task->id < next)) {
+                next = task->id;
+            }
+        }
+        pthread_mutex_unlock(&g_async_task_mutex);
+        if (next == 0) {
+            return NULL;
+        }
+        void* handle = reml_async_task_handle_new(next);
+        void* result = reml_native_task_join_result_v1(handle);
+        dec_ref(handle);
+        if (result == NULL || !reml_is_ctor_Ok(result)) {
+            return result;
+        }
+        dec_ref(result);
+    }
+}
+
+/** 正常終了の前に、ワーカーへ渡したまま回収されていないタスクの完了を待つ。 */
+void reml_native_task_drain_spawned_v1(void) {
+    pthread_mutex_lock(&g_async_task_mutex);
+    reml_async_task_t* task = g_async_task_head;
+    while (task != NULL) {
+        if (!task->dispatched || task->completed) {
+            task = task->next;
+            continue;
+        }
+        if (!reml_async_task_run_queued_locked(task)) {
+            pthread_cond_wait(&g_async_task_completed, &g_async_task_mutex);
+        }
+        task = g_async_task_head;
+    }
+    pthread_mutex_unlock(&g_async_task_mutex);
 }
 
 /** 旧来の `join` は成功値をそのまま返し、取消しは呼び出し元へ伝える。 */
@@ -5724,7 +5828,8 @@ static void* reml_perform_impl(
             || strcmp(effect, "std.time.sleep") == 0)) {
         return reml_time_sleep_perform(payload);
     }
-    if (reml_async_in_scheduler_thread()) {
+    // ワーカー上でも、このタスクが設置したハンドラは通常どおり使える。
+    if (reml_async_in_scheduler_thread() && (frame == NULL || frame->handler_ptr == NULL)) {
         if (strcmp(effect, "effect.async.await") == 0) {
             /* 現在のワーカーで待機を進め、同じキューに再開処理を預けない。 */
             return reml_async_resolve_payload(payload);

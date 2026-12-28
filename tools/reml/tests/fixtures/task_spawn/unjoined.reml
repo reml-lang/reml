@@ -1,0 +1,15 @@
+// 回収しないまま `main` が終わっても、起動したタスクは完了してから終了する。
+
+use std.concurrency.task as Task
+use std.time as Clock
+
+fn main() -> () {
+  let _job = spawn async {
+    let _ = Task.with_task_scope(scope => {
+      let _ = Clock.sleep(Clock.duration.from_millis(100), Task.cancellation(scope))
+      Ok(0)
+    })
+    println("task-finished")
+  }
+  println("main-end")
+}
