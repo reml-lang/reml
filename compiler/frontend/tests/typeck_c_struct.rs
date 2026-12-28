@@ -369,3 +369,24 @@ fn direct_c_pointer_fields_enforce_safety_and_shallow_readonly_widening() {
         assert!(report.violations.iter().any(|entry| entry.code == code), "{body}: {:?}", report.violations);
     }
 }
+
+#[test]
+fn layout_queries_keep_type_parameters_apart_from_declarations() {
+    let report = check(
+        r#"
+struct T { a: i64, b: i64 }
+fn generic<T>(value: T) -> MemorySize = type(MemoryLayout<T>).size
+fn nested<T>(value: T) -> MemorySize = type(MemoryLayout<CPtr<T>>).size
+fn declared() -> MemorySize = type(MemoryLayout<T>).size
+"#,
+    );
+    assert!(report.violations.is_empty(), "{:?}", report.violations);
+    let mir = serde_json::to_string(&report.mir).unwrap();
+    assert_eq!(mir.matches("type(MemoryLayout<'t").count(), 1, "{mir}");
+    assert_eq!(mir.matches("type(MemoryLayout<CPtr<'t").count(), 1, "{mir}");
+    assert_eq!(
+        mir.matches("type(MemoryLayout<T>)::size").count(),
+        1,
+        "{mir}"
+    );
+}

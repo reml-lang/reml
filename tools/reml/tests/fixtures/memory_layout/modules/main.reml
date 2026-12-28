@@ -1,0 +1,15 @@
+module main
+use package.sizes as Sizes
+struct Cell { a: u8 }
+struct T { a: i64, b: i64 }
+fn relay<T>(value: T) -> MemorySize = Sizes.width(value)
+fn main() -> int {
+  // 別のモジュールに同じ名前の `struct` や、型引数と同じ名前の `struct` があっても、型を取り違えない。
+  let small: i16 = 1
+  if relay(small) != type(MemoryLayout<i16>).size { return 1 }
+  if relay(Cell { a: 1 }) != type(MemoryLayout<Cell>).size { return 2 }
+  if relay(Sizes.cell()) != Sizes.cell_size() { return 3 }
+  if Sizes.width(T { a: 1, b: 2 }) != type(MemoryLayout<T>).size { return 4 }
+  if Sizes.cell_size() == type(MemoryLayout<Cell>).size { return 5 }
+  0
+}

@@ -1,0 +1,5 @@
+module sizes
+pub struct Cell { a: i64, b: i64, c: i64 }
+pub fn width<T>(value: T) -> MemorySize = type(MemoryLayout<T>).size
+pub fn cell() -> Cell = Cell { a: 1, b: 2, c: 3 }
+pub fn cell_size() -> MemorySize = type(MemoryLayout<Cell>).size

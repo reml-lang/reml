@@ -20,7 +20,14 @@ pub(super) fn resolve(
     violations: &mut Vec<TypecheckViolation>,
 ) -> Option<CallSyntax> {
     if let ExprKind::TypeSelection { owner, item } = &callee.kind {
-        let selection = type_selection::resolve(owner, item, callee.span, env, violations)?;
+        let selection = type_selection::resolve(
+            owner,
+            item,
+            callee.span,
+            context.type_generics,
+            env,
+            violations,
+        )?;
         let qualified_call = selection.inherent_owner.map(|owner| typed::QualifiedCall {
             kind: typed::QualifiedCallKind::TypeAssoc,
             impl_id: Some(owner.clone()),
@@ -226,7 +233,15 @@ pub(super) fn static_trait_selection(
     }
     let mut ignored = Vec::new();
     if matches!(callee.kind, ExprKind::TypeSelection { .. })
-        && type_selection::resolve(&owner, item, callee.span, env, &mut ignored).is_some()
+        && type_selection::resolve(
+            &owner,
+            item,
+            callee.span,
+            context.type_generics,
+            env,
+            &mut ignored,
+        )
+        .is_some()
     {
         return None;
     }

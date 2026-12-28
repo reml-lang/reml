@@ -283,10 +283,15 @@ impl ExecutableMirProgram {
                             &function.wire.name,
                             expr,
                             "execution.mir.layout_type_unsupported",
-                            format!(
-                                "対象のデータレイアウトには `{}` の情報がありません。",
-                                query.type_token
-                            ),
+                            if query.type_token.contains('\'') {
+                                "型引数の大きさは MIR 実行では調べられません。ネイティブの AOT を使ってください。"
+                                    .to_owned()
+                            } else {
+                                format!(
+                                    "対象のデータレイアウトには `{}` の情報がありません。",
+                                    query.type_token
+                                )
+                            },
                         )
                         .with_detail("type", query.type_token)
                     })?;

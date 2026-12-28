@@ -758,6 +758,15 @@ fn memory_layout_uses_the_supplied_target_projection() {
     let error = ExecutableMirProgram::load_json_with_memory_layout(&bytes, |_| None).unwrap_err();
     assert_eq!(error.code.as_ref(), "execution.mir.layout_type_unsupported");
     assert_eq!(error.expr_id, Some(0));
+
+    let generic = program_bytes(serde_json::json!({"body":0,"exprs":[
+        {"id":0,"ty":"MemorySize","kind":{"kind":"identifier","ident":{
+            "name":"type(MemoryLayout<'t7>)::size"
+        }}}
+    ]}));
+    let error = ExecutableMirProgram::load_json_with_memory_layout(&generic, |_| None).unwrap_err();
+    assert_eq!(error.code.as_ref(), "execution.mir.layout_type_unsupported");
+    assert!(error.message.contains("型引数"), "{}", error.message);
 }
 
 #[test]

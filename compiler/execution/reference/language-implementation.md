@@ -310,7 +310,7 @@ macOS arm64 では、LLVM・QBE・Cranelift で、初期化式の評価順、非
 
 符号付き除算は0方向へ丸め、剰余の符号は被除数に従う。たとえば `i8` の `127 + 1` は `Overflow` になる。境界値の例はMIR実行器の照合にも使う。 [境界値のfixture](../../../tests/examples/schema/fixed-integer-semantics-v1.json)
 
-**対象ターゲットとレイアウト。** `MemoryLayout<T>` のsize・alignment・strideは、選択されたtarget triple、CPU、feature、ABI、およびDataLayoutに従う。別のターゲットで観測した値は流用しない。MIR実行時に対象型の情報を取得できない場合は、診断を出す。 `MemorySize`、`MemoryOffset`、`MemoryAddress`、`size_t`、`ptrdiff_t` は同じ幅の整数へloweringされる場合でも、型の同一性と符号の有無を個別に保持する。 [型名と問い合わせ](../../../spec/values/values-and-types.md#a11-数値型identityとlayout型) [外部宣言のABIと借用](../../../spec/boundaries/native-interop.md#45-ffi)
+**対象ターゲットとレイアウト。** `MemoryLayout<T>` のsize・alignment・strideは、選択されたtarget triple、CPU、feature、ABI、およびDataLayoutに従う。別のターゲットで観測した値は流用しない。MIR実行時に対象型の情報を取得できない場合は、診断を出す。 総称関数の型引数は、AOTでは呼び出し元が渡すレイアウトの表から読み、MIR実行では `execution.mir.layout_type_unsupported` で拒否する。 `MemorySize`、`MemoryOffset`、`MemoryAddress`、`size_t`、`ptrdiff_t` は同じ幅の整数へloweringされる場合でも、型の同一性と符号の有無を個別に保持する。 [型名と問い合わせ](../../../spec/values/values-and-types.md#a11-数値型identityとlayout型) [外部宣言のABIと借用](../../../spec/boundaries/native-interop.md#45-ffi)
 
 実行時の資源上限と停止の扱いは[型付き MIR インタープリタの評価と資源制限](execution-modes.md#評価と資源制限)を参照する。
 

@@ -24,6 +24,8 @@ enum {
     REML_RAW_CARRIER_HANDLE_V2 = 3,
     REML_RAW_CARRIER_I32_V2 = 4,
     REML_RAW_CARRIER_UNIT_V2 = 5,
+    /** 箱で渡す値。size と align は中身の配置で、メモリ上の配置がない型は size を 0 にする。 */
+    REML_RAW_CARRIER_BOXED_V2 = 6,
     REML_RAW_CARRIER_UNSUPPORTED_V2 = 255,
 };
 

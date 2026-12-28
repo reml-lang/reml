@@ -423,7 +423,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_raw_layout.h",
-      "line": 52,
+      "line": 54,
       "cfgConditions": [
         "#ifndef REML_RAW_LAYOUT_H"
       ],
@@ -436,7 +436,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_raw_layout.h",
-      "line": 53,
+      "line": 55,
       "cfgConditions": [
         "#ifndef REML_RAW_LAYOUT_H"
       ],
@@ -449,7 +449,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_raw_layout.h",
-      "line": 56,
+      "line": 58,
       "cfgConditions": [
         "#ifndef REML_RAW_LAYOUT_H"
       ],
@@ -462,7 +462,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_raw_layout.h",
-      "line": 60,
+      "line": 62,
       "cfgConditions": [
         "#ifndef REML_RAW_LAYOUT_H"
       ],
@@ -475,7 +475,7 @@
       "kind": "header_prototype",
       "strength": "unknown",
       "sourcePath": "runtime/native/include/reml_raw_layout.h",
-      "line": 86,
+      "line": 88,
       "cfgConditions": [
         "#ifndef REML_RAW_LAYOUT_H"
       ],

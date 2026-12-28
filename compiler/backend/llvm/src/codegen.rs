@@ -49,6 +49,7 @@ pub(crate) use generic_instances::omit_unused_factory_layouts;
 mod fixed_array;
 mod inline_value;
 mod ir;
+mod layout_queries;
 mod long_arrays;
 mod loop_poll;
 mod matrix_place;
@@ -18714,14 +18715,7 @@ fn emit_memory_layout_query(name: &str, ssa: &mut LlvmBuilder) -> Option<Emitted
     if let Some(target) = reml_contracts::target_layout::c_struct::description_target(name) {
         return c_structs::description(target, ssa);
     }
-    let value = memory_layout_query_value(name, ssa)?;
-    Some(EmittedValue {
-        ty: ssa.target_sized_integer_type(),
-        operand: value.to_string(),
-        instrs: vec![LlvmInstr::Comment(format!(
-            "compile-time memory layout query: {name}"
-        ))],
-    })
+    layout_queries::emit(name, ssa)
 }
 
 fn is_c_struct_layout_description(expr: &MirExpr) -> bool {
@@ -19244,6 +19238,9 @@ fn emit_raw_bounds_check_call(
     })
 }
 
+/// 箱で渡す値の区分（`REML_RAW_CARRIER_BOXED_V2`）。配置は中身のもので、大きさ 0 は配置がないことを表す。
+const RAW_CARRIER_BOXED: u8 = 6;
+
 struct RawLayoutOperands {
     size: String,
     align: String,
@@ -19253,7 +19250,46 @@ struct RawLayoutOperands {
     instrs: Vec<LlvmInstr>,
 }
 
+/// 生メモリの操作に渡す配置。箱で渡す値は、中身ではなく箱への参照として扱う。
 fn raw_layout_operands(
+    type_token: &str,
+    operation: &str,
+    ssa: &mut LlvmBuilder,
+) -> Option<RawLayoutOperands> {
+    let mut layout = loaded_layout_operands(type_token, operation, ssa)?;
+    if layout.llvm_type.is_some() {
+        return Some(layout);
+    }
+    let pointer = ssa.type_mapping.layout_of(&RemlType::Pointer);
+    let boxed = ssa.new_tmp("raw_layout_boxed");
+    let size = ssa.new_tmp("raw_layout_carrier_size");
+    let align = ssa.new_tmp("raw_layout_carrier_align");
+    let carrier = ssa.new_tmp("raw_layout_carrier_kind");
+    layout.instrs.extend([
+        LlvmInstr::Raw(format!(
+            "{boxed} = icmp eq i32 {}, {RAW_CARRIER_BOXED}",
+            layout.carrier_kind
+        )),
+        LlvmInstr::Raw(format!(
+            "{size} = select i1 {boxed}, i64 {}, i64 {}",
+            pointer.size, layout.size
+        )),
+        LlvmInstr::Raw(format!(
+            "{align} = select i1 {boxed}, i64 {}, i64 {}",
+            pointer.align, layout.align
+        )),
+        LlvmInstr::Raw(format!(
+            "{carrier} = select i1 {boxed}, i32 3, i32 {}",
+            layout.carrier_kind
+        )),
+    ]);
+    layout.size = size;
+    layout.align = align;
+    layout.carrier_kind = carrier;
+    Some(layout)
+}
+
+fn loaded_layout_operands(
     type_token: &str,
     operation: &str,
     ssa: &mut LlvmBuilder,
@@ -19806,6 +19842,7 @@ fn emit_generic_layout_bundle_for_type_tokens(
                 ))],
             });
         };
+        layout_queries::check_argument(call_name, &requirement.type_variable, &concrete, ssa);
         concrete_tokens.push(Some(concrete));
     }
 
@@ -19932,12 +19969,23 @@ fn emit_layout_bundle(
         if use_kind != LayoutBundleUse::Concrete && (layout.is_none() || carrier_kind.is_none()) {
             // 通常の多相呼び出しは、ボックス化されたタプルや構造体を扱える。
             // 言語の Copy を満たす場合も、この参照は raw メモリのコピーには使えない。
+            // 大きさを調べる側には、C 互換構造体なら C での配置を、配置のない型なら大きさ 0 を伝える。
+            let (size, align) = ssa
+                .type_mapping
+                .c_struct(token)
+                .map(|(layout, _)| (layout.value.size, layout.value.alignment))
+                .or_else(|| layout.map(|layout| (layout.size, layout.align)))
+                .unwrap_or((0, 1));
             layouts.push((
                 slot,
                 LayoutBundleSlot::Concrete {
-                    layout: ssa.type_mapping.layout_of(&RemlType::Pointer),
+                    layout: TypeLayout {
+                        size,
+                        align,
+                        description: ssa.pointer_type(),
+                    },
                     copyable: false,
-                    carrier_kind: 3,
+                    carrier_kind: RAW_CARRIER_BOXED,
                 },
             ));
             continue;

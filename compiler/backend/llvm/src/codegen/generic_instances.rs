@@ -275,6 +275,7 @@ pub(super) struct InstanceAbi {
 #[derive(Debug, Default)]
 pub(super) struct GenericInstances {
     return_type_tokens: HashMap<String, String>,
+    layout_queries: super::layout_queries::LayoutQueries,
     /// トレイトの実装の関数が返す型。
     implementation_results: HashMap<String, String>,
     templates: HashMap<String, MirFunction>,
@@ -290,6 +291,8 @@ pub(super) struct GenericInstances {
 
 impl GenericInstances {
     pub(super) fn register(&mut self, functions: &[MirFunction], native: bool) {
+        self.layout_queries
+            .extend(super::layout_queries::collect(functions));
         self.return_type_tokens
             .extend(functions.iter().filter_map(|function| {
                 let token = function.return_type_token.as_ref()?;
@@ -758,6 +761,15 @@ fn needs_logging_witness(function: &MirFunction) -> bool {
 }
 
 impl LlvmBuilder {
+    /// `function` が、型引数 `variable` のレイアウトを調べるか。
+    pub(super) fn queries_layout(&self, function: &str, variable: &str) -> bool {
+        self.generic_instances
+            .borrow()
+            .layout_queries
+            .get(function)
+            .is_some_and(|variables| variables.contains(variable))
+    }
+
     pub(super) fn generic_result_type(&self, name: &str) -> Option<String> {
         self.generic_instances
             .borrow()
@@ -831,6 +843,7 @@ fn specialize_expr(expr: &mut MirExpr, replace: &impl Fn(&str) -> String) {
             type_name: Some(name),
             ..
         } => *name = replace(name),
+        MirExprKind::Identifier { summary } => super::layout_queries::specialize(summary, replace),
         _ => {}
     }
 }

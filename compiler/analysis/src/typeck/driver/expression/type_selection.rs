@@ -2,9 +2,9 @@
 
 use super::super::{
     canonical_impl_type_label, is_memory_layout_query, make_typed, type_from_annotation,
-    type_from_annotation_kind_with_generics, BuiltinType, Expr, ExprKind, Ident, InferState,
-    Literal, LiteralKind, Span, Type, TypeAliasResolver, TypeAnnot, TypeEnv, TypeKind,
-    TypecheckViolation, TypedExprDraft, TypedExprKindDraft,
+    type_from_annotation_kind_with_generics, BuiltinType, Expr, ExprKind, HashMap, Ident,
+    InferState, Literal, LiteralKind, Span, Type, TypeAliasResolver, TypeAnnot, TypeEnv, TypeKind,
+    TypeVariable, TypecheckViolation, TypedExprDraft, TypedExprKindDraft,
 };
 
 pub(super) struct ResolvedSelection {
@@ -16,16 +16,13 @@ pub(super) fn resolve(
     owner: &TypeAnnot,
     item: &Ident,
     span: Span,
+    generics: Option<&HashMap<String, TypeVariable>>,
     env: &TypeEnv,
     violations: &mut Vec<TypecheckViolation>,
 ) -> Option<ResolvedSelection> {
     if let Some(argument) = memory_layout_argument(owner, env) {
         // バックエンドが読み取るMIRのレイアウト問い合わせを引き継ぐ。
-        let argument = type_from_annotation(argument, None, env, &mut Vec::new())
-            .and_then(|ty| {
-                super::super::c_struct_binding(&ty, env).map(|binding| binding.name.clone())
-            })
-            .unwrap_or_else(|| argument.render());
+        let argument = memory_layout_token(argument, generics, env);
         let name = format!("type(MemoryLayout<{argument}>)::{}", item.name);
         if is_memory_layout_query(&name) {
             return Some(ResolvedSelection {
@@ -89,6 +86,26 @@ pub(super) fn resolve(
         &format!("type({}).{}", owner.render(), item.name),
     ));
     None
+}
+
+/// 問い合わせる型を、式の型と同じ表記にする。型引数は型変数で表し、同名の宣言と区別する。
+fn memory_layout_token(
+    argument: &TypeAnnot,
+    generics: Option<&HashMap<String, TypeVariable>>,
+    env: &TypeEnv,
+) -> String {
+    let mut unresolved = Vec::new();
+    let Some(ty) = type_from_annotation(argument, generics, env, &mut unresolved) else {
+        return argument.render();
+    };
+    if let Some(binding) = super::super::c_struct_binding(&ty, env) {
+        return binding.name.clone();
+    }
+    if unresolved.is_empty() && ty != Type::builtin(BuiltinType::Unknown) {
+        ty.label()
+    } else {
+        argument.render()
+    }
 }
 
 fn memory_layout_argument<'a>(owner: &'a TypeAnnot, env: &TypeEnv) -> Option<&'a TypeAnnot> {
@@ -187,7 +204,14 @@ pub(in crate::typeck::driver) fn infer(
     item: &Ident,
     state: &mut InferState<'_, '_>,
 ) -> TypedExprDraft {
-    match resolve(owner, item, expr.span, state.env, state.violations) {
+    match resolve(
+        owner,
+        item,
+        expr.span,
+        state.context.type_generics,
+        state.env,
+        state.violations,
+    ) {
         Some(selection) => super::identifier::infer(
             &Expr::identifier(selection.ident),
             &mut super::NameLookupState::borrow(state),

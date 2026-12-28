@@ -1847,3 +1847,44 @@ fn declared_sums_use_the_shared_refcount_with_type_arguments() {
         assert!(!builder.is_declared_sum(ty), "{ty}");
     }
 }
+
+#[test]
+fn layout_bundles_describe_boxed_values_apart_from_pointers() {
+    use crate::codegen::{emit_layout_bundle, LayoutBundleUse, INTRINSIC_RAW_LAYOUT_BUNDLE_SET};
+
+    let codegen = CodegenContext::new(TargetMachineBuilder::new().build(), Vec::new());
+    let shared = codegen.llvm_shared_context();
+    let mut builder = LlvmBuilder::new(&shared, "caller");
+    let emitted = emit_layout_bundle(
+        &[Some("Tuple<i64, i64>"), Some("CPtr<i64>"), Some("Ptr<i64>")],
+        &[true, false, false],
+        "callee",
+        LayoutBundleUse::Forward,
+        &mut builder,
+    )
+    .expect("レイアウトの表");
+    let slots = emitted
+        .instrs
+        .iter()
+        .filter_map(|instr| match instr {
+            LlvmInstr::Call { callee, args, .. } if callee == INTRINSIC_RAW_LAYOUT_BUNDLE_SET => {
+                Some(
+                    args[2..]
+                        .iter()
+                        .map(|(_, value)| value.as_str())
+                        .collect::<Vec<_>>(),
+                )
+            }
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    // 大きさ、整列、Copy、区分。箱で渡すタプルには、メモリ上の配置がない。
+    assert_eq!(
+        slots,
+        [
+            ["0", "1", "0", "6"],
+            ["8", "8", "0", "6"],
+            ["8", "8", "0", "3"]
+        ]
+    );
+}
