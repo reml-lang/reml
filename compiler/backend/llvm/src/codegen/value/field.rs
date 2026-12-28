@@ -1,24 +1,24 @@
 //! Resolves standard APIs, native function values, and fields of ParseResult and other records.
 use super::super::{
-    append_native_launch_id, builtin_api_routes, coerce_emitted_value_to_llvm_type,
-    emit_builtin_call, emit_interop_resource_layout_bundle, emit_io_diagnostic_result_conversion,
-    emit_io_metadata_field_access, emit_native_callback_layout, emit_native_io_result_conversion,
-    emit_native_service_handler, emit_official_parse_descriptor_bundle,
-    emit_parse_result_owner_call, emit_profile_net_descriptor_bundle,
-    emit_profile_platform_descriptor_bundle, emit_string_literal_ptr, emit_enum_tag_argument,
-    emit_url_field_access, emit_value_expr, ensure_call_arg_pointer, ensure_char_value,
-    ensure_record_field_pointer, extract_local_name_from_summary, infer_expr_source_type,
-    instantiated_function_type, intrinsic_unbox_for_type, is_char_type_token,
-    is_official_parse_generic_symbol,
-    is_profile_net_generic_symbol, is_profile_platform_generic_symbol, map_type_token_to_llvm,
-    native_callback_context_record, native_closure_signature, native_function_arity,
-    native_io_diagnostic_result, native_io_error_result, native_record_boundary_plan,
-    native_result_callback_error, native_service_handler_index, native_source_callback_symbol,
-    panic_flow, parse_result_llvm_type, platform_resource_consumes_first_argument,
-    propagating_io_symbol, register_closure_new_decl, register_direct_call_decl,
-    register_field_access_decl, register_foreign_owner_decls, register_refcount_decls,
-    register_unbox_decl, release_borrowed_call_temporary, release_inline_arc,
-    release_native_record_result, resolve_builtin_call_kind, resolve_special_field_access_builtin,
+    append_native_launch_id, box_unless_pointer, builtin_api_routes,
+    coerce_emitted_value_to_llvm_type, coerce_numeric_scalar, emit_builtin_call,
+    emit_enum_tag_argument, emit_interop_resource_layout_bundle,
+    emit_io_diagnostic_result_conversion, emit_io_metadata_field_access,
+    emit_native_callback_layout, emit_native_io_result_conversion, emit_native_service_handler,
+    emit_official_parse_descriptor_bundle, emit_parse_result_owner_call,
+    emit_profile_net_descriptor_bundle, emit_profile_platform_descriptor_bundle,
+    emit_string_literal_ptr, emit_url_field_access, emit_value_expr, ensure_record_field_pointer,
+    extract_local_name_from_summary, infer_expr_source_type, instantiated_function_type,
+    intrinsic_unbox_for_type, is_official_parse_generic_symbol, is_profile_net_generic_symbol,
+    is_profile_platform_generic_symbol, map_type_token_to_llvm, native_callback_context_record,
+    native_closure_signature, native_function_arity, native_io_diagnostic_result,
+    native_io_error_result, native_record_boundary_plan, native_result_callback_error,
+    native_service_handler_index, native_source_callback_symbol, panic_flow,
+    parse_result_llvm_type, platform_resource_consumes_first_argument, propagating_io_symbol,
+    register_closure_new_decl, register_direct_call_decl, register_field_access_decl,
+    register_foreign_owner_decls, register_refcount_decls, register_unbox_decl,
+    release_borrowed_call_temporary, release_inline_arc, release_native_record_result,
+    requires_numeric_unboxing, resolve_builtin_call_kind, resolve_special_field_access_builtin,
     sanitize_llvm_global, sanitize_llvm_ident, standard_enum_ctor_tag, uses_native_launch_id,
     EmittedValue, LlvmBlock, LlvmBuilder, LlvmFunction, LlvmInstr, LlvmTerminator, MirExpr,
     MirExprId, MirExprKind, NativeRecordBoundaryPlan, StdApiId, INTRINSIC_CLOSURE_NEW,
@@ -408,11 +408,13 @@ fn record_field(
             operand: result_operand,
             instrs,
         };
-        return if is_char_type_token(ty) {
-            ensure_char_value(field_value, ssa, "field access")
-        } else {
-            coerce_emitted_value_to_llvm_type(field_value, &expected_ty, ssa, "field access")
-        };
+        return coerce_emitted_value_to_llvm_type(
+            field_value,
+            &expected_ty,
+            Some(ty),
+            ssa,
+            "field access",
+        );
     }
     EmittedValue {
         ty: result_ty,
@@ -488,9 +490,19 @@ fn prepare_factory_arguments(
         } else if let Some(tag) = emit_enum_tag_argument(symbol, index, &value, wrapper) {
             instrs.extend(tag.instrs);
             tag.operand
+        } else if requires_numeric_unboxing(arg_ty, logical_types.get(index).map(String::as_str)) {
+            let boxed = EmittedValue {
+                ty: wrapper.pointer_type(),
+                operand: value,
+                instrs: Vec::new(),
+            };
+            let unboxed = coerce_numeric_scalar(boxed, arg_ty, false, wrapper, "native argument");
+            instrs.extend(unboxed.instrs);
+            unboxed.operand
         } else if arg_ty != &wrapper.pointer_type() {
-            let unbox =
-                intrinsic_unbox_for_type(arg_ty, wrapper).expect("explicit closure scalar ABI");
+            let source_ty = logical_types.get(index).map(String::as_str);
+            let unbox = intrinsic_unbox_for_type(arg_ty, source_ty, wrapper)
+                .expect("explicit closure scalar ABI");
             register_unbox_decl(wrapper, unbox, arg_ty);
             let result = wrapper.new_tmp("native_unbox");
             instrs.push(LlvmInstr::Call {
@@ -659,11 +671,8 @@ fn native_factory(
     };
     let invalid_result_message =
         panic_flow::null_result_failure_message(symbol).filter(|_| ssa.panic_propagation);
-    let logical_types = if matches!(symbol, super::observe::FIELD | super::observe::ERROR) {
-        super::super::instantiated_function_type(ty).map_or_else(Vec::new, |(params, _)| params)
-    } else {
-        Vec::new()
-    };
+    let (logical_types, logical_result) =
+        super::super::instantiated_function_type(ty).unwrap_or_default();
     let FactoryArguments {
         mut instrs,
         mut call_args,
@@ -737,7 +746,7 @@ fn native_factory(
         &mut instrs,
         &mut wrapper,
     );
-    let boxed = ensure_call_arg_pointer(value, &mut wrapper);
+    let boxed = box_unless_pointer(value, Some(logical_result), &mut wrapper);
     instrs.extend(boxed.instrs);
     blocks.push(LlvmBlock {
         label: label.into(),
@@ -968,11 +977,7 @@ fn indexed_record_field(
         instrs,
     };
     let expected_ty = map_type_token_to_llvm(ty, ssa).unwrap_or_else(|| ssa.pointer_type());
-    if is_char_type_token(ty) {
-        ensure_char_value(field_value, ssa, "record field")
-    } else {
-        coerce_emitted_value_to_llvm_type(field_value, &expected_ty, ssa, "record field")
-    }
+    coerce_emitted_value_to_llvm_type(field_value, &expected_ty, Some(ty), ssa, "record field")
 }
 
 fn unwrap_parser_field(

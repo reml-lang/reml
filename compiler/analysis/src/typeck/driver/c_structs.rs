@@ -83,7 +83,7 @@ pub(super) fn field_operation(
     (operation, operands)
 }
 
-fn pointer_value_type(ty: &Type, env: &TypeEnv) -> bool {
+pub(super) fn pointer_value_type(ty: &Type, env: &TypeEnv) -> bool {
     scalar_field(ty).is_some() || binding(ty, env).is_some() || describe_pointer(ty).is_some()
 }
 
@@ -295,17 +295,11 @@ pub(super) fn ffi_newtype_scalar(ty: &Type, env: &TypeEnv) -> Option<Type> {
 
 pub(super) fn validate_pointer_access(
     api: Option<StdApiId>,
-    argument: &super::TypedExprDraft,
     operation_span: Span,
-    substitution: &super::Substitution,
-    env: &TypeEnv,
     in_unsafe_block: bool,
     violations: &mut Vec<TypecheckViolation>,
 ) {
-    if !is_pointer_access(api) {
-        return;
-    }
-    if !in_unsafe_block {
+    if is_pointer_access(api) && !in_unsafe_block {
         let mut diagnostic =
             TypecheckViolation::native_unsafe_required(operation_span, "C ポインタの読み書き");
         let example = match api {
@@ -316,23 +310,6 @@ pub(super) fn validate_pointer_access(
         diagnostic.notes.push(super::ViolationNote::plain(example));
         violations.push(diagnostic);
     }
-    if matches!(api, Some(LOAD_FIELD | STORE_FIELD)) {
-        return;
-    }
-    let address = super::expand_type_aliases(
-        &super::apply_substitution_fully(substitution, &argument.ty), env, violations,
-    );
-    let Some(target) = pointer_target(&address) else {
-        return;
-    };
-    if pointer_value_type(target, env) {
-        return;
-    }
-    violations.push(TypecheckViolation::record_field_error(
-        argument.span,
-        "type.c_pointer.pointee_unsupported",
-        format!("型 `{target}` は C ポインタの読み書きに使用できません"),
-    ));
 }
 
 pub(super) fn bind_pointer_field(

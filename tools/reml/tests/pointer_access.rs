@@ -1,0 +1,117 @@
+//! 総称関数で C の領域を読み書きした値が、具体的な型の値と一致することを公開 CLI で確かめる。
+#![cfg(all(target_os = "macos", target_arch = "aarch64"))]
+
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+
+fn path(relative: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join(relative)
+}
+
+fn run(arguments: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_reml"))
+        .args(["run", "--engine", "aot"])
+        .args(["--capability", "ffi", "--capability", "native"])
+        .args(arguments)
+        .output()
+        .expect("Reml のプログラムを実行する")
+}
+
+/// `unsafe`、外部関数、ほかの制約、クロージャ、関数値、メソッド、再帰を含む関数も型ごとに複製する。
+const FORMS: &str = r#"
+use std.interop.c.pointer as C
+extern "C" {
+  @link_name("calloc") fn ints(count: u64, size: u64) -> CMutPtr<i64>;
+  @link_name("calloc") fn reals(count: u64, size: u64) -> CMutPtr<f64>;
+  fn abs(value: i32) -> i32;
+}
+trait Score { fn score(self) -> int }
+impl Score for i64 { fn score(self) -> int = (self as int) * 2 }
+trait Source { fn take<T: CValue>(self, address: CMutPtr<T>) -> T }
+impl Source for i64 { fn take<T: CValue>(self, address: CMutPtr<T>) -> T = read(address) }
+type Wrapped<T> = new { item: T }
+impl<T> Score for Wrapped<T> where T: Score { fn score(self) -> int = self.item.score() + 1 }
+type Held<T> = new { at: CMutPtr<T> }
+impl<T> Held<T> where T: CValue { fn get(self) -> T = unsafe C.load_unchecked(self.at) }
+
+fn read<T: CValue>(address: CMutPtr<T>) -> T = unsafe C.load_unchecked(address)
+unsafe fn external<T: CValue>(address: CMutPtr<T>) -> T = unsafe { let _ = abs(-1); C.load_unchecked(address) }
+unsafe fn twice<T: CValue>(address: CMutPtr<T>, value: T) -> (T, T) = unsafe {
+  C.store_unchecked(address, value)
+  C.store_unchecked(address, value)
+  (value, C.load_unchecked(address))
+}
+fn delayed<T: CValue>(address: CMutPtr<T>) -> () -> T = () => read(address)
+fn reader<T: CValue>() -> (CMutPtr<T>) -> T = address => unsafe C.load_unchecked(address)
+fn many<T: CValue>(address: CMutPtr<T>, left: int) -> T = if left == 0 { read(address) } else { many(address, left - 1) }
+fn total<T: Score + CValue>(address: CMutPtr<T>) -> int = read(address).score()
+fn score<S: Score>(value: S) -> int = value.score()
+fn wrapped<T: Score + CValue>(address: CMutPtr<T>) -> int = score(Wrapped({ item: read(address) }))
+fn taken<S: Source>(source: S, address: CMutPtr<f64>) -> f64 = source.take(address)
+fn change<T: CValue>(address: CMutPtr<T>, by: (T) -> T) -> () = unsafe C.store_unchecked(address, by(read(address)))
+fn doubled<T: Add + CValue>(address: CMutPtr<T>) -> T = read(address) + read(address)
+
+fn main() -> int = unsafe {
+  let whole = ints(1, 8)
+  let real = reals(1, 8)
+  if twice(whole, 21) != (21, 21) { return 1 }
+  if twice(real, 1.5) != (1.5, 1.5) { return 2 }
+  if external(whole) != 21 || external(real) != 1.5 { return 3 }
+  if delayed(whole)() != 21 || delayed(real)() != 1.5 { return 4 }
+  let get: (CMutPtr<i64>) -> i64 = reader()
+  if get(whole) != 21 { return 5 }
+  let value: (CMutPtr<f64>) -> f64 = read
+  if value(real) != 1.5 { return 6 }
+  if Held({ at: whole }).get() != 21 || Held({ at: real }).get() != 1.5 { return 7 }
+  if many(whole, 3) != 21 || many(real, 3) != 1.5 { return 8 }
+  if total(whole) != 42 { return 9 }
+  if doubled(whole) != 42 || doubled(real) != 3.0 { return 10 }
+  if wrapped(whole) != 43 { return 11 }
+  let source: i64 = 0
+  if taken(source, real) != 1.5 { return 12 }
+  change(whole, x => x + 1)
+  if read(whole) != 22 { return 13 }
+  0
+}
+"#;
+
+#[test]
+fn generic_functions_access_c_memory_like_concrete_ones() {
+    let case = path("../../spec/boundaries/cases/ffi/generic-pointer-access.reml");
+    let modules = path("tests/fixtures/pointer_access/modules");
+    for optimization in ["0", "2"] {
+        for input in [
+            vec![case.to_str().unwrap()],
+            vec![modules.to_str().unwrap()],
+            vec!["-c", FORMS],
+        ] {
+            let mut arguments = vec!["--optimization", optimization];
+            arguments.extend(&input);
+            let output = run(&arguments);
+            assert_eq!(
+                output.status.code(),
+                Some(0),
+                "O{optimization} {input:?}: {output:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn accesses_that_cannot_be_specialized_stop_the_build() {
+    let source = r#"
+extern "C" { fn calloc(count: u64, size: u64) -> CMutPtr<i64>; }
+async fn read<T: CValue>(address: CMutPtr<T>) -> T = unsafe std.interop.c.pointer.load_unchecked(address)
+async fn main() -> int = {
+  let cell = unsafe calloc(1, 8)
+  if await read(cell) == 0 { 0 } else { 3 }
+}
+"#;
+    let output = run(&["-c", source]);
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let error = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        error.contains("backend.c_pointer.generic_access_unsupported"),
+        "{error}"
+    );
+}

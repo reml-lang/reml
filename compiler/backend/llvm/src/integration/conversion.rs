@@ -114,18 +114,27 @@ fn can_specialize(function: &MirFunctionEnvelope<MirExprJson>, collector: bool) 
         && !function.generic_layout_params.is_empty()
 }
 
+/// C ポインタの先を型引数の型で読み書きする関数は、`unsafe` などを含んでも型ごとに複製する。
+fn can_specialize_for_memory(function: &MirFunctionEnvelope<MirExprJson>) -> bool {
+    !function.is_async
+        && !function.varargs
+        && !function.generic_layout_params.is_empty()
+}
+
 pub(super) fn function_envelope_into_mir(
     function: MirFunctionEnvelope<MirExprJson>,
     externs: &[SharedExternBinding],
     c_structs: &[super::CStructDeclaration],
 ) -> MirFunction {
     let specialize = can_specialize(&function, false) || collector_specialization(&function);
+    let specialize_for_memory = can_specialize_for_memory(&function);
     let mut builder = MirFunction::new(function.name, "ccc");
     builder.capability_requirements = launch_requirements(function.capability_requirements);
     builder.is_public = function.is_public;
     builder.span = Some(function.span.into());
-    if specialize {
+    if specialize || specialize_for_memory {
         builder.specializable_result = Some(function.return_type.clone());
+        builder.specialize_for_memory_only = !specialize;
     }
     builder.generic_layout_params = function.generic_layout_params;
     builder.return_type_token = Some(function.return_type.clone());

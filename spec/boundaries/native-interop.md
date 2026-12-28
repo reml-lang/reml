@@ -152,6 +152,26 @@ fn corrected_value() -> u32 {
 
 `CPtr<T>`、`CMutPtr<T>` と、それらを一度 `Option` で包んだ型のフィールドは C ポインタを一つ格納します。`struct Node { value: i32, next: Option<CMutPtr<Node>> }` のように、ポインタを介して宣言中の型を参照できます。`None` は C の null を表します。 [C ポインタの操作](../../libraries/std/interop/reference.md#75-stdinteropcpointer)
 
+<a name="c-ポインタの先の値cvalue"></a>
+
+### C ポインタの先の値（`CValue`）
+
+C ポインタの先を値として読み書きできる型は、組み込み制約 `CValue` を満たします。総称関数で読み書きするときは、型引数にこの制約を付けます。
+
+```reml
+use std.interop.c.pointer as C
+
+unsafe fn swap<T: CValue>(address: CMutPtr<T>, value: T) -> T = unsafe {
+  let before = C.load_unchecked(address)
+  C.store_unchecked(address, value)
+  before
+}
+```
+
+数値、`bool`、C 互換構造体、`CPtr<T>`、`CMutPtr<T>`、それらを一度 `Option` で包んだ型が満たします。`char` と、`string` や `List<int>` のように Reml が中身を管理する型は満たしません。制約のない型引数や満たさない型の読み書きは `type.c_pointer.pointee_unsupported` で拒否します。
+
+AOT は、この読み書きを含む総称関数を、呼び出しで決まった型ごとに生成します。生成できない `async fn` などの呼び出しは `backend.c_pointer.generic_access_unsupported` で拒否します。読み書きを通常の関数に分けて呼び出してください。 [適合例](cases/ffi/generic-pointer-access.reml)
+
 構築式は型名に続けて全フィールドを一度ずつ指定し、初期化式を記述順に評価します。フィールドを `value.field` で参照し、レコードパターンで分解できます。`with` は元の式と各更新式を一度ずつ評価し、同じ構造体型の新しい値を作ります。フィールドは不変で、`var` の束縛では値全体を再代入できます。
 
 通常の型の組み合わせには構造レコードかその型エイリアスを使えます。独立した型や固有 `impl` を設ける場合は `type Name = new { ... }` を使えます。 [合成型](../values/values-and-types.md#a2-合成型データ構造の表現) · [フィールド型と C ABI の配置](../../libraries/std/interop/reference.md#73-レイアウト契約)

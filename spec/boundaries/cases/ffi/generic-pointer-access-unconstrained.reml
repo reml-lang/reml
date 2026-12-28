@@ -1,0 +1,3 @@
+// 型引数の値を読み書きする関数には `CValue` の制約が要る。
+unsafe fn read<T>(address: CPtr<T>) -> T = unsafe std.interop.c.pointer.load_unchecked(address)
+fn main() -> int = 0

@@ -281,6 +281,7 @@ pub(in crate::codegen) fn iter_fold(
 
     let result_i64 = emit_fold_call(
         &init_value.ty,
+        expr_map.get(&args[1]).map(|expr| expr.ty.as_str()),
         &init_value.operand,
         &iter_value.operand,
         &closure_value.operand,
@@ -308,15 +309,16 @@ pub(in crate::codegen) fn iter_fold(
 
 fn emit_fold_call(
     init_ty: &str,
+    source_ty: Option<&str>,
     init_operand: &str,
     iter_operand: &str,
     closure_operand: &str,
     instrs: &mut Vec<LlvmInstr>,
     ssa: &mut LlvmBuilder,
 ) -> String {
-    let (init_i64, init_instrs) = iter_fold_init_to_i64(init_ty, init_operand, ssa);
+    let (init_i64, init_instrs) = iter_fold_init_to_i64(init_ty, source_ty, init_operand, ssa);
     instrs.extend(init_instrs);
-    let acc_tag = iter_fold_acc_tag_from_type(init_ty, ssa);
+    let acc_tag = iter_fold_acc_tag_from_type(init_ty, source_ty, ssa);
     register_iter_fold_decl(ssa);
     let result_i64 = ssa.new_tmp("iter_fold");
     instrs.push(LlvmInstr::Call {

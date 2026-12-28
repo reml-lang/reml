@@ -57,6 +57,7 @@ fn is_marker(package: &str, module: &str, name: &str) -> bool {
         immutable::identity(),
         immutable::collection_key_identity(),
         immutable::shareable_identity(),
+        immutable::c_value_identity(),
     ]
     .iter()
     .any(|marker| {

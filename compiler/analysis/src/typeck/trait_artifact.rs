@@ -1929,6 +1929,7 @@ fn export_trait_modules(
             TraitIdentity::immutable_marker(),
             TraitIdentity::shareable_marker(),
             TraitIdentity::collection_key_marker(),
+            TraitIdentity::c_value_marker(),
         ] {
             identities
                 .entry(marker.declaration_name.clone())

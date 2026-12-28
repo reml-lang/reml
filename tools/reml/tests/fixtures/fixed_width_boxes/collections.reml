@@ -1,0 +1,56 @@
+// コレクション、レコード、タプル、`Option`、`Result` に入れた値の表示と等値比較。
+use std.collections.list as List
+use std.collections.iter as Iter
+
+type Pair<T> = { first: T, second: T }
+
+fn parsed(value: i32, ok: bool) -> Result<i32, char> = if ok then Ok(value) else Err('λ')
+fn doubled(value: i32, ok: bool) -> Result<i32, char> {
+  let inner = try parsed(value, ok)
+  Ok(inner)
+}
+
+fn number(value: i32) -> () {
+  let one: i32 = 1
+  let items = List.push_back(List.push_back(List.empty(), value), 7)
+  for item in items { println("item {item}") }
+  let mapped = List.iter(items) |> Iter.map(x => x) |> Iter.filter(x => x != 7) |> List.from_iter
+  match mapped with
+  | Ok(list) -> for item in list { println("mapped {item}") }
+  | Err(_) -> println("error")
+  let last = List.iter(items) |> Iter.fold(value, (kept, x) => if x == 7 then kept else x)
+  let pair: Pair<i32> = Pair { first: value, second: one }
+  let tuple = (value, 'b')
+  println("{last} {pair.first} {tuple.0} {tuple.1} {[value, one][0]}")
+  println("{value == value} {value == one} {Some(value) == Some(value)} {Some(value) == Some(one)}")
+  match doubled(value, true) with
+  | Ok(found) -> println("ok {found}")
+  | Err(found) -> println("err {found}")
+  match doubled(value, false) with
+  | Ok(found) -> println("ok {found}")
+  | Err(found) -> println("err {found}")
+}
+
+fn letter(value: char) -> () {
+  let items = List.push_back(List.push_back(List.empty(), value), 'z')
+  for item in items { println("item {item}") }
+  let mapped = List.iter(items) |> Iter.map(x => x) |> Iter.filter(x => x != 'z') |> List.from_iter
+  match mapped with
+  | Ok(list) -> for item in list { println("mapped {item}") }
+  | Err(_) -> println("error")
+  let last = List.iter(items) |> Iter.fold(value, (kept, x) => if x == 'z' then kept else x)
+  let pair: Pair<char> = Pair { first: value, second: 'z' }
+  println("{last} {pair.first} {[value, 'z'][0]}")
+  println("{value == value} {value == 'z'} {Some(value) == Some(value)} {Some(value) == Some('z')}")
+}
+
+fn main() -> int {
+  number(-5)
+  number(2000000)
+  number(-2147483648)
+  number(2147483647)
+  letter('a')
+  letter('λ')
+  letter('😀')
+  0
+}

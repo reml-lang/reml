@@ -2800,6 +2800,7 @@ pub(super) fn scheme_from_signature(
                 "Immutable" => crate::typeck::driver::immutable::identity(),
                 "Shareable" => crate::typeck::driver::immutable::shareable_identity(),
                 "CollectionKey" => crate::typeck::driver::immutable::collection_key_identity(),
+                "CValue" => crate::typeck::driver::immutable::c_value_identity(),
                 _ => return Err("constrained type parameter requires a custom scheme hook".into()),
             };
             let target_ty = Type::var(variables[parameter.name.as_str()]);

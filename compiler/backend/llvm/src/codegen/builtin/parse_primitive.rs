@@ -1,8 +1,8 @@
 //! Lowers parser primitive values, failures, rules, and labels through parser and string ABIs.
 use super::super::{
-    emit_array_element_expr, emit_inline_parse_parser_value, emit_parse_parser_arg,
-    emit_parse_string_ptr_arg, emit_value_expr, ensure_call_arg_pointer, json_expr_is_unit,
-    BuiltinCallKind, EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId,
+    emit_array_element_expr, emit_boxed_value_expr, emit_inline_parse_parser_value,
+    emit_parse_parser_arg, emit_parse_string_ptr_arg, emit_value_expr, ensure_call_arg_pointer,
+    json_expr_is_unit, BuiltinCallKind, EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId,
     INTRINSIC_PARSE_FAIL, INTRINSIC_PARSE_FAIL_ERROR, INTRINSIC_PARSE_LABEL,
     INTRINSIC_PARSE_LABEL_WITH, INTRINSIC_PARSE_LEX_STRING, INTRINSIC_PARSE_OK,
     INTRINSIC_PARSE_OK_VALUE, INTRINSIC_PARSE_RULE, INTRINSIC_PARSE_RULE_WITH,
@@ -45,8 +45,7 @@ pub(in crate::codegen) fn ok(
             .is_some_and(|expr| matches!(expr.ty.as_str(), "()" | "Unit" | "unit"))
     });
     let (callee, call_args) = if let Some(arg_id) = args.first().filter(|_| !unit_argument) {
-        let arg_value = emit_value_expr(*arg_id, expr_map, ssa);
-        let arg_ptr = ensure_call_arg_pointer(arg_value, ssa);
+        let arg_ptr = emit_boxed_value_expr(*arg_id, expr_map, ssa);
         instrs.extend(arg_ptr.instrs);
         let decl = format!(
             "declare {} {}({})",

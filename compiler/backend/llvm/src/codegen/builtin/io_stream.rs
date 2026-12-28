@@ -1,7 +1,7 @@
 //! Lowers `std.io.stream` witness and callback ABIs and cleans up borrowed temporaries.
 use super::super::{
-    emit_native_callback_layout, emit_native_io_result_conversion, emit_value_expr,
-    ensure_call_arg_pointer, ensure_i64_value, register_direct_call_decl,
+    emit_boxed_value_expr, emit_native_callback_layout, emit_native_io_result_conversion,
+    emit_value_expr, ensure_call_arg_pointer, ensure_i64_value, register_direct_call_decl,
     release_borrowed_call_temporary, release_inline_arc, sanitize_llvm_ident, BuiltinCallKind,
     EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, MirExprKind,
 };
@@ -106,7 +106,7 @@ fn evaluate_arguments(
             instrs.extend(value.instrs);
             call_args.push(("i64".into(), value.operand));
         } else {
-            let value = ensure_call_arg_pointer(emit_value_expr(args[1], expr_map, ssa), ssa);
+            let value = emit_boxed_value_expr(args[1], expr_map, ssa);
             instrs.extend(value.instrs);
             call_args.push((ssa.pointer_type(), value.operand));
         }

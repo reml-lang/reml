@@ -1772,6 +1772,11 @@ impl TraitIdentity {
         Self::prelude_marker("CollectionKey")
     }
 
+    /// 成果物の前提条件で使う、C ポインタの先を読み書きできる値の組み込み制約。
+    pub fn c_value_marker() -> Self {
+        Self::prelude_marker("CValue")
+    }
+
     /// 算術演算子に対応する標準トレイト。成果物はこれを宣言できないが、実装はできる。
     pub fn operator(name: &str) -> Self {
         Self {
@@ -2694,7 +2699,8 @@ impl TraitEnvironmentArtifact {
         let immutable = TraitIdentity::immutable_marker();
         let shareable = TraitIdentity::shareable_marker();
         let collection_key = TraitIdentity::collection_key_marker();
-        let sealed_traits = [&immutable, &shareable, &collection_key];
+        let c_value = TraitIdentity::c_value_marker();
+        let sealed_traits = [&immutable, &shareable, &collection_key, &c_value];
         if self.package == immutable.definition_package {
             return Err(TraitEnvironmentError::InvalidPackageIdentity(
                 "言語組み込みのパッケージ識別子は成果物の発行元に使えません".into(),

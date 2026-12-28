@@ -174,6 +174,39 @@ fn c_pointer_dereference_checks_permissions_and_pointee_type() {
 }
 
 #[test]
+fn generic_c_pointer_access_requires_a_c_value() {
+    let prefix = "use std.interop.c.pointer as C\nstruct Pair { a: u8, b: u32 }\n\
+        type alias Shared = Pair\n\
+        unsafe fn read<T: CValue>(p: CPtr<T>) -> T = unsafe C.load_unchecked(p)\n\
+        unsafe fn put<T>(p: CMutPtr<T>, value: T) -> () where T: CValue = unsafe C.store_unchecked(p, value)\n";
+    for source in [
+        "unsafe fn relay<U: CValue>(p: CMutPtr<U>) -> U = unsafe { let value = read(p); put(p, value); value }",
+        "unsafe fn probe(p: CPtr<Shared>) -> Pair = unsafe read(p)",
+        "unsafe fn probe(p: CPtr<bool>) -> bool = unsafe read(p)",
+        "unsafe fn probe(p: CPtr<Option<CPtr<Pair>>>) -> Option<CPtr<Pair>> = unsafe read(p)",
+        "unsafe fn probe<T>(p: CPtr<CPtr<T>>) -> CPtr<T> = unsafe C.load_unchecked(p)",
+    ] {
+        let report = check(&format!("{prefix}{source}"));
+        assert!(report.violations.is_empty(), "{source}: {:?}", report.violations);
+    }
+    for (source, code) in [
+        ("unsafe fn probe<T>(p: CPtr<T>) -> T = unsafe C.load_unchecked(p)", "type.c_pointer.pointee_unsupported"),
+        ("unsafe fn probe<T: Copy>(p: CPtr<T>) -> T = unsafe read(p)", "type.c_pointer.pointee_unsupported"),
+        ("unsafe fn probe(p: CPtr<string>) -> string = unsafe read(p)", "type.c_pointer.pointee_unsupported"),
+        ("unsafe fn probe(p: CMutPtr<List<int>>, value: List<int>) -> () = unsafe put(p, value)", "type.c_pointer.pointee_unsupported"),
+        ("trait CValue { fn size(self) -> int }", "type.c_value.sealed"),
+        ("impl CValue for Pair {}", "type.c_value.sealed"),
+    ] {
+        let report = check(&format!("{prefix}{source}"));
+        assert!(
+            report.violations.iter().any(|diagnostic| diagnostic.code == code),
+            "{source}: {:?}",
+            report.violations
+        );
+    }
+}
+
+#[test]
 fn c_pointer_field_access_infers_the_declared_field_type() {
     let report = check(
         r#"

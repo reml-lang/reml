@@ -1,4 +1,4 @@
-//! 値の表現に基づく不変性、共有、安定したキー比較、コピーの証明。
+//! 値の表現に基づく不変性、共有、安定したキー比較、コピー、C の値としての読み書きの証明。
 
 use super::{
     apply_substitution_fully, builtin_c_integer, lookup_named_type_decl,
@@ -20,6 +20,11 @@ pub(super) fn collection_key_identity() -> TraitIdentity {
 
 pub(super) fn shareable_identity() -> TraitIdentity {
     TraitIdentity::local("language.prelude", "Shareable")
+}
+
+/// C ポインタの先に置き、直接読み書きできる値。
+pub(super) fn c_value_identity() -> TraitIdentity {
+    TraitIdentity::local("language.prelude", "CValue")
 }
 
 fn copy_identity() -> TraitIdentity {
@@ -67,6 +72,7 @@ pub(super) fn requirement_proof<'a>(
     let collection_key = collection_key_identity();
     let shareable = shareable_identity();
     let copy = copy_identity();
+    let c_value = c_value_identity();
     let integer = TraitIdentity::local("language.prelude", "Integer");
     move |trait_identity, target| {
         if *trait_identity == integer {
@@ -83,6 +89,8 @@ pub(super) fn requirement_proof<'a>(
             Guarantee::Shareable
         } else if *trait_identity == copy {
             Guarantee::Copy
+        } else if *trait_identity == c_value {
+            Guarantee::CValue
         } else {
             return None;
         };
@@ -109,6 +117,7 @@ fn proves(
         Guarantee::CollectionKey => collection_key_identity(),
         Guarantee::Shareable => shareable_identity(),
         Guarantee::Copy => copy_identity(),
+        Guarantee::CValue => c_value_identity(),
     };
     let assumptions = assumptions
         .iter()
@@ -194,6 +203,10 @@ pub(super) fn validate_declarations(module: &Module) -> Vec<TypecheckViolation> 
                     "type.shareable.sealed",
                     "Shareable は値の所有権に基づいて型検査器が判定します。宣言や手書きの実装はできません。",
                 ),
+                "CValue" => (
+                    "type.c_value.sealed",
+                    "CValue は C の値としての配置から型検査器が判定します。宣言や手書きの実装はできません。",
+                ),
                 _ => return None,
             };
             Some(TypecheckViolation::unique_ownership(name.span, code, message, Vec::new()))
@@ -207,6 +220,7 @@ enum Guarantee {
     Shareable,
     CollectionKey,
     Copy,
+    CValue,
 }
 
 struct Proof<'a> {
@@ -220,6 +234,11 @@ impl Proof<'_> {
     fn check(&mut self, ty: &Type) -> bool {
         if self.assumptions.contains(ty) {
             return true;
+        }
+        if self.guarantee == Guarantee::CValue {
+            let ty = super::expand_type_aliases(ty, self.env, &mut Vec::new());
+            return self.assumptions.contains(&ty)
+                || super::c_structs::pointer_value_type(&ty, self.env);
         }
         match ty {
             Type::Builtin(ty) => match self.guarantee {
@@ -238,6 +257,7 @@ impl Proof<'_> {
                         )
                 }
                 Guarantee::Copy => copy_scalar_types().any(|scalar| scalar == *ty),
+                Guarantee::CValue => unreachable!("C の値の判定は済んでいる"),
             },
             Type::App { constructor, arguments } if constructor == "Tuple" => {
                 arguments.iter().all(|ty| self.check(ty))

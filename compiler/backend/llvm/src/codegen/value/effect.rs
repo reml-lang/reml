@@ -1,19 +1,20 @@
 //! Lowers effect performance, handler installation, and the resume ABI.
 use super::super::{
-    append_native_launch_id, build_effect_handle_target_function, build_effect_handler_function,
-    build_effect_resume_stub, collect_handle_capture_values, emit_handler_env_tuple,
-    emit_string_literal_ptr, emit_value_expr, ensure_bool_value, ensure_call_arg_pointer,
-    ensure_char_value, ensure_f64_value, ensure_i64_value, ensure_string_value,
-    ensure_typed_call_arg_pointer, emit_managed_value_retain, emit_raw_string_owner_call,
+    append_native_launch_id, box_unless_pointer, build_effect_handle_target_function,
+    build_effect_handler_function, build_effect_resume_stub, coerce_emitted_value_to_llvm_type,
+    collect_handle_capture_values, emit_handler_env_tuple, emit_managed_value_retain,
+    emit_raw_string_owner_call, emit_string_literal_ptr, emit_value_expr, ensure_bool_value,
+    ensure_f64_value, ensure_i64_value, ensure_string_value, ensure_typed_call_arg_pointer,
     expr_binding_requires_managed_retain, extract_local_name_from_summary, handler_stub_symbol,
-    inline_aggregate, is_closure_type_token, parse_result_llvm_type, release_inline_arc,
-    infer_expr_llvm_type, map_type_token_to_llvm, register_effect_handle_run_decl,
-    register_perform_decl, register_refcount_decls, register_resume_invoke_decl,
-    register_resume_trampoline_decl, release_borrowed_call_temporary, resume_stub_symbol,
-    sanitize_llvm_symbol, EmittedValue, HandlerCaptureInfo, LlvmBuilder, LlvmInstr, MirExpr,
-    MirExprId, MirExprKind, MirHandlerDecl, MirHandlerEntry, MirHandlerParam, INTRINSIC_DEC_REF,
+    infer_expr_llvm_type, inline_aggregate, is_closure_type_token, map_type_token_to_llvm,
+    parse_result_llvm_type, register_effect_handle_run_decl, register_perform_decl,
+    register_refcount_decls, register_resume_invoke_decl, register_resume_trampoline_decl,
+    release_borrowed_call_temporary, release_inline_arc, resume_stub_symbol, sanitize_llvm_symbol,
+    EmittedValue, HandlerCaptureInfo, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, MirExprKind,
+    MirHandlerDecl, MirHandlerEntry, MirHandlerParam, INTRINSIC_DEC_REF,
     INTRINSIC_EFFECT_HANDLE_RUN, INTRINSIC_EFFECT_HANDLE_RUN_OWNED, INTRINSIC_INC_REF,
-    INTRINSIC_PERFORM, INTRINSIC_PERFORM_OWNED, INTRINSIC_PERFORM_STANDARD_IO_OWNED, INTRINSIC_RESUME_INVOKE,
+    INTRINSIC_PERFORM, INTRINSIC_PERFORM_OWNED, INTRINSIC_PERFORM_STANDARD_IO_OWNED,
+    INTRINSIC_RESUME_INVOKE,
 };
 use std::collections::HashMap;
 
@@ -52,7 +53,7 @@ fn transfer(
 ) -> (EmittedValue, bool) {
     let source_ty = expr_map.get(&expr_id).map(|expr| expr.ty.as_str());
     if ssa.is_wasm_target() {
-        return (ensure_call_arg_pointer(value, ssa), false);
+        return (box_unless_pointer(value, source_ty, ssa), false);
     }
     if value.ty == ssa.pointer_type() {
         if borrowed {
@@ -64,7 +65,7 @@ fn transfer(
     }
     let owned = value.ty != parse_result_llvm_type(ssa);
     let raw_string = (value.ty == ssa.string_type()).then(|| value.operand.clone());
-    let mut boxed = ensure_call_arg_pointer(value, ssa);
+    let mut boxed = ensure_typed_call_arg_pointer(value, source_ty, ssa);
     if let Some(raw) = raw_string {
         // 文字列の箱は自分の参照を持つので、元の一時値は別に解放する。
         let release = release_borrowed_call_temporary(expr_id, &raw, expr_map, ssa);
@@ -150,7 +151,7 @@ fn receive(
     } else if string {
         ensure_string_value(received, ssa, context)
     } else if expected_ty == "i32" {
-        ensure_char_value(received, ssa, context)
+        coerce_emitted_value_to_llvm_type(received, "i32", source_ty, ssa, context)
     } else if expected_ty == "double" {
         ensure_f64_value(received, ssa, context)
     } else {
@@ -225,7 +226,8 @@ pub(in crate::codegen) fn perform(
         let borrowed = expr_binding_requires_managed_retain(*argument, expr_map, ssa);
         transfer(*argument, value, borrowed, expr_map, ssa)
     } else {
-        (ensure_call_arg_pointer(value, ssa), false)
+        let source_ty = expr_map.get(argument).map(|expr| expr.ty.as_str());
+        (box_unless_pointer(value, source_ty, ssa), false)
     };
     let mut instrs = value.instrs;
     let standard_name = standard_io.then(|| {
@@ -368,7 +370,8 @@ pub(in crate::codegen) fn resume(
 ) -> EmittedValue {
     let payload = emit_value_expr(*value, expr_map, ssa);
     if ssa.resolve_param("resume").is_none() {
-        let payload = ensure_call_arg_pointer(payload, ssa);
+        let source_ty = expr_map.get(value).map(|expr| expr.ty.as_str());
+        let payload = box_unless_pointer(payload, source_ty, ssa);
         let mut instrs = payload.instrs;
         instrs.push(LlvmInstr::Comment(
             "resume outside handler -> passthrough".into(),

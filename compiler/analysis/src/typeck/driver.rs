@@ -4471,6 +4471,8 @@ fn register_builtin_marker_traits(env: &mut TypeEnv) {
     env.insert_trait_identity("Shareable", immutable::shareable_identity());
     env.insert_trait_arity("CollectionKey", 0);
     env.insert_trait_identity("CollectionKey", immutable::collection_key_identity());
+    env.insert_trait_arity("CValue", 0);
+    env.insert_trait_identity("CValue", immutable::c_value_identity());
 }
 
 fn register_local_trait_declarations(
@@ -7589,6 +7591,9 @@ fn model_identity_from_artifact(
     if *identity == reml_contracts::trait_environment::TraitIdentity::shareable_marker() {
         return immutable::shareable_identity();
     }
+    if *identity == reml_contracts::trait_environment::TraitIdentity::c_value_marker() {
+        return immutable::c_value_identity();
+    }
     if let Some(operator) = operator_traits::from_artifact(identity) {
         return operator;
     }
@@ -8205,6 +8210,7 @@ fn collect_dict_params(
             || requirement.trait_identity == immutable::identity()
             || requirement.trait_identity == immutable::collection_key_identity()
             || requirement.trait_identity == immutable::shareable_identity()
+            || requirement.trait_identity == immutable::c_value_identity()
         {
             continue;
         }

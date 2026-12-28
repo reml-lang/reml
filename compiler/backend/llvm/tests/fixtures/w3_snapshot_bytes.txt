@@ -6,7 +6,7 @@
   "windows_toolchain": "msvc-llvm-19.1.1",
   "llvm_decls": [
     "declare i64 @reml_unbox_i64(ptr)",
-    "declare ptr @reml_box_char(i32)",
+    "declare ptr @reml_box_i64_shared(i64)",
     "declare ptr @reml_std_errors_diagnostic_from_error_closure_v1(ptr, i64, ptr)"
   ],
   "llvm_globals": [],
@@ -47,9 +47,10 @@
   ; ; wrapper arg1 unbox
   ; %arg_unbox5 = call i64 @reml_unbox_i64(ptr %argv4)
   ; %call6 = call i32 @k__main(ptr %argv2, i64 %arg_unbox5)
-  ; ; call arg boxing -> @reml_box_char
-  ; %box7 = call ptr @reml_box_char(i32 %call6)
-  ret ptr %box7"
+  ; %numeric_cast7 = sext i32 %call6 to i64
+  ; ; call arg boxing -> @reml_box_i64_shared
+  ; %box8 = call ptr @reml_box_i64_shared(i64 %numeric_cast7)
+  ret ptr %box8"
       ],
       "llvm_blocks": [
         "entry:
@@ -61,9 +62,10 @@
   ; wrapper arg1 unbox
   %arg_unbox5 = call i64 @reml_unbox_i64(ptr %argv4)
   %call6 = call i32 @k__main(ptr %argv2, i64 %arg_unbox5)
-  ; call arg boxing -> @reml_box_char
-  %box7 = call ptr @reml_box_char(i32 %call6)
-  ret ptr %box7"
+  %numeric_cast7 = sext i32 %call6 to i64
+  ; call arg boxing -> @reml_box_i64_shared
+  %box8 = call ptr @reml_box_i64_shared(i64 %numeric_cast7)
+  ret ptr %box8"
       ],
       "llvm_ir": "define ptr @reml_closure___u0040k__main(ptr %env, i64 %argc, ptr %argv) {
 entry:
@@ -75,9 +77,10 @@ entry:
   ; wrapper arg1 unbox
   %arg_unbox5 = call i64 @reml_unbox_i64(ptr %argv4)
   %call6 = call i32 @k__main(ptr %argv2, i64 %arg_unbox5)
-  ; call arg boxing -> @reml_box_char
-  %box7 = call ptr @reml_box_char(i32 %call6)
-  ret ptr %box7
+  %numeric_cast7 = sext i32 %call6 to i64
+  ; call arg boxing -> @reml_box_i64_shared
+  %box8 = call ptr @reml_box_i64_shared(i64 %numeric_cast7)
+  ret ptr %box8
 }"
 
     },

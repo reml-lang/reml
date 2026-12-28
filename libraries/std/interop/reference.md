@@ -1002,10 +1002,12 @@ C 互換構造体へのポインタは `unsafe` の範囲で `node.value` と読
 | `null_mut()` | `() -> Option<CMutPtr<T>>` | `None` を返す |
 | `as_const(address)` | `CMutPtr<T> -> CPtr<T>` | 同じアドレスを読み取り用として渡す |
 | `is_null(address)` | `Option<CPtr<T>> -> bool` | `None` か調べる |
-| `load_unchecked(address)` | `CPtr<T> -> T` | `unsafe` で C の領域から値を読み取る |
-| `store_unchecked(address, value)` | `(CMutPtr<T>, T) -> ()` | `unsafe` で C の領域へ値を書き込む |
+| `load_unchecked(address)` | `CPtr<T> -> T`（`T: CValue`） | `unsafe` で C の領域から値を読み取る |
+| `store_unchecked(address, value)` | `(CMutPtr<T>, T) -> ()`（`T: CValue`） | `unsafe` で C の領域へ値を書き込む |
 | `load_field_unchecked(address, field)` | `(CPtr<T>, string) -> F` | `unsafe` で C 構造体の指定フィールドを読み取る |
 | `store_field_unchecked(address, field, value)` | `(CMutPtr<T>, string, F) -> ()` | `unsafe` で C 構造体の指定フィールドを書き込む |
+
+`load_unchecked` と `store_unchecked` は総称関数の中でも使える。型引数には `T: CValue` を付ける。[満たす型と制限](../../../spec/boundaries/native-interop.md#c-ポインタの先の値cvalue)
 
 空ポインタの `T` は束縛の型注釈や引数の期待型で指定できる。読み書きは `unsafe` の範囲で行う。読み取りには、正しくアラインされ、対象型で初期化された生存中の領域が必要となる。書き込みは、生存中で正しくアラインされ、書き込み権限のある領域を初期化できる。呼び出し元は領域の有効性と、別名経由のアクセスを含む同期を保証する。無効なアドレスを参照した場合の動作は未定義となる。
 

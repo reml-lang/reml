@@ -660,7 +660,7 @@ pub(super) fn repeat(
     {
         aggregate.box_value(element, ssa)
     } else {
-        let element = box_unsigned_integer(element, source_ty, ssa);
+        let element = box_typed_scalar(element, source_ty, ssa);
         ensure_tuple_element_pointer(element, ssa)
     };
     if was_scalar && element.operand != "null" {

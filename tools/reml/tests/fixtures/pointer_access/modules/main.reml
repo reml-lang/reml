@@ -1,0 +1,17 @@
+module main
+use package.cells as Cells
+struct Cell { a: u8, b: u8 }
+extern "C" { fn calloc(count: u64, size: u64) -> CMutPtr<Cell>; }
+fn main() -> int = unsafe {
+  // 別のモジュールに同じ名前の `struct` があっても、それぞれの配置で読み書きする。
+  let small = calloc(1, 64)
+  let large = Cells.cell()
+  Cells.write(small, Cell { a: 1, b: 2 })
+  Cells.write(large, Cells.value(300, 400))
+  let first = Cells.swap(small, Cell { a: 3, b: 4 })
+  if first.a != 1 || first.b != 2 { return 1 }
+  if small.a != 3 || small.b != 4 { return 2 }
+  if Cells.sum(Cells.swap(large, Cells.value(5, 6))) != 700 { return 3 }
+  if Cells.sum(std.interop.c.pointer.load_unchecked(large)) != 11 { return 4 }
+  0
+}

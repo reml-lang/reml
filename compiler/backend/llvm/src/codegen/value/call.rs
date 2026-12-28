@@ -1,7 +1,7 @@
 //! Resolves calls in order and handles constructors, direct and closure ABIs, and ownership.
 use super::super::{fixed_array, inline_aggregate, storage_loans};
 use super::super::{
-    append_native_launch_id, authored_artifact_provider, box_unsigned_integer,
+    append_native_launch_id, authored_artifact_provider, box_typed_scalar, box_unless_pointer,
     builtin::constructors::append_collection_key_args, builtin_api_routes,
     coerce_emitted_value_to_llvm_type, coerce_numeric_scalar, direct_local_name,
     emit_box_owned_call, emit_builtin_call_with_result, emit_call_args_ptr,
@@ -13,7 +13,7 @@ use super::super::{
     emit_profile_net_descriptor_bundle, emit_profile_platform_descriptor_bundle,
     emit_raw_string_owner_call, emit_string_literal_ptr, emit_string_literal_value,
     emit_string_method_call, emit_enum_tag_argument, emit_typed_tuple, emit_value_expr,
-    ensure_call_arg_pointer, ensure_char_value, ensure_tuple_element_pointer,
+    ensure_call_arg_pointer, ensure_tuple_element_pointer,
     ensure_typed_call_arg_pointer, expr_binding_requires_managed_retain,
     extract_local_name_from_summary, function_parameter_type_tokens, infer_call_return_type,
     intrinsic_unbox_for_type,
@@ -30,7 +30,7 @@ use super::super::{
     release_borrowed_call_temporary, release_inline_arc, release_native_record_result,
     requires_numeric_unboxing, resolve_builtin_call_kind, resolve_dot_call_name,
     sanitize_llvm_ident, uses_collection_value_ptr_abi, uses_collection_void_result_abi,
-    uses_native_launch_id, uses_owned_boxed_closure_result_abi, EmittedValue, FixedIntegerType,
+    uses_native_launch_id, uses_owned_boxed_closure_result_abi, EmittedValue,
     LayoutBundleUse, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, MirExprKind,
     NativeRecordBoundaryPlan, RecordBoundaryConversion, StdApiId, CHECK_CAPABILITY_SYMBOL,
     INTRINSIC_CALL, INTRINSIC_DEC_REF, INTRINSIC_INC_REF, INTRINSIC_TAKE_UNBOX_STRING,
@@ -465,7 +465,13 @@ fn emit_extern(
         {
             ensure_typed_call_arg_pointer(operand, Some(&expr_map[&source_args[index]].ty), ssa)
         } else {
-            coerce_emitted_value_to_llvm_type(operand, &abi, ssa, "extern C 引数")
+            coerce_emitted_value_to_llvm_type(
+                operand,
+                &abi,
+                Some(&expr_map[&source_args[index]].ty),
+                ssa,
+                "extern C 引数",
+            )
         };
         instrs.extend(operand.instrs);
         let annotated = extern_argument_type(ty, ssa);
@@ -737,15 +743,15 @@ fn promote_variadic_argument(operand: EmittedValue, scalar: CScalarType, ssa: &m
     let (carrier, promoted, operation) = match scalar {
         CScalarType::Bool => ("i1".into(), "i32", "zext"),
         CScalarType::Float32 => ("float".into(), "double", "fpext"),
-        CScalarType::Float64 => return coerce_emitted_value_to_llvm_type(operand, "double", ssa, "C 可変長引数"),
+        CScalarType::Float64 => return coerce_emitted_value_to_llvm_type(operand, "double", None, ssa, "C 可変長引数"),
         CScalarType::Integer(integer) if integer.bits < 32 => (
             format!("i{}", integer.bits), "i32", if integer.signed { "sext" } else { "zext" },
         ),
         CScalarType::Integer(integer) => {
-            return coerce_emitted_value_to_llvm_type(operand, &format!("i{}", integer.bits), ssa, "C 可変長引数");
+            return coerce_emitted_value_to_llvm_type(operand, &format!("i{}", integer.bits), None, ssa, "C 可変長引数");
         }
     };
-    let operand = coerce_emitted_value_to_llvm_type(operand, &carrier, ssa, "C 可変長引数");
+    let operand = coerce_emitted_value_to_llvm_type(operand, &carrier, None, ssa, "C 可変長引数");
     let mut instrs = operand.instrs;
     let result = ssa.new_tmp("c_vararg_promoted");
     instrs.push(LlvmInstr::Raw(format!("{result} = {operation} {carrier} {} to {promoted}", operand.operand)));
@@ -1758,7 +1764,16 @@ fn direct(
         storage_loans::register_projection(&view.result, &mut instrs, ssa);
     }
     release_direct_temporaries(borrowed_temporaries, expr_map, &mut instrs, ssa);
-    finish_direct_result(return_abi, view, instrs, ssa)
+    let value = finish_direct_result(return_abi, view, instrs, ssa);
+    // A trait method selected in a generic body returns a concrete `i32` or `char`,
+    // while the call has the type variable. Only the callee knows which box to use.
+    if value.ty == "i32" && map_type_token_to_llvm(ty, ssa).as_deref() != Some("i32") {
+        let source_ty = ssa
+            .function_return_source_type(&call_name)
+            .map(str::to_owned);
+        return ensure_typed_call_arg_pointer(value, source_ty.as_deref(), ssa);
+    }
+    value
 }
 
 fn emit_env_mutation_callsite(
@@ -2017,7 +2032,7 @@ fn constructor_payload(
                 aggregate.box_value(value, ssa)
             } else {
                 let value = normalize_boxed_number(value, ty, ssa);
-                let value = box_unsigned_integer(value, ty, ssa);
+                let value = box_typed_scalar(value, ty, ssa);
                 ensure_tuple_element_pointer(value, ssa)
             }
         }
@@ -2553,13 +2568,7 @@ fn prepare_pointer_argument(
     let compiler_boxed = value.ty != ssa.pointer_type();
     let log_argument = super::observe::converts_argument(call_name, index);
     let stored_value = storage_loans::stored_value_argument(call_name, index);
-    let boxed = if compiler_boxed && (abi.force_ptr_abi || log_argument || stored_value
-        || arg_source_ty.and_then(fixed_array::owned_shape).is_some())
-    {
-        ensure_typed_call_arg_pointer(value, arg_source_ty, ssa)
-    } else {
-        ensure_call_arg_pointer(value, ssa)
-    };
+    let boxed = box_unless_pointer(value, arg_source_ty, ssa);
     prepared.instrs.extend(boxed.instrs);
     if !argument_is_owned {
         prepared
@@ -2692,11 +2701,8 @@ fn prepare_scalar_argument(
             .push((argument.id, value.operand, false));
         return;
     }
-    value = if arg_ty == "i32" && arg_source_ty.is_some_and(|source_ty| source_ty == "Char") {
-        ensure_char_value(value, ssa, "direct call arg")
-    } else {
-        coerce_emitted_value_to_llvm_type(value, &arg_ty, ssa, "direct call arg")
-    };
+    value =
+        coerce_emitted_value_to_llvm_type(value, &arg_ty, arg_source_ty, ssa, "direct call arg");
     let needs_darwin_arm64_string_abi = call_name == "Lsp_u002Ediagnostic_related"
         && matches!(index, 2 | 3 | 5)
         && arg_ty == ssa.string_type()
@@ -2904,7 +2910,13 @@ fn prepare_direct_result_view(
                     instrs.push(release_inline_arc(result.clone(), ssa));
                     return Some(unboxed);
                 }
-                if storage_element && requires_numeric_unboxing(expected_ret_ty, Some(ty)) {
+                let releases_box = storage_element
+                    || uses_owned_boxed_closure_result_abi(call_name)
+                    || uses_boxed_text_index_abi(call_name)
+                    || ssa
+                        .function_layout_requirements(call_name)
+                        .is_some_and(|requirements| !requirements.is_empty());
+                if requires_numeric_unboxing(expected_ret_ty, Some(ty)) {
                     let mut unboxed = coerce_numeric_scalar(
                         EmittedValue {
                             ty: ssa.pointer_type(),
@@ -2917,7 +2929,9 @@ fn prepare_direct_result_view(
                         "格納値",
                     );
                     instrs.append(&mut unboxed.instrs);
-                    instrs.push(release_inline_arc(result.clone(), ssa));
+                    if releases_box {
+                        instrs.push(release_inline_arc(result.clone(), ssa));
+                    }
                     return Some(unboxed);
                 }
                 let unbox = if call_name == "reml_std_testing_render_v2"
@@ -2925,7 +2939,7 @@ fn prepare_direct_result_view(
                 {
                     INTRINSIC_TAKE_UNBOX_STRING
                 } else {
-                    intrinsic_unbox_for_type(expected_ret_ty, ssa)?
+                    intrinsic_unbox_for_type(expected_ret_ty, Some(ty), ssa)?
                 };
                 register_unbox_decl(ssa, unbox, expected_ret_ty);
                 let unboxed = ssa.new_tmp("call_unbox");
@@ -2938,12 +2952,7 @@ fn prepare_direct_result_view(
                     callee: unbox.into(),
                     args: vec![(ssa.pointer_type(), result.clone())],
                 });
-                if uses_owned_boxed_closure_result_abi(call_name)
-                    || uses_boxed_text_index_abi(call_name)
-                    || ssa
-                        .function_layout_requirements(call_name)
-                        .is_some_and(|requirements| !requirements.is_empty())
-                {
+                if releases_box {
                     if (storage_element
                         || call_name == "reml_std_collections_list_fold"
                         || super::super::adt_method::returns_payload(call_name))
@@ -3339,7 +3348,7 @@ pub(in crate::codegen) fn finish_indirect_result(
     if typed_result.is_some_and(|ty| {
         matches!(expected_ret_ty.as_str(), "float" | "double")
             || matches!(expected_ret_ty.as_str(), "i8" | "i16" | "i32")
-                && FixedIntegerType::from_type_token(ty).is_some()
+                && requires_numeric_unboxing(&expected_ret_ty, Some(ty))
     }) {
         let mut unboxed = coerce_numeric_scalar(
             EmittedValue {

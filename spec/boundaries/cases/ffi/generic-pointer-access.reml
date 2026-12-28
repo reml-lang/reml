@@ -1,0 +1,62 @@
+// 総称関数で C の領域に書いて読み戻した値が、具体的な型の値と一致する。
+use std.interop.c.pointer as C
+struct Pair { a: u8, b: u32 }
+struct Large { a: i64, b: i64, c: i64, d: i64, e: i64 }
+extern "C" {
+  @link_name("calloc") fn cells_i8(count: u64, size: u64) -> CMutPtr<i8>;
+  @link_name("calloc") fn cells_u8(count: u64, size: u64) -> CMutPtr<u8>;
+  @link_name("calloc") fn cells_i32(count: u64, size: u64) -> CMutPtr<i32>;
+  @link_name("calloc") fn cells_i64(count: u64, size: u64) -> CMutPtr<i64>;
+  @link_name("calloc") fn cells_u64(count: u64, size: u64) -> CMutPtr<u64>;
+  @link_name("calloc") fn cells_f32(count: u64, size: u64) -> CMutPtr<f32>;
+  @link_name("calloc") fn cells_f64(count: u64, size: u64) -> CMutPtr<f64>;
+  @link_name("calloc") fn cells_bool(count: u64, size: u64) -> CMutPtr<bool>;
+  @link_name("calloc") fn cells_pair(count: u64, size: u64) -> CMutPtr<Pair>;
+  @link_name("calloc") fn cells_large(count: u64, size: u64) -> CMutPtr<Large>;
+  @link_name("calloc") fn cells_opt(count: u64, size: u64) -> CMutPtr<Option<CMutPtr<i64>>>;
+}
+unsafe fn read<T: CValue>(address: CMutPtr<T>) -> T = unsafe C.load_unchecked(address)
+unsafe fn write<T: CValue>(address: CMutPtr<T>, value: T) -> () = unsafe C.store_unchecked(address, value)
+unsafe fn copy<U: CValue>(from: CMutPtr<U>, to: CMutPtr<U>) -> MemorySize = unsafe { write(to, read(from)); type(MemoryLayout<U>).size }
+fn main() -> int = unsafe {
+  let a = cells_i8(1, 64)
+  let a2 = cells_i8(1, 64)
+  write(a, -5)
+  if copy(a, a2) != type(MemoryLayout<i8>).size || read(a2) != -5 { return 1 }
+  let b = cells_u8(1, 64)
+  write(b, 200)
+  if read(b) != 200 { return 2 }
+  let c = cells_i32(1, 64)
+  write(c, -70000)
+  if read(c) != -70000 { return 3 }
+  let d = cells_i64(1, 64)
+  write(d, -5000000000)
+  if read(d) != -5000000000 { return 4 }
+  let e = cells_u64(1, 64)
+  write(e, 18446744073709551615)
+  if read(e) != 18446744073709551615 { return 5 }
+  let f = cells_f32(1, 64)
+  write(f, 1.5)
+  if read(f) != 1.5 { return 6 }
+  let g = cells_f64(1, 64)
+  write(g, -2.25)
+  if read(g) != -2.25 { return 7 }
+  let h = cells_bool(1, 64)
+  write(h, true)
+  if !read(h) { return 8 }
+  let i = cells_pair(1, 64)
+  let i2 = cells_pair(1, 64)
+  write(i, Pair { a: 7, b: 90000 })
+  if copy(i, i2) != type(MemoryLayout<Pair>).size { return 9 }
+  let pair = read(i2)
+  if pair.a != 7 || pair.b != 90000 { return 10 }
+  let j = cells_large(1, 64)
+  write(j, Large { a: 1, b: 2, c: 3, d: 4, e: 5 })
+  let large = read(j)
+  if large.a + large.b + large.c + large.d + large.e != 15 { return 11 }
+  let k = cells_opt(1, 64)
+  if !C.is_null(read(k)) { return 12 }
+  write(k, Some(d))
+  match read(k) { | Some(inner) -> if read(inner) != -5000000000 { return 13 } else { () } | .None -> return 14 }
+  0
+}

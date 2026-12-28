@@ -1,12 +1,12 @@
 //! Evaluates tuple and collection projections, extracts and unboxes payloads, and applies the index ABI.
-use super::super::{fixed_array, inline_aggregate};
+use super::super::{fixed_array, inline_aggregate, requires_numeric_unboxing};
 use super::super::{
     coerce_numeric_scalar, direct_local_name, emit_managed_value_retain,
     emit_raw_string_owner_call, emit_value_expr, intrinsic_unbox_for_type, is_array_type_token,
     is_list_type_token, map_type_token_to_llvm, projection_owns_type,
     register_foreign_owner_decls, register_index_access_decl, register_tuple_get_decl,
     register_unbox_decl, release_borrowed_call_temporary, release_inline_arc, EmittedValue,
-    FixedIntegerType, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, INTRINSIC_ARRAY_GET,
+    LlvmBuilder, LlvmInstr, MirExpr, MirExprId, INTRINSIC_ARRAY_GET,
     INTRINSIC_FOREIGN_OWNER_PAYLOAD, INTRINSIC_INDEX_ACCESS, INTRINSIC_TUPLE_GET,
     INTRINSIC_VALUE_I64,
 };
@@ -170,15 +170,15 @@ fn finish_tuple(ty: &str, value: EmittedValue, ssa: &mut LlvmBuilder) -> Emitted
         };
     }
     let expected_ty = map_type_token_to_llvm(ty, ssa).unwrap_or_else(|| ssa.pointer_type());
-    let integer = FixedIntegerType::from_type_token(ty);
-    let carrier = if integer.is_some() {
-        "i64"
-    } else if expected_ty == "float" {
+    let numeric = requires_numeric_unboxing(&expected_ty, Some(ty));
+    let carrier = if expected_ty == "float" {
         "double"
+    } else if numeric {
+        "i64"
     } else {
         expected_ty.as_str()
     };
-    if let Some(unbox) = intrinsic_unbox_for_type(carrier, ssa) {
+    if let Some(unbox) = intrinsic_unbox_for_type(carrier, Some(ty), ssa) {
         register_unbox_decl(ssa, unbox, carrier);
         let unboxed = ssa.new_tmp("tuple_unbox");
         instrs.push(LlvmInstr::Comment("tuple_access unbox".into()));

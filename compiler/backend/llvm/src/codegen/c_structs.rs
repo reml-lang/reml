@@ -392,7 +392,7 @@ pub(super) fn read_value(
                     coerce_numeric_scalar(value, "i64", !integer.signed, ssa, "C 構造体の戻り値");
                 if !integer.signed {
                     let tag = format!("u{}", integer.bits);
-                    value = box_unsigned_integer(value, Some(&tag), ssa);
+                    value = box_typed_scalar(value, Some(&tag), ssa);
                 }
             }
             let value = ensure_record_field_pointer(value, ssa);
@@ -502,6 +502,18 @@ pub(crate) enum PointerOperation {
     StoreField,
 }
 
+/// C ポインタの先を、型引数の型のまま読み書きする操作か。
+pub(super) fn accesses_type_parameter(callee: &MirExpr) -> bool {
+    const ACCESSES: [StdApiId; 2] = [
+        StdApiId::from_canonical_path("std.interop.c.pointer.load_unchecked"),
+        StdApiId::from_canonical_path("std.interop.c.pointer.store_unchecked"),
+    ];
+    callee.std_api_id.is_some_and(|id| ACCESSES.contains(&id))
+        && instantiated_function_type(&callee.ty)
+            .and_then(|(params, _)| CObjectPointer::from_type_token(params.first()?))
+            .is_some_and(|pointer| pointer.target.starts_with('\''))
+}
+
 pub(super) fn emit_pointer_operation(
     operation: PointerOperation,
     args: &[MirExprId],
@@ -603,6 +615,12 @@ pub(super) fn emit_pointer_operation(
     } else {
         pointer_pointee(target, ssa)
     };
+    if ty.is_none() && target.starts_with('\'') {
+        // 型ごとに複製した関数だけを呼ぶ。複製できない呼び出しは、呼び出し側でビルドを止める。
+        ssa.register_decl("declare void @llvm.trap()".into());
+        instrs.push(LlvmInstr::Raw("call void @llvm.trap()".into()));
+        return Some(EmittedValue { instrs, ..unit() });
+    }
     let Some((ty, layout)) = ty.and_then(|ty| {
         let layout = ssa.type_mapping.c_struct_field_layout(&ty)?;
         Some((ty, layout))
@@ -842,7 +860,7 @@ pub(super) fn call_by_value(
             AggregateValue::Scalar(scalar) => {
                 let ty = scalar_llvm_type(*scalar);
                 let value =
-                    coerce_emitted_value_to_llvm_type(value, &ty, ssa, "C 境界のスカラー引数");
+                    coerce_emitted_value_to_llvm_type(value, &ty, None, ssa, "C 境界のスカラー引数");
                 let pointer = ssa.new_tmp("c_value_argument");
                 instrs.extend(value.instrs);
                 instrs.extend([

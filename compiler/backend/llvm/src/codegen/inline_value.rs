@@ -1,12 +1,13 @@
 //! Lowers inline composite values by borrowing JSON nodes and existing SSA values.
 use super::{
-    build_inline_lambda_function, emit_array_element_expr, emit_literal_value_from_json,
-    emit_memory_layout_query, emit_raw_string_owner_call, emit_string_concat,
-    ensure_array_element_pointer, ensure_i64_value, ensure_string_value, extract_inline_ident_name,
-    inline_creates_arc_value, inline_lambda_symbol, map_type_token_to_llvm,
-    normalize_llvm_type_name, register_closure_new_decl, register_tuple_get_decl,
-    release_inline_arc, resolve_inline_identifier_operand, sanitize_llvm_ident, EmittedValue,
-    LlvmBuilder, LlvmInstr, INTRINSIC_CLOSURE_NEW, INTRINSIC_TUPLE_GET,
+    box_typed_scalar, build_inline_lambda_function, emit_array_element_expr,
+    emit_literal_value_from_json, emit_memory_layout_query, emit_raw_string_owner_call,
+    emit_string_concat, ensure_array_element_pointer, ensure_i64_value, ensure_string_value,
+    extract_inline_ident_name, inline_creates_arc_value, inline_lambda_symbol,
+    map_type_token_to_llvm, normalize_boxed_number, normalize_llvm_type_name,
+    register_closure_new_decl, register_tuple_get_decl, release_inline_arc,
+    resolve_inline_identifier_operand, sanitize_llvm_ident, EmittedValue, LlvmBuilder, LlvmInstr,
+    INTRINSIC_CLOSURE_NEW, INTRINSIC_TUPLE_GET,
 };
 
 pub(super) fn literal(node: &serde_json::Value, ssa: &mut LlvmBuilder) -> Option<EmittedValue> {
@@ -67,14 +68,19 @@ pub(super) fn identifier(node: &serde_json::Value, ssa: &mut LlvmBuilder) -> Opt
             if resolved_ty == ssa.string_type() {
                 instrs.extend(emit_raw_string_owner_call(&operand, true, ssa));
             }
-            return Some(ensure_array_element_pointer(
-                EmittedValue {
-                    ty: resolved_ty,
-                    operand,
-                    instrs,
-                },
-                ssa,
-            ));
+            let source_ty = ssa.named_source_type(name);
+            let value = EmittedValue {
+                ty: resolved_ty,
+                operand,
+                instrs,
+            };
+            let value = if value.ty == ssa.pointer_type() {
+                value
+            } else {
+                let value = normalize_boxed_number(value, source_ty.as_deref(), ssa);
+                box_typed_scalar(value, source_ty.as_deref(), ssa)
+            };
+            return Some(ensure_array_element_pointer(value, ssa));
         }
         if name == "None" {
             return Some(EmittedValue {

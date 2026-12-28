@@ -1,0 +1,12 @@
+module cells
+pub struct Cell { a: i64, b: i64 }
+extern "C" { @link_name("calloc") fn allocate_cell(count: u64, size: u64) -> CMutPtr<Cell>; }
+pub fn cell() -> CMutPtr<Cell> = unsafe allocate_cell(1, 64)
+pub fn value(a: i64, b: i64) -> Cell = Cell { a: a, b: b }
+pub fn sum(value: Cell) -> i64 = value.a + value.b
+pub unsafe fn write<T: CValue>(address: CMutPtr<T>, value: T) -> () = unsafe std.interop.c.pointer.store_unchecked(address, value)
+pub unsafe fn swap<T: CValue>(address: CMutPtr<T>, value: T) -> T = unsafe {
+  let before = std.interop.c.pointer.load_unchecked(address)
+  write(address, value)
+  before
+}

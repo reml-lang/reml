@@ -1605,8 +1605,15 @@ fn intrinsic_value_for_type<'a>(ty: &str, ssa: &'a LlvmBuilder) -> &'a str {
     INTRINSIC_VALUE_PTR
 }
 
-/// Returns the unboxing intrinsic for the type.
-fn intrinsic_unbox_for_type(ty: &str, ssa: &LlvmBuilder) -> Option<&'static str> {
+/// Returns the intrinsic that unboxes a value without a width conversion.
+///
+/// `char` and the 32-bit integers share the LLVM type `i32`, but only `char` has a box of its own.
+/// Integers are boxed as `i64`, so the caller must check `requires_numeric_unboxing` first.
+fn intrinsic_unbox_for_type(
+    ty: &str,
+    source_ty: Option<&str>,
+    ssa: &LlvmBuilder,
+) -> Option<&'static str> {
     if ty == "i64" {
         return Some(INTRINSIC_UNBOX_I64);
     }
@@ -1616,7 +1623,7 @@ fn intrinsic_unbox_for_type(ty: &str, ssa: &LlvmBuilder) -> Option<&'static str>
     if ty == "double" {
         return Some(INTRINSIC_UNBOX_FLOAT);
     }
-    if ty == "i32" {
+    if ty == "i32" && source_ty.is_some_and(is_char_type_token) {
         return Some(INTRINSIC_UNBOX_CHAR);
     }
     if ty == ssa.string_type() {
@@ -2544,6 +2551,8 @@ pub struct MirFunction {
     pub(crate) return_type_token: Option<String>,
     /// Pre-erasure return type of a monomorphizable function.
     pub(crate) specializable_result: Option<String>,
+    /// C ポインタの先を型引数の型で読み書きするか、型引数の大きさを調べる場合だけ複製する。
+    pub(crate) specialize_for_memory_only: bool,
     /// Return type.
     pub ret: Option<RemlType>,
     /// Kind of function generated from an active pattern declaration.
@@ -2579,6 +2588,7 @@ impl MirFunction {
             factory_layouts: HashMap::new(),
             return_type_token: None,
             specializable_result: None,
+            specialize_for_memory_only: false,
             ret: None,
             active_pattern_kind: None,
             calling_conv: calling_conv.into(),
@@ -2826,6 +2836,8 @@ struct LlvmBuilder {
     unchecked_increments: HashSet<MirExprId>,
     /// Mapping from parameter names to types.
     param_types: HashMap<String, String>,
+    /// Mapping from parameter names to their Reml type tokens.
+    param_source_types: HashMap<String, String>,
     /// String literal pool.
     string_pool: Rc<RefCell<StringLiteralPool>>,
     /// Collection of module declarations.
@@ -2853,6 +2865,8 @@ struct LlvmBuilder {
     function_layout_requirements: Rc<HashMap<String, Vec<reml_mir::MirGenericLayoutParam>>>,
     /// Function return types.
     function_return_types: Rc<HashMap<String, String>>,
+    /// Function return types before LLVM type mapping.
+    function_return_source_types: Rc<HashMap<String, String>>,
     logging_witnesses: Rc<LoggingWitnesses>,
     generic_instances: Rc<RefCell<generic_instances::GenericInstances>>,
     callable_layout_types: Rc<HashMap<MirExprId, Vec<String>>>,
@@ -2924,6 +2938,8 @@ struct LlvmSharedContext {
     function_layout_requirements: Rc<HashMap<String, Vec<reml_mir::MirGenericLayoutParam>>>,
     /// Function return types.
     function_return_types: Rc<HashMap<String, String>>,
+    /// Function return types before LLVM type mapping.
+    function_return_source_types: Rc<HashMap<String, String>>,
     logging_witnesses: Rc<LoggingWitnesses>,
     generic_instances: Rc<RefCell<generic_instances::GenericInstances>>,
     /// Shared sink for lowering recovery diagnostics.
@@ -2964,6 +2980,7 @@ impl LlvmSharedContext {
             factory_layouts: self.factory_layouts.clone(),
             invocation_layout_parameters: Vec::new(),
             param_types: HashMap::new(),
+            param_source_types: HashMap::new(),
             string_pool: self.string_pool.clone(),
             module_decls: self.module_decls.clone(),
             record_layouts: self.record_layouts.clone(),
@@ -2978,6 +2995,7 @@ impl LlvmSharedContext {
             suspending_functions: self.suspending_functions.clone(),
             function_layout_requirements: self.function_layout_requirements.clone(),
             function_return_types: self.function_return_types.clone(),
+            function_return_source_types: self.function_return_source_types.clone(),
             logging_witnesses: self.logging_witnesses.clone(),
             generic_instances: self.generic_instances.clone(),
             source_function_name: current_function_name.clone(),
@@ -3262,6 +3280,13 @@ impl LlvmBuilder {
         self.function_return_types.get(name)
     }
 
+    /// Returns the Reml return type of a function.
+    fn function_return_source_type(&self, name: &str) -> Option<&str> {
+        self.function_return_source_types
+            .get(name)
+            .map(String::as_str)
+    }
+
     /// Queues the generated result of an inline lambda.
     fn push_inline_lambda_function(&mut self, function: LlvmFunction) {
         self.inline_lambda_functions.borrow_mut().push(function);
@@ -3292,6 +3317,7 @@ impl LlvmBuilder {
             suspending_functions: self.suspending_functions.clone(),
             function_layout_requirements: self.function_layout_requirements.clone(),
             function_return_types: self.function_return_types.clone(),
+            function_return_source_types: self.function_return_source_types.clone(),
             logging_witnesses: self.logging_witnesses.clone(),
             generic_instances: self.generic_instances.clone(),
             lowering_diagnostics: self.lowering_diagnostics.clone(),
@@ -3587,6 +3613,27 @@ impl LlvmBuilder {
         self.param_types.insert(name, ty);
     }
 
+    /// Records the Reml types of the parameters of the function being lowered.
+    fn register_param_source_types(&mut self, function: &str, params: &[(String, String)]) {
+        let tokens = self
+            .function_param_type_tokens(function)
+            .cloned()
+            .unwrap_or_default();
+        self.param_source_types
+            .extend(params.iter().map(|(name, _)| name.clone()).zip(tokens));
+    }
+
+    /// Returns the Reml type of a named local, parameter, or module binding.
+    fn named_source_type(&self, name: &str) -> Option<String> {
+        if let Some(binding) = self.resolve_local(name) {
+            return binding.source_ty;
+        }
+        self.param_source_types.get(name).cloned().or_else(|| {
+            self.resolve_module_binding(name)
+                .map(|binding| binding.ty.clone())
+        })
+    }
+
     /// Looks up a record layout.
     fn record_layout_for(&self, ty: &str) -> Option<&Vec<String>> {
         self.record_layouts.get(ty)
@@ -3839,6 +3886,8 @@ pub struct CodegenContext {
     suspending_functions: Rc<HashSet<String>>,
     function_layout_requirements: Rc<HashMap<String, Vec<reml_mir::MirGenericLayoutParam>>>,
     function_return_types: Rc<HashMap<String, String>>,
+    /// Function return types before LLVM type mapping.
+    function_return_source_types: Rc<HashMap<String, String>>,
     logging_witnesses: Rc<LoggingWitnesses>,
     generic_instances: Rc<RefCell<generic_instances::GenericInstances>>,
     lowering_diagnostics: Rc<RefCell<Vec<LoweringDiagnostic>>>,
@@ -3954,6 +4003,7 @@ impl CodegenContext {
             suspending_functions: self.suspending_functions.clone(),
             function_layout_requirements: self.function_layout_requirements.clone(),
             function_return_types: self.function_return_types.clone(),
+            function_return_source_types: self.function_return_source_types.clone(),
             logging_witnesses: self.logging_witnesses.clone(),
             generic_instances: self.generic_instances.clone(),
             lowering_diagnostics: self.lowering_diagnostics.clone(),
@@ -4020,6 +4070,7 @@ impl CodegenContext {
             suspending_functions: Rc::default(),
             function_layout_requirements,
             function_return_types,
+            function_return_source_types: Rc::default(),
             logging_witnesses: Rc::new(HashMap::new()),
             generic_instances: Default::default(),
             lowering_diagnostics: Rc::new(RefCell::new(Vec::new())),
@@ -4850,6 +4901,14 @@ impl CodegenContext {
             }
         }
         self.function_return_types = Rc::new(return_types);
+        self.function_return_source_types = Rc::new(
+            functions
+                .iter()
+                .filter_map(|function| {
+                    Some((function.name.clone(), function.return_type_token.clone()?))
+                })
+                .collect(),
+        );
     }
 
     /// Generates cache functions and globals for module bindings.
@@ -5618,7 +5677,8 @@ fn build_lambda_function(
                 );
                 instrs.extend(value.instrs);
                 (binding_ty.clone(), value.operand)
-            } else if let Some(unbox) = intrinsic_unbox_for_type(&binding_ty, &ssa) {
+            } else if let Some(unbox) = intrinsic_unbox_for_type(&binding_ty, Some(&param.ty), &ssa)
+            {
                 register_unbox_decl(&mut ssa, unbox, &binding_ty);
                 let unboxed = ssa.new_tmp("arg_unbox");
                 instrs.push(LlvmInstr::Comment(format!(
@@ -5867,7 +5927,13 @@ fn bind_handler_payload_params(
             payload_value = match expected_ty.as_str() {
                 "i64" => ensure_i64_value(payload_value, ssa, "handler payload"),
                 "i1" => ensure_bool_value(payload_value, ssa, "handler payload"),
-                "i32" => ensure_char_value(payload_value, ssa, "handler payload"),
+                "i32" => coerce_emitted_value_to_llvm_type(
+                    payload_value,
+                    "i32",
+                    source_ty.as_deref(),
+                    ssa,
+                    "handler payload",
+                ),
                 "double" => ensure_f64_value(payload_value, ssa, "handler payload"),
                 _ if expected_ty == ssa.string_type() => {
                     ensure_string_value(payload_value, ssa, "handler payload")
@@ -5929,7 +5995,13 @@ fn bind_handler_payload_params(
             elem_value = match expected_ty.as_str() {
                 "i64" => ensure_i64_value(elem_value, ssa, "handler payload tuple"),
                 "i1" => ensure_bool_value(elem_value, ssa, "handler payload tuple"),
-                "i32" => ensure_char_value(elem_value, ssa, "handler payload tuple"),
+                "i32" => coerce_emitted_value_to_llvm_type(
+                    elem_value,
+                    "i32",
+                    source_ty.as_deref(),
+                    ssa,
+                    "handler payload tuple",
+                ),
                 "double" => ensure_f64_value(elem_value, ssa, "handler payload tuple"),
                 _ if expected_ty == ssa.string_type() => {
                     ensure_string_value(elem_value, ssa, "handler payload tuple")
@@ -6279,7 +6351,7 @@ fn collect_handle_capture_values(
                 ptr: String::new(),
                 value_operand: Some(format!("%{}", llvm_parameter_name(&name))),
                 ty: ty.clone(),
-                source_ty: None,
+                source_ty: ssa.param_source_types.get(&name).cloned(),
                 is_parse_parser: false,
             })
         });
@@ -6331,11 +6403,11 @@ fn emit_handler_env_tuple(captures: &[HandlerCaptureValue], ssa: &mut LlvmBuilde
             instrs: vec![LlvmInstr::Comment("handler env: empty".into())],
         };
     }
-    let values: Vec<EmittedValue> = captures
+    let values = captures
         .iter()
-        .map(|capture| capture.value.clone())
+        .map(|capture| (capture.value.clone(), capture.info.source_ty.as_deref()))
         .collect();
-    let mut env = emit_tuple_value_from_args(values, ssa);
+    let mut env = emit_boxed_sequence_from_args(values, INTRINSIC_TUPLE_FROM, ssa);
     for capture in captures.iter().filter(|capture| capture.wrapped) {
         env.instrs
             .push(release_inline_arc(capture.value.operand.clone(), ssa));
@@ -6579,7 +6651,13 @@ fn bind_handler_env_captures(
         } else if capture.ty == ssa.string_type() {
             ensure_string_value(value, ssa, "handler env")
         } else if capture.ty == "i32" {
-            ensure_char_value(value, ssa, "handler env")
+            coerce_emitted_value_to_llvm_type(
+                value,
+                "i32",
+                capture.source_ty.as_deref(),
+                ssa,
+                "handler env",
+            )
         } else if capture.ty == "double" {
             ensure_f64_value(value, ssa, "handler env")
         } else if let Some(aggregate) =
@@ -6691,7 +6769,8 @@ fn bind_lambda_env_captures(
         } else if capture.ty == ssa.string_type() {
             ensure_string_value(value, ssa, "lambda env")
         } else if capture.ty == "i32" {
-            ensure_char_value(value, ssa, "lambda env")
+            // `capture.ty` is a Reml type, so this is the integer and not `char`.
+            coerce_numeric_scalar(value, "i32", false, ssa, "lambda env")
         } else if capture.ty == "double" {
             ensure_f64_value(value, ssa, "lambda env")
         } else {
@@ -6714,7 +6793,7 @@ fn bind_lambda_env_captures(
                 ptr: local_ptr,
                 value_operand: None,
                 ty: value.ty,
-                source_ty: owns_sync_guard.then(|| capture.ty.clone()),
+                source_ty: (owns_sync_guard || capture.ty == "i32").then(|| capture.ty.clone()),
                 is_parse_parser: false,
             },
         );
@@ -6992,7 +7071,11 @@ fn build_function_wrapper(mir: &MirFunction, shared: &LlvmSharedContext) -> Llvm
             .get(index)
             .and_then(|token| map_type_token_to_llvm(token, &ssa))
             .unwrap_or_else(|| ssa.type_mapping.layout_of(param_ty).description);
-        let arg_token = mir.param_type_tokens.get(index).map(String::as_str);
+        let arg_token = mir
+            .param_type_tokens
+            .get(index)
+            .map(String::as_str)
+            .or_else(|| (*param_ty == RemlType::Char).then_some("char"));
         let arg_operand = if let Some(aggregate) =
             arg_token.and_then(|token| inline_aggregate::from_type_token(token, &ssa.type_mapping))
         {
@@ -7067,7 +7150,7 @@ fn build_function_wrapper(mir: &MirFunction, shared: &LlvmSharedContext) -> Llvm
             );
             instrs.extend(coerced.instrs);
             coerced.operand
-        } else if let Some(unbox) = intrinsic_unbox_for_type(&arg_ty, &ssa) {
+        } else if let Some(unbox) = intrinsic_unbox_for_type(&arg_ty, arg_token, &ssa) {
             register_unbox_decl(&mut ssa, unbox, &arg_ty);
             let unboxed = ssa.new_tmp("arg_unbox");
             instrs.push(LlvmInstr::Comment(format!("wrapper arg{index} unbox")));
@@ -7133,7 +7216,14 @@ fn build_function_wrapper(mir: &MirFunction, shared: &LlvmSharedContext) -> Llvm
     let source_ty = mir
         .body
         .and_then(|id| mir.exprs.iter().find(|expr| expr.id == id))
-        .map(|expr| expr.ty.as_str());
+        .map(|expr| expr.ty.as_str())
+        .or(mir.return_type_token.as_deref())
+        .or(match mir.ret {
+            Some(RemlType::Char) => Some("char"),
+            Some(RemlType::I32) => Some("i32"),
+            Some(RemlType::U32) => Some("u32"),
+            _ => None,
+        });
     let boxed = ensure_typed_call_arg_pointer(
         EmittedValue {
             ty: ret_ty,
@@ -8785,6 +8875,7 @@ fn collect_llvm_ir_uses(
         suspending_functions: Rc::default(),
         function_layout_requirements: Rc::new(HashMap::new()),
         function_return_types: Rc::new(HashMap::new()),
+        function_return_source_types: Rc::default(),
         logging_witnesses: Rc::new(HashMap::new()),
         generic_instances: Default::default(),
         lowering_diagnostics: Rc::new(RefCell::new(Vec::new())),
@@ -8927,6 +9018,7 @@ fn lower_match_to_blocks(
     let mut blocks = Vec::new();
     let mut llvm_blocks = Vec::new();
     let mut ssa = LlvmBuilder::new(shared, function_name);
+    ssa.register_param_source_types(function_name, param_bindings);
     for (name, ty) in param_bindings {
         ssa.register_param(name.clone(), ty.clone());
     }
@@ -9427,7 +9519,8 @@ fn lower_single_match_to_llvm_blocks(
             None => {
                 let mut value = emit_value_expr(arm.body, expr_map, ssa);
                 if force_result_ptr {
-                    value = ensure_call_arg_pointer(value, ssa);
+                    let source_ty = expr_map.get(&arm.body).map(|expr| expr.ty.as_str());
+                    value = box_unless_pointer(value, source_ty, ssa);
                 }
                 let mut instrs = vec![LlvmInstr::Comment(format!("exec body#{}", arm.body))];
                 instrs.append(&mut value.instrs);
@@ -9739,6 +9832,7 @@ fn lower_entry_expr_to_blocks(
         .function_param_type_tokens(function_name)
         .cloned()
         .unwrap_or_default();
+    ssa.register_param_source_types(function_name, param_bindings);
     let mut owner_param_inits = Vec::new();
     for (index, (name, ty)) in param_bindings.iter().enumerate() {
         ssa.register_param(name.clone(), ty.clone());
@@ -9990,7 +10084,7 @@ fn lower_entry_expr_to_blocks(
         .and_then(|expr| map_type_token_to_llvm(&expr.ty, &ssa))
         .filter(|ty| ty == "double");
     let value = if let Some(expected) = expected_return_type.as_deref() {
-        coerce_emitted_value_to_llvm_type(value, expected, &mut ssa, "function return")
+        coerce_emitted_value_to_llvm_type(value, expected, None, &mut ssa, "function return")
     } else {
         value
     };
@@ -10094,7 +10188,7 @@ fn lower_entry_expr_to_blocks_via_operand(
         }
     }
     let coerced = if let Some(expected) = expected_return_type.as_deref() {
-        coerce_emitted_value_to_llvm_type(value, expected, ssa, "function return")
+        coerce_emitted_value_to_llvm_type(value, expected, None, ssa, "function return")
     } else {
         value
     };
@@ -10465,9 +10559,14 @@ fn lower_call_with_propagate_to_blocks(
                 .unwrap_or_else(|| "null".into());
 
             let mut instrs = Vec::new();
-            let (init_i64, init_instrs) = iter_fold_init_to_i64(&init_ty, &init_operand, ssa);
+            let init_source = args
+                .get(1)
+                .and_then(|id| expr_map.get(id))
+                .map(|expr| expr.ty.as_str());
+            let (init_i64, init_instrs) =
+                iter_fold_init_to_i64(&init_ty, init_source, &init_operand, ssa);
             instrs.extend(init_instrs);
-            let acc_tag = iter_fold_acc_tag_from_type(&init_ty, ssa);
+            let acc_tag = iter_fold_acc_tag_from_type(&init_ty, init_source, ssa);
             register_iter_fold_decl(ssa);
             let result_i64 = ssa.new_tmp("iter_fold");
             instrs.push(LlvmInstr::Call {
@@ -10717,9 +10816,14 @@ fn lower_call_with_propagate_to_operand_blocks(
                 .unwrap_or_else(|| "null".into());
 
             let mut instrs = Vec::new();
-            let (init_i64, init_instrs) = iter_fold_init_to_i64(&init_ty, &init_operand, ssa);
+            let init_source = args
+                .get(1)
+                .and_then(|id| expr_map.get(id))
+                .map(|expr| expr.ty.as_str());
+            let (init_i64, init_instrs) =
+                iter_fold_init_to_i64(&init_ty, init_source, &init_operand, ssa);
             instrs.extend(init_instrs);
-            let acc_tag = iter_fold_acc_tag_from_type(&init_ty, ssa);
+            let acc_tag = iter_fold_acc_tag_from_type(&init_ty, init_source, ssa);
             register_iter_fold_decl(ssa);
             let result_i64 = ssa.new_tmp("iter_fold");
             instrs.push(LlvmInstr::Call {
@@ -11790,7 +11894,8 @@ fn lower_if_else_branch_value_with_defers(
     ssa: &mut LlvmBuilder,
 ) -> (BasicBlock, LlvmBlock, (String, String)) {
     let value = emit_value_expr(expr_id, expr_map, ssa);
-    let value = coerce_control_flow_value(value, result_type, ssa, "if/else branch");
+    let source_ty = expr_map.get(&expr_id).map(|expr| expr.ty.as_str());
+    let value = coerce_control_flow_value(value, result_type, source_ty, ssa, "if/else branch");
     let mut instrs = Vec::new();
     instrs.push(LlvmInstr::Comment(format!("exec expr#{expr_id}")));
     instrs.extend(value.instrs);
@@ -11906,6 +12011,7 @@ fn lower_operand_expr_to_phi_blocks(
                 instrs: Vec::new(),
             },
             result_type,
+            expr_map.get(&expr_id).map(|expr| expr.ty.as_str()),
             ssa,
             "if/else merge",
         );
@@ -12181,7 +12287,8 @@ fn lower_if_else_branch_value(
     ssa: &mut LlvmBuilder,
 ) -> (BasicBlock, LlvmBlock, (String, String)) {
     let value = emit_value_expr(expr_id, expr_map, ssa);
-    let value = coerce_control_flow_value(value, result_type, ssa, "if/else branch");
+    let source_ty = expr_map.get(&expr_id).map(|expr| expr.ty.as_str());
+    let value = coerce_control_flow_value(value, result_type, source_ty, ssa, "if/else branch");
     let mut instrs = Vec::new();
     instrs.push(LlvmInstr::Comment(format!("exec expr#{expr_id}")));
     instrs.extend(value.instrs);
@@ -13414,6 +13521,7 @@ fn lower_match_to_operand_blocks(
                                 instrs: Vec::new(),
                             },
                             &match_result_type,
+                            expr_map.get(&arm.body).map(|expr| expr.ty.as_str()),
                             ssa,
                             "match arm result",
                         );
@@ -14380,8 +14488,13 @@ fn lower_scalar_tuple_bindings(
                 operand,
                 instrs: Vec::new(),
             };
-            let emitted =
-                coerce_emitted_value_to_llvm_type(emitted, &expected, ssa, "tuple element");
+            let emitted = coerce_emitted_value_to_llvm_type(
+                emitted,
+                &expected,
+                Some(&reml_ty),
+                ssa,
+                "tuple element",
+            );
             block.instrs.extend(emitted.instrs);
             bindings.push((pattern, emitted.operand, expected, reml_ty));
         }
@@ -15013,7 +15126,7 @@ fn resolve_special_field_access_builtin(
 }
 
 /// Returns the tag for the initial fold value.
-fn iter_fold_acc_tag_from_type(ty: &str, ssa: &LlvmBuilder) -> u32 {
+fn iter_fold_acc_tag_from_type(ty: &str, source_ty: Option<&str>, ssa: &LlvmBuilder) -> u32 {
     if ty == ssa.bool_type() {
         REML_TAG_BOOL
     } else if ty == "i64" {
@@ -15022,8 +15135,10 @@ fn iter_fold_acc_tag_from_type(ty: &str, ssa: &LlvmBuilder) -> u32 {
         REML_TAG_FLOAT
     } else if ty == ssa.string_type() {
         REML_TAG_STRING
-    } else if ty == "i32" {
+    } else if ty == "i32" && source_ty.is_some_and(is_char_type_token) {
         REML_TAG_CHAR
+    } else if llvm_integer_bit_width(ty).is_some() {
+        REML_TAG_INT
     } else {
         0
     }
@@ -15032,6 +15147,7 @@ fn iter_fold_acc_tag_from_type(ty: &str, ssa: &LlvmBuilder) -> u32 {
 /// Converts the initial fold value to i64.
 fn iter_fold_init_to_i64(
     init_ty: &str,
+    source_ty: Option<&str>,
     init_operand: &str,
     ssa: &mut LlvmBuilder,
 ) -> (String, Vec<LlvmInstr>) {
@@ -15053,6 +15169,18 @@ fn iter_fold_init_to_i64(
             result.clone(),
             vec![LlvmInstr::Raw(format!(
                 "{result} = bitcast double {init_operand} to i64"
+            ))],
+        );
+    }
+    if llvm_integer_bit_width(init_ty).is_some() {
+        let unsigned = source_ty
+            .is_some_and(|ty| is_char_type_token(ty) || is_unsigned_integer_type_token(ty));
+        let extend = if unsigned { "zext" } else { "sext" };
+        let result = ssa.new_tmp("fold_init_extend");
+        return (
+            result.clone(),
+            vec![LlvmInstr::Raw(format!(
+                "{result} = {extend} {init_ty} {init_operand} to i64"
             ))],
         );
     }
@@ -15085,12 +15213,12 @@ fn iter_fold_result_from_i64(
     if ret_ty == "i64" {
         return (result_i64.to_string(), Vec::new());
     }
-    if ret_ty == ssa.bool_type() {
+    if llvm_integer_bit_width(ret_ty).is_some() {
         let result = ssa.new_tmp("fold_ret_trunc");
         return (
             result.clone(),
             vec![LlvmInstr::Raw(format!(
-                "{result} = trunc i64 {result_i64} to i1"
+                "{result} = trunc i64 {result_i64} to {ret_ty}"
             ))],
         );
     }
@@ -16782,10 +16910,9 @@ fn emit_parse_ternary_parser_call(
     ssa.register_decl(decl);
     let first_value = emit_value_expr(args[0], expr_map, ssa);
     let second_value = emit_value_expr(args[1], expr_map, ssa);
-    let third_value = emit_value_expr(args[2], expr_map, ssa);
+    let third_value = emit_boxed_value_expr(args[2], expr_map, ssa);
     let (first_ptr, mut instrs) = emit_parse_parser_arg(first_value, ssa, context);
     let (second_ptr, second_instrs) = emit_parse_parser_arg(second_value, ssa, context);
-    let third_value = ensure_array_element_pointer(third_value, ssa);
     let third_ptr = third_value.operand;
     let third_instrs = third_value.instrs;
     instrs.extend(second_instrs);
@@ -16836,7 +16963,7 @@ fn emit_parse_binary_parser_string_value_call(
     let (detail, more) =
         emit_parse_string_ptr_arg(emit_value_expr(args[2], expr_map, ssa), ssa, context);
     instrs.extend(more);
-    let value = ensure_array_element_pointer(emit_value_expr(args[3], expr_map, ssa), ssa);
+    let value = emit_boxed_value_expr(args[3], expr_map, ssa);
     instrs.extend(value.instrs);
     let value = value.operand;
     let result = ssa.new_tmp("parse_recover_value");
@@ -16882,7 +17009,7 @@ fn emit_parse_binary_parser_value_call(
     let (until, more) =
         emit_parse_parser_arg(emit_value_expr(args[1], expr_map, ssa), ssa, context);
     instrs.extend(more);
-    let value = ensure_call_arg_pointer(emit_value_expr(args[2], expr_map, ssa), ssa);
+    let value = emit_boxed_value_expr(args[2], expr_map, ssa);
     instrs.extend(value.instrs);
     let result = ssa.new_tmp("parse_recover_value");
     instrs.push(LlvmInstr::Call {
@@ -16930,7 +17057,7 @@ fn emit_parse_ternary_parser_value_call(
         instrs.extend(more);
         parser_args.push(parser);
     }
-    let value = ensure_call_arg_pointer(emit_value_expr(args[3], expr_map, ssa), ssa);
+    let value = emit_boxed_value_expr(args[3], expr_map, ssa);
     instrs.extend(value.instrs);
     let result = ssa.new_tmp("parse_recover_value");
     instrs.push(LlvmInstr::Call {
@@ -18297,7 +18424,7 @@ fn emit_box_owned_call(
     let value = emit_value_expr(arg_id, expr_map, ssa);
 
     if call_name == "Box.of" {
-        let payload = ensure_call_arg_pointer(value, ssa);
+        let payload = box_unless_pointer(value, source_ty.as_deref(), ssa);
         let mut instrs = payload.instrs;
         let retain_copied_owner =
             prepare_binding_ownership(arg_id, source_ty.as_deref(), expr_map, ssa, &mut instrs);
@@ -18378,7 +18505,17 @@ fn emit_box_owned_call(
         value.instrs.push(release_inline_arc(payload, ssa));
         return Some(value);
     }
-    let unbox = intrinsic_unbox_for_type(&expected_ty, ssa)?;
+    if requires_numeric_unboxing(&expected_ty, Some(result_source_ty)) {
+        let boxed = EmittedValue {
+            ty: ssa.pointer_type(),
+            operand: payload.clone(),
+            instrs,
+        };
+        let mut value = coerce_numeric_scalar(boxed, &expected_ty, false, ssa, "Box.unbox");
+        value.instrs.push(release_inline_arc(payload, ssa));
+        return Some(value);
+    }
+    let unbox = intrinsic_unbox_for_type(&expected_ty, Some(result_source_ty), ssa)?;
     let result = ssa.new_tmp("box_unboxed");
     if expected_ty == ssa.string_type() {
         register_unbox_decl(ssa, INTRINSIC_TAKE_UNBOX_STRING, &expected_ty);
@@ -19843,6 +19980,7 @@ fn emit_generic_layout_bundle_for_type_tokens(
             });
         };
         layout_queries::check_argument(call_name, &requirement.type_variable, &concrete, ssa);
+        ssa.check_pointer_access_instance(call_name, &concrete);
         concrete_tokens.push(Some(concrete));
     }
 
@@ -20336,15 +20474,34 @@ fn extract_generic_args_from(ty: &str, name: &str) -> Option<Vec<String>> {
     None
 }
 
+/// The type that a propagated payload has outside its box.
+struct PropagatePayloadType {
+    llvm_ty: String,
+    /// Tells `char` from the integers that share its LLVM type.
+    source_ty: Option<String>,
+}
+
+impl PropagatePayloadType {
+    fn pointer(ssa: &LlvmBuilder) -> Self {
+        Self {
+            llvm_ty: ssa.pointer_type(),
+            source_ty: None,
+        }
+    }
+}
+
 /// Infers the LLVM type name of the propagated payload.
-fn infer_propagate_payload_llvm_type(ty_hint: &str, ssa: &LlvmBuilder) -> Option<String> {
+fn infer_propagate_payload_llvm_type(
+    ty_hint: &str,
+    ssa: &LlvmBuilder,
+) -> Option<PropagatePayloadType> {
     let trimmed = ty_hint.trim();
     if trimmed.starts_with("Result<Record<")
         || trimmed.starts_with("Option<Record<")
         || trimmed.starts_with("Result<Url")
         || trimmed.starts_with("Option<Url")
     {
-        return Some(ssa.pointer_type());
+        return Some(PropagatePayloadType::pointer(ssa));
     }
     let result_args = extract_generic_args_from(ty_hint, "Result");
     if let Some(args) = result_args {
@@ -20354,10 +20511,13 @@ fn infer_propagate_payload_llvm_type(ty_hint: &str, ssa: &LlvmBuilder) -> Option
                 || first.trim() == "Url"
             {
                 // 保持するのは Result 直下の値。Option や ParseResult の中身は展開しない。
-                return Some(ssa.pointer_type());
+                return Some(PropagatePayloadType::pointer(ssa));
             }
             if let Some(mapped) = map_boxed_payload_type_to_llvm(first, ssa) {
-                return Some(mapped);
+                return Some(PropagatePayloadType {
+                    llvm_ty: mapped,
+                    source_ty: Some(first.trim().to_owned()),
+                });
             }
         }
         return None;
@@ -20366,10 +20526,13 @@ fn infer_propagate_payload_llvm_type(ty_hint: &str, ssa: &LlvmBuilder) -> Option
     if let Some(args) = option_args {
         if let Some(first) = args.first() {
             if first.trim().starts_with("Record<") || first.trim() == "Url" {
-                return Some(ssa.pointer_type());
+                return Some(PropagatePayloadType::pointer(ssa));
             }
             if let Some(mapped) = map_boxed_payload_type_to_llvm(first, ssa) {
-                return Some(mapped);
+                return Some(PropagatePayloadType {
+                    llvm_ty: mapped,
+                    source_ty: Some(first.trim().to_owned()),
+                });
             }
         }
     }
@@ -20379,11 +20542,13 @@ fn infer_propagate_payload_llvm_type(ty_hint: &str, ssa: &LlvmBuilder) -> Option
 /// Converts the propagated payload to the specified type.
 fn convert_propagate_payload(
     payload_ptr: String,
-    payload_ty: Option<String>,
+    payload_ty: Option<PropagatePayloadType>,
     ssa: &mut LlvmBuilder,
     instrs: &mut Vec<LlvmInstr>,
 ) -> (String, String) {
-    if let Some(target_ty) = payload_ty {
+    if let Some(payload_ty) = payload_ty {
+        let target_ty = payload_ty.llvm_ty;
+        let source_ty = payload_ty.source_ty.as_deref();
         if let Some(aggregate) = inline_aggregate::from_llvm_type(&target_ty, &ssa.type_mapping) {
             let boxed = EmittedValue {
                 ty: ssa.pointer_type(),
@@ -20395,9 +20560,20 @@ fn convert_propagate_payload(
             instrs.push(release_inline_arc(payload_ptr, ssa));
             return (value.operand, value.ty);
         }
+        if requires_numeric_unboxing(&target_ty, source_ty) {
+            let boxed = EmittedValue {
+                ty: ssa.pointer_type(),
+                operand: payload_ptr.clone(),
+                instrs: Vec::new(),
+            };
+            let value = coerce_numeric_scalar(boxed, &target_ty, false, ssa, "propagate");
+            instrs.extend(value.instrs);
+            instrs.push(release_inline_arc(payload_ptr, ssa));
+            return (value.operand, value.ty);
+        }
         if target_ty != ssa.pointer_type() {
             let result = ssa.new_tmp("propagate_value");
-            if let Some(unbox) = intrinsic_unbox_for_type(&target_ty, ssa) {
+            if let Some(unbox) = intrinsic_unbox_for_type(&target_ty, source_ty, ssa) {
                 register_unbox_decl(ssa, unbox, &target_ty);
                 instrs.push(LlvmInstr::Call {
                     result: Some(result.clone()),
@@ -21828,9 +22004,7 @@ fn unbox_pattern_payload(
     if expected_ty == ssa.pointer_type() {
         return (boxed, instrs);
     }
-    // Char and the 32-bit integers share a representation but not a box.
-    let boxed_integer = expected_ty == "i32" && !reml_ty.is_some_and(is_char_type_token);
-    if let Some(unbox) = intrinsic_unbox_for_type(expected_ty, ssa).filter(|_| !boxed_integer) {
+    if let Some(unbox) = intrinsic_unbox_for_type(expected_ty, reml_ty, ssa) {
         register_unbox_decl(ssa, unbox, expected_ty);
         let unboxed = ssa.new_tmp(prefix);
         instrs.push(LlvmInstr::Call {
@@ -21846,7 +22020,8 @@ fn unbox_pattern_payload(
         operand: boxed,
         instrs,
     };
-    let value = coerce_emitted_value_to_llvm_type(value, expected_ty, ssa, "pattern element");
+    let value =
+        coerce_emitted_value_to_llvm_type(value, expected_ty, reml_ty, ssa, "pattern element");
     (value.operand, value.instrs)
 }
 
@@ -26337,7 +26512,12 @@ fn emit_boxed_sequence_from_args(
             {
                 aggregate.box_value(value, ssa)
             } else {
-                let value = box_unsigned_integer(value, source_ty, ssa);
+                let value = if was_scalar {
+                    let value = normalize_boxed_number(value, source_ty, ssa);
+                    box_typed_scalar(value, source_ty, ssa)
+                } else {
+                    value
+                };
                 ensure_tuple_element_pointer(value, ssa)
             };
             if was_scalar && value.operand != "null" {
@@ -26418,6 +26598,14 @@ fn emit_record_literal_value_from_fields(
                 .instrs
                 .extend(emit_raw_string_owner_call(&value.operand, true, ssa));
         }
+        let source_ty =
+            extract_inline_ident_name(&field.value).and_then(|name| ssa.named_source_type(name));
+        let value = if was_scalar {
+            let value = normalize_boxed_number(value, source_ty.as_deref(), ssa);
+            box_typed_scalar(value, source_ty.as_deref(), ssa)
+        } else {
+            value
+        };
         let value = ensure_record_field_pointer(value, ssa);
         if was_scalar || inline_creates_arc_value(&field.value, ssa) {
             temporary_fields.push(value.operand.clone());
@@ -26494,17 +26682,14 @@ fn emit_typed_record(
             value = wrap_parse_element(value, ssa);
             temporary_fields.push(value.operand.clone());
         }
-        if let Some(integer) = source_ty.and_then(FixedIntegerType::from_type_token) {
-            value =
-                coerce_numeric_scalar(value, "i64", !integer.signed, ssa, "record integer boxing");
-        }
+        value = normalize_boxed_number(value, source_ty, ssa);
         let was_scalar = value.ty != ssa.pointer_type();
         let value = if let Some(aggregate) =
             inline_aggregate::of_value(&value, source_ty, &ssa.type_mapping)
         {
             aggregate.box_value(value, ssa)
         } else {
-            let value = box_unsigned_integer(value, source_ty, ssa);
+            let value = box_typed_scalar(value, source_ty, ssa);
             ensure_record_field_pointer(value, ssa)
         };
         if was_scalar && value.operand != "null" {
@@ -27840,8 +28025,6 @@ fn ensure_array_element_pointer(value: EmittedValue, ssa: &mut LlvmBuilder) -> E
         (ssa.box_i64_intrinsic(), "i64".to_string())
     } else if value.ty == "double" {
         (INTRINSIC_BOX_FLOAT, "double".to_string())
-    } else if value.ty == "i32" {
-        (INTRINSIC_BOX_CHAR, "i32".to_string())
     } else if value.ty == ssa.bool_type() {
         (INTRINSIC_BOX_BOOL, ssa.bool_type())
     } else if value.ty == string_ty {
@@ -27913,8 +28096,6 @@ fn ensure_record_field_pointer(value: EmittedValue, ssa: &mut LlvmBuilder) -> Em
         (ssa.box_i64_intrinsic(), "i64".to_string())
     } else if value.ty == "double" {
         (INTRINSIC_BOX_FLOAT, "double".to_string())
-    } else if value.ty == "i32" {
-        (INTRINSIC_BOX_CHAR, "i32".to_string())
     } else if value.ty == ssa.bool_type() {
         (INTRINSIC_BOX_BOOL, ssa.bool_type())
     } else if value.ty == string_ty {
@@ -27958,6 +28139,8 @@ fn ensure_record_field_pointer(value: EmittedValue, ssa: &mut LlvmBuilder) -> Em
 }
 
 /// Converts fixed-width integers and floating-point values to the runtime box representation.
+///
+/// A `char` keeps its LLVM type `i32`, and `box_typed_scalar` boxes it.
 fn normalize_boxed_number(
     value: EmittedValue,
     source_ty: Option<&str>,
@@ -27966,6 +28149,15 @@ fn normalize_boxed_number(
     if let Some(integer) = source_ty.and_then(|token| boxed_integer_type(token, &ssa.type_mapping))
     {
         coerce_numeric_scalar(value, "i64", !integer.signed, ssa, "integer boxing")
+    } else if value.ty == "i32"
+        && !source_ty.is_some_and(is_char_type_token)
+        && source_ty
+            .and_then(|token| map_type_token_to_llvm(token, ssa))
+            .as_deref()
+            == Some("i32")
+    {
+        // Target-sized integers such as `MemorySize` on a 32-bit target.
+        coerce_numeric_scalar(value, "i64", true, ssa, "integer boxing")
     } else if value.ty == "float" {
         coerce_numeric_scalar(value, "double", false, ssa, "float boxing")
     } else {
@@ -27973,12 +28165,59 @@ fn normalize_boxed_number(
     }
 }
 
-/// Boxes an unsigned integer while preserving its signedness information.
-fn box_unsigned_integer(
+/// Boxes a `char` that has the LLVM type `i32`.
+fn box_char_value(value: EmittedValue, ssa: &mut LlvmBuilder) -> EmittedValue {
+    register_box_decl(ssa, INTRINSIC_BOX_CHAR, "i32");
+    let result = ssa.new_tmp("box");
+    let pointer = ssa.pointer_type();
+    let mut instrs = value.instrs;
+    instrs.push(LlvmInstr::Call {
+        result: Some(result.clone()),
+        ret_ty: pointer.clone(),
+        callee: INTRINSIC_BOX_CHAR.into(),
+        args: vec![("i32".into(), value.operand)],
+    });
+    EmittedValue {
+        ty: pointer,
+        operand: result,
+        instrs,
+    }
+}
+
+/// Evaluates an expression and boxes the result according to its Reml type.
+fn emit_boxed_value_expr(
+    id: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> EmittedValue {
+    let value = emit_value_expr(id, expr_map, ssa);
+    let source_ty = expr_map.get(&id).map(|expr| expr.ty.as_str());
+    box_unless_pointer(value, source_ty, ssa)
+}
+
+/// Boxes a value according to its Reml type and leaves an already boxed value as it is.
+fn box_unless_pointer(
+    value: EmittedValue,
+    source_ty: Option<&str>,
+    ssa: &mut LlvmBuilder,
+) -> EmittedValue {
+    if value.ty == ssa.pointer_type() {
+        return value;
+    }
+    ensure_typed_call_arg_pointer(value, source_ty, ssa)
+}
+
+/// Boxes a scalar whose LLVM type alone does not select the box: `char` and unsigned integers.
+///
+/// The untyped boxing functions reject `i32`, because `char` and `i32` share it.
+fn box_typed_scalar(
     mut value: EmittedValue,
     source_ty: Option<&str>,
     ssa: &mut LlvmBuilder,
 ) -> EmittedValue {
+    if value.ty == "i32" && source_ty.is_some_and(is_char_type_token) {
+        return box_char_value(value, ssa);
+    }
     if value.ty != "i64"
         || !source_ty
             .and_then(|token| boxed_integer_type(token, &ssa.type_mapping))
@@ -28014,17 +28253,14 @@ fn ensure_typed_call_arg_pointer(
         return aggregate.box_value(value, ssa);
     }
     let value = normalize_boxed_number(value, source_ty, ssa);
-    let value = box_unsigned_integer(value, source_ty, ssa);
+    let value = box_typed_scalar(value, source_ty, ssa);
     ensure_call_arg_pointer(value, ssa)
 }
 
+/// Returns whether the box holds a wider number than the LLVM type.
 fn requires_numeric_unboxing(llvm_ty: &str, source_ty: Option<&str>) -> bool {
     matches!(llvm_ty, "i8" | "i16" | "float")
-        || llvm_ty == "i32"
-            && source_ty.is_some_and(|token| {
-                FixedIntegerType::from_type_token(token).is_some()
-                    || CIntegerType::from_mir_token(token.trim()).is_some()
-            })
+        || llvm_ty == "i32" && !source_ty.is_some_and(is_char_type_token)
 }
 
 /// Normalizes a call argument to its pointer representation.
@@ -28107,8 +28343,6 @@ fn ensure_call_arg_pointer(value: EmittedValue, ssa: &mut LlvmBuilder) -> Emitte
         (INTRINSIC_BOX_STRING, string_ty.clone())
     } else if value.ty == "double" {
         (INTRINSIC_BOX_FLOAT, "double".to_string())
-    } else if value.ty == "i32" {
-        (INTRINSIC_BOX_CHAR, "i32".to_string())
     } else {
         ssa.record_recovery_error(
             "backend.lowering.unsupported_call_argument",
@@ -28170,33 +28404,11 @@ fn emit_native_option_some(mut payload: EmittedValue, ssa: &mut LlvmBuilder) -> 
 fn coerce_control_flow_value(
     value: EmittedValue,
     expected_ty: &str,
+    source_ty: Option<&str>,
     ssa: &mut LlvmBuilder,
     context: &str,
 ) -> EmittedValue {
-    if value.ty == expected_ty {
-        return value;
-    }
-    if value.ty == ssa.pointer_type() {
-        if let Some(aggregate) = inline_aggregate::from_llvm_type(expected_ty, &ssa.type_mapping) {
-            return aggregate.unbox_value(value, ssa);
-        }
-    }
-    if expected_ty == ssa.pointer_type() {
-        return ensure_call_arg_pointer(value, ssa);
-    }
-    if expected_ty == ssa.bool_type() {
-        return ensure_bool_value(value, ssa, context);
-    }
-    if llvm_integer_bit_width(expected_ty).is_some() || matches!(expected_ty, "float" | "double") {
-        return coerce_numeric_scalar(value, expected_ty, false, ssa, context);
-    }
-    if expected_ty == ssa.string_type() {
-        return ensure_string_value(value, ssa, context);
-    }
-    if expected_ty == "i32" {
-        return ensure_char_value(value, ssa, context);
-    }
-    value
+    coerce_emitted_value_to_llvm_type(value, expected_ty, source_ty, ssa, context)
 }
 
 fn ensure_i64_value(value: EmittedValue, ssa: &mut LlvmBuilder, context: &str) -> EmittedValue {
@@ -28407,9 +28619,14 @@ fn ensure_f64_value(value: EmittedValue, ssa: &mut LlvmBuilder, context: &str) -
     }
 }
 
+/// Converts a value to the LLVM type that its destination stores.
+///
+/// `source_ty` is the Reml type of the value. It selects the box when the value crosses the
+/// pointer representation, because `char` and `i32` have the same LLVM type.
 fn coerce_emitted_value_to_llvm_type(
     value: EmittedValue,
     expected_ty: &str,
+    source_ty: Option<&str>,
     ssa: &mut LlvmBuilder,
     context: &str,
 ) -> EmittedValue {
@@ -28424,14 +28641,16 @@ fn coerce_emitted_value_to_llvm_type(
     if expected_ty == ssa.bool_type() {
         return ensure_bool_value(value, ssa, context);
     }
-    if llvm_integer_bit_width(expected_ty).is_some() || matches!(expected_ty, "float" | "double") {
-        coerce_numeric_scalar(value, expected_ty, false, ssa, context)
-    } else if expected_ty == "i32" {
+    if expected_ty == "i32" && source_ty.is_some_and(is_char_type_token) {
         ensure_char_value(value, ssa, context)
+    } else if llvm_integer_bit_width(expected_ty).is_some()
+        || matches!(expected_ty, "float" | "double")
+    {
+        coerce_numeric_scalar(value, expected_ty, false, ssa, context)
     } else if expected_ty == ssa.string_type() {
         ensure_string_value(value, ssa, context)
     } else if expected_ty == ssa.pointer_type() {
-        ensure_call_arg_pointer(value, ssa)
+        ensure_typed_call_arg_pointer(value, source_ty, ssa)
     } else {
         value
     }
@@ -29194,7 +29413,7 @@ fn emit_pattern_cond(
                 };
                 let mut lhs = target_operand.to_string();
                 if (lit == "true" || lit == "false") && target_ty != ssa.bool_type() {
-                    if let Some(unbox) = intrinsic_unbox_for_type(&ssa.bool_type(), ssa) {
+                    if let Some(unbox) = intrinsic_unbox_for_type(&ssa.bool_type(), None, ssa) {
                         register_unbox_decl(ssa, unbox, &ssa.bool_type());
                         let unboxed = ssa.new_tmp("pat_unbox_bool");
                         instrs.push(LlvmInstr::Comment("pattern bool unbox".into()));
@@ -29643,11 +29862,13 @@ fn emit_active_pattern_cond(
         ty: target_ty.into(),
         operand: target_operand.into(),
     };
-    let input = if param_ty == "i32" && param_token.as_deref().is_some_and(is_char_type_token) {
-        ensure_char_value(input, ssa, "active pattern input")
-    } else {
-        coerce_emitted_value_to_llvm_type(input, &param_ty, ssa, "active pattern input")
-    };
+    let input = coerce_emitted_value_to_llvm_type(
+        input,
+        &param_ty,
+        param_token.as_deref(),
+        ssa,
+        "active pattern input",
+    );
     let mut instrs = input.instrs;
     let result = ssa.new_tmp("active_result");
     let ptr_ty = ssa.pointer_type();

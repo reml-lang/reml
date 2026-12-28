@@ -236,6 +236,8 @@ fn main() -> int = read_score(40) + read_score(true)
 
 組み込み制約 `K: CollectionKey` は、集合要素や連想配列のキーとして、型全体に安定した値比較が定義されていることを保証します。利用者は `where K: CollectionKey` で要求を伝えられます。関数や実装の前提条件はパッケージにも保存し、利用側で証明します。利用者による制約の宣言・実装は拒否し、実行時の辞書は生成しません。 [受理するキー型と比較](../../libraries/std/collections/reference.md#6-順序保証)
 
+組み込み制約 `T: CValue` は、C ポインタの先に置いて直接読み書きできる値を表します。数値、`bool`、C 互換構造体、C ポインタとその `Option` が満たします。型引数を持つ要求とパッケージでの扱いは `CollectionKey` と同じで、宣言・実装は `type.c_value.sealed` で拒否します。 [C ポインタの先の値](../boundaries/native-interop.md#c-ポインタの先の値cvalue)
+
 **要求を受け渡す手順。** 関数のSchemeは、型と構造化したobligationを同時に一般化します。
 
 利用時には、同じ量化変数の代入を両方へ適用します。

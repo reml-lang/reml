@@ -384,7 +384,11 @@ fn pointer_signature(path: &str) -> Option<Signature> {
             .iter()
             .map(|name| TypeParameter {
                 name: (*name).into(),
-                constraints: vec![],
+                constraints: if matches!(operation, "load_unchecked" | "store_unchecked") {
+                    vec!["CValue".into()]
+                } else {
+                    vec![]
+                },
             })
             .collect(),
         ownership: OwnershipContract {

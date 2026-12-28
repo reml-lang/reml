@@ -1,0 +1,47 @@
+// 総称関数、クロージャ、トレイトを通した `i32`、`u32`、`char` が元の値のまま戻る。
+trait Same { fn same(self) -> Self }
+impl Same for i32 { fn same(self) -> i32 = self }
+impl Same for u32 { fn same(self) -> u32 = self }
+impl Same for char { fn same(self) -> char = self }
+
+fn kept<T>(value: T) -> T = value
+fn through<T: Same>(value: T) -> T = value.same()
+fn called<T>(f: (T) -> T, value: T) -> T = f(value)
+fn chosen<T>(first: bool, a: T, b: T) -> T = if first then a else b
+fn unwrapped<T>(value: Option<T>, other: T) -> T = match value with
+  | Some(found) -> found
+  | .None -> other
+
+fn signed(value: i32) -> () {
+  let zero: i32 = 0
+  let captured = () => value
+  let step: (i32) -> i32 = x => x
+  println("i32 {kept(value)} {through(value)} {called(step, value)} {called(kept, value)}")
+  println("i32 {captured()} {chosen(true, value, zero)} {chosen(false, zero, value)} {unwrapped(Some(value), zero)}")
+}
+
+fn unsigned(value: u32) -> () {
+  let zero: u32 = 0
+  let captured = () => value
+  println("u32 {kept(value)} {through(value)} {called(kept, value)} {captured()} {unwrapped(Some(value), zero)}")
+}
+
+fn letter(value: char) -> () {
+  let captured = () => value
+  let step: (char) -> char = x => x
+  println("char {kept(value)} {through(value)} {called(step, value)} {called(kept, value)}")
+  println("char {captured()} {chosen(true, value, 'z')} {chosen(false, 'z', value)} {unwrapped(Some(value), 'z')}")
+}
+
+fn main() -> int {
+  signed(-5)
+  signed(2000000)
+  signed(-2147483648)
+  signed(2147483647)
+  unsigned(2000000)
+  unsigned(4294967295)
+  letter('a')
+  letter('λ')
+  letter('😀')
+  0
+}

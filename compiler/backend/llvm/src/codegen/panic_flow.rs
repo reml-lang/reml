@@ -607,7 +607,13 @@ pub(super) fn loop_jump(
             emit_returned_parameter_retain(&operand.operand, &operand.ty, source_ty, &mut exit)
         });
     }
-    let operand = coerce_emitted_value_to_llvm_type(operand, &result.llvm_ty, &mut exit, "break");
+    let operand = coerce_emitted_value_to_llvm_type(
+        operand,
+        &result.llvm_ty,
+        source_ty,
+        &mut exit,
+        "break",
+    );
     let cleanup = format!("{evaluated}.cleanup");
     let commit = format!("{evaluated}.commit");
     blocks.push(branch(evaluated, operand.instrs, cleanup.clone()));
@@ -868,7 +874,7 @@ pub(super) fn raise(
     let (mut instrs, data, length, owner) = if let Some(id) = argument {
         let message = emit_value_expr(id, expr_map, ssa);
         let string_ty = ssa.string_type();
-        let message = coerce_emitted_value_to_llvm_type(message, &string_ty, ssa, "panic");
+        let message = coerce_emitted_value_to_llvm_type(message, &string_ty, None, ssa, "panic");
         let data = ssa.new_tmp("panic_data");
         let length = ssa.new_tmp("panic_length");
         let mut instrs = message.instrs;

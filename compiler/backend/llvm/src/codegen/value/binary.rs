@@ -1,12 +1,12 @@
 //! Evaluates binary operands in order, applies the type-specific ABI, and delegates short-circuit control.
 use super::super::{
-    coerce_numeric_scalar, emit_bool_expr, emit_string_concat, emit_string_literal_ptr,
-    emit_tuple_value_from_args, emit_value_expr, ensure_i64_value, ensure_string_value,
+    coerce_numeric_scalar, emit_bool_expr, emit_boxed_sequence_from_args, emit_string_concat,
+    emit_string_literal_ptr, emit_value_expr, ensure_i64_value, ensure_string_value,
     ensure_typed_call_arg_pointer, is_float_type_token, map_type_token_to_llvm,
-    normalize_boxed_number, register_direct_call_decl, release_borrowed_call_temporary,
-    release_inline_arc, EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId,
-    INTRINSIC_INT_ADD_CHECKED, INTRINSIC_INT_DIV_CHECKED, INTRINSIC_INT_MUL_CHECKED,
-    INTRINSIC_INT_REM_CHECKED, INTRINSIC_INT_SUB_CHECKED,
+    register_direct_call_decl, release_borrowed_call_temporary, release_inline_arc, EmittedValue,
+    LlvmBuilder, LlvmInstr, MirExpr, MirExprId, INTRINSIC_INT_ADD_CHECKED,
+    INTRINSIC_INT_DIV_CHECKED, INTRINSIC_INT_MUL_CHECKED, INTRINSIC_INT_REM_CHECKED,
+    INTRINSIC_INT_SUB_CHECKED, INTRINSIC_TUPLE_FROM,
 };
 use reml_analysis_model::fixed_integer_semantics::{
     FixedIntegerOperator, FixedIntegerType, IntegerCountOperation,
@@ -176,11 +176,11 @@ fn emit_range(
         .map(|bound| {
             let value = emit_value_expr(*bound, expr_map, ssa);
             let source_ty = expr_map.get(bound).map(|expr| expr.ty.as_str());
-            normalize_boxed_number(value, source_ty, ssa)
+            (value, source_ty)
         })
         .collect();
     // 整数の端点は共通の i64 ボックスに収め、射影後は元の符号と幅で扱う。
-    let mut range = emit_tuple_value_from_args(bounds, ssa);
+    let mut range = emit_boxed_sequence_from_args(bounds, INTRINSIC_TUPLE_FROM, ssa);
     range.instrs.insert(
         0,
         LlvmInstr::Comment("range value -> owned [start,end] aggregate".into()),

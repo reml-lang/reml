@@ -43,11 +43,15 @@ fn decode_options_use_structural_layout_and_borrow_at_native_boundaries() {
 fn result_option_payload_unwraps_once_and_keeps_its_nullable_pointer() {
     let (_codegen, builder) = test_builder();
     assert_eq!(
-        infer_propagate_payload_llvm_type("Result<Option<Str>, IoError>", &builder).as_deref(),
+        infer_propagate_payload_llvm_type("Result<Option<Str>, IoError>", &builder)
+            .map(|payload| payload.llvm_ty)
+            .as_deref(),
         Some("ptr")
     );
     assert_eq!(
-        infer_propagate_payload_llvm_type("Result<Str, IoError>", &builder).as_deref(),
+        infer_propagate_payload_llvm_type("Result<Str, IoError>", &builder)
+            .map(|payload| payload.llvm_ty)
+            .as_deref(),
         Some("{ptr, i64}")
     );
 }
@@ -65,7 +69,10 @@ fn result_propagation_transfers_payload_ownership_and_consumes_the_outer_owner()
     let mut instrs = Vec::new();
     let (value, ty) = super::super::convert_propagate_payload(
         "%owned_payload".into(),
-        Some("i64".into()),
+        Some(super::super::PropagatePayloadType {
+            llvm_ty: "i64".into(),
+            source_ty: Some("i64".into()),
+        }),
         &mut builder,
         &mut instrs,
     );

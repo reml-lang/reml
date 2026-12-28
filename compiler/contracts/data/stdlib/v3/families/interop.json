@@ -4194,7 +4194,9 @@
           "typeParameters": [
             {
               "name": "T",
-              "constraints": []
+              "constraints": [
+                "CValue"
+              ]
             }
           ],
           "parameters": [
@@ -4410,7 +4412,9 @@
           "typeParameters": [
             {
               "name": "T",
-              "constraints": []
+              "constraints": [
+                "CValue"
+              ]
             }
           ],
           "parameters": [

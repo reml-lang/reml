@@ -1,8 +1,8 @@
 //! Selects error routes and evaluates MIR and inline values. A shared helper prepares generic pointers once.
 use super::super::{
-    emit_array_element_expr, emit_consumed_diagnostic_builder, emit_managed_value_retain,
-    emit_pointer_direct_call, emit_value_expr, infer_expr_source_type, prepare_binding_ownership,
-    BuiltinCallKind, EmittedValue, LlvmBuilder, MirExpr, MirExprId,
+    box_unless_pointer, emit_array_element_expr, emit_consumed_diagnostic_builder,
+    emit_managed_value_retain, emit_pointer_direct_call, emit_value_expr, infer_expr_source_type,
+    prepare_binding_ownership, BuiltinCallKind, EmittedValue, LlvmBuilder, MirExpr, MirExprId,
 };
 use std::collections::HashMap;
 
@@ -135,7 +135,8 @@ pub(in crate::codegen) fn emit_mir(
                     ));
                 }
             }
-            value
+            let source = infer_expr_source_type(arg, expr_map, ssa);
+            box_unless_pointer(value, source.as_deref(), ssa)
         })
         .collect();
     Some(emit_pointer_direct_call(symbol, prefix, values, ssa))

@@ -719,8 +719,8 @@
       "path": "tests/conformance/documents/spec/1-1-syntax/native_asm_macos.reml",
       "source_path": "spec/boundaries/native-interop.md",
       "source_status": "current_source_matched",
-      "source_block_start": 359,
-      "source_block_end": 364,
+      "source_block_start": 379,
+      "source_block_end": 384,
       "content_sha256": "e87f4d9bef74a93f2e056aa0c58d71ae0fc4fd90cd179fc7ebfad8c4dd41e657",
       "test_owners": [],
       "validation_level": "parse"
@@ -743,8 +743,8 @@
       "path": "tests/conformance/documents/spec/1-1-syntax/native_llvm_ir_macos.reml",
       "source_path": "spec/boundaries/native-interop.md",
       "source_status": "current_source_matched",
-      "source_block_start": 370,
-      "source_block_end": 378,
+      "source_block_start": 390,
+      "source_block_end": 398,
       "content_sha256": "88c05629504ea2a773a4c8c7e5c96e05cdd7b24ae66106001f1a4d27962ac192",
       "test_owners": [],
       "validation_level": "parse"
@@ -1331,8 +1331,8 @@
       "path": "tests/conformance/documents/spec/1-2-types-Inference/associated_values.reml",
       "source_path": "spec/values/traits.md",
       "source_status": "current_source_matched",
-      "source_block_start": 446,
-      "source_block_end": 470,
+      "source_block_start": 448,
+      "source_block_end": 472,
       "content_sha256": "08916f557e45ed5c058c834f1fe53deaf70d3f95b802fd0caeb86b330835c487",
       "test_owners": [],
       "validation_level": "parse"
@@ -2321,8 +2321,8 @@
       "path": "tests/conformance/documents/spec/1-3-effects-safety/sec_f_1.reml",
       "source_path": "spec/boundaries/native-interop.md",
       "source_status": "current_source_matched",
-      "source_block_start": 576,
-      "source_block_end": 583,
+      "source_block_start": 596,
+      "source_block_end": 603,
       "content_sha256": "8befc7029fa1e3769df3b4ba9446c2a331f08452d07bed4648a0ed930300fa2f",
       "test_owners": [],
       "validation_level": "parse"

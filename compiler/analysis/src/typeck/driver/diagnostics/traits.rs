@@ -479,6 +479,14 @@ impl TypecheckViolation {
                 "一意所有の値は消費する操作で取り出します。型引数の値を共有する関数には where T: Shareable を指定します。",
             )];
         }
+        if trait_name == "CValue" {
+            violation.code = "type.c_pointer.pointee_unsupported";
+            violation.message =
+                format!("型 `{source_type}` は C ポインタの読み書きに使用できません（`CValue`）。");
+            violation.notes = vec![ViolationNote::plain(
+                "数値、bool、C 互換の構造体、C ポインタを使います。型引数の値を読み書きする関数には where T: CValue を指定します。",
+            )];
+        }
         violation
     }
 

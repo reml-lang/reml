@@ -42,6 +42,7 @@ fn layout_independent_factory(
             .param_type_tokens
             .iter()
             .any(|ty| ty.contains('\''))
+        || function.specialize_for_memory_only
         || !function.ffi_calls.is_empty()
         || function.generic_layout_params.iter().any(|layout| {
             layout.copy_witness_param.is_some() || layout.copy_witness_trait.is_some()
@@ -280,6 +281,8 @@ pub(super) struct GenericInstances {
     implementation_results: HashMap<String, String>,
     templates: HashMap<String, MirFunction>,
     ordering_templates: HashSet<String>,
+    /// C ポインタの先を型引数の型で読み書きする関数と、それを呼ぶ総称関数。
+    pointer_accesses: HashSet<String>,
     instances: HashMap<(String, Vec<String>), InstanceAbi>,
     names: HashSet<String>,
     internal_symbols: HashSet<String>,
@@ -293,6 +296,7 @@ impl GenericInstances {
     pub(super) fn register(&mut self, functions: &[MirFunction], native: bool) {
         self.layout_queries
             .extend(super::layout_queries::collect(functions));
+        self.collect_pointer_accesses(functions);
         self.return_type_tokens
             .extend(functions.iter().filter_map(|function| {
                 let token = function.return_type_token.as_ref()?;
@@ -307,16 +311,18 @@ impl GenericInstances {
                     .contains("impl__")
                     .then(|| (function.name.clone(), token.clone()))
             }));
-        self.templates.extend(
-            functions
-                .iter()
-                .filter(|function| {
-                    function.specializable_result.is_some()
-                        && function.ffi_calls.is_empty()
-                        && (native || needs_logging_witness(function))
-                })
-                .map(|function| (function.name.clone(), function.clone())),
-        );
+        let templates = functions
+            .iter()
+            .filter(|function| {
+                let ordinary = !function.specialize_for_memory_only
+                    && function.ffi_calls.is_empty()
+                    && (native || needs_logging_witness(function));
+                function.specializable_result.is_some()
+                    && (ordinary || native && self.uses_type_memory(&function.name))
+            })
+            .map(|function| (function.name.clone(), function.clone()))
+            .collect::<Vec<_>>();
+        self.templates.extend(templates);
         self.ordering_templates.extend(self.templates.iter().filter_map(|(name, function)| {
             let uses_compare = function.exprs.iter().any(|expr| {
                 matches!(&expr.kind, MirExprKind::Binary { operator, .. }
@@ -343,6 +349,36 @@ impl GenericInstances {
                 self.ordering_templates.extend(names);
             }
         }
+    }
+
+    fn collect_pointer_accesses(&mut self, functions: &[MirFunction]) {
+        loop {
+            let found = functions
+                .iter()
+                .filter(|function| {
+                    !function.generic_layout_params.is_empty()
+                        && !self.pointer_accesses.contains(&function.name)
+                        && function.exprs.iter().any(|expr| {
+                            let MirExprKind::Identifier { summary } = &expr.kind else {
+                                return false;
+                            };
+                            super::c_structs::accesses_type_parameter(expr)
+                                || extract_local_name_from_summary(summary)
+                                    .is_some_and(|callee| self.pointer_accesses.contains(&callee))
+                        })
+                })
+                .map(|function| function.name.clone())
+                .collect::<Vec<_>>();
+            if found.is_empty() {
+                return;
+            }
+            self.pointer_accesses.extend(found);
+        }
+    }
+
+    /// 型引数の型でメモリを読み書きするか、その大きさを調べる関数か。
+    fn uses_type_memory(&self, name: &str) -> bool {
+        self.pointer_accesses.contains(name) || self.layout_queries.contains_key(name)
     }
 
     pub(super) fn contains(&self, name: &str) -> bool {
@@ -414,15 +450,16 @@ impl GenericInstances {
                 })
             })
             .collect::<Option<BTreeMap<_, _>>>()?;
-        if !bindings.values().any(|ty| is_owned_instance_type(ty, ssa))
-            && !self.ordering_templates.contains(name)
-            && !needs_logging_witness(template)
-            && !has_operator_dictionary(template)
-            && !template.param_names.iter().any(|name| {
-                name.as_deref()
-                    .is_some_and(crate::integration::is_collector_dictionary_parameter)
-            })
-        {
+        let ordinary = !template.specialize_for_memory_only
+            && (bindings.values().any(|ty| is_owned_instance_type(ty, ssa))
+                || self.ordering_templates.contains(name)
+                || needs_logging_witness(template)
+                || has_operator_dictionary(template)
+                || template.param_names.iter().any(|name| {
+                    name.as_deref()
+                        .is_some_and(crate::integration::is_collector_dictionary_parameter)
+                }));
+        if !ordinary && !self.uses_type_memory(name) {
             return None;
         }
         let replace = |ty: &str| rewrite_type_identifiers(ty, |name| bindings.get(name).cloned());
@@ -443,6 +480,10 @@ impl GenericInstances {
             .iter()
             .any(|(ancestor, ancestor_size)| ancestor == name && *ancestor_size <= size)
         {
+            // 大きさを調べるだけの関数は、複製しなくても受け取ったレイアウトで動く。
+            if !ordinary && !self.pointer_accesses.contains(name) {
+                return None;
+            }
             ssa.record_recovery_error(
                 "backend.generic_layout.polymorphic_recursion",
                 "同じ具体型への再帰呼び出し",
@@ -768,6 +809,29 @@ impl LlvmBuilder {
             .layout_queries
             .get(function)
             .is_some_and(|variables| variables.contains(variable))
+    }
+
+    /// 型の決まった呼び出しなのに、読み書きする関数を複製できない場合はビルドを止める。
+    pub(super) fn check_pointer_access_instance(&self, call_name: &str, concrete: &str) {
+        let instances = self.generic_instances.borrow();
+        // 複製元の本体は呼ばれない。その関数を呼ぶ側で調べる。
+        let in_template = [&self.current_function_name, &self.source_function_name]
+            .iter()
+            .any(|name| instances.pointer_accesses.contains(name.as_str()));
+        if in_template
+            || concrete.contains('\'')
+            || !instances.pointer_accesses.contains(call_name)
+        {
+            return;
+        }
+        self.record_recovery_error(
+            "backend.c_pointer.generic_access_unsupported",
+            "型ごとに複製できる総称関数",
+            concrete,
+            &format!(
+                "`{call_name}` は C ポインタの先を型引数の型で読み書きしますが、型 `{concrete}` 用に複製できません。非同期の関数では、読み書きを普通の関数に分けてください"
+            ),
+        );
     }
 
     pub(super) fn generic_result_type(&self, name: &str) -> Option<String> {

@@ -255,12 +255,12 @@ pub(super) fn bind(
         expr.span,
         state.violations,
     );
-    if let Some(address) = typed_args.first() {
-        super::super::super::c_structs::validate_pointer_access(
-            std_api_id, address, expr.span, state.solver.substitution(), state.env,
-            state.context.in_unsafe_block, state.violations,
-        );
-    }
+    super::super::super::c_structs::validate_pointer_access(
+        std_api_id,
+        expr.span,
+        state.context.in_unsafe_block,
+        state.violations,
+    );
     validate_std_encode_json_number_constraint(
         std_api_id,
         typed_args,

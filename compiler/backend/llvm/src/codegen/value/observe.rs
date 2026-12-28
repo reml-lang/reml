@@ -1,9 +1,10 @@
 //! 構造化ログのwitnessを適用し、ABIへ渡す値を作る。
 
 use super::super::{
-    intrinsic_unbox_for_type, register_direct_call_decl, register_refcount_decls,
-    register_unbox_decl, release_inline_arc, sanitize_llvm_global, FixedIntegerType, LlvmBuilder,
-    LlvmInstr, RecordBoundaryConversion,
+    coerce_numeric_scalar, intrinsic_unbox_for_type, register_direct_call_decl,
+    register_refcount_decls, register_unbox_decl, release_inline_arc, requires_numeric_unboxing,
+    sanitize_llvm_global, EmittedValue, FixedIntegerType, LlvmBuilder, LlvmInstr,
+    RecordBoundaryConversion,
 };
 
 pub(super) const FIELD: &str = "reml_std_observability_log_field_v1";
@@ -27,7 +28,7 @@ pub(super) fn convert_argument(
         _ => return None,
     };
     if let Some(method) = ssa.logging_witnesses.get(&(operation, ty.into())).cloned() {
-        return emit_witness(operation, &method, value, instrs, ssa);
+        return emit_witness(operation, &method, ty, value, instrs, ssa);
     }
     let ptr = ssa.pointer_type();
     let mut args = vec![(ptr.clone(), value.to_owned())];
@@ -105,6 +106,7 @@ fn scalar_json_converter(ty: &str, wasm: bool) -> Option<&'static str> {
 fn emit_witness(
     operation: &str,
     method: &str,
+    ty: &str,
     value: &str,
     instrs: &mut Vec<LlvmInstr>,
     ssa: &mut LlvmBuilder,
@@ -115,8 +117,17 @@ fn emit_witness(
     };
     let parameter = parameter.clone();
     let mut input = value.to_owned();
-    if parameter != ptr {
-        let unbox = intrinsic_unbox_for_type(&parameter, ssa)?;
+    if requires_numeric_unboxing(&parameter, Some(ty)) {
+        let boxed = EmittedValue {
+            ty: ptr.clone(),
+            operand: value.into(),
+            instrs: Vec::new(),
+        };
+        let unboxed = coerce_numeric_scalar(boxed, &parameter, false, ssa, "log witness");
+        instrs.extend(unboxed.instrs);
+        input = unboxed.operand;
+    } else if parameter != ptr {
+        let unbox = intrinsic_unbox_for_type(&parameter, Some(ty), ssa)?;
         register_unbox_decl(ssa, unbox, &parameter);
         input = ssa.new_tmp("log_witness_input");
         instrs.push(LlvmInstr::Call {

@@ -108,6 +108,7 @@ pub(super) fn lower_condition(
             instrs: Vec::new(),
         },
         &bool_type,
+        None,
         ssa,
         "condition",
     );
@@ -592,7 +593,9 @@ pub(super) fn lower(
     }
 
     value = match abi {
-        ReturnAbi::Direct(ty) => coerce_emitted_value_to_llvm_type(value, &ty, ssa, "return"),
+        ReturnAbi::Direct(ty) => {
+            coerce_emitted_value_to_llvm_type(value, &ty, source_ty, ssa, "return")
+        }
         ReturnAbi::Boxed => {
             let string_owner = (value.ty == ssa.string_type()).then(|| value.operand.clone());
             let mut boxed = ensure_typed_call_arg_pointer(value, source_ty, ssa);

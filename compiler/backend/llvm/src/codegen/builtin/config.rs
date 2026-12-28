@@ -1,9 +1,9 @@
 //! Handles configuration type identity, argument evaluation, calls, and borrowed box cleanup.
 use super::super::{
-    emit_io_diagnostic_result_conversion, emit_native_callback_layout, emit_value_expr,
-    ensure_call_arg_pointer, register_direct_call_decl, register_refcount_decls,
-    release_inline_arc, result_ok_type_label, sanitize_llvm_ident, stable_runtime_type_id,
-    BuiltinCallKind, EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, INTRINSIC_DEC_REF,
+    box_unless_pointer, emit_io_diagnostic_result_conversion, emit_native_callback_layout,
+    emit_value_expr, register_direct_call_decl, register_refcount_decls, release_inline_arc,
+    result_ok_type_label, sanitize_llvm_ident, stable_runtime_type_id, BuiltinCallKind,
+    EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, INTRINSIC_DEC_REF,
 };
 use std::collections::HashMap;
 
@@ -101,7 +101,8 @@ fn evaluate_arguments(
                     BuiltinCallKind::ConfigValidate | BuiltinCallKind::ConfigDecodePatch
                 ) && index == 0))
                 && value.ty != ssa.pointer_type();
-            let mut value = ensure_call_arg_pointer(value, ssa);
+            let source_ty = expr_map.get(arg).map(|expr| expr.ty.as_str());
+            let mut value = box_unless_pointer(value, source_ty, ssa);
             if kind == BuiltinCallKind::ConfigDecodePatch && index >= 2 {
                 let converted = emit_native_callback_layout(
                     &value.operand,

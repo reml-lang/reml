@@ -105,8 +105,13 @@ fn fixed_width_numeric_record_carrier_round_trips_width() {
         &mut builder,
     );
     assert_eq!(boxed.ty, "ptr");
-    let unboxed =
-        coerce_emitted_value_to_llvm_type(boxed, "i8", &mut builder, "record field roundtrip");
+    let unboxed = coerce_emitted_value_to_llvm_type(
+        boxed,
+        "i8",
+        Some("i8"),
+        &mut builder,
+        "record field roundtrip",
+    );
     assert_eq!(unboxed.ty, "i8");
     let rendered = format!("{:?}", unboxed.instrs);
     assert!(rendered.contains("sext i8 -1 to i64"));
@@ -122,8 +127,13 @@ fn fixed_width_numeric_record_carrier_round_trips_width() {
         },
         &mut builder,
     );
-    let unboxed =
-        coerce_emitted_value_to_llvm_type(boxed, "float", &mut builder, "record field roundtrip");
+    let unboxed = coerce_emitted_value_to_llvm_type(
+        boxed,
+        "float",
+        Some("f32"),
+        &mut builder,
+        "record field roundtrip",
+    );
     assert_eq!(unboxed.ty, "float");
     let rendered = format!("{:?}", unboxed.instrs);
     assert!(rendered.contains("fpext float 3.5 to double"));

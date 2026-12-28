@@ -128,6 +128,15 @@ fn dependency_impl_rechecks_its_immutable_requirement() {
 }
 
 #[test]
+fn dependency_impl_rechecks_its_c_value_requirement() {
+    dependency_impl_rechecks_requirement(
+        TraitIdentity::c_value_marker(),
+        "1",
+        "fn main() -> int = Score.score(\"text\")",
+    );
+}
+
+#[test]
 fn dependency_impl_rechecks_its_collection_key_requirement() {
     dependency_impl_rechecks_builtin_requirement(
         TraitIdentity::collection_key_marker(),
@@ -137,6 +146,10 @@ fn dependency_impl_rechecks_its_collection_key_requirement() {
 }
 
 fn dependency_impl_rechecks_builtin_requirement(marker: TraitIdentity, unsupported: &str) {
+    dependency_impl_rechecks_requirement(marker, "\"値\"", unsupported);
+}
+
+fn dependency_impl_rechecks_requirement(marker: TraitIdentity, supported: &str, unsupported: &str) {
     let parsed = ParserDriver::parse(&format!(
         "pub trait Score<T> {{ fn score(value: T) -> int; }}
          impl<T> Score<T> for T where T: {} {{
@@ -167,7 +180,7 @@ fn dependency_impl_rechecks_builtin_requirement(marker: TraitIdentity, unsupport
         environment.impls[0].requirements[0].goal.trait_identity,
         marker,
     );
-    let infer = |source| {
+    let infer = |source: &str| {
         let parsed = ParserDriver::parse(source);
         let consumer = PackageIdentity {
             name: "consumer".into(),
@@ -186,7 +199,7 @@ fn dependency_impl_rechecks_builtin_requirement(marker: TraitIdentity, unsupport
         .unwrap()
         .report
     };
-    let accepted = infer("fn main() -> int = Score.score(\"値\")");
+    let accepted = infer(&format!("fn main() -> int = Score.score({supported})"));
     assert!(accepted.is_success(), "{:?}", accepted.violations);
     let rejected = infer(unsupported);
     assert!(rejected
