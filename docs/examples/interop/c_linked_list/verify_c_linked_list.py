@@ -40,6 +40,11 @@ struct Node example_list_attach(struct Node value, struct Node *next) {
     return value;
 }
 
+struct Node example_list_with_value(struct Node node, const int32_t *value) {
+    node.value = *value;
+    return node;
+}
+
 struct PointerRow {
     struct Node *links[2];
 };
@@ -65,6 +70,7 @@ extern "C" {
   fn example_list_head() -> CMutPtr<Node>;
   fn example_list_checksum(head: Option<CPtr<Node>>) -> i32;
   fn example_list_attach(value: Node, next: Option<CMutPtr<Node>>) -> Node;
+  fn example_list_with_value(node: Node, value: CPtr<i32>) -> Node;
   fn example_reverse_row(row: PointerRow) -> PointerRow;
   fn example_cell_address() -> CPtr<CMutPtr<i32>>;
   fn example_envelope() -> CMutPtr<Envelope>;
@@ -80,6 +86,8 @@ unsafe fn main() -> int {
     let envelope = example_envelope()
     C.store_field_unchecked(envelope, "payload", node)
     let payload = C.load_field_unchecked(C.as_const(envelope), "payload")
+    let bytes: CPtr<u8> = C.cast(envelope)
+    if example_list_with_value(payload, C.cast(C.offset(bytes, 8))).value != 41 { return 4 }
     let cell = C.load_unchecked(example_cell_address())
     let before = C.load_unchecked(C.as_const(cell))
     let linked = match payload.next {

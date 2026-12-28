@@ -21,11 +21,25 @@ const LOAD_FIELD: StdApiId =
 const STORE_FIELD: StdApiId =
     StdApiId::from_canonical_path("std.interop.c.pointer.store_field_unchecked");
 
+const OFFSET: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.offset");
+const OFFSET_MUT: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.offset_mut");
+const CAST: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.cast");
+const CAST_MUT: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.cast_mut");
+const AS_CONST: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.as_const");
+
 fn is_pointer_access(api: Option<StdApiId>) -> bool {
     matches!(
         api,
         Some(LOAD_UNCHECKED | STORE_UNCHECKED | LOAD_FIELD | STORE_FIELD)
     )
+}
+
+fn is_pointer_offset(api: Option<StdApiId>) -> bool {
+    matches!(api, Some(OFFSET | OFFSET_MUT))
+}
+
+fn is_pointer_conversion(api: Option<StdApiId>) -> bool {
+    matches!(api, Some(CAST | CAST_MUT | AS_CONST))
 }
 
 pub(super) fn pointer_target(ty: &Type) -> Option<&Type> {
@@ -299,10 +313,15 @@ pub(super) fn validate_pointer_access(
     in_unsafe_block: bool,
     violations: &mut Vec<TypecheckViolation>,
 ) {
-    if is_pointer_access(api) && !in_unsafe_block {
-        let mut diagnostic =
-            TypecheckViolation::native_unsafe_required(operation_span, "C ポインタの読み書き");
+    if (is_pointer_access(api) || is_pointer_offset(api)) && !in_unsafe_block {
+        let operation = if is_pointer_offset(api) {
+            "C ポインタの移動"
+        } else {
+            "C ポインタの読み書き"
+        };
+        let mut diagnostic = TypecheckViolation::native_unsafe_required(operation_span, operation);
         let example = match api {
+            Some(OFFSET | OFFSET_MUT) => "`unsafe C.offset(p, 1)` のように、呼び出し全体を囲んでください。",
             Some(LOAD_FIELD) => "`unsafe node.value` のように、フィールドの読み取りを囲んでください。",
             Some(STORE_FIELD) => "`unsafe { node.value = value }` のように、代入文を囲んでください。",
             _ => "`unsafe C.load_unchecked(p)` のように、呼び出し全体を囲んでください。",
@@ -410,6 +429,9 @@ pub(super) fn validate_pointer_callees(
 ) {
     use super::mir::MirExprKind;
 
+    for function in &module.functions {
+        validate_cast_targets(function, violations);
+    }
     let bodies = module
         .functions
         .iter()
@@ -423,6 +445,16 @@ pub(super) fn validate_pointer_callees(
                     (
                         "type.c_pointer.operation_requires_direct_call",
                         "C ポインタの読み書きは `unsafe` の範囲で直接呼び出してください。",
+                    )
+                } else if is_pointer_offset(expr.std_api_id) {
+                    (
+                        "type.c_pointer.operation_requires_direct_call",
+                        "C ポインタの移動は `unsafe` の範囲で直接呼び出してください。",
+                    )
+                } else if is_pointer_conversion(expr.std_api_id) {
+                    (
+                        "type.c_pointer.operation_requires_direct_call",
+                        "C ポインタの型変換は直接呼び出してください。関数値が必要なら `p => C.cast(p)` のように書きます。",
                     )
                 } else if super::raw_memory_copy_operand(expr.std_api_id).is_some() {
                     (
@@ -452,6 +484,46 @@ pub(super) fn validate_pointer_callees(
             }
         }
     }
+}
+
+/// 変換先の型が、関数の型引数にも具体的な型にも決まらない `cast` を拒否する。
+fn validate_cast_targets(
+    function: &super::mir::MirFunction,
+    violations: &mut Vec<TypecheckViolation>,
+) {
+    let casts = function.exprs.iter().filter(|expr| {
+        matches!(expr.std_api_id, Some(CAST | CAST_MUT))
+            && matches!(expr.kind, super::mir::MirExprKind::Call { .. })
+            && expr.ty.contains('\'')
+    });
+    for expr in casts {
+        let mut signature = HashSet::new();
+        for ty in function
+            .params
+            .iter()
+            .map(|param| param.ty.as_str())
+            .chain([function.return_type.as_str()])
+        {
+            signature.extend(type_variables(ty));
+        }
+        if type_variables(&expr.ty).all(|variable| signature.contains(variable)) {
+            continue;
+        }
+        let mut violation = TypecheckViolation::record_field_error(
+            expr.span,
+            "type.c_pointer.cast_target_unresolved",
+            "C ポインタの変換先の型が決まりません".into(),
+        );
+        violation.notes.push(super::ViolationNote::plain(
+            "`let bytes: CMutPtr<u8> = C.cast_mut(p)` のように、受け取る側に型を書いてください。",
+        ));
+        violations.push(violation);
+    }
+}
+
+fn type_variables(ty: &str) -> impl Iterator<Item = &str> {
+    ty.split(|character: char| !character.is_alphanumeric() && !matches!(character, '\'' | '_'))
+        .filter(|name| name.starts_with('\''))
 }
 
 fn newtype_scalar_carrier(

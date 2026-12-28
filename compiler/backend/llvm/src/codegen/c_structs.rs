@@ -495,6 +495,8 @@ fn call_nullable_conversion(mut value: EmittedValue, symbol: &str, ssa: &mut Llv
 pub(crate) enum PointerOperation {
     Null,
     AsConst,
+    Cast,
+    Offset,
     IsNull,
     Load,
     Store,
@@ -502,16 +504,198 @@ pub(crate) enum PointerOperation {
     StoreField,
 }
 
-/// C ポインタの先を、型引数の型のまま読み書きする操作か。
+/// C ポインタの先を型引数の型のまま読み書きするか、その幅で移動する操作か。
 pub(super) fn accesses_type_parameter(callee: &MirExpr) -> bool {
-    const ACCESSES: [StdApiId; 2] = [
+    const ACCESSES: [StdApiId; 4] = [
         StdApiId::from_canonical_path("std.interop.c.pointer.load_unchecked"),
         StdApiId::from_canonical_path("std.interop.c.pointer.store_unchecked"),
+        StdApiId::from_canonical_path("std.interop.c.pointer.offset"),
+        StdApiId::from_canonical_path("std.interop.c.pointer.offset_mut"),
     ];
     callee.std_api_id.is_some_and(|id| ACCESSES.contains(&id))
         && instantiated_function_type(&callee.ty)
             .and_then(|(params, _)| CObjectPointer::from_type_token(params.first()?))
             .is_some_and(|pointer| pointer.target.starts_with('\''))
+}
+
+/// 番地だけを計算する呼び出し。`count` があれば移動、なければ型変換。
+struct ComputedAddress {
+    call: MirExprId,
+    address: MirExprId,
+    count: Option<MirExprId>,
+}
+
+fn computed_address(
+    mut id: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &LlvmBuilder,
+) -> Option<ComputedAddress> {
+    if ssa.is_wasm_target() {
+        return None;
+    }
+    loop {
+        if ssa.evaluated_operands.contains_key(&id) {
+            return None;
+        }
+        match &expr_map.get(&id)?.kind {
+            MirExprKind::Unsafe { body } => id = *body,
+            MirExprKind::Block {
+                statements,
+                tail: Some(tail),
+                defers,
+                defer_lifo,
+            } if statements.is_empty() && defers.is_empty() && defer_lifo.is_empty() => id = *tail,
+            MirExprKind::Call { callee, args } => {
+                let BuiltinCallKind::CPointer(operation) =
+                    resolve_builtin_call_kind(*callee, expr_map)?
+                else {
+                    return None;
+                };
+                let (address, count) = match (operation, args.as_slice()) {
+                    (PointerOperation::Offset, [address, count]) => (*address, Some(*count)),
+                    (PointerOperation::Cast | PointerOperation::AsConst, [address]) => {
+                        (*address, None)
+                    }
+                    _ => return None,
+                };
+                return Some(ComputedAddress {
+                    call: id,
+                    address,
+                    count,
+                });
+            }
+            _ => return None,
+        }
+    }
+}
+
+/// 呼び出しの前に評価する引数。番地として使う引数は、移動と型変換の内側の式に分ける。
+pub(super) fn call_operands(
+    callee: MirExprId,
+    args: &[MirExprId],
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &LlvmBuilder,
+) -> Vec<MirExprId> {
+    fn split(
+        id: MirExprId,
+        expr_map: &HashMap<MirExprId, &MirExpr>,
+        ssa: &LlvmBuilder,
+        operands: &mut Vec<MirExprId>,
+    ) {
+        if let Some(computed) = computed_address(id, expr_map, ssa) {
+            split(computed.address, expr_map, ssa, operands);
+            operands.extend(computed.count);
+        } else {
+            operands.push(id);
+        }
+    }
+
+    let operation = match resolve_builtin_call_kind(callee, expr_map) {
+        Some(BuiltinCallKind::CPointer(operation)) => Some(operation),
+        _ => None,
+    };
+    let external = value::call::c_call_signature(callee, args, expr_map);
+    let mut operands = Vec::with_capacity(args.len());
+    for (index, arg) in args.iter().enumerate() {
+        let takes_address = match operation {
+            Some(
+                PointerOperation::Offset
+                | PointerOperation::Load
+                | PointerOperation::Store
+                | PointerOperation::LoadField
+                | PointerOperation::StoreField,
+            ) => index == 0,
+            Some(_) => false,
+            None => external
+                .as_ref()
+                .is_some_and(|external| external.takes_address(index)),
+        };
+        if takes_address {
+            split(*arg, expr_map, ssa, &mut operands);
+        } else {
+            operands.push(*arg);
+        }
+    }
+    operands
+}
+
+/// 移動と型変換の呼び出しなら、番地を箱に入れずに計算する。それ以外の式では何も生成しない。
+pub(super) fn emit_computed_address(
+    id: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> Option<EmittedValue> {
+    let computed = computed_address(id, expr_map, ssa)?;
+    let mut value = match computed.count {
+        Some(count) => emit_offset(computed.address, count, expr_map, ssa)?,
+        None => emit_address(computed.address, expr_map, ssa),
+    };
+    value.instrs = value
+        .instrs
+        .into_iter()
+        .map(|instr| instr.with_fallback_debug_expr_id(computed.call))
+        .collect();
+    Some(value)
+}
+
+/// `CPtr` か `CMutPtr` の式から番地を得る。式が作った箱はここで解放する。
+fn emit_address(
+    id: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> EmittedValue {
+    if let Some(address) = emit_computed_address(id, expr_map, ssa) {
+        return address;
+    }
+    let value = emit_value_expr(id, expr_map, ssa);
+    let cleanup = release_borrowed_call_temporary(id, &value.operand, expr_map, ssa);
+    let mut address = unbox_address(value, ssa);
+    address.instrs.extend(cleanup);
+    address
+}
+
+fn emit_offset(
+    address_id: MirExprId,
+    count_id: MirExprId,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> Option<EmittedValue> {
+    let pointer = CObjectPointer::from_type_token(&expr_map.get(&address_id)?.ty)?;
+    if pointer.nullable {
+        return None;
+    }
+    let mut address = emit_address(address_id, expr_map, ssa);
+    let layout = pointer_pointee(&pointer.target, ssa)
+        .and_then(|ty| ssa.type_mapping.c_struct_field_layout(&ty));
+    let Some(layout) = layout else {
+        if pointer.target.starts_with('\'') {
+            emit_uninstantiated_trap(&mut address.instrs, ssa);
+        } else {
+            ssa.record_recovery_error(
+                "backend.c_pointer.pointee_unsupported",
+                "配置の確定した C データ型",
+                &pointer.target,
+                "C ポインタを参照先の幅で移動できません",
+            );
+        }
+        return Some(address);
+    };
+    let count = emit_value_expr(count_id, expr_map, ssa);
+    let count = coerce_numeric_scalar(count, "i64", false, ssa, "C ポインタの移動量");
+    address.instrs.extend(count.instrs);
+    let moved = ssa.new_tmp("c_pointer_offset");
+    address.instrs.push(LlvmInstr::Raw(format!(
+        "{moved} = getelementptr inbounds [{} x i8], ptr {}, i64 {}",
+        layout.size, address.operand, count.operand
+    )));
+    address.operand = moved;
+    Some(address)
+}
+
+/// 型ごとに複製した関数だけを呼ぶ。複製できない呼び出しは、呼び出し側でビルドを止める。
+fn emit_uninstantiated_trap(instrs: &mut Vec<LlvmInstr>, ssa: &mut LlvmBuilder) {
+    ssa.register_decl("declare void @llvm.trap()".into());
+    instrs.push(LlvmInstr::Raw("call void @llvm.trap()".into()));
 }
 
 pub(super) fn emit_pointer_operation(
@@ -533,21 +717,30 @@ pub(super) fn emit_pointer_operation(
     if operation == PointerOperation::Null && args.is_empty() {
         return Some(unit());
     }
+    if operation == PointerOperation::Offset {
+        let [address, count] = args else { return None };
+        let moved = emit_offset(*address, *count, expr_map, ssa)?;
+        return Some(box_address(moved, ssa));
+    }
 
     let (id, selector, stored) = match (operation, args) {
         (PointerOperation::StoreField, [id, field, stored]) => (*id, Some(*field), Some(*stored)),
         (PointerOperation::LoadField, [id, field]) => (*id, Some(*field), None),
         (PointerOperation::Store, [id, stored]) => (*id, None, Some(*stored)),
-        (PointerOperation::AsConst | PointerOperation::IsNull | PointerOperation::Load, [id]) => {
-            (*id, None, None)
-        }
+        (
+            PointerOperation::AsConst
+            | PointerOperation::Cast
+            | PointerOperation::IsNull
+            | PointerOperation::Load,
+            [id],
+        ) => (*id, None, None),
         _ => return None,
     };
     let pointer = CObjectPointer::from_type_token(&expr_map.get(&id)?.ty)?;
-    let value = emit_value_expr(id, expr_map, ssa);
-    let cleanup = release_borrowed_call_temporary(id, &value.operand, expr_map, ssa);
-    if operation == PointerOperation::AsConst {
-        let mut value = value;
+    if matches!(operation, PointerOperation::AsConst | PointerOperation::Cast) {
+        // 番地は変わらないので、同じ箱を共有する。
+        let mut value = emit_value_expr(id, expr_map, ssa);
+        let cleanup = release_borrowed_call_temporary(id, &value.operand, expr_map, ssa);
         if cleanup.is_empty() {
             value.instrs.extend(emit_managed_value_retain(
                 &value.operand,
@@ -559,6 +752,8 @@ pub(super) fn emit_pointer_operation(
         return Some(value);
     }
     if operation == PointerOperation::IsNull {
+        let value = emit_value_expr(id, expr_map, ssa);
+        let cleanup = release_borrowed_call_temporary(id, &value.operand, expr_map, ssa);
         let mut instrs = value.instrs;
         let operand = ssa.new_tmp("c_address_is_null");
         instrs.push(LlvmInstr::Icmp {
@@ -578,10 +773,11 @@ pub(super) fn emit_pointer_operation(
     if pointer.nullable {
         return None;
     }
-    let address = unbox_address(value, ssa);
-    let mut instrs = address.instrs;
-    instrs.extend(cleanup);
-    let mut address = address.operand;
+    let EmittedValue {
+        operand: mut address,
+        mut instrs,
+        ..
+    } = emit_address(id, expr_map, ssa);
 
     let target = &pointer.target;
     let ty = if let Some(selector) = selector {
@@ -616,9 +812,7 @@ pub(super) fn emit_pointer_operation(
         pointer_pointee(target, ssa)
     };
     if ty.is_none() && target.starts_with('\'') {
-        // 型ごとに複製した関数だけを呼ぶ。複製できない呼び出しは、呼び出し側でビルドを止める。
-        ssa.register_decl("declare void @llvm.trap()".into());
-        instrs.push(LlvmInstr::Raw("call void @llvm.trap()".into()));
+        emit_uninstantiated_trap(&mut instrs, ssa);
         return Some(EmittedValue { instrs, ..unit() });
     }
     let Some((ty, layout)) = ty.and_then(|ty| {
@@ -849,7 +1043,14 @@ pub(super) fn call_by_value(
     });
 
     for (id, contract) in args.iter().zip(&call.params) {
-        let value = emit_value_expr(*id, expr_map, ssa);
+        let computed = match contract {
+            AggregateValue::Address(address) if !address.nullable => {
+                emit_computed_address(*id, expr_map, ssa)
+            }
+            _ => None,
+        };
+        let is_computed = computed.is_some();
+        let value = computed.unwrap_or_else(|| emit_value_expr(*id, expr_map, ssa));
         cleanup.extend(release_borrowed_call_temporary(
             *id,
             &value.operand,
@@ -877,7 +1078,11 @@ pub(super) fn call_by_value(
                 pointer
             }
             AggregateValue::Address(address) => {
-                let value = unbox_pointer(value, address.nullable, ssa);
+                let value = if is_computed {
+                    value
+                } else {
+                    unbox_pointer(value, address.nullable, ssa)
+                };
                 let pointer = ssa.new_tmp("c_value_address_argument");
                 instrs.extend(value.instrs);
                 instrs.extend([

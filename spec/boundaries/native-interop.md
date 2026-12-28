@@ -170,7 +170,9 @@ unsafe fn swap<T: CValue>(address: CMutPtr<T>, value: T) -> T = unsafe {
 
 数値、`bool`、C 互換構造体、`CPtr<T>`、`CMutPtr<T>`、それらを一度 `Option` で包んだ型が満たします。`char` と、`string` や `List<int>` のように Reml が中身を管理する型は満たしません。制約のない型引数や満たさない型の読み書きは `type.c_pointer.pointee_unsupported` で拒否します。
 
-AOT は、この読み書きを含む総称関数を、呼び出しで決まった型ごとに生成します。生成できない `async fn` などの呼び出しは `backend.c_pointer.generic_access_unsupported` で拒否します。読み書きを通常の関数に分けて呼び出してください。 [適合例](cases/ffi/generic-pointer-access.reml)
+`offset` と `offset_mut` は、C ポインタを要素の数だけ進めます。1個分の幅は `type(MemoryLayout<T>).stride` で、`T` には `CValue` が必要です。結果は、元の領域の中かその末尾の直後でなければならないため、`unsafe` の範囲で呼び出します。`cast` と `cast_mut` は、アドレスを変えずに参照先の型だけを変えます。変換先は受け取る側の型から決まり、決まらない場合は `type.c_pointer.cast_target_unresolved` で拒否します。読み取り用のポインタに書き込み権限を加えることはできません。 [適合例](cases/ffi/pointer-offset-cast.reml) · [操作の一覧](../../libraries/std/interop/reference.md)
+
+AOT は、この読み書きや移動を含む総称関数を、呼び出しで決まった型ごとに生成します。生成できない `async fn` などの呼び出しは `backend.c_pointer.generic_access_unsupported` で拒否します。読み書きや移動を通常の関数に分けて呼び出してください。 [適合例](cases/ffi/generic-pointer-access.reml)
 
 構築式は型名に続けて全フィールドを一度ずつ指定し、初期化式を記述順に評価します。フィールドを `value.field` で参照し、レコードパターンで分解できます。`with` は元の式と各更新式を一度ずつ評価し、同じ構造体型の新しい値を作ります。フィールドは不変で、`var` の束縛では値全体を再代入できます。
 

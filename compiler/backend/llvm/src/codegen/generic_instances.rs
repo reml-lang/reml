@@ -281,7 +281,7 @@ pub(super) struct GenericInstances {
     implementation_results: HashMap<String, String>,
     templates: HashMap<String, MirFunction>,
     ordering_templates: HashSet<String>,
-    /// C ポインタの先を型引数の型で読み書きする関数と、それを呼ぶ総称関数。
+    /// C ポインタの先を型引数の型で読み書きするか、その幅で移動する関数と、それを呼ぶ総称関数。
     pointer_accesses: HashSet<String>,
     instances: HashMap<(String, Vec<String>), InstanceAbi>,
     names: HashSet<String>,
@@ -829,7 +829,7 @@ impl LlvmBuilder {
             "型ごとに複製できる総称関数",
             concrete,
             &format!(
-                "`{call_name}` は C ポインタの先を型引数の型で読み書きしますが、型 `{concrete}` 用に複製できません。非同期の関数では、読み書きを普通の関数に分けてください"
+                "`{call_name}` は C ポインタの先を型引数の型で扱いますが、型 `{concrete}` 用に複製できません。非同期の関数では、読み書きや移動を普通の関数に分けてください"
             ),
         );
     }

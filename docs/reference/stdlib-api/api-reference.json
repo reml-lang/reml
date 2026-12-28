@@ -123144,6 +123144,44 @@
       }
     },
     {
+      "canonicalName": "std.interop.c.pointer.cast",
+      "displayName": "std.interop.c.pointer.cast",
+      "sourcePath": "std.interop.c.pointer.cast",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/interop/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "llvm_aot": "supported",
+        "direct_runtime": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/interop/reference.md",
+        "module": "std.interop.c.pointer",
+        "alias": "Pointer",
+        "use": "use std.interop.c.pointer as Pointer"
+      }
+    },
+    {
+      "canonicalName": "std.interop.c.pointer.cast_mut",
+      "displayName": "std.interop.c.pointer.cast_mut",
+      "sourcePath": "std.interop.c.pointer.cast_mut",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/interop/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "llvm_aot": "supported",
+        "direct_runtime": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/interop/reference.md",
+        "module": "std.interop.c.pointer",
+        "alias": "Pointer",
+        "use": "use std.interop.c.pointer as Pointer"
+      }
+    },
+    {
       "canonicalName": "std.interop.c.pointer.is_null",
       "displayName": "std.interop.c.pointer.is_null",
       "sourcePath": "std.interop.c.pointer.is_null",
@@ -123223,6 +123261,44 @@
       "canonicalName": "std.interop.c.pointer.null_mut",
       "displayName": "std.interop.c.pointer.null_mut",
       "sourcePath": "std.interop.c.pointer.null_mut",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/interop/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "llvm_aot": "supported",
+        "direct_runtime": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/interop/reference.md",
+        "module": "std.interop.c.pointer",
+        "alias": "Pointer",
+        "use": "use std.interop.c.pointer as Pointer"
+      }
+    },
+    {
+      "canonicalName": "std.interop.c.pointer.offset",
+      "displayName": "std.interop.c.pointer.offset",
+      "sourcePath": "std.interop.c.pointer.offset",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/interop/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "llvm_aot": "supported",
+        "direct_runtime": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/interop/reference.md",
+        "module": "std.interop.c.pointer",
+        "alias": "Pointer",
+        "use": "use std.interop.c.pointer as Pointer"
+      }
+    },
+    {
+      "canonicalName": "std.interop.c.pointer.offset_mut",
+      "displayName": "std.interop.c.pointer.offset_mut",
+      "sourcePath": "std.interop.c.pointer.offset_mut",
       "kind": "function",
       "public": true,
       "specOwner": "libraries/std/interop/reference.md",

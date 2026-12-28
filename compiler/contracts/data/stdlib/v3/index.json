@@ -30,7 +30,7 @@
     "db": 11,
     "encode": 135,
     "errors": 125,
-    "interop": 118,
+    "interop": 122,
     "interop-platform": 30,
     "io": 126,
     "math": 105,
@@ -70,5 +70,5 @@
     "time": "full_plane",
     "tools": "full_plane"
   },
-  "totalSurfaces": 2319
+  "totalSurfaces": 2323
 }

@@ -1,0 +1,77 @@
+// 番地の計算に箱を使わないことと、評価の途中で中断・失敗しても値が変わらないことを確かめる。
+use std.interop.c.pointer as C
+struct Node { v: i32, w: f64 }
+extern "C" {
+  fn calloc(count: u64, size: u64) -> CMutPtr<u8>;
+  fn free(address: CMutPtr<u8>) -> ();
+  fn memset(address: CMutPtr<u8>, value: i32, size: u64) -> CMutPtr<u8>;
+}
+unsafe fn numbers(p: CMutPtr<i64>, n: int) -> i64 = unsafe {
+  var i = 0
+  var total: i64 = 0
+  while i < n {
+    C.store_unchecked(C.offset_mut(p, i), i as i64)
+    total = total + C.load_unchecked(C.offset(p, i))
+    i = i + 1
+  }
+  total
+}
+unsafe fn fields(p: CMutPtr<Node>, n: int) -> i32 = unsafe {
+  var i = 0
+  var total: i32 = 0
+  while i < n {
+    C.offset_mut(p, i).v = 2
+    total = total + C.offset(p, i).v
+    i = i + 1
+  }
+  total
+}
+unsafe fn bytes(p: CMutPtr<i32>, n: int) -> () = unsafe {
+  var i = 0
+  while i < n { C.store_unchecked(C.cast_mut(C.offset_mut(p, i)), i as u8); i = i + 1 }
+}
+unsafe fn filled<T: CValue>(p: CMutPtr<T>, n: int, value: T) -> T = unsafe {
+  var i = 0
+  while i < n { C.store_unchecked(C.offset_mut(p, i), value); i = i + 1 }
+  C.load_unchecked(C.offset(p, n - 1))
+}
+
+async fn later(index: int) -> int = index
+fn checked(index: int) -> Result<int, string> = if index < 0 { Err("負の添字") } else { Ok(index) }
+unsafe fn read(p: CMutPtr<i32>, index: int) -> Result<i32, string> = unsafe {
+  let value = C.load_unchecked(C.offset(p, try checked(index)))
+  Ok(value)
+}
+unsafe fn clear(p: CMutPtr<u8>, index: int) -> Result<int, string> = unsafe {
+  let _ = memset(C.offset_mut(p, try checked(index)), 3, 1)
+  Ok(1)
+}
+fn converted<T, U>(p: CMutPtr<T>) -> CMutPtr<U> = C.cast_mut(p)
+fn mover<T: CValue>(p: CMutPtr<T>) -> (int) -> CMutPtr<T> = i => unsafe C.offset_mut(p, i)
+
+async fn main() -> int = unsafe {
+  let region = calloc(1000, 16)
+  let nodes: CMutPtr<Node> = C.cast_mut(region)
+  let reals: CMutPtr<f64> = C.cast_mut(region)
+  let words: CMutPtr<i64> = C.cast_mut(region)
+  if numbers(words, 1000) != 499500 { return 1 }
+  if filled(reals, 1000, 2.5) != 2.5 { return 2 }
+  if fields(nodes, 1000) != 2000 { return 3 }
+  let cells: CMutPtr<i32> = region |> C.cast_mut
+  let _ = memset(region, 0, 4000)
+  bytes(cells, 200)
+  if C.load_unchecked(C.offset(cells, 199)) != 199 { return 4 }
+
+  C.store_unchecked(C.offset_mut(cells, await later(3)), 9)
+  if C.load_unchecked(C.offset(cells, await later(3))) != 9 { return 5 }
+  match read(cells, 3) { | Ok(value) -> if value != 9 { return 6 } else { () } | Err(_) -> return 6 }
+  if read(cells, -1).is_ok() || clear(region, -1).is_ok() { return 7 }
+  let _ = clear(region, 0)
+  if C.load_unchecked(region) != 3 { return 8 }
+  let again: CMutPtr<i32> = converted(region)
+  if C.load_unchecked(mover(again)(3)) != 9 { return 9 }
+  let step: i32 = 2
+  if C.load_unchecked(C.offset(C.offset(again, 1), step as int)) != 9 { return 10 }
+  free(region)
+  0
+}

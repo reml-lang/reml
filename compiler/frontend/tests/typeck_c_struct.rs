@@ -207,6 +207,41 @@ fn generic_c_pointer_access_requires_a_c_value() {
 }
 
 #[test]
+fn c_pointer_offset_and_cast_check_permissions_and_target_type() {
+    let prefix = "use std.interop.c.pointer as C\nfn take(p: CPtr<u8>) -> () = ()\n";
+    for source in [
+        "unsafe fn probe<T: CValue>(p: CMutPtr<T>, n: int) -> CMutPtr<T> = unsafe C.offset_mut(p, -n)",
+        "unsafe fn probe(p: CMutPtr<i32>) -> CPtr<i32> = unsafe C.offset(p, 1)",
+        "fn probe(p: CPtr<i32>) -> () = { let bytes = C.cast(p); take(bytes) }",
+        "fn probe<T, U>(p: CMutPtr<T>) -> CMutPtr<U> = C.cast_mut(p)",
+        "fn probe() -> (CPtr<i32>) -> CPtr<u8> = p => C.cast(p)",
+    ] {
+        let report = check(&format!("{prefix}{source}"));
+        assert!(report.violations.is_empty(), "{source}: {:?}", report.violations);
+    }
+    for (source, code) in [
+        ("fn probe(p: CPtr<i32>) -> CPtr<i32> = C.offset(p, 1)", "native.unsafe_required"),
+        ("fn probe(p: CMutPtr<i32>) -> CMutPtr<i32> = C.offset_mut(p, 1)", "native.unsafe_required"),
+        ("fn probe(p: CPtr<i32>) -> CMutPtr<i32> = unsafe C.offset_mut(p, 1)", "type.mismatch"),
+        ("fn probe(p: CPtr<i32>) -> CMutPtr<u8> = C.cast_mut(p)", "type.mismatch"),
+        ("fn probe<T>(p: CPtr<T>) -> CPtr<T> = unsafe C.offset(p, 1)", "type.c_pointer.pointee_unsupported"),
+        ("fn probe(p: CPtr<string>) -> CPtr<string> = unsafe C.offset(p, 1)", "type.c_pointer.pointee_unsupported"),
+        ("fn probe(p: CPtr<i32>) -> () = { let q = C.cast(p); () }", "type.c_pointer.cast_target_unresolved"),
+        ("fn probe<T>(p: CMutPtr<T>) -> () = { let _ = C.cast_mut(p); () }", "type.c_pointer.cast_target_unresolved"),
+        ("fn probe() -> (CPtr<i32>) -> CPtr<u8> = C.cast", "type.c_pointer.operation_requires_direct_call"),
+        ("fn probe() -> (CMutPtr<i32>) -> CPtr<i32> = C.as_const", "type.c_pointer.operation_requires_direct_call"),
+        ("fn probe() -> (CPtr<i32>, int) -> CPtr<i32> = unsafe C.offset", "type.c_pointer.operation_requires_direct_call"),
+    ] {
+        let report = check(&format!("{prefix}{source}"));
+        assert!(
+            report.violations.iter().any(|diagnostic| diagnostic.code == code),
+            "{source}: {:?}",
+            report.violations
+        );
+    }
+}
+
+#[test]
 fn c_pointer_field_access_infers_the_declared_field_type() {
     let report = check(
         r#"

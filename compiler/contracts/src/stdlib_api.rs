@@ -515,10 +515,10 @@ mod tests {
     #[test]
     fn checked_in_manifest_is_unique_and_complete() {
         let manifest = manifest();
-        assert_eq!(manifest.counts.values, 1_164);
+        assert_eq!(manifest.counts.values, 1_168);
         assert_eq!(manifest.counts.types, 570);
         assert_eq!(manifest.counts.constructors, 585);
-        assert_eq!(manifest.counts.total, 2_319);
+        assert_eq!(manifest.counts.total, 2_323);
         validate_manifest(&manifest).expect("canonical manifestは有効であること");
     }
 
@@ -580,7 +580,7 @@ mod tests {
             BTreeMap::from([
                 (StdApiTargetAvailability::Pure, 613),
                 (StdApiTargetAvailability::WasiP2, 72),
-                (StdApiTargetAvailability::NativeOnly, 121),
+                (StdApiTargetAvailability::NativeOnly, 125),
                 (StdApiTargetAvailability::UnsupportedInitial, 358),
             ])
         );

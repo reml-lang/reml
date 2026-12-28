@@ -1770,6 +1770,34 @@
         "specificationOwner": "libraries/std/interop/reference.md"
       },
       {
+        "key": "value:std.interop.c.pointer.cast",
+        "canonicalPath": "std.interop.c.pointer.cast",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.interop.c.pointer",
+        "catalogFamily": "interop",
+        "subfamily": "pointer",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "value:std.interop.c.pointer.cast_mut",
+        "canonicalPath": "std.interop.c.pointer.cast_mut",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.interop.c.pointer",
+        "catalogFamily": "interop",
+        "subfamily": "pointer",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
         "key": "value:std.interop.c.pointer.is_null",
         "canonicalPath": "std.interop.c.pointer.is_null",
         "category": "value",
@@ -1828,6 +1856,34 @@
       {
         "key": "value:std.interop.c.pointer.null_mut",
         "canonicalPath": "std.interop.c.pointer.null_mut",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.interop.c.pointer",
+        "catalogFamily": "interop",
+        "subfamily": "pointer",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "value:std.interop.c.pointer.offset",
+        "canonicalPath": "std.interop.c.pointer.offset",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.interop.c.pointer",
+        "catalogFamily": "interop",
+        "subfamily": "pointer",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/interop/reference.md"
+      },
+      {
+        "key": "value:std.interop.c.pointer.offset_mut",
+        "canonicalPath": "std.interop.c.pointer.offset_mut",
         "category": "value",
         "stability": "stable",
         "namespace": "std.interop.c.pointer",
@@ -4068,6 +4124,126 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
       },
       {
+        "surfaceKey": "value:std.interop.c.pointer.cast",
+        "signature": {
+          "id": "c-pointer-v1:std.interop.c.pointer.cast",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            },
+            {
+              "name": "U",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "address",
+              "ty": {
+                "kind": "named",
+                "path": "CPtr",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "CPtr",
+            "arguments": [
+              {
+                "kind": "variable",
+                "name": "U"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
+      },
+      {
+        "surfaceKey": "value:std.interop.c.pointer.cast_mut",
+        "signature": {
+          "id": "c-pointer-v1:std.interop.c.pointer.cast_mut",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            },
+            {
+              "name": "U",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "address",
+              "ty": {
+                "kind": "named",
+                "path": "CMutPtr",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "CMutPtr",
+            "arguments": [
+              {
+                "kind": "variable",
+                "name": "U"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
+      },
+      {
         "surfaceKey": "value:std.interop.c.pointer.is_null",
         "signature": {
           "id": "c-pointer-v1:std.interop.c.pointer.is_null",
@@ -4320,6 +4496,142 @@
           },
           "ownership": {
             "parameters": [],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
+      },
+      {
+        "surfaceKey": "value:std.interop.c.pointer.offset",
+        "signature": {
+          "id": "c-pointer-v1:std.interop.c.pointer.offset",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": [
+                "CValue"
+              ]
+            }
+          ],
+          "parameters": [
+            {
+              "name": "address",
+              "ty": {
+                "kind": "named",
+                "path": "CPtr",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "count",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "CPtr",
+            "arguments": [
+              {
+                "kind": "variable",
+                "name": "T"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "unsafe"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_interop"
+      },
+      {
+        "surfaceKey": "value:std.interop.c.pointer.offset_mut",
+        "signature": {
+          "id": "c-pointer-v1:std.interop.c.pointer.offset_mut",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": [
+                "CValue"
+              ]
+            }
+          ],
+          "parameters": [
+            {
+              "name": "address",
+              "ty": {
+                "kind": "named",
+                "path": "CMutPtr",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "T"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "count",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "int"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "CMutPtr",
+            "arguments": [
+              {
+                "kind": "variable",
+                "name": "T"
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "unsafe"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
             "result": "owned"
           }
         },
@@ -7452,6 +7764,150 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
+        "surfaceKey": "value:std.interop.c.pointer.cast",
+        "route": {
+          "kind": "custom_llvm",
+          "id": "c-pointer.cast",
+          "abi_keys": []
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact native C providerまたはtyped loweringを確認",
+                "owner": "SIC2-W12-interop-pointer-FG5",
+                "evidence": [
+                  "compiler/backend/llvm/src/codegen/c_structs.rs"
+                ],
+                "reopenCondition": "canonical providerとABI evidenceが追加される"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact native C providerまたはtyped loweringを確認",
+                "owner": "SIC2-W12-interop-pointer-FG5",
+                "evidence": [
+                  "compiler/backend/llvm/src/codegen/c_structs.rs"
+                ],
+                "reopenCondition": "canonical providerとABI evidenceが追加される"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "unsupported",
+                "reason": "canonical execution providerがなくfail-closed",
+                "owner": "SIC2-W12-interop-pointer-FG5",
+                "evidence": [],
+                "reopenCondition": "canonical providerとABI evidenceが追加される"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact native C providerまたはtyped loweringを確認",
+                "owner": "SIC2-W12-interop-pointer-FG5",
+                "evidence": [
+                  "compiler/backend/llvm/src/codegen/c_structs.rs"
+                ],
+                "reopenCondition": "canonical providerとABI evidenceが追加される"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "docs/examples/interop/c_linked_list/main.reml"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-W12-interop-pointer-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm"
+      },
+      {
+        "surfaceKey": "value:std.interop.c.pointer.cast_mut",
+        "route": {
+          "kind": "custom_llvm",
+          "id": "c-pointer.cast-mut",
+          "abi_keys": []
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact native C providerまたはtyped loweringを確認",
+                "owner": "SIC2-W12-interop-pointer-FG5",
+                "evidence": [
+                  "compiler/backend/llvm/src/codegen/c_structs.rs"
+                ],
+                "reopenCondition": "canonical providerとABI evidenceが追加される"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact native C providerまたはtyped loweringを確認",
+                "owner": "SIC2-W12-interop-pointer-FG5",
+                "evidence": [
+                  "compiler/backend/llvm/src/codegen/c_structs.rs"
+                ],
+                "reopenCondition": "canonical providerとABI evidenceが追加される"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "unsupported",
+                "reason": "canonical execution providerがなくfail-closed",
+                "owner": "SIC2-W12-interop-pointer-FG5",
+                "evidence": [],
+                "reopenCondition": "canonical providerとABI evidenceが追加される"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact native C providerまたはtyped loweringを確認",
+                "owner": "SIC2-W12-interop-pointer-FG5",
+                "evidence": [
+                  "compiler/backend/llvm/src/codegen/c_structs.rs"
+                ],
+                "reopenCondition": "canonical providerとABI evidenceが追加される"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "docs/examples/interop/c_linked_list/main.reml"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-W12-interop-pointer-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm"
+      },
+      {
         "surfaceKey": "value:std.interop.c.pointer.is_null",
         "route": {
           "kind": "custom_llvm",
@@ -7744,6 +8200,150 @@
         "route": {
           "kind": "custom_llvm",
           "id": "c-pointer.null-mut",
+          "abi_keys": []
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact native C providerまたはtyped loweringを確認",
+                "owner": "SIC2-W12-interop-pointer-FG5",
+                "evidence": [
+                  "compiler/backend/llvm/src/codegen/c_structs.rs"
+                ],
+                "reopenCondition": "canonical providerとABI evidenceが追加される"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact native C providerまたはtyped loweringを確認",
+                "owner": "SIC2-W12-interop-pointer-FG5",
+                "evidence": [
+                  "compiler/backend/llvm/src/codegen/c_structs.rs"
+                ],
+                "reopenCondition": "canonical providerとABI evidenceが追加される"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "unsupported",
+                "reason": "canonical execution providerがなくfail-closed",
+                "owner": "SIC2-W12-interop-pointer-FG5",
+                "evidence": [],
+                "reopenCondition": "canonical providerとABI evidenceが追加される"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact native C providerまたはtyped loweringを確認",
+                "owner": "SIC2-W12-interop-pointer-FG5",
+                "evidence": [
+                  "compiler/backend/llvm/src/codegen/c_structs.rs"
+                ],
+                "reopenCondition": "canonical providerとABI evidenceが追加される"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "docs/examples/interop/c_linked_list/main.reml"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-W12-interop-pointer-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm"
+      },
+      {
+        "surfaceKey": "value:std.interop.c.pointer.offset",
+        "route": {
+          "kind": "custom_llvm",
+          "id": "c-pointer.offset",
+          "abi_keys": []
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact native C providerまたはtyped loweringを確認",
+                "owner": "SIC2-W12-interop-pointer-FG5",
+                "evidence": [
+                  "compiler/backend/llvm/src/codegen/c_structs.rs"
+                ],
+                "reopenCondition": "canonical providerとABI evidenceが追加される"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact native C providerまたはtyped loweringを確認",
+                "owner": "SIC2-W12-interop-pointer-FG5",
+                "evidence": [
+                  "compiler/backend/llvm/src/codegen/c_structs.rs"
+                ],
+                "reopenCondition": "canonical providerとABI evidenceが追加される"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "unsupported",
+                "reason": "canonical execution providerがなくfail-closed",
+                "owner": "SIC2-W12-interop-pointer-FG5",
+                "evidence": [],
+                "reopenCondition": "canonical providerとABI evidenceが追加される"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "current exact native C providerまたはtyped loweringを確認",
+                "owner": "SIC2-W12-interop-pointer-FG5",
+                "evidence": [
+                  "compiler/backend/llvm/src/codegen/c_structs.rs"
+                ],
+                "reopenCondition": "canonical providerとABI evidenceが追加される"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "docs/examples/interop/c_linked_list/main.reml"
+          ],
+          "requiredEngines": [],
+          "owner": "SIC2-W12-interop-pointer-FG5"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm"
+      },
+      {
+        "surfaceKey": "value:std.interop.c.pointer.offset_mut",
+        "route": {
+          "kind": "custom_llvm",
+          "id": "c-pointer.offset-mut",
           "abi_keys": []
         },
         "availability": {

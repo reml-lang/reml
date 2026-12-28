@@ -33,6 +33,26 @@ const VALUES: &[(&str, &str, Route)] = &[
         Route::CustomOnly("c-pointer.as-const"),
     ),
     (
+        "std.interop.c.pointer.cast",
+        "pointer",
+        Route::CustomOnly("c-pointer.cast"),
+    ),
+    (
+        "std.interop.c.pointer.cast_mut",
+        "pointer",
+        Route::CustomOnly("c-pointer.cast-mut"),
+    ),
+    (
+        "std.interop.c.pointer.offset",
+        "pointer",
+        Route::CustomOnly("c-pointer.offset"),
+    ),
+    (
+        "std.interop.c.pointer.offset_mut",
+        "pointer",
+        Route::CustomOnly("c-pointer.offset-mut"),
+    ),
+    (
         "std.interop.c.pointer.is_null",
         "pointer",
         Route::CustomOnly("c-pointer.is-null"),
@@ -345,11 +365,25 @@ fn pointer_signature(path: &str) -> Option<Signature> {
         ty,
     };
     let field_type = || TypeExpr::variable("F");
+    let count = || Parameter {
+        name: "count".into(),
+        ty: TypeExpr::primitive(PrimitiveType::Int),
+    };
+    let cast_result =
+        |constructor: &str| TypeExpr::named(constructor, vec![TypeExpr::variable("U")]);
     let option = |ty| TypeExpr::named("Option", vec![ty]);
     let (parameters, result, effects) = match operation {
         "null" => (vec![], option(ptr()), vec![]),
         "null_mut" => (vec![], option(mut_ptr()), vec![]),
         "as_const" => (vec![address(mut_ptr())], ptr(), vec![]),
+        "cast" => (vec![address(ptr())], cast_result("CPtr"), vec![]),
+        "cast_mut" => (vec![address(mut_ptr())], cast_result("CMutPtr"), vec![]),
+        "offset" => (vec![address(ptr()), count()], ptr(), vec!["unsafe".into()]),
+        "offset_mut" => (
+            vec![address(mut_ptr()), count()],
+            mut_ptr(),
+            vec!["unsafe".into()],
+        ),
         "is_null" => (
             vec![address(option(ptr()))],
             TypeExpr::primitive(PrimitiveType::Bool),
@@ -373,10 +407,10 @@ fn pointer_signature(path: &str) -> Option<Signature> {
         ),
         _ => return None,
     };
-    let type_parameters = if matches!(operation, "load_field_unchecked" | "store_field_unchecked") {
-        &["T", "F"][..]
-    } else {
-        &["T"][..]
+    let type_parameters = match operation {
+        "load_field_unchecked" | "store_field_unchecked" => &["T", "F"][..],
+        "cast" | "cast_mut" => &["T", "U"][..],
+        _ => &["T"][..],
     };
     Some(Signature {
         id: format!("c-pointer-v1:{path}"),
@@ -384,7 +418,10 @@ fn pointer_signature(path: &str) -> Option<Signature> {
             .iter()
             .map(|name| TypeParameter {
                 name: (*name).into(),
-                constraints: if matches!(operation, "load_unchecked" | "store_unchecked") {
+                constraints: if matches!(
+                    operation,
+                    "load_unchecked" | "store_unchecked" | "offset" | "offset_mut"
+                ) {
                     vec!["CValue".into()]
                 } else {
                     vec![]
@@ -1217,7 +1254,7 @@ mod tests {
     fn interop_classifies_value_routes_and_tracks_dormant_raw_providers() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 47);
+        assert_eq!(contract.surfaces.len(), 51);
         assert_eq!(
             contract
                 .execution
@@ -1232,7 +1269,7 @@ mod tests {
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::CustomLlvm { .. }))
                 .count(),
-            22
+            26
         );
         assert_eq!(
             contract

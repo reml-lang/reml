@@ -78,10 +78,14 @@ fn main() -> int = unsafe {
 #[test]
 fn generic_functions_access_c_memory_like_concrete_ones() {
     let case = path("../../spec/boundaries/cases/ffi/generic-pointer-access.reml");
+    let offset = path("../../spec/boundaries/cases/ffi/pointer-offset-cast.reml");
+    let moves = path("tests/fixtures/pointer_access/moves.reml");
     let modules = path("tests/fixtures/pointer_access/modules");
     for optimization in ["0", "2"] {
         for input in [
             vec![case.to_str().unwrap()],
+            vec![offset.to_str().unwrap()],
+            vec![moves.to_str().unwrap()],
             vec![modules.to_str().unwrap()],
             vec!["-c", FORMS],
         ] {
@@ -97,6 +101,42 @@ fn generic_functions_access_c_memory_like_concrete_ones() {
     }
 }
 
+/// 移動と型変換を引数にする読み書きは、番地の箱を確保しない。
+#[test]
+fn computed_addresses_do_not_allocate() {
+    let directory = tempfile::tempdir().expect("作業用ディレクトリ");
+    let artifacts = directory.path().join("artifacts");
+    let output = Command::new(env!("CARGO_BIN_EXE_reml"))
+        .args(["build", "--optimization", "2", "--keep-artifacts"])
+        .arg(&artifacts)
+        .arg(path("tests/fixtures/pointer_access/moves.reml"))
+        .output()
+        .expect("Reml のプログラムをビルドする");
+    assert!(output.status.success(), "{output:?}");
+    // 型ごとに複製した関数は、最適化で呼び出し元に埋め込まれる前の IR で調べる。
+    for (file, function) in [
+        ("module.opt.ll", "@numbers("),
+        ("module.opt.ll", "@fields("),
+        ("module.opt.ll", "@bytes("),
+        ("module.ll", "@__reml_specialized_"),
+    ] {
+        let ir = std::fs::read_to_string(artifacts.join(file)).expect("LLVM IR を読む");
+        let bodies = ir
+            .split("\ndefine ")
+            .filter(|part| {
+                let signature = part.lines().next().unwrap_or_default();
+                signature.contains(function)
+                    && (function != "@__reml_specialized_" || signature.contains("double %value"))
+            })
+            .collect::<Vec<_>>();
+        assert!(!bodies.is_empty(), "{function} の定義がない");
+        for body in bodies {
+            let body = body.split("\n}").next().unwrap_or(body);
+            assert!(!body.contains("@mem_alloc"), "{function}:\n{body}");
+        }
+    }
+}
+
 #[test]
 fn accesses_that_cannot_be_specialized_stop_the_build() {
     let source = r#"
@@ -107,11 +147,23 @@ async fn main() -> int = {
   if await read(cell) == 0 { 0 } else { 3 }
 }
 "#;
-    let output = run(&["-c", source]);
-    assert_eq!(output.status.code(), Some(1), "{output:?}");
-    let error = String::from_utf8_lossy(&output.stderr);
-    assert!(
-        error.contains("backend.c_pointer.generic_access_unsupported"),
-        "{error}"
-    );
+    let offset = source
+        .replace(
+            ") -> T = unsafe std.interop.c.pointer.load_unchecked(address)",
+            ") -> CMutPtr<T> = unsafe std.interop.c.pointer.offset_mut(address, 1)",
+        )
+        .replace(
+            "if await read(cell) == 0 { 0 } else { 3 }",
+            "let _ = await read(cell)\n  0",
+        );
+    assert_ne!(offset, source);
+    for source in [source, &offset] {
+        let output = run(&["-c", source]);
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        let error = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            error.contains("backend.c_pointer.generic_access_unsupported"),
+            "{error}"
+        );
+    }
 }

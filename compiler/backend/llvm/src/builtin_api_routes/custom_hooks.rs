@@ -84,6 +84,8 @@ pub(super) fn resolve_interop_custom_hook(hook: &str) -> Option<BuiltinCallKind>
         "std-interop-c-raw-addr-of.lowering-v2" => Some(BuiltinCallKind::RawAddrOf),
         "c-pointer.null" | "c-pointer.null-mut" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Null)),
         "c-pointer.as-const" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::AsConst)),
+        "c-pointer.cast" | "c-pointer.cast-mut" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Cast)),
+        "c-pointer.offset" | "c-pointer.offset-mut" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Offset)),
         "c-pointer.is-null" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::IsNull)),
         "c-pointer.load" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Load)),
         "c-pointer.store" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Store)),

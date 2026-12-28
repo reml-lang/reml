@@ -4764,6 +4764,20 @@
     },
     {
       "kind": "builtin_lowering",
+      "id": "c-pointer.cast",
+      "family": "interop",
+      "owner": "compiler/backend/llvm",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "c-pointer.cast-mut",
+      "family": "interop",
+      "owner": "compiler/backend/llvm",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
       "id": "c-pointer.is-null",
       "family": "interop",
       "owner": "compiler/backend/llvm",
@@ -4793,6 +4807,20 @@
     {
       "kind": "builtin_lowering",
       "id": "c-pointer.null-mut",
+      "family": "interop",
+      "owner": "compiler/backend/llvm",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "c-pointer.offset",
+      "family": "interop",
+      "owner": "compiler/backend/llvm",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "c-pointer.offset-mut",
       "family": "interop",
       "owner": "compiler/backend/llvm",
       "status": "registered"

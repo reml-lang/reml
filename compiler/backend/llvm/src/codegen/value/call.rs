@@ -73,7 +73,17 @@ pub(in crate::codegen) fn emit(
             .then_some(callee)
             .into_iter()
             .chain(args)
-            .map(|arg| emit_value_expr(*arg, expr_map, ssa))
+            .enumerate()
+            .map(|(index, arg)| {
+                if external.takes_address(index) {
+                    let address = super::super::c_structs::emit_computed_address(*arg, expr_map, ssa);
+                    if let Some(address) = address {
+                        ssa.computed_addresses.insert(address.operand.clone());
+                        return address;
+                    }
+                }
+                emit_value_expr(*arg, expr_map, ssa)
+            })
             .collect();
         return external.emit(operands, args, expr_map, ssa);
     }
@@ -208,6 +218,17 @@ pub(in crate::codegen) fn c_call_signature<'a>(
 impl CCall<'_> {
     pub(in crate::codegen) fn is_indirect(&self) -> bool {
         matches!(self, Self::Indirect(_))
+    }
+
+    /// 引数が、空にならない C オブジェクトの番地か。
+    pub(in crate::codegen) fn takes_address(&self, index: usize) -> bool {
+        let Self::Direct(external) = self else {
+            return false;
+        };
+        external.pointer_arguments.iter().any(|(position, parameter)| {
+            *position == index
+                && matches!(parameter, CParameterType::Address(address) if !address.nullable)
+        })
     }
 
     pub(in crate::codegen) fn emit(
@@ -438,7 +459,9 @@ fn emit_extern(
             CParameterType::Address(address) if *position == index => Some(address),
             _ => None,
         });
-        let operand = if let Some(address) = object_pointer {
+        let operand = if object_pointer.is_some() && ssa.computed_addresses.remove(&operand.operand) {
+            operand
+        } else if let Some(address) = object_pointer {
             address_releases.extend(release_borrowed_call_temporary(
                 source_args[index], &operand.operand, expr_map, ssa,
             ));

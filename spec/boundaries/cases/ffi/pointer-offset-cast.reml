@@ -1,0 +1,58 @@
+// 番地の移動と型変換が、C から見た要素とフィールドの位置に一致する。
+use std.interop.c.pointer as C
+struct Pair { a: u8, b: u32 }
+struct Wide { a: u8, b: f64, c: i16 }
+extern "C" {
+  fn calloc(count: u64, size: u64) -> CMutPtr<u8>;
+  fn free(address: CMutPtr<u8>) -> ();
+  fn memcmp(left: CPtr<u8>, right: CPtr<u8>, size: u64) -> i32;
+  @link_name("memcpy") fn copy_pairs(to: CMutPtr<Pair>, from: CPtr<Pair>, size: u64) -> CMutPtr<Pair>;
+}
+unsafe fn at<T: CValue>(items: CMutPtr<T>, index: int) -> T = unsafe C.load_unchecked(C.offset_mut(items, index))
+unsafe fn put<T: CValue>(items: CMutPtr<T>, index: int, value: T) -> () = unsafe {
+  C.store_unchecked(C.offset_mut(items, index), value)
+}
+fn count(size: MemorySize) -> int = {
+  let value: Result<int, NumericConversionError> = std.math.convert.try_into(size)
+  match value { | Ok(count) -> count | Err(_) -> 0 }
+}
+// 1つ分の幅は `stride` と一致する。書いた値は、バイト単位で進めた位置にある。
+unsafe fn same_width<T: CValue>(value: T) -> bool = unsafe {
+  let bytes = calloc(64, 8)
+  let items: CMutPtr<T> = C.cast_mut(bytes)
+  let stride = count(type(MemoryLayout<T>).stride)
+  put(items, 3, value)
+  put(items, 4, value)
+  let same = memcmp(C.offset(bytes, stride * 3), C.cast(C.offset(items, 4)), count(type(MemoryLayout<T>).size) as u64)
+  free(bytes)
+  stride > 0 && same == 0
+}
+fn main() -> int = unsafe {
+  let bytes = calloc(64, 8)
+  let numbers: CMutPtr<i32> = C.cast_mut(bytes)
+  var i = 0
+  while i < 8 { put(numbers, i, (i * 10 - 30) as i32); i = i + 1 }
+  if at(numbers, 7) != 40 || at(C.offset_mut(numbers, 7), -7) != -30 { return 1 }
+  // i32 の 2 番目は 4 バイト目から始まる。
+  let second: CPtr<i32> = C.cast(C.offset(bytes, 4))
+  if C.load_unchecked(second) != -20 { return 2 }
+
+  let pairs: CMutPtr<Pair> = C.cast_mut(bytes)
+  put(pairs, 1, Pair { a: 7, b: 90000 })
+  let field: CPtr<u32> = C.cast(C.offset(bytes, 12))
+  if C.load_unchecked(field) != 90000 { return 3 }
+  if C.load_unchecked(C.offset(bytes, 8)) != 7 { return 4 }
+  C.offset_mut(pairs, 1).b = 70000
+  if C.offset(pairs, 1).b != 70000 { return 5 }
+  // 外部関数の引数でも移動できる。
+  let _ = copy_pairs(C.offset_mut(pairs, 2), C.offset(pairs, 1), 8)
+  if at(pairs, 2).b != 70000 { return 6 }
+
+  if !same_width(5 as i16) || !same_width(5 as i32) || !same_width(true) { return 7 }
+  if !same_width(-2.5) { return 8 }
+  if !same_width(at(pairs, 2)) { return 9 }
+  if !same_width(Wide { a: 1, b: 2.0, c: -3 }) { return 10 }
+  if !same_width(Some(numbers)) { return 11 }
+  free(bytes)
+  0
+}

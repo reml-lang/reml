@@ -482,9 +482,9 @@ impl TypecheckViolation {
         if trait_name == "CValue" {
             violation.code = "type.c_pointer.pointee_unsupported";
             violation.message =
-                format!("型 `{source_type}` は C ポインタの読み書きに使用できません（`CValue`）。");
+                format!("型 `{source_type}` は C ポインタの読み書きや移動に使用できません（`CValue`）。");
             violation.notes = vec![ViolationNote::plain(
-                "数値、bool、C 互換の構造体、C ポインタを使います。型引数の値を読み書きする関数には where T: CValue を指定します。",
+                "数値、bool、C 互換の構造体、C ポインタを使います。型引数の参照先を扱う関数には where T: CValue を指定します。",
             )];
         }
         violation

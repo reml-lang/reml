@@ -1377,7 +1377,7 @@ mod tests {
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::CustomLlvm { .. }))
                 .count(),
-            258
+            262
         );
         assert_eq!(
             contract

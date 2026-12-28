@@ -1513,7 +1513,7 @@ pub(in super::super::super) fn apply_stdlib_contract_interop(
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| path.starts_with("std.interop."))
         .collect::<Vec<_>>();
-    assert_eq!(registrations.len(), 62, "std.interop projection drift");
+    assert_eq!(registrations.len(), 66, "std.interop projection drift");
     for (surface_key, canonical_path, signature_id, binding, _) in registrations {
         if scoped(canonical_path) {
             assert!(signature_id.starts_with("c-string-v1:") || signature_id.starts_with("c-output-v1:") || signature_id.starts_with("c-pointer-v1:"), "{canonical_path}");

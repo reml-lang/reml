@@ -1001,19 +1001,33 @@ C 互換構造体へのポインタは `unsafe` の範囲で `node.value` と読
 | `null()` | `() -> Option<CPtr<T>>` | `None` を返す |
 | `null_mut()` | `() -> Option<CMutPtr<T>>` | `None` を返す |
 | `as_const(address)` | `CMutPtr<T> -> CPtr<T>` | 同じアドレスを読み取り用として渡す |
+| `cast(address)` | `CPtr<T> -> CPtr<U>` | 同じアドレスを、別の参照先の型として渡す |
+| `cast_mut(address)` | `CMutPtr<T> -> CMutPtr<U>` | 同じアドレスを、書き込み権限を保ったまま別の参照先の型として渡す |
+| `offset(address, count)` | `(CPtr<T>, int) -> CPtr<T>`（`T: CValue`） | `unsafe` で要素 `count` 個分だけ進める。負の値で戻る |
+| `offset_mut(address, count)` | `(CMutPtr<T>, int) -> CMutPtr<T>`（`T: CValue`） | `unsafe` で要素 `count` 個分だけ、書き込み権限を保って進める |
 | `is_null(address)` | `Option<CPtr<T>> -> bool` | `None` か調べる |
 | `load_unchecked(address)` | `CPtr<T> -> T`（`T: CValue`） | `unsafe` で C の領域から値を読み取る |
 | `store_unchecked(address, value)` | `(CMutPtr<T>, T) -> ()`（`T: CValue`） | `unsafe` で C の領域へ値を書き込む |
 | `load_field_unchecked(address, field)` | `(CPtr<T>, string) -> F` | `unsafe` で C 構造体の指定フィールドを読み取る |
 | `store_field_unchecked(address, field, value)` | `(CMutPtr<T>, string, F) -> ()` | `unsafe` で C 構造体の指定フィールドを書き込む |
 
-`load_unchecked` と `store_unchecked` は総称関数の中でも使える。型引数には `T: CValue` を付ける。[満たす型と制限](../../../spec/boundaries/native-interop.md#c-ポインタの先の値cvalue)
+`load_unchecked`、`store_unchecked`、`offset`、`offset_mut` は総称関数の中でも使える。型引数には `T: CValue` を付ける。[満たす型と制限](../../../spec/boundaries/native-interop.md#c-ポインタの先の値cvalue)
+
+```reml
+unsafe fn at<T: CValue>(items: CPtr<T>, index: int) -> T = unsafe {
+  std.interop.c.pointer.load_unchecked(std.interop.c.pointer.offset(items, index))
+}
+```
+
+`offset` と `offset_mut` の1個分の幅は `type(MemoryLayout<T>).stride` と一致する。移動の途中と結果は、元のアドレスと同じ確保領域の中か、その末尾の直後に収める。範囲外への移動は、読み書きしなくても未定義となる。バイト単位で進めるには、`u8` へ変換してから移動する。
+
+`cast` と `cast_mut` の `U` は、受け取る側の型から決める。決まらない場合は `type.c_pointer.cast_target_unresolved` で拒否する。変換はアドレスを変えず、アラインメントや領域の内容も調べない。それらの条件は読み書きのときに満たす。`as_const`、`cast`、`offset` などの操作は直接呼び出す。関数値が必要な場合は `p => C.cast(p)` のように書く。 [移動と型変換の適合例](../../../spec/boundaries/cases/ffi/pointer-offset-cast.reml)
 
 空ポインタの `T` は束縛の型注釈や引数の期待型で指定できる。読み書きは `unsafe` の範囲で行う。読み取りには、正しくアラインされ、対象型で初期化された生存中の領域が必要となる。書き込みは、生存中で正しくアラインされ、書き込み権限のある領域を初期化できる。呼び出し元は領域の有効性と、別名経由のアクセスを含む同期を保証する。無効なアドレスを参照した場合の動作は未定義となる。
 
 フィールドの操作は対象 ABI 上の位置を使い、選択したフィールドを読み書きする。API でフィールドを指定する場合は `field` に文字列リテラルを使う。フィールド型には C 互換の基本スカラー、C オブジェクトポインタとその `Option`、C 互換構造体を使える。
 
-実行経路はネイティブ LLVM AOT。`load_unchecked` で構造体全体を値として読んだ場合はスナップショットを作る。直接フィールド操作は、外側の構造体の複製を省いて C の領域で行う。Reml 内で受け渡す汎用値にはアドレスの箱が使われる場合がある。 [Reml の連結リスト](../../../docs/examples/interop/c_linked_list/main.reml) · [対応する C コード](../../../docs/examples/interop/c_linked_list/c_linked_list.c)
+実行経路はネイティブ LLVM AOT。`load_unchecked` で構造体全体を値として読んだ場合はスナップショットを作る。直接フィールド操作は、外側の構造体の複製を省いて C の領域で行う。Reml 内で受け渡す汎用値にはアドレスの箱が使われる場合がある。読み書きと `extern "C"` の引数に `offset`、`cast`、`as_const` の呼び出しを直接書いた場合は、箱を作らずにアドレスを計算する。 [Reml の連結リスト](../../../docs/examples/interop/c_linked_list/main.reml) · [対応する C コード](../../../docs/examples/interop/c_linked_list/c_linked_list.c)
 
 ## 8. `std.interop.c.dylib`
 

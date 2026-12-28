@@ -2,10 +2,10 @@
   "schemaVersion": "reml.std-api-manifest/1",
   "source": "compiler/contracts/src/stdlib/v3::authored_contract",
   "counts": {
-    "values": 1164,
+    "values": 1168,
     "types": 570,
     "constructors": 585,
-    "total": 2319
+    "total": 2323
   },
   "entries": [
     {
@@ -9805,6 +9805,18 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.interop.c.pointer.cast",
+      "ownerNamespace": "std.interop.c.pointer",
+      "runtimeOwner": "std.interop.c"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.interop.c.pointer.cast_mut",
+      "ownerNamespace": "std.interop.c.pointer",
+      "runtimeOwner": "std.interop.c"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.interop.c.pointer.is_null",
       "ownerNamespace": "std.interop.c.pointer",
       "runtimeOwner": "std.interop.c"
@@ -9830,6 +9842,18 @@
     {
       "category": "value",
       "sourcePath": "std.interop.c.pointer.null_mut",
+      "ownerNamespace": "std.interop.c.pointer",
+      "runtimeOwner": "std.interop.c"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.interop.c.pointer.offset",
+      "ownerNamespace": "std.interop.c.pointer",
+      "runtimeOwner": "std.interop.c"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.interop.c.pointer.offset_mut",
       "ownerNamespace": "std.interop.c.pointer",
       "runtimeOwner": "std.interop.c"
     },

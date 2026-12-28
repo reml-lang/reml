@@ -128,7 +128,7 @@ pub(super) fn lower_operands(
         MirExprKind::Call { callee, args } => {
             value::call::operand_to_evaluate(*callee, expr.std_api_id, expr_map, ssa)
                 .into_iter()
-                .chain(args.iter().copied())
+                .chain(c_structs::call_operands(*callee, args, expr_map, ssa))
                 .collect()
         }
         MirExprKind::Identifier { .. } if ssa.panic_propagation => Vec::new(),

@@ -2894,6 +2894,8 @@ struct LlvmBuilder {
     parse_arg_cleanup_scopes: Vec<Vec<String>>,
     /// Reml RC closure created by expression evaluation and still awaiting a binding, return, or argument consumption.
     owned_closure_temporaries: HashSet<String>,
+    /// 箱に入れずに計算し、外部関数の引数として消費されるのを待つ C の番地。
+    computed_addresses: HashSet<String>,
     /// Values whose reference counts are decremented after a callback, tracked separately for each nested parse call.
     closure_arg_cleanup_scopes: Vec<Vec<String>>,
     /// Name of a local after its uniquely owned value moves to another binding.
@@ -3010,6 +3012,7 @@ impl LlvmSharedContext {
             owned_parse_temporaries: HashSet::new(),
             parse_arg_cleanup_scopes: Vec::new(),
             owned_closure_temporaries: HashSet::new(),
+            computed_addresses: HashSet::new(),
             closure_arg_cleanup_scopes: Vec::new(),
             moved_unique_locals: HashSet::new(),
         }

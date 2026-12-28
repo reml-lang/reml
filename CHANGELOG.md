@@ -4,6 +4,8 @@
 
 ## 未リリース
 
+- C ポインタを移動する `offset` / `offset_mut` と、参照先の型を変える `cast` / `cast_mut` を `std.interop.c.pointer` に加えました。`unsafe C.load_unchecked(C.offset(items, i))` のように、総称関数でも配列の要素を読み書きできます。読み書きや `extern "C"` の引数に直接書いた場合、AOT はアドレスの箱を確保しません。[C ポインタの操作](libraries/std/interop/reference.md)
+- `C.as_const` を関数値として渡すと、AOT の実行ファイルが異常終了していました。`type.c_pointer.operation_requires_direct_call` でビルド前に拒否します。`p => C.as_const(p)` と書けば動きます。
 - AOT で、総称関数、クロージャ、トレイトのメソッド、`Map` などを通した `i32` と `u32` が、負の値や 1,114,111 を超える値で `char scalar value out of range` になり停止するのを直しました。`char` と同じ形で受け渡していたのが原因です。
 - 総称関数の中で `load_unchecked` と `store_unchecked` を使えるようにしました。型引数には、C ポインタの先に置ける値を表す新しい組み込み制約 `CValue` を付けます（例: `unsafe fn read<T: CValue>(p: CPtr<T>) -> T`）。`CValue` という名前のトレイトは宣言できなくなります。[C ポインタの先の値](spec/boundaries/native-interop.md#c-ポインタの先の値cvalue)
 - 総称関数の中で `type(MemoryLayout<T>).size`、`.alignment`、`.stride` が使えるようになりました。型引数と同じ名前の `struct` があると、その大きさを返していたのも直しました。`size_t` などの C の整数型も調べられます。MIR 実行では型引数の大きさに対応していません。[layout の問い合わせ](spec/values/values-and-types.md)
