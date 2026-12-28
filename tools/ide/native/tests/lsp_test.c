@@ -124,7 +124,7 @@ int main(int argc, char **argv)
     helpers();
 #ifdef _WIN32
     if (argc < 2 || GetFileAttributesA(argv[1]) == INVALID_FILE_ATTRIBUTES) return 77; /* Skipped. */
-    const char *const folder = "C:/", *const document = "C:/Users/日本 語/x.reml";
+    const char *const folder = "C:/", *const document = "C:/work/日本 語/x.reml";
 #else
     if (argc < 2 || access(argv[1], X_OK)) return 77; /* Skipped. */
     const char *const folder = "/tmp", *const document = "/tmp/日本 語/x.reml";

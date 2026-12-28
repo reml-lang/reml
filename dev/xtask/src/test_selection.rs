@@ -1242,9 +1242,9 @@ mod tests {
     fn 空きの足りないディスクを見つける() {
         let output = "Filesystem 1024-blocks Used Available Capacity Mounted on\n\
              /dev/disk1 500000000 1 104857600 1% /\n\
-             /dev/disk2 500000000 1 7340032 99% /Volumes/Work Disk\n";
+             /dev/disk2 500000000 1 7340032 99% /mnt/Work Disk\n";
         assert_eq!(shortage(output, 7), None);
-        assert_eq!(shortage(output, 8), Some(("/Volumes/Work Disk".into(), 7)));
+        assert_eq!(shortage(output, 8), Some(("/mnt/Work Disk".into(), 7)));
     }
 
     #[test]

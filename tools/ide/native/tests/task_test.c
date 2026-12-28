@@ -134,8 +134,8 @@ static void filtering(void)
     CHECK(!output_location("see: /tmp/x.reml", path, sizeof(path), &line, &column));
     CHECK(!output_location("$ reml run /tmp/x.reml", path, sizeof(path), &line, &column));
 #ifdef _WIN32
-    CHECK(output_location("  --> C:\\Users\\日本\\a b.reml:2:27", path, sizeof(path), &line, &column));
-    CHECK(!strcmp(path, "C:\\Users\\日本\\a b.reml") && line == 2 && column == 27);
+    CHECK(output_location("  --> C:\\work\\日本\\a b.reml:2:27", path, sizeof(path), &line, &column));
+    CHECK(!strcmp(path, "C:\\work\\日本\\a b.reml") && line == 2 && column == 27);
     CHECK(output_location("type.mismatch: D:/x/y.reml:3:11: 型が一致しません", path, sizeof(path), &line, &column));
     CHECK(!strcmp(path, "D:/x/y.reml") && line == 3 && column == 11);
     CHECK(!output_location("note: C:foo.reml:3:11:", path, sizeof(path), &line, &column));
