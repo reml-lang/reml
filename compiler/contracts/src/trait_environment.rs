@@ -1777,6 +1777,21 @@ impl TraitIdentity {
         Self::prelude_marker("CValue")
     }
 
+    /// 成果物の前提条件で使う、C ポインタの先をアトミックに読み書きできる値の組み込み制約。
+    pub fn atomic_value_marker() -> Self {
+        Self::prelude_marker("AtomicValue")
+    }
+
+    /// 成果物の前提条件で使う、C ポインタの先でアトミックに計算できる整数の組み込み制約。
+    pub fn atomic_integer_marker() -> Self {
+        Self::prelude_marker("AtomicInteger")
+    }
+
+    /// 成果物の前提条件で使う、C に預けたまま何度も読める値の組み込み制約。
+    pub fn held_value_marker() -> Self {
+        Self::prelude_marker("HeldValue")
+    }
+
     /// 算術演算子に対応する標準トレイト。成果物はこれを宣言できないが、実装はできる。
     pub fn operator(name: &str) -> Self {
         Self {
@@ -2700,7 +2715,18 @@ impl TraitEnvironmentArtifact {
         let shareable = TraitIdentity::shareable_marker();
         let collection_key = TraitIdentity::collection_key_marker();
         let c_value = TraitIdentity::c_value_marker();
-        let sealed_traits = [&immutable, &shareable, &collection_key, &c_value];
+        let atomic_value = TraitIdentity::atomic_value_marker();
+        let atomic_integer = TraitIdentity::atomic_integer_marker();
+        let held_value = TraitIdentity::held_value_marker();
+        let sealed_traits = [
+            &immutable,
+            &shareable,
+            &collection_key,
+            &c_value,
+            &atomic_value,
+            &atomic_integer,
+            &held_value,
+        ];
         if self.package == immutable.definition_package {
             return Err(TraitEnvironmentError::InvalidPackageIdentity(
                 "言語組み込みのパッケージ識別子は成果物の発行元に使えません".into(),

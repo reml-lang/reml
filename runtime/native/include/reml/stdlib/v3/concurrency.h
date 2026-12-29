@@ -60,10 +60,6 @@ void* reml_std_concurrency_actor_spawn_actor(void* system, void* init, void* on_
 void* reml_std_concurrency_actor_stop(void* context);
 #define REML_V3_SYMBOL_CONCURRENCY_ABI_VALUE_STD_CONCURRENCY_ACTOR_TELL_0 "reml_std_concurrency_actor_tell"
 void* reml_std_concurrency_actor_tell(void* target, void* message);
-#define REML_V3_SYMBOL_CONCURRENCY_ABI_VALUE_STD_CONCURRENCY_ATOMIC_COMPARE_EXCHANGE_0 "reml_std_concurrency_atomic_compare_exchange"
-void* reml_std_concurrency_atomic_compare_exchange(void* atomic, void* current, void* new, void* success, void* failure);
-#define REML_V3_SYMBOL_CONCURRENCY_ABI_VALUE_STD_CONCURRENCY_ATOMIC_LOAD_0 "reml_std_concurrency_atomic_load"
-void* reml_std_concurrency_atomic_load(void* atomic, void* order);
 #define REML_V3_SYMBOL_CONCURRENCY_ABI_VALUE_STD_CONCURRENCY_CHANNEL_BOUNDED_0 "reml_std_concurrency_channel_bounded"
 void* reml_std_concurrency_channel_bounded(int64_t capacity);
 #define REML_V3_SYMBOL_CONCURRENCY_ABI_VALUE_STD_CONCURRENCY_CHANNEL_CAPACITY_0 "reml_std_concurrency_channel_capacity"

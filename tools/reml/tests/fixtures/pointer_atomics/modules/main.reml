@@ -1,0 +1,27 @@
+module main
+
+use std.interop.c.pointer as C
+use package.cells as Cells
+
+extern "C" {
+  @link_name("calloc") fn new_number(count: u64, size: u64) -> CMutPtr<i64>;
+  @link_name("calloc") fn new_byte(count: u64, size: u64) -> CMutPtr<u8>;
+  @link_name("calloc") fn new_flag(count: u64, size: u64) -> CMutPtr<bool>;
+  @link_name("calloc") fn new_address(count: u64, size: u64) -> CMutPtr<Option<CMutPtr<i64>>>;
+}
+
+fn twice<T: AtomicInteger>(slot: CMutPtr<T>, by: T) -> T = {
+  let _ = Cells.tick(slot, by)
+  Cells.tick(slot, by)
+}
+
+fn main() -> int = unsafe {
+  let (number, byte) = (new_number(1, 8), new_byte(1, 1))
+  let (flag, address) = (new_flag(1, 1), new_address(1, 8))
+  if twice(number, 5) != 5 || C.load_unchecked(number) != 10 { return 1 }
+  if twice(byte, 200) != 200 || C.load_unchecked(byte) != 144 { return 2 }
+  if Cells.replace(number, 7) != 10 || C.load_unchecked(number) != 7 { return 3 }
+  if Cells.replace(flag, true) || !Cells.replace(flag, false) { return 4 }
+  if Cells.replace(address, Some(number)) != None || Cells.replace(address, None) != Some(number) { return 5 }
+  0
+}

@@ -1513,7 +1513,7 @@ pub(in super::super::super) fn apply_stdlib_contract_interop(
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| path.starts_with("std.interop."))
         .collect::<Vec<_>>();
-    assert_eq!(registrations.len(), 66, "std.interop projection drift");
+    assert_eq!(registrations.len(), 78, "std.interop projection drift");
     for (surface_key, canonical_path, signature_id, binding, _) in registrations {
         if scoped(canonical_path) {
             assert!(signature_id.starts_with("c-string-v1:") || signature_id.starts_with("c-output-v1:") || signature_id.starts_with("c-pointer-v1:"), "{canonical_path}");
@@ -2801,6 +2801,9 @@ pub(super) fn scheme_from_signature(
                 "Shareable" => crate::typeck::driver::immutable::shareable_identity(),
                 "CollectionKey" => crate::typeck::driver::immutable::collection_key_identity(),
                 "CValue" => crate::typeck::driver::immutable::c_value_identity(),
+                "AtomicValue" => crate::typeck::driver::immutable::atomic_value_identity(),
+                "HeldValue" => crate::typeck::driver::immutable::held_value_identity(),
+                "AtomicInteger" => crate::typeck::driver::immutable::atomic_integer_identity(),
                 _ => return Err("constrained type parameter requires a custom scheme hook".into()),
             };
             let target_ty = Type::var(variables[parameter.name.as_str()]);

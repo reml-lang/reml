@@ -13,7 +13,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/collections.mk"
     },
     "concurrency": {
-      "surfaceCount": 259,
+      "surfaceCount": 264,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/concurrency.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/concurrency.rs",
@@ -53,7 +53,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/errors.mk"
     },
     "interop": {
-      "surfaceCount": 122,
+      "surfaceCount": 135,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/interop.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/interop.rs",

@@ -176,6 +176,87 @@ unsafe fn swap<T: CValue>(address: CMutPtr<T>, value: T) -> T = unsafe {
 
 AOT は、この読み書きや移動を含む総称関数を、呼び出しで決まった型ごとに生成します。生成できない `async fn` などの呼び出しは `backend.c_pointer.generic_access_unsupported` で拒否します。読み書きや移動を通常の関数に分けて呼び出してください。 [適合例](cases/ffi/generic-pointer-access.reml)
 
+<a name="c-の領域のアトミック操作"></a>
+
+### C の領域のアトミック操作
+
+複数のスレッドが同じ領域を同時に読み書きするときは、`std.interop.c.pointer` の `atomic_` で始まる操作を使います。どれも `unsafe` の範囲で直接呼び出します。
+
+```reml
+use std.concurrency.atomic.MemoryOrder
+use std.interop.c.pointer as C
+
+fn count<T: AtomicInteger>(total: CMutPtr<T>, amount: T) -> T = unsafe {
+  C.atomic_fetch_add(total, amount, MemoryOrder.Relaxed)
+}
+```
+
+- 読み取り、書き込み、交換、比較交換の型は、組み込み制約 `AtomicValue` を満たします。整数、`bool`、`CPtr<T>`、`CMutPtr<T>`、`FnPtr<Args, Ret>` と、それらのポインタを一度 `Option` で包んだ型です。
+- 加算、減算、ビット演算の型は、組み込み制約 `AtomicInteger` を満たします。整数だけです。桁あふれは折り返します。
+- 構造体、浮動小数点数、制約のない型引数は `type.atomic.value_unsupported` で拒否します。
+
+メモリ順序は `MemoryOrder.Acquire` のように名前で書きます。変数や式で渡すと `type.atomic.memory_order_literal_required` で拒否します。次の表にない順序は `type.atomic.memory_order_invalid` で拒否します。
+
+| 操作 | 使える順序 |
+| --- | --- |
+| `atomic_load`、`atomic_compare_exchange` の失敗時 | `Relaxed`、`Acquire`、`SeqCst` |
+| `atomic_store` | `Relaxed`、`Release`、`SeqCst` |
+| `atomic_exchange`、`atomic_fetch_*`、`atomic_compare_exchange` の成功時 | すべて |
+
+書き換える操作は、どれも書き換える前の値を返します。`atomic_compare_exchange` は、返した値が `current` と等しければ書き換えに成功しています。見かけ上の失敗はありません。ポインタは番地で比べます。
+
+領域は、値の大きさの倍数の番地に置きます。別のスレッドが、同じ領域をアトミックでない操作で同時に書き換えてはいけません。どちらかに反した場合の動作は未定義です。C の側と領域を共有するときは、C の側でも `_Atomic` の操作を使います。
+
+使える経路は、ネイティブの LLVM AOT です。 [適合例](cases/ffi/pointer-atomics.reml) · [操作の一覧](../../libraries/std/interop/reference.md)
+
+C と領域を共有しない値には、`std.concurrency.atomic` の `Atomic<T>` を使います。使える型、メモリ順序、戻り値はこの節と同じで、`unsafe` は要りません。 [`Atomic<T>` の適合例](cases/ffi/shared-atomic.reml) · [`Atomic<T>` の操作](../../libraries/std/concurrency/reference.md#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面)
+
+<a name="値を-c-に預ける操作"></a>
+
+### 値を C に預ける操作
+
+C の関数には、コールバックと一緒に `void *` を1つ受け取り、後でコールバックへ渡し返すものがあります。`std.interop.c.pointer` の `hold` は、Reml の値をこの番地に変えます。
+
+```reml
+use std.interop.c.pointer as C
+
+type Work = fn() -> ()
+type State = CMutPtr<C.Held<Work>>
+
+extern "C" {
+  fn pthread_create(thread: CMutPtr<u64>, attributes: Option<CPtr<u8>>, entry: FnPtr<(State,), Option<CMutPtr<u8>>>, state: State) -> i32;
+}
+
+fn enter(state: State) -> Option<CMutPtr<u8>> = {
+  let work = unsafe C.take_held(state)
+  work()
+  None
+}
+
+fn start(thread: CMutPtr<u64>, work: Work) -> i32 = unsafe {
+  pthread_create(thread, None, enter, C.hold(work))
+}
+```
+
+| 操作 | 値の所有 | 番地 |
+| --- | --- | --- |
+| `hold(value)` | 番地へ移る | 新しい番地。null にはならない |
+| `read_held(address)` | 番地に残り、共有する値を返す | 引き続き使える |
+| `take_held(address)` | 呼び出し側へ戻る | 使えなくなる |
+
+- 預けられる値は、所有する値です。クロージャ、`Buffer`、`Option`、`()` も預けられます。借用と、借用を捕捉したクロージャは `ownership.storage.borrow_escape` で拒否します。
+- 一意に所有する値は、`hold` に渡した時点で移ります。元の変数を使うと `ownership.unique.use_after_move` で拒否します。
+- `read_held` の型は、組み込み制約 `HeldValue` を満たします。`Shareable` を満たす値、関数、C ポインタ、`FnPtr` です。`Buffer` などの一意に所有する値は `type.c_pointer.held_not_shareable` で拒否します。
+- `Held<T>` は中を見せない型です。`load_unchecked` や `offset` は使えません。
+
+`hold` は `unsafe` を必要とせず、効果は `mem` です。`read_held` と `take_held` は `unsafe` の範囲で呼び出します。3つとも、関数値にはせず直接呼び出します。
+
+預けた関数は C から呼ばれます。関数の効果は、`hold` を呼んだ関数の効果に数えます。利用者が定義した効果を起こす関数は、受け取るハンドラがないため `ffi.contract.held_function_effect` で拒否します。引数で受け取った関数や、レコードなどに入れた関数の効果は、この検査では分かりません。処理されない効果が起きるとパニックになります。
+
+取り戻さなかった値は解放されません。`take_held` は、1つの番地につき1回だけ呼び出します。取り戻した番地や、`hold` が返していない番地を `read_held` や `take_held` に渡した場合の動作は未定義です。実装は、分かる範囲でパニックにします。複数のスレッドから同時に `read_held` を呼べますが、`take_held` は、ほかのスレッドが使い終えてから呼び出します。
+
+使える経路は、ネイティブの LLVM AOT です。 [適合例](cases/ffi/pointer-held.reml) · [操作の一覧](../../libraries/std/interop/reference.md)
+
 構築式は型名に続けて全フィールドを一度ずつ指定し、初期化式を記述順に評価します。フィールドを `value.field` で参照し、レコードパターンで分解できます。`with` は元の式と各更新式を一度ずつ評価し、同じ構造体型の新しい値を作ります。フィールドは不変で、`var` の束縛では値全体を再代入できます。
 
 通常の型の組み合わせには構造レコードかその型エイリアスを使えます。独立した型や固有 `impl` を設ける場合は `type Name = new { ... }` を使えます。 [合成型](../values/values-and-types.md#a2-合成型データ構造の表現) · [フィールド型と C ABI の配置](../../libraries/std/interop/reference.md#73-レイアウト契約)

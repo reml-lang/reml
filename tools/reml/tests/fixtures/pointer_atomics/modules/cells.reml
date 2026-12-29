@@ -1,0 +1,13 @@
+module cells
+
+use std.concurrency.atomic.MemoryOrder
+use std.interop.c.pointer as C
+
+/// `AtomicValue` は `CValue` も満たすので、普通の読み書きもできる。
+pub fn replace<T: AtomicValue>(slot: CMutPtr<T>, value: T) -> T = unsafe {
+  let before = C.atomic_exchange(slot, value, MemoryOrder.AcqRel)
+  C.store_unchecked(slot, C.load_unchecked(slot))
+  before
+}
+
+pub fn tick<T: AtomicInteger>(slot: CMutPtr<T>, by: T) -> T = unsafe C.atomic_fetch_add(slot, by, MemoryOrder.Relaxed)

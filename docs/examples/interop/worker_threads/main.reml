@@ -1,0 +1,86 @@
+// 結果を返すスレッドと、待つ間は眠るロックを、C のコードなしで作る。
+use std.concurrency.atomic.MemoryOrder
+use std.interop.c.function.FnPtr
+use std.interop.c.pointer as C
+
+type Job = CMutPtr<C.Held<fn() -> ()>>
+type Address = CMutPtr<u8>
+/// 終わったスレッドは、結果を預けた番地を `result` に書く。
+type Thread<T> = { id: u64, result: CMutPtr<CMutPtr<C.Held<T>>> }
+/// 0は空き、1は使用中、2は使用中で待っているスレッドがある。
+type Lock = CMutPtr<u32>
+
+extern "C" {
+  fn calloc(count: u64, size: u64) -> Address;
+  fn free(address: Address) -> ();
+  fn pthread_create(thread: CMutPtr<u64>, attributes: Option<CPtr<u8>>, entry: FnPtr<(Job,), Option<Address>>, state: Job) -> i32;
+  fn pthread_join(thread: u64, result: Option<Address>) -> i32;
+  // macOS 14.4 以降。番地の値が `value` と同じ間だけ眠る。
+  fn os_sync_wait_on_address(address: Lock, value: u64, size: u64, flags: u32) -> i32;
+  fn os_sync_wake_by_address_any(address: Lock, size: u64, flags: u32) -> i32;
+}
+
+fn enter(job: Job) -> Option<Address> = {
+  let work = unsafe C.take_held(job)
+  work()
+  None
+}
+
+fn start<T>(work: fn() -> T) -> Thread<T> = unsafe {
+  let result: CMutPtr<CMutPtr<C.Held<T>>> = C.cast_mut(calloc(1, 8))
+  let id: CMutPtr<u64> = C.cast_mut(calloc(1, 8))
+  let job: fn() -> () = () => {
+    let value = C.hold(work())
+    unsafe C.store_unchecked(result, value)
+  }
+  if pthread_create(id, None, enter, C.hold(job)) != 0 { panic("スレッドを作れない") }
+  let thread: Thread<T> = { id: C.load_unchecked(id), result: result }
+  free(C.cast_mut(id))
+  thread
+}
+
+fn finish<T>(thread: Thread<T>) -> T = unsafe {
+  if pthread_join(thread.id, None) != 0 { panic("スレッドを待てない") }
+  let value = C.take_held(C.load_unchecked(thread.result))
+  free(C.cast_mut(thread.result))
+  value
+}
+
+fn new_lock() -> Lock = unsafe C.cast_mut(calloc(1, 4))
+
+fn acquire(lock: Lock) -> () = unsafe {
+  if C.atomic_compare_exchange(lock, 0, 1, MemoryOrder.Acquire, MemoryOrder.Relaxed) != 0 {
+    while C.atomic_exchange(lock, 2, MemoryOrder.Acquire) != 0 { let _ = os_sync_wait_on_address(lock, 2, 4, 0) }
+  }
+}
+
+fn release(lock: Lock) -> () = unsafe {
+  if C.atomic_exchange(lock, 0, MemoryOrder.Release) == 2 { let _ = os_sync_wake_by_address_any(lock, 4, 0) }
+}
+
+fn with_lock<T>(lock: Lock, body: fn() -> T) -> T = {
+  acquire(lock)
+  let value = body()
+  release(lock)
+  value
+}
+
+fn main() -> int = unsafe {
+  let lock = new_lock()
+  let total: CMutPtr<i64> = C.cast_mut(calloc(1, 8))
+  let count: fn(int) -> string = number => {
+    for i in 0..50000 {
+      with_lock(lock, () => { unsafe C.store_unchecked(total, C.load_unchecked(total) + 1) })
+    }
+    "t{number}"
+  }
+  var threads: List<Thread<string>> = []
+  for i in 0..8 { threads = threads.push_front(start(() => count(i))) }
+  var names = ""
+  for thread in threads { names = finish(thread) + names }
+  let numbers = finish(start(() => [1, 2, 3]))
+  println("{names} {C.load_unchecked(total)} {numbers.len}")
+  free(C.cast_mut(total))
+  free(C.cast_mut(lock))
+  0
+}

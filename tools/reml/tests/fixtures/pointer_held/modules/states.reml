@@ -1,0 +1,12 @@
+module states
+
+use std.interop.c.pointer as C
+
+pub fn keep<T>(value: T) -> CMutPtr<C.Held<T>> = C.hold(value)
+
+/// 共有できる値なら、`HeldValue` を満たす。
+pub fn peek_shareable<T: Shareable>(state: CPtr<C.Held<T>>) -> T = peek(state)
+
+pub fn peek<T: HeldValue>(state: CPtr<C.Held<T>>) -> T = unsafe C.read_held(state)
+
+pub fn finish<T>(state: CMutPtr<C.Held<T>>) -> T = unsafe C.take_held(state)

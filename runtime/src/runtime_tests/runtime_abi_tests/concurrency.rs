@@ -2,52 +2,8 @@
 use super::*;
 
 #[test]
-fn p50_atomic_and_bounded_channel_preserve_ownership_and_state() {
+fn p50_bounded_channel_preserves_ownership_and_state() {
     unsafe {
-        let relaxed = reml_adt_new(0, std::ptr::null_mut());
-        let acquire = reml_adt_new(1, std::ptr::null_mut());
-        let release = reml_adt_new(2, std::ptr::null_mut());
-        let seq_cst = reml_adt_new(4, std::ptr::null_mut());
-
-        let initial = reml_box_i64(11);
-        let atomic = super::super::reml_std_concurrency_atomic_new(initial);
-        dec_ref(initial);
-        let loaded = super::super::reml_std_concurrency_atomic_load(atomic, acquire);
-        assert_eq!(reml_unbox_i64(loaded), 11);
-        dec_ref(loaded);
-        assert!(super::super::reml_std_concurrency_atomic_load(atomic, release).is_null());
-
-        let expected = reml_box_i64(11);
-        let replacement = reml_box_i64(29);
-        let exchanged = super::super::reml_std_concurrency_atomic_compare_exchange(
-            atomic,
-            expected,
-            replacement,
-            seq_cst,
-            acquire,
-        );
-        assert!(reml_is_ctor_Ok(exchanged));
-        assert_eq!(reml_unbox_i64(reml_ctor_payload_Ok(exchanged)), 11);
-        dec_ref(exchanged);
-        dec_ref(expected);
-        dec_ref(replacement);
-
-        let wrong = reml_box_i64(7);
-        let replacement = reml_box_i64(31);
-        let rejected = super::super::reml_std_concurrency_atomic_compare_exchange(
-            atomic,
-            wrong,
-            replacement,
-            relaxed,
-            seq_cst,
-        );
-        assert!(reml_is_ctor_Err(rejected));
-        assert_eq!(reml_unbox_i64(reml_ctor_payload_Err(rejected)), 29);
-        dec_ref(rejected);
-        dec_ref(wrong);
-        dec_ref(replacement);
-        dec_ref(atomic);
-
         let endpoints = super::super::reml_std_concurrency_channel_bounded(1);
         assert!(!endpoints.is_null());
         let sender = reml_tuple_get(endpoints, 0);
@@ -98,10 +54,6 @@ fn p50_atomic_and_bounded_channel_preserve_ownership_and_state() {
         assert!(reml_ctor_payload_Ok(closed).is_null());
         dec_ref(closed);
         dec_ref(endpoints);
-
-        for order in [relaxed, acquire, release, seq_cst] {
-            dec_ref(order);
-        }
     }
 }
 

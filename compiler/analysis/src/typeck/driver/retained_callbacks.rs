@@ -24,6 +24,8 @@ pub(super) enum Requirement {
     PureFilter,
     Watcher,
     Parallel,
+    /// C に預けた関数。C から呼ばれるときには、利用者の効果を受け取るハンドラがない。
+    Held,
 }
 
 impl Requirement {
@@ -32,6 +34,7 @@ impl Requirement {
             Self::PureFilter => false,
             Self::Watcher => matches!(effect, "io" | "io.blocking" | "write"),
             Self::Parallel => matches!(effect, "mem" | "read" | "panic"),
+            Self::Held => true,
         }
     }
 }
@@ -42,6 +45,7 @@ fn required_callbacks(id: StdApiId) -> &'static [(Requirement, usize)] {
         WATCH => &[(Requirement::Watcher, 1)],
         WATCH_WITH_LIMITS => &[(Requirement::Watcher, 2)],
         GENERATE => &[(Requirement::Parallel, 1)],
+        super::c_structs::HOLD => &[(Requirement::Held, 0)],
         REDUCE_CHUNKS | REDUCE_RANGE => &[(Requirement::Parallel, 3), (Requirement::Parallel, 4)],
         _ => &[],
     }
@@ -67,6 +71,7 @@ pub(super) fn check(
     references: &HashMap<String, HashSet<Span>>,
     sources: &HashMap<String, HashMap<Span, Span>>,
     allowed_name: impl Fn(&str, Requirement) -> bool,
+    runs_without_handler: impl Fn(&str) -> bool,
     returned_is_allowed: impl Fn(&TypedExpr, Requirement) -> bool,
     lambda_facts: impl Fn(
         &TypedExpr,
@@ -129,6 +134,12 @@ pub(super) fn check(
             }
         });
         let callable_is_allowed = |argument: &TypedExpr, requirement: Requirement| {
+            // 預ける値が関数でなければ、効果は起きない。
+            if requirement == Requirement::Held
+                && super::callable_type_parts(&argument.ty).is_none()
+            {
+                return true;
+            }
             let mut pending = vec![argument];
             while let Some(value) = pending.pop() {
                 let value = resolve_literal_projection(
@@ -147,6 +158,20 @@ pub(super) fn check(
                             return false;
                         }
                         let facts = lambda_facts(body, owner, refs, sources, &expressions);
+                        if requirement == Requirement::Held {
+                            if facts
+                                .direct
+                                .keys()
+                                .all(|effect| runs_without_handler(effect))
+                                && facts
+                                    .local_callees
+                                    .keys()
+                                    .all(|name| allowed_name(name, requirement))
+                            {
+                                continue;
+                            }
+                            return false;
+                        }
                         if (requirement == Requirement::Parallel && facts.parallel_state_unproved)
                             || (!requirement.allows("write")
                                 && observable_assignment_span(body).is_some())
@@ -179,9 +204,16 @@ pub(super) fn check(
                     TypedExprKind::Match { arms, .. } if !arms.is_empty() => {
                         pending.extend(arms.iter().map(|arm| &arm.body));
                     }
+                    // 引数など、変数を通して効果が分からなくなった関数は預けられる。
+                    TypedExprKind::Identifier { .. }
+                        if requirement == Requirement::Held
+                            && refs.is_some_and(|refs| refs.contains(&value.span)) => {}
+                    TypedExprKind::Identifier { .. } => return false,
                     TypedExprKind::Call { .. }
                         if requirement != Requirement::Parallel
                             && returned_is_allowed(value, requirement) => {}
+                    TypedExprKind::Call { .. } => return false,
+                    _ if requirement == Requirement::Held => {}
                     _ => return false,
                 }
             }
@@ -226,6 +258,15 @@ pub(super) fn check(
                         "ファイル監視のコールバックの効果を確認できません",
                         "監視のコールバックの効果は io、io.blocking、mut の範囲である必要があります。",
                     ),
+                    Requirement::Held => {
+                        violations.push(TypecheckViolation::ffi_call_boundary(
+                            argument.map_or(node.span, |arg| arg.span),
+                            "hold",
+                            "ffi.contract.held_function_effect",
+                            "利用者が定義した効果を起こす関数は C に預けられません。C から呼ばれるときには、効果を受け取るハンドラがないためです。関数の中で効果を処理してください",
+                        ));
+                        continue;
+                    }
                     Requirement::Parallel => (
                         "parallel_callback",
                         "並列処理のコールバックをワーカーで実行できると確認できません",

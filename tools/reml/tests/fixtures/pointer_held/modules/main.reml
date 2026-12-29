@@ -1,0 +1,28 @@
+module main
+
+use package.states as States
+
+type Point = { x: int, name: string }
+
+fn main() -> int = {
+  let number = States.keep(7)
+  if States.peek_shareable(number) != 7 || States.finish(number) != 7 { return 1 }
+  let text = States.keep("a{1}")
+  if States.peek(text) != "a1" || States.finish(text) != "a1" { return 2 }
+  let point: Point = { x: 3, name: "p{1}" }
+  let held = States.keep(point)
+  let copy = States.peek(held)
+  if copy.name != "p1" { return 3 }
+  let back = States.finish(held)
+  if back.x != 3 || back.name != "p1" { return 4 }
+  let names = ["x{1}"]
+  let work: fn() -> string = () => names[0]
+  let state = States.keep(work)
+  if States.peek(state)() != "x1" || States.finish(state)() != "x1" { return 5 }
+  let buffer: Buffer<int> = [1, 2, *]
+  let owner = States.finish(States.keep(buffer))
+  if owner.len() != 2 { return 6 }
+  let some: Option<string> = Some("s{1}")
+  if States.finish(States.keep(some)) != Some("s1") { return 7 }
+  0
+}

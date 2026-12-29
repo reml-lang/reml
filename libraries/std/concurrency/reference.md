@@ -85,7 +85,7 @@
 
 | 領域 | 扱う型・操作・関心 | 本章内の入口 |
 | --- | --- | --- |
-| `std.concurrency.atomic` | `Atomic<T>`、`MemoryOrder`、値の読取りと比較交換 | [§4.1](#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面) |
+| `std.concurrency.atomic` | `Atomic<T>`、`MemoryOrder`、値の生成・読み書き・交換・比較交換・加減算 | [§4.1](#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面) |
 | `std.concurrency.channel` | bounded channelの生成・送受信・close、非blocking操作 | [§4.1](#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面)・[§4.2](#42-非blocking-channelとchannel-backed-stream) |
 | `std.concurrency.task` | `Task`, `TaskScope`, `spawn`, `join_task`, `cancel`, `timeout`, `retry` | [§9〜§10](#9-stdconcurrencytask-task--taskscope-契約)。`join`と`join_task`の区別は§9に従う |
 | `std.concurrency.stream` | `AsyncStream<T>`、backpressure、`Iter<Future<T>>`との接続面 | [§6〜§7](#6-stdconcurrencystream-asyncstream-の位置付け)。現行の有限sourceと将来の変換案を読み分ける |
@@ -101,7 +101,7 @@
 
 ### 4.1 `std.concurrency.atomic` / `std.concurrency.channel` の最小実行面
 
-P50で再開したatomicとbounded channelの正準型・関数は次とする。以下は型と8関数の宣言断片であり、単独で実行する例ではない。
+P50で再開したatomicとbounded channelの正準型・関数は次とする。以下は型と13関数の宣言断片であり、単独で実行する例ではない。
 
 ```reml
 pub type Atomic<T>
@@ -112,8 +112,13 @@ pub type Cancellation
 pub type ReceiveError = AsyncError
 pub type SendError<T> = { error: AsyncError, value: T }
 
-fn atomic.compare_exchange<T>(value: Atomic<T>, current: T, new: T, success: MemoryOrder, failure: MemoryOrder) -> Result<T, T>
-fn atomic.load<T>(value: Atomic<T>, order: MemoryOrder) -> T
+fn atomic.new<T: AtomicValue>(value: T) -> Atomic<T>
+fn atomic.load<T: AtomicValue>(value: Atomic<T>, order: MemoryOrder) -> T
+fn atomic.store<T: AtomicValue>(value: Atomic<T>, new: T, order: MemoryOrder) -> ()
+fn atomic.exchange<T: AtomicValue>(value: Atomic<T>, new: T, order: MemoryOrder) -> T
+fn atomic.compare_exchange<T: AtomicValue>(value: Atomic<T>, current: T, new: T, success: MemoryOrder, failure: MemoryOrder) -> T
+fn atomic.fetch_add<T: AtomicInteger>(value: Atomic<T>, amount: T, order: MemoryOrder) -> T
+fn atomic.fetch_sub<T: AtomicInteger>(value: Atomic<T>, amount: T, order: MemoryOrder) -> T
 fn channel.bounded<T>(capacity: int) -> (Sender<T>, Receiver<T>)
 fn channel.capacity<T>(sender: Sender<T>) -> int
 fn channel.close<T>(sender: Sender<T>) -> ()
@@ -122,19 +127,40 @@ fn channel.receive<T>(receiver: Receiver<T>, cancellation: Cancellation) -> Resu
 fn channel.send<T>(sender: Sender<T>, value: T, cancellation: Cancellation) -> Result<(), SendError<T>>
 ```
 
-**共有値とメモリ順序。** `Atomic<T>`はruntime所有の不透明共有値である。`load`の`order`と`compare_exchange`の`failure`が受理する値は、次のとおりである。
+**共有値。** `Atomic<T>`は、複数のタスクが同時に読み書きできる1つの値である。変数、レコード、`List`、クロージャに写しても、同じ値を指す。操作に`unsafe`は要らない。
 
-| orderを指定する場所 | 受理する値 |
+```reml
+use std.concurrency.atomic as Atomic
+use std.concurrency.atomic.MemoryOrder
+
+fn work(count: Atomic<int>) -> int = {
+  for i in 0..1000 { let _ = Atomic.fetch_add(count, 1, MemoryOrder.Relaxed) }
+  0
+}
+
+fn main() -> int = {
+  let count = Atomic.new(0)
+  let task = spawn async { work(count) }
+  let _ = work(count)
+  let _ = join task
+  println("{Atomic.load(count, MemoryOrder.SeqCst)}")
+  0
+}
+```
+
+`T`に使えるのは、整数、`bool`、Cポインタ、`FnPtr`と、それらのポインタの`Option`である。`fetch_add`と`fetch_sub`は整数だけを受け付け、桁あふれは折り返す。ほかの型は`type.atomic.value_unsupported`で拒否する。文字列やレコードを共有するときは[`Mutex<T>`](#43-stream-pullpipeと同期owner)を使う。
+
+**メモリ順序。** 順序は`MemoryOrder.Acquire`のように名前で書く。変数や式で渡すと`type.atomic.memory_order_literal_required`で、表にない順序は`type.atomic.memory_order_invalid`で拒否する。
+
+| 操作 | 使える順序 |
 | --- | --- |
-| `load`の`order` | `Relaxed`、`Acquire`、`SeqCst`だけを受理する |
-| `compare_exchange`の`failure` | `Relaxed`、`Acquire`、`SeqCst`だけを受理する |
+| `load`、`compare_exchange`の`failure` | `Relaxed`、`Acquire`、`SeqCst` |
+| `store` | `Relaxed`、`Release`、`SeqCst` |
+| `exchange`、`fetch_add`、`fetch_sub`、`compare_exchange`の`success` | すべて |
 
-**比較交換。** `compare_exchange`は現在値と`current`を値意味論で比較する。結果と値の対応は次のとおりである。success/failure orderの不正な組合せはfail-closedとする。
+**戻り値。** `exchange`、`compare_exchange`、`fetch_add`、`fetch_sub`は、書き換える前の値を返す。`compare_exchange`は、値が`current`と等しいときだけ`new`に書き換える。返った値が`current`と等しければ成功している。見かけ上の失敗はない。
 
-| 比較結果 | atomicに対する操作 | 戻り値 |
-| --- | --- | --- |
-| 現在値と`current`が一致する | `new`へ交換する | 交換前の値を`Ok`へ返す |
-| 一致しない | 交換しない | 観測した現在値を`Err`へ返す |
+操作は直接呼び出す。関数値が必要なときは`value => Atomic.new(value)`のように書く。使える経路はネイティブのLLVM AOTである。Cと共有する領域には、[Cポインタのアトミック操作](../../../spec/boundaries/native-interop.md#c-の領域のアトミック操作)を使う。
 
 **channelの生成。** `bounded`の`capacity`は正の`int`でなければならない。返されるsenderとreceiverは、同じFIFO state（先入れ先出しの状態）を共有する。送信側と受信側のendpoint種別を交換して使用できない。
 
@@ -160,7 +186,7 @@ fn channel.send<T>(sender: Sender<T>, value: T, cancellation: Cancellation) -> R
 
 **取消token。** `Cancellation`はruntime tokenの不透明型である。現行frontendは既定引数を表現しないため、`send` / `receive`では明示的に渡す。token生成の正準公開面は[§4.3の`task.cancellation`](#43-stream-pullpipeと同期owner)を参照する。
 
-orderの組合せ、値比較、endpointと失敗値の所有、公開型とnative ABIの対応は実行台帳F405・F420で照合する。ABIの表現や保存済みfixtureの結果と、型・操作の公開契約を分けて確認する。
+endpointと失敗値の所有、公開型とnative ABIの対応は実行台帳F405・F420で照合する。ABIの表現や保存済みfixtureの結果と、型・操作の公開契約を分けて確認する。
 
 ### 4.2 非blocking channelとchannel-backed stream
 

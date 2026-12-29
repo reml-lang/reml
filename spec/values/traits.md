@@ -244,6 +244,10 @@ fn main() -> int = read_score(40) + read_score(true)
 
 組み込み制約 `T: CValue` は、C ポインタの先に置いて直接読み書きできる値を表します。数値、`bool`、C 互換構造体、C ポインタとその `Option` が満たします。型引数を持つ要求とパッケージでの扱いは `CollectionKey` と同じで、宣言・実装は `type.c_value.sealed` で拒否します。 [C ポインタの先の値](../boundaries/native-interop.md#c-ポインタの先の値cvalue)
 
+組み込み制約 `T: AtomicValue` と `T: AtomicInteger` は、C ポインタの先と `Atomic<T>` でアトミックに扱える値を表します。`AtomicValue` は整数、`bool`、C ポインタ、`FnPtr`、ポインタの `Option` が満たし、`AtomicInteger` は整数だけが満たします。`AtomicInteger` を満たす型は `AtomicValue` を、`AtomicValue` を満たす型は `CValue` を満たします。パッケージでの扱いは `CValue` と同じで、宣言・実装は `type.atomic_value.sealed` と `type.atomic_integer.sealed` で拒否します。 [C の領域のアトミック操作](../boundaries/native-interop.md#c-の領域のアトミック操作)
+
+組み込み制約 `T: HeldValue` は、C に預けたまま何度も読み出せる値を表します。`Shareable` を満たす型、関数、C ポインタ、`FnPtr` が満たします。`T: Shareable` か `T: CValue` を付けた型引数も満たします。パッケージでの扱いは `CValue` と同じで、宣言・実装は `type.held_value.sealed` で拒否します。 [値を C に預ける操作](../boundaries/native-interop.md#値を-c-に預ける操作)
+
 **要求を受け渡す手順。** 関数のSchemeは、型と構造化したobligationを同時に一般化します。
 
 利用時には、同じ量化変数の代入を両方へ適用します。

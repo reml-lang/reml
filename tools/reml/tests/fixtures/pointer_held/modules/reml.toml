@@ -1,0 +1,7 @@
+[package]
+name = "pointer-held-modules"
+version = "0.1.0"
+
+[build]
+entry = "main.reml"
+source_root = "."

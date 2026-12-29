@@ -17,42 +17,6 @@ int main(void) {
     size_t frees_before = reml_debug_get_free_count();
 #endif
 
-    void* relaxed = reml_adt_new(0, NULL);
-    void* acquire = reml_adt_new(1, NULL);
-    void* release = reml_adt_new(2, NULL);
-    void* seq_cst = reml_adt_new(4, NULL);
-    void* initial = reml_box_i64(11);
-    void* atomic = reml_std_concurrency_atomic_new_v1(initial);
-    dec_ref(initial);
-
-    void* loaded = reml_std_concurrency_atomic_load(atomic, acquire);
-    assert(reml_unbox_i64(loaded) == 11);
-    dec_ref(loaded);
-    assert(reml_std_concurrency_atomic_load(atomic, release) == NULL);
-
-    void* expected = reml_box_i64(11);
-    void* replacement = reml_box_i64(29);
-    void* exchanged = reml_std_concurrency_atomic_compare_exchange(
-        atomic, expected, replacement, seq_cst, acquire
-    );
-    assert(reml_is_ctor_Ok(exchanged));
-    assert(reml_unbox_i64(reml_adt_payload(exchanged)) == 11);
-    dec_ref(exchanged);
-    dec_ref(expected);
-    dec_ref(replacement);
-
-    expected = reml_box_i64(7);
-    replacement = reml_box_i64(31);
-    void* rejected = reml_std_concurrency_atomic_compare_exchange(
-        atomic, expected, replacement, relaxed, seq_cst
-    );
-    assert(reml_is_ctor_Err(rejected));
-    assert(reml_unbox_i64(reml_adt_payload(rejected)) == 29);
-    dec_ref(rejected);
-    dec_ref(expected);
-    dec_ref(replacement);
-    dec_ref(atomic);
-
     void* endpoints = reml_std_concurrency_channel_bounded(1);
     assert(endpoints != NULL);
     void* sender = reml_tuple_get(endpoints, 0);
@@ -106,11 +70,6 @@ int main(void) {
     assert(reml_adt_payload(closed) == NULL);
     dec_ref(closed);
     dec_ref(endpoints);
-
-    dec_ref(relaxed);
-    dec_ref(acquire);
-    dec_ref(release);
-    dec_ref(seq_cst);
 
 #ifdef DEBUG
     assert(reml_debug_get_alloc_count() - allocations_before ==

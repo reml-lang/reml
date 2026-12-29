@@ -1,0 +1,6 @@
+// Buffer を捕捉したクロージャを預けた後は、元の Buffer を使えない。
+fn main() -> int = {
+  let buffer: Buffer<int> = [1, *]
+  let _ = std.interop.c.pointer.hold(() => buffer.len())
+  buffer.len()
+}

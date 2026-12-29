@@ -19,6 +19,7 @@ const OPAQUE: &[(&str, &[&str], &str)] = &[
     ("NonNullPtr", &["T"], "raw"),
     ("CPtr", &["T"], "pointer"),
     ("CMutPtr", &["T"], "pointer"),
+    ("std.interop.c.pointer.Held", &["T"], "pointer"),
     ("std.interop.c.string.CString", &[], "string"),
     ("std.interop.c.string.CStrView", &[], "string"),
     (C_OUTPUT_BUFFER_TYPE, &[], "output"),
@@ -292,7 +293,7 @@ mod tests {
         let c_type_count = C_SCALAR_ALIASES.len() + CIntegerType::ALL.len();
         assert_eq!(
             contract.surfaces.len(),
-            37 + C_STRING_ERROR_TAGS.len() + C_OUTPUT_ERROR_TAGS.len() + c_type_count
+            38 + C_STRING_ERROR_TAGS.len() + C_OUTPUT_ERROR_TAGS.len() + c_type_count
         );
         assert_eq!(
             contract
@@ -300,7 +301,7 @@ mod tests {
                 .iter()
                 .filter(|surface| surface.category == StdlibCategory::Type)
                 .count(),
-            25 + c_type_count
+            26 + c_type_count
         );
         assert_eq!(
             contract

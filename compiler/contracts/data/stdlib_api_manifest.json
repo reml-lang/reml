@@ -2,10 +2,10 @@
   "schemaVersion": "reml.std-api-manifest/1",
   "source": "compiler/contracts/src/stdlib/v3::authored_contract",
   "counts": {
-    "values": 1168,
-    "types": 570,
+    "values": 1185,
+    "types": 571,
     "constructors": 585,
-    "total": 2323
+    "total": 2341
   },
   "entries": [
     {
@@ -7291,6 +7291,12 @@
     },
     {
       "category": "type",
+      "sourcePath": "std.interop.c.pointer.Held",
+      "ownerNamespace": "std.interop.c.pointer",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "std.interop.c.string.CStrView",
       "ownerNamespace": "std.interop.c.string",
       "runtimeOwner": "language.prelude"
@@ -8371,7 +8377,37 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.concurrency.atomic.exchange",
+      "ownerNamespace": "std.concurrency.atomic",
+      "runtimeOwner": "std.concurrency.atomic"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.concurrency.atomic.fetch_add",
+      "ownerNamespace": "std.concurrency.atomic",
+      "runtimeOwner": "std.concurrency.atomic"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.concurrency.atomic.fetch_sub",
+      "ownerNamespace": "std.concurrency.atomic",
+      "runtimeOwner": "std.concurrency.atomic"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.concurrency.atomic.load",
+      "ownerNamespace": "std.concurrency.atomic",
+      "runtimeOwner": "std.concurrency.atomic"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.concurrency.atomic.new",
+      "ownerNamespace": "std.concurrency.atomic",
+      "runtimeOwner": "std.concurrency.atomic"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.concurrency.atomic.store",
       "ownerNamespace": "std.concurrency.atomic",
       "runtimeOwner": "std.concurrency.atomic"
     },
@@ -9805,6 +9841,60 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.interop.c.pointer.atomic_compare_exchange",
+      "ownerNamespace": "std.interop.c.pointer",
+      "runtimeOwner": "std.interop.c"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.interop.c.pointer.atomic_exchange",
+      "ownerNamespace": "std.interop.c.pointer",
+      "runtimeOwner": "std.interop.c"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.interop.c.pointer.atomic_fetch_add",
+      "ownerNamespace": "std.interop.c.pointer",
+      "runtimeOwner": "std.interop.c"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.interop.c.pointer.atomic_fetch_and",
+      "ownerNamespace": "std.interop.c.pointer",
+      "runtimeOwner": "std.interop.c"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.interop.c.pointer.atomic_fetch_or",
+      "ownerNamespace": "std.interop.c.pointer",
+      "runtimeOwner": "std.interop.c"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.interop.c.pointer.atomic_fetch_sub",
+      "ownerNamespace": "std.interop.c.pointer",
+      "runtimeOwner": "std.interop.c"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.interop.c.pointer.atomic_fetch_xor",
+      "ownerNamespace": "std.interop.c.pointer",
+      "runtimeOwner": "std.interop.c"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.interop.c.pointer.atomic_load",
+      "ownerNamespace": "std.interop.c.pointer",
+      "runtimeOwner": "std.interop.c"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.interop.c.pointer.atomic_store",
+      "ownerNamespace": "std.interop.c.pointer",
+      "runtimeOwner": "std.interop.c"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.interop.c.pointer.cast",
       "ownerNamespace": "std.interop.c.pointer",
       "runtimeOwner": "std.interop.c"
@@ -9812,6 +9902,12 @@
     {
       "category": "value",
       "sourcePath": "std.interop.c.pointer.cast_mut",
+      "ownerNamespace": "std.interop.c.pointer",
+      "runtimeOwner": "std.interop.c"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.interop.c.pointer.hold",
       "ownerNamespace": "std.interop.c.pointer",
       "runtimeOwner": "std.interop.c"
     },
@@ -9859,6 +9955,12 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.interop.c.pointer.read_held",
+      "ownerNamespace": "std.interop.c.pointer",
+      "runtimeOwner": "std.interop.c"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.interop.c.pointer.store_field_unchecked",
       "ownerNamespace": "std.interop.c.pointer",
       "runtimeOwner": "std.interop.c"
@@ -9866,6 +9968,12 @@
     {
       "category": "value",
       "sourcePath": "std.interop.c.pointer.store_unchecked",
+      "ownerNamespace": "std.interop.c.pointer",
+      "runtimeOwner": "std.interop.c"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.interop.c.pointer.take_held",
       "ownerNamespace": "std.interop.c.pointer",
       "runtimeOwner": "std.interop.c"
     },

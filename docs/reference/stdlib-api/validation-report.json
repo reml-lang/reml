@@ -25,10 +25,10 @@
     "browser-audit": "not-run"
   },
   "artifactHashes": {
-    "api-reference.json": "f88b4aad7de8d038da0f8d9677b4f920ff87e44d3ec0fcec2d3742d05005a225",
+    "api-reference.json": "dc5185db3a8d3abedf59d131d6269a89c648e89ab7b30cbbae89a61cbb8faae0",
     "api-reference.csv": "e28203dde49b7ec9edf89a5b04a760bba057a907b2c83aa485b71a1026f3f99a",
     "README.md": "a02c7a40c0ae5e7853dfe288b95501d28acad836b0d3905b1f11ee0fb429abbd",
-    "index.html": "9244a0b07f6b23958846d5b4f8e4769120c5f0eed4e13453a7faaf155b581db1",
+    "index.html": "610c84be0cfa04c7ea2d5fd20cf0fe33fabb17a9310859236e3f8cdef8c3246d",
     "app.js": "403085db71b0dfce036742810dd5ae735c1a40b933bda16c3c50fe87541ee32b"
   }
 }

@@ -92,6 +92,7 @@ typedef enum {
     REML_TAG_PATH_WINDOWS = 26, ///< Windows Path or PathBuf with the boxed string payload layout.
     REML_TAG_C_STRUCT = 27, ///< レコードのヘッダーに対象 C ABI の値領域が続く。
     REML_TAG_C_ADDRESS = 28, ///< `CPtr` か `CMutPtr` の番地を1つ持つ箱。番地の先は所有しない。
+    REML_TAG_ATOMIC = 29, ///< `Atomic<T>` の値を1つ持つ8バイトの箱。生成した命令が直接読み書きする。
     // Planned additions in Phase 2 and later:
     // REML_TAG_SLICE, REML_TAG_CUSTOM, ...
 } reml_type_tag_t;
@@ -965,16 +966,7 @@ void reml_std_concurrency_task_schedule_resume(void* resume_ptr, void* value);
  */
 void reml_std_concurrency_task_set_scheduler_thread(int enabled);
 
-/* P50 canonical atomic/channel surface. Cancellation NULL denotes `none`. */
-void* reml_std_concurrency_atomic_new_v1(void* value);
-void* reml_std_concurrency_atomic_load(void* atomic, void* order);
-void* reml_std_concurrency_atomic_compare_exchange(
-    void* atomic,
-    void* current,
-    void* new_value,
-    void* success,
-    void* failure
-);
+/* P50 canonical channel surface. Cancellation NULL denotes `none`. */
 void* reml_std_concurrency_channel_bounded(int64_t capacity);
 int64_t reml_std_concurrency_channel_capacity(void* sender);
 void reml_std_concurrency_channel_close(void* sender);

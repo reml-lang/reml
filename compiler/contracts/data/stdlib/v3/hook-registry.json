@@ -4757,7 +4757,119 @@
     },
     {
       "kind": "builtin_lowering",
+      "id": "atomic.compare-exchange",
+      "family": "concurrency",
+      "owner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "atomic.exchange",
+      "family": "concurrency",
+      "owner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "atomic.fetch-add",
+      "family": "concurrency",
+      "owner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "atomic.fetch-sub",
+      "family": "concurrency",
+      "owner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "atomic.load",
+      "family": "concurrency",
+      "owner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "atomic.new",
+      "family": "concurrency",
+      "owner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "atomic.store",
+      "family": "concurrency",
+      "owner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
       "id": "c-pointer.as-const",
+      "family": "interop",
+      "owner": "compiler/backend/llvm",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "c-pointer.atomic-compare-exchange",
+      "family": "interop",
+      "owner": "compiler/backend/llvm",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "c-pointer.atomic-exchange",
+      "family": "interop",
+      "owner": "compiler/backend/llvm",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "c-pointer.atomic-fetch-add",
+      "family": "interop",
+      "owner": "compiler/backend/llvm",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "c-pointer.atomic-fetch-and",
+      "family": "interop",
+      "owner": "compiler/backend/llvm",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "c-pointer.atomic-fetch-or",
+      "family": "interop",
+      "owner": "compiler/backend/llvm",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "c-pointer.atomic-fetch-sub",
+      "family": "interop",
+      "owner": "compiler/backend/llvm",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "c-pointer.atomic-fetch-xor",
+      "family": "interop",
+      "owner": "compiler/backend/llvm",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "c-pointer.atomic-load",
+      "family": "interop",
+      "owner": "compiler/backend/llvm",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "c-pointer.atomic-store",
       "family": "interop",
       "owner": "compiler/backend/llvm",
       "status": "registered"
@@ -4772,6 +4884,13 @@
     {
       "kind": "builtin_lowering",
       "id": "c-pointer.cast-mut",
+      "family": "interop",
+      "owner": "compiler/backend/llvm",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "c-pointer.hold",
       "family": "interop",
       "owner": "compiler/backend/llvm",
       "status": "registered"
@@ -4827,6 +4946,13 @@
     },
     {
       "kind": "builtin_lowering",
+      "id": "c-pointer.read-held",
+      "family": "interop",
+      "owner": "compiler/backend/llvm",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
       "id": "c-pointer.store",
       "family": "interop",
       "owner": "compiler/backend/llvm",
@@ -4835,6 +4961,13 @@
     {
       "kind": "builtin_lowering",
       "id": "c-pointer.store-field",
+      "family": "interop",
+      "owner": "compiler/backend/llvm",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "c-pointer.take-held",
       "family": "interop",
       "owner": "compiler/backend/llvm",
       "status": "registered"

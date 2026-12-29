@@ -390,6 +390,7 @@ void dec_ref(void* ptr) {
             case REML_TAG_BOOL:
             case REML_TAG_CHAR:
             case REML_TAG_C_ADDRESS:
+            case REML_TAG_ATOMIC:
                 // Primitives have no child objects or destructor.
                 break;
             default:

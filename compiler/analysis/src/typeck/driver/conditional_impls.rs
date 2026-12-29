@@ -51,16 +51,7 @@ pub(super) struct UnavailableDictionary {
 
 /// 実行時の辞書を持たない、言語が用意した制約か。
 fn is_marker(package: &str, module: &str, name: &str) -> bool {
-    [
-        TraitIdentity::local("language.prelude", "Copy"),
-        TraitIdentity::local("language.prelude", "Integer"),
-        immutable::identity(),
-        immutable::collection_key_identity(),
-        immutable::shareable_identity(),
-        immutable::c_value_identity(),
-    ]
-    .iter()
-    .any(|marker| {
+    immutable::markers().iter().any(|marker| {
         marker.definition_package == package
             && marker.module_path == module
             && marker.declaration_name == name

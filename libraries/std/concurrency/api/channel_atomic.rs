@@ -6,7 +6,12 @@ use crate::stdlib::*;
 
 const VALUES: &[&str] = &[
     "std.concurrency.atomic.compare_exchange",
+    "std.concurrency.atomic.exchange",
+    "std.concurrency.atomic.fetch_add",
+    "std.concurrency.atomic.fetch_sub",
     "std.concurrency.atomic.load",
+    "std.concurrency.atomic.new",
+    "std.concurrency.atomic.store",
     "std.concurrency.channel.bounded",
     "std.concurrency.channel.capacity",
     "std.concurrency.channel.close",
@@ -158,7 +163,12 @@ pub fn catalog_contract() -> StdlibContractV3 {
         .iter()
         .map(|path| execution(path))
         .collect::<Vec<_>>();
-    let mut artifact_abis = VALUES.iter().map(|path| abi(path)).collect::<Vec<_>>();
+    // アトミック操作は命令になるので、ランタイムの ABI を持たない。
+    let mut artifact_abis = VALUES
+        .iter()
+        .filter(|path| !path.contains(".atomic."))
+        .map(|path| abi(path))
+        .collect::<Vec<_>>();
     surfaces.sort_by(|a, b| a.key.cmp(&b.key));
     frontend.sort_by(|a, b| a.surface_key.cmp(&b.surface_key));
     execution.sort_by(|a, b| a.surface_key.cmp(&b.surface_key));
@@ -219,7 +229,7 @@ fn type_surfaces() -> Vec<SurfaceCatalogEntry> {
             "Atomic",
             &["T"],
             TypeDeclarationKind::Opaque {
-                layout_owner: "runtime/src/lib.rs".into(),
+                layout_owner: "compiler/backend/llvm/src/codegen/c_structs/atomic.rs".into(),
             },
         ),
         type_surface(
@@ -455,8 +465,18 @@ fn signature(path: &str) -> Signature {
                 named("MemoryOrder", vec![]),
                 named("MemoryOrder", vec![]),
             ],
-            result(t(), t()),
+            t(),
         ),
+        "std.concurrency.atomic.new" => (vec![t()], atomic()),
+        "std.concurrency.atomic.store" => (
+            vec![atomic(), t(), named("MemoryOrder", vec![])],
+            TypeExpr::primitive(PrimitiveType::Unit),
+        ),
+        "std.concurrency.atomic.exchange"
+        | "std.concurrency.atomic.fetch_add"
+        | "std.concurrency.atomic.fetch_sub" => {
+            (vec![atomic(), t(), named("MemoryOrder", vec![])], t())
+        }
         "std.concurrency.atomic.load" => (vec![atomic(), named("MemoryOrder", vec![])], t()),
         "std.concurrency.channel.bounded" => (
             vec![TypeExpr::primitive(PrimitiveType::Int)],
@@ -707,6 +727,11 @@ fn signature(path: &str) -> Signature {
             Vec::new()
         } else {
             let mut result = tp("T");
+            if path.contains(".atomic.fetch_") {
+                result.constraints.push("AtomicInteger".into());
+            } else if path.contains(".atomic.") {
+                result.constraints.push("AtomicValue".into());
+            }
             if matches!(
                 path,
                 "std.concurrency.task.race"
@@ -728,10 +753,11 @@ fn signature(path: &str) -> Signature {
             })
             .collect(),
         result: output,
-        effects: if matches!(
-            path,
-            "std.concurrency.task.select" | "std.concurrency.task.select_cancel_remaining"
-        ) {
+        effects: if path.contains(".atomic.")
+            || matches!(
+                path,
+                "std.concurrency.task.select" | "std.concurrency.task.select_cancel_remaining"
+            ) {
             EffectSet {
                 effects: vec!["mem".into()],
                 open_row: None,
@@ -782,7 +808,57 @@ fn signature(path: &str) -> Signature {
     }
 }
 
+fn atomic_execution(path: &str, operation: &str) -> ExecutionContractV3 {
+    let evidence = |status, reason: &str| AvailabilityEvidence {
+        status,
+        reason: reason.into(),
+        owner: "std.concurrency.atomic".into(),
+        evidence: vec!["tools/reml/tests/shared_atomics.rs".into()],
+        reopen_condition: "アトミック命令の出力を変える".into(),
+    };
+    let supported = || evidence(Availability::Supported, "アトミック命令として出力する");
+    let unsupported = || evidence(Availability::Unsupported, "LLVM のコード生成を使う");
+    ExecutionContractV3 {
+        surface_key: SurfaceKey::from_category_path(StdlibCategory::Value, path),
+        route: ExecutionRouteV3::CustomLlvm {
+            id: BuiltinLoweringId(format!("atomic.{}", operation.replace('_', "-"))),
+            abi_keys: Vec::new(),
+        },
+        availability: AvailabilityContract {
+            engines: vec![
+                EngineAvailability {
+                    engine: Engine::Frontend,
+                    availability: supported(),
+                },
+                EngineAvailability {
+                    engine: Engine::LlvmAot,
+                    availability: supported(),
+                },
+                EngineAvailability {
+                    engine: Engine::DirectRuntime,
+                    availability: unsupported(),
+                },
+            ],
+            targets: vec![TargetAvailability {
+                target: "native".into(),
+                availability: supported(),
+            }],
+            required_features: Vec::new(),
+        },
+        evidence_policy: EvidencePolicy {
+            fixtures: vec!["tools/reml/tests/shared_atomics.rs".into()],
+            required_engines: vec![Engine::LlvmAot],
+            owner: "std.concurrency.atomic".into(),
+        },
+        native_fallback: NativeFallbackPolicyV2::None,
+        backend_owner: "compiler/backend/llvm/src/codegen/c_structs/atomic.rs".into(),
+    }
+}
+
 fn execution(path: &str) -> ExecutionContractV3 {
+    if let Some(operation) = path.strip_prefix("std.concurrency.atomic.") {
+        return atomic_execution(path, operation);
+    }
     let slice = if path.ends_with(".yield_now") {
         "P50-concurrency-portable-std-multi-layer-gap-004"
     } else if path.ends_with(".rw_lock")
@@ -899,17 +975,6 @@ fn abi(path: &str) -> ArtifactAbiContractV3 {
         ownership: Ownership::Copy,
     };
     let (symbol, parameters, result) = match path {
-        "std.concurrency.atomic.compare_exchange" => (
-            "reml_std_concurrency_atomic_compare_exchange",
-            vec![
-                ptr("atomic", Ownership::BorrowedMut),
-                ptr("current", Ownership::Borrowed),
-                ptr("new", Ownership::Borrowed),
-                ptr("success", Ownership::Borrowed),
-                ptr("failure", Ownership::Borrowed),
-            ],
-            pointer(),
-        ),
         "std.concurrency.sync.rw_lock" => (
             "reml_std_concurrency_sync_rw_lock",
             vec![ptr("value", Ownership::Borrowed)],
@@ -1058,14 +1123,6 @@ fn abi(path: &str) -> ArtifactAbiContractV3 {
             AbiType::Scalar {
                 scalar: AbiScalar::Void,
             },
-        ),
-        "std.concurrency.atomic.load" => (
-            "reml_std_concurrency_atomic_load",
-            vec![
-                ptr("atomic", Ownership::Borrowed),
-                ptr("order", Ownership::Borrowed),
-            ],
-            pointer(),
         ),
         "std.concurrency.channel.bounded" => (
             "reml_std_concurrency_channel_bounded",
@@ -1299,15 +1356,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn concurrency_slices_have_45_direct_native_values_and_34_declarations() {
+    fn concurrency_slices_have_43_direct_native_values_and_7_atomic_operations() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 79);
-        assert_eq!(contract.execution.len(), 45);
-        assert_eq!(contract.artifact_abis.len(), 45);
-        assert!(contract
+        assert_eq!(contract.surfaces.len(), 84);
+        assert_eq!(contract.execution.len(), 50);
+        assert_eq!(contract.artifact_abis.len(), 43);
+        let direct = contract
             .execution
             .iter()
-            .all(|entry| matches!(entry.route, ExecutionRouteV3::DirectNative { .. })));
+            .filter(|entry| matches!(entry.route, ExecutionRouteV3::DirectNative { .. }));
+        assert_eq!(direct.count(), 43);
     }
 }

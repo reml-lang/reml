@@ -7,12 +7,14 @@ use crate::type_mapping::c_address_llvm_type;
 use std::collections::HashSet;
 
 /// 箱を返すランタイム関数。結果を番地として使ってはならない。
-const BOX_SOURCES: [&str; 5] = [
+const BOX_SOURCES: [&str; 7] = [
     "@mem_alloc",
     "@reml_option_payload",
     "@reml_adt_payload",
     "@reml_tuple_get",
     "@reml_record_from",
+    "@reml_held_read_v1",
+    "@reml_held_take_v1",
 ];
 
 /// 番地の型の別名か。
@@ -40,7 +42,7 @@ fn borrows_for_c(callee: &str) -> bool {
 }
 
 fn runtime_takes_boxes(callee: &str) -> bool {
-    matches!(callee, "@inc_ref" | "@dec_ref")
+    matches!(callee, "@inc_ref" | "@dec_ref" | "@reml_held_new_v1")
         || callee.starts_with("@reml_box_")
         || callee.starts_with("@reml_unbox_")
         || callee.starts_with("@reml_option_")

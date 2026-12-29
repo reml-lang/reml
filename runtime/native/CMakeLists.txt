@@ -30,7 +30,6 @@ set(RUNTIME_SOURCES
     src/std_errors_adt_exports.c
     src/std_system_diagnostics_exports.c
     src/std_collections_iter_exports.c
-    src/std_concurrency_atomic_exports.c
     src/std_system_runtime_exports.c
     src/std_text_exports.c
     src/std_interop_c_raw_exports.c

@@ -43,6 +43,13 @@ pub(super) fn resolve_math_custom_hook(hook: &str) -> Option<BuiltinCallKind> {
 
 pub(super) fn resolve_concurrency_custom_hook(hook: &str) -> Option<BuiltinCallKind> {
     match hook {
+        "atomic.new" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::NewAtomic)),
+        "atomic.load" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Load))),
+        "atomic.store" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Store))),
+        "atomic.exchange" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Update("xchg")))),
+        "atomic.compare-exchange" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::CompareExchange))),
+        "atomic.fetch-add" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Update("add")))),
+        "atomic.fetch-sub" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Update("sub")))),
         "std-concurrency-task-with-task-scope.lowering-v1" => {
             Some(BuiltinCallKind::AsyncWithTaskScope)
         }
@@ -91,6 +98,18 @@ pub(super) fn resolve_interop_custom_hook(hook: &str) -> Option<BuiltinCallKind>
         "c-pointer.store" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Store)),
         "c-pointer.load-field" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::LoadField)),
         "c-pointer.store-field" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::StoreField)),
+        "c-pointer.hold" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Hold)),
+        "c-pointer.read-held" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::ReadHeld)),
+        "c-pointer.take-held" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::TakeHeld)),
+        "c-pointer.atomic-load" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Load))),
+        "c-pointer.atomic-store" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Store))),
+        "c-pointer.atomic-exchange" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Update("xchg")))),
+        "c-pointer.atomic-compare-exchange" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::CompareExchange))),
+        "c-pointer.atomic-fetch-add" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Update("add")))),
+        "c-pointer.atomic-fetch-sub" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Update("sub")))),
+        "c-pointer.atomic-fetch-and" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Update("and")))),
+        "c-pointer.atomic-fetch-or" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Update("or")))),
+        "c-pointer.atomic-fetch-xor" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Update("xor")))),
         "std-interop-c-raw-bounds-check.lowering-v2" => Some(BuiltinCallKind::RawBoundsCheck),
         "std-interop-c-raw-check-alignment.lowering-v2" => Some(BuiltinCallKind::RawCheckAlignment),
         "std-interop-c-raw-copy-nonoverlapping.lowering-v2" => {

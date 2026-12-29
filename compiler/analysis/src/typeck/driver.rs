@@ -4478,6 +4478,12 @@ fn register_builtin_marker_traits(env: &mut TypeEnv) {
     env.insert_trait_identity("CollectionKey", immutable::collection_key_identity());
     env.insert_trait_arity("CValue", 0);
     env.insert_trait_identity("CValue", immutable::c_value_identity());
+    env.insert_trait_arity("AtomicValue", 0);
+    env.insert_trait_identity("AtomicValue", immutable::atomic_value_identity());
+    env.insert_trait_arity("HeldValue", 0);
+    env.insert_trait_identity("HeldValue", immutable::held_value_identity());
+    env.insert_trait_arity("AtomicInteger", 0);
+    env.insert_trait_identity("AtomicInteger", immutable::atomic_integer_identity());
 }
 
 fn register_local_trait_declarations(
@@ -7599,6 +7605,15 @@ fn model_identity_from_artifact(
     if *identity == reml_contracts::trait_environment::TraitIdentity::c_value_marker() {
         return immutable::c_value_identity();
     }
+    if *identity == reml_contracts::trait_environment::TraitIdentity::atomic_value_marker() {
+        return immutable::atomic_value_identity();
+    }
+    if *identity == reml_contracts::trait_environment::TraitIdentity::atomic_integer_marker() {
+        return immutable::atomic_integer_identity();
+    }
+    if *identity == reml_contracts::trait_environment::TraitIdentity::held_value_marker() {
+        return immutable::held_value_identity();
+    }
     if let Some(operator) = operator_traits::from_artifact(identity) {
         return operator;
     }
@@ -8211,12 +8226,7 @@ fn collect_dict_params(
     let mut dict_params = Vec::new();
     let mut seen = HashSet::new();
     for requirement in requirements {
-        if requirement.trait_identity == TraitIdentity::local("language.prelude", "Copy")
-            || requirement.trait_identity == immutable::identity()
-            || requirement.trait_identity == immutable::collection_key_identity()
-            || requirement.trait_identity == immutable::shareable_identity()
-            || requirement.trait_identity == immutable::c_value_identity()
-        {
+        if immutable::markers().contains(&requirement.trait_identity) {
             continue;
         }
         let resolved_target = substitution.apply(&requirement.target_ty);
@@ -12975,7 +12985,7 @@ fn check_handles_attrs(
 }
 
 fn extern_type_token(annotation: &TypeAnnot, env: &TypeEnv) -> String {
-    use reml_mir::c_scalar::{borrowed_pointer_row, borrowed_slice_pointee, foreign_pointer_argument, CFunctionPointer, CObjectPointer, CReturnType};
+    use reml_mir::c_scalar::{borrowed_pointer_row, borrowed_slice_pointee, c_address_nullability, foreign_pointer_argument, CFunctionPointer, CObjectPointer, CReturnType};
 
     let shadowed = |name: &str| lookup_named_type_decl(env, name).is_some();
     let source = render_type_for_artifact(annotation, &[], shadowed);
@@ -12996,13 +13006,15 @@ fn extern_type_token(annotation: &TypeAnnot, env: &TypeEnv) -> String {
             return carrier.label();
         }
         let resolved = ty.label();
+        // `Held<T>` の中にはレコードの別名も入る。呼び出しの型と同じく、別名を展開した形で表す。
+        if c_address_nullability(&resolved).is_some() {
+            return expand_type_aliases(&ty, env, &mut Vec::new()).label();
+        }
         if (matches!(ty, Type::Builtin(_)) && CReturnType::from_type_token(&resolved).is_some())
             || matches!(
                 ty,
                 Type::Builtin(BuiltinType::CSize | BuiltinType::CPtrDiff | BuiltinType::CInteger(_))
             )
-            || CFunctionPointer::from_address_type_token(&resolved).is_some()
-            || CObjectPointer::from_type_token(&resolved).is_some()
             || CFunctionPointer::from_callback_type_token(&resolved).is_some()
             || c_structs::shared_reference_target(&ty, env).is_some()
             || borrowed_slice_pointee(&resolved).is_some()
@@ -21425,6 +21437,7 @@ fn check_quantified_function(
             TypedExprKindDraft::Block {
                 tail: Some(tail), ..
             }
+            | TypedExprKindDraft::Unsafe { body: tail }
             | TypedExprKindDraft::Return { value: Some(tail) } => collect_captures(tail, captures),
             TypedExprKindDraft::IfElse {
                 then_branch,
@@ -21482,6 +21495,7 @@ fn check_quantified_function(
             TypedExprKindDraft::Block {
                 tail: Some(tail), ..
             }
+            | TypedExprKindDraft::Unsafe { body: tail }
             | TypedExprKindDraft::Return { value: Some(tail) } => {
                 bind_layout_parameters(tail, variables);
             }
@@ -21585,7 +21599,8 @@ fn accepts_numeric_literal_type(arg: &TypedExprDraft, expected: &Type) -> bool {
             })),
         TypedExprKindDraft::Block {
             tail: Some(tail), ..
-        } => accepts(tail),
+        }
+        | TypedExprKindDraft::Unsafe { body: tail } => accepts(tail),
         // 戻り値の型は関数が決めるので、この位置の型とは合わせない。
         TypedExprKindDraft::Return { .. } => true,
         TypedExprKindDraft::IfElse {
@@ -21650,7 +21665,8 @@ fn apply_numeric_literal_type(arg: &mut TypedExprDraft, expected: &Type) {
         }
         TypedExprKindDraft::Block {
             tail: Some(tail), ..
-        } => apply_numeric_literal_type(tail, expected),
+        }
+        | TypedExprKindDraft::Unsafe { body: tail } => apply_numeric_literal_type(tail, expected),
         TypedExprKindDraft::Binary { operator, left, right }
             if matches!(operator.as_str(), "**" | "<<" | ">>" | "~") =>
         {
@@ -29084,7 +29100,28 @@ fn apply_function_effect_contracts(
             }
         }
     }
+    let declared_effects = typed_module
+        .effect_declarations
+        .iter()
+        .filter(|effect| effect.provenance != "stdlib")
+        .flat_map(|effect| std::iter::once(&effect.name).chain(&effect.tag))
+        .map(|name| normalize_effect_tag_name(name))
+        .collect::<HashSet<_>>();
     let retained_callback_name = |name: &str, requirement: retained_callbacks::Requirement| {
+        if requirement == retained_callbacks::Requirement::Held {
+            // 効果の分からない関数は、変数から預けた関数と同じ扱いにする。
+            return match indices.get(name) {
+                Some(&index) => !rows[index]
+                    .iter()
+                    .any(|effect| handler_required(effect, &declared_effects)),
+                None => env.lookup(name).is_none_or(|binding| {
+                    !binding
+                        .scheme
+                        .call_effects()
+                        .any(|effect| handler_required(effect, &declared_effects))
+                }),
+            };
+        }
         if let Some(&index) = indices.get(name) {
             (requirement != retained_callbacks::Requirement::Parallel
                 || !parallel_state_unproved[index])
@@ -29117,10 +29154,12 @@ fn apply_function_effect_contracts(
         local_references,
         local_value_sources,
         retained_callback_name,
+        |effect| !handler_required(effect, &declared_effects),
         |value, requirement| {
-            returned_callables
-                .result_of(value)
-                .is_some_and(|name| retained_callback_name(name, requirement))
+            returned_callables.result_of(value).map_or(
+                requirement == retained_callbacks::Requirement::Held,
+                |name| retained_callback_name(name, requirement),
+            )
         },
         |body, owner, refs, sources, expressions| {
             collect_function_effect_facts_for_body(
@@ -29138,13 +29177,6 @@ fn apply_function_effect_contracts(
             )
         },
     ));
-    let declared_effects = typed_module
-        .effect_declarations
-        .iter()
-        .filter(|effect| effect.provenance != "stdlib")
-        .flat_map(|effect| std::iter::once(&effect.name).chain(&effect.tag))
-        .map(|name| normalize_effect_tag_name(name))
-        .collect::<HashSet<_>>();
     for (name, span) in facts.iter().flat_map(|facts| &facts.c_functions) {
         let effect = match indices.get(name) {
             Some(index) => rows[*index]
@@ -29940,9 +29972,13 @@ fn collect_function_effect_facts_for_body(
                         args, qualified, ..
                     } = &expr.kind
                     {
-                        // 登録したコールバックは、ハンドルを渡した C の関数から呼ばれる。
-                        if expr.std_api_id.or(callee.std_api_id)
-                            == Some(expression::call::CALLBACK_BIND)
+                        // 登録したコールバックと、C に預けた関数は、番地を渡した C の関数から呼ばれる。
+                        let api = expr.std_api_id.or(callee.std_api_id);
+                        if api == Some(expression::call::CALLBACK_BIND)
+                            || api == Some(c_structs::HOLD)
+                                && args
+                                    .first()
+                                    .is_some_and(|value| callable_type_parts(&value.ty).is_some())
                         {
                             if let Some(argument) = args.first() {
                                 let callback = resolve_immutable_local(

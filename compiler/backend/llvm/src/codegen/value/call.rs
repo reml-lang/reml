@@ -1992,7 +1992,7 @@ fn normalize_direct_name(mut call_name: String, ssa: &LlvmBuilder) -> String {
     call_name
 }
 
-fn try_some(
+pub(in crate::codegen) fn try_some(
     args: &[MirExprId],
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &mut LlvmBuilder,

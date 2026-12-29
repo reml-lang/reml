@@ -78,6 +78,66 @@ const VALUES: &[(&str, &str, Route)] = &[
         Route::CustomOnly("c-pointer.store-field"),
     ),
     (
+        "std.interop.c.pointer.atomic_load",
+        "pointer",
+        Route::CustomOnly("c-pointer.atomic-load"),
+    ),
+    (
+        "std.interop.c.pointer.atomic_store",
+        "pointer",
+        Route::CustomOnly("c-pointer.atomic-store"),
+    ),
+    (
+        "std.interop.c.pointer.atomic_exchange",
+        "pointer",
+        Route::CustomOnly("c-pointer.atomic-exchange"),
+    ),
+    (
+        "std.interop.c.pointer.atomic_compare_exchange",
+        "pointer",
+        Route::CustomOnly("c-pointer.atomic-compare-exchange"),
+    ),
+    (
+        "std.interop.c.pointer.atomic_fetch_add",
+        "pointer",
+        Route::CustomOnly("c-pointer.atomic-fetch-add"),
+    ),
+    (
+        "std.interop.c.pointer.atomic_fetch_sub",
+        "pointer",
+        Route::CustomOnly("c-pointer.atomic-fetch-sub"),
+    ),
+    (
+        "std.interop.c.pointer.atomic_fetch_and",
+        "pointer",
+        Route::CustomOnly("c-pointer.atomic-fetch-and"),
+    ),
+    (
+        "std.interop.c.pointer.atomic_fetch_or",
+        "pointer",
+        Route::CustomOnly("c-pointer.atomic-fetch-or"),
+    ),
+    (
+        "std.interop.c.pointer.atomic_fetch_xor",
+        "pointer",
+        Route::CustomOnly("c-pointer.atomic-fetch-xor"),
+    ),
+    (
+        "std.interop.c.pointer.hold",
+        "pointer",
+        Route::CustomOnly("c-pointer.hold"),
+    ),
+    (
+        "std.interop.c.pointer.read_held",
+        "pointer",
+        Route::CustomOnly("c-pointer.read-held"),
+    ),
+    (
+        "std.interop.c.pointer.take_held",
+        "pointer",
+        Route::CustomOnly("c-pointer.take-held"),
+    ),
+    (
         "std.interop.c.memory.with_output",
         "output",
         Route::Direct("reml_std_interop_c_memory_with_output_v1"),
@@ -365,12 +425,29 @@ fn pointer_signature(path: &str) -> Option<Signature> {
         ty,
     };
     let field_type = || TypeExpr::variable("F");
+    let operand = |name: &str| Parameter {
+        name: name.into(),
+        ty: target(),
+    };
+    let order = |name: &str| Parameter {
+        name: name.into(),
+        ty: TypeExpr::named("MemoryOrder", vec![]),
+    };
     let count = || Parameter {
         name: "count".into(),
         ty: TypeExpr::primitive(PrimitiveType::Int),
     };
     let cast_result =
         |constructor: &str| TypeExpr::named(constructor, vec![TypeExpr::variable("U")]);
+    let held = |constructor: &str| {
+        TypeExpr::named(
+            constructor,
+            vec![TypeExpr::named(
+                "std.interop.c.pointer.Held",
+                vec![target()],
+            )],
+        )
+    };
     let option = |ty| TypeExpr::named("Option", vec![ty]);
     let (parameters, result, effects) = match operation {
         "null" => (vec![], option(ptr()), vec![]),
@@ -405,6 +482,40 @@ fn pointer_signature(path: &str) -> Option<Signature> {
             TypeExpr::primitive(PrimitiveType::Unit),
             vec!["unsafe".into()],
         ),
+        "hold" => (vec![value(target())], held("CMutPtr"), vec!["mem".into()]),
+        "read_held" => (vec![address(held("CPtr"))], target(), vec!["unsafe".into()]),
+        "take_held" => (
+            vec![address(held("CMutPtr"))],
+            target(),
+            vec!["unsafe".into()],
+        ),
+        "atomic_load" => (
+            vec![address(ptr()), order("order")],
+            target(),
+            vec!["unsafe".into()],
+        ),
+        "atomic_store" => (
+            vec![address(mut_ptr()), value(target()), order("order")],
+            TypeExpr::primitive(PrimitiveType::Unit),
+            vec!["unsafe".into()],
+        ),
+        "atomic_compare_exchange" => (
+            vec![
+                address(mut_ptr()),
+                operand("current"),
+                operand("new"),
+                order("success"),
+                order("failure"),
+            ],
+            target(),
+            vec!["unsafe".into()],
+        ),
+        "atomic_exchange" | "atomic_fetch_add" | "atomic_fetch_sub" | "atomic_fetch_and"
+        | "atomic_fetch_or" | "atomic_fetch_xor" => (
+            vec![address(mut_ptr()), value(target()), order("order")],
+            target(),
+            vec!["unsafe".into()],
+        ),
         _ => return None,
     };
     let type_parameters = match operation {
@@ -418,13 +529,16 @@ fn pointer_signature(path: &str) -> Option<Signature> {
             .iter()
             .map(|name| TypeParameter {
                 name: (*name).into(),
-                constraints: if matches!(
-                    operation,
-                    "load_unchecked" | "store_unchecked" | "offset" | "offset_mut"
-                ) {
-                    vec!["CValue".into()]
-                } else {
-                    vec![]
+                constraints: match operation {
+                    "load_unchecked" | "store_unchecked" | "offset" | "offset_mut" => {
+                        vec!["CValue".into()]
+                    }
+                    _ if operation.starts_with("atomic_fetch_") => {
+                        vec!["AtomicInteger".into()]
+                    }
+                    _ if operation.starts_with("atomic_") => vec!["AtomicValue".into()],
+                    "read_held" => vec!["HeldValue".into()],
+                    _ => vec![],
                 },
             })
             .collect(),
@@ -1254,7 +1368,7 @@ mod tests {
     fn interop_classifies_value_routes_and_tracks_dormant_raw_providers() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 51);
+        assert_eq!(contract.surfaces.len(), 63);
         assert_eq!(
             contract
                 .execution
@@ -1269,7 +1383,7 @@ mod tests {
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::CustomLlvm { .. }))
                 .count(),
-            26
+            38
         );
         assert_eq!(
             contract

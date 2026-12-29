@@ -82,6 +82,8 @@
 ## C 連携
 
 - [C 互換の連結リスト](interop/c_linked_list/README.md) — C が確保したノードを Reml から更新する
+- [結果を返すスレッドとロック](interop/worker_threads/README.md) — クロージャを OS のスレッドで動かし、アトミック操作でロックを作る
+- [音声の出力から呼ばれるクロージャ](interop/audio_callback/README.md) — CoreAudio のコールバックで波形を作る
 
 ## 構文解析
 

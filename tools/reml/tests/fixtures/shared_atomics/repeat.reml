@@ -1,0 +1,20 @@
+// 作っては捨てる。漏れがないことを確かめる。
+use std.concurrency.atomic as Atomic
+use std.concurrency.atomic.MemoryOrder
+
+fn once(i: int) -> int = {
+  let slot = Atomic.new(i)
+  let slots = [slot, Atomic.new(i + 1)]
+  let more: fn() -> int = () => Atomic.fetch_add(slot, 1, MemoryOrder.Relaxed)
+  let first = more() + more()
+  Atomic.store(slots[1], first, MemoryOrder.Relaxed)
+  let early = Atomic.exchange(Atomic.new(first), i, MemoryOrder.SeqCst)
+  if i == 3 { return early }
+  early + Atomic.load(slots[1], MemoryOrder.Relaxed) + Atomic.compare_exchange(slot, i + 2, 0, MemoryOrder.AcqRel, MemoryOrder.Acquire)
+}
+
+fn main() -> int = {
+  var total = 0
+  for i in 0..20000 { total = total + once(i % 10) }
+  if total == 0 { 1 } else { 0 }
+}

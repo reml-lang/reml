@@ -1,0 +1,23 @@
+// `Atomic<T>` は、`unsafe` なしで複数のタスクから同時に読み書きできる。
+use std.concurrency.atomic as Atomic
+use std.concurrency.atomic.MemoryOrder
+
+type Progress = { done: Atomic<int>, failed: Atomic<bool> }
+
+fn add<T: AtomicInteger>(total: Atomic<T>, amount: T) -> T = Atomic.fetch_add(total, amount, MemoryOrder.Relaxed)
+
+fn work(progress: Progress) -> int = {
+  for i in 0..1000 { let _ = add(progress.done, 1) }
+  1
+}
+
+fn main() -> int = {
+  let progress: Progress = { done: Atomic.new(0), failed: Atomic.new(false) }
+  let task = spawn async { work(progress) }
+  let _ = work(progress)
+  let _ = join task
+  if Atomic.load(progress.done, MemoryOrder.SeqCst) != 2000 { return 1 }
+  // 値が `false` のときだけ書き換える。成功すると、書き換える前の値が返る。
+  if Atomic.compare_exchange(progress.failed, false, true, MemoryOrder.AcqRel, MemoryOrder.Acquire) { return 2 }
+  0
+}

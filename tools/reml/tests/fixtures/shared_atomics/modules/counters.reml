@@ -1,0 +1,8 @@
+module counters
+
+use std.concurrency.atomic as Atomic
+use std.concurrency.atomic.MemoryOrder
+
+pub fn start<T: AtomicValue>(value: T) -> Atomic<T> = Atomic.new(value)
+pub fn swap<T: AtomicValue>(slot: Atomic<T>, value: T) -> T = Atomic.exchange(slot, value, MemoryOrder.AcqRel)
+pub fn tick<T: AtomicInteger>(slot: Atomic<T>, by: T) -> T = Atomic.fetch_add(slot, by, MemoryOrder.Relaxed)

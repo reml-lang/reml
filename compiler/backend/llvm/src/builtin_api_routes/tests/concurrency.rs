@@ -191,14 +191,6 @@ fn concurrency_routes_classify_direct_custom_and_unsupported_operations() {
             "reml_std_concurrency_task_timeout",
         ),
         (
-            "std.concurrency.atomic.compare_exchange",
-            "reml_std_concurrency_atomic_compare_exchange",
-        ),
-        (
-            "std.concurrency.atomic.load",
-            "reml_std_concurrency_atomic_load",
-        ),
-        (
             "std.concurrency.channel.bounded",
             "reml_std_concurrency_channel_bounded",
         ),

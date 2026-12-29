@@ -1,0 +1,38 @@
+// 複数のタスクが同じ `Atomic<T>` を変える。途中で失われた変更があれば合計が合わない。
+use std.concurrency.atomic as Atomic
+use std.concurrency.atomic.MemoryOrder
+
+type Shared = { added: Atomic<i64>, swapped: Atomic<i64>, raised: Atomic<i64>, lock: Atomic<bool>, guarded: Atomic<i64> }
+
+fn work(shared: Shared) -> int = {
+  for i in 0..20000 {
+    let _ = Atomic.fetch_add(shared.added, 3, MemoryOrder.Relaxed)
+    let taken = Atomic.exchange(shared.swapped, 0, MemoryOrder.Relaxed)
+    let _ = Atomic.fetch_add(shared.swapped, taken + 1, MemoryOrder.Relaxed)
+    var seen = Atomic.load(shared.raised, MemoryOrder.Relaxed)
+    loop {
+      let found = Atomic.compare_exchange(shared.raised, seen, seen + 1, MemoryOrder.Relaxed, MemoryOrder.Relaxed)
+      if found == seen { break }
+      seen = found
+    }
+    // ロックの中では、読んでから書く2つの操作に分けても失われない。
+    while Atomic.compare_exchange(shared.lock, false, true, MemoryOrder.Acquire, MemoryOrder.Relaxed) { () }
+    Atomic.store(shared.guarded, Atomic.load(shared.guarded, MemoryOrder.Relaxed) + 1, MemoryOrder.Relaxed)
+    Atomic.store(shared.lock, false, MemoryOrder.Release)
+  }
+  1
+}
+
+fn finished(result: Result<int, AsyncError>) -> int = match result with | Ok(done) -> done | Err(_) -> 0
+
+fn main() -> int = {
+  let shared: Shared = { added: Atomic.new(0), swapped: Atomic.new(0), raised: Atomic.new(0), lock: Atomic.new(false), guarded: Atomic.new(0) }
+  let a = spawn async { work(shared) }
+  let b = spawn async { work(shared) }
+  let c = spawn async { work(shared) }
+  let d = spawn async { work(shared) }
+  let done = finished(join a) + finished(join b) + finished(join c) + finished(join d)
+  let read: fn(Atomic<i64>) -> i64 = slot => Atomic.load(slot, MemoryOrder.SeqCst)
+  println("{done} {read(shared.added)} {read(shared.swapped)} {read(shared.raised)} {read(shared.guarded)}")
+  0
+}

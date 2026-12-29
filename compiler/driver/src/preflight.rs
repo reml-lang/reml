@@ -25,6 +25,10 @@ pub fn unsupported_mir_engine_diagnostic(mir: &Path, engine: &str) -> Option<Exe
             "C オブジェクトポインタ操作を実行できません",
             "aot",
         )
+    } else if matches!(engine, "wasi" | "wasm")
+        && uses_standard_namespace(&module, "std.concurrency.atomic.")
+    {
+        ("shared_atomic", "アトミック操作を実行できません", "aot")
     } else {
         return None;
     };
@@ -90,4 +94,21 @@ fn graph_feature_is_detected_from_artifacts_and_canonical_operations() {
         "kind":{"kind":"identifier","ident":{"name":"std.concurrency.plan.run"}}
     }]}]});
     assert!(!uses_execution_graph(&name_only));
+}
+
+#[cfg(test)]
+#[test]
+fn shared_atomics_are_rejected_before_wasm_codegen() {
+    let mir = tempfile::NamedTempFile::new().unwrap();
+    let operation = serde_json::json!({"functions": [{"exprs": [{
+        "std_api_id": StdApiId::from_canonical_path("std.concurrency.atomic.load")
+    }]}]});
+    std::fs::write(mir.path(), operation.to_string()).unwrap();
+
+    for engine in ["wasi", "wasm"] {
+        let diagnostic = unsupported_mir_engine_diagnostic(mir.path(), engine).unwrap();
+        assert_eq!(diagnostic.details["feature"], "shared_atomic");
+        assert_eq!(diagnostic.details["supported_engine"], "aot");
+    }
+    assert!(unsupported_mir_engine_diagnostic(mir.path(), "mir").is_none());
 }

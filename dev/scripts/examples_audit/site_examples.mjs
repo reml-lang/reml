@@ -90,6 +90,7 @@ for (const directory of examples) {
     const timeoutMs = config.timeoutMs ?? 30_000;
     const runArgs = ["run", "--engine", engine, "--timeout-ms", String(timeoutMs)];
     if (config.filesystem) runArgs.push("--capability", "filesystem");
+    if (config.ffi) runArgs.push("--capability", "ffi", "--capability", "native");
     if (engine === "mir" && config.mirMaxSteps) runArgs.push("--mir-max-steps", String(config.mirMaxSteps));
     runArgs.push(join(directory, "main.reml"));
 

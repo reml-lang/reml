@@ -1369,7 +1369,7 @@ mod tests {
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            872
+            870
         );
         assert_eq!(
             contract
@@ -1377,7 +1377,7 @@ mod tests {
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::CustomLlvm { .. }))
                 .count(),
-            262
+            281
         );
         assert_eq!(
             contract

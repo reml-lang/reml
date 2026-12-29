@@ -1,0 +1,27 @@
+// C の領域をアトミックに読み書きする。書き換える操作は、前の値を返す。
+use std.concurrency.atomic.MemoryOrder
+use std.interop.c.pointer as C
+
+extern "C" {
+  @link_name("calloc") fn new_count(count: u64, size: u64) -> CMutPtr<u8>;
+  @link_name("calloc") fn new_link(count: u64, size: u64) -> CMutPtr<Option<CMutPtr<u8>>>;
+}
+
+fn add<T: AtomicInteger>(total: CMutPtr<T>, amount: T) -> T = unsafe C.atomic_fetch_add(total, amount, MemoryOrder.Relaxed)
+
+/// 値が `current` のときだけ書き換え、成功したかを返す。
+fn change(address: CMutPtr<u8>, current: u8, new: u8) -> bool = unsafe {
+  C.atomic_compare_exchange(address, current, new, MemoryOrder.AcqRel, MemoryOrder.Acquire) == current
+}
+
+fn main() -> int = unsafe {
+  let count = new_count(1, 1)
+  C.atomic_store(count, 250, MemoryOrder.Release)
+  // 桁あふれは折り返す。
+  if add(count, 10) != 250 || C.atomic_load(count, MemoryOrder.Acquire) != 4 { return 1 }
+  if change(count, 5, 9) || !change(count, 4, 9) { return 2 }
+  let link = new_link(1, 8)
+  if C.atomic_exchange(link, Some(count), MemoryOrder.SeqCst) != None { return 3 }
+  if C.atomic_load(link, MemoryOrder.SeqCst) != Some(count) { return 4 }
+  0
+}

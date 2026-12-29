@@ -1,0 +1,52 @@
+// 預けたクロージャを別のスレッドで呼び、1つのクロージャを8本のスレッドから同時に呼ぶ。
+use std.concurrency.atomic.MemoryOrder
+use std.interop.c.function.FnPtr
+use std.interop.c.pointer as C
+
+type Work = fn() -> ()
+type State = CMutPtr<C.Held<Work>>
+type Entry = FnPtr<(State,), Option<CMutPtr<u8>>>
+
+extern "C" {
+  @link_name("calloc") fn new_threads(count: u64, size: u64) -> CMutPtr<u64>;
+  @link_name("calloc") fn new_number(count: u64, size: u64) -> CMutPtr<i64>;
+  fn pthread_create(thread: CMutPtr<u64>, attributes: Option<CPtr<u8>>, entry: Entry, state: State) -> i32;
+  fn pthread_join(thread: u64, result: Option<CMutPtr<u8>>) -> i32;
+}
+
+fn once(state: State) -> Option<CMutPtr<u8>> = {
+  let work = unsafe C.take_held(state)
+  work()
+  None
+}
+
+fn repeatedly(state: State) -> Option<CMutPtr<u8>> = {
+  for i in 0..5000 { (unsafe C.read_held(state))() }
+  None
+}
+
+fn main() -> int = unsafe {
+  let threads = new_threads(8, 8)
+  let total = new_number(1, 8)
+  let names = ["a", "b{1}"]
+  for i in 0..8 {
+    let work: Work = () => { let _ = unsafe C.atomic_fetch_add(total, (names.len + i) as i64, MemoryOrder.Relaxed) }
+    if pthread_create(C.offset_mut(threads, i), None, once, C.hold(work)) != 0 { return 1 }
+  }
+  for i in 0..8 { let _ = pthread_join(C.load_unchecked(C.offset(threads, i)), None) }
+  let buffer: Buffer<int> = [1, 2, 3, *]
+  let single: Work = () => { let _ = unsafe C.atomic_fetch_add(total, buffer.len() as i64, MemoryOrder.Relaxed) }
+  if pthread_create(threads, None, once, C.hold(single)) != 0 { return 2 }
+  let _ = pthread_join(C.load_unchecked(threads), None)
+  let count = new_number(1, 8)
+  let shared: Work = () => {
+    let local = [names[1], "x"]
+    let _ = unsafe C.atomic_fetch_add(count, local.len as i64, MemoryOrder.Relaxed)
+  }
+  let state = C.hold(shared)
+  for i in 0..8 { if pthread_create(C.offset_mut(threads, i), None, repeatedly, state) != 0 { return 3 } }
+  for i in 0..8 { let _ = pthread_join(C.load_unchecked(C.offset(threads, i)), None) }
+  C.take_held(state)()
+  printf("{} {}\n", C.load_unchecked(total), C.load_unchecked(count))
+  0
+}

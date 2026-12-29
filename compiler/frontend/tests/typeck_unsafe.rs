@@ -167,3 +167,33 @@ fn imported_unsafe_functions_keep_their_caller_contract() {
         report.violations
     );
 }
+
+#[test]
+fn numeric_literals_take_the_expected_type_through_a_block() {
+    let report = check(
+        r#"
+fn last() -> i32 = unsafe { let y = 1; 0 }
+fn branch(a: i32, b: bool) -> i32 = unsafe { if b { a } else { -1 } }
+fn early(b: bool) -> i32 = unsafe { if b { return 5 }; 0 }
+fn nested() -> f32 = unsafe { { 2.5 } }
+fn sum() -> u8 = unsafe { 7 + 8 }
+fn local() -> i64 = { let x: i64 = unsafe { 9 }; x }
+"#,
+    );
+    assert!(report.violations.is_empty(), "{:?}", report.violations);
+
+    for (source, code) in [
+        (
+            "fn wide() -> u8 = unsafe { 256 }",
+            "language.literal.integer_out_of_range",
+        ),
+        ("fn other(v: int) -> i32 = unsafe { v }", "type.mismatch"),
+    ] {
+        let report = check(source);
+        assert!(
+            report.violations.iter().any(|entry| entry.code == code),
+            "{source}: {:?}",
+            report.violations
+        );
+    }
+}

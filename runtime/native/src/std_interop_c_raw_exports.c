@@ -267,3 +267,52 @@ REML_WEAK void* reml_std_interop_c_raw_bounds_check(
 ) {
     return raw_bounds_check_impl(ptr, span_len, start, end);
 }
+
+/*
+ * A Reml value handed to C as a `void *`. The payload is kept in an `Option` box so
+ * that values represented by null, such as `()` and `None`, still have an address.
+ */
+typedef struct {
+    uint64_t magic;
+    void* option;
+} reml_held_v1_t;
+
+static const uint64_t REML_HELD_MAGIC_V1 = UINT64_C(0x524D4C48454C4431);
+
+/* Takes ownership of the `Some` value. */
+void* reml_held_new_v1(void* option) {
+    reml_held_v1_t* held = (reml_held_v1_t*)malloc(sizeof(*held));
+    if (held == NULL) {
+        panic("cannot allocate a held value");
+    }
+    held->magic = REML_HELD_MAGIC_V1;
+    held->option = option;
+    return held;
+}
+
+static reml_held_v1_t* require_held(void* address) {
+    reml_held_v1_t* held = (reml_held_v1_t*)address;
+    if (held == NULL || held->magic != REML_HELD_MAGIC_V1) {
+        panic("the address does not refer to a held value; it may have been taken already");
+    }
+    return held;
+}
+
+/* Returns a new owner of the payload and keeps the box. */
+void* reml_held_read_v1(void* address) {
+    void* payload = reml_option_payload(require_held(address)->option);
+    inc_ref(payload);
+    return payload;
+}
+
+/* Returns the payload owner and releases the box. */
+void* reml_held_take_v1(void* address) {
+    reml_held_v1_t* held = require_held(address);
+    void* option = held->option;
+    void* payload = reml_option_payload(option);
+    inc_ref(payload);
+    dec_ref(option);
+    held->magic = 0;
+    free(held);
+    return payload;
+}

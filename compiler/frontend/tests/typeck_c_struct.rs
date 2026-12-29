@@ -276,6 +276,155 @@ fn c_pointer_offset_and_cast_check_permissions_and_target_type() {
 }
 
 #[test]
+fn atomic_c_pointer_operations_check_the_value_type_and_the_order() {
+    let prefix = "use std.concurrency.atomic.MemoryOrder\nuse std.concurrency.atomic as A\n\
+        use std.interop.c.pointer as C\nstruct Pair { a: u8, b: u32 }\ntype alias Word = i64\n";
+    for source in [
+        "fn probe(p: CPtr<Word>) -> i64 = unsafe C.atomic_load(p, MemoryOrder.Acquire)",
+        "fn probe(p: CMutPtr<u8>) -> u8 = unsafe C.atomic_load(p, A.MemoryOrder.SeqCst)",
+        "fn probe(p: CMutPtr<bool>) -> bool = unsafe C.atomic_exchange(p, true, MemoryOrder.AcqRel)",
+        "fn probe(p: CMutPtr<Option<CMutPtr<Pair>>>) -> () = unsafe C.atomic_store(p, None, MemoryOrder.Release)",
+        "fn probe(p: CMutPtr<FnPtr<(i64,), i64>>, f: FnPtr<(i64,), i64>) -> () = unsafe C.atomic_store(p, f, MemoryOrder.Relaxed)",
+        "fn probe<T>(p: CMutPtr<CPtr<T>>) -> CPtr<T> = unsafe C.atomic_load(p, MemoryOrder.Acquire)",
+        // 強い制約は、弱い制約を満たす。
+        "fn probe<T: AtomicInteger>(p: CMutPtr<T>, v: T) -> T = unsafe { let _ = C.atomic_fetch_add(p, v, MemoryOrder.Relaxed); C.atomic_exchange(p, C.load_unchecked(p), MemoryOrder.Relaxed) }",
+        "fn probe<T: AtomicValue>(p: CMutPtr<T>) -> T = unsafe { C.store_unchecked(p, C.atomic_load(p, MemoryOrder.Relaxed)); C.load_unchecked(p) }",
+    ] {
+        let report = check(&format!("{prefix}{source}"));
+        assert!(report.violations.is_empty(), "{source}: {:?}", report.violations);
+    }
+    let unsupported = "type.atomic.value_unsupported";
+    let literal = "type.atomic.memory_order_literal_required";
+    let invalid = "type.atomic.memory_order_invalid";
+    for (source, code) in [
+        ("fn probe(p: CMutPtr<f64>) -> f64 = unsafe C.atomic_load(p, MemoryOrder.SeqCst)", unsupported),
+        ("fn probe(p: CMutPtr<Pair>) -> Pair = unsafe C.atomic_load(p, MemoryOrder.SeqCst)", unsupported),
+        ("fn probe(p: CMutPtr<string>) -> string = unsafe C.atomic_load(p, MemoryOrder.SeqCst)", unsupported),
+        ("fn probe(p: CMutPtr<bool>) -> bool = unsafe C.atomic_fetch_or(p, true, MemoryOrder.SeqCst)", unsupported),
+        ("fn probe(p: CMutPtr<CPtr<u8>>, v: CPtr<u8>) -> CPtr<u8> = unsafe C.atomic_fetch_add(p, v, MemoryOrder.SeqCst)", unsupported),
+        ("fn probe<T: CValue>(p: CMutPtr<T>) -> T = unsafe C.atomic_load(p, MemoryOrder.SeqCst)", unsupported),
+        ("fn probe<T: AtomicValue>(p: CMutPtr<T>, v: T) -> T = unsafe C.atomic_fetch_add(p, v, MemoryOrder.SeqCst)", unsupported),
+        ("fn probe(p: CPtr<i64>) -> () = unsafe C.atomic_store(p, 1, MemoryOrder.SeqCst)", "type.mismatch"),
+        ("fn probe(p: CMutPtr<i64>) -> i64 = C.atomic_load(p, MemoryOrder.SeqCst)", "native.unsafe_required"),
+        ("fn probe() -> (CPtr<i64>, MemoryOrder) -> i64 = unsafe C.atomic_load", "type.c_pointer.operation_requires_direct_call"),
+        ("fn probe(p: CMutPtr<i64>, order: MemoryOrder) -> i64 = unsafe C.atomic_load(p, order)", literal),
+        ("fn probe(p: CMutPtr<i64>, weak: bool) -> i64 = unsafe C.atomic_load(p, if weak { MemoryOrder.Relaxed } else { MemoryOrder.SeqCst })", literal),
+        ("fn probe(p: CMutPtr<i64>) -> i64 = unsafe C.atomic_load(p, MemoryOrder.Release)", invalid),
+        ("fn probe(p: CMutPtr<i64>) -> i64 = unsafe C.atomic_load(p, MemoryOrder.AcqRel)", invalid),
+        ("fn probe(p: CMutPtr<i64>) -> () = unsafe C.atomic_store(p, 1, MemoryOrder.Acquire)", invalid),
+        ("fn probe(p: CMutPtr<i64>) -> () = unsafe C.atomic_store(p, 1, MemoryOrder.AcqRel)", invalid),
+        ("fn probe(p: CMutPtr<i64>) -> i64 = unsafe C.atomic_compare_exchange(p, 0, 1, MemoryOrder.SeqCst, MemoryOrder.Release)", invalid),
+        ("fn probe(p: CMutPtr<i64>) -> () -> i64 = () => unsafe C.atomic_load(p, MemoryOrder.Release)", invalid),
+        ("trait AtomicValue { fn size(self) -> int }", "type.atomic_value.sealed"),
+        ("impl AtomicInteger for Pair {}", "type.atomic_integer.sealed"),
+    ] {
+        let report = check(&format!("{prefix}{source}"));
+        assert!(
+            report.violations.iter().any(|diagnostic| diagnostic.code == code),
+            "{source}: {:?}",
+            report.violations
+        );
+    }
+}
+
+#[test]
+fn values_held_for_c_keep_their_ownership_and_effects() {
+    let prefix = "use std.interop.c.pointer as C\ntype Work = fn() -> int\n";
+    for source in [
+        "fn probe(v: Buffer<int>) -> CMutPtr<C.Held<Buffer<int>>> = C.hold(v)",
+        "fn probe(p: CPtr<C.Held<Work>>) -> int = (unsafe C.read_held(p))()",
+        "fn probe(p: CMutPtr<C.Held<(string, Option<CPtr<u8>>)>>) -> (string, Option<CPtr<u8>>) = unsafe { let _ = C.read_held(p); C.take_held(p) }",
+        "fn probe<T>(v: T) -> T = unsafe C.take_held(C.hold(v))",
+        // 共有できる値と C の値は、預けたまま読める。
+        "fn probe<T: Shareable>(p: CPtr<C.Held<T>>) -> T = unsafe C.read_held(p)",
+        "fn probe<T: CValue>(p: CPtr<C.Held<T>>) -> T = unsafe C.read_held(p)",
+        "fn probe<T: HeldValue>(p: CPtr<C.Held<List<T>>>) -> T = (unsafe C.read_held(p))[0]",
+        "fn probe(n: int) -> () !{mem} = { let _ = C.hold(n) }",
+        "fn probe() -> () !{mem, io} = { let _ = C.hold(() => println(\"x\")) }",
+    ] {
+        let report = check(&format!("{prefix}{source}"));
+        assert!(report.violations.is_empty(), "{source}: {:?}", report.violations);
+    }
+    let moved = "ownership.unique.use_after_move";
+    let escaped = "ownership.storage.borrow_escape";
+    let unreadable = "type.c_pointer.held_not_shareable";
+    let opaque = "type.c_pointer.pointee_unsupported";
+    let excess = "effects.contract.mismatch";
+    for (source, code) in [
+        (
+            "fn probe(v: Buffer<int>) -> int = { let _ = C.hold(v); v.len() }",
+            moved,
+        ),
+        (
+            "fn probe(v: Buffer<int>) -> int = { let _ = C.hold(() => v.len()); v.len() }",
+            moved,
+        ),
+        (
+            "fn probe(v: &Buffer<int>) -> () = { let _ = C.hold(v) }",
+            escaped,
+        ),
+        (
+            "fn probe(v: &Buffer<int>) -> () = { let _ = C.hold(() => v.len()) }",
+            escaped,
+        ),
+        (
+            "fn probe(p: CPtr<C.Held<Buffer<int>>>) -> Buffer<int> = unsafe C.read_held(p)",
+            unreadable,
+        ),
+        (
+            "fn probe<T>(p: CPtr<C.Held<T>>) -> T = unsafe C.read_held(p)",
+            unreadable,
+        ),
+        (
+            "fn probe(p: CPtr<C.Held<int>>) -> int = unsafe C.take_held(p)",
+            "type.mismatch",
+        ),
+        (
+            "fn probe(p: CPtr<C.Held<int>>) -> int = C.read_held(p)",
+            "native.unsafe_required",
+        ),
+        (
+            "fn probe(p: CMutPtr<C.Held<int>>) -> int = C.take_held(p)",
+            "native.unsafe_required",
+        ),
+        (
+            "fn probe(p: CPtr<C.Held<int>>) -> () = unsafe { let _ = C.load_unchecked(p) }",
+            opaque,
+        ),
+        (
+            "fn probe(p: CPtr<C.Held<int>>) -> () = unsafe { let _ = C.offset(p, 1) }",
+            opaque,
+        ),
+        (
+            "fn probe() -> (int) -> CMutPtr<C.Held<int>> = C.hold",
+            "type.c_pointer.operation_requires_direct_call",
+        ),
+        (
+            "fn probe() -> () !{mem} = { let _ = C.hold(() => println(\"x\")) }",
+            excess,
+        ),
+        (
+            "fn probe() -> () !{mem} = { let f = () => println(\"x\")\n  let _ = C.hold(f) }",
+            excess,
+        ),
+        (
+            "trait HeldValue { fn size(self) -> int }",
+            "type.held_value.sealed",
+        ),
+    ] {
+        let report = check(&format!("{prefix}{source}"));
+        assert!(
+            report
+                .violations
+                .iter()
+                .any(|diagnostic| diagnostic.code == code),
+            "{source}: {:?}",
+            report.violations
+        );
+    }
+}
+
+#[test]
 fn c_pointer_field_access_infers_the_declared_field_type() {
     let report = check(
         r#"

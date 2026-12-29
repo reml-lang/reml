@@ -1,0 +1,257 @@
+// 各型の値、折り返し、比較交換の成否、`None` と NULL を確かめる。失敗した行の番号を終了値で返す。
+use std.concurrency.atomic.MemoryOrder
+use std.interop.c.function.FnPtr
+use std.interop.c.pointer as C
+use std.interop.c.types.{c_int, size_t}
+
+type Call = FnPtr<(i64,), i64>
+
+extern "C" {
+  @link_name("calloc") fn new_i8(count: u64, size: u64) -> CMutPtr<i8>;
+  @link_name("calloc") fn new_i16(count: u64, size: u64) -> CMutPtr<i16>;
+  @link_name("calloc") fn new_i32(count: u64, size: u64) -> CMutPtr<i32>;
+  @link_name("calloc") fn new_i64(count: u64, size: u64) -> CMutPtr<i64>;
+  @link_name("calloc") fn new_u8(count: u64, size: u64) -> CMutPtr<u8>;
+  @link_name("calloc") fn new_u16(count: u64, size: u64) -> CMutPtr<u16>;
+  @link_name("calloc") fn new_u32(count: u64, size: u64) -> CMutPtr<u32>;
+  @link_name("calloc") fn new_u64(count: u64, size: u64) -> CMutPtr<u64>;
+  @link_name("calloc") fn new_int(count: u64, size: u64) -> CMutPtr<c_int>;
+  @link_name("calloc") fn new_size(count: u64, size: u64) -> CMutPtr<size_t>;
+  @link_name("calloc") fn new_bool(count: u64, size: u64) -> CMutPtr<bool>;
+  @link_name("calloc") fn new_address(count: u64, size: u64) -> CMutPtr<Option<CMutPtr<i64>>>;
+  @link_name("calloc") fn new_call(count: u64, size: u64) -> CMutPtr<Option<Call>>;
+}
+
+fn twice(value: i64) -> i64 = value * 2
+
+fn check_i8() -> int = unsafe {
+  let p = new_i8(1, 8)
+  let low: i8 = -128
+  let high: i8 = 127
+  C.atomic_store(p, high, MemoryOrder.Release)
+  if C.atomic_fetch_add(p, 1, MemoryOrder.AcqRel) != high { return 10 }
+  if C.atomic_load(p, MemoryOrder.Acquire) != low { return 11 }
+  if C.atomic_fetch_sub(p, 1, MemoryOrder.Relaxed) != low || C.load_unchecked(p) != high { return 12 }
+  if C.atomic_exchange(p, 12, MemoryOrder.SeqCst) != high { return 13 }
+  if C.atomic_fetch_and(p, 10, MemoryOrder.Acquire) != 12 { return 14 }
+  if C.atomic_fetch_or(p, 3, MemoryOrder.Release) != 8 { return 15 }
+  if C.atomic_fetch_xor(p, 1, MemoryOrder.SeqCst) != 11 { return 16 }
+  if C.atomic_compare_exchange(p, 10, low, MemoryOrder.AcqRel, MemoryOrder.Acquire) != 10 { return 17 }
+  if C.atomic_compare_exchange(p, 10, high, MemoryOrder.SeqCst, MemoryOrder.Relaxed) != low { return 18 }
+  if C.atomic_load(C.as_const(p), MemoryOrder.SeqCst) != low { return 19 }
+  0
+}
+
+fn check_i16() -> int = unsafe {
+  let p = new_i16(1, 8)
+  let low: i16 = -32768
+  let high: i16 = 32767
+  C.atomic_store(p, high, MemoryOrder.Release)
+  if C.atomic_fetch_add(p, 1, MemoryOrder.AcqRel) != high { return 20 }
+  if C.atomic_load(p, MemoryOrder.Acquire) != low { return 21 }
+  if C.atomic_fetch_sub(p, 1, MemoryOrder.Relaxed) != low || C.load_unchecked(p) != high { return 22 }
+  if C.atomic_exchange(p, 12, MemoryOrder.SeqCst) != high { return 23 }
+  if C.atomic_fetch_and(p, 10, MemoryOrder.Acquire) != 12 { return 24 }
+  if C.atomic_fetch_or(p, 3, MemoryOrder.Release) != 8 { return 25 }
+  if C.atomic_fetch_xor(p, 1, MemoryOrder.SeqCst) != 11 { return 26 }
+  if C.atomic_compare_exchange(p, 10, low, MemoryOrder.AcqRel, MemoryOrder.Acquire) != 10 { return 27 }
+  if C.atomic_compare_exchange(p, 10, high, MemoryOrder.SeqCst, MemoryOrder.Relaxed) != low { return 28 }
+  if C.atomic_load(C.as_const(p), MemoryOrder.SeqCst) != low { return 29 }
+  0
+}
+
+fn check_i32() -> int = unsafe {
+  let p = new_i32(1, 8)
+  let low: i32 = -2147483648
+  let high: i32 = 2147483647
+  C.atomic_store(p, high, MemoryOrder.Release)
+  if C.atomic_fetch_add(p, 1, MemoryOrder.AcqRel) != high { return 30 }
+  if C.atomic_load(p, MemoryOrder.Acquire) != low { return 31 }
+  if C.atomic_fetch_sub(p, 1, MemoryOrder.Relaxed) != low || C.load_unchecked(p) != high { return 32 }
+  if C.atomic_exchange(p, 12, MemoryOrder.SeqCst) != high { return 33 }
+  if C.atomic_fetch_and(p, 10, MemoryOrder.Acquire) != 12 { return 34 }
+  if C.atomic_fetch_or(p, 3, MemoryOrder.Release) != 8 { return 35 }
+  if C.atomic_fetch_xor(p, 1, MemoryOrder.SeqCst) != 11 { return 36 }
+  if C.atomic_compare_exchange(p, 10, low, MemoryOrder.AcqRel, MemoryOrder.Acquire) != 10 { return 37 }
+  if C.atomic_compare_exchange(p, 10, high, MemoryOrder.SeqCst, MemoryOrder.Relaxed) != low { return 38 }
+  if C.atomic_load(C.as_const(p), MemoryOrder.SeqCst) != low { return 39 }
+  0
+}
+
+fn check_i64() -> int = unsafe {
+  let p = new_i64(1, 8)
+  let low: i64 = (-9223372036854775807 - 1)
+  let high: i64 = 9223372036854775807
+  C.atomic_store(p, high, MemoryOrder.Release)
+  if C.atomic_fetch_add(p, 1, MemoryOrder.AcqRel) != high { return 40 }
+  if C.atomic_load(p, MemoryOrder.Acquire) != low { return 41 }
+  if C.atomic_fetch_sub(p, 1, MemoryOrder.Relaxed) != low || C.load_unchecked(p) != high { return 42 }
+  if C.atomic_exchange(p, 12, MemoryOrder.SeqCst) != high { return 43 }
+  if C.atomic_fetch_and(p, 10, MemoryOrder.Acquire) != 12 { return 44 }
+  if C.atomic_fetch_or(p, 3, MemoryOrder.Release) != 8 { return 45 }
+  if C.atomic_fetch_xor(p, 1, MemoryOrder.SeqCst) != 11 { return 46 }
+  if C.atomic_compare_exchange(p, 10, low, MemoryOrder.AcqRel, MemoryOrder.Acquire) != 10 { return 47 }
+  if C.atomic_compare_exchange(p, 10, high, MemoryOrder.SeqCst, MemoryOrder.Relaxed) != low { return 48 }
+  if C.atomic_load(C.as_const(p), MemoryOrder.SeqCst) != low { return 49 }
+  0
+}
+
+fn check_u8() -> int = unsafe {
+  let p = new_u8(1, 8)
+  let low: u8 = 0
+  let high: u8 = 255
+  C.atomic_store(p, high, MemoryOrder.Release)
+  if C.atomic_fetch_add(p, 1, MemoryOrder.AcqRel) != high { return 50 }
+  if C.atomic_load(p, MemoryOrder.Acquire) != low { return 51 }
+  if C.atomic_fetch_sub(p, 1, MemoryOrder.Relaxed) != low || C.load_unchecked(p) != high { return 52 }
+  if C.atomic_exchange(p, 12, MemoryOrder.SeqCst) != high { return 53 }
+  if C.atomic_fetch_and(p, 10, MemoryOrder.Acquire) != 12 { return 54 }
+  if C.atomic_fetch_or(p, 3, MemoryOrder.Release) != 8 { return 55 }
+  if C.atomic_fetch_xor(p, 1, MemoryOrder.SeqCst) != 11 { return 56 }
+  if C.atomic_compare_exchange(p, 10, low, MemoryOrder.AcqRel, MemoryOrder.Acquire) != 10 { return 57 }
+  if C.atomic_compare_exchange(p, 10, high, MemoryOrder.SeqCst, MemoryOrder.Relaxed) != low { return 58 }
+  if C.atomic_load(C.as_const(p), MemoryOrder.SeqCst) != low { return 59 }
+  0
+}
+
+fn check_u16() -> int = unsafe {
+  let p = new_u16(1, 8)
+  let low: u16 = 0
+  let high: u16 = 65535
+  C.atomic_store(p, high, MemoryOrder.Release)
+  if C.atomic_fetch_add(p, 1, MemoryOrder.AcqRel) != high { return 60 }
+  if C.atomic_load(p, MemoryOrder.Acquire) != low { return 61 }
+  if C.atomic_fetch_sub(p, 1, MemoryOrder.Relaxed) != low || C.load_unchecked(p) != high { return 62 }
+  if C.atomic_exchange(p, 12, MemoryOrder.SeqCst) != high { return 63 }
+  if C.atomic_fetch_and(p, 10, MemoryOrder.Acquire) != 12 { return 64 }
+  if C.atomic_fetch_or(p, 3, MemoryOrder.Release) != 8 { return 65 }
+  if C.atomic_fetch_xor(p, 1, MemoryOrder.SeqCst) != 11 { return 66 }
+  if C.atomic_compare_exchange(p, 10, low, MemoryOrder.AcqRel, MemoryOrder.Acquire) != 10 { return 67 }
+  if C.atomic_compare_exchange(p, 10, high, MemoryOrder.SeqCst, MemoryOrder.Relaxed) != low { return 68 }
+  if C.atomic_load(C.as_const(p), MemoryOrder.SeqCst) != low { return 69 }
+  0
+}
+
+fn check_u32() -> int = unsafe {
+  let p = new_u32(1, 8)
+  let low: u32 = 0
+  let high: u32 = 4294967295
+  C.atomic_store(p, high, MemoryOrder.Release)
+  if C.atomic_fetch_add(p, 1, MemoryOrder.AcqRel) != high { return 70 }
+  if C.atomic_load(p, MemoryOrder.Acquire) != low { return 71 }
+  if C.atomic_fetch_sub(p, 1, MemoryOrder.Relaxed) != low || C.load_unchecked(p) != high { return 72 }
+  if C.atomic_exchange(p, 12, MemoryOrder.SeqCst) != high { return 73 }
+  if C.atomic_fetch_and(p, 10, MemoryOrder.Acquire) != 12 { return 74 }
+  if C.atomic_fetch_or(p, 3, MemoryOrder.Release) != 8 { return 75 }
+  if C.atomic_fetch_xor(p, 1, MemoryOrder.SeqCst) != 11 { return 76 }
+  if C.atomic_compare_exchange(p, 10, low, MemoryOrder.AcqRel, MemoryOrder.Acquire) != 10 { return 77 }
+  if C.atomic_compare_exchange(p, 10, high, MemoryOrder.SeqCst, MemoryOrder.Relaxed) != low { return 78 }
+  if C.atomic_load(C.as_const(p), MemoryOrder.SeqCst) != low { return 79 }
+  0
+}
+
+fn check_u64() -> int = unsafe {
+  let p = new_u64(1, 8)
+  let low: u64 = 0
+  let high: u64 = 18446744073709551615
+  C.atomic_store(p, high, MemoryOrder.Release)
+  if C.atomic_fetch_add(p, 1, MemoryOrder.AcqRel) != high { return 80 }
+  if C.atomic_load(p, MemoryOrder.Acquire) != low { return 81 }
+  if C.atomic_fetch_sub(p, 1, MemoryOrder.Relaxed) != low || C.load_unchecked(p) != high { return 82 }
+  if C.atomic_exchange(p, 12, MemoryOrder.SeqCst) != high { return 83 }
+  if C.atomic_fetch_and(p, 10, MemoryOrder.Acquire) != 12 { return 84 }
+  if C.atomic_fetch_or(p, 3, MemoryOrder.Release) != 8 { return 85 }
+  if C.atomic_fetch_xor(p, 1, MemoryOrder.SeqCst) != 11 { return 86 }
+  if C.atomic_compare_exchange(p, 10, low, MemoryOrder.AcqRel, MemoryOrder.Acquire) != 10 { return 87 }
+  if C.atomic_compare_exchange(p, 10, high, MemoryOrder.SeqCst, MemoryOrder.Relaxed) != low { return 88 }
+  if C.atomic_load(C.as_const(p), MemoryOrder.SeqCst) != low { return 89 }
+  0
+}
+
+fn number(value: int) -> c_int = match std.math.convert.try_into(value) with
+| Ok(converted) -> converted
+| Err(_) -> panic("c_int")
+
+fn size(value: int) -> size_t = match std.math.convert.try_into(value) with
+| Ok(converted) -> converted
+| Err(_) -> panic("size_t")
+
+fn check_c_types() -> int = unsafe {
+  let p = new_int(1, 8)
+  C.atomic_store(p, number(-5), MemoryOrder.SeqCst)
+  if C.atomic_fetch_add(p, number(7), MemoryOrder.SeqCst) != number(-5) { return 90 }
+  if C.atomic_load(p, MemoryOrder.Relaxed) != number(2) { return 91 }
+  let length = new_size(1, 8)
+  let _ = C.atomic_fetch_add(length, size(3), MemoryOrder.SeqCst)
+  if C.atomic_load(length, MemoryOrder.Relaxed) != size(3) { return 92 }
+  0
+}
+
+fn check_bool() -> int = unsafe {
+  let p = new_bool(2, 1)
+  if C.atomic_exchange(p, true, MemoryOrder.Acquire) { return 100 }
+  if !C.atomic_load(p, MemoryOrder.Relaxed) || C.load_unchecked(C.offset(p, 1)) { return 101 }
+  if !C.atomic_compare_exchange(p, true, false, MemoryOrder.Release, MemoryOrder.Relaxed) { return 102 }
+  if C.atomic_compare_exchange(p, true, true, MemoryOrder.Release, MemoryOrder.Relaxed) { return 103 }
+  C.atomic_store(p, 1 < 2, MemoryOrder.SeqCst)
+  if C.atomic_load(p, MemoryOrder.SeqCst) { 0 } else { 104 }
+}
+
+fn check_addresses() -> int = unsafe {
+  let p = new_address(1, 8)
+  let target = new_i64(1, 8)
+  if C.atomic_load(p, MemoryOrder.Acquire) != None { return 110 }
+  if C.atomic_compare_exchange(p, None, Some(target), MemoryOrder.AcqRel, MemoryOrder.Acquire) != None { return 111 }
+  match C.atomic_exchange(p, None, MemoryOrder.AcqRel) with
+  | Some(found) -> if found != target { return 112 }
+  | .None -> return 113
+  C.atomic_store(p, Some(target), MemoryOrder.Release)
+  let direct: CMutPtr<CMutPtr<i64>> = C.cast_mut(p)
+  if C.atomic_load(direct, MemoryOrder.Acquire) != target { return 114 }
+  let call = new_call(1, 8)
+  C.atomic_store(call, Some(twice), MemoryOrder.Release)
+  match C.atomic_load(call, MemoryOrder.Acquire) with
+  | Some(function) -> if function(21) != 42 { return 115 }
+  | .None -> return 116
+  0
+}
+
+fn next(p: CMutPtr<i64>) -> i64 = unsafe C.atomic_fetch_add(p, 1, MemoryOrder.Relaxed)
+
+// 引数は一度だけ、書いた順に評価する。
+fn check_evaluation() -> int = unsafe {
+  let count = new_i64(1, 8)
+  let p = new_i64(1, 8)
+  let _ = C.atomic_compare_exchange(p, next(count), next(count) + 10, MemoryOrder.SeqCst, MemoryOrder.SeqCst)
+  if C.load_unchecked(p) != 11 { return 120 }
+  if C.load_unchecked(count) != 2 { return 121 }
+  let list = [5, 6]
+  if (p |> C.atomic_exchange(list[1], MemoryOrder.SeqCst)) != 11 { return 122 }
+  if C.load_unchecked(p) == 6 { 0 } else { 123 }
+}
+
+fn main() -> int = {
+  let code = check_i8()
+  if code != 0 { return code }
+  let code = check_i16()
+  if code != 0 { return code }
+  let code = check_i32()
+  if code != 0 { return code }
+  let code = check_i64()
+  if code != 0 { return code }
+  let code = check_u8()
+  if code != 0 { return code }
+  let code = check_u16()
+  if code != 0 { return code }
+  let code = check_u32()
+  if code != 0 { return code }
+  let code = check_u64()
+  if code != 0 { return code }
+  let code = check_c_types()
+  if code != 0 { return code }
+  let code = check_bool()
+  if code != 0 { return code }
+  let code = check_addresses()
+  if code != 0 { return code }
+  check_evaluation()
+}

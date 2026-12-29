@@ -4,6 +4,11 @@
 
 ## 未リリース
 
+- C の領域を、複数のスレッドから同時に読み書きできるようにしました。`std.interop.c.pointer` の `atomic_load`、`atomic_store`、`atomic_exchange`、`atomic_compare_exchange`、`atomic_fetch_add` などを使います。整数、`bool`、C ポインタ、`FnPtr` を扱え、メモリ順序は `MemoryOrder.Acquire` のように書きます。総称関数では `T: AtomicValue` か `T: AtomicInteger` を付けます。LLVM AOT で使えます。[C の領域のアトミック操作](spec/boundaries/native-interop.md#c-の領域のアトミック操作)
+- `Atomic<T>` を `Atomic.new(0)` で作り、`unsafe` なしで複数のタスクから読み書きできるようにしました。`store`、`exchange`、`fetch_add`、`fetch_sub` も加えました。値を箱に入れず、CPU のアトミック命令で動きます。LLVM AOT で使えます。[`Atomic<T>`](libraries/std/concurrency/reference.md#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面)
+- `fn f() -> i32 = unsafe { g(); 0 }` のように、`unsafe` のブロックの最後に数値を書いたとき、戻り値の型に合わせるようにしました。以前は `0 as i32` と書かないと `type.mismatch` でした。
+- **互換性のない変更:** `Atomic<T>` の `compare_exchange` は、`Result<T, T>` ではなく、書き換える前の値を返します。返った値が `current` と等しければ成功です。`T` は整数、`bool`、C ポインタ、`FnPtr` に限ります。文字列やレコードの共有には `Mutex<T>` を使ってください。順序は `MemoryOrder.Acquire` のように名前で書きます。
+- クロージャなどの Reml の値を、C の関数の `void *` に渡せるようにしました。`std.interop.c.pointer` の `hold` で番地に変え、コールバックの中で `take_held` か `read_held` を使って取り戻します。値の所有は番地へ移り、二重に使うと型検査で止まります。LLVM AOT で使えます。[値を C に預ける操作](spec/boundaries/native-interop.md#値を-c-に預ける操作)
 - `Buffer.from([1, 2])` のように、`Buffer` か `Slot` に続けて存在しない関数名を書いても型検査を通り、実行時に異常終了していたのを直しました。ほかの標準の型と同じく `language.scope.unresolved_ident` で拒否します。
 - 関数の値に続けて `g.zzz(1)` のように存在しない名前を書いても、型検査を通っていたのを直しました。
 - **互換性のない変更:** 型引数の値 `v: T` に続けて、`where` の制約が与えない欄やメソッドを書くと `language.scope.unresolved_ident` で拒否します。以前は `v.zzz(1)` が型検査を通って実行時に異常終了し、`v.x` は渡した値に欄があれば動いていました。`T` をレコードの型にするか、トレイトの制約を付けてください。[型パラメータの値](spec/values/traits.md)

@@ -6,6 +6,12 @@ use reml_mir::c_scalar::{
 use reml_contracts::target_layout::c_struct::{CStructFieldType, CValueLayout};
 
 use super::*;
+
+mod atomic;
+mod held;
+pub(super) use atomic::is_memory_order;
+pub(crate) use atomic::AtomicOperation;
+
 use crate::type_mapping::{c_address_llvm_type, NULLABLE_C_ADDRESS_LLVM_TYPE};
 
 pub(super) struct CBorrow {
@@ -575,6 +581,11 @@ pub(crate) enum PointerOperation {
     Store,
     LoadField,
     StoreField,
+    Atomic(AtomicOperation),
+    NewAtomic,
+    Hold,
+    ReadHeld,
+    TakeHeld,
 }
 
 /// C ポインタの先を型引数の型のまま読み書きするか、その幅で移動する操作か。
@@ -585,10 +596,13 @@ pub(super) fn accesses_type_parameter(callee: &MirExpr) -> bool {
         StdApiId::from_canonical_path("std.interop.c.pointer.offset"),
         StdApiId::from_canonical_path("std.interop.c.pointer.offset_mut"),
     ];
-    callee.std_api_id.is_some_and(|id| ACCESSES.contains(&id))
+    callee
+        .std_api_id
+        .is_some_and(|id| ACCESSES.contains(&id) || atomic::OPERATIONS.contains(&id))
         && instantiated_function_type(&callee.ty)
             .and_then(|(params, _)| CObjectPointer::from_type_token(params.first()?))
             .is_some_and(|pointer| pointer.target.starts_with('\''))
+        || atomic::is_generic_shared_operation(callee)
 }
 
 /// C ポインタの式から番地を得る。式が箱を作った場合はここで解放する。
@@ -685,7 +699,7 @@ pub(super) fn emit_pointer_operation(
             "backend.c_pointer.target_unsupported",
             "ネイティブ C ABI",
             "WebAssembly",
-            "C ポインタ操作はネイティブの LLVM AOT を使用します",
+            "C ポインタとアトミックの操作はネイティブの LLVM AOT を使用します",
         );
         return None;
     }
@@ -695,6 +709,24 @@ pub(super) fn emit_pointer_operation(
     if operation == PointerOperation::Offset {
         let [address, count] = args else { return None };
         return emit_offset(*address, *count, expr_map, ssa);
+    }
+
+    if let PointerOperation::Atomic(operation) = operation {
+        return atomic::emit(operation, args, expr_map, ssa);
+    }
+
+    if operation == PointerOperation::NewAtomic {
+        return atomic::new(args, result_type_hint, expr_map, ssa);
+    }
+
+    if operation == PointerOperation::Hold {
+        return held::hold(args, expr_map, ssa);
+    }
+    if matches!(
+        operation,
+        PointerOperation::ReadHeld | PointerOperation::TakeHeld
+    ) {
+        return held::release(operation == PointerOperation::TakeHeld, args, expr_map, ssa);
     }
 
     let (id, selector, stored) = match (operation, args) {

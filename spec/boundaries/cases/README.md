@@ -19,6 +19,14 @@ python3 dev/examples/check_conformance.py --area boundaries
 | [ネイティブ連携](../native-interop.md) | [function-pointer-storage](ffi/function-pointer-storage.reml) | 受理 |
 | [ネイティブ連携](../native-interop.md) | [generic-pointer-access](ffi/generic-pointer-access.reml) | 受理 |
 | [ネイティブ連携](../native-interop.md) | [generic-pointer-access-unconstrained](ffi/generic-pointer-access-unconstrained.reml) | 拒否 `type.c_pointer.pointee_unsupported` |
+| [ネイティブ連携](../native-interop.md) | [pointer-atomics](ffi/pointer-atomics.reml) | 受理 |
+| [ネイティブ連携](../native-interop.md) | [pointer-atomics-order](ffi/pointer-atomics-order.reml) | 拒否 `type.atomic.memory_order_invalid` |
+| [ネイティブ連携](../native-interop.md) | [pointer-atomics-value](ffi/pointer-atomics-value.reml) | 拒否 `type.atomic.value_unsupported` |
+| [ネイティブ連携](../native-interop.md) | [shared-atomic](ffi/shared-atomic.reml) | 受理 |
+| [ネイティブ連携](../native-interop.md) | [shared-atomic-value](ffi/shared-atomic-value.reml) | 拒否 `type.atomic.value_unsupported` |
+| [ネイティブ連携](../native-interop.md) | [pointer-held](ffi/pointer-held.reml) | 受理 |
+| [ネイティブ連携](../native-interop.md) | [pointer-held-moved](ffi/pointer-held-moved.reml) | 拒否 `ownership.unique.use_after_move` |
+| [ネイティブ連携](../native-interop.md) | [pointer-held-read](ffi/pointer-held-read.reml) | 拒否 `type.c_pointer.held_not_shareable` |
 | [ネイティブ連携](../native-interop.md) | [pointer-cast-unresolved](ffi/pointer-cast-unresolved.reml) | 拒否 `type.c_pointer.cast_target_unresolved` |
 | [ネイティブ連携](../native-interop.md) | [pointer-equality](ffi/pointer-equality.reml) | 受理 |
 | [ネイティブ連携](../native-interop.md) | [pointer-offset-cast](ffi/pointer-offset-cast.reml) | 受理 |

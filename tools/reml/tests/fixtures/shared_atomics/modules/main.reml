@@ -1,0 +1,17 @@
+module main
+
+use package.counters as Counters
+
+fn twice<T: AtomicInteger>(start: T, by: T) -> T = {
+  let slot = Counters.start(start)
+  let _ = Counters.tick(slot, by)
+  let _ = Counters.tick(slot, by)
+  Counters.swap(slot, by)
+}
+
+fn main() -> int = {
+  if twice(1, 5) != 11 || twice(200 as u8, 50 as u8) != (44 as u8) { return 1 }
+  let flag = Counters.start(true)
+  if !Counters.swap(flag, false) || Counters.swap(flag, true) { return 2 }
+  0
+}

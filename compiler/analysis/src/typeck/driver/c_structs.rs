@@ -21,6 +21,93 @@ const LOAD_FIELD: StdApiId =
 const STORE_FIELD: StdApiId =
     StdApiId::from_canonical_path("std.interop.c.pointer.store_field_unchecked");
 
+/// アトミック操作の引数の中の、メモリ順序の位置と選べる順序。
+type AtomicOrders = &'static [(usize, &'static [&'static str])];
+
+const LOAD_ORDER: AtomicOrders = &[(1, &["Relaxed", "Acquire", "SeqCst"])];
+const STORE_ORDER: AtomicOrders = &[(2, &["Relaxed", "Release", "SeqCst"])];
+const UPDATE_ORDER: AtomicOrders = &[(2, &["Relaxed", "Acquire", "Release", "AcqRel", "SeqCst"])];
+const COMPARE_EXCHANGE_ORDERS: AtomicOrders = &[(3, UPDATE_ORDER[0].1), (4, LOAD_ORDER[0].1)];
+
+/// C ポインタの先のアトミック操作。
+const POINTER_ATOMICS: [(StdApiId, AtomicOrders); 9] = [
+    (
+        StdApiId::from_canonical_path("std.interop.c.pointer.atomic_load"),
+        LOAD_ORDER,
+    ),
+    (
+        StdApiId::from_canonical_path("std.interop.c.pointer.atomic_store"),
+        STORE_ORDER,
+    ),
+    (
+        StdApiId::from_canonical_path("std.interop.c.pointer.atomic_compare_exchange"),
+        COMPARE_EXCHANGE_ORDERS,
+    ),
+    (
+        StdApiId::from_canonical_path("std.interop.c.pointer.atomic_exchange"),
+        UPDATE_ORDER,
+    ),
+    (
+        StdApiId::from_canonical_path("std.interop.c.pointer.atomic_fetch_add"),
+        UPDATE_ORDER,
+    ),
+    (
+        StdApiId::from_canonical_path("std.interop.c.pointer.atomic_fetch_sub"),
+        UPDATE_ORDER,
+    ),
+    (
+        StdApiId::from_canonical_path("std.interop.c.pointer.atomic_fetch_and"),
+        UPDATE_ORDER,
+    ),
+    (
+        StdApiId::from_canonical_path("std.interop.c.pointer.atomic_fetch_or"),
+        UPDATE_ORDER,
+    ),
+    (
+        StdApiId::from_canonical_path("std.interop.c.pointer.atomic_fetch_xor"),
+        UPDATE_ORDER,
+    ),
+];
+
+/// `Atomic<T>` の操作。値の寿命を型が守るので `unsafe` は要らない。
+const SHARED_ATOMICS: [(StdApiId, AtomicOrders); 6] = [
+    (
+        StdApiId::from_canonical_path("std.concurrency.atomic.load"),
+        LOAD_ORDER,
+    ),
+    (
+        StdApiId::from_canonical_path("std.concurrency.atomic.store"),
+        STORE_ORDER,
+    ),
+    (
+        StdApiId::from_canonical_path("std.concurrency.atomic.compare_exchange"),
+        COMPARE_EXCHANGE_ORDERS,
+    ),
+    (
+        StdApiId::from_canonical_path("std.concurrency.atomic.exchange"),
+        UPDATE_ORDER,
+    ),
+    (
+        StdApiId::from_canonical_path("std.concurrency.atomic.fetch_add"),
+        UPDATE_ORDER,
+    ),
+    (
+        StdApiId::from_canonical_path("std.concurrency.atomic.fetch_sub"),
+        UPDATE_ORDER,
+    ),
+];
+
+fn atomic_orders(api: Option<StdApiId>) -> Option<AtomicOrders> {
+    POINTER_ATOMICS
+        .iter()
+        .chain(&SHARED_ATOMICS)
+        .find(|(id, _)| Some(*id) == api)
+        .map(|(_, orders)| *orders)
+}
+
+pub(super) const HOLD: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.hold");
+const READ_HELD: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.read_held");
+const TAKE_HELD: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.take_held");
 const OFFSET: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.offset");
 const OFFSET_MUT: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.offset_mut");
 const CAST: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.cast");
@@ -30,8 +117,14 @@ const AS_CONST: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.
 fn is_pointer_access(api: Option<StdApiId>) -> bool {
     matches!(
         api,
-        Some(LOAD_UNCHECKED | STORE_UNCHECKED | LOAD_FIELD | STORE_FIELD)
-    )
+        Some(LOAD_UNCHECKED | STORE_UNCHECKED | LOAD_FIELD | STORE_FIELD | READ_HELD | TAKE_HELD)
+    ) || POINTER_ATOMICS.iter().any(|(id, _)| Some(*id) == api)
+}
+
+/// `Atomic<T>` を作る操作か、読み書きする操作か。
+fn is_shared_atomic(api: Option<StdApiId>) -> bool {
+    const NEW: StdApiId = StdApiId::from_canonical_path("std.concurrency.atomic.new");
+    api == Some(NEW) || SHARED_ATOMICS.iter().any(|(id, _)| Some(*id) == api)
 }
 
 fn is_pointer_offset(api: Option<StdApiId>) -> bool {
@@ -99,6 +192,30 @@ pub(super) fn field_operation(
 
 pub(super) fn pointer_value_type(ty: &Type, env: &TypeEnv) -> bool {
     scalar_field(ty).is_some() || binding(ty, env).is_some() || describe_pointer(ty).is_some()
+}
+
+/// 1つの命令でアトミックに読み書きできる型か。構造体と浮動小数点は含めない。
+pub(super) fn atomic_value_type(ty: &Type) -> bool {
+    atomic_integer_type(ty)
+        || matches!(
+            scalar_field(ty),
+            Some(CStructFieldType::Scalar {
+                scalar: CScalarType::Bool
+            })
+        )
+        || describe_pointer(ty).is_some()
+}
+
+/// 固定幅の整数か、C の整数型か。
+pub(super) fn atomic_integer_type(ty: &Type) -> bool {
+    matches!(
+        scalar_field(ty),
+        Some(
+            CStructFieldType::Scalar {
+                scalar: CScalarType::Integer(_)
+            } | CStructFieldType::CInteger { .. }
+        )
+    )
 }
 
 fn describe_pointer(ty: &Type) -> Option<CStructFieldType> {
@@ -325,6 +442,8 @@ pub(super) fn validate_pointer_access(
         let mut diagnostic = TypecheckViolation::native_unsafe_required(operation_span, operation);
         let example = match api {
             Some(OFFSET | OFFSET_MUT) => "`unsafe C.offset(p, 1)` のように、呼び出し全体を囲んでください。",
+            Some(READ_HELD | TAKE_HELD) => "`unsafe C.take_held(state)` のように、呼び出し全体を囲んでください。",
+            _ if atomic_orders(api).is_some() => "`unsafe C.atomic_load(p, MemoryOrder.Acquire)` のように、呼び出し全体を囲んでください。",
             Some(LOAD_FIELD) => "`unsafe node.value` のように、フィールドの読み取りを囲んでください。",
             Some(STORE_FIELD) => "`unsafe { node.value = value }` のように、代入文を囲んでください。",
             _ => "`unsafe C.load_unchecked(p)` のように、呼び出し全体を囲んでください。",
@@ -434,6 +553,10 @@ pub(super) fn validate_pointer_callees(
 
     for function in &module.functions {
         validate_cast_targets(function, violations);
+        validate_atomic_orders(&function.exprs, violations);
+    }
+    for pattern in &module.active_patterns {
+        validate_atomic_orders(&pattern.exprs, violations);
     }
     let bodies = module
         .functions
@@ -458,6 +581,16 @@ pub(super) fn validate_pointer_callees(
                     (
                         "type.c_pointer.operation_requires_direct_call",
                         "C ポインタの型変換は直接呼び出してください。関数値が必要なら `p => C.cast(p)` のように書きます。",
+                    )
+                } else if is_shared_atomic(expr.std_api_id) {
+                    (
+                        "type.atomic.operation_requires_direct_call",
+                        "アトミック操作は直接呼び出してください。関数値が必要なら `value => Atomic.new(value)` のように書きます。",
+                    )
+                } else if expr.std_api_id == Some(HOLD) {
+                    (
+                        "type.c_pointer.operation_requires_direct_call",
+                        "値を C に預ける操作は直接呼び出してください。関数値が必要なら `value => C.hold(value)` のように書きます。",
                     )
                 } else if super::raw_memory_copy_operand(expr.std_api_id).is_some() {
                     (
@@ -485,6 +618,47 @@ pub(super) fn validate_pointer_callees(
                     message.into(),
                 ));
             }
+        }
+    }
+}
+
+/// 命令はコンパイル時に決まるので、メモリ順序には名前だけを受け付ける。
+fn validate_atomic_orders(exprs: &[super::mir::MirExpr], violations: &mut Vec<TypecheckViolation>) {
+    use super::mir::MirExprKind;
+
+    let by_id = |id| exprs.iter().find(|expr| expr.id == id);
+    for call in exprs {
+        let MirExprKind::Call { callee, args, .. } = &call.kind else {
+            continue;
+        };
+        let api = call.std_api_id.or_else(|| by_id(*callee)?.std_api_id);
+        for &(position, allowed) in atomic_orders(api).unwrap_or_default() {
+            let Some(order) = args.get(position).and_then(|id| by_id(*id)) else {
+                continue;
+            };
+            let name = match &order.kind {
+                MirExprKind::Identifier { ident } => ident.name.strip_prefix("MemoryOrder::"),
+                _ => None,
+            };
+            let choices = allowed
+                .iter()
+                .map(|name| format!("`{name}`"))
+                .collect::<Vec<_>>()
+                .join("、");
+            let (code, message) = match name {
+                Some(name) if allowed.contains(&name) => continue,
+                Some(name) => (
+                    "type.atomic.memory_order_invalid",
+                    format!("この操作の順序に `{name}` は使えません。{choices} から選んでください"),
+                ),
+                None => (
+                    "type.atomic.memory_order_literal_required",
+                    format!("アトミック操作の順序は、`MemoryOrder.SeqCst` のように名前で書いてください。使えるのは {choices} です"),
+                ),
+            };
+            violations.push(TypecheckViolation::record_field_error(
+                order.span, code, message,
+            ));
         }
     }
 }

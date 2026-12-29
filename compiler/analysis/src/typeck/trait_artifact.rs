@@ -1930,6 +1930,9 @@ fn export_trait_modules(
             TraitIdentity::shareable_marker(),
             TraitIdentity::collection_key_marker(),
             TraitIdentity::c_value_marker(),
+            TraitIdentity::atomic_value_marker(),
+            TraitIdentity::atomic_integer_marker(),
+            TraitIdentity::held_value_marker(),
         ] {
             identities
                 .entry(marker.declaration_name.clone())

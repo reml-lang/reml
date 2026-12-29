@@ -41,7 +41,7 @@ extern "C" fn qsort(base: CMutPtr<i64>, count: u64, size: u64, compare: FnPtr<(C
 
 fn ascending(a: CPtr<i64>, b: CPtr<i64>) -> i32 = unsafe {
   let (x, y) = (Pointer.load_unchecked(a), Pointer.load_unchecked(b))
-  if x < y { -1 as i32 } else if x > y { 1 as i32 } else { 0 as i32 }
+  if x < y { -1 } else if x > y { 1 } else { 0 }
 }
 
 unsafe fn sort(values: CMutPtr<i64>, count: u64) -> () = unsafe {
@@ -51,16 +51,52 @@ unsafe fn sort(values: CMutPtr<i64>, count: u64) -> () = unsafe {
 
 | したいこと | 書き方 |
 | --- | --- |
-| 関数に状態を渡す | C の API が受け取る `void *` の引数に、C の領域を指すポインタを渡す。クロージャは渡せない |
+| 関数に状態を渡す | C の API が受け取る `void *` の引数に、C の領域を指すポインタか、[預けたクロージャ](#クロージャを-c-に渡す)を渡す |
 | 失敗を C に伝える | 関数の中で調べ、C の API が決めたエラー値を返す。パニックすると C に戻らず、プロセスが終わる |
 | 関数の表を C に渡す | `struct` のフィールドを `FnPtr<...>` にする。空きを許すなら `Option<FnPtr<...>>` にする |
-| クロージャを、呼び出しの間だけ登録する | `CallbackHandle` を使う。登録したスレッドからだけ呼べる |
+| `void *` を受け取らない API に、クロージャを呼び出しの間だけ登録する | `CallbackHandle` を使う。登録したスレッドからだけ呼べる |
 
 別のスレッドから呼ばれる場合は、同じ値を同時に書き換えないように利用者が守る。音声のように待てないスレッドでは、メモリの確保や出力も避ける。
 
 エディターで関数の名前にカーソルを合わせると、C の関数ポインタに変換される位置では、変換後の型が表示される。
 
 [`qsort` の例](../../../spec/boundaries/cases/ffi/function-address.reml) ・ [構造体に置く例](../../../spec/boundaries/cases/ffi/function-pointer-storage.reml) ・ [Objective-C のメソッドにする例](../../../tools/reml/tests/fixtures/extern_function_addresses/src/objective_c.reml) ・ [詳しい規則](../../../spec/boundaries/native-interop.md#45-ffi)
+
+## クロージャを C に渡す
+
+スレッド、通知、音声などの C の API は、コールバックと一緒に `void *` を1つ受け取り、呼び出すときに渡し返す。`hold` は、クロージャをこの番地に変える。
+
+```reml
+use std.interop.c.pointer as C
+use std.interop.c.function.FnPtr
+
+type Work = fn() -> ()
+type State = CMutPtr<C.Held<Work>>
+
+extern "C" fn pthread_create(thread: CMutPtr<u64>, attributes: Option<CPtr<u8>>, entry: FnPtr<(State,), Option<CMutPtr<u8>>>, state: State) -> i32;
+
+fn enter(state: State) -> Option<CMutPtr<u8>> = {
+  let work = unsafe C.take_held(state)
+  work()
+  None
+}
+
+fn start(thread: CMutPtr<u64>, work: Work) -> i32 = unsafe pthread_create(thread, None, enter, C.hold(work))
+```
+
+| コールバックが呼ばれる回数 | 書き方 |
+| --- | --- |
+| 1回だけ | コールバックの中で `take_held` を使って取り戻し、呼ぶ |
+| 何度も | コールバックでは `read_held` で読んで呼ぶ。登録を外し、呼ばれなくなってから `take_held` で取り戻す |
+| 解放用の関数も登録する | `take_held` を呼ぶだけの関数を書いて渡す |
+
+次の点は型検査で見つからないので、利用者が守る。
+
+- **`Buffer` などの一意に所有する値を捕まえたクロージャは、1回しか呼べない。** `read_held` で2回呼ぶとパニックになる。変わる状態は、C の領域か [`Atomic<T>`](../../../libraries/std/concurrency/reference.md#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面) に置く。
+- **複数のスレッドが同じ領域を書き換えるときは、`atomic_` で始まる操作かロックで守る。**
+- **音声のコールバックでは、文字列、リスト、出力、ロックを使わない。** メモリの確保や、ほかのスレッドを待つことがあり、音が途切れる。必要な値は先に作り、数値と C ポインタだけを読み書きする。
+
+[スレッドとロックの例](../../examples/interop/worker_threads/README.md) ・ [音声の例](../../examples/interop/audio_callback/README.md) ・ [詳しい規則](../../../spec/boundaries/native-interop.md#値を-c-に預ける操作)
 
 ## プロジェクトの設定
 

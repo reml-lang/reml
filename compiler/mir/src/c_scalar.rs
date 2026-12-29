@@ -528,6 +528,8 @@ pub fn c_object_types_match(left: &str, right: &str) -> bool {
         || CFunctionPointer::from_address_type_token(left).is_some_and(|pointer| {
             CFunctionPointer::from_address_type_token(right) == Some(pointer)
         })
+        // `Held<fn() -> ()>` のように、中に任意の型が入る場合。
+        || crate::normalize_mir_type_label(left) == crate::normalize_mir_type_label(right)
 }
 
 /// 番地のまま扱う型名なら、null を許すかを返す。C ポインタ、`FnPtr` と、それを1度だけ

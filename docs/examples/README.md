@@ -82,6 +82,8 @@ Pass `Game.run` an `update` function to process input and advance the game and a
 ## C interoperability
 
 - [C-compatible linked list](interop/c_linked_list/README.md) — update nodes allocated by C from Reml
+- [Threads that return results, and a lock](interop/worker_threads/README.md) — run closures on OS threads and build a lock from atomic operations
+- [A closure called by the audio output](interop/audio_callback/README.md) — generate a waveform in a CoreAudio callback
 
 ## Parsing
 

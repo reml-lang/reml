@@ -479,6 +479,31 @@ impl TypecheckViolation {
                 "一意所有の値は消費する操作で取り出します。型引数の値を共有する関数には where T: Shareable を指定します。",
             )];
         }
+        if trait_name == "AtomicValue" {
+            violation.code = "type.atomic.value_unsupported";
+            violation.message =
+                format!("型 `{source_type}` はアトミックに読み書きできません（`AtomicValue`）。");
+            violation.notes = vec![ViolationNote::plain(
+                "整数、bool、C ポインタ、関数ポインタを使います。型引数の参照先を扱う関数には where T: AtomicValue を指定します。",
+            )];
+        }
+        if trait_name == "HeldValue" {
+            violation.code = "type.c_pointer.held_not_shareable";
+            violation.message =
+                format!("型 `{source_type}` の値は、預けたまま読み出せません（`HeldValue`）。");
+            violation.notes = vec![ViolationNote::plain(
+                "一意に所有する値は take_held で1回だけ取り出します。型引数の値を読み出す関数には where T: HeldValue を指定します。",
+            )];
+        }
+        if trait_name == "AtomicInteger" {
+            violation.code = "type.atomic.value_unsupported";
+            violation.message = format!(
+                "型 `{source_type}` はアトミックに加算やビット演算ができません（`AtomicInteger`）。"
+            );
+            violation.notes = vec![ViolationNote::plain(
+                "整数を使います。型引数の参照先を計算する関数には where T: AtomicInteger を指定します。",
+            )];
+        }
         if trait_name == "CValue" {
             violation.code = "type.c_pointer.pointee_unsupported";
             violation.message =

@@ -1,0 +1,40 @@
+// 預けて取り戻す操作を繰り返す。使用量の上限を付けて動かし、漏れがないことを確かめる。
+use std.interop.c.pointer as C
+type Point = { x: int, name: string }
+fn once(i: int) -> int = unsafe {
+  let text = C.hold("t{i}")
+  let a = C.read_held(text).len() + C.take_held(text).len()
+  let list = C.hold(["l{i}", "m"])
+  let first = C.read_held(list)
+  let b = first.len + C.take_held(list)[0].len()
+  let point: Point = { x: i, name: "p{i}" }
+  let held = C.hold(point)
+  let c = C.read_held(held).name.len() + C.take_held(held).x
+  let none: Option<string> = None
+  let empty = C.hold(none)
+  let _ = C.read_held(empty)
+  let _ = C.take_held(empty)
+  let some: Option<string> = Some("s{i}")
+  let _ = C.take_held(C.hold(some))
+  C.take_held(C.hold(()))
+  let work: fn() -> int = () => first.len + point.name.len()
+  let f = C.hold(work)
+  let d = C.read_held(f)() + C.take_held(f)()
+  let buffer: Buffer<int> = [i, 2, *]
+  let run: fn() -> int = () => buffer.len()
+  let e = C.take_held(C.hold(run))()
+  let other: Buffer<int> = [i, *]
+  let g = C.take_held(C.hold(other)).len()
+  let failed: Result<int, string> = Err("e{i}")
+  let _ = C.take_held(C.hold(failed))
+  let address = C.hold(C.hold(i))
+  let q = C.read_held(address)
+  let h = C.take_held(q) + C.take_held(C.hold(2.5)) as int
+  let _ = C.take_held(address)
+  a + b + c + d + e + g + h
+}
+fn main() -> int = {
+  var total = 0
+  for i in 0..20000 { total = total + once(i % 10) }
+  if total == 0 { 1 } else { 0 }
+}

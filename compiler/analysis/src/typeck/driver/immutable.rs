@@ -27,8 +27,38 @@ pub(super) fn c_value_identity() -> TraitIdentity {
     TraitIdentity::local("language.prelude", "CValue")
 }
 
+/// C ポインタの先を、1つの命令でアトミックに読み書きできる値。
+pub(super) fn atomic_value_identity() -> TraitIdentity {
+    TraitIdentity::local("language.prelude", "AtomicValue")
+}
+
+/// C ポインタの先で、アトミックに加算やビット演算ができる整数。
+pub(super) fn atomic_integer_identity() -> TraitIdentity {
+    TraitIdentity::local("language.prelude", "AtomicInteger")
+}
+
+/// C に預けたまま、同じ値を何度も読み出せる値。
+pub(super) fn held_value_identity() -> TraitIdentity {
+    TraitIdentity::local("language.prelude", "HeldValue")
+}
+
 fn copy_identity() -> TraitIdentity {
     TraitIdentity::local("language.prelude", "Copy")
+}
+
+/// 型検査だけで判定し、実行時の辞書を持たない、言語が用意した制約。
+pub(super) fn markers() -> [TraitIdentity; 9] {
+    [
+        copy_identity(),
+        TraitIdentity::local("language.prelude", "Integer"),
+        identity(),
+        collection_key_identity(),
+        shareable_identity(),
+        c_value_identity(),
+        atomic_value_identity(),
+        atomic_integer_identity(),
+        held_value_identity(),
+    ]
 }
 
 pub(super) fn copy_scalar_types() -> impl Iterator<Item = BuiltinType> {
@@ -73,6 +103,9 @@ pub(super) fn requirement_proof<'a>(
     let shareable = shareable_identity();
     let copy = copy_identity();
     let c_value = c_value_identity();
+    let atomic_value = atomic_value_identity();
+    let atomic_integer = atomic_integer_identity();
+    let held_value = held_value_identity();
     let integer = TraitIdentity::local("language.prelude", "Integer");
     move |trait_identity, target| {
         if *trait_identity == integer {
@@ -91,6 +124,12 @@ pub(super) fn requirement_proof<'a>(
             Guarantee::Copy
         } else if *trait_identity == c_value {
             Guarantee::CValue
+        } else if *trait_identity == atomic_value {
+            Guarantee::AtomicValue
+        } else if *trait_identity == atomic_integer {
+            Guarantee::AtomicInteger
+        } else if *trait_identity == held_value {
+            Guarantee::HeldValue
         } else {
             return None;
         };
@@ -118,10 +157,26 @@ fn proves(
         Guarantee::Shareable => shareable_identity(),
         Guarantee::Copy => copy_identity(),
         Guarantee::CValue => c_value_identity(),
+        Guarantee::AtomicValue => atomic_value_identity(),
+        Guarantee::AtomicInteger => atomic_integer_identity(),
+        Guarantee::HeldValue => held_value_identity(),
+    };
+    // アトミックに計算できる整数は、アトミックに読み書きでき、普通の読み書きもできる。
+    let implied = match guarantee {
+        Guarantee::CValue => &[atomic_value_identity(), atomic_integer_identity()][..],
+        Guarantee::AtomicValue => &[atomic_integer_identity()][..],
+        // 共有できる値と C の値は、読み出すたびに写せる。
+        Guarantee::HeldValue => &[
+            shareable_identity(),
+            c_value_identity(),
+            atomic_value_identity(),
+            atomic_integer_identity(),
+        ][..],
+        _ => &[],
     };
     let assumptions = assumptions
         .iter()
-        .filter(|bound| bound.trait_identity == marker)
+        .filter(|bound| bound.trait_identity == marker || implied.contains(&bound.trait_identity))
         .map(|bound| apply_substitution_fully(substitution, &bound.target_ty))
         .filter(|ty| !ty.free_type_variables().is_empty())
         .collect();
@@ -203,6 +258,18 @@ pub(super) fn validate_declarations(module: &Module) -> Vec<TypecheckViolation> 
                     "type.shareable.sealed",
                     "Shareable は値の所有権に基づいて型検査器が判定します。宣言や手書きの実装はできません。",
                 ),
+                "AtomicInteger" => (
+                    "type.atomic_integer.sealed",
+                    "AtomicInteger は C の値としての配置から型検査器が判定します。宣言や手書きの実装はできません。",
+                ),
+                "HeldValue" => (
+                    "type.held_value.sealed",
+                    "HeldValue は値の所有権に基づいて型検査器が判定します。宣言や手書きの実装はできません。",
+                ),
+                "AtomicValue" => (
+                    "type.atomic_value.sealed",
+                    "AtomicValue は C の値としての配置から型検査器が判定します。宣言や手書きの実装はできません。",
+                ),
                 "CValue" => (
                     "type.c_value.sealed",
                     "CValue は C の値としての配置から型検査器が判定します。宣言や手書きの実装はできません。",
@@ -221,6 +288,9 @@ enum Guarantee {
     CollectionKey,
     Copy,
     CValue,
+    AtomicValue,
+    AtomicInteger,
+    HeldValue,
 }
 
 struct Proof<'a> {
@@ -235,14 +305,21 @@ impl Proof<'_> {
         if self.assumptions.contains(ty) {
             return true;
         }
-        if self.guarantee == Guarantee::CValue {
+        if matches!(
+            self.guarantee,
+            Guarantee::CValue | Guarantee::AtomicValue | Guarantee::AtomicInteger
+        ) {
             let ty = super::expand_type_aliases(ty, self.env, &mut Vec::new());
             return self.assumptions.contains(&ty)
-                || super::c_structs::pointer_value_type(&ty, self.env);
+                || match self.guarantee {
+                    Guarantee::AtomicValue => super::c_structs::atomic_value_type(&ty),
+                    Guarantee::AtomicInteger => super::c_structs::atomic_integer_type(&ty),
+                    _ => super::c_structs::pointer_value_type(&ty, self.env),
+                };
         }
         match ty {
             Type::Builtin(ty) => match self.guarantee {
-                Guarantee::Immutable | Guarantee::Shareable => {
+                Guarantee::Immutable | Guarantee::Shareable | Guarantee::HeldValue => {
                     !matches!(ty, BuiltinType::MemoryAddress | BuiltinType::Unknown)
                 }
                 Guarantee::CollectionKey => {
@@ -257,8 +334,18 @@ impl Proof<'_> {
                         )
                 }
                 Guarantee::Copy => copy_scalar_types().any(|scalar| scalar == *ty),
-                Guarantee::CValue => unreachable!("C の値の判定は済んでいる"),
+                Guarantee::CValue | Guarantee::AtomicValue | Guarantee::AtomicInteger => {
+                    unreachable!("C の値の判定は済んでいる")
+                }
             },
+            // 関数の値と C の番地は、参照を増やすか写すだけで読み出せる。
+            Type::Arrow { .. } if self.guarantee == Guarantee::HeldValue => true,
+            Type::App { constructor, .. }
+                if self.guarantee == Guarantee::HeldValue
+                    && matches!(constructor.as_str(), "CPtr" | "CMutPtr" | "FnPtr") =>
+            {
+                true
+            }
             Type::App { constructor, arguments } if constructor == "Tuple" => {
                 arguments.iter().all(|ty| self.check(ty))
             }
@@ -297,15 +384,20 @@ impl Proof<'_> {
         if declaration.span == Span::default() {
             match (self.guarantee, declaration.name.as_str()) {
                 (_, "Option" | "Result")
-                | (Guarantee::Immutable | Guarantee::Shareable, "List" | "Map" | "Set")
+                | (
+                    Guarantee::Immutable | Guarantee::Shareable | Guarantee::HeldValue,
+                    "List" | "Map" | "Set",
+                )
                 | (Guarantee::Immutable, "Box") => {
                     return arguments.iter().all(|ty| self.check(ty));
                 }
                 // `TypeRef<T>` は型記述を持つ読み取り専用の値で、`T` の値は持たない。
                 (
-                    Guarantee::Immutable | Guarantee::Shareable,
+                    Guarantee::Immutable | Guarantee::Shareable | Guarantee::HeldValue,
                     "Grapheme" | "Json" | "Ordering" | "TypeRef",
                 ) => return true,
+                // 持ち主が何人いても、読み書きはアトミックに行う。
+                (Guarantee::Shareable | Guarantee::HeldValue, "Atomic") => return true,
                 _ => {}
             }
         }

@@ -594,7 +594,7 @@ fn interop_routes_classify_direct_custom_and_unsupported() {
             .iter()
             .filter(|route| route.route == "custom_llvm")
             .count(),
-        26
+        38
     );
     assert_eq!(
         generated_v3_interop::ROUTES
@@ -625,6 +625,18 @@ fn interop_routes_classify_direct_custom_and_unsupported() {
         "std.interop.c.pointer.offset_mut",
         "std.interop.c.pointer.cast",
         "std.interop.c.pointer.cast_mut",
+        "std.interop.c.pointer.hold",
+        "std.interop.c.pointer.read_held",
+        "std.interop.c.pointer.take_held",
+        "std.interop.c.pointer.atomic_load",
+        "std.interop.c.pointer.atomic_store",
+        "std.interop.c.pointer.atomic_exchange",
+        "std.interop.c.pointer.atomic_compare_exchange",
+        "std.interop.c.pointer.atomic_fetch_add",
+        "std.interop.c.pointer.atomic_fetch_sub",
+        "std.interop.c.pointer.atomic_fetch_and",
+        "std.interop.c.pointer.atomic_fetch_or",
+        "std.interop.c.pointer.atomic_fetch_xor",
     ] {
         assert_eq!(
             unsupported_interop_api(StdApiId::from_canonical_path(path)),

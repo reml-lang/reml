@@ -465,8 +465,6 @@ P50_COLLECTIONS_EIGHTH_REML_ARC_PATHS = {
 P50_COLLECTIONS_EIGHTH_C2_COMPLETE = EXECUTION["P50_COLLECTIONS_EIGHTH_EXECUTION_EVIDENCE"]["status"] == "PASS"
 
 P50_CONCURRENCY_FIRST_REML_ARC_PATHS = {
-    "std.concurrency.atomic.compare_exchange",
-    "std.concurrency.atomic.load",
     "std.concurrency.channel.bounded",
     "std.concurrency.channel.receive",
     "std.concurrency.channel.send",

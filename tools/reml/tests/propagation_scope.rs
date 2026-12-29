@@ -89,3 +89,31 @@ fn propagation_mir() {
 fn propagation_aot() {
     compare("aot");
 }
+
+/// `Option` の中身が `Result` や、`Result` を返す関数でも、外側の `Option` だけを開く。
+#[test]
+fn an_option_keeps_the_result_inside_it() {
+    run(
+        "aot",
+        r#"fn work(n: int) -> Result<int, string> = if n > 0 { Ok(n) } else { Err("bad{n}") }
+fn value(given: Option<Result<int, string>>) -> Option<int> = {
+  match try given with
+  | Ok(n) -> Some(n)
+  | Err(text) -> Some(text.len())
+}
+fn called(given: Option<fn(int) -> Result<int, string>>) -> Option<int> = {
+  let action = try given
+  match action(4) with
+  | Ok(n) -> Some(n)
+  | Err(_) -> None
+}
+fn main() -> int = {
+  if value(Some(work(5))) != Some(5) || value(Some(work(0))) != Some(4) || value(None) != None { return 1 }
+  if called(Some(work)) != Some(4) || called(None) != None { return 2 }
+  0
+}
+"#,
+        0,
+        "",
+    );
+}

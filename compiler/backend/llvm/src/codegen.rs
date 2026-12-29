@@ -20547,7 +20547,10 @@ fn infer_propagate_payload_llvm_type(
     {
         return Some(PropagatePayloadType::pointer(ssa));
     }
-    let result_args = extract_generic_args_from(ty_hint, "Result");
+    // `Option<Result<…>>` や、`Result` を返す関数の `Option` では、外側の型の中身を取り出す。
+    let result_args = (!trimmed.starts_with("Option<"))
+        .then(|| extract_generic_args_from(ty_hint, "Result"))
+        .flatten();
     if let Some(args) = result_args {
         if let Some(first) = args.first() {
             let is_address = crate::type_mapping::c_address_nullability(first).is_some();

@@ -1055,6 +1055,14 @@ C 互換構造体へのポインタは `unsafe` の範囲で `node.value` と読
 | `store_unchecked(address, value)` | `(CMutPtr<T>, T) -> ()`（`T: CValue`） | `unsafe` で C の領域へ値を書き込む |
 | `load_field_unchecked(address, field)` | `(CPtr<T>, string) -> F` | `unsafe` で C 構造体の指定フィールドを読み取る |
 | `store_field_unchecked(address, field, value)` | `(CMutPtr<T>, string, F) -> ()` | `unsafe` で C 構造体の指定フィールドを書き込む |
+| `atomic_load(address, order)` | `(CPtr<T>, MemoryOrder) -> T`（`T: AtomicValue`） | `unsafe` でアトミックに読み取る |
+| `atomic_store(address, value, order)` | `(CMutPtr<T>, T, MemoryOrder) -> ()`（`T: AtomicValue`） | `unsafe` でアトミックに書き込む |
+| `atomic_exchange(address, value, order)` | `(CMutPtr<T>, T, MemoryOrder) -> T`（`T: AtomicValue`） | `unsafe` で書き換え、前の値を返す |
+| `atomic_compare_exchange(address, current, new, success, failure)` | `(CMutPtr<T>, T, T, MemoryOrder, MemoryOrder) -> T`（`T: AtomicValue`） | `unsafe` で、値が `current` と等しいときだけ `new` に書き換える。どちらの場合も、読み取った値を返す |
+| `atomic_fetch_add(address, value, order)`、`atomic_fetch_sub`、`atomic_fetch_and`、`atomic_fetch_or`、`atomic_fetch_xor` | `(CMutPtr<T>, T, MemoryOrder) -> T`（`T: AtomicInteger`） | `unsafe` で加算、減算、ビットごとの AND、OR、XOR を行い、前の値を返す |
+| `hold(value)` | `T -> CMutPtr<Held<T>>` | 値の所有を移し、C に渡せる番地を返す。効果は `mem` |
+| `read_held(address)` | `CPtr<Held<T>> -> T`（`T: HeldValue`） | `unsafe` で、預けたまま値を読む |
+| `take_held(address)` | `CMutPtr<Held<T>> -> T` | `unsafe` で値を取り戻す。番地は使えなくなる |
 
 `load_unchecked`、`store_unchecked`、`offset`、`offset_mut` は総称関数の中でも使える。型引数には `T: CValue` を付ける。[満たす型と制限](../../../spec/boundaries/native-interop.md#c-ポインタの先の値cvalue)
 
@@ -1069,6 +1077,34 @@ unsafe fn at<T: CValue>(items: CPtr<T>, index: int) -> T = unsafe {
 `cast` と `cast_mut` の `U` は、受け取る側の型から決める。決まらない場合は `type.c_pointer.cast_target_unresolved` で拒否する。変換はアドレスを変えず、アラインメントや領域の内容も調べない。それらの条件は読み書きのときに満たす。`as_const`、`cast`、`offset` などの操作は直接呼び出す。関数値が必要な場合は `p => C.cast(p)` のように書く。 [移動と型変換の適合例](../../../spec/boundaries/cases/ffi/pointer-offset-cast.reml)
 
 空ポインタの `T` は束縛の型注釈や引数の期待型で指定できる。読み書きは `unsafe` の範囲で行う。読み取りには、正しくアラインされ、対象型で初期化された生存中の領域が必要となる。書き込みは、生存中で正しくアラインされ、書き込み権限のある領域を初期化できる。呼び出し元は領域の有効性と、別名経由のアクセスを含む同期を保証する。無効なアドレスを参照した場合の動作は未定義となる。
+
+アトミック操作は、複数のスレッドが同じ領域を同時に読み書きするときに使う。
+
+```reml
+use std.concurrency.atomic.MemoryOrder
+use std.interop.c.pointer as C
+
+fn lock(state: CMutPtr<i32>) -> () = unsafe {
+  while C.atomic_compare_exchange(state, 0, 1, MemoryOrder.Acquire, MemoryOrder.Relaxed) != 0 {}
+}
+
+fn unlock(state: CMutPtr<i32>) -> () = unsafe C.atomic_store(state, 0, MemoryOrder.Release)
+```
+
+比較交換は、返った値が `current` と等しければ成功している。加算と減算の桁あふれは折り返す。領域は、値の大きさの倍数の番地に置く。同じ領域をアトミックでない操作と同時に読み書きした場合の動作は未定義となる。[使える型とメモリ順序](../../../spec/boundaries/native-interop.md#c-の領域のアトミック操作) · [適合例](../../../spec/boundaries/cases/ffi/pointer-atomics.reml)
+
+`hold` は、`void *` を1つ渡せる C の関数に、クロージャなどの Reml の値を渡すときに使う。C がコールバックを1回だけ呼ぶなら、コールバックの中で `take_held` を呼ぶ。何度も呼ぶなら `read_held` で読み、使い終えてから `take_held` で取り戻す。
+
+```reml
+use std.interop.c.pointer as C
+
+fn once(state: CMutPtr<C.Held<fn() -> ()>>) -> () = {
+  let work = unsafe C.take_held(state)
+  work()
+}
+```
+
+取り戻さなかった値は解放されない。[所有と効果](../../../spec/boundaries/native-interop.md#値を-c-に預ける操作) · [適合例](../../../spec/boundaries/cases/ffi/pointer-held.reml)
 
 フィールドの操作は対象 ABI 上の位置を使い、選択したフィールドを読み書きする。API でフィールドを指定する場合は `field` に文字列リテラルを使う。フィールド型には C 互換の基本スカラー、C オブジェクトポインタとその `Option`、C 互換構造体を使える。
 

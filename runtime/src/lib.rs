@@ -616,11 +616,6 @@ pub use concurrency_stream_abi::{
     reml_std_concurrency_stream_stream_batch_pending, reml_std_concurrency_stream_with_plan,
     reml_std_concurrency_stream_with_resource_limits,
 };
-mod concurrency_atomic_abi;
-pub use concurrency_atomic_abi::{
-    reml_std_concurrency_atomic_compare_exchange, reml_std_concurrency_atomic_load,
-    reml_std_concurrency_atomic_new,
-};
 mod numeric_checked_abi;
 pub use numeric_checked_abi::{
     reml_runtime_std_math_clamp_checked_v1, reml_runtime_std_math_correlation_checked_v1,

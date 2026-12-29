@@ -6,11 +6,11 @@
   ],
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "entries": 2323,
-    "values": 1168,
-    "types": 570,
+    "entries": 2341,
+    "values": 1185,
+    "types": 571,
     "constructors": 585,
-    "authoredCatalog": 2323,
+    "authoredCatalog": 2341,
     "legacyCatalog": 0
   },
   "entries": [
@@ -25684,6 +25684,29 @@
     },
     {
       "category": "type",
+      "surfaceKey": "std.interop.c.pointer.Held",
+      "family": "interop",
+      "subfamily": "pointer",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "not_applicable",
+        "backend": "not_applicable",
+        "abi": "not_applicable",
+        "availability": "not_applicable"
+      },
+      "oldOwners": [
+        "std.interop.c.pointer",
+        "language.prelude"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "type",
       "surfaceKey": "std.interop.c.string.CStrView",
       "family": "interop",
       "subfamily": "string",
@@ -29811,7 +29834,76 @@
         "frontend": "closed",
         "execution": "closed",
         "backend": "closed",
-        "abi": "closed",
+        "abi": "not_applicable",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.concurrency.atomic",
+        "std.concurrency.atomic"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.concurrency.atomic.exchange",
+      "family": "concurrency",
+      "subfamily": "atomic_channel_p50",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "not_applicable",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.concurrency.atomic",
+        "std.concurrency.atomic"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.concurrency.atomic.fetch_add",
+      "family": "concurrency",
+      "subfamily": "atomic_channel_p50",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "not_applicable",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.concurrency.atomic",
+        "std.concurrency.atomic"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.concurrency.atomic.fetch_sub",
+      "family": "concurrency",
+      "subfamily": "atomic_channel_p50",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "not_applicable",
         "availability": "closed"
       },
       "oldOwners": [
@@ -29834,7 +29926,53 @@
         "frontend": "closed",
         "execution": "closed",
         "backend": "closed",
-        "abi": "closed",
+        "abi": "not_applicable",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.concurrency.atomic",
+        "std.concurrency.atomic"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.concurrency.atomic.new",
+      "family": "concurrency",
+      "subfamily": "atomic_channel_p50",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "not_applicable",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.concurrency.atomic",
+        "std.concurrency.atomic"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.concurrency.atomic.store",
+      "family": "concurrency",
+      "subfamily": "atomic_channel_p50",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "not_applicable",
         "availability": "closed"
       },
       "oldOwners": [
@@ -35321,6 +35459,213 @@
     },
     {
       "category": "value",
+      "surfaceKey": "std.interop.c.pointer.atomic_compare_exchange",
+      "family": "interop",
+      "subfamily": "pointer",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "not_applicable",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.interop.c.pointer",
+        "std.interop.c"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.interop.c.pointer.atomic_exchange",
+      "family": "interop",
+      "subfamily": "pointer",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "not_applicable",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.interop.c.pointer",
+        "std.interop.c"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.interop.c.pointer.atomic_fetch_add",
+      "family": "interop",
+      "subfamily": "pointer",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "not_applicable",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.interop.c.pointer",
+        "std.interop.c"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.interop.c.pointer.atomic_fetch_and",
+      "family": "interop",
+      "subfamily": "pointer",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "not_applicable",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.interop.c.pointer",
+        "std.interop.c"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.interop.c.pointer.atomic_fetch_or",
+      "family": "interop",
+      "subfamily": "pointer",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "not_applicable",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.interop.c.pointer",
+        "std.interop.c"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.interop.c.pointer.atomic_fetch_sub",
+      "family": "interop",
+      "subfamily": "pointer",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "not_applicable",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.interop.c.pointer",
+        "std.interop.c"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.interop.c.pointer.atomic_fetch_xor",
+      "family": "interop",
+      "subfamily": "pointer",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "not_applicable",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.interop.c.pointer",
+        "std.interop.c"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.interop.c.pointer.atomic_load",
+      "family": "interop",
+      "subfamily": "pointer",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "not_applicable",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.interop.c.pointer",
+        "std.interop.c"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.interop.c.pointer.atomic_store",
+      "family": "interop",
+      "subfamily": "pointer",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "not_applicable",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.interop.c.pointer",
+        "std.interop.c"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
       "surfaceKey": "std.interop.c.pointer.cast",
       "family": "interop",
       "subfamily": "pointer",
@@ -35345,6 +35690,29 @@
     {
       "category": "value",
       "surfaceKey": "std.interop.c.pointer.cast_mut",
+      "family": "interop",
+      "subfamily": "pointer",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "not_applicable",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.interop.c.pointer",
+        "std.interop.c"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.interop.c.pointer.hold",
       "family": "interop",
       "subfamily": "pointer",
       "baselinePresence": true,
@@ -35528,6 +35896,29 @@
     },
     {
       "category": "value",
+      "surfaceKey": "std.interop.c.pointer.read_held",
+      "family": "interop",
+      "subfamily": "pointer",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "not_applicable",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.interop.c.pointer",
+        "std.interop.c"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
       "surfaceKey": "std.interop.c.pointer.store_field_unchecked",
       "family": "interop",
       "subfamily": "pointer",
@@ -35552,6 +35943,29 @@
     {
       "category": "value",
       "surfaceKey": "std.interop.c.pointer.store_unchecked",
+      "family": "interop",
+      "subfamily": "pointer",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "not_applicable",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.interop.c.pointer",
+        "std.interop.c"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.interop.c.pointer.take_held",
       "family": "interop",
       "subfamily": "pointer",
       "baselinePresence": true,

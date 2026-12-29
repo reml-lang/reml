@@ -1,0 +1,149 @@
+// 値を C に預け、読み出し、取り戻す。失敗した確認の番号を終了値で返す。
+use std.interop.c.function.FnPtr
+use std.interop.c.pointer as C
+
+type Point = { x: int, name: string }
+type Id = new int
+type Shape = Dot | Named(string) | Pair(int, string)
+struct Cell { a: i64, next: Option<CMutPtr<i64>> }
+type Call = FnPtr<(i64,), i64>
+
+extern "C" { @link_name("calloc") fn new_number(count: u64, size: u64) -> CMutPtr<i64>; }
+
+fn twice(value: i64) -> i64 = value * 2
+fn length(text: string) -> int = text.len()
+
+fn check_scalars() -> int = unsafe {
+  let number = C.hold(42)
+  if C.read_held(number) != 42 || C.read_held(number) != 42 || C.take_held(number) != 42 { return 1 }
+  let byte: u8 = 200
+  if C.take_held(C.hold(byte)) != 200 { return 2 }
+  let small: i32 = -7
+  if C.take_held(C.hold(small)) != -7 { return 3 }
+  if C.take_held(C.hold(1.5)) != 1.5 { return 4 }
+  let single: f32 = 0.25
+  if C.take_held(C.hold(single)) != 0.25 { return 5 }
+  if !C.take_held(C.hold(true)) || C.take_held(C.hold(false)) { return 6 }
+  if C.take_held(C.hold('あ')) != 'あ' { return 7 }
+  let nothing = C.hold(())
+  C.read_held(nothing)
+  C.take_held(nothing)
+  let big: i64 = 9223372036854775807
+  if C.take_held(C.hold(big)) != big { return 8 }
+  0
+}
+
+fn check_text() -> int = unsafe {
+  let count = 3
+  let text = "本文{count}"
+  let held = C.hold(text)
+  if C.read_held(held) != "本文3" || C.read_held(held) != text { return 10 }
+  if C.take_held(held) != "本文3" || text != "本文3" { return 11 }
+  if C.take_held(C.hold("a" + "{count}")) != "a3" { return 12 }
+  if C.take_held(C.hold("")) != "" { return 13 }
+  0
+}
+
+fn check_containers() -> int = unsafe {
+  let list = C.hold([1, 2, 3])
+  if C.read_held(list) != [1, 2, 3] || C.take_held(list) != [1, 2, 3] { return 20 }
+  let empty: List<int> = []
+  if C.take_held(C.hold(empty)) != empty { return 21 }
+  let names = C.hold(["a", "b{1}"])
+  if C.read_held(names)[1] != "b1" || C.take_held(names)[0] != "a" { return 22 }
+  let pair = C.hold((7, "x{1}"))
+  if C.read_held(pair).1 != "x1" || C.take_held(pair) != (7, "x1") { return 23 }
+  let point: Point = { x: 5, name: "p{1}" }
+  let held = C.hold(point)
+  if C.read_held(held).name != "p1" { return 24 }
+  let back = C.take_held(held)
+  if back.x != 5 || back.name != "p1" || point.name != "p1" { return 25 }
+  let some: Option<int> = Some(4)
+  if C.take_held(C.hold(some)) != Some(4) { return 26 }
+  let none: Option<int> = None
+  let held_none = C.hold(none)
+  if C.read_held(held_none) != None || C.take_held(held_none) != None { return 27 }
+  let nested: Option<Option<string>> = Some(None)
+  if C.take_held(C.hold(nested)) != Some(None) { return 28 }
+  let failed: Result<int, string> = Err("e{1}")
+  match C.take_held(C.hold(failed)) with
+  | Err(message) -> if message != "e1" { return 29 }
+  | Ok(_) -> return 30
+  match C.take_held(C.hold(Pair(3, "s{1}"))) with
+  | Pair(number, text) -> if number != 3 || text != "s1" { return 31 }
+  | _ -> return 32
+  match C.take_held(C.hold(Id(9))) with
+  | Id(number) -> if number != 9 { return 33 }
+  0
+}
+
+fn check_addresses() -> int = unsafe {
+  let number = new_number(1, 8)
+  let held = C.hold(number)
+  if C.read_held(held) != number || C.take_held(held) != number { return 40 }
+  let some: Option<CMutPtr<i64>> = Some(number)
+  if C.take_held(C.hold(some)) != Some(number) { return 41 }
+  let none: Option<CMutPtr<i64>> = None
+  if C.take_held(C.hold(none)) != None { return 42 }
+  let call: Call = twice
+  if C.take_held(C.hold(call))(4) != 8 { return 43 }
+  let cell = C.take_held(C.hold(Cell { a: 6, next: Some(number) }))
+  if cell.a != 6 || cell.next != Some(number) { return 44 }
+  let outer = C.hold(C.hold("内{1}"))
+  if C.take_held(C.take_held(outer)) != "内1" { return 45 }
+  0
+}
+
+fn check_functions() -> int = unsafe {
+  let names = ["a{1}", "b"]
+  let work: fn() -> int = () => names.len + names[0].len()
+  let held = C.hold(work)
+  if C.read_held(held)() != 4 || C.read_held(held)() != 4 { return 50 }
+  let back = C.take_held(held)
+  if back() != 4 || back() != 4 || names[0] != "a1" { return 51 }
+  if C.take_held(C.hold(length))("abc") != 3 { return 52 }
+  if C.take_held(C.hold((value: int) => value + names.len))(5) != 7 { return 53 }
+  0
+}
+
+// 一意に所有する値は、預けると移る。取り戻せばまた使える。
+fn check_unique() -> int = unsafe {
+  let buffer: Buffer<int> = [1, 2, *]
+  let held = C.hold(buffer)
+  var back = C.take_held(held)
+  back.push(3)
+  if back.len() != 3 { return 60 }
+  let work: fn() -> int = () => back.len()
+  if C.take_held(C.hold(work))() != 3 { return 61 }
+  0
+}
+
+fn keep<T>(value: T) -> CMutPtr<C.Held<T>> = C.hold(value)
+fn peek<T: HeldValue>(state: CPtr<C.Held<T>>) -> T = unsafe C.read_held(state)
+fn finish<T>(state: CMutPtr<C.Held<T>>) -> T = unsafe C.take_held(state)
+
+fn check_generic() -> int = {
+  let number = keep(12)
+  if peek(number) != 12 || finish(number) != 12 { return 70 }
+  let text = keep("g{1}")
+  if peek(text) != "g1" || finish(text) != "g1" { return 71 }
+  let real = keep(2.5)
+  if peek(real) != 2.5 || finish(real) != 2.5 { return 72 }
+  let list = keep(["x{1}"])
+  if peek(list)[0] != "x1" || finish(list) != ["x1"] { return 73 }
+  let state = keep(() => text_of(3))
+  if peek(state)() != "3" || finish(state)() != "3" { return 74 }
+  let address = keep(unsafe new_number(1, 8))
+  if peek(address) != finish(address) { return 75 }
+  0
+}
+
+fn text_of(value: int) -> string = "{value}"
+
+fn main() -> int = {
+  for check in [check_scalars, check_text, check_containers, check_addresses, check_functions, check_unique, check_generic] {
+    let code = check()
+    if code != 0 { return code }
+  }
+  0
+}

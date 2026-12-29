@@ -1,0 +1,37 @@
+// 預けた値の番地を、C 関数の引数と戻り値の型に書く。`labs` は渡された番地をそのまま返す。
+use std.interop.c.function.FnPtr
+use std.interop.c.pointer as C
+type Point = { x: int, name: string }
+type S<T> = CMutPtr<C.Held<T>>
+extern "C" {
+  @link_name("labs") fn a(p: S<string>) -> S<string>;
+  @link_name("labs") fn b(p: S<bool>) -> S<bool>;
+  @link_name("labs") fn c(p: S<Point>) -> S<Point>;
+  @link_name("labs") fn d(p: S<List<string>>) -> S<List<string>>;
+  @link_name("labs") fn e(p: S<(int, f32)>) -> S<(int, f32)>;
+  @link_name("labs") fn f(p: S<Option<char>>) -> S<Option<char>>;
+  @link_name("labs") fn g(p: S<fn(int, string) -> Result<int, string>>) -> S<fn(int, string) -> Result<int, string>>;
+  @link_name("labs") fn h(p: S<()>) -> Option<S<()>>;
+  @link_name("labs") fn i(p: S<Map<string, u8>>) -> S<Map<string, u8>>;
+  @link_name("labs") fn j(p: S<Buffer<int>>) -> S<Buffer<int>>;
+}
+fn main() -> int = unsafe {
+  if C.take_held(a(C.hold("t{1}"))) != "t1" { return 1 }
+  if !C.take_held(b(C.hold(true))) { return 2 }
+  let p: Point = { x: 1, name: "n{2}" }
+  if C.take_held(c(C.hold(p))).name != "n2" { return 3 }
+  if C.take_held(d(C.hold(["q{1}"])))[0] != "q1" { return 4 }
+  let s: f32 = 0.5
+  if C.take_held(e(C.hold((3, s)))).1 != 0.5 { return 5 }
+  if C.take_held(f(C.hold(Some('x')))) != Some('x') { return 6 }
+  let w: fn(int, string) -> Result<int, string> = (n, t) => Ok(n + t.len())
+  match C.take_held(g(C.hold(w)))(1, "ab") with
+  | Ok(v) -> if v != 3 { return 7 }
+  | Err(_) -> return 8
+  match h(C.hold(())) with
+  | Some(q) -> C.take_held(q)
+  | .None -> return 9
+  let buffer: Buffer<int> = [1, 2, *]
+  if C.take_held(j(C.hold(buffer))).len() != 2 { return 10 }
+  0
+}

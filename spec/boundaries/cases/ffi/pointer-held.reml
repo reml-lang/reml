@@ -1,0 +1,34 @@
+// クロージャを C に預け、qsort_r のコールバックの中で読み出す。
+use std.interop.c.pointer as C
+
+type Order = fn(i64, i64) -> int
+type State = CMutPtr<C.Held<Order>>
+
+extern "C" {
+  @link_name("calloc") fn new_numbers(count: u64, size: u64) -> CMutPtr<i64>;
+  fn qsort_r(base: CMutPtr<i64>, count: u64, size: u64, state: State, compare: FnPtr<(State, CPtr<i64>, CPtr<i64>), i32>) -> ();
+}
+
+/// 何度も呼ばれるので、預けたまま読み出す。
+fn compare(state: State, left: CPtr<i64>, right: CPtr<i64>) -> i32 = unsafe {
+  let order = C.read_held(state)
+  order(C.load_unchecked(left), C.load_unchecked(right)) as i32
+}
+
+fn main() -> int = unsafe {
+  let numbers = new_numbers(3, 8)
+  C.store_unchecked(C.offset_mut(numbers, 0), 5)
+  C.store_unchecked(C.offset_mut(numbers, 1), 9)
+  C.store_unchecked(C.offset_mut(numbers, 2), 2)
+  let sign = -1
+  let state = C.hold((left: i64, right: i64) => if left == right { 0 } else if left < right { sign } else { 0 - sign })
+  qsort_r(numbers, 3, 8, state, compare)
+  // 使い終えたら取り戻す。
+  let order = C.take_held(state)
+  if order(1, 2) != sign { return 1 }
+  // 一意に所有する値も、預けて取り戻せる。
+  let buffer: Buffer<int> = [1, 2, *]
+  let back = C.take_held(C.hold(buffer))
+  if back.len() != 2 { return 2 }
+  if C.load_unchecked(C.offset(numbers, 0)) == 2 && C.load_unchecked(C.offset(numbers, 2)) == 9 { 0 } else { 3 }
+}

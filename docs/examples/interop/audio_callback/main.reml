@@ -1,0 +1,109 @@
+// 音声の出力から呼ばれるクロージャを、C のコードなしで書く。
+// 装置を使わず、CoreAudio の汎用出力（GenericOutput）に波形を求めさせる。
+use std.interop.c.function.FnPtr
+use std.interop.c.pointer as C
+
+type Fill = fn(CMutPtr<f32>, int) -> ()
+type State = CMutPtr<C.Held<Fill>>
+type Instance = CMutPtr<u8>
+type Render = FnPtr<(State, CMutPtr<u32>, CPtr<TimeStamp>, u32, u32, CMutPtr<BufferList>), i32>
+
+struct Description { kind: u32, subtype: u32, manufacturer: u32, flags: u32, mask: u32 }
+struct Format { rate: f64, id: u32, flags: u32, packet_bytes: u32, packet_frames: u32, frame_bytes: u32, channels: u32, bits: u32, reserved: u32 }
+struct TimeStamp { sample: f64, host: u64, scalar: f64, word: u64, smpte: u64, smpte_kind: u64, smpte_time: u64, flags: u32, reserved: u32 }
+struct BufferList { count: u32, padding: u32, channels: u32, bytes: u32, data: Option<CMutPtr<f32>> }
+struct Callback { call: Render, state: State }
+
+@link(framework: "AudioToolbox")
+extern "C" {
+  fn AudioComponentFindNext(after: Option<Instance>, description: CPtr<Description>) -> Option<Instance>;
+  fn AudioComponentInstanceNew(component: Instance, instance: CMutPtr<Option<Instance>>) -> i32;
+  @link_name("AudioUnitSetProperty") fn set_format(unit: Instance, id: u32, scope: u32, element: u32, data: CPtr<Format>, size: u32) -> i32;
+  @link_name("AudioUnitSetProperty") fn set_callback(unit: Instance, id: u32, scope: u32, element: u32, data: CPtr<Callback>, size: u32) -> i32;
+  fn AudioUnitInitialize(unit: Instance) -> i32;
+  fn AudioUnitRender(unit: Instance, flags: CMutPtr<u32>, time: CPtr<TimeStamp>, bus: u32, frames: u32, output: CMutPtr<BufferList>) -> i32;
+  fn AudioUnitUninitialize(unit: Instance) -> i32;
+  fn AudioComponentInstanceDispose(unit: Instance) -> i32;
+}
+extern "C" {
+  fn calloc(count: u64, size: u64) -> CMutPtr<u8>;
+  fn free(address: CMutPtr<u8>) -> ();
+  fn sinf(value: f32) -> f32;
+}
+
+/// CoreAudio が必要なときに呼ぶ。預けたクロージャで波形を書き込む。
+fn render(state: State, flags: CMutPtr<u32>, time: CPtr<TimeStamp>, bus: u32, frames: u32, output: CMutPtr<BufferList>) -> i32 = unsafe {
+  match output.data with
+  | Some(samples) -> C.read_held(state)(samples, frames as int)
+  | .None -> ()
+  0
+}
+
+/// 0で埋めた領域を、`T` の `count` 個分確保する。
+fn zeroed<T: CValue>(count: int) -> CMutPtr<T> = unsafe {
+  let size: Result<u64, NumericConversionError> = std.math.convert.try_into(type(MemoryLayout<T>).stride)
+  match size with
+  | Ok(size) -> C.cast_mut(calloc(count as u64, size))
+  | Err(_) -> panic("大きさが範囲外")
+}
+fn delete<T>(address: CMutPtr<T>) -> () = unsafe free(C.cast_mut(address))
+
+fn check(status: i32, step: string) -> () = if status != 0 { panic("{step}: {status}") }
+
+fn main() -> int = unsafe {
+  let frames = 512
+  let step: f32 = 2.0 * 3.14159265 * 440.0 / 48000.0
+  let position: CMutPtr<i64> = zeroed(1)
+  let fill: Fill = (samples, count) => unsafe {
+    let start = C.load_unchecked(position)
+    for i in 0..count { C.store_unchecked(C.offset_mut(samples, i), sinf((start + (i as i64)) as f32 * step)) }
+    C.store_unchecked(position, start + (count as i64))
+  }
+  let state = C.hold(fill)
+
+  let description: CMutPtr<Description> = zeroed(1)
+  // 'auou'、'genr'、'appl'
+  C.store_unchecked(description, Description { kind: 1635086197, subtype: 1734700658, manufacturer: 1634758764, flags: 0, mask: 0 })
+  let component = match AudioComponentFindNext(None, C.as_const(description)) with | Some(found) -> found | .None -> panic("汎用出力がない")
+  let slot: CMutPtr<Option<Instance>> = zeroed(1)
+  check(AudioComponentInstanceNew(component, slot), "作成")
+  let device = match C.load_unchecked(slot) with | Some(made) -> made | .None -> panic("作成")
+
+  let format: CMutPtr<Format> = zeroed(1)
+  // 'lpcm'、1チャネルの f32
+  C.store_unchecked(format, Format { rate: 48000.0, id: 1819304813, flags: 9, packet_bytes: 4, packet_frames: 1, frame_bytes: 4, channels: 1, bits: 32, reserved: 0 })
+  check(set_format(device, 8, 1, 0, C.as_const(format), 40), "入力の形式")
+  check(set_format(device, 8, 2, 0, C.as_const(format), 40), "出力の形式")
+  let callback: CMutPtr<Callback> = zeroed(1)
+  C.store_unchecked(callback, Callback { call: render, state: state })
+  check(set_callback(device, 23, 1, 0, C.as_const(callback), 16), "コールバック")
+  check(AudioUnitInitialize(device), "開始")
+
+  let samples: CMutPtr<f32> = zeroed(frames)
+  let output: CMutPtr<BufferList> = zeroed(1)
+  let time: CMutPtr<TimeStamp> = zeroed(1)
+  let flags: CMutPtr<u32> = zeroed(1)
+  time.flags = 1
+  var peak: f32 = 0.0
+  var wrong = 0
+  for block in 0..100 {
+    C.store_unchecked(output, BufferList { count: 1, padding: 0, channels: 1, bytes: 2048, data: Some(samples) })
+    C.store_unchecked(flags, 0)
+    time.sample = (block * frames) as f64
+    check(AudioUnitRender(device, flags, C.as_const(time), 0, 512, output), "描画")
+    for i in 0..frames {
+      let value = C.load_unchecked(C.offset_mut(samples, i))
+      let expected = sinf((block * frames + i) as f32 * step)
+      if value - expected > 0.0001 || expected - value > 0.0001 { wrong = wrong + 1 }
+      if value > peak { peak = value }
+    }
+  }
+  printf("{} {} {}\n", C.load_unchecked(position), wrong, peak > 0.99)
+  check(AudioUnitUninitialize(device), "停止")
+  check(AudioComponentInstanceDispose(device), "破棄")
+  // 呼ばれなくなってから取り戻す。
+  let _ = C.take_held(state)
+  delete(position); delete(description); delete(slot); delete(format); delete(callback)
+  delete(samples); delete(output); delete(time); delete(flags)
+  0
+}

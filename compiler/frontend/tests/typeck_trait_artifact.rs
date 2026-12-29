@@ -137,6 +137,21 @@ fn dependency_impl_rechecks_its_c_value_requirement() {
 }
 
 #[test]
+fn dependency_impl_rechecks_its_c_value_family_requirements() {
+    for (marker, unsupported) in [
+        (TraitIdentity::atomic_value_marker(), "1.5"),
+        (TraitIdentity::atomic_integer_marker(), "true"),
+        (TraitIdentity::held_value_marker(), "[1, *]"),
+    ] {
+        dependency_impl_rechecks_requirement(
+            marker,
+            "1",
+            &format!("fn main() -> int = Score.score({unsupported})"),
+        );
+    }
+}
+
+#[test]
 fn dependency_impl_rechecks_its_collection_key_requirement() {
     dependency_impl_rechecks_builtin_requirement(
         TraitIdentity::collection_key_marker(),
