@@ -41,7 +41,7 @@ pub struct Scheme {
     /// The quantified variables.
     pub quantifiers: Vec<TypeVariable>,
     /// ローカル束縛を利用するときに具体化する、生成関数の型引数。
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub(crate) factory_layout_types: Vec<Option<Type>>,
     /// Types keyed by constraint name.
     pub constraints: IndexMap<ConstraintName, Type>,
@@ -51,7 +51,7 @@ pub struct Scheme {
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub effects: BTreeSet<String>,
     /// 呼び出し先に効果を確定できない経路があるかを、ソース集合の検査で伝播する。
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub(crate) unresolved_effects: bool,
     #[serde(default, skip_serializing_if = "FutureCallableContract::is_empty")]
     pub(crate) future_contract: FutureCallableContract,

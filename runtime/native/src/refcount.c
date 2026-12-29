@@ -235,6 +235,12 @@ void reml_string_release(reml_string_t value) {
 
 /* ========== Reference count operations ========== */
 
+/** Returns whether the object is never freed. Such a count does not change after publication. */
+static inline bool is_permanent(const reml_object_header_t* header) {
+    return (reml_atomic_u32_load(&header->refcount, memory_order_relaxed) >> 30)
+        == (REML_PERMANENT_REFS >> 30);
+}
+
 /**
  * @brief Increments the reference count.
  *
@@ -255,6 +261,9 @@ void inc_ref(void* ptr) {
 
     // Find the header from the payload pointer.
     reml_object_header_t* header = REML_GET_HEADER(ptr);
+    if (is_permanent(header)) {
+        return;
+    }
 
     uint32_t previous = reml_atomic_u32_fetch_add(
         &header->refcount, 1, memory_order_relaxed);
@@ -278,6 +287,9 @@ static bool release_reference(void* ptr) {
 
     // Find the header from the payload pointer.
     reml_object_header_t* header = REML_GET_HEADER(ptr);
+    if (is_permanent(header)) {
+        return false;
+    }
 
     uint32_t previous = reml_atomic_u32_fetch_sub(
         &header->refcount, 1, memory_order_acq_rel);

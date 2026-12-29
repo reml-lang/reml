@@ -269,19 +269,17 @@ fn observe_finalizer(value: *mut c_void, counter: &AtomicUsize) {
 #[test]
 fn native_scalar_and_string_objects_finalize_once_after_the_last_shared_owner() {
     use super::{
-        reml_box_bool, reml_box_char, reml_box_float, reml_box_i64, reml_get_type_tag,
-        runtime_box_string,
+        reml_box_char, reml_box_float, reml_box_i64, reml_get_type_tag, runtime_box_string,
     };
-    for case in 0..5 {
+    for case in 0..4 {
         for _ in 0..1000 {
             let finalizers = AtomicUsize::new(0);
             let (value, tag) = unsafe {
                 match case {
                     0 => (reml_box_i64(i64::MIN), 1),
                     1 => (reml_box_float(f64::NAN), 2),
-                    2 => (reml_box_bool(1), 3),
-                    3 => (reml_box_char('あ' as u32), 10),
-                    4 => (runtime_box_string("あ\0b"), 4),
+                    2 => (reml_box_char('あ' as u32), 10),
+                    3 => (runtime_box_string("あ\0b"), 4),
                     _ => unreachable!(),
                 }
             };
@@ -297,6 +295,22 @@ fn native_scalar_and_string_objects_finalize_once_after_the_last_shared_owner() 
             assert_eq!(finalizers.load(Ordering::SeqCst), 1, "case={case}");
         }
     }
+}
+/// `bool` の箱は値ごとに1つで、参照を手放しても解放されない。
+#[test]
+fn native_bool_objects_are_shared_and_never_destroyed() {
+    use super::{reml_box_bool, reml_get_type_tag, reml_unbox_bool};
+    for value in [0, 1] {
+        let first = unsafe { reml_box_bool(value) };
+        for _ in 0..1000 {
+            let next = unsafe { reml_box_bool(value) };
+            assert_eq!(next, first);
+            unsafe { dec_ref(next) };
+        }
+        assert_eq!(unsafe { reml_get_type_tag(first) }, 3);
+        assert_eq!(unsafe { reml_unbox_bool(first) }, value == 1);
+    }
+    assert_ne!(unsafe { reml_box_bool(0) }, unsafe { reml_box_bool(1) });
 }
 unsafe extern "C" {
     fn reml_string_retain(value: crate::parse::ffi::reml_string_t);

@@ -1,464 +1,570 @@
-//! Module-level incremental cache skeleton (`body_key` / `interface_key` and atomic disk storage).
+//! モジュールの検査結果を、次の検査で使い回す。
 //!
-//! Designed to mirror the integrity rules of `reml_execution::cache::CompileCache`:
-//! content-addressed keys, atomic temp-dir publication with `sync_all`, and corruption detection.
+//! 型検査の1回の呼び出しに渡す入力のすべてからハッシュを作り、それを鍵として結果の全体を保存する。
+//! 入力には、ほかのモジュールの検査で決まった型・効果・実装も入る。このため、間接に取り込んだ
+//! モジュールの変更も鍵に現れ、本体だけの変更なら、取り込む側の結果はそのまま使える。
+//!
+//! 保存は速さのためだけにある。読めない保存は消して、検査し直す。
 
-use std::collections::BTreeMap;
-use std::fs::{self, File};
-use std::io::{self, Write};
+use std::cell::Cell;
+use std::collections::HashMap;
+use std::convert::Infallible;
+use std::fmt::{self, Debug};
+use std::fs;
+use std::hash::{DefaultHasher, Hasher};
+use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-pub(in crate::typeck) const MODULE_CACHE_FORMAT_VERSION: u32 = 1;
-pub(in crate::typeck) const MODULE_CACHE_SCHEMA: &str = "reml.module-incremental-cache/1";
-const COMPLETE_MANIFEST: &str = "complete.json";
-const INTERFACE_FILE: &str = "interface.json";
-const MIR_SHARD_FILE: &str = "mir_shard.json";
+use super::{
+    super::{
+        ConstrainedFunctionLowering, ImportedFunction, SourceCallableContracts,
+        SourceCollectorLinkage, SourceTypeImports,
+    },
+    Module, TypecheckConfig, TypecheckDriver, TypecheckReport,
+};
+use crate::private_fields::with_private_fields;
 
-/// Inputs that determine whether a module's typecheck and MIR shard must be recomputed.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+const FORMAT_VERSION: u32 = 2;
+const MANIFEST_FILE: &str = "complete.json";
+const REPORT_FILE: &str = "report.json";
+/// これより深く入れ子になった結果は保存しない。読み戻しは、入れ子の深さだけスタックを使う。
+const MAX_NESTING: usize = 512;
+
+#[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub(in crate::typeck) struct ModuleBodyInputs {
-    pub(in crate::typeck) schema: String,
-    pub(in crate::typeck) compiler_version: String,
-    pub(in crate::typeck) mir_schema_version: String,
-    pub(in crate::typeck) stdlib_revision: String,
-    pub(in crate::typeck) target: String,
-    pub(in crate::typeck) config_hash: String,
-    pub(in crate::typeck) module_path: String,
-    pub(in crate::typeck) source_sha256: String,
-    /// Direct dependency module path -> its canonical `interface_key`.
-    pub(in crate::typeck) dependency_interfaces: BTreeMap<String, String>,
+struct Manifest {
+    format_version: u32,
+    key: String,
+    /// 書きかけや破損を見つけるための値。鍵が処理系を含むので、処理系ごとに決まればよい。
+    checksum: u64,
+    created_unix_seconds: u64,
 }
 
-impl ModuleBodyInputs {
-    pub(in crate::typeck) fn body_key(&self) -> String {
-        let encoded =
-            serde_json::to_vec(self).expect("module body inputs must serialize deterministically");
-        sha256_hex(&encoded)
-    }
-}
-
-/// Canonical summary of a module's externally observable interface for early cutoff.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(in crate::typeck) struct ModuleInterfaceSummary {
-    pub(in crate::typeck) module_path: String,
-    /// Public function name -> canonical fingerprint of signature + inferred effect summary.
-    pub(in crate::typeck) public_functions: BTreeMap<String, String>,
-    /// Public value name -> canonical fingerprint of type + effect summary + comptime value.
-    pub(in crate::typeck) public_values: BTreeMap<String, String>,
-    /// Type declaration name -> canonical layout/signature fingerprint.
-    pub(in crate::typeck) type_declarations: BTreeMap<String, String>,
-    /// Sorted canonical fingerprints of impl headers, where clauses, and associated items.
-    pub(in crate::typeck) trait_implementations: Vec<String>,
-    /// Reexported spelling -> canonical target identity.
-    pub(in crate::typeck) reexports: BTreeMap<String, String>,
-}
-
-impl ModuleInterfaceSummary {
-    pub(in crate::typeck) fn interface_key(&self) -> String {
-        let mut canonical = self.clone();
-        canonical.trait_implementations.sort();
-        canonical.trait_implementations.dedup();
-        let encoded = serde_json::to_vec(&canonical)
-            .expect("module interface summary must serialize deterministically");
-        sha256_hex(&encoded)
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(in crate::typeck) struct ModuleCacheManifest {
-    pub(in crate::typeck) format_version: u32,
-    pub(in crate::typeck) body_key: String,
-    pub(in crate::typeck) interface_key: String,
-    pub(in crate::typeck) interface_sha256: String,
-    pub(in crate::typeck) mir_shard_sha256: String,
-    pub(in crate::typeck) created_unix_seconds: u64,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::typeck) struct CachedModuleEntry {
-    pub(in crate::typeck) manifest: ModuleCacheManifest,
-    pub(in crate::typeck) interface_bytes: Vec<u8>,
-    pub(in crate::typeck) mir_shard_bytes: Vec<u8>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(in crate::typeck) enum ModuleCacheLookup {
-    Hit(CachedModuleEntry),
+enum Lookup<T> {
+    Hit(T),
     Miss,
-    Corrupt(String),
+    Corrupt,
 }
 
-#[derive(Debug, Clone)]
-pub(in crate::typeck) struct ModuleIncrementalCache {
-    root: PathBuf,
+/// 鍵ごとに1つのフォルダへ、検査結果を保存する。
+struct ReportStore {
+    modules: PathBuf,
 }
 
-impl ModuleIncrementalCache {
-    pub(in crate::typeck) fn new(root: impl Into<PathBuf>) -> Self {
-        Self { root: root.into() }
-    }
-
-    pub(in crate::typeck) fn entry_dir(&self, body_key: &str) -> PathBuf {
-        self.root.join("modules").join("v1").join(body_key)
-    }
-
-    pub(in crate::typeck) fn lookup(&self, body_key: &str) -> io::Result<ModuleCacheLookup> {
-        let entry = self.entry_dir(body_key);
-        let manifest_path = entry.join(COMPLETE_MANIFEST);
-        if !manifest_path.is_file() {
-            return Ok(ModuleCacheLookup::Miss);
+impl ReportStore {
+    fn new(root: &Path) -> Self {
+        Self {
+            modules: root.join("modules").join("v1"),
         }
-        let manifest: ModuleCacheManifest = match serde_json::from_slice(&fs::read(&manifest_path)?)
-        {
-            Ok(value) => value,
-            Err(error) => {
-                return Ok(ModuleCacheLookup::Corrupt(format!(
-                    "manifest parse error: {error}"
-                )))
+    }
+
+    fn load<T: serde::de::DeserializeOwned>(&self, key: &str) -> Lookup<T> {
+        let entry = self.modules.join(key);
+        let manifest = match fs::read(entry.join(MANIFEST_FILE)) {
+            Ok(bytes) => bytes,
+            Err(error) if error.kind() == io::ErrorKind::NotFound && !entry.exists() => {
+                return Lookup::Miss;
             }
+            Err(_) => return Lookup::Corrupt,
         };
-        if manifest.format_version != MODULE_CACHE_FORMAT_VERSION {
-            return Ok(ModuleCacheLookup::Corrupt(format!(
-                "unsupported format version {}",
-                manifest.format_version
-            )));
-        }
-        if manifest.body_key != body_key {
-            return Ok(ModuleCacheLookup::Corrupt("body_key mismatch".into()));
-        }
-        let interface_path = entry.join(INTERFACE_FILE);
-        let mir_shard_path = entry.join(MIR_SHARD_FILE);
-        if !interface_path.is_file() || !mir_shard_path.is_file() {
-            return Ok(ModuleCacheLookup::Corrupt("missing cache payload".into()));
-        }
-        let interface_bytes = fs::read(interface_path)?;
-        if sha256_hex(&interface_bytes) != manifest.interface_sha256 {
-            return Ok(ModuleCacheLookup::Corrupt(
-                "interface sha256 mismatch".into(),
-            ));
-        }
-        let mir_shard_bytes = fs::read(mir_shard_path)?;
-        if sha256_hex(&mir_shard_bytes) != manifest.mir_shard_sha256 {
-            return Ok(ModuleCacheLookup::Corrupt(
-                "mir_shard sha256 mismatch".into(),
-            ));
-        }
-        Ok(ModuleCacheLookup::Hit(CachedModuleEntry {
-            manifest,
-            interface_bytes,
-            mir_shard_bytes,
-        }))
+        let restore = || {
+            let manifest = serde_json::from_slice::<Manifest>(&manifest).ok()?;
+            let report = fs::read(entry.join(REPORT_FILE)).ok()?;
+            let intact = manifest.format_version == FORMAT_VERSION
+                && manifest.key == key
+                && manifest.checksum == checksum(&report);
+            intact.then(|| from_json(&report)).flatten()
+        };
+        restore().map_or(Lookup::Corrupt, Lookup::Hit)
     }
 
-    pub(in crate::typeck) fn publish(
-        &self,
-        body_key: &str,
-        interface_key: &str,
-        interface_bytes: &[u8],
-        mir_shard_bytes: &[u8],
-    ) -> io::Result<()> {
-        let entry = self.entry_dir(body_key);
-        let parent = entry
-            .parent()
-            .expect("module cache entry directory must have a parent");
-        fs::create_dir_all(parent)?;
-        if entry.exists() {
-            return Ok(());
-        }
-        let temp = tempfile::Builder::new()
-            .prefix(&format!(".tmp-{}-", &body_key[..body_key.len().min(12)]))
-            .tempdir_in(parent)?;
-
-        write_synced(&temp.path().join(INTERFACE_FILE), interface_bytes)?;
-        write_synced(&temp.path().join(MIR_SHARD_FILE), mir_shard_bytes)?;
-        let manifest = ModuleCacheManifest {
-            format_version: MODULE_CACHE_FORMAT_VERSION,
-            body_key: body_key.to_owned(),
-            interface_key: interface_key.to_owned(),
-            interface_sha256: sha256_hex(interface_bytes),
-            mir_shard_sha256: sha256_hex(mir_shard_bytes),
+    /// 完成したフォルダを1回の名前の変更で置く。書きかけや、同時に書いた別の結果とは混ざらない。
+    fn publish(&self, key: &str, report: &[u8]) -> io::Result<()> {
+        fs::create_dir_all(&self.modules)?;
+        let temporary = tempfile::Builder::new()
+            .prefix(".tmp-")
+            .tempdir_in(&self.modules)?;
+        fs::write(temporary.path().join(REPORT_FILE), report)?;
+        let manifest = Manifest {
+            format_version: FORMAT_VERSION,
+            key: key.to_owned(),
+            checksum: checksum(report),
             created_unix_seconds: SystemTime::now()
                 .duration_since(UNIX_EPOCH)
                 .unwrap_or_default()
                 .as_secs(),
         };
-        let manifest_bytes = serde_json::to_vec(&manifest)
-            .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
-        write_synced(&temp.path().join(COMPLETE_MANIFEST), &manifest_bytes)?;
-        sync_directory(temp.path())?;
-
-        match fs::rename(temp.path(), &entry) {
-            Ok(()) => {
-                let _ = sync_directory(parent);
-                Ok(())
-            }
-            Err(_) if entry.is_dir() => Ok(()),
-            Err(error) => Err(error),
-        }
-    }
-}
-
-pub(in crate::typeck) fn sha256_hex(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
-}
-
-/// Extracts a canonical interface summary from a checked source module.
-pub(super) fn extract_interface_summary(
-    source: &super::SourceModuleInput<'_>,
-    report: &super::TypecheckReport,
-    reexports: &super::SourceReexports,
-) -> ModuleInterfaceSummary {
-    let mut public_functions = BTreeMap::new();
-    for function in report
-        .typed_module
-        .functions
-        .iter()
-        .filter(|function| function.is_public)
-    {
-        let scheme = report
-            .source_function_schemes
-            .get(&function.name)
-            .map(|scheme| format!("{scheme:?}"))
-            .unwrap_or_default();
-        let entry = format!(
-            "scheme:{scheme}|eff:{:?}|unresolved:{}",
-            function.effects, function.unresolved_effects
-        );
-        public_functions.insert(function.name.clone(), sha256_hex(entry.as_bytes()));
-    }
-
-    let mut public_values = BTreeMap::new();
-    for (name, _) in super::public_value_declarations(source) {
-        let scheme = report
-            .source_value_schemes
-            .get(&name)
-            .map(|scheme| format!("{scheme:?}"))
-            .unwrap_or_default();
-        let comptime = report
-            .source_comptime_values
-            .get(&name)
-            .and_then(|value| super::super::comptime::encode_package_value(value))
-            .map(|encoded| format!("{encoded:?}"))
-            .unwrap_or_default();
-        let entry = format!("scheme:{scheme}|comptime:{comptime}");
-        public_values.insert(name, sha256_hex(entry.as_bytes()));
-    }
-
-    let mut type_declarations = BTreeMap::new();
-    for decl in &source.module.decls {
-        let name = match &decl.kind {
-            crate::parser::ast::DeclKind::Type { decl } => Some(decl.name.name.as_str()),
-            crate::parser::ast::DeclKind::Struct(decl) => Some(decl.name.name.as_str()),
-            crate::parser::ast::DeclKind::Enum(decl) => Some(decl.name.name.as_str()),
-            _ => None,
-        };
-        if let Some(name) = name {
-            type_declarations.insert(name.to_owned(), sha256_hex(format!("{decl:?}").as_bytes()));
+        fs::write(
+            temporary.path().join(MANIFEST_FILE),
+            serde_json::to_vec(&manifest)?,
+        )?;
+        match fs::rename(temporary.path(), self.modules.join(key)) {
+            Err(_) if self.modules.join(key).is_dir() => Ok(()),
+            result => result,
         }
     }
 
-    let mut trait_implementations = report
-        .source_implementations
-        .entries
-        .iter()
-        .map(|entry| sha256_hex(format!("{entry:?}").as_bytes()))
-        .collect::<Vec<_>>();
-    trait_implementations.sort();
-    trait_implementations.dedup();
-
-    let prefix = format!("{}.", source.module_path);
-    let reexport_map = reexports
-        .items
-        .iter()
-        .filter(|(spelling, _)| spelling.starts_with(&prefix))
-        .map(|(spelling, target)| (spelling.clone(), target.clone()))
-        .collect();
-
-    ModuleInterfaceSummary {
-        module_path: source.module_path.to_owned(),
-        public_functions,
-        public_values,
-        type_declarations,
-        trait_implementations,
-        reexports: reexport_map,
+    /// 読めない保存を消す。ほかの処理が同時に読んでいても、その処理は検査し直すだけで済む。
+    fn discard(&self, key: &str) {
+        let _ = fs::remove_dir_all(self.modules.join(key));
     }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub(in crate::typeck) struct CachedCheckedModule {
-    pub(in crate::typeck) status: super::super::TypecheckStatus,
-    pub(in crate::typeck) functions: Vec<super::super::TypedFunctionSummary>,
-    pub(in crate::typeck) typed_module: crate::semantics::typed::TypedModule,
-    pub(in crate::typeck) mir: crate::semantics::mir::MirModule,
-    pub(in crate::typeck) used_impls: Vec<String>,
-    pub(in crate::typeck) qualified_call_table:
-        BTreeMap<String, crate::semantics::mir::MirQualifiedCall>,
-    pub(in crate::typeck) local_references:
-        std::collections::HashMap<String, std::collections::HashSet<crate::span::Span>>,
-    pub(in crate::typeck) source_function_schemes:
-        std::collections::HashMap<String, crate::typeck::Scheme>,
-    pub(in crate::typeck) source_value_schemes:
-        std::collections::HashMap<String, crate::typeck::Scheme>,
-}
-
-/// Computes `body_key` for a module given already-resolved dependency interface keys.
-pub(super) fn compute_body_key(
-    source: &super::SourceModuleInput<'_>,
-    dependency_interfaces: BTreeMap<String, String>,
-    config: &super::TypecheckConfig,
-    config_hash: &str,
-    target: &str,
-) -> String {
-    let source_sha256 = match source.source {
-        Some(text) => sha256_hex(text.as_bytes()),
-        None => sha256_hex(format!("{:?}", source.module).as_bytes()),
-    };
-    let inputs = ModuleBodyInputs {
-        schema: MODULE_CACHE_SCHEMA.into(),
-        compiler_version: env!("CARGO_PKG_VERSION").into(),
-        mir_schema_version: reml_mir::MIR_SCHEMA_VERSION.into(),
-        stdlib_revision: reml_contracts::stdlib::v3::STDLIB_CONTRACT_V3_SCHEMA_VERSION.into(),
-        target: target.to_owned(),
-        config_hash: config_hash.to_owned(),
-        module_path: source.module_path.to_owned(),
-        source_sha256,
-        dependency_interfaces,
-    };
-    let _ = config;
-    inputs.body_key()
-}
-
-fn write_synced(path: &Path, bytes: &[u8]) -> io::Result<()> {
-    let mut file = File::create(path)?;
-    file.write_all(bytes)?;
-    file.sync_all()
-}
-
-#[cfg(not(windows))]
-fn sync_directory(path: &Path) -> io::Result<()> {
-    File::open(path)?.sync_all()
-}
-
-#[cfg(windows)]
-fn sync_directory(_path: &Path) -> io::Result<()> {
-    Ok(())
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
+thread_local! {
+    /// このスレッドで閉じた `ReportCache` の、使えた数、なかった数、壊れていた数の合計。
+    static TOTALS: Cell<(usize, usize, usize)> = const { Cell::new((0, 0, 0)) };
+}
 
-    fn sample_inputs(source_sha: &str, dep_iface: &str) -> ModuleBodyInputs {
-        let mut dependency_interfaces = BTreeMap::new();
-        dependency_interfaces.insert("Bench.Mod00".into(), dep_iface.into());
-        ModuleBodyInputs {
-            schema: MODULE_CACHE_SCHEMA.into(),
-            compiler_version: "0.0.0".into(),
-            mir_schema_version: reml_mir::MIR_SCHEMA_VERSION.into(),
-            stdlib_revision: "current".into(),
-            target: "aarch64-apple-darwin".into(),
-            config_hash: "cfg-0".into(),
-            module_path: "Bench.Mod01".into(),
-            source_sha256: source_sha.into(),
-            dependency_interfaces,
-        }
-    }
-
-    #[test]
-    fn body_key_changes_on_source_or_dependency_interface_change() {
-        let base = sample_inputs("src-a", "iface-1").body_key();
-        let same = sample_inputs("src-a", "iface-1").body_key();
-        let src_changed = sample_inputs("src-b", "iface-1").body_key();
-        let dep_changed = sample_inputs("src-a", "iface-2").body_key();
-
-        assert_eq!(base, same);
-        assert_ne!(base, src_changed);
-        assert_ne!(base, dep_changed);
-    }
-
-    #[test]
-    fn interface_key_is_canonical_and_supports_early_cutoff() {
-        let mut a = ModuleInterfaceSummary {
-            module_path: "Bench.Mod00".into(),
-            public_functions: BTreeMap::from([("f".into(), "sig:int->int;eff:pure".into())]),
-            trait_implementations: vec!["impl-b".into(), "impl-a".into()],
-            ..ModuleInterfaceSummary::default()
-        };
-        let b = ModuleInterfaceSummary {
-            module_path: "Bench.Mod00".into(),
-            public_functions: BTreeMap::from([("f".into(), "sig:int->int;eff:pure".into())]),
-            trait_implementations: vec!["impl-a".into(), "impl-b".into()],
-            ..ModuleInterfaceSummary::default()
-        };
-        assert_eq!(a.interface_key(), b.interface_key());
-
-        a.public_functions
-            .insert("f".into(), "sig:int->int;eff:io".into());
-        assert_ne!(a.interface_key(), b.interface_key());
-    }
-
-    #[test]
-    fn publish_lookup_and_corruption_detection() {
-        let root = tempfile::tempdir().unwrap();
-        let cache = ModuleIncrementalCache::new(root.path());
-        let body_key = sample_inputs("src-a", "iface-1").body_key();
-        let interface = ModuleInterfaceSummary {
-            module_path: "Bench.Mod01".into(),
-            ..ModuleInterfaceSummary::default()
-        };
-        let iface_key = interface.interface_key();
-        let iface_bytes = serde_json::to_vec(&interface).unwrap();
-        let mir_bytes = br#"{"schema":"frontend-mir/0.8","functions":[]}"#;
-
-        assert_eq!(cache.lookup(&body_key).unwrap(), ModuleCacheLookup::Miss);
-        cache
-            .publish(&body_key, &iface_key, &iface_bytes, mir_bytes)
-            .unwrap();
-
-        match cache.lookup(&body_key).unwrap() {
-            ModuleCacheLookup::Hit(entry) => {
-                assert_eq!(entry.manifest.interface_key, iface_key);
-                assert_eq!(entry.interface_bytes, iface_bytes);
-                assert_eq!(entry.mir_shard_bytes, mir_bytes);
-            }
-            other => panic!("expected Hit, got {other:?}"),
-        }
-
-        // Tamper with the stored MIR shard and confirm corruption is reported.
-        fs::write(cache.entry_dir(&body_key).join(MIR_SHARD_FILE), b"corrupt").unwrap();
-        assert!(matches!(
-            cache.lookup(&body_key).unwrap(),
-            ModuleCacheLookup::Corrupt(_)
+#[cfg(test)]
+impl Drop for ReportCache {
+    fn drop(&mut self) {
+        let (hits, misses, corrupt) = TOTALS.get();
+        TOTALS.set((
+            hits + self.hits.get(),
+            misses + self.misses.get(),
+            corrupt + self.corrupt.get(),
         ));
     }
+}
 
-    #[test]
-    fn mir_and_typed_module_round_trip_serde_json() {
-        let parsed = crate::parser::ParserDriver::parse("pub fn add(x: int) -> int = x + 1\n");
-        let module = parsed.value.expect("parse should succeed");
-        let report = crate::typeck::TypecheckDriver::infer_module(
-            Some(&module),
-            &crate::typeck::TypecheckConfig::default(),
-        );
-        let mir_json = serde_json::to_vec(&report.mir).expect("serialize MirModule");
-        let mir_roundtrip: crate::semantics::mir::MirModule =
-            serde_json::from_slice(&mir_json).expect("deserialize MirModule");
-        assert_eq!(mir_roundtrip.functions.len(), report.mir.functions.len());
+/// 1つのソースの集合を検査する間の、保存の使い方。
+pub(super) struct ReportCache {
+    store: ReportStore,
+    /// どのモジュールの入力にも共通する部分のハッシュ。
+    context: String,
+    trace: bool,
+    hits: Cell<usize>,
+    misses: Cell<usize>,
+    corrupt: Cell<usize>,
+}
 
-        let typed_json =
-            serde_json::to_vec(&report.typed_module).expect("serialize TypedModule");
-        let typed_roundtrip: crate::semantics::typed::TypedModule =
-            serde_json::from_slice(&typed_json).expect("deserialize TypedModule");
-        assert_eq!(
-            typed_roundtrip.functions.len(),
-            report.typed_module.functions.len()
+impl ReportCache {
+    /// 設定に保存先がなければ `None`。
+    pub(super) fn open(
+        config: &TypecheckConfig,
+        shared: impl FnOnce(&mut Fingerprint),
+    ) -> Option<Self> {
+        let store = ReportStore::new(config.incremental_cache_dir.as_deref()?);
+        let mut context = Fingerprint::new(config)?;
+        shared(&mut context);
+        Some(Self {
+            store,
+            context: context.finish(),
+            trace: config.trace_enabled
+                || std::env::var_os("REML_INCREMENTAL_CACHE_STATS").is_some(),
+            hits: Cell::new(0),
+            misses: Cell::new(0),
+            corrupt: Cell::new(0),
+        })
+    }
+
+    /// 保存があればそれを返し、なければ `infer` の結果を保存して返す。
+    fn reuse<T, E>(
+        &self,
+        key: &str,
+        storable: impl FnOnce(&T) -> bool,
+        infer: impl FnOnce() -> Result<T, E>,
+    ) -> Result<T, E>
+    where
+        T: Serialize + serde::de::DeserializeOwned,
+    {
+        match self.store.load(key) {
+            Lookup::Hit(report) => {
+                count(&self.hits);
+                return Ok(report);
+            }
+            Lookup::Miss => count(&self.misses),
+            Lookup::Corrupt => {
+                count(&self.corrupt);
+                self.store.discard(key);
+            }
+        }
+        let report = infer()?;
+        if storable(&report) {
+            if let Some(bytes) = to_json(&report) {
+                // 保存できなくても、検査の結果は変わらない。
+                let _ = self.store.publish(key, &bytes);
+            }
+        }
+        Ok(report)
+    }
+
+    /// 内蔵モジュールの構文木を使い回す。入力は、共通の部分だけで決まる。
+    pub(super) fn reuse_syntax(&self, parse: impl FnOnce() -> Module) -> Module {
+        let parsed = self.reuse(
+            &self.context,
+            // この2つは構文木の JSON に書かれない。
+            |module: &Module| {
+                module.cfg_exclusions.is_empty() && module.inserted_delimiters.is_empty()
+            },
+            || Ok(parse()),
         );
+        infallible(parsed)
+    }
+
+    /// 内蔵モジュールの検査結果をまとめて使い回す。入力は、共通の部分だけで決まる。
+    pub(super) fn reuse_all<E>(
+        &self,
+        infer: impl FnOnce() -> Result<Vec<TypecheckReport>, E>,
+    ) -> Result<Vec<TypecheckReport>, E> {
+        self.reuse(
+            &self.context,
+            |reports| reports.iter().all(TypecheckReport::is_unlinked),
+            infer,
+        )
+    }
+
+    pub(super) fn report_statistics(&self, label: &str) {
+        if self.trace {
+            eprintln!(
+                "[INCCACHE] {label} hit={} miss={} corrupt={}",
+                self.hits.get(),
+                self.misses.get(),
+                self.corrupt.get()
+            );
+        }
     }
 }
+
+fn infallible<T>(result: Result<T, Infallible>) -> T {
+    match result {
+        Ok(value) => value,
+        Err(never) => match never {},
+    }
+}
+
+fn count(counter: &Cell<usize>) {
+    counter.set(counter.get() + 1);
+}
+
+/// 1つのモジュールを検査する。`cache` に同じ入力の結果があれば、検査せずに返す。
+pub(super) fn infer_module(
+    cache: Option<&ReportCache>,
+    module: &Module,
+    config: &TypecheckConfig,
+    allocation: &[ImportedFunction],
+    imports: SourceTypeImports<'_>,
+) -> TypecheckReport {
+    let infer = || {
+        TypecheckDriver::infer_module_with_source_imports(Some(module), config, allocation, imports)
+    };
+    // エディターの問い合わせは、検査の途中で参照を集めるので、検査を省けない。
+    let editor =
+        imports.editor_type_references.is_some() || imports.editor_local_references.is_some();
+    match cache.filter(|_| !editor) {
+        Some(cache) => infallible(cache.reuse(
+            &module_key(&cache.context, module, allocation, imports),
+            TypecheckReport::is_unlinked,
+            || Ok(infer()),
+        )),
+        None => infer(),
+    }
+}
+
+/// 検査に渡す入力のすべてから作る鍵。
+///
+/// 欄を分解して受け取り、入力を増やしたときに、ここへの追加を忘れるとコンパイルできないようにする。
+fn module_key(
+    context: &str,
+    module: &Module,
+    allocation: &[ImportedFunction],
+    imports: SourceTypeImports<'_>,
+) -> String {
+    let SourceTypeImports {
+        module_path,
+        function_signatures,
+        extern_signatures,
+        function_defaults,
+        values,
+        comptime_values,
+        pattern_constants,
+        builtin_reexports,
+        type_reexports,
+        // 集合に共通の入力なので、`context` に入っている。
+        source_types: _,
+        source_array_lengths,
+        trait_names,
+        trait_implementations,
+        collectors,
+        callable_contracts,
+        // 依存パッケージの内容と、それを選ぶ `use` は `context` に入っている。
+        package_items,
+        package_environment,
+        editor_type_references: _,
+        editor_local_references: _,
+        cfg_exclusions,
+    } = imports;
+    let mut key = Fingerprint(Sha256::new());
+    key.debug("context", &context);
+    key.debug("path", &module_path);
+    key.debug("module", module);
+    key.debug(
+        "allocation",
+        &allocation
+            .iter()
+            .map(|import| {
+                (
+                    &import.public_name,
+                    &import.scheme,
+                    import.allocation_summary,
+                    &import.definition,
+                )
+            })
+            .collect::<Vec<_>>(),
+    );
+    key.map("functions", function_signatures);
+    key.map("externs", extern_signatures);
+    key.map("defaults", function_defaults);
+    key.map("values", values);
+    key.map("comptime", comptime_values);
+    key.map("patterns", pattern_constants);
+    key.map("builtin reexports", builtin_reexports);
+    key.map("type reexports", type_reexports);
+    key.map("array lengths", source_array_lengths);
+    if let Some(names) = trait_names {
+        key.debug("trait declarations", &names.declarations);
+        key.map("trait identities", Some(&names.identities));
+        key.map("trait arities", Some(&names.bound_arities));
+    }
+    if let Some(implementations) = trait_implementations {
+        key.json("implementations", implementations);
+    }
+    if let Some(SourceCollectorLinkage {
+        module_path,
+        candidates,
+        functions,
+    }) = collectors
+    {
+        key.debug("collector path", &module_path);
+        key.debug("collector candidates", &candidates);
+        let functions = functions
+            .iter()
+            .map(|(name, function)| (name.clone(), LoweringInputs(function)))
+            .collect();
+        key.map("collector functions", Some(&functions));
+    }
+    if let Some(SourceCallableContracts {
+        definitions,
+        returned,
+        generalizable_results,
+        must_use,
+    }) = callable_contracts
+    {
+        key.map("definitions", Some(definitions));
+        key.map("returned", Some(returned));
+        key.debug("generalizable", &generalizable_results);
+        key.map("must use", Some(must_use));
+    }
+    key.debug(
+        "package",
+        &(
+            package_items.is_some(),
+            package_environment.map(|package| {
+                let current = package.current;
+                (
+                    current.package_id,
+                    current.module_path,
+                    current.diagnose_dependency_overlaps,
+                )
+            }),
+        ),
+    );
+    key.debug("cfg", &cfg_exclusions);
+    key.finish()
+}
+
+/// 辞書を受け取る関数について、呼び出し側の検査に渡す情報。
+struct LoweringInputs<'a>(&'a ConstrainedFunctionLowering);
+
+impl Debug for LoweringInputs<'_> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let ConstrainedFunctionLowering {
+            dict_params,
+            source_params,
+            return_type,
+            forwarded_dict_params,
+            proof_impls,
+            // 呼び出す側の関数ごとに作る表。取り込む時点では空。
+            slots: _,
+            alias_of,
+            shadowed,
+            implements,
+            method,
+            conditional,
+        } = self.0;
+        (dict_params, source_params, return_type).fmt(formatter)?;
+        (forwarded_dict_params, proof_impls, alias_of, shadowed).fmt(formatter)?;
+        (implements, method, conditional).fmt(formatter)
+    }
+}
+
+/// 検査の入力から作るハッシュ。
+pub(super) struct Fingerprint(Sha256);
+
+impl Fingerprint {
+    /// 処理系と設定から始める。処理系を見分けられなければ `None`。
+    fn new(config: &TypecheckConfig) -> Option<Self> {
+        let mut result = Self(Sha256::new());
+        result.debug("format", &FORMAT_VERSION);
+        result.debug("compiler", &compiler_identity()?);
+        result.json("config", config);
+        result.debug(
+            "comptime",
+            &(
+                config
+                    .comptime_evaluator
+                    .as_ref()
+                    .map(|evaluator| evaluator.version),
+                config.comptime_cache.as_ref().map(|cache| &cache.target),
+            ),
+        );
+        Some(result)
+    }
+
+    /// 欄の名前と長さを挟み、隣り合う値の境目を区別する。
+    fn field(&mut self, name: &str, write: impl FnOnce(&mut HashWriter<'_>)) {
+        self.0.update(name.as_bytes());
+        self.0.update([0]);
+        let mut writer = HashWriter {
+            hash: &mut self.0,
+            length: 0,
+        };
+        write(&mut writer);
+        let length = writer.length;
+        self.0.update(length.to_le_bytes());
+    }
+
+    pub(super) fn debug<T: Debug + ?Sized>(&mut self, name: &str, value: &T) {
+        self.field(name, |writer| {
+            fmt::Write::write_fmt(writer, format_args!("{value:?}"))
+                .expect("ハッシュへの書き込みは失敗しない");
+        });
+    }
+
+    /// 表は名前の順に並べる。`HashMap` の順序は、実行するたびに変わる。
+    pub(super) fn map<V: Debug>(&mut self, name: &str, map: Option<&HashMap<String, V>>) {
+        let Some(map) = map else {
+            return;
+        };
+        let mut entries = map.iter().collect::<Vec<_>>();
+        entries.sort_unstable_by_key(|(name, _)| *name);
+        self.debug(name, &entries);
+    }
+
+    /// 入れ子の中にも表を持つ値。`serde_json::Value` が、表を名前の順に並べる。
+    pub(super) fn json<T: Serialize>(&mut self, name: &str, value: &T) {
+        let value = with_private_fields(|| serde_json::to_value(value))
+            .expect("検査の入力は JSON で表せる");
+        self.field(name, |writer| {
+            serde_json::to_writer(writer, &value).expect("ハッシュへの書き込みは失敗しない");
+        });
+    }
+
+    fn finish(self) -> String {
+        format!("{:x}", self.0.finalize())
+    }
+}
+
+struct HashWriter<'a> {
+    hash: &'a mut Sha256,
+    length: u64,
+}
+
+impl fmt::Write for HashWriter<'_> {
+    fn write_str(&mut self, text: &str) -> fmt::Result {
+        self.hash.update(text.as_bytes());
+        self.length += text.len() as u64;
+        Ok(())
+    }
+}
+
+impl io::Write for HashWriter<'_> {
+    fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+        self.hash.update(bytes);
+        self.length += bytes.len() as u64;
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+/// 実行中の処理系を見分ける値。
+fn compiler_identity() -> Option<&'static str> {
+    static IDENTITY: OnceLock<Option<String>> = OnceLock::new();
+    IDENTITY
+        .get_or_init(|| file_identity(&std::env::current_exe().ok()?))
+        .as_deref()
+}
+
+/// 作り直した処理系は、版番号が同じでも別のものとして扱う。
+///
+/// 実行ファイル全体のハッシュは、短い検査より長くかかるので、置き場所と更新の情報を使う。
+fn file_identity(path: &Path) -> Option<String> {
+    let path = fs::canonicalize(path).ok()?;
+    let metadata = fs::metadata(&path).ok()?;
+    let modified = metadata.modified().ok()?.duration_since(UNIX_EPOCH).ok()?;
+    // 更新時刻は書き換えられるが、こちらは内容を置き換えると必ず変わる。
+    #[cfg(unix)]
+    let change = {
+        use std::os::unix::fs::MetadataExt;
+        (metadata.ino(), metadata.ctime(), metadata.ctime_nsec())
+    };
+    #[cfg(not(unix))]
+    let change = ();
+    Some(format!(
+        "{path:?} {} {modified:?} {change:?}",
+        metadata.len()
+    ))
+}
+
+fn checksum(bytes: &[u8]) -> u64 {
+    let mut hasher = DefaultHasher::new();
+    hasher.write(bytes);
+    hasher.finish()
+}
+
+pub(super) fn sha256_hex(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
+
+fn to_json<T: Serialize>(value: &T) -> Option<Vec<u8>> {
+    let bytes = with_private_fields(|| serde_json::to_vec(value)).ok()?;
+    (nesting(&bytes) <= MAX_NESTING).then_some(bytes)
+}
+
+fn from_json<T: serde::de::DeserializeOwned>(bytes: &[u8]) -> Option<T> {
+    let mut deserializer = serde_json::Deserializer::from_slice(bytes);
+    deserializer.disable_recursion_limit();
+    T::deserialize(&mut deserializer).ok()
+}
+
+/// JSON の入れ子の深さ。
+fn nesting(json: &[u8]) -> usize {
+    let (mut depth, mut deepest) = (0usize, 0usize);
+    let (mut text, mut escaped) = (false, false);
+    for byte in json {
+        match byte {
+            _ if escaped => escaped = false,
+            b'\\' if text => escaped = true,
+            b'"' => text = !text,
+            b'{' | b'[' if !text => {
+                depth += 1;
+                deepest = deepest.max(depth);
+            }
+            b'}' | b']' if !text => depth -= 1,
+            _ => {}
+        }
+    }
+    deepest
+}
+
+#[cfg(test)]
+mod tests;

@@ -10,7 +10,7 @@ use reml_analysis_model::semantic_query::SemanticDefinitionIdentity;
 use reml_contracts::trait_environment::PackageReturnedCallable;
 
 /// 検査済みのソース定義が返す関数を呼び出す際の契約。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(super) struct ReturnedCallableSummary {
     pub(super) effects: BTreeSet<String>,
     pub(super) unresolved: bool,

@@ -1526,3 +1526,58 @@ fn duplicate_modules_and_missing_entry_header_still_fail_closed() {
         "language.module.entry_header_missing: main.reml の先頭で `module app.math`",
     );
 }
+
+/// 保存した検査結果は、次のプロセスでも使え、使わないときと同じ MIR と診断になる。
+#[test]
+fn stored_reports_are_reused_by_the_next_process() {
+    let dir = tempdir().unwrap();
+    write(
+        dir.path(),
+        "helper.reml",
+        "module helper\nuse std.encode.data.{Decode, Encode}\n\
+         @derive(Encode, Decode)\npub type Level = | Debug | Info\n\
+         pub fn first() -> Level { Level.Debug }",
+    );
+    let valid = "module main\nuse package.helper as Helper\nuse std.encode.toml as Toml\n\
+        type Config = { level: Helper.Level, tags: List<string> }\n\
+        fn read(text: string) -> Result<Config, DecodeError> = Toml.from_toml_strict(text)\n\
+        fn main() -> i64 { match read(\"\") with | .Ok(_) -> 1 | .Err(_) -> 0 }";
+    let invalid = valid.replace("-> 0 }", "-> true }");
+    for (source, succeeds) in [(valid, true), (&invalid, false)] {
+        write(dir.path(), "main.reml", source);
+        let check = |options: &[&str]| {
+            let output = Command::new(env!("CARGO_BIN_EXE_reml_frontend"))
+                .current_dir(dir.path())
+                .env("REML_INCREMENTAL_CACHE_STATS", "1")
+                .args(["--no-runtime-phase", "--output", "json"])
+                .args(["--source-module", "helper.reml", "--emit-mir", "mir.json"])
+                .args(options)
+                .arg("main.reml")
+                .output()
+                .unwrap();
+            assert_eq!(output.status.success(), succeeds, "{output:?}");
+            let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+            let diagnostics = report["diagnostics"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|item| (item["code"].clone(), item["message"].clone(), item["primary"].clone()))
+                .collect::<Vec<_>>();
+            let mir = fs::read_to_string(dir.path().join("mir.json")).ok();
+            let _ = fs::remove_file(dir.path().join("mir.json"));
+            assert_eq!((mir.is_some(), diagnostics.is_empty()), (succeeds, succeeds));
+            ((diagnostics, mir), String::from_utf8(output.stderr).unwrap())
+        };
+        let cached = ["--incremental-cache-dir", "cache"];
+        let (direct, _) = check(&[]);
+        let (first, stored) = check(&cached);
+        let (second, reused) = check(&cached);
+        assert!(direct == first && first == second);
+        assert!(stored.contains("[INCCACHE] modules="), "{stored}");
+        let lines = reused.lines().filter(|line| line.starts_with("[INCCACHE]"));
+        assert!(lines.clone().count() >= 2, "{reused}");
+        for line in lines {
+            assert!(line.ends_with("miss=0 corrupt=0"), "{reused}");
+        }
+    }
+}

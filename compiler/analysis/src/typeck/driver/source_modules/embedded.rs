@@ -3,7 +3,11 @@
 //! 契約データから作る標準 API と違い、利用者のソースと同じ仕組みで型検査とリンクを行う。
 
 use super::super::{package::{rewrite_annotation, rewrite_declaration_types}, register_scoped_type_decls};
-use super::{SourceModuleInput, TypeEnv, TypecheckConfig, TypecheckDriver, TypecheckReport};
+use super::{
+    incremental_cache::ReportCache, traits, SourceModuleInput, SourceModuleTypecheckError,
+    SourceReexports, SourceTypeDeclarations, TypeEnv, TypecheckConfig, TypecheckDriver,
+    TypecheckReport,
+};
 use crate::parser::{
     ast::{
         Decl, DeclKind, FunctionSignature, Ident, ImplDecl, ImplItem, Module, ModulePath, Param,
@@ -15,7 +19,12 @@ use crate::span::Span;
 use reml_contracts::trait_environment::{
     PackageIdentity, TraitEnvironmentArtifact, TypeConstructorIdentity,
 };
-use std::{collections::HashSet, sync::OnceLock};
+use std::{
+    cell::RefCell,
+    collections::{HashMap, HashSet, VecDeque},
+    rc::Rc,
+    sync::OnceLock,
+};
 
 mod derived;
 pub(in crate::typeck::driver) mod derive_attribute;
@@ -52,16 +61,28 @@ static MODULES: [EmbeddedModule; 3] = [
 
 impl EmbeddedModule {
     fn module(&self) -> &Module {
+        self.parsed.get_or_init(|| self.parse())
+    }
+
+    /// 保存先があれば、構文木も使い回す。解析は、保存した検査結果を読むより長くかかる。
+    fn module_from(&self, config: &TypecheckConfig) -> &Module {
         self.parsed.get_or_init(|| {
-            let parsed = ParserDriver::parse(self.source);
-            assert!(
-                parsed.diagnostics.is_empty(),
-                "{}: {:?}",
-                self.path,
-                parsed.diagnostics
-            );
-            parsed.value.expect("内蔵モジュールの構文木")
+            match ReportCache::open(config, |key| key.debug("syntax", self.path)) {
+                Some(cache) => cache.reuse_syntax(|| self.parse()),
+                None => self.parse(),
+            }
         })
+    }
+
+    fn parse(&self) -> Module {
+        let parsed = ParserDriver::parse(self.source);
+        assert!(
+            parsed.diagnostics.is_empty(),
+            "{}: {:?}",
+            self.path,
+            parsed.diagnostics
+        );
+        parsed.value.expect("内蔵モジュールの構文木")
     }
 
     /// `name` がこのモジュール自身か、その項目を指すか調べる。
@@ -109,8 +130,19 @@ impl EmbeddedModule {
 }
 
 /// `name` が内蔵モジュール自身か、その項目を指すか調べる。
-pub(in crate::typeck) fn owns(name: &str) -> bool {
+pub fn owns(name: &str) -> bool {
     MODULES.iter().any(|module| module.owns(name))
+}
+
+/// 検査に使った内蔵モジュールのどれかが、`name` という名前のトレイトを宣言しているか調べる。
+///
+/// 使わなかったモジュールは構文木を持たない。その宣言はプログラムに現れないので、解析しない。
+pub fn embedded_module_declares_trait(name: &str) -> bool {
+    MODULES
+        .iter()
+        .filter_map(|module| module.parsed.get())
+        .flat_map(|module| &module.decls)
+        .any(|declaration| matches!(&declaration.kind, DeclKind::Trait(decl) if decl.name.name == name))
 }
 
 /// 実装の識別子 `std.math.linear::Add<...>` が、内蔵モジュールの実装か調べる。
@@ -280,9 +312,124 @@ fn appears_in(artifact: &TraitEnvironmentArtifact) -> bool {
         .any(|module| texts.iter().any(|text| text.contains(module.path)))
 }
 
-/// 内蔵モジュールの構文木か調べる。利用者のソースに依存しないため、検査は1回で足りる。
-pub(super) fn is_embedded(module: &Module) -> bool {
-    MODULES.iter().any(|embedded| embedded.is(module))
+#[cfg(test)]
+pub(super) fn sources() -> impl Iterator<Item = &'static str> {
+    MODULES.iter().map(|module| module.source)
+}
+
+/// 内蔵モジュールのソースか調べる。
+pub(super) fn is_embedded(source: &SourceModuleInput<'_>) -> bool {
+    find(source).is_some()
+}
+
+/// 構文木は、ほかの内蔵モジュールの名前を解決したときに写しへ替わるので、ソースの文字列で見分ける。
+fn find(source: &SourceModuleInput<'_>) -> Option<&'static EmbeddedModule> {
+    let text = source.source?;
+    MODULES
+        .iter()
+        .find(|embedded| std::ptr::eq(embedded.source, text))
+}
+
+/// 集合に加えた内蔵モジュールの検査結果を、集合の中の位置ごとに返す。
+///
+/// 利用者のソースから切り離して検査するので、結果は処理系と設定だけで決まる。
+/// 同じスレッドの次の検査ではメモリから、保存先があれば次の実行でもディスクから使う。
+pub(super) fn reports(
+    modules: &[SourceModuleInput<'_>],
+    config: &TypecheckConfig,
+) -> Result<HashMap<usize, TypecheckReport>, SourceModuleTypecheckError> {
+    type Reports = Rc<Vec<TypecheckReport>>;
+    /// 言語サーバーは、設定と導入の組み合わせが違う文書を交互に検査することがある。
+    const REMEMBERED: usize = 8;
+    thread_local! {
+        static CHECKED: RefCell<VecDeque<(String, Reports)>> = const { RefCell::new(VecDeque::new()) };
+    }
+    let (indices, used): (Vec<_>, Vec<_>) = modules
+        .iter()
+        .enumerate()
+        .filter_map(|(index, source)| Some((index, find(source)?)))
+        .unzip();
+    if used.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let paths = used.iter().map(|module| module.path).collect::<Vec<_>>();
+    let key = settings_key(config, &paths);
+    let remembered = CHECKED.with_borrow(|checked| {
+        checked
+            .iter()
+            .find(|(known, _)| *known == key)
+            .map(|(_, reports)| Rc::clone(reports))
+    });
+    let reports = match remembered {
+        Some(reports) => reports,
+        None => {
+            let infer = || check(&used, config);
+            // ソースと契約は処理系の一部なので、処理系と設定のほかに要る入力は導入の組だけ。
+            let cache = ReportCache::open(config, |key| key.debug("embedded", &paths));
+            let reports = Rc::new(match &cache {
+                Some(cache) => cache.reuse_all(infer)?,
+                None => infer()?,
+            });
+            if let Some(cache) = &cache {
+                cache.report_statistics("embedded");
+            }
+            CHECKED.with_borrow_mut(|checked| {
+                checked.truncate(REMEMBERED - 1);
+                checked.push_front((key, Rc::clone(&reports)));
+            });
+            reports
+        }
+    };
+    Ok(indices.into_iter().zip(reports.iter().cloned()).collect())
+}
+
+/// 内蔵モジュールだけの集合を、利用者のソースと同じ仕組みで検査する。
+fn check(
+    used: &[&'static EmbeddedModule],
+    config: &TypecheckConfig,
+) -> Result<Vec<TypecheckReport>, SourceModuleTypecheckError> {
+    let sources = used.iter().map(|module| module.input()).collect::<Vec<_>>();
+    let graph = super::validate_source_set(&sources, 0)?;
+    let reexports = SourceReexports::collect(&sources, &graph, &[]);
+    let resolved = super::resolve_source_item_imports(&sources, &graph, &reexports, &[]);
+    let modules = sources
+        .iter()
+        .zip(&resolved)
+        .map(|(source, (module, _))| SourceModuleInput {
+            module: module.as_ref().unwrap_or(source.module),
+            ..*source
+        })
+        .collect::<Vec<_>>();
+    let types = SourceTypeDeclarations::collect(&modules, &reexports, &[]);
+    let trait_names = traits::scopes(&modules, &reexports, None, &types.definition_names, &[]);
+    let schemes = super::collect_declaration_schemes(&modules, &types, &trait_names, &[]);
+    let order = super::source_initialization_order(&modules, &reexports);
+    let mut imports = super::collect_public_imports(
+        &modules,
+        config,
+        None,
+        HashMap::new(),
+        &schemes,
+        &order,
+        &reexports,
+        &types,
+        &trait_names,
+        &[],
+    )?;
+    Ok((0..modules.len())
+        .filter_map(|index| imports.embedded_reports.remove(&index))
+        .collect())
+}
+
+/// メモリに持つ結果の鍵。
+fn settings_key(config: &TypecheckConfig, paths: &[&str]) -> String {
+    let settings = serde_json::to_string(config).unwrap_or_else(|_| format!("{config:?}"));
+    let evaluator = config
+        .comptime_evaluator
+        .as_ref()
+        .map(|evaluator| evaluator.version);
+    let target = config.comptime_cache.as_ref().map(|cache| &cache.target);
+    format!("{settings} {evaluator:?} {target:?} {paths:?}")
 }
 
 /// `module` が内蔵モジュールを導入しているか調べる。
@@ -311,6 +458,7 @@ pub(super) struct ExpandedSources<'a> {
 impl<'a> ExpandedSources<'a> {
     pub(super) fn new<'t>(
         sources: &[SourceModuleInput<'a>],
+        config: &TypecheckConfig,
         required_by_dependencies: bool,
         dependency_types: impl Iterator<Item = &'t Decl>,
     ) -> Option<Self> {
@@ -370,6 +518,7 @@ impl<'a> ExpandedSources<'a> {
             .then(|| derived::module(expanded.modules.iter().map(AsRef::as_ref), dependency_types))
             .flatten();
         for module in used {
+            module.module_from(config);
             let input = module.input();
             expanded.names.push(input.module_path);
             expanded.texts.push(input.source);

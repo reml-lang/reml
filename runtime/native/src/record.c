@@ -40,6 +40,8 @@ void* reml_private_mem_alloc_try(size_t size);
 
 static reml_object_finalizer_entry_t* reml_object_finalizer_head = NULL;
 static atomic_flag reml_object_finalizer_lock = ATOMIC_FLAG_INIT;
+/* Number of registered entries. When zero, releasing an object skips the registry and its lock. */
+static atomic_size_t reml_object_finalizer_count = 0;
 
 static void reml_object_finalizer_acquire(void) {
     while (atomic_flag_test_and_set_explicit(
@@ -79,6 +81,7 @@ void* reml_private_object_alloc_with_finalizer(
     reml_object_finalizer_acquire();
     entry->node.next = reml_object_finalizer_head;
     reml_object_finalizer_head = &entry->node;
+    atomic_fetch_add(&reml_object_finalizer_count, 1);
     reml_object_finalizer_release();
     return object;
 }
@@ -110,6 +113,7 @@ bool reml_object_register_finalizer(
     }
     entry->next = reml_object_finalizer_head;
     reml_object_finalizer_head = entry;
+    atomic_fetch_add(&reml_object_finalizer_count, 1);
     reml_object_finalizer_release();
     return true;
 }
@@ -117,6 +121,8 @@ bool reml_object_register_finalizer(
 int reml_object_run_finalizer(void* object, bool* was_registered) {
     if (was_registered != NULL) *was_registered = false;
     if (object == NULL) return 0;
+    // An entry for this object was counted before its last owner was dropped, so zero is conclusive.
+    if (atomic_load_explicit(&reml_object_finalizer_count, memory_order_acquire) == 0) return 0;
     reml_object_finalizer_acquire();
     reml_object_finalizer_entry_t** cursor = &reml_object_finalizer_head;
     reml_object_finalizer_entry_t* selected = NULL;
@@ -124,6 +130,7 @@ int reml_object_run_finalizer(void* object, bool* was_registered) {
         if ((*cursor)->object == object) {
             selected = *cursor;
             *cursor = selected->next;
+            atomic_fetch_sub(&reml_object_finalizer_count, 1);
             break;
         }
         cursor = &(*cursor)->next;

@@ -3,7 +3,7 @@
 //! Represents type equality, capability, and implementation bounds and provides basic unification.
 
 use indexmap::IndexMap;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use smol_str::SmolStr;
 use std::collections::HashSet;
 use thiserror::Error;
@@ -26,7 +26,7 @@ use super::types::{CapabilityContext, Type, TypeVariable};
 /// );
 /// assert!(matches!(constraint, Constraint::Equal { .. }));
 /// ```
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Constraint {
     /// An equality constraint between two types.

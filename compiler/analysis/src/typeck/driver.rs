@@ -101,7 +101,10 @@ mod route_callbacks;
 mod scoped_io;
 pub(super) mod source_modules;
 pub use source_modules::editor::{EditorImport, EditorImportQuery, EditorLocalSymbols};
-pub use source_modules::embedded::{artifacts_use_embedded_modules, uses_embedded_module};
+pub use source_modules::embedded::{
+    artifacts_use_embedded_modules, embedded_module_declares_trait,
+    owns as is_embedded_module_item, uses_embedded_module,
+};
 pub use source_modules::resolve_source_module_path;
 mod stdlib_surface;
 pub(super) mod trait_defaults;
@@ -124,6 +127,15 @@ pub struct ImportedAllocationBinding {
     pub public_name: String,
     pub scheme: Scheme,
     pub function: reml_mir::MirFunctionEnvelope<Value>,
+}
+
+/// An imported function as its callers see it. Checking a caller does not need the body.
+#[derive(Debug, Clone)]
+struct ImportedFunction {
+    public_name: String,
+    scheme: Scheme,
+    allocation_summary: reml_mir::MirAllocationSummary,
+    definition: Option<reml_analysis_model::semantic_query::SemanticDefinitionIdentity>,
 }
 
 /// A source module checked together with other modules in its package.
@@ -193,10 +205,6 @@ pub enum SourceModuleTypecheckError {
     InitializationCycle(Vec<String>),
     MissingFunctionArtifact(String),
     MissingFunctionScheme(String),
-    InvalidFunctionArtifact {
-        definition: String,
-        reason: &'static str,
-    },
 }
 
 impl std::fmt::Display for SourceModuleTypecheckError {
@@ -223,10 +231,6 @@ impl std::fmt::Display for SourceModuleTypecheckError {
             Self::MissingFunctionScheme(definition) => write!(
                 formatter,
                 "language.module.function_scheme_missing: {definition}"
-            ),
-            Self::InvalidFunctionArtifact { definition, reason } => write!(
-                formatter,
-                "language.module.function_artifact_invalid: {definition}: {reason}"
             ),
         }
     }
@@ -366,7 +370,7 @@ struct DefaultArgInfo {
 }
 
 /// Information collected for a trait method implementation.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
 struct TraitMethodImpl {
     /// The implementation ID.
     impl_id: String,
@@ -385,7 +389,8 @@ struct TraitMethodImpl {
     /// The associated item name in source.
     method_name: String,
     /// Either `method` or `associated_const`.
-    item_kind: &'static str,
+    #[serde(deserialize_with = "deserialize_item_kind")]
+    item_kind: StaticName,
     /// Whether the first parameter is a semantic `Self` receiver.
     has_receiver: bool,
     /// Associated type slots supplied by the selected implementation.
@@ -394,7 +399,20 @@ struct TraitMethodImpl {
     requirements: Vec<TraitRequirement>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+/// 直列化の導出が、入力から借りる文字列と取り違えないための別名。
+type StaticName = &'static str;
+
+fn deserialize_item_kind<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<&'static str, D::Error> {
+    let kind = <String as serde::Deserialize>::deserialize(deserializer)?;
+    ["method", "associated_const"]
+        .into_iter()
+        .find(|known| *known == kind)
+        .ok_or_else(|| serde::de::Error::custom(format!("unknown trait item kind: {kind}")))
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, serde::Deserialize)]
 struct TraitMethodKey {
     trait_identity: TraitIdentity,
     method_name: String,
@@ -649,30 +667,39 @@ impl TypecheckDriver {
         config: &TypecheckConfig,
         imports: &[ImportedAllocationBinding],
     ) -> Result<TypecheckReport, ImportedAllocationContractError> {
-        Self::infer_module_with_source_imports(
+        let imports = imports
+            .iter()
+            .map(|import| {
+                import
+                    .function
+                    .validate_allocation_contract()
+                    .map_err(|reason| ImportedAllocationContractError {
+                        public_name: import.public_name.clone(),
+                        reason,
+                    })?;
+                Ok(ImportedFunction {
+                    public_name: import.public_name.clone(),
+                    scheme: import.scheme.clone(),
+                    allocation_summary: import.function.allocation_summary,
+                    definition: import.function.definition.clone(),
+                })
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(Self::infer_module_with_source_imports(
             module,
             config,
-            imports,
+            &imports,
             SourceTypeImports::default(),
-        )
+        ))
     }
 
     fn infer_module_with_source_imports(
         module: Option<&Module>,
         config: &TypecheckConfig,
-        imports: &[ImportedAllocationBinding],
+        imports: &[ImportedFunction],
         source_imports: SourceTypeImports<'_>,
-    ) -> Result<TypecheckReport, ImportedAllocationContractError> {
-        for import in imports {
-            import
-                .function
-                .validate_allocation_contract()
-                .map_err(|reason| ImportedAllocationContractError {
-                    public_name: import.public_name.clone(),
-                    reason,
-                })?;
-        }
-        Ok(match module {
+    ) -> TypecheckReport {
+        match module {
             Some(module) => {
                 let package = source_imports.package_environment;
                 let mut imported_traits =
@@ -713,7 +740,7 @@ impl TypecheckDriver {
                 )
             }
             None => Self::infer_module(None, config),
-        })
+        }
     }
 
     pub fn infer_module_with_trait_artifacts(
@@ -749,7 +776,7 @@ impl TypecheckDriver {
         imported_snapshot: Option<&TraitEnvironmentSnapshot>,
         imported_traits: &[TraitDecl],
         imported_trait_identities: &HashMap<String, TraitIdentity>,
-        imported_allocation_bindings: &[ImportedAllocationBinding],
+        imported_allocation_bindings: &[ImportedFunction],
         source_imports: SourceTypeImports<'_>,
         current_package: Option<CurrentPackageContext<'_>>,
     ) -> TypecheckReport {
@@ -802,7 +829,7 @@ impl TypecheckDriver {
         imported_snapshot: Option<&TraitEnvironmentSnapshot>,
         imported_traits: &[TraitDecl],
         imported_trait_identities: &HashMap<String, TraitIdentity>,
-        imported_allocation_bindings: &[ImportedAllocationBinding],
+        imported_allocation_bindings: &[ImportedFunction],
         source_imports: SourceTypeImports<'_>,
         current_package: Option<CurrentPackageContext<'_>>,
         generalizable_results: &[reml_analysis_model::semantic_query::SemanticDefinitionIdentity],
@@ -1580,8 +1607,8 @@ impl TypecheckDriver {
             .collect::<Vec<_>>();
         for imported in imported_allocation_bindings {
             let mut scheme = imported.scheme.clone();
-            scheme.allocation_summary = imported.function.allocation_summary;
-            if let Some(definition) = &imported.function.definition {
+            scheme.allocation_summary = imported.allocation_summary;
+            if let Some(definition) = &imported.definition {
                 if source_imports
                     .callable_contracts
                     .is_some_and(|contracts| contracts.returned.contains_key(&definition.def_id))
@@ -3797,9 +3824,7 @@ impl TypecheckDriver {
             } else {
                 HashMap::new()
             },
-            source_collector_candidates: if source_imports.values.is_some()
-                && source_imports.collectors.is_none()
-            {
+            source_collector_candidates: if source_imports.values.is_some() {
                 module_env
                     .trait_identity("Collector")
                     .filter(|identity| is_std_collector(identity))
@@ -4087,8 +4112,31 @@ pub enum TypecheckStatus {
     Failed,
 }
 
+fn deserialize_primitive_names<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<HashSet<&'static str>, D::Error> {
+    let names = <HashSet<String> as serde::Deserialize>::deserialize(deserializer)?;
+    let known = crate::canonical_profile::CanonicalProfileAdapter::for_consumer(
+        crate::canonical_profile::CanonicalProfileConsumer::Typeck,
+    )
+    .profile()
+    .entries
+    .iter()
+    .map(|entry| entry.canonical_spelling.as_str())
+    .filter(|name| names.contains(*name))
+    .collect::<HashSet<_>>();
+    if known.len() == names.len() {
+        Ok(known)
+    } else {
+        Err(serde::de::Error::custom("unknown primitive type name"))
+    }
+}
+
 /// Complete report from type inference.
-#[derive(Debug, Serialize, Default, Clone)]
+///
+/// The fields after `violation_modules` that stay skipped describe a linked package, so a
+/// cached module never has them. See [`TypecheckReport::is_unlinked`].
+#[derive(Debug, Serialize, serde::Deserialize, Default, Clone)]
 pub struct TypecheckReport {
     /// Completion status. Use [`Self::can_publish_mir`] to decide whether to publish MIR.
     pub status: TypecheckStatus,
@@ -4103,38 +4151,39 @@ pub struct TypecheckReport {
     pub used_impls: Vec<String>,
     pub qualified_call_table: BTreeMap<String, mir::MirQualifiedCall>,
     /// Locations of local references retained when linking source modules.
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     local_references: HashMap<String, HashSet<Span>>,
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     generalizable_results: Vec<reml_analysis_model::semantic_query::SemanticDefinitionIdentity>,
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     returned_callable_summaries: HashMap<String, ReturnedCallableSummary>,
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     scoped_io_borrows: Vec<reml_contracts::trait_environment::PackageScopedIoFunction>,
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub(super) sync_ownership: Vec<reml_contracts::trait_environment::PackageSyncOwnershipFunction>,
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     source_ownership: Option<cursor_ownership::ModuleContext>,
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     source_value_schemes: HashMap<String, Scheme>,
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     source_function_schemes: HashMap<String, Scheme>,
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub(super) source_comptime_values: HashMap<String, std::sync::Arc<typed::TypedExpr>>,
     pub(super) source_pattern_constants: HashMap<String, std::sync::Arc<typed::TypedExpr>>,
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     dsl_export_types: HashMap<String, dsl_exports::ExportTypes>,
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub(super) type_export_names: HashMap<String, String>,
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
+    #[serde(deserialize_with = "deserialize_primitive_names")]
     pub(super) shadowed_primitive_types: HashSet<&'static str>,
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub(super) trait_export_names: HashMap<String, TraitIdentity>,
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     source_collector_candidates: Vec<typed::DictImplCandidate>,
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     source_implementations: source_modules::traits::SourceImplementations,
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     source_newtype_layouts: NewtypeLayouts,
     #[serde(skip)]
     required_package_code: BTreeMap<String, PackageCodeReference>,
@@ -4183,7 +4232,25 @@ pub struct PackageReexports {
     pub traits: Vec<PackageItemAlias>,
 }
 
+impl PackageReexports {
+    fn is_empty(&self) -> bool {
+        self.functions.is_empty()
+            && self.values.is_empty()
+            && self.types.is_empty()
+            && self.traits.is_empty()
+    }
+}
+
 impl TypecheckReport {
+    /// Whether the report describes one checked module, before linking adds package data.
+    fn is_unlinked(&self) -> bool {
+        self.violation_modules.is_empty()
+            && self.resolved_package.is_none()
+            && self.source_set_exports.is_none()
+            && self.required_package_code.is_empty()
+            && self.dependency_reexports.is_empty()
+    }
+
     /// Returns the source module for a violation reported outside the entry module.
     pub fn violation_source_module(&self, index: usize) -> Option<&str> {
         self.violation_modules.get(&index).map(String::as_str)
@@ -4252,58 +4319,6 @@ pub struct TypedFunctionSummary {
     pub typed_exprs: usize,
     pub constraints: usize,
     pub unresolved_identifiers: usize,
-}
-
-impl TypecheckReport {
-    pub(in crate::typeck) fn is_incrementally_restorable(&self) -> bool {
-        self.is_success()
-            && self.violations.is_empty()
-            && self.source_implementations.entries.is_empty()
-            && self.source_implementations.bindings.is_empty()
-            && self.source_implementations.comptime_bindings.is_empty()
-            && self.source_newtype_layouts.is_empty()
-            && self.returned_callable_summaries.is_empty()
-            && self.scoped_io_borrows.is_empty()
-            && self.sync_ownership.is_empty()
-            && self.source_comptime_values.is_empty()
-            && self.source_pattern_constants.is_empty()
-            && self.source_collector_candidates.is_empty()
-    }
-
-    pub(in crate::typeck) fn to_cached_checked_module(
-        &self,
-    ) -> Option<source_modules::incremental_cache::CachedCheckedModule> {
-        if !self.is_incrementally_restorable() {
-            return None;
-        }
-        Some(source_modules::incremental_cache::CachedCheckedModule {
-            status: self.status,
-            functions: self.functions.clone(),
-            typed_module: self.typed_module.clone(),
-            mir: self.mir.clone(),
-            used_impls: self.used_impls.clone(),
-            qualified_call_table: self.qualified_call_table.clone(),
-            local_references: self.local_references.clone(),
-            source_function_schemes: self.source_function_schemes.clone(),
-            source_value_schemes: self.source_value_schemes.clone(),
-        })
-    }
-
-    pub(in crate::typeck) fn from_cached_checked_module(
-        cached: source_modules::incremental_cache::CachedCheckedModule,
-    ) -> Self {
-        let mut report = Self::default();
-        report.status = cached.status;
-        report.functions = cached.functions;
-        report.typed_module = cached.typed_module;
-        report.mir = cached.mir;
-        report.used_impls = cached.used_impls;
-        report.qualified_call_table = cached.qualified_call_table;
-        report.local_references = cached.local_references;
-        report.source_function_schemes = cached.source_function_schemes;
-        report.source_value_schemes = cached.source_value_schemes;
-        report
-    }
 }
 
 /// Kind of return value used by an active pattern.
@@ -4422,6 +4437,9 @@ fn is_retired_system_path(path: &str) -> bool {
 }
 
 /// Registers prelude value bindings in the environment.
+///
+/// The result depends only on the trait names in scope, which differ between modules. Each thread
+/// keeps the results for the last few sets of names, so checking a module again reuses its own.
 fn register_prelude_value_bindings(env: &mut TypeEnv, var_gen: &mut TypeVarGen) {
     use std::cell::RefCell;
 
@@ -4432,20 +4450,20 @@ fn register_prelude_value_bindings(env: &mut TypeEnv, var_gen: &mut TypeVarGen) 
     );
 
     thread_local! {
-        static PRELUDE_VALUE_CACHE: RefCell<Option<CachedPreludeValues>> = const { RefCell::new(None) };
+        static PRELUDE_VALUE_CACHE: RefCell<std::collections::VecDeque<CachedPreludeValues>> =
+            const { RefCell::new(std::collections::VecDeque::new()) };
     }
+    const CACHED_SCOPES: usize = 8;
 
     if env.is_value_bindings_empty() && *var_gen == TypeVarGen::default() {
         let hit = PRELUDE_VALUE_CACHE.with(|cache| {
             let borrowed = cache.borrow();
-            let (cached_traits, snapshot, cached_var_gen) = borrowed.as_ref()?;
-            if env.trait_identities_table() == cached_traits {
-                env.apply_value_bindings_snapshot(snapshot);
-                *var_gen = cached_var_gen.clone();
-                Some(())
-            } else {
-                None
-            }
+            let (_, snapshot, cached_var_gen) = borrowed
+                .iter()
+                .find(|(traits, ..)| env.trait_identities_table() == traits)?;
+            env.apply_value_bindings_snapshot(snapshot);
+            *var_gen = cached_var_gen.clone();
+            Some(())
         });
         if hit.is_some() {
             return;
@@ -4456,7 +4474,9 @@ fn register_prelude_value_bindings(env: &mut TypeEnv, var_gen: &mut TypeVarGen) 
         let snapshot = env.value_bindings_snapshot();
         let next_var_gen = var_gen.clone();
         PRELUDE_VALUE_CACHE.with(|cache| {
-            *cache.borrow_mut() = Some((trait_identities, snapshot, next_var_gen));
+            let mut cache = cache.borrow_mut();
+            cache.truncate(CACHED_SCOPES - 1);
+            cache.push_front((trait_identities, snapshot, next_var_gen));
         });
         return;
     }

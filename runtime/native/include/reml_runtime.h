@@ -53,6 +53,14 @@ typedef struct {
 #define REML_TYPE_TAG_MASK 0xFFFFu
 #define REML_TYPE_TAG_META_SHIFT 16
 
+/**
+ * Reference count of an object that is never freed: shared small integers and booleans, shared
+ * constructors without a payload, and records on the stack. Compiled code takes such an object
+ * without `inc_ref` and still drops it, so counting would wear the count down to zero. `inc_ref`
+ * and `dec_ref` therefore leave a count in the range 0x40000000..0x7FFFFFFF unchanged.
+ */
+#define REML_PERMANENT_REFS 0x40000000u
+
 /* ========== Type tags ========== */
 
 /**

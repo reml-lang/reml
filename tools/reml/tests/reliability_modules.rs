@@ -96,6 +96,76 @@ fn linear_algebra_identities_hold_on_mir_and_aot() {
     }
 }
 
+/// 再公開した標準モジュールの関数と、既定の引数の中だけで使う関数は、除かれずに動く。
+#[test]
+fn reexported_and_default_argument_uses_of_standard_modules_run() {
+    let repository = repository_root();
+    for engine in ["mir", "aot"] {
+        let result = run_project(&repository, "linear_reexport", engine);
+        assert_eq!(result.status.code(), Some(0), "{engine}: {result:?}");
+        assert_eq!(result.stdout, b"10\n", "{engine}: {result:?}");
+    }
+}
+
+/// 標準モジュールの使わない関数は `build` の MIR に残らず、利用者の関数は使わなくても残る。
+#[test]
+fn unused_standard_module_functions_are_left_out_of_builds() {
+    let cases = [
+        ("toml_import", "use std.encode.toml\nfn main() -> int { 0 }\n", "", 0..=0),
+        (
+            "toml_and_own_values",
+            "use std.encode.toml\nlet first: string = \"a\" + \"b\"\nlet second: string = first + \"c\"\nfn unused() -> int { 1 }\nfn main() -> int { println(second); 0 }\n",
+            "abc\n",
+            0..=0,
+        ),
+        (
+            "operators",
+            "use std.math.linear.vec3\nfn main() -> int { println(format(\"{}\", (vec3(0, 1, 2) * 2.0 + vec3(0, 1, 0)).length)); 0 }\n",
+            "5\n",
+            4..=12,
+        ),
+    ];
+    std::thread::scope(|scope| {
+        for (name, source, stdout, expected) in &cases {
+            for optimization in ["0", "2"] {
+                scope.spawn(move || {
+                    let folder = tempfile::tempdir().expect("temporary folder");
+                    let program = folder.path().join("main.reml");
+                    std::fs::write(&program, source).expect("write program");
+                    let artifacts = folder.path().join("artifacts");
+                    let build = Command::new(env!("CARGO_BIN_EXE_reml"))
+                        .args(["build", "--optimization", optimization, "--keep-artifacts"])
+                        .args([&artifacts, &program])
+                        .output()
+                        .expect("build program");
+                    assert!(build.status.success(), "{name} {optimization}: {build:?}");
+                    let run = Command::new(artifacts.join("program"))
+                        .output()
+                        .expect("run program");
+                    assert_eq!(run.status.code(), Some(0), "{name} {optimization}: {run:?}");
+                    assert_eq!(String::from_utf8_lossy(&run.stdout), *stdout, "{name}");
+                    let mir: serde_json::Value = serde_json::from_slice(
+                        &std::fs::read(artifacts.join("module.mir.json")).expect("read MIR"),
+                    )
+                    .expect("parse MIR");
+                    let functions = mir["functions"].as_array().expect("MIR functions");
+                    let names = functions
+                        .iter()
+                        .filter_map(|function| function["name"].as_str())
+                        .collect::<Vec<_>>();
+                    let standard = names.iter().filter(|name| name.contains("root.std.")).count();
+                    assert!(expected.contains(&standard), "{name}: {names:?}");
+                    assert_eq!(
+                        source.contains("fn unused"),
+                        names.iter().any(|name| name.ends_with("unused")),
+                        "{name}: {names:?}"
+                    );
+                });
+            }
+        }
+    });
+}
+
 /// 既定の本体と既定式は、書いたモジュールの非公開の名前を使える。
 #[test]
 fn default_bodies_use_private_names_of_their_module() {

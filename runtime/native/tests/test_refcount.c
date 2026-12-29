@@ -520,6 +520,34 @@ void test_destructor_long_list(void) {
     PASS();
 }
 
+/* ========== Test 13: shared objects keep their count ========== */
+
+/* Compiled code takes these objects without inc_ref and still drops them. */
+void test_permanent_objects_keep_their_count(void) {
+    TEST("test_permanent_objects_keep_their_count");
+
+    void* slot = NULL;
+    void* objects[] = {
+        reml_box_i64_shared(0), reml_box_i64_shared(255), reml_box_bool(0), reml_box_bool(1),
+        reml_adt_nullary_shared(0),
+        reml_adt_nullary_variant_init(&slot, 3, "Sample.Empty", 12),
+    };
+    ASSERT(objects[2] == reml_box_bool(0) && objects[3] == reml_box_bool(7), "bool must be shared");
+    for (size_t index = 0; index < sizeof(objects) / sizeof(objects[0]); index++) {
+        reml_object_header_t* header = REML_GET_HEADER(objects[index]);
+        ASSERT(header->refcount == REML_PERMANENT_REFS, "shared count must start as permanent");
+        for (int round = 0; round < 1000; round++) {
+            dec_ref(objects[index]);
+        }
+        inc_ref(objects[index]);
+        ASSERT(header->refcount == REML_PERMANENT_REFS, "shared count must not change");
+    }
+    ASSERT(reml_unbox_bool(objects[2]) == 0 && reml_unbox_bool(objects[3]) == 1, "bool value");
+    ASSERT(reml_unbox_i64(objects[1]) == 255, "integer value");
+
+    PASS();
+}
+
 /* ========== Main ========== */
 
 int main(void) {
@@ -537,6 +565,7 @@ int main(void) {
     test_multiple_inc_dec();
     test_destructor_string_owned_buffer();
     test_destructor_string_shared_buffer_no_double_free();
+    test_permanent_objects_keep_their_count();
 #ifndef DEBUG
     // The DEBUG runtime logs every reference count change.
     test_destructor_long_list();

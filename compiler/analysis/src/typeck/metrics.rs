@@ -3,7 +3,7 @@
 //! Counters for observing type-checking behavior.
 
 use indexmap::IndexMap;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 /// Core metrics for type inference.
 ///
@@ -16,7 +16,7 @@ use serde::Serialize;
 /// metrics.record_function();
 /// assert_eq!(metrics.typed_functions, 1);
 /// ```
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TypecheckMetrics {
     /// Number of typed functions.
     pub typed_functions: usize,

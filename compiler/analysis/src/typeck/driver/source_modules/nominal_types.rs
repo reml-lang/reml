@@ -32,6 +32,26 @@ pub(in crate::typeck::driver) struct SourceTypeDeclarations {
 }
 
 impl SourceTypeDeclarations {
+    /// 検査に渡す内容のすべてを、保存した結果の鍵に加える。
+    pub(super) fn fingerprint(&self, key: &mut super::incremental_cache::Fingerprint) {
+        let Self {
+            declarations,
+            named_lengths,
+            length_names,
+            hidden_names,
+            props,
+            visible,
+            definition_names,
+        } = self;
+        key.debug("types", declarations);
+        key.debug("named lengths", &(named_lengths, length_names));
+        key.map("hidden types", Some(hidden_names));
+        key.debug("properties", props);
+        for names in visible.iter().chain(definition_names) {
+            key.map("type names", Some(names));
+        }
+    }
+
     pub(super) fn collect(
         modules: &[SourceModuleInput<'_>],
         reexports: &SourceReexports,

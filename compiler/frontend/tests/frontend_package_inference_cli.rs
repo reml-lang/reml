@@ -439,6 +439,13 @@ pub fn read_measure(value: Measure) -> i64 =
     )
     .unwrap();
     check_mir(root.path(), run(root.path(), &flags));
+    // 依存パッケージを使う検査の結果も、保存先から読んで同じ MIR になる。
+    let direct = fs::read(root.path().join("mir.json")).unwrap();
+    let cached = [&flags[..], &["--incremental-cache-dir", "cache"]].concat();
+    for _ in 0..2 {
+        check_mir(root.path(), run(root.path(), &cached));
+        assert!(direct == fs::read(root.path().join("mir.json")).unwrap());
+    }
     fs::remove_file(root.path().join("mir.json")).unwrap();
     for (body, diagnostic) in [
         (

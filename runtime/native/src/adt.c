@@ -20,18 +20,16 @@ void* reml_adt_new(int32_t tag, void* payload) {
 /*
  * Shared constructors without a payload. `compare` returns one of three of these on every call,
  * and compiled code did not always release the result, so each call leaked an object. A shared
- * object has a reference count far above anything the program can drop, so `dec_ref` never frees
- * it and no allocation is needed.
+ * object has a permanent reference count, so `dec_ref` never frees it and no allocation is needed.
  */
 #define REML_SHARED_NULLARY_COUNT 3
-#define REML_SHARED_NULLARY_REFS 0x40000000u
 
 typedef struct {
     reml_object_header_t header;
     reml_adt_t adt;
 } reml_shared_adt_t;
 
-#define REML_SHARED_ADT(n) {{REML_SHARED_NULLARY_REFS, REML_TAG_ADT}, {(n), NULL}}
+#define REML_SHARED_ADT(n) {{REML_PERMANENT_REFS, REML_TAG_ADT}, {(n), NULL}}
 
 static reml_shared_adt_t g_shared_nullary[REML_SHARED_NULLARY_COUNT] = {
     REML_SHARED_ADT(0), REML_SHARED_ADT(1), REML_SHARED_ADT(2),

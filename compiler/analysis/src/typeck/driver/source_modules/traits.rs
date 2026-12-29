@@ -22,7 +22,7 @@ use crate::typeck::trait_artifact::{
 use crate::typeck::traits::solve::impl_head_intersection;
 use crate::typeck::Scheme;
 use crate::typeck::TypecheckViolation;
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use reml_contracts::trait_environment::{package_default_code_name, PackageIdentity};
 use std::sync::Arc;
 
@@ -290,16 +290,49 @@ pub(in crate::typeck::driver) fn local_identity(
     )
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub(in crate::typeck::driver) struct SourceImplementations {
     pub(in crate::typeck::driver) aliases: HashMap<String, String>,
     pub(in crate::typeck::driver) specs: BTreeMap<String, mir::MirImplSpec>,
     pub(in crate::typeck::driver) entries: Vec<(TraitObligationKey, TraitImplEntry)>,
+    #[serde(with = "method_entries")]
     pub(in crate::typeck::driver) methods: TraitMethodImplIndex,
     pub(in crate::typeck::driver) bindings: HashMap<String, Scheme>,
     pub(in crate::typeck::driver) comptime_bindings: HashMap<String, Arc<typed::TypedExpr>>,
-    default_bindings: HashSet<String>,
+    default_bindings: BTreeSet<String>,
     locations: HashMap<String, Span>,
+}
+
+/// メソッドの索引を、文字列でないキーのまま保存する。
+mod method_entries {
+    use super::{TraitMethodImplIndex, TraitObligationKey};
+    use crate::typeck::{driver::{TraitMethodImpl, TraitMethodKey}, map_entries};
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+    use std::collections::HashMap;
+
+    #[derive(Serialize, Deserialize)]
+    struct Heads(#[serde(with = "map_entries")] HashMap<TraitObligationKey, Vec<TraitMethodImpl>>);
+
+    pub(super) fn serialize<S: Serializer>(
+        index: &TraitMethodImplIndex,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        let entries = index
+            .iter()
+            .map(|(key, heads)| (key, Heads(heads.clone())))
+            .collect();
+        map_entries::serialize(&entries, serializer)
+    }
+
+    pub(super) fn deserialize<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<TraitMethodImplIndex, D::Error> {
+        let entries: HashMap<TraitMethodKey, Heads> = map_entries::deserialize(deserializer)?;
+        Ok(entries
+            .into_iter()
+            .map(|(key, heads)| (key, heads.0))
+            .collect())
+    }
 }
 
 /// 公開した固有の関数のうち、値だけで決まらない既定式を持つ引数。
@@ -417,6 +450,10 @@ impl SourceImplementations {
                 result.entries.push((key.clone(), entry));
             }
         }
+        // 索引の順序は実行するたびに変わる。取り込む側の入力になるので、ここで決めておく。
+        result
+            .entries
+            .sort_by(|(left, a), (right, b)| (left, &a.impl_id).cmp(&(right, &b.impl_id)));
         for (key, heads) in methods {
             for (head, methods) in heads {
                 for method in methods {
@@ -505,37 +542,43 @@ impl SourceImplementations {
     }
 
     pub(super) fn for_other_modules(owned: &[Self]) -> Vec<Self> {
-        owned
-            .iter()
-            .enumerate()
-            .map(|(index, _)| {
-                let mut result = Self::default();
-                for (other, implementations) in owned.iter().enumerate() {
-                    if index == other {
-                        continue;
-                    }
-                    result.specs.extend(implementations.specs.clone());
-                    result.entries.extend(implementations.entries.clone());
-                    result.bindings.extend(implementations.bindings.clone());
-                    result
-                        .comptime_bindings
-                        .extend(implementations.comptime_bindings.clone());
-                    result
-                        .default_bindings
-                        .extend(implementations.default_bindings.clone());
-                    for (key, heads) in &implementations.methods {
-                        let methods = result.methods.entry(key.clone()).or_default();
-                        for (head, entries) in heads {
-                            methods
-                                .entry(head.clone())
-                                .or_default()
-                                .extend(entries.iter().cloned());
-                        }
-                    }
-                }
-                result
+        (0..owned.len())
+            .map(|index| {
+                Self::merged(
+                    owned
+                        .iter()
+                        .enumerate()
+                        .filter(|(other, _)| index != *other)
+                        .map(|(_, implementations)| implementations),
+                )
             })
             .collect()
+    }
+
+    /// 複数のモジュールの実装を、それらを使うモジュールへ渡す形にまとめる。
+    pub(super) fn merged<'a>(modules: impl Iterator<Item = &'a Self>) -> Self {
+        let mut result = Self::default();
+        for implementations in modules {
+            result.specs.extend(implementations.specs.clone());
+            result.entries.extend(implementations.entries.clone());
+            result.bindings.extend(implementations.bindings.clone());
+            result
+                .comptime_bindings
+                .extend(implementations.comptime_bindings.clone());
+            result
+                .default_bindings
+                .extend(implementations.default_bindings.clone());
+            for (key, heads) in &implementations.methods {
+                let methods = result.methods.entry(key.clone()).or_default();
+                for (head, entries) in heads {
+                    methods
+                        .entry(head.clone())
+                        .or_default()
+                        .extend(entries.iter().cloned());
+                }
+            }
+        }
+        result
     }
 }
 

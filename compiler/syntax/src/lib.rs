@@ -12,6 +12,7 @@ pub mod index;
 pub mod lexer;
 pub mod parser;
 pub mod primitive_names;
+pub mod private_fields;
 pub mod span;
 pub mod streaming;
 pub mod token;

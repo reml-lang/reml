@@ -7,7 +7,7 @@ use super::{
 use reml_mir::rewrite_type_identifiers;
 use std::collections::HashMap;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub(super) struct NewtypeLayout {
     parameters: Vec<String>,
     pub(super) carrier: String,

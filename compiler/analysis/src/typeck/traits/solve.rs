@@ -4,12 +4,14 @@ use std::cell::{Cell, RefCell};
 use std::collections::{hash_map, BTreeMap, BTreeSet, HashMap};
 use std::rc::Rc;
 
+use serde::{Deserialize, Serialize};
+
 use crate::span::Span;
 use crate::typeck::driver::operator_traits::{bound_result, is_operator_trait};
 use crate::typeck::traits::model::{TraitIdentity, TraitObligationKey};
 use crate::typeck::{ConstraintSolver, Type, TypeVariable};
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub(crate) struct TraitRequirement {
     pub(crate) trait_identity: TraitIdentity,
     pub(crate) target_ty: Type,
@@ -18,7 +20,7 @@ pub(crate) struct TraitRequirement {
     pub(crate) span: Span,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub(crate) struct TraitImplEntry {
     pub(crate) impl_id: String,
     pub(crate) trait_identity: TraitIdentity,
@@ -205,7 +207,7 @@ pub(crate) struct ResolvedTraitImpl<'a> {
     pub(crate) proof: TraitProof,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct TraitProof {
     pub(crate) trait_identity: TraitIdentity,
     pub(crate) impl_id: String,

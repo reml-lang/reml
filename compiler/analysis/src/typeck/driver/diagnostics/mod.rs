@@ -5,7 +5,7 @@ use crate::effects::diagnostics::CapabilityMismatch;
 use crate::span::Span;
 use crate::typeck::env::StageRequirement;
 use once_cell::sync::Lazy;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 mod aggregation;
 pub(super) use aggregation::{
     compress_typecheck_violations, suppress_causally_derived_type_mismatches,
@@ -45,34 +45,56 @@ pub(in crate::typeck::driver) fn top_level_declaration_summary() -> ExpectedToke
     TOP_LEVEL_DECLARATION_SUMMARY.clone()
 }
 
+/// A diagnostic code. The alias keeps the derived `Deserialize` from borrowing it from the input.
+pub type DiagnosticCode = &'static str;
+
+/// Restores a diagnostic code. The set of codes is fixed, so each is allocated at most once.
+fn deserialize_code<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<&'static str, D::Error> {
+    static CODES: Lazy<std::sync::Mutex<std::collections::HashSet<&'static str>>> =
+        Lazy::new(Default::default);
+    let code = String::deserialize(deserializer)?;
+    let mut codes = CODES
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some(known) = codes.get(code.as_str()) {
+        return Ok(known);
+    }
+    let code: &'static str = Box::leak(code.into_boxed_str());
+    codes.insert(code);
+    Ok(code)
+}
+
 /// A violation detected during type inference.
-#[derive(Debug, Serialize, Clone)]
+#[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct TypecheckViolation {
     pub kind: TypecheckViolationKind,
-    pub code: &'static str,
+    #[serde(deserialize_with = "deserialize_code")]
+    pub code: DiagnosticCode,
     pub message: String,
     pub span: Option<Span>,
     pub notes: Vec<ViolationNote>,
     pub capability: Option<String>,
     pub function: Option<String>,
-    #[serde(skip_serializing)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub(in crate::typeck::driver) expected: Option<ExpectedTokensSummary>,
-    #[serde(skip_serializing)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub recover: Option<TypecheckRecoverHint>,
-    #[serde(skip_serializing)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub iterator_stage: Option<IteratorStageViolationInfo>,
-    #[serde(skip_serializing)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub capability_mismatch: Option<CapabilityMismatch>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pattern_missing_variants: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pattern_missing_ranges: Option<Vec<PatternRangeInfo>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pattern_range: Option<PatternRangeInfo>,
 }
 
 /// Details of a pattern range.
-#[derive(Debug, Serialize, Clone)]
+#[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct PatternRangeInfo {
     pub start: String,
     pub end: String,
@@ -80,7 +102,7 @@ pub struct PatternRangeInfo {
 }
 
 /// Hint for error recovery.
-#[derive(Debug, Serialize, Clone)]
+#[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct TypecheckRecoverHint {
     pub mode: Option<String>,
     pub action: Option<String>,
@@ -89,7 +111,7 @@ pub struct TypecheckRecoverHint {
 }
 
 /// Category of type inference violation.
-#[derive(Debug, Serialize, Clone)]
+#[derive(Debug, Serialize, Deserialize, Clone)]
 pub enum TypecheckViolationKind {
     UnsupportedUnionType,
     ConditionLiteralBool,
@@ -235,7 +257,7 @@ pub enum TypecheckViolationKind {
 }
 
 /// Details of an iterator stage violation.
-#[derive(Debug, Serialize, Clone)]
+#[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct IteratorStageViolationInfo {
     pub required: StageRequirement,
     pub actual: StageRequirement,
@@ -245,25 +267,25 @@ pub struct IteratorStageViolationInfo {
 }
 
 /// A note attached to a violation.
-#[derive(Debug, Serialize, Clone)]
+#[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct ViolationNote {
     pub label: Option<String>,
     pub message: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub span: Option<Span>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source_module: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trait_requirement: Option<TraitRequirementDiagnosticInfo>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trait_candidates: Option<Vec<String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trait_cause: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub diagnostic_extension: Option<(String, serde_json::Value)>,
 }
 
-#[derive(Debug, Serialize, Clone)]
+#[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct TraitRequirementDiagnosticInfo {
     pub schema_version: u16,
     pub trait_module: String,

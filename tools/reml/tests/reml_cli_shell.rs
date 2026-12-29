@@ -462,13 +462,9 @@ fn mir_cli_releases_storage_borrows_when_shared_arguments_conflict() {
 }
 
 fn check_storage_borrow_conflict(engine: &str) {
-    let directory = tempfile::tempdir().expect("一時ディレクトリ");
-    let outcome = directory.path().join("outcome.json");
-    let output = Command::new(env!("CARGO_BIN_EXE_reml"))
-        .args(["run", "--engine", engine, "--profile", "debug", "--outcome"])
-        .arg(&outcome)
-        .args([
-            "--code",
+    // 借用を通した読み書きを終えた後で、別のハンドルから触れる場合も含める。
+    for (source, stdout) in [
+        (
             r#"
 fn update(left: &write Slot<int>, right: &Slot<int>) {
   let _ = println("呼び出し先")
@@ -483,16 +479,74 @@ fn main() -> int {
   42
 }
 "#,
-        ])
+            "7\n",
+        ),
+        (
+            r#"
+use std.collections.buffer as Work
+
+fn total(items: &int[*]) -> int {
+  var sum = 0
+  for index in 0..len(items) { sum += items[index] }
+  sum
+}
+
+fn update(items: &write int[*], other: int[*]) -> int {
+  items[0] = 40
+  let _ = println(format("{}", total(items)))
+  items[1] = 3
+  let _ = println(format("{}", total(items)))
+  other[0] = 1
+  0
+}
+
+fn main() -> int {
+  let items = Buffer([1, 2])
+  let shared = Work.share(items)
+  let view = Work.view(items)
+  defer println(format("{}", view[0] + view[1]))
+  update(items, shared)
+}
+"#,
+            "42\n43\n43\n",
+        ),
+        (
+            r#"
+use std.collections.buffer as Work
+
+fn update(items: &write int[*], view: ReadView<int>) -> int {
+  for index in 0..len(items) { items[index] = items[index] + 1 }
+  let _ = println(format("{} {}", items[0], items[1]))
+  view[0]
+}
+
+fn main() -> int {
+  let items = Buffer([1, 2])
+  let view = Work.view(items)
+  let after = Work.view(items)
+  defer println(format("{}", after[0] + after[1]))
+  update(items, view)
+}
+"#,
+            "2 3\n5\n",
+        ),
+    ] {
+        check_borrow_conflict_in(engine, source, stdout);
+    }
+}
+
+fn check_borrow_conflict_in(engine: &str, source: &str, stdout: &str) {
+    let directory = tempfile::tempdir().expect("一時ディレクトリ");
+    let outcome = directory.path().join("outcome.json");
+    let output = Command::new(env!("CARGO_BIN_EXE_reml"))
+        .args(["run", "--engine", engine, "--profile", "debug", "--outcome"])
+        .arg(&outcome)
+        .args(["--code", source])
         .output()
         .unwrap();
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert_eq!(output.status.code(), Some(1), "{stderr}");
-    assert_eq!(
-        String::from_utf8_lossy(&output.stdout).trim(),
-        "7",
-        "{stderr}"
-    );
+    assert_eq!(String::from_utf8_lossy(&output.stdout), stdout, "{stderr}");
     let outcome: serde_json::Value =
         serde_json::from_slice(&std::fs::read(outcome).unwrap()).unwrap();
     assert_eq!(outcome["diagnostics"][0]["code"], "execution.program.panic");

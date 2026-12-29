@@ -13,6 +13,8 @@ pub mod dictionary_link;
 mod driver;
 /// Type inference environment and configuration API.
 pub mod env;
+/// Serialization of maps with structured keys.
+pub(crate) mod map_entries;
 /// Type-checking metrics collection.
 mod metrics;
 /// Type scheme representation.
@@ -35,7 +37,8 @@ pub use constraint::iterator::{
 /// Public constraint and substitution API.
 pub use constraint::{Constraint, ConstraintSolver, ConstraintSolverError, Substitution};
 pub use driver::{
-    artifacts_use_embedded_modules, resolve_source_module_path, uses_embedded_module, visit_typed_expr, EditorImport, EditorImportQuery,
+    artifacts_use_embedded_modules, embedded_module_declares_trait, is_embedded_module_item,
+    resolve_source_module_path, uses_embedded_module, visit_typed_expr, EditorImport, EditorImportQuery,
     EditorLocalSymbols,
 };
 /// Public API for running type checks and reading reports.

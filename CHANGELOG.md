@@ -4,6 +4,12 @@
 
 ## 未リリース
 
+- `std.encode.toml`、`std.encode.data`、`std.math.linear` を取り込むプログラムの型検査を速くしました。`toml` では時間が約4割減ります。`--cache-dir` を付けると、変わっていないモジュールと標準モジュールの検査結果を次のビルドで使い回し、さらに半分以下になります。
+- `--cache-dir` を付けても、モジュールの検査結果が保存されず、毎回検査し直していたのを直しました。
+- `--emit-typed-ast` などが出す JSON で、`[..rest, x]` のような並びのパターンと `impl` の中の宣言に、`kind` というキーが2つ現れていたのを直しました。内側の値は `value` の下に移りました。
+- `std.encode.toml`、`std.encode.data`、`std.math.linear` を取り込むプログラムの `reml build` を速くしました。使わない関数を、コードを生成する前に除きます。`toml` を取り込むだけのプログラムでは、時間が約半分になります。
+- AOT で、`&write` や `&` で受け取った `Buffer`、`Slot`、`Queue` の要素の読み書きを速くしました。ほかから触れない借用では、1要素ごとの排他ロックを省きます。競合の診断は変わりません。`bool` を箱に入れる処理と、値の解放も速くなります。
+- AOT で、0〜255 の整数などを約10億回使うプログラムが、異常終了することがあるのを直しました。使い回す値の参照数が、使うたびに減っていたのが原因です。
 - C の領域を、複数のスレッドから同時に読み書きできるようにしました。`std.interop.c.pointer` の `atomic_load`、`atomic_store`、`atomic_exchange`、`atomic_compare_exchange`、`atomic_fetch_add` などを使います。整数、`bool`、C ポインタ、`FnPtr` を扱え、メモリ順序は `MemoryOrder.Acquire` のように書きます。総称関数では `T: AtomicValue` か `T: AtomicInteger` を付けます。LLVM AOT で使えます。[C の領域のアトミック操作](spec/boundaries/native-interop.md#c-の領域のアトミック操作)
 - `Atomic<T>` を `Atomic.new(0)` で作り、`unsafe` なしで複数のタスクから読み書きできるようにしました。`store`、`exchange`、`fetch_add`、`fetch_sub` も加えました。値を箱に入れず、CPU のアトミック命令で動きます。LLVM AOT で使えます。[`Atomic<T>`](libraries/std/concurrency/reference.md#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面)
 - `fn f() -> i32 = unsafe { g(); 0 }` のように、`unsafe` のブロックの最後に数値を書いたとき、戻り値の型に合わせるようにしました。以前は `0 as i32` と書かないと `type.mismatch` でした。

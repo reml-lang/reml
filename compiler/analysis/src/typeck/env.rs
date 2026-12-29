@@ -1262,10 +1262,10 @@ pub struct SurfaceMetadata {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) api_identity_path: Option<String>,
     /// Whether the declaration uses the standard C calling convention with fixed arguments.
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub(crate) extern_c_address: bool,
     /// Whether a direct C call can supply arguments after the fixed parameters.
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub(crate) extern_c_variadic: bool,
 }
 
@@ -1389,7 +1389,7 @@ impl Binding {
 }
 
 /// Kind of type declaration.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TypeDeclKind {
     /// A type alias.
     Alias,
@@ -1421,7 +1421,7 @@ pub enum TypeDeclKind {
 /// );
 /// assert_eq!(binding.name, "Result");
 /// ```
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TypeDeclBinding {
     /// The declaration name.
     pub name: String,
@@ -1533,6 +1533,12 @@ impl TypeConstructorBinding {
 /// `DerefMut`, so a cloned scope never observes writes made through another clone.
 #[derive(Debug)]
 pub(super) struct Shared<T>(Rc<T>);
+
+impl<T> From<T> for Shared<T> {
+    fn from(value: T) -> Self {
+        Self(Rc::new(value))
+    }
+}
 
 impl<T: Default> Default for Shared<T> {
     fn default() -> Self {

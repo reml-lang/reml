@@ -161,7 +161,7 @@ static reml_source_metadata_descriptor_t* _Atomic reml_descriptor_chunks[REML_DE
 static uint32_t reml_descriptor_count = 0;
 static reml_source_metadata_descriptor_t* reml_descriptor_buckets[1024];
 
-/* Counts of table entries that can be keyed by an ADT value. When zero, releasing an ADT skips the tables. */
+/* Counts of table entries. When both are zero, releasing an object skips the tables and their lock. */
 static atomic_size_t reml_source_metadata_private_entries = 0;
 static atomic_size_t reml_source_metadata_layout_entries = 0;
 
@@ -309,7 +309,7 @@ static void reml_source_metadata_grow(reml_source_metadata_table_t* table) {
     table->mask = next_mask;
 }
 
-/* Tracks entries that can be keyed by an ADT so releasing an ADT can skip the tables when none exist. */
+/* Tracks table entries so that releasing an object can skip the tables when none exist. */
 static void reml_source_metadata_count_kind(uint8_t kind, int delta) {
     if (kind == REML_COLLECTION_KEY_LAYOUT) {
         if (delta > 0) atomic_fetch_add(&reml_source_metadata_layout_entries, 1);
@@ -461,7 +461,7 @@ void reml_source_metadata_register_variant(
 /*
  * A nullary constructor of a source type has no payload, so one object per constructor is enough.
  * The object cannot be shared by tag alone: it carries the identity of its type, which structural
- * comparison reads. The caller owns one slot per constructor. A very high reference count keeps
+ * comparison reads. The caller owns one slot per constructor. The permanent reference count keeps
  * `dec_ref` from freeing the published object.
  */
 void* reml_adt_nullary_variant_init(
@@ -470,7 +470,7 @@ void* reml_adt_nullary_variant_init(
     void* made = reml_adt_new(tag, NULL);
     reml_source_metadata_register_variant(made, identity, length, 0);
     reml_object_header_t* header = (reml_object_header_t*)made - 1;
-    reml_atomic_u32_store(&header->refcount, 0x40000000u, memory_order_relaxed);
+    reml_atomic_u32_store(&header->refcount, REML_PERMANENT_REFS, memory_order_relaxed);
     void* published = NULL;
     if (__atomic_compare_exchange_n(
             slot, &published, made, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE
@@ -751,10 +751,10 @@ void reml_source_metadata_unregister(void* value) {
     if (value == NULL) {
         return;
     }
-    if ((reml_source_metadata_is_adt_object(value) || reml_source_metadata_is_record_object(value))
-        && atomic_load_explicit(&reml_source_metadata_private_entries, memory_order_acquire) == 0
+    // An entry for this object was counted before its last owner was dropped, so zero is conclusive.
+    if (atomic_load_explicit(&reml_source_metadata_private_entries, memory_order_acquire) == 0
         && atomic_load_explicit(&reml_source_metadata_layout_entries, memory_order_acquire) == 0) {
-        return; // An ADT keeps its identity inside the object and has no table entries.
+        return;
     }
     reml_source_metadata_entry_t* removed = NULL;
     reml_source_metadata_acquire();

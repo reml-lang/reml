@@ -4,7 +4,7 @@
 //! `audit_metadata` using a shared format.
 
 use crate::typeck::StageRequirement;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
 /// Helper for writing stage and capability differences from effect diagnostics to JSON fields.
@@ -40,7 +40,7 @@ pub struct EffectDiagnostic;
 /// );
 /// assert_eq!(mismatch.capability(), "iterator.collect");
 /// ```
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CapabilityMismatch {
     /// Capability ID.
     capability: String,

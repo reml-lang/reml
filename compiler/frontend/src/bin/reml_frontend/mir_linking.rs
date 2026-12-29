@@ -186,7 +186,7 @@ fn merge_type_declarations(root: &mut Value, dependency: &Value, key: &str) -> i
     Ok(())
 }
 
-fn rebuild_linked_module_init(root: &mut Value) -> Result<(), Box<dyn std::error::Error>> {
+pub(super) fn rebuild_linked_module_init(root: &mut Value) -> Result<(), Box<dyn std::error::Error>> {
     let bindings =
         Vec::<reml_mir::MirModuleBinding>::deserialize(&root["module_bindings"])?;
     let mut module = MirModule::default();

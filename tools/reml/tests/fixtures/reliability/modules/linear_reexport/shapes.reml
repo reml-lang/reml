@@ -1,0 +1,4 @@
+module shapes
+pub use std.math.linear.{vec3, Vec3}
+pub fn scaled(v: Vec3, by: float = 2.0) -> Vec3 = v * by
+pub fn grown(v: Vec3, by: Vec3 = vec3(0.0, 0.0, 0.0)) -> Vec3 = v + by

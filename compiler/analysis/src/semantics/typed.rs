@@ -63,14 +63,15 @@ pub struct TypedModule {
     /// Module bindings.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub module_bindings: Vec<TypedModuleBinding>,
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub(crate) comptime_implementations: Vec<TypedComptimeImplementation>,
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
+    #[serde(with = "crate::typeck::map_entries")]
     pub(crate) comptime_trait_defaults: std::collections::HashMap<
         (Span, String),
         reml_contracts::trait_environment::PackageComptimeValue,
     >,
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub(crate) comptime_projection_lengths: std::collections::HashMap<String, i64>,
     /// Extern definitions.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -87,7 +88,7 @@ pub struct TypedModule {
     pub must_use_functions: Vec<String>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub(crate) struct TypedComptimeImplementation {
     pub(crate) implementation_span: Span,
     pub(crate) name: String,
@@ -189,7 +190,7 @@ pub struct TypedFunction {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub declared_effects: Vec<String>,
     /// 注釈を省略した場合と明示的に空集合を指定した場合を区別する。
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub effect_annotation_span: Option<Span>,
     /// 呼び出し元へ公開する効果。注釈がなければ本体から推論する。
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -198,7 +199,7 @@ pub struct TypedFunction {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub effect_details: Option<reml_analysis_model::effect_row::FunctionEffectDetails>,
     /// ソース集合で呼び出し先の効果が未確定であることを伝える。
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub unresolved_effects: bool,
     /// The parameters.
     pub params: Vec<TypedParam>,
@@ -250,7 +251,7 @@ pub struct DictParam {
     /// The argument position.
     pub param_index: usize,
     /// Whether callers in other modules may supply implementations outside this table.
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub(crate) open: bool,
 }
 
@@ -263,10 +264,10 @@ pub struct DictImplCandidate {
     pub tag: i64,
     pub methods: Vec<DictImplMethod>,
     /// Whether the selected standard Collector uses the standard CollectError as its associated Error.
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub(crate) collect_error_audit: bool,
     /// The witness of an implementation that the callee does not know. Linking assigns its tag.
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub(crate) external: Option<DictRefId>,
 }
 
@@ -275,7 +276,7 @@ pub struct DictImplCandidate {
 pub struct DictImplMethod {
     pub name: String,
     pub implementation: String,
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub(crate) native_io_dict_ref: Option<DictRefId>,
 }
 
@@ -309,7 +310,7 @@ pub struct TypedLambdaCapture {
     #[serde(default, skip_serializing_if = "is_false")]
     pub mutable: bool,
     /// 並列コールバックで共有できる組み込みの不変整数リスト。
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub(crate) parallel_int_list: bool,
 }
 
@@ -574,7 +575,7 @@ pub enum TypedStmtKind {
         /// The value to assign.
         value: Box<TypedExpr>,
         /// Local declaration selected by lexical resolution, for effect checking.
-        #[serde(skip)]
+        #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
         local_var: Option<Span>,
     },
     /// A defer statement.
@@ -1173,6 +1174,7 @@ pub struct TypedPatternRecordField {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum TypedSlicePatternItem {
     /// An element pattern.
+    #[serde(with = "crate::parser::ast::nested_value")]
     Element(TypedPattern),
     /// A rest element.
     Rest {

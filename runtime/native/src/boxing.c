@@ -114,20 +114,19 @@ int64_t reml_cast_int_to_char_propagating(int64_t value) {
 /*
  * Small integers are boxed very often (flags, counters, buffer elements), and each box was a
  * malloc/free pair. `reml_box_i64_shared` returns a shared, statically allocated object for the
- * values 0..255. Its reference count starts far above anything the program can drop, so
- * `dec_ref` never reaches zero and never frees it. Nothing writes to a boxed integer after
- * creation. Only compiled code calls it: runtime code and tests that attach finalizers or compare
- * object identity keep using `reml_box_i64`, which always returns a fresh object.
+ * values 0..255. Its reference count is permanent, so `dec_ref` never frees it. Nothing writes to
+ * a boxed integer after creation. Only compiled code calls it: runtime code and tests that attach
+ * finalizers or compare object identity keep using `reml_box_i64`, which always returns a fresh
+ * object.
  */
 #define REML_SMALL_INT_COUNT 256
-#define REML_SMALL_INT_REFS 0x40000000u
 
 typedef struct {
     reml_object_header_t header;
     int64_t value;
 } reml_small_int_t;
 
-#define REML_SI(n) {{REML_SMALL_INT_REFS, REML_TAG_INT}, (n)}
+#define REML_SI(n) {{REML_PERMANENT_REFS, REML_TAG_INT}, (n)}
 #define REML_SI4(n) REML_SI(n), REML_SI((n) + 1), REML_SI((n) + 2), REML_SI((n) + 3)
 #define REML_SI16(n) REML_SI4(n), REML_SI4((n) + 4), REML_SI4((n) + 8), REML_SI4((n) + 12)
 #define REML_SI64(n) REML_SI16(n), REML_SI16((n) + 16), REML_SI16((n) + 32), REML_SI16((n) + 48)
@@ -192,17 +191,28 @@ int64_t reml_unbox_i64(void* ptr) {
     return *(int64_t*)ptr;
 }
 
+/* Every comparison closure returns a boxed bool, so both values are shared, permanent objects. */
+typedef struct {
+    reml_object_header_t header;
+    union {
+        uint8_t value;
+        uint64_t alignment;
+    } payload;
+} reml_shared_bool_t;
+
+static reml_shared_bool_t g_shared_bools[2] = {
+    {{REML_PERMANENT_REFS, REML_TAG_BOOL}, {.value = 0}},
+    {{REML_PERMANENT_REFS, REML_TAG_BOOL}, {.value = 1}},
+};
+
 /**
- * @brief Boxes a boolean in a Reml bool heap object.
+ * @brief Returns the boxed boolean, which is shared and never freed.
  *
  * @param[in] value Boolean to box. Zero is false, and nonzero is true.
- * @return Boxed bool object.
+ * @return Boxed bool object. Callers must not write to it or attach a finalizer to it.
  */
 void* reml_box_bool(uint8_t value) {
-    uint8_t* payload = (uint8_t*)mem_alloc(sizeof(uint8_t));
-    reml_set_type_tag(payload, REML_TAG_BOOL);
-    *payload = value ? 1u : 0u;
-    return payload;
+    return &g_shared_bools[value ? 1 : 0].payload.value;
 }
 
 /**

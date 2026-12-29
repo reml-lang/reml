@@ -268,6 +268,8 @@ mod cli_help;
 
 #[path = "reml_frontend/dictionary_linking.rs"]
 mod dictionary_linking;
+#[path = "reml_frontend/embedded_pruning.rs"]
+mod embedded_pruning;
 #[path = "reml_frontend/mir_linking.rs"]
 mod mir_linking;
 

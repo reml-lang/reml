@@ -14,7 +14,7 @@ use super::{
     register_type_decls, register_use_imported_bindings, render_qualified_access,
     semantic_definition_identity, stdlib_surface, type_from_annotation,
     visit_expr, ConstrainedFunctionLowering, CurrentPackageContext, DefaultArgInfo,
-    ImportedAllocationBinding, ReturnedCallableImports, ReturnedCallableSummary,
+    ImportedFunction, ReturnedCallableImports, ReturnedCallableSummary,
     SourceCallableContracts, SourceCollectorLinkage, SourceModuleInput, SourceModuleTypecheckError,
     SourcePackageContext, SourcePackageExports, SourceTypeImports, TypecheckDriver,
     TypecheckReport, TypecheckStatus,
@@ -40,7 +40,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 pub(in crate::typeck) mod editor;
 pub(in crate::typeck) mod embedded;
-pub(in crate::typeck) mod incremental_cache;
+mod incremental_cache;
 pub(in crate::typeck) mod nominal_types;
 mod reexports;
 use editor::{EditorImportQuery, EditorImportTarget, EditorLocalSymbols, LocalSymbolQuery};
@@ -72,8 +72,7 @@ impl TypecheckDriver {
                 editor_local_references: Some(&query.values),
                 ..SourceTypeImports::default()
             },
-        )
-        .ok()?;
+        );
         (allow_type_errors || report.is_success()).then(|| query.symbols())
     }
 
@@ -205,8 +204,7 @@ impl TypecheckDriver {
                 editor_type_references: Some(&type_references),
                 ..SourceTypeImports::default()
             },
-        )
-        .ok()?;
+        );
         let target = EditorImportTarget::standard(definition, namespace, api_ids, type_names);
         let references = type_references.named.borrow();
         Some(target.inspect(&report, local_name, &references))
@@ -313,6 +311,12 @@ impl TypecheckDriver {
         let snapshot = merge_trait_environments(&dependencies)?;
         let (traits, identities) = imported_traits_from_lock(lock, &dependencies)?;
         let package_id = lock.root.canonical_id();
+        let dependency_key = config
+            .incremental_cache_dir
+            .as_ref()
+            .map(|_| serde_json::to_vec(&(lock, &dependencies)))
+            .transpose()?
+            .map(|artifacts| incremental_cache::sha256_hex(&artifacts));
         let mut package_imports = modules
             .iter()
             .enumerate()
@@ -325,6 +329,7 @@ impl TypecheckDriver {
                     &dependencies,
                 )?;
                 Ok::<_, crate::typeck::TraitArtifactExportError>(SourcePackageImports {
+                    dependency_key: dependency_key.as_deref(),
                     items,
                     environment: SourcePackageContext {
                         current: CurrentPackageContext {
@@ -368,6 +373,7 @@ impl TypecheckDriver {
     {
         if let Some(expanded) = embedded::ExpandedSources::new(
             modules,
+            config,
             package_imports
                 .iter()
                 .any(|imports| imports.items.requires_embedded_modules()),
@@ -433,9 +439,24 @@ impl TypecheckDriver {
             package_imports,
         );
         let schemes = collect_declaration_schemes(modules, &types, &trait_names, package_imports);
+        let cache = incremental_cache::ReportCache::open(config, |key| {
+            types.fingerprint(key);
+            if let Some(imports) = package_imports.first() {
+                // 依存の項目は、集合のどこかの `use` による再公開を通しても見える。
+                key.debug("dependencies", &imports.dependency_key);
+                for (index, source) in modules.iter().enumerate() {
+                    let paths = path_syntax.get(index);
+                    key.debug("uses", &(source.module_path, &source.module.uses, paths));
+                }
+                key.debug("reexports", &(&reexports.items, &reexports.types));
+            }
+        });
+        let embedded_reports = embedded::reports(modules, config)?;
         let mut imports = collect_public_imports(
             modules,
             config,
+            cache.as_ref(),
+            embedded_reports,
             &schemes,
             &initialization_order,
             &reexports,
@@ -448,6 +469,7 @@ impl TypecheckDriver {
         let mut checked = check_source_bodies(
             modules,
             config,
+            cache.as_ref(),
             &mut imports,
             &reexports,
             &types,
@@ -455,6 +477,9 @@ impl TypecheckDriver {
             package_imports,
             (entry_index, editor_types.as_ref(), editor_symbols),
         )?;
+        if let Some(cache) = &cache {
+            cache.report_statistics(&format!("modules={}", modules.len()));
+        }
         for (report, (_, violations)) in checked.iter_mut().zip(&resolved) {
             report.violations.extend(violations.iter().cloned());
         }
@@ -989,6 +1014,8 @@ fn package_value_type_annotation_in(
 }
 
 struct SourcePackageImports<'a> {
+    /// 依存パッケージの成果物のハッシュ。検査結果を保存するときだけ求める。
+    dependency_key: Option<&'a str>,
     environment: SourcePackageContext<'a>,
     items: PackageItemImports,
 }
@@ -1484,7 +1511,7 @@ fn source_signature_type_names(source: &SourceModuleInput<'_>) -> HashSet<String
 }
 
 struct SourceProjectImports {
-    allocation: Vec<ImportedAllocationBinding>,
+    allocation: Vec<ImportedFunction>,
     extern_signatures: HashMap<String, (Scheme, SurfaceMetadata)>,
     values: HashMap<String, Scheme>,
     comptime_values: HashMap<String, std::sync::Arc<typed::TypedExpr>>,
@@ -1496,9 +1523,6 @@ struct SourceProjectImports {
     collector_candidates: Vec<typed::DictImplCandidate>,
     collector_functions: HashMap<String, ConstrainedFunctionLowering>,
     callables: SourceCallableFacts,
-    /// Reports already decoded from the incremental cache during `collect_public_imports`,
-    /// keyed by `body_key` to avoid double disk reads and JSON deserialization.
-    cached_reports: HashMap<String, (String, TypecheckReport)>,
     /// 内蔵モジュールの検査結果。
     embedded_reports: HashMap<usize, TypecheckReport>,
 }
@@ -1522,6 +1546,9 @@ impl SourceCallableFacts {
 fn collect_public_imports(
     modules: &[SourceModuleInput<'_>],
     config: &TypecheckConfig,
+    cache: Option<&incremental_cache::ReportCache>,
+    // 内蔵モジュールの検査結果。内蔵モジュール自身を検査するときは空。
+    mut embedded_reports: HashMap<usize, TypecheckReport>,
     declaration_schemes: &SourceDeclarationSchemes,
     initialization_order: &[usize],
     reexports: &SourceReexports,
@@ -1627,78 +1654,49 @@ fn collect_public_imports(
     reexports.add_aliases(&mut callables.must_use);
     let mut extern_signatures = declaration_schemes.externs.clone();
     reexports.add_aliases(&mut extern_signatures);
-    let mut preliminary = HashMap::new();
+    let mut preliminary = BTreeMap::new();
     let mut revoked_generalization = HashSet::new();
     let mut trait_implementations = vec![traits::SourceImplementations::default(); modules.len()];
-    let prelim_cache = config
-        .incremental_cache_dir
-        .as_ref()
-        .map(incremental_cache::ModuleIncrementalCache::new);
-    let prelim_cfg_hash = prelim_cache
-        .as_ref()
-        .map(|_| incremental_cache::sha256_hex(&serde_json::to_vec(config).unwrap_or_default()));
-    let prelim_target = prelim_cache.as_ref().map(|_| {
-        config
-            .native_target
-            .as_ref()
-            .map(|target| format!("{target:?}"))
-            .unwrap_or_else(|| "default".into())
-    });
-    let mut prelim_interface_keys = BTreeMap::<String, String>::new();
-    let mut prelim_cached_reports = HashMap::<String, (String, TypecheckReport)>::new();
-    let mut prelim_skipped = 0usize;
+    // 内蔵モジュールは、使う側より後に並ぶ。先に、依存の順に1回だけ検査して確定する。
+    let (embedded_modules, own_modules) = (0..modules.len())
+        .partition::<Vec<_>, _>(|&index| embedded::is_embedded(&modules[index]));
+    let order = embedded_modules
+        .into_iter()
+        .chain(
+            initialization_order
+                .iter()
+                .copied()
+                .filter(|index| own_modules.contains(index)),
+        )
+        .collect::<Vec<_>>();
+    let mut embedded_allocation = Vec::new();
+    let mut embedded_functions = HashMap::new();
     loop {
         let mut effects_changed = false;
-        for &index in initialization_order {
+        for &index in &order {
             let source = &modules[index];
-            if preliminary.contains_key(&index) && embedded::is_embedded(source.module) {
+            let is_embedded = embedded::is_embedded(source);
+            if preliminary.contains_key(&index) && is_embedded {
                 continue;
             }
-            let mut cached_report = None;
-            if let (Some(cache), Some(cfg_hash), Some(target)) = (
-                prelim_cache.as_ref(),
-                prelim_cfg_hash.as_deref(),
-                prelim_target.as_deref(),
-            ) {
-                let mut dep_ifaces = BTreeMap::new();
-                for use_decl in &source.module.uses {
-                    let path = match &use_decl.tree {
-                        UseTree::Path { path, .. }
-                        | UseTree::Item { path, .. }
-                        | UseTree::Brace { path, .. }
-                        | UseTree::StaticItems { path, .. } => path,
-                    };
-                    if let Some(target_mod) = resolve_source_module_path(source.module_path, path) {
-                        if let Some(key) = prelim_interface_keys.get(&target_mod) {
-                            dep_ifaces.insert(target_mod, key.clone());
-                        }
-                    }
-                }
-                let body_key = incremental_cache::compute_body_key(
-                    source, dep_ifaces, config, cfg_hash, target,
-                );
-                if let Ok(incremental_cache::ModuleCacheLookup::Hit(entry)) = cache.lookup(&body_key)
-                {
-                    prelim_interface_keys.insert(
-                        source.module_path.to_owned(),
-                        entry.manifest.interface_key.clone(),
-                    );
-                    if let Ok(cached_module) =
-                        serde_json::from_slice::<incremental_cache::CachedCheckedModule>(
-                            &entry.mir_shard_bytes,
-                        )
-                    {
-                        prelim_skipped += 1;
-                        let restored = TypecheckReport::from_cached_checked_module(cached_module);
-                        prelim_cached_reports.insert(
-                            body_key,
-                            (entry.manifest.interface_key.clone(), restored.clone()),
-                        );
-                        cached_report = Some(restored);
-                    }
-                }
-            }
-            let report = if let Some(report) = cached_report {
+            let embedded_implementations = is_embedded.then(|| {
+                traits::SourceImplementations::merged(
+                    preliminary
+                        .values()
+                        .map(|report: &TypecheckReport| &report.source_implementations),
+                )
+            });
+            let embedded_candidates = if is_embedded {
+                source_collector_candidates(modules, &preliminary)
+            } else {
+                Vec::new()
+            };
+            let embedded_imports = if is_embedded {
+                visible_allocation_imports(source, &embedded_allocation, reexports)
+            } else {
+                Vec::new()
+            };
+            let report = if let Some(report) = embedded_reports.remove(&index) {
                 reexports.add_aliases(&mut signatures);
                 reexports.add_aliases(&mut values);
                 reexports.add_aliases(&mut comptime_values);
@@ -1706,7 +1704,12 @@ fn collect_public_imports(
                 report
             } else {
                 reexports.add_aliases(&mut signatures);
-                let mut visible_signatures = visible_source_names(source, signatures.iter());
+                // 内蔵モジュールは、使う関数の検査が終わっているので、契約から型を読む。
+                let mut visible_signatures = if is_embedded {
+                    HashMap::new()
+                } else {
+                    visible_source_names(source, signatures.iter())
+                };
                 visible_signatures.extend(default_signatures.clone());
                 let visible_definitions = visible_source_names(source, callables.definitions.iter());
                 let visible_defaults = visible_function_defaults(source, &function_defaults);
@@ -1721,10 +1724,11 @@ fn collect_public_imports(
                 let builtin_reexports = visible_source_names(source, reexports.builtin_values());
                 let type_reexports = &types.visible[index];
                 let dependency = package_imports.get(index);
-                let inferred = TypecheckDriver::infer_module_with_source_imports(
-                    Some(source.module),
+                incremental_cache::infer_module(
+                    cache,
+                    source.module,
                     config,
-                    &[],
+                    &embedded_imports,
                     SourceTypeImports {
                         module_path: Some(source.module_path),
                         function_signatures: Some(&visible_signatures),
@@ -1738,8 +1742,17 @@ fn collect_public_imports(
                         source_types: Some(types),
                         source_array_lengths: Some(&array_lengths),
                         trait_names: Some(&trait_names[index]),
-                        trait_implementations: Some(&trait_implementations[index]),
-                        collectors: None,
+                        trait_implementations: Some(
+                            embedded_implementations
+                                .as_ref()
+                                .unwrap_or(&trait_implementations[index]),
+                        ),
+                        // 内蔵モジュールの検査はこの1回で終わるので、仕上げの検査と同じものを渡す。
+                        collectors: is_embedded.then_some(SourceCollectorLinkage {
+                            module_path: source.module_path,
+                            candidates: &embedded_candidates,
+                            functions: &embedded_functions,
+                        }),
                         callable_contracts: Some(SourceCallableContracts {
                             definitions: &visible_definitions,
                             returned: &callables.returned,
@@ -1753,14 +1766,6 @@ fn collect_public_imports(
                         cfg_exclusions: None,
                     },
                 )
-                .expect("初回の型検査では検証対象の allocation artifact を渡さない");
-                if prelim_cache.is_some() {
-                    let interface =
-                        incremental_cache::extract_interface_summary(source, &inferred, reexports);
-                    prelim_interface_keys
-                        .insert(source.module_path.to_owned(), interface.interface_key());
-                }
-                inferred
             };
             // 初回は、ほかのモジュールのメソッドや実装がまだ見えない。型エラーのある仮の結果から
             // 「効果が不明」を取り込むと、解決した後も消えない。
@@ -1859,6 +1864,27 @@ fn collect_public_imports(
             }
             effects_changed |=
                 types.update_array_lengths(index, source.module_path, &report, &mut array_lengths);
+            if is_embedded {
+                embedded_functions.extend(constrained_functions(
+                    source,
+                    &report,
+                    &default_signatures,
+                    &embedded_candidates,
+                ));
+                for function in report
+                    .typed_module
+                    .functions
+                    .iter()
+                    .filter(|function| function.is_public)
+                {
+                    embedded_allocation.extend(allocation_binding(
+                        source,
+                        &report,
+                        function,
+                        &signatures,
+                    )?);
+                }
+            }
             preliminary.insert(index, report);
         }
         let own = (0..modules.len())
@@ -1890,31 +1916,18 @@ fn collect_public_imports(
             break;
         }
     }
-    if prelim_cache.is_some()
-        && (config.trace_enabled || std::env::var_os("REML_INCREMENTAL_CACHE_STATS").is_some())
-    {
-        eprintln!(
-            "[INCCACHE-PRELIM] modules={} skipped_prelim={}",
-            modules.len(),
-            prelim_skipped
-        );
-    }
     let collector_candidates = source_collector_candidates(modules, &preliminary);
     let mut collector_functions = HashMap::new();
     let mut allocation = Vec::new();
     let mut public_definitions = BTreeSet::new();
     for (index, source) in modules.iter().enumerate() {
         let report = &preliminary[&index];
-        for function in &report.typed_module.functions {
-            let name = format!("root.{}.{}", source.module_path, function.name);
-            let is_default = default_signatures.contains_key(&name)
-                || report.source_implementations.is_default(&name);
-            if is_default && !function.dict_params.is_empty() {
-                let mut lowering = ConstrainedFunctionLowering::from_function(function);
-                lowering.link_impls(&report.source_implementations.aliases);
-                collector_functions.insert(name, lowering);
-            }
-        }
+        collector_functions.extend(constrained_functions(
+            source,
+            report,
+            &default_signatures,
+            &collector_candidates,
+        ));
         for function in report
             .typed_module
             .functions
@@ -1925,53 +1938,10 @@ fn collect_public_imports(
             if !public_definitions.insert(public_name.clone()) {
                 return Err(SourceModuleTypecheckError::DuplicateDefinition(public_name));
             }
-            let Some(scheme) = signatures.get(&public_name).cloned() else {
-                if !report.can_publish_mir() {
-                    // 本体に型エラーがある。内部エラーで隠さず、その診断を報告する。
-                    continue;
-                }
-                return Err(SourceModuleTypecheckError::MissingFunctionScheme(
-                    public_name,
-                ));
+            let Some(binding) = allocation_binding(source, report, function, &signatures)? else {
+                continue;
             };
-            let mir_function = report
-                .mir
-                .functions
-                .iter()
-                .find(|candidate| candidate.name == function.name)
-                .ok_or_else(|| {
-                    SourceModuleTypecheckError::MissingFunctionArtifact(public_name.clone())
-                })?;
-            if !function.dict_params.is_empty() {
-                if let Some(definition) = &mir_function.definition {
-                    let mut lowering = ConstrainedFunctionLowering::from_function(function);
-                    lowering.link_impls(&report.source_implementations.aliases);
-                    for param in lowering.dict_params.iter_mut().filter(|param| {
-                        param.trait_module == "std.collections" && param.trait_name == "Collector"
-                    }) {
-                        param.impl_candidates = collector_candidates
-                            .iter()
-                            .filter(|candidate| {
-                                collector_candidate_matches(candidate, &param.trait_arguments)
-                            })
-                            .cloned()
-                            .collect();
-                    }
-                    collector_functions.insert(definition.def_id.clone(), lowering);
-                }
-            }
-            let envelope =
-                serde_json::from_value(serde_json::to_value(mir_function).map_err(|_| {
-                    SourceModuleTypecheckError::MissingFunctionArtifact(public_name.clone())
-                })?)
-                .map_err(|_| {
-                    SourceModuleTypecheckError::MissingFunctionArtifact(public_name.clone())
-                })?;
-            allocation.push(ImportedAllocationBinding {
-                public_name,
-                scheme,
-                function: envelope,
-            });
+            allocation.push(binding);
         }
     }
 
@@ -2006,14 +1976,65 @@ fn collect_public_imports(
         collector_candidates,
         collector_functions,
         callables,
-        cached_reports: prelim_cached_reports,
         embedded_reports: modules
             .iter()
             .enumerate()
-            .filter(|(_, source)| embedded::is_embedded(source.module))
+            .filter(|(_, source)| embedded::is_embedded(source))
             .filter_map(|(index, _)| Some((index, preliminary.remove(&index)?)))
             .collect(),
     })
+}
+
+/// 公開関数の検証済みの契約を、取り込み先に渡す形にする。
+///
+/// 本体に型エラーがある関数は、内部エラーで隠さずその診断を報告するため、渡さない。
+fn allocation_binding(
+    source: &SourceModuleInput<'_>,
+    report: &TypecheckReport,
+    function: &typed::TypedFunction,
+    signatures: &HashMap<String, Scheme>,
+) -> Result<Option<ImportedFunction>, SourceModuleTypecheckError> {
+    let public_name = format!("{}.{}", source.module_path.trim_matches('.'), function.name);
+    let Some(scheme) = signatures.get(&public_name).cloned() else {
+        if !report.can_publish_mir() {
+            return Ok(None);
+        }
+        return Err(SourceModuleTypecheckError::MissingFunctionScheme(
+            public_name,
+        ));
+    };
+    let function = report
+        .mir
+        .functions
+        .iter()
+        .find(|candidate| candidate.name == function.name)
+        .ok_or_else(|| SourceModuleTypecheckError::MissingFunctionArtifact(public_name.clone()))?;
+    Ok(Some(ImportedFunction {
+        public_name,
+        scheme,
+        allocation_summary: function.allocation_summary,
+        definition: function.definition.clone(),
+    }))
+}
+
+/// `source` から見える公開関数の契約を、使う側の名前で返す。
+fn visible_allocation_imports(
+    source: &SourceModuleInput<'_>,
+    allocation: &[ImportedFunction],
+    reexports: &SourceReexports,
+) -> Vec<ImportedFunction> {
+    let allowed_modules = referenced_source_modules(source, reexports);
+    let mut visible = allocation
+        .iter()
+        .filter(|import| is_public_name_in_modules(&import.public_name, &allowed_modules, reexports))
+        .cloned()
+        .map(|mut import| {
+            import.public_name = source_visible_name(import.public_name);
+            import
+        })
+        .collect::<Vec<_>>();
+    visible.extend(relative_source_import_bindings(source, allocation));
+    visible
 }
 
 /// 公開した固有の関数の引数名と既定式を、取り込み先に渡す。
@@ -2075,16 +2096,61 @@ fn merge_returned_summary(
     }
 }
 
+/// 辞書の引数を取る関数のうち、ほかのモジュールから呼ばれるもの。
+///
+/// 呼ぶ側の検査に渡さないと、呼び出しに辞書の引数が加わらない。
+fn constrained_functions(
+    source: &SourceModuleInput<'_>,
+    report: &TypecheckReport,
+    default_signatures: &HashMap<String, Scheme>,
+    collector_candidates: &[typed::DictImplCandidate],
+) -> Vec<(String, ConstrainedFunctionLowering)> {
+    let mut functions = Vec::new();
+    for function in &report.typed_module.functions {
+        if function.dict_params.is_empty() {
+            continue;
+        }
+        let name = format!("root.{}.{}", source.module_path, function.name);
+        let is_default = default_signatures.contains_key(&name)
+            || report.source_implementations.is_default(&name);
+        if !is_default && !function.is_public {
+            continue;
+        }
+        let mut lowering = ConstrainedFunctionLowering::from_function(function);
+        lowering.link_impls(&report.source_implementations.aliases);
+        if is_default {
+            functions.push((name, lowering.clone()));
+        }
+        if function.is_public {
+            for param in lowering.dict_params.iter_mut().filter(|param| {
+                param.trait_module == "std.collections" && param.trait_name == "Collector"
+            }) {
+                param.impl_candidates = collector_candidates
+                    .iter()
+                    .filter(|candidate| {
+                        collector_candidate_matches(candidate, &param.trait_arguments)
+                    })
+                    .cloned()
+                    .collect();
+            }
+            functions.push((function.definition.def_id.clone(), lowering));
+        }
+    }
+    functions
+}
+
 fn source_collector_candidates(
     modules: &[SourceModuleInput<'_>],
-    preliminary: &HashMap<usize, TypecheckReport>,
+    preliminary: &BTreeMap<usize, TypecheckReport>,
 ) -> Vec<typed::DictImplCandidate> {
     let mut candidates = Vec::new();
     for (index, source) in modules.iter().enumerate() {
-        let report = &preliminary[&index];
-        if report.source_collector_candidates.is_empty() {
+        let Some(report) = preliminary
+            .get(&index)
+            .filter(|report| !report.source_collector_candidates.is_empty())
+        else {
             continue;
-        }
+        };
         let types = nominal_types::SourceTypes::link(source, &mut []);
         for candidate in &report.source_collector_candidates {
             if report
@@ -2242,6 +2308,7 @@ fn visible_type_reexports(
 fn check_source_bodies(
     modules: &[SourceModuleInput<'_>],
     config: &TypecheckConfig,
+    cache: Option<&incremental_cache::ReportCache>,
     imports: &mut SourceProjectImports,
     reexports: &SourceReexports,
     types: &SourceTypeDeclarations,
@@ -2259,6 +2326,7 @@ fn check_source_bodies(
         let checked = check_source_bodies_once(
             modules,
             config,
+            cache,
             imports,
             reexports,
             types,
@@ -2295,6 +2363,7 @@ fn check_source_bodies(
                 check_source_bodies_once(
                     modules,
                     config,
+                    cache,
                     imports,
                     reexports,
                     types,
@@ -2312,6 +2381,7 @@ fn check_source_bodies(
 fn check_source_bodies_once(
     modules: &[SourceModuleInput<'_>],
     config: &TypecheckConfig,
+    cache: Option<&incremental_cache::ReportCache>,
     imports: &SourceProjectImports,
     reexports: &SourceReexports,
     types: &SourceTypeDeclarations,
@@ -2326,98 +2396,12 @@ fn check_source_bodies_once(
     let (entry_index, import_types, editor_symbols) = editor;
     let mut checked = Vec::with_capacity(modules.len());
     let excluded = source_cfg_exclusions(modules);
-    let cache = config
-        .incremental_cache_dir
-        .as_ref()
-        .map(incremental_cache::ModuleIncrementalCache::new);
-    let cache_config_hash = cache
-        .as_ref()
-        .map(|_| incremental_cache::sha256_hex(&serde_json::to_vec(config).unwrap_or_default()));
-    let cache_target = cache.as_ref().map(|_| {
-        config
-            .native_target
-            .as_ref()
-            .map(|target| format!("{target:?}"))
-            .unwrap_or_else(|| "default".into())
-    });
-    let mut cached_interface_keys = BTreeMap::<String, String>::new();
-    let mut cache_hits = 0usize;
-    let mut cache_misses = 0usize;
-    let mut cache_corrupt = 0usize;
-    let mut cache_skipped = 0usize;
     for (index, source) in modules.iter().enumerate() {
         if let Some(report) = imports.embedded_reports.get(&index) {
             checked.push(report.clone());
             continue;
         }
-        let mut body_key_opt = None;
-        if let (Some(cache), Some(cfg_hash), Some(target)) = (
-            cache.as_ref(),
-            cache_config_hash.as_deref(),
-            cache_target.as_deref(),
-        ) {
-            let mut dep_ifaces = BTreeMap::new();
-            for use_decl in &source.module.uses {
-                let path = match &use_decl.tree {
-                    UseTree::Path { path, .. }
-                    | UseTree::Item { path, .. }
-                    | UseTree::Brace { path, .. }
-                    | UseTree::StaticItems { path, .. } => path,
-                };
-                if let Some(target_mod) = resolve_source_module_path(source.module_path, path) {
-                    if let Some(key) = cached_interface_keys.get(&target_mod) {
-                        dep_ifaces.insert(target_mod, key.clone());
-                    }
-                }
-            }
-            let body_key = incremental_cache::compute_body_key(
-                source, dep_ifaces, config, cfg_hash, target,
-            );
-            if let Some((iface_key, cached_report)) = imports.cached_reports.get(&body_key) {
-                cache_hits += 1;
-                cache_skipped += 1;
-                cached_interface_keys.insert(source.module_path.to_owned(), iface_key.clone());
-                checked.push(cached_report.clone());
-                continue;
-            }
-            match cache.lookup(&body_key) {
-                Ok(incremental_cache::ModuleCacheLookup::Hit(entry)) => {
-                    cache_hits += 1;
-                    cached_interface_keys.insert(
-                        source.module_path.to_owned(),
-                        entry.manifest.interface_key.clone(),
-                    );
-                    if let Ok(cached_module) =
-                        serde_json::from_slice::<incremental_cache::CachedCheckedModule>(
-                            &entry.mir_shard_bytes,
-                        )
-                    {
-                        cache_skipped += 1;
-                        checked.push(TypecheckReport::from_cached_checked_module(cached_module));
-                        continue;
-                    }
-                }
-                Ok(incremental_cache::ModuleCacheLookup::Corrupt(_)) => {
-                    cache_corrupt += 1;
-                }
-                Ok(incremental_cache::ModuleCacheLookup::Miss) | Err(_) => {
-                    cache_misses += 1;
-                }
-            }
-            body_key_opt = Some(body_key);
-        }
-        let allowed_modules = referenced_source_modules(source, reexports);
-        let mut visible_imports = imports
-            .allocation
-            .iter()
-            .filter(|import| is_public_name_in_modules(&import.public_name, &allowed_modules, reexports))
-            .cloned()
-            .map(|mut import| {
-                import.public_name = source_visible_name(import.public_name);
-                import
-            })
-            .collect::<Vec<_>>();
-        visible_imports.extend(relative_source_import_bindings(source, &imports.allocation));
+        let visible_imports = visible_allocation_imports(source, &imports.allocation, reexports);
         let visible_values = visible_source_names(source, imports.values.iter());
         let visible_externs = visible_source_names(source, imports.extern_signatures.iter());
         let visible_comptime = visible_source_names(source, imports.comptime_values.iter());
@@ -2438,8 +2422,9 @@ fn check_source_bodies_once(
             }
             _ => None,
         };
-        let report = TypecheckDriver::infer_module_with_source_imports(
-            Some(source.module),
+        let report = incremental_cache::infer_module(
+            cache,
+            source.module,
             config,
             &visible_imports,
             SourceTypeImports {
@@ -2473,42 +2458,9 @@ fn check_source_bodies_once(
                 editor_local_references: editor_local.map(|query| &query.values),
                 cfg_exclusions: Some(&excluded),
             },
-        )
-        .map_err(
-            |error| SourceModuleTypecheckError::InvalidFunctionArtifact {
-                definition: error.public_name,
-                reason: error.reason,
-            },
-        )?;
-        if let (Some(cache), Some(body_key)) = (cache.as_ref(), body_key_opt.as_deref()) {
-            let interface =
-                incremental_cache::extract_interface_summary(source, &report, reexports);
-            let iface_key = interface.interface_key();
-            cached_interface_keys.insert(source.module_path.to_owned(), iface_key.clone());
-            if let Some(payload) = report.to_cached_checked_module() {
-                if let (Ok(iface_bytes), Ok(payload_bytes)) = (
-                    serde_json::to_vec(&interface),
-                    serde_json::to_vec(&payload),
-                ) {
-                    let _ = cache.publish(body_key, &iface_key, &iface_bytes, &payload_bytes);
-                }
-            }
-        }
+        );
         checked.push(report);
     }
-    if cache.is_some()
-        && (config.trace_enabled || std::env::var_os("REML_INCREMENTAL_CACHE_STATS").is_some())
-    {
-        eprintln!(
-            "[INCCACHE] modules={} hit={} miss={} corrupt={} skipped_body={}",
-            modules.len(),
-            cache_hits,
-            cache_misses,
-            cache_corrupt,
-            cache_skipped
-        );
-    }
-
     Ok(checked)
 }
 
@@ -3102,8 +3054,8 @@ fn is_public_name_in_modules(
 
 fn relative_source_import_bindings(
     source: &SourceModuleInput<'_>,
-    imports: &[ImportedAllocationBinding],
-) -> Vec<ImportedAllocationBinding> {
+    imports: &[ImportedFunction],
+) -> Vec<ImportedFunction> {
     let mut aliases = BTreeMap::new();
     for use_decl in &source.module.uses {
         let path = match &use_decl.tree {

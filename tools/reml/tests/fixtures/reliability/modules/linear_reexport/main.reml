@@ -1,0 +1,6 @@
+module main
+use package.shapes.{scaled, grown, vec3}
+fn main() -> int {
+  println(format("{}", grown(scaled(vec3(0.0, 3.0, 4.0))).length))
+  0
+}

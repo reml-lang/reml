@@ -9,6 +9,32 @@ use serde::{Deserialize, Serialize};
 
 use crate::span::Span;
 
+/// Writes the content of an enum variant under `value`.
+///
+/// For a variant whose content has a `kind` of its own. Writing both side by side would repeat the
+/// key, and the JSON could not be read back.
+pub mod nested_value {
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    #[derive(Serialize, Deserialize)]
+    struct Nested<T> {
+        value: T,
+    }
+
+    pub fn serialize<T: Serialize, S: Serializer>(
+        value: &T,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        Nested { value }.serialize(serializer)
+    }
+
+    pub fn deserialize<'de, T: Deserialize<'de>, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<T, D::Error> {
+        Ok(Nested::deserialize(deserializer)?.value)
+    }
+}
+
 /// Root node of a complete module AST.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Module {
@@ -1277,6 +1303,7 @@ pub enum ImplItem {
     /// A function definition.
     Function(Function),
     /// A declaration.
+    #[serde(with = "nested_value")]
     Decl(Decl),
 }
 
@@ -1587,7 +1614,7 @@ pub enum ExprKind {
         /// The selected field name.
         field: Ident,
         /// Whether the source selected the member with `::`.
-        #[serde(skip)]
+        #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
         static_access: bool,
     },
     /// 既存のレコードを元に、指定したフィールドだけを置き換える式。
@@ -2027,7 +2054,7 @@ pub struct AsmTemplate {
     /// Pairs of an offset in the text and its position in the source. The text between two pairs
     /// has the same length in both. Left out of the serialized tree, which is compared without
     /// positions.
-    #[serde(skip)]
+    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub offsets: Vec<(u32, u32)>,
 }
 
@@ -2467,7 +2494,7 @@ pub enum PatternKind {
         /// Whether the record pattern includes `..`.
         has_rest: bool,
         /// The struct name in `Point { x, y }`, resolved during type checking.
-        #[serde(skip)]
+        #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
         nominal: Option<Ident>,
     },
     /// A constructor pattern.
@@ -2477,7 +2504,7 @@ pub enum PatternKind {
         /// The argument patterns.
         args: Vec<Pattern>,
         /// The written path before dotted separators were normalized.
-        #[serde(skip)]
+        #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
         source_spelling: Option<String>,
     },
     /// A guarded pattern.
@@ -2546,6 +2573,7 @@ pub struct PatternRecordField {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum SlicePatternItem {
     /// An ordinary element pattern.
+    #[serde(with = "nested_value")]
     Element(Pattern),
     /// A rest pattern written with `..`.
     Rest {

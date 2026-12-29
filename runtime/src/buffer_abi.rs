@@ -11,7 +11,7 @@ use std::cell::UnsafeCell;
 use std::collections::VecDeque;
 use std::ffi::c_void;
 use std::ptr;
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::{fence, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
 mod parallel;
@@ -192,8 +192,10 @@ struct Location {
     permissions: Mutex<Permissions>,
 }
 
-// `items` is only accessed either while `items_lock` is held or when `Arc::strong_count == 1`
-// and the single owning `reml_foreign_owner_t` has `refcount == 1`.
+// `items` is accessed in one of three ways:
+// - while `items_lock` is held,
+// - through a handle that `StorageHandle::is_exclusive` accepts, or
+// - for reading only, through a live read loan. Writers then fail on the parent's permissions.
 unsafe impl Sync for Location {}
 
 enum LoanSource {
@@ -288,20 +290,52 @@ impl StorageHandle {
         Ok(access(unsafe { &mut *self.location.items.get() }))
     }
 
+    /// 要素を読む。書き込みがほかから届かないことが分かれば、ロックを取らない。
     #[inline]
-    fn with_items_for<T>(
+    fn read_items_for<T>(
         &self,
         owner: Value,
-        write: bool,
+        access: impl FnOnce(&Items) -> T,
+    ) -> Result<T, StorageError> {
+        // 読み取りの借用が生きている間は、元のハンドルからの書き込みがすべて競合になる。
+        let shared_read = self.loan.as_ref().is_some_and(|loan| !loan.writable);
+        if shared_read || unsafe { self.is_exclusive(owner) } {
+            return Ok(access(unsafe { &*self.location.items.get() }));
+        }
+        self.with_items(false, |items| access(items))
+    }
+
+    /// 要素を書き換える。ほかから触れないことが分かれば、ロックを取らない。
+    #[inline]
+    fn write_items_for<T>(
+        &self,
+        owner: Value,
         access: impl FnOnce(&mut Items) -> T,
     ) -> Result<T, StorageError> {
-        if self.loan.is_none()
-            && Arc::strong_count(&self.location) == 1
-            && unsafe { owner_is_unique(owner) }
-        {
+        if unsafe { self.is_exclusive(owner) } {
             return Ok(access(unsafe { &mut *self.location.items.get() }));
         }
-        self.with_items(write, access)
+        self.with_items(true, access)
+    }
+
+    /// 要素に触れるのが、このハンドルの唯一の参照だけかを調べる。
+    #[inline]
+    unsafe fn is_exclusive(&self, owner: Value) -> bool {
+        let unshared = match &self.loan {
+            None => Arc::strong_count(&self.location) == 1,
+            // 元のハンドルは競合になり、ここから分けた借用はこの `Arc` を保持する。
+            Some(loan) => {
+                loan.writable
+                    && self.kind != HandleKind::ReadView
+                    && Arc::strong_count(loan) == 1
+            }
+        };
+        if !unshared || !unsafe { owner_is_unique(owner) } {
+            return false;
+        }
+        // `strong_count` は順序を保証しない。別のスレッドで終わった借用の読み書きを先に終わらせる。
+        fence(Ordering::Acquire);
+        true
     }
 
     fn borrow(&self, writable: bool) -> Result<Self, StorageError> {
@@ -518,7 +552,7 @@ unsafe fn storage_get(owner: Value, index: i64, kind: HandleKind) -> Result<Valu
     let owner = unsafe { expect_storage(raw_owner, kind) }?;
     let index = usize::try_from(index).map_err(|_| StorageError::Bounds)?;
     owner
-        .with_items_for(raw_owner, false, |items| {
+        .read_items_for(raw_owner, |items| {
             let value = match items {
                 Items::Slot(value) => unsafe { OwnedValue::retain(value.0) },
                 Items::Values(values) => unsafe {
@@ -617,7 +651,7 @@ unsafe fn storage_set(
     let owner = unsafe { expect_storage(raw_owner, kind) }?;
     let index = usize::try_from(index).map_err(|_| StorageError::Bounds)?;
     // 置き換えた要素の最終解放は、格納領域のロックを外してから行う。
-    let replaced = owner.with_items_for(raw_owner, true, |items| {
+    let replaced = owner.write_items_for(raw_owner, |items| {
         match items {
             Items::Slot(item) => Ok(Some(std::mem::replace(item, unsafe {
                 OwnedValue::retain(value)
@@ -1088,7 +1122,7 @@ pub unsafe extern "C" fn reml_buffer_get_i64_checked_v1(owner: Value, index: i64
     let get = || -> Result<i64, StorageError> {
         let owner = unsafe { expect_storage(raw_owner, HandleKind::Buffer) }?;
         let index = usize::try_from(index).map_err(|_| StorageError::Bounds)?;
-        owner.with_items_for(raw_owner, false, |items| match items {
+        owner.read_items_for(raw_owner, |items| match items {
             Items::Ints(ints) => ints.get(index).copied().ok_or(StorageError::Bounds),
             Items::Floats(_) => Err(StorageError::InvalidHandle),
             Items::Values(values) => {
@@ -1111,7 +1145,7 @@ pub unsafe extern "C" fn reml_buffer_get_f64_checked_v1(owner: Value, index: i64
     let get = || -> Result<f64, StorageError> {
         let owner = unsafe { expect_storage(raw_owner, HandleKind::Buffer) }?;
         let index = usize::try_from(index).map_err(|_| StorageError::Bounds)?;
-        owner.with_items_for(raw_owner, false, |items| match items {
+        owner.read_items_for(raw_owner, |items| match items {
             Items::Floats(floats) => floats.get(index).copied().ok_or(StorageError::Bounds),
             Items::Values(values) => {
                 let ptr = values.get(index).ok_or(StorageError::Bounds)?.0;
@@ -1177,7 +1211,7 @@ pub unsafe extern "C" fn reml_buffer_set_i64_checked_v1(owner: Value, index: i64
     let set = || -> Result<(), StorageError> {
         let owner = unsafe { expect_storage(raw_owner, HandleKind::Buffer) }?;
         let index = usize::try_from(index).map_err(|_| StorageError::Bounds)?;
-        let replaced = owner.with_items_for(raw_owner, true, |items| match items {
+        let replaced = owner.write_items_for(raw_owner, |items| match items {
             Items::Ints(ints) => {
                 let slot = ints.get_mut(index).ok_or(StorageError::Bounds)?;
                 *slot = value;
@@ -1224,7 +1258,7 @@ pub unsafe extern "C" fn reml_buffer_set_f64_checked_v1(owner: Value, index: i64
     let set = || -> Result<(), StorageError> {
         let owner = unsafe { expect_storage(raw_owner, HandleKind::Buffer) }?;
         let index = usize::try_from(index).map_err(|_| StorageError::Bounds)?;
-        let replaced = owner.with_items_for(raw_owner, true, |items| match items {
+        let replaced = owner.write_items_for(raw_owner, |items| match items {
             Items::Floats(floats) => {
                 let slot = floats.get_mut(index).ok_or(StorageError::Bounds)?;
                 *slot = value;
@@ -1271,7 +1305,7 @@ unsafe fn buffer_swap(owner: Value, first: i64, second: i64) -> Result<(), Stora
     let owner = unsafe { expect_storage(raw_owner, HandleKind::Buffer) }?;
     let first = usize::try_from(first).map_err(|_| StorageError::Bounds)?;
     let second = usize::try_from(second).map_err(|_| StorageError::Bounds)?;
-    owner.with_items_for(raw_owner, true, |items| {
+    owner.write_items_for(raw_owner, |items| {
         if first >= items.len() || second >= items.len() {
             return Err(StorageError::Bounds);
         }
@@ -1291,7 +1325,7 @@ pub unsafe extern "C" fn reml_buffer_len_checked_v1(owner: Value) -> i64 {
     let raw_owner = owner;
     checked(
         unsafe { expect_storage(raw_owner, HandleKind::Buffer) }
-            .and_then(|owner| owner.with_items_for(raw_owner, false, |items| items.len() as i64)),
+            .and_then(|owner| owner.read_items_for(raw_owner, |items| items.len() as i64)),
     )
 }
 
@@ -1309,7 +1343,7 @@ pub unsafe extern "C" fn reml_buffer_push_checked_v1(owner: Value, value: Value)
     let raw_owner = owner;
     let mut value = Some(OwnedValue(value));
     let result = unsafe { expect_storage(raw_owner, HandleKind::Buffer) }.and_then(|owner| {
-        owner.with_items_for(raw_owner, true, |items| {
+        owner.write_items_for(raw_owner, |items| {
             match items {
                 Items::Values(items) => {
                     items.try_reserve(1).map_err(|_| StorageError::Allocation)?;
@@ -1358,7 +1392,7 @@ pub unsafe extern "C" fn reml_buffer_push_checked_v1(owner: Value, value: Value)
 pub unsafe extern "C" fn reml_buffer_push_i64_checked_v1(owner: Value, value: i64) {
     let raw_owner = owner;
     let result = unsafe { expect_storage(raw_owner, HandleKind::Buffer) }.and_then(|owner| {
-        owner.with_items_for(raw_owner, true, |items| match items {
+        owner.write_items_for(raw_owner, |items| match items {
             Items::Ints(ints) => {
                 ints.try_reserve(1).map_err(|_| StorageError::Allocation)?;
                 ints.push(value);
@@ -1407,7 +1441,7 @@ pub unsafe extern "C" fn reml_buffer_push_i64_checked_v1(owner: Value, value: i6
 pub unsafe extern "C" fn reml_buffer_push_f64_checked_v1(owner: Value, value: f64) {
     let raw_owner = owner;
     let result = unsafe { expect_storage(raw_owner, HandleKind::Buffer) }.and_then(|owner| {
-        owner.with_items_for(raw_owner, true, |items| match items {
+        owner.write_items_for(raw_owner, |items| match items {
             Items::Floats(floats) => {
                 floats.try_reserve(1).map_err(|_| StorageError::Allocation)?;
                 floats.push(value);
@@ -1451,7 +1485,7 @@ pub unsafe extern "C" fn reml_buffer_push_f64_checked_v1(owner: Value, value: f6
 pub unsafe extern "C" fn reml_buffer_pop_checked_v1(owner: Value) -> Value {
     let raw_owner = owner;
     let result = unsafe { expect_storage(raw_owner, HandleKind::Buffer) }.and_then(|owner| {
-        owner.with_items_for(raw_owner, true, |items| match items {
+        owner.write_items_for(raw_owner, |items| match items {
             Items::Values(items) => items.pop(),
             Items::Ints(ints) => ints
                 .pop()
@@ -1482,7 +1516,7 @@ pub unsafe extern "C" fn reml_queue_len_checked_v1(owner: Value) -> i64 {
     let raw_owner = owner;
     checked(
         unsafe { expect_storage(raw_owner, HandleKind::Queue) }
-            .and_then(|owner| owner.with_items_for(raw_owner, false, |items| items.len() as i64)),
+            .and_then(|owner| owner.read_items_for(raw_owner, |items| items.len() as i64)),
     )
 }
 
@@ -1492,7 +1526,7 @@ pub unsafe extern "C" fn reml_queue_push_back_checked_v1(owner: Value, value: Va
     let mut value = Some(OwnedValue(value));
     let result = (|| {
         let owner = unsafe { expect_storage(raw_owner, HandleKind::Queue) }?;
-        owner.with_items_for(raw_owner, true, |items| {
+        owner.write_items_for(raw_owner, |items| {
             let Items::Queue(items) = items else {
                 return Err(StorageError::InvalidHandle);
             };
@@ -1510,7 +1544,7 @@ pub unsafe extern "C" fn reml_queue_pop_front_checked_v1(owner: Value) -> Value 
     let raw_owner = owner;
     let take = || {
         let owner = unsafe { expect_storage(raw_owner, HandleKind::Queue) }?;
-        owner.with_items_for(raw_owner, true, |items| {
+        owner.write_items_for(raw_owner, |items| {
             let Items::Queue(items) = items else {
                 return Err(StorageError::InvalidHandle);
             };
@@ -2151,6 +2185,225 @@ mod tests {
                 .unwrap());
             assert_eq!(reml_buffer_len_checked_v1(buf.0), 4);
             assert_eq!(reml_buffer_get_i64_checked_v1(buf.0, 0), 99);
+        }
+    }
+
+    fn ints(count: usize) -> OwnedValue {
+        OwnedValue(box_buffer(StorageHandle::new(Items::Ints(vec![0; count]))))
+    }
+
+    unsafe fn loan(owner: &OwnedValue, writable: bool) -> OwnedValue {
+        OwnedValue(box_buffer(unsafe { storage(owner.0) }.unwrap().borrow(writable).unwrap()))
+    }
+
+    unsafe fn exclusive(owner: &OwnedValue) -> bool {
+        unsafe { storage(owner.0).unwrap().is_exclusive(owner.0) }
+    }
+
+    /// ロックを省く経路を持つ読み取りの操作と書き込みの操作が、すべて同じ結果になることを確かめる。
+    unsafe fn check_access(
+        owner: &OwnedValue,
+        read: Option<StorageError>,
+        write: Option<StorageError>,
+    ) {
+        let same = |actual: Result<(), StorageError>, expected: Option<StorageError>| {
+            assert_eq!(
+                actual.err().map(|error| error.diagnostic().1),
+                expected.map(|error| error.diagnostic().1)
+            );
+        };
+        unsafe {
+            let value = OwnedValue(crate::reml_box_i64(1000));
+            let buffer = HandleKind::Buffer;
+            same(storage_get(owner.0, 0, buffer).map(|value| drop(OwnedValue(value))), read);
+            same(storage_set(owner.0, 0, value.0, buffer), write);
+            same(buffer_swap(owner.0, 0, 1), write);
+            let handle = storage(owner.0).unwrap();
+            same(handle.read_items_for(owner.0, |_| ()), read);
+            same(handle.write_items_for(owner.0, |_| ()), write);
+        }
+    }
+
+    #[test]
+    fn unlocked_access_reports_the_same_conflicts_at_every_loan_depth() {
+        use StorageError::{Conflict, ReadOnly};
+        unsafe {
+            let owner = ints(2);
+            assert!(exclusive(&owner));
+            check_access(&owner, None, None);
+
+            let writer = loan(&owner, true);
+            assert!(exclusive(&writer) && !exclusive(&owner));
+            check_access(&writer, None, None);
+            check_access(&owner, Some(Conflict), Some(Conflict));
+
+            // 書き込みの借用を、さらに読み取りで借りる。
+            let reader = loan(&writer, false);
+            assert!(!exclusive(&reader) && !exclusive(&writer));
+            check_access(&reader, None, Some(ReadOnly));
+            check_access(&writer, None, Some(Conflict));
+            check_access(&owner, Some(Conflict), Some(Conflict));
+            let second = loan(&reader, false);
+            drop(reader);
+            check_access(&second, None, Some(ReadOnly));
+            check_access(&writer, None, Some(Conflict));
+            drop(second);
+            assert!(exclusive(&writer));
+            check_access(&writer, None, None);
+
+            // さらに書き込みで借りる。中間のハンドルを先に捨てても、元のハンドルは競合のまま。
+            let nested = loan(&writer, true);
+            check_access(&nested, None, None);
+            check_access(&writer, Some(Conflict), Some(Conflict));
+            drop(writer);
+            assert!(exclusive(&nested));
+            check_access(&nested, None, None);
+            check_access(&owner, Some(Conflict), Some(Conflict));
+            drop(nested);
+            assert!(exclusive(&owner));
+            check_access(&owner, None, None);
+        }
+    }
+
+    #[test]
+    fn unlocked_access_needs_the_only_reference_to_the_handle() {
+        use StorageError::{Conflict, ReadOnly};
+        unsafe {
+            let owner = ints(2);
+            let retained = OwnedValue::retain(owner.0);
+            assert!(!exclusive(&owner));
+            check_access(&owner, None, None);
+            drop(retained);
+
+            let writer = loan(&owner, true);
+            let retained = OwnedValue::retain(writer.0);
+            assert!(!exclusive(&writer));
+            check_access(&writer, None, None);
+            drop(retained);
+            assert!(exclusive(&writer));
+            drop(writer);
+
+            // 共有したハンドルと読み取り専用の表示からも、同じ競合が見える。
+            let shared = OwnedValue(reml_buffer_share_checked_v1(owner.0));
+            let view = OwnedValue(reml_buffer_view_checked_v1(owner.0));
+            assert!(!exclusive(&owner) && !exclusive(&shared) && !exclusive(&view));
+            let reader = loan(&shared, false);
+            check_access(&owner, None, Some(Conflict));
+            check_access(&reader, None, Some(ReadOnly));
+            drop(reader);
+            let writer = loan(&shared, true);
+            check_access(&owner, Some(Conflict), Some(Conflict));
+            assert!(matches!(
+                storage_get(view.0, 0, HandleKind::ReadView),
+                Err(Conflict)
+            ));
+            check_access(&writer, None, None);
+            drop(writer);
+            check_access(&owner, None, None);
+        }
+    }
+
+    /// 書き手は全要素を1ずつ増やす。読み手が違う値の混ざった列を見たら、競合を見逃している。
+    #[test]
+    fn unlocked_access_keeps_concurrent_borrows_apart() {
+        const LENGTH: usize = 64;
+        const ROUNDS: usize = 20_000;
+        let owner = ints(LENGTH);
+        let aliases = (0..4)
+            .map(|_| OwnedValue(unsafe { reml_buffer_share_checked_v1(owner.0) }))
+            .collect::<Vec<_>>();
+        let start = std::sync::Barrier::new(aliases.len());
+        let written = std::thread::scope(|scope| {
+            let workers = aliases
+                .into_iter()
+                .enumerate()
+                .map(|(worker, alias)| {
+                    let start = &start;
+                    scope.spawn(move || unsafe {
+                        // クロージャが欄だけでなく所有値を捕まえるようにする。
+                        let alias = alias;
+                        start.wait();
+                        let mut written = 0;
+                        for round in 0..ROUNDS {
+                            let writable = (worker + round) % 2 == 0;
+                            let Ok(borrowed) = storage(alias.0).unwrap().borrow(writable) else {
+                                continue;
+                            };
+                            let borrowed = OwnedValue(box_buffer(borrowed));
+                            let handle = storage(borrowed.0).unwrap();
+                            if writable {
+                                for index in 0..LENGTH {
+                                    handle
+                                        .write_items_for(borrowed.0, |items| match items {
+                                            Items::Ints(ints) => ints[index] += 1,
+                                            _ => unreachable!(),
+                                        })
+                                        .unwrap();
+                                }
+                                written += 1;
+                            } else {
+                                let read = |index: usize| {
+                                    handle
+                                        .read_items_for(borrowed.0, |items| match items {
+                                            Items::Ints(ints) => ints[index],
+                                            _ => unreachable!(),
+                                        })
+                                        .unwrap()
+                                };
+                                let first = read(0);
+                                assert!((1..LENGTH).all(|index| read(index) == first));
+                            }
+                        }
+                        written
+                    })
+                })
+                .collect::<Vec<_>>();
+            workers
+                .into_iter()
+                .map(|worker| worker.join().unwrap())
+                .sum::<i64>()
+        });
+        assert!(written > 0);
+        for index in [0, LENGTH - 1] {
+            assert_eq!(
+                unsafe { reml_buffer_get_i64_checked_v1(owner.0, index as i64) },
+                written
+            );
+        }
+    }
+
+    /// 別のスレッドで借用が終わった直後に、元のハンドルがロックなしの経路で続きを書く。
+    #[test]
+    fn unlocked_access_sees_writes_of_a_loan_that_ended_on_another_thread() {
+        unsafe {
+            let owner = ints(2);
+            let writer = loan(&owner, true);
+            let (send, receive) = std::sync::mpsc::channel::<OwnedValue>();
+            std::thread::scope(|scope| {
+                scope.spawn(move || {
+                    for nested in receive {
+                        for index in 0..2 {
+                            let next = reml_buffer_get_i64_checked_v1(nested.0, index) + 1;
+                            reml_buffer_set_i64_checked_v1(nested.0, index, next);
+                        }
+                    }
+                });
+                for round in 0..10_000 {
+                    send.send(loan(&writer, true)).unwrap();
+                    // 通知を使わず、借用の数だけで終わりを知る。
+                    while !exclusive(&writer) {
+                        std::hint::spin_loop();
+                    }
+                    for index in 0..2 {
+                        assert_eq!(
+                            reml_buffer_get_i64_checked_v1(writer.0, index),
+                            round * 2 + 1
+                        );
+                        reml_buffer_set_i64_checked_v1(writer.0, index, round * 2 + 2);
+                    }
+                }
+                drop(send);
+            });
         }
     }
 }

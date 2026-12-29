@@ -1,7 +1,8 @@
 //! Takes limited inputs for MIR publication and handles profiles, metadata, linking, resealing, and file output.
 use super::{
-    artifact_output::write_json_file, frontend_inference::package_module_path,
-    frontend_phases::CompilationSource, dictionary_linking, mir_linking, test_harness,
+    artifact_output::write_json_file, dictionary_linking, embedded_pruning,
+    frontend_inference::package_module_path, frontend_phases::CompilationSource, mir_linking,
+    test_harness,
 };
 use reml_contracts::dsl_export::DslExportDescriptor;
 use reml_frontend::{
@@ -153,6 +154,7 @@ fn link_and_write(
     )?;
     mir_linking::merge_trait_code_artifacts(&mut linked_mir, &trait_code_artifacts)?;
     dictionary_linking::link_dictionaries(&mut linked_mir)?;
+    embedded_pruning::remove_unused_functions(&mut linked_mir)?;
     mir_linking::refresh_mir_allocation_body_digests(&mut linked_mir)?;
     write_json_file(request.output, &linked_mir)?;
     Ok(())

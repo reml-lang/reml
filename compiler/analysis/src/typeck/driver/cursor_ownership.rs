@@ -37,7 +37,7 @@ pub(super) fn check(
     )
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub(super) struct ImportedFunction {
     pub(super) definition: SemanticDefinitionIdentity,
     pub(super) parameter_types: Vec<String>,
@@ -45,7 +45,7 @@ pub(super) struct ImportedFunction {
     pub(super) verified: bool,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub(super) struct ModuleContext {
     types: TypeDeclView,
     host_profile_enabled: bool,
@@ -55,6 +55,51 @@ pub(super) struct ModuleContext {
 /// Keeps the type environment's declaration tables shared and resolves names innermost first.
 #[derive(Debug, Clone)]
 struct TypeDeclView(Vec<crate::typeck::env::Shared<indexmap::IndexMap<String, TypeDeclBinding>>>);
+
+/// Stores only the declarations that differ from the standard types, which every module shares.
+impl serde::Serialize for TypeDeclView {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let standard = standard_type_declarations();
+        let mut own = std::collections::BTreeMap::new();
+        for (name, declaration) in self.0.iter().rev().flatten() {
+            own.insert(name, declaration);
+        }
+        for (name, declaration) in &standard {
+            if own
+                .get(name)
+                .is_some_and(|own| format!("{own:?}") == format!("{declaration:?}"))
+            {
+                own.remove(name);
+            }
+        }
+        own.serialize(serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for TypeDeclView {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let own = indexmap::IndexMap::<String, TypeDeclBinding>::deserialize(deserializer)?;
+        let mut tables = vec![own.into()];
+        tables.extend(super::stdlib_surface::types::prelude_type_env().type_decl_tables());
+        Ok(Self(tables))
+    }
+}
+
+fn standard_type_declarations() -> indexmap::IndexMap<String, TypeDeclBinding> {
+    let mut declarations = indexmap::IndexMap::new();
+    for table in super::stdlib_surface::types::prelude_type_env()
+        .type_decl_tables()
+        .iter()
+        .rev()
+    {
+        declarations.extend(
+            table
+                .iter()
+                .map(|(name, declaration)| (name.clone(), declaration.clone())),
+        );
+    }
+    declarations
+}
 
 impl TypeDeclView {
     fn get(&self, name: &str) -> Option<&TypeDeclBinding> {
