@@ -19,7 +19,7 @@ use reml_api_ids::StdApiId;
 use reml_llvm_backend::integration::{NativeAotExtern, NativeAotModule};
 use reml_mir::c_scalar::{
     borrowed_pointee, foreign_pointer_argument, CFunctionPointer, COwnedPointer, CParameterType,
-    CReturnType, CScalarType,
+    CReturnType, CScalarSignature, CScalarType,
 };
 use reml_mir::collection_key::split_fields;
 use reml_mir::native_io::NativeIoMethod;
@@ -214,7 +214,7 @@ struct TypeTable {
     options: Vec<ScalarType>,
     results: Vec<[ScalarType; 2]>,
     callables: Vec<CallableType>,
-    c_function_pointers: Vec<CFunctionPointer>,
+    c_function_pointers: Vec<CScalarSignature>,
 }
 
 impl TypeTable {
@@ -355,10 +355,15 @@ impl TypeTable {
             }
         }
         if let Some(signature) = CFunctionPointer::from_type_token(token) {
-            return Ok(self.c_function_pointer(signature));
+            if level != 0 {
+                return Err(
+                    "集約値に入れた C の関数ポインタには LLVM AOT を指定してください".into(),
+                );
+            }
+            return self.c_function_pointer(&signature);
         }
         if let Some(signature) = CFunctionPointer::from_callback_type_token(token) {
-            return Ok(self.callback_handle(signature));
+            return self.callback_handle(&signature);
         }
         if let Some(argument) = foreign_pointer_argument(token) {
             return CScalarType::from_type_token(argument)
@@ -504,12 +509,21 @@ impl TypeTable {
         Ok(ScalarType::Tuple(intern_layout(&mut self.tuples, fields)))
     }
 
-    fn c_function_pointer(&mut self, signature: CFunctionPointer) -> ScalarType {
-        ScalarType::CFunctionPointer(intern_layout(&mut self.c_function_pointers, signature))
+    fn c_function_pointer(&mut self, signature: &CFunctionPointer) -> Result<ScalarType, String> {
+        self.scalar_signature(signature)
+            .map(ScalarType::CFunctionPointer)
     }
 
-    fn callback_handle(&mut self, signature: CFunctionPointer) -> ScalarType {
-        ScalarType::CallbackHandle(intern_layout(&mut self.c_function_pointers, signature))
+    fn scalar_signature(&mut self, signature: &CFunctionPointer) -> Result<usize, String> {
+        let signature = signature.scalar_signature().ok_or_else(|| {
+            "C ポインタを受け渡す FnPtr には LLVM AOT を指定してください".to_owned()
+        })?;
+        Ok(intern_layout(&mut self.c_function_pointers, signature))
+    }
+
+    fn callback_handle(&mut self, signature: &CFunctionPointer) -> Result<ScalarType, String> {
+        self.scalar_signature(signature)
+            .map(ScalarType::CallbackHandle)
     }
 
     fn record(
@@ -909,7 +923,7 @@ impl Function {
 struct Program {
     functions: Vec<Function>,
     externs: Vec<NativeAotExtern>,
-    c_function_pointers: Vec<CFunctionPointer>,
+    c_function_pointers: Vec<CScalarSignature>,
     main: usize,
     strings: Vec<String>,
     globals: Vec<ScalarType>,
@@ -1992,6 +2006,12 @@ impl<'a> Lowerer<'a> {
                 self.retain(value);
                 value
             }
+            MirWireExprKind::FunctionAddress { .. } => {
+                return Err(self.error(
+                    id,
+                    "Reml の関数を C の関数ポインタにするには LLVM AOT を指定してください",
+                ));
+            }
             MirWireExprKind::ExternAddress { binding } => {
                 let index = *self.module.extern_indices.get(binding).ok_or_else(|| {
                     self.error(id, "extern の関数ポインタの取得元を解決できません")
@@ -2825,9 +2845,14 @@ impl<'a> Lowerer<'a> {
                     self.error(id, "C オブジェクトポインタには LLVM AOT を指定してください")
                 );
             }
+            CReturnType::NullableFunctionPointer(_) => {
+                return Err(
+                    self.error(id, "`Option<FnPtr>` には LLVM AOT を指定してください")
+                );
+            }
             CReturnType::Scalar(ty) => ScalarType::c_scalar(*ty),
             CReturnType::FunctionPointer(signature) => {
-                self.module.types.c_function_pointer(signature.clone())
+                self.module.types.c_function_pointer(signature)?
             }
             CReturnType::OwnedForeign(owner) => {
                 ScalarType::ForeignPointer(owner.pointee.scalar().ok_or_else(|| {
@@ -2867,11 +2892,16 @@ impl<'a> Lowerer<'a> {
                         self.error(id, "C オブジェクトポインタには LLVM AOT を指定してください")
                     );
                 }
+                CParameterType::NullableFunctionPointer(_) => {
+                    return Err(
+                        self.error(id, "`Option<FnPtr>` には LLVM AOT を指定してください")
+                    );
+                }
                 CParameterType::FunctionPointer(signature) => {
-                    self.module.types.c_function_pointer(signature.clone())
+                    self.module.types.c_function_pointer(signature)?
                 }
                 CParameterType::BorrowedCallback(signature) => {
-                    self.module.types.callback_handle(signature.clone())
+                    self.module.types.callback_handle(signature)?
                 }
                 CParameterType::RetainedCallback => unreachable!("事前に診断した C コールバック"),
                 CParameterType::Borrowed(pointee) => ScalarType::RawPointer(*pointee),
@@ -3030,7 +3060,7 @@ impl<'a> Lowerer<'a> {
                     arguments[index],
                     descriptor,
                 ));
-                self.module.types.c_function_pointer(signature.clone())
+                self.module.types.c_function_pointer(signature)?
             } else {
                 let pointee = pointee.expect("管理対象のデータポインタ型");
                 self.push(Operation::ForeignCallAdd(

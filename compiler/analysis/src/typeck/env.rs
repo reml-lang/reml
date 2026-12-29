@@ -94,6 +94,7 @@ pub(super) struct EditorLocalReferences {
     pub argument_labels: RefCell<HashSet<EditorArgumentLabelReference>>,
     pub call_label_candidates: RefCell<HashMap<Span, Vec<String>>>,
     pub c_struct_field_candidates: RefCell<HashMap<Span, Vec<String>>>,
+    pub function_pointers: RefCell<HashMap<Span, String>>,
 }
 
 /// Default output directory for dual-write.
@@ -2268,6 +2269,24 @@ impl TypeEnv {
         references: &Rc<EditorLocalReferences>,
     ) {
         self.editor_local_references = Some(Rc::clone(references));
+    }
+
+    /// C の関数ポインタに変えた関数の名前の位置と、変えた後の型を記録する。
+    pub(super) fn record_function_pointer(&self, span: Span, parameters: &[Type], result: &Type) {
+        if let Some(references) = &self.editor_local_references {
+            let mut types = String::new();
+            for parameter in parameters {
+                types.push_str(&format!("{}, ", parameter.source_display()));
+            }
+            // 引数が1つのタプル型だけは、最後のカンマが要る。
+            let types = types.strip_suffix(if parameters.len() == 1 { " " } else { ", " });
+            let ty = format!(
+                "FnPtr<({}), {}>",
+                types.unwrap_or_default(),
+                result.source_display()
+            );
+            references.function_pointers.borrow_mut().insert(span, ty);
+        }
     }
 
     pub(super) fn has_editor_local_references(&self) -> bool {

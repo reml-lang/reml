@@ -9,6 +9,7 @@ pub(super) mod control;
 pub(super) mod effect;
 pub(super) mod field;
 pub(super) mod format;
+pub(super) mod function_address;
 pub(super) mod identifier;
 pub(super) mod literal;
 pub(super) mod llvm_ir;

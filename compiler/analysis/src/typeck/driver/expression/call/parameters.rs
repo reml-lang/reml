@@ -105,6 +105,7 @@ pub(super) fn bind(
             );
         } else {
             coerce_numeric_literal(arg_result, &expected);
+            super::super::function_address::coerce(arg_result, &expected, state);
         }
         if !is_extern && matches!(expected, Type::Builtin(crate::typeck::BuiltinType::Str)) {
             read_borrowed_string(arg_result, state.solver);
@@ -231,6 +232,7 @@ pub(super) fn bind(
             _ => infer_expr_boxed(arg_expr, state),
         };
         coerce_array_literal_to_expected_list(arg_result, &expected);
+        super::super::function_address::coerce(arg_result, &expected, state);
         state.stats.constraints += 1;
         state.metrics.record_constraint("call.param");
         state
@@ -383,6 +385,8 @@ fn shared_receiver_borrow_target<'a>(
         Type::Ref { .. } => return None,
         // A generic receiver is dispatched through its dictionary, whose method takes the value.
         Type::Var(_) => return Some(target),
+        // 関数の値は変更できず、借用しても表現が変わらない。
+        Type::Arrow { .. } => return Some(target),
         _ => {}
     }
     is_shareable(&actual, state).then_some(target)

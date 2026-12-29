@@ -325,7 +325,7 @@ pub(super) fn emit(program: &Program) -> String {
                             .map(|(argument, ty)| {
                                 let abi = match ty {
                                     CParameterType::Scalar(ty) => extern_type(*ty),
-                                    CParameterType::Address(_) | CParameterType::FunctionPointer(_) | CParameterType::BorrowedCallback(_) | CParameterType::RetainedCallback
+                                    CParameterType::Address(_) | CParameterType::FunctionPointer(_) | CParameterType::NullableFunctionPointer(_) | CParameterType::BorrowedCallback(_) | CParameterType::RetainedCallback
                                     | CParameterType::Borrowed(_) | CParameterType::BorrowedRegion { .. } | CParameterType::BorrowedString | CParameterType::BorrowedStruct(_) | CParameterType::BorrowedStructValue(_) | CParameterType::BorrowedForeign(_)
                                     | CParameterType::BorrowedOpaque { .. } | CParameterType::Transferred(_) => "l",
                                 };
@@ -336,7 +336,7 @@ pub(super) fn emit(program: &Program) -> String {
                         let result = match &signature.result {
                             CReturnType::Void => None,
                             CReturnType::Scalar(ty) => Some(extern_type(*ty)),
-                            CReturnType::Address(_) | CReturnType::FunctionPointer(_) | CReturnType::OwnedForeign(_) => Some("l"),
+                            CReturnType::Address(_) | CReturnType::FunctionPointer(_) | CReturnType::NullableFunctionPointer(_) | CReturnType::OwnedForeign(_) => Some("l"),
                         };
                         let extension = match &signature.result {
                             CReturnType::Scalar(ty) => extern_return_extension(*ty),

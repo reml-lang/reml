@@ -13,6 +13,7 @@ use super::standard_api::{
 use super::symbol_lookup::extract_identifier_at_position;
 use crate::lsp::protocol::JsonRpcResponse;
 use crate::lsp::session::{DocumentStore, HoverParams};
+use crate::token::TokenKind;
 use crate::typeck::TypecheckReport;
 use serde_json::{json, Value};
 
@@ -32,12 +33,32 @@ pub(super) fn build_hover_response(
     let Some(document) = documents.get(&params.text_document.uri) else {
         return JsonRpcResponse::success(id, Value::Null);
     };
-    if let Some(hover) = source_hover(
+    let hover = source_hover(
         &document.text,
         params.position.line,
         params.position.character,
         Some((project, documents, &params.text_document.uri)),
-    ) {
+    );
+    let pointer = function_pointer_hover(
+        &document.text,
+        params.position.line,
+        params.position.character,
+        project,
+        documents,
+        &params.text_document.uri,
+    );
+    if let Some(mut pointer) = pointer {
+        // 導入した関数では、導入元の説明も続ける。
+        if let Some(origin) = hover
+            .as_ref()
+            .and_then(|hover| hover["contents"]["value"].as_str())
+        {
+            let text = pointer["contents"]["value"].as_str().unwrap_or_default();
+            pointer["contents"]["value"] = format!("{text}\n\n{origin}").into();
+        }
+        return JsonRpcResponse::success(id, pointer);
+    }
+    if let Some(hover) = hover {
         return JsonRpcResponse::success(id, hover);
     }
     if let Some(module) = document.parse().value {
@@ -58,6 +79,49 @@ pub(super) fn build_hover_response(
         params.position.character,
     );
     JsonRpcResponse::success(id, hover.unwrap_or(Value::Null))
+}
+
+/// 関数の名前が C の関数ポインタに変わる位置で、変換後の型と、パニックの扱いを示す。
+fn function_pointer_hover(
+    source: &str,
+    line: u32,
+    character: u32,
+    project: &ProjectContext,
+    documents: &DocumentStore,
+    uri: &str,
+) -> Option<Value> {
+    let offset = lsp_position_to_byte_offset(source, line, character)?;
+    let parsed = documents.get(uri)?.parse();
+    if !parsed.syntax_accepted() {
+        return None;
+    }
+    let tokens = reference_tokens(&parsed);
+    let token = identifier_at(&tokens, offset)?;
+    // 呼び出しと宣言では、名前の直後に括弧が続く。変換することはないので、型検査を省く。
+    let next = tokens.partition_point(|next| next.span.start < token.span.end);
+    if tokens
+        .get(next)
+        .is_some_and(|next| next.kind == TokenKind::LParen)
+    {
+        return None;
+    }
+    let name = token.lexeme.as_deref()?;
+    let symbols = project.inspect_local_symbols(documents, uri, &parsed, source, name)?;
+    // `モジュール名.関数名` では、式の末尾が関数の名前になる。
+    let ty = symbols
+        .function_pointers
+        .iter()
+        .find(|(span, _)| span.start <= token.span.start && span.end == token.span.end)
+        .map(|(_, ty)| ty)?;
+    Some(json!({
+        "contents": {
+            "kind": "markdown",
+            "value": format!(
+                "`{name}` を C の関数ポインタに変換　`{ty}`\n\nC から呼ばれた関数がパニックすると、C に戻らずプロセスを終了します"
+            )
+        },
+        "range": import_lsp_range(source, token.span)?
+    }))
 }
 
 #[cfg(test)]

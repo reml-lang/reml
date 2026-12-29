@@ -749,6 +749,12 @@ fn records_named_by_an_alias_are_released_on_aot() {
     assert_resident_memory_is_bounded("record_alias_ownership");
 }
 
+#[cfg(target_os = "macos")]
+#[test]
+fn functions_lent_to_shared_receivers_are_released_on_aot() {
+    assert_resident_memory_is_bounded("function_receiver_ownership");
+}
+
 /// 値が残ると、繰り返しの回数に比例して常駐メモリが増える。
 #[cfg(target_os = "macos")]
 fn assert_resident_memory_is_bounded(name: &str) {

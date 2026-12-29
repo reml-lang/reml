@@ -1,0 +1,9 @@
+[package]
+name = "extern-function-addresses"
+version = "0.1.0"
+
+[build]
+entry = "src/main.reml"
+
+[ffi]
+objects = ["probe.o"]

@@ -1,0 +1,30 @@
+// 関数ポインタを構造体の欄と `Option` に入れ、取り出して呼ぶ。
+use std.interop.c.function.FnPtr
+use std.interop.c.pointer as C
+
+extern "C" {
+  fn malloc(size: u64) -> CMutPtr<Hooks>;
+  fn free(memory: CMutPtr<Hooks>);
+}
+
+struct Hooks { call: FnPtr<(i64,), i64>, finish: Option<FnPtr<(i64,), i64>>, data: i64 }
+
+fn twice(value: i64) -> i64 = value * 2
+fn increment(value: i64) -> i64 = value + 1
+
+fn run(hooks: Hooks) -> i64 {
+  let result = unsafe (hooks.call)(hooks.data)
+  match hooks.finish with
+  | Some(finish) -> unsafe finish(result)
+  | .None -> result
+}
+
+fn main() -> int = unsafe {
+  let memory = malloc(24)
+  C.store_unchecked(memory, Hooks { call: twice, finish: Some(increment), data: 21 })
+  let first = run(C.load_unchecked(memory))
+  memory.finish = None
+  let second = run(C.load_unchecked(memory))
+  free(memory)
+  if first == 43 && second == 42 { 0 } else { 1 }
+}

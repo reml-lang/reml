@@ -340,6 +340,7 @@ fn convert_expr_kind(kind: MirExprKindJson) -> MirExprKind {
             summary: value_summary(ident),
         },
         MirExprKindJson::ExternAddress { .. } => MirExprKind::Unknown,
+        MirExprKindJson::FunctionAddress { function } => MirExprKind::FunctionAddress { function },
         MirExprKindJson::Literal { value } => convert_wire_literal(value),
         MirExprKindJson::Unknown => MirExprKind::Unknown,
     }
@@ -901,6 +902,8 @@ fn convert_expr(
     external: Option<&SharedExternBinding>,
     c_structs: &[super::CStructDeclaration],
 ) -> MirExpr {
+    use reml_mir::c_scalar::{CObjectPointer, CParameterType};
+
     let id = expr.id;
     let kind = match (expr.kind, external) {
         (
@@ -910,9 +913,11 @@ fn convert_expr(
             aggregate: super::aggregate_ffi::AggregateCall::describe(binding, c_structs).map(Box::new),
             signature: Box::new(convert_ffi_signature(binding)),
             owned: super::owned_extern_return(binding),
-            address_result: binding.return_type.as_deref().and_then(
-                reml_mir::c_scalar::CObjectPointer::from_type_token,
-            ),
+            address_result: binding.return_type.as_deref().and_then(|token| {
+                use reml_mir::c_scalar::{c_address_nullability, CObjectPointer};
+                CObjectPointer::from_type_token(token)
+                    .or_else(|| c_address_nullability(token).map(CObjectPointer::opaque))
+            }),
             checked_function_pointer_result: binding.return_type.as_deref().is_some_and(|token| {
                 reml_mir::c_scalar::CFunctionPointer::from_type_token(token).is_some()
             }),
@@ -922,8 +927,14 @@ fn convert_expr(
                 .enumerate()
                 .filter_map(
                     |(index, _)| match super::extern_parameter(binding, index, c_structs)? {
-                        reml_mir::c_scalar::CParameterType::Scalar(_)
-                        | reml_mir::c_scalar::CParameterType::FunctionPointer(_) => None,
+                        CParameterType::Scalar(_) => None,
+                        // 関数の番地も、C ポインタと同じ番地として渡す。
+                        CParameterType::FunctionPointer(_) => {
+                            Some((index, CParameterType::Address(CObjectPointer::opaque(false))))
+                        }
+                        CParameterType::NullableFunctionPointer(_) => {
+                            Some((index, CParameterType::Address(CObjectPointer::opaque(true))))
+                        }
                         pointer => Some((index, pointer)),
                     },
                 )

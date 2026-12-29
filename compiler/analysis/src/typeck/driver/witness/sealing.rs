@@ -92,6 +92,7 @@ fn seal_match_coverage_in_expr(
             }
         }
         typed::TypedExprKind::AsCast { expr, .. }
+        | typed::TypedExprKind::FunctionAddress { function: expr }
         | typed::TypedExprKind::Propagate { expr }
         | typed::TypedExprKind::Await { expr }
         | typed::TypedExprKind::Yield { expr }

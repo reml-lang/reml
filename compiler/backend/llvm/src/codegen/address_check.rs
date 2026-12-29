@@ -31,7 +31,12 @@ fn plain(mut instr: &LlvmInstr) -> &LlvmInstr {
 
 /// 箱を受け取るランタイム関数か、同じモジュールで定義した関数か。C の関数は番地を受け取る。
 fn takes_boxes(callee: &str, defined: &HashSet<String>) -> bool {
-    runtime_takes_boxes(callee) || defined.contains(callee)
+    runtime_takes_boxes(callee) || defined.contains(callee) && !borrows_for_c(callee)
+}
+
+/// 文字列や領域を借りてから C の関数を呼ぶ補助関数か。引数の番地は C の関数と同じ形で受け取る。
+fn borrows_for_c(callee: &str) -> bool {
+    callee.starts_with("@__reml_c_borrow_")
 }
 
 fn runtime_takes_boxes(callee: &str) -> bool {
@@ -216,6 +221,14 @@ mod tests {
         // C の関数には番地を渡す。
         let external = function(vec![call("@free", "ptr", "%address")], "ptr", "%boxed");
         assert_eq!(find_mismatch(&external, &defined), None);
+        // 文字列などを借りる補助関数も、番地は C の関数と同じ形で受け取る。
+        let borrowing = HashSet::from(["@__reml_c_borrow_0".into()]);
+        let borrowed = function(
+            vec![call("@__reml_c_borrow_0", "ptr", "%address")],
+            "ptr",
+            "%boxed",
+        );
+        assert_eq!(find_mismatch(&borrowed, &borrowing), None);
     }
 
     #[test]

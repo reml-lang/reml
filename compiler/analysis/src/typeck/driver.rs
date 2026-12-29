@@ -4342,6 +4342,11 @@ struct FunctionStats {
     type_application_observations: Vec<(Type, Span)>,
     /// 型が決まる前に算術演算子を使った被演算子の型。束縛を多相にするときに除く。
     undecided_operands: Vec<Type>,
+    /// 型が決まる前に参照したメンバーの位置と、値の型が型引数のときの名前。
+    /// 推論が終わってからメンバーの有無を確かめる。
+    undecided_members: HashMap<Span, Option<String>>,
+    /// 実行側が解決する `Parser` のメソッドの型。結果の型は推論では決まらない。
+    parser_members: Vec<Type>,
     /// Number of inferred expressions.
     typed_exprs: usize,
     /// Number of generated constraints.
@@ -9126,6 +9131,11 @@ fn rewrite_expr_for_dict_dispatch(
             expr: Box::new(rewrite_expr_for_dict_dispatch(expr, dict_params)),
             target: target.clone(),
         },
+        typed::TypedExprKind::FunctionAddress { function } => {
+            typed::TypedExprKind::FunctionAddress {
+                function: Box::new(rewrite_expr_for_dict_dispatch(function, dict_params)),
+            }
+        }
         typed::TypedExprKind::Identifier { ident } => typed::TypedExprKind::Identifier {
             ident: ident.clone(),
         },
@@ -10056,6 +10066,11 @@ fn rewrite_expr_add_dict_args(
             expr: Box::new(rewrite_expr_add_dict_args(expr, dict_function_map)),
             target: target.clone(),
         },
+        typed::TypedExprKind::FunctionAddress { function } => {
+            typed::TypedExprKind::FunctionAddress {
+                function: Box::new(rewrite_expr_add_dict_args(function, dict_function_map)),
+            }
+        }
         typed::TypedExprKind::Identifier { ident } => typed::TypedExprKind::Identifier {
             ident: ident.clone(),
         },
@@ -12986,7 +13001,7 @@ fn extern_type_token(annotation: &TypeAnnot, env: &TypeEnv) -> String {
                 ty,
                 Type::Builtin(BuiltinType::CSize | BuiltinType::CPtrDiff | BuiltinType::CInteger(_))
             )
-            || CFunctionPointer::from_type_token(&resolved).is_some()
+            || CFunctionPointer::from_address_type_token(&resolved).is_some()
             || CObjectPointer::from_type_token(&resolved).is_some()
             || CFunctionPointer::from_callback_type_token(&resolved).is_some()
             || c_structs::shared_reference_target(&ty, env).is_some()
@@ -15012,7 +15027,9 @@ fn is_value_member(expr: &Expr, env: &TypeEnv) -> bool {
     match &target.kind {
         ExprKind::Identifier(ident) => {
             let name = &ident.name;
-            let shadows_prelude_alias = env.imported_namespace_target(name).is_some()
+            // `Buffer` や `Slot` のように、型と同じ名前の標準関数があっても、`.` の前では型名として読む。
+            let shadows_prelude_alias = (env.imported_namespace_target(name).is_some()
+                || env.lookup_type_decl(name).is_some())
                 && env.lookup_surface_metadata(name).is_some_and(|metadata| {
                     matches!(
                         metadata.role,
@@ -20785,13 +20802,18 @@ fn type_from_annotation_kind_with_generics(
                     .or_else(|| CFunctionPointer::from_callback_type_token(&label))
                     .is_none()
                 {
+                    let message = if constructor == C_FUNCTION_POINTER {
+                        "引数のタプルと戻り値の型が必要です。使えるのは、固定幅の C スカラー、`CPtr` と `CMutPtr`、それらを `Option` で包んだ型です。戻り値には Unit も使えます"
+                    } else {
+                        "固定幅 C スカラーの引数タプルと、スカラーまたは Unit の戻り値型が必要です"
+                    };
                     resolver
                         .violations
                         .push(TypecheckViolation::ffi_call_boundary(
                         span,
                         callee.name.as_str(),
                         "ffi.contract.function_pointer_signature",
-                        "固定幅 C スカラーの引数タプルと、スカラーまたは Unit の戻り値型が必要です",
+                        message,
                     ));
                 }
                 return Some(ty);
@@ -21374,6 +21396,7 @@ fn coerce_expected_literal(
     state: &mut InferState<'_, '_>,
 ) {
     coerce_numeric_literal(arg, expected);
+    expression::function_address::coerce(arg, expected, state);
     decode_limits::validate_expected(arg, expected, state.env, state.violations);
 }
 
@@ -21938,6 +21961,9 @@ enum TypedExprKindDraft {
     ExternAddress {
         binding: String,
     },
+    FunctionAddress {
+        function: Box<TypedExprDraft>,
+    },
     FieldAccess {
         target: Box<TypedExprDraft>,
         field: Ident,
@@ -22187,6 +22213,7 @@ fn attach_handler_identity(expr: &mut TypedExprDraft, handler: &HandlerDecl) {
         | TypedExprKindDraft::TupleAccess { target, .. }
         | TypedExprKindDraft::AsCast { expr: target, .. }
         | TypedExprKindDraft::Propagate { expr: target }
+        | TypedExprKindDraft::FunctionAddress { function: target }
         | TypedExprKindDraft::Resume { value: target }
         | TypedExprKindDraft::EffectBlock { body: target, .. }
         | TypedExprKindDraft::Async { body: target, .. }
@@ -23614,6 +23641,11 @@ fn finalize_expr(expr: TypedExprDraft, finals: &FinalTypes<'_>) -> typed::TypedE
         TypedExprKindDraft::EmbeddedComptime(value) => value.kind.clone(),
         TypedExprKindDraft::ExternAddress { binding } => {
             typed::TypedExprKind::ExternAddress { binding }
+        }
+        TypedExprKindDraft::FunctionAddress { function } => {
+            typed::TypedExprKind::FunctionAddress {
+                function: Box::new(finalize_expr(*function, finals)),
+            }
         }
         TypedExprKindDraft::FieldAccess { target, field } => typed::TypedExprKind::FieldAccess {
             target: Box::new(finalize_expr(*target, finals)),
@@ -28248,6 +28280,8 @@ struct FunctionEffectFacts {
     allocation_sources: Vec<AllocationFact>,
     allocation_unknowns: Vec<AllocationFact>,
     expect_calls: Vec<(Span, String)>,
+    /// C の関数ポインタに変換した関数と、変換した位置。
+    c_functions: Vec<(String, Span)>,
 }
 
 impl FunctionEffectFacts {
@@ -28283,6 +28317,7 @@ impl FunctionEffectFacts {
         self.allocation_sources.extend(other.allocation_sources);
         self.allocation_unknowns.extend(other.allocation_unknowns);
         self.expect_calls.extend(other.expect_calls);
+        self.c_functions.extend(other.c_functions);
     }
 
     fn effect_sites<'a>(
@@ -29103,6 +29138,37 @@ fn apply_function_effect_contracts(
             )
         },
     ));
+    let declared_effects = typed_module
+        .effect_declarations
+        .iter()
+        .filter(|effect| effect.provenance != "stdlib")
+        .flat_map(|effect| std::iter::once(&effect.name).chain(&effect.tag))
+        .map(|name| normalize_effect_tag_name(name))
+        .collect::<HashSet<_>>();
+    for (name, span) in facts.iter().flat_map(|facts| &facts.c_functions) {
+        let effect = match indices.get(name) {
+            Some(index) => rows[*index]
+                .iter()
+                .find(|effect| handler_required(effect, &declared_effects))
+                .cloned(),
+            None => env.lookup(name).and_then(|binding| {
+                let mut effects = binding.scheme.call_effects();
+                effects
+                    .find(|effect| handler_required(effect, &declared_effects))
+                    .map(ToString::to_string)
+            }),
+        };
+        if let Some(effect) = effect {
+            violations.push(TypecheckViolation::ffi_call_boundary(
+                *span,
+                expression::function_address::source_name(name),
+                "ffi.contract.function_pointer_effect",
+                &format!(
+                    "効果 `{effect}` を起こす関数は C の関数ポインタにできません。C から呼ばれるときには、効果を受け取るハンドラがないためです。その関数の `handle` の中に `perform` を直接書いて処理してください"
+                ),
+            ));
+        }
+    }
     for (index, function) in typed_module.functions.iter_mut().enumerate() {
         let future = &future_summaries[index];
         let unproved_effects = has_unknown_callee[index]
@@ -29503,6 +29569,13 @@ fn collect_function_effect_facts_for_body(
         {
             facts.parallel_state_unproved = true;
         }
+        // C がいつ呼ぶかは型に残らないので、変換した時点で呼んだものとして数える。
+        typed::TypedExprKind::FunctionAddress { function } => {
+            if let Some(name) = typed_call_name(function, None) {
+                facts.c_functions.push((name.clone(), expr.span));
+                collect_named_call_effects(Some(name), expr.span, owner, local_names, env, facts);
+            }
+        }
         typed::TypedExprKind::Match { arms, .. } => {
             for arm in arms {
                 collect_active_pattern_effect_calls(&arm.pattern, facts);
@@ -29867,6 +29940,38 @@ fn collect_function_effect_facts_for_body(
                         args, qualified, ..
                     } = &expr.kind
                     {
+                        // 登録したコールバックは、ハンドルを渡した C の関数から呼ばれる。
+                        if expr.std_api_id.or(callee.std_api_id)
+                            == Some(expression::call::CALLBACK_BIND)
+                        {
+                            if let Some(argument) = args.first() {
+                                let callback = resolve_immutable_local(
+                                    argument,
+                                    local_value_sources,
+                                    &expressions,
+                                );
+                                if !schedule_effect_lambda(
+                                    callback,
+                                    expr.span,
+                                    &mut invoked_lambdas,
+                                    &mut pending,
+                                    &mut facts,
+                                ) {
+                                    if let Some(symbol) = returned_callables.result_of(callback) {
+                                        facts.record_call(symbol.to_owned(), expr.span);
+                                    } else {
+                                        collect_provider_callback_effects(
+                                            callback,
+                                            expr.span,
+                                            local_names,
+                                            local_references,
+                                            env,
+                                            &mut facts,
+                                        );
+                                    }
+                                }
+                            }
+                        }
                         // 本体を検査できない標準APIでは、関数型の仮引数が呼ばれ得る。
                         if let Some(Type::Arrow { parameters, .. }) =
                             typed_call_name(callee, qualified.as_ref())
@@ -29944,6 +30049,20 @@ fn collect_function_effect_facts_for_body(
         }
     }
     facts
+}
+
+/// 利用者が宣言し、ハンドラがなければ続けられない効果か。
+fn handler_required(effect: &str, declared: &HashSet<String>) -> bool {
+    /// 処理系と標準ライブラリが使い、ハンドラを必要としない効果。
+    const HANDLED_BY_RUNTIME: &[&str] = &[
+        "config", "db", "gui", "mut", "native", "net", "observe", "platform", "random", "read",
+        "test", "write", future_effects::SCHEDULER,
+    ];
+    declared.contains(&normalize_effect_tag_name(effect))
+        || CapabilityDescriptor::resolve(effect).is_user_defined()
+            && !HANDLED_BY_RUNTIME
+                .iter()
+                .any(|known| effect == *known || effect.starts_with(&format!("{known}.")))
 }
 
 /// Adds the effect and allocation contracts of a named callable when it is invoked.
@@ -30436,6 +30555,7 @@ fn push_typed_expr_children<'a>(
             }
         }
         typed::TypedExprKind::AsCast { expr, .. }
+        | typed::TypedExprKind::FunctionAddress { function: expr }
         | typed::TypedExprKind::Rec { target: expr, .. }
         | typed::TypedExprKind::EffectBlock { body: expr, .. }
         | typed::TypedExprKind::Unsafe { body: expr }
@@ -30670,7 +30790,8 @@ fn walk_typed_expr_for_must_await(
                 }
             }
         }
-        typed::TypedExprKind::AsCast { expr, .. } => {
+        typed::TypedExprKind::AsCast { expr, .. }
+        | typed::TypedExprKind::FunctionAddress { function: expr } => {
             walk_typed_expr_for_must_await(expr, must_await_functions, violations);
         }
         typed::TypedExprKind::For { iterator, body, .. } => {

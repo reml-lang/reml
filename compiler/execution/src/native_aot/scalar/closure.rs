@@ -106,6 +106,12 @@ impl Lowerer<'_> {
                 )
             })?;
             let ty = self.parse_type(id, &capture.ty)?;
+            if matches!(ty, ScalarType::CFunctionPointer(_)) {
+                return Err(self.error(
+                    id,
+                    "クロージャに捕まえた C の関数ポインタには LLVM AOT を指定してください",
+                ));
+            }
             if matches!(ty, ScalarType::RawPointer(_)) {
                 return Err(self.error(id, "raw ポインタのクロージャ捕捉は未対応です"));
             }

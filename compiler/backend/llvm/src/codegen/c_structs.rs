@@ -1,6 +1,8 @@
 //! ボックス化した構造体の値を、対象 C ABI の借用領域へ書き出す。
 
-use reml_mir::c_scalar::{CIntegerType, CObjectPointer, CScalarType};
+use reml_mir::c_scalar::{
+    c_address_nullability, CFunctionPointer, CIntegerType, CObjectPointer, CScalarType,
+};
 use reml_contracts::target_layout::c_struct::{CStructFieldType, CValueLayout};
 
 use super::*;
@@ -111,7 +113,7 @@ pub(super) fn read_field(
         .iter()
         .position(|candidate| candidate.name == field)?;
     let ty = fields[index].ty.clone();
-    if matches!(ty, CStructFieldType::Pointer { .. }) {
+    if ty.address_nullability().is_some() {
         // フィールドアクセスでは、スナップショットに含まれるアドレスの値を共有する。
         return None;
     }
@@ -175,7 +177,8 @@ fn write_value(
     ssa: &mut LlvmBuilder,
 ) {
     match ty {
-        CStructFieldType::Pointer { nullable, .. } => {
+        CStructFieldType::Pointer { nullable, .. }
+        | CStructFieldType::FunctionPointer { nullable, .. } => {
             let alignment = ssa.type_mapping.c_struct_field_layout(ty).unwrap().alignment;
             let value = unbox_pointer(EmittedValue {
                 ty: "ptr".into(), operand: boxed.into(), instrs: Vec::new(),
@@ -334,9 +337,9 @@ fn read_owned_value(
     if let CStructFieldType::Struct { name } = ty {
         return struct_from_bytes(name, source, instrs, ssa);
     }
-    if let CStructFieldType::Pointer { nullable, .. } = ty {
+    if let Some(nullable) = ty.address_nullability() {
         let alignment = ssa.type_mapping.c_struct_field_layout(ty).unwrap().alignment;
-        let value = load_native_address(source, alignment, *nullable, ssa);
+        let value = load_native_address(source, alignment, nullable, ssa);
         instrs.extend(value.instrs);
         return EmittedValue { instrs, ..value };
     }
@@ -367,7 +370,8 @@ pub(super) fn read_value(
     ssa: &mut LlvmBuilder,
 ) -> String {
     match ty {
-        CStructFieldType::Pointer { nullable, .. } => {
+        CStructFieldType::Pointer { nullable, .. }
+        | CStructFieldType::FunctionPointer { nullable, .. } => {
             let alignment = ssa.type_mapping.c_struct_field_layout(ty).unwrap().alignment;
             let value = load_native_address(source, alignment, *nullable, ssa);
             let value = box_pointer(value, *nullable, ssa);
@@ -608,9 +612,7 @@ pub(super) fn emit_address_equality(
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &mut LlvmBuilder,
 ) -> Option<(String, Vec<LlvmInstr>)> {
-    let nullable = |id| {
-        CObjectPointer::from_type_token(&expr_map.get(&id)?.ty).map(|pointer| pointer.nullable)
-    };
+    let nullable = |id| c_address_nullability(&expr_map.get(&id)?.ty);
     let nullable = nullable(left).filter(|value| nullable(right) == Some(*value))?;
     let left = emit_pointer(left, nullable, expr_map, ssa);
     let right = emit_pointer(right, nullable, expr_map, ssa);
@@ -877,6 +879,16 @@ fn pointer_pointee(target: &str, ssa: &LlvmBuilder) -> Option<CStructFieldType> 
             nullable: pointer.nullable,
         });
     }
+    if let Some((_, nullable)) = CFunctionPointer::from_address_type_token(target) {
+        let signature = target
+            .strip_prefix("Option<")
+            .and_then(|inner| inner.strip_suffix('>'))
+            .unwrap_or(target);
+        return Some(CStructFieldType::FunctionPointer {
+            signature: signature.into(),
+            nullable,
+        });
+    }
     ssa.type_mapping
         .c_struct(target)
         .map(|_| CStructFieldType::Struct {
@@ -984,7 +996,7 @@ pub(super) fn call_by_value(
     let result = call.result.as_ref().map(|value| {
         let definition = match value {
             AggregateValue::Scalar(scalar) => scalar_llvm_type(*scalar),
-            AggregateValue::Address(_) => "ptr".into(),
+            AggregateValue::Address(_) | AggregateValue::FunctionPointer { .. } => "ptr".into(),
             AggregateValue::Struct(name) => {
                 let layout = ssa
                     .type_mapping
@@ -1029,8 +1041,9 @@ pub(super) fn call_by_value(
                 ]);
                 pointer
             }
-            AggregateValue::Address(address) => {
-                let value = to_native(value, address.nullable, ssa);
+            AggregateValue::Address(CObjectPointer { nullable, .. })
+            | AggregateValue::FunctionPointer { nullable } => {
+                let value = to_native(value, *nullable, ssa);
                 let pointer = ssa.new_tmp("c_value_address_argument");
                 instrs.extend(value.instrs);
                 instrs.extend([
@@ -1072,6 +1085,25 @@ pub(super) fn call_by_value(
             let alignment = ssa.type_mapping.layout_of(&RemlType::Pointer).align;
             let value = load_native_address(address, alignment, pointer.nullable, ssa);
             instrs.extend(value.instrs);
+            EmittedValue { instrs, ..value }
+        }
+        Some((AggregateValue::FunctionPointer { nullable }, address)) => {
+            let alignment = ssa.type_mapping.layout_of(&RemlType::Pointer).align;
+            let value = load_native_address(address, alignment, *nullable, ssa);
+            instrs.extend(value.instrs);
+            if !nullable {
+                let symbol = "@reml_extern_function_pointer_check_v1";
+                ssa.register_decl(format!("declare void {symbol}(ptr)"));
+                instrs.push(LlvmInstr::Call {
+                    result: None,
+                    ret_ty: "void".into(),
+                    callee: symbol.into(),
+                    args: vec![("ptr".into(), value.operand.clone())],
+                });
+                if ssa.record_panic_checkpoint {
+                    ssa.panic_checkpoint = Some(instrs.len());
+                }
+            }
             EmittedValue { instrs, ..value }
         }
         Some((AggregateValue::Scalar(scalar), address)) => {

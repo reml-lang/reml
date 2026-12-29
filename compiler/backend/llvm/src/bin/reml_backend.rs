@@ -854,6 +854,22 @@ fn extract_referenced_symbols(body: &str) -> std::collections::HashSet<&str> {
     refs
 }
 
+/// 宣言と一緒にどの単位にも入る定義を、リンクするときに1つにまとめられる形にする。
+fn mergeable_definition(decl: &str) -> std::borrow::Cow<'_, str> {
+    let linkages = [
+        "available_externally ",
+        "internal ",
+        "private ",
+        "linkonce_odr ",
+    ];
+    match decl.strip_prefix("define ") {
+        Some(rest) if !linkages.iter().any(|linkage| rest.starts_with(linkage)) => {
+            format!("define linkonce_odr {rest}").into()
+        }
+        _ => decl.into(),
+    }
+}
+
 fn emit_cgu_units(
     snapshot: &reml_llvm_backend::BackendDiffSnapshot,
     cgu_dir: &Path,
@@ -891,6 +907,26 @@ fn emit_cgu_units(
             }
         }
     }
+
+    // 別の単位から呼ぶ補助関数や総称関数の実体は、`internal` のままではリンクできない。
+    let shared_functions = snapshot
+        .functions
+        .iter()
+        .flat_map(|function| {
+            let owners = &function_owner;
+            let user = cgu_name_for_function(&function.name);
+            extract_referenced_symbols(&function.llvm_ir)
+                .into_iter()
+                .filter(move |symbol| owners.get(*symbol).is_some_and(|owner| *owner != user))
+        })
+        .collect::<BTreeSet<_>>();
+    // 直和型の構築関数のように、宣言と一緒に渡される定義も大域変数を参照する。
+    let shared_definitions = snapshot
+        .llvm_decls
+        .iter()
+        .filter(|decl| decl.trim_start().starts_with("define "))
+        .flat_map(|decl| extract_referenced_symbols(decl))
+        .collect::<BTreeSet<_>>();
 
     let external_globals: Vec<(String, String)> = snapshot
         .llvm_globals
@@ -949,7 +985,7 @@ fn emit_cgu_units(
             snapshot.data_layout
         ));
         for decl in &snapshot.llvm_decls {
-            buf.push_str(decl);
+            buf.push_str(&mergeable_definition(decl));
             buf.push('\n');
         }
         if !snapshot.llvm_decls.is_empty() {
@@ -957,13 +993,21 @@ fn emit_cgu_units(
         }
         let mut body = String::new();
         for function in functions {
-            body.push_str(&strip_dbg_from_function_ir(&function.llvm_ir));
+            let ir = strip_dbg_from_function_ir(&function.llvm_ir);
+            let shared = extract_referenced_symbols(ir.lines().next().unwrap_or_default())
+                .iter()
+                .any(|symbol| shared_functions.contains(symbol));
+            if shared {
+                body.push_str(&ir.replacen("define internal ", "define ", 1));
+            } else {
+                body.push_str(&ir);
+            }
             body.push('\n');
         }
         let refs = extract_referenced_symbols(&body);
         let mut wrote_global = false;
         for (sym, ext) in &external_globals {
-            if refs.contains(sym.as_str()) {
+            if refs.contains(sym.as_str()) || shared_definitions.contains(sym.as_str()) {
                 buf.push_str(ext);
                 buf.push('\n');
                 wrote_global = true;

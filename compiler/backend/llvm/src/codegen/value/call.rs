@@ -40,7 +40,7 @@ use crate::{ffi_lowering::FfiCallSignature, target_machine::Triple, type_mapping
 use crate::type_mapping::{C_ADDRESS_LLVM_TYPE, INTEGER_SLICE_LLVM_TYPE};
 use reml_api_ids::{ASSERTION_MISMATCH, ASSERTION_MISMATCH_SYMBOL, GENERATOR_FROM_THUNK};
 use reml_mir::c_scalar::{
-    c_variadic_scalar, CForeignPointee, CFunctionPointer, CObjectPointer, COwnedPointer, CParameterType, CScalarType, C_CALLBACK_BIND, C_CALLBACK_FREE,
+    c_variadic_scalar, CDataType, CForeignPointee, CFunctionPointer, CObjectPointer, COwnedPointer, CParameterType, CScalarType, C_CALLBACK_BIND, C_CALLBACK_FREE,
 };
 use reml_mir::MirFactoryLayout;
 use std::collections::HashMap;
@@ -226,27 +226,34 @@ impl CCall<'_> {
             }
             Self::FreeCallback => emit_callback(None, operands, source_args, expr_map, ssa),
             Self::Indirect(signature) => {
-                let target = operands.remove(0);
-                let remap = |ty| match ty {
-                    CScalarType::Integer(i) => crate::integration::parse_reml_type(&i.label()),
-                    CScalarType::Bool => RemlType::Bool,
-                    CScalarType::Float32 => RemlType::F32,
-                    CScalarType::Float64 => RemlType::F64,
-                };
+                let target =
+                    super::super::c_structs::to_native(operands.remove(0), false, ssa);
+                let addresses = signature
+                    .params
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(index, ty)| {
+                        Some((index, CParameterType::Address(ty.address()?.clone())))
+                    })
+                    .collect::<Vec<_>>();
+                let address_result = signature
+                    .result
+                    .as_ref()
+                    .and_then(|ty| ty.address().cloned());
                 let signature = FfiCallSignature {
                     name: "FnPtr".into(),
                     calling_conv: "c".into(),
-                    args: signature.params.into_iter().map(remap).collect(),
-                    ret: signature.result.map(remap),
+                    args: signature.params.iter().map(foreign_type).collect(),
+                    ret: signature.result.as_ref().map(foreign_type),
                     variadic: false,
                     ownership_contracts: Vec::new(),
                 };
                 emit_extern(
                     ExternLowering {
                         signature: &signature,
-                        pointer_arguments: &[],
+                        pointer_arguments: &addresses,
                         owned: None,
-                        address_result: None,
+                        address_result: address_result.as_ref(),
                         checked_function_pointer_result: false,
                     },
                     Some(target),
@@ -344,7 +351,20 @@ fn extern_extension(ty: &RemlType, triple: Triple) -> Option<&'static str> {
     }
 }
 
-fn extern_argument_type(ty: &RemlType, ssa: &LlvmBuilder) -> String {
+/// `FnPtr` の引数と戻り値を C へ渡すときの型。
+pub(super) fn foreign_type(ty: &CDataType) -> RemlType {
+    match ty {
+        CDataType::Scalar(CScalarType::Integer(integer)) => {
+            crate::integration::parse_reml_type(&integer.label())
+        }
+        CDataType::Scalar(CScalarType::Bool) => RemlType::Bool,
+        CDataType::Scalar(CScalarType::Float32) => RemlType::F32,
+        CDataType::Scalar(CScalarType::Float64) => RemlType::F64,
+        CDataType::Address(_) => RemlType::Pointer,
+    }
+}
+
+pub(super) fn extern_argument_type(ty: &RemlType, ssa: &LlvmBuilder) -> String {
     let abi = ssa.type_mapping.layout_of(ty).description;
     match extern_extension(ty, ssa.triple) {
         Some(extension) => format!("{abi} {extension}"),
@@ -352,7 +372,7 @@ fn extern_argument_type(ty: &RemlType, ssa: &LlvmBuilder) -> String {
     }
 }
 
-fn extern_result_type(ty: Option<&RemlType>, ssa: &LlvmBuilder) -> String {
+pub(super) fn extern_result_type(ty: Option<&RemlType>, ssa: &LlvmBuilder) -> String {
     let Some(ty) = ty else {
         return "void".into();
     };
@@ -376,7 +396,7 @@ pub(in crate::codegen) fn emit_extern_address(
     let ret_ty = extern_result_type(signature.ret.as_ref(), ssa);
     extern_declarations::register(ssa, &signature.name, &ret_ty, &parameters);
     EmittedValue {
-        ty: ssa.pointer_type(),
+        ty: crate::type_mapping::c_address_llvm_type(false).into(),
         operand: format!("@{}", sanitize_llvm_ident(&signature.name)),
         instrs: Vec::new(),
     }

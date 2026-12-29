@@ -30,7 +30,7 @@ mod syntax;
 pub(in crate::typeck::driver) use dispatch::inherent_receiver_symbol;
 use super::super::typed;
 
-const CALLBACK_BIND: super::super::StdApiId =
+pub(in crate::typeck::driver) const CALLBACK_BIND: super::super::StdApiId =
     super::super::StdApiId::from_canonical_path(reml_mir::c_scalar::C_CALLBACK_BIND);
 const CALLBACK_FREE: super::super::StdApiId =
     super::super::StdApiId::from_canonical_path(reml_mir::c_scalar::C_CALLBACK_FREE);

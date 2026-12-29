@@ -2,7 +2,7 @@
 
 pub(crate) mod retained;
 
-use reml_mir::c_scalar::{CFunctionPointer, CScalarType};
+use reml_mir::c_scalar::{CScalarSignature, CScalarType};
 use std::ffi::{c_char, c_void, CStr};
 use std::ptr;
 use std::sync::{Mutex, MutexGuard};
@@ -44,7 +44,7 @@ unsafe extern "C" {
 }
 
 struct Callback {
-    signature: CFunctionPointer,
+    signature: CScalarSignature,
     fallback: u64,
     thread: ThreadId,
     registration: Mutex<Option<Registration>>,
@@ -189,7 +189,7 @@ unsafe fn bind(
         }
     }
     let callback = Box::into_raw(Box::new(Callback {
-        signature: CFunctionPointer {
+        signature: CScalarSignature {
             params,
             result: result_type,
         },

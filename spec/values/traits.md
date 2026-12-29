@@ -47,6 +47,8 @@ fn render<T>(value: T) -> string where T: Show {
 
 借用した値 `&T` からも、`T` に実装したトレイトのメソッドを呼べます。`&self` のメソッドの中や、`prop` の既定の本体の中でも同じです。`self` を値で受け取るメソッドを `&T` から呼べるのは、`T` が変更できない共有可能な型の場合です。 [適合例](cases/core/runtime/trait-borrowed-receiver-ok.reml)
 
+関数型に実装したトレイトでは、`&self` のメソッドも関数の値から `h.total()` と呼べます。呼び出しの間だけ関数を借用し、本体では `self(1)` のように呼べます。 [適合例](cases/core/runtime/trait-function-receiver-ok.reml)
+
 制約に使うトレイトの実装は、関数を定義する時点ではなくてもかまいません。呼び出しで実装が見つからなければ `typeclass.obligation.missing` になります。 [適合例](cases/core/runtime/trait-without-impl-ok.reml) · [呼び出す例](cases/core/runtime/trait-without-impl-error.reml)
 
 trait宣言の `where` は各implの暗黙の要件となります。既定methodはimplの対象型・型引数で置換して合成します。
@@ -146,6 +148,10 @@ foreign primitive等への固有implは所有規則で拒否します。
 <a name="b1-トレイト宣言の基本"></a>
 
 <a name="トレイト宣言の基本"></a>
+
+**型パラメータの値。** `value: T` から使えるのは、`where` の制約が与えるメソッドと `prop` だけです。呼び出し側の型に同じ名前の欄やメソッドがあっても使えず、`language.scope.unresolved_ident` になります。 [拒否する例](cases/core/runtime/member-type-parameter-error.reml)
+
+**型が後から決まる値。** 注釈のないラムダの引数では、`value.x` の欄があるかを、使う場所で型が決まった後に確かめます。このラムダは多相にならず、引数の型は1つに決まります。メソッドの呼び出しには `(value: Point) => value.twice()` のような注釈が必要です。関数の終わりまで型が決まらない場合も含め、確かめられない名前は `language.scope.unresolved_ident` です。 [適合例](cases/core/runtime/member-undecided-ok.reml) · [注釈のない例](cases/core/runtime/member-undecided-error.reml)
 
 ### `Measure` の呼び出し例
 

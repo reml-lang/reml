@@ -177,7 +177,11 @@ fn infer_tuple(
         _ => &[],
     };
     for (index, element) in elements.iter().enumerate() {
-        let result = infer_expr_with_expected(element, expected_elements.get(index), state);
+        let expected_element = expected_elements.get(index);
+        let mut result = infer_expr_with_expected(element, expected_element, state);
+        if let Some(expected) = expected_element {
+            super::function_address::coerce(&mut result, expected, state);
+        }
         dicts.extend(result.dict_ref_ids.iter().copied());
         element_types.push(state.solver.substitution().apply(&result.ty));
         typed_elements.push(result);

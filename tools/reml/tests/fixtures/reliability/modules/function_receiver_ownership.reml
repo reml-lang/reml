@@ -1,0 +1,24 @@
+// 関数の値を `&self` に貸しても、捕捉した値は1回だけ解放する。
+trait Sample {
+  fn total(&self) -> int
+}
+
+impl Sample for (int) -> int {
+  fn total(&self) -> int = self(1) + self(2)
+}
+
+type Holder = { action: (int) -> int }
+
+fn shifted(text: string) -> (int) -> int = x => x + text.len()
+
+fn main() -> int {
+  var sum = 0
+  for i in 0..200 {
+    let text = "captured value " + i.to_string()
+    let shift = shifted(text)
+    sum = sum + shift.total() + shift.total() + shift(0)
+    let holder: Holder = { action: shifted(text) }
+    sum = sum + holder.action.total() + shifted(text).total()
+  }
+  if sum > 0 { 0 } else { 1 }
+}

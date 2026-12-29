@@ -488,6 +488,121 @@ fn one_symbol_with_several_signatures_uses_a_neutral_declaration() -> Result<(),
     Ok(())
 }
 
+/// C から呼ばれる関数の引数と戻り値を、それぞれの OS の Clang と同じ形で定義する。
+#[test]
+fn function_pointers_follow_the_c_abi_of_each_target() -> Result<(), MirSnapshotError> {
+    let types = ["i8", "u8", "i16", "u16", "i32", "f32", "bool", "CPtr<u8>"];
+    let span = serde_json::json!({"start": 0, "end": 1});
+    let name = |index: usize| format!("same{index}");
+    let identifier = |name: &str| serde_json::json!({"kind": "identifier", "ident": {"name": name, "span": span}});
+    let mut functions = types
+        .iter()
+        .enumerate()
+        .map(|(index, ty)| {
+            serde_json::json!({
+                "name": name(index),
+                "params": [{"name": "value", "ty": ty, "span": span}],
+                "return_type": ty,
+                "exprs": [{"id": 0, "ty": ty, "kind": identifier("value")}],
+                "body": 0
+            })
+        })
+        .collect::<Vec<_>>();
+    functions.extend(types.iter().enumerate().map(|(index, ty)| {
+        let pointer = format!("std.interop.c.function.FnPtr<Tuple<{ty}>, {ty}>");
+        serde_json::json!({
+            "name": format!("address{index}"),
+            "return_type": pointer,
+            "exprs": [
+                {"id": 0, "ty": format!("({ty}) -> {ty}"), "kind": identifier(&name(index))},
+                {"id": 1, "ty": pointer, "kind": {"kind": "function_address", "function": 0}}
+            ],
+            "body": 1
+        })
+    }));
+    let spec = serde_json::json!({
+        "schema_version": "frontend-mir/0.8",
+        "producer": {"name": "reml-frontend", "version": "0.0.0"},
+        "target_contract": {"name": "reml-backend-mir", "version": "0.4"},
+        "module": "function_pointer_abi",
+        "functions": functions
+    });
+    let tmp = env::temp_dir().join(format!(
+        "reml_function_pointer_abi_{}.json",
+        std::process::id()
+    ));
+    fs::write(&tmp, spec.to_string())?;
+    // Clang 19 で同じ型の C の関数を翻訳した結果。
+    let extended = [
+        "signext i8",
+        "zeroext i8",
+        "signext i16",
+        "zeroext i16",
+        "i32",
+        "float",
+        "zeroext i1",
+        "ptr",
+    ];
+    let bool_only = [
+        "i8",
+        "i8",
+        "i16",
+        "i16",
+        "i32",
+        "float",
+        "zeroext i1",
+        "ptr",
+    ];
+    let plain = ["i8", "i8", "i16", "i16", "i32", "float", "i1", "ptr"];
+    for (triple, expected) in [
+        (Triple::AppleDarwinArm64, extended),
+        (Triple::AppleDarwin, extended),
+        (Triple::LinuxGNU, extended),
+        (Triple::LinuxGNUArm64, plain),
+        (Triple::WindowsMSVC, bool_only),
+        (Triple::WindowsGNU, bool_only),
+    ] {
+        let snapshot = generate_snapshot_from_mir_json(
+            &tmp,
+            TargetMachineBuilder::new().with_triple(triple).build(),
+            Vec::new(),
+            Vec::new(),
+            "function_pointer_abi",
+        )?;
+        assert!(
+            snapshot.lowering_diagnostics.is_empty(),
+            "{triple:?}: {:?}",
+            snapshot.lowering_diagnostics
+        );
+        for (index, result) in expected.into_iter().enumerate() {
+            let entry = format!("__reml_c_entry_{}", name(index));
+            let function = snapshot
+                .functions
+                .iter()
+                .find(|function| function.name == entry)
+                .expect("C から呼ぶ入口");
+            let parameter = match result.split_once(' ') {
+                Some((extension, ty)) => format!("{ty} {extension}"),
+                None => result.to_owned(),
+            };
+            let definition = function
+                .llvm_ir
+                .lines()
+                .find(|line| line.starts_with("define "))
+                .expect("関数の定義")
+                // 番地に付けた別名は `ptr` と同じ。
+                .replace(crate::type_mapping::C_ADDRESS_LLVM_TYPE, "ptr");
+            assert_eq!(
+                definition,
+                format!("define {result} @{entry}({parameter} %argument0) {{"),
+                "{triple:?}"
+            );
+        }
+    }
+    fs::remove_file(tmp)?;
+    Ok(())
+}
+
 #[test]
 fn borrowed_pointer_contract_reaches_llvm_call_lowering() -> Result<(), MirSnapshotError> {
     let spec = r#"

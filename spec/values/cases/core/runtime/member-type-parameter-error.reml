@@ -1,0 +1,6 @@
+struct Point { x: int }
+
+// `Point` に `x` があっても、宣言からは `T` に `x` があるとは分からない。
+fn first<T>(value: T) -> int = value.x
+
+fn main() -> int = first(Point { x: 1 })

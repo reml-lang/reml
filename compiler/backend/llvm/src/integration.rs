@@ -327,9 +327,14 @@ fn extern_parameter(
         });
         return (!annotated).then_some(CParameterType::Address(address));
     }
-    if let Some(signature) = reml_mir::c_scalar::CFunctionPointer::from_type_token(token)
+    if let Some((signature, nullable)) =
+        reml_mir::c_scalar::CFunctionPointer::from_address_type_token(token)
     {
-        return Some(CParameterType::FunctionPointer(signature));
+        return Some(if nullable {
+            CParameterType::NullableFunctionPointer(signature)
+        } else {
+            CParameterType::FunctionPointer(signature)
+        });
     }
     if let Some(signature) =
         reml_mir::c_scalar::CFunctionPointer::from_callback_type_token(token)

@@ -1,0 +1,9 @@
+// クロージャは捕まえた値を C に渡せないので、関数ポインタにできない。
+use std.interop.c.function.FnPtr
+
+fn call(f: FnPtr<(i64,), i64>) -> i64 = unsafe f(1)
+
+fn main() -> int {
+  let added: i64 = 2
+  call(value => value + added) as int
+}

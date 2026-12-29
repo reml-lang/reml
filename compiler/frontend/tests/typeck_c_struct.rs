@@ -143,6 +143,32 @@ unsafe fn read(head: CMutPtr<Node>) -> i32 { unsafe { C.load_unchecked(head).val
     );
 }
 
+/// 関数ポインタの欄は、自分の型へのポインタを引数に持てる。
+#[test]
+fn function_pointer_fields_keep_their_signature() {
+    use reml_contracts::target_layout::c_struct::CStructFieldType::FunctionPointer;
+
+    let report = check(
+        r#"
+use std.interop.c.function.FnPtr
+type alias Next = Option<FnPtr<(CMutPtr<Node>,), ()>>
+struct Node { visit: FnPtr<(CMutPtr<Node>,), ()>, next: Next }
+fn touch(node: CMutPtr<Node>) -> () { () }
+fn full() -> Node { Node { visit: touch, next: Some(touch) } }
+fn empty() -> Node { full().{ next: None } }
+"#,
+    );
+    assert!(report.violations.is_empty(), "{:?}", report.violations);
+    let expected = "std.interop.c.function.FnPtr<Tuple<CMutPtr<Node>>, Unit>";
+    for (field, optional) in report.mir.c_structs[0].fields.iter().zip([false, true]) {
+        assert!(
+            matches!(&field.ty, FunctionPointer { signature, nullable }
+                if signature == expected && *nullable == optional),
+            "{field:?}"
+        );
+    }
+}
+
 #[test]
 fn c_pointer_dereference_checks_permissions_and_pointee_type() {
     for (source, code) in [
@@ -163,6 +189,14 @@ fn c_pointer_dereference_checks_permissions_and_pointee_type() {
             "type.c_pointer.pointee_unsupported",
         ),
         ("struct Node { next: Ptr<Node> }", "type.struct.field_type_unsupported"),
+        (
+            "use std.interop.c.function.FnPtr\nstruct Hooks { call: Option<Option<FnPtr<(), ()>>> }",
+            "type.struct.field_type_unsupported",
+        ),
+        (
+            "use std.interop.c.function.FnPtr\nstruct Hooks { call: FnPtr<(string,), ()> }",
+            "ffi.contract.function_pointer_signature",
+        ),
     ] {
         let report = check(source);
         assert!(

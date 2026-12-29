@@ -608,7 +608,7 @@ Parserのバックトラックや `cut` はパーサー値の制御状態とし�
 | `MutPtr<T>` | 非所有・可変のデータポインタ。書込み先を表す | 所有権の移譲、参照先の生存、排他的アクセス |
 | `NonNullPtr<T>` | 非所有で、NULL不可を型で表したポインタ | 整列・境界・生存期間や、書込み権限の証明 |
 | `Ptr<void>` | 参照先の型を消したポインタの表記 | 型付きの読書きやcastの安全性。[`std.interop`](interop/reference.md)の `VoidPtr = Ptr<Void>` との表記の照合は下記を参照 |
-| `FnPtr` | 外部関数・コールバックを参照する関数ポインタの表記 | 呼出先の実在、署名・呼出規約・所有権の適合 |
+| `FnPtr<Args, Ret>` | C の規約で呼ぶ関数のアドレス。C の関数のほか、Reml のトップレベルの関数の名前からも作れる | 呼出先の実在、署名・呼出規約・所有権の適合 |
 
 `Ptr<T>` / `MutPtr<T>` / `NonNullPtr<T>` はopaqueなraw pointer tokenです。bitwise copyで参照先のownerを増減せず、tokenのdropも参照先を解放しません。
 
@@ -620,7 +620,7 @@ NULLでないことと、有効なメモリを安全に操作できることは�
 
 `ConstPtr<T>`、`VoidPtr`、`Span<T>` 等の関連する公開型も[`std.interop`](interop/reference.md) §9.3が定めます。
 
-> **表記と実装の照合（F13）。** 現行frontendでは `Ptr<int>`、`MutPtr<int>`、`NonNullPtr<int>` の受け渡しと、固定幅スカラー署名の `FnPtr<Args, Ret>` を受理します。`FnPtr<(i32,), i32>` は `i32` を一つ受け取る C 関数を参照します。間接呼び出しは `unsafe { ... }` 内に置き、`ffi` 効果を伴います。`Ptr<void>` と `Ptr<Void>` の注釈は未解決です。対象と ABI の条件は [FFI](../../spec/boundaries/native-interop.md#45-ffi) に従います。
+> **表記と実装の照合（F13）。** 現行frontendでは `Ptr<int>`、`MutPtr<int>`、`NonNullPtr<int>` の受け渡しと、固定幅スカラーと C ポインタの署名の `FnPtr<Args, Ret>` を受理します。`FnPtr<(i32,), i32>` は、`i32` を一つ受け取り C の規約で呼ぶ関数を参照します。間接呼び出しは `unsafe { ... }` 内に置き、`ffi` 効果を伴います。NULL になりうる関数ポインタは `Option<FnPtr<Args, Ret>>` で表します。`Ptr<void>` と `Ptr<Void>` の注釈は未解決です。対象と ABI の条件は [FFI](../../spec/boundaries/native-interop.md#45-ffi) に従います。
 >
 > [`std.interop`](interop/reference.md)のVoid系・関数ポインタの公開表記、generic引数、FFIでのcarrierを実行台帳のF13で照合します。
 >

@@ -150,9 +150,9 @@ fn corrected_value() -> u32 {
 
 [配置の適合例](cases/layout/layout_api.reml)では、宣言から求めたレイアウトと、サイズだけを変えたレイアウトを照合します。
 
-`CPtr<T>`、`CMutPtr<T>` と、それらを一度 `Option` で包んだ型のフィールドは C ポインタを一つ格納します。`struct Node { value: i32, next: Option<CMutPtr<Node>> }` のように、ポインタを介して宣言中の型を参照できます。`None` は C の null を表します。
+`CPtr<T>`、`CMutPtr<T>` と、それらを一度 `Option` で包んだ型のフィールドは C ポインタを一つ格納します。`struct Node { value: i32, next: Option<CMutPtr<Node>> }` のように、ポインタを介して宣言中の型を参照できます。関数ポインタの `FnPtr<Args, Ret>` と `Option<FnPtr<Args, Ret>>` もフィールドにできます。`None` は C の null を表します。
 
-C ポインタどうしの `==` と `!=` は、番地が同じかを比べます。`None` は `None` とだけ等しくなります。`Option`、`List`、タプル、レコード、`struct`、直和型の中のポインタも、同じ規則で比べます。参照先の内容は読まないので、`unsafe` は要りません。 [適合例](cases/ffi/pointer-equality.reml)。操作の一覧は次を参照してください。 [C ポインタの操作](../../libraries/std/interop/reference.md#75-stdinteropcpointer)
+C ポインタどうしと `FnPtr` どうしの `==` と `!=` は、番地が同じかを比べます。`None` は `None` とだけ等しくなります。`Option`、`List`、タプル、レコード、`struct`、直和型の中のポインタも、同じ規則で比べます。参照先の内容は読まないので、`unsafe` は要りません。 [適合例](cases/ffi/pointer-equality.reml)。操作の一覧は次を参照してください。 [C ポインタの操作](../../libraries/std/interop/reference.md#75-stdinteropcpointer)
 
 <a name="c-ポインタの先の値cvalue"></a>
 
@@ -170,7 +170,7 @@ unsafe fn swap<T: CValue>(address: CMutPtr<T>, value: T) -> T = unsafe {
 }
 ```
 
-数値、`bool`、C 互換構造体、`CPtr<T>`、`CMutPtr<T>`、それらを一度 `Option` で包んだ型が満たします。`char` と、`string` や `List<int>` のように Reml が中身を管理する型は満たしません。制約のない型引数や満たさない型の読み書きは `type.c_pointer.pointee_unsupported` で拒否します。
+数値、`bool`、C 互換構造体、`CPtr<T>`、`CMutPtr<T>`、`FnPtr<Args, Ret>`、それらを一度 `Option` で包んだ型が満たします。`char` と、`string` や `List<int>` のように Reml が中身を管理する型は満たしません。制約のない型引数や満たさない型の読み書きは `type.c_pointer.pointee_unsupported` で拒否します。
 
 `offset` と `offset_mut` は、C ポインタを要素の数だけ進めます。1個分の幅は `type(MemoryLayout<T>).stride` で、`T` には `CValue` が必要です。結果は、元の領域の中かその末尾の直後でなければならないため、`unsafe` の範囲で呼び出します。`cast` と `cast_mut` は、アドレスを変えずに参照先の型だけを変えます。変換先は受け取る側の型から決まり、決まらない場合は `type.c_pointer.cast_target_unresolved` で拒否します。読み取り用のポインタに書き込み権限を加えることはできません。 [適合例](cases/ffi/pointer-offset-cast.reml) · [操作の一覧](../../libraries/std/interop/reference.md)
 
@@ -270,13 +270,33 @@ frontend は `unsafe { ... }` の外にある C ABI の呼出しを `ffi.contrac
 
 macOS arm64 の静的 LLVM AOT では、`extern "C" fn check(kind: i32, ...) -> i32;` を直接呼び出せる。固定引数は宣言どおりに渡し、末尾の追加引数はゼロ個以上とする。追加引数の `bool`、8・16ビットの符号付き・符号なし整数は C の `int` に、`f32` は `double` に昇格する。固定幅の32・64ビット整数と `f64` は幅を維持する。C の基本整数型には対象での幅と符号を適用する。追加引数の `CStrView` は、実行時に有効なビューから呼び出し中だけ `const char *` を借りる。固定引数として対応する型は C スカラーと借用する `CStrView` である。C 側の `va_arg` や書式文字列で期待する型は、呼び出し側が照合する。集約値、`va_list`、動的に組み立てる署名は対象外とする。 [C と Reml の対照](cases/ffi/c-varargs.reml)
 
-固定引数のスカラー C 署名を持つ extern 宣言は、値として参照すると `FnPtr<Args, Ret>` になる。正準名は `std.interop.c.function.FnPtr` である。通常の変数、関数引数、戻り値として受け渡せる。引数のタプルと戻り値に同じ固定幅スカラーを選べる。引数がない場合は `()`、戻り値がない場合は `Unit` を使う。ABI は `C`、呼出規約は省略または `"c"` とする。可変長引数、所有権契約、選定外の型を含む extern 宣言のアドレス取得は `ffi.contract.function_value_unsupported` となる。
+固定引数のスカラー C 署名を持つ extern 宣言は、値として参照すると `FnPtr<Args, Ret>` になる。正準名は `std.interop.c.function.FnPtr` である。通常の変数、関数引数、戻り値として受け渡せる。引数のタプルと戻り値には、同じ固定幅スカラーと、`CPtr<T>`、`CMutPtr<T>`、それらを一度 `Option` で包んだ型を選べる。値としての extern 宣言の参照はスカラーの署名に限る。引数がない場合は `()`、戻り値がない場合は `Unit` を使う。ABI は `C`、呼出規約は省略または `"c"` とする。可変長引数、所有権契約、選定外の型を含む extern 宣言のアドレス取得は `ffi.contract.function_value_unsupported` となる。
 
-macOS arm64 の LLVM、QBE、Cranelift AOT では、C との引数・戻り値にこの `FnPtr` を渡せる。関数ポインタはコードアドレスを保持する非所有値である。コードアドレスの有効期間と C 側の実際の署名は呼出し側の契約に含まれる。C が `FnPtr` の戻り値として NULL を返した場合は、その受け取りで panic する。関数ポインタの受け渡しと呼出しの効果は [原始ポインタ型の分類](../../libraries/std/language-api-context.md#d41-原始ポインタ型の分類) を参照する。
+`FnPtr<Args, Ret>` を求める位置にトップレベルの Reml の関数の名前を書くと、その関数を C から呼べる `FnPtr` になる。型を書いた `let`、引数、戻り値、フィールド、リストやタプルの要素と、その位置に置いたブロック、`if`、`match` の結果で変換する。`Option<FnPtr<Args, Ret>>` を求める位置の `Some(関数名)` も変換する。`モジュール名.関数名` も書ける。型を書かない `let f = 関数名` は Reml の関数のままである。変換には `unsafe` は要らず、`FnPtr` を呼び出すときに要る。
 
-初期範囲では値を局所束縛と具体的な関数の引数・戻り値として扱う。集約値への格納、クロージャによる捕捉など、管理値への変換が必要な経路は `backend.mir.extern.function_pointer_storage_unsupported` を報告する。
+- 関数の引数と戻り値は、`FnPtr` の署名と一致しなければならない。
+- 1つの関数の番地は、プログラムのどこで変換しても等しい。
+- C は、どのスレッドからでも、いつでも呼び出せる。別のスレッドから読み書きする状態の保護は、プログラムの責任である。
+- C の呼び出しで `CPtr<T>` か `CMutPtr<T>` の引数に NULL が渡ると、関数に入る前に panic する。NULL を受け取る引数は `Option` で包む。
+- 関数が panic すると、C へは戻らず、理由を表示してプロセスを終了値1で終える。
+- 関数の効果は、変換した側の関数の効果に数える。`bind_fn_ptr` に渡した関数の効果も同じである。
 
-C から Reml 関数を呼び出す境界では、extern 引数に `CallbackHandle<Args, Ret>` を宣言できる。既定の同期呼び出しでは、署名付きのコードアドレスを C に貸す。`CallbackHandle<(), ()>` に `lifetime: "registration"` を指定する形は、同じスレッドで動く C アダプターに保持用のトークンを渡す。 [同期と保持の契約](../../libraries/std/interop/reference.md#64-callback-と-trampoline)
+クロージャは `ffi.contract.function_pointer_closure`、総称関数は `ffi.contract.function_pointer_generic`、非同期の関数は `ffi.contract.function_pointer_async`、利用者が宣言した効果が残る関数は `ffi.contract.function_pointer_effect` で拒否する。
+
+LLVM AOT で使える。QBE、Cranelift、MLIR、MIR 実行、Wasm では、ポインタを含む `FnPtr` と Reml の関数の変換を拒否する。 [`qsort` に渡す例](cases/ffi/function-address.reml) ・ [クロージャを渡す例](cases/ffi/function-address-closure.reml)
+
+macOS arm64 の LLVM、QBE、Cranelift AOT では、C との引数・戻り値にスカラーの `FnPtr` を渡せる。関数ポインタはコードアドレスを保持する非所有値である。コードアドレスの有効期間と C 側の実際の署名は呼出し側の契約に含まれる。C が `FnPtr` の戻り値として NULL を返した場合は、その受け取りで panic する。関数ポインタの受け渡しと呼出しの効果は [原始ポインタ型の分類](../../libraries/std/language-api-context.md#d41-原始ポインタ型の分類) を参照する。
+
+`FnPtr` と、それを一度 `Option` で包んだ型は、C ポインタと同じように1つのアドレスで表す。LLVM AOT では、次の場所に置ける。 [構造体の欄に置く例](cases/ffi/function-pointer-storage.reml)
+
+- C との引数と戻り値。`Option` の `None` は NULL として渡り、C が返した NULL は `None` になる。NULL を返すことがある関数の戻り値は `Option` で包む。
+- `struct` のフィールドと配列の要素。大きさと配置は C の関数ポインタと同じである。
+- C のメモリ。`CMutPtr<FnPtr<Args, Ret>>` などの先を読み書きできる。
+- レコード、タプル、`List`、直和型などの値と、クロージャの捕捉。
+
+`Option` に入れた関数ポインタは、`match` などで取り出してから呼び出す。C のメモリや C が返した `struct` から `FnPtr` を読むときは、NULL かどうかを検査しない。NULL がありうる場所は `Option` で包んだ型にする。QBE と Cranelift では、`Option` で包むことと、ほかの値やクロージャに入れることを拒否する。
+
+C の呼び出しの間だけ関数やクロージャを貸す場合は、extern 引数に `CallbackHandle<Args, Ret>` を宣言できる。既定の同期呼び出しでは、署名付きのコードアドレスを C に貸す。`CallbackHandle<(), ()>` に `lifetime: "registration"` を指定する形は、同じスレッドで動く C アダプターに保持用のトークンを渡す。 [同期と保持の契約](../../libraries/std/interop/reference.md#64-callback-と-trampoline)
 
 呼出規約ごとの条件は次のとおりである。
 

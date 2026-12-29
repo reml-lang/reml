@@ -233,6 +233,7 @@ impl<'a> Body<'a> {
                 }
             }
             MirExprKind::AsCast { expr, .. }
+            | MirExprKind::FunctionAddress { function: expr }
             | MirExprKind::FieldAccess { target: expr, .. }
             | MirExprKind::TupleAccess { target: expr, .. }
             | MirExprKind::ArrayLength { target: expr }

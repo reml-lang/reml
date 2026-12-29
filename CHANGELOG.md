@@ -4,6 +4,17 @@
 
 ## 未リリース
 
+- `Buffer.from([1, 2])` のように、`Buffer` か `Slot` に続けて存在しない関数名を書いても型検査を通り、実行時に異常終了していたのを直しました。ほかの標準の型と同じく `language.scope.unresolved_ident` で拒否します。
+- 関数の値に続けて `g.zzz(1)` のように存在しない名前を書いても、型検査を通っていたのを直しました。
+- **互換性のない変更:** 型引数の値 `v: T` に続けて、`where` の制約が与えない欄やメソッドを書くと `language.scope.unresolved_ident` で拒否します。以前は `v.zzz(1)` が型検査を通って実行時に異常終了し、`v.x` は渡した値に欄があれば動いていました。`T` をレコードの型にするか、トレイトの制約を付けてください。[型パラメータの値](spec/values/traits.md)
+- 注釈のないラムダの引数に `value => value.zzz(1)` のように書いた名前を、使う場所で型が決まった後に確かめるようにしました。メソッドの呼び出しと、型が決まらないままの引数には型注釈が必要です。欄を読むラムダの引数の型は1つに決まり、欄の型の食い違いも検出します。
+- 関数型にトレイトを実装したとき、`&self` のメソッドを関数の値から `h.run()` と呼べるようにしました。本体の `self(1)` も使えます。以前はどちらも `type.mismatch` でした。
+- Reml の関数の名前を `FnPtr<...>` の位置に書くと、C の関数ポインタとして渡せるようにしました。`qsort(values, 3, 8, ascending)` のように書けます。別のスレッドからも呼び出せます。`FnPtr` の引数と戻り値には、C ポインタも使えます。LLVM AOT で使えます。[C の関数ポインタ](spec/boundaries/native-interop.md#45-ffi)
+- `FnPtr<...>` と `Option<FnPtr<...>>` を、`struct` のフィールド、C のメモリ、レコード、タプル、`List`、クロージャの捕捉でも使えるようにしました。`Hooks { call: Some(twice), data: 21 }` のように書けます。`None` は C の NULL になります。以前は `type.struct.field_type_unsupported` か `backend.mir.extern.function_pointer_storage_unsupported` で拒否していました。LLVM AOT で使えます。[C の関数ポインタ](spec/boundaries/native-interop.md#45-ffi)
+- エディターで関数の名前にカーソルを合わせたとき、C の関数ポインタに変換される位置では、変換後の型と、パニックしたときの動きを表示するようにしました。
+- `extern` の呼び出しに、C 文字列などの借用と C ポインタを一緒に渡すと、`backend.c_pointer.address_confused` で AOT のビルドが失敗することがあったのを直しました。
+- 複数のモジュールを `--cache-dir` 付きで AOT 実行すると、直和型、`struct` などを渡す総称関数、エントリー以外の関数からの C 文字列の借用で、ビルドが失敗することがあったのを直しました。
+- `bind_fn_ptr` に渡した関数の効果を、渡した側の効果に数えるようにしました。以前は、`io` などの効果を持つ関数を渡しても、効果の注釈の検査を通りました。
 - `extern` の前に `@link(framework: "AudioToolbox")` や `@link(library: "objc")` と書いて、OS のライブラリをリンクできるようにしました。`reml.toml` は要りません。別のモジュールやパッケージに書いた指定も、使う側の設定なしで効きます。AOT で使え、`framework` は macOS だけです。
 - 1つの C 関数を、`@link_name` で名前を分けて違う型で何度でも宣言できるようにしました。`objc_msgSend` のように、呼び方によって引数や戻り値の型が変わる関数を使えます。以前は AOT のビルドが LLVM の二重定義で失敗していました。LLVM AOT で使えます。[外部関数の宣言](spec/boundaries/native-interop.md#外部関数の宣言extern)
 - 呼び出す C 関数と同じ名前の Reml 関数がある場合などに、`backend.mir.extern.symbol_conflict` で原因の名前を示すようにしました。値で `struct` を渡す C 関数では、誤って Reml 関数が呼ばれることがありました。

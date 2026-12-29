@@ -14,6 +14,9 @@ python3 dev/examples/check_conformance.py --area boundaries
 | [ネイティブ連携](../native-interop.md) | [extern-link](ffi/extern-link.reml) | 受理 |
 | [ネイティブ連携](../native-interop.md) | [extern-link-invalid-name](ffi/extern-link-invalid-name.reml) | 拒否 `language.attribute.invalid_arguments` |
 | [ネイティブ連携](../native-interop.md) | [extern-signatures](ffi/extern-signatures.reml) | 受理 |
+| [ネイティブ連携](../native-interop.md) | [function-address](ffi/function-address.reml) | 受理 |
+| [ネイティブ連携](../native-interop.md) | [function-address-closure](ffi/function-address-closure.reml) | 拒否 `ffi.contract.function_pointer_closure` |
+| [ネイティブ連携](../native-interop.md) | [function-pointer-storage](ffi/function-pointer-storage.reml) | 受理 |
 | [ネイティブ連携](../native-interop.md) | [generic-pointer-access](ffi/generic-pointer-access.reml) | 受理 |
 | [ネイティブ連携](../native-interop.md) | [generic-pointer-access-unconstrained](ffi/generic-pointer-access-unconstrained.reml) | 拒否 `type.c_pointer.pointee_unsupported` |
 | [ネイティブ連携](../native-interop.md) | [pointer-cast-unresolved](ffi/pointer-cast-unresolved.reml) | 拒否 `type.c_pointer.cast_target_unresolved` |

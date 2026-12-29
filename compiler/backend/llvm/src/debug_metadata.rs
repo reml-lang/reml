@@ -308,6 +308,7 @@ fn collect_local_bindings_from_expr(
         | MirExprKind::Lambda { .. }
         | MirExprKind::Identifier { .. }
         | MirExprKind::ExternCallee { .. }
+        | MirExprKind::FunctionAddress { .. }
         | MirExprKind::Literal { .. }
         | MirExprKind::Unknown => {}
     }

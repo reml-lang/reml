@@ -106,6 +106,53 @@ fn a_module_carries_its_links_to_the_program() {
     }
 }
 
+/// 別の単位に置かれる補助関数、総称関数の実体、直和型の文字列を、分割コンパイルでも参照できる。
+#[test]
+fn split_builds_share_helpers_between_units() {
+    let project = tempfile::tempdir().expect("作業フォルダを作る");
+    let source = project.path().join("src");
+    std::fs::create_dir(&source).expect("ソースの置き場所を作る");
+    std::fs::write(
+        project.path().join("reml.toml"),
+        "[package]\nname = \"split-units\"\nversion = \"0.1.0\"\n\n[build]\nentry = \"src/main.reml\"\n",
+    )
+    .expect("設定を書く");
+    std::fs::write(
+        source.join("parts.reml"),
+        r#"module parts
+extern "C" fn strcmp(a: CPtr<i8>, b: std.interop.c.string.CStrView) -> i32;
+extern "C" fn strerror(code: i32) -> Option<CPtr<i8>>;
+pub type Action = | Run(int) | Skip
+struct Pair { a: i32, b: i32 }
+fn same<T>(value: T) -> T = value
+pub fn second() -> int { let pair = Pair { a: 1 as i32, b: 2 as i32 }; same(pair).b as int }
+pub fn amount(action: Action) -> int = match action with | .Run(value) -> value | .Skip -> 0
+pub fn action(run: bool) -> Action = if run { Run(3) } else { Skip }
+pub fn has_message() -> bool = match unsafe strerror(2) with
+  | .Some(message) -> unsafe strcmp(message, c"") > 0
+  | .None -> false
+"#,
+    )
+    .expect("例を書く");
+    std::fs::write(
+        source.join("main.reml"),
+        "module main\nuse package.parts as Parts\nfn main() -> int = if Parts.has_message() { Parts.second() + Parts.amount(Parts.action(true)) - 5 } else { 1 }\n",
+    )
+    .expect("例を書く");
+    let project = project.path().to_str().unwrap();
+    for optimization in ["0", "1", "2"] {
+        for cache in [None, Some(tempfile::tempdir().expect("保存先を作る"))] {
+            let mut arguments = vec!["--optimization", optimization];
+            if let Some(cache) = &cache {
+                arguments.extend(["--cache-dir", cache.path().to_str().unwrap()]);
+            }
+            arguments.push(project);
+            let output = run(&arguments);
+            assert_eq!(output.status.code(), Some(0), "O{optimization}: {output:?}");
+        }
+    }
+}
+
 const PROGRAM: &str = "@link(framework: \"NAME\")\nextern \"C\" fn labs(value: i64) -> i64;\nextern \"C\" fn abs(value: i32) -> i32;\nfn main() -> int = unsafe CALL(-3) as int - 3\n";
 
 /// 指定だけを変えても、保存済みの実行ファイルを使い回さない。

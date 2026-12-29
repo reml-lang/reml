@@ -30,6 +30,8 @@ pub struct EditorLocalSymbols {
     pub argument_labels: HashSet<EditorArgumentLabelReference>,
     pub call_label_candidates: HashMap<Span, Vec<String>>,
     pub c_struct_field_candidates: HashMap<Span, Vec<String>>,
+    /// C の関数ポインタに変えた関数の名前の位置と、変えた後の型。
+    pub function_pointers: HashMap<Span, String>,
     pub primitive_references: HashSet<EditorPrimitiveReference>,
 }
 
@@ -48,6 +50,7 @@ impl LocalSymbolQuery {
                 argument_labels: Default::default(),
                 call_label_candidates: Default::default(),
                 c_struct_field_candidates: Default::default(),
+                function_pointers: Default::default(),
             }),
         }
     }
@@ -59,6 +62,7 @@ impl LocalSymbolQuery {
             argument_labels: self.values.argument_labels.take(),
             call_label_candidates: self.values.call_label_candidates.take(),
             c_struct_field_candidates: self.values.c_struct_field_candidates.take(),
+            function_pointers: self.values.function_pointers.take(),
             primitive_references: self.types.primitives.take(),
         }
     }

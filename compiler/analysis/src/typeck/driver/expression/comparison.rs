@@ -699,6 +699,7 @@ pub(in crate::typeck::driver) fn specialize_value_references(
         | TupleAccess { target, .. }
         | Rec { target, .. }
         | AsCast { expr: target, .. }
+        | FunctionAddress { function: target }
         | Propagate { expr: target }
         | Await { expr: target }
         | Yield { expr: target }
@@ -752,6 +753,7 @@ pub(in crate::typeck::driver) fn specialize_value_references(
         | LoopControl { value: None, .. }
         | Unknown => {}
     }
+    super::field_access::settled::check(value, state);
     super::binary::overload::specialize(value, state);
     if let Binary { operator, left, .. } = &value.kind {
         super::binary::reject_unsupported_operand(operator, value.span, &left.ty, true, state);

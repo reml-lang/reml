@@ -2425,7 +2425,7 @@ impl<'a> Machine<'a> {
                 "execution.mir.variant_unsupported",
                 "async execution is Experimental and unsupported",
             )),
-            MirWireExprKind::ExternAddress { .. } => Err(at_expr(
+            MirWireExprKind::ExternAddress { .. } | MirWireExprKind::FunctionAddress { .. } => Err(at_expr(
                 &self.program.functions[function_index].wire.name,
                 expr,
                 "execution.mir.ffi_unsupported",

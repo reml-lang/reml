@@ -1,0 +1,146 @@
+module main
+use std.interop.c.function.FnPtr
+use std.interop.c.pointer as C
+
+type Unary = FnPtr<(i64,), i64>
+struct Hooks { tag: i8, call: Unary, maybe: Option<Unary>, table: [Option<Unary>; 3], tail: i16 }
+struct Small { call: Unary, data: i32 }
+type Entry = { name: string, call: Unary, maybe: Option<Unary> }
+
+extern "C" {
+  fn hooks_size() -> u64;
+  fn same_sizes(hooks: CPtr<Hooks>, next_hooks: CPtr<Hooks>, small: CPtr<Small>, next_small: CPtr<Small>) -> i32;
+  fn call_or(f: Option<Unary>, value: i64) -> i64;
+  fn is_null(f: Option<Unary>) -> i32;
+  fn find(found: bool) -> Option<Unary>;
+  fn run_hooks(h: CPtr<Hooks>) -> i64;
+  fn fill_hooks(h: CMutPtr<Hooks>, all: bool) -> ();
+  fn run_hooks_value(h: Hooks) -> i64;
+  fn make_hooks(all: bool) -> Hooks;
+  fn run_small(s: Small, extra: Option<Unary>) -> i64;
+  fn make_small(f: Unary, data: i32) -> Small;
+  fn call_of(s: Small, found: bool) -> Option<Unary>;
+  fn fill_table(out: CMutPtr<Option<Unary>>, count: i64) -> ();
+  fn peak_memory() -> i64;
+  fn malloc(size: u64) -> CMutPtr<u8>;
+  fn free(address: CMutPtr<u8>) -> ();
+}
+
+fn triple(value: i64) -> i64 = value * 3
+fn increment(value: i64) -> i64 = value + 1
+fn call(f: Unary, value: i64) -> i64 = unsafe f(value)
+fn call_optional(f: Option<Unary>, value: i64) -> i64 = match f with
+  | Some(f) -> call(f, value)
+  | .None -> -1
+fn choose(found: bool) -> Option<Unary> = if found { Some(triple) } else { None }
+
+// 隣の要素までの距離を C の `sizeof` と比べる。欄の位置は、C と互いに書いた値を読んで確かめる。
+fn layouts() -> bool = unsafe {
+  let raw = malloc(hooks_size() * 2)
+  let hooks: CPtr<Hooks> = C.cast(C.as_const(raw))
+  let small: CPtr<Small> = C.cast(C.as_const(raw))
+  let same = same_sizes(hooks, C.offset(hooks, 1), small, C.offset(small, 1))
+  free(raw)
+  same == 1
+}
+
+fn null_is_none() -> bool = unsafe {
+  if is_null(None) != 1 || is_null(Some(triple)) != 0 { return false }
+  if call_or(None, 5) != -1 || call_or(Some(triple), 5) != 15 || call_or(choose(true), 2) != 6 { return false }
+  if call_optional(find(true), 21) != 42 || call_optional(find(false), 21) != -1 { return false }
+  find(false) == None && find(true) != None && find(true) == find(true)
+}
+
+fn structures() -> bool = unsafe {
+  let hooks = Hooks { tag: 3, call: triple, maybe: Some(increment), table: [Some(triple), None, Some(increment)], tail: 4 }
+  // 3 + 11 + 300 - 1 + 10001 + 3 + 4
+  if run_hooks_value(hooks) != 10321 { return false }
+  if call(hooks.call, 2) != 6 || call_optional(hooks.maybe, 2) != 3 || call_optional(hooks.table[1], 2) != -1 { return false }
+  let raw = malloc(hooks_size())
+  let memory: CMutPtr<Hooks> = C.cast_mut(raw)
+  fill_hooks(memory, false)
+  // 2 - 1 + 200 - 1 + 20000 + 1 + 2
+  if run_hooks(C.as_const(memory)) != 20203 { return false }
+  if call(memory.call, 4) != 8 || memory.maybe != None { return false }
+  memory.maybe = Some(increment)
+  memory.call = triple
+  if run_hooks(C.as_const(memory)) != 20216 { return false }
+  memory.maybe = None
+  if run_hooks(C.as_const(memory)) != 20204 { return false }
+  let copy = C.load_unchecked(memory)
+  if run_hooks_value(copy) != 20204 { return false }
+  C.store_unchecked(memory, hooks)
+  if run_hooks(C.as_const(memory)) != 10321 { return false }
+  free(raw)
+  if run_hooks_value(make_hooks(true)) != 22225 || make_hooks(false).maybe != None { return false }
+  let small = make_small(increment, 9)
+  if run_small(small, None) != 9 || run_small(small, Some(triple)) != 25 { return false }
+  call_optional(call_of(small, true), 1) == 2 && call_of(small, false) == None
+}
+
+fn memory() -> bool = unsafe {
+  let raw = malloc(32)
+  let table: CMutPtr<Option<Unary>> = C.cast_mut(raw)
+  fill_table(table, 4)
+  if call_optional(C.load_unchecked(table), 3) != 6 || C.load_unchecked(C.offset_mut(table, 1)) != None { return false }
+  C.store_unchecked(C.offset_mut(table, 1), Some(triple))
+  C.store_unchecked(table, None)
+  if call_optional(C.load_unchecked(C.offset_mut(table, 1)), 3) != 9 || C.load_unchecked(table) != None { return false }
+  let direct: CMutPtr<Unary> = C.cast_mut(raw)
+  C.store_unchecked(direct, increment)
+  let result = call(C.load_unchecked(direct), 3)
+  free(raw)
+  result == 4
+}
+
+fn values() -> bool {
+  let entry: Entry = { name: "triple", call: triple, maybe: Some(increment) }
+  let changed = entry.{ call: increment, maybe: None }
+  if call(entry.call, 2) != 6 || call_optional(entry.maybe, 2) != 3 { return false }
+  if call(changed.call, 2) != 3 || changed.maybe != None { return false }
+  let pair: (Unary, Option<Unary>) = (triple, Some(increment))
+  let (first, second) = pair
+  if call(first, 5) != 15 || call_optional(second, 5) != 6 { return false }
+  let functions: List<Unary> = [triple, increment, triple]
+  var total: i64 = 0
+  for f in functions { total = total + call(f, 10) }
+  let optional: List<Option<Unary>> = [Some(triple), None]
+  for f in optional { total = total + call_optional(f, 10) }
+  if total != 100 { return false }
+  let fixed: Unary[2] = [increment, triple]
+  if call(fixed[1], 7) != 21 { return false }
+  let captured: Unary = triple
+  let maybe = choose(true)
+  let closure = (n: i64) => call(captured, n) + call_optional(maybe, n)
+  if closure(2) != 12 { return false }
+  let result: Result<Unary, string> = Ok(increment)
+  match result with | Ok(f) -> total + call(f, 1) == 102 | Err(_) -> false
+}
+
+fn repeat(count: int) -> i64 {
+  var total: i64 = 0
+  var last: Option<Unary> = None
+  for i in 0..count {
+    let entry: Entry = { name: "n{i}", call: triple, maybe: last }
+    let functions: List<Unary> = [entry.call, increment]
+    let closure = (n: i64) => call(entry.call, n) + call_optional(entry.maybe, n)
+    let hooks = Hooks { tag: 0, call: entry.call, maybe: last, table: [last, None, last], tail: 0 }
+    for f in functions { total = total + call(f, 1) }
+    total = total + closure(1) + unsafe run_hooks_value(hooks)
+    last = Some(hooks.call)
+  }
+  total
+}
+
+fn main() -> int {
+  if !layouts() { return 1 }
+  if !null_is_none() { return 2 }
+  if !structures() { return 3 }
+  if !memory() { return 4 }
+  if !values() { return 5 }
+  let _ = repeat(1000)
+  let before = unsafe peak_memory()
+  let _ = repeat(100000)
+  if (unsafe peak_memory()) - before > 2000000 { return 6 }
+  0
+}

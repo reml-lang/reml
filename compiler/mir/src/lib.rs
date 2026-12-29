@@ -700,6 +700,10 @@ pub enum MirWireExprKind {
     ExternAddress {
         binding: String,
     },
+    /// C の呼出規約で Reml の関数を呼ぶ中継の番地。
+    FunctionAddress {
+        function: usize,
+    },
     Literal {
         value: Value,
     },

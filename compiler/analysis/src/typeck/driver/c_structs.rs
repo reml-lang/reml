@@ -106,6 +106,9 @@ fn describe_pointer(ty: &Type) -> Option<CStructFieldType> {
         Some(pointer) => (pointer, true),
         None => (ty, false),
     };
+    if super::expression::c_function_pointer_parts(pointer).is_some() {
+        return Some(CStructFieldType::FunctionPointer { signature: pointer.label(), nullable });
+    }
     let target = pointer_target(pointer)?;
     let mutable = matches!(pointer, Type::App { constructor, .. } if constructor == "CMutPtr");
     Some(CStructFieldType::Pointer { target: target.label(), mutable, nullable })
@@ -598,7 +601,8 @@ impl FieldValidator<'_, '_> {
         match ty {
             CStructFieldType::Scalar { .. }
             | CStructFieldType::CInteger { .. }
-            | CStructFieldType::Pointer { .. } => {}
+            | CStructFieldType::Pointer { .. }
+            | CStructFieldType::FunctionPointer { .. } => {}
             CStructFieldType::Array { element, .. } => self.visit_field(element, span),
             CStructFieldType::Struct { name } => {
                 if let Some(binding) = lookup_named_type_decl(self.env, name) {

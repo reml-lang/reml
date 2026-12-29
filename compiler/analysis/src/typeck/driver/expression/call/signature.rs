@@ -186,6 +186,12 @@ pub(super) fn infer(
         (infer_expr_with_state(callee_expr, state), Vec::new())
     };
     callee_result.ty = state.solver.substitution().apply(&callee_result.ty);
+    // `&self` のメソッドの中の `self(…)` のように、借用した関数もそのまま呼べる。
+    if let Type::Ref { target, mutable: false } = &callee_result.ty {
+        if matches!(target.as_ref(), Type::Arrow { .. } | Type::Forall { .. }) {
+            callee_result.ty = (**target).clone();
+        }
+    }
     let invocation_types = if let Type::Forall { arity, .. } = &callee_result.ty {
         let variables = (0..*arity)
             .map(|_| state.var_gen.next_type_var())
@@ -451,7 +457,7 @@ fn callback_signature(
     {
         let labels = parameters.iter().map(Type::label).collect::<Vec<_>>();
         if CFunctionPointer::from_signature(labels.iter().map(String::as_str), &result.label())
-            .is_some()
+            .is_some_and(|signature| signature.scalar_signature().is_some())
         {
             let parameters = if parameters.is_empty() {
                 Type::builtin(BuiltinType::Unit)

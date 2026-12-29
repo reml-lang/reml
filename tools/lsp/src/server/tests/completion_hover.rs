@@ -333,3 +333,86 @@ fn execution_graph_completion_and_hover_use_the_current_schema() {
     assert!(markdown.contains("reml.execution-graph/1"));
     assert!(markdown.contains("reml.execution-graph-abi/1"));
 }
+
+#[test]
+fn function_pointer_hover_marks_only_converted_names() {
+    use super::super::{hover::build_hover_response, project::ProjectContext};
+    use crate::lsp::session::DocumentStore;
+
+    let root = json!({ "rootUri": "file:///workspace" });
+    let main = "file:///workspace/src/main.reml";
+    let source = concat!(
+        "module Workspace.Main\n",
+        "use package.Workspace.Tools.{twice as double}\n",
+        "use package.Workspace.Tools as Tools\n",
+        "use std.interop.c.function.FnPtr\n",
+        "extern \"C\" fn apply(f: FnPtr<(i64,), i64>) -> i64;\n",
+        "fn next(value: i64) -> i64 = value + 1\n",
+        "fn named() -> i64 = unsafe apply(next)\n",
+        "fn aliased() -> i64 = unsafe apply(double)\n",
+        "fn qualified() -> i64 = unsafe apply(Tools.twice)\n",
+        "fn stored() -> Option<FnPtr<(i64,), i64>> = Some(next)\n",
+        "fn called() -> i64 = next(1)\n",
+        "fn plain() = next\n",
+    );
+    let mut documents = DocumentStore::new();
+    for (uri, text) in [
+        (main, source),
+        (
+            "file:///workspace/lib/tools.reml",
+            "module Workspace.Tools\npub fn twice(value: i64) -> i64 = value * 2\n",
+        ),
+    ] {
+        documents.apply_did_open(
+            serde_json::from_value(json!({
+                "textDocument": { "uri": uri, "languageId": "reml", "version": 1, "text": text }
+            }))
+            .unwrap(),
+        );
+    }
+    let project = ProjectContext::initialize(Some(&root), &[]).unwrap();
+    let hover = |line: usize, name: &str| {
+        let text = source.lines().nth(line).unwrap();
+        let character = text.rfind(name).unwrap();
+        build_hover_response(
+            JsonRpcId::Number(1),
+            Some(json!({
+                "textDocument": { "uri": main },
+                "position": { "line": line, "character": character }
+            })),
+            &documents,
+            &project,
+        )
+        .result
+        .unwrap()
+    };
+    for (line, name, origin) in [
+        (6, "next", None),
+        (7, "double", Some("Workspace.Tools.twice")),
+        (8, "twice", None),
+        (9, "next", None),
+    ] {
+        let hover = hover(line, name);
+        let value = hover["contents"]["value"].as_str().unwrap_or_default();
+        assert!(
+            value.contains(&format!("`{name}` を C の関数ポインタに変換"))
+                && value.contains("`FnPtr<(int,), int>`")
+                && value.contains("プロセスを終了"),
+            "{line}: {hover:?}"
+        );
+        assert!(
+            origin.is_none_or(|origin| value.contains(origin)),
+            "{line}: {hover:?}"
+        );
+        let end = hover["range"]["end"]["character"].as_u64().unwrap()
+            - hover["range"]["start"]["character"].as_u64().unwrap();
+        assert_eq!(end as usize, name.len(), "{line}");
+    }
+    for (line, name) in [(10, "next"), (11, "next"), (5, "next")] {
+        let hover = hover(line, name);
+        assert!(
+            !hover.to_string().contains("関数ポインタ"),
+            "{line}: {hover:?}"
+        );
+    }
+}

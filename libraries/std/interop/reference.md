@@ -837,7 +837,32 @@ extern "C" {
 
 Reml の固定長配列 `[T; N]` と、読み取り借用・書き込み借用のスライス `&[T]`・`&write [T]` は、現行の C 外部宣言で引数・戻り値に直接指定できない。型検査は `ffi.contract.sequence_layout_required` を返す。C 側がポインタと長さを取る場合は、C 宣言と一致する明示的なポインタ型・整数幅を使い、所有者と呼び出し中の借用を FFI 契約で指定する。
 
-固定幅スカラー署名の `FnPtr<Args, Ret>` を使い、Reml から C のコードアドレスを間接呼び出しできる。コードアドレスは条件を満たす extern 宣言の参照、または C の戻り値から取得する。対応する C 関数へ引数として渡すこともできる。選定済みの署名、`unsafe` と `ffi` の要件、NULL の扱いは [1.9 §4.5](../../../spec/boundaries/native-interop.md#45-ffi) を参照する。
+`FnPtr<Args, Ret>` を使い、Reml から C のコードアドレスを間接呼び出しできる。署名には固定幅スカラーと C ポインタを使える。コードアドレスは、条件を満たす extern 宣言の参照、C の戻り値、または Reml の関数の名前から取得する。対応する C 関数へ引数として渡すこともできる。Reml の関数を C の比較関数などとして渡す例を次に示す。
+
+```reml
+extern "C" {
+  fn qsort(base: CMutPtr<i64>, count: u64, size: u64, compare: FnPtr<(CPtr<i64>, CPtr<i64>), i32>);
+}
+fn ascending(a: CPtr<i64>, b: CPtr<i64>) -> i32 = unsafe {
+  let x = C.load_unchecked(a)
+  let y = C.load_unchecked(b)
+  if x < y { -1 as i32 } else if x > y { 1 as i32 } else { 0 as i32 }
+}
+fn sort(values: CMutPtr<i64>, count: u64) -> () = unsafe qsort(values, count, 8, ascending)
+```
+
+関数ポインタは、C ポインタと同じように `struct` のフィールド、C のメモリ、レコードやリスト、クロージャの捕捉に置ける。`Option<FnPtr<Args, Ret>>` は NULL を許す関数ポインタで、`None` が NULL を表す。
+
+```reml
+struct Hooks { call: FnPtr<(i64,), i64>, finish: Option<FnPtr<(i64,), i64>> }
+fn twice(value: i64) -> i64 = value * 2
+fn finish(hooks: Hooks, value: i64) -> i64 = match hooks.finish with
+  | Some(call) -> unsafe call(value)
+  | .None -> value
+let hooks = Hooks { call: twice, finish: None }
+```
+
+選定済みの署名、`unsafe` と `ffi` の要件、NULL の扱いは [1.9 §4.5](../../../spec/boundaries/native-interop.md#45-ffi) を参照する。
 
 | 操作 | 宣言上の役割・結果 | 効果 |
 | --- | --- | --- |
@@ -1047,7 +1072,7 @@ unsafe fn at<T: CValue>(items: CPtr<T>, index: int) -> T = unsafe {
 
 フィールドの操作は対象 ABI 上の位置を使い、選択したフィールドを読み書きする。API でフィールドを指定する場合は `field` に文字列リテラルを使う。フィールド型には C 互換の基本スカラー、C オブジェクトポインタとその `Option`、C 互換構造体を使える。
 
-実行経路はネイティブ LLVM AOT。`load_unchecked` で構造体全体を値として読んだ場合はスナップショットを作る。直接フィールド操作は、外側の構造体の複製を省いて C の領域で行う。`CPtr<T>`、`CMutPtr<T>` と、それらを一度 `Option` で包んだ型は、変数、関数の引数と戻り値、`extern "C"` の呼び出し、C の領域の読み書きではアドレスのまま扱い、メモリを確保しない。`None` は null で表す。`Some`、`None`、`match`、`if let`、`while let`、`try`、`is_null` もアドレスのまま処理する。`List`、レコード、タプル、直和型、二重の `Option` に入れるとき、クロージャや関数値で受け渡すとき、`map` などの標準の関数へ渡すときは、アドレスを箱に入れる。 [Reml の連結リスト](../../../docs/examples/interop/c_linked_list/main.reml) · [対応する C コード](../../../docs/examples/interop/c_linked_list/c_linked_list.c)
+実行経路はネイティブ LLVM AOT。`load_unchecked` で構造体全体を値として読んだ場合はスナップショットを作る。直接フィールド操作は、外側の構造体の複製を省いて C の領域で行う。`CPtr<T>`、`CMutPtr<T>`、`FnPtr<Args, Ret>` と、それらを一度 `Option` で包んだ型は、変数、関数の引数と戻り値、`extern "C"` の呼び出し、C の領域の読み書きではアドレスのまま扱い、メモリを確保しない。`None` は null で表す。`Some`、`None`、`match`、`if let`、`while let`、`try`、`is_null` もアドレスのまま処理する。`List`、レコード、タプル、直和型、二重の `Option` に入れるとき、クロージャや関数値で受け渡すとき、`map` などの標準の関数へ渡すときは、アドレスを箱に入れる。 [Reml の連結リスト](../../../docs/examples/interop/c_linked_list/main.reml) · [対応する C コード](../../../docs/examples/interop/c_linked_list/c_linked_list.c)
 
 ## 8. `std.interop.c.dylib`
 

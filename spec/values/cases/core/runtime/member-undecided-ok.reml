@@ -1,0 +1,13 @@
+struct Point { x: int }
+
+impl Point {
+  fn twice(self) -> int = self.x * 2
+}
+
+fn main() -> int {
+  let first = value => value.x
+  let twice = (value: Point) => value.twice()
+  let x: int = first(Point { x: 3 })
+  println("{x} {twice(Point { x: 4 })}")
+  0
+}

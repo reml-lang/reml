@@ -967,3 +967,48 @@ pub fn available() -> bool = unsafe AudioComponentCount(None) as int >= 0
         "true\n",
     );
 }
+
+/// 依存パッケージの関数も、C の関数ポインタとして渡せる。
+#[cfg(target_os = "macos")]
+#[test]
+fn c_calls_a_function_of_a_dependency() {
+    let workspace = Workspace::new().publish(
+        "order",
+        r#"module order
+use std.interop.c.pointer as C
+use std.interop.c.function.FnPtr
+pub fn descending(a: CPtr<i64>, b: CPtr<i64>) -> i32 = unsafe {
+  let x = C.load_unchecked(a)
+  let y = C.load_unchecked(b)
+  if x > y { -1 as i32 } else if x < y { 1 as i32 } else { 0 as i32 }
+}
+pub fn pointer() -> FnPtr<(CPtr<i64>, CPtr<i64>), i32> = descending
+"#,
+        &[],
+    );
+    workspace.assert_engines(
+        &["aot"],
+        &["order"],
+        r#"module app
+use package(Order).order as Order
+use std.interop.c.pointer as C
+use std.interop.c.function.FnPtr
+extern "C" {
+  fn malloc(size: u64) -> CMutPtr<i64>;
+  fn free(memory: CMutPtr<i64>);
+  fn qsort(base: CMutPtr<i64>, count: u64, size: u64, compare: FnPtr<(CPtr<i64>, CPtr<i64>), i32>);
+}
+fn sorted(compare: FnPtr<(CPtr<i64>, CPtr<i64>), i32>) -> i64 = unsafe {
+  let values = malloc(16)
+  C.store_unchecked(values, 10)
+  C.store_unchecked(C.offset_mut(values, 1), 30)
+  qsort(values, 2, 8, compare)
+  let first = C.load_unchecked(values)
+  free(values)
+  first
+}
+fn main() -> int { let _ = println("{sorted(Order.descending)} {sorted(Order.pointer())}"); 0 }
+"#,
+        "30 30\n",
+    );
+}

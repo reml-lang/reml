@@ -1,0 +1,16 @@
+trait Sample {
+  fn total(&self) -> int
+}
+
+impl Sample for (int) -> int {
+  fn total(&self) -> int = self(1) + self(2)
+}
+
+fn square(x: int) -> int = x * x
+
+fn main() -> int {
+  let offset = 10
+  let shift = (x: int) => x + offset
+  println("{square.total()} {shift.total()} {shift(0)}")
+  0
+}

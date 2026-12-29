@@ -540,7 +540,8 @@ impl ExecutableMirProgram {
                     }
                 }
                 let unsupported = match &expr.kind {
-                    MirWireExprKind::ExternAddress { .. } => Some((
+                    MirWireExprKind::ExternAddress { .. }
+                    | MirWireExprKind::FunctionAddress { .. } => Some((
                         "execution.mir.ffi_unsupported",
                         "C 関数ポインタは MIR インタプリタで扱えません",
                     )),
@@ -850,7 +851,8 @@ fn validate_defer_control(
 
 fn expr_references(expr: &MirWireExpr) -> Vec<usize> {
     match &expr.kind {
-        MirWireExprKind::AsCast { expr, .. } => vec![*expr],
+        MirWireExprKind::AsCast { expr, .. }
+        | MirWireExprKind::FunctionAddress { function: expr } => vec![*expr],
         MirWireExprKind::FormatCall { args, .. } => args.clone(),
         MirWireExprKind::Block {
             statements,

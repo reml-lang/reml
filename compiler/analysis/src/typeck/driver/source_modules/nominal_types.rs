@@ -427,7 +427,10 @@ impl SourceTypes {
                 }
                 match ty {
                     CStructFieldType::Struct { name } => self.rewrite(name),
-                    CStructFieldType::Pointer { target, .. } => self.rewrite(target),
+                    CStructFieldType::Pointer { target, .. }
+                    | CStructFieldType::FunctionPointer {
+                        signature: target, ..
+                    } => self.rewrite(target),
                     _ => {}
                 }
             }

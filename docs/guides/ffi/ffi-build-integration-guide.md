@@ -29,6 +29,39 @@ macOS のフレームワークには `framework`、`-l` で指定するライブ
 
 フレームワークは macOS でだけ使える。ほかの OS にも対応するコードでは、`@cfg(target_os: "macos")` を一緒に書く。 [OS ごとに指定する例](../../../spec/boundaries/cases/ffi/extern-link.reml) ・ [詳しい規則](../../../spec/boundaries/native-interop.md#外部関数の宣言extern)
 
+## Reml の関数を C から呼んでもらう
+
+`qsort` の比較、スレッドの処理、通知の受け取りのように、C の API が関数ポインタを求める場所には、トップレベルの関数の名前をそのまま書く。C の中継コードは要らない。LLVM AOT で使える。
+
+```reml
+use std.interop.c.pointer as Pointer
+use std.interop.c.function.FnPtr
+
+extern "C" fn qsort(base: CMutPtr<i64>, count: u64, size: u64, compare: FnPtr<(CPtr<i64>, CPtr<i64>), i32>);
+
+fn ascending(a: CPtr<i64>, b: CPtr<i64>) -> i32 = unsafe {
+  let (x, y) = (Pointer.load_unchecked(a), Pointer.load_unchecked(b))
+  if x < y { -1 as i32 } else if x > y { 1 as i32 } else { 0 as i32 }
+}
+
+unsafe fn sort(values: CMutPtr<i64>, count: u64) -> () = unsafe {
+  qsort(values, count, 8, ascending)
+}
+```
+
+| したいこと | 書き方 |
+| --- | --- |
+| 関数に状態を渡す | C の API が受け取る `void *` の引数に、C の領域を指すポインタを渡す。クロージャは渡せない |
+| 失敗を C に伝える | 関数の中で調べ、C の API が決めたエラー値を返す。パニックすると C に戻らず、プロセスが終わる |
+| 関数の表を C に渡す | `struct` のフィールドを `FnPtr<...>` にする。空きを許すなら `Option<FnPtr<...>>` にする |
+| クロージャを、呼び出しの間だけ登録する | `CallbackHandle` を使う。登録したスレッドからだけ呼べる |
+
+別のスレッドから呼ばれる場合は、同じ値を同時に書き換えないように利用者が守る。音声のように待てないスレッドでは、メモリの確保や出力も避ける。
+
+エディターで関数の名前にカーソルを合わせると、C の関数ポインタに変換される位置では、変換後の型が表示される。
+
+[`qsort` の例](../../../spec/boundaries/cases/ffi/function-address.reml) ・ [構造体に置く例](../../../spec/boundaries/cases/ffi/function-pointer-storage.reml) ・ [Objective-C のメソッドにする例](../../../tools/reml/tests/fixtures/extern_function_addresses/src/objective_c.reml) ・ [詳しい規則](../../../spec/boundaries/native-interop.md#45-ffi)
+
 ## プロジェクトの設定
 
 プロジェクトの `reml.toml` に、束縛生成の設定と C のリンク入力を記述する。以下は macOS arm64 の LLVM AOT の例。[束縛生成と静的ライブラリの試験手順](../../../dev/ci/interop/README.md)で実行結果を照合できる。

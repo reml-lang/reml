@@ -24,6 +24,7 @@ pub(super) mod call;
 pub(super) mod comparison;
 pub(super) mod effect_block;
 pub(super) mod for_expr;
+pub(super) mod function_address;
 pub(super) mod handle;
 pub(super) mod if_else;
 pub(super) mod interpolated_string;
@@ -49,9 +50,7 @@ pub(super) mod yield_expr;
 pub(super) mod captures;
 
 use super::{BuiltinType, Type, TypedExprKindDraft};
-use reml_mir::c_scalar::{
-    CFunctionPointer, C_CALLBACK_BIND, C_CALLBACK_FREE, C_FUNCTION_POINTER,
-};
+use reml_mir::c_scalar::{CFunctionPointer, C_CALLBACK_BIND, C_CALLBACK_FREE, C_FUNCTION_POINTER};
 
 pub(super) fn c_function_pointer_parts(ty: &Type) -> Option<(&[Type], &Type)> {
     let Type::App {
@@ -75,6 +74,36 @@ pub(super) fn c_function_pointer_parts(ty: &Type) -> Option<(&[Type], &Type)> {
         } if constructor.as_str() == "Tuple" => Some((arguments, result)),
         _ => None,
     }
+}
+
+/// `Option<FnPtr<...>>` に包んだ `FnPtr` の型。
+pub(super) fn optional_function_pointer(ty: &Type) -> Option<&Type> {
+    let Type::App {
+        constructor,
+        arguments,
+    } = ty
+    else {
+        return None;
+    };
+    match arguments.as_slice() {
+        [inner] if constructor == "Option" => c_function_pointer_parts(inner).map(|_| inner),
+        _ => None,
+    }
+}
+
+/// 引数と戻り値をすべて C へ渡せるときの `FnPtr` の型。
+fn function_pointer_type(parameters: &[Type], result: &Type) -> Option<Type> {
+    let labels = parameters.iter().map(Type::label).collect::<Vec<_>>();
+    CFunctionPointer::from_signature(labels.iter().map(String::as_str), &result.label())?;
+    let arguments = if parameters.is_empty() {
+        Type::builtin(BuiltinType::Unit)
+    } else {
+        Type::app("Tuple", parameters.to_vec())
+    };
+    Some(Type::app(
+        C_FUNCTION_POINTER,
+        vec![arguments, result.clone()],
+    ))
 }
 
 fn extern_function_value(
@@ -147,16 +176,8 @@ fn extern_function_value(
             parameters, result, ..
         } = ty
         {
-            let labels = parameters.iter().map(Type::label).collect::<Vec<_>>();
-            if CFunctionPointer::from_signature(labels.iter().map(String::as_str), &result.label())
-                .is_some()
-            {
-                let args = if parameters.is_empty() {
-                    Type::builtin(BuiltinType::Unit)
-                } else {
-                    Type::app("Tuple", parameters.clone())
-                };
-                *ty = Type::app(C_FUNCTION_POINTER, vec![args, result.as_ref().clone()]);
+            if let Some(pointer) = function_pointer_type(parameters, result) {
+                *ty = pointer;
                 return Some(TypedExprKindDraft::ExternAddress {
                     binding: metadata.canonical_name.as_deref().unwrap_or(name).to_owned(),
                 });
@@ -167,7 +188,7 @@ fn extern_function_value(
         span,
         name,
         "ffi.contract.function_value_unsupported",
-        "この extern 宣言には固定引数のスカラー C 関数ポインタを作れません",
+        "この extern 宣言からは C の関数ポインタを作れません。引数の個数を固定し、引数と戻り値を C のスカラーかポインタにしてください",
     ));
     None
 }

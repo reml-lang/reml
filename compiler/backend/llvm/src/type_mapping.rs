@@ -129,7 +129,7 @@ pub(crate) fn struct_llvm_type(name: &str) -> String {
 /// 箱に入れない C の番地。LLVM では `ptr` と同じ型で、コード生成の中でだけ箱と区別する。
 pub(crate) const C_ADDRESS_LLVM_TYPE: &str = "%reml.c_address";
 
-/// null を許す番地。`Option<CPtr<T>>` と `Option<CMutPtr<T>>` の値で、null が `None` を表す。
+/// null を許す番地。`Option<CPtr<T>>` や `Option<FnPtr<...>>` の値で、null が `None` を表す。
 pub(crate) const NULLABLE_C_ADDRESS_LLVM_TYPE: &str = "%reml.c_nullable_address";
 
 pub(crate) fn c_address_llvm_type(nullable: bool) -> &'static str {
@@ -140,7 +140,7 @@ pub(crate) fn c_address_llvm_type(nullable: bool) -> &'static str {
     }
 }
 
-/// 番地のまま扱う型名なら、null を許すかを返す。`CPtr<T>`、`CMutPtr<T>` と、それを1度だけ
+/// 番地のまま扱う型名なら、null を許すかを返す。`CPtr<T>`、`CMutPtr<T>`、`FnPtr` と、それを1度だけ
 /// `Option` に包んだ型が当たる。値と共有参照は同じ扱いになる。
 pub(crate) fn c_address_nullability(token: &str) -> Option<bool> {
     let token = token.trim();
@@ -148,7 +148,7 @@ pub(crate) fn c_address_nullability(token: &str) -> Option<bool> {
         .strip_prefix('&')
         .filter(|target| !target.starts_with("write "))
         .unwrap_or(token);
-    reml_mir::c_scalar::CObjectPointer::from_type_token(token).map(|pointer| pointer.nullable)
+    reml_mir::c_scalar::c_address_nullability(token)
 }
 
 pub(crate) const INTEGER_SLICE_LLVM_TYPE: &str = "{i64, ptr}";
@@ -350,7 +350,9 @@ impl TypeMappingContext {
             CStructFieldType::Scalar { .. } | CStructFieldType::CInteger { .. } => {
                 self.c_struct_scalar_layout(self.c_struct_field_scalar(ty)?)
             }
-            CStructFieldType::Pointer { .. } => Some(self.c_struct_pointer_layout()),
+            CStructFieldType::Pointer { .. } | CStructFieldType::FunctionPointer { .. } => {
+                Some(self.c_struct_pointer_layout())
+            }
             CStructFieldType::Struct { name } => Some(self.c_struct(name)?.0.value),
             CStructFieldType::Array { element, length } => {
                 let layout = self.c_struct_field_layout(element)?;

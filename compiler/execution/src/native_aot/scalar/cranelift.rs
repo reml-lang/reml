@@ -733,7 +733,7 @@ fn compile_into_module<M: Module>(
                             .extend(external.params.iter().map(|parameter| match parameter {
                                 CParameterType::Scalar(ty) => c_parameter(*ty),
                                 CParameterType::Address(_)
-                                | CParameterType::FunctionPointer(_)
+                                | CParameterType::FunctionPointer(_) | CParameterType::NullableFunctionPointer(_)
                                 | CParameterType::BorrowedCallback(_)
                                 | CParameterType::RetainedCallback
                                 | CParameterType::Borrowed(_)
@@ -748,7 +748,7 @@ fn compile_into_module<M: Module>(
                         match &external.result {
                             CReturnType::Scalar(ty) => signature.returns.push(c_parameter(*ty)),
                             CReturnType::Address(_)
-                            | CReturnType::FunctionPointer(_)
+                            | CReturnType::FunctionPointer(_) | CReturnType::NullableFunctionPointer(_)
                             | CReturnType::OwnedForeign(_) => {
                                 signature.returns.push(AbiParam::new(pointer))
                             }
@@ -1412,7 +1412,7 @@ fn compile_into_module<M: Module>(
                             let result = match &signature.result {
                                 CReturnType::Void => builder.ins().iconst(int, 0),
                                 CReturnType::Address(_)
-                                | CReturnType::FunctionPointer(_)
+                                | CReturnType::FunctionPointer(_) | CReturnType::NullableFunctionPointer(_)
                                 | CReturnType::OwnedForeign(_) => builder.inst_results(call)[0],
                                 CReturnType::Scalar(ty) => extern_result(&mut builder, *ty, call),
                             };

@@ -221,6 +221,7 @@ fn is_known_legacy_expr_kind(kind: &str) -> bool {
             | "index"
             | "identifier"
             | "extern_address"
+            | "function_address"
             | "unknown"
     )
 }

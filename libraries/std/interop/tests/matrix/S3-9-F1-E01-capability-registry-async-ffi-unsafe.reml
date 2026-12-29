@@ -96,7 +96,7 @@ fn main() -> Result<AsyncMetrics, CapabilityError> {
     allocate_raw: (_size, _align) => Ok({ addr: 1 }),
     deallocate_raw: (_ptr, _size, _align) => Ok(()),
     track_allocation: (_ptr, _size) => Ok("alloc"),
-    verify_pointer: ptr => Ok({ addr: ptr.addr, size: 0 }),
+    verify_pointer: (ptr: { addr: int }) => Ok({ addr: ptr.addr, size: 0 }),
   }
   async_cap.get_metrics()
 }

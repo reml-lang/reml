@@ -1795,6 +1795,10 @@ pub enum MirExprKind {
     ExternAddress {
         binding: String,
     },
+    /// C の呼出規約で Reml の関数を呼ぶ中継の番地。
+    FunctionAddress {
+        function: MirExprId,
+    },
     /// A function call.
     Call {
         /// The callee expression ID.
@@ -3008,6 +3012,9 @@ impl MirExprBuilder {
             }
             typed::TypedExprKind::ExternAddress { binding } => MirExprKind::ExternAddress {
                 binding: binding.clone(),
+            },
+            typed::TypedExprKind::FunctionAddress { function } => MirExprKind::FunctionAddress {
+                function: self.lower_expr(function),
             },
             typed::TypedExprKind::Call {
                 callee,
@@ -4748,7 +4755,8 @@ fn collect_match_lowerings_from_expr(
                 }
             }
         }
-        typed::TypedExprKind::AsCast { expr, .. } => {
+        typed::TypedExprKind::AsCast { expr, .. }
+        | typed::TypedExprKind::FunctionAddress { function: expr } => {
             collect_match_lowerings_from_expr(expr, owner, plans);
         }
         typed::TypedExprKind::FormatCall { args, .. } => {

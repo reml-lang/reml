@@ -1,0 +1,27 @@
+// Reml の関数を、比較関数として C の `qsort` に渡す。
+use std.interop.c.function.FnPtr
+use std.interop.c.pointer as C
+
+extern "C" {
+  fn malloc(size: u64) -> CMutPtr<i64>;
+  fn free(memory: CMutPtr<i64>);
+  fn qsort(base: CMutPtr<i64>, count: u64, size: u64, compare: FnPtr<(CPtr<i64>, CPtr<i64>), i32>);
+}
+
+fn ascending(a: CPtr<i64>, b: CPtr<i64>) -> i32 = unsafe {
+  let x = C.load_unchecked(a)
+  let y = C.load_unchecked(b)
+  if x < y { -1 as i32 } else if x > y { 1 as i32 } else { 0 as i32 }
+}
+
+fn main() -> int = unsafe {
+  let values = malloc(24)
+  C.store_unchecked(values, 30)
+  C.store_unchecked(C.offset_mut(values, 1), 10)
+  C.store_unchecked(C.offset_mut(values, 2), 20)
+  qsort(values, 3, 8, ascending)
+  let first = C.load_unchecked(values)
+  let last = C.load_unchecked(C.offset_mut(values, 2))
+  free(values)
+  if first == 10 && last == 30 { 0 } else { 1 }
+}

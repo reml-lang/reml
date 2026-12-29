@@ -482,6 +482,8 @@ struct ModuleDecls {
     seen: HashSet<String>,
     /// Declarations of the C functions named in the source.
     externs: extern_declarations::ExternDeclarations,
+    /// C から呼ぶ中継を作り終えた関数。
+    c_entries: HashSet<String>,
 }
 
 impl ModuleDecls {
@@ -2141,6 +2143,10 @@ pub enum MirExprKind {
         summary: String,
     },
     /// Resolved external C symbol and call contract.
+    /// Reml の関数を C の呼出規約で呼ぶ番地。`function` は関数の名前だけを表し、値としては評価しない。
+    FunctionAddress {
+        function: MirExprId,
+    },
     ExternCallee {
         aggregate: Option<Box<crate::integration::aggregate_ffi::AggregateCall>>,
         signature: Box<FfiCallSignature>,
@@ -6377,7 +6383,9 @@ fn collect_free_identifiers(
                 collect_free_identifiers(*input, expr_map, bound, free, visited);
             }
         }
-        MirExprKind::ExternCallee { .. } | MirExprKind::Unknown => {}
+        MirExprKind::ExternCallee { .. }
+        | MirExprKind::FunctionAddress { .. }
+        | MirExprKind::Unknown => {}
     }
 }
 
@@ -8813,6 +8821,7 @@ fn seed_match_binding_dependencies(
         | MirExprKind::LoopControl { .. }
         | MirExprKind::Lambda { .. }
         | MirExprKind::ExternCallee { .. }
+        | MirExprKind::FunctionAddress { .. }
         | MirExprKind::Unknown => {}
     }
 }
@@ -9727,6 +9736,7 @@ fn collect_lambda_nested_exprs_inner(
         | MirExprKind::LoopControl { .. }
         | MirExprKind::Identifier { .. }
         | MirExprKind::ExternCallee { .. }
+        | MirExprKind::FunctionAddress { .. }
         | MirExprKind::Unknown => {}
         MirExprKind::AsCast { expr, .. } => {
             collect_lambda_nested_exprs_inner(*expr, expr_map, nested, visited);
@@ -17846,6 +17856,7 @@ fn infer_expr_type_hint(
         MirExprKind::Call { .. }
         | MirExprKind::Identifier { .. }
         | MirExprKind::ExternCallee { .. }
+        | MirExprKind::FunctionAddress { .. }
         | MirExprKind::FieldAccess { .. }
         | MirExprKind::TupleAccess { .. }
         | MirExprKind::Tuple { .. }
@@ -23461,6 +23472,9 @@ fn emit_value_expr_unlocated(
         }
         MirExprKind::ExternCallee { signature, .. } => {
             value::call::emit_extern_address(signature, ssa)
+        }
+        MirExprKind::FunctionAddress { function } => {
+            value::function_address::emit(&expr.ty, *function, expr_map, ssa)
         }
         MirExprKind::Unknown => value::recovery::unknown(expr_id, ssa),
     }

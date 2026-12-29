@@ -28,6 +28,16 @@ pub(super) fn result_type(
         metrics,
         violations,
     } = state;
+    // 関数の値には欄も組込みのメソッドもない。
+    let referent = super::super::super::pattern_referent(&target_ty);
+    if matches!(referent, Type::Arrow { .. } | Type::Forall { .. }) {
+        violations.push(TypecheckViolation::value_unknown_member(
+            field.span,
+            &referent.source_display().to_string(),
+            &field.name,
+        ));
+        return var_gen.fresh_type();
+    }
     let unit = Type::builtin(BuiltinType::Unit);
     let int_ty = Type::builtin(BuiltinType::Int);
     let parser_of = |ty| Type::app("Parser", vec![ty]);

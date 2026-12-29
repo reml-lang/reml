@@ -3,7 +3,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 
-use reml_mir::c_scalar::{CIntegerType, CObjectPointer, CReturnType, CScalarType};
+use reml_mir::c_scalar::{
+    CFunctionPointer, CIntegerType, CObjectPointer, CReturnType, CScalarType,
+};
 use reml_contracts::target_layout::c_struct::{CStructDeclaration, CStructFieldType};
 
 use super::{MirModuleSpec, SharedExternBinding};
@@ -13,6 +15,8 @@ use crate::type_mapping::TypeMappingContext;
 pub enum AggregateValue {
     Scalar(CScalarType),
     Address(CObjectPointer),
+    /// 関数の番地。
+    FunctionPointer { nullable: bool },
     Struct(String),
 }
 
@@ -39,6 +43,8 @@ impl AggregateCall {
                 Some(AggregateValue::Scalar(scalar))
             } else if let Some(address) = CObjectPointer::from_type_token(token) {
                 Some(AggregateValue::Address(address))
+            } else if let Some((_, nullable)) = CFunctionPointer::from_address_type_token(token) {
+                Some(AggregateValue::FunctionPointer { nullable })
             } else {
                 structs
                     .iter()
@@ -92,7 +98,7 @@ impl AggregateValue {
             Self::Scalar(CScalarType::Float32) => "f32".into(),
             Self::Scalar(CScalarType::Float64) => "f64".into(),
             Self::Scalar(CScalarType::Bool) => "bool".into(),
-            Self::Address(_) => "ptr".into(),
+            Self::Address(_) | Self::FunctionPointer { .. } => "ptr".into(),
             Self::Struct(name) => {
                 let name = crate::codegen::sanitize_llvm_ident(name);
                 format!("s{}{name}", name.len())
@@ -230,6 +236,7 @@ fn append_structure<'a>(
             CStructFieldType::Scalar { scalar } => scalar_c_type(*scalar),
             CStructFieldType::CInteger { integer } => integer.c_name().into(),
             CStructFieldType::Pointer { target, mutable, .. } => address_c_type(target, *mutable, names),
+            CStructFieldType::FunctionPointer { .. } => address_c_type("Unit", true, names),
             CStructFieldType::Struct { name } => {
                 append_structure(name, declarations, names, written, output, mapping)?;
                 names[name.as_str()].clone()
@@ -266,6 +273,7 @@ fn append_shim(call: &AggregateCall, names: &BTreeMap<&str, String>, output: &mu
     let c_type = |value: &AggregateValue| match value {
         AggregateValue::Scalar(scalar) => scalar_c_type(*scalar),
         AggregateValue::Address(pointer) => address_c_type(&pointer.target, pointer.mutable, names),
+        AggregateValue::FunctionPointer { .. } => address_c_type("Unit", true, names),
         AggregateValue::Struct(name) => names[name.as_str()].clone(),
     };
     let result = call.result.as_ref().map_or_else(|| "void".into(), c_type);

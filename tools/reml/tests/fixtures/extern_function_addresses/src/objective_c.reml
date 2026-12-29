@@ -1,0 +1,82 @@
+// 実行時に Objective-C のクラスを作り、Reml の関数をメソッドとして登録する。
+module main
+
+use std.interop.c.pointer as Pointer
+use std.interop.c.function.FnPtr
+
+type Id = Option<CPtr<u8>>
+type Name = std.interop.c.string.CStrView
+
+@link(framework: "Foundation")
+@link(library: "objc")
+extern "C" {
+  fn objc_getClass(name: Name) -> Id;
+  fn objc_allocateClassPair(parent: Id, name: Name, extra: u64) -> Id;
+  fn objc_registerClassPair(class: Id);
+  fn sel_registerName(name: Name) -> Id;
+  fn class_addIvar(class: Id, name: Name, size: u64, alignment: u8, types: Name) -> bool;
+  fn class_getInstanceVariable(class: Id, name: Name) -> Id;
+  fn ivar_getOffset(variable: Id) -> i64;
+  // メソッドの型ごとに、同じ C 関数を宣言する。
+  @link_name("class_addMethod")
+  fn add_method_i64(class: Id, selector: Id, method: FnPtr<(CMutPtr<u8>, CPtr<u8>, i64), i64>, types: Name) -> bool;
+  @link_name("class_addMethod")
+  fn add_method_f64(class: Id, selector: Id, method: FnPtr<(CPtr<u8>, CPtr<u8>, f64, bool), f64>, types: Name) -> bool;
+  @link_name("class_addMethod")
+  fn add_method_object(class: Id, selector: Id, method: FnPtr<(CMutPtr<u8>, CPtr<u8>, Id), ()>, types: Name) -> bool;
+  @link_name("objc_msgSend") fn send_id(target: Id, selector: Id) -> Id;
+  @link_name("objc_msgSend") fn send_text(target: Id, selector: Id, text: Name) -> Id;
+  @link_name("objc_msgSend") fn send_i64(target: Id, selector: Id, value: i64) -> i64;
+  @link_name("objc_msgSend") fn send_f64(target: Id, selector: Id, value: f64, negate: bool) -> f64;
+  @link_name("objc_msgSend") fn send_observe(target: Id, selector: Id, observer: Id, method: Id, name: Id, object: Id);
+  @link_name("objc_msgSend") fn send_post(target: Id, selector: Id, name: Id, object: Id);
+  @link_name("objc_msgSend") fn send_remove(target: Id, selector: Id, observer: Id);
+  @link_name("objc_msgSend") fn send_release(target: Id, selector: Id);
+}
+
+// オブジェクトの中に置いた合計を指す。
+fn total(object: CMutPtr<u8>) -> CMutPtr<i64> = unsafe {
+  let class = send_id(Some(Pointer.as_const(object)), sel_registerName(c"class"))
+  let offset = ivar_getOffset(class_getInstanceVariable(class, c"total")) as int
+  Pointer.cast_mut(Pointer.offset_mut(object, offset))
+}
+
+fn add(this: CMutPtr<u8>, _selector: CPtr<u8>, value: i64) -> i64 = unsafe {
+  let sum = Pointer.load_unchecked(Pointer.as_const(total(this))) + value
+  Pointer.store_unchecked(total(this), sum)
+  sum
+}
+
+fn scale(_this: CPtr<u8>, _selector: CPtr<u8>, value: f64, negate: bool) -> f64 =
+  if negate { value * -1.5 } else { value * 1.5 }
+
+// 通知センターが呼ぶ。
+fn notified(this: CMutPtr<u8>, selector: CPtr<u8>, _notification: Id) -> () = {
+  let _ = add(this, selector, 100)
+}
+
+fn main() -> int = unsafe {
+  let class = objc_allocateClassPair(objc_getClass(c"NSObject"), c"RemlCounter", 0)
+  if !class_addIvar(class, c"total", 8, 3, c"q") { return 1 }
+  if !add_method_i64(class, sel_registerName(c"add:"), add, c"q@:q") { return 2 }
+  if !add_method_f64(class, sel_registerName(c"scale:negate:"), scale, c"d@:dB") { return 3 }
+  if !add_method_object(class, sel_registerName(c"notified:"), notified, c"v@:@") { return 4 }
+  objc_registerClassPair(class)
+
+  let counter = send_id(class, sel_registerName(c"new"))
+  if send_i64(counter, sel_registerName(c"add:"), 40) != 40 { return 5 }
+  if send_i64(counter, sel_registerName(c"add:"), 2) != 42 { return 6 }
+  if send_f64(counter, sel_registerName(c"scale:negate:"), 2.0, true) != -3.0 { return 7 }
+
+  let center = send_id(objc_getClass(c"NSNotificationCenter"), sel_registerName(c"defaultCenter"))
+  let name = send_text(objc_getClass(c"NSString"), sel_registerName(c"stringWithUTF8String:"), c"RemlDidCount")
+  let post = sel_registerName(c"postNotificationName:object:")
+  send_observe(center, sel_registerName(c"addObserver:selector:name:object:"), counter, sel_registerName(c"notified:"), name, None)
+  send_post(center, post, name, None)
+  send_post(center, post, name, None)
+  send_remove(center, sel_registerName(c"removeObserver:"), counter)
+  send_post(center, post, name, None)
+  let result = send_i64(counter, sel_registerName(c"add:"), 0)
+  send_release(counter, sel_registerName(c"release"))
+  if result == 242 { 0 } else { 8 }
+}

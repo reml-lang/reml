@@ -130,7 +130,7 @@ impl Lowerer<'_> {
                 }
                 arguments[2] = self.box_field(arguments[2], *fallback);
                 self.track_temporary(arguments[2]);
-                let owner = self.module.types.callback_handle(signature.clone());
+                let owner = self.module.types.callback_handle(&signature)?;
                 if self.module.types.results[layout] != [owner, ScalarType::FfiError] {
                     return Err(self.error(id, "コールバックのハンドルに必要な型が一致しません"));
                 }

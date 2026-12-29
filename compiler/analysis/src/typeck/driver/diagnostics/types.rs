@@ -496,6 +496,7 @@ impl TypecheckViolation {
                 array_length_hint(&expected, &actual)
                     + tuple_parameter_hint(&expected, &actual)
                     + numeric_cast_hint(&expected, &actual)
+                    + function_pointer_hint(&expected, &actual)
             ),
             span: Some(span),
             notes,
@@ -541,6 +542,17 @@ fn array_length_hint(expected: &Type, actual: &Type) -> String {
 }
 
 /// タプル1個を渡す場所に、要素と同じ個数の引数を取る関数があれば、分解する書き方を勧める。
+fn function_pointer_hint(expected: &Type, actual: &Type) -> &'static str {
+    match (expected, actual) {
+        (Type::App { constructor, .. }, Type::Arrow { .. })
+            if constructor.as_str() == reml_mir::c_scalar::C_FUNCTION_POINTER =>
+        {
+            "C の関数ポインタになるのは、この位置に直接書いたトップレベルの関数の名前です。変数に入れるときは `let f: FnPtr<...> = 関数名` と型を書いてください。引数と戻り値は C のスカラーかポインタに限ります。"
+        }
+        _ => "",
+    }
+}
+
 fn tuple_parameter_hint(expected: &Type, actual: &Type) -> &'static str {
     let (
         Type::Arrow { parameters, .. },

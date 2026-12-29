@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use serde::{Deserialize, Serialize};
 
-use reml_mir::c_scalar::{CIntegerDataModel, CIntegerType, CObjectPointer, CScalarType};
+use reml_mir::c_scalar::{CFunctionPointer, CIntegerDataModel, CIntegerType, CObjectPointer, CScalarType};
 
 use super::PhysicalTargetLayoutError;
 
@@ -34,6 +34,12 @@ pub enum CStructFieldType {
     Pointer {
         target: String,
         mutable: bool,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        nullable: bool,
+    },
+    /// `FnPtr` の番地。`signature` は `FnPtr<引数, 戻り値>` の型名。
+    FunctionPointer {
+        signature: String,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         nullable: bool,
     },
@@ -104,6 +110,16 @@ impl CStructFieldType {
         }
     }
 
+    /// 番地を1つ置く欄なら、null を許すかを返す。
+    pub fn address_nullability(&self) -> Option<bool> {
+        match self {
+            Self::Pointer { nullable, .. } | Self::FunctionPointer { nullable, .. } => {
+                Some(*nullable)
+            }
+            _ => None,
+        }
+    }
+
     pub fn matches_source_token(&self, token: &str) -> bool {
         let token = token.trim();
         match self {
@@ -119,6 +135,12 @@ impl CStructFieldType {
                 nullable: *nullable,
             }
             .accepts_type_token(token),
+            Self::FunctionPointer {
+                signature,
+                nullable,
+            } => CFunctionPointer::from_type_token(signature).is_some_and(|signature| {
+                CFunctionPointer::from_address_type_token(token) == Some((signature, *nullable))
+            }),
             Self::Struct { name } => token == name,
             Self::Array { element, length } => token
                 .strip_prefix('[')
@@ -158,6 +180,11 @@ impl CStructFieldType {
                 nullable: *nullable,
             }
             .type_token(),
+            Self::FunctionPointer {
+                signature,
+                nullable: false,
+            } => signature.clone(),
+            Self::FunctionPointer { signature, .. } => format!("Option<{signature}>"),
             Self::Struct { name } => name.clone(),
             Self::Array { element, length } => format!("[{}; {length}]", element.source_token()),
         }
@@ -368,7 +395,9 @@ where
                         invalid(format!("C スカラー型の配置を確定できません: {scalar:?}"))
                     })
             }
-            CStructFieldType::Pointer { .. } => Ok(self.pointer_layout),
+            CStructFieldType::Pointer { .. } | CStructFieldType::FunctionPointer { .. } => {
+                Ok(self.pointer_layout)
+            }
             CStructFieldType::Array { element, length } => {
                 let element = self.field_layout(element)?;
                 let size = element

@@ -12,6 +12,7 @@ use super::super::{
 use crate::parser::ast::TypeDeclBody;
 
 mod builder_fields;
+pub(super) mod settled;
 mod structural_fields;
 pub(in crate::typeck::driver) fn infer(
     expr: &Expr,
@@ -187,7 +188,6 @@ pub(super) fn infer_with_receiver(
         // 型名だけの式には型がないので、解決できないメンバーをここで拒否する。
         if let ExprKind::Identifier(owner) = &target.kind {
             if !value_member
-                && state.env.lookup(&owner.name).is_none()
                 && state.env.lookup_type_decl(&owner.name).is_some()
                 && state
                     .env
@@ -384,6 +384,7 @@ pub(super) fn infer_with_receiver(
                 Vec::new(),
             );
         }
+        let receiver_ty = target_ty.clone();
         let result_ty = structural_fields::result_type(
             field,
             &target_result,
@@ -398,6 +399,7 @@ pub(super) fn infer_with_receiver(
                 violations: state.violations,
             },
         );
+        settled::record(field, &receiver_ty, &result_ty, state);
         make_typed(
             expr,
             TypedExprKindDraft::FieldAccess {

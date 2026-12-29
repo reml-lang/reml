@@ -1,9 +1,9 @@
 //! 元のレコードと更新式を一度ずつ評価し、新しいレコードを組み立てる。
 
 use super::super::{
-    coerce_expected_literal, expand_type_aliases, infer_expr_with_state, make_typed,
-    unify_with_span, BuiltinType, Constraint, Expr, ExprKind, HashSet, Ident, InferState, Type,
-    TypecheckViolation, TypedExprDraft, TypedExprKindDraft,
+    coerce_expected_literal, expand_type_aliases, infer_expr_with_expected, infer_expr_with_state,
+    make_typed, unify_with_span, BuiltinType, Constraint, Expr, ExprKind, HashSet, Ident,
+    InferState, Type, TypecheckViolation, TypedExprDraft, TypedExprKindDraft,
 };
 use super::literal::declared_record_shape;
 use super::operand_bindings::{bind_operand, with_operand_bindings};
@@ -55,7 +55,10 @@ pub(in crate::typeck::driver) fn infer(
     let mut dicts = base.dict_ref_ids.clone();
     for field in fields {
         let name = &field.key.name;
-        let mut value = infer_expr_with_state(&field.value, state);
+        let expected = base_fields
+            .get(name)
+            .map(|expected| state.solver.substitution().apply(expected));
+        let mut value = infer_expr_with_expected(&field.value, expected.as_ref(), state);
         state.env.mark_editor_field_shorthand(&field.key, field.value.span);
         if !updated.insert(name.as_str()) {
             state
@@ -67,7 +70,7 @@ pub(in crate::typeck::driver) fn infer(
                 ));
             continue;
         }
-        let Some(expected) = base_fields.get(name) else {
+        let Some(expected) = expected else {
             state
                 .violations
                 .push(TypecheckViolation::record_field_error(
@@ -80,7 +83,6 @@ pub(in crate::typeck::driver) fn infer(
                 ));
             continue;
         };
-        let expected = state.solver.substitution().apply(expected);
         coerce_expected_literal(&mut value, &expected, state);
         state.stats.constraints += 1;
         state.metrics.record_constraint("record.update.field");

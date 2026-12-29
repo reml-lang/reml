@@ -364,6 +364,7 @@ pub(super) fn materialize_expr(
         }
         Expr::PerformCall { call } => visit(&mut call.argument),
         Expr::AsCast { expr, .. }
+        | Expr::FunctionAddress { function: expr }
         | Expr::FieldAccess { target: expr, .. }
         | Expr::TupleAccess { target: expr, .. }
         | Expr::Rec { target: expr, .. }

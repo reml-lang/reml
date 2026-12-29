@@ -651,6 +651,8 @@ pub enum TypedExprKind {
         #[serde(default, skip_serializing_if = "is_false")]
         is_constructor: bool,
     },
+    /// Reml の関数を C の関数ポインタに変換した値。
+    FunctionAddress { function: Box<TypedExpr> },
     /// A format call.
     FormatCall {
         /// The format string.

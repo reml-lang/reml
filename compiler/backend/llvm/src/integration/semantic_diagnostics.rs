@@ -44,6 +44,15 @@ impl MirModuleSpec {
                 .iter()
                 .any(SharedExternBinding::has_borrowed_callback)
     }
+
+    /// Reml の関数を C の関数ポインタに変換しているか。
+    pub(super) fn takes_function_address(&self) -> bool {
+        self.functions
+            .iter()
+            .flat_map(|function| &function.exprs)
+            .any(|expr| matches!(expr.kind, MirExprKindJson::FunctionAddress { .. }))
+    }
+
     #[cfg(test)]
     pub(super) fn collect_todo_diagnostics(&self) -> Vec<String> {
         self.collect_target_todo_diagnostics(&self.externs)
@@ -132,6 +141,7 @@ impl MirModuleSpec {
                     || matches!(
                         expr.kind,
                         MirExprKindJson::ExternAddress { .. }
+                            | MirExprKindJson::FunctionAddress { .. }
                             | MirExprKindJson::Call {
                                 extern_binding: Some(_),
                                 ..
@@ -145,13 +155,6 @@ impl MirModuleSpec {
                 .map(|expr| (expr.id, expr))
                 .collect::<BTreeMap<_, _>>();
             collect_callback_call_diagnostics(function_name, body, &exprs, &mut diagnostics);
-            collect_function_pointer_storage(
-                function_name,
-                body,
-                &exprs,
-                &functions,
-                &mut diagnostics,
-            );
             for expr in body {
                 let (callee, args, binding_name) = match &expr.kind {
                     MirExprKindJson::ExternAddress { binding } => {
@@ -168,6 +171,32 @@ impl MirModuleSpec {
                         }
                         continue;
                     }
+                    MirExprKindJson::FunctionAddress { function } => {
+                        let declared = exprs
+                            .get(function)
+                            .and_then(|value| match &value.kind {
+                                MirExprKindJson::Identifier { ident } => {
+                                    ident.get("name").and_then(Value::as_str)
+                                }
+                                _ => None,
+                            })
+                            .and_then(|name| functions.get(name))
+                            .and_then(|function| {
+                                CFunctionPointer::from_signature(
+                                    function.params.iter().map(|param| param.ty.as_str()),
+                                    &function.return_type,
+                                )
+                            });
+                        if declared.is_none()
+                            || declared != CFunctionPointer::from_type_token(&expr.ty)
+                        {
+                            diagnostics.push(format!(
+                                "backend.mir.extern.function_address_unresolved: function={function_name} expr_id={} type={} help=本体のある Reml の関数を渡してください。標準関数は、呼び出す関数を書いて包みます",
+                                expr.id, expr.ty
+                            ));
+                        }
+                        continue;
+                    }
                     MirExprKindJson::Call {
                         callee,
                         args,
@@ -177,14 +206,16 @@ impl MirModuleSpec {
                             .get(callee)
                             .filter(|callee| callee.ty.trim_start().starts_with(C_FUNCTION_POINTER))
                         {
-                            let declared = CFunctionPointer::from_type_token(&callee.ty);
                             let arguments = args
                                 .iter()
                                 .map(|arg| exprs.get(arg).map(|value| value.ty.as_str()))
                                 .collect::<Option<Vec<_>>>();
-                            let actual = arguments
-                                .and_then(|args| CFunctionPointer::from_signature(args, &expr.ty));
-                            if declared.is_none() || declared != actual {
+                            let matches = CFunctionPointer::from_type_token(&callee.ty)
+                                .zip(arguments)
+                                .is_some_and(|(declared, arguments)| {
+                                    declared.accepts_call(arguments.into_iter(), &expr.ty)
+                                });
+                            if !matches {
                                 diagnostics.push(format!(
                                     "backend.mir.extern.indirect_signature_mismatch: function={function_name} expr_id={} callee_type={}",
                                     expr.id, callee.ty
@@ -306,92 +337,6 @@ fn collect_callback_call_diagnostics(
     }
 }
 
-fn collect_function_pointer_storage(
-    function_name: &str,
-    body: &[MirExprJson],
-    exprs: &BTreeMap<usize, &MirExprJson>,
-    functions: &BTreeMap<&str, &MirFunctionEnvelope<MirExprJson>>,
-    diagnostics: &mut Vec<String>,
-) {
-    // The payload of a managed value is reference-counted. Dedicated boxing for code addresses is still undecided.
-    let direct_callees = body
-        .iter()
-        .filter_map(|expr| match expr.kind {
-            MirExprKindJson::Call { callee, .. } => Some(callee),
-            _ => None,
-        })
-        .collect::<BTreeSet<_>>();
-    let contains_pointer = |id: &usize| {
-        exprs
-            .get(id)
-            .is_some_and(|expr| expr.ty.contains(C_FUNCTION_POINTER))
-    };
-    for expr in body {
-        let nested_type = expr.ty.contains(C_FUNCTION_POINTER)
-            && CFunctionPointer::from_type_token(&expr.ty).is_none();
-        let direct_callee = matches!(expr.kind, MirExprKindJson::Identifier { .. })
-            && direct_callees.contains(&expr.id);
-        let needs_managed_value = match &expr.kind {
-            MirExprKindJson::Tuple { elements } | MirExprKindJson::Array { elements } => {
-                elements.iter().any(contains_pointer)
-            }
-            MirExprKindJson::Record { fields, .. } => {
-                fields.iter().any(|field| contains_pointer(&field.value))
-            }
-            MirExprKindJson::Lambda { captures, .. } => captures
-                .iter()
-                .any(|capture| capture.ty.contains(C_FUNCTION_POINTER)),
-            MirExprKindJson::PerformCall { call } => contains_pointer(&call.argument),
-            MirExprKindJson::Resume { value } => contains_pointer(value),
-            MirExprKindJson::Call {
-                callee,
-                args,
-                extern_binding: None,
-            } if expr.ty.contains(C_FUNCTION_POINTER) || args.iter().any(contains_pointer) => {
-                !direct_function_pointer_abi(exprs, functions, *callee, args, &expr.ty)
-            }
-            _ => false,
-        };
-        if (nested_type && !direct_callee) || needs_managed_value {
-            diagnostics.push(format!(
-                "backend.mir.extern.function_pointer_storage_unsupported: function={function_name} expr_id={} type={}",
-                expr.id, expr.ty
-            ));
-        }
-    }
-}
-
-fn direct_function_pointer_abi(
-    exprs: &BTreeMap<usize, &MirExprJson>,
-    functions: &BTreeMap<&str, &MirFunctionEnvelope<MirExprJson>>,
-    callee: usize,
-    args: &[usize],
-    result: &str,
-) -> bool {
-    let Some(callee) = exprs.get(&callee) else {
-        return false;
-    };
-    let MirExprKindJson::Identifier { ident } = &callee.kind else {
-        return false;
-    };
-    let Some(name) = ident.get("name").and_then(Value::as_str) else {
-        return false;
-    };
-    let Some(function) = functions.get(name) else {
-        return false;
-    };
-    let pointer_layout_matches = |expected, actual| {
-        CFunctionPointer::from_type_token(expected) == CFunctionPointer::from_type_token(actual)
-    };
-    function.params.len() == args.len()
-        && pointer_layout_matches(&function.return_type, result)
-        && function.params.iter().zip(args).all(|(parameter, arg)| {
-            exprs
-                .get(arg)
-                .is_some_and(|actual| pointer_layout_matches(&parameter.ty, &actual.ty))
-        })
-}
-
 fn type_token_contains_variable(token: &str, variable: &str) -> bool {
     token
         .split(|ch: char| !(ch.is_ascii_alphanumeric() || matches!(ch, '\'' | '_')))
@@ -409,6 +354,9 @@ fn mir_type_tokens_match(left: &str, right: &str) -> bool {
             .is_some_and(|ty| CReturnType::from_type_token(right) == Some(ty))
         || borrowed_pointee(left).is_some_and(|ty| borrowed_pointee(right) == Some(ty))
         || borrowed_pointer_row(left).is_some_and(|ty| borrowed_pointer_row(right) == Some(ty))
+        || CFunctionPointer::from_address_type_token(left).is_some_and(|pointer| {
+            CFunctionPointer::from_address_type_token(right) == Some(pointer)
+        })
         || CFunctionPointer::from_callback_type_token(left).is_some_and(|signature| {
             CFunctionPointer::from_callback_type_token(right) == Some(signature)
         })

@@ -1,0 +1,90 @@
+module main
+use package.functions as Functions
+use std.interop.c.function.FnPtr
+use std.interop.c.pointer as C
+
+type Many = FnPtr<(i8, f64, i16, f32, i32, f64, i64, f32, u8, f64, u16, f32, u32, f64, u64, f32, i8, f64, bool, f32, i16, f64, CPtr<i64>, f64), f64>
+
+extern "C" {
+  fn check_i8(f: FnPtr<(i8, i8), i8>) -> i32;
+  fn check_u8(f: FnPtr<(u8, u8), u8>) -> i32;
+  fn check_i16(f: FnPtr<(i16, i16), i16>) -> i32;
+  fn check_u16(f: FnPtr<(u16, u16), u16>) -> i32;
+  fn check_i32(f: FnPtr<(i32, i32), i32>) -> i32;
+  fn check_u32(f: FnPtr<(u32, u32), u32>) -> i32;
+  fn check_i64(f: FnPtr<(i64, i64), i64>) -> i32;
+  fn check_u64(f: FnPtr<(u64, u64), u64>) -> i32;
+  fn check_f32(f: FnPtr<(f32, f32), f32>) -> i32;
+  fn check_f64(f: FnPtr<(f64, f64), f64>) -> i32;
+  fn check_bool(f: FnPtr<(bool,), bool>) -> i32;
+  fn check_pointer(f: FnPtr<(CPtr<u8>,), CPtr<u8>>) -> i32;
+  fn check_nullable(f: FnPtr<(Option<CPtr<u8>>,), Option<CPtr<u8>>>) -> i32;
+  fn check_unit(f: FnPtr<(CMutPtr<i64>,), ()>) -> i32;
+  fn check_none(f: FnPtr<(), i64>) -> i32;
+  fn check_many(f: Many) -> i32;
+  fn apply(f: FnPtr<(i64,), i64>, value: i64) -> i64;
+  fn same_address(a: FnPtr<(i64,), i64>, b: FnPtr<(i64,), i64>) -> i32;
+  fn twice_in_c() -> FnPtr<(i64,), i64>;
+  fn on_threads(f: FnPtr<(i64,), i64>, threads: i64, count: i64, rounds: i64) -> i64;
+}
+
+fn add_i8(a: i8, b: i8) -> i8 = a + b
+fn add_u8(a: u8, b: u8) -> u8 = a + b
+fn add_i16(a: i16, b: i16) -> i16 = a + b
+fn add_u16(a: u16, b: u16) -> u16 = a + b
+fn add_i32(a: i32, b: i32) -> i32 = a + b
+fn add_u32(a: u32, b: u32) -> u32 = a + b
+fn add_i64(a: i64, b: i64) -> i64 = a + b
+fn add_u64(a: u64, b: u64) -> u64 = a + b
+fn add_f32(a: f32, b: f32) -> f32 = a + b
+fn add_f64(a: f64, b: f64) -> f64 = a + b
+fn negate(value: bool) -> bool = !value
+fn next(value: CPtr<u8>) -> CPtr<u8> = unsafe C.offset(value, 1)
+fn unchanged(value: Option<CPtr<u8>>) -> Option<CPtr<u8>> = value
+fn store(target: CMutPtr<i64>) -> () { unsafe { C.store_unchecked(target, 42) } }
+fn answer() -> i64 = 42
+fn many(a: i8, b: f64, c: i16, d: f32, e: i32, f: f64, g: i64, h: f32, i: u8, j: f64, k: u16, l: f32, m: u32, n: f64, o: u64, p: f32, q: i8, r: f64, s: bool, t: f32, u: i16, v: f64, w: CPtr<i64>, x: f64) -> f64 {
+  // 順番の入れ替わりも見つかるように、引数ごとに違う重みを掛ける。
+  let small = (a as f64) + (c as f64) * 2.0 + (e as f64) * 3.0 + (g as f64) * 4.0 + (i as f64) * 5.0 + (k as f64) * 6.0 + (m as f64) * 7.0 + (o as f64) * 8.0 + (q as f64) * 9.0 + (u as f64) * 10.0
+  let reals = b + (d as f64) * 2.0 + f * 3.0 + (h as f64) * 4.0 + j * 5.0 + (l as f64) * 6.0 + n * 7.0 + (p as f64) * 8.0 + r * 9.0 + (t as f64) * 10.0 + v * 11.0 + x * 12.0
+  if s { small + reals + (unsafe C.load_unchecked(w) as f64) } else { 0.0 }
+}
+
+// C を挟んで自分自身を呼ぶ。
+fn factorial(n: i64) -> i64 = if n <= 1 { 1 } else { n * unsafe apply(factorial, n - 1) }
+// 文字列を作り、内部の領域の確保と解放も行う。
+fn describe(n: i64) -> i64 = "value {n}".len() as i64
+fn call(f: FnPtr<(i64,), i64>, value: i64) -> i64 = unsafe f(value)
+fn call_pointer(f: FnPtr<(CPtr<u8>,), CPtr<u8>>, value: CPtr<u8>) -> CPtr<u8> = unsafe f(value)
+
+fn main() -> int = unsafe {
+  if check_i8(add_i8) != 1 { return 1 }
+  if check_u8(add_u8) != 1 { return 2 }
+  if check_i16(add_i16) != 1 { return 3 }
+  if check_u16(add_u16) != 1 { return 4 }
+  if check_i32(add_i32) != 1 { return 5 }
+  if check_u32(add_u32) != 1 { return 6 }
+  if check_i64(add_i64) != 1 { return 7 }
+  if check_u64(add_u64) != 1 { return 8 }
+  if check_f32(add_f32) != 1 { return 9 }
+  if check_f64(add_f64) != 1 { return 10 }
+  if check_bool(negate) != 1 { return 11 }
+  if check_pointer(next) != 1 { return 12 }
+  if check_nullable(unchanged) != 1 { return 13 }
+  if check_unit(store) != 1 { return 14 }
+  if check_none(answer) != 1 { return 15 }
+  if check_many(many) != 1 { return 16 }
+  if apply(factorial, 10) != 3628800 { return 17 }
+  // Reml から Reml の関数と C の関数を、同じ型で呼ぶ。
+  if call(factorial, 5) != 120 || call(twice_in_c(), 21) != 42 { return 18 }
+  // どのモジュールで変換しても、同じ関数の番地は等しい。
+  let local: FnPtr<(i64,), i64> = Functions.increment
+  if same_address(local, Functions.increment_pointer()) != 1 { return 19 }
+  if same_address(local, factorial) != 0 { return 20 }
+  if apply(Functions.increment, 41) != 42 { return 21 }
+  // 8本のスレッドから同時に呼び、その後スレッドの作成と終了を繰り返す。
+  if on_threads(Functions.increment, 8, 1000, 1) != 4032000 { return 22 }
+  if on_threads(describe, 8, 1000, 1) != 71204 { return 23 }
+  if on_threads(describe, 8, 1, 200) != 11200 { return 24 }
+  0
+}

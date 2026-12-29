@@ -218,25 +218,71 @@ pub fn c_variadic_argument_supported(token: &str) -> bool {
     c_variadic_scalar(token).is_some() || token == reml_api_ids::C_STR_VIEW_TYPE
 }
 
+/// `FnPtr` の引数と戻り値に置ける値。
+#[derive(Clone, Debug, Eq)]
+pub enum CDataType {
+    Scalar(CScalarType),
+    Address(CObjectPointer),
+}
+
+/// 番地が指す型は、宣言の綴りと正準の名前のどちらでも同じとみなす。
+impl PartialEq for CDataType {
+    fn eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Scalar(left), Self::Scalar(right)) => left == right,
+            (Self::Address(left), Self::Address(right)) => {
+                left.matches_type_token(&right.type_token())
+            }
+            _ => false,
+        }
+    }
+}
+
+impl CDataType {
+    pub fn from_type_token(token: &str) -> Option<Self> {
+        CScalarType::from_type_token(token)
+            .map(Self::Scalar)
+            .or_else(|| CObjectPointer::from_type_token(token).map(Self::Address))
+    }
+
+    pub fn scalar(&self) -> Option<CScalarType> {
+        match self {
+            Self::Scalar(scalar) => Some(*scalar),
+            Self::Address(_) => None,
+        }
+    }
+
+    pub fn address(&self) -> Option<&CObjectPointer> {
+        match self {
+            Self::Scalar(_) => None,
+            Self::Address(address) => Some(address),
+        }
+    }
+
+    /// この型の値として `token` の値を渡せるか。番地は書き込み権限を外して渡せる。
+    fn accepts_type_token(&self, token: &str) -> bool {
+        match self {
+            Self::Scalar(scalar) => CScalarType::from_type_token(token) == Some(*scalar),
+            Self::Address(address) => address.accepts_type_token(token),
+        }
+    }
+}
+
 /// Fixed-arity C signature carried by `FnPtr`. C uses `void` when there is no return value.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct CFunctionPointer {
+    pub params: Vec<CDataType>,
+    pub result: Option<CDataType>,
+}
+
+/// スカラーだけを受け渡す署名。`CallbackHandle` と、LLVM 以外の生成器が扱う。
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CScalarSignature {
     pub params: Vec<CScalarType>,
     pub result: Option<CScalarType>,
 }
 
-impl CFunctionPointer {
-    /// Selects a fixed-width scalar signature that can be exposed to C from a Reml function type label.
-    pub fn from_callable_type_token(token: &str) -> Option<Self> {
-        let (params, result) = token.split_once(" -> ")?;
-        let params = params.trim().strip_prefix('(')?.strip_suffix(')')?;
-        if params.is_empty() {
-            Self::from_signature([], result)
-        } else {
-            Self::from_signature(params.split(','), result)
-        }
-    }
-
+impl CScalarSignature {
     /// Matches native descriptors in parameter and return order.
     pub fn ffi_descriptor_tags(&self) -> Option<(Vec<u8>, u8)> {
         let params = self
@@ -250,6 +296,77 @@ impl CFunctionPointer {
         };
         Some((params, result))
     }
+}
+
+/// 型引数の並びを、入れ子の括弧の外にある `,` で分ける。
+fn split_type_arguments(text: &str) -> Vec<&str> {
+    let mut depth = 0usize;
+    let mut start = 0;
+    let mut parts = Vec::new();
+    let mut previous = ' ';
+    for (index, character) in text.char_indices() {
+        match character {
+            '<' | '(' | '[' | '{' => depth += 1,
+            '>' if previous == '-' => {}
+            '>' | ')' | ']' | '}' => depth = depth.saturating_sub(1),
+            ',' if depth == 0 => {
+                parts.push(text[start..index].trim());
+                start = index + 1;
+            }
+            _ => {}
+        }
+        previous = character;
+    }
+    parts.push(text[start..].trim());
+    parts
+}
+
+impl CFunctionPointer {
+    /// Selects a signature that can be exposed to C from a Reml function type label.
+    pub fn from_callable_type_token(token: &str) -> Option<Self> {
+        let (params, result) = token.split_once(" -> ")?;
+        let params = params.trim().strip_prefix('(')?.strip_suffix(')')?;
+        if params.is_empty() {
+            Self::from_signature([], result)
+        } else {
+            Self::from_signature(split_type_arguments(params), result)
+        }
+    }
+
+    /// 番地を含まないときの署名。
+    pub fn scalar_signature(&self) -> Option<CScalarSignature> {
+        Some(CScalarSignature {
+            params: self
+                .params
+                .iter()
+                .map(CDataType::scalar)
+                .collect::<Option<_>>()?,
+            result: match &self.result {
+                Some(ty) => Some(ty.scalar()?),
+                None => None,
+            },
+        })
+    }
+
+    /// この署名を持つ関数を、この引数で呼び、この型の結果を受け取れるか。
+    pub fn accepts_call<'a>(
+        &self,
+        args: impl ExactSizeIterator<Item = &'a str>,
+        result: &str,
+    ) -> bool {
+        args.len() == self.params.len()
+            && self
+                .params
+                .iter()
+                .zip(args)
+                .all(|(param, arg)| param.accepts_type_token(arg))
+            && Self::from_signature([], result).is_some_and(|actual| actual.result == self.result)
+    }
+
+    /// Matches native descriptors in parameter and return order.
+    pub fn ffi_descriptor_tags(&self) -> Option<(Vec<u8>, u8)> {
+        self.scalar_signature()?.ffi_descriptor_tags()
+    }
 
     pub fn from_signature<'a>(
         params: impl IntoIterator<Item = &'a str>,
@@ -257,12 +374,12 @@ impl CFunctionPointer {
     ) -> Option<Self> {
         let params = params
             .into_iter()
-            .map(CScalarType::from_type_token)
+            .map(CDataType::from_type_token)
             .collect::<Option<Vec<_>>>()?;
         let result = if is_void(result) {
             None
         } else {
-            Some(CScalarType::from_type_token(result)?)
+            Some(CDataType::from_type_token(result)?)
         };
         Some(Self { params, result })
     }
@@ -272,9 +389,20 @@ impl CFunctionPointer {
         Self::from_type_application(token, C_FUNCTION_POINTER)
     }
 
+    /// `FnPtr` か `Option<FnPtr>` の署名と、null を許すかを返す。`None` は null で表す。
+    pub fn from_address_type_token(token: &str) -> Option<(Self, bool)> {
+        let token = token.trim();
+        let optional = token
+            .strip_prefix("Option<")
+            .and_then(|inner| inner.strip_suffix('>'));
+        Self::from_type_token(optional.unwrap_or(token))
+            .map(|signature| (signature, optional.is_some()))
+    }
+
     /// Matches Reml-owned callbacks that can be borrowed for a synchronous C call.
     pub fn from_callback_type_token(token: &str) -> Option<Self> {
         Self::from_type_application(token, C_CALLBACK_HANDLE)
+            .filter(|signature| signature.scalar_signature().is_some())
     }
 
     fn from_type_application(token: &str, constructor: &str) -> Option<Self> {
@@ -283,12 +411,14 @@ impl CFunctionPointer {
             .strip_prefix(constructor)?
             .strip_prefix('<')?
             .strip_suffix('>')?;
-        let (params, result) = arguments.rsplit_once(',')?;
-        match params.trim() {
+        let [params, result] = split_type_arguments(arguments)[..] else {
+            return None;
+        };
+        match params {
             "Unit" | "()" => Self::from_signature([], result),
             tuple => {
                 let elements = tuple.strip_prefix("Tuple<")?.strip_suffix('>')?;
-                Self::from_signature(elements.split(','), result)
+                Self::from_signature(split_type_arguments(elements), result)
             }
         }
     }
@@ -299,6 +429,8 @@ pub enum CParameterType {
     Scalar(CScalarType),
     Address(CObjectPointer),
     FunctionPointer(CFunctionPointer),
+    /// `Option<FnPtr>`。`None` は null で渡す。
+    NullableFunctionPointer(CFunctionPointer),
     BorrowedCallback(CFunctionPointer),
     RetainedCallback,
     Borrowed(CScalarType),
@@ -330,6 +462,15 @@ pub struct CObjectPointer {
 }
 
 impl CObjectPointer {
+    /// 参照先の型を問わない番地。関数の番地を、C ポインタと同じ経路で受け渡すときに使う。
+    pub fn opaque(nullable: bool) -> Self {
+        Self {
+            target: "Unit".into(),
+            mutable: false,
+            nullable,
+        }
+    }
+
     pub fn from_type_token(token: &str) -> Option<Self> {
         let token = token.trim();
         let optional = token
@@ -384,6 +525,17 @@ pub fn c_object_types_match(left: &str, right: &str) -> bool {
             .is_some_and(|scalar| CScalarType::from_type_token(right) == Some(scalar))
         || CObjectPointer::from_type_token(left)
             .is_some_and(|pointer| pointer.matches_type_token(right))
+        || CFunctionPointer::from_address_type_token(left).is_some_and(|pointer| {
+            CFunctionPointer::from_address_type_token(right) == Some(pointer)
+        })
+}
+
+/// 番地のまま扱う型名なら、null を許すかを返す。C ポインタ、`FnPtr` と、それを1度だけ
+/// `Option` に包んだ型が当たる。
+pub fn c_address_nullability(token: &str) -> Option<bool> {
+    CObjectPointer::from_type_token(token)
+        .map(|pointer| pointer.nullable)
+        .or_else(|| CFunctionPointer::from_address_type_token(token).map(|(_, nullable)| nullable))
 }
 
 impl CParameterType {
@@ -513,6 +665,8 @@ pub enum CReturnType {
     Scalar(CScalarType),
     Address(CObjectPointer),
     FunctionPointer(CFunctionPointer),
+    /// `Option<FnPtr>`。null は `None` になる。
+    NullableFunctionPointer(CFunctionPointer),
     OwnedForeign(COwnedPointer),
 }
 
@@ -524,7 +678,14 @@ impl CReturnType {
         CScalarType::from_type_token(token)
             .map(Self::Scalar)
             .or_else(|| CObjectPointer::from_type_token(token).map(Self::Address))
-            .or_else(|| CFunctionPointer::from_type_token(token).map(Self::FunctionPointer))
+            .or_else(|| {
+                let (signature, nullable) = CFunctionPointer::from_address_type_token(token)?;
+                Some(if nullable {
+                    Self::NullableFunctionPointer(signature)
+                } else {
+                    Self::FunctionPointer(signature)
+                })
+            })
     }
 }
 
@@ -535,6 +696,64 @@ fn is_void(token: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn function_pointers_carry_scalars_and_object_pointers() {
+        let token = |arguments: &str| format!("{C_FUNCTION_POINTER}<{arguments}>");
+        let compare = CFunctionPointer::from_type_token(&token(
+            "Tuple<CPtr<Map<i32, i64>>, Option<CMutPtr<Int64>>, f64>, Option<CPtr<i32>>",
+        ))
+        .unwrap();
+        assert_eq!(compare.params.len(), 3);
+        assert!(compare.scalar_signature().is_none());
+        assert_eq!(compare.ffi_descriptor_tags(), None);
+        assert_eq!(
+            CFunctionPointer::from_callable_type_token(
+                "(CPtr<Map<i32, i64>>, Option<CMutPtr<i64>>, Float) -> Option<CPtr<Int32>>"
+            ),
+            Some(compare.clone())
+        );
+        assert!(compare.accepts_call(
+            ["CMutPtr<Map<i32, i64>>", "Option<CMutPtr<i64>>", "f64"].into_iter(),
+            "Option<CPtr<i32>>"
+        ));
+        assert!(!compare.accepts_call(
+            ["CPtr<Map<i32, i64>>", "Option<CPtr<i64>>", "f64"].into_iter(),
+            "Option<CPtr<i32>>"
+        ));
+        assert!(CFunctionPointer::from_type_token(&token("Unit, String")).is_none());
+        let callback = |arguments: &str| {
+            CFunctionPointer::from_callback_type_token(&format!("{C_CALLBACK_HANDLE}<{arguments}>"))
+        };
+        assert!(callback("Tuple<i32>, i32").is_some());
+        assert!(callback("Tuple<CPtr<i32>>, i32").is_none());
+    }
+
+    #[test]
+    fn optional_function_pointers_are_one_nullable_address() {
+        let token = "std.interop.c.function.FnPtr<Tuple<Int>, Int>";
+        let signature = CFunctionPointer::from_type_token(token).unwrap();
+        let optional = format!("Option<{token}>");
+        assert_eq!(
+            CFunctionPointer::from_address_type_token(token),
+            Some((signature.clone(), false))
+        );
+        assert_eq!(
+            CFunctionPointer::from_address_type_token(&optional),
+            Some((signature, true))
+        );
+        // 呼び出せるのは、NULL でない番地だけである。
+        assert_eq!(CFunctionPointer::from_type_token(&optional), None);
+        for (token, nullable) in [
+            (token.to_owned(), Some(false)),
+            (optional.clone(), Some(true)),
+            ("Option<CPtr<Int>>".into(), Some(true)),
+            (format!("Option<{optional}>"), None),
+            ("Option<Int>".into(), None),
+        ] {
+            assert_eq!(c_address_nullability(&token), nullable, "{token}");
+        }
+    }
 
     #[test]
     fn nullable_object_pointers_preserve_one_address_and_shallow_permissions() {

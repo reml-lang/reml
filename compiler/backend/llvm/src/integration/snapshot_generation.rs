@@ -177,6 +177,12 @@ pub(super) fn generate_snapshot_from_spec(
     spec.externs = target_externs;
     append_extern_target_diagnostics(&spec, target_machine.triple, &mut todo_diagnostics);
     adapt_wasm_extern_diagnostics(&spec.externs, &target_machine, &mut todo_diagnostics);
+    if target_machine.is_wasm() && spec.takes_function_address() {
+        todo_diagnostics.push(
+            "target.wasm.function_address_unsupported: Reml の関数を C の関数ポインタにできるのは、ネイティブの対象だけです"
+                .into(),
+        );
+    }
     if target_machine.is_wasm() && !spec.c_structs.is_empty() {
         todo_diagnostics.push("target.wasm.c_struct_unsupported: C 構造体を生成できません".into());
     }
