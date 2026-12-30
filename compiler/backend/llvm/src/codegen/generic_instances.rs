@@ -1,4 +1,4 @@
-//! Monomorphizes ordinary generic functions that use owned types based on their resolved calls.
+//! Monomorphizes generic functions that use owned types, numbers, or type memory based on their resolved calls.
 
 use super::*;
 use reml_mir::rewrite_type_identifiers;
@@ -281,6 +281,8 @@ pub(super) struct GenericInstances {
     implementation_results: HashMap<String, String>,
     templates: HashMap<String, MirFunction>,
     ordering_templates: HashSet<String>,
+    /// 型引数が `int` か `float` のときだけ複製する関数。
+    numeric_templates: HashSet<String>,
     /// C ポインタの先を型引数の型で読み書きするか、その幅で移動する関数と、それを呼ぶ総称関数。
     pointer_accesses: HashSet<String>,
     instances: HashMap<(String, Vec<String>), InstanceAbi>,
@@ -311,19 +313,29 @@ impl GenericInstances {
                     .contains("impl__")
                     .then(|| (function.name.clone(), token.clone()))
             }));
-        let templates = functions
-            .iter()
-            .filter(|function| {
-                let ordinary = !function.specialize_for_memory_only
-                    && function.ffi_calls.is_empty()
-                    && (native || needs_logging_witness(function));
-                function.specializable_result.is_some()
-                    && (ordinary || native && self.uses_type_memory(&function.name))
-            })
-            .map(|function| (function.name.clone(), function.clone()))
-            .collect::<Vec<_>>();
-        self.templates.extend(templates);
-        self.ordering_templates.extend(self.templates.iter().filter_map(|(name, function)| {
+        for function in functions {
+            if function.specializable_result.is_none() {
+                continue;
+            }
+            let ordinary = !function.specialize_for_memory_only
+                && function.ffi_calls.is_empty()
+                && (native || needs_logging_witness(function));
+            if !ordinary && !(native && self.uses_type_memory(&function.name)) {
+                if !native {
+                    continue;
+                }
+                self.numeric_templates.insert(function.name.clone());
+            }
+            self.templates
+                .insert(function.name.clone(), function.clone());
+        }
+        let numeric_only = &self.numeric_templates;
+        let templates = || {
+            self.templates
+                .iter()
+                .filter(|(name, _)| !numeric_only.contains(*name))
+        };
+        self.ordering_templates.extend(templates().filter_map(|(name, function)| {
             let uses_compare = function.exprs.iter().any(|expr| {
                 matches!(&expr.kind, MirExprKind::Binary { operator, .. }
                     if operator == "__reml_compare_order")
@@ -333,7 +345,7 @@ impl GenericInstances {
         if !self.ordering_templates.is_empty() {
             // ジェネリック関数を経由する呼び出しにもキーの具体型を引き継ぐ。
             loop {
-                let names = self.templates.iter().filter_map(|(name, function)| {
+                let names = templates().filter_map(|(name, function)| {
                     let calls_compare = function.exprs.iter().any(|expr| {
                         let MirExprKind::Identifier { summary } = &expr.kind else {
                             return false;
@@ -451,6 +463,7 @@ impl GenericInstances {
             })
             .collect::<Option<BTreeMap<_, _>>>()?;
         let ordinary = !template.specialize_for_memory_only
+            && !self.numeric_templates.contains(name)
             && (bindings.values().any(|ty| is_owned_instance_type(ty, ssa))
                 || self.ordering_templates.contains(name)
                 || needs_logging_witness(template)
@@ -459,7 +472,10 @@ impl GenericInstances {
                     name.as_deref()
                         .is_some_and(crate::integration::is_collector_dictionary_parameter)
                 }));
-        if !ordinary && !self.uses_type_memory(name) {
+        if !ordinary
+            && !self.uses_type_memory(name)
+            && !benefits_from_unboxed_numbers(bindings.values(), ssa)
+        {
             return None;
         }
         let replace = |ty: &str| rewrite_type_identifiers(ty, |name| bindings.get(name).cloned());
@@ -480,7 +496,7 @@ impl GenericInstances {
             .iter()
             .any(|(ancestor, ancestor_size)| ancestor == name && *ancestor_size <= size)
         {
-            // 大きさを調べるだけの関数は、複製しなくても受け取ったレイアウトで動く。
+            // 読み書きをしない関数は、複製しなくても受け取ったレイアウトと箱で動く。
             if !ordinary && !self.pointer_accesses.contains(name) {
                 return None;
             }
@@ -565,6 +581,42 @@ impl GenericInstances {
         self.pending.push_back((function, ancestry));
         Some(abi)
     }
+}
+
+/// 型引数に `int` か `float` があり、箱に入れない利点がほかの型で打ち消されないか。
+///
+/// `Buffer` やクロージャに専用の受け渡しがあるのは `int` と `float` だけである。小さい `struct` や
+/// 幅の違う整数を値で扱うと、読むたびに箱から出し、渡すたびに箱を作り直すので、かえって遅くなる。
+fn benefits_from_unboxed_numbers<'a>(
+    bindings: impl Iterator<Item = &'a String>,
+    ssa: &LlvmBuilder,
+) -> bool {
+    let mut numeric = false;
+    for ty in bindings {
+        if ssa.is_unboxed_value(ty) {
+            return false;
+        }
+        match ssa.type_mapping.value_type(ty) {
+            RemlType::I64 | RemlType::F64 => numeric = true,
+            RemlType::Char
+            | RemlType::I8
+            | RemlType::I16
+            | RemlType::I32
+            | RemlType::U8
+            | RemlType::U16
+            | RemlType::U32
+            | RemlType::U64
+            | RemlType::F32
+            | RemlType::MemorySize
+            | RemlType::MemoryOffset
+            | RemlType::MemoryAddress
+            | RemlType::CSize
+            | RemlType::CPtrDiff
+            | RemlType::CInteger(_) => return false,
+            _ => {}
+        }
+    }
+    numeric
 }
 
 /// 演算子の制約を持つ関数か。同じ命令で複数の型を計算できないため、型ごとに生成する。

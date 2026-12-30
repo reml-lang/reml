@@ -1,0 +1,84 @@
+// 総称関数を `int` や `float` で呼んでも、ほかの型で呼んだときと同じ規則の結果になる。
+
+use std.collections.buffer as Buffer
+
+struct Point { x: int, y: int }
+
+fn sort<T: Copy>(items: &write T[*], before: (T, T) -> bool) -> () {
+  for start in 1..len(items) {
+    let value = items[start]
+    var at = start
+    while at > 0 && before(value, items[at - 1]) {
+      items[at] = items[at - 1]
+      at = at - 1
+    }
+    items[at] = value
+  }
+}
+
+fn fold<T: Copy, A: Copy>(items: &T[*], start: A, step: (A, T) -> A) -> A {
+  var total = start
+  for at in 0..len(items) { total = step(total, items[at]) }
+  total
+}
+
+fn put<T: Copy>(items: &write T[*], value: T, count: int) -> int {
+  if count == 0 { return len(items) }
+  Buffer.push(items, value)
+  put(items, value, count - 1)
+}
+
+fn first<T: Copy>(items: &T[*]) -> Option<T> { if len(items) == 0 { None } else { Some(items[0]) } }
+
+fn count<T: Copy>(items: &T[*], test: (T) -> bool) -> int {
+  var total = 0
+  for at in 0..len(items) { if test(items[at]) { total += 1 } }
+  total
+}
+
+fn split<T: Copy>(items: &T[*], test: (T) -> bool) -> (int, int) { (count(items, test), count(items, x => !test(x))) }
+
+fn repeat<T: Copy>(start: T, times: int, step: (T) -> T) -> T {
+  var value = start
+  for _ in 0..times { value = step(value) }
+  value
+}
+
+/// 呼び出しのたびに型引数の順が入れ替わる。
+fn alternate<T: Copy, U: Copy>(a: T, b: U, depth: int, show: (string) -> ()) -> int {
+  if depth == 0 { return 0 }
+  show("step")
+  1 + alternate(b, a, depth - 1, show)
+}
+
+fn same<T>(value: T) -> T { value }
+fn half(value: float) -> float { value / 2.0 }
+
+fn main() -> int {
+  let ints: int[*] = Buffer([3, -9223372036854775807, 9223372036854775807, 0])
+  let floats: float[*] = Buffer([1.5, -0.25, 1.0e300, 0.0])
+  let flags: bool[*] = Buffer([true, false, true])
+  let points: Point[*] = Buffer([Point { x: 2, y: 5 }, Point { x: 1, y: 7 }])
+  sort(ints, (a, b) => a < b)
+  sort(floats, (a, b) => a < b)
+  sort(flags, (a, b) => !a && b)
+  sort(points, (a, b) => a.x < b.x)
+  println("{ints[0]} {ints[1]} {ints[2]} {ints[3]}")
+  println("{floats[0]} {floats[1]} {floats[2]} {flags[0]} {flags[2]} {points[0].y}")
+  println("{fold(points, 0, (n, p) => n * 10 + p.y)} {fold(floats, 0, (n, x) => if x > 0.0 { n + 1 } else { n })}")
+  println("{fold(ints, 0.5, (n, x) => if x == 3 { n + 1.0 } else { n })}")
+  println("{put(ints, 7, 5)} {put(floats, 2.5, 3)} {put(flags, false, 2)}")
+  let empty: int[*] = Buffer([1])
+  let _ = Buffer.pop(empty)
+  println("{first(empty) == None} {first(floats) == Some(-0.25)}")
+  let limit = 3
+  let (above, rest) = split(ints, n => n > limit)
+  println("{above} {rest}")
+  println("{repeat(1, 10, n => n * 3)} {repeat(8.0, 3, half)} {repeat(5 as i32, 2, n => n + (1 as i32))}")
+  let shown: int[*] = Buffer([0])
+  println("{alternate(1, 0.5, 5, _ => ())}")
+  let keep: (int) -> int = same
+  let text = same("text")
+  println("{keep(41) + same(1)} {text} {len(shown)}")
+  0
+}

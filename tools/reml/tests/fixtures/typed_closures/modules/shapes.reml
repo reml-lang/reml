@@ -1,0 +1,8 @@
+module shapes
+
+pub struct Pair { x: i32, y: i32 }
+
+pub fn make(x: i32, y: i32) -> Pair = Pair { x: x, y: y }
+pub fn grown(by: i32) -> (Pair) -> Pair = p => Pair { x: p.x + by, y: p.y + by }
+pub fn apply(f: (Pair) -> Pair, p: Pair) -> Pair = f(p)
+pub fn sum(p: Pair) -> i32 = p.x + p.y

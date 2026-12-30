@@ -792,7 +792,9 @@ void reml_destroy_record(void* ptr) {
                 dec_ref(record->values[i]);
             }
         }
-        if (record->values != (void**)(record + 1)) {
+        // A C structure always keeps the field table in its own allocation.
+        if (record->values != (void**)(record + 1) &&
+            (REML_GET_HEADER(ptr)->type_tag & REML_TYPE_TAG_MASK) != REML_TAG_C_STRUCT) {
             free(record->values);
         }
         record->values = NULL;

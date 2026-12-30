@@ -1,0 +1,19 @@
+module main
+
+use package.heap as Heap
+use std.collections.buffer as Buffer
+
+fn smallest<T: Copy>(values: List<T>, items: &write T[*], default: T, before: (T, T) -> bool) -> T {
+  for value in values { Heap.push(items, value, before) }
+  Heap.top(items, default)
+}
+
+fn main() -> int {
+  let ints: int[*] = Buffer([9])
+  let floats: float[*] = Buffer([9.0])
+  let bytes: u8[*] = Buffer([9 as u8])
+  println("{smallest([4, 2, 7], ints, 0, (a, b) => a < b)}")
+  println("{smallest([4.5, 2.5, 7.5], floats, 0.0, (a, b) => a < b)}")
+  println("{smallest([4 as u8, 200 as u8], bytes, 0 as u8, (a, b) => a > b)}")
+  0
+}

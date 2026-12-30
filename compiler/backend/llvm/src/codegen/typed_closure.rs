@@ -1,8 +1,8 @@
 //! Entry points and calls that pass closure arguments without boxing them.
 //!
 //! Every closure keeps the uniform entry that takes an array of boxes. When all parameters and the
-//! result are numbers, `bool`, `char`, or C addresses, the closure also stores a second entry that
-//! takes and returns the values themselves, with a number that identifies those types. A call site
+//! result are numbers, `bool`, `char`, C addresses, or small structs, the closure also stores a second
+//! entry that takes and returns the values themselves, with a number that identifies those types. A call site
 //! that knows the types goes through one shared helper per signature. The helper compares the
 //! numbers and falls back to the uniform entry, so a closure without the second entry still works.
 use super::{
@@ -12,7 +12,8 @@ use super::{
     LlvmBlock, LlvmBuilder, LlvmFunction, LlvmInstr, LlvmTerminator, MirExprId, MirLambdaCapture,
     MirLambdaParam,
 };
-use crate::type_mapping::{c_address_llvm_type, c_address_nullability};
+use crate::type_mapping::{c_address_llvm_type, c_address_nullability, struct_llvm_type};
+use std::borrow::Cow;
 
 /// Suffix of the function that holds the body of a lambda with a typed entry.
 pub(super) const BODY_SUFFIX: &str = "_typed";
@@ -23,22 +24,32 @@ const REML_TAG_CLOSURE: u32 = 7;
 const CLOSURE_LAYOUT: &str = "{ptr, ptr, i8, i8, ptr, ptr, i64}";
 /// Each type takes four bits of the signature number, and the result takes one of them.
 const MAX_PARAMETERS: usize = 15;
+/// Code of a small struct. The four bits cannot say which struct it is, so a signature that has one is
+/// numbered by a hash of its types instead.
+const STRUCT_CODE: u64 = 15;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-struct Scalar {
+struct Unboxed {
     code: u64,
     llvm: String,
     /// A spelling of the type shared by all aliases, so equal signatures render the same text.
-    token: &'static str,
+    token: Cow<'static, str>,
 }
 
-impl Scalar {
+impl Unboxed {
     fn from_type_token(token: &str, ssa: &LlvmBuilder) -> Option<Self> {
         if let Some(nullable) = c_address_nullability(token) {
             return Some(Self {
                 code: 13 + u64::from(nullable),
                 llvm: c_address_llvm_type(nullable).into(),
-                token: if nullable { "Option<CPtr<Unit>>" } else { "CPtr<Unit>" },
+                token: if nullable { "Option<CPtr<Unit>>" } else { "CPtr<Unit>" }.into(),
+            });
+        }
+        if let Some(name) = ssa.type_mapping.small_struct(token) {
+            return Some(Self {
+                code: STRUCT_CODE,
+                llvm: struct_llvm_type(name),
+                token: Cow::Owned(name.to_owned()),
             });
         }
         let llvm = map_type_token_to_llvm(token, ssa)?;
@@ -67,19 +78,23 @@ impl Scalar {
                 _ => return None,
             }
         };
-        Some(Self { code, llvm, token })
+        Some(Self {
+            code,
+            llvm,
+            token: token.into(),
+        })
     }
 
     fn unbox(&self, value: EmittedValue, ssa: &mut LlvmBuilder) -> EmittedValue {
-        coerce_emitted_value_to_llvm_type(value, &self.llvm, Some(self.token), ssa, "typed closure")
+        coerce_emitted_value_to_llvm_type(value, &self.llvm, Some(&self.token), ssa, "typed closure")
     }
 }
 
 /// The unboxed calling convention of a closure.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Signature {
-    params: Vec<Scalar>,
-    result: Scalar,
+    params: Vec<Unboxed>,
+    result: Unboxed,
 }
 
 impl Signature {
@@ -95,9 +110,9 @@ impl Signature {
         Some(Self {
             params: params
                 .iter()
-                .map(|token| Scalar::from_type_token(token, ssa))
+                .map(|token| Unboxed::from_type_token(token, ssa))
                 .collect::<Option<_>>()?,
-            result: Scalar::from_type_token(result, ssa)?,
+            result: Unboxed::from_type_token(result, ssa)?,
         })
     }
 
@@ -120,15 +135,29 @@ impl Signature {
             .any(|capture| ssa.ctor_registry.owns_sync(&capture.ty));
         let same_params = params.len() == signature.params.len()
             && params.iter().zip(&signature.params).all(|(param, scalar)| {
-                Scalar::from_type_token(&param.ty, ssa).as_ref() == Some(scalar)
+                Unboxed::from_type_token(&param.ty, ssa).as_ref() == Some(scalar)
             });
         (!has_layouts && !consumes_capture && same_params).then_some(signature)
     }
 
     fn number(&self) -> u64 {
+        if self.types().any(|ty| ty.code == STRUCT_CODE) {
+            // FNV-1a. No other signature has the struct code in its highest bits.
+            let hash = self
+                .types()
+                .flat_map(|ty| ty.token.bytes().chain(std::iter::once(0)))
+                .fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
+                    (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
+                });
+            return hash | STRUCT_CODE << 60;
+        }
         self.params
             .iter()
             .fold(self.result.code, |number, param| number << 4 | param.code)
+    }
+
+    fn types(&self) -> impl Iterator<Item = &Unboxed> {
+        self.params.iter().chain(std::iter::once(&self.result))
     }
 
     pub(super) fn parameter_type(&self, index: usize) -> &str {
@@ -219,7 +248,7 @@ pub(super) fn uniform_entry(
     });
     let boxed = ensure_typed_call_arg_pointer(
         emitted(signature.result.llvm.clone(), result),
-        Some(signature.result.token),
+        Some(&signature.result.token),
         ssa,
     );
     let blocks = return_unless_panicked("entry", before, instrs, boxed, ssa);
@@ -336,7 +365,7 @@ fn uniform_call(name: String, signature: &Signature, ssa: &LlvmBuilder) -> LlvmF
     for (index, param) in signature.params.iter().enumerate() {
         let boxed = ensure_typed_call_arg_pointer(
             emitted(param.llvm.clone(), argument(index)),
-            Some(param.token),
+            Some(&param.token),
             &mut ssa,
         );
         instrs.extend(boxed.instrs);

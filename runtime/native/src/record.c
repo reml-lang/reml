@@ -249,19 +249,39 @@ typedef struct {
 void* reml_c_struct_record_from_v1(
     int64_t field_count, void** values, uint64_t size, uint64_t alignment
 ) {
-    if (alignment == 0 || (alignment & (alignment - 1)) != 0 ||
-        alignment > PTRDIFF_MAX - sizeof(reml_c_struct_record_t) ||
-        size == 0 || size > PTRDIFF_MAX - sizeof(reml_c_struct_record_t) - (alignment - 1)) {
+    if (field_count < 0) {
+        panic("record field_count is negative");
+    }
+    if (field_count > 0 && values == NULL) {
+        panic("record values are null");
+    }
+    /* The field table and the C bytes follow the record in the same allocation. */
+    const size_t header_size = sizeof(reml_c_struct_record_t);
+    if ((uint64_t)field_count > (PTRDIFF_MAX - header_size) / sizeof(void*)) {
         panic("C structure layout is invalid");
     }
-    const size_t allocation_size = sizeof(reml_c_struct_record_t) + (size_t)(alignment - 1) + (size_t)size;
-    reml_c_struct_record_t* value = mem_alloc(allocation_size);
+    const size_t head = header_size + (size_t)field_count * sizeof(void*);
+    if (alignment == 0 || (alignment & (alignment - 1)) != 0 ||
+        alignment > PTRDIFF_MAX - head ||
+        size == 0 || size > PTRDIFF_MAX - head - (alignment - 1)) {
+        panic("C structure layout is invalid");
+    }
+    /* The payload and the head are aligned to a pointer, so only wider alignments need padding. */
+    const size_t slack = alignment > sizeof(void*) ? (size_t)(alignment - 1) : 0;
+    reml_c_struct_record_t* value = mem_alloc(head + slack + (size_t)size);
     reml_set_type_tag(value, REML_TAG_C_STRUCT);
-    reml_record_init(&value->record, field_count, values);
-    char* tail = (char*)value + sizeof(*value);
+    value->record.field_count = field_count;
+    value->record.values = (void**)(value + 1);
+    for (int64_t i = 0; i < field_count; i++) {
+        value->record.values[i] = values[i];
+        if (values[i] != NULL) {
+            inc_ref(values[i]);
+        }
+    }
+    char* tail = (char*)value + head;
     size_t padding = (size_t)(-(uintptr_t)tail & (alignment - 1));
+    // `mem_alloc` returns zeroed memory, so the padding between C fields is zero.
     value->storage = tail + padding;
-    memset(value->storage, 0, size);
     return value;
 }
 

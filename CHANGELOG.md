@@ -4,6 +4,9 @@
 
 ## 未リリース
 
+- LLVM AOT で、総称関数を `int` や `float` で呼ぶ場合を速くしました。型ごとに専用のコードを作り、値を箱に入れずに扱います。`fn push<T: Copy>(items: &write T[*], value: T, before: (T, T) -> bool)` のような総称の優先度付きキューは時間が約3分の1になり、`int` 専用に書いた場合と並びます。小さい `struct` や、`i32`、`bool` などで呼ぶ場合、非同期の関数、Wasm では、これまでと変わりません。
+- LLVM AOT で、小さい `struct` の `Buffer` を速くしました。`Pair { x: int, y: int }` の列をクロージャで比べて並べ替えるプログラムは、時間が約5分の1になります。
+- LLVM AOT で、外側の `struct` をそのまま返すクロージャ（`() => p`）を2回以上呼ぶと、異常終了するか値が壊れるのを直しました。
 - LLVM AOT で、標準ライブラリに渡した関数の中でパニックすると、`spawn` したタスクの中でもプログラム全体が止まっていたのを直しました。`join` が `Err` を返します。例: `spawn async { List.map(numbers, stop) }`。
   - `List`、`Iter`、`Map`、`Option`、`Result`、`std.errors`、`std.text`、`std.parse`、`std.concurrency`、`std.encode.schema`、`std.system`、`std.io.stream` などの、関数を受け取る操作が対象です。`std.math.mean` などの統計関数に、`Iter.map` でパニックする `Iter` を渡した場合も含みます。
   - パニックした後は、残りの要素に対して関数を呼びません。作りかけのリストなどは解放します。
@@ -19,7 +22,7 @@
 - `reml run --engine mir` で、`fn main() -> string` が返した文字列を表示するようにしました。AOT では以前から表示していました。
 - `reml run --engine mir` で、`join` していないタスクも、`main` が値を返した後に完了まで実行するようにしました。以前は実行せずに終わっていました。AOT では以前から完了を待っていました。
 - `reml test` の AOT で、試験から `main()` を呼ぶと失敗していたのを直しました。
-- LLVM AOT で、数値、`bool`、`char`、C ポインタだけを受け渡すクロージャの呼び出しを速くしました。引数と結果を箱に入れず、値のまま渡します。比較を `(a, b) => a < b` で渡す優先度付きキューでは、時間が約半分から6分の1になります。型引数の値を渡す総称関数の中、標準ライブラリに渡したクロージャ、QBE、Cranelift、Wasm では、これまでどおり箱を使います。
+- LLVM AOT で、数値、`bool`、`char`、C ポインタ、小さい `struct` だけを受け渡すクロージャの呼び出しを速くしました。引数と結果を箱に入れず、値のまま渡します。比較を `(a, b) => a < b` で渡す優先度付きキューでは、時間が約半分から6分の1になります。標準ライブラリに渡したクロージャ、`int` と `float` 以外で呼んだ総称関数の中、QBE、Cranelift、Wasm では、これまでどおり箱を使います。
 - モジュールの検査結果を、既定で `~/.reml/cache` に保存し、次の `reml build`、`reml run`、`reml check` で使い回すようにしました。`--cache-dir` は要りません。変わっていないモジュールと標準モジュールを検査し直さないので、`std.encode.toml` を取り込むプログラムの型検査は半分以下になります。入力が違えば使わないので、結果は変わりません。
   - 置き場所は環境変数 `REML_CACHE_DIR` で変えられます。空の値を設定すると、既定では保存しません。
   - 14日間使わなかったものと、合計 512 MiB を超えた分は自動で消します。`reml cache inspect` と `reml cache prune` は、`--cache-dir` を省くとこの場所を調べます。

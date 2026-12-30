@@ -59,6 +59,7 @@ mod matrix_place;
 pub(crate) mod module_binding;
 mod panic_flow;
 mod storage_loans;
+mod stored_elements;
 mod typed_closure;
 mod value;
 mod win64_abi;
@@ -4176,6 +4177,8 @@ impl CodegenContext {
 
     /// Generates and registers LLVM-style function information from a MIR function.
     pub fn emit_function(&mut self, mir: &MirFunction) -> GeneratedFunction {
+        let forwarded = stored_elements::forward(mir, &self.type_mapping);
+        let mir = forwarded.as_ref();
         self.lowering_diagnostics
             .borrow_mut()
             .extend(collect_function_lowering_diagnostics(mir));
@@ -6933,7 +6936,13 @@ fn bind_lambda_env_captures(
         } else {
             value
         };
-        let value = if capture.ty == "i64" {
+        // The environment keeps its box, so a body that returns the value must not release that box.
+        let unboxed = inline_aggregate::from_type_token(&capture.ty, &ssa.type_mapping)
+            .filter(|aggregate| !matches!(aggregate, inline_aggregate::InlineAggregate::Array(_)));
+        let is_unboxed_aggregate = unboxed.is_some();
+        let value = if let Some(aggregate) = unboxed {
+            aggregate.unbox_value(value, ssa)
+        } else if capture.ty == "i64" {
             ensure_i64_value(value, ssa, "lambda env")
         } else if capture.ty == ssa.bool_type() {
             ensure_bool_value(value, ssa, "lambda env")
@@ -6964,7 +6973,8 @@ fn bind_lambda_env_captures(
                 ptr: local_ptr,
                 value_operand: None,
                 ty: value.ty,
-                source_ty: (owns_sync_guard || capture.ty == "i32").then(|| capture.ty.clone()),
+                source_ty: (owns_sync_guard || is_unboxed_aggregate || capture.ty == "i32")
+                    .then(|| capture.ty.clone()),
                 is_parse_parser: false,
             },
         );

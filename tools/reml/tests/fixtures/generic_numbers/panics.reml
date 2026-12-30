@@ -1,0 +1,35 @@
+// `int` や `float` 用に複製した総称関数の中のパニックは、タスクの `join` へ届き、途中の値を解放する。
+
+use std.collections.buffer as Buffer
+
+fn count<T: Copy>(items: &T[*], size: int, label: string, test: (T) -> bool) -> int {
+  let held = label + "!"
+  var total = 0
+  for at in 0..size { if test(items[at]) { total += 1 } }
+  total + held.len()
+}
+
+fn known(value: int, bad: int) -> bool { if value == bad { panic("bad" + value.to_string()) }; true }
+
+fn ints(bad: int) -> int {
+  let items: int[*] = Buffer([1, 2, 3])
+  count(items, 3, "ints", n => known(n, bad))
+}
+
+fn floats(size: int) -> int {
+  let items: float[*] = Buffer([0.5, 1.5])
+  count(items, size, "floats", x => x > 1.0)
+}
+
+fn main() -> int {
+  for round in 0..20 {
+    for (bad, size) in [(2, 2), (9, 3)] {
+      let left = spawn async { ints(bad) }
+      let right = spawn async { floats(size) }
+      let a = match join left { | Ok(value) -> value | Err(_) -> -1 }
+      let b = match join right { | Ok(value) -> value | Err(_) -> -1 }
+      if round == 0 { println("{a} {b}") }
+    }
+  }
+  0
+}

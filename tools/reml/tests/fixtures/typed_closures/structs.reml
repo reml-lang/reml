@@ -1,0 +1,57 @@
+// 小さい `struct` を受け渡すクロージャと、`Buffer` の要素の読み書きを、いろいろな組み合わせで確かめる。
+use std.collections.buffer as Buffer
+
+struct Pair { x: int, y: int }
+struct Mixed { a: i8, b: f32, c: bool, d: u64 }
+struct Inner { v: i16, w: u8 }
+struct Outer { left: Inner, right: Inner, rest: int[2] }
+struct Wide { a: int, b: int, c: int, d: int, e: int, f: int, g: int, h: int, i: int }
+
+fn kept<T>(value: T) -> T = value
+fn called<T, U>(f: (T) -> U, value: T) -> U = f(value)
+fn either<T>(first: bool, a: (T) -> T, b: (T) -> T) -> (T) -> T = if first then a else b
+
+fn on_pair(f: (Pair) -> Pair, p: Pair) -> Pair = f(p)
+fn on_mixed(f: (Mixed) -> Mixed, m: Mixed) -> Mixed = f(m)
+fn on_outer(f: (Outer, Pair) -> Outer, o: Outer, p: Pair) -> Outer = f(o, p)
+fn on_wide(f: (Wide) -> int, w: Wide) -> int = f(w)
+fn supply(f: () -> Pair) -> int = f().x + f().y
+fn again<T>(f: () -> T) -> T { let _ = f(); f() }
+fn flipped(p: Pair) -> Pair = Pair { x: p.y, y: p.x }
+fn total(p: Pair) -> int = p.x + p.y
+
+fn generic_move<T: Copy>(items: &write T[*], to: int, from: int) -> () { items[to] = items[from] }
+fn typed_move(items: &write Pair[*], to: int, from: int) -> () { items[to] = items[from] }
+
+fn main() -> int {
+  let p = Pair { x: 3, y: -4 }
+  let moved = on_pair(q => Pair { x: q.x + 1, y: q.y - 1 }, p)
+  let named = on_pair(flipped, p)
+  let same = on_pair(kept, p)
+  println("{moved.x} {moved.y} {named.x} {named.y} {same.x} {same.y}")
+  println("{called(total, p)} {called(flipped, p).x} {called((q: Pair) => q.x * 10, p)} {called(kept, p).y}")
+  let chosen = either(false, kept, flipped)
+  println("{on_pair(chosen, p).x} {on_pair(either(true, kept, flipped), p).x} {supply(() => p)} {again(() => p).x}")
+
+  let m = on_mixed(v => Mixed { a: v.a, b: v.b + 0.25, c: !v.c, d: v.d - 1 }, Mixed { a: -128, b: 1.5, c: false, d: 18446744073709551615 })
+  println("{m.a} {m.b} {m.c} {m.d}")
+  let o = on_outer((v, q) => Outer { left: v.right, right: v.left, rest: [q.x, v.rest[0]] },
+    Outer { left: Inner { v: -300, w: 7 }, right: Inner { v: 20, w: 255 }, rest: [9, 8] }, p)
+  println("{o.left.v} {o.left.w} {o.right.v} {o.right.w} {o.rest[0]} {o.rest[1]}")
+  println("{on_wide(w => w.a + w.i, Wide { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 7, h: 8, i: 9 })}")
+
+  let items: Pair[*] = Buffer([Pair { x: 0, y: 10 }, Pair { x: 1, y: 11 }, Pair { x: 2, y: 12 }])
+  typed_move(items, 0, 2)
+  items[2] = Pair { x: 7, y: 17 }
+  generic_move(items, 1, 2)
+  items[2] = items[2]
+  Buffer.push(items, items[0])
+  items[0] = Pair { x: 5, y: 15 }
+  for at in 0..len(items) { let item = items[at]; print("{item.x}:{item.y} ") }
+  println("")
+  let outers: Outer[*] = Buffer([o])
+  Buffer.push(outers, outers[0])
+  outers[0] = Outer { left: Inner { v: 1, w: 1 }, right: Inner { v: 2, w: 2 }, rest: [3, 4] }
+  println("{outers[0].rest[1]} {outers[1].left.w} {outers[1].rest[0]} {outers[1].rest[1]}")
+  0
+}

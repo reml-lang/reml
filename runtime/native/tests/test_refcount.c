@@ -567,6 +567,42 @@ void test_permanent_objects_keep_their_count(void) {
     PASS();
 }
 
+/* ========== Test: C structure records ========== */
+
+void test_c_struct_record(void) {
+    TEST("C structure record");
+
+    const uint64_t alignments[] = {1, 2, 4, 8, 16, 64};
+    for (size_t i = 0; i < sizeof(alignments) / sizeof(alignments[0]); i++) {
+        for (uint64_t size = 1; size <= 200; size += 13) {
+            void* fields[2] = {mem_alloc(sizeof(int64_t)), NULL};
+            reml_set_type_tag(fields[0], REML_TAG_INT);
+            reml_object_header_t* field = REML_GET_HEADER(fields[0]);
+            void* value = reml_c_struct_record_from_v1(2, fields, size, alignments[i]);
+            ASSERT(field->refcount == 2, "record should retain its field");
+
+            reml_record_t* record = (reml_record_t*)value;
+            ASSERT(record->field_count == 2 && record->values[0] == fields[0] &&
+                   record->values[1] == NULL, "record should keep its fields in order");
+            unsigned char* bytes = reml_c_struct_storage_v1(value);
+            ASSERT((uintptr_t)bytes % alignments[i] == 0, "storage should be aligned");
+            for (uint64_t at = 0; at < size; at++) {
+                ASSERT(bytes[at] == 0, "storage should start zeroed");
+                bytes[at] = 0xff;
+            }
+            ASSERT(record->values[0] == fields[0] && record->values[1] == NULL,
+                   "storage should not overlap the fields");
+
+            dec_ref(value);
+            ASSERT(field->refcount == 1, "destroyed record should release its field");
+            dec_ref(fields[0]);
+        }
+    }
+    void* empty = reml_c_struct_record_from_v1(0, NULL, 8, 8);
+    dec_ref(empty);
+    PASS();
+}
+
 /* ========== Main ========== */
 
 int main(void) {
@@ -582,6 +618,7 @@ int main(void) {
     test_no_leaks();
     test_destructor_adt();
     test_destructor_tuple_record_array();
+    test_c_struct_record();
     test_multiple_inc_dec();
     test_destructor_string_owned_buffer();
     test_destructor_string_shared_buffer_no_double_free();

@@ -1,0 +1,20 @@
+module heap
+
+use std.collections.buffer as Buffer
+
+pub fn push<T: Copy>(items: &write T[*], value: T, before: (T, T) -> bool) -> () {
+  Buffer.push(items, value)
+  var at = len(items) - 1
+  while at > 0 && before(items[at], items[(at - 1) / 2]) {
+    swap(items, at, (at - 1) / 2)
+    at = (at - 1) / 2
+  }
+}
+
+pub fn top<T: Copy>(items: &T[*], default: T) -> T { if len(items) == 0 { default } else { items[0] } }
+
+fn swap<T: Copy>(items: &write T[*], a: int, b: int) -> () {
+  let kept = items[a]
+  items[a] = items[b]
+  items[b] = kept
+}

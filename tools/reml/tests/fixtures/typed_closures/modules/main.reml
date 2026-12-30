@@ -1,0 +1,16 @@
+// 同じ名前で中身の違う `struct` を、二つのモジュールで受け渡す。
+module main
+
+use package.shapes as Shapes
+
+struct Pair { x: int, y: int, z: int }
+
+fn apply(f: (Pair) -> Pair, p: Pair) -> Pair = f(p)
+
+fn main() -> int {
+  let own = apply(p => Pair { x: p.z, y: p.x, z: p.y }, Pair { x: 1, y: 2, z: 3 })
+  println("{own.x} {own.y} {own.z}")
+  let far = Shapes.apply(Shapes.grown(5), Shapes.make(10, 20))
+  println("{Shapes.sum(far)} {Shapes.sum(Shapes.apply(p => p, far))}")
+  0
+}

@@ -1,0 +1,44 @@
+// `struct` を受け渡すクロージャのパニックと、`Buffer` の要素を移すときの範囲外を、呼び出し元で受け取る。
+use std.collections.buffer as Buffer
+
+struct Pair { x: int, y: int }
+
+fn checked(limit: int) -> (Pair) -> Pair = p => {
+  let text = "over" + p.x.to_string()
+  if p.x > limit { panic(text) }
+  Pair { x: p.x + text.len(), y: p.y }
+}
+fn apply(f: (Pair) -> Pair, p: Pair) -> int {
+  let held = "held" + p.y.to_string()
+  let result = f(p)
+  result.x + held.len()
+}
+fn move_item(to: int, from: int) -> int {
+  let items: Pair[*] = Buffer([Pair { x: 1, y: 2 }, Pair { x: 3, y: 4 }])
+  items[to] = items[from]
+  items[0].x
+}
+fn append(from: int) -> int {
+  let items: Pair[*] = Buffer([Pair { x: 1, y: 2 }])
+  Buffer.push(items, items[from])
+  len(items)
+}
+
+fn main() -> int {
+  var i = 0
+  while i < 20 {
+    for x in [1, 9] {
+      let direct = spawn async { apply(checked(5), Pair { x: x, y: 0 }) }
+      let shown = match join direct { | Ok(value) -> value | Err(_) -> -1 }
+      let source = spawn async { move_item(0, x) }
+      let shown_source = match join source { | Ok(value) -> value | Err(_) -> -1 }
+      let target = spawn async { move_item(x, 0) }
+      let shown_target = match join target { | Ok(value) -> value | Err(_) -> -1 }
+      let pushed = spawn async { append(x - 1) }
+      let shown_pushed = match join pushed { | Ok(value) -> value | Err(_) -> -1 }
+      if i == 0 { println("{shown} {shown_source} {shown_target} {shown_pushed}") }
+    }
+    i = i + 1
+  }
+  0
+}

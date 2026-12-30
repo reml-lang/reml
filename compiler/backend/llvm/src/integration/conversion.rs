@@ -114,7 +114,8 @@ fn can_specialize(function: &MirFunctionEnvelope<MirExprJson>, collector: bool) 
         && !function.generic_layout_params.is_empty()
 }
 
-/// C ポインタの先を型引数の型で読み書きする関数は、`unsafe` などを含んでも型ごとに複製する。
+/// C ポインタの先を型引数の型で読み書きする関数と、型引数が `int` か `float` になる関数は、
+/// `unsafe` や `T: Copy` などを含んでも型ごとに複製する。
 fn can_specialize_for_memory(function: &MirFunctionEnvelope<MirExprJson>) -> bool {
     !function.is_async
         && !function.varargs
