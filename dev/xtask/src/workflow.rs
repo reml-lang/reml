@@ -152,9 +152,9 @@ fn parse(root: &Path) -> Result<()> {
             "--manifest-path",
             "compiler/frontend/Cargo.toml",
             "--test",
-            "typeck_p50_parse_portable_boundaries",
+            "typeck_portable",
             "--",
-            "parse_test_only_slice_16",
+            "typeck_p50_parse_portable_boundaries::parse_test_only_slice_16",
         ],
     )?;
     match env::var("REML_PARSE_RUNTIME").as_deref() {
