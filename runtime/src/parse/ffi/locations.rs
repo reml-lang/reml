@@ -2,7 +2,7 @@
 use super::runtime_plans::{parser_into_ptr_with_plan, primitive_runtime_plan};
 use super::span_codec::{make_span, span_from_value};
 use super::{
-    bool_from_value, dec_ref, field_ptr, record_field_count, reml_call, reml_get_type_tag,
+    bool_from_value, dec_ref, field_ptr, record_field_count, reml_get_type_tag,
     reml_parse_parser_t, reml_record_from, reml_source_metadata_register_record, source_metadata,
     ParseValue, REML_TAG_CLOSURE, REML_TAG_RECORD,
 };
@@ -65,17 +65,19 @@ fn finish_mapped(span: *mut c_void, synthetic: *mut c_void, value: *mut c_void) 
 }
 #[export_name = "reml_std_parse_location_map"]
 pub extern "C" fn reml_parse_location_map(item: *mut c_void, map: *mut c_void) -> *mut c_void {
-    let Some(MapInput {
-        span,
-        synthetic,
-        value: input,
-    }) = map_input(item, map)
-    else {
-        return std::ptr::null_mut();
-    };
-    let mut args = [input];
-    let value = unsafe { reml_call(map, 1, args.as_mut_ptr()) };
-    finish_mapped(span, synthetic, value)
+    crate::callback::propagating(|| {
+        let Some(MapInput {
+            span,
+            synthetic,
+            value: input,
+        }) = map_input(item, map)
+        else {
+            return std::ptr::null_mut();
+        };
+        let mut args = [input];
+        let value = unsafe { crate::callback::call(map, &mut args) };
+        finish_mapped(span, synthetic, value)
+    })
 }
 fn merge_inputs(item: *mut c_void, span: *mut c_void) -> Option<(Span, Span)> {
     if item.is_null()

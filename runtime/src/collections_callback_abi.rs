@@ -6,7 +6,7 @@ use super::collections_error_abi::{
 use super::collections_iter_owner::runtime_iter_values_from_input;
 use super::reml_unbox_bool;
 use super::{
-    dec_ref, inc_ref, ok_result, reml_adt_new, reml_adt_payload, reml_call, reml_call_propagating,
+    dec_ref, inc_ref, ok_result, reml_adt_new, reml_adt_payload, reml_call_propagating,
     reml_field_access, reml_is_ctor_tag, reml_panic_generation, reml_record_pattern_field,
     reml_result_err_payload, RESULT_TAG_ERR, RESULT_TAG_OK,
 };
@@ -24,24 +24,26 @@ pub extern "C" fn reml_std_collections_iter_collect_callbacks_export(
     push: *mut c_void,
     finish: *mut c_void,
 ) -> *mut c_void {
-    let mut callbacks = CollectorCallbacks {
-        builder,
-        push,
-        finish,
-    };
-    let (limit, values) = match prepare_collect_input(iter_ptr, limit, &mut callbacks) {
-        Ok(input) => input,
-        Err(error) => return error,
-    };
-    for (index, value) in values.into_iter().enumerate() {
-        if index >= limit {
-            return collect_limit_result(&mut callbacks);
+    crate::callback::propagating(|| {
+        let mut callbacks = CollectorCallbacks {
+            builder,
+            push,
+            finish,
+        };
+        let (limit, values) = match prepare_collect_input(iter_ptr, limit, &mut callbacks) {
+            Ok(input) => input,
+            Err(error) => return error,
+        };
+        for (index, value) in values.into_iter().enumerate() {
+            if index >= limit {
+                return collect_limit_result(&mut callbacks);
+            }
+            if let Err(error) = collect_push_step(&mut callbacks, value) {
+                return error;
+            }
         }
-        if let Err(error) = collect_push_step(&mut callbacks, value) {
-            return error;
-        }
-    }
-    collect_finish_result(&mut callbacks)
+        collect_finish_result(&mut callbacks)
+    })
 }
 
 /// Static witness callback ABI for `Iter.try_collect`.
@@ -209,12 +211,11 @@ fn call_collector_witness(
     arguments: &mut [*mut c_void],
     propagating: bool,
 ) -> *mut c_void {
-    let call = if propagating {
-        reml_call_propagating
+    if propagating {
+        unsafe { reml_call_propagating(closure, arguments.len() as i64, arguments.as_mut_ptr()) }
     } else {
-        reml_call
-    };
-    unsafe { call(closure, arguments.len() as i64, arguments.as_mut_ptr()) }
+        unsafe { crate::callback::call(closure, arguments) }
+    }
 }
 
 fn prepare_collect_input(
@@ -455,7 +456,7 @@ fn try_collect_finish_result(
 
 pub(super) fn runtime_iter_predicate(closure: *mut c_void, value: *mut c_void) -> bool {
     let mut args = [value];
-    let result = unsafe { reml_call(closure, 1, args.as_mut_ptr()) };
+    let result = unsafe { crate::callback::call(closure, &mut args) };
     if result.is_null() {
         return false;
     }

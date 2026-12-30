@@ -1,0 +1,27 @@
+// 引数の文字列や、その一部を返す関数が、呼び出し側の文字列を余分に解放しない。
+use std.collections.list as List
+use std.parse as Parse
+type Named = { name: string }
+fn stop(n: int) -> int { if n > 9 { panic("stop") }; n }
+fn apply(f: (string) -> string, n: int) -> string {
+  let text = "ab" + stop(n).to_string()
+  f(text)
+}
+fn named(f: (Named) -> string, n: int) -> string = f({ name: "n" + n.to_string() })
+fn first(text: string) -> Result<string, string> = Ok(text + "!")
+fn tried(f: (string) -> Result<string, string>) -> string = Result.unwrap_or(f("t" + (1).to_string()), "")
+fn main() -> int {
+  let outer = "out" + (5).to_string()
+  println(apply(v => v, 1) + apply(v => v, 2))
+  println(apply(v => { let copy = v; copy }, 3) + apply(v => v.to_string(), 4))
+  println(apply(v => match v == "ab5" { | true -> v | false -> "no" }, 5) + apply(_ => outer, 6) + outer)
+  println(apply(v => { if v == "ab7" { return v }; "no" }, 7) + apply(v => v + "+", 8) + apply(_ => "static", 9))
+  println(apply(v => unsafe { v }, 0) + apply(v => if v == "ab1" { v } else { "no" }, 1) + "zz" + (3).to_string())
+  println(named(v => v.name, 1) + named(v => { let copy = v.name; copy }, 2))
+  println(tried(v => Ok(try first(v))) + tried(v => { let text = try first(v); Ok(text) }))
+  println(List.fold(List.map(List.map([1, 2], x => "i" + x.to_string()), v => v), "", (a, b) => a + b))
+  match Parse.parse_all(Parse.map(Parse.string("42"), v => v), "42").value with
+  | Some(text) -> println(text)
+  | Option.None -> println("解析できない")
+  0
+}

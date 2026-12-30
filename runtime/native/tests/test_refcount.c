@@ -229,6 +229,25 @@ static void test_owned_closure_arguments(void) {
     PASS();
 }
 
+static void test_typed_closure_entry(void) {
+    TEST("値をそのまま受け取る入口");
+    void* environment = reml_box_i64(17);
+    reml_closure_t* typed = (reml_closure_t*)reml_closure_new_with_typed_entry_v1(
+        environment, (void*)borrow_two_arguments, (void*)consume_first_argument, UINT64_C(0x9999999999999999)
+    );
+    reml_closure_t* uniform = (reml_closure_t*)reml_closure_new(environment, (void*)borrow_two_arguments);
+    ASSERT(typed->code_ptr == (void*)borrow_two_arguments, "the uniform entry is kept");
+    ASSERT(typed->typed_entry == (void*)consume_first_argument, "the typed entry is stored");
+    ASSERT(typed->typed_signature == UINT64_C(0x9999999999999999), "all 64 bits are stored");
+    ASSERT(uniform->typed_entry == NULL && uniform->typed_signature == 0, "other closures have no typed entry");
+    ASSERT(REML_GET_HEADER(environment)->refcount == 3, "both closures retain the environment");
+    dec_ref(typed);
+    dec_ref(uniform);
+    ASSERT(REML_GET_HEADER(environment)->refcount == 1, "destruction releases the environment");
+    dec_ref(environment);
+    PASS();
+}
+
 /**
  * Test 6: Leak check.
  *
@@ -559,6 +578,7 @@ int main(void) {
     test_destructor_primitive();
     test_destructor_closure();
     test_owned_closure_arguments();
+    test_typed_closure_entry();
     test_no_leaks();
     test_destructor_adt();
     test_destructor_tuple_record_array();

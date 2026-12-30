@@ -1,8 +1,8 @@
 //! Owned text list and iterator construction, borrowed join limits, and native ownership.
+use crate::collections_error_abi::runtime_collect_error;
 use crate::collections_iter_owner::{
     runtime_box_iter_values_owned, runtime_iter_values_from_input,
 };
-use crate::collections_error_abi::runtime_collect_error;
 use crate::text_scalar_abi::runtime_text_char_from_value;
 use crate::text_unicode_error_abi::p50_text_unicode_error_result;
 use crate::{
@@ -78,15 +78,19 @@ pub extern "C" fn reml_runtime_std_text_join_v1(
     parts: *mut c_void,
     separator: crate::parse::ffi::reml_string_t,
 ) -> *mut c_void {
-    let Some(parts) = (unsafe { runtime_iter_values_from_input(parts) }) else {
-        return unsafe { p50_text_unicode_error_result(4, join::INVALID_ITER, None, join::PHASE) };
-    };
-    let separator = unsafe { runtime_string_from_abi(separator) };
-    let mut rendered = String::new();
-    if let Err(error) = join_parts_into(&mut rendered, parts, &separator) {
-        return error;
-    }
-    unsafe { reml_result_ok_payload(runtime_box_string(&rendered)) }
+    crate::callback::propagating(|| {
+        let Some(parts) = (unsafe { runtime_iter_values_from_input(parts) }) else {
+            return unsafe {
+                p50_text_unicode_error_result(4, join::INVALID_ITER, None, join::PHASE)
+            };
+        };
+        let separator = unsafe { runtime_string_from_abi(separator) };
+        let mut rendered = String::new();
+        if let Err(error) = join_parts_into(&mut rendered, parts, &separator) {
+            return error;
+        }
+        unsafe { reml_result_ok_payload(runtime_box_string(&rendered)) }
+    })
 }
 
 #[export_name = "reml_std_text_generate_v1"]

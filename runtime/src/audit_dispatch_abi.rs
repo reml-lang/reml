@@ -11,7 +11,7 @@ use crate::audit_context_abi::{
 };
 use crate::diagnostic_payload_abi::runtime_build_guard_diagnostic_payload;
 use crate::{
-    dec_ref, inc_ref, p50_errors_record_fields, reml_adt_new, reml_call, reml_result_err_payload,
+    dec_ref, inc_ref, p50_errors_record_fields, reml_adt_new, reml_result_err_payload,
     reml_result_ok_payload, reml_source_metadata_register_record, runtime_abi_string_from_abi,
     runtime_box_string, runtime_owned_record, Map_u002Eempty_map, RuntimeAbiString,
 };
@@ -121,25 +121,27 @@ pub extern "C" fn dispatch_event(
     sink: *mut c_void,
     policy: *mut c_void,
 ) -> *mut c_void {
-    let Some(policy) = runtime_audit_policy(policy) else {
-        return error_value(invalid("invalid audit policy"));
-    };
-    if sink.is_null() {
-        return error_value(invalid("audit sink is missing"));
-    }
-    if let Some(days) = policy.retention_days {
-        return error_value(crate::audit::unsupported_retention(days));
-    }
-    let event = match prepared(event, &policy) {
-        Ok(Some(event)) => event,
-        Ok(None) => return successful(),
-        Err(error) => return error_value(error),
-    };
-    let diagnostic = diagnostic_for_event(&event);
-    let mut args = [diagnostic];
-    let result = unsafe { reml_call(sink, 1, args.as_mut_ptr()) };
-    unsafe { dec_ref(diagnostic) };
-    result
+    crate::callback::propagating(|| {
+        let Some(policy) = runtime_audit_policy(policy) else {
+            return error_value(invalid("invalid audit policy"));
+        };
+        if sink.is_null() {
+            return error_value(invalid("audit sink is missing"));
+        }
+        if let Some(days) = policy.retention_days {
+            return error_value(crate::audit::unsupported_retention(days));
+        }
+        let event = match prepared(event, &policy) {
+            Ok(Some(event)) => event,
+            Ok(None) => return successful(),
+            Err(error) => return error_value(error),
+        };
+        let diagnostic = diagnostic_for_event(&event);
+        let mut args = [diagnostic];
+        let result = unsafe { crate::callback::call(sink, &mut args) };
+        unsafe { dec_ref(diagnostic) };
+        result
+    })
 }
 
 #[export_name = "reml_std_system_audit_write_file"]
@@ -165,31 +167,34 @@ pub extern "C" fn write_file(
 }
 
 pub(super) fn dispatch_diagnostic(diagnostic: *mut c_void, sink: *mut c_void) -> *mut c_void {
-    if diagnostic.is_null() || sink.is_null() {
-        return null_mut();
-    }
-    let mut replacement = None;
-    if let Some(label) = diagnostic_event_label(diagnostic) {
-        match AuditEventKind::parse_label(&label).registered_classification() {
-            Some(AuditEventClassification::Internal) => return successful(),
-            Some(_) => (),
-            None => {
-                let Ok(timestamp) = OffsetDateTime::now_utc().format(&Rfc3339) else {
-                    return error_value(invalid("invalid audit timestamp"));
-                };
-                let mut envelope = AuditEnvelope::new();
-                envelope.insert_metadata(EVENT_KIND_KEY, Value::String(label));
-                let event = AuditEvent::new(timestamp, envelope).retain_unregistered_header(SOURCE);
-                replacement = Some(diagnostic_for_event(&event));
+    crate::callback::propagating(|| {
+        if diagnostic.is_null() || sink.is_null() {
+            return null_mut();
+        }
+        let mut replacement = None;
+        if let Some(label) = diagnostic_event_label(diagnostic) {
+            match AuditEventKind::parse_label(&label).registered_classification() {
+                Some(AuditEventClassification::Internal) => return successful(),
+                Some(_) => (),
+                None => {
+                    let Ok(timestamp) = OffsetDateTime::now_utc().format(&Rfc3339) else {
+                        return error_value(invalid("invalid audit timestamp"));
+                    };
+                    let mut envelope = AuditEnvelope::new();
+                    envelope.insert_metadata(EVENT_KIND_KEY, Value::String(label));
+                    let event =
+                        AuditEvent::new(timestamp, envelope).retain_unregistered_header(SOURCE);
+                    replacement = Some(diagnostic_for_event(&event));
+                }
             }
         }
-    }
-    let mut args = [replacement.unwrap_or(diagnostic)];
-    let result = unsafe { reml_call(sink, 1, args.as_mut_ptr()) };
-    if let Some(owned) = replacement {
-        unsafe { dec_ref(owned) };
-    }
-    result
+        let mut args = [replacement.unwrap_or(diagnostic)];
+        let result = unsafe { crate::callback::call(sink, &mut args) };
+        if let Some(owned) = replacement {
+            unsafe { dec_ref(owned) };
+        }
+        result
+    })
 }
 
 fn diagnostic_event_label(diagnostic: *mut c_void) -> Option<String> {

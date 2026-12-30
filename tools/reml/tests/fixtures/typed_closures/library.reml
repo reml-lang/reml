@@ -1,0 +1,31 @@
+// 標準ライブラリへ渡したクロージャは、箱を使う入口から呼ばれる。ポインタを受け渡すクロージャも確かめる。
+use std.collections.list as List
+use std.interop.c.pointer as C
+extern "C" { fn calloc(count: u64, size: u64) -> CMutPtr<i64>; fn free(value: CMutPtr<i64>); }
+
+fn twice(x: int) -> int = x * 2
+fn advance(step: (CMutPtr<i64>, int) -> CMutPtr<i64>, p: CMutPtr<i64>) -> CMutPtr<i64> = step(step(p, 1), 1)
+fn found(pick: (Option<CMutPtr<i64>>) -> Option<CMutPtr<i64>>, p: Option<CMutPtr<i64>>) -> bool = match pick(p) with
+  | Some(_) -> true
+  | .None -> false
+fn kept<T>(value: T) -> T = value
+fn read(f: (CPtr<i64>) -> i64, p: CPtr<i64>) -> i64 = f(p)
+fn through<T>(f: (T) -> T, value: T) -> T = f(value)
+
+fn main() -> int = unsafe {
+  let base = 10
+  let numbers: List<int> = [1, 2, 3, 4]
+  let mapped = List.map(numbers, x => x + base)
+  println("{List.fold(mapped, 0, (a, b) => a + b)} {List.fold(List.map(numbers, twice), 0, (a, b) => a + b)}")
+  let letters = List.map(numbers, x => if x > 2 then 'λ' else 'a')
+  println("{List.fold(letters, 0, (n, c) => if c == 'λ' then n + 1 else n)}")
+
+  let p = calloc(4, 8)
+  C.store_unchecked(C.offset_mut(p, 2), 42)
+  let q = advance((v, n) => unsafe C.offset_mut(v, n), p)
+  println("{C.load_unchecked(q)} {q == C.offset_mut(p, 2)} {through(kept, q) == q} {through(v => unsafe C.offset_mut(v, 1), p) == C.offset_mut(p, 1)}")
+  println("{found(kept, Some(p))} {found(kept, None)} {found(v => None, Some(p))}")
+  println("{read(v => unsafe C.load_unchecked(v), C.as_const(q))}")
+  free(p)
+  0
+}

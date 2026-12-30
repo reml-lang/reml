@@ -1,0 +1,87 @@
+// 数値、`bool`、`char` を受け渡すクロージャを、作る場所と呼ぶ場所のいろいろな組み合わせで呼ぶ。
+fn kept<T>(value: T) -> T = value
+fn called<T, U>(f: (T) -> U, value: T) -> U = f(value)
+fn either<T>(first: bool, a: (T) -> T, b: (T) -> T) -> (T) -> T = if first then a else b
+
+fn unary_i8(f: (i8) -> i8, x: i8) -> i8 = f(x)
+fn unary_u8(f: (u8) -> u8, x: u8) -> u8 = f(x)
+fn unary_i16(f: (i16) -> i16, x: i16) -> i16 = f(x)
+fn unary_u16(f: (u16) -> u16, x: u16) -> u16 = f(x)
+fn unary_i32(f: (i32) -> i32, x: i32) -> i32 = f(x)
+fn unary_u32(f: (u32) -> u32, x: u32) -> u32 = f(x)
+fn unary_i64(f: (i64) -> i64, x: i64) -> i64 = f(x)
+fn unary_u64(f: (u64) -> u64, x: u64) -> u64 = f(x)
+fn unary_f32(f: (f32) -> f32, x: f32) -> f32 = f(x)
+fn unary_f64(f: (f64) -> f64, x: f64) -> f64 = f(x)
+fn unary_bool(f: (bool) -> bool, x: bool) -> bool = f(x)
+fn unary_char(f: (char) -> char, x: char) -> char = f(x)
+
+fn twice(x: int) -> int = x * 2
+fn negate(x: int) -> int = 0 - x
+fn mixed(a: i8, b: u16, c: f32, d: bool, e: char, f: u64) -> u64 =
+  if a == -3 && b == 65535 && c == 0.5 && d && e == 'λ' then f else 0
+fn call_mixed(f: (i8, u16, f32, bool, char, u64) -> u64) -> u64 = f(-3, 65535, 0.5, true, 'λ', 9007199254740992)
+fn many(f: (int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int) -> int) -> int =
+  f(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16)
+fn supply(f: () -> int) -> int = f() + f()
+fn apply(f: (int) -> int, x: int) -> int = f(x)
+
+fn scalars() -> () {
+  println("{unary_i8(x => x, -128)} {unary_u8(x => x, 255)} {unary_i16(x => x, -32768)} {unary_u16(x => x, 65535)}")
+  println("{unary_i32(x => x, -2147483648)} {unary_u32(x => x, 4294967295)}")
+  println("{unary_i64(x => x, -9223372036854775807)} {unary_u64(x => x, 18446744073709551615)}")
+  println("{unary_f32(x => x + 0.25, 1.5)} {unary_f64(x => x * 0.5, 3.0)} {unary_bool(x => !x, false)} {unary_char(x => x, '😀')}")
+  println("{unary_u32(kept, 4294967295)} {unary_char(kept, 'λ')} {unary_f32(kept, 0.5)} {unary_u64(kept, 18446744073709551615)}")
+}
+
+fn combined(base: int, name: string) -> () {
+  var total = 0
+  let scale = 3
+  let add = (x: int) => x * scale + base
+  let nested = (x: int) => {
+    let inner = (y: int) => y + x + base
+    inner(1) + add(x)
+  }
+  for i in 0..5 { total = total + nested(i) }
+  println("{total} {add(2)} {supply(() => base)} {name}")
+  println("{apply(twice, 21)} {apply(either(true, twice, negate), 5)} {apply(either(false, twice, negate), 5)}")
+  println("{called(add, 4)} {called(twice, 4)} {called((x: int) => x > 3, 4)} {called((x: char) => x == 'a', 'b')}")
+  println("{call_mixed(mixed)} {call_mixed((a, b, c, d, e, f) => mixed(a, b, c, d, e, f) + 1)}")
+  println("{many((a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p) => a - b + c * d + e + f + g + h + i + j + k + l + m + n + o * p)}")
+}
+
+type Rule = { limit: int, test: (int) -> bool }
+
+fn stored(limit: int) -> () {
+  let rule = Rule { limit: limit, test: x => x < limit }
+  let test = rule.test
+  println("{test(limit - 1)} {test(limit)} {(rule.test)(0)}")
+  let chosen: Option<(int) -> int> = Some(x => x + limit)
+  match chosen with
+  | Some(f) -> println("{f(1)} {apply(f, 2)}")
+  | .None -> println("none")
+  let steps: List<(int) -> int> = [twice, x => x + limit, negate]
+  var value = 1
+  for step in steps { value = step(value) }
+  println("{value}")
+  let make = (n: int) => (x: int) => x + n
+  println("{make(5)(6)} {(make(7))(8)}")
+}
+
+fn early(limit: int) -> (int) -> int = x => {
+  if x > limit { return limit }
+  var total = 0
+  for i in 0..x { total = total + i }
+  match total with
+  | 0 -> -1
+  | other -> other
+}
+
+fn main() -> int {
+  scalars()
+  combined(100, "end")
+  stored(10)
+  let f = early(6)
+  println("{f(0)} {f(4)} {f(9)}")
+  0
+}

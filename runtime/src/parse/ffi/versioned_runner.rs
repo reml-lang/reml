@@ -11,14 +11,16 @@ pub extern "C" fn reml_parse_run_v2(
     input: *const reml_string_t,
     config: *const reml_parse_run_config_t,
 ) -> reml_parse_result_v2_t {
-    if parser.is_null() {
-        return invalid_envelope(reml_parse_status_t::InvalidParser);
-    }
-    if string_from_ptr_checked(input).is_err() {
-        return invalid_envelope(reml_parse_status_t::InvalidInput);
-    }
-    let result = reml_parse_run(parser, input, config);
-    result_envelope(result)
+    crate::callback::propagating(|| {
+        if parser.is_null() {
+            return invalid_envelope(reml_parse_status_t::InvalidParser);
+        }
+        if string_from_ptr_checked(input).is_err() {
+            return invalid_envelope(reml_parse_status_t::InvalidInput);
+        }
+        let result = reml_parse_run(parser, input, config);
+        result_envelope(result)
+    })
 }
 fn invalid_envelope(status: reml_parse_status_t) -> reml_parse_result_v2_t {
     reml_parse_result_v2_t {

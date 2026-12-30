@@ -37,32 +37,38 @@ pub extern "C" fn reml_std_encode_schema_update_stats_v1(
     column: *mut c_void,
     values: *mut c_void,
 ) -> *mut c_void {
-    let Some(column) = (unsafe { runtime_column_stats_arc_clone(column) }) else {
-        unsafe { dec_ref(values) };
-        return std::ptr::null_mut();
-    };
-    let Some(items) = (unsafe { runtime_iter_values_from_input(values) }) else {
-        unsafe { dec_ref(values) };
-        return std::ptr::null_mut();
-    };
-    let mut decoded = Vec::with_capacity(items.len());
-    for item in items {
-        let Some(json) = (unsafe { runtime_json_from_value(item) }) else {
+    crate::callback::propagating(|| {
+        let Some(column) = (unsafe { runtime_column_stats_arc_clone(column) }) else {
             unsafe { dec_ref(values) };
             return std::ptr::null_mut();
         };
-        decoded.push(json.as_serde().clone());
-    }
-    unsafe { dec_ref(values) };
-    match crate::data::update_stats(column.value.clone(), decoded) {
-        Ok(value) => {
-            let stats = runtime_column_stats_into_ptr(RuntimeColumnStatsHandle { value });
-            unsafe { reml_result_ok_payload(runtime_column_stats_result_owner(stats)) }
+        let Some(items) = (unsafe { runtime_iter_values_from_input(values) }) else {
+            unsafe { dec_ref(values) };
+            return std::ptr::null_mut();
+        };
+        if crate::callback::panicked() {
+            unsafe { dec_ref(values) };
+            return std::ptr::null_mut();
         }
-        Err(diagnostic) => unsafe {
-            reml_result_err_payload(runtime_build_guard_diagnostic_payload(&diagnostic))
-        },
-    }
+        let mut decoded = Vec::with_capacity(items.len());
+        for item in items {
+            let Some(json) = (unsafe { runtime_json_from_value(item) }) else {
+                unsafe { dec_ref(values) };
+                return std::ptr::null_mut();
+            };
+            decoded.push(json.as_serde().clone());
+        }
+        unsafe { dec_ref(values) };
+        match crate::data::update_stats(column.value.clone(), decoded) {
+            Ok(value) => {
+                let stats = runtime_column_stats_into_ptr(RuntimeColumnStatsHandle { value });
+                unsafe { reml_result_ok_payload(runtime_column_stats_result_owner(stats)) }
+            }
+            Err(diagnostic) => unsafe {
+                reml_result_err_payload(runtime_build_guard_diagnostic_payload(&diagnostic))
+            },
+        }
+    })
 }
 
 pub(super) fn runtime_mapping_error(code: &str) -> *mut c_void {
@@ -267,37 +273,43 @@ pub extern "C" fn reml_std_encode_schema_map_schema_v1(
 
 #[export_name = "reml_std_encode_schema_infer_schema_v1"]
 pub extern "C" fn reml_std_encode_schema_infer_schema_v1(samples: *mut c_void) -> *mut c_void {
-    let Some(values) = (unsafe { runtime_iter_values_from_input(samples) }) else {
-        unsafe { dec_ref(samples) };
-        record_encode_infer_audit("error", &[], 0, Some("data.infer.invalid_samples"));
-        return std::ptr::null_mut();
-    };
-    let mut decoded = Vec::with_capacity(values.len());
-    for value in values {
-        let Some(value) = (unsafe { runtime_json_from_value(value) }) else {
+    crate::callback::propagating(|| {
+        let Some(values) = (unsafe { runtime_iter_values_from_input(samples) }) else {
             unsafe { dec_ref(samples) };
-            record_encode_infer_audit("error", &decoded, 0, Some("data.infer.invalid_sample"));
+            record_encode_infer_audit("error", &[], 0, Some("data.infer.invalid_samples"));
             return std::ptr::null_mut();
         };
-        decoded.push(value.as_serde().clone());
-    }
-    unsafe { dec_ref(samples) };
-    match crate::data::infer_schema("InferredSchema", decoded.clone()) {
-        Ok(schema) => {
-            record_encode_infer_audit("ok", &decoded, schema.fields.len(), None);
-            unsafe {
-                let schema = runtime_schema_into_ptr(RuntimeSchemaHandle::new(schema));
-                reml_result_ok_payload(runtime_schema_result_owner(schema))
+        if crate::callback::panicked() {
+            unsafe { dec_ref(samples) };
+            return std::ptr::null_mut();
+        }
+        let mut decoded = Vec::with_capacity(values.len());
+        for value in values {
+            let Some(value) = (unsafe { runtime_json_from_value(value) }) else {
+                unsafe { dec_ref(samples) };
+                record_encode_infer_audit("error", &decoded, 0, Some("data.infer.invalid_sample"));
+                return std::ptr::null_mut();
+            };
+            decoded.push(value.as_serde().clone());
+        }
+        unsafe { dec_ref(samples) };
+        match crate::data::infer_schema("InferredSchema", decoded.clone()) {
+            Ok(schema) => {
+                record_encode_infer_audit("ok", &decoded, schema.fields.len(), None);
+                unsafe {
+                    let schema = runtime_schema_into_ptr(RuntimeSchemaHandle::new(schema));
+                    reml_result_ok_payload(runtime_schema_result_owner(schema))
+                }
+            }
+            Err(error) => {
+                record_encode_infer_audit("error", &decoded, 0, Some(error.code));
+                let violation = unsafe { runtime_box_string(error.code) };
+                let error = runtime_data_error_value(violation);
+                unsafe { dec_ref(violation) };
+                unsafe { reml_result_err_payload(error) }
             }
         }
-        Err(error) => {
-            record_encode_infer_audit("error", &decoded, 0, Some(error.code));
-            let violation = unsafe { runtime_box_string(error.code) };
-            let error = runtime_data_error_value(violation);
-            unsafe { dec_ref(violation) };
-            unsafe { reml_result_err_payload(error) }
-        }
-    }
+    })
 }
 pub(super) unsafe fn mapping_description(mapping: *mut c_void) -> Result<String, &'static str> {
     if mapping.is_null() || unsafe { reml_get_type_tag(mapping) } != REML_TAG_RECORD {

@@ -1,5 +1,7 @@
 //! Resolves calls in order and handles constructors, direct and closure ABIs, and ownership.
-use super::super::{extern_declarations, fixed_array, inline_aggregate, storage_loans};
+use super::super::{
+    extern_declarations, fixed_array, inline_aggregate, module_binding, storage_loans,
+};
 use super::super::{
     append_native_launch_id, authored_artifact_provider, box_typed_scalar, box_unless_pointer,
     builtin::constructors::append_collection_key_args, builtin_api_routes,
@@ -29,7 +31,7 @@ use super::super::{
     register_direct_call_decl, register_refcount_decls, register_unbox_decl,
     release_borrowed_call_temporary, release_inline_arc, release_native_record_result,
     requires_numeric_unboxing, resolve_builtin_call_kind, resolve_dot_call_name,
-    sanitize_llvm_ident, uses_collection_value_ptr_abi, uses_collection_void_result_abi,
+    sanitize_llvm_ident, typed_closure, uses_collection_value_ptr_abi, uses_collection_void_result_abi,
     uses_native_launch_id, uses_owned_boxed_closure_result_abi, EmittedValue,
     LayoutBundleUse, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, MirExprKind,
     NativeRecordBoundaryPlan, RecordBoundaryConversion, StdApiId, CHECK_CAPABILITY_SYMBOL,
@@ -1596,7 +1598,12 @@ fn direct(
         return value;
     }
     if let Some(binding_name) = module_binding_name_from_function(&call_name) {
-        if ssa.resolve_module_binding(&binding_name).is_some() {
+        if let Some(binding) = ssa.resolve_module_binding(&binding_name) {
+            if binding.assigned && ssa.current_function_name() != "__reml_module_init" {
+                if let Some(value) = module_binding::read(&binding_name, ssa) {
+                    return value;
+                }
+            }
             call_name = module_binding_cached_function_name(&binding_name);
         }
     }
@@ -1851,6 +1858,17 @@ fn indirect(
     let parameter_tokens = expr_map
         .get(callee)
         .and_then(|callee| function_parameter_type_tokens(&callee.ty));
+    if let Some(signature) = indirect_signature(expr, callee, args, parse_do_bind_call, expr_map, ssa)
+    {
+        return typed_indirect(
+            &signature,
+            (*callee, &callee_operand),
+            args,
+            expr_map,
+            instrs,
+            ssa,
+        );
+    }
     let IndirectArguments {
         mut arg_values,
         borrowed_temporaries,
@@ -1944,6 +1962,53 @@ fn indirect(
         instrs,
         ssa,
     )
+}
+
+/// Returns the signature of a call that can pass its arguments and result without boxing them.
+fn indirect_signature(
+    expr: &MirExpr,
+    callee: &MirExprId,
+    args: &[MirExprId],
+    parse_do_bind_call: bool,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &LlvmBuilder,
+) -> Option<typed_closure::Signature> {
+    // The caller has to check for a panic, because the typed entry only returns a placeholder.
+    if !ssa.record_panic_checkpoint
+        || parse_do_bind_call
+        || !ssa.callable_layout_types(expr.id).is_empty()
+    {
+        return None;
+    }
+    let callee = expr_map.get(callee)?;
+    let signature = typed_closure::Signature::from_type_token(&callee.ty, ssa)?;
+    (function_parameter_type_tokens(&callee.ty)?.len() == args.len()
+        && map_type_token_to_llvm(&expr.ty, ssa).as_deref() == Some(signature.result_type()))
+    .then_some(signature)
+}
+
+fn typed_indirect(
+    signature: &typed_closure::Signature,
+    (callee, callee_operand): (MirExprId, &str),
+    args: &[MirExprId],
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    mut instrs: Vec<LlvmInstr>,
+    ssa: &mut LlvmBuilder,
+) -> EmittedValue {
+    let mut values = Vec::new();
+    let mut boxed = Vec::new();
+    for arg in args {
+        let mut value = emit_value_expr(*arg, expr_map, ssa);
+        instrs.append(&mut value.instrs);
+        if value.ty == ssa.pointer_type() {
+            boxed.push((*arg, value.operand.clone(), false));
+        }
+        values.push(value);
+    }
+    let result = typed_closure::call(callee_operand, values, signature, &mut instrs, ssa);
+    release_indirect_temporaries(boxed, (callee, callee_operand), expr_map, &mut instrs, ssa);
+    ssa.panic_checkpoint = Some(instrs.len());
+    EmittedValue { instrs, ..result }
 }
 
 fn normalize_direct_name(mut call_name: String, ssa: &LlvmBuilder) -> String {
@@ -2367,6 +2432,7 @@ fn direct_abi(call_name: &str, ssa: &LlvmBuilder) -> DirectAbi {
             "Test_u002Eassert_eq"
                 | "Test_u002Ematcher_u002Eexact"
                 | "reml_std_testing_assert_equal_v1"
+                | "reml_std_testing_assert_match_v1"
                 | ASSERTION_MISMATCH_SYMBOL
                 | "reml_std_encode_json_number_v1"
                 | "reml_official_db_query_bind_v2"

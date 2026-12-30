@@ -988,6 +988,17 @@ impl<'a> Machine<'a> {
             self.stderr
                 .extend_from_slice(format!("error: main returned Err{detail}\n").as_bytes());
         }
+        // `main` が返した文字列は標準出力へ表示する。
+        if entry == "main" && self.program.entry_return_type(entry) == Some("Str") {
+            if let Ok(MirValue::String(text)) = &result {
+                self.print_stdio("stdout", text.as_bytes(), true);
+            }
+        }
+        // 試験では、回収されていないタスクを `test.execution.resource_leak` として報告する。
+        let result = match result {
+            Ok(value) if !test_harness => self.finish_spawned_tasks().map(|()| value),
+            result => result,
+        };
         let (value, lexer_observation, cst_observation, exit_status, diagnostic) = match result {
             Ok(value) => {
                 let lexer_observation = lexer_output_observation(&value);

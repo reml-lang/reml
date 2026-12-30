@@ -7,7 +7,7 @@ use super::schema_abi::{
     runtime_schema_arc_clone, RuntimeConfigSchemaWitness, RuntimeSchemaHandle,
 };
 use super::{
-    config_string_from_value, dec_ref, inc_ref, reml_adt_new, reml_adt_payload, reml_call,
+    config_string_from_value, dec_ref, inc_ref, reml_adt_new, reml_adt_payload,
     reml_foreign_owner_new, reml_foreign_owner_payload, reml_get_type_tag, reml_is_ctor_tag,
     reml_result_ok_payload, runtime_box_string, REML_TAG_FOREIGN_OWNER, RESULT_TAG_ERR,
     RESULT_TAG_OK,
@@ -258,7 +258,7 @@ fn schema_mismatch() -> *mut c_void {
 
 fn codec_payload(callback: *mut c_void, input: *mut c_void) -> Result<OwnedValue, *mut c_void> {
     let mut arguments = [input];
-    let result = OwnedValue(unsafe { reml_call(callback, 1, arguments.as_mut_ptr()) });
+    let result = OwnedValue(unsafe { crate::callback::call(callback, &mut arguments) });
     if unsafe { reml_is_ctor_tag(result.0, RESULT_TAG_ERR) } {
         return Err(result.into_raw());
     }
@@ -304,14 +304,16 @@ pub extern "C" fn reml_runtime_config_encode_patch(
     patch: *mut c_void,
     encoder: *mut c_void,
 ) -> *mut c_void {
-    let patch = retained(patch);
-    let result = (|| {
-        let patch = unsafe { borrow_patch(&patch) }.ok_or_else(invalid_patch)?;
-        let document = encode_document(patch, encoder)?;
-        let text = serde_json::to_string(&document).map_err(|_| invalid_patch())?;
-        Ok(unsafe { reml_result_ok_payload(runtime_box_string(&text)) })
-    })();
-    result.unwrap_or_else(|error| error)
+    crate::callback::propagating(|| {
+        let patch = retained(patch);
+        let result = (|| {
+            let patch = unsafe { borrow_patch(&patch) }.ok_or_else(invalid_patch)?;
+            let document = encode_document(patch, encoder)?;
+            let text = serde_json::to_string(&document).map_err(|_| invalid_patch())?;
+            Ok(unsafe { reml_result_ok_payload(runtime_box_string(&text)) })
+        })();
+        result.unwrap_or_else(|error| error)
+    })
 }
 
 #[export_name = "reml_std_system_config_patch_changes"]
@@ -319,19 +321,21 @@ pub extern "C" fn reml_runtime_config_patch_changes(
     patch: *mut c_void,
     encoder: *mut c_void,
 ) -> *mut c_void {
-    let patch = retained(patch);
-    let result = (|| {
-        let patch = unsafe { borrow_patch(&patch) }.ok_or_else(invalid_patch)?;
-        let document = encode_document(patch, encoder)?;
-        let change_set =
-            crate::data::ChangeSet::from_entries(vec![crate::data::ChangeEntry::updated(
-                Vec::new(),
-                document.before,
-                document.after,
-            )]);
-        Ok(unsafe { reml_result_ok_payload(runtime_build_change_set_payload(&change_set)) })
-    })();
-    result.unwrap_or_else(|error| error)
+    crate::callback::propagating(|| {
+        let patch = retained(patch);
+        let result = (|| {
+            let patch = unsafe { borrow_patch(&patch) }.ok_or_else(invalid_patch)?;
+            let document = encode_document(patch, encoder)?;
+            let change_set =
+                crate::data::ChangeSet::from_entries(vec![crate::data::ChangeEntry::updated(
+                    Vec::new(),
+                    document.before,
+                    document.after,
+                )]);
+            Ok(unsafe { reml_result_ok_payload(runtime_build_change_set_payload(&change_set)) })
+        })();
+        result.unwrap_or_else(|error| error)
+    })
 }
 
 #[export_name = "reml_std_system_config_decode_patch"]
@@ -342,45 +346,47 @@ pub extern "C" fn reml_runtime_config_decode_patch(
     encoder: *mut c_void,
     type_id: u64,
 ) -> *mut c_void {
-    let result = (|| {
-        let text = unsafe { config_string_from_value(text) }
-            .ok()
-            .flatten()
-            .ok_or_else(invalid_patch)?;
-        let document: ConfigPatchDocument =
-            serde_json::from_str(&text).map_err(|_| invalid_patch())?;
-        if document.format != PATCH_FORMAT {
-            return Err(config_operation_error(
-                "config.patch.version_unsupported",
-                "format",
-                "設定パッチの版に対応していません",
-            ));
-        }
-        if document.type_id != format!("{type_id:016x}") {
-            return Err(type_mismatch());
-        }
-        let (schema, digest) = schema_and_digest(schema, type_id)?;
-        if document.schema_sha256 != digest {
-            return Err(schema_mismatch());
-        }
-        let before = decode_value(decoder, encoder, document.before)?;
-        let after = decode_value(decoder, encoder, document.after)?;
-        if unsafe { (schema.config_witness.equal)(before.0, after.0) } {
-            return Err(invalid_patch());
-        }
-        let patch = box_patch(ConfigPatch {
-            magic: PATCH_MAGIC,
-            type_id,
-            schema_sha256: digest,
-            before,
-            after,
-        });
-        if patch.is_null() {
-            return Err(invalid_patch());
-        }
-        Ok(unsafe { reml_result_ok_payload(patch) })
-    })();
-    result.unwrap_or_else(|error| error)
+    crate::callback::propagating(|| {
+        let result = (|| {
+            let text = unsafe { config_string_from_value(text) }
+                .ok()
+                .flatten()
+                .ok_or_else(invalid_patch)?;
+            let document: ConfigPatchDocument =
+                serde_json::from_str(&text).map_err(|_| invalid_patch())?;
+            if document.format != PATCH_FORMAT {
+                return Err(config_operation_error(
+                    "config.patch.version_unsupported",
+                    "format",
+                    "設定パッチの版に対応していません",
+                ));
+            }
+            if document.type_id != format!("{type_id:016x}") {
+                return Err(type_mismatch());
+            }
+            let (schema, digest) = schema_and_digest(schema, type_id)?;
+            if document.schema_sha256 != digest {
+                return Err(schema_mismatch());
+            }
+            let before = decode_value(decoder, encoder, document.before)?;
+            let after = decode_value(decoder, encoder, document.after)?;
+            if unsafe { (schema.config_witness.equal)(before.0, after.0) } {
+                return Err(invalid_patch());
+            }
+            let patch = box_patch(ConfigPatch {
+                magic: PATCH_MAGIC,
+                type_id,
+                schema_sha256: digest,
+                before,
+                after,
+            });
+            if patch.is_null() {
+                return Err(invalid_patch());
+            }
+            Ok(unsafe { reml_result_ok_payload(patch) })
+        })();
+        result.unwrap_or_else(|error| error)
+    })
 }
 
 fn decode_value(

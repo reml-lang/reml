@@ -52,28 +52,30 @@ pub extern "C" fn reml_parse_run_with_cst(
     _input: *const reml_string_t,
     _config: *const reml_parse_run_config_t,
 ) -> reml_parse_result_t {
-    let parser = match parser_from_ptr(_parser) {
-        Some(value) => value,
-        None => {
-            return reml_parse_result_t {
-                value: std::ptr::null_mut(),
-                diagnostics: std::ptr::null_mut(),
+    crate::callback::propagating(|| {
+        let parser = match parser_from_ptr(_parser) {
+            Some(value) => value,
+            None => {
+                return reml_parse_result_t {
+                    value: std::ptr::null_mut(),
+                    diagnostics: std::ptr::null_mut(),
+                }
             }
+        };
+        let input = string_from_ptr(_input);
+        let config = if _config.is_null() {
+            default_run_config()
+        } else {
+            unsafe { &*(_config as *const RunConfig) }
+        };
+        if runtime_plan_from_ptr(_parser).is_some() {
+            return run_plan_with_cst(_parser, &input, config);
         }
-    };
-    let input = string_from_ptr(_input);
-    let config = if _config.is_null() {
-        default_run_config()
-    } else {
-        unsafe { &*(_config as *const RunConfig) }
-    };
-    if runtime_plan_from_ptr(_parser).is_some() {
-        return run_plan_with_cst(_parser, &input, config);
-    }
-    if let Some(failure) = input_budget_failure(&input, config) {
-        return failure;
-    }
-    run_legacy_with_cst(&parser, &input, config)
+        if let Some(failure) = input_budget_failure(&input, config) {
+            return failure;
+        }
+        run_legacy_with_cst(&parser, &input, config)
+    })
 }
 fn run_plan_with_cst(
     _parser: *mut reml_parse_parser_t,

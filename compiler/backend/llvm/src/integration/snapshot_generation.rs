@@ -59,7 +59,14 @@ fn collect_module_bindings(
     for binding in bindings {
         let ty = binding.ty.clone();
         let function = binding.function.clone();
-        map.insert(binding.name.clone(), ModuleBindingInfo { function, ty });
+        map.insert(
+            binding.name.clone(),
+            ModuleBindingInfo {
+                function,
+                ty,
+                assigned: false,
+            },
+        );
     }
     map
 }
@@ -212,7 +219,7 @@ pub(super) fn generate_snapshot_from_spec(
     runtime_symbols.extend(spec.runtime_symbols.iter().cloned());
     let mut metadata = metadata;
     metadata.extend(spec.metadata.iter().cloned());
-    let module_bindings = collect_module_bindings(&spec.module_bindings);
+    let mut module_bindings = collect_module_bindings(&spec.module_bindings);
     let module_init_name = if module_bindings.is_empty() {
         None
     } else {
@@ -235,6 +242,7 @@ pub(super) fn generate_snapshot_from_spec(
             });
     let mut functions = spec.into_functions()?;
     crate::codegen::omit_unused_factory_layouts(&mut functions);
+    crate::codegen::module_binding::mark_assigned(&mut module_bindings, &functions);
     let mut snapshot = generate_snapshot_with_run_config(
         module_name,
         target_machine,

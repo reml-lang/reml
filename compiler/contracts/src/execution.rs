@@ -1368,6 +1368,7 @@ pub const JIT_CORE_RUNTIME_SYMBOLS: &[&str] = &[
     "reml_call_with_layouts_propagating_v1",
     "reml_call_with_owned_args_v1",
     "reml_closure_new_with_owned_args_v1",
+    "reml_closure_new_with_typed_entry_v1",
     "reml_own_call_arg_v1",
     "reml_io_with_reader_propagating",
     "reml_io_with_writer_propagating",
@@ -1805,6 +1806,7 @@ pub fn runtime_symbol_target_class(symbol: &str) -> Option<RuntimeSymbolTargetCl
             | "reml_native_task_poll_cancellation_v1"
             | "reml_call_with_owned_args_v1"
             | "reml_closure_new_with_owned_args_v1"
+            | "reml_closure_new_with_typed_entry_v1"
             | "reml_own_call_arg_v1"
             | "Result_u002Eis_ok"
             | "Result_u002Eis_err"

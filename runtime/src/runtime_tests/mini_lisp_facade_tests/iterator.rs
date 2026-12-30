@@ -43,7 +43,7 @@ fn p50_iter_flat_map_calls_once_per_outer_element_and_transfers_inner_owner() {
 
     P50_FLAT_MAP_CALL_COUNT.store(0, Ordering::SeqCst);
     let flattened = reml_std_collections_iter_flat_map_export(outer, closure);
-    assert_eq!(P50_FLAT_MAP_CALL_COUNT.load(Ordering::SeqCst), 2);
+    assert_eq!(P50_FLAT_MAP_CALL_COUNT.load(Ordering::SeqCst), 0);
     assert_eq!(
         unsafe { runtime_iter_values_from_input(flattened) }
             .expect("flat_map output")
@@ -52,6 +52,7 @@ fn p50_iter_flat_map_calls_once_per_outer_element_and_transfers_inner_owner() {
             .collect::<Vec<_>>(),
         vec![1, 11, 2, 12]
     );
+    assert_eq!(P50_FLAT_MAP_CALL_COUNT.load(Ordering::SeqCst), 2);
 
     unsafe {
         dec_ref(flattened);

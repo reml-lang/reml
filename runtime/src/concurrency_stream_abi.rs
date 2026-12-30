@@ -2,7 +2,7 @@
 use super::concurrency_channel_abi::{receiver_view, sender_view, ChannelQueueGuard};
 use super::concurrency_resource_abi::memory_limit_from_value;
 use super::{
-    dec_ref, inc_ref, p50_cancellation_requested, p50_receive_error, p50_record_field, reml_call,
+    dec_ref, inc_ref, p50_cancellation_requested, p50_receive_error, p50_record_field,
     reml_foreign_owner_new, reml_foreign_owner_payload, reml_get_type_tag, reml_is_ctor_tag,
     reml_result_ok_payload, reml_unbox_bool, runtime_build_ptr_list_payload,
     runtime_collect_ptr_list, runtime_config_unit_payload, runtime_list_push_back_owned_local,
@@ -253,7 +253,7 @@ fn mapped_next(upstream: *mut c_void, closure: *mut c_void) -> P50StreamNext {
     match p50_stream_next(upstream) {
         P50StreamNext::Item(value) => {
             let mut args = [value];
-            let mapped = unsafe { reml_call(closure, 1, args.as_mut_ptr()) };
+            let mapped = unsafe { crate::callback::call(closure, &mut args) };
             unsafe { dec_ref(value) };
             if mapped.is_null() {
                 P50StreamNext::Invalid
@@ -270,7 +270,7 @@ fn filtered_next(upstream: *mut c_void, closure: *mut c_void) -> P50StreamNext {
         match p50_stream_next(upstream) {
             P50StreamNext::Item(value) => {
                 let mut args = [value];
-                let keep = unsafe { reml_call(closure, 1, args.as_mut_ptr()) };
+                let keep = unsafe { crate::callback::call(closure, &mut args) };
                 if keep.is_null() {
                     unsafe { dec_ref(value) };
                     return P50StreamNext::Invalid;
@@ -636,16 +636,18 @@ pub extern "C" fn reml_std_concurrency_stream_collect(
     limit: i64,
     cancellation: *mut c_void,
 ) -> *mut c_void {
-    if limit < 0 {
-        return unsafe { p50_receive_error(4, "stream collect limit must be non-negative") };
-    }
-    if p50_cancellation_requested(cancellation) {
-        return unsafe { p50_receive_error(1, "stream collect cancelled") };
-    }
-    if p50_stream_from_value(stream).is_none() {
-        return unsafe { p50_receive_error(12, "invalid stream") };
-    }
-    collect_owned_list(stream, limit, cancellation)
+    crate::callback::propagating(|| {
+        if limit < 0 {
+            return unsafe { p50_receive_error(4, "stream collect limit must be non-negative") };
+        }
+        if p50_cancellation_requested(cancellation) {
+            return unsafe { p50_receive_error(1, "stream collect cancelled") };
+        }
+        if p50_stream_from_value(stream).is_none() {
+            return unsafe { p50_receive_error(12, "invalid stream") };
+        }
+        collect_owned_list(stream, limit, cancellation)
+    })
 }
 
 #[export_name = "reml_std_concurrency_stream_next"]
@@ -653,14 +655,16 @@ pub extern "C" fn reml_std_concurrency_stream_next(
     stream: *mut c_void,
     cancellation: *mut c_void,
 ) -> *mut c_void {
-    if p50_cancellation_requested(cancellation) {
-        return unsafe { p50_receive_error(1, "stream next cancelled") };
-    }
-    match read_stream_value(stream) {
-        Ok(Some(value)) => unsafe { reml_result_ok_payload(value) },
-        Ok(None) => unsafe { reml_result_ok_payload(std::ptr::null_mut()) },
-        Err(error) => error.payload(),
-    }
+    crate::callback::propagating(|| {
+        if p50_cancellation_requested(cancellation) {
+            return unsafe { p50_receive_error(1, "stream next cancelled") };
+        }
+        match read_stream_value(stream) {
+            Ok(Some(value)) => unsafe { reml_result_ok_payload(value) },
+            Ok(None) => unsafe { reml_result_ok_payload(std::ptr::null_mut()) },
+            Err(error) => error.payload(),
+        }
+    })
 }
 
 #[export_name = "reml_std_concurrency_stream_pipe"]
@@ -669,31 +673,33 @@ pub extern "C" fn reml_std_concurrency_stream_pipe(
     sender: *mut c_void,
     cancellation: *mut c_void,
 ) -> *mut c_void {
-    if p50_stream_from_value(stream).is_none() {
-        return unsafe { p50_receive_error(12, "invalid stream") };
-    }
-    let Some(endpoint) = sender_view(sender) else {
-        return unsafe { p50_receive_error(9, "invalid pipe sender") };
-    };
-    loop {
-        if p50_cancellation_requested(cancellation) {
-            return unsafe { p50_receive_error(1, "stream pipe cancelled") };
+    crate::callback::propagating(|| {
+        if p50_stream_from_value(stream).is_none() {
+            return unsafe { p50_receive_error(12, "invalid stream") };
         }
-        match read_stream_value(stream) {
-            Ok(Some(value)) => {
-                let mut inner = endpoint.queue_guard();
-                if let Some(error) = enqueue_pipe_value(&mut inner, value) {
-                    return error;
+        let Some(endpoint) = sender_view(sender) else {
+            return unsafe { p50_receive_error(9, "invalid pipe sender") };
+        };
+        loop {
+            if p50_cancellation_requested(cancellation) {
+                return unsafe { p50_receive_error(1, "stream pipe cancelled") };
+            }
+            match read_stream_value(stream) {
+                Ok(Some(value)) => {
+                    let mut inner = endpoint.queue_guard();
+                    if let Some(error) = enqueue_pipe_value(&mut inner, value) {
+                        return error;
+                    }
+                }
+                Ok(None) => {
+                    return unsafe { reml_result_ok_payload(std::ptr::null_mut()) };
+                }
+                Err(error) => {
+                    return error.payload();
                 }
             }
-            Ok(None) => {
-                return unsafe { reml_result_ok_payload(std::ptr::null_mut()) };
-            }
-            Err(error) => {
-                return error.payload();
-            }
         }
-    }
+    })
 }
 /// Registers element owners transferred from the caller in a finite source without retaining them again.
 pub(super) fn owned_finite_stream(values: VecDeque<usize>) -> *mut c_void {

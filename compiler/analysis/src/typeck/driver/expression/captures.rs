@@ -22,7 +22,9 @@ pub(in crate::typeck::driver) fn infer(
     if let Some(report) = capture_report {
         let builtin_list = lookup_named_type_decl(env, "List")
             .is_some_and(|declaration| declaration.span == Span::default());
-        for (name, span) in report.captures {
+        // `bindings` covers the whole function, so a name in it can still refer to the module here.
+        let from_function = |(name, _): &(String, Span)| !env.resolves_to_module_scope(name);
+        for (name, span) in report.captures.into_iter().filter(from_function) {
             let binding = env.lookup(&name);
             let ty = binding
                 .map(|binding| binding.scheme.ty.clone())
@@ -36,7 +38,7 @@ pub(in crate::typeck::driver) fn infer(
                     && binding.is_some_and(|binding| !binding.mutable),
             });
         }
-        for (name, span) in report.mut_captures {
+        for (name, span) in report.mut_captures.into_iter().filter(from_function) {
             violations.push(TypecheckViolation::lambda_capture_mut_unsupported(
                 span, &name,
             ));

@@ -1,8 +1,8 @@
 //! Shared execution for MIR and inline parsers, preserving arity, evaluation limits, and aggregate and pointer ABIs.
 use super::super::{
     emit_array_element_expr, emit_inline_parse_parser_value, emit_parse_parser_arg,
-    emit_parse_string_ptr_arg, emit_value_expr, parse_result_llvm_type, BuiltinCallKind,
-    EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, INTRINSIC_PARSE_EOF,
+    emit_parse_string_ptr_arg, emit_value_expr, library_callbacks, parse_result_llvm_type,
+    BuiltinCallKind, EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, INTRINSIC_PARSE_EOF,
     INTRINSIC_PARSE_RUN, INTRINSIC_PARSE_RUN_CONFIG_DEFAULT, INTRINSIC_PARSE_RUN_PARTIAL,
     INTRINSIC_PARSE_RUN_WITH_CST,
 };
@@ -180,6 +180,7 @@ fn run(kind: BuiltinCallKind, args: &[EmittedValue], ssa: &mut LlvmBuilder) -> E
             (ptr_ty, config_ptr),
         ],
     });
+    library_callbacks::checkpoint(intrinsic, &instrs, ssa);
     EmittedValue {
         ty: ret_ty,
         operand: result,

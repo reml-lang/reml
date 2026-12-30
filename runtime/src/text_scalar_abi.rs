@@ -149,9 +149,11 @@ pub extern "C" fn reml_runtime_std_text_string_all_v1(
         return false;
     }
     let value = unsafe { runtime_string_from_abi(value) };
-    value
-        .chars()
-        .all(|scalar| scalar_matches(predicate, scalar))
+    crate::callback::propagating(|| {
+        value
+            .chars()
+            .all(|scalar| scalar_matches(predicate, scalar))
+    })
 }
 
 fn runtime_invalid_string_abi() -> crate::parse::ffi::reml_string_t {

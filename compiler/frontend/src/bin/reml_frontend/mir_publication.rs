@@ -40,6 +40,7 @@ pub(super) fn publish_mir(
             source.input,
             source.text,
             typed,
+            request.report,
             mir,
         )?;
         let config = request.typecheck_config;

@@ -2,7 +2,7 @@
 use super::callback_carriers::{OwnedClosurePtr, OwnedValuePtr};
 use super::plan_value_projection::runtime_plan_value_to_ptr;
 use super::{
-    dec_ref, next_plan_identity, reml_call, reml_get_type_tag, reml_unbox_bool, reml_unbox_char,
+    dec_ref, next_plan_identity, reml_get_type_tag, reml_unbox_bool, reml_unbox_char,
     reml_unbox_float, reml_unbox_i64, string_from_value, unit_value, REML_TAG_BOOL, REML_TAG_CHAR,
     REML_TAG_FLOAT, REML_TAG_INT, REML_TAG_STRING,
 };
@@ -72,7 +72,7 @@ impl CallbackHost for RuntimePlanCallbackHost<'_> {
         let (identity, output, callback_ptr) = resolve_callback(callback, self.callbacks)?;
         let argument = runtime_plan_value_to_ptr(value, self.values)?;
         let mut argv = [argument];
-        let result = unsafe { reml_call(callback_ptr, 1, argv.as_mut_ptr()) };
+        let result = unsafe { crate::callback::call(callback_ptr, &mut argv) };
         let projected = if identity.starts_with("runtime-map-unit-") && result.is_null() {
             Ok(PlanValue::Unit)
         } else {

@@ -392,7 +392,10 @@ impl CompileCache {
                 if !path.is_dir() || !path.starts_with(&bucket) {
                     continue;
                 }
-                let modified = fs::metadata(&path).and_then(|meta| meta.modified());
+                // The manifest of a checked module records when it was last used.
+                let modified = fs::metadata(path.join("complete.json"))
+                    .or_else(|_| fs::metadata(&path))
+                    .and_then(|meta| meta.modified());
                 let is_stale = modified
                     .ok()
                     .and_then(|mtime| now.duration_since(mtime).ok())

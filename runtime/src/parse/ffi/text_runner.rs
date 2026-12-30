@@ -18,7 +18,7 @@ pub extern "C" fn reml_parse_run(
     _input: *const reml_string_t,
     _config: *const reml_parse_run_config_t,
 ) -> reml_parse_result_t {
-    run_text(_parser, _input, _config, false)
+    crate::callback::propagating(|| run_text(_parser, _input, _config, false))
 }
 
 /// Runs text for the compiler with a span attached to the individual result owner.
@@ -28,7 +28,7 @@ pub extern "C" fn reml_private_parse_run_with_span_v1(
     input: *const reml_string_t,
     config: *const reml_parse_run_config_t,
 ) -> reml_parse_result_t {
-    run_text(parser, input, config, true)
+    crate::callback::propagating(|| run_text(parser, input, config, true))
 }
 
 fn run_text(

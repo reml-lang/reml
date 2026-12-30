@@ -22,6 +22,7 @@ Use `cargo xtask test spec/effects` to focus on effect declarations, operations,
 | [Bindings and ownership](../bindings-and-ownership.md) | [buffer-iteration-conflict](buffer/buffer-iteration-conflict.reml) | Accept |
 | [Bindings and ownership](../bindings-and-ownership.md) | [bnf-valdecl-let-simple-ok](core/let_binding/bnf-valdecl-let-simple-ok.reml) | Accept |
 | [Bindings and ownership](../bindings-and-ownership.md) | [S1-1-B4a-E04-var-reassign](matrix/S1-1-B4a-E04-var-reassign.reml) | Accept |
+| [Bindings and ownership](../bindings-and-ownership.md) | [module-var-assign-ok](core/let_binding/module-var-assign-ok.reml) | Accept, exit 5 |
 | [Effects and capabilities](../effects.md) | [S1-1-B5-E01-effect-decl-basic](matrix/S1-1-B5-E01-effect-decl-basic.reml) | Accept |
 | [Effects and capabilities](../effects.md) | [bnf-handleexpr-missing-with](core/effect_handlers/bnf-handleexpr-missing-with.reml) | Reject with `effects.handler.missing_with` |
 | [Effects and capabilities](../effects.md) | [handler-shared-state-ok](core/effect_handlers/handler-shared-state-ok.reml) | Accept, exit value 42 |
@@ -33,6 +34,9 @@ Use `cargo xtask test spec/effects` to focus on effect declarations, operations,
 | [Failure and cleanup](../failure-and-cleanup.md) | [loop-result](try/loop-result.reml) | Accept, exit 42 |
 | [Failure and cleanup](../failure-and-cleanup.md) | [related-check](try/related-check.reml) | Accept |
 | [Failure and cleanup](../failure-and-cleanup.md) | [S1-1-C6-E04-block-defer-lifo](matrix/S1-1-C6-E04-block-defer-lifo.reml) | Accept, exit 21 |
+| [Asynchronous code and generators](../suspended-computation.md) | [main-async-ok](core/async/main-async-ok.reml) | Accept, exit 7 |
+| [Asynchronous code and generators](../suspended-computation.md) | [main-async-result-err](core/async/main-async-result-err.reml) | Accept, exit 1 |
+| [Asynchronous code and generators](../suspended-computation.md) | [spawn-unjoined-ok](core/async/spawn-unjoined-ok.reml) | Accept, exit 0 |
 | [Asynchronous code and generators](../suspended-computation.md) | [S1-1-B8-E01-conductor-basic](matrix/S1-1-B8-E01-conductor-basic.reml) | Accept |
 
 ## Expected results

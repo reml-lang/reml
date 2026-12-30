@@ -1359,13 +1359,9 @@ pub extern "C" fn trace_extract_v1(carrier: *mut c_void) -> *mut c_void {
     )
 }
 
-unsafe extern "C" {
-    fn reml_call(callee: *mut c_void, argc: i64, argv: *mut *mut c_void) -> *mut c_void;
-}
-
 #[export_name = "reml_official_observe_trace_in_span_v1"]
 pub extern "C" fn trace_in_span_v1(span_value: *mut c_void, run: *mut c_void) -> *mut c_void {
-    track(
+    track(crate::callback::propagating(|| {
         catch_unwind(AssertUnwindSafe(|| unsafe {
             let Some(span) = payload::<Span>(span_value, SPAN_MAGIC) else {
                 return std::ptr::null_mut();
@@ -1382,7 +1378,7 @@ pub extern "C" fn trace_in_span_v1(span_value: *mut c_void, run: *mut c_void) ->
             }
             TRACE_STACK.with(|stack| stack.borrow_mut().push(span.cell.clone()));
             let _guard = TraceScopeGuard;
-            let result = reml_call(run, 0, std::ptr::null_mut());
+            let result = crate::callback::call(run, &mut []);
             if result.is_null()
                 || crate::reml_get_type_tag(result) != crate::REML_TAG_ADT
                 || (!crate::reml_is_ctor_tag(result, crate::RESULT_TAG_OK)
@@ -1395,8 +1391,8 @@ pub extern "C" fn trace_in_span_v1(span_value: *mut c_void, run: *mut c_void) ->
             }
             result
         }))
-        .unwrap_or(std::ptr::null_mut()),
-    )
+        .unwrap_or(std::ptr::null_mut())
+    }))
 }
 
 #[export_name = "reml_official_observe_trace_inject_v1"]

@@ -15,7 +15,7 @@ use std::hash::{DefaultHasher, Hasher};
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -34,6 +34,17 @@ const MANIFEST_FILE: &str = "complete.json";
 const REPORT_FILE: &str = "report.json";
 /// これより深く入れ子になった結果は保存しない。読み戻しは、入れ子の深さだけスタックを使う。
 const MAX_NESTING: usize = 512;
+
+/// 保存を整理する間隔。整理するのは、新しい結果を保存したときだけ。
+const PRUNE_INTERVAL: Duration = Duration::from_secs(60 * 60);
+/// これより長く使っていない保存を消す。
+const MAX_UNUSED: Duration = Duration::from_secs(14 * 24 * 60 * 60);
+/// 残した保存の合計がこれを超えたら、最後に使ったのが古いものから消す。
+const MAX_TOTAL_BYTES: u64 = 512 * 1024 * 1024;
+/// 使った時刻を書き直す間隔。
+const TOUCH_INTERVAL: Duration = Duration::from_secs(24 * 60 * 60);
+const PRUNE_MARKER: &str = "last-prune";
+const TEMPORARY_PREFIX: &str = ".tmp-";
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -80,14 +91,71 @@ impl ReportStore {
                 && manifest.checksum == checksum(&report);
             intact.then(|| from_json(&report)).flatten()
         };
-        restore().map_or(Lookup::Corrupt, Lookup::Hit)
+        let Some(report) = restore() else {
+            return Lookup::Corrupt;
+        };
+        self.touch(&entry.join(MANIFEST_FILE));
+        Lookup::Hit(report)
+    }
+
+    /// 使った時刻を、マニフェストの更新時刻に残す。できなくても、早く消えるだけで済む。
+    fn touch(&self, manifest: &Path) {
+        if age(manifest).is_some_and(|age| age > TOUCH_INTERVAL) {
+            let _ = fs::File::options()
+                .write(true)
+                .open(manifest)
+                .and_then(|file| file.set_modified(SystemTime::now()));
+        }
+    }
+
+    /// 前の整理から時間がたっていれば、古い保存を消す。
+    fn prune_if_due(&self) {
+        let marker = self.modules.join(PRUNE_MARKER);
+        if age(&marker).is_some_and(|age| age < PRUNE_INTERVAL) {
+            return;
+        }
+        // 先に印を付け、同時に動くほかの処理が同じ整理を始めないようにする。
+        if fs::write(&marker, "").is_ok() {
+            self.prune(MAX_UNUSED, MAX_TOTAL_BYTES);
+        }
+    }
+
+    fn prune(&self, max_unused: Duration, max_total_bytes: u64) {
+        let Ok(folders) = fs::read_dir(&self.modules) else {
+            return;
+        };
+        let mut entries = Vec::new();
+        for folder in folders.flatten() {
+            let path = folder.path();
+            if !path.is_dir() {
+                continue;
+            }
+            if folder.file_name().to_string_lossy().starts_with(TEMPORARY_PREFIX) {
+                // 途中で止まった処理が残したもの。書いている最中のものは新しい。
+                if age(&path).is_some_and(|age| age > PRUNE_INTERVAL) {
+                    let _ = fs::remove_dir_all(path);
+                }
+                continue;
+            }
+            let unused = age(&path.join(MANIFEST_FILE)).unwrap_or(Duration::MAX);
+            let size = fs::metadata(path.join(REPORT_FILE)).map_or(0, |file| file.len());
+            entries.push((unused, size, path));
+        }
+        entries.sort();
+        let mut total = 0;
+        for (unused, size, path) in entries {
+            total += size;
+            if unused > max_unused || total > max_total_bytes {
+                let _ = fs::remove_dir_all(path);
+            }
+        }
     }
 
     /// 完成したフォルダを1回の名前の変更で置く。書きかけや、同時に書いた別の結果とは混ざらない。
     fn publish(&self, key: &str, report: &[u8]) -> io::Result<()> {
         fs::create_dir_all(&self.modules)?;
         let temporary = tempfile::Builder::new()
-            .prefix(".tmp-")
+            .prefix(TEMPORARY_PREFIX)
             .tempdir_in(&self.modules)?;
         fs::write(temporary.path().join(REPORT_FILE), report)?;
         let manifest = Manifest {
@@ -113,6 +181,12 @@ impl ReportStore {
     fn discard(&self, key: &str) {
         let _ = fs::remove_dir_all(self.modules.join(key));
     }
+}
+
+/// 最後の更新からの時間。時計が戻っていれば0とみなす。
+fn age(path: &Path) -> Option<Duration> {
+    let modified = fs::metadata(path).ok()?.modified().ok()?;
+    Some(modified.elapsed().unwrap_or_default())
 }
 
 #[cfg(test)]
@@ -189,7 +263,9 @@ impl ReportCache {
         if storable(&report) {
             if let Some(bytes) = to_json(&report) {
                 // 保存できなくても、検査の結果は変わらない。
-                let _ = self.store.publish(key, &bytes);
+                if self.store.publish(key, &bytes).is_ok() {
+                    self.store.prune_if_due();
+                }
             }
         }
         Ok(report)

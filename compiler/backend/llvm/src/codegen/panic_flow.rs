@@ -13,6 +13,7 @@ pub(super) const MATH_CLAMP: StdApiId = StdApiId::from_canonical_path("std.math.
 
 pub(super) fn resource_callback_can_panic(symbol: &str) -> bool {
     super::adt_method::can_panic(symbol)
+        || library_callbacks::can_panic(symbol)
         || matches!(
         symbol,
         "reml_std_interop_resource_borrow_v1"
@@ -199,10 +200,11 @@ pub(super) fn primitive_can_panic(expr: &MirExpr) -> bool {
     ) {
         return true;
     }
-    if expr
-        .std_api_id
-        .and_then(builtin_api_routes::resolve_direct_symbol)
-        .is_some_and(resource_callback_can_panic)
+    if library_callbacks::reference_can_panic(expr)
+        || expr
+            .std_api_id
+            .and_then(builtin_api_routes::resolve_direct_symbol)
+            .is_some_and(resource_callback_can_panic)
     {
         return true;
     }

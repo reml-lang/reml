@@ -2,7 +2,7 @@
 use super::data_value_abi::runtime_data_error_value;
 use super::{
     dec_ref, inc_ref, net_string_from_value, reml_adt_new, reml_adt_payload, reml_box_i64,
-    reml_call, reml_get_type_tag, reml_is_ctor_tag, reml_record_from, reml_result_err_payload,
+    reml_get_type_tag, reml_is_ctor_tag, reml_record_from, reml_result_err_payload,
     reml_result_ok_payload, runtime_collect_ptr_list, runtime_iter_values_from_input,
     runtime_owned_list, runtime_owned_record, RemlAdt, RemlRecord, REML_TAG_ADT, REML_TAG_ARRAY,
     REML_TAG_CLOSURE, REML_TAG_LIST, REML_TAG_RECORD, RESULT_TAG_ERR, RESULT_TAG_OK,
@@ -102,7 +102,7 @@ unsafe fn evaluate_quality_rule(
 ) -> Result<(), *mut c_void> {
     report.checked += 1;
     let mut args = [item];
-    let outcome = unsafe { reml_call(rule.validator, 1, args.as_mut_ptr()) };
+    let outcome = unsafe { crate::callback::call(rule.validator, &mut args) };
     if outcome.is_null() || unsafe { reml_get_type_tag(outcome) } != REML_TAG_ADT {
         return Err(outcome);
     }
@@ -149,39 +149,43 @@ pub extern "C" fn reml_std_encode_schema_validate_data_quality_v1(
     data: *mut c_void,
     rules: *mut c_void,
 ) -> *mut c_void {
-    let Some(items) = (unsafe { runtime_iter_values_from_input(data) }) else {
-        unsafe { dec_ref(data) };
-        return std::ptr::null_mut();
-    };
-    if !rules.is_null()
-        && !matches!(
-            unsafe { reml_get_type_tag(rules) },
-            REML_TAG_LIST | REML_TAG_ARRAY
-        )
-    {
-        unsafe { dec_ref(data) };
-        return std::ptr::null_mut();
-    }
-    let rule_values = unsafe { runtime_collect_ptr_list(rules) };
-    let mut decoded_rules = Vec::with_capacity(rule_values.len());
-    for rule in rule_values {
-        let Some(rule) = (unsafe { decode_quality_rule(rule) }) else {
-            return unsafe {
-                runtime_quality_report_failure(data, Vec::new(), std::ptr::null_mut())
-            };
+    crate::callback::propagating(|| {
+        let Some(items) = (unsafe { runtime_iter_values_from_input(data) }) else {
+            unsafe { dec_ref(data) };
+            return std::ptr::null_mut();
         };
-        decoded_rules.push(rule);
-    }
-    let mut report = QualityReportState::default();
-    for item in items {
-        for rule in &decoded_rules {
-            if let Err(outcome) = unsafe { evaluate_quality_rule(item, rule, &mut report) } {
-                return unsafe { runtime_quality_report_failure(data, report.findings, outcome) };
+        if !rules.is_null()
+            && !matches!(
+                unsafe { reml_get_type_tag(rules) },
+                REML_TAG_LIST | REML_TAG_ARRAY
+            )
+        {
+            unsafe { dec_ref(data) };
+            return std::ptr::null_mut();
+        }
+        let rule_values = unsafe { runtime_collect_ptr_list(rules) };
+        let mut decoded_rules = Vec::with_capacity(rule_values.len());
+        for rule in rule_values {
+            let Some(rule) = (unsafe { decode_quality_rule(rule) }) else {
+                return unsafe {
+                    runtime_quality_report_failure(data, Vec::new(), std::ptr::null_mut())
+                };
+            };
+            decoded_rules.push(rule);
+        }
+        let mut report = QualityReportState::default();
+        for item in items {
+            for rule in &decoded_rules {
+                if let Err(outcome) = unsafe { evaluate_quality_rule(item, rule, &mut report) } {
+                    return unsafe {
+                        runtime_quality_report_failure(data, report.findings, outcome)
+                    };
+                }
             }
         }
-    }
-    unsafe { dec_ref(data) };
-    unsafe { box_quality_report(report) }
+        unsafe { dec_ref(data) };
+        unsafe { box_quality_report(report) }
+    })
 }
 
 unsafe fn auto_fix_validator(rule: *mut c_void) -> Option<*mut c_void> {
@@ -196,7 +200,7 @@ unsafe fn auto_fix_validator(rule: *mut c_void) -> Option<*mut c_void> {
 
 unsafe fn evaluate_auto_fix(data: *mut c_void, validator: *mut c_void) -> Result<(), *mut c_void> {
     let mut args = [data];
-    let outcome = unsafe { reml_call(validator, 1, args.as_mut_ptr()) };
+    let outcome = unsafe { crate::callback::call(validator, &mut args) };
     if outcome.is_null() || unsafe { reml_get_type_tag(outcome) } != REML_TAG_ADT {
         if !outcome.is_null() {
             unsafe { dec_ref(outcome) };
@@ -221,25 +225,27 @@ pub extern "C" fn reml_std_encode_schema_auto_fix_quality_issues_v1(
     data: *mut c_void,
     rules: *mut c_void,
 ) -> *mut c_void {
-    if data.is_null()
-        || (!rules.is_null()
-            && !matches!(
-                unsafe { reml_get_type_tag(rules) },
-                REML_TAG_LIST | REML_TAG_ARRAY
-            ))
-    {
-        return std::ptr::null_mut();
-    }
-    for rule in unsafe { runtime_collect_ptr_list(rules) } {
-        let Some(validator) = (unsafe { auto_fix_validator(rule) }) else {
+    crate::callback::propagating(|| {
+        if data.is_null()
+            || (!rules.is_null()
+                && !matches!(
+                    unsafe { reml_get_type_tag(rules) },
+                    REML_TAG_LIST | REML_TAG_ARRAY
+                ))
+        {
             return std::ptr::null_mut();
-        };
-        if let Err(result) = unsafe { evaluate_auto_fix(data, validator) } {
-            return result;
         }
-    }
-    unsafe { inc_ref(data) };
-    unsafe { reml_result_ok_payload(data) }
+        for rule in unsafe { runtime_collect_ptr_list(rules) } {
+            let Some(validator) = (unsafe { auto_fix_validator(rule) }) else {
+                return std::ptr::null_mut();
+            };
+            if let Err(result) = unsafe { evaluate_auto_fix(data, validator) } {
+                return result;
+            }
+        }
+        unsafe { inc_ref(data) };
+        unsafe { reml_result_ok_payload(data) }
+    })
 }
 
 #[cfg(test)]

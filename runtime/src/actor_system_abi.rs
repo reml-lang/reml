@@ -1,6 +1,6 @@
 //! Actor system token registry, owned callbacks and messages, and native ABI.
 use super::{
-    dec_ref, inc_ref, p50_foreign_payload, p50_receive_error, reml_adt_payload, reml_call,
+    dec_ref, inc_ref, p50_foreign_payload, p50_receive_error, reml_adt_payload,
     reml_foreign_owner_new, reml_get_type_tag, reml_is_ctor_tag, reml_result_err_payload,
     reml_result_ok_payload, runtime_box_string, REML_TAG_CLOSURE, RESULT_TAG_OK,
 };
@@ -363,25 +363,27 @@ pub extern "C" fn reml_std_concurrency_actor_spawn_actor(
     init: *mut c_void,
     on_message: *mut c_void,
 ) -> *mut c_void {
-    if actor_system_handle_from_value(system).is_none() {
-        return unsafe { p50_receive_error(9, "invalid actor system") };
-    }
-    let handler = match initialize_actor_handler(init, on_message) {
-        Ok(handler) => handler,
-        Err(error) => return error,
-    };
-    let (messages, incoming) = mpsc::sync_channel(MAILBOX_CAPACITY);
-    let status = Arc::new(ActorStatus::default());
-    let worker_status = Arc::clone(&status);
-    if std::thread::Builder::new()
-        .name("reml-actor-mailbox".into())
-        .spawn(move || run_actor_mailbox(handler, worker_status, incoming))
-        .is_err()
-    {
-        return unsafe { p50_receive_error(3, "actor mailbox worker is unavailable") };
-    }
-    let actor = actor_ref_owner(Arc::new(ActorMailbox { messages, status }));
-    unsafe { reml_result_ok_payload(actor) }
+    crate::callback::propagating(|| {
+        if actor_system_handle_from_value(system).is_none() {
+            return unsafe { p50_receive_error(9, "invalid actor system") };
+        }
+        let handler = match initialize_actor_handler(init, on_message) {
+            Ok(handler) => handler,
+            Err(error) => return error,
+        };
+        let (messages, incoming) = mpsc::sync_channel(MAILBOX_CAPACITY);
+        let status = Arc::new(ActorStatus::default());
+        let worker_status = Arc::clone(&status);
+        if std::thread::Builder::new()
+            .name("reml-actor-mailbox".into())
+            .spawn(move || run_actor_mailbox(handler, worker_status, incoming))
+            .is_err()
+        {
+            return unsafe { p50_receive_error(3, "actor mailbox worker is unavailable") };
+        }
+        let actor = actor_ref_owner(Arc::new(ActorMailbox { messages, status }));
+        unsafe { reml_result_ok_payload(actor) }
+    })
 }
 
 #[export_name = "reml_std_concurrency_actor_tell"]
@@ -620,7 +622,7 @@ fn initialize_actor_handler(
     {
         return Err(unsafe { p50_receive_error(9, "invalid actor callback") });
     }
-    let state = unsafe { reml_call(init, 0, std::ptr::null_mut()) };
+    let state = unsafe { crate::callback::call(init, &mut []) };
     if state.is_null() {
         return Err(unsafe { p50_receive_error(9, "actor initializer returned null") });
     }

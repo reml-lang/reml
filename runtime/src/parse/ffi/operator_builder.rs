@@ -4,7 +4,7 @@ use super::registered_handles::{
     registered_arc_clone, registered_arc_into_ptr, registered_arc_release, registered_arc_retain,
 };
 use super::{
-    field_ptr, parser_as_unit, parser_from_ptr, parser_into_ptr, record_field_count, reml_call,
+    field_ptr, parser_as_unit, parser_from_ptr, parser_into_ptr, record_field_count,
     reml_get_type_tag, reml_op_level_new, reml_parse_parser_t, source_metadata, string_from_value,
     string_list_from_value, unit_value, FfiParser, ParseValue, REML_TAG_RECORD,
 };
@@ -151,7 +151,7 @@ fn unary_call_from(func_ptr: *mut c_void) -> UnaryOp<ParseValue> {
             return unit_value();
         };
         let mut argv = [value.ptr()];
-        let result = reml_call(callback.as_ptr(), 1, argv.as_mut_ptr());
+        let result = crate::callback::call(callback.as_ptr(), &mut argv);
         if result.is_null() {
             unit_value()
         } else {
@@ -168,7 +168,7 @@ pub(super) fn binary_call_from(func_ptr: *mut c_void) -> BinaryOp<ParseValue> {
             return unit_value();
         };
         let mut argv = [lhs.ptr(), rhs.ptr()];
-        let result = reml_call(callback.as_ptr(), 2, argv.as_mut_ptr());
+        let result = crate::callback::call(callback.as_ptr(), &mut argv);
         if result.is_null() {
             unit_value()
         } else {
@@ -210,30 +210,35 @@ pub extern "C" fn reml_parse_precedence(
 /// # Safety
 ///
 /// - `_builder` must be a valid precedence builder handle or null.
-/// - A non-null `_level` must be a function object callable by `reml_call`.
+/// - A non-null `_level` must be a function object.
 #[export_name = "reml_std_parse_precedence_level"]
 pub unsafe extern "C" fn reml_parse_precedence_level(
     _builder: *mut reml_parse_parser_t,
     _level: *mut c_void,
 ) -> *mut reml_parse_parser_t {
-    let builder = match unsafe { precedence_builder_arc_from_ptr(_builder) } {
-        Some(value) => value,
-        None => return std::ptr::null_mut(),
-    };
-    let mut next = (*builder).clone();
-    if _level.is_null() {
-        next.levels.push(ExprOpLevel::default());
-        return precedence_builder_into_ptr(next);
-    }
-    let level_ptr = Box::into_raw(Box::new(LevelBuilder {
-        level: ExprOpLevel::default(),
-    }));
-    let level = invoke_level_callback(_level, level_ptr);
-    next.levels.push(level);
-    unsafe {
-        drop(Box::from_raw(level_ptr));
-    }
-    precedence_builder_into_ptr(next)
+    crate::callback::propagating(|| {
+        let builder = match unsafe { precedence_builder_arc_from_ptr(_builder) } {
+            Some(value) => value,
+            None => return std::ptr::null_mut(),
+        };
+        let mut next = (*builder).clone();
+        if _level.is_null() {
+            next.levels.push(ExprOpLevel::default());
+            return precedence_builder_into_ptr(next);
+        }
+        let level_ptr = Box::into_raw(Box::new(LevelBuilder {
+            level: ExprOpLevel::default(),
+        }));
+        let level = invoke_level_callback(_level, level_ptr);
+        next.levels.push(level);
+        unsafe {
+            drop(Box::from_raw(level_ptr));
+        }
+        if crate::callback::panicked() {
+            return std::ptr::null_mut();
+        }
+        precedence_builder_into_ptr(next)
+    })
 }
 
 /// Builds the final parser from a precedence builder snapshot.
@@ -633,7 +638,7 @@ fn ternary_build_from(
                 let t_ptr = t_val.ptr();
                 let f_ptr = f_val.ptr();
                 let mut argv = [cond_ptr, t_ptr, f_ptr];
-                let result = reml_call(build_ptr.as_ptr(), 3, argv.as_mut_ptr());
+                let result = crate::callback::call(build_ptr.as_ptr(), &mut argv);
                 log_ternary_result(cond_ptr, t_ptr, f_ptr, result);
                 ParseValue(result)
             },
@@ -729,7 +734,7 @@ fn invoke_level_callback(
     let op_level = unsafe { reml_op_level_new(level_ptr as *mut c_void) };
     let mut argv = [op_level];
     unsafe {
-        reml_call(_level, 1, argv.as_mut_ptr());
+        crate::callback::call(_level, &mut argv);
     }
     let level = unsafe { &*level_ptr }.level.clone();
     if op_level_log_enabled() {

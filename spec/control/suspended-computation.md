@@ -48,7 +48,20 @@ fn main() -> int {
 
 [async_syntax.reml](../../tests/conformance/documents/spec/1-1-syntax/async_syntax.reml)はこの例に対応します。
 
-> **実行経路。** 公開 MIR では非同期構文を実行前に拒否します。公開 LLVM AOT での検証入力は C25 を参照してください。 非同期の実行前検査
+`main` も `async fn` で書けます。`async` の本体は `await` か `spawn` するまで動きませんが、`main` が返した `Future` は起動時に待つので、本体は最後まで動きます。得た値の扱いは[モジュールの起動の説明](../source/modules.md)に従います。
+
+```reml
+async fn later(value: int) -> int = value
+
+async fn main() -> int {
+  let value = await later(3)
+  value + 4
+}
+```
+
+この例は終了コード `7` で終わります。後始末と失敗を含む例は[適合例](cases/README.ja.md)にあります。
+
+> **実行経路。** 公開 MIR と LLVM AOT で非同期構文を実行できます。QBE、Cranelift、MLIR 経路では拒否します。
 
 ### 添字で独立した計算を実行する
 
@@ -198,7 +211,7 @@ fn numbers() -> Generator<int> {
 
 言語の `join task` と標準APIの `join_task(task)` は、共通の回収操作を使い、効果は `scheduler` です。
 
-初期の `mir` engineがasync/awaitをExperimental unsupportedとする境界は [型付き MIR インタープリタ](../../compiler/execution/reference/execution-modes.md#9-typed-mir-interpreter契約)を参照してください。
+`mir` engineでのasync/awaitの実行範囲は [型付き MIR インタープリタ](../../compiler/execution/reference/execution-modes.md#9-typed-mir-interpreter契約)を参照してください。
 
 <a name="e27-thread-効果軽量スレッド--fibers"></a>
 <a name="thread_effect_fibers"></a>

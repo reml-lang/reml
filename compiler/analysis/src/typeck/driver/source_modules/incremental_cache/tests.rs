@@ -78,6 +78,7 @@ fn entries(directory: &Path) -> Vec<PathBuf> {
     fs::read_dir(directory.join("modules").join("v1"))
         .unwrap()
         .map(|entry| entry.unwrap().path())
+        .filter(|path| path.is_dir())
         .collect()
 }
 
@@ -261,6 +262,53 @@ fn damaged_entries_are_replaced() {
     let (hits, misses, corrupt) = check_with(&sources, &config);
     assert_eq!((hits, misses, corrupt), (0, 0, stored.len()));
     assert_eq!(check_with(&sources, &config), (stored.len(), 0, 0));
+}
+
+/// 使っていない保存と、合計を超えた分を、古いものから消す。
+#[test]
+fn pruning_keeps_the_most_recently_used_entries() {
+    let directory = tempfile::tempdir().unwrap();
+    let store = ReportStore::new(directory.path());
+    let day = Duration::from_secs(24 * 60 * 60);
+    let age_by = |path: &Path, days: u32| {
+        fs::File::options()
+            .write(true)
+            .open(path)
+            .unwrap()
+            .set_modified(SystemTime::now() - day * days)
+            .unwrap();
+    };
+    for (key, days) in [("today", 0), ("week", 7), ("month", 30)] {
+        store.publish(key, &[b'1'; 100]).unwrap();
+        age_by(&store.modules.join(key).join(MANIFEST_FILE), days);
+    }
+    let kept = || {
+        let mut names = entries(directory.path())
+            .iter()
+            .map(|path| path.file_name().unwrap().to_str().unwrap().to_owned())
+            .collect::<Vec<_>>();
+        names.sort();
+        names
+    };
+    store.prune(MAX_UNUSED, 1000);
+    assert_eq!(kept(), ["today", "week"]);
+
+    // 使えば新しくなり、先に消えなくなる。
+    age_by(&store.modules.join("today").join(MANIFEST_FILE), 8);
+    store.publish("text", b"\"stored\"").unwrap();
+    age_by(&store.modules.join("text").join(MANIFEST_FILE), 9);
+    assert!(matches!(store.load::<String>("text"), Lookup::Hit(_)));
+    store.prune(MAX_UNUSED, 110);
+    assert_eq!(kept(), ["text", "week"]);
+
+    // 整理した直後は、もう一度調べない。
+    store.prune_if_due();
+    age_by(&store.modules.join("week").join(MANIFEST_FILE), 30);
+    store.prune_if_due();
+    assert_eq!(kept(), ["text", "week"]);
+    age_by(&store.modules.join(PRUNE_MARKER), 1);
+    store.prune_if_due();
+    assert_eq!(kept(), ["text"]);
 }
 
 #[test]

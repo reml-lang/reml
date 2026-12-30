@@ -4251,6 +4251,34 @@ impl TypecheckReport {
             && self.dependency_reexports.is_empty()
     }
 
+    /// Returns the MIR to execute, in which `main` waits for the `Future` it returns.
+    pub fn executable_mir(&self) -> mir::MirModule {
+        let mut module = self.mir.clone();
+        module.await_entry_future(|function, span| {
+            self.local_references
+                .get(function)
+                .is_some_and(|spans| spans.contains(&span))
+        });
+        module
+    }
+
+    /// Frees the name `main` in a MIR module that holds the harness of one test.
+    ///
+    /// The source `main` stays callable from the test and from other functions.
+    pub fn detach_source_entry(&self, module: &mut mir::MirModule, test: &str, harness: &str) {
+        let test_scope = format!("test:{test}");
+        module.detach_source_entry(|function, span| {
+            let scope = if function == harness {
+                test_scope.as_str()
+            } else {
+                function
+            };
+            self.local_references
+                .get(scope)
+                .is_some_and(|spans| spans.contains(&span))
+        });
+    }
+
     /// Returns the source module for a violation reported outside the entry module.
     pub fn violation_source_module(&self, index: usize) -> Option<&str> {
         self.violation_modules.get(&index).map(String::as_str)

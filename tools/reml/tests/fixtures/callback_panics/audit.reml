@@ -1,0 +1,9 @@
+// 監査の受け手のパニックを、起動した側で受け取る。
+use std.errors.diagnostic as Diag
+use std.system.audit as Audit
+fn sink(_diagnostic: Diagnostic) -> Result<(), AuditError> { panic("stop" + (1).to_string()) }
+fn main() -> int !{io, audit, scheduler, panic} {
+  let job = spawn async { Result.is_ok(Audit.emit(Diag.builder("x").finish(), sink)) }
+  println(match join job { | Ok(_) -> "ok" | Err(_) -> "err" })
+  0
+}

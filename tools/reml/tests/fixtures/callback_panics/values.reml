@@ -1,0 +1,60 @@
+// `Option`、`Result`、`std.errors`、`std.text`、`std.math` に渡した関数のパニックを、起動した側で受け取る。
+use std.collections.list as List
+use std.collections.iter as Iter
+use std.collections.map as Map
+use std.errors as Errors
+use std.text as Text
+fn stop(x: int) -> string { if x > 1 { panic("stop") }; "v" + x.to_string() }
+fn no(x: int) -> bool = stop(x) == ""
+fn yes(x: int) -> bool = stop(x) != ""
+fn nums() -> List<int> = [1, 2, 3]
+fn items() -> Iter<int> = List.to_iter(nums())
+fn texts() -> Iter<string> = Iter.map(items(), stop)
+fn report(name: string, failed: bool) -> () { if !failed { println(name + " がパニックを返さない") } }
+fn none() -> Option<string> = None
+fn done(x: int) -> Result<int, string> = Ok(x)
+fn failed(x: int) -> Result<string, int> = Err(x)
+fn floats() -> Iter<float> = Iter.map(items(), x => if yes(x) { 1.5 } else { 0.5 })
+fn main() -> int {
+  let job0 = spawn async { Option.is_none(Option.map(Some(5), stop)) }
+  report("Option.map", match join job0 { | Ok(_) -> false | Err(_) -> true })
+  let job1 = spawn async { Option.is_none(Option.and_then(Some(5), x => Some(stop(x)))) }
+  report("Option.and_then", match join job1 { | Ok(_) -> false | Err(_) -> true })
+  let job2 = spawn async { Result.is_ok(Option.ok_or(none(), () => stop(5))) }
+  report("Option.ok_or", match join job2 { | Ok(_) -> false | Err(_) -> true })
+  let job3 = spawn async { Result.is_ok(Result.map(done(5), stop)) }
+  report("Result.map", match join job3 { | Ok(_) -> false | Err(_) -> true })
+  let job4 = spawn async { Result.is_ok(Result.and_then(done(5), x => Ok(stop(x)))) }
+  report("Result.and_then", match join job4 { | Ok(_) -> false | Err(_) -> true })
+  let job5 = spawn async { Result.is_ok(Result.map_err(failed(5), stop)) }
+  report("Result.map_err", match join job5 { | Ok(_) -> false | Err(_) -> true })
+  let job6 = spawn async { Result.is_ok(Errors.ensure(false, () => stop(5))) }
+  report("Errors.ensure", match join job6 { | Ok(_) -> false | Err(_) -> true })
+  let job7 = spawn async { Result.is_ok(Errors.ensure_not_null(none(), () => stop(5))) }
+  report("Errors.ensure_not_null", match join job7 { | Ok(_) -> false | Err(_) -> true })
+  let job8 = spawn async { Text.string.all("abc", _ => yes(5)) }
+  report("Text.string.all", match join job8 { | Ok(_) -> false | Err(_) -> true })
+  let job9 = spawn async { Result.is_ok(Text.join(texts(), ",")) }
+  report("Text.join", match join job9 { | Ok(_) -> false | Err(_) -> true })
+  let job10 = spawn async { Result.is_ok(std.math.mean(floats())) }
+  report("std.math.mean", match join job10 { | Ok(_) -> false | Err(_) -> true })
+  let job11 = spawn async { Result.is_ok(std.math.variance(floats())) }
+  report("std.math.variance", match join job11 { | Ok(_) -> false | Err(_) -> true })
+  let job12 = spawn async { Result.is_ok(std.math.quantiles(floats(), [0.5])) }
+  report("std.math.quantiles", match join job12 { | Ok(_) -> false | Err(_) -> true })
+  let job13 = spawn async { Option.is_none(std.math.percentile(floats(), 0.5)) }
+  report("std.math.percentile", match join job13 { | Ok(_) -> false | Err(_) -> true })
+  let job14 = spawn async { Result.is_ok(std.math.correlation(floats(), floats())) }
+  report("std.math.correlation", match join job14 { | Ok(_) -> false | Err(_) -> true })
+  let job15 = spawn async { Result.is_ok(std.math.histogram(floats(), List.empty())) }
+  report("std.math.histogram", match join job15 { | Ok(_) -> false | Err(_) -> true })
+  let job16 = spawn async { Result.is_ok(std.math.linear_regression(Iter.map(floats(), x => (x, x)))) }
+  report("std.math.linear_regression", match join job16 { | Ok(_) -> false | Err(_) -> true })
+  let job17 = spawn async { Result.is_ok(Iter.collect_list(std.math.rolling_average(2, floats()))) }
+  report("std.math.rolling_average", match join job17 { | Ok(_) -> false | Err(_) -> true })
+  let some = Option.unwrap_or(Option.map(Some(1), stop), "")
+  let ok = Result.unwrap_or(Result.map(done(1), stop), "")
+  let joined = Result.unwrap_or(Text.join(Iter.map(List.to_iter([1, 0]), stop), ","), "")
+  println("{some} {ok} {joined}")
+  0
+}

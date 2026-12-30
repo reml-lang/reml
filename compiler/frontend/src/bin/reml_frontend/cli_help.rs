@@ -18,6 +18,7 @@ pub(super) fn print_help(program_name: &str) {
   --emit-typed-ast <PATH>        型付き AST を JSON で保存
   --emit-mir <PATH>              Match/Pattern MIR を JSON で保存（--debug-mir も利用可能）
   --comptime-cache-dir <PATH>    コンパイル時評価の確定値を保存・再利用
+  --incremental-cache-dir <PATH> モジュールの検査結果の保存先（既定は REML_CACHE_DIR か ~/.reml/cache の中）
   --test-harness <IDENTIFIER>    test profileのhidden harnessをmain入口として出力
   --source-label <NAME>          batch実行の診断・MIR用表示source名を上書き
   --fail-on-warning              警告を失敗として扱い、MIR の公開を停止

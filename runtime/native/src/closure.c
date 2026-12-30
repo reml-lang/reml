@@ -6,7 +6,16 @@
  * Creating a closure retains the environment with inc_ref, and destruction releases it with dec_ref.
  */
 
+#include <stddef.h>
+
 #include "../include/reml_runtime.h"
+
+// The LLVM backend reads these fields without a call.
+#if UINTPTR_MAX == UINT64_MAX
+_Static_assert(offsetof(reml_closure_t, env) == 0, "closure environment offset");
+_Static_assert(offsetof(reml_closure_t, typed_entry) == 32, "closure typed entry offset");
+_Static_assert(offsetof(reml_closure_t, typed_signature) == 40, "closure typed signature offset");
+#endif
 
 static void* new_closure(
     void* env, void* code_ptr, bool needs_call_layouts, void* creator_layouts, bool supports_owned_args
@@ -18,6 +27,8 @@ static void* new_closure(
     closure->needs_call_layouts = needs_call_layouts;
     closure->supports_owned_args = supports_owned_args;
     closure->creator_layouts = creator_layouts;
+    closure->typed_entry = NULL;
+    closure->typed_signature = 0;
     if (env != NULL) {
         inc_ref(env);
     }
@@ -29,6 +40,15 @@ static void* new_closure(
 
 void* reml_closure_new(void* env, void* code_ptr) {
     return new_closure(env, code_ptr, false, NULL, false);
+}
+
+void* reml_closure_new_with_typed_entry_v1(
+    void* env, void* code_ptr, void* typed_entry, uint64_t typed_signature
+) {
+    reml_closure_t* closure = (reml_closure_t*)new_closure(env, code_ptr, false, NULL, false);
+    closure->typed_entry = typed_entry;
+    closure->typed_signature = typed_signature;
+    return closure;
 }
 
 void* reml_closure_new_with_layouts_v1(void* env, void* code_ptr) {

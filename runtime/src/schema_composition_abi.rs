@@ -11,7 +11,7 @@ use super::schema_payload_abi::{
     runtime_build_schema_diff_payload, runtime_change_set_from_schema_pair,
 };
 use super::{
-    dec_ref, inc_ref, net_string_from_value, reml_call, reml_get_type_tag, reml_record_from,
+    dec_ref, inc_ref, net_string_from_value, reml_get_type_tag, reml_record_from,
     reml_result_err_payload, reml_result_ok_payload, runtime_box_string, runtime_collect_ptr_list,
     REML_TAG_CLOSURE,
 };
@@ -199,19 +199,24 @@ pub extern "C" fn reml_std_encode_schema_schema_v1(
     name: *mut c_void,
     build: *mut c_void,
 ) -> *mut c_void {
-    let Some(name) = (unsafe { net_string_from_value(name) }) else {
-        return std::ptr::null_mut();
-    };
-    if build.is_null() || unsafe { reml_get_type_tag(build) } != REML_TAG_CLOSURE {
-        return std::ptr::null_mut();
-    }
-    let builder = boxed_schema_builder(name);
-    unsafe { invoke_schema_builder(build, builder) };
-    let mut builder = unsafe { Box::from_raw(builder) };
-    let Some(value) = take_builder_schema(&mut builder) else {
-        return std::ptr::null_mut();
-    };
-    runtime_schema_into_ptr(RuntimeSchemaHandle::new(value))
+    crate::callback::propagating(|| {
+        let Some(name) = (unsafe { net_string_from_value(name) }) else {
+            return std::ptr::null_mut();
+        };
+        if build.is_null() || unsafe { reml_get_type_tag(build) } != REML_TAG_CLOSURE {
+            return std::ptr::null_mut();
+        }
+        let builder = boxed_schema_builder(name);
+        unsafe { invoke_schema_builder(build, builder) };
+        let mut builder = unsafe { Box::from_raw(builder) };
+        if crate::callback::panicked() {
+            return std::ptr::null_mut();
+        }
+        let Some(value) = take_builder_schema(&mut builder) else {
+            return std::ptr::null_mut();
+        };
+        runtime_schema_into_ptr(RuntimeSchemaHandle::new(value))
+    })
 }
 
 fn boxed_schema_builder(name: String) -> *mut RuntimeSchemaBuilderHandle {
@@ -232,7 +237,7 @@ fn boxed_schema_builder(name: String) -> *mut RuntimeSchemaBuilderHandle {
 
 unsafe fn invoke_schema_builder(build: *mut c_void, builder: *mut RuntimeSchemaBuilderHandle) {
     let mut args = [builder.cast::<c_void>()];
-    let callback_result = unsafe { reml_call(build, 1, args.as_mut_ptr()) };
+    let callback_result = unsafe { crate::callback::call(build, &mut args) };
     if !callback_result.is_null() {
         unsafe { dec_ref(callback_result) };
     }

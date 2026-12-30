@@ -132,6 +132,10 @@ pub struct MirModule {
     pub impl_registry_unresolved: Vec<String>,
 }
 
+const ENTRY_FUNCTION: &str = "main";
+/// Holds the body of a `main` that returns a `Future`.
+const ASYNC_ENTRY_BODY: &str = "__reml_async_main";
+
 impl MirModule {
     /// Builds the entry initialization function from linked bindings.
     pub fn rebuild_module_init(&mut self) {
@@ -140,6 +144,204 @@ impl MirModule {
         {
             attach_allocation_artifact_contract(&mut init);
             self.functions.push(init);
+        }
+    }
+
+    /// Makes `main` wait for the `Future` it returns and return the resulting value.
+    ///
+    /// The original function keeps its `Future` type under another name, so other callers of
+    /// `main` still receive a `Future`. `is_local` tells whether a reference in the named
+    /// function points to a local binding instead of the entry function.
+    pub(crate) fn await_entry_future(&mut self, is_local: impl Fn(&str, Span) -> bool) {
+        const ENTRY: &str = ENTRY_FUNCTION;
+        const BODY: &str = ASYNC_ENTRY_BODY;
+        let Some(index) = self.functions.iter().position(|function| {
+            function.name == ENTRY && future_result(&function.return_type).is_some()
+        }) else {
+            return;
+        };
+        self.redirect_entry_references(BODY, is_local);
+        self.rename_entry(index, BODY);
+        let body_function = &self.functions[index];
+        let mut entry = MirFunction {
+            definition: None,
+            name: ENTRY.to_string(),
+            is_public: body_function.is_public,
+            span: body_function.span,
+            attributes: Vec::new(),
+            allocation_summary_schema: None,
+            allocation_summary: reml_mir::MirAllocationSummary::Unknown,
+            allocation_evidence: Vec::new(),
+            allocation_body_sha256: None,
+            capability_requirements: Vec::new(),
+            declared_effects: Vec::new(),
+            effects: Vec::new(),
+            effect_details: None,
+            call_effects: None,
+            params: body_function.params.clone(),
+            generic_layout_params: Vec::new(),
+            varargs: body_function.varargs,
+            return_type: String::new(),
+            is_async: false,
+            is_unsafe: false,
+            body: 0,
+            exprs: Vec::new(),
+            dict_ref_ids: Vec::new(),
+        };
+        let expression = |kind, ty: &str| typed::TypedExpr {
+            span: entry.span,
+            kind,
+            ty: ty.to_string(),
+            std_api_id: None,
+            runtime_call_id: None,
+            factory_layout: None,
+            dict_ref_ids: Vec::new(),
+        };
+        let identifier = |name: &str, ty: &str| {
+            let ident = Ident {
+                name: name.to_string(),
+                span: entry.span,
+            };
+            expression(typed::TypedExprKind::Identifier { ident }, ty)
+        };
+        let mut ty = body_function.return_type.clone();
+        let parameters = entry
+            .params
+            .iter()
+            .map(|param| param.ty.as_str())
+            .collect::<Vec<_>>()
+            .join(", ");
+        let mut value = expression(
+            typed::TypedExprKind::Call {
+                callee: Box::new(identifier(BODY, &format!("({parameters}) -> {ty}"))),
+                args: entry
+                    .params
+                    .iter()
+                    .map(|param| identifier(&param.name, &param.ty))
+                    .collect(),
+                qualified: None,
+                extern_binding: None,
+                resolved_function: None,
+                invoked_latent_effects: Vec::new(),
+                invocation_types: Vec::new(),
+                evaluation_order: Vec::new(),
+                is_constructor: false,
+            },
+            &ty,
+        );
+        // 得た値も `Future` なら、本体を実行しないまま終わらないように続けて待つ。
+        while let Some(result) = future_result(&ty).map(str::to_string) {
+            let expr = Box::new(value);
+            value = expression(typed::TypedExprKind::Await { expr }, &result);
+            ty = result;
+        }
+        let mut builder = MirExprBuilder::new(ENTRY.to_string());
+        entry.body = builder.lower_expr(&value);
+        let (exprs, calls) = builder.finish();
+        entry.exprs = exprs;
+        entry.return_type = ty;
+        self.qualified_calls.extend(calls);
+        self.functions.push(entry);
+        self.refresh_allocation_artifact_contracts();
+    }
+
+    /// Frees the name `main` for the test harness, which becomes the entry of a test profile.
+    ///
+    /// A source `main` that a function or a test refers to stays callable under another name.
+    /// `is_local` has the same meaning as in [`Self::await_entry_future`].
+    pub(crate) fn detach_source_entry(&mut self, is_local: impl Fn(&str, Span) -> bool) {
+        const BODY: &str = "__reml_source_main";
+        let Some(index) = self
+            .functions
+            .iter()
+            .position(|function| function.name == ENTRY_FUNCTION)
+        else {
+            return;
+        };
+        let body = if self
+            .functions
+            .iter()
+            .any(|function| function.name == ASYNC_ENTRY_BODY)
+        {
+            // `main` only waits for this body. The source refers to the body.
+            self.remove_function(ENTRY_FUNCTION);
+            ASYNC_ENTRY_BODY
+        } else {
+            self.rename_entry(index, BODY);
+            BODY
+        };
+        // Local references of the body are recorded under the name `main`.
+        self.redirect_entry_references(body, |function, span| {
+            let owner = if function == body {
+                ENTRY_FUNCTION
+            } else {
+                function
+            };
+            is_local(owner, span)
+        });
+        let referenced = self.functions.iter().any(|function| {
+            function.name != body
+                && function.exprs.iter().any(|expr| {
+                    matches!(&expr.kind, MirExprKind::Identifier { ident } if ident.name == body)
+                })
+        });
+        if !referenced {
+            self.remove_function(body);
+        }
+        self.refresh_allocation_artifact_contracts();
+    }
+
+    /// Points references to the entry function at `body`.
+    fn redirect_entry_references(&mut self, body: &str, is_local: impl Fn(&str, Span) -> bool) {
+        for function in &mut self.functions {
+            for expr in &mut function.exprs {
+                if let MirExprKind::Identifier { ident } = &mut expr.kind {
+                    if ident.name == ENTRY_FUNCTION && !is_local(&function.name, ident.span) {
+                        ident.name = body.to_string();
+                    }
+                }
+            }
+        }
+    }
+
+    /// Renames the entry function at `index` together with the data keyed by its name.
+    fn rename_entry(&mut self, index: usize, name: &str) {
+        self.qualified_calls = std::mem::take(&mut self.qualified_calls)
+            .into_iter()
+            .map(|(key, call)| match key.split_once('#') {
+                Some((ENTRY_FUNCTION, expression)) => (format!("{name}#{expression}"), call),
+                _ => (key, call),
+            })
+            .collect();
+        let function = &mut self.functions[index];
+        function.name = name.to_string();
+        for requirement in &mut function.capability_requirements {
+            requirement.target = name.to_string();
+        }
+        if let Some(debug) = &mut self.debug {
+            for function in &mut debug.functions {
+                if function.name == ENTRY_FUNCTION {
+                    function.name = name.to_string();
+                }
+            }
+            for location in &mut debug.locations {
+                if location.scope.function == ENTRY_FUNCTION {
+                    location.scope.function = name.to_string();
+                }
+            }
+        }
+    }
+
+    /// Removes a function together with the data keyed by its name.
+    fn remove_function(&mut self, name: &str) {
+        self.functions.retain(|function| function.name != name);
+        self.qualified_calls
+            .retain(|key, _| key.split_once('#').is_none_or(|(owner, _)| owner != name));
+        if let Some(debug) = &mut self.debug {
+            debug.functions.retain(|function| function.name != name);
+            debug
+                .locations
+                .retain(|location| location.scope.function != name);
         }
     }
 
@@ -1281,6 +1483,25 @@ impl From<&MirParam> for MirParameter {
             ty: param.ty.clone(),
         }
     }
+}
+
+/// Returns `T` when the whole type label is `Future<T>`.
+fn future_result(ty: &str) -> Option<&str> {
+    let result = ty.trim().strip_prefix("Future<")?.strip_suffix('>')?;
+    let mut depth = 0_i32;
+    let mut previous = ' ';
+    for character in result.chars() {
+        match character {
+            '<' => depth += 1,
+            '>' if previous != '-' => depth -= 1,
+            _ => {}
+        }
+        if depth < 0 {
+            return None;
+        }
+        previous = character;
+    }
+    Some(result.trim())
 }
 
 fn attach_allocation_artifact_contract(function: &mut MirFunction) {

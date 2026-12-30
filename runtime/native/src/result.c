@@ -207,9 +207,20 @@ void* reml_take_ctor_payload_Some(void* ptr) {
     return payload;
 }
 
-static void* reml_call1(void* closure, void* arg0) {
+static bool reml_call1(void* closure, void* arg0, void** result) {
     void* args[1] = {arg0};
-    return reml_call(closure, 1, args);
+    return reml_call_checked_v1(closure, 1, args, result);
+}
+
+/* 関数を呼んで結果を捨て、元の値を返す。パニックしたら NULL を返す。 */
+static void* reml_tap(void* value, void* closure, void* payload) {
+    void* ignored;
+    if (!reml_call1(closure, payload, &ignored)) {
+        return NULL;
+    }
+    dec_ref(ignored);
+    inc_ref(value);
+    return value;
 }
 
 /*
@@ -261,7 +272,7 @@ void* Option_u002Ematch(void* option_value, void* some, void* none) {
 
 void* Option_u002Etap_some(void* option_value, void* closure) {
     if (option_value != NULL) {
-        (void)reml_call1(closure, reml_option_payload(option_value));
+        return reml_tap(option_value, closure, reml_option_payload(option_value));
     }
     return reml_retained(option_value);
 }
@@ -270,13 +281,16 @@ void* Option_u002Emap(void* option_value, void* f) {
     if (option_value == NULL) {
         return NULL;
     }
-    return reml_option_some(reml_call1(f, reml_option_payload(option_value)));
+    void* mapped;
+    return reml_call1(f, reml_option_payload(option_value), &mapped) ? reml_option_some(mapped) : NULL;
 }
 
 void* Option_u002Eok_or(void* option_value, void* err_closure) {
     if (option_value == NULL) {
-        void* err_value = reml_call(err_closure, 0, NULL);
-        return reml_result_err_payload(err_value);
+        void* err_value;
+        return reml_call_checked_v1(err_closure, 0, NULL, &err_value)
+            ? reml_result_err_payload(err_value)
+            : NULL;
     }
     return reml_result_ok_payload(reml_retained(reml_option_payload(option_value)));
 }
@@ -333,29 +347,33 @@ void* Result_u002Ematch(void* result_value, void* ok, void* err) {
 
 void* Result_u002Etap_ok(void* result_value, void* closure) {
     if (reml_is_ctor_Ok(result_value)) {
-        (void)reml_call1(closure, reml_ctor_payload_Ok(result_value));
+        return reml_tap(result_value, closure, reml_ctor_payload_Ok(result_value));
     }
     return reml_retained(result_value);
 }
 
 void* Result_u002Etap_err(void* result_value, void* closure) {
     if (reml_is_ctor_Err(result_value)) {
-        (void)reml_call1(closure, reml_ctor_payload_Err(result_value));
+        return reml_tap(result_value, closure, reml_ctor_payload_Err(result_value));
     }
     return reml_retained(result_value);
 }
 
 void* Result_u002Emap(void* result_value, void* f) {
     if (reml_is_ctor_Ok(result_value)) {
-        void* mapped = reml_call1(f, reml_ctor_payload_Ok(result_value));
-        return reml_result_ok_payload(mapped);
+        void* mapped;
+        return reml_call1(f, reml_ctor_payload_Ok(result_value), &mapped)
+            ? reml_result_ok_payload(mapped)
+            : NULL;
     }
     return reml_retained(result_value);
 }
 
 void* Result_u002Eand_then(void* result_value, void* f) {
     if (reml_is_ctor_Ok(result_value)) {
-        return reml_call1(f, reml_ctor_payload_Ok(result_value));
+        void* next;
+        (void)reml_call1(f, reml_ctor_payload_Ok(result_value), &next);
+        return next;
     }
     return reml_retained(result_value);
 }

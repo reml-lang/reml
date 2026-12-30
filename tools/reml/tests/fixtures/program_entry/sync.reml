@@ -1,0 +1,29 @@
+var left = 5
+
+fn main() -> int {
+  let main = 1
+  left = left - main
+  left
+}
+
+fn twice() -> int = main() + main()
+
+test calls_main {
+  expect main() == 4
+  expect twice() == 5
+  expect left == 2
+}
+
+test main_as_a_value {
+  let start = main
+  expect start() == 4
+}
+
+test local_name {
+  let main = 7
+  expect main - left == 2
+}
+
+test without_main {
+  expect left == 5
+}

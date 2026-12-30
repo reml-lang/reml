@@ -21,7 +21,7 @@ fn spins(p: CMutPtr<i64>) -> i64 {
   var i = 0
   loop { let q = unsafe C.offset_mut(p, i); i = if unsafe C.load_unchecked(q) == 0 then 1 - i else 0 }
 }
-async fn main() -> int {
+fn main() -> int {
   let p = unsafe calloc(4, 8)
   if await moved(p) != unsafe C.offset_mut(p, 2) { return 1 }
   var i = 0

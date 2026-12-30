@@ -24,7 +24,7 @@ pub extern "C" fn reml_parse_run_tokens(
     output: *const c_void,
     config: *const reml_parse_run_config_t,
 ) -> reml_parse_result_t {
-    run_tokens(parser, output, config, false)
+    crate::callback::propagating(|| run_tokens(parser, output, config, false))
 }
 
 #[no_mangle]
@@ -33,7 +33,7 @@ pub extern "C" fn reml_std_parse_run_tokens_v1(
     output: *const c_void,
     config: *const reml_parse_run_config_t,
 ) -> reml_parse_result_t {
-    run_tokens(parser, output, config, true)
+    crate::callback::propagating(|| run_tokens(parser, output, config, true))
 }
 
 fn run_tokens(
@@ -57,14 +57,16 @@ pub extern "C" fn reml_parse_run_bytes(
     input: *mut c_void,
     config: *const reml_parse_run_config_t,
 ) -> reml_parse_result_t {
-    if parser.is_null() || input.is_null() {
-        return empty_result();
-    }
-    let Ok(input) = (unsafe { crate::net_bytes_from_value(input) }) else {
-        return invalid_binary_input();
-    };
-    let config = unsafe { borrowed_config(&config) };
-    run_byte_input(parser, &input, config)
+    crate::callback::propagating(|| {
+        if parser.is_null() || input.is_null() {
+            return empty_result();
+        }
+        let Ok(input) = (unsafe { crate::net_bytes_from_value(input) }) else {
+            return invalid_binary_input();
+        };
+        let config = unsafe { borrowed_config(&config) };
+        run_byte_input(parser, &input, config)
+    })
 }
 fn run_byte_input(
     parser: *mut reml_parse_parser_t,

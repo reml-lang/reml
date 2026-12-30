@@ -1581,3 +1581,31 @@ fn stored_reports_are_reused_by_the_next_process() {
         }
     }
 }
+
+/// 保存先を指定しなければ `REML_CACHE_DIR` か利用者のフォルダに保存し、空の値なら保存しない。
+#[test]
+fn checked_modules_are_stored_in_the_default_cache_root() {
+    let dir = tempdir().unwrap();
+    write(dir.path(), "main.reml", "module main\nuse std.math.linear as linear\nfn main() -> i64 { 0 }");
+    let check = |variable: Option<&str>| {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_reml_frontend"));
+        command
+            .current_dir(dir.path())
+            .env_remove("REML_CACHE_DIR")
+            .env("HOME", dir.path().join("home"))
+            .env("USERPROFILE", dir.path().join("home"))
+            .args(["--no-runtime-phase", "--output", "json", "main.reml"]);
+        if let Some(value) = variable {
+            command.env("REML_CACHE_DIR", value);
+        }
+        let output = command.output().unwrap();
+        assert!(output.status.success(), "{output:?}");
+    };
+    let stored = |root: &str| dir.path().join(root).join("incremental/frontend/modules/v1").is_dir();
+    check(Some(""));
+    assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+    check(Some("named"));
+    assert!(stored("named") && !dir.path().join("home").exists());
+    check(None);
+    assert!(stored("home/.reml/cache"));
+}

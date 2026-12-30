@@ -1,7 +1,7 @@
 //! Private synchronization state, claim and release, and native guard ownership.
 use super::{
     dec_ref, inc_ref, p50_foreign_payload, p50_receive_error, p50_sync_deadline_error,
-    reml_adt_payload, reml_box_i64, reml_call, reml_call_propagating, reml_foreign_owner_new,
+    reml_adt_payload, reml_box_i64, reml_call_propagating, reml_foreign_owner_new,
     reml_is_ctor_tag, reml_result_ok_payload,
 };
 use crate::runtime::async_scheduler::worker_for_sync_wait;
@@ -497,14 +497,16 @@ fn acquire_mutex(mutex: *mut c_void, mode: Acquisition) -> *mut c_void {
 
 #[export_name = "reml_std_concurrency_sync_once"]
 pub extern "C" fn reml_std_concurrency_sync_once(init: *mut c_void) -> *mut c_void {
-    if init.is_null() {
-        return std::ptr::null_mut();
-    }
-    let value = unsafe { reml_call(init, 0, std::ptr::null_mut()) };
-    if value.is_null() {
-        return std::ptr::null_mut();
-    }
-    once_owned_value(value)
+    crate::callback::propagating(|| {
+        if init.is_null() {
+            return std::ptr::null_mut();
+        }
+        let value = unsafe { crate::callback::call(init, &mut []) };
+        if value.is_null() {
+            return std::ptr::null_mut();
+        }
+        once_owned_value(value)
+    })
 }
 
 #[export_name = "reml_std_concurrency_sync_read"]

@@ -4,7 +4,26 @@
 
 ## 未リリース
 
-- `std.encode.toml`、`std.encode.data`、`std.math.linear` を取り込むプログラムの型検査を速くしました。`toml` では時間が約4割減ります。`--cache-dir` を付けると、変わっていないモジュールと標準モジュールの検査結果を次のビルドで使い回し、さらに半分以下になります。
+- LLVM AOT で、標準ライブラリに渡した関数の中でパニックすると、`spawn` したタスクの中でもプログラム全体が止まっていたのを直しました。`join` が `Err` を返します。例: `spawn async { List.map(numbers, stop) }`。
+  - `List`、`Iter`、`Map`、`Option`、`Result`、`std.errors`、`std.text`、`std.parse`、`std.concurrency`、`std.encode.schema`、`std.system`、`std.io.stream` などの、関数を受け取る操作が対象です。`std.math.mean` などの統計関数に、`Iter.map` でパニックする `Iter` を渡した場合も含みます。
+  - パニックした後は、残りの要素に対して関数を呼びません。作りかけのリストなどは解放します。
+- AOT で、引数や変数の文字列をそのまま返すと、文字列を早く解放し、内容が壊れることがあるのを直しました。
+  - `if c { v } else { "no" }`、`{ …; v }`、`unsafe { v }` のように、ブロックの外で束縛した文字列をブロックの結果にする場合です。クロージャだけでなく、通常の関数の本体と `let` の右辺でも起きていました。
+  - `panic` などを使うプログラムでは、`v => v` や `token => token.lexeme` でも起きていました。
+- AOT で、`Testing.assert_match(1, n => n == 1)` のように、整数や文字列などを渡すと異常終了するか、ビルドに失敗するのを直しました。パターンの関数がパニックしたときは、契約どおり `testing.callback_failure` の `TestFailure` を返します。
+- AOT で、`let value = Atomic.load(count, MemoryOrder.SeqCst)` のように、読んだ値を変数に束ねるとビルドに失敗することがあるのを直しました。
+- AOT で、`List` から作った `Iter` の `Iter.flat_map` も、`Iter.map` や `Iter.filter` と同じく、要素が要るときに関数を呼ぶようにしました。以前は `flat_map` を呼んだ時点で全要素に対して呼んでいました。
+- `async fn main` の本体を最後まで実行し、得た値を終了コードや表示に使うようにしました。`fn main() -> Future<int>` も同じです。以前は MIR でも AOT でも、本体を実行しないまま終了コード 0 で終わっていました。
+- LLVM AOT で、モジュール直下の `var` への代入が捨てられ、初期値のまま読めていたのを直しました。例: `var left = 2` に対する `left = left - 1`。文字列、レコード、クロージャなどの値も、クロージャやタスクの中からの代入も対象です。
+- モジュール直下の宣言と同じ名前の変数を、同じ関数の別のブロックで宣言すると、クロージャや `async` がモジュールの宣言を正しく参照できなかったのを直しました。モジュール直下の `var n` への代入は `typeck.lambda.capture_mut_unsupported` になり、読み取りは古い値を返すか、ビルドに失敗していました。
+- `reml run --engine mir` で、`fn main() -> string` が返した文字列を表示するようにしました。AOT では以前から表示していました。
+- `reml run --engine mir` で、`join` していないタスクも、`main` が値を返した後に完了まで実行するようにしました。以前は実行せずに終わっていました。AOT では以前から完了を待っていました。
+- `reml test` の AOT で、試験から `main()` を呼ぶと失敗していたのを直しました。
+- LLVM AOT で、数値、`bool`、`char`、C ポインタだけを受け渡すクロージャの呼び出しを速くしました。引数と結果を箱に入れず、値のまま渡します。比較を `(a, b) => a < b` で渡す優先度付きキューでは、時間が約半分から6分の1になります。型引数の値を渡す総称関数の中、標準ライブラリに渡したクロージャ、QBE、Cranelift、Wasm では、これまでどおり箱を使います。
+- モジュールの検査結果を、既定で `~/.reml/cache` に保存し、次の `reml build`、`reml run`、`reml check` で使い回すようにしました。`--cache-dir` は要りません。変わっていないモジュールと標準モジュールを検査し直さないので、`std.encode.toml` を取り込むプログラムの型検査は半分以下になります。入力が違えば使わないので、結果は変わりません。
+  - 置き場所は環境変数 `REML_CACHE_DIR` で変えられます。空の値を設定すると、既定では保存しません。
+  - 14日間使わなかったものと、合計 512 MiB を超えた分は自動で消します。`reml cache inspect` と `reml cache prune` は、`--cache-dir` を省くとこの場所を調べます。
+- `std.encode.toml`、`std.encode.data`、`std.math.linear` を取り込むプログラムの型検査を、保存した結果がないときも速くしました。`toml` では時間が約4割減ります。
 - `--cache-dir` を付けても、モジュールの検査結果が保存されず、毎回検査し直していたのを直しました。
 - `--emit-typed-ast` などが出す JSON で、`[..rest, x]` のような並びのパターンと `impl` の中の宣言に、`kind` というキーが2つ現れていたのを直しました。内側の値は `value` の下に移りました。
 - `std.encode.toml`、`std.encode.data`、`std.math.linear` を取り込むプログラムの `reml build` を速くしました。使わない関数を、コードを生成する前に除きます。`toml` を取り込むだけのプログラムでは、時間が約半分になります。

@@ -2,7 +2,11 @@
 use super::error_ownership::parse_error_ref_from_ptr;
 use super::error_ownership::{reml_parse_error_release, reml_parse_error_retain};
 use super::native_strings::string_value_from_str;
-use super::{dec_ref, inc_ref, reml_parse_error_t, reml_parse_result_t, reml_string_t, unit_value};
+use super::{
+    dec_ref, inc_ref, reml_parse_error_t, reml_parse_result_t, reml_parse_result_v2_t,
+    reml_string_t, unit_value,
+};
+use crate::callback::OperationResult;
 use std::{
     collections::HashMap,
     ffi::c_void,
@@ -119,6 +123,32 @@ pub extern "C" fn reml_parse_result_retain(result: reml_parse_result_t) -> bool 
         reml_parse_error_retain(result.diagnostics.cast());
     }
     true
+}
+
+impl OperationResult for reml_parse_result_t {
+    fn discard(self) -> Self {
+        reml_parse_result_release(self);
+        Self {
+            value: std::ptr::null_mut(),
+            diagnostics: std::ptr::null_mut(),
+        }
+    }
+}
+
+impl OperationResult for reml_parse_result_v2_t {
+    fn discard(self) -> Self {
+        let empty = reml_parse_result_t {
+            value: self.value,
+            diagnostics: self.diagnostics,
+        }
+        .discard();
+        Self {
+            value: empty.value,
+            diagnostics: empty.diagnostics,
+            diagnostic_count: 0,
+            ..self
+        }
+    }
 }
 
 /// Consumes one ParseResult ownership reference and destroys the span sidecar on the last release.

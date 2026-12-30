@@ -6,7 +6,7 @@ use super::runtime_plans::{
     register_runtime_plan, release_runtime_plan, runtime_plan_from_ptr, unary_runtime_plan,
 };
 use super::{
-    parser_from_ptr, parser_into_ptr, reml_call, reml_parse_parser_release, reml_parse_parser_t,
+    parser_from_ptr, parser_into_ptr, reml_parse_parser_release, reml_parse_parser_t,
     reml_parse_rec_cell_t, reml_string_t, string_from_ptr, FfiParser, ParseValue,
 };
 use crate::parse::combinator::{self, ParseError, ParseState, Parser, Reply};
@@ -145,39 +145,49 @@ pub extern "C" fn reml_parse_recursive(
     name: reml_string_t,
     build: *mut c_void,
 ) -> *mut reml_parse_parser_t {
-    if build.is_null() {
-        return std::ptr::null_mut();
-    }
-    let cell = reml_parse_rec_cell_new();
-    let placeholder = reml_parse_rec_cell_parser(cell);
-    if placeholder.is_null() {
-        unsafe { Arc::decrement_strong_count(cell as *const RecCell) };
-        return std::ptr::null_mut();
-    }
-    let placeholder_rule = runtime_plan_from_ptr(placeholder).and_then(|plan| plan.entry_rule());
-    let mut args = [placeholder as *mut c_void];
-    let built_ptr = unsafe { reml_call(build, 1, args.as_mut_ptr()) } as *mut reml_parse_parser_t;
-    if !built_ptr.is_null() {
-        let shared = runtime_plan_from_ptr(built_ptr);
-        let name = string_from_ptr(&name);
-        let parser = match parser_from_ptr(built_ptr) {
-            Some(parser) => match shared {
-                Some(plan) => match prepare_recursive_rule(plan, &name, placeholder_rule) {
-                    Some(plan) => parser_into_ptr_with_plan(combinator::rule(name, parser), plan),
-                    None => std::ptr::null_mut(),
-                },
-                None => parser_into_ptr(combinator::rule(name, parser)),
-            },
-            None => std::ptr::null_mut(),
-        };
-        if !parser.is_null() {
-            install_recursive_target(cell, placeholder, parser);
+    crate::callback::propagating(|| {
+        if build.is_null() {
+            return std::ptr::null_mut();
         }
-        // The builder returns an owned temporary. Release it after cloning with parser_from_ptr.
-        reml_parse_parser_release(built_ptr);
-    }
-    unsafe { Arc::decrement_strong_count(cell as *const RecCell) };
-    placeholder
+        let cell = reml_parse_rec_cell_new();
+        let placeholder = reml_parse_rec_cell_parser(cell);
+        if placeholder.is_null() {
+            unsafe { Arc::decrement_strong_count(cell as *const RecCell) };
+            return std::ptr::null_mut();
+        }
+        let placeholder_rule =
+            runtime_plan_from_ptr(placeholder).and_then(|plan| plan.entry_rule());
+        let mut args = [placeholder as *mut c_void];
+        let built_ptr =
+            unsafe { crate::callback::call(build, &mut args) } as *mut reml_parse_parser_t;
+        if !built_ptr.is_null() {
+            let shared = runtime_plan_from_ptr(built_ptr);
+            let name = string_from_ptr(&name);
+            let parser = match parser_from_ptr(built_ptr) {
+                Some(parser) => match shared {
+                    Some(plan) => match prepare_recursive_rule(plan, &name, placeholder_rule) {
+                        Some(plan) => {
+                            parser_into_ptr_with_plan(combinator::rule(name, parser), plan)
+                        }
+                        None => std::ptr::null_mut(),
+                    },
+                    None => parser_into_ptr(combinator::rule(name, parser)),
+                },
+                None => std::ptr::null_mut(),
+            };
+            if !parser.is_null() {
+                install_recursive_target(cell, placeholder, parser);
+            }
+            // The builder returns an owned temporary. Release it after cloning with parser_from_ptr.
+            reml_parse_parser_release(built_ptr);
+        }
+        unsafe { Arc::decrement_strong_count(cell as *const RecCell) };
+        if crate::callback::panicked() {
+            reml_parse_parser_release(placeholder);
+            return std::ptr::null_mut();
+        }
+        placeholder
+    })
 }
 
 /// Attaches a rule name to the parser.

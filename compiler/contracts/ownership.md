@@ -34,7 +34,7 @@
 | 03・実行基盤 | `channel_metrics`、`concurrency_model`、`concurrency_progress`、`concurrency_trace`、`execution_graph`、`execution_graph_abi` | 実行計画 → 実行側 → 計測・追跡 | 実行グラフの ABI と順序、観測値 |
 | 03・実行基盤 | `float_math`、`native_embedding`、`runtime_link_contract`、`value_reads`、`resource_cost`、`resource_limits`、`worker_stack` | 値・呼出規約・制限 → コード生成、ホスト、ランタイム | 数値境界、シンボル、値の所有・解放条件、制限単位、コンパイラの各段階のスタック |
 | 03・Wasm と WASI | `wasm_artifact`、`wasm_component`、`wasi_async`、`wasi_capability` | 生成物・インポート → ホストの事前検査、配布ツール | マニフェスト、WIT と権限の対応 |
-| 04・CLI | `cli`、`cli_decoder`、`cli_surface`、`testing` | 宣言 → CLI、補完、IDE、試験報告 | 引数、出力の版と診断、試験結果 |
+| 04・CLI | `cache_root`、`cli`、`cli_decoder`、`cli_surface`、`testing` | 宣言 → CLI、検査器、補完、IDE、試験報告 | 既定の保存場所、引数、出力の版と診断、試験結果 |
 | 04・計測と配布 | `measurement`、`promotion` | 実行記録 → 計測・リリース検証 | 証拠の版、単位と判定条件 |
 | 05・プラグイン | `native_plugin`、`realtime_plugin`、`resource_plugin` | 登録情報 → ビルドと実行時の受入れ検査 | ABI、コールバック、登録版と資源条件 |
 | 05・標準 API | `stdlib`、`stdlib_api`、`stdlib_typed_contract` | [各分野の宣言](../../libraries/std/api/README.md) → 共通の型・生成データ → 解析と各エンジン | ID、署名、効果と型の指紋 |

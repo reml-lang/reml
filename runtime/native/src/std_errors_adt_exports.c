@@ -16,7 +16,10 @@ static void* result_with_owned_payload(int32_t tag, void* payload) {
 
 /* `None` と `()` は NULL で表すので、関数の結果が NULL でも `Err` に入れる。 */
 static void* error_thunk_result(void* error_thunk) {
-    void* error = reml_call(error_thunk, 0, NULL);
+    void* error;
+    if (!reml_call_checked_v1(error_thunk, 0, NULL, &error)) {
+        return NULL;
+    }
     void* result = reml_adt_new(REML_ERRORS_RESULT_TAG_ERR, error);
     if (error != NULL) {
         dec_ref(error);
@@ -24,11 +27,14 @@ static void* error_thunk_result(void* error_thunk) {
     return result;
 }
 
-static void* call_with_owned_argument(void* closure, void* argument, void* owner) {
+/* 関数がパニックしたら false を返す。どちらの場合も `owner` を解放する。 */
+static bool call_with_owned_argument(
+    void* closure, void* argument, void* owner, void** mapped
+) {
     void* arguments[1] = { argument };
-    void* mapped = reml_call(closure, 1, arguments);
+    bool completed = reml_call_checked_v1(closure, 1, arguments, mapped);
     dec_ref(owner);
-    return mapped;
+    return completed;
 }
 
 static void* call_option_callback(void* option, void* closure, bool* out_valid) {
@@ -41,8 +47,11 @@ static void* call_option_callback(void* option, void* closure, bool* out_valid) 
         *out_valid = false;
         return NULL;
     }
-    *out_valid = true;
-    return call_with_owned_argument(closure, reml_option_payload(option), option);
+    void* mapped;
+    *out_valid = call_with_owned_argument(
+        closure, reml_option_payload(option), option, &mapped
+    );
+    return mapped;
 }
 
 static void* map_result_owned(
@@ -58,10 +67,11 @@ static void* map_result_owned(
         dec_ref(result);
         return NULL;
     }
-    return result_with_owned_payload(
-        mapped_tag,
-        call_with_owned_argument(closure, reml_adt_payload(result), result)
-    );
+    void* mapped;
+    if (!call_with_owned_argument(closure, reml_adt_payload(result), result, &mapped)) {
+        return NULL;
+    }
+    return result_with_owned_payload(mapped_tag, mapped);
 }
 
 void* reml_std_errors_option_none_v1(void) {
@@ -126,7 +136,9 @@ void* reml_std_errors_result_and_then_v1(void* result, void* closure) {
         dec_ref(result);
         return NULL;
     }
-    return call_with_owned_argument(closure, reml_adt_payload(result), result);
+    void* next;
+    (void)call_with_owned_argument(closure, reml_adt_payload(result), result, &next);
+    return next;
 }
 
 void* reml_std_errors_result_is_err_v1(void* result) {

@@ -11,7 +11,7 @@ use std::{cell::RefCell, ffi::c_void};
 
 use super::{Iter, IterError, IterStep, IteratorStageSnapshot};
 use crate::prelude::generator::Generator;
-use crate::{reml_call_propagating, reml_panic_generation};
+use crate::{callback, reml_call_propagating, reml_panic_generation};
 
 /// Tag for a boxed Reml integer.
 const REML_TAG_INT: u32 = 1;
@@ -147,14 +147,10 @@ fn with_suspended_pull<T>(callback: impl FnOnce(bool) -> T) -> T {
 
 fn call_pull_callback(closure: &ClosureHandle, value: RawPtr) -> Option<*mut c_void> {
     let mut args = [value.0];
-    with_suspended_pull(|propagating| unsafe {
-        if propagating {
-            let before = reml_panic_generation();
-            let result = reml_call_propagating(closure.ptr.0, 1, args.as_mut_ptr());
-            (before == reml_panic_generation()).then_some(result)
-        } else {
-            Some(reml_call(closure.ptr.0, 1, args.as_mut_ptr()))
-        }
+    with_suspended_pull(|propagating| {
+        callback::attempt(propagating, || unsafe {
+            callback::call(closure.ptr.0, &mut args)
+        })
     })
 }
 
@@ -563,24 +559,22 @@ pub(crate) unsafe fn try_filter_owner(
     Some(unsafe { derived_iter_into_owner(iter, owner) })
 }
 
-/// Builds a lazy `flat_map` for a Rust embedded provider owner.
+/// Retains the input and lazily expands only the requested items.
 pub(crate) unsafe fn try_flat_map_owner(
     owner: *mut c_void,
     closure: *mut c_void,
 ) -> Option<*mut c_void> {
-    let handle = unsafe { iter_from_owner(owner) }?;
     let closure = retain_closure(closure)?;
+    let source = unsafe { iter_source(owner) }?;
     let retained = Arc::new(RetainedValues {
         values: Mutex::new(Vec::new()),
     });
-    let iter = handle.iter.clone().flat_map(move |value| {
-        let mut args = [value.0];
-        let inner_owner = unsafe { reml_call(closure.ptr.0, 1, args.as_mut_ptr()) };
-        if inner_owner.is_null() {
-            return Iter::from_list(Vec::new());
+    let inner_iters = source.map_while(move |value| {
+        let inner_owner = OwnedValue(call_pull_callback(&closure, value)?);
+        if inner_owner.0.is_null() {
+            return Some(Iter::from_list(Vec::new()));
         }
-        let inner_values =
-            unsafe { crate::runtime_iter_values_from_input(inner_owner) }.unwrap_or_default();
+        let inner_values = drain_inner_iter(inner_owner.0)?;
         for inner in &inner_values {
             unsafe { inc_ref(*inner) };
         }
@@ -589,70 +583,21 @@ pub(crate) unsafe fn try_flat_map_owner(
             .lock()
             .expect("flat_map retained value lock poisoned")
             .extend(inner_values.iter().copied().map(RawPtr));
-        unsafe { dec_ref(inner_owner) };
-        Iter::from_list(inner_values.into_iter().map(RawPtr).collect::<Vec<_>>())
+        let inner_values = inner_values.into_iter().map(RawPtr).collect::<Vec<_>>();
+        Some(Iter::from_list(inner_values))
     });
+    let iter = inner_iters.flat_map(|inner| inner);
     Some(unsafe { derived_iter_into_owner(iter, owner) })
 }
 
-fn call_predicate(closure: *mut c_void, value: *mut c_void) -> bool {
-    let mut args = [value];
-    let result = unsafe { reml_call(closure, 1, args.as_mut_ptr()) };
-    if result.is_null() {
-        return false;
-    }
-    let matched = unsafe { reml_unbox_bool(result) };
-    unsafe { dec_ref(result) };
-    matched
-}
-
-/// Iterates synchronously over a Rust embedded provider owner and short-circuits `all`.
-pub(crate) unsafe fn try_all_owner(owner: *mut c_void, closure: *mut c_void) -> Option<bool> {
-    let handle = unsafe { iter_from_owner(owner) }?;
-    if closure.is_null() {
-        return Some(false);
-    }
-    Some(
-        handle
-            .iter
-            .clone()
-            .all(|value| call_predicate(closure, value.0)),
-    )
-}
-
-/// Iterates synchronously over a Rust embedded provider owner and short-circuits `any`.
-pub(crate) unsafe fn try_any_owner(owner: *mut c_void, closure: *mut c_void) -> Option<bool> {
-    let handle = unsafe { iter_from_owner(owner) }?;
-    if closure.is_null() {
-        return Some(false);
-    }
-    Some(
-        handle
-            .iter
-            .clone()
-            .any(|value| call_predicate(closure, value.0)),
-    )
-}
-
-/// Iterates synchronously over a Rust embedded provider owner and returns the first match as an owned value.
-pub(crate) unsafe fn try_find_owner(
-    owner: *mut c_void,
-    closure: *mut c_void,
-) -> Option<Option<*mut c_void>> {
-    let handle = unsafe { iter_from_owner(owner) }?;
-    if closure.is_null() {
-        return Some(None);
-    }
-    let found = handle
-        .iter
-        .clone()
-        .find(|value| call_predicate(closure, value.0));
-    if let Some(value) = found {
-        unsafe { inc_ref(value.0) };
-        Some(Some(value.0))
-    } else {
-        Some(None)
-    }
+/// Drains the iterator returned by a `flat_map` function. Returns `None` after a panic.
+fn drain_inner_iter(owner: *mut c_void) -> Option<Vec<*mut c_void>> {
+    // The inner items stay retained by `owner`, so they do not belong to the current pull.
+    with_suspended_pull(|propagating| {
+        callback::attempt(propagating, || {
+            unsafe { crate::runtime_iter_values_from_input(owner) }.unwrap_or_default()
+        })
+    })
 }
 
 /// Builds a lazy `drop` for a Rust embedded provider owner.
@@ -700,10 +645,12 @@ pub(crate) unsafe fn try_zip_owners(left: *mut c_void, right: *mut c_void) -> Op
 /// Retrieves one value from a C runtime `Generator.from_fn` handle.
 fn generator_from_fn_next(ptr: *mut c_void, retained: &RetainedValues) -> Option<RawPtr> {
     let mut value = std::ptr::null_mut();
-    let present = with_suspended_pull(|propagating| unsafe {
-        reml_generator_from_fn_pull(ptr, propagating, &mut value)
+    let present = with_suspended_pull(|propagating| {
+        callback::native(|checked| unsafe {
+            reml_generator_from_fn_pull(ptr, propagating || checked, &mut value)
+        })
     });
-    present.then(|| retained.keep_pulled(value))
+    (present == Some(true)).then(|| retained.keep_pulled(value))
 }
 
 /// Boxes a `u64` accumulator as a Reml value according to its tag.

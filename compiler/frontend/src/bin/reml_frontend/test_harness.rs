@@ -4,6 +4,7 @@ use reml_frontend::{
     parser::ast::Module,
     semantics::{mir::MirModule, typed::TypedModule},
     testing::{build_test_discovery, TestDiscoveryContext},
+    typeck::TypecheckReport,
 };
 use std::{io, path::Path};
 
@@ -13,6 +14,7 @@ pub(super) fn prepare_test_harness(
     input_path: &Path,
     source: &str,
     typed_module: &TypedModule,
+    report: &TypecheckReport,
     mir: &mut MirModule,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let module_name = harness_module_name(module);
@@ -25,7 +27,7 @@ pub(super) fn prepare_test_harness(
     if discovery.tests.len() != 1 {
         return Err(io::Error::new(io::ErrorKind::InvalidInput, "test.harness.missing").into());
     }
-    publish_test_harness(mir, &typed_tests, discovery)?;
+    publish_test_harness(mir, report, &typed_tests, discovery)?;
     Ok(())
 }
 
@@ -66,15 +68,16 @@ fn discover_harness_test(
 
 fn publish_test_harness(
     mir: &mut MirModule,
+    report: &TypecheckReport,
     typed_tests: &TypedModule,
     mut discovery: TestDiscoveryArtifact,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    mir.functions.retain(|function| function.name != "main");
     mir.attach_test_profile(typed_tests, &discovery)
         .map_err(|code| io::Error::new(io::ErrorKind::InvalidData, code))?;
     let harness = discovery.tests[0].harness_symbol.clone();
     mir.lower_test_harness_exit_status(&harness)
         .map_err(|code| io::Error::new(io::ErrorKind::InvalidData, code))?;
+    report.detach_source_entry(mir, &discovery.tests[0].identifier, &harness);
     rename_harness_entry(mir, &harness)?;
     discovery.tests[0].harness_symbol = "main".to_string();
     mir.test_descriptors = discovery.tests;

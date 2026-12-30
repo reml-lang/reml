@@ -1,0 +1,40 @@
+// クロージャの中のパニックは、値を直接受け渡しても呼び出し元へ伝わり、途中の値を解放する。
+
+fn checked(limit: int) -> (int) -> int = x => {
+  let text = "over" + x.to_string()
+  if x > limit { panic(text) }
+  x + text.len()
+}
+fn apply(f: (int) -> int, x: int) -> int {
+  let held = "held" + x.to_string()
+  let result = f(x)
+  result + held.len()
+}
+fn generic<T, U>(f: (T) -> U, x: T) -> U {
+  let held = "held"
+  let result = f(x)
+  let _ = held.len()
+  result
+}
+fn refuse(x: int) -> bool { if x > 1 { panic("refused") }; true }
+fn ask(f: (int) -> bool, x: int) -> int = if f(x) then 1 else 0
+fn outer(f: (int) -> int) -> (int) -> int = x => f(x) + 1
+
+fn main() -> int {
+  var i = 0
+  while i < 20 {
+    for x in [1, 9] {
+      let direct = spawn async { apply(checked(5), x) }
+      let shown = match join direct { | Ok(value) -> value | Err(_) -> -1 }
+      let boxed = spawn async { generic(checked(5), x) }
+      let shown_boxed = match join boxed { | Ok(value) -> value | Err(_) -> -1 }
+      let nested = spawn async { apply(outer(outer(checked(5))), x) }
+      let shown_nested = match join nested { | Ok(value) -> value | Err(_) -> -1 }
+      let function = spawn async { ask(refuse, x) }
+      let shown_function = match join function { | Ok(value) -> value | Err(_) -> -1 }
+      if i == 0 { println("{shown} {shown_boxed} {shown_nested} {shown_function}") }
+    }
+    i = i + 1
+  }
+  0
+}

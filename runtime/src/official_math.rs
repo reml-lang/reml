@@ -584,7 +584,7 @@ pub extern "C" fn math_array_broadcast_v1(left: *mut c_void, right: *mut c_void)
 
 #[export_name = "reml_official_math_map_v1"]
 pub extern "C" fn math_map_v1(array: *mut c_void, callback: *mut c_void) -> *mut c_void {
-    track(
+    track(crate::callback::propagating(|| {
         catch_unwind(AssertUnwindSafe(|| unsafe {
             let array = borrowed_array(array).map_err(shape_to_stats)?;
             if callback.is_null() {
@@ -592,10 +592,17 @@ pub extern "C" fn math_map_v1(array: *mut c_void, callback: *mut c_void) -> *mut
             }
             let mut mapped = Vec::with_capacity(array.values.len());
             for value in array.values {
+                if crate::callback::panicked() {
+                    break;
+                }
                 let mut arguments = [value];
-                mapped.push(crate::reml_call(callback, 1, arguments.as_mut_ptr()));
+                mapped.push(crate::callback::call(callback, &mut arguments));
             }
-            let result = array_value(&array.shape, &mapped);
+            let result = if crate::callback::panicked() {
+                std::ptr::null_mut()
+            } else {
+                array_value(&array.shape, &mapped)
+            };
             for value in mapped {
                 if !value.is_null() {
                     crate::dec_ref(value);
@@ -604,13 +611,13 @@ pub extern "C" fn math_map_v1(array: *mut c_void, callback: *mut c_void) -> *mut
             Ok(owned_result(crate::RESULT_TAG_OK, result))
         }))
         .unwrap_or(Err(StatsError::CallbackFailure))
-        .unwrap_or_else(|error| unsafe { stats_error_value(error) }),
-    )
+        .unwrap_or_else(|error| unsafe { stats_error_value(error) })
+    }))
 }
 
 #[export_name = "reml_official_math_reduce_v1"]
 pub extern "C" fn math_reduce_v1(array: *mut c_void, reducer: *mut c_void) -> *mut c_void {
-    track(
+    track(crate::callback::propagating(|| {
         catch_unwind(AssertUnwindSafe(|| unsafe {
             let array = match borrowed_array(array) {
                 Ok(array) => array,
@@ -628,7 +635,7 @@ pub extern "C" fn math_reduce_v1(array: *mut c_void, reducer: *mut c_void) -> *m
             let mut accumulator = initial;
             for value in array.values {
                 let mut arguments = [accumulator, value];
-                let outcome = crate::reml_call(callback, 2, arguments.as_mut_ptr());
+                let outcome = crate::callback::call(callback, &mut arguments);
                 if outcome.is_null()
                     || (!crate::reml_is_ctor_tag(outcome, crate::RESULT_TAG_OK)
                         && !crate::reml_is_ctor_tag(outcome, crate::RESULT_TAG_ERR))
@@ -651,8 +658,8 @@ pub extern "C" fn math_reduce_v1(array: *mut c_void, reducer: *mut c_void) -> *m
             }
             owned_result(crate::RESULT_TAG_OK, accumulator)
         }))
-        .unwrap_or_else(|_| unsafe { stats_error_value(StatsError::CallbackFailure) }),
-    )
+        .unwrap_or_else(|_| unsafe { stats_error_value(StatsError::CallbackFailure) })
+    }))
 }
 
 fn stats_export(operation: impl FnOnce() -> Result<f64, StatsError>) -> *mut c_void {

@@ -1,0 +1,17 @@
+var count = 2
+var log = ""
+
+fn step(before: string) -> string {
+  count = count - 1
+  log = log + "x"
+  before + log
+}
+
+fn main() -> int {
+  println(step(log))
+  println(step(log))
+  let saved = log
+  log = "z"
+  println("{saved} {log} {count}")
+  count + 5
+}

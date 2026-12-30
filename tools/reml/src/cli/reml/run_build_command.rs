@@ -252,6 +252,15 @@ pub(super) fn run_with_profile(
             "--comptime-target".into(),
             target_name.clone(),
         ]);
+        if event_engine == ExecutionEngineId::Mir {
+            // The other engines pass the directory along with their own artifacts.
+            input.frontend_arguments.extend([
+                "--incremental-cache-dir".into(),
+                reml_contracts::cache_root::checked_modules(directory.clone())
+                    .to_string_lossy()
+                    .into_owned(),
+            ]);
+        }
     }
     output::start_events(&output, selection);
     let request_identity = output::request_identity(

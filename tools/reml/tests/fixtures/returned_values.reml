@@ -1,0 +1,42 @@
+// 外側の変数を `if`、ブロック、`match`、`loop` から返しても、変数と結果がそれぞれ所有する。
+use std.collections.list as List
+type Named = { name: string }
+type Shape = | Label(string) | Empty
+
+fn text(n: int) -> string = "ab" + n.to_string()
+fn named(n: int) -> Named = { name: text(n) }
+fn label(shape: Shape) -> string = match shape with | Label(name) -> name | .Empty -> "空"
+fn adder(n: int) -> (int) -> string { let head = text(n); (m: int) => head + m.to_string() }
+fn joined(items: List<string>) -> string = List.fold(items, "", (a, b) => a + b)
+
+// 渡した値を先に手放してから、別の文字列で上書きして結果を読む。
+fn released(f: (string) -> string, n: int) -> string { let value = text(n); f(value) }
+fn checked(f: (string) -> string, n: int) -> string {
+  let result = released(f, n)
+  let other = "zz" + n.to_string()
+  result + other + " "
+}
+fn list(f: (List<string>) -> List<string>) -> List<string> { let value: List<string> = [text(1), "c"]; f(value) }
+fn record(f: (Named) -> Named) -> Named { let value = named(2); f(value) }
+fn sum(f: (Shape) -> Shape) -> Shape { let value = Label(text(3)); f(value) }
+fn closure(f: ((int) -> string) -> (int) -> string) -> (int) -> string { let value = adder(4); f(value) }
+
+fn local(c: bool) -> string { let kept = text(5); let other = text(6); if c { kept } else { other } }
+fn twice(c: bool) -> string {
+  let kept = text(7)
+  let first = if c { kept } else { "no" }
+  let second = { let _ = 1; kept }
+  if first == second { first + kept } else { second }
+}
+fn parameter(kept: string, c: bool) -> string = if c { { let _ = 1; kept } } else { "no" }
+
+fn main() -> int {
+  let c = text(1) == "ab1"
+  let outer = text(9)
+  println(checked(v => if c { v } else { "no" }, 1) + checked(v => { let _ = 1; v }, 2) + checked(v => { let _ = 1; { let _ = 2; v } }, 3))
+  println(checked(v => match c with | true -> { let _ = 1; v } | false -> "no", 4) + checked(v => loop { if c { break v } }, 5) + checked(v => { let w = if c { v } else { "no" }; w }, 6))
+  println(checked(v => if v == "" { v } else { outer }, 7) + checked(v => { if c { return v }; "no" }, 8) + outer)
+  println(joined(list(v => if c { v } else { ["no"] })) + record(v => { let _ = 1; v }).name + label(sum(v => if c { v } else { Empty })) + closure(v => if c { v } else { adder(0) })(0))
+  println(local(true) + local(false) + twice(true) + twice(false) + parameter(text(8), true))
+  0
+}

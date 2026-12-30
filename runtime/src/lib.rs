@@ -212,6 +212,7 @@ mod tools_test_error_abi;
 pub use tools_test_dsl_abi::std_tools_test_test_parser;
 #[path = "diagnostics/availability.rs"]
 mod availability;
+mod callback;
 mod capability_abi_decode;
 mod system_capability_abi;
 pub use runtime_bridge_abi::reml_rt_test_register_bridge_sample_v1;

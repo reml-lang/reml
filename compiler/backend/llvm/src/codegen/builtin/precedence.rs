@@ -1,8 +1,8 @@
 //! Lowers parse precedence and OpBuilder with a fixed ABI and handles fixity ownership.
 use super::super::{
     emit_parse_i64_arg, emit_parse_parser_arg, emit_value_expr, ensure_call_arg_pointer,
-    register_refcount_decls, release_borrowed_call_temporary, EmittedValue, LlvmBuilder, LlvmInstr,
-    MirExpr, MirExprId, INTRINSIC_DEC_REF, INTRINSIC_PARSE_OPBUILDER_BUILD,
+    library_callbacks, register_refcount_decls, release_borrowed_call_temporary, EmittedValue,
+    LlvmBuilder, LlvmInstr, MirExpr, MirExprId, INTRINSIC_DEC_REF, INTRINSIC_PARSE_OPBUILDER_BUILD,
     INTRINSIC_PARSE_OPBUILDER_LEVEL, INTRINSIC_PARSE_OPBUILDER_NEW, INTRINSIC_PARSE_PRECEDENCE,
     INTRINSIC_PARSE_PRECEDENCE_BUILD, INTRINSIC_PARSE_PRECEDENCE_LEVEL,
 };
@@ -83,6 +83,7 @@ pub(in crate::codegen) fn precedence_level(
             (ssa.pointer_type(), level_ptr.operand),
         ],
     });
+    library_callbacks::checkpoint(INTRINSIC_PARSE_PRECEDENCE_LEVEL, &instrs, ssa);
     Some(EmittedValue {
         ty: ssa.pointer_type(),
         operand: result,

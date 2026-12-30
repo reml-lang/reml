@@ -354,7 +354,7 @@ projectの収集・module検査・target解決から実行要求への接続、�
 | --- | --- |
 | `reml run` | 入力を渡し、`--engine` と `--profile` で実行条件を選ぶ。 [ソース入力](../../../compiler/execution/reference/execution-modes.md#21-source入力) [エンジンと実行条件](../../../compiler/execution/reference/execution-modes.md#2-engineとprofile) |
 | `reml engine inspect --output json` | 配布された実行ファイルが提供するエンジンの利用可否を取得する。 [利用可否のデータ形式](../../../compiler/execution/reference/execution-modes.md#10-descriptor--outcome-v2) |
-| `reml cache inspect\|prune --cache-dir <path>` | execution artifact cacheを扱う。`prune` はwrite capabilityと監査の対象とし、指定外directoryを探索・削除しない |
+| `reml cache inspect\|prune [--cache-dir <path>]` | execution artifact cacheと、モジュールの検査結果の保存を扱う。`--cache-dir` を省くと既定のキャッシュルート（`REML_CACHE_DIR` か `~/.reml/cache`）を使う。`prune` はwrite capabilityと監査の対象とし、対象のdirectoryの外を探索・削除しない |
 
 エンジンの利用可否の報告、実行時の拒否、キャッシュの権限・監査・探索範囲と現行経路の対応は実行台帳F551で照合する。
 
@@ -720,7 +720,9 @@ management/build/check系では、次の分類を使う。
 | 環境変数 | 用途 | 未設定時 |
 | --- | --- | --- |
 | `REML_CLI_LOG` | ログ出力先ファイルを指定する | 標準エラーへ出力する |
-| `REML_CACHE_DIR` | CLIキャッシュルートを指定する | `~/.reml/cache` を使用する |
+| `REML_CACHE_DIR` | CLIキャッシュルートを指定する。空の値を設定すると、既定では何も保存しない | `~/.reml/cache` を使用する |
+
+`--cache-dir` を付けない `reml build`、`reml run`、`reml check` も、モジュールの検査結果をキャッシュルートの `incremental/frontend` に保存し、次の検査で使う。入力が1つでも違えば使わないので、診断と生成物は変わらない。14日間使わなかったものと、合計512 MiB を超えた分は自動で消す。
 
 フラグの受理とsummary・診断policyへの適用は実行台帳F558、環境値と明示引数・既定値の接続は同台帳F559で照合する。カラーと出力形式はF556、終了値はF557、共通optionの適用範囲はF536も参照する。
 

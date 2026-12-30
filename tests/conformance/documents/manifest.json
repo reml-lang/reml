@@ -405,8 +405,8 @@
       "path": "tests/conformance/documents/spec/1-1-syntax/generator_values.reml",
       "source_path": "spec/control/suspended-computation.md",
       "source_status": "current_source_matched",
-      "source_block_start": 140,
-      "source_block_end": 145,
+      "source_block_start": 153,
+      "source_block_end": 158,
       "content_sha256": "3f00b819744ffe11f563535c9cf14a12e14601b91dd4d095f4ccb4d5ce1b6a1c",
       "test_owners": [],
       "validation_level": "parse"

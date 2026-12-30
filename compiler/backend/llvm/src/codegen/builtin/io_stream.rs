@@ -1,9 +1,10 @@
 //! Lowers `std.io.stream` witness and callback ABIs and cleans up borrowed temporaries.
 use super::super::{
     emit_boxed_value_expr, emit_native_callback_layout, emit_native_io_result_conversion,
-    emit_value_expr, ensure_call_arg_pointer, ensure_i64_value, register_direct_call_decl,
-    release_borrowed_call_temporary, release_inline_arc, sanitize_llvm_ident, BuiltinCallKind,
-    EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, MirExprKind,
+    emit_value_expr, ensure_call_arg_pointer, ensure_i64_value, library_callbacks,
+    register_direct_call_decl, release_borrowed_call_temporary, release_inline_arc,
+    sanitize_llvm_ident, BuiltinCallKind, EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId,
+    MirExprKind,
 };
 use std::collections::HashMap;
 
@@ -44,11 +45,12 @@ pub(in crate::codegen) fn emit(
         BuiltinCallKind::IoStreamRead | BuiltinCallKind::IoStreamReadExact
     )
     .then(|| {
+        let propagating = short_read || ssa.record_panic_checkpoint;
         let callback = emit_native_callback_layout(
             &prepared.callback_operand,
             None,
             Some("IoError"),
-            short_read,
+            propagating,
             ssa,
         );
         prepared.instrs.extend(callback.instrs);
@@ -67,7 +69,7 @@ pub(in crate::codegen) fn emit(
     release_temporaries(expected, scalar_second, args, expr_map, &mut prepared, ssa);
     let result = if let Some(callback) = native_callback {
         prepared.instrs.push(release_inline_arc(callback, ssa));
-        if short_read && ssa.record_panic_checkpoint {
+        if ssa.record_panic_checkpoint {
             ssa.panic_checkpoint = Some(prepared.instrs.len());
         }
         let converted = emit_native_io_result_conversion(&result, symbol, false, ssa);
@@ -75,6 +77,7 @@ pub(in crate::codegen) fn emit(
         prepared.instrs.push(release_inline_arc(result, ssa));
         converted.operand
     } else {
+        library_callbacks::checkpoint(symbol, &prepared.instrs, ssa);
         result
     };
     Some(EmittedValue {

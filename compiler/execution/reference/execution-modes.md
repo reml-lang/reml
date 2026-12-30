@@ -525,7 +525,13 @@ lazyを選んでも、code実行前の検査を省略してはならない。
 
 実行時に通らないbranchにあることは、async、native embedding、unsafe、externなどの未対応要素を許可する理由にならない。
 
-Frontendが `async` ブロックを `Future<T>` 型のラムダに変換した場合や、`await`、`spawn`、`join` を組込み効果呼出しに変換した場合も、MIRの事前検査はそれらを未対応の非同期構文として `execution.mir.variant_unsupported` で拒否する。 公開経路の照合
+Frontendは `async` ブロックを `Future<T>` 型のラムダに、`await`、`spawn`、`join` を組込み効果呼出しに変換する。`mir` engineはこの形の非同期構文を実行し、変換前の `async`、`await` のMIRノードは `execution.mir.variant_unsupported` で拒否する。
+
+`main` が `Future<T>` を返す場合、Frontendは元の関数を `__reml_async_main` に改名し、それを呼んで `await` する `main` を公開MIRに加える。どのengineも、この `main` を通常の入口として実行する。
+
+`main` が `string` を返す場合、`mir` engineもAOTと同じく、その文字列と改行を標準出力に加える。回収していないタスクの扱いは[並行処理のリファレンス](../../../libraries/std/concurrency/reference.md)に従う。
+
+`reml test` では試験のハーネスが入口の `main` になる。試験や関数から参照されるソースの `main` は、AOT向けの公開MIRに `__reml_source_main`（`Future` を返す場合は `__reml_async_main`）として残し、参照をその名前に書き換える。
 
 #### 評価と資源制限
 
@@ -573,7 +579,7 @@ inspectionやtraceの有無によって、programのoutcomeを変えてはなら
 
 初期MIR engineではasync/awaitとalgebraic effectをExperimental unsupportedとした。その後、Phase 3の確定結果で `effect.continuation.v1@1` をsupportedへ昇格し、perform/resume/return・非resume時のhandle境界へのabort等を検証した。
 
-公開CLIでは `reml run --engine mir --experimental-effects` で一回限りの効果継続を実行できる。生成器の `yield` による中断と再開は通常の `reml run --engine mir` で実行できる。async/awaitは現在も未対応として拒否する。
+公開CLIでは `reml run --engine mir --experimental-effects` で一回限りの効果継続を実行できる。生成器の `yield` による中断と再開は通常の `reml run --engine mir` で実行できる。async/awaitも通常の `reml run --engine mir` で実行できる。
 
 旧inventoryの `ExperimentalUnsupported` 表示と現在のfeature capabilityの対応はSRR台帳F156で照合する。
 

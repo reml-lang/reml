@@ -33,11 +33,13 @@ pub extern "C" fn reml_parse_parse_all_v1(
     input: reml_string_t,
     limits: *const c_void,
 ) -> reml_parse_result_t {
-    let config = configured_limits(limits);
-    if config.is_null() {
-        return invalid_runner_limits();
-    }
-    run_all_with_config(parser, &input, config)
+    crate::callback::propagating(|| {
+        let config = configured_limits(limits);
+        if config.is_null() {
+            return invalid_runner_limits();
+        }
+        run_all_with_config(parser, &input, config)
+    })
 }
 fn run_all_with_config(
     parser: *mut reml_parse_parser_t,
@@ -61,12 +63,14 @@ pub extern "C" fn reml_parse_parse_prefix_v1(
     input: reml_string_t,
     limits: *const c_void,
 ) -> *mut c_void {
-    let input_text = string_from_ptr(&input);
-    let config = configured_limits(limits);
-    if config.is_null() {
-        return make_partial_result_record(invalid_runner_limits(), &input_text, None);
-    }
-    run_prefix_with_config(parser, &input, config)
+    crate::callback::propagating(|| {
+        let input_text = string_from_ptr(&input);
+        let config = configured_limits(limits);
+        if config.is_null() {
+            return make_partial_result_record(invalid_runner_limits(), &input_text, None);
+        }
+        run_prefix_with_config(parser, &input, config)
+    })
 }
 fn run_prefix_with_config(
     parser: *mut reml_parse_parser_t,

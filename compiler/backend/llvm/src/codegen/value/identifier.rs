@@ -6,9 +6,9 @@ use super::super::{
     ensure_i64_value, ensure_string_value, extract_local_name_from_summary,
     format_operand_from_summary, function_parameter_type_tokens, function_wrapper_symbol,
     is_char_type_token, is_embedded_dsl_function_type,
-    is_runtime_closure_provider, map_type_token_to_llvm, module_binding_cached_function_name,
-    normalize_llvm_type_name, owned_args_closure_constructor, register_closure_new_decl,
-    register_refcount_decls, release_inline_arc, sanitize_llvm_ident, standard_enum_ctor_tag,
+    is_runtime_closure_provider, map_type_token_to_llvm,
+    owned_args_closure_constructor, register_closure_new_decl,
+    register_refcount_decls, release_inline_arc, sanitize_llvm_ident, standard_enum_ctor_tag, typed_closure,
     wrap_rec_cell_parser_with_rule, EmittedValue, LayoutBundleUse, LlvmBuilder, LlvmInstr,
     StdApiId, INTRINSIC_CLOSURE_NEW, INTRINSIC_DEC_REF, INTRINSIC_PARSE_REC_CELL_PARSER,
 };
@@ -265,29 +265,11 @@ fn bound_value(name: &str, summary: &str, ty: &str, ssa: &mut LlvmBuilder) -> Op
             instrs: vec![],
         });
     }
-    if let Some(binding) = ssa.resolve_module_binding(name) {
-        let binding_function = module_binding_cached_function_name(name);
-        let binding_ty = binding.ty.clone();
-        let ret_ty = map_type_token_to_llvm(&binding_ty, ssa)
-            .unwrap_or_else(|| normalize_llvm_type_name(&binding_ty, ssa));
-        let result = ssa.new_tmp("module_binding");
-        let mut instrs = vec![LlvmInstr::Comment(format!(
-            "module binding {name} -> {binding_function}",
-        ))];
-        instrs.push(LlvmInstr::Call {
-            result: Some(result.clone()),
-            ret_ty: ret_ty.clone(),
-            callee: format!("@{}", sanitize_llvm_ident(&binding_function)),
-            args: Vec::new(),
-        });
+    if let Some(value) = super::super::module_binding::read(name, ssa) {
         if ssa.record_panic_checkpoint {
-            ssa.panic_checkpoint = Some(instrs.len());
+            ssa.panic_checkpoint = Some(value.instrs.len());
         }
-        return Some(EmittedValue {
-            ty: ret_ty,
-            operand: result,
-            instrs,
-        });
+        return Some(value);
     }
     None
 }
@@ -361,7 +343,18 @@ fn function_value(
                 .iter()
                 .any(|ty| ssa.ctor_registry.owns_language_parameter(ty))
         });
-    let constructor = if accepts_owned_args {
+    let (params, result) = match &instance {
+        Some(instance) => (Some(instance.params.clone()), Some(instance.result.clone())),
+        None => (
+            ssa.function_signature(name).cloned(),
+            ssa.function_return_type(name).cloned(),
+        ),
+    };
+    let typed = typed_closure::function_entry(name, ty, params.as_deref(), result.as_deref(), ssa)
+        .map(|(signature, entry)| typed_closure::constructor(&signature, entry, ssa));
+    let constructor = if let Some((constructor, _)) = &typed {
+        constructor
+    } else if accepts_owned_args {
         owned_args_closure_constructor(ssa)
     } else {
         register_closure_new_decl(ssa);
@@ -395,6 +388,7 @@ fn function_value(
         args.push(("i1".into(), "false".into()));
         args.push((ssa.pointer_type(), "null".into()));
     }
+    args.extend(typed.into_iter().flat_map(|(_, args)| args));
     instrs.push(LlvmInstr::Call {
         result: Some(result.clone()),
         ret_ty: ssa.pointer_type(),

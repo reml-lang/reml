@@ -2,7 +2,7 @@
 use crate::bytes_array_abi::runtime_box_bytes_array;
 use crate::{
     config_i64_from_value, dec_ref, inc_ref, net_bytes_from_value, net_field_ptr, ok_result,
-    reml_adt_new, reml_adt_payload, reml_box_bool, reml_box_i64, reml_box_string, reml_call,
+    reml_adt_new, reml_adt_payload, reml_box_bool, reml_box_i64, reml_box_string,
     reml_field_access, reml_get_type_tag, reml_is_ctor_tag, reml_record_from,
     reml_result_err_payload, reml_source_metadata_register_record, reml_tuple_from,
     reml_unbox_bool, reml_unbox_char, reml_unbox_float, reml_unbox_i64, reml_unbox_string,
@@ -500,42 +500,46 @@ pub extern "C" fn std_tools_test_table_test(
     cases: *mut c_void,
     render: *mut c_void,
 ) -> *mut c_void {
-    if render.is_null() {
-        return crate::tools_test_error_abi::std_tools_test_error_result(
-            crate::test::TestError::new(
-                crate::test::TestErrorKind::HarnessFailure,
-                "table_test renderer is null",
-            ),
-        );
-    }
-    let cases = match unsafe { std_tools_test_table_cases_from_input(cases) } {
-        Ok(cases) => cases,
-        Err(error) => return crate::tools_test_error_abi::std_tools_test_error_result(error),
-    };
-
-    let selected = generated_case_selection(reml_contracts::testing::GeneratedCaseKind::Table);
-    for (index, case) in cases.iter().enumerate() {
-        if !selected(index) {
-            continue;
-        }
-        let actual = match unsafe { render_table_case(case, render, index) } {
-            Ok(actual) => actual,
-            Err(error) => return crate::tools_test_error_abi::std_tools_test_error_result(error),
-        };
-        if actual != case.expected {
+    crate::callback::propagating(|| {
+        if render.is_null() {
             return crate::tools_test_error_abi::std_tools_test_error_result(
                 crate::test::TestError::new(
-                    crate::test::TestErrorKind::AssertionFailed,
-                    "table_test mismatch",
-                )
-                .with_context("case_index", index.to_string())
-                .with_context("expected", case.expected.clone())
-                .with_context("actual", actual),
+                    crate::test::TestErrorKind::HarnessFailure,
+                    "table_test renderer is null",
+                ),
             );
         }
-    }
+        let cases = match unsafe { std_tools_test_table_cases_from_input(cases) } {
+            Ok(cases) => cases,
+            Err(error) => return crate::tools_test_error_abi::std_tools_test_error_result(error),
+        };
 
-    ok_result(unsafe { runtime_config_unit_payload() })
+        let selected = generated_case_selection(reml_contracts::testing::GeneratedCaseKind::Table);
+        for (index, case) in cases.iter().enumerate() {
+            if !selected(index) {
+                continue;
+            }
+            let actual = match unsafe { render_table_case(case, render, index) } {
+                Ok(actual) => actual,
+                Err(error) => {
+                    return crate::tools_test_error_abi::std_tools_test_error_result(error)
+                }
+            };
+            if actual != case.expected {
+                return crate::tools_test_error_abi::std_tools_test_error_result(
+                    crate::test::TestError::new(
+                        crate::test::TestErrorKind::AssertionFailed,
+                        "table_test mismatch",
+                    )
+                    .with_context("case_index", index.to_string())
+                    .with_context("expected", case.expected.clone())
+                    .with_context("actual", actual),
+                );
+            }
+        }
+
+        ok_result(unsafe { runtime_config_unit_payload() })
+    })
 }
 
 #[export_name = "Test_u002Efuzz_bytes"]
@@ -543,28 +547,30 @@ pub extern "C" fn std_tools_test_fuzz_bytes(
     config: *mut c_void,
     callback: *mut c_void,
 ) -> *mut c_void {
-    if callback.is_null() {
-        return crate::tools_test_error_abi::std_tools_test_error_result(
-            crate::test::TestError::new(
-                crate::test::TestErrorKind::HarnessFailure,
-                "fuzz_bytes callback is null",
-            ),
-        );
-    }
-    let config = match unsafe { std_tools_test_fuzz_config_from_input(config) } {
-        Ok(config) => config,
-        Err(error) => return crate::tools_test_error_abi::std_tools_test_error_result(error),
-    };
+    crate::callback::propagating(|| {
+        if callback.is_null() {
+            return crate::tools_test_error_abi::std_tools_test_error_result(
+                crate::test::TestError::new(
+                    crate::test::TestErrorKind::HarnessFailure,
+                    "fuzz_bytes callback is null",
+                ),
+            );
+        }
+        let config = match unsafe { std_tools_test_fuzz_config_from_input(config) } {
+            Ok(config) => config,
+            Err(error) => return crate::tools_test_error_abi::std_tools_test_error_result(error),
+        };
 
-    let selected = generated_case_selection(reml_contracts::testing::GeneratedCaseKind::Fuzz);
-    let result = crate::test::fuzz_bytes_with_selection(&config, selected, |bytes| unsafe {
-        invoke_fuzz_callback(callback, bytes)
-    });
+        let selected = generated_case_selection(reml_contracts::testing::GeneratedCaseKind::Fuzz);
+        let result = crate::test::fuzz_bytes_with_selection(&config, selected, |bytes| unsafe {
+            invoke_fuzz_callback(callback, bytes)
+        });
 
-    match result {
-        Ok(()) => ok_result(unsafe { runtime_config_unit_payload() }),
-        Err(error) => crate::tools_test_error_abi::std_tools_test_error_result(error),
-    }
+        match result {
+            Ok(()) => ok_result(unsafe { runtime_config_unit_payload() }),
+            Err(error) => crate::tools_test_error_abi::std_tools_test_error_result(error),
+        }
+    })
 }
 
 fn generated_case_selection(
@@ -629,7 +635,7 @@ unsafe fn render_table_case(
 ) -> Result<String, crate::test::TestError> {
     unsafe { inc_ref(case.input) };
     let mut args = [case.input];
-    let rendered_ptr = unsafe { reml_call(render, 1, args.as_mut_ptr()) };
+    let rendered_ptr = unsafe { crate::callback::call(render, &mut args) };
     let Some(actual) = crate::capability_abi_decode::capability_abi_string_from_ptr(rendered_ptr)
     else {
         unsafe { release_table_render_values(rendered_ptr, args[0]) };
@@ -685,7 +691,7 @@ unsafe fn invoke_fuzz_callback(
     bytes: &[u8],
 ) -> Result<(), crate::test::TestError> {
     let mut args = [unsafe { runtime_box_bytes_array(bytes) }];
-    let value = unsafe { reml_call(callback, 1, args.as_mut_ptr()) };
+    let value = unsafe { crate::callback::call(callback, &mut args) };
     unsafe { dec_ref(args[0]) };
 
     unsafe { decode_owned_fuzz_result(value) }

@@ -1,8 +1,8 @@
 //! Stack-local bind state, synchronous builders, and result projection for do notation.
 use super::callback_carriers::{DoBuildPtr, OwnedClosurePtr};
 use super::{
-    dec_ref, parser_from_ptr, parser_into_ptr, reml_call, reml_closure_new,
-    reml_parse_parser_release, reml_parse_parser_t, ParseValue,
+    dec_ref, parser_from_ptr, parser_into_ptr, reml_closure_new, reml_parse_parser_release,
+    reml_parse_parser_t, ParseValue,
 };
 use crate::parse::combinator::{Input, ParseError, ParseState, Parser, Reply};
 use std::ffi::c_void;
@@ -117,7 +117,7 @@ fn invoke_builder(build: &DoBuildPtr, bind_state: &mut NativeBindEnvironment) ->
     let bind =
         unsafe { reml_closure_new(bind_state.payload_ptr(), reml_parse_do_bind as *mut c_void) };
     let mut argv = [bind];
-    let built_ptr = unsafe { reml_call(build.as_ptr(), 1, argv.as_mut_ptr()) };
+    let built_ptr = unsafe { crate::callback::call(build.as_ptr(), &mut argv) };
     unsafe { dec_ref(bind) };
     built_ptr
 }

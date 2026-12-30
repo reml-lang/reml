@@ -1356,6 +1356,17 @@ void* reml_call(void* callee, int64_t argc, void** argv) {
     return reml_call_with_layouts_v1(callee, argc, argv, NULL);
 }
 
+bool reml_call_checked_v1(void* callee, int64_t argc, void** argv, void** result) {
+    uint64_t before = reml_panic_generation();
+    *result = reml_call_propagating(callee, argc, argv);
+    if (reml_panic_generation() == before) {
+        return true;
+    }
+    dec_ref(*result);
+    *result = NULL;
+    return false;
+}
+
 /** Selects the effect diagnostic destination from the environment. */
 static reml_os_file_t reml_effect_log_file(int* should_close) {
     if (should_close == NULL) {

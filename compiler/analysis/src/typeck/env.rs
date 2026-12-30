@@ -150,7 +150,7 @@ pub struct TypecheckConfig {
     /// コンパイル時評価の保存先と対象環境。
     #[serde(skip)]
     pub comptime_cache: Option<ComptimeCacheOptions>,
-    /// モジュール単位の増分キャッシュ保存先（指定時のみ利用）。
+    /// モジュールの検査結果の保存先。`None` なら保存も読み込みもしない。
     #[serde(skip)]
     pub incremental_cache_dir: Option<PathBuf>,
     /// 設定しない場合、評価が必要な式だけが診断を返す。
@@ -1881,6 +1881,13 @@ impl TypeEnv {
                 .as_deref()
                 .and_then(|parent| parent.lookup(name))
         }
+    }
+
+    /// Returns whether the name currently refers to a binding outside every function.
+    pub(crate) fn resolves_to_module_scope(&self, name: &str) -> bool {
+        std::iter::successors(Some(self), |scope| scope.parent.as_deref())
+            .find(|scope| scope.bindings.contains_key(name))
+            .is_some_and(|scope| scope.parent.is_none())
     }
 
     /// Looks up a parameter or a variable of the enclosing function.

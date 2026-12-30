@@ -2949,7 +2949,8 @@ REML_WEAK void* reml_std_io_stream_flush_v1(void* writer, void* callback) {
         return reml_io_error_result("io.invalid_input", "stream.flush expects a Writer witness");
     }
     void* args[] = {writer};
-    void* result = reml_call(callback, 1, args);
+    void* result;
+    if (!reml_call_checked_v1(callback, 1, args, &result)) return NULL;
     if (result == NULL || reml_get_type_tag(result) != REML_TAG_ADT ||
         (!reml_is_ctor_Ok(result) && !reml_is_ctor_Err(result))) {
         if (result != NULL) dec_ref(result);
@@ -3088,8 +3089,10 @@ REML_WEAK void* reml_std_io_stream_read_exact_v1(
     }
     void* size_value = reml_box_i64(size);
     void* args[] = {reader, size_value};
-    void* result = reml_call(callback, 2, args);
+    void* result;
+    bool completed = reml_call_checked_v1(callback, 2, args, &result);
     dec_ref(size_value);
+    if (!completed) return NULL;
     if (result != NULL && reml_get_type_tag(result) == REML_TAG_ADT && reml_is_ctor_Err(result)) {
         return result;
     }
@@ -3127,11 +3130,13 @@ REML_WEAK void* reml_std_io_stream_write_v1(void* writer, void* bytes, void* cal
         reml_effect_defer_push(&release_storage, dec_ref, bytes);
     }
     void* args[] = {writer, bytes};
-    void* result = reml_call(callback, 2, args);
+    void* result;
+    bool completed = reml_call_checked_v1(callback, 2, args, &result);
     if (storage != NULL) {
         reml_effect_defer_pop(&release_storage);
         dec_ref(bytes);
     }
+    if (!completed) return NULL;
     if (result != NULL && reml_get_type_tag(result) == REML_TAG_ADT && reml_is_ctor_Err(result)) {
         return result;
     }
@@ -3154,6 +3159,7 @@ REML_WEAK void* reml_std_io_stream_write_all_v1(void* writer, void* bytes, void*
     reml_effect_defer_t release_storage;
     if (storage != NULL) reml_effect_defer_push(&release_storage, mem_free, storage);
     int64_t offset = 0;
+    bool completed = true;
     while (offset < input.length) {
         size_t remaining = (size_t)(input.length - offset);
         char* copy = (char*)mem_alloc(remaining + 1U);
@@ -3165,8 +3171,10 @@ REML_WEAK void* reml_std_io_stream_write_all_v1(void* writer, void* bytes, void*
         copy[remaining] = '\0';
         void* slice = reml_io_box_owned_bytes(copy, remaining);
         void* args[] = {writer, slice};
-        void* result = reml_call(callback, 2, args);
+        void* result;
+        completed = reml_call_checked_v1(callback, 2, args, &result);
         dec_ref(slice);
+        if (!completed) break;
         if (result != NULL && reml_get_type_tag(result) == REML_TAG_ADT && reml_is_ctor_Err(result)) {
             failure = result;
             break;
@@ -3188,6 +3196,7 @@ REML_WEAK void* reml_std_io_stream_write_all_v1(void* writer, void* bytes, void*
         reml_effect_defer_pop(&release_storage);
         mem_free(storage);
     }
+    if (!completed) return NULL;
     return failure == NULL ? reml_result_ok_payload(NULL) : failure;
 }
 
@@ -3546,8 +3555,10 @@ static void* reml_io_log_io(
     inc_ref(diagnostic);
     dec_ref(diagnostic_result);
     void* arguments[1] = {diagnostic};
-    void* sink_result = reml_call(sink, 1, arguments);
+    void* sink_result;
+    bool completed = reml_call_checked_v1(sink, 1, arguments, &sink_result);
     dec_ref(diagnostic);
+    if (!completed) return NULL;
 
     if (sink_result != NULL && reml_is_ctor_Ok(sink_result)) {
         return sink_result;

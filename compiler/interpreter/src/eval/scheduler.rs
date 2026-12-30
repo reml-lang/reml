@@ -584,6 +584,34 @@ impl Machine<'_> {
         }
     }
 
+    /// `main` が正常に終わった後、回収されていないタスクを進められるところまで実行して報告する。
+    pub(super) fn finish_spawned_tasks(&mut self) -> Result<(), MirDiagnostic> {
+        while self.schedule_step(None, |_| false)? {}
+        let (mut completed, mut pending) = (0_usize, 0_usize);
+        for (id, site) in &self.scheduler.sites {
+            if site.discard_result || self.joined_task_ids.contains(id) {
+                continue;
+            }
+            if self.task_is_pending(*id) {
+                pending += 1;
+            } else {
+                completed += 1;
+            }
+        }
+        let total = completed + pending;
+        if total == 0 {
+            return Ok(());
+        }
+        self.emitted_diagnostics.push(serde_json::json!({
+            "code": "effects.async.task_unjoined",
+            "severity": "warning",
+            "message": format!("unjoined async tasks detected: total={total} completed={completed} pending={pending}"),
+            "extensions": {"total": total, "completed": completed, "pending_count": pending},
+        }));
+        // 最後のタスクが実行の上限で止まったときも、上限の超過として終わる。
+        self.safe_point()
+    }
+
     fn dispatch_until_ready(&mut self, request: &SuspensionRequest) -> Evaluation {
         if matches!(request, SuspensionRequest::Schedule) {
             self.schedule_step(None, |_| false)?;

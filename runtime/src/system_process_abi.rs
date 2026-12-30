@@ -133,23 +133,25 @@ pub extern "C" fn reml_runtime_system_process_args(
     command: *mut c_void,
     values: *mut c_void,
 ) -> *mut c_void {
-    let Some([program, args, cwd, env, stdio]) = runtime_system_command_fields(command) else {
-        return std::ptr::null_mut();
-    };
-    let Some(values) = (unsafe { runtime_iter_values_from_input(values) }) else {
-        return std::ptr::null_mut();
-    };
-    let mut combined = unsafe { runtime_collect_ptr_list(args) };
-    for value in values {
-        if value.is_null() || unsafe { reml_get_type_tag(value) } != REML_TAG_STRING {
+    crate::callback::propagating(|| {
+        let Some([program, args, cwd, env, stdio]) = runtime_system_command_fields(command) else {
             return std::ptr::null_mut();
+        };
+        let Some(values) = (unsafe { runtime_iter_values_from_input(values) }) else {
+            return std::ptr::null_mut();
+        };
+        let mut combined = unsafe { runtime_collect_ptr_list(args) };
+        for value in values {
+            if value.is_null() || unsafe { reml_get_type_tag(value) } != REML_TAG_STRING {
+                return std::ptr::null_mut();
+            }
+            combined.push(value);
         }
-        combined.push(value);
-    }
-    let next_args = unsafe { reml_array_from(combined.len() as i64, combined.as_mut_ptr()) };
-    let next = unsafe { runtime_system_owned_command([program, next_args, cwd, env, stdio]) };
-    unsafe { dec_ref(next_args) };
-    next
+        let next_args = unsafe { reml_array_from(combined.len() as i64, combined.as_mut_ptr()) };
+        let next = unsafe { runtime_system_owned_command([program, next_args, cwd, env, stdio]) };
+        unsafe { dec_ref(next_args) };
+        next
+    })
 }
 
 #[cfg(not(target_family = "wasm"))]

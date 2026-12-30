@@ -17,31 +17,35 @@ pub extern "C" fn reml_parse_run_partial(
     input: *const reml_string_t,
     config: *const reml_parse_run_config_t,
 ) -> *mut c_void {
-    let Some(parser_value) = parser_from_ptr(parser) else {
-        return make_partial_result_record(
-            reml_parse_result_t {
-                value: std::ptr::null_mut(),
-                diagnostics: std::ptr::null_mut(),
-            },
-            "",
-            None,
-        );
-    };
-    let input = string_from_ptr(input);
-    let config = if config.is_null() {
-        default_run_config()
-    } else {
-        unsafe { &*(config as *const RunConfig) }
-    };
-    if let Some((result, offset)) = run_registered_plan_with_offset(parser, &input, config, true) {
-        let consumed_offset = (!result.value.is_null()).then_some(offset);
-        return make_partial_result_record(result, &input, consumed_offset);
-    }
-    if let Some(failure) = input_budget_failure(&input, config) {
-        return make_partial_result_record(failure, &input, None);
-    }
+    crate::callback::propagating(|| {
+        let Some(parser_value) = parser_from_ptr(parser) else {
+            return make_partial_result_record(
+                reml_parse_result_t {
+                    value: std::ptr::null_mut(),
+                    diagnostics: std::ptr::null_mut(),
+                },
+                "",
+                None,
+            );
+        };
+        let input = string_from_ptr(input);
+        let config = if config.is_null() {
+            default_run_config()
+        } else {
+            unsafe { &*(config as *const RunConfig) }
+        };
+        if let Some((result, offset)) =
+            run_registered_plan_with_offset(parser, &input, config, true)
+        {
+            let consumed_offset = (!result.value.is_null()).then_some(offset);
+            return make_partial_result_record(result, &input, consumed_offset);
+        }
+        if let Some(failure) = input_budget_failure(&input, config) {
+            return make_partial_result_record(failure, &input, None);
+        }
 
-    run_legacy_partial(&parser_value, &input, config)
+        run_legacy_partial(&parser_value, &input, config)
+    })
 }
 fn run_legacy_partial(parser_value: &FfiParser, input: &str, config: &RunConfig) -> *mut c_void {
     let mut partial_config = super::runtime_plan_execution::legacy_execution_config(config);

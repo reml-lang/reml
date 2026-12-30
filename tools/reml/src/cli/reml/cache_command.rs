@@ -12,7 +12,9 @@ pub(super) fn run(args: &[String]) {
         max_age_hours,
         max_bytes,
     } = arguments::parse(args);
-    let directory = cache_directory.unwrap_or_else(|| fail("--cache-dir is required".into()));
+    let directory = cache_directory
+        .or_else(reml_contracts::cache_root::default_cache_root)
+        .unwrap_or_else(|| fail("--cache-dir is required".into()));
     let cache = CompileCache::new(directory);
     match action {
         "inspect" => inspect::run(&cache),

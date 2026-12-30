@@ -15,6 +15,7 @@ use super::stream_arguments;
 use super::stream_settings::StreamSettings;
 use super::trait_arguments;
 use super::typecheck_arguments;
+use reml_contracts::cache_root;
 use reml_frontend::output::cli::CliCommandKind;
 use reml_frontend::output::cli::CliPhaseKind;
 use uuid::Uuid;
@@ -148,7 +149,9 @@ pub(super) fn parse_args_from_cli(
         });
     }
 
-    typecheck_config.incremental_cache_dir = typecheck_options.incremental_cache_directory;
+    typecheck_config.incremental_cache_dir = typecheck_options
+        .incremental_cache_directory
+        .or_else(|| cache_root::default_cache_root().map(cache_root::checked_modules));
 
     Ok(CliArgs {
         program_name,

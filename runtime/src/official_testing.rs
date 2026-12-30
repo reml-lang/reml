@@ -429,7 +429,7 @@ unsafe fn invoke_check(check: *mut c_void, input: *mut c_void) -> Result<(), *mu
         return Err(std::ptr::null_mut());
     }
     let mut args = [input];
-    let outcome = unsafe { crate::reml_call(check, 1, args.as_mut_ptr()) };
+    let outcome = unsafe { crate::callback::call(check, &mut args) };
     if outcome.is_null() || unsafe { crate::reml_is_ctor_tag(outcome, crate::RESULT_TAG_OK) } {
         if !outcome.is_null() {
             unsafe { crate::dec_ref(outcome) };
@@ -481,7 +481,7 @@ pub extern "C" fn benchmark_v1(
     context: *mut c_void,
     run: *mut c_void,
 ) -> *mut c_void {
-    track(
+    track(crate::callback::propagating(|| {
         catch_unwind(AssertUnwindSafe(|| unsafe {
             let name = named(name).ok_or_else(|| {
                 Failure::new(FailureCode::InvalidInput, "benchmark name is invalid")
@@ -511,7 +511,7 @@ pub extern "C" fn benchmark_v1(
             }
             for _ in 0..warmups {
                 let mut args = [context];
-                let outcome = crate::reml_call(run, 1, args.as_mut_ptr());
+                let outcome = crate::callback::call(run, &mut args);
                 if !outcome.is_null() {
                     crate::dec_ref(outcome);
                 }
@@ -520,11 +520,14 @@ pub extern "C" fn benchmark_v1(
             for _ in 0..samples {
                 let started = Instant::now();
                 let mut args = [context];
-                let outcome = crate::reml_call(run, 1, args.as_mut_ptr());
+                let outcome = crate::callback::call(run, &mut args);
                 if !outcome.is_null() {
                     crate::dec_ref(outcome);
                 }
                 let elapsed = started.elapsed();
+                if crate::callback::panicked() {
+                    break;
+                }
                 if elapsed > sample_time_limit {
                     return Err(Failure::new(
                         FailureCode::InvalidLimit,
@@ -547,8 +550,8 @@ pub extern "C" fn benchmark_v1(
                 "benchmark callback panicked",
             ))
         })
-        .pipe(|result| unsafe { result_value(result) }),
-    )
+        .pipe(|result| unsafe { result_value(result) })
+    }))
 }
 
 trait Pipe: Sized {
@@ -799,7 +802,7 @@ unsafe fn property_report(
 
 #[export_name = "reml_official_testing_property_run_v1"]
 pub extern "C" fn property_run_v1(test: *mut c_void, options: *mut c_void) -> *mut c_void {
-    track(
+    track(crate::callback::propagating(|| {
         catch_unwind(AssertUnwindSafe(|| unsafe {
             let seed = record_usize(options, 0, 4).unwrap_or(0);
             let cases = record_usize(options, 1, 4).unwrap_or(0);
@@ -889,8 +892,8 @@ pub extern "C" fn property_run_v1(test: *mut c_void, options: *mut c_void) -> *m
                     "property run panicked",
                 )),
             )
-        }),
-    )
+        })
+    }))
 }
 
 #[export_name = "reml_official_testing_assert_snapshot_v1"]

@@ -543,14 +543,16 @@ pub extern "C" fn reml_parse_stream_run(
     feeder: *const c_void,
     config: *const c_void,
 ) -> *mut c_void {
-    let (Some(handle), Some(feeder), Some(config)) = (
-        runtime_plan_from_ptr(parser),
-        unsafe { runtime_stream_feeder_from_ptr(feeder) },
-        unsafe { runtime_stream_config_v1(config) },
-    ) else {
-        return runtime_stream_error("parse.stream.argument_invalid");
-    };
-    start_stream_v1(handle, feeder, config)
+    crate::callback::propagating(|| {
+        let (Some(handle), Some(feeder), Some(config)) = (
+            runtime_plan_from_ptr(parser),
+            unsafe { runtime_stream_feeder_from_ptr(feeder) },
+            unsafe { runtime_stream_config_v1(config) },
+        ) else {
+            return runtime_stream_error("parse.stream.argument_invalid");
+        };
+        start_stream_v1(handle, feeder, config)
+    })
 }
 
 fn start_stream_v1(
@@ -589,6 +591,9 @@ fn start_stream_v1(
         else {
             return runtime_stream_error("parse.stream.state_invalid");
         };
+        if crate::callback::panicked() {
+            return std::ptr::null_mut();
+        }
         return runtime_stream_outcome(
             outcome,
             None,
@@ -765,32 +770,37 @@ fn runtime_parse_stream_resume_chunk(id: u64, more: &[u8], byte_input: bool) -> 
 
 #[export_name = "reml_std_parse_stream_finish"]
 pub extern "C" fn reml_parse_stream_finish(continuation: *const c_void) -> *mut c_void {
-    let id = match checked_stream_id(continuation, 1) {
-        Ok(id) => id,
-        Err(reason) => {
-            return runtime_stream_error_with_reason("parse.stream.argument_invalid", reason)
+    crate::callback::propagating(|| {
+        let id = match checked_stream_id(continuation, 1) {
+            Ok(id) => id,
+            Err(reason) => {
+                return runtime_stream_error_with_reason("parse.stream.argument_invalid", reason)
+            }
+        };
+        let Some(mut state) = parse_streams()
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner())
+            .remove(&id)
+        else {
+            return runtime_stream_error("parse.stream.stale_continuation");
+        };
+        let source = String::from_utf8_lossy(state.session.retained_input()).into_owned();
+        let Ok(outcome) = state
+            .session
+            .finish(&mut RuntimePlanCallbackHost::from_handle(&mut state.handle))
+        else {
+            return runtime_stream_error("parse.stream.state_invalid");
+        };
+        if crate::callback::panicked() {
+            return std::ptr::null_mut();
         }
-    };
-    let Some(mut state) = parse_streams()
-        .lock()
-        .unwrap_or_else(|poison| poison.into_inner())
-        .remove(&id)
-    else {
-        return runtime_stream_error("parse.stream.stale_continuation");
-    };
-    let source = String::from_utf8_lossy(state.session.retained_input()).into_owned();
-    let Ok(outcome) = state
-        .session
-        .finish(&mut RuntimePlanCallbackHost::from_handle(&mut state.handle))
-    else {
-        return runtime_stream_error("parse.stream.state_invalid");
-    };
-    runtime_stream_outcome(
-        outcome,
-        None,
-        &state.handle,
-        (!state.byte_input).then_some(&source),
-    )
+        runtime_stream_outcome(
+            outcome,
+            None,
+            &state.handle,
+            (!state.byte_input).then_some(&source),
+        )
+    })
 }
 
 #[export_name = "reml_std_parse_stream_cancel"]
@@ -1026,7 +1036,9 @@ fn terminate_owned_continuation(
 
 #[export_name = "reml_std_parse_stream_finish_owned_v3"]
 pub extern "C" fn reml_parse_stream_finish_owned(continuation: *mut c_void) -> *mut c_void {
-    terminate_owned_continuation(continuation, reml_parse_stream_finish)
+    crate::callback::propagating(|| {
+        terminate_owned_continuation(continuation, reml_parse_stream_finish)
+    })
 }
 
 #[export_name = "reml_std_parse_stream_cancel_owned_v3"]
@@ -1036,7 +1048,9 @@ pub extern "C" fn reml_parse_stream_cancel_owned(continuation: *mut c_void) -> *
 
 #[export_name = "reml_std_parse_stream_finish_v2_owned_v3"]
 pub extern "C" fn reml_parse_stream_finish_v2_owned(continuation: *mut c_void) -> *mut c_void {
-    terminate_owned_continuation(continuation, reml_parse_stream_finish_v2)
+    crate::callback::propagating(|| {
+        terminate_owned_continuation(continuation, reml_parse_stream_finish_v2)
+    })
 }
 
 #[export_name = "reml_std_parse_stream_cancel_v2_owned_v3"]
@@ -1265,26 +1279,28 @@ pub extern "C" fn reml_parse_stream_run_v2_session(
     feeder: *const c_void,
     config: *const c_void,
 ) -> *mut c_void {
-    let (Some(feeder), Some(config)) =
-        (unsafe { runtime_stream_feeder_from_ptr(feeder) }, unsafe {
-            runtime_stream_config_v2(config)
-        })
-    else {
-        return runtime_stream_v2_error("parse.stream.argument_invalid");
-    };
-    if parser.is_null() {
-        return runtime_stream_v2_error("parse.stream.argument_invalid");
-    }
-    let Some(handle) = runtime_plan_from_ptr(parser) else {
-        // A parser built from host combinators, such as `token`, has no streaming plan.
-        // Report it as a non-streamable plan at start, as the MIR engine does.
-        return runtime_stream_v2_outcome(
-            reml_parse_plan::stream::unsupported_stream_v2_plan(config.ascii_whitespace_only),
-            None,
-            &primitive_runtime_plan(PlanNode::Eof),
-        );
-    };
-    start_stream_v2(handle, feeder, config)
+    crate::callback::propagating(|| {
+        let (Some(feeder), Some(config)) =
+            (unsafe { runtime_stream_feeder_from_ptr(feeder) }, unsafe {
+                runtime_stream_config_v2(config)
+            })
+        else {
+            return runtime_stream_v2_error("parse.stream.argument_invalid");
+        };
+        if parser.is_null() {
+            return runtime_stream_v2_error("parse.stream.argument_invalid");
+        }
+        let Some(handle) = runtime_plan_from_ptr(parser) else {
+            // A parser built from host combinators, such as `token`, has no streaming plan.
+            // Report it as a non-streamable plan at start, as the MIR engine does.
+            return runtime_stream_v2_outcome(
+                reml_parse_plan::stream::unsupported_stream_v2_plan(config.ascii_whitespace_only),
+                None,
+                &primitive_runtime_plan(PlanNode::Eof),
+            );
+        };
+        start_stream_v2(handle, feeder, config)
+    })
 }
 
 fn start_stream_v2(
@@ -1317,6 +1333,9 @@ fn start_stream_v2(
     ) else {
         return runtime_stream_v2_error("parse.stream.state_invalid");
     };
+    if crate::callback::panicked() {
+        return std::ptr::null_mut();
+    }
     match outcome {
         PlanStreamV2Outcome::NeedMore { .. } if feeder.finished => {
             let Ok(finished) =
@@ -1324,6 +1343,9 @@ fn start_stream_v2(
             else {
                 return runtime_stream_v2_error("parse.stream.state_invalid");
             };
+            if crate::callback::panicked() {
+                return std::ptr::null_mut();
+            }
             runtime_stream_v2_outcome(finished, None, &handle)
         }
         PlanStreamV2Outcome::NeedMore { .. } | PlanStreamV2Outcome::Backpressure { .. } => {
@@ -1390,6 +1412,9 @@ fn runtime_parse_stream_v2_resume_chunk(id: u64, more: &[u8], byte_input: bool) 
     ) else {
         return runtime_stream_v2_error("parse.stream.state_invalid");
     };
+    if crate::callback::panicked() {
+        return std::ptr::null_mut();
+    }
     if matches!(
         outcome,
         PlanStreamV2Outcome::NeedMore { .. } | PlanStreamV2Outcome::Backpressure { .. }
@@ -1410,16 +1435,18 @@ pub extern "C" fn reml_parse_stream_resume_v2(
     continuation: *const c_void,
     more: reml_string_t,
 ) -> *mut c_void {
-    let id = match checked_stream_id(continuation, 2) {
-        Ok(id) => id,
-        Err(reason) => {
-            return runtime_stream_v2_error_with_reason("parse.stream.argument_invalid", reason)
-        }
-    };
-    let Ok(more) = string_from_ptr_checked(&more) else {
-        return runtime_stream_v2_error("parse.stream.argument_invalid");
-    };
-    runtime_parse_stream_v2_resume_chunk(id, more.as_bytes(), false)
+    crate::callback::propagating(|| {
+        let id = match checked_stream_id(continuation, 2) {
+            Ok(id) => id,
+            Err(reason) => {
+                return runtime_stream_v2_error_with_reason("parse.stream.argument_invalid", reason)
+            }
+        };
+        let Ok(more) = string_from_ptr_checked(&more) else {
+            return runtime_stream_v2_error("parse.stream.argument_invalid");
+        };
+        runtime_parse_stream_v2_resume_chunk(id, more.as_bytes(), false)
+    })
 }
 
 #[export_name = "reml_std_parse_stream_resume_bytes_v2"]
@@ -1427,43 +1454,50 @@ pub extern "C" fn reml_parse_stream_resume_bytes_v2(
     continuation: *const c_void,
     more: *mut c_void,
 ) -> *mut c_void {
-    let id = match checked_stream_id(continuation, 2) {
-        Ok(id) => id,
-        Err(reason) => {
-            return runtime_stream_v2_error_with_reason("parse.stream.argument_invalid", reason)
+    crate::callback::propagating(|| {
+        let id = match checked_stream_id(continuation, 2) {
+            Ok(id) => id,
+            Err(reason) => {
+                return runtime_stream_v2_error_with_reason("parse.stream.argument_invalid", reason)
+            }
+        };
+        if more.is_null() {
+            return runtime_stream_v2_error("parse.stream.argument_invalid");
         }
-    };
-    if more.is_null() {
-        return runtime_stream_v2_error("parse.stream.argument_invalid");
-    }
-    let Ok(more) = (unsafe { crate::net_bytes_from_value(more) }) else {
-        return runtime_stream_v2_error("parse.binary.input_invalid");
-    };
-    runtime_parse_stream_v2_resume_chunk(id, &more, true)
+        let Ok(more) = (unsafe { crate::net_bytes_from_value(more) }) else {
+            return runtime_stream_v2_error("parse.binary.input_invalid");
+        };
+        runtime_parse_stream_v2_resume_chunk(id, &more, true)
+    })
 }
 
 #[export_name = "reml_std_parse_stream_finish_v2"]
 pub extern "C" fn reml_parse_stream_finish_v2(continuation: *const c_void) -> *mut c_void {
-    let id = match checked_stream_id(continuation, 2) {
-        Ok(id) => id,
-        Err(reason) => {
-            return runtime_stream_v2_error_with_reason("parse.stream.argument_invalid", reason)
+    crate::callback::propagating(|| {
+        let id = match checked_stream_id(continuation, 2) {
+            Ok(id) => id,
+            Err(reason) => {
+                return runtime_stream_v2_error_with_reason("parse.stream.argument_invalid", reason)
+            }
+        };
+        let Some(mut state) = parse_streams_v2()
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner())
+            .remove(&id)
+        else {
+            return runtime_stream_v2_error("parse.stream.stale_continuation");
+        };
+        let Ok(outcome) = state
+            .session
+            .finish(&mut RuntimePlanCallbackHost::from_handle(&mut state.handle))
+        else {
+            return runtime_stream_v2_error("parse.stream.state_invalid");
+        };
+        if crate::callback::panicked() {
+            return std::ptr::null_mut();
         }
-    };
-    let Some(mut state) = parse_streams_v2()
-        .lock()
-        .unwrap_or_else(|poison| poison.into_inner())
-        .remove(&id)
-    else {
-        return runtime_stream_v2_error("parse.stream.stale_continuation");
-    };
-    let Ok(outcome) = state
-        .session
-        .finish(&mut RuntimePlanCallbackHost::from_handle(&mut state.handle))
-    else {
-        return runtime_stream_v2_error("parse.stream.state_invalid");
-    };
-    runtime_stream_v2_outcome(outcome, None, &state.handle)
+        runtime_stream_v2_outcome(outcome, None, &state.handle)
+    })
 }
 
 #[export_name = "reml_std_parse_stream_cancel_v2"]

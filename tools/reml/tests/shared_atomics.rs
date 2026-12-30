@@ -65,6 +65,14 @@ fn updates_from_tasks_are_not_lost() {
     }
 }
 
+/// 読んだ値を変数に束ねても、変数のデバッグ情報が正しい型になる。
+#[test]
+fn captured_atomics_can_be_read_into_variables() {
+    for optimization in ["0", "2"] {
+        check("captured.reml", optimization, &[], "3 6 true\n");
+    }
+}
+
 /// 値と順序を箱に入れず、`Atomic<T>` の箱を直接読み書きする。
 #[test]
 fn operations_become_instructions() {

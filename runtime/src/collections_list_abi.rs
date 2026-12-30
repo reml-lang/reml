@@ -5,10 +5,10 @@ use super::collections_iter_owner::RetainedIterInput;
 use super::collections_value_abi::runtime_collection_value_equals;
 use super::native_value_codec::RemlArray;
 use super::{
-    dec_ref, inc_ref, ok_result, reml_array_from, reml_box_i64, reml_call,
+    callback, dec_ref, inc_ref, ok_result, reml_array_from, reml_box_i64,
     reml_collection_value_compare, reml_get_type_tag, reml_tuple_from, reml_tuple_get,
-    reml_unbox_bool, reml_unbox_i64, List_u002Eempty, List_u002Eiter, List_u002Epush_back,
-    List_u002Epush_front, REML_TAG_ARRAY, REML_TAG_LIST,
+    reml_unbox_i64, List_u002Eempty, List_u002Eiter, List_u002Epush_back, List_u002Epush_front,
+    REML_TAG_ARRAY, REML_TAG_LIST,
 };
 use std::ffi::c_void;
 
@@ -59,18 +59,19 @@ pub extern "C" fn reml_runtime_list_filter(
     list: *mut c_void,
     predicate: *mut c_void,
 ) -> *mut c_void {
-    let items = unsafe { runtime_collect_ptr_list(list) };
-    let mut kept = Vec::with_capacity(items.len());
-    for value in items {
-        let keep = unsafe { list_call_one(predicate, value) };
-        if !keep.is_null() && unsafe { reml_unbox_bool(keep) } {
-            kept.push(value);
+    callback::propagating(|| {
+        let items = unsafe { runtime_collect_ptr_list(list) };
+        let mut kept = Vec::with_capacity(items.len());
+        for value in items {
+            if runtime_iter_predicate(predicate, value) {
+                kept.push(value);
+            }
+            if callback::panicked() {
+                return std::ptr::null_mut();
+            }
         }
-        if !keep.is_null() {
-            unsafe { dec_ref(keep) };
-        }
-    }
-    unsafe { runtime_build_ptr_list_payload(&kept) }
+        unsafe { runtime_build_ptr_list_payload(&kept) }
+    })
 }
 
 #[export_name = "std_u002Ecollections_u002Elist_u002Efilter"]
@@ -91,18 +92,25 @@ pub extern "C" fn reml_std_collections_list_map_export(
     if closure.is_null() {
         return unsafe { List_u002Eempty() };
     }
-    let items = unsafe { runtime_collect_ptr_list(list) };
-    let mut results = Vec::with_capacity(items.len());
-    for value in items {
-        results.push(unsafe { list_call_one(closure, value) });
-    }
-    let mapped = unsafe { runtime_build_ptr_list_payload(&results) };
-    for result in results {
-        if !result.is_null() {
+    callback::propagating(|| {
+        let items = unsafe { runtime_collect_ptr_list(list) };
+        let mut results = Vec::with_capacity(items.len());
+        for value in items {
+            results.push(unsafe { list_call_one(closure, value) });
+            if callback::panicked() {
+                break;
+            }
+        }
+        let mapped = if callback::panicked() {
+            std::ptr::null_mut()
+        } else {
+            unsafe { runtime_build_ptr_list_payload(&results) }
+        };
+        for result in results {
             unsafe { dec_ref(result) };
         }
-    }
-    mapped
+        mapped
+    })
 }
 
 /// Canonical type-erased generic ABI for `List.pop_back`.
@@ -130,15 +138,17 @@ pub extern "C" fn reml_std_collections_list_find_index_export(
     if predicate.is_null() {
         return std::ptr::null_mut();
     }
-    for (index, value) in unsafe { runtime_collect_ptr_list(list) }
-        .into_iter()
-        .enumerate()
-    {
-        if runtime_iter_predicate(predicate, value) {
-            return unsafe { reml_box_i64(i64::try_from(index).unwrap_or(i64::MAX)) };
+    callback::propagating(|| {
+        let found = unsafe { runtime_collect_ptr_list(list) }
+            .into_iter()
+            .position(|value| runtime_iter_predicate(predicate, value) || callback::panicked());
+        match found {
+            Some(index) if !callback::panicked() => unsafe {
+                reml_box_i64(i64::try_from(index).unwrap_or(i64::MAX))
+            },
+            _ => std::ptr::null_mut(),
         }
-    }
-    std::ptr::null_mut()
+    })
 }
 
 /// Canonical type-erased generic ABI for `List.fold`.
@@ -177,11 +187,16 @@ pub extern "C" fn reml_std_collections_list_for_each_export(
     if closure.is_null() {
         return std::ptr::null_mut();
     }
-    for value in unsafe { runtime_collect_ptr_list(list) } {
-        let result = unsafe { list_call_one(closure, value) };
-        unsafe { dec_ref(result) };
-    }
-    std::ptr::null_mut()
+    callback::propagating(|| {
+        for value in unsafe { runtime_collect_ptr_list(list) } {
+            let result = unsafe { list_call_one(closure, value) };
+            unsafe { dec_ref(result) };
+            if callback::panicked() {
+                break;
+            }
+        }
+        std::ptr::null_mut()
+    })
 }
 
 /// Canonical type-erased generic ABI for `List.get`. Out-of-range indices return null for `None`.
@@ -232,14 +247,20 @@ pub extern "C" fn reml_std_collections_list_sort_by_export(
     if selector.is_null() {
         return unsafe { runtime_build_ptr_list_payload(&values) };
     }
-    let mut keyed = list_selector_keys(values, selector);
-    sort_list_keys(&mut keyed);
-    let sorted = keyed.iter().map(|(value, _)| *value).collect::<Vec<_>>();
-    let result = unsafe { runtime_build_ptr_list_payload(&sorted) };
-    for (_, key) in keyed {
-        unsafe { dec_ref(key) };
-    }
-    result
+    callback::propagating(|| {
+        let mut keyed = list_selector_keys(values, selector);
+        let result = if callback::panicked() {
+            std::ptr::null_mut()
+        } else {
+            sort_list_keys(&mut keyed);
+            let sorted = keyed.iter().map(|(value, _)| *value).collect::<Vec<_>>();
+            unsafe { runtime_build_ptr_list_payload(&sorted) }
+        };
+        for (_, key) in keyed {
+            unsafe { dec_ref(key) };
+        }
+        result
+    })
 }
 
 /// Canonical generic value ABI, separate from the historical i64 singleton ABI.
@@ -276,9 +297,11 @@ pub extern "C" fn reml_std_collections_list_any_export(
     if predicate.is_null() {
         return false;
     }
-    unsafe { runtime_collect_ptr_list(list) }
-        .into_iter()
-        .any(|value| runtime_iter_predicate(predicate, value))
+    callback::propagating(|| {
+        unsafe { runtime_collect_ptr_list(list) }
+            .into_iter()
+            .any(|value| runtime_iter_predicate(predicate, value) || callback::panicked())
+    })
 }
 
 /// Type-erased generic ABI for `List.contains`. Short-circuits using canonical collection equality.
@@ -399,6 +422,9 @@ fn list_selector_keys(
     for value in values {
         let key = unsafe { list_call_one(selector, value) };
         keyed.push((value, key));
+        if callback::panicked() {
+            break;
+        }
     }
     keyed
 }
@@ -411,7 +437,7 @@ fn sort_list_keys(keyed: &mut [(*mut c_void, *mut c_void)]) {
 
 unsafe fn list_call_one(closure: *mut c_void, value: *mut c_void) -> *mut c_void {
     let mut args = [value];
-    unsafe { reml_call(closure, args.len() as i64, args.as_mut_ptr()) }
+    unsafe { callback::call(closure, &mut args) }
 }
 
 fn list_index_position(index: i64, length: usize, allow_end: bool) -> Option<usize> {

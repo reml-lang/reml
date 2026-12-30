@@ -6,6 +6,8 @@ xtask = "run --manifest-path dev/xtask/Cargo.toml --"
 # macOS では Rust 側 object の LC_BUILD_VERSION がホスト SDK に引きずられないよう、
 # deployment target を固定する。fixed pipeline の clang(lld) warning 抑止も兼ねる。
 MACOSX_DEPLOYMENT_TARGET = "15.0"
+# 試験から起動した処理系が、利用者の `~/.reml/cache` に検査結果を保存しないようにする。
+REML_CACHE_DIR = { value = "target/reml-cache", relative = true }
 
 [target.'cfg(test)']
 # Rust 安定版には `panic_fmt` lint が存在しないため、代替として

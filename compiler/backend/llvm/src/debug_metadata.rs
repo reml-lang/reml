@@ -622,7 +622,8 @@ fn parse_llvm_result_type(rest: &str) -> Option<String> {
         return leading_llvm_type(value);
     }
     if let Some(value) = rest.strip_prefix("load ") {
-        return leading_llvm_type(value);
+        let value = value.strip_prefix("atomic ").unwrap_or(value);
+        return leading_llvm_type(value.strip_prefix("volatile ").unwrap_or(value));
     }
     for opcode in ["trunc ", "zext ", "sext "] {
         if let Some(value) = rest.strip_prefix(opcode) {
@@ -1251,6 +1252,16 @@ mod tests {
             assert_eq!(
                 parse_llvm_value_result(line),
                 Some(("{ptr, i64}".to_string(), "%text".to_string()))
+            );
+        }
+        for line in [
+            "  %count = load atomic i64, ptr %cell seq_cst, align 8",
+            "  %count = load atomic volatile i64, ptr %cell seq_cst, align 8",
+            "  %count = load volatile i64, ptr %cell, align 8",
+        ] {
+            assert_eq!(
+                parse_llvm_value_result(line),
+                Some(("i64".to_string(), "%count".to_string()))
             );
         }
         assert_eq!(

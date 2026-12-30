@@ -394,7 +394,7 @@ impl Machine<'_> {
     }
 
     /// `print` 系の出力。標準出力の失敗は記録して、終了コードで知らせる。
-    fn print_stdio(&mut self, stream: &str, bytes: &[u8], newline: bool) {
+    pub(in crate::eval) fn print_stdio(&mut self, stream: &str, bytes: &[u8], newline: bool) {
         let Err(error) = self.write_stdio(stream, bytes, newline) else {
             return;
         };

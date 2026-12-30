@@ -3,7 +3,7 @@
 use super::reml_array_from;
 use super::{
     collections_set_into_ptr, config_string_array_from_value, config_string_from_value, dec_ref,
-    inc_ref, p50_errors_record_fields, reml_adt_new, reml_adt_payload, reml_box_bool, reml_call,
+    inc_ref, p50_errors_record_fields, reml_adt_new, reml_adt_payload, reml_box_bool,
     reml_get_type_tag, reml_is_ctor_tag, reml_record_from, reml_result_err_payload,
     reml_result_ok_payload, reml_tuple_from, reml_unbox_i64, reml_unbox_string, runtime_box_string,
     runtime_boxed_string_equals_abi, runtime_build_ptr_list_payload, runtime_collect_ptr_list,
@@ -56,7 +56,7 @@ impl CliCallback {
 
     fn call(&self, value: *mut c_void) -> *mut c_void {
         let mut arguments = [value];
-        unsafe { reml_call(self.0 as *mut c_void, 1, arguments.as_mut_ptr()) }
+        unsafe { crate::callback::call(self.0 as *mut c_void, &mut arguments) }
     }
 }
 
@@ -418,19 +418,24 @@ pub extern "C" fn reml_runtime_system_cli_parse(
     command: *mut c_void,
     args: *mut c_void,
 ) -> *mut c_void {
-    let Some(command) = cli_command_handle_from_value(command) else {
-        return runtime_cli_error_result(
-            crate::cli::CliErrorKind::ValueParseFailed,
-            "invalid CliCommand handle",
-        );
-    };
-    let args = match read_cli_arguments(args) {
-        Ok(args) => args,
-        Err(message) => {
-            return runtime_cli_error_result(crate::cli::CliErrorKind::ValueParseFailed, message);
-        }
-    };
-    runtime_cli_parse_command(&command.command, &args)
+    crate::callback::propagating(|| {
+        let Some(command) = cli_command_handle_from_value(command) else {
+            return runtime_cli_error_result(
+                crate::cli::CliErrorKind::ValueParseFailed,
+                "invalid CliCommand handle",
+            );
+        };
+        let args = match read_cli_arguments(args) {
+            Ok(args) => args,
+            Err(message) => {
+                return runtime_cli_error_result(
+                    crate::cli::CliErrorKind::ValueParseFailed,
+                    message,
+                );
+            }
+        };
+        runtime_cli_parse_command(&command.command, &args)
+    })
 }
 
 fn read_cli_arguments(args: *mut c_void) -> Result<Vec<String>, String> {
@@ -464,18 +469,20 @@ pub extern "C" fn reml_runtime_system_cli_render_help(
 
 #[export_name = "reml_std_system_cli_dispatch"]
 pub extern "C" fn reml_runtime_system_cli_dispatch(command: *mut c_void, run: *mut c_void) -> i64 {
-    let Some(command) = cli_command_handle_from_value(command) else {
-        return 2;
-    };
-    if run.is_null() {
-        return 2;
-    }
-    let args = std::env::args_os()
-        .skip(1)
-        .map(|value| value.to_string_lossy().into_owned())
-        .collect::<Vec<_>>();
-    let parsed = runtime_cli_parse_command(&command.command, &args);
-    run_cli_parsed(parsed, run)
+    crate::callback::propagating(|| {
+        let Some(command) = cli_command_handle_from_value(command) else {
+            return 2;
+        };
+        if run.is_null() {
+            return 2;
+        }
+        let args = std::env::args_os()
+            .skip(1)
+            .map(|value| value.to_string_lossy().into_owned())
+            .collect::<Vec<_>>();
+        let parsed = runtime_cli_parse_command(&command.command, &args);
+        run_cli_parsed(parsed, run)
+    })
 }
 
 #[export_name = "reml_std_system_cli_arg_decoder_retain_v1"]
@@ -716,7 +723,7 @@ fn run_cli_parsed(parsed: *mut c_void, run: *mut c_void) -> i64 {
         Err(code) => return code,
     };
     let mut arguments = [payload];
-    let outcome = unsafe { reml_call(run, 1, arguments.as_mut_ptr()) };
+    let outcome = unsafe { crate::callback::call(run, &mut arguments) };
     if !payload.is_null() {
         unsafe { dec_ref(payload) };
     }

@@ -835,7 +835,13 @@ pub extern "C" fn assert_match_v1(value: *mut c_void, pattern: *mut c_void) -> *
             return Err(Failure(FailureCode::InvalidInput, "null pattern".into()));
         }
         let mut args = [value];
-        let matched = crate::reml_call(pattern, 1, args.as_mut_ptr());
+        let mut matched = std::ptr::null_mut();
+        if !reml_callback_call_isolated_v1(pattern, 1, args.as_mut_ptr(), &mut matched) {
+            return Err(Failure(
+                FailureCode::Callback,
+                "pattern callback panicked".into(),
+            ));
+        }
         if matched.is_null() || crate::reml_get_type_tag(matched) != crate::REML_TAG_BOOL {
             if !matched.is_null() {
                 crate::dec_ref(matched)

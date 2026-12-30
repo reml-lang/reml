@@ -1,8 +1,8 @@
 //! Borrowed native predicate calls, character scanning, minimum widths, and owned tokens.
 use super::{
     box_string_from_str, dec_ref, next_plan_identity, parser_into_ptr_with_plan,
-    primitive_runtime_plan, reml_box_char, reml_call, reml_parse_parser_t, reml_unbox_bool,
-    OwnedClosurePtr, ParseValue,
+    primitive_runtime_plan, reml_box_char, reml_parse_parser_t, reml_unbox_bool, OwnedClosurePtr,
+    ParseValue,
 };
 use crate::parse::combinator::{Input, ParseError, ParseState, Parser, Reply};
 use reml_parse_plan::{CallbackRef, PlanNode, ValueKind};
@@ -15,7 +15,7 @@ fn call_predicate(predicate: *mut c_void, ch: char) -> bool {
     }
     let arg = unsafe { reml_box_char(ch as u32) };
     let mut argv = [arg];
-    let result = unsafe { reml_call(predicate, 1, argv.as_mut_ptr()) };
+    let result = unsafe { crate::callback::call(predicate, &mut argv) };
     let ok = if result.is_null() {
         false
     } else {

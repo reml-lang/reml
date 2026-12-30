@@ -1,4 +1,5 @@
 //! Compares synchronous bind entry points, failure priority, returned parser ownership, state, and timing with the original.
+use super::super::reml_call;
 use super::super::{
     parse_error_ref_from_ptr, reml_box_i64, reml_parse_char, reml_parse_cut, reml_parse_ok,
     reml_parse_parser_retain, reml_parse_result_release, reml_parse_run, reml_std_parse_string_v1,

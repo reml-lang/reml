@@ -2,7 +2,7 @@
 use super::super::{
     emit_managed_value_retain, emit_value_expr, ensure_call_arg_pointer, ensure_i64_value,
     ensure_typed_call_arg_pointer, infer_expr_source_type, iter_fold_acc_tag_from_type,
-    iter_fold_init_to_i64, iter_fold_result_from_i64, prepare_binding_ownership,
+    iter_fold_init_to_i64, iter_fold_result_from_i64, library_callbacks, prepare_binding_ownership,
     register_direct_call_decl, register_iter_fold_decl, release_borrowed_call_temporary,
     release_inline_arc, sanitize_llvm_ident, value::call::finish_indirect_result, EmittedValue,
     LlvmBuilder, LlvmInstr, MirExpr, MirExprId, RecordBoundaryConversion,
@@ -104,7 +104,9 @@ fn collect(
         &mut prepared.instrs,
         ssa,
     );
-    if propagating {
+    if with_limit {
+        library_callbacks::checkpoint(symbol, &prepared.instrs, ssa);
+    } else if propagating {
         ssa.panic_checkpoint = Some(prepared.instrs.len());
     }
     let result = if let Some(plan) = result_type_hint.and_then(RecordBoundaryConversion::for_type) {

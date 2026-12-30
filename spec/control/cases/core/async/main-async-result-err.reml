@@ -1,0 +1,8 @@
+async fn checked(value: int) -> Result<int, string> = if value < 0 { Err("負の値") } else { Ok(value) }
+
+async fn main() -> Result<(), string> {
+  println("開始")
+  let value = try (await checked(-1))
+  println("届かない {value}")
+  Ok(())
+}

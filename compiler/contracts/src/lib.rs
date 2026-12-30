@@ -3,6 +3,7 @@
 //! Each contract version is maintained independently of the crate version.
 
 pub mod build;
+pub mod cache_root;
 pub mod canonical_language_profile;
 pub mod channel_metrics;
 pub mod cli;

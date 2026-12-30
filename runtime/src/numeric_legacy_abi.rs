@@ -27,28 +27,30 @@ pub extern "C" fn std_u002Emath_u002Ehistogram(
     values: *mut c_void,
     buckets: *mut c_void,
 ) -> *mut c_void {
-    match unsafe { runtime_histogram_payload_from_runtime_inputs(values, buckets) } {
-        Ok(payload) => ok_result(payload),
-        Err(diagnostic) => unsafe {
-            reml_result_err_payload(runtime_build_guard_diagnostic_payload(&diagnostic))
-        },
-    }
+    crate::callback::propagating(|| {
+        match unsafe { runtime_histogram_payload_from_runtime_inputs(values, buckets) } {
+            Ok(payload) => ok_result(payload),
+            Err(diagnostic) => unsafe {
+                reml_result_err_payload(runtime_build_guard_diagnostic_payload(&diagnostic))
+            },
+        }
+    })
 }
 
 #[allow(non_snake_case)]
 pub extern "C" fn std_u002Emath_u002Ecorrelation(x: *mut c_void, y: *mut c_void) -> *mut c_void {
-    match legacy_correlation_value(x, y) {
+    crate::callback::propagating(|| match legacy_correlation_value(x, y) {
         Ok(value) => ok_result(unsafe { reml_box_float(value) }),
         Err(error) => statistics_error_payload(error),
-    }
+    })
 }
 
 #[allow(non_snake_case)]
 pub extern "C" fn std_u002Emath_u002Elinear_regression(points: *mut c_void) -> *mut c_void {
-    match legacy_linear_model(points) {
+    crate::callback::propagating(|| match legacy_linear_model(points) {
         Ok(model) => ok_result(unsafe { runtime_build_linear_model_payload(&model) }),
         Err(error) => statistics_error_payload(error),
-    }
+    })
 }
 
 #[allow(non_snake_case)]
@@ -56,10 +58,12 @@ pub extern "C" fn std_u002Emath_u002Equantiles(
     values: *mut c_void,
     points: *mut c_void,
 ) -> *mut c_void {
-    match unsafe { runtime_quantiles_payload_from_runtime_inputs(values, points) } {
-        Ok(payload) => ok_result(payload),
-        Err(error) => statistics_error_payload(error),
-    }
+    crate::callback::propagating(|| {
+        match unsafe { runtime_quantiles_payload_from_runtime_inputs(values, points) } {
+            Ok(payload) => ok_result(payload),
+            Err(error) => statistics_error_payload(error),
+        }
+    })
 }
 
 #[allow(non_snake_case)]
@@ -152,7 +156,7 @@ fn statistics_moments_error(error: MomentsError) -> *mut c_void {
 
 #[allow(non_snake_case)]
 pub extern "C" fn std_u002Emath_u002Emean(values: *mut c_void) -> *mut c_void {
-    statistics_moments(values, "std.math.mean", Moments::mean)
+    crate::callback::propagating(|| statistics_moments(values, "std.math.mean", Moments::mean))
 }
 
 #[allow(non_snake_case)]
@@ -160,7 +164,7 @@ pub extern "C" fn std_u002Emath_u002Erolling_average(
     window: i64,
     values: *mut c_void,
 ) -> *mut c_void {
-    match runtime_float_iter_from_runtime_input(values) {
+    crate::callback::propagating(|| match runtime_float_iter_from_runtime_input(values) {
         Ok(iter) => {
             let iter = crate::numeric::rolling_average(window.max(0) as usize, iter);
             let mut output = Vec::new();
@@ -170,12 +174,14 @@ pub extern "C" fn std_u002Emath_u002Erolling_average(
             runtime_box_float_iter(output)
         }
         Err(_) => std::ptr::null_mut(),
-    }
+    })
 }
 
 #[allow(non_snake_case)]
 pub extern "C" fn std_u002Emath_u002Evariance(values: *mut c_void) -> *mut c_void {
-    statistics_moments(values, "std.math.variance", Moments::variance)
+    crate::callback::propagating(|| {
+        statistics_moments(values, "std.math.variance", Moments::variance)
+    })
 }
 
 #[allow(non_snake_case)]
@@ -183,10 +189,10 @@ pub extern "C" fn std_u002Emath_u002Epercentile(
     values: *mut c_void,
     percentile: f64,
 ) -> *mut c_void {
-    match runtime_float_iter_from_runtime_input(values) {
+    crate::callback::propagating(|| match runtime_float_iter_from_runtime_input(values) {
         Ok(iter) => runtime_option_float_payload(crate::numeric::percentile(iter, percentile)),
         Err(_) => std::ptr::null_mut(),
-    }
+    })
 }
 
 #[allow(non_snake_case)]

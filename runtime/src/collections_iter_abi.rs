@@ -1,15 +1,15 @@
 //! Iterator ABI adapters for transformations, short-circuiting, windows, and folds, with callback ownership.
 use super::collections_callback_abi::runtime_iter_predicate;
 use super::collections_error_abi::{runtime_collect_error, runtime_collect_list_error};
-use super::collections_key_abi::KeyLayoutOwner;
 use super::collections_iter_owner::{
     runtime_box_iter_values, runtime_box_iter_values_borrowed, runtime_box_iter_values_owned,
     runtime_iter_values_from_input,
 };
+use super::collections_key_abi::KeyLayoutOwner;
 use super::{
-    dec_ref, inc_ref, ok_result, reml_collection_key_order, reml_adt_payload, reml_call, reml_call_propagating,
-    reml_is_ctor_tag, reml_panic_generation, reml_tuple_from, runtime_build_ptr_list_payload,
-    RESULT_TAG_OK,
+    callback, dec_ref, inc_ref, ok_result, reml_adt_payload, reml_call_propagating,
+    reml_collection_key_order, reml_is_ctor_tag, reml_panic_generation, reml_tuple_from,
+    runtime_build_ptr_list_payload, RESULT_TAG_OK,
 };
 use std::ffi::c_void;
 use std::ops::ControlFlow;
@@ -40,7 +40,7 @@ pub extern "C" fn Iter_u002Emap(iter_ptr: *mut c_void, closure: *mut c_void) -> 
         .into_iter()
         .map(|value| {
             let mut args = [value];
-            unsafe { reml_call(closure, 1, args.as_mut_ptr()) }
+            unsafe { callback::call(closure, &mut args) }
         })
         .collect::<Vec<_>>();
     runtime_box_iter_values(mapped)
@@ -105,25 +105,53 @@ pub extern "C" fn reml_std_collections_iter_flat_map_export(
     runtime_box_iter_values_owned(flattened)
 }
 
+/// Borrows the input and retains the first item for which the predicate returns `wanted`.
+/// `None` means that every item was tried. An unrecognized input or missing predicate is an error.
+fn find_item(
+    iter_ptr: *mut c_void,
+    predicate: *mut c_void,
+    wanted: bool,
+) -> Result<Option<*mut c_void>, ()> {
+    if predicate.is_null() {
+        return Err(());
+    }
+    let mut found = None;
+    let visit = |value| {
+        let matched = runtime_iter_predicate(predicate, value) == wanted;
+        if callback::panicked() {
+            return ControlFlow::Break(std::ptr::null_mut());
+        }
+        if matched {
+            unsafe { inc_ref(value) };
+            found = Some(value);
+            return ControlFlow::Break(std::ptr::null_mut());
+        }
+        ControlFlow::Continue(())
+    };
+    #[cfg(feature = "iter_ffi_exports")]
+    let visited = unsafe { crate::prelude::iter::ffi::visit_iter(iter_ptr, true, Some(visit)) };
+    #[cfg(not(feature = "iter_ffi_exports"))]
+    let visited = unsafe { runtime_iter_values_from_input(iter_ptr) }
+        .map(|values| values.into_iter().try_for_each(visit));
+    visited.map(|_| found).ok_or(())
+}
+
+/// Whether an item for which the predicate returns `wanted` exists, or `None` for invalid input.
+fn has_item(iter_ptr: *mut c_void, predicate: *mut c_void, wanted: bool) -> Option<bool> {
+    let found = find_item(iter_ptr, predicate, wanted).ok()?;
+    if let Some(value) = found {
+        unsafe { dec_ref(value) };
+    }
+    Some(found.is_some())
+}
+
 /// Type-erased generic ABI for `Iter.all`. Borrows the input and short-circuits when the predicate determines the result.
 #[export_name = "reml_std_collections_iter_all"]
 pub extern "C" fn reml_std_collections_iter_all_export(
     iter_ptr: *mut c_void,
     predicate: *mut c_void,
 ) -> bool {
-    #[cfg(feature = "iter_ffi_exports")]
-    if let Some(result) = unsafe { crate::prelude::iter::ffi::try_all_owner(iter_ptr, predicate) } {
-        return result;
-    }
-    if predicate.is_null() {
-        return false;
-    }
-    let Some(values) = (unsafe { runtime_iter_values_from_input(iter_ptr) }) else {
-        return false;
-    };
-    values
-        .into_iter()
-        .all(|value| runtime_iter_predicate(predicate, value))
+    callback::propagating(|| has_item(iter_ptr, predicate, false) == Some(false))
 }
 
 /// Type-erased generic ABI for `Iter.any`. Borrows the input and short-circuits when the predicate determines the result.
@@ -132,19 +160,7 @@ pub extern "C" fn reml_std_collections_iter_any_export(
     iter_ptr: *mut c_void,
     predicate: *mut c_void,
 ) -> bool {
-    #[cfg(feature = "iter_ffi_exports")]
-    if let Some(result) = unsafe { crate::prelude::iter::ffi::try_any_owner(iter_ptr, predicate) } {
-        return result;
-    }
-    if predicate.is_null() {
-        return false;
-    }
-    let Some(values) = (unsafe { runtime_iter_values_from_input(iter_ptr) }) else {
-        return false;
-    };
-    values
-        .into_iter()
-        .any(|value| runtime_iter_predicate(predicate, value))
+    callback::propagating(|| has_item(iter_ptr, predicate, true) == Some(true))
 }
 
 /// Type-erased generic ABI for `Iter.find`. Returns a match owned independently of the input iterator.
@@ -153,24 +169,10 @@ pub extern "C" fn reml_std_collections_iter_find_export(
     iter_ptr: *mut c_void,
     predicate: *mut c_void,
 ) -> *mut c_void {
-    #[cfg(feature = "iter_ffi_exports")]
-    if let Some(result) = unsafe { crate::prelude::iter::ffi::try_find_owner(iter_ptr, predicate) }
-    {
-        return result.unwrap_or(std::ptr::null_mut());
-    }
-    if predicate.is_null() {
-        return std::ptr::null_mut();
-    }
-    let Some(values) = (unsafe { runtime_iter_values_from_input(iter_ptr) }) else {
-        return std::ptr::null_mut();
-    };
-    for value in values {
-        if runtime_iter_predicate(predicate, value) {
-            unsafe { inc_ref(value) };
-            return value;
-        }
-    }
-    std::ptr::null_mut()
+    callback::propagating(|| {
+        let found = find_item(iter_ptr, predicate, true).ok().flatten();
+        found.unwrap_or(std::ptr::null_mut())
+    })
 }
 
 /// Streams candidates, retaining only the best item and its owned key.
@@ -269,18 +271,20 @@ pub extern "C" fn reml_std_collections_iter_chunks_export(
     iter_ptr: *mut c_void,
     size: i64,
 ) -> *mut c_void {
-    let size = match window_size_or_error(size, "Iter.chunks size must be greater than zero") {
-        Ok(size) => size,
-        Err(error) => return error,
-    };
-    let Some(values) = (unsafe { runtime_iter_values_from_input(iter_ptr) }) else {
-        return unsafe { runtime_collect_list_error("collections.iter.chunks.invalid_input") };
-    };
-    let chunks = values
-        .chunks(size)
-        .map(|chunk| unsafe { runtime_build_ptr_list_payload(chunk) })
-        .collect::<Vec<_>>();
-    ok_result(runtime_box_iter_values_owned(chunks))
+    callback::propagating(|| {
+        let size = match window_size_or_error(size, "Iter.chunks size must be greater than zero") {
+            Ok(size) => size,
+            Err(error) => return error,
+        };
+        let Some(values) = (unsafe { runtime_iter_values_from_input(iter_ptr) }) else {
+            return unsafe { runtime_collect_list_error("collections.iter.chunks.invalid_input") };
+        };
+        let chunks = values
+            .chunks(size)
+            .map(|chunk| unsafe { runtime_build_ptr_list_payload(chunk) })
+            .collect::<Vec<_>>();
+        ok_result(runtime_box_iter_values_owned(chunks))
+    })
 }
 
 /// Type-erased generic ABI for `Iter.windows`. Returns an independent list owner for each overlapping window.
@@ -289,18 +293,20 @@ pub extern "C" fn reml_std_collections_iter_windows_export(
     iter_ptr: *mut c_void,
     size: i64,
 ) -> *mut c_void {
-    let size = match window_size_or_error(size, "Iter.windows size must be greater than zero") {
-        Ok(size) => size,
-        Err(error) => return error,
-    };
-    let Some(values) = (unsafe { runtime_iter_values_from_input(iter_ptr) }) else {
-        return unsafe { runtime_collect_list_error("collections.iter.windows.invalid_input") };
-    };
-    let windows = values
-        .windows(size)
-        .map(|window| unsafe { runtime_build_ptr_list_payload(window) })
-        .collect::<Vec<_>>();
-    ok_result(runtime_box_iter_values_owned(windows))
+    callback::propagating(|| {
+        let size = match window_size_or_error(size, "Iter.windows size must be greater than zero") {
+            Ok(size) => size,
+            Err(error) => return error,
+        };
+        let Some(values) = (unsafe { runtime_iter_values_from_input(iter_ptr) }) else {
+            return unsafe { runtime_collect_list_error("collections.iter.windows.invalid_input") };
+        };
+        let windows = values
+            .windows(size)
+            .map(|window| unsafe { runtime_build_ptr_list_payload(window) })
+            .collect::<Vec<_>>();
+        ok_result(runtime_box_iter_values_owned(windows))
+    })
 }
 
 #[no_mangle]
@@ -359,27 +365,29 @@ pub extern "C" fn reml_std_collections_iter_take_export(
 
 #[no_mangle]
 pub extern "C" fn Iter_u002Ezip(left: *mut c_void, right: *mut c_void) -> *mut c_void {
-    #[cfg(feature = "iter_ffi_exports")]
-    if let Some(iter) = unsafe { crate::prelude::iter::ffi::try_zip_owners(left, right) } {
-        return iter;
-    }
-    let Some(left_values) = (unsafe { runtime_iter_values_from_input(left) }) else {
-        return std::ptr::null_mut();
-    };
-    let Some(right_values) = (unsafe { runtime_iter_values_from_input(right) }) else {
-        return std::ptr::null_mut();
-    };
-    let mut values = Vec::new();
-    for (lhs, rhs) in left_values.into_iter().zip(right_values.into_iter()) {
-        let mut fields = [lhs, rhs];
-        values.push(unsafe { reml_tuple_from(fields.len() as i64, fields.as_mut_ptr()) });
-    }
-    let result = runtime_box_iter_values(values);
-    #[cfg(feature = "iter_ffi_exports")]
-    unsafe {
-        crate::prelude::iter::ffi::inherit_materialized_collector_audit(result, &[left, right])
-    };
-    result
+    callback::propagating(|| {
+        #[cfg(feature = "iter_ffi_exports")]
+        if let Some(iter) = unsafe { crate::prelude::iter::ffi::try_zip_owners(left, right) } {
+            return iter;
+        }
+        let Some(left_values) = (unsafe { runtime_iter_values_from_input(left) }) else {
+            return std::ptr::null_mut();
+        };
+        let Some(right_values) = (unsafe { runtime_iter_values_from_input(right) }) else {
+            return std::ptr::null_mut();
+        };
+        let mut values = Vec::new();
+        for (lhs, rhs) in left_values.into_iter().zip(right_values.into_iter()) {
+            let mut fields = [lhs, rhs];
+            values.push(unsafe { reml_tuple_from(fields.len() as i64, fields.as_mut_ptr()) });
+        }
+        let result = runtime_box_iter_values(values);
+        #[cfg(feature = "iter_ffi_exports")]
+        unsafe {
+            crate::prelude::iter::ffi::inherit_materialized_collector_audit(result, &[left, right])
+        };
+        result
+    })
 }
 
 #[export_name = "reml_std_collections_iter_zip"]
@@ -432,7 +440,7 @@ fn try_fold(
                 }
                 result
             } else {
-                reml_call(closure, 2, args.as_mut_ptr())
+                callback::call(closure, &mut args)
             }
         };
         if !unsafe { reml_is_ctor_tag(result, RESULT_TAG_OK) } {
@@ -481,7 +489,7 @@ unsafe fn append_flattened_values(
     value: *mut c_void,
 ) {
     let mut args = [value];
-    let inner_owner = unsafe { reml_call(closure, 1, args.as_mut_ptr()) };
+    let inner_owner = unsafe { callback::call(closure, &mut args) };
     if inner_owner.is_null() {
         return;
     }

@@ -470,6 +470,11 @@ typedef struct {
  * `env` points to the closure environment, a reference-counted heap object or NULL.
  * `code_ptr` is a function pointer. A layout-aware closure also accepts a fourth,
  * borrowed argument containing the layouts for that invocation.
+ *
+ * `typed_entry` is a second entry point that takes `env` and then the arguments as unboxed values,
+ * and returns an unboxed value. `typed_signature` identifies its parameter and result types.
+ * It is 0 when there is no such entry. Generated code reads both fields directly
+ * (`codegen/typed_closure.rs` in the LLVM backend), so keep the field order in step with it.
  */
 typedef struct {
     void* env;       ///< Environment pointer, which may be NULL.
@@ -477,6 +482,8 @@ typedef struct {
     bool needs_call_layouts;
     bool supports_owned_args;
     void* creator_layouts;
+    void* typed_entry;
+    uint64_t typed_signature;
 } reml_closure_t;
 
 /* ========== Continuation frames (Phase 2) ========== */
@@ -828,6 +835,9 @@ void* reml_array_slice(void* value, int64_t front, int64_t back);
  * @note Calls `dec_ref` on `env` on destruction.
  */
 void* reml_closure_new(void* env, void* code_ptr);
+/** Also stores an entry point for unboxed values. `typed_signature` must not be 0. */
+void* reml_closure_new_with_typed_entry_v1(
+    void* env, void* code_ptr, void* typed_entry, uint64_t typed_signature);
 /** Closure entry point type: `void* (*)(void* env, int64_t argc, void** argv, void* layouts)`. */
 void* reml_closure_new_with_layouts_v1(void* env, void* code_ptr);
 /** 生成時の表を保持し、呼び出し時に埋まった表を4番目の引数として借用する。 */
@@ -2654,6 +2664,9 @@ void* reml_record_pattern_field(void* target, const char* field, const char* leg
 void* reml_call(void* callee, int64_t argc, void** argv);
 /** Closure call for generated code whose caller checks for a panic. */
 void* reml_call_propagating(void* callee, int64_t argc, void** argv);
+/** Calls a function from an operation whose generated caller checks for a panic afterwards.
+ *  Returns false with a NULL result after a panic; release the operation's values and return. */
+bool reml_call_checked_v1(void* callee, int64_t argc, void** argv, void** result);
 /** 呼び出し専用のレイアウトを借用する。従来のクロージャには従来の引数だけを渡す。 */
 void* reml_call_with_layouts_v1(void* callee, int64_t argc, void** argv, void* layouts);
 void* reml_call_with_layouts_propagating_v1(

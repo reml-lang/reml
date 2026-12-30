@@ -8,7 +8,7 @@ use crate::data_value_abi::{runtime_json_from_value, runtime_json_value};
 use crate::schema_abi::runtime_schema_arc_clone;
 use crate::schema_inference_abi::{mapping_description, runtime_mapping_error};
 use crate::{
-    dec_ref, inc_ref, net_string_from_value, reml_adt_payload, reml_call, reml_foreign_owner_new,
+    dec_ref, inc_ref, net_string_from_value, reml_adt_payload, reml_foreign_owner_new,
     reml_foreign_owner_payload_for, reml_get_type_tag, reml_is_ctor_tag, reml_result_err_payload,
     reml_result_ok_payload, runtime_box_option_string, runtime_box_string,
     runtime_collect_ptr_list, runtime_owned_record, RemlRecord, REML_TAG_CLOSURE, REML_TAG_LIST,
@@ -161,7 +161,7 @@ fn failed(error: TransformFailure) -> *mut c_void {
 impl OwnedValue {
     fn call(&self, input: *mut c_void) -> Result<OwnedValue, String> {
         let mut args = [input];
-        let result = OwnedValue(unsafe { reml_call(self.0, 1, args.as_mut_ptr()) });
+        let result = OwnedValue(unsafe { crate::callback::call(self.0, &mut args) });
         if unsafe { reml_is_ctor_tag(result.0, RESULT_TAG_OK) } {
             return Ok(result);
         }
@@ -181,19 +181,21 @@ impl OwnedValue {
 
 #[export_name = "reml_std_encode_schema_apply_mapping_v1"]
 pub extern "C" fn apply_mapping_v1(mapping: *mut c_void, input: *mut c_void) -> *mut c_void {
-    let payload =
-        unsafe { reml_foreign_owner_payload_for(mapping, release_mapping as *mut c_void) };
-    let Some(owner) = (unsafe { payload.cast::<MappingOwner>().as_ref() }) else {
-        return failed(TransformFailure {
-            code: "data.schema.transform.invalid_mapping",
-            field: None,
-            reason: "検証済みの対応表が必要です".into(),
-        });
-    };
-    match apply(owner, input) {
-        Ok(value) => value.into_raw(),
-        Err(error) => failed(error),
-    }
+    crate::callback::propagating(|| {
+        let payload =
+            unsafe { reml_foreign_owner_payload_for(mapping, release_mapping as *mut c_void) };
+        let Some(owner) = (unsafe { payload.cast::<MappingOwner>().as_ref() }) else {
+            return failed(TransformFailure {
+                code: "data.schema.transform.invalid_mapping",
+                field: None,
+                reason: "検証済みの対応表が必要です".into(),
+            });
+        };
+        match apply(owner, input) {
+            Ok(value) => value.into_raw(),
+            Err(error) => failed(error),
+        }
+    })
 }
 
 fn apply(owner: &MappingOwner, input: *mut c_void) -> Result<OwnedValue, TransformFailure> {

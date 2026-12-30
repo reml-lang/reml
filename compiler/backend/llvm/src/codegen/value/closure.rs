@@ -1,6 +1,6 @@
 //! Builds closures and recursive bindings, borrowing the same SSA values for captures and recursion state.
 use super::super::{
-    emit_lambda_env_tuple, emit_value_expr, lambda_stub_symbol,
+    emit_lambda_env_tuple, emit_value_expr, lambda_stub_symbol, typed_closure,
     owned_args_closure_constructor, register_closure_new_decl, register_refcount_decls,
     wrap_rec_cell_parser_with_rule, EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId,
     MirLambdaCapture, MirLambdaParam, INTRINSIC_CLOSURE_NEW, INTRINSIC_DEC_REF,
@@ -10,6 +10,7 @@ use std::collections::HashMap;
 
 pub(in crate::codegen) fn lambda(
     expr_id: MirExprId,
+    ty: &str,
     params: &[MirLambdaParam],
     captures: &[MirLambdaCapture],
     ssa: &mut LlvmBuilder,
@@ -24,7 +25,14 @@ pub(in crate::codegen) fn lambda(
         && params
             .iter()
             .any(|param| ssa.ctor_registry.owns_language_parameter(&param.ty));
-    let constructor = if accepts_owned_args {
+    let typed = typed_closure::Signature::of_lambda(expr_id, ty, params, captures, ssa).map(
+        |signature| {
+            typed_closure::constructor(&signature, typed_closure::body_symbol(&symbol), ssa)
+        },
+    );
+    let constructor = if let Some((constructor, _)) = &typed {
+        constructor
+    } else if accepts_owned_args {
         owned_args_closure_constructor(ssa)
     } else if has_invocation_parameters {
         let constructor = "@reml_closure_new_with_layouts_v1";
@@ -66,6 +74,7 @@ pub(in crate::codegen) fn lambda(
     } else if passes_creator_layouts {
         args.push((ptr, "%__reml_layouts".into()));
     }
+    args.extend(typed.into_iter().flat_map(|(_, args)| args));
     let result = ssa.new_tmp("closure");
     instrs.push(LlvmInstr::Call {
         result: Some(result.clone()),

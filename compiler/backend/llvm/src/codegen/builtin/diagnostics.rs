@@ -1,10 +1,10 @@
 //! Lowers diagnostic and audit builtins while preserving type, dictionary, record, and borrowing boundaries.
 use super::super::{
     emit_array_element_expr, emit_consumed_diagnostic_builder, emit_pointer_direct_call,
-    emit_value_expr, ensure_call_arg_pointer, ensure_string_value, register_direct_call_decl,
-    release_borrowed_call_temporary, release_inline_arc, sanitize_llvm_ident, unwrap_inline_node,
-    BuiltinCallKind, EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId,
-    RecordBoundaryConversion,
+    emit_value_expr, ensure_call_arg_pointer, ensure_string_value, library_callbacks,
+    register_direct_call_decl, release_borrowed_call_temporary, release_inline_arc,
+    sanitize_llvm_ident, unwrap_inline_node, BuiltinCallKind, EmittedValue, LlvmBuilder, LlvmInstr,
+    MirExpr, MirExprId, RecordBoundaryConversion,
 };
 use std::collections::HashMap;
 
@@ -445,6 +445,7 @@ pub(in crate::codegen) fn audit_emit(
             (ssa.pointer_type(), sink.operand),
         ],
     });
+    library_callbacks::checkpoint(symbol_name, &instrs, ssa);
     Some(EmittedValue {
         ty: ret_ty,
         operand: result,

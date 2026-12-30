@@ -1,0 +1,12 @@
+// 取り消しは、クロージャの中の繰り返しにも届く。
+use std.concurrency.task as Task
+fn drive(step: (int) -> int) -> int { var i = 0; loop { i = step(i) } }
+fn main() -> int {
+  let outer = spawn async { let text = "held" + (1).to_string(); drive(x => 1 - x) + text.len() }
+  let _ = Task.cancel(outer, None)
+  match join outer { | Ok(_) -> return 1 | Err(_) -> () }
+  let inner = spawn async { drive(x => { var n = x; while n >= 0 { n = 1 - n }; n }) }
+  let _ = Task.cancel(inner, None)
+  match join inner { | Ok(_) -> return 2 | Err(_) -> () }
+  0
+}

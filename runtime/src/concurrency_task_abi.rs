@@ -1,7 +1,7 @@
 //! Ownership graph, state transitions, and native integration for tasks, futures, and scopes.
 use super::{
     config_i64_from_value, dec_ref, inc_ref, p50_cancellation_owner, p50_cancellation_requested,
-    p50_foreign_payload, p50_receive_error, p50_sync_deadline_error, reml_adt_payload, reml_call,
+    p50_foreign_payload, p50_receive_error, p50_sync_deadline_error, reml_adt_payload,
     reml_foreign_owner_new, reml_get_type_tag, reml_is_ctor_tag, reml_result_ok_payload,
     reml_tuple_from, reml_unbox_i64, REML_TAG_ADT, REML_TAG_CLOSURE, REML_TAG_INT, REML_TAG_LIST,
     REML_TAG_STRING, RESULT_TAG_ERR,
@@ -852,21 +852,23 @@ pub extern "C" fn reml_std_concurrency_task_with_deadline(
     deadline: *mut c_void,
     run: *mut c_void,
 ) -> *mut c_void {
-    if let Some(error) = p50_sync_deadline_error(deadline, "task") {
-        return error;
-    }
-    if run.is_null() {
-        return unsafe { p50_receive_error(9, "invalid task deadline callback") };
-    }
-    let cancellation = p50_cancellation_owner(Arc::new(AtomicBool::new(false)));
-    let mut arguments = [cancellation];
-    let result = unsafe { reml_call(run, 1, arguments.as_mut_ptr()) };
-    unsafe { dec_ref(cancellation) };
-    if result.is_null() {
-        unsafe { p50_receive_error(9, "task deadline callback returned null") }
-    } else {
-        result
-    }
+    crate::callback::propagating(|| {
+        if let Some(error) = p50_sync_deadline_error(deadline, "task") {
+            return error;
+        }
+        if run.is_null() {
+            return unsafe { p50_receive_error(9, "invalid task deadline callback") };
+        }
+        let cancellation = p50_cancellation_owner(Arc::new(AtomicBool::new(false)));
+        let mut arguments = [cancellation];
+        let result = unsafe { crate::callback::call(run, &mut arguments) };
+        unsafe { dec_ref(cancellation) };
+        if result.is_null() {
+            unsafe { p50_receive_error(9, "task deadline callback returned null") }
+        } else {
+            result
+        }
+    })
 }
 
 #[export_name = "reml_std_concurrency_task_yield_now"]

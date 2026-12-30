@@ -2,9 +2,9 @@
 use super::super::{
     box_unless_pointer, emit_array_element_expr, emit_consumed_diagnostic_builder,
     emit_managed_value_retain, emit_pointer_direct_call, emit_value_expr, infer_expr_source_type,
-    map_type_token_to_llvm, prepare_binding_ownership, release_borrowed_call_temporary,
-    release_inline_arc, value::call::finish_indirect_result, BuiltinCallKind, EmittedValue,
-    LlvmBuilder, MirExpr, MirExprId,
+    library_callbacks, map_type_token_to_llvm, prepare_binding_ownership,
+    release_borrowed_call_temporary, release_inline_arc, value::call::finish_indirect_result,
+    BuiltinCallKind, EmittedValue, LlvmBuilder, MirExpr, MirExprId,
 };
 use std::collections::HashMap;
 
@@ -166,6 +166,7 @@ pub(in crate::codegen) fn emit_mir(
             result.instrs.extend(release);
         }
     }
+    library_callbacks::checkpoint(symbol, &result.instrs, ssa);
     // 真偽値や取り出した中身は箱で返る。型が分かれば値を取り出し、箱を解放する。
     let returns_scalar = matches!(
         symbol,

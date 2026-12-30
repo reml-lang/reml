@@ -6,11 +6,10 @@ use super::collections_key_abi::{
     KeyLayoutOwner,
 };
 use super::{
-    dec_ref, inc_ref, ok_result, reml_call, reml_get_type_tag,
-    reml_std_collections_map_contains_key, reml_tuple_from, reml_tuple_get, reml_unbox_string,
-    runtime_build_ptr_list_payload, runtime_collect_ptr_list, runtime_string_from_abi,
-    List_u002Eiter, Map_u002Eempty_map, Map_u002Einsert, REML_TAG_MAP, REML_TAG_STRING,
-    REML_TAG_TUPLE,
+    dec_ref, inc_ref, ok_result, reml_get_type_tag, reml_std_collections_map_contains_key,
+    reml_tuple_from, reml_tuple_get, reml_unbox_string, runtime_build_ptr_list_payload,
+    runtime_collect_ptr_list, runtime_string_from_abi, List_u002Eiter, Map_u002Eempty_map,
+    Map_u002Einsert, REML_TAG_MAP, REML_TAG_STRING, REML_TAG_TUPLE,
 };
 use reml_contracts::stdlib::PairCollectorKind;
 use std::ffi::c_void;
@@ -276,30 +275,33 @@ pub extern "C" fn reml_std_collections_map_merge_export(
     delta: *mut c_void,
     resolve: *mut c_void,
 ) -> *mut c_void {
-    let (Some(base_entries), Some(delta_entries)) =
-        (unsafe { runtime_map_entries(base) }, unsafe {
-            runtime_map_entries(delta)
-        })
-    else {
-        return std::ptr::null_mut();
-    };
-    if resolve.is_null() {
-        return std::ptr::null_mut();
-    }
-    let mut merged = unsafe { Map_u002Eempty_map() };
-    unsafe { reml_collection_key_layout_inherit(merged, key_layout_source(base, delta)) };
-    for (key, value) in base_entries {
-        merged = unsafe { runtime_map_insert_borrowed_values_owned_map(merged, key, value) };
-    }
-    for (key, delta_value) in delta_entries {
-        let Some(value) = (unsafe { merge_delta_value(merged, key, delta_value, resolve) }) else {
-            unsafe { dec_ref(merged) };
+    crate::callback::propagating(|| {
+        let (Some(base_entries), Some(delta_entries)) =
+            (unsafe { runtime_map_entries(base) }, unsafe {
+                runtime_map_entries(delta)
+            })
+        else {
             return std::ptr::null_mut();
         };
-        merged = unsafe { runtime_map_insert_borrowed_values_owned_map(merged, key, value) };
-        unsafe { dec_ref(value) };
-    }
-    merged
+        if resolve.is_null() {
+            return std::ptr::null_mut();
+        }
+        let mut merged = unsafe { Map_u002Eempty_map() };
+        unsafe { reml_collection_key_layout_inherit(merged, key_layout_source(base, delta)) };
+        for (key, value) in base_entries {
+            merged = unsafe { runtime_map_insert_borrowed_values_owned_map(merged, key, value) };
+        }
+        for (key, delta_value) in delta_entries {
+            let Some(value) = (unsafe { merge_delta_value(merged, key, delta_value, resolve) })
+            else {
+                unsafe { dec_ref(merged) };
+                return std::ptr::null_mut();
+            };
+            merged = unsafe { runtime_map_insert_borrowed_values_owned_map(merged, key, value) };
+            unsafe { dec_ref(value) };
+        }
+        merged
+    })
 }
 
 /// 更新関数へ値の複製を渡し、結果を反映した新しい `Map` を返す。入力は変更しない。
@@ -410,7 +412,7 @@ unsafe fn merge_delta_value(
     };
     if let Some(existing_value) = existing {
         let mut args = [existing_value, delta_value];
-        let resolved = unsafe { reml_call(resolve, args.len() as i64, args.as_mut_ptr()) };
+        let resolved = unsafe { crate::callback::call(resolve, &mut args) };
         (!resolved.is_null()).then_some(resolved)
     } else {
         unsafe { inc_ref(delta_value) };

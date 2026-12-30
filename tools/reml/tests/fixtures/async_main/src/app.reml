@@ -1,0 +1,7 @@
+module demo.app
+use package.demo.other
+
+async fn main() -> int {
+  println("app")
+  await other.main() + await other.more()
+}

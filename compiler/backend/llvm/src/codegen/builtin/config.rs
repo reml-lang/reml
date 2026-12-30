@@ -1,9 +1,9 @@
 //! Handles configuration type identity, argument evaluation, calls, and borrowed box cleanup.
 use super::super::{
     box_unless_pointer, emit_io_diagnostic_result_conversion, emit_native_callback_layout,
-    emit_value_expr, register_direct_call_decl, register_refcount_decls, release_inline_arc,
-    result_ok_type_label, sanitize_llvm_ident, stable_runtime_type_id, BuiltinCallKind,
-    EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, INTRINSIC_DEC_REF,
+    emit_value_expr, library_callbacks, register_direct_call_decl, register_refcount_decls,
+    release_inline_arc, result_ok_type_label, sanitize_llvm_ident, stable_runtime_type_id,
+    BuiltinCallKind, EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, INTRINSIC_DEC_REF,
 };
 use std::collections::HashMap;
 
@@ -52,6 +52,7 @@ pub(in crate::codegen) fn emit(
         args: call_args,
     });
     release_borrowed_boxes(borrowed_boxed_temporaries, &mut instrs, ssa);
+    library_callbacks::checkpoint(symbol_name, &instrs, ssa);
     let converted = emit_io_diagnostic_result_conversion(&result, false, ssa);
     instrs.extend(converted.instrs);
     instrs.push(release_inline_arc(result, ssa));
@@ -108,7 +109,7 @@ fn evaluate_arguments(
                     &value.operand,
                     None,
                     Some("Diagnostic"),
-                    false,
+                    ssa.record_panic_checkpoint,
                     ssa,
                 );
                 value.instrs.extend(converted.instrs);

@@ -352,7 +352,8 @@ fn run_cli() -> ExitCode {
             );
         }
     }
-    if print_main_result && program.entry_return_type(&entry) == Some("Str") {
+    // `main` の文字列は実行器が標準出力へ加える。
+    if print_main_result && entry != "main" && program.entry_return_type(&entry) == Some("Str") {
         if let Some(value) = outcome.value.as_deref() {
             println!("{value}");
         }

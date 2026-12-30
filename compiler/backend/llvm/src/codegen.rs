@@ -52,11 +52,14 @@ mod fixed_array;
 mod inline_value;
 mod ir;
 mod layout_queries;
+mod library_callbacks;
 mod long_arrays;
 mod loop_poll;
 mod matrix_place;
+pub(crate) mod module_binding;
 mod panic_flow;
 mod storage_loans;
+mod typed_closure;
 mod value;
 mod win64_abi;
 use ir::locate_llvm_blocks;
@@ -80,6 +83,8 @@ pub struct ModuleBindingInfo {
     pub function: String,
     /// Binding type as represented in MIR.
     pub ty: String,
+    /// Whether any function assigns to the binding.
+    pub assigned: bool,
 }
 
 // Temporary LLVM-style intrinsics at the boundary to future LLVM IR and runtime bridge support.
@@ -5160,33 +5165,43 @@ impl CodegenContext {
                 });
             }
             blocks.extend(publication);
-            let llvm_fn = LlvmFunction {
+            let mut functions = vec![LlvmFunction {
                 name: sanitize_llvm_ident(&cached_name),
                 params: Vec::new(),
                 ret: llvm_ty.clone(),
                 attributes: Vec::new(),
                 blocks,
-            };
-            let llvm_ir = self.llvm_ir_builder.render_ir(&llvm_fn);
-            let layout = module_binding_layout_for(&llvm_ty, &ssa, &self.type_mapping);
-            let basic_blocks = llvm_fn
-                .blocks
-                .iter()
-                .map(llvm_block_to_basic_block)
-                .collect();
-            self.functions.push(GeneratedFunction {
-                name: llvm_fn.name.clone(),
-                layout,
-                calling_conv: "closure".into(),
-                attributes: Vec::new(),
-                lowered_calls: Vec::new(),
-                branch_plans: Vec::new(),
-                basic_blocks,
-                located_llvm_blocks: locate_llvm_blocks(&llvm_fn.blocks),
-                llvm_blocks: llvm_fn.blocks.clone(),
-                llvm_ir,
-            });
-            self.llvm_functions.push(llvm_fn);
+            }];
+            if binding_info.assigned {
+                let (accessors, lock) =
+                    module_binding::functions(binding_name, &binding_info.ty, &mut ssa);
+                functions.extend(accessors);
+                if let Some(lock) = lock {
+                    self.module_globals.borrow_mut().insert(lock);
+                }
+            }
+            for llvm_fn in functions {
+                let llvm_ir = self.llvm_ir_builder.render_ir(&llvm_fn);
+                let layout = module_binding_layout_for(&llvm_ty, &ssa, &self.type_mapping);
+                let basic_blocks = llvm_fn
+                    .blocks
+                    .iter()
+                    .map(llvm_block_to_basic_block)
+                    .collect();
+                self.functions.push(GeneratedFunction {
+                    name: llvm_fn.name.clone(),
+                    layout,
+                    calling_conv: "closure".into(),
+                    attributes: Vec::new(),
+                    lowered_calls: Vec::new(),
+                    branch_plans: Vec::new(),
+                    basic_blocks,
+                    located_llvm_blocks: locate_llvm_blocks(&llvm_fn.blocks),
+                    llvm_blocks: llvm_fn.blocks.clone(),
+                    llvm_ir,
+                });
+                self.llvm_functions.push(llvm_fn);
+            }
         }
     }
 
@@ -5221,6 +5236,7 @@ impl CodegenContext {
             }
         };
         for (generated, function) in self.functions.iter_mut().zip(&mut self.llvm_functions) {
+            let read_slots = module_binding::release_read_slots(function);
             let passed_arrays = long_arrays::pass_by_address(function);
             let copied_arrays = long_arrays::keep_in_memory(function, &mut register);
             let moved_slots = effect_defer::place_entry_slots(function);
@@ -5237,7 +5253,7 @@ impl CodegenContext {
             let lowered_calls = indirect_calls
                 .as_ref()
                 .is_some_and(|calls| win64_abi::lower_calls(function, calls));
-            if passed_arrays || copied_arrays || moved_slots || lowered_calls {
+            if read_slots || passed_arrays || copied_arrays || moved_slots || lowered_calls {
                 generated.basic_blocks = function
                     .blocks
                     .iter()
@@ -5270,6 +5286,7 @@ impl CodegenContext {
                 || self.internal_functions.contains(&function.name)
                 || function.name.starts_with("__reml_c_borrow_")
                 || function.name.starts_with("@reml_defer_")
+                || function.name.ends_with(typed_closure::BODY_SUFFIX)
             {
                 generated.llvm_ir = function.describe_with_linkage("internal ");
             }
@@ -5640,6 +5657,9 @@ fn build_lambda_function(
     ));
     ssa.releases_when_abandoned = ssa.suspending_functions.contains(function_name);
     ssa.invocation_layout_parameters = ssa.callable_layout_types(expr_id).to_vec();
+    let typed = expr_map.get(&expr_id).and_then(|expr| {
+        typed_closure::Signature::of_lambda(expr_id, &expr.ty, params, captures, &ssa)
+    });
     let mut stub_params = vec![
         format!("{} %env", ssa.pointer_type()),
         "i64 %argc".into(),
@@ -5700,6 +5720,30 @@ fn build_lambda_function(
         &mut instrs,
     );
     for (index, param) in params.iter().enumerate() {
+        if let Some(signature) = &typed {
+            let ty = signature.parameter_type(index).to_owned();
+            let local_ptr = ssa.new_tmp(&format!("{}_addr", param.name));
+            instrs.push(LlvmInstr::Alloca {
+                result: local_ptr.clone(),
+                ty: ty.clone(),
+            });
+            instrs.push(LlvmInstr::Store {
+                ty: ty.clone(),
+                ptr: local_ptr.clone(),
+                value: typed_closure::argument(index),
+            });
+            ssa.bind_local(
+                param.name.clone(),
+                LocalBinding {
+                    ptr: local_ptr,
+                    value_operand: None,
+                    ty,
+                    source_ty: Some(param.ty.clone()),
+                    is_parse_parser: false,
+                },
+            );
+            continue;
+        }
         let arg_ptr = ssa.new_tmp("argv_ptr");
         instrs.push(LlvmInstr::Raw(format!(
             "{arg_ptr} = getelementptr inbounds ptr, ptr %argv, i64 {index}"
@@ -5830,7 +5874,12 @@ fn build_lambda_function(
     let has_effect_scope = explicit_return::contains_effect_scope(body, expr_map);
     ssa.has_effect_scope = has_effect_scope;
     if has_return {
-        ssa.return_abi = Some(explicit_return::ReturnAbi::Boxed);
+        ssa.return_abi = Some(match &typed {
+            Some(signature) => {
+                explicit_return::ReturnAbi::Direct(signature.result_type().to_owned())
+            }
+            None => explicit_return::ReturnAbi::Boxed,
+        });
     }
     if ssa.panic_propagation {
         ssa.return_positions = Rc::new(explicit_return::value_positions(body, expr_map));
@@ -5913,13 +5962,19 @@ fn build_lambda_function(
                 &mut ssa,
             ));
         }
-        let value = ensure_typed_call_arg_pointer(value, source_ty, &mut ssa);
+        let value = match &typed {
+            Some(signature) => typed_closure::body_result(value, signature, &mut ssa),
+            None => ensure_typed_call_arg_pointer(value, source_ty, &mut ssa),
+        };
         instrs.extend(value.instrs);
         if let Some(owner) = string_owner {
-            let release = if branch_body {
-                emit_raw_string_owner_call(&owner, false, &mut ssa)
-            } else {
+            let release = if !branch_body {
                 release_borrowed_call_temporary(body, &owner, expr_map, &mut ssa)
+            } else if expr_binding_requires_managed_retain(body, expr_map, &ssa) {
+                // `v => v` only borrows its argument, so the caller still owns the string.
+                Vec::new()
+            } else {
+                emit_raw_string_owner_call(&owner, false, &mut ssa)
             };
             instrs.extend(release);
         }
@@ -5939,8 +5994,21 @@ fn build_lambda_function(
     }
     ssa.initialize_raw_owner_slots(&mut blocks);
     blocks.splice(0..0, capture_gate);
+    let symbol = lambda_stub_symbol(function_name, expr_id, !captures.is_empty());
+    if let Some(signature) = &typed {
+        let mut entry = LlvmBuilder::new(shared, function_name);
+        let uniform = typed_closure::uniform_entry(symbol.clone(), signature, &mut entry);
+        ssa.push_inline_lambda_function(uniform);
+        return LlvmFunction {
+            name: typed_closure::body_symbol(&symbol),
+            params: signature.entry_params(&ssa),
+            ret: signature.result_type().to_owned(),
+            attributes: Vec::new(),
+            blocks,
+        };
+    }
     let mut function = LlvmFunction {
-        name: lambda_stub_symbol(function_name, expr_id, !captures.is_empty()),
+        name: symbol,
         params: stub_params,
         ret: ssa.pointer_type(),
         attributes: Vec::new(),
@@ -7758,14 +7826,7 @@ fn build_c_main_wrapper(
     for (name, binding) in bindings.into_iter().rev() {
         let ty = module_binding_llvm_type(&binding.ty, &ssa);
         let value = ssa.new_tmp("module_binding_teardown");
-        let release = if ty == ssa.string_type() {
-            emit_raw_string_owner_call(&value, false, &mut ssa)
-        } else {
-            if is_closure_type_token(&binding.ty) {
-                ssa.owned_closure_temporaries.insert(value.clone());
-            }
-            ssa.release_discarded_owned_value(&value, Some(&binding.ty))
-        };
+        let release = module_binding::release(&value, &ty, &binding.ty, &mut ssa);
         if !release.is_empty() {
             teardown.push(LlvmInstr::Load {
                 result: value,
@@ -10277,7 +10338,11 @@ fn lower_entry_expr_to_blocks_via_operand(
     let returns_borrowed_value = returns_borrowed_value(body, expr_map, ssa);
     let managed_return_source = expr_map
         .get(&body)
-        .filter(|expr| returns_borrowed_value || is_erased_type_variable(&expr.ty))
+        .filter(|expr| {
+            returns_borrowed_value
+                || value.ty == ssa.string_type()
+                || is_erased_type_variable(&expr.ty)
+        })
         .filter(|_| expr_binding_requires_managed_retain(body, expr_map, ssa));
     if let Some(expr) = managed_return_source {
         // The caller or module binding cache retains the original owner.
@@ -14714,6 +14779,18 @@ fn lower_stmt_to_blocks(
                 return fixed_array::lower_write(
                     label, place, *value, expr_map, ssa, next_label, defer_lifo,
                 );
+            }
+            if let Some(name) = module_binding::assignment_target(*target, expr_map, ssa) {
+                let (blocks, mut llvm_blocks, value_operand, terminated) =
+                    lower_expr_to_operand_blocks(
+                        label, *value, expr_map, ssa, next_label, defer_lifo,
+                    );
+                if let (Some(operand), Some(block)) = (value_operand, llvm_blocks.last_mut()) {
+                    block.instrs.extend(module_binding::assign(
+                        &name, *value, operand, expr_map, ssa,
+                    ));
+                }
+                return (blocks, llvm_blocks, terminated);
             }
             let temp_label = format!("{label}.assign");
             let (mut blocks, mut llvm_blocks, target_operand, terminated) =
@@ -20864,6 +20941,18 @@ fn emit_block_statement_instrs(
                     instrs.extend(fixed_array::emit_write(place, *value, expr_map, ssa));
                     continue;
                 }
+                if let Some(name) = module_binding::assignment_target(*target, expr_map, ssa) {
+                    let value_value = emit_value_expr(*value, expr_map, ssa);
+                    instrs.extend(value_value.instrs);
+                    instrs.extend(module_binding::assign(
+                        &name,
+                        *value,
+                        (value_value.operand, value_value.ty),
+                        expr_map,
+                        ssa,
+                    ));
+                    continue;
+                }
                 let target_value = emit_value_expr(*target, expr_map, ssa);
                 instrs.extend(target_value.instrs);
                 let value_value = emit_value_expr(*value, expr_map, ssa);
@@ -20996,7 +21085,14 @@ fn is_owned_nullary_constructor(expr: &MirExpr, ssa: &LlvmBuilder) -> bool {
 fn raw_string_identifier_is_borrowed(name: &str, ssa: &LlvmBuilder) -> bool {
     ssa.resolve_local(name).map_or_else(
         || ssa.resolve_param(name).is_some() || ssa.resolve_module_binding(name).is_some(),
-        |binding| binding.ty == ssa.pointer_type(),
+        |binding| {
+            // 内側のブロックは、外側で宣言した変数の所有を持たない。
+            binding.ty == ssa.pointer_type()
+                || !ssa
+                    .scopes
+                    .last()
+                    .is_some_and(|scope| scope.contains_key(name))
+        },
     )
 }
 
@@ -23264,7 +23360,7 @@ fn emit_value_expr_unlocated(
         }
         MirExprKind::Lambda {
             params, captures, ..
-        } => value::closure::lambda(expr_id, params, captures, ssa),
+        } => value::closure::lambda(expr_id, &expr.ty, params, captures, ssa),
         MirExprKind::Rec { target, ident } => {
             value::closure::rec(target, ident, &expr.ty, expr_map, ssa)
         }
@@ -27316,22 +27412,8 @@ fn resolve_inline_identifier_operand(
     if ssa.resolve_param(name).is_some() {
         return (Some(format!("%{}", llvm_parameter_name(name))), Vec::new());
     }
-    if let Some(binding) = ssa.resolve_module_binding(name) {
-        let binding_function = module_binding_cached_function_name(name);
-        let binding_ty = binding.ty.clone();
-        let ret_ty = map_type_token_to_llvm(&binding_ty, ssa)
-            .unwrap_or_else(|| normalize_llvm_type_name(&binding_ty, ssa));
-        let result = ssa.new_tmp("module_binding");
-        let instrs = vec![
-            LlvmInstr::Comment(format!("module binding {name} -> {binding_function}",)),
-            LlvmInstr::Call {
-                result: Some(result.clone()),
-                ret_ty,
-                callee: format!("@{}", sanitize_llvm_ident(&binding_function)),
-                args: Vec::new(),
-            },
-        ];
-        return (Some(result), instrs);
+    if let Some(value) = module_binding::read(name, ssa) {
+        return (Some(value.operand), value.instrs);
     }
     (None, Vec::new())
 }

@@ -5,7 +5,7 @@ use super::runtime_plans::{
     unitize_runtime_plan, RuntimePlanHandle,
 };
 use super::{
-    parser_from_ptr, parser_into_ptr, reml_call, reml_get_type_tag, reml_parse_parser_release,
+    parser_from_ptr, parser_into_ptr, reml_get_type_tag, reml_parse_parser_release,
     reml_parse_parser_t, unit_value, FfiParser, ParseValue, REML_TAG_CLOSURE,
 };
 use crate::parse::combinator;
@@ -103,7 +103,7 @@ fn invoke_and_then_mapper(mapper: &MapperPtr, value: ParseValue) -> FfiParser {
 }
 fn invoke_mapper(mapper: &MapperPtr, value: ParseValue) -> *mut c_void {
     let mut argv = [value.ptr()];
-    unsafe { reml_call(mapper.as_ptr(), 1, argv.as_mut_ptr()) }
+    unsafe { crate::callback::call(mapper.as_ptr(), &mut argv) }
 }
 fn invoke_map_unit_mapper(mapper: &MapperPtr, value: ParseValue) -> ParseValue {
     let mapped = invoke_mapper(mapper, value);

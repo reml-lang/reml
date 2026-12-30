@@ -530,7 +530,9 @@ fn task_scope.cancel_all(scope: &TaskScope, reason: Option<string>) -> Result<()
 
 `spawn`、`spawn_supervised`、`task_scope.spawn` では、`scheduler` と渡されたFutureの潜在効果を起動側で検査する。 [非同期構文とFutureの効果](../../../spec/control/suspended-computation.md#c61-非同期処理とタスク-async--await--spawn--join)
 
-**ネイティブ実行のワーカー。** LLVM AOT では、`spawn`、`Task.spawn`、`task_scope.spawn` で起動した計算をワーカースレッドで実行し、起動した側は完了を待たずに先へ進む。回収していないタスクがある状態で `main` が正常に終わる場合は、その完了を待ってから終了する。環境変数 `REML_ASYNC_SCHEDULER` を `0` にすると、起動した時点でその場で完了まで実行する。このとき終わらない計算は起動から戻らず、取り消せない。決定的な実行プロファイル (`--profile deterministic`) はこの設定を使う。ワーカー数は `REML_ASYNC_WORKERS` で指定できる。
+**ネイティブ実行のワーカー。** LLVM AOT では、`spawn`、`Task.spawn`、`task_scope.spawn` で起動した計算をワーカースレッドで実行し、起動した側は完了を待たずに先へ進む。回収していないタスクがある状態で `main` が正常に終わる場合は、その完了を待ってから終了する。`main` が `Err` を返した場合も待ち、パニックした場合は待たない。環境変数 `REML_ASYNC_SCHEDULER` を `0` にすると、起動した時点でその場で完了まで実行する。このとき終わらない計算は起動から戻らず、取り消せない。決定的な実行プロファイル (`--profile deterministic`) はこの設定を使う。ワーカー数は `REML_ASYNC_WORKERS` で指定できる。
+
+**MIR での未回収タスク。** MIR の実行器は、`main` が値を返した後、回収していないタスクを完了まで進めてから終了する。`main` がパニックした場合は進めない。待機を解除できるタスクも期限もなくなれば、残りを未完了として終わる。未回収のタスクがあれば、総数と完了・未完了の件数を持つ `effects.async.task_unjoined` を実行記録に残す。LLVM AOT は同じ診断を標準エラーに出す。`reml test --engine mir` は未回収のタスクを進めず、`test.execution.resource_leak` で失敗にする。
 
 ワーカー上の計算は、そのタスクが設置したハンドラへ `perform` できる。呼び出し側のハンドラは別のスレッドから使えないため、利用者定義のハンドラがある状態 (`handle` の中、またはそこから呼ばれた関数の中) で起動した計算は、ワーカーへ渡さずその場で完了まで実行する。このとき終わらない計算は起動から戻らず、取り消せない。ハンドラのないワーカー上で利用者定義の効果を `perform` すると、`effects.handler.invalid_resume` で失敗する。`spawn_supervised` は起動した時点でその場で実行する。
 
