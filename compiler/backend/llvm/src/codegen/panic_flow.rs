@@ -6,7 +6,15 @@ use reml_analysis_model::fixed_integer_semantics::FixedIntegerType;
 mod integer;
 
 pub(super) fn effect_can_panic(effect: &str) -> bool {
-    matches!(effect, "effect.async.join" | "effect.async.await")
+    // `scope_close` は後始末から呼ぶ。続く `defer` を飛ばさないよう、後始末の終わりで確かめる。
+    matches!(
+        effect,
+        "effect.async.join"
+            | "effect.async.race_arm"
+            | "effect.async.race_take"
+            | "effect.async.race_wait"
+            | "effect.async.scope_finish"
+    )
 }
 
 pub(super) const MATH_CLAMP: StdApiId = StdApiId::from_canonical_path("std.math.clamp");
@@ -348,7 +356,48 @@ pub(super) fn propagate(
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &mut LlvmBuilder,
 ) -> Vec<LlvmBlock> {
-    unwind(label, expr_map, ssa, None, panic_return(ssa), true)
+    if !returns_scope_error(expr_map, ssa) {
+        return unwind(label, expr_map, ssa, None, panic_return(ssa), true);
+    }
+    // `try spawn` の子が返した `Err` を、`scope` を抜けた関数の戻り値にする。
+    let exit = format!("{label}.scope_return");
+    let terminal = LlvmTerminator::Br {
+        target: exit.clone(),
+    };
+    let mut blocks = unwind(label, expr_map, ssa, None, terminal, true);
+    let ptr = ssa.pointer_type();
+    let callee = "@reml_panic_take_scope_return_v1";
+    ssa.register_decl(format!("declare {ptr} {callee}()"));
+    let value = ssa.new_tmp("scope_error");
+    blocks.push(LlvmBlock {
+        label: exit,
+        instrs: vec![LlvmInstr::Call {
+            result: Some(value.clone()),
+            ret_ty: ptr.clone(),
+            callee: callee.into(),
+            args: Vec::new(),
+        }],
+        terminator: LlvmTerminator::ExplicitReturn(Some(format!("{ptr} {value}"))),
+    });
+    blocks
+}
+
+/// この関数が `scope` の子の `Err` を返しうるか。`defer` の中の失敗は、その後始末へ戻る。
+fn returns_scope_error(expr_map: &HashMap<MirExprId, &MirExpr>, ssa: &mut LlvmBuilder) -> bool {
+    if ssa.is_wasm_target() || ssa.defer_exit.is_some() {
+        return false;
+    }
+    let returns_pointer = match ssa.return_abi.as_ref().expect("関数の戻り値 ABI") {
+        explicit_return::ReturnAbi::Direct(ty) => *ty == ssa.pointer_type(),
+        explicit_return::ReturnAbi::Boxed => true,
+    };
+    returns_pointer
+        && *ssa.has_task_scope.get_or_insert_with(|| {
+            expr_map.values().any(|expr| {
+                matches!(&expr.kind, MirExprKind::PerformCall { effect, .. }
+                    if effect == "effect.async.scope_enter")
+            })
+        })
 }
 
 pub(super) fn cancellation_checkpoint(

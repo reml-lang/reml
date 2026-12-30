@@ -174,7 +174,7 @@ unsafe fn swap<T: CValue>(address: CMutPtr<T>, value: T) -> T = unsafe {
 
 `offset` と `offset_mut` は、C ポインタを要素の数だけ進めます。1個分の幅は `type(MemoryLayout<T>).stride` で、`T` には `CValue` が必要です。結果は、元の領域の中かその末尾の直後でなければならないため、`unsafe` の範囲で呼び出します。`cast` と `cast_mut` は、アドレスを変えずに参照先の型だけを変えます。変換先は受け取る側の型から決まり、決まらない場合は `type.c_pointer.cast_target_unresolved` で拒否します。読み取り用のポインタに書き込み権限を加えることはできません。 [適合例](cases/ffi/pointer-offset-cast.reml) · [操作の一覧](../../libraries/std/interop/reference.md)
 
-AOT は、この読み書きや移動を含む総称関数を、呼び出しで決まった型ごとに生成します。生成できない `async fn` などの呼び出しは `backend.c_pointer.generic_access_unsupported` で拒否します。読み書きや移動を通常の関数に分けて呼び出してください。 [適合例](cases/ffi/generic-pointer-access.reml)
+AOT は、この読み書きや移動を含む総称関数を、呼び出しで決まった型ごとに生成します。型ごとに生成できない呼び出しは `backend.c_pointer.generic_access_unsupported` で拒否します。型を決めた関数に書き直してください。 [適合例](cases/ffi/generic-pointer-access.reml)
 
 <a name="c-の領域のアトミック操作"></a>
 
@@ -362,7 +362,7 @@ macOS arm64 の静的 LLVM AOT では、`extern "C" fn check(kind: i32, ...) -> 
 - 関数が panic すると、C へは戻らず、理由を表示してプロセスを終了値1で終える。
 - 関数の効果は、変換した側の関数の効果に数える。`bind_fn_ptr` に渡した関数の効果も同じである。
 
-クロージャは `ffi.contract.function_pointer_closure`、総称関数は `ffi.contract.function_pointer_generic`、非同期の関数は `ffi.contract.function_pointer_async`、利用者が宣言した効果が残る関数は `ffi.contract.function_pointer_effect` で拒否する。
+クロージャは `ffi.contract.function_pointer_closure`、総称関数は `ffi.contract.function_pointer_generic`、利用者が宣言した効果が残る関数は `ffi.contract.function_pointer_effect` で拒否する。
 
 LLVM AOT で使える。QBE、Cranelift、MLIR、MIR 実行、Wasm では、ポインタを含む `FnPtr` と Reml の関数の変換を拒否する。 [`qsort` に渡す例](cases/ffi/function-address.reml) ・ [クロージャを渡す例](cases/ffi/function-address-closure.reml)
 

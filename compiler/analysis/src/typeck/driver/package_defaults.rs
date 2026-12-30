@@ -215,7 +215,6 @@ pub(super) fn signatures(function: &Function) -> impl Iterator<Item = Function> 
                 .collect();
             signature.ret_type = param.type_annotation.clone();
             signature.effect = None;
-            signature.is_async = false;
             Some(signature)
         })
 }
@@ -338,7 +337,6 @@ pub(super) fn implementation(
         varargs: false,
         return_type: parameter.ty.clone(),
         return_annotation: parameter.annotation.clone(),
-        is_async: false,
         is_unsafe: function.is_unsafe,
         dict_ref_ids: body.dict_ref_ids.clone(),
         body,

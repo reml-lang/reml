@@ -16,6 +16,7 @@ extern "C" {
     fn reml_unbox_i64(value: *mut c_void) -> i64;
     fn dec_ref(ptr: *mut c_void);
     fn reml_perform1(effect: *const c_char, payload: *mut c_void) -> *mut c_void;
+    fn reml_native_task_spawn_v1(future: *mut c_void, scope_id: u64) -> *mut c_void;
     fn reml_std_concurrency_task_cancel_token_new() -> *mut c_void;
     fn reml_std_concurrency_task_cancel_token_cancel(token_ptr: *mut c_void) -> c_int;
     fn reml_std_concurrency_task_cancel_token_free(token_ptr: *mut c_void) -> c_int;
@@ -63,7 +64,6 @@ fn env_lock() -> std::sync::MutexGuard<'static, ()> {
 fn task_scope_join_removes_task_and_records_join_cleanup() {
     let _guard = env_lock();
     let origin = CString::new("tests.async.task_scope").expect("origin literal");
-    let spawn_effect = c_effect("effect.async.spawn");
     let join_effect = c_effect("effect.async.join");
 
     let scope_id = unsafe { reml_std_concurrency_task_scope_begin(origin.as_ptr()) };
@@ -74,7 +74,7 @@ fn task_scope_join_removes_task_and_records_join_cleanup() {
 
     let payload = unsafe { reml_box_i64(42) };
     assert!(!payload.is_null(), "boxed payload should be allocated");
-    let task = unsafe { reml_perform1(spawn_effect.as_ptr(), payload) };
+    let task = unsafe { reml_native_task_spawn_v1(payload, scope_id) };
     assert!(!task.is_null(), "spawn should return task handle");
 
     let (total_before, completed_before, pending_before) = snapshot_scope(scope_id);
@@ -133,7 +133,6 @@ fn cancel_token_cancelled_sleep_returns_cancelled() {
 fn task_scope_end_timeout_cancels_pending_task() {
     let _guard = env_lock();
     let origin = CString::new("tests.async.task_scope.cancel").expect("origin literal");
-    let spawn_effect = c_effect("effect.async.spawn");
 
     std::env::set_var("REML_ASYNC_SCHEDULER", "1");
     // Windows worker startup can exceed a few milliseconds under CI load. A
@@ -157,7 +156,7 @@ fn task_scope_end_timeout_cancels_pending_task() {
     let payload =
         unsafe { reml_std_concurrency_task_payload_sleep_ms_cancelable(ms_handle, token_handle) };
     assert!(!payload.is_null(), "sleep payload should be allocated");
-    let task = unsafe { reml_perform1(spawn_effect.as_ptr(), payload) };
+    let task = unsafe { reml_native_task_spawn_v1(payload, scope_id) };
     assert!(!task.is_null(), "spawn should return task handle");
     let bind_ok = unsafe { reml_std_concurrency_task_bind_cancel_token(task, token_handle) };
     assert_eq!(bind_ok, 1, "task should accept cancel token binding");

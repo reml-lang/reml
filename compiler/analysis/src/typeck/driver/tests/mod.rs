@@ -5,6 +5,7 @@ use crate::parser::ParserDriver;
 use reml_contracts::stdlib_api::{manifest, validate_manifest, StdApiCategory};
 
 mod allocation;
+mod concurrency;
 mod diagnostics;
 mod inference;
 mod propagation;
@@ -106,7 +107,6 @@ fn type_variable_occurrences(ty: &Type, variable: TypeVariable) -> usize {
             type_variable_occurrences(&graph.input, variable)
                 + type_variable_occurrences(&graph.output, variable)
         }
-        Type::Future { output, .. } => type_variable_occurrences(output, variable),
         Type::PlanBuilder(builder) => type_variable_occurrences(&builder.input, variable),
         Type::Record { fields } => fields
             .values()

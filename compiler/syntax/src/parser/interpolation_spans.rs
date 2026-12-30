@@ -107,12 +107,11 @@ pub(super) fn remap_expr_span(expr: &mut Expr, remap: &impl Rewrite) {
         | ExprKind::Unary { expr: value, .. }
         | ExprKind::Rec { expr: value }
         | ExprKind::Propagate { expr: value, .. }
+        | ExprKind::Scope { body: value, .. }
         | ExprKind::Loop { body: value }
         | ExprKind::Unsafe { body: value }
         | ExprKind::Defer { body: value }
         | ExprKind::EffectBlock { body: value, .. }
-        | ExprKind::Async { body: value, .. }
-        | ExprKind::Await { expr: value }
         | ExprKind::Yield { expr: value }
         | ExprKind::Spawn { expr: value }
         | ExprKind::Join { expr: value } => remap_expr_span(value, remap),
@@ -150,6 +149,17 @@ pub(super) fn remap_expr_span(expr: &mut Expr, remap: &impl Rewrite) {
             then_branch,
             else_branch,
         } => remap_if_branches(condition, then_branch, else_branch, remap),
+        ExprKind::Race { arms } => {
+            for arm in arms {
+                arm.span = remap.span(arm.span);
+                if let Some(pattern) = &mut arm.pattern {
+                    remap_pattern(pattern, remap);
+                }
+                for expr in arm.expressions_mut() {
+                    remap_expr_span(expr, remap);
+                }
+            }
+        }
         ExprKind::Match { target, arms } => remap_match_arms(target, arms, remap),
         ExprKind::While {
             pattern,

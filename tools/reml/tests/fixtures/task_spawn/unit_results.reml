@@ -1,0 +1,21 @@
+// 値を返さない標準関数を、そのまま計算の結果にする。結果の `()` を取り違えると異常終了する。
+
+use std.concurrency.task as Task
+use std.time.duration as Duration
+
+fn brief() -> Duration.Duration { Duration.from_millis(1) }
+
+fn main() -> () {
+  for _ in 0..200 {
+    let _ = Task.timeout(Duration.from_millis(5000), () => Task.sleep(brief()))
+    let _ = Task.timeout(Duration.from_millis(1), () => Task.sleep(Duration.from_millis(5000)))
+    let _ = Task.race([() => Task.yield_now(), () => Task.sleep(brief())])
+    scope {
+      let waiting = spawn Task.sleep(brief())
+      join waiting
+      let yielding = spawn Task.yield_now()
+      let _ = Task.result(yielding)
+    }
+  }
+  println("done")
+}

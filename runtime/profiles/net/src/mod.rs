@@ -3,7 +3,7 @@
 //! Converts inputs explicitly to internal carriers and applies profile-specific limits,
 //! cancellation, deadlines, and ownership independently of the public `std.net` symbols.
 
-use crate::net_socket_abi::{self, SocketError};
+use crate::net_socket_abi::{self, connect_until_cancelled, SocketError};
 use crate::runtime::api::{
     check_capability_for_launch, CapabilityCheckErrorKind, TCP_CONNECT_CAPABILITY,
 };
@@ -91,7 +91,7 @@ fn guarded(operation: impl FnOnce() -> *mut c_void) -> *mut c_void {
 
 fn cancellation_gate(value: *mut c_void) -> Result<(), *mut c_void> {
     validate_cancellation(value)?;
-    if crate::p50_cancellation_requested(value) {
+    if crate::p50_wait_cancelled(value) {
         return Err(socket_operation_error("", SocketError::Cancelled));
     }
     Ok(())
@@ -628,11 +628,16 @@ fn connect_tcp_socket(
                 true,
             ));
         }
-        TcpStream::connect_timeout(&address, timeout)
+        connect_until_cancelled(cancellation, move || {
+            TcpStream::connect_timeout(&address, timeout)
+        })
     } else {
-        TcpStream::connect(address)
+        connect_until_cancelled(cancellation, move || TcpStream::connect(address))
     };
-    let stream = connected.map_err(|error| io_error("tcp.connect", error))?;
+    let stream = connected.map_err(|failure| match failure {
+        SocketError::Io(error) => io_error("tcp.connect", error),
+        failure => socket_operation_error("tcp.connect", failure),
+    })?;
     cancellation_gate(cancellation)?;
     check_deadline(deadline)?;
     Ok(stream)
@@ -653,7 +658,7 @@ pub extern "C" fn reml_profile_net_tcp_accept_v1(
         };
         match listener.run(
             None,
-            || crate::p50_cancellation_requested(cancellation),
+            || crate::p50_wait_cancelled(cancellation),
             TcpListener::accept,
         ) {
             Ok((stream, peer)) => {
@@ -726,7 +731,7 @@ pub extern "C" fn reml_profile_net_tcp_read_v1(
         let mut bytes = vec![0; max_bytes];
         match stream.run(
             None,
-            || crate::p50_cancellation_requested(cancellation),
+            || crate::p50_wait_cancelled(cancellation),
             |mut stream| stream.read(&mut bytes),
         ) {
             Ok(read) => {
@@ -873,7 +878,7 @@ pub extern "C" fn reml_profile_net_tcp_write_v1(
         };
         match stream.run(
             None,
-            || crate::p50_cancellation_requested(cancellation),
+            || crate::p50_wait_cancelled(cancellation),
             |mut stream| stream.write(&payload),
         ) {
             Ok(written) => crate::ok_result(unsafe { crate::net_box_i64(written as i64) }),
@@ -1017,7 +1022,7 @@ pub extern "C" fn reml_profile_net_udp_receive_from_v2(
         let mut buffer = vec![0; limit];
         match socket.run(
             deadline,
-            || crate::p50_cancellation_requested(cancellation),
+            || crate::p50_wait_cancelled(cancellation),
             |socket| socket.recv_from(&mut buffer),
         ) {
             Ok((received, peer)) => crate::ok_result(profile_datagram(&buffer[..received], peer)),
@@ -1085,7 +1090,7 @@ pub extern "C" fn reml_profile_net_udp_send_to_v2(
         };
         match socket.run(
             deadline,
-            || crate::p50_cancellation_requested(cancellation),
+            || crate::p50_wait_cancelled(cancellation),
             |socket| socket.send_to(&payload, peer),
         ) {
             Ok(sent) => crate::ok_result(unsafe { crate::net_box_i64(sent as i64) }),

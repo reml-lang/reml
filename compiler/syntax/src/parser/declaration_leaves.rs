@@ -135,18 +135,11 @@ where
         })
 }
 
-pub(super) fn build_async_flag(
-) -> impl ChumskyParser<TokenKind, bool, Error = Simple<TokenKind>> + Copy {
-    just(TokenKind::KeywordAsync)
-        .to(true)
-        .or_not()
-        .map(|flag| flag.unwrap_or(false))
-}
-
+/// `unsafe` の有無を読む。廃止した `async` は、診断を出したうえで読み飛ばす。
 pub(super) fn build_unsafe_flag(
 ) -> impl ChumskyParser<TokenKind, bool, Error = Simple<TokenKind>> + Copy {
-    just(TokenKind::KeywordUnsafe)
-        .to(true)
+    just(TokenKind::KeywordAsync)
         .or_not()
+        .ignore_then(just(TokenKind::KeywordUnsafe).to(true).or_not())
         .map(|flag| flag.unwrap_or(false))
 }

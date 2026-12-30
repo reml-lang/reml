@@ -1,8 +1,0 @@
-module demo.other
-
-// 入口ではないモジュールの `main` は、呼び出し元が待つ `Future` のまま。
-pub async fn main() -> int {
-  println("other")
-  3
-}
-pub async fn more() -> int = 4

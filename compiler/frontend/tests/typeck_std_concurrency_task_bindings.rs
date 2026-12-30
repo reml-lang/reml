@@ -22,26 +22,26 @@ fn typecheck_source(source: &str) -> TypecheckReport {
 }
 
 #[test]
-fn task_handle_moves_and_only_join_or_terminal_race_can_recover_results() {
+fn task_handle_moves_and_only_join_or_result_can_recover_the_value() {
     let report = typecheck_source(
         r#"
 use std.collections.list as List
 use std.concurrency.task as Task
 
-fn check_once(task: Task<int>) -> Result<int, AsyncError> {
+fn check_once(task: Task<int>) -> int {
   Task.cancel(task, None)
   join task
 }
 
-fn reject_alias(task: Task<int>) -> Result<int, AsyncError> {
+fn reject_alias(task: Task<int>) -> int {
   let moved = task
-  let _ = Task.join_task(moved)
+  let _ = Task.result(moved)
   join task
 }
 
 fn reject_join_twice(task: Task<int>) -> Result<int, AsyncError> {
   let _ = join task
-  Task.join_task(task)
+  Task.result(task)
 }
 
 fn inspect(tasks: List<Task<Slot<int>>>, token: Cancellation) -> Result<int, AsyncError> =
@@ -115,14 +115,13 @@ fn spawn_flow() -> Result<(), AsyncError> {
       origin: Some("typeck.std.concurrency.task"),
     },
     scope => {
-      let future: Future<int> =
-        Task.future.map(
-          Task.sleep_async(Duration.from_millis(1)),
-          _ => 1
-        )
-      let _: Task<int> = Task.task_scope.spawn(scope, future)
+      let _: Task<int> = Task.task_scope.spawn(scope, () => {
+        Task.sleep(Duration.from_millis(1))
+        1
+      })
       let _: Result<(), AsyncError> = Task.task_scope.join_all(scope)
-      Task.task_scope.cancel_all(scope, None)
+      let _: () = Task.task_scope.cancel(scope)
+      Ok(())
     }
   )
 }
@@ -142,52 +141,79 @@ fn spawn_flow() -> Result<(), AsyncError> {
 }
 
 #[test]
-fn spawn_and_join_keep_the_single_future_argument_contract() {
+fn works_are_functions_and_results_are_plain_values() {
     let report = typecheck_source(
         r#"
 use std.concurrency.task as Task
 use std.time.duration as Duration
 
-fn spawn_join_flow() -> Result<int, AsyncError> {
-  let future: Future<int> =
-    Task.future.map(Task.sleep_async(Duration.from_millis(1)), _ => 42)
-  let task: Task<int> = Task.spawn(future)
-  Task.join_task(task)
+fn load(path: string) -> Result<int, string> { Ok(1) }
+
+fn values(scope: TaskScope, empty: List<() -> int>) {
+  let _: () = Task.sleep(Duration.from_millis(1))
+  let _: Result<int, AsyncError> = Task.timeout(Duration.from_millis(1), () => 42)
+  let _: Option<int> = Task.race([() => 1, () => 2])
+  let _: Option<int> = Task.race(empty)
+  let _: Result<int, List<string>> = Task.first_ok([() => load("a"), () => load("b")])
+  let task: Task<int> = scope.spawn(() => 42)
+  let _: Result<int, AsyncError> = Task.result(task)
+  scope.cancel()
 }
 "#,
     );
+    assert!(report.violations.is_empty(), "{:?}", report.violations);
+    for call in [
+        "Task.timeout(Duration.from_millis(1), 42)",
+        "Task.timeout(() => 42, Duration.from_millis(1))",
+        "Task.race([1, 2])",
+        "Task.first_ok([() => 1])",
+        "Task.result(42)",
+        "scope.spawn(42)",
+    ] {
+        let report = typecheck_source(&format!(
+            "use std.concurrency.task as Task\nuse std.time.duration as Duration\n\
+             fn wrong(scope: TaskScope) {{ let _ = {call} }}"
+        ));
+        assert!(
+            report.violations.iter().any(|v| v.code == "type.mismatch"),
+            "{call}: {:?}",
+            report.violations
+        );
+    }
+}
 
+#[test]
+fn removed_task_functions_and_types_do_not_resolve() {
+    for name in [
+        "sleep_async",
+        "spawn",
+        "join_task",
+        "future.map",
+        "select",
+        "select_cancel_remaining",
+        "with_task_scope",
+        "task_scope.cancel_all",
+    ] {
+        let report = typecheck_source(&format!(
+            "use std.concurrency.task as Task\nfn wrong() {{ let _ = Task.{name}(1) }}"
+        ));
+        assert!(
+            report
+                .violations
+                .iter()
+                .any(|v| v.code == "language.scope.unresolved_ident"),
+            "{name}: {:?}",
+            report.violations
+        );
+    }
+    let report = typecheck_source("fn wrong(value: Future<int>) { let _ = value }");
     assert!(
-        report.violations.is_empty(),
-        "spawn/join binding で違反が出ないこと: {:?}",
         report
             .violations
             .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-
-    let old_signature = typecheck_source(
-        r#"
-use std.concurrency.task as Task
-
-fn old_spawn_flow() {
-  let _: Task<int> = Task.spawn(42)
-}
-"#,
-    );
-    assert!(
-        old_signature
-            .violations
-            .iter()
-            .any(|violation| violation.code == "type.arity_mismatch"
-                || violation.code == "type.mismatch"),
-        "旧spawn(T, SchedulerHandle)を受理しないこと: {:?}",
-        old_signature
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
+            .any(|v| v.code == "type.unresolved_ident"),
+        "{:?}",
+        report.violations
     );
 }
 
@@ -197,27 +223,24 @@ fn task_names_require_canonical_paths() {
 use std.concurrency.task as Task
 use std.time.duration as Duration
 
-fn operations(scope: TaskScope, future: Future<int>) {
-  let _: Future<string> = Task.future.map(future, value => "ok")
+fn operations(scope: TaskScope) {
   let _: Result<RestartStrategy, AsyncError> = Task.restart_strategy.permanent(3, Duration.from_millis(10))
-  let _: Task<int> = Task.task_scope.spawn(scope, future)
+  let _: Task<int> = Task.task_scope.spawn(scope, () => 42)
   let _: Result<(), AsyncError> = Task.task_scope.join_all(scope)
-  let _: Result<(), AsyncError> = Task.task_scope.cancel_all(scope, None)
+  let _: () = Task.task_scope.cancel(scope)
 }
 "#;
     let report = typecheck_source(canonical);
     assert!(report.violations.is_empty(), "{:?}", report.violations);
     let legacy = canonical
-        .replace("Task.future.", "Task.Future.")
         .replace("Task.restart_strategy.", "Task.RestartStrategy.")
         .replace("Task.task_scope.", "Task.TaskScope.");
     let report = typecheck_source(&legacy);
     for removed in [
-        "Future.map",
         "RestartStrategy.permanent",
         "TaskScope.spawn",
         "TaskScope.join_all",
-        "TaskScope.cancel_all",
+        "TaskScope.cancel",
     ] {
         assert!(
             report.violations.iter().any(|violation| {

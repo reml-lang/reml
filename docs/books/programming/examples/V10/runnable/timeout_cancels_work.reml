@@ -1,0 +1,15 @@
+module Book.V10.TimeoutCancelsWork
+
+use std.concurrency.task as Task
+use std.time.duration as Duration
+
+fn slow() -> int {
+  Task.sleep(Duration.from_millis(1000))
+  42
+}
+
+fn main() -> int {
+  match Task.timeout(Duration.from_millis(5), slow) with
+    | Err(_) -> 0
+    | Ok(_) -> 1
+}

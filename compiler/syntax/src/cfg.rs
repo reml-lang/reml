@@ -889,8 +889,7 @@ fn prune_expr(
         | ExprKind::Unsafe { body }
         | ExprKind::Loop { body }
         | ExprKind::Defer { body }
-        | ExprKind::EffectBlock { body, .. }
-        | ExprKind::Async { body, .. } => prune_expr(body, env, errors, provenance),
+        | ExprKind::EffectBlock { body, .. } => prune_expr(body, env, errors, provenance),
         ExprKind::Call { callee, args } => {
             prune_expr(callee, env, errors, provenance);
             for arg in args {
@@ -957,7 +956,6 @@ fn prune_expr(
         | ExprKind::AsCast { expr, .. }
         | ExprKind::Rec { expr }
         | ExprKind::Propagate { expr, .. }
-        | ExprKind::Await { expr }
         | ExprKind::Spawn { expr }
         | ExprKind::Join { expr }
         | ExprKind::Yield { expr } => prune_expr(expr, env, errors, provenance),

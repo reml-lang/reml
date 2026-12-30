@@ -299,7 +299,6 @@ pub(super) fn declarations() -> impl Iterator<Item = TraitDecl> {
                         ret_type: Some(annotation(OUTPUT)),
                         where_clause: Vec::new(),
                         effect: None,
-                        is_async: false,
                         is_unsafe: false,
                         is_prop: false,
                         span,

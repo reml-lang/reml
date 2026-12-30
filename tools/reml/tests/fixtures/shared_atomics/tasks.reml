@@ -23,15 +23,15 @@ fn work(shared: Shared) -> int = {
   1
 }
 
-fn finished(result: Result<int, AsyncError>) -> int = match result with | Ok(done) -> done | Err(_) -> 0
-
 fn main() -> int = {
   let shared: Shared = { added: Atomic.new(0), swapped: Atomic.new(0), raised: Atomic.new(0), lock: Atomic.new(false), guarded: Atomic.new(0) }
-  let a = spawn async { work(shared) }
-  let b = spawn async { work(shared) }
-  let c = spawn async { work(shared) }
-  let d = spawn async { work(shared) }
-  let done = finished(join a) + finished(join b) + finished(join c) + finished(join d)
+  let done = scope {
+    let a = spawn work(shared)
+    let b = spawn work(shared)
+    let c = spawn work(shared)
+    let d = spawn work(shared)
+    (join a) + (join b) + (join c) + (join d)
+  }
   let read: fn(Atomic<i64>) -> i64 = slot => Atomic.load(slot, MemoryOrder.SeqCst)
   println("{done} {read(shared.added)} {read(shared.swapped)} {read(shared.raised)} {read(shared.guarded)}")
   0

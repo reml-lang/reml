@@ -1322,15 +1322,11 @@ pub(super) fn mir_stream_policy(value: &MirValue) -> Option<MirStreamPolicy> {
     }
 }
 
-pub(super) fn mir_future_delay(value: &MirValue) -> Option<std::time::Duration> {
-    let MirValue::Constructor { name, args } = value else {
-        return None;
-    };
-    match (name.as_str(), args.as_slice()) {
-        ("@Future.Sleep", [duration]) => mir_timer_duration(duration),
-        ("@Future.Map", [source, _]) => mir_future_delay(source),
-        ("@Future.Timeout", [source, timeout]) => {
-            Some(mir_future_delay(source)?.min(mir_timer_duration(timeout)?))
+/// 待つだけのタスクの待ち時間を返す。
+pub(super) fn mir_task_delay(value: &MirValue) -> Option<std::time::Duration> {
+    match value {
+        MirValue::Constructor { name, args } if name == "@Task.Timer" => {
+            mir_timer_duration(args.first()?)
         }
         _ => None,
     }
@@ -2494,29 +2490,24 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.concurrency.stream.StreamBatch.pending"
             | "std.concurrency.stream.StreamBatch.completed"
             | "std.concurrency.stream.StreamBatch.max_buffered"
-            | "std.concurrency.task.sleep_async"
-            | "std.concurrency.task.future.map"
-            | "std.concurrency.task.Future.map"
-            | "std.concurrency.task.spawn"
-            | "std.concurrency.task.join_task"
+            | "std.concurrency.task.sleep"
+            | "std.concurrency.task.result"
             | "std.concurrency.task.cancel"
             | "std.concurrency.task.cancellation"
             | "std.concurrency.task.race"
             | "std.concurrency.task.race_index"
             | "std.concurrency.task.try_race"
             | "std.concurrency.task.race_cancel_remaining"
-            | "std.concurrency.task.select"
-            | "std.concurrency.task.select_cancel_remaining"
+            | "std.concurrency.task.first_ok"
             | "std.concurrency.task.first_success"
             | "std.concurrency.task.timeout"
-            | "std.concurrency.task.with_task_scope"
             | "std.concurrency.task.with_task_scope_options"
             | "std.concurrency.task.task_scope.spawn"
             | "std.concurrency.task.TaskScope.spawn"
             | "std.concurrency.task.task_scope.join_all"
             | "std.concurrency.task.TaskScope.join_all"
-            | "std.concurrency.task.task_scope.cancel_all"
-            | "std.concurrency.task.TaskScope.cancel_all"
+            | "std.concurrency.task.task_scope.cancel"
+            | "std.concurrency.task.TaskScope.cancel"
             | "internal.std.parse.plan.run_json"
             | "std.parse.parse_f64"
             | "std.parse.ok"

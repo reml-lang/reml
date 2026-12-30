@@ -140,7 +140,7 @@ pub(in crate::typeck) fn method_body_functions(
                     .params
                     .iter()
                     .all(|param| matches!(param.pattern.kind, PatternKind::Var(_)));
-                (named && !signature.is_async && !signature.varargs)
+                (named && !signature.varargs)
                     .then(|| method_body_function(declaration, item, signature, body))
             })
         })
@@ -542,7 +542,6 @@ fn parameter_default_function(
         ret_type,
         where_clause,
         effect: None,
-        is_async: false,
         is_unsafe: signature.is_unsafe,
         is_prop: false,
         span,
@@ -786,7 +785,6 @@ fn default_function_for_impl(
         ret_type,
         where_clause: signature.where_clause.clone(),
         effect: signature.effect.clone(),
-        is_async: signature.is_async,
         is_unsafe: signature.is_unsafe,
         is_prop: signature.is_prop,
         span: item.span,
@@ -1041,14 +1039,24 @@ fn qualify_trait_item_references(
         | ExprKind::Propagate { expr: body, .. }
         | ExprKind::Loop { body }
         | ExprKind::EffectBlock { body, .. }
-        | ExprKind::Async { body, .. }
-        | ExprKind::Await { expr: body }
         | ExprKind::Yield { expr: body }
         | ExprKind::Spawn { expr: body }
         | ExprKind::Join { expr: body }
         | ExprKind::Unsafe { body }
         | ExprKind::Defer { body } => {
             qualify_trait_item_references(body, owner, method_names, const_names)
+        }
+        ExprKind::Scope { name, body } => {
+            let mut visible_consts = const_names.clone();
+            if let Some(name) = name {
+                visible_consts.remove(&name.name);
+            }
+            qualify_trait_item_references(body, owner, method_names, &visible_consts)
+        }
+        ExprKind::Race { arms } => {
+            for expr in arms.iter_mut().flat_map(|arm| arm.expressions_mut()) {
+                qualify_trait_item_references(expr, owner, method_names, const_names);
+            }
         }
         ExprKind::AsCast { expr: body, target } => {
             owner.annotate(target);

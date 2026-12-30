@@ -110,7 +110,7 @@ macOS arm64、GNU系Linuxの対応対象、Windows MSVC x64向けの `core.realt
 
 Windowsでは `Normal` の優先度0を、現在のプロセス優先度クラス内の `THREAD_PRIORITY_NORMAL` に対応させる。現在のOSスレッドの相対優先度を取得し、スコープの終了時に復元する。`Normal` のその他の優先度は `Setup(InvalidPolicy)`、`Fifo` と `RoundRobin` は `Setup(Unsupported)` を返す。 [Windowsのスレッド優先度](https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities)
 
-`with_scheduler<T, E>(policy, priority, body: fn() -> Result<T, E>) -> Result<T, RealTimeScopeError<E>>` は、設定が成功した場合に同じOSスレッドで本体を一度だけ同期実行する。範囲内でさらに設定を変える場合、内側は外側で適用した設定へ復元する。初期設定が失敗した場合は本体を実行しない。開始済みの本体が正常復帰、失敗、パニック、協調取消しで終了した場合は、呼び出し元に結果を渡す前に復元を試みる。範囲が返したFutureを後で評価するときはその時点のスレッド設定を使う。範囲内で生成されたOSスレッドの初期設定にはOSの継承規則が適用される。
+`with_scheduler<T, E>(policy, priority, body: fn() -> Result<T, E>) -> Result<T, RealTimeScopeError<E>>` は、設定が成功した場合に同じOSスレッドで本体を一度だけ同期実行する。範囲内でさらに設定を変える場合、内側は外側で適用した設定へ復元する。初期設定が失敗した場合は本体を実行しない。開始済みの本体が正常復帰、失敗、パニック、協調取消しで終了した場合は、呼び出し元に結果を渡す前に復元を試みる。範囲が返した関数を後で呼ぶときは、その時点のスレッド設定を使う。範囲内で生成されたOSスレッドの初期設定にはOSの継承規則が適用される。
 
 エラーは `Setup(RealTimeError)`、`Body(E)`、`Restore(RealTimeError)`、`BodyAndRestore(E, RealTimeError)`。パニックと協調取消しは元の理由を伝播し、復元の失敗を後始末の理由として追加する。設定と復元の結果を権限監査に記録する。
 

@@ -126,8 +126,6 @@ pub fn main() -> int = 0
 
 通常の CLI 起動では、`main` が `int` を返した場合はその値を終了コードとして使い、`string` を返した場合はその文字列を表示して終了コード `0` を返します。`Result<T, E>` を返した場合、`Ok` は終了コード `0` です。`Err` は `error: main returned Err` を標準エラーに出力して終了コード `1` を返し、`E` が `string` ならその内容も続けて出力します。実行方式ごとの投影は[実行モード](../../compiler/execution/reference/execution-modes.md)を参照してください。
 
-`main` は `async fn` でも書けます。`main` が `Future<T>` を返した場合は、起動時に完了を待ち、本体を最後まで実行して得た値を上の規則で扱います。得た値も `Future` なら、続けて待ちます。ほかの関数から呼んだ `main()` は、ほかの `async fn` と同じく `Future<T>` を返します。[非同期処理とタスク](../control/suspended-computation.md#c61-非同期処理とタスク-async--await--spawn--join)も参照してください。
-
 ### インポートの種類と依存パッケージ
 
 **importの種類。** `as` は、導入する名前にローカルな別名を付けます。導入する対象や指定する範囲によって、次の書き方を使い分けます。

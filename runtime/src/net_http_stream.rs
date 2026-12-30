@@ -1,4 +1,4 @@
-//! HTTPの送受信中に公式APIの取消しを確認できるよう、ソケット待機を区切る。
+//! HTTPの送受信中に、明示された取消しと実行中のタスクへの取消しを確認できるよう、ソケット待機を区切る。
 
 use std::{
     ffi::c_void,
@@ -7,7 +7,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-const CANCELLATION_POLL: Duration = Duration::from_millis(25);
+const CANCELLATION_POLL: Duration = Duration::from_millis(5);
 pub(super) const CANCELLED_KEY: &str = "official.net.http.cancelled";
 
 #[derive(Debug, thiserror::Error)]
@@ -26,6 +26,7 @@ pub(super) struct HttpStream {
     socket: TcpStream,
     timeout: Option<Duration>,
     cancellation: *mut c_void,
+    cancellable: bool,
 }
 
 impl HttpStream {
@@ -34,7 +35,8 @@ impl HttpStream {
         timeout: Option<Duration>,
         cancellation: *mut c_void,
     ) -> Self {
-        if cancellation.is_null() && timeout.is_some() {
+        let cancellable = !cancellation.is_null() || crate::runs_task();
+        if !cancellable && timeout.is_some() {
             let _ = socket.set_read_timeout(timeout);
             let _ = socket.set_write_timeout(timeout);
         }
@@ -42,6 +44,7 @@ impl HttpStream {
             socket,
             timeout,
             cancellation,
+            cancellable,
         }
     }
 
@@ -50,12 +53,13 @@ impl HttpStream {
         set_timeout: fn(&TcpStream, Option<Duration>) -> io::Result<()>,
         mut operate: impl FnMut(&mut TcpStream) -> io::Result<usize>,
     ) -> io::Result<usize> {
-        if self.cancellation.is_null() {
+        if !self.cancellable {
             return operate(&mut self.socket);
         }
         let started = Instant::now();
+        let waiting = crate::runtime::async_scheduler::PolledWait::default();
         loop {
-            if crate::p50_cancellation_requested(self.cancellation) {
+            if crate::p50_wait_cancelled(self.cancellation) {
                 return Err(io::Error::other(Cancelled));
             }
             let wait = self.timeout.map_or(CANCELLATION_POLL, |timeout| {
@@ -68,7 +72,7 @@ impl HttpStream {
             }
             set_timeout(&self.socket, Some(wait))?;
             match operate(&mut self.socket) {
-                Err(error) if is_timeout(error.kind()) => continue,
+                Err(error) if is_timeout(error.kind()) => waiting.check(),
                 result => return result,
             }
         }

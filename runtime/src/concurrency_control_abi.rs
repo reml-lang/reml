@@ -155,6 +155,27 @@ pub(super) fn p50_cancellation_requested(value: *mut c_void) -> bool {
         && unsafe { reml_std_concurrency_task_cancel_token_is_cancelled_handle(value) } != 0
 }
 
+/// 待機を打ち切るべきかを返す。明示された `Cancellation` に加え、実行中のタスクへの取消しも見る。
+pub(super) fn p50_wait_cancelled(cancellation: *mut c_void) -> bool {
+    p50_cancellation_requested(cancellation) || current_task_cancelled()
+}
+
+/// 実行中のタスクが取り消されたかを返す。タスクの外と後始末の実行中は偽になる。
+pub(super) fn current_task_cancelled() -> bool {
+    unsafe extern "C" {
+        fn reml_native_task_cancel_requested_v1() -> bool;
+    }
+    unsafe { reml_native_task_cancel_requested_v1() }
+}
+
+/// 現在のスレッドがタスクを実行中かを返す。
+pub(super) fn runs_task() -> bool {
+    unsafe extern "C" {
+        fn reml_native_task_is_running_v1() -> bool;
+    }
+    unsafe { reml_native_task_is_running_v1() }
+}
+
 pub(super) fn p50_sync_deadline_error(
     deadline: *mut c_void,
     operation: &str,

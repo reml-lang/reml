@@ -26,8 +26,7 @@ impl Machine<'_> {
                 };
                 self.allocate(MirValue::TaskCancellation(token))
             }
-            "std.concurrency.task.race"
-            | "std.concurrency.task.race_index"
+            "std.concurrency.task.race_index"
             | "std.concurrency.task.try_race"
             | "std.concurrency.task.race_cancel_remaining"
             | "std.concurrency.task.first_success" => {
@@ -44,8 +43,7 @@ impl Machine<'_> {
                     [MirValue::Array(tasks), MirValue::TaskCancellation(token)]
                         if matches!(
                             name,
-                            "std.concurrency.task.race"
-                                | "std.concurrency.task.race_index"
+                            "std.concurrency.task.race_index"
                                 | "std.concurrency.task.first_success"
                         ) =>
                     {
@@ -79,72 +77,51 @@ impl Machine<'_> {
                     self.schedule_race(tasks, cancellation, cleanup_timeout)
                 }
             }
-            "std.concurrency.task.sleep_async" => match args.as_slice() {
-                [duration] if mir_timer_duration(duration).is_some() => {
-                    self.allocate(adt("@Future.Sleep", vec![duration.clone()]))
-                }
-                _ => Err(at_expr(
-                    &self.program.functions[function].wire.name,
-                    expr,
-                    "execution.mir.type_contract_missing",
-                    "sleep_async requires a non-negative Duration",
-                )),
-            },
-            "std.concurrency.task.future.map" | "std.concurrency.task.Future.map" => {
-                match args.as_slice() {
-                    [future @ MirValue::Constructor { name, .. }, mapper]
-                        if name.starts_with("@Future.")
-                            && matches!(mapper, MirValue::Closure(_) | MirValue::String(_)) =>
-                    {
-                        self.allocate(adt("@Future.Map", vec![future.clone(), mapper.clone()]))
-                    }
-                    _ => Err(at_expr(
-                        &self.program.functions[function].wire.name,
-                        expr,
-                        "execution.mir.type_contract_missing",
-                        "Future.map requires a Future and callable mapper",
-                    )),
-                }
+            "std.concurrency.task.sleep" => {
+                let duration = args.first().and_then(mir_timer_duration).unwrap_or_default();
+                self.wait_for_timer(duration)
             }
-            "std.concurrency.task.timeout" => match args.as_slice() {
-                [future @ MirValue::Constructor { name, .. }, duration]
-                    if name.starts_with("@Future.") && mir_timer_duration(duration).is_some() =>
-                {
-                    self.annotate_last_operation(
-                        None,
-                        None,
-                        "deadline_registered",
-                        Some("timeout"),
-                    );
-                    self.allocate(adt(
-                        "@Future.Timeout",
-                        vec![future.clone(), duration.clone()],
-                    ))
+            "std.concurrency.task.timeout" => {
+                let [duration, work] = args.as_slice() else {
+                    return Err(self.task_arguments_error(function, expr));
+                };
+                let Some(limit) = mir_timer_duration(duration) else {
+                    return self.allocate(mir_async_error(
+                        "InvalidConfiguration",
+                        "invalid task timeout",
+                        "task",
+                    ));
+                };
+                self.annotate_last_operation(None, None, "deadline_registered", Some("timeout"));
+                let expired = || mir_async_error("Timeout", "task timeout expired", "task");
+                if limit.is_zero() {
+                    return self.allocate(expired());
                 }
-                _ => Err(at_expr(
-                    &self.program.functions[function].wire.name,
-                    expr,
-                    "execution.mir.type_contract_missing",
-                    "timeout requires a Future and Duration",
-                )),
-            },
-            "std.concurrency.task.select" | "std.concurrency.task.select_cancel_remaining" => {
-                self.allocate(adt("@Future.Select", args))
+                let works = vec![work.clone(), adt("@Task.Timer", vec![duration.clone()])];
+                let flow = self.race_works(function, expr, works, false, move |raced| match raced {
+                    structured::Raced::Finished(0, value) => adt("Ok", vec![value]),
+                    _ => expired(),
+                });
+                Self::value_from_flow(flow)
             }
-            "std.concurrency.task.spawn" => match args.as_slice() {
-                [future @ MirValue::Constructor { name, .. }] if name.starts_with("@Future.") => {
-                    let task_id = self.admit_task(function, expr.id, future.clone(), None);
-                    self.annotate_last_operation(Some(task_id), None, "admitted", None);
-                    self.allocate(adt("@Task", vec![MirValue::UInt(task_id as u128)]))
-                }
-                _ => Err(at_expr(
-                    &self.program.functions[function].wire.name,
-                    expr,
-                    "execution.mir.type_contract_missing",
-                    "spawn requires a Future",
-                )),
-            },
-            "std.concurrency.task.join_task" => match args.as_slice() {
+            "std.concurrency.task.race" | "std.concurrency.task.first_ok" => {
+                let [MirValue::Array(works)] = args.as_slice() else {
+                    return Err(self.task_arguments_error(function, expr));
+                };
+                let first_ok = name == "std.concurrency.task.first_ok";
+                let works = works.to_vec();
+                let flow =
+                    self.race_works(function, expr, works, first_ok, move |raced| match raced {
+                        structured::Raced::Finished(_, value) if first_ok => value,
+                        structured::Raced::Finished(_, value) => adt("Some", vec![value]),
+                        structured::Raced::Failed(errors) if first_ok => {
+                            adt("Err", vec![MirValue::Array(errors.into())])
+                        }
+                        structured::Raced::Failed(_) => adt("None", Vec::new()),
+                    });
+                Self::value_from_flow(flow)
+            }
+            "std.concurrency.task.result" => match args.as_slice() {
                 [MirValue::Constructor { name, args }]
                     if name == "@Task" && matches!(args.as_slice(), [MirValue::UInt(_)]) =>
                 {
@@ -178,9 +155,9 @@ impl Machine<'_> {
                             reason.as_deref().unwrap_or("task is cancelled"),
                             "task",
                         ))
-                    } else if let Some(future) = self.pending_tasks.remove(&task_id) {
+                    } else if let Some(work) = self.pending_tasks.remove(&task_id) {
                         self.joined_task_ids.insert(task_id);
-                        let result = self.join_task_future(function, expr, future)?;
+                        let result = self.join_task_work(function, expr, work)?;
                         self.allocate(result)
                     } else {
                         self.allocate(mir_async_error(
@@ -226,12 +203,16 @@ impl Machine<'_> {
             },
             "std.concurrency.task.task_scope.spawn" | "std.concurrency.task.TaskScope.spawn" => {
                 match args.as_slice() {
-                    [scope, future @ MirValue::Constructor { name, .. }]
-                        if name.starts_with("@Future.")
-                            && mir_opaque_id(scope, "@TaskScope").is_some() =>
+                    [scope, work @ (MirValue::Closure(_) | MirValue::String(_))]
+                        if mir_opaque_id(scope, "@TaskScope").is_some() =>
                     {
                         let scope_id =
                             mir_opaque_id(scope, "@TaskScope").expect("scope shape was checked");
+                        if let Some(task) =
+                            self.spawn_into_scope(function, expr, scope_id, work)?
+                        {
+                            return Ok(task);
+                        }
                         if !self.task_scopes.contains_key(&scope_id) {
                             return self.allocate(mir_async_error(
                                 "InvalidTaskState",
@@ -240,7 +221,7 @@ impl Machine<'_> {
                             ));
                         }
                         let task_id =
-                            self.admit_task(function, expr.id, future.clone(), Some(scope_id));
+                            self.admit_task(function, expr.id, work.clone(), Some(scope_id));
                         self.annotate_last_operation(
                             Some(task_id),
                             Some(scope_id),
@@ -253,7 +234,7 @@ impl Machine<'_> {
                         &self.program.functions[function].wire.name,
                         expr,
                         "execution.mir.type_contract_missing",
-                        "TaskScope.spawn requires a TaskScope and Future",
+                        "TaskScope.spawn requires a TaskScope and a callable",
                     )),
                 }
             }
@@ -263,6 +244,9 @@ impl Machine<'_> {
                     let scope_id =
                         mir_opaque_id(scope, "@TaskScope").expect("scope shape was checked");
                     self.annotate_last_operation(None, Some(scope_id), "join_all", None);
+                    if let Some(wait) = self.wait_scope_children(scope_id) {
+                        return Self::value_from_flow(wait);
+                    }
                     if self.scheduler.enabled {
                         let wait = self.suspend_scope_join(scope_id, None);
                         let result = self.after_value(wait, move |machine, value| {
@@ -289,48 +273,40 @@ impl Machine<'_> {
                     "TaskScope.join_all requires a TaskScope",
                 )),
             },
-            "std.concurrency.task.task_scope.cancel_all"
-            | "std.concurrency.task.TaskScope.cancel_all" => match args.as_slice() {
-                [scope, reason]
-                    if mir_opaque_id(scope, "@TaskScope").is_some()
-                        && matches!(
-                            reason,
-                            MirValue::Constructor { name, args }
-                                if (constructor_leaf(name) == "None" && args.is_empty())
-                                    || (constructor_leaf(name) == "Some" && args.len() == 1)
-                        ) =>
-                {
+            "std.concurrency.task.task_scope.cancel"
+            | "std.concurrency.task.TaskScope.cancel" => match args.as_slice() {
+                [scope] if mir_opaque_id(scope, "@TaskScope").is_some() => {
                     let scope_id =
                         mir_opaque_id(scope, "@TaskScope").expect("scope shape was checked");
                     self.annotate_last_operation(
                         None,
                         Some(scope_id),
-                        "cancel_all",
+                        "cancel",
                         Some("explicit_cancel"),
                     );
                     if let Some(token) = self.task_scope_tokens.get(&scope_id) {
                         token.set(true);
                     }
-                    for task_id in self.task_scopes.get(&scope_id).cloned().unwrap_or_default() {
+                    let tasks = self
+                        .task_scopes
+                        .get(&scope_id)
+                        .map_or_else(|| self.structured.tasks(scope_id), Vec::as_slice)
+                        .to_vec();
+                    for task_id in tasks {
                         self.request_task_cancellation(task_id, None);
                     }
-                    self.allocate(adt("Ok", vec![MirValue::Unit]))
+                    self.allocate(MirValue::Unit)
                 }
                 _ => Err(at_expr(
                     &self.program.functions[function].wire.name,
                     expr,
                     "execution.mir.type_contract_missing",
-                    "TaskScope.cancel_all requires a TaskScope and optional reason",
+                    "TaskScope.cancel requires a TaskScope",
                 )),
             },
-            "std.concurrency.task.with_task_scope"
-            | "std.concurrency.task.with_task_scope_options" => {
-                let (body, timeout, cancel_on_timeout) = match (name, args.as_slice()) {
-                    ("std.concurrency.task.with_task_scope", [body]) => (body.clone(), None, true),
-                    (
-                        "std.concurrency.task.with_task_scope_options",
-                        [MirValue::Record(options), body],
-                    ) => {
+            "std.concurrency.task.with_task_scope_options" => {
+                let (body, timeout, cancel_on_timeout) = match args.as_slice() {
+                    [MirValue::Record(options), body] => {
                         let timeout = options.get("join_timeout").and_then(|value| {
                             if adt_payload(value, "None") == Some(None) {
                                 return Some(None);
@@ -405,6 +381,15 @@ impl Machine<'_> {
                 format!("operation is unsupported: {name}"),
             )),
         }
+    }
+
+    fn task_arguments_error(&self, function: usize, expr: &MirWireExpr) -> MirDiagnostic {
+        at_expr(
+            &self.program.functions[function].wire.name,
+            expr,
+            "execution.mir.type_contract_missing",
+            "task operation arguments are invalid",
+        )
     }
 
     fn finish_concurrency_task_scope(

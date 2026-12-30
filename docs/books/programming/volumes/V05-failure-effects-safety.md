@@ -2894,13 +2894,13 @@ current Remlのcancellation tokenやstructured concurrency構文は未確認で�
 
 ### 10I.1 Cancellation safety
 
-cancellation safetyは、どのawaitやoperationで停止してもinvariantを保つ性質です。各cancel点で、変更前、準備済み、commit済みのどのstateかを確認します。
+cancellation safetyは、どの待機やoperationで停止してもinvariantを保つ性質です。各cancel点で、変更前、準備済み、commit済みのどのstateかを確認します。
 
 commit前なら変更をabortし、resourceを解放できます。commit後は外部状態が変わっているため、cancelledだけではcallerが再実行の可否を判断できません。operation idで結果を照会し、確定済みか不明かを区別します。
 
 親taskはcleanupを待ち、child taskも停止またはjoinします。detached childを残すと、親のcancel後もwriteや通知が進みます。
 
-current Remlのawait cancellation semanticsは未確認です。prepare/commit、resource、child ownershipのoracleだけを示します。
+Remlでは、取り消したtaskは待機地点で止まり、`defer`を実行してから終わります。ここではprepare/commit、resource、child ownershipのoracleだけを示します。詳しい規則はV10で扱います。
 
 ### 10I.2 Timeout
 
@@ -3589,7 +3589,7 @@ handler runtime成功は本巻のevidenceに含まれません。未確認のhan
 
 | V05の問い | task boundaryで加わる問い |
 | --- | --- |
-| どのvalueが返るか | どのtaskが値をproduceし、誰がawaitするか |
+| どのvalueが返るか | どのtaskが値をproduceし、誰がjoinするか |
 | どのfailureが返るか | 失敗はparent、sibling、supervisorの誰へ届くか |
 | どのeffectが起こり得るか | 複数taskのeffect順序をどこまで保証するか |
 | failure前に何が済んだか | partial progressを誰が観測・回復するか |
@@ -3598,7 +3598,7 @@ timeoutは単純な`Err`名ではありません。期限までに応答がな�
 
 cancellationも「処理を止める」一語では足りません。誰がcancelを要求し、taskがどのpointで観測し、取得済みresourceを誰が閉じるかを決めます。cancel後のcleanup failureや、既に公開したpartial resultもcontractに含まれます。
 
-detached taskの反例を考えます。task内部で`Err`が返っても、handleを誰もawaitせず、supervisorも記録しなければfailureは観測されません。型が`Result`でも、届け先とjoin policyがなければ回復actionへつながらないのです。
+detached taskの反例を考えます。task内部で`Err`が返っても、handleを誰もjoinせず、supervisorも記録しなければfailureは観測されません。型が`Result`でも、届け先とjoin policyがなければ回復actionへつながらないのです。
 
 capabilityの委譲にもtask境界があります。parentが持つ広いscopeをchildへそのまま渡すと、必要以上のresourceへ作用できます。operation、resource scope、lifetimeを絞り、task終了やcancel時にgrantとresourceのownerがどう戻るかを確認します。
 

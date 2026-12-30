@@ -1,0 +1,62 @@
+// 待っている途中のタスクを取り消すと、残りの時間を待たずに終わることを確かめる。
+// どの待機も20秒なので、取消しに応じなければ試験の制限時間に間に合わない。
+
+use std.concurrency.task as Task
+use std.time.duration as Duration
+
+fn pause(milliseconds: i64) -> () {
+  Task.sleep(Duration.from_millis(milliseconds))
+}
+
+fn report(name: string) -> i64 {
+  println("{name}: 取消しの後まで進んだ")
+  1
+}
+
+fn sleeping() -> i64 {
+  pause(20000)
+  report("sleep")
+}
+
+fn timing_out() -> i64 {
+  let _ = Task.timeout(Duration.from_millis(30000), () => pause(20000))
+  report("timeout")
+}
+
+fn joining() -> i64 {
+  let _ = scope { join (spawn sleeping()) }
+  report("join")
+}
+
+fn taking_result() -> i64 {
+  let _ = scope { Task.result(spawn sleeping()) }
+  report("result")
+}
+
+fn ending_scope() -> i64 {
+  scope { let _ = spawn sleeping() }
+  report("scope")
+}
+
+fn cleaning() -> i64 {
+  defer {
+    pause(20)
+    println("cleanup: 後始末の中の待機は最後まで行う")
+  }
+  sleeping()
+}
+
+fn cancel_while_waiting(name: string, task: Task<i64>) -> () {
+  pause(50)
+  let _ = Task.cancel(task, None)
+  println("{name}={Result.is_err(Task.result(task))}")
+}
+
+fn main() -> () {
+  scope { cancel_while_waiting("sleep", spawn sleeping()) }
+  scope { cancel_while_waiting("timeout", spawn timing_out()) }
+  scope { cancel_while_waiting("join", spawn joining()) }
+  scope { cancel_while_waiting("result", spawn taking_result()) }
+  scope { cancel_while_waiting("scope", spawn ending_scope()) }
+  scope { cancel_while_waiting("cleanup", spawn cleaning()) }
+}

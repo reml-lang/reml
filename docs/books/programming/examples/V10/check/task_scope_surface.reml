@@ -10,12 +10,12 @@ fn run_scope() -> Result<(), AsyncError> {
       cancel_on_timeout: true,
       origin: Some("book.v10"),
     },
-    scope => {
-      let future: Future<int> =
-        Task.future.map(Task.sleep_async(Duration.from_millis(1)), _ => 1)
-      let _: Task<int> = Task.task_scope.spawn(scope, future)
-      let _: Result<(), AsyncError> = Task.task_scope.join_all(scope)
-      Task.task_scope.cancel_all(scope, None)
+    jobs => {
+      let _: Task<int> = jobs.spawn(() => {
+        Task.sleep(Duration.from_millis(1))
+        1
+      })
+      jobs.join_all()
     }
   )
 }

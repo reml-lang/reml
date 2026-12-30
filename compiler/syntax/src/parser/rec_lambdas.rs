@@ -70,7 +70,6 @@ fn walk_expr(expr: &Expr, diagnostics: &mut Vec<FrontendDiagnostic>) {
         ExprKind::Unary { expr: inner, .. }
         | ExprKind::Propagate { expr: inner, .. }
         | ExprKind::Return { value: Some(inner) }
-        | ExprKind::Await { expr: inner }
         | ExprKind::Spawn { expr: inner }
         | ExprKind::Join { expr: inner }
         | ExprKind::Yield { expr: inner } => walk_expr(inner, diagnostics),
@@ -89,6 +88,11 @@ fn walk_expr(expr: &Expr, diagnostics: &mut Vec<FrontendDiagnostic>) {
             then_branch,
             else_branch,
         } => walk_if_branches(condition, then_branch, else_branch, diagnostics),
+        ExprKind::Race { arms } => {
+            for expr in arms.iter().flat_map(|arm| arm.expressions()) {
+                walk_expr(expr, diagnostics);
+            }
+        }
         ExprKind::Match { target, arms } => walk_match_arms(target, arms, diagnostics),
         ExprKind::While {
             condition, body, ..
@@ -101,10 +105,10 @@ fn walk_expr(expr: &Expr, diagnostics: &mut Vec<FrontendDiagnostic>) {
             walk_expr(end, diagnostics);
         }
         ExprKind::Loop { body }
+        | ExprKind::Scope { body, .. }
         | ExprKind::Unsafe { body }
         | ExprKind::Defer { body }
-        | ExprKind::EffectBlock { body, .. }
-        | ExprKind::Async { body, .. } => walk_expr(body, diagnostics),
+        | ExprKind::EffectBlock { body, .. } => walk_expr(body, diagnostics),
         ExprKind::Block {
             statements, defers, ..
         } => walk_block(statements, defers, diagnostics),

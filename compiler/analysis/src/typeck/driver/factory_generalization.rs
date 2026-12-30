@@ -98,8 +98,7 @@ pub(super) fn collect(
             let scheme = function
                 .scheme_id
                 .and_then(|id| report.typed_module.schemes.get(id))?;
-            if function.is_async
-                || function.is_unsafe
+            if function.is_unsafe
                 || function.varargs
                 || function.unresolved_effects
                 || !function.effects.is_empty()

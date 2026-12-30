@@ -1048,7 +1048,6 @@ fn validate_effect_boundary(function: &WireFunction) -> Result<(), String> {
     // Detect unsupported operations even in unused templates and branches that never execute.
     for expr in &function.exprs {
         let operation = match &expr.kind {
-            MirWireExprKind::Async { .. } | MirWireExprKind::Await { .. } => "async/await",
             MirWireExprKind::Asm { .. } => "インラインアセンブリ",
             MirWireExprKind::LlvmIr { .. } => "LLVM IR の埋め込み",
             _ if expr.runtime_call_id.is_some() => "内部ランタイム呼び出し",
@@ -1176,8 +1175,7 @@ fn lower(module: &NativeAotModule) -> Result<Program, String> {
             .map_err(|message| format!("関数 {}: {message}", function.name))?;
         let generic = specialize::has_type_parameters(function);
         // `pub` controls source visibility. Only main is exported as an executable entry point.
-        if function.is_async
-            || function.varargs
+        if function.varargs
             || function.attributes.iter().any(|attribute| {
                 !function
                     .capability_requirements

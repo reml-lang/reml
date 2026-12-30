@@ -46,7 +46,7 @@ fn automatic_sites_and_expansion() {
     let partial = "fn f() { try { ke";
     let labels = completions(partial, 0, partial.len() as u32);
     assert!(labels.iter().any(|v| v["label"] == "keep var"));
-    for scope in ["async", "async move", "defer", "x =>", "with run() as x"] {
+    for scope in ["defer", "x =>", "with run() as x"] {
         let partial = format!("fn f() {{ try {{ {scope} {{ ke");
         assert!(
             !completions(&partial, 0, partial.len() as u32)
@@ -55,7 +55,7 @@ fn automatic_sites_and_expansion() {
             "{scope}"
         );
     }
-    let partial = "fn f() { try { async { 1 }; unsafe { ke";
+    let partial = "fn f() { try { () => { 1 }; unsafe { ke";
     assert!(completions(partial, 0, partial.len() as u32)
         .iter()
         .any(|v| v["label"] == "keep let"));
@@ -83,17 +83,13 @@ fn callback_boundary_and_delayed_work() {
         detail.contains("コールバック") && detail.contains("run") && detail.contains("Result"),
         "{detail}"
     );
-    let (detail, edits) = inspect("fn task() = spawn { let n = 42; async { n } }", "spawn");
+    let (detail, edits) = inspect("fn task() = scope { let t = spawn { let n = 42; n }; join t }", "spawn");
     assert!(
-        detail.contains("Future") && detail.contains("分割例") && edits.len() == 1,
+        detail.contains("別のタスクで起動") && edits.is_empty(),
         "{detail} {edits:?}"
     );
     for (source, operator) in [
-        ("fn f() = join { let n = 42; spawn async { n } }", "join"),
-        (
-            "fn f() = async { await { let n = 42; async { n } } }",
-            "await",
-        ),
+        ("fn f() = scope { join { let n = 42; spawn n } }", "join"),
         ("fn f() { yield { let n = 42; n } }", "yield"),
     ] {
         let (detail, edits) = inspect(source, operator);

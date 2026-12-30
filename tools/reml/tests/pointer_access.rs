@@ -201,33 +201,21 @@ fn computed_addresses_do_not_allocate() {
     }
 }
 
+/// 関数の値やタスクを経由しても、型ごとに複製した関数でポインタの先を読む。
 #[test]
-fn accesses_that_cannot_be_specialized_stop_the_build() {
+fn accesses_through_values_and_tasks_are_specialized() {
     let source = r#"
 extern "C" { fn calloc(count: u64, size: u64) -> CMutPtr<i64>; }
-async fn read<T: CValue>(address: CMutPtr<T>) -> T = unsafe std.interop.c.pointer.load_unchecked(address)
-async fn main() -> int = {
+fn read<T: CValue>(address: CMutPtr<T>) -> T = unsafe std.interop.c.pointer.load_unchecked(address)
+fn read_in_task<T: CValue>(address: CMutPtr<T>) -> T = scope { join (spawn { read(address) }) }
+fn main() -> int = {
   let cell = unsafe calloc(1, 8)
-  if await read(cell) == 0 { 0 } else { 3 }
+  unsafe std.interop.c.pointer.store_unchecked(cell, 7)
+  let action: fn(CMutPtr<i64>) -> i64 = read
+  let direct = scope { join (spawn read(cell)) }
+  if action(cell) == 7 && read_in_task(cell) == 7 && direct == 7 { 0 } else { 3 }
 }
 "#;
-    let offset = source
-        .replace(
-            ") -> T = unsafe std.interop.c.pointer.load_unchecked(address)",
-            ") -> CMutPtr<T> = unsafe std.interop.c.pointer.offset_mut(address, 1)",
-        )
-        .replace(
-            "if await read(cell) == 0 { 0 } else { 3 }",
-            "let _ = await read(cell)\n  0",
-        );
-    assert_ne!(offset, source);
-    for source in [source, &offset] {
-        let output = run(&["-c", source]);
-        assert_eq!(output.status.code(), Some(1), "{output:?}");
-        let error = String::from_utf8_lossy(&output.stderr);
-        assert!(
-            error.contains("backend.c_pointer.generic_access_unsupported"),
-            "{error}"
-        );
-    }
+    let output = run(&["-c", source]);
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
 }

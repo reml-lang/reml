@@ -1,0 +1,17 @@
+module tooling.e2e.async_task_scope_unjoined
+
+use std.concurrency.atomic as Atomic
+use std.concurrency.task as Task
+use std.time.duration as Duration
+
+// 結果を受け取らない子も、`scope` は終わるまで待つ。
+pub fn main() -> int {
+  let finished: Atomic<bool> = Atomic.new(false)
+  scope {
+    let _ = spawn {
+      Task.sleep(Duration.from_millis(30))
+      Atomic.store(finished, true, MemoryOrder.SeqCst)
+    }
+  }
+  if Atomic.load(finished, MemoryOrder.SeqCst) then 42 else 0
+}

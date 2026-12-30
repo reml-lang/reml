@@ -16,6 +16,12 @@ pub(in crate::typeck::driver) fn infer(
     };
     {
         let argument_result = infer_expr_with_state(&call.argument, state);
+        super::super::task_escape::record(
+            argument_result.ty.clone(),
+            call.argument.span,
+            super::super::task_escape::Route::Effect,
+            state,
+        );
         if let Some(violation) = TypecheckViolation::cfg_excluded_reference(
             call.effect.span,
             &call.effect.name.replace("::", "."),

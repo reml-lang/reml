@@ -55,17 +55,14 @@ const VALUES: &[(&str, &str)] = &[
     ("std.concurrency.plan.builder.finish", "plan"),
     ("std.concurrency.plan.validate", "plan"),
     ("std.concurrency.plan.run", "plan"),
-    ("std.concurrency.task.future.map", "task"),
-    ("std.concurrency.task.join_task", "task"),
-    ("std.concurrency.task.sleep_async", "task"),
-    ("std.concurrency.task.spawn", "task"),
+    ("std.concurrency.task.result", "task"),
+    ("std.concurrency.task.sleep", "task"),
     ("std.concurrency.task.timeout", "task"),
     ("std.concurrency.task.restart_strategy.permanent", "scope"),
-    ("std.concurrency.task.task_scope.cancel_all", "scope"),
+    ("std.concurrency.task.task_scope.cancel", "scope"),
     ("std.concurrency.task.task_scope.join_all", "scope"),
     ("std.concurrency.task.task_scope.spawn", "scope"),
     ("std.concurrency.task.spawn_supervised", "scope"),
-    ("std.concurrency.task.with_task_scope", "scope"),
     ("std.concurrency.task.with_task_scope_options", "scope"),
     ("std.concurrency.stream.stream_batch.completed", "stream"),
     ("std.concurrency.stream.stream_batch.dropped", "stream"),
@@ -157,7 +154,7 @@ pub fn catalog_contract() -> StdlibContractV3 {
 fn actor_p50_signature(path: &str) -> Option<Signature> {
     let named_ty = |name: &str, args| named(name, args);
     let result = |ok, error| named_ty("Result", vec![ok, error]);
-    let future = |value| named_ty("Future", vec![value]);
+    let work = |value| function(Vec::new(), value);
     let async_error = || named_ty("AsyncError", vec![]);
     let actor_ref = |value| named_ty("ActorRef", vec![value]);
     let sender = |value| named_ty("DslSender", vec![value]);
@@ -412,7 +409,7 @@ fn actor_p50_signature(path: &str) -> Option<Signature> {
             ownership.push(Ownership::Copy);
             (
                 type_parameters,
-                future(result(value, async_error())),
+                result(value, async_error()),
                 vec!["async".into(), "timer".into()],
             )
         }
@@ -514,7 +511,7 @@ fn actor_p50_signature(path: &str) -> Option<Signature> {
             ownership = vec![Ownership::BorrowedMut];
             (
                 vec![tp("T")],
-                future(result(var("T"), async_error())),
+                result(var("T"), async_error()),
                 vec!["async".into()],
             )
         }
@@ -532,10 +529,7 @@ fn actor_p50_signature(path: &str) -> Option<Signature> {
             ownership = vec![Ownership::Borrowed, Ownership::Owned];
             (
                 vec![tp("T")],
-                future(result(
-                    TypeExpr::primitive(PrimitiveType::Unit),
-                    async_error(),
-                )),
+                result(TypeExpr::primitive(PrimitiveType::Unit), async_error()),
                 vec!["async".into()],
             )
         }
@@ -569,7 +563,7 @@ fn actor_p50_signature(path: &str) -> Option<Signature> {
                             var("State"),
                             named_ty("ActorContext", vec![]),
                         ],
-                        future(TypeExpr::primitive(PrimitiveType::Unit)),
+                        TypeExpr::primitive(PrimitiveType::Unit),
                     ),
                 },
             ];
@@ -889,21 +883,7 @@ fn actor_p50_signature(path: &str) -> Option<Signature> {
                 vec!["async".into()],
             )
         }
-        "std.concurrency.task.future.map" => {
-            parameters = vec![
-                Parameter {
-                    name: "future".into(),
-                    ty: future(var("T")),
-                },
-                Parameter {
-                    name: "mapper".into(),
-                    ty: function(vec![var("T")], var("U")),
-                },
-            ];
-            ownership = vec![Ownership::Borrowed, Ownership::Borrowed];
-            (vec![tp("T"), tp("U")], future(var("U")), vec!["mem".into()])
-        }
-        "std.concurrency.task.join_task" => {
+        "std.concurrency.task.result" => {
             parameters = vec![Parameter {
                 name: "task".into(),
                 ty: named_ty("Task", vec![var("T")]),
@@ -933,7 +913,7 @@ fn actor_p50_signature(path: &str) -> Option<Signature> {
                 Vec::new(),
             )
         }
-        "std.concurrency.task.sleep_async" => {
+        "std.concurrency.task.sleep" => {
             parameters = vec![Parameter {
                 name: "duration".into(),
                 ty: named_ty("Duration", vec![]),
@@ -941,27 +921,15 @@ fn actor_p50_signature(path: &str) -> Option<Signature> {
             ownership = vec![Ownership::Copy];
             (
                 Vec::new(),
-                future(TypeExpr::primitive(PrimitiveType::Unit)),
-                vec!["mem".into()],
-            )
-        }
-        "std.concurrency.task.spawn" => {
-            parameters = vec![Parameter {
-                name: "future".into(),
-                ty: future(var("T")),
-            }];
-            ownership = vec![Ownership::Owned];
-            (
-                vec![tp("T")],
-                named_ty("Task", vec![var("T")]),
-                vec!["scheduler".into()],
+                TypeExpr::primitive(PrimitiveType::Unit),
+                vec!["scheduler".into(), "io.timer".into()],
             )
         }
         "std.concurrency.task.spawn_supervised" => {
             parameters = vec![
                 Parameter {
-                    name: "future".into(),
-                    ty: future(var("T")),
+                    name: "work".into(),
+                    ty: work(var("T")),
                 },
                 Parameter {
                     name: "strategy".into(),
@@ -979,21 +947,15 @@ fn actor_p50_signature(path: &str) -> Option<Signature> {
                 vec!["scheduler".into(), "io.timer".into(), "audit".into()],
             )
         }
-        "std.concurrency.task.task_scope.cancel_all" => {
-            parameters = vec![
-                Parameter {
-                    name: "scope".into(),
-                    ty: named_ty("TaskScope", vec![]),
-                },
-                Parameter {
-                    name: "reason".into(),
-                    ty: named_ty("Option", vec![TypeExpr::primitive(PrimitiveType::String)]),
-                },
-            ];
-            ownership = vec![Ownership::BorrowedMut, Ownership::Borrowed];
+        "std.concurrency.task.task_scope.cancel" => {
+            parameters = vec![Parameter {
+                name: "scope".into(),
+                ty: named_ty("TaskScope", vec![]),
+            }];
+            ownership = vec![Ownership::BorrowedMut];
             (
                 Vec::new(),
-                result(TypeExpr::primitive(PrimitiveType::Unit), async_error()),
+                TypeExpr::primitive(PrimitiveType::Unit),
                 vec!["async".into(), "audit".into()],
             )
         }
@@ -1016,8 +978,8 @@ fn actor_p50_signature(path: &str) -> Option<Signature> {
                     ty: named_ty("TaskScope", vec![]),
                 },
                 Parameter {
-                    name: "future".into(),
-                    ty: future(var("T")),
+                    name: "work".into(),
+                    ty: work(var("T")),
                 },
             ];
             ownership = vec![Ownership::Borrowed, Ownership::Owned];
@@ -1025,21 +987,6 @@ fn actor_p50_signature(path: &str) -> Option<Signature> {
                 vec![tp("T")],
                 named_ty("Task", vec![var("T")]),
                 vec!["scheduler".into()],
-            )
-        }
-        "std.concurrency.task.with_task_scope" => {
-            parameters = vec![Parameter {
-                name: "body".into(),
-                ty: function(
-                    vec![named_ty("TaskScope", vec![])],
-                    result(var("T"), async_error()),
-                ),
-            }];
-            ownership = vec![Ownership::Borrowed];
-            (
-                vec![tp("T")],
-                result(var("T"), async_error()),
-                vec!["async".into(), "timer".into(), "audit".into()],
             )
         }
         "std.concurrency.task.with_task_scope_options" => {
@@ -1066,19 +1013,19 @@ fn actor_p50_signature(path: &str) -> Option<Signature> {
         "std.concurrency.task.timeout" => {
             parameters = vec![
                 Parameter {
-                    name: "future".into(),
-                    ty: future(var("T")),
-                },
-                Parameter {
                     name: "duration".into(),
                     ty: named_ty("Duration", vec![]),
                 },
+                Parameter {
+                    name: "work".into(),
+                    ty: work(var("T")),
+                },
             ];
-            ownership = vec![Ownership::Owned, Ownership::Copy];
+            ownership = vec![Ownership::Copy, Ownership::Owned];
             (
                 vec![tp("T")],
-                future(result(var("T"), async_error())),
-                vec!["mem".into()],
+                result(var("T"), async_error()),
+                vec!["scheduler".into(), "io.timer".into()],
             )
         }
         _ => return None,
@@ -1135,9 +1082,6 @@ fn evidence(status: Availability, lane: &str) -> AvailabilityEvidence {
 }
 fn execution(path: &str, lane: &str) -> ExecutionContractV3 {
     let custom = match path {
-        "std.concurrency.task.with_task_scope" => {
-            Some("std-concurrency-task-with-task-scope.lowering-v1")
-        }
         "std.concurrency.task.with_task_scope_options" => {
             Some("std-concurrency-task-with-task-scope-options.lowering-v1")
         }
@@ -1148,16 +1092,15 @@ fn execution(path: &str, lane: &str) -> ExecutionContractV3 {
         && !path.starts_with("std.concurrency.plan.");
     let direct_slice = if matches!(
         path,
-        "std.concurrency.task.with_task_scope" | "std.concurrency.task.with_task_scope_options"
+        "std.concurrency.task.with_task_scope_options"
     ) {
         "P50-concurrency-portable-std-test-only-002"
     } else if matches!(
         path,
         "std.concurrency.task.restart_strategy.permanent"
-            | "std.concurrency.task.sleep_async"
-            | "std.concurrency.task.spawn"
+            | "std.concurrency.task.sleep"
             | "std.concurrency.task.spawn_supervised"
-            | "std.concurrency.task.task_scope.cancel_all"
+            | "std.concurrency.task.task_scope.cancel"
             | "std.concurrency.task.task_scope.join_all"
             | "std.concurrency.task.task_scope.spawn"
             | "std.concurrency.task.timeout"
@@ -1171,8 +1114,7 @@ fn execution(path: &str, lane: &str) -> ExecutionContractV3 {
             | "std.concurrency.stream.stream_batch.pending"
             | "std.concurrency.stream.with_plan"
             | "std.concurrency.stream.with_resource_limits"
-            | "std.concurrency.task.future.map"
-            | "std.concurrency.task.join_task"
+            | "std.concurrency.task.result"
     ) {
         "P50-concurrency-portable-std-test-only-006"
     } else if matches!(
@@ -1691,16 +1633,8 @@ fn actor_p50_abis() -> Vec<ArtifactAbiContractV3> {
             ],
         ),
         (
-            "std.concurrency.task.future.map",
-            "reml_std_concurrency_task_future_map",
-            vec![
-                pointer("future", Ownership::Borrowed),
-                pointer("mapper", Ownership::Borrowed),
-            ],
-        ),
-        (
-            "std.concurrency.task.join_task",
-            "reml_std_concurrency_task_join_task",
+            "std.concurrency.task.result",
+            "reml_std_concurrency_task_result_v1",
             vec![pointer("task", Ownership::BorrowedMut)],
         ),
         (
@@ -1709,31 +1643,23 @@ fn actor_p50_abis() -> Vec<ArtifactAbiContractV3> {
             vec![scalar("max_restarts"), pointer("within", Ownership::Copy)],
         ),
         (
-            "std.concurrency.task.sleep_async",
-            "reml_std_concurrency_task_sleep_async",
+            "std.concurrency.task.sleep",
+            "reml_std_concurrency_task_sleep_v1",
             vec![pointer("duration", Ownership::Copy)],
-        ),
-        (
-            "std.concurrency.task.spawn",
-            "reml_std_concurrency_task_spawn",
-            vec![pointer("future", Ownership::Owned)],
         ),
         (
             "std.concurrency.task.spawn_supervised",
             "reml_std_concurrency_task_spawn_supervised",
             vec![
-                pointer("future", Ownership::Owned),
+                pointer("work", Ownership::Owned),
                 pointer("strategy", Ownership::Borrowed),
                 pointer("scheduler", Ownership::Borrowed),
             ],
         ),
         (
-            "std.concurrency.task.task_scope.cancel_all",
-            "reml_std_concurrency_task_task_scope_cancel_all",
-            vec![
-                pointer("scope", Ownership::BorrowedMut),
-                pointer("reason", Ownership::Borrowed),
-            ],
+            "std.concurrency.task.task_scope.cancel",
+            "reml_std_concurrency_task_task_scope_cancel_v1",
+            vec![pointer("scope", Ownership::BorrowedMut)],
         ),
         (
             "std.concurrency.task.task_scope.join_all",
@@ -1745,15 +1671,15 @@ fn actor_p50_abis() -> Vec<ArtifactAbiContractV3> {
             "reml_std_concurrency_task_task_scope_spawn",
             vec![
                 pointer("scope", Ownership::Borrowed),
-                pointer("future", Ownership::Owned),
+                pointer("work", Ownership::Owned),
             ],
         ),
         (
             "std.concurrency.task.timeout",
-            "reml_std_concurrency_task_timeout",
+            "reml_std_concurrency_task_timeout_v2",
             vec![
-                pointer("future", Ownership::Owned),
                 pointer("duration", Ownership::Copy),
+                pointer("work", Ownership::Owned),
             ],
         ),
     ];
@@ -1768,14 +1694,23 @@ fn actor_p50_abis() -> Vec<ArtifactAbiContractV3> {
             calling_convention: CallingConvention::C,
             shape: AbiShape::Explicit {
                 parameters: parameters.clone(),
-                result: if *path == "std.concurrency.actor.reply" {
-                    AbiType::Scalar {
+                result: match *path {
+                    "std.concurrency.actor.reply" => AbiType::Scalar {
                         scalar: AbiScalar::Bool,
+                    },
+                    "std.concurrency.task.sleep" | "std.concurrency.task.task_scope.cancel" => {
+                        AbiType::Scalar {
+                            scalar: AbiScalar::Void,
+                        }
                     }
-                } else {
-                    ptr_ty()
+                    _ => ptr_ty(),
                 },
-                result_ownership: if *path == "std.concurrency.actor.reply" {
+                result_ownership: if matches!(
+                    *path,
+                    "std.concurrency.actor.reply"
+                        | "std.concurrency.task.sleep"
+                        | "std.concurrency.task.task_scope.cancel"
+                ) {
                     Ownership::Copy
                 } else {
                     Ownership::Owned
@@ -1901,23 +1836,23 @@ fn tp(name: &str) -> TypeParameter {
 mod tests {
     use super::*;
     #[test]
-    fn concurrency_classifies_58_values_into_45_direct_two_custom_and_11_unsupported() {
+    fn concurrency_classifies_55_values_into_43_direct_one_custom_and_11_unsupported() {
         let c = catalog_contract();
         validate_contract_v3(&c).unwrap();
-        assert_eq!(c.surfaces.len(), 58);
+        assert_eq!(c.surfaces.len(), 55);
         assert_eq!(
             c.execution
                 .iter()
                 .filter(|e| matches!(e.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            45
+            43
         );
         assert_eq!(
             c.execution
                 .iter()
                 .filter(|e| matches!(e.route, ExecutionRouteV3::CustomLlvm { .. }))
                 .count(),
-            2
+            1
         );
         assert_eq!(
             c.execution
@@ -1926,7 +1861,7 @@ mod tests {
                 .count(),
             11
         );
-        assert_eq!(c.artifact_abis.len(), 59);
+        assert_eq!(c.artifact_abis.len(), 57);
     }
 
     #[test]
@@ -2078,8 +2013,7 @@ mod tests {
             "std.concurrency.stream.stream_batch.pending",
             "std.concurrency.stream.with_plan",
             "std.concurrency.stream.with_resource_limits",
-            "std.concurrency.task.future.map",
-            "std.concurrency.task.join_task",
+            "std.concurrency.task.result",
         ];
         for path in paths {
             let frontend = contract
@@ -2119,7 +2053,6 @@ mod tests {
     fn p50_two_task_scope_values_have_full_signatures_and_custom_llvm_abi() {
         let contract = catalog_contract();
         for path in [
-            "std.concurrency.task.with_task_scope",
             "std.concurrency.task.with_task_scope_options",
         ] {
             let key = SurfaceKey::from_category_path(StdlibCategory::Value, path);
@@ -2215,9 +2148,8 @@ mod tests {
     fn five_canonical_task_paths_have_no_aliases() {
         let contract = catalog_contract();
         let canonical = [
-            "std.concurrency.task.future.map",
             "std.concurrency.task.restart_strategy.permanent",
-            "std.concurrency.task.task_scope.cancel_all",
+            "std.concurrency.task.task_scope.cancel",
             "std.concurrency.task.task_scope.join_all",
             "std.concurrency.task.task_scope.spawn",
         ];

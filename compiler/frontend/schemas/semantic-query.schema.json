@@ -77,11 +77,10 @@
     "signature": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["parameters", "return_type", "is_async", "is_unsafe"],
+      "required": ["parameters", "return_type", "is_unsafe"],
       "properties": {
         "parameters": { "type": "array", "items": { "$ref": "#/$defs/parameter" } },
         "return_type": { "type": "string", "minLength": 1 },
-        "is_async": { "type": "boolean" },
         "is_unsafe": { "type": "boolean" },
         "call_effects": { "$ref": "#/$defs/effectRow" }
       }

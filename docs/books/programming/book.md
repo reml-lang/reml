@@ -23446,13 +23446,13 @@ current Remlのcancellation tokenやstructured concurrency構文は未確認で�
 
 #### 10I.1 Cancellation safety
 
-cancellation safetyは、どのawaitやoperationで停止してもinvariantを保つ性質です。各cancel点で、変更前、準備済み、commit済みのどのstateかを確認します。
+cancellation safetyは、どの待機やoperationで停止してもinvariantを保つ性質です。各cancel点で、変更前、準備済み、commit済みのどのstateかを確認します。
 
 commit前なら変更をabortし、resourceを解放できます。commit後は外部状態が変わっているため、cancelledだけではcallerが再実行の可否を判断できません。operation idで結果を照会し、確定済みか不明かを区別します。
 
 親taskはcleanupを待ち、child taskも停止またはjoinします。detached childを残すと、親のcancel後もwriteや通知が進みます。
 
-current Remlのawait cancellation semanticsは未確認です。prepare/commit、resource、child ownershipのoracleだけを示します。
+Remlでは、取り消したtaskは待機地点で止まり、`defer`を実行してから終わります。ここではprepare/commit、resource、child ownershipのoracleだけを示します。詳しい規則はV10で扱います。
 
 #### 10I.2 Timeout
 
@@ -24141,7 +24141,7 @@ handler runtime成功は本巻のevidenceに含まれません。未確認のhan
 
 | V05の問い | task boundaryで加わる問い |
 | --- | --- |
-| どのvalueが返るか | どのtaskが値をproduceし、誰がawaitするか |
+| どのvalueが返るか | どのtaskが値をproduceし、誰がjoinするか |
 | どのfailureが返るか | 失敗はparent、sibling、supervisorの誰へ届くか |
 | どのeffectが起こり得るか | 複数taskのeffect順序をどこまで保証するか |
 | failure前に何が済んだか | partial progressを誰が観測・回復するか |
@@ -24150,7 +24150,7 @@ timeoutは単純な`Err`名ではありません。期限までに応答がな�
 
 cancellationも「処理を止める」一語では足りません。誰がcancelを要求し、taskがどのpointで観測し、取得済みresourceを誰が閉じるかを決めます。cancel後のcleanup failureや、既に公開したpartial resultもcontractに含まれます。
 
-detached taskの反例を考えます。task内部で`Err`が返っても、handleを誰もawaitせず、supervisorも記録しなければfailureは観測されません。型が`Result`でも、届け先とjoin policyがなければ回復actionへつながらないのです。
+detached taskの反例を考えます。task内部で`Err`が返っても、handleを誰もjoinせず、supervisorも記録しなければfailureは観測されません。型が`Result`でも、届け先とjoin policyがなければ回復actionへつながらないのです。
 
 capabilityの委譲にもtask境界があります。parentが持つ広いscopeをchildへそのまま渡すと、必要以上のresourceへ作用できます。operation、resource scope、lifetimeを絞り、task終了やcancel時にgrantとresourceのownerがどう戻るかを確認します。
 
@@ -36206,17 +36206,17 @@ read-only gateとして使います。
 
 プログラムが一つの入力を受け取り、一つの結果を返すだけなら、実行の順序はソースコードを上から追えば理解できます。ところが、ファイルを読みながらネットワーク応答を待ち、複数のrequestを処理し、期限切れの仕事を取り消すようになると、「次にどの式が進むか」は一つに定まりません。ここで必要なのは単なる高速化の技法ではありません。いつ仕事を開始し、誰が完了を待ち、失敗をどこへ返し、不要になった仕事を誰が止め、資源をいつ解放するかという生存期間の設計です。
 
-本巻では並行処理を、同時に走る処理の数ではなく、複数の進行中の仕事が持つ契約として学びます。Task、Future、scheduler、取消、タイムアウト、channel、actor、ストリーム、backpressureを順に導入します。用語をAPI名だけで済ませず、各概念がどの状態を持ち、どのeventで状態が変わり、どこに失敗が現れるかを追います。継続教材は、V09の`session-report`を複数ファイルへ拡張した上限付きセッション pipelineです。入力を読み、解析し、集計し、結果を順序どおりに公開します。ただし同時実行数とqueue容量を制限し、取消し後に子taskを残しません。
+本巻では並行処理を、同時に走る処理の数ではなく、複数の進行中の仕事が持つ契約として学びます。関数、Task、scheduler、取消、タイムアウト、channel、actor、ストリーム、backpressureを順に導入します。用語をAPI名だけで済ませず、各概念がどの状態を持ち、どのeventで状態が変わり、どこに失敗が現れるかを追います。継続教材は、V09の`session-report`を複数ファイルへ拡張した上限付きセッション pipelineです。入力を読み、解析し、集計し、結果を順序どおりに公開します。ただし同時実行数とqueue容量を制限し、取消し後に子taskを残しません。
 
-Remlの現行実装では、Future/task、TaskScope、timeout、bounded stream、actor channelと限定callback/ask sliceが公開MIRの主処理まで到達します。教材は`reml check`だけでなく`reml test --engine mir --report json`で`main_executed=true`、操作数、task/scope ID、pending数を確かめます。一方、nativeのFuture mapper、stream constructor、actor callback bridgeは未接続経路をfail closedにし、MIR成功をnative、AOT、JIT、Wasmへ一般化しません。本書は型検査、engine実行、runtime責任層、対象targetを分けて表示します。
+Remlの現行実装では、task、scope、timeout、bounded stream、actor channelと限定callback/ask sliceが公開MIRの主処理まで到達します。教材は`reml check`だけでなく`reml test --engine mir --report json`で`main_executed=true`、操作数、task/scope ID、pending数を確かめます。一方、nativeのstream constructor、actor callback bridgeは未接続経路をfail closedにし、MIR成功をnative、AOT、JIT、Wasmへ一般化しません。本書は型検査、engine実行、runtime責任層、対象targetを分けて表示します。
 
-到達点は四つです。第一に、Task、Future、schedulerを別概念として説明し、spawnからjoinまでのresult 所有権を設計できます。第二に、構造化 concurrencyを使って子の生存期間を字句的スコープへ閉じ込め、取消と後始末をプロトコルとして扱えます。第三に、共有状態とメッセージ passingを比較し、channel、actor、ストリームのcapacityとbackpressureを決められます。第四に、競合を再現可能なテストへ変換し、throughputだけでなくlatency、公平性、資源上限を測定できます。
+到達点は四つです。第一に、関数、Task、schedulerを別概念として説明し、spawnからjoinまでのresult 所有権を設計できます。第二に、構造化 concurrencyを使って子の生存期間を字句的スコープへ閉じ込め、取消と後始末をプロトコルとして扱えます。第三に、共有状態とメッセージ passingを比較し、channel、actor、ストリームのcapacityとbackpressureを決められます。第四に、競合を再現可能なテストへ変換し、throughputだけでなくlatency、公平性、資源上限を測定できます。
 
 #### この巻の読み方
 
 並行処理を読むときは、まずTaskを箱として描き、親子関係、待機先、所有する資源を書き込みます。次に、実行順を一つだけ固定せず、二つのeventの順序が入れ替わる場合を考えます。どの順序でも不変条件が保たれ、成功・失敗・取消しの結果が一つだけ回収されることが目標です。
 
-現行性の表示にも注意してください。純粋模型3件に加え、Future/task、scope、timeout、stream、actorの7教材が公開MIRで実行できます。各例は成功値だけでなく、二重join、timeout、capacity超過、empty/closed、resource limitを構造化結果として観測します。未選定のactor link/monitor/transportとnative未接続bridgeは境界のままです。
+現行性の表示にも注意してください。純粋模型3件に加え、spawn/join、scope、timeout、stream、actorの7教材が公開MIRで実行できます。各例は成功値だけでなく、二重join、timeout、capacity超過、empty/closed、resource limitを構造化結果として観測します。未選定のactor link/monitor/transportとnative未接続bridgeは境界のままです。
 
 <!-- racpeh-current-edition-20260824 -->
 
@@ -36228,7 +36228,7 @@ Remlの現行実装では、Future/task、TaskScope、timeout、bounded stream�
 
 まず正常な入力を一つ置き、章内の各見出しで同じ入力がどう表現されるかを追ってください。次に条件を一つだけ壊し、どの境界で拒否され、何が外部へ残るかを記録します。正常例と失敗例を同じ語彙で説明できれば、API名の暗記ではなく契約として理解できています。
 
-章を読み終えた時点で「一コアなら競合しないと考えない」と言い切れることも重要です。最後の節からは、仕事をTask、Future、Schedulerへ分けるという問いへ進みます。
+章を読み終えた時点で「一コアなら競合しないと考えない」と言い切れることも重要です。最後の節からは、仕事を関数、Task、Schedulerへ分けるという問いへ進みます。
 
 #### 1.1 Parallelismとの違い
 
@@ -36242,7 +36242,7 @@ concurrencyは複数の仕事が未完了のまま共存し、実行可能な仕
 
 最初の入力では実行順、共有状態、完了幅を記録します。二つ目では「瞬間の状態ではなく全交差順序で保つ不変条件を書く」という判断がどこで変わるかを追います。複数条件を同時に変えず、実行エンジン、対象環境、能力、フィクスチャを同じにしてください。そうすれば、観測差をこの見出しの契約へ帰属できます。
 
-対照例から「一コアなら競合しないと考えない」という限界も説明できたら、仕事をTask、Future、Schedulerへ分けるという次の問いへ進みます。
+対照例から「一コアなら競合しないと考えない」という限界も説明できたら、仕事を関数、Task、Schedulerへ分けるという次の問いへ進みます。
 
 #### 1.2 状態ではなく不変条件から始める
 
@@ -36258,7 +36258,7 @@ concurrencyは複数の仕事が未完了のまま共存し、実行可能な仕
 2. 「瞬間の状態ではなく全交差順序で保つ不変条件を書く」という判断を、どの型または状態遷移が表しますか。
 3. 実行順、共有状態、完了幅のどれをテストで観測し、どれを証拠の非対象として残しますか。
 
-三問への答えが一つの因果関係になれば、「一コアなら競合しないと考えない」という判断基準を適用できます。次の査読対象は、仕事をTask、Future、Schedulerへ分けるという接続です。
+三問への答えが一つの因果関係になれば、「一コアなら競合しないと考えない」という判断基準を適用できます。次の査読対象は、仕事を関数、Task、Schedulerへ分けるという接続です。
 
 #### 1.3 実行可能モデル: scheduling 判断
 
@@ -36294,7 +36294,7 @@ fn main() -> int {
 
 各段階で失敗したときの返却値、公開済み状態、途中成果物、保持中資源を記録してください。その記録を正常経路と照合し、「瞬間の状態ではなく全交差順序で保つ不変条件を書く」という判断がソースコードのどこに現れるかを特定します。観測には実行順、共有状態、完了幅を使います。
 
-逆算しても説明できない状態があれば、そこは未確認です。「一コアなら競合しないと考えない」という停止条件を保ち、「仕事をTask、Future、Schedulerへ分ける」という次の課題へ引き渡します。
+逆算しても説明できない状態があれば、そこは未確認です。「一コアなら競合しないと考えない」という停止条件を保ち、「仕事を関数、Task、Schedulerへ分ける」という次の課題へ引き渡します。
 
 #### 1.4 手順追跡 1: lost update
 
@@ -36311,23 +36311,23 @@ fn main() -> int {
 - 観測: 実行順、共有状態、完了幅
 - 非保証: 一コアなら競合しないと考えない
 
-四点を同じ言葉で正常例と失敗例へ適用してください。返却値だけでなく、外部状態と保持中資源まで書くと、どの境界が判断したかを説明できます。次は、仕事をTask、Future、Schedulerへ分けるという接続へ進みます。
+四点を同じ言葉で正常例と失敗例へ適用してください。返却値だけでなく、外部状態と保持中資源まで書くと、どの境界が判断したかを説明できます。次は、仕事を関数、Task、Schedulerへ分けるという接続へ進みます。
 
-### 2. Task、Future、Scheduler
+### 2. 関数、Task、Scheduler
 
 ##### この章の読み方
 
-この章では、Task、Future、Schedulerの役割を扱います。中心となる判断は「計算表現、実行単位、選択機構を別の契約にする」です。後続の見出しでは、ready、running、suspended、completedを順に観測します。
+この章では、関数、Task、Schedulerの役割を扱います。中心となる判断は「計算表現、実行単位、選択機構を別の契約にする」です。後続の見出しでは、ready、running、suspended、completedを順に観測します。
 
 まず正常な入力を一つ置き、章内の各見出しで同じ入力がどう表現されるかを追ってください。次に条件を一つだけ壊し、どの境界で拒否され、何が外部へ残るかを記録します。正常例と失敗例を同じ語彙で説明できれば、API名の暗記ではなく契約として理解できています。
 
-章を読み終えた時点で「Future作成だけで進行すると断定しない」と言い切れることも重要です。最後の節からは、子仕事の生存期間を親へ閉じるという問いへ進みます。
+章を読み終えた時点で「関数を渡しただけで進行すると断定しない」と言い切れることも重要です。最後の節からは、子仕事の生存期間を親へ閉じるという問いへ進みます。
 
 #### 2.1 三つを混同しない
 
-Futureは将来値または失敗を生む計算の表現であり、作っただけでは進行するとは限りません。Taskはその計算をschedulerへ登録し、進行、完了、取消しの生存期間を持たせた実行単位です。Schedulerは実行可能なtaskを選び、workerやevent loopへ割り当てる機構です。
+Remlでは、時間のかかる計算も普通の関数で表します。待つ関数を呼ぶと、完了してから値が返ります。関数を値として渡しただけでは何も進みません。Taskはその計算をschedulerへ登録し、進行、完了、取消しの生存期間を持たせた実行単位です。Schedulerは実行可能なtaskを選び、workerやevent loopへ割り当てる機構です。
 
-APIがFutureを返すからbackgroundで自動実行される、spawnしたから結果が自動回収される、awaitしたからthreadが必ずブロックする、と推測してはいけません。Futureがlazyかeagerか、poll型かcallback型か、awaitがworkerを解放するか、task ハンドルをdropしたときにcancelするかdetachするかはruntime 契約です。
+待つ関数を呼んだからOSのthreadが必ずブロックする、spawnしたから結果が必ず届く、と推測してはいけません。Remlの実行系は、待っているtaskの代わりに別のtaskを進めます。`spawn` は `scope` の中でだけ使え、`scope` は子がすべて終わるまで戻りません。子の失敗は残りの子を取り消し、親へ伝わります。言語によっては、未完了の計算を `Future` や `Promise` という値で表し、`await` で結果を取り出します。その場合は、値を作った時点で進むのか、待つまで進まないのかも契約に含まれます。
 
 ##### 対照例を作る
 
@@ -36335,7 +36335,7 @@ APIがFutureを返すからbackgroundで自動実行される、spawnしたか�
 
 最初の入力ではready、running、suspended、completedを記録します。二つ目では「計算表現、実行単位、選択機構を別の契約にする」という判断がどこで変わるかを追います。複数条件を同時に変えず、実行エンジン、対象環境、能力、フィクスチャを同じにしてください。そうすれば、観測差をこの見出しの契約へ帰属できます。
 
-対照例から「Future作成だけで進行すると断定しない」という限界も説明できたら、子仕事の生存期間を親へ閉じるという次の問いへ進みます。
+対照例から「関数を渡しただけで進行すると断定しない」という限界も説明できたら、子仕事の生存期間を親へ閉じるという次の問いへ進みます。
 
 #### 2.2 Taskの状態機械
 
@@ -36351,53 +36351,58 @@ result 所有権も状態機械の一部です。完了値をハンドルが一�
 2. 「計算表現、実行単位、選択機構を別の契約にする」という判断を、どの型または状態遷移が表しますか。
 3. ready、running、suspended、completedのどれをテストで観測し、どれを証拠の非対象として残しますか。
 
-三問への答えが一つの因果関係になれば、「Future作成だけで進行する」と断定するような過剰な一般化を避けられます。次の査読対象は、子仕事の生存期間を親へ閉じるという接続です。
+三問への答えが一つの因果関係になれば、「関数を渡しただけで進行する」と断定するような過剰な一般化を避けられます。次の査読対象は、子仕事の生存期間を親へ閉じるという接続です。
 
-#### 2.3 現行 Future 公開面
+#### 2.3 待つ関数の公開面
 
 <!-- book-example: V10-B001 -->
 ```reml
-module Book.V10.FutureSurface
+module Book.V10.SleepSurface
 
 use std.concurrency.task as Task
 use std.time.duration as Duration
 
-fn delayed_value() -> Future<int> {
-  Task.future.map(Task.sleep_async(Duration.from_millis(1)), _ => 42)
+fn delayed_value() -> int {
+  Task.sleep(Duration.from_millis(1))
+  42
 }
 
 fn main() -> int {
-  let _: Future<int> = delayed_value()
+  let _: () -> int = delayed_value
   0
 }
 ```
 
-`sleep_async`と`Task.future.map`は公開MIRで遅延値を作り、`spawn`がtask tableへ登録し、`join_task`が結果を一度だけ回収します。次の教材ではmapper一回評価、task ID、spawn/joinの操作順を確認します。Future作成だけでは進行せず、native未接続bridgeはfail closedです。
+`Task.sleep`は指定した時間を待ってから戻ります。`delayed_value`の型は`() -> int`で、待つ関数も待たない関数も同じ形です。次の教材では、この形の関数を`spawn`で同時に進め、`join`で値を一度だけ受け取ります。
 
 ##### 失敗から逆算する
 
-「2.3 現行 Future 公開面」に関係する最後の操作から、処理を一段ずつ逆向きにたどります。コードは入力値、分岐、返却値の順に追い、型検査できた範囲と実行して観測した範囲を分けて記録します。
+「2.3 待つ関数の公開面」に関係する最後の操作から、処理を一段ずつ逆向きにたどります。コードは入力値、分岐、返却値の順に追い、型検査できた範囲と実行して観測した範囲を分けて記録します。
 
 各段階で失敗したときの返却値、公開済み状態、途中成果物、保持中資源を記録してください。その記録を正常経路と照合し、「計算表現、実行単位、選択機構を別の契約にする」という判断がソースコードのどこに現れるかを特定します。観測にはready、running、suspended、completedを使います。
 
-逆算しても説明できない状態があれば、そこは未確認です。「Future作成だけで進行すると断定しない」という停止条件を保ち、「子仕事の生存期間を親へ閉じる」という次の課題へ引き渡します。
+逆算しても説明できない状態があれば、そこは未確認です。「関数を渡しただけで進行すると断定しない」という停止条件を保ち、「子仕事の生存期間を親へ閉じる」という次の課題へ引き渡します。
 
 <!-- racpeh-current-edition-20260824 -->
 <!-- book-example: V10-E004 -->
 ```reml
-module Book.V10.FutureSpawnJoin
+module Book.V10.SpawnJoin
 
 use std.concurrency.task as Task
 use std.time.duration as Duration
 
+fn delayed(value: int) -> int {
+  Task.sleep(Duration.from_millis(1))
+  value
+}
+
 fn main() -> int {
-  let future: Future<int> =
-    Task.future.map(Task.sleep_async(Duration.from_millis(1)), _ => 42)
-  let task: Task<int> = Task.spawn(future)
-  match Task.join_task(task) with
-    | Ok(42) -> 0
-    | Ok(_) -> 2
-    | Err(_) -> 1
+  let total = scope {
+    let left = spawn delayed(40)
+    let right = spawn delayed(2)
+    (join left) + (join right)
+  }
+  if total == 42 then 0 else 1
 }
 ```
 
@@ -36409,25 +36414,23 @@ joinの順序は性能に影響します。「A、B、Cをspawnした直後、A�
 
 ##### 読み解きの焦点
 
-「2.4 Spawnとjoin」では、Task、Future、Schedulerの役割のうち、この見出しが受け持つ判断を切り出します。この語や判断を単独で暗記せず、直前の入力が何で、どの判断を経て、何を観測できるかという関係で読みます。
+「2.4 Spawnとjoin」では、関数、Task、Schedulerの役割のうち、この見出しが受け持つ判断を切り出します。この語や判断を単独で暗記せず、直前の入力が何で、どの判断を経て、何を観測できるかという関係で読みます。
 
 - 入力: この判断へ入る値、外部状態、前提条件
 - 判断: 計算表現、実行単位、選択機構を別の契約にする
 - 観測: ready、running、suspended、completed
-- 非保証: Future作成だけで進行すると断定しない
+- 非保証: 関数を渡しただけで進行すると断定しない
 
 四点を同じ言葉で正常例と失敗例へ適用してください。返却値だけでなく、外部状態と保持中資源まで書くと、どの境界が判断したかを説明できます。次は、子仕事の生存期間を親へ閉じるという接続へ進みます。
 
-#### 2.5 Compile-fail: spawnは任意値を受けない
+#### 2.5 Compile-fail: 標準関数のspawnは値を受けない
 
 <!-- book-example: V10-F003 -->
 ```reml
 module Book.V10.TaskSpawnType
 
-use std.concurrency.task as Task
-
-fn bad(scope: TaskScope) -> Task<int> {
-  Task.task_scope.spawn(scope, 42)
+fn bad(jobs: TaskScope) -> Task<int> {
+  jobs.spawn(42)
 }
 
 fn main() -> int {
@@ -36435,15 +36438,15 @@ fn main() -> int {
 }
 ```
 
-`spawn`が要求するのはFutureであり、intそのものではありません。現行フロントエンドは`type.mismatch`で拒否します。このエラーは初心者の書き間違いに見えますが、重要な意味を持ちます。判断の要点は「値と未完了計算を型で分離すれば、すでに計算済みの値をschedulerへ渡したと誤解することを防げる」です。
+構文の`spawn 42`は書けますが、標準関数の`jobs.spawn`が要求するのは引数のない関数`() -> int`であり、intそのものではありません。現行フロントエンドは`type.mismatch`で拒否します。このエラーは初心者の書き間違いに見えますが、重要な意味を持ちます。判断の要点は「計算済みの値とこれから行う計算を型で分離すれば、呼び出し側で計算を終えてからschedulerへ渡す誤りを防げる」です。
 
 ##### 対照例を作る
 
-「2.5 Compile-fail: spawnは任意値を受けない」を理解するには、正常入力と、条件を一つだけ変えた入力を並べます。コードは入力値、分岐、返却値の順に追い、型検査できた範囲と実行して観測した範囲を分けて記録します。
+「2.5 Compile-fail: 標準関数のspawnは値を受けない」を理解するには、正常入力と、条件を一つだけ変えた入力を並べます。コードは入力値、分岐、返却値の順に追い、型検査できた範囲と実行して観測した範囲を分けて記録します。
 
 最初の入力ではready、running、suspended、completedを記録します。二つ目では「計算表現、実行単位、選択機構を別の契約にする」という判断がどこで変わるかを追います。複数条件を同時に変えず、実行エンジン、対象環境、能力、フィクスチャを同じにしてください。そうすれば、観測差をこの見出しの契約へ帰属できます。
 
-対照例から「Future作成だけで進行すると断定しない」という限界も説明できたら、子仕事の生存期間を親へ閉じるという次の問いへ進みます。
+対照例から「関数を渡しただけで進行すると断定しない」という限界も説明できたら、子仕事の生存期間を親へ閉じるという次の問いへ進みます。
 
 ### 3. 構造化 concurrency
 
@@ -36485,12 +36488,12 @@ fn run_scope() -> Result<(), AsyncError> {
       cancel_on_timeout: true,
       origin: Some("book.v10"),
     },
-    scope => {
-      let future: Future<int> =
-        Task.future.map(Task.sleep_async(Duration.from_millis(1)), _ => 1)
-      let _: Task<int> = Task.task_scope.spawn(scope, future)
-      let _: Result<(), AsyncError> = Task.task_scope.join_all(scope)
-      Task.task_scope.cancel_all(scope, None)
+    jobs => {
+      let _: Task<int> = jobs.spawn(() => {
+        Task.sleep(Duration.from_millis(1))
+        1
+      })
+      jobs.join_all()
     }
   )
 }
@@ -36500,7 +36503,7 @@ fn main() -> int {
 }
 ```
 
-公開MIRは`with_task_scope_options`、`TaskScope.spawn`、`join_all`、`cancel_all`を実行し、scope IDとpending child数を報告します。次の教材ではscope出口までにpendingが0となることを確認します。runtime責任層はnormal/error/panic/timeout/cancelの各出口でcancel要求後に全childをjoinし、背景継続を残しません。
+子の生存期間を閉じる基本の書き方は構文の`scope`です。期限や計測名を付けるときは`with_task_scope_options`を使います。次の教材では、`scope jobs`で名前を付け、子の値を受け取ってから`jobs.cancel()`で残りを取り消します。`Task.result`は取消しを`Err`として返します。runtime責任層はnormal/error/panic/timeout/cancelの各出口でcancel要求後に全childをjoinし、背景継続を残しません。
 
 ##### 査読で確かめる
 
@@ -36520,27 +36523,22 @@ module Book.V10.TaskScopeLifecycle
 use std.concurrency.task as Task
 use std.time.duration as Duration
 
-fn scoped() -> Result<(), AsyncError> {
-  Task.with_task_scope_options(
-    {
-      join_timeout: None,
-      cancel_on_timeout: true,
-      origin: None,
-    },
-    scope => {
-      let future: Future<int> =
-        Task.future.map(Task.sleep_async(Duration.from_millis(1)), _ => 42)
-      let _: Task<int> = Task.task_scope.spawn(scope, future)
-      let _: Result<(), AsyncError> = Task.task_scope.join_all(scope)
-      Task.task_scope.cancel_all(scope, None)
-    }
-  )
+fn delayed(milliseconds: int, value: int) -> int {
+  Task.sleep(Duration.from_millis(milliseconds))
+  value
 }
 
 fn main() -> int {
-  match scoped() with
-    | Ok(()) -> 0
-    | Err(_) -> 1
+  let (first, second) = scope jobs {
+    let fast = jobs.spawn(() => delayed(1, 42))
+    let value = join fast
+    let slow = spawn delayed(20000, 1)
+    jobs.cancel()
+    (value, Task.result(slow))
+  }
+  match (first, second) with
+    | (42, Err(_)) -> 0
+    | _ -> 1
 }
 ```
 
@@ -36589,7 +36587,7 @@ fn main() -> int {
 
 取消は外側から計算を消去する操作ではありません。requestを送る側、requestを観測するtask、途中状態を整える後始末、terminal resultを待つjoinerによる協調プロトコルです。request発行が成功しても、taskはまだrunningかもしれません。APIとログでは`cancel_requested`と`cancelled`を区別します。
 
-cooperative 取消では、taskがawait、queue receive、loop 境界などの地点でトークンを確認します。CPU-bound loopが長時間そうした地点へ到達しなければ、cancel latencyが伸びます。一定量処理するごとにyieldや検査を行いますが、頻度を上げすぎればオーバーヘッドが増えます。必要な応答時間から検査 intervalを設計し、ベンチマークで確認します。
+cooperative 取消では、taskが時間待ち、queue receive、loop 境界などの地点でトークンを確認します。CPU-bound loopが長時間そうした地点へ到達しなければ、cancel latencyが伸びます。一定量処理するごとにyieldや検査を行いますが、頻度を上げすぎればオーバーヘッドが増えます。必要な応答時間から検査 intervalを設計し、ベンチマークで確認します。
 
 ##### 対照例を作る
 
@@ -36640,7 +36638,7 @@ fn main() -> int {
 
 #### 4.3 取消 safety
 
-関数が任意のawait 地点で停止しても不変条件を壊さない性質を取消 safetyと考えます。たとえば、queueからjobを取り出した直後、所有権記録を更新する前にcancelされるとjobが失われます。書き込み途中でcancelされ、公開ファイルが部分的な状態になることもあります。
+関数が任意の待機地点で停止しても不変条件を壊さない性質を取消 safetyと考えます。たとえば、queueからjobを取り出した直後、所有権記録を更新する前にcancelされるとjobが失われます。書き込み途中でcancelされ、公開ファイルが部分的な状態になることもあります。
 
 対策はcritical transitionを短いnon-cancellable区間にする、lease/ack プロトコルを使う、一時成果物から不可分公開する、再開可能なcheckpointを持つ、といった形になります。cancelを無期限にmaskすると応答性を失うため、mask範囲と最大時間を決めます。後始末自身もcancelされるか、後始末期限を超えたとき資源をどう隔離するかを設計します。
 
@@ -36700,14 +36698,19 @@ workerがchannelからjob Jをreceiveし、処理後にackするqueueを考え�
 module Book.V10.TimeoutSurface
 
 use std.concurrency.task as Task
+use std.time.duration as Duration
+
+fn limited(work: () -> int) -> Result<int, AsyncError> {
+  Task.timeout(Duration.from_millis(5), work)
+}
 
 fn main() -> string {
-  let _: (Future<()>, Duration) -> Future<Result<(), AsyncError>> = Task.timeout
+  let _: (() -> int) -> Result<int, AsyncError> = limited
   "task:timeout"
 }
 ```
 
-公開MIRの`timeout`は期限、取消理由、pending数を構造化eventへ記録し、対象Futureをtaskとして回収できます。runtimeのvirtual clock試験は同tickでReadyを優先し、期限超過時はcancel要求後にworkerをjoinします。次の教材はtimeout結果の後にtaskをspawn/joinし、背景継続を残さない経路を固定します。
+`timeout`は、期限と、引数のない関数を受け取ります。期限までに終われば`Ok`、過ぎれば関数の処理を取り消して`Err`を返します。runtimeのvirtual clock試験は同tickでReadyを優先し、期限超過時はcancel要求後にworkerをjoinします。次の教材は、期限切れの結果が返る時点で処理が片付いていることを固定します。
 
 この記録は弱点ではなく、技術書の信頼性を守る境界です。「仕様に書かれている」「型検査できる」「runtime unitにコードがある」「公開プログラムが動く」は別命題です。読者が自分の対象環境で再検証できるコマンドと失敗を示します。
 
@@ -36724,27 +36727,26 @@ fn main() -> string {
 <!-- racpeh-current-edition-20260824 -->
 <!-- book-example: V10-E006 -->
 ```reml
-module Book.V10.TimeoutCancelsFuture
+module Book.V10.TimeoutCancelsWork
 
 use std.concurrency.task as Task
 use std.time.duration as Duration
 
+fn slow() -> int {
+  Task.sleep(Duration.from_millis(1000))
+  42
+}
+
 fn main() -> int {
-  let source: Future<int> =
-    Task.future.map(Task.sleep_async(Duration.from_millis(10)), _ => 42)
-  let timed: Future<Result<int, AsyncError>> =
-    Task.timeout(source, Duration.from_millis(5))
-  let task: Task<Result<int, AsyncError>> = Task.spawn(timed)
-  match Task.join_task(task) with
-    | Ok(Err(_)) -> 0
-    | Ok(Ok(_)) -> 2
-    | Err(_) -> 1
+  match Task.timeout(Duration.from_millis(5), slow) with
+    | Err(_) -> 0
+    | Ok(_) -> 1
 }
 ```
 
 #### 5.3 タイムアウト後にも仕事は存在する
 
-タイムアウトは待つ側が期限を超えたという観測であり、下位操作が停止した証明ではありません。判断の要点は「ネットワーク requestの呼び出し元がタイムアウトしてもserverは処理を続け、後からコミットするかもしれない」です。ローカル taskでもタイムアウト wrapperがErrを返すだけでinner futureをdetachすれば副作用は進みます。
+タイムアウトは待つ側が期限を超えたという観測であり、下位操作が停止した証明ではありません。判断の要点は「ネットワーク requestの呼び出し元がタイムアウトしてもserverは処理を続け、後からコミットするかもしれない」です。ローカル taskでもタイムアウト wrapperがErrを返すだけで中の処理を切り離せば副作用は進みます。
 
 したがって、タイムアウト方針には、innerへcancelを伝えるか、終了をどこまで待つか、late resultを捨てるか記録するか、コミット地点を越えた操作をどう扱うかを含めます。決済やファイル公開のような不可逆操作では「タイムアウトしたので失敗」と断定せず、結果不明状態を表す必要があります。
 
@@ -36929,7 +36931,7 @@ task tree では複数の子の後始末失敗が集まります。順序が sch
 
 mutexは単なる「同時に一人」の印ではありません。この境界では「ガードを持つタスクへ保護対象の不変条件を一時的に所有させる」と説明できます。したがって、ロックが守るデータと不変条件を一緒に文書化します。また、「無関係なデータを同じグローバルロックへ入れると競合（contention）が増え、別のロックへ分けすぎると複合不変条件を守れない」と説明できます。
 
-「クリティカルセクションではawait、ブロッキングI/O、ユーザーコールバックを避ける」という関係を押さえてください。await中にガードを保持すると、再開に必要な別のタスクが同じロックを待ってデッドロックになります。ユーザーコールバックは未知の時間を消費し、同じAPIへ再入（re-enter）する可能性があります。ロック内で必要なデータをスナップショットし、ガードを解放してから外部処理を行います。
+「クリティカルセクションでは待機、ブロッキングI/O、ユーザーコールバックを避ける」という関係を押さえてください。待機中にガードを保持すると、再開に必要な別のタスクが同じロックを待ってデッドロックになります。ユーザーコールバックは未知の時間を消費し、同じAPIへ再入（re-enter）する可能性があります。ロック内で必要なデータをスナップショットし、ガードを解放してから外部処理を行います。
 
 ##### 対照例を作る
 
@@ -37023,8 +37025,8 @@ fn identity_codec() -> Codec<int, int> {
 fn build() -> Result<(), AsyncError> {
   match Actor.create_channel(4, identity_codec()) with
     | Ok((sender, receiver)) -> {
-        let _: Future<Result<(), AsyncError>> = Actor.send(sender, 7)
-        let _: Future<Result<int, AsyncError>> = Actor.receive(receiver)
+        let _: Result<(), AsyncError> = Actor.send(sender, 7)
+        let _: Result<int, AsyncError> = Actor.receive(receiver)
         Ok(())
       }
     | Err(error) -> Err(error)
@@ -37053,34 +37055,28 @@ fn main() -> int {
 module Book.V10.ActorChannelLifecycle
 
 use std.concurrency.actor as Actor
-use std.concurrency.task as Task
 
 fn identity_codec() -> Codec<int, int> {
   "identity"
-}
-
-fn drive<T>(future: Future<T>) -> Result<T, AsyncError> {
-  let task = Task.spawn(future)
-  Task.join_task(task)
 }
 
 fn main() -> int {
   match Actor.create_channel(1, identity_codec()) with
     | Err(_) -> 10
     | Ok((sender, receiver)) ->
-        match drive(Actor.send(sender, 7)) with
-          | Ok(Ok(())) ->
-              match drive(Actor.send(sender, 8)) with
-                | Ok(Err(_)) ->
-                    match drive(Actor.receive(receiver)) with
-                      | Ok(Ok(7)) ->
-                          match drive(Actor.receive(receiver)) with
-                            | Ok(Err(_)) ->
+        match Actor.send(sender, 7) with
+          | Ok(()) ->
+              match Actor.send(sender, 8) with
+                | Err(_) ->
+                    match Actor.receive(receiver) with
+                      | Ok(7) ->
+                          match Actor.receive(receiver) with
+                            | Err(_) ->
                                 match Actor.close_channel(sender) with
                                   | Err(_) -> 11
                                   | Ok(()) ->
-                                      match drive(Actor.receive(receiver)) with
-                                        | Ok(Err(_)) -> 0
+                                      match Actor.receive(receiver) with
+                                        | Err(_) -> 0
                                         | _ -> 12
                             | _ -> 13
                       | _ -> 14
@@ -37176,7 +37172,7 @@ actor referenceはlocationや生存期間を隠すハンドルになり得ると
 
 在庫の問い合わせは商品コードと専用の返信先 `ReplyTo<int>` を渡します。actorは在庫数を `Actor.reply` で返し、呼び出し側の `ask` はその値を受け取ります。`ask_with` は受け取った在庫数に変換関数を1回適用します。`tell` は通知を届け、処理の完了を待つ場合は `ReplyTo<Unit>` を持つ要求を使います。
 
-返信の受付は1回です。期限が過ぎると `Timeout`、応答前にactorが停止すると `ActorStopped` を返します。異なる要求の返信が順不同で届いても、それぞれのFutureに返ります。
+返信の受付は1回です。期限が過ぎると `Timeout`、応答前にactorが停止すると `ActorStopped` を返します。異なる要求の返信が順不同で届いても、それぞれの要求元へ返ります。
 
 ##### 査読で確かめる
 
@@ -37194,21 +37190,18 @@ actor referenceはlocationや生存期間を隠すハンドルになり得ると
 module Book.V10.ActorCallbacksAsk
 
 use std.concurrency.actor as Actor
-use std.concurrency.task as Task
 use std.time.duration as Duration
 
 type InventoryMessage = GetStock(string, ReplyTo<int>) | Notice(string)
 
-fn on_message(message: InventoryMessage, stock: int, _context: ActorContext) -> Future<()> {
-  async {
-    match message with
-      | GetStock(sku, reply_to) -> {
-          let quantity = if sku == "A-17" then stock else 0
-          let _ = Actor.reply(reply_to, quantity)
-          ()
-        }
-      | Notice(_) -> ()
-  }
+fn on_message(message: InventoryMessage, stock: int, _context: ActorContext) -> () {
+  match message with
+    | GetStock(sku, reply_to) -> {
+        let quantity = if sku == "A-17" then stock else 0
+        let _ = Actor.reply(reply_to, quantity)
+        ()
+      }
+    | Notice(_) -> ()
 }
 
 fn main() -> int {
@@ -37217,18 +37210,16 @@ fn main() -> int {
     | Err(_) -> 10
     | Ok(inventory) -> {
         let timeout = Duration.from_millis(300)
-        let requested = Actor.ask(inventory, reply_to => GetStock("A-17", reply_to), timeout)
-        let asked = Task.join_task(Task.spawn(requested))
-        let decoded = Actor.ask_with(
+        let asked = Actor.ask(inventory, reply_to => GetStock("A-17", reply_to), timeout)
+        let transformed = Actor.ask_with(
           inventory,
           reply_to => GetStock("A-17", reply_to),
           quantity => Ok(quantity + 1),
           timeout
         )
-        let transformed = Task.join_task(Task.spawn(decoded))
         let told = Actor.tell(inventory, Notice("在庫を確認した"))
         match (asked, transformed, told) with
-          | (Ok(Ok(7)), Ok(Ok(8)), Ok(())) -> 0
+          | (Ok(7), Ok(8), Ok(())) -> 0
           | _ -> 12
       }
 }
@@ -37252,7 +37243,7 @@ supervisorは子失敗を観測し、restart、stop、escalateなどの方針を
 
 Actor が一度に 1 つのメッセージを処理しても、複数の sender からの到着順は業務上の順序ではありません。セッション更新に順序番号やバージョンを持たせ、duplicate や stale update を拒否します。また、reply が request 順に返るとも限らないため、correlation ID で対応付けるのが判断の要点です。
 
-長い handler 内で await すると、Actor が次のメッセージを処理できる reentrant モデルか、停止する non-reentrant モデルかによって不変条件が変わります。ここでは、reentrant であれば await の前後で状態が変わる可能性を考える、と捉えます。non-reentrant であれば、mailbox latency と head-of-line blocking を測ります。
+長い handler 内で待つと、Actor が次のメッセージを処理できる reentrant モデルか、停止する non-reentrant モデルかによって不変条件が変わります。ここでは、reentrant であれば待機の前後で状態が変わる可能性を考える、と捉えます。non-reentrant であれば、mailbox latency と head-of-line blocking を測ります。
 
 ##### 読み解きの焦点
 
@@ -37912,7 +37903,7 @@ attackerがcancel直前まで高コストな処理を進めさせるslow request
 
 #### 18.1 シグネチャから分かること、分からないこと
 
-`spawn(Future<T>) -> TaskHandle<T>`というシグネチャから、未完了の計算を受け取り、Tに対応するハンドルを返すことは分かります。しかし、判断の要点は「taskが即時開始するか、ハンドルのdropがcancelかdetachか、panicをどう表すかは分からない」という点です。ここでは「`send(Sender<T>, T) -> Result<Unit, E>`からも、Resultがqueue受理、delivery、processing完了のどれを表すかは決まらない」と捉えます。
+`spawn(() -> T) -> Task<T>`というシグネチャから、これから行う計算を受け取り、Tに対応するハンドルを返すことは分かります。しかし、判断の要点は「taskが即時開始するか、ハンドルのdropがcancelかdetachか、panicをどう表すかは分からない」という点です。ここでは「`send(Sender<T>, T) -> Result<Unit, E>`からも、Resultがqueue受理、delivery、processing完了のどれを表すかは決まらない」と捉えます。
 
 「技術書を読むときもAPIを使うときも、型、意味論、資源、失敗、順序、observabilityの六面を調べる」という関係を押さえてください。ここでは「仕様、フロントエンド registry、runtime責任層、統合テスト、公開 probeを突き合わせる」と捉えます。どれか一つだけを現行 truthとしません。
 
@@ -37926,7 +37917,7 @@ attackerがcancel直前まで高コストな処理を進めさせるslow request
 
 #### 18.2 フロントエンド registryを読む
 
-Reml 現行フロントエンドのconcurrency registryは、module パス、値名前、schemeを登録します。これはソースコードがどの名前を解決し、どの型へ推論されるかの所有者です。Future.mapの型変数、TaskScope.spawnがFutureを要求すること、channel capacityがintであることはここから検証できます。
+Reml 現行フロントエンドのconcurrency registryは、module パス、値名前、schemeを登録します。これはソースコードがどの名前を解決し、どの型へ推論されるかの所有者です。raceの型変数、TaskScope.spawnが引数のない関数を要求すること、channel capacityがintであることはここから検証できます。
 
 一方registry entryはruntime 操作の存在を保証しません。公開検査が通って実行が操作未解決になるのはこの境界です。読者は「型検査実装済み」と「実行実装済み」を別列で一覧します。
 
@@ -37944,7 +37935,7 @@ Reml 現行フロントエンドのconcurrency registryは、module パス、値
 
 固定パイプライン報告は、特定のsampleをフロントエンド、MIR、backend、runtime staticlib、リンク、実行まで通した証拠です。「再現コマンド、成果物、終了値があり、単なる設計文書より強い」という関係を押さえてください。ただし、sampleが通らない分岐、エラーパス、callback、generic型までは証明しません。
 
-この境界では「actor spawn 報告ではcallback pointerを評価せずdummy definitionからopaque ハンドルを返すと明記される」と説明できます。この限定を落として「actor callbackが実行できる」と要約すれば誤りになります。ask 報告でもsynchronous int round tripを仕様のFuture reply全体へ拡大しません。この境界では「報告書の現行契約と乖離欄を読む」と説明できます。
+この境界では「actor spawn 報告ではcallback pointerを評価せずdummy definitionからopaque ハンドルを返すと明記される」と説明できます。この限定を落として「actor callbackが実行できる」と要約すれば誤りになります。ask 報告でもsynchronous int round tripを仕様の返信全体へ拡大しません。この境界では「報告書の現行契約と乖離欄を読む」と説明できます。
 
 ##### 失敗から逆算する
 
@@ -38021,7 +38012,7 @@ consumerが一件処理した後に失敗します。senderがclosedを観測し
 
 #### 19.4 Timer 競合
 
-future の ready 時刻を期限-1、同値、期限+1 に配置し、各ケースの採用値とメタデータを検査します。同値ケースを sleep で多数回繰り返すのではなく、仮想時計でイベント順序を固定します。また、キャンセルされたタイマーが timer wheel から削除され、pending 件数が 0 になることも確認します。
+処理の完了時刻を期限-1、同値、期限+1 に配置し、各ケースの採用値とメタデータを検査します。同値ケースを sleep で多数回繰り返すのではなく、仮想時計でイベント順序を固定します。また、キャンセルされたタイマーが timer wheel から削除され、pending 件数が 0 になることも確認します。
 
 ##### 読み解きの焦点
 
@@ -38079,7 +38070,7 @@ module Book.V10.SleepType
 use std.concurrency.task as Task
 
 fn main() -> int {
-  let _ = Task.sleep_async(10)
+  Task.sleep(10)
   0
 }
 ```
@@ -38217,7 +38208,7 @@ CPU worker、active task、queue item/バイト、`open` ファイル、ソケ�
 
 まず正常な入力を一つ置き、章内の各見出しで同じ入力がどう表現されるかを追ってください。次に条件を一つだけ壊し、どの境界で拒否され、何が外部へ残るかを記録します。正常例と失敗例を同じ語彙で説明できれば、API名の暗記ではなく契約として理解できています。
 
-章を読み終えた時点で「非同期、Future、タイムアウト等を魔法の保証語にしない」と言い切れることも重要です。最後の節からは、版変更時の再開条件を決めるという問いへ進みます。
+章を読み終えた時点で「非同期、Task、タイムアウト等を魔法の保証語にしない」と言い切れることも重要です。最後の節からは、版変更時の再開条件を決めるという問いへ進みます。
 
 #### 22.1 「非同期なら速い」
 
@@ -38227,9 +38218,9 @@ CPU worker、active task、queue item/バイト、`open` ファイル、ソケ�
 
 この語や判断を単独で暗記せず、直前の入力が何で、どの判断を経て、何を観測できるかという関係で読みます。 この演習では、開始、待機、取消し、容量、順序を提出物へ含めてください。設計案が一つに決まらない場合は、採用した前提と、前提が変わったときに選び直す箇所を示します。
 
-#### 22.2 「Futureを作れば走る」
+#### 22.2 「関数を渡せば走る」
 
-Futureの開始方式は契約次第です。ここでは「lazy futureはpoll/awaitされなければ進まない」と捉えます。eagerな操作でも、結果を観測するハンドルが必要です。作成、spawn、await、joinを区別します。
+関数を値として渡しただけでは、計算は始まりません。`spawn`したとき、または`Task.timeout`や`Task.race`のように受け取った側が呼び出したときに始まります。関数を作ること、`spawn`、`join`を区別します。
 
 ##### 取り組み方
 
@@ -38253,7 +38244,7 @@ runtime queue自体は共有状態を持っており、payloadが参照（refere
 
 #### 22.5 「actorなら競合がない」
 
-actor内部が逐次処理であっても、メッセージの到着、askのタイムアウト、再起動（restart）、複数actor間のトランザクションには論理的な競合があります。awaitによる再入（reentrancy）も確認します。
+actor内部が逐次処理であっても、メッセージの到着、askのタイムアウト、再起動（restart）、複数actor間のトランザクションには論理的な競合があります。待機による再入（reentrancy）も確認します。
 
 ##### 取り組み方
 
@@ -38298,7 +38289,7 @@ stress repetitionは探索には使えるが、予定表網羅を保証しませ
 | 公開面 | 検査 | 公開MIR実行 | 選定した固定/runtime 証拠 | 本巻の扱い |
 | --- | --- | --- | --- | --- |
 | 純粋 scheduling/cancel/backpressure モデル | 合格 | 合格 | 公開実行可能 | 主導線 |
-| Future/sleep/map | 合格 | unresolved | task narrow 固定 lane | 検査専用 |
+| sleep/spawn/join | 合格 | 合格 | task narrow 固定 lane | 公開MIRで実行 |
 | task スコープ | 合格 | unresolved | タイムアウト後始末所有者合格 | 検査専用 |
 | タイムアウト | 合格 | 型契約欠落 | reachability 所有者合格 | 検査専用 |
 | ストリーム constructors | 合格 | unresolved | constructor 固定 lane 合格 | semantics限定 |
@@ -38316,7 +38307,7 @@ stress repetitionは探索には使えるが、予定表網羅を保証しませ
 
 検査専用例を実行可能へ昇格するには公開検査/テスト/実行が同じソースコードで通り、期待出力または状態を検査でき、能力/設定前提がdocument化され、失敗 exampleも再現することを求めます。固定パイプラインだけの成功を公開 CLI成功へ読み替えません。
 
-ここでは「ストリームは要素の生成、demand、completion、cancel、資源上限を観測して初めてconstructor-only注記を外す」と捉えます。actor spawnはcallback評価、askはFuture/reply/エラー/タイムアウトを確認します。task スコープはソースコードから公開実行し、子後始末スナップショットまで見ます。
+ここでは「ストリームは要素の生成、demand、completion、cancel、資源上限を観測して初めてconstructor-only注記を外す」と捉えます。actor spawnはcallback評価、askはreply/エラー/タイムアウトを確認します。task スコープはソースコードから公開実行し、子後始末スナップショットまで見ます。
 
 ##### 採点の観点
 
@@ -38343,7 +38334,7 @@ stress repetitionは探索には使えるが、予定表網羅を保証しませ
 実装時:
 
 - [ ] spawnとjoin/cancelが同じ所有権 treeにある。
-- [ ] lockを保持したままawait/user callbackを呼ばない。
+- [ ] lockを保持したまま待機/user callbackを呼ばない。
 - [ ] cancel requestとterminal 取消を区別する。
 - [ ] 後始末失敗を主エラーから失わない。
 - [ ] send 成功の意味とchannel 終了処理 semanticsを固定した。
@@ -38458,7 +38449,7 @@ result ready と期限が同じ tick になるケースを virtual 時計で検�
 
 #### 演習10: 証拠査読
 
-Future 公開面の検査合格、公開 MIR unresolved、ネイティブ narrow 合格という結果から、言えることと言えないことをそれぞれ三つ書いてください。
+ある公開面の検査合格、公開 MIR unresolved、ネイティブ narrow 合格という結果から、言えることと言えないことをそれぞれ三つ書いてください。
 
 ##### 未確認だったとき
 
@@ -38582,7 +38573,7 @@ transient I/Oには上限付き exponential backoffとjitterを用いてrestart�
 
 #### 解答9
 
-virtual 時計を期限直前に設定し、future ready eventとtimer eventを同じtickへ登録します。schedulerのtie-break ruleに従ってready queueを1 stepずつ進め、採用値とtimerの後始末を検査します。判断 traceを保存し、反復しても同じ結果になることを確認します。
+virtual 時計を期限直前に設定し、処理の完了eventとtimer eventを同じtickへ登録します。schedulerのtie-break ruleに従ってready queueを1 stepずつ進め、採用値とtimerの後始末を検査します。判断 traceを保存し、反復しても同じ結果になることを確認します。
 
 ##### 対照例を作る
 
@@ -38608,9 +38599,9 @@ virtual 時計を期限直前に設定し、future ready eventとtimer eventを�
 
 ### 27. 用語集
 
-**Task**: scheduler上で進行し、完了、失敗、取消しという生存期間を持つ実行単位です。Futureという計算表現とは区別します。
+**Task**: scheduler上で進行し、完了、失敗、取消しという生存期間を持つ実行単位です。これから行う計算を表す関数とは区別します。
 
-**Future**: 将来の値または失敗を表す未完了の計算です。作成するだけで進行するかどうかはruntime 契約によります。
+**Future**: 将来の値または失敗を表す未完了の計算を、値として扱う型です。`await`を持つ言語で使われます。Remlにはこの型がなく、引数のない関数と`Task`で表します。
 
 **Scheduler**: ready taskを選び、workerやevent loopへ割り当てる機構です。順序とfairnessは意味論に影響します。
 
@@ -38662,7 +38653,7 @@ virtual 時計を期限直前に設定し、future ready eventとtimer eventを�
 
 ### まとめ
 
-非同期・並行処理の中心は、同時に多く走らせることではなく、未完了の仕事を所有することです。「TaskとFutureを分け、spawnにはjoinまたは明示的な移管を対応させる」という関係を押さえてください。構造化スコープはtask treeを制御フローの木へ戻し、失敗と後始末の行き先を見えるようにします。取消は即時削除ではなくrequest、観測、後始末、terminal outcomeからなるプロトコルです。タイムアウトは待ち手の期限であり、inner停止とコミット結果を別に確認します。
+非同期・並行処理の中心は、同時に多く走らせることではなく、未完了の仕事を所有することです。「関数とTaskを分け、spawnにはjoinまたは明示的な移管を対応させる」という関係を押さえてください。構造化スコープはtask treeを制御フローの木へ戻し、失敗と後始末の行き先を見えるようにします。取消は即時削除ではなくrequest、観測、後始末、terminal outcomeからなるプロトコルです。タイムアウトは待ち手の期限であり、inner停止とコミット結果を別に確認します。
 
 共有状態では不変条件と不可分性を先に決めます。メッセージ passingでは所有権を明瞭にできるが、channel capacity、終了処理、順序、delivery semanticsが新しい契約になります。「actorはprivate 状態を守るが、mailbox、restart、ask タイムアウト、複数actor プロトコルの競合を消さない」という関係を押さえてください。ストリームはcollectionではなく、要素、demand、失敗、completionの時間的プロトコルです。backpressureを入口まで返し、itemとbyteの予算で資源を有界にします。
 
@@ -38901,7 +38892,7 @@ serviceは、admissionが`open`、スコープregistryがaccepting、healthがre
 
 #### C.3 第一修正
 
-task スコープとsemaphoreでactive workerを4へ制限します。判断の要点は「結果に入力順序を付け、collectorが並べ替える」です。タイムアウト時はスコープ cancel_all後にjoin_allします。形式はlock外で行います。これで生存期間と順序は改善します。
+task スコープとsemaphoreでactive workerを4へ制限します。判断の要点は「結果に入力順序を付け、collectorが並べ替える」です。タイムアウト時はスコープのcancel後に、残りの子の後始末を待ちます。形式はlock外で行います。これで生存期間と順序は改善します。
 
 しかし、入力パスを先に全件vectorへ入れ、pending taskを全件spawnしてsemaphore内で待たせるなら、task数はまだunboundedです。semaphoreはactive I/Oだけを制限し、waiting taskのメモリを制限しません。admission自体を上限付き channelへ変える必要があります。
 
@@ -39001,13 +38992,13 @@ publisher Pが一時報告を同期している最中にshutdown 期限へ達し
 
 ### 付録D 学習の進め方
 
-最初はE001〜E003の純粋モデルを実行し、方針を値として理解します。この境界では「次にF001〜F004を検査し、Future、期間、反復元、capacityの型境界を読む」と説明できます。その後B001〜B005を検査/テストし、現行公開面を確認します。実行失敗も保存し、妥当性検査段階差を自分で観測します。
+最初はE001〜E003の純粋モデルを実行し、方針を値として理解します。この境界では「次にF001〜F004を検査し、関数、期間、反復元、capacityの型境界を読む」と説明できます。その後B001〜B005を検査/テストし、現行公開面を確認します。実行失敗も保存し、妥当性検査段階差を自分で観測します。
 
 続いて、runtime責任層テストと固定パイプライン報告を読みます。合格したテスト名だけでなく、フィクスチャ、assertion、現行契約、deferを確認します。最後に上限付きセッション pipelineを紙上設計し、task 一覧、予算表、shutdown 順序、失敗対応表を作ります。実装へ進むのは、その四文書が互いに矛盾しないことを確認してからでよいです。
 
 「並行処理の熟達はAPI暗記ではなく、event traceを読む力、不変条件を書く力、資源を数える力、否定証拠を正しく限定する力から生まれる」という関係を押さえてください。ここでは「本巻のchecklistを別projectへ適用し、所有者のないtask、上限のないqueue、観測されない失敗を一つずつなくしてほしい」と捉えます。
 
-判断の要点は「実装を読む際には、正常系を一度追っただけで理解したと考えない」です。判断の要点は「spawn直後、最初のawait、cancel request、後始末、コミット、スコープ終了の各境界で「ここで停止したら誰が何を持つか」を問い直す」です。この境界では「同じ問いにソースコード、テスト、trace、運用runbookが同じ答えを返すなら、設計はかなり強い」と説明できます。答えが食い違う箇所こそ、次に追加すべき型、状態、テスト、診断の候補です。
+判断の要点は「実装を読む際には、正常系を一度追っただけで理解したと考えない」です。判断の要点は「spawn直後、最初の待機、cancel request、後始末、コミット、スコープ終了の各境界で「ここで停止したら誰が何を持つか」を問い直す」です。この境界では「同じ問いにソースコード、テスト、trace、運用runbookが同じ答えを返すなら、設計はかなり強い」と説明できます。答えが食い違う箇所こそ、次に追加すべき型、状態、テスト、診断の候補です。
 
 ##### この章の読み方
 

@@ -16,7 +16,8 @@ fn build_prefix_operator(
     .map_with_span(|op, span: Range<usize>| (op, range_to_span(span)))
 }
 
-fn build_async<'src, M, U>(
+/// 廃止した `async` と `await` を読み飛ばす。診断は字句を分類するときに出す。
+fn build_retired_prefix<'src, M, U>(
     move_keyword: M,
     unary: &U,
 ) -> impl ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src
@@ -24,34 +25,11 @@ where
     M: ChumskyParser<TokenKind, TokenKind, Error = Simple<TokenKind>> + Clone + 'src,
     U: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
 {
-    just(TokenKind::KeywordAsync)
-        .map_with_span(|_, span: Range<usize>| range_to_span(span))
-        .then(move_keyword.or_not())
-        .then(unary.clone())
-        .map(|((async_span, is_move), inner)| Expr {
-            span: span_union(async_span, inner.span()),
-            kind: ExprKind::Async {
-                body: Box::new(inner),
-                is_move: is_move.is_some(),
-            },
-        })
-}
-
-fn build_await<'src, U>(
-    unary: &U,
-) -> impl ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src
-where
-    U: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
-{
-    just(TokenKind::KeywordAwait)
-        .map_with_span(|_, span: Range<usize>| range_to_span(span))
-        .then(unary.clone())
-        .map(|(await_span, inner)| Expr {
-            span: span_union(await_span, inner.span()),
-            kind: ExprKind::Await {
-                expr: Box::new(inner),
-            },
-        })
+    choice((
+        just(TokenKind::KeywordAsync).then_ignore(move_keyword.or_not()),
+        just(TokenKind::KeywordAwait),
+    ))
+    .ignore_then(unary.clone())
 }
 
 fn build_yield<'src, U>(
@@ -156,9 +134,7 @@ where
 
             let move_keyword = just(TokenKind::KeywordMove);
 
-            let async_expr = build_async(move_keyword, &unary);
-
-            let await_expr = build_await(&unary);
+            let retired_prefix = build_retired_prefix(move_keyword, &unary);
 
             let try_expr = just(TokenKind::KeywordTry)
                 .map_with_span(|_, span: Range<usize>| range_to_span(span))
@@ -230,8 +206,7 @@ where
             let rec_expr = build_rec(&unary);
 
             choice((
-                async_expr,
-                await_expr,
+                retired_prefix,
                 try_expr,
                 unsafe_expr,
                 yield_expr,

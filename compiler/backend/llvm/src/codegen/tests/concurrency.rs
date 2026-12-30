@@ -100,17 +100,13 @@ fn concurrency_resolves_internal_runtime_ids_and_public_api_ids() {
         Some(BuiltinCallKind::AsyncTimeout)
     ));
     assert!(matches!(
-        resolve_canonical("std.concurrency.task.with_task_scope"),
-        Some(BuiltinCallKind::AsyncWithTaskScope)
-    ));
-    assert!(matches!(
         resolve_canonical("std.concurrency.task.with_task_scope_options"),
         Some(BuiltinCallKind::AsyncWithTaskScopeOptions)
     ));
 }
 
 #[test]
-fn with_task_scope_delegates_validation_callbacks_and_cleanup_to_one_native_frame() {
+fn with_task_scope_options_delegates_validation_callbacks_and_cleanup_to_one_native_frame() {
     let (_codegen, mut builder) = test_builder();
     let body = MirExpr {
         id: 0,
@@ -122,14 +118,24 @@ fn with_task_scope_delegates_validation_callbacks_and_cleanup_to_one_native_fram
             summary: "scope_body".into(),
         },
     };
-    let expr_map = HashMap::from([(0, &body)]);
+    let options = MirExpr {
+        id: 1,
+        span: None,
+        ty: "TaskScopeOptions".into(),
+        std_api_id: None,
+        runtime_call_id: None,
+        kind: MirExprKind::Identifier {
+            summary: "options".into(),
+        },
+    };
+    let expr_map = HashMap::from([(0, &body), (1, &options)]);
     let emitted = super::super::builtin::concurrency::emit_async_with_task_scope_call(
         0,
-        None,
+        1,
         &expr_map,
         &mut builder,
     )
-    .expect("with_task_scope must use its custom LLVM lowering");
+    .expect("with_task_scope_options must use its custom LLVM lowering");
     let rendered = format!("{:?}", emitted.instrs);
 
     assert!(
@@ -154,8 +160,8 @@ fn typed_ids_distinguish_internal_and_public_async_operations() {
         Some(BuiltinCallKind::AsyncTimeout)
     ));
     assert!(matches!(
-        resolve_canonical("std.concurrency.task.with_task_scope"),
-        Some(BuiltinCallKind::AsyncWithTaskScope)
+        resolve_canonical("std.concurrency.task.with_task_scope_options"),
+        Some(BuiltinCallKind::AsyncWithTaskScopeOptions)
     ));
 }
 

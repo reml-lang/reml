@@ -1,4 +1,4 @@
-//! `main` が返した値の表示、回収していないタスク、試験から呼ぶ `main` を公開 CLI で確かめる。
+//! `main` が返した値の表示、結果を受け取らないタスク、試験から呼ぶ `main` を公開 CLI で確かめる。
 #![cfg(all(target_os = "macos", target_arch = "aarch64"))]
 
 use std::path::Path;
@@ -40,24 +40,25 @@ fn returned_strings_are_printed() {
         0,
         "run\ntext\n",
     );
-    check(r#"async fn main() -> string = "text""#, 0, "text\n");
     check(r#"fn main() -> string = """#, 0, "\n");
 }
 
 #[test]
-fn unjoined_tasks_finish_before_exit() {
+fn unjoined_tasks_finish_before_the_scope_ends() {
     check(
-        r#"fn main() -> int { let _ = spawn async { println("a"); let _ = spawn async { println("b") }; println("c") }; 5 }"#,
+        r#"fn main() -> int { scope { let _ = spawn { println("a"); scope { let _ = spawn println("b") }; println("c") }; 5 } }"#,
         5,
-        "a\nc\nb\n",
+        "a\nb\nc\n",
     );
     check(
         r#"
 use std.concurrency.task as Task
 use std.time.duration as Duration
 fn main() -> int {
-  let _ = Task.spawn(Task.future.map(Task.sleep_async(Duration.from_millis(20)), _ => println("child")))
-  println("main")
+  scope {
+    let _ = spawn { Task.sleep(Duration.from_millis(20)); println("child") }
+    println("main")
+  }
   0
 }
 "#,
@@ -65,7 +66,7 @@ fn main() -> int {
         "main\nchild\n",
     );
     check(
-        r#"fn main() -> Result<(), string> { let _ = spawn async { println("child") }; Err("bad") }"#,
+        r#"fn main() -> Result<(), string> { scope { let _ = spawn println("child"); Err("bad") } }"#,
         1,
         "child\n",
     );
@@ -76,13 +77,13 @@ fn main() -> int {
 fn mir_stops_unjoined_tasks() {
     let panicked = run(
         &["mir"],
-        r#"fn main() -> int { let _ = spawn async { println("child") }; panic("main") }"#,
+        r#"fn main() -> int { scope { let _ = spawn println("child"); panic("main") } }"#,
     );
     assert_eq!(panicked.status.code(), Some(1), "{panicked:?}");
     assert!(panicked.stdout.is_empty(), "{panicked:?}");
     let endless = run(
         &["mir", "--mir-max-steps", "10000"],
-        "fn main() -> int { let _ = spawn async { while true { () } }; 0 }",
+        "fn main() -> int { scope { let _ = spawn { while true { () } }; 0 } }",
     );
     assert_eq!(endless.status.code(), Some(124), "{endless:?}");
 }
@@ -91,7 +92,7 @@ fn mir_stops_unjoined_tasks() {
 fn tests_can_call_main() {
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/program_entry");
     for engine in ["mir", "aot"] {
-        for (name, tests) in [("sync.reml", 4), ("async.reml", 2)] {
+        for (name, tests) in [("sync.reml", 4), ("tasks.reml", 2)] {
             let output = Command::new(env!("CARGO_BIN_EXE_reml"))
                 .args(["test", "--engine", engine])
                 .arg(fixtures.join(name))

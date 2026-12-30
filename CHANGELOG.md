@@ -4,10 +4,18 @@
 
 ## 未リリース
 
+- **互換性のない変更:** `async`、`await`、`@must_await`、型 `Future` を除きました。待つ関数も普通の関数として書き、そのまま呼びます。`async fn main` は `fn main` に、`await sleep_async(d)` は `Task.sleep(d)` に書き換えます。
+- **互換性のない変更:** `spawn` は `scope { … }` の中だけで使えます。`scope` は、中で起動したタスクがすべて終わるまで抜けません。`spawn async { f() }` は `spawn f()` か `spawn { … }` に書き換えます。`join` は `Result` に包まず、計算の値をそのまま返します。取消しを値として受け取るときは `Task.result` を使います。
+- LLVM AOT で、`Task.yield_now()` や `Task.cancel(task, None)` のように値を返さない標準関数を、`spawn` やクロージャの最後に置くと、異常終了することがあるのを直しました。
+- 最初に終わった計算の結果を使い、残りを取り消す `race { … }` を書けるようにしました。枝の数が実行時に決まるときは `Task.race(works)`、最初に `Ok` を返したものを使うときは `Task.first_ok(works)` を使います。
+- **互換性のない変更:** `std.concurrency.task` の関数を置き換えました。
+  - `timeout(duration, work)` と `race(works)` は、`Future` や `Task` の代わりに、引数のないクロージャを受け取ります。`task_scope.spawn` と `spawn_supervised` も同じです。
+  - `sleep_async` は `sleep`、`join_task` は構文の `join` か `result`、`with_task_scope` は構文の `scope`、`task_scope.cancel_all` は `task_scope.cancel` に置き換えました。`Task.spawn`、`future.map`、`select`、`select_cancel_remaining` は廃止しました。
+  - `std.concurrency.actor` の `ask`、`ask_with`、`send`、`receive` は `Result` を直接返します。`spawn_actor` に渡す関数は `()` を返します。
 - LLVM AOT で、総称関数を `int` や `float` で呼ぶ場合を速くしました。型ごとに専用のコードを作り、値を箱に入れずに扱います。`fn push<T: Copy>(items: &write T[*], value: T, before: (T, T) -> bool)` のような総称の優先度付きキューは時間が約3分の1になり、`int` 専用に書いた場合と並びます。小さい `struct` や、`i32`、`bool` などで呼ぶ場合、非同期の関数、Wasm では、これまでと変わりません。
 - LLVM AOT で、小さい `struct` の `Buffer` を速くしました。`Pair { x: int, y: int }` の列をクロージャで比べて並べ替えるプログラムは、時間が約5分の1になります。
 - LLVM AOT で、外側の `struct` をそのまま返すクロージャ（`() => p`）を2回以上呼ぶと、異常終了するか値が壊れるのを直しました。
-- LLVM AOT で、標準ライブラリに渡した関数の中でパニックすると、`spawn` したタスクの中でもプログラム全体が止まっていたのを直しました。`join` が `Err` を返します。例: `spawn async { List.map(numbers, stop) }`。
+- LLVM AOT で、標準ライブラリに渡した関数の中でパニックすると、`spawn` したタスクの中でもプログラム全体が止まっていたのを直しました。例: `spawn List.map(numbers, stop)`。
   - `List`、`Iter`、`Map`、`Option`、`Result`、`std.errors`、`std.text`、`std.parse`、`std.concurrency`、`std.encode.schema`、`std.system`、`std.io.stream` などの、関数を受け取る操作が対象です。`std.math.mean` などの統計関数に、`Iter.map` でパニックする `Iter` を渡した場合も含みます。
   - パニックした後は、残りの要素に対して関数を呼びません。作りかけのリストなどは解放します。
 - AOT で、引数や変数の文字列をそのまま返すと、文字列を早く解放し、内容が壊れることがあるのを直しました。
@@ -16,9 +24,8 @@
 - AOT で、`Testing.assert_match(1, n => n == 1)` のように、整数や文字列などを渡すと異常終了するか、ビルドに失敗するのを直しました。パターンの関数がパニックしたときは、契約どおり `testing.callback_failure` の `TestFailure` を返します。
 - AOT で、`let value = Atomic.load(count, MemoryOrder.SeqCst)` のように、読んだ値を変数に束ねるとビルドに失敗することがあるのを直しました。
 - AOT で、`List` から作った `Iter` の `Iter.flat_map` も、`Iter.map` や `Iter.filter` と同じく、要素が要るときに関数を呼ぶようにしました。以前は `flat_map` を呼んだ時点で全要素に対して呼んでいました。
-- `async fn main` の本体を最後まで実行し、得た値を終了コードや表示に使うようにしました。`fn main() -> Future<int>` も同じです。以前は MIR でも AOT でも、本体を実行しないまま終了コード 0 で終わっていました。
 - LLVM AOT で、モジュール直下の `var` への代入が捨てられ、初期値のまま読めていたのを直しました。例: `var left = 2` に対する `left = left - 1`。文字列、レコード、クロージャなどの値も、クロージャやタスクの中からの代入も対象です。
-- モジュール直下の宣言と同じ名前の変数を、同じ関数の別のブロックで宣言すると、クロージャや `async` がモジュールの宣言を正しく参照できなかったのを直しました。モジュール直下の `var n` への代入は `typeck.lambda.capture_mut_unsupported` になり、読み取りは古い値を返すか、ビルドに失敗していました。
+- モジュール直下の宣言と同じ名前の変数を、同じ関数の別のブロックで宣言すると、クロージャや `spawn` の本体がモジュールの宣言を正しく参照できなかったのを直しました。モジュール直下の `var n` への代入は `typeck.lambda.capture_mut_unsupported` になり、読み取りは古い値を返すか、ビルドに失敗していました。
 - `reml run --engine mir` で、`fn main() -> string` が返した文字列を表示するようにしました。AOT では以前から表示していました。
 - `reml run --engine mir` で、`join` していないタスクも、`main` が値を返した後に完了まで実行するようにしました。以前は実行せずに終わっていました。AOT では以前から完了を待っていました。
 - `reml test` の AOT で、試験から `main()` を呼ぶと失敗していたのを直しました。
@@ -70,7 +77,7 @@
 - 総称関数の中で `type(MemoryLayout<T>).size`、`.alignment`、`.stride` が使えるようになりました。型引数と同じ名前の `struct` があると、その大きさを返していたのも直しました。`size_t` などの C の整数型も調べられます。MIR 実行では型引数の大きさに対応していません。[layout の問い合わせ](spec/values/values-and-types.md)
 - AOT は、呼び出しを含まない `while i < n` のループで、`i` を進める唯一の代入が本体直下の `i = i + 1` の場合に、その加算の桁あふれ検査を省きます。条件によりあふれないため、結果は変わりません。
 - AOT で `std.math.wrapping.add` と `saturating.add` / `sub` を、実行時関数の呼び出しではなく命令として生成します。結果は変わりません。これらを使う単純なループも、キャンセル確認をまとめる対象になります。
-- **互換性のない変更:** AOT では `spawn`、`Task.spawn`、`task_scope.spawn` の計算をワーカースレッドで実行するのを既定にしました。以前は起動した時点で完了まで実行したため、終わらない計算は取り消せませんでした。実行順が変わります。`handle` の中で起動した計算は、従来どおりその場で実行します。従来の実行順にするには `REML_ASYNC_SCHEDULER=0` を指定します。
+- **互換性のない変更:** AOT では `spawn` と `task_scope.spawn` の計算をワーカースレッドで実行するのを既定にしました。以前は起動した時点で完了まで実行したため、終わらない計算は取り消せませんでした。実行順が変わります。`handle` の中で起動した計算は、従来どおりその場で実行します。従来の実行順にするには `REML_ASYNC_SCHEDULER=0` を指定します。
 - AOT で、呼び出しを含まない内側のループのキャンセル確認を最大 1024 回ごとにまとめました。`float` の配列を処理するループがベクトル化されるようになります。[ループでのキャンセル確認](libraries/std/concurrency/reference.md)
 - AOT の最適化 1 と 2 で、`u64` やその固定長配列を含むタプルを `let (a, b) = f()` で受けると、値が 0 になるか panic するのを直しました。最適化 0 では起きません。
 - **互換性のない変更:** `inline_asm(...)` を廃止し、`asm` 式に置き換えました。制約の文字列と番号の代わりに、名前と型でオペランドを書き、結果を値として受け取ります（例: `unsafe asm(a, b) -> (sum: i64) { "add $sum, $a, $b" }`）。古い書き方は `native.asm.retired_syntax` で拒否します。Capability は `native.asm`、属性は `@unstable("asm")`、診断と監査情報の名前は `native.asm.*` に変わり、`asm` は予約語になりました。[`asm` 式の契約](spec/boundaries/native-interop.md#asm-式の契約)

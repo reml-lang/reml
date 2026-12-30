@@ -32,14 +32,17 @@ fn managed(spin: bool) -> Result<i64, ChildScopeError<string>> {
 }
 
 fn check_cancellation(spin: bool, ready: string) -> bool {
-  let task = spawn async { managed(spin) }
+  let result = scope {
+  let task = spawn managed(spin)
   while !marked(ready) { () }
   let observer = std.system.process.arg(std.system.process.command(std.path.from_string("/bin/sleep")), "0.02")
   match std.system.process.spawn(observer) with
   | Ok(child) -> { let _ = std.system.process.wait(child, None); () }
   | Err(_) -> ()
   Task.cancel(task, Some("子プロセス管理を取消し"))
-  match join task with
+  Task.result(task)
+  }
+  match result with
   | Err(error) -> match error.kind with
     | AsyncErrorKind.Cancelled -> error.message == "子プロセス管理を取消し"
     | _ -> false

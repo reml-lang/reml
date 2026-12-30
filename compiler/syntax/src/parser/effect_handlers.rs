@@ -62,11 +62,11 @@ fn record(expr: &Expr, diagnostics: &mut Vec<FrontendDiagnostic>) {
         }
         ExprKind::LlvmIr(ir) => record_llvm_inputs(ir, diagnostics),
         ExprKind::Lambda { body, .. }
+        | ExprKind::Scope { body, .. }
         | ExprKind::Loop { body }
         | ExprKind::Unsafe { body }
         | ExprKind::Defer { body }
-        | ExprKind::EffectBlock { body, .. }
-        | ExprKind::Async { body, .. } => record(body, diagnostics),
+        | ExprKind::EffectBlock { body, .. } => record(body, diagnostics),
         ExprKind::AsCast { expr: inner, .. } => record(inner, diagnostics),
         ExprKind::Pipe { left, right, .. } | ExprKind::Binary { left, right, .. } => {
             record(left, diagnostics);
@@ -76,8 +76,7 @@ fn record(expr: &Expr, diagnostics: &mut Vec<FrontendDiagnostic>) {
         | ExprKind::Rec { expr: inner }
         | ExprKind::Propagate { expr: inner, .. }
         | ExprKind::Return { value: Some(inner) } => record(inner, diagnostics),
-        ExprKind::Await { expr: inner }
-        | ExprKind::Spawn { expr: inner }
+        ExprKind::Spawn { expr: inner }
         | ExprKind::Join { expr: inner }
         | ExprKind::Yield { expr: inner } => record(inner, diagnostics),
         ExprKind::Break { value } => {
@@ -100,6 +99,11 @@ fn record(expr: &Expr, diagnostics: &mut Vec<FrontendDiagnostic>) {
             then_branch,
             else_branch,
         } => record_if_branches(condition, then_branch, else_branch, diagnostics),
+        ExprKind::Race { arms } => {
+            for expr in arms.iter().flat_map(|arm| arm.expressions()) {
+                record(expr, diagnostics);
+            }
+        }
         ExprKind::Match { target, arms } => record_match_arms(target, arms, diagnostics),
         ExprKind::While {
             condition, body, ..

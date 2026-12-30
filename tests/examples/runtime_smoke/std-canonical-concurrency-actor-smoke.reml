@@ -19,9 +19,9 @@ fn main() -> int {
       | Ok(channel) -> channel
       | Err(_) -> fallback_channel()
   println("[std-canonical-actor] checkpoint: send")
-  let _: Future<Result<(), AsyncError>> = Actor.send(sender, 1)
+  let _: Result<(), AsyncError> = Actor.send(sender, 1)
   println("[std-canonical-actor] checkpoint: receive")
-  let _: Future<Result<int, AsyncError>> = Actor.receive(receiver)
+  let _: Result<int, AsyncError> = Actor.receive(receiver)
   println("[std-canonical-actor] end")
   0
 }

@@ -24,7 +24,6 @@ reml commands inspect --output json
 `run`、`lsp`、`engine inspect`、`commands inspect` は安定版です。`new`、`add`、`build`、`fmt`、`check`、`test` は実験段階にあり、使い方が変わることがあります。
 
 - 効果操作の実行には `--experimental-effects` を指定します。
-- `mir` は `async` と `await` に対応していません。
 
 詳細は [CLI ガイド](../guides/tooling/reml-cli-current.ja.md)と[実行モード](../../compiler/execution/reference/execution-modes.md)を参照してください。
 

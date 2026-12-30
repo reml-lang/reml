@@ -113,7 +113,6 @@ fn signature_help_item_from_function(function: &Function) -> Value {
         &function.generics,
         &function.params,
         function.ret_type.as_ref(),
-        function.is_async,
         function.is_unsafe,
     );
     let parameters = function
@@ -144,15 +143,13 @@ fn function_signature_label(
     generics: &[Ident],
     params: &[crate::parser::ast::Param],
     ret_type: Option<&crate::parser::ast::TypeAnnot>,
-    is_async: bool,
     is_unsafe: bool,
 ) -> String {
     let generic_label = signature_generics_label(generics);
     let ret = signature_return_label(ret_type);
-    let async_prefix = if is_async { "async " } else { "" };
     let unsafe_prefix = if is_unsafe { "unsafe " } else { "" };
     format!(
-        "{async_prefix}{unsafe_prefix}fn {name}{generic_label}({}){ret}",
+        "{unsafe_prefix}fn {name}{generic_label}({}){ret}",
         params
             .iter()
             .map(param_label)

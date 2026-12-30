@@ -1,47 +1,30 @@
 module tooling.e2e.async_task_scope_options
 
-use std.concurrency.task as Async
+use std.concurrency.task as Task
+use std.time.duration as Duration
 
-extern "C" fn reml_async_sleep_ms(ms: int) -> int;
-extern "C" fn reml_async_sleep_ms_cancelable(ms: int, token: Ptr<u8>) -> int;
-extern "C" fn reml_async_cancel_token_new() -> Ptr<u8>;
-extern "C" fn reml_async_cancel_token_free(token: Ptr<u8>) -> int;
-extern "C" fn reml_async_task_bind_cancel_token(task: Task<int>, token: Ptr<u8>) -> int;
-
-fn scope_with_options(
-  join_timeout_ms: int,
-  cancel_on_timeout: bool,
-  origin: string,
-  token: Ptr<u8>
-) -> int {
-  match Async.with_task_scope_options({
-    join_timeout: Some({ seconds: 0, nanos: 1000000 }),
-    cancel_on_timeout: cancel_on_timeout,
-    origin: Some(origin),
-  }, _scope => {
-    let t1 = spawn async {
-      let _ = reml_async_sleep_ms_cancelable(join_timeout_ms * 100, token)
-      1
-    }
-    let _ = reml_async_task_bind_cancel_token(t1, token)
-    let t2 = spawn async {
-      let _ = reml_async_sleep_ms(1)
-      1
-    }
-    let _ = join t2
-    Ok(1)
-  }) with
-    | Ok(value) -> value
-    | Err(_e) -> 0
+fn after(ms: int, value: int) -> int {
+  Task.sleep(Duration.from_millis(ms))
+  value
 }
 
+fn scope_with_options(slow_ms: int, cancel_on_timeout: bool, origin: string) -> bool {
+  let result = Task.with_task_scope_options({
+    join_timeout: Some(Duration.from_millis(1)),
+    cancel_on_timeout: cancel_on_timeout,
+    origin: Some(origin),
+  }, jobs => {
+    let _ = jobs.spawn(() => after(slow_ms, 1))
+    let quick = jobs.spawn(() => after(1, 1))
+    Ok(join quick)
+  })
+  Result.is_ok(result)
+}
+
+// 期限を過ぎた子を残せば失敗になり、取り消して片付けば成功になる。
 pub fn main() -> int {
-  let token = reml_async_cancel_token_new()
-  let first = scope_with_options(5, false, "e2e.task_scope.leak", token)
-  let second = scope_with_options(1, true, "e2e.task_scope.cancel", token)
-  let _ = reml_async_sleep_ms(200)
-  let _ = reml_async_cancel_token_free(token)
-  let a = first
-  let b = second
-  if a + b == 2 then 0 else 1
+  let left = scope_with_options(100, false, "e2e.task_scope.leak")
+  let cancelled = scope_with_options(20000, true, "e2e.task_scope.cancel")
+  Task.sleep(Duration.from_millis(200))
+  if !left && cancelled then 0 else 1
 }

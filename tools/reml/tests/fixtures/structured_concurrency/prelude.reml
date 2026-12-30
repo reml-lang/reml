@@ -1,0 +1,23 @@
+use std.concurrency.task as Task
+use std.time.duration as Duration
+
+fn pause(milliseconds: i64) -> () { Task.sleep(Duration.from_millis(milliseconds)) }
+
+// 20秒待つ仕事は、取り消されなければ試験の時間を超える。
+fn endless(name: string) -> i64 {
+  defer println("{name}を片付けた")
+  pause(20000)
+  println("{name}が終わってしまった")
+  0
+}
+
+fn slow(milliseconds: i64, value: i64) -> i64 { pause(milliseconds); value }
+fn working(value: i64) -> Result<i64, string> { Ok(slow(5, value)) }
+fn failing(message: string) -> Result<i64, string> { pause(20); Err(message) }
+fn crash() -> i64 { pause(20); panic("子の失敗") }
+
+fn show(result: Result<i64, string>) -> () {
+  match result with
+  | Ok(value) -> println("値 {value}")
+  | Err(error) -> println("失敗 {error}")
+}

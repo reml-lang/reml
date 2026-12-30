@@ -2,10 +2,10 @@
   "schemaVersion": "reml.std-api-manifest/1",
   "source": "compiler/contracts/src/stdlib/v3::authored_contract",
   "counts": {
-    "values": 1185,
-    "types": 571,
+    "values": 1181,
+    "types": 570,
     "constructors": 585,
-    "total": 2341
+    "total": 2336
   },
   "entries": [
     {
@@ -5251,12 +5251,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "Future",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "GcCapability",
       "ownerNamespace": "system",
       "runtimeOwner": "language.prelude"
@@ -8833,19 +8827,13 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.concurrency.task.first_success",
+      "sourcePath": "std.concurrency.task.first_ok",
       "ownerNamespace": "std.concurrency.task",
       "runtimeOwner": "std.concurrency.task"
     },
     {
       "category": "value",
-      "sourcePath": "std.concurrency.task.future.map",
-      "ownerNamespace": "std.concurrency.task.future",
-      "runtimeOwner": "std.concurrency.task"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.task.join_task",
+      "sourcePath": "std.concurrency.task.first_success",
       "ownerNamespace": "std.concurrency.task",
       "runtimeOwner": "std.concurrency.task"
     },
@@ -8875,25 +8863,13 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.concurrency.task.select",
+      "sourcePath": "std.concurrency.task.result",
       "ownerNamespace": "std.concurrency.task",
       "runtimeOwner": "std.concurrency.task"
     },
     {
       "category": "value",
-      "sourcePath": "std.concurrency.task.select_cancel_remaining",
-      "ownerNamespace": "std.concurrency.task",
-      "runtimeOwner": "std.concurrency.task"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.task.sleep_async",
-      "ownerNamespace": "std.concurrency.task",
-      "runtimeOwner": "std.concurrency.task"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.task.spawn",
+      "sourcePath": "std.concurrency.task.sleep",
       "ownerNamespace": "std.concurrency.task",
       "runtimeOwner": "std.concurrency.task"
     },
@@ -8905,7 +8881,7 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.concurrency.task.task_scope.cancel_all",
+      "sourcePath": "std.concurrency.task.task_scope.cancel",
       "ownerNamespace": "std.concurrency.task.task_scope",
       "runtimeOwner": "std.concurrency.task"
     },
@@ -8936,12 +8912,6 @@
     {
       "category": "value",
       "sourcePath": "std.concurrency.task.with_deadline",
-      "ownerNamespace": "std.concurrency.task",
-      "runtimeOwner": "std.concurrency.task"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.task.with_task_scope",
       "ownerNamespace": "std.concurrency.task",
       "runtimeOwner": "std.concurrency.task"
     },

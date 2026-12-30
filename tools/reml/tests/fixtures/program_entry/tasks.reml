@@ -1,0 +1,17 @@
+fn main() -> int {
+  println("run")
+  let main = scope { join (spawn { 4 }) }
+  main
+}
+
+fn next() -> int = scope { join (spawn { main() }) + 1 }
+
+test calls_main {
+  expect main() == 4
+  expect next() == 5
+}
+
+test without_main {
+  let value = 2
+  expect value + 1 == 3
+}

@@ -94,10 +94,10 @@ fn seal_match_coverage_in_expr(
         typed::TypedExprKind::AsCast { expr, .. }
         | typed::TypedExprKind::FunctionAddress { function: expr }
         | typed::TypedExprKind::Propagate { expr }
-        | typed::TypedExprKind::Await { expr }
         | typed::TypedExprKind::Yield { expr }
         | typed::TypedExprKind::Spawn { expr }
-        | typed::TypedExprKind::Join { expr } => {
+        | typed::TypedExprKind::Join { expr }
+        | typed::TypedExprKind::TaskOp { argument: Some(expr), .. } => {
             seal_match_coverage_in_expr(expr, owner, ordinal)?;
         }
         typed::TypedExprKind::FormatCall { args, .. }
@@ -108,7 +108,7 @@ fn seal_match_coverage_in_expr(
         }
         typed::TypedExprKind::Lambda { body, .. }
         | typed::TypedExprKind::EffectBlock { body, .. }
-        | typed::TypedExprKind::Async { body, .. }
+        | typed::TypedExprKind::TaskBody { body, .. }
         | typed::TypedExprKind::Unsafe { body } => {
             seal_match_coverage_in_expr(body, owner, ordinal)?;
         }
@@ -215,6 +215,7 @@ fn seal_match_coverage_in_expr(
         typed::TypedExprKind::Literal(_)
         | typed::TypedExprKind::Identifier { .. }
         | typed::TypedExprKind::ExternAddress { .. }
+        | typed::TypedExprKind::TaskOp { argument: None, .. }
         | typed::TypedExprKind::Unknown => {}
     }
     Ok(())

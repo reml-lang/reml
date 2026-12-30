@@ -220,16 +220,6 @@ fn p50_stream_projection_policy_preserves_task_ownership() {
     unsafe extern "C" {
         fn reml_closure_new(env: *mut c_void, code_ptr: *mut c_void) -> *mut c_void;
     }
-    unsafe extern "C" fn identity_mapper(
-        _env: *mut c_void,
-        argc: i64,
-        argv: *mut *mut c_void,
-    ) -> *mut c_void {
-        assert_eq!(argc, 1);
-        let value = unsafe { *argv };
-        unsafe { super::super::inc_ref(value) };
-        value
-    }
 
     unsafe {
         let mut values = [reml_box_i64(1), reml_box_i64(2), reml_box_i64(3)];
@@ -281,25 +271,12 @@ fn p50_stream_projection_policy_preserves_task_ownership() {
         dec_ref(planned);
         dec_ref(stream);
 
-        let one = reml_box_i64(7);
-        let future = super::super::p50_future_ready_owner(one);
-        dec_ref(one);
-        let mapper = reml_closure_new(std::ptr::null_mut(), identity_mapper as *mut c_void);
-        let mapped = super::super::reml_std_concurrency_task_future_map(future, mapper);
-        assert!(super::super::concurrency_task_abi::future_valid(mapped));
-        dec_ref(future);
-        dec_ref(mapper);
-        let mapped_value = super::super::p50_future_take_ready(mapped).expect("mapped ready value");
-        assert_eq!(reml_unbox_i64(mapped_value), 7);
-        dec_ref(mapped_value);
-        dec_ref(mapped);
-
         let answer = reml_box_i64(42);
         let task = super::super::p50_task_owner(answer, true);
         dec_ref(answer);
-        let joined = super::super::reml_std_concurrency_task_join_task(task);
+        let joined = super::super::reml_std_concurrency_task_result_v1(task);
         assert_eq!(reml_unbox_i64(decode_ok_payload(joined)), 42);
-        let joined_again = super::super::reml_std_concurrency_task_join_task(task);
+        let joined_again = super::super::reml_std_concurrency_task_result_v1(task);
         assert_async_error_kind(decode_err_payload(joined_again), 11);
         dec_ref(joined);
         dec_ref(joined_again);
@@ -482,10 +459,11 @@ fn p50_sync_producers_and_task_controls_execute() {
         let task = super::super::p50_task_owner(task_value, true);
         dec_ref(task_value);
         let tasks = super::super::List_u002Epush_back(super::super::List_u002Eempty(), task);
-        let winner = super::super::reml_std_concurrency_task_race(tasks, cancellation);
+        let winner = super::super::reml_std_concurrency_task_first_success(tasks, cancellation);
         assert_eq!(reml_unbox_i64(decode_ok_payload(winner)), 91);
         dec_ref(winner);
-        let joined_task = super::super::reml_std_concurrency_task_race(tasks, cancellation);
+        let joined_task =
+            super::super::reml_std_concurrency_task_race_index_v1(tasks, cancellation);
         assert_async_error_kind(decode_err_payload(joined_task), 11);
         dec_ref(joined_task);
 
@@ -496,8 +474,7 @@ fn p50_sync_producers_and_task_controls_execute() {
         assert!(decode_ok_payload(immediate).is_null());
         dec_ref(immediate);
         super::super::reml_std_concurrency_task_cancel(pending, std::ptr::null_mut());
-        let cancelled_task =
-            super::super::reml_std_concurrency_task_race(pending_list, cancellation);
+        let cancelled_task = super::super::reml_std_concurrency_task_try_race(pending_list);
         assert_async_error_kind(decode_err_payload(cancelled_task), 1);
         dec_ref(cancelled_task);
         dec_ref(pending_list);
@@ -552,7 +529,7 @@ fn p50_sync_producers_and_task_controls_execute() {
             timeout,
         );
         assert_eq!(reml_unbox_i64(decode_ok_payload(outcome)), 42);
-        let joined = super::super::reml_std_concurrency_task_join_task(loser);
+        let joined = super::super::reml_std_concurrency_task_result_v1(loser);
         assert_async_error_kind(decode_err_payload(joined), 11);
         for value in [outcome, joined, timeout, candidates, victor, loser] {
             dec_ref(value);
@@ -653,22 +630,5 @@ fn std_concurrency_stream_bridge_fails_closed_until_state_owner_is_connected() {
     assert!(
         bounded.is_null(),
         "native with_resource_limits must fail closed"
-    );
-}
-
-#[test]
-fn std_concurrency_future_ffi_fails_closed_instead_of_dropping_mapper() {
-    let duration = unsafe { reml_box_i64(1) };
-    let sleep = super::super::reml_runtime_task_sleep_async(duration);
-    assert!(
-        sleep.is_null(),
-        "unconnected native sleep Future must be null"
-    );
-    let source = unsafe { reml_box_i64(7) };
-    let mapper = unsafe { reml_box_i64(9) };
-    let mapped = super::super::reml_runtime_task_future_map(source, mapper);
-    assert!(
-        mapped.is_null(),
-        "native Future.map must not return source while dropping mapper"
     );
 }

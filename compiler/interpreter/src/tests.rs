@@ -600,45 +600,18 @@ fn no_alloc_artifact_without_body_digest_is_rejected_before_execution() {
 }
 
 #[test]
-fn preflight_rejects_unsupported_async_wire_variants() {
-    let bytes = serde_json::to_vec(&serde_json::json!({
-        "schema_version":"frontend-mir/0.8",
-        "producer":{"name":"reml-frontend","version":"0"},
-        "target_contract":{"name":"reml-backend-mir","version":"0.4"},
-        "functions":[{
-            "name":"main",
-            "is_async":true,
-            "return_type":"()",
-            "body":0,
-            "exprs":[
-                {"id":0,"ty":"()","kind":{"kind":"async","body":1}},
-                {"id":1,"ty":"()","kind":{"kind":"await","expr":2}},
-                {"id":2,"ty":"Future<()>","kind":{"kind":"identifier","ident":{"name":"future"}}}
-            ]
-        }]
-    }))
-    .unwrap();
-    let diagnostic = ExecutableMirProgram::load_json(&bytes).unwrap_err();
-    assert_eq!(
-        diagnostic.code.as_ref(),
-        "execution.mir.variant_unsupported"
-    );
-}
-
-#[test]
 fn preflight_rejects_malformed_lowered_async_in_an_uncalled_function() {
     use reml_api_ids::EffectOpId;
     use serde_json::json;
 
-    let future = json!({"id":1,"ty":"Future<i64>","kind":{"kind":"lambda","params":[{"name":"unexpected","ty":"i64"}],"body":0}});
-    let operations = ["await", "spawn", "join"].map(|operation| {
+    let operations = ["spawn", "join"].map(|operation| {
         json!({"id":1,"ty":"i64","kind":{"kind":"perform_call","call":{
             "effect_op_id":EffectOpId::from_manifest_key(&format!("effect.async.{operation}.v1")),
             "effect":{"name":format!("effect.async.{operation}"),"span":{"start":0,"end":0}},
             "argument":0
         }}})
     });
-    for unsupported in [future].into_iter().chain(operations) {
+    for unsupported in operations {
         let number = json!({"id":0,"ty":"i64","kind":{"kind":"literal","value":{"kind":"int","value":42,"raw":"42","base":"base10"}}});
         let program = json!({
             "schema_version":"frontend-mir/0.8",
@@ -1613,129 +1586,6 @@ fn shared_parse_plan_evaluates_named_mir_callbacks_and_eof_in_one_executor() {
         .operations
         .iter()
         .any(|event| event.operation_path == "internal.std.parse.plan.run_json"));
-}
-
-#[test]
-fn racpeh_future_map_evaluates_once_when_spawned_and_joined() {
-    let duration = "std.time.duration.from_millis";
-    let sleep = "std.concurrency.task.sleep_async";
-    let map = "std.concurrency.task.future.map";
-    let spawn = "std.concurrency.task.spawn";
-    let join = "std.concurrency.task.join_task";
-    let operation = |path: &str| StdApiId::from_canonical_path(path).0;
-    let exprs = serde_json::json!([
-        {"id":0,"ty":"(Int)->Duration","std_api_id":operation(duration),"kind":{"kind":"identifier","ident":{"name":duration}}},
-        {"id":1,"ty":"Int","kind":{"kind":"literal","value":{"kind":"int","value":1,"raw":"1","base":"base10"}}},
-        {"id":2,"ty":"Duration","std_api_id":operation(duration),"kind":{"kind":"call","callee":0,"args":[1]}},
-        {"id":3,"ty":"(Duration)->Future<Unit>","std_api_id":operation(sleep),"kind":{"kind":"identifier","ident":{"name":sleep}}},
-        {"id":4,"ty":"Future<Unit>","std_api_id":operation(sleep),"kind":{"kind":"call","callee":3,"args":[2]}},
-        {"id":5,"ty":"Unit","kind":{"kind":"identifier","ident":{"name":"ignored"}}},
-        {"id":6,"ty":"Int","kind":{"kind":"literal","value":{"kind":"int","value":42,"raw":"42","base":"base10"}}},
-        {"id":7,"ty":"(Unit)->Int","kind":{"kind":"lambda","params":[{"name":"ignored","span":{"start":0,"end":0},"ty":"Unit"}],"body":6,"captures":[]}},
-        {"id":8,"ty":"(Future<Unit>,(Unit)->Int)->Future<Int>","std_api_id":operation(map),"kind":{"kind":"identifier","ident":{"name":map}}},
-        {"id":9,"ty":"Future<Int>","std_api_id":operation(map),"kind":{"kind":"call","callee":8,"args":[4,7]}},
-        {"id":10,"ty":"(Future<Int>)->Task<Int>","std_api_id":operation(spawn),"kind":{"kind":"identifier","ident":{"name":spawn}}},
-        {"id":11,"ty":"Task<Int>","std_api_id":operation(spawn),"kind":{"kind":"call","callee":10,"args":[9]}},
-        {"id":12,"ty":"Task<Int>","kind":{"kind":"identifier","ident":{"name":"task"}}},
-        {"id":13,"ty":"(Task<Int>)->Result<Int,AsyncError>","std_api_id":operation(join),"kind":{"kind":"identifier","ident":{"name":join}}},
-        {"id":14,"ty":"Result<Int,AsyncError>","std_api_id":operation(join),"kind":{"kind":"call","callee":13,"args":[12]}},
-        {"id":15,"ty":"Result<Int,AsyncError>","kind":{"kind":"block","statements":[{"kind":{"kind":"let","pattern":{"span":{"start":0,"end":0},"kind":{"kind":"var","name":"task"}},"value":11,"mutable":false}}],"tail":14}}
-    ]);
-    let first = program(serde_json::json!({"body":15,"exprs":exprs}));
-    let first = first.run("main", vec![], InterpreterOptions::default());
-    assert_eq!(first.value.as_deref(), Some("Ok(42)"));
-    assert_eq!(first.operations.len(), 5);
-    let spawn_event = &first.operations[3];
-    let join_event = &first.operations[4];
-    assert_eq!(spawn_event.task_id, Some(1));
-    assert_eq!(spawn_event.phase.as_deref(), Some("admitted"));
-    assert_eq!(spawn_event.pending_count, Some(1));
-    assert_eq!(join_event.task_id, Some(1));
-    assert_eq!(join_event.phase.as_deref(), Some("join"));
-    assert_eq!(join_event.pending_count, Some(1));
-
-    let second_join_exprs = serde_json::json!([
-        {"id":0,"ty":"(Int)->Duration","std_api_id":operation(duration),"kind":{"kind":"identifier","ident":{"name":duration}}},
-        {"id":1,"ty":"Int","kind":{"kind":"literal","value":{"kind":"int","value":1,"raw":"1","base":"base10"}}},
-        {"id":2,"ty":"Duration","std_api_id":operation(duration),"kind":{"kind":"call","callee":0,"args":[1]}},
-        {"id":3,"ty":"(Duration)->Future<Unit>","std_api_id":operation(sleep),"kind":{"kind":"identifier","ident":{"name":sleep}}},
-        {"id":4,"ty":"Future<Unit>","std_api_id":operation(sleep),"kind":{"kind":"call","callee":3,"args":[2]}},
-        {"id":5,"ty":"Unit","kind":{"kind":"identifier","ident":{"name":"ignored"}}},
-        {"id":6,"ty":"Int","kind":{"kind":"literal","value":{"kind":"int","value":42,"raw":"42","base":"base10"}}},
-        {"id":7,"ty":"(Unit)->Int","kind":{"kind":"lambda","params":[{"name":"ignored","span":{"start":0,"end":0},"ty":"Unit"}],"body":6,"captures":[]}},
-        {"id":8,"ty":"(Future<Unit>,(Unit)->Int)->Future<Int>","std_api_id":operation(map),"kind":{"kind":"identifier","ident":{"name":map}}},
-        {"id":9,"ty":"Future<Int>","std_api_id":operation(map),"kind":{"kind":"call","callee":8,"args":[4,7]}},
-        {"id":10,"ty":"(Future<Int>)->Task<Int>","std_api_id":operation(spawn),"kind":{"kind":"identifier","ident":{"name":spawn}}},
-        {"id":11,"ty":"Task<Int>","std_api_id":operation(spawn),"kind":{"kind":"call","callee":10,"args":[9]}},
-        {"id":12,"ty":"Task<Int>","kind":{"kind":"identifier","ident":{"name":"task"}}},
-        {"id":13,"ty":"(Task<Int>)->Result<Int,AsyncError>","std_api_id":operation(join),"kind":{"kind":"identifier","ident":{"name":join}}},
-        {"id":14,"ty":"Result<Int,AsyncError>","std_api_id":operation(join),"kind":{"kind":"call","callee":13,"args":[12]}},
-        {"id":15,"ty":"Result<Int,AsyncError>","std_api_id":operation(join),"kind":{"kind":"call","callee":13,"args":[12]}},
-        {"id":16,"ty":"Result<Int,AsyncError>","kind":{"kind":"block","statements":[
-            {"kind":{"kind":"let","pattern":{"span":{"start":0,"end":0},"kind":{"kind":"var","name":"task"}},"value":11,"mutable":false}},
-            {"kind":{"kind":"expr","expr":14}}
-        ],"tail":15}}
-    ]);
-    let second = program(serde_json::json!({"body":16,"exprs":second_join_exprs}));
-    let second = second.run("main", vec![], InterpreterOptions::default());
-    assert!(second.value.as_deref().is_some_and(
-        |value| value.starts_with("Err({") && value.contains("kind: InvalidTaskState")
-    ));
-}
-
-#[test]
-fn p30_019_with_task_scope_cleans_up_tasks_and_scope_after_body_failure() {
-    let duration = "std.time.duration.from_millis";
-    let sleep = "std.concurrency.task.sleep_async";
-    let scope_spawn = "std.concurrency.task.task_scope.spawn";
-    let with_scope = "std.concurrency.task.with_task_scope";
-    let operation = |path: &str| StdApiId::from_canonical_path(path).0;
-    let scoped = serde_json::json!({"body":14,"exprs":[
-        {"id":0,"ty":"(Int)->Duration","std_api_id":operation(duration),"kind":{"kind":"identifier","ident":{"name":duration}}},
-        {"id":1,"ty":"Int","kind":{"kind":"literal","value":{"kind":"int","value":1,"raw":"1","base":"base10"}}},
-        {"id":2,"ty":"Duration","std_api_id":operation(duration),"kind":{"kind":"call","callee":0,"args":[1]}},
-        {"id":3,"ty":"(Duration)->Future<Unit>","std_api_id":operation(sleep),"kind":{"kind":"identifier","ident":{"name":sleep}}},
-        {"id":4,"ty":"Future<Unit>","std_api_id":operation(sleep),"kind":{"kind":"call","callee":3,"args":[2]}},
-        {"id":5,"ty":"TaskScope","kind":{"kind":"identifier","ident":{"name":"scope"}}},
-        {"id":6,"ty":"(TaskScope,Future<Unit>)->Task<Unit>","std_api_id":operation(scope_spawn),"kind":{"kind":"identifier","ident":{"name":scope_spawn}}},
-        {"id":7,"ty":"Task<Unit>","std_api_id":operation(scope_spawn),"kind":{"kind":"call","callee":6,"args":[5,4]}},
-        {"id":8,"ty":"(Int)->Result<Int,Int>","kind":{"kind":"identifier","ident":{"name":"Err"}}},
-        {"id":9,"ty":"Int","kind":{"kind":"literal","value":{"kind":"int","value":7,"raw":"7","base":"base10"}}},
-        {"id":10,"ty":"Result<Int,Int>","kind":{"kind":"call","callee":8,"args":[9]}},
-        {"id":11,"ty":"Result<Int,Int>","kind":{"kind":"block","statements":[{"kind":{"kind":"expr","expr":7}}],"tail":10}},
-        {"id":12,"ty":"(TaskScope)->Result<Int,Int>","kind":{"kind":"lambda","params":[{"name":"scope","span":{"start":0,"end":0},"ty":"TaskScope"}],"body":11,"captures":[]}},
-        {"id":13,"ty":"((TaskScope)->Result<Int,Int>)->Result<Int,Int>","std_api_id":operation(with_scope),"kind":{"kind":"identifier","ident":{"name":with_scope}}},
-        {"id":14,"ty":"Result<Int,Int>","std_api_id":operation(with_scope),"kind":{"kind":"call","callee":13,"args":[12]}}
-    ]});
-    let mut panicking = scoped.clone();
-    panicking["exprs"][9] = serde_json::json!({
-        "id": 9, "ty": "Str", "kind": {"kind": "literal", "value": {"kind": "string", "value": "scope body failed"}}
-    });
-    panicking["exprs"][10] = serde_json::json!({
-        "id": 10, "ty": "Never", "kind": {"kind": "panic", "argument": 9}
-    });
-
-    for (fixture, panics) in [(scoped, false), (panicking, true)] {
-        let scoped = program(fixture);
-        let mut machine = Machine::new(&scoped, InterpreterOptions::default());
-        let result = machine.value(0, 14);
-
-        if panics {
-            let error = result.expect_err("scope body must preserve the panic diagnostic");
-            assert_eq!(error.code.as_ref(), "execution.program.panic");
-            assert_eq!(error.message.as_ref(), "scope body failed");
-        } else {
-            assert_eq!(result.expect("scope body must execute").display(), "Err(7)");
-        }
-        assert!(machine.task_scopes.is_empty());
-        assert!(machine.pending_tasks.is_empty());
-        assert_eq!(machine.joined_task_ids, HashSet::from([1]));
-        assert!(machine.operation_events.iter().any(|event| {
-            event.operation_path == with_scope
-                && event.phase.as_deref() == Some("scope_enter")
-                && event.scope_id == Some(1)
-        }));
-    }
 }
 
 #[test]

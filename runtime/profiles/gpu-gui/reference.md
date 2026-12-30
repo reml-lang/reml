@@ -104,7 +104,7 @@ v3 ABIは待機と終了に `reml_profile_gpu_wait_v2` と `reml_profile_gpu_clo
 
 初期の`wait`は、deadlineによって有限化した同期操作であり、effectは`!{gpu}`とする。
 
-将来の非同期APIは、`Future`を返す別signatureとして追加する。
+待つ操作を並行に進めるときは、呼び出し側で`spawn`する。`Future`を返す別署名は追加しない。
 
 **署名補正の履歴:** 候補にあった`!{gpu, async}`は、予約語`async`をeffect row labelに使う形であり、構文として参照できなかった。[C1の採用決定](decisions/p50-localization-gui-media-gpu-runtime-profile-multi-layer-gap-001-architecture-decision.md)で、上の同期署名へ補正した。
 

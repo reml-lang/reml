@@ -33,6 +33,8 @@ def build() -> dict:
         DATA / "post-freeze-api-decisions.json"
     )["entries"]
     edges = load_json(DATA / "logical-physical-edges.json")
+    retirements = load_json(DATA / "post-freeze-api-retirements.json")
+    retired_counts = retirements["counts"]
     runtime_profile = load_json(LOGICAL / "products/runtime-profile.json")
     official_package = load_json(LOGICAL / "products/official-package.json")
     with (DATA / "p50-function-slices.csv").open(encoding="utf-8", newline="") as stream:
@@ -2959,7 +2961,22 @@ def build() -> dict:
             "addedApiIds": [],
             "amendedApiIds": sorted(p50_text_portable_test_eighth_ids),
             "countDelta": {"candidate": 0, "logical": 0, "functions": 0, "types": 0, "constructors": 0, "physical": 0},
-        }] if p50_text_portable_test_eighth_amended else []),
+        }] if p50_text_portable_test_eighth_amended else []) + [{
+            "workPackage": "structured-concurrency-20261230",
+            "reason": "`Future` と `async`・`await` を除き、起動・待合せ・取消しを構文と新しい API に置き換えた",
+            "judgment": "libraries/std/api/post-freeze-api-retirements.json",
+            "removedApiIds": [row["apiId"] for row in retirements["entries"]],
+            "addedApiIds": [],
+            "amendedApiIds": sorted(
+                row["apiId"] for row in post_freeze_amendments
+                if row.get("owner") == "structured-concurrency-20261230"
+            ),
+            "countDelta": {
+                "candidate": -retired_counts["candidate"], "logical": -retired_counts["candidate"],
+                "functions": -retired_counts["functions"], "types": -retired_counts["types"],
+                "constructors": -retired_counts["constructors"], "physical": -retired_counts["physical"],
+            },
+        }],
         "refreezeConditions": [
             "Cell、Ref、StatisticsError、StatisticsErrorKindの各判断がfirst judgmentで確定している",
             "candidate、logical、physical、compatibilityの全投影が再生成済みである",

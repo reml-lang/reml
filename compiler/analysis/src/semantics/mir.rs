@@ -133,8 +133,6 @@ pub struct MirModule {
 }
 
 const ENTRY_FUNCTION: &str = "main";
-/// Holds the body of a `main` that returns a `Future`.
-const ASYNC_ENTRY_BODY: &str = "__reml_async_main";
 
 impl MirModule {
     /// Builds the entry initialization function from linked bindings.
@@ -147,108 +145,10 @@ impl MirModule {
         }
     }
 
-    /// Makes `main` wait for the `Future` it returns and return the resulting value.
-    ///
-    /// The original function keeps its `Future` type under another name, so other callers of
-    /// `main` still receive a `Future`. `is_local` tells whether a reference in the named
-    /// function points to a local binding instead of the entry function.
-    pub(crate) fn await_entry_future(&mut self, is_local: impl Fn(&str, Span) -> bool) {
-        const ENTRY: &str = ENTRY_FUNCTION;
-        const BODY: &str = ASYNC_ENTRY_BODY;
-        let Some(index) = self.functions.iter().position(|function| {
-            function.name == ENTRY && future_result(&function.return_type).is_some()
-        }) else {
-            return;
-        };
-        self.redirect_entry_references(BODY, is_local);
-        self.rename_entry(index, BODY);
-        let body_function = &self.functions[index];
-        let mut entry = MirFunction {
-            definition: None,
-            name: ENTRY.to_string(),
-            is_public: body_function.is_public,
-            span: body_function.span,
-            attributes: Vec::new(),
-            allocation_summary_schema: None,
-            allocation_summary: reml_mir::MirAllocationSummary::Unknown,
-            allocation_evidence: Vec::new(),
-            allocation_body_sha256: None,
-            capability_requirements: Vec::new(),
-            declared_effects: Vec::new(),
-            effects: Vec::new(),
-            effect_details: None,
-            call_effects: None,
-            params: body_function.params.clone(),
-            generic_layout_params: Vec::new(),
-            varargs: body_function.varargs,
-            return_type: String::new(),
-            is_async: false,
-            is_unsafe: false,
-            body: 0,
-            exprs: Vec::new(),
-            dict_ref_ids: Vec::new(),
-        };
-        let expression = |kind, ty: &str| typed::TypedExpr {
-            span: entry.span,
-            kind,
-            ty: ty.to_string(),
-            std_api_id: None,
-            runtime_call_id: None,
-            factory_layout: None,
-            dict_ref_ids: Vec::new(),
-        };
-        let identifier = |name: &str, ty: &str| {
-            let ident = Ident {
-                name: name.to_string(),
-                span: entry.span,
-            };
-            expression(typed::TypedExprKind::Identifier { ident }, ty)
-        };
-        let mut ty = body_function.return_type.clone();
-        let parameters = entry
-            .params
-            .iter()
-            .map(|param| param.ty.as_str())
-            .collect::<Vec<_>>()
-            .join(", ");
-        let mut value = expression(
-            typed::TypedExprKind::Call {
-                callee: Box::new(identifier(BODY, &format!("({parameters}) -> {ty}"))),
-                args: entry
-                    .params
-                    .iter()
-                    .map(|param| identifier(&param.name, &param.ty))
-                    .collect(),
-                qualified: None,
-                extern_binding: None,
-                resolved_function: None,
-                invoked_latent_effects: Vec::new(),
-                invocation_types: Vec::new(),
-                evaluation_order: Vec::new(),
-                is_constructor: false,
-            },
-            &ty,
-        );
-        // 得た値も `Future` なら、本体を実行しないまま終わらないように続けて待つ。
-        while let Some(result) = future_result(&ty).map(str::to_string) {
-            let expr = Box::new(value);
-            value = expression(typed::TypedExprKind::Await { expr }, &result);
-            ty = result;
-        }
-        let mut builder = MirExprBuilder::new(ENTRY.to_string());
-        entry.body = builder.lower_expr(&value);
-        let (exprs, calls) = builder.finish();
-        entry.exprs = exprs;
-        entry.return_type = ty;
-        self.qualified_calls.extend(calls);
-        self.functions.push(entry);
-        self.refresh_allocation_artifact_contracts();
-    }
-
     /// Frees the name `main` for the test harness, which becomes the entry of a test profile.
     ///
     /// A source `main` that a function or a test refers to stays callable under another name.
-    /// `is_local` has the same meaning as in [`Self::await_entry_future`].
+    /// `is_local` tells whether a reference in the named function points to a local binding.
     pub(crate) fn detach_source_entry(&mut self, is_local: impl Fn(&str, Span) -> bool) {
         const BODY: &str = "__reml_source_main";
         let Some(index) = self
@@ -258,21 +158,10 @@ impl MirModule {
         else {
             return;
         };
-        let body = if self
-            .functions
-            .iter()
-            .any(|function| function.name == ASYNC_ENTRY_BODY)
-        {
-            // `main` only waits for this body. The source refers to the body.
-            self.remove_function(ENTRY_FUNCTION);
-            ASYNC_ENTRY_BODY
-        } else {
-            self.rename_entry(index, BODY);
-            BODY
-        };
+        self.rename_entry(index, BODY);
         // Local references of the body are recorded under the name `main`.
-        self.redirect_entry_references(body, |function, span| {
-            let owner = if function == body {
+        self.redirect_entry_references(BODY, |function, span| {
+            let owner = if function == BODY {
                 ENTRY_FUNCTION
             } else {
                 function
@@ -280,13 +169,13 @@ impl MirModule {
             is_local(owner, span)
         });
         let referenced = self.functions.iter().any(|function| {
-            function.name != body
+            function.name != BODY
                 && function.exprs.iter().any(|expr| {
-                    matches!(&expr.kind, MirExprKind::Identifier { ident } if ident.name == body)
+                    matches!(&expr.kind, MirExprKind::Identifier { ident } if ident.name == BODY)
                 })
         });
         if !referenced {
-            self.remove_function(body);
+            self.remove_function(BODY);
         }
         self.refresh_allocation_artifact_contracts();
     }
@@ -416,7 +305,6 @@ impl MirModule {
                 generic_layout_params: Vec::new(),
                 varargs: false,
                 return_type: normalize_mir_type_label(&test.return_type),
-                is_async: false,
                 is_unsafe: false,
                 body,
                 exprs,
@@ -539,7 +427,6 @@ impl MirModule {
                     generic_layout_params: Vec::new(),
                     varargs: false,
                     return_type: normalize_mir_type_label(&binding.ty),
-                    is_async: false,
                     is_unsafe: false,
                     body,
                     exprs,
@@ -750,11 +637,7 @@ fn lower_assertions_to_exit_status(function: &mut MirFunction) -> Result<(), &'s
         .exprs
         .iter()
         .filter_map(|expr| {
-            matches!(
-                expr.kind,
-                MirExprKind::Lambda { .. } | MirExprKind::Async { .. }
-            )
-            .then_some(expr.span)
+            matches!(expr.kind, MirExprKind::Lambda { .. }).then_some(expr.span)
         })
         .collect::<Vec<_>>();
     let result_values = function
@@ -1373,9 +1256,6 @@ pub struct MirFunction {
     pub varargs: bool,
     /// The return type.
     pub return_type: String,
-    /// Whether the function is async.
-    #[serde(default, skip_serializing_if = "is_false")]
-    pub is_async: bool,
     /// Whether the function is unsafe.
     #[serde(default, skip_serializing_if = "is_false")]
     pub is_unsafe: bool,
@@ -1485,25 +1365,6 @@ impl From<&MirParam> for MirParameter {
     }
 }
 
-/// Returns `T` when the whole type label is `Future<T>`.
-fn future_result(ty: &str) -> Option<&str> {
-    let result = ty.trim().strip_prefix("Future<")?.strip_suffix('>')?;
-    let mut depth = 0_i32;
-    let mut previous = ' ';
-    for character in result.chars() {
-        match character {
-            '<' => depth += 1,
-            '>' if previous != '-' => depth -= 1,
-            _ => {}
-        }
-        if depth < 0 {
-            return None;
-        }
-        previous = character;
-    }
-    Some(result.trim())
-}
-
 fn attach_allocation_artifact_contract(function: &mut MirFunction) {
     function.allocation_summary_schema = Some("reml.allocation-summary/1".to_string());
     function.allocation_body_sha256 = None;
@@ -1539,7 +1400,6 @@ impl TryFrom<&MirFunction> for MirFunctionEnvelope<MirPilotExpr> {
             generic_layout_params: function.generic_layout_params.clone(),
             varargs: function.varargs,
             return_type: function.return_type.clone(),
-            is_async: function.is_async,
             is_unsafe: function.is_unsafe,
             body: function.body,
             exprs,
@@ -2218,19 +2078,6 @@ pub enum MirExprKind {
         /// The block body expression ID.
         body: MirExprId,
     },
-    /// An async expression.
-    Async {
-        /// The async body expression ID.
-        body: MirExprId,
-        /// Whether the async block captures by move.
-        #[serde(default, skip_serializing_if = "is_false")]
-        is_move: bool,
-    },
-    /// An await expression.
-    Await {
-        /// The awaited expression ID.
-        expr: MirExprId,
-    },
     /// An unsafe block.
     Unsafe {
         /// The expression ID of the unsafe block body.
@@ -2856,7 +2703,6 @@ fn lower_function(
             .collect(),
         varargs: function.varargs,
         return_type: normalize_mir_type_label(&function.return_type),
-        is_async: function.is_async,
         is_unsafe: function.is_unsafe,
         body,
         exprs,
@@ -2962,7 +2808,6 @@ fn build_module_init_function(
         generic_layout_params: Vec::new(),
         varargs: false,
         return_type: normalize_mir_type_label("Unit"),
-        is_async: false,
         is_unsafe: false,
         body,
         exprs,
@@ -3364,8 +3209,14 @@ impl MirExprBuilder {
             typed::TypedExprKind::Return { value } => MirExprKind::Return {
                 value: value.as_ref().map(|value| self.lower_expr(value)),
             },
-            typed::TypedExprKind::Propagate { expr } => MirExprKind::Propagate {
-                expr: self.lower_expr(expr),
+            typed::TypedExprKind::Propagate { expr: operand } => match &operand.kind {
+                // `Err` で終わったタスクは、`scope` が関数の戻り値にする。
+                typed::TypedExprKind::Spawn { expr: work } => {
+                    self.lower_task_operation("spawn_try", Some(work), expr.span)
+                }
+                _ => MirExprKind::Propagate {
+                    expr: self.lower_expr(operand),
+                },
             },
             typed::TypedExprKind::Binary {
                 operator,
@@ -3495,13 +3346,9 @@ impl MirExprBuilder {
             typed::TypedExprKind::EffectBlock { body, .. } => MirExprKind::EffectBlock {
                 body: self.lower_expr(body),
             },
-            typed::TypedExprKind::Async {
-                body,
-                is_move: _,
-                captures,
-            } => {
+            typed::TypedExprKind::TaskBody { body, captures } => {
                 let body = self.lower_expr(body);
-                // Phase C lowers async to a minimal Future representation, a zero-argument lambda.
+                // タスクへ渡す本体は、仮引数のないラムダにする。
                 MirExprKind::Lambda {
                     params: Vec::new(),
                     body,
@@ -3514,22 +3361,6 @@ impl MirExprBuilder {
                             mutable: capture.mutable,
                         })
                         .collect(),
-                }
-            }
-            typed::TypedExprKind::Await { expr } => {
-                let argument = self.lower_expr(expr);
-                MirExprKind::PerformCall {
-                    call: MirEffectCall {
-                        effect_op_id: EffectOpId::from_manifest_key("effect.async.await.v1"),
-                        effect: Ident {
-                            name: "effect.async.await".to_string(),
-                            span: expr.span,
-                        },
-                        owner: Some("effect.async".into()),
-                        operation: "await".into(),
-                        handler_identity: None,
-                        argument,
-                    },
                 }
             }
             typed::TypedExprKind::Yield { expr } => {
@@ -3550,42 +3381,14 @@ impl MirExprBuilder {
                     },
                 }
             }
-            typed::TypedExprKind::Spawn { expr } => {
-                let argument = self.lower_expr(expr);
-                MirExprKind::PerformCall {
-                    call: MirEffectCall {
-                        effect_op_id: EffectOpId::from_manifest_key("effect.async.spawn.v1"),
-                        effect: Ident {
-                            name: "effect.async.spawn".to_string(),
-                            span: expr.span,
-                        },
-                        owner: Some("effect.async".into()),
-                        operation: "spawn".into(),
-                        handler_identity: None,
-                        argument,
-                    },
-                }
+            typed::TypedExprKind::Spawn { expr: work } => {
+                self.lower_task_operation("spawn", Some(work), expr.span)
             }
             typed::TypedExprKind::Join { expr: task } => {
-                let callee = self.push_expr(
-                    expr.span,
-                    format!("({}) -> {}", task.ty, expr.ty),
-                    expr.std_api_id,
-                    None,
-                    Vec::new(),
-                    MirExprKind::Identifier {
-                        ident: Ident {
-                            name: "std.concurrency.task.join_task".into(),
-                            span: expr.span,
-                        },
-                    },
-                    None,
-                );
-                MirExprKind::Call {
-                    callee,
-                    args: vec![self.lower_expr(task)],
-                    extern_binding: None,
-                }
+                self.lower_task_operation("join", Some(task), expr.span)
+            }
+            typed::TypedExprKind::TaskOp { operation, argument } => {
+                self.lower_task_operation(operation.name(), argument.as_deref(), expr.span)
             }
             typed::TypedExprKind::Unsafe { body } => MirExprKind::Unsafe {
                 body: self.lower_expr(body),
@@ -3690,7 +3493,9 @@ impl MirExprBuilder {
         let id = self.push_expr(
             expr.span,
             expr.ty.clone(),
-            expr.std_api_id,
+            // `join` は標準関数と別の操作になる。
+            expr.std_api_id
+                .filter(|_| !matches!(expr.kind, typed::TypedExprKind::Join { .. })),
             expr.runtime_call_id,
             expr.dict_ref_ids.clone(),
             kind,
@@ -4426,6 +4231,43 @@ impl MirExprBuilder {
 
     /// Registers a MIR expression node and returns its ID.
     #[allow(clippy::too_many_arguments)]
+    fn lower_task_operation(
+        &mut self,
+        operation: &str,
+        argument: Option<&typed::TypedExpr>,
+        span: Span,
+    ) -> MirExprKind {
+        let argument = match argument {
+            Some(argument) => self.lower_expr(argument),
+            None => self.push_expr(
+                span,
+                "()".into(),
+                None,
+                None,
+                Vec::new(),
+                MirExprKind::Literal(Literal {
+                    value: LiteralKind::Unit,
+                }),
+                None,
+            ),
+        };
+        MirExprKind::PerformCall {
+            call: MirEffectCall {
+                effect_op_id: EffectOpId::from_manifest_key(&format!(
+                    "effect.async.{operation}.v1"
+                )),
+                effect: Ident {
+                    name: format!("effect.async.{operation}"),
+                    span,
+                },
+                owner: Some("effect.async".into()),
+                operation: operation.into(),
+                handler_identity: None,
+                argument,
+            },
+        }
+    }
+
     fn push_expr(
         &mut self,
         span: Span,
@@ -5076,20 +4918,21 @@ fn collect_match_lowerings_from_expr(
             }
         }
         typed::TypedExprKind::EffectBlock { body, .. }
+        | typed::TypedExprKind::TaskBody { body, .. }
         | typed::TypedExprKind::Loop { body }
-        | typed::TypedExprKind::Async { body, .. }
         | typed::TypedExprKind::Unsafe { body } => {
             collect_match_lowerings_from_expr(body, owner, plans);
         }
-        typed::TypedExprKind::Await { expr }
-        | typed::TypedExprKind::Yield { expr }
+        typed::TypedExprKind::Yield { expr }
         | typed::TypedExprKind::Spawn { expr }
-        | typed::TypedExprKind::Join { expr } => {
+        | typed::TypedExprKind::Join { expr }
+        | typed::TypedExprKind::TaskOp { argument: Some(expr), .. } => {
             collect_match_lowerings_from_expr(expr, owner, plans);
         }
         typed::TypedExprKind::Literal(_)
         | typed::TypedExprKind::Identifier { .. }
         | typed::TypedExprKind::ExternAddress { .. }
+        | typed::TypedExprKind::TaskOp { argument: None, .. }
         | typed::TypedExprKind::Unknown => {}
     }
 }
@@ -5366,7 +5209,6 @@ mod shared_contract_tests {
             generic_layout_params: Vec::new(),
             varargs: false,
             return_type: "i64".to_string(),
-            is_async: false,
             is_unsafe: false,
             capability_requirements: Vec::new(),
             declared_effects: Vec::new(),

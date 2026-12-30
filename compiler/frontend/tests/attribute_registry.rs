@@ -323,8 +323,8 @@ fn ownership_v1_is_structural_and_legacy_shape_is_rejected() {
 fn normative_catalog_covers_every_registry_entry() {
     assert_eq!(
         ATTRIBUTE_SPECS.len(),
-        29,
-        "公開カタログには29属性を掲載する"
+        28,
+        "公開カタログには28属性を掲載する"
     );
     let unique = ATTRIBUTE_SPECS
         .iter()
@@ -364,10 +364,6 @@ fn registered_targets_do_not_overclaim_unconsumed_trait_items() {
             .targets
             .contains(&AttributeTarget::TraitItem));
     }
-    assert_eq!(
-        lookup_attribute("must_await").expect("must_await").targets,
-        &[AttributeTarget::Function]
-    );
 }
 
 #[test]

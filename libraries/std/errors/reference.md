@@ -64,7 +64,7 @@ pub type Result<T, E> =
 
 **未使用値の警告:** `Option`と`Result`は`@must_use`を持つ。非tail式文で値を使用せずに捨てた場合は、`effects.contract.must_use` warningとする。blockの末尾式は結果として返す値なので、この破棄とは区別する。
 
-明示的な`let _ = expr`は意図的な破棄である。値をawaitしたことや、所有権・効果・解放の条件を免除したことは意味しない。同じ破棄が`@must_await`にも該当するときは、must-await診断だけをprimaryとする。対象callや型の検査範囲は[属性契約 §4.6](../../../spec/compile-time/attributes.md#46-discard契約)に従い、名前へ束縛した後の全使用経路の追跡や、動的な関数値への属性伝播を推定しない。
+明示的な`let _ = expr`は意図的な破棄である。所有権・効果・解放の条件を免除したことは意味しない。対象callや型の検査範囲は[属性契約 §4.6](../../../spec/compile-time/attributes.md#46-discard契約)に従い、名前へ束縛した後の全使用経路の追跡や、動的な関数値への属性伝播を推定しない。
 
 **Neverの型identityと網羅性:** `Never`は[A.2.1](../../../spec/values/values-and-types.md#a21-prelude-core型の公開分類)の組込みbottom型と同じidentityである。[採用済みのPrelude分類](../prelude/decisions/p13-001-prelude-reopen-judgment.md)に従い、通常のstdlib aliasとして再定義しない。
 
@@ -174,7 +174,7 @@ pub fn std.errors.result.unwrap_or<T, E>(result: Result<T, E>, fallback: T) -> T
 
 `unwrap_or`に渡す既定値や`Result.from_option`に渡すerror値は、通常の引数として呼出し前に評価する。必要な分岐でだけcallbackを呼ぶことと、値引数の評価を省略することを混同しない。署名と返値は[§2.2](#22-基本操作)を参照する。
 
-**未使用値とpanicの扱い:** `Option`または`Result`を返す変換系APIにも、型の`@must_use`契約を適用する。非tail式文での暗黙の破棄はwarningであり、返値を返すことや明示的な`let _ = expr`とは区別する。適用範囲と`@must_await`との優先関係は[§2.1](#21-型定義)と[属性契約 §4.6](../../../spec/compile-time/attributes.md#46-discard契約)に従う。
+**未使用値とpanicの扱い:** `Option`または`Result`を返す変換系APIにも、型の`@must_use`契約を適用する。非tail式文での暗黙の破棄はwarningであり、返値を返すことや明示的な`let _ = expr`とは区別する。適用範囲は[§2.1](#21-型定義)と[属性契約 §4.6](../../../spec/compile-time/attributes.md#46-discard契約)に従う。
 
 `expect`系は開発時の診断補助に限定する。release/production profileでは`effects.lint.expect_in_release` warningとし、`--fail-on-warning`でartifact publicationを停止できる。警告を出すことと、panic効果を禁止することは別の条件である。`@no_panic`違反はprofileに関係なくerrorとする。呼出し先を含むpanicの検査は[A.3](../../../spec/control/failure-and-cleanup.md#a3-例外エラー処理の全称性)を参照する。
 

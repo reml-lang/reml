@@ -22,7 +22,6 @@
   "signature": {
     "parameters": [],
     "return_type": "Int64",
-    "is_async": false,
     "is_unsafe": false
   },
   "effects": [],

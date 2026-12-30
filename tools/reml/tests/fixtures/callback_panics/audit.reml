@@ -1,9 +1,13 @@
 // 監査の受け手のパニックを、起動した側で受け取る。
+use std.concurrency.task as Task
 use std.errors.diagnostic as Diag
 use std.system.audit as Audit
 fn sink(_diagnostic: Diagnostic) -> Result<(), AuditError> { panic("stop" + (1).to_string()) }
-fn main() -> int !{io, audit, scheduler, panic} {
-  let job = spawn async { Result.is_ok(Audit.emit(Diag.builder("x").finish(), sink)) }
-  println(match join job { | Ok(_) -> "ok" | Err(_) -> "err" })
+fn main() -> int !{io, async, timer, audit, scheduler, panic} {
+  // 子のパニックは `scope` では受け取れない。標準ライブラリのスコープは `Err` として返す。
+  let options: TaskScopeOptions = { join_timeout: None, cancel_on_timeout: false, origin: None }
+  let result = Task.with_task_scope_options(options, jobs =>
+    Task.result(jobs.spawn(() => Result.is_ok(Audit.emit(Diag.builder("x").finish(), sink)))))
+  println(match result { | Ok(_) -> "ok" | Err(_) -> "err" })
   0
 }

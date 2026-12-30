@@ -447,7 +447,7 @@ MIR とネイティブ AOT の LLVM・QBE・Cranelift では、ファイルス�
 
 MIR で値の操作と配置問い合わせを扱う。macOS arm64 の LLVM AOT で同じ値の操作と配置問い合わせを照合しており、C に呼び出し中だけ有効な読み取り専用借用を渡せる。値渡し・値返しは macOS arm64、Linux x86-64、Windows x64 の LLVM AOT で扱う。QBE、Cranelift、LLVM JIT、Wasm は構造体を含むモジュールを実行前に診断する。 [配置と提供範囲](../../../libraries/std/interop/reference.md#73-レイアウト契約) · 実機の照合記録
 
-QBE と Cranelift は、frontend が受理した `effect {…}` と `unsafe {…}` の字句スコープで、対応型と既存の対応演算を実行できる。対応演算には `std.io.println` と、スカラーまたは読み取り専用の借用引数を持つ `extern "C"` の直接呼び出しを含む。`std.interop.c.raw.addr_of` では固定幅の対応スカラーを登録し、生成したブロック内の `defer` が終わるまで借用を保持する。スコープの本体を一度評価し、条件分岐では選ばれた枝だけを実行する。宣言や純粋性の違反は frontend が診断する。その他の raw ポインタ操作、選定範囲外の extern 契約、代数的効果の操作とハンドラ、`async/await`、インラインアセンブリ、LLVM IR 埋め込みは、代替バックエンドではオブジェクト生成前に `execution.aot.backend_unsupported` となる。実行されない枝や呼び出されないジェネリック関数に含まれる未対応の操作も検査する。 [FFI の選定範囲](../../../spec/boundaries/native-interop.md#45-ffi)
+QBE と Cranelift は、frontend が受理した `effect {…}` と `unsafe {…}` の字句スコープで、対応型と既存の対応演算を実行できる。対応演算には `std.io.println` と、スカラーまたは読み取り専用の借用引数を持つ `extern "C"` の直接呼び出しを含む。`std.interop.c.raw.addr_of` では固定幅の対応スカラーを登録し、生成したブロック内の `defer` が終わるまで借用を保持する。スコープの本体を一度評価し、条件分岐では選ばれた枝だけを実行する。宣言や純粋性の違反は frontend が診断する。その他の raw ポインタ操作、選定範囲外の extern 契約、代数的効果の操作とハンドラ、`scope`・`spawn`・`join`・`race`、インラインアセンブリ、LLVM IR 埋め込みは、代替バックエンドではオブジェクト生成前に `execution.aot.backend_unsupported` となる。実行されない枝や呼び出されないジェネリック関数に含まれる未対応の操作も検査する。 [FFI の選定範囲](../../../spec/boundaries/native-interop.md#45-ffi)
 
 macOS arm64 の LLVM・QBE・Cranelift は、`extern "C"` の `ForeignPtr<T>` 所有戻り値を通常の参照カウントに接続する。対象となる固定幅スカラーと destructor の ABI は FFI の契約に従う。 [所有戻り値の選定条件](../../../spec/boundaries/native-interop.md#45-ffi)
 
@@ -525,13 +525,11 @@ lazyを選んでも、code実行前の検査を省略してはならない。
 
 実行時に通らないbranchにあることは、async、native embedding、unsafe、externなどの未対応要素を許可する理由にならない。
 
-Frontendは `async` ブロックを `Future<T>` 型のラムダに、`await`、`spawn`、`join` を組込み効果呼出しに変換する。`mir` engineはこの形の非同期構文を実行し、変換前の `async`、`await` のMIRノードは `execution.mir.variant_unsupported` で拒否する。
+Frontendは、`spawn` で起動する式を引数のないラムダに、`spawn` と `join` を組込み効果呼出しに、`scope` と `race` を子の開始・待合せ・取消しの呼出しに変換する。`mir` engineも同じ公開MIRを実行する。
 
-`main` が `Future<T>` を返す場合、Frontendは元の関数を `__reml_async_main` に改名し、それを呼んで `await` する `main` を公開MIRに加える。どのengineも、この `main` を通常の入口として実行する。
+`main` が `string` を返す場合、`mir` engineもAOTと同じく、その文字列と改行を標準出力に加える。結果を受け取らないタスクの扱いは[並行処理のリファレンス](../../../libraries/std/concurrency/reference.md)に従う。
 
-`main` が `string` を返す場合、`mir` engineもAOTと同じく、その文字列と改行を標準出力に加える。回収していないタスクの扱いは[並行処理のリファレンス](../../../libraries/std/concurrency/reference.md)に従う。
-
-`reml test` では試験のハーネスが入口の `main` になる。試験や関数から参照されるソースの `main` は、AOT向けの公開MIRに `__reml_source_main`（`Future` を返す場合は `__reml_async_main`）として残し、参照をその名前に書き換える。
+`reml test` では試験のハーネスが入口の `main` になる。試験や関数から参照されるソースの `main` は、AOT向けの公開MIRに `__reml_source_main` として残し、参照をその名前に書き換える。
 
 #### 評価と資源制限
 
@@ -577,9 +575,9 @@ inspectionやtraceの有無によって、programのoutcomeを変えてはなら
 
 #### 非同期構文と効果継続
 
-初期MIR engineではasync/awaitとalgebraic effectをExperimental unsupportedとした。その後、Phase 3の確定結果で `effect.continuation.v1@1` をsupportedへ昇格し、perform/resume/return・非resume時のhandle境界へのabort等を検証した。
+初期MIR engineでは並行処理とalgebraic effectをExperimental unsupportedとした。その後、Phase 3の確定結果で `effect.continuation.v1@1` をsupportedへ昇格し、perform/resume/return・非resume時のhandle境界へのabort等を検証した。
 
-公開CLIでは `reml run --engine mir --experimental-effects` で一回限りの効果継続を実行できる。生成器の `yield` による中断と再開は通常の `reml run --engine mir` で実行できる。async/awaitも通常の `reml run --engine mir` で実行できる。
+公開CLIでは `reml run --engine mir --experimental-effects` で一回限りの効果継続を実行できる。生成器の `yield` による中断と再開は通常の `reml run --engine mir` で実行できる。`scope`・`spawn`・`join`・`race` も通常の `reml run --engine mir` で実行できる。
 
 旧inventoryの `ExperimentalUnsupported` 表示と現在のfeature capabilityの対応はSRR台帳F156で照合する。
 

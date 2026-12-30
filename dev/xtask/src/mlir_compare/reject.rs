@@ -41,7 +41,11 @@ fn examples() -> Vec<Rejection> {
             "backend",
             "関数 apply の宣言または効果は未対応",
         ),
-        ("task_text", "backend", "捕捉は不変の i64"),
+        (
+            "task",
+            "backend",
+            "モジュールに未対応の宣言またはメタデータがあります",
+        ),
         ("resume_after", "backend", "操作節は末尾で一度だけ再開"),
     ]
     .into_iter()

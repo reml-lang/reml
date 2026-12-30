@@ -37,14 +37,12 @@ fn sync_ops(
 fn task_ops(
   task: Task<int>,
   scope: TaskScope,
-  tasks: List<Task<int>>,
-  cancellation: Cancellation,
   deadline: Deadline,
   reason: CancelReason,
 ) -> Result<int, AsyncError> {
   let _: () = Task.cancel(task, reason)
   let _: Cancellation = Task.cancellation(scope)
-  let _: Result<int, AsyncError> = Task.race(tasks, cancellation)
+  let _: Option<int> = Task.race([() => 1, () => 2])
   Task.with_deadline(deadline, _ => Ok(7))
 }
 "#,

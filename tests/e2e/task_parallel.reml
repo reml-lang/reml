@@ -1,0 +1,14 @@
+module tooling.e2e.task_parallel
+
+
+fn value_of(value: int) -> int = value
+
+pub fn main() -> int {
+  let total = scope {
+    let a = spawn value_of(3)
+    let b = spawn value_of(4)
+    let c = spawn value_of(5)
+    (join a) + (join b) + (join c)
+  }
+  if total == 12 then 42 else 0
+}

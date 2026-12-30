@@ -7,11 +7,8 @@ fn init_state() -> int {
   0
 }
 
-fn on_message(_message: int, _state: int, _ctx: ActorContext) -> Future<()> {
-  std.concurrency.task.future.map(
-    std.concurrency.task.sleep_async(Duration.from_millis(1)),
-    _ => ()
-  )
+fn on_message(_message: int, _state: int, _ctx: ActorContext) -> () {
+  std.concurrency.task.sleep(Duration.from_millis(1))
 }
 
 fn main() -> int {

@@ -42,10 +42,25 @@ impl Machine<'_> {
                 [sender, message]
                     if ChannelEndpoint::from_value(sender, ChannelDirection::Sender).is_some() =>
                 {
-                    self.allocate(adt(
-                        "@Future.ChannelSend",
-                        vec![sender.clone(), message.clone()],
-                    ))
+                    let sender = ChannelEndpoint::from_value(sender, ChannelDirection::Sender)
+                        .expect("sender shape was checked");
+                    let result = if sender.channel.closed.get() {
+                        sender.channel.observations.borrow_mut().discarded(1);
+                        mir_async_error("ChannelClosed", "channel is closed", "channel")
+                    } else if sender.channel.queue.borrow().len() >= sender.channel.capacity {
+                        sender.channel.observations.borrow_mut().discarded(1);
+                        mir_async_error(
+                            "Backpressure",
+                            "channel send is pending because capacity is full",
+                            "channel",
+                        )
+                    } else {
+                        sender
+                            .channel
+                            .enqueue(message.clone(), self.scheduler_now());
+                        adt("Ok", vec![MirValue::Unit])
+                    };
+                    self.allocate(result)
                 }
                 _ => Err(at_expr(
                     &self.program.functions[function].wire.name,
@@ -59,7 +74,23 @@ impl Machine<'_> {
                     if ChannelEndpoint::from_value(receiver, ChannelDirection::Receiver)
                         .is_some() =>
                 {
-                    self.allocate(adt("@Future.ChannelReceive", vec![receiver.clone()]))
+                    let receiver = ChannelEndpoint::from_value(receiver, ChannelDirection::Receiver)
+                        .expect("receiver shape was checked");
+                    let now = self.scheduler_now();
+                    let result = match receiver.channel.dequeue(now, now) {
+                        Some(value) => adt("Ok", vec![value]),
+                        None if receiver.channel.closed.get() => mir_async_error(
+                            "ChannelClosed",
+                            "channel is closed and empty",
+                            "channel",
+                        ),
+                        None => mir_async_error(
+                            "ChannelEmpty",
+                            "channel receive is pending because the open channel is empty",
+                            "channel",
+                        ),
+                    };
+                    self.allocate(result)
                 }
                 _ => Err(at_expr(
                     &self.program.functions[function].wire.name,
@@ -217,20 +248,18 @@ impl Machine<'_> {
                         ));
                     }
                 };
-                if mir_opaque_id(&actor, "@ActorRef").is_none()
-                    || mir_timer_duration(&duration).is_none()
-                {
+                let (Some(actor), Some(duration)) = (
+                    mir_opaque_id(&actor, "@ActorRef"),
+                    mir_timer_duration(&duration),
+                ) else {
                     return Err(at_expr(
                         &self.program.functions[function].wire.name,
                         expr,
                         "execution.mir.type_contract_missing",
                         "actor ask requires an ActorRef and Duration",
                     ));
-                }
-                self.allocate(adt(
-                    "@Future.ActorAsk",
-                    vec![actor, message, decoder, duration],
-                ))
+                };
+                self.drive_actor_ask(function, expr, actor, message, decoder, duration)
             }
             _ => Err(at_expr(
                 &self.program.functions[function].wire.name,
@@ -399,7 +428,7 @@ impl Machine<'_> {
             function,
             expression,
             adt(
-                "@Future.ActorHandle",
+                "@Task.ActorHandler",
                 vec![MirValue::UInt(actor_id as u128), message],
             ),
         );
@@ -426,14 +455,7 @@ impl Machine<'_> {
                 adt("@ActorContext", vec![MirValue::UInt(context_id as u128)]),
             ],
         );
-        let expression = expr.id;
-        let flow = self.after_value(handler.map(Flow::Continue), move |machine, future| {
-            let expr = machine.expr(function, expression)?.clone();
-            machine
-                .drive_future(function, &expr, future)
-                .map(Flow::Continue)
-        });
-        let flow = self.after_evaluation(flow, move |machine, result| {
+        let flow = self.after_evaluation(handler.map(Flow::Continue), move |machine, result| {
             machine.actor_contexts.remove(&context_id);
             if matches!(&result, Err(_) | Ok(Flow::Panic(_))) {
                 machine.stop_actor(actor_id);

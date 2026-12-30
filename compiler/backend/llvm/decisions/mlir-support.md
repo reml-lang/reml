@@ -2,15 +2,15 @@
 
 現在の対応範囲は仕様・API 参照資料を優先します。
 
-2026-12-15 JST。対象は macOS arm64、GNU/Linux x86-64 のネイティブ AOT と LLVM／MLIR 19 系。[比較器](../../../../dev/xtask/mlir/README.md)の `public` が通常の入力、`abi` と `extended` がモジュール・外部関数・タスク・効果の境界を扱う。`general` は一般例、`reject` は静的検査と未対応の境界を扱う。対応拡大の実行記録を参照。[変換の入口](../src/integration/mlir.rs) · [診断試験](../tests/backend_cli.rs)
+2026-12-15 JST。対象は macOS arm64、GNU/Linux x86-64 のネイティブ AOT と LLVM／MLIR 19 系。[比較器](../../../../dev/xtask/mlir/README.md)の `public` が通常の入力、`abi` と `extended` がモジュール・外部関数・効果の境界を扱う。`general` は一般例、`reject` は静的検査と未対応の境界を扱う。対応拡大の実行記録を参照。[変換の入口](../src/integration/mlir.rs) · [診断試験](../tests/backend_cli.rs)
 
 | 項目 | 現在の範囲と制限 | 代表例 |
 | --- | --- | --- |
 | モジュールと関数 | 引数なしの `fn main() -> i64`。同じ型付き MIR に解決された別モジュールを含む同期関数を直接呼び出す。モジュール変数、可変長引数、未解決の辞書や効果は拒否する。 | `branch_call`、`abi/modules` |
 | 公開 ABI | `main` 以外の安全な公開関数。引数・結果は `i32`、`u32`、`i64`、`u64`、`f64`。結果には `()` も使える。公開名の変換規則を共有し、予約名と変換後の衝突を拒否する。所有値を含む公開署名と別コンパイルは対象外。 | `abi/public_values`、`abi/mixed`、`reject/public_text` |
-| 外部呼び出し | `extern "C"` を共有処理で事前検査し、`unsafe` 内から0〜2引数で呼び出す。32・64ビットの符号付き・符号なし整数と `f64` が対象。結果の `()` は C の `void`。可変長・構造体・ポインタは対象外。 | `abi/foreign`、`abi/scalars`、`abi/cancel` |
+| 外部呼び出し | `extern "C"` を共有処理で事前検査し、`unsafe` 内から0〜2引数で呼び出す。32・64ビットの符号付き・符号なし整数と `f64` が対象。結果の `()` は C の `void`。可変長・構造体・ポインタは対象外。 | `abi/foreign`、`abi/scalars` |
 | 関数値 | 同一モジュール内の `(i64) -> i64` の関数引数、関数値を返す関数、間接呼び出し。同期ラムダは不変の `i64` と文字列を捕捉できる。可変束縛・借用の捕捉や別の署名は対象外。 | `abi/closures`、`abi/capture_text`、`abi/capture_panic` |
-| タスク | `spawn async` は捕捉なしまたは不変の `i64` を捕捉する引数なしの本体。結果は `Task<i64>`。間接呼び出し、`Task.cancel` の `None` と `Some(Str)`、`join` の成功値、`AsyncErrorKind.Cancelled` とメッセージの分解。任意の非同期関数や文字列の捕捉は対象外。 | `abi/task_capture`、`abi/cancel`、`abi/cancel_reason` |
+| タスク | 未対応。`scope`・`spawn`・`join`・`race` を使う入力は `backend.mlir` の診断で停止する。直接 LLVM の経路を使う。 | `reject/task` |
 | 効果ハンドラ | `--experimental-effects` が必要。単位値または `i64` の操作を字句的に解決し、最も内側の対応するハンドラを使う。操作節は末尾の単一の `resume`、本体・再開値・戻り節は `i64`。再開後の式と `defer` を実行する。継続の保存・非末尾再開は対象外。複数回の再開は言語上のエラー。 | `abi/handler`、`abi/resume`、`abi/nested`、`abi/nested_panic` |
 | デバッグ情報 | `--profile debug` で MIR の関数・式からソースの行番号表を作る。生成部分は `<reml>` の行0。局所変数の型・位置は未対応。 | `abi/modules`、`abi/mixed`、`abi/capture_panic` |
 | 単位型 | 非公開関数の `-> ()`、通常完了、`return ()`、後始末中の巻き戻し。非公開関数は MLIR の結果なしの呼び出し。公開 Reml 関数では `ptr null` を返す。単位型の引数は範囲外。 | `unit_update`、`unit_early`、`unit_panic` |

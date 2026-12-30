@@ -34,8 +34,8 @@ cargo xtask test spec/control
 | [失敗と後始末](../failure-and-cleanup.md) | [loop-result](try/loop-result.reml) | 受理、終了値 42 |
 | [失敗と後始末](../failure-and-cleanup.md) | [related-check](try/related-check.reml) | 受理 |
 | [失敗と後始末](../failure-and-cleanup.md) | [S1-1-C6-E04-block-defer-lifo](matrix/S1-1-C6-E04-block-defer-lifo.reml) | 受理、終了値 21 |
-| [非同期処理とジェネレータ](../suspended-computation.md) | [main-async-ok](core/async/main-async-ok.reml) | 受理、終了値 7 |
-| [非同期処理とジェネレータ](../suspended-computation.md) | [main-async-result-err](core/async/main-async-result-err.reml) | 受理、終了値 1 |
+| [非同期処理とジェネレータ](../suspended-computation.md) | [scope-ok](core/async/scope-ok.reml) | 受理、終了値 7 |
+| [非同期処理とジェネレータ](../suspended-computation.md) | [try-spawn-err](core/async/try-spawn-err.reml) | 受理、終了値 1 |
 | [非同期処理とジェネレータ](../suspended-computation.md) | [spawn-unjoined-ok](core/async/spawn-unjoined-ok.reml) | 受理、終了値 0 |
 | [非同期処理とジェネレータ](../suspended-computation.md) | [S1-1-B8-E01-conductor-basic](matrix/S1-1-B8-E01-conductor-basic.reml) | 受理 |
 

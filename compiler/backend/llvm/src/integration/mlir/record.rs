@@ -73,9 +73,6 @@ impl<'a> FunctionEmitter<'a, '_> {
         name: &str,
     ) -> Emit<Value> {
         let (index, ty) = match (&record.ty, name) {
-            // join_task から受け取ったネイティブ AsyncError の先頭2フィールド。
-            (ValueType::AsyncError, "kind") => (0, &ValueType::AsyncErrorKind),
-            (ValueType::AsyncError, "message") => (1, &ValueType::Text),
             (ValueType::Record(layout), _) => field_layout(layout, name).ok_or_else(|| {
                 self.error(expr, format!("レコードにフィールド {name} がありません"))
             })?,

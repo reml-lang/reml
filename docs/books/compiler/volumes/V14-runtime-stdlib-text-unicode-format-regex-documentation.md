@@ -965,7 +965,7 @@ render widthを0から増やし、Groupが一度flatになった後に狭いlayo
 
 ### 31.8 演習G: doc heuristic限界
 
-fn、pub fn、async fn、struct、attribute、空行、複数doc block、unclosed fenceを入力しDocPageを表にします。何を仕様化し、何をparser移行までunsupportedとするか決めます。
+fn、pub fn、unsafe fn、struct、attribute、空行、複数doc block、unclosed fenceを入力しDocPageを表にします。何を仕様化し、何をparser移行までunsupportedとするか決めます。
 
 ### 31.9 walkthrough 60: real doctest acceptance
 

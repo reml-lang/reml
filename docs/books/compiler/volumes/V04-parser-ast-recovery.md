@@ -435,7 +435,7 @@ root spanはserviceの開始位置からquestionの終了位置までです。�
 
 ### unaryは右再帰になる
 
-Not、Minus、Star derefとasync/await/yield/spawn/join/recはrecursive unary parserからchild unaryを取ります。`!!x`はNot(Not(x))、`await spawn f()`はAwait(Spawn(Call))になります。prefix operatorは右から内側へnestします。
+Not、Minus、Star derefとyield/spawn/join/recはrecursive unary parserからchild unaryを取ります。`!!x`はNot(Not(x))、`join spawn f()`はJoin(Spawn(Call))になります。prefix operatorは右から内側へnestします。
 
 asyncは省略可能なmove keywordを取り、ExprKind::Asyncにis_move boolを置きます。sourceのkeywordを別nodeにせず、flagへ抽象化します。
 
@@ -593,11 +593,11 @@ flowchart LR
     C --> E
 ```
 
-### async/await/yield/spawn/joinはunaryの再帰に乗る
+### yield/spawn/joinはunaryの再帰に乗る
 
-これらのkeyword expressionはunary parser内にあります。各keywordの後ろで同じunaryを再帰的に呼ぶため、`await spawn task()`のようなchainを木としてnestできます。`async`だけはoptional `move`を読み、`is_move` flagへ落とします。keyword spanとinner spanをunionしてnode全体の範囲にします。
+これらのkeyword expressionはunary parser内にあります。各keywordの後ろで同じunaryを再帰的に呼ぶため、`join spawn task()`のようなchainを木としてnestできます。keyword spanとinner spanをunionしてnode全体の範囲にします。廃止した`async`と`await`もkeywordとして読み、`language.async.retired`と`language.await.retired`で書き換え方を示します。`scope`と`race`はblockを持つ式なので、別のparserで読みます。
 
-precedence上、unaryはcall/postfixより外側、multiplicativeより内側にあります。したがって`await f(x) + y`はまずcall `f(x)`、次にAwait、最後にAddとなります。この順序はdocumentation上の雰囲気ではなく、parser definitionのnestingから読み取ります。
+precedence上、unaryはcall/postfixより外側、multiplicativeより内側にあります。したがって`join f(x) + y`はまずcall `f(x)`、次にJoin、最後にAddとなります。この順序はdocumentation上の雰囲気ではなく、parser definitionのnestingから読み取ります。
 
 ### 制御構文を追加するときの三つの質問
 

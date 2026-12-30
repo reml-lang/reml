@@ -544,17 +544,12 @@ P50_CONCURRENCY_STREAM_TASK_REML_ARC_PATHS = {
     "std.concurrency.stream.stream_batch.items",
     "std.concurrency.stream.with_plan",
     "std.concurrency.stream.with_resource_limits",
-    "std.concurrency.task.future.map",
-    "std.concurrency.task.join_task",
 }
 P50_CONCURRENCY_STREAM_TASK_C2_COMPLETE = EXECUTION["P50_CONCURRENCY_STREAM_TASK_EXECUTION_EVIDENCE"]["status"] == "PASS"
 
 P50_CONCURRENCY_TASK_LIFECYCLE_REML_ARC_PATHS = {
     "std.concurrency.task.restart_strategy.permanent",
-    "std.concurrency.task.sleep_async",
-    "std.concurrency.task.spawn",
     "std.concurrency.task.spawn_supervised",
-    "std.concurrency.task.task_scope.cancel_all",
     "std.concurrency.task.task_scope.join_all",
     "std.concurrency.task.task_scope.spawn",
     "std.concurrency.task.timeout",
@@ -2138,7 +2133,7 @@ def ownership_judgment(
             "evidenceBasis": (
                 "P50 stream/task test-only 006 C2のRust unitとmacOS arm64 static-runtime AOTが、StreamBatch独立List、plan/resource-limit decorator、mapped Future、single-join Task、nested owner dropおよびDEBUG allocation/free均衡を検証した"
                 if verified
-                else "P50 stream/task test-only 006 C1でStreamBatch、decorator、Future.map、join_task owner graphへ接続した。native AOT収支はC2で検証する"
+                else "P50 stream/task test-only 006 C1でStreamBatch、decorator owner graphへ接続した。native AOT収支はC2で検証する"
             ),
             "judgmentStatus": "verified" if verified else "provisional",
         }

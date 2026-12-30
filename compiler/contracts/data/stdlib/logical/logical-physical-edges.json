@@ -1,11 +1,11 @@
 {
   "schemaVersion": "reml.stdlib-logical-physical-edges/1",
   "counts": {
-    "canonical": 1763,
+    "canonical": 1756,
     "name-compatibility": 120,
     "boundary-compatibility": 51,
     "placement-compatibility": 11,
-    "total": 1945
+    "total": 1938
   },
   "edges": [
     {
@@ -6909,26 +6909,6 @@
       "candidateApiId": "IAPI-BC9264135735"
     },
     {
-      "logical_api_id": "IAPI-FD4A86C85C89",
-      "logical_name": "std.concurrency.task.future.map",
-      "physical_key": "value:std.concurrency.task.future.map",
-      "physical_path": "std.concurrency.task.future.map",
-      "family": "concurrency",
-      "relation": "canonical",
-      "contract_owner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.future.map",
-      "candidateApiId": "IAPI-FD4A86C85C89"
-    },
-    {
-      "logical_api_id": "IAPI-E0A2C1CC1879",
-      "logical_name": "std.concurrency.task.join_task",
-      "physical_key": "value:std.concurrency.task.join_task",
-      "physical_path": "std.concurrency.task.join_task",
-      "family": "concurrency",
-      "relation": "canonical",
-      "contract_owner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.join_task",
-      "candidateApiId": "IAPI-E0A2C1CC1879"
-    },
-    {
       "logical_api_id": "IAPI-BCB03A6C731F",
       "logical_name": "std.concurrency.task.race",
       "physical_key": "value:std.concurrency.task.race",
@@ -6949,26 +6929,6 @@
       "candidateApiId": "IAPI-E367B6E9E3BB"
     },
     {
-      "logical_api_id": "IAPI-1BFEA5B9B198",
-      "logical_name": "std.concurrency.task.sleep_async",
-      "physical_key": "value:std.concurrency.task.sleep_async",
-      "physical_path": "std.concurrency.task.sleep_async",
-      "family": "concurrency",
-      "relation": "canonical",
-      "contract_owner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.sleep_async",
-      "candidateApiId": "IAPI-1BFEA5B9B198"
-    },
-    {
-      "logical_api_id": "IAPI-FDDD60B2CA2A",
-      "logical_name": "std.concurrency.task.spawn",
-      "physical_key": "value:std.concurrency.task.spawn",
-      "physical_path": "std.concurrency.task.spawn",
-      "family": "concurrency",
-      "relation": "canonical",
-      "contract_owner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.spawn",
-      "candidateApiId": "IAPI-FDDD60B2CA2A"
-    },
-    {
       "logical_api_id": "IAPI-887425A9FE74",
       "logical_name": "std.concurrency.task.spawn_supervised",
       "physical_key": "value:std.concurrency.task.spawn_supervised",
@@ -6977,16 +6937,6 @@
       "relation": "canonical",
       "contract_owner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.spawn_supervised",
       "candidateApiId": "IAPI-887425A9FE74"
-    },
-    {
-      "logical_api_id": "IAPI-056934529B26",
-      "logical_name": "std.concurrency.task.task_scope.cancel_all",
-      "physical_key": "value:std.concurrency.task.task_scope.cancel_all",
-      "physical_path": "std.concurrency.task.task_scope.cancel_all",
-      "family": "concurrency",
-      "relation": "canonical",
-      "contract_owner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.task_scope.cancel_all",
-      "candidateApiId": "IAPI-056934529B26"
     },
     {
       "logical_api_id": "IAPI-2DA0EC5710A2",
@@ -7027,16 +6977,6 @@
       "relation": "canonical",
       "contract_owner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.with_deadline",
       "candidateApiId": "IAPI-A00F5BF68F09"
-    },
-    {
-      "logical_api_id": "IAPI-D45366C5C077",
-      "logical_name": "std.concurrency.task.with_task_scope",
-      "physical_key": "value:std.concurrency.task.with_task_scope",
-      "physical_path": "std.concurrency.task.with_task_scope",
-      "family": "concurrency",
-      "relation": "canonical",
-      "contract_owner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.with_task_scope",
-      "candidateApiId": "IAPI-D45366C5C077"
     },
     {
       "logical_api_id": "IAPI-FA1851633138",
@@ -15337,16 +15277,6 @@
       "relation": "canonical",
       "contract_owner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#type:ExecutionStrategy",
       "candidateApiId": "CURRENT-concurrency-type:ExecutionStrategy"
-    },
-    {
-      "logical_api_id": "CURRENT-concurrency-type:Future",
-      "logical_name": "std.concurrency.Future",
-      "physical_key": "type:Future",
-      "physical_path": "Future",
-      "family": "concurrency",
-      "relation": "canonical",
-      "contract_owner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#type:Future",
-      "candidateApiId": "CURRENT-concurrency-type:Future"
     },
     {
       "logical_api_id": "P50-concurrency-type:LockError",

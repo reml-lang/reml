@@ -428,26 +428,6 @@ fn collect_inline_and_async(
         .attributes
         .iter()
         .any(|attribute| attribute == "inline" || attribute.starts_with("inline:"));
-    if function.is_async {
-        let lowered_future = function.return_type.starts_with("Future<")
-            && exprs.iter().any(|expr| {
-                expr.id == function.body
-                    && expr.ty == function.return_type
-                    && matches!(&expr.kind, MirExprKindJson::Lambda { params, .. } if params.is_empty())
-            });
-        if !lowered_future {
-            diagnostics.push(format!(
-                "internal.backend.todo.async_function: function={}",
-                name
-            ));
-        }
-        if has_inline_request {
-            diagnostics.push(format!(
-                "backend.inline.unsupported_async: function={}",
-                name
-            ));
-        }
-    }
     if has_inline_request {
         let lookup = exprs
             .iter()
@@ -471,19 +451,6 @@ fn collect_inline_and_async(
                 "backend.inline.unsupported_recursive: function={}",
                 name
             ));
-        }
-    }
-    for expr in exprs {
-        match &expr.kind {
-            MirExprKindJson::Async { .. } => diagnostics.push(format!(
-                "internal.backend.todo.async: function={} expr_id={}",
-                name, expr.id
-            )),
-            MirExprKindJson::Await { .. } => diagnostics.push(format!(
-                "internal.backend.todo.await: function={} expr_id={}",
-                name, expr.id
-            )),
-            _ => {}
         }
     }
 }

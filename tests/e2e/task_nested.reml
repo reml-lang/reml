@@ -1,0 +1,9 @@
+module tooling.e2e.task_nested
+
+
+fn inner() -> int = scope { join (spawn { 42 }) }
+
+pub fn main() -> int {
+  let value = scope { join (spawn { scope { join (spawn inner()) } }) }
+  if value == 42 then 42 else 0
+}

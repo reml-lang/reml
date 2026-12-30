@@ -4,6 +4,16 @@
 #include <assert.h>
 #include <stdint.h>
 
+static void* quick_work(void* env, int64_t argc, void** argv) {
+    (void)env;
+    (void)argc;
+    (void)argv;
+    void* delay = reml_box_i64(1);
+    reml_std_concurrency_task_sleep_v1(delay);
+    dec_ref(delay);
+    return reml_box_i64(42);
+}
+
 int main(void) {
 #ifdef DEBUG
     size_t allocations_before = reml_debug_get_alloc_count();
@@ -21,80 +31,54 @@ int main(void) {
     assert(reml_is_ctor_Err(invalid_strategy));
     dec_ref(invalid_strategy);
 
-    void* delay = reml_box_i64(1);
-    void* sleeping = reml_std_concurrency_task_sleep_async(delay);
-    assert(sleeping != NULL);
-    void* task = reml_std_concurrency_task_spawn(sleeping);
-    assert(task != NULL);
-    void* joined = reml_std_concurrency_task_join_task(task);
-    assert(reml_is_ctor_Ok(joined));
-    dec_ref(joined);
-    dec_ref(task);
-    dec_ref(sleeping);
+    void* work = reml_closure_new(NULL, (void*)quick_work);
+    void* timed = reml_std_concurrency_task_timeout_v2(within, work);
+    assert(reml_is_ctor_Ok(timed));
+    assert(reml_unbox_i64(reml_adt_payload(timed)) == 42);
+    dec_ref(timed);
 
-    void* timeout_source = reml_std_concurrency_task_sleep_async(delay);
-    void* timeout = reml_std_concurrency_task_timeout(timeout_source, within);
-    assert(timeout != NULL);
-    void* timeout_task = reml_std_concurrency_task_spawn(timeout);
-    assert(timeout_task != NULL);
-    void* timeout_joined = reml_std_concurrency_task_join_task(timeout_task);
-    assert(reml_is_ctor_Ok(timeout_joined));
-    assert(reml_is_ctor_Ok(reml_adt_payload(timeout_joined)));
-    dec_ref(timeout_joined);
-    dec_ref(timeout_task);
-    dec_ref(timeout);
-    dec_ref(timeout_source);
-
-    void* supervised_source = reml_std_concurrency_task_sleep_async(delay);
     void* invalid_scheduler = reml_std_concurrency_task_spawn_supervised(
-        supervised_source, strategy, NULL);
+        work, strategy, NULL);
     assert(reml_is_ctor_Err(invalid_scheduler));
     dec_ref(invalid_scheduler);
-    dec_ref(supervised_source);
 
     uint64_t scope_id = reml_std_concurrency_task_scope_begin("p50-tenth-join");
     void* scope = reml_box_i64((int64_t)scope_id);
-    void* child_future = reml_std_concurrency_task_sleep_async(delay);
-    void* child =
-        reml_std_concurrency_task_task_scope_spawn(scope, child_future);
+    void* child = reml_std_concurrency_task_task_scope_spawn(scope, work);
     assert(child != NULL);
+    void* result = reml_std_concurrency_task_result_v1(child);
+    assert(reml_is_ctor_Ok(result));
+    assert(reml_unbox_i64(reml_adt_payload(result)) == 42);
+    dec_ref(result);
+    void* result_twice = reml_std_concurrency_task_result_v1(child);
+    assert(reml_is_ctor_Err(result_twice));
+    dec_ref(result_twice);
     void* joined_all = reml_std_concurrency_task_task_scope_join_all(scope);
     assert(reml_is_ctor_Ok(joined_all));
-    void* joined_twice = reml_std_concurrency_task_join_task(child);
-    assert(reml_is_ctor_Err(joined_twice));
-    dec_ref(joined_twice);
     dec_ref(joined_all);
     dec_ref(child);
-    dec_ref(child_future);
     dec_ref(scope);
     reml_std_concurrency_task_scope_leave(scope_id);
     reml_std_concurrency_task_scope_end(scope_id);
 
     scope_id = reml_std_concurrency_task_scope_begin("p50-tenth-cancel");
     scope = reml_box_i64((int64_t)scope_id);
-    child_future = reml_std_concurrency_task_sleep_async(delay);
-    child = reml_std_concurrency_task_task_scope_spawn(scope, child_future);
+    child = reml_std_concurrency_task_task_scope_spawn(scope, work);
     assert(child != NULL);
-    void* cancelled =
-        reml_std_concurrency_task_task_scope_cancel_all(scope, NULL);
-    assert(reml_is_ctor_Ok(cancelled));
-    void* cancelled_join = reml_std_concurrency_task_join_task(child);
-    assert(reml_is_ctor_Err(cancelled_join));
-    dec_ref(cancelled_join);
+    reml_std_concurrency_task_task_scope_cancel_v1(scope);
+    void* cancelled = reml_std_concurrency_task_result_v1(child);
+    assert(reml_is_ctor_Err(cancelled));
     dec_ref(cancelled);
     dec_ref(child);
-    dec_ref(child_future);
     dec_ref(scope);
     reml_std_concurrency_task_scope_leave(scope_id);
     reml_std_concurrency_task_scope_end(scope_id);
 
-    assert(reml_std_concurrency_task_spawn(NULL) == NULL);
-    assert(reml_std_concurrency_task_timeout(NULL, within) == NULL);
     assert(reml_std_concurrency_task_task_scope_spawn(NULL, NULL) == NULL);
 
+    dec_ref(work);
     dec_ref(strategy_result);
     dec_ref(within);
-    dec_ref(delay);
 
 #ifdef DEBUG
     assert(reml_debug_get_alloc_count() - allocations_before ==

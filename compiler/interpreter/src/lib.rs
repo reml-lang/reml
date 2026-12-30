@@ -225,16 +225,6 @@ pub const MIR_VARIANT_INVENTORY: &[MirVariantInventoryEntry] = &[
         support: MirSupportLevel::ExperimentalUnsupported,
     },
     MirVariantInventoryEntry {
-        variant: "async",
-        phase: "B6",
-        support: MirSupportLevel::ExperimentalUnsupported,
-    },
-    MirVariantInventoryEntry {
-        variant: "await",
-        phase: "B6",
-        support: MirSupportLevel::ExperimentalUnsupported,
-    },
-    MirVariantInventoryEntry {
         variant: "unsafe",
         phase: "B7",
         support: MirSupportLevel::NativeUnsupported,
@@ -298,7 +288,6 @@ mod operations;
 mod prelink;
 mod value;
 
-const ASYNC_AWAIT: EffectOpId = EffectOpId::from_manifest_key("effect.async.await.v1");
 const ASYNC_SPAWN: EffectOpId = EffectOpId::from_manifest_key("effect.async.spawn.v1");
 
 pub use debug::{debug_session_channel, debug_session_with_history, DebugHistoryEntry, DebugHistoryRecord, ReverseDebugStep};

@@ -2070,7 +2070,6 @@ pub fn load_native_aot_module(
             generic_layout_params: Vec::new(),
             varargs: false,
             return_type,
-            is_async: false,
             is_unsafe: false,
             body: executable.body,
             exprs: executable.exprs,

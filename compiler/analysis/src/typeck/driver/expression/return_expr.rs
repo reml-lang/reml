@@ -1,7 +1,7 @@
 //! Infers return expressions. The driver entry point handles shared counting and preliminary resolution.
 use super::super::{
     check_quantified_function, coerce_expected_literal, expand_type_aliases,
-    infer_expr_with_expected, make_typed, unify_with_span, BuiltinType, Expr, ExprKind, InferState,
+    infer_expr_with_expected, make_typed, task_escape, unify_with_span, BuiltinType, Expr, ExprKind, InferState,
     Type, TypecheckViolation, TypedExprDraft, TypedExprKindDraft,
 };
 
@@ -38,6 +38,7 @@ pub(in crate::typeck::driver) fn infer(
             }
             let dicts = result.dict_ref_ids.clone();
             let ty = result.ty.clone();
+            task_escape::leaving(&ty, inner.span, task_escape::Route::Return, state);
             (Some(Box::new(result)), dicts, ty)
         } else {
             (None, Vec::new(), Type::builtin(BuiltinType::Unit))

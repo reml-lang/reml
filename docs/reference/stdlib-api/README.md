@@ -2,7 +2,7 @@
 
 型名・関数名・互換名から定義元を探すための生成済み索引です。使用条件と実行環境ごとの対応範囲は、検索結果の定義元を参照してください。 [参照資料の目次](../README.md)
 
-正準論理API 2,539件。物理surface 2,133件。移行関係 187件。
+正準論理API 2,536件。物理surface 2,130件。移行関係 187件。
 
 機械可読版は [JSON](api-reference.json) と [CSV](api-reference.csv)、検索UIは [HTML](index.html) を参照する。
 
@@ -912,7 +912,6 @@
 | `std.concurrency.ExecutionStrategy.Parallel` | constructor | concurrency | portable-std | pending |
 | `std.concurrency.ExecutionStrategy.Serial` | constructor | concurrency | portable-std | pending |
 | `std.concurrency.ExecutionStrategy.Streaming` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.Future` | type | concurrency | portable-std | input-ready |
 | `std.concurrency.LockError` | type | concurrency | portable-std | pending |
 | `std.concurrency.MemoryLimit` | type | concurrency | portable-std | input-ready |
 | `std.concurrency.MemoryLimitResolved` | type | concurrency | portable-std | input-ready |
@@ -1017,20 +1016,18 @@
 | `std.concurrency.sync.write` | function | concurrency | portable-std | input-ready |
 | `std.concurrency.task.cancel` | function | concurrency | portable-std | input-ready |
 | `std.concurrency.task.cancellation` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.future.map` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.join_task` | function | concurrency | portable-std | input-ready |
+| `std.concurrency.task.first_ok` | function | concurrency | portable-std | input-ready |
 | `std.concurrency.task.race` | function | concurrency | portable-std | input-ready |
 | `std.concurrency.task.race_index` | function | concurrency | portable-std | input-ready |
 | `std.concurrency.task.restart_strategy.permanent` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.sleep_async` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.spawn` | function | concurrency | portable-std | input-ready |
+| `std.concurrency.task.result` | function | concurrency | portable-std | input-ready |
+| `std.concurrency.task.sleep` | function | concurrency | portable-std | input-ready |
 | `std.concurrency.task.spawn_supervised` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.task_scope.cancel_all` | function | concurrency | portable-std | input-ready |
+| `std.concurrency.task.task_scope.cancel` | function | concurrency | portable-std | input-ready |
 | `std.concurrency.task.task_scope.join_all` | function | concurrency | portable-std | input-ready |
 | `std.concurrency.task.task_scope.spawn` | function | concurrency | portable-std | input-ready |
 | `std.concurrency.task.timeout` | function | concurrency | portable-std | input-ready |
 | `std.concurrency.task.with_deadline` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.with_task_scope` | function | concurrency | portable-std | input-ready |
 | `std.concurrency.task.with_task_scope_options` | function | concurrency | portable-std | input-ready |
 | `std.concurrency.task.yield_now` | function | concurrency | portable-std | input-ready |
 | `std.crypto.digest.CryptoError` | type | random-crypto-identity | portable-std | pending |

@@ -4981,13 +4981,6 @@
     },
     {
       "kind": "builtin_lowering",
-      "id": "std-concurrency-task-with-task-scope.lowering-v1",
-      "family": "concurrency",
-      "owner": "compiler/backend/llvm",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
       "id": "std-errors-diagnostic-add-hint.lowering-v1",
       "family": "errors",
       "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",

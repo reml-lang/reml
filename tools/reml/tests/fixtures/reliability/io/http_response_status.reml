@@ -75,10 +75,13 @@ fn main() -> i64 {
         created, std.encode.json.string(std.text.string.repeat("x", 16777215)))))
     match std.system.env.get("REML_STATUS_ADDRESS") with
     | Ok(Option.Some(value)) -> match Addr.parse_socket(value) with
-      | Ok(address) -> match Task.with_task_scope(scope => Ok(serve(address, Task.cancellation(scope)))) with
-        | Ok(Ok(report)) -> if report.accepted == 4 as uint &&
+      | Ok(address) -> {
+        let outcome = scope jobs { serve(address, Task.cancellation(jobs)) }
+        match outcome with
+        | Ok(report) -> if report.accepted == 4 as uint &&
             report.served == 4 as uint && report.rejected == 0 as UInt { 42 } else { 4 }
         | _ -> 3
+      }
       | Err(_) -> 2
     | _ -> 1
 }

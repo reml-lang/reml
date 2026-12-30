@@ -247,7 +247,7 @@ EffectAnnot     ::= "!" "{" EffectTags? "}"
 EffectTags      ::= EffectTag { "," EffectTag } [","]
 EffectTag       ::= EffectTagHead { "." EffectTagSegment }
 EffectTagHead   ::= Ident | "unsafe"
-EffectTagSegment ::= Ident | "async"
+EffectTagSegment ::= Ident
 ```
 
 関数は単純名で宣言し、所有モジュールはヘッダで示します。本体は `= Expr` または `Block` のいずれかです。
@@ -262,7 +262,7 @@ EffectTagSegment ::= Ident | "async"
 | `WhereClause` | [共通構成要素](#11-共通構成要素)の型・trait要求です。要求の構文と、それを証明できるかの検査を分けます |
 | `EffectAnnot` | 効果タグの集合を記述します。`unsafe` や `io.async` もタグとして使えます。タグの意味や利用条件は[効果タグの分類](../control/effects.md#効果タグの分類)を参照してください |
 
-通常の生成規則に含まれない修飾は[非同期処理とタスク](../control/suspended-computation.md#c61-非同期処理とタスク-async--await--spawn--join)と[`unsafe` の境界](../boundaries/native-interop.md#d1-ffi-と-unsafe-ブロック)を参照してください。外部関数とメソッドは、それぞれの宣言規則に従います。
+通常の生成規則に含まれない修飾は[`unsafe` の境界](../boundaries/native-interop.md#d1-ffi-と-unsafe-ブロック)を参照してください。外部関数とメソッドは、それぞれの宣言規則に従います。
 
 修飾を付けたこと、署名を解析できたこと、各実行方式で実行できることは別に確認します。
 
@@ -583,11 +583,13 @@ PowerOperand    ::= { "-" } TightUnary { "as" CastType }
 UnaryExpr       ::= "-" UnaryExpr | TightUnary
 TightUnary      ::= PostfixExpr
                   | ("!" | "~" | "*" | "**") UnaryExpr
-                  | "async" ["move"] UnaryExpr
-                  | ("await" | "yield" | "spawn" | "join" | "rec") UnaryExpr
+                  | ("yield" | "spawn" | "join" | "rec") UnaryExpr
                   | TryExpr
                   | "unsafe" UnaryExpr
 TryExpr         ::= "try" Block | "try" UnaryExpr
+ScopeExpr       ::= "scope" [ LowerIdent ] Block
+RaceExpr        ::= "race" "{" RaceArm { RaceArm } "}"
+RaceArm         ::= "|" [ "let" Pattern "=" ] Expr [ "->" Expr ]
 ```
 
 | まとまり | 読み方 |
@@ -609,7 +611,9 @@ TryExpr         ::= "try" Block | "try" UnaryExpr
 
 `..` と `..=` は同じ優先順位です。範囲式では両端を書き、`..=` は `..` と `=` の二つのトークンを一つの演算子として扱います。 [範囲の型](../values/values-and-types.md#a21-prelude-core型の公開分類)
 
-キーワードの単項構文は[非同期処理とタスク](../control/suspended-computation.md#c61-非同期処理とタスク-async--await--spawn--join)の配置・型・効果に従います。`async (a + b)` と `async a + b` はまとまりが異なり、後者を「加算全体を非同期化する」とは読みません。
+キーワードの単項構文、`ScopeExpr`、`RaceExpr` は[並行処理](../control/suspended-computation.md#c61-非同期処理とタスク-async--await--spawn--join)の配置・型・効果に従います。`spawn (a + b)` と `spawn a + b` はまとまりが異なり、後者を「加算全体を起動する」とは読みません。
+
+`scope` と `race` は、同じ行に `{`（`scope` では名前と `{`）が続くときだけキーワードです。`race` の枝の中で括弧の外にある `|` は、いつも次の枝の始まりです。枝の式に `|` 演算子や `match … with` を使うときは、丸括弧で囲みます。
 
 型名の選択など、ここで省略した句形と非規範的な構文一覧（1.1 の説明用スナップショット）の対応はF66で扱います。
 
@@ -637,6 +641,8 @@ Primary         ::= Literal
                   | ContextualConstructor
                   | TypeSelection
                   | ActivePatternApp
+                  | ScopeExpr
+                  | RaceExpr
                   | "(" Expr ")"
                   | TupleLiteral
                   | RecordLiteral

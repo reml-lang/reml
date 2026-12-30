@@ -1884,6 +1884,10 @@ impl TypeEnv {
     }
 
     /// Returns whether the name currently refers to a binding outside every function.
+    pub(crate) fn is_module_scope(&self) -> bool {
+        self.parent.is_none()
+    }
+
     pub(crate) fn resolves_to_module_scope(&self, name: &str) -> bool {
         std::iter::successors(Some(self), |scope| scope.parent.as_deref())
             .find(|scope| scope.bindings.contains_key(name))

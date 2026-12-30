@@ -189,7 +189,7 @@ MIRでも二項演算の意味は残りますが、子式を`Box`で直接所有
 
 ### 情報を保てているか監査する
 
-表現を分けると、変換のたびに必要な情報を落とす危険も生まれます。ソースコード上の綴りとliteral valueの差、byte span、関数の可視性、`async`や`unsafe`のflag、正準API ID、辞書参照などは、必要とする利用者まで届かなければなりません。
+表現を分けると、変換のたびに必要な情報を落とす危険も生まれます。ソースコード上の綴りとliteral valueの差、byte span、関数の可視性、`unsafe`のflag、正準API ID、辞書参照などは、必要とする利用者まで届かなければなりません。
 
 今回の`raw`形式の文字列は小さな監査例になります。字句では元の綴りと`StringKind::Raw`を持ちます。ASTと型付きASTでは区切り記号を除いた値と`raw`の種類を持ちます。MIRのリテラルでも値と`MirStringKind::Raw`が残ります。
 
@@ -792,7 +792,7 @@ substitutionを最終的に適用すると、identifier、literal、binary、blo
 
 ### 型を解いた後の横断検査
 
-constraintを解けばdriverが終わるわけではありません。iterator stage、unsafe audit effect、capability、extern contract、varargs、spec/runtime、native escape hatchなどの横断規則を検査します。辞書参照の下書きへ最終substitutionを適用し、Typed ASTへ反映します。must-await violationなども集めます。
+constraintを解けばdriverが終わるわけではありません。iterator stage、unsafe audit effect、capability、extern contract、varargs、spec/runtime、native escape hatchなどの横断規則を検査します。辞書参照の下書きへ最終substitutionを適用し、Typed ASTへ反映します。未使用のmust-use値も集めます。
 
 これらをすべて「unification failure」と呼ぶと、利用者が直すべき規則を説明できません。型構造の等式、feature gate、capability、実行targetの契約は、同じreportへ集約されても異なる検査です。
 

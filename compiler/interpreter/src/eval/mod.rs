@@ -1,6 +1,5 @@
 use crate::operations::adt_payload;
 use super::*;
-use crate::value::channel::ChannelDirection;
 use crate::value::storage::StorageError;
 use reml_api_ids::{ASSERTION_MISMATCH, ASSERTION_MISMATCH_KEY};
 use reml_mir::MirLoopAction;
@@ -10,6 +9,7 @@ pub(crate) mod named_operations;
 mod resource;
 pub(crate) mod scheduler;
 pub(crate) mod scoped_io;
+pub(crate) mod structured;
 
 pub(crate) struct FallbackParserBudget {
     limits: PlanExecutionLimits,
@@ -914,7 +914,7 @@ impl<'a> Machine<'a> {
             stderr: Vec::new(),
             stdout_failed: false,
             closure_generation: 0,
-            cleanup_mode: false,
+            cleanup_depth: 0,
             cleanup_started: None,
             cleanup_exhausted: false,
             effect_handlers: Vec::new(),
@@ -931,6 +931,7 @@ impl<'a> Machine<'a> {
             next_task_id: 0,
             pending_tasks: HashMap::new(),
             scheduler: scheduler::Scheduler::default(),
+            structured: structured::StructuredScopes::default(),
             cancelled_tasks: HashMap::new(),
             joined_task_ids: HashSet::new(),
             next_task_scope_id: 0,
@@ -2078,12 +2079,7 @@ impl<'a> Machine<'a> {
                     generation: self.closure_generation,
                     sync_invoked: captures_owner.then(|| Rc::new(std::cell::Cell::new(false))),
                 });
-                let value = if expr.ty.starts_with("Future<") {
-                    adt("@Future.Body", vec![closure])
-                } else {
-                    closure
-                };
-                self.allocate(value).map(Flow::Continue)
+                self.allocate(closure).map(Flow::Continue)
             }
             MirWireExprKind::Rec { target, ident } => {
                 let name = ident.as_ref().and_then(json_name);
@@ -2385,26 +2381,18 @@ impl<'a> Machine<'a> {
                         ))));
                     }
                     let expr = machine.expr(function_index, expr_id)?.clone();
-                    match operation {
-                        ASYNC_AWAIT => machine
-                            .drive_future(function_index, &expr, argument)
-                            .map(Flow::Continue),
-                        ASYNC_SPAWN => machine
-                            .call_named_operation(
-                                function_index,
-                                &expr,
-                                "std.concurrency.task.spawn",
-                                vec![argument],
-                            )
-                            .map(Flow::Continue),
-                        _ => machine.eval_effect_operation(
-                            function_index,
-                            &expr,
-                            &effect,
-                            standard_io,
-                            argument,
-                        ),
+                    if let Some(result) =
+                        machine.eval_structured_operation(function_index, &expr, operation, &argument)
+                    {
+                        return result;
                     }
+                    machine.eval_effect_operation(
+                        function_index,
+                        &expr,
+                        &effect,
+                        standard_io,
+                        argument,
+                    )
                 })
             }
             MirWireExprKind::Handle { target, handler } => {
@@ -2430,12 +2418,6 @@ impl<'a> Machine<'a> {
             MirWireExprKind::EffectBlock { body } => {
                 self.eval_expr_in_position(function_index, *body, return_position)
             }
-            MirWireExprKind::Async { .. } | MirWireExprKind::Await { .. } => Err(at_expr(
-                &self.program.functions[function_index].wire.name,
-                expr,
-                "execution.mir.variant_unsupported",
-                "async execution is Experimental and unsupported",
-            )),
             MirWireExprKind::ExternAddress { .. } | MirWireExprKind::FunctionAddress { .. } => Err(at_expr(
                 &self.program.functions[function_index].wire.name,
                 expr,
@@ -3122,10 +3104,10 @@ impl<'a> Machine<'a> {
         started: Instant,
         run: impl FnOnce(&mut Self) -> Evaluation,
     ) -> Evaluation {
-        let previous_mode = std::mem::replace(&mut self.cleanup_mode, true);
+        self.cleanup_depth += 1;
         let previous_started = self.cleanup_started.replace(started);
         let result = run(self);
-        self.cleanup_mode = previous_mode;
+        self.cleanup_depth -= 1;
         self.cleanup_started = previous_started;
         result
     }
@@ -3152,7 +3134,10 @@ impl<'a> Machine<'a> {
                         return_position,
                     );
                 }
-                result => Self::merge_cleanup_result(&mut outcome, result, return_position),
+                result => {
+                    Self::merge_cleanup_result(&mut outcome, result, return_position);
+                    self.merge_closed_scopes(&mut outcome);
+                }
             }
         }
         outcome
@@ -3167,7 +3152,7 @@ impl<'a> Machine<'a> {
         return_position: bool,
     ) -> Evaluation {
         let started = self.cleanup_started.expect("defer の評価開始時刻がある");
-        Ok(Flow::Suspended(suspension.wrap(
+        Ok(Flow::Suspended(suspension.during_cleanup().wrap(
             move |machine, resume, input| {
                 machine.in_cleanup(started, move |machine| match resume(machine, input) {
                     Ok(Flow::Suspended(suspension)) => machine.suspended_defer(
@@ -3179,6 +3164,7 @@ impl<'a> Machine<'a> {
                     ),
                     result => {
                         Self::merge_cleanup_result(&mut outcome, result, return_position);
+                        machine.merge_closed_scopes(&mut outcome);
                         machine.eval_defers(function, &remaining, outcome, return_position)
                     }
                 })
@@ -4293,14 +4279,14 @@ impl<'a> Machine<'a> {
                 self.joined_task_ids.insert(task_id);
                 continue;
             }
-            let delay = self.pending_tasks.get(&task_id).and_then(mir_future_delay);
+            let delay = self.pending_tasks.get(&task_id).and_then(mir_task_delay);
             if matches!((delay, timeout), (Some(delay), Some(limit)) if delay > limit) {
                 completed = false;
                 continue;
             }
-            if let Some(future) = self.pending_tasks.remove(&task_id) {
+            if let Some(work) = self.pending_tasks.remove(&task_id) {
                 self.joined_task_ids.insert(task_id);
-                let result = self.join_task_future(function, expr, future)?;
+                let result = self.join_task_work(function, expr, work)?;
                 if adt_payload(&result, "Err").is_some() {
                     return Ok(ScopeJoin::Failed(result));
                 }
@@ -4348,13 +4334,13 @@ impl<'a> Machine<'a> {
         self.task_scope_tokens.remove(&scope_id);
     }
 
-    fn join_task_future(
+    fn join_task_work(
         &mut self,
         function: usize,
         expr: &MirWireExpr,
-        future: MirValue,
+        work: MirValue,
     ) -> Result<MirValue, MirDiagnostic> {
-        let outcome = self.drive_future(function, expr, future);
+        let outcome = self.run_task_work(function, expr, work);
         Self::task_completion_value(outcome)
     }
 
@@ -4392,156 +4378,29 @@ impl<'a> Machine<'a> {
         }
     }
 
-    fn drive_future(
+    /// タスクに渡した計算を実行する。処理系が作る計算以外は、引数のない関数である。
+    fn run_task_work(
         &mut self,
         function: usize,
         expr: &MirWireExpr,
-        future: MirValue,
+        work: MirValue,
     ) -> Result<MirValue, MirDiagnostic> {
-        let MirValue::Constructor { name, args } = future else {
-            return Err(at_expr(
-                &self.program.functions[function].wire.name,
-                expr,
-                "execution.mir.type_contract_missing",
-                "task payload is not a Future",
-            ));
-        };
-        match (name.as_str(), args.as_slice()) {
-            ("@Future.Ready", [value]) => Ok(value.clone()),
-            ("@Future.Body", [closure @ MirValue::Closure(_)]) => {
-                self.invoke_callable(function, expr, closure.clone(), Vec::new())
-            }
-            ("@Future.ChannelSend", [channel, message])
-                if ChannelEndpoint::from_value(channel, ChannelDirection::Sender).is_some() =>
-            {
-                let sender =
-                    ChannelEndpoint::from_value(channel, ChannelDirection::Sender).unwrap();
-                Ok(if sender.channel.closed.get() {
-                    sender.channel.observations.borrow_mut().discarded(1);
-                    mir_async_error("ChannelClosed", "channel is closed", "channel")
-                } else if sender.channel.queue.borrow().len() >= sender.channel.capacity {
-                    sender.channel.observations.borrow_mut().discarded(1);
-                    mir_async_error(
-                        "Backpressure",
-                        "channel send is pending because capacity is full",
-                        "channel",
-                    )
-                } else {
-                    sender
-                        .channel
-                        .enqueue(message.clone(), self.scheduler_now());
-                    adt("Ok", vec![MirValue::Unit])
-                })
-            }
-            ("@Future.ChannelReceive", [channel])
-                if ChannelEndpoint::from_value(channel, ChannelDirection::Receiver).is_some() =>
-            {
-                let receiver =
-                    ChannelEndpoint::from_value(channel, ChannelDirection::Receiver).unwrap();
-                let now = self.scheduler_now();
-                let item = receiver.channel.dequeue(now, now);
-                Ok(match item {
-                    Some(value) => adt("Ok", vec![value]),
-                    None if receiver.channel.closed.get() => {
-                        mir_async_error("ChannelClosed", "channel is closed and empty", "channel")
-                    }
-                    None => mir_async_error(
-                        "ChannelEmpty",
-                        "channel receive is pending because the open channel is empty",
-                        "channel",
-                    ),
-                })
-            }
-            ("@Future.ActorAsk", [actor, builder, decoder, duration])
-                if mir_opaque_id(actor, "@ActorRef").is_some()
-                    && mir_timer_duration(duration).is_some() =>
-            {
-                let actor_id =
-                    mir_opaque_id(actor, "@ActorRef").expect("actor ref shape was checked");
-                let duration = mir_timer_duration(duration).expect("duration shape was checked");
-                self.drive_actor_ask(
-                    function,
+        match &work {
+            MirValue::Constructor { name, args } => match (name.as_str(), args.as_slice()) {
+                ("@Task.ActorHandler", [MirValue::UInt(actor_id), message]) => {
+                    self.drive_actor_handler(function, expr, *actor_id as u64, message.clone())
+                }
+                ("@Task.Timer", [duration]) => {
+                    self.wait_for_timer(mir_timer_duration(duration).unwrap_or_default())
+                }
+                _ => Err(at_expr(
+                    &self.program.functions[function].wire.name,
                     expr,
-                    actor_id,
-                    builder.clone(),
-                    decoder.clone(),
-                    duration,
-                )
-            }
-            ("@Future.ActorHandle", [MirValue::UInt(actor_id), message]) => {
-                self.drive_actor_handler(function, expr, *actor_id as u64, message.clone())
-            }
-            ("@Future.Sleep", [duration]) if mir_timer_duration(duration).is_some() => {
-                if self.scheduler.enabled {
-                    let target = self.scheduler_now()
-                        + mir_timer_duration(duration).unwrap().as_nanos() as i128;
-                    Self::value_from_flow(Ok(Flow::Suspended(Suspension::new(
-                        SuspensionRequest::Timer(target),
-                    ))))
-                } else {
-                    Ok(MirValue::Unit)
-                }
-            }
-            ("@Future.Map", [source, mapper]) => {
-                let result = self.drive_future(function, expr, source.clone());
-                let expression = expr.id;
-                let mapper = mapper.clone();
-                let flow = self.after_value(result.map(Flow::Continue), move |machine, value| {
-                    let expr = machine.expr(function, expression)?.clone();
-                    machine
-                        .invoke_callable(function, &expr, mapper, vec![value])
-                        .map(Flow::Continue)
-                });
-                Self::value_from_flow(flow)
-            }
-            ("@Future.Timeout", [source, duration]) => {
-                let limit = mir_timer_duration(duration).ok_or_else(|| {
-                    at_expr(
-                        &self.program.functions[function].wire.name,
-                        expr,
-                        "execution.mir.type_contract_missing",
-                        "timeout Future duration is invalid",
-                    )
-                })?;
-                let waited = mir_future_delay(source).ok_or_else(|| {
-                    at_expr(
-                        &self.program.functions[function].wire.name,
-                        expr,
-                        "execution.mir.type_contract_missing",
-                        "timeout Future source is invalid",
-                    )
-                })?;
-                if waited > limit {
-                    Ok(mir_async_error("Timeout", "async timeout", "timer"))
-                } else {
-                    let result = self.drive_future(function, expr, source.clone());
-                    let flow = self.after_value(result.map(Flow::Continue), |_, value| {
-                        Ok(Flow::Continue(adt("Ok", vec![value])))
-                    });
-                    Self::value_from_flow(flow)
-                }
-            }
-            ("@Future.Select", [MirValue::Array(futures), timeout @ ..]) => {
-                let cleanup_timeout = if let [duration] = timeout {
-                    let Some(duration) = mir_timer_duration(duration) else {
-                        return self.allocate(mir_async_error(
-                            "InvalidConfiguration",
-                            "Future の回収期限が無効です",
-                            "task",
-                        ));
-                    };
-                    Some(duration)
-                } else {
-                    None
-                };
-                self.schedule_select(function, expr.id, futures, cleanup_timeout)
-            }
-            _ => Err(at_expr(
-                &self.program.functions[function].wire.name,
-                expr,
-                "execution.mir.type_contract_missing",
-                "Future representation is invalid",
-            )),
+                    "execution.mir.type_contract_missing",
+                    "task payload is not callable",
+                )),
+            },
+            _ => self.invoke_callable(function, expr, work, Vec::new()),
         }
     }
 
@@ -6323,7 +6182,7 @@ impl<'a> Machine<'a> {
 
     fn safe_point(&mut self) -> Result<(), MirDiagnostic> {
         self.close_dropped_io_handles();
-        if self.cleanup_mode {
+        if self.cleanup_depth > 0 {
             self.usage.cleanup_steps = self.usage.cleanup_steps.saturating_add(1);
             let cleanup_timed_out = self
                 .cleanup_started

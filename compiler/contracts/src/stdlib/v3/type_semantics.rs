@@ -78,9 +78,9 @@ pub fn validate_type_semantic_contract_catalog(
             catalog.schema_version
         ));
     }
-    if catalog.entries.len() != 335 {
+    if catalog.entries.len() != 334 {
         errors.push(format!(
-            "type semantics entries must be 335: {}",
+            "type semantics entries must be 334: {}",
             catalog.entries.len()
         ));
     }
@@ -232,7 +232,7 @@ mod tests {
         assert_eq!(waves.get("A-parse-tools"), Some(&18));
         assert_eq!(waves.get("B-ownership-concurrency"), Some(&10));
         assert_eq!(waves.get("C-os-resource-boundary"), Some(&22));
-        assert_eq!(waves.get("P13-existing-type-closure"), Some(&222));
+        assert_eq!(waves.get("P13-existing-type-closure"), Some(&221));
         assert_eq!(waves.get("N144"), Some(&3));
         assert_eq!(
             waves.get("P50-network-portable-std-multi-layer-gap-001"),
@@ -1499,7 +1499,7 @@ mod tests {
     }
 
     #[test]
-    fn eight_concurrency_plan_resource_and_future_types_preserve_authority_and_invariants() {
+    fn seven_concurrency_plan_and_resource_types_preserve_authority_and_invariants() {
         let catalog = type_semantic_contract_catalog();
         let entry = |name: &str| {
             catalog
@@ -1518,9 +1518,6 @@ mod tests {
         assert!(entry("ExecutionStrategy")
             .invariant_contract
             .contains("tag 0..2"));
-        assert!(entry("Future")
-            .invariant_contract
-            .contains("stable unsupported"));
         assert!(entry("MemoryLimit")
             .ownership_contract
             .contains("ResourceLimitSet"));

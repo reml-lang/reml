@@ -25,7 +25,7 @@ mod unsafe_memory;
 
 pub(in super::super) use concurrency::{
     apply_std_concurrency_actor_early, apply_std_concurrency_actor_late,
-    apply_std_concurrency_stream, apply_std_concurrency_task_future,
+    apply_std_concurrency_stream,
     apply_std_concurrency_task_restart, apply_std_concurrency_task_scope,
     apply_std_concurrency_task_spawn,
 };
@@ -278,7 +278,6 @@ impl<'a> ValueRegistryContext<'a> {
             canonical,
             Scheme {
                 unresolved_effects: false,
-                future_contract: Default::default(),
                 factory_layout_types: Vec::new(),
                 allocation_summary: reml_mir::MirAllocationSummary::Unknown,
                 quantifiers,
@@ -302,7 +301,6 @@ impl<'a> ValueRegistryContext<'a> {
             canonical,
             Scheme {
                 unresolved_effects: false,
-                future_contract: Default::default(),
                 factory_layout_types: Vec::new(),
                 allocation_summary: reml_mir::MirAllocationSummary::Unknown,
                 quantifiers,
@@ -326,7 +324,6 @@ impl<'a> ValueRegistryContext<'a> {
             canonical,
             Scheme {
                 unresolved_effects: false,
-                future_contract: Default::default(),
                 factory_layout_types: Vec::new(),
                 allocation_summary: reml_mir::MirAllocationSummary::Unknown,
                 quantifiers,
@@ -351,7 +348,6 @@ impl<'a> ValueRegistryContext<'a> {
             canonical,
             Scheme {
                 unresolved_effects: false,
-                future_contract: Default::default(),
                 factory_layout_types: Vec::new(),
                 allocation_summary: reml_mir::MirAllocationSummary::Unknown,
                 quantifiers,
@@ -427,7 +423,6 @@ impl<'a> ValueRegistryContext<'a> {
             canonical,
             Scheme {
                 unresolved_effects: false,
-                future_contract: Default::default(),
                 factory_layout_types: Vec::new(),
                 allocation_summary: reml_mir::MirAllocationSummary::Unknown,
                 quantifiers,
@@ -462,7 +457,6 @@ pub(in super::super) fn apply_std_errors_diagnostic(
         .unwrap_or_else(|| TraitIdentity::local("std.errors", "IntoDiagnostic"));
     let from_error_scheme = Scheme {
         unresolved_effects: false,
-        future_contract: Default::default(),
         factory_layout_types: Vec::new(),
         allocation_summary: reml_mir::MirAllocationSummary::Unknown,
         quantifiers: vec![error_ty],
@@ -512,7 +506,6 @@ pub(in super::super) fn apply_std_io_public_boundaries(
     let boundary_effects = BTreeSet::from(["io".into(), "io.blocking".into()]);
     let buffered_scheme = Scheme {
         unresolved_effects: false,
-        future_contract: Default::default(),
         factory_layout_types: Vec::new(),
         allocation_summary: reml_mir::MirAllocationSummary::Unknown,
         quantifiers: vec![reader],
@@ -544,7 +537,6 @@ pub(in super::super) fn apply_std_io_public_boundaries(
     let line_reader = registry.next_type_var();
     let read_line_scheme = Scheme {
         unresolved_effects: false,
-        future_contract: Default::default(),
         factory_layout_types: Vec::new(),
         allocation_summary: reml_mir::MirAllocationSummary::Unknown,
         quantifiers: vec![line_reader],
@@ -604,7 +596,6 @@ pub(in super::super) fn apply_std_io_public_boundaries(
         };
         let scheme = Scheme {
             unresolved_effects: false,
-            future_contract: Default::default(),
             factory_layout_types: Vec::new(),
             allocation_summary: reml_mir::MirAllocationSummary::MayAlloc,
             quantifiers: vec![resource],
@@ -632,7 +623,6 @@ pub(in super::super) fn apply_std_io_public_boundaries(
 
     let copy_scheme = Scheme {
         unresolved_effects: false,
-        future_contract: Default::default(),
         factory_layout_types: Vec::new(),
         allocation_summary: reml_mir::MirAllocationSummary::Unknown,
         quantifiers: vec![reader, writer],
@@ -672,7 +662,6 @@ pub(in super::super) fn apply_std_io_public_boundaries(
         .unwrap_or_else(|| TraitIdentity::local("std.io", "Close"));
     let close_scheme = Scheme {
         unresolved_effects: false,
-        future_contract: Default::default(),
         factory_layout_types: Vec::new(),
         allocation_summary: reml_mir::MirAllocationSummary::Unknown,
         quantifiers: vec![close_resource],

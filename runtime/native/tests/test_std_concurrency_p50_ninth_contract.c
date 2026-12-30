@@ -75,10 +75,9 @@ int main(void) {
     assert(reml_std_concurrency_stream_stream_batch_max_buffered(NULL) == -1);
     assert(reml_std_concurrency_stream_with_plan(NULL, NULL) == NULL);
     assert(reml_std_concurrency_stream_with_resource_limits(NULL, NULL) == NULL);
-    assert(reml_std_concurrency_task_future_map(NULL, NULL) == NULL);
-    void* invalid_join = reml_std_concurrency_task_join_task(NULL);
-    assert(reml_is_ctor_Err(invalid_join));
-    dec_ref(invalid_join);
+    void* invalid_result = reml_std_concurrency_task_result_v1(NULL);
+    assert(reml_is_ctor_Err(invalid_result));
+    dec_ref(invalid_result);
 
 #ifdef DEBUG
     assert(reml_debug_get_alloc_count() - allocations_before ==

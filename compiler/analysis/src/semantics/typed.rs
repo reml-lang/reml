@@ -211,9 +211,6 @@ pub struct TypedFunction {
     /// The explicit return type annotation, if present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub return_annotation: Option<String>,
-    /// Whether the function is async.
-    #[serde(default, skip_serializing_if = "is_false")]
-    pub is_async: bool,
     /// Whether the function is unsafe.
     #[serde(default, skip_serializing_if = "is_false")]
     pub is_unsafe: bool,
@@ -589,6 +586,37 @@ pub enum TypedStmtKind {
     Require { condition: TypedExpr },
 }
 
+/// `scope` と `race` の実行に使う操作。
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TaskOperation {
+    /// スコープを始め、その値を返す。
+    ScopeEnter,
+    /// 本体が末尾まで進んだスコープで、すべてのタスクの完了を待つ。
+    ScopeFinish,
+    /// 終わっていないスコープのタスクを取り消し、後始末を待つ。終わっていれば何もしない。
+    ScopeClose,
+    /// `race` の枝を始める。
+    RaceArm,
+    /// 最初に終わった枝の番号を返し、残りの枝の後始末を待つ。
+    RaceWait,
+    /// 選んだ枝の値を取り出す。
+    RaceTake,
+}
+
+impl TaskOperation {
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            Self::ScopeEnter => "scope_enter",
+            Self::ScopeFinish => "scope_finish",
+            Self::ScopeClose => "scope_close",
+            Self::RaceArm => "race_arm",
+            Self::RaceWait => "race_wait",
+            Self::RaceTake => "race_take",
+        }
+    }
+}
+
 /// Kind of typed expression.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -813,21 +841,13 @@ pub enum TypedExprKind {
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         bound: Vec<String>,
     },
-    /// An async expression.
-    Async {
-        /// The async body.
+    /// 別のタスクで実行する本体。型は `() -> T` とする。
+    TaskBody {
+        /// 計算の本体。
         body: Box<TypedExpr>,
-        /// Whether the async block captures by move.
-        #[serde(default, skip_serializing_if = "is_false")]
-        is_move: bool,
-        /// The captures.
+        /// 本体が使う外側の束縛。
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         captures: Vec<TypedLambdaCapture>,
-    },
-    /// An await expression.
-    Await {
-        /// The awaited expression.
-        expr: Box<TypedExpr>,
     },
     /// A yield expression.
     Yield {
@@ -843,6 +863,12 @@ pub enum TypedExprKind {
     Join {
         /// The expression to join.
         expr: Box<TypedExpr>,
+    },
+    /// `scope` と `race` を展開した、実行側のタスク操作。
+    TaskOp {
+        operation: TaskOperation,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        argument: Option<Box<TypedExpr>>,
     },
     /// An unsafe block.
     Unsafe {
@@ -1281,8 +1307,6 @@ pub struct SchemeInfo {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub callable_type: Option<crate::typeck::Type>,
     /// Futureの受け渡しと実行に関する型契約。
-    #[serde(default, skip_serializing_if = "reml_analysis_model::effect_row::FutureCallableContract::is_empty")]
-    pub future_contract: reml_analysis_model::effect_row::FutureCallableContract,
     /// Latent execution graph contracts for each nested position in a type.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub execution_graph_types: Vec<TypedExecutionGraphType>,

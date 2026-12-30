@@ -70,7 +70,6 @@ struct ImportedItem {
     effects: Vec<String>,
     unresolved_effects: bool,
     effect_rebuild_required: bool,
-    future_effects: Option<reml_analysis_model::effect_row::FutureCallableContract>,
     returned_callable: Option<PackageReturnedCallable>,
     scoped_io: Option<PackageScopedIoFunction>,
     sync_ownership: Option<PackageSyncOwnershipFunction>,
@@ -1079,9 +1078,6 @@ impl PackageItemImports {
                 item.effects.iter().cloned().collect(),
                 item.unresolved_effects,
             );
-            if let Some(contract) = &item.future_effects {
-                scheme.update_future_contract(contract);
-            }
             if let Some(contract) = &item.returned_callable {
                 let result = match &scheme.ty {
                     Type::Arrow { result, .. }
@@ -1093,8 +1089,7 @@ impl PackageItemImports {
                 };
                 let valid_signature = result.is_some_and(|result| {
                     !contract.generalizable
-                        || (!declaration.is_async
-                            && !declaration.is_unsafe
+                        || (!declaration.is_unsafe
                             && scheme.constraints.is_empty()
                             && scheme.trait_obligations.is_empty()
                             && scheme
@@ -1153,7 +1148,6 @@ impl PackageItemImports {
                     })
                     .collect();
                 signature.ret_type = parameter.type_annotation.clone();
-                signature.is_async = false;
                 register_module_functions(
                     std::slice::from_ref(&signature),
                     &mut signature_env,
@@ -1401,7 +1395,6 @@ impl ImportedItem {
                 effects: Vec::new(),
                 unresolved_effects: false,
                 effect_rebuild_required: false,
-                future_effects: None,
                 returned_callable: None,
                 scoped_io: None,
                 sync_ownership: None,
@@ -1611,26 +1604,12 @@ impl ImportedItem {
                 }
             }
         }
-        let future_effects = match (export, &declaration) {
-            (ExportedItem::Function(export), ImportedDeclaration::Function(function)) => {
-                if let Some(contract) = &export.future_effects {
-                    contract.validate(function.params.len()).map_err(|reason| {
-                        reml_contracts::trait_environment::TraitEnvironmentError::EffectRowMismatch {
-                            item: format!("{module_path}.{name}"), reason,
-                        }
-                    })?;
-                }
-                export.future_effects.clone()
-            }
-            _ => None,
-        };
         Ok(Self {
             definition: semantic_definition_identity(&package_id, module_path, name),
             declaration,
             effects: row.effects,
             unresolved_effects: !row.complete,
             effect_rebuild_required,
-            future_effects,
             returned_callable: match export {
                 ExportedItem::Function(_) => {
                     artifact.returned_callables.as_ref().and_then(|contract| {

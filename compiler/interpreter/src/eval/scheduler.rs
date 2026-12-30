@@ -8,6 +8,8 @@ pub(crate) struct Scheduler {
     current_scope: Option<u64>,
     sites: HashMap<u64, TaskSite>,
     waiting: HashMap<u64, Suspension>,
+    /// 後始末の中で待っているタスクと、その入れ子の数。
+    cleanup_waits: HashMap<u64, usize>,
     results: HashMap<u64, Result<MirValue, MirDiagnostic>>,
     group_cancellations: HashSet<u64>,
     last_polled: u64,
@@ -18,6 +20,8 @@ struct TaskSite {
     expression: usize,
     scope: Option<u64>,
     discard_result: bool,
+    /// 言語の `scope` の子なら、その `scope` と役割。
+    structure: Option<(u64, structured::TaskRole)>,
 }
 
 enum RaceObservation {
@@ -32,7 +36,6 @@ enum RaceOutput {
     Task,
     Probe,
     TaskIndex,
-    FutureIndex,
 }
 
 struct FirstSuccess {
@@ -63,6 +66,8 @@ impl SuspensionRequest {
                 | Self::ChannelReceive { .. }
                 | Self::ActorReply(_)
                 | Self::ScopeJoin { .. }
+                | Self::ScopeFinish(_)
+                | Self::RaceWinner(_)
                 | Self::Sync { .. }
         )
     }
@@ -73,12 +78,12 @@ impl Machine<'_> {
         &mut self,
         function: usize,
         expression: usize,
-        future: MirValue,
+        work: MirValue,
         scope: Option<u64>,
     ) -> u64 {
         self.next_task_id = self.next_task_id.saturating_add(1);
         let id = self.next_task_id;
-        self.pending_tasks.insert(id, future);
+        self.pending_tasks.insert(id, work);
         let scope = scope.or(self.scheduler.current_scope);
         if let Some(tasks) = scope.and_then(|scope| self.task_scopes.get_mut(&scope)) {
             tasks.push(id);
@@ -91,20 +96,52 @@ impl Machine<'_> {
                     expression,
                     scope,
                     discard_result: false,
+                    structure: None,
                 },
             );
         }
         id
     }
 
+    pub(super) fn admit_structured_task(
+        &mut self,
+        function: usize,
+        expression: usize,
+        work: MirValue,
+        structure: (u64, structured::TaskRole),
+    ) -> u64 {
+        self.next_task_id = self.next_task_id.saturating_add(1);
+        let id = self.next_task_id;
+        self.pending_tasks.insert(id, work);
+        self.scheduler.sites.insert(
+            id,
+            TaskSite {
+                function,
+                expression,
+                scope: None,
+                discard_result: false,
+                structure: Some(structure),
+            },
+        );
+        id
+    }
+
+    pub(super) fn running_task(&self) -> Option<u64> {
+        self.scheduler.current
+    }
+
+    pub(super) fn task_is_known(&self, id: u64) -> bool {
+        self.scheduler.sites.contains_key(&id)
+    }
+
     pub(super) fn admit_actor_handler(
         &mut self,
         function: usize,
         expression: usize,
-        future: MirValue,
+        work: MirValue,
     ) {
         let outer_scope = self.scheduler.current_scope.take();
-        let id = self.admit_task(function, expression, future, None);
+        let id = self.admit_task(function, expression, work, None);
         self.scheduler.current_scope = outer_scope;
         if let Some(site) = self.scheduler.sites.get_mut(&id) {
             site.discard_result = true;
@@ -153,13 +190,31 @@ impl Machine<'_> {
                     self.scheduler.group_cancellations.insert(id);
                 }
                 request.insert(reason);
+                self.cancel_awaited_task(id);
             }
+        }
+    }
+
+    /// `join` で待っている子にも取消しを伝え、後始末を終えた子を回収してから戻る。
+    pub(super) fn cancel_awaited_task(&mut self, owner: u64) {
+        let child = self.scheduler.waiting.get(&owner).and_then(|suspended| {
+            match suspended.request {
+                SuspensionRequest::Join(child) if self.wait_is_interrupted(owner, suspended.cleanup_depth) =>
+                {
+                    Some(child)
+                },
+                _ => None,
+            }
+        });
+        if let Some(child) = child {
+            self.request_task_cancellation(child, None);
         }
     }
 
     pub(super) fn forget_task(&mut self, id: u64) {
         self.pending_tasks.remove(&id);
         self.scheduler.waiting.remove(&id);
+        self.scheduler.cleanup_waits.remove(&id);
         self.scheduler.results.remove(&id);
         self.scheduler.sites.remove(&id);
         self.scheduler.group_cancellations.remove(&id);
@@ -175,8 +230,19 @@ impl Machine<'_> {
 
     pub(super) fn scheduler_should_yield(&self) -> bool {
         self.scheduler.enabled
-            && !self.cleanup_mode
+            && self.cleanup_depth == 0
             && (self.scheduler.current.is_some() || self.pending_task_count() > 0)
+    }
+
+    /// 指定時間だけ待つ。スケジューラを使わない試験では待たない。
+    pub(super) fn wait_for_timer(&mut self, duration: Duration) -> Result<MirValue, MirDiagnostic> {
+        if !self.scheduler.enabled {
+            return Ok(MirValue::Unit);
+        }
+        let target = self.scheduler_now().saturating_add(duration.as_nanos() as i128);
+        Self::value_from_flow(Ok(Flow::Suspended(Suspension::new(SuspensionRequest::Timer(
+            target,
+        )))))
     }
 
     pub(super) fn schedule_join(&mut self, id: u64) -> Result<MirValue, MirDiagnostic> {
@@ -196,9 +262,63 @@ impl Machine<'_> {
             ));
         }
         self.joined_task_ids.insert(id);
-        Self::value_from_flow(Ok(Flow::Suspended(Suspension::new(
-            SuspensionRequest::Join(id),
-        ))))
+        if self.cleanup_depth == 0
+            && self.scheduler.current.is_some_and(|task| self.cancelled_tasks.contains_key(&task))
+        {
+            self.request_task_cancellation(id, None);
+        }
+        let wait = Ok(Flow::Suspended(Suspension::new(SuspensionRequest::Join(id))));
+        if !self.task_is_structured(id) {
+            return Self::value_from_flow(wait);
+        }
+        let result = self.after_evaluation(wait, move |machine, flow| match flow {
+            Ok(Flow::Continue(value)) => {
+                machine.task_outcome(id, Ok(value)).map(Flow::Continue)
+            }
+            Err(error)
+                if error.code.as_ref() == "execution.program.panic"
+                    || !machine
+                        .wait_is_interrupted(machine.structured_owner(), machine.cleanup_depth) =>
+            {
+                machine.task_outcome(id, Err(error)).map(Flow::Continue)
+            }
+            flow => flow,
+        });
+        Self::value_from_flow(result)
+    }
+
+    fn task_is_structured(&self, task: u64) -> bool {
+        self.scheduler
+            .sites
+            .get(&task)
+            .is_some_and(|site| site.structure.is_some())
+    }
+
+    /// 標準関数へ渡すために、タスクの結果を `Result` として取り出す。
+    fn take_task_outcome(&mut self, task: u64) -> Result<MirValue, MirDiagnostic> {
+        let structured = self.task_is_structured(task);
+        let result = self.take_task_result(task);
+        if structured {
+            self.task_outcome(task, result)
+        } else {
+            result
+        }
+    }
+
+    /// 言語の `spawn` の結果は、値そのものか、取消しと `panic` の失敗になっている。
+    fn task_outcome(
+        &self,
+        task: u64,
+        result: Result<MirValue, MirDiagnostic>,
+    ) -> Result<MirValue, MirDiagnostic> {
+        match result {
+            Err(error) if error.code.as_ref() == structured::TASK_CANCELLED => {
+                let reason = self.cancelled_tasks.get(&task).cloned().flatten();
+                let message = reason.as_deref().unwrap_or(&error.message);
+                Ok(mir_async_error("Cancelled", message, "task"))
+            }
+            result => Self::task_completion_value(result),
+        }
     }
 
     pub(super) fn schedule_race(
@@ -217,24 +337,6 @@ impl Machine<'_> {
         cancellation: Rc<Cell<bool>>,
     ) -> Result<MirValue, MirDiagnostic> {
         self.schedule_race_with_output(tasks, Some(cancellation), None, RaceOutput::TaskIndex)
-    }
-
-    pub(super) fn schedule_select(
-        &mut self,
-        function: usize,
-        expression: usize,
-        futures: &[MirValue],
-        cleanup_timeout: Option<Duration>,
-    ) -> Result<MirValue, MirDiagnostic> {
-        let tasks = futures.iter().map(|future| {
-            self.admit_task(function, expression, future.clone(), None)
-        }).collect();
-        self.schedule_race_with_output(
-            tasks,
-            Some(Rc::new(Cell::new(false))),
-            cleanup_timeout,
-            RaceOutput::FutureIndex,
-        )
     }
 
     fn schedule_race_with_output(
@@ -256,14 +358,11 @@ impl Machine<'_> {
                         machine.finish_race_call(observed, output, &tasks, cleanup_timeout)
                             .map(Flow::Continue)
                     }
-                    Err(mut error) if error.code.as_ref() == "execution.mir.task_cancelled" => {
+                    Err(mut error) if error.code.as_ref() == structured::TASK_CANCELLED => {
                         if cleanup_timeout.is_some_and(|timeout| {
                             !machine.cancel_race_remaining(&tasks, None, timeout)
                         }) {
                             error = error.with_detail("race_cleanup_incomplete", true);
-                        }
-                        if matches!(output, RaceOutput::FutureIndex) {
-                            machine.release_select_tasks(&tasks);
                         }
                         Err(error)
                     }
@@ -292,9 +391,6 @@ impl Machine<'_> {
         let incomplete = cleanup_timeout.is_some_and(|timeout| {
             !self.cancel_race_remaining(tasks, selected, timeout)
         });
-        if matches!(output, RaceOutput::FutureIndex) {
-            self.release_select_tasks(tasks);
-        }
         if incomplete {
             return match result {
                 Ok(value) => self.allocate(race_result_with_incomplete_cleanup(value)),
@@ -302,18 +398,6 @@ impl Machine<'_> {
             };
         }
         result
-    }
-
-    fn release_select_tasks(&mut self, tasks: &[u64]) {
-        for &task in tasks {
-            if self.scheduler.sites.get(&task).is_some_and(|site| site.scope.is_none()) {
-                if self.task_has_completed(task) {
-                    self.forget_task(task);
-                } else if let Some(site) = self.scheduler.sites.get_mut(&task) {
-                    site.discard_result = true;
-                }
-            }
-        }
     }
 
     fn cancel_race_remaining(&mut self, tasks: &[u64], selected: Option<u64>, timeout: Duration) -> bool {
@@ -365,7 +449,7 @@ impl Machine<'_> {
                 }
                 RaceObservation::Completed(task) => {
                     self.joined_task_ids.insert(task);
-                    let outcome = self.take_task_result(task)?;
+                    let outcome = self.take_task_outcome(task)?;
                     let Some(Some(failure)) = adt_payload(&outcome, "Err") else {
                         return self.allocate(outcome).map(Flow::Continue);
                     };
@@ -400,10 +484,11 @@ impl Machine<'_> {
             return RaceObservation::Cancelled;
         }
         let success = if prefer_success {
-            tasks.iter().copied().find(|task| matches!(
-                self.scheduler.results.get(task),
-                Some(Ok(MirValue::Constructor { name, .. })) if constructor_leaf(name) == "Ok"
-            ))
+            tasks.iter().copied().find(|task| match self.scheduler.results.get(task) {
+                Some(Ok(_)) if self.task_is_structured(*task) => true,
+                Some(Ok(MirValue::Constructor { name, .. })) => constructor_leaf(name) == "Ok",
+                _ => false,
+            })
         } else {
             None
         };
@@ -434,18 +519,11 @@ impl Machine<'_> {
             }
             RaceObservation::Completed(task) => {
                 self.joined_task_ids.insert(task);
-                let result = self.take_task_result(task)?;
+                let result = self.take_task_outcome(task)?;
                 match (output, adt_payload(&result, "Ok")) {
                     (RaceOutput::Probe, Some(value)) => adt("Ok", vec![adt(
                         "Some", vec![value.unwrap_or(MirValue::Unit)],
                     )]),
-                    (RaceOutput::FutureIndex, Some(value)) => {
-                        let index = tasks.iter().position(|id| *id == task)
-                            .expect("selected Future is registered");
-                        adt("Ok", vec![MirValue::Tuple(vec![
-                            MirValue::Int(index as i128), value.unwrap_or(MirValue::Unit),
-                        ])])
-                    }
                     _ => result,
                 }
             }
@@ -453,22 +531,28 @@ impl Machine<'_> {
         self.allocate(result)
     }
 
-    fn task_has_completed(&self, task: u64) -> bool {
+    pub(super) fn task_has_completed(&self, task: u64) -> bool {
         self.scheduler.results.contains_key(&task)
             || (self.cancelled_tasks.contains_key(&task)
                 && !self.task_is_pending(task)
                 && self.scheduler.current != Some(task))
     }
 
-    fn take_task_result(&mut self, task: u64) -> Result<MirValue, MirDiagnostic> {
-        self.scheduler.sites.remove(&task);
+    pub(super) fn take_task_result(&mut self, task: u64) -> Result<MirValue, MirDiagnostic> {
+        let site = self.scheduler.sites.remove(&task);
         self.scheduler.group_cancellations.remove(&task);
         if let Some(result) = self.scheduler.results.remove(&task) {
             result
         } else if let Some(reason) = self.cancelled_tasks.remove(&task) {
+            if site.is_some_and(|site| site.structure.is_some()) {
+                return Err(MirDiagnostic::new(
+                    structured::TASK_CANCELLED,
+                    reason.unwrap_or_else(|| "task is cancelled".into()),
+                ));
+            }
             Ok(mir_async_error(
                 "Cancelled",
-                reason.as_deref().unwrap_or("タスクは取り消されました"),
+                reason.as_deref().unwrap_or("task is cancelled"),
                 "task",
             ))
         } else {
@@ -579,7 +663,12 @@ impl Machine<'_> {
             if !suspension.request.is_scheduler_request() {
                 return Ok(Flow::Suspended(suspension));
             }
+            let owner = self.scheduler.current.unwrap_or(structured::MAIN);
+            if suspension.cleanup_depth > 0 {
+                self.scheduler.cleanup_waits.insert(owner, suspension.cleanup_depth);
+            }
             let input = self.dispatch_until_ready(&suspension.request);
+            self.scheduler.cleanup_waits.remove(&owner);
             flow = suspension.resume(self, input);
         }
     }
@@ -617,12 +706,18 @@ impl Machine<'_> {
             self.schedule_step(None, |_| false)?;
             return Ok(Flow::Continue(MirValue::Unit));
         }
+        let owner = Some(self.scheduler.current.unwrap_or(structured::MAIN));
         loop {
-            if self.request_is_ready(request, self.scheduler.current) {
-                return self.scheduler_input(request, self.scheduler.current);
+            if let SuspensionRequest::Join(task) = request {
+                if self.wait_is_cancelled(owner) {
+                    self.request_task_cancellation(*task, None);
+                }
+            }
+            if self.request_is_ready(request, owner) {
+                return self.scheduler_input(request, owner);
             }
             if self.schedule_step(request.deadline(), |machine| {
-                machine.request_is_ready(request, machine.scheduler.current)
+                machine.request_is_ready(request, owner)
             })? {
                 continue;
             }
@@ -684,6 +779,7 @@ impl Machine<'_> {
         self.update_profile_stack();
         let handlers = std::mem::take(&mut self.effect_handlers);
         let generator_depth = std::mem::take(&mut self.source_generator_depth);
+        let cleanup_depth = std::mem::take(&mut self.cleanup_depth);
         let current = self.scheduler.current.replace(id);
         let scope = std::mem::replace(
             &mut self.scheduler.current_scope,
@@ -691,6 +787,7 @@ impl Machine<'_> {
         );
         let flow = if let Some(suspended) = self.scheduler.waiting.remove(&id) {
             let input = self.scheduler_input(&suspended.request, Some(id));
+            self.scheduler.cleanup_waits.remove(&id);
             suspended.resume(self, input)
         } else {
             let TaskSite {
@@ -698,13 +795,13 @@ impl Machine<'_> {
                 expression,
                 ..
             } = self.scheduler.sites[&id];
-            let future = self
+            let work = self
                 .pending_tasks
                 .remove(&id)
                 .expect("実行可能なタスクがある");
             match self.expr(function, expression).cloned() {
                 Ok(expr) => self
-                    .drive_future(function, &expr, future)
+                    .run_task_work(function, &expr, work)
                     .map(Flow::Continue),
                 Err(error) => Err(error),
             }
@@ -713,17 +810,26 @@ impl Machine<'_> {
         self.update_profile_stack();
         self.effect_handlers = handlers;
         self.source_generator_depth = generator_depth;
+        self.cleanup_depth = cleanup_depth;
         self.scheduler.current = current;
         self.scheduler.current_scope = scope;
         match Self::normalize_flow(flow) {
             Ok(Flow::Suspended(suspended)) if suspended.request.is_scheduler_request() => {
+                if suspended.cleanup_depth > 0 {
+                    self.scheduler.cleanup_waits.insert(id, suspended.cleanup_depth);
+                }
                 self.scheduler.waiting.insert(id, suspended);
             }
             flow => {
-                let result = if let Some(reason) = self.cancelled_tasks.remove(&id) {
+                let structure = self.scheduler.sites.get(&id).and_then(|site| site.structure);
+                let cancelled = self.cancelled_tasks.remove(&id);
+                let result = if let Some(structure) = structure {
+                    let result = Self::value_from_flow(flow);
+                    self.complete_structured_task(id, structure, result)
+                } else if let Some(reason) = cancelled {
                     let cancelled = mir_async_error(
                         "Cancelled",
-                        reason.as_deref().unwrap_or("タスクは取り消されました"),
+                        reason.as_deref().unwrap_or("task is cancelled"),
                         "task",
                     );
                     let incomplete = matches!(&flow, Err(error)
@@ -742,8 +848,22 @@ impl Machine<'_> {
         Ok(Some(next_round))
     }
 
+    /// 待っているタスクが取り消され、待機を打ち切るべきかを返す。
+    fn wait_is_cancelled(&self, owner: Option<u64>) -> bool {
+        owner.is_some_and(|task| {
+            let depth = self.scheduler.cleanup_waits.get(&task).copied().unwrap_or(0);
+            self.wait_is_interrupted(task, depth)
+        })
+    }
+
+    /// タスクが取り消されたか、入っている `scope` の子が失敗し、この深さの待機を打ち切るか。
+    pub(super) fn wait_is_interrupted(&self, task: u64, cleanup_depth: usize) -> bool {
+        cleanup_depth == 0 && self.cancelled_tasks.contains_key(&task)
+            || self.structured.interrupted(task, cleanup_depth)
+    }
+
     fn request_is_ready(&self, request: &SuspensionRequest, owner: Option<u64>) -> bool {
-        if owner.is_some_and(|task| self.cancelled_tasks.contains_key(&task))
+        if (self.wait_is_cancelled(owner) && !matches!(request, SuspensionRequest::Join(_)))
             || request
                 .deadline()
                 .is_some_and(|target| target <= self.scheduler_now())
@@ -785,13 +905,19 @@ impl Machine<'_> {
                 }
                 all_ready
             }
+            SuspensionRequest::ScopeFinish(scope) => self
+                .structured
+                .tasks(*scope)
+                .iter()
+                .all(|task| !self.task_is_known(*task) || self.task_has_completed(*task)),
+            SuspensionRequest::RaceWinner(scope) => self.structured.winner(*scope).is_some(),
             SuspensionRequest::Sync { request, .. } => request.is_ready(),
             _ => false,
         }
     }
 
     fn scheduler_input(&mut self, request: &SuspensionRequest, owner: Option<u64>) -> Evaluation {
-        if owner.is_some_and(|task| self.cancelled_tasks.contains_key(&task)) {
+        if self.wait_is_cancelled(owner) {
             if let SuspensionRequest::ActorReply(reply) = request {
                 reply.cancel();
             }
@@ -805,13 +931,19 @@ impl Machine<'_> {
                     ))
                     .map(Flow::Continue);
             }
+            if let SuspensionRequest::Join(task) = request {
+                let _ = self.take_task_result(*task);
+            }
             return Err(MirDiagnostic::new(
-                "execution.mir.task_cancelled",
-                "タスクは取り消されました",
+                structured::TASK_CANCELLED,
+                "task is cancelled",
             ));
         }
         let value = match request {
-            SuspensionRequest::Schedule | SuspensionRequest::Timer(_) => {
+            SuspensionRequest::Schedule
+            | SuspensionRequest::Timer(_)
+            | SuspensionRequest::ScopeFinish(_)
+            | SuspensionRequest::RaceWinner(_) => {
                 return Ok(Flow::Continue(MirValue::Unit));
             }
             SuspensionRequest::ClockWait { deadline, .. } => {

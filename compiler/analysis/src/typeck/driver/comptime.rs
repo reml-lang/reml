@@ -369,8 +369,8 @@ pub(super) fn materialize_expr(
         | Expr::TupleAccess { target: expr, .. }
         | Expr::Rec { target: expr, .. }
         | Expr::EffectBlock { body: expr, .. }
+        | Expr::TaskBody { body: expr, .. }
         | Expr::Unsafe { body: expr }
-        | Expr::Async { body: expr, .. }
         | Expr::Lambda { body: expr, .. }
         | Expr::Loop { body: expr }
         | Expr::Return { value: Some(expr) }
@@ -378,15 +378,16 @@ pub(super) fn materialize_expr(
             value: Some(expr), ..
         }
         | Expr::Propagate { expr }
-        | Expr::Await { expr }
         | Expr::Yield { expr }
         | Expr::Spawn { expr }
         | Expr::Join { expr }
+        | Expr::TaskOp { argument: Some(expr), .. }
         | Expr::Resume { value: expr } => visit(expr),
         Expr::Return { value: None }
         | Expr::LoopControl { .. }
         | Expr::Identifier { .. }
         | Expr::ExternAddress { .. }
+        | Expr::TaskOp { argument: None, .. }
         | Expr::Literal(_)
         | Expr::Unknown => {}
     }

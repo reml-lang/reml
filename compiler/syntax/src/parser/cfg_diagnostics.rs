@@ -60,11 +60,11 @@ fn inspect_cfg_expr(
             attrs, statements, ..
         } => inspect_cfg_block(attrs, statements, diagnostics, registry),
         ExprKind::Lambda { body, .. }
+        | ExprKind::Scope { body, .. }
         | ExprKind::Loop { body }
         | ExprKind::Unsafe { body }
         | ExprKind::Defer { body }
         | ExprKind::EffectBlock { body, .. }
-        | ExprKind::Async { body, .. }
         | ExprKind::AsCast { expr: body, .. }
         | ExprKind::Return {
             value: Some(body), ..
@@ -81,7 +81,6 @@ fn inspect_cfg_expr(
         ExprKind::Unary { expr: inner, .. }
         | ExprKind::Rec { expr: inner }
         | ExprKind::Propagate { expr: inner, .. }
-        | ExprKind::Await { expr: inner }
         | ExprKind::Spawn { expr: inner }
         | ExprKind::Join { expr: inner }
         | ExprKind::Yield { expr: inner }
@@ -114,6 +113,11 @@ fn inspect_cfg_expr(
             then_branch,
             else_branch,
         } => inspect_cfg_if_branches(condition, then_branch, else_branch, diagnostics, registry),
+        ExprKind::Race { arms } => {
+            for expr in arms.iter().flat_map(|arm| arm.expressions()) {
+                inspect_cfg_expr(expr, diagnostics, registry);
+            }
+        }
         ExprKind::Match { target, arms } => {
             inspect_cfg_match_arms(target, arms, diagnostics, registry)
         }

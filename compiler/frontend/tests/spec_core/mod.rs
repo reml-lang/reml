@@ -573,7 +573,7 @@ fn yield_checks_the_generator_return_type_in_its_own_scope() {
             None,
         ),
         (
-            "fn main() -> int { let pending = async { yield 42 }; 42 }",
+            "fn main() -> int { scope { let pending = spawn { yield 42 }; 42 } }",
             Some("effects.handler.invalid_yield_context"),
         ),
     ] {
@@ -3321,12 +3321,14 @@ fn expr_contains_array(expr: &Expr) -> bool {
         | ExprKind::Defer { body: inner } => expr_contains_array(inner),
         ExprKind::Handle { handle } => expr_contains_array(&handle.target),
         ExprKind::EffectBlock { body, .. } => expr_contains_array(body),
-        ExprKind::Async { body, .. } => expr_contains_array(body),
-        ExprKind::Await { expr: inner }
-        | ExprKind::Yield { expr: inner }
+        ExprKind::Yield { expr: inner }
         | ExprKind::Spawn { expr: inner }
         | ExprKind::Join { expr: inner } => expr_contains_array(inner),
         ExprKind::Lambda { body, .. } => expr_contains_array(body),
+        ExprKind::Scope { body, .. } => expr_contains_array(body),
+        ExprKind::Race { arms } => arms.iter().any(|arm| {
+            expr_contains_array(&arm.work) || arm.body.as_ref().is_some_and(expr_contains_array)
+        }),
         ExprKind::IfElse {
             condition,
             then_branch,
@@ -3487,7 +3489,6 @@ fn build_function(body: Expr, attrs: Vec<Attribute>) -> Function {
         ret_type: None,
         where_clause: Vec::new(),
         effect: None,
-        is_async: false,
         is_unsafe: false,
         is_prop: false,
         span: dummy_span(),

@@ -364,6 +364,7 @@ pub(super) fn build_precedence<'src, P, M>(
     operand: &P,
     match_arm_start: &M,
     line_starts: &'src [usize],
+    bar_boundaries: &'src [usize],
 ) -> impl ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src
 where
     P: ChumskyParser<TokenKind, PowerOperand, Error = Simple<TokenKind>> + Clone + 'src,
@@ -394,7 +395,7 @@ where
     let bit_or = bit_xor
         .clone()
         .then(
-            continuation_token(TokenKind::Bar, line_starts)
+            continuation_token(TokenKind::Bar, bar_boundaries)
                 .ignore_then(match_arm_start.clone().not().rewind().ignored().or(end()))
                 .ignore_then(bit_xor)
                 .repeated(),

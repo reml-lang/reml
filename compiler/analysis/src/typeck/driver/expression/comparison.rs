@@ -701,10 +701,10 @@ pub(in crate::typeck::driver) fn specialize_value_references(
         | AsCast { expr: target, .. }
         | FunctionAddress { function: target }
         | Propagate { expr: target }
-        | Await { expr: target }
         | Yield { expr: target }
         | Spawn { expr: target }
         | Join { expr: target }
+        | TaskOp { argument: Some(target), .. }
         | Resume { value: target }
         | Return {
             value: Some(target),
@@ -716,7 +716,7 @@ pub(in crate::typeck::driver) fn specialize_value_references(
         | Loop { body: target }
         | Lambda { body: target, .. }
         | EffectBlock { body: target, .. }
-        | Async { body: target, .. }
+        | TaskBody { body: target, .. }
         | Unsafe { body: target } => visit(target),
         PerformCall { call } => visit(&mut call.argument),
         Handle { target, handler } => {
@@ -750,6 +750,7 @@ pub(in crate::typeck::driver) fn specialize_value_references(
         | Literal(_)
         | EmbeddedComptime(_)
         | Return { value: None }
+        | TaskOp { argument: None, .. }
         | LoopControl { value: None, .. }
         | Unknown => {}
     }

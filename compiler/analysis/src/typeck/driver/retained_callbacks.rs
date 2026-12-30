@@ -180,8 +180,6 @@ pub(super) fn check(
                                 .keys()
                                 .any(|effect| !requirement.allows(effect))
                             || !facts.unknown_call_spans.is_empty()
-                            || !facts.future_polls.is_empty()
-                            || !facts.imported_future_calls.is_empty()
                             || facts
                                 .local_callees
                                 .keys()

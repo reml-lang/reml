@@ -8,7 +8,6 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fmt;
 
 use super::env::StageRequirement;
-use reml_analysis_model::effect_row::FutureEffectRow;
 
 /// Callback capture reuse contract recorded by a typed execution graph.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -175,12 +174,6 @@ pub enum Type {
         /// The type arguments.
         arguments: Vec<Type>,
     },
-    /// 実行結果の型と、その値を計算するときに必要な効果。
-    Future {
-        output: Box<Type>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        latent_effects: Option<FutureEffectRow>,
-    },
     /// A latent contract displayed in source form as `ExecutionGraph<I, O>`.
     ExecutionGraph(Box<ExecutionGraphType>),
     /// A plan under construction, displayed in source form as `PlanBuilder<I>`.
@@ -301,29 +294,6 @@ impl Type {
         }
     }
 
-    pub(crate) fn future_result_effects(&self) -> Option<&FutureEffectRow> {
-        match self {
-            Self::Forall { body, .. } => body.future_result_effects(),
-            Self::Arrow { result, .. } => match result.as_ref() {
-                Self::Future { latent_effects, .. } => latent_effects.as_ref(),
-                _ => None,
-            },
-            _ => None,
-        }
-    }
-
-    pub(crate) fn set_future_result_effects(&mut self, effects: Option<FutureEffectRow>) {
-        match self {
-            Self::Forall { body, .. } => body.set_future_result_effects(effects),
-            Self::Arrow { result, .. } => {
-                if let Self::Future { latent_effects, .. } = result.as_mut() {
-                    *latent_effects = effects;
-                }
-            }
-            _ => {}
-        }
-    }
-
     /// 入出力を変換する際に潜在効果を引き継ぐ。
     pub(crate) fn arrow_with_effects(
         parameters: Vec<Type>,
@@ -353,13 +323,6 @@ impl Type {
             }
             Self::Forall { body, .. } => body.forget_call_effects(),
             Self::App { arguments, .. } => arguments.iter_mut().for_each(Self::forget_call_effects),
-            Self::Future {
-                output,
-                latent_effects,
-            } => {
-                *latent_effects = None;
-                output.forget_call_effects();
-            }
             Self::Record { fields } => fields.values_mut().for_each(Self::forget_call_effects),
             Self::FixedArray { element, .. }
             | Self::Slice { element }
@@ -442,13 +405,6 @@ impl Type {
             Self::FixedArray { element, length } => Self::fixed_array(rewrite(element), *length),
             Self::Slice { element } => Self::slice(rewrite(element)),
             Self::Ref { target, mutable } => Self::reference(rewrite(target), *mutable),
-            Self::Future {
-                output,
-                latent_effects,
-            } => Self::Future {
-                output: Box::new(rewrite(output)),
-                latent_effects: latent_effects.clone(),
-            },
             Self::ExecutionGraph(graph) => {
                 let mut graph = graph.clone();
                 graph.input = Box::new(rewrite(&graph.input));
@@ -477,7 +433,6 @@ impl Type {
                 Type::Record { fields } => fields.values().any(check),
                 Type::Slice { element } | Type::FixedArray { element, .. } => check(element),
                 Type::Ref { target, .. } => check(target),
-                Type::Future { output, .. } => check(output),
                 Type::ExecutionGraph(graph) => check(&graph.input) || check(&graph.output),
                 Type::PlanBuilder(builder) => check(&builder.input),
                 _ => false,
@@ -498,12 +453,6 @@ impl Type {
     /// ```
     pub fn app(constructor: impl Into<SmolStr>, arguments: Vec<Type>) -> Self {
         let constructor = constructor.into();
-        if constructor == "Future" && arguments.len() == 1 {
-            return Self::Future {
-                output: Box::new(arguments.into_iter().next().expect("Future output")),
-                latent_effects: None,
-            };
-        }
         if constructor == "ExecutionGraph" && arguments.len() == 2 {
             let mut arguments = arguments.into_iter();
             return Self::execution_graph(
@@ -608,7 +557,7 @@ impl Type {
             Type::Builtin(_) => TypeKind::Builtin,
             Type::Arrow { .. } | Type::Forall { .. } => TypeKind::Arrow,
             Type::Bound { .. } => TypeKind::Variable,
-            Type::App { .. } | Type::Record { .. } | Type::Future { .. } => TypeKind::Application,
+            Type::App { .. } | Type::Record { .. } => TypeKind::Application,
             Type::ExecutionGraph(_) => TypeKind::ExecutionGraph,
             Type::PlanBuilder(_) => TypeKind::PlanBuilder,
             Type::FixedArray { .. } => TypeKind::FixedArray,
@@ -643,7 +592,6 @@ impl Type {
             Type::App { arguments, .. } => arguments
                 .iter()
                 .any(|argument| argument.contains_variable(target)),
-            Type::Future { output, .. } => output.contains_variable(target),
             Type::ExecutionGraph(graph) => {
                 graph.input.contains_variable(target) || graph.output.contains_variable(target)
             }
@@ -695,7 +643,6 @@ impl Type {
                     argument.collect_free_type_variables(vars);
                 }
             }
-            Type::Future { output, .. } => output.collect_free_type_variables(vars),
             Type::ExecutionGraph(graph) => {
                 graph.input.collect_free_type_variables(vars);
                 graph.output.collect_free_type_variables(vars);
@@ -835,7 +782,6 @@ impl fmt::Display for TypeDisplay<'_> {
                 }
                 write!(f, ">")
             }
-            Type::Future { output, .. } => write!(f, "Future<{}>", nested(output)),
             Type::ExecutionGraph(graph) => {
                 write!(
                     f,

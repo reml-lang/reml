@@ -1,6 +1,9 @@
 //! 共有ソケットの終了と非ブロッキング操作を直列化する。
 
+use std::ffi::c_void;
 use std::io;
+use std::net::TcpStream;
+use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Condvar, Mutex};
 use std::time::{Duration, Instant};
 
@@ -87,6 +90,7 @@ impl<S> SocketState<S> {
         mut operation: impl FnMut(&S) -> io::Result<T>,
     ) -> Result<T, SocketError> {
         let mut state = self.socket.lock().unwrap();
+        let waiting = crate::runtime::async_scheduler::PolledWait::default();
         loop {
             let socket = state.open()?;
             if cancelled() {
@@ -104,6 +108,7 @@ impl<S> SocketState<S> {
             // ソケットをロックしたまま一度だけOSへ渡す。成功後は取消しで結果を上書きしない。
             match operation(socket) {
                 Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
+                    waiting.check();
                     // 待機中はソケットを借りない。終了側が取り出し、待機中の操作を起こせる。
                     (state, _) = self.changed.wait_timeout(state, interval).unwrap();
                 }
@@ -119,6 +124,46 @@ impl<S> SocketState<S> {
     ) -> Result<T, SocketError> {
         let state = self.socket.lock().unwrap();
         operation(state.open()?).map_err(SocketError::Io)
+    }
+}
+
+/// 名前解決を含む接続を待つ。取消しを受け取れる呼び出しでは、完了を待たずに戻れる。
+///
+/// OS の接続と名前解決は途中で止められないため、別のスレッドで行う。取り消した後に
+/// 接続が成立した場合は、そのスレッドがソケットを閉じる。
+pub(super) fn connect_until_cancelled(
+    cancellation: *mut c_void,
+    connect: impl FnOnce() -> io::Result<TcpStream> + Send + 'static,
+) -> Result<TcpStream, SocketError> {
+    if cancellation.is_null() && !crate::runs_task() {
+        return connect().map_err(SocketError::Io);
+    }
+    if crate::p50_wait_cancelled(cancellation) {
+        return Err(SocketError::Cancelled);
+    }
+    let (sender, connected) = mpsc::sync_channel(1);
+    std::thread::Builder::new()
+        .name("reml-connect".into())
+        .spawn(move || {
+            let _ = sender.send(connect());
+        })
+        .map_err(SocketError::Io)?;
+    let waiting = crate::runtime::async_scheduler::PolledWait::default();
+    loop {
+        match connected.recv_timeout(READINESS_INTERVAL) {
+            Ok(outcome) => return outcome.map_err(SocketError::Io),
+            Err(RecvTimeoutError::Timeout) => {
+                waiting.check();
+                if crate::p50_wait_cancelled(cancellation) {
+                    return Err(SocketError::Cancelled);
+                }
+            }
+            Err(RecvTimeoutError::Disconnected) => {
+                return Err(SocketError::Io(io::Error::other(
+                    "接続用のスレッドが異常終了しました",
+                )));
+            }
+        }
     }
 }
 
@@ -277,5 +322,26 @@ mod tests {
         assert!(UdpSocket::bind(address).is_err());
         drop(replacement);
         assert!(UdpSocket::bind(address).is_ok());
+    }
+
+    #[test]
+    fn cancelled_connection_returns_before_the_operating_system_answers() {
+        let requested = Arc::new(AtomicBool::new(false));
+        let cancellation = crate::p50_cancellation_owner(Arc::clone(&requested));
+        let (release, held) = mpsc::channel::<()>();
+        let started = Instant::now();
+        let request = thread::spawn(move || {
+            thread::sleep(Duration::from_millis(30));
+            requested.store(true, Ordering::Release);
+        });
+        let outcome = connect_until_cancelled(cancellation, move || {
+            let _ = held.recv_timeout(Duration::from_secs(20));
+            Err(io::ErrorKind::TimedOut.into())
+        });
+        request.join().unwrap();
+        assert!(matches!(outcome, Err(SocketError::Cancelled)));
+        assert!(started.elapsed() < Duration::from_secs(5));
+        drop(release);
+        unsafe { crate::dec_ref(cancellation) };
     }
 }

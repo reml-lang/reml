@@ -3,25 +3,20 @@ module Book.V10.TaskScopeLifecycle
 use std.concurrency.task as Task
 use std.time.duration as Duration
 
-fn scoped() -> Result<(), AsyncError> {
-  Task.with_task_scope_options(
-    {
-      join_timeout: None,
-      cancel_on_timeout: true,
-      origin: None,
-    },
-    scope => {
-      let future: Future<int> =
-        Task.future.map(Task.sleep_async(Duration.from_millis(1)), _ => 42)
-      let _: Task<int> = Task.task_scope.spawn(scope, future)
-      let _: Result<(), AsyncError> = Task.task_scope.join_all(scope)
-      Task.task_scope.cancel_all(scope, None)
-    }
-  )
+fn delayed(milliseconds: int, value: int) -> int {
+  Task.sleep(Duration.from_millis(milliseconds))
+  value
 }
 
 fn main() -> int {
-  match scoped() with
-    | Ok(()) -> 0
-    | Err(_) -> 1
+  let (first, second) = scope jobs {
+    let fast = jobs.spawn(() => delayed(1, 42))
+    let value = join fast
+    let slow = spawn delayed(20000, 1)
+    jobs.cancel()
+    (value, Task.result(slow))
+  }
+  match (first, second) with
+    | (42, Err(_)) -> 0
+    | _ -> 1
 }

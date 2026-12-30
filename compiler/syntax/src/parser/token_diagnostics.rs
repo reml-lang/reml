@@ -266,7 +266,7 @@ fn reserved_identifier_literal(token: &Token) -> Option<String> {
 fn is_contextual_keyword_literal(literal: &str) -> bool {
     matches!(
         literal,
-        "self" | "operation" | "pattern" | "test" | "expect" | "require"
+        "self" | "operation" | "pattern" | "test" | "expect" | "require" | "async" | "await"
     )
 }
 

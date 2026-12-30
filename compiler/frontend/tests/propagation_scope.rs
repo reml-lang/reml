@@ -121,12 +121,11 @@ fn aliases_and_delayed_types() {
 }
 
 #[test]
-fn postfix_and_async_hints() {
+fn postfix_hints() {
     for (source, hint) in [
         ("fn get() -> Result<{ value: int }, int> = Ok({ value: 42 })\nfn f() -> Result<int, int> = Ok(try get().value)", "(try get()).value"),
         ("fn get() -> Result<List<int>, int> = Ok([42])\nfn f() -> Result<int, int> = Ok(try get()[0])", "(try get())[i]"),
         ("fn inc(x: int) -> int = x + 1\nfn get() -> Result<(int) -> int, int> = Ok(inc)\nfn f() -> Result<int, int> = Ok(try get()(41))", "(try get())(…)"),
-        ("fn f() = spawn { 42 }", "spawn async"),
     ] {
         let report = check(source);
         assert!(!report.is_success());

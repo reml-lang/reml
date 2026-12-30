@@ -42,7 +42,7 @@ cargo xtask mlir-compare public-bench "$run/public-bench"
 
 ### 対応範囲を広げた後の確認
 
-[一般例](general.json)を `general`、数値と文字列の追加例を `values`、[複数モジュール・C・クロージャ・タスク・ハンドラ](../src/mlir_compare/abi.rs)を `extended` で確認する。`values` と `public-smoke` は `public` の内数。`abi` は従来の境界6本。`reject` ではフロントエンドの拒否を三条件、[MLIR の未対応入力](../src/mlir_compare/reject.rs)を両 MLIR 条件で確認する。CLI の終了値、outcome、診断の段階と理由、後続段階と成果物の有無を照合する。各組の結果は `replay` に渡せる。キャッシュを試す `routes` はその場で判定する。
+[一般例](general.json)を `general`、数値と文字列の追加例を `values`、[複数モジュール・C・クロージャ・ハンドラ](../src/mlir_compare/abi.rs)を `extended` で確認する。`values` と `public-smoke` は `public` の内数。`abi` は従来の境界4本。`reject` ではフロントエンドの拒否を三条件、[MLIR の未対応入力](../src/mlir_compare/reject.rs)を両 MLIR 条件で確認する。CLI の終了値、outcome、診断の段階と理由、後続段階と成果物の有無を照合する。各組の結果は `replay` に渡せる。キャッシュを試す `routes` はその場で判定する。
 
 大きな比較を分ける場合は `public` のみ `REML_COMPARE_SHARD=1/3`、`2/3`、`3/3` のように指定し、出力は別ディレクトリにする。各組で `expected.json` に選択した入力を残す。容量に制限がある環境では `REML_COMPARE_COMPACT=1` で公開 CLI 比較に成功した例の実行ファイルだけを省ける。計測には適用しない。エミュレータでコンパイルが長い場合は `REML_COMPARE_STAGE_TIMEOUT_MS` で段階ごとの上限を設定できる。Linux では `REML_COMPARE_LLD=1` で三条件とも `--linker lld` を選べる。通常の実行に戻す際はこれらの変数を解除する。
 

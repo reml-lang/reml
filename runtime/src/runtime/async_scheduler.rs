@@ -3,6 +3,8 @@
 //! Interprets payloads from the Reml runtime's async API, resolves them on worker
 //! threads, and returns the results to their resumption points.
 
+use std::cell::{Cell, OnceCell};
+use std::env;
 use std::ffi::{c_char, c_void, CStr, CString};
 use std::os::raw::c_int;
 use std::ptr;
@@ -10,7 +12,6 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc, Mutex, OnceLock, TryLockError};
 use std::thread;
 use std::time::{Duration, Instant};
-use std::{cell::Cell, env};
 
 use crate::runtime::task_scope;
 use serde_json::Value;
@@ -157,6 +158,23 @@ pub(crate) fn worker_for_sync_wait() -> std::io::Result<Option<SyncWaitWorker>> 
     let thread = worker.thread().clone();
     workers.push(worker);
     Ok(Some(SyncWaitWorker { retired, thread }))
+}
+
+/// Leaves a scheduling slot available during a polled wait, once the wait outlasts its first check.
+#[derive(Default)]
+pub(crate) struct PolledWait {
+    checked: Cell<bool>,
+    worker: OnceCell<Option<SyncWaitWorker>>,
+}
+
+impl PolledWait {
+    /// Call on every pass of the polling loop.
+    pub(crate) fn check(&self) {
+        if self.checked.replace(true) {
+            // Without another thread the wait still finishes; only queued tasks are delayed.
+            self.worker.get_or_init(|| worker_for_sync_wait().ok().flatten());
+        }
+    }
 }
 
 fn spawn_worker(

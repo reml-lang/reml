@@ -62,7 +62,7 @@ int main(void) {
 
     reml_std_concurrency_task_cancel(NULL, NULL);
     assert(reml_std_concurrency_task_cancellation(NULL) == NULL);
-    void* no_winner = reml_std_concurrency_task_race(NULL, NULL);
+    void* no_winner = reml_std_concurrency_task_race_index_v1(NULL, NULL);
     assert(reml_is_ctor_Err(no_winner));
     dec_ref(no_winner);
 

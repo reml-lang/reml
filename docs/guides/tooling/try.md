@@ -46,7 +46,7 @@ fn tail_only() -> Result<int, int> {
 
 - `try (match …)` と `try (if …)` は選んだ枝の結果に作用する。旧 `try match …` の移行には括弧を加える。途中の処理も検査するときは `try { … }` に入れる。
 - `if let Ok` と `while let Ok` で一時的な失敗を見落とす警告が出たら、回復なら `match`、失敗を返す反復なら [`Result<Option<T>, E>` の例](../../../spec/control/cases/try/loop-result.reml)を使う。
-- `with` の中の `return` と `try` はそのコールバックから戻る。外で検査するのは呼び出しの結果。`unsafe` の中には自動伝播が及び、ラムダ、`async`、`defer` の中には及ばない。後始末からは脱出できない。
-- `spawn { … }` は最後の Future を登録する。処理を子に任せるなら `spawn async { … }` と書く。`await`、`join`、`yield` も最後の値に一度作用する。子の結果が `Result` なら `join` による回収の成否と、子の処理の成否を分ける。
+- `with` の中の `return` と `try` はそのコールバックから戻る。外で検査するのは呼び出しの結果。`unsafe` の中には自動伝播が及び、ラムダ、`spawn` の式、`defer` の中には及ばない。後始末からは脱出できない。
+- `spawn { … }` のブロックは子の中で動くので、`try { … }` の自動伝播は及ばない。子の `Err` ですぐに抜けるには `try spawn 式` と書く。`join`、`yield` は最後の値に一度作用する。子の結果が `Result` なら、`join` はその `Result` を返す。
 
 [軽量 IDE](../../../tools/ide/native/README.md) の F1 で、伝播する値の型と戻り先を確認できる。LSP のコードアクションでは `try` ブロックを明示形へ展開できる。例えば `try { let n = read(1); n }` は `{ let n = try (read(1)); n }` になる。複数文からなる非同期操作の入力を分割するときも、元のブロックを初期化式に残して捕捉と後始末の範囲を保つ。編集結果を再解析・型検査できた候補を提示する。

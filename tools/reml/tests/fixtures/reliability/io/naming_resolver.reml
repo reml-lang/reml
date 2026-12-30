@@ -10,12 +10,12 @@ fn mark(path: string) -> bool !{io, io.blocking} {
   Result.is_ok(std.io.with_writer(std.path.from_string(path), _writer => Ok(())))
 }
 
-fn token(cancel: bool) -> Result<Cancellation, AsyncError> {
-  Task.with_task_scope(scope => {
-    let cancellation = Task.cancellation(scope)
-    if cancel { let _ = Task.task_scope.cancel_all(scope, None) }
-    Ok(cancellation)
-  })
+fn token(cancel: bool) -> Cancellation {
+  scope jobs {
+    let cancellation = Task.cancellation(jobs)
+    if cancel { jobs.cancel() }
+    cancellation
+  }
 }
 
 fn options(deadline: Option<Deadline>, cancellation: Cancellation) -> ResolveOptions {
@@ -46,7 +46,8 @@ fn check_preflight(cancellation: Cancellation, cancelled: Cancellation, expired:
 }
 
 fn check_async_wait(cancellation: Cancellation) -> bool {
-  let waiting = spawn async {
+  scope {
+  let waiting = spawn {
     match Clock.deadline.after(Clock.duration.from_millis(650)) with
     | Ok(deadline) -> {
       let result = Naming.resolve_async("resolver-async.localhost", Some("443"), options(Some(deadline), cancellation))
@@ -56,16 +57,13 @@ fn check_async_wait(cancellation: Cancellation) -> bool {
     | Err(_) -> false
   }
   while !marked("async-started") { () }
-  let peer = spawn async { mark("scheduler-peer") && !marked("async-returned") }
-  let peer_ran = match join peer with
-  | Ok(value) -> value
-  | Err(_) -> false
-  let returned_early = match join waiting with
-  | Ok(value) -> value
-  | Err(_) -> false
+  let peer = spawn { mark("scheduler-peer") && !marked("async-returned") }
+  let peer_ran = join peer
+  let returned_early = join waiting
   let released = mark("async-release")
   while !marked("async-finished") { () }
   peer_ran && returned_early && released && has_addresses(Naming.resolve_async("localhost", Some("443"), options(None, cancellation)))
+  }
 }
 
 fn check_sync_wait(cancellation: Cancellation) -> bool {
@@ -77,34 +75,33 @@ fn check_sync_wait(cancellation: Cancellation) -> bool {
   | Err(_) -> false
 }
 
-fn check_active_cancellation() -> Result<bool, AsyncError> {
-  Task.with_task_scope(scope => {
-    let cancellation = Task.cancellation(scope)
-    let trigger = spawn async {
+fn check_active_cancellation() -> bool {
+  scope jobs {
+    let cancellation = Task.cancellation(jobs)
+    let trigger = spawn {
       while !marked("cancel-started") { () }
-      let _ = Task.task_scope.cancel_all(scope, None)
+      jobs.cancel()
     }
     let result = Naming.resolve_async("resolver-cancel.localhost", Some("443"), options(None, cancellation))
     let stopped_early = error_is(result, "cancelled") && !marked("cancel-finished")
     let released = mark("cancel-release")
     let _ = join trigger
     while !marked("cancel-finished") { () }
-    Ok(stopped_early && released)
-  })
+    stopped_early && released
+  }
 }
 
 fn main() -> i64 {
-  match (token(false), token(true), Clock.deadline.after(Clock.duration.from_millis(0))) with
-  | (Ok(cancellation), Ok(cancelled), Ok(expired)) -> {
+  match Clock.deadline.after(Clock.duration.from_millis(0)) with
+  | Ok(expired) -> {
+    let cancellation = token(false)
+    let cancelled = token(true)
     if !check_preflight(cancellation, cancelled, expired) { 2 }
     else if !check_async_wait(cancellation) { 3 }
     else if !check_sync_wait(cancellation) { 4 }
     else if !error_is(Naming.resolve_async("resolver-fail.localhost", Some("443"), options(None, cancellation)), "lookup_failed") { 5 }
-    else {
-      match check_active_cancellation() with
-      | Ok(true) -> 42
-      | _ -> 6
-    }
+    else if !check_active_cancellation() { 6 }
+    else { 42 }
   }
   | _ -> 1
 }

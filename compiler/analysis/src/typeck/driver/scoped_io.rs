@@ -1056,7 +1056,7 @@ impl<'a> Checker<'a, '_> {
                 }
                 self.expression(module, target, env, returned)
             }
-            Kind::Async { body, captures, .. } => self.closure(
+            Kind::TaskBody { body, captures, .. } => self.closure(
                 Code {
                     module,
                     body,
@@ -1066,7 +1066,7 @@ impl<'a> Checker<'a, '_> {
                 captures,
                 env,
             ),
-            Kind::Await { expr } | Kind::Join { expr } => {
+            Kind::Join { expr } => {
                 let task = self.expression(module, expr, env, returned);
                 self.invoke(site, task, &[])
             }

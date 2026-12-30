@@ -1,6 +1,12 @@
 // `assert_match` は値を箱に入れて渡し、パターンの関数のパニックを失敗値にする。
+use std.concurrency.task as Task
 use std.collections.list as List
 use std.testing as Testing
+// 子のパニックは `scope` では受け取れない。標準ライブラリのスコープは `Err` として返す。
+fn caught<T>(work: () -> T) -> Result<T, AsyncError> {
+  let options: TaskScopeOptions = { join_timeout: None, cancel_on_timeout: false, origin: None }
+  Task.with_task_scope_options(options, jobs => Task.result(jobs.spawn(work)))
+}
 type Named = { name: string }
 fn shown(result: Result<(), Testing.TestFailure>) -> string = match result with | Ok(_) -> "成功" | Err(failure) -> failure.code
 fn odd(n: int) -> bool { if n > 9 { panic("stop") }; n % 2 == 1 }
@@ -11,7 +17,7 @@ fn main() -> int {
   println(shown(Testing.assert_match(text, v => v == "ab1")) + " " + shown(Testing.assert_match(text + "c", v => v == "ab1")) + " " + text)
   println(shown(Testing.assert_match(1.5, v => v > 1.0)) + shown(Testing.assert_match(true, v => v)) + shown(Testing.assert_match('x', v => v == 'x')) + shown(Testing.assert_match(7 as u8, v => v == (7 as u8))))
   println(shown(Testing.assert_match(numbers, v => List.len(v) == 2)) + shown(Testing.assert_match({ name: text }, (v: Named) => v.name == "ab1")) + shown(Testing.assert_match((1, text), v => v.1 == "ab1")))
-  let task = spawn async { shown(Testing.assert_match(10, odd)) }
-  println(match join task with | Ok(code) -> code | Err(_) -> "タスクが止まった")
+  let task = caught(() => shown(Testing.assert_match(10, odd)))
+  println(match task with | Ok(code) -> code | Err(_) -> "タスクが止まった")
   0
 }

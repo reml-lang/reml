@@ -26,7 +26,6 @@ const TRY_RECEIVE_CLOSED: i32 = 2;
 
 extern "C" {
     fn reml_option_some(value: *mut c_void) -> *mut c_void;
-    fn reml_native_task_cancel_requested_v1() -> bool;
 }
 
 struct RuntimeP50ChannelInner {
@@ -512,7 +511,7 @@ fn send_borrowed_value(
 }
 
 fn channel_receive_cancelled(cancellation: *mut c_void) -> bool {
-    p50_cancellation_requested(cancellation) || unsafe { reml_native_task_cancel_requested_v1() }
+    crate::p50_wait_cancelled(cancellation)
 }
 
 fn receive_queued_value(

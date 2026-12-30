@@ -5,7 +5,6 @@ use super::{
     reml_result_ok_payload, runtime_box_string, REML_TAG_CLOSURE, RESULT_TAG_OK,
 };
 use crate::concurrency_duration_abi::actor_duration_from_value;
-use crate::concurrency_task_abi::{p50_actor_request_future, p50_future_take_ready};
 use crate::runtime::async_scheduler::worker_for_sync_wait;
 use once_cell::sync::Lazy;
 use std::{
@@ -149,10 +148,6 @@ impl ActorRequestError {
             ),
         };
         unsafe { p50_receive_error(tag, message) }
-    }
-
-    fn future_value(self) -> *mut c_void {
-        unsafe { reml_native_async_error_to_structural_v1(self.value()) }
     }
 }
 
@@ -434,7 +429,7 @@ pub extern "C" fn reml_std_concurrency_actor_ask_with(
     actor_request(actor, make_message, Some(decode_reply), timeout)
 }
 
-pub(super) struct ActorRequest {
+struct ActorRequest {
     mailbox: Arc<ActorMailbox>,
     make_message: RuntimeActorOwnedValue,
     decode_reply: Option<RuntimeActorOwnedValue>,
@@ -442,7 +437,7 @@ pub(super) struct ActorRequest {
 }
 
 impl ActorRequest {
-    pub(super) fn run(self) -> *mut c_void {
+    fn run(self) -> *mut c_void {
         let (send, received) = mpsc::sync_channel(1);
         let slot = Arc::new(ActorReplySlot {
             started: Instant::now(),
@@ -450,7 +445,7 @@ impl ActorRequest {
             reply: Mutex::new(Some(send)),
         });
         if let Err(error) = self.mailbox.status.register_reply(&slot) {
-            return error.future_value();
+            return error.value();
         }
         let destination = RuntimeActorOwnedValue::from_owned(reply_owner(Arc::clone(&slot)));
         let mut arguments = [destination.as_ptr()];
@@ -469,11 +464,11 @@ impl ActorRequest {
         }
         if let Err(error) = self.mailbox.send(message) {
             slot.reply.lock().unwrap().take();
-            return error.future_value();
+            return error.value();
         }
         let reply = match slot.wait(received) {
             Ok(reply) => reply,
-            Err(error) => return error.future_value(),
+            Err(error) => return error.value(),
         };
         if let Some(decoder) = self.decode_reply {
             let mut arguments = [reply.as_ptr()];
@@ -492,7 +487,6 @@ unsafe extern "C" {
         argc: i64,
         args: *mut *mut c_void,
     ) -> *mut c_void;
-    fn reml_native_async_error_to_structural_v1(error: *mut c_void) -> *mut c_void;
     fn reml_panic_generation() -> u64;
     fn reml_native_task_run_ready_v1(
         future: *mut c_void,
@@ -501,63 +495,32 @@ unsafe extern "C" {
     ) -> i32;
 }
 
-enum ActorFuture {
-    Request(ActorRequest),
-    Invalid { tag: i32, message: &'static str },
-}
-
 fn actor_request(
     actor: *mut c_void,
     make_message: *mut c_void,
     decode_reply: Option<*mut c_void>,
     timeout: *mut c_void,
 ) -> *mut c_void {
-    fn build(
-        actor: *mut c_void,
-        make_message: *mut c_void,
-        decode_reply: Option<*mut c_void>,
-        timeout: *mut c_void,
-    ) -> ActorFuture {
-        if decode_reply.is_some_and(|decode| !is_actor_callback(decode)) {
-            return ActorFuture::Invalid {
-                tag: 9,
-                message: "invalid actor reply decoder",
-            };
-        }
-        let Some(actor) = actor_ref_handle_from_value(actor) else {
-            return ActorFuture::Invalid {
-                tag: 10,
-                message: "invalid actor reference",
-            };
-        };
-        let Some(timeout) = actor_duration_from_value(timeout) else {
-            return ActorFuture::Invalid {
-                tag: 4,
-                message: "invalid actor timeout",
-            };
-        };
-        if !is_actor_callback(make_message) {
-            return ActorFuture::Invalid {
-                tag: 4,
-                message: "invalid actor message builder",
-            };
-        }
-        ActorFuture::Request(ActorRequest {
-            mailbox: Arc::clone(&actor.mailbox),
-            make_message: RuntimeActorOwnedValue::from_borrowed(make_message),
-            decode_reply: decode_reply.map(RuntimeActorOwnedValue::from_borrowed),
-            timeout,
-        })
+    let invalid = |tag, message| unsafe { p50_receive_error(tag, message) };
+    if decode_reply.is_some_and(|decode| !is_actor_callback(decode)) {
+        return invalid(9, "invalid actor reply decoder");
     }
-    match build(actor, make_message, decode_reply, timeout) {
-        ActorFuture::Request(request) => p50_actor_request_future(request),
-        ActorFuture::Invalid { tag, message } => unsafe {
-            let error = reml_native_async_error_to_structural_v1(p50_receive_error(tag, message));
-            let future = crate::concurrency_task_abi::p50_future_ready_owner(error);
-            dec_ref(error);
-            future
-        },
+    let Some(actor) = actor_ref_handle_from_value(actor) else {
+        return invalid(10, "invalid actor reference");
+    };
+    let Some(timeout) = actor_duration_from_value(timeout) else {
+        return invalid(4, "invalid actor timeout");
+    };
+    if !is_actor_callback(make_message) {
+        return invalid(4, "invalid actor message builder");
     }
+    ActorRequest {
+        mailbox: Arc::clone(&actor.mailbox),
+        make_message: RuntimeActorOwnedValue::from_borrowed(make_message),
+        decode_reply: decode_reply.map(RuntimeActorOwnedValue::from_borrowed),
+        timeout,
+    }
+    .run()
 }
 
 fn is_actor_callback(value: *mut c_void) -> bool {
@@ -641,35 +604,11 @@ fn run_actor_mailbox(
     // ハンドラ本体が待機しても、後続のメッセージを処理できる。
     for message in incoming {
         let context = RuntimeActorOwnedValue::from_owned(actor_context_owner(Arc::clone(&actor)));
-        let mut arguments = [
-            message.value.as_ptr(),
-            handler.state.as_ptr(),
-            context.as_ptr(),
-        ];
-        let future = run_actor_callback(|| {
-            let future = unsafe {
-                reml_native_task_call_with_args_v1(
-                    handler.callback as *mut c_void,
-                    arguments.len() as i64,
-                    arguments.as_mut_ptr(),
-                )
-            };
-            (!future.is_null()).then_some(future)
-        });
-        let Some(future) = future else {
-            finish_actor_context(&context);
-            actor.stop();
-            continue;
-        };
         let worker = Arc::clone(&actor);
-        let handler_owner = Arc::clone(&handler);
+        let handler = Arc::clone(&handler);
         if std::thread::Builder::new()
             .name("reml-actor-handler".into())
-            .spawn(move || {
-                run_actor_handler(worker, future, context);
-                drop(message);
-                drop(handler_owner);
-            })
+            .spawn(move || run_actor_handler(worker, &handler, message, context))
             .is_err()
         {
             actor.stop();
@@ -679,10 +618,23 @@ fn run_actor_mailbox(
 
 fn run_actor_handler(
     actor: Arc<ActorStatus>,
-    future: RuntimeActorOwnedValue,
+    handler: &RuntimeActorHandlerState,
+    message: ActorMessage,
     context: RuntimeActorOwnedValue,
 ) {
-    if run_actor_callback(|| p50_future_take_ready(future.as_ptr())).is_none() {
+    let mut arguments = [
+        message.value.as_ptr(),
+        handler.state.as_ptr(),
+        context.as_ptr(),
+    ];
+    let completed = run_actor_callback(|| unsafe {
+        reml_native_task_call_with_args_v1(
+            handler.callback as *mut c_void,
+            arguments.len() as i64,
+            arguments.as_mut_ptr(),
+        )
+    });
+    if completed.is_none() {
         actor.stop();
     }
     finish_actor_context(&context);
@@ -696,15 +648,14 @@ fn finish_actor_context(context: &RuntimeActorOwnedValue) {
     }
 }
 
-fn run_actor_callback<F: FnOnce() -> Option<*mut c_void>>(
-    call: F,
-) -> Option<RuntimeActorOwnedValue> {
-    unsafe extern "C" fn poll<F: FnOnce() -> Option<*mut c_void>>(
+/// ハンドラを実行する。`panic` したら `None` を返す。
+fn run_actor_callback<F: FnOnce() -> *mut c_void>(call: F) -> Option<RuntimeActorOwnedValue> {
+    unsafe extern "C" fn poll<F: FnOnce() -> *mut c_void>(
         call: *mut c_void,
         output: *mut *mut c_void,
     ) -> i32 {
         let call = unsafe { &mut *call.cast::<Option<F>>() };
-        let Some(value) = call.take().and_then(|call| call()) else {
+        let Some(value) = call.take().map(|call| call()) else {
             return 0;
         };
         unsafe { output.write(value) };
@@ -828,7 +779,7 @@ mod lifecycle_tests {
             assert!(reml_std_concurrency_actor_reply(destination, answer));
             let duplicate = unsafe { reml_box_i64(0) };
             assert!(!reml_std_concurrency_actor_reply(destination, duplicate));
-            crate::concurrency_task_abi::p50_future_ready_owner(std::ptr::null_mut())
+            std::ptr::null_mut()
         }
         unsafe extern "C" fn decode_double(
             _: *mut c_void,
@@ -857,12 +808,9 @@ mod lifecycle_tests {
             let second = reml_std_concurrency_actor_ask_with(actor, builder, decoder, duration);
             dec_ref(builder);
             dec_ref(decoder);
-            for (future, expected) in [(first, 21), (second, 42)] {
-                let result = p50_future_take_ready(future).expect("Actor ask future");
+            for (result, expected) in [(first, 21), (second, 42)] {
                 assert_eq!(reml_unbox_i64(decode_ok_payload(result)), expected);
-                assert!(p50_future_take_ready(future).is_none());
                 dec_ref(result);
-                dec_ref(future);
             }
             dec_ref(duration);
             dec_ref(spawned);
@@ -902,7 +850,7 @@ mod lifecycle_tests {
                 crate::REML_TAG_FOREIGN_OWNER
             );
             HANDLER_CALLS.fetch_add(1, Ordering::SeqCst);
-            crate::concurrency_task_abi::p50_future_ready_owner(std::ptr::null_mut())
+            std::ptr::null_mut()
         }
 
         INIT_CALLS.store(0, Ordering::SeqCst);
@@ -964,6 +912,7 @@ mod actor_boundary_tests {
     }
     unsafe extern "C" {
         fn reml_closure_new(env: *mut c_void, code_ptr: *mut c_void) -> *mut c_void;
+        fn reml_panic_raise(message: *const u8, length: i64);
     }
     fn track(value: *mut c_void, weight: usize) -> *mut c_void {
         assert!(unsafe {
@@ -979,7 +928,7 @@ mod actor_boundary_tests {
         assert_eq!(argc, 0);
         track(unsafe { reml_box_i64(41) }, 1)
     }
-    unsafe extern "C" fn null_outcome(
+    unsafe extern "C" fn panicking(
         _env: *mut c_void,
         argc: i64,
         argv: *mut *mut c_void,
@@ -989,16 +938,15 @@ mod actor_boundary_tests {
         assert_eq!(unsafe { reml_unbox_i64(*argv.add(1)) }, 41);
         track(unsafe { *argv.add(2) }, 4);
         CALLS.fetch_add(1, Ordering::SeqCst);
+        unsafe { reml_panic_raise(b"handler failed".as_ptr(), 14) };
         std::ptr::null_mut()
     }
-    fn assert_future_error(future: *mut c_void, kind: i32, text: &str) {
-        let result = p50_future_take_ready(future).expect("Actor ask future");
-        unsafe { dec_ref(future) };
+    fn assert_ask_error(result: *mut c_void, kind: i32, text: &str) {
         assert!(unsafe { reml_is_ctor_tag(result, RESULT_TAG_ERR) });
         let payload = unsafe { reml_adt_payload(result) };
-        assert!(unsafe { reml_is_ctor_tag(net_field_ptr(payload, 1), kind) });
+        assert!(unsafe { reml_is_ctor_tag(net_field_ptr(payload, 0), kind) });
         assert_eq!(
-            unsafe { config_string_from_value(net_field_ptr(payload, 2)) }
+            unsafe { config_string_from_value(net_field_ptr(payload, 1)) }
                 .unwrap()
                 .as_deref(),
             Some(text)
@@ -1006,13 +954,13 @@ mod actor_boundary_tests {
         unsafe { dec_ref(result) };
     }
     #[test]
-    fn actor_null_outcome_releases_context_and_message_and_retains_state_and_callback() {
+    fn actor_panic_releases_context_and_message_and_retains_state_and_callback() {
         RELEASED.store(0, Ordering::SeqCst);
         CALLS.store(0, Ordering::SeqCst);
         let system = reml_std_concurrency_actor_in_memory_system();
         let init = unsafe { reml_closure_new(std::ptr::null_mut(), initialize as *mut c_void) };
         let handler = track(
-            unsafe { reml_closure_new(std::ptr::null_mut(), null_outcome as *mut c_void) },
+            unsafe { reml_closure_new(std::ptr::null_mut(), panicking as *mut c_void) },
             2,
         );
         let spawned = reml_std_concurrency_actor_spawn_actor(system, init, handler);
@@ -1041,7 +989,7 @@ mod actor_boundary_tests {
     #[test]
     fn actor_invalid_requests_release_borrowed_builders_only_when_the_caller_releases_them() {
         let candidate = unsafe { reml_box_i64(5) };
-        assert_future_error(
+        assert_ask_error(
             reml_std_concurrency_actor_ask_with(
                 std::ptr::null_mut(),
                 candidate,
@@ -1051,7 +999,7 @@ mod actor_boundary_tests {
             9,
             "invalid actor reply decoder",
         );
-        assert_future_error(
+        assert_ask_error(
             reml_std_concurrency_actor_ask(std::ptr::null_mut(), candidate, std::ptr::null_mut()),
             10,
             "invalid actor reference",

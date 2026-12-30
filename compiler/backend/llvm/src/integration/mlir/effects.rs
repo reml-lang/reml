@@ -50,16 +50,6 @@ pub(super) fn has_handler(function: &Function, effect: &str) -> bool {
     })
 }
 
-pub(super) fn is_join(id: Option<StdApiId>) -> bool {
-    id == Some(StdApiId::from_canonical_path(
-        "std.concurrency.task.join_task",
-    ))
-}
-
-pub(super) fn is_cancel(id: Option<StdApiId>) -> bool {
-    id == Some(StdApiId::from_canonical_path("std.concurrency.task.cancel"))
-}
-
 #[derive(Clone)]
 pub(super) struct Handler<'a> {
     decl: &'a MirHandlerDecl,
@@ -81,77 +71,6 @@ impl<'a> FunctionEmitter<'a, '_> {
             }
         }
         Ok(expression)
-    }
-
-    pub(super) fn spawn_task(
-        &mut self,
-        expr: &MirWireExpr,
-        call: &MirEffectCall,
-        locals: &Scope<'a>,
-    ) -> Emit<Value> {
-        if !self.runtime.options.poll_cancellation
-            || call.effect.name != "effect.async.spawn"
-            || call.effect_op_id != EffectOpId::from_manifest_key("effect.async.spawn.v1")
-        {
-            return Err(self.error(expr, "未対応の spawn 呼び出しです"));
-        }
-        let closure = self.closure(self.expression(call.argument)?, locals, true)?;
-        let name = self.string_address("effect.async.spawn");
-        let task = self.fresh(ValueType::TaskI64);
-        self.line(format_args!("{task} = llvm.call @reml_perform1({name}, {closure}) : (!llvm.ptr, !llvm.ptr) -> !llvm.ptr"));
-        // キューの参照とは別に、生成時に得た参照を返す。
-        self.line(format_args!(
-            "llvm.call @dec_ref({closure}) : (!llvm.ptr) -> ()"
-        ));
-        Ok(self.track_managed(task))
-    }
-
-    pub(super) fn cancel_task(
-        &mut self,
-        expr: &MirWireExpr,
-        args: &[usize],
-        locals: &Scope<'a>,
-    ) -> Emit<()> {
-        let [task, reason] = args else {
-            return Err(self.error(expr, "cancel にはタスクと理由が必要です"));
-        };
-        let task = self.value(*task, locals)?;
-        let reason = if matches!(&self.expression(*reason)?.kind, MirWireExprKind::Identifier {ident}
-            if ident["name"]=="None" && !locals.contains_key("None"))
-        {
-            self.option_none(ValueType::Option(Box::new(ValueType::Text)))
-        } else {
-            self.value(*reason, locals)?
-        };
-        if task.ty != ValueType::TaskI64
-            || reason.ty != ValueType::Option(Box::new(ValueType::Text))
-        {
-            return Err(self.error(expr, "cancel には Task<i64> と Option<Str> が必要です"));
-        }
-        self.line(format_args!("llvm.call @reml_std_concurrency_task_cancel({task}, {reason}) : (!llvm.ptr, !llvm.ptr) -> ()"));
-        Ok(())
-    }
-
-    pub(super) fn join_task(
-        &mut self,
-        expr: &MirWireExpr,
-        args: &[usize],
-        locals: &Scope<'a>,
-        ty: &ValueType,
-    ) -> Emit<Value> {
-        let [task] = args else {
-            return Err(self.error(expr, "join の引数は一つです"));
-        };
-        let task = self.value(*task, locals)?;
-        if task.ty != ValueType::TaskI64
-            || !matches!(ty, ValueType::Result{ok,err} if **ok==I64 && **err==ValueType::AsyncError)
-        {
-            return Err(self.error(expr, "join の対象は Task<i64> に限ります"));
-        }
-        self.runtime.result = true;
-        let result = self.fresh(ty.clone());
-        self.line(format_args!("{result} = llvm.call @reml_std_concurrency_task_join_task({task}) : (!llvm.ptr) -> !llvm.ptr"));
-        Ok(self.track_managed(result))
     }
 
     pub(super) fn handle_operation(

@@ -4,7 +4,7 @@ use super::*;
 #[test]
 fn semantic_diagnostics_preserve_family_order_and_repeated_function_state() {
     let function = serde_json::json!({
-        "name":"f", "return_type":"[Int; 0]", "is_async":true, "attributes":["inline"],
+        "name":"f", "return_type":"[Int; 0]", "attributes":["inline"],
         "generic_layout_params":[
             {"schema_version":"bad/2", "type_variable":"T", "copy_witness_param":"copy", "copy_witness_trait":"std::Clone"},
             {"schema_version":"reml.generic-layout-param/1", "type_variable":"T"}
@@ -16,9 +16,8 @@ fn semantic_diagnostics_preserve_family_order_and_repeated_function_state() {
         "exprs":[
             {"id":0,"ty":"() -> Int","kind":{"kind":"identifier","ident":{"name":"f","span":{"start":0,"end":1}}}},
             {"id":1,"ty":"Int","kind":{"kind":"call","callee":0,"args":[]}},
-            {"id":2,"ty":"Int","kind":{"kind":"async","body":1,"is_move":false}},
-            {"id":3,"ty":"Int","kind":{"kind":"await","expr":1}}
-        ], "body":3
+            {"id":2,"ty":"Int","kind":{"kind":"unsafe","body":1}}
+        ], "body":2
     });
     let spec: MirModuleSpec = serde_json::from_value(serde_json::json!({
         "module":"diagnostic_order", "functions":[function.clone(),function],
@@ -58,7 +57,7 @@ fn trait_impl_without_associated_type_is_not_backend_todo() -> Result<(), MirSna
 
 #[test]
 /// Checks that diagnostics for unimplemented features are collected.
-fn collect_todo_diagnostics_from_async_effect_unsafe_externs() -> Result<(), MirSnapshotError> {
+fn collect_todo_diagnostics_from_effect_unsafe_externs() -> Result<(), MirSnapshotError> {
     let spec = r#"
 {
   "schema_version": "frontend-mir/0.8",
@@ -77,13 +76,10 @@ fn collect_todo_diagnostics_from_async_effect_unsafe_externs() -> Result<(), Mir
     {
       "name": "@json_main",
       "return_type": "unit",
-      "is_async": true,
       "exprs": [
         {"id": 0, "ty": "unit", "kind": {"kind": "effect_block", "body": 1}},
-        {"id": 1, "ty": "unit", "kind": {"kind": "async", "body": 2, "is_move": true}},
-        {"id": 2, "ty": "unit", "kind": {"kind": "await", "expr": 3}},
-        {"id": 3, "ty": "unit", "kind": {"kind": "unsafe", "body": 4}},
-        {"id": 4, "ty": "unit", "kind": {"kind": "block"}}
+        {"id": 1, "ty": "unit", "kind": {"kind": "unsafe", "body": 2}},
+        {"id": 2, "ty": "unit", "kind": {"kind": "block"}}
       ],
       "body": 0
     }
@@ -95,9 +91,6 @@ fn collect_todo_diagnostics_from_async_effect_unsafe_externs() -> Result<(), Mir
     let module = MirModuleSpec::from_file(&tmp)?;
     let diagnostics = module.collect_todo_diagnostics();
     let expected = [
-        "internal.backend.todo.async_function: function=@json_main",
-        "internal.backend.todo.async: function=@json_main expr_id=1",
-        "internal.backend.todo.await: function=@json_main expr_id=2",
         "backend.mir.extern.signature_contract_missing: name=c_func abi=C symbol=c_func",
     ];
     for entry in expected {
@@ -126,11 +119,9 @@ fn collect_todo_diagnostics_from_async_effect_unsafe_externs() -> Result<(), Mir
         snapshot
             .lowering_diagnostics
             .iter()
-            .any(
-                |diagnostic| diagnostic.code == "backend.lowering.todo_async_function"
-                    && diagnostic.publish_blocking
-            ),
-        "async TODOがpublish-blocking structured diagnosticになること"
+            .any(|diagnostic| diagnostic.publish_blocking),
+        "契約のない外部宣言が公開を止める診断になること: {:?}",
+        snapshot.lowering_diagnostics
     );
     fs::remove_file(tmp)?;
     Ok(())
@@ -558,7 +549,6 @@ fn inline_requests_reach_llvm_function_attributes() -> Result<(), MirSnapshotErr
         {"name": "hinted", "span": {"start": 0, "end": 1}, "attributes": ["inline"], "params": [], "return_type": "Int", "exprs": [{"id": 0, "ty": "Int", "kind": {"kind": "literal", "value": {"kind": "int", "value": 1, "raw": "1", "base": "base10"}}}], "body": 0},
         {"name": "forced", "span": {"start": 2, "end": 3}, "attributes": ["inline:always"], "params": [], "return_type": "Int", "exprs": [{"id": 0, "ty": "Int", "kind": {"kind": "literal", "value": {"kind": "int", "value": 1, "raw": "1", "base": "base10"}}}], "body": 0},
         {"name": "forbidden", "span": {"start": 4, "end": 5}, "attributes": ["inline:never"], "params": [], "return_type": "Int", "exprs": [{"id": 0, "ty": "Int", "kind": {"kind": "literal", "value": {"kind": "int", "value": 1, "raw": "1", "base": "base10"}}}], "body": 0},
-        {"name": "async_hinted", "span": {"start": 6, "end": 7}, "attributes": ["inline"], "is_async": true, "params": [], "return_type": "Int", "exprs": [{"id": 0, "ty": "Int", "kind": {"kind": "literal", "value": {"kind": "int", "value": 1, "raw": "1", "base": "base10"}}}], "body": 0},
         {"name": "recursive_hinted", "span": {"start": 8, "end": 9}, "attributes": ["inline:always"], "params": [], "return_type": "Int", "exprs": [
           {"id": 0, "ty": "() -> Int", "kind": {"kind": "identifier", "ident": {"name": "recursive_hinted", "span": {"start": 8, "end": 9}}}},
           {"id": 1, "ty": "Int", "kind": {"kind": "call", "callee": 0, "args": []}}
@@ -587,10 +577,6 @@ fn inline_requests_reach_llvm_function_attributes() -> Result<(), MirSnapshotErr
     assert!(ir("hinted").contains("inlinehint {"));
     assert!(ir("forced").contains("alwaysinline {"));
     assert!(ir("forbidden").contains("noinline {"));
-    assert!(snapshot.lowering_diagnostics.iter().any(|diagnostic| {
-        diagnostic.code == "backend.inline.unsupported_async"
-            && diagnostic.message.contains("async_hinted")
-    }));
     assert!(snapshot.lowering_diagnostics.iter().any(|diagnostic| {
         diagnostic.code == "backend.inline.unsupported_recursive"
             && diagnostic.message.contains("recursive_hinted")

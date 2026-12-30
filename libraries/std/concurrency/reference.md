@@ -68,14 +68,14 @@
 | 初期一覧のまとまり | 初期一覧の名前・概念 | 契約を確認する場所 |
 | --- | --- | --- |
 | task scope | `TaskScope` | [§9](#9-stdconcurrencytask-task--taskscope-契約) |
-| taskの生成・取消し・待合せ | `spawn`, `cancel`, `join` | [§9](#9-stdconcurrencytask-task--taskscope-契約)、取消しは[§4.3](#43-stream-pullpipeと同期owner)も参照 |
+| taskの生成・取消し・待合せ | 構文の `scope`、`spawn`、`join`、標準関数の `cancel`、`result` | [§9](#9-stdconcurrencytask-task--taskscope-契約)、取消しは[§4.3](#43-stream-pullpipeと同期owner)も参照 |
 | 非同期stream | `AsyncStream` | [§6](#6-stdconcurrencystream-asyncstream-の位置付け) |
 | 実行計画と資源上限 | `with_execution_plan`, `with_resource_limits` | [§11](#11-stdconcurrencytask-executionplan--dsl-orchestration)、streamへの適用は[§7](#7-stdconcurrencystream-stdcollectionsiter-との接続) |
 | 非同期の失敗 | `AsyncError` | [§12](#12-stdconcurrencytask-asyncerror-契約) |
 | actorの通信 | Actor / Mailbox / Transport | [§14](#std-concurrency-actor) |
 | 協調実行の効果 | Fiber / Thread 効果 | [§13](#13-stdconcurrencytask-fiber--thread-効果) |
 
-一覧の`join`は予約済みの並行式と読み分ける。タスクを待ち合わせる標準APIの正準名は`join_task`であり、通常のmodule memberとして`join`を追加する案内ではない（§9）。
+`scope`、`spawn`、`join`、`race` は[言語の構文](../../../spec/control/suspended-computation.md#c61-非同期処理とタスク-async--await--spawn--join)である。標準ライブラリは、取消しを値として受け取る `result`、時間待ち、枝の数が実行時に決まる競争などを関数で提供する（§9）。
 
 この初期一覧は、現在呼び出せる名前や実装済みAPIの一覧ではない。`with_execution_plan`と現行公開入口の対応など、短い名前から正準pathを確定できない箇所は実行台帳F404・F419で照合する。暗黙のaliasや再公開を補わず、各節の名前・型と提供条件に従う。
 
@@ -87,8 +87,8 @@
 | --- | --- | --- |
 | `std.concurrency.atomic` | `Atomic<T>`、`MemoryOrder`、値の生成・読み書き・交換・比較交換・加減算 | [§4.1](#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面) |
 | `std.concurrency.channel` | bounded channelの生成・送受信・close、非blocking操作 | [§4.1](#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面)・[§4.2](#42-非blocking-channelとchannel-backed-stream) |
-| `std.concurrency.task` | `Task`, `TaskScope`, `spawn`, `join_task`, `cancel`, `timeout`, `retry` | [§9〜§10](#9-stdconcurrencytask-task--taskscope-契約)。`join`と`join_task`の区別は§9に従う |
-| `std.concurrency.stream` | `AsyncStream<T>`、backpressure、`Iter<Future<T>>`との接続面 | [§6〜§7](#6-stdconcurrencystream-asyncstream-の位置付け)。現行の有限sourceと将来の変換案を読み分ける |
+| `std.concurrency.task` | `Task`, `TaskScope`, `sleep`, `result`, `cancel`, `timeout`, `race`, `first_ok`, `retry` | [§9〜§10](#9-stdconcurrencytask-task--taskscope-契約)。構文の `join` と標準関数の `result` の区別は§9に従う |
+| `std.concurrency.stream` | `AsyncStream<T>`、backpressure、`Iter<T>`との接続面 | [§6〜§7](#6-stdconcurrencystream-asyncstream-の位置付け)。現行の有限sourceと将来の変換案を読み分ける |
 | `std.concurrency.actor` | actor / mailbox / supervisor / transport | [§14](#std-concurrency-actor) |
 | `std.concurrency.sync` | semaphore / mutexなどの同期操作とowner | [§4.3](#43-stream-pullpipeと同期owner) |
 | `std.concurrency.plan` | execution graph / DSL orchestrationの実行計画 | [§11](#11-stdconcurrencytask-executionplan--dsl-orchestration) |
@@ -140,9 +140,11 @@ fn work(count: Atomic<int>) -> int = {
 
 fn main() -> int = {
   let count = Atomic.new(0)
-  let task = spawn async { work(count) }
-  let _ = work(count)
-  let _ = join task
+  scope {
+    let task = spawn work(count)
+    let _ = work(count)
+    let _ = join task
+  }
   println("{Atomic.load(count, MemoryOrder.SeqCst)}")
   0
 }
@@ -238,7 +240,7 @@ fn stream.cancel<T>(stream: AsyncStream<T>, reason: CancelReason) -> () // effec
 | `Preserve` | FIFO順を維持する |
 | `Unordered` | 各取得済みbatch内のready順を許す |
 
-**callbackの種類。** `filter`と`map`のcallbackは、現行frontendが表現できる同期`fn`である。将来のasync callbackは別surfaceとして追加し、同名signatureを暗黙に変更しない。
+**callbackの種類。** `filter`と`map`のcallbackは、現行frontendが表現できる同期`fn`である。callbackの中で待つこともでき、その間は次の要素へ進まない。
 
 **有限収集。** `collect`は、未公開の`FromIter<T>`辞書を公開署名へ漏らさず、有限で明示上限を持つ`List<T>`収集へ固定する。
 
@@ -375,13 +377,20 @@ GuardやPermitを格納したレコード、タプル、列挙型なども一意
 | `task.cancel` | taskへ取消要求を冪等に記録する。`reason`を成功値や例外へ暗黙変換しない |
 | `task.cancellation` | 返すtokenはscopeの取消flagを共有する。scopeと独立したsnapshotにはしない |
 
-**最初に観測した完了。** `task.race` は完了済みの候補がなければ待機し、最初に観測したタスクを回収する。同じ確認で複数の完了を観測した場合は、入力順の先頭を選ぶ。タスクが `Err` を値として返した場合は `Ok(Err(...))` になり、実行そのものの失敗や取消しは外側の `Err(AsyncError)` になる。選ばれなかったタスクはそのまま実行を続け、呼び出し側で `join_task` できる。
+**枝の数が実行時に決まる競争。** 枝の数がソースで決まるときは構文の `race` を使う。リストで渡すときは次の関数を使う。どちらも引数のない関数を同時に始め、残りの取消しと後始末を待ってから戻る。枝の `panic` は、残りを取り消してから呼び出し側へ伝わる。
 
-`task.try_race` は同じ規則で一度だけ確認する。全候補が未完了ならすぐに `Ok(None)` を返し、成功したタスクを回収した場合は `Ok(Some(value))` を返す。
+| 操作 | 結果 |
+| --- | --- |
+| `task.race(works)` | 最初に終わった関数の値を `Some` で返す。同時なら入力順の先頭を選ぶ。空のリストでは `None` を返す |
+| `task.first_ok(works)` | 最初の `Ok` を返す。すべてが `Err` なら、入力順のリストを `Err` で返す。空のリストでは `Err([])` を返す |
+
+**起動済みタスクの選択。** `task.race_index`、`task.try_race`、`task.race_cancel_remaining`、`task.first_success` は、起動済みの `Task` のリストを受け取る。同じ確認で複数の完了を観測した場合は、入力順の先頭を選ぶ。タスクが `Err` を値として返した場合は `Ok(Err(...))` になり、実行そのものの失敗や取消しは外側の `Err(AsyncError)` になる。
+
+`task.try_race` は候補を一度だけ確認する。全候補が未完了ならすぐに `Ok(None)` を返し、成功したタスクを回収した場合は `Ok(Some(value))` を返す。
 
 `task.first_success` は成功したタスクが観測されるまで待つ。同じ確認で複数の成功を観測した場合は入力順の先頭を回収する。先に観測したタスク実行の失敗は回収しておき、他の候補を引き続き待つ。全候補が失敗した場合は `TaskFailure` を返し、`cause` に入力順で各タスクの失敗とその後始末の失敗を保持する。同じタスクを候補に複数回入れた場合は最初の位置を使う。タスクが `Err` を値として返した場合は `Ok(Err(...))` となる。
 
-`task.race_cancel_remaining` は `race` と同じ規則で完了を選び、残りの未完了タスクへ取消しを要求し、候補の後始末を待って回収する。選択前に待機が取り消された場合は、有効な候補すべてを後始末の対象とする。`cleanup_timeout` は取消しの要求から回収までの上限で、0の場合も取消しを要求し、そこで回収できる候補を回収する。期限までに回収できない候補が残れば `CleanupIncomplete` を返す。選んだタスクの失敗または待機の取消しがある場合は、元のエラーを主として保持し、`cause` に `CleanupIncomplete` を追加する。実行計画とスケジューラ設定から取消しの有無を変更することはできない。
+`task.race_cancel_remaining` は最初に観測した完了を選び、残りの未完了タスクへ取消しを要求し、候補の後始末を待って回収する。選択前に待機が取り消された場合は、有効な候補すべてを後始末の対象とする。`cleanup_timeout` は取消しの要求から回収までの上限で、0の場合も取消しを要求し、そこで回収できる候補を回収する。期限までに回収できない候補が残れば `CleanupIncomplete` を返す。選んだタスクの失敗または待機の取消しがある場合は、元のエラーを主として保持し、`cause` に `CleanupIncomplete` を追加する。実行計画とスケジューラ設定から取消しの有無を変更することはできない。
 
 | 状態・条件 | 失敗の分類 |
 | --- | --- |
@@ -394,7 +403,7 @@ GuardやPermitを格納したレコード、タプル、列挙型なども一意
 
 - `task.with_deadline`はdeadlineを検証してから、その呼出し専用の`Cancellation`をcallbackへ渡す。callbackの`Result`は成功・失敗を変形せず伝播し、null callback結果は`InvalidTaskState`としてfail closedにする。
 - `task.yield_now`は現在のexecutor threadへ一度だけ実行権移譲を要求するbest-effort hintである。公平性、別taskの即時実行、deadline進行は保証せず、確保を伴わない`Unit`を返す。
-- `Task<T>`と`TaskScope`の公開producerは既存の`task.spawn` / `task.with_task_scope`系列が正準である。このsliceのruntime ownerは、そのproducer実装が共有すべきABI discriminatorを先行固定するものであり、利用者向けの別producerを追加しない。
+- `Task<T>`と`TaskScope`を作る正準の入口は、構文の`scope`と`spawn`、および`task.with_task_scope_options`と`task.task_scope.spawn`である。このsliceのruntime ownerは、そのproducer実装が共有すべきABI discriminatorを先行固定するものであり、利用者向けの別producerを追加しない。
 
 ## 6. `std.concurrency.stream`: `AsyncStream` の位置付け
 
@@ -467,13 +476,13 @@ G4の有限source入口は配列literalを直接受ける。旧`List<T>`表現�
 **将来の相互変換案。** 将来的な統合点として、次の変換APIを想定する。
 
 ```reml
-fn from_async_stream<T>(stream: AsyncStream<T>) -> Iter<Future<T>>   // `effect {io.async}`
+fn from_async_stream<T>(stream: AsyncStream<T>) -> Iter<T>   // `effect {io.async}`
 fn to_async_stream<T>(iter: Iter<T>) -> AsyncStream<T>               // `effect {io.async}`
 ```
 
 | API | 想定する接続 |
 | --- | --- |
-| `from_async_stream` | 非同期ストリームを`Future`列として露出し、既存の`std.collections.iter`パイプラインへ接続する |
+| `from_async_stream` | 要素を取り出すたびに到着を待つ`Iter`として露出し、既存の`std.collections.iter`パイプラインへ接続する |
 | `to_async_stream` | `Iter`の供給を非同期実行基盤へ接続し、schedulerとbackpressure制御の対象へ載せる |
 
 この2つの変換APIは、`std.collections.iter`本体ではなく、`std.concurrency.stream`側でStageとcapabilityを伴う高度APIとして定義する。
@@ -496,7 +505,7 @@ fn to_async_stream<T>(iter: Iter<T>) -> AsyncStream<T>               // `effect 
 
 ## 9. `std.concurrency.task`: Task / TaskScope 契約
 
-次は型と10関数の宣言断片である。起動、結果の回収、scopeの設定と離脱時の責務は後続の説明に従う。
+タスクの起動と待合せには、まず[`scope`・`spawn`・`join`・`race`](../../../spec/control/suspended-computation.md#c61-非同期処理とタスク-async--await--spawn--join)を使う。次の宣言断片は、構文で表せない操作のための型と11関数を示す。起動、結果の回収、scopeの設定と離脱時の責務は後続の説明に従う。
 
 ```reml
 pub type Task<T>
@@ -509,50 +518,53 @@ pub type TaskScopeOptions = {
   origin: Option<string>,
 }
 
-fn spawn<T>(future: Future<T>) -> Task<T>                                          // scheduler と Future 本体の効果
-fn spawn_supervised<T>(future: Future<T>, strategy: &RestartStrategy, scheduler: &SchedulerHandle) -> Result<Task<T>, AsyncError> // scheduler、io.timer、audit と Future 本体の効果
-fn join_task<T>(task: Task<T>) -> Result<T, AsyncError> !{scheduler}
-fn future.map<T, U>(future: Future<T>, mapper: fn(T) -> U) -> Future<U> !{mem}
+fn sleep(duration: Duration) -> () !{scheduler, io.timer}
+fn result<T>(task: Task<T>) -> Result<T, AsyncError> !{scheduler}
+fn timeout<T>(duration: Duration, work: () -> T) -> Result<T, AsyncError>           // scheduler、io.timer と work の効果
+fn race<T>(works: List<() -> T>) -> Option<T>                                      // scheduler と works の効果
+fn first_ok<T, E>(works: List<() -> Result<T, E>>) -> Result<T, List<E>>            // scheduler と works の効果
+fn spawn_supervised<T>(work: () -> T, strategy: &RestartStrategy, scheduler: &SchedulerHandle) -> Result<Task<T>, AsyncError> // scheduler、io.timer、audit と work の効果
 fn restart_strategy.permanent(max_restarts: int, within: Duration) -> Result<RestartStrategy, AsyncError>
-fn with_task_scope<T>(body: fn(&TaskScope) -> Result<T, AsyncError>) -> Result<T, AsyncError> // `effect {io.async, io.timer, audit}`
 fn with_task_scope_options<T>(options: TaskScopeOptions, body: fn(&TaskScope) -> Result<T, AsyncError>) -> Result<T, AsyncError> // `effect {io.async, io.timer, audit}`
-fn task_scope.spawn<T>(scope: &TaskScope, future: Future<T>) -> Task<T>             // scheduler と Future 本体の効果
+fn task_scope.spawn<T>(scope: &TaskScope, work: () -> T) -> Task<T>                 // scheduler と work の効果
 fn task_scope.join_all(scope: &TaskScope) -> Result<(), AsyncError>                 // `effect {io.async, io.timer}`
-fn task_scope.cancel_all(scope: &TaskScope, reason: Option<string>) -> Result<(), AsyncError> // `effect {io.async, audit}`
+fn task_scope.cancel(scope: &TaskScope) -> ()                                       // `effect {io.async, audit}`
 ```
 
-**起動の入口。** `spawn`と明示scheduler版の設計は、次のように区別する。
+`TaskScope` の値には `jobs.spawn(work)`、`jobs.join_all()`、`jobs.cancel()` のようにメソッドの形で書ける。
 
-| 入口 | 契約・状態 |
+**起動の入口。** 用途に応じて次の入口を使い分ける。
+
+| 入口 | 使う場面 |
 | --- | --- |
-| `spawn` | default schedulerを使う正準入口。scheduler handleを引数に取らない |
-| `spawn_on` | 明示scheduler版として別名で設計する。admission failureの即時`Result`を含むsignatureが確定するまでは`Planned`とする |
+| `spawn 式` | 囲む `scope` か `race` に子を登録する。標準の書き方である |
+| `jobs.spawn(work)` | `TaskScope` を渡された関数の中で、子を登録する。引数のない関数を受け取る |
+| `spawn_supervised` | 再起動の方針とschedulerを指定する |
 
-`spawn`、`spawn_supervised`、`task_scope.spawn` では、`scheduler` と渡されたFutureの潜在効果を起動側で検査する。 [非同期構文とFutureの効果](../../../spec/control/suspended-computation.md#c61-非同期処理とタスク-async--await--spawn--join)
+どの入口でも、`scheduler` と、起動する計算の潜在効果を起動側で検査する。待つ関数の戻り値は `T` そのもので、包む型はない。
 
-**ネイティブ実行のワーカー。** LLVM AOT では、`spawn`、`Task.spawn`、`task_scope.spawn` で起動した計算をワーカースレッドで実行し、起動した側は完了を待たずに先へ進む。回収していないタスクがある状態で `main` が正常に終わる場合は、その完了を待ってから終了する。`main` が `Err` を返した場合も待ち、パニックした場合は待たない。環境変数 `REML_ASYNC_SCHEDULER` を `0` にすると、起動した時点でその場で完了まで実行する。このとき終わらない計算は起動から戻らず、取り消せない。決定的な実行プロファイル (`--profile deterministic`) はこの設定を使う。ワーカー数は `REML_ASYNC_WORKERS` で指定できる。
+**ネイティブ実行のワーカー。** LLVM AOT では、`spawn`、`race`、`task_scope.spawn` で起動した計算をワーカースレッドで実行し、起動した側は完了を待たずに先へ進む。`scope` は子がすべて終わるまで戻らない。`spawn_supervised` で起動して回収していないタスクがある状態で `main` が値を返す場合は、`Err` のときも含め、その完了を待ってから終了する。`main` がパニックした場合は待たない。環境変数 `REML_ASYNC_SCHEDULER` を `0` にすると、起動した時点でその場で完了まで実行する。このとき終わらない計算は起動から戻らず、取り消せない。決定的な実行プロファイル (`--profile deterministic`) はこの設定を使う。ワーカー数は `REML_ASYNC_WORKERS` で指定できる。これは同時に計算を進める数で、待っているタスクは数えない。時間待ち、通信、チャネル、同期資源で待つ間は、代わりのワーカーがほかのタスクを進める。
 
 **MIR での未回収タスク。** MIR の実行器は、`main` が値を返した後、回収していないタスクを完了まで進めてから終了する。`main` がパニックした場合は進めない。待機を解除できるタスクも期限もなくなれば、残りを未完了として終わる。未回収のタスクがあれば、総数と完了・未完了の件数を持つ `effects.async.task_unjoined` を実行記録に残す。LLVM AOT は同じ診断を標準エラーに出す。`reml test --engine mir` は未回収のタスクを進めず、`test.execution.resource_leak` で失敗にする。
 
-ワーカー上の計算は、そのタスクが設置したハンドラへ `perform` できる。呼び出し側のハンドラは別のスレッドから使えないため、利用者定義のハンドラがある状態 (`handle` の中、またはそこから呼ばれた関数の中) で起動した計算は、ワーカーへ渡さずその場で完了まで実行する。このとき終わらない計算は起動から戻らず、取り消せない。ハンドラのないワーカー上で利用者定義の効果を `perform` すると、`effects.handler.invalid_resume` で失敗する。`spawn_supervised` は起動した時点でその場で実行する。
+ワーカー上の計算は、そのタスクが設置したハンドラへ `perform` できる。言語の `spawn` と `race` は、呼び出し側のハンドラを引き継がず、処理されない操作が残る起動を検査で拒否する。 [ハンドラとの関係](../../../spec/control/suspended-computation.md#ハンドラとの関係)
+
+`task_scope.spawn` では、呼び出し側のハンドラは別のスレッドから使えないため、利用者定義のハンドラがある状態 (`handle` の中、またはそこから呼ばれた関数の中) で起動した計算は、ワーカーへ渡さずその場で完了まで実行する。このとき終わらない計算は起動から戻らず、取り消せない。ハンドラのないワーカー上で利用者定義の効果を `perform` すると、`effects.handler.invalid_resume` で失敗する。`spawn_supervised` は起動した時点でその場で実行する。
+
+**待機の取消し。** 待っているタスクを取り消すと、残りの時間や相手の応答を待たずに待機が終わる。`Cancellation` を引数で渡す必要はない。終わり方は操作によって異なる。
+
+| 待機 | 取り消されたとき |
+| --- | --- |
+| `sleep`、`timeout`、`race`、`first_ok` | 後続の処理へ進まず、`defer` を実行してタスクを終える |
+| `join`、`result`、`task_scope.join_all` | 待っていた子へも取消しを要求し、子の後始末を待ってから、後続の処理へ進まずにタスクを終える |
+| `scope` と `with_task_scope_options` の終わりの待機 | 残りの子へ取消しを要求して回収し、後続の処理へ進まずにタスクを終える |
+| チャネルの受信、同期資源の取得、`std.net` の通信、`time.sleep` と `time.sleep_until` | `Err` を返す。続けるかどうかは呼び出し側が決める |
+
+`defer` の中の待機は取り消さず、最後まで行う。取消しの要求は、応答のない待機でも数ミリ秒ごとに確認する。OS の接続と名前解決は途中で止められないため、呼び出し元だけが先に戻り、OS の処理はその後に終わる。 [待機を取り消す例](../../../tools/reml/tests/fixtures/task_spawn/cancel_waits.reml)
 
 **ループでのキャンセル確認。** LLVM AOT は、実行中のタスクへのキャンセル要求をループの条件を評価する前に確認する。条件と本体が整数・`float`・`Bool`・`Char` の演算と固定長配列・slice の要素の読み書きだけで、呼び出し・確保・内側のループを含まない `while` と `loop` は、最大 1024 回の反復ごとに確認する。それ以外のループは反復ごとに確認する。
 
-`future.map`、`sleep_async`、`timeout`、`select`、`select_cancel_remaining` の構築には、実行状態の保存に伴う `mem` を計上する。引数の評価に伴う効果も構築時に検査する。返されたFutureを待機または起動するときに、次の効果を `scheduler` とともに検査する。
-
-| API | Futureの潜在効果 |
-| --- | --- |
-| `future.map` | 入力のFutureを実行する効果と、得られた値を変換関数に渡して呼ぶ効果 |
-| `sleep_async` | 待機に伴う `io.timer` |
-| `timeout` | 入力のFutureを実行する効果と、期限判定に伴う `io.timer` |
-| `select` | 候補のFutureを実行する効果 |
-| `select_cancel_remaining` | 候補のFutureを実行する効果と、回収の期限判定に伴う `io.timer` |
-
-変換関数がFutureを返した場合、そのFutureの効果は結果の型に付随する。たとえば変換関数がFutureを作って返すと、`await` はそのFutureを値として返し、後続の `await` がその本体を実行する。
-
-**移行元の記録（2026-08-24）。** 当時のfrontendにある`spawn(T, SchedulerHandle) -> Result<Task<T>, string>`は移行元であり、`Future<T>`を要求する本節の正準契約ではない。互換fixtureを付けて段階的に移行する。
-
-**supervisor付き起動。** `spawn_supervised`は、一度だけ消費する（one-shot）`Future<T>`、検証済み`RestartStrategy`、登録済み`SchedulerHandle`を受け取る。strategyとschedulerは借用する。unknown / stale handle、または受入れ失敗（admission failure）は`AsyncError`で返す。restart policyはtaskのsupervisor metadataとして保持し、scheduler-level failureに適用する。
+**supervisor付き起動。** `spawn_supervised`は、起動する引数のない関数、検証済み`RestartStrategy`、登録済み`SchedulerHandle`を受け取る。strategyとschedulerは借用する。unknown / stale handle、または受入れ失敗（admission failure）は`AsyncError`で返す。restart policyはtaskのsupervisor metadataとして保持し、scheduler-level failureに適用する。
 
 **schedulerと再起動方針。** 不透明値の生成・利用条件は次のとおりである。
 
@@ -561,13 +573,25 @@ fn task_scope.cancel_all(scope: &TaskScope, reason: Option<string>) -> Result<()
 | `SchedulerHandle` | runtime登録制の不透明共有handle。整数identityを公開しない。unknown / stale handleは黙示default schedulerへfallbackせず失敗させる |
 | `RestartStrategy` | `restart_strategy.permanent`だけが生成する不透明値。`max_restarts >= 0`かつ`within > 0`を要求し、違反時は`AsyncErrorKind.InvalidConfiguration`相当へ写像する |
 
-**結果の回収。** `join task` と標準APIの `join_task(task)` は、タスクの完了を待って `Result<T, AsyncError>` を返す。正常完了は `Ok(value)`、取消しは `Err` の `Cancelled`、子の `panic` は `Err` の `TaskFailure` になる。子の戻り値が `Result` の場合は、外側の `Result` が回収操作の結果を表し、内側に子の戻り値が入る。失敗は `try (join task)` と `try Task.join_task(task)` で伝播できる。
+**結果の回収。** 子の値は `join task` で受け取る。`join` は `T` をそのまま返し、子の `panic` は呼び出し側へ伝わる。取り消したタスクを `join` すると `panic` する。
 
-**ハンドルの消費。** `Task<T>` は回収権を持つ不透明な一意所有値である。別の束縛への移動、格納、`join`、`join_task` は同じ回収権を移す。処理系は移動後の元の束縛の利用を型検査で拒否する。実行中に回収済みのハンドルを検出した場合は `AsyncErrorKind.InvalidTaskState` を返す。取消しの要求 `cancel` では回収権を保持する。
+取消しを値として受け取るときは `result(task)` を使う。正常完了は `Ok(value)`、取消しは `Err` の `Cancelled` になる。子の戻り値が `Result` の場合は、外側の `Result` が回収の結果を表し、内側に子の戻り値が入る。
+
+子の `panic` の扱いは、起動した場所で異なる。
+
+| 起動した場所 | `result(task)` で受けたとき |
+| --- | --- |
+| 構文の `scope` | `panic` は残りの子を取り消し、`scope` の外へ伝わる。`Err` としては受け取れない |
+| `timeout`、`race`、`first_ok` に渡した関数 | `panic` は呼び出し側へ伝わる |
+| `with_task_scope_options` の中の `jobs.spawn` | `Err` の `TaskFailure` になる |
+
+失敗しても続けたい処理は、子が `Result` を返すように書く。`panic` を値として記録する必要がある場合だけ `with_task_scope_options` を使う。
+
+**ハンドルの消費。** `Task<T>` は回収権を持つ不透明な一意所有値である。別の束縛への移動、格納、`join`、`result` は同じ回収権を移す。処理系は移動後の元の束縛の利用を型検査で拒否する。実行中に回収済みのハンドルを検出した場合は `AsyncErrorKind.InvalidTaskState` を返す。取消しの要求 `cancel` では回収権を保持する。
 
 **完了位置の観測。** `race_index` は有効な候補の最初に観測した完了のゼロ始まりの位置を返す。同時に完了を観測した候補では入力順を使い、失敗したタスクの完了も観測する。候補の結果を取得せず、回収権を移さず、残りのタスクも取り消さない。待機の取消しと空の候補はエラーになる。候補から所有値を取り出した後、そのタスクを `join` できる。 `T: Immutable` と `T: Shareable` を要求する結果付きの入口は従来の完了順・失敗・残候補の契約に従う。 [完了位置と所有値の回収例](../../../tests/examples/runtime_smoke/std-concurrency-task-race-index-smoke.reml)
 
-**スコープの設定。** `with_task_scope` は、子タスクの回収をスコープに委ねる入口である。スコープ内で個別に回収された子は、退出時の回収から除く。
+**スコープの設定。** 期限や計測名を付けるときは、構文の `scope` の代わりに `with_task_scope_options` を使う。スコープ内で個別に回収された子は、退出時の回収から除く。
 
 `with_task_scope_options`は、`TaskScopeOptions`を呼出し中だけ借用する。レコードの正準物理順は、`layoutIndex`順の`join_timeout`、`cancel_on_timeout`、`origin`である。
 
@@ -588,7 +612,7 @@ fn task_scope.cancel_all(scope: &TaskScope, reason: Option<string>) -> Result<()
 | 退出時に見つかった子の失敗 | 残る未完了の子に取消しを要求し、後始末の完了を待つ |
 | 不正なコールバックの結果 | 未完了の子に取消しを要求し、後始末の完了を待つ |
 
-**子の回収の照合（2026-12-01）。** MIR と LLVM AOT で、正準の `Duration` から作った Future を使用し、暗黙の回収・明示の `join_all`・個別の `join_task` で子の処理が完了してから成功を返すことを確認した。正の期限を持つ `TaskScopeOptions` でも、子の処理と親の成功を観測した。 C80 の公開対照
+**子の回収の照合（2026-12-01）。** MIR と LLVM AOT で、当時の公開APIを使用し、暗黙の回収・明示の `join_all`・個別の回収で子の処理が完了してから成功を返すことを確認した。正の期限を持つ `TaskScopeOptions` でも、子の処理と親の成功を観測した。 C80 の公開対照
 
 MIR の実行器は、同期資源・タイマー・タスクの完了を待つ処理を中断し、実行可能なタスクを進める。決定的実行では、待機を続けるために必要な仮想時刻まで単調時計を進める。`join_timeout` 内に完了した子を回収し、期限を過ぎた子は `cancel_on_timeout` が真なら取り消す。取り消さず未回収の子が残れば `CleanupIncomplete` を返し、未回収件数を outcome に記録する。 N105 の対照
 
@@ -604,24 +628,19 @@ scope終了時点で未`join` taskが残る場合、`effects.async.task_unjoined
 
 | 正準呼出しパス | 対応する互換名 |
 | --- | --- |
-| `future.*` | `Future.*` |
 | `restart_strategy.*` | `RestartStrategy.*` |
 | `task_scope.*` | `TaskScope.*` |
 
 **すべての離脱経路に共通する責務。** 通常のreturn（normal return）、bodyのエラー（body error）、panic、join timeout、cancelのいずれでも、scopeが所有するchildをterminal stateへ進める。待ち手だけが戻りchild workが継続する状態を、structured concurrencyの成功とはしない。
 
-`join`と`join_task`の失敗分類、cleanup failureの公開名、scopeの生成・所有と全離脱経路、Stage / capabilityや互換名との接続は実行台帳F410・F422で照合する。公開契約の宣言、保存fixtureの結果、engine / targetごとの実行証拠を分けて確認する。
+`join`と`result`の失敗分類、cleanup failureの公開名、scopeの生成・所有と全離脱経路、Stage / capabilityや互換名との接続は実行台帳F410・F422で照合する。公開契約の宣言、保存fixtureの結果、engine / targetごとの実行証拠を分けて確認する。
 
 ## 10. `std.concurrency.task`: 高度な非同期パターン
 
 次の宣言断片は、非同期パターンと、`retry` の設定に用いる型の公開契約を示す。
 
 ```reml
-fn join_pair<T, U>(future1: Future<T>, future2: Future<U>) -> Future<(T, U)>           // `effect {io.async}`
-fn select<T>(futures: List<Future<T>>) -> Future<Result<(int, T), AsyncError>> !{mem}
-fn select_cancel_remaining<T>(futures: List<Future<T>>, cleanup_timeout: Duration) -> Future<Result<(int, T), AsyncError>> !{mem}
-fn timeout<T>(future: Future<T>, duration: Duration) -> Future<Result<T, AsyncError>> !{mem}
-fn retry<T>(future: () -> Future<T>, policy: RetryPolicy) -> Future<T>                  // `effect {io.async}`
+fn retry<T, E>(work: () -> Result<T, E>, policy: RetryPolicy) -> Result<T, E>   // work の効果と io.timer
 
 type RetryPolicy = {
   max_attempts: u32,
@@ -636,14 +655,10 @@ enum BackoffStrategy = Linear(Duration) | Exponential { base: Duration, max: Dur
 
 | 操作 | 契約 |
 | --- | --- |
-| `select` | 最初に観測した完了を選び、成功時は0始まりの添字と値を返す。複数の完了を同時に観測した場合は入力順で選ぶ。残る候補は実行を続ける |
-| `select_cancel_remaining` | 選択後、残る候補へ取消しを要求し、指定期限まで後始末と回収を待つ。選択前に待機が取り消された場合は候補すべてが対象になる |
-| `timeout` | [§12のAsyncError契約](#12-stdconcurrencytask-asyncerror-契約)の`AsyncErrorKind.Timeout`と統合し、diagnosticsでは`async.timeout`を正準コードとする |
-| `retry` | `max_attempts >= 1`を要求し、違反時は`AsyncErrorKind.InvalidConfiguration`を返す |
+| `timeout`（§9） | 期限までに終われば値を `Ok` で返す。過ぎれば処理を取り消し、後始末を待ってから `Err` を返す。[§12のAsyncError契約](#12-stdconcurrencytask-asyncerror-契約)の`AsyncErrorKind.Timeout`と統合し、diagnosticsでは`async.timeout`を正準コードとする |
+| `retry` | `max_attempts >= 1`を要求する。未実装であり、設定が不正なときの報告方法は公開時に定める |
 
-選択は、返されたFutureを待機または起動した時点で始まる。空の候補は `InvalidTaskState`、選ばれた候補の `panic` は `TaskFailure`、資源制限で候補を開始できなかった場合は `ResourceLimitExceeded` を返す。候補が値として `Err` を返した場合もその完了を選び、外側の `Ok` に添字と元の値を入れる。通常の `select` では実行を続ける候補の結果を回収側が解放する。スコープ内の候補は、そのスコープの退出規則に従う。
-
-`select_cancel_remaining` は、期限が0の場合も取消しを要求する。期限内に候補の後始末と回収が終わらなければ `CleanupIncomplete` を返す。選んだ候補の失敗または選択を待つタスクの取消しがある場合は、元の分類とメッセージを保ち、`cause` に `CleanupIncomplete` を追加する。取消しの有無は呼び出したAPIで決まり、実行計画とワーカー設定から変更できない。
+二つの結果を合わせる処理は `scope` と `join` で、最初の完了を選ぶ処理は `race` で書く。専用の関数は設けない。
 
 ## 11. `std.concurrency.task`: ExecutionPlan / DSL orchestration
 
@@ -712,7 +727,7 @@ fn resource_limit_set.new(memory: Option<MemoryLimit>, cpu: Option<CpuQuota>) ->
 | --- | --- |
 | `StreamBatch<T>` | `request`だけが生成するimmutable opaque snapshot。5 getterで観測し、raw record literalでは構築できない。itemsを所有し、元streamの破棄後もsnapshot値を保持する |
 | `TaskScopeOptions` | 利用者構築可能なnominal readonly input record |
-| `TaskScope` | `with_task_scope(_options)`だけが生成する。callbackと`task_scope.*`はscopeをborrow-useする |
+| `TaskScope` | 構文の`scope 名前`と`with_task_scope_options`だけが生成する。callbackと`task_scope.*`はscopeをborrow-useする |
 
 **実行設定と監査snapshot。** `ExecutionPlan`は、DSL / execution graph実行におけるasync側の正準設定面である。`PlanRunOptions`からこの構造を参照する。
 
@@ -846,14 +861,14 @@ type ActorContext
 type ReplyTo<Reply>
 type TransportHandle
 
-fn spawn_actor<Message, State>(system: ActorSystem, init: fn() -> State, on_message: fn(Message, State, ActorContext) -> Future<()>) -> Result<ActorRef<Message>, AsyncError> // `effect {io.async}`
+fn spawn_actor<Message, State>(system: ActorSystem, init: fn() -> State, on_message: fn(Message, State, ActorContext) -> ()) -> Result<ActorRef<Message>, AsyncError> // `effect {io.async}`
 fn tell<Message>(target: ActorRef<Message>, message: Message) -> Result<(), AsyncError>            // `effect {io.async}`
-fn ask<Message, Reply>(target: ActorRef<Message>, make_message: fn(ReplyTo<Reply>) -> Message, timeout: Duration) -> Future<Result<Reply, AsyncError>> // `effect {io.async, io.timer}`
-fn ask_with<Message, Reply, Output>(target: ActorRef<Message>, make_message: fn(ReplyTo<Reply>) -> Message, decode_reply: fn(Reply) -> Result<Output, AsyncError>, timeout: Duration) -> Future<Result<Output, AsyncError>> // `effect {io.async, io.timer}`
+fn ask<Message, Reply>(target: ActorRef<Message>, make_message: fn(ReplyTo<Reply>) -> Message, timeout: Duration) -> Result<Reply, AsyncError> // `effect {io.async, io.timer}`
+fn ask_with<Message, Reply, Output>(target: ActorRef<Message>, make_message: fn(ReplyTo<Reply>) -> Message, decode_reply: fn(Reply) -> Result<Output, AsyncError>, timeout: Duration) -> Result<Output, AsyncError> // `effect {io.async, io.timer}`
 fn reply<Reply>(target: ReplyTo<Reply>, value: Reply) -> bool // `effect {io.async}`
 fn stop(context: ActorContext) -> Result<(), AsyncError> // `effect {io.async}`
 fn link(l: ActorRef<Any>, r: ActorRef<Any>) -> Result<(), AsyncError>                              // `effect {io.async}`
-fn monitor(actor: ActorRef<Any>) -> Future<ExitStatus>                                             // `effect {io.async}`
+fn monitor(actor: ActorRef<Any>) -> ExitStatus                                                     // `effect {io.async}`
 fn register_transport(system: &ActorSystem, transport: TransportHandle) -> Result<(), AsyncError>  // `effect {io.async, audit}`
 ```
 
@@ -867,7 +882,7 @@ fn register_transport(system: &ActorSystem, transport: TransportHandle) -> Resul
 | `reply` | 返信を受理したら `true`。一度返信した、期限が過ぎた、またはactorが停止した場合は `false` |
 | `stop` | ハンドラ内で自分のactorを停止し、未確定の要求を終了させる |
 
-`ask` と `ask_with` は、Futureの実行を開始した時点で期限を計り始める。返信順が要求順と異なる場合も、それぞれの値は元の要求を待つFutureに届く。返信を受理する前に期限が過ぎると `Timeout`、actorが停止すると `ActorStopped` を [§12の `AsyncError`](#12-stdconcurrencytask-asyncerror-契約) で返す。返信を受理した後の重複返信や、期限切れ・停止後の遅延返信は、確定した結果を変えない。期限切れ後もハンドラは処理を続けられる。処理の完了だけを待つ場合は `Unit` の返信を使う。
+`ask` と `ask_with` は、呼び出した時点で期限を計り始め、返信まで待つ。返信順が要求順と異なる場合も、それぞれの値は元の要求を待つ呼び出しに届く。返信を受理する前に期限が過ぎると `Timeout`、actorが停止すると `ActorStopped` を [§12の `AsyncError`](#12-stdconcurrencytask-asyncerror-契約) で返す。返信を受理した後の重複返信や、期限切れ・停止後の遅延返信は、確定した結果を変えない。期限切れ後もハンドラは処理を続けられる。処理の完了だけを待つ場合は `Unit` の返信を使う。
 
 **公開値の所有と寿命。**
 
@@ -891,15 +906,15 @@ fn register_transport(system: &ActorSystem, transport: TransportHandle) -> Resul
 | 時点・段階 | 対象 | 記録された範囲 |
 | --- | --- | --- |
 | 2026-03-27・frontend binding | `std.concurrency.actor.create_channel`、`send`、`receive`、`channel_metrics`、`snapshot_channel_metrics` | 安定公開面として受理する |
-| 2026-08-24・G5 | `ActorRef` / `ActorSystem`、`spawn_actor` / `tell` / `ask` / `ask_with`のMIR representative | handler Futureをmessageごとに一度だけdriveし、`ask_with` decoderも一度だけ評価する |
+| 2026-08-24・G5 | `ActorRef` / `ActorSystem`、`spawn_actor` / `tell` / `ask` / `ask_with`のMIR representative | handlerをmessageごとに一度だけ呼び、`ask_with` decoderも一度だけ評価する |
 | 2026-09-10・P50 | `in_memory_system`、`ask`、`ask_with`のcanonical native ABI | messageをReml ownerのretain/releaseを保つgeneric carrierで運び、`ask_with`は`ask`の成功payloadにdecoderを一度だけ適用する |
 | 2026-09-10・P50後続slice | `spawn_actor` / `tell`のcanonical native ABI | initializerをspawn時に一度だけ、handlerをmessageごとに一度だけ呼ぶ。callback、state、messageのReml ownerをactor mailboxの寿命と同期する |
 
-**ローカルの要求と応答。** actorが受理した各メッセージについて、ハンドラを1回呼び出す。ハンドラが返すFutureは並行に進められる。各要求の結果は、ハンドラが返信先に渡した値で確定する。分散通信での再送や重複実行はtransportの契約で定める。 [型付き返信先を使う書籍例](../../../docs/books/programming/examples/V10/runnable/actor_callbacks_ask.reml)
+**ローカルの要求と応答。** actorが受理した各メッセージについて、ハンドラを1回呼び出す。ハンドラは処理を終えてから `()` を返す。待っている間も、別のactorの処理は進む。各要求の結果は、ハンドラが返信先に渡した値で確定する。分散通信での再送や重複実行はtransportの契約で定める。 [型付き返信先を使う書籍例](../../../docs/books/programming/examples/V10/runnable/actor_callbacks_ask.reml)
 
 **公開条件と監査。** native C FFIのcallback bridgeはG6/G7で別途監査する。MIR対応をnative対応とみなさない。次段のAPIがruntime内部に先行して存在しても、監視関係や終了通知に接続する前に、成功を返してはならない。`link` / `monitor`は、公開条件が揃うまでfail closedとする。
 
-**実装との照合。** 上の履歴と現在の経路について、handler Futureの完了、request/replyのcorrelation、公開値の寿命・失敗分類・capabilityの対応を実行台帳F413・F424で照合する。
+**実装との照合。** 上の履歴と現在の経路について、handlerの完了、request/replyのcorrelation、公開値の寿命・失敗分類・capabilityの対応を実行台帳F413・F424で照合する。
 
 ### 14.2 channel representative contract
 
@@ -911,8 +926,8 @@ type DslSender<T>
 type DslReceiver<T>
 
 fn create_channel<S, R>(capacity: int, codec: Codec<S, R>) -> Result<(DslSender<S>, DslReceiver<R>), AsyncError>
-fn send<T>(sender: DslSender<T>, message: T) -> Future<Result<(), AsyncError>>
-fn receive<T>(receiver: DslReceiver<T>) -> Future<Result<T, AsyncError>>
+fn send<T>(sender: DslSender<T>, message: T) -> Result<(), AsyncError>
+fn receive<T>(receiver: DslReceiver<T>) -> Result<T, AsyncError>
 fn close_channel<T>(sender: DslSender<T>) -> Result<(), AsyncError>
 ```
 
@@ -927,10 +942,10 @@ fn close_channel<T>(sender: DslSender<T>) -> Result<(), AsyncError>
 
 **capacityとpollの結果。** capacityは、正の有限値として実効化する。満杯・空・close後の結果は、次のように区別する。エラー分類は[§12の`AsyncError`](#12-stdconcurrencytask-asyncerror-契約)に従う。
 
-| 条件 | 再poll可能なFuture | 決定的な一回poll経路 |
+| 条件 | 公開の `send` / `receive` | 決定的な一回poll経路 |
 | --- | --- | --- |
-| 満杯のsend | pending | `Backpressure` |
-| 空でopenなreceive | pending | `ChannelEmpty` |
+| 満杯のsend | 空くまで待つ | `Backpressure` |
+| 空でopenなreceive | 届くまで待つ | `ChannelEmpty` |
 | closedで空のreceive | `ChannelClosed` | `ChannelClosed` |
 
 満杯・空・close後の結果を、黙示的なdrop、成功、値`0`へ置き換えてはならない。codecを実装しないengineは、identity codecへ黙って切り替えず（silent fallbackせず）、`CodecFailure`またはoperation unsupportedを返す。
@@ -1010,12 +1025,12 @@ fn snapshot_channel_metrics(metrics: ChannelMetricsHandle) -> Result<ChannelMetr
 
 **設定の優先順位。** `RunConfig.extensions["time"]`が指定されている場合、async実行基盤は、指定されたtime設定を最優先で解釈する。環境変数ベースの時計初期化より先に適用する。
 
-**期限への正規化。** `sleep_async`と`timeout`は、次の順に期限を計算し、共通のdeadline経路へ揃える。
+**期限への正規化。** `sleep`と`timeout`は、次の順に期限を計算し、共通のdeadline経路へ揃える。
 
 1. `instant_now() + duration`を計算する。
 2. `sleep_until(deadline)`と同じdeadline経路へ正規化する。
 
-time設定の適用と、`sleep_async` / `timeout`から共通のprovider・deadlineへ到達する経路の対応は、実行台帳F415・F425で継続照合する。時計コンテキストの共有とtimeoutの記録は、続く[§15.1](#151-asynctimecontext)と読み合わせる。
+time設定の適用と、`sleep` / `timeout`から共通のprovider・deadlineへ到達する経路の対応は、実行台帳F415・F425で継続照合する。時計コンテキストの共有とtimeoutの記録は、続く[§15.1](#151-asynctimecontext)と読み合わせる。
 
 ### 15.1 `AsyncTimeContext`
 
@@ -1118,8 +1133,8 @@ type AsyncDiagnosticExtension = {
 
 | API | 正準契約 |
 | --- | --- |
-| `spawn_supervised` | `fn<T>(Future<T>, &RestartStrategy, &SchedulerHandle) -> Result<Task<T>, AsyncError>`。`scheduler`、`io.timer`、`audit` とFuture本体の効果を検査する。strategy / schedulerは借用し、futureは所有権移動とする |
-| `task_scope.spawn` | `fn<T>(&TaskScope, Future<T>) -> Task<T>`。`scheduler` とFuture本体の効果を検査する。scopeは借用し、生成したtaskの所有権はscopeへ登録する |
+| `spawn_supervised` | `fn<T>(() -> T, &RestartStrategy, &SchedulerHandle) -> Result<Task<T>, AsyncError>`。`scheduler`、`io.timer`、`audit` と渡した関数の効果を検査する。strategy / schedulerは借用し、関数は所有権移動とする |
+| `task_scope.spawn` | `fn<T>(&TaskScope, () -> T) -> Task<T>`。`scheduler` と渡した関数の効果を検査する。scopeは借用し、生成したtaskの所有権はscopeへ登録する |
 
 **scopeの終了とprovider接続。** scope離脱時に、scopeが所有するchildを終了状態（terminal state）へ進める保証を回避してはならない。LLVM AOTとdirect runtimeは、両APIをcanonical direct providerへ接続する。`task_scope.spawn`はchildをscope所有リストへ登録し、scope離脱時のjoin / cancel保証と同じ状態を共有する。
 

@@ -310,26 +310,6 @@ fn must_use_resolves_immutable_aliases_and_rejects_shadowed_origins() {
 }
 
 #[test]
-fn must_await_takes_priority_over_must_use_for_same_discard() {
-    let report = typecheck_source(
-        "@must_await\n\
-         @must_use\n\
-         fn launch(task: Task<int>) -> Task<int> { task }\n\
-         fn main(task: Task<int>) -> int {\n\
-           launch(task)\n\
-           0\n\
-         }",
-    );
-    assert_eq!(
-        violation_codes(&report),
-        BTreeSet::from(["effects.contract.must_await"]),
-        "violations={:?}",
-        report.violations
-    );
-    assert!(report.can_publish_mir());
-}
-
-#[test]
 fn production_profile_warns_on_expect_without_blocking_default_publication() {
     let module = ParserDriver::parse(
         "fn require_value(value: Option<int>) -> int { value.expect(\"required\") }",

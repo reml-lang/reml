@@ -1,67 +1,125 @@
 # 非同期処理とジェネレータ
 
-非同期値とタスク、およびジェネレータの中断・再開を定めます。実行環境での提供条件は[実行環境の参照資料](../../docs/reference/README.ja.md#実行環境)にあります。
+並行に進むタスクと、ジェネレータの中断・再開を定めます。実行環境での提供条件は[実行環境の参照資料](../../docs/reference/README.ja.md#実行環境)にあります。
 
 <a name="c61-非同期処理とタスク-async--await--spawn--join"></a>
 <a name="非同期処理とタスク-async--await--spawn--join"></a>
 
-## `Future` と `Task` の操作
+## 並行処理：`scope`・`spawn`・`join`・`race`
 
-`spawn { … }`・`await { … }`・`join { … }`・`yield { … }` では通常のブロックを呼び出し側で評価し、最終値に一度だけ操作を行います。途中の処理も遅延させるには `spawn async { … }` と書きます。`async` 本体には外側の [`try` ブロック](failure-and-cleanup.md#try-block)の自動伝播を持ち込みません。`join` が子の結果を包んで返す場合も、一つの伝播点で開くのは一層です。
+Reml には、待つ関数を区別する構文がありません。時間待ちや通信を行う関数も、普通の関数として呼び、結果を直接受け取ります。同時に進めたい計算は `spawn` でタスクにします。タスクは必ずどれかの `scope` に属し、その `scope` より長く生きません。
 
-構文の生成規則は[式](../grammar/grammar.md#4-式)、別のモデルである`Thread`効果との区別は[`Thread` 効果（軽量スレッド / fibers）](#thread_effect_fibers)を参照してください。`spawn`や`join`という語が同じでも、受け渡す型や実行経路を同一視しません。
+構文の生成規則は[式](../grammar/grammar.md#4-式)、別のモデルである`Thread`効果との区別は[`Thread` 効果（軽量スレッド / fibers）](#thread_effect_fibers)を参照してください。
 
-これらは非同期の計算と、その実行を管理するための言語構文です。
-
-**計算を表す`Future<T>`と、登録された作業を表す`Task<T>`を区別します。** 値を作ること、登録すること、完了を待つことは別の操作です。
-
-| 構文 | 入出力の関係 | 役割 |
+| 構文 | 型 | 役割 |
 | --- | --- | --- |
-| `async { expr }` | 本体の結果が`T`なら`Future<T>` | 後で評価する計算を作る。本体を完了まで評価する操作ではない |
-| `await future` | `Future<T>`から`T` | 計算の完了を待ち、結果の値を得る |
-| `spawn future` | `Future<T>`から`Task<T>` | 計算をスケジューラへ登録する |
-| `join task` | `Task<T>`から`Result<T, AsyncError>` | 登録した作業の完了を待ち、結果を一度だけ回収する |
+| `scope { … }` | ブロックの値の型 | 中で起動したタスクがすべて終わるまで完了しない |
+| `scope 名前 { … }` | 同上 | 本体の中で、名前を `TaskScope` として使える |
+| `spawn 式` | `Task<T>` | 式全体を新しいタスクで評価する。`T` は式の型 |
+| `try spawn 式` | `Task<T>` | 式の型は `Result<T, E>`。`Err` になったら、関数の失敗としてすぐに返す |
+| `join タスク` | `T` | タスクの完了を待ち、値を一度だけ取り出す |
+| `race { \| 式 -> 式 … }` | 枝の結果の型 | 枝を同時に始め、最初に終わったものを選ぶ |
 
-`join task` と `join_task(task)` は同じ回収操作です。子が返した値は `Ok` の中に入り、取消しは `Err` で返ります。子の戻り値が `Result` の場合も、外側の `Result` がタスクの実行結果を表します。回収済みのタスクから再度回収しようとすると `InvalidTaskState` になります。 [std.concurrency.taskのAPI契約](../../libraries/std/concurrency/reference.md#9-stdconcurrencytask-task--taskscope-契約)
+`scope` と `race` は文脈によるキーワードです。`{` が同じ行に続かなければ、普通の名前として使えます。
 
-taskを一度だけ消費する規則、取消し、scope、Stage / Capabilityも同章で確認してください。
-
-次の例は、40と2を計算する2つのFutureを登録し、完了値の和42を返す形を示します。
-
-特定のスレッド数や公平性、実際に同時に進むことまで、この記法だけで保証するわけではありません。ネイティブ LLVM AOT の実行方法と、ハンドラの扱いは[標準ライブラリの起動の説明](../../libraries/std/concurrency/reference.md#9-stdconcurrencytask-task--taskscope-契約)にあります。
+次の例は、2つの計算を同時に進め、値の和 42 を返します。
 
 ```reml
-fn task_sum() -> Result<int, AsyncError> {
-  let t1 = spawn async { 40 }
-  let t2 = spawn async { 2 }
-  let a = try (join t1)
-  let b = try (join t2)
-  Ok(a + b)
+fn task_sum() -> int {
+  scope {
+    let a = spawn 40
+    let b = spawn { 1 + 1 }
+    (join a) + (join b)
+  }
 }
 
-fn main() -> int {
-  match task_sum() with
-    | Ok(value) -> value
-    | Err(_) -> 1
-}
+fn main() -> int = task_sum()
 ```
 
 [async_syntax.reml](../../tests/conformance/documents/spec/1-1-syntax/async_syntax.reml)はこの例に対応します。
 
-`main` も `async fn` で書けます。`async` の本体は `await` か `spawn` するまで動きませんが、`main` が返した `Future` は起動時に待つので、本体は最後まで動きます。得た値の扱いは[モジュールの起動の説明](../source/modules.md)に従います。
+特定のスレッド数や公平性、実際に同時に進むことまで、この記法だけで保証するわけではありません。ネイティブ LLVM AOT の実行方法は[標準ライブラリの説明](../../libraries/std/concurrency/reference.md#9-stdconcurrencytask-task--taskscope-契約)にあります。
+
+> **実行経路。** 公開 MIR と LLVM AOT で実行できます。QBE、Cranelift、MLIR 経路では拒否します。
+
+### `scope` の終わり方
+
+`scope` の値はブロックの末尾の値で、`Result` には包みません。どの終わり方でも、残っているタスクの後始末を待ってから先へ進みます。
+
+| 本体の終わり方 | 残っているタスク |
+| --- | --- |
+| 末尾まで評価した | 完了を待つ |
+| `return`、`break`、`continue`、`try` で外へ出た | 取り消して、後始末の完了を待つ |
+| `panic` した、外側から取り消された、効果のハンドラが再開せずに終えた | 同上 |
+| 子が `panic` した、または `try spawn` の子が `Err` で終わった | 残りを取り消し、後始末を待ってから、同じ失敗を `scope` の外へ伝える |
+
+本体の `defer` は、タスクの後始末が終わった後に実行します。タスクが使っている資源を、先に閉じることはありません。
+
+子の失敗が伝わると、親は次に待つ場所（`join`、時間待ち、入出力、`scope` の末尾）で本体を打ち切ります。計算の途中では抜けません。複数のタスクが失敗したときは、最初に観測した失敗を伝えます。本体自身の `panic` と、`scope` を実行しているタスクへの取消しは、子の失敗より優先します。
+
+後始末の処理は、外側の失敗や取消しで打ち切りません。後始末の中で始めた `scope` は、その中の子の失敗だけで打ち切ります。
+
+### `spawn` と `join`
+
+`spawn f(g())` では `g()` もタスクの中で評価します。先に評価するときは、`let` で値を束縛してから渡します。`spawn` と `join` の結び付きは他の単項演算子と同じで、`spawn f() + 1` は `(spawn f()) + 1` です。計算全体を起動するときは `spawn (f() + 1)` か `spawn { … }` と書きます。
+
+外側の変数は、起動した時点の値を捕捉します。`var` を捕捉した後の代入は、タスクから見えません。タスクの中から外側の `var` へは代入できません。借用は捕捉できません（`ownership.storage.borrow_escape`）。
+
+式の中の `return` と `try` は、外側の関数ではなくタスクの値になります。`spawn { let x = try f(); Ok(x) }` の型は `Task<Result<T, E>>` です。外側の [`try` ブロック](failure-and-cleanup.md#try-block)の自動伝播も持ち込みません。
+
+`spawn` は、同じ関数またはラムダにある `scope` か `race` の中に書きます。ほかの場所では `language.spawn.outside_scope` です。次の場所は、外側に `scope` があっても中とは数えません。
+
+- ラムダの本体と、ハンドラの操作の本体。別の関数だからです。
+- `defer`。タスクの終わりを待った後に動くので、起動したタスクを待つ人がいません。
+- `race` の枝の `->` の右側。その `race` が終わった後に動くからです。ただし、さらに外側に `scope` があれば、その中と数えます。
+
+`join t` は、タスクの完了を待って値を取り出します。`Task<T>` は一度だけ `join` できます。値が `Result` なら、`Err` も普通の値として受け取ります。タスクを個別に取り消したときの結果は、標準ライブラリの `Task.result(t)` で `Result<T, AsyncError>` として受けます。取り消したタスクを `join` すると `panic` します。
+
+### `Task` を持ち出せない範囲
+
+`Task<T>` と `TaskScope` は、起動した `scope` の外へ出せません。次の場合は `language.task.escapes_scope` です。レコードや直和型の中に入っていても同じです。
+
+- `scope` の値、外側の変数への代入、`return`、外側のループへの `break`、`try` が返す `Err` の型に含まれる。
+- ラムダが捕捉する。捕捉したことは関数の型に現れないからです。タスクの中へ渡すときは `spawn` の式で使います。
+- 外側で作った `Buffer` や関数など、後から `Task` を受け取れる値を、`scope` の中で使う。
+- 効果の操作へ渡す値、`yield` する値、モジュールの変数の型に含まれる。
+
+関数と、`Iter` のような遅延する値も、`scope` の外へ出せません。`Task` を隠して持てるからです。この場合は `language.task.may_escape_scope` です。関数は `scope` の外で作り、遅延する列は中で `List` などに集めます。
+
+### `try spawn`
+
+`try spawn 式` は、式の型が `Result<T, E>` のとき `Task<T>` を返します。タスクが `Err(e)` で終わると、`scope` は残りのタスクを取り消し、後始末の完了を待ってから、`e` を今の関数の `Err` として返します。`E` の変換は、ほかの `try` と同じ規則に従います。式の型が `Option` など `Result` 以外のときは `language.spawn.try_requires_result` です。
+
+失敗を受け取る `scope` は、同じ関数、ラムダ、またはタスクの中に要ります。`spawn` の式の中で `try spawn` を使うときは、その中に `scope` を書きます。ないときは `language.spawn.try_outside_scope` です。
+
+`try { … }` の自動伝播は `spawn` に加えません。早い失敗にするときは `try spawn` と明記します。
+
+### `race`
 
 ```reml
-async fn later(value: int) -> int = value
-
-async fn main() -> int {
-  let value = await later(3)
-  value + 4
+fn first(values: List<int>) -> int {
+  race {
+    | let n = slow_sum(values) -> n
+    | quick_sum(values)
+  }
 }
 ```
 
-この例は終了コード `7` で終わります。後始末と失敗を含む例は[適合例](cases/README.ja.md)にあります。
+`race` は、すべての枝の式を同時に始め、最初に終わった枝を選びます。残りの枝を取り消し、後始末の完了を待ってから、選んだ枝の `->` の右側を評価します。同時に終わったときは、先に書いた枝を選びます。`-> 式` を省いた枝の値は、起動した式の値です。
 
-> **実行経路。** 公開 MIR と LLVM AOT で非同期構文を実行できます。QBE、Cranelift、MLIR 経路では拒否します。
+すべての枝の結果は同じ型でなければなりません。枝の値が `Err` でも、最初に終わればその枝を選びます。選んだ値は、残りの後始末に時間がかかっても失われません。どれかの枝が `panic` すると、残りを取り消して同じ `panic` を伝えます。
+
+枝の式は、それぞれが1つの `scope` の中にあるものとして扱います。枝の式の中の `return`、`break`、`try` は、外側の関数へは抜けません。`->` の右側では、普通の式と同じように使えます。`Task` を枝の値にはできません。
+
+枝の数が実行時に決まる場合や、最初の成功を待つ場合は、標準ライブラリの `Task.race` と `Task.first_ok` を使います。
+
+枝の中で括弧の外にある `|` は、いつも次の枝の始まりです。枝の式に `|` 演算子を使うときは、括弧で囲みます。`match` は `match 値 { | … }` のように書くか、全体を丸括弧で囲みます。
+
+### ハンドラとの関係
+
+`spawn` と `race` の中の計算は、外側の利用者定義のハンドラを引き継ぎません。別のタスクから、起動した側の計算は再開できないからです。処理されない操作が残る場合は `language.task.unhandled_effect` で拒否します。操作を使う計算は、タスクの中を `handle` で囲みます。
+
+この検査は、同じモジュールの関数の呼び出しをたどります。取り込んだ関数や、関数の値が操作を行う場合は検査できず、実行時に `effects.handler.invalid_resume` などで失敗します。
 
 ### 添字で独立した計算を実行する
 
@@ -69,17 +127,11 @@ async fn main() -> int {
 
 `Par.reduce_range` は整数範囲を分割して、各区間の始端と排他的な終端をコールバックに渡します。コールバックは、不変の束縛にある `List<int>` を捕捉できます。並列呼び出しが完了するまで、そのリストを読み取り専用で共有します。 [区間篩の実行例](../../docs/examples/parallel/segmented_sieve/main.reml)
 
-### 非同期の効果が生じる時点
+### 効果
 
-Futureの型には、本体を実行するときに必要な効果行が付随します。ソースでは `Future<T>` と書き、型検査は値を運ぶ仮引数や戻り値にも効果行を引き継ぎます。`async fn` に書く効果注釈はFuture本体の効果上限です。呼び出し側では引数や既定式など、その時点で評価される処理の効果を検査します。Futureが外側の値を捕捉して保持するための確保は、構築側の `mem` 効果です。
+`scope`、`spawn`、`join`、`race` は `scheduler` の効果を持ちます。起動した計算の効果は、起動した側の関数の効果に加えます。待つ関数は `io.async` や `io.timer` を持つので、待つかどうかは型と診断で分かります。
 
-`@no_alloc` では、捕捉する値がない場合も、処理系がFutureの実行状態を保持するために行う確保を検査します。
-
-`await` と `spawn` は、Futureの潜在効果に `scheduler` を加えて検査します。`join` の待機側は `scheduler` を検査します。対象の本体の効果はタスクを起動した側で検査します。
-
-たとえば `let outer = async { async { 42 } }` では、`await outer` は内側の `Future<int>` を値として返します。得られた Future をさらに `await` すると `42` を受け取ります。内側の効果は、得られた Future を待機または起動するときに検査します。
-
-Futureを引数や戻り値として引き渡す関数は、その効果行をそれぞれの値に引き継ぎます。たとえばI/Oを含むFutureを受け取った関数が `await` する場合、その呼び出しに必要な効果は `io` と `scheduler` です。型検査が潜在効果行を確定できない場合は、閉じた上限を満たすことを証明できない旨を診断します。
+`@no_alloc` では、処理系がタスクの状態を保持するために行う確保を検査します。
 
 <a name="e1-逐次実行ベースと-io-サブ効果"></a>
 <a name="逐次実行ベースと-io-サブ効果"></a>
@@ -88,15 +140,15 @@ Futureを引数や戻り値として引き渡す関数は、その効果行を�
 
 MVPは逐次実行を前提とします。並行実行への拡張に備え、`Send` / `Sync` 相当のマーカートレイトを予約します。
 
-非同期I/Oのタグは `io.async` です。Futureの作業を登録したり、その完了を待ったりする言語構文には `scheduler` を使います。
+非同期I/Oのタグは `io.async` です。タスクを起動したり、その完了を待ったりする言語構文には `scheduler` を使います。
 
 予約したマーカーがあることは、具体的な型を安全にthread間共有できる証明ではありません。
 
-現在の非同期構文やチャネル等の標準APIについても、個別の提供契約と実行条件を確認する必要があります。
+現在の構文やチャネル等の標準APIについても、個別の提供契約と実行条件を確認する必要があります。
 
 `io` のサブ効果は次の5つです。
 
-タグは操作の種類を表し、Futureを作ること、作業を登録すること、完了を待つこと、実行権限を得ることを同一の操作にはしません。
+タグは操作の種類を表し、作業を登録すること、完了を待つこと、実行権限を得ることを同一の操作にはしません。
 
 | サブ効果 | 意味 | 親効果 |
 | --- | --- | --- |
@@ -112,7 +164,7 @@ MVPは逐次実行を前提とします。並行実行への拡張に備え、`S
 
 たとえば `runtime.async` というCapability IDがあることを理由に、この表の `io.async` を一律に書き換えないでください。
 
-**属性契約。** 次の属性は、サブ効果の禁止と、値の未使用警告に役割を分けます。禁止属性は対象の効果を除去したり、実行を別方式へ変換したりする指示ではありません。
+**属性契約。** 次の属性は、サブ効果を禁止します。対象の効果を除去したり、実行を別方式へ変換したりする指示ではありません。
 
 適用対象と検査段階は[属性契約](../compile-time/attributes.md)、呼び出し先を含む禁止効果の検査は[属性が要求する効果契約](effects.md#c-属性アトリビュートによる効果契約宣言)を参照してください。
 
@@ -121,11 +173,6 @@ MVPは逐次実行を前提とします。並行実行への拡張に備え、`S
 | `@async_free` | `io.async` と `scheduler` を禁止 |
 | `@no_blocking` | `io.blocking` を禁止 |
 | `@no_timer` | `io.timer` を禁止 |
-| `@must_await` | Future/Taskを返す対象callの未使用警告。非tailの直接call等の条件は [discard契約](../compile-time/attributes.md#46-discard契約)に従う |
-
-`@must_await` の警告を、式の自動awaitやtaskの取消し・回収と同一視しません。
-
-明示的な `let _ = expr` 等の意図的破棄も、1.9のdiscard契約に従います。
 
 診断表示には `io (async, timer)` のようなサブ効果併記を許可しますが、表示を変えることと公開effect row・Capability契約を変えることは区別します。
 
@@ -159,7 +206,7 @@ fn numbers() -> Generator<int> {
 
 [generator_values.reml](../../tests/conformance/documents/spec/1-1-syntax/generator_values.reml)はこの宣言に対応します。
 
-`yield`は送出を行う関数の文脈で使い、非同期関数や効果ハンドラ内などの不正な位置では`effects.handler.invalid_yield_context`となります。
+`yield`は送出を行う関数の文脈で使い、`spawn` と `race` の枝の中や、効果ハンドラ内などの不正な位置では`effects.handler.invalid_yield_context`となります。
 
 型と文脈の規則は[`yield` と `Generator` 型](#c43-yield-と-generator-型)を参照してください。
 
@@ -186,11 +233,9 @@ fn numbers() -> Generator<int> {
 
 内側の関数やラムダの送出を、外側の関数の送出要素型へ混ぜてはならない。
 
-非同期関数や効果ハンドラ内などの不正な送出文脈は `effects.handler.invalid_yield_context` となる。
+`spawn` と `race` の枝の中や、効果ハンドラ内などの不正な送出文脈は `effects.handler.invalid_yield_context` となる。
 
-内側のasyncを含む許可境界は、1.3の効果・安全性の規則とも照合する。
-
-**実装注記（2026-12-02）**。型検査では、送出要素型から `Generator<T>` を求めて戻り値注釈と照合する。内側のラムダの送出はそのラムダの型で検査し、内側の `async` ブロックでの送出は拒否する。
+**実装注記（2026-12-02）**。型検査では、送出要素型から `Generator<T>` を求めて戻り値注釈と照合する。内側のラムダの送出はそのラムダの型で検査し、`spawn` の中での送出は拒否する。
 
 公開MIRとDarwin arm64のLLVM AOTでは、注釈付きの生成器と戻り値注釈を省略したラムダを、`std.collections.iter.from_generator` を経由して再開できる。MIRでは再開時にローカル束縛と残りの計算を復元する。 型と実行の検証記録
 
@@ -203,15 +248,13 @@ fn numbers() -> Generator<int> {
 
 現在の構文・標準API・実行方式の参照先を確認してから、[逐次実行ベースと `io` サブ効果](#e1-逐次実行ベースと-io-サブ効果)の効果分類と属性、[実験構文の有効化条件](effects.md#e2-効果宣言とハンドラ-zalgebraic-effects)の実験仕様へ進みます。
 
-本節は、逐次実行を基準とするMVPとの互換性を保ちながら、並行処理・非同期化を段階的に導入する方針を扱います。[逐次実行ベースと `io` サブ効果](#e1-逐次実行ベースと-io-サブ効果)は `io` のサブ効果と属性、[実験構文の有効化条件](effects.md#e2-効果宣言とハンドラ-zalgebraic-effects)は実験的な効果宣言・ハンドラの契約を説明します。
+[逐次実行ベースと `io` サブ効果](#e1-逐次実行ベースと-io-サブ効果)は `io` のサブ効果と属性、[実験構文の有効化条件](effects.md#e2-効果宣言とハンドラ-zalgebraic-effects)は実験的な効果宣言・ハンドラの契約を説明します。
 
 将来案、既に定義された言語構文、標準API、選択したengineでの実行可能性を区別して読んでください。
 
-`async` / `await` / `spawn` / `join` の構文と `Future<T>` / `Task<T>` の関係は [非同期処理とタスク](#c61-非同期処理とタスク-async--await--spawn--join)、taskの所有・取消し・scope・Stageは [std.concurrency §9](../../libraries/std/concurrency/reference.md#9-stdconcurrencytask-task--taskscope-契約)が定めます。
+`scope` / `spawn` / `join` / `race` の構文と `Task<T>` の規則は [並行処理](#c61-非同期処理とタスク-async--await--spawn--join)、taskの所有・取消し・scope・Stageは [std.concurrency §9](../../libraries/std/concurrency/reference.md#9-stdconcurrencytask-task--taskscope-契約)が定めます。
 
-言語の `join task` と標準APIの `join_task(task)` は、共通の回収操作を使い、効果は `scheduler` です。
-
-`mir` engineでのasync/awaitの実行範囲は [型付き MIR インタープリタ](../../compiler/execution/reference/execution-modes.md#9-typed-mir-interpreter契約)を参照してください。
+`mir` engineでの実行範囲は [型付き MIR インタープリタ](../../compiler/execution/reference/execution-modes.md#9-typed-mir-interpreter契約)を参照してください。
 
 <a name="e27-thread-効果軽量スレッド--fibers"></a>
 <a name="thread_effect_fibers"></a>

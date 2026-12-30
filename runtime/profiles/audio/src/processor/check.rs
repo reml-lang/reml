@@ -70,7 +70,7 @@ impl Inspector<'_> {
         {
             return Err(self.reject("数値以外の所有・暗黙の破棄、または引数の不一致"));
         }
-        if f["is_async"] == true || f["is_unsafe"] == true || f["varargs"] == true {
+        if f["is_unsafe"] == true || f["varargs"] == true {
             return Err(self.reject("待機・非安全操作・可変長引数"));
         }
         if f["allocation_summary_schema"] != "reml.allocation-summary/1"

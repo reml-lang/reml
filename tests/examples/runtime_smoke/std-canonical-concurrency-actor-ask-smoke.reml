@@ -1,29 +1,25 @@
 module Runtime.Smoke.StdCanonicalConcurrencyActorAsk
 
 use std.concurrency.actor as Actor
-use std.concurrency.task as Task
 use std.time.duration as Duration
 
 type Request = GetStock(ReplyTo<int>) | Ignore
 
-fn on_message(request: Request, stock: int, _context: ActorContext) -> Future<()> {
-  async {
-    match request with
-      | GetStock(reply_to) -> {
-          let _ = Actor.reply(reply_to, stock)
-          ()
-        }
-      | .Ignore -> ()
-  }
+fn on_message(request: Request, stock: int, _context: ActorContext) -> () {
+  match request with
+    | GetStock(reply_to) -> {
+        let _ = Actor.reply(reply_to, stock)
+        ()
+      }
+    | .Ignore -> ()
 }
 
 fn main() -> int {
   let system = Actor.in_memory_system()
   match Actor.spawn_actor(system, () => 42, on_message) with
     | Ok(target) -> {
-        let requested = Actor.ask(target, reply_to => GetStock(reply_to), Duration.from_millis(300))
-        match Task.join_task(Task.spawn(requested)) with
-          | Ok(Ok(42)) -> 0
+        match Actor.ask(target, reply_to => GetStock(reply_to), Duration.from_millis(300)) with
+          | Ok(42) -> 0
           | _ -> 1
       }
     | Err(_) -> 2

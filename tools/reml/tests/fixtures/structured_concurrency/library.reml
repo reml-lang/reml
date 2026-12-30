@@ -1,0 +1,73 @@
+fn later(value: int, ms: int) -> int {
+  Task.sleep(Duration.from_millis(ms))
+  value
+}
+
+fn start(jobs: TaskScope, value: int) -> Task<int> = jobs.spawn(() => later(value, 5))
+
+fn parse(value: int) -> Result<int, string> = if value > 2 { Ok(value) } else { Err("small {value}") }
+
+fn told(name: string, result: Result<int, AsyncError>) -> () {
+  match result with
+  | Ok(v) -> println("{name} ok {v}")
+  | Err(e) -> println("{name} err {e.message}")
+}
+
+fn main() -> () {
+  println("sleep {later(1, 5)}")
+  told("fast", Task.timeout(Duration.from_millis(2000), () => later(2, 5)))
+  told("late", Task.timeout(Duration.from_millis(10), () => later(3, 3000)))
+  match Task.race([() => later(10, 1500), () => later(20, 5)]) with
+  | Some(v) -> println("race {v}")
+  | .None -> println("race none")
+  let empty: List<() -> int> = []
+  match Task.race(empty) with
+  | Some(v) -> println("race {v}")
+  | .None -> println("race none")
+  match Task.first_ok([() => parse(1), () => parse(5)]) with
+  | Ok(v) -> println("first {v}")
+  | Err(_) -> println("first failed")
+  match Task.first_ok([() => parse(1), () => parse(2)]) with
+  | Ok(v) -> println("first {v}")
+  | Err(errors) -> for error in errors { println("failed {error}") }
+  let total = scope jobs {
+    let a = start(jobs, 7)
+    let b = jobs.spawn(() => later(8, 1))
+    (join a) + (join b)
+  }
+  println("scope {total}")
+  let result = scope jobs {
+    let t = spawn later(9, 3000)
+    jobs.cancel()
+    Task.result(t)
+  }
+  told("cancelled", result)
+  scope jobs {
+    let a = spawn later(1, 5)
+    let b = spawn later(2, 300)
+    told("success", Task.first_success([a, b], Task.cancellation(jobs)))
+  }
+  scope jobs {
+    let a = jobs.spawn(() => later(3, 5))
+    let b = spawn later(4, 10)
+    match jobs.join_all() with
+    | Ok(()) -> println("joined")
+    | Err(e) -> println("join failed {e.message}")
+    println("{join a} {join b}")
+  }
+  scope {
+    let a = spawn later(5, 2000)
+    Task.cancel(a, Some("stop"))
+    told("result", Task.result(a))
+  }
+  // 中で起きた取消しは、外側の期限から届く。
+  told("nested", Task.timeout(Duration.from_millis(30), () => {
+    defer println("cleaned")
+    let v = scope { join (spawn later(6, 3000)) }
+    println("unexpected")
+    v
+  }))
+  match Task.first_ok([() => parse(1), () => { let v = try parse(4); Ok(v + 1) }]) with
+  | Ok(v) -> println("ok {v}")
+  | Err(_) -> println("no")
+}

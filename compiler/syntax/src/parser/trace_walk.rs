@@ -179,7 +179,6 @@ fn record_expr_trace_events(expr: &Expr, events: &mut Vec<ParserTraceEvent>) {
         }
         ExprKind::Unary { expr: inner, .. }
         | ExprKind::Rec { expr: inner }
-        | ExprKind::Await { expr: inner }
         | ExprKind::Yield { expr: inner }
         | ExprKind::Spawn { expr: inner }
         | ExprKind::Join { expr: inner } => record_expr_trace_events(inner, events),
@@ -192,11 +191,11 @@ fn record_expr_trace_events(expr: &Expr, events: &mut Vec<ParserTraceEvent>) {
         ExprKind::FieldAccess { target, .. }
         | ExprKind::TupleAccess { target, .. }
         | ExprKind::Propagate { expr: target, .. }
+        | ExprKind::Scope { body: target, .. }
         | ExprKind::Loop { body: target }
         | ExprKind::Unsafe { body: target }
         | ExprKind::Defer { body: target }
-        | ExprKind::EffectBlock { body: target, .. }
-        | ExprKind::Async { body: target, .. } => {
+        | ExprKind::EffectBlock { body: target, .. } => {
             record_expr_trace_events(target, events);
         }
         ExprKind::Index { target, index } => {
@@ -208,6 +207,11 @@ fn record_expr_trace_events(expr: &Expr, events: &mut Vec<ParserTraceEvent>) {
             then_branch,
             else_branch,
         } => record_if_branches(condition, then_branch, else_branch, events),
+        ExprKind::Race { arms } => {
+            for expr in arms.iter().flat_map(|arm| arm.expressions()) {
+                record_expr_trace_events(expr, events);
+            }
+        }
         ExprKind::Match { target, arms } => record_match_arms(target, arms, events),
         ExprKind::While {
             condition, body, ..
@@ -292,11 +296,11 @@ fn expr_trace_kind(expr: &Expr) -> &'static str {
         ExprKind::Loop { .. } => "loop",
         ExprKind::Handle { .. } => "handle",
         ExprKind::EffectBlock { .. } => "effect-block",
-        ExprKind::Async { .. } => "async",
-        ExprKind::Await { .. } => "await",
         ExprKind::Yield { .. } => "yield",
         ExprKind::Spawn { .. } => "spawn",
         ExprKind::Join { .. } => "join",
+        ExprKind::Scope { .. } => "scope",
+        ExprKind::Race { .. } => "race",
         ExprKind::Break { .. } => "break",
         ExprKind::Continue => "continue",
         ExprKind::Block { .. } => "block",

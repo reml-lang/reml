@@ -1,33 +1,33 @@
 {
   "schemaVersion": "reml.stdlib-product-projection-summary/1",
   "status": "PASS",
-  "candidateDecisionCount": 2419,
-  "resolvedCanonicalLogicalCount": 2356,
-  "publicCanonicalLogicalCount": 2347,
+  "candidateDecisionCount": 2412,
+  "resolvedCanonicalLogicalCount": 2349,
+  "publicCanonicalLogicalCount": 2340,
   "internalLogicalCount": 9,
-  "physicalSurfaceCount": 1945,
+  "physicalSurfaceCount": 1938,
   "compatibilityForwarderCandidates": 61,
   "packageRelocations": 11,
   "spellingMigrations": 187,
   "resolvedLogicalCounts": {
     "constructor": 597,
-    "function": 1114,
-    "type": 645
+    "function": 1108,
+    "type": 644
   },
   "resolvedPhysicalRelations": {
-    "canonical": 1763,
+    "canonical": 1756,
     "name-compatibility": 120,
     "boundary-compatibility": 51,
     "placement-compatibility": 11
   },
   "candidateProductCounts": {
-    "portable-std": 1769,
+    "portable-std": 1762,
     "official-package": 329,
     "runtime-profile": 312,
     "internal": 9
   },
   "resolvedProductCounts": {
-    "portable-std": 1734,
+    "portable-std": 1727,
     "official-package": 320,
     "runtime-profile": 293,
     "internal": 9
@@ -35,7 +35,7 @@
   "resolvedFunctionProductCounts": {
     "official-package": 128,
     "runtime-profile": 104,
-    "portable-std": 873,
+    "portable-std": 867,
     "internal": 9
   },
   "logicalConstructors": 597,
@@ -46,6 +46,6 @@
   },
   "newOfficialOrInternalPhysicalAdditions": 0,
   "officialPackageOwnerCount": 11,
-  "resolvedFunctionSliceCount": 156,
+  "resolvedFunctionSliceCount": 155,
   "browserHtmlAudit": "not-run-by-user-instruction"
 }

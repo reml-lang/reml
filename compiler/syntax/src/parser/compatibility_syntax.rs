@@ -398,7 +398,6 @@ fn visit_expr(
         ExprKind::Unary { expr, .. }
         | ExprKind::Rec { expr }
         | ExprKind::Propagate { expr, .. }
-        | ExprKind::Await { expr }
         | ExprKind::Yield { expr }
         | ExprKind::Spawn { expr }
         | ExprKind::Join { expr } => visit!(expr),
@@ -427,6 +426,11 @@ fn visit_expr(
             visit!(then_branch);
             if let Some(else_branch) = else_branch {
                 visit!(else_branch);
+            }
+        }
+        ExprKind::Race { arms } => {
+            for expr in arms.iter().flat_map(|arm| arm.expressions()) {
+                visit!(expr);
             }
         }
         ExprKind::Match { target, arms } => {
@@ -461,8 +465,8 @@ fn visit_expr(
             visit!(end);
         }
         ExprKind::Loop { body }
+        | ExprKind::Scope { body, .. }
         | ExprKind::EffectBlock { body, .. }
-        | ExprKind::Async { body, .. }
         | ExprKind::Unsafe { body }
         | ExprKind::Defer { body } => visit!(body),
         ExprKind::Break { value } | ExprKind::Return { value } => {

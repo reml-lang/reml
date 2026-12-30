@@ -1,7 +1,7 @@
 //! Infers join expressions. The driver entry point handles shared counting and preliminary resolution.
 use super::super::{
     infer_expr_with_state, make_typed, task_type, unify_with_span, Constraint, Expr, ExprKind,
-    InferState, Type, TypedExprDraft, TypedExprKindDraft,
+    InferState, TypedExprDraft, TypedExprKindDraft,
 };
 use reml_api_ids::StdApiId;
 
@@ -34,7 +34,7 @@ pub(in crate::typeck::driver) fn infer(
         );
         for violation in &mut state.violations[before_unify..] {
             violation.message.push_str(
-                " `join` には Task が必要です。Future を待つ場合は `await` を使用してください。",
+                " `join` には Task が必要です。",
             );
         }
         let joined_ty = state.solver.substitution().apply(&joined_ty);
@@ -43,11 +43,11 @@ pub(in crate::typeck::driver) fn infer(
             TypedExprKindDraft::Join {
                 expr: Box::new(inner_result.clone()),
             },
-            Type::app("Result", vec![joined_ty, Type::app("AsyncError", vec![])]),
+            joined_ty,
             inner_result.dict_ref_ids,
         );
         result.std_api_id = Some(StdApiId::from_canonical_path(
-            "std.concurrency.task.join_task",
+            "std.concurrency.task.result",
         ));
         result
     }

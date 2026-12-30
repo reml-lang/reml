@@ -3,15 +3,15 @@
   "generatedAt": "1970-01-01T00:00:00Z",
   "status": "PASS",
   "counts": {
-    "candidateDecisions": 2594,
-    "resolvedLogicalApis": 2539,
+    "candidateDecisions": 2591,
+    "resolvedLogicalApis": 2536,
     "supplementalCandidateDecisions": 55,
-    "physicalSurfaces": 2133,
-    "canonicalPhysicalRelations": 2013,
+    "physicalSurfaces": 2130,
+    "canonicalPhysicalRelations": 2010,
     "compatibilityPhysicalRelations": 120,
     "migrations": 187,
-    "resolvedMigrationTargets": 173,
-    "compatibilityOnlyMigrationTargets": 14
+    "resolvedMigrationTargets": 171,
+    "compatibilityOnlyMigrationTargets": 16
   },
   "checks": {
     "json-schema-and-counts": "passed",
@@ -25,10 +25,10 @@
     "browser-audit": "not-run"
   },
   "artifactHashes": {
-    "api-reference.json": "dc5185db3a8d3abedf59d131d6269a89c648e89ab7b30cbbae89a61cbb8faae0",
-    "api-reference.csv": "e28203dde49b7ec9edf89a5b04a760bba057a907b2c83aa485b71a1026f3f99a",
-    "README.md": "a02c7a40c0ae5e7853dfe288b95501d28acad836b0d3905b1f11ee0fb429abbd",
-    "index.html": "610c84be0cfa04c7ea2d5fd20cf0fe33fabb17a9310859236e3f8cdef8c3246d",
+    "api-reference.json": "980607275606b5122a7d7f7462d69a67ea031eb26fd3cb89baa24ae32c7190e0",
+    "api-reference.csv": "3c86c8c4c64504bf26f316793e0802d76cb36cc04ab789c9045040d9f9a5a4a7",
+    "README.md": "7f5e9147cc54eb5196192076377f2897400533a21ca83f03171619644a3daf0d",
+    "index.html": "0dd007a5bc0c164526729e1ace26ba483326855140619b7fa232769b86d1681c",
     "app.js": "403085db71b0dfce036742810dd5ae735c1a40b933bda16c3c50fe87541ee32b"
   }
 }

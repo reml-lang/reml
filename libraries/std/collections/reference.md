@@ -156,7 +156,7 @@ fn try_unfold<S, T, E>(state: S, f: (S) -> Result<Option<(T, S)>, E>) -> Iter<Re
 
 `max_with_key` は入力順に走査し、要素ごとにキー関数を一度だけ呼ぶ。`CollectionKey` の順序でキーが最大の要素と、そのとき得たキーを `Some((element, key))` で返す。同順位なら先に現れた組を選び、空ならキー関数を呼ばずに `None` を返す。浮動小数点キーでは正負のゼロは同順位で、NaN は正の無限大より後に並びすべて同順位とする。走査中は最良の組を保持する。要素はキー関数への値渡しと結果の保持に使うため `Shareable` を要求する。キー関数の `panic` は走査を中止して呼び出し元へ伝える。
 
-第2引数に直接渡すラムダは、`&Buffer<T>` および一次元の固定長整数配列・`float` 配列の読み取り借用を捕捉できる。呼び出し中にキー関数を実行し、捕捉した借用は走査後へ持ち出せない。書き込み借用の捕捉と、借用を捕捉したキー関数の `await`・`yield` は型検査で拒否する。公開 MIR と LLVM AOT で提供する。 [隠れマルコフモデルの例](../../../docs/examples/numerics/hidden_markov_model/main.reml)
+第2引数に直接渡すラムダは、`&Buffer<T>` および一次元の固定長整数配列・`float` 配列の読み取り借用を捕捉できる。呼び出し中にキー関数を実行し、捕捉した借用は走査後へ持ち出せない。書き込み借用の捕捉と、借用を捕捉したキー関数の `yield` は型検査で拒否する。公開 MIR と LLVM AOT で提供する。 [隠れマルコフモデルの例](../../../docs/examples/numerics/hidden_markov_model/main.reml)
 
 `collect_list` と `collect_buffer` は、収集した値と監査情報を返す。
 
@@ -1644,7 +1644,7 @@ item、collector、iteratorのいずれかが失敗した時点で収集を停�
 
 局所の格納位置を別の束縛へ渡す、所有引数へ渡す、返す、または集約値に入れる操作では、所有権を移す。移動した束縛を再使用すると `ownership.unique.use_after_move` になる。普通の読み出し・代入では格納位置を操作の間だけ借りる。関数は引数型 `&Slot<T>`・`&Buffer<T>` で読み取り、`&write Slot<T>`・`&write Buffer<T>` で読み書きを要求できる。呼び出し側では `read(slot)` や `update(slot)` のように引数を渡し、仮引数の型に従って借用する。書き込み可能な借用を読み取りの引数へ渡す場合は短時間の読み取り借用として扱う。
 
-同じ呼び出しで一つの格納位置を書き込み用と別の引数の両方へ借りると `ownership.storage.borrow_conflict` になる。呼び出しの引数を評価する間、先に求めた借用先を移動したり、その束縛全体を再代入したりできない。借用した格納位置を値として返す、他の値に格納する、クロージャや非同期処理に捕捉する使い方は `ownership.storage.borrow_escape` になる。借用した引数がある処理や借用先を確保した引数評価で `await` または `yield` を使うと `ownership.storage.borrow_suspends` になる。
+同じ呼び出しで一つの格納位置を書き込み用と別の引数の両方へ借りると `ownership.storage.borrow_conflict` になる。呼び出しの引数を評価する間、先に求めた借用先を移動したり、その束縛全体を再代入したりできない。借用した格納位置を値として返す、他の値に格納する、クロージャ、`spawn` の式、`race` の枝に捕捉する使い方は `ownership.storage.borrow_escape` になる。借用した引数がある処理や借用先を確保した引数評価で `yield` を使うと `ownership.storage.borrow_suspends` になる。`join` や時間待ちは、借用したまま行える。複数のタスクで1つの値を更新するときは、`Mutex<T>` かチャネルを使う。`share` した格納位置を借用している間に、別のタスクが同じ位置へ触れると、`borrow_conflict` になることがある。
 
 `std.collections.slot.share(slot)` と `std.collections.buffer.share(buffer)` は、元の所有ハンドルを使い続けたまま、同じ格納位置を指す所有ハンドルを一つ増やす。どちらからの書き込みももう一方の読み出しに反映する。`share` には所有ハンドルを渡す。`&T` や `&write T` の短期借用から所有ハンドルを作る呼び出しは `ownership.storage.share_requires_owner` に該当する。
 

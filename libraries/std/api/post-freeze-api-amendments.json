@@ -8184,13 +8184,14 @@
     },
     {
       "apiId": "IAPI-BCB03A6C731F",
-      "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
-      "reason": "P50 concurrency C1で既定引数、mutable carrier、deadline、task cancellationとguard ownerを現行公開型へ収束",
+      "owner": "structured-concurrency-20261230",
+      "reason": "起動済みのタスクではなく引数のない関数のリストを受け取り、残りを取り消して最初の値を返す",
       "changes": {
-        "signature_or_declaration": "{\"kind\":\"function\",\"typeParameters\":[{\"name\":\"T\",\"constraints\":[]}],\"parameters\":[{\"name\":\"tasks\",\"ty\":{\"kind\":\"named\",\"path\":\"List\",\"arguments\":[{\"kind\":\"named\",\"path\":\"Task\",\"arguments\":[{\"kind\":\"variable\",\"name\":\"T\"}]}]}},{\"name\":\"cancellation\",\"ty\":{\"kind\":\"named\",\"path\":\"Cancellation\",\"arguments\":[]}}],\"result\":{\"kind\":\"named\",\"path\":\"Result\",\"arguments\":[{\"kind\":\"variable\",\"name\":\"T\"},{\"kind\":\"named\",\"path\":\"AsyncError\",\"arguments\":[]}]}}",
-        "compatibility_status": "canonical-signature-correction-p50-concurrency-003",
+        "signature_or_declaration": "{\"kind\":\"function\",\"typeParameters\":[{\"name\":\"T\",\"constraints\":[]}],\"parameters\":[{\"name\":\"arg0\",\"ty\":{\"kind\":\"named\",\"path\":\"List\",\"arguments\":[{\"kind\":\"function\",\"parameters\":[],\"result\":{\"kind\":\"variable\",\"name\":\"T\"},\"effects\":{\"effects\":[],\"openRow\":null}}]}}],\"result\":{\"kind\":\"named\",\"path\":\"Option\",\"arguments\":[{\"kind\":\"variable\",\"name\":\"T\"}]}}",
+        "compatibility_status": "canonical-signature-correction-structured-concurrency-20261230",
         "implementation_maturity": "contract-reopen-in-progress"
-      }
+      },
+      "supersedes": "P50-concurrency-portable-std-multi-layer-gap-003"
     },
     {
       "apiId": "IAPI-BCB79A3CC7C0",
@@ -10429,6 +10430,78 @@
         "signature_or_declaration": "{\"kind\":\"function\",\"typeParameters\":[],\"parameters\":[{\"name\":\"barrier\",\"ty\":{\"kind\":\"named\",\"path\":\"Barrier\",\"arguments\":[]}},{\"name\":\"deadline\",\"ty\":{\"kind\":\"named\",\"path\":\"Option\",\"arguments\":[{\"kind\":\"named\",\"path\":\"Deadline\",\"arguments\":[]}]}}],\"result\":{\"kind\":\"named\",\"path\":\"Result\",\"arguments\":[{\"kind\":\"primitive\",\"primitive\":\"int\"},{\"kind\":\"named\",\"path\":\"LockError\",\"arguments\":[]}]}}",
         "compatibility_status": "canonical-signature-correction-p50-concurrency-003",
         "implementation_maturity": "contract-reopen-in-progress"
+      }
+    },
+    {
+      "apiId": "IAPI-EE3BE7DF0110",
+      "owner": "structured-concurrency-20261230",
+      "reason": "`Future` を使わず、待つ関数が値を直接返す署名へ変更した",
+      "changes": {
+        "signature_or_declaration": "{\"kind\":\"function\",\"typeParameters\":[{\"name\":\"T\",\"constraints\":[]}],\"parameters\":[{\"name\":\"duration\",\"ty\":{\"kind\":\"named\",\"path\":\"Duration\",\"arguments\":[]}},{\"name\":\"work\",\"ty\":{\"kind\":\"function\",\"parameters\":[],\"result\":{\"kind\":\"variable\",\"name\":\"T\"},\"effects\":{\"effects\":[],\"openRow\":null}}}],\"result\":{\"kind\":\"named\",\"path\":\"Result\",\"arguments\":[{\"kind\":\"variable\",\"name\":\"T\"},{\"kind\":\"named\",\"path\":\"AsyncError\",\"arguments\":[]}]}}",
+        "compatibility_status": "canonical-signature-correction-structured-concurrency-20261230"
+      }
+    },
+    {
+      "apiId": "IAPI-887425A9FE74",
+      "owner": "structured-concurrency-20261230",
+      "reason": "`Future` を使わず、待つ関数が値を直接返す署名へ変更した",
+      "changes": {
+        "signature_or_declaration": "{\"kind\":\"function\",\"typeParameters\":[{\"name\":\"T\",\"constraints\":[]}],\"parameters\":[{\"name\":\"work\",\"ty\":{\"kind\":\"function\",\"parameters\":[],\"result\":{\"kind\":\"variable\",\"name\":\"T\"},\"effects\":{\"effects\":[],\"openRow\":null}}},{\"name\":\"strategy\",\"ty\":{\"kind\":\"named\",\"path\":\"RestartStrategy\",\"arguments\":[]}},{\"name\":\"scheduler\",\"ty\":{\"kind\":\"named\",\"path\":\"SchedulerHandle\",\"arguments\":[]}}],\"result\":{\"kind\":\"named\",\"path\":\"Result\",\"arguments\":[{\"kind\":\"named\",\"path\":\"Task\",\"arguments\":[{\"kind\":\"variable\",\"name\":\"T\"}]},{\"kind\":\"named\",\"path\":\"AsyncError\",\"arguments\":[]}]}}",
+        "compatibility_status": "canonical-signature-correction-structured-concurrency-20261230"
+      }
+    },
+    {
+      "apiId": "IAPI-2F23463C72B1",
+      "owner": "structured-concurrency-20261230",
+      "reason": "`Future` を使わず、待つ関数が値を直接返す署名へ変更した",
+      "changes": {
+        "signature_or_declaration": "{\"kind\":\"function\",\"typeParameters\":[{\"name\":\"T\",\"constraints\":[]}],\"parameters\":[{\"name\":\"scope\",\"ty\":{\"kind\":\"named\",\"path\":\"TaskScope\",\"arguments\":[]}},{\"name\":\"work\",\"ty\":{\"kind\":\"function\",\"parameters\":[],\"result\":{\"kind\":\"variable\",\"name\":\"T\"},\"effects\":{\"effects\":[],\"openRow\":null}}}],\"result\":{\"kind\":\"named\",\"path\":\"Task\",\"arguments\":[{\"kind\":\"variable\",\"name\":\"T\"}]}}",
+        "compatibility_status": "canonical-signature-correction-structured-concurrency-20261230"
+      }
+    },
+    {
+      "apiId": "IAPI-9BEFD61B8F50",
+      "owner": "structured-concurrency-20261230",
+      "reason": "`Future` を使わず、待つ関数が値を直接返す署名へ変更した",
+      "changes": {
+        "signature_or_declaration": "{\"kind\":\"function\",\"typeParameters\":[{\"name\":\"Message\",\"constraints\":[]},{\"name\":\"Reply\",\"constraints\":[]}],\"parameters\":[{\"name\":\"target\",\"ty\":{\"kind\":\"named\",\"path\":\"ActorRef\",\"arguments\":[{\"kind\":\"variable\",\"name\":\"Message\"}]}},{\"name\":\"make_message\",\"ty\":{\"kind\":\"function\",\"parameters\":[{\"kind\":\"named\",\"path\":\"ReplyTo\",\"arguments\":[{\"kind\":\"variable\",\"name\":\"Reply\"}]}],\"result\":{\"kind\":\"variable\",\"name\":\"Message\"},\"effects\":{\"effects\":[],\"openRow\":null}}},{\"name\":\"timeout\",\"ty\":{\"kind\":\"named\",\"path\":\"Duration\",\"arguments\":[]}}],\"result\":{\"kind\":\"named\",\"path\":\"Result\",\"arguments\":[{\"kind\":\"variable\",\"name\":\"Reply\"},{\"kind\":\"named\",\"path\":\"AsyncError\",\"arguments\":[]}]}}",
+        "compatibility_status": "canonical-signature-correction-structured-concurrency-20261230"
+      }
+    },
+    {
+      "apiId": "IAPI-0AA1AEE670DD",
+      "owner": "structured-concurrency-20261230",
+      "reason": "`Future` を使わず、待つ関数が値を直接返す署名へ変更した",
+      "changes": {
+        "signature_or_declaration": "{\"kind\":\"function\",\"typeParameters\":[{\"name\":\"Message\",\"constraints\":[]},{\"name\":\"Reply\",\"constraints\":[]},{\"name\":\"Output\",\"constraints\":[]}],\"parameters\":[{\"name\":\"target\",\"ty\":{\"kind\":\"named\",\"path\":\"ActorRef\",\"arguments\":[{\"kind\":\"variable\",\"name\":\"Message\"}]}},{\"name\":\"make_message\",\"ty\":{\"kind\":\"function\",\"parameters\":[{\"kind\":\"named\",\"path\":\"ReplyTo\",\"arguments\":[{\"kind\":\"variable\",\"name\":\"Reply\"}]}],\"result\":{\"kind\":\"variable\",\"name\":\"Message\"},\"effects\":{\"effects\":[],\"openRow\":null}}},{\"name\":\"decode_reply\",\"ty\":{\"kind\":\"function\",\"parameters\":[{\"kind\":\"variable\",\"name\":\"Reply\"}],\"result\":{\"kind\":\"named\",\"path\":\"Result\",\"arguments\":[{\"kind\":\"variable\",\"name\":\"Output\"},{\"kind\":\"named\",\"path\":\"AsyncError\",\"arguments\":[]}]},\"effects\":{\"effects\":[],\"openRow\":null}}},{\"name\":\"timeout\",\"ty\":{\"kind\":\"named\",\"path\":\"Duration\",\"arguments\":[]}}],\"result\":{\"kind\":\"named\",\"path\":\"Result\",\"arguments\":[{\"kind\":\"variable\",\"name\":\"Output\"},{\"kind\":\"named\",\"path\":\"AsyncError\",\"arguments\":[]}]}}",
+        "compatibility_status": "canonical-signature-correction-structured-concurrency-20261230"
+      }
+    },
+    {
+      "apiId": "IAPI-B8C9B12DFC61",
+      "owner": "structured-concurrency-20261230",
+      "reason": "`Future` を使わず、待つ関数が値を直接返す署名へ変更した",
+      "changes": {
+        "signature_or_declaration": "{\"kind\":\"function\",\"typeParameters\":[{\"name\":\"T\",\"constraints\":[]}],\"parameters\":[{\"name\":\"receiver\",\"ty\":{\"kind\":\"named\",\"path\":\"DslReceiver\",\"arguments\":[{\"kind\":\"variable\",\"name\":\"T\"}]}}],\"result\":{\"kind\":\"named\",\"path\":\"Result\",\"arguments\":[{\"kind\":\"variable\",\"name\":\"T\"},{\"kind\":\"named\",\"path\":\"AsyncError\",\"arguments\":[]}]}}",
+        "compatibility_status": "canonical-signature-correction-structured-concurrency-20261230"
+      }
+    },
+    {
+      "apiId": "IAPI-E4471CAC45E1",
+      "owner": "structured-concurrency-20261230",
+      "reason": "`Future` を使わず、待つ関数が値を直接返す署名へ変更した",
+      "changes": {
+        "signature_or_declaration": "{\"kind\":\"function\",\"typeParameters\":[{\"name\":\"T\",\"constraints\":[]}],\"parameters\":[{\"name\":\"sender\",\"ty\":{\"kind\":\"named\",\"path\":\"DslSender\",\"arguments\":[{\"kind\":\"variable\",\"name\":\"T\"}]}},{\"name\":\"message\",\"ty\":{\"kind\":\"variable\",\"name\":\"T\"}}],\"result\":{\"kind\":\"named\",\"path\":\"Result\",\"arguments\":[{\"kind\":\"primitive\",\"primitive\":\"unit\"},{\"kind\":\"named\",\"path\":\"AsyncError\",\"arguments\":[]}]}}",
+        "compatibility_status": "canonical-signature-correction-structured-concurrency-20261230"
+      }
+    },
+    {
+      "apiId": "IAPI-338DA6230EB5",
+      "owner": "structured-concurrency-20261230",
+      "reason": "`Future` を使わず、待つ関数が値を直接返す署名へ変更した",
+      "changes": {
+        "signature_or_declaration": "{\"kind\":\"function\",\"typeParameters\":[{\"name\":\"Message\",\"constraints\":[]},{\"name\":\"State\",\"constraints\":[]}],\"parameters\":[{\"name\":\"system\",\"ty\":{\"kind\":\"named\",\"path\":\"ActorSystem\",\"arguments\":[]}},{\"name\":\"init\",\"ty\":{\"kind\":\"function\",\"parameters\":[],\"result\":{\"kind\":\"variable\",\"name\":\"State\"},\"effects\":{\"effects\":[],\"openRow\":null}}},{\"name\":\"on_message\",\"ty\":{\"kind\":\"function\",\"parameters\":[{\"kind\":\"variable\",\"name\":\"Message\"},{\"kind\":\"variable\",\"name\":\"State\"},{\"kind\":\"named\",\"path\":\"ActorContext\",\"arguments\":[]}],\"result\":{\"kind\":\"primitive\",\"primitive\":\"unit\"},\"effects\":{\"effects\":[],\"openRow\":null}}}],\"result\":{\"kind\":\"named\",\"path\":\"Result\",\"arguments\":[{\"kind\":\"named\",\"path\":\"ActorRef\",\"arguments\":[{\"kind\":\"variable\",\"name\":\"Message\"}]},{\"kind\":\"named\",\"path\":\"AsyncError\",\"arguments\":[]}]}}",
+        "compatibility_status": "canonical-signature-correction-structured-concurrency-20261230"
       }
     }
   ]

@@ -103,6 +103,8 @@ mod ownership_constraints;
 use ownership_constraints::ownership_argument_issues;
 mod pattern_grammar;
 mod pattern_literals;
+mod expr_concurrency;
+use expr_concurrency::{collect_spawn_scope_diagnostics, ConcurrencySyntax};
 mod rec_lambdas;
 use rec_lambdas::collect_rec_lambda_diagnostics;
 mod recover_control;
@@ -682,9 +684,11 @@ fn parse_tokens(
     type_syntax: TypeSyntaxVersion,
 ) -> ParsedTokens {
     let prefix = parse_top_level_prefix(tokens);
-    let token_pairs = input_token_pairs(tokens, prefix.consumed, source);
+    let mut token_pairs = input_token_pairs(tokens, prefix.consumed, source);
     let end = source.len();
     let statement_line_starts = token_driver::statement_line_starts(tokens, source);
+    let concurrency_syntax =
+        ConcurrencySyntax::classify(&mut token_pairs, source, &statement_line_starts);
     let assignment_prefixes =
         expr_assignment::assignment_prefixes(&token_pairs, &statement_line_starts);
     let arrow_lambda_starts = expr_lambdas::arrow_lambda_starts(&token_pairs);
@@ -701,6 +705,7 @@ fn parse_tokens(
         &statement_line_starts,
         &assignment_prefixes,
         &arrow_lambda_starts,
+        &concurrency_syntax,
         syntax_recovery,
         type_syntax,
     );
@@ -749,6 +754,7 @@ fn parse_tokens(
         interpolation_tokens,
         syntax_recovery,
     );
+    parser_diagnostics.extend(concurrency_syntax.retired_diagnostics());
     parser_diagnostics.extend(cutoff.map(syntax_recovery::SyntaxCutoff::diagnostic));
     let trace_events = module_trace_events(prefix.events, ast.as_ref());
     ParsedTokens {
@@ -805,6 +811,7 @@ fn module_parser<'src>(
     statement_line_starts: &'src [usize],
     assignment_prefixes: &'src [usize],
     arrow_lambda_starts: &'src [usize],
+    concurrency_syntax: &'src ConcurrencySyntax,
     syntax_recovery: SyntaxRecoveryMode,
     type_syntax: TypeSyntaxVersion,
 ) -> impl chumsky::Parser<TokenKind, Module, Error = Simple<TokenKind>> + Clone + 'src {
@@ -1066,7 +1073,14 @@ fn module_parser<'src>(
         ))
         .boxed();
 
+        let scope_expr =
+            expr_concurrency::build_scope(lower_ident, &block_expr).boxed();
+        let race_expr =
+            expr_concurrency::build_race(concurrency_syntax, &pattern_for_expr, &expr).boxed();
+
         let control_atoms = choice((
+            scope_expr,
+            race_expr,
             block_expr.clone(),
             comptime_expr,
             effect_block_expr,
@@ -1127,7 +1141,12 @@ fn module_parser<'src>(
                 expr_cast::build_cast_target(source, upper_ident, separator, qualified_tail_ident);
             let operand =
                 expr_cast::build_power_operand(&unary, cast_target, statement_line_starts);
-            expr_precedence::build_precedence(&operand, &match_arm_start, statement_line_starts)
+            expr_precedence::build_precedence(
+                &operand,
+                &match_arm_start,
+                statement_line_starts,
+                &concurrency_syntax.bar_boundaries,
+            )
                 .boxed()
         };
         // 修飾名の直後の波括弧が本体にも見えるときは、ヘッダからやり直す。
@@ -1255,12 +1274,10 @@ fn module_parser<'src>(
 
     let effect_annotation = declaration_leaves::build_effect_annotation(ident);
 
-    let async_flag = declaration_leaves::build_async_flag();
-
     let unsafe_flag = declaration_leaves::build_unsafe_flag();
 
     let fn_prefix =
-        declaration_signatures::build_function_prefix(async_flag, unsafe_flag, qualified_name);
+        declaration_signatures::build_function_prefix(unsafe_flag, qualified_name);
     let fn_signature = declaration_signatures::build_function_signature(
         fn_prefix,
         &parse_function_generics,
@@ -1271,7 +1288,6 @@ fn module_parser<'src>(
     );
     let receiver_type = declaration_signatures::build_receiver_type(dotted_ident, &type_parser);
     let method_prefix = declaration_signatures::build_method_prefix(
-        async_flag,
         unsafe_flag,
         receiver_type,
         separator,
@@ -1286,7 +1302,7 @@ fn module_parser<'src>(
         &where_clause,
     );
     let extern_prefix =
-        declaration_signatures::build_function_prefix(async_flag, unsafe_flag, qualified_name);
+        declaration_signatures::build_function_prefix(unsafe_flag, qualified_name);
     let extern_fn_signature = declaration_signatures::build_function_signature(
         extern_prefix,
         &parse_function_generics,
@@ -2156,7 +2172,7 @@ fn build() {
         let result = ParserDriver::parse(
             r#"
 fn spawn_task(task) {
-  spawn task
+  scope { spawn task }
 }
 "#,
         );
@@ -2180,6 +2196,15 @@ fn spawn_task(task) {
                         "spawn prefix expression の文が変化しています: {:?}",
                         stmt.kind
                     );
+                };
+                let ExprKind::Scope { body, .. } = &expr.kind else {
+                    panic!("scope 式の AST が変化しています: {:?}", expr.kind);
+                };
+                let ExprKind::Block { statements, .. } = &body.kind else {
+                    panic!("scope 本体の AST が変化しています: {:?}", body.kind);
+                };
+                let crate::parser::ast::StmtKind::Expr { expr } = &statements[0].kind else {
+                    panic!("scope 本体の文が変化しています: {:?}", statements[0].kind);
                 };
                 match &expr.kind {
                     ExprKind::Spawn { .. } => {}

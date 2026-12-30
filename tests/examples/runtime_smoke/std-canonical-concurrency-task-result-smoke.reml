@@ -1,0 +1,11 @@
+module Runtime.Smoke.StdCanonicalConcurrencyTaskResult
+
+use std.concurrency.task as Task
+
+fn main() -> int {
+  let result = scope { Task.result(spawn { 42 }) }
+  match result with
+    | Ok(42) -> 0
+    | Ok(_) -> 2
+    | Err(_) -> 1
+}

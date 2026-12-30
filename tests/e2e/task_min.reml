@@ -1,0 +1,7 @@
+module tooling.e2e.task_min
+
+
+fn make() -> int = 42
+
+pub fn main() -> int =
+  scope { join (spawn make()) }

@@ -1,5 +1,11 @@
 // `struct` を受け渡すクロージャのパニックと、`Buffer` の要素を移すときの範囲外を、呼び出し元で受け取る。
+use std.concurrency.task as Task
 use std.collections.buffer as Buffer
+// 子のパニックは `scope` では受け取れない。標準ライブラリのスコープは `Err` として返す。
+fn caught<T>(work: () -> T) -> Result<T, AsyncError> {
+  let options: TaskScopeOptions = { join_timeout: None, cancel_on_timeout: false, origin: None }
+  Task.with_task_scope_options(options, jobs => Task.result(jobs.spawn(work)))
+}
 
 struct Pair { x: int, y: int }
 
@@ -28,14 +34,14 @@ fn main() -> int {
   var i = 0
   while i < 20 {
     for x in [1, 9] {
-      let direct = spawn async { apply(checked(5), Pair { x: x, y: 0 }) }
-      let shown = match join direct { | Ok(value) -> value | Err(_) -> -1 }
-      let source = spawn async { move_item(0, x) }
-      let shown_source = match join source { | Ok(value) -> value | Err(_) -> -1 }
-      let target = spawn async { move_item(x, 0) }
-      let shown_target = match join target { | Ok(value) -> value | Err(_) -> -1 }
-      let pushed = spawn async { append(x - 1) }
-      let shown_pushed = match join pushed { | Ok(value) -> value | Err(_) -> -1 }
+      let direct = caught(() => apply(checked(5), Pair { x: x, y: 0 }))
+      let shown = match direct { | Ok(value) -> value | Err(_) -> -1 }
+      let source = caught(() => move_item(0, x))
+      let shown_source = match source { | Ok(value) -> value | Err(_) -> -1 }
+      let target = caught(() => move_item(x, 0))
+      let shown_target = match target { | Ok(value) -> value | Err(_) -> -1 }
+      let pushed = caught(() => append(x - 1))
+      let shown_pushed = match pushed { | Ok(value) -> value | Err(_) -> -1 }
       if i == 0 { println("{shown} {shown_source} {shown_target} {shown_pushed}") }
     }
     i = i + 1

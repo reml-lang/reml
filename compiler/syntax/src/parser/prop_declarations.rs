@@ -66,7 +66,6 @@ fn make_prop_signature(
         varargs: false,
         ret_type: Some(ret_type),
         where_clause: Vec::new(),
-        is_async: false,
         is_unsafe: false,
         is_prop: true,
         span,

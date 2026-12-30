@@ -217,15 +217,27 @@
   },
   {
     "family": "concurrency_task",
-    "name": "std.concurrency.task.sleep_async"
+    "name": "std.concurrency.task.cancellation"
   },
   {
     "family": "concurrency_task",
-    "name": "std.concurrency.task.future.map"
+    "name": "std.concurrency.task.race_index"
   },
   {
     "family": "concurrency_task",
-    "name": "std.concurrency.task.Future.map"
+    "name": "std.concurrency.task.try_race"
+  },
+  {
+    "family": "concurrency_task",
+    "name": "std.concurrency.task.race_cancel_remaining"
+  },
+  {
+    "family": "concurrency_task",
+    "name": "std.concurrency.task.first_success"
+  },
+  {
+    "family": "concurrency_task",
+    "name": "std.concurrency.task.sleep"
   },
   {
     "family": "concurrency_task",
@@ -233,11 +245,19 @@
   },
   {
     "family": "concurrency_task",
-    "name": "std.concurrency.task.spawn"
+    "name": "std.concurrency.task.race"
   },
   {
     "family": "concurrency_task",
-    "name": "std.concurrency.task.join_task"
+    "name": "std.concurrency.task.first_ok"
+  },
+  {
+    "family": "concurrency_task",
+    "name": "std.concurrency.task.result"
+  },
+  {
+    "family": "concurrency_task",
+    "name": "std.concurrency.task.cancel"
   },
   {
     "family": "concurrency_task",
@@ -257,15 +277,11 @@
   },
   {
     "family": "concurrency_task",
-    "name": "std.concurrency.task.task_scope.cancel_all"
+    "name": "std.concurrency.task.task_scope.cancel"
   },
   {
     "family": "concurrency_task",
-    "name": "std.concurrency.task.TaskScope.cancel_all"
-  },
-  {
-    "family": "concurrency_task",
-    "name": "std.concurrency.task.with_task_scope"
+    "name": "std.concurrency.task.TaskScope.cancel"
   },
   {
     "family": "concurrency_task",

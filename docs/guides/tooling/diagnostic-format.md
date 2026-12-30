@@ -122,7 +122,6 @@ Reml コンパイラ (`remlc`) は、エラー、警告、情報メッセージ�
 
 ### 代表的な警告コード
 
-- `effects.contract.must_await` : `@must_await` が付いた関数の戻り値（`Future`/`Task`）を await せずに破棄した場合に警告。
 - `effects.async.task_unjoined` : `std.concurrency.*` 側の spawn API で生成された Task が `join` されないまま終了した場合に警告。
 
 ### LSP 互換形式

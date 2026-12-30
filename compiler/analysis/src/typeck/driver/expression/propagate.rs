@@ -5,7 +5,7 @@ use super::super::{
     TypedExprKindDraft,
 };
 
-use super::super::{expand_type_aliases, infer_expr_with_expected, TypecheckViolationKind};
+use super::super::{expand_type_aliases, task_escape, task_type, infer_expr_with_expected, TypecheckViolationKind};
 use crate::parser::ast::Propagation;
 
 pub(in crate::typeck::driver) fn active(state: &InferState<'_, '_>) -> bool {
@@ -243,6 +243,9 @@ pub(in crate::typeck::driver) fn infer(
             }
             result
         }
+        Propagation::Explicit if matches!(inner.kind, ExprKind::Spawn { .. }) => {
+            infer_spawn(expr, inner, expected, state)
+        }
         Propagation::Binding | Propagation::Explicit => {
             let before = state.violations.len();
             expect_success(inner, expected, state);
@@ -288,6 +291,71 @@ pub(in crate::typeck::driver) fn infer(
             opened
         }
     }
+}
+
+/// `try spawn 式` を推論する。式の `Err` は `scope` が今の関数へ返し、値は成功の `Task` になる。
+fn infer_spawn(
+    expr: &Expr,
+    spawn: &Expr,
+    expected: Option<&Type>,
+    state: &mut InferState<'_, '_>,
+) -> TypedExprDraft {
+    if let (ExprKind::Spawn { expr: work }, Some(Type::App { constructor, arguments })) = (
+        &spawn.kind,
+        expected.map(|ty| state.solver.substitution().apply(ty)),
+    ) {
+        if constructor == "Task" && arguments.len() == 1 {
+            expect_success(work, Some(&arguments[0]), state);
+        }
+    }
+    let task = infer_expr_with_state(spawn, state);
+    let result = match state.solver.substitution().apply(&task.ty) {
+        Type::App { arguments, .. } if arguments.len() == 1 => arguments[0].clone(),
+        _ => Type::builtin(BuiltinType::Unknown),
+    };
+    let result = if carrier(&result) {
+        result
+    } else {
+        expand_type_aliases(&result, state.env, state.violations)
+    };
+    let success = match &result {
+        Type::App { constructor, arguments } if constructor == "Result" && arguments.len() == 2 => {
+            if state.loop_context.scopes.is_empty() {
+                error(expr, state, "language.spawn.try_outside_scope",
+                    "`try spawn` の失敗を受け取る `scope` がありません。同じ関数、ラムダ、タスクの中の `scope` に書いてください");
+            } else if state.context.kind != ContextKind::Function || state.context.root_expr_span.is_none() {
+                state.violations.push(TypecheckViolation::propagate_outside_boundary(
+                    expr.span,
+                    state.context.name.map(str::to_owned),
+                ));
+            } else {
+                task_escape::leaving(&arguments[1], expr.span, task_escape::Route::Error, state);
+                state.stats.propagate_requirements.push(PropagateRequirement {
+                    span: expr.span,
+                    carrier: PropagateCarrier::Result {
+                        error: arguments[1].clone(),
+                    },
+                });
+            }
+            arguments[0].clone()
+        }
+        Type::Builtin(BuiltinType::Unknown) => Type::builtin(BuiltinType::Unknown),
+        other => {
+            let label = other.label();
+            error(expr, state, "language.spawn.try_requires_result",
+                &format!("`try spawn` の式の型は `Result<T, E>` でなければなりませんが、`{label}` です。失敗しない式は `spawn` で起動してください"));
+            state.var_gen.fresh_type()
+        }
+    };
+    let dicts = task.dict_ref_ids.clone();
+    make_typed(
+        expr,
+        TypedExprKindDraft::Propagate {
+            expr: Box::new(task),
+        },
+        task_type(success),
+        dicts,
+    )
 }
 
 pub(super) fn infer_operand(
@@ -362,6 +430,9 @@ pub(super) fn infer_operand(
                         state.context.name.map(|name| name.to_string()),
                     ));
             } else {
+                if let PropagateCarrier::Result { error } = &carrier {
+                    task_escape::leaving(error, expr.span, task_escape::Route::Error, state);
+                }
                 state
                     .stats
                     .propagate_requirements

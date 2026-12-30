@@ -1,0 +1,59 @@
+type Point = { x: i64, y: f64 }
+
+fn text(n: i64) -> string { pause(5); "文字{n}" }
+fn point(n: i64) -> Point { Point { x: n, y: 1.5 } }
+fn pair(n: i64) -> (i64, string) { (n, "組") }
+fn maybe(n: i64) -> Option<string> { Some("有{n}") }
+fn items(n: i64) -> List<i64> { [n, n + 1] }
+fn letter() -> char { 'あ' }
+fn named(n: i64) -> Result<string, string> { Ok("名{n}") }
+
+fn values() -> Result<string, string> {
+  scope {
+    let a = spawn text(1)
+    let b = spawn point(2)
+    let c = spawn pair(3)
+    let d = spawn maybe(4)
+    let e = spawn items(5)
+    let f = spawn { letter() }
+    let g = try spawn named(6)
+    let p = join b
+    let (n, s) = join c
+    let o = match join d with | Some(v) -> v | None -> "無"
+    var total = 0
+    for v in join e { total = total + v }
+    Ok("{join a} {p.x} {p.y} {n}{s} {o} {total} {join f} {join g}")
+  }
+}
+
+fn waits_for_children() -> string { scope { let _ = spawn slow(20, 3); "本体の値" } }
+
+fn tree(n: i64) -> i64 {
+  if n == 0 { 1 } else {
+    scope { let a = spawn tree(n - 1); let b = spawn tree(n - 1); (join a) + (join b) }
+  }
+}
+
+fn pick() -> string {
+  race {
+    | let n = slow(10, 1) -> "速い{n}"
+    | endless("遅い枝") -> "遅い"
+  }
+}
+
+fn limit() -> Result<i64, string> {
+  race {
+    | let n = endless("期限切れの枝") -> Ok(n)
+    | pause(20) -> Err("期限切れ")
+  }
+}
+
+fn main() -> () {
+  match values() with | Ok(v) -> println(v) | Err(e) -> println("失敗 {e}")
+  println(waits_for_children())
+  println("木 {tree(6)}")
+  println(pick())
+  show(limit())
+  scope { for i in 0..200 { let _ = spawn text(i) } }
+  println("終わり")
+}

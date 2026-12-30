@@ -100,6 +100,10 @@ pub(crate) enum SuspensionRequest {
     ChannelReceive { receiver: Rc<ChannelEndpoint>, cancellation: Rc<Cell<bool>>, started: i128 },
     ActorReply(Rc<ActorReply>),
     ScopeJoin { scope: u64, deadline: Option<i128> },
+    /// 言語の `scope` のタスクがすべて終わるのを待つ。
+    ScopeFinish(u64),
+    /// `race` の最初の枝が終わるのを待つ。
+    RaceWinner(u64),
     Sync { request: crate::value::sync::SyncRequest, deadline: Option<i128> },
     Effect {
         handler_id: u64,
@@ -114,6 +118,8 @@ pub(crate) enum SuspensionRequest {
 pub(crate) struct Suspension {
     pub(crate) request: SuspensionRequest,
     continuation: Rc<RefCell<Option<ResumeAction>>>,
+    /// 待機を囲む後始末の数。タスクが取り消されても、後始末の待機は最後まで待つ。
+    pub(crate) cleanup_depth: usize,
 }
 
 impl Suspension {
@@ -121,7 +127,13 @@ impl Suspension {
         Self {
             request,
             continuation: Rc::new(RefCell::new(Some(Box::new(|_, input| input)))),
+            cleanup_depth: 0,
         }
+    }
+
+    pub(crate) fn during_cleanup(mut self) -> Self {
+        self.cleanup_depth += 1;
+        self
     }
 
     pub(crate) fn wrap(
@@ -185,7 +197,8 @@ pub(crate) struct Machine<'a> {
     pub(crate) stderr: Vec<u8>,
     pub(crate) stdout_failed: bool,
     pub(crate) closure_generation: u64,
-    pub(crate) cleanup_mode: bool,
+    /// 実行中の後始末の入れ子の数。
+    pub(crate) cleanup_depth: usize,
     pub(crate) cleanup_started: Option<Instant>,
     pub(crate) cleanup_exhausted: bool,
     pub(crate) effect_handlers: Vec<ActiveEffectHandler>,
@@ -202,6 +215,7 @@ pub(crate) struct Machine<'a> {
     pub(crate) next_task_id: u64,
     pub(crate) pending_tasks: HashMap<u64, MirValue>,
     pub(crate) scheduler: crate::eval::scheduler::Scheduler,
+    pub(crate) structured: crate::eval::structured::StructuredScopes,
     pub(crate) cancelled_tasks: HashMap<u64, Option<String>>,
     pub(crate) joined_task_ids: HashSet<u64>,
     pub(crate) next_task_scope_id: u64,

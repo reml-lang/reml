@@ -1,5 +1,5 @@
-// ワーカー上のタスクでの `perform`。タスクごとのハンドラは混ざらず、呼び出し側のハンドラは
-// その場の実行で使え、待ち合わせ側のハンドラはワーカーへ渡した子へ漏れない。
+// ワーカー上のタスクでの `perform`。タスクごとのハンドラは混ざらず、待ち合わせ側のハンドラは
+// ワーカーへ渡した子へ漏れない。
 
 effect Ask : state {
   operation ask : int -> int
@@ -22,59 +22,36 @@ fn work(n: int) -> int !{state} {
   sum
 }
 
-fn main() -> () {
-  let job0 = spawn async { work(0) }
-  let job1 = spawn async { work(1) }
-  let job2 = spawn async { work(2) }
-  let job3 = spawn async { work(3) }
-  let value0 = match join job0 with
-    | Ok(v) -> v
-    | Err(_) -> -1
-  println("task={value0}")
-  let value1 = match join job1 with
-    | Ok(v) -> v
-    | Err(_) -> -1
-  println("task={value1}")
-  let value2 = match join job2 with
-    | Ok(v) -> v
-    | Err(_) -> -1
-  println("task={value2}")
-  let value3 = match join job3 with
-    | Ok(v) -> v
-    | Err(_) -> -1
-  println("task={value3}")
-
-  let outer = handle {
-    let job = spawn async { perform Ask.ask(0) }
-    match join job with
-      | Ok(v) -> v
-      | Err(_) -> -1
-  } with handler Ask {
-    operation ask(_n, resume) { resume(42) }
+fn answered(value: int) -> int {
+  handle { perform Ask.ask(0) } with handler Ask {
+    operation ask(_n, resume) { resume(value) }
     return result { result }
   }
-  println("outer={outer}")
+}
 
-  let job = spawn async {
-    let child = spawn async {
-      handle { perform Ask.ask(0) } with handler Ask {
-        operation ask(_n, resume) { resume(1) }
-        return result { result }
-      }
-    }
+fn nested() -> int {
+  scope {
+    let child = spawn answered(1)
     handle {
       let own = perform Ask.ask(0)
-      let got = match join child with
-        | Ok(v) -> v
-        | Err(_) -> -1
-      own * 10 + got
+      own * 10 + (join child)
     } with handler Ask {
       operation ask(_n, resume) { resume(42) }
       return result { result }
     }
   }
-  let nested = match join job with
-    | Ok(v) -> v
-    | Err(_) -> -1
-  println("nested={nested}")
+}
+
+fn main() -> () {
+  scope {
+    let job0 = spawn work(0)
+    let job1 = spawn work(1)
+    let job2 = spawn work(2)
+    let job3 = spawn work(3)
+    println("task={join job0}")
+    println("task={join job1}")
+    println("task={join job2}")
+    println("task={join job3}")
+  }
+  println("nested={scope { join (spawn nested()) }}")
 }

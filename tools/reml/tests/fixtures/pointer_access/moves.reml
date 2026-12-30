@@ -1,4 +1,4 @@
-// 番地の計算に箱を使わないことと、評価の途中で中断・失敗しても値が変わらないことを確かめる。
+// 番地の計算に箱を使わないことと、評価の途中で失敗しても値が変わらないことを確かめる。
 use std.interop.c.pointer as C
 struct Node { v: i32, w: f64 }
 extern "C" {
@@ -36,7 +36,7 @@ unsafe fn filled<T: CValue>(p: CMutPtr<T>, n: int, value: T) -> T = unsafe {
   C.load_unchecked(C.offset(p, n - 1))
 }
 
-async fn later(index: int) -> int = index
+fn later(index: int) -> int = index
 fn checked(index: int) -> Result<int, string> = if index < 0 { Err("負の添字") } else { Ok(index) }
 unsafe fn read(p: CMutPtr<i32>, index: int) -> Result<i32, string> = unsafe {
   let value = C.load_unchecked(C.offset(p, try checked(index)))
@@ -49,7 +49,7 @@ unsafe fn clear(p: CMutPtr<u8>, index: int) -> Result<int, string> = unsafe {
 fn converted<T, U>(p: CMutPtr<T>) -> CMutPtr<U> = C.cast_mut(p)
 fn mover<T: CValue>(p: CMutPtr<T>) -> (int) -> CMutPtr<T> = i => unsafe C.offset_mut(p, i)
 
-async fn main() -> int = unsafe {
+fn main() -> int = unsafe {
   let region = calloc(1000, 16)
   let nodes: CMutPtr<Node> = C.cast_mut(region)
   let reals: CMutPtr<f64> = C.cast_mut(region)
@@ -62,8 +62,8 @@ async fn main() -> int = unsafe {
   bytes(cells, 200)
   if C.load_unchecked(C.offset(cells, 199)) != 199 { return 4 }
 
-  C.store_unchecked(C.offset_mut(cells, await later(3)), 9)
-  if C.load_unchecked(C.offset(cells, await later(3))) != 9 { return 5 }
+  C.store_unchecked(C.offset_mut(cells, later(3)), 9)
+  if C.load_unchecked(C.offset(cells, later(3))) != 9 { return 5 }
   match read(cells, 3) { | Ok(value) -> if value != 9 { return 6 } else { () } | Err(_) -> return 6 }
   if read(cells, -1).is_ok() || clear(region, -1).is_ok() { return 7 }
   let _ = clear(region, 0)

@@ -30,7 +30,7 @@ token_bits! {
     KeywordVar, KeywordConst, KeywordComptime, KeywordMove, KeywordFn, KeywordTest,
     KeywordExpect, KeywordRequire, KeywordType, KeywordStruct, KeywordEnum, KeywordAlias,
     KeywordNew, KeywordTrait, KeywordImpl, KeywordExtern, KeywordAsync, KeywordAwait,
-    KeywordTry, KeywordYield, KeywordSpawn, KeywordJoin, KeywordEffect, KeywordOperation,
+    KeywordTry, KeywordYield, KeywordSpawn, KeywordScope, KeywordRace, KeywordJoin, KeywordEffect, KeywordOperation,
     KeywordHandler, KeywordPattern, KeywordIf,
     KeywordThen, KeywordElse, KeywordMatch, KeywordWhen, KeywordWith, KeywordFor, KeywordIn,
     KeywordWhile, KeywordLoop, KeywordReturn, KeywordDefer, KeywordUnsafe, KeywordAsm,

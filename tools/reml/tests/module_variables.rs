@@ -130,10 +130,10 @@ fn tasks_share_the_variable() {
 var text = "0"
 var total = 0
 fn main() -> int {
-  let first = spawn async { var i = 0; while i < 5000 { text = "a{i}"; i = i + 1 }; 0 }
-  let second = spawn async { var i = 0; while i < 5000 { let now = text; total = total + now.len() - now.len(); i = i + 1 }; 0 }
-  let _ = join first
-  let _ = join second
+  scope {
+  let _ = spawn { var i = 0; while i < 5000 { text = "a{i}"; i = i + 1 }; 0 }
+  let _ = spawn { var i = 0; while i < 5000 { let now = text; total = total + now.len() - now.len(); i = i + 1 }; 0 }
+  }
   println(text)
   total
 }
@@ -156,8 +156,7 @@ fn main() -> int {
   let twice = () => { let once = () => raise(1); once(); once() }
   let read = () => n
   let count = () => size()
-  let task = spawn async { name = name + "b"; name }
-  println(match join task with | Ok(text) -> text | Err(_) -> "failed")
+  println(scope { join (spawn { name = name + "b"; name }) })
   raise(2)
   twice()
   { var n = 100; let shown = () => n; n = n + 1; println("{shown()} {n}") }

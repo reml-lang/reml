@@ -23,13 +23,6 @@ pub(in super::super::super) fn apply_std_concurrency_stream(
     Ok(())
 }
 
-pub(in super::super::super) fn apply_std_concurrency_task_future(
-    _env: &mut TypeEnv,
-    _var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    Ok(())
-}
-
 pub(in super::super::super) fn apply_std_concurrency_task_spawn(
     _env: &mut TypeEnv,
     _var_gen: &mut TypeVarGen,

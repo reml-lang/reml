@@ -6,8 +6,8 @@
   ],
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "total": 1156,
-    "types": 571,
+    "total": 1155,
+    "types": 570,
     "constructors": 585,
     "needsJudgment": 0
   },
@@ -12426,22 +12426,6 @@
         "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs",
         "compiler/contracts/src/stdlib/v3",
         "authored family: interop"
-      ]
-    },
-    {
-      "category": "type",
-      "surfaceKey": "Future",
-      "currentFrontendOwner": "std.concurrency",
-      "currentRuntimeOwner": "language.prelude",
-      "candidateFamily": "concurrency",
-      "candidateSubfamily": "task",
-      "state": "assigned",
-      "owner": "SIC2-A/concurrency-catalog",
-      "resolutionGate": "SIC2-G10",
-      "evidence": [
-        "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs",
-        "compiler/contracts/src/stdlib/v3",
-        "authored family: concurrency"
       ]
     },
     {

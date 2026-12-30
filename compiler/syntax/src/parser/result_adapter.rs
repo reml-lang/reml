@@ -1,7 +1,7 @@
 //! Builds the public parse result by moving ParsedModule fields and passing the necessary inputs to cfg, AST diagnostics, offset, and legacy reply helpers.
 use super::ast::Module;
 use super::{
-    collect_rec_lambda_diagnostics, collect_use_diagnostics, ParseError, ParseResult,
+    collect_rec_lambda_diagnostics, collect_spawn_scope_diagnostics, collect_use_diagnostics, ParseError, ParseResult,
     ParseResultInput, ParsedModule, Reply, RunConfig, SyntaxRecoveryLimits, SyntaxRecoveryMode,
 };
 use crate::diagnostic::{DiagnosticDomain, DiagnosticSeverity, FrontendDiagnostic};
@@ -202,6 +202,7 @@ fn validate_result_ast(ast: Option<&Module>, diagnostics: &mut Vec<FrontendDiagn
     if let Some(module) = ast {
         collect_use_diagnostics(module, diagnostics);
         collect_rec_lambda_diagnostics(module, diagnostics);
+        collect_spawn_scope_diagnostics(module, diagnostics);
     }
 }
 

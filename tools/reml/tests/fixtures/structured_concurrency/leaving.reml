@@ -1,0 +1,88 @@
+fn load() -> Result<i64, string> {
+  defer println("関数の後始末")
+  scope {
+    defer println("scopeの後始末")
+    let a = try spawn { Ok(endless("兄弟")) }
+    let b = try spawn failing("読めない")
+    Ok((join a) + (join b))
+  }
+}
+
+fn both() -> Result<i64, string> {
+  scope { let a = try spawn working(4); let b = try spawn working(5); Ok((join a) + (join b)) }
+}
+
+fn returned() -> i64 {
+  scope {
+    let _ = spawn endless("returnで離れた子")
+    pause(20)
+    if true { return 5 }
+    6
+  }
+}
+
+fn propagated() -> Result<i64, string> {
+  scope {
+    let a = spawn endless("tryで離れた子")
+    pause(20)
+    let b = try failing("本体の失敗")
+    Ok((join a) + b)
+  }
+}
+
+fn broken() -> i64 {
+  var found = 0
+  for i in 0..5 {
+    scope {
+      if i == 2 { let _ = spawn endless("breakで離れた子"); pause(20); break }
+      let t = spawn slow(1, i)
+      found = found + (join t)
+    }
+  }
+  found
+}
+
+fn inner() -> i64 {
+  defer println("内側の関数の後始末")
+  scope { let a = spawn endless("孫"); join a }
+}
+
+fn outer() -> Result<i64, string> {
+  scope {
+    let x = try spawn failing("外側の子")
+    let y = inner()
+    Ok((join x) + y)
+  }
+}
+
+fn apply(f: (i64) -> Result<i64, string>) -> Result<i64, string> {
+  let result = f(10)
+  println("ラムダから戻った")
+  result
+}
+
+fn cleaning() -> Result<i64, string> {
+  scope {
+    let a = try spawn failing("後始末の中の子")
+    let b = spawn endless("後始末の中の兄弟")
+    Ok((join a) + (join b))
+  }
+}
+
+fn normal() -> i64 { defer show(cleaning()); 1 }
+
+fn twice() -> Result<i64, string> {
+  scope { defer show(cleaning()); let a = try spawn failing("元の失敗"); Ok(join a) }
+}
+
+fn main() -> () {
+  show(load())
+  show(both())
+  println("return {returned()}")
+  show(propagated())
+  println("break {broken()}")
+  show(outer())
+  show(apply(x => scope { let t = try spawn failing("ラムダの子"); Ok((join t) + x) }))
+  println("{normal()}")
+  show(twice())
+}

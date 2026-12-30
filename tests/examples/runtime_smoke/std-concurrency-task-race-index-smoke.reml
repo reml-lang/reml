@@ -5,22 +5,29 @@ use std.collections.slot as Slots
 use std.concurrency.task as Task
 use std.time.duration as Duration
 
-fn main() -> int {
-  let outcome = Task.with_task_scope(scope => {
-    let future = Task.future.map(Task.sleep_async(Duration.from_millis(1)), _ => Slots.new(42))
-    let owner = Task.task_scope.spawn(scope, future)
+fn work() -> Slot<int> {
+  Task.sleep(Duration.from_millis(1))
+  Slots.new(42)
+}
+
+fn first() -> Result<int, AsyncError> {
+  scope jobs {
+    let owner = jobs.spawn(work)
     let tasks = List.singleton(owner)
-    let cancellation = Task.cancellation(scope)
+    let cancellation = Task.cancellation(jobs)
     let first = try Task.race_index(tasks, cancellation)
     let again = try Task.race_index(tasks, cancellation)
     match List.pop_front(tasks) with
       | Some((winner, _)) -> {
-        let slot = try Task.join_task(winner)
+        let slot = try Task.result(winner)
         Ok(if first == 0 && again == 0 then Slots.get(slot) else 2)
       }
       | .None -> Ok(3)
-  })
-  match outcome with
+  }
+}
+
+fn main() -> int {
+  match first() with
     | Ok(code) -> code
     | Err(_) -> 1
 }

@@ -207,8 +207,6 @@ fn is_known_legacy_expr_kind(kind: &str) -> bool {
             | "handle"
             | "resume"
             | "effect_block"
-            | "async"
-            | "await"
             | "unsafe"
             | "asm"
             | "llvm_ir"

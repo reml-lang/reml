@@ -84,14 +84,14 @@ frontend CLI では `--lex-profile ascii` に対応します。これは字句�
 
 LLVM バックエンドでは、非 ASCII 文字を `_uXXXX` や `_uXXXXXX` の形式へ符号化した内部名を使います。ソース上の名前と、バックエンドで使う名前を区別してください。
 
-**予約語。** 次の50語は予約語です。変数、関数、仮引数、レコードのフィールドなどの名前には使えません。使うと `parser.ident.reserved_keyword` などの構文エラーになります。
+**予約語。** 次の48語は予約語です。変数、関数、仮引数、レコードのフィールドなどの名前には使えません。使うと `parser.ident.reserved_keyword` などの構文エラーになります。
 
 | 用途 | 予約語 |
 | --- | --- |
 | モジュール・可視性 | `module`, `use`, `as`, `pub`, `super` |
 | 宣言と定義 | `let`, `var`, `const`, `comptime`, `fn`, `type`, `alias`, `new`, `struct`, `enum`, `trait`, `impl`, `extern`, `effect`, `handler` |
 | 制御構文 | `if`, `then`, `else`, `match`, `with`, `when`, `for`, `in`, `while`, `loop`, `do`, `break`, `continue`, `return`, `defer`, `try`, `unsafe`, `asm` |
-| 非同期 | `async`, `await`, `spawn`, `join`, `yield` |
+| 並行処理・ジェネレータ | `spawn`, `join`, `yield` |
 | 効果操作 | `perform`, `handle` |
 | 再帰・所有権・型制約・真偽値 | `rec`, `move`, `where`, `true`, `false` |
 
@@ -108,6 +108,8 @@ LLVM バックエンドでは、非 ASCII 文字を `_uXXXX` や `_uXXXXXX` の�
 | --- | --- |
 | `test` | モジュール直下のテスト宣言 |
 | `expect`, `require` | テスト本体の文頭 |
+| `scope` | 同じ行に `{`、または名前と `{` が続く式 |
+| `race` | 同じ行に `{` と枝が続く式 |
 | `keep` | `let` と `var` の直前 |
 | `operation` | `effect` 宣言とハンドラの中の操作 |
 | `pattern` | アクティブパターンの宣言 |

@@ -1,0 +1,33 @@
+effect Ask : state {
+  operation ask : int -> int
+}
+
+fn asked() -> i64 { perform Ask.ask(1) }
+
+fn own() -> i64 {
+  handle (asked()) with handler Ask {
+    operation ask(_, resume) { resume(30) }
+    return value { value }
+  }
+}
+
+fn deeper() -> i64 { scope { let _ = spawn endless("捨てられた孫"); pause(20); asked() } }
+
+fn main() -> () {
+  let resumed = handle ({
+    let base = asked()
+    scope { let t = spawn own(); (join t) + base + asked() }
+  }) with handler Ask {
+    operation ask(_, resume) { resume(100) }
+    return value { value }
+  }
+  println("再開 {resumed}")
+
+  let abandoned = handle ({
+    scope { defer println("本体の後始末"); deeper() }
+  }) with handler Ask {
+    operation ask(_, resume) { 7 }
+    return value { value }
+  }
+  println("放棄 {abandoned}")
+}

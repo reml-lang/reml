@@ -1,9 +1,9 @@
 module Examples.Practical.StdConcurrency.Task.BasicSleep
 
 use std.concurrency.task as Task
+use std.time.duration as Duration
 
 fn main() -> string {
-  let _: (Duration) -> Future<()> = Task.sleep_async
-  let _: (Future<()>, (Unit) -> string) -> Future<string> = Task.future.map
+  Task.sleep(Duration.from_millis(1))
   "task:sleep"
 }

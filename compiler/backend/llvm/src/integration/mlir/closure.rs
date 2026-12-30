@@ -13,7 +13,6 @@ pub(super) fn has_callback(function: &Function) -> bool {
 pub(super) struct Entry {
     symbol: String,
     lambda: bool,
-    task: bool,
 }
 
 #[derive(Default)]
@@ -33,21 +32,16 @@ impl Closures {
         if self.entries.is_empty() {
             return;
         }
-        if self.entries.iter().any(|e| e.task) {
-            module.push_str("  llvm.func @reml_std_concurrency_task_cancel(!llvm.ptr, !llvm.ptr)\n  llvm.func @reml_perform1(!llvm.ptr, !llvm.ptr) -> !llvm.ptr\n  llvm.func @reml_std_concurrency_task_join_task(!llvm.ptr) -> !llvm.ptr\n");
-        }
         module.push_str("  llvm.func @reml_closure_new(!llvm.ptr, !llvm.ptr) -> !llvm.ptr\n");
         module.push_str(&self.bodies);
         for (index, entry) in self.entries.iter().enumerate() {
-            let (args, types) = match (entry.task, entry.lambda) {
-                (true, _) => ("%env", "!llvm.ptr"),
-                (false, true) => ("%env, %arg", "!llvm.ptr, i64"),
-                (false, false) => ("%arg", "i64"),
+            let (args, types) = if entry.lambda {
+                ("%env, %arg", "!llvm.ptr, i64")
+            } else {
+                ("%arg", "i64")
             };
             writeln!(module, "  llvm.func internal @reml_mlir_callback{index}(%env: !llvm.ptr, %argc: i64, %args: !llvm.ptr) -> !llvm.ptr {{").unwrap();
-            if !entry.task {
-                module.push_str("    %boxed_arg = llvm.load %args : !llvm.ptr -> !llvm.ptr\n    %arg = llvm.call @reml_unbox_i64(%boxed_arg) : (!llvm.ptr) -> i64\n");
-            }
+            module.push_str("    %boxed_arg = llvm.load %args : !llvm.ptr -> !llvm.ptr\n    %arg = llvm.call @reml_unbox_i64(%boxed_arg) : (!llvm.ptr) -> i64\n");
             let symbol = &entry.symbol;
             writeln!(
                 module,
@@ -70,18 +64,13 @@ impl Closures {
 }
 
 impl<'a> FunctionEmitter<'a, '_> {
-    pub(super) fn closure(
-        &mut self,
-        expr: &'a MirWireExpr,
-        locals: &Scope<'a>,
-        task: bool,
-    ) -> Emit<Value> {
+    pub(super) fn closure(&mut self, expr: &'a MirWireExpr, locals: &Scope<'a>) -> Emit<Value> {
         let index = self.runtime.closures.entries.len();
         self.runtime.runtime_values = true;
         self.runtime.panic_checkpoint = true;
         let mut fields = Vec::new();
         match &expr.kind {
-            MirWireExprKind::Identifier { ident } if !task => {
+            MirWireExprKind::Identifier { ident } => {
                 let signature = ident["name"]
                     .as_str()
                     .and_then(|s| self.signatures.get(s))
@@ -90,7 +79,6 @@ impl<'a> FunctionEmitter<'a, '_> {
                 self.runtime.closures.entries.push(Entry {
                     symbol: signature.symbol.clone(),
                     lambda: false,
-                    task,
                 });
             }
             MirWireExprKind::Lambda {
@@ -98,7 +86,7 @@ impl<'a> FunctionEmitter<'a, '_> {
                 params,
                 captures,
             } => {
-                if params.len() != usize::from(!task)
+                if params.len() != 1
                     || params
                         .iter()
                         .any(|p| TypeParser::new(self.sum_types).parse(&p.ty) != Ok(I64))
@@ -114,7 +102,7 @@ impl<'a> FunctionEmitter<'a, '_> {
                         .ok_or_else(|| self.error(expr, "捕捉元がありません"))?;
                     if capture.mutable
                         || matches!(binding, Binding::Slot { mutable: true, .. })
-                        || !(ty == I64 || (!task && ty == ValueType::Text))
+                        || !(ty == I64 || ty == ValueType::Text)
                     {
                         return Err(
                             self.error(expr, "捕捉は不変の i64 と同期ラムダの文字列に限ります")
@@ -130,7 +118,6 @@ impl<'a> FunctionEmitter<'a, '_> {
                 self.runtime.closures.entries.push(Entry {
                     symbol: symbol.clone(),
                     lambda: true,
-                    task,
                 });
                 let mut output = String::new();
                 let mut nested = FunctionEmitter::new(
@@ -192,12 +179,7 @@ impl<'a> FunctionEmitter<'a, '_> {
             "{address} = llvm.mlir.addressof @reml_mlir_callback{index} : !llvm.ptr"
         ));
         self.line(format_args!("{closure} = llvm.call @reml_closure_new({env}, {address}) : (!llvm.ptr, !llvm.ptr) -> !llvm.ptr"));
-        // タスク用の一時参照は spawn 完了直後に呼び出し側で解放する。
-        Ok(if task {
-            closure
-        } else {
-            self.track_managed(closure)
-        })
+        Ok(self.track_managed(closure))
     }
 
     pub(super) fn indirect_call(

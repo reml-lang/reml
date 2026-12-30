@@ -27,13 +27,18 @@ pub(in crate::codegen) fn result_is_owned(expr: &MirExpr, ssa: &LlvmBuilder) -> 
                 effect,
                 standard_io,
                 ..
-            } => !standard_io && is_user_operation(effect),
+            } => !standard_io && (is_user_operation(effect) || returns_task_value(effect)),
             _ => false,
         }
 }
 
 fn is_user_operation(effect: &str) -> bool {
     !effect.starts_with("effect.")
+}
+
+/// タスクの結果を、所有権付きの箱で受け取る操作か。
+fn returns_task_value(effect: &str) -> bool {
+    matches!(effect, "effect.async.join" | "effect.async.race_take")
 }
 
 /// 共通の参照カウントで、ハンドラとの受け渡しの所有権を表せる型か。
@@ -253,7 +258,10 @@ pub(in crate::codegen) fn perform(
     // spawn は必要な参照をキュー側で保持する。呼び出し式で作った
     // ラムダだけをここで解放し、既存の束縛から借りた参照には触れない。
     let spawned_closure = (!ssa.is_wasm_target()
-        && effect == "effect.async.spawn"
+        && matches!(
+            effect,
+            "effect.async.spawn" | "effect.async.spawn_try" | "effect.async.race_arm"
+        )
         && expr_map
             .get(argument)
             .is_some_and(|arg| matches!(arg.kind, MirExprKind::Lambda { .. })))
@@ -300,7 +308,7 @@ pub(in crate::codegen) fn perform(
         instrs,
     };
     let expected_ty = infer_expr_llvm_type(expr_id, expr_map, ssa);
-    if user_operation {
+    if user_operation || returns_task_value(effect) {
         let source_ty = expr_map.get(&expr_id).map(|expr| expr.ty.as_str());
         receive(expected_ty, source_ty, performed, "perform", ssa)
     } else {

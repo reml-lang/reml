@@ -1,0 +1,18 @@
+module Book.V10.SpawnJoin
+
+use std.concurrency.task as Task
+use std.time.duration as Duration
+
+fn delayed(value: int) -> int {
+  Task.sleep(Duration.from_millis(1))
+  value
+}
+
+fn main() -> int {
+  let total = scope {
+    let left = spawn delayed(40)
+    let right = spawn delayed(2)
+    (join left) + (join right)
+  }
+  if total == 42 then 0 else 1
+}

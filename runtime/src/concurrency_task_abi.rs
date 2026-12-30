@@ -2,9 +2,9 @@
 use super::{
     config_i64_from_value, dec_ref, inc_ref, p50_cancellation_owner, p50_cancellation_requested,
     p50_foreign_payload, p50_receive_error, p50_sync_deadline_error, reml_adt_payload,
-    reml_foreign_owner_new, reml_get_type_tag, reml_is_ctor_tag, reml_result_ok_payload,
-    reml_tuple_from, reml_unbox_i64, REML_TAG_ADT, REML_TAG_CLOSURE, REML_TAG_INT, REML_TAG_LIST,
-    REML_TAG_STRING, RESULT_TAG_ERR,
+    reml_foreign_owner_new, reml_get_type_tag, reml_is_ctor_tag, reml_result_err_payload,
+    reml_result_ok_payload, reml_unbox_i64, REML_TAG_CLOSURE, REML_TAG_INT, REML_TAG_LIST,
+    RESULT_TAG_ERR,
 };
 use crate::reml_box_i64;
 use once_cell::sync::Lazy;
@@ -27,11 +27,6 @@ const P50_RESTART_STRATEGY_MAGIC: u64 = 0x5245_4d4c_5253_5452;
 const P50_SCHEDULER_MAGIC: u64 = 0x5245_4d4c_5343_4844;
 extern "C" {
     fn reml_native_task_call_payload_v1(closure: *mut c_void) -> *mut c_void;
-    fn reml_native_task_call_with_args_v1(
-        closure: *mut c_void,
-        argc: i64,
-        args: *mut *mut c_void,
-    ) -> *mut c_void;
     fn reml_native_task_run_ready_v1(
         future: *mut c_void,
         poll: unsafe extern "C" fn(*mut c_void, *mut *mut c_void) -> i32,
@@ -45,11 +40,16 @@ extern "C" {
     fn reml_native_task_workers_enabled_v1() -> bool;
     fn reml_native_task_spawn_v1(future: *mut c_void, scope_id: u64) -> *mut c_void;
     fn reml_native_task_scope_cancel_members_v1(scope_id: u64);
+    fn reml_native_task_scope_wait_children_v1(scope_id: u64) -> bool;
     fn reml_native_task_scope_join_members_v1(scope_id: u64) -> *mut c_void;
-    fn reml_native_task_start_select_candidate_v1(future: *mut c_void) -> *mut c_void;
-    fn reml_native_task_release_select_candidate_v1(task: *mut c_void);
-    fn reml_native_task_is_select_candidate_v1() -> bool;
-    fn reml_native_async_error_to_structural_v1(result: *mut c_void) -> *mut c_void;
+    fn reml_native_task_race_works_v1(
+        works: *const *mut c_void,
+        count: usize,
+        first_ok: bool,
+        winner: *mut usize,
+        results: *mut *mut c_void,
+    ) -> i32;
+    fn reml_native_task_poll_cancellation_v1() -> bool;
     fn reml_native_task_race_poll_v3(
         handles: *const *mut c_void,
         count: usize,
@@ -108,25 +108,11 @@ impl RuntimeP50TaskOutcome {
     }
 }
 
-#[allow(dead_code)] // The Ready producer is for Rust ABI tests of mapped and timeout owners.
+/// 処理系の内部で起動する、クロージャではない計算。
 enum RuntimeP50FutureSource {
+    #[cfg(test)]
     Ready(usize),
-    Sleep {
-        duration: StdDuration,
-    },
-    Map {
-        future: usize,
-        mapper: usize,
-    },
-    Timeout {
-        future: usize,
-        duration: StdDuration,
-    },
-    Select {
-        futures: usize,
-        cleanup_timeout: Result<Option<StdDuration>, ()>,
-    },
-    ActorRequest(crate::actor_system_abi::ActorRequest),
+    Sleep { duration: StdDuration },
 }
 
 struct RuntimeP50Future {
@@ -183,19 +169,9 @@ impl Drop for RuntimeP50Future {
             return;
         };
         match source {
+            #[cfg(test)]
             RuntimeP50FutureSource::Ready(value) => unsafe { dec_ref(value as *mut c_void) },
             RuntimeP50FutureSource::Sleep { .. } => {}
-            RuntimeP50FutureSource::Map { future, mapper } => unsafe {
-                dec_ref(future as *mut c_void);
-                dec_ref(mapper as *mut c_void);
-            },
-            RuntimeP50FutureSource::Timeout { future, .. } => unsafe {
-                dec_ref(future as *mut c_void);
-            },
-            RuntimeP50FutureSource::Select { futures, .. } => unsafe {
-                dec_ref(futures as *mut c_void);
-            },
-            RuntimeP50FutureSource::ActorRequest(_) => {}
         }
     }
 }
@@ -306,7 +282,7 @@ fn is_future(value: *mut c_void) -> bool {
     is_closure_future(value) || p50_future_from_value(value).is_some()
 }
 
-pub(super) fn p50_future_take_ready(value: *mut c_void) -> Option<*mut c_void> {
+fn p50_future_take_ready(value: *mut c_void) -> Option<*mut c_void> {
     if is_closure_future(value) {
         return Some(unsafe { reml_native_task_call_payload_v1(value) });
     }
@@ -317,28 +293,12 @@ pub(super) fn p50_future_take_ready(value: *mut c_void) -> Option<*mut c_void> {
         .expect("P50 future mutex poisoned")
         .take()?;
     match source {
+        #[cfg(test)]
         RuntimeP50FutureSource::Ready(value) => Some(value as *mut c_void),
         RuntimeP50FutureSource::Sleep { duration } => {
             wait_for_future_timer(duration);
             Some(std::ptr::null_mut())
         }
-        RuntimeP50FutureSource::Map { future, mapper } => mapped_future_ready(future, mapper),
-        RuntimeP50FutureSource::Timeout { future, duration } => {
-            timed_future_ready(future, duration)
-        }
-        RuntimeP50FutureSource::Select {
-            futures,
-            cleanup_timeout,
-        } => {
-            let list = futures as *mut c_void;
-            let mut result = select_future_list(list, cleanup_timeout);
-            unsafe { dec_ref(list) };
-            if unsafe { reml_is_ctor_tag(result, RESULT_TAG_ERR) } {
-                result = unsafe { reml_native_async_error_to_structural_v1(result) };
-            }
-            Some(result)
-        }
-        RuntimeP50FutureSource::ActorRequest(request) => Some(request.run()),
     }
 }
 
@@ -421,15 +381,10 @@ fn p50_task_owner_with_supervision(
     unsafe { reml_foreign_owner_new(payload, release_p50_task as *mut c_void) }
 }
 
-pub(super) fn p50_future_ready_owner(value: *mut c_void) -> *mut c_void {
+#[cfg(test)]
+fn p50_future_ready_owner(value: *mut c_void) -> *mut c_void {
     unsafe { inc_ref(value) };
     new_standard_future(RuntimeP50FutureSource::Ready(value as usize))
-}
-
-pub(super) fn p50_actor_request_future(
-    request: crate::actor_system_abi::ActorRequest,
-) -> *mut c_void {
-    new_standard_future(RuntimeP50FutureSource::ActorRequest(request))
 }
 
 #[cfg(all(test, not(feature = "metrics")))]
@@ -472,18 +427,21 @@ fn p50_task_duration(value: *mut c_void) -> Option<StdDuration> {
     Some(StdDuration::from_millis(u64::try_from(millis).ok()?))
 }
 
+/// 指定時間だけ待つ。実行中のタスクが取り消されたら、残りを待たずに取消しを送出する。
 fn wait_for_future_timer(duration: StdDuration) {
-    if !unsafe { reml_native_task_is_select_candidate_v1() } {
+    if !crate::runs_task() {
         std::thread::sleep(duration);
         return;
     }
     let started = Instant::now();
+    let waiting = crate::runtime::async_scheduler::PolledWait::default();
     loop {
         let remaining = duration.saturating_sub(started.elapsed());
-        if remaining.is_zero() || unsafe { reml_native_task_cancel_requested_v1() } {
+        if remaining.is_zero() || unsafe { reml_native_task_poll_cancellation_v1() } {
             return;
         }
-        std::thread::sleep(remaining.min(StdDuration::from_millis(2)));
+        waiting.check();
+        std::thread::sleep(remaining.min(StdDuration::from_millis(5)));
     }
 }
 
@@ -514,23 +472,7 @@ fn p50_spawn_ready_task(
     ))
 }
 
-fn p50_option_string_is_valid(value: *mut c_void) -> bool {
-    if value.is_null() {
-        return true;
-    }
-    if unsafe { reml_get_type_tag(value) } != REML_TAG_ADT {
-        return false;
-    }
-    if unsafe { reml_is_ctor_tag(value, 0) } {
-        return true;
-    }
-    (unsafe { reml_is_ctor_tag(value, 1) }) && {
-        let payload = unsafe { reml_adt_payload(value) };
-        !payload.is_null() && unsafe { reml_get_type_tag(payload) } == REML_TAG_STRING
-    }
-}
-
-/// Finishing a native `with_task_scope` frame brings the Rust child graph for the same scope ID
+/// Finishing a native `with_task_scope_options` frame brings the Rust child graph for the same scope ID
 /// to a terminal state and releases the registry owner exactly once.
 #[export_name = "reml_std_concurrency_task_scope_finish_registered"]
 pub unsafe extern "C" fn reml_std_concurrency_task_scope_finish_registered(
@@ -572,26 +514,8 @@ pub unsafe extern "C" fn reml_std_concurrency_task_scope_finish_registered(
     }
 }
 
-#[export_name = "reml_std_concurrency_task_future_map"]
-pub extern "C" fn reml_std_concurrency_task_future_map(
-    future: *mut c_void,
-    mapper: *mut c_void,
-) -> *mut c_void {
-    if !is_future(future) || mapper.is_null() {
-        return std::ptr::null_mut();
-    }
-    unsafe {
-        inc_ref(future);
-        inc_ref(mapper);
-    }
-    new_standard_future(RuntimeP50FutureSource::Map {
-        future: future as usize,
-        mapper: mapper as usize,
-    })
-}
-
-#[export_name = "reml_std_concurrency_task_join_task"]
-pub extern "C" fn reml_std_concurrency_task_join_task(task: *mut c_void) -> *mut c_void {
+#[export_name = "reml_std_concurrency_task_result_v1"]
+pub extern "C" fn reml_std_concurrency_task_result_v1(task: *mut c_void) -> *mut c_void {
     let Some(task) = p50_task_from_value(task) else {
         let result = unsafe { reml_native_task_join_result_v1(task) };
         return if result.is_null() {
@@ -648,38 +572,114 @@ pub extern "C" fn reml_std_concurrency_task_restart_strategy_permanent(
     unsafe { reml_result_ok_payload(strategy) }
 }
 
-#[export_name = "reml_std_concurrency_task_sleep_async"]
-pub extern "C" fn reml_std_concurrency_task_sleep_async(duration: *mut c_void) -> *mut c_void {
-    let Some(duration) = p50_task_duration(duration) else {
-        return std::ptr::null_mut();
-    };
-    new_standard_future(RuntimeP50FutureSource::Sleep { duration })
+/// 指定時間だけ待つ。負の時間は0として扱う。
+#[export_name = "reml_std_concurrency_task_sleep_v1"]
+pub extern "C" fn reml_std_concurrency_task_sleep_v1(duration: *mut c_void) {
+    if let Some(duration) = p50_task_duration(duration) {
+        wait_for_future_timer(duration);
+    }
 }
 
-#[export_name = "reml_std_concurrency_task_timeout"]
-pub extern "C" fn reml_std_concurrency_task_timeout(
-    future: *mut c_void,
+/// `work` を期限まで実行する。期限を過ぎたら取り消し、後始末を待ってから `Timeout` を返す。
+#[export_name = "reml_std_concurrency_task_timeout_v2"]
+pub extern "C" fn reml_std_concurrency_task_timeout_v2(
     duration: *mut c_void,
+    work: *mut c_void,
 ) -> *mut c_void {
     let Some(duration) = p50_task_duration(duration) else {
-        return std::ptr::null_mut();
+        return unsafe { p50_receive_error(4, "invalid task timeout") };
     };
-    if !is_future(future) {
-        return std::ptr::null_mut();
+    if duration.is_zero() {
+        return unsafe { p50_receive_error(2, "task timeout expired") };
     }
-    unsafe { inc_ref(future) };
-    new_standard_future(RuntimeP50FutureSource::Timeout {
-        future: future as usize,
-        duration,
-    })
+    let timer = new_standard_future(RuntimeP50FutureSource::Sleep { duration });
+    let raced = race_works(&[work, timer], false);
+    unsafe { dec_ref(timer) };
+    match raced {
+        RacedWorks::Finished { index: 0, value } => unsafe { reml_result_ok_payload(value) },
+        RacedWorks::Finished { .. } => unsafe { p50_receive_error(2, "task timeout expired") },
+        RacedWorks::Failed(_) | RacedWorks::Interrupted => std::ptr::null_mut(),
+    }
 }
 
-#[export_name = "reml_std_concurrency_task_spawn"]
-pub extern "C" fn reml_std_concurrency_task_spawn(future: *mut c_void) -> *mut c_void {
-    if is_future(future) && unsafe { reml_native_task_workers_enabled_v1() } {
-        return unsafe { reml_native_task_spawn_v1(future, 0) };
+/// すべての計算を同時に始め、最初に終わった値を返す。候補がなければ `None`。
+#[export_name = "reml_std_concurrency_task_race_v2"]
+pub extern "C" fn reml_std_concurrency_task_race_v2(works: *mut c_void) -> *mut c_void {
+    match race_works(&list_items(works), false) {
+        RacedWorks::Finished { value, .. } => unsafe { reml_option_some(value) },
+        // `None` は NULL で表す。中断したときの値は使われない。
+        RacedWorks::Failed(_) | RacedWorks::Interrupted => std::ptr::null_mut(),
     }
-    p50_spawn_ready_task(future, None, None).unwrap_or(std::ptr::null_mut())
+}
+
+/// 最初に `Ok` で終わった値を返す。すべて失敗したら、失敗を入力順に並べて返す。
+#[export_name = "reml_std_concurrency_task_first_ok_v1"]
+pub extern "C" fn reml_std_concurrency_task_first_ok_v1(works: *mut c_void) -> *mut c_void {
+    match race_works(&list_items(works), true) {
+        RacedWorks::Finished { value, .. } => value,
+        RacedWorks::Failed(results) => unsafe {
+            let errors: Vec<_> = results
+                .iter()
+                .map(|result| reml_adt_payload(*result))
+                .collect();
+            let list = crate::runtime_build_ptr_list_payload(&errors);
+            for result in results {
+                dec_ref(result);
+            }
+            reml_result_err_payload(list)
+        },
+        RacedWorks::Interrupted => std::ptr::null_mut(),
+    }
+}
+
+enum RacedWorks {
+    Finished {
+        index: usize,
+        value: *mut c_void,
+    },
+    /// すべての計算が `Err` を返した。値は入力順に並ぶ。
+    Failed(Vec<*mut c_void>),
+    /// 計算の `panic`、または待っている側の取消しを送出した。
+    Interrupted,
+}
+
+/// 言語の `race` と同じ仕組みで計算を始め、残りの後始末を終えてから結果を返す。
+fn race_works(works: &[*mut c_void], first_ok: bool) -> RacedWorks {
+    let mut results = vec![std::ptr::null_mut(); works.len()];
+    let mut index = works.len();
+    let state = unsafe {
+        reml_native_task_race_works_v1(
+            works.as_ptr(),
+            works.len(),
+            first_ok,
+            &mut index,
+            results.as_mut_ptr(),
+        )
+    };
+    if state == 0 {
+        return RacedWorks::Failed(results);
+    }
+    let selected =
+        (state == 1).then(|| std::mem::replace(&mut results[index], std::ptr::null_mut()));
+    for result in results {
+        unsafe { dec_ref(result) };
+    }
+    match selected {
+        Some(value) => RacedWorks::Finished { index, value },
+        None => RacedWorks::Interrupted,
+    }
+}
+
+fn list_items(list: *mut c_void) -> Vec<*mut c_void> {
+    let mut node = list.cast::<crate::parse::ffi::reml_list_node_t>();
+    let mut items = Vec::new();
+    while !node.is_null() {
+        unsafe {
+            items.push((*node).head);
+            node = (*node).tail;
+        }
+    }
+    items
 }
 
 #[export_name = "reml_std_concurrency_task_spawn_supervised"]
@@ -714,7 +714,7 @@ pub extern "C" fn reml_std_concurrency_task_task_scope_spawn(
     let Some(scope_state) = p50_task_scope_from_value(scope) else {
         return std::ptr::null_mut();
     };
-    if scope_state.cancelled.load(Ordering::Acquire) || scope_state.closed.load(Ordering::Acquire) {
+    if scope_state.closed.load(Ordering::Acquire) {
         return std::ptr::null_mut();
     }
     if let Some(scope_id) = scope_state.registry_id() {
@@ -739,6 +739,11 @@ pub extern "C" fn reml_std_concurrency_task_task_scope_join_all(scope: *mut c_vo
     let Some(scope_state) = p50_task_scope_from_value(scope) else {
         return unsafe { p50_receive_error(11, "invalid task scope") };
     };
+    if let Some(scope_id) = scope_state.registry_id() {
+        if unsafe { reml_native_task_scope_wait_children_v1(scope_id as u64) } {
+            return unsafe { reml_result_ok_payload(std::ptr::null_mut()) };
+        }
+    }
     let children = scope_state
         .children
         .lock()
@@ -758,19 +763,13 @@ pub extern "C" fn reml_std_concurrency_task_task_scope_join_all(scope: *mut c_vo
     unsafe { reml_result_ok_payload(std::ptr::null_mut()) }
 }
 
-#[export_name = "reml_std_concurrency_task_task_scope_cancel_all"]
-pub extern "C" fn reml_std_concurrency_task_task_scope_cancel_all(
-    scope: *mut c_void,
-    reason: *mut c_void,
-) -> *mut c_void {
+/// 起動済みの子へ取消しを要求する。スコープは閉じず、子の回収も行わない。
+#[export_name = "reml_std_concurrency_task_task_scope_cancel_v1"]
+pub extern "C" fn reml_std_concurrency_task_task_scope_cancel_v1(scope: *mut c_void) {
     let Some(scope_state) = p50_task_scope_from_value(scope) else {
-        return unsafe { p50_receive_error(11, "invalid task scope") };
+        return;
     };
-    if !p50_option_string_is_valid(reason) {
-        return unsafe { p50_receive_error(4, "task cancellation reason is not Option<Str>") };
-    }
     scope_state.cancelled.store(true, Ordering::Release);
-    scope_state.closed.store(true, Ordering::Release);
     {
         let children = scope_state
             .children
@@ -781,8 +780,6 @@ pub extern "C" fn reml_std_concurrency_task_task_scope_cancel_all(
     if let Some(scope_id) = scope_state.registry_id() {
         unsafe { reml_native_task_scope_cancel_members_v1(scope_id as u64) };
     }
-    scope_state.close_registry_entry();
-    unsafe { reml_result_ok_payload(std::ptr::null_mut()) }
 }
 
 #[export_name = "reml_std_concurrency_task_cancel"]
@@ -800,14 +797,6 @@ pub extern "C" fn reml_std_concurrency_task_cancellation(scope: *mut c_void) -> 
         return std::ptr::null_mut();
     };
     p50_cancellation_owner(Arc::clone(&scope.cancelled))
-}
-
-#[export_name = "reml_std_concurrency_task_race"]
-pub extern "C" fn reml_std_concurrency_task_race(
-    tasks: *mut c_void,
-    cancellation: *mut c_void,
-) -> *mut c_void {
-    race_task_list(tasks, Some(cancellation), RacePolicy::Completion)
 }
 
 #[export_name = "reml_std_concurrency_task_race_index_v1"]
@@ -874,189 +863,6 @@ pub extern "C" fn reml_std_concurrency_task_with_deadline(
 #[export_name = "reml_std_concurrency_task_yield_now"]
 pub extern "C" fn reml_std_concurrency_task_yield_now() {
     std::thread::yield_now();
-}
-#[inline(always)]
-fn mapped_future_ready(future: usize, mapper: usize) -> Option<*mut c_void> {
-    let before = unsafe { super::reml_panic_generation() };
-    let input = p50_future_take_ready(future as *mut c_void);
-    let output = input.and_then(|input| {
-        if unsafe { super::reml_panic_generation() } != before {
-            unsafe { dec_ref(input) };
-            return None;
-        }
-        if unsafe { reml_native_task_cancel_requested_v1() } {
-            unsafe { dec_ref(input) };
-            return Some(std::ptr::null_mut());
-        }
-        let mut arguments = [input];
-        let output = unsafe {
-            reml_native_task_call_with_args_v1(
-                mapper as *mut c_void,
-                arguments.len() as i64,
-                arguments.as_mut_ptr(),
-            )
-        };
-        unsafe { dec_ref(input) };
-        Some(output)
-    });
-    unsafe {
-        dec_ref(future as *mut c_void);
-        dec_ref(mapper as *mut c_void);
-    }
-    output
-}
-
-#[inline(always)]
-fn timed_future_ready(future: usize, duration: StdDuration) -> Option<*mut c_void> {
-    let output = if duration.is_zero() {
-        Some(unsafe { p50_receive_error(2, "task timeout expired") })
-    } else {
-        let started = Instant::now();
-        p50_future_take_ready(future as *mut c_void).map(|value| {
-            if started.elapsed() > duration {
-                unsafe { dec_ref(value) };
-                unsafe { p50_receive_error(2, "task timeout expired") }
-            } else {
-                unsafe { reml_result_ok_payload(value) }
-            }
-        })
-    };
-    unsafe { dec_ref(future as *mut c_void) };
-    output.or_else(|| Some(unsafe { p50_receive_error(11, "future is not ready") }))
-}
-
-#[export_name = "reml_std_concurrency_task_select"]
-pub extern "C" fn reml_std_concurrency_task_select(futures: *mut c_void) -> *mut c_void {
-    new_select_future(futures, Ok(None))
-}
-
-#[export_name = "reml_std_concurrency_task_select_cancel_remaining"]
-pub extern "C" fn reml_std_concurrency_task_select_cancel_remaining(
-    futures: *mut c_void,
-    cleanup_timeout: *mut c_void,
-) -> *mut c_void {
-    new_select_future(
-        futures,
-        p50_task_duration(cleanup_timeout).map(Some).ok_or(()),
-    )
-}
-
-fn new_select_future(
-    futures: *mut c_void,
-    cleanup_timeout: Result<Option<StdDuration>, ()>,
-) -> *mut c_void {
-    unsafe { inc_ref(futures) };
-    new_standard_future(RuntimeP50FutureSource::Select {
-        futures: futures as usize,
-        cleanup_timeout,
-    })
-}
-
-struct SelectCandidates(Vec<*mut c_void>);
-
-impl Drop for SelectCandidates {
-    fn drop(&mut self) {
-        for &handle in &self.0 {
-            unsafe {
-                reml_native_task_release_select_candidate_v1(handle);
-                dec_ref(handle);
-            }
-        }
-    }
-}
-
-fn select_future_list(
-    futures: *mut c_void,
-    cleanup_timeout: Result<Option<StdDuration>, ()>,
-) -> *mut c_void {
-    let Ok(cleanup_timeout) = cleanup_timeout else {
-        return unsafe { p50_receive_error(4, "invalid Future selection cleanup timeout") };
-    };
-    let mut node = futures.cast::<crate::parse::ffi::reml_list_node_t>();
-    let mut visited = HashSet::new();
-    let mut input = Vec::new();
-    while !node.is_null() {
-        if unsafe { reml_get_type_tag(node.cast()) } != REML_TAG_LIST || !visited.insert(node) {
-            return unsafe { p50_receive_error(11, "invalid Future selection list") };
-        }
-        let future = unsafe { (*node).head };
-        if !is_future(future) {
-            return unsafe { p50_receive_error(11, "invalid Future selection candidate") };
-        }
-        input.push(future);
-        node = unsafe { (*node).tail };
-    }
-    if input.is_empty() {
-        return unsafe { p50_receive_error(11, "Future selection needs at least one candidate") };
-    }
-    let mut candidates = SelectCandidates(Vec::with_capacity(input.len()));
-    for future in input {
-        let handle = unsafe { reml_native_task_start_select_candidate_v1(future) };
-        if handle.is_null() {
-            let error =
-                unsafe { p50_receive_error(13, "could not start a Future selection candidate") };
-            return finish_future_selection(error, &candidates, cleanup_timeout);
-        }
-        candidates.0.push(handle);
-    }
-    let count = candidates.0.len();
-    loop {
-        let mut winner = count;
-        let mut result = std::ptr::null_mut();
-        let cancelled = unsafe { reml_native_task_cancel_requested_v1() };
-        let state = unsafe {
-            reml_native_task_race_poll_v3(
-                candidates.0.as_ptr(),
-                count,
-                count,
-                count,
-                false,
-                cancelled,
-                true,
-                true,
-                &mut winner,
-                &mut result,
-            )
-        };
-        let result = match state {
-            -2 => unsafe { p50_receive_error(1, "Future selection cancelled") },
-            -1 => unsafe { p50_receive_error(11, "invalid Future selection candidate") },
-            0 => continue,
-            1 if unsafe { reml_is_ctor_tag(result, RESULT_TAG_ERR) } => result,
-            1 => unsafe {
-                let value = reml_take_ctor_payload_Ok(result);
-                let index = reml_box_i64(winner as i64);
-                let mut pair = [index, value];
-                let selected = reml_tuple_from(2, pair.as_mut_ptr());
-                dec_ref(index);
-                dec_ref(value);
-                reml_result_ok_payload(selected)
-            },
-            _ => unreachable!("invalid native Future selection state"),
-        };
-        return finish_future_selection(result, &candidates, cleanup_timeout);
-    }
-}
-
-fn finish_future_selection(
-    result: *mut c_void,
-    candidates: &SelectCandidates,
-    cleanup_timeout: Option<StdDuration>,
-) -> *mut c_void {
-    if let Some(timeout) = cleanup_timeout {
-        let nanos = timeout.as_nanos().min(u64::MAX as u128) as u64;
-        if !unsafe {
-            reml_native_task_race_cancel_remaining_v1(
-                candidates.0.as_ptr(),
-                candidates.0.len(),
-                nanos,
-            )
-        } {
-            unsafe { reml_native_task_note_race_cleanup_incomplete_v1() };
-            return unsafe { crate::async_error_abi::race_cleanup_incomplete(result) };
-        }
-    }
-    result
 }
 
 fn scope_registered_is_live(scope_id: i64) -> bool {
@@ -1148,7 +954,7 @@ fn join_unjoined_children(children: &[usize]) -> Result<(), *mut c_void> {
         if task.joined.load(Ordering::Acquire) {
             continue;
         }
-        let joined = reml_std_concurrency_task_join_task(task_ptr);
+        let joined = reml_std_concurrency_task_result_v1(task_ptr);
         if unsafe { reml_is_ctor_tag(joined, RESULT_TAG_ERR) } {
             return Err(joined);
         }
@@ -1340,11 +1146,6 @@ fn race_task_list(
 }
 
 #[cfg(all(test, not(feature = "metrics")))]
-pub(super) fn future_valid(value: *mut c_void) -> bool {
-    p50_future_from_value(value).is_some()
-}
-
-#[cfg(all(test, not(feature = "metrics")))]
 mod lifecycle_tests {
     use super::*;
     use crate::reml_box_i64;
@@ -1374,7 +1175,7 @@ mod lifecycle_tests {
                 dec_ref(position);
             }
             for (task, expected) in [(ready, 42), (later_in_input, 43)] {
-                let joined = reml_std_concurrency_task_join_task(task);
+                let joined = reml_std_concurrency_task_result_v1(task);
                 assert_eq!(reml_unbox_i64(decode_ok_payload(joined)), expected);
                 let task_state = p50_task_from_value(task).unwrap();
                 assert!(matches!(
@@ -1408,43 +1209,7 @@ mod lifecycle_tests {
 
             let delay =
                 crate::time::carrier::duration_into_record(crate::time::Duration::from_millis(1));
-            let sleeping = super::reml_std_concurrency_task_sleep_async(delay);
-            assert!(super::p50_future_from_value(sleeping).is_some());
-            let task = super::reml_std_concurrency_task_spawn(sleeping);
-            assert!(!task.is_null());
-            let joined = super::reml_std_concurrency_task_join_task(task);
-            assert!(reml_is_ctor_Ok(joined));
-            dec_ref(joined);
-            dec_ref(task);
-            dec_ref(sleeping);
-
-            let value = reml_box_i64(17);
-            let ready = super::p50_future_ready_owner(value);
-            dec_ref(value);
-            let timeout = super::reml_std_concurrency_task_timeout(ready, within);
-            let timeout_task = super::reml_std_concurrency_task_spawn(timeout);
-            let timeout_joined = super::reml_std_concurrency_task_join_task(timeout_task);
-            let inner_result = decode_ok_payload(timeout_joined);
-            assert!(reml_is_ctor_Ok(inner_result));
-            assert_eq!(reml_unbox_i64(decode_ok_payload(inner_result)), 17);
-            dec_ref(timeout_joined);
-            dec_ref(timeout_task);
-            dec_ref(timeout);
-            dec_ref(ready);
-
-            let value = reml_box_i64(19);
-            let ready = super::p50_future_ready_owner(value);
-            dec_ref(value);
-            let zero = reml_box_i64(0);
-            let timeout = super::reml_std_concurrency_task_timeout(ready, zero);
-            let timeout_task = super::reml_std_concurrency_task_spawn(timeout);
-            let timeout_joined = super::reml_std_concurrency_task_join_task(timeout_task);
-            assert_async_error_kind(decode_err_payload(decode_ok_payload(timeout_joined)), 2);
-            dec_ref(timeout_joined);
-            dec_ref(timeout_task);
-            dec_ref(timeout);
-            dec_ref(ready);
-            dec_ref(zero);
+            super::reml_std_concurrency_task_sleep_v1(delay);
 
             let scheduler = super::p50_scheduler_owner();
             let value = reml_box_i64(23);
@@ -1456,7 +1221,7 @@ mod lifecycle_tests {
                 scheduler,
             );
             let supervised_task = decode_ok_payload(supervised);
-            let supervised_joined = super::reml_std_concurrency_task_join_task(supervised_task);
+            let supervised_joined = super::reml_std_concurrency_task_result_v1(supervised_task);
             assert_eq!(reml_unbox_i64(decode_ok_payload(supervised_joined)), 23);
             dec_ref(supervised_joined);
             dec_ref(supervised);
@@ -1479,7 +1244,7 @@ mod lifecycle_tests {
             let child = super::reml_std_concurrency_task_task_scope_spawn(scope, child_future);
             let joined_all = super::reml_std_concurrency_task_task_scope_join_all(scope);
             assert!(reml_is_ctor_Ok(joined_all));
-            let joined_again = super::reml_std_concurrency_task_join_task(child);
+            let joined_again = super::reml_std_concurrency_task_result_v1(child);
             assert_async_error_kind(decode_err_payload(joined_again), 11);
             dec_ref(joined_again);
             dec_ref(joined_all);
@@ -1490,13 +1255,10 @@ mod lifecycle_tests {
             let scope = super::p50_task_scope_owner();
             let child_future = super::p50_future_ready_owner(std::ptr::null_mut());
             let child = super::reml_std_concurrency_task_task_scope_spawn(scope, child_future);
-            let cancelled =
-                super::reml_std_concurrency_task_task_scope_cancel_all(scope, std::ptr::null_mut());
-            assert!(reml_is_ctor_Ok(cancelled));
-            let cancelled_join = super::reml_std_concurrency_task_join_task(child);
+            super::reml_std_concurrency_task_task_scope_cancel_v1(scope);
+            let cancelled_join = super::reml_std_concurrency_task_result_v1(child);
             assert_async_error_kind(decode_err_payload(cancelled_join), 1);
             dec_ref(cancelled_join);
-            dec_ref(cancelled);
             dec_ref(child);
             dec_ref(child_future);
             dec_ref(scope);
@@ -1537,7 +1299,7 @@ mod lifecycle_tests {
             );
             // ワーカーで実行する子は、ネイティブのスコープ終了で回収する。
             super::reml_std_concurrency_task_scope_end(scope_id);
-            let joined_again = super::reml_std_concurrency_task_join_task(child);
+            let joined_again = super::reml_std_concurrency_task_result_v1(child);
             assert_async_error_kind(decode_err_payload(joined_again), 11);
             dec_ref(joined_again);
             dec_ref(child);
@@ -1557,7 +1319,7 @@ mod lifecycle_tests {
                 1
             );
             super::reml_std_concurrency_task_scope_end(scope_id);
-            let joined_again = super::reml_std_concurrency_task_join_task(child);
+            let joined_again = super::reml_std_concurrency_task_result_v1(child);
             assert_async_error_kind(decode_err_payload(joined_again), 11);
             dec_ref(joined_again);
             dec_ref(child);
@@ -1574,44 +1336,101 @@ mod task_boundary_tests {
     extern "C" {
         fn reml_closure_new(env: *mut c_void, code: *mut c_void) -> *mut c_void;
     }
-    static MAPPED_CALLS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-    unsafe extern "C" fn mapped_value(
-        _env: *mut c_void,
-        argc: i64,
-        argv: *mut *mut c_void,
+    static CALLS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+    /// 捕捉値を使わない計算を、値を返すクロージャとして作る。
+    fn work(
+        code: unsafe extern "C" fn(*mut c_void, i64, *mut *mut c_void) -> *mut c_void,
     ) -> *mut c_void {
-        assert_eq!(argc, 1);
-        assert!(unsafe { *argv }.is_null());
-        MAPPED_CALLS.fetch_add(1, Ordering::SeqCst);
+        unsafe { reml_closure_new(std::ptr::null_mut(), code as *mut c_void) }
+    }
+    unsafe extern "C" fn quick(_: *mut c_void, _: i64, _: *mut *mut c_void) -> *mut c_void {
+        CALLS.fetch_add(1, Ordering::SeqCst);
         unsafe { reml_box_i64(41) }
+    }
+    /// 取り消されなければ試験の時間を超える。
+    unsafe extern "C" fn endless(_: *mut c_void, _: i64, _: *mut *mut c_void) -> *mut c_void {
+        wait_for_future_timer(StdDuration::from_secs(60));
+        unsafe { reml_box_i64(0) }
+    }
+    unsafe extern "C" fn accepted(_: *mut c_void, _: i64, _: *mut *mut c_void) -> *mut c_void {
+        wait_for_future_timer(StdDuration::from_millis(30));
+        unsafe { reml_result_ok_payload(reml_box_i64(42)) }
+    }
+    unsafe extern "C" fn refused(_: *mut c_void, _: i64, _: *mut *mut c_void) -> *mut c_void {
+        unsafe { reml_result_err_payload(reml_box_i64(7)) }
+    }
+    unsafe extern "C" fn refused_later(_: *mut c_void, _: i64, _: *mut *mut c_void) -> *mut c_void {
+        wait_for_future_timer(StdDuration::from_millis(30));
+        unsafe { reml_result_err_payload(reml_box_i64(8)) }
+    }
+    fn release(values: &[*mut c_void]) {
+        for value in values {
+            unsafe { dec_ref(*value) };
+        }
     }
 
     #[test]
-    fn future_map_takes_source_once_and_zero_timeout_skips_child_evaluation() {
-        MAPPED_CALLS.store(0, Ordering::SeqCst);
+    fn timeout_cancels_late_work_and_zero_skips_it() {
+        CALLS.store(0, Ordering::SeqCst);
         let zero = unsafe { reml_box_i64(0) };
-        let sleeping = reml_std_concurrency_task_sleep_async(zero);
-        let mapper = unsafe { reml_closure_new(std::ptr::null_mut(), mapped_value as *mut c_void) };
-        let mapped = reml_std_concurrency_task_future_map(sleeping, mapper);
-        let timeout = reml_std_concurrency_task_timeout(mapped, zero);
-        let expired = p50_future_take_ready(timeout).unwrap();
-        assert!(unsafe { reml_is_ctor_tag(expired, 1) });
-        assert!(unsafe { reml_is_ctor_tag(net_field_ptr(reml_adt_payload(expired), 0), 2) });
-        assert_eq!(MAPPED_CALLS.load(Ordering::SeqCst), 0);
-        assert!(p50_future_take_ready(timeout).is_none());
-        let value = p50_future_take_ready(mapped).unwrap();
-        assert_eq!(unsafe { reml_unbox_i64(value) }, 41);
-        assert_eq!(MAPPED_CALLS.load(Ordering::SeqCst), 1);
-        assert!(p50_future_take_ready(mapped).is_none());
-        unsafe {
-            dec_ref(value);
-            dec_ref(expired);
-            dec_ref(timeout);
-            dec_ref(mapped);
-            dec_ref(mapper);
-            dec_ref(sleeping);
-            dec_ref(zero);
+        let short = unsafe { reml_box_i64(20) };
+        let long = unsafe { reml_box_i64(60_000) };
+        let quick = work(quick);
+        let late = work(endless);
+        for (duration, work) in [(zero, quick), (short, late)] {
+            let expired = reml_std_concurrency_task_timeout_v2(duration, work);
+            assert!(unsafe { reml_is_ctor_tag(expired, 1) });
+            assert!(unsafe { reml_is_ctor_tag(net_field_ptr(reml_adt_payload(expired), 0), 2) });
+            release(&[expired]);
         }
+        assert_eq!(CALLS.load(Ordering::SeqCst), 0);
+        let finished = reml_std_concurrency_task_timeout_v2(long, quick);
+        assert_eq!(unsafe { reml_unbox_i64(reml_adt_payload(finished)) }, 41);
+        assert_eq!(CALLS.load(Ordering::SeqCst), 1);
+        release(&[finished, late, quick, long, short, zero]);
+    }
+
+    #[test]
+    fn race_and_first_ok_select_a_result_and_finish_the_rest() {
+        let [endless, accepted, refused, refused_later] = [
+            work(endless),
+            work(accepted),
+            work(refused),
+            work(refused_later),
+        ];
+        let candidates =
+            unsafe { crate::runtime_build_ptr_list_payload(&[endless, refused, accepted]) };
+        let first = reml_std_concurrency_task_race_v2(candidates);
+        assert!(unsafe { reml_is_ctor_tag(first, RESULT_TAG_ERR) });
+        let succeeded = reml_std_concurrency_task_first_ok_v1(candidates);
+        assert_eq!(unsafe { reml_unbox_i64(reml_adt_payload(succeeded)) }, 42);
+
+        // 失敗は終わった順ではなく、入力の順に並ぶ。
+        let failing = unsafe { crate::runtime_build_ptr_list_payload(&[refused_later, refused]) };
+        let all_failed = reml_std_concurrency_task_first_ok_v1(failing);
+        assert!(unsafe { reml_is_ctor_tag(all_failed, RESULT_TAG_ERR) });
+        let errors: Vec<_> = list_items(unsafe { reml_adt_payload(all_failed) })
+            .into_iter()
+            .map(|error| unsafe { reml_unbox_i64(error) })
+            .collect();
+        assert_eq!(errors, [8, 7]);
+
+        assert!(reml_std_concurrency_task_race_v2(std::ptr::null_mut()).is_null());
+        let empty = reml_std_concurrency_task_first_ok_v1(std::ptr::null_mut());
+        assert!(unsafe { reml_is_ctor_tag(empty, RESULT_TAG_ERR) });
+        release(&[
+            first,
+            succeeded,
+            all_failed,
+            empty,
+            candidates,
+            failing,
+            endless,
+            accepted,
+            refused,
+            refused_later,
+        ]);
     }
 
     #[test]
@@ -1674,31 +1493,9 @@ pub extern "C" fn reml_runtime_duration_from_millis(value: i64) -> *mut c_void {
     unsafe { reml_box_i64(value) }
 }
 
-#[export_name = "std_u002Econcurrency_u002Etask_u002Esleep_async"]
-pub extern "C" fn reml_runtime_task_sleep_async(_duration: *mut c_void) -> *mut c_void {
-    std::ptr::null_mut()
-}
-
-#[export_name = "std_u002Econcurrency_u002Etask_u002EFuture_u002Emap"]
-pub extern "C" fn reml_runtime_task_future_map(
-    _future: *mut c_void,
-    _mapper: *mut c_void,
-) -> *mut c_void {
-    std::ptr::null_mut()
-}
 #[cfg(test)]
 mod legacy_task_boundary_tests {
     use super::*;
-    use crate::REML_TAG_FOREIGN_OWNER;
-    use std::sync::{
-        atomic::{AtomicUsize, Ordering},
-        Arc,
-    };
-
-    unsafe extern "C" fn release_probe(payload: *mut c_void) {
-        let releases = unsafe { Box::from_raw(payload.cast::<Arc<AtomicUsize>>()) };
-        releases.fetch_add(1, Ordering::SeqCst);
-    }
 
     #[test]
     fn duration_preserves_signed_integer_boxing() {
@@ -1709,25 +1506,6 @@ mod legacy_task_boundary_tests {
                 assert_eq!(reml_unbox_i64(duration), value);
                 dec_ref(duration);
             }
-        }
-    }
-
-    #[test]
-    fn legacy_null_stubs_do_not_consume_inputs() {
-        let releases = Arc::new(AtomicUsize::new(0));
-        let payload = Box::into_raw(Box::new(Arc::clone(&releases))).cast();
-        unsafe {
-            let input = reml_foreign_owner_new(payload, release_probe as *mut c_void);
-            assert!(reml_runtime_task_sleep_async(input).is_null());
-            assert!(reml_runtime_task_future_map(input, input).is_null());
-            assert_eq!(releases.load(Ordering::SeqCst), 0);
-            assert_eq!(reml_get_type_tag(input), REML_TAG_FOREIGN_OWNER);
-            dec_ref(input);
-            assert_eq!(releases.load(Ordering::SeqCst), 1);
-            assert!(reml_runtime_task_sleep_async(std::ptr::null_mut()).is_null());
-            assert!(
-                reml_runtime_task_future_map(std::ptr::null_mut(), std::ptr::null_mut()).is_null()
-            );
         }
     }
 }

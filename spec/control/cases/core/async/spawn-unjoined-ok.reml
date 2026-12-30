@@ -1,4 +1,6 @@
 fn main() -> string {
-  let _ = spawn async { println("子の処理") }
-  "本体の値"
+  scope {
+    let _ = spawn println("子の処理")
+    "本体の値"
+  }
 }

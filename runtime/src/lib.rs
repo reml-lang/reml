@@ -564,29 +564,24 @@ pub use concurrency_sync_abi::{
 mod concurrency_task_abi;
 #[cfg(all(test, not(feature = "metrics")))]
 use concurrency_task_abi::{
-    p50_future_ready_owner, p50_future_take_ready, p50_task_owner, p50_task_scope_owner,
+    p50_task_owner, p50_task_scope_owner,
 };
 pub use concurrency_task_abi::{
-    reml_runtime_duration_from_millis, reml_runtime_task_future_map, reml_runtime_task_sleep_async,
-};
-pub use concurrency_task_abi::{
-    reml_std_concurrency_task_cancel, reml_std_concurrency_task_cancellation,
-    reml_std_concurrency_task_first_success, reml_std_concurrency_task_future_map,
-    reml_std_concurrency_task_join_task, reml_std_concurrency_task_race,
-    reml_std_concurrency_task_race_cancel_remaining,
-    reml_std_concurrency_task_restart_strategy_permanent,
-    reml_std_concurrency_task_scope_finish_registered, reml_std_concurrency_task_select,
-    reml_std_concurrency_task_select_cancel_remaining, reml_std_concurrency_task_sleep_async,
-    reml_std_concurrency_task_spawn, reml_std_concurrency_task_spawn_supervised,
-    reml_std_concurrency_task_task_scope_cancel_all, reml_std_concurrency_task_task_scope_join_all,
-    reml_std_concurrency_task_task_scope_spawn, reml_std_concurrency_task_timeout,
-    reml_std_concurrency_task_try_race, reml_std_concurrency_task_with_deadline,
-    reml_std_concurrency_task_yield_now,
+    reml_runtime_duration_from_millis, reml_std_concurrency_task_cancel, reml_std_concurrency_task_cancellation,
+    reml_std_concurrency_task_first_ok_v1, reml_std_concurrency_task_first_success,
+    reml_std_concurrency_task_race_cancel_remaining, reml_std_concurrency_task_race_index_v1, reml_std_concurrency_task_race_v2,
+    reml_std_concurrency_task_restart_strategy_permanent, reml_std_concurrency_task_result_v1,
+    reml_std_concurrency_task_scope_finish_registered, reml_std_concurrency_task_sleep_v1,
+    reml_std_concurrency_task_spawn_supervised, reml_std_concurrency_task_task_scope_cancel_v1,
+    reml_std_concurrency_task_task_scope_join_all, reml_std_concurrency_task_task_scope_spawn,
+    reml_std_concurrency_task_timeout_v2, reml_std_concurrency_task_try_race,
+    reml_std_concurrency_task_with_deadline, reml_std_concurrency_task_yield_now,
 };
 mod concurrency_control_abi;
 use concurrency_control_abi::{
-    p50_cancellation_from_value, p50_cancellation_owner, p50_cancellation_requested,
-    p50_deadline_from_value, p50_sync_deadline_error,
+    current_task_cancelled, p50_cancellation_from_value, p50_cancellation_owner,
+    p50_cancellation_requested, p50_deadline_from_value, p50_sync_deadline_error,
+    p50_wait_cancelled, runs_task,
 };
 pub(crate) use concurrency_control_abi::{
     p50_deadline_gate, p50_deadline_owner, p50_monotonic_deadline_instant,

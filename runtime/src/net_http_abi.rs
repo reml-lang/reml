@@ -13,6 +13,7 @@ use crate::net_error_abi::{
 };
 use crate::net_http_audit::{with_http_call_audit, HttpCallAudit};
 use crate::net_http_stream::{is_cancelled, is_timeout, HttpStream, CANCELLED_KEY};
+use crate::net_socket_state::{connect_until_cancelled, SocketError};
 use crate::net_url_abi::{
     load_url_handle, make_url_handle_owner, url_id_from_boxed_value, RuntimeUrlHandle,
 };
@@ -336,20 +337,13 @@ pub(super) fn send_http_exchange(
     if let Err(error) = check_http_transport_scheme(&request.url) {
         return error;
     }
-    if crate::p50_cancellation_requested(cancellation) {
+    if crate::p50_wait_cancelled(cancellation) {
         return http_cancelled_before_write();
     }
     audit.begin_attempt(request.url.raw(), &request.method);
     let addr = format!("{}:{}", request.url.host(), request.url.effective_port());
     let timeout = client.timeout_ms.map(std::time::Duration::from_millis);
-    let connection = connect_http_stream(&addr, timeout, &request.url, audit);
-    if crate::p50_cancellation_requested(cancellation) {
-        if let Err(error) = connection {
-            unsafe { dec_ref(error) };
-        }
-        return http_cancelled_before_write();
-    }
-    let stream = match connection {
+    let stream = match connect_http_stream(&addr, timeout, &request.url, cancellation, audit) {
         Ok(stream) => stream,
         Err(error) => return error,
     };
@@ -674,9 +668,10 @@ fn connect_http_stream(
     addr: &str,
     timeout: Option<std::time::Duration>,
     url: &RuntimeUrlHandle,
+    cancellation: *mut c_void,
     audit: &mut HttpCallAudit,
 ) -> Result<TcpStream, *mut c_void> {
-    let stream = match timeout {
+    let connected = match timeout {
         Some(timeout) => {
             let addr = addr.parse().map_err(|_| {
                 http_not_sent_error_result(
@@ -687,15 +682,26 @@ fn connect_http_stream(
                     std::ptr::null_mut(),
                 )
             })?;
-            TcpStream::connect_timeout(&addr, timeout)
+            connect_until_cancelled(cancellation, move || {
+                TcpStream::connect_timeout(&addr, timeout)
+            })
         }
-        None => TcpStream::connect(addr),
+        None => {
+            let addr = addr.to_owned();
+            connect_until_cancelled(cancellation, move || TcpStream::connect(addr))
+        }
     };
-    stream.map_err(|error| {
-        if is_timeout(error.kind()) {
-            audit.timed_out();
+    if crate::p50_wait_cancelled(cancellation) {
+        return Err(http_cancelled_before_write());
+    }
+    connected.map_err(|failure| match failure {
+        SocketError::Io(error) => {
+            if is_timeout(error.kind()) {
+                audit.timed_out();
+            }
+            http_connection_error(&error, url)
         }
-        http_connection_error(&error, url)
+        _ => http_cancelled_before_write(),
     })
 }
 fn http_host_header(url: &RuntimeUrlHandle) -> String {

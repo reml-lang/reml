@@ -970,9 +970,6 @@ pub struct FunctionSignature {
     /// The effect annotation.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub effect: Option<EffectAnnotation>,
-    /// Whether the function is marked `async`.
-    #[serde(default, skip_serializing_if = "is_false")]
-    pub is_async: bool,
     /// Whether the function is marked `unsafe`.
     #[serde(default, skip_serializing_if = "is_false")]
     pub is_unsafe: bool,
@@ -1005,7 +1002,6 @@ impl FunctionSignature {
     ///     ret_type: None,
     ///     where_clause: Vec::new(),
     ///     effect: None,
-    ///     is_async: false,
     ///     is_unsafe: false,
     ///     is_prop: false,
     ///     span,
@@ -1040,7 +1036,6 @@ impl FunctionSignature {
     ///     ret_type: None,
     ///     where_clause: Vec::new(),
     ///     effect: None,
-    ///     is_async: false,
     ///     is_unsafe: false,
     ///     is_prop: false,
     ///     span,
@@ -1088,10 +1083,9 @@ impl FunctionSignature {
             .as_ref()
             .map(|annot| format!(" !{{{}}}", annot.render()))
             .unwrap_or_default();
-        let async_prefix = if self.is_async { "async " } else { "" };
         let unsafe_prefix = if self.is_unsafe { "unsafe " } else { "" };
         format!(
-            "{async_prefix}{unsafe_prefix}fn {}{}({}){}{}{}",
+            "{unsafe_prefix}fn {}{}({}){}{}{}",
             self.name.name, generics, params, ret, where_clause, effect
         )
     }
@@ -1701,19 +1695,6 @@ pub enum ExprKind {
         /// The restricted expression or block.
         body: Box<Expr>,
     },
-    /// An async block expression.
-    Async {
-        /// The block body.
-        body: Box<Expr>,
-        /// Whether the block is marked `move`.
-        #[serde(default, skip_serializing_if = "is_false")]
-        is_move: bool,
-    },
-    /// An `await` expression.
-    Await {
-        /// The awaited expression.
-        expr: Box<Expr>,
-    },
     /// A `yield` expression.
     Yield {
         /// The yielded expression.
@@ -1728,6 +1709,19 @@ pub enum ExprKind {
     Join {
         /// The expression to join.
         expr: Box<Expr>,
+    },
+    /// 起動したタスクの終わりを待つ `scope` 式。
+    Scope {
+        /// 本体で `TaskScope` を借用する名前。
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        name: Option<Ident>,
+        /// The scope body.
+        body: Box<Expr>,
+    },
+    /// 最初に終わった枝を選ぶ `race` 式。
+    Race {
+        /// The arms in source order.
+        arms: Vec<RaceArm>,
     },
     /// A `continue` expression.
     Continue,
@@ -1977,6 +1971,33 @@ pub struct MatchArm {
     pub requires_exit: bool,
     /// Span of the entire arm.
     pub span: Span,
+}
+
+/// `race` 式の枝。
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RaceArm {
+    /// 起動した式の値を受けるパターン。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pattern: Option<Pattern>,
+    /// ほかの枝と同時に始める式。
+    pub work: Expr,
+    /// 選ばれた後に評価する `->` の右側。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub body: Option<Expr>,
+    /// Span of the entire arm.
+    pub span: Span,
+}
+
+impl RaceArm {
+    /// 枝が持つ式を書いた順に返す。
+    pub fn expressions(&self) -> impl Iterator<Item = &Expr> {
+        std::iter::once(&self.work).chain(&self.body)
+    }
+
+    /// 枝が持つ式を書いた順に、書き換えられる形で返す。
+    pub fn expressions_mut(&mut self) -> impl Iterator<Item = &mut Expr> {
+        std::iter::once(&mut self.work).chain(&mut self.body)
+    }
 }
 
 /// Body of a `handle` expression.
@@ -2812,9 +2833,6 @@ pub struct Function {
     /// The effect annotation.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub effect: Option<EffectAnnotation>,
-    /// Whether the function is marked `async`.
-    #[serde(default, skip_serializing_if = "is_false")]
-    pub is_async: bool,
     /// Whether the function is marked `unsafe`.
     #[serde(default, skip_serializing_if = "is_false")]
     pub is_unsafe: bool,
@@ -2850,7 +2868,6 @@ impl Function {
     ///     ret_type: None,
     ///     where_clause: Vec::new(),
     ///     effect: None,
-    ///     is_async: false,
     ///     is_unsafe: false,
     ///     is_prop: false,
     ///     span,
@@ -2887,7 +2904,6 @@ impl Function {
     ///     ret_type: None,
     ///     where_clause: Vec::new(),
     ///     effect: None,
-    ///     is_async: false,
     ///     is_unsafe: false,
     ///     is_prop: false,
     ///     span,
@@ -2940,10 +2956,9 @@ impl Function {
             Visibility::Public => "pub ",
             Visibility::Private => "",
         };
-        let async_prefix = if self.is_async { "async " } else { "" };
         let unsafe_prefix = if self.is_unsafe { "unsafe " } else { "" };
         format!(
-            "{visibility}{async_prefix}{unsafe_prefix}fn {}{}({}){}{}{} = {}",
+            "{visibility}{unsafe_prefix}fn {}{}({}){}{}{} = {}",
             self.name.name,
             generics,
             params,
@@ -4142,17 +4157,13 @@ impl Expr {
                 let tags: Vec<_> = tags.iter().map(|tag| tag.name.as_str()).collect();
                 format!("effect {{{}}} {}", tags.join(", "), body.render())
             }
-            ExprKind::Async { body, is_move } => {
-                if *is_move {
-                    format!("async move {}", body.render())
-                } else {
-                    format!("async {}", body.render())
-                }
-            }
-            ExprKind::Await { expr } => format!("await {}", expr.render()),
             ExprKind::Yield { expr } => format!("yield {}", expr.render()),
             ExprKind::Spawn { expr } => format!("spawn {}", expr.render()),
             ExprKind::Join { expr } => format!("join {}", expr.render()),
+            ExprKind::Scope { name, body } => match name {
+                Some(name) => format!("scope {} {}", name.name, body.render()),
+                None => format!("scope {}", body.render()),
+            },
             other => format!("expr({:?})", other),
         }
     }

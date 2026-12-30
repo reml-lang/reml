@@ -31,7 +31,7 @@ To understand a short program, start with [tokens](source/source-text.md), then 
 - [Bindings and ownership](control/bindings-and-ownership.md) — local names, reassignment, moves, and borrows
 - [Failure and cleanup](control/failure-and-cleanup.md) — `try`, `panic`, `Never`, and `defer`
 - [Effects and capabilities](control/effects.md) — effect rows, purity, operations, handlers, and permissions
-- [Asynchronous code and generators](control/suspended-computation.md) — `async`, `await`, `spawn`, `join`, and `yield`
+- [Concurrency and generators](control/suspended-computation.md) — `scope`, `spawn`, `join`, `race`, and `yield`
 
 ## Compile-time rules
 

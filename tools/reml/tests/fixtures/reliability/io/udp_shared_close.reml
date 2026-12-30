@@ -2,12 +2,12 @@ use package(NetProfile).profile.net.udp as Udp
 use std.concurrency.task as Task
 use std.time as Clock
 
-fn token(cancelled: bool) -> Result<Cancellation, AsyncError> {
-  Task.with_task_scope(scope => {
-    let value = Task.cancellation(scope)
-    if cancelled { let _ = Task.task_scope.cancel_all(scope, None) }
-    Ok(value)
-  })
+fn token(cancelled: bool) -> Cancellation {
+  scope jobs {
+    let value = Task.cancellation(jobs)
+    if cancelled { jobs.cancel() }
+    value
+  }
 }
 
 fn has_error<T>(result: Result<T, NetError>, key: string) -> bool {
@@ -47,9 +47,9 @@ fn run_udp(address: SocketAddress, live: Cancellation, cancelled: Cancellation, 
 }
 
 fn main() -> i64 {
-  match (std.system.env.get("REML_UDP_ADDRESS"), token(false), token(true), Clock.deadline.after(Clock.duration.from_millis(0))) with
-  | (Ok(Option.Some(peer)), Ok(live), Ok(cancelled), Ok(expires)) -> match std.net.addr.parse_socket(peer) with
-    | Ok(address) -> match run_udp(address, live, cancelled, expires) with
+  match (std.system.env.get("REML_UDP_ADDRESS"), Clock.deadline.after(Clock.duration.from_millis(0))) with
+  | (Ok(Option.Some(peer)), Ok(expires)) -> match std.net.addr.parse_socket(peer) with
+    | Ok(address) -> match run_udp(address, token(false), token(true), expires) with
       | Ok(true) -> 42
       | _ -> 2
     | Err(_) -> 1

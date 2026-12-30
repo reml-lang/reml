@@ -188,7 +188,6 @@ fn build_query(
                 })
                 .collect(),
             return_type: canonical_public_type(&typed_function.return_type),
-            is_async: typed_function.is_async,
             is_unsafe: typed_function.is_unsafe,
             call_effects: typed_function
                 .scheme_id

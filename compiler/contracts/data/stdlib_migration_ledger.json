@@ -6,11 +6,11 @@
   ],
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "entries": 2341,
-    "values": 1185,
-    "types": 571,
+    "entries": 2336,
+    "values": 1181,
+    "types": 570,
     "constructors": 585,
-    "authoredCatalog": 2341,
+    "authoredCatalog": 2336,
     "legacyCatalog": 0
   },
   "entries": [
@@ -17864,29 +17864,6 @@
     },
     {
       "category": "type",
-      "surfaceKey": "Future",
-      "family": "concurrency",
-      "subfamily": "task",
-      "baselinePresence": true,
-      "currentPresence": true,
-      "states": {
-        "catalog": "closed",
-        "frontend": "closed",
-        "execution": "not_applicable",
-        "backend": "not_applicable",
-        "abi": "not_applicable",
-        "availability": "not_applicable"
-      },
-      "oldOwners": [
-        "std.concurrency",
-        "language.prelude"
-      ],
-      "findings": [],
-      "gate": "SIC2-G10",
-      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
-    },
-    {
-      "category": "type",
       "surfaceKey": "GcCapability",
       "family": "system",
       "subfamily": "declarations",
@@ -31595,7 +31572,7 @@
     },
     {
       "category": "value",
-      "surfaceKey": "std.concurrency.task.first_success",
+      "surfaceKey": "std.concurrency.task.first_ok",
       "family": "concurrency",
       "subfamily": "sync_task_p50",
       "baselinePresence": true,
@@ -31618,32 +31595,9 @@
     },
     {
       "category": "value",
-      "surfaceKey": "std.concurrency.task.future.map",
+      "surfaceKey": "std.concurrency.task.first_success",
       "family": "concurrency",
-      "subfamily": "task",
-      "baselinePresence": true,
-      "currentPresence": true,
-      "states": {
-        "catalog": "closed",
-        "frontend": "closed",
-        "execution": "closed",
-        "backend": "closed",
-        "abi": "closed",
-        "availability": "closed"
-      },
-      "oldOwners": [
-        "std.concurrency.task.future",
-        "std.concurrency.task"
-      ],
-      "findings": [],
-      "gate": "SIC2-G10",
-      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
-    },
-    {
-      "category": "value",
-      "surfaceKey": "std.concurrency.task.join_task",
-      "family": "concurrency",
-      "subfamily": "task",
+      "subfamily": "sync_task_p50",
       "baselinePresence": true,
       "currentPresence": true,
       "states": {
@@ -31756,53 +31710,7 @@
     },
     {
       "category": "value",
-      "surfaceKey": "std.concurrency.task.select",
-      "family": "concurrency",
-      "subfamily": "sync_task_p50",
-      "baselinePresence": true,
-      "currentPresence": true,
-      "states": {
-        "catalog": "closed",
-        "frontend": "closed",
-        "execution": "closed",
-        "backend": "closed",
-        "abi": "closed",
-        "availability": "closed"
-      },
-      "oldOwners": [
-        "std.concurrency.task",
-        "std.concurrency.task"
-      ],
-      "findings": [],
-      "gate": "SIC2-G10",
-      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
-    },
-    {
-      "category": "value",
-      "surfaceKey": "std.concurrency.task.select_cancel_remaining",
-      "family": "concurrency",
-      "subfamily": "sync_task_p50",
-      "baselinePresence": true,
-      "currentPresence": true,
-      "states": {
-        "catalog": "closed",
-        "frontend": "closed",
-        "execution": "closed",
-        "backend": "closed",
-        "abi": "closed",
-        "availability": "closed"
-      },
-      "oldOwners": [
-        "std.concurrency.task",
-        "std.concurrency.task"
-      ],
-      "findings": [],
-      "gate": "SIC2-G10",
-      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
-    },
-    {
-      "category": "value",
-      "surfaceKey": "std.concurrency.task.sleep_async",
+      "surfaceKey": "std.concurrency.task.result",
       "family": "concurrency",
       "subfamily": "task",
       "baselinePresence": true,
@@ -31825,7 +31733,7 @@
     },
     {
       "category": "value",
-      "surfaceKey": "std.concurrency.task.spawn",
+      "surfaceKey": "std.concurrency.task.sleep",
       "family": "concurrency",
       "subfamily": "task",
       "baselinePresence": true,
@@ -31871,7 +31779,7 @@
     },
     {
       "category": "value",
-      "surfaceKey": "std.concurrency.task.task_scope.cancel_all",
+      "surfaceKey": "std.concurrency.task.task_scope.cancel",
       "family": "concurrency",
       "subfamily": "scope",
       "baselinePresence": true,
@@ -31989,29 +31897,6 @@
       "surfaceKey": "std.concurrency.task.with_deadline",
       "family": "concurrency",
       "subfamily": "sync_task_p50",
-      "baselinePresence": true,
-      "currentPresence": true,
-      "states": {
-        "catalog": "closed",
-        "frontend": "closed",
-        "execution": "closed",
-        "backend": "closed",
-        "abi": "closed",
-        "availability": "closed"
-      },
-      "oldOwners": [
-        "std.concurrency.task",
-        "std.concurrency.task"
-      ],
-      "findings": [],
-      "gate": "SIC2-G10",
-      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
-    },
-    {
-      "category": "value",
-      "surfaceKey": "std.concurrency.task.with_task_scope",
-      "family": "concurrency",
-      "subfamily": "scope",
       "baselinePresence": true,
       "currentPresence": true,
       "states": {

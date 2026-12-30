@@ -866,7 +866,7 @@ try_collectの成功後、返却valueだけでなく元のIterのeffect_labels�
 
 ### 現行補足――RFESH追補: Option/Resultのmust-useとexpect所有権 {#rfesh-v13-errors}
 
-preludeの`Option`と`Result`はcanonical must-use型です。frontendは型metadataと利用者定義type/functionの`@must_use`を同じsemantic pathへ載せ、非tail式文での暗黙破棄を`effects.contract.must_use` warningにします。意図的破棄は`let _ = expr`であり、`@must_await`と重なる場合はmust-awaitをprimaryにして重複表示しません。
+preludeの`Option`と`Result`はcanonical must-use型です。frontendは型metadataと利用者定義type/functionの`@must_use`を同じsemantic pathへ載せ、非tail式文での暗黙破棄を`effects.contract.must_use` warningにします。意図的破棄は`let _ = expr`です。
 
 `Option.expect`と`Result.expect`のSchemeはpureではなく`panic` effectを持ちます。release/production profileでは`effects.lint.expect_in_release` warning、`@no_panic`内ではprofileに関係なくerrorになります。runtime実装がpanicするのにfrontend surfaceだけpureという分裂を作りません。walkthrough索引はprelude type metadata、expect Scheme registration、discarded-expression scan、panic runtime owner、release lint profile判定です。
 
@@ -1212,7 +1212,7 @@ error closureにcounterや高価なformatを入れ、conditionがtrueのとき�
 
 ### 13.20 prelude asyncは型surface
 
-`Future<T>`、`AsyncStream<T>`、`Task<T>`、`TaskScope`はprelude側の型/witnessであり、scheduler mechanismはV12 runtime executionにあります。本巻ではIter PendingとAsyncStreamの接点、および値のownershipだけを扱います。型があることを完全なasync実装とは呼びません。
+`AsyncStream<T>`、`Task<T>`、`TaskScope`はprelude側の型/witnessであり、scheduler mechanismはV12 runtime executionにあります。本巻ではIter PendingとAsyncStreamの接点、および値のownershipだけを扱います。型があることを完全なasync実装とは呼びません。
 
 ### 13.21 iterator FFI境界
 
@@ -1689,7 +1689,7 @@ QueueCollectorを追加すると仮定し、source item、ordering、capacity、
 
 - `prelude/ensure.rs`はguard metadata、diagnostic、EnsureError builder、lazy ensure helpersを持つ。collection pointer/Stage guardを共通診断へ変換する。
 
-- `prelude/async.rs`はFuture/AsyncStream/Task/TaskScopeのprelude型surfaceである。scheduler mechanismはruntime execution ownerへ委ねる。
+- `prelude/async.rs`はAsyncStream/Task/TaskScopeのprelude型surfaceと、runtime内部だけで使うFutureを持つ。scheduler mechanismはruntime execution ownerへ委ねる。
 
 - `prelude/iter/mod.rs`はiter submoduleのfacadeで、base/generator/adapter/terminal/try/ffiを束ねる。独自stateを持たないか確認し、ownerへ進む。
 

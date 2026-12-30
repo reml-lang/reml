@@ -35,7 +35,7 @@ fn exceeded(source: &str) {
 }
 
 const SAY: &str = "fn say() -> int !{io} { println(\"a\"); 1 }\n";
-const LATER: &str = "async fn later() -> int !{io} { println(\"a\"); 1 }\n";
+const LATER: &str = "fn later() -> int !{io} { println(\"a\"); 1 }\n";
 
 #[test]
 fn allows_effects_within_the_bound() {
@@ -69,19 +69,18 @@ fn writes_are_judged_relative_to_the_bounded_range() {
 }
 
 #[test]
-fn creating_a_closure_or_future_does_not_run_it() {
+fn creating_a_closure_does_not_run_it() {
     accepted("fn f() { let g = effect {} { x => { println(\"a\"); x } } }\n");
-    accepted(&format!("{LATER}async fn f() -> int {{ let next = effect {{}} later(); await next }}\n"));
 }
 
 #[test]
-fn awaiting_runs_the_future_inside_the_range() {
-    exceeded(&format!("{LATER}async fn f() -> int {{ effect {{scheduler}} {{ await later() }} }}\n"));
-    exceeded(&format!(
-        "{LATER}async fn f() -> int {{ let next = later(); effect {{scheduler}} {{ await next }} }}\n"
-    ));
+fn starting_a_task_runs_its_body_inside_the_range() {
+    for start in ["join (spawn later())", "join (spawn { let n = later(); n })"] {
+        exceeded(&format!("{LATER}fn f() -> int {{ scope {{ effect {{scheduler}} {{ {start} }} }} }}\n"));
+        accepted(&format!("{LATER}fn f() -> int {{ scope {{ effect {{scheduler, io}} {{ {start} }} }} }}\n"));
+    }
     accepted(&format!(
-        "{LATER}async fn f() -> int {{ effect {{scheduler, io}} {{ await later() }} }}\n"
+        "{LATER}fn f() -> int {{ scope {{ let t = spawn later(); effect {{scheduler}} {{ join t }} }} }}\n"
     ));
 }
 

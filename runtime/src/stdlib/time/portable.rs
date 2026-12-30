@@ -199,8 +199,10 @@ fn wait_with_cancellation(
         return error;
     }
     let outcome = resolve_deadline().and_then(|(provider, deadline)| {
+        let waiting = crate::runtime::async_scheduler::PolledWait::default();
         provider.wait_until(deadline, &|| {
-            crate::p50_cancellation_requested(cancellation)
+            waiting.check();
+            crate::p50_wait_cancelled(cancellation)
         })
     });
     match outcome {

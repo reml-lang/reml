@@ -5,13 +5,14 @@ use std.concurrency.atomic.MemoryOrder
 fn main() -> int = {
   let count = Atomic.new(3)
   let ready = Atomic.new(false)
-  let task = spawn async {
-    let before = Atomic.load(count, MemoryOrder.Acquire)
-    let _ = Atomic.fetch_add(count, before, MemoryOrder.Relaxed)
-    Atomic.store(ready, true, MemoryOrder.Release)
-    before
+  let before = scope {
+    join (spawn {
+      let before = Atomic.load(count, MemoryOrder.Acquire)
+      let _ = Atomic.fetch_add(count, before, MemoryOrder.Relaxed)
+      Atomic.store(ready, true, MemoryOrder.Release)
+      before
+    })
   }
-  let before = match join task with | Ok(value) -> value | Err(_) -> -1
   let after = Atomic.load(count, MemoryOrder.SeqCst)
   let done = Atomic.load(ready, MemoryOrder.SeqCst)
   println("{before} {after} {done}")

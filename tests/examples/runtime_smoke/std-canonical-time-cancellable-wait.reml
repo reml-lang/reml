@@ -12,11 +12,11 @@ fn via_effect(duration: Duration, cancellation: Cancellation) -> Result<(), Asyn
 }
 
 fn sample(cancel_before: bool) -> Result<int, AsyncError> {
-  Task.with_task_scope(scope => {
-    let cancellation = Task.cancellation(scope)
+  scope jobs {
+    let cancellation = Task.cancellation(jobs)
     let duration = Clock.duration.from_millis(5)
     if cancel_before {
-      let _ = Task.task_scope.cancel_all(scope, None)
+      jobs.cancel()
       let module_cancelled = match Clock.sleep(duration, cancellation) with
       | Err(error) -> match error.kind with
         | AsyncErrorKind.Cancelled -> true
@@ -47,7 +47,7 @@ fn sample(cancel_before: bool) -> Result<int, AsyncError> {
         | _ -> Ok(2)
       | _ -> Ok(2)
     }
-  })
+  }
 }
 
 fn main() -> int {

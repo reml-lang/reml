@@ -46,16 +46,19 @@ fn boundary() -> Result<int, int> = Ok(try ({
   }
 }))
 
-fn delayed() -> Result<int, AsyncError> =
+fn delayed() -> Result<int, int> =
   Ok(try {
-    let job = spawn {
-      let start = 42
-      async { let child = read(start); child }
+    scope {
+      let offset = read(2)
+      let job = spawn {
+        let start = 40
+        let child = read(start)
+        child
+      }
+      match join job with
+      | Ok(n) -> n + offset
+      | Err(_) -> 0
     }
-    let value = join job
-    match value with
-    | Ok(n) -> n
-    | Err(_) -> 0
   })
 
 fn number(r: Result<int, int>) -> int =

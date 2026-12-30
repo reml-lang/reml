@@ -230,7 +230,7 @@ definitionを二つcloneして別のsystemへ渡します。Arc callbackは共�
 
 <!-- book-anchor:racpeh-v18-actor-callback-mailbox -->
 
-公開MIR actor sliceはin-memory system、spawn_actor、tell、ask、ask_withを実行します。spawnはinitとhandlerを保存し、各messageでhandler Futureを一度だけdriveします。askは同型reply、ask_withはdecoder一回評価を保証します。mailbox/channelは正のcapacity、identity codec、FIFO、full、empty-open、closed-emptyを別状態にします。
+公開MIR actor sliceはin-memory system、spawn_actor、tell、ask、ask_withを実行します。spawnはinitとhandlerを保存し、各messageでhandlerを一度だけ呼び出します。askは同型reply、ask_withはdecoder一回評価を保証します。mailbox/channelは正のcapacity、identity codec、FIFO、full、empty-open、closed-emptyを別状態にします。
 
 このsliceはsupervision全体ではありません。link、monitor、distributed transport、任意reply protocolは再開条件付きdeferredです。native C callback bridgeはcallbackを破棄した成功を返さず明示Errにする一方、Rust direct actor ownerのnarrow APIとは区別します。教材はhandler出力3回とchannel lifecycleを公開reportで固定します。
 

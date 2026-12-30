@@ -8,8 +8,8 @@ use crate::parser::parse_error::Simple;
 use chumsky::{prelude::*, Parser as ChumskyParser};
 use std::ops::Range;
 
-type FunctionPrefix = (((bool, bool), Span), QualifiedName);
-type MethodPrefix = ((((bool, bool), Span), TypeAnnot), Ident);
+type FunctionPrefix = ((bool, Span), QualifiedName);
+type MethodPrefix = (((bool, Span), TypeAnnot), Ident);
 type SignatureParts<H> = (
     (
         (
@@ -21,18 +21,15 @@ type SignatureParts<H> = (
     Option<EffectAnnotation>,
 );
 
-pub(super) fn build_function_prefix<'src, A, U, Q>(
-    async_flag: A,
+pub(super) fn build_function_prefix<'src, U, Q>(
     unsafe_flag: U,
     qualified_name: Q,
 ) -> impl ChumskyParser<TokenKind, FunctionPrefix, Error = Simple<TokenKind>> + Clone + 'src
 where
-    A: ChumskyParser<TokenKind, bool, Error = Simple<TokenKind>> + Clone + Copy + 'src,
     U: ChumskyParser<TokenKind, bool, Error = Simple<TokenKind>> + Clone + Copy + 'src,
     Q: ChumskyParser<TokenKind, QualifiedName, Error = Simple<TokenKind>> + Clone + Copy + 'src,
 {
-    async_flag
-        .then(unsafe_flag)
+    unsafe_flag
         .then(
             just(TokenKind::KeywordFn)
                 .map_with_span(move |_, span: Range<usize>| range_to_span(span)),
@@ -68,22 +65,19 @@ where
         })
 }
 
-pub(super) fn build_method_prefix<'src, A, U, R, S, I>(
-    async_flag: A,
+pub(super) fn build_method_prefix<'src, U, R, S, I>(
     unsafe_flag: U,
     receiver_type: R,
     separator: S,
     ident: I,
 ) -> impl ChumskyParser<TokenKind, MethodPrefix, Error = Simple<TokenKind>> + Clone + 'src
 where
-    A: ChumskyParser<TokenKind, bool, Error = Simple<TokenKind>> + Clone + Copy + 'src,
     U: ChumskyParser<TokenKind, bool, Error = Simple<TokenKind>> + Clone + Copy + 'src,
     R: ChumskyParser<TokenKind, TypeAnnot, Error = Simple<TokenKind>> + Clone + 'src,
     S: ChumskyParser<TokenKind, (), Error = Simple<TokenKind>> + Clone + Copy + 'src,
     I: ChumskyParser<TokenKind, Ident, Error = Simple<TokenKind>> + Clone + Copy + 'src,
 {
-    async_flag
-        .then(unsafe_flag)
+    unsafe_flag
         .then(
             just(TokenKind::KeywordFn)
                 .map_with_span(move |_, span: Range<usize>| range_to_span(span)),
@@ -198,7 +192,7 @@ fn make_function_signature(
     inline_bounds.append(&mut where_clause);
     let where_clause = inline_bounds;
     let (value, qualified_name) = value;
-    let ((is_async, is_unsafe), fn_span) = value;
+    let (is_unsafe, fn_span) = value;
     let (params, varargs) = params_varargs;
     let effect = effect_after_where;
     let signature_span = range_to_span(span);
@@ -218,7 +212,6 @@ fn make_function_signature(
         ret_type,
         where_clause,
         effect,
-        is_async,
         is_unsafe,
         is_prop: false,
         span: Span::new(fn_span.start.min(signature_span.start), signature_span.end),
@@ -238,7 +231,7 @@ fn make_method_signature(
     let where_clause = inline_bounds;
     let (value, name) = value;
     let (value, receiver) = value;
-    let ((is_async, is_unsafe), fn_span) = value;
+    let (is_unsafe, fn_span) = value;
     let (params, varargs) = params_varargs;
     let effect = effect_after_where;
     let signature_span = range_to_span(span);
@@ -251,7 +244,6 @@ fn make_method_signature(
         ret_type,
         where_clause,
         effect,
-        is_async,
         is_unsafe,
         is_prop: false,
         span: Span::new(fn_span.start.min(signature_span.start), signature_span.end),

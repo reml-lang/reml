@@ -8,8 +8,8 @@ effect Time : time {
 }
 
 fn main() -> int {
-  let result = Task.with_task_scope(scope => {
-    let cancellation = Task.cancellation(scope)
+  let result = scope jobs {
+    let cancellation = Task.cancellation(jobs)
     let negative = Clock.duration.seconds(-1)
     handle perform Time.sleep((negative, cancellation)) with handler Time {
       operation sleep(duration, token, resume) {
@@ -21,7 +21,7 @@ fn main() -> int {
       }
       return value { value }
     }
-  })
+  }
   match result with
   | Ok(_) -> 0
   | Err(_) -> 1

@@ -213,7 +213,7 @@ MIRでも二項演算の意味は残りますが、子式を`Box`で直接所有
 
 ### 情報を保てているか監査する
 
-表現を分けると、変換のたびに必要な情報を落とす危険も生まれます。ソースコード上の綴りとliteral valueの差、byte span、関数の可視性、`async`や`unsafe`のflag、正準API ID、辞書参照などは、必要とする利用者まで届かなければなりません。
+表現を分けると、変換のたびに必要な情報を落とす危険も生まれます。ソースコード上の綴りとliteral valueの差、byte span、関数の可視性、`unsafe`のflag、正準API ID、辞書参照などは、必要とする利用者まで届かなければなりません。
 
 今回の`raw`形式の文字列は小さな監査例になります。字句では元の綴りと`StringKind::Raw`を持ちます。ASTと型付きASTでは区切り記号を除いた値と`raw`の種類を持ちます。MIRのリテラルでも値と`MirStringKind::Raw`が残ります。
 
@@ -816,7 +816,7 @@ substitutionを最終的に適用すると、identifier、literal、binary、blo
 
 ### 型を解いた後の横断検査
 
-constraintを解けばdriverが終わるわけではありません。iterator stage、unsafe audit effect、capability、extern contract、varargs、spec/runtime、native escape hatchなどの横断規則を検査します。辞書参照の下書きへ最終substitutionを適用し、Typed ASTへ反映します。must-await violationなども集めます。
+constraintを解けばdriverが終わるわけではありません。iterator stage、unsafe audit effect、capability、extern contract、varargs、spec/runtime、native escape hatchなどの横断規則を検査します。辞書参照の下書きへ最終substitutionを適用し、Typed ASTへ反映します。未使用のmust-use値も集めます。
 
 これらをすべて「unification failure」と呼ぶと、利用者が直すべき規則を説明できません。型構造の等式、feature gate、capability、実行targetの契約は、同じreportへ集約されても異なる検査です。
 
@@ -4354,7 +4354,7 @@ root spanはserviceの開始位置からquestionの終了位置までです。�
 
 ### unaryは右再帰になる
 
-Not、Minus、Star derefとasync/await/yield/spawn/join/recはrecursive unary parserからchild unaryを取ります。`!!x`はNot(Not(x))、`await spawn f()`はAwait(Spawn(Call))になります。prefix operatorは右から内側へnestします。
+Not、Minus、Star derefとyield/spawn/join/recはrecursive unary parserからchild unaryを取ります。`!!x`はNot(Not(x))、`join spawn f()`はJoin(Spawn(Call))になります。prefix operatorは右から内側へnestします。
 
 asyncは省略可能なmove keywordを取り、ExprKind::Asyncにis_move boolを置きます。sourceのkeywordを別nodeにせず、flagへ抽象化します。
 
@@ -4512,11 +4512,11 @@ flowchart LR
     C --> E
 ```
 
-### async/await/yield/spawn/joinはunaryの再帰に乗る
+### yield/spawn/joinはunaryの再帰に乗る
 
-これらのkeyword expressionはunary parser内にあります。各keywordの後ろで同じunaryを再帰的に呼ぶため、`await spawn task()`のようなchainを木としてnestできます。`async`だけはoptional `move`を読み、`is_move` flagへ落とします。keyword spanとinner spanをunionしてnode全体の範囲にします。
+これらのkeyword expressionはunary parser内にあります。各keywordの後ろで同じunaryを再帰的に呼ぶため、`join spawn task()`のようなchainを木としてnestできます。keyword spanとinner spanをunionしてnode全体の範囲にします。廃止した`async`と`await`もkeywordとして読み、`language.async.retired`と`language.await.retired`で書き換え方を示します。`scope`と`race`はblockを持つ式なので、別のparserで読みます。
 
-precedence上、unaryはcall/postfixより外側、multiplicativeより内側にあります。したがって`await f(x) + y`はまずcall `f(x)`、次にAwait、最後にAddとなります。この順序はdocumentation上の雰囲気ではなく、parser definitionのnestingから読み取ります。
+precedence上、unaryはcall/postfixより外側、multiplicativeより内側にあります。したがって`join f(x) + y`はまずcall `f(x)`、次にJoin、最後にAddとなります。この順序はdocumentation上の雰囲気ではなく、parser definitionのnestingから読み取ります。
 
 ### 制御構文を追加するときの三つの質問
 
@@ -8107,7 +8107,7 @@ None branchでは型推論を試しません。したがって、AST unavailable
 
 ### report accumulatorの初期化
 
-ASTありbranchはmetrics、functions、violations、typed_module、dict_ref_drafts、all_constraints、default_argsを空で作り、must-await function集合を収集します。その後effect gateを通過してからsolver、TypeVarGen、module TypeEnv、Unicode shadow trackerを一つずつ作ります。
+ASTありbranchはmetrics、functions、violations、typed_module、dict_ref_drafts、all_constraints、default_argsを空で作り、must-use function集合を収集します。その後effect gateを通過してからsolver、TypeVarGen、module TypeEnv、Unicode shadow trackerを一つずつ作ります。
 
 ```mermaid
 sequenceDiagram
@@ -8317,13 +8317,13 @@ driverは単純なpositional Vecだけでなくnamed/default argument情報も�
 
 call inferenceを変更する時は、positionalだけのhappy path testでは不十分です。lambda argument、default、named、arity mismatch、Unknown callee、qualified call tableへの影響を分類します。
 
-### 現行補足――RACPEH現行版追補: Future・Task・Actorの型境界
+### 現行補足――RACPEH現行版追補: Task・Actorの型境界
 
 <!-- book-anchor:racpeh-v06-async-type-contracts -->
 
-`spawn`と`TaskScope.spawn`は完了済み値`T`ではなく`Future<T>`を受け取り、`join_task`が`Result<T, AsyncError>`を一度だけ返します。値を直接spawnする旧形は`type.mismatch`で拒否します。`Future.map`は`Future<A>`と`A -> B`から`Future<B>`を作り、MIR drive時にmapperを一度だけ評価します。
+構文の`spawn 式`は、式の型が`T`なら`Task<T>`になり、`join`が`T`を一度だけ返します。標準関数の`TaskScope.spawn`は、完了済みの値`T`ではなく引数のない関数`() -> T`を受け取ります。値を直接渡すと`type.mismatch`で拒否します。取消しを値として受けるときは`Task.result`を使い、型は`Result<T, AsyncError>`です。
 
-channelの`send`/`receive`とactorの`ask`/`ask_with`は同期Resultへ縮退させず、Future内の`AsyncError`を保持します。`ask`は`Message == Reply`の限定入口、`ask_with`はdecoderでReplyを独立させます。型登録の存在はcallback実行やengine対応の証拠ではないため、compile-failと公開実行oracleを対にします。
+channelの`send`/`receive`とactorの`ask`/`ask_with`は完了まで待ち、`Result`として`AsyncError`を返します。`ask`は`Message == Reply`の限定入口、`ask_with`はdecoderでReplyを独立させます。型登録の存在はcallback実行やengine対応の証拠ではないため、compile-failと公開実行oracleを対にします。
 
 ## 23. lambda――scopeを作り、parameterとbodyをArrowへ束ねる
 
@@ -8492,7 +8492,7 @@ module function loopはmetrics.record_functionを呼び、FunctionStats、local 
 
 default expressionがあるparameterは、bodyより先に推論してparameter Typeとの関係を検査します。bodyは`infer_function`へ渡されます。return annotationがあればbody TypeとのEqualをrecordし、unify_with_spanを実行します。bodyにviolationがなくTypeがUnknownであれば、annotation Typeへ置き換えるrecoveryもあります。
 
-asyncならbody TypeをFuture相当へ包みます。yieldがあればgenerator typeへ変換するなどの文脈処理もありますが、effect/asyncの全面的な説明は別巻へ譲ります。V06では「body Typeがそのまま最終的なreturn labelになるとは限らず、function contextのwrapperを経る」という境界だけを押さえます。
+待つ関数でもbody Typeを包みません。yieldがあればgenerator typeへ変換するなどの文脈処理もありますが、effectの全面的な説明は別巻へ譲ります。V06では「body Typeがそのまま最終的なreturn labelになるとは限らず、function contextのwrapperを経る」という境界だけを押さえます。
 
 ### TypedFunctionSummary
 
@@ -11574,7 +11574,7 @@ typed nodeを共有MIRとwire contractへ固定し、producerとconsumerの両�
 
 Remlの型検査が成功したとき、compilerは「式の型が分かった」という一文だけを後段へ渡すのではありません。識別子、call、pattern、effect operation、handler、辞書参照、標準API ID、runtime call ID、source spanを所有する`TypedModule`を作ります。これはparser ASTに注釈を書き足した一時物ではなく、frontendのsolverやparser bufferから独立した所有木です。MIR生成器はこの木を借用して読み、別の所有物として`MirModule`を返します。
 
-本巻の中心は、この変換を「だいたい同じ構造のコピー」と見なさないことにあります。実際には五種類の操作が混在します。第一は保持で、literalの値、式の型、span、解決済みIDなどを運びます。第二は正規化で、`Int`を`i64`へ、`Unit`を`()`へ変えます。第三は合成で、module bindingから隠しfunctionとmodule initを作ります。第四は縮約で、awaitをasync effectのperformへ、interpolated stringをtemplate付きformat callへ変えます。第五は非搬送で、typed moduleにあるactor specやschemeが現在のMIR constructorから落ちます。完全解説とは、成功経路だけでなくこの五分類をfield単位で言える状態を指します。
+本巻の中心は、この変換を「だいたい同じ構造のコピー」と見なさないことにあります。実際には五種類の操作が混在します。第一は保持で、literalの値、式の型、span、解決済みIDなどを運びます。第二は正規化で、`Int`を`i64`へ、`Unit`を`()`へ変えます。第三は合成で、module bindingから隠しfunctionとmodule initを作ります。第四は縮約で、`spawn`と`join`をasync effectのperformへ、interpolated stringをtemplate付きformat callへ変えます。第五は非搬送で、typed moduleにあるactor specやschemeが現在のMIR constructorから落ちます。完全解説とは、成功経路だけでなくこの五分類をfield単位で言える状態を指します。
 
 ```mermaid
 flowchart LR
@@ -11994,42 +11994,40 @@ propagate nodeのflavorはOptionまたはResultだけです。frontend errorが�
 
 ## 10. async familyはeffectへ縮約される
 
-typed `Async`はMIRのzero-argument Lambdaへ変換されます。bodyとcaptureは持ちますが、typed側の`is_move` flagはcurrent loweringで運ばれません。typed `Await`、`Yield`、`Spawn`、`Join`は専用のfrontend MIR variantではなく、stable manifest keyを持つPerformCallへ変わります。
+`spawn`が起動する式はtyped `TaskBody`になり、MIRのzero-argument Lambdaへ変換されます。bodyとcaptureを持ちます。typed `Yield`、`Spawn`、`Join`は専用のfrontend MIR variantではなく、stable manifest keyを持つPerformCallへ変わります。
 
 | typed kind | lowering後 | manifest key |
 | --- | --- | --- |
-| Async | Lambda | なし |
-| Await | Perform | `effect.async.await.v1` |
+| TaskBody | Lambda | なし |
 | Yield | Perform | `effect.generator.yield.v1` |
 | Spawn | Perform | `effect.async.spawn.v1` |
 | Join | Perform | `effect.async.join.v1` |
 
 ```mermaid
 flowchart LR
-  A["async body"] --> L["zero-arg Lambda"]
-  W["await x"] --> P1["Perform async.await.v1"]
+  A["spawnする式"] --> L["zero-arg Lambda"]
   S["spawn f"] --> P2["Perform async.spawn.v1"]
   J["join h"] --> P3["Perform async.join.v1"]
   Y["yield v"] --> P4["Perform generator.yield.v1"]
 ```
 
-共有`MirWireExprKind`にはAsyncとAwaitのvariantも存在しますが、current frontend internal loweringがそれを生成するとは限りません。共有contractは複数のproducerや将来/別経路の表現能力を持ち得ます。wire enumの存在とproducerのreachable setを区別する好例です。また、Yield/Spawn/Join専用のwire variantはなく、effect化がより明確です。
+共有`MirWireExprKind`にYield/Spawn/Join専用のvariantはありません。wire enumに名前がないことと、その操作を表現できないことを区別します。
 
 <!-- walkthrough -->
-### Walkthrough 21: awaitの変換
+### Walkthrough 21: joinの変換
 
-`await task`ではtaskを先にloweringし、そのIDをargumentにしたeffect callを作ります。operation IDは表示spelling `effect.async.await`とversioned manifest key `effect.async.await.v1`から構成されます。式wrapperの戻り型はawait結果型を保ちます。consumerは、sourceにawait keywordがあったかどうかではなく、effect operationとして評価する経路を持ち得ます。
+`join task`ではtaskを先にloweringし、そのIDをargumentにしたeffect callを作ります。operation IDは表示spelling `effect.async.join`とversioned manifest key `effect.async.join.v1`から構成されます。式wrapperの戻り型はtaskの結果型を保ちます。consumerは、sourceにjoin keywordがあったかどうかではなく、effect operationとして評価する経路を持ち得ます。
 
 <!-- walkthrough -->
-### Walkthrough 22: async moveの非搬送
+### Walkthrough 22: captureの搬送
 
-同じbody/captureで`async`と`async move`のtyped fixtureを作ります。current lowering結果のlambda shapeを比較し、`is_move`に対応するfieldがないことを確認します。capture ownership semanticsを後段で区別する必要があるなら、これは単なるdebug metadata追加ではなく意味契約の変更です。typed validationだけで差を消してよいか、interpreter/backend双方を監査します。
+外側の束縛を使う`spawn`と使わない`spawn`のtyped fixtureを作ります。lowering結果のlambdaを比べ、captureの一覧に束縛の名前、型、可変性が残ることを確認します。起動した計算は別のworkerで動くので、captureの所有の扱いは単なるdebug metadataではなく意味契約の一部です。interpreterとbackendの双方で同じ値を読むことを確かめます。
 
 ### 現行補足――RACPEH現行版追補: std.concurrency surfaceとMIR identity
 
 <!-- book-anchor:racpeh-v08-concurrency-surface-lowering -->
 
-frontendはFuture/task、TaskScope、stream batch accessor、channel、actorの選定されたoperationをcanonical pathのままMIRへloweringします。stream inputは対象operationへ直接到達できる有限sliceとし、未実装の`List.range`で先に停止するfixtureを意味論の証拠に使いません。AsyncErrorKindのqualified constructorは`::`形と`.`形をmanifestへ投影します。
+frontendはtask、TaskScope、stream batch accessor、channel、actorの選定されたoperationをcanonical pathのままMIRへloweringします。stream inputは対象operationへ直接到達できる有限sliceとし、未実装の`List.range`で先に停止するfixtureを意味論の証拠に使いません。AsyncErrorKindのqualified constructorは`::`形と`.`形をmanifestへ投影します。
 
 lowering passはoperation identityを保持するだけで、engine実装を作りません。RACPEHのdrift gateはmanifest value集合とinterpreter dispatchの文字列集合を照合し、selected MIR routeが一つでも未接続なら失敗します。native/AOT/JIT/Wasmは別行のavailabilityで管理します。
 
@@ -12191,7 +12189,7 @@ flowchart TB
 
 ### 15.1 full wire expression enum
 
-共有`MirWireExprKind`はcast、format、block、return、propagate、panic、lambda、rec、match、call、binary、condition、loop、effect群、async/await、unsafe、native、access、identifier、literal、unknownを持ちます。tagged enumのfield名とvariant名はJSON contractです。Rust内部のrenameだけのつもりでも、serde renameが変わればwire破壊になります。
+共有`MirWireExprKind`はcast、format、block、return、propagate、panic、lambda、rec、match、call、binary、condition、loop、effect群、unsafe、native、access、identifier、literal、unknownを持ちます。tagged enumのfield名とvariant名はJSON contractです。Rust内部のrenameだけのつもりでも、serde renameが変わればwire破壊になります。
 
 `MirWireExpr`はID、span、kind、type、standard/runtime IDsなどを持ちますが、frontend内部のfieldと完全に同型とは限りません。共有型を正本にするなら、producerが直接共有型を組み立てる設計もあり得ます。現行コードは内部型とserde shapeの整合と、pilotの明示projectionを併用しているため、roundtrip testが特に重要です。
 
@@ -12248,7 +12246,7 @@ sequenceDiagram
 <!-- walkthrough -->
 ### Walkthrough 32: `compute` function
 
-functionはparameter `x: Int`を持ち、bodyはqualified callの結果をpartial active patternでmatchして一方のarmでawaitするものとします。parameter型は`i64`へ正規化されます。callのcalleeとargumentが先にID化され、call親のIDから`compute#N` ledger keyが作られます。match targetはcall ID、patternsとarm bodyは別IDになります。awaitはperformへ変わり、match親が最後にpushされます。
+functionはparameter `x: Int`を持ち、bodyはqualified callの結果をpartial active patternでmatchして一方のarmでjoinするものとします。parameter型は`i64`へ正規化されます。callのcalleeとargumentが先にID化され、call親のIDから`compute#N` ledger keyが作られます。match targetはcall ID、patternsとarm bodyは別IDになります。joinはperformへ変わり、match親が最後にpushされます。
 
 driverはqualified entryへcandidateを補います。debug writerはfunction spanと各expression IDをsource rangeへ結びます。serializerはschema `frontend-mir/0.2`を出します。consumerはheaderをdeserializeできるだけでなくcompatibilityを実行し、currentであることを確認します。この時点でprogramを評価したとはまだ言いません。
 
@@ -12390,7 +12388,7 @@ consumer側ではinterpreterとbackendの双方を検索します。片方がvar
 1. なぜtyped treeのrootがMIR expr ID 0とは限らないのか。
 2. module bindingが二種類のMIR itemを生むのはなぜか。
 3. `dict_ref_ids`と`dict_params`とshared function fieldはどう違うか。
-4. awaitが共有Await variantでなくPerformになるcurrent経路を説明できるか。
+4. `join`が専用のvariantでなくPerformになる経路を説明できるか。
 5. `MirEnvelopeHeader`をdeserializeできてもartifactを受理してはいけないcaseは何か。
 6. pilot rejectionがfull MIR rejectionでないのはなぜか。
 7. type label normalizationが全fieldで同じでない例を二つ挙げられるか。
@@ -12402,7 +12400,7 @@ consumer側ではinterpreterとbackendの双方を検索します。片方がvar
 
 第一の演習では、最小のtyped functionを手で作り、expr vectorを紙に書きます。nested binary、call、ifを入れ、各親より子IDが小さいこと、rootが最後であることを確かめます。次にqualified callへ変え、owner keyを予測します。
 
-第二の演習では、module bindingを三つ作り、合成function名とinit call順を追います。bindingの一つをinterpolated string、もう一つをasync/awaitにし、縮約後のkindを図示します。第三では、partial active patternを含むmatchを作り、inline planとmodule walker planを比較します。
+第二の演習では、module bindingを三つ作り、合成function名とinit call順を追います。bindingの一つをinterpolated string、もう一つを`scope`の中の`spawn`と`join`にし、縮約後のkindを図示します。第三では、partial active patternを含むmatchを作り、inline planとmodule walker planを比較します。
 
 第四では、current artifactをJSONへ出し、schemaをmissing、old、future、foreign、malformedへ一つずつ変えます。JSON parse、shared deserialize、compatibilityのどこで失敗するかを記録します。第五では、composite literalをpilot projectionへ渡し、full module serdeとの結果差を説明します。
 
@@ -12416,7 +12414,7 @@ consumer側ではinterpreterとbackendの双方を検索します。片方がvar
 
 本巻の終点には、schema互換性を検査できるMIR artifactがあります。次巻ではconsumer側へ視点を移し、interpreter loaderがheaderとpayloadをどう受け、function-local expr vectorから値を評価し、scope、call stack、resource、effect handler、debug stateをどう更新するかを追います。
 
-ここで残した問いもV09の入口になります。unreachable expression nodeをconsumerは評価するか。module initを誰がいつ呼ぶか。performへ縮約されたawaitをregistryがどうdispatchするか。function-levelとexpression-levelのdictionary metadataをloaderがどう扱うか。debug source IDとMIR IDから停止位置をどう作るか。V08はこれらを推測で埋めず、transport境界の事実として手渡します。
+ここで残した問いもV09の入口になります。unreachable expression nodeをconsumerは評価するか。module initを誰がいつ呼ぶか。performへ縮約されたjoinをregistryがどうdispatchするか。function-levelとexpression-levelのdictionary metadataをloaderがどう扱うか。debug source IDとMIR IDから停止位置をどう作るか。V08はこれらを推測で埋めず、transport境界の事実として手渡します。
 
 一冊の結論は単純です。MIR loweringは型付き木をコピーする処理ではありません。所有構造を木からID graphへ変え、後段の実行モデルへ合わせて式を縮約し、module lifecycleを合成し、ABIとdebug情報を付け、versioned envelopeへ載せるcompiler phaseです。その価値を理解するには、運ばれた情報だけでなく、正規化された情報、後で補われる情報、そして現在は運ばれない情報を同じ精度で読む必要があります。
 
@@ -12550,7 +12548,7 @@ EffectBlockは静的annotation scopeとruntime handler scopeを同一視しま�
 
 #### B.11 Async、Await、Yield、Spawn、Join
 
-async familyをeffectへ縮約すると、scheduler固有のprimitiveをMIR coreへ増やさずに済みます。operation IDのversion suffixはruntime protocolの進化点になります。awaitのargument/result、spawnのtask/capture、joinのhandle、yieldのvalueが同じPerform shapeへ入るため、operation signature registryが型・arityを区別します。
+async familyをeffectへ縮約すると、scheduler固有のprimitiveをMIR coreへ増やさずに済みます。operation IDのversion suffixはruntime protocolの進化点になります。spawnのtask/capture、joinのhandle、yieldのvalueが同じPerform shapeへ入るため、operation signature registryが型・arityを区別します。
 
 dedicated shared Async/Await variantが残っている理由はcurrent sourceだけから断定しません。migration途中、別producer、互換fixture、将来設計かもしれません。dead variantを削除する前にrepository全体のserde fixturesとconsumer matchを検索します。
 
@@ -12574,7 +12572,7 @@ kindごとのchild accessorをtest helperとして一箇所に作ると、新var
 
 #### C.2 spanとIDは同一性が違う
 
-同じsource spanから複数のMIR nodeが生成されることがあります。interpolationのFormatCallとargument、async keywordからのlambda、awaitからのperform、module bindingからのcall/initなどです。逆に、一つのMIR nodeが合成zero spanを持つこともあります。spanをnodeのunique keyに使ってはいけません。
+同じsource spanから複数のMIR nodeが生成されることがあります。interpolationのFormatCallとargument、`spawn`からのlambdaとperform、module bindingからのcall/initなどです。逆に、一つのMIR nodeが合成zero spanを持つこともあります。spanをnodeのunique keyに使ってはいけません。
 
 handler dedupeがsame-span Resumeを特別に見るのは局所的なheuristicであり、MIR全体でspanが同一ならnodeも同一という一般則ではありません。debug UIで同じlocationに複数のIDがあれば、phase/kind/ownerを併記します。breakpointはsource locationから複数のMIR siteへ展開される可能性があります。
 
@@ -12682,7 +12680,7 @@ effect loweringの核心はkeywordを別enumへ写すことではなく、source
 
 #### F.1 manifest keyのversion
 
-`effect.async.await.v1`のsuffixはoperation protocolのversionを識別します。MIR schema 0.2とは別軸です。MIR schemaを変えずにoperation signature v2を追加する場合、runtime registryが両方を扱うか、frontend feature gateが選ぶかを決めます。manifest keyを表示名から自動生成してversionを失いません。
+`effect.async.join.v1`のsuffixはoperation protocolのversionを識別します。MIR schema 0.2とは別軸です。MIR schemaを変えずにoperation signature v2を追加する場合、runtime registryが両方を扱うか、frontend feature gateが選ぶかを決めます。manifest keyを表示名から自動生成してversionを失いません。
 
 `EffectOpId::from_manifest_key`がhash、intern、string wrapperのどれかを定義で確認します。衝突可能性、serialization representation、process/buildを跨いだ安定性をtestします。ID値だけをsnapshotして生成algorithm変更を困難にするか、manifest keyも併記してmigration可能にするかを設計します。
 
@@ -12702,7 +12700,7 @@ statementの最後がResumeでもtailが別kindなら残します。両方Resume
 
 asyncをzero-arg lambdaにすることで、task開始時にargumentを受けずcapture environmentから値を得ます。spawnがこのlambdaを受けるなら、closure conversionがtask stateを作ります。`is_move`が失われるcaseでは、capture mode fieldに同等情報が既に入るかを確認します。もし各captureがby-value/by-refを持つなら、top-level flagを搬送しなくても意味が保存される可能性があります。
 
-awaitはtask handleをargumentにしたperformで、result typeはwrapperに残ります。joinとの違いがoperation keyだけなら、runtime registry signatureが重要です。yieldはgenerator continuation、spawnはscheduler登録を表します。capability/stage requirementがoperation registryまたはtyped metadataからどこへ運ばれるかを追います。
+joinはtask handleをargumentにしたperformで、result typeはwrapperに残ります。同じ形のperformが並ぶので、runtime registry signatureが重要です。yieldはgenerator continuation、spawnはscheduler登録を表します。capability/stage requirementがoperation registryまたはtyped metadataからどこへ運ばれるかを追います。
 
 #### F.5 effect metadataは権限ではない
 
@@ -12992,7 +12990,7 @@ actorとschemeは互いに独立のschema changeとして扱います。大き�
 
 個別のcapture modeで意味がすでに保存されているかを先に検証します。保存されていれば、top-levelの`is_move`はsource/debug intentとしてoptional fieldにできます。保存されていなければclosure ownershipの意味の修正になり、すべてのconsumerを変更することになります。
 
-AsyncをLambdaへdesugarし続ける場合は、MirLambdaにorigin/capture policyを足します。専用のAsync variantを生成する場合は、effect desugaringの時点を後ろへ動かすことになり、interpreter/backendのbranchが増えます。await Performとの整合、debug stepping、serialization、pilot policyを決めます。
+起動する式をLambdaへdesugarし続ける場合は、MirLambdaにorigin/capture policyを足します。専用のvariantを生成する場合は、effect desugaringの時点を後ろへ動かすことになり、interpreter/backendのbranchが増えます。join Performとの整合、debug stepping、serialization、pilot policyを決めます。
 
 testには、move/non-moveでcaptureされるmutable local、copy value、borrowed referenceを含めます。単にJSONのbooleanを見るだけでなく、consumerのclosure environmentにおけるownershipの差を検証します。native backendでは、lifetimeがcompile-timeだけのものか、runtime layoutへ影響するかを確認します。
 
@@ -13044,7 +13042,7 @@ span byte offset、line start、1-based変換、UTF-16変換の四点を記録�
 
 これはcurrent loweringの意図した縮約であり得ます。typed dumpでAsync、MIRでzero-arg Lambda、body内/周辺のPerform operation keyを追います。shared Async variantの存在だけでproducer bugと断定しません。`is_move`の差が必要な症状なら、capture metadataを比較します。
 
-runtimeがawait専用variantだけを実装していてPerform keyを知らないなら、producer/consumerのprotocol不一致です。schemaがcurrentでもsemantic compatibility bugになります。integration testでoperation registryまでつなぎます。
+runtimeがjoin専用variantだけを実装していてPerform keyを知らないなら、producer/consumerのprotocol不一致です。schemaがcurrentでもsemantic compatibility bugになります。integration testでoperation registryまでつなぎます。
 
 #### L.6 capability情報がartifactにない
 
@@ -13094,7 +13092,7 @@ literal、binary、call、ifを入れ子にしたtyped fixtureを紙上でpostor
 
 #### M.6 effect protocol
 
-await/yield/spawn/joinをそれぞれtyped fixtureにし、operation manifest key、spelling、argument IDs、wrapper typeを比較します。通常のperformと同じshapeになることを示します。async moveとnon-moveのlowered結果の差も比較し、capture metadataを含めて本当に同値か判断します。
+yield/spawn/joinをそれぞれtyped fixtureにし、operation manifest key、spelling、argument IDs、wrapper typeを比較します。通常のperformと同じshapeになることを示します。captureのある`spawn`とない`spawn`のlowered結果も比較し、capture metadataが残ることを確かめます。
 
 #### M.7 pilotとfullの差
 
@@ -13128,7 +13126,7 @@ X0002の経路を再現し、frontend artifact hash、backend loader compatibili
 
 最後に用語を索引としてではなく、誤用しやすい対比で再確認します。**owned tree**は子をRust値として所有する再帰構造、**ID graph**は子をvector indexで参照する構造です。木からgraphへの変換はmemory layoutだけでなく、consumerの走査法とdebug identityも変えます。
 
-**lowering**は意味を保ったまま高水準表現を後段向けの低水準表現へ変換すること、**desugaring**はsource/typedにある構造をより基本的な構造へ展開することです。module bindingのfunction化、awaitのperform化、interpolationのformat化はこの例です。loweringは必ずしもmachine code生成ではありません。
+**lowering**は意味を保ったまま高水準表現を後段向けの低水準表現へ変換すること、**desugaring**はsource/typedにある構造をより基本的な構造へ展開することです。module bindingのfunction化、joinのperform化、interpolationのformat化はこの例です。loweringは必ずしもmachine code生成ではありません。
 
 **carrier**は前段で決まった意味情報を値として持ち運ぶ構造で、候補探索のauthorityではありません。typed `DictRef`やhandler metadataが該当します。**registry**はIDをdefinitionや解決項目へ対応付ける集合で、参照側IDとの整合が必要です。
 
@@ -13535,9 +13533,9 @@ module bindingの初期化後にentryをlookupしてcallします。成功値が
 
 <!-- book-anchor:racpeh-v09-async-state-lifecycle -->
 
-MIR interpreterはFutureを未実行計算、Taskをtask tableのhandle、TaskScopeをchild registryとして保持します。`Future.map`はdrive時一回、`join_task`はhandle一回、二重joinはInvalidTaskStateです。scope operationはscope ID、task ID、phase、reason、pending countをeventへ付け、cancel/join後のpending zeroを公開test reportから確認できます。
+MIR interpreterは起動する計算を引数のないclosure、Taskをtask tableのhandle、TaskScopeをchild registryとして保持します。`join`と`Task.result`はhandle一回で、二重joinはInvalidTaskStateです。scope operationはscope ID、task ID、phase、reason、pending countをeventへ付け、cancel/join後のpending zeroを公開test reportから確認できます。
 
-streamはsource、bounded buffer、demand、drop数、high-water、completion、closed stateを持ちます。`request`はitems/dropped/pending/completed/max_bufferedを返します。channelはcapacity、FIFO、open-empty、closed-emptyを区別します。actorはinit/handlerを保持し、tell/ask/ask_withごとにhandler Futureを一度だけdriveします。これらは値0や黙示成功へ潰しません。
+streamはsource、bounded buffer、demand、drop数、high-water、completion、closed stateを持ちます。`request`はitems/dropped/pending/completed/max_bufferedを返します。channelはcapacity、FIFO、open-empty、closed-emptyを区別します。actorはinit/handlerを保持し、tell/ask/ask_withごとにhandlerを一度だけ呼び出します。これらは値0や黙示成功へ潰しません。
 
 ## 8. module bindingをentryより先に評価する
 
@@ -18548,11 +18546,11 @@ effect handlerは通常call/returnだけでなく、perform siteからhandler en
 
 handlerのreturn clauseはhandled computationの正常完了を包みます。現在のgenerated handler function自体から即returnするだけでは、outer continuationへ正しい値を返せない場合があります。MIR handler planが示すtarget symbolとwrapperを追い、resume stub/return pathがどのABIへ合流するかを見ます。
 
-### 15.24 async/awaitとruntime operation ID
+### 15.24 並行処理とruntime operation ID
 
 async sleep、timeout、cancel tokenなどはpublic standard API IDとinternal runtime call IDが別namespaceにあります。unit testはtyped IDで分離されることを確認します。同じ表示名や近い数値をstring matchすると、public policy/checkを経るcallとcompiler内部primitiveを混同します。
 
-awaitが完全にloweringされていない箇所ではlegacy TODOがblocking diagnosticになります。task runtime callを一つemitしただけでasync semanticsが完成したとはしません。state machine、suspension point、capture lifetime、cancellation、panic propagationはruntime/後続分冊との境界です。
+task runtime callを一つemitしただけで並行処理の意味が完成したとはしません。scopeの出口での待合せ、suspension point、capture lifetime、cancellation、panic propagationはruntime/後続分冊との境界です。
 
 ### 15.25 debug markerとIR commentの役割
 
@@ -19676,7 +19674,7 @@ message queueも`mpsc::channel`から既定1024件の`sync_channel`へ変わり�
 
 高水準`ManagedScheduler`はworker数とqueue capacityを注入し、non-blocking admission、Backpressure、pending count、明示shutdown、全worker joinを提供します。legacy FFI schedulerもbounded sync queueを使い、senderを閉じてworker/timerをjoinします。process終了へ任せたdetached workerを正常shutdownとみなしません。
 
-TaskScopeはnormal/error/panic/timeout/cancelの全出口でchildへ取消要求を伝え、終了をjoinしてからscopeを解放します。timeoutは返却だけで対象処理を消さず、cancel要求後の回収を所有します。nativeのFuture mapper、stream constructor、actor callbackが未接続の場合は、入力やcallbackを捨てて成功扱いとせず、fail closedにします。raw pointer jobのtyped handle化と複数workerの公平性はresidualです。
+TaskScopeはnormal/error/panic/timeout/cancelの全出口でchildへ取消要求を伝え、終了をjoinしてからscopeを解放します。timeoutは返却だけで対象処理を消さず、cancel要求後の回収を所有します。nativeのstream constructor、actor callbackが未接続の場合は、入力やcallbackを捨てて成功扱いとせず、fail closedにします。raw pointer jobのtyped handle化と複数workerの公平性はresidualです。
 
 ### 8.12 unsafe operations は capability と Rust safety の両方を要する
 
@@ -20907,7 +20905,7 @@ ready queue、waker、park flag、scope child list、cancel token、blocking I/O
 ### 16.20 walkthrough 125: stuck task の ownership graph
 
 <!-- walkthrough -->
-scope→task→future/resource→waker/queue の reference graph を描きます。cycle で drop されないのか、wake を失って queue にいないのか、blocking call 中なのかを切り分けます。cancel 後も child count が減らないなら join/result commit path を追います。
+scope→task→resource→waker/queue の reference graph を描きます。cycle で drop されないのか、wake を失って queue にいないのか、blocking call 中なのかを切り分けます。cancel 後も child count が減らないなら join/result commit path を追います。
 
 ### 16.21 「signal を受けると deadlock する」
 
@@ -22278,7 +22276,7 @@ try_collectの成功後、返却valueだけでなく元のIterのeffect_labels�
 
 ### 現行補足――RFESH追補: Option/Resultのmust-useとexpect所有権 {#rfesh-v13-errors}
 
-preludeの`Option`と`Result`はcanonical must-use型です。frontendは型metadataと利用者定義type/functionの`@must_use`を同じsemantic pathへ載せ、非tail式文での暗黙破棄を`effects.contract.must_use` warningにします。意図的破棄は`let _ = expr`であり、`@must_await`と重なる場合はmust-awaitをprimaryにして重複表示しません。
+preludeの`Option`と`Result`はcanonical must-use型です。frontendは型metadataと利用者定義type/functionの`@must_use`を同じsemantic pathへ載せ、非tail式文での暗黙破棄を`effects.contract.must_use` warningにします。意図的破棄は`let _ = expr`です。
 
 `Option.expect`と`Result.expect`のSchemeはpureではなく`panic` effectを持ちます。release/production profileでは`effects.lint.expect_in_release` warning、`@no_panic`内ではprofileに関係なくerrorになります。runtime実装がpanicするのにfrontend surfaceだけpureという分裂を作りません。walkthrough索引はprelude type metadata、expect Scheme registration、discarded-expression scan、panic runtime owner、release lint profile判定です。
 
@@ -22624,7 +22622,7 @@ error closureにcounterや高価なformatを入れ、conditionがtrueのとき�
 
 ### 13.20 prelude asyncは型surface
 
-`Future<T>`、`AsyncStream<T>`、`Task<T>`、`TaskScope`はprelude側の型/witnessであり、scheduler mechanismはV12 runtime executionにあります。本巻ではIter PendingとAsyncStreamの接点、および値のownershipだけを扱います。型があることを完全なasync実装とは呼びません。
+`AsyncStream<T>`、`Task<T>`、`TaskScope`はprelude側の型/witnessであり、scheduler mechanismはV12 runtime executionにあります。本巻ではIter PendingとAsyncStreamの接点、および値のownershipだけを扱います。型があることを完全なasync実装とは呼びません。
 
 ### 13.21 iterator FFI境界
 
@@ -23101,7 +23099,7 @@ QueueCollectorを追加すると仮定し、source item、ordering、capacity、
 
 - `prelude/ensure.rs`はguard metadata、diagnostic、EnsureError builder、lazy ensure helpersを持つ。collection pointer/Stage guardを共通診断へ変換する。
 
-- `prelude/async.rs`はFuture/AsyncStream/Task/TaskScopeのprelude型surfaceである。scheduler mechanismはruntime execution ownerへ委ねる。
+- `prelude/async.rs`はAsyncStream/Task/TaskScopeのprelude型surfaceと、runtime内部だけで使うFutureを持つ。scheduler mechanismはruntime execution ownerへ委ねる。
 
 - `prelude/iter/mod.rs`はiter submoduleのfacadeで、base/generator/adapter/terminal/try/ffiを束ねる。独自stateを持たないか確認し、ownerへ進む。
 
@@ -25275,7 +25273,7 @@ render widthを0から増やし、Groupが一度flatになった後に狭いlayo
 
 ### 31.8 演習G: doc heuristic限界
 
-fn、pub fn、async fn、struct、attribute、空行、複数doc block、unclosed fenceを入力しDocPageを表にします。何を仕様化し、何をparser移行までunsupportedとするか決めます。
+fn、pub fn、unsafe fn、struct、attribute、空行、複数doc block、unclosed fenceを入力しDocPageを表にします。何を仕様化し、何をparser移行までunsupportedとするか決めます。
 
 ### 31.9 walkthrough 60: real doctest acceptance
 
@@ -34564,7 +34562,7 @@ definitionを二つcloneして別のsystemへ渡します。Arc callbackは共�
 
 <!-- book-anchor:racpeh-v18-actor-callback-mailbox -->
 
-公開MIR actor sliceはin-memory system、spawn_actor、tell、ask、ask_withを実行します。spawnはinitとhandlerを保存し、各messageでhandler Futureを一度だけdriveします。askは同型reply、ask_withはdecoder一回評価を保証します。mailbox/channelは正のcapacity、identity codec、FIFO、full、empty-open、closed-emptyを別状態にします。
+公開MIR actor sliceはin-memory system、spawn_actor、tell、ask、ask_withを実行します。spawnはinitとhandlerを保存し、各messageでhandlerを一度だけ呼び出します。askは同型reply、ask_withはdecoder一回評価を保証します。mailbox/channelは正のcapacity、identity codec、FIFO、full、empty-open、closed-emptyを別状態にします。
 
 このsliceはsupervision全体ではありません。link、monitor、distributed transport、任意reply protocolは再開条件付きdeferredです。native C callback bridgeはcallbackを破棄した成功を返さず明示Errにする一方、Rust direct actor ownerのnarrow APIとは区別します。教材はhandler出力3回とchannel lifecycleを公開reportで固定します。
 

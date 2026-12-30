@@ -42,7 +42,7 @@ fn report_exit(outcome: Result<ServeReport, ServiceError>) -> i64 {
     }
 }
 
-fn serve(address: SocketAddress, mode: string, scope: TaskScope) -> i64 {
+fn serve(address: SocketAddress, mode: string, jobs: TaskScope) -> i64 {
     let connection_limit = if mode == "limits" { 2 as uint } else { 1 as uint }
     let options: ServerOptions = {
         max_connections: connection_limit,
@@ -57,7 +57,7 @@ fn serve(address: SocketAddress, mode: string, scope: TaskScope) -> i64 {
         else { None }
     let shutdown: Shutdown = {
         max_requests: request_limit,
-        cancellation: Task.cancellation(scope),
+        cancellation: Task.cancellation(jobs),
         drain_timeout_ms: if mode == "force" || mode == "force-write" { 100 as uint } else { 300 as uint },
     }
     let callback = if mode == "force-write" { large_response } else { echo }
@@ -65,15 +65,13 @@ fn serve(address: SocketAddress, mode: string, scope: TaskScope) -> i64 {
     | (Ok(server), Ok(router)) -> {
         if !mark_ready() { 4 }
         else {
-            let trigger = spawn async {
+            let _ = jobs.spawn(() => {
                 if !is_bounded {
                     while !marker_exists("stop") { () }
-                    let _ = Task.task_scope.cancel_all(scope, None)
+                    jobs.cancel()
                 }
-            }
-            let outcome = Http.serve(server, router, shutdown)
-            let _ = join trigger
-            report_exit(outcome)
+            })
+            report_exit(Http.serve(server, router, shutdown))
         }
     }
     | _ -> 5
@@ -93,9 +91,7 @@ fn main() -> i64 {
         else {
             match Addr.parse_socket(address) with
             | Err(_) -> 2
-            | Ok(endpoint) -> match Task.with_task_scope(scope => Ok(serve(endpoint, mode, scope))) with
-              | Ok(status) -> status
-              | Err(_) -> 7
+            | Ok(endpoint) -> scope jobs { serve(endpoint, mode, jobs) }
         }
     }
     | _ -> 1

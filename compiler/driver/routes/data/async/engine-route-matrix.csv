@@ -1,22 +1,22 @@
 operation,engine,target,profile,capability,availability,fixture,evidence,reason
-std.concurrency.task.sleep_async,mir,portable,dev-release,time,supported,docs/books/programming/examples/V10/runnable/future_spawn_join.reml,compiler/interpreter/src/lib.rs,MIR遅延値
-std.concurrency.task.sleep_async,native,host,dev-release,time,fail-closed,docs/books/programming/examples/V10/runnable/future_spawn_join.reml,runtime/src/lib.rs,native callback bridge未接続
-std.concurrency.task.future.map,mir,portable,dev-release,none,supported,docs/books/programming/examples/V10/runnable/future_spawn_join.reml,compiler/interpreter/src/lib.rs,drive時一回評価
-std.concurrency.task.future.map,native,host,dev-release,none,fail-closed,docs/books/programming/examples/V10/runnable/future_spawn_join.reml,runtime/src/lib.rs,native mapper bridge未接続
-std.concurrency.task.timeout,mir,portable,dev-release,time,supported,docs/books/programming/examples/V10/runnable/timeout_cancels_future.reml,compiler/interpreter/src/lib.rs,仮想時刻と取消
-std.concurrency.task.timeout,native,host,dev-release,time,supported,docs/books/programming/examples/V10/runnable/timeout_cancels_future.reml,runtime/src/runtime/std_concurrency_runtime.rs,取消後join
-std.concurrency.task.spawn,mir,portable,dev-release,threads,supported,docs/books/programming/examples/V10/runnable/future_spawn_join.reml,compiler/interpreter/src/lib.rs,task table登録
-std.concurrency.task.spawn,native,host,dev-release,threads,narrow,docs/books/programming/examples/V10/runnable/future_spawn_join.reml,runtime/src/runtime/std_concurrency_runtime.rs,安全APIのみ
-std.concurrency.task.join_task,mir,portable,dev-release,threads,supported,docs/books/programming/examples/V10/runnable/future_spawn_join.reml,compiler/interpreter/src/lib.rs,一回join
-std.concurrency.task.join_task,native,host,dev-release,threads,narrow,docs/books/programming/examples/V10/runnable/future_spawn_join.reml,runtime/src/runtime/std_concurrency_runtime.rs,安全APIのみ
+std.concurrency.task.sleep,mir,portable,dev-release,time,supported,docs/books/programming/examples/V10/runnable/spawn_join.reml,compiler/interpreter/src/lib.rs,仮想時刻まで待機
+std.concurrency.task.sleep,native,host,dev-release,time,supported,docs/books/programming/examples/V10/runnable/spawn_join.reml,runtime/src/concurrency_task_abi.rs,時間待ちと取消し
+std.concurrency.task.timeout,mir,portable,dev-release,time,supported,docs/books/programming/examples/V10/runnable/timeout_cancels_work.reml,compiler/interpreter/src/lib.rs,仮想時刻と取消
+std.concurrency.task.timeout,native,host,dev-release,time,supported,docs/books/programming/examples/V10/runnable/timeout_cancels_work.reml,runtime/src/concurrency_task_abi.rs,取消し後に後始末を待つ
+std.concurrency.task.result,mir,portable,dev-release,threads,supported,docs/books/programming/examples/V10/runnable/task_scope_lifecycle.reml,compiler/interpreter/src/lib.rs,一回だけ回収
+std.concurrency.task.result,native,host,dev-release,threads,supported,docs/books/programming/examples/V10/runnable/task_scope_lifecycle.reml,runtime/src/concurrency_task_abi.rs,一回だけ回収
+std.concurrency.task.race,mir,portable,dev-release,threads,supported,tools/reml/tests/structured_concurrency.rs,compiler/interpreter/src/lib.rs,最初の完了を選び残りを取消
+std.concurrency.task.race,native,host,dev-release,threads,supported,tools/reml/tests/structured_concurrency.rs,runtime/src/concurrency_task_abi.rs,最初の完了を選び残りを取消
+std.concurrency.task.first_ok,mir,portable,dev-release,threads,supported,tools/reml/tests/structured_concurrency.rs,compiler/interpreter/src/lib.rs,最初の成功を選び残りを取消
+std.concurrency.task.first_ok,native,host,dev-release,threads,supported,tools/reml/tests/structured_concurrency.rs,runtime/src/concurrency_task_abi.rs,最初の成功を選び残りを取消
 std.concurrency.task.with_task_scope_options,mir,portable,dev-release,threads,supported,docs/books/programming/examples/V10/runnable/task_scope_lifecycle.reml,compiler/interpreter/src/lib.rs,scope exit cleanup
 std.concurrency.task.with_task_scope_options,native,host,dev-release,threads,supported,docs/books/programming/examples/V10/runnable/task_scope_lifecycle.reml,runtime/src/runtime/std_concurrency_runtime.rs,child ownership
 std.concurrency.task.task_scope.spawn,mir,portable,dev-release,threads,supported,docs/books/programming/examples/V10/runnable/task_scope_lifecycle.reml,compiler/interpreter/src/lib.rs,scope child登録
 std.concurrency.task.task_scope.spawn,native,host,dev-release,threads,supported,docs/books/programming/examples/V10/runnable/task_scope_lifecycle.reml,runtime/src/runtime/std_concurrency_runtime.rs,scope child登録
 std.concurrency.task.task_scope.join_all,mir,portable,dev-release,threads,supported,docs/books/programming/examples/V10/runnable/task_scope_lifecycle.reml,compiler/interpreter/src/lib.rs,全child回収
 std.concurrency.task.task_scope.join_all,native,host,dev-release,threads,supported,docs/books/programming/examples/V10/runnable/task_scope_lifecycle.reml,runtime/src/runtime/std_concurrency_runtime.rs,全child回収
-std.concurrency.task.task_scope.cancel_all,mir,portable,dev-release,threads,supported,docs/books/programming/examples/V10/runnable/task_scope_lifecycle.reml,compiler/interpreter/src/lib.rs,全child取消
-std.concurrency.task.task_scope.cancel_all,native,host,dev-release,threads,supported,docs/books/programming/examples/V10/runnable/task_scope_lifecycle.reml,runtime/src/runtime/std_concurrency_runtime.rs,全child取消
+std.concurrency.task.task_scope.cancel,mir,portable,dev-release,threads,supported,docs/books/programming/examples/V10/runnable/task_scope_lifecycle.reml,compiler/interpreter/src/lib.rs,全child取消
+std.concurrency.task.task_scope.cancel,native,host,dev-release,threads,supported,docs/books/programming/examples/V10/runnable/task_scope_lifecycle.reml,runtime/src/runtime/std_concurrency_runtime.rs,全child取消
 std.concurrency.stream.from_iter,mir,portable,dev-release,memory,supported,docs/books/programming/examples/V10/runnable/stream_backpressure.reml,compiler/interpreter/src/lib.rs,有限配列owner
 std.concurrency.stream.from_iter,native,host,dev-release,memory,fail-closed,docs/books/programming/examples/V10/runnable/stream_backpressure.reml,runtime/src/lib.rs,native passthrough除去
 std.concurrency.stream.with_plan,mir,portable,dev-release,memory,supported,docs/books/programming/examples/V10/runnable/stream_backpressure.reml,compiler/interpreter/src/lib.rs,overflow policy
@@ -29,7 +29,7 @@ std.concurrency.stream.close,mir,portable,dev-release,memory,supported,docs/book
 std.concurrency.stream.close,native,host,dev-release,memory,supported,docs/books/programming/examples/V10/runnable/stream_backpressure.reml,runtime/src/runtime/std_concurrency_runtime.rs,buffer解放
 std.concurrency.actor.create_channel,mir,portable,dev-release,memory,supported,docs/books/programming/examples/V10/runnable/actor_channel_lifecycle.reml,compiler/interpreter/src/lib.rs,bounded FIFO
 std.concurrency.actor.create_channel,native,host,dev-release,memory,narrow,docs/books/programming/examples/V10/runnable/actor_channel_lifecycle.reml,runtime/src/lib.rs,identity codecのみ
-std.concurrency.actor.send,mir,portable,dev-release,memory,supported,docs/books/programming/examples/V10/runnable/actor_channel_lifecycle.reml,compiler/interpreter/src/lib.rs,Future構造化結果
+std.concurrency.actor.send,mir,portable,dev-release,memory,supported,docs/books/programming/examples/V10/runnable/actor_channel_lifecycle.reml,compiler/interpreter/src/lib.rs,構造化した結果
 std.concurrency.actor.send,native,host,dev-release,memory,narrow,docs/books/programming/examples/V10/runnable/actor_channel_lifecycle.reml,runtime/src/lib.rs,C ABI status code
 std.concurrency.actor.receive,mir,portable,dev-release,memory,supported,docs/books/programming/examples/V10/runnable/actor_channel_lifecycle.reml,compiler/interpreter/src/lib.rs,emptyとclosed分離
 std.concurrency.actor.receive,native,host,dev-release,memory,narrow,docs/books/programming/examples/V10/runnable/actor_channel_lifecycle.reml,runtime/src/lib.rs,C ABI status code

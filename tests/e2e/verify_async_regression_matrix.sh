@@ -41,21 +41,21 @@ add_suite() {
   local use_rust="$1"
   local scheduler="${2:-1}"
 
-  add_test_cmd "async_await_capture" "${ROOT}/tests/e2e/async_await_capture.reml" 42 "${use_rust}" "${scheduler}"
+  add_test_cmd "task_capture" "${ROOT}/tests/e2e/task_capture.reml" 42 "${use_rust}" "${scheduler}"
   add_test_cmd "async_spawn_join_min" "${ROOT}/tests/e2e/async_spawn_join_min.reml" 42 "${use_rust}" "${scheduler}"
-  add_test_cmd "async_await_scheduler_wait" "${ROOT}/tests/e2e/async_await_scheduler_wait.reml" 42 "${use_rust}" "${scheduler}"
-  add_test_cmd "async_await_scheduler_tuple" "${ROOT}/tests/e2e/async_await_scheduler_tuple.reml" 42 "${use_rust}" "${scheduler}"
+  add_test_cmd "task_wait" "${ROOT}/tests/e2e/task_wait.reml" 42 "${use_rust}" "${scheduler}"
+  add_test_cmd "task_sleep_twice" "${ROOT}/tests/e2e/task_sleep_twice.reml" 42 "${use_rust}" "${scheduler}"
   add_test_cmd "async_task_scope_join_all" "${ROOT}/tests/e2e/async_task_scope_join_all.reml" 42 "${use_rust}" "${scheduler}"
 
   if [[ "${MATRIX}" == "full" ]]; then
-    add_test_cmd "async_await_scheduler_chain" "${ROOT}/tests/e2e/async_await_scheduler_chain.reml" 42 "${use_rust}" "${scheduler}"
-    add_test_cmd "async_await_scheduler_sequence" "${ROOT}/tests/e2e/async_await_scheduler_sequence.reml" 42 "${use_rust}" "${scheduler}"
-    add_test_cmd "async_await_scheduler_parallel" "${ROOT}/tests/e2e/async_await_scheduler_parallel.reml" 42 "${use_rust}" "${scheduler}"
-    add_test_cmd "async_await_scheduler_fanout_10" "${ROOT}/tests/e2e/async_await_scheduler_fanout_10.reml" 42 "${use_rust}" "${scheduler}"
-    add_test_cmd "async_await_scheduler_fanout_100" "${ROOT}/tests/e2e/async_await_scheduler_fanout_100.reml" 42 "${use_rust}" "${scheduler}"
-    add_test_cmd "async_await_scheduler_fanout_1000" "${ROOT}/tests/e2e/async_await_scheduler_fanout_1000.reml" 42 "${use_rust}" "${scheduler}"
-    add_test_cmd "async_task_scope_timeout_cancel" "${ROOT}/tests/e2e/async_task_scope_timeout_cancel.reml" 42 "${use_rust}" "${scheduler}"
-    add_test_cmd "async_task_scope_leak_report" "${ROOT}/tests/e2e/async_task_scope_leak_report.reml" 42 "${use_rust}" "${scheduler}"
+    add_test_cmd "task_nested" "${ROOT}/tests/e2e/task_nested.reml" 42 "${use_rust}" "${scheduler}"
+    add_test_cmd "task_sequence" "${ROOT}/tests/e2e/task_sequence.reml" 42 "${use_rust}" "${scheduler}"
+    add_test_cmd "task_parallel" "${ROOT}/tests/e2e/task_parallel.reml" 42 "${use_rust}" "${scheduler}"
+    add_test_cmd "task_fanout_10" "${ROOT}/tests/e2e/task_fanout_10.reml" 42 "${use_rust}" "${scheduler}"
+    add_test_cmd "task_fanout_100" "${ROOT}/tests/e2e/task_fanout_100.reml" 42 "${use_rust}" "${scheduler}"
+    add_test_cmd "task_fanout_1000" "${ROOT}/tests/e2e/task_fanout_1000.reml" 42 "${use_rust}" "${scheduler}"
+    add_test_cmd "async_task_scope_cancel" "${ROOT}/tests/e2e/async_task_scope_cancel.reml" 42 "${use_rust}" "${scheduler}"
+    add_test_cmd "async_task_scope_unjoined" "${ROOT}/tests/e2e/async_task_scope_unjoined.reml" 42 "${use_rust}" "${scheduler}"
     commands+=("REML_E2E_ASYNC_TASK_SCOPE_OPTIONS_SAMPLE=1 REML_E2E_APPEND=\" \" REML_E2E_USE_RUST_RUNTIME=${use_rust} REML_E2E_OP_LEVEL_SAMPLE=0 REML_E2E_HANDLER_ENV_SAMPLE=0 REML_ASYNC_SCHEDULER=${scheduler} \"${ROOT}/tests/e2e/run_effects_e2e.sh\"")
   fi
 }

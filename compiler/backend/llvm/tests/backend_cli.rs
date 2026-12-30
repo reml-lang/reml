@@ -47,11 +47,6 @@ fn mlir_rejects_unsupported_inputs_before_invoking_tools() {
             serde_json::json!(true),
             "宣言または効果は未対応",
         ),
-        (
-            "is_async",
-            serde_json::json!(true),
-            "宣言または効果は未対応",
-        ),
         ("return_type", serde_json::json!("f128"), "型 f128 は未対応"),
         (
             "reserved",

@@ -188,7 +188,6 @@ impl AttributeSpec {
 
 const FUNCTION_TARGETS: &[AttributeTarget] =
     &[AttributeTarget::Function, AttributeTarget::ImplFunction];
-const MUST_AWAIT_TARGETS: &[AttributeTarget] = &[AttributeTarget::Function];
 const CFG_TARGETS: &[AttributeTarget] = &[
     AttributeTarget::Module,
     AttributeTarget::Test,
@@ -531,17 +530,6 @@ pub static ATTRIBUTE_SPECS: &[AttributeSpec] = &[
         multiplicity: AttributeMultiplicity::Single,
         phase: AttributePhase::TypeEffect,
         carrier: "MustUseContracts",
-        owner: "frontend.typeck",
-        stability: AttributeStability::Stable,
-    },
-    AttributeSpec {
-        name: "must_await",
-        aliases: &[],
-        targets: MUST_AWAIT_TARGETS,
-        arguments: AttributeArgumentSchema::None,
-        multiplicity: AttributeMultiplicity::Single,
-        phase: AttributePhase::TypeEffect,
-        carrier: "TypedFunction.attributes/MirFunction.attributes",
         owner: "frontend.typeck",
         stability: AttributeStability::Stable,
     },

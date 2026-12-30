@@ -1,0 +1,180 @@
+{
+  "schemaVersion": "reml.stdlib-post-freeze-api-retirements/1",
+  "description": "凍結後に廃止し、現行の台帳から外した API。完了判定と証跡は当時の記録として残し、件数は「記録 = 現在 + 廃止」で照合する。",
+  "entries": [
+    {
+      "apiId": "IAPI-FDDD60B2CA2A",
+      "apiKind": "function",
+      "canonicalName": "std.concurrency.task.spawn",
+      "product": "portable-std",
+      "relatedWorkPackages": [
+        "P50-function-drift"
+      ],
+      "boundaryRole": null,
+      "physicalKeys": [
+        "value:std.concurrency.task.spawn"
+      ],
+      "progressScopes": [
+        "P50-concurrency-portable-std-test-only-004"
+      ],
+      "replacement": {
+        "kind": "syntax",
+        "name": "spawn"
+      },
+      "specification": "spec/control/suspended-computation.md",
+      "reason": "構文の `spawn` に置き換える。起動した処理は、囲む `scope` が終わるまでに片付く",
+      "approvedOn": "2026-12-30"
+    },
+    {
+      "apiId": "IAPI-D45366C5C077",
+      "apiKind": "function",
+      "canonicalName": "std.concurrency.task.with_task_scope",
+      "product": "portable-std",
+      "relatedWorkPackages": [
+        "P50-function-drift",
+        "P30-public-boundaries"
+      ],
+      "boundaryRole": "direct-public",
+      "physicalKeys": [
+        "value:std.concurrency.task.with_task_scope"
+      ],
+      "progressScopes": [
+        "P50-concurrency-portable-std-test-only-002"
+      ],
+      "replacement": {
+        "kind": "syntax",
+        "name": "scope"
+      },
+      "specification": "spec/control/suspended-computation.md",
+      "reason": "構文の `scope` に置き換える。期限や計測名を付ける場合は `std.concurrency.task.with_task_scope_options` を使う",
+      "approvedOn": "2026-12-30"
+    },
+    {
+      "apiId": "IAPI-E0A2C1CC1879",
+      "apiKind": "function",
+      "canonicalName": "std.concurrency.task.join_task",
+      "product": "portable-std",
+      "relatedWorkPackages": [
+        "P50-function-drift",
+        "P30-public-boundaries"
+      ],
+      "boundaryRole": "direct-public",
+      "physicalKeys": [
+        "value:std.concurrency.task.join_task"
+      ],
+      "progressScopes": [
+        "P50-concurrency-portable-std-test-only-006"
+      ],
+      "replacement": {
+        "kind": "api",
+        "name": "std.concurrency.task.result"
+      },
+      "specification": "libraries/std/concurrency/reference.md",
+      "reason": "値は構文の `join` で受け取り、取消しを値として受ける場合だけ `result` を使う",
+      "approvedOn": "2026-12-30"
+    },
+    {
+      "apiId": "IAPI-1BFEA5B9B198",
+      "apiKind": "function",
+      "canonicalName": "std.concurrency.task.sleep_async",
+      "product": "portable-std",
+      "relatedWorkPackages": [
+        "P50-function-drift"
+      ],
+      "boundaryRole": null,
+      "physicalKeys": [
+        "value:std.concurrency.task.sleep_async"
+      ],
+      "progressScopes": [
+        "P50-concurrency-portable-std-test-only-004"
+      ],
+      "replacement": {
+        "kind": "api",
+        "name": "std.concurrency.task.sleep"
+      },
+      "specification": "libraries/std/concurrency/reference.md",
+      "reason": "待つ関数は完了してから戻るので、待つ計算を返す関数は要らない",
+      "approvedOn": "2026-12-30"
+    },
+    {
+      "apiId": "IAPI-056934529B26",
+      "apiKind": "function",
+      "canonicalName": "std.concurrency.task.task_scope.cancel_all",
+      "product": "portable-std",
+      "relatedWorkPackages": [
+        "P50-function-drift",
+        "P20a-callable-constant-names"
+      ],
+      "boundaryRole": null,
+      "physicalKeys": [
+        "value:std.concurrency.task.task_scope.cancel_all"
+      ],
+      "progressScopes": [
+        "P50-concurrency-portable-std-test-only-004"
+      ],
+      "replacement": {
+        "kind": "api",
+        "name": "std.concurrency.task.task_scope.cancel"
+      },
+      "specification": "libraries/std/concurrency/reference.md",
+      "reason": "取消しに失敗はなく、理由も使われないので、引数と戻り値を除いた",
+      "approvedOn": "2026-12-30"
+    },
+    {
+      "apiId": "IAPI-FD4A86C85C89",
+      "apiKind": "function",
+      "canonicalName": "std.concurrency.task.future.map",
+      "product": "portable-std",
+      "relatedWorkPackages": [
+        "P50-function-drift",
+        "P20a-callable-constant-names"
+      ],
+      "boundaryRole": null,
+      "physicalKeys": [
+        "value:std.concurrency.task.future.map"
+      ],
+      "progressScopes": [
+        "P50-concurrency-portable-std-test-only-006"
+      ],
+      "replacement": {
+        "kind": "none",
+        "name": null
+      },
+      "specification": "spec/control/suspended-computation.md",
+      "reason": "`Future` がないので、変換は普通の関数呼び出しで書く",
+      "approvedOn": "2026-12-30"
+    },
+    {
+      "apiId": "CURRENT-concurrency-type:Future",
+      "apiKind": "type",
+      "canonicalName": "std.concurrency.Future",
+      "product": "portable-std",
+      "relatedWorkPackages": [
+        "P13-existing-types"
+      ],
+      "boundaryRole": null,
+      "physicalKeys": [
+        "type:Future"
+      ],
+      "progressScopes": [
+        "P13-015-concurrency"
+      ],
+      "replacement": {
+        "kind": "none",
+        "name": null
+      },
+      "specification": "spec/control/suspended-computation.md",
+      "reason": "これから行う計算は引数のない関数、進行中の計算は `Task<T>` で表す",
+      "approvedOn": "2026-12-30"
+    }
+  ],
+  "counts": {
+    "candidate": 7,
+    "functions": 6,
+    "types": 1,
+    "constructors": 0,
+    "physical": 7,
+    "progressApis": 7,
+    "progressScopes": 2
+  }
+}

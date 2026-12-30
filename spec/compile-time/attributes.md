@@ -241,7 +241,6 @@ realm・Registryとの接続で残る差はF34、FFI呼出しの安全境界はF
 | `pure`<br>Stable / Single | Function, ImplFunction, ActivePattern | none |
 | `derive`<br>Stable / Single | Type, Struct, Enum | positional 1..N qualified trait name |
 | `must_use`<br>Stable / Single | Function, FunctionSignature, ImplFunction, Type, Struct, Enum | none |
-| `must_await`<br>Stable / Single | Function | none |
 | `no_panic`<br>Stable / Single | Fn | none |
 | `no_alloc`<br>Experimental / Single | Fn | none |
 | `async_free`<br>Stable / Single | Fn | none |
@@ -257,7 +256,6 @@ realm・Registryとの接続で残る差はF34、FFI呼出しの安全境界はF
 | `pure` | TypeEffect<br>`frontend.effects` | Typed+MIR attributes |
 | `derive` | TypeEffect<br>`frontend.typeck` | `MirModule.impls` |
 | `must_use` | TypeEffect<br>`frontend.typeck` | `MustUseContracts` |
-| `must_await` | TypeEffect<br>`frontend.typeck` | direct-call discard checker |
 | `no_panic` | TypeEffect<br>`frontend.effects` | transitive effect row |
 | `no_alloc` | MIR<br>`frontend.effects` | `reml.allocation-summary/1` + `reml.allocation-source/1` |
 | `async_free` | TypeEffect<br>`frontend.effects` | transitive effect row |
@@ -565,25 +563,20 @@ discard契約は、使用を求める値を暗黙に捨てたことを**警告**
 | 属性 | 検査する値と診断 |
 | --- | --- |
 | `@must_use` | 選定対象の関数の戻り値、または属性付きの型の値を非tail式文で捨てると `effects.contract.must_use` を警告する |
-| `@must_await` | 選定対象の関数を直接呼び、そのFuture/Taskの戻り値を非tail式文で捨てると `effects.contract.must_await` を警告する |
 
 属性を付けられる宣言は[versioned catalog](#3-versioned-catalog)に従う。
 
-`@must_use` は関数系と型系の選定対象に、`@must_await` は通常関数に限る。
-
-`@must_await` という名前だけを根拠に、任意の返値型やimpl内の関数へ対象を広げない。
+`@must_use` は関数系と型系の選定対象に限る。
 
 明示的な `let _ = expr` は意図的な破棄である。
 
-これは、値をawaitしたことや、所有権・効果・解放の条件が免除されることを意味しない。
+これは、所有権・効果・解放の条件が免除されることを意味しない。
 
 また、値を名前へ束縛した後の全使用経路を追う検査ではない。
 
 不変束縛をたどって呼び出し先の関数を一つに特定できる場合は、その関数の `@must_use` を適用する。`let callback = compute` を経由した `callback()` の警告は、破棄した呼び出しを指し、契約を付けた `compute` を示す。別ソースやロック済み依存成果物から公開関数を導入した場合も、定義元から引き継いだ契約を使う。
 
 動的なコールバックや実装を特定できない呼び出しでは、戻り値の型に付く契約で判定する。`Result` や `Option` の戻り値を暗黙に破棄した場合は、間接呼び出しでも警告する。
-
-同じ破棄が両方の警告に該当する場合、選定checkerは `must_await` を優先し、同じ式に対して `must_use` を重ねて報告しない。
 
 警告を出したことと、契約エラーにより成果物を拒否したことを混同しない。
 
@@ -750,7 +743,7 @@ LSPは補完候補から両者を除外するが、既に書かれた名前へ�
 
 効果とハンドラには本章の通常の構造契約と効果検査を適用する。 [handlerと残余効果](../control/effects.md#43-handlerと残余効果)
 
-#### 4.7.4 asyncのsuspensionとcleanup
+#### 4.7.4 タスクの中断とcleanup
 
 タスクの終了、取消しと回収の扱いは並行処理の仕様に従う。 [並行処理](../../libraries/std/concurrency/reference.md)
 

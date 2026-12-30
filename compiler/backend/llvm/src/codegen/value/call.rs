@@ -1767,9 +1767,14 @@ fn direct(
             || panic_flow::resource_callback_can_panic(&call_name)
             || matches!(
                 call_name.as_str(),
-                "reml_std_concurrency_task_spawn"
+                "reml_std_concurrency_actor_ask"
+                    | "reml_std_concurrency_actor_ask_with"
+                    | "reml_std_concurrency_task_first_ok_v1"
+                    | "reml_std_concurrency_task_race_v2"
+                    | "reml_std_concurrency_task_sleep_v1"
                     | "reml_std_concurrency_task_spawn_supervised"
                     | "reml_std_concurrency_task_task_scope_spawn"
+                    | "reml_std_concurrency_task_timeout_v2"
                     | "std_u002Emath_u002Eclamp"
             )
             || invalid_result_message.is_some())
@@ -2859,9 +2864,22 @@ fn uses_boxed_text_index_abi(symbol: &str) -> bool {
     )
 }
 
+/// C の `void` を返す標準関数。`ptr` として呼ぶと、レジスタに残った値を `()` の値として解放してしまう。
+pub(in crate::codegen) fn returns_native_void(symbol: &str) -> bool {
+    matches!(
+        symbol,
+        "reml_std_concurrency_channel_close"
+            | "reml_std_concurrency_stream_cancel"
+            | "reml_std_concurrency_task_cancel"
+            | "reml_std_concurrency_task_sleep_v1"
+            | "reml_std_concurrency_task_task_scope_cancel_v1"
+            | "reml_std_concurrency_task_yield_now"
+    )
+}
+
 fn direct_return_abi(call_name: &str, ty: &str, ssa: &LlvmBuilder) -> DirectReturnAbi {
     let expected_ret_ty = map_type_token_to_llvm(ty, ssa);
-    let ret_ty = if uses_collection_void_result_abi(call_name) {
+    let ret_ty = if uses_collection_void_result_abi(call_name) || returns_native_void(call_name) {
         "void".into()
     } else if uses_owned_boxed_closure_result_abi(call_name)
         || uses_boxed_text_index_abi(call_name)

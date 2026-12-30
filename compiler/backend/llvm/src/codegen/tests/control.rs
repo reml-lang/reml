@@ -984,3 +984,29 @@ fn destructuring_a_returned_tuple_releases_it_after_retaining_managed_elements()
         (0, 0)
     );
 }
+
+/// C ヘッダーで `void` を返す標準関数は、値のない呼び出しとして出力する。
+#[test]
+fn native_functions_returning_void_have_no_result_value() {
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../runtime/native/include/reml/stdlib/v3");
+    let mut checked = 0;
+    for entry in std::fs::read_dir(directory).expect("生成済みのヘッダー") {
+        let header = std::fs::read_to_string(entry.expect("ヘッダー").path()).expect("ヘッダーを読む");
+        let mut lines = header.lines();
+        while let Some(line) = lines.next() {
+            if !line.starts_with("#define") || !line.contains("_ABI_VALUE_") {
+                continue;
+            }
+            let symbol = line.split('"').nth(1).expect("記号の名前");
+            let declaration = lines.next().expect("関数の宣言");
+            let is_void = declaration.starts_with("void ");
+            let listed = super::super::uses_collection_void_result_abi(symbol)
+                || super::super::value::call::returns_native_void(symbol);
+            assert!(!is_void || listed, "{declaration}");
+            assert!(is_void || !listed, "{declaration}");
+            checked += usize::from(is_void);
+        }
+    }
+    assert!(checked >= 6, "{checked}");
+}

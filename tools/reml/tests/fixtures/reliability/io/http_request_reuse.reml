@@ -3,12 +3,12 @@ use std.concurrency.task as Task
 use std.net.http as Http
 use std.net.url as Url
 
-fn cancellation(cancelled: bool) -> Result<Cancellation, AsyncError> {
-  Task.with_task_scope(scope => {
-    let token = Task.cancellation(scope)
-    if cancelled { let _ = Task.task_scope.cancel_all(scope, None) }
-    Ok(token)
-  })
+fn cancellation(cancelled: bool) -> Cancellation {
+  scope jobs {
+    let token = Task.cancellation(jobs)
+    if cancelled { jobs.cancel() }
+    token
+  }
 }
 
 fn received(result: Result<Response, HttpError>, status: int) -> bool {
@@ -45,8 +45,8 @@ fn repeat(client: Client, get_url: Url, post_url: Url, open: Cancellation, cance
 fn main() -> i64 {
   let config: ClientConfig = {timeout_ms: Some(1500), max_redirects: 0, default_headers: std.collections.map.empty_map()}
   match std.system.env.get("REML_HTTP_ORIGIN") with
-  | Ok(Option.Some(origin)) -> match (Url.parse(origin + "/empty"), Url.parse(origin + "/bytes"), cancellation(false), cancellation(true), Net.http.client(config)) with
-    | (Ok(get_url), Ok(post_url), Ok(open), Ok(cancelled), Ok(client)) -> repeat(client, get_url, post_url, open, cancelled)
+  | Ok(Option.Some(origin)) -> match (Url.parse(origin + "/empty"), Url.parse(origin + "/bytes"), Net.http.client(config)) with
+    | (Ok(get_url), Ok(post_url), Ok(client)) -> repeat(client, get_url, post_url, cancellation(false), cancellation(true))
     | _ -> 9
   | _ -> 10
 }

@@ -299,28 +299,25 @@ fn load_async_effect_block_exprs_from_json() -> Result<(), MirSnapshotError> {
     {
       "name": "@json_main",
       "return_type": "unit",
-      "is_async": true,
       "is_unsafe": true,
       "varargs": true,
       "exprs": [
         {"id": 0, "ty": "unit", "kind": {"kind": "effect_block", "body": 1}},
-        {"id": 1, "ty": "unit", "kind": {"kind": "async", "body": 2, "is_move": true}},
-        {"id": 2, "ty": "unit", "kind": {"kind": "await", "expr": 3}},
-        {"id": 3, "ty": "unit", "kind": {"kind": "unsafe", "body": 4}},
-        {"id": 4, "ty": "unit", "kind": {"kind": "block"}}
+        {"id": 1, "ty": "unit", "kind": {"kind": "unsafe", "body": 2}},
+        {"id": 2, "ty": "unit", "kind": {"kind": "block"}}
       ],
       "body": 0
     }
   ]
 }
 "#;
-    let tmp = env::temp_dir().join("reml_mir_async_kinds.json");
+    let tmp = env::temp_dir().join("reml_mir_effect_kinds.json");
     fs::write(&tmp, spec)?;
     let functions = load_mir_functions_from_json(&tmp)?;
     let func = functions.first().expect("関数が読み込まれること");
     assert_eq!(func.name, "@json_main");
     assert_eq!(func.body, Some(0));
-    assert_eq!(func.exprs.len(), 5);
+    assert_eq!(func.exprs.len(), 3);
     fs::remove_file(tmp)?;
     Ok(())
 }

@@ -15,10 +15,6 @@ fn unsupported_wire_fixtures_are_fail_closed() {
             include_bytes!("examples/unsupported/pointer.mir.json").as_slice(),
             "execution.mir.pointer_unsupported",
         ),
-        (
-            include_bytes!("examples/unsupported/async.mir.json").as_slice(),
-            "execution.mir.variant_unsupported",
-        ),
     ] {
         assert_eq!(
             ExecutableMirProgram::load_json(bytes)

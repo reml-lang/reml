@@ -49,9 +49,8 @@ const VALUES: &[&str] = &[
     "std.concurrency.task.race",
     "std.concurrency.task.race_index",
     "std.concurrency.task.race_cancel_remaining",
-    "std.concurrency.task.select",
-    "std.concurrency.task.select_cancel_remaining",
     "std.concurrency.task.try_race",
+    "std.concurrency.task.first_ok",
     "std.concurrency.task.first_success",
     "std.concurrency.task.with_deadline",
     "std.concurrency.task.yield_now",
@@ -653,7 +652,24 @@ fn signature(path: &str) -> Signature {
             vec![named("TaskScope", vec![])],
             named("Cancellation", vec![]),
         ),
-        "std.concurrency.task.race" | "std.concurrency.task.first_success" => (
+        "std.concurrency.task.race" => (
+            vec![named("List", vec![function(Vec::new(), t())])],
+            named("Option", vec![t()]),
+        ),
+        "std.concurrency.task.first_ok" => (
+            vec![named(
+                "List",
+                vec![function(
+                    Vec::new(),
+                    result(t(), var("E")),
+                )],
+            )],
+            result(
+                t(),
+                named("List", vec![var("E")]),
+            ),
+        ),
+        "std.concurrency.task.first_success" => (
             vec![
                 named("List", vec![named("Task", vec![t()])]),
                 named("Cancellation", vec![]),
@@ -682,22 +698,6 @@ fn signature(path: &str) -> Signature {
             ],
             result(t(), named("AsyncError", vec![])),
         ),
-        "std.concurrency.task.select" | "std.concurrency.task.select_cancel_remaining" => {
-            let mut parameters = vec![named("List", vec![named("Future", vec![t()])])];
-            if path.ends_with(".select_cancel_remaining") {
-                parameters.push(named("Duration", vec![]));
-            }
-            let selected = TypeExpr::Tuple {
-                elements: vec![TypeExpr::primitive(PrimitiveType::Int), t()],
-            };
-            (
-                parameters,
-                named(
-                    "Future",
-                    vec![result(selected, named("AsyncError", vec![]))],
-                ),
-            )
-        }
         "std.concurrency.task.with_deadline" => (
             vec![
                 named("Deadline", vec![]),
@@ -716,6 +716,8 @@ fn signature(path: &str) -> Signature {
         id: format!("{}-v1", path.replace('.', "-")),
         type_parameters: if path.ends_with(".map") || path.ends_with(".with_lock") {
             vec![tp("T"), tp("U")]
+        } else if path.ends_with(".first_ok") {
+            vec![tp("T"), tp("E")]
         } else if path.ends_with(".barrier")
             || path.ends_with(".semaphore")
             || path.ends_with(".acquire")
@@ -734,8 +736,7 @@ fn signature(path: &str) -> Signature {
             }
             if matches!(
                 path,
-                "std.concurrency.task.race"
-                    | "std.concurrency.task.race_cancel_remaining"
+                "std.concurrency.task.race_cancel_remaining"
                     | "std.concurrency.task.try_race"
                     | "std.concurrency.task.first_success"
             ) {
@@ -753,11 +754,7 @@ fn signature(path: &str) -> Signature {
             })
             .collect(),
         result: output,
-        effects: if path.contains(".atomic.")
-            || matches!(
-                path,
-                "std.concurrency.task.select" | "std.concurrency.task.select_cancel_remaining"
-            ) {
+        effects: if path.contains(".atomic.") {
             EffectSet {
                 effects: vec!["mem".into()],
                 open_row: None,
@@ -774,6 +771,8 @@ fn signature(path: &str) -> Signature {
                 | "std.concurrency.sync.try_write"
                 | "std.concurrency.sync.with_lock"
                 | "std.concurrency.sync.with_permit"
+                | "std.concurrency.task.first_ok"
+                | "std.concurrency.task.race"
                 | "std.concurrency.task.try_race"
         ) {
             EffectSet {
@@ -787,7 +786,6 @@ fn signature(path: &str) -> Signature {
             || path.ends_with(".next")
             || path.ends_with(".pipe")
             || path.ends_with(".wait")
-            || path.ends_with(".race")
             || path.ends_with(".race_index")
             || path.ends_with(".race_cancel_remaining")
             || path.ends_with(".first_success")
@@ -1059,11 +1057,13 @@ fn abi(path: &str) -> ArtifactAbiContractV3 {
             pointer(),
         ),
         "std.concurrency.task.race" => (
-            "reml_std_concurrency_task_race",
-            vec![
-                ptr("tasks", Ownership::Borrowed),
-                ptr("cancellation", Ownership::Borrowed),
-            ],
+            "reml_std_concurrency_task_race_v2",
+            vec![ptr("works", Ownership::Borrowed)],
+            pointer(),
+        ),
+        "std.concurrency.task.first_ok" => (
+            "reml_std_concurrency_task_first_ok_v1",
+            vec![ptr("works", Ownership::Borrowed)],
             pointer(),
         ),
         "std.concurrency.task.race_index" => (
@@ -1084,19 +1084,6 @@ fn abi(path: &str) -> ArtifactAbiContractV3 {
             vec![
                 ptr("tasks", Ownership::Borrowed),
                 ptr("cancellation", Ownership::Borrowed),
-                ptr("cleanup_timeout", Ownership::Borrowed),
-            ],
-            pointer(),
-        ),
-        "std.concurrency.task.select" => (
-            "reml_std_concurrency_task_select",
-            vec![ptr("futures", Ownership::Borrowed)],
-            pointer(),
-        ),
-        "std.concurrency.task.select_cancel_remaining" => (
-            "reml_std_concurrency_task_select_cancel_remaining",
-            vec![
-                ptr("futures", Ownership::Borrowed),
                 ptr("cleanup_timeout", Ownership::Borrowed),
             ],
             pointer(),
@@ -1356,16 +1343,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn concurrency_slices_have_43_direct_native_values_and_7_atomic_operations() {
+    fn concurrency_slices_have_42_direct_native_values_and_7_atomic_operations() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 84);
-        assert_eq!(contract.execution.len(), 50);
-        assert_eq!(contract.artifact_abis.len(), 43);
+        assert_eq!(contract.surfaces.len(), 83);
+        assert_eq!(contract.execution.len(), 49);
+        assert_eq!(contract.artifact_abis.len(), 42);
         let direct = contract
             .execution
             .iter()
             .filter(|entry| matches!(entry.route, ExecutionRouteV3::DirectNative { .. }));
-        assert_eq!(direct.count(), 43);
+        assert_eq!(direct.count(), 42);
     }
 }

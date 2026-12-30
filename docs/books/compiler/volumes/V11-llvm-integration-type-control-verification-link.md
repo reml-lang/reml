@@ -1344,11 +1344,11 @@ effect handlerは通常call/returnだけでなく、perform siteからhandler en
 
 handlerのreturn clauseはhandled computationの正常完了を包みます。現在のgenerated handler function自体から即returnするだけでは、outer continuationへ正しい値を返せない場合があります。MIR handler planが示すtarget symbolとwrapperを追い、resume stub/return pathがどのABIへ合流するかを見ます。
 
-### 15.24 async/awaitとruntime operation ID
+### 15.24 並行処理とruntime operation ID
 
 async sleep、timeout、cancel tokenなどはpublic standard API IDとinternal runtime call IDが別namespaceにあります。unit testはtyped IDで分離されることを確認します。同じ表示名や近い数値をstring matchすると、public policy/checkを経るcallとcompiler内部primitiveを混同します。
 
-awaitが完全にloweringされていない箇所ではlegacy TODOがblocking diagnosticになります。task runtime callを一つemitしただけでasync semanticsが完成したとはしません。state machine、suspension point、capture lifetime、cancellation、panic propagationはruntime/後続分冊との境界です。
+task runtime callを一つemitしただけで並行処理の意味が完成したとはしません。scopeの出口での待合せ、suspension point、capture lifetime、cancellation、panic propagationはruntime/後続分冊との境界です。
 
 ### 15.25 debug markerとIR commentの役割
 

@@ -430,21 +430,8 @@ fn invoke(root: &Path, source: &Path, lane: &str, dir: &Path, keep: bool) -> Res
             .env("REML_COMPARE_LANE", lane)
             .env("REML_COMPARE_DRIVER", "backend");
     }
-    let task = source.ends_with("cancel/project")
-        || source.ends_with("abi/task.reml")
-        || source.ends_with("cancel_reason/project")
-        || source.ends_with("abi/task_capture.reml");
-    if task {
-        cmd.args([
-            "--env",
-            "REML_ASYNC_SCHEDULER=1",
-            "--env",
-            "REML_ASYNC_WORKERS=3",
-        ]);
-    }
     if !dir.parent().is_some_and(|p| p.ends_with("disabled"))
-        && (task
-            || source.ends_with("abi/handler.reml")
+        && (source.ends_with("abi/handler.reml")
             || source.ends_with("abi/resume.reml")
             || source.ends_with("abi/nested.reml")
             || source.ends_with("abi/nested_panic.reml")

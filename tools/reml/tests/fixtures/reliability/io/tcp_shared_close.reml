@@ -2,12 +2,12 @@ use package(NetProfile).profile.net.tcp as Tcp
 use std.concurrency.task as Task
 use std.net.socket.tcp as Basic
 
-fn token(cancelled: bool) -> Result<Cancellation, AsyncError> {
-  Task.with_task_scope(scope => {
-    let value = Task.cancellation(scope)
-    if cancelled { let _ = Task.task_scope.cancel_all(scope, None) }
-    Ok(value)
-  })
+fn token(cancelled: bool) -> Cancellation {
+  scope jobs {
+    let value = Task.cancellation(jobs)
+    if cancelled { jobs.cancel() }
+    value
+  }
 }
 
 fn has_error<T>(result: Result<T, NetError>, key: string) -> bool {
@@ -40,10 +40,10 @@ fn legacy_choices(url: Url) -> Result<bool, NetError> {
 }
 
 fn main() -> i64 {
-  match (std.system.env.get("REML_TCP_PEER"), token(false), token(true)) with
-  | (Ok(Option.Some(peer)), Ok(cancellation), Ok(cancelled)) ->
+  match std.system.env.get("REML_TCP_PEER") with
+  | Ok(Option.Some(peer)) ->
     match (std.net.addr.parse_socket(peer), std.net.url.parse("http://" + peer + "/")) with
-    | (Ok(address), Ok(url)) -> match profile_choices(address, cancellation, cancelled) with
+    | (Ok(address), Ok(url)) -> match profile_choices(address, token(false), token(true)) with
       | Ok(true) -> match legacy_choices(url) with
         | Ok(true) -> 42
         | _ -> 3

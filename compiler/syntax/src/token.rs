@@ -118,6 +118,10 @@ pub enum TokenKind {
     KeywordYield,
     /// The `spawn` keyword.
     KeywordSpawn,
+    /// `scope` where it starts a scope expression. The lexer emits an identifier.
+    KeywordScope,
+    /// `race` where it starts a race expression. The lexer emits an identifier.
+    KeywordRace,
     /// The `join` keyword.
     KeywordJoin,
     /// The `effect` keyword.
@@ -324,6 +328,8 @@ impl TokenKind {
             KeywordTry => "try",
             KeywordYield => "yield",
             KeywordSpawn => "spawn",
+            KeywordScope => "scope",
+            KeywordRace => "race",
             KeywordJoin => "join",
             KeywordEffect => "effect",
             KeywordOperation => "operation",

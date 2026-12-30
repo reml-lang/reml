@@ -896,7 +896,7 @@ closureから正常Resultまたは`Err`を受け取った後、scope側がresour
 
 コールバックが Reml の `panic` を報告した場合は、コールバック内の後始末が完了してからファイルを閉じる。クローズも失敗した場合は、元の中断理由を主診断に保ち、クローズ失敗を `details.cleanup_failures` に加える。ネイティブ AOT の `reml_io_with_reader_propagating` と `reml_io_with_writer_propagating` は、残った一時戻り値を解放して呼び出し元へ戻る。呼び出し元は panic の発生を検査し、自分の後始末を実行する。従来の C ABI の入口は、同じ解放を行ってから失敗を報告して終了する。 [後始末の契約](../../../spec/control/failure-and-cleanup.md#d3-リソース安全defer)
 
-LLVM のネイティブ実行では、ワーカーで実行中のタスクが `Task.cancel` の要求をループの先頭とスコープ付き I/O の出入りで検出できる。検出したタスクは到達済みの `defer` を実行し、スコープ側がハンドルを失効させてファイルのクローズを一度試みる。`Task.join_task` は後始末が終わってから `Err` を返す。エラーの分類は `AsyncErrorKind.Cancelled`、メッセージは最初の取消し理由となる。クローズも失敗した場合は、エラーの `cause` にその失敗を保持する。 [タスク待機の契約](../concurrency/reference.md#9-stdconcurrencytask-task--taskscope-契約)
+LLVM のネイティブ実行では、ワーカーで実行中のタスクが `Task.cancel` の要求をループの先頭とスコープ付き I/O の出入りで検出できる。検出したタスクは到達済みの `defer` を実行し、スコープ側がハンドルを失効させてファイルのクローズを一度試みる。`Task.result` は後始末が終わってから `Err` を返す。エラーの分類は `AsyncErrorKind.Cancelled`、メッセージは最初の取消し理由となる。クローズも失敗した場合は、エラーの `cause` にその失敗を保持する。 [タスク待機の契約](../concurrency/reference.md#9-stdconcurrencytask-task--taskscope-契約)
 
 **借用の範囲**
 

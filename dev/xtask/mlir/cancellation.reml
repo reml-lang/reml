@@ -33,12 +33,13 @@ fn invoke(callback: (string) -> i64, path: string) -> i64 {
 }
 
 fn cancel_running(indirect: bool, path: string) -> bool {
-  let task = spawn async {
-    if indirect { invoke(spin, path) } else { spin(path) }
+  let result = scope {
+    let task = spawn { if indirect { invoke(spin, path) } else { spin(path) } }
+    while !started(path) { () }
+    Task.cancel(task, Some("反復を取り消す"))
+    Task.result(task)
   }
-  while !started(path) { () }
-  Task.cancel(task, Some("反復を取り消す"))
-  match join task with
+  match result with
   | Err(error) -> match error.kind with
     | AsyncErrorKind.Cancelled -> error.message == "反復を取り消す"
     | _ -> false
@@ -52,12 +53,7 @@ fn finite() -> i64 {
 }
 
 fn main() -> i64 {
-  let task = spawn async { finite() }
-  match join task with
-  | Ok(42) -> {
-      if cancel_running(false, "direct-ready") && cancel_running(true, "indirect-ready") {
-        42
-      } else { 1 }
-    }
-  | _ -> 2
+  let value = scope { join (spawn finite()) }
+  if value != 42 { return 2 }
+  if cancel_running(false, "direct-ready") && cancel_running(true, "indirect-ready") { 42 } else { 1 }
 }

@@ -31,7 +31,7 @@ Reml の構文、型、効果、評価の規則を定めます。規則の解釈
 - [束縛と所有権](control/bindings-and-ownership.md) — 局所名、再代入、値の移動と借用
 - [失敗と後始末](control/failure-and-cleanup.md) — `try`、`panic`、`Never`、`defer`
 - [効果と Capability](control/effects.md) — 効果行、純粋性、操作とハンドラ、権限
-- [非同期処理とジェネレータ](control/suspended-computation.md) — `async`・`await`・`spawn`・`join`、`yield`
+- [並行処理とジェネレータ](control/suspended-computation.md) — `scope`・`spawn`・`join`・`race`、`yield`
 
 ## コンパイル時の規則
 

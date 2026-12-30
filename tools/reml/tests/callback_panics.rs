@@ -42,12 +42,12 @@ fn check(optimization: &str) {
 }
 
 #[test]
-fn unoptimized_callbacks_return_panics_to_join() {
+fn unoptimized_callbacks_return_panics_as_task_results() {
     check("0");
 }
 
 #[test]
-fn optimized_callbacks_return_panics_to_join() {
+fn optimized_callbacks_return_panics_as_task_results() {
     check("2");
 }
 

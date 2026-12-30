@@ -1,13 +1,9 @@
-fn task_sum() -> Result<int, AsyncError> {
-  let t1 = spawn async { 40 }
-  let t2 = spawn async { 2 }
-  let a = try (join t1)
-  let b = try (join t2)
-  Ok(a + b)
+fn task_sum() -> int {
+  scope {
+    let a = spawn 40
+    let b = spawn { 1 + 1 }
+    (join a) + (join b)
+  }
 }
 
-fn main() -> int {
-  match task_sum() with
-    | Ok(value) -> value
-    | Err(_) -> 1
-}
+fn main() -> int = task_sum()

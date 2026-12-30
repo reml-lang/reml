@@ -1,27 +1,19 @@
 module tooling.e2e.async_task_scope_join_all
 
+use std.concurrency.task as Task
+use std.time.duration as Duration
 
-extern "C" fn reml_async_sleep_ms(ms: int) -> int;
-extern "C" fn reml_async_task_scope_begin(origin: int) -> int;
-extern "C" fn reml_async_task_scope_end(scope_id: int) -> Unit;
-
-fn run_scope() -> int {
-  let scope_id = reml_async_task_scope_begin(0)
-  let t1 = spawn async {
-    let _ = reml_async_sleep_ms(5)
-    40
-  }
-  let t2 = spawn async {
-    let _ = reml_async_sleep_ms(3)
-    2
-  }
-  let a = join t1
-  let b = join t2
-  reml_async_task_scope_end(scope_id)
-  a + b
+fn after(ms: int, value: int) -> int {
+  Task.sleep(Duration.from_millis(ms))
+  value
 }
 
 pub fn main() -> int {
-  let value = run_scope()
-  if value == 42 then 42 else 0
+  scope jobs {
+    let t1 = spawn after(5, 40)
+    let t2 = spawn after(3, 2)
+    match jobs.join_all() with
+    | Ok(_) -> (join t1) + (join t2)
+    | Err(_) -> 0
+  }
 }

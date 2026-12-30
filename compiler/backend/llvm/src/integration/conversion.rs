@@ -86,8 +86,7 @@ pub(super) fn collector_specialization(function: &MirFunctionEnvelope<MirExprJso
 }
 
 fn can_specialize(function: &MirFunctionEnvelope<MirExprJson>, collector: bool) -> bool {
-    !function.is_async
-        && !function.is_unsafe
+    !function.is_unsafe
         && !function.varargs
         && function.dict_ref_ids.is_empty()
         && function
@@ -117,8 +116,7 @@ fn can_specialize(function: &MirFunctionEnvelope<MirExprJson>, collector: bool) 
 /// C ポインタの先を型引数の型で読み書きする関数と、型引数が `int` か `float` になる関数は、
 /// `unsafe` や `T: Copy` などを含んでも型ごとに複製する。
 fn can_specialize_for_memory(function: &MirFunctionEnvelope<MirExprJson>) -> bool {
-    !function.is_async
-        && !function.varargs
+    !function.varargs
         && !function.generic_layout_params.is_empty()
 }
 
@@ -297,8 +295,6 @@ fn convert_expr_kind(kind: MirExprKindJson) -> MirExprKind {
         },
         MirExprKindJson::Resume { value } => MirExprKind::Resume { value },
         MirExprKindJson::EffectBlock { body } => MirExprKind::EffectBlock { body },
-        MirExprKindJson::Async { .. } => MirExprKind::Unknown,
-        MirExprKindJson::Await { .. } => MirExprKind::Unknown,
         MirExprKindJson::Unsafe { body } => MirExprKind::Unsafe { body },
         MirExprKindJson::Asm {
             template,

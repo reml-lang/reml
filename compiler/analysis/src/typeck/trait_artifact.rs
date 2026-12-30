@@ -3076,7 +3076,6 @@ pub(super) fn public_function_exports(
                         .join(", ")
                 )
             };
-            let asynchronous = if declaration.is_async { "async " } else { "" };
             let safety = if declaration.is_unsafe { "unsafe " } else { "" };
             let defaults = declaration
                 .params
@@ -3106,16 +3105,13 @@ pub(super) fn public_function_exports(
                 linked_name: None,
                 type_syntax: TypeSyntaxVersion::Grouped,
                 signature: artifact_source_paths(format!(
-                    "{attribute}{asynchronous}{safety}fn {}{generics}({parameters}) -> {result}{requirements}",
+                    "{attribute}{safety}fn {}{generics}({parameters}) -> {result}{requirements}",
                     method.map_or(&checked.name, |(_, function)| &function.name.name)
                 )),
                 trait_bindings: BTreeMap::new(),
                 effects: checked.effects.clone(),
                 effects_complete: Some(call_effects.complete),
                 call_effects: Some(call_effects),
-                future_effects: scheme
-                    .map(|scheme| scheme.future_contract.clone())
-                    .filter(|contract| !contract.is_empty()),
                 default_inputs: defaults
                     .iter()
                     .filter(|(_, implementation)| !implementation.params.is_empty())
@@ -3193,7 +3189,6 @@ fn export_trait_parameter_default_functions(
                 ret_type: function.ret_type,
                 where_clause: function.where_clause,
                 effect: None,
-                is_async: false,
                 is_unsafe: function.is_unsafe,
                 is_prop: false,
                 span: function.span,
@@ -3211,9 +3206,6 @@ fn export_trait_parameter_default_functions(
                 effects: checked.effects.clone(),
                 effects_complete: Some(call_effects.complete),
                 call_effects: Some(call_effects),
-                future_effects: scheme
-                    .map(|scheme| scheme.future_contract.clone())
-                    .filter(|contract| !contract.is_empty()),
                 default_effects: BTreeMap::new(),
                 default_effects_complete: BTreeMap::new(),
                 default_inputs: BTreeMap::new(),

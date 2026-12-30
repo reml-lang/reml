@@ -38,6 +38,7 @@ pub(in crate::typeck::driver) fn infer(
             &state.stats.local_bindings,
             state.violations,
         );
+        super::super::task_escape::captured(&captures, state);
         let mut lambda_env = state.env.enter_scope();
         let mut param_types = Vec::new();
         let mut param_bindings = Vec::new();

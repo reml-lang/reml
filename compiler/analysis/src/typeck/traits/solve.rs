@@ -714,7 +714,6 @@ fn type_size(ty: &Type) -> usize {
         } => 1 + parameters.iter().map(type_size).sum::<usize>() + type_size(result),
         Type::App { arguments, .. } => 1 + arguments.iter().map(type_size).sum::<usize>(),
         Type::ExecutionGraph(graph) => 1 + type_size(&graph.input) + type_size(&graph.output),
-        Type::Future { output, .. } => 1 + type_size(output),
         Type::PlanBuilder(builder) => 1 + type_size(&builder.input),
         Type::Record { fields } => 1 + fields.values().map(type_size).sum::<usize>(),
         Type::Slice { element } | Type::FixedArray { element, .. } => 1 + type_size(element),
@@ -743,7 +742,6 @@ fn type_contains(haystack: &Type, needle: &Type) -> bool {
         Type::ExecutionGraph(graph) => {
             type_contains(&graph.input, needle) || type_contains(&graph.output, needle)
         }
-        Type::Future { output, .. } => type_contains(output, needle),
         Type::PlanBuilder(builder) => type_contains(&builder.input, needle),
         Type::Record { fields } => fields.values().any(|ty| type_contains(ty, needle)),
         Type::Slice { element } | Type::FixedArray { element, .. } => {
@@ -893,13 +891,6 @@ fn rename_type_variables(ty: &Type, renames: &HashMap<u32, TypeVariable>) -> Typ
             renamed.input = Box::new(rename_type_variables(&builder.input, renames));
             Type::PlanBuilder(renamed)
         }
-        Type::Future {
-            output,
-            latent_effects,
-        } => Type::Future {
-            output: Box::new(rename_type_variables(output, renames)),
-            latent_effects: latent_effects.clone(),
-        },
         Type::Record { fields } => Type::record(
             fields
                 .iter()

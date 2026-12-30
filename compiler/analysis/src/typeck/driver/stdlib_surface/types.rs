@@ -764,7 +764,6 @@ fn build_stdlib_trait_declarations() -> Vec<TraitDecl> {
                                     span,
                                 }
                             }),
-                            is_async: false,
                             is_unsafe: false,
                             is_prop: false,
                             span,
@@ -900,7 +899,6 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
         ("LocaleId", &[]),
         ("AsyncStream", &["T"]),
         ("StreamBatch", &["T"]),
-        ("Future", &["T"]),
         ("Task", &["T"]),
         ("TaskScope", &[]),
         ("AsyncError", &[]),

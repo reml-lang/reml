@@ -167,12 +167,11 @@ fn normalize_expr_string_interpolation(expr: &mut Expr, diagnostics: &mut Interp
         | ExprKind::Unary { expr: value, .. }
         | ExprKind::Rec { expr: value }
         | ExprKind::Propagate { expr: value, .. }
+        | ExprKind::Scope { body: value, .. }
         | ExprKind::Loop { body: value }
         | ExprKind::Unsafe { body: value }
         | ExprKind::Defer { body: value }
         | ExprKind::EffectBlock { body: value, .. }
-        | ExprKind::Async { body: value, .. }
-        | ExprKind::Await { expr: value }
         | ExprKind::Yield { expr: value }
         | ExprKind::Spawn { expr: value }
         | ExprKind::Join { expr: value } => normalize_expr_string_interpolation(value, diagnostics),
@@ -198,6 +197,11 @@ fn normalize_expr_string_interpolation(expr: &mut Expr, diagnostics: &mut Interp
             then_branch,
             else_branch,
         } => normalize_if_branches(condition, then_branch, else_branch, diagnostics),
+        ExprKind::Race { arms } => {
+            for expr in arms.iter_mut().flat_map(|arm| arm.expressions_mut()) {
+                normalize_expr_string_interpolation(expr, diagnostics);
+            }
+        }
         ExprKind::Match { target, arms } => normalize_match_arms(target, arms, diagnostics),
         ExprKind::While {
             condition, body, ..

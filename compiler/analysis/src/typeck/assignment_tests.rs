@@ -145,9 +145,9 @@ fn mutable_storage_distinguishes_moves_and_call_borrows() {
             "ownership.storage.borrow_escape",
         ),
         (
-            "fn suspend(slot: &Slot<int>, pending: Future<int>) -> int {
-               let _ = await pending
-               slot.value
+            "fn suspend(slot: &Slot<int>) {
+               yield 1
+               yield slot.value
              }",
             "ownership.storage.borrow_suspends",
         ),

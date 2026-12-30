@@ -5,21 +5,21 @@
   "amendedByWorkPackage": "P50-function-drift",
   "refreezeRequiredAfter": null,
   "counts": {
-    "candidateDecisionCount": 2419,
-    "resolvedCanonicalLogicalCount": 2356,
-    "resolvedFunctionCount": 1114,
-    "resolvedTypeCount": 645,
+    "candidateDecisionCount": 2412,
+    "resolvedCanonicalLogicalCount": 2349,
+    "resolvedFunctionCount": 1108,
+    "resolvedTypeCount": 644,
     "resolvedConstructorCount": 597,
-    "publicCanonicalLogicalCount": 2347,
+    "publicCanonicalLogicalCount": 2340,
     "internalLogicalCount": 9,
     "runtimeProfileLogicalCount": 293,
     "officialPackageLogicalCount": 320,
-    "physicalSurfaceCount": 1945,
+    "physicalSurfaceCount": 1938,
     "physicalConstructorSurfaceCount": 538,
     "compatibilityForwarderCandidates": 61,
-    "resolvedFunctionSliceCount": 156,
-    "candidateFunctionCount": 1170,
-    "candidateTypeCount": 645,
+    "resolvedFunctionSliceCount": 155,
+    "candidateFunctionCount": 1164,
+    "candidateTypeCount": 644,
     "candidateConstructorCount": 604,
     "candidateFunctionSliceCount": 173,
     "packageRelocations": 11,
@@ -2421,6 +2421,40 @@
         "types": 3,
         "constructors": 3,
         "physical": 11
+      }
+    },
+    {
+      "workPackage": "structured-concurrency-20261230",
+      "reason": "`Future` と `async`・`await` を除き、起動・待合せ・取消しを構文と新しい API に置き換えた",
+      "judgment": "libraries/std/api/post-freeze-api-retirements.json",
+      "removedApiIds": [
+        "IAPI-FDDD60B2CA2A",
+        "IAPI-D45366C5C077",
+        "IAPI-E0A2C1CC1879",
+        "IAPI-1BFEA5B9B198",
+        "IAPI-056934529B26",
+        "IAPI-FD4A86C85C89",
+        "CURRENT-concurrency-type:Future"
+      ],
+      "addedApiIds": [],
+      "amendedApiIds": [
+        "IAPI-0AA1AEE670DD",
+        "IAPI-2F23463C72B1",
+        "IAPI-338DA6230EB5",
+        "IAPI-887425A9FE74",
+        "IAPI-9BEFD61B8F50",
+        "IAPI-B8C9B12DFC61",
+        "IAPI-BCB03A6C731F",
+        "IAPI-E4471CAC45E1",
+        "IAPI-EE3BE7DF0110"
+      ],
+      "countDelta": {
+        "candidate": -7,
+        "logical": -7,
+        "functions": -6,
+        "types": -1,
+        "constructors": 0,
+        "physical": -7
       }
     }
   ],

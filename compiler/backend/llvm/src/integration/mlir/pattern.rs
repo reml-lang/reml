@@ -122,13 +122,6 @@ impl<'a> FunctionEmitter<'a, '_> {
             }
             MirTaggedPatternKind::Constructor { name, args } => {
                 match (&value.ty, name.as_str(), args.as_slice()) {
-                    (ValueType::AsyncErrorKind, "AsyncErrorKind::Cancelled", []) => {
-                        self.runtime.adt = true;
-                        let tag = self.integer_constant(1, I32);
-                        let cancelled = self.fresh(ValueType::Bool);
-                        self.line(format_args!("{cancelled} = llvm.call @reml_is_ctor_tag({value}, {tag}) : (!llvm.ptr, i32) -> i1"));
-                        self.branch_on_pattern(&cancelled, true, miss);
-                    }
                     (ValueType::Option(element), "Some", [item]) => {
                         let present = self.option_is_some(value);
                         self.branch_on_pattern(&present, true, miss);
@@ -203,8 +196,7 @@ impl<'a> FunctionEmitter<'a, '_> {
             let target = emitter.value(target, locals)?;
             if !matches!(
                 target.ty,
-                ValueType::AsyncErrorKind
-                    | ValueType::Option(_)
+                ValueType::Option(_)
                     | ValueType::Result { .. }
                     | ValueType::Adt { .. }
                     | ValueType::Record(_)

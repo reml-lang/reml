@@ -165,9 +165,6 @@ impl<'a> FunctionEmitter<'a, '_> {
             ValueType::Unit
             | ValueType::Callback
             | ValueType::Text
-            | ValueType::TaskI64
-            | ValueType::AsyncErrorKind
-            | ValueType::AsyncError
             | ValueType::Option(_)
             | ValueType::Result { .. }
             | ValueType::Adt { .. }
@@ -289,9 +286,6 @@ impl<'a> FunctionEmitter<'a, '_> {
             ValueType::Unit
             | ValueType::Callback
             | ValueType::Text
-            | ValueType::TaskI64
-            | ValueType::AsyncErrorKind
-            | ValueType::AsyncError
             | ValueType::Option(_)
             | ValueType::Result { .. }
             | ValueType::Adt { .. }

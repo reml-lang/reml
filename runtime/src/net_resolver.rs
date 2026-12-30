@@ -225,7 +225,12 @@ impl ResolverPool {
                 progress = completion.changed.wait(progress).unwrap();
                 continue;
             }
-            if let Err(error) = control.check() {
+            let waiting = if crate::current_task_cancelled() {
+                Err(ResolveFailure::Cancelled)
+            } else {
+                control.check()
+            };
+            if let Err(error) = waiting {
                 drop(progress);
                 self.work
                     .queue

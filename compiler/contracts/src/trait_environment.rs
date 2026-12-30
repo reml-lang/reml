@@ -2069,9 +2069,6 @@ pub struct PackageFunctionExport {
     pub effects_complete: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub call_effects: Option<reml_analysis_model::effect_row::CallableEffectRow>,
-    /// Futureを返すか引数のFutureを実行する場合の契約。
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub future_effects: Option<reml_analysis_model::effect_row::FutureCallableContract>,
     /// 既定式を定義元で実行する仮引数の位置と、その式の効果。
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub default_effects: BTreeMap<usize, Vec<String>>,

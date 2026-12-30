@@ -2694,30 +2694,6 @@
         "specificationOwner": "libraries/std/concurrency/reference.md"
       },
       {
-        "key": "type:Future",
-        "canonicalPath": "Future",
-        "category": "type",
-        "stability": "stable",
-        "namespace": "std.concurrency",
-        "catalogFamily": "concurrency",
-        "subfamily": "task",
-        "aliases": [],
-        "declaration": {
-          "kind": "type",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": []
-            }
-          ],
-          "declaration": {
-            "kind": "opaque",
-            "layout_owner": "runtime/src/runtime/std_concurrency_runtime.rs"
-          }
-        },
-        "specificationOwner": "libraries/std/concurrency/reference.md"
-      },
-      {
         "key": "type:InputPort",
         "canonicalPath": "InputPort",
         "category": "type",
@@ -5086,8 +5062,8 @@
         "specificationOwner": "libraries/std/concurrency/reference.md"
       },
       {
-        "key": "value:std.concurrency.task.first_success",
-        "canonicalPath": "std.concurrency.task.first_success",
+        "key": "value:std.concurrency.task.first_ok",
+        "canonicalPath": "std.concurrency.task.first_ok",
         "category": "value",
         "stability": "stable",
         "namespace": "std.concurrency.task",
@@ -5100,27 +5076,13 @@
         "specificationOwner": "libraries/std/concurrency/reference.md"
       },
       {
-        "key": "value:std.concurrency.task.future.map",
-        "canonicalPath": "std.concurrency.task.future.map",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.concurrency.task.future",
-        "catalogFamily": "concurrency",
-        "subfamily": "task",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/concurrency/reference.md"
-      },
-      {
-        "key": "value:std.concurrency.task.join_task",
-        "canonicalPath": "std.concurrency.task.join_task",
+        "key": "value:std.concurrency.task.first_success",
+        "canonicalPath": "std.concurrency.task.first_success",
         "category": "value",
         "stability": "stable",
         "namespace": "std.concurrency.task",
         "catalogFamily": "concurrency",
-        "subfamily": "task",
+        "subfamily": "sync_task_p50",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -5184,36 +5146,8 @@
         "specificationOwner": "libraries/std/concurrency/reference.md"
       },
       {
-        "key": "value:std.concurrency.task.select",
-        "canonicalPath": "std.concurrency.task.select",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.concurrency.task",
-        "catalogFamily": "concurrency",
-        "subfamily": "sync_task_p50",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/concurrency/reference.md"
-      },
-      {
-        "key": "value:std.concurrency.task.select_cancel_remaining",
-        "canonicalPath": "std.concurrency.task.select_cancel_remaining",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.concurrency.task",
-        "catalogFamily": "concurrency",
-        "subfamily": "sync_task_p50",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/concurrency/reference.md"
-      },
-      {
-        "key": "value:std.concurrency.task.sleep_async",
-        "canonicalPath": "std.concurrency.task.sleep_async",
+        "key": "value:std.concurrency.task.result",
+        "canonicalPath": "std.concurrency.task.result",
         "category": "value",
         "stability": "stable",
         "namespace": "std.concurrency.task",
@@ -5226,8 +5160,8 @@
         "specificationOwner": "libraries/std/concurrency/reference.md"
       },
       {
-        "key": "value:std.concurrency.task.spawn",
-        "canonicalPath": "std.concurrency.task.spawn",
+        "key": "value:std.concurrency.task.sleep",
+        "canonicalPath": "std.concurrency.task.sleep",
         "category": "value",
         "stability": "stable",
         "namespace": "std.concurrency.task",
@@ -5254,8 +5188,8 @@
         "specificationOwner": "libraries/std/concurrency/reference.md"
       },
       {
-        "key": "value:std.concurrency.task.task_scope.cancel_all",
-        "canonicalPath": "std.concurrency.task.task_scope.cancel_all",
+        "key": "value:std.concurrency.task.task_scope.cancel",
+        "canonicalPath": "std.concurrency.task.task_scope.cancel",
         "category": "value",
         "stability": "stable",
         "namespace": "std.concurrency.task.task_scope",
@@ -5331,20 +5265,6 @@
         "namespace": "std.concurrency.task",
         "catalogFamily": "concurrency",
         "subfamily": "sync_task_p50",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/concurrency/reference.md"
-      },
-      {
-        "key": "value:std.concurrency.task.with_task_scope",
-        "canonicalPath": "std.concurrency.task.with_task_scope",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.concurrency.task",
-        "catalogFamily": "concurrency",
-        "subfamily": "scope",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -6901,19 +6821,6 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:Future",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "stdlib_type",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
-      },
-      {
         "surfaceKey": "type:InputPort",
         "signature": null,
         "binding": {
@@ -7485,22 +7392,16 @@
           ],
           "result": {
             "kind": "named",
-            "path": "Future",
+            "path": "Result",
             "arguments": [
               {
+                "kind": "variable",
+                "name": "Reply"
+              },
+              {
                 "kind": "named",
-                "path": "Result",
-                "arguments": [
-                  {
-                    "kind": "variable",
-                    "name": "Reply"
-                  },
-                  {
-                    "kind": "named",
-                    "path": "AsyncError",
-                    "arguments": []
-                  }
-                ]
+                "path": "AsyncError",
+                "arguments": []
               }
             ]
           },
@@ -7630,22 +7531,16 @@
           ],
           "result": {
             "kind": "named",
-            "path": "Future",
+            "path": "Result",
             "arguments": [
               {
+                "kind": "variable",
+                "name": "Output"
+              },
+              {
                 "kind": "named",
-                "path": "Result",
-                "arguments": [
-                  {
-                    "kind": "variable",
-                    "name": "Output"
-                  },
-                  {
-                    "kind": "named",
-                    "path": "AsyncError",
-                    "arguments": []
-                  }
-                ]
+                "path": "AsyncError",
+                "arguments": []
               }
             ]
           },
@@ -7982,22 +7877,16 @@
           ],
           "result": {
             "kind": "named",
-            "path": "Future",
+            "path": "Result",
             "arguments": [
               {
+                "kind": "variable",
+                "name": "T"
+              },
+              {
                 "kind": "named",
-                "path": "Result",
-                "arguments": [
-                  {
-                    "kind": "variable",
-                    "name": "T"
-                  },
-                  {
-                    "kind": "named",
-                    "path": "AsyncError",
-                    "arguments": []
-                  }
-                ]
+                "path": "AsyncError",
+                "arguments": []
               }
             ]
           },
@@ -8118,22 +8007,16 @@
           ],
           "result": {
             "kind": "named",
-            "path": "Future",
+            "path": "Result",
             "arguments": [
               {
+                "kind": "primitive",
+                "primitive": "unit"
+              },
+              {
                 "kind": "named",
-                "path": "Result",
-                "arguments": [
-                  {
-                    "kind": "primitive",
-                    "primitive": "unit"
-                  },
-                  {
-                    "kind": "named",
-                    "path": "AsyncError",
-                    "arguments": []
-                  }
-                ]
+                "path": "AsyncError",
+                "arguments": []
               }
             ]
           },
@@ -8274,14 +8157,8 @@
                   }
                 ],
                 "result": {
-                  "kind": "named",
-                  "path": "Future",
-                  "arguments": [
-                    {
-                      "kind": "primitive",
-                      "primitive": "unit"
-                    }
-                  ]
+                  "kind": "primitive",
+                  "primitive": "unit"
                 },
                 "effects": {
                   "effects": [],
@@ -14013,6 +13890,96 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
+        "surfaceKey": "value:std.concurrency.task.first_ok",
+        "signature": {
+          "id": "std-concurrency-task-first_ok-v1",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            },
+            {
+              "name": "E",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "arg0",
+              "ty": {
+                "kind": "named",
+                "path": "List",
+                "arguments": [
+                  {
+                    "kind": "function",
+                    "parameters": [],
+                    "result": {
+                      "kind": "named",
+                      "path": "Result",
+                      "arguments": [
+                        {
+                          "kind": "variable",
+                          "name": "T"
+                        },
+                        {
+                          "kind": "variable",
+                          "name": "E"
+                        }
+                      ]
+                    },
+                    "effects": {
+                      "effects": [],
+                      "openRow": null
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "variable",
+                "name": "T"
+              },
+              {
+                "kind": "named",
+                "path": "List",
+                "arguments": [
+                  {
+                    "kind": "variable",
+                    "name": "E"
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "scheduler"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
         "surfaceKey": "value:std.concurrency.task.first_success",
         "signature": {
           "id": "std-concurrency-task-first_success-v1",
@@ -14094,92 +14061,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
-        "surfaceKey": "value:std.concurrency.task.future.map",
+        "surfaceKey": "value:std.concurrency.task.race",
         "signature": {
-          "id": "std-concurrency-task-future-map-v1",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": []
-            },
-            {
-              "name": "U",
-              "constraints": []
-            }
-          ],
-          "parameters": [
-            {
-              "name": "future",
-              "ty": {
-                "kind": "named",
-                "path": "Future",
-                "arguments": [
-                  {
-                    "kind": "variable",
-                    "name": "T"
-                  }
-                ]
-              }
-            },
-            {
-              "name": "mapper",
-              "ty": {
-                "kind": "function",
-                "parameters": [
-                  {
-                    "kind": "variable",
-                    "name": "T"
-                  }
-                ],
-                "result": {
-                  "kind": "variable",
-                  "name": "U"
-                },
-                "effects": {
-                  "effects": [],
-                  "openRow": null
-                }
-              }
-            }
-          ],
-          "result": {
-            "kind": "named",
-            "path": "Future",
-            "arguments": [
-              {
-                "kind": "variable",
-                "name": "U"
-              }
-            ]
-          },
-          "effects": {
-            "effects": [
-              "mem"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "borrowed",
-              "borrowed"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.task.join_task",
-        "signature": {
-          "id": "std-concurrency-task-join_task-v1",
+          "id": "std-concurrency-task-race-v1",
           "typeParameters": [
             {
               "name": "T",
@@ -14188,14 +14072,22 @@
           ],
           "parameters": [
             {
-              "name": "task",
+              "name": "arg0",
               "ty": {
                 "kind": "named",
-                "path": "Task",
+                "path": "List",
                 "arguments": [
                   {
-                    "kind": "variable",
-                    "name": "T"
+                    "kind": "function",
+                    "parameters": [],
+                    "result": {
+                      "kind": "variable",
+                      "name": "T"
+                    },
+                    "effects": {
+                      "effects": [],
+                      "openRow": null
+                    }
                   }
                 ]
               }
@@ -14203,16 +14095,11 @@
           ],
           "result": {
             "kind": "named",
-            "path": "Result",
+            "path": "Option",
             "arguments": [
               {
                 "kind": "variable",
                 "name": "T"
-              },
-              {
-                "kind": "named",
-                "path": "AsyncError",
-                "arguments": []
               }
             ]
           },
@@ -14224,87 +14111,6 @@
           },
           "ownership": {
             "parameters": [
-              "borrowed_mut"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.task.race",
-        "signature": {
-          "id": "std-concurrency-task-race-v1",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": [
-                "Immutable",
-                "Shareable"
-              ]
-            }
-          ],
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "named",
-                "path": "List",
-                "arguments": [
-                  {
-                    "kind": "named",
-                    "path": "Task",
-                    "arguments": [
-                      {
-                        "kind": "variable",
-                        "name": "T"
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "name": "arg1",
-              "ty": {
-                "kind": "named",
-                "path": "Cancellation",
-                "arguments": []
-              }
-            }
-          ],
-          "result": {
-            "kind": "named",
-            "path": "Result",
-            "arguments": [
-              {
-                "kind": "variable",
-                "name": "T"
-              },
-              {
-                "kind": "named",
-                "path": "AsyncError",
-                "arguments": []
-              }
-            ]
-          },
-          "effects": {
-            "effects": [
-              "async"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "borrowed",
               "borrowed"
             ],
             "result": "owned"
@@ -14549,9 +14355,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency"
       },
       {
-        "surfaceKey": "value:std.concurrency.task.select",
+        "surfaceKey": "value:std.concurrency.task.result",
         "signature": {
-          "id": "std-concurrency-task-select-v1",
+          "id": "std-concurrency-task-result-v1",
           "typeParameters": [
             {
               "name": "T",
@@ -14560,20 +14366,14 @@
           ],
           "parameters": [
             {
-              "name": "arg0",
+              "name": "task",
               "ty": {
                 "kind": "named",
-                "path": "List",
+                "path": "Task",
                 "arguments": [
                   {
-                    "kind": "named",
-                    "path": "Future",
-                    "arguments": [
-                      {
-                        "kind": "variable",
-                        "name": "T"
-                      }
-                    ]
+                    "kind": "variable",
+                    "name": "T"
                   }
                 ]
               }
@@ -14581,184 +14381,28 @@
           ],
           "result": {
             "kind": "named",
-            "path": "Future",
+            "path": "Result",
             "arguments": [
               {
+                "kind": "variable",
+                "name": "T"
+              },
+              {
                 "kind": "named",
-                "path": "Result",
-                "arguments": [
-                  {
-                    "kind": "tuple",
-                    "elements": [
-                      {
-                        "kind": "primitive",
-                        "primitive": "int"
-                      },
-                      {
-                        "kind": "variable",
-                        "name": "T"
-                      }
-                    ]
-                  },
-                  {
-                    "kind": "named",
-                    "path": "AsyncError",
-                    "arguments": []
-                  }
-                ]
-              }
-            ]
-          },
-          "effects": {
-            "effects": [
-              "mem"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "borrowed"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.task.select_cancel_remaining",
-        "signature": {
-          "id": "std-concurrency-task-select_cancel_remaining-v1",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": []
-            }
-          ],
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "named",
-                "path": "List",
-                "arguments": [
-                  {
-                    "kind": "named",
-                    "path": "Future",
-                    "arguments": [
-                      {
-                        "kind": "variable",
-                        "name": "T"
-                      }
-                    ]
-                  }
-                ]
-              }
-            },
-            {
-              "name": "arg1",
-              "ty": {
-                "kind": "named",
-                "path": "Duration",
+                "path": "AsyncError",
                 "arguments": []
               }
-            }
-          ],
-          "result": {
-            "kind": "named",
-            "path": "Future",
-            "arguments": [
-              {
-                "kind": "named",
-                "path": "Result",
-                "arguments": [
-                  {
-                    "kind": "tuple",
-                    "elements": [
-                      {
-                        "kind": "primitive",
-                        "primitive": "int"
-                      },
-                      {
-                        "kind": "variable",
-                        "name": "T"
-                      }
-                    ]
-                  },
-                  {
-                    "kind": "named",
-                    "path": "AsyncError",
-                    "arguments": []
-                  }
-                ]
-              }
             ]
           },
           "effects": {
             "effects": [
-              "mem"
+              "scheduler"
             ],
             "openRow": null
           },
           "ownership": {
             "parameters": [
-              "borrowed",
-              "borrowed"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.task.sleep_async",
-        "signature": {
-          "id": "std-concurrency-task-sleep_async-v1",
-          "typeParameters": [],
-          "parameters": [
-            {
-              "name": "duration",
-              "ty": {
-                "kind": "named",
-                "path": "Duration",
-                "arguments": []
-              }
-            }
-          ],
-          "result": {
-            "kind": "named",
-            "path": "Future",
-            "arguments": [
-              {
-                "kind": "primitive",
-                "primitive": "unit"
-              }
-            ]
-          },
-          "effects": {
-            "effects": [
-              "mem"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "copy"
+              "borrowed_mut"
             ],
             "result": "owned"
           }
@@ -14774,49 +14418,34 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency"
       },
       {
-        "surfaceKey": "value:std.concurrency.task.spawn",
+        "surfaceKey": "value:std.concurrency.task.sleep",
         "signature": {
-          "id": "std-concurrency-task-spawn-v1",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": []
-            }
-          ],
+          "id": "std-concurrency-task-sleep-v1",
+          "typeParameters": [],
           "parameters": [
             {
-              "name": "future",
+              "name": "duration",
               "ty": {
                 "kind": "named",
-                "path": "Future",
-                "arguments": [
-                  {
-                    "kind": "variable",
-                    "name": "T"
-                  }
-                ]
+                "path": "Duration",
+                "arguments": []
               }
             }
           ],
           "result": {
-            "kind": "named",
-            "path": "Task",
-            "arguments": [
-              {
-                "kind": "variable",
-                "name": "T"
-              }
-            ]
+            "kind": "primitive",
+            "primitive": "unit"
           },
           "effects": {
             "effects": [
-              "scheduler"
+              "scheduler",
+              "io.timer"
             ],
             "openRow": null
           },
           "ownership": {
             "parameters": [
-              "owned"
+              "copy"
             ],
             "result": "owned"
           }
@@ -14843,16 +14472,18 @@
           ],
           "parameters": [
             {
-              "name": "future",
+              "name": "work",
               "ty": {
-                "kind": "named",
-                "path": "Future",
-                "arguments": [
-                  {
-                    "kind": "variable",
-                    "name": "T"
-                  }
-                ]
+                "kind": "function",
+                "parameters": [],
+                "result": {
+                  "kind": "variable",
+                  "name": "T"
+                },
+                "effects": {
+                  "effects": [],
+                  "openRow": null
+                }
               }
             },
             {
@@ -14921,9 +14552,9 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency"
       },
       {
-        "surfaceKey": "value:std.concurrency.task.task_scope.cancel_all",
+        "surfaceKey": "value:std.concurrency.task.task_scope.cancel",
         "signature": {
-          "id": "std-concurrency-task-task_scope-cancel_all-v1",
+          "id": "std-concurrency-task-task_scope-cancel-v1",
           "typeParameters": [],
           "parameters": [
             {
@@ -14933,35 +14564,11 @@
                 "path": "TaskScope",
                 "arguments": []
               }
-            },
-            {
-              "name": "reason",
-              "ty": {
-                "kind": "named",
-                "path": "Option",
-                "arguments": [
-                  {
-                    "kind": "primitive",
-                    "primitive": "string"
-                  }
-                ]
-              }
             }
           ],
           "result": {
-            "kind": "named",
-            "path": "Result",
-            "arguments": [
-              {
-                "kind": "primitive",
-                "primitive": "unit"
-              },
-              {
-                "kind": "named",
-                "path": "AsyncError",
-                "arguments": []
-              }
-            ]
+            "kind": "primitive",
+            "primitive": "unit"
           },
           "effects": {
             "effects": [
@@ -14972,8 +14579,7 @@
           },
           "ownership": {
             "parameters": [
-              "borrowed_mut",
-              "borrowed"
+              "borrowed_mut"
             ],
             "result": "owned"
           }
@@ -15062,16 +14668,18 @@
               }
             },
             {
-              "name": "future",
+              "name": "work",
               "ty": {
-                "kind": "named",
-                "path": "Future",
-                "arguments": [
-                  {
-                    "kind": "variable",
-                    "name": "T"
-                  }
-                ]
+                "kind": "function",
+                "parameters": [],
+                "result": {
+                  "kind": "variable",
+                  "name": "T"
+                },
+                "effects": {
+                  "effects": [],
+                  "openRow": null
+                }
               }
             }
           ],
@@ -15121,58 +14729,55 @@
           ],
           "parameters": [
             {
-              "name": "future",
-              "ty": {
-                "kind": "named",
-                "path": "Future",
-                "arguments": [
-                  {
-                    "kind": "variable",
-                    "name": "T"
-                  }
-                ]
-              }
-            },
-            {
               "name": "duration",
               "ty": {
                 "kind": "named",
                 "path": "Duration",
                 "arguments": []
               }
+            },
+            {
+              "name": "work",
+              "ty": {
+                "kind": "function",
+                "parameters": [],
+                "result": {
+                  "kind": "variable",
+                  "name": "T"
+                },
+                "effects": {
+                  "effects": [],
+                  "openRow": null
+                }
+              }
             }
           ],
           "result": {
             "kind": "named",
-            "path": "Future",
+            "path": "Result",
             "arguments": [
               {
+                "kind": "variable",
+                "name": "T"
+              },
+              {
                 "kind": "named",
-                "path": "Result",
-                "arguments": [
-                  {
-                    "kind": "variable",
-                    "name": "T"
-                  },
-                  {
-                    "kind": "named",
-                    "path": "AsyncError",
-                    "arguments": []
-                  }
-                ]
+                "path": "AsyncError",
+                "arguments": []
               }
             ]
           },
           "effects": {
             "effects": [
-              "mem"
+              "scheduler",
+              "io.timer"
             ],
             "openRow": null
           },
           "ownership": {
             "parameters": [
-              "owned",
-              "copy"
+              "copy",
+              "owned"
             ],
             "result": "owned"
           }
@@ -15355,90 +14960,6 @@
         "aliases": [],
         "fingerprintPolicy": "exact",
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.task.with_task_scope",
-        "signature": {
-          "id": "std-concurrency-task-with_task_scope-v1",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": []
-            }
-          ],
-          "parameters": [
-            {
-              "name": "body",
-              "ty": {
-                "kind": "function",
-                "parameters": [
-                  {
-                    "kind": "named",
-                    "path": "TaskScope",
-                    "arguments": []
-                  }
-                ],
-                "result": {
-                  "kind": "named",
-                  "path": "Result",
-                  "arguments": [
-                    {
-                      "kind": "variable",
-                      "name": "T"
-                    },
-                    {
-                      "kind": "named",
-                      "path": "AsyncError",
-                      "arguments": []
-                    }
-                  ]
-                },
-                "effects": {
-                  "effects": [],
-                  "openRow": null
-                }
-              }
-            }
-          ],
-          "result": {
-            "kind": "named",
-            "path": "Result",
-            "arguments": [
-              {
-                "kind": "variable",
-                "name": "T"
-              },
-              {
-                "kind": "named",
-                "path": "AsyncError",
-                "arguments": []
-              }
-            ]
-          },
-          "effects": {
-            "effects": [
-              "async",
-              "timer",
-              "audit"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "borrowed"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency"
       },
       {
         "surfaceKey": "value:std.concurrency.task.with_task_scope_options",
@@ -23739,6 +23260,122 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
+        "surfaceKey": "value:std.concurrency.task.first_ok",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.concurrency.task.first_ok"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "P50 typed providerと所有権fixtureを確認",
+                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "compiler/frontend"
+                ],
+                "reopenCondition": "providerまたはABIが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "P50 typed providerと所有権fixtureを確認",
+                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "providerまたはABIが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "P50 typed providerと所有権fixtureを確認",
+                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "compiler/backend/llvm/src/builtin_api_routes.rs"
+                ],
+                "reopenCondition": "providerまたはABIが変化する"
+              }
+            },
+            {
+              "engine": "jit",
+              "availability": {
+                "status": "not_audited",
+                "reason": "このsliceでは実行証拠を取得していない",
+                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
+                "evidence": [],
+                "reopenCondition": "対象engine/targetの実行fixtureを追加する"
+              }
+            },
+            {
+              "engine": "interpreter",
+              "availability": {
+                "status": "not_audited",
+                "reason": "このsliceでは実行証拠を取得していない",
+                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
+                "evidence": [],
+                "reopenCondition": "対象engine/targetの実行fixtureを追加する"
+              }
+            },
+            {
+              "engine": "wasm",
+              "availability": {
+                "status": "not_audited",
+                "reason": "このsliceでは実行証拠を取得していない",
+                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
+                "evidence": [],
+                "reopenCondition": "対象engine/targetの実行fixtureを追加する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "P50 typed providerと所有権fixtureを確認",
+                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
+                "evidence": [
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "providerまたはABIが変化する"
+              }
+            },
+            {
+              "target": "wasm32-wasip2",
+              "availability": {
+                "status": "not_audited",
+                "reason": "このsliceでは実行証拠を取得していない",
+                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
+                "evidence": [],
+                "reopenCondition": "対象engine/targetの実行fixtureを追加する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/native/tests/test_std_concurrency_p50_fourth_contract.c"
+          ],
+          "requiredEngines": [
+            "direct_runtime",
+            "llvm_aot"
+          ],
+          "owner": "P50-concurrency-portable-std-multi-layer-gap-003"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+      },
+      {
         "surfaceKey": "value:std.concurrency.task.first_success",
         "route": {
           "kind": "direct_native",
@@ -23853,160 +23490,6 @@
           "kind": "none"
         },
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.task.future.map",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.concurrency.task.future.map"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "typed LLVM loweringとcanonical runtime ABIを確認",
-                "owner": "SIC2-W14-concurrency-task-FG5",
-                "evidence": [
-                  "compiler/backend/llvm/src/builtin_api_routes.rs",
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "typed providerまたはavailabilityが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "typed LLVM loweringとcanonical runtime ABIを確認",
-                "owner": "SIC2-W14-concurrency-task-FG5",
-                "evidence": [
-                  "compiler/backend/llvm/src/builtin_api_routes.rs",
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "typed providerまたはavailabilityが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "typed LLVM loweringとcanonical runtime ABIを確認",
-                "owner": "SIC2-W14-concurrency-task-FG5",
-                "evidence": [
-                  "compiler/backend/llvm/src/builtin_api_routes.rs",
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "typed providerまたはavailabilityが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "typed LLVM loweringとcanonical runtime ABIを確認",
-                "owner": "SIC2-W14-concurrency-task-FG5",
-                "evidence": [
-                  "compiler/backend/llvm/src/builtin_api_routes.rs",
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "typed providerまたはavailabilityが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "runtime/native/tests/test_std_concurrency_p50_ninth_contract.c"
-          ],
-          "requiredEngines": [],
-          "owner": "P50-concurrency-portable-std-test-only-006"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.task.join_task",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.concurrency.task.join_task"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "typed LLVM loweringとcanonical runtime ABIを確認",
-                "owner": "SIC2-W14-concurrency-task-FG5",
-                "evidence": [
-                  "compiler/backend/llvm/src/builtin_api_routes.rs",
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "typed providerまたはavailabilityが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "typed LLVM loweringとcanonical runtime ABIを確認",
-                "owner": "SIC2-W14-concurrency-task-FG5",
-                "evidence": [
-                  "compiler/backend/llvm/src/builtin_api_routes.rs",
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "typed providerまたはavailabilityが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "typed LLVM loweringとcanonical runtime ABIを確認",
-                "owner": "SIC2-W14-concurrency-task-FG5",
-                "evidence": [
-                  "compiler/backend/llvm/src/builtin_api_routes.rs",
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "typed providerまたはavailabilityが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "typed LLVM loweringとcanonical runtime ABIを確認",
-                "owner": "SIC2-W14-concurrency-task-FG5",
-                "evidence": [
-                  "compiler/backend/llvm/src/builtin_api_routes.rs",
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "typed providerまたはavailabilityが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "runtime/native/tests/test_std_concurrency_p50_ninth_contract.c"
-          ],
-          "requiredEngines": [],
-          "owner": "P50-concurrency-portable-std-test-only-006"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm"
       },
       {
         "surfaceKey": "value:std.concurrency.task.race",
@@ -24434,242 +23917,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.concurrency.task.select",
+        "surfaceKey": "value:std.concurrency.task.result",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.concurrency.task.select"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "P50 typed providerと所有権fixtureを確認",
-                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
-                "evidence": [
-                  "compiler/frontend"
-                ],
-                "reopenCondition": "providerまたはABIが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "P50 typed providerと所有権fixtureを確認",
-                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
-                "evidence": [
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "providerまたはABIが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "P50 typed providerと所有権fixtureを確認",
-                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
-                "evidence": [
-                  "compiler/backend/llvm/src/builtin_api_routes.rs"
-                ],
-                "reopenCondition": "providerまたはABIが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "このsliceでは実行証拠を取得していない",
-                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
-                "evidence": [],
-                "reopenCondition": "対象engine/targetの実行fixtureを追加する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "このsliceでは実行証拠を取得していない",
-                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
-                "evidence": [],
-                "reopenCondition": "対象engine/targetの実行fixtureを追加する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "このsliceでは実行証拠を取得していない",
-                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
-                "evidence": [],
-                "reopenCondition": "対象engine/targetの実行fixtureを追加する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "P50 typed providerと所有権fixtureを確認",
-                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
-                "evidence": [
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "providerまたはABIが変化する"
-              }
-            },
-            {
-              "target": "wasm32-wasip2",
-              "availability": {
-                "status": "not_audited",
-                "reason": "このsliceでは実行証拠を取得していない",
-                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
-                "evidence": [],
-                "reopenCondition": "対象engine/targetの実行fixtureを追加する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "runtime/native/tests/test_std_concurrency_p50_fourth_contract.c"
-          ],
-          "requiredEngines": [
-            "direct_runtime",
-            "llvm_aot"
-          ],
-          "owner": "P50-concurrency-portable-std-multi-layer-gap-003"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.task.select_cancel_remaining",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.concurrency.task.select_cancel_remaining"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "P50 typed providerと所有権fixtureを確認",
-                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
-                "evidence": [
-                  "compiler/frontend"
-                ],
-                "reopenCondition": "providerまたはABIが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "P50 typed providerと所有権fixtureを確認",
-                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
-                "evidence": [
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "providerまたはABIが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "P50 typed providerと所有権fixtureを確認",
-                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
-                "evidence": [
-                  "compiler/backend/llvm/src/builtin_api_routes.rs"
-                ],
-                "reopenCondition": "providerまたはABIが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "このsliceでは実行証拠を取得していない",
-                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
-                "evidence": [],
-                "reopenCondition": "対象engine/targetの実行fixtureを追加する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "このsliceでは実行証拠を取得していない",
-                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
-                "evidence": [],
-                "reopenCondition": "対象engine/targetの実行fixtureを追加する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "このsliceでは実行証拠を取得していない",
-                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
-                "evidence": [],
-                "reopenCondition": "対象engine/targetの実行fixtureを追加する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "P50 typed providerと所有権fixtureを確認",
-                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
-                "evidence": [
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "providerまたはABIが変化する"
-              }
-            },
-            {
-              "target": "wasm32-wasip2",
-              "availability": {
-                "status": "not_audited",
-                "reason": "このsliceでは実行証拠を取得していない",
-                "owner": "P50-concurrency-portable-std-multi-layer-gap-003",
-                "evidence": [],
-                "reopenCondition": "対象engine/targetの実行fixtureを追加する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "runtime/native/tests/test_std_concurrency_p50_fourth_contract.c"
-          ],
-          "requiredEngines": [
-            "direct_runtime",
-            "llvm_aot"
-          ],
-          "owner": "P50-concurrency-portable-std-multi-layer-gap-003"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.task.sleep_async",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.concurrency.task.sleep_async"
+          "abi_key": "abi:value:std.concurrency.task.result"
         },
         "availability": {
           "engines": [
@@ -24732,10 +23983,10 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "runtime/native/tests/test_std_concurrency_p50_tenth_contract.c"
+            "runtime/native/tests/test_std_concurrency_p50_ninth_contract.c"
           ],
           "requiredEngines": [],
-          "owner": "P50-concurrency-portable-std-test-only-004"
+          "owner": "P50-concurrency-portable-std-test-only-006"
         },
         "nativeFallback": {
           "kind": "none"
@@ -24743,10 +23994,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.concurrency.task.spawn",
+        "surfaceKey": "value:std.concurrency.task.sleep",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.concurrency.task.spawn"
+          "abi_key": "abi:value:std.concurrency.task.sleep"
         },
         "availability": {
           "engines": [
@@ -24897,10 +24148,10 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
-        "surfaceKey": "value:std.concurrency.task.task_scope.cancel_all",
+        "surfaceKey": "value:std.concurrency.task.task_scope.cancel",
         "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.concurrency.task.task_scope.cancel_all"
+          "abi_key": "abi:value:std.concurrency.task.task_scope.cancel"
         },
         "availability": {
           "engines": [
@@ -25435,83 +24686,6 @@
           "kind": "none"
         },
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.task.with_task_scope",
-        "route": {
-          "kind": "custom_llvm",
-          "id": "std-concurrency-task-with-task-scope.lowering-v1",
-          "abi_keys": [
-            "abi:internal:concurrency.scope_run_structural"
-          ]
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "typed LLVM loweringとcanonical runtime ABIを確認",
-                "owner": "SIC2-W14-concurrency-scope-FG5",
-                "evidence": [
-                  "compiler/backend/llvm/src/builtin_api_routes.rs",
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "typed providerまたはavailabilityが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "typed LLVM loweringとcanonical runtime ABIを確認",
-                "owner": "SIC2-W14-concurrency-scope-FG5",
-                "evidence": [
-                  "compiler/backend/llvm/src/builtin_api_routes.rs",
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "typed providerまたはavailabilityが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "unsupported",
-                "reason": "canonical exact execution routeがないためfail-closed",
-                "owner": "SIC2-W14-concurrency-scope-FG5",
-                "evidence": [],
-                "reopenCondition": "typed providerまたはavailabilityが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "typed LLVM loweringとcanonical runtime ABIを確認",
-                "owner": "SIC2-W14-concurrency-scope-FG5",
-                "evidence": [
-                  "compiler/backend/llvm/src/builtin_api_routes.rs",
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "typed providerまたはavailabilityが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "compiler/backend/llvm/src/codegen/tests/concurrency.rs::concurrency_resolves_internal_runtime_ids_and_public_api_ids"
-          ],
-          "requiredEngines": [],
-          "owner": "P50-concurrency-portable-std-test-only-002"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm"
       },
       {
         "surfaceKey": "value:std.concurrency.task.with_task_scope_options",
@@ -30306,6 +29480,53 @@
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
+        "abiKey": "abi:value:std.concurrency.task.first_ok",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.concurrency.task.first_ok"
+        },
+        "logicalOperation": "std.concurrency.task.first_ok",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "works",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_concurrency_task_first_ok_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "concurrency-p50-v4",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/lib.rs",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
         "abiKey": "abi:value:std.concurrency.task.first_success",
         "owner": {
           "kind": "surface",
@@ -30362,109 +29583,6 @@
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
-        "abiKey": "abi:value:std.concurrency.task.future.map",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.concurrency.task.future.map"
-        },
-        "logicalOperation": "std.concurrency.task.future.map",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "future",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            },
-            {
-              "name": "mapper",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_concurrency_task_future_map",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "concurrency-actor-p50-v1",
-            "sourceOwner": "runtime/src/lib.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/lib.rs",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.concurrency.task.join_task",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.concurrency.task.join_task"
-        },
-        "logicalOperation": "std.concurrency.task.join_task",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "task",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed_mut"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_concurrency_task_join_task",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "concurrency-actor-p50-v1",
-            "sourceOwner": "runtime/src/lib.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/lib.rs",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
         "abiKey": "abi:value:std.concurrency.task.race",
         "owner": {
           "kind": "surface",
@@ -30476,16 +29594,7 @@
           "kind": "explicit",
           "parameters": [
             {
-              "name": "tasks",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            },
-            {
-              "name": "cancellation",
+              "name": "works",
               "ty": {
                 "kind": "pointer",
                 "mutable": true,
@@ -30509,7 +29618,7 @@
             "artifact": "rust_staticlib",
             "target": "native",
             "featureCondition": [],
-            "symbol": "reml_std_concurrency_task_race",
+            "symbol": "reml_std_concurrency_task_race_v2",
             "role": "canonical",
             "strength": "strong_rust",
             "abiVariant": "concurrency-p50-v4",
@@ -30697,24 +29806,24 @@
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
-        "abiKey": "abi:value:std.concurrency.task.select",
+        "abiKey": "abi:value:std.concurrency.task.result",
         "owner": {
           "kind": "surface",
-          "key": "value:std.concurrency.task.select"
+          "key": "value:std.concurrency.task.result"
         },
-        "logicalOperation": "std.concurrency.task.select",
+        "logicalOperation": "std.concurrency.task.result",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
           "parameters": [
             {
-              "name": "futures",
+              "name": "task",
               "ty": {
                 "kind": "pointer",
                 "mutable": true,
                 "pointee": "reml_value"
               },
-              "ownership": "borrowed"
+              "ownership": "borrowed_mut"
             }
           ],
           "result": {
@@ -30732,10 +29841,10 @@
             "artifact": "rust_staticlib",
             "target": "native",
             "featureCondition": [],
-            "symbol": "reml_std_concurrency_task_select",
+            "symbol": "reml_std_concurrency_task_result_v1",
             "role": "canonical",
             "strength": "strong_rust",
-            "abiVariant": "concurrency-p50-v4",
+            "abiVariant": "concurrency-actor-p50-v1",
             "sourceOwner": "runtime/src/lib.rs",
             "implementationHook": null
           }
@@ -30744,68 +29853,12 @@
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
-        "abiKey": "abi:value:std.concurrency.task.select_cancel_remaining",
+        "abiKey": "abi:value:std.concurrency.task.sleep",
         "owner": {
           "kind": "surface",
-          "key": "value:std.concurrency.task.select_cancel_remaining"
+          "key": "value:std.concurrency.task.sleep"
         },
-        "logicalOperation": "std.concurrency.task.select_cancel_remaining",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "futures",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            },
-            {
-              "name": "cleanup_timeout",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_concurrency_task_select_cancel_remaining",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "concurrency-p50-v4",
-            "sourceOwner": "runtime/src/lib.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/lib.rs",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.concurrency.task.sleep_async",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.concurrency.task.sleep_async"
-        },
-        "logicalOperation": "std.concurrency.task.sleep_async",
+        "logicalOperation": "std.concurrency.task.sleep",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -30821,11 +29874,10 @@
             }
           ],
           "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
+            "kind": "scalar",
+            "scalar": "void"
           },
-          "result_ownership": "owned",
+          "result_ownership": "copy",
           "failure": {
             "kind": "none"
           }
@@ -30835,54 +29887,7 @@
             "artifact": "rust_staticlib",
             "target": "native",
             "featureCondition": [],
-            "symbol": "reml_std_concurrency_task_sleep_async",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "concurrency-actor-p50-v1",
-            "sourceOwner": "runtime/src/lib.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/lib.rs",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.concurrency.task.spawn",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.concurrency.task.spawn"
-        },
-        "logicalOperation": "std.concurrency.task.spawn",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "future",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "owned"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_concurrency_task_spawn",
+            "symbol": "reml_std_concurrency_task_sleep_v1",
             "role": "canonical",
             "strength": "strong_rust",
             "abiVariant": "concurrency-actor-p50-v1",
@@ -30905,7 +29910,7 @@
           "kind": "explicit",
           "parameters": [
             {
-              "name": "future",
+              "name": "work",
               "ty": {
                 "kind": "pointer",
                 "mutable": true,
@@ -30959,12 +29964,12 @@
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
-        "abiKey": "abi:value:std.concurrency.task.task_scope.cancel_all",
+        "abiKey": "abi:value:std.concurrency.task.task_scope.cancel",
         "owner": {
           "kind": "surface",
-          "key": "value:std.concurrency.task.task_scope.cancel_all"
+          "key": "value:std.concurrency.task.task_scope.cancel"
         },
-        "logicalOperation": "std.concurrency.task.task_scope.cancel_all",
+        "logicalOperation": "std.concurrency.task.task_scope.cancel",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -30977,23 +29982,13 @@
                 "pointee": "reml_value"
               },
               "ownership": "borrowed_mut"
-            },
-            {
-              "name": "reason",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
             }
           ],
           "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
+            "kind": "scalar",
+            "scalar": "void"
           },
-          "result_ownership": "owned",
+          "result_ownership": "copy",
           "failure": {
             "kind": "none"
           }
@@ -31003,7 +29998,7 @@
             "artifact": "rust_staticlib",
             "target": "native",
             "featureCondition": [],
-            "symbol": "reml_std_concurrency_task_task_scope_cancel_all",
+            "symbol": "reml_std_concurrency_task_task_scope_cancel_v1",
             "role": "canonical",
             "strength": "strong_rust",
             "abiVariant": "concurrency-actor-p50-v1",
@@ -31082,7 +30077,7 @@
               "ownership": "borrowed"
             },
             {
-              "name": "future",
+              "name": "work",
               "ty": {
                 "kind": "pointer",
                 "mutable": true,
@@ -31129,15 +30124,6 @@
           "kind": "explicit",
           "parameters": [
             {
-              "name": "future",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "owned"
-            },
-            {
               "name": "duration",
               "ty": {
                 "kind": "pointer",
@@ -31145,6 +30131,15 @@
                 "pointee": "reml_value"
               },
               "ownership": "copy"
+            },
+            {
+              "name": "work",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "owned"
             }
           ],
           "result": {
@@ -31162,7 +30157,7 @@
             "artifact": "rust_staticlib",
             "target": "native",
             "featureCondition": [],
-            "symbol": "reml_std_concurrency_task_timeout",
+            "symbol": "reml_std_concurrency_task_timeout_v2",
             "role": "canonical",
             "strength": "strong_rust",
             "abiVariant": "concurrency-actor-p50-v1",

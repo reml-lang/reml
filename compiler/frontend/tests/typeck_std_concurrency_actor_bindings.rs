@@ -33,11 +33,8 @@ fn init_state() -> int {
   0
 }
 
-fn on_message(_message: int, _state: int, _ctx: ActorContext) -> Future<()> {
-  Task.future.map(
-    Task.sleep_async(Duration.from_millis(1)),
-    _ => ()
-  )
+fn on_message(_message: int, _state: int, _ctx: ActorContext) -> () {
+  Task.sleep(Duration.from_millis(1))
 }
 
 fn spawn_lane() {
@@ -89,11 +86,8 @@ use std.time.duration as Duration
 
 fn init_state() -> int { 0 }
 
-fn on_message(_message: int, _state: int, _ctx: ActorContext) -> Future<()> {
-  Task.future.map(
-    Task.sleep_async(Duration.from_millis(1)),
-    _ => ()
-  )
+fn on_message(_message: int, _state: int, _ctx: ActorContext) -> () {
+  Task.sleep(Duration.from_millis(1))
 }
 
 fn main() {
@@ -138,7 +132,7 @@ fn actor_refs_with_distinct_message_types_are_not_interchangeable() {
 use std.concurrency.actor as Actor
 
 fn wrong(target: ActorRef<string>) {
-  let _: Future<Result<(), AsyncError>> = Actor.tell(target, 1)
+  let _: Result<(), AsyncError> = Actor.tell(target, 1)
 }
 "#,
     );
@@ -195,13 +189,13 @@ fn channel_endpoints_are_opaque_and_preserve_payload_types() {
         r#"
 use std.concurrency.actor as Actor
 fn wrong(sender: DslSender<string>) {
-  let _: Future<Result<(), AsyncError>> = Actor.send(sender, 1)
+  let _: Result<(), AsyncError> = Actor.send(sender, 1)
 }
 "#,
         r#"
 use std.concurrency.actor as Actor
 fn wrong(receiver: DslReceiver<string>) {
-  let _: Future<Result<int, AsyncError>> = Actor.receive(receiver)
+  let _: Result<int, AsyncError> = Actor.receive(receiver)
 }
 "#,
     ] {

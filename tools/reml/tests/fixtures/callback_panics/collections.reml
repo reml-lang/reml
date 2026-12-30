@@ -1,7 +1,13 @@
 // `List`、`Iter`、`Map` に渡した関数のパニックを、起動した側で受け取る。
+use std.concurrency.task as Task
 use std.collections.list as List
 use std.collections.iter as Iter
 use std.collections.map as Map
+// 子のパニックは `scope` では受け取れない。標準ライブラリのスコープは `Err` として返す。
+fn caught<T>(work: () -> T) -> Result<T, AsyncError> {
+  let options: TaskScopeOptions = { join_timeout: None, cancel_on_timeout: false, origin: None }
+  Task.with_task_scope_options(options, jobs => Task.result(jobs.spawn(work)))
+}
 fn stop(x: int) -> string { if x > 1 { panic("stop") }; "v" + x.to_string() }
 fn no(x: int) -> bool = stop(x) == ""
 fn yes(x: int) -> bool = stop(x) != ""
@@ -10,59 +16,59 @@ fn items() -> Iter<int> = List.to_iter(nums())
 fn texts() -> Iter<string> = Iter.map(items(), stop)
 fn report(name: string, failed: bool) -> () { if !failed { println(name + " がパニックを返さない") } }
 fn main() -> int {
-  let job0 = spawn async { List.len(List.map(nums(), stop)) }
-  report("List.map", match join job0 { | Ok(_) -> false | Err(_) -> true })
-  let job1 = spawn async { List.len(List.map(nums(), _ => List.len(List.map(nums(), stop)))) }
-  report("List.map の内側", match join job1 { | Ok(_) -> false | Err(_) -> true })
-  let job2 = spawn async { List.fold(List.map(nums(), stop), "", (a, b) => a + b) }
-  report("List.map の結果", match join job2 { | Ok(_) -> false | Err(_) -> true })
-  let job3 = spawn async { List.len(List.filter(nums(), yes)) }
-  report("List.filter", match join job3 { | Ok(_) -> false | Err(_) -> true })
-  let job4 = spawn async { List.any(nums(), no) }
-  report("List.any", match join job4 { | Ok(_) -> false | Err(_) -> true })
-  let job5 = spawn async { Option.is_none(List.find_index(nums(), no)) }
-  report("List.find_index", match join job5 { | Ok(_) -> false | Err(_) -> true })
-  let job6 = spawn async { List.for_each(nums(), x => { let _ = stop(x); () }) }
-  report("List.for_each", match join job6 { | Ok(_) -> false | Err(_) -> true })
-  let job7 = spawn async { List.len(List.sort_by(nums(), stop)) }
-  report("List.sort_by", match join job7 { | Ok(_) -> false | Err(_) -> true })
-  let job8 = spawn async { List.fold(nums(), "", (a, b) => a + stop(b)) }
-  report("List.fold", match join job8 { | Ok(_) -> false | Err(_) -> true })
-  let job9 = spawn async { Result.is_ok(List.from_iter(texts())) }
-  report("List.from_iter", match join job9 { | Ok(_) -> false | Err(_) -> true })
-  let job10 = spawn async { Iter.all(items(), yes) }
-  report("Iter.all", match join job10 { | Ok(_) -> false | Err(_) -> true })
-  let job11 = spawn async { Iter.any(items(), no) }
-  report("Iter.any", match join job11 { | Ok(_) -> false | Err(_) -> true })
-  let job12 = spawn async { Option.is_none(Iter.find(items(), no)) }
-  report("Iter.find", match join job12 { | Ok(_) -> false | Err(_) -> true })
-  let job13 = spawn async { Iter.all(texts(), _ => true) }
-  report("遅延した Iter.all", match join job13 { | Ok(_) -> false | Err(_) -> true })
-  let job14 = spawn async { Iter.any(texts(), _ => false) }
-  report("遅延した Iter.any", match join job14 { | Ok(_) -> false | Err(_) -> true })
-  let job15 = spawn async { Option.is_none(Iter.find(texts(), _ => false)) }
-  report("遅延した Iter.find", match join job15 { | Ok(_) -> false | Err(_) -> true })
-  let job16 = spawn async { Result.is_ok(Iter.collect_list(Iter.filter(items(), yes))) }
-  report("Iter.filter", match join job16 { | Ok(_) -> false | Err(_) -> true })
-  let job17 = spawn async { Result.is_ok(Iter.collect_list(Iter.flat_map(items(), x => Iter.once(stop(x))))) }
-  report("Iter.flat_map", match join job17 { | Ok(_) -> false | Err(_) -> true })
-  let job18 = spawn async { Result.is_ok(Iter.collect_list(Iter.flat_map(items(), _ => texts()))) }
-  report("Iter.flat_map の内側", match join job18 { | Ok(_) -> false | Err(_) -> true })
-  let job19 = spawn async { Result.is_ok(Iter.collect_list(Iter.zip(texts(), items()))) }
-  report("Iter.zip", match join job19 { | Ok(_) -> false | Err(_) -> true })
-  let job20 = spawn async { Result.is_ok(Iter.collect_list(Iter.enumerate(texts()))) }
-  report("Iter.enumerate", match join job20 { | Ok(_) -> false | Err(_) -> true })
-  let job21 = spawn async { Result.is_ok(Iter.chunks(texts(), 2)) }
-  report("Iter.chunks", match join job21 { | Ok(_) -> false | Err(_) -> true })
-  let job22 = spawn async { Result.is_ok(Iter.windows(texts(), 2)) }
-  report("Iter.windows", match join job22 { | Ok(_) -> false | Err(_) -> true })
-  let job23 = spawn async { Iter.fold(texts(), "", (a, b) => a + b) }
-  report("Iter.fold", match join job23 { | Ok(_) -> false | Err(_) -> true })
-  let job24 = spawn async { Map.len(Map.merge(Map.insert(Map.empty(), 1, 2), Map.insert(Map.empty(), 1, 3), (a, b) => { let _ = stop(a + b); a })) }
-  report("Map.merge", match join job24 { | Ok(_) -> false | Err(_) -> true })
+  let job0 = caught(() => List.len(List.map(nums(), stop)))
+  report("List.map", match job0 { | Ok(_) -> false | Err(_) -> true })
+  let job1 = caught(() => List.len(List.map(nums(), _ => List.len(List.map(nums(), stop)))))
+  report("List.map の内側", match job1 { | Ok(_) -> false | Err(_) -> true })
+  let job2 = caught(() => List.fold(List.map(nums(), stop), "", (a, b) => a + b))
+  report("List.map の結果", match job2 { | Ok(_) -> false | Err(_) -> true })
+  let job3 = caught(() => List.len(List.filter(nums(), yes)))
+  report("List.filter", match job3 { | Ok(_) -> false | Err(_) -> true })
+  let job4 = caught(() => List.any(nums(), no))
+  report("List.any", match job4 { | Ok(_) -> false | Err(_) -> true })
+  let job5 = caught(() => Option.is_none(List.find_index(nums(), no)))
+  report("List.find_index", match job5 { | Ok(_) -> false | Err(_) -> true })
+  let job6 = caught(() => List.for_each(nums(), x => { let _ = stop(x); () }))
+  report("List.for_each", match job6 { | Ok(_) -> false | Err(_) -> true })
+  let job7 = caught(() => List.len(List.sort_by(nums(), stop)))
+  report("List.sort_by", match job7 { | Ok(_) -> false | Err(_) -> true })
+  let job8 = caught(() => List.fold(nums(), "", (a, b) => a + stop(b)))
+  report("List.fold", match job8 { | Ok(_) -> false | Err(_) -> true })
+  let job9 = caught(() => Result.is_ok(List.from_iter(texts())))
+  report("List.from_iter", match job9 { | Ok(_) -> false | Err(_) -> true })
+  let job10 = caught(() => Iter.all(items(), yes))
+  report("Iter.all", match job10 { | Ok(_) -> false | Err(_) -> true })
+  let job11 = caught(() => Iter.any(items(), no))
+  report("Iter.any", match job11 { | Ok(_) -> false | Err(_) -> true })
+  let job12 = caught(() => Option.is_none(Iter.find(items(), no)))
+  report("Iter.find", match job12 { | Ok(_) -> false | Err(_) -> true })
+  let job13 = caught(() => Iter.all(texts(), _ => true))
+  report("遅延した Iter.all", match job13 { | Ok(_) -> false | Err(_) -> true })
+  let job14 = caught(() => Iter.any(texts(), _ => false))
+  report("遅延した Iter.any", match job14 { | Ok(_) -> false | Err(_) -> true })
+  let job15 = caught(() => Option.is_none(Iter.find(texts(), _ => false)))
+  report("遅延した Iter.find", match job15 { | Ok(_) -> false | Err(_) -> true })
+  let job16 = caught(() => Result.is_ok(Iter.collect_list(Iter.filter(items(), yes))))
+  report("Iter.filter", match job16 { | Ok(_) -> false | Err(_) -> true })
+  let job17 = caught(() => Result.is_ok(Iter.collect_list(Iter.flat_map(items(), x => Iter.once(stop(x))))))
+  report("Iter.flat_map", match job17 { | Ok(_) -> false | Err(_) -> true })
+  let job18 = caught(() => Result.is_ok(Iter.collect_list(Iter.flat_map(items(), _ => texts()))))
+  report("Iter.flat_map の内側", match job18 { | Ok(_) -> false | Err(_) -> true })
+  let job19 = caught(() => Result.is_ok(Iter.collect_list(Iter.zip(texts(), items()))))
+  report("Iter.zip", match job19 { | Ok(_) -> false | Err(_) -> true })
+  let job20 = caught(() => Result.is_ok(Iter.collect_list(Iter.enumerate(texts()))))
+  report("Iter.enumerate", match job20 { | Ok(_) -> false | Err(_) -> true })
+  let job21 = caught(() => Result.is_ok(Iter.chunks(texts(), 2)))
+  report("Iter.chunks", match job21 { | Ok(_) -> false | Err(_) -> true })
+  let job22 = caught(() => Result.is_ok(Iter.windows(texts(), 2)))
+  report("Iter.windows", match job22 { | Ok(_) -> false | Err(_) -> true })
+  let job23 = caught(() => Iter.fold(texts(), "", (a, b) => a + b))
+  report("Iter.fold", match job23 { | Ok(_) -> false | Err(_) -> true })
+  let job24 = caught(() => Map.len(Map.merge(Map.insert(Map.empty(), 1, 2), Map.insert(Map.empty(), 1, 3), (a, b) => { let _ = stop(a + b); a })))
+  report("Map.merge", match job24 { | Ok(_) -> false | Err(_) -> true })
   // パニックを返した後も、同じ関数を普通に使える。
-  let shown = spawn async { List.len(List.map(nums(), x => { println("呼び出し {x}"); stop(x) })) }
-  let failed = match join shown { | Ok(_) -> false | Err(_) -> true }
+  let shown = caught(() => List.len(List.map(nums(), x => { println("呼び出し {x}"); stop(x) })))
+  let failed = match shown { | Ok(_) -> false | Err(_) -> true }
   let joined = List.fold(List.map([1, 0, 1], stop), "", (a, b) => a + b)
   let kept = List.len(List.filter([1, 0], yes))
   let flat = Iter.fold(Iter.flat_map(List.to_iter([1, 0]), x => List.to_iter([stop(x), "-"])), "", (a, b) => a + b)

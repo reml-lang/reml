@@ -62,7 +62,6 @@ fn trace_transitive_calls_and_reject_unknowns() {
         .contains("不一致"));
     for (key, value) in [
         ("allocation_summary", json!("unknown")),
-        ("is_async", json!(true)),
         ("effects", json!(["io"])),
         ("call_effects", json!({"complete":false})),
     ] {

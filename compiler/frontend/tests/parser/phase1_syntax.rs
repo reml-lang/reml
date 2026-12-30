@@ -1,13 +1,10 @@
-use reml_frontend::parser::ast::ExprKind;
 use reml_frontend::parser::ParserDriver;
 
 #[test]
-fn parses_async_await_effect_and_unsafe_fn() {
+fn parses_unsafe_fn_and_attributes() {
     let source = r#"
 #[deprecated("use new_main")]
 unsafe fn old_main() = 1
-
-fn main() = async move { await old_main() }
 "#;
     let parsed = ParserDriver::parse(source);
     assert!(
@@ -26,17 +23,6 @@ fn main() = async move { await old_main() }
         !unsafe_fn.attrs.is_empty(),
         "#[deprecated] 属性が取得できていません"
     );
-    let main_fn = module
-        .functions
-        .iter()
-        .find(|func| func.name.name == "main")
-        .expect("main");
-    match &main_fn.body.kind {
-        ExprKind::Async { is_move, .. } => {
-            assert!(*is_move, "async move が検出されていません");
-        }
-        other => panic!("unexpected main body: {other:?}"),
-    }
 }
 
 #[test]

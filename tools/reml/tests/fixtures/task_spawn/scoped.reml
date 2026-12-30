@@ -1,4 +1,4 @@
-// ワーカー実行が既定であることと、起動の3つの書き方がいずれも取り消せることを確かめる。
+// ワーカー実行が既定であることと、起動の2つの書き方がいずれも取り消せることを確かめる。
 
 use std.concurrency.task as Task
 
@@ -10,21 +10,22 @@ fn spin() -> i64 !{panic} {
 }
 
 fn main() -> () {
-  let cancelled = Task.with_task_scope(scope => {
-    let job = Task.task_scope.spawn(scope, async { spin() })
+  let cancelled = scope jobs {
+    let job = jobs.spawn(spin)
     println("after-scope-spawn")
-    let _ = Task.task_scope.cancel_all(scope, None)
-    println("join={Result.is_err(join job)}")
-    Ok(1)
-  })
-  let joined = Task.with_task_scope(scope => {
-    let job = Task.task_scope.spawn(scope, async { 7 })
-    let all = Result.is_ok(Task.task_scope.join_all(scope))
-    println("join_all={all} again_err={Result.is_err(join job)}")
-    Ok(2)
-  })
-  let plain = Task.spawn(async { spin() })
-  let _ = Task.cancel(plain, None)
-  println("spawn-cancel={Result.is_err(join plain)}")
-  println("done={Result.is_ok(cancelled)},{Result.is_ok(joined)}")
+    jobs.cancel()
+    Task.result(job)
+  }
+  println("scope-cancel={Result.is_err(cancelled)}")
+  scope jobs {
+    let job = jobs.spawn(() => 7)
+    let all = Result.is_ok(jobs.join_all())
+    println("join_all={all} value={join job}")
+  }
+  let one = scope {
+    let job = spawn spin()
+    let _ = Task.cancel(job, None)
+    Task.result(job)
+  }
+  println("spawn-cancel={Result.is_err(one)}")
 }

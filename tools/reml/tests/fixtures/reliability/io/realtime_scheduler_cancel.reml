@@ -17,10 +17,13 @@ fn while_scheduled() -> Result<i64, string> {
 }
 
 fn main() -> i64 {
-  let task = spawn async { Realtime.with_scheduler(RealTimeSchedulingPolicy.Fifo, 1 as i32, while_scheduled) }
-  while !is_ready() { () }
-  Task.cancel(task, Some("スケジューリング本体を取消し"))
-  match join task with
+  let result = scope {
+    let task = spawn Realtime.with_scheduler(RealTimeSchedulingPolicy.Fifo, 1 as i32, while_scheduled)
+    while !is_ready() { () }
+    Task.cancel(task, Some("スケジューリング本体を取消し"))
+    Task.result(task)
+  }
+  match result with
   | Err(error) -> match error.kind with
     | AsyncErrorKind.Cancelled -> if error.message == "スケジューリング本体を取消し" then 42 else 4
     | _ -> 5

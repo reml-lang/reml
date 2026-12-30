@@ -638,14 +638,6 @@ pub enum MirWireExprKind {
     EffectBlock {
         body: usize,
     },
-    Async {
-        body: usize,
-        #[serde(default, skip_serializing_if = "is_false")]
-        is_move: bool,
-    },
-    Await {
-        expr: usize,
-    },
     Unsafe {
         body: usize,
     },
@@ -1664,8 +1656,6 @@ pub struct MirFunctionEnvelope<E> {
     pub varargs: bool,
     pub return_type: String,
     #[serde(default, skip_serializing_if = "is_false")]
-    pub is_async: bool,
-    #[serde(default, skip_serializing_if = "is_false")]
     pub is_unsafe: bool,
     pub body: usize,
     pub exprs: Vec<E>,
@@ -2537,7 +2527,6 @@ mod tests {
             generic_layout_params: Vec::new(),
             varargs: false,
             return_type: "i64".to_string(),
-            is_async: false,
             is_unsafe: false,
             body: 0,
             exprs: vec![MirPilotExpr {

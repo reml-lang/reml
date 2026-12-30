@@ -163,12 +163,6 @@ pub fn language_messages() -> &'static [LanguageDiagnosticMessage] {
             severity: DiagnosticSeverity::Error,
         },
         LanguageDiagnosticMessage {
-            code: "effects.contract.must_await",
-            title: "未 await の Future/Task が破棄されました",
-            message: "戻り値の Future/Task は await してください。",
-            severity: DiagnosticSeverity::Warning,
-        },
-        LanguageDiagnosticMessage {
             code: "effects.contract.must_use",
             title: "使用が必要な戻り値が破棄されました",
             message: "値を使用するか、意図的な破棄を `let _ = expr` で明示してください。",
@@ -612,7 +606,6 @@ mod tests {
         assert!(find_language_message("type.sum.constructor_arity_mismatch").is_some());
         assert!(find_language_message("parser.ident.reserved_keyword").is_some());
         assert!(find_language_message("parser.literal.char_escape_invalid").is_some());
-        assert!(find_language_message("effects.contract.must_await").is_some());
         assert!(find_language_message("stdlib.field.deprecated").is_some());
         assert!(find_language_message("effects.syntax.experimental_feature_required").is_some());
         for code in [

@@ -458,6 +458,8 @@ LLVM はネイティブの `HttpError` と `cause` 内の `NetError` を公開�
 
 標準と公式の送信入口はいずれも `Client` と `Request` を呼出し中だけ借用する。標準コードで生成時に設定を検証するには `Http.try_client` の `Err` を処理する。公式HTTPへ移行する場合は `official.net.http.client` の `Err` を処理し、`official.net.http.request` で要求を構築して `official.net.http.send(client, request, options)` で送る。本文の上限や取消しは `RequestOptions` に指定する。 [公式HTTPの移行例](../../plugins/net/reference.md#41-標準httpからの移行)
 
+**タスクの取消し。** 実行中のタスクが取り消されると、標準と公式のHTTP送信は、接続・送信・受信のどの待機からも `HttpErrorKind.Timeout` と診断キー `official.net.http.cancelled` を持つ `Err` で戻る。`std.net.http.request` には取消しの引数がないが、同じように戻る。`Tcp.connect`、`Tcp.accept`、`Tcp.read`、`Tcp.write`、`Udp.send_to`、`Udp.recv_from` は `NetErrorKind.Timeout` と `net.cancelled` を返す。`profile.net` の通信は `Cancellation` の取消しと同じエラーを返す。 [通信の待機を取り消す例](../../../tools/reml/tests/fixtures/task_spawn/cancel_network.reml)
+
 元の互換方針と具体的な署名の適合、config検証・timeout/redirect、capability、成功/失敗のownerとengine / targetの対応は実行台帳のF367で照合する。adapterの意味を新たに選んだり、限定的なHTTP/TLS証拠を全transportの保証へ広げたりしない。
 
 ## 7. `std.net.socket`: TCP

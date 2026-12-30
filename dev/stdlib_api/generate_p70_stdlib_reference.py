@@ -101,9 +101,14 @@ STREAM_TERMINALS = {
 }
 TASK_RACE_INDEX = "std.concurrency.task.race_index"
 TASK_RACE_VALUES = {
-    TASK_RACE_INDEX, "std.concurrency.task.race", "std.concurrency.task.try_race",
+    TASK_RACE_INDEX, "std.concurrency.task.try_race",
     "std.concurrency.task.race_cancel_remaining", "std.concurrency.task.first_success",
 }
+# 凍結後に加えた、`scope`・`spawn` と組み合わせて使う API。
+STRUCTURED_TASK_VALUES = {
+    f"std.concurrency.task.{name}" for name in ("sleep", "result", "first_ok", "task_scope.cancel")
+}
+STRUCTURED_TASK_FIXTURE = "tools/reml/tests/structured_concurrency.rs"
 TASK_RACE_INDEX_FIXTURE = "tests/examples/runtime_smoke/std-concurrency-task-race-index-smoke.reml"
 STREAM_COUNT_VALUES = {"std.parse.stream.received_bytes_v2", "std.parse.stream.reclaimed_bytes_v2"}
 STREAM_LEGACY_VALUES = {
@@ -1052,6 +1057,17 @@ def build_reference():
         "concurrency", "libraries/std/concurrency/api/channel_atomic.rs",
         TASK_RACE_INDEX_FIXTURE,
     ))
+    for entry in current_contract_entries(
+        public_entries, baseline_names, CONCURRENCY_CONTRACT,
+        STRUCTURED_TASK_VALUES.__contains__,
+        "concurrency", "libraries/std/concurrency/api/values.rs",
+        STRUCTURED_TASK_FIXTURE,
+    ):
+        if entry["canonicalName"] == "std.concurrency.task.first_ok":
+            entry["owners"]["contract"] = "libraries/std/concurrency/api/channel_atomic.rs"
+        entry["availability"].update(mir="supported", macos="supported", linux="not-audited", windows="not-audited")
+        entry["lastVerified"] = "2026-12-30"
+        entries.append(entry)
     entries.extend(current_contract_entries(
         public_entries, baseline_names, MATH_CONTRACT,
         lambda name: name in {

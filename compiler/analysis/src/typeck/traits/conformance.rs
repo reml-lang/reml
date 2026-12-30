@@ -140,13 +140,6 @@ impl ImplMethod<'_> {
         }
     }
 
-    fn is_async(&self) -> bool {
-        match self {
-            Self::Function(function) => function.is_async,
-            Self::Signature(signature) => signature.is_async,
-        }
-    }
-
     fn is_unsafe(&self) -> bool {
         match self {
             Self::Function(function) => function.is_unsafe,
@@ -187,7 +180,6 @@ impl ImplMethod<'_> {
                 ret_type: function.ret_type.clone(),
                 where_clause: function.where_clause.clone(),
                 effect: function.effect.clone(),
-                is_async: function.is_async,
                 is_unsafe: function.is_unsafe,
                 is_prop: function.is_prop,
                 span: function.span,
@@ -832,7 +824,6 @@ fn signature_mismatch(
         || expected.varargs != actual.varargs()
         || expected_effect != actual_effect
         || expected_where != actual_where
-        || expected.is_async != actual.is_async()
         || expected.is_unsafe != actual.is_unsafe();
     mismatch.then(|| {
         let mut expected = expected.clone();

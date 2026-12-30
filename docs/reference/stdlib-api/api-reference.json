@@ -3,15 +3,15 @@
   "generatedAt": "1970-01-01T00:00:00Z",
   "baselineStatus": "frozen-p06-amended-p10b-p12a-p12b-p12c-p13-errors-p13-collections-p13-text-followup-p13-time-p13-io-p13-path-p13-net-p13-concurrency-p13-plan-resource-p13-task-scope-p13-parse-first-p13-parse-second-p13-parse-third-p13-parse-fourth-p13-encode-first-p13-encode-second-p13-encode-third-p13-interop-first-p13-interop-second-p13-platform-signal-p13-system-first-p13-system-second-p13-system-third-p13-system-fourth-p13-system-fifth-p13-system-sixth-p13-db-p13-tools-p30-system-cli-types-p50-collections-first-p50-collections-second-p50-collections-third-p50-concurrency-first-p50-concurrency-second-p50-concurrency-third-p50-concurrency-fourth-p50-concurrency-fifth-p50-official-db-first-p50-official-db-second-p50-official-db-third-p50-profile-host-first-p50-encode-second-p50-encode-third-p50-encode-fourth-p50-encode-fifth-p50-official-encoding-first-p50-official-encoding-second-p50-portable-encoding-first-p50-portable-encoding-second-p50-official-encoding-third-p50-portable-encoding-third-p50-errors-first-p50-errors-second-p50-errors-third-p50-interop-platform-first-p50-interop-platform-second-p50-io-filesystem-first-p50-io-filesystem-second-p50-io-filesystem-third-p50-io-filesystem-fourth-p50-io-filesystem-fifth-p50-official-locale-first-p50-profile-gpu-gui-first-p50-profile-gui-media-second-p50-profile-media-finish-p50-official-math-first-p50-portable-math-first-p50-portable-math-second-p50-portable-math-third-p50-portable-math-test-first-p50-portable-math-test-second-p50-portable-net-test-first-p50-portable-net-first-p50-official-net-first-p50-official-net-second-p50-official-net-third-p50-portable-observe-first-p50-parse-portable-first-p50-random-crypto-identity-first-p50-random-crypto-identity-second-p50-random-crypto-identity-third-p50-profile-service-first-p50-profile-service-second-p50-system-cli-first-p50-system-process-third-p50-system-process-fourth-p50-official-time-first-p50-time-portable-first-p50-time-portable-second-p50-time-portable-test-third-p50-time-portable-test-first-p50-tools-portable-test-first-p50-tools-portable-test-second-p50-tools-portable-test-third-p50-tools-portable-test-sixth-p50-tools-portable-test-fourth",
   "counts": {
-    "candidateDecisions": 2594,
-    "resolvedLogicalApis": 2539,
+    "candidateDecisions": 2591,
+    "resolvedLogicalApis": 2536,
     "supplementalCandidateDecisions": 55,
-    "physicalSurfaces": 2133,
-    "canonicalPhysicalRelations": 2013,
+    "physicalSurfaces": 2130,
+    "canonicalPhysicalRelations": 2010,
     "compatibilityPhysicalRelations": 120,
     "migrations": 187,
-    "resolvedMigrationTargets": 173,
-    "compatibilityOnlyMigrationTargets": 14
+    "resolvedMigrationTargets": 171,
+    "compatibilityOnlyMigrationTargets": 16
   },
   "entries": [
     {
@@ -39316,51 +39316,6 @@
       }
     },
     {
-      "apiId": "CURRENT-concurrency-type:Future",
-      "canonicalName": "std.concurrency.Future",
-      "displayName": "std.concurrency.Future",
-      "kind": "type",
-      "family": "concurrency",
-      "product": "portable-std",
-      "public": true,
-      "surfaceStatus": "physical-canonical",
-      "implementationStatus": "complete",
-      "testStatus": "complete",
-      "referenceStatus": "input-ready",
-      "specOwner": "libraries/std/concurrency/reference.md",
-      "owners": {
-        "contract": "compiler/contracts/data/stdlib/v3/families/concurrency.json#type:Future",
-        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types",
-        "backend": "N/A: type/constructor identity is frontend-owned",
-        "runtime": "runtime/src/runtime/std_concurrency_runtime.rs;runtime/src/lib.rs;runtime/native/src/refcount.c",
-        "test": "libraries/std/concurrency/api/declarations.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/codegen.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/tests/async_runtime.rs;tests/examples/runtime_smoke/authoring-concurrency-plan-resource-owner-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_concurrency_plan_resource_aot.py"
-      },
-      "availability": {
-        "frontend": "supported",
-        "mir": "supported",
-        "llvm_aot": "plan/resource closed sum・record layout・owner収支をmacOS aarch64で検証。未接続resource/Future value routeはunsupported",
-        "jit": "not-audited",
-        "wasm_wasi": "target.wasm.native_ffi_unsupportedでunsupported、成果物なし",
-        "macos": "aarch64 LLVM AOT、native DEBUG、Rust async runtimeを検証済み",
-        "linux": "not-audited",
-        "windows": "not-audited"
-      },
-      "physicalSurfaces": [
-        {
-          "key": "type:Future",
-          "path": "Future",
-          "relation": "canonical",
-          "contractOwner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#type:Future"
-        }
-      ],
-      "migrations": [],
-      "semanticFingerprint": "27f32590aacb131a7b24ce021da4c00c063be1a06ab14d3214e6ad8409539b54",
-      "lastVerified": "2026-09-06",
-      "discovery": {
-        "definition": "../../../libraries/std/concurrency/reference.md"
-      }
-    },
-    {
       "apiId": "P50-concurrency-type:LockError",
       "canonicalName": "std.concurrency.LockError",
       "displayName": "std.concurrency.LockError",
@@ -41478,7 +41433,7 @@
       },
       "availability": {
         "frontend": "supported",
-        "mir": "not-audited",
+        "mir": "supported",
         "llvm_aot": "supported",
         "jit": "not-audited",
         "wasm_wasi": "not-audited",
@@ -41495,8 +41450,8 @@
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "d9e54aed3c53cb045a603fe2c9a73d784c81f1e24ae4626c94465dc332614701",
-      "lastVerified": "2026-09-10",
+      "semanticFingerprint": "c929502cd033b23ac89123635a2521e16884919221a609104dee612f8f45209b",
+      "lastVerified": "2026-12-30",
       "sourcePath": "std.concurrency.actor.ask",
       "discovery": {
         "definition": "../../../libraries/std/concurrency/reference.md",
@@ -41527,7 +41482,7 @@
       },
       "availability": {
         "frontend": "supported",
-        "mir": "not-audited",
+        "mir": "supported",
         "llvm_aot": "supported",
         "jit": "not-audited",
         "wasm_wasi": "not-audited",
@@ -41544,8 +41499,8 @@
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "a3d0016008ee8b64011ab322de5103cbd9bab55a67b460c7facc29c93ccd025a",
-      "lastVerified": "2026-09-10",
+      "semanticFingerprint": "c6ff96bc2164386b278fb7c2e31cfc6edd0a3e9833854384861ed71d880079df",
+      "lastVerified": "2026-12-30",
       "sourcePath": "std.concurrency.actor.ask_with",
       "discovery": {
         "definition": "../../../libraries/std/concurrency/reference.md",
@@ -41772,7 +41727,7 @@
       },
       "availability": {
         "frontend": "supported",
-        "mir": "not-audited",
+        "mir": "supported",
         "llvm_aot": "supported",
         "jit": "not-audited",
         "wasm_wasi": "not-audited",
@@ -41789,8 +41744,8 @@
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "fa95932d906c51694ab6c0f4b6bbc5a097260ba65a6fd190c4344b46d09cc7d2",
-      "lastVerified": "2026-09-10",
+      "semanticFingerprint": "1a4c469abd0eaa6355685efadf39bde370922b9b0323fc050b39350161f7021a",
+      "lastVerified": "2026-12-30",
       "sourcePath": "std.concurrency.actor.receive",
       "discovery": {
         "definition": "../../../libraries/std/concurrency/reference.md",
@@ -41821,7 +41776,7 @@
       },
       "availability": {
         "frontend": "supported",
-        "mir": "not-audited",
+        "mir": "supported",
         "llvm_aot": "supported",
         "jit": "not-audited",
         "wasm_wasi": "not-audited",
@@ -41838,8 +41793,8 @@
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "c8d5f9f163be42a4d2f8314d85446d2fda9824330304768da4148e70667201ab",
-      "lastVerified": "2026-09-10",
+      "semanticFingerprint": "50d28f13b9ab739cb9665566eeda560c3c6d5b6903fdc7fda534ebea757ca206",
+      "lastVerified": "2026-12-30",
       "sourcePath": "std.concurrency.actor.send",
       "discovery": {
         "definition": "../../../libraries/std/concurrency/reference.md",
@@ -41919,7 +41874,7 @@
       },
       "availability": {
         "frontend": "supported",
-        "mir": "not-audited",
+        "mir": "supported",
         "llvm_aot": "supported",
         "jit": "not-audited",
         "wasm_wasi": "not-audited",
@@ -41936,8 +41891,8 @@
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "f375fc80f709225f675a3d736ebca7b453d804999db04bf03765b47937960d76",
-      "lastVerified": "2026-09-10",
+      "semanticFingerprint": "03d3659c3b7fbff562312c54ee34efd21333dd92e4928a65b7d6e543bde9f834",
+      "lastVerified": "2026-12-30",
       "sourcePath": "std.concurrency.actor.spawn_actor",
       "discovery": {
         "definition": "../../../libraries/std/concurrency/reference.md",
@@ -44502,9 +44457,10 @@
       }
     },
     {
-      "apiId": "IAPI-FD4A86C85C89",
-      "canonicalName": "std.concurrency.task.future.map",
-      "displayName": "std.concurrency.task.future.map",
+      "apiId": "value:std.concurrency.task.first_ok",
+      "canonicalName": "std.concurrency.task.first_ok",
+      "displayName": "std.concurrency.task.first_ok",
+      "sourcePath": "std.concurrency.task.first_ok",
       "kind": "function",
       "family": "concurrency",
       "product": "portable-std",
@@ -44515,104 +44471,35 @@
       "referenceStatus": "input-ready",
       "specOwner": "libraries/std/concurrency/reference.md",
       "owners": {
-        "contract": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.future.map",
-        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
-        "backend": "compiler/backend/llvm",
+        "contract": "libraries/std/concurrency/api/channel_atomic.rs",
+        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
+        "backend": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol",
         "runtime": "runtime/src/lib.rs",
-        "test": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_ninth_contract.c"
+        "test": "tools/reml/tests/structured_concurrency.rs"
       },
       "availability": {
         "frontend": "supported",
-        "mir": "not-audited",
+        "direct_runtime": "supported",
         "llvm_aot": "supported",
         "jit": "not-audited",
-        "wasm_wasi": "not-audited",
+        "interpreter": "not-audited",
+        "wasm": "not-audited",
+        "mir": "supported",
         "macos": "supported",
         "linux": "not-audited",
         "windows": "not-audited"
       },
       "physicalSurfaces": [
         {
-          "key": "value:std.concurrency.task.future.map",
-          "path": "std.concurrency.task.future.map",
+          "key": "value:std.concurrency.task.first_ok",
+          "path": "std.concurrency.task.first_ok",
           "relation": "canonical",
-          "contractOwner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.future.map"
-        }
-      ],
-      "migrations": [
-        {
-          "migrationId": "MIG-CURRENT-concurrency-value:std.concurrency.task.Future.map",
-          "legacyName": "std.concurrency.task.Future.map",
-          "canonicalName": "std.concurrency.task.future.map",
-          "targetApiId": "IAPI-FD4A86C85C89",
-          "targetResolution": "resolved-logical",
-          "kind": "callable-path",
-          "family": "concurrency",
-          "currentState": "legacy-public",
-          "targetState": "canonical-public",
-          "forwardingSemantics": "exact-one-to-one",
-          "diagnosticPhase": "M2",
-          "automaticFix": "exact-replacement",
-          "earliestRemoval": "M4-major-review",
-          "removalAuthorized": false,
-          "reason": "PascalCaseの型名を公開呼出しパスのモジュール相当segmentとして使っているか、公開値名がPascalCaseであるため、関数・メソッドのsnake_case原則へ揃える。"
-        }
-      ],
-      "semanticFingerprint": "7985461f4fae0bcc56360273b5304d250945584422546bf49a436d989a6a46ff",
-      "lastVerified": "2026-09-10",
-      "sourcePath": "std.concurrency.task.future.map",
-      "discovery": {
-        "definition": "../../../libraries/std/concurrency/reference.md",
-        "legacyNames": [
-          "std.concurrency.task.Future.map"
-        ],
-        "module": "std.concurrency.task.future",
-        "alias": "Future",
-        "use": "use std.concurrency.task.future as Future"
-      }
-    },
-    {
-      "apiId": "IAPI-E0A2C1CC1879",
-      "canonicalName": "std.concurrency.task.join_task",
-      "displayName": "std.concurrency.task.join_task",
-      "kind": "function",
-      "family": "concurrency",
-      "product": "portable-std",
-      "public": true,
-      "surfaceStatus": "physical-canonical",
-      "implementationStatus": "complete",
-      "testStatus": "complete",
-      "referenceStatus": "input-ready",
-      "specOwner": "libraries/std/concurrency/reference.md",
-      "owners": {
-        "contract": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.join_task",
-        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
-        "backend": "compiler/backend/llvm",
-        "runtime": "runtime/src/lib.rs",
-        "test": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_ninth_contract.c"
-      },
-      "availability": {
-        "frontend": "supported",
-        "mir": "not-audited",
-        "llvm_aot": "supported",
-        "jit": "not-audited",
-        "wasm_wasi": "not-audited",
-        "macos": "supported",
-        "linux": "not-audited",
-        "windows": "not-audited"
-      },
-      "physicalSurfaces": [
-        {
-          "key": "value:std.concurrency.task.join_task",
-          "path": "std.concurrency.task.join_task",
-          "relation": "canonical",
-          "contractOwner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.join_task"
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.first_ok"
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "f4f5abd380959a76ad4757df41bb9cd3711364df9a9a2101978168cc5cb477ac",
-      "lastVerified": "2026-09-10",
-      "sourcePath": "std.concurrency.task.join_task",
+      "semanticFingerprint": "4d4ad8033b2fe6dea43259a0bbf23226ee22a8e95b31a210e0c0c86c5d8f8453",
+      "lastVerified": "2026-12-30",
       "discovery": {
         "definition": "../../../libraries/std/concurrency/reference.md",
         "module": "std.concurrency.task",
@@ -44638,11 +44525,11 @@
         "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs",
         "backend": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol",
         "runtime": "runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_std_concurrency_p50_sync_task.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_fourth_contract.c"
+        "test": "tools/reml/tests/structured_concurrency.rs"
       },
       "availability": {
         "frontend": "supported",
-        "mir": "not-audited",
+        "mir": "supported",
         "llvm_aot": "supported",
         "jit": "not-audited",
         "wasm_wasi": "not-audited",
@@ -44659,8 +44546,8 @@
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "849481d0a811dfb49f0ea2ad0f32c680a7fa378fb8365518251c271b4eff7d3b",
-      "lastVerified": "2026-09-10",
+      "semanticFingerprint": "b95bf2f7ed6cf687fcff58b5c27e0c53cbf50387d6695a41922ca2e57b02d543",
+      "lastVerified": "2026-12-30",
       "sourcePath": "std.concurrency.task.race",
       "discovery": {
         "definition": "../../../libraries/std/concurrency/reference.md",
@@ -44790,9 +44677,10 @@
       }
     },
     {
-      "apiId": "IAPI-1BFEA5B9B198",
-      "canonicalName": "std.concurrency.task.sleep_async",
-      "displayName": "std.concurrency.task.sleep_async",
+      "apiId": "value:std.concurrency.task.result",
+      "canonicalName": "std.concurrency.task.result",
+      "displayName": "std.concurrency.task.result",
+      "sourcePath": "std.concurrency.task.result",
       "kind": "function",
       "family": "concurrency",
       "product": "portable-std",
@@ -44803,34 +44691,32 @@
       "referenceStatus": "input-ready",
       "specOwner": "libraries/std/concurrency/reference.md",
       "owners": {
-        "contract": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.sleep_async",
+        "contract": "libraries/std/concurrency/api/values.rs",
         "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
         "backend": "compiler/backend/llvm",
         "runtime": "runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_std_concurrency_p50_task_lifecycle.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_tenth_contract.c"
+        "test": "tools/reml/tests/structured_concurrency.rs"
       },
       "availability": {
         "frontend": "supported",
-        "mir": "not-audited",
         "llvm_aot": "supported",
-        "jit": "not-audited",
-        "wasm_wasi": "not-audited",
+        "direct_runtime": "supported",
+        "mir": "supported",
         "macos": "supported",
         "linux": "not-audited",
         "windows": "not-audited"
       },
       "physicalSurfaces": [
         {
-          "key": "value:std.concurrency.task.sleep_async",
-          "path": "std.concurrency.task.sleep_async",
+          "key": "value:std.concurrency.task.result",
+          "path": "std.concurrency.task.result",
           "relation": "canonical",
-          "contractOwner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.sleep_async"
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.result"
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "a292c017b0632fd5e07aff6d6ed77f5917f3ac205b083e1382f3a638548a97af",
-      "lastVerified": "2026-09-10",
-      "sourcePath": "std.concurrency.task.sleep_async",
+      "semanticFingerprint": "2536fa80c2f6aced8f81e7b2980a4b5ff4d58523ee8ea1ac76e1e45ab9463a7d",
+      "lastVerified": "2026-12-30",
       "discovery": {
         "definition": "../../../libraries/std/concurrency/reference.md",
         "module": "std.concurrency.task",
@@ -44839,9 +44725,10 @@
       }
     },
     {
-      "apiId": "IAPI-FDDD60B2CA2A",
-      "canonicalName": "std.concurrency.task.spawn",
-      "displayName": "std.concurrency.task.spawn",
+      "apiId": "value:std.concurrency.task.sleep",
+      "canonicalName": "std.concurrency.task.sleep",
+      "displayName": "std.concurrency.task.sleep",
+      "sourcePath": "std.concurrency.task.sleep",
       "kind": "function",
       "family": "concurrency",
       "product": "portable-std",
@@ -44852,34 +44739,32 @@
       "referenceStatus": "input-ready",
       "specOwner": "libraries/std/concurrency/reference.md",
       "owners": {
-        "contract": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.spawn",
+        "contract": "libraries/std/concurrency/api/values.rs",
         "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
         "backend": "compiler/backend/llvm",
         "runtime": "runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_std_concurrency_p50_task_lifecycle.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_tenth_contract.c"
+        "test": "tools/reml/tests/structured_concurrency.rs"
       },
       "availability": {
         "frontend": "supported",
-        "mir": "not-audited",
         "llvm_aot": "supported",
-        "jit": "not-audited",
-        "wasm_wasi": "not-audited",
+        "direct_runtime": "supported",
+        "mir": "supported",
         "macos": "supported",
         "linux": "not-audited",
         "windows": "not-audited"
       },
       "physicalSurfaces": [
         {
-          "key": "value:std.concurrency.task.spawn",
-          "path": "std.concurrency.task.spawn",
+          "key": "value:std.concurrency.task.sleep",
+          "path": "std.concurrency.task.sleep",
           "relation": "canonical",
-          "contractOwner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.spawn"
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.sleep"
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "1e782498fbde5a05ca7d7ca500988d8e3ee766992ee7823bc9e06d0fd7370867",
-      "lastVerified": "2026-09-10",
-      "sourcePath": "std.concurrency.task.spawn",
+      "semanticFingerprint": "d8fd43541e3638fe9fccca1a7c3b3b342afbcc48992409c12c7414e61ede8c48",
+      "lastVerified": "2026-12-30",
       "discovery": {
         "definition": "../../../libraries/std/concurrency/reference.md",
         "module": "std.concurrency.task",
@@ -44926,8 +44811,8 @@
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "3d8708fb24c95e89ce934fa78ac082396c012a5f38c3bfeb57a8eaecfe1a295b",
-      "lastVerified": "2026-09-10",
+      "semanticFingerprint": "f35f1021482291fcf7fc2b4eefff76548351af1f58d5bdca596249aaf1cf9579",
+      "lastVerified": "2026-12-30",
       "sourcePath": "std.concurrency.task.spawn_supervised",
       "discovery": {
         "definition": "../../../libraries/std/concurrency/reference.md",
@@ -44937,9 +44822,10 @@
       }
     },
     {
-      "apiId": "IAPI-056934529B26",
-      "canonicalName": "std.concurrency.task.task_scope.cancel_all",
-      "displayName": "std.concurrency.task.task_scope.cancel_all",
+      "apiId": "value:std.concurrency.task.task_scope.cancel",
+      "canonicalName": "std.concurrency.task.task_scope.cancel",
+      "displayName": "std.concurrency.task.task_scope.cancel",
+      "sourcePath": "std.concurrency.task.task_scope.cancel",
       "kind": "function",
       "family": "concurrency",
       "product": "portable-std",
@@ -44950,57 +44836,34 @@
       "referenceStatus": "input-ready",
       "specOwner": "libraries/std/concurrency/reference.md",
       "owners": {
-        "contract": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.task_scope.cancel_all",
+        "contract": "libraries/std/concurrency/api/values.rs",
         "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
         "backend": "compiler/backend/llvm",
         "runtime": "runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_std_concurrency_p50_task_lifecycle.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_tenth_contract.c"
+        "test": "tools/reml/tests/structured_concurrency.rs"
       },
       "availability": {
         "frontend": "supported",
-        "mir": "not-audited",
         "llvm_aot": "supported",
-        "jit": "not-audited",
-        "wasm_wasi": "not-audited",
+        "direct_runtime": "supported",
+        "mir": "supported",
         "macos": "supported",
         "linux": "not-audited",
         "windows": "not-audited"
       },
       "physicalSurfaces": [
         {
-          "key": "value:std.concurrency.task.task_scope.cancel_all",
-          "path": "std.concurrency.task.task_scope.cancel_all",
+          "key": "value:std.concurrency.task.task_scope.cancel",
+          "path": "std.concurrency.task.task_scope.cancel",
           "relation": "canonical",
-          "contractOwner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.task_scope.cancel_all"
+          "contractOwner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.task_scope.cancel"
         }
       ],
-      "migrations": [
-        {
-          "migrationId": "MIG-CURRENT-concurrency-value:std.concurrency.task.TaskScope.cancel_all",
-          "legacyName": "std.concurrency.task.TaskScope.cancel_all",
-          "canonicalName": "std.concurrency.task.task_scope.cancel_all",
-          "targetApiId": "IAPI-056934529B26",
-          "targetResolution": "resolved-logical",
-          "kind": "callable-path",
-          "family": "concurrency",
-          "currentState": "legacy-public",
-          "targetState": "canonical-public",
-          "forwardingSemantics": "exact-one-to-one",
-          "diagnosticPhase": "M2",
-          "automaticFix": "exact-replacement",
-          "earliestRemoval": "M4-major-review",
-          "removalAuthorized": false,
-          "reason": "PascalCaseの型名を公開呼出しパスのモジュール相当segmentとして使っているか、公開値名がPascalCaseであるため、関数・メソッドのsnake_case原則へ揃える。"
-        }
-      ],
-      "semanticFingerprint": "e9223653e8aab530cf79991963753f9f91eca8f434049ae8e945eb388cd6b545",
-      "lastVerified": "2026-09-10",
-      "sourcePath": "std.concurrency.task.task_scope.cancel_all",
+      "migrations": [],
+      "semanticFingerprint": "78f7a2c591dd921940a5f22037b2f7840bd14f0f307d66f4c729eed08771ce95",
+      "lastVerified": "2026-12-30",
       "discovery": {
         "definition": "../../../libraries/std/concurrency/reference.md",
-        "legacyNames": [
-          "std.concurrency.task.TaskScope.cancel_all"
-        ],
         "module": "std.concurrency.task.task_scope",
         "alias": "TaskScope",
         "use": "use std.concurrency.task.task_scope as TaskScope"
@@ -45098,7 +44961,7 @@
       },
       "availability": {
         "frontend": "supported",
-        "mir": "not-audited",
+        "mir": "supported",
         "llvm_aot": "supported",
         "jit": "not-audited",
         "wasm_wasi": "not-audited",
@@ -45133,8 +44996,8 @@
           "reason": "PascalCaseの型名を公開呼出しパスのモジュール相当segmentとして使っているか、公開値名がPascalCaseであるため、関数・メソッドのsnake_case原則へ揃える。"
         }
       ],
-      "semanticFingerprint": "6f6bf9cdd8770e46ead0e411784d0311bb1532a51c3a23a483e59593b0141f97",
-      "lastVerified": "2026-09-10",
+      "semanticFingerprint": "19869d2fe48d28e651c25b0c4ba4658c7f54e4ebb3f10a65a25081b7bc965db7",
+      "lastVerified": "2026-12-30",
       "sourcePath": "std.concurrency.task.task_scope.spawn",
       "discovery": {
         "definition": "../../../libraries/std/concurrency/reference.md",
@@ -45164,11 +45027,11 @@
         "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
         "backend": "compiler/backend/llvm",
         "runtime": "runtime/src/lib.rs",
-        "test": "compiler/frontend/tests/typeck_std_concurrency_p50_task_lifecycle.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_tenth_contract.c"
+        "test": "tools/reml/tests/structured_concurrency.rs"
       },
       "availability": {
         "frontend": "supported",
-        "mir": "not-audited",
+        "mir": "supported",
         "llvm_aot": "supported",
         "jit": "not-audited",
         "wasm_wasi": "not-audited",
@@ -45185,8 +45048,8 @@
         }
       ],
       "migrations": [],
-      "semanticFingerprint": "c76bbe8fca26fa2a60e90ac90e93fa1b42af442ae91ac639239862faa15e795a",
-      "lastVerified": "2026-09-10",
+      "semanticFingerprint": "1ef2e673304602791d1d047e00a87604c3352d8222bd14a300f3a2df266d92a9",
+      "lastVerified": "2026-12-30",
       "sourcePath": "std.concurrency.task.timeout",
       "discovery": {
         "definition": "../../../libraries/std/concurrency/reference.md",
@@ -45237,55 +45100,6 @@
       "semanticFingerprint": "51fc405e45af1b6e26deb40417ef6466e7c37cd8227401f531339cac14ad29ab",
       "lastVerified": "2026-09-10",
       "sourcePath": "std.concurrency.task.with_deadline",
-      "discovery": {
-        "definition": "../../../libraries/std/concurrency/reference.md",
-        "module": "std.concurrency.task",
-        "alias": "Task",
-        "use": "use std.concurrency.task as Task"
-      }
-    },
-    {
-      "apiId": "IAPI-D45366C5C077",
-      "canonicalName": "std.concurrency.task.with_task_scope",
-      "displayName": "std.concurrency.task.with_task_scope",
-      "kind": "function",
-      "family": "concurrency",
-      "product": "portable-std",
-      "public": true,
-      "surfaceStatus": "physical-canonical",
-      "implementationStatus": "complete",
-      "testStatus": "complete",
-      "referenceStatus": "input-ready",
-      "specOwner": "libraries/std/concurrency/reference.md",
-      "owners": {
-        "contract": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.with_task_scope",
-        "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
-        "backend": "compiler/backend/llvm",
-        "runtime": "runtime/src/lib.rs;runtime/native/src/intrinsics.c",
-        "test": "compiler/frontend/tests/typeck_std_concurrency_task_bindings.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_eleventh_contract.c"
-      },
-      "availability": {
-        "frontend": "supported",
-        "mir": "not-audited",
-        "llvm_aot": "supported",
-        "jit": "not-audited",
-        "wasm_wasi": "not-audited",
-        "macos": "supported",
-        "linux": "not-audited",
-        "windows": "not-audited"
-      },
-      "physicalSurfaces": [
-        {
-          "key": "value:std.concurrency.task.with_task_scope",
-          "path": "std.concurrency.task.with_task_scope",
-          "relation": "canonical",
-          "contractOwner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.with_task_scope"
-        }
-      ],
-      "migrations": [],
-      "semanticFingerprint": "9516c6e73c722861dfabde08128b2e8aa5839d5b1fd9ed285f1a3b452e12bd18",
-      "lastVerified": "2026-09-10",
-      "sourcePath": "std.concurrency.task.with_task_scope",
       "discovery": {
         "definition": "../../../libraries/std/concurrency/reference.md",
         "module": "std.concurrency.task",
@@ -122482,50 +122296,6 @@
       }
     },
     {
-      "canonicalName": "std.concurrency.task.select",
-      "displayName": "std.concurrency.task.select",
-      "sourcePath": "std.concurrency.task.select",
-      "kind": "function",
-      "public": true,
-      "specOwner": "libraries/std/concurrency/reference.md",
-      "availability": {
-        "frontend": "supported",
-        "direct_runtime": "supported",
-        "llvm_aot": "supported",
-        "jit": "not-audited",
-        "interpreter": "not-audited",
-        "wasm_wasi": "not-audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/concurrency/reference.md",
-        "module": "std.concurrency.task",
-        "alias": "Task",
-        "use": "use std.concurrency.task as Task"
-      }
-    },
-    {
-      "canonicalName": "std.concurrency.task.select_cancel_remaining",
-      "displayName": "std.concurrency.task.select_cancel_remaining",
-      "sourcePath": "std.concurrency.task.select_cancel_remaining",
-      "kind": "function",
-      "public": true,
-      "specOwner": "libraries/std/concurrency/reference.md",
-      "availability": {
-        "frontend": "supported",
-        "direct_runtime": "supported",
-        "llvm_aot": "supported",
-        "jit": "not-audited",
-        "interpreter": "not-audited",
-        "wasm_wasi": "not-audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/concurrency/reference.md",
-        "module": "std.concurrency.task",
-        "alias": "Task",
-        "use": "use std.concurrency.task as Task"
-      }
-    },
-    {
       "canonicalName": "std.concurrency.task.try_race",
       "displayName": "std.concurrency.task.try_race",
       "sourcePath": "std.concurrency.task.try_race",
@@ -127916,8 +127686,8 @@
       "migrationId": "MIG-CURRENT-concurrency-value:std.concurrency.task.Future.map",
       "legacyName": "std.concurrency.task.Future.map",
       "canonicalName": "std.concurrency.task.future.map",
-      "targetApiId": "IAPI-FD4A86C85C89",
-      "targetResolution": "resolved-logical",
+      "targetApiId": null,
+      "targetResolution": "compatibility-only-no-resolved-logical-target",
       "kind": "callable-path",
       "family": "concurrency",
       "currentState": "legacy-public",
@@ -127950,8 +127720,8 @@
       "migrationId": "MIG-CURRENT-concurrency-value:std.concurrency.task.TaskScope.cancel_all",
       "legacyName": "std.concurrency.task.TaskScope.cancel_all",
       "canonicalName": "std.concurrency.task.task_scope.cancel_all",
-      "targetApiId": "IAPI-056934529B26",
-      "targetResolution": "resolved-logical",
+      "targetApiId": null,
+      "targetResolution": "compatibility-only-no-resolved-logical-target",
       "kind": "callable-path",
       "family": "concurrency",
       "currentState": "legacy-public",

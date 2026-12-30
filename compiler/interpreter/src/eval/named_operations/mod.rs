@@ -381,28 +381,23 @@ impl Machine<'_> {
             | "std.concurrency.stream.StreamBatch.max_buffered" => {
                 self.call_concurrency_stream_operation(function, expr, name, args)
             }
-            "std.concurrency.task.sleep_async"
-            | "std.concurrency.task.future.map"
-            | "std.concurrency.task.Future.map"
+            "std.concurrency.task.sleep"
             | "std.concurrency.task.timeout"
-            | "std.concurrency.task.spawn"
-            | "std.concurrency.task.join_task"
+            | "std.concurrency.task.result"
             | "std.concurrency.task.cancel"
             | "std.concurrency.task.cancellation"
             | "std.concurrency.task.race"
             | "std.concurrency.task.race_index"
             | "std.concurrency.task.try_race"
             | "std.concurrency.task.race_cancel_remaining"
-            | "std.concurrency.task.select"
-            | "std.concurrency.task.select_cancel_remaining"
+            | "std.concurrency.task.first_ok"
             | "std.concurrency.task.first_success"
             | "std.concurrency.task.task_scope.spawn"
             | "std.concurrency.task.TaskScope.spawn"
             | "std.concurrency.task.task_scope.join_all"
             | "std.concurrency.task.TaskScope.join_all"
-            | "std.concurrency.task.task_scope.cancel_all"
-            | "std.concurrency.task.TaskScope.cancel_all"
-            | "std.concurrency.task.with_task_scope"
+            | "std.concurrency.task.task_scope.cancel"
+            | "std.concurrency.task.TaskScope.cancel"
             | "std.concurrency.task.with_task_scope_options" => {
                 self.call_concurrency_task_operation(function, expr, name, args)
             }

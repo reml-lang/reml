@@ -19,18 +19,34 @@ def main() -> int:
     baseline = json.loads((DATA / "release-surface-baseline.json").read_text(encoding="utf-8"))
     schema = json.loads((DATA / "implementation-ledger-schema.json").read_text(encoding="utf-8"))
     progress = json.loads((DATA / "implementation-progress-overrides.json").read_text(encoding="utf-8"))
+    retirements = json.loads((DATA / "post-freeze-api-retirements.json").read_text(encoding="utf-8"))
+    retired = retirements["entries"]
+    retired_counts = retirements["counts"]
+    retired_related = Counter(package for row in retired for package in row["relatedWorkPackages"])
     counts = baseline["counts"]
     with (DATA / "p50-function-slices.csv").open(encoding="utf-8", newline="") as stream:
         slices = list(csv.DictReader(stream))
     errors = []
     ids = {row["api_id"] for row in ledger}
+    retired_kinds = Counter(row["apiKind"] for row in retired)
+    if (retirements["schemaVersion"] != "reml.stdlib-post-freeze-api-retirements/1"
+            or len({row["apiId"] for row in retired}) != retired_counts["candidate"]
+            or len(retired) != retired_counts["candidate"]
+            or any(row["apiId"] in ids for row in retired)
+            or (retired_kinds["function"], retired_kinds["type"], retired_kinds["constructor"])
+            != (retired_counts["functions"], retired_counts["types"], retired_counts["constructors"])
+            or sum(len(row["physicalKeys"]) for row in retired) != retired_counts["physical"]
+            or sum(len(row["progressScopes"]) for row in retired) != retired_counts["progressApis"]
+            or any(not row["reason"].strip() or not row["approvedOn"] for row in retired)):
+        errors.append("廃止した API の記録が不正です")
     # P80 の確定済み判定に対する照合。現在の実行結果としては扱わない。
+    # 判定後に廃止した API は、廃止の記録の件数を加えて照合する。
     audit = json.loads((DATA / "p80-release-readiness-checklist.json").read_text(encoding="utf-8"))
     closures = json.loads((DATA / "closure-index.json").read_text(encoding="utf-8"))
     if (audit["status"] != "PASS" or audit["checks"]["closure-evidence-api-join"] != "passed"
             or audit["checks"]["full-gate-pass"] != "passed"
-            or audit["counts"]["closureEvidenceScopes"] != len(progress["overrides"])
-            or audit["counts"]["closureEvidenceApis"] != progress["apiCount"]):
+            or audit["counts"]["closureEvidenceScopes"] != len(progress["overrides"]) + retired_counts["progressScopes"]
+            or audit["counts"]["closureEvidenceApis"] != progress["apiCount"] + retired_counts["progressApis"]):
         errors.append("P80 の完了判定と API 実装証跡の件数が一致しません")
     closure_backed_test_only_ids = set()
     for override in progress.get("overrides", []):
@@ -109,7 +125,7 @@ def main() -> int:
     # P13-005でNormalizationFormの20名称aliasを正準surface metadataへ移しても、
     # naming ledger上のconstructor spelling migration 164件という判断母数は変わらない。
     conceptual_constructor_migrations = 164
-    expected_related = {"P13-existing-types": sum(row["work_package"] == "P13-existing-types" and row["api_kind"] == "type" for row in ledger), "P20a-callable-constant-names": counts["spellingMigrations"] - conceptual_constructor_migrations, "P20b-constructor-aliases": counts.get("candidateConstructorCount", counts["resolvedConstructorCount"]), "P30-public-boundaries": 95, "P31-c-ffi-boundary": 23, "P50-function-drift": function_count}
+    expected_related = {"P13-existing-types": sum(row["work_package"] == "P13-existing-types" and row["api_kind"] == "type" for row in ledger), "P20a-callable-constant-names": counts["spellingMigrations"] - conceptual_constructor_migrations - retired_related["P20a-callable-constant-names"], "P20b-constructor-aliases": counts.get("candidateConstructorCount", counts["resolvedConstructorCount"]), "P30-public-boundaries": 95 - retired_related["P30-public-boundaries"], "P31-c-ffi-boundary": 23, "P50-function-drift": function_count}
     actual_related = Counter(package for row in ledger for package in row["related_work_packages"])
     for package, count in expected_related.items():
         if actual_related[package] != count:

@@ -23,7 +23,6 @@ mod values;
 static TOP_LEVEL_DECLARATION_SUMMARY: Lazy<ExpectedTokensSummary> = Lazy::new(|| {
     let mut collector = ExpectedTokenCollector::new();
     collector.extend([
-        ExpectedToken::keyword("async"),
         ExpectedToken::keyword("effect"),
         ExpectedToken::keyword("extern"),
         ExpectedToken::keyword("fn"),
@@ -124,7 +123,6 @@ pub enum TypecheckViolationKind {
     UnicodeShadowing,
     ExperimentalEffectsFeatureRequired,
     ResidualLeak,
-    MustAwaitUnused,
     MustUseUnused,
     PropagationLint,
     SafetyContractViolation,

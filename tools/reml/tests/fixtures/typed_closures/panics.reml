@@ -1,5 +1,12 @@
 // クロージャの中のパニックは、値を直接受け渡しても呼び出し元へ伝わり、途中の値を解放する。
 
+use std.concurrency.task as Task
+// 子のパニックは `scope` では受け取れない。標準ライブラリのスコープは `Err` として返す。
+fn caught<T>(work: () -> T) -> Result<T, AsyncError> {
+  let options: TaskScopeOptions = { join_timeout: None, cancel_on_timeout: false, origin: None }
+  Task.with_task_scope_options(options, jobs => Task.result(jobs.spawn(work)))
+}
+
 fn checked(limit: int) -> (int) -> int = x => {
   let text = "over" + x.to_string()
   if x > limit { panic(text) }
@@ -24,14 +31,14 @@ fn main() -> int {
   var i = 0
   while i < 20 {
     for x in [1, 9] {
-      let direct = spawn async { apply(checked(5), x) }
-      let shown = match join direct { | Ok(value) -> value | Err(_) -> -1 }
-      let boxed = spawn async { generic(checked(5), x) }
-      let shown_boxed = match join boxed { | Ok(value) -> value | Err(_) -> -1 }
-      let nested = spawn async { apply(outer(outer(checked(5))), x) }
-      let shown_nested = match join nested { | Ok(value) -> value | Err(_) -> -1 }
-      let function = spawn async { ask(refuse, x) }
-      let shown_function = match join function { | Ok(value) -> value | Err(_) -> -1 }
+      let direct = caught(() => apply(checked(5), x))
+      let shown = match direct { | Ok(value) -> value | Err(_) -> -1 }
+      let boxed = caught(() => generic(checked(5), x))
+      let shown_boxed = match boxed { | Ok(value) -> value | Err(_) -> -1 }
+      let nested = caught(() => apply(outer(outer(checked(5))), x))
+      let shown_nested = match nested { | Ok(value) -> value | Err(_) -> -1 }
+      let function = caught(() => ask(refuse, x))
+      let shown_function = match function { | Ok(value) -> value | Err(_) -> -1 }
       if i == 0 { println("{shown} {shown_boxed} {shown_nested} {shown_function}") }
     }
     i = i + 1

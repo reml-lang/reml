@@ -1758,8 +1758,7 @@ pub(in super::super::super) fn apply_stdlib_contract_concurrency(
                     | "std.concurrency.task.race_index"
                     | "std.concurrency.task.try_race"
                     | "std.concurrency.task.race_cancel_remaining"
-                    | "std.concurrency.task.select"
-                    | "std.concurrency.task.select_cancel_remaining"
+                    | "std.concurrency.task.first_ok"
                     | "std.concurrency.task.first_success"
                     | "std.concurrency.task.with_deadline"
                     | "std.concurrency.task.yield_now"
@@ -1798,23 +1797,19 @@ pub(in super::super::super) fn apply_stdlib_contract_concurrency(
                     | "std.concurrency.stream.stream_batch.pending"
                     | "std.concurrency.stream.with_plan"
                     | "std.concurrency.stream.with_resource_limits"
-                    | "std.concurrency.task.future.map"
-                    | "std.concurrency.task.join_task"
+                    | "std.concurrency.task.result"
                     | "std.concurrency.task.restart_strategy.permanent"
-                    | "std.concurrency.task.sleep_async"
-                    | "std.concurrency.task.spawn"
+                    | "std.concurrency.task.sleep"
                     | "std.concurrency.task.spawn_supervised"
-                    | "std.concurrency.task.task_scope.cancel_all"
+                    | "std.concurrency.task.task_scope.cancel"
                     | "std.concurrency.task.task_scope.join_all"
                     | "std.concurrency.task.task_scope.spawn"
                     | "std.concurrency.task.timeout"
-                    | "std.concurrency.task.with_task_scope"
                     | "std.concurrency.task.with_task_scope_options"
             )
     })?;
     super::apply_std_concurrency_actor_early(env, var_gen)?;
     super::apply_std_concurrency_stream(env, var_gen)?;
-    super::apply_std_concurrency_task_future(env, var_gen)?;
     super::apply_std_concurrency_actor_late(env, var_gen)?;
     super::apply_std_concurrency_task_spawn(env, var_gen)?;
     super::apply_internal_resource_limits(env, var_gen)?;
@@ -2352,11 +2347,6 @@ fn apply_entries(
         if trusted_no_alloc_stdlib_value(canonical_path) {
             scheme.allocation_summary = reml_mir::MirAllocationSummary::NoAlloc;
         }
-        let future_contract =
-            super::super::super::future_effects::standard_contract(canonical_path);
-        if !future_contract.is_empty() {
-            scheme.update_future_contract(&future_contract);
-        }
         registry.register(canonical_path, scheme.clone())?;
         if let Some(value) = angle_constant {
             let literal = typed::TypedExpr {
@@ -2598,7 +2588,6 @@ fn portable_math_scheme(canonical_path: &str, registry: &mut ValueRegistryContex
     };
     Scheme {
         unresolved_effects: false,
-        future_contract: Default::default(),
         factory_layout_types: Vec::new(),
         allocation_summary: reml_mir::MirAllocationSummary::Unknown,
         quantifiers,
@@ -2623,7 +2612,6 @@ fn list_contains_eq_scheme(registry: &mut ValueRegistryContext<'_>) -> Scheme {
     let item_ty = Type::var(item);
     Scheme {
         unresolved_effects: false,
-        future_contract: Default::default(),
         factory_layout_types: Vec::new(),
         allocation_summary: reml_mir::MirAllocationSummary::NoAlloc,
         quantifiers: vec![item],
@@ -2675,7 +2663,6 @@ fn iter_collect_static_witness_scheme(registry: &mut ValueRegistryContext<'_>) -
 
     Scheme {
         unresolved_effects: false,
-        future_contract: Default::default(),
         factory_layout_types: Vec::new(),
         allocation_summary: reml_mir::MirAllocationSummary::Unknown,
         quantifiers: vec![item, value, collector],
@@ -2723,7 +2710,6 @@ fn iter_try_collect_static_witness_scheme(registry: &mut ValueRegistryContext<'_
 
     Scheme {
         unresolved_effects: false,
-        future_contract: Default::default(),
         factory_layout_types: Vec::new(),
         allocation_summary: reml_mir::MirAllocationSummary::Unknown,
         quantifiers: vec![item, value, item_error, collector_error, collector],

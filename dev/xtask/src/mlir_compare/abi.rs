@@ -1,4 +1,4 @@
-//! 配布物からモジュール境界、外部宣言、タスクとハンドラを検査する。
+//! 配布物からモジュール境界、外部宣言、ハンドラを検査する。
 use super::*;
 
 pub(super) fn cases(selection: &str) -> Vec<Case> {
@@ -9,11 +9,6 @@ pub(super) fn cases(selection: &str) -> Vec<Case> {
             ("closures", ""),
             ("capture_text", "左🌱\n右🌱\n左🌱\n"),
             ("capture_panic", "捕捉解除\n呼び出し元\n入口\n"),
-            ("task_capture", ""),
-            (
-                "cancel_reason",
-                "外側の後始末\n同期関数の後始末\n間接呼び出しの後始末\n",
-            ),
             ("resume", "再開後\n本体終了\n戻り節\n"),
             (
                 "nested",
@@ -28,8 +23,6 @@ pub(super) fn cases(selection: &str) -> Vec<Case> {
             ("scalar", ""),
             ("foreign", ""),
             ("handler", ""),
-            ("task", ""),
-            ("cancel", "外側の後始末\n同期関数の後始末\n"),
         ]
     };
     list.iter()
@@ -50,10 +43,7 @@ pub(super) fn cases(selection: &str) -> Vec<Case> {
 
 pub(super) fn prepare(root: &Path, group: &Path, name: &str) -> Result<PathBuf> {
     let fixtures = root.join("dev/xtask/mlir/abi");
-    if !matches!(
-        name,
-        "cancel" | "modules" | "mixed" | "scalars" | "cancel_reason"
-    ) {
+    if !matches!(name, "modules" | "mixed" | "scalars") {
         let source = fixtures.join(format!("{name}.reml"));
         fs::copy(&source, group.join("input.reml"))?;
         return Ok(source);
@@ -66,10 +56,7 @@ pub(super) fn prepare(root: &Path, group: &Path, name: &str) -> Result<PathBuf> 
             fs::copy(entry.path(), project.join(entry.file_name()))?;
         }
     }
-    if name == "cancel_reason" {
-        fs::copy(fixtures.join("cancel/signal.rs"), project.join("signal.rs"))?;
-    }
-    if matches!(name, "cancel" | "scalars" | "cancel_reason") {
+    if name == "scalars" {
         let status = Command::new("rustc")
             .current_dir(&project)
             .args([
@@ -142,9 +129,6 @@ pub(super) fn inspect(group: &Path, name: &str, lanes: &[&str], replay: bool) ->
             "modules" => "define i64 @root_u002ELeft_u002Eadjust(i64",
             "scalar" => "define i64 @adjust(i64",
             "foreign" => "call i64 @llabs(i64",
-            "task" | "cancel" | "task_capture" | "cancel_reason" => {
-                "call ptr @reml_std_concurrency_task_join_task("
-            }
             "mixed" => "define i64 @root_u002EMeasure_u002Econvert(double",
             "handler" | "resume" | "nested" | "nested_panic" => "define i32 @main(",
             "closures" | "capture_text" | "capture_panic" => "call ptr @reml_closure_new",
@@ -154,12 +138,6 @@ pub(super) fn inspect(group: &Path, name: &str, lanes: &[&str], replay: bool) ->
         };
         if !ir.contains(expected) {
             return Err(format!("{lane} LLVM IR に {expected} がありません").into());
-        }
-        if matches!(name, "cancel" | "cancel_reason")
-            && (!ir.contains("@reml_native_task_poll_cancellation_v1(")
-                || !ir.contains("@reml_std_concurrency_task_cancel("))
-        {
-            return Err(format!("{lane} 取消しの要求または確認がありません").into());
         }
         let required: &[&str] = match name {
             "public_values" => &[
@@ -174,29 +152,11 @@ pub(super) fn inspect(group: &Path, name: &str, lanes: &[&str], replay: bool) ->
                 "call i64 @read_number()",
                 "call void @save_number(i64",
             ],
-            "cancel_reason" => &["@reml_call", "@reml_option_some("],
             _ => &[],
         };
         for fragment in required {
             if !ir.contains(fragment) {
                 return Err(format!("{lane} 署名が一致しません {fragment}").into());
-            }
-        }
-        if matches!(name, "task_capture" | "cancel_reason") {
-            let mut lines = ir.lines();
-            let call = lines
-                .find(|s| s.contains("call ptr @reml_perform1("))
-                .ok_or("spawn の呼び出しがありません")?;
-            let owner = call
-                .split_once(", ptr ")
-                .and_then(|(_, s)| s.split_once(')'))
-                .ok_or("spawn の引数がありません")?
-                .0;
-            if !lines
-                .next()
-                .is_some_and(|s| s.contains(&format!("call void @dec_ref(ptr {owner})")))
-            {
-                return Err(format!("{lane} spawn の一時参照を解放していません").into());
             }
         }
         if *lane == "public-direct" {

@@ -66,8 +66,7 @@ pub(super) fn completions(source: &str, line: u32, character: u32) -> Vec<Value>
                 let inherited = scopes.last().copied().unwrap_or(false);
                 let active = match (previous_token, last) {
                     (_, Some(K::KeywordTry)) => true,
-                    (_, Some(K::KeywordAsync | K::KeywordDefer | K::DoubleArrow))
-                    | (Some(K::KeywordAsync), Some(K::KeywordMove))
+                    (_, Some(K::KeywordDefer | K::DoubleArrow))
                     | (Some(K::KeywordAs), Some(K::Identifier)) => false,
                     _ => inherited,
                 };
@@ -105,8 +104,7 @@ pub(super) fn completions(source: &str, line: u32, character: u32) -> Vec<Value>
 
 fn operation(expr: &TypedExpr) -> Option<(&'static str, &TypedExpr, &'static str)> {
     Some(match &expr.kind {
-        Kind::Spawn { expr } => ("spawn", expr, "最後の Future を登録"),
-        Kind::Await { expr } => ("await", expr, "最後の Future を待機"),
+        Kind::Spawn { expr } => ("spawn", expr, "最後の計算を別のタスクで起動"),
         Kind::Join { expr } => ("join", expr, "最後の Task を回収"),
         Kind::Yield { expr } => ("yield", expr, "最後の値を一度送出"),
         _ => return None,
@@ -155,7 +153,7 @@ pub(super) fn hover(
                 area.end = area.start + name.len() as u32;
                 let mut detail = format!("`{name}`　{hint}。`{}` → `{}`", input.ty, node.ty);
                 if matches!(&input.kind, Kind::Block { statements, .. } if !statements.is_empty()) {
-                    let binding = if matches!(name, "join" | "await") {
+                    let binding = if name == "join" {
                         "var"
                     } else {
                         "let"
@@ -191,8 +189,8 @@ pub(super) fn hover(
                     format!("内側のコールバック `{head}`　`{}`", n.ty),
                 ))
             }
-            Kind::Async { body, .. } if contains(body.span, area) => {
-                Some((n.span, format!("内側の `async`　`{}`", n.ty)))
+            Kind::TaskBody { body, .. } if contains(body.span, area) => {
+                Some((n.span, format!("別のタスクで動く計算　`{}`", n.ty)))
             }
             _ => None,
         })
@@ -303,7 +301,7 @@ pub(super) fn actions(
                 .unwrap();
             let mut changed = source.clone();
             // 元のブロックを初期化式に残して defer と捕捉の範囲を維持する。
-            let binding = if matches!(name, "join" | "await") {
+            let binding = if name == "join" {
                 "var"
             } else {
                 "let"

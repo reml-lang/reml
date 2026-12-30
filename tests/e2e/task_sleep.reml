@@ -1,0 +1,16 @@
+module tooling.e2e.task_sleep
+
+use std.concurrency.task as Task
+use std.time.duration as Duration
+
+fn after(ms: int) -> int {
+  Task.sleep(Duration.from_millis(ms))
+  ms
+}
+
+pub fn main() -> int {
+  let a = after(5)
+  let b = after(7)
+  let c = after(9)
+  if a + b + c > 0 then 42 else 0
+}

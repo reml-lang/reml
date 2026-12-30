@@ -1,0 +1,11 @@
+module tooling.e2e.task_fanout_1000
+
+use std.concurrency.atomic as Atomic
+
+pub fn main() -> int {
+  let total: Atomic<int> = Atomic.new(0)
+  scope {
+    for i in 0..1000 { let _ = spawn Atomic.fetch_add(total, i, MemoryOrder.Relaxed) }
+  }
+  if Atomic.load(total, MemoryOrder.SeqCst) == 499500 then 42 else 0
+}

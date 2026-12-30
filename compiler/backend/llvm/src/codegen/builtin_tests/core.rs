@@ -324,7 +324,7 @@ fn inline_builtin_context(kind: BuiltinCallKind) -> CodegenContext {
     CodegenContext::new(TargetMachineBuilder::for_triple(triple).build(), Vec::new())
 }
 
-fn inline_builtin_kinds() -> [BuiltinCallKind; 247] {
+fn inline_builtin_kinds() -> [BuiltinCallKind; 246] {
     [
         BuiltinCallKind::MathAbs,
         BuiltinCallKind::MathCheckedAdd,
@@ -439,7 +439,6 @@ fn inline_builtin_kinds() -> [BuiltinCallKind; 247] {
         BuiltinCallKind::AsyncCancelTokenNew,
         BuiltinCallKind::AsyncCancelTokenFree,
         BuiltinCallKind::AsyncCancelTokenCancel,
-        BuiltinCallKind::AsyncWithTaskScope,
         BuiltinCallKind::AsyncWithTaskScopeOptions,
         BuiltinCallKind::ParsePrecedence,
         BuiltinCallKind::ParsePrecedenceLevel,

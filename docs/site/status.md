@@ -24,7 +24,6 @@ reml commands inspect --output json
 `run`, `lsp`, `engine inspect`, and `commands inspect` are stable. The interfaces for `new`, `add`, `build`, `fmt`, `check`, and `test` are experimental and may change.
 
 - Pass `--experimental-effects` to execute effect operations.
-- The `mir` engine does not support `async` or `await`.
 
 See the [CLI guide](../guides/tooling/reml-cli-current.md) and [execution modes](../../compiler/execution/reference/execution-modes.md) for details.
 

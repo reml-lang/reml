@@ -2,8 +2,8 @@
 
 use super::MirModuleSpec;
 use crate::{TargetMachine, Triple};
-use reml_api_ids::StdApiId;
 use reml_analysis_model::fixed_integer_semantics::{integer_slice_borrow, FixedIntegerType};
+use reml_api_ids::StdApiId;
 use reml_mir::{
     integer_literal_value, normalize_mir_type_label, MirFunctionEnvelope, MirLoopAction,
     MirPatternKind, MirSumType, MirTaggedPatternKind, MirWireExpr, MirWireExprKind, MirWireStmt,
@@ -55,9 +55,6 @@ const I32: ValueType = ValueType::Int(FixedIntegerType {
 #[derive(Clone, PartialEq, Eq)]
 enum ValueType {
     Unit,
-    TaskI64,
-    AsyncError,
-    AsyncErrorKind,
     F32,
     F64,
     Char,
@@ -120,7 +117,6 @@ impl<'a> TypeParser<'a> {
             "(i64) -> i64" | "(Int) -> Int" | "(Int64) -> Int64" => return Ok(ValueType::Callback),
             "f32" | "Float32" => return Ok(ValueType::F32),
             "f64" | "Float64" | "Float" => return Ok(ValueType::F64),
-            "AsyncErrorKind" => return Ok(ValueType::AsyncErrorKind),
             "char" | "Char" => return Ok(ValueType::Char),
             "Str" | "String" | "string" => return Ok(ValueType::Text),
             _ => {}
@@ -224,12 +220,6 @@ impl<'a> TypeParser<'a> {
             .enumerate()
             .find(|(_, sum)| sum.name == name)
         else {
-            if matches!(label, "Task<i64>" | "Task<Int64>") {
-                return Ok(ValueType::TaskI64);
-            }
-            if label == "AsyncError" {
-                return Ok(ValueType::AsyncError);
-            }
             return Err(format!("型 {label} は未対応です"));
         };
         if arguments.len() != sum.type_parameters.len() {
@@ -263,11 +253,8 @@ impl ValueType {
     fn is_managed(&self) -> bool {
         matches!(
             self,
-            Self::TaskI64
-                | Self::Callback
+            Self::Callback
                 | Self::Text
-                | Self::AsyncError
-                | Self::AsyncErrorKind
                 | Self::Option(_)
                 | Self::Result { .. }
                 | Self::Adt { .. }
@@ -297,11 +284,8 @@ impl fmt::Display for ValueType {
                 )
             }
             Self::Unit
-            | Self::TaskI64
             | Self::Callback
             | Self::Text
-            | Self::AsyncError
-            | Self::AsyncErrorKind
             | Self::Option(_)
             | Self::Result { .. }
             | Self::Adt { .. }
@@ -475,18 +459,9 @@ pub fn emit_module_with_options(
         || !spec.active_patterns.is_empty()
         || !spec.c_structs.is_empty()
         || spec.sync_owner_types.iter().any(|ty| {
-            if ty == "(Task<i64>, CancelReason) -> ()"
-                && spec
-                    .functions
-                    .iter()
-                    .flat_map(|f| &f.exprs)
-                    .any(|e| effects::is_cancel(e.std_api_id))
-            {
-                return false;
-            }
             !matches!(
                 TypeParser::new(&spec.sum_types).parse(ty),
-                Ok(ValueType::Buffer(_) | ValueType::TaskI64)
+                Ok(ValueType::Buffer(_))
             )
         })
         || !spec.qualified_calls.is_empty()
@@ -503,13 +478,9 @@ pub fn emit_module_with_options(
     effects::check_dictionaries(&spec)?;
     let foreign = abi::foreign_functions(&spec, target)?;
     let mut symbols: HashSet<_> = foreign.values().map(|s| s.symbol.clone()).collect();
-    let tasks = options.poll_cancellation && spec.functions.iter().flat_map(|f|&f.exprs).any(|e| {
-        matches!(&e.kind, MirWireExprKind::PerformCall {call} if call.effect.name == "effect.async.spawn")
-    });
     let mut signatures = HashMap::new();
     for (index, function) in spec.functions.iter().enumerate() {
-        if function.is_async
-            || (function.is_unsafe && foreign.is_empty())
+        if (function.is_unsafe && foreign.is_empty())
             || function.varargs
             || (function.is_public && (function.name == "main" || function.is_unsafe))
             || !function.attributes.is_empty()
@@ -522,7 +493,6 @@ pub fn emit_module_with_options(
                     || row.effects.iter().any(|effect| {
                         !(matches!(effect.as_str(), "io" | "panic" | "mem" | "read" | "write")
                             || effects::has_handler(function, effect)
-                            || (tasks && matches!(effect.as_str(), "scheduler" | "async"))
                             || (!foreign.is_empty() && matches!(effect.as_str(), "unsafe" | "ffi")))
                     })
             })
@@ -557,7 +527,7 @@ pub fn emit_module_with_options(
         options,
         foreign,
         locations: debug::Locations::new(spec.debug.as_ref().filter(|_| options.debug_lines)),
-        propagate_panic: tasks || spec.functions.iter().any(panic_flow::needs_panic_unwind),
+        propagate_panic: spec.functions.iter().any(panic_flow::needs_panic_unwind),
         ..RuntimeUsage::default()
     };
     for function in &spec.functions {
@@ -962,8 +932,6 @@ impl<'a, 'output> FunctionEmitter<'a, 'output> {
     fn check_expression_contract(&self, expr: &MirWireExpr) -> Emit<()> {
         if (expr.std_api_id.is_some()
             && !numeric::is_round(expr.std_api_id)
-            && !effects::is_join(expr.std_api_id)
-            && !effects::is_cancel(expr.std_api_id)
             && iter::Source::from_id(expr.std_api_id).is_none()
             && buffer::Operation::from_id(expr.std_api_id).is_none())
             || expr.runtime_call_id.is_some()
@@ -1060,7 +1028,7 @@ impl<'a, 'output> FunctionEmitter<'a, 'output> {
                         .as_str()
                         .is_some_and(|s| !locals.contains_key(s))
                 {
-                    return self.closure(expr, locals, false);
+                    return self.closure(expr, locals);
                 }
                 if let Some(variant) = ident["name"]
                     .as_str()
@@ -1078,7 +1046,7 @@ impl<'a, 'output> FunctionEmitter<'a, 'output> {
                 value
             }
             MirWireExprKind::Lambda { .. } if ty == ValueType::Callback => {
-                self.closure(expr, locals, false)?
+                self.closure(expr, locals)?
             }
             MirWireExprKind::Handle { target, handler } if ty == I64 => {
                 self.handle_operation(expr, *target, handler, locals)?
@@ -1086,14 +1054,6 @@ impl<'a, 'output> FunctionEmitter<'a, 'output> {
             MirWireExprKind::PerformCall { call } if ty == I64 => {
                 self.perform_local(expr, call, locals)?
             }
-            MirWireExprKind::PerformCall { call } if ty == ValueType::TaskI64 => {
-                self.spawn_task(expr, call, locals)?
-            }
-            MirWireExprKind::Call {
-                args,
-                extern_binding: None,
-                ..
-            } if effects::is_join(expr.std_api_id) => self.join_task(expr, args, locals, &ty)?,
             MirWireExprKind::Unsafe { body } if !self.runtime.foreign.is_empty() => {
                 let previous = std::mem::replace(&mut self.in_unsafe, true);
                 let value = self.value(*body, locals);
@@ -1908,11 +1868,6 @@ impl<'a, 'output> FunctionEmitter<'a, 'output> {
             } => {
                 self.foreign_call(expr, binding, args, locals, &ValueType::Unit)?;
             }
-            MirWireExprKind::Call {
-                args,
-                extern_binding: None,
-                ..
-            } if effects::is_cancel(expr.std_api_id) => self.cancel_task(expr, args, locals)?,
             MirWireExprKind::Block { tail, .. } => {
                 self.in_scope(|emitter| {
                     let locals = emitter.block_scope(expr, locals)?;

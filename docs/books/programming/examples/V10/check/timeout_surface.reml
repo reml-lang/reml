@@ -1,8 +1,13 @@
 module Book.V10.TimeoutSurface
 
 use std.concurrency.task as Task
+use std.time.duration as Duration
+
+fn limited(work: () -> int) -> Result<int, AsyncError> {
+  Task.timeout(Duration.from_millis(5), work)
+}
 
 fn main() -> string {
-  let _: (Future<()>, Duration) -> Future<Result<(), AsyncError>> = Task.timeout
+  let _: (() -> int) -> Result<int, AsyncError> = limited
   "task:timeout"
 }

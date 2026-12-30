@@ -232,9 +232,9 @@ module bindingの初期化後にentryをlookupしてcallします。成功値が
 
 <!-- book-anchor:racpeh-v09-async-state-lifecycle -->
 
-MIR interpreterはFutureを未実行計算、Taskをtask tableのhandle、TaskScopeをchild registryとして保持します。`Future.map`はdrive時一回、`join_task`はhandle一回、二重joinはInvalidTaskStateです。scope operationはscope ID、task ID、phase、reason、pending countをeventへ付け、cancel/join後のpending zeroを公開test reportから確認できます。
+MIR interpreterは起動する計算を引数のないclosure、Taskをtask tableのhandle、TaskScopeをchild registryとして保持します。`join`と`Task.result`はhandle一回で、二重joinはInvalidTaskStateです。scope operationはscope ID、task ID、phase、reason、pending countをeventへ付け、cancel/join後のpending zeroを公開test reportから確認できます。
 
-streamはsource、bounded buffer、demand、drop数、high-water、completion、closed stateを持ちます。`request`はitems/dropped/pending/completed/max_bufferedを返します。channelはcapacity、FIFO、open-empty、closed-emptyを区別します。actorはinit/handlerを保持し、tell/ask/ask_withごとにhandler Futureを一度だけdriveします。これらは値0や黙示成功へ潰しません。
+streamはsource、bounded buffer、demand、drop数、high-water、completion、closed stateを持ちます。`request`はitems/dropped/pending/completed/max_bufferedを返します。channelはcapacity、FIFO、open-empty、closed-emptyを区別します。actorはinit/handlerを保持し、tell/ask/ask_withごとにhandlerを一度だけ呼び出します。これらは値0や黙示成功へ潰しません。
 
 ## 8. module bindingをentryより先に評価する
 

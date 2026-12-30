@@ -1,6 +1,6 @@
 {
   "schemaVersion": "reml.stdlib-api-candidate-index/1",
-  "count": 2419,
+  "count": 2412,
   "entries": [
     {
       "apiId": "P50-prelude-ctor:Ordering:Equal",
@@ -9713,16 +9713,6 @@
       "resolvedCanonicalName": "std.concurrency.task.cancellation"
     },
     {
-      "apiId": "IAPI-FD4A86C85C89",
-      "candidateName": "std.concurrency.task.future.map",
-      "kind": "function",
-      "family": "concurrency",
-      "candidateProduct": "portable-std",
-      "resolution": "retained-logical",
-      "resolvedApiId": "IAPI-FD4A86C85C89",
-      "resolvedCanonicalName": "std.concurrency.task.future.map"
-    },
-    {
       "apiId": "IAPI-4D2A73DFB154",
       "candidateName": "std.concurrency.task.join",
       "kind": "function",
@@ -9731,19 +9721,9 @@
       "resolution": "rejected",
       "resolvedApiId": null,
       "resolvedCanonicalName": null,
-      "replacementApiId": "IAPI-E0A2C1CC1879",
-      "replacementName": "std.concurrency.task.join_task",
+      "replacementApiId": null,
+      "replacementName": "std.concurrency.task.result",
       "judgment": "libraries/std/api/p30-019-ordinary-public-concurrency-reopen-judgment.md"
-    },
-    {
-      "apiId": "IAPI-E0A2C1CC1879",
-      "candidateName": "std.concurrency.task.join_task",
-      "kind": "function",
-      "family": "concurrency",
-      "candidateProduct": "portable-std",
-      "resolution": "retained-logical",
-      "resolvedApiId": "IAPI-E0A2C1CC1879",
-      "resolvedCanonicalName": "std.concurrency.task.join_task"
     },
     {
       "apiId": "IAPI-BCB03A6C731F",
@@ -9774,29 +9754,9 @@
       "resolution": "rejected",
       "resolvedApiId": null,
       "resolvedCanonicalName": null,
-      "replacementApiId": "IAPI-D45366C5C077",
-      "replacementName": "std.concurrency.task.with_task_scope",
+      "replacementApiId": null,
+      "replacementName": "scope",
       "judgment": "libraries/std/api/p30-019-ordinary-public-concurrency-reopen-judgment.md"
-    },
-    {
-      "apiId": "IAPI-1BFEA5B9B198",
-      "candidateName": "std.concurrency.task.sleep_async",
-      "kind": "function",
-      "family": "concurrency",
-      "candidateProduct": "portable-std",
-      "resolution": "retained-logical",
-      "resolvedApiId": "IAPI-1BFEA5B9B198",
-      "resolvedCanonicalName": "std.concurrency.task.sleep_async"
-    },
-    {
-      "apiId": "IAPI-FDDD60B2CA2A",
-      "candidateName": "std.concurrency.task.spawn",
-      "kind": "function",
-      "family": "concurrency",
-      "candidateProduct": "portable-std",
-      "resolution": "retained-logical",
-      "resolvedApiId": "IAPI-FDDD60B2CA2A",
-      "resolvedCanonicalName": "std.concurrency.task.spawn"
     },
     {
       "apiId": "IAPI-887425A9FE74",
@@ -9807,16 +9767,6 @@
       "resolution": "retained-logical",
       "resolvedApiId": "IAPI-887425A9FE74",
       "resolvedCanonicalName": "std.concurrency.task.spawn_supervised"
-    },
-    {
-      "apiId": "IAPI-056934529B26",
-      "candidateName": "std.concurrency.task.task_scope.cancel_all",
-      "kind": "function",
-      "family": "concurrency",
-      "candidateProduct": "portable-std",
-      "resolution": "retained-logical",
-      "resolvedApiId": "IAPI-056934529B26",
-      "resolvedCanonicalName": "std.concurrency.task.task_scope.cancel_all"
     },
     {
       "apiId": "IAPI-2DA0EC5710A2",
@@ -9857,16 +9807,6 @@
       "resolution": "retained-logical",
       "resolvedApiId": "IAPI-A00F5BF68F09",
       "resolvedCanonicalName": "std.concurrency.task.with_deadline"
-    },
-    {
-      "apiId": "IAPI-D45366C5C077",
-      "candidateName": "std.concurrency.task.with_task_scope",
-      "kind": "function",
-      "family": "concurrency",
-      "candidateProduct": "portable-std",
-      "resolution": "retained-logical",
-      "resolvedApiId": "IAPI-D45366C5C077",
-      "resolvedCanonicalName": "std.concurrency.task.with_task_scope"
     },
     {
       "apiId": "IAPI-FA1851633138",
@@ -20077,16 +20017,6 @@
       "resolution": "retained-logical",
       "resolvedApiId": "CURRENT-concurrency-type:ExecutionStrategy",
       "resolvedCanonicalName": "std.concurrency.ExecutionStrategy"
-    },
-    {
-      "apiId": "CURRENT-concurrency-type:Future",
-      "candidateName": "std.concurrency.Future",
-      "kind": "type",
-      "family": "concurrency",
-      "candidateProduct": "portable-std",
-      "resolution": "retained-logical",
-      "resolvedApiId": "CURRENT-concurrency-type:Future",
-      "resolvedCanonicalName": "std.concurrency.Future"
     },
     {
       "apiId": "P50-concurrency-type:LockError",

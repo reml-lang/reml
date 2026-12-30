@@ -50,9 +50,6 @@ pub(super) fn resolve_concurrency_custom_hook(hook: &str) -> Option<BuiltinCallK
         "atomic.compare-exchange" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::CompareExchange))),
         "atomic.fetch-add" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Update("add")))),
         "atomic.fetch-sub" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Update("sub")))),
-        "std-concurrency-task-with-task-scope.lowering-v1" => {
-            Some(BuiltinCallKind::AsyncWithTaskScope)
-        }
         "std-concurrency-task-with-task-scope-options.lowering-v1" => {
             Some(BuiltinCallKind::AsyncWithTaskScopeOptions)
         }

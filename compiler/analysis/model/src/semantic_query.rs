@@ -257,7 +257,6 @@ pub struct SemanticProducerProfile {
 pub struct SemanticFunctionSignature {
     pub parameters: Vec<SemanticParameter>,
     pub return_type: String,
-    pub is_async: bool,
     pub is_unsafe: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub call_effects: Option<Vec<String>>,
@@ -435,7 +434,6 @@ mod tests {
             signature: SemanticFunctionSignature {
                 parameters: Vec::new(),
                 return_type: "Int64".into(),
-                is_async: false,
                 is_unsafe: false,
                 call_effects: None,
             },

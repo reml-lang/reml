@@ -127,33 +127,6 @@ impl TypecheckViolation {
         }
     }
 
-    /// Builds a diagnostic for discarding an unawaited Future or Task.
-    pub(in crate::typeck::driver) fn must_await_unused(
-        span: Span,
-        function: Option<String>,
-    ) -> Self {
-        let note_message = function
-            .as_ref()
-            .map(|name| format!("`{name}` の戻り値は await してください。"))
-            .unwrap_or_else(|| "Future/Task の戻り値は await してください。".to_string());
-        Self {
-            kind: TypecheckViolationKind::MustAwaitUnused,
-            code: "effects.contract.must_await",
-            message: "未 await の Future/Task が破棄されました".to_string(),
-            span: Some(span),
-            notes: vec![ViolationNote::plain(note_message)],
-            capability: None,
-            function,
-            expected: None,
-            recover: None,
-            iterator_stage: None,
-            capability_mismatch: None,
-            pattern_missing_variants: None,
-            pattern_missing_ranges: None,
-            pattern_range: None,
-        }
-    }
-
     /// Builds a diagnostic for discarding a value subject to a type or function's `@must_use` contract.
     pub(in crate::typeck::driver) fn must_use_unused(
         span: Span,

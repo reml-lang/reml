@@ -26,7 +26,7 @@
   },
   "surfaceCounts": {
     "collections": 171,
-    "concurrency": 264,
+    "concurrency": 259,
     "db": 11,
     "encode": 135,
     "errors": 125,
@@ -70,5 +70,5 @@
     "time": "full_plane",
     "tools": "full_plane"
   },
-  "totalSurfaces": 2341
+  "totalSurfaces": 2336
 }

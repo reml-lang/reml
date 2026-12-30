@@ -1208,50 +1208,6 @@
       }
     },
     {
-      "apiId": "CURRENT-concurrency-type:Future",
-      "surfaceKey": "type:Future",
-      "canonicalName": "std.concurrency.Future",
-      "family": "concurrency",
-      "subfamily": "plan-resource-future",
-      "decisionWave": "P13-existing-type-closure",
-      "publicTier": "standard-support-type",
-      "product": "portable-std",
-      "compatibilityStatus": "canonical-amended-p13-015",
-      "observedShape": "P13-CB01〜CB08で仕様・契約・frontend・runtime差分を固定",
-      "finalShape": "opaque-owned-future-state",
-      "constructionContract": "async providerだけが生成し、raw値やnullを成功値として認めない。",
-      "invariantContract": "公開fieldなし。provider未接続routeはstable unsupported。",
-      "publicFieldContract": "公開fieldなし。provider未接続routeはstable unsupported。",
-      "ownershipContract": "owned carrier。copy/drop/complete/cancelはprovider接続時に固定する。",
-      "lifecycleContract": "owned carrier。copy/drop/complete/cancelはprovider接続時に固定する。",
-      "failureContract": "invalid payloadとunsupported providerを黙示値へfallbackせずtyped errorまたはstable diagnosticにする。",
-      "capabilityEffectContract": "型/constructorはpureまたはmem。async/resource操作の既存capabilityを維持する。",
-      "availabilityContract": "frontend/MIRとmacOS AOTをD2〜D4で実証し、未監査targetを昇格しない。",
-      "representationStability": "公開field、constructor tag/payload、opaque identityだけを固定し、Rust内部layoutを公開しない。",
-      "compatibilityContract": "既存正準名とcompatibility aliasを維持し、historical symbolを正準ABIと混同しない。",
-      "decisionMaturity": "contract-authoring-in-progress",
-      "evidenceRefs": [
-        "libraries/std/concurrency/reference.md",
-        "libraries/std/internal.md",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-015-concurrency-reopen-judgment.md",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-015-concurrency-implementation-checklist.md"
-      ],
-      "revisitTrigger": "shape、payload、provider carrier、ownership、availability変更時",
-      "sourceDeclaration": {
-        "kind": "type",
-        "typeParameters": [
-          {
-            "name": "T",
-            "constraints": []
-          }
-        ],
-        "declaration": {
-          "kind": "opaque",
-          "layout_owner": "runtime/src/runtime/std_concurrency_runtime.rs"
-        }
-      }
-    },
-    {
       "apiId": "CURRENT-concurrency-type:MemoryLimit",
       "surfaceKey": "type:MemoryLimit",
       "canonicalName": "std.concurrency.MemoryLimit",

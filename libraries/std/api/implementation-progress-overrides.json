@@ -1,7 +1,7 @@
 {
   "schemaVersion": "reml.stdlib-api-implementation-progress-overrides/1",
   "description": "P01の再現可能な初期censusへ、正式closure gateを通過した後続waveの進捗を重ねる。生成済みledgerを直接編集しない。",
-  "apiCount": 1548,
+  "apiCount": 1541,
   "overrides": [
     {
       "scopeId": "P50-encode-portable-std-test-only-005",
@@ -1678,7 +1678,6 @@
         "CURRENT-concurrency-type:ExecutionPlan",
         "CURRENT-concurrency-type:ExecutionPlanDigest",
         "CURRENT-concurrency-type:ExecutionStrategy",
-        "CURRENT-concurrency-type:Future",
         "CURRENT-concurrency-type:MemoryLimit",
         "CURRENT-concurrency-type:MemoryLimitResolved",
         "CURRENT-concurrency-type:ResourceLimitError",
@@ -3485,43 +3484,6 @@
       ]
     },
     {
-      "scopeId": "P50-concurrency-portable-std-test-only-002",
-      "workPackage": "P30-public-boundaries",
-      "apiIds": [
-        "IAPI-D45366C5C077"
-      ],
-      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-002-closure-evidence.json",
-      "set": {
-        "surface_status": "physical-canonical",
-        "implementation_status": "complete",
-        "test_status": "complete",
-        "reference_status": "input-ready",
-        "availability_by_target": {
-          "frontend": "supported",
-          "mir": "not-audited",
-          "llvm_aot": "supported",
-          "jit": "not-audited",
-          "wasm_wasi": "not-audited",
-          "macos": "supported",
-          "linux": "not-audited",
-          "windows": "not-audited"
-        },
-        "runtime_owner": "runtime/src/lib.rs;runtime/native/src/intrinsics.c",
-        "test_owner": "compiler/frontend/tests/typeck_std_concurrency_task_bindings.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_eleventh_contract.c",
-        "last_verified": "2026-09-10",
-        "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-002-first-judgment.md"
-      },
-      "appendEvidenceRefs": [
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-019-ordinary-public-concurrency-entry-audit.json",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-019-ordinary-public-concurrency-projection-evidence.json",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-019-ordinary-public-concurrency-availability-evidence.json",
-        "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T04-14-48-477Z-slice-P30-019-ordinary-public-concurrency.json",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-002-entry-audit.json",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-002-execution-evidence.json",
-        "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-10T11-13-41-839Z-slice-P50-concurrency-portable-std-test-only-002.json"
-      ]
-    },
-    {
       "scopeId": "P50-encode-portable-std-test-only-001",
       "workPackage": "P30-public-boundaries",
       "apiIds": [
@@ -3871,8 +3833,7 @@
         "IAPI-6433426C0238",
         "IAPI-FD405336768C",
         "IAPI-17641DB7E908",
-        "IAPI-785C649215F1",
-        "IAPI-FD4A86C85C89"
+        "IAPI-785C649215F1"
       ],
       "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-006-closure-evidence.json",
       "set": {
@@ -3936,44 +3897,10 @@
       ]
     },
     {
-      "scopeId": "P50-concurrency-portable-std-test-only-006",
-      "workPackage": "P30-public-boundaries",
-      "apiIds": [
-        "IAPI-E0A2C1CC1879"
-      ],
-      "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-006-closure-evidence.json",
-      "set": {
-        "surface_status": "physical-canonical",
-        "implementation_status": "complete",
-        "test_status": "complete",
-        "reference_status": "input-ready",
-        "availability_by_target": {
-          "frontend": "supported",
-          "mir": "not-audited",
-          "llvm_aot": "supported",
-          "jit": "not-audited",
-          "wasm_wasi": "not-audited",
-          "macos": "supported",
-          "linux": "not-audited",
-          "windows": "not-audited"
-        },
-        "runtime_owner": "runtime/src/lib.rs",
-        "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_ninth_contract.c",
-        "last_verified": "2026-09-10",
-        "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-006-first-judgment.md"
-      },
-      "appendEvidenceRefs": [
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-006-entry-audit.json",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-006-execution-evidence.json",
-        "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-10T08-58-19-267Z-slice-P50-concurrency-portable-std-test-only-006.json"
-      ]
-    },
-    {
       "scopeId": "P50-concurrency-portable-std-test-only-004",
       "workPackage": "P20a-callable-constant-names",
       "apiIds": [
         "IAPI-E367B6E9E3BB",
-        "IAPI-056934529B26",
         "IAPI-2DA0EC5710A2"
       ],
       "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-004-closure-evidence.json",
@@ -4007,8 +3934,6 @@
       "scopeId": "P50-concurrency-portable-std-test-only-004",
       "workPackage": "P50-function-drift",
       "apiIds": [
-        "IAPI-1BFEA5B9B198",
-        "IAPI-FDDD60B2CA2A",
         "IAPI-EE3BE7DF0110"
       ],
       "closureEvidence": "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-004-closure-evidence.json",

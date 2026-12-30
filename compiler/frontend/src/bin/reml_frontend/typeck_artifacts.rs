@@ -185,7 +185,7 @@ impl TypeckArtifacts {
             typed_ast,
             constraints,
             debug,
-            mir: report.executable_mir(),
+            mir: report.mir.clone(),
             required_package_code: report.required_package_code().clone(),
         }
     }
@@ -269,7 +269,7 @@ fn build_debug(
         violations: report.violations.clone(),
         active_patterns: build_active_pattern_lowerings(&report.typed_module),
         match_lowerings: mir::build_match_lowerings(&report.typed_module),
-        mir: report.executable_mir(),
+        mir: report.mir.clone(),
     }
 }
 

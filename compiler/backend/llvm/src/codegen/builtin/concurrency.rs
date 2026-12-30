@@ -307,17 +307,6 @@ pub(in crate::codegen) fn cancel_token_cancel(
     Some(unit)
 }
 
-pub(in crate::codegen) fn with_task_scope(
-    args: &[MirExprId],
-    expr_map: &HashMap<MirExprId, &MirExpr>,
-    ssa: &mut LlvmBuilder,
-) -> Option<EmittedValue> {
-    if args.len() != 1 {
-        return None;
-    }
-    emit_async_with_task_scope_call(args[0], None, expr_map, ssa)
-}
-
 pub(in crate::codegen) fn with_task_scope_options(
     args: &[MirExprId],
     expr_map: &HashMap<MirExprId, &MirExpr>,
@@ -326,7 +315,7 @@ pub(in crate::codegen) fn with_task_scope_options(
     if args.len() != 2 {
         return None;
     }
-    emit_async_with_task_scope_call(args[1], Some(args[0]), expr_map, ssa)
+    emit_async_with_task_scope_call(args[1], args[0], expr_map, ssa)
 }
 
 struct ScopeValues {
@@ -340,7 +329,7 @@ struct ScopeValues {
 /// Runs async task scope validation, callbacks, and cleanup in one native frame.
 pub(in crate::codegen) fn emit_async_with_task_scope_call(
     body: MirExprId,
-    options: Option<MirExprId>,
+    options: MirExprId,
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &mut LlvmBuilder,
 ) -> Option<EmittedValue> {
@@ -359,28 +348,24 @@ pub(in crate::codegen) fn emit_async_with_task_scope_call(
 
 fn evaluate_scope(
     body: MirExprId,
-    options: Option<MirExprId>,
+    options: MirExprId,
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &mut LlvmBuilder,
 ) -> ScopeValues {
     let mut instrs = Vec::new();
     let mut options_input = None;
-    let mut options_operand = "null".to_string();
-    if let Some(options_id) = options {
-        let options_value =
-            ensure_call_arg_pointer(emit_value_expr(options_id, expr_map, ssa), ssa);
-        instrs.extend(options_value.instrs);
-        options_operand = options_value.operand;
-        if let Some(plan) = expr_map
-            .get(&options_id)
-            .and_then(|expr| RecordBoundaryConversion::for_boundary_type(&expr.ty))
-            .filter(|plan| matches!(plan, RecordBoundaryConversion::Record(name) if name == "TaskScopeOptions"))
-        {
-            let converted = plan.emit(&options_operand, true, ssa);
-            instrs.extend(converted.instrs);
-            options_input = Some(options_operand);
-            options_operand = converted.operand;
-        }
+    let options_value = ensure_call_arg_pointer(emit_value_expr(options, expr_map, ssa), ssa);
+    instrs.extend(options_value.instrs);
+    let mut options_operand = options_value.operand;
+    if let Some(plan) = expr_map
+        .get(&options)
+        .and_then(|expr| RecordBoundaryConversion::for_boundary_type(&expr.ty))
+        .filter(|plan| matches!(plan, RecordBoundaryConversion::Record(name) if name == "TaskScopeOptions"))
+    {
+        let converted = plan.emit(&options_operand, true, ssa);
+        instrs.extend(converted.instrs);
+        options_input = Some(options_operand);
+        options_operand = converted.operand;
     }
 
     let body_value = ensure_call_arg_pointer(emit_value_expr(body, expr_map, ssa), ssa);
@@ -424,7 +409,7 @@ fn call_scope(values: &mut ScopeValues, ssa: &mut LlvmBuilder) -> String {
 
 fn release_scope_temporaries(
     body: MirExprId,
-    options: Option<MirExprId>,
+    options: MirExprId,
     expr_map: &HashMap<MirExprId, &MirExpr>,
     values: &mut ScopeValues,
     ssa: &mut LlvmBuilder,
@@ -437,21 +422,19 @@ fn release_scope_temporaries(
         expr_map,
         ssa,
     ));
-    if let Some(options_id) = options {
-        let options_input = values
-            .options_input
-            .as_deref()
-            .unwrap_or(&values.options_operand);
-        values.instrs.extend(release_borrowed_call_temporary(
-            options_id,
-            options_input,
-            expr_map,
-            ssa,
-        ));
-        if values.options_input.is_some() {
-            values
-                .instrs
-                .push(release_inline_arc(values.options_operand.clone(), ssa));
-        }
+    let options_input = values
+        .options_input
+        .as_deref()
+        .unwrap_or(&values.options_operand);
+    values.instrs.extend(release_borrowed_call_temporary(
+        options,
+        options_input,
+        expr_map,
+        ssa,
+    ));
+    if values.options_input.is_some() {
+        values
+            .instrs
+            .push(release_inline_arc(values.options_operand.clone(), ssa));
     }
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "reml.stdlib-resolved-function-slices/1",
-  "functionCount": 1114,
-  "sliceCount": 156,
+  "functionCount": 1108,
+  "sliceCount": 155,
   "slices": [
     {
       "sliceId": "P50-collections-portable-std-complete-001",
@@ -506,20 +506,20 @@
         "IAPI-A366ACF04B16",
         "IAPI-E3D1E539B5F6",
         "IAPI-BC9264135735",
-        "IAPI-FD4A86C85C89",
-        "IAPI-E0A2C1CC1879",
         "IAPI-BCB03A6C731F",
-        "IAPI-E367B6E9E3BB"
+        "IAPI-E367B6E9E3BB",
+        "IAPI-887425A9FE74",
+        "IAPI-2DA0EC5710A2"
       ],
       "canonicalNames": [
         "std.concurrency.sync.wait",
         "std.concurrency.sync.write",
         "std.concurrency.task.cancel",
         "std.concurrency.task.cancellation",
-        "std.concurrency.task.future.map",
-        "std.concurrency.task.join_task",
         "std.concurrency.task.race",
-        "std.concurrency.task.restart_strategy.permanent"
+        "std.concurrency.task.restart_strategy.permanent",
+        "std.concurrency.task.spawn_supervised",
+        "std.concurrency.task.task_scope.join_all"
       ],
       "state": "queued"
     },
@@ -528,42 +528,18 @@
       "family": "concurrency",
       "product": "portable-std",
       "initialStatus": "complete",
-      "apiCount": 8,
+      "apiCount": 5,
       "apiIds": [
-        "IAPI-1BFEA5B9B198",
-        "IAPI-FDDD60B2CA2A",
-        "IAPI-887425A9FE74",
-        "IAPI-056934529B26",
-        "IAPI-2DA0EC5710A2",
         "IAPI-2F23463C72B1",
         "IAPI-EE3BE7DF0110",
-        "IAPI-A00F5BF68F09"
-      ],
-      "canonicalNames": [
-        "std.concurrency.task.sleep_async",
-        "std.concurrency.task.spawn",
-        "std.concurrency.task.spawn_supervised",
-        "std.concurrency.task.task_scope.cancel_all",
-        "std.concurrency.task.task_scope.join_all",
-        "std.concurrency.task.task_scope.spawn",
-        "std.concurrency.task.timeout",
-        "std.concurrency.task.with_deadline"
-      ],
-      "state": "queued"
-    },
-    {
-      "sliceId": "P50-concurrency-portable-std-complete-010",
-      "family": "concurrency",
-      "product": "portable-std",
-      "initialStatus": "complete",
-      "apiCount": 3,
-      "apiIds": [
-        "IAPI-D45366C5C077",
+        "IAPI-A00F5BF68F09",
         "IAPI-FA1851633138",
         "IAPI-D6532089C2A3"
       ],
       "canonicalNames": [
-        "std.concurrency.task.with_task_scope",
+        "std.concurrency.task.task_scope.spawn",
+        "std.concurrency.task.timeout",
+        "std.concurrency.task.with_deadline",
         "std.concurrency.task.with_task_scope_options",
         "std.concurrency.task.yield_now"
       ],

@@ -1,6 +1,6 @@
 module tooling.e2e.async_timeout_virtual_clock
 
 pub fn main() -> int {
-  let _ = await std.concurrency.task.sleep_async({ seconds: 0, nanos: 11000000 })
+  std.concurrency.task.sleep(std.time.duration.from_millis(11))
   42
 }

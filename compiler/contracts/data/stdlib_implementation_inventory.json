@@ -32,16 +32,16 @@
   ],
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "values": 1185,
-    "types": 571,
+    "values": 1181,
+    "types": 570,
     "constructors": 585,
-    "total": 2341,
-    "frontendObserved": 2341,
-    "backendDirectNative": 964,
-    "backendCustomLlvm": 281,
+    "total": 2336,
+    "frontendObserved": 2336,
+    "backendDirectNative": 961,
+    "backendCustomLlvm": 280,
     "backendUnclassified": 32,
     "backendUnmatchedRouteIds": 0,
-    "runtimeRustObserved": 823,
+    "runtimeRustObserved": 820,
     "runtimeNativeCObserved": 124,
     "runtimeNativeHeaderObserved": 96,
     "findings": 32
@@ -13780,39 +13780,6 @@
       "sourcePath": "ForeignFunction",
       "stdApiId": null,
       "ownerNamespace": "std.interop.c",
-      "runtimeOwner": "language.prelude",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "not_applicable",
-        "directSymbol": null,
-        "evidence": []
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "type",
-      "sourcePath": "Future",
-      "stdApiId": null,
-      "ownerNamespace": "std.concurrency",
       "runtimeOwner": "language.prelude",
       "frontend": {
         "status": "observed",
@@ -44832,6 +44799,45 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.concurrency.task.first_ok",
+      "stdApiId": 6387890741911910939,
+      "ownerNamespace": "std.concurrency.task",
+      "runtimeOwner": "std.concurrency.task",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_concurrency_task_first_ok_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/concurrency.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_concurrency_task_first_ok_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/concurrency_task_abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
       "sourcePath": "std.concurrency.task.first_success",
       "stdApiId": 4376990616913415100,
       "ownerNamespace": "std.concurrency.task",
@@ -44871,84 +44877,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.concurrency.task.future.map",
-      "stdApiId": 5884326525011761933,
-      "ownerNamespace": "std.concurrency.task.future",
-      "runtimeOwner": "std.concurrency.task",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_concurrency_task_future_map",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/concurrency.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_concurrency_task_future_map"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/concurrency_task_abi.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.task.join_task",
-      "stdApiId": 1379802496370161334,
-      "ownerNamespace": "std.concurrency.task",
-      "runtimeOwner": "std.concurrency.task",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_concurrency_task_join_task",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/concurrency.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_concurrency_task_join_task"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/concurrency_task_abi.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
       "sourcePath": "std.concurrency.task.race",
       "stdApiId": 3969788504903300531,
       "ownerNamespace": "std.concurrency.task",
@@ -44961,14 +44889,14 @@
       },
       "backend": {
         "route": "direct_native",
-        "directSymbol": "reml_std_concurrency_task_race",
+        "directSymbol": "reml_std_concurrency_task_race_v2",
         "evidence": [
           "compiler/backend/llvm/src/generated/stdlib_v3/concurrency.rs"
         ]
       },
       "runtime": {
         "candidateSymbols": [
-          "reml_std_concurrency_task_race"
+          "reml_std_concurrency_task_race_v2"
         ],
         "rust": {
           "status": "observed",
@@ -45105,8 +45033,8 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.concurrency.task.select",
-      "stdApiId": 15751696641680619030,
+      "sourcePath": "std.concurrency.task.result",
+      "stdApiId": 14303589072924662695,
       "ownerNamespace": "std.concurrency.task",
       "runtimeOwner": "std.concurrency.task",
       "frontend": {
@@ -45117,14 +45045,14 @@
       },
       "backend": {
         "route": "direct_native",
-        "directSymbol": "reml_std_concurrency_task_select",
+        "directSymbol": "reml_std_concurrency_task_result_v1",
         "evidence": [
           "compiler/backend/llvm/src/generated/stdlib_v3/concurrency.rs"
         ]
       },
       "runtime": {
         "candidateSymbols": [
-          "reml_std_concurrency_task_select"
+          "reml_std_concurrency_task_result_v1"
         ],
         "rust": {
           "status": "observed",
@@ -45144,8 +45072,8 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.concurrency.task.select_cancel_remaining",
-      "stdApiId": 6064419495451327798,
+      "sourcePath": "std.concurrency.task.sleep",
+      "stdApiId": 5143130000185627633,
       "ownerNamespace": "std.concurrency.task",
       "runtimeOwner": "std.concurrency.task",
       "frontend": {
@@ -45156,92 +45084,14 @@
       },
       "backend": {
         "route": "direct_native",
-        "directSymbol": "reml_std_concurrency_task_select_cancel_remaining",
+        "directSymbol": "reml_std_concurrency_task_sleep_v1",
         "evidence": [
           "compiler/backend/llvm/src/generated/stdlib_v3/concurrency.rs"
         ]
       },
       "runtime": {
         "candidateSymbols": [
-          "reml_std_concurrency_task_select_cancel_remaining"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/concurrency_task_abi.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.task.sleep_async",
-      "stdApiId": 9942863977767409934,
-      "ownerNamespace": "std.concurrency.task",
-      "runtimeOwner": "std.concurrency.task",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_concurrency_task_sleep_async",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/concurrency.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_concurrency_task_sleep_async"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/concurrency_task_abi.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.task.spawn",
-      "stdApiId": 14952724688196648717,
-      "ownerNamespace": "std.concurrency.task",
-      "runtimeOwner": "std.concurrency.task",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native",
-        "directSymbol": "reml_std_concurrency_task_spawn",
-        "evidence": [
-          "compiler/backend/llvm/src/generated/stdlib_v3/concurrency.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_concurrency_task_spawn"
+          "reml_std_concurrency_task_sleep_v1"
         ],
         "rust": {
           "status": "observed",
@@ -45300,8 +45150,8 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.concurrency.task.task_scope.cancel_all",
-      "stdApiId": 12926302018704857540,
+      "sourcePath": "std.concurrency.task.task_scope.cancel",
+      "stdApiId": 3387732827580116728,
       "ownerNamespace": "std.concurrency.task.task_scope",
       "runtimeOwner": "std.concurrency.task",
       "frontend": {
@@ -45312,14 +45162,14 @@
       },
       "backend": {
         "route": "direct_native",
-        "directSymbol": "reml_std_concurrency_task_task_scope_cancel_all",
+        "directSymbol": "reml_std_concurrency_task_task_scope_cancel_v1",
         "evidence": [
           "compiler/backend/llvm/src/generated/stdlib_v3/concurrency.rs"
         ]
       },
       "runtime": {
         "candidateSymbols": [
-          "reml_std_concurrency_task_task_scope_cancel_all"
+          "reml_std_concurrency_task_task_scope_cancel_v1"
         ],
         "rust": {
           "status": "observed",
@@ -45429,14 +45279,14 @@
       },
       "backend": {
         "route": "direct_native",
-        "directSymbol": "reml_std_concurrency_task_timeout",
+        "directSymbol": "reml_std_concurrency_task_timeout_v2",
         "evidence": [
           "compiler/backend/llvm/src/generated/stdlib_v3/concurrency.rs"
         ]
       },
       "runtime": {
         "candidateSymbols": [
-          "reml_std_concurrency_task_timeout"
+          "reml_std_concurrency_task_timeout_v2"
         ],
         "rust": {
           "status": "observed",
@@ -45528,41 +45378,6 @@
         },
         "nativeHeader": {
           "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.task.with_task_scope",
-      "stdApiId": 1169143244187645905,
-      "ownerNamespace": "std.concurrency.task",
-      "runtimeOwner": "std.concurrency.task",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "custom_llvm",
-        "directSymbol": null,
-        "evidence": [
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [],
-        "rust": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeC": {
-          "status": "not_audited",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "not_audited",
           "evidence": []
         }
       }

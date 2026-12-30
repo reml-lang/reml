@@ -1028,7 +1028,7 @@ impl<'module> Checker<'module> {
     fn carries_sync_capture(&self, expr: &TypedExpr, bindings: &Bindings<'_>) -> bool {
         match &expr.kind {
             TypedExprKind::Identifier { ident } => bindings.owns_capture(&ident.name),
-            TypedExprKind::Lambda { captures, .. } | TypedExprKind::Async { captures, .. } => {
+            TypedExprKind::Lambda { captures, .. } | TypedExprKind::TaskBody { captures, .. } => {
                 captures.iter().any(|capture| {
                     self.owns_sync(&capture.ty) || bindings.owns_capture(&capture.name)
                 })
@@ -1613,7 +1613,7 @@ impl<'module> Checker<'module> {
             } => {
                 self.check_lambda(params, captures, body, bindings, false);
             }
-            TypedExprKind::Async { captures, body, .. } => {
+            TypedExprKind::TaskBody { captures, body, .. } => {
                 self.reject_storage_borrow_captures(captures, false);
                 let mut inner = bindings.clone();
                 for capture in captures {
@@ -1626,12 +1626,13 @@ impl<'module> Checker<'module> {
                 self.expression(body, &mut inner);
                 self.move_sync_captures(captures, bindings);
             }
-            TypedExprKind::Await { expr: operand } | TypedExprKind::Yield { expr: operand } => {
+            // `yield` で止まるのは生成器だけで、貸した側は動き続ける。
+            TypedExprKind::Yield { expr: operand } => {
                 if bindings.storage_parameters || !bindings.storage_borrows.is_empty() {
                     self.storage_violation(
                         expr.span,
                         "ownership.storage.borrow_suspends",
-                        "この借用が有効な間は await や yield で中断できません。",
+                        "この借用が有効な間は `yield` で中断できません。",
                     );
                 }
                 self.expression(operand, bindings);

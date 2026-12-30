@@ -5,9 +5,9 @@ use super::*;
 fn concurrency_routes_classify_direct_custom_and_unsupported_operations() {
     assert!(matches!(
         resolve(StdApiId::from_canonical_path(
-            "std.concurrency.task.with_task_scope"
+            "std.concurrency.task.with_task_scope_options"
         )),
-        Some(BuiltinCallKind::AsyncWithTaskScope)
+        Some(BuiltinCallKind::AsyncWithTaskScopeOptions)
     ));
     for (path, symbol) in [
         (
@@ -151,32 +151,24 @@ fn concurrency_routes_classify_direct_custom_and_unsupported_operations() {
             "reml_std_concurrency_stream_with_resource_limits",
         ),
         (
-            "std.concurrency.task.future.map",
-            "reml_std_concurrency_task_future_map",
-        ),
-        (
-            "std.concurrency.task.join_task",
-            "reml_std_concurrency_task_join_task",
+            "std.concurrency.task.result",
+            "reml_std_concurrency_task_result_v1",
         ),
         (
             "std.concurrency.task.restart_strategy.permanent",
             "reml_std_concurrency_task_restart_strategy_permanent",
         ),
         (
-            "std.concurrency.task.sleep_async",
-            "reml_std_concurrency_task_sleep_async",
-        ),
-        (
-            "std.concurrency.task.spawn",
-            "reml_std_concurrency_task_spawn",
+            "std.concurrency.task.sleep",
+            "reml_std_concurrency_task_sleep_v1",
         ),
         (
             "std.concurrency.task.spawn_supervised",
             "reml_std_concurrency_task_spawn_supervised",
         ),
         (
-            "std.concurrency.task.task_scope.cancel_all",
-            "reml_std_concurrency_task_task_scope_cancel_all",
+            "std.concurrency.task.task_scope.cancel",
+            "reml_std_concurrency_task_task_scope_cancel_v1",
         ),
         (
             "std.concurrency.task.task_scope.join_all",
@@ -188,7 +180,7 @@ fn concurrency_routes_classify_direct_custom_and_unsupported_operations() {
         ),
         (
             "std.concurrency.task.timeout",
-            "reml_std_concurrency_task_timeout",
+            "reml_std_concurrency_task_timeout_v2",
         ),
         (
             "std.concurrency.channel.bounded",
@@ -328,7 +320,11 @@ fn concurrency_routes_classify_direct_custom_and_unsupported_operations() {
         ),
         (
             "std.concurrency.task.race",
-            "reml_std_concurrency_task_race",
+            "reml_std_concurrency_task_race_v2",
+        ),
+        (
+            "std.concurrency.task.first_ok",
+            "reml_std_concurrency_task_first_ok_v1",
         ),
         (
             "std.concurrency.task.try_race",
@@ -341,14 +337,6 @@ fn concurrency_routes_classify_direct_custom_and_unsupported_operations() {
         (
             "std.concurrency.task.race_cancel_remaining",
             "reml_std_concurrency_task_race_cancel_remaining",
-        ),
-        (
-            "std.concurrency.task.select",
-            "reml_std_concurrency_task_select",
-        ),
-        (
-            "std.concurrency.task.select_cancel_remaining",
-            "reml_std_concurrency_task_select_cancel_remaining",
         ),
         (
             "std.concurrency.task.with_deadline",
@@ -370,13 +358,12 @@ fn concurrency_routes_classify_direct_custom_and_unsupported_operations() {
 #[test]
 fn implemented_concurrency_task_route_clears_the_unsupported_diagnostic() {
     for path in [
-        "std.concurrency.task.sleep_async",
-        "std.concurrency.task.spawn",
+        "std.concurrency.task.sleep",
         "std.concurrency.task.restart_strategy.permanent",
         "std.concurrency.task.spawn_supervised",
         "std.concurrency.task.task_scope.spawn",
         "std.concurrency.task.task_scope.join_all",
-        "std.concurrency.task.task_scope.cancel_all",
+        "std.concurrency.task.task_scope.cancel",
         "std.concurrency.task.timeout",
     ] {
         assert_eq!(
@@ -385,7 +372,7 @@ fn implemented_concurrency_task_route_clears_the_unsupported_diagnostic() {
         );
     }
     for path in [
-        "std.concurrency.task.with_task_scope",
+        "std.concurrency.task.with_task_scope_options",
         "std.time.now",
         "user.concurrency.spawn",
     ] {

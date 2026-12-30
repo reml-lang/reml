@@ -1,0 +1,7 @@
+module tooling.e2e.task_capture
+
+
+pub fn main() -> int {
+  let base = 41
+  scope { join (spawn { base + 1 }) }
+}

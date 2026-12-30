@@ -7,10 +7,10 @@ effect Time : time {
 }
 
 fn main() -> int {
-  let result = Task.with_task_scope(scope => {
-    let cancellation = Task.cancellation(scope)
+  let result = scope jobs {
+    let cancellation = Task.cancellation(jobs)
     perform Time.sleep((std.time.duration.seconds(0), cancellation))
-  })
+  }
   match result with
   | Ok(_) -> 0
   | Err(_) -> 1

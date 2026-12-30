@@ -87,19 +87,6 @@ fn convert(
             else {
                 return;
             };
-            if matches!(result.as_ref(), Type::App { constructor, .. } if constructor == "Future")
-                || matches!(result.as_ref(), Type::Future { .. })
-            {
-                reject(
-                    value,
-                    expected,
-                    "ffi.contract.function_pointer_async",
-                    "非同期の関数は C の関数ポインタにできません。C は `Future` の完了を待てないためです",
-                    &name,
-                    state,
-                );
-                return;
-            }
             let Some(ty) = function_pointer_type(parameters, result) else {
                 return;
             };

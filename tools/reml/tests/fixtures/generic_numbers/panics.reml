@@ -1,6 +1,12 @@
-// `int` や `float` 用に複製した総称関数の中のパニックは、タスクの `join` へ届き、途中の値を解放する。
+// `int` や `float` 用に複製した総称関数の中のパニックは、タスクの結果へ届き、途中の値を解放する。
 
 use std.collections.buffer as Buffer
+use std.concurrency.task as Task
+// 子のパニックは `scope` では受け取れない。標準ライブラリのスコープは `Err` として返す。
+fn caught<T>(work: () -> T) -> Result<T, AsyncError> {
+  let options: TaskScopeOptions = { join_timeout: None, cancel_on_timeout: false, origin: None }
+  Task.with_task_scope_options(options, jobs => Task.result(jobs.spawn(work)))
+}
 
 fn count<T: Copy>(items: &T[*], size: int, label: string, test: (T) -> bool) -> int {
   let held = label + "!"
@@ -24,10 +30,10 @@ fn floats(size: int) -> int {
 fn main() -> int {
   for round in 0..20 {
     for (bad, size) in [(2, 2), (9, 3)] {
-      let left = spawn async { ints(bad) }
-      let right = spawn async { floats(size) }
-      let a = match join left { | Ok(value) -> value | Err(_) -> -1 }
-      let b = match join right { | Ok(value) -> value | Err(_) -> -1 }
+      let left = caught(() => ints(bad))
+      let right = caught(() => floats(size))
+      let a = match left { | Ok(value) -> value | Err(_) -> -1 }
+      let b = match right { | Ok(value) -> value | Err(_) -> -1 }
       if round == 0 { println("{a} {b}") }
     }
   }

@@ -4,7 +4,7 @@
 
 | 調べたいこと | 参照先 |
 | --- | --- |
-| 関数や Future の型が持つ効果と純粋性 | [効果行と純粋性](#効果行と純粋性) |
+| 関数の型が持つ効果と純粋性 | [効果行と純粋性](#効果行と純粋性) |
 | 操作が選ぶハンドラと `resume` の実行 | [効果の宣言・発生・捕捉](#b5-効果宣言とハンドラ構文実験段階) |
 | 捕捉後の効果行と完全性の検査 | [残余効果とハンドラ契約](#43-handlerと残余効果) |
 | 必要な Capability と Stage、実行前の付与 | [Capability の要求と付与](#42-capability-identity) |
@@ -140,7 +140,7 @@ fn main() -> int !{io} {
 - 外側の関数の上限は変わりません。範囲に書いたタグが関数の注釈より広くても、実際に起きた効果は関数の上限で検査します。
 - `var` の更新は範囲を基準にします。範囲の中で宣言した `var` は自由に更新でき、外側の `var` の更新には `write` が必要です。
 - 範囲の中の `handle` が捕捉した操作は数えません。外側の `handle` が捕捉する操作は数えます。
-- クロージャや Future は、作るだけでは数えません。範囲の中で呼ぶ、または `await` する場合に数えます。
+- クロージャは、作るだけでは数えません。範囲の中で呼ぶ場合に数えます。`spawn` と `race` の枝の中の処理は、起動した時点で数えます。
 - 値はそのまま式の値になり、`return`、`break`、`try` は範囲を通り抜けます。
 
 配列の添字や除算は `panic` に数えず、文字列の連結も制限しません。`effect {}` は、panic しないことやメモリを確保しないことの保証ではありません。
@@ -373,7 +373,7 @@ API名やlog levelが `debug` だから `debug` 効果を持つ、といった�
 | `test` | テストハーネス固有の副作用 | [std.testing](../../libraries/std/testing/reference.md)、[第一級test宣言](../boundaries/tests.md#b01-第一級test宣言) |
 | `diagnostic` | 構造化診断の生成・収集・送出 | [std.errors](../../libraries/std/errors/reference.md)、[std.parse](../../libraries/std/parse/reference.md)、[std.system](../../libraries/std/system/reference.md) |
 | `io.async` | 非同期I/O・I/Oイベントループとの協調 | [std.io](../../libraries/std/io/reference.md)、[std.net](../../libraries/std/net/reference.md) |
-| `scheduler` | 言語構文からのタスク登録・待機 | [非同期処理とタスク](suspended-computation.md#c61-非同期処理とタスク-async--await--spawn--join) |
+| `scheduler` | 言語構文からのタスク登録・待機 | [並行処理](suspended-computation.md#c61-非同期処理とタスク-async--await--spawn--join) |
 | `io.blocking` | 呼出しスレッドを待機させ得るI/O | [std.io](../../libraries/std/io/reference.md)、[std.platform](../../libraries/std/platform/reference.md) |
 | `io.timer` | timeout・deadline・timerの登録 | [std.concurrency](../../libraries/std/concurrency/reference.md) |
 | `net` | DNS・接続・ネットワーク送受信 | [std.net](../../libraries/std/net/reference.md) |
@@ -453,13 +453,12 @@ API名やlog levelが `debug` だから `debug` 効果を持つ、といった�
 | `@async_free` | `io.async` と `scheduler` を禁止する | 共通の効果検査器で両方のタグを検査する |
 | `@no_blocking` | `io.blocking` を禁止する | 共通の効果検査器で該当タグを検査する |
 | `@no_timer` | `io.timer` を禁止する | 共通の効果検査器で該当タグを検査する |
-| `@must_await` | Future/Taskの戻り値の使い忘れを警告する | 選定対象の直接関数呼出しの結果を、末尾以外の式文で破棄した場合に診断する |
 | `@must_use` | 戻り値の使い忘れを警告する | 選定対象の関数または型から得た値を、末尾以外の式文で破棄した場合に診断する |
 | `@inline` | backendへ最適化を要求する | inlineの実施や観測可能な挙動の変更を言語保証にしない |
 
 禁止する効果の違反は型エラーに相当する診断とし、効果名・発生位置・修正の手がかりを含めます。未使用値の警告や最適化要求とは別の契約です。
 
-`@must_use` / `@must_await` では、明示的な `let _ = expr` を意図的な破棄として扱います。dynamic alias・高階値・未解決method dispatchへの伝播を推測しません。対象と範囲は [discard契約](../compile-time/attributes.md#46-discard契約)を参照してください。
+`@must_use` では、明示的な `let _ = expr` を意図的な破棄として扱います。dynamic alias・高階値・未解決method dispatchへの伝播を推測しません。対象と範囲は [discard契約](../compile-time/attributes.md#46-discard契約)を参照してください。
 
 次は `@pure` を付けた完全例です。値をそのまま返す関数を呼び、`main` は42を返します。`@pure` は本体の効果を検査する指定であり、返す値を変更する指定ではありません。
 
@@ -479,7 +478,7 @@ fn announce() -> () { println("x") }
 
 [成功例](../../tests/conformance/documents/spec/1-3-effects-safety/pure_contract.reml)と[拒否例](../../tests/conformance/documents/spec/1-3-effects-safety/pure_contract_rejected.reml)は、それぞれ本文と同一です。現行frontendで成功例の静的検査と補助MIRの42、拒否例の上記診断とMIR未発行を確認しています。
 
-未使用値の選定対照では、`effects.contract.must_use` / `effects.contract.must_await` はwarningであり、MIRが発行されました。警告による終了状態を、契約エラーで成果物を拒否した状態と同一視しません。
+未使用値の選定対照では、`effects.contract.must_use` はwarningであり、MIRが発行されました。警告による終了状態を、契約エラーで成果物を拒否した状態と同一視しません。
 
 全engine・全呼出し形での適合を示すものではなく、効果の収集・境界の差はF31/F79/F84等で追跡します。 実行台帳のF31・F79・F84
 
@@ -489,7 +488,7 @@ collection/text growth、`mem` 効果、未知extern・indirect call、未知art
 
 推移的な要約とconsumerの検査は [`@no_alloc`](../compile-time/attributes.md#44-no_alloc)を参照してください。属性のExperimentalというstabilityと、APIのCapability Stageは別の軸です。
 
-`@inline` / `@inline("always")` / `@inline("never")` は、それぞれLLVMの `inlinehint` / `alwaysinline` / `noinline` への要求です。async関数・直接再帰への要求は `backend.inline.unsupported_async` / `backend.inline.unsupported_recursive` で拒否します。
+`@inline` / `@inline("always")` / `@inline("never")` は、それぞれLLVMの `inlinehint` / `alwaysinline` / `noinline` への要求です。直接再帰への要求は `backend.inline.unsupported_recursive` で拒否します。
 
 frontendが属性をTyped/MIRに保持することと、backendが要求を処理し、その結果を実行できることは別に確認します。
 

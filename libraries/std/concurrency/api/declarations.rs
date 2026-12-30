@@ -108,7 +108,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
                 ),
             ],
         ),
-        opaque("Future", &["T"], "task"),
         opaque("MemoryLimit", &[], "resource"),
         opaque("RestartStrategy", &[], "scope"),
         opaque("SchedulerHandle", &[], "scope"),
@@ -587,7 +586,7 @@ fn f(name: &str, ty: TypeExpr, layout_index: usize) -> RecordField {
 mod tests {
     use super::*;
     #[test]
-    fn concurrency_declarations_classify_48_types_and_71_canonical_constructors() {
+    fn concurrency_declarations_classify_47_types_and_71_canonical_constructors() {
         let c = catalog_contract();
         validate_contract_v3(&c).unwrap();
         assert_eq!(
@@ -595,7 +594,7 @@ mod tests {
                 .iter()
                 .filter(|s| s.category == StdlibCategory::Type)
                 .count(),
-            48
+            47
         );
         assert_eq!(
             c.surfaces

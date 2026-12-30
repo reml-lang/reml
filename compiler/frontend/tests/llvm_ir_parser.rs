@@ -21,7 +21,11 @@ fn any_expr(expr: &Expr, predicate: &mut impl FnMut(&Expr) -> bool) -> bool {
         | ExprKind::Unsafe { body }
         | ExprKind::Defer { body }
         | ExprKind::EffectBlock { body, .. }
-        | ExprKind::Async { body, .. } => any_expr(body, predicate),
+        | ExprKind::Scope { body, .. } => any_expr(body, predicate),
+        ExprKind::Race { arms } => arms.iter().any(|arm| {
+            any_expr(&arm.work, predicate)
+                || arm.body.as_ref().is_some_and(|body| any_expr(body, predicate))
+        }),
         ExprKind::Pipe { left, right, .. } | ExprKind::Binary { left, right, .. } => {
             any_expr(left, predicate) || any_expr(right, predicate)
         }
@@ -29,7 +33,6 @@ fn any_expr(expr: &Expr, predicate: &mut impl FnMut(&Expr) -> bool) -> bool {
         | ExprKind::AsCast { expr: inner, .. }
         | ExprKind::Rec { expr: inner }
         | ExprKind::Propagate { expr: inner, .. }
-        | ExprKind::Await { expr: inner }
         | ExprKind::Yield { expr: inner }
         | ExprKind::Spawn { expr: inner }
         | ExprKind::Join { expr: inner } => any_expr(inner, predicate),

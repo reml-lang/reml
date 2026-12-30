@@ -10,11 +10,14 @@ fn spin() -> i64 !{panic} {
 }
 
 fn main() -> () {
-  let job = spawn async { spin() }
-  println("spawned")
-  let _ = Task.cancel(job, None)
-  println("cancel-requested")
-  match join job with
+  let result = scope {
+    let job = spawn spin()
+    println("spawned")
+    let _ = Task.cancel(job, None)
+    println("cancel-requested")
+    Task.result(job)
+  }
+  match result with
   | Ok(_) -> println("joined=ok")
   | Err(_) -> println("joined=err")
 }

@@ -8,8 +8,7 @@ impl TypecheckViolation {
     pub(in crate::typeck::driver) fn is_warning(&self) -> bool {
         matches!(
             self.kind,
-            TypecheckViolationKind::MustAwaitUnused
-                | TypecheckViolationKind::MustUseUnused
+            TypecheckViolationKind::MustUseUnused
                 | TypecheckViolationKind::PropagationLint
                 | TypecheckViolationKind::PatternVariantBinding
                 | TypecheckViolationKind::ExpectInRelease
@@ -204,7 +203,6 @@ impl TypecheckViolation {
             | TypecheckViolationKind::CapabilityAttribute
             | TypecheckViolationKind::IteratorStageMismatch
             | TypecheckViolationKind::PurityViolation
-            | TypecheckViolationKind::MustAwaitUnused
             | TypecheckViolationKind::MustUseUnused
             | TypecheckViolationKind::PropagationLint
             | TypecheckViolationKind::SafetyContractViolation

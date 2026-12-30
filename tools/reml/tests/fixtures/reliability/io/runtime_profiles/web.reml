@@ -29,7 +29,5 @@ fn fetch(cancellation: Cancellation) -> int {
 }
 
 fn main() -> int {
-    match Task.with_task_scope(scope => Ok(fetch(Task.cancellation(scope)))) with
-    | Ok(status) -> status
-    | Err(_) -> 1
+    scope jobs { fetch(Task.cancellation(jobs)) }
 }

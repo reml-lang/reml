@@ -14,8 +14,8 @@ mod typeck_error;
 mod typeck_exhaustiveness;
 #[path = "../typeck_expression_fallback.rs"]
 mod typeck_expression_fallback;
-#[path = "../typeck_future_effects.rs"]
-mod typeck_future_effects;
+#[path = "../typeck_task_effects.rs"]
+mod typeck_task_effects;
 #[path = "../typeck_hindley_milner.rs"]
 mod typeck_hindley_milner;
 #[path = "../typeck_inference_report.rs"]

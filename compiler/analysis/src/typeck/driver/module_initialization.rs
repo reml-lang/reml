@@ -277,9 +277,7 @@ impl<'a> Body<'a> {
                 false
             }
             // Constructing the value and evaluating its body are independent.
-            MirExprKind::Literal(_) | MirExprKind::Lambda { .. } | MirExprKind::Async { .. } => {
-                true
-            }
+            MirExprKind::Literal(_) | MirExprKind::Lambda { .. } => true,
             _ => false,
         }
     }
@@ -299,7 +297,6 @@ pub(super) fn reject_cycles(report: &mut TypecheckReport, entry_owner: Option<&s
         .mir
         .functions
         .iter()
-        .filter(|function| !function.is_async)
         .map(|function| {
             let body = Body {
                 exprs: function.exprs.iter().map(|expr| (expr.id, expr)).collect(),

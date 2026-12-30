@@ -61,6 +61,27 @@ pub(in crate::typeck::driver) fn infer(
 struct LambdaCaptureReport {
     captures: Vec<(String, Span)>,
     mut_captures: Vec<(String, Span)>,
+    /// 一部へ代入した外側の変数。
+    place_captures: Vec<(String, Span)>,
+}
+
+/// `scope` の本体が使う外側の名前。
+pub(in crate::typeck::driver) struct OuterUses {
+    pub read: Vec<(String, Span)>,
+    pub written: Vec<(String, Span)>,
+}
+
+pub(in crate::typeck::driver) fn outer_uses(
+    body: &Expr,
+    bindings: &HashSet<String>,
+) -> OuterUses {
+    let report = detect_lambda_captures(body, &[], bindings);
+    let mut written = report.mut_captures;
+    written.extend(report.place_captures);
+    OuterUses {
+        read: report.captures,
+        written,
+    }
 }
 
 /// 既定式の中で参照する外側の仮引数を集める。
@@ -88,6 +109,7 @@ fn detect_lambda_captures(
         scopes: Vec<HashSet<String>>,
         captures: HashMap<String, Span>,
         mut_captures: HashMap<String, Span>,
+        place_captures: HashMap<String, Span>,
     }
 
     impl<'a> CaptureState<'a> {
@@ -104,6 +126,7 @@ fn detect_lambda_captures(
                 scopes,
                 captures: HashMap::new(),
                 mut_captures: HashMap::new(),
+                place_captures: HashMap::new(),
             }
         }
 
@@ -151,6 +174,29 @@ fn detect_lambda_captures(
                 .or_insert(ident.span);
         }
 
+        /// 一部への代入先の、根元の変数を記録する。
+        fn consider_place(&mut self, mut place: &Expr) {
+            loop {
+                match &place.kind {
+                    ExprKind::FieldAccess { target, .. }
+                    | ExprKind::TupleAccess { target, .. }
+                    | ExprKind::Index { target, .. }
+                    | ExprKind::Unary { expr: target, .. } => place = target,
+                    ExprKind::Identifier(ident) => {
+                        if !self.is_local(&ident.name)
+                            && self.function_bindings.contains(ident.name.as_str())
+                        {
+                            self.place_captures
+                                .entry(ident.name.clone())
+                                .or_insert(ident.span);
+                        }
+                        return;
+                    }
+                    _ => return,
+                }
+            }
+        }
+
         /// Records a mutable capture candidate.
         fn consider_mut_capture(&mut self, ident: &Ident) {
             if self.is_local(ident.name.as_str()) {
@@ -190,6 +236,7 @@ fn detect_lambda_captures(
                 if let ExprKind::Identifier(ident) = &target.kind {
                     state.consider_mut_capture(ident);
                 } else {
+                    state.consider_place(target);
                     walk_expr(target, state);
                 }
                 walk_expr(value, state);
@@ -256,8 +303,7 @@ fn detect_lambda_captures(
             | ExprKind::Rec { expr: inner }
             | ExprKind::Propagate { expr: inner, .. }
             | ExprKind::Return { value: Some(inner) } => walk_expr(inner, state),
-            ExprKind::Await { expr: inner }
-            | ExprKind::Yield { expr: inner }
+            ExprKind::Yield { expr: inner }
             | ExprKind::Spawn { expr: inner }
             | ExprKind::Join { expr: inner } => walk_expr(inner, state),
             ExprKind::Break { value: Some(inner) } => walk_expr(inner, state),
@@ -335,14 +381,38 @@ fn detect_lambda_captures(
                 start,
                 end,
             } => {
-                state.record_pattern(pattern);
                 walk_expr(start, state);
+                // `for` の変数は、ループの後には見えない。
+                state.push_scope();
+                state.record_pattern(pattern);
                 walk_expr(end, state);
+                state.pop_scope();
             }
             ExprKind::Loop { body } | ExprKind::Unsafe { body } | ExprKind::Defer { body } => {
                 walk_expr(body, state)
             }
-            ExprKind::EffectBlock { body, .. } | ExprKind::Async { body, .. } => walk_expr(body, state),
+            ExprKind::Scope { name, body } => {
+                state.push_scope();
+                if let Some(name) = name {
+                    state.insert_binding(name.name.clone());
+                }
+                walk_expr(body, state);
+                state.pop_scope();
+            }
+            ExprKind::Race { arms } => {
+                for arm in arms {
+                    walk_expr(&arm.work, state);
+                    state.push_scope();
+                    if let Some(pattern) = &arm.pattern {
+                        state.record_pattern(pattern);
+                    }
+                    if let Some(body) = &arm.body {
+                        walk_expr(body, state);
+                    }
+                    state.pop_scope();
+                }
+            }
+            ExprKind::EffectBlock { body, .. } => walk_expr(body, state),
             ExprKind::Break { value: None }
             | ExprKind::Return { value: None }
             | ExprKind::Continue
@@ -388,6 +458,7 @@ fn detect_lambda_captures(
                 if let ExprKind::Identifier(ident) = &target.kind {
                     state.consider_mut_capture(ident);
                 } else {
+                    state.consider_place(target);
                     walk_expr(target, state);
                 }
                 walk_expr(value, state);
@@ -400,6 +471,7 @@ fn detect_lambda_captures(
     LambdaCaptureReport {
         captures: in_source_order(state.captures),
         mut_captures: in_source_order(state.mut_captures),
+        place_captures: in_source_order(state.place_captures),
     }
 }
 

@@ -994,7 +994,6 @@ fn package_value_type_annotation_in(
             annotate(&graph.input),
             annotate(&graph.output)
         ),
-        Type::Future { output, .. } => format!("Future<{}>", annotate(output)),
         Type::PlanBuilder(builder) => format!("PlanBuilder<{}>", annotate(&builder.input)),
         Type::Record { fields } => format!(
             "{{{}}}",
@@ -1790,13 +1789,6 @@ fn collect_public_imports(
                     effects_changed |= settled
                         && signature
                             .merge_effect_summary(&function.effects, function.unresolved_effects);
-                    if let Some(scheme) = function
-                        .scheme_id
-                        .and_then(|id| report.typed_module.schemes.get(id))
-                    {
-                        effects_changed |=
-                            signature.update_future_contract(&scheme.future_contract);
-                    }
                 }
                 let id = &function.definition.def_id;
                 if let Some((_, summary)) = callables.returned.get_mut(id) {
@@ -1828,13 +1820,6 @@ fn collect_public_imports(
                     effects_changed |= settled
                         && signature
                             .merge_effect_summary(&function.effects, function.unresolved_effects);
-                    if let Some(scheme) = function
-                        .scheme_id
-                        .and_then(|id| report.typed_module.schemes.get(id))
-                    {
-                        effects_changed |=
-                            signature.update_future_contract(&scheme.future_contract);
-                    }
                 }
             }
             for (name, _) in public_value_declarations(source) {
@@ -2997,7 +2982,6 @@ fn qualify_source_type(ty: &mut Type, module_path: &str, public_types: &HashSet<
         Type::PlanBuilder(builder) => {
             qualify_source_type(&mut builder.input, module_path, public_types);
         }
-        Type::Future { output, .. } => qualify_source_type(output, module_path, public_types),
         Type::Record { fields } => {
             for field in fields.values_mut() {
                 qualify_source_type(field, module_path, public_types);

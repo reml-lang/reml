@@ -1,12 +1,12 @@
 use super::*;
-use reml_api_ids::{EffectOpId, ASSERTION_MISMATCH};
+use crate::eval::structured::{JOIN, RACE_ARM, SPAWN_TRY};
+use reml_api_ids::ASSERTION_MISMATCH;
 use reml_mir::{
     is_canonical_capability_id, CapabilityStage, MIR_CAPABILITY_ATTRIBUTE_PREFIX,
     MIR_CAPABILITY_REQUIREMENT_SCHEMA,
 };
 use reml_contracts::target_layout::MemoryLayoutQuery;
 
-const LEGACY_ASYNC_JOIN: EffectOpId = EffectOpId::from_manifest_key("effect.async.join.v1");
 
 impl ExecutableMirProgram {
     pub(super) fn constructor_identity(&self, ty: &str, name: &str) -> Option<String> {
@@ -192,7 +192,6 @@ impl ExecutableMirProgram {
                 generic_layout_params: Vec::new(),
                 varargs: false,
                 return_type: "active_pattern_result".into(),
-                is_async: false,
                 is_unsafe: false,
                 body: item.executable.body,
                 exprs: item.executable.exprs.clone(),
@@ -441,12 +440,13 @@ impl ExecutableMirProgram {
         for function in &self.functions {
             for expr in &function.wire.exprs {
                 let invalid_async = match &expr.kind {
-                    MirWireExprKind::Lambda { params, .. } =>
-                        expr.ty.starts_with("Future<") && !params.is_empty(),
-                    MirWireExprKind::PerformCall { call } if call.effect_op_id == LEGACY_ASYNC_JOIN => true,
-                    MirWireExprKind::PerformCall { call } if matches!(call.effect_op_id, ASYNC_AWAIT | ASYNC_SPAWN) => {
+                    MirWireExprKind::PerformCall { call } if call.effect_op_id == JOIN => {
                         !function.expr_indices.get(&call.argument)
-                            .is_some_and(|index| function.wire.exprs[*index].ty.starts_with("Future<"))
+                            .is_some_and(|index| function.wire.exprs[*index].ty.starts_with("Task<"))
+                    }
+                    MirWireExprKind::PerformCall { call } if matches!(call.effect_op_id, ASYNC_SPAWN | SPAWN_TRY | RACE_ARM) => {
+                        !function.expr_indices.get(&call.argument)
+                            .is_some_and(|index| function.wire.exprs[*index].ty.starts_with("()"))
                     }
                     _ => false,
                 };
@@ -455,7 +455,7 @@ impl ExecutableMirProgram {
                         &function.wire.name,
                         expr,
                         "execution.mir.variant_unsupported",
-                        "async 操作には引数なしの Future と正準の呼び出し形式が必要です",
+                        "タスクの操作には引数なしの関数と正準の呼び出し形式が必要です",
                     )
                     .with_detail("stage", "prelink"));
                 }
@@ -544,10 +544,6 @@ impl ExecutableMirProgram {
                     | MirWireExprKind::FunctionAddress { .. } => Some((
                         "execution.mir.ffi_unsupported",
                         "C 関数ポインタは MIR インタプリタで扱えません",
-                    )),
-                    MirWireExprKind::Async { .. } | MirWireExprKind::Await { .. } => Some((
-                        "execution.mir.variant_unsupported",
-                        "async execution is Experimental and unsupported",
                     )),
                     MirWireExprKind::Asm { .. } | MirWireExprKind::LlvmIr { .. } => Some((
                         "execution.mir.native_unsupported",
@@ -937,9 +933,7 @@ fn expr_references(expr: &MirWireExpr) -> Vec<usize> {
         }
         MirWireExprKind::Resume { value } => vec![*value],
         MirWireExprKind::EffectBlock { body }
-        | MirWireExprKind::Async { body, .. }
         | MirWireExprKind::Unsafe { body } => vec![*body],
-        MirWireExprKind::Await { expr } => vec![*expr],
         MirWireExprKind::Asm {
             outputs, inputs, ..
         } => outputs

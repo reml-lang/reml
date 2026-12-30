@@ -43002,7 +43002,7 @@
     "reference_status": "input-ready",
     "availability_by_target": {
       "frontend": "supported",
-      "mir": "not-audited",
+      "mir": "supported",
       "llvm_aot": "supported",
       "jit": "not-audited",
       "wasm_wasi": "not-audited",
@@ -43010,9 +43010,9 @@
       "linux": "not-audited",
       "windows": "not-audited"
     },
-    "semantic_fingerprint": "d9e54aed3c53cb045a603fe2c9a73d784c81f1e24ae4626c94465dc332614701",
+    "semantic_fingerprint": "c929502cd033b23ac89123635a2521e16884919221a609104dee612f8f45209b",
     "source_snapshot": "886d7230b19701ab8b4275b917418bc8e36f55b2eb213aba91171f1a11541075",
-    "last_verified": "2026-09-10",
+    "last_verified": "2026-12-30",
     "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-003-first-judgment.md",
     "evidence_refs": [
       "docs/spec/2-11-std-concurrency.md",
@@ -43052,7 +43052,7 @@
     "reference_status": "input-ready",
     "availability_by_target": {
       "frontend": "supported",
-      "mir": "not-audited",
+      "mir": "supported",
       "llvm_aot": "supported",
       "jit": "not-audited",
       "wasm_wasi": "not-audited",
@@ -43060,9 +43060,9 @@
       "linux": "not-audited",
       "windows": "not-audited"
     },
-    "semantic_fingerprint": "a3d0016008ee8b64011ab322de5103cbd9bab55a67b460c7facc29c93ccd025a",
+    "semantic_fingerprint": "c6ff96bc2164386b278fb7c2e31cfc6edd0a3e9833854384861ed71d880079df",
     "source_snapshot": "886d7230b19701ab8b4275b917418bc8e36f55b2eb213aba91171f1a11541075",
-    "last_verified": "2026-09-10",
+    "last_verified": "2026-12-30",
     "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-003-first-judgment.md",
     "evidence_refs": [
       "docs/spec/2-11-std-concurrency.md",
@@ -43302,7 +43302,7 @@
     "reference_status": "input-ready",
     "availability_by_target": {
       "frontend": "supported",
-      "mir": "not-audited",
+      "mir": "supported",
       "llvm_aot": "supported",
       "jit": "not-audited",
       "wasm_wasi": "not-audited",
@@ -43310,9 +43310,9 @@
       "linux": "not-audited",
       "windows": "not-audited"
     },
-    "semantic_fingerprint": "fa95932d906c51694ab6c0f4b6bbc5a097260ba65a6fd190c4344b46d09cc7d2",
+    "semantic_fingerprint": "1a4c469abd0eaa6355685efadf39bde370922b9b0323fc050b39350161f7021a",
     "source_snapshot": "886d7230b19701ab8b4275b917418bc8e36f55b2eb213aba91171f1a11541075",
-    "last_verified": "2026-09-10",
+    "last_verified": "2026-12-30",
     "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-003-first-judgment.md",
     "evidence_refs": [
       "docs/spec/2-11-std-concurrency.md",
@@ -43352,7 +43352,7 @@
     "reference_status": "input-ready",
     "availability_by_target": {
       "frontend": "supported",
-      "mir": "not-audited",
+      "mir": "supported",
       "llvm_aot": "supported",
       "jit": "not-audited",
       "wasm_wasi": "not-audited",
@@ -43360,9 +43360,9 @@
       "linux": "not-audited",
       "windows": "not-audited"
     },
-    "semantic_fingerprint": "c8d5f9f163be42a4d2f8314d85446d2fda9824330304768da4148e70667201ab",
+    "semantic_fingerprint": "50d28f13b9ab739cb9665566eeda560c3c6d5b6903fdc7fda534ebea757ca206",
     "source_snapshot": "886d7230b19701ab8b4275b917418bc8e36f55b2eb213aba91171f1a11541075",
-    "last_verified": "2026-09-10",
+    "last_verified": "2026-12-30",
     "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-003-first-judgment.md",
     "evidence_refs": [
       "docs/spec/2-11-std-concurrency.md",
@@ -43452,7 +43452,7 @@
     "reference_status": "input-ready",
     "availability_by_target": {
       "frontend": "supported",
-      "mir": "not-audited",
+      "mir": "supported",
       "llvm_aot": "supported",
       "jit": "not-audited",
       "wasm_wasi": "not-audited",
@@ -43460,9 +43460,9 @@
       "linux": "not-audited",
       "windows": "not-audited"
     },
-    "semantic_fingerprint": "f375fc80f709225f675a3d736ebca7b453d804999db04bf03765b47937960d76",
+    "semantic_fingerprint": "03d3659c3b7fbff562312c54ee34efd21333dd92e4928a65b7d6e543bde9f834",
     "source_snapshot": "886d7230b19701ab8b4275b917418bc8e36f55b2eb213aba91171f1a11541075",
-    "last_verified": "2026-09-10",
+    "last_verified": "2026-12-30",
     "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-001-first-judgment.md",
     "evidence_refs": [
       "docs/spec/2-11-std-concurrency.md",
@@ -46126,59 +46126,6 @@
     "legacy_names": []
   },
   {
-    "api_id": "IAPI-FD4A86C85C89",
-    "canonical_name": "std.concurrency.task.future.map",
-    "api_kind": "function",
-    "family": "concurrency",
-    "product": "portable-std",
-    "surface_status": "physical-canonical",
-    "work_package": "P20a-callable-constant-names",
-    "related_work_packages": [
-      "P50-function-drift",
-      "P20a-callable-constant-names"
-    ],
-    "spec_owner": "docs/spec/2-11-std-concurrency.md",
-    "contract_owner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.future.map",
-    "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
-    "backend_owner": "compiler/backend/llvm",
-    "runtime_owner": "runtime/src/lib.rs",
-    "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_ninth_contract.c",
-    "implementation_status": "complete",
-    "test_status": "complete",
-    "reference_status": "input-ready",
-    "availability_by_target": {
-      "frontend": "supported",
-      "mir": "not-audited",
-      "llvm_aot": "supported",
-      "jit": "not-audited",
-      "wasm_wasi": "not-audited",
-      "macos": "supported",
-      "linux": "not-audited",
-      "windows": "not-audited"
-    },
-    "semantic_fingerprint": "7985461f4fae0bcc56360273b5304d250945584422546bf49a436d989a6a46ff",
-    "source_snapshot": "886d7230b19701ab8b4275b917418bc8e36f55b2eb213aba91171f1a11541075",
-    "last_verified": "2026-09-10",
-    "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-006-first-judgment.md",
-    "evidence_refs": [
-      "docs/spec/2-11-std-concurrency.md",
-      "docs/plans/reml-stdlib-canonical-manifest-20260903/data/canonical-api-manifest.json",
-      "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.future.map",
-      "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
-      "compiler/backend/llvm",
-      "runtime/src/lib.rs",
-      "runtime/native/tests/test_std_concurrency_p50_ninth_contract.c",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-006-closure-evidence.json",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-006-entry-audit.json",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-006-execution-evidence.json",
-      "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-10T08-58-19-267Z-slice-P50-concurrency-portable-std-test-only-006.json"
-    ],
-    "physical_surface_count": 1,
-    "legacy_names": [
-      "std.concurrency.task.Future.map"
-    ]
-  },
-  {
     "api_id": "IAPI-4D2A73DFB154",
     "canonical_name": "std.concurrency.task.join",
     "api_kind": "function",
@@ -46224,57 +46171,6 @@
     "legacy_names": []
   },
   {
-    "api_id": "IAPI-E0A2C1CC1879",
-    "canonical_name": "std.concurrency.task.join_task",
-    "api_kind": "function",
-    "family": "concurrency",
-    "product": "portable-std",
-    "surface_status": "physical-canonical",
-    "work_package": "P30-public-boundaries",
-    "related_work_packages": [
-      "P50-function-drift",
-      "P30-public-boundaries"
-    ],
-    "spec_owner": "docs/spec/2-11-std-concurrency.md",
-    "contract_owner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.join_task",
-    "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
-    "backend_owner": "compiler/backend/llvm",
-    "runtime_owner": "runtime/src/lib.rs",
-    "test_owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_ninth_contract.c",
-    "implementation_status": "complete",
-    "test_status": "complete",
-    "reference_status": "input-ready",
-    "availability_by_target": {
-      "frontend": "supported",
-      "mir": "not-audited",
-      "llvm_aot": "supported",
-      "jit": "not-audited",
-      "wasm_wasi": "not-audited",
-      "macos": "supported",
-      "linux": "not-audited",
-      "windows": "not-audited"
-    },
-    "semantic_fingerprint": "f4f5abd380959a76ad4757df41bb9cd3711364df9a9a2101978168cc5cb477ac",
-    "source_snapshot": "886d7230b19701ab8b4275b917418bc8e36f55b2eb213aba91171f1a11541075",
-    "last_verified": "2026-09-10",
-    "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-006-first-judgment.md",
-    "evidence_refs": [
-      "docs/spec/2-11-std-concurrency.md",
-      "docs/plans/reml-stdlib-canonical-manifest-20260903/data/canonical-api-manifest.json",
-      "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.join_task",
-      "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
-      "compiler/backend/llvm",
-      "runtime/src/lib.rs",
-      "runtime/native/tests/test_std_concurrency_p50_ninth_contract.c",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-006-closure-evidence.json",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-006-entry-audit.json",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-006-execution-evidence.json",
-      "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-10T08-58-19-267Z-slice-P50-concurrency-portable-std-test-only-006.json"
-    ],
-    "physical_surface_count": 1,
-    "legacy_names": []
-  },
-  {
     "api_id": "IAPI-BCB03A6C731F",
     "canonical_name": "std.concurrency.task.race",
     "api_kind": "function",
@@ -46290,13 +46186,13 @@
     "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs",
     "backend_owner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol",
     "runtime_owner": "runtime/src/lib.rs",
-    "test_owner": "compiler/frontend/tests/typeck_std_concurrency_p50_sync_task.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_fourth_contract.c",
+    "test_owner": "tools/reml/tests/structured_concurrency.rs",
     "implementation_status": "complete",
     "test_status": "complete",
     "reference_status": "input-ready",
     "availability_by_target": {
       "frontend": "supported",
-      "mir": "not-audited",
+      "mir": "supported",
       "llvm_aot": "supported",
       "jit": "not-audited",
       "wasm_wasi": "not-audited",
@@ -46304,9 +46200,9 @@
       "linux": "not-audited",
       "windows": "not-audited"
     },
-    "semantic_fingerprint": "cb1b9aed3b90660daf897169043b117cae5ffe5d6af72910f8e1e38a355f2609",
+    "semantic_fingerprint": "b95bf2f7ed6cf687fcff58b5c27e0c53cbf50387d6695a41922ca2e57b02d543",
     "source_snapshot": "886d7230b19701ab8b4275b917418bc8e36f55b2eb213aba91171f1a11541075",
-    "last_verified": "2026-09-10",
+    "last_verified": "2026-12-30",
     "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-multi-layer-gap-003-first-judgment.md",
     "evidence_refs": [
       "docs/spec/2-11-std-concurrency.md",
@@ -46427,110 +46323,6 @@
     "legacy_names": []
   },
   {
-    "api_id": "IAPI-1BFEA5B9B198",
-    "canonical_name": "std.concurrency.task.sleep_async",
-    "api_kind": "function",
-    "family": "concurrency",
-    "product": "portable-std",
-    "surface_status": "physical-canonical",
-    "work_package": "P50-function-drift",
-    "related_work_packages": [
-      "P50-function-drift"
-    ],
-    "spec_owner": "docs/spec/2-11-std-concurrency.md",
-    "contract_owner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.sleep_async",
-    "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
-    "backend_owner": "compiler/backend/llvm",
-    "runtime_owner": "runtime/src/lib.rs",
-    "test_owner": "compiler/frontend/tests/typeck_std_concurrency_p50_task_lifecycle.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_tenth_contract.c",
-    "implementation_status": "complete",
-    "test_status": "complete",
-    "reference_status": "input-ready",
-    "availability_by_target": {
-      "frontend": "supported",
-      "mir": "not-audited",
-      "llvm_aot": "supported",
-      "jit": "not-audited",
-      "wasm_wasi": "not-audited",
-      "macos": "supported",
-      "linux": "not-audited",
-      "windows": "not-audited"
-    },
-    "semantic_fingerprint": "a292c017b0632fd5e07aff6d6ed77f5917f3ac205b083e1382f3a638548a97af",
-    "source_snapshot": "886d7230b19701ab8b4275b917418bc8e36f55b2eb213aba91171f1a11541075",
-    "last_verified": "2026-09-10",
-    "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-004-first-judgment.md",
-    "evidence_refs": [
-      "docs/spec/2-11-std-concurrency.md",
-      "docs/plans/reml-stdlib-canonical-manifest-20260903/data/canonical-api-manifest.json",
-      "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.sleep_async",
-      "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
-      "compiler/backend/llvm",
-      "runtime/src/lib.rs",
-      "runtime/native/tests/test_std_concurrency_p50_tenth_contract.c",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-004-closure-evidence.json",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-004-entry-audit.json",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-004-execution-evidence.json",
-      "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-10T10-01-53-768Z-slice-P50-concurrency-portable-std-test-only-004.json"
-    ],
-    "physical_surface_count": 1,
-    "legacy_names": []
-  },
-  {
-    "api_id": "IAPI-FDDD60B2CA2A",
-    "canonical_name": "std.concurrency.task.spawn",
-    "api_kind": "function",
-    "family": "concurrency",
-    "product": "portable-std",
-    "surface_status": "physical-canonical",
-    "work_package": "P50-function-drift",
-    "related_work_packages": [
-      "P50-function-drift"
-    ],
-    "spec_owner": "docs/spec/2-11-std-concurrency.md",
-    "contract_owner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.spawn",
-    "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
-    "backend_owner": "compiler/backend/llvm",
-    "runtime_owner": "runtime/src/lib.rs",
-    "test_owner": "compiler/frontend/tests/typeck_std_concurrency_p50_task_lifecycle.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_tenth_contract.c",
-    "implementation_status": "complete",
-    "test_status": "complete",
-    "reference_status": "input-ready",
-    "availability_by_target": {
-      "frontend": "supported",
-      "mir": "not-audited",
-      "llvm_aot": "supported",
-      "jit": "not-audited",
-      "wasm_wasi": "not-audited",
-      "macos": "supported",
-      "linux": "not-audited",
-      "windows": "not-audited"
-    },
-    "semantic_fingerprint": "1e782498fbde5a05ca7d7ca500988d8e3ee766992ee7823bc9e06d0fd7370867",
-    "source_snapshot": "886d7230b19701ab8b4275b917418bc8e36f55b2eb213aba91171f1a11541075",
-    "last_verified": "2026-09-10",
-    "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-004-first-judgment.md",
-    "evidence_refs": [
-      "docs/spec/2-11-std-concurrency.md",
-      "docs/plans/reml-stdlib-canonical-manifest-20260903/data/canonical-api-manifest.json",
-      "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.spawn",
-      "XCT-CANCELLATION",
-      "XCT-RESOURCE",
-      "XCT-RESULT-DIAGNOSTIC",
-      "XCT-TIME-CANCEL",
-      "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
-      "compiler/backend/llvm",
-      "runtime/src/lib.rs",
-      "runtime/native/tests/test_std_concurrency_p50_tenth_contract.c",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-004-closure-evidence.json",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-004-entry-audit.json",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-004-execution-evidence.json",
-      "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-10T10-01-53-768Z-slice-P50-concurrency-portable-std-test-only-004.json"
-    ],
-    "physical_surface_count": 1,
-    "legacy_names": []
-  },
-  {
     "api_id": "IAPI-887425A9FE74",
     "canonical_name": "std.concurrency.task.spawn_supervised",
     "api_kind": "function",
@@ -46561,9 +46353,9 @@
       "linux": "not-audited",
       "windows": "not-audited"
     },
-    "semantic_fingerprint": "3d8708fb24c95e89ce934fa78ac082396c012a5f38c3bfeb57a8eaecfe1a295b",
+    "semantic_fingerprint": "f35f1021482291fcf7fc2b4eefff76548351af1f58d5bdca596249aaf1cf9579",
     "source_snapshot": "886d7230b19701ab8b4275b917418bc8e36f55b2eb213aba91171f1a11541075",
-    "last_verified": "2026-09-10",
+    "last_verified": "2026-12-30",
     "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-004-first-judgment.md",
     "evidence_refs": [
       "docs/spec/2-11-std-concurrency.md",
@@ -46584,59 +46376,6 @@
     ],
     "physical_surface_count": 1,
     "legacy_names": []
-  },
-  {
-    "api_id": "IAPI-056934529B26",
-    "canonical_name": "std.concurrency.task.task_scope.cancel_all",
-    "api_kind": "function",
-    "family": "concurrency",
-    "product": "portable-std",
-    "surface_status": "physical-canonical",
-    "work_package": "P20a-callable-constant-names",
-    "related_work_packages": [
-      "P50-function-drift",
-      "P20a-callable-constant-names"
-    ],
-    "spec_owner": "docs/spec/2-11-std-concurrency.md",
-    "contract_owner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.task_scope.cancel_all",
-    "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
-    "backend_owner": "compiler/backend/llvm",
-    "runtime_owner": "runtime/src/lib.rs",
-    "test_owner": "compiler/frontend/tests/typeck_std_concurrency_p50_task_lifecycle.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_tenth_contract.c",
-    "implementation_status": "complete",
-    "test_status": "complete",
-    "reference_status": "input-ready",
-    "availability_by_target": {
-      "frontend": "supported",
-      "mir": "not-audited",
-      "llvm_aot": "supported",
-      "jit": "not-audited",
-      "wasm_wasi": "not-audited",
-      "macos": "supported",
-      "linux": "not-audited",
-      "windows": "not-audited"
-    },
-    "semantic_fingerprint": "e9223653e8aab530cf79991963753f9f91eca8f434049ae8e945eb388cd6b545",
-    "source_snapshot": "886d7230b19701ab8b4275b917418bc8e36f55b2eb213aba91171f1a11541075",
-    "last_verified": "2026-09-10",
-    "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-004-first-judgment.md",
-    "evidence_refs": [
-      "docs/spec/2-11-std-concurrency.md",
-      "docs/plans/reml-stdlib-canonical-manifest-20260903/data/canonical-api-manifest.json",
-      "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.task_scope.cancel_all",
-      "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
-      "compiler/backend/llvm",
-      "runtime/src/lib.rs",
-      "runtime/native/tests/test_std_concurrency_p50_tenth_contract.c",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-004-closure-evidence.json",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-004-entry-audit.json",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-004-execution-evidence.json",
-      "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-10T10-01-53-768Z-slice-P50-concurrency-portable-std-test-only-004.json"
-    ],
-    "physical_surface_count": 1,
-    "legacy_names": [
-      "std.concurrency.task.TaskScope.cancel_all"
-    ]
   },
   {
     "api_id": "IAPI-2DA0EC5710A2",
@@ -46715,7 +46454,7 @@
     "reference_status": "input-ready",
     "availability_by_target": {
       "frontend": "supported",
-      "mir": "not-audited",
+      "mir": "supported",
       "llvm_aot": "supported",
       "jit": "not-audited",
       "wasm_wasi": "not-audited",
@@ -46723,9 +46462,9 @@
       "linux": "not-audited",
       "windows": "not-audited"
     },
-    "semantic_fingerprint": "6f6bf9cdd8770e46ead0e411784d0311bb1532a51c3a23a483e59593b0141f97",
+    "semantic_fingerprint": "19869d2fe48d28e651c25b0c4ba4658c7f54e4ebb3f10a65a25081b7bc965db7",
     "source_snapshot": "886d7230b19701ab8b4275b917418bc8e36f55b2eb213aba91171f1a11541075",
-    "last_verified": "2026-09-10",
+    "last_verified": "2026-12-30",
     "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-004-first-judgment.md",
     "evidence_refs": [
       "docs/spec/2-11-std-concurrency.md",
@@ -46765,13 +46504,13 @@
     "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
     "backend_owner": "compiler/backend/llvm",
     "runtime_owner": "runtime/src/lib.rs",
-    "test_owner": "compiler/frontend/tests/typeck_std_concurrency_p50_task_lifecycle.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_tenth_contract.c",
+    "test_owner": "tools/reml/tests/structured_concurrency.rs",
     "implementation_status": "complete",
     "test_status": "complete",
     "reference_status": "input-ready",
     "availability_by_target": {
       "frontend": "supported",
-      "mir": "not-audited",
+      "mir": "supported",
       "llvm_aot": "supported",
       "jit": "not-audited",
       "wasm_wasi": "not-audited",
@@ -46779,9 +46518,9 @@
       "linux": "not-audited",
       "windows": "not-audited"
     },
-    "semantic_fingerprint": "c76bbe8fca26fa2a60e90ac90e93fa1b42af442ae91ac639239862faa15e795a",
+    "semantic_fingerprint": "1ef2e673304602791d1d047e00a87604c3352d8222bd14a300f3a2df266d92a9",
     "source_snapshot": "886d7230b19701ab8b4275b917418bc8e36f55b2eb213aba91171f1a11541075",
-    "last_verified": "2026-09-10",
+    "last_verified": "2026-12-30",
     "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-004-first-judgment.md",
     "evidence_refs": [
       "docs/spec/2-11-std-concurrency.md",
@@ -46849,60 +46588,6 @@
       "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-multi-layer-gap-003-entry-audit.json",
       "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-multi-layer-gap-003-execution-evidence.json",
       "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-10T04-59-29-326Z-slice-P50-concurrency-portable-std-multi-layer-gap-003.json"
-    ],
-    "physical_surface_count": 1,
-    "legacy_names": []
-  },
-  {
-    "api_id": "IAPI-D45366C5C077",
-    "canonical_name": "std.concurrency.task.with_task_scope",
-    "api_kind": "function",
-    "family": "concurrency",
-    "product": "portable-std",
-    "surface_status": "physical-canonical",
-    "work_package": "P30-public-boundaries",
-    "related_work_packages": [
-      "P50-function-drift",
-      "P30-public-boundaries"
-    ],
-    "spec_owner": "docs/spec/2-11-std-concurrency.md",
-    "contract_owner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.with_task_scope",
-    "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
-    "backend_owner": "compiler/backend/llvm",
-    "runtime_owner": "runtime/src/lib.rs;runtime/native/src/intrinsics.c",
-    "test_owner": "compiler/frontend/tests/typeck_std_concurrency_task_bindings.rs;compiler/backend/llvm/src/codegen.rs;runtime/src/lib.rs;runtime/native/tests/test_std_concurrency_p50_eleventh_contract.c",
-    "implementation_status": "complete",
-    "test_status": "complete",
-    "reference_status": "input-ready",
-    "availability_by_target": {
-      "frontend": "supported",
-      "mir": "not-audited",
-      "llvm_aot": "supported",
-      "jit": "not-audited",
-      "wasm_wasi": "not-audited",
-      "macos": "supported",
-      "linux": "not-audited",
-      "windows": "not-audited"
-    },
-    "semantic_fingerprint": "9516c6e73c722861dfabde08128b2e8aa5839d5b1fd9ed285f1a3b452e12bd18",
-    "source_snapshot": "886d7230b19701ab8b4275b917418bc8e36f55b2eb213aba91171f1a11541075",
-    "last_verified": "2026-09-10",
-    "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-concurrency-portable-std-test-only-002-first-judgment.md",
-    "evidence_refs": [
-      "docs/spec/2-11-std-concurrency.md",
-      "docs/plans/reml-stdlib-canonical-manifest-20260903/data/canonical-api-manifest.json",
-      "compiler/contracts/data/stdlib/v3/families/concurrency.json#value:std.concurrency.task.with_task_scope",
-      "compiler/frontend/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency",
-      "compiler/backend/llvm",
-      "compiler/backend/llvm/src/codegen.rs::concurrency_internal_runtime_idsとpublic_api_idsを解決する",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-002-closure-evidence.json",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-019-ordinary-public-concurrency-entry-audit.json",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-019-ordinary-public-concurrency-projection-evidence.json",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-019-ordinary-public-concurrency-availability-evidence.json",
-      "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-09T04-14-48-477Z-slice-P30-019-ordinary-public-concurrency.json",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-002-entry-audit.json",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-concurrency-portable-std-test-only-002-execution-evidence.json",
-      "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-10T11-13-41-839Z-slice-P50-concurrency-portable-std-test-only-002.json"
     ],
     "physical_surface_count": 1,
     "legacy_names": []
@@ -99427,54 +99112,6 @@
       "docs/plans/reml-stdlib-canonical-manifest-20260903/data/canonical-api-manifest.json",
       "compiler/contracts/data/stdlib/v3/families/concurrency.json#type:ExecutionStrategy",
       "compiler/frontend/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-015-concurrency-closure-evidence.json",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-015-concurrency-evidence.json",
-      "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-015-concurrency-aot-target.json",
-      "reports/build-artifacts/stdlib-rebuild-pipeline/stdlib-api-gates/2026-09-05T23-34-44-143Z-slice-P13-015-concurrency.json"
-    ],
-    "physical_surface_count": 1,
-    "legacy_names": []
-  },
-  {
-    "api_id": "CURRENT-concurrency-type:Future",
-    "canonical_name": "std.concurrency.Future",
-    "api_kind": "type",
-    "family": "concurrency",
-    "product": "portable-std",
-    "surface_status": "physical-canonical",
-    "work_package": "P13-existing-types",
-    "related_work_packages": [
-      "P13-existing-types"
-    ],
-    "spec_owner": "docs/spec/2-11-std-concurrency.md",
-    "contract_owner": "compiler/contracts/data/stdlib/v3/families/concurrency.json#type:Future",
-    "frontend_owner": "compiler/frontend/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types",
-    "backend_owner": "N/A: type/constructor identity is frontend-owned",
-    "runtime_owner": "runtime/src/runtime/std_concurrency_runtime.rs;runtime/src/lib.rs;runtime/native/src/refcount.c",
-    "test_owner": "compiler/contracts/src/stdlib/v3/concurrency_declarations_catalog.rs;compiler/contracts/src/stdlib/v3/type_semantics.rs;compiler/analysis/src/typeck/driver/stdlib_surface/types.rs;compiler/backend/llvm/src/codegen.rs;compiler/backend/llvm/src/builtin_api_routes.rs;runtime/tests/async_runtime.rs;tests/examples/runtime_smoke/authoring-concurrency-plan-resource-owner-smoke.reml;docs/plans/reml-stdlib-api-implementation-master-20260903/scripts/verify_p13_concurrency_plan_resource_aot.py",
-    "implementation_status": "complete",
-    "test_status": "complete",
-    "reference_status": "input-ready",
-    "availability_by_target": {
-      "frontend": "supported",
-      "mir": "supported",
-      "llvm_aot": "plan/resource closed sum・record layout・owner収支をmacOS aarch64で検証。未接続resource/Future value routeはunsupported",
-      "jit": "not-audited",
-      "wasm_wasi": "target.wasm.native_ffi_unsupportedでunsupported、成果物なし",
-      "macos": "aarch64 LLVM AOT、native DEBUG、Rust async runtimeを検証済み",
-      "linux": "not-audited",
-      "windows": "not-audited"
-    },
-    "semantic_fingerprint": "27f32590aacb131a7b24ce021da4c00c063be1a06ab14d3214e6ad8409539b54",
-    "source_snapshot": "886d7230b19701ab8b4275b917418bc8e36f55b2eb213aba91171f1a11541075",
-    "last_verified": "2026-09-06",
-    "reopen_judgment": "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-015-concurrency-reopen-judgment.md",
-    "evidence_refs": [
-      "docs/spec/2-11-std-concurrency.md",
-      "docs/plans/reml-stdlib-canonical-manifest-20260903/data/canonical-api-manifest.json",
-      "compiler/contracts/data/stdlib/v3/families/concurrency.json#type:Future",
-      "compiler/frontend/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types",
-      "runtime/src/runtime/std_concurrency_runtime.rs",
       "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-015-concurrency-closure-evidence.json",
       "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-015-concurrency-evidence.json",
       "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p13-015-concurrency-aot-target.json",

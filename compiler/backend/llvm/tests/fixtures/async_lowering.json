@@ -98,17 +98,6 @@
     "type": "ptr"
   },
   {
-    "counter": 3,
-    "declarations": [
-      "declare ptr @reml_box_i64_shared(i64)",
-      "declare ptr @reml_std_concurrency_task_scope_run_structural(ptr, ptr, ptr)"
-    ],
-    "instructions": "[Comment(\"call arg boxing -> @reml_box_i64_shared\"), Call { result: Some(\"%box1\"), ret_ty: \"ptr\", callee: \"@reml_box_i64_shared\", args: [(\"i64\", \"1\")] }, Raw(\"%str_ptr2 = getelementptr inbounds [16 x i8], ptr @.reml.str.0, i64 0, i64 0\"), Call { result: Some(\"%task_scope_result3\"), ret_ty: \"ptr\", callee: \"@reml_std_concurrency_task_scope_run_structural\", args: [(\"ptr\", \"null\"), (\"ptr\", \"%box1\"), (\"ptr\", \"%str_ptr2\")] }]",
-    "kind": "AsyncWithTaskScope",
-    "operand": "%task_scope_result3",
-    "type": "ptr"
-  },
-  {
     "counter": 4,
     "declarations": [
       "declare ptr @reml_box_i64_shared(i64)",

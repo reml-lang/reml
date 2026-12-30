@@ -1,7 +1,7 @@
 //! ループ制御の対象とオペランドを検査する。
 use super::super::{
     coerce_expected_literal, expand_type_aliases, expr_exits_control_flow, infer_expr_with_state,
-    make_typed, unify_with_span, BuiltinType, Expr, ExprKind, InferState, LoopContext, Type,
+    make_typed, task_escape, unify_with_span, BuiltinType, Expr, ExprKind, InferState, LoopContext, Type,
     TypecheckViolation, TypedExprDraft, TypedExprKindDraft,
 };
 use reml_mir::MirLoopAction;
@@ -86,6 +86,15 @@ fn infer_break_value(
         if let Some(LoopContext::Value { has_exit, .. }) = state.loop_context.targets.last_mut() {
             *has_exit = true;
         }
+    }
+    // 内側のループを抜けるだけの `break` は、`scope` の外へ出ない。
+    let leaves = state
+        .loop_context
+        .scopes
+        .last()
+        .is_some_and(|depth| state.loop_context.targets.len() <= *depth);
+    if let Some(value) = value.as_ref().filter(|_| leaves) {
+        task_escape::record(value.ty.clone(), value.span, task_escape::Route::Break, state);
     }
     value.map(Box::new)
 }

@@ -862,7 +862,7 @@ fn parse_only_skips_identity_read_and_publication() {
 }
 
 #[test]
-fn published_async_default_keeps_effects_separate() {
+fn published_default_keeps_effects_separate() {
     let root = tempdir().unwrap();
     prepare(root.path());
     fs::write(
@@ -872,8 +872,8 @@ fn seed() -> int !{io} {
   let _ = println("default")
   42
 }
-pub async fn task(value: int = seed()) -> int = value
-pub fn wait(value: Future<int>) -> int = await value
+pub fn task(value: int = seed()) -> int = value
+pub fn wait(value: Task<int>) -> int = join value
 "#,
     )
     .unwrap();
@@ -888,16 +888,8 @@ pub fn wait(value: Future<int>) -> int = await value
         .iter()
         .find(|function| function.name == "task")
         .unwrap();
-    assert_eq!(function.signature, "async fn task(value: int) -> int");
-    assert_eq!(function.effects, ["mem"]);
-    let future = function
-        .future_effects
-        .as_ref()
-        .expect("Future effect contract");
-    assert_eq!(
-        future.result,
-        Some(reml_analysis_model::effect_row::FutureEffectRow::default())
-    );
+    assert_eq!(function.signature, "fn task(value: int) -> int");
+    assert!(function.effects.is_empty(), "{:?}", function.effects);
     assert_eq!(function.default_effects[&0], ["io"]);
     let wait = environment
         .public_functions
@@ -905,13 +897,6 @@ pub fn wait(value: Future<int>) -> int = await value
         .find(|function| function.name == "wait")
         .unwrap();
     assert_eq!(wait.effects, ["scheduler"]);
-    assert_eq!(
-        wait.future_effects
-            .as_ref()
-            .and_then(|future| future.invoked.as_ref())
-            .map(|row| row.parameters.iter().copied().collect::<Vec<_>>()),
-        Some(vec![0])
-    );
     let code: serde_json::Value =
         serde_json::from_slice(&fs::read(root.path().join("code.json")).unwrap()).unwrap();
     let functions = code["module"]["functions"].as_array().unwrap();

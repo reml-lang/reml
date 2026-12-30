@@ -205,21 +205,25 @@ fn normalize_expr_nested_match_arms(expr: &mut Expr, source: &mut MatchSource<'_
         }
         ExprKind::Resume { value }
         | ExprKind::Lambda { body: value, .. }
+        | ExprKind::Scope { body: value, .. }
         | ExprKind::Loop { body: value }
         | ExprKind::Unsafe { body: value }
         | ExprKind::Defer { body: value }
         | ExprKind::EffectBlock { body: value, .. }
-        | ExprKind::Async { body: value, .. }
         | ExprKind::Unary { expr: value, .. }
         | ExprKind::AsCast { expr: value, .. }
         | ExprKind::Rec { expr: value }
         | ExprKind::Propagate { expr: value, .. }
         | ExprKind::Return { value: Some(value) }
-        | ExprKind::Await { expr: value }
         | ExprKind::Spawn { expr: value }
         | ExprKind::Join { expr: value }
         | ExprKind::Yield { expr: value }
         | ExprKind::Break { value: Some(value) } => normalize_expr_nested_match_arms(value, source),
+        ExprKind::Race { arms } => {
+            for expr in arms.iter_mut().flat_map(|arm| arm.expressions_mut()) {
+                normalize_expr_nested_match_arms(expr, source);
+            }
+        }
         ExprKind::Pipe { left, right, .. } | ExprKind::Binary { left, right, .. } => {
             normalize_expr_nested_match_arms(left, source);
             normalize_expr_nested_match_arms(right, source);

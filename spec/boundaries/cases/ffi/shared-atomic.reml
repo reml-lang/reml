@@ -13,9 +13,10 @@ fn work(progress: Progress) -> int = {
 
 fn main() -> int = {
   let progress: Progress = { done: Atomic.new(0), failed: Atomic.new(false) }
-  let task = spawn async { work(progress) }
-  let _ = work(progress)
-  let _ = join task
+  scope {
+    let _ = spawn work(progress)
+    let _ = work(progress)
+  }
   if Atomic.load(progress.done, MemoryOrder.SeqCst) != 2000 { return 1 }
   // 値が `false` のときだけ書き換える。成功すると、書き換える前の値が返る。
   if Atomic.compare_exchange(progress.failed, false, true, MemoryOrder.AcqRel, MemoryOrder.Acquire) { return 2 }

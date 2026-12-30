@@ -772,7 +772,7 @@ None branchでは型推論を試しません。したがって、AST unavailable
 
 ### report accumulatorの初期化
 
-ASTありbranchはmetrics、functions、violations、typed_module、dict_ref_drafts、all_constraints、default_argsを空で作り、must-await function集合を収集します。その後effect gateを通過してからsolver、TypeVarGen、module TypeEnv、Unicode shadow trackerを一つずつ作ります。
+ASTありbranchはmetrics、functions、violations、typed_module、dict_ref_drafts、all_constraints、default_argsを空で作り、must-use function集合を収集します。その後effect gateを通過してからsolver、TypeVarGen、module TypeEnv、Unicode shadow trackerを一つずつ作ります。
 
 ```mermaid
 sequenceDiagram
@@ -982,13 +982,13 @@ driverは単純なpositional Vecだけでなくnamed/default argument情報も�
 
 call inferenceを変更する時は、positionalだけのhappy path testでは不十分です。lambda argument、default、named、arity mismatch、Unknown callee、qualified call tableへの影響を分類します。
 
-### 現行補足――RACPEH現行版追補: Future・Task・Actorの型境界
+### 現行補足――RACPEH現行版追補: Task・Actorの型境界
 
 <!-- book-anchor:racpeh-v06-async-type-contracts -->
 
-`spawn`と`TaskScope.spawn`は完了済み値`T`ではなく`Future<T>`を受け取り、`join_task`が`Result<T, AsyncError>`を一度だけ返します。値を直接spawnする旧形は`type.mismatch`で拒否します。`Future.map`は`Future<A>`と`A -> B`から`Future<B>`を作り、MIR drive時にmapperを一度だけ評価します。
+構文の`spawn 式`は、式の型が`T`なら`Task<T>`になり、`join`が`T`を一度だけ返します。標準関数の`TaskScope.spawn`は、完了済みの値`T`ではなく引数のない関数`() -> T`を受け取ります。値を直接渡すと`type.mismatch`で拒否します。取消しを値として受けるときは`Task.result`を使い、型は`Result<T, AsyncError>`です。
 
-channelの`send`/`receive`とactorの`ask`/`ask_with`は同期Resultへ縮退させず、Future内の`AsyncError`を保持します。`ask`は`Message == Reply`の限定入口、`ask_with`はdecoderでReplyを独立させます。型登録の存在はcallback実行やengine対応の証拠ではないため、compile-failと公開実行oracleを対にします。
+channelの`send`/`receive`とactorの`ask`/`ask_with`は完了まで待ち、`Result`として`AsyncError`を返します。`ask`は`Message == Reply`の限定入口、`ask_with`はdecoderでReplyを独立させます。型登録の存在はcallback実行やengine対応の証拠ではないため、compile-failと公開実行oracleを対にします。
 
 ## 23. lambda――scopeを作り、parameterとbodyをArrowへ束ねる
 
@@ -1157,7 +1157,7 @@ module function loopはmetrics.record_functionを呼び、FunctionStats、local 
 
 default expressionがあるparameterは、bodyより先に推論してparameter Typeとの関係を検査します。bodyは`infer_function`へ渡されます。return annotationがあればbody TypeとのEqualをrecordし、unify_with_spanを実行します。bodyにviolationがなくTypeがUnknownであれば、annotation Typeへ置き換えるrecoveryもあります。
 
-asyncならbody TypeをFuture相当へ包みます。yieldがあればgenerator typeへ変換するなどの文脈処理もありますが、effect/asyncの全面的な説明は別巻へ譲ります。V06では「body Typeがそのまま最終的なreturn labelになるとは限らず、function contextのwrapperを経る」という境界だけを押さえます。
+待つ関数でもbody Typeを包みません。yieldがあればgenerator typeへ変換するなどの文脈処理もありますが、effectの全面的な説明は別巻へ譲ります。V06では「body Typeがそのまま最終的なreturn labelになるとは限らず、function contextのwrapperを経る」という境界だけを押さえます。
 
 ### TypedFunctionSummary
 

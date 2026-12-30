@@ -1,0 +1,41 @@
+// 応答しない相手を待つ通信は、取消しの値を渡さなくても、タスクの取消しで戻る。
+
+use std.concurrency.task as Task
+use std.time.duration as Duration
+use std.collections.map as Map
+use std.net.http as Http
+use std.net.socket.tcp as Tcp
+use std.net.url as Url
+use std.text as Text
+
+fn request(url: Url) -> string {
+  let headers = Map.empty_map()
+  let client = Http.client({ timeout_ms: None, max_redirects: 0, default_headers: headers })
+  let sent = Http.request(client, { method: HttpMethod.Get, url: url, headers: headers, body: Text.utf8.encode("") })
+  match sent with
+  | Ok(_) -> "ok"
+  | Err(error) -> error.diagnostic_key
+}
+
+fn read(url: Url) -> string {
+  match Tcp.connect(url) with
+  | Err(error) -> error.diagnostic_key
+  | Ok(stream) -> match Tcp.read(stream, 16) with
+    | Ok(_) -> "ok"
+    | Err(error) -> error.diagnostic_key
+}
+
+fn cancel_while_waiting(task: Task<()>) -> () {
+  Task.sleep(Duration.from_millis(100))
+  let _ = Task.cancel(task, None)
+  println("cancelled={Result.is_err(Task.result(task))}")
+}
+
+fn main() -> () {
+  match Url.parse("http://127.0.0.1:@PORT@/") with
+  | Err(_) -> println("invalid url")
+  | Ok(url) -> {
+    scope { cancel_while_waiting(spawn println("http={request(url)}")) }
+    scope { cancel_while_waiting(spawn println("tcp={read(url)}")) }
+  }
+}

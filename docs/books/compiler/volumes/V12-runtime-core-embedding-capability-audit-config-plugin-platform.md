@@ -583,7 +583,7 @@ message queueも`mpsc::channel`から既定1024件の`sync_channel`へ変わり�
 
 高水準`ManagedScheduler`はworker数とqueue capacityを注入し、non-blocking admission、Backpressure、pending count、明示shutdown、全worker joinを提供します。legacy FFI schedulerもbounded sync queueを使い、senderを閉じてworker/timerをjoinします。process終了へ任せたdetached workerを正常shutdownとみなしません。
 
-TaskScopeはnormal/error/panic/timeout/cancelの全出口でchildへ取消要求を伝え、終了をjoinしてからscopeを解放します。timeoutは返却だけで対象処理を消さず、cancel要求後の回収を所有します。nativeのFuture mapper、stream constructor、actor callbackが未接続の場合は、入力やcallbackを捨てて成功扱いとせず、fail closedにします。raw pointer jobのtyped handle化と複数workerの公平性はresidualです。
+TaskScopeはnormal/error/panic/timeout/cancelの全出口でchildへ取消要求を伝え、終了をjoinしてからscopeを解放します。timeoutは返却だけで対象処理を消さず、cancel要求後の回収を所有します。nativeのstream constructor、actor callbackが未接続の場合は、入力やcallbackを捨てて成功扱いとせず、fail closedにします。raw pointer jobのtyped handle化と複数workerの公平性はresidualです。
 
 ### 8.12 unsafe operations は capability と Rust safety の両方を要する
 
@@ -1814,7 +1814,7 @@ ready queue、waker、park flag、scope child list、cancel token、blocking I/O
 ### 16.20 walkthrough 125: stuck task の ownership graph
 
 <!-- walkthrough -->
-scope→task→future/resource→waker/queue の reference graph を描きます。cycle で drop されないのか、wake を失って queue にいないのか、blocking call 中なのかを切り分けます。cancel 後も child count が減らないなら join/result commit path を追います。
+scope→task→resource→waker/queue の reference graph を描きます。cycle で drop されないのか、wake を失って queue にいないのか、blocking call 中なのかを切り分けます。cancel 後も child count が減らないなら join/result commit path を追います。
 
 ### 16.21 「signal を受けると deadlock する」
 

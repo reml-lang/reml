@@ -210,13 +210,6 @@ impl Substitution {
                     .collect();
                 Type::app(constructor.clone(), arguments)
             }
-            Type::Future {
-                output,
-                latent_effects,
-            } => Type::Future {
-                output: Box::new(self.apply(output)),
-                latent_effects: latent_effects.clone(),
-            },
             Type::ExecutionGraph(graph) => {
                 let mut graph = graph.clone();
                 graph.input = Box::new(self.apply_with_visited(&graph.input, visited));
@@ -414,9 +407,6 @@ impl ConstraintSolver {
                     self.unify(left_arg, right_arg)?;
                 }
                 Ok(())
-            }
-            (Type::Future { output: left, .. }, Type::Future { output: right, .. }) => {
-                self.unify(*left, *right)
             }
             (Type::ExecutionGraph(left), Type::ExecutionGraph(right)) => {
                 self.unify(*left.input, *right.input)?;

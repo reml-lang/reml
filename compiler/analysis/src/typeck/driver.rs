@@ -69,7 +69,6 @@ mod diagnostics;
 mod dsl_exports;
 mod expression;
 mod factory_generalization;
-mod future_effects;
 mod immutable;
 use diagnostics::{
     compress_typecheck_violations, suppress_causally_derived_type_mismatches,
@@ -107,6 +106,8 @@ pub use source_modules::embedded::{
 };
 pub use source_modules::resolve_source_module_path;
 mod stdlib_surface;
+mod task_escape;
+mod task_handlers;
 pub(super) mod trait_defaults;
 mod witness;
 use trait_defaults::{expand_trait_default_methods, substitute_type_annotation, MethodBodies};
@@ -320,8 +321,8 @@ struct FunctionContext<'a> {
     in_trait_impl: bool,
     /// Whether the function has `@pure`.
     is_pure: bool,
-    /// Whether the function is `async`.
-    is_async: bool,
+    /// 別のタスクで動く本体の中か。生成器の `yield` は書けない。
+    in_task: bool,
     /// The context kind.
     kind: ContextKind,
     /// Trait names visible in the module.
@@ -425,7 +426,6 @@ type TraitMethodImplIndex =
 struct FunctionContextConfig<'a> {
     name: &'a str,
     is_pure: bool,
-    is_async: bool,
     trait_names: &'a HashSet<String>,
     trait_method_impls: &'a TraitMethodImplIndex,
     trait_impl_index: &'a TraitImplIndex,
@@ -444,7 +444,7 @@ impl<'a> FunctionContext<'a> {
             type_generics: None,
             in_trait_impl: false,
             is_pure: config.is_pure,
-            is_async: config.is_async,
+            in_task: false,
             kind: ContextKind::Function,
             trait_names: config.trait_names,
             trait_method_impls: config.trait_method_impls,
@@ -470,7 +470,7 @@ impl<'a> FunctionContext<'a> {
             type_generics: None,
             in_trait_impl: false,
             is_pure: config.is_pure,
-            is_async: config.is_async,
+            in_task: false,
             kind: ContextKind::ActivePattern,
             trait_names: config.trait_names,
             trait_method_impls: config.trait_method_impls,
@@ -501,7 +501,7 @@ impl<'a> FunctionContext<'a> {
             type_generics: None,
             in_trait_impl: false,
             is_pure: false,
-            is_async: false,
+            in_task: false,
             kind: ContextKind::Module,
             trait_names,
             trait_method_impls,
@@ -524,7 +524,6 @@ impl<'a> FunctionContext<'a> {
         Self {
             name: Some(self.name.unwrap_or("<lambda>")),
             kind: ContextKind::Function,
-            is_async: false,
             root_return_ty: return_ty,
             root_expr_span: Some(root_span),
             handler_return_ty: None,
@@ -1097,7 +1096,6 @@ impl TypecheckDriver {
                 default_inputs: BTreeMap::new(),
             },
         );
-        let must_await_functions = collect_must_await_functions(module);
         let mut must_use_contracts = collect_must_use_contracts(module);
         typed_module.must_use_types = must_use_contracts.sorted_types();
         typed_module.must_use_functions = must_use_contracts.sorted_functions();
@@ -2089,6 +2087,7 @@ impl TypecheckDriver {
                             &mut value_result,
                             &mut infer_state,
                         );
+                        task_escape::report(&mut infer_state);
                         let substitution = solver.substitution().clone();
                         let value_ty = substitution.apply(&value_result.ty);
                         let typed_value = finalize_typed_expr(value_result, &substitution, &module_env);
@@ -2167,6 +2166,7 @@ impl TypecheckDriver {
                             &mut value_result,
                             &mut infer_state,
                         );
+                        task_escape::report(&mut infer_state);
                         let substitution = solver.substitution().clone();
                         if let Some(attr) = dsl_exports::attribute(&decl.attrs) {
                             let ty = expand_type_aliases(
@@ -2232,6 +2232,7 @@ impl TypecheckDriver {
                             &mut value_result,
                             &mut infer_state,
                         );
+                        task_escape::report(&mut infer_state);
                         let substitution = solver.substitution().clone();
                         let value_ty = substitution.apply(&value_result.ty);
                         let typed_value = finalize_typed_expr(value_result, &substitution, &module_env);
@@ -2283,6 +2284,7 @@ impl TypecheckDriver {
                             loop_context: &mut module_loop_context,
                         };
                         infer_decl(decl, &mut infer_state, Some(&mut unicode_shadow_tracker));
+                        task_escape::report(&mut infer_state);
                     }
                 }
             }
@@ -2318,6 +2320,7 @@ impl TypecheckDriver {
             };
             let mut body_draft = infer_expr_with_state(&test.body, &mut infer_state);
             expression::comparison::specialize_value_references(&mut body_draft, &mut infer_state);
+            task_escape::report(&mut infer_state);
             let substitution = solver.substitution().clone();
             let test_type = apply_substitution_fully(&substitution, &body_draft.ty);
             let unit = Type::builtin(BuiltinType::Unit);
@@ -2376,7 +2379,6 @@ impl TypecheckDriver {
             let context = FunctionContext::active_pattern(FunctionContextConfig {
                 name: active.name.name.as_str(),
                 is_pure,
-                is_async: false,
                 trait_names: &trait_names,
                 trait_method_impls: &trait_method_impls,
                 trait_impl_index: &trait_impl_index,
@@ -2529,7 +2531,6 @@ impl TypecheckDriver {
             let function_context = FunctionContext::function(FunctionContextConfig {
                 name: function.name.name.as_str(),
                 is_pure,
-                is_async: function.is_async,
                 trait_names: &trait_names,
                 trait_method_impls: &trait_method_impls,
                 trait_impl_index: &trait_impl_index,
@@ -2872,7 +2873,6 @@ impl TypecheckDriver {
                 varargs: false,
                 return_type: return_label,
                 return_annotation: function.ret_type.as_ref().map(canonical_type_annotation),
-                is_async: function.is_async,
                 is_unsafe: function.is_unsafe,
                 body: typed_body,
                 dict_ref_ids,
@@ -3106,7 +3106,6 @@ impl TypecheckDriver {
                 let function_context = FunctionContext::function(FunctionContextConfig {
                     name: method_label.as_str(),
                     is_pure,
-                    is_async: function.is_async,
                     trait_names: &trait_names,
                     trait_method_impls: &trait_method_impls,
                     trait_impl_index: &trait_impl_index,
@@ -3404,7 +3403,6 @@ impl TypecheckDriver {
                     varargs: false,
                     return_type: return_label,
                     return_annotation: function.ret_type.as_ref().map(canonical_type_annotation),
-                    is_async: function.is_async,
                     is_unsafe: function.is_unsafe,
                     body: typed_body,
                     dict_ref_ids,
@@ -3670,7 +3668,6 @@ impl TypecheckDriver {
         violations.extend(collect_discard_contract_violations(
             &typed_module,
             &module_env,
-            &must_await_functions,
             &must_use_contracts,
             &local_references,
             &local_value_sources,
@@ -3992,15 +3989,19 @@ fn collect_experimental_effect_syntax_in_expr(
         | ExprKind::AsCast { expr: body, .. }
         | ExprKind::Rec { expr: body }
         | ExprKind::Propagate { expr: body, .. }
-        | ExprKind::Await { expr: body }
         | ExprKind::Yield { expr: body }
         | ExprKind::Spawn { expr: body }
         | ExprKind::Join { expr: body }
         | ExprKind::EffectBlock { body, .. }
-        | ExprKind::Async { body, .. }
         | ExprKind::Unsafe { body }
         | ExprKind::Defer { body } => {
             collect_experimental_effect_syntax_in_expr(body, violations);
+        }
+        ExprKind::Scope { body, .. } => collect_experimental_effect_syntax_in_expr(body, violations),
+        ExprKind::Race { arms } => {
+            for expr in arms.iter().flat_map(|arm| arm.expressions()) {
+                collect_experimental_effect_syntax_in_expr(expr, violations);
+            }
         }
         ExprKind::Pipe { left, right, .. } | ExprKind::Binary { left, right, .. } => {
             collect_experimental_effect_syntax_in_expr(left, violations);
@@ -4251,17 +4252,6 @@ impl TypecheckReport {
             && self.dependency_reexports.is_empty()
     }
 
-    /// Returns the MIR to execute, in which `main` waits for the `Future` it returns.
-    pub fn executable_mir(&self) -> mir::MirModule {
-        let mut module = self.mir.clone();
-        module.await_entry_future(|function, span| {
-            self.local_references
-                .get(function)
-                .is_some_and(|spans| spans.contains(&span))
-        });
-        module
-    }
-
     /// Frees the name `main` in a MIR module that holds the harness of one test.
     ///
     /// The source `main` stays callable from the test and from other functions.
@@ -4381,6 +4371,8 @@ fn active_return_carrier(kind: ActiveReturnKind) -> typed::ActiveReturnCarrier {
 /// Inference statistics collected for one function.
 #[derive(Default)]
 struct FunctionStats {
+    /// `Task` が `scope` の外へ出るかもしれない場所。
+    task_escapes: Vec<task_escape::Candidate>,
     /// Observed types used to check trait constraints on type applications after unification.
     type_application_observations: Vec<(Type, Span)>,
     /// 型が決まる前に算術演算子を使った被演算子の型。束縛を多相にするときに除く。
@@ -4856,16 +4848,13 @@ fn register_module_functions(
                 .unwrap_or_else(|| infer_parameter_shape(&param.pattern, var_gen));
             param_types.push(ty);
         }
-        let mut ret_type = function
+        let ret_type = function
             .ret_type
             .as_ref()
             .and_then(|annot| {
                 type_from_annotation(annot, generic_map_ref, signature_env, violations)
             })
             .unwrap_or_else(|| var_gen.fresh_type());
-        if function.is_async {
-            ret_type = future_type(ret_type);
-        }
         let function_type = Type::arrow(param_types, ret_type)
             .with_call_safety(function.is_unsafe);
         let mut obligations =
@@ -5115,7 +5104,7 @@ fn register_function_decls(
                     .unwrap_or_else(|| var_gen.fresh_type());
                 param_types.push(ty);
             }
-            let mut ret_type = signature
+            let ret_type = signature
                 .ret_type
                 .as_ref()
                 .and_then(|annot| type_from_annotation(annot, generic_map_ref, env, violations))
@@ -5126,15 +5115,11 @@ fn register_function_decls(
                         var_gen.fresh_type()
                     }
                 });
-            if signature.is_async {
-                ret_type = future_type(ret_type);
-            }
             let function_type = Type::arrow(param_types, ret_type)
                 .with_call_safety(signature.is_unsafe);
             let scheme = generalize_type(env, function_type);
             if let Some((abi, attrs)) = external {
                 let address_allowed = abi.eq_ignore_ascii_case("c")
-                    && !signature.is_async
                     && !signature.varargs
                     && extract_extern_attribute(attrs, "callconv").is_none_or(|cc| cc == "c")
                     && !attrs.iter().any(|attr| attr.name.name == "ownership");
@@ -5226,7 +5211,7 @@ fn register_impl_method_decls(
                         };
                         param_types.push(ty);
                     }
-                    let mut ret_type = function
+                    let ret_type = function
                         .ret_type
                         .as_ref()
                         .and_then(|annot| {
@@ -5239,9 +5224,6 @@ fn register_impl_method_decls(
                             )
                         })
                         .unwrap_or_else(|| var_gen.fresh_type());
-                    if function.is_async {
-                        ret_type = future_type(ret_type);
-                    }
                     let function_name = impl_method_function_name(
                         impl_decl.trait_ref.as_ref(),
                         &impl_decl.target,
@@ -5356,7 +5338,7 @@ fn register_impl_method_decls(
                         };
                         param_types.push(ty);
                     }
-                    let mut ret_type = signature
+                    let ret_type = signature
                         .ret_type
                         .as_ref()
                         .and_then(|annot| {
@@ -5369,9 +5351,6 @@ fn register_impl_method_decls(
                             )
                         })
                         .unwrap_or_else(|| var_gen.fresh_type());
-                    if signature.is_async {
-                        ret_type = future_type(ret_type);
-                    }
                     let function_type = Type::arrow(param_types, ret_type)
                         .with_call_safety(signature.is_unsafe);
                     let scheme = generalize_type(env, function_type);
@@ -5972,7 +5951,7 @@ fn register_imported_trait_impl_bindings(
                     let Some(parameters) = parameters else {
                         continue;
                     };
-                    let Some(mut result) = signature.ret_type.as_ref().and_then(|annotation| {
+                    let Some(result) = signature.ret_type.as_ref().and_then(|annotation| {
                         type_from_annotation_with_alias_args(
                             annotation,
                             method_generics,
@@ -5983,9 +5962,6 @@ fn register_imported_trait_impl_bindings(
                     }) else {
                         continue;
                     };
-                    if signature.is_async {
-                        result = future_type(result);
-                    }
                     let ty = Type::arrow(parameters, result).with_call_safety(signature.is_unsafe);
                     let mut scheme = generalize_type(env, ty.clone());
                     if !signature.where_clause.is_empty() {
@@ -9596,17 +9572,9 @@ fn rewrite_expr_for_dict_dispatch(
             witness: witness.clone(),
             iter_element: iter_element.clone(),
         },
-        typed::TypedExprKind::Async {
-            body,
-            is_move,
-            captures,
-        } => typed::TypedExprKind::Async {
+        typed::TypedExprKind::TaskBody { body, captures } => typed::TypedExprKind::TaskBody {
             body: Box::new(rewrite_expr_for_dict_dispatch(body, dict_params)),
-            is_move: *is_move,
             captures: captures.clone(),
-        },
-        typed::TypedExprKind::Await { expr } => typed::TypedExprKind::Await {
-            expr: Box::new(rewrite_expr_for_dict_dispatch(expr, dict_params)),
         },
         typed::TypedExprKind::Yield { expr } => typed::TypedExprKind::Yield {
             expr: Box::new(rewrite_expr_for_dict_dispatch(expr, dict_params)),
@@ -9616,6 +9584,12 @@ fn rewrite_expr_for_dict_dispatch(
         },
         typed::TypedExprKind::Join { expr } => typed::TypedExprKind::Join {
             expr: Box::new(rewrite_expr_for_dict_dispatch(expr, dict_params)),
+        },
+        typed::TypedExprKind::TaskOp { operation, argument } => typed::TypedExprKind::TaskOp {
+            operation: *operation,
+            argument: argument
+                .as_ref()
+                .map(|expr| Box::new(rewrite_expr_for_dict_dispatch(expr, dict_params))),
         },
         typed::TypedExprKind::Unsafe { body } => typed::TypedExprKind::Unsafe {
             body: Box::new(rewrite_expr_for_dict_dispatch(body, dict_params)),
@@ -10422,17 +10396,9 @@ fn rewrite_expr_add_dict_args(
             witness: witness.clone(),
             iter_element: iter_element.clone(),
         },
-        typed::TypedExprKind::Async {
-            body,
-            is_move,
-            captures,
-        } => typed::TypedExprKind::Async {
+        typed::TypedExprKind::TaskBody { body, captures } => typed::TypedExprKind::TaskBody {
             body: Box::new(rewrite_expr_add_dict_args(body, dict_function_map)),
-            is_move: *is_move,
             captures: captures.clone(),
-        },
-        typed::TypedExprKind::Await { expr } => typed::TypedExprKind::Await {
-            expr: Box::new(rewrite_expr_add_dict_args(expr, dict_function_map)),
         },
         typed::TypedExprKind::Yield { expr } => typed::TypedExprKind::Yield {
             expr: Box::new(rewrite_expr_add_dict_args(expr, dict_function_map)),
@@ -10442,6 +10408,12 @@ fn rewrite_expr_add_dict_args(
         },
         typed::TypedExprKind::Join { expr } => typed::TypedExprKind::Join {
             expr: Box::new(rewrite_expr_add_dict_args(expr, dict_function_map)),
+        },
+        typed::TypedExprKind::TaskOp { operation, argument } => typed::TypedExprKind::TaskOp {
+            operation: *operation,
+            argument: argument
+                .as_ref()
+                .map(|expr| Box::new(rewrite_expr_add_dict_args(expr, dict_function_map))),
         },
         typed::TypedExprKind::Unsafe { body } => typed::TypedExprKind::Unsafe {
             body: Box::new(rewrite_expr_add_dict_args(body, dict_function_map)),
@@ -14173,10 +14145,8 @@ fn visit_expr_for_opbuilder(
         | ExprKind::Loop { body }
         | ExprKind::Defer { body }
         | ExprKind::Assign { value: body, .. }
-        | ExprKind::EffectBlock { body, .. }
-        | ExprKind::Async { body, .. } => visit_expr_for_opbuilder(body, tracker, violations),
-        ExprKind::Await { expr }
-        | ExprKind::Yield { expr }
+        | ExprKind::EffectBlock { body, .. } => visit_expr_for_opbuilder(body, tracker, violations),
+        ExprKind::Yield { expr }
         | ExprKind::Spawn { expr }
         | ExprKind::Join { expr } => visit_expr_for_opbuilder(expr, tracker, violations),
         ExprKind::Return { value } | ExprKind::Break { value } => {
@@ -14230,6 +14200,12 @@ fn visit_expr_for_opbuilder(
             }
         }
         ExprKind::Unsafe { body } => visit_expr_for_opbuilder(body, tracker, violations),
+        ExprKind::Scope { body, .. } => visit_expr_for_opbuilder(body, tracker, violations),
+        ExprKind::Race { arms } => {
+            for expr in arms.iter().flat_map(|arm| arm.expressions()) {
+                visit_expr_for_opbuilder(expr, tracker, violations);
+            }
+        }
         ExprKind::Continue => {}
     }
 }
@@ -14649,6 +14625,10 @@ fn resolve_prelude_receiver_method(target_ty: &Type, method: &str) -> Option<Str
         }
         .into());
     }
+    if matches!(storage, Type::App { constructor, .. } if constructor.as_str() == "TaskScope") {
+        return matches!(method, "spawn" | "cancel" | "join_all")
+            .then(|| format!("std.concurrency.task.task_scope.{method}"));
+    }
     if matches!(storage, Type::App { constructor, .. } if constructor.as_str() == "TextBuilder") {
         return Some(
             match method {
@@ -14792,11 +14772,6 @@ fn is_builtin_structural_receiver_method(target_ty: &Type, method: &str) -> bool
                 && arguments.is_empty()
                 && matches!(method, "with_extension" | "finish")
     )
-}
-
-/// Builds a Future type.
-fn future_type(inner: Type) -> Type {
-    Type::app("Future", vec![inner])
 }
 
 /// Builds a Generator type.
@@ -15267,6 +15242,8 @@ struct LoopContextStack {
     unreachable_at: Option<usize>,
     // ラムダと async でリセットされる制御フローの範囲。
     try_block: Option<Span>,
+    /// 囲んでいる `scope` ごとの、入った時点のループの深さ。
+    scopes: Vec<usize>,
 }
 
 enum LoopContext {
@@ -15413,38 +15390,9 @@ fn infer_function(
         );
     }
     validate_type_application_observations(function, generic_map_ref, state);
+    task_escape::report(state);
     expression::comparison::specialize_value_references(&mut body_result, state);
-    if function.is_async {
-        let async_ty = future_type(body_result.ty.clone());
-        let dict_ids = body_result.dict_ref_ids.clone();
-        let mut parameter_bindings = HashSet::new();
-        for param in &function.params {
-            collect_pattern_binding_names(&param.pattern, &mut parameter_bindings);
-        }
-        let captures = expression::captures::infer(
-            &function.body,
-            &[],
-            state.env,
-            &parameter_bindings,
-            state.violations,
-        );
-        TypedExprDraft {
-            span: body_result.span,
-            kind: TypedExprKindDraft::Async {
-                body: Box::new(body_result),
-                is_move: false,
-                captures,
-            },
-            ty: async_ty,
-            std_api_id: None,
-            runtime_call_id: None,
-            factory_layout: None,
-            pending_assertion: None,
-            dict_ref_ids: dict_ids,
-        }
-    } else {
-        body_result
-    }
+    body_result
 }
 
 /// Gives every `return` value and the final value of an unannotated body the same type.
@@ -15510,7 +15458,6 @@ fn validate_type_application_observations(
                 collect(&graph.input, span, env, output);
                 collect(&graph.output, span, env, output);
             }
-            Type::Future { output: item, .. } => collect(item, span, env, output),
             Type::PlanBuilder(builder) => collect(&builder.input, span, env, output),
             Type::Forall { body, .. } => collect(body, span, env, output),
             Type::Arrow {
@@ -16035,11 +15982,13 @@ fn infer_expr_with_state_inner(
         ExprKind::Loop { .. } => expression::loop_expr::infer(expr, state),
         ExprKind::Unsafe { .. } => expression::unsafe_block::infer(expr, state),
         ExprKind::EffectBlock { .. } => expression::effect_block::infer(expr, state),
-        ExprKind::Async { .. } => expression::async_block::infer(expr, state),
-        ExprKind::Await { .. } => expression::await_expr::infer(expr, state),
         ExprKind::Yield { .. } => expression::yield_expr::infer(expr, state),
         ExprKind::Spawn { .. } => expression::spawn::infer(expr, state),
         ExprKind::Join { .. } => expression::join::infer(expr, state),
+        ExprKind::Scope { name, body } => {
+            expression::scope::infer(expr, name.as_ref(), body, state)
+        }
+        ExprKind::Race { arms } => expression::scope::infer_race(expr, arms, state),
         ExprKind::Break { .. } | ExprKind::Continue => expression::break_expr::infer(expr, state),
         ExprKind::IfElse { .. } => expression::if_else::infer(expr, expected, state),
         ExprKind::While { .. } => expression::while_expr::infer(expr, state),
@@ -16086,6 +16035,7 @@ fn infer_lambda_with_expected_signature(
         &state.stats.local_bindings,
         state.violations,
     );
+    task_escape::captured(&captures, state);
     let mut lambda_env = state.env.enter_scope();
     let mut param_types = Vec::new();
     let mut param_bindings = Vec::new();
@@ -16646,13 +16596,6 @@ fn expand_type_aliases_with_resolver(ty: &Type, resolver: &mut TypeAliasResolver
             resolved.output = Box::new(expand_type_aliases_with_resolver(&graph.output, resolver));
             Type::ExecutionGraph(resolved)
         }
-        Type::Future {
-            output,
-            latent_effects,
-        } => Type::Future {
-            output: Box::new(expand_type_aliases_with_resolver(output, resolver)),
-            latent_effects: latent_effects.clone(),
-        },
         Type::PlanBuilder(builder) => {
             let mut resolved = builder.clone();
             resolved.input = Box::new(expand_type_aliases_with_resolver(&builder.input, resolver));
@@ -16946,7 +16889,6 @@ fn infer_binding(
             FunctionContext::function(FunctionContextConfig {
                 name: ident.name.as_str(),
                 is_pure: state.context.is_pure,
-                is_async: state.context.is_async,
                 trait_names: state.context.trait_names,
                 trait_method_impls: state.context.trait_method_impls,
                 trait_impl_index: state.context.trait_impl_index,
@@ -17009,6 +16951,9 @@ fn infer_binding(
     } else {
         resolved_ty.clone()
     };
+    if state.env.is_module_scope() {
+        task_escape::record(final_ty.clone(), value.span, task_escape::Route::Module, state);
+    }
     binding_patterns::validate(pattern, &final_ty, state);
     let mut scheme = scheme_for_binding_with_source_obligations(
         state.env,
@@ -17066,7 +17011,6 @@ fn infer_binding_with_value(
             FunctionContext::function(FunctionContextConfig {
                 name: ident.name.as_str(),
                 is_pure: state.context.is_pure,
-                is_async: state.context.is_async,
                 trait_names: state.context.trait_names,
                 trait_method_impls: state.context.trait_method_impls,
                 trait_impl_index: state.context.trait_impl_index,
@@ -17126,6 +17070,9 @@ fn infer_binding_with_value(
     } else {
         resolved_ty.clone()
     };
+    if state.env.is_module_scope() {
+        task_escape::record(final_ty.clone(), value.span, task_escape::Route::Module, state);
+    }
     binding_patterns::validate(pattern, &final_ty, state);
     validate_pattern_binding_conflicts(pattern, state.env, state.violations);
     if type_annotation.is_some() {
@@ -18276,8 +18223,7 @@ fn collect_function_bindings(params: &[Param], body: &Expr) -> HashSet<String> {
             | ExprKind::Rec { expr: inner }
             | ExprKind::Propagate { expr: inner, .. }
             | ExprKind::Return { value: Some(inner) } => walk_expr(inner, bindings),
-            ExprKind::Await { expr: inner }
-            | ExprKind::Yield { expr: inner }
+            ExprKind::Yield { expr: inner }
             | ExprKind::Spawn { expr: inner }
             | ExprKind::Join { expr: inner } => walk_expr(inner, bindings),
             ExprKind::Break { value: Some(inner) } => walk_expr(inner, bindings),
@@ -18334,12 +18280,24 @@ fn collect_function_bindings(params: &[Param], body: &Expr) -> HashSet<String> {
                 walk_expr(start, bindings);
                 walk_expr(end, bindings);
             }
+            ExprKind::Scope { name, body } => {
+                bindings.extend(name.as_ref().map(|name| name.name.clone()));
+                walk_expr(body, bindings);
+            }
+            ExprKind::Race { arms } => {
+                for arm in arms {
+                    if let Some(pattern) = &arm.pattern {
+                        collect_pattern_binding_names(pattern, bindings);
+                    }
+                    for expr in arm.expressions() {
+                        walk_expr(expr, bindings);
+                    }
+                }
+            }
             ExprKind::Loop { body } | ExprKind::Unsafe { body } | ExprKind::Defer { body } => {
                 walk_expr(body, bindings)
             }
-            ExprKind::EffectBlock { body, .. } | ExprKind::Async { body, .. } => {
-                walk_expr(body, bindings)
-            }
+            ExprKind::EffectBlock { body, .. } => walk_expr(body, bindings),
             ExprKind::Handle { handle } => {
                 walk_expr(&handle.target, bindings);
                 for entry in &handle.handler.entries {
@@ -22103,13 +22061,9 @@ enum TypedExprKindDraft {
         body: Box<TypedExprDraft>,
         bound: Vec<String>,
     },
-    Async {
+    TaskBody {
         body: Box<TypedExprDraft>,
-        is_move: bool,
         captures: Vec<LambdaCaptureDraft>,
-    },
-    Await {
-        expr: Box<TypedExprDraft>,
     },
     Yield {
         expr: Box<TypedExprDraft>,
@@ -22119,6 +22073,10 @@ enum TypedExprKindDraft {
     },
     Join {
         expr: Box<TypedExprDraft>,
+    },
+    TaskOp {
+        operation: typed::TaskOperation,
+        argument: Option<Box<TypedExprDraft>>,
     },
     Unsafe {
         body: Box<TypedExprDraft>,
@@ -22280,11 +22238,11 @@ fn attach_handler_identity(expr: &mut TypedExprDraft, handler: &HandlerDecl) {
         | TypedExprKindDraft::FunctionAddress { function: target }
         | TypedExprKindDraft::Resume { value: target }
         | TypedExprKindDraft::EffectBlock { body: target, .. }
-        | TypedExprKindDraft::Async { body: target, .. }
-        | TypedExprKindDraft::Await { expr: target }
+        | TypedExprKindDraft::TaskBody { body: target, .. }
         | TypedExprKindDraft::Yield { expr: target }
         | TypedExprKindDraft::Spawn { expr: target }
         | TypedExprKindDraft::Join { expr: target }
+        | TypedExprKindDraft::TaskOp { argument: Some(target), .. }
         | TypedExprKindDraft::Unsafe { body: target }
         | TypedExprKindDraft::While { body: target, .. }
         | TypedExprKindDraft::Loop { body: target }
@@ -22317,6 +22275,7 @@ fn attach_handler_identity(expr: &mut TypedExprDraft, handler: &HandlerDecl) {
         | TypedExprKindDraft::Identifier { .. }
         | TypedExprKindDraft::EmbeddedComptime(_)
         | TypedExprKindDraft::ExternAddress { .. }
+        | TypedExprKindDraft::TaskOp { argument: None, .. }
         | TypedExprKindDraft::Return { value: None }
         | TypedExprKindDraft::LoopControl { value: None, .. }
         | TypedExprKindDraft::Asm { .. }
@@ -22573,7 +22532,6 @@ fn function_attribute_strings(attrs: &[Attribute]) -> Vec<String> {
         if matches!(
             attr.name.name.as_str(),
             "must_use"
-                | "must_await"
                 | "pure"
                 | "no_panic"
                 | "no_alloc"
@@ -22749,7 +22707,7 @@ fn validate_explicit_test_returns(
     let mut seen_returns = HashSet::new();
     while let Some(expr) = pending.pop() {
         match &expr.kind {
-            typed::TypedExprKind::Lambda { .. } | typed::TypedExprKind::Async { .. } => continue,
+            typed::TypedExprKind::Lambda { .. } | typed::TypedExprKind::TaskBody { .. } => continue,
             typed::TypedExprKind::Return { value } if seen_returns.insert(expr.span) => {
                 let actual = value.as_ref().map_or("Unit", |value| value.ty.as_str());
                 if actual != return_type && actual != "Never" {
@@ -23855,20 +23813,12 @@ fn finalize_expr(expr: TypedExprDraft, finals: &FinalTypes<'_>) -> typed::TypedE
             body: Box::new(finalize_expr(*body, finals)),
             bound,
         },
-        TypedExprKindDraft::Async {
-            body,
-            is_move,
-            captures,
-        } => typed::TypedExprKind::Async {
+        TypedExprKindDraft::TaskBody { body, captures } => typed::TypedExprKind::TaskBody {
             body: Box::new(finalize_expr(*body, finals)),
-            is_move,
             captures: captures
                 .into_iter()
                 .map(|capture| finalize_lambda_capture(capture, finals))
                 .collect(),
-        },
-        TypedExprKindDraft::Await { expr } => typed::TypedExprKind::Await {
-            expr: Box::new(finalize_expr(*expr, finals)),
         },
         TypedExprKindDraft::Yield { expr } => typed::TypedExprKind::Yield {
             expr: Box::new(finalize_expr(*expr, finals)),
@@ -23878,6 +23828,10 @@ fn finalize_expr(expr: TypedExprDraft, finals: &FinalTypes<'_>) -> typed::TypedE
         },
         TypedExprKindDraft::Join { expr } => typed::TypedExprKind::Join {
             expr: Box::new(finalize_expr(*expr, finals)),
+        },
+        TypedExprKindDraft::TaskOp { operation, argument } => typed::TypedExprKind::TaskOp {
+            operation,
+            argument: argument.map(|expr| Box::new(finalize_expr(*expr, finals))),
         },
         TypedExprKindDraft::Unsafe { body } => typed::TypedExprKind::Unsafe {
             body: Box::new(finalize_expr(*body, finals)),
@@ -24482,7 +24436,6 @@ fn build_scheme_info(id: usize, scheme: &Scheme, substitution: &Substitution) ->
         allocation_summary: scheme.allocation_summary,
         ty: resolved_ty.label(),
         callable_type: (resolved_ty.kind() == super::types::TypeKind::Arrow).then_some(resolved_ty),
-        future_contract: scheme.future_contract.clone(),
         execution_graph_types,
     }
 }
@@ -24520,9 +24473,6 @@ fn collect_execution_graph_type_info(
             });
             collect_execution_graph_type_info(&graph.input, &format!("{path}.input"), output);
             collect_execution_graph_type_info(&graph.output, &format!("{path}.output"), output);
-        }
-        Type::Future { output: item, .. } => {
-            collect_execution_graph_type_info(item, &format!("{path}.future_output"), output)
         }
         Type::PlanBuilder(builder) => collect_execution_graph_type_info(
             &builder.input,
@@ -24724,7 +24674,6 @@ fn apply_execution_graph_call_contract(
 fn execution_graph_type_mut(ty: &mut Type) -> Option<&mut super::types::ExecutionGraphType> {
     match ty {
         Type::ExecutionGraph(graph) => Some(graph),
-        Type::Future { output, .. } => execution_graph_type_mut(output),
         Type::App { arguments, .. } => arguments.iter_mut().find_map(execution_graph_type_mut),
         Type::Arrow { result, .. } => execution_graph_type_mut(result),
         Type::Forall { body, .. } => execution_graph_type_mut(body),
@@ -24741,7 +24690,6 @@ fn execution_graph_type_mut(ty: &mut Type) -> Option<&mut super::types::Executio
 fn plan_builder_type_mut(ty: &mut Type) -> Option<&mut super::types::PlanBuilderType> {
     match ty {
         Type::PlanBuilder(builder) => Some(builder),
-        Type::Future { output, .. } => plan_builder_type_mut(output),
         Type::App { arguments, .. } => arguments.iter_mut().find_map(plan_builder_type_mut),
         Type::Arrow { result, .. } => plan_builder_type_mut(result),
         Type::Forall { body, .. } => plan_builder_type_mut(body),
@@ -27401,9 +27349,14 @@ fn walk_native_escape_expr(
         | ExprKind::Loop { body }
         | ExprKind::Unsafe { body }
         | ExprKind::Defer { body }
-        | ExprKind::EffectBlock { body, .. }
-        | ExprKind::Async { body, .. } => {
+        | ExprKind::EffectBlock { body, .. } => {
             walk_native_escape_expr(body, context, violations);
+        }
+        ExprKind::Scope { body, .. } => walk_native_escape_expr(body, context, violations),
+        ExprKind::Race { arms } => {
+            for expr in arms.iter().flat_map(|arm| arm.expressions()) {
+                walk_native_escape_expr(expr, context, violations);
+            }
         }
         ExprKind::Pipe { left, right, .. } | ExprKind::Binary { left, right, .. } => {
             walk_native_escape_expr(left, context, violations);
@@ -27413,7 +27366,6 @@ fn walk_native_escape_expr(
         | ExprKind::Rec { expr: inner }
         | ExprKind::Propagate { expr: inner, .. }
         | ExprKind::Return { value: Some(inner) }
-        | ExprKind::Await { expr: inner }
         | ExprKind::Yield { expr: inner }
         | ExprKind::Spawn { expr: inner }
         | ExprKind::Join { expr: inner } => {
@@ -27788,8 +27740,13 @@ fn visit_expr(expr: &Expr, visitor: &mut impl FnMut(&Expr)) {
         | ExprKind::Loop { body }
         | ExprKind::Unsafe { body }
         | ExprKind::Defer { body }
-        | ExprKind::EffectBlock { body, .. }
-        | ExprKind::Async { body, .. } => visit_expr(body, visitor),
+        | ExprKind::EffectBlock { body, .. } => visit_expr(body, visitor),
+        ExprKind::Scope { body, .. } => visit_expr(body, visitor),
+        ExprKind::Race { arms } => {
+            for expr in arms.iter().flat_map(|arm| arm.expressions()) {
+                visit_expr(expr, visitor);
+            }
+        }
         ExprKind::Pipe { left, right, .. } | ExprKind::Binary { left, right, .. } => {
             visit_expr(left, visitor);
             visit_expr(right, visitor);
@@ -27800,8 +27757,7 @@ fn visit_expr(expr: &Expr, visitor: &mut impl FnMut(&Expr)) {
         | ExprKind::Return { value: Some(inner) } => {
             visit_expr(inner, visitor);
         }
-        ExprKind::Await { expr: inner }
-        | ExprKind::Yield { expr: inner }
+        ExprKind::Yield { expr: inner }
         | ExprKind::Spawn { expr: inner }
         | ExprKind::Join { expr: inner } => {
             visit_expr(inner, visitor);
@@ -28049,8 +28005,7 @@ fn collect_perform_effects(expr: &Expr, usages: &mut Vec<EffectUsage>) {
         ExprKind::Loop { body }
         | ExprKind::Unsafe { body }
         | ExprKind::Defer { body }
-        | ExprKind::EffectBlock { body, .. }
-        | ExprKind::Async { body, .. } => {
+        | ExprKind::EffectBlock { body, .. } => {
             collect_perform_effects(body, usages);
         }
         ExprKind::While {
@@ -28093,8 +28048,7 @@ fn collect_perform_effects(expr: &Expr, usages: &mut Vec<EffectUsage>) {
         | ExprKind::Return { value: Some(inner) } => {
             collect_perform_effects(inner, usages);
         }
-        ExprKind::Await { expr: inner }
-        | ExprKind::Yield { expr: inner }
+        ExprKind::Yield { expr: inner }
         | ExprKind::Spawn { expr: inner }
         | ExprKind::Join { expr: inner } => {
             collect_perform_effects(inner, usages);
@@ -28276,52 +28230,8 @@ fn has_attribute(attrs: &[Attribute], expected: &str) -> bool {
     attrs.iter().any(|attr| attr.name.name == expected)
 }
 
-/// Collects functions that require awaiting their result.
-fn collect_must_await_functions(module: &Module) -> HashSet<String> {
-    let mut names = HashSet::new();
-    collect_must_await_functions_in_module(module, &mut names);
-    names
-}
-
-/// Collects must-await functions declared in a module.
-fn collect_must_await_functions_in_module(module: &Module, names: &mut HashSet<String>) {
-    for function in &module.functions {
-        if function
-            .attrs
-            .iter()
-            .any(|attr| attr.name.name == "must_await")
-        {
-            names.insert(function.binding_key());
-        }
-    }
-    for decl in &module.decls {
-        if let DeclKind::Module(module_decl) = &decl.kind {
-            collect_must_await_functions_in_body(&module_decl.body, names);
-        }
-    }
-}
-
-/// Collects must-await functions declared in a module body.
-fn collect_must_await_functions_in_body(body: &ModuleBody, names: &mut HashSet<String>) {
-    for function in &body.functions {
-        if function
-            .attrs
-            .iter()
-            .any(|attr| attr.name.name == "must_await")
-        {
-            names.insert(function.binding_key());
-        }
-    }
-    for decl in &body.decls {
-        if let DeclKind::Module(module_decl) = &decl.kind {
-            collect_must_await_functions_in_body(&module_decl.body, names);
-        }
-    }
-}
-
 struct DiscardContracts<'a> {
     env: &'a TypeEnv,
-    must_await_functions: &'a HashSet<String>,
     must_use: &'a MustUseContracts,
     local_references: Option<&'a HashSet<Span>>,
     local_sources: Option<&'a HashMap<Span, Span>>,
@@ -28334,8 +28244,6 @@ struct FunctionEffectFacts {
     parallel_state_unproved: bool,
     direct: BTreeMap<String, Vec<Span>>,
     latent_run_effects: Vec<(String, Span)>,
-    future_polls: Vec<(Span, Span)>,
-    imported_future_calls: Vec<(String, Span)>,
     local_callees: BTreeMap<String, Vec<Span>>,
     lambda_calls: HashMap<Span, Vec<Span>>,
     active_pattern_calls: Vec<(String, Span)>,
@@ -28366,9 +28274,6 @@ impl FunctionEffectFacts {
             self.direct.entry(effect).or_default().extend(spans);
         }
         self.latent_run_effects.extend(other.latent_run_effects);
-        self.future_polls.extend(other.future_polls);
-        self.imported_future_calls
-            .extend(other.imported_future_calls);
         for (callee, spans) in other.local_callees {
             self.local_callees.entry(callee).or_default().extend(spans);
         }
@@ -28854,33 +28759,11 @@ fn apply_function_effect_contracts(
             },
         )
     }));
-    let mut future_analysis = future_effects::Analysis::new(
-        &typed_module.functions,
-        local_value_sources,
-        local_references,
-        env,
-        &returned_callables,
-        |function, body, expressions| {
-            collect_function_effect_facts_for_body(
-                body,
-                &local_names,
-                env,
-                &function.name,
-                effect_declarations,
-                FunctionEffectBody::Immediate {
-                    local_references: local_references.get(&function.name),
-                    local_value_sources: local_value_sources.get(&function.name),
-                    returned_callables: &returned_callables,
-                    enclosing_expressions: Some(expressions),
-                },
-            )
-        },
-    );
     let mut rows: Vec<BTreeSet<String>> = facts
         .iter()
         .enumerate()
         .map(|(index, facts)| match typed_module.functions.get(index) {
-            Some(function) if function.effect_annotation_span.is_some() && !function.is_async => {
+            Some(function) if function.effect_annotation_span.is_some() => {
                 function.declared_effects.iter().cloned().collect()
             }
             _ => facts.direct.keys().cloned().collect(),
@@ -28926,11 +28809,12 @@ fn apply_function_effect_contracts(
     }
 
     loop {
-        let mut changed = future_analysis.advance(&facts, &indices, &rows, &has_unknown_callee);
+        let mut changed = false;
         for (index, function_facts) in facts.iter().enumerate() {
-            if typed_module.functions.get(index).is_none_or(|function| {
-                function.effect_annotation_span.is_none() || function.is_async
-            }) {
+            if typed_module
+                .functions
+                .get(index)
+                .is_none_or(|function| function.effect_annotation_span.is_none()) {
                 let inherited = function_facts
                     .local_callees
                     .keys()
@@ -28939,11 +28823,6 @@ fn apply_function_effect_contracts(
                     .collect::<Vec<_>>();
                 for effect in inherited {
                     changed |= rows[index].insert(effect);
-                }
-                if let Some(invoked) = future_analysis.invoked(index) {
-                    for effect in &invoked.effects {
-                        changed |= rows[index].insert(effect.clone());
-                    }
                 }
             }
             if !has_unknown_callee[index]
@@ -28977,24 +28856,6 @@ fn apply_function_effect_contracts(
         }
     }
 
-    // 関数の外にある範囲には値の流れがないため、待機を含む場合は未確定にする。
-    let limit_contexts: Vec<(usize, usize)> = limits
-        .iter()
-        .enumerate()
-        .map(|(offset, (_, function, ..))| (limit_start + offset, function.unwrap_or(usize::MAX)))
-        .filter(|&(index, function)| {
-            function != usize::MAX
-                || !facts[index].future_polls.is_empty()
-                || !facts[index].imported_future_calls.is_empty()
-        })
-        .collect();
-    let (future_summaries, unproved_limits) = future_analysis.finish(
-        &mut facts,
-        &indices,
-        &rows,
-        &has_unknown_callee,
-        &limit_contexts,
-    );
     for test in &mut typed_module.tests {
         let facts = collect_function_effect_facts_for_body(
             &test.body,
@@ -29053,12 +28914,12 @@ fn apply_function_effect_contracts(
             Some((function.definition.def_id.clone(), summary))
         })
         .collect();
-    let mut violations = Vec::new();
+    let mut violations = task_handlers::unhandled_in_tasks(typed_module, local_references);
     for (offset, (owner, _, span, limit_bound)) in limits.iter().enumerate() {
         let span = *span;
         let index = limit_start + offset;
         let facts_in_limit = &facts[index];
-        let unproved = has_unknown_callee[index] || unproved_limits.contains(&index);
+        let unproved = has_unknown_callee[index];
         let bound: BTreeSet<String> = limit_bound.iter().cloned().collect();
         let sites = facts_in_limit.effect_sites(&rows, &indices, &bound, span);
         if let Some((first, other)) = sites.split_first() {
@@ -29175,9 +29036,6 @@ fn apply_function_effect_contracts(
                 || !parallel_state_unproved[index])
                 && rows[index].iter().all(|effect| requirement.allows(effect))
                 && !has_unknown_callee[index]
-                && future_summaries.get(index).is_none_or(|future| {
-                    !future.invoked.unresolved && !future.invoked.depends_on_parameters()
-                })
         } else {
             has_registered_callable_effects(env, name)
                 && env.lookup(name).is_some_and(|binding| {
@@ -29186,7 +29044,6 @@ fn apply_function_effect_contracts(
                             .scheme
                             .call_effects()
                             .all(|effect| requirement.allows(effect))
-                        && binding.scheme.future_contract.invoked.is_none()
                 })
                 && env
                     .lookup_surface_metadata(name)
@@ -29250,52 +29107,7 @@ fn apply_function_effect_contracts(
         }
     }
     for (index, function) in typed_module.functions.iter_mut().enumerate() {
-        let future = &future_summaries[index];
-        let unproved_effects = has_unknown_callee[index]
-            || future.invoked.unresolved
-            || future.invoked.depends_on_parameters();
-        if let (Some(span), Some(body)) =
-            (function.effect_annotation_span, future.async_body.as_ref())
-        {
-            let required: Vec<&str> = body.effects.iter().map(String::as_str).collect();
-            let allowed: BTreeSet<&str> = function
-                .declared_effects
-                .iter()
-                .map(String::as_str)
-                .collect();
-            let excess: Vec<_> = required
-                .iter()
-                .copied()
-                .filter(|effect| !allowed.contains(effect))
-                .collect();
-            if !excess.is_empty() {
-                violations.push(TypecheckViolation::effect_annotation_exceeded(
-                    span,
-                    &function.name,
-                    &function.declared_effects,
-                    &diagnostics::EffectLimitSite {
-                        span: function.body.span,
-                        required,
-                        excess,
-                    },
-                    &[],
-                ));
-            } else if body.unresolved || body.depends_on_parameters() {
-                violations.push(TypecheckViolation::effect_contract(
-                    span,
-                    &function.name,
-                    "effects.contract.unproven",
-                    format!(
-                        "関数 `{}` が作るFutureの潜在効果を注釈の上限内と確認できません",
-                        function.name
-                    ),
-                ));
-            }
-        }
-        if let Some(span) = function
-            .effect_annotation_span
-            .filter(|_| !function.is_async)
-        {
+        if let Some(span) = function.effect_annotation_span         {
             let sites = facts[index].effect_sites(&rows, &indices, &rows[index], span);
             if let Some((first, other)) = sites.split_first() {
                 violations.push(TypecheckViolation::effect_annotation_exceeded(
@@ -29305,7 +29117,7 @@ fn apply_function_effect_contracts(
                     first,
                     other,
                 ));
-            } else if unproved_effects {
+            } else if has_unknown_callee[index] {
                 let mut violation = TypecheckViolation::effect_contract(
                     span,
                     &function.name,
@@ -29332,10 +29144,6 @@ fn apply_function_effect_contracts(
         function.effects = rows[index].iter().cloned().collect();
         reml_analysis_model::effect_row::canonicalize_effect_row(&mut function.effects);
         let details = function.effect_details.get_or_insert_with(Default::default);
-        if function.is_async {
-            // MIRの呼び出し効果の宣言上限とFuture本体の宣言上限は別の行。
-            details.declared_upper_bound = None;
-        }
         details.inferred_effects = facts[index]
             .direct
             .keys()
@@ -29349,7 +29157,7 @@ fn apply_function_effect_contracts(
             .cloned()
             .collect();
         reml_analysis_model::effect_row::canonicalize_effect_row(&mut details.inferred_effects);
-        details.inference_complete = !has_unknown_callee[index] && !future.invoked.unresolved;
+        details.inference_complete = !has_unknown_callee[index];
         function.unresolved_effects = has_unknown_callee[index];
         function.allocation_summary = allocation_summaries[index];
         function.allocation_evidence =
@@ -29359,12 +29167,10 @@ fn apply_function_effect_contracts(
                 scheme.effects = function.effects.clone();
                 if let Some(ty) = &mut scheme.callable_type {
                     // 注釈があれば公開上限は確定している。本体の検査状況は effect_details に保持する。
-                    let effects = ((!function.is_async
-                        && function.effect_annotation_span.is_some())
-                        || (!function.unresolved_effects && !future.invoked.unresolved))
+                    let effects = (function.effect_annotation_span.is_some()
+                        || !function.unresolved_effects)
                         .then(|| function.effects.clone());
                     ty.set_call_effects(effects);
-                    scheme.future_contract = future_effects::attach_signature(ty, future);
                 }
                 scheme.allocation_summary = match allocation_summaries[index] {
                     typed::TypedAllocationSummary::NoAlloc => {
@@ -29477,7 +29283,7 @@ fn apply_function_effect_contracts(
                     .find(|effect| effect.as_str() != "unsafe")
                     .cloned(),
                 "no_panic" if rows[index].contains("panic") => Some("panic".to_string()),
-                "async_free" => ["io.async", future_effects::SCHEDULER]
+                "async_free" => ["io.async", SCHEDULER]
                     .into_iter()
                     .find(|effect| rows[index].contains(*effect))
                     .map(str::to_owned),
@@ -29498,7 +29304,7 @@ fn apply_function_effect_contracts(
             if matches!(
                 attribute.as_str(),
                 "no_panic" | "async_free" | "no_blocking" | "no_timer" | "pure"
-            ) && unproved_effects
+            ) && has_unknown_callee[index]
             {
                 violations.push(TypecheckViolation::safety_contract_violation(
                     facts[index]
@@ -29818,7 +29624,7 @@ fn collect_function_effect_facts_for_body(
                 "可変長collectionリテラルはheap allocationを行います。",
             ));
         }
-        typed::TypedExprKind::Async { captures, .. } => {
+        typed::TypedExprKind::TaskBody { captures, .. } => {
             if !captures.is_empty() {
                 facts.record_effect("mem", expr.span);
             }
@@ -29828,7 +29634,7 @@ fn collect_function_effect_facts_for_body(
                 reml_mir::MirAllocationSourceKind::ImplicitLowering,
                 reml_mir::MirAllocationSummary::MayAlloc,
                 None,
-                "Futureの実行状態を保持する領域を確保します。",
+                "タスクの実行状態を保持する領域を確保します。",
             ));
         }
         typed::TypedExprKind::Lambda { captures, .. } if !captures.is_empty() => {
@@ -29844,13 +29650,9 @@ fn collect_function_effect_facts_for_body(
         typed::TypedExprKind::Unsafe { .. } => {
             facts.record_effect("unsafe", expr.span);
         }
-        typed::TypedExprKind::Await { expr: future }
-        | typed::TypedExprKind::Spawn { expr: future } => {
-            facts.record_effect(future_effects::SCHEDULER, expr.span);
-            facts.future_polls.push((expr.span, future.span));
-        }
-        typed::TypedExprKind::Join { .. } => {
-            facts.record_effect(future_effects::SCHEDULER, expr.span);
+        typed::TypedExprKind::Spawn { .. }
+        | typed::TypedExprKind::Join { .. } | typed::TypedExprKind::TaskOp { .. } => {
+            facts.record_effect(SCHEDULER, expr.span);
         }
         typed::TypedExprKind::Asm { .. } | typed::TypedExprKind::LlvmIr { .. } => {
             facts.record_effect("native", expr.span);
@@ -29975,9 +29777,7 @@ fn collect_function_effect_facts_for_body(
             let mut pending = vec![body];
             while let Some(expr) = pending.pop() {
                 analyze(expr, None, &mut facts);
-                if !matches!(expr.kind, typed::TypedExprKind::Async { .. }) {
-                    push_typed_expr_children(expr, true, &mut pending);
-                }
+                push_typed_expr_children(expr, true, &mut pending);
             }
         }
         FunctionEffectBody::Immediate {
@@ -30059,11 +29859,6 @@ fn collect_function_effect_facts_for_body(
                         // 本体を検査できない標準APIでは、関数型の仮引数が呼ばれ得る。
                         if let Some(Type::Arrow { parameters, .. }) =
                             typed_call_name(callee, qualified.as_ref())
-                                .filter(|name| {
-                                    name != "std.concurrency.task.future.map"
-                                        && expr.std_api_id.or(callee.std_api_id)
-                                            != Some(future_effects::MAP)
-                                })
                                 .filter(|_| {
                                     !expr
                                         .std_api_id
@@ -30090,42 +29885,52 @@ fn collect_function_effect_facts_for_body(
                                 .map(|binding| &binding.scheme.ty)
                         {
                             for (argument, parameter) in args.iter().zip(parameters) {
-                                if !matches!(parameter, Type::Arrow { .. }) {
-                                    continue;
-                                }
-                                let callback = resolve_immutable_local(
-                                    argument,
-                                    local_value_sources,
-                                    &expressions,
-                                );
-                                if !schedule_effect_lambda(
-                                    callback,
-                                    expr.span,
-                                    &mut invoked_lambdas,
-                                    &mut pending,
-                                    &mut facts,
-                                ) {
-                                    if let Some(symbol) = returned_callables.result_of(callback) {
-                                        facts.record_call(symbol.to_owned(), expr.span);
-                                    } else {
-                                        collect_provider_callback_effects(
-                                            callback,
-                                            expr.span,
-                                            local_names,
-                                            local_references,
-                                            env,
-                                            &mut facts,
-                                        );
+                                for argument in
+                                    invoked_arguments(argument, parameter, |value| {
+                                        resolve_immutable_local(
+                                            value,
+                                            local_value_sources,
+                                            &expressions,
+                                        )
+                                    }, &mut facts)
+                                {
+                                    let callback = resolve_immutable_local(
+                                        argument,
+                                        local_value_sources,
+                                        &expressions,
+                                    );
+                                    if !schedule_effect_lambda(
+                                        callback,
+                                        expr.span,
+                                        &mut invoked_lambdas,
+                                        &mut pending,
+                                        &mut facts,
+                                    ) {
+                                        if let Some(symbol) = returned_callables.result_of(callback) {
+                                            facts.record_call(symbol.to_owned(), expr.span);
+                                        } else {
+                                            collect_provider_callback_effects(
+                                                callback,
+                                                expr.span,
+                                                local_names,
+                                                local_references,
+                                                env,
+                                                &mut facts,
+                                            );
+                                        }
                                     }
                                 }
                             }
                         }
                     }
                 }
-                if !matches!(
-                    expr.kind,
-                    typed::TypedExprKind::Lambda { .. } | typed::TypedExprKind::Async { .. }
-                ) {
+                // タスクの本体の効果は、起動する側の効果に含める。
+                if let typed::TypedExprKind::TaskBody { body, .. } = &expr.kind {
+                    if let Some(span) = observable_assignment_span(body) {
+                        facts.record_effect("write", span);
+                    }
+                }
+                if !matches!(expr.kind, typed::TypedExprKind::Lambda { .. }) {
                     push_typed_expr_children(expr, true, &mut pending);
                 }
                 analyze(expr, resolved_callee, &mut facts);
@@ -30135,12 +29940,15 @@ fn collect_function_effect_facts_for_body(
     facts
 }
 
+/// タスクの起動と待機に使う効果。
+pub(super) const SCHEDULER: &str = "scheduler";
+
 /// 利用者が宣言し、ハンドラがなければ続けられない効果か。
 fn handler_required(effect: &str, declared: &HashSet<String>) -> bool {
     /// 処理系と標準ライブラリが使い、ハンドラを必要としない効果。
     const HANDLED_BY_RUNTIME: &[&str] = &[
         "config", "db", "gui", "mut", "native", "net", "observe", "platform", "random", "read",
-        "test", "write", future_effects::SCHEDULER,
+        "test", "write", SCHEDULER,
     ];
     declared.contains(&normalize_effect_tag_name(effect))
         || CapabilityDescriptor::resolve(effect).is_user_defined()
@@ -30198,9 +30006,6 @@ fn collect_named_call_effects(
             }
             for effect in binding.scheme.call_effects() {
                 facts.record_effect(effect, span);
-            }
-            if binding.scheme.future_contract.invoked.is_some() {
-                facts.imported_future_calls.push((name.clone(), span));
             }
             if binding.scheme.unresolved_effects {
                 facts.unknown_call_spans.push(span);
@@ -30266,6 +30071,33 @@ fn collect_named_call_effects(
             None,
             "動的calleeにallocation summaryがありません。",
         ));
+    }
+}
+
+/// 標準 API が呼ぶ関数を引数から取り出す。関数のリストは、要素が分かる場合だけ開く。
+fn invoked_arguments<'a>(
+    argument: &'a typed::TypedExpr,
+    parameter: &Type,
+    resolve: impl Fn(&'a typed::TypedExpr) -> &'a typed::TypedExpr,
+    facts: &mut FunctionEffectFacts,
+) -> Vec<&'a typed::TypedExpr> {
+    match parameter {
+        Type::Arrow { .. } => vec![argument],
+        Type::App {
+            constructor,
+            arguments,
+        } if constructor == "List" && matches!(arguments.as_slice(), [Type::Arrow { .. }]) => {
+            let mut functions = Vec::new();
+            let mut pending = vec![resolve(argument)];
+            while let Some(list) = pending.pop() {
+                match &list.kind {
+                    typed::TypedExprKind::Array { elements } => functions.extend(elements),
+                    _ => facts.unknown_call_spans.push(list.span),
+                }
+            }
+            functions
+        }
+        _ => Vec::new(),
     }
 }
 
@@ -30533,7 +30365,7 @@ fn observable_assignment_span(body: &typed::TypedExpr) -> Option<Span> {
     let address_of = StdApiId::from_canonical_path("std.interop.c.raw.addr_of");
     let address_of_mut = StdApiId::from_canonical_path("std.interop.c.raw.addr_of_mut");
     walk_typed_expr(body, true, |expr| match &expr.kind {
-        typed::TypedExprKind::Lambda { body, .. } | typed::TypedExprKind::Async { body, .. } => {
+        typed::TypedExprKind::Lambda { body, .. } | typed::TypedExprKind::TaskBody { body, .. } => {
             // Writable captures can expose the binding. Read-only captures copy the value.
             walk_evaluated_assignments(body, |target, local_var| {
                 let escapes = local_var.is_some_and(|span| {
@@ -30619,6 +30451,7 @@ fn push_typed_expr_children<'a>(
         typed::TypedExprKind::Literal(_)
         | typed::TypedExprKind::Identifier { .. }
         | typed::TypedExprKind::ExternAddress { .. }
+        | typed::TypedExprKind::TaskOp { argument: None, .. }
         | typed::TypedExprKind::Return { value: None }
         | typed::TypedExprKind::LoopControl { value: None, .. }
         | typed::TypedExprKind::Unknown => {}
@@ -30633,7 +30466,7 @@ fn push_typed_expr_children<'a>(
                 }
             }
         }
-        typed::TypedExprKind::Lambda { body, .. } | typed::TypedExprKind::Async { body, .. } => {
+        typed::TypedExprKind::Lambda { body, .. } | typed::TypedExprKind::TaskBody { body, .. } => {
             if visit_latent_bodies {
                 stack.push(body);
             }
@@ -30649,10 +30482,10 @@ fn push_typed_expr_children<'a>(
             value: Some(expr), ..
         }
         | typed::TypedExprKind::Loop { body: expr }
-        | typed::TypedExprKind::Await { expr }
         | typed::TypedExprKind::Yield { expr }
         | typed::TypedExprKind::Spawn { expr }
         | typed::TypedExprKind::Join { expr }
+        | typed::TypedExprKind::TaskOp { argument: Some(expr), .. }
         | typed::TypedExprKind::Resume { value: expr } => stack.push(expr),
         typed::TypedExprKind::Call { callee, args, .. } => {
             if !visit_latent_bodies {
@@ -30747,11 +30580,10 @@ fn push_typed_expr_children<'a>(
     }
 }
 
-/// Collects violations where must-await or must-use values are implicitly discarded.
+/// Collects violations where must-use values are implicitly discarded.
 fn collect_discard_contract_violations(
     typed_module: &typed::TypedModule,
     env: &TypeEnv,
-    must_await_functions: &HashSet<String>,
     must_use: &MustUseContracts,
     local_references: &HashMap<String, HashSet<Span>>,
     local_sources: &HashMap<String, HashMap<Span, Span>>,
@@ -30774,14 +30606,13 @@ fn collect_discard_contract_violations(
         }
         let contracts = DiscardContracts {
             env,
-            must_await_functions,
             must_use,
             local_references: local_references.get(name),
             local_sources,
             expressions,
             module_bindings: &module_bindings,
         };
-        walk_typed_expr_for_must_await(body, &contracts, &mut violations);
+        walk_typed_expr_for_must_use(body, &contracts, &mut violations);
     };
     for function in &typed_module.functions {
         collect(&function.body, &function.name);
@@ -30801,10 +30632,10 @@ fn collect_discard_contract_violations(
     violations
 }
 
-/// Visits a typed expression to check must-await requirements.
-fn walk_typed_expr_for_must_await(
+/// Visits a typed expression to check must-use requirements.
+fn walk_typed_expr_for_must_use(
     expr: &typed::TypedExpr,
-    must_await_functions: &DiscardContracts<'_>,
+    contracts: &DiscardContracts<'_>,
     violations: &mut Vec<TypecheckViolation>,
 ) {
     if let typed::TypedExprKind::Block {
@@ -30815,35 +30646,31 @@ fn walk_typed_expr_for_must_await(
             match &stmt.kind {
                 typed::TypedStmtKind::Let { value, .. }
                 | typed::TypedStmtKind::Var { value, .. } => {
-                    walk_typed_expr_for_must_await(value, must_await_functions, violations);
+                    walk_typed_expr_for_must_use(value, contracts, violations);
                 }
                 typed::TypedStmtKind::Assign { target, value, .. } => {
-                    walk_typed_expr_for_must_await(target, must_await_functions, violations);
-                    walk_typed_expr_for_must_await(value, must_await_functions, violations);
+                    walk_typed_expr_for_must_use(target, contracts, violations);
+                    walk_typed_expr_for_must_use(value, contracts, violations);
                 }
                 typed::TypedStmtKind::Expr { expr } => {
                     if let Some(violation) =
-                        detect_must_await_unused(expr, must_await_functions.must_await_functions)
-                    {
-                        violations.push(violation);
-                    } else if let Some(violation) =
-                        detect_must_use_unused(expr, must_await_functions)
+                        detect_must_use_unused(expr, contracts)
                     {
                         violations.push(violation);
                     }
-                    walk_typed_expr_for_must_await(expr, must_await_functions, violations);
+                    walk_typed_expr_for_must_use(expr, contracts, violations);
                 }
                 typed::TypedStmtKind::Defer { expr } => {
-                    walk_typed_expr_for_must_await(expr, must_await_functions, violations);
+                    walk_typed_expr_for_must_use(expr, contracts, violations);
                 }
                 typed::TypedStmtKind::Expect { condition }
                 | typed::TypedStmtKind::Require { condition } => {
-                    walk_typed_expr_for_must_await(condition, must_await_functions, violations);
+                    walk_typed_expr_for_must_use(condition, contracts, violations);
                 }
             }
         }
         if let Some(tail_expr) = tail.as_ref() {
-            walk_typed_expr_for_must_await(tail_expr, must_await_functions, violations);
+            walk_typed_expr_for_must_use(tail_expr, contracts, violations);
         }
         return;
     }
@@ -30851,47 +30678,48 @@ fn walk_typed_expr_for_must_await(
     match &expr.kind {
         typed::TypedExprKind::Record { fields, .. } => {
             for (_, value) in fields {
-                walk_typed_expr_for_must_await(value, must_await_functions, violations);
+                walk_typed_expr_for_must_use(value, contracts, violations);
             }
         }
         typed::TypedExprKind::Tuple { elements } | typed::TypedExprKind::Array { elements } => {
             for element in elements {
-                walk_typed_expr_for_must_await(element, must_await_functions, violations);
+                walk_typed_expr_for_must_use(element, contracts, violations);
             }
         }
         typed::TypedExprKind::ArrayRepeat { value, .. } => {
-            walk_typed_expr_for_must_await(value, must_await_functions, violations);
+            walk_typed_expr_for_must_use(value, contracts, violations);
         }
         typed::TypedExprKind::Literal(_)
         | typed::TypedExprKind::Identifier { .. }
         | typed::TypedExprKind::ExternAddress { .. }
+        | typed::TypedExprKind::TaskOp { argument: None, .. }
         | typed::TypedExprKind::LoopControl { value: None, .. }
         | typed::TypedExprKind::Unknown => {}
         typed::TypedExprKind::InterpolatedString { segments } => {
             for segment in segments {
                 if let typed::TypedInterpolatedStringSegment::Expr { expr } = segment {
-                    walk_typed_expr_for_must_await(expr, must_await_functions, violations);
+                    walk_typed_expr_for_must_use(expr, contracts, violations);
                 }
             }
         }
         typed::TypedExprKind::AsCast { expr, .. }
         | typed::TypedExprKind::FunctionAddress { function: expr } => {
-            walk_typed_expr_for_must_await(expr, must_await_functions, violations);
+            walk_typed_expr_for_must_use(expr, contracts, violations);
         }
         typed::TypedExprKind::For { iterator, body, .. } => {
-            walk_typed_expr_for_must_await(iterator, must_await_functions, violations);
-            walk_typed_expr_for_must_await(body, must_await_functions, violations);
+            walk_typed_expr_for_must_use(iterator, contracts, violations);
+            walk_typed_expr_for_must_use(body, contracts, violations);
         }
         typed::TypedExprKind::Call { callee, args, .. } => {
-            walk_typed_expr_for_must_await(callee, must_await_functions, violations);
+            walk_typed_expr_for_must_use(callee, contracts, violations);
             for arg in args {
-                walk_typed_expr_for_must_await(arg, must_await_functions, violations);
+                walk_typed_expr_for_must_use(arg, contracts, violations);
             }
         }
         typed::TypedExprKind::Lambda { body, .. }
         | typed::TypedExprKind::Rec { target: body, .. }
         | typed::TypedExprKind::EffectBlock { body, .. }
-        | typed::TypedExprKind::Async { body, .. }
+        | typed::TypedExprKind::TaskBody { body, .. }
         | typed::TypedExprKind::Unsafe { body }
         | typed::TypedExprKind::Propagate { expr: body }
         | typed::TypedExprKind::Return { value: Some(body) }
@@ -30899,118 +30727,90 @@ fn walk_typed_expr_for_must_await(
             value: Some(body), ..
         }
         | typed::TypedExprKind::Loop { body } => {
-            walk_typed_expr_for_must_await(body, must_await_functions, violations);
+            walk_typed_expr_for_must_use(body, contracts, violations);
         }
         typed::TypedExprKind::Return { value: None } => {}
         typed::TypedExprKind::Binary { left, right, .. } => {
-            walk_typed_expr_for_must_await(left, must_await_functions, violations);
-            walk_typed_expr_for_must_await(right, must_await_functions, violations);
+            walk_typed_expr_for_must_use(left, contracts, violations);
+            walk_typed_expr_for_must_use(right, contracts, violations);
         }
         typed::TypedExprKind::FieldAccess { target, .. }
         | typed::TypedExprKind::TupleAccess { target, .. } => {
-            walk_typed_expr_for_must_await(target, must_await_functions, violations);
+            walk_typed_expr_for_must_use(target, contracts, violations);
         }
         typed::TypedExprKind::Index { target, index } => {
-            walk_typed_expr_for_must_await(target, must_await_functions, violations);
-            walk_typed_expr_for_must_await(index, must_await_functions, violations);
+            walk_typed_expr_for_must_use(target, contracts, violations);
+            walk_typed_expr_for_must_use(index, contracts, violations);
         }
         typed::TypedExprKind::IfElse {
             condition,
             then_branch,
             else_branch,
         } => {
-            walk_typed_expr_for_must_await(condition, must_await_functions, violations);
-            walk_typed_expr_for_must_await(then_branch, must_await_functions, violations);
-            walk_typed_expr_for_must_await(else_branch, must_await_functions, violations);
+            walk_typed_expr_for_must_use(condition, contracts, violations);
+            walk_typed_expr_for_must_use(then_branch, contracts, violations);
+            walk_typed_expr_for_must_use(else_branch, contracts, violations);
         }
         typed::TypedExprKind::While {
             condition, body, ..
         } => {
-            walk_typed_expr_for_must_await(condition, must_await_functions, violations);
-            walk_typed_expr_for_must_await(body, must_await_functions, violations);
+            walk_typed_expr_for_must_use(condition, contracts, violations);
+            walk_typed_expr_for_must_use(body, contracts, violations);
         }
         typed::TypedExprKind::Match { target, arms, .. } => {
-            walk_typed_expr_for_must_await(target, must_await_functions, violations);
+            walk_typed_expr_for_must_use(target, contracts, violations);
             for arm in arms {
                 if let Some(guard) = &arm.guard {
-                    walk_typed_expr_for_must_await(guard, must_await_functions, violations);
+                    walk_typed_expr_for_must_use(guard, contracts, violations);
                 }
-                walk_typed_expr_for_must_await(&arm.body, must_await_functions, violations);
+                walk_typed_expr_for_must_use(&arm.body, contracts, violations);
             }
         }
         typed::TypedExprKind::PerformCall { call } => {
-            walk_typed_expr_for_must_await(&call.argument, must_await_functions, violations);
+            walk_typed_expr_for_must_use(&call.argument, contracts, violations);
         }
         typed::TypedExprKind::Resume { value } => {
-            walk_typed_expr_for_must_await(value, must_await_functions, violations);
+            walk_typed_expr_for_must_use(value, contracts, violations);
         }
         typed::TypedExprKind::Handle { target, handler } => {
-            walk_typed_expr_for_must_await(target, must_await_functions, violations);
+            walk_typed_expr_for_must_use(target, contracts, violations);
             for entry in &handler.entries {
                 match entry {
                     typed::TypedHandlerEntry::Operation { body, .. }
                     | typed::TypedHandlerEntry::Return { body, .. } => {
-                        walk_typed_expr_for_must_await(body, must_await_functions, violations);
+                        walk_typed_expr_for_must_use(body, contracts, violations);
                     }
                 }
             }
         }
-        typed::TypedExprKind::Await { expr: inner }
-        | typed::TypedExprKind::Yield { expr: inner }
+        typed::TypedExprKind::Yield { expr: inner }
         | typed::TypedExprKind::Spawn { expr: inner }
-        | typed::TypedExprKind::Join { expr: inner } => {
-            walk_typed_expr_for_must_await(inner, must_await_functions, violations);
+        | typed::TypedExprKind::Join { expr: inner }
+        | typed::TypedExprKind::TaskOp { argument: Some(inner), .. } => {
+            walk_typed_expr_for_must_use(inner, contracts, violations);
         }
         typed::TypedExprKind::Asm {
             outputs, inputs, ..
         } => {
             for output in outputs {
-                walk_typed_expr_for_must_await(&output.target, must_await_functions, violations);
+                walk_typed_expr_for_must_use(&output.target, contracts, violations);
             }
             for input in inputs {
-                walk_typed_expr_for_must_await(&input.expr, must_await_functions, violations);
+                walk_typed_expr_for_must_use(&input.expr, contracts, violations);
             }
         }
         typed::TypedExprKind::LlvmIr { inputs, .. } => {
             for input in inputs {
-                walk_typed_expr_for_must_await(input, must_await_functions, violations);
+                walk_typed_expr_for_must_use(input, contracts, violations);
             }
         }
         typed::TypedExprKind::FormatCall { args, .. } => {
             for arg in args {
-                walk_typed_expr_for_must_await(arg, must_await_functions, violations);
+                walk_typed_expr_for_must_use(arg, contracts, violations);
             }
         }
         typed::TypedExprKind::Block { .. } => {}
     }
-}
-
-/// Detects an unawaited result from a must-await function.
-fn detect_must_await_unused(
-    expr: &typed::TypedExpr,
-    must_await_functions: &HashSet<String>,
-) -> Option<TypecheckViolation> {
-    if let typed::TypedExprKind::Await { .. } = &expr.kind {
-        return None;
-    }
-    let (callee_name, is_call) = match &expr.kind {
-        typed::TypedExprKind::Call { callee, .. } => match &callee.kind {
-            typed::TypedExprKind::Identifier { ident } => (Some(ident.name.clone()), true),
-            _ => (None, true),
-        },
-        _ => (None, false),
-    };
-    if !is_call {
-        return None;
-    }
-    let name = callee_name?;
-    if !must_await_functions.contains(&name) {
-        return None;
-    }
-    if !is_future_or_task_type(&expr.ty) {
-        return None;
-    }
-    Some(TypecheckViolation::must_await_unused(expr.span, Some(name)))
 }
 
 /// Detects a must-use value discarded by a non-tail expression statement.
@@ -31088,12 +30888,6 @@ fn must_use_function_owner<'a>(
         .collect::<Vec<_>>()
         .join(".");
     contracts.must_use.functions.get(&name).cloned()
-}
-
-/// Checks whether the type is Future or Task.
-fn is_future_or_task_type(ty: &str) -> bool {
-    let ty = ty.trim();
-    ty == "Future" || ty == "Task" || ty.starts_with("Future<") || ty.starts_with("Task<")
 }
 
 #[cfg(test)]

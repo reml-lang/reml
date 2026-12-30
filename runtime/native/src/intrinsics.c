@@ -2625,7 +2625,36 @@ typedef struct reml_async_task {
     struct reml_async_task* next;
     bool scoped_member;   /* task_scope.spawn で起動した子 */
     bool dispatched;   /* ワーカーへ渡したタスク。正常終了前に完了を待つ */
+    uint64_t awaited_task;   /* 完了を待っている子。取消しの要求をこの子へ伝える */
+    enum {
+        REML_TASK_DETACHED = 0,
+        REML_TASK_SPAWNED,       /* `spawn`。`panic` を `scope` へ知らせる */
+        REML_TASK_SPAWNED_TRY,   /* `try spawn`。`Err` も `scope` へ知らせる */
+        REML_TASK_RACE_ARM,      /* `race` の枝。最初の完了を `race` へ知らせる */
+    } structure;
+    int64_t race_index;
+    bool failure_taken;   /* 失敗を `scope` が引き取った */
 } reml_async_task_t;
+
+/** 実行中の `scope` か `race`。始めたスレッドの上で入れ子になる。 */
+typedef struct reml_scope_frame {
+    uint64_t scope_id;
+    struct reml_scope_frame* outer;   /* 同じタスクの、外側の `scope` */
+    struct reml_scope_frame* next;    /* `g_scope_frames` の次 */
+    atomic_bool failed;
+    void* failure;    /* 最初に `panic` した子の失敗 */
+    void* returned;   /* `try spawn` の子が最初に返した `Err` */
+    size_t cleanup_depth;       /* 始めたときの後始末の深さ */
+    uint64_t panic_generation;  /* 始めたときの `panic` の状態 */
+    int64_t race_count;
+    uint64_t race_winner;
+} reml_scope_frame_t;
+
+static reml_scope_frame_t* g_scope_frames = NULL;
+static REML_THREAD_LOCAL reml_scope_frame_t* g_scope_innermost = NULL;
+/* 選んだ枝の結果。`race_wait` が置き、直後の `race_take` が取り出す。 */
+static REML_THREAD_LOCAL void* g_race_value = NULL;
+static REML_THREAD_LOCAL void* g_race_failure = NULL;
 
 typedef struct {
     reml_resume_frame_t frame;
@@ -2636,8 +2665,8 @@ static reml_async_task_t* g_async_task_head = NULL;
 static pthread_mutex_t g_async_task_mutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t g_async_task_completed = PTHREAD_COND_INITIALIZER;
 static REML_THREAD_LOCAL reml_async_task_t* g_async_task_running = NULL;
-/* Number of threads currently inside `reml_async_task_run`. While it is zero no thread has a
- * running task, so cancellation polling can return without touching thread-local storage
+/* Number of threads currently inside `reml_async_task_run` or a `scope`. While it is zero no
+ * wait can be interrupted, so cancellation polling can return without touching thread-local storage
  * (which costs a function call per access on some platforms). A thread's own increment is
  * sequenced before its own polls, so a thread that runs a task always observes a non-zero value. */
 static atomic_int g_async_task_running_threads = 0;
@@ -3376,6 +3405,10 @@ static reml_async_task_t* reml_async_task_new(void* payload, bool started) {
     task->scope_cancel_requested = false;
     task->scoped_member = false;
     task->dispatched = false;
+    task->awaited_task = 0;
+    task->structure = REML_TASK_DETACHED;
+    task->race_index = 0;
+    task->failure_taken = false;
     task->queued_payload = payload;
     task->failure = NULL;
     task->result = NULL;
@@ -3488,6 +3521,7 @@ int reml_std_concurrency_task_bind_cancel_token(void* task_value, void* token_va
     return tracked != NULL ? 1 : 0;
 }
 
+/** 取消しを要求する。`join` などで子を待っているタスクへの要求は、その子にも伝える。 */
 static bool reml_async_task_request_locked(reml_async_task_t* task, reml_string_t reason) {
     if (!task || task->completed || task->cancel_requested) {
         return false;
@@ -3500,7 +3534,56 @@ static bool reml_async_task_request_locked(reml_async_task_t* task, reml_string_
     if (task->cancel_token) {
         reml_std_concurrency_task_cancel_token_cancel(task->cancel_token);
     }
+    if (task->awaited_task != 0) {
+        (void)reml_async_task_request_locked(
+            reml_async_task_lookup_locked(task->awaited_task), (reml_string_t){0}
+        );
+    }
+    // `scope` の終わりで待っているタスクを起こす。
+    pthread_cond_broadcast(&g_async_task_completed);
     return true;
+}
+
+/**
+ * このスレッドが入っている `scope` のうち、子が失敗し、今の処理を中断するものを返す。
+ * 後始末は中断しない。ただし、その後始末の中で始めた `scope` なら中断する。
+ */
+static reml_scope_frame_t* reml_scope_interrupting(void) {
+    size_t depth = reml_panic_cleanup_depth();
+    for (reml_scope_frame_t* frame = g_scope_innermost; frame != NULL; frame = frame->outer) {
+        if (frame->cleanup_depth >= depth && atomic_load_explicit(&frame->failed, memory_order_acquire)) {
+            return frame;
+        }
+    }
+    return NULL;
+}
+
+static bool reml_async_wait_interrupted_locked(void) {
+    return reml_scope_interrupting() != NULL
+        || (!reml_panic_in_cleanup() && g_async_task_running != NULL
+            && g_async_task_running->cancel_requested);
+}
+
+/**
+ * 実行中のタスクが `task` の完了を待ち始めることを記録し、待つ側のタスクを返す。
+ * 待つ側がすでに取り消されていれば、`task` へもすぐに要求する。後始末の中の待機では何もしない。
+ */
+static reml_async_task_t* reml_async_task_await_begin_locked(reml_async_task_t* task) {
+    reml_async_task_t* owner = g_async_task_running;
+    if (owner == NULL || reml_panic_in_cleanup()) {
+        return NULL;
+    }
+    owner->awaited_task = task->id;
+    if (owner->cancel_requested) {
+        (void)reml_async_task_request_locked(task, (reml_string_t){0});
+    }
+    return owner;
+}
+
+static void reml_async_task_await_end_locked(reml_async_task_t* owner) {
+    if (owner != NULL) {
+        owner->awaited_task = 0;
+    }
 }
 
 void reml_native_task_request_cancel_v1(void* task, void* reason) {
@@ -3524,8 +3607,11 @@ bool reml_native_task_cancel_requested_v1(void) {
     if (atomic_load_explicit(&g_async_task_running_threads, memory_order_relaxed) == 0) {
         return false;
     }
+    if (reml_scope_interrupting() != NULL) {
+        return true;
+    }
     reml_async_task_t* task = g_async_task_running;
-    if (task == NULL) {
+    if (task == NULL || reml_panic_in_cleanup()) {
         return false;
     }
     pthread_mutex_lock(&g_async_task_mutex);
@@ -3537,6 +3623,14 @@ bool reml_native_task_cancel_requested_v1(void) {
 bool reml_native_task_poll_cancellation_v1(void) {
     if (atomic_load_explicit(&g_async_task_running_threads, memory_order_relaxed) == 0) {
         return false;
+    }
+    reml_scope_frame_t* scope = reml_scope_interrupting();
+    if (scope != NULL) {
+        if (reml_panic_generation() != scope->panic_generation) {
+            return false;
+        }
+        reml_panic_interrupt_scope(scope->cleanup_depth);
+        return true;
     }
     reml_async_task_t* task = g_async_task_running;
     if (!task || reml_panic_generation() != 0) {
@@ -3632,7 +3726,10 @@ static void reml_async_task_scope_run_queued(uint64_t scope_id) {
     }
     pthread_mutex_lock(&g_async_task_mutex);
     for (reml_async_task_t* task = g_async_task_head; task != NULL; task = task->next) {
-        if (task->scope_id == scope_id && !task->joined && reml_async_task_run_queued_locked(task)) {
+        if (task->scope_id == scope_id && !task->joined && !task->started) {
+            reml_async_task_t* owner = reml_async_task_await_begin_locked(task);
+            (void)reml_async_task_run_queued_locked(task);
+            reml_async_task_await_end_locked(owner);
             break;
         }
     }
@@ -3685,6 +3782,11 @@ static bool reml_async_task_scope_cleanup(
 
     uint64_t start = reml_async_monotonic_ms();
     while (pending > 0 && (child_failure == NULL || *child_failure == NULL)) {
+        // 待っている側への取消しは、本体の失敗と同じように残りの子へ伝える。
+        if (reml_native_task_cancel_requested_v1()) {
+            cancel_for_body_failure = true;
+            break;
+        }
         if (timeout_ms >= 0 && reml_async_monotonic_ms() - start >= (uint64_t)timeout_ms) {
             break;
         }
@@ -3921,6 +4023,15 @@ static void* reml_async_task_scope_run(
         }
         return NULL;
     }
+    if (structural_errors && reml_native_task_poll_cancellation_v1()) {
+        dec_ref(result);
+        reml_panic_dispose_task_failure(child_failure);
+        if (!cleaned) {
+            static const char message[] = "task scope cleanup incomplete";
+            reml_panic_raise(message, sizeof(message) - 1);
+        }
+        return NULL;
+    }
     if (child_failure != NULL) {
         if (failed) {
             reml_panic_dispose_task_failure(child_failure);
@@ -4047,13 +4158,74 @@ int reml_std_concurrency_task_scope_cleanup_stats(
     return 1;
 }
 
+static reml_scope_frame_t* reml_scope_frame_find_locked(uint64_t scope_id) {
+    reml_scope_frame_t* frame = g_scope_frames;
+    while (frame != NULL && frame->scope_id != scope_id) {
+        frame = frame->next;
+    }
+    return frame;
+}
+
+/** 未完了の子へ取消しを要求する。 */
+static void reml_scope_cancel_children_locked(uint64_t scope_id) {
+    for (reml_async_task_t* task = g_async_task_head; task != NULL; task = task->next) {
+        if (task->scope_id == scope_id && !task->completed
+            && reml_async_task_request_locked(task, (reml_string_t){0})) {
+            task->scope_cancel_requested = true;
+        }
+    }
+}
+
+/** 完了した子の結果を `scope` に反映する。取り消した子の終わりは失敗に数えない。 */
+static void reml_scope_child_completed_locked(reml_async_task_t* task) {
+    if (task->structure == REML_TASK_DETACHED) {
+        return;
+    }
+    reml_scope_frame_t* frame = reml_scope_frame_find_locked(task->scope_id);
+    if (task->structure == REML_TASK_RACE_ARM) {
+        if (frame != NULL && frame->race_winner == 0) {
+            frame->race_winner = task->id;
+        }
+        return;
+    }
+    bool panicked = task->failure != NULL && !reml_panic_task_failure_is_cancellation(task->failure);
+    bool returned = false;
+    if (task->structure == REML_TASK_SPAWNED_TRY && task->failure == NULL) {
+        if (reml_is_ctor_Err(task->result)) {
+            returned = true;
+        } else {
+            void* result = task->result;
+            task->result = reml_adt_payload(result);
+            inc_ref(task->result);
+            dec_ref(result);
+        }
+    }
+    if (!panicked && !returned) {
+        return;
+    }
+    task->failure_taken = true;
+    if (frame == NULL || atomic_load_explicit(&frame->failed, memory_order_relaxed)) {
+        return;
+    }
+    if (panicked) {
+        frame->failure = task->failure;
+        task->failure = NULL;
+    } else {
+        frame->returned = task->result;
+        task->result = NULL;
+    }
+    atomic_store_explicit(&frame->failed, true, memory_order_release);
+    reml_scope_cancel_children_locked(frame->scope_id);
+}
+
 /** 終了時の後始末を終えた結果を、待機しているスレッドに公開する。 */
 static void reml_async_task_complete(reml_async_task_t* task, void* value, void* failure) {
     pthread_mutex_lock(&g_async_task_mutex);
     task->result = value;
     task->failure = failure;
-    reml_async_read_monotonic_ns(&task->completed_at_ns);
     task->completed = 1;
+    reml_scope_child_completed_locked(task);
+    reml_async_read_monotonic_ns(&task->completed_at_ns);
     bool discard = task->discard_result;
     if (discard) {
         reml_async_task_detach_locked(task);
@@ -4977,17 +5149,17 @@ static void* reml_async_await_perform(void* payload) {
 
 static void reml_async_task_run(reml_async_task_t* task, void* payload, void* (*resolve)(void*)) {
     reml_async_task_t* previous = g_async_task_running;
+    reml_scope_frame_t* waiting_scopes = g_scope_innermost;
     g_async_task_running = task;
+    g_scope_innermost = NULL;
     atomic_fetch_add_explicit(&g_async_task_running_threads, 1, memory_order_relaxed);
-    uint64_t before = reml_panic_generation();
+    void* waiting_panic = reml_panic_detach_state();
     void* value = reml_native_task_poll_cancellation_v1() ? NULL : resolve(payload);
-    if (reml_panic_generation() == before) {
+    if (reml_panic_generation() == 0) {
         reml_native_task_poll_cancellation_v1();
     }
-    void* failure = NULL;
-    if (before == 0 && reml_panic_generation() != before) {
-        failure = reml_panic_take_task_failure(true);
-    }
+    void* failure = reml_panic_generation() != 0 ? reml_panic_take_task_failure(true) : NULL;
+    reml_panic_attach_state(waiting_panic);
     if (value == payload) {
         inc_ref(value);
     }
@@ -4996,6 +5168,7 @@ static void reml_async_task_run(reml_async_task_t* task, void* payload, void* (*
         value = NULL;
     }
     g_async_task_running = previous;
+    g_scope_innermost = waiting_scopes;
     atomic_fetch_sub_explicit(&g_async_task_running_threads, 1, memory_order_relaxed);
     reml_async_task_complete(task, value, failure);
 }
@@ -5034,55 +5207,18 @@ static void* reml_async_select_candidate_main(void* argument) {
     return NULL;
 }
 
-/** 候補のFutureを、選択を待つワーカーと別のスレッドで実行する。 */
-void* reml_native_task_start_select_candidate_v1(void* future) {
-    inc_ref(future);
-    reml_async_task_t* task = reml_async_task_new(future, true);
+/** 現在のスレッドがタスクを実行中かを返す。取消しを受け取る可能性がある待機だけを区切るために使う。 */
+bool reml_native_task_is_running_v1(void) {
+    return g_async_task_running != NULL || g_scope_innermost != NULL;
+}
+
+/** キューへ渡し、タスクの値を返す。渡せないときはその場で最後まで実行する。 */
+static void* reml_async_task_dispatch(reml_async_task_t* task, void* payload) {
     uint64_t id = task->id;
-    pthread_t thread;
-    if (pthread_create(&thread, NULL, reml_async_select_candidate_main, task) != 0) {
-        pthread_mutex_lock(&g_async_task_mutex);
-        reml_async_task_detach_locked(task);
-        pthread_mutex_unlock(&g_async_task_mutex);
-        dec_ref(future);
-        reml_async_task_dispose(task);
-        return NULL;
-    }
-    pthread_detach(thread);
-    return reml_async_task_handle_new(id);
-}
-
-bool reml_native_task_is_select_candidate_v1(void) {
-    return g_async_select_candidate_thread;
-}
-
-/** 選択処理の所有権を解放する。スコープが持つ候補はスコープが回収する。 */
-void reml_native_task_release_select_candidate_v1(void* handle) {
-    uint64_t id = reml_async_task_id_from_value(handle, NULL);
-    pthread_mutex_lock(&g_async_task_mutex);
-    reml_async_task_t* task = id ? reml_async_task_lookup_locked(id) : NULL;
-    if (task == NULL || task->scope_id != 0 || task->joined) {
-        pthread_mutex_unlock(&g_async_task_mutex);
-        return;
-    }
-    task->discard_result = true;
-    bool completed = task->completed;
-    if (completed) {
-        reml_async_task_detach_locked(task);
-    }
-    pthread_mutex_unlock(&g_async_task_mutex);
-    if (completed) {
-        reml_async_task_dispose(task);
-    }
-}
-
-/** Handles `effect.async.spawn` and returns a task handle. */
-static void* reml_async_spawn_perform(void* payload) {
-    reml_async_task_t* task = reml_async_task_new(payload, false);
-    uint64_t id = task->id;
+    bool structured = task->structure != REML_TASK_DETACHED;
     int scheduled = 0;
-    // 呼び出し側のハンドラは別のスレッドから使えないため、ある間はその場で実行する。
-    if (reml_effect_stack_depth() == 0 && reml_async_scheduler_enqueue != NULL) {
+    // 呼び出し側のハンドラは別のスレッドから使えない。引き継ぐ起動では、ある間はその場で実行する。
+    if ((structured || reml_effect_stack_depth() == 0) && reml_async_scheduler_enqueue != NULL) {
         reml_async_task_frame_t* frame =
             (reml_async_task_frame_t*)mem_alloc(sizeof(reml_async_task_frame_t));
         frame->frame = (reml_resume_frame_t){.fn = reml_async_task_complete_resume};
@@ -5098,7 +5234,8 @@ static void* reml_async_spawn_perform(void* payload) {
     if (!scheduled) {
         pthread_mutex_lock(&g_async_task_mutex);
         // その場で実行するタスクは、打ち切られて未完了のまま残っても終了前に待たない。
-        task->dispatched = false;
+        // `scope` の子は `scope` が待つ。印は、呼び出し側のハンドラを隠すために残す。
+        task->dispatched = structured;
         reml_async_task_run_queued_locked(task);
         pthread_mutex_unlock(&g_async_task_mutex);
     }
@@ -5119,7 +5256,9 @@ static void reml_async_task_take_completed_locked(
     reml_async_task_detach_locked(task);
 }
 
-static bool reml_async_task_take(uint64_t id, void** value, void** cancellation) {
+static bool reml_async_task_take(
+    uint64_t id, void** value, void** cancellation, bool* failure_taken
+) {
     pthread_mutex_lock(&g_async_task_mutex);
     reml_async_task_t* task = reml_async_task_lookup_locked(id);
     if (!task || task == g_async_task_running || task->joined) {
@@ -5127,15 +5266,32 @@ static bool reml_async_task_take(uint64_t id, void** value, void** cancellation)
         return false;
     }
     task->joined = 1;
+    reml_async_task_t* owner = reml_async_task_await_begin_locked(task);
     while (!task->completed) {
+        if (!task->cancel_requested && reml_async_wait_interrupted_locked()) {
+            (void)reml_async_task_request_locked(task, (reml_string_t){0});
+            continue;
+        }
         if ((!reml_async_in_scheduler_thread() && !g_async_select_candidate_thread)
             || !reml_async_task_run_queued_locked(task)) {
             pthread_cond_wait(&g_async_task_completed, &g_async_task_mutex);
         }
     }
+    reml_async_task_await_end_locked(owner);
+    *failure_taken = task->failure_taken;
     reml_async_task_take_completed_locked(task, value, cancellation);
     pthread_mutex_unlock(&g_async_task_mutex);
     reml_async_task_dispose(task);
+    return true;
+}
+
+/** 待つ側が取り消されていれば、回収した結果を捨てて取消しを送出する。 */
+static bool reml_async_task_join_cancelled(void* value, void* failure) {
+    if (!reml_native_task_poll_cancellation_v1()) {
+        return false;
+    }
+    dec_ref(value);
+    reml_panic_dispose_task_failure(failure);
     return true;
 }
 
@@ -5295,8 +5451,12 @@ void* reml_native_task_join_result_v1(void* task) {
         return NULL;
     }
     void* cancellation = NULL;
-    if (!reml_async_task_take(id, &value, &cancellation)) {
+    bool failure_taken = false;
+    if (!reml_async_task_take(id, &value, &cancellation, &failure_taken)) {
         return reml_async_error_result(11, "task was already joined or is invalid", false);
+    }
+    if (reml_async_task_join_cancelled(value, cancellation)) {
+        return NULL;
     }
     if (cancellation) {
         return reml_panic_task_failure_result(cancellation, false);
@@ -5304,35 +5464,53 @@ void* reml_native_task_join_result_v1(void* task) {
     return reml_result_ok_payload(value);
 }
 
-/** 標準APIの起動。`scope_id` が0でなければ、そのスコープの子として登録する。 */
-void* reml_native_task_spawn_v1(void* future, uint64_t scope_id) {
+/** 標準関数の起動。`scope_id` が0でなければ、そのスコープの子として登録する。 */
+void* reml_native_task_spawn_v1(void* work, uint64_t scope_id) {
     uint64_t previous = g_async_task_scope_current;
     if (scope_id != 0) {
         g_async_task_scope_current = scope_id;
     }
-    void* handle = reml_async_spawn_perform(future);
+    reml_async_task_t* task = reml_async_task_new(work, false);
     g_async_task_scope_current = previous;
     if (scope_id != 0) {
-        uint64_t id = reml_async_task_id_from_value(handle, NULL);
         pthread_mutex_lock(&g_async_task_mutex);
-        reml_async_task_t* task = reml_async_task_lookup_locked(id);
-        if (task != NULL) {
-            task->scoped_member = true;
+        task->scoped_member = true;
+        if (reml_scope_frame_find_locked(scope_id) != NULL) {
+            task->structure = REML_TASK_SPAWNED;
         }
         pthread_mutex_unlock(&g_async_task_mutex);
     }
-    return handle;
+    return reml_async_task_dispatch(task, work);
 }
 
-/** `task_scope.cancel_all` の対象となる、未完了の子へ取消しを要求する。 */
+/** `task_scope.cancel` の対象となる、未完了の子へ取消しを要求する。 */
 void reml_native_task_scope_cancel_members_v1(uint64_t scope_id) {
     pthread_mutex_lock(&g_async_task_mutex);
     for (reml_async_task_t* task = g_async_task_head; task != NULL; task = task->next) {
-        if (task->scope_id == scope_id && task->scoped_member && !task->joined && !task->completed) {
+        if (task->scope_id == scope_id && !task->joined && !task->completed
+            && (task->scoped_member || task->structure != REML_TASK_DETACHED)) {
             (void)reml_async_task_request_locked(task, (reml_string_t){0});
         }
     }
     pthread_mutex_unlock(&g_async_task_mutex);
+}
+
+static bool reml_scope_wait(reml_scope_frame_t* frame, bool first, bool until_done);
+
+/**
+ * 言語の `scope` なら、子の完了だけを待って true を返す。結果と失敗は `join` と `scope` が受け取る。
+ */
+bool reml_native_task_scope_wait_children_v1(uint64_t scope_id) {
+    pthread_mutex_lock(&g_async_task_mutex);
+    reml_scope_frame_t* frame = reml_scope_frame_find_locked(scope_id);
+    pthread_mutex_unlock(&g_async_task_mutex);
+    if (frame == NULL) {
+        return false;
+    }
+    if (!reml_scope_wait(frame, false, false)) {
+        (void)reml_native_task_poll_cancellation_v1();
+    }
+    return true;
 }
 
 /** `task_scope.join_all`。起動順に回収し、最初の失敗を返す。すべて成功すれば NULL。 */
@@ -5377,7 +5555,270 @@ void reml_native_task_drain_spawned_v1(void) {
     pthread_mutex_unlock(&g_async_task_mutex);
 }
 
-/** 旧来の `join` は成功値をそのまま返し、取消しは呼び出し元へ伝える。 */
+/** 式の `scope` か `race` を始め、`TaskScope` の値を返す。 */
+static void* reml_scope_enter(void) {
+    reml_scope_frame_t* frame = calloc(1, sizeof(*frame));
+    if (frame == NULL) {
+        panic("scope allocation failed");
+    }
+    frame->scope_id = reml_std_concurrency_task_scope_begin("scope");
+    frame->outer = g_scope_innermost;
+    frame->cleanup_depth = reml_panic_cleanup_depth();
+    frame->panic_generation = reml_panic_generation();
+    atomic_init(&frame->failed, false);
+    pthread_mutex_lock(&g_async_task_mutex);
+    frame->next = g_scope_frames;
+    g_scope_frames = frame;
+    pthread_mutex_unlock(&g_async_task_mutex);
+    g_scope_innermost = frame;
+    atomic_fetch_add_explicit(&g_async_task_running_threads, 1, memory_order_relaxed);
+    return reml_box_i64((int64_t)frame->scope_id);
+}
+
+/** 閉じていなければ、その `scope` を返す。中の `scope` は先に閉じるので、いつも最も内側にある。 */
+static reml_scope_frame_t* reml_scope_open_frame(void* token) {
+    reml_scope_frame_t* frame = g_scope_innermost;
+    return frame != NULL && frame->scope_id == (uint64_t)reml_unbox_i64(token) ? frame : NULL;
+}
+
+/**
+ * 子がすべて終わるまで待つ。`race` では最初の1つを待つ。
+ *
+ * 待っている側が中断されたら false を返す。取消しを要求した後の待機は `until_done` を指定し、
+ * 始まっていない子をこのスレッドで終わらせる。
+ */
+static bool reml_scope_wait(reml_scope_frame_t* frame, bool first, bool until_done) {
+    pthread_mutex_lock(&g_async_task_mutex);
+    for (;;) {
+        if (!until_done && reml_async_wait_interrupted_locked()) {
+            pthread_mutex_unlock(&g_async_task_mutex);
+            return false;
+        }
+        if (first && frame->race_winner != 0) {
+            break;
+        }
+        reml_async_task_t* pending = NULL;
+        reml_async_task_t* queued = NULL;
+        for (reml_async_task_t* task = g_async_task_head; task != NULL; task = task->next) {
+            if (task->scope_id != frame->scope_id || task->completed) {
+                continue;
+            }
+            pending = task;
+            if (!task->started && (queued == NULL || task->id < queued->id)) {
+                queued = task;
+            }
+        }
+        if (pending == NULL) {
+            break;
+        }
+        if (queued != NULL
+            && (until_done || reml_async_in_scheduler_thread() || g_async_select_candidate_thread)) {
+            reml_async_task_t* owner = reml_async_task_await_begin_locked(queued);
+            (void)reml_async_task_run_queued_locked(queued);
+            reml_async_task_await_end_locked(owner);
+            continue;
+        }
+        pthread_cond_wait(&g_async_task_completed, &g_async_task_mutex);
+    }
+    pthread_mutex_unlock(&g_async_task_mutex);
+    return true;
+}
+
+/** 終わった子を回収し、`scope` を取り除く。子の失敗があれば呼び出し元へ伝える。 */
+static void reml_scope_dismantle(reml_scope_frame_t* frame) {
+    reml_async_task_scope_join_completed_all(frame->scope_id, NULL);
+    reml_std_concurrency_task_scope_leave(frame->scope_id);
+    (void)reml_async_task_scope_finish_registered(frame->scope_id, false, NULL);
+    pthread_mutex_lock(&g_async_task_mutex);
+    reml_async_task_scope_reclaim_locked(frame->scope_id);
+    reml_scope_frame_t** link = &g_scope_frames;
+    while (*link != frame) {
+        link = &(*link)->next;
+    }
+    *link = frame->next;
+    bool owner_cancelled = g_async_task_running != NULL && g_async_task_running->cancel_requested;
+    pthread_mutex_unlock(&g_async_task_mutex);
+    g_scope_innermost = frame->outer;
+    atomic_fetch_sub_explicit(&g_async_task_running_threads, 1, memory_order_relaxed);
+    if (atomic_load_explicit(&frame->failed, memory_order_acquire)) {
+        reml_panic_resolve_scope(
+            frame->failure, frame->returned, frame->cleanup_depth, frame->panic_generation,
+            owner_cancelled && frame->cleanup_depth == 0
+        );
+    }
+    free(frame);
+}
+
+/** 残りの子を取り消し、後始末を待って閉じる。 */
+static void reml_scope_abort(reml_scope_frame_t* frame) {
+    pthread_mutex_lock(&g_async_task_mutex);
+    reml_scope_cancel_children_locked(frame->scope_id);
+    pthread_mutex_unlock(&g_async_task_mutex);
+    // `Task.cancellation` で渡した印も取消しにする。
+    (void)reml_async_task_scope_finish_registered(frame->scope_id, true, NULL);
+    (void)reml_scope_wait(frame, false, true);
+    reml_scope_dismantle(frame);
+}
+
+static void* reml_scope_finish(void* token) {
+    reml_scope_frame_t* frame = reml_scope_open_frame(token);
+    if (frame == NULL) {
+        return NULL;
+    }
+    if (reml_scope_wait(frame, false, false)) {
+        reml_scope_dismantle(frame);
+        return NULL;
+    }
+    if (atomic_load_explicit(&frame->failed, memory_order_acquire)) {
+        reml_scope_abort(frame);
+    } else {
+        // 外側の `scope` の失敗か、このタスクの取消し。後始末の `scope_close` が閉じる。
+        (void)reml_native_task_poll_cancellation_v1();
+    }
+    return NULL;
+}
+
+static void* reml_scope_close(void* token) {
+    reml_scope_frame_t* frame = reml_scope_open_frame(token);
+    if (frame != NULL) {
+        reml_scope_abort(frame);
+    }
+    return NULL;
+}
+
+/** 言語の `spawn`。最も内側の `scope` の子として起動する。呼び出し側のハンドラは引き継がない。 */
+static void* reml_scope_spawn(void* payload, bool propagates_error) {
+    reml_scope_frame_t* frame = g_scope_innermost;
+    if (frame == NULL) {
+        panic("spawn requires an enclosing scope");
+    }
+    uint64_t previous = g_async_task_scope_current;
+    g_async_task_scope_current = frame->scope_id;
+    reml_async_task_t* task = reml_async_task_new(payload, false);
+    g_async_task_scope_current = previous;
+    task->structure = propagates_error ? REML_TASK_SPAWNED_TRY : REML_TASK_SPAWNED;
+    return reml_async_task_dispatch(task, payload);
+}
+
+/** `race` の枝を、専用のスレッドで始める。ワーカーの空きを待つと、期限の枝が遅れて始まる。 */
+static bool reml_race_arm(void* payload) {
+    reml_scope_frame_t* frame = g_scope_innermost;
+    uint64_t previous = g_async_task_scope_current;
+    g_async_task_scope_current = frame->scope_id;
+    inc_ref(payload);
+    reml_async_task_t* task = reml_async_task_new(payload, true);
+    g_async_task_scope_current = previous;
+    task->structure = REML_TASK_RACE_ARM;
+    task->race_index = frame->race_count++;
+    pthread_t thread;
+    if (pthread_create(&thread, NULL, reml_async_select_candidate_main, task) != 0) {
+        pthread_mutex_lock(&g_async_task_mutex);
+        reml_async_task_detach_locked(task);
+        pthread_mutex_unlock(&g_async_task_mutex);
+        dec_ref(payload);
+        reml_async_task_dispose(task);
+        static const char message[] = "race could not start a thread";
+        reml_panic_raise(message, sizeof(message) - 1);
+        return false;
+    }
+    pthread_detach(thread);
+    return true;
+}
+
+/** 選ばれた枝の結果を取り出し、枝の番号を返す。残りに終わった枝があれば、次の候補にする。 */
+static int64_t reml_race_take_winner(reml_scope_frame_t* frame, void** value, void** failure) {
+    pthread_mutex_lock(&g_async_task_mutex);
+    reml_async_task_t* winner = reml_async_task_lookup_locked(frame->race_winner);
+    int64_t index = winner->race_index;
+    reml_async_task_take_completed_locked(winner, value, failure);
+    reml_async_task_t* next = NULL;
+    for (reml_async_task_t* task = g_async_task_head; task != NULL; task = task->next) {
+        if (task->scope_id == frame->scope_id && task->completed
+            && (next == NULL || task->race_index < next->race_index)) {
+            next = task;
+        }
+    }
+    frame->race_winner = next != NULL ? next->id : 0;
+    pthread_mutex_unlock(&g_async_task_mutex);
+    reml_async_task_dispose(winner);
+    return index;
+}
+
+static void* reml_race_wait(void* token) {
+    reml_scope_frame_t* frame = reml_scope_open_frame(token);
+    if (!reml_scope_wait(frame, true, false)) {
+        (void)reml_native_task_poll_cancellation_v1();
+        return NULL;
+    }
+    void* value = NULL;
+    void* failure = NULL;
+    int64_t index = reml_race_take_winner(frame, &value, &failure);
+    reml_scope_abort(frame);
+    // 後始末の待機で別のタスクを動かすことがあるので、終わってから置く。
+    g_race_value = value;
+    g_race_failure = failure;
+    return reml_box_i64(index);
+}
+
+static void* reml_race_take(void) {
+    void* value = g_race_value;
+    void* failure = g_race_failure;
+    g_race_value = NULL;
+    g_race_failure = NULL;
+    if (failure != NULL) {
+        reml_panic_restore_task_failure(failure);
+    }
+    return value;
+}
+
+/**
+ * `Task.race`・`first_ok`・`timeout` の本体。計算を同時に始め、残りの後始末を終えてから戻る。
+ *
+ * 1 は選んだ計算の値を `results[*winner]` に置いた。0 は `first_ok` ですべて `Err` だったか、
+ * 計算がなかった。-1 は計算の `panic` か、待っている側の取消しを送出した。
+ * `results` に置いた値の所有権は呼び出し元へ渡す。
+ */
+int32_t reml_native_task_race_works_v1(
+    void* const* works, size_t count, bool first_ok, size_t* winner, void** results
+) {
+    if (count == 0) {
+        return 0;
+    }
+    dec_ref(reml_scope_enter());
+    reml_scope_frame_t* frame = g_scope_innermost;
+    for (size_t index = 0; index < count; ++index) {
+        if (!reml_race_arm(works[index])) {
+            reml_scope_abort(frame);
+            return -1;
+        }
+    }
+    for (size_t remaining = count; remaining > 0; --remaining) {
+        if (!reml_scope_wait(frame, true, false)) {
+            reml_scope_abort(frame);
+            (void)reml_native_task_poll_cancellation_v1();
+            return -1;
+        }
+        void* value = NULL;
+        void* failure = NULL;
+        size_t index = (size_t)reml_race_take_winner(frame, &value, &failure);
+        if (failure != NULL) {
+            reml_scope_abort(frame);
+            dec_ref(value);
+            reml_panic_restore_task_failure(failure);
+            return -1;
+        }
+        results[index] = value;
+        if (!first_ok || !reml_is_ctor_Err(value)) {
+            *winner = index;
+            reml_scope_abort(frame);
+            return 1;
+        }
+    }
+    reml_scope_abort(frame);
+    return 0;
+}
+
+/** `join`。成功値を返す。子の失敗は `scope` が知らせ、個別に取り消した子は `panic` にする。 */
 static void* reml_async_join_perform(void* task) {
     void* value = NULL;
     uint64_t id = reml_async_task_id_from_value(task, &value);
@@ -5387,15 +5828,26 @@ static void* reml_async_join_perform(void* task) {
         }
         return value;
     }
-    void* cancellation = NULL;
-    if (!reml_async_task_take(id, &value, &cancellation)) {
-        reml_std_system_diagnostics_emit_effect(
-            "effects.handler.invalid_resume", "async join received stale or already joined task"
-        );
-        panic("async join received stale or already joined task");
+    void* failure = NULL;
+    bool failure_taken = false;
+    if (!reml_async_task_take(id, &value, &failure, &failure_taken)) {
+        static const char message[] = "task was already joined";
+        reml_panic_raise(message, sizeof(message) - 1);
+        return NULL;
     }
-    if (cancellation) {
-        reml_panic_restore_task_failure(cancellation);
+    if (reml_async_task_join_cancelled(value, failure)) {
+        return NULL;
+    }
+    if (failure || failure_taken) {
+        if (!failure || reml_panic_task_failure_is_cancellation(failure)) {
+            static const char message[] = "joined task was cancelled";
+            dec_ref(value);
+            reml_panic_dispose_task_failure(failure);
+            reml_panic_raise(message, sizeof(message) - 1);
+        } else {
+            reml_panic_restore_task_failure(failure);
+        }
+        return NULL;
     }
     return value;
 }
@@ -5831,6 +6283,38 @@ static void* reml_perform_impl(
             fprintf(stderr, "[io-trace] perform %s payload=%p\n", effect, payload);
         }
     }
+    static const char async_prefix[] = "effect.async.";
+    if (strncmp(effect, async_prefix, sizeof(async_prefix) - 1) == 0) {
+        const char* operation = effect + sizeof(async_prefix) - 1;
+        if (strcmp(operation, "spawn") == 0) {
+            return reml_scope_spawn(payload, false);
+        }
+        if (strcmp(operation, "spawn_try") == 0) {
+            return reml_scope_spawn(payload, true);
+        }
+        if (strcmp(operation, "join") == 0) {
+            return reml_async_join_perform(payload);
+        }
+        if (strcmp(operation, "scope_enter") == 0) {
+            return reml_scope_enter();
+        }
+        if (strcmp(operation, "scope_finish") == 0) {
+            return reml_scope_finish(payload);
+        }
+        if (strcmp(operation, "scope_close") == 0) {
+            return reml_scope_close(payload);
+        }
+        if (strcmp(operation, "race_arm") == 0) {
+            (void)reml_race_arm(payload);
+            return NULL;
+        }
+        if (strcmp(operation, "race_wait") == 0) {
+            return reml_race_wait(payload);
+        }
+        if (strcmp(operation, "race_take") == 0) {
+            return reml_race_take();
+        }
+    }
     reml_effect_frame_t* frame = reml_effect_stack_find(effect);
     if ((frame == NULL || frame->handler_ptr == NULL)
         && (strcmp(effect, "Time::sleep") == 0
@@ -5844,9 +6328,6 @@ static void* reml_perform_impl(
         if (strcmp(effect, "effect.async.await") == 0) {
             /* 現在のワーカーで待機を進め、同じキューに再開処理を預けない。 */
             return reml_async_resolve_payload(payload);
-        }
-        if (strcmp(effect, "effect.async.spawn") == 0) {
-            return reml_async_spawn_perform(payload);
         }
         reml_std_system_audit_emit_effect("effects.handler.invalid_resume");
         reml_std_system_diagnostics_emit_effect(
@@ -5886,12 +6367,6 @@ static void* reml_perform_impl(
                 return value;
             }
             return reml_async_await_perform(payload);
-        }
-        if (strcmp(effect, "effect.async.spawn") == 0) {
-            return reml_async_spawn_perform(payload);
-        }
-        if (strcmp(effect, "effect.async.join") == 0) {
-            return reml_async_join_perform(payload);
         }
         if (strcmp(effect, "Thread::spawn") == 0
             || strcmp(effect, "Thread.spawn") == 0

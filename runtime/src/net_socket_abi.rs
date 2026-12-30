@@ -9,7 +9,7 @@ use super::{
 };
 use crate::net_error_abi::stable_io_error_message;
 use crate::net_error_abi::{net_error_result, NetErrorKindTag};
-pub(super) use crate::net_socket_state::{SocketError, SocketState};
+pub(super) use crate::net_socket_state::{connect_until_cancelled, SocketError, SocketState};
 use crate::net_url_abi::{load_url_handle, url_id_from_boxed_value};
 use std::{
     ffi::c_void,
@@ -185,11 +185,9 @@ pub extern "C" fn Udp_u002Esend_to(
         .to_socket_addrs()
         .map(|peers| peers.collect::<Vec<_>>());
     let sent = sent.map_err(SocketError::Io).and_then(|peers| {
-        socket.run(
-            None,
-            || false,
-            |socket| socket.send_to(&payload, peers.as_slice()),
-        )
+        socket.run(None, crate::current_task_cancelled, |socket| {
+            socket.send_to(&payload, peers.as_slice())
+        })
     });
     match sent {
         Ok(sent) => {
@@ -203,6 +201,7 @@ pub extern "C" fn Udp_u002Esend_to(
             false,
             std::ptr::null_mut(),
         ),
+        Err(SocketError::Cancelled) => net_wait_cancelled(),
         Err(_) => invalid_udp_socket(),
     }
 }
@@ -223,7 +222,9 @@ pub extern "C" fn Udp_u002Erecv_from(socket: *mut c_void) -> *mut c_void {
     };
     let started = std::time::Instant::now();
     let mut buffer = vec![0_u8; u16::MAX as usize];
-    match socket.run(None, || false, |socket| socket.recv_from(&mut buffer)) {
+    match socket.run(None, crate::current_task_cancelled, |socket| {
+        socket.recv_from(&mut buffer)
+    }) {
         Ok((received, peer)) => {
             buffer.truncate(received);
             let peer_text = peer.to_string();
@@ -241,6 +242,7 @@ pub extern "C" fn Udp_u002Erecv_from(socket: *mut c_void) -> *mut c_void {
             false,
             std::ptr::null_mut(),
         ),
+        Err(SocketError::Cancelled) => net_wait_cancelled(),
         Err(_) => invalid_udp_socket(),
     }
 }
@@ -277,7 +279,14 @@ pub extern "C" fn Tcp_u002Econnect(url: *mut c_void) -> *mut c_void {
     };
     let peer = format!("{}:{}", url_handle.host(), url_handle.effective_port());
     let started = std::time::Instant::now();
-    match TcpStream::connect(&peer).and_then(make_tcp_stream_handle) {
+    let target = peer.clone();
+    let connected =
+        match connect_until_cancelled(std::ptr::null_mut(), move || TcpStream::connect(target)) {
+            Ok(stream) => make_tcp_stream_handle(stream),
+            Err(SocketError::Io(error)) => Err(error),
+            Err(_) => return net_wait_cancelled(),
+        };
+    match connected {
         Ok(stream) => {
             audit_tcp_connect(url_handle.raw(), &peer, &started);
             ok_result(stream)
@@ -334,7 +343,7 @@ pub extern "C" fn Tcp_u002Eaccept(listener: *mut c_void) -> *mut c_void {
         return invalid_tcp_listener();
     };
     let outcome = listener
-        .run(None, || false, TcpListener::accept)
+        .run(None, crate::current_task_cancelled, TcpListener::accept)
         .and_then(|(stream, peer)| {
             build_tcp_accept_tuple(stream, &peer.ip().to_string(), i64::from(peer.port()))
                 .map_err(SocketError::Io)
@@ -342,6 +351,7 @@ pub extern "C" fn Tcp_u002Eaccept(listener: *mut c_void) -> *mut c_void {
     match outcome {
         Ok(accepted) => ok_result(accepted),
         Err(SocketError::Io(error)) => tcp_accept_error(&error),
+        Err(SocketError::Cancelled) => net_wait_cancelled(),
         Err(_) => invalid_tcp_listener(),
     }
 }
@@ -404,12 +414,15 @@ pub extern "C" fn Tcp_u002Eread(stream: *mut c_void, max_bytes: i64) -> *mut c_v
         Err(error) => return error,
     };
     let mut buffer = vec![0_u8; max_bytes];
-    match stream_handle.run(None, || false, |mut stream| stream.read(&mut buffer)) {
+    match stream_handle.run(None, crate::current_task_cancelled, |mut stream| {
+        stream.read(&mut buffer)
+    }) {
         Ok(received) => {
             buffer.truncate(received);
             ok_result(unsafe { net_box_bytes(&buffer) })
         }
         Err(SocketError::Io(error)) => tcp_io_error_result(&error, "read"),
+        Err(SocketError::Cancelled) => net_wait_cancelled(),
         Err(_) => invalid_tcp_stream(),
     }
 }
@@ -432,9 +445,12 @@ pub extern "C" fn Tcp_u002Ewrite(stream: *mut c_void, bytes: *mut c_void) -> *mu
         Ok(bytes) => bytes,
         Err(error) => return error,
     };
-    match stream_handle.run(None, || false, |mut stream| stream.write(&bytes)) {
+    match stream_handle.run(None, crate::current_task_cancelled, |mut stream| {
+        stream.write(&bytes)
+    }) {
         Ok(written) => ok_result(unsafe { net_box_i64(written as i64) }),
         Err(SocketError::Io(error)) => tcp_io_error_result(&error, "write"),
+        Err(SocketError::Cancelled) => net_wait_cancelled(),
         Err(_) => invalid_tcp_stream(),
     }
 }
@@ -712,6 +728,17 @@ fn tcp_listen_error_result(error: &std::io::Error, url_id: usize) -> *mut c_void
         unsafe { net_box_i64(url_id as i64) },
     )
 }
+/// 実行中のタスクが取り消され、完了を待たずに戻るときの結果。
+fn net_wait_cancelled() -> *mut c_void {
+    net_error_result(
+        NetErrorKindTag::Timeout,
+        "network operation cancelled",
+        "net.cancelled",
+        false,
+        std::ptr::null_mut(),
+    )
+}
+
 fn invalid_udp_socket() -> *mut c_void {
     net_error_result(
         NetErrorKindTag::InvalidAddress,
@@ -1314,8 +1341,9 @@ pub(crate) mod socket_runtime_tests {
             .filter(|event| event.event_kind() == Some("net.udp.receive"))
             .map(normalize_audit_event)
             .collect();
-        let expected_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../tests/expected/runtime_smoke/net/current/std-canonical-net-udp-recv.audit.json");
+        let expected_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+            "../tests/expected/runtime_smoke/net/current/std-canonical-net-udp-recv.audit.json",
+        );
         let expected = fs::read_to_string(&expected_path)
             .unwrap_or_else(|err| panic!("failed to read {expected_path:?}: {err}"));
         let expected: Value = serde_json::from_str(&expected)
@@ -1750,8 +1778,9 @@ pub(crate) mod socket_runtime_tests {
         let result = super::tcp_accept_error(&std::io::ErrorKind::WouldBlock.into());
         let payload = decode_err_payload(result);
         let normalized = normalize_net_error(payload);
-        let expected_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../tests/expected/runtime_smoke/net/failure/current/tcp-accept-failed.error.json");
+        let expected_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(
+            "../tests/expected/runtime_smoke/net/failure/current/tcp-accept-failed.error.json",
+        );
         let expected = fs::read_to_string(&expected_path)
             .unwrap_or_else(|err| panic!("failed to read {expected_path:?}: {err}"));
         let expected: Value = serde_json::from_str(&expected)

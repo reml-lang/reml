@@ -38,7 +38,7 @@ Phase 4 のシナリオマトリクスで「実務投入」「監査ログ付き
 - `std_system_audit/`: `std.system.audit` の `AuditEnvelope.metadata` に `scenario.id` と Stage 情報を記録する current practical representative
 - `std_system_runtime/capability/`: `std.system.runtime.verify_capability_stage` を使う current practical representative
 - `std_platform_system_env/envcfg/`: `std.platform.system.env` の current practical representative
-- `std_concurrency/task/`: `std.concurrency.task` の `sleep_async` / `future.map` / `timeout` を使った最小例
+- `std_concurrency/task/`: `std.concurrency.task` の `sleep` / `timeout` を使った最小例
 - `std_concurrency/stream/`: `std.concurrency.stream` の `from_iter` / `with_plan` / `with_resource_limits` を使った最小例
 - [並列処理の例](../../../docs/examples/README.ja.md#並列処理)では、`Par.generate`・`Par.reduce_chunks`・`Par.reduce_range` を使います。
 - `std_concurrency/actor/`: `std.concurrency.actor` の `create_channel` / `channel_metrics` / `send` / `receive` を使った最小例

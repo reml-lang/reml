@@ -1,0 +1,7 @@
+module tooling.e2e.task_sleep_twice
+
+pub fn main() -> int {
+  std.concurrency.task.sleep(std.time.duration.from_millis(20))
+  std.concurrency.task.sleep(std.time.duration.from_millis(10))
+  42
+}

@@ -193,7 +193,7 @@ fn paint(window: &Window, rect: PaintRect) -> Result<(), GuiError> !{gui, write}
             "ownership.storage.borrow_escape",
         ),
         (
-            "let later = async { Gui.fill(canvas, rect) }; Ok(())",
+            "let later = () => Gui.fill(canvas, rect); Ok(())",
             "ownership.storage.borrow_escape",
         ),
         ("panic(\"中断\"); Ok(())", "effects.contract.mismatch"),

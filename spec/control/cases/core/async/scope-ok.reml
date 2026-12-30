@@ -1,0 +1,8 @@
+fn later(value: int) -> int = value
+
+fn main() -> int {
+  defer println("後始末")
+  println("開始")
+  let value = scope { join (spawn later(3)) }
+  value + 4
+}

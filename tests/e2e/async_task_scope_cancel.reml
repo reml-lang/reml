@@ -1,0 +1,21 @@
+module tooling.e2e.async_task_scope_cancel
+
+use std.concurrency.task as Task
+use std.time.duration as Duration
+
+fn after(ms: int, value: int) -> int {
+  Task.sleep(Duration.from_millis(ms))
+  value
+}
+
+pub fn main() -> int {
+  let result = scope jobs {
+    let slow = spawn after(20000, 1)
+    let _ = join (spawn after(1, 41))
+    jobs.cancel()
+    Task.result(slow)
+  }
+  match result with
+    | Ok(_) -> 0
+    | Err(_) -> 42
+}

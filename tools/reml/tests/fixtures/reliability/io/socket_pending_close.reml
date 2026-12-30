@@ -30,7 +30,8 @@ fn tcp_pending(address: SocketAddress, cancellation: Cancellation) -> Result<boo
   let (stream, _) = try Tcp.accept(listener, cancellation)
   var accepted = stream
   let second = listener
-  let waiting = spawn async {
+  let (pending, woke) = scope {
+  let waiting = spawn {
     var pending = second
     let ready = mark("tcp-ready")
     let outcome = Tcp.accept(pending, cancellation)
@@ -39,9 +40,8 @@ fn tcp_pending(address: SocketAddress, cancellation: Cancellation) -> Result<boo
   }
   let pending = wait_for_operation("tcp-ready", cancellation)
   let _ = try Tcp.close(listener)
-  let woke = match join waiting with
-  | Ok(result) -> result
-  | Err(_) -> false
+  (pending, join waiting)
+  }
   let sent = try Tcp.write(client, std.text.utf8.encode("still open"), cancellation)
   let received = try Tcp.read(accepted, 16 as uint, cancellation)
   let _ = try Tcp.close(accepted)
@@ -53,7 +53,8 @@ fn udp_pending(address: SocketAddress, cancellation: Cancellation) -> Result<boo
   let options: UdpOptions = {reuse_address: false, broadcast: false}
   let socket = try Udp.bind(address, options)
   let second = socket
-  let waiting = spawn async {
+  scope {
+  let waiting = spawn {
     var pending = second
     let ready = mark("udp-ready")
     let outcome = Udp.receive_from(pending, 16 as uint, None, cancellation)
@@ -62,15 +63,14 @@ fn udp_pending(address: SocketAddress, cancellation: Cancellation) -> Result<boo
   }
   let pending = wait_for_operation("udp-ready", cancellation)
   let _ = try Udp.close(socket)
-  match join waiting with
-  | Ok(woke) -> Ok(pending && woke)
-  | Err(_) -> Ok(false)
+  Ok(pending && (join waiting))
+  }
 }
 
 fn main() -> i64 {
-  let token = Task.with_task_scope(scope => Ok(Task.cancellation(scope)))
-  match (std.system.env.get("REML_TCP_ADDRESS"), std.system.env.get("REML_UDP_ADDRESS"), token) with
-  | (Ok(Option.Some(tcp)), Ok(Option.Some(udp)), Ok(cancellation)) ->
+  let cancellation = scope jobs { Task.cancellation(jobs) }
+  match (std.system.env.get("REML_TCP_ADDRESS"), std.system.env.get("REML_UDP_ADDRESS")) with
+  | (Ok(Option.Some(tcp)), Ok(Option.Some(udp))) ->
     match (std.net.addr.parse_socket(tcp), std.net.addr.parse_socket(udp)) with
     | (Ok(tcp_address), Ok(udp_address)) ->
       match tcp_pending(tcp_address, cancellation) with

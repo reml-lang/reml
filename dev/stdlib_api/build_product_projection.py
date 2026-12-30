@@ -15,6 +15,10 @@ CANDIDATE = DATA / "canonical-api-manifest.json"
 MIGRATIONS = DATA / "name-migration-ledger.csv"
 BOUNDARIES = DATA / "boundary-decisions.csv"
 REJECTIONS = DATA / "p30-logical-rejections.json"
+RETIREMENTS = DATA / "post-freeze-api-retirements.json"
+# 凍結時の件数。廃止した API を加えた数と照合する。
+FROZEN_FUNCTION_PRODUCTS = {"portable-std": 873, "runtime-profile": 104, "official-package": 128, "internal": 9}
+FROZEN_BOUNDARY_ROLES = {"compatibility-forwarder": 54, "direct-public": 21, "package-relocation": 11, "internal-only": 9}
 
 
 def encoded(value: object) -> str:
@@ -36,6 +40,10 @@ def main() -> int:
     migrations = read_csv(MIGRATIONS)
     boundaries = read_csv(BOUNDARIES)
     rejections = json.loads(REJECTIONS.read_text(encoding="utf-8"))["rejections"]
+    retired = json.loads(RETIREMENTS.read_text(encoding="utf-8"))["entries"]
+    retired_by_id = {row["apiId"]: row for row in retired}
+    retired_functions = Counter(row["product"] for row in retired if row["apiKind"] == "function")
+    retired_roles = Counter(row["boundaryRole"] for row in retired if row["boundaryRole"])
     by_id = {row["api_id"]: row for row in ledger}
     candidate_by_id = {row["api_id"]: row for row in candidate}
     by_name = {row["canonical_name"]: row for row in ledger}
@@ -48,6 +56,8 @@ def main() -> int:
         errors.append("candidate/ledger/physical count mismatch")
     if len(by_id) != candidate_count or len(by_name) != candidate_count:
         errors.append("candidate api id/name must be unique before boundary resolution")
+    if len(retired_by_id) != len(retired) or set(retired_by_id) & set(by_id):
+        errors.append("廃止した API が重複しているか、現行の台帳に残っています")
     candidate_products = Counter(row["product"] for row in ledger)
     current_relations = Counter(edge["relation"] for edge in current_edges)
     if set(current_relations) - {"canonical", "compatibility"} or sum(current_relations.values()) != physical_count:
@@ -76,21 +86,25 @@ def main() -> int:
         or non_constructor_compatibility != expected_non_constructor_compatibility
     ):
         errors.append("物理互換辺はconstructor互換面、型互換Box、承認済みstd.io互換面だけを保持する")
-    if len(migrations) != 187 or Counter(row["migration_role"] for row in boundaries) != {
-        "compatibility-forwarder": 54, "direct-public": 21,
-        "package-relocation": 11, "internal-only": 9,
-    }:
+    if len(migrations) != 187 or (
+        Counter(row["migration_role"] for row in boundaries) + retired_roles != FROZEN_BOUNDARY_ROLES
+    ):
         errors.append("migration/boundary decision counts mismatch")
     if set(rejected_by_id) != {"IAPI-4D2A73DFB154", "IAPI-54FF474F021F"}:
         errors.append("P30 corrective logical rejection set mismatch")
     for api_id, rejection in rejected_by_id.items():
         candidate_row = by_id.get(api_id)
-        replacement = by_id.get(rejection.get("replacementApiId"))
+        replacement_id = rejection.get("replacementApiId")
+        # 却下時の代替先が後に廃止された場合は、廃止の記録と照合する。
+        replacement_name = (
+            by_id[replacement_id]["canonical_name"] if replacement_id in by_id
+            else retired_by_id.get(replacement_id, {}).get("canonicalName")
+        )
         if (
             candidate_row is None
-            or replacement is None
+            or replacement_name is None
             or candidate_row["canonical_name"] != rejection.get("canonicalName")
-            or replacement["canonical_name"] != rejection.get("replacementName")
+            or replacement_name != rejection.get("replacementName")
             or not (ROOT / rejection.get("judgment", "")).is_file()
         ):
             errors.append(f"P30 corrective logical rejection is invalid: {api_id}")
@@ -174,7 +188,7 @@ def main() -> int:
     expected_kind_counts.subtract(Counter(by_id[api_id]["api_kind"] for api_id in rejected_by_id))
     if final_kind_counts != expected_kind_counts:
         errors.append(f"resolved kind counts mismatch: {dict(final_kind_counts)}")
-    if final_function_products != {"portable-std": 873, "runtime-profile": 104, "official-package": 128, "internal": 9}:
+    if final_function_products + retired_functions != FROZEN_FUNCTION_PRODUCTS:
         errors.append(f"resolved function product counts mismatch: {dict(final_function_products)}")
 
     final_edges = []
@@ -230,12 +244,18 @@ def main() -> int:
     for row in ledger:
         api_id = row["api_id"]
         if api_id in rejected_by_id:
+            replacement_id = rejected_by_id[api_id]["replacementApiId"]
+            replacement_name = rejected_by_id[api_id]["replacementName"]
+            if replacement_id in retired_by_id:
+                current = retired_by_id[replacement_id]["replacement"]
+                replacement_id = by_name.get(current["name"], {}).get("api_id")
+                replacement_name = current["name"]
             candidate_entries.append({
                 "apiId": api_id, "candidateName": row["canonical_name"], "kind": row["api_kind"],
                 "family": row["family"], "candidateProduct": row["product"],
                 "resolution": "rejected", "resolvedApiId": None, "resolvedCanonicalName": None,
-                "replacementApiId": rejected_by_id[api_id]["replacementApiId"],
-                "replacementName": rejected_by_id[api_id]["replacementName"],
+                "replacementApiId": replacement_id,
+                "replacementName": replacement_name,
                 "judgment": rejected_by_id[api_id]["judgment"],
             })
             continue
@@ -265,8 +285,9 @@ def main() -> int:
                 "apiCount": len(chunk), "apiIds": [entry["apiId"] for entry in chunk],
                 "canonicalNames": [entry["canonicalName"] for entry in chunk], "state": "queued",
             })
-    if sum(item["apiCount"] for item in resolved_function_slices) != 1114 or any(item["apiCount"] > 8 for item in resolved_function_slices):
-        raise AssertionError("resolved P50 slices must cover 1114 functions in chunks of at most 8")
+    function_count = final_kind_counts["function"]
+    if sum(item["apiCount"] for item in resolved_function_slices) != function_count or any(item["apiCount"] > 8 for item in resolved_function_slices):
+        raise AssertionError(f"resolved P50 slices must cover {function_count} functions in chunks of at most 8")
     outputs = {
         "candidate-decision-index.json": {
             "schemaVersion": "reml.stdlib-api-candidate-index/1", "count": candidate_count, "entries": candidate_entries,
@@ -286,7 +307,7 @@ def main() -> int:
         },
         "resolved-function-slices.json": {
             "schemaVersion": "reml.stdlib-resolved-function-slices/1",
-            "functionCount": 1114, "sliceCount": len(resolved_function_slices),
+            "functionCount": function_count, "sliceCount": len(resolved_function_slices),
             "slices": resolved_function_slices,
         },
     }

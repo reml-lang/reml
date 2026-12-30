@@ -1,0 +1,10 @@
+fn checked(value: int) -> Result<int, string> = if value < 0 { Err("負の値") } else { Ok(value) }
+
+fn main() -> Result<(), string> {
+  println("開始")
+  scope {
+    let value = try spawn checked(-1)
+    println("届かない {join value}")
+    Ok(())
+  }
+}

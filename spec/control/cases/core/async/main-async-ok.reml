@@ -1,8 +1,0 @@
-async fn later(value: int) -> int = value
-
-async fn main() -> int {
-  defer println("後始末")
-  println("開始")
-  let value = await later(3)
-  value + 4
-}

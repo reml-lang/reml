@@ -13,8 +13,14 @@ pub(in crate::typeck::driver) fn infer(
     };
     {
         let inner_result = infer_expr_with_state(inner, state);
+        super::super::task_escape::record(
+            inner_result.ty.clone(),
+            inner.span,
+            super::super::task_escape::Route::Effect,
+            state,
+        );
         if state.context.kind != ContextKind::Function
-            || state.context.is_async
+            || state.context.in_task
             || state.context.handler_return_ty.is_some()
         {
             state

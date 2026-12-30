@@ -1,4 +1,5 @@
 //! Library operations that run Reml functions and leave their panics to the generated caller.
+//! Waits that raise a cancellation of the running task are listed as well.
 //!
 //! The runtime returns an ignored value after such a panic, so every route that calls one of
 //! these symbols checks for a panic once it has released its own temporaries. The runtime side
@@ -47,6 +48,8 @@ const LIBRARY_CALLBACKS: &[&str] = &[
     "reml_std_concurrency_sync_once",
     "reml_std_concurrency_sync_with_lock",
     "reml_std_concurrency_sync_with_permit",
+    "reml_std_concurrency_task_result_v1",
+    "reml_std_concurrency_task_task_scope_join_all",
     "reml_std_concurrency_task_with_deadline",
     "reml_std_encode_schema_apply_mapping_v1",
     "reml_std_encode_schema_auto_fix_quality_issues_v1",

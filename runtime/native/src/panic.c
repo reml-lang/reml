@@ -144,6 +144,18 @@ typedef struct reml_cleanup_failure {
     struct reml_cleanup_failure* next;
 } reml_cleanup_failure_t;
 
+/**
+ * `scope` の子の失敗による退出。`panic` と同じ経路で後始末をし、`generation` を進めて表す。
+ * 別の `panic` の後始末の中でも起きるので、元の `generation` を覚えておく。
+ */
+typedef struct reml_scope_exit {
+    void* returned;              /* 関数の戻り値にする `Err`。`scope` が閉じるまでは NULL */
+    size_t function_depth;       /* 関数が動いている後始末の深さ */
+    uint64_t base_generation;
+    reml_cleanup_failure_t* previous_failure;   /* 退出を始める前の、最後の後始末の失敗 */
+    struct reml_scope_exit* outer;
+} reml_scope_exit_t;
+
 typedef struct reml_panic_state {
     uint64_t generation;
     reml_string_t message;
@@ -156,6 +168,7 @@ typedef struct reml_panic_state {
     reml_cleanup_failure_t* failures;
     reml_cleanup_failure_t* failures_tail;
     bool failures_truncated;
+    reml_scope_exit_t* scope_exits;   /* `scope` の子の失敗で抜けている途中の関数。内側が先頭 */
 } reml_panic_state_t;
 
 /*
@@ -168,6 +181,14 @@ REML_THREAD_LOCAL reml_panic_state_t reml_panic_state_tls;
 #define g_panic reml_panic_state_tls
 _Static_assert(offsetof(reml_panic_state_t, generation) == 0,
                "generated code reads generation at offset 0");
+
+bool reml_panic_in_cleanup(void) {
+    return g_panic.cleanup_depth != 0;
+}
+
+size_t reml_panic_cleanup_depth(void) {
+    return g_panic.cleanup_depth;
+}
 
 uint64_t reml_panic_generation(void) {
     return g_panic.generation;
@@ -625,6 +646,12 @@ static void release_returned_errors(reml_returned_error_t* error) {
 }
 
 static void reml_panic_state_release(reml_panic_state_t* state) {
+    while (state->scope_exits) {
+        reml_scope_exit_t* exit = state->scope_exits;
+        state->scope_exits = exit->outer;
+        dec_ref(exit->returned);
+        free(exit);
+    }
     release_returned_errors(state->returned_errors);
     if (state->generation != 0) {
         reml_string_release(state->message);
@@ -676,6 +703,176 @@ void reml_panic_dispose_task_failure(void* value) {
         reml_panic_state_release(cancellation);
         free(cancellation);
     }
+}
+
+bool reml_panic_task_failure_is_cancellation(void* value) {
+    return ((reml_panic_state_t*)value)->task_cancellation;
+}
+
+/** 別のタスクをこのスレッドで動かす間、進行中の `panic` と後始末の状態を外しておく。 */
+void* reml_panic_detach_state(void) {
+    if (g_panic.generation == 0 && g_panic.cleanup_depth == 0) {
+        return NULL;
+    }
+    reml_panic_state_t* state = malloc(sizeof(*state));
+    if (!state) {
+        panic("panic state allocation failed");
+    }
+    *state = g_panic;
+    g_panic = (reml_panic_state_t){0};
+    return state;
+}
+
+void reml_panic_attach_state(void* state) {
+    if (state) {
+        reml_panic_state_release(&g_panic);
+        g_panic = *(reml_panic_state_t*)state;
+        free(state);
+    }
+}
+
+static void reml_panic_push_scope_exit(void* returned, size_t function_depth) {
+    reml_scope_exit_t* exit = malloc(sizeof(*exit));
+    if (!exit) {
+        panic("scope exit allocation failed");
+    }
+    *exit = (reml_scope_exit_t){
+        .returned = returned,
+        .function_depth = function_depth,
+        .base_generation = g_panic.generation,
+        .previous_failure = g_panic.failures_tail,
+        .outer = g_panic.scope_exits,
+    };
+    g_panic.scope_exits = exit;
+    ++g_panic.generation;
+}
+
+/** 子が失敗した `scope` の本体を中断する。`reml_panic_resolve_scope` が、子の失敗へ置き換える。 */
+void reml_panic_interrupt_scope(size_t function_depth) {
+    if (g_panic.generation == 0) {
+        static const char message[] = "a task in the scope failed";
+        g_panic.message = (reml_string_t){message, sizeof(message) - 1};
+        reml_string_retain(g_panic.message);
+        g_panic.task_cancellation = true;
+    }
+    reml_panic_push_scope_exit(NULL, function_depth);
+}
+
+/** `scope` の中断なら、その記録を外して true を返す。 */
+static bool reml_panic_pop_interruption(uint64_t base_generation) {
+    reml_scope_exit_t* exit = g_panic.scope_exits;
+    if (!exit || exit->returned || exit->base_generation != base_generation) {
+        return false;
+    }
+    g_panic.scope_exits = exit->outer;
+    free(exit);
+    return true;
+}
+
+/** `failure` を、進行中の `panic` の代わりか、その後始末の失敗として加える。 */
+static void reml_panic_raise_scope_failure(reml_panic_state_t* failure, size_t function_depth, uint64_t base) {
+    if (base != 0) {
+        reml_panic_restore_task_failure(failure);
+        return;
+    }
+    reml_panic_state_t next = *failure;
+    free(failure);
+    next.cleanup_depth = g_panic.cleanup_depth;
+    next.primary_cleanup_failure = function_depth != 0;
+    next.generation += g_panic.generation;
+    if (next.failures_tail) {
+        next.failures_tail->next = g_panic.failures;
+    } else {
+        next.failures = g_panic.failures;
+    }
+    if (g_panic.failures_tail) {
+        next.failures_tail = g_panic.failures_tail;
+    }
+    g_panic.failures = NULL;
+    reml_panic_state_release(&g_panic);
+    g_panic = next;
+}
+
+/**
+ * 閉じた `scope` の子の失敗を、呼び出し元へ伝える。`failure` と `returned` の所有権を受け取る。
+ *
+ * 本体が自分で `panic` したときと、`scope` を持つタスク自身が取り消されたときは、そちらを残す。
+ * `base_generation` は `scope` を始めたときの値で、その後に `panic` が起きたかを見分ける。
+ */
+void reml_panic_resolve_scope(
+    void* failure, void* returned, size_t function_depth, uint64_t base_generation,
+    bool owner_cancelled
+) {
+    reml_scope_exit_t* exit = g_panic.scope_exits;
+    reml_cleanup_failure_t* previous_failure =
+        exit && !exit->returned ? exit->previous_failure : g_panic.failures_tail;
+    bool interrupted = reml_panic_pop_interruption(base_generation);
+    if (owner_cancelled || (g_panic.generation != base_generation && !interrupted)) {
+        reml_panic_dispose_task_failure(failure);
+        dec_ref(returned);
+        return;
+    }
+    if (failure) {
+        dec_ref(returned);
+        reml_panic_raise_scope_failure(failure, function_depth, base_generation);
+        return;
+    }
+    if (g_panic.generation == 0) {
+        static const char message[] = "scope returned an error";
+        g_panic.message = (reml_string_t){message, sizeof(message) - 1};
+        reml_string_retain(g_panic.message);
+    }
+    reml_panic_push_scope_exit(returned, function_depth);
+    g_panic.scope_exits->base_generation = base_generation;
+    g_panic.scope_exits->previous_failure = previous_failure;
+}
+
+/** 関数の出口で、`scope` が返す `Err` を取り出す。なければ NULL を返し、`panic` を続ける。 */
+void* reml_panic_take_scope_return_v1(void) {
+    reml_scope_exit_t* exit = g_panic.scope_exits;
+    if (!exit || !exit->returned || exit->function_depth != g_panic.cleanup_depth) {
+        return NULL;
+    }
+    void* returned = exit->returned;
+    uint64_t base_generation = exit->base_generation;
+    reml_cleanup_failure_t* previous = exit->previous_failure;
+    g_panic.scope_exits = exit->outer;
+    free(exit);
+    reml_cleanup_failure_t* failure = previous ? previous->next : g_panic.failures;
+    if (!failure) {
+        if (base_generation == 0) {
+            size_t cleanup_depth = g_panic.cleanup_depth;
+            reml_panic_state_release(&g_panic);
+            g_panic = (reml_panic_state_t){ .cleanup_depth = cleanup_depth };
+        } else {
+            g_panic.generation = base_generation;
+        }
+        return returned;
+    }
+    if (base_generation != 0) {
+        dec_ref(returned);
+        return NULL;
+    }
+    /* 戻る途中の `defer` が失敗した。通常の `return` と同じく、その失敗を主とする。 */
+    g_panic.failures = failure->next;
+    if (!g_panic.failures) {
+        g_panic.failures_tail = NULL;
+    }
+    g_panic.message = failure->message;
+    g_panic.denial = failure->denial;
+    g_panic.task_cancellation = false;
+    g_panic.primary_cleanup_failure = true;
+    reml_returned_error_t* error = malloc(sizeof(*error));
+    if (error) {
+        *error = (reml_returned_error_t){ returned, failure->returned_errors };
+        g_panic.returned_errors = error;
+    } else {
+        g_panic.returned_errors = failure->returned_errors;
+        dec_ref(returned);
+        g_panic.failures_truncated = true;
+    }
+    free(failure);
+    return NULL;
 }
 
 /** Clears a failure at a C library boundary without unwinding C frames. */

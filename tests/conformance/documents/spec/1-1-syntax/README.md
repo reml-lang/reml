@@ -104,7 +104,7 @@ scalar while、通常のtyped/block lambda、条件付きreturn、shadowingの�
 | --- | --- | --- |
 | [block_shadowing.reml](block_shadowing.reml) | 外側x=40と内側ブロック3の和43 | 型検査0、補助MIRは4。F50の未修正差 |
 | [block_defer.reml](block_defer.reml) | 整数の末尾値2を得てから後始末し、2を返す | 型検査0、補助MIRは2、stdout/stderr空 |
-| [async_syntax.reml](async_syntax.reml) | Futureを2つ登録し、join値の和42を返す形 | 型検査0、補助MIRはspawnの未処理effectで停止。F51 |
+| [async_syntax.reml](async_syntax.reml) | タスクを2つ起動し、`join` した値の和42を返す形 | 公開MIRとLLVM AOTで実行できる |
 | [generator_values.reml](generator_values.reml) | Generator<Int>を返し40と2を送出する宣言 | 明示container注釈とbody Unitの比較で型拒否。F52 |
 
 4ファイルとも1.1 C.6〜C.6.2のコードブロックと完全一致する。shadowingとgeneratorの期待を実装へ合わせず、不適合を再現する入力として保持する。async/yieldの補助runner結果と、1.6 §9が定める公開mir engineのExperimental unsupported/prelink gateは区別する。

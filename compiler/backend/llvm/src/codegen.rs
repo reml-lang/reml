@@ -2843,6 +2843,8 @@ struct LlvmBuilder {
     releases_when_abandoned: bool,
     /// Addresses of the heap cells that hold those locals in this function.
     handler_cells: HashSet<String>,
+    /// Whether the function starts a structured task scope. Computed on first use.
+    has_task_scope: Option<bool>,
     running_defer: bool,
     defer_exit: Option<panic_flow::DeferExit>,
     pattern_panic_exit: Option<String>,
@@ -2986,6 +2988,7 @@ impl LlvmSharedContext {
             handler_shared_names: Rc::default(),
             releases_when_abandoned: false,
             handler_cells: HashSet::new(),
+            has_task_scope: None,
             running_defer: false,
             defer_exit: None,
             pattern_panic_exit: None,
@@ -4853,9 +4856,11 @@ impl CodegenContext {
                             if extract_local_name_from_summary(summary)
                                 .is_some_and(|name| adt_method::can_panic(&name)))
                     || !self.target_machine.is_wasm()
-                        && (matches!(&expr.kind, MirExprKind::PerformCall { effect, .. } if effect == "effect.async.spawn")
+                        && (matches!(&expr.kind, MirExprKind::PerformCall { effect, .. } if effect.starts_with("effect.async."))
                             || expr.std_api_id.is_some_and(|id| {
-                                ["std.concurrency.task.select", "std.concurrency.task.select_cancel_remaining"]
+                                ["std.concurrency.task.sleep", "std.concurrency.task.timeout", "std.concurrency.task.race",
+                                    "std.concurrency.task.first_ok", "std.concurrency.task.result",
+                                    "std.concurrency.actor.ask", "std.concurrency.actor.ask_with"]
                                     .iter().any(|path| id == StdApiId::from_canonical_path(path))
                             }))
             });
@@ -15047,7 +15052,6 @@ pub(super) enum BuiltinCallKind {
     AsyncCancelTokenNew,
     AsyncCancelTokenFree,
     AsyncCancelTokenCancel,
-    AsyncWithTaskScope,
     AsyncWithTaskScopeOptions,
     ParsePrecedence,
     ParsePrecedenceLevel,
@@ -17623,9 +17627,6 @@ fn emit_builtin_call_inner(
         }
         BuiltinCallKind::AsyncCancelTokenCancel => {
             builtin::concurrency::cancel_token_cancel(args, expr_map, ssa)
-        }
-        BuiltinCallKind::AsyncWithTaskScope => {
-            builtin::concurrency::with_task_scope(args, expr_map, ssa)
         }
         BuiltinCallKind::AsyncWithTaskScopeOptions => {
             builtin::concurrency::with_task_scope_options(args, expr_map, ssa)
@@ -24234,7 +24235,8 @@ fn native_result_callback_error(symbol: &str, index: usize) -> Option<&'static s
         }
         ("reml_std_io_with_stdin_lines_v1", 0) => Some("IoError"),
         ("reml_std_concurrency_sync_with_lock", 2)
-        | ("reml_std_concurrency_sync_with_permit", 3) => Some("AsyncError"),
+        | ("reml_std_concurrency_sync_with_permit", 3)
+        | ("reml_std_concurrency_actor_ask_with", 2) => Some("AsyncError"),
         ("reml_std_system_config_encode_patch" | "reml_std_system_config_patch_changes", 1) => {
             Some("Diagnostic")
         }

@@ -134,7 +134,6 @@ pub(super) fn make_function(
         ret_type: signature.ret_type.clone(),
         where_clause: signature.where_clause.clone(),
         effect: signature.effect.clone(),
-        is_async: signature.is_async,
         is_unsafe: signature.is_unsafe,
         is_prop: signature.is_prop,
         span: function_span,

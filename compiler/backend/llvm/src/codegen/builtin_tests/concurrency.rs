@@ -31,7 +31,6 @@ fn async_lowering_preserves_declaration_order_and_arity_rejection() {
         (BuiltinCallKind::AsyncCancelTokenNew, 0),
         (BuiltinCallKind::AsyncCancelTokenFree, 1),
         (BuiltinCallKind::AsyncCancelTokenCancel, 1),
-        (BuiltinCallKind::AsyncWithTaskScope, 1),
         (BuiltinCallKind::AsyncWithTaskScopeOptions, 2),
     ] {
         let context = CodegenContext::new(

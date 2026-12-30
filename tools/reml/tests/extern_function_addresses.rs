@@ -278,10 +278,6 @@ fn main() -> int {
             Err("let f: FnPtr<...> = 関数名"),
         ),
         (
-            "async fn later(value: i64) -> i64 = value\nfn main() -> int = call(later) as int".into(),
-            Err("ffi.contract.function_pointer_async"),
-        ),
-        (
             "fn short(value: i32) -> i32 = value\nfn main() -> int = call(short) as int".into(),
             Err("type.mismatch"),
         ),

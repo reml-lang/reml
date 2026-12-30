@@ -4,7 +4,7 @@
   "projectionTarget": "compiler-checked-stdlib",
   "unsupportedPolicy": "not-applicable",
   "publicProjectionAllowed": true,
-  "count": 1734,
+  "count": 1727,
   "entries": [
     {
       "apiId": "P50-prelude-ctor:Ordering:Equal",
@@ -6607,30 +6607,6 @@
       "physicalSurfaceCount": 1
     },
     {
-      "apiId": "IAPI-FD4A86C85C89",
-      "canonicalName": "std.concurrency.task.future.map",
-      "candidateName": "std.concurrency.task.future.map",
-      "kind": "function",
-      "family": "concurrency",
-      "product": "portable-std",
-      "defaultPublicVisibility": true,
-      "surfaceStatus": "physical-canonical",
-      "implementationStatus": "complete",
-      "physicalSurfaceCount": 1
-    },
-    {
-      "apiId": "IAPI-E0A2C1CC1879",
-      "canonicalName": "std.concurrency.task.join_task",
-      "candidateName": "std.concurrency.task.join_task",
-      "kind": "function",
-      "family": "concurrency",
-      "product": "portable-std",
-      "defaultPublicVisibility": true,
-      "surfaceStatus": "physical-canonical",
-      "implementationStatus": "complete",
-      "physicalSurfaceCount": 1
-    },
-    {
       "apiId": "IAPI-BCB03A6C731F",
       "canonicalName": "std.concurrency.task.race",
       "candidateName": "std.concurrency.task.race",
@@ -6655,45 +6631,9 @@
       "physicalSurfaceCount": 1
     },
     {
-      "apiId": "IAPI-1BFEA5B9B198",
-      "canonicalName": "std.concurrency.task.sleep_async",
-      "candidateName": "std.concurrency.task.sleep_async",
-      "kind": "function",
-      "family": "concurrency",
-      "product": "portable-std",
-      "defaultPublicVisibility": true,
-      "surfaceStatus": "physical-canonical",
-      "implementationStatus": "complete",
-      "physicalSurfaceCount": 1
-    },
-    {
-      "apiId": "IAPI-FDDD60B2CA2A",
-      "canonicalName": "std.concurrency.task.spawn",
-      "candidateName": "std.concurrency.task.spawn",
-      "kind": "function",
-      "family": "concurrency",
-      "product": "portable-std",
-      "defaultPublicVisibility": true,
-      "surfaceStatus": "physical-canonical",
-      "implementationStatus": "complete",
-      "physicalSurfaceCount": 1
-    },
-    {
       "apiId": "IAPI-887425A9FE74",
       "canonicalName": "std.concurrency.task.spawn_supervised",
       "candidateName": "std.concurrency.task.spawn_supervised",
-      "kind": "function",
-      "family": "concurrency",
-      "product": "portable-std",
-      "defaultPublicVisibility": true,
-      "surfaceStatus": "physical-canonical",
-      "implementationStatus": "complete",
-      "physicalSurfaceCount": 1
-    },
-    {
-      "apiId": "IAPI-056934529B26",
-      "canonicalName": "std.concurrency.task.task_scope.cancel_all",
-      "candidateName": "std.concurrency.task.task_scope.cancel_all",
       "kind": "function",
       "family": "concurrency",
       "product": "portable-std",
@@ -6742,18 +6682,6 @@
       "apiId": "IAPI-A00F5BF68F09",
       "canonicalName": "std.concurrency.task.with_deadline",
       "candidateName": "std.concurrency.task.with_deadline",
-      "kind": "function",
-      "family": "concurrency",
-      "product": "portable-std",
-      "defaultPublicVisibility": true,
-      "surfaceStatus": "physical-canonical",
-      "implementationStatus": "complete",
-      "physicalSurfaceCount": 1
-    },
-    {
-      "apiId": "IAPI-D45366C5C077",
-      "canonicalName": "std.concurrency.task.with_task_scope",
-      "candidateName": "std.concurrency.task.with_task_scope",
       "kind": "function",
       "family": "concurrency",
       "product": "portable-std",
@@ -16054,18 +15982,6 @@
       "apiId": "CURRENT-concurrency-type:ExecutionStrategy",
       "canonicalName": "std.concurrency.ExecutionStrategy",
       "candidateName": "std.concurrency.ExecutionStrategy",
-      "kind": "type",
-      "family": "concurrency",
-      "product": "portable-std",
-      "defaultPublicVisibility": true,
-      "surfaceStatus": "physical-canonical",
-      "implementationStatus": "complete",
-      "physicalSurfaceCount": 1
-    },
-    {
-      "apiId": "CURRENT-concurrency-type:Future",
-      "canonicalName": "std.concurrency.Future",
-      "candidateName": "std.concurrency.Future",
       "kind": "type",
       "family": "concurrency",
       "product": "portable-std",

@@ -4,7 +4,6 @@
 @async_free   // io.async を禁止（イベントループ安全性）
 @no_blocking  // io.blocking を禁止（非同期環境での誤用検知）
 @no_timer     // io.timer を禁止（決定性重視セクション）
-@must_await   // Future/Task の未使用を警告
 @must_use     // 戻り値の未使用を禁止（Result 等に推奨）
 @inline       // 最適化ヒント
 fn effect_contract_sample(xs: List<i64>) -> i64 =

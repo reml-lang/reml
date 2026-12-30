@@ -2098,12 +2098,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.concurrency.task.sleep_async",
+      "name": "std.concurrency.task.cancellation",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.concurrency.task.sleep_async",
+          "operation_path": "std.concurrency.task.cancellation",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -2111,11 +2111,123 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "sleep_async requires a non-negative Duration"
+        "message": "Cancellation を取得できるタスクスコープが必要です"
       },
       "trace": [
         {
-          "detail": "std.concurrency.task.sleep_async",
+          "detail": "std.concurrency.task.cancellation",
+          "expr_id": 0,
+          "function": "",
+          "kind": "host_operation",
+          "sequence": 0,
+          "span": null
+        }
+      ]
+    },
+    {
+      "allocation_bytes": 188,
+      "allocation_count": 1,
+      "name": "std.concurrency.task.race_index",
+      "operation_count": 1,
+      "operations": [
+        {
+          "engine": "mir",
+          "operation_path": "std.concurrency.task.race_index",
+          "sequence": 1,
+          "stage": "execute",
+          "status": "invoked"
+        }
+      ],
+      "result": {
+        "value": "Err({cause: [], kind: InvalidTaskState, message: タスクの候補または取消しトークンが無効です, metadata: Map({}), origin: task, span: None})"
+      },
+      "trace": [
+        {
+          "detail": "std.concurrency.task.race_index",
+          "expr_id": 0,
+          "function": "",
+          "kind": "host_operation",
+          "sequence": 0,
+          "span": null
+        }
+      ]
+    },
+    {
+      "allocation_bytes": 188,
+      "allocation_count": 1,
+      "name": "std.concurrency.task.try_race",
+      "operation_count": 1,
+      "operations": [
+        {
+          "engine": "mir",
+          "operation_path": "std.concurrency.task.try_race",
+          "sequence": 1,
+          "stage": "execute",
+          "status": "invoked"
+        }
+      ],
+      "result": {
+        "value": "Err({cause: [], kind: InvalidTaskState, message: タスクの候補または取消しトークンが無効です, metadata: Map({}), origin: task, span: None})"
+      },
+      "trace": [
+        {
+          "detail": "std.concurrency.task.try_race",
+          "expr_id": 0,
+          "function": "",
+          "kind": "host_operation",
+          "sequence": 0,
+          "span": null
+        }
+      ]
+    },
+    {
+      "allocation_bytes": 188,
+      "allocation_count": 1,
+      "name": "std.concurrency.task.race_cancel_remaining",
+      "operation_count": 1,
+      "operations": [
+        {
+          "engine": "mir",
+          "operation_path": "std.concurrency.task.race_cancel_remaining",
+          "sequence": 1,
+          "stage": "execute",
+          "status": "invoked"
+        }
+      ],
+      "result": {
+        "value": "Err({cause: [], kind: InvalidTaskState, message: タスクの候補または取消しトークンが無効です, metadata: Map({}), origin: task, span: None})"
+      },
+      "trace": [
+        {
+          "detail": "std.concurrency.task.race_cancel_remaining",
+          "expr_id": 0,
+          "function": "",
+          "kind": "host_operation",
+          "sequence": 0,
+          "span": null
+        }
+      ]
+    },
+    {
+      "allocation_bytes": 188,
+      "allocation_count": 1,
+      "name": "std.concurrency.task.first_success",
+      "operation_count": 1,
+      "operations": [
+        {
+          "engine": "mir",
+          "operation_path": "std.concurrency.task.first_success",
+          "sequence": 1,
+          "stage": "execute",
+          "status": "invoked"
+        }
+      ],
+      "result": {
+        "value": "Err({cause: [], kind: InvalidTaskState, message: タスクの候補または取消しトークンが無効です, metadata: Map({}), origin: task, span: None})"
+      },
+      "trace": [
+        {
+          "detail": "std.concurrency.task.first_success",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -2127,53 +2239,23 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.concurrency.task.future.map",
+      "name": "std.concurrency.task.sleep",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.concurrency.task.future.map",
+          "operation_path": "std.concurrency.task.sleep",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
         }
       ],
       "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "Future.map requires a Future and callable mapper"
+        "value": "()"
       },
       "trace": [
         {
-          "detail": "std.concurrency.task.future.map",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.concurrency.task.Future.map",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.concurrency.task.Future.map",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "Future.map requires a Future and callable mapper"
-      },
-      "trace": [
-        {
-          "detail": "std.concurrency.task.Future.map",
+          "detail": "std.concurrency.task.sleep",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -2198,7 +2280,7 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "timeout requires a Future and Duration"
+        "message": "task operation arguments are invalid"
       },
       "trace": [
         {
@@ -2214,12 +2296,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.concurrency.task.spawn",
+      "name": "std.concurrency.task.race",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.concurrency.task.spawn",
+          "operation_path": "std.concurrency.task.race",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -2227,11 +2309,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "spawn requires a Future"
+        "message": "task operation arguments are invalid"
       },
       "trace": [
         {
-          "detail": "std.concurrency.task.spawn",
+          "detail": "std.concurrency.task.race",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -2243,12 +2325,41 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.concurrency.task.join_task",
+      "name": "std.concurrency.task.first_ok",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.concurrency.task.join_task",
+          "operation_path": "std.concurrency.task.first_ok",
+          "sequence": 1,
+          "stage": "execute",
+          "status": "invoked"
+        }
+      ],
+      "result": {
+        "code": "execution.mir.type_contract_missing",
+        "message": "task operation arguments are invalid"
+      },
+      "trace": [
+        {
+          "detail": "std.concurrency.task.first_ok",
+          "expr_id": 0,
+          "function": "",
+          "kind": "host_operation",
+          "sequence": 0,
+          "span": null
+        }
+      ]
+    },
+    {
+      "allocation_bytes": 0,
+      "allocation_count": 0,
+      "name": "std.concurrency.task.result",
+      "operation_count": 1,
+      "operations": [
+        {
+          "engine": "mir",
+          "operation_path": "std.concurrency.task.result",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -2260,7 +2371,36 @@
       },
       "trace": [
         {
-          "detail": "std.concurrency.task.join_task",
+          "detail": "std.concurrency.task.result",
+          "expr_id": 0,
+          "function": "",
+          "kind": "host_operation",
+          "sequence": 0,
+          "span": null
+        }
+      ]
+    },
+    {
+      "allocation_bytes": 0,
+      "allocation_count": 0,
+      "name": "std.concurrency.task.cancel",
+      "operation_count": 1,
+      "operations": [
+        {
+          "engine": "mir",
+          "operation_path": "std.concurrency.task.cancel",
+          "sequence": 1,
+          "stage": "execute",
+          "status": "invoked"
+        }
+      ],
+      "result": {
+        "code": "execution.mir.type_contract_missing",
+        "message": "cancel requires a Task and optional reason"
+      },
+      "trace": [
+        {
+          "detail": "std.concurrency.task.cancel",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -2285,7 +2425,7 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "TaskScope.spawn requires a TaskScope and Future"
+        "message": "TaskScope.spawn requires a TaskScope and a callable"
       },
       "trace": [
         {
@@ -2314,7 +2454,7 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "TaskScope.spawn requires a TaskScope and Future"
+        "message": "TaskScope.spawn requires a TaskScope and a callable"
       },
       "trace": [
         {
@@ -2388,12 +2528,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.concurrency.task.task_scope.cancel_all",
+      "name": "std.concurrency.task.task_scope.cancel",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.concurrency.task.task_scope.cancel_all",
+          "operation_path": "std.concurrency.task.task_scope.cancel",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -2401,11 +2541,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "TaskScope.cancel_all requires a TaskScope and optional reason"
+        "message": "TaskScope.cancel requires a TaskScope"
       },
       "trace": [
         {
-          "detail": "std.concurrency.task.task_scope.cancel_all",
+          "detail": "std.concurrency.task.task_scope.cancel",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -2417,12 +2557,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.concurrency.task.TaskScope.cancel_all",
+      "name": "std.concurrency.task.TaskScope.cancel",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.concurrency.task.TaskScope.cancel_all",
+          "operation_path": "std.concurrency.task.TaskScope.cancel",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -2430,40 +2570,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "TaskScope.cancel_all requires a TaskScope and optional reason"
+        "message": "TaskScope.cancel requires a TaskScope"
       },
       "trace": [
         {
-          "detail": "std.concurrency.task.TaskScope.cancel_all",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
-      "allocation_bytes": 0,
-      "allocation_count": 0,
-      "name": "std.concurrency.task.with_task_scope",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.concurrency.task.with_task_scope",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "code": "execution.mir.type_contract_missing",
-        "message": "task scope arguments are invalid"
-      },
-      "trace": [
-        {
-          "detail": "std.concurrency.task.with_task_scope",
+          "detail": "std.concurrency.task.TaskScope.cancel",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",

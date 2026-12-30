@@ -1341,6 +1341,19 @@ typedef struct {
 
 /** Preserves the panic reason across generated functions so cleanup can continue. */
 uint64_t reml_panic_generation(void);
+
+/** 予約済みの後始末を実行中かを返す。後始末の中の待機は取消しで打ち切らない。 */
+bool reml_panic_in_cleanup(void);
+bool reml_panic_task_failure_is_cancellation(void* failure);
+void* reml_panic_detach_state(void);
+void reml_panic_attach_state(void* state);
+void reml_panic_interrupt_scope(size_t function_depth);
+void reml_panic_resolve_scope(
+    void* failure, void* returned, size_t function_depth, uint64_t base_generation,
+    bool owner_cancelled
+);
+void* reml_panic_take_scope_return_v1(void);
+size_t reml_panic_cleanup_depth(void);
 void reml_panic_cleanup_enter(void);
 void reml_panic_cleanup_leave(void);
 void reml_panic_keep_returned_error_v1(void* result, uint64_t before);
@@ -1364,10 +1377,10 @@ void* reml_native_task_spawn_v1(void* future, uint64_t scope_id);
 void reml_native_task_scope_cancel_members_v1(uint64_t scope_id);
 void* reml_native_task_scope_join_members_v1(uint64_t scope_id);
 void reml_native_task_drain_spawned_v1(void);
-void* reml_native_task_start_select_candidate_v1(void* future);
-void reml_native_task_release_select_candidate_v1(void* handle);
-bool reml_native_task_is_select_candidate_v1(void);
 void* reml_native_async_error_to_structural_v1(void* result);
+int32_t reml_native_task_race_works_v1(
+    void* const* works, size_t count, bool first_ok, size_t* winner, void** results
+);
 int32_t reml_native_task_race_poll_v3(
     void* const* handles, size_t count, size_t ready_rust_index,
     size_t successful_rust_index, bool prefer_success,

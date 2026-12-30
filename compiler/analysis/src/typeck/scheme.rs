@@ -8,7 +8,6 @@ use super::constraint::Substitution;
 use super::traits::model::TraitObligation;
 use super::types::{Type, TypeVarGen, TypeVariable};
 use indexmap::IndexMap;
-use reml_analysis_model::effect_row::FutureCallableContract;
 use reml_mir::MirAllocationSummary;
 use serde::{Deserialize, Serialize};
 use smol_str::SmolStr;
@@ -53,8 +52,6 @@ pub struct Scheme {
     /// 呼び出し先に効果を確定できない経路があるかを、ソース集合の検査で伝播する。
     #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub(crate) unresolved_effects: bool,
-    #[serde(default, skip_serializing_if = "FutureCallableContract::is_empty")]
-    pub(crate) future_contract: FutureCallableContract,
     /// The versioned allocation summary propagated across import and call boundaries.
     #[serde(default)]
     pub allocation_summary: MirAllocationSummary,
@@ -105,7 +102,6 @@ impl Scheme {
             trait_obligations: Vec::new(),
             effects,
             unresolved_effects: false,
-            future_contract: Default::default(),
             allocation_summary: MirAllocationSummary::Unknown,
             ty,
         }
@@ -167,13 +163,6 @@ impl Scheme {
         let unresolved = self.unresolved_effects || unresolved;
         let changed = merged != self.effects || unresolved != self.unresolved_effects;
         self.set_effects(merged, unresolved);
-        changed
-    }
-
-    pub(crate) fn update_future_contract(&mut self, contract: &FutureCallableContract) -> bool {
-        let changed = self.future_contract != *contract;
-        self.ty.set_future_result_effects(contract.result.clone());
-        self.future_contract.clone_from(contract);
         changed
     }
 
@@ -279,7 +268,6 @@ mod tests {
             trait_obligations: Vec::new(),
             effects: BTreeSet::new(),
             unresolved_effects: false,
-            future_contract: Default::default(),
             allocation_summary: MirAllocationSummary::Unknown,
             ty,
         };

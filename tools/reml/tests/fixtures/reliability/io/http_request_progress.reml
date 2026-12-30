@@ -3,12 +3,12 @@ use std.concurrency.task as Task
 use std.net.http as Http
 use std.net.url as Url
 
-fn token(cancelled: bool) -> Result<Cancellation, AsyncError> {
-  Task.with_task_scope(scope => {
-    let value = Task.cancellation(scope)
-    if cancelled { let _ = Task.task_scope.cancel_all(scope, None) }
-    Ok(value)
-  })
+fn token(cancelled: bool) -> Cancellation {
+  scope jobs {
+    let value = Task.cancellation(jobs)
+    if cancelled { jobs.cancel() }
+    value
+  }
 }
 
 fn make_request(client: Client, url: Url, options: RequestOptions, official: bool) -> Result<Response, HttpError> {
@@ -75,8 +75,10 @@ fn check_transport(origin: string, refused: string, options: RequestOptions, off
 }
 
 fn main() -> i64 {
-  match (std.system.env.get("REML_HTTP_ORIGIN"), std.system.env.get("REML_HTTP_REFUSED"), token(false), token(true)) with
-  | (Ok(Option.Some(origin)), Ok(Option.Some(refused)), Ok(live), Ok(cancelled)) -> {
+  match (std.system.env.get("REML_HTTP_ORIGIN"), std.system.env.get("REML_HTTP_REFUSED")) with
+  | (Ok(Option.Some(origin)), Ok(Option.Some(refused))) -> {
+    let live = token(false)
+    let cancelled = token(true)
     let options: RequestOptions = {max_body_bytes: 64 as uint, max_json_depth: 4 as uint, cancellation: live}
     let stopped: RequestOptions = {max_body_bytes: 64 as uint, max_json_depth: 4 as uint, cancellation: cancelled}
     let limited: RequestOptions = {max_body_bytes: 1 as uint, max_json_depth: 4 as uint, cancellation: live}
