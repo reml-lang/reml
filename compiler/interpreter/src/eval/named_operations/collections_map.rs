@@ -55,21 +55,19 @@ pub(in crate::eval) fn call(
                 "base.builtin.map.get argument mismatch",
             )),
         },
-        "base.builtin.map.contains" | "base.builtin.map.contains_key" => {
-            match args.as_slice() {
-                [MirValue::Map(entries), key] => Ok(MirValue::Bool(
-                    entries
-                        .iter()
-                        .any(|(current, _)| mir_collection_value_eq(current, key)),
-                )),
-                _ => Err(at_expr(
-                    function_name,
-                    expr,
-                    "execution.mir.type_contract_missing",
-                    "base.builtin.map.contains_key argument mismatch",
-                )),
-            }
-        }
+        "base.builtin.map.contains" | "base.builtin.map.contains_key" => match args.as_slice() {
+            [MirValue::Map(entries), key] => Ok(MirValue::Bool(
+                entries
+                    .iter()
+                    .any(|(current, _)| mir_collection_value_eq(current, key)),
+            )),
+            _ => Err(at_expr(
+                function_name,
+                expr,
+                "execution.mir.type_contract_missing",
+                "base.builtin.map.contains_key argument mismatch",
+            )),
+        },
         reml_contracts::stdlib::v3::MAP_LEN => match args.as_slice() {
             [MirValue::Map(entries)] => Ok(MirValue::Int(entries.len() as i128)),
             _ => Err(at_expr(

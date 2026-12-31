@@ -233,7 +233,10 @@ fn snapshots_require_structurally_immutable_values() {
         let rejected = report(source);
         assert!(!rejected.can_publish_mir(), "{source}");
         assert!(
-            rejected.violations.iter().any(|violation| violation.code == code),
+            rejected
+                .violations
+                .iter()
+                .any(|violation| violation.code == code),
             "{source}: {:?}",
             rejected.violations
         );

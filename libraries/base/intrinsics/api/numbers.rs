@@ -100,9 +100,8 @@ fn frontend(path: &str) -> FrontendSemantics {
 fn signature(path: &str) -> Signature {
     let t = || TypeExpr::variable("T");
     let int = || TypeExpr::primitive(PrimitiveType::Int);
-    let result = |ok, error: &str| {
-        TypeExpr::named("Result", vec![ok, TypeExpr::named(error, Vec::new())])
-    };
+    let result =
+        |ok, error: &str| TypeExpr::named("Result", vec![ok, TypeExpr::named(error, Vec::new())]);
     let parameter = |name: &str, constraint: &str| TypeParameter {
         name: name.into(),
         constraints: vec![constraint.into()],
@@ -123,12 +122,8 @@ fn signature(path: &str) -> Signature {
             vec![("arg0", t()), ("arg1", t())],
             result(t(), "ArithmeticError"),
         ),
-        ("saturating" | "wrapping", _) => {
-            (integer(), vec![("arg0", t()), ("arg1", t())], t())
-        }
-        ("bits", "logical_shift_right") => {
-            (integer(), vec![("arg0", t()), ("arg1", int())], t())
-        }
+        ("saturating" | "wrapping", _) => (integer(), vec![("arg0", t()), ("arg1", t())], t()),
+        ("bits", "logical_shift_right") => (integer(), vec![("arg0", t()), ("arg1", int())], t()),
         ("bits", "lowest_one_mask") => (integer(), vec![("mask", t())], t()),
         ("bits", "is_set") => (
             integer(),
@@ -157,7 +152,10 @@ fn signature(path: &str) -> Signature {
         ),
         _ => unreachable!("numeric operation without a signature: {path}"),
     };
-    let panics = matches!((module, operation), ("bits", "logical_shift_right" | "is_set"));
+    let panics = matches!(
+        (module, operation),
+        ("bits", "logical_shift_right" | "is_set")
+    );
     Signature {
         id: format!("{}-v1", path.replace('.', "-")),
         type_parameters,

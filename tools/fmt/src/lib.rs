@@ -1291,8 +1291,8 @@ fn main() -> int {
     fn migration_report_keeps_owner_and_api_identity_without_unsafe_edit() {
         let source = r#"use builtin.std.collections.list as List
 fn f(xs: List<int>) -> List<int> {
-  let ys = List::sort_by(xs, (left, right) => left - right)
-  List::sort_by(ys, (left, right) => right - left)
+  let ys = List::sort_by(xs, x => x)
+  List::sort_by(ys, x => -x)
 }
 "#;
         let report = static_import_migration_report(source);

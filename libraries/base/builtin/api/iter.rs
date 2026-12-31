@@ -1,13 +1,13 @@
 //! `base.builtin.iter` subfamily authoring source.
 
 use super::{
-    collection_family, collection_namespace, collection_specification,
-    AbiKey, AbiOwnerKey, AbiParameter, AbiScalar, AbiShape, AbiType, ArtifactAbiContractV3,
-    ArtifactKind, ArtifactProvider, ArtifactProviderStrength, ConstructorDeclaration,
-    ConstructorTagPolicy, ExecutionContractV3, ExecutionRouteV3, FailureEnvelope,
-    FingerprintPolicy, FrontendSemantics, ProviderRole, RecordField, RegistrationDependency,
-    RegistrationPhase, StdlibContractV3, SurfaceCatalogEntry, SurfaceDeclaration, SurfaceKey,
-    TraitAssociatedType, TypeDeclaration, TypeDeclarationKind,
+    collection_family, collection_namespace, collection_specification, AbiKey, AbiOwnerKey,
+    AbiParameter, AbiScalar, AbiShape, AbiType, ArtifactAbiContractV3, ArtifactKind,
+    ArtifactProvider, ArtifactProviderStrength, ConstructorDeclaration, ConstructorTagPolicy,
+    ExecutionContractV3, ExecutionRouteV3, FailureEnvelope, FingerprintPolicy, FrontendSemantics,
+    ProviderRole, RecordField, RegistrationDependency, RegistrationPhase, StdlibContractV3,
+    SurfaceCatalogEntry, SurfaceDeclaration, SurfaceKey, TraitAssociatedType, TypeDeclaration,
+    TypeDeclarationKind,
 };
 use crate::stdlib::{
     Availability, AvailabilityContract, AvailabilityEvidence, BuiltinLoweringId, CallingConvention,
@@ -653,9 +653,7 @@ fn iter_signature(path: &str) -> Signature {
                     ("base.builtin.iter.unfold" | "base.builtin.iter.try_unfold", 0) => {
                         "state".into()
                     }
-                    ("base.builtin.iter.unfold" | "base.builtin.iter.try_unfold", 1) => {
-                        "f".into()
-                    }
+                    ("base.builtin.iter.unfold" | "base.builtin.iter.try_unfold", 1) => "f".into(),
                     _ => format!("arg{index}"),
                 },
                 ty,
@@ -700,9 +698,7 @@ fn value_execution(path: &str) -> ExecutionContractV3 {
     let direct = direct_symbol(path).is_some();
     let custom = matches!(
         path,
-        "base.builtin.iter.fold"
-            | "base.builtin.iter.collect"
-            | "base.builtin.iter.try_collect"
+        "base.builtin.iter.fold" | "base.builtin.iter.collect" | "base.builtin.iter.try_collect"
     );
     let route = if direct {
         ExecutionRouteV3::DirectNative {
@@ -791,9 +787,7 @@ fn availability(path: &str, direct: bool, custom: bool) -> AvailabilityContract 
             Availability::Supported,
             "docs/examples/collections/linked_list/main.reml",
         ),
-        "base.builtin.iter.empty"
-        | "base.builtin.iter.once"
-        | "base.builtin.iter.try_unfold" => (
+        "base.builtin.iter.empty" | "base.builtin.iter.once" | "base.builtin.iter.try_unfold" => (
             Availability::Supported,
             "tests/examples/runtime_smoke/std-canonical-collections-try-unfold-smoke.reml",
         ),
@@ -1042,10 +1036,7 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
         _ => unreachable!("direct iter ABI"),
     };
     let source = direct_source(path);
-    let bool_result = matches!(
-        path,
-        "base.builtin.iter.all" | "base.builtin.iter.any"
-    );
+    let bool_result = matches!(path, "base.builtin.iter.all" | "base.builtin.iter.any");
     Some(ArtifactAbiContractV3 {
         abi_key: AbiKey::new(format!("abi:value:{path}")),
         owner: AbiOwnerKey::Surface {

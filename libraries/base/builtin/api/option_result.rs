@@ -188,10 +188,7 @@ fn operations() -> Vec<Operation> {
                 ("fallback", v("T"), Owned),
             ],
             result: v("T"),
-            abi: &[
-                ("result", Ownership::Owned),
-                ("fallback", Ownership::Owned),
-            ],
+            abi: &[("result", Ownership::Owned), ("fallback", Ownership::Owned)],
         },
     ]
 }
@@ -286,11 +283,19 @@ fn execution(operation: &Operation) -> ExecutionContractV3 {
         },
         availability: AvailabilityContract {
             engines: [
-                (Engine::Frontend, Availability::Supported, "compiler/frontend"),
+                (
+                    Engine::Frontend,
+                    Availability::Supported,
+                    "compiler/frontend",
+                ),
                 (Engine::PublicMir, Availability::NotAudited, ""),
                 (Engine::DirectRuntime, Availability::NotAudited, ""),
                 (Engine::FixedPipeline, Availability::NotAudited, ""),
-                (Engine::LlvmAot, Availability::Supported, "compiler/backend/llvm"),
+                (
+                    Engine::LlvmAot,
+                    Availability::Supported,
+                    "compiler/backend/llvm",
+                ),
                 (Engine::Jit, Availability::NotAudited, ""),
                 (Engine::Interpreter, Availability::NotAudited, ""),
                 (Engine::Wasm, Availability::NotAudited, ""),

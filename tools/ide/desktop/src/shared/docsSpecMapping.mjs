@@ -1,8 +1,8 @@
 const cryptoModules = ["crypto", "identity", "random"];
-const baseModules = ["builtin", "intrinsics"];
+const baseModules = ["builtin", "intrinsics", "runtime"];
 const stdlibModules = [
   "errors", "collections", "text", "math", "time", "parse", "io", "path", "net",
-  "system", "concurrency", "encode", "db", "interop", "platform", "tools",
+  "system", "concurrency", "encode", "db", "interop", "platform",
   "observability", "testing", ...cryptoModules,
 ];
 

@@ -10,7 +10,7 @@ use std.collections.list as StdList
 
 fn main() = {
   let xs = List.push_back([3, 1], 2)
-  let sorted = StdList.sort_by(xs, (left, right) => left - right)
+  let sorted = StdList.sort_by(xs, x => x)
   println("{List.len(sorted)}")
 }
 ```

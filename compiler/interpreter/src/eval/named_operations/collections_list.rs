@@ -67,43 +67,45 @@ impl Machine<'_> {
                     "List.fold の引数が型契約に一致しません。",
                 )),
             },
-            "base.builtin.list.filter" => match args.as_slice() {
-                [MirValue::Array(values), MirValue::Closure(predicate)] => {
-                    let iter = IterValue::from_values(values.clone());
-                    let predicate = predicate.clone();
-                    let expression = expr.id;
-                    self.drain_iter(
-                        function,
+            "base.builtin.list.filter" => {
+                match args.as_slice() {
+                    [MirValue::Array(values), MirValue::Closure(predicate)] => {
+                        let iter = IterValue::from_values(values.clone());
+                        let predicate = predicate.clone();
+                        let expression = expr.id;
+                        self.drain_iter(
+                            function,
+                            expr,
+                            &iter,
+                            Vec::new(),
+                            move |machine, mut filtered, value| {
+                                let result =
+                                    machine.call_closure(predicate.clone(), vec![value.clone()]);
+                                machine.iter_callback(result, move |machine, decision| {
+                                    match decision {
+                                        MirValue::Bool(true) => filtered.push(value),
+                                        MirValue::Bool(false) => {}
+                                        _ => return Err(machine.expr_error(
+                                            function,
+                                            expression,
+                                            "execution.mir.type_contract_missing",
+                                            "base.builtin.list.filter predicate must return Bool",
+                                        )),
+                                    }
+                                    Ok(ControlFlow::Continue(filtered))
+                                })
+                            },
+                            |machine, filtered| machine.allocate(MirValue::Array(filtered)),
+                        )
+                    }
+                    _ => Err(at_expr(
+                        &self.program.functions[function].wire.name,
                         expr,
-                        &iter,
-                        Vec::new(),
-                        move |machine, mut filtered, value| {
-                            let result =
-                                machine.call_closure(predicate.clone(), vec![value.clone()]);
-                            machine.iter_callback(result, move |machine, decision| {
-                                match decision {
-                                    MirValue::Bool(true) => filtered.push(value),
-                                    MirValue::Bool(false) => {}
-                                    _ => return Err(machine.expr_error(
-                                        function,
-                                        expression,
-                                        "execution.mir.type_contract_missing",
-                                        "base.builtin.list.filter predicate must return Bool",
-                                    )),
-                                }
-                                Ok(ControlFlow::Continue(filtered))
-                            })
-                        },
-                        |machine, filtered| machine.allocate(MirValue::Array(filtered)),
-                    )
+                        "execution.mir.type_contract_missing",
+                        "base.builtin.list.filter argument mismatch",
+                    )),
                 }
-                _ => Err(at_expr(
-                    &self.program.functions[function].wire.name,
-                    expr,
-                    "execution.mir.type_contract_missing",
-                    "base.builtin.list.filter argument mismatch",
-                )),
-            },
+            }
             "base.builtin.list.is_empty" => match args.as_slice() {
                 [MirValue::Array(values)] => Ok(MirValue::Bool(values.is_empty())),
                 _ => Err(at_expr(

@@ -16,8 +16,7 @@ pub(super) const TRY_FOLD_API: StdApiId =
     StdApiId::from_canonical_path("base.builtin.iter.try_fold");
 pub(super) const TRY_COLLECT_API: StdApiId =
     StdApiId::from_canonical_path("base.builtin.iter.try_collect");
-const COLLECT_LIST_API: StdApiId =
-    StdApiId::from_canonical_path("base.builtin.iter.collect_list");
+const COLLECT_LIST_API: StdApiId = StdApiId::from_canonical_path("base.builtin.iter.collect_list");
 const COLLECT_SET_API: StdApiId = StdApiId::from_canonical_path("std.collections.iter.collect_set");
 const COLLECT_MAP_API: StdApiId = StdApiId::from_canonical_path("base.builtin.iter.collect_map");
 const MAP_CONTAINS_KEY_API: StdApiId =
@@ -25,8 +24,7 @@ const MAP_CONTAINS_KEY_API: StdApiId =
 const MAP_CONTAINS_API: StdApiId = StdApiId::from_canonical_path("base.builtin.map.contains");
 const MAP_TO_LIST_API: StdApiId = StdApiId::from_canonical_path("base.builtin.map.to_list");
 const MAP_GET_API: StdApiId = StdApiId::from_canonical_path("base.builtin.map.get");
-const MAP_FROM_PAIRS_API: StdApiId =
-    StdApiId::from_canonical_path("base.builtin.map.from_pairs");
+const MAP_FROM_PAIRS_API: StdApiId = StdApiId::from_canonical_path("base.builtin.map.from_pairs");
 const SET_LEN_API: StdApiId = StdApiId::from_canonical_path("std.collections.set.len");
 const SET_CONTAINS_API: StdApiId = StdApiId::from_canonical_path("std.collections.set.contains");
 const SET_TO_LIST_API: StdApiId = StdApiId::from_canonical_path("std.collections.set.to_list");
@@ -43,15 +41,11 @@ const LIST_IS_EMPTY_API: StdApiId = StdApiId::from_canonical_path("base.builtin.
 const LIST_APPEND_API: StdApiId = StdApiId::from_canonical_path("base.builtin.list.append");
 const LIST_LEN_API: StdApiId = StdApiId::from_canonical_path("base.builtin.list.len");
 const LIST_LENGTH_API: StdApiId = StdApiId::from_canonical_path("base.builtin.list.length");
-const LIST_POP_FRONT_API: StdApiId =
-    StdApiId::from_canonical_path("base.builtin.list.pop_front");
-const LIST_SINGLETON_API: StdApiId =
-    StdApiId::from_canonical_path("base.builtin.list.singleton");
-const LIST_PUSH_FRONT_API: StdApiId =
-    StdApiId::from_canonical_path("base.builtin.list.push_front");
+const LIST_POP_FRONT_API: StdApiId = StdApiId::from_canonical_path("base.builtin.list.pop_front");
+const LIST_SINGLETON_API: StdApiId = StdApiId::from_canonical_path("base.builtin.list.singleton");
+const LIST_PUSH_FRONT_API: StdApiId = StdApiId::from_canonical_path("base.builtin.list.push_front");
 const LIST_ITER_API: StdApiId = StdApiId::from_canonical_path("base.builtin.list.iter");
-const LIST_FROM_ITER_API: StdApiId =
-    StdApiId::from_canonical_path("base.builtin.list.from_iter");
+const LIST_FROM_ITER_API: StdApiId = StdApiId::from_canonical_path("base.builtin.list.from_iter");
 const DIAGNOSTIC_FROM_ERROR_API: StdApiId =
     StdApiId::from_canonical_path("std.errors.diagnostic.from_error");
 

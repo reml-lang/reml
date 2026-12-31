@@ -1,10 +1,10 @@
 //! Prefers generated direct symbols and classifies canonical official package and profile symbols.
 use super::{
-    generated_v3_builtin, generated_v3_collections, generated_v3_concurrency, generated_v3_encode, generated_v3_errors,
-    generated_v3_interop, generated_v3_interop_platform, generated_v3_io, generated_v3_math,
-    generated_v3_net, generated_v3_observability, generated_v3_parse, generated_v3_path,
-    generated_v3_platform, generated_v3_random_crypto_identity, generated_v3_system,
-    generated_v3_testing_tooling, generated_v3_text, generated_v3_time,
+    generated_v3_builtin, generated_v3_collections, generated_v3_concurrency, generated_v3_encode,
+    generated_v3_errors, generated_v3_interop, generated_v3_interop_platform, generated_v3_io,
+    generated_v3_math, generated_v3_net, generated_v3_observability, generated_v3_parse,
+    generated_v3_path, generated_v3_platform, generated_v3_random_crypto_identity,
+    generated_v3_system, generated_v3_testing_tooling, generated_v3_text, generated_v3_time,
 };
 use reml_api_ids::StdApiId;
 

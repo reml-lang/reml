@@ -8,9 +8,7 @@ fn collections_list_classifies_29_direct_and_no_unsupported_routes() {
         .filter(|route| route.canonical_path.starts_with("base.builtin.list."))
         .collect::<Vec<_>>();
     assert_eq!(
-        resolve_direct_symbol(StdApiId::from_canonical_path(
-            "base.builtin.list.singleton"
-        )),
+        resolve_direct_symbol(StdApiId::from_canonical_path("base.builtin.list.singleton")),
         Some("reml_std_collections_list_singleton")
     );
 }
@@ -31,10 +29,7 @@ fn collections_map_resolves_six_direct_routes_and_one_custom_hook() {
             "reml_std_collections_map_from_pairs",
         ),
         ("base.builtin.map.get", "reml_std_collections_map_get"),
-        (
-            "base.builtin.map.insert",
-            "reml_std_collections_map_insert",
-        ),
+        ("base.builtin.map.insert", "reml_std_collections_map_insert"),
     ] {
         assert_eq!(
             resolve_direct_symbol(StdApiId::from_canonical_path(path)),
@@ -59,9 +54,7 @@ fn collections_iter_classifies_22_direct_routes_and_three_custom_hooks() {
         Some(BuiltinCallKind::IterFold)
     );
     assert_eq!(
-        resolve(StdApiId::from_canonical_path(
-            "base.builtin.iter.collect"
-        )),
+        resolve(StdApiId::from_canonical_path("base.builtin.iter.collect")),
         Some(BuiltinCallKind::IterCollect)
     );
     assert_eq!(
@@ -77,9 +70,7 @@ fn collections_iter_classifies_22_direct_routes_and_three_custom_hooks() {
         Some("reml_std_collections_iter_from_generator")
     );
     assert_eq!(
-        resolve_direct_symbol(StdApiId::from_canonical_path(
-            "base.builtin.iter.flat_map"
-        )),
+        resolve_direct_symbol(StdApiId::from_canonical_path("base.builtin.iter.flat_map")),
         Some("reml_std_collections_iter_flat_map")
     );
     for (path, symbol) in [
@@ -125,9 +116,7 @@ fn collections_containers_classify_direct_empty_and_unsupported_routes() {
         Some(BuiltinCallKind::MapEmpty)
     );
     assert_eq!(
-        resolve(StdApiId::from_canonical_path(
-            "base.builtin.map.empty_map"
-        )),
+        resolve(StdApiId::from_canonical_path("base.builtin.map.empty_map")),
         Some(BuiltinCallKind::MapEmptyMap)
     );
     assert_eq!(
@@ -141,9 +130,7 @@ fn collections_containers_classify_direct_empty_and_unsupported_routes() {
         Some(BuiltinCallKind::SetEmptySet)
     );
     assert_eq!(
-        resolve_direct_symbol(StdApiId::from_canonical_path(
-            "base.builtin.map.from_pairs"
-        )),
+        resolve_direct_symbol(StdApiId::from_canonical_path("base.builtin.map.from_pairs")),
         Some("reml_std_collections_map_from_pairs")
     );
 }

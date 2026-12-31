@@ -1,12 +1,12 @@
 //! persistent `base.builtin.map` / `std.collections.set` authoring source.
 
 use super::{
-    collection_family, collection_namespace, collection_specification,
-    AbiKey, AbiOwnerKey, AbiParameter, AbiScalar, AbiShape, AbiType, ArtifactAbiContractV3,
-    ArtifactKind, ArtifactProvider, ArtifactProviderStrength, ExecutionContractV3,
-    ExecutionRouteV3, FailureEnvelope, FingerprintPolicy, FrontendSemantics, ProviderRole,
-    RegistrationPhase, StdlibContractV3, SurfaceCatalogEntry, SurfaceDeclaration, SurfaceKey,
-    TypeDeclaration, TypeDeclarationKind,
+    collection_family, collection_namespace, collection_specification, AbiKey, AbiOwnerKey,
+    AbiParameter, AbiScalar, AbiShape, AbiType, ArtifactAbiContractV3, ArtifactKind,
+    ArtifactProvider, ArtifactProviderStrength, ExecutionContractV3, ExecutionRouteV3,
+    FailureEnvelope, FingerprintPolicy, FrontendSemantics, ProviderRole, RegistrationPhase,
+    StdlibContractV3, SurfaceCatalogEntry, SurfaceDeclaration, SurfaceKey, TypeDeclaration,
+    TypeDeclarationKind,
 };
 use crate::stdlib::{
     Availability, AvailabilityContract, AvailabilityEvidence, BuiltinLoweringId, CallingConvention,

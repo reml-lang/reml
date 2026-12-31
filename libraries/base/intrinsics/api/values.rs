@@ -66,9 +66,8 @@ pub fn catalog_contract() -> StdlibContractV3 {
             SurfaceDeclaration::ValueIdentity,
         )
     }));
-    frontend.extend(
-        paths().map(|(operation, path, _)| value_frontend(&path, signature(operation))),
-    );
+    frontend
+        .extend(paths().map(|(operation, path, _)| value_frontend(&path, signature(operation))));
     let mut contract = StdlibContractV3 {
         surfaces,
         frontend,

@@ -104,7 +104,10 @@ impl<'a> ValueRegistryContext<'a> {
                 name: canonical.to_string(),
             });
         }
-        let (role, visibility) = if is_library_path(canonical) {
+        // `base.runtime` は、処理系と標準ライブラリの実装だけが使う。
+        let (role, visibility) = if canonical.starts_with("base.runtime.") {
+            (SurfaceRole::InternalHelper, SurfaceVisibility::Internal)
+        } else if is_library_path(canonical) {
             (SurfaceRole::CanonicalPublic, SurfaceVisibility::Public)
         } else if Self::is_prelude_builtin(canonical) {
             (SurfaceRole::PreludeBuiltin, SurfaceVisibility::Prelude)

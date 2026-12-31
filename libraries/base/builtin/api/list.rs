@@ -1,13 +1,12 @@
 //! `base.builtin.list` subfamily authoring source.
 
 use super::{
-    collection_family, collection_namespace, collection_specification,
-    AbiKey, AbiOwnerKey, AbiParameter, AbiScalar, AbiShape, AbiType, ArtifactAbiContractV3,
-    ArtifactKind, ArtifactProvider, ArtifactProviderStrength, ConstructorDeclaration,
-    ConstructorTagPolicy, ExecutionContractV3, ExecutionRouteV3, FailureEnvelope,
-    FingerprintPolicy, FrontendSemantics, ProviderRole, RecordField, RegistrationDependency,
-    RegistrationPhase, StdlibContractV3, SurfaceCatalogEntry, SurfaceDeclaration, SurfaceKey,
-    TypeDeclaration, TypeDeclarationKind,
+    collection_family, collection_namespace, collection_specification, AbiKey, AbiOwnerKey,
+    AbiParameter, AbiScalar, AbiShape, AbiType, ArtifactAbiContractV3, ArtifactKind,
+    ArtifactProvider, ArtifactProviderStrength, ConstructorDeclaration, ConstructorTagPolicy,
+    ExecutionContractV3, ExecutionRouteV3, FailureEnvelope, FingerprintPolicy, FrontendSemantics,
+    ProviderRole, RecordField, RegistrationDependency, RegistrationPhase, StdlibContractV3,
+    SurfaceCatalogEntry, SurfaceDeclaration, SurfaceKey, TypeDeclaration, TypeDeclarationKind,
 };
 use crate::stdlib::{
     Availability, AvailabilityContract, AvailabilityEvidence, CallingConvention, CustomSchemeId,
@@ -49,8 +48,7 @@ const VALUES: &[(&str, &str)] = &[
 ];
 
 const BOUNDS_ERROR_KINDS: &[&str] = &["NegativeIndex", "IndexOutOfBounds", "InvalidRange"];
-const TO_ITER_FIXTURE: &str =
-    "tools/reml/tests/fixtures/reliability/modules/complex_numbers.reml";
+const TO_ITER_FIXTURE: &str = "tools/reml/tests/fixtures/reliability/modules/complex_numbers.reml";
 
 pub fn catalog_contract() -> StdlibContractV3 {
     let mut surfaces = VALUES
@@ -289,15 +287,11 @@ fn list_signature(path: &str) -> Signature {
         "base.builtin.list.empty" => (vec!["T"], vec![], list(t())),
         "base.builtin.list.singleton" => (vec!["T"], vec![t()], list(t())),
         "base.builtin.list.is_empty" => (vec!["T"], vec![list(t())], boolean()),
-        "base.builtin.list.length" | "base.builtin.list.len" => {
-            (vec!["T"], vec![list(t())], int())
-        }
+        "base.builtin.list.length" | "base.builtin.list.len" => (vec!["T"], vec![list(t())], int()),
         "base.builtin.list.range" => (vec![], vec![int(), int()], list(int())),
         "base.builtin.list.head" => (vec!["T"], vec![list(t())], option(t())),
         "base.builtin.list.get" => (vec!["T"], vec![list(t()), int()], option(t())),
-        "base.builtin.list.pop_back" => {
-            (vec!["T"], vec![list(t())], option(tuple(list(t()), t())))
-        }
+        "base.builtin.list.pop_back" => (vec!["T"], vec![list(t())], option(tuple(list(t()), t()))),
         "base.builtin.list.pop_front" => {
             (vec!["T"], vec![list(t())], option(tuple(t(), list(t()))))
         }
@@ -520,9 +514,7 @@ fn list_availability(path: &str, direct: bool) -> AvailabilityContract {
             ),
             if matches!(
                 path,
-                "base.builtin.list.get"
-                    | "base.builtin.list.length"
-                    | "base.builtin.list.len"
+                "base.builtin.list.get" | "base.builtin.list.length" | "base.builtin.list.len"
             ) {
                 row(
                     Engine::PublicMir,

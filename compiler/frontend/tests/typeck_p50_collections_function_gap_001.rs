@@ -73,10 +73,7 @@ fn insert(xs: List<int>) -> Result<List<int>, BoundsError> { List.insert(xs, 0, 
         .exprs
         .iter()
         .find(|expr| {
-            expr.std_api_id
-                == Some(StdApiId::from_canonical_path(
-                    "base.builtin.iter.collect",
-                ))
+            expr.std_api_id == Some(StdApiId::from_canonical_path("base.builtin.iter.collect"))
                 && matches!(expr.kind, MirExprKind::Call { .. })
         })
         .expect("Iter.collect MIR call");
