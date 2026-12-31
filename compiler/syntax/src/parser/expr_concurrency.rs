@@ -19,23 +19,92 @@ pub(super) struct ConcurrencySyntax {
     pub(super) bar_boundaries: Vec<usize>,
     /// `race` の枝に、波括弧も丸括弧も付けずに書いた `match … with`。
     bare_matches: Vec<usize>,
+    /// `match` か `race` の枝に、波括弧も丸括弧も付けずに書いた `race with`。
+    bare_races: Vec<usize>,
     /// 廃止した `async` と `await`。
     retired: Vec<(TokenKind, Range<usize>)>,
 }
 
 /// 本体の `{` が続く構文の見出し。見出しの中の `scope {` は、名前と本体に分けて読む。
 struct Header {
-    is_match: bool,
+    keyword: TokenKind,
     start: usize,
     body_closed: bool,
+}
+
+/// `match … with` か `race with` の、波括弧のない枝の並び。
+struct Arms {
+    race: bool,
+    /// 今の枝で、まだ `else` と組になっていない `if` の数。
+    open_ifs: usize,
 }
 
 /// 括弧1組の中の状態。
 #[derive(Default)]
 struct Frame {
     headers: Vec<Header>,
+    /// 波括弧のない枝の並び。後ろほど内側。
+    arms: Vec<Arms>,
     race: bool,
+    match_arms: bool,
     brace: bool,
+}
+
+impl Frame {
+    fn in_race(&self) -> bool {
+        self.race || self.arms.iter().any(|arms| arms.race)
+    }
+
+    fn in_arms(&self) -> bool {
+        self.race || self.match_arms || !self.arms.is_empty()
+    }
+
+    /// `else` と組になる `if` が枝の中になければ、枝の並びはその前で終わる。
+    fn close_arms_at_else(&mut self) {
+        while let Some(arms) = self.arms.last_mut() {
+            if arms.open_ifs > 0 {
+                arms.open_ifs -= 1;
+                return;
+            }
+            self.arms.pop();
+        }
+    }
+}
+
+/// 改行をまたいで、前の行の式が続くか。続かなければ新しい文が始まる。
+fn continues_line(previous: TokenKind, token: TokenKind) -> bool {
+    use TokenKind::*;
+    let ends_expression = matches!(
+        previous,
+        Identifier
+            | UpperIdentifier
+            | IntLiteral
+            | FloatLiteral
+            | CharLiteral
+            | StringLiteral
+            | KeywordSelf
+            | KeywordTrue
+            | KeywordFalse
+            | KeywordReturn
+            | KeywordBreak
+            | KeywordContinue
+            | RParen
+            | RBracket
+            | RBrace
+            | Semicolon
+    );
+    !ends_expression
+        || matches!(
+            token,
+            Bar | PipeForward
+                | Dot
+                | Arrow
+                | KeywordThen
+                | KeywordElse
+                | KeywordDo
+                | KeywordWith
+                | KeywordWhen
+        )
 }
 
 /// 見出しの途中で閉じた `{ … }` の後に、同じ行で見出しの式が続くか。
@@ -115,6 +184,7 @@ impl ConcurrencySyntax {
         };
         let mut frames = vec![Frame::default()];
         let mut opens_race = None;
+        let mut opens_bare_race = None;
         for index in 0..tokens.len() {
             let (token, span) = tokens[index].clone();
             let same_line = |left: usize| {
@@ -138,6 +208,11 @@ impl ConcurrencySyntax {
                 TokenKind::LBrace | TokenKind::LParen | TokenKind::LBracket => {
                     frames.push(Frame {
                         race: opens_race == Some(index),
+                        match_arms: opens_race != Some(index)
+                            && token == TokenKind::LBrace
+                            && tokens
+                                .get(index + 1)
+                                .is_some_and(|(kind, _)| *kind == TokenKind::Bar),
                         brace: token == TokenKind::LBrace,
                         ..Frame::default()
                     });
@@ -162,6 +237,11 @@ impl ConcurrencySyntax {
             let frame = frames.last_mut().expect("最も外側の枠は取り除かない");
             if line_starts.binary_search(&span.start).is_ok() {
                 frame.headers.retain(|header| !header.body_closed);
+                if frame.headers.is_empty()
+                    && !previous.is_some_and(|previous| continues_line(previous, token))
+                {
+                    frame.arms.clear();
+                }
             }
             match token {
                 TokenKind::KeywordIf
@@ -171,40 +251,97 @@ impl ConcurrencySyntax {
                     if !member =>
                 {
                     frame.headers.push(Header {
-                        is_match: token == TokenKind::KeywordMatch,
+                        keyword: token,
                         start: span.start,
                         body_closed: false,
                     });
+                    if token == TokenKind::KeywordIf {
+                        if let Some(arms) = frame.arms.last_mut() {
+                            arms.open_ifs += 1;
+                        }
+                    }
                 }
                 TokenKind::KeywordThen | TokenKind::KeywordDo => {
                     frame.headers.pop();
                 }
-                TokenKind::KeywordWith => {
-                    if frame.headers.last().is_some_and(|header| header.is_match) {
-                        let header = frame.headers.pop().expect("直前に確かめた");
-                        if frame.race {
-                            found.bare_matches.push(header.start);
-                        }
+                // 生成節の `for … ->` では、`->` の後が要素の式になる。
+                TokenKind::Arrow => {
+                    if frame
+                        .headers
+                        .last()
+                        .is_some_and(|header| header.keyword == TokenKind::KeywordFor)
+                    {
+                        frame.headers.pop();
                     }
                 }
-                TokenKind::Semicolon | TokenKind::Comma => frame.headers.clear(),
-                TokenKind::Bar if frame.race => found.bar_boundaries.push(span.start),
+                TokenKind::KeywordWith => {
+                    if opens_bare_race == Some(index) {
+                        frame.arms.push(Arms {
+                            race: true,
+                            open_ifs: 0,
+                        });
+                    } else if frame
+                        .headers
+                        .last()
+                        .is_some_and(|header| header.keyword == TokenKind::KeywordMatch)
+                    {
+                        let header = frame.headers.pop().expect("直前に確かめた");
+                        if frame.in_race() {
+                            found.bare_matches.push(header.start);
+                        }
+                        frame.arms.push(Arms {
+                            race: false,
+                            open_ifs: 0,
+                        });
+                    }
+                }
+                TokenKind::KeywordElse => frame.close_arms_at_else(),
+                TokenKind::Semicolon | TokenKind::Comma => {
+                    frame.headers.clear();
+                    frame.arms.clear();
+                }
+                TokenKind::Bar => {
+                    if frame.in_race() {
+                        found.bar_boundaries.push(span.start);
+                    }
+                    if let Some(arms) = frame.arms.last_mut() {
+                        arms.open_ifs = 0;
+                    }
+                }
                 TokenKind::Identifier
                     if frame.headers.is_empty() && !previous.is_some_and(names_declaration) =>
                 {
                     let brace_after =
                         |left| same_line(left).is_some_and(|(kind, _)| kind == TokenKind::LBrace);
+                    let body_after = |left| {
+                        same_line(left).is_some_and(|(kind, _)| {
+                            matches!(kind, TokenKind::LBrace | TokenKind::KeywordDo)
+                        })
+                    };
                     let keyword = match &source[span.clone()] {
                         "scope"
-                            if brace_after(index)
+                            if body_after(index)
                                 || (next
                                     .is_some_and(|(kind, _)| kind == TokenKind::Identifier)
-                                    && brace_after(index + 1)) =>
+                                    && body_after(index + 1)) =>
                         {
                             TokenKind::KeywordScope
                         }
                         "race" if brace_after(index) => {
                             opens_race = Some(index + 1);
+                            TokenKind::KeywordRace
+                        }
+                        // `handle race with handler …` の `race` は名前なので、最初の `|` まで見る。
+                        "race"
+                            if next.is_some_and(|(kind, _)| kind == TokenKind::KeywordWith)
+                                && tokens
+                                    .get(index + 2)
+                                    .is_some_and(|(kind, _)| *kind == TokenKind::Bar) =>
+                        {
+                            if frame.in_arms() {
+                                found.bare_races.push(span.start);
+                            }
+                            opens_bare_race = Some(index + 1);
                             TokenKind::KeywordRace
                         }
                         _ => continue,
@@ -216,6 +353,7 @@ impl ConcurrencySyntax {
         }
         found.bar_boundaries.sort_unstable();
         found.bare_matches.sort_unstable();
+        found.bare_races.sort_unstable();
         found
     }
 
@@ -238,18 +376,36 @@ impl ConcurrencySyntax {
     }
 }
 
-/// `scope { … }` と `scope 名前 { … }`。
-pub(super) fn build_scope<'src, I, B>(
+/// `scope [名前] { … }` と `scope [名前] do 式`。`do 式` は `{ 式 }` と同じ構文木にする。
+pub(super) fn build_scope<'src, I, B, E>(
     lower_ident: I,
     block: &B,
+    expr: &E,
 ) -> impl ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src
 where
     I: ChumskyParser<TokenKind, Ident, Error = Simple<TokenKind>> + Clone + 'src,
     B: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
+    E: ChumskyParser<TokenKind, Expr, Error = Simple<TokenKind>> + Clone + 'src,
 {
+    let single = just(TokenKind::KeywordDo)
+        .ignore_then(expr.clone())
+        .map(|expr| {
+            if matches!(expr.kind, ExprKind::Block { .. }) {
+                return expr;
+            }
+            let span = expr.span;
+            let statement = Stmt {
+                terminated_with_semicolon: false,
+                kind: StmtKind::Expr {
+                    expr: Box::new(expr),
+                },
+                span,
+            };
+            Expr::block(vec![statement], span)
+        });
     just(TokenKind::KeywordScope)
         .ignore_then(lower_ident.or_not())
-        .then(block.clone())
+        .then(single.or(block.clone()))
         .map_with_span(|(name, body), span: Range<usize>| Expr {
             span: range_to_span(span),
             kind: ExprKind::Scope {
@@ -259,7 +415,7 @@ where
         })
 }
 
-/// `race { | [let パターン =] 式 [-> 式] … }`。
+/// `race { | [let パターン =] 式 [-> 式] … }` と、同じ枝を並べる `race with | …`。
 pub(super) fn build_race<'src, P, E>(
     syntax: &'src ConcurrencySyntax,
     pattern: &P,
@@ -290,13 +446,24 @@ where
                 span: range_to_span(span),
             }
         });
+    let arms = arm.repeated().at_least(1);
+    let braced = arms
+        .clone()
+        .delimited_by(just(TokenKind::LBrace), just(TokenKind::RBrace));
     just(TokenKind::KeywordRace)
         .ignore_then(
-            arm.repeated()
-                .at_least(1)
-                .delimited_by(just(TokenKind::LBrace), just(TokenKind::RBrace)),
+            just(TokenKind::KeywordWith)
+                .ignore_then(arms)
+                .or(braced)
+                .boxed(),
         )
         .validate(move |arms, span: Range<usize>, emit| {
+            if syntax.bare_races.binary_search(&span.start).is_ok() {
+                emit(Simple::custom(
+                    span.start..span.start + "race".len(),
+                    "`match` と `race` の枝では `race { | … }` のように波括弧で書くか、`race` 全体を丸括弧で囲んでください",
+                ));
+            }
             for arm in &arms {
                 let from = syntax
                     .bare_matches

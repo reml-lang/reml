@@ -1074,7 +1074,7 @@ fn module_parser<'src>(
         .boxed();
 
         let scope_expr =
-            expr_concurrency::build_scope(lower_ident, &block_expr).boxed();
+            expr_concurrency::build_scope(lower_ident, &block_expr, &expr).boxed();
         let race_expr =
             expr_concurrency::build_race(concurrency_syntax, &pattern_for_expr, &expr).boxed();
 

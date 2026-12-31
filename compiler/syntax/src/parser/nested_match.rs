@@ -353,6 +353,12 @@ fn spill_nested_match_arms(
                 });
             tail_expr.and_then(|expr| spill_nested_match_arms(expr, source, arm_indent))
         }
+        // `scope do 式` には閉じる波括弧がないので、外側のアームが中の `match` に入りうる。
+        ExprKind::Scope { body, .. }
+            if !source.text[body.span.start as usize..].starts_with('{') =>
+        {
+            spill_nested_match_arms(body, source, arm_indent)
+        }
         _ => {
             normalize_expr_nested_match_arms(expr, source);
             None
