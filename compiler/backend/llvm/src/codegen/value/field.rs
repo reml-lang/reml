@@ -15,6 +15,7 @@ use super::super::{
     native_io_error_result, native_record_boundary_plan, native_result_callback_error,
     native_service_handler_index, panic_flow,
     parse_result_llvm_type, platform_resource_consumes_first_argument, propagating_io_symbol,
+    reads_temporary_standard_record,
     register_closure_new_decl, register_direct_call_decl, register_field_access_decl,
     register_foreign_owner_decls, register_refcount_decls, register_unbox_decl,
     release_borrowed_call_temporary, release_inline_arc, release_native_record_result,
@@ -120,7 +121,9 @@ pub(in crate::codegen) fn emit(
             .is_some_and(|target| {
                 ssa.is_user_record(&target.ty)
                     || target.ty == reml_contracts::float_math::complex::TYPE_NAME
-            });
+            })
+        || std_api_id.is_none()
+            && reads_temporary_standard_record(*target, field, expr_map, ssa);
     let target_owner = target_value.operand.clone();
     let value = record_field(target, field, ty, target_value, expr_map, ssa);
     if owns_record_projection {

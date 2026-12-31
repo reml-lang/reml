@@ -833,7 +833,12 @@ mod tests {
                 .expect("canonical public diagnostic");
         assert_eq!(diagnostic.code, "parser.fixture");
         assert_eq!(diagnostic.extensions["parse.document"]["version"], 7);
-        let primary = crate::p50_record_field(payload, 9, 21).expect("primary span");
+        let primary = crate::p50_record_field(
+            payload,
+            9,
+            crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS,
+        )
+        .expect("primary span");
         let end = crate::p50_record_field(primary, 1, 2).expect("end position");
         let byte = crate::p50_record_field(end, 0, 3).expect("end byte");
         assert_eq!(unsafe { crate::reml_unbox_i64(byte) }, 6);

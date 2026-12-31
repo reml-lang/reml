@@ -492,9 +492,9 @@ pub use errors_diagnostic_abi::{
     reml_std_errors_diagnostic_with_source_v1,
 };
 mod diagnostic_payload_abi;
-pub(crate) use diagnostic_payload_abi::{
-    runtime_build_guard_diagnostic_payload, runtime_guard_diagnostic_from_public,
-};
+pub(crate) use diagnostic_payload_abi::runtime_build_guard_diagnostic_payload;
+#[cfg(test)]
+pub(crate) use diagnostic_payload_abi::runtime_guard_diagnostic_from_public;
 
 /// C ABI input decoders, checked envelopes, and panic sanitization.
 pub mod abi;

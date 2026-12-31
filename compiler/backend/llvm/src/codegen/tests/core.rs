@@ -701,7 +701,7 @@ fn cloned_builders_emit_the_io_boundary_helper_only_once() {
     );
     assert!(!layouts["Diagnostic"].iter().any(|field| field == "audit"));
     assert_eq!(layouts["Diagnostic"][9], "message");
-    assert_eq!(layouts["Diagnostic"].len(), 21);
+    assert_eq!(layouts["Diagnostic"].len(), 20);
 }
 
 #[test]

@@ -14958,8 +14958,6 @@ pub(super) enum BuiltinCallKind {
     DiagnosticFromError,
     DiagnosticHintText,
     DiagnosticFinish,
-    DiagnosticEmit,
-    DiagnosticNewUuid,
     DiagnosticWithDomain,
     DiagnosticWithSeverity,
     DiagnosticWithSpan,
@@ -17360,10 +17358,6 @@ fn emit_builtin_call_inner(
         BuiltinCallKind::DiagnosticFinish => {
             builtin::diagnostics::diagnostic_finish(args, expr_map, ssa)
         }
-        BuiltinCallKind::DiagnosticEmit => {
-            builtin::diagnostics::diagnostic_emit(args, expr_map, ssa)
-        }
-        BuiltinCallKind::DiagnosticNewUuid => builtin::diagnostics::diagnostic_new_uuid(args, ssa),
         BuiltinCallKind::IoStreamFlush
         | BuiltinCallKind::IoStreamRead
         | BuiltinCallKind::IoStreamReadExact
@@ -20776,12 +20770,40 @@ fn aggregate_projection_is_owned(
         MirExprKind::Index { target, .. } => expr_map
             .get(target)
             .filter(|target| is_array_type_token(&target.ty) || is_list_type_token(&target.ty)),
-        MirExprKind::FieldAccess { target, .. } if expr.std_api_id.is_none() => expr_map
-            .get(target)
-            .filter(|target| ssa.is_user_record(&target.ty) || ssa.is_small_struct(&target.ty)),
+        MirExprKind::FieldAccess { target, field } if expr.std_api_id.is_none() => {
+            expr_map.get(target).filter(|record| {
+                ssa.is_user_record(&record.ty)
+                    || ssa.is_small_struct(&record.ty)
+                    || reads_temporary_standard_record(*target, field, expr_map, ssa)
+            })
+        }
         _ => None,
     };
     target.is_some_and(|target| projection_owns_type(&expr.ty, target, expr_map, ssa))
+}
+
+/// 標準のレコードを返す式から、欄を直接読むか。
+///
+/// 読み取った後に元のレコードを指すものがないので、欄を保持してから元を解放する。
+/// 変数に入れたレコードの欄は、変数がレコードを所有するので借用のまま読む。
+fn reads_temporary_standard_record(
+    target: MirExprId,
+    field: &str,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &LlvmBuilder,
+) -> bool {
+    expr_map.get(&target).is_some_and(|record| {
+        storage_loans::makes_temporary(record, expr_map)
+            && is_standard_record_type_token(&record.ty)
+            && !ssa.is_parse_result(&record.ty)
+            // 専用の関数で読む欄は、新しい値として返る。
+            && !(matches!(field, "unix_mode" | "windows_attributes")
+                && record.ty != "Permissions")
+            && url_projection_spec(target, field, expr_map, ssa).is_none()
+            && (ssa.uses_generic_refcount(&record.ty)
+                || type_lifecycle(&record.ty, ssa)
+                    .is_some_and(|lifecycle| lifecycle.is_declared_shared_pointer()))
+    })
 }
 
 /// 取り出した値が、取り出し元とは別の所有者を持つか。
@@ -27523,11 +27545,7 @@ fn emit_inline_builtin_call_inner(
         BuiltinCallKind::DiagnosticFinish => {
             builtin::diagnostics::inline_diagnostic_finish(args, ssa)
         }
-        BuiltinCallKind::DiagnosticEmit => {
-            builtin::diagnostics::inline_diagnostic_emit(args, ssa)
-        }
         BuiltinCallKind::DiagnosticHintText => builtin::diagnostics::inline_hint_text(args, ssa),
-        BuiltinCallKind::DiagnosticNewUuid => builtin::diagnostics::inline_new_uuid(args, ssa),
         BuiltinCallKind::DiagnosticFromError => builtin::diagnostics::inline_from_error(args, ssa),
         BuiltinCallKind::MapEmpty
         | BuiltinCallKind::MapEmptyMap

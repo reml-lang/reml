@@ -139,7 +139,7 @@ static void check_filter_pipeline(reml_value limits, reml_value values, reml_val
   reml_value diagnostic = reml_official_text_template_to_diagnostic_v1(
       reml_official_text_result_payload_v1(failure));
   const char *code = "template.filter.failure";
-  require(reml_official_text_record_string_equals_v1(diagnostic, 7, 21, (const uint8_t *)code,
+  require(reml_official_text_record_string_equals_v1(diagnostic, 7, 20, (const uint8_t *)code,
       strlen(code)), "the filter error has its own diagnostic code");
   reml_value panicked = reml_official_text_template_render_v1(
       reml_official_text_result_payload_v1(crash_compiled), values, options);
@@ -148,9 +148,9 @@ static void check_filter_pipeline(reml_value limits, reml_value values, reml_val
       reml_official_text_result_payload_v1(panicked));
   const char *panic_code = "template.filter.panic";
   const char *panic_message = "フィルター `crash` が panic を起こしました。 fixture panic テンプレートのUTF-8バイト範囲は 10..15 です。";
-  require(reml_official_text_record_string_equals_v1(panic_diag, 7, 21, (const uint8_t *)panic_code,
+  require(reml_official_text_record_string_equals_v1(panic_diag, 7, 20, (const uint8_t *)panic_code,
       strlen(panic_code)), "the callback panic diagnostic is distinct");
-  require(reml_official_text_record_string_equals_v1(panic_diag, 2, 21, (const uint8_t *)panic_message,
+  require(reml_official_text_record_string_equals_v1(panic_diag, 2, 20, (const uint8_t *)panic_message,
       strlen(panic_message)), "the panic reason and filter position survive");
   reml_value again = reml_official_text_template_render_v1(
       reml_official_text_result_payload_v1(compiled), values, options);

@@ -14,10 +14,8 @@ pub(crate) struct GeneratedV3ExpectedExport {
 pub(crate) const EXPORTS: &[GeneratedV3ExpectedExport] = &[
     GeneratedV3ExpectedExport { canonical_path: "std.errors.diagnostic.add_hint", symbol: "reml_std_errors_diagnostic_add_hint_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.errors.diagnostic.builder", symbol: "reml_std_errors_diagnostic_builder_v1", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.errors.diagnostic.emit", symbol: "reml_std_errors_diagnostic_emit_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.errors.diagnostic.finish", symbol: "reml_std_errors_diagnostic_finish_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.errors.diagnostic.from_error", symbol: "reml_std_errors_diagnostic_from_error_v1", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.errors.diagnostic.new_uuid", symbol: "reml_std_errors_diagnostic_new_uuid_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.errors.diagnostic.redact", symbol: "reml_std_errors_diagnostic_redact_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.errors.diagnostic.render", symbol: "reml_std_errors_diagnostic_render_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.errors.diagnostic.with_cause", symbol: "reml_std_errors_diagnostic_with_cause_v1", abi_kind: "explicit", checked_symbol: None },
@@ -46,10 +44,8 @@ pub(crate) struct GeneratedV3Provider {
 pub(crate) const PROVIDERS: &[GeneratedV3Provider] = &[
     GeneratedV3Provider { abi_key: "abi:value:std.errors.diagnostic.add_hint", logical_operation: "std.errors.diagnostic.add_hint", symbol: "reml_std_errors_diagnostic_add_hint_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.errors.diagnostic.builder", logical_operation: "std.errors.diagnostic.builder", symbol: "reml_std_errors_diagnostic_builder_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.errors.diagnostic.emit", logical_operation: "std.errors.diagnostic.emit", symbol: "reml_std_errors_diagnostic_emit_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.errors.diagnostic.finish", logical_operation: "std.errors.diagnostic.finish", symbol: "reml_std_errors_diagnostic_finish_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.errors.diagnostic.from_error", logical_operation: "std.errors.diagnostic.from_error", symbol: "reml_std_errors_diagnostic_from_error_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.errors.diagnostic.new_uuid", logical_operation: "std.errors.diagnostic.new_uuid", symbol: "reml_std_errors_diagnostic_new_uuid_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.errors.diagnostic.redact", logical_operation: "std.errors.diagnostic.redact", symbol: "reml_std_errors_diagnostic_redact_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.errors.diagnostic.render", logical_operation: "std.errors.diagnostic.render", symbol: "reml_std_errors_diagnostic_render_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.errors.diagnostic.with_cause", logical_operation: "std.errors.diagnostic.with_cause", symbol: "reml_std_errors_diagnostic_with_cause_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },

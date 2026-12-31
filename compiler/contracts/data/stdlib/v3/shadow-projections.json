@@ -43,7 +43,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/encode.mk"
     },
     "errors": {
-      "surfaceCount": 95,
+      "surfaceCount": 93,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/errors.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/errors.rs",

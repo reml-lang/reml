@@ -155,7 +155,7 @@ static void* reml_io_path_style_error(void) {
 
 /*
  * The public codec API returns std.errors.Diagnostic.
- * This provider constructs the 21 fields in contract order. The backend then
+ * This provider constructs the 20 fields in contract order. The backend then
  * recursively converts them to structural layout, including nested public records,
  * using their field types at the same boundary.
  */
@@ -165,8 +165,7 @@ static void* reml_io_diagnostic_at(const char* code, const char* message, int64_
         "severity_hint" "\x1f" "domain" "\x1f" "source_dsl" "\x1f" "code" "\x1f"
         "codes" "\x1f" "primary" "\x1f" "location" "\x1f" "span_trace" "\x1f"
         "secondary" "\x1f" "notes" "\x1f" "hints" "\x1f" "structured_hints" "\x1f"
-        "fixits" "\x1f" "expected" "\x1f" "recoverability" "\x1f" "extensions" "\x1f"
-        "timestamp";
+        "fixits" "\x1f" "expected" "\x1f" "recoverability" "\x1f" "extensions";
     static const char position_schema[] = "byte" "\x1f" "line" "\x1f" "column";
     static const char span_schema[] = "start" "\x1f" "end";
     void* zero = reml_box_i64(0);
@@ -183,9 +182,6 @@ static void* reml_io_diagnostic_at(const char* code, const char* message, int64_
         primary, span_schema, (int64_t)(sizeof(span_schema) - 1));
 
     void* empty_map = reml_std_collections_map_empty_map();
-    /* Timestamp is a public opaque carrier using the native runtime's existing [seconds, nanos] layout. */
-    void* timestamp_fields[2] = {zero, zero};
-    void* timestamp = reml_record_from(2, timestamp_fields);
 
     void* schema_version = reml_box_string(reml_static_string("4.0.0"));
     void* message_value = reml_io_box_text_copy(reml_static_string(message));
@@ -194,12 +190,12 @@ static void* reml_io_diagnostic_at(const char* code, const char* message, int64_
     void* code_value = reml_box_string(reml_static_string(code));
     void* codes = reml_std_collections_list_push_front(NULL, code_value);
     void* recoverability = reml_adt_new(1, NULL); /* Recoverability::Fatal */
-    void* fields[21] = {
+    void* fields[20] = {
         schema_version, NULL, message_value, severity, NULL, domain, NULL,
         code_value, codes, primary, NULL, NULL, NULL, NULL, NULL, NULL,
-        NULL, NULL, recoverability, empty_map, timestamp,
+        NULL, NULL, recoverability, empty_map,
     };
-    void* diagnostic = reml_record_from(21, fields);
+    void* diagnostic = reml_record_from(20, fields);
     reml_source_metadata_register_record(
         diagnostic, diagnostic_schema, (int64_t)(sizeof(diagnostic_schema) - 1));
 
@@ -210,7 +206,6 @@ static void* reml_io_diagnostic_at(const char* code, const char* message, int64_
     dec_ref(severity);
     dec_ref(message_value);
     dec_ref(schema_version);
-    dec_ref(timestamp);
     dec_ref(empty_map);
     dec_ref(primary);
     dec_ref(position);

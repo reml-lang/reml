@@ -210,7 +210,6 @@ unicode-segmentation = [
 unicode-width = ["compiler/text-core/src", "libraries/std/text", "runtime/src/text_unicode_abi.rs"]
 uuid = [
   "runtime/src/crypto_digest.rs",
-  "runtime/src/diagnostics/diagnostic_api.rs",
   "runtime/src/net_audit_abi.rs",
   "runtime/src/net_http_audit.rs",
 ]
@@ -223,7 +222,6 @@ Collector = ["IntoDiagnostic"]
 
 # 入出力と時刻を扱う部分を `std.os` へ移すと消える。
 [exceptions.operating-system]
-Diagnostic = ["Timestamp"]
 "official.encode.mime.finish" = ["Writer", "!{io}"]
 "official.encode.mime.next_part" = ["!{io}"]
 "official.encode.mime.reader" = ["Reader"]
@@ -236,8 +234,6 @@ Diagnostic = ["Timestamp"]
 "std.encode.csv.write_record" = ["Writer", "!{io}"]
 "std.encode.json.read" = ["Reader", "!{io}"]
 "std.encode.json.write" = ["Writer", "!{io}"]
-"std.errors.diagnostic.emit" = ["!{io}"]
-"std.errors.diagnostic.new_uuid" = ["!{random}"]
 "std.identity.uuid.v4" = ["!{random}"]
 "std.identity.uuid.v7" = ["!{random}", "!{time}"]
 "std.path.exists" = ["IoError", "!{io}"]

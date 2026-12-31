@@ -2,7 +2,7 @@
 
 型名・関数名から定義元を探すための索引です。契約データから `cargo xtask stdlib-contract generate` が生成します。使用条件と実行環境ごとの対応範囲は、定義元の文書を参照してください。 [参照資料の目次](../README.md)
 
-標準ライブラリ 1871 件、公式パッケージと実行プロファイル 906 件を掲載しています。
+標準ライブラリ 1869 件、公式パッケージと実行プロファイル 906 件を掲載しています。
 
 機械可読版は [JSON](api-reference.json)、検索画面は [HTML](index.html) です。検索画面はファイルを直接開いて使えます。
 
@@ -2035,12 +2035,10 @@
 | `std.encode.json.write` | 関数・値 | `std.encode.json` |
 | `std.errors.diagnostic.add_hint` | 関数・値 | `std.errors.diagnostic` |
 | `std.errors.diagnostic.builder` | 関数・値 | `std.errors.diagnostic` |
-| `std.errors.diagnostic.emit` | 関数・値 | `std.errors.diagnostic` |
 | `std.errors.diagnostic.finish` | 関数・値 | `std.errors.diagnostic` |
 | `std.errors.diagnostic.from_error` | 関数・値 | `std.errors.diagnostic` |
 | `std.errors.diagnostic.from_str` | 関数・値 | `std.errors.diagnostic` |
 | `std.errors.diagnostic.hint_text` | 関数・値 | `std.errors.diagnostic` |
-| `std.errors.diagnostic.new_uuid` | 関数・値 | `std.errors.diagnostic` |
 | `std.errors.diagnostic.redact` | 関数・値 | `std.errors.diagnostic` |
 | `std.errors.diagnostic.render` | 関数・値 | `std.errors.diagnostic` |
 | `std.errors.diagnostic.with_cause` | 関数・値 | `std.errors.diagnostic` |

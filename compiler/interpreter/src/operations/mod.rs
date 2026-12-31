@@ -2839,7 +2839,7 @@ pub(super) fn mir_input_position(byte: i128, line: i128, column: i128) -> MirVal
     ]))
 }
 
-/// Owned projection of all 23 fields for `Str: IntoDiagnostic<Str>`.
+/// Owned projection of every field for `Str: IntoDiagnostic<Str>`.
 pub(super) fn mir_diagnostic_from_string(message: String) -> MirValue {
     let origin = mir_input_position(0, 1, 1);
     MirValue::Record(BTreeMap::from([
@@ -2884,13 +2884,6 @@ pub(super) fn mir_diagnostic_from_string(message: String) -> MirValue {
             },
         ),
         ("extensions".into(), MirValue::Map(Vec::new())),
-        (
-            "timestamp".into(),
-            MirValue::Constructor {
-                name: "@Timestamp.UnixEpoch".into(),
-                args: Vec::new(),
-            },
-        ),
     ]))
 }
 

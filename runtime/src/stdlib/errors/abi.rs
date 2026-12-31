@@ -9,9 +9,9 @@ mod tests {
     use super::super::super::generated_v3_errors;
 
     #[test]
-    fn errors_provider_profile_has_17_strong_rust_exports() {
-        assert_eq!(generated_v3_errors::EXPORTS.len(), 17);
-        assert_eq!(generated_v3_errors::PROVIDERS.len(), 17);
+    fn errors_provider_profile_has_15_strong_rust_exports() {
+        assert_eq!(generated_v3_errors::EXPORTS.len(), 15);
+        assert_eq!(generated_v3_errors::PROVIDERS.len(), 15);
         assert!(generated_v3_errors::PROVIDERS
             .iter()
             .all(|provider| provider.strength == "strong_rust"));

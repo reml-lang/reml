@@ -6,12 +6,10 @@ use crate::stdlib::*;
 pub const VALUES: &[&str] = &[
     "std.errors.diagnostic.add_hint",
     "std.errors.diagnostic.builder",
-    "std.errors.diagnostic.emit",
     "std.errors.diagnostic.finish",
     "std.errors.diagnostic.from_error",
     "std.errors.diagnostic.from_str",
     "std.errors.diagnostic.hint_text",
-    "std.errors.diagnostic.new_uuid",
     "std.errors.diagnostic.redact",
     "std.errors.diagnostic.render",
     "std.errors.diagnostic.with_cause",
@@ -84,10 +82,8 @@ const P50_ERRORS_SECOND_DIRECT_VALUES: &[&str] = &[
 const P50_ERRORS_TEST_ONLY_FIRST_VALUES: &[&str] = &[
     "std.errors.diagnostic.add_hint",
     "std.errors.diagnostic.builder",
-    "std.errors.diagnostic.emit",
     "std.errors.diagnostic.finish",
     "std.errors.diagnostic.hint_text",
-    "std.errors.diagnostic.new_uuid",
     "std.errors.diagnostic.with_code",
 ];
 
@@ -113,20 +109,12 @@ const CUSTOM_ROUTES: &[(&str, &str)] = &[
         "std-errors-diagnostic-builder.lowering-v1",
     ),
     (
-        "std.errors.diagnostic.emit",
-        "std-errors-diagnostic-emit.lowering-v1",
-    ),
-    (
         "std.errors.diagnostic.finish",
         "std-errors-diagnostic-finish.lowering-v1",
     ),
     (
         "std.errors.diagnostic.hint_text",
         "std-errors-diagnostic-hint-text.lowering-v1",
-    ),
-    (
-        "std.errors.diagnostic.new_uuid",
-        "std-errors-diagnostic-new-uuid.lowering-v1",
     ),
     (
         "std.errors.diagnostic.with_code",
@@ -161,16 +149,8 @@ const ABI_PROVIDERS: &[(&str, &str)] = &[
         "reml_std_errors_diagnostic_builder_v1",
     ),
     (
-        "std.errors.diagnostic.emit",
-        "reml_std_errors_diagnostic_emit_v1",
-    ),
-    (
         "std.errors.diagnostic.finish",
         "reml_std_errors_diagnostic_finish_v1",
-    ),
-    (
-        "std.errors.diagnostic.new_uuid",
-        "reml_std_errors_diagnostic_new_uuid_v1",
     ),
     (
         "std.errors.diagnostic.from_error",
@@ -317,7 +297,6 @@ fn type_surface(path: &str) -> SurfaceCatalogEntry {
             ("expected", option(named("ExpectationSummary", vec![]))),
             ("recoverability", named("Recoverability", vec![])),
             ("extensions", map(string(), named("Json", vec![]))),
-            ("timestamp", named("Timestamp", vec![])),
         ]),
         "DiagnosticNote" => record(vec![
             ("label", string()),
@@ -642,20 +621,6 @@ fn value_signature(path: &str) -> Signature {
             Vec::new(),
             vec![Ownership::Borrowed],
         ),
-        "std.errors.diagnostic.new_uuid" => (
-            Vec::new(),
-            Vec::new(),
-            named("Uuid"),
-            vec!["random".into()],
-            Vec::new(),
-        ),
-        "std.errors.diagnostic.emit" => (
-            Vec::new(),
-            vec![parameter("diagnostic", named("Diagnostic"))],
-            TypeExpr::primitive(PrimitiveType::Unit),
-            vec!["io".into()],
-            vec![Ownership::Borrowed],
-        ),
         "std.errors.ensure" => (
             vec![TypeParameter {
                 name: "E".into(),
@@ -924,8 +889,6 @@ fn abi(path: &str, symbol: &str) -> ArtifactAbiContractV3 {
             Ownership::Owned,
         ),
         "std.errors.diagnostic.finish" => (vec![owned_pointer("builder")], Ownership::Owned),
-        "std.errors.diagnostic.emit" => (vec![pointer("diagnostic")], Ownership::Owned),
-        "std.errors.diagnostic.new_uuid" => (Vec::new(), Ownership::Owned),
         "std.errors.diagnostic.from_error" => (
             vec![
                 owned_pointer("error"),
@@ -975,10 +938,7 @@ fn abi(path: &str, symbol: &str) -> ArtifactAbiContractV3 {
         calling_convention: CallingConvention::C,
         shape: AbiShape::Explicit {
             parameters,
-            result: if matches!(
-                path,
-                "std.errors.diagnostic.render" | "std.errors.diagnostic.new_uuid"
-            ) {
+            result: if path == "std.errors.diagnostic.render" {
                 AbiType::Struct {
                     layout_id: "reml_string_t".into(),
                 }
@@ -1034,20 +994,20 @@ mod tests {
     use super::*;
 
     #[test]
-    fn errors_contract_classifies_19_values_and_their_types() {
+    fn errors_contract_classifies_17_values_and_their_types() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 71);
-        assert_eq!(contract.frontend.len(), 71);
-        assert_eq!(contract.execution.len(), 19);
-        assert_eq!(contract.artifact_abis.len(), 17);
+        assert_eq!(contract.surfaces.len(), 69);
+        assert_eq!(contract.frontend.len(), 69);
+        assert_eq!(contract.execution.len(), 17);
+        assert_eq!(contract.artifact_abis.len(), 15);
         assert_eq!(
             contract
                 .execution
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::CustomLlvm { .. }))
                 .count(),
-            13
+            11
         );
         assert_eq!(
             contract
@@ -1081,7 +1041,7 @@ mod tests {
         else {
             panic!("Diagnostic must be a record")
         };
-        assert_eq!(fields.len(), 21);
+        assert_eq!(fields.len(), 20);
         assert!(fields.iter().any(|field| field.name == "structured_hints"));
         let into_diagnostic = contract
             .surfaces

@@ -119,7 +119,12 @@ pub extern "C" fn reml_std_errors_diagnostic_redact_v1(
     if unsafe { reml_is_ctor_tag(policy, 0) } {
         return diagnostic;
     }
-    let Some(mut fields) = (unsafe { p50_errors_record_fields(diagnostic, 21) }) else {
+    let Some(mut fields) = (unsafe {
+        p50_errors_record_fields(
+            diagnostic,
+            crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS,
+        )
+    }) else {
         unsafe { dec_ref(diagnostic) };
         return std::ptr::null_mut();
     };
@@ -156,7 +161,12 @@ pub extern "C" fn reml_std_errors_diagnostic_render_v1(
     diagnostic: *mut c_void,
     style: *mut c_void,
 ) -> crate::parse::ffi::reml_string_t {
-    let Some(fields) = (unsafe { p50_errors_record_fields(diagnostic, 21) }) else {
+    let Some(fields) = (unsafe {
+        p50_errors_record_fields(
+            diagnostic,
+            crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS,
+        )
+    }) else {
         return unsafe { runtime_string_to_abi("") };
     };
     let message = capability_abi_string_from_ptr(fields[2]).unwrap_or_default();
@@ -184,7 +194,12 @@ pub extern "C" fn reml_std_errors_diagnostic_with_cause_v1(
     diagnostic: *mut c_void,
     cause: *mut c_void,
 ) -> *mut c_void {
-    let Some(mut fields) = (unsafe { p50_errors_record_fields(diagnostic, 21) }) else {
+    let Some(mut fields) = (unsafe {
+        p50_errors_record_fields(
+            diagnostic,
+            crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS,
+        )
+    }) else {
         unsafe {
             dec_ref(diagnostic);
             dec_ref(cause);
@@ -209,7 +224,12 @@ pub extern "C" fn reml_std_errors_diagnostic_with_context_v1(
     key: crate::parse::ffi::reml_string_t,
     value: *mut c_void,
 ) -> *mut c_void {
-    let Some(mut fields) = (unsafe { p50_errors_record_fields(diagnostic, 21) }) else {
+    let Some(mut fields) = (unsafe {
+        p50_errors_record_fields(
+            diagnostic,
+            crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS,
+        )
+    }) else {
         unsafe { dec_ref(diagnostic) };
         return std::ptr::null_mut();
     };
@@ -231,7 +251,12 @@ pub extern "C" fn reml_std_errors_diagnostic_with_source_v1(
     diagnostic: *mut c_void,
     span: *mut c_void,
 ) -> *mut c_void {
-    let Some(mut fields) = (unsafe { p50_errors_record_fields(diagnostic, 21) }) else {
+    let Some(mut fields) = (unsafe {
+        p50_errors_record_fields(
+            diagnostic,
+            crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS,
+        )
+    }) else {
         unsafe { dec_ref(diagnostic) };
         return std::ptr::null_mut();
     };
@@ -351,7 +376,11 @@ mod diagnostic_api_boundary_tests {
             );
             assert_eq!(
                 capability_abi_string_from_ptr(
-                    p50_errors_record_fields(diagnostic, 21).unwrap()[2]
+                    p50_errors_record_fields(
+                        diagnostic,
+                        crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS
+                    )
+                    .unwrap()[2]
                 )
                 .as_deref(),
                 Some("borrowed error")
@@ -374,7 +403,11 @@ mod diagnostic_api_boundary_tests {
             let diagnostic = reml_std_errors_diagnostic_from_error_v1(record, 1);
             assert_eq!(
                 capability_abi_string_from_ptr(
-                    p50_errors_record_fields(diagnostic, 21).unwrap()[7]
+                    p50_errors_record_fields(
+                        diagnostic,
+                        crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS
+                    )
+                    .unwrap()[7]
                 )
                 .as_deref(),
                 Some("collections.collect")
@@ -406,7 +439,11 @@ mod diagnostic_api_boundary_tests {
             let sourced = reml_std_errors_diagnostic_with_source_v1(contextual, span);
             let policy = crate::reml_adt_new(99, std::ptr::null_mut());
             let redacted = reml_std_errors_diagnostic_redact_v1(sourced, policy);
-            let fields = p50_errors_record_fields(redacted, 21).unwrap();
+            let fields = p50_errors_record_fields(
+                redacted,
+                crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS,
+            )
+            .unwrap();
             assert_eq!(fields[9], span);
             assert!(fields[6].is_null());
             assert!(fields[10].is_null());

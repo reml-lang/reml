@@ -2,9 +2,9 @@
 use super::super::{
     emit_array_element_expr, emit_consumed_diagnostic_builder, emit_pointer_direct_call,
     emit_value_expr, ensure_call_arg_pointer, ensure_string_value, register_direct_call_decl,
-    release_borrowed_call_temporary, release_inline_arc, sanitize_llvm_ident, unwrap_inline_node,
-    BuiltinCallKind, EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId,
-    RecordBoundaryConversion,
+    release_borrowed_call_temporary, release_inline_arc, resolve_builtin_call_kind,
+    sanitize_llvm_ident, unwrap_inline_node, BuiltinCallKind, EmittedValue, LlvmBuilder, LlvmInstr,
+    MirExpr, MirExprId, MirExprKind, RecordBoundaryConversion,
 };
 use std::collections::HashMap;
 
@@ -36,8 +36,14 @@ pub(in crate::codegen) fn diagnostic_builder(
         result: Some(result.clone()),
         ret_ty: ret_ty.clone(),
         callee: format!("@{}", sanitize_llvm_ident(symbol_name)),
-        args: vec![(string_ty, message.operand)],
+        args: vec![(string_ty, message.operand.clone())],
     });
+    instrs.extend(release_borrowed_call_temporary(
+        args[0],
+        &message.operand,
+        expr_map,
+        ssa,
+    ));
     Some(EmittedValue {
         ty: ret_ty,
         operand: result,
@@ -80,9 +86,15 @@ pub(in crate::codegen) fn diagnostic_with_code(
         callee: format!("@{}", sanitize_llvm_ident(symbol_name)),
         args: vec![
             (ssa.pointer_type(), builder.operand),
-            (string_ty, code.operand),
+            (string_ty, code.operand.clone()),
         ],
     });
+    instrs.extend(release_borrowed_call_temporary(
+        args[1],
+        &code.operand,
+        expr_map,
+        ssa,
+    ));
     Some(EmittedValue {
         ty: ret_ty,
         operand: result,
@@ -99,6 +111,21 @@ pub(in crate::codegen) fn diagnostic_add_hint(
         return None;
     }
     let builder = emit_consumed_diagnostic_builder(args[0], expr_map, ssa);
+    // `hint_text` は文字列をそのまま返すので、解放するかは中の文字列の式で決める。
+    let owner = match expr_map.get(&args[1]).map(|hint| &hint.kind) {
+        Some(MirExprKind::Call {
+            callee,
+            args: inner,
+        }) if inner.len() == 1
+            && matches!(
+                resolve_builtin_call_kind(*callee, expr_map),
+                Some(BuiltinCallKind::DiagnosticHintText)
+            ) =>
+        {
+            inner[0]
+        }
+        _ => args[1],
+    };
     let hint = ensure_string_value(
         emit_value_expr(args[1], expr_map, ssa),
         ssa,
@@ -125,9 +152,15 @@ pub(in crate::codegen) fn diagnostic_add_hint(
         callee: format!("@{}", sanitize_llvm_ident(symbol_name)),
         args: vec![
             (ssa.pointer_type(), builder.operand),
-            (string_ty, hint.operand),
+            (string_ty, hint.operand.clone()),
         ],
     });
+    instrs.extend(release_borrowed_call_temporary(
+        owner,
+        &hint.operand,
+        expr_map,
+        ssa,
+    ));
     Some(EmittedValue {
         ty: ret_ty,
         operand: result,
@@ -143,7 +176,10 @@ pub(in crate::codegen) fn diagnostic_from_error(
     if !(1..=2).contains(&args.len()) {
         return None;
     }
-    let error = ensure_call_arg_pointer(emit_value_expr(args[0], expr_map, ssa), ssa);
+    let error = emit_value_expr(args[0], expr_map, ssa);
+    // 文字列は箱が別に保持するので、呼び出しの後に元の一時値を解放する。
+    let text = (error.ty == ssa.string_type()).then(|| error.operand.clone());
+    let error = ensure_call_arg_pointer(error, ssa);
     if args.len() == 1 && expr_map.get(&args[0])?.ty == "StatisticsError" {
         let original = error.operand.clone();
         let mut result = emit_statistics_error_diagnostic(error, ssa)?;
@@ -191,6 +227,11 @@ pub(in crate::codegen) fn diagnostic_from_error(
         .emit(&result, false, ssa);
     instrs.extend(converted.instrs);
     instrs.push(release_inline_arc(result, ssa));
+    if let Some(text) = text {
+        instrs.extend(release_borrowed_call_temporary(
+            args[0], &text, expr_map, ssa,
+        ));
+    }
     Some(EmittedValue {
         ty: ret_ty,
         operand: converted.operand,
@@ -297,59 +338,6 @@ fn finish_diagnostic(builder: EmittedValue, ssa: &mut LlvmBuilder) -> EmittedVal
         .instrs
         .push(release_inline_arc(native_owner, ssa));
     diagnostic
-}
-
-pub(in crate::codegen) fn diagnostic_new_uuid(
-    args: &[MirExprId],
-    ssa: &mut LlvmBuilder,
-) -> Option<EmittedValue> {
-    if !args.is_empty() {
-        return None;
-    }
-    let symbol_name = "reml_std_errors_diagnostic_new_uuid_v1";
-    let ret_ty = ssa.string_type();
-    register_direct_call_decl(ssa, symbol_name, &ret_ty, &[]);
-    let result = ssa.new_tmp("diagnostic_uuid");
-    Some(EmittedValue {
-        ty: ret_ty.clone(),
-        operand: result.clone(),
-        instrs: vec![LlvmInstr::Call {
-            result: Some(result),
-            ret_ty,
-            callee: format!("@{}", sanitize_llvm_ident(symbol_name)),
-            args: Vec::new(),
-        }],
-    })
-}
-
-pub(in crate::codegen) fn diagnostic_emit(
-    args: &[MirExprId],
-    expr_map: &HashMap<MirExprId, &MirExpr>,
-    ssa: &mut LlvmBuilder,
-) -> Option<EmittedValue> {
-    if args.len() != 1 {
-        return None;
-    }
-    let diagnostic = ensure_call_arg_pointer(emit_value_expr(args[0], expr_map, ssa), ssa);
-    let source = diagnostic.operand.clone();
-    let mut result = emit_diagnostic_to_sink(diagnostic, ssa);
-    result.instrs.extend(release_borrowed_call_temporary(
-        args[0], &source, expr_map, ssa,
-    ));
-    Some(result)
-}
-
-fn emit_diagnostic_to_sink(diagnostic: EmittedValue, ssa: &mut LlvmBuilder) -> EmittedValue {
-    let native = relayout_diagnostic(diagnostic, true, ssa);
-    let native_owner = native.operand.clone();
-    let mut result = emit_pointer_direct_call(
-        "reml_std_errors_diagnostic_emit_v1",
-        "errors_diag_emit",
-        vec![native],
-        ssa,
-    );
-    result.instrs.push(release_inline_arc(native_owner, ssa));
-    result
 }
 
 fn relayout_diagnostic(
@@ -467,30 +455,6 @@ pub(in crate::codegen) fn inline_hint_text(
 }
 
 // Read only inline JSON, without introducing a MIR expression map or ownership state.
-pub(in crate::codegen) fn inline_new_uuid(
-    args: &[serde_json::Value],
-    ssa: &mut LlvmBuilder,
-) -> Option<EmittedValue> {
-    if !args.is_empty() {
-        return None;
-    }
-    let symbol_name = "reml_std_errors_diagnostic_new_uuid_v1";
-    let ret_ty = ssa.string_type();
-    register_direct_call_decl(ssa, symbol_name, &ret_ty, &[]);
-    let result = ssa.new_tmp("diagnostic_uuid");
-    Some(EmittedValue {
-        ty: ret_ty.clone(),
-        operand: result.clone(),
-        instrs: vec![LlvmInstr::Call {
-            result: Some(result),
-            ret_ty,
-            callee: format!("@{}", sanitize_llvm_ident(symbol_name)),
-            args: Vec::new(),
-        }],
-    })
-}
-
-// Read only inline JSON, without introducing a MIR expression map or ownership state.
 pub(in crate::codegen) fn inline_from_error(
     args: &[serde_json::Value],
     ssa: &mut LlvmBuilder,
@@ -575,19 +539,4 @@ pub(in crate::codegen) fn inline_diagnostic_finish(
         emit_array_element_expr(builder, ssa),
         ssa,
     ))
-}
-
-// Read only inline JSON, without introducing a MIR expression map or ownership state.
-pub(in crate::codegen) fn inline_diagnostic_emit(
-    args: &[serde_json::Value],
-    ssa: &mut LlvmBuilder,
-) -> Option<EmittedValue> {
-    let [diagnostic] = args else { return None };
-    let diagnostic = ensure_call_arg_pointer(emit_array_element_expr(diagnostic, ssa), ssa);
-    let source = diagnostic.operand.clone();
-    let mut result = emit_diagnostic_to_sink(diagnostic, ssa);
-    if ssa.owned_closure_temporaries.remove(&source) {
-        result.instrs.push(release_inline_arc(source, ssa));
-    }
-    Some(result)
 }

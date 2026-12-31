@@ -8,11 +8,13 @@ use crate::abi::{
     catch_abi_unwind, into_abi_handle, release_abi_handle, take_abi_handle, with_abi_handle_mut,
     with_abi_handle_ref, AbiHandleKind, AbiResult, AbiStrInput,
 };
+use crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS;
 use crate::prelude::ensure::{DiagnosticNote, DiagnosticSeverity as Severity, GuardDiagnostic};
 pub use crate::RuntimeAbiString;
 use crate::{dec_ref, reml_box_i64, reml_is_ctor_tag, reml_record_from, reml_unbox_i64};
 use once_cell::sync::Lazy;
 use serde_json::{Map, Value};
+use std::collections::HashSet;
 use std::ffi::{c_char, c_void, CString};
 use std::sync::Mutex;
 
@@ -43,16 +45,31 @@ fn runtime_abi_string_to_string(value: RuntimeAbiString) -> String {
     }
 }
 
-fn leak_static_label(value: Option<String>, fallback: &'static str) -> &'static str {
+/// Keeps one copy of each diagnostic code for the life of the process.
+///
+/// `GuardDiagnostic` stores a code as `&'static str`. Programs reuse a few fixed codes, so sharing
+/// them keeps repeated diagnostics from growing the memory.
+pub(crate) fn static_diagnostic_code(code: &str) -> &'static str {
+    static CODES: Lazy<Mutex<HashSet<&'static str>>> = Lazy::new(Mutex::default);
+    let mut codes = CODES.lock().unwrap_or_else(|error| error.into_inner());
+    if let Some(known) = codes.get(code) {
+        return known;
+    }
+    let code: &'static str = Box::leak(code.into());
+    codes.insert(code);
+    code
+}
+
+fn static_label(value: Option<&str>, fallback: &'static str) -> &'static str {
     match value {
-        Some(text) if !text.trim().is_empty() => Box::leak(text.into_boxed_str()),
+        Some(text) if !text.trim().is_empty() => static_diagnostic_code(text),
         _ => fallback,
     }
 }
 
 fn build_runtime_abi_guard_diagnostic(state: &RuntimeAbiDiagnosticBuilderState) -> GuardDiagnostic {
     GuardDiagnostic {
-        code: leak_static_label(state.code.clone(), "std.errors.diagnostic.runtime_abi"),
+        code: static_label(state.code.as_deref(), "std.errors.diagnostic.runtime_abi"),
         domain: state.domain,
         severity: state.severity,
         message: state.message.clone(),
@@ -325,7 +342,7 @@ pub extern "C" fn reml_runtime_diag_finish(builder: *mut c_void) -> *mut c_void 
     Box::into_raw(Box::new(diagnostic)) as *mut c_void
 }
 
-/// Consumes the builder owner exactly once and returns the public 21-field `Diagnostic` record.
+/// Consumes the builder owner exactly once and returns the public `Diagnostic` record.
 #[no_mangle]
 pub extern "C" fn reml_std_errors_diagnostic_finish_v1(builder: *mut c_void) -> *mut c_void {
     if builder.is_null() {
@@ -338,7 +355,7 @@ pub extern "C" fn reml_std_errors_diagnostic_finish_v1(builder: *mut c_void) -> 
         return record;
     };
     let span = unsafe { runtime_abi_span_value(span) };
-    let mut fields = (0..21)
+    let mut fields = (0..PUBLIC_DIAGNOSTIC_FIELDS)
         .map(|index| unsafe { runtime_abi_field_ptr(record, index) })
         .collect::<Vec<_>>();
     fields[9] = span;
@@ -363,30 +380,6 @@ pub extern "C" fn reml_std_errors_diagnostic_builder_release_v1(
         };
     }
     std::ptr::null_mut()
-}
-
-/// Returns a lowercase canonical UUID in an owned string carrier.
-#[no_mangle]
-pub extern "C" fn reml_std_errors_diagnostic_new_uuid_v1() -> RuntimeAbiString {
-    let uuid = uuid::Uuid::new_v4().to_string();
-    let value = unsafe { crate::runtime_string_to_abi(&uuid) };
-    RuntimeAbiString {
-        data: value.data.cast(),
-        length: value.length,
-    }
-}
-
-/// Borrows a finished public `Diagnostic` and sends it to the runtime diagnostics sink.
-#[no_mangle]
-pub extern "C" fn reml_std_errors_diagnostic_emit_v1(diagnostic: *mut c_void) -> *mut c_void {
-    let Some(mut guard) = (unsafe { crate::runtime_guard_diagnostic_from_public(diagnostic) })
-    else {
-        return std::ptr::null_mut();
-    };
-    if unsafe { runtime_abi_field_ptr(diagnostic, 7) }.is_null() {
-        guard.code = "std.errors.diagnostic.emit";
-    }
-    emit_guard_diagnostic(&guard)
 }
 
 /// Diagnostic builder pilot with strict inputs and versioned owned handles.
@@ -504,7 +497,7 @@ mod tests {
     }
 
     #[test]
-    fn canonical_versioned_builder_and_uuid_abis_preserve_contract() {
+    fn canonical_versioned_builder_abi_preserves_contract() {
         let message = "canonical diagnostic";
         let builder = reml_std_errors_diagnostic_builder_v1(RuntimeAbiString {
             data: message.as_ptr().cast(),
@@ -524,21 +517,10 @@ mod tests {
         assert_eq!(state.message, message);
         assert_eq!(state.code.as_deref(), Some(code));
         assert!(reml_std_errors_diagnostic_builder_release_v1(updated).is_null());
-
-        let uuid = reml_std_errors_diagnostic_new_uuid_v1();
-        let text = runtime_abi_string_to_string(uuid);
-        assert_eq!(text, text.to_ascii_lowercase());
-        assert_eq!(uuid::Uuid::parse_str(&text).unwrap().to_string(), text);
-        unsafe {
-            crate::reml_string_release(crate::parse::ffi::reml_string_t {
-                data: uuid.data.cast(),
-                length: uuid.length,
-            })
-        };
     }
 
     #[test]
-    fn canonical_finish_returns_public_record_and_emit_borrows_it() {
+    fn canonical_finish_returns_public_record() {
         let message = "public diagnostic record";
         let builder = reml_std_errors_diagnostic_builder_v1(RuntimeAbiString {
             data: message.as_ptr().cast(),
@@ -553,7 +535,6 @@ mod tests {
                 .as_deref(),
             Some(message)
         );
-        assert!(reml_std_errors_diagnostic_emit_v1(diagnostic).is_null());
         unsafe { crate::dec_ref(diagnostic) };
     }
 

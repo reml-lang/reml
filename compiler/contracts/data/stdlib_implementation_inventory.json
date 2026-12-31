@@ -31,16 +31,16 @@
   ],
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "values": 1008,
+    "values": 1006,
     "types": 415,
     "constructors": 448,
-    "total": 1871,
-    "frontendObserved": 1871,
-    "backendDirectNative": 800,
-    "backendCustomLlvm": 251,
+    "total": 1869,
+    "frontendObserved": 1869,
+    "backendDirectNative": 798,
+    "backendCustomLlvm": 249,
     "backendUnclassified": 23,
     "backendUnmatchedRouteIds": 0,
-    "runtimeRustObserved": 660,
+    "runtimeRustObserved": 658,
     "runtimeNativeCObserved": 123,
     "runtimeNativeHeaderObserved": 76,
     "findings": 23
@@ -38896,46 +38896,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.errors.diagnostic.emit",
-      "stdApiId": 10861894690643556019,
-      "ownerNamespace": "std.errors.diagnostic",
-      "runtimeOwner": "std.errors.diagnostic",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native_and_custom_llvm",
-        "directSymbol": "reml_std_errors_diagnostic_emit_v1",
-        "evidence": [
-          "compiler/contracts/src/stdlib/v3 authored ABI providers",
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_errors_diagnostic_emit_v1"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/diagnostics/diagnostic_api.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
       "sourcePath": "std.errors.diagnostic.finish",
       "stdApiId": 17247590980697266247,
       "ownerNamespace": "std.errors.diagnostic",
@@ -39078,46 +39038,6 @@
         },
         "nativeHeader": {
           "status": "not_audited",
-          "evidence": []
-        }
-      }
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.errors.diagnostic.new_uuid",
-      "stdApiId": 13216328373272526696,
-      "ownerNamespace": "std.errors.diagnostic",
-      "runtimeOwner": "std.errors.diagnostic",
-      "frontend": {
-        "status": "observed",
-        "evidence": [
-          "compiler/contracts/data/stdlib_api_manifest.json"
-        ]
-      },
-      "backend": {
-        "route": "direct_native_and_custom_llvm",
-        "directSymbol": "reml_std_errors_diagnostic_new_uuid_v1",
-        "evidence": [
-          "compiler/contracts/src/stdlib/v3 authored ABI providers",
-          "compiler/backend/llvm/src/builtin_api_routes.rs"
-        ]
-      },
-      "runtime": {
-        "candidateSymbols": [
-          "reml_std_errors_diagnostic_new_uuid_v1"
-        ],
-        "rust": {
-          "status": "observed",
-          "evidence": [
-            "runtime/src/diagnostics/diagnostic_api.rs"
-          ]
-        },
-        "nativeC": {
-          "status": "missing_expected",
-          "evidence": []
-        },
-        "nativeHeader": {
-          "status": "missing_expected",
           "evidence": []
         }
       }

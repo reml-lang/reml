@@ -29,7 +29,7 @@
     "collections": 37,
     "concurrency": 192,
     "encode": 65,
-    "errors": 95,
+    "errors": 93,
     "interop": 108,
     "interop-platform": 30,
     "intrinsics": 73,
@@ -70,5 +70,5 @@
     "text": "full_plane",
     "time": "full_plane"
   },
-  "totalSurfaces": 1871
+  "totalSurfaces": 1869
 }

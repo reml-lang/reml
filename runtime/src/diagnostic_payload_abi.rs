@@ -1,13 +1,18 @@
 //! Canonical native diagnostic payload construction and borrowed decoding.
 use super::collections_map_abi::runtime_map_insert_owned_local;
+#[cfg(test)]
+use super::reml_is_ctor_tag;
 use super::{
     config_string_from_value, dec_ref, p50_errors_record_fields, reml_adt_new, reml_box_i64,
-    reml_is_ctor_tag, reml_record_from, runtime_box_string, runtime_build_ptr_list_payload,
-    runtime_json_from_value, runtime_json_value, Map_u002Eempty_map,
+    reml_record_from, runtime_box_string, runtime_build_ptr_list_payload, runtime_json_from_value,
+    runtime_json_value, Map_u002Eempty_map,
 };
 use crate::data::json::Json;
 use serde_json::{Map, Value};
 use std::ffi::c_void;
+
+/// 公開する `Diagnostic` の欄の数。契約の宣言と同じ順に並べる。
+pub(crate) const PUBLIC_DIAGNOSTIC_FIELDS: usize = 20;
 
 /// 文字列から `Json` への `Map` を借用して読む。
 pub(crate) fn json_map_fields(value: *mut c_void) -> Option<Map<String, Value>> {
@@ -56,7 +61,8 @@ pub(crate) unsafe fn runtime_build_parser_diagnostic_payload(
     };
     unsafe {
         let record = runtime_build_guard_diagnostic_payload(guard);
-        let fields = p50_errors_record_fields(record, 21).expect("public diagnostic layout");
+        let fields = p50_errors_record_fields(record, PUBLIC_DIAGNOSTIC_FIELDS)
+            .expect("public diagnostic layout");
         let mut projected = fields.to_vec();
         let secondary = diagnostic.secondary.iter().map(|label| {
             owned_record(vec![
@@ -180,10 +186,9 @@ pub(crate) unsafe fn runtime_build_guard_diagnostic_payload(
     let primary = unsafe { diagnostic_primary_span() };
     let extensions = unsafe { box_json_map(&diagnostic.extensions) };
     let recoverability = unsafe { reml_adt_new(1, std::ptr::null_mut()) };
-    let timestamp = unsafe { owned_record(vec![reml_box_i64(0), reml_box_i64(0)]) };
 
     // The native diagnostic carrier follows the authoring contract's layoutIndex order.
-    // The backend's structural conversion reads 21 fields, so a legacy three-field payload would be too short.
+    // The backend's structural conversion reads PUBLIC_DIAGNOSTIC_FIELDS fields, so a legacy three-field payload would be too short.
     unsafe {
         owned_record(vec![
             schema_version,
@@ -206,27 +211,30 @@ pub(crate) unsafe fn runtime_build_guard_diagnostic_payload(
             std::ptr::null_mut(), // expected
             recoverability,
             extensions,
-            timestamp,
         ])
     }
 }
 
+/// 公開する `Diagnostic` を試験で読み戻す。
+#[cfg(test)]
 pub(crate) unsafe fn runtime_guard_diagnostic_from_public(
     value: *mut c_void,
 ) -> Option<crate::prelude::ensure::GuardDiagnostic> {
-    let fields = unsafe { p50_errors_record_fields(value, 21) }?;
+    let fields = unsafe { p50_errors_record_fields(value, PUBLIC_DIAGNOSTIC_FIELDS) }?;
     let message = unsafe { config_string_from_value(fields[2]) }
         .ok()
         .flatten()?;
     let code = unsafe { config_string_from_value(fields[7]) }
         .ok()
         .flatten()
-        .unwrap_or_else(|| "std.errors.diagnostic.emit".into());
+        .map_or("std.errors.diagnostic.runtime_abi", |code| {
+            crate::diagnostics::static_diagnostic_code(&code)
+        });
     let severity = unsafe { decode_diagnostic_severity(fields[3]) };
     let domain = unsafe { decode_diagnostic_domain(fields[5]) };
     let extensions = json_map_fields(fields[19]).unwrap_or_default();
     Some(crate::prelude::ensure::GuardDiagnostic {
-        code: Box::leak(code.into_boxed_str()),
+        code,
         domain,
         severity,
         message,
@@ -235,6 +243,7 @@ pub(crate) unsafe fn runtime_guard_diagnostic_from_public(
         audit_metadata: Map::new(),
     })
 }
+
 unsafe fn owned_record(mut fields: Vec<*mut c_void>) -> *mut c_void {
     let record = unsafe { reml_record_from(fields.len() as i64, fields.as_mut_ptr()) };
     for field in fields {
@@ -297,6 +306,7 @@ unsafe fn diagnostic_primary_span() -> *mut c_void {
     unsafe { owned_record(vec![start, end]) }
 }
 
+#[cfg(test)]
 unsafe fn decode_diagnostic_severity(
     value: *mut c_void,
 ) -> crate::prelude::ensure::DiagnosticSeverity {
@@ -311,6 +321,7 @@ unsafe fn decode_diagnostic_severity(
     }
 }
 
+#[cfg(test)]
 unsafe fn decode_diagnostic_domain(value: *mut c_void) -> &'static str {
     let domains = [
         "parser", "effect", "runtime", "time", "text", "template", "io", "path", "net", "config",
@@ -353,7 +364,8 @@ mod diagnostic_payload_boundary_tests {
                     audit_metadata: serde_json::Map::new(),
                 };
                 let value = unsafe { crate::runtime_build_guard_diagnostic_payload(&diagnostic) };
-                let fields = unsafe { p50_errors_record_fields(value, 21) }.unwrap();
+                let fields =
+                    unsafe { p50_errors_record_fields(value, PUBLIC_DIAGNOSTIC_FIELDS) }.unwrap();
                 let primary = unsafe { p50_errors_record_fields(fields[9], 2) }.unwrap();
                 for position in primary {
                     let coordinates = unsafe { p50_errors_record_fields(position, 3) }.unwrap();

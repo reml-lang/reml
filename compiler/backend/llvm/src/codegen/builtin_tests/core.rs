@@ -264,7 +264,7 @@ fn inline_builtin_context(kind: BuiltinCallKind) -> CodegenContext {
     CodegenContext::new(TargetMachineBuilder::for_triple(triple).build(), Vec::new())
 }
 
-fn inline_builtin_kinds() -> [BuiltinCallKind; 216] {
+fn inline_builtin_kinds() -> [BuiltinCallKind; 214] {
     [
         BuiltinCallKind::MathAbs,
         BuiltinCallKind::MathCheckedAdd,
@@ -327,8 +327,6 @@ fn inline_builtin_kinds() -> [BuiltinCallKind; 216] {
         BuiltinCallKind::DiagnosticFromError,
         BuiltinCallKind::DiagnosticHintText,
         BuiltinCallKind::DiagnosticFinish,
-        BuiltinCallKind::DiagnosticEmit,
-        BuiltinCallKind::DiagnosticNewUuid,
         BuiltinCallKind::DiagnosticWithDomain,
         BuiltinCallKind::DiagnosticWithSeverity,
         BuiltinCallKind::DiagnosticWithSpan,

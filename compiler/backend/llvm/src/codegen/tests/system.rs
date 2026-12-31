@@ -302,16 +302,6 @@ fn diagnostic_builder_operations_lower_to_versioned_abis() {
             "reml_std_errors_diagnostic_finish_v1",
         ),
         (
-            BuiltinCallKind::DiagnosticEmit,
-            &[5][..],
-            "reml_std_errors_diagnostic_emit_v1",
-        ),
-        (
-            BuiltinCallKind::DiagnosticNewUuid,
-            &[][..],
-            "reml_std_errors_diagnostic_new_uuid_v1",
-        ),
-        (
             BuiltinCallKind::ErrorsEnsure,
             &[9, 10][..],
             "reml_std_errors_ensure_v1",

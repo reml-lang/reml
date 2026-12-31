@@ -181,7 +181,10 @@ fn io_metadata_bridge_preserves_not_found_error_contract() {
         "metadata errors should use the canonical diagnostic record"
     );
     let error_record = unsafe { &*(error as *const super::super::RemlRecord) };
-    assert_eq!(error_record.field_count, 21);
+    assert_eq!(
+        error_record.field_count,
+        crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS as i64
+    );
     let diagnostic_code = unsafe { *error_record.values.add(7) };
     assert_eq!(
         unbox_string_value(diagnostic_code),

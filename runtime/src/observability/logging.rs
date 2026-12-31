@@ -215,7 +215,13 @@ fn event_from_record(value: *mut c_void) -> Result<(LogEvent, *mut c_void), LogE
 
 fn project_diagnostic(source: *mut c_void) -> Result<Value, LogError> {
     let invalid = || LogError::InvalidEvent("observe.diagnostic.type".into());
-    let fields = unsafe { p50_errors_record_fields(source, 21) }.ok_or_else(invalid)?;
+    let fields = unsafe {
+        p50_errors_record_fields(
+            source,
+            crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS,
+        )
+    }
+    .ok_or_else(invalid)?;
     let string =
         |index: usize| unsafe { config_string_from_value(fields[index]) }.map_err(|_| invalid());
     Ok(serde_json::json!({
@@ -227,7 +233,13 @@ fn project_diagnostic(source: *mut c_void) -> Result<Value, LogError> {
 
 fn sanitized_diagnostic(source: *mut c_void) -> Result<*mut c_void, LogError> {
     let invalid = || LogError::InvalidEvent("observe.diagnostic.type".into());
-    let mut fields = unsafe { p50_errors_record_fields(source, 21) }.ok_or_else(invalid)?;
+    let mut fields = unsafe {
+        p50_errors_record_fields(
+            source,
+            crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS,
+        )
+    }
+    .ok_or_else(invalid)?;
     let redact_map = |value: *mut c_void| {
         let map = log_json_fields(value).ok_or_else(invalid)?;
         Ok::<_, LogError>(

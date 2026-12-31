@@ -149,7 +149,11 @@ mod metadata_boundary_tests {
             let rejected = reml_runtime_io_metadata(wrong);
             assert!(crate::reml_is_ctor_tag(rejected, crate::RESULT_TAG_ERR));
             let diagnostic = crate::reml_adt_payload(rejected);
-            let fields = crate::p50_errors_record_fields(diagnostic, 21).unwrap();
+            let fields = crate::p50_errors_record_fields(
+                diagnostic,
+                crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS,
+            )
+            .unwrap();
             assert_eq!(
                 crate::capability_abi_decode::capability_abi_string_from_ptr(fields[2]).as_deref(),
                 Some("std.io file.metadata failed: metadata bridge expects path")

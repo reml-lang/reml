@@ -449,9 +449,8 @@ fn diagnostic_helper_bindings_resolve() {
     let report = typecheck_source(
         "use std.errors.diagnostic as Diag\n\
 fn make_hint() -> Diag.Hint = Diag.hint_text(\"hint\")\n\
-fn make_id() -> string = Diag.new_uuid()\n\
 fn make_span() -> Span = std.parse.span.empty()\n\
-fn emit(diag: Diagnostic) -> () = Diag.emit(diag)",
+fn show(diag: Diagnostic) -> string = Diag.render(diag, DiagnosticStyle.Human)",
     );
     assert!(
         report.violations.is_empty(),

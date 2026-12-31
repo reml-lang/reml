@@ -295,7 +295,7 @@ pub unsafe fn timezone_from_record(value: *mut c_void) -> TimeResult<Timezone> {
     Ok(zone)
 }
 
-/// Converts a `TimeError` to the 23-field public `Diagnostic` record.
+/// Converts a `TimeError` to the public `Diagnostic` record.
 pub fn error_into_diagnostic_record(value: TimeError) -> *mut c_void {
     let diagnostic = value.into_diagnostic();
     unsafe { crate::runtime_build_guard_diagnostic_payload(&diagnostic) }

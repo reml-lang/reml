@@ -146,13 +146,11 @@ pub(super) fn resolve_errors_custom_hook(hook: &str) -> Option<BuiltinCallKind> 
     match hook {
         "std-errors-diagnostic-add-hint.lowering-v1" => Some(BuiltinCallKind::DiagnosticAddHint),
         "std-errors-diagnostic-builder.lowering-v1" => Some(BuiltinCallKind::DiagnosticBuilder),
-        "std-errors-diagnostic-emit.lowering-v1" => Some(BuiltinCallKind::DiagnosticEmit),
         "std-errors-diagnostic-finish.lowering-v1" => Some(BuiltinCallKind::DiagnosticFinish),
         "std-errors-diagnostic-from-error.lowering-v1" => {
             Some(BuiltinCallKind::DiagnosticFromError)
         }
         "std-errors-diagnostic-hint-text.lowering-v1" => Some(BuiltinCallKind::DiagnosticHintText),
-        "std-errors-diagnostic-new-uuid.lowering-v1" => Some(BuiltinCallKind::DiagnosticNewUuid),
         "std-errors-diagnostic-with-code.lowering-v1" => Some(BuiltinCallKind::DiagnosticWithCode),
         "std-errors-diagnostic-with-domain.lowering-v1" => {
             Some(BuiltinCallKind::DiagnosticWithDomain)

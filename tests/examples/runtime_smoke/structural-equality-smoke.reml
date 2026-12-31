@@ -21,6 +21,6 @@ fn main() -> int {
   else if options(1) != options(1) || options(1) == options(2) { 3 }
   else if numbers(1.0) != numbers(1.0) || numbers(nan) == numbers(nan) { 4 }
   else if first != second || first == other { 5 }
-  else if first.severity != second.severity || first.timestamp != second.timestamp { 6 }
+  else if first.severity != second.severity || first.primary != second.primary { 6 }
   else { 0 }
 }

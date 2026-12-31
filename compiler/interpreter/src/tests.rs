@@ -484,12 +484,12 @@ fn rndpech_json_stringify_preserves_escaping_and_key_order() {
 }
 
 #[test]
-fn p30_021_string_converts_to_an_owned_diagnostic_with_21_fields() {
+fn p30_021_string_converts_to_an_owned_diagnostic_with_every_field() {
     let diagnostic = mir_diagnostic_from_string("message".into());
     let MirValue::Record(fields) = diagnostic else {
         panic!("Diagnostic record");
     };
-    assert_eq!(fields.len(), 21);
+    assert_eq!(fields.len(), 20);
     assert_eq!(
         fields.get("schema_version"),
         Some(&MirValue::String("4.0.0".into()))

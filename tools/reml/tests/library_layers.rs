@@ -122,16 +122,21 @@ fn operations_left_in_a_split_module_keep_their_names() {
 
 #[test]
 fn a_retired_operation_names_its_replacement() {
-    for (operation, replacement) in [
-        ("load_csv(\"in.csv\")", "Table.from_csv"),
+    let table = "std.collections.table";
+    let diagnostic = "std.errors.diagnostic";
+    for (module, operation, replacement) in [
+        (table, "load_csv(\"in.csv\")", "Table.from_csv"),
         (
+            table,
             "load_csv_with_header(\"in.csv\")",
             "Table.from_csv_with_header",
         ),
-        ("to_map(Table.new_table())", "Table.freeze"),
+        (table, "to_map(Module.new_table())", "Table.freeze"),
+        (diagnostic, "emit(Module.from_error(\"x\"))", "Diag.render"),
+        (diagnostic, "new_uuid()", "std.identity.uuid.v4"),
     ] {
         let source = format!(
-            "use std.collections.table as Table\nfn main() -> int = {{ let _ = Table.{operation}; 0 }}"
+            "use {module} as Module\nfn main() -> int = {{ let _ = Module.{operation}; 0 }}"
         );
         let output = run(&["--engine", "mir", "-c", &source]);
         let stderr = String::from_utf8_lossy(&output.stderr);

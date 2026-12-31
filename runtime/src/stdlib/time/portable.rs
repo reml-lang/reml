@@ -626,7 +626,10 @@ mod tests {
             let failure = format_v1(timestamp, invalid_format);
             assert!(crate::reml_is_ctor_tag(failure, crate::RESULT_TAG_ERR));
             let diagnostic = crate::reml_adt_payload(failure);
-            assert_eq!((*diagnostic.cast::<crate::RemlRecord>()).field_count, 21);
+            assert_eq!(
+                (*diagnostic.cast::<crate::RemlRecord>()).field_count,
+                crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS as i64
+            );
 
             for value in [
                 seconds,

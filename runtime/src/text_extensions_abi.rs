@@ -161,13 +161,31 @@ mod text_extension_boundary_tests {
         for (native, code, message) in [(template_diagnostic, "template.render.failure", "描画")]
         {
             assert_eq!(
-                unsafe { net_string_from_value(p50_record_field(native, 7, 21).unwrap()) }
-                    .as_deref(),
+                unsafe {
+                    net_string_from_value(
+                        p50_record_field(
+                            native,
+                            7,
+                            crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS,
+                        )
+                        .unwrap(),
+                    )
+                }
+                .as_deref(),
                 Some(code)
             );
             assert_eq!(
-                unsafe { net_string_from_value(p50_record_field(native, 2, 21).unwrap()) }
-                    .as_deref(),
+                unsafe {
+                    net_string_from_value(
+                        p50_record_field(
+                            native,
+                            2,
+                            crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS,
+                        )
+                        .unwrap(),
+                    )
+                }
+                .as_deref(),
                 Some(message)
             );
             unsafe {

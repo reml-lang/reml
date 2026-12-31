@@ -1003,7 +1003,7 @@ pub(in super::super::super) fn apply_stdlib_contract_errors(
         .collect::<Vec<_>>();
     assert_eq!(
         registrations.len(),
-        19,
+        17,
         "std.errors contract projection drift"
     );
     for (surface_key, canonical_path, signature_id, binding, _) in registrations {
@@ -1017,10 +1017,8 @@ pub(in super::super::super) fn apply_stdlib_contract_errors(
                     | "std.errors.diagnostic.with_source"
                     | "std.errors.diagnostic.add_hint"
                     | "std.errors.diagnostic.builder"
-                    | "std.errors.diagnostic.emit"
                     | "std.errors.diagnostic.finish"
                     | "std.errors.diagnostic.hint_text"
-                    | "std.errors.diagnostic.new_uuid"
                     | "std.errors.diagnostic.with_code"
                     | "std.errors.diagnostic.with_domain"
                     | "std.errors.diagnostic.with_severity"

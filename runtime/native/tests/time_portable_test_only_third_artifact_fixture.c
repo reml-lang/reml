@@ -101,8 +101,8 @@ int main(void) {
   reml_value invalid_format = reml_adt_new(99, NULL);
   reml_value rejected = reml_std_time_format_v1(now, invalid_format);
   require(reml_is_ctor_tag(rejected, 1), "invalid format returns Diagnostic");
-  require(((reml_record_t *)reml_adt_payload(rejected))->field_count == 23,
-          "Diagnostic has public 23-field layout");
+  require(((reml_record_t *)reml_adt_payload(rejected))->field_count == 20,
+          "Diagnostic has public 20-field layout");
 
   dec_ref(rejected);
   dec_ref(invalid_format);

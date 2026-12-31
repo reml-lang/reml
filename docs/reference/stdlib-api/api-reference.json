@@ -2,9 +2,9 @@
   "schemaVersion": "reml.stdlib-api-reference/2",
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "library": 1871,
+    "library": 1869,
     "packages": 906,
-    "total": 2777
+    "total": 2775
   },
   "entries": [
     {
@@ -29295,29 +29295,6 @@
       }
     },
     {
-      "canonicalName": "std.errors.diagnostic.emit",
-      "sourcePath": "std.errors.diagnostic.emit",
-      "kind": "value",
-      "namespace": "std.errors.diagnostic",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "not_audited",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "mir": "not_audited",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/errors/reference.md",
-        "module": "std.errors.diagnostic",
-        "alias": "Diagnostic",
-        "use": "use std.errors.diagnostic as Diagnostic"
-      }
-    },
-    {
       "canonicalName": "std.errors.diagnostic.finish",
       "sourcePath": "std.errors.diagnostic.finish",
       "kind": "value",
@@ -29389,29 +29366,6 @@
     {
       "canonicalName": "std.errors.diagnostic.hint_text",
       "sourcePath": "std.errors.diagnostic.hint_text",
-      "kind": "value",
-      "namespace": "std.errors.diagnostic",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "not_audited",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "mir": "not_audited",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/errors/reference.md",
-        "module": "std.errors.diagnostic",
-        "alias": "Diagnostic",
-        "use": "use std.errors.diagnostic as Diagnostic"
-      }
-    },
-    {
-      "canonicalName": "std.errors.diagnostic.new_uuid",
-      "sourcePath": "std.errors.diagnostic.new_uuid",
       "kind": "value",
       "namespace": "std.errors.diagnostic",
       "stability": "stable",

@@ -117,7 +117,7 @@ static void assert_io_diagnostic(
     assert(payload != NULL);
     assert(reml_get_type_tag(payload) == REML_TAG_RECORD);
     reml_record_t* diagnostic = (reml_record_t*)payload;
-    assert(diagnostic->field_count == 21);
+    assert(diagnostic->field_count == 20);
     assert_string_equals(diagnostic->values[0], "4.0.0");
     assert_string_equals(diagnostic->values[2], expected_message);
     assert(reml_is_ctor_tag(diagnostic->values[3], 0));
@@ -129,7 +129,6 @@ static void assert_io_diagnostic(
     assert(reml_get_type_tag(diagnostic->values[9]) == REML_TAG_RECORD);
     assert(reml_is_ctor_tag(diagnostic->values[18], 1));
     assert(reml_get_type_tag(diagnostic->values[19]) == REML_TAG_MAP);
-    assert(reml_get_type_tag(diagnostic->values[20]) == REML_TAG_RECORD);
 }
 
 static void* escaped_scoped_reader = NULL;

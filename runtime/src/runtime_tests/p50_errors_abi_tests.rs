@@ -37,8 +37,12 @@ fn p50_errors_diagnostic_abi_preserves_dictionary_ownership_and_policy() {
         let source = boxed("secret detail");
         let diagnostic = reml_std_errors_diagnostic_from_error_v1(source, 0);
         assert_eq!(
-            crate::capability_abi_decode::capability_abi_string_from_ptr(field(diagnostic, 2, 21))
-                .as_deref(),
+            crate::capability_abi_decode::capability_abi_string_from_ptr(field(
+                diagnostic,
+                2,
+                crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS
+            ))
+            .as_deref(),
             Some("secret detail")
         );
 
@@ -54,8 +58,12 @@ fn p50_errors_diagnostic_abi_preserves_dictionary_ownership_and_policy() {
         let strict_policy = reml_adt_new(2, std::ptr::null_mut());
         let redacted = reml_std_errors_diagnostic_redact_v1(diagnostic, strict_policy);
         assert_eq!(
-            crate::capability_abi_decode::capability_abi_string_from_ptr(field(redacted, 2, 21))
-                .as_deref(),
+            crate::capability_abi_decode::capability_abi_string_from_ptr(field(
+                redacted,
+                2,
+                crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS
+            ))
+            .as_deref(),
             Some("[redacted]")
         );
         dec_ref(strict_policy);
@@ -63,8 +71,12 @@ fn p50_errors_diagnostic_abi_preserves_dictionary_ownership_and_policy() {
         let cause = reml_std_errors_diagnostic_from_error_v1(boxed("root cause"), 0);
         let combined = reml_std_errors_diagnostic_with_cause_v1(redacted, cause);
         assert_eq!(
-            crate::capability_abi_decode::capability_abi_string_from_ptr(field(combined, 2, 21))
-                .as_deref(),
+            crate::capability_abi_decode::capability_abi_string_from_ptr(field(
+                combined,
+                2,
+                crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS
+            ))
+            .as_deref(),
             Some("[redacted]")
         );
         dec_ref(combined);
@@ -79,8 +91,12 @@ fn p50_errors_collect_error_diagnostic_keeps_the_message() {
         let diagnostic = crate::errors_diagnostic_abi::reml_diagnostic_from_collect_error(error);
         dec_ref(failure);
         assert_eq!(
-            crate::capability_abi_decode::capability_abi_string_from_ptr(field(diagnostic, 2, 21))
-                .as_deref(),
+            crate::capability_abi_decode::capability_abi_string_from_ptr(field(
+                diagnostic,
+                2,
+                crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS
+            ))
+            .as_deref(),
             Some("duplicate")
         );
         dec_ref(diagnostic);
@@ -88,26 +104,46 @@ fn p50_errors_collect_error_diagnostic_keeps_the_message() {
 }
 
 #[test]
-fn p50_errors_second_diagnostic_abi_preserves_twenty_one_field_conversion() {
+fn p50_errors_second_diagnostic_abi_preserves_every_field() {
     unsafe {
         let diagnostic = reml_std_errors_diagnostic_from_error_v1(boxed("context source"), 0);
         let json = boxed("request-42");
         let contextual =
             reml_std_errors_diagnostic_with_context_v1(diagnostic, abi("request_id"), json);
         assert_eq!(
-            crate::capability_abi_decode::capability_abi_string_from_ptr(field(contextual, 2, 21))
-                .as_deref(),
+            crate::capability_abi_decode::capability_abi_string_from_ptr(field(
+                contextual,
+                2,
+                crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS
+            ))
+            .as_deref(),
             Some("context source")
         );
-        assert!(!field(contextual, 19, 21).is_null());
+        assert!(!field(
+            contextual,
+            19,
+            crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS
+        )
+        .is_null());
         dec_ref(json);
 
         let span = reml_adt_new(7, std::ptr::null_mut());
         let sourced = reml_std_errors_diagnostic_with_source_v1(contextual, span);
-        assert_eq!(field(sourced, 9, 21), span);
         assert_eq!(
-            crate::capability_abi_decode::capability_abi_string_from_ptr(field(sourced, 2, 21))
-                .as_deref(),
+            field(
+                sourced,
+                9,
+                crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS
+            ),
+            span
+        );
+        assert_eq!(
+            crate::capability_abi_decode::capability_abi_string_from_ptr(field(
+                sourced,
+                2,
+                crate::diagnostic_payload_abi::PUBLIC_DIAGNOSTIC_FIELDS
+            ))
+            .as_deref(),
             Some("context source")
         );
         dec_ref(span);

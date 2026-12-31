@@ -14,6 +14,8 @@
 mod audit_bridge;
 /// RuntimeAbi compatibility shim.
 mod diagnostic_api;
+#[cfg(test)]
+pub(crate) use diagnostic_api::static_diagnostic_code;
 /// Internal support for attaching DSL diagnostic metadata.
 #[cfg(feature = "metrics")]
 mod dsl;

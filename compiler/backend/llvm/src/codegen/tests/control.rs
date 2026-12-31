@@ -806,14 +806,6 @@ fn std_diagnostics_canonical_names_are_matched() {
         resolve_canonical("std.errors.diagnostic.finish"),
         Some(BuiltinCallKind::DiagnosticFinish)
     ));
-    assert!(matches!(
-        resolve_canonical("std.errors.diagnostic.emit"),
-        Some(BuiltinCallKind::DiagnosticEmit)
-    ));
-    assert!(matches!(
-        resolve_canonical("std.errors.diagnostic.new_uuid"),
-        Some(BuiltinCallKind::DiagnosticNewUuid)
-    ));
 }
 
 #[test]

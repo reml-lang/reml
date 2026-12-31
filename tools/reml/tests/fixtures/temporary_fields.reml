@@ -1,0 +1,44 @@
+// 関数の戻り値から、変数に入れずに標準のレコードの欄を読む。
+use std.errors.diagnostic as Diag
+use std.text as Text
+use std.text.regex as Regex
+
+fn make(i: int) -> Diagnostic = Diag.from_error("message {i}")
+
+fn message(i: int) -> string = make(i).message
+
+fn built(i: int) -> Diagnostic = {
+  let builder = Diag.with_code(Diag.builder("built {i}"), "test.code")
+  Diag.finish(Diag.add_hint(builder, Diag.hint_text("hint {i}")))
+}
+
+fn invalid(pattern: string) -> string = {
+  match Regex.compile(pattern, Regex.options.default()) with
+  | .Ok(_) -> "ok"
+  | .Err(error) -> Regex.to_diagnostic(error).code.unwrap_or("none")
+}
+
+fn round(i: int) -> string = {
+  let direct = make(i).message
+  let texts = [make(i).message, make(i).schema_version]
+  let chosen = (if i > 1 then make(i) else make(0)).message
+  let kept = make(i).message
+  let read = () => kept
+  let severity = match make(i).severity with
+    | .Error -> "error"
+    | _ -> "other"
+  let line = make(i).primary.start.line
+  let extensions = make(i).extensions
+  "{direct}/{texts[0]}/{texts[1]}/{chosen}/{read()}/{severity}/{line}/{extensions.len()}/{message(i)}/{built(i).message}/{invalid(\"(\")}/{Regex.options.default().max_ast_nodes}"
+}
+
+fn main() -> int = {
+  var total = 0
+  for i in 0..200 {
+    total = total + Text.byte_len(round(i))
+  }
+  println(round(1))
+  println(round(12))
+  println("{total}")
+  0
+}

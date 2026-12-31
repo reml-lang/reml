@@ -2,10 +2,10 @@
   "schemaVersion": "reml.std-api-manifest/1",
   "source": "compiler/contracts/src/stdlib/v3::authored_contract",
   "counts": {
-    "values": 1008,
+    "values": 1006,
     "types": 415,
     "constructors": 448,
-    "total": 1871
+    "total": 1869
   },
   "entries": [
     {
@@ -7526,12 +7526,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.errors.diagnostic.emit",
-      "ownerNamespace": "std.errors.diagnostic",
-      "runtimeOwner": "std.errors.diagnostic"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.errors.diagnostic.finish",
       "ownerNamespace": "std.errors.diagnostic",
       "runtimeOwner": "std.errors.diagnostic"
@@ -7551,12 +7545,6 @@
     {
       "category": "value",
       "sourcePath": "std.errors.diagnostic.hint_text",
-      "ownerNamespace": "std.errors.diagnostic",
-      "runtimeOwner": "std.errors.diagnostic"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.errors.diagnostic.new_uuid",
       "ownerNamespace": "std.errors.diagnostic",
       "runtimeOwner": "std.errors.diagnostic"
     },

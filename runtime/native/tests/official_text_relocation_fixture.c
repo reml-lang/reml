@@ -35,7 +35,7 @@ int main(void) {
   require(!reml_official_text_result_is_ok_v1(template_failure), "template typed failure");
   reml_value template_diagnostic = reml_official_text_template_to_diagnostic_v1(
       reml_official_text_result_payload_v1(template_failure));
-  require(reml_official_text_record_string_equals_v1(template_diagnostic, 7, 21,
+  require(reml_official_text_record_string_equals_v1(template_diagnostic, 7, 20,
           (const uint8_t *)"template.parse", 14), "template Diagnostic code");
 
   reml_value owned[] = {template_diagnostic, template_failure};

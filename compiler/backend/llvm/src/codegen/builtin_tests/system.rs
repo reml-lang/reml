@@ -58,8 +58,6 @@ fn diagnostic_dictionary_hint_and_borrowed_emit_preserve_outputs_and_rejection()
         BuiltinCallKind::DiagnosticFromError,
         BuiltinCallKind::DiagnosticHintText,
         BuiltinCallKind::DiagnosticFinish,
-        BuiltinCallKind::DiagnosticEmit,
-        BuiltinCallKind::DiagnosticNewUuid,
     ] {
         let context = CodegenContext::new(
             crate::target_machine::TargetMachineBuilder::new().build(),

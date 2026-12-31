@@ -1278,15 +1278,6 @@
                   ]
                 },
                 "layoutIndex": 19
-              },
-              {
-                "name": "timestamp",
-                "ty": {
-                  "kind": "named",
-                  "path": "Timestamp",
-                  "arguments": []
-                },
-                "layoutIndex": 20
               }
             ]
           }
@@ -2246,20 +2237,6 @@
         "specificationOwner": "libraries/std/errors/reference.md"
       },
       {
-        "key": "value:std.errors.diagnostic.emit",
-        "canonicalPath": "std.errors.diagnostic.emit",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.errors.diagnostic",
-        "catalogFamily": "errors",
-        "subfamily": "diagnostic",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/errors/reference.md"
-      },
-      {
         "key": "value:std.errors.diagnostic.finish",
         "canonicalPath": "std.errors.diagnostic.finish",
         "category": "value",
@@ -2304,20 +2281,6 @@
       {
         "key": "value:std.errors.diagnostic.hint_text",
         "canonicalPath": "std.errors.diagnostic.hint_text",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.errors.diagnostic",
-        "catalogFamily": "errors",
-        "subfamily": "diagnostic",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/errors/reference.md"
-      },
-      {
-        "key": "value:std.errors.diagnostic.new_uuid",
-        "canonicalPath": "std.errors.diagnostic.new_uuid",
         "category": "value",
         "stability": "stable",
         "namespace": "std.errors.diagnostic",
@@ -3731,49 +3694,6 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_errors"
       },
       {
-        "surfaceKey": "value:std.errors.diagnostic.emit",
-        "signature": {
-          "id": "std-errors-diagnostic-emit-v1",
-          "typeParameters": [],
-          "parameters": [
-            {
-              "name": "diagnostic",
-              "ty": {
-                "kind": "named",
-                "path": "Diagnostic",
-                "arguments": []
-              }
-            }
-          ],
-          "result": {
-            "kind": "primitive",
-            "primitive": "unit"
-          },
-          "effects": {
-            "effects": [
-              "io"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "borrowed"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "custom",
-          "id": "std.errors.family-schemes-v1:std.errors.diagnostic.emit"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_errors"
-      },
-      {
         "surfaceKey": "value:std.errors.diagnostic.finish",
         "signature": {
           "id": "std-errors-diagnostic-finish-v1",
@@ -3910,39 +3830,6 @@
         "binding": {
           "kind": "custom",
           "id": "std.errors.family-schemes-v1:std.errors.diagnostic.hint_text"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_errors"
-      },
-      {
-        "surfaceKey": "value:std.errors.diagnostic.new_uuid",
-        "signature": {
-          "id": "std-errors-diagnostic-new_uuid-v1",
-          "typeParameters": [],
-          "parameters": [],
-          "result": {
-            "kind": "named",
-            "path": "Uuid",
-            "arguments": []
-          },
-          "effects": {
-            "effects": [
-              "random"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "custom",
-          "id": "std.errors.family-schemes-v1:std.errors.diagnostic.new_uuid"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
@@ -4827,134 +4714,6 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs"
       },
       {
-        "surfaceKey": "value:std.errors.diagnostic.emit",
-        "route": {
-          "kind": "custom_llvm",
-          "id": "std-errors-diagnostic-emit.lowering-v1",
-          "abi_keys": [
-            "abi:value:std.errors.diagnostic.emit"
-          ]
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current typed loweringを確認",
-                "owner": "SIC2-W8-errors-FG5",
-                "evidence": [
-                  "compiler/frontend"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "not_audited",
-                "reason": "canonical exact routeを未確認",
-                "owner": "SIC2-W8-errors-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "not_audited",
-                "reason": "canonical exact routeを未確認",
-                "owner": "SIC2-W8-errors-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "canonical exact routeを未確認",
-                "owner": "SIC2-W8-errors-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "current typed loweringを確認",
-                "owner": "SIC2-W8-errors-FG5",
-                "evidence": [
-                  "compiler/backend/llvm"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "canonical exact routeを未確認",
-                "owner": "SIC2-W8-errors-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "canonical exact routeを未確認",
-                "owner": "SIC2-W8-errors-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "canonical exact routeを未確認",
-                "owner": "SIC2-W8-errors-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "current typed loweringを確認",
-                "owner": "SIC2-W8-errors-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "runtime/src/lib.rs",
-            "compiler/backend/llvm/src/codegen.rs"
-          ],
-          "requiredEngines": [
-            "direct_runtime",
-            "llvm_aot"
-          ],
-          "owner": "P50-errors-portable-std-test-only-001"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs"
-      },
-      {
         "surfaceKey": "value:std.errors.diagnostic.finish",
         "route": {
           "kind": "custom_llvm",
@@ -5336,134 +5095,6 @@
           "kind": "custom_llvm",
           "id": "std-errors-diagnostic-hint-text.lowering-v1",
           "abi_keys": []
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current typed loweringを確認",
-                "owner": "SIC2-W8-errors-FG5",
-                "evidence": [
-                  "compiler/frontend"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "not_audited",
-                "reason": "canonical exact routeを未確認",
-                "owner": "SIC2-W8-errors-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "not_audited",
-                "reason": "canonical exact routeを未確認",
-                "owner": "SIC2-W8-errors-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "canonical exact routeを未確認",
-                "owner": "SIC2-W8-errors-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "current typed loweringを確認",
-                "owner": "SIC2-W8-errors-FG5",
-                "evidence": [
-                  "compiler/backend/llvm"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "canonical exact routeを未確認",
-                "owner": "SIC2-W8-errors-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "canonical exact routeを未確認",
-                "owner": "SIC2-W8-errors-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "canonical exact routeを未確認",
-                "owner": "SIC2-W8-errors-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "current typed loweringを確認",
-                "owner": "SIC2-W8-errors-FG5",
-                "evidence": [
-                  "runtime"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "runtime/src/lib.rs",
-            "compiler/backend/llvm/src/codegen.rs"
-          ],
-          "requiredEngines": [
-            "direct_runtime",
-            "llvm_aot"
-          ],
-          "owner": "P50-errors-portable-std-test-only-001"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs"
-      },
-      {
-        "surfaceKey": "value:std.errors.diagnostic.new_uuid",
-        "route": {
-          "kind": "custom_llvm",
-          "id": "std-errors-diagnostic-new-uuid.lowering-v1",
-          "abi_keys": [
-            "abi:value:std.errors.diagnostic.new_uuid"
-          ]
         },
         "availability": {
           "engines": [
@@ -7081,53 +6712,6 @@
         "nativeOwner": "runtime/src/diagnostics/diagnostic_api.rs"
       },
       {
-        "abiKey": "abi:value:std.errors.diagnostic.emit",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.errors.diagnostic.emit"
-        },
-        "logicalOperation": "std.errors.diagnostic.emit",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "diagnostic",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_errors_diagnostic_emit_v1",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-errors-p50-v1",
-            "sourceOwner": "runtime/src/diagnostics/diagnostic_api.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/diagnostics",
-        "nativeOwner": "runtime/src/diagnostics/diagnostic_api.rs"
-      },
-      {
         "abiKey": "abi:value:std.errors.diagnostic.finish",
         "owner": {
           "kind": "surface",
@@ -7228,42 +6812,6 @@
         ],
         "runtimeOwner": "runtime/src/diagnostics",
         "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.errors.diagnostic.new_uuid",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.errors.diagnostic.new_uuid"
-        },
-        "logicalOperation": "std.errors.diagnostic.new_uuid",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [],
-          "result": {
-            "kind": "struct",
-            "layout_id": "reml_string_t"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_errors_diagnostic_new_uuid_v1",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-errors-p50-v1",
-            "sourceOwner": "runtime/src/diagnostics/diagnostic_api.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/diagnostics",
-        "nativeOwner": "runtime/src/diagnostics/diagnostic_api.rs"
       },
       {
         "abiKey": "abi:value:std.errors.diagnostic.redact",

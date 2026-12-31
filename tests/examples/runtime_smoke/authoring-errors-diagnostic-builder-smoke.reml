@@ -1,15 +1,19 @@
 module Runtime.Smoke.ErrorsDiagnosticBuilder
 use std.errors.diagnostic as Diag
+use std.identity.uuid as Uuid
+use std.io as Io
 use std.text as Text
 
 fn main() -> int {
-  let uuid = Diag.new_uuid()
+  let uuid = match Uuid.v4() with
+    | .Ok(id) -> Uuid.format(id)
+    | .Err(_) -> ""
   let spare = Diag.builder("scope release")
   let diagnostic =
     Diag.builder("canonical diagnostic")
       .with_code("errors.canonical")
       .add_hint(Diag.hint_text("check input"))
       .finish()
-  Diag.emit(diagnostic)
+  Io.eprintln(Diag.render(diagnostic, DiagnosticStyle.Human))
   if Text.byte_len(uuid) == 36 then 0 else 1
 }

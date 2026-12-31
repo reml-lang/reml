@@ -176,10 +176,30 @@ pub fn retired_text_operation_message(id: StdApiId) -> Option<&'static str> {
         .find_map(|&(path, message)| (id == StdApiId::from_canonical_path(path)).then_some(message))
 }
 
+const RETIRED_ERROR_OPERATIONS: &[(&str, &str)] = &[
+    (
+        "std.errors.diagnostic.emit",
+        "Diag.emit は廃止されました。Diag.render で文字列にし、std.io.eprintln などで出力してください。",
+    ),
+    (
+        "std.errors.diagnostic.new_uuid",
+        "Diag.new_uuid は廃止されました。std.identity.uuid.v4 で作り、std.identity.uuid.format で文字列にしてください。",
+    ),
+];
+
+/// 廃止した診断の操作に対応する案内を返す。
+pub fn retired_error_operation_message(id: StdApiId) -> Option<&'static str> {
+    RETIRED_ERROR_OPERATIONS
+        .iter()
+        .find_map(|&(path, message)| (id == StdApiId::from_canonical_path(path)).then_some(message))
+}
+
 /// 廃止した標準の操作の名前に対する案内を返す。移した操作には [`moved_library_path`] を使う。
 pub fn retired_operation_message(path: &str) -> Option<&'static str> {
     let id = StdApiId::from_canonical_path(path);
-    retired_collection_message(id).or_else(|| retired_text_operation_message(id))
+    retired_collection_message(id)
+        .or_else(|| retired_text_operation_message(id))
+        .or_else(|| retired_error_operation_message(id))
 }
 
 /// Owner of the standard I/O effect, distinct from any source-defined `Io` declaration.
@@ -236,6 +256,7 @@ impl StdApiTargetAvailability {
             || RETIRED_COLLECTION_OPERATIONS
                 .iter()
                 .chain(RETIRED_TEXT_OPERATIONS)
+                .chain(RETIRED_ERROR_OPERATIONS)
                 .any(|(retired, _)| *retired == path)
         {
             return None;
@@ -574,10 +595,10 @@ mod tests {
     #[test]
     fn checked_in_manifest_is_unique_and_complete() {
         let manifest = manifest();
-        assert_eq!(manifest.counts.values, 1_008);
+        assert_eq!(manifest.counts.values, 1_006);
         assert_eq!(manifest.counts.types, 415);
         assert_eq!(manifest.counts.constructors, 448);
-        assert_eq!(manifest.counts.total, 1_871);
+        assert_eq!(manifest.counts.total, 1_869);
         validate_manifest(&manifest).expect("canonical manifestは有効であること");
     }
 
@@ -641,7 +662,7 @@ mod tests {
         assert_eq!(
             counts,
             BTreeMap::from([
-                (StdApiTargetAvailability::Pure, 531),
+                (StdApiTargetAvailability::Pure, 529),
                 (StdApiTargetAvailability::WasiP2, 52),
                 (StdApiTargetAvailability::NativeOnly, 134),
                 (StdApiTargetAvailability::UnsupportedInitial, 291),

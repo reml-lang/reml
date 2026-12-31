@@ -4,7 +4,6 @@ use super::system_api::{apply_catalog_template, resolve_catalog};
 use crate::audit::AuditEnvelope;
 use crate::parse::{InputPosition, ParseError, ParseFixIt, Span};
 use crate::prelude::ensure::{DiagnosticSeverity, GuardDiagnostic};
-use crate::time::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use std::path::PathBuf;
@@ -165,7 +164,7 @@ pub struct ExpectationSummary {
     pub expected_tokens: Vec<ExpectedToken>,
 }
 
-/// Canonical 23-field runtime representation of `std.errors.diagnostic.Diagnostic`.
+/// Canonical runtime representation of `std.errors.diagnostic.Diagnostic`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Diagnostic {
     pub schema_version: String,
@@ -190,7 +189,6 @@ pub struct Diagnostic {
     pub extensions: Map<String, Value>,
     pub audit_metadata: Map<String, Value>,
     pub audit: AuditEnvelope,
-    pub timestamp: Timestamp,
 }
 
 fn empty_span() -> Span {
@@ -244,7 +242,6 @@ impl From<GuardDiagnostic> for Diagnostic {
             extensions,
             audit_metadata: guard.audit_metadata,
             audit: AuditEnvelope::new(),
-            timestamp: Timestamp::unix_epoch(),
         }
     }
 }
@@ -253,7 +250,7 @@ pub fn diagnostic(message: impl Into<String>) -> DiagnosticBuilder {
     DiagnosticBuilder::new(message)
 }
 
-/// Canonical owned 23-field projection for `Str: IntoDiagnostic<Str>`.
+/// Canonical owned projection for `Str: IntoDiagnostic<Str>`.
 pub fn from_str(message: impl Into<String>) -> Diagnostic {
     let mut diagnostic = DiagnosticBuilder::new(message).finish();
     diagnostic.domain = None;
@@ -353,7 +350,6 @@ impl DiagnosticBuilder {
                 extensions: Map::new(),
                 audit_metadata: Map::new(),
                 audit: AuditEnvelope::new(),
-                timestamp: Timestamp::unix_epoch(),
             },
         }
     }
@@ -490,7 +486,6 @@ pub fn from_parse_error(error: &ParseError) -> Diagnostic {
         extensions: error.extensions.clone(),
         audit_metadata: Map::new(),
         audit: AuditEnvelope::new(),
-        timestamp: Timestamp::unix_epoch(),
     }
 }
 
@@ -575,7 +570,7 @@ mod tests {
             .insert("trace_id".into(), json!("trace-1"));
 
         let encoded = serde_json::to_value(&diagnostic).expect("serialize Diagnostic");
-        assert_eq!(encoded.as_object().map(Map::len), Some(23));
+        assert_eq!(encoded.as_object().map(Map::len), Some(22));
         assert_eq!(encoded["severity"], "error");
         assert_eq!(encoded["domain"], "parser");
         assert_eq!(encoded["severity_hint"], "retry");
@@ -597,7 +592,6 @@ mod tests {
                 .map(|summary| summary.expected_tokens.len()),
             Some(1)
         );
-        assert_eq!(decoded.timestamp, diagnostic.timestamp);
     }
 
     #[test]
@@ -619,13 +613,13 @@ mod tests {
     }
 
     #[test]
-    fn p30_021_from_str_returns_an_owned_23_field_diagnostic() {
+    fn p30_021_from_str_returns_an_owned_diagnostic() {
         let source = String::from("owned diagnostic message");
         let diagnostic = from_str(source.clone());
         drop(source);
 
         let encoded = serde_json::to_value(&diagnostic).expect("serialize Diagnostic");
-        assert_eq!(encoded.as_object().map(Map::len), Some(23));
+        assert_eq!(encoded.as_object().map(Map::len), Some(22));
         assert_eq!(diagnostic.schema_version, "4.0.0");
         assert_eq!(diagnostic.message, "owned diagnostic message");
         assert_eq!(diagnostic.severity, Severity::Error);
@@ -633,7 +627,6 @@ mod tests {
         assert_eq!(diagnostic.code.as_deref(), Some("errors.message"));
         assert!(diagnostic.codes.is_empty());
         assert_eq!(diagnostic.recoverability, Recoverability::Fatal);
-        assert_eq!(diagnostic.timestamp, Timestamp::unix_epoch());
     }
 
     #[test]
