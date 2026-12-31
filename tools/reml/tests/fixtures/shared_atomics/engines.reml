@@ -1,0 +1,56 @@
+// MIR と AOT で同じ値になる操作。幅の違う整数、写した値、待つループを通す。
+use std.concurrency.atomic as Atomic
+use std.concurrency.atomic.MemoryOrder
+use std.concurrency.task as Task
+
+type Counter = Atomic<u32>
+type Meter = { hits: Atomic<int>, name: string }
+
+fn moved<T: AtomicInteger>(slot: Atomic<T>, by: T) -> T = Atomic.fetch_add(slot, by, MemoryOrder.Relaxed)
+
+// 内側の総称関数とクロージャも、呼び出し側の型の幅で折り返す。
+fn count<T: AtomicInteger>(start: T, by: T) -> (T, T, T) = {
+  let slot = Atomic.new(start)
+  let before = moved(slot, by)
+  let back = () => Atomic.fetch_sub(slot, by, MemoryOrder.AcqRel)
+  let wrapped = back()
+  (before, wrapped, Atomic.load(slot, MemoryOrder.Relaxed))
+}
+
+fn work(count: Atomic<int>) -> int = {
+  for i in 0..100 {
+    let _ = Atomic.fetch_add(count, 1, MemoryOrder.Relaxed)
+    Task.yield_now()
+  }
+  0
+}
+
+fn main() -> int = {
+  let (a, b, c) = count(250 as u8, 10 as u8)
+  let (d, e, f) = count(-128 as i8, -1 as i8)
+  println("{a} {b} {c} | {d} {e} {f}")
+
+  let top = Atomic.new(9223372036854775807)
+  let _ = Atomic.fetch_add(top, 1, MemoryOrder.SeqCst)
+  let counter: Counter = Atomic.new(4294967295 as u32)
+  let same = counter
+  let _ = Atomic.fetch_add(same, 2 as u32, MemoryOrder.Relaxed)
+  let meter: Meter = { hits: Atomic.new(5), name: "hits" }
+  let copy = meter
+  let _ = Atomic.fetch_add(copy.hits, 1, MemoryOrder.SeqCst)
+  println("{Atomic.load(top, MemoryOrder.SeqCst)} {Atomic.load(counter, MemoryOrder.Relaxed)} {Atomic.load(meter.hits, MemoryOrder.SeqCst)}")
+
+  let total = Atomic.new(0)
+  let ready = Atomic.new(false)
+  scope {
+    let task = spawn work(total)
+    let _ = spawn {
+      let _ = work(total)
+      Atomic.store(ready, true, MemoryOrder.Release)
+    }
+    while !Atomic.load(ready, MemoryOrder.Acquire) { Task.yield_now() }
+    let _ = join task
+  }
+  println("{Atomic.load(total, MemoryOrder.SeqCst)} {Atomic.load(ready, MemoryOrder.SeqCst)}")
+  0
+}

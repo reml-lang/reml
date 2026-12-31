@@ -1,6 +1,7 @@
 use crate::operations::adt_payload;
 use super::*;
 use crate::value::storage::StorageError;
+use crate::value::type_bindings::TypeBindings;
 use reml_api_ids::{ASSERTION_MISMATCH, ASSERTION_MISMATCH_KEY};
 use reml_mir::MirLoopAction;
 
@@ -1327,6 +1328,45 @@ impl<'a> Machine<'a> {
         index: usize,
         args: Vec<MirValue>,
     ) -> Result<MirValue, MirDiagnostic> {
+        self.call_function_with_types(index, args, TypeBindings::default())
+    }
+
+    /// `expr` の呼び出しから型引数を決めて関数を呼ぶ。
+    fn call_function_at(
+        &mut self,
+        function: usize,
+        expr: &MirWireExpr,
+        index: usize,
+        args: Vec<MirValue>,
+    ) -> Result<MirValue, MirDiagnostic> {
+        let mut types = TypeBindings::default();
+        if self.program.needs_type_bindings {
+            if let MirWireExprKind::Call { args: operands, .. } = &expr.kind {
+                let callee = &self.program.functions[index].wire;
+                let mut pairs = Vec::with_capacity(operands.len() + 1);
+                for (parameter, &operand) in callee.params.iter().zip(operands) {
+                    pairs.push((parameter.ty.as_str(), self.expr(function, operand)?.ty.as_str()));
+                }
+                pairs.push((callee.return_type.as_str(), expr.ty.as_str()));
+                types = TypeBindings::infer(pairs, &self.current_types());
+            }
+        }
+        self.call_function_with_types(index, args, types)
+    }
+
+    fn current_types(&self) -> TypeBindings {
+        self.frames
+            .last()
+            .map(|frame| frame.types.clone())
+            .unwrap_or_default()
+    }
+
+    fn call_function_with_types(
+        &mut self,
+        index: usize,
+        args: Vec<MirValue>,
+        types: TypeBindings,
+    ) -> Result<MirValue, MirDiagnostic> {
         if self.frames.len() >= self.options.budget.max_call_depth {
             return Err(self.budget_error("call_depth"));
         }
@@ -1354,6 +1394,7 @@ impl<'a> Machine<'a> {
             locals,
             current_expr: None,
             resumption: None,
+            types,
         });
         self.update_profile_stack();
         self.usage.peak_call_depth = self.usage.peak_call_depth.max(self.frames.len());
@@ -1478,6 +1519,9 @@ impl<'a> Machine<'a> {
                     ControlTransfer::Propagate(value) => Flow::Propagate(value),
                     ControlTransfer::EffectAbort { handler_id, value } => {
                         Flow::EffectAbort { handler_id, value }
+                    }
+                    ControlTransfer::Escape { handler_id, control } => {
+                        Flow::Escape { handler_id, control }
                     }
                     ControlTransfer::Suspended(suspension) => Flow::Suspended(suspension),
                 }),
@@ -2078,6 +2122,7 @@ impl<'a> Machine<'a> {
                     captures: environment,
                     generation: self.closure_generation,
                     sync_invoked: captures_owner.then(|| Rc::new(std::cell::Cell::new(false))),
+                    types: self.current_types(),
                 });
                 self.allocate(closure).map(Flow::Continue)
             }
@@ -2406,6 +2451,7 @@ impl<'a> Machine<'a> {
                         .last()
                         .map(|frame| frame.locals.clone())
                         .unwrap_or_default(),
+                    types: self.current_types(),
                 };
                 self.run_handled(active, |machine| machine.eval_expr(function_index, *target))
             }
@@ -3482,7 +3528,7 @@ impl<'a> Machine<'a> {
             }
             if let Some(index) = self.program.function_indices.get(&name).copied() {
                 return self
-                    .call_function(index, argument_values)
+                    .call_function_at(function, expr, index, argument_values)
                     .map(Flow::Continue);
             }
             if name == "Generator.from_fn" {
@@ -3694,7 +3740,7 @@ impl<'a> Machine<'a> {
                             format!("callee unresolved: {name}"),
                         )
                     })
-                    .and_then(|index| self.call_function(index, argument_values))
+                    .and_then(|index| self.call_function_at(function, expr, index, argument_values))
                     .map(Flow::Continue)
             }
             MirValue::ParserMethod { parser, method } => {
@@ -4437,6 +4483,7 @@ impl<'a> Machine<'a> {
             locals,
             current_expr: None,
             resumption: None,
+            types: closure.types.clone(),
         });
         self.update_profile_stack();
         self.usage.peak_call_depth = self.usage.peak_call_depth.max(self.frames.len());
@@ -4544,7 +4591,7 @@ impl<'a> Machine<'a> {
                 if let Some((value_ident, body)) = return_entry {
                     let mut locals = active.locals;
                     locals.insert(value_ident, Rc::new(RefCell::new(value)));
-                    self.eval_handler_frame(active.function, body, locals, None)
+                    self.eval_handler_frame(active.function, body, locals, active.types, None)
                 } else {
                     Ok(Flow::Continue(value))
                 }
@@ -4617,10 +4664,10 @@ impl<'a> Machine<'a> {
             handler: active.clone(),
             continuation: continuation.clone(),
         });
-        let result = self.eval_handler_frame(active.function, *body, locals, resumption);
+        let result = self.eval_handler_frame(active.function, *body, locals, active.types.clone(), resumption);
+        let id = active.id;
         self.after_evaluation(result, move |machine, result| {
             if let Some(abandoned) = continuation.take() {
-                let id = active.id;
                 let cleanup = machine.run_handled(active, |machine| {
                     abandoned.resume(
                         machine,
@@ -4632,18 +4679,25 @@ impl<'a> Machine<'a> {
                 });
                 return machine.after_evaluation(cleanup, move |_, cleanup| match cleanup {
                     Ok(Flow::EffectAbort { handler_id, .. }) if handler_id == id => {
-                        Self::effect_clause_result(result)
+                        result
                     }
                     other => other,
                 });
             }
-            Self::effect_clause_result(result)
+            Self::leave_handler(id, result)
         })
     }
 
-    fn effect_clause_result(result: Evaluation) -> Evaluation {
+    /// 対象の計算からの脱出を、操作節を抜けた所で元の制御に戻す。
+    fn leave_handler(id: u64, result: Evaluation) -> Evaluation {
         match result? {
-            Flow::Return(value) | Flow::Propagate(value) => Ok(Flow::Continue(value)),
+            Flow::Escape {
+                handler_id,
+                control,
+            } if handler_id == id => Self::normalize_flow(Err(MirDiagnostic {
+                control: Some(control),
+                ..MirDiagnostic::new("execution.mir.control_transfer", "handle からの脱出")
+            })),
             flow => Ok(flow),
         }
     }
@@ -4666,8 +4720,25 @@ impl<'a> Machine<'a> {
                 "再開可能な継続がありません",
             ));
         };
-        self.run_handled(handler, |machine| {
+        let handler_id = handler.id;
+        let result = self.run_handled(handler, |machine| {
             suspended.resume(machine, Ok(Flow::Continue(value)))
+        });
+        self.after_evaluation(result, move |_, result| match result? {
+            flow @ (Flow::Loop(_)
+            | Flow::BreakValue(_)
+            | Flow::Return(_)
+            | Flow::Propagate(_)) => match Self::value_from_flow(Ok(flow)) {
+                Err(MirDiagnostic {
+                    control: Some(control),
+                    ..
+                }) => Ok(Flow::Escape {
+                    handler_id,
+                    control,
+                }),
+                _ => unreachable!("制御の移動は値にならない"),
+            },
+            flow => Ok(flow),
         })
     }
 
@@ -4676,6 +4747,7 @@ impl<'a> Machine<'a> {
         function: usize,
         body: usize,
         locals: BTreeMap<String, Slot>,
+        types: TypeBindings,
         resumption: Option<Resumption>,
     ) -> Evaluation {
         if self.frames.len() >= self.options.budget.max_call_depth {
@@ -4686,6 +4758,7 @@ impl<'a> Machine<'a> {
             locals,
             current_expr: None,
             resumption,
+            types,
         });
         self.update_profile_stack();
         self.usage.peak_call_depth = self.usage.peak_call_depth.max(self.frames.len());
@@ -5956,6 +6029,10 @@ impl<'a> Machine<'a> {
             Flow::EffectAbort { handler_id, value } => Err(MirDiagnostic {
                 control: Some(Box::new(ControlTransfer::EffectAbort { handler_id, value })),
                 ..MirDiagnostic::new("execution.mir.control_transfer", "effect abort")
+            }),
+            Flow::Escape { handler_id, control } => Err(MirDiagnostic {
+                control: Some(Box::new(ControlTransfer::Escape { handler_id, control })),
+                ..MirDiagnostic::new("execution.mir.control_transfer", "handle からの脱出")
             }),
             Flow::Suspended(suspension) => Err(MirDiagnostic {
                 control: Some(Box::new(ControlTransfer::Suspended(suspension))),

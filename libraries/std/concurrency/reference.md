@@ -162,7 +162,7 @@ fn main() -> int = {
 
 **戻り値。** `exchange`、`compare_exchange`、`fetch_add`、`fetch_sub`は、書き換える前の値を返す。`compare_exchange`は、値が`current`と等しいときだけ`new`に書き換える。返った値が`current`と等しければ成功している。見かけ上の失敗はない。
 
-操作は直接呼び出す。関数値が必要なときは`value => Atomic.new(value)`のように書く。使える経路はネイティブのLLVM AOTである。Cと共有する領域には、[Cポインタのアトミック操作](../../../spec/boundaries/native-interop.md#c-の領域のアトミック操作)を使う。
+操作は直接呼び出す。関数値が必要なときは`value => Atomic.new(value)`のように書く。使える経路は、ネイティブのLLVM AOTと`reml run --engine mir`である。MIRはタスクを一つずつ進めるので、どの順序を指定しても結果は同じになる。Cと共有する領域には、[Cポインタのアトミック操作](../../../spec/boundaries/native-interop.md#c-の領域のアトミック操作)を使う。
 
 **channelの生成。** `bounded`の`capacity`は正の`int`でなければならない。返されるsenderとreceiverは、同じFIFO state（先入れ先出しの状態）を共有する。送信側と受信側のendpoint種別を交換して使用できない。
 
@@ -402,6 +402,7 @@ GuardやPermitを格納したレコード、タプル、列挙型なども一意
 **task操作の補足契約。**
 
 - `task.with_deadline`はdeadlineを検証してから、その呼出し専用の`Cancellation`をcallbackへ渡す。callbackの`Result`は成功・失敗を変形せず伝播し、null callback結果は`InvalidTaskState`としてfail closedにする。
+- 値が変わるのを待つループでは、`while !Atomic.load(ready, MemoryOrder.Acquire) { Task.yield_now() }`のように`task.yield_now`を呼ぶ。MIRでは、待機しないループの間にほかのタスクは進まない。
 - `task.yield_now`は現在のexecutor threadへ一度だけ実行権移譲を要求するbest-effort hintである。公平性、別taskの即時実行、deadline進行は保証せず、確保を伴わない`Unit`を返す。
 - `Task<T>`と`TaskScope`を作る正準の入口は、構文の`scope`と`spawn`、および`task.with_task_scope_options`と`task.task_scope.spawn`である。このsliceのruntime ownerは、そのproducer実装が共有すべきABI discriminatorを先行固定するものであり、利用者向けの別producerを追加しない。
 
@@ -555,7 +556,7 @@ fn task_scope.cancel(scope: &TaskScope) -> ()                                   
 
 | 待機 | 取り消されたとき |
 | --- | --- |
-| `sleep`、`timeout`、`race`、`first_ok` | 後続の処理へ進まず、`defer` を実行してタスクを終える |
+| `sleep`、`timeout`、`race`、`first_ok`、`retry` の間の待機 | 後続の処理へ進まず、`defer` を実行してタスクを終える |
 | `join`、`result`、`task_scope.join_all` | 待っていた子へも取消しを要求し、子の後始末を待ってから、後続の処理へ進まずにタスクを終える |
 | `scope` と `with_task_scope_options` の終わりの待機 | 残りの子へ取消しを要求して回収し、後続の処理へ進まずにタスクを終える |
 | チャネルの受信、同期資源の取得、`std.net` の通信、`time.sleep` と `time.sleep_until` | `Err` を返す。続けるかどうかは呼び出し側が決める |
@@ -582,7 +583,7 @@ fn task_scope.cancel(scope: &TaskScope) -> ()                                   
 | 起動した場所 | `result(task)` で受けたとき |
 | --- | --- |
 | 構文の `scope` | `panic` は残りの子を取り消し、`scope` の外へ伝わる。`Err` としては受け取れない |
-| `timeout`、`race`、`first_ok` に渡した関数 | `panic` は呼び出し側へ伝わる |
+| `timeout`、`race`、`first_ok`、`retry` に渡した関数 | `panic` は呼び出し側へ伝わる |
 | `with_task_scope_options` の中の `jobs.spawn` | `Err` の `TaskFailure` になる |
 
 失敗しても続けたい処理は、子が `Result` を返すように書く。`panic` を値として記録する必要がある場合だけ `with_task_scope_options` を使う。
@@ -640,7 +641,7 @@ scope終了時点で未`join` taskが残る場合、`effects.async.task_unjoined
 次の宣言断片は、非同期パターンと、`retry` の設定に用いる型の公開契約を示す。
 
 ```reml
-fn retry<T, E>(work: () -> Result<T, E>, policy: RetryPolicy) -> Result<T, E>   // work の効果と io.timer
+fn retry<T>(work: () -> Result<T, AsyncError>, policy: RetryPolicy) -> Result<T, AsyncError>   // scheduler、io.timer と work の効果
 
 type RetryPolicy = {
   max_attempts: u32,
@@ -656,7 +657,36 @@ enum BackoffStrategy = Linear(Duration) | Exponential { base: Duration, max: Dur
 | 操作 | 契約 |
 | --- | --- |
 | `timeout`（§9） | 期限までに終われば値を `Ok` で返す。過ぎれば処理を取り消し、後始末を待ってから `Err` を返す。[§12のAsyncError契約](#12-stdconcurrencytask-asyncerror-契約)の`AsyncErrorKind.Timeout`と統合し、diagnosticsでは`async.timeout`を正準コードとする |
-| `retry` | `max_attempts >= 1`を要求する。未実装であり、設定が不正なときの報告方法は公開時に定める |
+| `retry` | `work` を呼び、`Ok` ならその値を返す。`Err` なら `should_retry` にエラーを渡し、`true` のときだけ、待ってからもう一度呼ぶ。`false` のとき、または `max_attempts` 回呼んだときは、最後の `Err` を返す。`max_attempts` は最初の1回を含む。0なら `work` を呼ばず、`InvalidConfiguration` の `Err` を返す |
+
+`retry` が次に `work` を呼ぶまで待つ時間は、`backoff` で決める。`n` は、それまでに失敗した回数で、1から始まる。
+
+| `backoff` | 待つ時間 |
+| --- | --- |
+| `Linear(step)` | `step` の `n` 倍 |
+| `Exponential { base, max }` | `base` から始めて失敗のたびに2倍にする。`max` を超えない |
+| `Custom(f)` | `f(n)` の結果 |
+
+負の時間は0として扱う。最後の失敗の後は、`should_retry` と `Custom` の関数を呼ばず、待たない。
+
+```reml
+use std.concurrency.task as Task
+use std.time.duration as Duration
+
+fn fetch() -> Result<string, AsyncError> = Task.timeout(Duration.seconds(2), () => "本文")
+
+fn main() -> int {
+  let policy: RetryPolicy = {
+    max_attempts: 3,
+    backoff: BackoffStrategy.Exponential { base: Duration.from_millis(100), max: Duration.seconds(1) },
+    should_retry: error => match error.kind with | AsyncErrorKind.Timeout -> true | _ -> false,
+  }
+  match Task.retry(fetch, policy) with
+  | Ok(text) -> println(text)
+  | Err(error) -> println(error.message)
+  0
+}
+```
 
 二つの結果を合わせる処理は `scope` と `join` で、最初の完了を選ぶ処理は `race` で書く。専用の関数は設けない。
 
@@ -754,7 +784,7 @@ fn resource_limit_set.new(memory: Option<MemoryLimit>, cpu: Option<CpuQuota>) ->
 **設定の失敗と共有境界。** 次の不正な設定は、`AsyncErrorKind.InvalidConfiguration`とする。
 
 - `ExecutionStrategy.Parallel({ max_concurrency: Some(0) })`。
-- `RetryPolicy.max_attempts = 0`。
+- `RetryPolicy.max_attempts = 0`（`retry` を呼んだとき）。
 - 不正なwatermark設定。
 
 CLI、型付き実行計画、Wasmtimeの実行ホストは同じ正規化規則を使う。MIRの型付き実行計画は、正規化したメモリ上限を計画内で計上する割り当ての予算に適用する。外側の予算も適用される。現在のMIRの計画ランナーは直列でノードを実行するため、CPUの上限を解決した上で実行枠を1とする。監査には宣言、分母とその出所、換算後の値、外側の予算を適用した値を記録する。

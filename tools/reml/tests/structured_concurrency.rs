@@ -188,3 +188,101 @@ fn a_cancelled_task_has_no_value() {
         &["joined task was cancelled"],
     );
 }
+
+/// 失敗した処理をやり直す回数、待ち時間、打ち切る条件、待つ間の取消し。
+#[test]
+fn retry_repeats_failed_work_until_the_policy_stops_it() {
+    prints(
+        include_str!("fixtures/structured_concurrency/retry.reml"),
+        false,
+        "初回: 成功1 1\n途中: 成功3 3\n上限: 期限 3\n対象外: 設定 1\n不正: 設定 0\n倍: 成功5 5\n\
+         自作: 期限 4\n待つ前の失敗 123\n後始末\n期限切れ 1\n",
+    );
+}
+
+/// `Task.retry` に渡した関数の `panic` は、呼び出し側へ伝わる。
+#[test]
+fn panics_in_retry_reach_the_caller() {
+    for (work, should_retry, delay) in [
+        ("panic(\"停止\")", "true", "Duration.from_millis(0)"),
+        (
+            "Task.timeout(Duration.from_millis(0), () => 1)",
+            "panic(\"停止\")",
+            "Duration.from_millis(0)",
+        ),
+        (
+            "Task.timeout(Duration.from_millis(0), () => 1)",
+            "true",
+            "panic(\"停止\")",
+        ),
+    ] {
+        panics(
+            &format!(
+                r#"fn stop(value: bool) -> bool = value
+fn main() -> int {{
+  defer println("後始末")
+  let policy: RetryPolicy = {{
+    max_attempts: 3,
+    backoff: BackoffStrategy.Custom(n => {delay}),
+    should_retry: error => stop({should_retry}),
+  }}
+  let _ = Task.retry(() => {work}, policy)
+  println("続き")
+  0
+}}"#
+            ),
+            "後始末\n",
+            &["停止"],
+        );
+    }
+}
+
+/// `yield` を使う関数の最後の値は捨てる。値の型は問わない。
+#[test]
+fn trailing_values_of_generators_are_discarded() {
+    prints(
+        r#"fn numbers() -> Generator<int> { yield 1; yield 2; 0 }
+fn words() -> Generator<int> { yield 4; "終わり" }
+fn sum(items: Generator<int>) -> int = items |> std.collections.iter.from_generator |> std.collections.iter.fold(0, (a: int, b: int) => a + b)
+fn main() -> int {
+  println("{sum(numbers())} {sum(words())}")
+  0
+}"#,
+        true,
+        "3 4\n",
+    );
+}
+
+/// `with_deadline` に渡した関数が返した失敗は、そのまま呼び出し側へ届く。MIR は未対応。
+#[test]
+fn errors_from_deadline_callbacks_keep_their_fields() {
+    let directory = tempfile::tempdir().expect("作業用ディレクトリ");
+    let path = directory.path().join("main.reml");
+    let body = r#"use std.time.deadline as Deadline
+fn main() -> int {
+  let outcome = match Deadline.after(Duration.from_millis(9000)) with
+    | Ok(limit) -> Task.with_deadline(limit, _ => Task.timeout(Duration.from_millis(0), () => 1))
+    | Err(_) -> panic("期限を作れない")
+  match outcome with
+  | Ok(_) -> println("終わった")
+  | Err(error) -> match error.kind with
+    | AsyncErrorKind.Timeout -> println("期限切れ {error.message}")
+    | _ -> println("ほか")
+  0
+}"#;
+    std::fs::write(
+        &path,
+        format!("use std.concurrency.task as Task\nuse std.time.duration as Duration\n{body}"),
+    )
+    .expect("ソースを書く");
+    let output = Command::new(env!("CARGO_BIN_EXE_reml"))
+        .args(["run", "--engine", "aot"])
+        .arg(&path)
+        .output()
+        .expect("Reml のプログラムを実行する");
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "期限切れ task timeout expired\n"
+    );
+}

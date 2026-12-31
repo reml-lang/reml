@@ -10,6 +10,17 @@ fn fixture(name: &str) -> PathBuf {
         .join(name)
 }
 
+/// MIR は一つのスレッドで動く。値を箱に入れない C のポインタは使えない。
+fn check_on_mir(name: &str, expected: &str) {
+    let output = Command::new(env!("CARGO_BIN_EXE_reml"))
+        .args(["run", "--engine", "mir", "--mir-max-steps", "20000000"])
+        .arg(fixture(name))
+        .output()
+        .expect("Reml のプログラムを実行する");
+    assert_eq!(output.status.code(), Some(0), "{name}: {output:?}");
+    assert_eq!(String::from_utf8_lossy(&output.stdout), expected, "{name}");
+}
+
 fn check(name: &str, optimization: &str, extra: &[&str], expected: &str) {
     let output = Command::new(env!("CARGO_BIN_EXE_reml"))
         .args(["run", "--engine", "aot", "--optimization", optimization])
@@ -71,6 +82,17 @@ fn captured_atomics_can_be_read_into_variables() {
     for optimization in ["0", "2"] {
         check("captured.reml", optimization, &[], "3 6 true\n");
     }
+}
+
+/// 総称関数の中でも整数を型の幅で折り返し、待つループの間にほかのタスクが進む。
+#[test]
+fn the_mir_engine_reads_and_updates_shared_values() {
+    let expected = "250 4 250 | -128 127 -128\n-9223372036854775808 1 6\n200 true\n";
+    check_on_mir("engines.reml", expected);
+    for optimization in ["0", "2"] {
+        check("engines.reml", optimization, &[], expected);
+    }
+    check_on_mir("captured.reml", "3 6 true\n");
 }
 
 /// 値と順序を箱に入れず、`Atomic<T>` の箱を直接読み書きする。

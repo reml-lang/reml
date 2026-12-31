@@ -1930,6 +1930,7 @@ pub(super) fn mir_collection_value_cmp(left: &MirValue, right: &MirValue) -> Cmp
             MirValue::UniqueBox(_) => 39,
             MirValue::Queue(_) => 40,
             MirValue::AudioHandle(_) => 41,
+            MirValue::Atomic(_) => 42,
         }
     }
     if let Some(order) = mir_string_order(left, right) {
@@ -2418,6 +2419,13 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.time.duration.from_millis"
             | "std.time.duration.seconds"
             | "std.time.deadline.after"
+            | "std.concurrency.atomic.new"
+            | "std.concurrency.atomic.load"
+            | "std.concurrency.atomic.store"
+            | "std.concurrency.atomic.exchange"
+            | "std.concurrency.atomic.compare_exchange"
+            | "std.concurrency.atomic.fetch_add"
+            | "std.concurrency.atomic.fetch_sub"
             | "std.concurrency.sync.mutex"
             | "std.concurrency.sync.rw_lock"
             | "std.concurrency.sync.semaphore"
@@ -2491,6 +2499,7 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.concurrency.stream.StreamBatch.completed"
             | "std.concurrency.stream.StreamBatch.max_buffered"
             | "std.concurrency.task.sleep"
+            | "std.concurrency.task.yield_now"
             | "std.concurrency.task.result"
             | "std.concurrency.task.cancel"
             | "std.concurrency.task.cancellation"
@@ -2501,6 +2510,7 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.concurrency.task.first_ok"
             | "std.concurrency.task.first_success"
             | "std.concurrency.task.timeout"
+            | "std.concurrency.task.retry"
             | "std.concurrency.task.with_task_scope_options"
             | "std.concurrency.task.task_scope.spawn"
             | "std.concurrency.task.TaskScope.spawn"
@@ -3434,6 +3444,7 @@ pub(super) fn mir_value_to_json(value: &MirValue) -> JsonValue {
         | MirValue::SyncGuard(_)
         | MirValue::ParseContinuation(_)
         | MirValue::TaskCancellation(_)
+        | MirValue::Atomic(_)
         | MirValue::ChannelEndpoint(_)
         | MirValue::MovedSyncOwner
         | MirValue::UniqueBox(_)

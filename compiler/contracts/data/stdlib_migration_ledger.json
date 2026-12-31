@@ -6,11 +6,11 @@
   ],
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "entries": 2336,
-    "values": 1181,
+    "entries": 2337,
+    "values": 1182,
     "types": 570,
     "constructors": 585,
-    "authoredCatalog": 2336,
+    "authoredCatalog": 2337,
     "legacyCatalog": 0
   },
   "entries": [
@@ -31711,6 +31711,29 @@
     {
       "category": "value",
       "surfaceKey": "std.concurrency.task.result",
+      "family": "concurrency",
+      "subfamily": "task",
+      "baselinePresence": true,
+      "currentPresence": true,
+      "states": {
+        "catalog": "closed",
+        "frontend": "closed",
+        "execution": "closed",
+        "backend": "closed",
+        "abi": "closed",
+        "availability": "closed"
+      },
+      "oldOwners": [
+        "std.concurrency.task",
+        "std.concurrency.task"
+      ],
+      "findings": [],
+      "gate": "SIC2-G10",
+      "evidencePackage": "reports/build-artifacts/stdlib-consolidation-full/SIC2-G10"
+    },
+    {
+      "category": "value",
+      "surfaceKey": "std.concurrency.task.retry",
       "family": "concurrency",
       "subfamily": "task",
       "baselinePresence": true,

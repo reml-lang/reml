@@ -659,6 +659,8 @@ handle greet() with
 
 - **操作の捕捉。** `operation log(msg, resume)` のpayloadは `string`、末尾の `resume` は捕捉した継続を再開する束縛です。`Unit -> R` の操作ではUnitのpayload引数を省き、`operation next(resume)` とします。宣言にない操作の節は未知operationとして拒否します。ハンドラが覆わない宣言済み操作の外側への伝播と、`@handles`で完全性を要求する場合の検査を区別します。
 - **正常な完了。** `return value { ... }` は、捕捉対象の計算が通常の値を返したときにその値を処理します。省略時は値をそのまま返します。この節からの `resume` は `effects.handler.resume_in_return` となります。
+- **対象の計算からの脱出。** `target` の中の `return` と `try` の失敗は、`handle` を書いた関数から戻ります。`break` と `continue` は、`handle` を囲むループに働きます。`handle` の値にはならず、ハンドラの `return` 節も通りません。操作の後で再開した計算から抜けるときは、`resume` を待つ節の残りを実行せず、節の `defer` を内側から実行してから抜けます。
+- **節の中の早期脱出。** 操作節と `return` 節の値は、本体の末尾の式で決まります。節の中の `return` は `effects.handler.return_in_clause`、`try` は `type.propagate.outside_boundary` で拒否します。節の中に書いたラムダの本体では使えます。
 - **再開。** `resume(v)` は中断したperform地点へ `v` を渡して計算を再開します。`resume(v)`式自身の結果は、その再開先が完了した値です。操作へ返す `v` と、ハンドラの操作節が最終的に返す値を混同しないでください。
 - **継続の放棄。** 操作節が `resume` を呼ばず値を返すと、中断した計算はその地点で終了します。抜けるスコープで登録済みの `defer` を内側から逆順に一度ずつ実行します。再開した計算が同じハンドラの後続操作で放棄された場合は、後続の操作節の値が待機中の `resume` の結果になります。その放棄ではハンドラの `return` 節を呼びません。
 - **回数と失敗。** 捕捉した継続は一回だけ再開できます。操作節が互いに排他的な枝を持つ場合は、選んだ枝で実行した呼び出しだけを数えます。同じ継続を既に再開したと静的に分かる場合は、二回目の呼び出し位置を `effects.handler.invalid_resume` で指します。実行時に分かる二回目の再開、許可のない並列再開、null resumeにも同じ診断を使います。未処理操作は `effects.handler.unhandled_operation` を報告します。`@reentrant` は現在 `language.attribute.unsupported` です。
@@ -1119,6 +1121,7 @@ AOT・LLVM JIT・MIRの共有契約と利用不能時の扱いは [実行モー�
 | `effects.handler.operation_unknown` | ハンドラに、その効果宣言にないoperationを定義している |
 | `effects.handler.resume_type_mismatch` | `resume(v)` へ渡す値の型が、operation宣言の再開値型と一致しない |
 | `effects.handler.resume_in_return` | `return` 節から `resume` を呼び出している |
+| `effects.handler.return_in_clause` | 操作節か `return` 節の中で `return` を使っている |
 | `effects.contract.residual_leak` | 残余効果が必要な境界で閉じていない |
 
 `resume` に渡す値の型と、再開先が完了して `resume` 式へ返す型は別です。

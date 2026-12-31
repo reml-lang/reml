@@ -32,16 +32,16 @@
   ],
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "values": 1181,
+    "values": 1182,
     "types": 570,
     "constructors": 585,
-    "total": 2336,
-    "frontendObserved": 2336,
-    "backendDirectNative": 961,
+    "total": 2337,
+    "frontendObserved": 2337,
+    "backendDirectNative": 962,
     "backendCustomLlvm": 280,
     "backendUnclassified": 32,
     "backendUnmatchedRouteIds": 0,
-    "runtimeRustObserved": 820,
+    "runtimeRustObserved": 821,
     "runtimeNativeCObserved": 124,
     "runtimeNativeHeaderObserved": 96,
     "findings": 32
@@ -45053,6 +45053,45 @@
       "runtime": {
         "candidateSymbols": [
           "reml_std_concurrency_task_result_v1"
+        ],
+        "rust": {
+          "status": "observed",
+          "evidence": [
+            "runtime/src/concurrency_task_abi.rs"
+          ]
+        },
+        "nativeC": {
+          "status": "missing_expected",
+          "evidence": []
+        },
+        "nativeHeader": {
+          "status": "missing_expected",
+          "evidence": []
+        }
+      }
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.concurrency.task.retry",
+      "stdApiId": 7669258817898413044,
+      "ownerNamespace": "std.concurrency.task",
+      "runtimeOwner": "std.concurrency.task",
+      "frontend": {
+        "status": "observed",
+        "evidence": [
+          "compiler/contracts/data/stdlib_api_manifest.json"
+        ]
+      },
+      "backend": {
+        "route": "direct_native",
+        "directSymbol": "reml_std_concurrency_task_retry_v1",
+        "evidence": [
+          "compiler/backend/llvm/src/generated/stdlib_v3/concurrency.rs"
+        ]
+      },
+      "runtime": {
+        "candidateSymbols": [
+          "reml_std_concurrency_task_retry_v1"
         ],
         "rust": {
           "status": "observed",

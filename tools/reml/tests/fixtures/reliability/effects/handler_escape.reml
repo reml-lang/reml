@@ -1,0 +1,158 @@
+// `handle` の対象の計算から、外側の関数やループへ抜ける。`resume` を待つ節は後始末をしてから終わる。
+effect Ask : ask { operation get : () -> int }
+effect Log : log { operation put : int -> () }
+
+fn show(name: string) { println("defer {name}") }
+
+// 関数の戻り値の型は、`handle` の値の型と違ってよい。
+fn early(stop: bool) -> string {
+  defer show("function")
+  let value = handle {
+    defer show("target")
+    let a = perform Ask.get(())
+    if stop { return "early {a}" }
+    a + 1
+  } with handler Ask {
+    operation get(resume) {
+      defer show("clause")
+      let r = resume(10)
+      println("resumed")
+      r + 1
+    }
+    return value { value * 2 }
+  }
+  "late {value}"
+}
+
+fn part(n: int) -> Result<int, string> = if n > 2 { Err("big {n}") } else { Ok(n) }
+
+fn propagated(n: int) -> Result<string, string> {
+  let value = handle {
+    let a = perform Ask.get(())
+    let b = try part(a)
+    b + 1
+  } with handler Ask {
+    operation get(resume) { resume(n) }
+    return value { value * 2 }
+  }
+  Ok("late {value}")
+}
+
+fn scoped(n: int) -> Result<string, string> {
+  let value = handle {
+    let a = perform Ask.get(())
+    let b = scope {
+      let task = try spawn part(a)
+      join task
+    }
+    b + 1
+  } with handler Ask {
+    operation get(resume) { resume(n) }
+    return value { value * 2 }
+  }
+  Ok("late {value}")
+}
+
+fn show_result(result: Result<string, string>) =
+  match result with | Ok(value) -> println(value) | Err(error) -> println("err {error}")
+
+// 節の中のループは、対象の計算の `break` を受け取らない。
+fn first(limit: int) -> string {
+  loop {
+    defer show("loop")
+    handle {
+      defer show("target")
+      let a = perform Ask.get(())
+      if a > limit { break "found {a}" }
+      if a == limit { break "" }
+      ()
+    } with handler Ask {
+      operation get(resume) {
+        defer show("clause")
+        var i = 0
+        while i < 1 { i = i + 1; resume(3) }
+        println("after resume")
+        ()
+      }
+      return value { println("return clause") }
+    }
+    return "never"
+  }
+}
+fn sum() -> int {
+  var i = 0
+  var total = 0
+  while i < 6 {
+    i = i + 1
+    handle {
+      let a = perform Ask.get(())
+      if i == 2 { continue }
+      if i == 5 { break }
+      total = total + a
+    } with handler Ask {
+      operation get(resume) { resume(10) }
+      return value { value }
+    }
+    total = total + 1
+  }
+  total
+}
+
+fn find(n: int) -> Option<string> {
+  var i = 0
+  let found = loop {
+    i = i + 1
+    let r = handle {
+      let a = perform Ask.get(())
+      handle {
+        perform Log.put(a)
+        if n == 1 { return None }
+        if n == 2 { break [i] }
+        if n == 3 && i < 3 { continue }
+        let v = try (if n == 4 { None } else { Some(a) })
+        v
+      } with handler Log {
+        operation put(v, resume) { println("put {v}"); resume(()) }
+        return v { v + 1 }
+      }
+    } with handler Ask {
+      operation get(resume) { resume(10 * i) }
+      return value { value * 2 }
+    }
+    break [r]
+  }
+  Some("found {found[0]}")
+}
+
+fn from_closure(stop: bool) -> string {
+  let work = () => {
+    let value = handle {
+      let a = perform Ask.get(())
+      if stop { return "closure {a}" }
+      a
+    } with handler Ask {
+      operation get(resume) { resume(1) }
+      return value { value }
+    }
+    "value {value}"
+  }
+  "<{work()}>"
+}
+
+fn main() -> int {
+  println(early(true))
+  println(early(false))
+  show_result(propagated(1))
+  show_result(propagated(5))
+  show_result(scoped(1))
+  show_result(scoped(5))
+  println(first(1))
+  println("[{first(3)}]")
+  println(first(9))
+  println("{sum()}")
+  for n in [0, 1, 2, 3, 4] {
+    match find(n) with | Some(value) -> println(value) | .None -> println("none")
+  }
+  println("{from_closure(true)} {from_closure(false)}")
+  0
+}

@@ -245,6 +245,23 @@ impl Machine<'_> {
         )))))
     }
 
+    /// ほかのタスクを一つ進める。取消しは調べず、次の待機かループで打ち切る。
+    pub(super) fn yield_to_tasks(&mut self) -> Result<MirValue, MirDiagnostic> {
+        if !self.scheduler.enabled {
+            return Ok(MirValue::Unit);
+        }
+        let wait = Ok(Flow::Suspended(Suspension::new(
+            SuspensionRequest::Schedule,
+        )));
+        let result = self.after_evaluation(wait, |_, result| match result {
+            Err(error) if error.code.as_ref() == structured::TASK_CANCELLED => {
+                Ok(Flow::Continue(MirValue::Unit))
+            }
+            result => result,
+        });
+        Self::value_from_flow(result)
+    }
+
     pub(super) fn schedule_join(&mut self, id: u64) -> Result<MirValue, MirDiagnostic> {
         if self.joined_task_ids.contains(&id)
             || self.scheduler.current == Some(id)

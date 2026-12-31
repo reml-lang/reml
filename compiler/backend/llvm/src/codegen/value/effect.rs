@@ -5,7 +5,8 @@ use super::super::{
     collect_handle_capture_values, emit_handler_env_tuple, emit_managed_value_retain,
     emit_raw_string_owner_call, emit_string_literal_ptr, emit_value_expr, ensure_bool_value,
     ensure_f64_value, ensure_i64_value, ensure_string_value, ensure_typed_call_arg_pointer,
-    expr_binding_requires_managed_retain, extract_local_name_from_summary, handler_stub_symbol,
+    handle_escape,
+    explicit_return, expr_binding_requires_managed_retain, extract_local_name_from_summary, handler_stub_symbol,
     infer_expr_llvm_type, inline_aggregate, is_closure_type_token, map_type_token_to_llvm,
     parse_result_llvm_type, register_effect_handle_run_decl, register_perform_decl,
     register_refcount_decls, register_resume_invoke_decl, register_resume_trampoline_decl,
@@ -128,7 +129,7 @@ fn returns_borrowed(
 }
 
 /// ハンドラの境界から受け取った値を取り出し、不要になった箱を解放する。
-fn receive(
+pub(in crate::codegen) fn receive(
     expected_ty: String,
     source_ty: Option<&str>,
     received: EmittedValue,
@@ -339,22 +340,37 @@ pub(in crate::codegen) fn handle(
         expr_map,
         ssa,
     );
-    let callee = if ssa.is_wasm_target() || env_operand == "null" {
-        INTRINSIC_EFFECT_HANDLE_RUN
-    } else {
-        INTRINSIC_EFFECT_HANDLE_RUN_OWNED
-    };
-    register_effect_handle_run_decl(ssa, callee);
     let handled = ssa.new_tmp("handle_run");
-    instrs.push(LlvmInstr::Call {
-        result: Some(handled.clone()),
-        ret_ty: ssa.pointer_type(),
-        callee: callee.into(),
-        args: vec![
-            (ssa.pointer_type(), target_symbol),
-            (ssa.pointer_type(), env_operand),
-        ],
-    });
+    let escapes = expr_map
+        .get(&expr_id)
+        .is_some_and(|expr| handle_escape::escapes(expr, expr_map));
+    if escapes && ssa.record_panic_checkpoint && !ssa.is_wasm_target() {
+        instrs.extend(handle_escape::run(
+            target_symbol,
+            env_operand,
+            handled.clone(),
+            ssa,
+        ));
+    } else {
+        if escapes {
+            explicit_return::unsupported(expr_id, ssa);
+        }
+        let callee = if ssa.is_wasm_target() || env_operand == "null" {
+            INTRINSIC_EFFECT_HANDLE_RUN
+        } else {
+            INTRINSIC_EFFECT_HANDLE_RUN_OWNED
+        };
+        register_effect_handle_run_decl(ssa, callee);
+        instrs.push(LlvmInstr::Call {
+            result: Some(handled.clone()),
+            ret_ty: ssa.pointer_type(),
+            callee: callee.into(),
+            args: vec![
+                (ssa.pointer_type(), target_symbol),
+                (ssa.pointer_type(), env_operand),
+            ],
+        });
+    }
     // ハンドラ本体の panic は null を返す。通常の戻り値を取り出す前に
     // 呼び出し元の後始末へ分岐し、最初の診断を保つ。
     if ssa.record_panic_checkpoint && !ssa.is_wasm_target() {

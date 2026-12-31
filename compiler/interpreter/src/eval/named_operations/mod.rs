@@ -13,6 +13,7 @@ mod collections_storage;
 mod collections_update;
 mod complex;
 mod concurrency_actor;
+mod concurrency_atomic;
 mod concurrency_channel;
 mod concurrency_plan;
 pub(super) mod concurrency_resource;
@@ -295,6 +296,15 @@ impl Machine<'_> {
                 args,
             ),
             "std.time.deadline.after" => self.call_deadline_operation(function, expr, &args),
+            "std.concurrency.atomic.new"
+            | "std.concurrency.atomic.load"
+            | "std.concurrency.atomic.store"
+            | "std.concurrency.atomic.exchange"
+            | "std.concurrency.atomic.compare_exchange"
+            | "std.concurrency.atomic.fetch_add"
+            | "std.concurrency.atomic.fetch_sub" => {
+                self.call_concurrency_atomic_operation(function, expr, name, args)
+            }
             "std.concurrency.sync.mutex"
             | "std.concurrency.sync.rw_lock"
             | "std.concurrency.sync.semaphore"
@@ -382,7 +392,9 @@ impl Machine<'_> {
                 self.call_concurrency_stream_operation(function, expr, name, args)
             }
             "std.concurrency.task.sleep"
+            | "std.concurrency.task.yield_now"
             | "std.concurrency.task.timeout"
+            | "std.concurrency.task.retry"
             | "std.concurrency.task.result"
             | "std.concurrency.task.cancel"
             | "std.concurrency.task.cancellation"

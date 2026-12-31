@@ -217,6 +217,7 @@ impl TypecheckViolation {
             | TypecheckViolationKind::HandlerOperationSignatureMismatch
             | TypecheckViolationKind::HandlerResumeTypeMismatch
             | TypecheckViolationKind::HandlerResumeInReturn
+            | TypecheckViolationKind::HandlerReturnInClause
             | TypecheckViolationKind::HandlerResumeAlreadyUsed
             | TypecheckViolationKind::InvalidYieldContext
             | TypecheckViolationKind::ActivePatternEffectViolation

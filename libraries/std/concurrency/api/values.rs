@@ -56,6 +56,7 @@ const VALUES: &[(&str, &str)] = &[
     ("std.concurrency.plan.validate", "plan"),
     ("std.concurrency.plan.run", "plan"),
     ("std.concurrency.task.result", "task"),
+    ("std.concurrency.task.retry", "task"),
     ("std.concurrency.task.sleep", "task"),
     ("std.concurrency.task.timeout", "task"),
     ("std.concurrency.task.restart_strategy.permanent", "scope"),
@@ -1010,6 +1011,25 @@ fn actor_p50_signature(path: &str) -> Option<Signature> {
                 vec!["async".into(), "timer".into(), "audit".into()],
             )
         }
+        "std.concurrency.task.retry" => {
+            let outcome = result(var("T"), async_error());
+            parameters = vec![
+                Parameter {
+                    name: "work".into(),
+                    ty: work(outcome.clone()),
+                },
+                Parameter {
+                    name: "policy".into(),
+                    ty: named_ty("RetryPolicy", vec![]),
+                },
+            ];
+            ownership = vec![Ownership::Borrowed, Ownership::Borrowed];
+            (
+                vec![tp("T")],
+                outcome,
+                vec!["scheduler".into(), "io.timer".into()],
+            )
+        }
         "std.concurrency.task.timeout" => {
             parameters = vec![
                 Parameter {
@@ -1098,6 +1118,7 @@ fn execution(path: &str, lane: &str) -> ExecutionContractV3 {
     } else if matches!(
         path,
         "std.concurrency.task.restart_strategy.permanent"
+            | "std.concurrency.task.retry"
             | "std.concurrency.task.sleep"
             | "std.concurrency.task.spawn_supervised"
             | "std.concurrency.task.task_scope.cancel"
@@ -1643,6 +1664,14 @@ fn actor_p50_abis() -> Vec<ArtifactAbiContractV3> {
             vec![scalar("max_restarts"), pointer("within", Ownership::Copy)],
         ),
         (
+            "std.concurrency.task.retry",
+            "reml_std_concurrency_task_retry_v1",
+            vec![
+                pointer("work", Ownership::Borrowed),
+                pointer("policy", Ownership::Borrowed),
+            ],
+        ),
+        (
             "std.concurrency.task.sleep",
             "reml_std_concurrency_task_sleep_v1",
             vec![pointer("duration", Ownership::Copy)],
@@ -1836,16 +1865,16 @@ fn tp(name: &str) -> TypeParameter {
 mod tests {
     use super::*;
     #[test]
-    fn concurrency_classifies_55_values_into_43_direct_one_custom_and_11_unsupported() {
+    fn concurrency_classifies_56_values_into_44_direct_one_custom_and_11_unsupported() {
         let c = catalog_contract();
         validate_contract_v3(&c).unwrap();
-        assert_eq!(c.surfaces.len(), 55);
+        assert_eq!(c.surfaces.len(), 56);
         assert_eq!(
             c.execution
                 .iter()
                 .filter(|e| matches!(e.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            43
+            44
         );
         assert_eq!(
             c.execution
@@ -1861,7 +1890,7 @@ mod tests {
                 .count(),
             11
         );
-        assert_eq!(c.artifact_abis.len(), 57);
+        assert_eq!(c.artifact_abis.len(), 58);
     }
 
     #[test]

@@ -1,52 +1,47 @@
 module tooling.e2e.io_virtualization_memory
 
-
-pub type IoHandle
-pub type IoError
-
-pub enum IoOpenMode = Read | Write | Append | Create | Truncate
+// 入出力を、メモリに書いて読む提供元に差し替える。
+pub type IoHandle = { id: int }
+pub type IoError = { message: string }
+pub enum IoOpenMode = Read | Create
 
 effect Io : io {
   operation open : (string, IoOpenMode) -> Result<IoHandle, IoError>
   operation read : (IoHandle, int) -> Result<string, IoError>
   operation write : (IoHandle, string) -> Result<int, IoError>
-  operation close : IoHandle -> Result<Unit, IoError>
-  operation log : string -> Result<Unit, IoError>
-}
-
-fn _touch_open_modes() -> IoOpenMode {
-  let _ = Read
-  let _ = Write
-  let _ = Append
-  let _ = Create
-  let _ = Truncate
-  Read
-}
-
-fn write_then_read_with_handle(io_handle: IoHandle, path: string, content: string) -> Result<string, IoError> {
-  match perform Io.write((io_handle, content)) with
-  | Ok(_written) -> {
-    let _ = perform Io.close(io_handle)
-    match perform Io.open((path, Read)) with
-    | Ok(reader_handle) -> {
-      let result = perform Io.read((reader_handle, 5))
-      let _ = perform Io.close(reader_handle)
-      result
-    }
-    | Err(err) -> Err(err)
-  }
-  | Err(err) -> Err(err)
+  operation close : IoHandle -> Result<(), IoError>
 }
 
 fn write_then_read(path: string, content: string) -> Result<string, IoError> {
-  match perform Io.open((path, Create)) with
-  | Ok(io_handle) -> write_then_read_with_handle(io_handle, path, content)
-  | Err(err) -> Err(err)
+  let writer = try (perform Io.open(path, Create))
+  let _ = try (perform Io.write(writer, content))
+  let _ = try (perform Io.close(writer))
+  let reader = try (perform Io.open(path, Read))
+  let result = perform Io.read(reader, 5)
+  let _ = try (perform Io.close(reader))
+  result
 }
 
 pub fn main() -> int {
-  let _ = _touch_open_modes()
-  match write_then_read("io_virtualization_memory.txt", "hello") with
-  | Ok(value) -> if value == "hello" then 42 else 1
+  var stored = ""
+  var opened = 0
+  let result = handle write_then_read("io_virtualization_memory.txt", "hello") with handler Io {
+    operation open(path, mode, resume) {
+      opened = opened + 1
+      resume(Ok({ id: opened }))
+    }
+    operation read(source, limit, resume) { resume(Ok(stored)) }
+    operation write(target, content, resume) {
+      stored = content
+      resume(Ok(5))
+    }
+    operation close(source, resume) {
+      opened = opened - 1
+      resume(Ok(()))
+    }
+    return value { value }
+  }
+  match result with
+  | Ok(value) -> if value == "hello" && opened == 0 then 42 else 1
   | Err(_) -> 2
 }

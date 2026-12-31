@@ -224,7 +224,7 @@ fn main() -> int =
 | 拒否する原因 | 診断 |
 | --- | --- |
 | operandが `Option` / `Result` 以外 | `type.propagate.operand_invalid` |
-| module直下や既定引数など、伝播先の境界がない | `type.propagate.outside_boundary` |
+| module直下、既定引数、ハンドラの節など、伝播先の境界がない | `type.propagate.outside_boundary` |
 | 戻り値のcontainerがoperandと整合しない | `type.propagate.return_container_incompatible` |
 | `Result`のerror型が整合しない | `type.propagate.error_type_incompatible` |
 

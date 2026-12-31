@@ -12,7 +12,7 @@ OUT_DIR="${REML_E2E_OUT_DIR:-${ROOT}/tmp/effects-e2e}"
 MODULE_NAME="${REML_E2E_MODULE:-effects_e2e}"
 TARGET_TRIPLE="${REML_E2E_TARGET:-native}"
 USE_INLINE="${REML_E2E_INLINE:-0}"
-USE_RUST_RUNTIME="${REML_E2E_USE_RUST_RUNTIME:-0}"
+USE_RUST_RUNTIME="${REML_E2E_USE_RUST_RUNTIME:-1}"
 CHECK_OP_LEVEL="${REML_E2E_CHECK_OP_LEVEL:-0}"
 OP_LEVEL_SAMPLE="${REML_E2E_OP_LEVEL_SAMPLE:-1}"
 OP_LEVEL_INPUT="${REML_E2E_OP_LEVEL_INPUT:-${ROOT}/tests/e2e/op_level_min.reml}"
@@ -298,7 +298,11 @@ if [[ "${NEED_RUST_RUNTIME}" == "1" ]]; then
     IO_VIRTUALIZATION_RUST_RUNTIME_ARGS=("${RUST_RUNTIME_LIB}")
   fi
   if [[ "$(uname -s)" == "Darwin" ]]; then
-    RUST_RUNTIME_LINK_EXTRA=("-framework" "CoreFoundation" "-framework" "CoreServices")
+    RUST_RUNTIME_LINK_EXTRA=("-lc++" "-liconv" "-lobjc")
+    for framework in CoreFoundation CoreServices Security IOKit AppKit AudioToolbox CoreAudio \
+      Metal QuartzCore UserNotifications; do
+      RUST_RUNTIME_LINK_EXTRA+=("-framework" "${framework}")
+    done
   fi
 fi
 
@@ -309,13 +313,13 @@ module tooling.e2e.effects_min
 
 
 effect State : state {
-  operation get : Unit -> Int
+  operation get : () -> int
 }
 
-fn eval() -> Int =
+fn eval() -> int =
   perform State.get(())
 
-pub fn main() -> Int =
+pub fn main() -> int =
   handle eval() with handler State {
     operation get(resume) {
       resume(1)
@@ -329,10 +333,10 @@ else
   cp "${INPUT}" "${E2E_SRC}"
   if [[ -n "${REML_E2E_APPEND:-}" ]]; then
     printf "\n%s\n" "${REML_E2E_APPEND}" >>"${E2E_SRC}"
-  else
+  elif ! grep -Eq '^(pub )?fn main\(' "${E2E_SRC}"; then
     cat >>"${E2E_SRC}" <<'REML'
 
-pub fn main() -> Int =
+pub fn main() -> int =
   match run(Put(1), 0) with
   | Ok(value) ->
     if value == 1 then
@@ -371,8 +375,6 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
       -isysroot "${SDKROOT}" \
       -Wl,-syslibroot,"${SDKROOT}" \
       -L "${SDKROOT}/usr/lib" \
-      -L "${ROOT}/runtime/native/build" \
-      -lreml_runtime \
       -lSystem \
       "${RUST_RUNTIME_LINK_EXTRA[@]}" \
       "${RUST_RUNTIME_ARGS[@]}" \
@@ -391,8 +393,6 @@ else
   if (( ${#RUST_RUNTIME_ARGS[@]} )); then
     clang "${LLVM_PATH}" \
       "${RUST_RUNTIME_ARGS[@]}" \
-      -L "${ROOT}/runtime/native/build" \
-      -lreml_runtime \
       -o "${BIN_PATH}"
   else
     clang "${LLVM_PATH}" \
@@ -422,6 +422,7 @@ if [[ "${HANDLER_ENV_SAMPLE}" == "1" ]]; then
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${HANDLER_ENV_MIR}" \
     --no-runtime-phase \
+    --experimental-effects \
     --effect-stage beta \
     "${HANDLER_ENV_INPUT}"
   echo "==> emit LLVM IR (handler env)"
@@ -438,8 +439,6 @@ if [[ "${HANDLER_ENV_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         "${RUST_RUNTIME_ARGS[@]}" \
@@ -458,8 +457,6 @@ if [[ "${HANDLER_ENV_SAMPLE}" == "1" ]]; then
     if (( ${#RUST_RUNTIME_ARGS[@]} )); then
       clang "${HANDLER_ENV_LLVM}" \
         "${RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${HANDLER_ENV_BIN}"
     else
       clang "${HANDLER_ENV_LLVM}" \
@@ -485,6 +482,7 @@ if [[ "${GENERATOR_SAMPLE}" == "1" ]]; then
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${GENERATOR_MIR}" \
     --no-runtime-phase \
+    --experimental-effects \
     --effect-stage beta \
     "${GENERATOR_INPUT}"
   echo "==> emit LLVM IR (generator)"
@@ -501,8 +499,6 @@ if [[ "${GENERATOR_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         "${RUST_RUNTIME_ARGS[@]}" \
@@ -521,8 +517,6 @@ if [[ "${GENERATOR_SAMPLE}" == "1" ]]; then
     if (( ${#RUST_RUNTIME_ARGS[@]} )); then
       clang "${GENERATOR_LLVM}" \
         "${RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${GENERATOR_BIN}"
     else
       clang "${GENERATOR_LLVM}" \
@@ -552,6 +546,7 @@ if [[ "${GENERATOR_YIELD_NEXT_SAMPLE}" == "1" ]]; then
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${GENERATOR_YIELD_NEXT_MIR}" \
     --no-runtime-phase \
+    --experimental-effects \
     --effect-stage beta \
     "${GENERATOR_YIELD_NEXT_INPUT}"
   echo "==> emit LLVM IR (generator yield next)"
@@ -568,8 +563,6 @@ if [[ "${GENERATOR_YIELD_NEXT_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         "${RUST_RUNTIME_ARGS[@]}" \
@@ -588,8 +581,6 @@ if [[ "${GENERATOR_YIELD_NEXT_SAMPLE}" == "1" ]]; then
     if (( ${#RUST_RUNTIME_ARGS[@]} )); then
       clang "${GENERATOR_YIELD_NEXT_LLVM}" \
         "${RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${GENERATOR_YIELD_NEXT_BIN}"
     else
       clang "${GENERATOR_YIELD_NEXT_LLVM}" \
@@ -619,6 +610,7 @@ if [[ "${GENERATOR_ITER_SAMPLE}" == "1" ]]; then
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${GENERATOR_ITER_MIR}" \
     --no-runtime-phase \
+    --experimental-effects \
     --effect-stage beta \
     "${GENERATOR_ITER_INPUT}"
   echo "==> emit LLVM IR (generator iter)"
@@ -635,8 +627,6 @@ if [[ "${GENERATOR_ITER_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         "${GENERATOR_ITER_RUST_RUNTIME_ARGS[@]}" \
@@ -655,8 +645,6 @@ if [[ "${GENERATOR_ITER_SAMPLE}" == "1" ]]; then
     if (( ${#GENERATOR_ITER_RUST_RUNTIME_ARGS[@]} )); then
       clang "${GENERATOR_ITER_LLVM}" \
         "${GENERATOR_ITER_RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${GENERATOR_ITER_BIN}"
     else
       clang "${GENERATOR_ITER_LLVM}" \
@@ -686,6 +674,7 @@ if [[ "${GENERATOR_ITER_VALUES_SAMPLE}" == "1" ]]; then
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${GENERATOR_ITER_VALUES_MIR}" \
     --no-runtime-phase \
+    --experimental-effects \
     --effect-stage beta \
     "${GENERATOR_ITER_VALUES_INPUT}"
   echo "==> emit LLVM IR (generator iter values)"
@@ -702,8 +691,6 @@ if [[ "${GENERATOR_ITER_VALUES_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         "${GENERATOR_ITER_VALUES_RUST_RUNTIME_ARGS[@]}" \
@@ -722,8 +709,6 @@ if [[ "${GENERATOR_ITER_VALUES_SAMPLE}" == "1" ]]; then
     if (( ${#GENERATOR_ITER_VALUES_RUST_RUNTIME_ARGS[@]} )); then
       clang "${GENERATOR_ITER_VALUES_LLVM}" \
         "${GENERATOR_ITER_VALUES_RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${GENERATOR_ITER_VALUES_BIN}"
     else
       clang "${GENERATOR_ITER_VALUES_LLVM}" \
@@ -753,6 +738,7 @@ if [[ "${ITER_FOLD_ACC_SAMPLE}" == "1" ]]; then
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${ITER_FOLD_ACC_MIR}" \
     --no-runtime-phase \
+    --experimental-effects \
     --effect-stage beta \
     "${ITER_FOLD_ACC_INPUT}"
   echo "==> emit LLVM IR (iter fold acc)"
@@ -769,8 +755,6 @@ if [[ "${ITER_FOLD_ACC_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         "${ITER_FOLD_ACC_RUST_RUNTIME_ARGS[@]}" \
@@ -789,8 +773,6 @@ if [[ "${ITER_FOLD_ACC_SAMPLE}" == "1" ]]; then
     if (( ${#ITER_FOLD_ACC_RUST_RUNTIME_ARGS[@]} )); then
       clang "${ITER_FOLD_ACC_LLVM}" \
         "${ITER_FOLD_ACC_RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${ITER_FOLD_ACC_BIN}"
     else
       clang "${ITER_FOLD_ACC_LLVM}" \
@@ -820,6 +802,7 @@ if [[ "${OP_LEVEL_SAMPLE}" == "1" ]]; then
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${OP_LEVEL_MIR}" \
     --no-runtime-phase \
+    --experimental-effects \
     --effect-stage beta \
     "${OP_LEVEL_INPUT}"
   echo "==> emit LLVM IR (op_level)"
@@ -845,8 +828,6 @@ if [[ "${OP_LEVEL_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         "${OP_LEVEL_RUST_RUNTIME_ARGS[@]}" \
@@ -865,8 +846,6 @@ if [[ "${OP_LEVEL_SAMPLE}" == "1" ]]; then
     if (( ${#OP_LEVEL_RUST_RUNTIME_ARGS[@]} )); then
       clang "${OP_LEVEL_LLVM}" \
         "${OP_LEVEL_RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${OP_LEVEL_BIN}"
     else
       clang "${OP_LEVEL_LLVM}" \
@@ -919,6 +898,7 @@ if [[ "${ASYNC_WAIT_SAMPLE}" == "1" ]]; then
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${ASYNC_WAIT_MIR}" \
     --no-runtime-phase \
+    --experimental-effects \
     --effect-stage beta \
     "${ASYNC_WAIT_INPUT}"
   echo "==> emit LLVM IR (async wait)"
@@ -935,8 +915,6 @@ if [[ "${ASYNC_WAIT_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         "${ASYNC_WAIT_RUST_RUNTIME_ARGS[@]}" \
@@ -955,8 +933,6 @@ if [[ "${ASYNC_WAIT_SAMPLE}" == "1" ]]; then
     if (( ${#ASYNC_WAIT_RUST_RUNTIME_ARGS[@]} )); then
       clang "${ASYNC_WAIT_LLVM}" \
         "${ASYNC_WAIT_RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${ASYNC_WAIT_BIN}"
     else
       clang "${ASYNC_WAIT_LLVM}" \
@@ -986,6 +962,7 @@ if [[ "${ASYNC_TUPLE_SAMPLE}" == "1" ]]; then
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${ASYNC_TUPLE_MIR}" \
     --no-runtime-phase \
+    --experimental-effects \
     --effect-stage beta \
     "${ASYNC_TUPLE_INPUT}"
   echo "==> emit LLVM IR (async tuple)"
@@ -1002,8 +979,6 @@ if [[ "${ASYNC_TUPLE_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         "${ASYNC_TUPLE_RUST_RUNTIME_ARGS[@]}" \
@@ -1022,8 +997,6 @@ if [[ "${ASYNC_TUPLE_SAMPLE}" == "1" ]]; then
     if (( ${#ASYNC_TUPLE_RUST_RUNTIME_ARGS[@]} )); then
       clang "${ASYNC_TUPLE_LLVM}" \
         "${ASYNC_TUPLE_RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${ASYNC_TUPLE_BIN}"
     else
       clang "${ASYNC_TUPLE_LLVM}" \
@@ -1053,6 +1026,7 @@ if [[ "${ASYNC_TIMEOUT_SAMPLE}" == "1" ]]; then
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${ASYNC_TIMEOUT_MIR}" \
     --no-runtime-phase \
+    --experimental-effects \
     --effect-stage beta \
     "${ASYNC_TIMEOUT_INPUT}"
   echo "==> emit LLVM IR (async timeout)"
@@ -1069,8 +1043,6 @@ if [[ "${ASYNC_TIMEOUT_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         "${ASYNC_TIMEOUT_RUST_RUNTIME_ARGS[@]}" \
@@ -1089,8 +1061,6 @@ if [[ "${ASYNC_TIMEOUT_SAMPLE}" == "1" ]]; then
     if (( ${#ASYNC_TIMEOUT_RUST_RUNTIME_ARGS[@]} )); then
       clang "${ASYNC_TIMEOUT_LLVM}" \
         "${ASYNC_TIMEOUT_RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${ASYNC_TIMEOUT_BIN}"
     else
       clang "${ASYNC_TIMEOUT_LLVM}" \
@@ -1120,6 +1090,7 @@ if [[ "${ASYNC_TASK_SCOPE_JOIN_ALL_SAMPLE}" == "1" ]]; then
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${ASYNC_TASK_SCOPE_JOIN_ALL_MIR}" \
     --no-runtime-phase \
+    --experimental-effects \
     --effect-stage beta \
     "${ASYNC_TASK_SCOPE_JOIN_ALL_INPUT}"
   echo "==> emit LLVM IR (async task scope join all)"
@@ -1136,8 +1107,6 @@ if [[ "${ASYNC_TASK_SCOPE_JOIN_ALL_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         "${ASYNC_TASK_SCOPE_JOIN_ALL_RUST_RUNTIME_ARGS[@]}" \
@@ -1156,8 +1125,6 @@ if [[ "${ASYNC_TASK_SCOPE_JOIN_ALL_SAMPLE}" == "1" ]]; then
     if (( ${#ASYNC_TASK_SCOPE_JOIN_ALL_RUST_RUNTIME_ARGS[@]} )); then
       clang "${ASYNC_TASK_SCOPE_JOIN_ALL_LLVM}" \
         "${ASYNC_TASK_SCOPE_JOIN_ALL_RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${ASYNC_TASK_SCOPE_JOIN_ALL_BIN}"
     else
       clang "${ASYNC_TASK_SCOPE_JOIN_ALL_LLVM}" \
@@ -1190,6 +1157,7 @@ if [[ "${ASYNC_TASK_SCOPE_TIMEOUT_CANCEL_SAMPLE}" == "1" ]]; then
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${ASYNC_TASK_SCOPE_TIMEOUT_CANCEL_MIR}" \
     --no-runtime-phase \
+    --experimental-effects \
     --effect-stage beta \
     "${ASYNC_TASK_SCOPE_TIMEOUT_CANCEL_INPUT}"
   echo "==> emit LLVM IR (async task scope timeout cancel)"
@@ -1206,8 +1174,6 @@ if [[ "${ASYNC_TASK_SCOPE_TIMEOUT_CANCEL_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         "${ASYNC_TASK_SCOPE_TIMEOUT_CANCEL_RUST_RUNTIME_ARGS[@]}" \
@@ -1226,8 +1192,6 @@ if [[ "${ASYNC_TASK_SCOPE_TIMEOUT_CANCEL_SAMPLE}" == "1" ]]; then
     if (( ${#ASYNC_TASK_SCOPE_TIMEOUT_CANCEL_RUST_RUNTIME_ARGS[@]} )); then
       clang "${ASYNC_TASK_SCOPE_TIMEOUT_CANCEL_LLVM}" \
         "${ASYNC_TASK_SCOPE_TIMEOUT_CANCEL_RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${ASYNC_TASK_SCOPE_TIMEOUT_CANCEL_BIN}"
     else
       clang "${ASYNC_TASK_SCOPE_TIMEOUT_CANCEL_LLVM}" \
@@ -1264,6 +1228,7 @@ if [[ "${ASYNC_TASK_SCOPE_LEAK_REPORT_SAMPLE}" == "1" ]]; then
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${ASYNC_TASK_SCOPE_LEAK_REPORT_MIR}" \
     --no-runtime-phase \
+    --experimental-effects \
     --effect-stage beta \
     "${ASYNC_TASK_SCOPE_LEAK_REPORT_INPUT}"
   echo "==> emit LLVM IR (async task scope leak report)"
@@ -1280,8 +1245,6 @@ if [[ "${ASYNC_TASK_SCOPE_LEAK_REPORT_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         "${ASYNC_TASK_SCOPE_LEAK_REPORT_RUST_RUNTIME_ARGS[@]}" \
@@ -1300,8 +1263,6 @@ if [[ "${ASYNC_TASK_SCOPE_LEAK_REPORT_SAMPLE}" == "1" ]]; then
     if (( ${#ASYNC_TASK_SCOPE_LEAK_REPORT_RUST_RUNTIME_ARGS[@]} )); then
       clang "${ASYNC_TASK_SCOPE_LEAK_REPORT_LLVM}" \
         "${ASYNC_TASK_SCOPE_LEAK_REPORT_RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${ASYNC_TASK_SCOPE_LEAK_REPORT_BIN}"
     else
       clang "${ASYNC_TASK_SCOPE_LEAK_REPORT_LLVM}" \
@@ -1343,6 +1304,7 @@ if [[ "${ASYNC_TASK_SCOPE_OPTIONS_SAMPLE}" == "1" ]]; then
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${ASYNC_TASK_SCOPE_OPTIONS_MIR}" \
     --no-runtime-phase \
+    --experimental-effects \
     --effect-stage beta \
     "${ASYNC_TASK_SCOPE_OPTIONS_INPUT}"
   echo "==> emit LLVM IR (async task scope options)"
@@ -1359,8 +1321,6 @@ if [[ "${ASYNC_TASK_SCOPE_OPTIONS_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         "${ASYNC_TASK_SCOPE_OPTIONS_RUST_RUNTIME_ARGS[@]}" \
@@ -1379,8 +1339,6 @@ if [[ "${ASYNC_TASK_SCOPE_OPTIONS_SAMPLE}" == "1" ]]; then
     if (( ${#ASYNC_TASK_SCOPE_OPTIONS_RUST_RUNTIME_ARGS[@]} )); then
       clang "${ASYNC_TASK_SCOPE_OPTIONS_LLVM}" \
         "${ASYNC_TASK_SCOPE_OPTIONS_RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${ASYNC_TASK_SCOPE_OPTIONS_BIN}"
     else
       clang "${ASYNC_TASK_SCOPE_OPTIONS_LLVM}" \
@@ -1422,7 +1380,9 @@ if [[ "${IO_VIRTUALIZATION_SAMPLE}" == "1" ]]; then
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${IO_VIRTUALIZATION_MEMORY_MIR}" \
     --no-runtime-phase \
+    --experimental-effects \
     --effect-stage beta \
+    --runtime-capabilities io \
     "${IO_VIRTUALIZATION_MEMORY_INPUT}"
   echo "==> emit LLVM IR (io virtualization memory)"
   cargo run --quiet --manifest-path "${ROOT}/compiler/backend/llvm/Cargo.toml" --bin reml_backend -- \
@@ -1438,8 +1398,6 @@ if [[ "${IO_VIRTUALIZATION_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         -Wl,-u,_reml_runtime_io_perform_register \
@@ -1459,8 +1417,6 @@ if [[ "${IO_VIRTUALIZATION_SAMPLE}" == "1" ]]; then
     if (( ${#IO_VIRTUALIZATION_RUST_RUNTIME_ARGS[@]} )); then
       clang "${IO_VIRTUALIZATION_MEMORY_LLVM}" \
         "${IO_VIRTUALIZATION_RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${IO_VIRTUALIZATION_MEMORY_BIN}"
     else
       clang "${IO_VIRTUALIZATION_MEMORY_LLVM}" \
@@ -1471,7 +1427,7 @@ if [[ "${IO_VIRTUALIZATION_SAMPLE}" == "1" ]]; then
   fi
   echo "==> run (io virtualization memory)"
   set +e
-  REML_E2E_IO_PROFILE=memory "${IO_VIRTUALIZATION_MEMORY_BIN}"
+  "${IO_VIRTUALIZATION_MEMORY_BIN}"
   IO_VIRTUALIZATION_MEMORY_RC="$?"
   set -e
   check_exit_code \
@@ -1491,7 +1447,9 @@ if [[ "${IO_VIRTUALIZATION_SAMPLE}" == "1" ]]; then
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${IO_VIRTUALIZATION_AUDIT_ONLY_MIR}" \
     --no-runtime-phase \
+    --experimental-effects \
     --effect-stage beta \
+    --runtime-capabilities io \
     "${IO_VIRTUALIZATION_AUDIT_ONLY_INPUT}"
   echo "==> emit LLVM IR (io virtualization audit_only)"
   cargo run --quiet --manifest-path "${ROOT}/compiler/backend/llvm/Cargo.toml" --bin reml_backend -- \
@@ -1507,8 +1465,6 @@ if [[ "${IO_VIRTUALIZATION_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         -Wl,-u,_reml_runtime_io_perform_register \
@@ -1528,8 +1484,6 @@ if [[ "${IO_VIRTUALIZATION_SAMPLE}" == "1" ]]; then
     if (( ${#IO_VIRTUALIZATION_RUST_RUNTIME_ARGS[@]} )); then
       clang "${IO_VIRTUALIZATION_AUDIT_ONLY_LLVM}" \
         "${IO_VIRTUALIZATION_RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${IO_VIRTUALIZATION_AUDIT_ONLY_BIN}"
     else
       clang "${IO_VIRTUALIZATION_AUDIT_ONLY_LLVM}" \
@@ -1540,7 +1494,7 @@ if [[ "${IO_VIRTUALIZATION_SAMPLE}" == "1" ]]; then
   fi
   echo "==> run (io virtualization audit_only)"
   set +e
-  REML_E2E_IO_PROFILE=audit_only "${IO_VIRTUALIZATION_AUDIT_ONLY_BIN}"
+  "${IO_VIRTUALIZATION_AUDIT_ONLY_BIN}"
   IO_VIRTUALIZATION_AUDIT_ONLY_RC="$?"
   set -e
   check_exit_code \
@@ -1560,7 +1514,9 @@ if [[ "${IO_VIRTUALIZATION_SAMPLE}" == "1" ]]; then
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${IO_VIRTUALIZATION_DENY_MIR}" \
     --no-runtime-phase \
+    --experimental-effects \
     --effect-stage beta \
+    --runtime-capabilities io \
     "${IO_VIRTUALIZATION_DENY_INPUT}"
   echo "==> emit LLVM IR (io virtualization deny)"
   cargo run --quiet --manifest-path "${ROOT}/compiler/backend/llvm/Cargo.toml" --bin reml_backend -- \
@@ -1576,8 +1532,6 @@ if [[ "${IO_VIRTUALIZATION_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         -Wl,-u,_reml_runtime_io_perform_register \
@@ -1597,8 +1551,6 @@ if [[ "${IO_VIRTUALIZATION_SAMPLE}" == "1" ]]; then
     if (( ${#IO_VIRTUALIZATION_RUST_RUNTIME_ARGS[@]} )); then
       clang "${IO_VIRTUALIZATION_DENY_LLVM}" \
         "${IO_VIRTUALIZATION_RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${IO_VIRTUALIZATION_DENY_BIN}"
     else
       clang "${IO_VIRTUALIZATION_DENY_LLVM}" \
@@ -1609,7 +1561,7 @@ if [[ "${IO_VIRTUALIZATION_SAMPLE}" == "1" ]]; then
   fi
   echo "==> run (io virtualization deny)"
   set +e
-  REML_E2E_IO_PROFILE=deny "${IO_VIRTUALIZATION_DENY_BIN}"
+  "${IO_VIRTUALIZATION_DENY_BIN}"
   IO_VIRTUALIZATION_DENY_RC="$?"
   set -e
   check_exit_code \
@@ -1631,6 +1583,7 @@ if [[ "${TIME_VIRTUAL_SAMPLE}" == "1" ]]; then
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${ASYNC_TIMEOUT_VIRTUAL_MIR}" \
     --no-runtime-phase \
+    --experimental-effects \
     --effect-stage beta \
     "${ASYNC_TIMEOUT_VIRTUAL_INPUT}"
   echo "==> emit LLVM IR (async timeout virtual)"
@@ -1647,8 +1600,6 @@ if [[ "${TIME_VIRTUAL_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         "${ASYNC_TIMEOUT_VIRTUAL_RUST_RUNTIME_ARGS[@]}" \
@@ -1667,8 +1618,6 @@ if [[ "${TIME_VIRTUAL_SAMPLE}" == "1" ]]; then
     if (( ${#ASYNC_TIMEOUT_VIRTUAL_RUST_RUNTIME_ARGS[@]} )); then
       clang "${ASYNC_TIMEOUT_VIRTUAL_LLVM}" \
         "${ASYNC_TIMEOUT_VIRTUAL_RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${ASYNC_TIMEOUT_VIRTUAL_BIN}"
     else
       clang "${ASYNC_TIMEOUT_VIRTUAL_LLVM}" \
@@ -1707,6 +1656,7 @@ if [[ "${TIME_VIRTUAL_SAMPLE}" == "1" ]]; then
   echo "==> emit MIR (time virtual now/sleep)"
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${TIME_VIRTUAL_NOW_SLEEP_MIR}" \
+    --experimental-effects \
     --effect-stage beta \
     --runtime-capabilities time \
     "${TIME_VIRTUAL_NOW_SLEEP_INPUT}"
@@ -1724,8 +1674,6 @@ if [[ "${TIME_VIRTUAL_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         "${TIME_VIRTUAL_DETERMINISTIC_RUST_RUNTIME_ARGS[@]}" \
@@ -1744,8 +1692,6 @@ if [[ "${TIME_VIRTUAL_SAMPLE}" == "1" ]]; then
     if (( ${#TIME_VIRTUAL_DETERMINISTIC_RUST_RUNTIME_ARGS[@]} )); then
       clang "${TIME_VIRTUAL_NOW_SLEEP_LLVM}" \
         "${TIME_VIRTUAL_DETERMINISTIC_RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${TIME_VIRTUAL_NOW_SLEEP_BIN}"
     else
       clang "${TIME_VIRTUAL_NOW_SLEEP_LLVM}" \
@@ -1775,6 +1721,7 @@ if [[ "${TIME_VIRTUAL_SAMPLE}" == "1" ]]; then
   echo "==> emit MIR (time virtual deterministic)"
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${TIME_VIRTUAL_DETERMINISTIC_MIR}" \
+    --experimental-effects \
     --effect-stage beta \
     --runtime-capabilities time \
     "${TIME_VIRTUAL_DETERMINISTIC_INPUT}"
@@ -1792,8 +1739,6 @@ if [[ "${TIME_VIRTUAL_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         "${TIME_VIRTUAL_DETERMINISTIC_RUST_RUNTIME_ARGS[@]}" \
@@ -1812,8 +1757,6 @@ if [[ "${TIME_VIRTUAL_SAMPLE}" == "1" ]]; then
     if (( ${#TIME_VIRTUAL_DETERMINISTIC_RUST_RUNTIME_ARGS[@]} )); then
       clang "${TIME_VIRTUAL_DETERMINISTIC_LLVM}" \
         "${TIME_VIRTUAL_DETERMINISTIC_RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${TIME_VIRTUAL_DETERMINISTIC_BIN}"
     else
       clang "${TIME_VIRTUAL_DETERMINISTIC_LLVM}" \
@@ -1843,6 +1786,7 @@ if [[ "${TIME_VIRTUAL_SAMPLE}" == "1" ]]; then
   echo "==> emit MIR (time manual tick)"
   cargo run --quiet --manifest-path "${ROOT}/compiler/frontend/Cargo.toml" --bin reml_frontend -- \
     --emit-mir "${TIME_MANUAL_TICK_MIR}" \
+    --experimental-effects \
     --effect-stage beta \
     --runtime-capabilities time \
     "${TIME_MANUAL_TICK_INPUT}"
@@ -1860,8 +1804,6 @@ if [[ "${TIME_VIRTUAL_SAMPLE}" == "1" ]]; then
         -isysroot "${SDKROOT}" \
         -Wl,-syslibroot,"${SDKROOT}" \
         -L "${SDKROOT}/usr/lib" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -lSystem \
         "${RUST_RUNTIME_LINK_EXTRA[@]}" \
         "${TIME_VIRTUAL_DETERMINISTIC_RUST_RUNTIME_ARGS[@]}" \
@@ -1880,8 +1822,6 @@ if [[ "${TIME_VIRTUAL_SAMPLE}" == "1" ]]; then
     if (( ${#TIME_VIRTUAL_DETERMINISTIC_RUST_RUNTIME_ARGS[@]} )); then
       clang "${TIME_MANUAL_TICK_LLVM}" \
         "${TIME_VIRTUAL_DETERMINISTIC_RUST_RUNTIME_ARGS[@]}" \
-        -L "${ROOT}/runtime/native/build" \
-        -lreml_runtime \
         -o "${TIME_MANUAL_TICK_BIN}"
     else
       clang "${TIME_MANUAL_TICK_LLVM}" \

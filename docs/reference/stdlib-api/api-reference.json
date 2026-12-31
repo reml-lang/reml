@@ -121710,6 +121710,7 @@
       "specOwner": "libraries/std/concurrency/reference.md",
       "availability": {
         "frontend": "supported",
+        "mir": "supported",
         "llvm_aot": "supported",
         "direct_runtime": "unsupported"
       },
@@ -121729,6 +121730,7 @@
       "specOwner": "libraries/std/concurrency/reference.md",
       "availability": {
         "frontend": "supported",
+        "mir": "supported",
         "llvm_aot": "supported",
         "direct_runtime": "unsupported"
       },
@@ -121748,6 +121750,7 @@
       "specOwner": "libraries/std/concurrency/reference.md",
       "availability": {
         "frontend": "supported",
+        "mir": "supported",
         "llvm_aot": "supported",
         "direct_runtime": "unsupported"
       },
@@ -121767,6 +121770,7 @@
       "specOwner": "libraries/std/concurrency/reference.md",
       "availability": {
         "frontend": "supported",
+        "mir": "supported",
         "llvm_aot": "supported",
         "direct_runtime": "unsupported"
       },
@@ -121786,6 +121790,7 @@
       "specOwner": "libraries/std/concurrency/reference.md",
       "availability": {
         "frontend": "supported",
+        "mir": "supported",
         "llvm_aot": "supported",
         "direct_runtime": "unsupported"
       },
@@ -122287,6 +122292,25 @@
         "jit": "not-audited",
         "interpreter": "not-audited",
         "wasm_wasi": "not-audited"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/concurrency/reference.md",
+        "module": "std.concurrency.task",
+        "alias": "Task",
+        "use": "use std.concurrency.task as Task"
+      }
+    },
+    {
+      "canonicalName": "std.concurrency.task.retry",
+      "displayName": "std.concurrency.task.retry",
+      "sourcePath": "std.concurrency.task.retry",
+      "kind": "function",
+      "public": true,
+      "specOwner": "libraries/std/concurrency/reference.md",
+      "availability": {
+        "frontend": "supported",
+        "llvm_aot": "supported",
+        "direct_runtime": "supported"
       },
       "discovery": {
         "definition": "../../../libraries/std/concurrency/reference.md",

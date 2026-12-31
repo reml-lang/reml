@@ -192,6 +192,8 @@ void* reml_std_concurrency_task_race_index_v1(void* tasks, void* cancellation);
 void* reml_std_concurrency_task_restart_strategy_permanent(int64_t max_restarts, void* within);
 #define REML_V3_SYMBOL_CONCURRENCY_ABI_VALUE_STD_CONCURRENCY_TASK_RESULT_0 "reml_std_concurrency_task_result_v1"
 void* reml_std_concurrency_task_result_v1(void* task);
+#define REML_V3_SYMBOL_CONCURRENCY_ABI_VALUE_STD_CONCURRENCY_TASK_RETRY_0 "reml_std_concurrency_task_retry_v1"
+void* reml_std_concurrency_task_retry_v1(void* work, void* policy);
 #define REML_V3_SYMBOL_CONCURRENCY_ABI_VALUE_STD_CONCURRENCY_TASK_SLEEP_0 "reml_std_concurrency_task_sleep_v1"
 void reml_std_concurrency_task_sleep_v1(void* duration);
 #define REML_V3_SYMBOL_CONCURRENCY_ABI_VALUE_STD_CONCURRENCY_TASK_SPAWN_SUPERVISED_0 "reml_std_concurrency_task_spawn_supervised"

@@ -19,6 +19,7 @@ use std::time::{Duration, Instant};
 use serde_json::{Map as JsonMap, Value as JsonValue};
 
 use super::task_scope;
+use reml_runtime_core::backoff;
 use crate::dsl::actor::{Actor, ActorDefinition, ActorErrorKind, MailboxBridge};
 use crate::runtime::async_bridge::ActorSystem;
 
@@ -854,11 +855,11 @@ impl<T> fmt::Debug for Task<T> {
 #[derive(Clone)]
 #[repr(u32)]
 pub enum BackoffStrategy {
-    /// Fixed delay.
+    /// Grows by the same amount after each failure.
     Linear(Duration) = 0,
-    /// Doubles the delay for each attempt up to `max`.
+    /// Starts at `base` and doubles after each failure, up to `max`.
     Exponential { base: Duration, max: Duration } = 1,
-    /// User-provided callback.
+    /// User-provided callback that takes the number of failures, starting at one.
     Custom(Arc<dyn Fn(u32) -> Duration + Send + Sync>) = 2,
 }
 
@@ -886,14 +887,11 @@ impl BackoffStrategy {
         }
     }
 
-    fn delay(&self, attempt: u32) -> Duration {
+    fn delay(&self, failures: u32) -> Duration {
         match self {
-            Self::Linear(delay) => *delay,
-            Self::Exponential { base, max } => {
-                let factor = 1_u32.checked_shl(attempt.min(31)).unwrap_or(u32::MAX);
-                base.checked_mul(factor).unwrap_or(*max).min(*max)
-            }
-            Self::Custom(callback) => callback(attempt),
+            Self::Linear(step) => backoff::linear(*step, failures),
+            Self::Exponential { base, max } => backoff::exponential(*base, *max, failures),
+            Self::Custom(callback) => callback(failures),
         }
     }
 }
@@ -1270,7 +1268,7 @@ where
                     return Err(err);
                 }
                 last_error = Some(err);
-                let delay = policy.backoff.delay(attempt);
+                let delay = policy.backoff.delay(attempt + 1);
                 if attempt + 1 < policy.max_attempts && !delay.is_zero() {
                     thread::sleep(delay);
                 }

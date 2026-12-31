@@ -365,6 +365,10 @@ pub(super) fn propagate(
         target: exit.clone(),
     };
     let mut blocks = unwind(label, expr_map, ssa, None, terminal, true);
+    if ssa.in_handle_target {
+        blocks.push(handle_escape::leave_scope_error(exit, ssa));
+        return blocks;
+    }
     let ptr = ssa.pointer_type();
     let callee = "@reml_panic_take_scope_return_v1";
     ssa.register_decl(format!("declare {ptr} {callee}()"));
@@ -572,11 +576,18 @@ pub(super) fn unwind(
     unwind_to(label, expr_map, ssa, escaping, terminal, panicking, (0, 0))
 }
 
+/// `break` が運ぶ値。
+pub(super) enum JumpValue {
+    Expr(MirExprId),
+    /// `handle` の対象の計算から受け取った、所有権付きの値とその型。
+    Received(EmittedValue, Option<String>),
+}
+
 pub(super) fn loop_jump(
     label: String,
     expr_id: MirExprId,
     action: reml_mir::MirLoopAction,
-    value: Option<MirExprId>,
+    value: Option<JumpValue>,
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &mut LlvmBuilder,
 ) -> OperandBlockLowering {
@@ -586,6 +597,9 @@ pub(super) fn loop_jump(
             .as_ref()
             .is_none_or(|defer| target.scope_depth >= defer.scope_depth)
     }) else {
+        if ssa.in_handle_target && ssa.defer_exit.is_none() {
+            return leave_enclosing_loop(label, expr_id, action, value, expr_map, ssa);
+        }
         ssa.record_recovery_error(
             "backend.lowering.loop_context_missing",
             "ループ内の退出先",
@@ -615,25 +629,33 @@ pub(super) fn loop_jump(
         return (summary(&blocks), blocks, None, true);
     }
 
-    let (evaluated, mut blocks, mut operand) = if let Some(id) = value {
-        let evaluated = format!("{label}.value");
-        let (basic_blocks, blocks, operand, terminated) =
-            lower_expr_to_operand_blocks(label, id, expr_map, ssa, &evaluated, None);
-        if terminated {
-            return (basic_blocks, blocks, None, true);
+    let mut received = None;
+    let mut evaluated_id = None;
+    let (evaluated, mut blocks, mut operand) = match value {
+        Some(JumpValue::Expr(id)) => {
+            evaluated_id = Some(id);
+            let evaluated = format!("{label}.value");
+            let (basic_blocks, blocks, operand, terminated) =
+                lower_expr_to_operand_blocks(label, id, expr_map, ssa, &evaluated, None);
+            if terminated {
+                return (basic_blocks, blocks, None, true);
+            }
+            let (operand, ty) = recover_missing_body_operand(operand, ssa);
+            (
+                evaluated,
+                blocks,
+                EmittedValue {
+                    ty,
+                    operand,
+                    instrs: Vec::new(),
+                },
+            )
         }
-        let (operand, ty) = recover_missing_body_operand(operand, ssa);
-        (
-            evaluated,
-            blocks,
-            EmittedValue {
-                ty,
-                operand,
-                instrs: Vec::new(),
-            },
-        )
-    } else {
-        (label, Vec::new(), emit_unit_value(ssa))
+        Some(JumpValue::Received(value, ty)) => {
+            received = ty;
+            (label, Vec::new(), value)
+        }
+        None => (label, Vec::new(), emit_unit_value(ssa)),
     };
     let Some(result) = target.result else {
         ssa.record_recovery_error(
@@ -646,10 +668,11 @@ pub(super) fn loop_jump(
     };
 
     let mut exit = ssa.clone();
-    let source_ty = value
+    let source_ty = evaluated_id
         .and_then(|id| expr_map.get(&id))
-        .map(|expr| expr.ty.as_str());
-    if value.is_some_and(|id| {
+        .map(|expr| expr.ty.as_str())
+        .or(received.as_deref());
+    if evaluated_id.is_some_and(|id| {
         prepare_binding_ownership(id, source_ty, expr_map, &mut exit, &mut operand.instrs)
     }) {
         operand.instrs.extend(if operand.ty == exit.string_type() {
@@ -694,6 +717,51 @@ pub(super) fn loop_jump(
         }],
         terminator: terminal,
     });
+    (summary(&blocks), blocks, None, true)
+}
+
+/// `handle` の対象の中から、`handle` を囲むループを抜けるか、次の回へ進む。
+fn leave_enclosing_loop(
+    label: String,
+    expr_id: MirExprId,
+    action: reml_mir::MirLoopAction,
+    value: Option<JumpValue>,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> OperandBlockLowering {
+    use handle_escape::Kind;
+    let blocks = match value {
+        Some(JumpValue::Expr(id)) => {
+            return explicit_return::lower(
+                label,
+                expr_id,
+                Some(id),
+                Kind::BreakValue,
+                expr_map,
+                ssa,
+            )
+        }
+        Some(JumpValue::Received(value, ty)) => explicit_return::conclude(
+            label,
+            expr_id,
+            value,
+            ty.as_deref(),
+            Kind::BreakValue,
+            expr_map,
+            ssa,
+        ),
+        None => {
+            let kind = match action {
+                reml_mir::MirLoopAction::Break => Kind::Break,
+                reml_mir::MirLoopAction::Continue => Kind::Continue,
+            };
+            let leave = handle_escape::leave(kind, None, &label, ssa);
+            let terminal = leave.terminal.with_debug_expr_id(expr_id);
+            let mut blocks = unwind(label, expr_map, ssa, None, terminal, false);
+            blocks.extend(leave.block);
+            blocks
+        }
+    };
     (summary(&blocks), blocks, None, true)
 }
 
@@ -824,6 +892,7 @@ pub(super) fn emit_checked_blocks(
     let mut result = emit_value_expr(expr.id, expr_map, ssa);
     ssa.record_panic_checkpoint = false;
     let mut checkpoint = ssa.panic_checkpoint.take();
+    let escape_slot = ssa.handle_escape_slot.take();
     abandonment::hold_across_calls(
         expr,
         &mut result.instrs,
@@ -882,7 +951,20 @@ pub(super) fn emit_checked_blocks(
         .with_debug_expr_id(expr.id),
     }];
     blocks.extend(propagate_checked(failed, expr, expr_map, ssa));
-    blocks.push(success(continued, rest));
+    if let Some(slot) = escape_slot {
+        let completed = format!("{continued}.completed");
+        blocks.extend(handle_escape::dispatch(
+            continued,
+            completed.clone(),
+            &slot,
+            expr,
+            expr_map,
+            ssa,
+        ));
+        blocks.push(success(completed, rest));
+    } else {
+        blocks.push(success(continued, rest));
+    }
     (
         summary(&blocks),
         blocks,

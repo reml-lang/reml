@@ -34,6 +34,21 @@ pub(crate) unsafe fn p50_receive_error(kind_tag: i32, message: &str) -> *mut c_v
     reml_result_err_payload(p50_async_error(kind_tag, message))
 }
 
+/// 欄を名前順に並べた、Reml の並びの `Err`。
+pub(crate) unsafe fn structural_async_error(kind_tag: i32, message: &str) -> *mut c_void {
+    let error = unsafe { p50_async_error(kind_tag, message) };
+    let Some(fields) = (unsafe { p50_errors_record_fields(error, 5) }) else {
+        return unsafe { reml_result_err_payload(error) };
+    };
+    let [kind, message, span, cause, metadata] = [0, 1, 2, 3, 4].map(|index| fields[index]);
+    let mut fields = [cause, kind, message, metadata, span];
+    unsafe {
+        let ordered = reml_record_from(fields.len() as i64, fields.as_mut_ptr());
+        dec_ref(error);
+        reml_result_err_payload(ordered)
+    }
+}
+
 pub(crate) unsafe fn p50_timer_provider_error(message: &str, cause_message: &str) -> *mut c_void {
     const RUNTIME_UNAVAILABLE: i32 = 3;
     let kind = reml_adt_new(RUNTIME_UNAVAILABLE, std::ptr::null_mut());

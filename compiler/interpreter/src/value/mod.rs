@@ -2,10 +2,12 @@ use super::*;
 
 pub(crate) mod actor;
 pub(crate) mod algebraic_place;
+pub(crate) mod atomic;
 pub(crate) mod channel;
 pub(crate) mod frame;
 pub(crate) mod storage;
 pub(crate) mod sync;
+pub(crate) mod type_bindings;
 
 impl MirValue {
     pub(crate) fn must_move(&self) -> bool {
@@ -64,6 +66,7 @@ impl MirValue {
             Self::SyncResource(resource) => format!("<{}>", resource.kind()),
             Self::SyncGuard(_) => "<同期資源の取得権限>".into(),
             Self::TaskCancellation(_) => "<Cancellation>".into(),
+            Self::Atomic(_) => "<Atomic>".into(),
             Self::ParseContinuation(_) => "<Continuation>".into(),
             Self::ChannelEndpoint(endpoint) => format!("<{}>", endpoint.name()),
             Self::ChannelMetricsHandle(_) => "<ChannelMetricsHandle>".into(),
@@ -178,6 +181,7 @@ impl MirValue {
             Self::IoHandle(handle) => 32 + handle.path.len() as u64,
             Self::DirectoryRoot(_) => std::mem::size_of::<MirDirectoryRoot>() as u64,
             Self::SyncResource(_) | Self::SyncGuard(_) | Self::TaskCancellation(_)
+            | Self::Atomic(_)
             | Self::ChannelEndpoint(_) | Self::ChannelMetricsHandle(_) | Self::ActorReply(_)
             | Self::ParseContinuation(_) => 32,
             Self::MovedSyncOwner => 0,

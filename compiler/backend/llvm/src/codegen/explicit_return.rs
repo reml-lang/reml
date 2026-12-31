@@ -531,10 +531,11 @@ pub(super) fn lower(
     label: String,
     expr_id: MirExprId,
     returned: Option<MirExprId>,
+    kind: handle_escape::Kind,
     expr_map: &HashMap<MirExprId, &MirExpr>,
     ssa: &mut LlvmBuilder,
 ) -> OperandBlockLowering {
-    let Some(abi) = ssa.return_abi.clone() else {
+    if ssa.return_abi.is_none() {
         ssa.record_recovery_error(
             "backend.lowering.return_context_unsupported",
             "関数の戻り先",
@@ -594,9 +595,46 @@ pub(super) fn lower(
 
     if !ssa.panic_propagation {
         cleanup(expr_map, ssa, unique_local.as_deref(), &mut value.instrs);
+        let value = return_carrier(value, source_ty, ssa);
+        let operand = (value.ty != "void").then(|| format!("{} {}", value.ty, value.operand));
+        let terminator = LlvmTerminator::ExplicitReturn(operand);
+        blocks.push(BasicBlock {
+            label: exit_label.clone(),
+            instrs: vec![format!("return expr#{expr_id}")],
+            terminator: terminator.describe(),
+        });
+        llvm_blocks.push(LlvmBlock {
+            label: exit_label,
+            instrs: value.instrs,
+            terminator: terminator.with_debug_expr_id(expr_id),
+        });
+        return (blocks, llvm_blocks, None, true);
     }
+    llvm_blocks.extend(conclude_local(
+        exit_label,
+        expr_id,
+        value,
+        source_ty,
+        unique_local.as_deref(),
+        kind,
+        expr_map,
+        ssa,
+    ));
+    (
+        llvm_blocks.iter().map(llvm_block_to_basic_block).collect(),
+        llvm_blocks,
+        None,
+        true,
+    )
+}
 
-    value = match abi {
+/// 評価を終えた値を戻り値の形にする。
+fn return_carrier(
+    value: EmittedValue,
+    source_ty: Option<&str>,
+    ssa: &mut LlvmBuilder,
+) -> EmittedValue {
+    match ssa.return_abi.clone().expect("関数の戻り値 ABI") {
         ReturnAbi::Direct(ty) => {
             coerce_emitted_value_to_llvm_type(value, &ty, source_ty, ssa, "return")
         }
@@ -610,61 +648,71 @@ pub(super) fn lower(
             }
             boxed
         }
-    };
-    let operand = (value.ty != "void").then(|| format!("{} {}", value.ty, value.operand));
-    let terminator = LlvmTerminator::ExplicitReturn(operand);
-    if ssa.panic_propagation {
-        let cleanup_label = format!("{exit_label}.cleanup");
-        let mark = ssa.pending_exit.len();
-        if unique_local.is_none() {
-            let carrier = if value.ty == ssa.pointer_type()
-                && source_ty.and_then(result_ok_type_label).is_some()
-            {
-                panic_flow::PendingValue::ReturnedResult {
-                    value: value.operand,
-                    temporary: None,
-                }
-            } else if matches!(ssa.return_abi, Some(ReturnAbi::Boxed)) {
-                panic_flow::PendingValue::Boxed(value.operand)
-            } else {
-                panic_flow::PendingValue::Owned(value.operand, source_ty.map(str::to_owned))
-            };
-            ssa.pending_exit.push(carrier);
-        }
-        llvm_blocks.push(LlvmBlock {
-            label: exit_label,
-            instrs: value.instrs,
-            terminator: LlvmTerminator::Br {
-                target: cleanup_label.clone(),
-            },
-        });
-        llvm_blocks.extend(panic_flow::unwind(
-            cleanup_label,
-            expr_map,
-            ssa,
-            unique_local.as_deref(),
-            terminator.with_debug_expr_id(expr_id),
-            false,
-        ));
-        ssa.pending_exit.truncate(mark);
-        return (
-            llvm_blocks.iter().map(llvm_block_to_basic_block).collect(),
-            llvm_blocks,
-            None,
-            true,
-        );
     }
-    blocks.push(BasicBlock {
-        label: exit_label.clone(),
-        instrs: vec![format!("return expr#{expr_id}")],
-        terminator: terminator.describe(),
-    });
-    llvm_blocks.push(LlvmBlock {
+}
+
+/// 評価を終えた値を戻り値にして、後始末の後に関数から戻る。
+pub(super) fn conclude(
+    label: String,
+    expr_id: MirExprId,
+    value: EmittedValue,
+    source_ty: Option<&str>,
+    kind: handle_escape::Kind,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> Vec<LlvmBlock> {
+    conclude_local(label, expr_id, value, source_ty, None, kind, expr_map, ssa)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn conclude_local(
+    exit_label: String,
+    expr_id: MirExprId,
+    value: EmittedValue,
+    source_ty: Option<&str>,
+    unique_local: Option<&str>,
+    kind: handle_escape::Kind,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> Vec<LlvmBlock> {
+    let value = return_carrier(value, source_ty, ssa);
+    let operand = (value.ty != "void").then(|| format!("{} {}", value.ty, value.operand));
+    let cleanup_label = format!("{exit_label}.cleanup");
+    let mark = ssa.pending_exit.len();
+    if unique_local.is_none() {
+        let carrier = if value.ty == ssa.pointer_type()
+            && source_ty.and_then(result_ok_type_label).is_some()
+        {
+            panic_flow::PendingValue::ReturnedResult {
+                value: value.operand,
+                temporary: None,
+            }
+        } else if matches!(ssa.return_abi, Some(ReturnAbi::Boxed)) {
+            panic_flow::PendingValue::Boxed(value.operand)
+        } else {
+            panic_flow::PendingValue::Owned(value.operand, source_ty.map(str::to_owned))
+        };
+        ssa.pending_exit.push(carrier);
+    }
+    let leave = handle_escape::leave(kind, operand, &cleanup_label, ssa);
+    let mut blocks = vec![LlvmBlock {
         label: exit_label,
         instrs: value.instrs,
-        terminator: terminator.with_debug_expr_id(expr_id),
-    });
-    (blocks, llvm_blocks, None, true)
+        terminator: LlvmTerminator::Br {
+            target: cleanup_label.clone(),
+        },
+    }];
+    blocks.extend(panic_flow::unwind(
+        cleanup_label,
+        expr_map,
+        ssa,
+        unique_local,
+        leave.terminal.with_debug_expr_id(expr_id),
+        false,
+    ));
+    ssa.pending_exit.truncate(mark);
+    blocks.extend(leave.block);
+    blocks
 }
 
 pub(super) fn cleanup(

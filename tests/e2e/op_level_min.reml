@@ -1,37 +1,28 @@
 module tooling.e2e.op_level_min
 
 use std.parse as Parse
-use std.parse.lex as Lex
+use std.text.convert as Convert
 
-fn sc() -> Parser<()> =
-  Lex.whitespace()
-    |> Lex.skip_many
+fn symbol(text: string) -> Parser<()> = Parse.symbol(Parse.hspace0(), text)
 
-fn sym(s: string) -> Parser<()> =
-  Lex.symbol(sc(), s)
+fn digit(ch: char) -> bool =
+  match ch with
+  | '0'..='9' -> true
+  | _ -> false
 
-let int_value: Parser<int> =
-  Lex.int(10)
-    |> Lex.lexeme_with(sc())
-    |> andThen(digits =>
-        match Lex.parse_i64(digits) with
-        | Ok(v) -> Parse.ok(v)
-        | Err(_) -> Parse.fail("整数として解釈できません")
-      )
+fn number() -> Parser<int> =
+  Parse.lexeme(Parse.hspace0(), Parse.take_while1(digit))
+    .map(digits => match Convert.parse_int(digits) with | Ok(value) -> value | Err(_) -> -100)
 
-let expr: Parser<int> =
-  precedence(int_value, { space: sc() })
-    .level(lvl => {
-      lvl.infixl(sym("*").map(_ => ((a, b) => a * b)))
-    })
-    .level(lvl => {
-      lvl.infixl(sym("+").map(_ => ((a, b) => a + b)))
-    })
+fn expr() -> Parser<int> =
+  Parse.op.precedence(number(), {})
+    .level(level => level.infixl(symbol("*").map(_ => (a: int, b: int) => a * b)))
+    .level(level => level.infixl(symbol("+").map(_ => (a: int, b: int) => a + b)))
     .build()
 
 pub fn main() -> int {
-  let result = Parse.run(expr, "1+2*3", RunConfig.default())
+  let result = Parse.parse_all(expr(), "1 + 2 * 3")
   match result.value with
-    | Some(_) -> 0
-    | None -> 1
+  | Some(value) -> if value == 7 then 0 else 2
+  | .None -> 1
 }

@@ -1,31 +1,39 @@
 module tooling.e2e.io_virtualization_deny
 
-
-pub type IoHandle
-pub type IoError
-
-pub enum IoOpenMode = Read | Write | Append | Create | Truncate
+// 開く操作を拒否する。以後の操作は行われない。
+pub type IoHandle = { id: int }
+pub type IoError = { message: string }
+pub enum IoOpenMode = Read | Create
 
 effect Io : io {
   operation open : (string, IoOpenMode) -> Result<IoHandle, IoError>
   operation read : (IoHandle, int) -> Result<string, IoError>
   operation write : (IoHandle, string) -> Result<int, IoError>
-  operation close : IoHandle -> Result<Unit, IoError>
-  operation log : string -> Result<Unit, IoError>
+  operation close : IoHandle -> Result<(), IoError>
 }
 
-fn _touch_open_modes() -> IoOpenMode {
-  let _ = Read
-  let _ = Write
-  let _ = Append
-  let _ = Create
-  let _ = Truncate
-  Read
+fn write_then_read(path: string, content: string) -> Result<string, IoError> {
+  let writer = try (perform Io.open(path, Create))
+  let _ = try (perform Io.write(writer, content))
+  let _ = try (perform Io.close(writer))
+  let reader = try (perform Io.open(path, Read))
+  let result = perform Io.read(reader, 5)
+  let _ = try (perform Io.close(reader))
+  result
 }
 
 pub fn main() -> int {
-  let _ = _touch_open_modes()
-  match perform Io.open(("io_virtualization_deny.txt", Create)) with
+  var others = 0
+  let result = handle write_then_read("io_virtualization_deny.txt", "hello") with handler Io {
+    operation open(path, mode, resume) {
+      resume(Err({ message: "denied: {path}" }))
+    }
+    operation read(source, limit, resume) { others = others + 1; resume(Ok("")) }
+    operation write(target, content, resume) { others = others + 1; resume(Ok(0)) }
+    operation close(source, resume) { others = others + 1; resume(Ok(())) }
+    return value { value }
+  }
+  match result with
   | Ok(_) -> 1
-  | Err(_) -> 42
+  | Err(error) -> if error.message == "denied: io_virtualization_deny.txt" && others == 0 then 42 else 2
 }

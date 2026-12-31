@@ -1,7 +1,5 @@
 module samples.language_impl_samples.algebraic_effects_min
 
-use builtin.std.errors
-
 // 最小構成: effect / perform / handle / resume / eval を確認する
 
 effect State : state {

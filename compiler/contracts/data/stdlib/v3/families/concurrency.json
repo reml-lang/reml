@@ -5160,6 +5160,20 @@
         "specificationOwner": "libraries/std/concurrency/reference.md"
       },
       {
+        "key": "value:std.concurrency.task.retry",
+        "canonicalPath": "std.concurrency.task.retry",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.concurrency.task",
+        "catalogFamily": "concurrency",
+        "subfamily": "task",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/concurrency/reference.md"
+      },
+      {
         "key": "value:std.concurrency.task.sleep",
         "canonicalPath": "std.concurrency.task.sleep",
         "category": "value",
@@ -14418,6 +14432,92 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency"
       },
       {
+        "surfaceKey": "value:std.concurrency.task.retry",
+        "signature": {
+          "id": "std-concurrency-task-retry-v1",
+          "typeParameters": [
+            {
+              "name": "T",
+              "constraints": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "work",
+              "ty": {
+                "kind": "function",
+                "parameters": [],
+                "result": {
+                  "kind": "named",
+                  "path": "Result",
+                  "arguments": [
+                    {
+                      "kind": "variable",
+                      "name": "T"
+                    },
+                    {
+                      "kind": "named",
+                      "path": "AsyncError",
+                      "arguments": []
+                    }
+                  ]
+                },
+                "effects": {
+                  "effects": [],
+                  "openRow": null
+                }
+              }
+            },
+            {
+              "name": "policy",
+              "ty": {
+                "kind": "named",
+                "path": "RetryPolicy",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "variable",
+                "name": "T"
+              },
+              {
+                "kind": "named",
+                "path": "AsyncError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [
+              "scheduler",
+              "io.timer"
+            ],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_concurrency"
+      },
+      {
         "surfaceKey": "value:std.concurrency.task.sleep",
         "signature": {
           "id": "std-concurrency-task-sleep-v1",
@@ -16110,6 +16210,18 @@
               }
             },
             {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "一つのスレッドで値を直接読み書きする",
+                "owner": "std.concurrency.atomic",
+                "evidence": [
+                  "tools/reml/tests/shared_atomics.rs"
+                ],
+                "reopenCondition": "アトミック命令の出力を変える"
+              }
+            },
+            {
               "engine": "llvm_aot",
               "availability": {
                 "status": "supported",
@@ -16178,6 +16290,18 @@
               "availability": {
                 "status": "supported",
                 "reason": "アトミック命令として出力する",
+                "owner": "std.concurrency.atomic",
+                "evidence": [
+                  "tools/reml/tests/shared_atomics.rs"
+                ],
+                "reopenCondition": "アトミック命令の出力を変える"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "一つのスレッドで値を直接読み書きする",
                 "owner": "std.concurrency.atomic",
                 "evidence": [
                   "tools/reml/tests/shared_atomics.rs"
@@ -16262,6 +16386,18 @@
               }
             },
             {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "一つのスレッドで値を直接読み書きする",
+                "owner": "std.concurrency.atomic",
+                "evidence": [
+                  "tools/reml/tests/shared_atomics.rs"
+                ],
+                "reopenCondition": "アトミック命令の出力を変える"
+              }
+            },
+            {
               "engine": "llvm_aot",
               "availability": {
                 "status": "supported",
@@ -16330,6 +16466,18 @@
               "availability": {
                 "status": "supported",
                 "reason": "アトミック命令として出力する",
+                "owner": "std.concurrency.atomic",
+                "evidence": [
+                  "tools/reml/tests/shared_atomics.rs"
+                ],
+                "reopenCondition": "アトミック命令の出力を変える"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "一つのスレッドで値を直接読み書きする",
                 "owner": "std.concurrency.atomic",
                 "evidence": [
                   "tools/reml/tests/shared_atomics.rs"
@@ -16414,6 +16562,18 @@
               }
             },
             {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "一つのスレッドで値を直接読み書きする",
+                "owner": "std.concurrency.atomic",
+                "evidence": [
+                  "tools/reml/tests/shared_atomics.rs"
+                ],
+                "reopenCondition": "アトミック命令の出力を変える"
+              }
+            },
+            {
               "engine": "llvm_aot",
               "availability": {
                 "status": "supported",
@@ -16490,6 +16650,18 @@
               }
             },
             {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "一つのスレッドで値を直接読み書きする",
+                "owner": "std.concurrency.atomic",
+                "evidence": [
+                  "tools/reml/tests/shared_atomics.rs"
+                ],
+                "reopenCondition": "アトミック命令の出力を変える"
+              }
+            },
+            {
               "engine": "llvm_aot",
               "availability": {
                 "status": "supported",
@@ -16558,6 +16730,18 @@
               "availability": {
                 "status": "supported",
                 "reason": "アトミック命令として出力する",
+                "owner": "std.concurrency.atomic",
+                "evidence": [
+                  "tools/reml/tests/shared_atomics.rs"
+                ],
+                "reopenCondition": "アトミック命令の出力を変える"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "一つのスレッドで値を直接読み書きする",
                 "owner": "std.concurrency.atomic",
                 "evidence": [
                   "tools/reml/tests/shared_atomics.rs"
@@ -23994,6 +24178,83 @@
         "backendOwner": "compiler/backend/llvm"
       },
       {
+        "surfaceKey": "value:std.concurrency.task.retry",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.concurrency.task.retry"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "typed LLVM loweringとcanonical runtime ABIを確認",
+                "owner": "SIC2-W14-concurrency-task-FG5",
+                "evidence": [
+                  "compiler/backend/llvm/src/builtin_api_routes.rs",
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "typed providerまたはavailabilityが変化する"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "typed LLVM loweringとcanonical runtime ABIを確認",
+                "owner": "SIC2-W14-concurrency-task-FG5",
+                "evidence": [
+                  "compiler/backend/llvm/src/builtin_api_routes.rs",
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "typed providerまたはavailabilityが変化する"
+              }
+            },
+            {
+              "engine": "direct_runtime",
+              "availability": {
+                "status": "supported",
+                "reason": "typed LLVM loweringとcanonical runtime ABIを確認",
+                "owner": "SIC2-W14-concurrency-task-FG5",
+                "evidence": [
+                  "compiler/backend/llvm/src/builtin_api_routes.rs",
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "typed providerまたはavailabilityが変化する"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "typed LLVM loweringとcanonical runtime ABIを確認",
+                "owner": "SIC2-W14-concurrency-task-FG5",
+                "evidence": [
+                  "compiler/backend/llvm/src/builtin_api_routes.rs",
+                  "runtime/src/lib.rs"
+                ],
+                "reopenCondition": "typed providerまたはavailabilityが変化する"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "runtime/native/tests/test_std_concurrency_p50_tenth_contract.c"
+          ],
+          "requiredEngines": [],
+          "owner": "P50-concurrency-portable-std-test-only-004"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm"
+      },
+      {
         "surfaceKey": "value:std.concurrency.task.sleep",
         "route": {
           "kind": "direct_native",
@@ -29842,6 +30103,62 @@
             "target": "native",
             "featureCondition": [],
             "symbol": "reml_std_concurrency_task_result_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "concurrency-actor-p50-v1",
+            "sourceOwner": "runtime/src/lib.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/lib.rs",
+        "nativeOwner": "runtime/src/lib.rs"
+      },
+      {
+        "abiKey": "abi:value:std.concurrency.task.retry",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.concurrency.task.retry"
+        },
+        "logicalOperation": "std.concurrency.task.retry",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "work",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "policy",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_concurrency_task_retry_v1",
             "role": "canonical",
             "strength": "strong_rust",
             "abiVariant": "concurrency-actor-p50-v1",

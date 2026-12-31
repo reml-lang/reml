@@ -512,6 +512,31 @@ impl TypecheckViolation {
         }
     }
 
+    /// Builds a diagnostic for using `return` inside a handler clause.
+    pub(in crate::typeck::driver) fn handler_return_in_clause(
+        span: Span,
+        function: Option<&str>,
+    ) -> Self {
+        Self {
+            kind: TypecheckViolationKind::HandlerReturnInClause,
+            code: "effects.handler.return_in_clause",
+            message: "ハンドラの節の中で `return` は使えません".to_string(),
+            span: Some(span),
+            notes: vec![ViolationNote::plain(
+                "節の値は末尾の式で決まります。分けるときは `if` か `match` の値にしてください。関数から戻るには、`handle` の対象の計算に `return` を書きます。",
+            )],
+            capability: None,
+            function: function.map(str::to_owned),
+            expected: None,
+            recover: None,
+            iterator_stage: None,
+            capability_mismatch: None,
+            pattern_missing_variants: None,
+            pattern_missing_ranges: None,
+            pattern_range: None,
+        }
+    }
+
     /// Builds a diagnostic for gated experimental algebraic effect syntax.
     pub(in crate::typeck::driver) fn experimental_effects_feature_required(
         span: Span,

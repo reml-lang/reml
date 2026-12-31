@@ -1,7 +1,81 @@
 //! Concurrent task operations. The shared entry point handles events and capability checks.
 use super::super::*;
+use reml_runtime_core::backoff;
+
+/// 実行中の `Task.retry`。
+struct Retry {
+    function: usize,
+    expr: MirWireExpr,
+    work: MirValue,
+    backoff: MirValue,
+    should_retry: MirValue,
+    failures: u128,
+    max_attempts: u128,
+}
 
 impl Machine<'_> {
+    fn run_attempt(&mut self, mut retry: Retry) -> Evaluation {
+        let outcome =
+            self.invoke_callable(retry.function, &retry.expr, retry.work.clone(), Vec::new());
+        self.after_value(outcome.map(Flow::Continue), move |machine, outcome| {
+            retry.failures += 1;
+            let error = match adt_payload(&outcome, "Err") {
+                Some(Some(error)) if retry.failures < retry.max_attempts => error.clone(),
+                _ => return Ok(Flow::Continue(outcome)),
+            };
+            let again = machine.invoke_callable(
+                retry.function,
+                &retry.expr,
+                retry.should_retry.clone(),
+                vec![error],
+            );
+            machine.after_value(again.map(Flow::Continue), move |machine, again| {
+                if again != MirValue::Bool(true) {
+                    return Ok(Flow::Continue(outcome));
+                }
+                let delay = machine.retry_delay(&retry);
+                machine.after_value(delay, move |machine, delay| {
+                    let delay = mir_timer_duration(&delay).unwrap_or_default();
+                    let waited = machine.wait_for_timer(delay).map(Flow::Continue);
+                    machine.after_value(waited, move |machine, _| machine.run_attempt(retry))
+                })
+            })
+        })
+    }
+
+    /// 失敗した回数に応じて、次の試行まで待つ時間を求める。
+    fn retry_delay(&mut self, retry: &Retry) -> Evaluation {
+        let failures = u32::try_from(retry.failures).unwrap_or(u32::MAX);
+        let MirValue::Constructor { name, args } = &retry.backoff else {
+            return Err(self.task_arguments_error(retry.function, &retry.expr));
+        };
+        let delay = match (constructor_leaf(name), args.as_slice()) {
+            ("Linear", [step]) => {
+                backoff::linear(mir_timer_duration(step).unwrap_or_default(), failures)
+            }
+            ("Exponential", [MirValue::Record(limits)]) => {
+                let limit = |name| {
+                    limits
+                        .get(name)
+                        .and_then(mir_timer_duration)
+                        .unwrap_or_default()
+                };
+                backoff::exponential(limit("base"), limit("max"), failures)
+            }
+            ("Custom", [delay]) => {
+                let arguments = vec![MirValue::UInt(failures.into())];
+                return self
+                    .invoke_callable(retry.function, &retry.expr, delay.clone(), arguments)
+                    .map(Flow::Continue);
+            }
+            _ => return Err(self.task_arguments_error(retry.function, &retry.expr)),
+        };
+        Ok(Flow::Continue(MirValue::Record(BTreeMap::from([
+            ("seconds".into(), MirValue::Int(delay.as_secs().into())),
+            ("nanos".into(), MirValue::Int(delay.subsec_nanos().into())),
+        ]))))
+    }
+
     pub(in crate::eval) fn call_concurrency_task_operation(
         &mut self,
         function: usize,
@@ -32,14 +106,17 @@ impl Machine<'_> {
             | "std.concurrency.task.first_success" => {
                 let (tasks, cancellation, cleanup_timeout) = match args.as_slice() {
                     [MirValue::Array(tasks), MirValue::TaskCancellation(token), timeout]
-                        if name == "std.concurrency.task.race_cancel_remaining" => {
-                            let Some(timeout) = mir_timer_duration(timeout) else {
-                                return self.allocate(mir_async_error(
-                                    "InvalidConfiguration", "タスクの回収期限が無効です", "task",
-                                ));
-                            };
-                            (tasks, Some(token.clone()), Some(timeout))
-                        }
+                        if name == "std.concurrency.task.race_cancel_remaining" =>
+                    {
+                        let Some(timeout) = mir_timer_duration(timeout) else {
+                            return self.allocate(mir_async_error(
+                                "InvalidConfiguration",
+                                "タスクの回収期限が無効です",
+                                "task",
+                            ));
+                        };
+                        (tasks, Some(token.clone()), Some(timeout))
+                    }
                     [MirValue::Array(tasks), MirValue::TaskCancellation(token)]
                         if matches!(
                             name,
@@ -60,8 +137,16 @@ impl Machine<'_> {
                         ))
                     }
                 };
-                let Some(tasks) = tasks.iter().map(|task| mir_opaque_id(task, "@Task")).collect() else {
-                    return self.allocate(mir_async_error("InvalidTaskState", "タスクの候補が無効です", "task"));
+                let Some(tasks) = tasks
+                    .iter()
+                    .map(|task| mir_opaque_id(task, "@Task"))
+                    .collect()
+                else {
+                    return self.allocate(mir_async_error(
+                        "InvalidTaskState",
+                        "タスクの候補が無効です",
+                        "task",
+                    ));
                 };
                 if name == "std.concurrency.task.first_success" {
                     self.schedule_first_success(
@@ -78,9 +163,13 @@ impl Machine<'_> {
                 }
             }
             "std.concurrency.task.sleep" => {
-                let duration = args.first().and_then(mir_timer_duration).unwrap_or_default();
+                let duration = args
+                    .first()
+                    .and_then(mir_timer_duration)
+                    .unwrap_or_default();
                 self.wait_for_timer(duration)
             }
+            "std.concurrency.task.yield_now" => self.yield_to_tasks(),
             "std.concurrency.task.timeout" => {
                 let [duration, work] = args.as_slice() else {
                     return Err(self.task_arguments_error(function, expr));
@@ -98,11 +187,41 @@ impl Machine<'_> {
                     return self.allocate(expired());
                 }
                 let works = vec![work.clone(), adt("@Task.Timer", vec![duration.clone()])];
-                let flow = self.race_works(function, expr, works, false, move |raced| match raced {
-                    structured::Raced::Finished(0, value) => adt("Ok", vec![value]),
-                    _ => expired(),
-                });
+                let flow =
+                    self.race_works(function, expr, works, false, move |raced| match raced {
+                        structured::Raced::Finished(0, value) => adt("Ok", vec![value]),
+                        _ => expired(),
+                    });
                 Self::value_from_flow(flow)
+            }
+            "std.concurrency.task.retry" => {
+                let [work, MirValue::Record(policy)] = args.as_slice() else {
+                    return Err(self.task_arguments_error(function, expr));
+                };
+                let (Some(MirValue::UInt(attempts)), Some(backoff), Some(should_retry)) = (
+                    policy.get("max_attempts"),
+                    policy.get("backoff"),
+                    policy.get("should_retry"),
+                ) else {
+                    return Err(self.task_arguments_error(function, expr));
+                };
+                if *attempts == 0 {
+                    return self.allocate(mir_async_error(
+                        "InvalidConfiguration",
+                        "retry requires max_attempts >= 1",
+                        "task",
+                    ));
+                }
+                let retry = Retry {
+                    function,
+                    expr: expr.clone(),
+                    work: work.clone(),
+                    backoff: backoff.clone(),
+                    should_retry: should_retry.clone(),
+                    failures: 0,
+                    max_attempts: *attempts,
+                };
+                Self::value_from_flow(self.run_attempt(retry))
             }
             "std.concurrency.task.race" | "std.concurrency.task.first_ok" => {
                 let [MirValue::Array(works)] = args.as_slice() else {
@@ -208,9 +327,7 @@ impl Machine<'_> {
                     {
                         let scope_id =
                             mir_opaque_id(scope, "@TaskScope").expect("scope shape was checked");
-                        if let Some(task) =
-                            self.spawn_into_scope(function, expr, scope_id, work)?
-                        {
+                        if let Some(task) = self.spawn_into_scope(function, expr, scope_id, work)? {
                             return Ok(task);
                         }
                         if !self.task_scopes.contains_key(&scope_id) {
@@ -273,37 +390,38 @@ impl Machine<'_> {
                     "TaskScope.join_all requires a TaskScope",
                 )),
             },
-            "std.concurrency.task.task_scope.cancel"
-            | "std.concurrency.task.TaskScope.cancel" => match args.as_slice() {
-                [scope] if mir_opaque_id(scope, "@TaskScope").is_some() => {
-                    let scope_id =
-                        mir_opaque_id(scope, "@TaskScope").expect("scope shape was checked");
-                    self.annotate_last_operation(
-                        None,
-                        Some(scope_id),
-                        "cancel",
-                        Some("explicit_cancel"),
-                    );
-                    if let Some(token) = self.task_scope_tokens.get(&scope_id) {
-                        token.set(true);
+            "std.concurrency.task.task_scope.cancel" | "std.concurrency.task.TaskScope.cancel" => {
+                match args.as_slice() {
+                    [scope] if mir_opaque_id(scope, "@TaskScope").is_some() => {
+                        let scope_id =
+                            mir_opaque_id(scope, "@TaskScope").expect("scope shape was checked");
+                        self.annotate_last_operation(
+                            None,
+                            Some(scope_id),
+                            "cancel",
+                            Some("explicit_cancel"),
+                        );
+                        if let Some(token) = self.task_scope_tokens.get(&scope_id) {
+                            token.set(true);
+                        }
+                        let tasks = self
+                            .task_scopes
+                            .get(&scope_id)
+                            .map_or_else(|| self.structured.tasks(scope_id), Vec::as_slice)
+                            .to_vec();
+                        for task_id in tasks {
+                            self.request_task_cancellation(task_id, None);
+                        }
+                        self.allocate(MirValue::Unit)
                     }
-                    let tasks = self
-                        .task_scopes
-                        .get(&scope_id)
-                        .map_or_else(|| self.structured.tasks(scope_id), Vec::as_slice)
-                        .to_vec();
-                    for task_id in tasks {
-                        self.request_task_cancellation(task_id, None);
-                    }
-                    self.allocate(MirValue::Unit)
+                    _ => Err(at_expr(
+                        &self.program.functions[function].wire.name,
+                        expr,
+                        "execution.mir.type_contract_missing",
+                        "TaskScope.cancel requires a TaskScope",
+                    )),
                 }
-                _ => Err(at_expr(
-                    &self.program.functions[function].wire.name,
-                    expr,
-                    "execution.mir.type_contract_missing",
-                    "TaskScope.cancel requires a TaskScope",
-                )),
-            },
+            }
             "std.concurrency.task.with_task_scope_options" => {
                 let (body, timeout, cancel_on_timeout) = match args.as_slice() {
                     [MirValue::Record(options), body] => {
@@ -344,7 +462,8 @@ impl Machine<'_> {
                 self.next_task_scope_id = self.next_task_scope_id.saturating_add(1);
                 let scope_id = self.next_task_scope_id;
                 self.task_scopes.insert(scope_id, Vec::new());
-                self.task_scope_tokens.insert(scope_id, Rc::new(Cell::new(false)));
+                self.task_scope_tokens
+                    .insert(scope_id, Rc::new(Cell::new(false)));
                 self.annotate_last_operation(None, Some(scope_id), "scope_enter", None);
                 let scope_event = self.operation_events.len().checked_sub(1);
                 let result = self.run_in_task_scope(scope_id, |machine| {

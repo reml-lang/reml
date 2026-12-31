@@ -590,6 +590,41 @@ fn bad(x: int) -> int =
 }
 
 #[test]
+fn return_in_handler_clauses_is_reported() {
+    let config = TypecheckConfig::builder()
+        .experimental_effects(true)
+        .build();
+    let report = typecheck_with_config(
+        r#"
+effect State : state {
+  operation get : Unit -> int
+}
+
+fn run(stop: bool) -> int =
+  handle { if stop { return 1 }; perform State.get(()) } with handler State {
+    operation get(resume) {
+      let twice = (x: int) => { return x * 2 }
+      if stop { return 2 }
+      resume(twice(1))
+    }
+    return value {
+      if stop { return 3 }
+      value
+    }
+  }
+"#,
+        config,
+    );
+    let codes: Vec<_> = report
+        .violations
+        .iter()
+        .map(|entry| entry.code)
+        .filter(|code| *code != "effects.contract.residual_leak")
+        .collect();
+    assert_eq!(codes, ["effects.handler.return_in_clause"; 2]);
+}
+
+#[test]
 fn extern_c_resolves_default_and_explicit_symbols_in_both_forms() {
     let report = typecheck_source(
         r#"

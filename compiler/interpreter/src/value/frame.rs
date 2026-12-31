@@ -1,3 +1,4 @@
+use crate::value::type_bindings::TypeBindings;
 use crate::*;
 
 pub(crate) struct Frame {
@@ -5,6 +6,7 @@ pub(crate) struct Frame {
     pub(crate) locals: BTreeMap<String, Slot>,
     pub(crate) current_expr: Option<usize>,
     pub(crate) resumption: Option<Resumption>,
+    pub(crate) types: TypeBindings,
 }
 
 #[derive(Clone)]
@@ -13,6 +15,7 @@ pub(crate) struct ActiveEffectHandler {
     pub(crate) function: usize,
     pub(crate) handler: reml_mir::MirHandlerDecl,
     pub(crate) locals: BTreeMap<String, Slot>,
+    pub(crate) types: TypeBindings,
 }
 
 #[derive(Clone)]
@@ -82,6 +85,7 @@ pub(crate) enum Flow {
     Return(MirValue),
     Propagate(MirValue),
     EffectAbort { handler_id: u64, value: MirValue },
+    Escape { handler_id: u64, control: Box<ControlTransfer> },
     Suspended(Suspension),
     Panic(MirDiagnostic),
 }

@@ -6,4 +6,4 @@ extern "C" {
   fn sum(left: int, right: int) -> int;
 }
 
-fn main() -> int = sum(20, 22)
+fn main() -> int = unsafe sum(20, 22)

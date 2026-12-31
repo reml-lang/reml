@@ -21,6 +21,15 @@ pub(in crate::typeck::driver) fn infer(
                 state.context.name,
             ));
     }
+    if state.context.handler_return_ty.is_some() {
+        // 節の値は末尾の式で決まる。関数の戻り値の型で検査した値を節の値にはできない。
+        state
+            .violations
+            .push(TypecheckViolation::handler_return_in_clause(
+                expr.span(),
+                state.context.name,
+            ));
+    }
     {
         let (typed_value, dicts, ty) = if let Some(inner) = value {
             let mut result = infer_expr_with_expected(inner, state.context.root_return_ty, state);

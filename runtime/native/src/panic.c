@@ -153,6 +153,8 @@ typedef struct reml_scope_exit {
     size_t function_depth;       /* 関数が動いている後始末の深さ */
     uint64_t base_generation;
     reml_cleanup_failure_t* previous_failure;   /* 退出を始める前の、最後の後始末の失敗 */
+    void* handle;                /* 対象の計算から抜ける `handle` の範囲。`scope` の退出では NULL */
+    uint64_t escape_kind;        /* `handle` の外で行う制御 */
     struct reml_scope_exit* outer;
 } reml_scope_exit_t;
 
@@ -761,7 +763,7 @@ void reml_panic_interrupt_scope(size_t function_depth) {
 /** `scope` の中断なら、その記録を外して true を返す。 */
 static bool reml_panic_pop_interruption(uint64_t base_generation) {
     reml_scope_exit_t* exit = g_panic.scope_exits;
-    if (!exit || exit->returned || exit->base_generation != base_generation) {
+    if (!exit || exit->handle || exit->returned || exit->base_generation != base_generation) {
         return false;
     }
     g_panic.scope_exits = exit->outer;
@@ -827,15 +829,17 @@ void reml_panic_resolve_scope(
     g_panic.scope_exits->previous_failure = previous_failure;
 }
 
-/** 関数の出口で、`scope` が返す `Err` を取り出す。なければ NULL を返し、`panic` を続ける。 */
-void* reml_panic_take_scope_return_v1(void) {
+/**
+ * 先頭の退出を外し、`panic` の状態を退出の前へ戻す。退出が完了したら true を返す。
+ *
+ * 途中の `defer` が失敗していたら、`returned` を手放し、その失敗を `panic` として続ける。
+ */
+static bool reml_panic_finish_exit(void) {
     reml_scope_exit_t* exit = g_panic.scope_exits;
-    if (!exit || !exit->returned || exit->function_depth != g_panic.cleanup_depth) {
-        return NULL;
-    }
     void* returned = exit->returned;
     uint64_t base_generation = exit->base_generation;
     reml_cleanup_failure_t* previous = exit->previous_failure;
+    bool is_error = !exit->handle || exit->escape_kind == REML_HANDLE_ESCAPE_PROPAGATE;
     g_panic.scope_exits = exit->outer;
     free(exit);
     reml_cleanup_failure_t* failure = previous ? previous->next : g_panic.failures;
@@ -847,11 +851,11 @@ void* reml_panic_take_scope_return_v1(void) {
         } else {
             g_panic.generation = base_generation;
         }
-        return returned;
+        return true;
     }
     if (base_generation != 0) {
         dec_ref(returned);
-        return NULL;
+        return false;
     }
     /* 戻る途中の `defer` が失敗した。通常の `return` と同じく、その失敗を主とする。 */
     g_panic.failures = failure->next;
@@ -862,17 +866,60 @@ void* reml_panic_take_scope_return_v1(void) {
     g_panic.denial = failure->denial;
     g_panic.task_cancellation = false;
     g_panic.primary_cleanup_failure = true;
-    reml_returned_error_t* error = malloc(sizeof(*error));
+    reml_returned_error_t* error = is_error && returned ? malloc(sizeof(*error)) : NULL;
     if (error) {
         *error = (reml_returned_error_t){ returned, failure->returned_errors };
         g_panic.returned_errors = error;
     } else {
         g_panic.returned_errors = failure->returned_errors;
         dec_ref(returned);
-        g_panic.failures_truncated = true;
+        g_panic.failures_truncated |= is_error && returned;
     }
     free(failure);
-    return NULL;
+    return false;
+}
+
+/** 関数の出口で、`scope` が返す `Err` を取り出す。なければ NULL を返し、`panic` を続ける。 */
+void* reml_panic_take_scope_return_v1(void) {
+    reml_scope_exit_t* exit = g_panic.scope_exits;
+    if (!exit || exit->handle || !exit->returned || exit->function_depth != g_panic.cleanup_depth) {
+        return NULL;
+    }
+    void* returned = exit->returned;
+    return reml_panic_finish_exit() ? returned : NULL;
+}
+
+/** `handle` の対象の計算から抜け始める。`value` の所有権を受け取る。 */
+void reml_effect_handle_escape_v1(void* scope, uint64_t kind, void* value) {
+    if (g_panic.generation == 0) {
+        static const char message[] = "a handled computation left its handler";
+        g_panic.message = (reml_string_t){message, sizeof(message) - 1};
+        reml_string_retain(g_panic.message);
+    }
+    reml_panic_push_scope_exit(value, g_panic.cleanup_depth);
+    g_panic.scope_exits->handle = scope;
+    g_panic.scope_exits->escape_kind = kind;
+}
+
+/** 対象の計算の出口で、中の `scope` が返す `Err` を、`handle` の外の関数の戻り値にする。 */
+void reml_effect_handle_escape_scope_error_v1(void* scope) {
+    void* returned = reml_panic_take_scope_return_v1();
+    if (returned) {
+        reml_effect_handle_escape_v1(scope, REML_HANDLE_ESCAPE_PROPAGATE, returned);
+    }
+}
+
+/** `scope` から抜けてきた制御を受け取る。通常の完了と `panic` の途中では、種類は 0 になる。 */
+void reml_effect_handle_take_escape(void* scope, reml_handle_escape_t* escape) {
+    *escape = (reml_handle_escape_t){0};
+    reml_scope_exit_t* exit = g_panic.scope_exits;
+    if (!exit || exit->handle != scope) {
+        return;
+    }
+    reml_handle_escape_t taken = {exit->escape_kind, exit->returned};
+    if (reml_panic_finish_exit()) {
+        *escape = taken;
+    }
 }
 
 /** Clears a failure at a C library boundary without unwinding C frames. */

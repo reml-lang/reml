@@ -1,0 +1,41 @@
+defer target
+defer clause
+defer function
+early 10
+defer target
+resumed
+defer clause
+defer function
+late 23
+late 4
+err big 5
+late 4
+err big 5
+defer target
+defer clause
+defer loop
+found 3
+defer target
+defer clause
+defer loop
+[]
+defer target
+return clause
+after resume
+defer clause
+defer loop
+never
+33
+put 10
+found 22
+put 10
+none
+put 10
+found 1
+put 10
+put 20
+put 30
+found 62
+put 10
+none
+<closure 1> <value 1>

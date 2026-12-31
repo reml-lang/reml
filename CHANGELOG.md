@@ -6,6 +6,13 @@
 
 - **互換性のない変更:** `async`、`await`、`@must_await`、型 `Future` を除きました。待つ関数も普通の関数として書き、そのまま呼びます。`async fn main` は `fn main` に、`await sleep_async(d)` は `Task.sleep(d)` に書き換えます。
 - **互換性のない変更:** `spawn` は `scope { … }` の中だけで使えます。`scope` は、中で起動したタスクがすべて終わるまで抜けません。`spawn async { f() }` は `spawn f()` か `spawn { … }` に書き換えます。`join` は `Result` に包まず、計算の値をそのまま返します。取消しを値として受け取るときは `Task.result` を使います。
+- `handle` の対象の計算に書いた `return` と失敗した `try` が、`handle` を書いた関数から戻るようにしました。`break` と `continue` は、`handle` を囲むループに働きます。以前は、AOT では値の型が合わずに異常終了するかビルドに失敗し、`reml run --engine mir` では `handle` を入れ子にすると誤った値になりました。`resume` を待つ節は、`defer` だけを実行して終わります。
+- **互換性のない変更:** ハンドラの操作節と `return` 節の中の `return` を、`effects.handler.return_in_clause` で拒否するようにしました。節の値は末尾の式で書きます。以前は、関数の戻り値の型で検査した値を節の値として扱っていました。
+- `resume` に渡した値を、操作の戻り値の型に合わせて解釈するようにしました。`resume(Ok({ id: 1 }))` のように、名前付きのレコード型の値を直接書けます。
+- LLVM AOT で、`Task.with_deadline` に渡した関数が `Err` を返すと異常終了するのを直しました。
+- 失敗した処理をやり直す `Task.retry(work, policy)` を使えるようにしました。回数の上限、待ち時間の延ばし方、やり直すエラーの種類を `RetryPolicy` で指定します。[やり直しの規則](libraries/std/concurrency/reference.md)
+- `reml run --engine mir` で、`Atomic<T>` の操作と `Task.yield_now()` を使えるようにしました。
+- LLVM AOT で、`yield` を使う関数の最後に値を書くと、ビルドに失敗するのを直しました。例: `fn numbers() -> Generator<int> { yield 1; 0 }`。最後の値は捨てます。
 - LLVM AOT で、`Task.yield_now()` や `Task.cancel(task, None)` のように値を返さない標準関数を、`spawn` やクロージャの最後に置くと、異常終了することがあるのを直しました。
 - 最初に終わった計算の結果を使い、残りを取り消す `race { … }` を書けるようにしました。枝の数が実行時に決まるときは `Task.race(works)`、最初に `Ok` を返したものを使うときは `Task.first_ok(works)` を使います。
 - **互換性のない変更:** `std.concurrency.task` の関数を置き換えました。
@@ -85,7 +92,7 @@
 - 総称型別名のレコードがコレクションの要素などにある値を、型引数のまま別の総称関数へ渡すと、AOT のビルドが `backend.generic_layout.binding_unresolved` で失敗するのを直しました。譜面パッケージ `music.reml` を読み込むプログラムがビルドできます。
 - 効果ハンドラを使う AOT のプログラムで、`perform` のたびに再開用の領域と受け渡した値がメモリに残っていたのを直しました。再開せずに放棄した計算が持つ局所変数、引数や式の途中の一時値、`match` の対象と、内側の `handle` の管理領域も解放します。
 - 固定長配列を効果の操作に渡すと、または節が外側の固定長配列を返すと、AOT で `array target is not an array` になるのを直しました。
-- 効果ハンドラの節や、`resume` で再開した計算が `panic` したとき、AOT で `defer` が実行されず、メッセージが `i64 unbox target is null` に変わるのを直しました。再開した計算が途中で `return` すると、`resume` を待つ節が実行されず誤った値になるのも直しました。
+- 効果ハンドラの節や、`resume` で再開した計算が `panic` したとき、AOT で `defer` が実行されず、メッセージが `i64 unbox target is null` に変わるのを直しました。
 - 効果ハンドラの節や対象式で外側の `var` に代入しても、AOT では値が元に戻るのを直しました。文字列ではビルドに失敗していました。`&write` で受け取った引数への書き込みも残ります。[ハンドラと外側の変数](spec/control/effects.md#操作の評価順ハンドラ探索継続の再開)
 - `return` 節を持つハンドラが文字列を返す場合や、外側の文字列を参照する場合に、AOT のビルドが失敗するのを直しました。
 - 値にない欄やメソッドを呼んだときの診断を、「識別子 `Path.unwrap` は束縛されていません」から「型 `Path` には `unwrap` という欄もメソッドもありません」に改めました。続けて出ていた無関係な `type.mismatch` も出なくなります。

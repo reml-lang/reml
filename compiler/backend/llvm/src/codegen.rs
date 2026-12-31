@@ -46,6 +46,7 @@ mod escape_analysis;
 mod explicit_return;
 pub(crate) mod extern_declarations;
 mod generic_instances;
+mod handle_escape;
 mod handler_cells;
 pub(crate) use generic_instances::omit_unused_factory_layouts;
 mod fixed_array;
@@ -1095,6 +1096,9 @@ fn native_record_boundary_plan(symbol: &str) -> Option<NativeRecordBoundaryPlan>
 
 fn native_record_boundary_plan_uncached(symbol: &str) -> Option<NativeRecordBoundaryPlan> {
     use reml_contracts::stdlib::v3::{AbiOwnerKey, AbiShape, AbiType};
+    if keeps_structural_records(symbol) {
+        return None;
+    }
     native_artifact_shape(symbol)?;
     let official_text = symbol.starts_with("reml_official_text_");
     let official_testing = symbol.starts_with("reml_official_testing_");
@@ -1261,8 +1265,16 @@ fn authored_artifact_provider(symbol: &str) -> bool {
     found
 }
 
+/// レコードを Reml の並びのまま受け渡す関数。
+///
+/// `Task.retry` の引数に含まれる関数は、`AsyncError` と `Duration` を受け渡す。
+/// 引数と戻り値だけを並べ替えると、それらと食い違う。
+fn keeps_structural_records(symbol: &str) -> bool {
+    symbol == "reml_std_concurrency_task_retry_v1"
+}
+
 fn authored_artifact_provider_uncached(symbol: &str) -> bool {
-    if native_artifact_shape(symbol).is_none() {
+    if keeps_structural_records(symbol) || native_artifact_shape(symbol).is_none() {
         return false;
     }
     BoundaryCatalog::BASE
@@ -2833,6 +2845,10 @@ struct LlvmBuilder {
     raw_owner_slots: Option<Rc<RefCell<Vec<String>>>>,
     panic_propagation: bool,
     panic_checkpoint: Option<usize>,
+    /// Whether this function evaluates the target of a `handle` for its enclosing function.
+    in_handle_target: bool,
+    /// Where the last emitted `handle` stores a request to leave the enclosing function or loop.
+    handle_escape_slot: Option<String>,
     record_panic_checkpoint: bool,
     pending_exit: Vec<panic_flow::PendingValue>,
     return_positions: Rc<HashSet<MirExprId>>,
@@ -2981,6 +2997,8 @@ impl LlvmSharedContext {
             loop_targets: Vec::new(),
             raw_owner_slots: None,
             panic_checkpoint: None,
+            in_handle_target: false,
+            handle_escape_slot: None,
             record_panic_checkpoint: false,
             pending_exit: Vec::new(),
             return_positions: Rc::default(),
@@ -4838,6 +4856,7 @@ impl CodegenContext {
         }
         self.panic_propagation = self.capture_launch_capabilities
             || self.has_realtime_plugin()
+            || !self.target_machine.is_wasm() && functions.iter().any(handle_escape::appears_in)
             || functions.iter().any(|function| {
                 function
                     .param_type_tokens
@@ -7108,6 +7127,7 @@ fn build_effect_handle_target_function(
             ],
         });
     }
+    ssa.in_handle_target = !ssa.is_wasm_target();
     ssa.return_abi = Some(explicit_return::ReturnAbi::Boxed);
     let done = "handle.return";
     let (_, mut blocks, operand, terminated) =
@@ -13119,21 +13139,8 @@ fn lower_propagate_operand_to_blocks(
     let mut err_instrs = vec![LlvmInstr::Comment(format!(
         "propagate err#{body} -> return residual"
     ))];
-    let result = Some(propagated_return(flavor, &residual, ssa));
     if ssa.panic_propagation {
-        let mark = ssa.pending_exit.len();
-        let pending = if matches!(flavor, PropagateFlavor::Result) {
-            panic_flow::PendingValue::ReturnedResult {
-                value: residual,
-                temporary: None,
-            }
-        } else {
-            panic_flow::PendingValue::Boxed("null".into())
-        };
-        ssa.pending_exit.push(pending);
-        let terminal = LlvmTerminator::ExplicitReturn(result).with_debug_expr_id(body);
-        let err_blocks = panic_flow::unwind(err_label, expr_map, ssa, None, terminal, false);
-        ssa.pending_exit.truncate(mark);
+        let err_blocks = propagate_residual(err_label, body, &residual, flavor, expr_map, ssa);
         let mut llvm_blocks = vec![entry_llvm_block];
         let mut basic_blocks = vec![entry_block];
         basic_blocks.extend(err_blocks.iter().map(llvm_block_to_basic_block));
@@ -13143,6 +13150,7 @@ fn lower_propagate_operand_to_blocks(
         llvm_blocks.push(ok_llvm_block);
         return (basic_blocks, llvm_blocks, (payload_value, payload_value_ty));
     }
+    let result = Some(propagated_return(flavor, &residual, ssa));
     let terminator = if ssa.return_abi.is_some() && !ssa.is_wasm_target() {
         explicit_return::cleanup(expr_map, ssa, None, &mut err_instrs);
         LlvmTerminator::ExplicitReturn(result)
@@ -13166,6 +13174,34 @@ fn lower_propagate_operand_to_blocks(
         vec![entry_llvm_block, err_llvm_block, ok_llvm_block],
         (payload_value, payload_value_ty),
     )
+}
+
+/// 伝播する `Err` か `None` を残したまま後始末をして、関数から戻る。
+fn propagate_residual(
+    label: String,
+    body: MirExprId,
+    residual: &str,
+    flavor: PropagateFlavor,
+    expr_map: &HashMap<MirExprId, &MirExpr>,
+    ssa: &mut LlvmBuilder,
+) -> Vec<LlvmBlock> {
+    let result = propagated_return(flavor, residual, ssa);
+    let mark = ssa.pending_exit.len();
+    ssa.pending_exit
+        .push(if matches!(flavor, PropagateFlavor::Result) {
+            panic_flow::PendingValue::ReturnedResult {
+                value: residual.to_owned(),
+                temporary: None,
+            }
+        } else {
+            panic_flow::PendingValue::Boxed("null".into())
+        });
+    let leave = handle_escape::leave(handle_escape::Kind::Propagate, Some(result), &label, ssa);
+    let terminal = leave.terminal.with_debug_expr_id(body);
+    let mut blocks = panic_flow::unwind(label, expr_map, ssa, None, terminal, false);
+    ssa.pending_exit.truncate(mark);
+    blocks.extend(leave.block);
+    blocks
 }
 
 /// Lowers a match expression into blocks and returns its operand.
@@ -13863,7 +13899,14 @@ fn lower_expr_to_operand_blocks(
             if ssa.running_defer {
                 explicit_return::unsupported(expr_id, ssa);
             }
-            explicit_return::lower(label, expr_id, *value, expr_map, ssa)
+            explicit_return::lower(
+                label,
+                expr_id,
+                *value,
+                handle_escape::Kind::Return,
+                expr_map,
+                ssa,
+            )
         }
         MirExprKind::EffectBlock { body } | MirExprKind::Unsafe { body } => {
             lower_expr_to_operand_blocks(label, *body, expr_map, ssa, next_label, defer_lifo)
@@ -14116,7 +14159,7 @@ fn lower_expr_to_operand_blocks(
             label,
             expr_id,
             reml_mir::MirLoopAction::Break,
-            Some(*value),
+            Some(panic_flow::JumpValue::Expr(*value)),
             expr_map,
             ssa,
         ),
@@ -24236,6 +24279,7 @@ fn native_result_callback_error(symbol: &str, index: usize) -> Option<&'static s
         ("reml_std_io_with_stdin_lines_v1", 0) => Some("IoError"),
         ("reml_std_concurrency_sync_with_lock", 2)
         | ("reml_std_concurrency_sync_with_permit", 3)
+        | ("reml_std_concurrency_task_with_deadline", 1)
         | ("reml_std_concurrency_actor_ask_with", 2) => Some("AsyncError"),
         ("reml_std_system_config_encode_patch" | "reml_std_system_config_patch_changes", 1) => {
             Some("Diagnostic")

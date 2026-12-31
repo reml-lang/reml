@@ -1,27 +1,20 @@
 module tooling.e2e.generator_yield_next
 
+use std.collections.iter as Iter
 
-effect Generator: generator {
-  operation yield: int -> Unit
-}
+var resumed: int = 0
 
 fn counter() -> Generator<int> {
   yield 3
+  resumed = resumed + 1
   yield 5
+  resumed = resumed + 1
   yield 8
-  0
+  resumed = resumed + 100
 }
 
+// 値を要求された回数だけ本体が進む。
 pub fn main() -> int {
-  let yield_count =
-    handle counter() with handler Generator {
-      operation yield(resume, _value) {
-        let rest = resume(())
-        rest + 1
-      }
-      return value {
-        0
-      }
-    }
-  if yield_count == 3 then 0 else 1
+  let total = counter() |> Iter.from_generator |> Iter.take(3) |> Iter.fold(0, (acc: int, value: int) => acc + value)
+  if total == 16 && resumed == 2 then 0 else 1
 }

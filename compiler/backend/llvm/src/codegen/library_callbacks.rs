@@ -49,6 +49,7 @@ const LIBRARY_CALLBACKS: &[&str] = &[
     "reml_std_concurrency_sync_with_lock",
     "reml_std_concurrency_sync_with_permit",
     "reml_std_concurrency_task_result_v1",
+    "reml_std_concurrency_task_retry_v1",
     "reml_std_concurrency_task_task_scope_join_all",
     "reml_std_concurrency_task_with_deadline",
     "reml_std_encode_schema_apply_mapping_v1",

@@ -183,6 +183,10 @@ fn concurrency_routes_classify_direct_custom_and_unsupported_operations() {
             "reml_std_concurrency_task_timeout_v2",
         ),
         (
+            "std.concurrency.task.retry",
+            "reml_std_concurrency_task_retry_v1",
+        ),
+        (
             "std.concurrency.channel.bounded",
             "reml_std_concurrency_channel_bounded",
         ),
@@ -365,6 +369,7 @@ fn implemented_concurrency_task_route_clears_the_unsupported_diagnostic() {
         "std.concurrency.task.task_scope.join_all",
         "std.concurrency.task.task_scope.cancel",
         "std.concurrency.task.timeout",
+        "std.concurrency.task.retry",
     ] {
         assert_eq!(
             unsupported_concurrency_api(StdApiId::from_canonical_path(path)),

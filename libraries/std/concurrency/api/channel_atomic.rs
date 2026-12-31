@@ -829,6 +829,10 @@ fn atomic_execution(path: &str, operation: &str) -> ExecutionContractV3 {
                     availability: supported(),
                 },
                 EngineAvailability {
+                    engine: Engine::PublicMir,
+                    availability: evidence(Availability::Supported, "一つのスレッドで値を直接読み書きする"),
+                },
+                EngineAvailability {
                     engine: Engine::LlvmAot,
                     availability: supported(),
                 },

@@ -1,0 +1,74 @@
+// `Task.retry` のやり直し、打ち切り、待ち時間、取消しを確かめる。
+
+// `AsyncError` は、標準ライブラリの失敗から得る。
+fn expired() -> Result<string, AsyncError> = Task.timeout(Duration.from_millis(0), () => "")
+fn misconfigured() -> Result<string, AsyncError> = Task.retry(() => Ok(""), quick(0 as u32))
+
+fn policy(attempts: u32, backoff: BackoffStrategy) -> RetryPolicy = {
+  max_attempts: attempts,
+  backoff: backoff,
+  should_retry: error => match error.kind with | AsyncErrorKind.Timeout -> true | _ -> false,
+}
+
+fn quick(attempts: u32) -> RetryPolicy = policy(attempts, BackoffStrategy.Linear(Duration.from_millis(1)))
+
+fn report(name: string, result: Result<string, AsyncError>, count: Atomic<int>) {
+  let tried = Atomic.load(count, MemoryOrder.SeqCst)
+  match result with
+  | Ok(value) -> println("{name}: {value} {tried}")
+  | Err(error) -> {
+    let kind = match error.kind with
+      | AsyncErrorKind.InvalidConfiguration -> "設定"
+      | AsyncErrorKind.Timeout -> "期限"
+      | _ -> "ほか"
+    println("{name}: {kind} {tried}")
+  }
+}
+
+// `wins` 回目に成功する。それまでは `fail` の結果を返す。
+fn attempt(count: Atomic<int>, wins: int, fail: () -> Result<string, AsyncError>) -> Result<string, AsyncError> {
+  let tried = Atomic.fetch_add(count, 1, MemoryOrder.SeqCst) + 1
+  if tried == wins { Ok("成功{tried}") } else { fail() }
+}
+
+fn run(name: string, wins: int, fail: () -> Result<string, AsyncError>, settings: RetryPolicy) {
+  let count = Atomic.new(0)
+  report(name, Task.retry(() => attempt(count, wins, fail), settings), count)
+}
+
+fn waits() {
+  let count = Atomic.new(0)
+  let failures = Atomic.new(0)
+  let custom = BackoffStrategy.Custom(n => {
+    let _ = Atomic.exchange(failures, Atomic.load(failures, MemoryOrder.SeqCst) * 10 + (n as int), MemoryOrder.SeqCst)
+    Duration.from_millis(n as int)
+  })
+  report("自作", Task.retry(() => attempt(count, 9, expired), policy(4 as u32, custom)), count)
+  println("待つ前の失敗 {Atomic.load(failures, MemoryOrder.SeqCst)}")
+}
+
+// 期限が来たら、次の試行を待つ間でも止まる。
+fn cancelled() {
+  let count = Atomic.new(0)
+  let long = policy(5 as u32, BackoffStrategy.Linear(Duration.from_millis(60000)))
+  let limited = Task.timeout(Duration.from_millis(100), () => {
+    defer println("後始末")
+    Task.retry(() => attempt(count, 9, expired), long)
+  })
+  match limited with
+  | Ok(_) -> println("終わった")
+  | Err(_) -> println("期限切れ {Atomic.load(count, MemoryOrder.SeqCst)}")
+}
+
+fn main() -> int {
+  run("初回", 1, expired, quick(3 as u32))
+  run("途中", 3, expired, quick(3 as u32))
+  run("上限", 9, expired, quick(3 as u32))
+  run("対象外", 9, misconfigured, quick(3 as u32))
+  run("不正", 1, expired, quick(0 as u32))
+  let doubled = BackoffStrategy.Exponential { base: Duration.from_millis(1), max: Duration.from_millis(3) }
+  run("倍", 5, expired, policy(5 as u32, doubled))
+  waits()
+  cancelled()
+  0
+}

@@ -943,6 +943,22 @@ typedef void* (*reml_effect_handle_target_fn)(void* scope_ptr, void* env_ptr);
 void* reml_effect_handle_run(reml_effect_handle_target_fn target, void* env_ptr);
 /** Takes ownership of the capture tuple for the life of the delimited scope. */
 void* reml_effect_handle_run_owned_v1(reml_effect_handle_target_fn target, void* env_ptr);
+/** `handle` の対象の計算から、外側の関数やループへ抜ける制御。生成コードと同じ並びにする。 */
+typedef struct reml_handle_escape {
+    uint64_t kind;   /* 0 は通常の完了 */
+    void* value;     /* 箱に入れた値。ないときは NULL */
+} reml_handle_escape_t;
+
+/** `try` の失敗を外側の関数へ伝える `kind`。ほかの種類の意味は生成コードだけが使う。 */
+#define REML_HANDLE_ESCAPE_PROPAGATE 2u
+
+/** `reml_effect_handle_run_owned_v1` と同じ。対象が外側へ抜けたら、その種類と値を `escape` に入れる。 */
+void* reml_effect_handle_run_escaping_v1(
+    reml_effect_handle_target_fn target, void* env_ptr, reml_handle_escape_t* escape
+);
+void reml_effect_handle_escape_v1(void* scope, uint64_t kind, void* value);
+void reml_effect_handle_escape_scope_error_v1(void* scope);
+void reml_effect_handle_take_escape(void* scope, reml_handle_escape_t* escape);
 void* reml_effect_resume_return_if_needed(void* scope, void* value);
 
 /** 呼び出し元のスタック上に置く、放棄時の後始末の登録。 */

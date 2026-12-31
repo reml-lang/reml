@@ -2312,9 +2312,12 @@ static REML_NOINLINE void reml_effect_handle_abort(void* scope_ptr, void* value)
  * @brief Runs the target in a delimited handle scope.
  * @param[in] target Target function that takes the scope and captured environment.
  * @param[in] env_ptr Captured environment of the target.
+ * @param[out] escape Request of the target to leave the enclosing function or loop. May be NULL.
  * @return Normal target result or the abort value of a non-resuming handler.
  */
-void* reml_effect_handle_run(reml_effect_handle_target_fn target, void* env_ptr) {
+static void* reml_effect_handle_run_scope(
+    reml_effect_handle_target_fn target, void* env_ptr, reml_handle_escape_t* escape
+) {
     if (target == NULL) {
         panic("effect handle target is null");
     }
@@ -2344,6 +2347,9 @@ void* reml_effect_handle_run(reml_effect_handle_target_fn target, void* env_ptr)
         *reml_effect_stack_mask_slot() = scope->effect_mask_base;
         g_effect_handle_scope = scope->prev;
         reml_effect_defer_pop(&cleanup);
+        if (escape != NULL) {
+            reml_effect_handle_take_escape(scope, escape);
+        }
         free(scope);
         return result;
     }
@@ -2353,17 +2359,30 @@ void* reml_effect_handle_run(reml_effect_handle_target_fn target, void* env_ptr)
     reml_effect_handle_unwind_resumes(scope);
     g_effect_handle_scope = scope->prev;
     reml_effect_defer_pop(&cleanup);
+    if (escape != NULL) {
+        reml_effect_handle_take_escape(scope, escape);
+    }
     free(scope);
     return result;
 }
 
-void* reml_effect_handle_run_owned_v1(reml_effect_handle_target_fn target, void* env_ptr) {
+void* reml_effect_handle_run(reml_effect_handle_target_fn target, void* env_ptr) {
+    return reml_effect_handle_run_scope(target, env_ptr, NULL);
+}
+
+void* reml_effect_handle_run_escaping_v1(
+    reml_effect_handle_target_fn target, void* env_ptr, reml_handle_escape_t* escape
+) {
     reml_effect_defer_t cleanup;
     reml_effect_defer_push(&cleanup, dec_ref, env_ptr);
-    void* result = reml_effect_handle_run(target, env_ptr);
+    void* result = reml_effect_handle_run_scope(target, env_ptr, escape);
     reml_effect_defer_pop(&cleanup);
     dec_ref(env_ptr);
     return result;
+}
+
+void* reml_effect_handle_run_owned_v1(reml_effect_handle_target_fn target, void* env_ptr) {
+    return reml_effect_handle_run_escaping_v1(target, env_ptr, NULL);
 }
 
 /**

@@ -24,14 +24,17 @@ int main(void) {
 
     void* write = reml_std_concurrency_sync_write(lock, NULL);
     assert(reml_is_ctor_Ok(write));
-    void* contended_read = reml_std_concurrency_sync_read(lock, NULL);
-    assert(reml_is_ctor_Err(contended_read));
+    void* contended_read = reml_std_concurrency_sync_try_read(lock);
+    // 競合は失敗ではなく `Ok(None)` になる。
+    assert(reml_is_ctor_Ok(contended_read));
+    assert(reml_adt_payload(contended_read) == NULL);
     dec_ref(contended_read);
     dec_ref(write);
     void* read = reml_std_concurrency_sync_read(lock, NULL);
     assert(reml_is_ctor_Ok(read));
-    void* contended_write = reml_std_concurrency_sync_write(lock, NULL);
-    assert(reml_is_ctor_Err(contended_write));
+    void* contended_write = reml_std_concurrency_sync_try_write(lock);
+    assert(reml_is_ctor_Ok(contended_write));
+    assert(reml_adt_payload(contended_write) == NULL);
     dec_ref(contended_write);
     dec_ref(read);
     dec_ref(lock);

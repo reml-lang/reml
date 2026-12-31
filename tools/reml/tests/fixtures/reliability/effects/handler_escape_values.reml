@@ -1,0 +1,61 @@
+// `handle` の対象の計算から返す値の型ごとに、外側の関数の戻り値になることを確かめる。
+effect Ask : ask { operation get : () -> int }
+struct Point { x: int, y: int }
+fn as_u8(stop: bool) -> u8 {
+  let v = handle { let a = perform Ask.get(()); if stop { return 200 }; a } with handler Ask {
+    operation get(resume) { resume(1) }
+    return value { value }
+  }
+  v as u8
+}
+fn as_float(stop: bool) -> float {
+  let v = handle { let a = perform Ask.get(()); if stop { return 1.5 }; a } with handler Ask { operation get(resume) { resume(1) } return value { value } }
+  0.25
+}
+fn as_point(stop: bool) -> Point {
+  let v = handle { let a = perform Ask.get(()); if stop { return Point { x: a, y: 2 } }; a } with handler Ask { operation get(resume) { resume(1) } return value { value } }
+  Point { x: v, y: 0 }
+}
+fn as_list(stop: bool) -> List<string> {
+  let names: List<string> = ["a", "b"]
+  let v = handle { let a = perform Ask.get(()); if stop { return names }; a } with handler Ask { operation get(resume) { resume(1) } return value { value } }
+  ["none"]
+}
+fn as_unit(stop: bool) {
+  let v = handle { let a = perform Ask.get(()); if stop { return }; a } with handler Ask { operation get(resume) { resume(1) } return value { value } }
+  println("unit {v}")
+}
+fn as_fn(stop: bool) -> fn(int) -> int {
+  let v = handle { let a = perform Ask.get(()); if stop { return (x: int) => x + a }; a } with handler Ask { operation get(resume) { resume(1) } return value { value } }
+  x => x * 10
+}
+fn as_result(stop: bool) -> Result<int, string> {
+  let v = handle { let a = perform Ask.get(()); if stop { return Err("e {a}") }; a } with handler Ask { operation get(resume) { resume(1) } return value { value } }
+  Ok(v)
+}
+fn opt(stop: bool) -> Option<Point> {
+  let v = handle { let a = perform Ask.get(()); if stop { return Some(Point { x: a, y: 9 }) }; a } with handler Ask { operation get(resume) { resume(1) } return value { value } }
+  None
+}
+fn in_defer() {
+  defer {
+    for i in 0..4 {
+      let v = handle { let a = perform Ask.get(()); if i == 2 { break }; a + i } with handler Ask { operation get(resume) { resume(10) } return value { value } }
+      println("defer {v}")
+    }
+  }
+  println("body")
+}
+fn main() -> int {
+  for stop in [true, false] {
+    println("{as_u8(stop)} {as_float(stop)}")
+    let p = as_point(stop); println("{p.x} {p.y}")
+    println("{as_list(stop)[0]}")
+    as_unit(stop)
+    let f = as_fn(stop); println("{f(5)}")
+    match as_result(stop) with | Ok(v) -> println("ok {v}") | Err(e) -> println(e)
+    match opt(stop) with | Some(p) -> println("{p.y}") | .None -> println("none")
+  }
+  in_defer()
+  0
+}

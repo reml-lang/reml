@@ -300,6 +300,7 @@ pub use operations::*;
 use prelink::at_expr;
 use value::frame::*;
 pub use value::actor::ActorReply;
+pub use value::atomic::MirAtomic;
 pub use value::channel::{ChannelEndpoint, ChannelMetricsHandle};
 use value::frame::*;
 pub use value::storage::MirStorage;
@@ -358,6 +359,7 @@ pub enum MirValue {
     SyncResource(SyncResource),
     SyncGuard(SyncGuard),
     TaskCancellation(Rc<Cell<bool>>),
+    Atomic(MirAtomic),
     ChannelEndpoint(Rc<ChannelEndpoint>),
     ChannelMetricsHandle(Rc<ChannelMetricsHandle>),
     ActorReply(Rc<ActorReply>),
@@ -1884,6 +1886,7 @@ pub struct ClosureValue {
     captures: BTreeMap<String, Slot>,
     generation: u64,
     sync_invoked: Option<Rc<std::cell::Cell<bool>>>,
+    types: value::type_bindings::TypeBindings,
 }
 
 impl fmt::Debug for ClosureValue {
@@ -1914,6 +1917,8 @@ enum ControlTransfer {
     Return(MirValue),
     Propagate(MirValue),
     EffectAbort { handler_id: u64, value: MirValue },
+    /// 再開した対象の計算が `handle` の外へ出る。操作節の中のループや境界では止まらない。
+    Escape { handler_id: u64, control: Box<ControlTransfer> },
     Suspended(Suspension),
 }
 
@@ -2538,6 +2543,8 @@ pub struct ExecutableMirProgram {
     run_config: Option<JsonValue>,
     execution_graphs: HashMap<String, ValidatedExecutionGraph>,
     used_single_use_graphs: RefCell<HashSet<String>>,
+    /// 型引数の幅で結果が変わる操作を含む。含まなければ、呼び出しごとの型を記録しない。
+    needs_type_bindings: bool,
 }
 
 fn plan_value_to_mir(value: PlanValue) -> Result<MirValue, PlanCallbackError> {
@@ -2629,6 +2636,7 @@ fn mir_value_to_plan(value: MirValue) -> Result<PlanValue, PlanCallbackError> {
         | MirValue::SyncGuard(_)
         | MirValue::ParseContinuation(_)
         | MirValue::TaskCancellation(_)
+        | MirValue::Atomic(_)
         | MirValue::ChannelEndpoint(_)
         | MirValue::ChannelMetricsHandle(_)
         | MirValue::ActorReply(_)

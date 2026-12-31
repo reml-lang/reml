@@ -8,6 +8,12 @@ use reml_mir::{
 use reml_contracts::target_layout::MemoryLayoutQuery;
 
 
+/// `Atomic` の値を、整数の幅で折り返して更新する操作。
+fn updates_integer(operation: StdApiId) -> bool {
+    operation == StdApiId::from_canonical_path("std.concurrency.atomic.fetch_add")
+        || operation == StdApiId::from_canonical_path("std.concurrency.atomic.fetch_sub")
+}
+
 impl ExecutableMirProgram {
     pub(super) fn constructor_identity(&self, ty: &str, name: &str) -> Option<String> {
         let ty = ty.split_once('<').map_or(ty, |(name, _)| name);
@@ -208,7 +214,12 @@ impl ExecutableMirProgram {
                 ));
             }
         }
+        let needs_type_bindings = functions
+            .iter()
+            .flat_map(|function: &ExecutableFunction| &function.wire.exprs)
+            .any(|expr| expr.ty.starts_with('\'') && expr.std_api_id.is_some_and(updates_integer));
         let program = Self {
+            needs_type_bindings,
             audio_operation: wire.graphics_profiles
                 .get(reml_contracts::stdlib::v3::PROFILE_AUDIO_ID)
                 .copied().zip(audio_operation),

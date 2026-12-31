@@ -323,7 +323,10 @@ fn infer_spawn(
             if state.loop_context.scopes.is_empty() {
                 error(expr, state, "language.spawn.try_outside_scope",
                     "`try spawn` の失敗を受け取る `scope` がありません。同じ関数、ラムダ、タスクの中の `scope` に書いてください");
-            } else if state.context.kind != ContextKind::Function || state.context.root_expr_span.is_none() {
+            } else if state.context.kind != ContextKind::Function
+                || state.context.handler_return_ty.is_some()
+                || state.context.root_expr_span.is_none()
+            {
                 state.violations.push(TypecheckViolation::propagate_outside_boundary(
                     expr.span,
                     state.context.name.map(str::to_owned),

@@ -4,6 +4,8 @@
 pub mod anyhow;
 /// Audit envelope model shared by the runtime and FFI.
 pub mod audit;
+/// Delays between attempts of `Task.retry`.
+pub mod backoff;
 /// Shared capability model and registry.
 pub mod capability;
 /// Minimal contract for connecting to a consumer-owned capability registry.

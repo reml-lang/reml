@@ -15321,7 +15321,8 @@ fn infer_function(
     }
     let body_had_violations = state.violations.len() > violation_count_before_body;
     if let Some(yield_ty) = &state.stats.yield_ty {
-        body_result.ty = generator_type(state.solver.substitution().apply(yield_ty));
+        let ty = generator_type(state.solver.substitution().apply(yield_ty));
+        body_result = generator_body(&function.body, body_result, ty, state.solver);
     }
     let declared_return_ty = function.ret_type.as_ref().and_then(|annot| {
         type_from_annotation_with_alias_args(
@@ -15393,6 +15394,32 @@ fn infer_function(
     task_escape::report(state);
     expression::comparison::specialize_value_references(&mut body_result, state);
     body_result
+}
+
+/// Types the body of a yielding callable. Its final value is discarded when iteration ends.
+fn generator_body(
+    source: &Expr,
+    mut body: TypedExprDraft,
+    ty: Type,
+    solver: &ConstraintSolver,
+) -> TypedExprDraft {
+    let value = solver.substitution().apply(&body.ty);
+    if value == Type::builtin(BuiltinType::Unit) || value.is_never() {
+        body.ty = ty;
+        return body;
+    }
+    let kind = TypedExprKindDraft::Block {
+        comptime: false,
+        statements: vec![TypedStmtDraft {
+            span: source.span(),
+            kind: TypedStmtKindDraft::Expr {
+                expr: Box::new(body),
+            },
+        }],
+        tail: None,
+        defers: Vec::new(),
+    };
+    make_typed(source, kind, ty, Vec::new())
 }
 
 /// Gives every `return` value and the final value of an unannotated body the same type.

@@ -1,45 +1,38 @@
 module tooling.e2e.io_virtualization_audit_only
 
-
-pub type IoHandle
-pub type IoError
-
-pub enum IoOpenMode = Read | Write | Append | Create | Truncate
+// 操作の名前だけを記録し、実際の入出力はしない。
+pub type IoHandle = { id: int }
+pub type IoError = { message: string }
+pub enum IoOpenMode = Read | Create
 
 effect Io : io {
   operation open : (string, IoOpenMode) -> Result<IoHandle, IoError>
   operation read : (IoHandle, int) -> Result<string, IoError>
   operation write : (IoHandle, string) -> Result<int, IoError>
-  operation close : IoHandle -> Result<Unit, IoError>
-  operation log : string -> Result<Unit, IoError>
+  operation close : IoHandle -> Result<(), IoError>
 }
 
-fn _touch_open_modes() -> IoOpenMode {
-  let _ = Read
-  let _ = Write
-  let _ = Append
-  let _ = Create
-  let _ = Truncate
-  Read
+fn write_then_read(path: string, content: string) -> Result<string, IoError> {
+  let writer = try (perform Io.open(path, Create))
+  let _ = try (perform Io.write(writer, content))
+  let _ = try (perform Io.close(writer))
+  let reader = try (perform Io.open(path, Read))
+  let result = perform Io.read(reader, 5)
+  let _ = try (perform Io.close(reader))
+  result
 }
 
 pub fn main() -> int {
-  let _ = _touch_open_modes()
-  let path = "io_virtualization_audit_only.txt"
-  match perform Io.open((path, Create)) with
-  | Ok(io_handle) -> {
-    let _ = perform Io.write((io_handle, "hello"))
-    let _ = perform Io.close(io_handle)
-    match perform Io.open((path, Read)) with
-    | Ok(reader_handle) -> {
-      match perform Io.read((reader_handle, 5)) with
-      | Ok(value) -> {
-        let _ = perform Io.close(reader_handle)
-        if value == "" then 42 else 1
-      }
-      | Err(_) -> 2
-    }
-    | Err(_) -> 3
+  var audit = ""
+  let result = handle write_then_read("io_virtualization_audit_only.txt", "hello") with handler Io {
+    operation open(path, mode, resume) { audit = "{audit}open "; resume(Ok({ id: 0 })) }
+    operation read(source, limit, resume) { audit = "{audit}read "; resume(Ok("")) }
+    operation write(target, content, resume) { audit = "{audit}write "; resume(Ok(0)) }
+    operation close(source, resume) { audit = "{audit}close "; resume(Ok(())) }
+    return value { value }
   }
-  | Err(_) -> 4
+  if audit != "open write close open read close " { return 1 }
+  match result with
+  | Ok(value) -> if value == "" then 42 else 2
+  | Err(_) -> 3
 }

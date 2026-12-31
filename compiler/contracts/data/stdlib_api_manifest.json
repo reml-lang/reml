@@ -2,10 +2,10 @@
   "schemaVersion": "reml.std-api-manifest/1",
   "source": "compiler/contracts/src/stdlib/v3::authored_contract",
   "counts": {
-    "values": 1181,
+    "values": 1182,
     "types": 570,
     "constructors": 585,
-    "total": 2336
+    "total": 2337
   },
   "entries": [
     {
@@ -8864,6 +8864,12 @@
     {
       "category": "value",
       "sourcePath": "std.concurrency.task.result",
+      "ownerNamespace": "std.concurrency.task",
+      "runtimeOwner": "std.concurrency.task"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.concurrency.task.retry",
       "ownerNamespace": "std.concurrency.task",
       "runtimeOwner": "std.concurrency.task"
     },

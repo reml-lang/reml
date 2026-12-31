@@ -2,7 +2,7 @@
 use super::super::{
     bind_callable_parameter, canonical_type_annotation, coerce_expected_literal,
     expand_type_aliases, untuple_arrow_parameters,
-    collect_function_bindings, generator_type, infer_expr_with_state, lambda_parameter_type,
+    collect_function_bindings, generator_body, generator_type, infer_expr_with_state, lambda_parameter_type,
     make_typed, root_value_expr_span, type_from_annotation, unify_unannotated_returns, unify_with_span,
     validate_propagate_requirements, Constraint, Expr, ExprKind, InferState, Type, TypedExprDraft,
     TypedExprKindDraft,
@@ -97,7 +97,8 @@ pub(in crate::typeck::driver) fn infer(
         };
         let returns = std::mem::replace(&mut state.stats.unannotated_returns, outer_returns);
         if let Some(yield_ty) = std::mem::replace(&mut state.stats.yield_ty, outer_yield_ty) {
-            body_result.ty = generator_type(state.solver.substitution().apply(&yield_ty));
+            let ty = generator_type(state.solver.substitution().apply(&yield_ty));
+            body_result = generator_body(body, body_result, ty, state.solver);
         } else if lambda_return_ty.is_none() {
             unify_unannotated_returns(&mut body_result, returns, state);
         }

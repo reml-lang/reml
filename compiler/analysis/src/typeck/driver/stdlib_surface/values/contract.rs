@@ -1799,6 +1799,7 @@ pub(in super::super::super) fn apply_stdlib_contract_concurrency(
                     | "std.concurrency.stream.with_resource_limits"
                     | "std.concurrency.task.result"
                     | "std.concurrency.task.restart_strategy.permanent"
+                    | "std.concurrency.task.retry"
                     | "std.concurrency.task.sleep"
                     | "std.concurrency.task.spawn_supervised"
                     | "std.concurrency.task.task_scope.cancel"

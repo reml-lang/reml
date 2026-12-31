@@ -6,8 +6,10 @@ use super::{
     reml_result_ok_payload, reml_unbox_i64, REML_TAG_CLOSURE, REML_TAG_INT, REML_TAG_LIST,
     RESULT_TAG_ERR,
 };
+use crate::async_error_abi::structural_async_error;
 use crate::reml_box_i64;
 use once_cell::sync::Lazy;
+use reml_runtime_core::backoff;
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
     ffi::c_void,
@@ -577,6 +579,94 @@ pub extern "C" fn reml_std_concurrency_task_restart_strategy_permanent(
 pub extern "C" fn reml_std_concurrency_task_sleep_v1(duration: *mut c_void) {
     if let Some(duration) = p50_task_duration(duration) {
         wait_for_future_timer(duration);
+    }
+}
+
+/// `work` を、成功するか、やり直しを断られるか、上限の回数に達するまで繰り返す。
+///
+/// 値は並べ替えずに受け渡すので、レコードの欄はどれも名前順に並ぶ。
+#[export_name = "reml_std_concurrency_task_retry_v1"]
+pub extern "C" fn reml_std_concurrency_task_retry_v1(
+    work: *mut c_void,
+    policy: *mut c_void,
+) -> *mut c_void {
+    const INVALID_CONFIGURATION: i32 = 4;
+    let field = |index| crate::native_value_access::p50_record_field(policy, index, 3);
+    let (Some(strategy), Some(attempts), Some(should_retry)) = (field(0), field(1), field(2))
+    else {
+        return unsafe { structural_async_error(INVALID_CONFIGURATION, "invalid retry policy") };
+    };
+    let max_attempts = unsafe { config_i64_from_value(attempts) }.unwrap_or(0);
+    if max_attempts < 1 {
+        let message = "retry requires max_attempts >= 1";
+        return unsafe { structural_async_error(INVALID_CONFIGURATION, message) };
+    }
+    crate::callback::propagating(|| {
+        let mut failures = 0_u32;
+        loop {
+            let outcome = unsafe { crate::callback::call(work, &mut []) };
+            failures = failures.saturating_add(1);
+            if crate::callback::panicked()
+                || !unsafe { reml_is_ctor_tag(outcome, RESULT_TAG_ERR) }
+                || i64::from(failures) >= max_attempts
+                || !asks_to_retry(should_retry, unsafe { reml_adt_payload(outcome) })
+            {
+                return outcome;
+            }
+            unsafe { dec_ref(outcome) };
+            let delay = retry_delay(strategy, failures);
+            if !crate::callback::panicked() {
+                wait_for_future_timer(delay);
+            }
+            if crate::callback::panicked() {
+                return std::ptr::null_mut();
+            }
+        }
+    })
+}
+
+fn asks_to_retry(should_retry: *mut c_void, error: *mut c_void) -> bool {
+    let answer = unsafe { crate::callback::call(should_retry, &mut [error]) };
+    let again = unsafe { crate::config_bool_from_value(answer) } == Ok(true);
+    unsafe { dec_ref(answer) };
+    again
+}
+
+/// 失敗した回数に応じて、次の試行まで待つ時間を求める。
+fn retry_delay(strategy: *mut c_void, failures: u32) -> StdDuration {
+    let payload = unsafe { reml_adt_payload(strategy) };
+    if unsafe { reml_is_ctor_tag(strategy, 0) } {
+        backoff::linear(structural_duration(payload), failures)
+    } else if unsafe { reml_is_ctor_tag(strategy, 1) } {
+        let limit = |index| {
+            crate::native_value_access::p50_record_field(payload, index, 2)
+                .map_or(StdDuration::ZERO, structural_duration)
+        };
+        backoff::exponential(limit(0), limit(1), failures)
+    } else {
+        let count = unsafe { reml_box_i64(failures.into()) };
+        let delay = unsafe { crate::callback::call(payload, &mut [count]) };
+        let result = structural_duration(delay);
+        unsafe {
+            dec_ref(delay);
+            dec_ref(count);
+        }
+        result
+    }
+}
+
+/// 欄が `nanos`、`seconds` の順に並ぶ `Duration` を読む。負の時間は0とする。
+fn structural_duration(value: *mut c_void) -> StdDuration {
+    let field = |index| {
+        let field = crate::native_value_access::p50_record_field(value, index, 2)?;
+        unsafe { config_i64_from_value(field) }.ok()
+    };
+    let (Some(nanos), Some(seconds)) = (field(0), field(1)) else {
+        return StdDuration::ZERO;
+    };
+    match (u64::try_from(seconds), u32::try_from(nanos)) {
+        (Ok(seconds), Ok(nanos)) if nanos < 1_000_000_000 => StdDuration::new(seconds, nanos),
+        _ => StdDuration::ZERO,
     }
 }
 

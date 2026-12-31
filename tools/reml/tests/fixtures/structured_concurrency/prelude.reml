@@ -1,3 +1,5 @@
+use std.concurrency.atomic as Atomic
+use std.concurrency.atomic.MemoryOrder
 use std.concurrency.task as Task
 use std.time.duration as Duration
 

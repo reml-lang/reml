@@ -141,6 +141,7 @@ pub enum TypecheckViolationKind {
     HandlerOperationSignatureMismatch,
     HandlerResumeTypeMismatch,
     HandlerResumeInReturn,
+    HandlerReturnInClause,
     HandlerResumeAlreadyUsed,
     InvalidYieldContext,
     ActivePatternReturnContract,

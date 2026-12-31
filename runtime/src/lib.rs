@@ -571,6 +571,7 @@ pub use concurrency_task_abi::{
     reml_std_concurrency_task_first_ok_v1, reml_std_concurrency_task_first_success,
     reml_std_concurrency_task_race_cancel_remaining, reml_std_concurrency_task_race_index_v1, reml_std_concurrency_task_race_v2,
     reml_std_concurrency_task_restart_strategy_permanent, reml_std_concurrency_task_result_v1,
+    reml_std_concurrency_task_retry_v1,
     reml_std_concurrency_task_scope_finish_registered, reml_std_concurrency_task_sleep_v1,
     reml_std_concurrency_task_spawn_supervised, reml_std_concurrency_task_task_scope_cancel_v1,
     reml_std_concurrency_task_task_scope_join_all, reml_std_concurrency_task_task_scope_spawn,
