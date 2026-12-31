@@ -426,6 +426,24 @@ void *reml_str_concat_parts(
     return data;
 }
 
+/* Matches runtime/native/src/string_compare.c. */
+int string_eq(const reml_string *left, const reml_string *right) {
+    if (left == (void *)0 || right == (void *)0) return left == right;
+    if (left->length != right->length) return 0;
+    for (isize index = 0; index < left->length; index++)
+        if (left->data[index] != right->data[index]) return 0;
+    return 1;
+}
+
+int string_compare(const reml_string *left, const reml_string *right) {
+    if (left == (void *)0 || right == (void *)0) return (left != (void *)0) - (right != (void *)0);
+    isize shared = left->length < right->length ? left->length : right->length;
+    for (isize index = 0; index < shared; index++)
+        if (left->data[index] != right->data[index])
+            return (int)left->data[index] - (int)right->data[index];
+    return (left->length > right->length) - (left->length < right->length);
+}
+
 static reml_sequence *sequence_new(isize length, u32 tag) {
     if (length < 0) __builtin_trap();
     usize size = sizeof(reml_sequence);

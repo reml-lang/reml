@@ -1832,8 +1832,7 @@ pub fn runtime_symbol_target_class(symbol: &str) -> Option<RuntimeSymbolTargetCl
     // These operations use native value layouts.
     if matches!(
         symbol,
-        "string_compare"
-            | "reml_adt_value_eq"
+        "reml_adt_value_eq"
             | "reml_source_metadata_register_variant"
             | "reml_text_scalar_slice_propagating"
             | "reml_text_scalar_slice_from_propagating"
@@ -2350,6 +2349,12 @@ mod tests {
             Some(RuntimeSymbolTargetClass::PortableCore),
             "Result propagation must keep its consuming payload helper available to portable targets"
         );
+        for symbol in ["string_eq", "string_compare"] {
+            assert_eq!(
+                runtime_symbol_target_class(symbol),
+                Some(RuntimeSymbolTargetClass::PortableCore)
+            );
+        }
         for symbol in ["inc_ref", "dec_ref"] {
             assert_eq!(
                 runtime_symbol_target_class(symbol),
