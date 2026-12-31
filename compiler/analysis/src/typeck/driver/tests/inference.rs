@@ -30,6 +30,47 @@ fn mir_publishes_generic_sum_payload_types_in_declaration_order() {
 }
 
 #[test]
+fn mir_expands_record_aliases_in_sum_payloads_like_expression_types() {
+    let report = typecheck_source(
+        "type Message = { text: string, code: string }\n\
+         type Pair<A> = { left: A, right: A }\n\
+         type Event<T> = | One(Message) | Many((Message, int)) | Both(Pair<T>)\n\
+         fn main() -> int = match One(Message { code: \"a\", text: \"b\" }) with | One(_) -> 42 | _ -> 1",
+    );
+    assert!(
+        report.can_publish_mir(),
+        "violations={:?}",
+        report.violations
+    );
+    let event = report
+        .mir
+        .sum_types
+        .iter()
+        .find(|sum| sum.name == "Event")
+        .unwrap();
+    let payloads: Vec<_> = event
+        .variants
+        .iter()
+        .map(|variant| variant.parameters.as_slice())
+        .collect();
+    assert_eq!(
+        payloads,
+        [
+            ["{code: Str, text: Str}"],
+            ["Tuple<{code: Str, text: Str}, i64>"],
+            ["{left: 't0, right: 't0}"],
+        ]
+    );
+    let main = report
+        .mir
+        .functions
+        .iter()
+        .find(|function| function.name == "main")
+        .unwrap();
+    assert!(main.exprs.iter().any(|expr| expr.ty == payloads[0][0]));
+}
+
+#[test]
 fn option_result_r0_preserves_generic_occurrences_and_var_regions() {
     let env = prelude_env();
     let entries: &[(&str, &[usize])] = &[

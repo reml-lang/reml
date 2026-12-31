@@ -18504,6 +18504,12 @@ fn collect_mir_sum_types<'a>(
     use reml_mir::{MirSumType, MirSumVariant};
 
     let mut diagnostics = Vec::new();
+    let substitution = Substitution::default();
+    // Backends match payloads against expression types, so expand record aliases the same way.
+    let final_types = FinalTypes {
+        substitution: &substitution,
+        env,
+    };
     decls
         .filter_map(|declaration| {
             let name = match &declaration.kind {
@@ -18539,8 +18545,11 @@ fn collect_mir_sum_types<'a>(
                             )
                         })
                         .unwrap_or_default()
-                        .iter()
-                        .map(|ty| mir::normalize_mir_type_label(&ty.to_string()))
+                        .into_iter()
+                        .map(|ty| {
+                            let ty = final_types.without_aliases(ty);
+                            mir::normalize_mir_type_label(&ty.to_string())
+                        })
                         .collect(),
                 })
                 .collect();

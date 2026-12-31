@@ -11,6 +11,7 @@
 - WebAssembly で、文字列リテラルのパターンを使うとビルドに失敗するのを直しました。例: `match "abc" with | "abc" -> 42 | _ -> 1`。
 - WebAssembly で、文字列を `==`、`!=`、`<`、`<=`、`>`、`>=` で比べられるようにしました。以前は `target.wasm.runtime_symbol_unavailable` で拒否していました。
 - コンパイラと、コンパイルしたプログラムが PCRE2 を必要としなくなりました。Windows の配布物から `pcre2-8.dll` と `pcre2-8.lib` を除き、環境変数 `PCRE2_PREFIX` と vcpkg の準備は不要になりました。
+- `--backend cranelift` と `--backend qbe` で、`type T = | Ready(Message)` のように名前付きのレコード型を持つ列挙が「未対応の型」として拒否されるのを直しました。
 - **互換性のない変更:** C のポインタの操作を `std.interop.c.pointer` から `base.intrinsics` へ移しました。`use base.intrinsics as C` と書きます。古い名前は `language.module.moved` で拒否し、移動先を案内します。
 - **互換性のない変更:** 標準ライブラリから次の公開 API を外しました。別名は残していません。[代わりに使うもの](libraries/std/maintenance.md#標準ライブラリに置かないもの)
   - 監査の記録、権限と実行環境の問い合わせ（`std.system.audit`、`capability`、`inspect`、`runtime`、`diagnostics`、`profile.host.capability` の照会）。起動時の権限の検査はこれまでどおり働きます。リアルタイム処理とハードウェアカウンターのプラグインは読み込めますが、Reml から呼ぶ操作はなくなりました。
