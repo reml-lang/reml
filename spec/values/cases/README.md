@@ -28,6 +28,10 @@ python3 dev/examples/check_conformance.py --area values
 | [パターン](../patterns.md) | [bnf-match-range-inclusive-ok](core/match_expr/bnf-match-range-inclusive-ok.reml) | 受理 |
 | [パターン](../patterns.md) | [bnf-match-nested-tail-ok](core/match_expr/bnf-match-nested-tail-ok.reml) | 受理、終了値 42 |
 | [パターン](../patterns.md) | [bnf-match-slice-multiple-rest](core/match_expr/bnf-match-slice-multiple-rest.reml) | 拒否 `pattern.slice.multiple_rest` |
+| [パターン](../patterns.md) | [regex-units](patterns/regex-units.reml) | 受理、終了値 0 |
+| [パターン](../patterns.md) | [regex-invalid](patterns/regex-invalid.reml) | 拒否 `pattern.regex.invalid_syntax` |
+| [パターン](../patterns.md) | [regex-unsupported](patterns/regex-unsupported.reml) | 拒否 `pattern.regex.unsupported_feature` |
+| [パターン](../patterns.md) | [regex-too-large](patterns/regex-too-large.reml) | 拒否 `pattern.regex.too_large` |
 | [型推論](../type-inference.md) | [bnf-inference-let-generalization-ok](core/type_inference/bnf-inference-let-generalization-ok.reml) | 受理 |
 | [型推論](../type-inference.md) | [bnf-inference-value-restriction-error](core/type_inference/bnf-inference-value-restriction-error.reml) | 拒否 `language.inference.value_restriction` |
 | [型推論](../type-inference.md) | [bnf-fndecl-return-inference-error](core/type_inference/bnf-fndecl-return-inference-error.reml) | 拒否 `language.inference.return_conflict` |

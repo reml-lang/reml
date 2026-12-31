@@ -75,10 +75,8 @@ fn main() {
         }
     }
     println!("cargo:rerun-if-changed=src/orc_bridge.cpp");
-    println!("cargo:rerun-if-changed=src/engines/pcre2_version.c");
     println!("cargo:rerun-if-env-changed=LLVM_CONFIG");
     println!("cargo:rerun-if-env-changed=LLVM_LIB");
-    println!("cargo:rerun-if-env-changed=PCRE2_PREFIX");
     if env::var_os("CARGO_FEATURE_ORC_JIT").is_none() {
         return;
     }
@@ -183,15 +181,6 @@ fn main() {
         // The official LLVM 19 MSVC archive includes rpmalloc overrides while
         // Rust uses the Universal CRT. Keep the host CRT definitions.
         link_arg("/FORCE:MULTIPLE");
-        if let Some(root) = env::var_os("VCPKG_ROOT") {
-            let library_dir = PathBuf::from(root).join("installed/x64-windows/lib");
-            println!("cargo:rustc-link-search=native={}", library_dir.display());
-            // Keep this after the force-loaded native archive: link.exe scans
-            // archive members in command-line order.
-            link_arg(library_dir.join("pcre2-8.lib").display());
-        } else {
-            link_arg("pcre2-8.lib");
-        }
         for library in [
             "psapi", "shell32", "ole32", "uuid", "advapi32", "ws2_32", "ntdll",
         ] {
@@ -202,15 +191,9 @@ fn main() {
         println!("cargo:rustc-link-lib=framework=CoreFoundation");
         println!("cargo:rustc-link-lib=framework=CoreServices");
         println!("cargo:rustc-link-lib=dylib=c++");
-        if let Some(prefix) = env::var_os("PCRE2_PREFIX").filter(|value| !value.is_empty()) {
-            let library_dir = PathBuf::from(prefix).join("lib");
-            println!("cargo:rustc-link-search=native={}", library_dir.display());
-        }
-        link_arg("-lpcre2-8");
     } else if cfg!(target_os = "linux") {
         link_arg("-Wl,--export-dynamic");
         println!("cargo:rustc-link-lib=dylib=stdc++");
-        println!("cargo:rustc-link-lib=dylib=pcre2-8");
     } else {
         panic!("orc-jit is supported only on macOS, Linux, and Windows");
     }

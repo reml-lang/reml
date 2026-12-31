@@ -10,7 +10,6 @@ Build Reml IDE macOS toolchain artifacts.
 Environment:
   LLVM_PREFIX       LLVM installation prefix containing bin/clang, bin/llc, bin/opt, bin/ld64.lld.
   LLDB_PREFIX       Optional LLDB installation prefix containing bin/lldb-dap.
-  PCRE2_PREFIX      Optional PCRE2 prefix for native runtime builds.
   SKIP_X86_64=1     Build arm64-only even when --arch universal is requested.
 USAGE
 }
@@ -91,27 +90,6 @@ lipo_or_copy() {
   chmod 755 "${output}" || true
 }
 
-resolve_pcre2_prefix() {
-  if [[ -n "${PCRE2_PREFIX:-}" && -f "${PCRE2_PREFIX}/include/pcre2.h" ]]; then
-    echo "${PCRE2_PREFIX}"
-    return
-  fi
-  if command -v brew >/dev/null 2>&1; then
-    local brewed
-    brewed="$(brew --prefix pcre2 2>/dev/null || true)"
-    if [[ -n "${brewed}" && -f "${brewed}/include/pcre2.h" ]]; then
-      echo "${brewed}"
-      return
-    fi
-  fi
-  for candidate in /opt/homebrew/opt/pcre2 /usr/local/opt/pcre2 /opt/homebrew /usr/local; do
-    if [[ -f "${candidate}/include/pcre2.h" ]]; then
-      echo "${candidate}"
-      return
-    fi
-  done
-}
-
 build_rust_bin() {
   local manifest="$1"
   local bin_name="$2"
@@ -176,8 +154,6 @@ build_rust_sidecar() {
 
 build_native_runtime() {
   local -a built=()
-  local pcre2_prefix
-  pcre2_prefix="$(resolve_pcre2_prefix || true)"
 
   for arch in "${archs[@]}"; do
     local obj_dir="${out_dir}/native-runtime-${arch}"
@@ -189,9 +165,6 @@ build_native_runtime() {
       "RANLIB=ranlib"
       "MACOS_ARCH=${arch}"
     )
-    if [[ -n "${pcre2_prefix}" ]]; then
-      make_args+=("PCRE2_PREFIX=${pcre2_prefix}")
-    fi
 
     log "make native runtime (${arch})"
     make -C "${repo_root}/runtime/native" clean OBJ_DIR="${obj_dir}" >/dev/null 2>&1 || true

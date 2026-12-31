@@ -48,7 +48,7 @@ set(RUNTIME_SOURCES
     src/string_concat.c
     src/string_concat_parts.c
     src/string_data.c
-    src/regex_match.c
+    src/pattern_table.c
     src/set.c
     src/source_metadata.c
     src/tuple.c
@@ -85,24 +85,14 @@ if(REML_RUNTIME_ENABLE_DEBUG)
     target_compile_definitions(reml_runtime PUBLIC DEBUG)
 endif()
 
-find_path(PCRE2_INCLUDE_DIR pcre2.h)
-find_library(PCRE2_LIBRARY pcre2-8)
-if(NOT PCRE2_INCLUDE_DIR OR NOT PCRE2_LIBRARY)
-    message(FATAL_ERROR "PCRE2 not found. Set PCRE2_INCLUDE_DIR and PCRE2_LIBRARY.")
-endif()
 if(REML_RUNTIME_RUST_EMBEDDED)
     target_compile_definitions(reml_runtime PRIVATE REML_RUNTIME_RUST_EMBEDDED)
 endif()
 message(STATUS "Reml runtime compiler: ${CMAKE_C_COMPILER_ID} ${CMAKE_C_COMPILER_VERSION}")
 message(STATUS "Reml runtime architecture: ${CMAKE_SYSTEM_PROCESSOR}")
-message(STATUS "Reml runtime PCRE2 include: ${PCRE2_INCLUDE_DIR}")
-message(STATUS "Reml runtime PCRE2 library: ${PCRE2_LIBRARY}")
-target_include_directories(reml_runtime PRIVATE ${PCRE2_INCLUDE_DIR})
-target_link_libraries(reml_runtime PRIVATE ${PCRE2_LIBRARY})
 if(UNIX AND NOT APPLE)
     target_link_libraries(reml_runtime PRIVATE dl m)
 endif()
-target_compile_definitions(reml_runtime PRIVATE REML_RUNTIME_USE_PCRE2)
 
 function(reml_runtime_link_test_provider name)
     if((name STREQUAL "test_checked_abi_numeric" OR
@@ -120,9 +110,7 @@ function(reml_runtime_link_test_provider name)
         endif()
         # Use the provider set embedded in the Rust archive by itself.
         target_include_directories(${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
-        target_link_libraries(${name} PRIVATE
-            "${REML_RUNTIME_RUST_TEST_ARCHIVE}" ${PCRE2_LIBRARY}
-        )
+        target_link_libraries(${name} PRIVATE "${REML_RUNTIME_RUST_TEST_ARCHIVE}")
         if(APPLE)
             # Match the macOS frameworks the AOT linker passes for the Rust runtime
             # (backend/llvm/src/runtime_link.rs), including the GPU/GUI providers.

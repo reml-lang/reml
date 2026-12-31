@@ -4,6 +4,7 @@ members = [
     "compiler/contracts",
     "compiler/analysis/model",
     "compiler/mir",
+    "compiler/pattern-table",
     "compiler/backend/wasm",
     "compiler/driver",
     "compiler/driver/routes",
@@ -11,7 +12,7 @@ members = [
     "compiler/syntax",
     "tests/reml_e2e",
 ]
-default-members = ["compiler/contracts", "compiler/syntax", "compiler/mir", "compiler/analysis/model", "compiler/contracts/ids", "compiler/driver", "compiler/driver/routes"]
+default-members = ["compiler/contracts", "compiler/syntax", "compiler/mir", "compiler/pattern-table", "compiler/analysis/model", "compiler/contracts/ids", "compiler/driver", "compiler/driver/routes"]
 
 # 個別のロックファイル・出力先・ビルド設定を維持する。統合の条件は README.md を参照。
 exclude = [

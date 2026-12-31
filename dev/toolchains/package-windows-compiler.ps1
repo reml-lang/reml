@@ -32,9 +32,6 @@ $files = @{
     (Join-Path $runtimeTarget 'reml_runtime.dll.lib') = 'reml_runtime.dll.lib'
     (Join-Path $runtimeTarget 'reml_runtime.lib') = 'reml_runtime_rust.lib'
     (Join-Path $repositoryRoot 'runtime\native\build\reml_runtime.lib') = 'reml_runtime_native.lib'
-    (Join-Path $env:VCPKG_ROOT 'installed\x64-windows\bin\pcre2-8.dll') = 'pcre2-8.dll'
-    (Join-Path $env:VCPKG_ROOT 'installed\x64-windows\lib\pcre2-8.lib') = 'pcre2-8.lib'
-    (Join-Path $env:VCPKG_ROOT 'installed\x64-windows\share\pcre2\copyright') = 'licenses\pcre2.txt'
     (Join-Path $repositoryRoot 'compiler\frontend\tests\cli_examples\add.reml') = 'examples\add.reml'
     (Join-Path $PSScriptRoot 'windows-package-README.md') = 'README.md'
 }

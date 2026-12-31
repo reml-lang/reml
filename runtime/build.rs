@@ -20,50 +20,6 @@ fn cmake_profile() -> &'static str {
     }
 }
 
-fn detected_pcre2_prefix() -> Option<PathBuf> {
-    if let Some(prefix) = env::var_os("PCRE2_PREFIX") {
-        return Some(PathBuf::from(prefix));
-    }
-    [
-        PathBuf::from("/opt/homebrew/opt/pcre2"),
-        PathBuf::from("/usr/local/opt/pcre2"),
-    ]
-    .into_iter()
-    .find(|path| path.join("include").join("pcre2.h").exists())
-}
-
-fn windows_vcpkg_root() -> Option<PathBuf> {
-    env::var_os("VCPKG_ROOT")
-        .map(PathBuf::from)
-        .filter(|root| root.join("scripts/buildsystems/vcpkg.cmake").exists())
-}
-
-fn add_windows_vcpkg_config(configure: &mut Command) {
-    if env::var_os("CMAKE_TOOLCHAIN_FILE").is_some() {
-        return;
-    }
-    if let Some(root) = windows_vcpkg_root() {
-        configure.arg(format!(
-            "-DCMAKE_TOOLCHAIN_FILE={}",
-            root.join("scripts/buildsystems/vcpkg.cmake").display()
-        ));
-        configure.arg("-DVCPKG_TARGET_TRIPLET=x64-windows");
-    }
-}
-
-fn emit_windows_pcre2_link_search() {
-    let prefix = env::var_os("CMAKE_PREFIX_PATH")
-        .map(PathBuf::from)
-        .or_else(|| windows_vcpkg_root().map(|root| root.join("installed").join("x64-windows")));
-    if let Some(prefix) = prefix {
-        let library_dir = prefix.join("lib");
-        if library_dir.is_dir() {
-            println!("cargo:rustc-link-search=native={}", library_dir.display());
-        }
-    }
-    println!("cargo:rustc-link-lib=dylib=pcre2-8");
-}
-
 // GUI を組み込む構成だけで Reskia を要求する。CPU 描画に ANGLE は不要。
 fn build_gui(manifest: &Path, output: &Path, generator: &str, profile: &str, target: &str) {
     println!("cargo:rustc-check-cfg=cfg(reml_gui_desktop)");
@@ -398,10 +354,7 @@ fn main() {
         "CMAKE_GENERATOR",
         "CMAKE_PREFIX_PATH",
         "CMAKE_TOOLCHAIN_FILE",
-        "PCRE2_PREFIX",
         "REML_CMAKE_GENERATOR",
-        "VCPKG_ROOT",
-        "VCPKG_TARGET_TRIPLET",
     ] {
         println!("cargo:rerun-if-env-changed={variable}");
     }
@@ -430,13 +383,10 @@ fn main() {
             "-DCMAKE_PREFIX_PATH={}",
             Path::new(&prefix).display()
         ));
-    } else if let Some(prefix) = detected_pcre2_prefix() {
-        configure.arg(format!("-DCMAKE_PREFIX_PATH={}", prefix.display()));
     }
     if target.contains("windows-msvc") {
         // Use the MSVC ABI and Clang for C11 atomics and compiler builtins.
         configure.arg("-DCMAKE_C_COMPILER=clang.exe");
-        add_windows_vcpkg_config(&mut configure);
     }
     if target.contains("apple-darwin") {
         if target.starts_with("x86_64-") {
@@ -483,9 +433,6 @@ fn main() {
 
     println!("cargo:rustc-link-search=native={}", native_build.display());
     println!("cargo:rustc-link-lib=static=reml_runtime");
-    if target.contains("windows-msvc") {
-        emit_windows_pcre2_link_search();
-    }
 
     if target.contains("apple-darwin") {
         // The native archive can also be linked without the Rust task-scope

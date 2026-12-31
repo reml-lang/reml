@@ -5,6 +5,7 @@
 REML_FLOAT_POWI(float, reml_float_powi_f32_v1)
 REML_FLOAT_POWI(double, reml_float_powi_f64_v1)
 #include "../native/include/reml_raw_layout.h"
+#include "../native/include/reml_pattern_table.h"
 
 typedef unsigned char u8;
 typedef unsigned int u32;
@@ -455,6 +456,33 @@ void *reml_tuple_from(isize length, void **items) {
 
 void *reml_array_from(isize length, void **items) {
     return sequence_from(length, items, REML_TAG_ARRAY);
+}
+
+/* Matches whole values, like runtime/native/src/pattern_table.c. */
+_Bool reml_pattern_table_match(const u8 *data, isize length, const u8 *table) {
+    unsigned state = reml_pattern_table_start(table);
+    for (isize index = 0; index < length && state != 0; ++index)
+        state = reml_pattern_table_next(table, state, data[index]);
+    return reml_pattern_table_accepts(table, state);
+}
+
+_Bool reml_pattern_table_match_boxed(void *value, const u8 *table) {
+    if (value == (void *)0) return 0;
+    if (reml_get_type_tag(value) == REML_TAG_STRING) {
+        reml_string text = reml_unbox_string(value);
+        return reml_pattern_table_match(text.data, text.length, table);
+    }
+    if (reml_get_type_tag(value) != REML_TAG_ARRAY) return 0;
+    const reml_sequence *array = value;
+    unsigned state = reml_pattern_table_start(table);
+    for (isize index = 0; index < array->len && state != 0; ++index) {
+        void *item = array->items[index];
+        if (item == (void *)0 || reml_get_type_tag(item) != REML_TAG_INT) return 0;
+        i64 byte = reml_unbox_i64(item);
+        if (byte < 0 || byte > 255) return 0;
+        state = reml_pattern_table_next(table, state, (u8)byte);
+    }
+    return reml_pattern_table_accepts(table, state);
 }
 
 i64 reml_array_length(void *value) {

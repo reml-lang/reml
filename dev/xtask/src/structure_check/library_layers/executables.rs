@@ -46,12 +46,12 @@ const PROGRAMS: [Program; 4] = [
         allowed: Allowed::System,
         external: &[],
     },
-    // ランタイムの任意の機能が要るため、既定のフレームワークもリンクされる。
+    // 正規表現パターンはコンパイル時に表へ変換するので、外部ライブラリは要らない。
     Program {
         name: "pattern",
         source: include_str!("programs/pattern.reml"),
-        allowed: Allowed::System,
-        external: &["pcre2-8"],
+        allowed: Allowed::C,
+        external: &[],
     },
 ];
 
@@ -173,16 +173,16 @@ mod tests {
     fn 許可していないライブラリと読み込まなくなったライブラリを報告する() {
         let layers: Layers = toml::from_str(
             "[c_libraries]\nmacos = [\"System\"]\n[system_libraries]\nmacos = [\"objc\"]\n\
-             [system_frameworks]\nmacos = [\"Metal\"]\n[external_libraries]\n\"pcre2-8\" = []",
+             [system_frameworks]\nmacos = [\"Metal\"]\n[external_libraries]\n\"xkbcommon\" = []",
         )
         .unwrap();
         let output = "program:\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0)\n\
-             \t/usr/lib/libobjc.A.dylib (x)\n\t/usr/lib/libpcre2-8.0.dylib (x)\n\
+             \t/usr/lib/libobjc.A.dylib (x)\n\t/opt/lib/libxkbcommon.0.dylib (x)\n\
              \t/System/Library/Frameworks/Metal.framework/Versions/A/Metal (x)\n";
         let found = loaded(output);
         assert_eq!(
             found,
-            ["Metal", "System", "objc", "pcre2-8"]
+            ["Metal", "System", "objc", "xkbcommon"]
                 .map(str::to_owned)
                 .into()
         );
@@ -192,7 +192,7 @@ mod tests {
             allowed,
             external,
         };
-        assert!(compare(&layers, &program(Allowed::System, &["pcre2-8"]), &found).is_empty());
+        assert!(compare(&layers, &program(Allowed::System, &["xkbcommon"]), &found).is_empty());
         assert_eq!(
             compare(&layers, &program(Allowed::System, &[]), &found).len(),
             1
@@ -201,7 +201,7 @@ mod tests {
         let system = BTreeSet::from(["System".to_owned()]);
         assert!(compare(&layers, &program(Allowed::C, &[]), &system).is_empty());
         assert_eq!(
-            compare(&layers, &program(Allowed::C, &["pcre2-8"]), &system).len(),
+            compare(&layers, &program(Allowed::C, &["xkbcommon"]), &system).len(),
             1
         );
     }

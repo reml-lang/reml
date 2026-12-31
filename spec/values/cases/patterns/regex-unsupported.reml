@@ -1,0 +1,5 @@
+// 先読みは使えない。
+fn main() -> int =
+  match "abc" with
+  | r"a(?=b)" -> 1
+  | _ -> 0

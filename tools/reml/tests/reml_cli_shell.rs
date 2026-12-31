@@ -1210,6 +1210,7 @@ fn version_reports_unicode_versions_for_the_selected_execution_target() {
         ("case_folding", "17.0.0"),
         ("terminal_display_width", "15.1.0"),
         ("regex_classes", "16.0.0"),
+        ("match_regex", "16.0.0"),
     ] {
         let entry = components
             .iter()
@@ -1227,24 +1228,11 @@ fn version_reports_unicode_versions_for_the_selected_execution_target() {
             .iter()
             .find(|entry| entry["name"] == "match_regex")
             .unwrap();
-        assert_eq!(pattern["implementation"], "PCRE2");
-        if engine == "llvm_jit" && cfg!(feature = "orc-jit") {
+        assert_eq!(pattern["implementation"], "regex-syntax 0.8.8");
+        assert_eq!(pattern["data_version"], "16.0.0");
+        assert_eq!(pattern["availability"], "bundled");
+        if engine == "llvm_jit" {
             assert_eq!(native["jit_driver"], "orc");
-            assert!(pattern["inspection_error"].is_null(), "{pattern}");
-            assert!(pattern["implementation_version"].is_string(), "{pattern}");
-        }
-        if !pattern["inspection_error"].is_null() {
-            assert_eq!(pattern["availability"], "external");
-            assert!(pattern["implementation_version"].is_null());
-            assert!(pattern["data_version"].is_null());
-        } else {
-            assert!(pattern["implementation_version"].is_string(), "{pattern}");
-            if pattern["availability"] == "external_no_unicode" {
-                assert!(pattern["data_version"].is_null());
-            } else {
-                assert_eq!(pattern["availability"], "external");
-                assert!(pattern["data_version"].is_string(), "{pattern}");
-            }
         }
     }
     for target in ["wasm32-unknown-unknown", "wasm32-wasip2"] {
@@ -1252,7 +1240,11 @@ fn version_reports_unicode_versions_for_the_selected_execution_target() {
         assert_eq!(wasm["engine"], "aot");
         assert_eq!(wasm["target"], target);
         assert!(wasm["components"].as_array().unwrap().iter().all(|entry| {
-            entry["availability"] == "unsupported" && entry["data_version"].is_null()
+            if entry["name"] == "match_regex" {
+                entry["availability"] == "bundled" && entry["data_version"] == "16.0.0"
+            } else {
+                entry["availability"] == "unsupported" && entry["data_version"].is_null()
+            }
         }));
     }
     let invalid = run(&[
@@ -1286,11 +1278,9 @@ fn version_reports_unicode_versions_for_the_selected_execution_target() {
         .iter()
         .find(|entry| entry["name"] == "match_regex")
         .unwrap();
-    assert!(pattern["data_version"].is_null());
-    assert!(pattern["inspection_error"]
-        .as_str()
-        .unwrap()
-        .contains("REML_RUNTIME_PATH"));
+    // The compiler supplies the data, so a missing runtime does not hide the version.
+    assert_eq!(pattern["data_version"], "16.0.0");
+    assert!(pattern["inspection_error"].is_null());
 }
 
 #[test]

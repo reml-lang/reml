@@ -36,7 +36,6 @@ mod engines;
 /// コマンドとデバッガが使う実行環境の観測値。
 pub mod inspection {
     pub use crate::engines::native_fixture_profiles::read_audit;
-    pub use crate::engines::pcre2_version::{read as read_pcre2_version, Pcre2Version};
     pub use crate::engines::toolchain_audit;
 }
 

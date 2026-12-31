@@ -39,7 +39,7 @@ sdk_version=$(xcrun --sdk macosx --show-sdk-version) || fail 'macOS SDK のバ�
 brew_bin=/opt/homebrew/bin/brew
 [[ -x "$brew_bin" ]] || fail 'Homebrew を https://brew.sh/ の手順で /opt/homebrew に導入してください。'
 cargo_bin=${CARGO_HOME:-$HOME/.cargo}/bin
-packages=(llvm@19 lld@21 cmake ninja pcre2)
+packages=(llvm@19 lld@21 cmake ninja)
 
 if [[ "$mode" == --install ]]; then
   missing=()
@@ -62,7 +62,6 @@ fi
 
 llvm_prefix=$("$brew_bin" --prefix llvm@19)
 lld_prefix=$("$brew_bin" --prefix lld@21)
-pcre2_prefix=$("$brew_bin" --prefix pcre2)
 tool_path="$cargo_bin:$llvm_prefix/bin:$lld_prefix/bin:${brew_bin%/*}"
 case "$PATH" in
   "$tool_path"|"$tool_path:"*) ;;
@@ -72,19 +71,17 @@ export LLVM_CONFIG="$llvm_prefix/bin/llvm-config"
 # CMake の C ランタイムは Apple Clang で選択中の SDK にリンクする。
 # ORC ブリッジは Homebrew LLVM と同じ版の Clang++ でコンパイルする。
 export CC=/usr/bin/clang CXX="$llvm_prefix/bin/clang++"
-export PCRE2_PREFIX="$pcre2_prefix"
 export SDKROOT="$sdk_path"
 
 for tool in rustup cargo rustc cmake ninja make python3 llvm-config clang clang++ llc opt ld64.lld wasm-ld; do
   command -v "$tool" >/dev/null || fail "${tool} が見つかりません。--install を実行してください。"
 done
 [[ -x "$cargo_bin/rustup" && -x "$LLVM_CONFIG" && -x "$llvm_prefix/bin/clang" && -x "$CXX" \
-  && -x "$lld_prefix/bin/ld64.lld" && -x "$lld_prefix/bin/wasm-ld" \
-  && -r "$PCRE2_PREFIX/include/pcre2.h" && -r "$PCRE2_PREFIX/lib/libpcre2-8.dylib" ]] || \
-  fail 'rustup、LLVM 19、LLD 21、PCRE2 の配置を確認してください。'
+  && -x "$lld_prefix/bin/ld64.lld" && -x "$lld_prefix/bin/wasm-ld" ]] || \
+  fail 'rustup、LLVM 19、LLD 21 の配置を確認してください。'
 
 if [[ "$mode" == --env ]]; then
-  for name in PATH LLVM_CONFIG CC CXX PCRE2_PREFIX SDKROOT; do
+  for name in PATH LLVM_CONFIG CC CXX SDKROOT; do
     printf 'export %s=%q\n' "$name" "${!name}"
   done
   exit 0
@@ -106,7 +103,6 @@ printf 'LLVM %s (%s)\n' "$llvm_version" "$LLVM_CONFIG"
 ld64.lld --version
 cmake --version
 ninja --version
-printf 'PCRE2: %s\n' "$PCRE2_PREFIX"
 
 if [[ "$mode" == --smoke ]]; then
   make -C runtime/native runtime CC="$CC"

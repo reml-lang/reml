@@ -18418,14 +18418,25 @@ fn collect_function_bindings(params: &[Param], body: &Expr) -> HashSet<String> {
 
 /// Checks whether the type is a string.
 fn is_string_like(ty: &Type) -> bool {
-    matches!(ty, Type::Builtin(BuiltinType::Str))
-        || matches!(ty, Type::Builtin(BuiltinType::Bytes))
+    is_bytes(ty)
+        || matches!(ty, Type::Builtin(BuiltinType::Str))
         || matches!(
             ty,
             Type::App {
                 constructor,
                 arguments
-            } if (constructor == "Str" || constructor == "Bytes") && arguments.is_empty()
+            } if constructor == "Str" && arguments.is_empty()
+        )
+}
+
+fn is_bytes(ty: &Type) -> bool {
+    matches!(ty, Type::Builtin(BuiltinType::Bytes))
+        || matches!(
+            ty,
+            Type::App {
+                constructor,
+                arguments
+            } if constructor == "Bytes" && arguments.is_empty()
         )
 }
 
@@ -19588,11 +19599,23 @@ fn validate_pattern_against_type(
                 ));
             }
         }
-        PatternKind::Regex { .. } => {
+        PatternKind::Regex { pattern: regex, .. } => {
             if !is_string_like(target_ty) && !is_unknown_type(target_ty) {
                 violations.push(TypecheckViolation::pattern_regex_unsupported_target(
                     pattern.span,
                     target_ty.label(),
+                ));
+            }
+            let unit = if is_bytes(target_ty) {
+                reml_pattern_table::Unit::Byte
+            } else {
+                reml_pattern_table::Unit::Scalar
+            };
+            if let Err(error) = reml_pattern_table::compile(regex, unit) {
+                violations.push(TypecheckViolation::pattern_regex_rejected(
+                    pattern.span,
+                    regex,
+                    &error,
                 ));
             }
         }

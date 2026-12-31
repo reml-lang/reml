@@ -112,16 +112,6 @@ make clean && DEBUG=1 make runtime && DEBUG=1 make test
 make clean
 ```
 
-### PCRE2（正規表現）
-
-正規表現は PCRE2 を必須とします。PCRE2 を標準とは異なる場所に入れている場合:
-
-```bash
-PCRE2_PREFIX=/path/to/pcre2 make runtime
-```
-
-アプリケーションのリンク時には `-lpcre2-8` が必要です。
-
 ### Windows（MSVC ABI）でのビルド
 
 リポジトリのルートでツールチェーンを読み込み、Clang で C ランタイムをビルドする。

@@ -74,7 +74,6 @@ venv/
 /runtime/core/target
 /runtime/ffi/target
 /runtime/hosts/adapter/target
-runtime/native/build-pcre2/
 # CMake/Makeの用途別native build tree。契約から生成するnative/generatedは含めない。
 runtime/native/build-*/
 runtime/*/build/

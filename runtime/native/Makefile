@@ -11,14 +11,12 @@
 CC = clang
 AR = ar
 RANLIB =
-CFLAGS = -Wall -Wextra -std=c11 -O2 -g -DREML_RUNTIME_USE_PCRE2
+CFLAGS = -Wall -Wextra -std=c11 -O2 -g
 LDFLAGS =
 INCLUDES = -Iinclude
 CROSS ?= 0
 CROSS_PREFIX ?= x86_64-unknown-linux-gnu
 CROSS_SYSROOT ?=
-PCRE2_PREFIX ?=
-PCRE2_LIB ?= pcre2-8
 MACOS_ARCH ?=
 
 ifeq ($(CROSS),1)
@@ -45,14 +43,9 @@ LDFLAGS += --sysroot=$(CROSS_SYSROOT)
 endif
 endif
 
-ifneq ($(strip $(PCRE2_PREFIX)),)
-CFLAGS += -I$(PCRE2_PREFIX)/include
-LDFLAGS += -L$(PCRE2_PREFIX)/lib
-endif
 ifneq ($(strip $(REML_RUNTIME_IO_HOOK_STRICT)),)
 CFLAGS += -DREML_RUNTIME_IO_HOOK_STRICT
 endif
-LDFLAGS += -l$(PCRE2_LIB)
 
 # Configure platform-specific flags and the macOS SDK path when available.
 UNAME_S := $(shell uname -s)
@@ -135,6 +128,7 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c Makefile
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(OBJ_DIR)/fixed_integer.o: include/reml_fixed_integer.h
+$(OBJ_DIR)/pattern_table.o: include/reml_pattern_table.h
 
 # Build and run the tests.
 test: $(TEST_BINARIES)

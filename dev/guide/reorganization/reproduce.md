@@ -4,7 +4,7 @@
 
 ## 作業領域と基本検査
 
-[開発環境の準備](../../../docs/guides/tooling/macos-development-setup.md)に従い LLVM 19、MLIR、PCRE2 と Node.js 24 を用意する。以下は[作業領域](../../storage/README.md)を分ける例。作業用のシェルを開き、各段階を同じシェルで実行する。
+[開発環境の準備](../../../docs/guides/tooling/macos-development-setup.md)に従い LLVM 19、MLIR と Node.js 24 を用意する。以下は[作業領域](../../storage/README.md)を分ける例。作業用のシェルを開き、各段階を同じシェルで実行する。
 
 ```sh
 export REML_WORK_ROOT="${REML_WORK_ROOT:-$PWD/build/work}"

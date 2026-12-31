@@ -12,7 +12,6 @@
 W=$(mktemp -d "${REML_WORK_ROOT:?}/runs/gui.XXXXXXXX")
 export PATH="/opt/homebrew/opt/llvm@19/bin:/opt/homebrew/opt/lld@21/bin:$PATH"
 export LLVM_CONFIG=/opt/homebrew/opt/llvm@19/bin/llvm-config
-export PCRE2_PREFIX=/opt/homebrew/opt/pcre2
 sh libraries/native/tests/run-aot-macos.sh "$W/aot-check"
 export REML_DESKTOP_EXAMPLES="$W/desktop-examples"
 sh libraries/native/tests/run-aot-macos.sh "$W/aot-check" examples

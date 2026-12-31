@@ -95,8 +95,8 @@ const INTRINSIC_VALUE_BOOL: &str = "@reml_value_bool";
 const INTRINSIC_VALUE_PTR: &str = "@reml_value_ptr";
 const INTRINSIC_VALUE_STR: &str = "@reml_value_str";
 const INTRINSIC_MATCH_CHECK: &str = "@reml_match_check";
-const INTRINSIC_REGEX_MATCH: &str = "@reml_regex_match_len";
-const INTRINSIC_REGEX_MATCH_BOXED: &str = "@reml_regex_match_boxed_len";
+const INTRINSIC_PATTERN_TABLE_MATCH: &str = "@reml_pattern_table_match";
+const INTRINSIC_PATTERN_TABLE_MATCH_BOXED: &str = "@reml_pattern_table_match_boxed";
 const INTRINSIC_FIELD_ACCESS: &str = "@reml_field_access";
 const INTRINSIC_IO_METADATA_SIZE: &str = "@reml_std_io_metadata_size";
 const INTRINSIC_IO_METADATA_PERMISSIONS: &str = "@reml_std_io_metadata_permissions";
@@ -15725,19 +15725,6 @@ fn register_string_eq_decl(ssa: &mut LlvmBuilder) {
     ssa.register_decl(decl);
 }
 
-/// Registers the regular expression match intrinsic.
-fn register_regex_match_decl(ssa: &mut LlvmBuilder, symbol: &str, target_ty: &str) {
-    let decl = format!(
-        "declare {} {}({}, {}, {})",
-        ssa.bool_type(),
-        symbol,
-        target_ty,
-        ssa.pointer_type(),
-        ssa.target_sized_integer_type()
-    );
-    ssa.register_decl(decl);
-}
-
 /// Registers the index access intrinsic.
 fn register_index_access_decl(ssa: &mut LlvmBuilder) {
     let decl = format!(
@@ -29133,29 +29120,56 @@ fn emit_pattern_cond(
                 operand: target_operand.into(),
                 instrs,
             };
-            let (symbol, target) =
+            let (mut instrs, symbol, mut args) =
                 if target_ty == ssa.pointer_type() && pattern.ty.as_deref() != Some("Str") {
-                    (INTRINSIC_REGEX_MATCH_BOXED, target)
-                } else {
                     (
-                        INTRINSIC_REGEX_MATCH,
-                        ensure_string_value(target, ssa, "正規表現パターン"),
+                        target.instrs,
+                        INTRINSIC_PATTERN_TABLE_MATCH_BOXED,
+                        vec![(target.ty, target.operand)],
+                    )
+                } else {
+                    let target = ensure_string_value(target, ssa, "正規表現パターン");
+                    let data = ssa.new_tmp("regex_data");
+                    let length = ssa.new_tmp("regex_length");
+                    let mut instrs = target.instrs;
+                    for (index, part) in [&data, &length].into_iter().enumerate() {
+                        instrs.push(LlvmInstr::Raw(format!(
+                            "{part} = extractvalue {} {}, {index}",
+                            target.ty, target.operand
+                        )));
+                    }
+                    (
+                        instrs,
+                        INTRINSIC_PATTERN_TABLE_MATCH,
+                        vec![
+                            (ssa.pointer_type(), data),
+                            (ssa.target_sized_integer_type(), length),
+                        ],
                     )
                 };
-            let mut instrs = target.instrs;
-            register_regex_match_decl(ssa, symbol, &target.ty);
-            let (regex_ptr, regex_instrs) = emit_string_literal_ptr(regex, ssa);
-            instrs.extend(regex_instrs);
+            let unit = match pattern.ty.as_deref() {
+                Some("Bytes") => reml_pattern_table::Unit::Byte,
+                _ => reml_pattern_table::Unit::Scalar,
+            };
+            // The type checker has already rejected patterns without a table.
+            let table = reml_pattern_table::compile(regex, unit)
+                .unwrap_or_else(|error| panic!("正規表現パターン `{regex}`: {error}"));
+            let (global_name, _) = ssa.string_pool.borrow_mut().intern(&table);
+            args.push((ssa.pointer_type(), global_name));
+            ssa.register_decl(format!(
+                "declare {} {symbol}({})",
+                ssa.bool_type(),
+                args.iter()
+                    .map(|(ty, _)| ty.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ));
             let call_result = ssa.new_tmp("regex");
             instrs.push(LlvmInstr::Call {
                 result: Some(call_result.clone()),
                 ret_ty: ssa.bool_type(),
                 callee: symbol.into(),
-                args: vec![
-                    (target.ty, target.operand),
-                    (ssa.pointer_type(), regex_ptr),
-                    (ssa.target_sized_integer_type(), regex.len().to_string()),
-                ],
+                args,
             });
             let cond = ssa.new_tmp("cmp");
             instrs.push(LlvmInstr::Icmp {

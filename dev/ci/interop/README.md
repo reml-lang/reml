@@ -1,6 +1,6 @@
 # macOS arm64 の C 連携試験
 
-[開発環境の準備](../../../docs/guides/tooling/macos-development-setup.md)に従って LLVM、PCRE2 と実行系を用意し、[C 束縛の生成器](../../../tools/bindgen/README.md)をビルドする。既定ではシステムの一時領域を使う。変更するときは `TMPDIR` に書き込み可能なディレクトリを指定する。既定のデバッグ用実行ファイルを使わない場合は `REML` と `REML_BINDGEN` に絶対パスを設定する。
+[開発環境の準備](../../../docs/guides/tooling/macos-development-setup.md)に従って LLVM と実行系を用意し、[C 束縛の生成器](../../../tools/bindgen/README.md)をビルドする。既定ではシステムの一時領域を使う。変更するときは `TMPDIR` に書き込み可能なディレクトリを指定する。既定のデバッグ用実行ファイルを使わない場合は `REML` と `REML_BINDGEN` に絶対パスを設定する。
 
 リポジトリのルートで個別に実行する。
 

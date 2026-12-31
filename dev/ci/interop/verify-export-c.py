@@ -28,10 +28,8 @@ def verify(work):
     env = dict(os.environ)
     run(work, env, [REML, "export-c", work, "--output-dir", output])
     executable = work / "c-export-example"
-    prefix = Path(os.environ.get("PCRE2_PREFIX", "/opt/homebrew/opt/pcre2"))
     args = ["xcrun", "--sdk", "macosx", "clang", "-std=c11", "-Wall", "-Wextra", "-Werror",
-            "-I", output, FIXTURES / "c-export-main.c", output / "libreml_exports.a",
-            "-L", prefix / "lib", "-lpcre2-8"]
+            "-I", output, FIXTURES / "c-export-main.c", output / "libreml_exports.a"]
     for framework in ("CoreFoundation", "CoreServices", "Foundation", "Metal", "ImageIO",
                       "CoreGraphics", "AppKit", "UserNotifications"):
         args.extend(["-framework", framework])

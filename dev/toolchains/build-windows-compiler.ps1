@@ -65,7 +65,6 @@ try {
         "-DCMAKE_C_COMPILER=$((Get-Command clang -ErrorAction Stop).Source)",
         "-DCMAKE_MAKE_PROGRAM=$ninja",
         "-DCMAKE_BUILD_TYPE=$Configuration",
-        "-DCMAKE_PREFIX_PATH=$env:CMAKE_PREFIX_PATH",
         '-DBUILD_TESTING=OFF'
     )
     Invoke-Checked $cmake @('--build', $nativeBuild, '--config', $Configuration)
@@ -88,9 +87,8 @@ try {
     $env:REML_RUST_RUNTIME_PATH = Join-Path $runtimeTarget 'reml_runtime.lib'
     $reml = Join-Path $executionTarget 'reml.exe'
     if (-not $SkipOrc) {
-        # The isolated ORC executor loads these DLLs from its own directory.
+        # The isolated ORC executor loads this DLL from its own directory.
         Copy-Item -LiteralPath $env:REML_ORC_RUNTIME_DYNAMIC -Destination $executionTarget -Force
-        Copy-Item -LiteralPath (Join-Path $env:PCRE2_PREFIX 'bin\pcre2-8.dll') -Destination $executionTarget -Force
     }
     $sample = Join-Path $repositoryRoot 'tests\examples\execution\println_runtime.reml'
     Test-RemlOutput $reml $sample 'mir'

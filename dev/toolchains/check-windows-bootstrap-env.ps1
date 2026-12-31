@@ -47,12 +47,6 @@ function Invoke-VersionCommand {
     }
 }
 
-$pcre2Prefix = if ($env:VCPKG_ROOT) {
-    Join-Path $env:VCPKG_ROOT 'installed\x64-windows'
-} else {
-    '__missing_vcpkg_root__'
-}
-
 $checks = @(
     @{
         Name = "Rust/Cargo (MSVC)"
@@ -125,27 +119,6 @@ $checks = @(
         Required = $true
         MinimumVersion = "1.11"
         VersionCommand = { ninja --version }
-    },
-    @{
-        Name = "vcpkg"
-        Commands = @("vcpkg")
-        Category = "build"
-        Required = $true
-        MinimumVersion = "2025"
-        VersionCommand = { vcpkg version | Select-Object -First 1 }
-    },
-    @{
-        Name = "PCRE2 x64-windows"
-        Commands = @()
-        Paths = @(
-            (Join-Path $pcre2Prefix 'include\pcre2.h'),
-            (Join-Path $pcre2Prefix 'lib\pcre2-8.lib'),
-            (Join-Path $pcre2Prefix 'bin\pcre2-8.dll')
-        )
-        Category = "build"
-        Required = $true
-        MinimumVersion = "8-bit ABI"
-        VersionCommand = { vcpkg list pcre2:x64-windows }
     },
     @{
         Name = "jq"

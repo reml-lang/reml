@@ -3350,13 +3350,15 @@ fn match_tagged_pattern(
                 }
                 _ => return Ok(None),
             };
-            regex::bytes::RegexBuilder::new(&format!(r"\A(?:{regex})\z"))
-                .unicode(false)
-                .build()
-                .map_err(|error| {
-                    MirDiagnostic::new("execution.mir.regex_pattern_invalid", error.to_string())
-                })?
-                .is_match(bytes)
+            let unit = match value {
+                _ if pattern_ty == Some("Bytes") => reml_pattern_table::Unit::Byte,
+                MirValue::ByteBuffer(_) => reml_pattern_table::Unit::Byte,
+                _ => reml_pattern_table::Unit::Scalar,
+            };
+            let table = reml_pattern_table::compile(regex, unit).map_err(|error| {
+                MirDiagnostic::new("execution.mir.regex_pattern_invalid", error.to_string())
+            })?;
+            reml_pattern_table::is_match(&table, bytes)
         }
     };
     Ok(matched.then_some(bindings))

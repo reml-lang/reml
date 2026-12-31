@@ -15,7 +15,6 @@ _reml_setup_linux_toolchain() {
     export LD_LIBRARY_PATH="$library_dir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
     export LIBRARY_PATH="$library_dir${LIBRARY_PATH:+:$LIBRARY_PATH}"
     export CMAKE_PREFIX_PATH="$prefix/usr${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
-    export PCRE2_PREFIX="${PCRE2_PREFIX:-$prefix/usr}"
     # ORC executor は既定で環境をクリアするため、user-local の LLVM を
     # LD_LIBRARY_PATH だけに依存せずロードできるようにする。
     local rpath="-C link-arg=-Wl,-rpath,$library_dir"

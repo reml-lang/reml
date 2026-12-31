@@ -1,9 +1,8 @@
 //! Internal engine that builds an AOT executable from source and runs it immediately.
 
-use super::pcre2_version::{self, Pcre2Version};
 use crate::cache::{
     fingerprint_bytes, fingerprint_file, sync_directory, sync_file, CacheLookupStatus,
-    CompileCache, CompileCacheFingerprint, WINDOWS_PCRE2_DLL,
+    CompileCache, CompileCacheFingerprint,
 };
 use crate::native_aot::{
     tool_path, tool_path_from, LlvmRoute, NativeAotOptions, NativeAotTarget, NativeBackend,
@@ -16,7 +15,7 @@ use reml_contracts::execution::{
     ExecutionTerminationKind,
 };
 use reml_llvm_backend::runtime_link::{
-    find_runtime_library, find_rust_runtime_library, generate_link_command_with_pcre2, Platform,
+    find_runtime_library, find_rust_runtime_library, generate_link_command, Platform,
 };
 use std::collections::BTreeMap;
 use std::fs::{self, OpenOptions};
@@ -266,7 +265,6 @@ struct SelectedTools {
     qbe: Option<(PathBuf, PathBuf)>,
     link_driver: Option<PathBuf>,
     linker: Option<PathBuf>,
-    pcre2: WindowsPcre2,
 }
 
 impl SelectedTools {
@@ -313,68 +311,7 @@ impl SelectedTools {
             qbe,
             link_driver,
             linker,
-            pcre2: WindowsPcre2::discover(),
         })
-    }
-}
-
-#[derive(Default)]
-struct WindowsPcre2 {
-    import: Option<PathBuf>,
-    dll: Option<PathBuf>,
-}
-
-impl WindowsPcre2 {
-    fn stage(&self, workspace: &Path) -> io::Result<Option<PathBuf>> {
-        self.dll
-            .as_ref()
-            .map(|path| {
-                let destination = workspace.join(WINDOWS_PCRE2_DLL);
-                fs::copy(path, &destination)?;
-                Ok(destination)
-            })
-            .transpose()
-    }
-
-    fn discover() -> Self {
-        if !cfg!(windows) {
-            return Self::default();
-        }
-        let vcpkg = std::env::var_os("VCPKG_ROOT")
-            .filter(|root| !root.is_empty())
-            .map(|root| PathBuf::from(root).join("installed/x64-windows"));
-        let executable = std::env::current_exe().ok();
-        Self::from_locations(
-            vcpkg.as_deref(),
-            executable.as_deref().and_then(Path::parent),
-        )
-    }
-
-    fn from_locations(vcpkg_prefix: Option<&Path>, bundled_bin: Option<&Path>) -> Self {
-        let existing = |directory: Option<&Path>, name: &str| {
-            directory
-                .map(|path| path.join(name))
-                .filter(|path| path.is_file())
-        };
-        let vcpkg = Self {
-            import: existing(vcpkg_prefix, "lib/pcre2-8.lib"),
-            dll: existing(vcpkg_prefix, "bin/pcre2-8.dll"),
-        };
-        let bundled = Self {
-            import: existing(bundled_bin, "pcre2-8.lib"),
-            dll: existing(bundled_bin, WINDOWS_PCRE2_DLL),
-        };
-        if vcpkg.import.is_some() {
-            vcpkg
-        } else if bundled.import.is_some() {
-            bundled
-        } else {
-            // Support existing distributions whose import library is present only in LIB.
-            Self {
-                import: None,
-                dll: vcpkg.dll.or(bundled.dll),
-            }
-        }
     }
 }
 
@@ -382,15 +319,13 @@ fn native_link_args(
     toolchain: &CompileRunToolchain,
     input: &Path,
     executable: &Path,
-    pcre2: &WindowsPcre2,
 ) -> Result<Vec<String>, String> {
-    let link = generate_link_command_with_pcre2(
+    let link = generate_link_command(
         Platform::detect(),
         input,
         &toolchain.runtime_native,
         &toolchain.runtime_rust,
         executable,
-        pcre2.import.as_deref(),
     )
     .map_err(|error| error.to_string())?;
     Ok(link
@@ -400,9 +335,20 @@ fn native_link_args(
         .collect())
 }
 
-pub fn pcre2_version() -> Result<Pcre2Version, String> {
-    let probe = native_version_probe(include_bytes!("pcre2_version.c"), "PCRE2")?;
-    pcre2_version::read(&probe.1, &[], "AOTで使うPCRE2の照会")
+fn run_probe(program: &Path, args: &[String], stage: &str) -> Result<Vec<u8>, String> {
+    let output = crate::command_output(program, args, None, Some(10_000), true)
+        .map_err(|error| format!("{stage}を起動できません ({})。{error}", program.display()))?;
+    if output.timed_out {
+        return Err(format!("{stage}がタイムアウトしました"));
+    }
+    if !output.status.success() {
+        return Err(format!(
+            "{stage}に失敗しました ({})。{}",
+            output.status,
+            String::from_utf8_lossy(&output.stderr).trim()
+        ));
+    }
+    Ok(output.stdout)
 }
 
 pub fn official_locale_data_version() -> Result<String, String> {
@@ -410,7 +356,7 @@ pub fn official_locale_data_version() -> Result<String, String> {
         include_bytes!("official_locale_version.c"),
         "official.locale",
     )?;
-    let output = pcre2_version::run(&probe.1, &[], "AOTで使うofficial.localeの照会")?;
+    let output = run_probe(&probe.1, &[], "AOTで使うofficial.localeの照会")?;
     let text = String::from_utf8(output)
         .map_err(|_| "official.localeの版情報がUTF-8ではありません".to_string())?;
     let version = text.trim();
@@ -436,12 +382,8 @@ fn native_version_probe(
     fs::write(&source, source_bytes)
         .map_err(|error| format!("{provider}照会用のソースを書き込めません。{error}"))?;
 
-    let pcre2 = WindowsPcre2::discover();
-    pcre2
-        .stage(directory.path())
-        .map_err(|error| format!("PCRE2のDLLを照会用の領域に配置できません。{error}"))?;
-    let args = native_link_args(&toolchain, &source, &executable, &pcre2)?;
-    pcre2_version::run(
+    let args = native_link_args(&toolchain, &source, &executable)?;
+    run_probe(
         &toolchain.linker,
         &args,
         &format!("AOTで使う{provider}のリンク"),
@@ -524,7 +466,7 @@ fn build_plan(
     } else {
         "program"
     });
-    let mut link_args = native_link_args(toolchain, &object, &executable, &selected.pcre2)?;
+    let mut link_args = native_link_args(toolchain, &object, &executable)?;
     if let Some(linker) = &selected.linker {
         // clang-cl selects lld-link with -fuse-ld=lld and searches -B paths first.
         let argument = if selected.target == Some(NativeAotTarget::WindowsX64) {
@@ -871,12 +813,6 @@ fn cache_fingerprint(
     ] {
         inputs.push(fingerprint_file(role, path).map_err(|e| e.to_string())?);
     }
-    if let Some(dll) = &selected.pcre2.dll {
-        inputs.push(fingerprint_file("runtime_pcre2", dll).map_err(|e| e.to_string())?);
-    }
-    if let Some(import) = &selected.pcre2.import {
-        inputs.push(fingerprint_file("runtime_pcre2_import", import).map_err(|e| e.to_string())?);
-    }
     if options.native_aot != NativeAotOptions::default() {
         if let Some(driver) = &selected.link_driver {
             inputs
@@ -958,14 +894,6 @@ fn cache_fingerprint(
     ));
     if cfg!(target_os = "linux") {
         compile_environment.push(("reml.compile.relocation_model".into(), "pic".into()));
-    }
-    if cfg!(target_os = "macos") {
-        if let Some(prefix) = std::env::var_os("PCRE2_PREFIX").filter(|value| !value.is_empty()) {
-            compile_environment.push((
-                "reml.compile.pcre2_prefix".into(),
-                prefix.to_string_lossy().into_owned(),
-            ));
-        }
     }
     if let Some(target) = selected.target {
         compile_environment.extend([
@@ -1160,16 +1088,6 @@ pub fn compile_and_run_with_file_provider(
         Ok(value) => value,
         Err(error) => return setup_failure(options, "execution.aot.link_plan_failed", error),
     };
-    let pcre2 = match selected.pcre2.stage(workspace) {
-        Ok(path) => path,
-        Err(error) => {
-            return setup_failure(
-                options,
-                "execution.aot.runtime_stage_failed",
-                error.to_string(),
-            )
-        }
-    };
     let expected = ExecutionCompatibility::current(&options.compiler_version);
     let mut outcome = run_aot_lane_mode(
         &plan,
@@ -1210,13 +1128,7 @@ pub fn compile_and_run_with_file_provider(
                         .collect(),
                 });
             let runtime_profiles = super::native_fixture_profiles::read_audit(&outcome.audit);
-            match cache.publish_with_pcre2(
-                key,
-                &plan.executable,
-                pcre2.as_deref(),
-                config,
-                runtime_profiles,
-            ) {
+            match cache.publish(key, &plan.executable, config, runtime_profiles) {
                 Ok(_) => outcome.audit.push(serde_json::json!({
                     "event": "execution.cache_published",
                     "cache_key": &key[..key.len().min(12)],
@@ -1302,13 +1214,6 @@ pub fn compile_native_artifact(
         Ok(value) => value,
         Err(error) => return setup_failure(options, "execution.aot.link_plan_failed", error),
     };
-    if let Err(error) = selected.pcre2.stage(workspace) {
-        return setup_failure(
-            options,
-            "execution.aot.runtime_stage_failed",
-            error.to_string(),
-        );
-    }
     let expected = ExecutionCompatibility::current(&options.compiler_version);
     let mut outcome = run_aot_lane_mode(&plan, &expected, false, options.native_aot.backend, false);
     record_native_selection(&mut outcome, options, toolchain, &selected);
@@ -1497,38 +1402,6 @@ impl Drop for ArtifactPublishLock {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn windows_pcre2_uses_the_dll_next_to_the_selected_import_library() {
-        let root = tempfile::tempdir().unwrap();
-        let vcpkg = root.path().join("vcpkg");
-        let bundled = root.path().join("tools");
-        fs::create_dir_all(vcpkg.join("bin")).unwrap();
-        fs::create_dir_all(vcpkg.join("lib")).unwrap();
-        fs::create_dir(&bundled).unwrap();
-        let vcpkg_import = vcpkg.join("lib/pcre2-8.lib");
-        let vcpkg_dll = vcpkg.join("bin").join(WINDOWS_PCRE2_DLL);
-        let bundled_import = bundled.join("pcre2-8.lib");
-        let bundled_dll = bundled.join(WINDOWS_PCRE2_DLL);
-        for path in [&vcpkg_dll, &bundled_import, &bundled_dll] {
-            fs::write(path, b"fixture").unwrap();
-        }
-
-        let discover = || WindowsPcre2::from_locations(Some(&vcpkg), Some(&bundled));
-        let selected = discover();
-        assert_eq!(selected.import.as_deref(), Some(bundled_import.as_path()));
-        assert_eq!(selected.dll.as_deref(), Some(bundled_dll.as_path()));
-
-        fs::write(&vcpkg_import, b"fixture").unwrap();
-        let selected = discover();
-        assert_eq!(selected.import.as_deref(), Some(vcpkg_import.as_path()));
-        assert_eq!(selected.dll.as_deref(), Some(vcpkg_dll.as_path()));
-
-        fs::remove_file(&vcpkg_dll).unwrap();
-        let selected = discover();
-        assert_eq!(selected.import.as_deref(), Some(vcpkg_import.as_path()));
-        assert_eq!(selected.dll, None);
-    }
 
     #[test]
     fn distribution_runtime_prefers_lib_to_the_bin_directory() {
@@ -1809,8 +1682,13 @@ mod tests {
 
         // Single-file build keeps the monolithic LLVM path.
         let single_opts = options(source.clone(), cache_root.clone());
-        let single_plan =
-            build_plan(&single_opts, &toolchain, &SelectedTools::default(), &workspace).unwrap();
+        let single_plan = build_plan(
+            &single_opts,
+            &toolchain,
+            &SelectedTools::default(),
+            &workspace,
+        )
+        .unwrap();
         let single_fe = &single_plan.stages[0].args;
         assert!(single_fe.contains(&"--incremental-cache-dir".to_string()));
         let single_be = &single_plan.stages[1].args;
@@ -1820,8 +1698,13 @@ mod tests {
         // Multi-module build switches backend to CGU cache mode.
         let mut multi_opts = options(source, cache_root.clone());
         multi_opts.source_modules = vec![helper];
-        let multi_plan =
-            build_plan(&multi_opts, &toolchain, &SelectedTools::default(), &workspace).unwrap();
+        let multi_plan = build_plan(
+            &multi_opts,
+            &toolchain,
+            &SelectedTools::default(),
+            &workspace,
+        )
+        .unwrap();
         let multi_fe = &multi_plan.stages[0].args;
         assert!(multi_fe.contains(
             &cache_root

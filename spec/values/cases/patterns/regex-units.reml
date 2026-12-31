@@ -1,0 +1,28 @@
+// `string` は1文字、`bytes` は1バイトを単位にして、全体を照合する。
+fn text(value: string) -> string =
+  match value with
+  | r"." -> "1文字"
+  | r"\d+" -> "数字"
+  | r"(a+)+b|a+" -> "aの並び"
+  | r"[ぁ-ん]+" -> "ひらがな"
+  | r"\w+" -> "英数字"
+  | _ -> "その他"
+
+fn raw(value: bytes) -> string =
+  match value with
+  | r"." -> "1バイト"
+  | r"..." -> "3バイト"
+  | _ -> "その他"
+
+fn main() -> int {
+  println(text("か"))
+  println(text("123"))
+  println(text("１２"))
+  println(text("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))
+  println(text("ひらがな"))
+  println(text("a_1"))
+  println(text("前 123"))
+  println(raw(std.text.utf8.encode("a")))
+  println(raw(std.text.utf8.encode("か")))
+  0
+}

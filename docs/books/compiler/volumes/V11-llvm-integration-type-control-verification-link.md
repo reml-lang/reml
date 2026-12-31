@@ -2,6 +2,8 @@
 
 > **2026-09-21 current差分:** LLVMはtyped execution graphを未対応としてpreflight拒否する。旧plan向けmetadata-only module例外や構成要素scoreは現行契約に残さない。
 
+> **2026年12月の変更。** `match` の正規表現パターンは、コンパイル時に照合表へ変換するようになり、PCRE2 と vcpkg は要らなくなりました。PCRE2 に触れる説明は、当時のソースの解説として残しています。現在の規則は [正規表現パターン](../../../../spec/values/patterns.md#正規表現パターン)、変換は [compiler/pattern-table](../../../../compiler/pattern-table/README.md) を参照してください。
+
 ## MIRをLLVM IRへ変える――型、制御フロー、検証、リンク
 
 V10では、コンパイル済み成果物をどのengineへ渡し、実行結果をどう正規化するかを読みました。本巻では、その一段手前へ戻ります。frontendが作った共有MIRを、LLVMが受理できるmoduleへ変えるbackendです。ここは「MIRの構文をLLVMの構文へ置換する場所」ではありません。targetごとのpointer幅とABIを決め、source languageの値を具体的なmemory表現へ落とし、式の入れ子をSSAのbasic blockへほどき、runtimeとの呼出規約を合わせ、最後に公開してよいIRかを判定する場所です。

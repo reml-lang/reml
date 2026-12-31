@@ -176,6 +176,62 @@ impl TypecheckViolation {
         }
     }
 
+    /// Builds a diagnostic for a regex pattern that cannot become a transition table.
+    pub(in crate::typeck::driver) fn pattern_regex_rejected(
+        span: Span,
+        pattern: &str,
+        error: &reml_pattern_table::Error,
+    ) -> Self {
+        use reml_pattern_table::ErrorKind;
+        let (kind, code, message) = match error.kind {
+            ErrorKind::Syntax => (
+                TypecheckViolationKind::PatternRegexInvalidSyntax,
+                "pattern.regex.invalid_syntax",
+                "正規表現パターンの構文が不正です。",
+            ),
+            ErrorKind::Unsupported => (
+                TypecheckViolationKind::PatternRegexUnsupportedFeature,
+                "pattern.regex.unsupported_feature",
+                "正規表現パターンでは、後方参照、先読み、後読みを使えません。",
+            ),
+            ErrorKind::TooLarge => (
+                TypecheckViolationKind::PatternRegexTooLarge,
+                "pattern.regex.too_large",
+                "正規表現パターンの照合表が大きすぎます。",
+            ),
+        };
+        let mut notes = Vec::new();
+        if let Some((start, end)) = error.range {
+            let position = pattern.get(..start).map_or(0, |text| text.chars().count()) + 1;
+            let found = pattern.get(start..end).unwrap_or_default();
+            notes.push(ViolationNote::plain(format!(
+                "パターンの {position} 文字目 `{found}`: {}",
+                error.detail
+            )));
+        }
+        if error.kind == ErrorKind::TooLarge {
+            notes.push(ViolationNote::plain(
+                "繰り返しの上限を外すか、`\\p{...}` の代わりに狭い範囲を書いてください。長さは `when` で調べられます。",
+            ));
+        }
+        Self {
+            kind,
+            code,
+            message: message.to_string(),
+            span: Some(span),
+            notes,
+            capability: None,
+            function: None,
+            expected: None,
+            recover: None,
+            iterator_stage: None,
+            capability_mismatch: None,
+            pattern_missing_variants: None,
+            pattern_missing_ranges: None,
+            pattern_range: None,
+        }
+    }
+
     /// Builds a diagnostic for a range pattern type mismatch.
     pub(in crate::typeck::driver) fn pattern_range_type_mismatch(
         span: Span,

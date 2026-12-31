@@ -5,6 +5,6 @@ use std.errors
 fn main() -> int {
   let value = 42
   match value with
-  | r"^\\d+$" as digits -> 1
+  | r"\d+" as digits -> 1
   | _ -> 0
 }

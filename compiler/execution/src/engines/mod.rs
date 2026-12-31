@@ -7,7 +7,6 @@ pub(crate) mod lli;
 pub(crate) mod mir_run;
 pub(crate) mod native_fixture_profiles;
 pub(crate) mod orc;
-pub(crate) mod pcre2_version;
 pub(crate) mod wasi_component;
 
 use serde_json::Value;

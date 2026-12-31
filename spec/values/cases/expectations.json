@@ -102,5 +102,9 @@
   {"input": "core/runtime/lambda-typed-ok.reml", "rule": "expressions", "outcome": "accept", "exit": 0, "stdout": ["2 8 7 5", "12 -1", "7 1"]},
   {"input": "core/runtime/lambda-typed-return-error.reml", "rule": "expressions", "outcome": "reject", "code": "type.mismatch"},
   {"input": "core/runtime/generic-memory-layout-ok.reml", "rule": "values-and-types", "outcome": "accept"},
-  {"input": "core/runtime/generic-record-alias-nested-ok.reml", "rule": "values-and-types", "outcome": "accept", "exit": 42, "stdout": []}
+  {"input": "core/runtime/generic-record-alias-nested-ok.reml", "rule": "values-and-types", "outcome": "accept", "exit": 42, "stdout": []},
+  {"input": "patterns/regex-units.reml", "rule": "patterns", "outcome": "accept", "exit": 0, "stdout": ["1文字", "数字", "その他", "aの並び", "ひらがな", "英数字", "その他", "1バイト", "3バイト"]},
+  {"input": "patterns/regex-invalid.reml", "rule": "patterns", "outcome": "reject", "code": "pattern.regex.invalid_syntax"},
+  {"input": "patterns/regex-unsupported.reml", "rule": "patterns", "outcome": "reject", "code": "pattern.regex.unsupported_feature"},
+  {"input": "patterns/regex-too-large.reml", "rule": "patterns", "outcome": "reject", "code": "pattern.regex.too_large"}
 ]

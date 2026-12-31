@@ -6,7 +6,6 @@ reml=${2:?reml実行ファイルの絶対パスを指定してください}
 headers=${3:?ネイティブランタイムのヘッダーディレクトリを指定してください}
 native_archive=${REML_RUNTIME_PATH:?Cランタイムの絶対パスを指定してください}
 rust_archive=${REML_RUST_RUNTIME_PATH:?Rustランタイムの絶対パスを指定してください}
-pcre2_prefix=${PCRE2_PREFIX:-$(brew --prefix pcre2)}
 fixtures="$(cd "$(dirname "$0")" && pwd -P)"
 mkdir -m 700 "$workspace"
 cd "$workspace"
@@ -22,7 +21,6 @@ sed 's/@main(/@reml_unused_main(/g' artifacts/module.ll > ffi_resource_exit.ll
 clang -c ffi_resource_exit.ll -o ffi_resource_exit.o
 clang -Wall -Wextra -Werror -I "$headers" "$fixtures/ffi_resource_exit.c" \
   ffi_resource_exit.o "$native_archive" "$rust_archive" \
-  -L "$pcre2_prefix/lib" -lpcre2-8 \
   -framework CoreFoundation -framework CoreServices -framework Security -o ffi_resource_exit
 
 run_case() {

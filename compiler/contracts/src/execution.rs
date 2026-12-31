@@ -1439,9 +1439,8 @@ pub const JIT_CORE_RUNTIME_SYMBOLS: &[&str] = &[
     "reml_raw_layout_bundle_get_v2",
     "reml_raw_layout_bundle_copy_v2",
     "reml_record_from",
-    "reml_regex_match",
-    "reml_regex_match_len",
-    "reml_regex_match_boxed_len",
+    "reml_pattern_table_match",
+    "reml_pattern_table_match_boxed",
     "reml_source_metadata_register_adt",
     "reml_source_metadata_register_record",
     "reml_source_metadata_register_variant",
@@ -1833,10 +1832,7 @@ pub fn runtime_symbol_target_class(symbol: &str) -> Option<RuntimeSymbolTargetCl
     // These operations use native value layouts.
     if matches!(
         symbol,
-        "reml_regex_match"
-            | "reml_regex_match_len"
-            | "reml_regex_match_boxed_len"
-            | "string_compare"
+        "string_compare"
             | "reml_adt_value_eq"
             | "reml_source_metadata_register_variant"
             | "reml_text_scalar_slice_propagating"

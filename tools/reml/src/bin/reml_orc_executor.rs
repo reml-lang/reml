@@ -8,26 +8,6 @@ fn main() {
         std::env::remove_var(reml_execution::orc::ORC_INTERNAL_SANITIZE_MALLOC_ENV);
     }
     let raw: Vec<String> = std::env::args().skip(1).collect();
-    if raw.as_slice() == ["--pcre2-version"] {
-        #[cfg(feature = "orc-jit")]
-        {
-            unsafe extern "C" {
-                fn reml_write_pcre2_versions() -> std::ffi::c_int;
-            }
-            // この照会はプロセスにリンクされたPCRE2の設定を標準出力へ書き込む。
-            let result = unsafe { reml_write_pcre2_versions() };
-            if result != 0 {
-                eprintln!("PCRE2の設定を読み取れませんでした");
-                std::process::exit(result);
-            }
-            return;
-        }
-        #[cfg(not(feature = "orc-jit"))]
-        {
-            eprintln!("この実行器はORC JITを含んでいません");
-            std::process::exit(125);
-        }
-    }
     if raw.as_slice() == ["--self-check"] {
         if cfg!(feature = "orc-jit") {
             println!(

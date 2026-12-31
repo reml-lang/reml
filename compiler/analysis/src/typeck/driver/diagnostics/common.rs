@@ -123,6 +123,9 @@ impl TypecheckViolation {
             | TypecheckViolationKind::PatternBindingDuplicate
             | TypecheckViolationKind::PatternAlternativeBinding
             | TypecheckViolationKind::PatternTupleArityMismatch
+            | TypecheckViolationKind::PatternRegexInvalidSyntax
+            | TypecheckViolationKind::PatternRegexTooLarge
+            | TypecheckViolationKind::PatternRegexUnsupportedFeature
             | TypecheckViolationKind::PatternRegexUnsupportedTarget
             | TypecheckViolationKind::PatternSliceTypeMismatch
             | TypecheckViolationKind::PatternSliceMultipleRest

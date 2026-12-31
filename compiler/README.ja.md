@@ -13,7 +13,7 @@ Reml のプログラムを試すには[はじめる](../docs/site/getting-starte
 | 実行方式を選ぶ | [CLI](../tools/reml/README.ja.md)から要求を受けた[ドライバー](driver/README.md)が、ターゲットと実行条件を確認します。 |
 | 実行する | [実行エンジン](execution/README.md)が [MIR インタプリタ](interpreter/README.md)や[バックエンド](backend/README.md)を使って実行します。[Wasm](backend/wasm/README.md) への変換にも対応します。 |
 
-複数の層で使うデータ形式は[共有契約](contracts/ownership.md)、文字の表現は [text-core](text-core/README.md)、実行時の値と演算は[ランタイムの共通部分](../runtime/core/README.md)で定義します。`std.parse` は実行方式をまたいで[同じ実行計画](../libraries/std/parse/plan/README.md)を使います。
+複数の層で使うデータ形式は[共有契約](contracts/ownership.md)、文字の表現は [text-core](text-core/README.md)、実行時の値と演算は[ランタイムの共通部分](../runtime/core/README.md)で定義します。`match` の正規表現パターンは [pattern-table](pattern-table/README.md) で表に変換し、すべての実行方式で同じ表を使います。`std.parse` は実行方式をまたいで[同じ実行計画](../libraries/std/parse/plan/README.md)を使います。
 
 ## 試験を選ぶ
 
@@ -30,7 +30,7 @@ cargo xtask structure-check
 
 ## macOS ローカル（Apple Silicon）
 
-Xcode または Command Line Tools の macOS SDK と Homebrew を用意します。初回は `--install` で Rust、LLVM/Clang 19、LLD、CMake、Ninja、PCRE2 を導入します。導入済みの環境は `--check` で確認できます。
+Xcode または Command Line Tools の macOS SDK と Homebrew を用意します。初回は `--install` で Rust、LLVM/Clang 19、LLD、CMake、Ninja を導入します。導入済みの環境は `--check` で確認できます。
 
 ```bash
 dev/toolchains/setup-macos-toolchain.sh --install
@@ -47,7 +47,7 @@ Rust stable、rustfmt、Clippy を用意します。Ubuntu 24.04 と Linux Mint 
 ```bash
 sudo apt-get update
 sudo apt-get install -y build-essential clang-19 llvm-19-dev lld-19 \
-  cmake ninja-build libpcre2-dev python3
+  cmake ninja-build python3
 ```
 
 続けて Bash で LLVM 19 の環境を設定し、ランタイム、フロントエンド、バックエンド、CLI をビルドします。
@@ -61,7 +61,7 @@ MIR、AOT、LLVM JIT の検査結果は `reports/linux-bootstrap/` に保存さ�
 
 ## Windows x64（MSVC）
 
-Windows 11 x64、Rust の `x86_64-pc-windows-msvc`、Visual Studio 2022、LLVM 19.1.x、CMake、Ninja、vcpkg の `pcre2:x64-windows` を用意します。PowerShell 7 で環境を確認してからビルドします。
+Windows 11 x64、Rust の `x86_64-pc-windows-msvc`、Visual Studio 2022、LLVM 19.1.x、CMake、Ninja を用意します。PowerShell 7 で環境を確認してからビルドします。
 
 ```powershell
 . .\dev\toolchains\setup-windows-toolchain.ps1 -NoCheck

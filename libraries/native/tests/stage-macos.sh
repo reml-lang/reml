@@ -6,7 +6,7 @@ binary=${2:?コンパイル済みの実行物}
 out=${3:?未作成の絶対パス}
 case "$out" in /*) ;; *) exit 2 ;; esac
 case "$mode" in
-    cli) : "${LLVM_PREFIX:?LLVM 19}" "${PCRE2_PREFIX:?PCRE2}" "${ZSTD_PREFIX:?Zstandard}" ;;
+    cli) : "${LLVM_PREFIX:?LLVM 19}" "${ZSTD_PREFIX:?Zstandard}" ;;
     cpu|gpu-source|gpu-test) : "${REML_GUI_RESKIA_BUILD_DIR:?Reskia のビルド先}" "${REML_GUI_RESKIA_SOURCE_DIR:?Reskia の skia}" "${REML_GUI_ACCESSKIT_DIR:?AccessKit C}" ;;
     *) echo 'GPU の配布物は未選定です。試験用 ANGLE は組み込めません。' >&2; exit 2 ;;
 esac
@@ -124,12 +124,6 @@ else
     for license in LICENSE LICENSE-MIT LICENSE-APACHE; do
         cp "libraries/native/libraries/libimebridge/$license" "$out/notices/native/"
     done
-fi
-if otool -L "$out/program" | grep -q '/libpcre2-8.0.dylib '; then
-    : "${PCRE2_PREFIX:?PCRE2 のインストール先}"
-    copy_library "$PCRE2_PREFIX/lib/libpcre2-8.0.dylib" libpcre2-8.0.dylib
-    install_name_tool -change "$PCRE2_PREFIX/lib/libpcre2-8.0.dylib" @loader_path/lib/libpcre2-8.0.dylib "$out/program"
-    cp "$PCRE2_PREFIX/LICENCE.md" "$out/notices/PCRE2.md"
 fi
 for file in "$out"/lib/* "$out/program"; do
     codesign --force --sign - "$file"

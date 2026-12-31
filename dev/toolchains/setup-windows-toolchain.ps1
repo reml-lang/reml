@@ -68,8 +68,7 @@ function Initialize-RemlPreferredPaths {
         'C:\llvm\LLVM-19.1.1-Windows-X64\bin',
         'C:\Program Files\CMake\bin',
         'C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja',
-        'C:\Program Files\Microsoft Visual Studio\2022\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja',
-        "$env:USERPROFILE\vcpkg"
+        'C:\Program Files\Microsoft Visual Studio\2022\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja'
     )
 
     $archiveRoot = 'C:\llvm'
@@ -98,24 +97,6 @@ function Initialize-RemlPreferredPaths {
         $env:LLVM_AR = Join-Path $llvmBin 'llvm-ar.exe'
         $env:LLVM_LIB = Join-Path $llvmBin 'llvm-lib.exe'
         $env:LLVM_NM = Join-Path $llvmBin 'llvm-nm.exe'
-    }
-
-    if (-not $env:VCPKG_ROOT) {
-        $vcpkg = Get-Command vcpkg -ErrorAction SilentlyContinue
-        if ($vcpkg) {
-            $env:VCPKG_ROOT = Split-Path -Parent $vcpkg.Source
-        } elseif (Test-Path -LiteralPath "$env:USERPROFILE\vcpkg") {
-            $env:VCPKG_ROOT = "$env:USERPROFILE\vcpkg"
-        }
-    }
-    if ($env:VCPKG_ROOT) {
-        Add-RemlPathFront -PathEntry $env:VCPKG_ROOT
-        $pcre2Prefix = Join-Path $env:VCPKG_ROOT 'installed\x64-windows'
-        if (Test-Path -LiteralPath $pcre2Prefix -PathType Container) {
-            $env:PCRE2_PREFIX = $pcre2Prefix
-            $env:CMAKE_PREFIX_PATH = $pcre2Prefix
-            Add-RemlPathFront -PathEntry (Join-Path $pcre2Prefix 'bin')
-        }
     }
 }
 

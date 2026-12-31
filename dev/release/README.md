@@ -2,7 +2,7 @@
 
 ビルドした CLI とデバッガの動作は[配布配置の検査](../../tests/distribution/README.md)で確認します。ここでは OS ごとのパッケージを組み立て、実際に同梱した実行ファイルと表示を確認します。作業中の `CARGO_TARGET_DIR` がある場合は、ビルドからパッケージ作成まで同じ設定にします。
 
-macOS と Windows の両方で[同梱する表示の一覧](licenses.txt)にあるファイルをリポジトリのルートから配布先の `licenses/` にコピーし、内容を原本と照合します。第三者の表示の一覧は含めた依存物ごとの許諾条文を兼ねません。再配布前に [Rust 依存物の表示](../../libraries/native/notices/README.md)と LLVM、PCRE2、その他の同梱物の表示を確認してください。
+macOS と Windows の両方で[同梱する表示の一覧](licenses.txt)にあるファイルをリポジトリのルートから配布先の `licenses/` にコピーし、内容を原本と照合します。第三者の表示の一覧は含めた依存物ごとの許諾条文を兼ねません。再配布前に [Rust 依存物の表示](../../libraries/native/notices/README.md)と LLVM、その他の同梱物の表示を確認してください。
 
 ## Windows x64
 
@@ -13,7 +13,7 @@ macOS と Windows の両方で[同梱する表示の一覧](licenses.txt)にあ�
 ./dev/toolchains/package-windows-compiler.ps1
 ```
 
-出力先は `artifacts/windows-x64-debug/` です。作り直すときは同名の配布先を置き換えます。配布したデバッガの起動と、同梱した `examples/add.reml` の MIR・LLVM JIT 実行を確認します。PCRE2 の表示には vcpkg の `installed/x64-windows/share/pcre2/copyright` を使います。AOT の追加要件は[同梱する利用手順](../toolchains/windows-package-README.md)に記載しています。
+出力先は `artifacts/windows-x64-debug/` です。作り直すときは同名の配布先を置き換えます。配布したデバッガの起動と、同梱した `examples/add.reml` の MIR・LLVM JIT 実行を確認します。AOT の追加要件は[同梱する利用手順](../toolchains/windows-package-README.md)に記載しています。
 
 ## macOS IDE 配布
 

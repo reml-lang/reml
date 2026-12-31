@@ -1242,6 +1242,7 @@ dependencies = [
  "reml_contracts",
  "reml_interpreter",
  "reml_mir",
+ "reml_pattern_table",
  "reml_runtime_core",
  "reml_syntax",
  "reml_text_core",
@@ -1342,6 +1343,7 @@ dependencies = [
  "reml_contracts",
  "reml_mir",
  "reml_parse_plan",
+ "reml_pattern_table",
  "reml_runtime_core",
  "reml_text_core",
  "serde",
@@ -1397,6 +1399,14 @@ dependencies = [
  "unicode-ident",
  "unicode-normalization",
  "unicode-segmentation",
+]
+
+[[package]]
+name = "reml_pattern_table"
+version = "0.1.0"
+dependencies = [
+ "regex-automata",
+ "regex-syntax 0.8.8",
 ]
 
 [[package]]

@@ -5,7 +5,7 @@ use std.errors
 // 診断: pattern.regex.unsupported_target（非文字列ターゲットへの適用）
 fn parse_value(n: int) -> string {
   match n with
-    | r"^\\d+$" as digits -> "digits=" + digits
+    | r"\d+" as digits -> "digits=" + digits
     | _ -> "fallback"
 }
 

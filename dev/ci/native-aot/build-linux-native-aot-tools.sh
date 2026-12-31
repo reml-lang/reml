@@ -46,7 +46,7 @@ mkdir -p "$CARGO_TARGET_DIR"
   "$CC" --version
   "$lld" --version
   "$mold" --version
-  pkg-config --modversion libffi libpcre2-8
+  pkg-config --modversion libffi
   for manifest in "${manifests[@]}"; do
     printf '%s\n' "$manifest"
     cargo metadata --locked --no-deps --format-version 1 --manifest-path "$manifest" |

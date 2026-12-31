@@ -5,7 +5,7 @@ use std.errors
 // 正規表現パターンの成功例（全体一致のみ）
 fn parse_digits(input: string) -> string {
   match input with
-    | r"^\\d+$" as digits -> "digits=" + digits
+    | r"\d+" as digits -> "digits=" + digits
     | _ -> "no-match"
 }
 

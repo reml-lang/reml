@@ -58,6 +58,7 @@ mod tests {
             c_function_pointers: Vec::new(),
             main: 0,
             strings: Vec::new(),
+            pattern_tables: Vec::new(),
             globals: Vec::new(),
             launch_capabilities_slot: None,
             has_panic: false,
@@ -87,6 +88,7 @@ mod tests {
             c_function_pointers: Vec::new(),
             main: 0,
             strings: Vec::new(),
+            pattern_tables: Vec::new(),
             globals: Vec::new(),
             launch_capabilities_slot: None,
             has_panic: false,
@@ -128,6 +130,7 @@ mod tests {
             c_function_pointers: Vec::new(),
             main: 600,
             strings: Vec::new(),
+            pattern_tables: Vec::new(),
             globals: Vec::new(),
             launch_capabilities_slot: None,
             has_panic: false,
@@ -1005,9 +1008,8 @@ fn compile_into_module<M: Module>(
                         ))
                     }
                     Operation::RegexMatch(..) => {
-                        let mut params = string.parameter_types();
-                        params.extend([pointer, int]);
-                        Some(("reml_regex_match_len", params, vec![types::I8]))
+                        let params = vec![pointer, int, pointer];
+                        Some(("reml_pattern_table_match", params, vec![types::I8]))
                     }
                     _ => None,
                 };
@@ -1092,6 +1094,19 @@ fn compile_into_module<M: Module>(
         data.define(text.bytes().chain([0]).collect());
         module.define_data(symbol, &data)?;
         strings.push(symbol);
+    }
+    let mut pattern_tables = Vec::new();
+    for (index, table) in program.pattern_tables.iter().enumerate() {
+        let symbol = module.declare_data(
+            &format!("reml_pilot_table{index}"),
+            Linkage::Local,
+            false,
+            false,
+        )?;
+        let mut data = DataDescription::new();
+        data.define(table.to_vec().into_boxed_slice());
+        module.define_data(symbol, &data)?;
+        pattern_tables.push(symbol);
     }
     let mut globals = Vec::new();
     for (index, ty) in program.globals.iter().enumerate() {
@@ -1727,27 +1742,18 @@ fn compile_into_module<M: Module>(
                         }
                         Operation::RegexMatch(result, target, pattern) => {
                             let callee = module.declare_func_in_func(
-                                aggregate_runtime["reml_regex_match_len"],
+                                aggregate_runtime["reml_pattern_table_match"],
                                 builder.func,
                             );
                             let target_data = resolve(*target)?;
                             let target_len = string_lengths[*target]
                                 .ok_or("正規表現の対象文字列に長さがありません")?;
-                            let pattern_data =
-                                module.declare_data_in_func(strings[*pattern], builder.func);
-                            let pattern_ptr = builder.ins().symbol_value(pointer, pattern_data);
-                            let pattern_len = builder
+                            let table =
+                                module.declare_data_in_func(pattern_tables[*pattern], builder.func);
+                            let table = builder.ins().symbol_value(pointer, table);
+                            let call = builder
                                 .ins()
-                                .iconst(int, program.strings[*pattern].len() as i64);
-                            let mut operands = Vec::new();
-                            string.push_argument(
-                                &mut builder,
-                                &mut operands,
-                                target_data,
-                                target_len,
-                            );
-                            operands.extend([pattern_ptr, pattern_len]);
-                            let call = builder.ins().call(callee, &operands);
+                                .call(callee, &[target_data, target_len, table]);
                             let matched = builder.inst_results(call)[0];
                             values[*result] = Some(builder.ins().uextend(int, matched));
                         }

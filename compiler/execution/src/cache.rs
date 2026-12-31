@@ -10,8 +10,6 @@ use std::path::{Path, PathBuf};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime};
 
-pub(crate) const WINDOWS_PCRE2_DLL: &str = "pcre2-8.dll";
-
 pub(crate) fn sync_file(path: &Path) -> io::Result<()> {
     fs::OpenOptions::new()
         .read(true)
@@ -112,8 +110,6 @@ pub struct CacheEntryManifest {
     pub size_bytes: u64,
     #[serde(default)]
     pub sha256: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub pcre2_sha256: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) config: Option<CachedConfigResult>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -239,39 +235,14 @@ impl CompileCache {
         if digest != manifest.sha256 {
             return Ok(CacheLookupStatus::Corrupt(CacheCorruption::ContentMismatch));
         }
-        let mut size_bytes = metadata.len();
-        if let Some(digest) = manifest.pcre2_sha256 {
-            let dll = canonical_entry.join(WINDOWS_PCRE2_DLL);
-            match fs::symlink_metadata(&dll) {
-                Ok(metadata) if metadata.file_type().is_file() => size_bytes += metadata.len(),
-                Ok(_) => {
-                    return Ok(CacheLookupStatus::Corrupt(
-                        CacheCorruption::ArtifactIdentity(format!(
-                            "{WINDOWS_PCRE2_DLL} is not a regular file"
-                        )),
-                    ));
-                }
-                Err(error) if error.kind() == io::ErrorKind::NotFound => {
-                    return Ok(CacheLookupStatus::Corrupt(
-                        CacheCorruption::ArtifactIdentity(format!(
-                            "{WINDOWS_PCRE2_DLL} is missing"
-                        )),
-                    ));
-                }
-                Err(error) => return Err(error),
-            }
-            if sha256_file(&dll)? != digest {
-                return Ok(CacheLookupStatus::Corrupt(CacheCorruption::ContentMismatch));
-            }
-        }
-        if size_bytes != manifest.size_bytes {
+        if metadata.len() != manifest.size_bytes {
             return Ok(CacheLookupStatus::Corrupt(CacheCorruption::ContentMismatch));
         }
         Ok(CacheLookupStatus::Hit(executable))
     }
 
     pub fn publish_executable(&self, key: &str, executable: &Path) -> io::Result<PathBuf> {
-        self.publish_with_pcre2(key, executable, None, None, Vec::new())
+        self.publish(key, executable, None, Vec::new())
     }
 
     pub(crate) fn metadata(&self, key: &str) -> Option<CacheEntryManifest> {
@@ -280,11 +251,10 @@ impl CompileCache {
         (manifest.key == key).then_some(manifest)
     }
 
-    pub(crate) fn publish_with_pcre2(
+    pub(crate) fn publish(
         &self,
         key: &str,
         executable: &Path,
-        pcre2: Option<&Path>,
         config: Option<CachedConfigResult>,
         runtime_profiles: Vec<RuntimeProfileSelection>,
     ) -> io::Result<PathBuf> {
@@ -305,16 +275,7 @@ impl CompileCache {
         let publish_result = (|| {
             fs::copy(executable, &destination)?;
             sync_file(&destination)?;
-            let mut size_bytes = fs::metadata(&destination)?.len();
-            let pcre2_sha256 = pcre2
-                .map(|path| {
-                    let destination = temporary.path().join(WINDOWS_PCRE2_DLL);
-                    fs::copy(path, &destination)?;
-                    sync_file(&destination)?;
-                    size_bytes += fs::metadata(&destination)?.len();
-                    sha256_file(&destination)
-                })
-                .transpose()?;
+            let size_bytes = fs::metadata(&destination)?.len();
             let manifest = CacheEntryManifest {
                 format_version: 1,
                 key: key.into(),
@@ -325,7 +286,6 @@ impl CompileCache {
                     .as_secs(),
                 size_bytes,
                 sha256: sha256_file(&destination)?,
-                pcre2_sha256,
                 config,
                 runtime_profiles,
             };
@@ -498,34 +458,6 @@ mod tests {
             cache.lookup_executable_status("content").unwrap(),
             CacheLookupStatus::Corrupt(CacheCorruption::ContentMismatch)
         );
-    }
-
-    #[test]
-    fn cache_lookup_checks_bundled_dll_content_and_existence() {
-        let root = tempfile::tempdir().unwrap();
-        let executable = root.path().join("built-program");
-        let dependency = root.path().join("built-pcre2");
-        fs::write(&executable, b"program").unwrap();
-        fs::write(&dependency, b"library").unwrap();
-        let cache = CompileCache::new(root.path().join("cache"));
-        let published = cache
-            .publish_with_pcre2("runtime", &executable, Some(&dependency), None, Vec::new())
-            .unwrap();
-        let dll = published.with_file_name(WINDOWS_PCRE2_DLL);
-
-        assert_eq!(cache.lookup_executable("runtime").unwrap(), Some(published));
-        assert_eq!(fs::read(&dll).unwrap(), b"library");
-        assert_eq!(cache.total_size_bytes().unwrap(), 14);
-        fs::write(&dll, b"changed").unwrap();
-        assert_eq!(
-            cache.lookup_executable_status("runtime").unwrap(),
-            CacheLookupStatus::Corrupt(CacheCorruption::ContentMismatch)
-        );
-        fs::remove_file(&dll).unwrap();
-        assert!(matches!(
-            cache.lookup_executable_status("runtime").unwrap(),
-            CacheLookupStatus::Corrupt(CacheCorruption::ArtifactIdentity(_))
-        ));
     }
 
     #[test]

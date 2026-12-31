@@ -13,7 +13,6 @@
 #include "llvm/Support/SourceMgr.h"
 #include "llvm/Support/TargetSelect.h"
 
-#include "engines/pcre2_version.c"
 
 namespace {
 thread_local std::string last_error;

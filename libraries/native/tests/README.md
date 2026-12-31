@@ -110,7 +110,7 @@ Windows のツールチェーンで C と C++ のコンパイルだけを試す�
 
 ### Windows の Reskia と画素試験
 
-x86_64 MSVC の開発者用 PowerShell、Ninja、CMake 3.26.4 以上、Clang、PCRE2、DirectWrite と日本語フォントが使える Windows の対話セッションを用いる。`$root` は [固定した Reskia](../sync/reskia.md) の `579b026e0c95cffa439bdd646de0e97a41c50ddb` をサブモジュール込みで展開した絶対パス。`$work` は短い絶対パスの作業領域とする。出力先はすべて新規とする。Windows 上での MSVC の構築と起動は未検証。
+x86_64 MSVC の開発者用 PowerShell、Ninja、CMake 3.26.4 以上、Clang、DirectWrite と日本語フォントが使える Windows の対話セッションを用いる。`$root` は [固定した Reskia](../sync/reskia.md) の `579b026e0c95cffa439bdd646de0e97a41c50ddb` をサブモジュール込みで展開した絶対パス。`$work` は短い絶対パスの作業領域とする。出力先はすべて新規とする。Windows 上での MSVC の構築と起動は未検証。
 
 固定版は Windows で `RESKIA_DEPS_MODE=source` を指定すると構成を中断する。[静的依存の構築](reskia-windows-deps.cmake) で zlib、libpng、libjpeg-turbo、Expat、libwebp を先に構築し、`prebuilt` でその出力を指定する。`$work/deps/SHA256SUMS` は `prefix` 内のライブラリの記録。別の版の差分と混在させない。
 
@@ -157,7 +157,7 @@ GPU 構成では `cargo test --locked --manifest-path runtime/Cargo.toml --test 
 
 ### Windows の GUI AOT 試験
 
-Windows x86_64 MSVC の開発者用 PowerShell と対話セッションで、前節の `link` が成功した構成を使う。LLVM 19 と PCRE2、構築済みのフロントエンドと LLVM バックエンドを指定する。必要な DLL を PATH に含める。以下の実機試験は未実行。
+Windows x86_64 MSVC の開発者用 PowerShell と対話セッションで、前節の `link` が成功した構成を使う。LLVM 19、構築済みのフロントエンドと LLVM バックエンドを指定する。必要な DLL を PATH に含める。以下の実機試験は未実行。
 
 ```powershell
 $env:REML_FRONTEND = (Resolve-Path compiler/frontend/target/debug/reml_frontend.exe).Path
@@ -220,7 +220,7 @@ foreach ($kind in 'examples','save-measure') {
 }
 ```
 
-実行物の隣に Reskia と必要な場合は AccessKit、`lib` には試験用 GPU でのみ ANGLE を置く。CLI と CPU では ANGLE がなくても起動することを確認する。`links.json` の `external` には同梱していないインポート先を記録する。OS と VC ランタイムなどの前提を移設先と照合する。開発機の DLL を自動で複製しない。実行時の追加読み込み、署名、LLVM、PCRE2、内包依存物などの表示内容は別途確認する。
+実行物の隣に Reskia と必要な場合は AccessKit、`lib` には試験用 GPU でのみ ANGLE を置く。CLI と CPU では ANGLE がなくても起動することを確認する。`links.json` の `external` には同梱していないインポート先を記録する。OS と VC ランタイムなどの前提を移設先と照合する。開発機の DLL を自動で複製しない。実行時の追加読み込み、署名、LLVM、内包依存物などの表示内容は別途確認する。
 
 移設時には出力した `manifest.json` の SHA-256 を別途記録する。開発用ツールのない Windows の標準ユーザーで、信頼できる各フォルダを別名に移設し、Python とこのスクリプトだけを用意する。`$folder` に移設先、`$sha` に移設前に記録した対応する値を指定する。`verify` は移設後の全ファイルと構成を照合する。`run` は同じ照合後、検索先を System32 に限定して実行する。CLI は初回と続く20回、各公開例は権限なし・あり、計測用は3回実行する。開発ツールの検索だけでクリーンな環境とは断定できないので、OS の導入状態、前提のランタイムと機器情報も記録する。
 
@@ -343,7 +343,7 @@ REML_GUI_RESKIA_BUILD_DIR="$work/gles" REML_GUI_ANGLE_INCLUDE_DIR="$headers" \
 
 ### Linux GNU arm64 の公開 AOT
 
-[リンク試験](run-link-linux.sh) の `aot` は、同じ静的ライブラリの組を使って [公開 CLI の試験](../../../tools/reml/tests/profile_gpu_gui.rs) を動かす。Linux GNU arm64、Rust 1.95、LLVM 19 の開発ファイル、Clang、PCRE2、Make、前節の Reskia、Weston 13 の X11 バックエンドと desktop-shell、Xvfb、xauth、xdotool を用意する。`work` に書き込み可能な短い絶対パスを使う。ホストの開発環境に合わせて LLVM の場所を変更する。GUI を構築する Rust の出力は `$CARGO_TARGET_DIR/gui-static` に分ける。
+[リンク試験](run-link-linux.sh) の `aot` は、同じ静的ライブラリの組を使って [公開 CLI の試験](../../../tools/reml/tests/profile_gpu_gui.rs) を動かす。Linux GNU arm64、Rust 1.95、LLVM 19 の開発ファイル、Clang、Make、前節の Reskia、Weston 13 の X11 バックエンドと desktop-shell、Xvfb、xauth、xdotool を用意する。`work` に書き込み可能な短い絶対パスを使う。ホストの開発環境に合わせて LLVM の場所を変更する。GUI を構築する Rust の出力は `$CARGO_TARGET_DIR/gui-static` に分ける。
 
 ```sh
 export PATH="/usr/lib/llvm-19/bin:$PATH"

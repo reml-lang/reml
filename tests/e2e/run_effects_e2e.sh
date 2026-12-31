@@ -3,9 +3,6 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-if [[ -z "${PCRE2_PREFIX:-}" && -d "/opt/homebrew/opt/pcre2" ]]; then
-  export PCRE2_PREFIX="/opt/homebrew/opt/pcre2"
-fi
 
 INPUT="${REML_E2E_INPUT:-${ROOT}/tests/integration/language/inputs/reml/algebraic_effects_min.reml}"
 OUT_DIR="${REML_E2E_OUT_DIR:-${ROOT}/tmp/effects-e2e}"

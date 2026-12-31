@@ -5,6 +5,7 @@
 #include "../include/reml_runtime.h"
 
 #include <stdio.h>
+#include <string.h>
 #include <stdlib.h>
 
 static int test_count = 0;
@@ -75,23 +76,39 @@ static void test_nested_tuple_returns_true(void) {
     TEST_END();
 }
 
-static void test_regex_match_uses_explicit_lengths(void) {
-    TEST_BEGIN("正規表現の全体一致とバイト長");
-    const char bytes[] = {'a', '\0', 'b'};
-    const reml_string_t subject = {bytes, sizeof(bytes)};
-    const reml_string_t prefix = {bytes, 1};
-    ASSERT_TRUE(reml_regex_match_len(subject, bytes, sizeof(bytes)), "埋め込み NUL を含む全体一致");
-    ASSERT_TRUE(!reml_regex_match_len(prefix, bytes, sizeof(bytes)), "パターンを NUL で打ち切らない");
-    ASSERT_TRUE(!reml_regex_match_len(subject, bytes, 1), "対象を NUL で打ち切らない");
-    ASSERT_TRUE(!reml_regex_match_len(subject, "[", 1), "不正なパターンは不一致");
-    ASSERT_TRUE(reml_regex_match(prefix, "a"), "従来の NUL 終端 ABI も全体一致");
-    ASSERT_TRUE(reml_regex_match_len((reml_string_t){NULL, 0}, "", 0), "空文字列を全体一致");
-    ASSERT_TRUE(!reml_regex_match_len((reml_string_t){bytes, -1}, "a", 1), "負の文字列長は不一致");
+/** Writes the table of the pattern `a\0b`. */
+static void fill_pattern_table(unsigned char table[294]) {
+    enum { TRANSITIONS = 260, WIDTH = 4 };
+    enum { ACCEPTED = 1, START = 1 + WIDTH, AFTER_A = 1 + 2 * WIDTH, AFTER_NUL = 1 + 3 * WIDTH };
+    memset(table, 0, 294);
+    table[0] = START;
+    table[2] = ACCEPTED + WIDTH;
+    table[4 + 'a'] = 1;
+    table[4 + '\0'] = 2;
+    table[4 + 'b'] = 3;
+    table[TRANSITIONS + 2 * (START + 1)] = AFTER_A;
+    table[TRANSITIONS + 2 * (AFTER_A + 2)] = AFTER_NUL;
+    table[TRANSITIONS + 2 * (AFTER_NUL + 3)] = ACCEPTED;
+}
+
+static void test_pattern_table_matches_the_whole_input(void) {
+    TEST_BEGIN("正規表現の表による全体一致とバイト長");
+    const char bytes[] = {'a', '\0', 'b', 'b'};
+    unsigned char table[294];
+    fill_pattern_table(table);
+    ASSERT_TRUE(reml_pattern_table_match(bytes, 3, table), "埋め込み NUL を含む全体一致");
+    ASSERT_TRUE(!reml_pattern_table_match(bytes, 1, table), "途中までの入力は不一致");
+    ASSERT_TRUE(!reml_pattern_table_match(bytes, 4, table), "余りのある入力は不一致");
+    ASSERT_TRUE(!reml_pattern_table_match(bytes + 2, 1, table), "行き先のない入力は不一致");
+    ASSERT_TRUE(!reml_pattern_table_match(NULL, 0, table), "空の入力はデータがなくてもよい");
 
     void* items[] = {reml_box_i64('a'), reml_box_i64(0), reml_box_i64('b')};
     void* array = reml_array_from(3, items);
-    ASSERT_TRUE(reml_regex_match_boxed_len(array, bytes, sizeof(bytes)), "箱詰めバイト列を照合");
-    ASSERT_TRUE(!reml_regex_match_boxed_len(array, bytes, 1), "箱詰めバイト列も全体一致");
+    void* prefix = reml_array_from(1, items);
+    ASSERT_TRUE(reml_pattern_table_match_boxed(array, table), "箱詰めバイト列を照合");
+    ASSERT_TRUE(!reml_pattern_table_match_boxed(prefix, table), "箱詰めバイト列も全体一致");
+    ASSERT_TRUE(!reml_pattern_table_match_boxed(items[0], table), "ほかの型は不一致");
+    dec_ref(prefix);
     dec_ref(array);
     for (size_t i = 0; i < sizeof(items) / sizeof(items[0]); ++i) {
         dec_ref(items[i]);
@@ -126,7 +143,7 @@ int main(void) {
     test_boxed_int_returns_true();
     test_invalid_tuple_shape_returns_false();
     test_nested_tuple_returns_true();
-    test_regex_match_uses_explicit_lengths();
+    test_pattern_table_matches_the_whole_input();
     test_array_slice_survives_source_release();
 
     printf("\n==================================================\n");

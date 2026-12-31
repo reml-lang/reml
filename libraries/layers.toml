@@ -115,7 +115,6 @@ windows = ["advapi32", "bcrypt", "comctl32", "dwrite", "gdi32", "imm32", "ntdll"
 macos = ["AppKit", "AudioToolbox", "CoreAudio", "CoreFoundation", "CoreGraphics", "CoreServices", "CoreText", "Foundation", "GameController", "ImageIO", "Metal", "QuartzCore", "UniformTypeIdentifiers", "UserNotifications"]
 
 # OS が標準で備えないが、今はランタイムがリンクするライブラリと、それを使うモジュールか層。`std` の条件に合わない。
-# pcre2-8 は、`match` の正規表現パターンに使う。macOS には付属するが、Linux と Windows にはない。
 [external_libraries]
 accesskit = ["profile.gui"]
 fontconfig = ["profile.gui"]
@@ -123,7 +122,6 @@ fontconfig = ["profile.gui"]
 "gobject-2.0" = ["profile.gui"]
 "pango-1.0" = ["profile.gui"]
 "pangoft2-1.0" = ["profile.gui"]
-"pcre2-8" = ["base"]
 reskia = ["profile.gui", "profile.media"]
 xkbcommon = ["profile.gui"]
 

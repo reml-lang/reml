@@ -178,7 +178,6 @@ fn native_round_trip_checks_ownership_in_record_result_and_option_branches() {
         .arg(&native)
         .arg("-I")
         .arg(runtime)
-        .args(["-L/opt/homebrew/lib", "-lpcre2-8"])
         .arg("-o")
         .arg(work.join("probe"))
         .output()

@@ -53,7 +53,7 @@ cargo xtask mlir-compare public-bench "$run/public-bench"
 macOS arm64 と Ubuntu 24.04 x86-64 では、それぞれの環境で以下の比較を行う。Ubuntu では LLVM 19 を含むツールを用意する。次の例では `bin/reml`、`bin/reml_frontend`、`bin/reml_backend`、`lib/libreml_runtime_native.a`、`lib/libreml_runtime_rust.a` を同じ配布ディレクトリに置く。Rust と C のランタイムは同一のソース版からビルドする。
 
 ```sh
-sudo apt-get install clang-19 llvm-19-dev mlir-19-tools lld-19 libpcre2-dev
+sudo apt-get install clang-19 llvm-19-dev mlir-19-tools lld-19
 export PATH="/usr/lib/llvm-19/bin:$PATH"
 export LLVM_CONFIG=llvm-config-19 CXX=clang++-19
 mlir-opt --version

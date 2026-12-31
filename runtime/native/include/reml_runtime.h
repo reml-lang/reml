@@ -2175,23 +2175,18 @@ int32_t string_compare(const reml_string_t* s1, const reml_string_t* s2);
 bool string_starts_with(reml_string_t value, reml_string_t prefix);
 
 /**
- * Checks whether the regular expression matches the entire string.
+ * Checks whether the table of a regular expression pattern accepts the whole input.
  *
- * @param value String to check.
- * @param pattern NUL-terminated regular expression.
- * @return One on a match.
+ * @param data Input bytes. May be null when `length` is 0.
+ * @param length Input length in bytes.
+ * @param table Table that the compiler built. See reml_pattern_table.h.
  */
-bool reml_regex_match(reml_string_t value, const char* pattern);
+bool reml_pattern_table_match(const char* data, intptr_t length, const unsigned char* table);
 
 /**
- * Matches the entire string with an explicit pattern byte length, including embedded NULs.
+ * Does the same for a boxed string or byte sequence, borrowed for the duration of the call.
  */
-bool reml_regex_match_len(reml_string_t value, const char* pattern, size_t pattern_length);
-
-/**
- * Matches an entire boxed string or byte sequence, borrowed for the duration of the call.
- */
-bool reml_regex_match_boxed_len(void* value, const char* pattern, size_t pattern_length);
+bool reml_pattern_table_match_boxed(void* value, const unsigned char* table);
 
 /**
  * Concatenates two strings.

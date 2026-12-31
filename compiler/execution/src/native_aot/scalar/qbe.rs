@@ -113,6 +113,15 @@ pub(super) fn emit(program: &Program) -> String {
         )
         .unwrap();
     }
+    for (index, table) in program.pattern_tables.iter().enumerate() {
+        let bytes = table.iter().map(u8::to_string).collect::<Vec<_>>();
+        writeln!(
+            il,
+            "data $reml_pilot_table{index} = {{ b {} }}",
+            bytes.join(" ")
+        )
+        .unwrap();
+    }
     for (index, ty) in program.globals.iter().enumerate() {
         let size = if *ty == ScalarType::Str { 16 } else { 8 };
         writeln!(
@@ -583,8 +592,7 @@ pub(super) fn emit(program: &Program) -> String {
                     Operation::RegexMatch(result, target, pattern) => {
                         writeln!(
                             il,
-                            "  %regex{result} =ub call $reml_regex_match_len(:reml_string %v{target}, l $reml_pilot_text{pattern}, l {})",
-                            program.strings[*pattern].len()
+                            "  %regex_data{result} =l loadl %v{target}\n  %regex_end{result} =l add %v{target}, 8\n  %regex_length{result} =l loadl %regex_end{result}\n  %regex{result} =ub call $reml_pattern_table_match(l %regex_data{result}, l %regex_length{result}, l $reml_pilot_table{pattern})"
                         )
                         .unwrap();
                         writeln!(il, "  %v{result} =l extub %regex{result}")

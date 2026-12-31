@@ -929,7 +929,7 @@ Remlは、すべての処理に共通する単一の「Unicode版」を宣言し
 
 `reml version --unicode` で処理ごとのデータ版、提供元、適用規則を確認できる。既定の対象はネイティブMIRで、`--engine aot`、`--engine llvm_jit`、または `--target wasm32-wasip2` / `wasm32-unknown-unknown` で切り替える。`--output json` では `unicode.engine`、`unicode.target`、`unicode.components` を取得できる。同梱データは `bundled`、実行対象に提供されない処理は `unsupported` と表示する。
 
-`match` の正規表現パターンは `match_regex` として表示する。MIRでは同梱の正規表現テーブルを使う。ネイティブAOTの既定構成では通常のリンク設定で照会用プログラムを作り、既定のLLVM JIT（ORC）では同梱の実行器に問い合わせる。外部PCRE2の場合は `external` とし、ライブラリ版を `implementation_version`、Unicode版を `data_version` に表示する。PCRE2がUnicodeサポートなしで構築されているときは `external_no_unicode` と表示する。実行器やライブラリを照会できない場合は `inspection_error` に原因を表示する。 [正規表現パターンの実行方式](../../../spec/values/patterns.md#各パターンの仕様とエラー条件) [PCRE2の版照会API](https://www.pcre2.org/doc/pcre2_config/)
+`match` の正規表現パターンは `match_regex` として表示する。コンパイル時に同梱のデータで表へ変換するため、どの実行方式と実行対象でも同じ版になる。 [正規表現パターンの規則](../../../spec/values/patterns.md#正規表現パターン)
 
 プロジェクトが `reml-official-locale` を固定しているときは `official_locale` も表示する。プロジェクトは作業ディレクトリから探すか、`--project PATH` で指定する。ネイティブAOTを選ぶとロック済みパッケージ版と、その実行時 provider から取得したデータ識別値を確認できる。 [公式ロケールのデータと決定性](../../plugins/locale/reference.md#4-locale-dataと決定性)
 

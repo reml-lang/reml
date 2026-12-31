@@ -89,6 +89,18 @@ pub fn pattern_messages() -> &'static [PatternDiagnosticMessage] {
             severity: DiagnosticSeverity::Error,
         },
         PatternDiagnosticMessage {
+            code: "pattern.regex.too_large",
+            title: "正規表現パターンが大きすぎます",
+            message: "正規表現パターンの照合表が大きすぎます。繰り返しの上限か文字の範囲を狭めてください。",
+            severity: DiagnosticSeverity::Error,
+        },
+        PatternDiagnosticMessage {
+            code: "pattern.regex.unsupported_feature",
+            title: "正規表現パターンで使えない機能です",
+            message: "正規表現パターンでは、後方参照、先読み、後読みを使えません。",
+            severity: DiagnosticSeverity::Error,
+        },
+        PatternDiagnosticMessage {
             code: "pattern.regex.unsupported_target",
             title: "正規表現パターンの適用対象が不正です",
             message: "正規表現パターンは文字列またはバイト列にのみ適用できます。",
@@ -165,6 +177,8 @@ mod tests {
         assert!(find_pattern_message("pattern.guard.if_deprecated").is_some());
         assert!(find_pattern_message("pattern.binding.duplicate_name").is_some());
         assert!(find_pattern_message("pattern.regex.invalid_syntax").is_some());
+        assert!(find_pattern_message("pattern.regex.too_large").is_some());
+        assert!(find_pattern_message("pattern.regex.unsupported_feature").is_some());
         assert!(find_pattern_message("pattern.regex.unsupported_target").is_some());
         assert!(find_pattern_message("pattern.range.type_mismatch").is_some());
         assert!(find_pattern_message("pattern.range.bound_inverted").is_some());

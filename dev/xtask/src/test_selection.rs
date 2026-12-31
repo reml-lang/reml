@@ -1046,7 +1046,7 @@ fn toolchain_environment(root: &Path) -> Vec<(String, String)> {
     // 引用された値をシェルに解釈させ、変数ごとに受け取る。
     let script = r#"values=$(bash dev/toolchains/setup-macos-toolchain.sh --env) || exit 1
 eval "$values"
-for name in PATH LLVM_CONFIG CC CXX PCRE2_PREFIX SDKROOT; do printf '%s=%s\n' "$name" "${!name}"; done"#;
+for name in PATH LLVM_CONFIG CC CXX SDKROOT; do printf '%s=%s\n' "$name" "${!name}"; done"#;
     match Command::new("bash")
         .current_dir(root)
         .args(["-c", script])

@@ -455,25 +455,6 @@ pub fn generate_link_command(
     rust_runtime_lib: &Path,
     output_file: &Path,
 ) -> Result<LinkCommand, RuntimeLinkError> {
-    generate_link_command_with_pcre2(
-        platform,
-        obj_file,
-        runtime_lib,
-        rust_runtime_lib,
-        output_file,
-        None,
-    )
-}
-
-/// Links against the resolved PCRE2 import library on Windows.
-pub fn generate_link_command_with_pcre2(
-    platform: Platform,
-    obj_file: &Path,
-    runtime_lib: &Path,
-    rust_runtime_lib: &Path,
-    output_file: &Path,
-    windows_pcre2_import: Option<&Path>,
-) -> Result<LinkCommand, RuntimeLinkError> {
     let mut args = Vec::new();
     match platform {
         // CargoのRustアーカイブにはnative objectが同梱される。先にRustを指定し、
@@ -493,7 +474,6 @@ pub fn generate_link_command_with_pcre2(
             args.push(rust_runtime_lib.as_os_str().to_owned());
             args.push(runtime_lib.as_os_str().to_owned());
             args.push(OsString::from("-Wl,-u,reml_runtime_unicode_to_casefold"));
-            args.push(OsString::from("-lpcre2-8"));
             linux_gui_link_args(
                 &mut args,
                 env::var_os("REML_GUI_RESKIA_BUILD_DIR"),
@@ -517,18 +497,6 @@ pub fn generate_link_command_with_pcre2(
             args.push(OsString::from(format!("/Fe:{}", output_file.display())));
             args.push(OsString::from("/link"));
             args.push(OsString::from("/INCLUDE:reml_runtime_unicode_to_casefold"));
-            if let Some(prefix) = env::var_os("VCPKG_ROOT") {
-                let library_dir = PathBuf::from(prefix).join("installed/x64-windows/lib");
-                args.push(OsString::from(format!(
-                    "/LIBPATH:{}",
-                    library_dir.display()
-                )));
-            }
-            args.push(
-                windows_pcre2_import
-                    .map(|path| path.as_os_str().to_owned())
-                    .unwrap_or_else(|| OsString::from("pcre2-8.lib")),
-            );
             args.extend([
                 OsString::from("ws2_32.lib"),
                 OsString::from("bcrypt.lib"),
@@ -667,10 +635,10 @@ const MACOS_DEFAULT_FRAMEWORKS: &[&str] = &[
     "UserNotifications",
 ];
 
-/// Returns link arguments without the default frameworks, `-lpcre2-8` and `-lobjc`.
+/// Returns link arguments without the default frameworks and `-lobjc`.
 ///
 /// Most programs never reach the runtime code that needs them, and dead-stripping removes
-/// those references, so the executable starts without loading nine dylibs. If the program
+/// those references, so the executable starts without loading eight frameworks. If the program
 /// does reach them the link fails with undefined symbols, and the caller retries with the
 /// original arguments. Returns `None` for non-macOS arguments (no default framework).
 pub fn macos_minimal_link_args(args: &[String]) -> Option<Vec<String>> {
@@ -685,7 +653,7 @@ pub fn macos_minimal_link_args(args: &[String]) -> Option<Vec<String>> {
         if default_framework {
             removed_framework = true;
             iter.next();
-        } else if arg != "-lpcre2-8" && arg != "-lobjc" {
+        } else if arg != "-lobjc" {
             minimal.push(arg.clone());
         }
     }
@@ -700,10 +668,6 @@ fn macos_link_command(inputs: Vec<OsString>, output_file: &Path) -> LinkCommand 
         args.push(format!("-Wl,-syslibroot,{}", PathBuf::from(sdk_root).display()).into());
     }
     args.extend(inputs);
-    if let Some(prefix) = env::var_os("PCRE2_PREFIX").filter(|value| !value.is_empty()) {
-        args.push("-L".into());
-        args.push(PathBuf::from(prefix).join("lib").into_os_string());
-    }
     use reml_contracts::stdlib::v3::{graphics_target_supported, PROFILE_GUI_ID};
     if let Some(dir) = env::var_os("REML_GUI_RESKIA_BUILD_DIR").filter(|value| {
         !value.is_empty() && graphics_target_supported(PROFILE_GUI_ID, "macos", env::consts::ARCH)
@@ -741,7 +705,6 @@ fn macos_link_command(inputs: Vec<OsString>, output_file: &Path) -> LinkCommand 
         }
     }
     args.extend([
-        "-lpcre2-8".into(),
         "-Wl,-u,_reml_runtime_unicode_to_casefold".into(),
         "-framework".into(),
         "CoreFoundation".into(),
@@ -949,7 +912,6 @@ mod tests {
             .unwrap();
         assert!(rust_index < native_index);
         assert!(args.contains(&output.to_string_lossy().to_string()));
-        assert!(args.contains(&"-lpcre2-8".to_string()));
         assert!(args.contains(&"-lc".to_string()));
         assert!(args.contains(&"-lm".to_string()));
     }
@@ -981,8 +943,6 @@ mod tests {
             .unwrap();
         assert!(rust_index < native_index);
         assert!(args.contains(&output.to_string_lossy().to_string()));
-        let pcre2_index = args.iter().position(|arg| arg == "-lpcre2-8").unwrap();
-        assert!(native_index < pcre2_index);
         assert!(args.contains(&"-lSystem".to_string()));
         assert!(args.contains(&"CoreFoundation".to_string()));
         assert!(args.contains(&"CoreServices".to_string()));
@@ -1020,7 +980,6 @@ mod tests {
     fn minimal_link_args_drop_default_frameworks_only() {
         let full: Vec<String> = [
             "a.o",
-            "-lpcre2-8",
             "-framework",
             "CoreFoundation",
             "-framework",
@@ -1040,7 +999,7 @@ mod tests {
             minimal,
             ["a.o", "-framework", "CoreText", "-o", "out", "-lSystem"]
         );
-        let linux: Vec<String> = ["a.o", "-lpcre2-8", "-o", "out"]
+        let linux: Vec<String> = ["a.o", "-lm", "-o", "out"]
             .iter()
             .map(|s| s.to_string())
             .collect();
@@ -1116,20 +1075,6 @@ mod tests {
         assert!(args.contains(&runtime.to_string_lossy().into_owned()));
         assert!(args.contains(&rust_runtime.to_string_lossy().into_owned()));
         assert!(args.contains(&format!("/Fe:{}", output.display())));
-        assert!(args.contains(&"pcre2-8.lib".to_string()));
-
-        let import = Path::new(r"C:\Reml tools\pcre2-8.lib");
-        let cmd = generate_link_command_with_pcre2(
-            Platform::Windows,
-            &obj,
-            &runtime,
-            &rust_runtime,
-            &output,
-            Some(import),
-        )
-        .unwrap();
-        assert!(cmd.args().iter().any(|arg| arg == import.as_os_str()));
-        assert!(!cmd.args().iter().any(|arg| arg == "pcre2-8.lib"));
     }
 
     #[test]

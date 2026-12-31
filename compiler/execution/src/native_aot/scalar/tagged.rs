@@ -617,8 +617,10 @@ impl Lowerer<'_> {
             MirPatternKind::Tagged(MirTaggedPatternKind::Regex { pattern }) => {
                 self.check_type(id, input.ty, ScalarType::Str)?;
                 let target = self.unbox_match_value(input);
-                let index = self.module.strings.len();
-                self.module.strings.push(pattern.clone());
+                let table = reml_pattern_table::compile(pattern, reml_pattern_table::Unit::Scalar)
+                    .map_err(|error| self.error(id, error.to_string()))?;
+                let index = self.module.pattern_tables.len();
+                self.module.pattern_tables.push(table);
                 let test = self.value(ScalarType::Bool);
                 self.push(Operation::RegexMatch(test, target, index));
                 let success = self.new_block();

@@ -55,7 +55,7 @@ Git のユーザー設定を復元していない場合は、コミット前に 
 
 ## 4. 開発ツールを導入する
 
-[macOS セットアップスクリプト](../../../dev/toolchains/setup-macos-toolchain.sh)で、Homebrew の `llvm@19`、`lld@21`、`cmake`、`ninja`、`pcre2` を導入します。Rust は公式の rustup から stable と `rustfmt`・`clippy` を導入します。 [LLVM 19](https://formulae.brew.sh/formula/llvm@19)・[LLD 21](https://formulae.brew.sh/formula/lld@21)・[Rust の導入手順](https://rust-lang.org/tools/install/)
+[macOS セットアップスクリプト](../../../dev/toolchains/setup-macos-toolchain.sh)で、Homebrew の `llvm@19`、`lld@21`、`cmake`、`ninja` を導入します。Rust は公式の rustup から stable と `rustfmt`・`clippy` を導入します。 [LLVM 19](https://formulae.brew.sh/formula/llvm@19)・[LLD 21](https://formulae.brew.sh/formula/lld@21)・[Rust の導入手順](https://rust-lang.org/tools/install/)
 
 ```sh
 dev/toolchains/setup-macos-toolchain.sh --install
@@ -67,7 +67,7 @@ dev/toolchains/setup-macos-toolchain.sh --install
 dev/toolchains/setup-macos-toolchain.sh --check
 ```
 
-普段使うターミナルで `cargo` や `make`、`reml` を直接実行する場合は、端末を開くたびに次の一行を実行します。`PATH`、`LLVM_CONFIG`、`CC`、`CXX`、`PCRE2_PREFIX`、`SDKROOT` が現在のシェルに設定されます。C ランタイムには Apple Clang、ORC ブリッジには Homebrew の Clang++ を使います。
+普段使うターミナルで `cargo` や `make`、`reml` を直接実行する場合は、端末を開くたびに次の一行を実行します。`PATH`、`LLVM_CONFIG`、`CC`、`CXX`、`SDKROOT` が現在のシェルに設定されます。C ランタイムには Apple Clang、ORC ブリッジには Homebrew の Clang++ を使います。
 
 ```sh
 reml_env="$(dev/toolchains/setup-macos-toolchain.sh --env)" && eval "$reml_env"
@@ -134,6 +134,5 @@ tools/reml/target/debug/reml run --llvm-route mlir tests/examples/execution/mlir
 | --- | --- |
 | macOS SDK が見つからない、または 15 未満 | Command Line Tools のインストールや「ソフトウェアアップデート」での更新を確認します。フル Xcode を使う場合は Xcode の設定にある Locations でそのツールチェーンを選択します。 |
 | `llvm-config` が 19.1.x 以外、または `ld64.lld` が見つからない | `--env` を読み込み直し、`command -v llvm-config` と `command -v ld64.lld` を確認します。古いシェル設定の `PATH` や `RUSTFLAGS` が影響している場合は設定を見直します。 |
-| `pcre2.h` や `-lpcre2-8` が見つからない | `brew --prefix pcre2` を確認し、`--env` で `PCRE2_PREFIX` を設定します。復元した `CMAKE_PREFIX_PATH` が別の環境を指している場合は修正します。 |
 | `target` に書き込めない、またはスモーク後に `reml` が見つからない | 外部ディスクのマウント状態と `target` のリンク先を確認します。`CARGO_TARGET_DIR` で出力先を指定した場合、`reml` はその配下の `debug/reml` にあります。成果物を整理した後は必要に応じて再ビルドします。 |
 | `rustc` のバージョンが依存クレートの要件を満たさない | `rustup show active-toolchain` で `RUSTUP_TOOLCHAIN` やディレクトリの override を確認し、`--install` で stable を更新します。 |

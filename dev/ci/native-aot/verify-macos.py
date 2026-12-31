@@ -487,7 +487,6 @@ def verify_owners(case, expected_stdout, allocations, owner_label, *, backends=B
         os.environ.get("REML_RUST_RUNTIME_PATH") or runtime / "target/debug/libreml_runtime.a",
         os.environ.get("REML_RUNTIME_PATH") or runtime / "native/build/libreml_runtime.a",
     ]
-    pcre = os.environ.get("PCRE2_PREFIX")
     checks = {}
     for backend in backends:
         expected = allocations[backend] if isinstance(allocations, dict) else allocations
@@ -503,7 +502,7 @@ def verify_owners(case, expected_stdout, allocations, owner_label, *, backends=B
         program = WORK / f"{case}-owner-check-{backend}"
         invoke(f"{case}-owner-link-{backend}", [
             *common, f"--ld-path={linker}", f"-Wl,-syslibroot,{sdk}", checks[expected], allocator,
-            module, *archives, *(["-L", Path(pcre) / "lib"] if pcre else []), "-lpcre2-8",
+            module, *archives,
             "-Wl,-u,_reml_runtime_unicode_to_casefold", "-framework", "CoreFoundation",
             "-framework", "CoreServices", "-o", program,
         ], 0)
@@ -1222,17 +1221,16 @@ fn main() -> i64 {
         assert result.stdout == stdout.encode() and not result.stderr
     verify_aggregate_cases(cases, nested)
 
-    invalid = source("regex-invalid", """
-fn main() -> i64 { match "abc" { | r"[" -> 1 | _ -> 42 } }
-""")
-    _, outcome = cli(f"{invalid.stem}-mir", "run", ["--engine", "mir"], invalid, 1)
-    assert any(d["code"] == "execution.mir.regex_pattern_invalid" for d in outcome["diagnostics"]), outcome
-    for backend, stages in BACKENDS.items():
-        result, outcome = cli(f"{invalid.stem}-{backend}", "run",
-                              ["--engine", "aot", "--backend", backend, "--linker", "lld"],
-                              invalid, 42)
-        require_stages(outcome, stages)
-        assert not result.stdout and not result.stderr
+    for name, pattern, code in (("regex-invalid", "[", "pattern.regex.invalid_syntax"),
+                                ("regex-lookahead", "a(?=b)", "pattern.regex.unsupported_feature")):
+        invalid = source(name, """
+fn main() -> i64 { match "abc" { | r"<PATTERN>" -> 1 | _ -> 42 } }
+""".replace("<PATTERN>", pattern))
+        for mode, options in (("mir", ["--engine", "mir"]),
+                              *((backend, ["--engine", "aot", "--backend", backend, "--linker", "lld"])
+                                for backend in BACKENDS)):
+            _, outcome = cli(f"{invalid.stem}-{mode}", "run", options, invalid, 1)
+            assert any(d["code"] == code for d in outcome["diagnostics"]), outcome
 
     wrong_type = source("regex-nested-wrong-type", """
 type Reply = | Ready((string, u8)) | Empty
@@ -7297,7 +7295,7 @@ fn main() -> i64 {
                 assert re.search(rb"^\s*Type:\s+" + elf_type + rb"\b", header.stdout, re.M)
             dynamic = invoke(label + "-dynamic", ["readelf", "-d", program], 0).stdout
             assert b"PIE" in dynamic and b"TEXTREL" not in dynamic, dynamic
-            assert b"libpcre2-8.so.0" in dynamic and b"libc.so.6" in dynamic, dynamic
+            assert b"libpcre2" not in dynamic and b"libc.so.6" in dynamic, dynamic
             assert b"RPATH" not in dynamic and b"RUNPATH" not in dynamic, dynamic
             segments = invoke(label + "-segments", ["readelf", "-l", program], 0).stdout
             assert interpreter in segments, segments
@@ -7451,7 +7449,6 @@ fn main() -> i64 {
                 audit_selection(built, backend, linker)
             obj = artifacts / "module.obj"
             program = artifacts / "program.exe"
-            dll = artifacts / "pcre2-8.dll"
             digest = hashlib.sha256(obj.read_bytes()).hexdigest()
             assert object_digest is None or digest == object_digest, label
             object_digest = digest
@@ -7461,8 +7458,9 @@ fn main() -> i64 {
                                               "--coff-basereloc", program], 0).stdout
             for marker in (b"IMAGE_FILE_MACHINE_AMD64", b"IMAGE_DLL_CHARACTERISTICS_DYNAMIC_BASE",
                            b"IMAGE_DLL_CHARACTERISTICS_HIGH_ENTROPY_VA", b"IMAGE_DLL_CHARACTERISTICS_NX_COMPAT",
-                           b"DIR64", b"pcre2-8.dll"):
+                           b"DIR64"):
                 assert marker in pe, marker
+            assert b"pcre2" not in pe, pe
             result = invoke(label + "-program", [program], 42)
             assert result.stdout.splitlines() == [b"PE ABI"] and not result.stderr, result
             options = [*selection, "--cache-dir", WORK / (label + "-cache")]
@@ -7476,10 +7474,10 @@ fn main() -> i64 {
                 assert executed.stdout == result.stdout and executed.stderr == result.stderr, executed
             keys.add(cold["cache_key"])
             rows.append(f"{backend}\t{linker}\t{digest}\t{obj.stat().st_size}\t"
-                        f"{program.stat().st_size}\t{dll.stat().st_size}\t{cold['cache_key']}")
+                        f"{program.stat().st_size}\t{cold['cache_key']}")
             if linker == "lld":
                 replay[label] = {binary.name: hashlib.sha256(binary.read_bytes()).hexdigest()
-                                 for binary in (program, dll)}
+                                 for binary in (program,)}
             print(f"{label} の AMD64 PE、再配置、実行とキャッシュを確認", flush=True)
     (WORK / "pe-matrix.tsv").write_text("\n".join(rows) + "\n", encoding="utf-8")
     (WORK / "pe-replay.json").write_text(json.dumps(replay, indent=2), encoding="utf-8")
@@ -7515,7 +7513,7 @@ def replay_windows_x86_64(bundle):
     replay = json.loads((bundle / "pe-replay.json").read_text(encoding="utf-8"))
     assert set(replay) == {f"pe-{backend}-lld" for backend in BACKENDS}, replay
     for label, files in replay.items():
-        assert set(files) == {"program.exe", "pcre2-8.dll"}, files
+        assert set(files) == {"program.exe"}, files
         for name, digest in files.items():
             assert hashlib.sha256((bundle / label / name).read_bytes()).hexdigest() == digest, name
         result = invoke(label + "-restored", [bundle / label / "program.exe"], 42)

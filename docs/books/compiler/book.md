@@ -1478,6 +1478,8 @@ traitを含むpackage経路では、sourceだけでなくresolved lock、`reml.t
 
 > **2026-09-21 current差分:** 旧 `reml.conductor-plan/1` は現行writer/実行契約ではない。共有正本は `reml.execution-graph/1` と `reml.execution-graph-abi/1` であり、旧wireは現行実行経路外の履歴として扱う。
 
+> **2026年12月の変更。** `match` の正規表現パターンは、コンパイル時に照合表へ変換するようになり、PCRE2 と vcpkg は要らなくなりました。PCRE2 に触れる説明は、当時のソースの解説として残しています。現在の規則は [正規表現パターン](../../../../spec/values/patterns.md#正規表現パターン)、変換は [compiler/pattern-table](../../../../compiler/pattern-table/README.md) を参照してください。
+
 この分冊では、V01で追った値がcrateとprocessの境界をどう越えるかを読み解きます。
 
 ## 1. 一つのprogramの背後にある複数の境界
@@ -17199,6 +17201,8 @@ public `reml run`は`--trait-lock`、反復可能な`--trait-artifact`、`--trai
 LLVM backendへ入り、target layout、lowering、verification、runtime linkを公開可能性の順に追います。
 
 > **2026-09-21 current差分:** LLVMはtyped execution graphを未対応としてpreflight拒否する。旧plan向けmetadata-only module例外や構成要素scoreは現行契約に残さない。
+
+> **2026年12月の変更。** `match` の正規表現パターンは、コンパイル時に照合表へ変換するようになり、PCRE2 と vcpkg は要らなくなりました。PCRE2 に触れる説明は、当時のソースの解説として残しています。現在の規則は [正規表現パターン](../../../../spec/values/patterns.md#正規表現パターン)、変換は [compiler/pattern-table](../../../../compiler/pattern-table/README.md) を参照してください。
 
 ## MIRをLLVM IRへ変える――型、制御フロー、検証、リンク
 

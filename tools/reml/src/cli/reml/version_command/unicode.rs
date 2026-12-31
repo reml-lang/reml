@@ -1,7 +1,7 @@
 use super::arguments::UnicodeSelection;
 use reml_contracts::{cli::CanonicalTarget, execution::ExecutionEngineId};
+use reml_execution::compile_run;
 use reml_execution::project::{self, locale::LockedLocalePackage};
-use reml_execution::{compile_run, inspection::read_pcre2_version};
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -17,8 +17,6 @@ pub(super) struct UnicodeReport {
 struct Component {
     name: &'static str,
     implementation: Option<&'static str>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    implementation_version: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     package: Option<PackageVersion>,
     data_version: Option<String>,
@@ -82,7 +80,6 @@ pub(super) fn report(selection: UnicodeSelection) -> Result<UnicodeReport, Strin
         .map(|(name, provider, version, policy)| Component {
             name,
             implementation: native.then_some(provider),
-            implementation_version: None,
             package: None,
             data_version: native.then_some(version),
             policy,
@@ -90,28 +87,15 @@ pub(super) fn report(selection: UnicodeSelection) -> Result<UnicodeReport, Strin
             inspection_error: None,
         })
         .collect::<Vec<_>>();
-    components.push(match (native, selection.engine) {
-        (true, ExecutionEngineId::Mir) => Component {
-            name: "match_regex",
-            implementation: Some(regex_provider),
-            implementation_version: None,
-            package: None,
-            data_version: Some(regex),
-            policy: "文字列・バイト列の全体一致。既定はバイト単位",
-            availability: "bundled",
-            inspection_error: None,
-        },
-        (true, engine) => native_match_regex(engine),
-        (false, _) => Component {
-            name: "match_regex",
-            implementation: None,
-            implementation_version: None,
-            package: None,
-            data_version: None,
-            policy: "文字列・バイト列の全体一致",
-            availability: "unsupported",
-            inspection_error: None,
-        },
+    // The compiler converts the patterns, so every engine and target uses the same data.
+    components.push(Component {
+        name: "match_regex",
+        implementation: Some(regex_provider),
+        package: None,
+        data_version: Some(regex),
+        policy: "文字列・バイト列の全体一致。コンパイル時に表へ変換",
+        availability: "bundled",
+        inspection_error: None,
     });
     if let Some(locale) = locale {
         components.push(official_locale_component(&locale, native, selection.engine));
@@ -146,7 +130,6 @@ fn official_locale_component(
     let mut component = Component {
         name: "official_locale",
         implementation: None,
-        implementation_version: None,
         package: Some(PackageVersion {
             name: project::locale::PACKAGE_ID,
             version: locale.version().to_owned(),
@@ -172,41 +155,6 @@ fn official_locale_component(
     component
 }
 
-fn native_match_regex(engine: ExecutionEngineId) -> Component {
-    let versions = if engine == ExecutionEngineId::Aot {
-        compile_run::pcre2_version()
-    } else {
-        std::env::current_exe()
-            .map_err(|error| format!("ORC実行器の配置を確認できません。{error}"))
-            .and_then(|path| {
-                let executor = path
-                    .with_file_name(format!("reml_orc_executor{}", std::env::consts::EXE_SUFFIX));
-                read_pcre2_version(&executor, &["--pcre2-version".into()], "ORCのPCRE2照会")
-            })
-    };
-    let mut component = Component {
-        name: "match_regex",
-        implementation: Some("PCRE2"),
-        implementation_version: None,
-        package: None,
-        data_version: None,
-        policy: "文字列・バイト列の全体一致。既定はバイト単位",
-        availability: "external",
-        inspection_error: None,
-    };
-    match versions {
-        Ok(versions) => {
-            component.implementation_version = Some(versions.library);
-            component.data_version = versions.unicode;
-            if component.data_version.is_none() {
-                component.availability = "external_no_unicode";
-            }
-        }
-        Err(error) => component.inspection_error = Some(error),
-    }
-    component
-}
-
 impl UnicodeReport {
     pub(super) fn print(&self) {
         let engine = match self.engine {
@@ -222,15 +170,11 @@ impl UnicodeReport {
                     .data_version
                     .as_deref()
                     .unwrap_or(match component.availability {
-                        "external" | "unavailable" => "版を取得できません",
-                        "external_no_unicode" => "Unicodeサポートなし",
+                        "unavailable" => "版を取得できません",
                         _ => "未対応",
                     });
             let provider = component.implementation.unwrap_or("―");
-            let mut provider = match &component.implementation_version {
-                Some(version) => format!("{provider} {version}"),
-                None => provider.into(),
-            };
+            let mut provider = provider.to_owned();
             if let Some(package) = &component.package {
                 provider = format!("{}@{}  {provider}", package.name, package.version);
             }

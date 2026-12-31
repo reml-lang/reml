@@ -12,7 +12,6 @@ export TMPDIR="$work/tmp"
 export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-1.94.1}"
 export SDKROOT=$(xcrun --sdk macosx --show-sdk-path)
 export MACOSX_DEPLOYMENT_TARGET=15.0
-export PCRE2_PREFIX="$tools/pcre2"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$work/targets/$target/rust-1.94.1}"
 export CARGO_BUILD_BUILD_DIR="$CARGO_TARGET_DIR"
 export CARGO_PROFILE_DEV_DEBUG=0
@@ -63,17 +62,9 @@ fetch_release() {
 fetch_release https://c9x.me/compile/release/qbe-1.3.tar.xz \
   d587905d620dc5e1d2bfa7c2cc642b9b837aa89a3188c6e37b53d756cf66e320
 make -C "$work/build/qbe-1.3" -j "$CARGO_BUILD_JOBS"
-fetch_release https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.47/pcre2-10.47.tar.bz2 \
-  47fe8c99461250d42f89e6e8fdaeba9da057855d06eb7fc08d9ca03fd08d7bc7
 cmake_args=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=x86_64
   "-DCMAKE_OSX_SYSROOT=$SDKROOT" "-DCMAKE_OSX_DEPLOYMENT_TARGET=$MACOSX_DEPLOYMENT_TARGET")
-cmake -S "$work/build/pcre2-10.47" -B "$work/build/pcre2" "${cmake_args[@]}" \
-  "-DCMAKE_INSTALL_PREFIX=$PCRE2_PREFIX" -DBUILD_SHARED_LIBS=OFF \
-  -DPCRE2_BUILD_TESTS=OFF -DPCRE2_BUILD_PCRE2GREP=OFF -DPCRE2_SUPPORT_JIT=OFF
-cmake --build "$work/build/pcre2" --parallel "$CARGO_BUILD_JOBS"
-cmake --install "$work/build/pcre2"
 cmake -S runtime/native -B "$work/build/runtime" "${cmake_args[@]}" \
-  "-DPCRE2_INCLUDE_DIR=$PCRE2_PREFIX/include" "-DPCRE2_LIBRARY=$PCRE2_PREFIX/lib/libpcre2-8.a" \
   -DBUILD_TESTING=OFF -DREML_RUNTIME_ENABLE_DEV_STUBS=OFF
 cmake --build "$work/build/runtime" --target reml_runtime --parallel "$CARGO_BUILD_JOBS"
 
@@ -94,7 +85,7 @@ for library in "$lld_prefix"/lib/liblld*.dylib; do
 done
 "$tools/lld/bin/ld64.lld" --version
 otool -L "$tools/lld/bin/ld64.lld" > "$work/logs/lld-dependencies.log"
-for file in reml reml_frontend reml_backend libreml_runtime_{rust,native}.a pcre2/lib/libpcre2-8.a; do
+for file in reml reml_frontend reml_backend libreml_runtime_{rust,native}.a; do
   xcrun lipo "$tools/$file" -verify_arch x86_64
 done
 
@@ -121,13 +112,13 @@ done
 (
   cd "$tools"
   shasum -a 256 reml reml_frontend reml_backend libreml_runtime_{rust,native}.a \
-    qbe lld/bin/ld64.lld ld64.mold pcre2/lib/libpcre2-8.a
+    qbe lld/bin/ld64.lld ld64.mold
   find lld/lib -type f -exec shasum -a 256 {} +
 ) > "$work/logs/tools.sha256"
 
 {
-  printf 'export TMPDIR=%q SDKROOT=%q MACOSX_DEPLOYMENT_TARGET=%q PCRE2_PREFIX=%q\n' \
-    "$TMPDIR" "$SDKROOT" "$MACOSX_DEPLOYMENT_TARGET" "$PCRE2_PREFIX"
+  printf 'export TMPDIR=%q SDKROOT=%q MACOSX_DEPLOYMENT_TARGET=%q\n' \
+    "$TMPDIR" "$SDKROOT" "$MACOSX_DEPLOYMENT_TARGET"
   printf 'export REML_TEST_CLI=%q REML_FRONTEND=%q REML_BACKEND=%q\n' \
     "$tools/reml" "$tools/reml_frontend" "$tools/reml_backend"
   printf 'export REML_RUNTIME_PATH=%q REML_RUST_RUNTIME_PATH=%q\n' \
