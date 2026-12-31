@@ -272,3 +272,11 @@ fn record_fields_are_found_by_name() {
         "p: m\np: m\nwp: m\nwp: m\np: m\nwp: m\n",
     );
 }
+
+#[test]
+fn regular_expressions_agree_between_engines() {
+    expect_output(
+        include_str!("../../../tests/examples/practical/std_text/regex/canonical.reml"),
+        include_str!("../../../tests/examples/practical/std_text/regex/canonical.stdout"),
+    );
+}

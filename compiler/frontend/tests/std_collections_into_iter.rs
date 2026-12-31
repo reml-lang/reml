@@ -1,6 +1,6 @@
 use reml_runtime_ffi::prelude::{
     collectors::{
-        map_from_pairs, map_keys, table_load_csv, table_to_map, vec_to_list, List, Map, Set, Table,
+        map_from_pairs, map_keys, table_from_csv, table_to_map, vec_to_list, List, Map, Set, Table,
     },
     iter::Iter,
 };
@@ -74,10 +74,8 @@ fn conversion_helpers_are_reachable_from_runtime_ffi() {
 }
 
 #[test]
-fn table_load_csv_maps_io_error_to_guard_diagnostic() {
-    let missing =
-        std::path::PathBuf::from("/tmp/reml-core-collections-missing-table-load-csv-fixture.csv");
-    let err = table_load_csv(&missing).expect_err("missing file should fail");
-    assert_eq!(err.code, "collections.table.load_csv_failed");
+fn table_from_csv_reports_a_guard_diagnostic() {
+    let err = table_from_csv("a,1\na,2\n", false).expect_err("duplicate key should fail");
+    assert_eq!(err.code, "collections.table.csv.duplicate_key");
     assert_eq!(err.domain, "runtime");
 }

@@ -4,32 +4,6 @@ use super::collections_storage::{immutable_value, reserve_items, take_operands};
 use reml_contracts::stdlib::v3::{BUFFER_FROM_ITER, ITER_COLLECT_BUFFER, ITER_MAX_WITH_KEY};
 use std::ops::ControlFlow;
 
-fn table_csv_diagnostic(error: std::io::Error) -> MirValue {
-    use reml_runtime_core::prelude::collectors::table_load_csv_io_to_diagnostic;
-
-    let diagnostic = table_load_csv_io_to_diagnostic(error);
-    let MirValue::Record(mut fields) = mir_diagnostic_from_string(diagnostic.message) else {
-        unreachable!("Diagnostic is a record");
-    };
-    let code = MirValue::String(diagnostic.code.into());
-    fields.insert("code".into(), mir_some(code.clone()));
-    fields.insert("codes".into(), MirValue::Array(vec![code]));
-    fields.insert(
-        "domain".into(),
-        mir_some(adt("DiagnosticDomain.Runtime", Vec::new())),
-    );
-    for (name, metadata) in [
-        ("extensions", diagnostic.extensions),
-    ] {
-        let metadata = metadata
-            .into_iter()
-            .map(|(key, value)| (MirValue::String(key), mir_json_from_serde(value)))
-            .collect();
-        fields.insert(name.into(), MirValue::Map(metadata));
-    }
-    MirValue::Record(fields)
-}
-
 fn try_collect_error(variant: &str, value: MirValue) -> MirValue {
     adt(&format!("TryCollectError::{variant}"), vec![value])
 }
@@ -704,11 +678,8 @@ impl Machine<'_> {
                     "std.collections.table.len argument mismatch",
                 )),
             },
-            "std.collections.table.load_csv" | "std.collections.table.load_csv_with_header" => {
-                use reml_runtime_core::collections::mutable::Table;
-                use std::io::{Cursor, Error, ErrorKind};
-
-                let [path] = args.as_slice() else {
+            "std.collections.table.from_csv" | "std.collections.table.from_csv_with_header" => {
+                let [MirValue::String(text)] = args.as_slice() else {
                     return Err(at_expr(
                         &self.program.functions[function].wire.name,
                         expr,
@@ -716,49 +687,21 @@ impl Machine<'_> {
                         format!("{name} argument mismatch"),
                     ));
                 };
-                if mir_path_style(path).is_some_and(|style| style != EffectiveStyle::native()) {
-                    let error = Error::new(ErrorKind::InvalidInput, "path style does not match the host");
-                    return self.allocate(adt("Err", vec![table_csv_diagnostic(error)]));
-                }
-                let Some(path) = mir_any_path_text(path) else {
-                    return Err(at_expr(
-                        &self.program.functions[function].wire.name,
-                        expr,
-                        "execution.mir.type_contract_missing",
-                        format!("{name} requires Path"),
-                    ));
-                };
                 let has_header = name.ends_with("_with_header");
-                let result = match &self.options.host {
-                    HostMode::Deterministic { files, .. } => files
-                        .get(path)
-                        .ok_or_else(|| Error::new(ErrorKind::NotFound, "virtual file not found"))
-                        .and_then(|data| Table::from_csv_reader(Cursor::new(data), has_header)),
-                    HostMode::Normal { .. }
-                        if self.options.profile != ExecutionProfileId::Const =>
-                    {
-                        if has_header {
-                            Table::load_csv_with_header(path)
-                        } else {
-                            Table::load_csv(path)
+                let result =
+                    match reml_runtime_core::prelude::collectors::table_from_csv(text, has_header) {
+                        Ok(table) => {
+                            let entries = table
+                                .into_entries()
+                                .into_iter()
+                                .map(|(key, value)| {
+                                    (MirValue::String(key), MirValue::String(value))
+                                })
+                                .collect();
+                            adt("Ok", vec![MirValue::Table(MirStorage::new(entries))])
                         }
-                    }
-                    HostMode::Normal { .. } | HostMode::Deny => Err(Error::new(
-                        ErrorKind::PermissionDenied,
-                        "filesystem access is denied",
-                    )),
-                };
-                let result = match result {
-                    Ok(table) => {
-                        let entries = table
-                            .into_entries()
-                            .into_iter()
-                            .map(|(key, value)| (MirValue::String(key), MirValue::String(value)))
-                            .collect();
-                        adt("Ok", vec![MirValue::Table(MirStorage::new(entries))])
-                    }
-                    Err(error) => adt("Err", vec![table_csv_diagnostic(error)]),
-                };
+                        Err(diagnostic) => adt("Err", vec![mir_guard_diagnostic(*diagnostic)]),
+                    };
                 self.allocate(result)
             }
             "std.collections.table.share" => match args.as_slice() {

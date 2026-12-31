@@ -1,0 +1,14 @@
+true
+false
+7..14 2026-12
+none
+7..14 2026-12
+7..11 2026
+12..14 12
+none
+開始 12/2026、終了 01/2027
+開始 $2、終了 2027-01
+the pattern has no group named `month`
+syntax: unclosed group (pattern bytes 0..1)
+unsupported: backreferences are not supported (pattern bytes 3..5)
+true false

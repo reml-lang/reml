@@ -22,7 +22,6 @@ mod identifier;
 mod locale;
 mod normalize;
 mod pretty;
-mod regex;
 mod scalar;
 mod search;
 mod span_highlight;
@@ -49,10 +48,9 @@ pub use effects_lane::{
     take_text_effects_snapshot,
 };
 pub use extension_lane::{
-    compile, concat, cst_doc, cst_printer, group, is_match, line, nest, render, run, softline,
-    template_compile, template_render_to_string, template_to_diagnostic, text, to_diagnostic,
-    CstPrinter, Doc, RegexError, RegexErrorKind, RegexHandle, RegexMatch, RegexOptions,
-    RegexRunMode, SpanBytes, TemplateError, TemplateFilterRegistry, TemplateProgram,
+    concat, cst_doc, cst_printer, group, line, nest, render, softline, template_compile,
+    template_render_to_string, template_to_diagnostic, text, CstPrinter, Doc, TemplateError,
+    TemplateFilterRegistry, TemplateProgram,
 };
 pub use grapheme_lane::{
     clear_grapheme_cache_for_tests, grapheme_stats, log_grapheme_stats, segment_graphemes,

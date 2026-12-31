@@ -1382,9 +1382,9 @@ dependencies = [
 
 [[package]]
 name = "regex-automata"
-version = "0.4.14"
+version = "0.4.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6e1dd4122fc1595e8162618945476892eefca7b88c52820e74af6262213cae8f"
+checksum = "5276caf25ac86c8d810222b3dbb938e512c55c6831a10f3e6ed1c93b84041f1c"
 dependencies = [
  "aho-corasick",
  "memchr",
@@ -1460,6 +1460,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "reml_pattern_table"
+version = "0.1.0"
+dependencies = [
+ "regex",
+ "regex-automata",
+ "regex-syntax",
+]
+
+[[package]]
 name = "reml_runtime"
 version = "0.1.0"
 dependencies = [
@@ -1491,11 +1500,11 @@ dependencies = [
  "once_cell",
  "ordered-float",
  "regex",
- "regex-syntax",
  "reml_analysis_model",
  "reml_contracts",
  "reml_mir",
  "reml_parse_plan",
+ "reml_pattern_table",
  "reml_runtime_core",
  "reml_text_core",
  "schemars",

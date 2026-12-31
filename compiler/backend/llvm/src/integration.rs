@@ -1121,7 +1121,7 @@ fn validate_buffer_io_native_boundary(
             }
             if let Some(message) = call
                 .std_api_id
-                .and_then(reml_contracts::stdlib_api::retired_utf8_conversion_message)
+                .and_then(reml_contracts::stdlib_api::retired_text_operation_message)
             {
                 return Err(MirSnapshotError::RetiredUtf8Conversion(message));
             }
@@ -1155,8 +1155,8 @@ fn validate_buffer_io_native_boundary(
         reml_contracts::stdlib::v3::TABLE_ITER,
         reml_contracts::stdlib::v3::TABLE_FREEZE,
         reml_contracts::stdlib::v3::TABLE_SHARE,
-        "std.collections.table.load_csv",
-        "std.collections.table.load_csv_with_header",
+        "std.collections.table.from_csv",
+        "std.collections.table.from_csv_with_header",
         "std.collections.iter.collect_table",
     ]
     .map(StdApiId::from_canonical_path);

@@ -527,48 +527,51 @@ includeされたEastAsianWidth/CSVはLazy初期化時に`expect`でparseしま�
 
 <a id="text-regex-template-extension"></a>
 
-## 18. regex extension laneの現在地
+## 18. 正規表現の共有実装と二つの入口
 
-RegexOptionsはliteralと`max_ast_nodes`、RunModeはstart/end byte offsetとfind_allを持ちます。compileは`regex-syntax`で構築したHIRを反復走査し、node数を`max_ast_nodes`と比較します。非ASCII一文字も一nodeであり、pattern byte長とは別単位です。literalなら`regex::escape`後にRegexBuilderへ渡します。
+`std.text.regex`の照合は`compiler/pattern-table/src/regex.rs`の一つの実装です。native runtimeは`runtime/src/text_regex_abi.rs`から、MIR interpreterは`compiler/interpreter/src/eval/named_operations/text_regex.rs`から、同じ`Regex`を呼びます。二つの入口は値の詰め替えだけを受け持つので、結果が食い違う余地はABIの変換に限られます。
+
+RegexOptionsはliteralと`max_ast_nodes`を持ちます。compileは、literalなら`regex_syntax::escape`を通し、`dialect::parse`でHIRを作り、node数を上限と比べてから、HIRを書き戻した文字列をregex crateへ渡します。`match`の正規表現patternも同じ`dialect::parse`を使うため、受け付ける書き方が一致します。
 
 ### 18.1 walkthrough 37: literal option
 
 <!-- walkthrough -->
 pattern `a.b`は、literal=falseならdot wildcard、trueなら文字通りのdotとしてcompileします。上限は実際にcompileするHIRのnode数で判定します。
 
-### 18.2 runのcaptureとremainder
+### 18.2 五つの操作と戻り値
 
-start/endが範囲内であること、順序、UTF-8 char boundaryを先に検証し、`text.get(start..end)`が成功した範囲だけをhaystackにします。不正な範囲は`regex.range.invalid`として構造化されます。正常な範囲では最初のcapturesだけを処理し、spanを元のtextのbyte offsetへ戻します。remainderは全体matchのendからrequested endまでです。no matchならrequested range全体がremainderになります。
+`is_match`はbool、`find`は`Option<Match>`、`captures`は`Option<Captures>`を返します。compile済みの値に対する検索は失敗しないため、Resultで包みません。`replace`だけは、patternにないgroupをreplacementが指定したときに`UnknownGroup`を返します。
 
-`find_all` fieldは現行の`run`では参照されません。API surfaceに存在していても、実装済みとは主張しません。
+`Match`は元のtextのbyte offsetと、一致した部分の複製を持ちます。offsetはregex crateがstrに対して返す値なので、必ずchar boundaryにあります。
 
-### 18.3 walkthrough 38: capture offset rebasing
+### 18.3 walkthrough 38: groupの並び
 
 <!-- walkthrough -->
-start_at=6のslice内でmatch startが0なら、公開span startは6になります。capture groupごとにoptional span/valueを同じ順序で積みます。group 0も含みます。
+`Captures.groups`のindex 0は一致の全体です。後ろにgroupが番号順に並び、一致に使われなかったgroupはNoneになります。省略されないので、group番号とindexは常に一致します。
 
-### 18.4 非UTF-8境界の構造化失敗
+### 18.4 所有権の境界
 
-multi-byte scalar内部のstart/end、範囲外、start>endは、いずれもslice前に拒否されます。診断は値そのものをpayloadへ漏らさず、範囲と失敗種別を構造化します。任意のbyte offsetでpanicしないことを境界testで固定しています。
+native側の`Regex`は、Rustの値を外部所有のARC boxへ入れたhandleです。Remlの複製はreference countを増やすだけで、patternをcompileし直しません。`Match.text`は新しい文字列なので、元のtextを先に解放しても読めます。
 
 ```mermaid
 flowchart TD
-  O["start/end Option<usize>"] --> C["clamp to len"]
-  C --> Q{"start <= end"}
-  Q -->|no| X["empty haystack"]
-  Q -->|yes| S["direct string slice"]
-  S -->|non-char boundary| P["InvalidRange diagnostic"]
-  S -->|valid boundary| R["regex captures"]
+  P["pattern と RegexOptions"] --> D["dialect::parse"]
+  D -->|構文・未対応| E["RegexError"]
+  D --> N{"node数 <= max_ast_nodes"}
+  N -->|no| E
+  N -->|yes| R["共有の Regex"]
+  R --> A["runtime/src/text_regex_abi.rs"]
+  R --> M["named_operations/text_regex.rs"]
 ```
 
-### 18.5 walkthrough 39: safe alternative
+### 18.5 walkthrough 39: 探索範囲を引数にしない理由
 
 <!-- walkthrough -->
-`text.get(start..end)`を使ってinvalid range diagnosticを返す案と、offsetを前後のchar boundaryへ丸める案があります。丸めは利用者の指定を変えるため、silentには選ばずcontractを決めます。
+探索の開始位置を整数で受け取ると、char boundaryの途中や逆転した範囲を拒否する失敗経路が要ります。現在のsurfaceは範囲を受け取りません。部分だけを調べるcallerは、検証済みの部分文字列を作って渡します。
 
 ### 18.6 error taxonomyと実装範囲
 
-RegexErrorKindにはUnsupportedUnicodeClass、UnsupportedFlag、Timeout、CapabilityRequiredもありますが、現行のcompileはTooManyNodesとSyntaxだけを生成します。将来用variantの存在は、timeout/JIT/capability enforcementが実装されている証拠ではありません。
+RegexErrorKindはSyntax、Unsupported、TooLarge、UnknownGroupの四つで、どれも生成する経路があります。timeoutやJITを表すvariantはありません。後方参照と先読みを受け付けず、照合時間が入力長に比例するため、この面では時間上限を設けていません。
 
 ## 19. template laneはliteral保存器
 
@@ -762,7 +765,7 @@ T0631 search、T0632 span_highlight、T0637 widthは`text-search-span-width`へ�
 
 ### 25.6 extension群
 
-T0621 extension lane、T0629 regex、T0634 templateは`text-regex-template-extension`へ属します。surfaceにあるfuture field/variantとcurrent behaviorを分けます。
+T0621 extension lane、T0634 templateは`text-regex-template-extension`へ属します。T0629が扱うregexの実装は`compiler/pattern-table`へ移りました。surfaceにあるfuture field/variantとcurrent behaviorを分けます。
 
 ### 25.7 pretty/doc群
 
@@ -785,7 +788,7 @@ script mix/direction、double-ended iterator、audit metadata、word/sentence bo
 ### 26.3 walkthrough 53: regex tests
 
 <!-- walkthrough -->
-basic compile/match/span、syntax diagnostic、non-char-boundary、start>end、範囲外、HIR node limitを覆います。find_all、timeout、capture上限は未実装または未網羅です。
+compile、範囲、group、置換、失敗の種別、node limitは`compiler/pattern-table/src/regex.rs`のtestが覆います。MIRとAOTの一致は`tools/reml/tests/collection_access.rs`が、正準例の出力を両方で比べて確かめます。
 
 ### 26.4 walkthrough 54: doc root test
 
@@ -794,14 +797,14 @@ extract、Markdown/HTML、markerなしdoctest successを一つのroot testで確
 
 ## 27. 障害から逆向きに読む
 
-### 27.1 `regex.range.invalid`診断
+### 27.1 `regex.replacement.unknown_group`診断
 
-regex runは範囲外、逆転、non-char boundaryを`regex.range.invalid`へ分類します。別のdirect string sliceで同じpanicが出る場合は、boundsだけでなく`is_char_boundary`/`get`を検索します。span_highlightはNoneを返すため、consumerごとのfailure carrierも比較します。
+`Replacement.Expand`の`$2x`は、2番ではなく`2x`という名前のgroupを指します。patternにその名前がなければ、一致が一件もないtextでも`UnknownGroup`になります。区切るには`${2}x`と書きます。文字どおりの`$`を入れるなら`Replacement.Literal`か`$$`を選びます。
 
 ### 27.2 walkthrough 55: 最小再現
 
 <!-- walkthrough -->
-text `é`に対してstart_at=1をregex runへ渡し、processがpanicせず`InvalidRange`を返すことを確認します。start>endやend>lenの場合との診断codeの共通性とmetadataの差も比較します。
+pattern `(a)(b)`とreplacement `$2x`で`UnknownGroup`を、`${2}x`で成功を確認します。`Literal("$2x")`は展開せずにそのまま入ることも比べます。
 
 ### 27.3 見た目が同じのに比較false
 
@@ -854,9 +857,9 @@ canonical ID、Case/Width scope、Supported/Planned、fallback、special mapping
 
 key correctness、Unicode/cache version、eviction、memory bound、poison behavior、parallel contention、stats metadata compatibilityを検査します。
 
-### 28.6 regex range修正
+### 28.6 regex操作の変更
 
-bounds、char boundary、start>end、empty range、diagnostic kind、capture rebasing、remainder、panic regression testを更新します。byte offsetをgrapheme offsetへ変更するなら破壊的API変更です。
+共有実装、native ABI、MIR handler、契約の型と操作、正準例の出力を同じ変更で更新します。片方のengineだけを直すと、正準例のtestが差を検出します。
 
 ### 28.7 template機能追加
 
@@ -893,9 +896,9 @@ hash/lenだけでなくArc<[u8]>またはweak intern keyを保持すればcollis
 
 script/direction/emoji range heuristicをUnicode property crate/dataへ置き換えると精度は上がりますが、version、binary size、update processが増えます。statsをsecurity verdictに使うなら、簡易分類の限界を特に明示します。
 
-### 29.6 regex rangeをtyped spanにする
+### 29.6 regexの全件検索を加える
 
-validated CharBoundarySpanをconstructorで作ってrunへ渡せば、panic boundaryを一箇所へ閉じ込められます。byte consumerとのinteropや、end-exclusive、empty、source identityを型へ含めるかどうかを検討します。
+複数の一致を返す操作は、結果のlistを一度に作る形と、一件ずつ進める形を選べます。空の一致で位置を必ず進めること、件数の上限を誰が決めるかを、先に契約へ書きます。
 
 ### 29.7 pretty rendererをstreamingにする
 
@@ -913,7 +916,7 @@ heuristic line scanをfrontend CST/ASTへ接続すれば、pub fn/struct/attribu
 - Bytesは任意byte列を許し、decoded viewの成功後だけUTF-8保証。
 - Scalarはsurrogateを含まないUnicode scalar value。
 - GraphemeSeq offsetsはcluster先頭のascending byte boundary。
-- Regex capture SpanBytesは元textのbyte offsetへrebasedされる。
+- `Match.start`と`Match.end`は元textのbyte offsetで、必ずchar boundaryにある。
 
 ### 30.2 ownership
 
@@ -957,9 +960,9 @@ NFC/NFD/NFKC/NFKD、casefold、upper/lowerの順序を変え、値とbyte長を�
 
 clear後のmiss/hit、異なるtext、同じlen、parallel segmentationを試します。cache利用の有無でcluster/offset値が同じことをassertし、metricは別のassertにします。
 
-### 31.6 演習E: regex boundary regression
+### 31.6 演習E: regex offset property
 
-multi-byte textの全start/end組をcatch_unwind下で実行し、panic pairを列挙します。修正後はinvalid boundaryが構造化errorになることをtestします。
+multi-byte textの一致について、`start`と`end`がchar boundaryにあり、その範囲の部分文字列が`Match.text`に等しいことをproperty testで確かめます。
 
 ### 31.7 演習F: pretty law
 
@@ -1019,7 +1022,7 @@ Text/Line/Concat/Nest/Group等の組合せからlayout候補を作り、幅に�
 3. byte/scalar/grapheme/display widthの例を作れるか。
 4. NFC、NFKC casefold、bidi拒否が別操作である理由を言えるか。
 5. grapheme cache hitが何を共有し、何を再構築するか追えるか。
-6. span_highlightとregex runの非boundary挙動差を説明できるか。
+6. span_highlightが範囲を検査し、regexの検索が範囲を受け取らない理由を説明できるか。
 7. template、CstPrinter、doctestのcurrent limitationを過大主張せず説明できるか。
 
 ### 33.1 walkthrough 61: 一時間の変更準備
@@ -1519,75 +1522,71 @@ embedded rangesの各start/end/middle scalarでlookupを呼び、linear scan ora
 
 ### 51.1 `max_ast_nodes`の名称と実体
 
-実装は`regex-syntax`のHIRを反復走査してnodeを数えます。1つのmulti-byte literalは1 nodeで、量指定や連接によって別nodeが増えます。したがってfield名と測定単位が一致します。regex crate自身のsize/nest limitとは別のReml側budgetです。
+実装はHIRを反復走査してnodeを数えます。1つのmulti-byte literalは1 nodeで、量指定や連接によって別nodeが増えます。したがってfield名と測定単位が一致します。regex crate自身のsize limitとは別のReml側budgetです。
 
 #### 51.1.1 walkthrough 93: ASCIIと日本語pattern
 
 <!-- walkthrough -->
 ASCII一文字と日本語一文字が同じnode数になること、`a+`の量指定が追加nodeを持つことを示し、byte長をnode数へ誤用していないことを検査します。
 
-### 51.2 literal escape後のsize
+### 51.2 二段の上限
 
-上限はescape前の状態で判定されるため、metacharacterが多いliteral patternではescape後のsourceが長くなりますが、追加のgateはありません。RegexBuilder内部のlimitへ委譲します。外向きのTooManyNodesとSyntax errorの分類は、実際のresource原因を完全には表しません。
+node数の上限を通っても、`a{1000}`を重ねたpatternのように、compile結果が大きくなるものがあります。その場合はregex crateのsize limitが拒否します。二つの段は、どちらも`TooLarge`として報告します。
 
-### 51.3 RegexHandle clone
+### 51.3 Regexの複製
 
-regex crateのRegexのcloneが内部のcompiled programをどう共有するかはdependency契約に依存します。derive Cloneを見てfull recompilationやdeep copyと推測しません。Reml wrapperはprivate fieldでcompile済みのRegexを保持します。
+wrapperはcompile済みのregex crateの値だけをprivateに保持します。Remlの値の複製はreference countの増加で、wrapper自体を複製しません。patternの文字列を返す操作はありません。
 
-## 52. Regex runを状態表で読む
+## 52. Regexの操作を状態表で読む
 
-runは`Result<RegexMatch, RegexError>`を返します。不正な範囲では`InvalidRange`、正常なno-matchではempty spans/capturesとremainder range、match時はcapture列とremainderを返します。範囲診断は`regex.range.invalid`として決定的に投影されます。
-
-| input状態 | current結果 |
-| --- | --- |
-| start/end範囲外 | `InvalidRange` |
-| start > end | `InvalidRange` |
-| non-char boundary | `InvalidRange` |
-| no match | empty capture、range全体remainder |
-| match | first capture set、match後remainder |
-| find_all=true | current pathでは未参照 |
+| 状態 | `is_match` | `find` | `captures` | `replace` |
+| --- | --- | --- | --- | --- |
+| 一致なし | false | None | None | 元と同じtext |
+| 一致あり | true | 最も左の一致 | 一致とgroup | 左から置換 |
+| 空の一致 | true | start = end | group 0が空 | その位置へ挿入 |
+| 未知のgroup | 該当なし | 該当なし | 該当なし | `UnknownGroup` |
 
 ### 52.1 optional capture
 
-captures.iterはgroup 0を含み、optional groupが不成立ならspans/capture_valuesの同じ位置へNoneをpushします。2つのvectorはparallel arraysであり、長さとindexの対応がinvariantです。
+group 0を含む全groupを番号順に並べ、不成立のgroupの位置へNoneを置きます。範囲とtextを一つの`Match`にまとめているため、別々のlistの長さをそろえるinvariantは要りません。
 
 #### 52.1.1 walkthrough 94: optional group
 
 <!-- walkthrough -->
-pattern `(a)?b`を`b`へ実行し、group0がSome、group1がNone、vector lengthsが2であることを確認します。None groupがvectorから省略されるわけではありません。
+pattern `(a)?b`を`b`へ実行し、group0がSome、group1がNone、listの長さが2であることを確認します。None groupがlistから省略されるわけではありません。
 
-### 52.2 remainderの意味
+### 52.2 置換の件数
 
-全体match spanのendからrequested endまでを指し、match前のprefixは含みません。名前だけでは「unconsumed全部」に見えますが、prefixを捨てます。parser-style incremental useではstart_atを適切に進める必要があります。
+limitはNoneですべて、`Some(n)`で左からn件です。regex crateの`replacen`は0を「すべて」と読むため、共有実装が`Some(0)`を「置換なし」として先に分けます。
 
-#### 52.2.1 walkthrough 95: prefixの消失
+#### 52.2.1 walkthrough 95: 0件の指定
 
 <!-- walkthrough -->
-`xxabyy`で`ab`をmatchするとremainderは`yy`の範囲となり、`xx`は別fieldに残りません。capture spanからprefixを再構成できますが、APIは直接返しません。
+`Some(0)`で元のtextがそのまま返り、Noneで全件が置き換わることを比べます。未知のgroupの検査は件数より先に行うので、`Some(0)`でも`UnknownGroup`になります。
 
-### 52.3 diagnostics field
+### 52.3 Expandの検査
 
-RegexMatchにはdiagnostics Vecがありますが、runでは常に空のまま返されます。runtime warning/timeout等を将来入れるためのslotであり、現在の成功経路にdiagnostic生成はありません。存在だけをもって「警告対応済み」と書きません。
+`$1`、`$name`、`${name}`を実行前に走査し、patternにないgroupを拒否します。regex crateは未知のgroupを空文字列にするので、この検査がなければ書き間違いが結果の欠落になります。
 
-### 52.4 panicとFFI
+### 52.4 二つのengineの境界
 
-Rust callerならpanicをcatchできる場合がありますが、C ABIを越えてunwindすると危険です。native wrapperはpanic sanitizerを使う必要があり、それでもinvalid byte boundaryを構造化RegexErrorへ変換する方が望ましいです。V12 ABI境界との接続点です。
+native ABIは文字列とrecordを組み立て、所有権をcallerへ渡します。MIR側は`MirValue`を組み立てます。constructorのtagは共有実装の`ErrorKind::parts`から取り、二箇所に番号を書きません。
 
 ## 53. Regex diagnostic conversion
 
-kindごとにstable-looking string codeを選び、domainをregex、severityをError、notes/extensions/audit_metadataを空にしてGuardDiagnosticを作ります。RegexErrorのkind自体はdiagnosticに構造化extensionとして残らず、codeへ畳み込まれます。
+kindごとにcodeを選び、domainをtext、severityをErrorにしてGuardDiagnosticを作ります。kindの対応表は共有実装の`diagnostic_code`にあり、二つのengineが同じcodeを返します。
 
-### 53.1 Timeout variant
+### 53.1 kindとcode
 
-Timeout codeはありますが、regex crate callにはtimeout/scheduler/cancelを実装していません。CapabilityRequiredも同様です。error enumの将来予約と実行mechanismを区別します。
+`regex.syntax`、`regex.unsupported_feature`、`regex.too_large`、`regex.replacement.unknown_group`の四つです。codeはkindから一意に決まるため、diagnosticからkindを読み戻せます。
 
 ### 53.2 Syntax message
 
-regex crateのエラー文字列をそのままmessageに使うため、依存バージョンによって文言が変わり得ます。テストではcodeとdomainをassertし、message全文のgoldenに過度に依存しません。
+messageはregex-syntaxの説明へpattern内のbyte範囲を加えたものです。依存バージョンによって文言が変わり得ます。テストではkindとcodeをassertし、message全文のgoldenに過度に依存しません。
 
-### 53.3 Unsupported variants
+### 53.3 Unsupportedの判定
 
-compileはUnsupportedUnicodeClassとUnsupportedFlagを明示的に生成しないため、regex crateが構文エラーとして返す場合はRegexErrorKind::Syntaxになります。enumの分類体系と現行classifierのカバレッジは分けて表にします。
+後方参照、先読み、後読みは、regex-syntaxの失敗種別から`Unsupported`へ分けます。書き間違いの`Syntax`と区別できるので、callerは「直せば通る」と「別の方法が要る」を案内し分けられます。
 
 ## 54. Templateのprogram representation
 
@@ -1913,11 +1912,11 @@ parseにexpectがあるため、unit testでLazyを強制初期化し、全range
 
 ### 64.1 regex root
 
-basic pattern、is_match、run captureのvalue/spanを確認します。ただし、対象はdefault rangeとgroup0だけです。そこにliteral option、max limit、optional group、no match remainder、range rebaseを追加します。
+共有実装のtestは、部分一致、ASCIIのclass、範囲とgroup、置換と件数、未知のgroup、上限、失敗の種別を確認します。契約とABIの接続は、正準例を二つのengineで実行して確認します。
 
 ### 64.2 syntax diagnostic
 
-unclosed parenthesisをcompileしてdiagnosticのcode/domainをassertします。dependency側のmessageをassertしないため、version変更への耐性があります。TooManyNodesなどの各kindからcodeへのmappingには、table testが適しています。
+unclosed parenthesisをcompileしてkindとcodeをassertします。dependency側のmessage全文をassertしなければ、version変更への耐性があります。
 
 #### 64.2.1 walkthrough 114: boundary panic regression
 
@@ -1976,7 +1975,7 @@ line coverageだけでは、assertが分岐条件を本当に固定できてい�
 - Grapheme primaryの`>`を`>=`に変更する。
 - cache version checkを常時trueにする。
 - searchのbyte_offset conversionをindexの直返しにする。
-- regex spanへのstart加算を削除する。
+- regexの置換で`Some(0)`の分岐を削除する。
 - pretty Concatのpush順を逆転する。
 - HTML escapeのampersand branchを削除する。
 
@@ -2003,13 +2002,13 @@ Unicode property testでは任意のbytesと任意のvalid strを分けます。
 
 - invalid Strict BytesはpanicせずErrorになる。
 - span_highlightは任意のoffsetでpanicしない。
-- regex runは現状、任意のoffset propertyを満たさずknown boundaryを露呈する。
+- regexの検索は任意のvalid textでpanicせず、返す範囲がchar boundaryにある。
 - Doc extract/renderは任意のsourceでpanicしないことを目指せる。
 
 #### 67.2.1 walkthrough 118: shrink
 
 <!-- walkthrough -->
-regex boundary failureはmulti-byteの1 scalarと内部offsetまでshrinkできます。巨大なrandom textのまま残さず、最小反例をtraceへ保存します。
+regexの範囲に関する反例は、multi-byteの1 scalarと短いpatternまでshrinkできます。巨大なrandom textのまま残さず、最小反例をtraceへ保存します。
 
 ## 68. Dataset update test
 
@@ -2078,30 +2077,30 @@ owned Stringをnativeへ渡す際、pointer/len、allocator、drop callback、UT
 <!-- walkthrough -->
 Rustの`to_casefold` testがpassしても、backend symbolが未接続ならcompiled programは失敗します。二軸でjudgmentし、route未確認をsemantic failureとして扱いません。
 
-## 71. 保守ケースA: regexの非境界panicをerrorへ変える
+## 71. 保守ケースA: regexの範囲指定をsurfaceから外す
 
-最初に公開signatureを変えられるか判断します。現在`run`はRegexMatchを直接返すため、構造化されたRegexErrorを返すなら`Result<RegexMatch,RegexError>`への破壊的変更になります。互換wrapperを残してdiagnostics入りのRegexMatchを返す案もありますが、panic相当の失敗と正常なno-matchが同じ型へ混ざります。
+以前の`run`は、開始と終了のbyte offsetを受け取り、不正な範囲を診断で返していました。現在の`find`と`captures`は範囲を受け取りません。ここでは、失敗を増やして守る案と、失敗する入力をなくす案を比べます。
 
-### 71.1 validation order
+### 71.1 引数を残す案
 
-start/endのlen clamp、start>end、char boundaryをどの順で判定するか決めます。範囲外値をclampしてboundaryになれば受理する現行behaviorを保つか、元値がrange外ならInvalidRangeとするかで互換性が変わります。start>endをempty no-matchにするかerrorにするかも明示します。
+範囲外、逆転、char boundaryの途中を判定する順序と、それぞれの診断を契約に書く必要があります。検索の全callerがResultを扱うことにもなります。
 
-### 71.2 error taxonomy
+### 71.2 引数をなくす案
 
-RegexErrorKindにInvalidRangeがありません。UnsupportedFlag等を流用せずに追加し、diagnostic code `regex.range.invalid`等を設けます。start/end/lenをextensionsへ入れればdebugしやすいですが、source text自体をauditへ漏らしません。
+部分文字列を作る操作が、範囲の検証を一箇所で受け持ちます。検索は失敗しなくなり、戻り値はOptionだけになります。代わりに、部分文字列上の範囲を元のtextへ戻す計算はcallerに残ります。
 
-### 71.3 capture invariants
+### 71.3 anchorの意味
 
-validation後のvalid sliceでは既存のcapture rebasingを維持します。start/endがchar boundaryであってもgrapheme boundaryではないcaseを許容するかを決めます。regex crateはscalar境界のvalid str sliceとして動作しますが、UI spanはcluster内部になり得ます。
+部分文字列を渡すと、`^`と`\b`は部分文字列の端を基準にします。開始位置だけを渡すAPIとは結果が変わり得るので、置き換えるときはanchorを使うpatternを調べます。
 
 #### 71.3.1 walkthrough 122: 受入matrix
 
 <!-- walkthrough -->
-ASCII valid、multi-byte valid boundary、scalar内部、start>end、end>len、empty、grapheme内部scalar boundaryの7つのcaseを表にまとめ、panicが0件であること、期待するerrorまたはno-match、capture offsetをassertします。
+空のtext、空の一致、multi-byteの直前と直後、textの末尾、一致なしの五つを表にまとめ、範囲がchar boundaryにあることと、部分文字列が`Match.text`に等しいことをassertします。
 
 ### 71.4 downstream更新
 
-extension lane re-export、canonical surface、FFI wrapper、callerのunwrap、test、diagnostic catalog、既知のobservationであるSCC2-O-correctness-0006の状態を更新します。Rust unitの修正だけでcloseしません。
+契約の型と操作、廃止名の案内、正準例、書籍を同じ変更で更新します。引数を減らすとcallerの書き方が変わるため、古い操作の名前には移行先を示す診断を残します。
 
 ## 72. 保守ケースB: TextEffectをrequest scopedにする
 
@@ -2283,7 +2282,7 @@ Grapheme cache versionはcompileされたUNICODE_VERSIONを含むため、proces
 
 ## 80. 保守ケースJ: error taxonomyを拡張する
 
-UnicodeErrorのU1099集中、Templateの同じcode、Regexのfuture variant未到達を整理します。単にvariantを増やすだけではdiagnostic/serialization/FFI/caller matchが壊れます。stable discriminantを外へ出しているかを確認します。
+UnicodeErrorのU1099集中、Templateの同じcodeを整理します。単にvariantを増やすだけではdiagnostic/serialization/FFI/caller matchが壊れます。stable discriminantを外へ出しているかを確認します。
 
 ### 80.1 layered errors
 
@@ -2300,7 +2299,7 @@ C ABIへerrorを出す場合、Rust enum layoutを直接公開せずstable code/
 #### 80.3.1 walkthrough 131: InvalidRange追加
 
 <!-- walkthrough -->
-regex range errorを追加し、Rust enum、diagnostic code、JSON、native status、tests、docs、known observationを一緒に更新します。
+新しいRegexErrorKindを一つ加えると仮定し、共有実装の`parts`、契約のconstructor、diagnostic code、二つのengine、tests、docsを一緒に更新します。
 
 ## 81. コードレビューの観点
 
@@ -2327,13 +2326,13 @@ external crate、include data、cache version、diagnostic schema、audit keys�
 #### 81.5.1 walkthrough 132: review commentの根拠
 
 <!-- walkthrough -->
-「Unicodeに弱い」ではなく、「regex runはlen clamp後にis_char_boundaryを検査せずdirect sliceするためstart=multi-byte内部でpanic」とpath/symbol/input/結果を示します。
+「正規表現がおかしい」ではなく、「`Expand("$2x")`は`2x`という名前のgroupを探すため、2番のgroupがあっても`UnknownGroup`になる」とpath/symbol/input/結果を示します。
 
 ## 82. 運用診断playbook
 
 ### 82.1 panic
 
-backtraceでregex direct slice、width dataset expect、pretty huge indent、cache lock poison originを分類します。input-derivedかrepository data/config-derivedかを分けます。
+backtraceでwidth dataset expect、pretty huge indent、cache lock poison originを分類します。input-derivedかrepository data/config-derivedかを分けます。
 
 ### 82.2 memory growth
 
@@ -2408,7 +2407,7 @@ family emoji内の1つのperson scalarだけを検索・highlightし、column_st
 
 ### 84.4 regexとの比較
 
-regex captureのSpanBytesは原文byteへrebaseされるため、normalizationを内部で行わない限りmappingは保てます。patternのUnicode classとgrapheme boundaryは別であり、regex matchがclusterを分断し得ます。
+regexの`Match`は原文のbyte範囲を持つため、normalizationを内部で行わない限りmappingは保てます。patternのUnicode classとgrapheme boundaryは別であり、regex matchがclusterを分断し得ます。
 
 ## 85. 横断実例3: textをterminalへ整形する
 
@@ -2490,7 +2489,7 @@ Span、phase、kind、offset、sourceを持ち、ParseErrorを経由します。
 
 ### 88.2 Regex
 
-kindをcode、domain、messageに対応付け、notesとextensionsは空になります。source spanがありません。compileのcallerがpattern locationを後から付与する必要があります。
+kindをcode、domain、messageに対応付け、notesとextensionsは空になります。patternの中のbyte範囲はmessageにあり、source上の位置はcompileのcallerが付与します。
 
 ### 88.3 Template
 
@@ -2514,7 +2513,7 @@ Bytesのlenとsliceはbyte単位です。Strのlen_bytesはbyte単位です。St
 ### 89.1 walkthrough 140: illegal wiring
 
 <!-- walkthrough -->
-find_graphemeの結果をregexのstart_atへそのまま渡す誤用例を作ります。ASCIIでは偶然動作しますが、emojiの前後ではpanicや誤った位置になります。非ASCIIのregression fixtureの価値を示します。
+find_graphemeの結果と`Regex.find`の`start`を、同じ単位として比べる誤用例を作ります。ASCIIでは偶然一致しますが、emojiの後ではgrapheme番号とbyte位置がずれます。非ASCIIのregression fixtureの価値を示します。
 
 ## 90. 所有権ごとのAPI一覧を文章で読む
 
@@ -2529,9 +2528,9 @@ borrowed decodeは失敗後もBytesを保持します。一方、owned decode、
 
 ## 91. state scopeごとの分類
 
-textのString、Bytes、Str、Scalarは値内state、TextBuilderは局所mutable state、effectとauditはthread-localです。grapheme cacheとdoc buffersはprocess-global、RegexHandle、TemplateProgram、Doc treeはcaller-owned、Unicode datasetsはprocess-staticなLazyまたはconstです。
+textのString、Bytes、Str、Scalarは値内state、TextBuilderは局所mutable state、effectとauditはthread-localです。grapheme cacheとdoc buffersはprocess-global、TemplateProgram、Doc treeはcaller-owned、Regexは共有のreference count、Unicode datasetsはprocess-staticなLazyまたはconstです。
 
-同じruntime text領域でも共有範囲は6種類あります。concurrency reviewでは、「text moduleはthread-safe」という一文だけでは足りません。値型がSend/Syncであってもglobal queue attributionが安全とは限らず、Mutex cacheがrace-freeであってもmemory boundを保証しません。
+同じruntime text領域でも共有範囲は一つではありません。concurrency reviewでは、「text moduleはthread-safe」という一文だけでは足りません。値型がSend/Syncであってもglobal queue attributionが安全とは限らず、Mutex cacheがrace-freeであってもmemory boundを保証しません。
 
 ### 91.1 walkthrough 142: scope diagramを描く
 
@@ -2540,9 +2539,9 @@ textのString、Bytes、Str、Scalarは値内state、TextBuilderは局所mutable
 
 ## 92. failure policyごとの分類
 
-BytesのStrictはError、Lenientはdefer、spanはNone、regex rangeは一部normalizeで一部panicとなります。localeのplannedはErrorとfallback suggestion、identifierのnon-NFCはreject、normalizeのunchangedはsuccess fast pathです。また、cache lock failureはsilent miss、doc lock failureはsilent observation loss、templateのunsupported markerはError、doctestのmarkerはErrorとglobal recordsになります。
+BytesのStrictはError、Lenientはdefer、spanはNone、regexの検索は範囲を受け取らず失敗しません。localeのplannedはErrorとfallback suggestion、identifierのnon-NFCはreject、normalizeのunchangedはsuccess fast pathです。また、cache lock failureはsilent miss、doc lock failureはsilent observation loss、templateのunsupported markerはError、doctestのmarkerはErrorとglobal recordsになります。
 
-failure policyは一貫して1種類ではなく、境界の目的に応じて選ばれています。外部のuntrusted rangeでpanicするregexはriskが高く、cache observationのfail-openは主値の処理を継続するためのtrade-offです。
+failure policyは一貫して1種類ではなく、境界の目的に応じて選ばれています。regexは失敗する入力をsurfaceから外し、cache observationのfail-openは主値の処理を継続するためのtrade-offです。
 
 ### 92.1 walkthrough 143: policy review
 
@@ -2608,9 +2607,9 @@ current実装はNFKCと簡易mappingであり、完全なdata tableとは断定�
 
 current checkは`regex-syntax` HIRのnode数です。
 
-### 94.8 find_allは実装済みか
+### 94.8 regexは一致をすべて返せるか
 
-fieldはありますが、runで参照されません。
+返せません。`find`と`captures`は最も左の一件だけを返します。全件を扱う操作は`replace`だけです。
 
 ### 94.9 CstPrinterはcanonical formatterか
 
@@ -2724,14 +2723,14 @@ security validation、UTF-8 safety、ABI boundaryでは通常fail-closedが必�
 
 ## 105. 概念対比: clamp、reject、round
 
-range外とinvalid boundaryを`InvalidRange`にするregex、invalid boundaryをNoneにするspan、Bytes rangeをErrorにするsliceがあります。rounding char boundaryはcurrent実装にはありません。rejectはcaller bugを明示し、roundは位置の意味を変えます。
+invalid boundaryをNoneにするspan、Bytes rangeをErrorにするsliceがあります。regexの検索は範囲を受け取りません。rounding char boundaryはcurrent実装にはありません。rejectはcaller bugを明示し、roundは位置の意味を変えます。
 
 start/endの単位とtrust levelに応じてpolicyを選びます。untrusted user numeric rangeでのpanicは避けます。compiler内部で不変条件違反を早期panicさせる設計とは区別します。
 
 #### 105.1 walkthrough 152: range policy table
 
 <!-- walkthrough -->
-同じstart>end、end>len、non-boundaryをBytes slice、span、regexへ渡し、Error/Noneのfailure carrierを表にします。統一可能な範囲とconsumer固有の互換性を論じます。
+同じstart>end、end>len、non-boundaryをBytes slice、spanへ渡し、Error/Noneのfailure carrierを表にします。統一可能な範囲とconsumer固有の互換性を論じます。
 
 ## 106. 概念対比: facade、lane、owner
 
@@ -2741,14 +2740,14 @@ facadeは利用者の入口、laneは関連APIをstage/feature/extension単位�
 
 ## 107. 概念対比: placeholder surfaceと実装済み機能
 
-RegexRunMode.find_all、RegexErrorKind::Timeout、TemplateFilterRegistry、Template context、DocError Result等、将来拡張を見越したsurfaceがあります。型/field/variantの存在はそれを生成・参照するpathの存在を証明しません。
+TemplateFilterRegistry、Template context、DocError Result等、将来拡張を見越したsurfaceがあります。型/field/variantの存在はそれを生成・参照するpathの存在を証明しません。
 
 source readingではdefinition searchに加え、constructor、match arm、field read/write、testを検索します。writeのみ/readなし、variant生成なしならcurrent placeholderとして文書化します。
 
 #### 107.1 walkthrough 153: use-site audit
 
 <!-- walkthrough -->
-find_allをrepository全体で検索し、definition/construct/test/consumerを分類します。未使用fieldを「対応済み」と書きません。
+TemplateFilterRegistryをrepository全体で検索し、definition/construct/test/consumerを分類します。未使用fieldを「対応済み」と書きません。
 
 ## 108. 概念対比: heuristicとconformance
 
@@ -2780,7 +2779,7 @@ regex panic、template literal、marker doctestは、導入、深読、test、�
 - code抜粋が固定コミットと一致するか。
 - external crateへ委譲するalgorithmをReml独自と書いていないか。
 - placeholder field/variantを実装済みと書いていないか。
-- known regex boundaryを修正済みと書いていないか。
+- regexの照合をruntime独自の実装と書いていないか。
 
 ### 110.2 reader fidelity
 
@@ -2811,7 +2810,7 @@ documentationだけの本巻執筆ではRust sourceを変更しないためfmt/c
 ### 111.1 walkthrough 155: regex doc changeの検証
 
 <!-- walkthrough -->
-本文だけ直した場合も既知panicを再現する破壊的testを通常suiteへ追加せず、既存trace/sourceを照合します。実装修正taskならfocused regressionとfull suiteを行います。
+本文だけ直した場合は、共有実装のsourceと正準例の出力を照合します。実装修正taskならfocused regressionとfull suiteを行います。
 
 ## 112. 本巻の設計地図を圧縮する
 
@@ -2923,22 +2922,22 @@ pretty::Docとdoc::DocPageのconstructor/consumer/outputを並べ、名前以外
 
 ## 119. 代表call chain 6: regex captureからdiagnosticへ
 
-compileはsize近似gate→literal escape→RegexBuilder→RegexHandle、失敗ならRegexError→to_diagnosticです。runはvalidatedとは限らないbyte range→direct slice→captures→parallel span/value vectors→remainderです。compile errorはResultだがrun range errorはResultに載らない非対称があります。
+compileはliteral escape→`dialect::parse`→node数の検査→regex crate→共有のRegexと進み、失敗ならRegexError→to_diagnosticです。capturesはregex crateの範囲→`Match`のlist→`Captures`と進みます。compileとreplaceだけがResultを返し、検索はOptionを返します。
 
-syntax failureにはpattern source Spanがないため、frontend/template等のcallerがdiagnosticへsource locationを添えるadapterを持つ必要があります。Regex diagnostic extensionsが空のままならpattern length/optionsも失われます。
+syntax failureのmessageにはpattern内のbyte範囲がありますが、source上のSpanはありません。frontend/template等のcallerがdiagnosticへsource locationを添えるadapterを持つ必要があります。
 
-### 119.1 captureを次のrunへ渡す
+### 119.1 一致の続きを調べる
 
-remainder.startはmatch endなので次runのstart_atへ使えます。ただしzero-length matchではstartが進まずloopが停止しない可能性があります。current runはfind_allを実装しないためcaller loopが進行保証を持つ必要があります。
+次の一致を探すcallerは、`Match.end`から後ろの部分文字列を作って`find`へ渡せます。空の一致では`end`が進まないので、次のscalarへ進める規則をcallerが持つ必要があります。置き換えが目的なら、`replace`がこの進行を受け持ちます。
 
 #### 119.1.1 walkthrough 162: zero-length regex
 
 <!-- walkthrough -->
-empty match可能なpatternでspan/remainderを調べ、反復consumerが同じstartを繰り返さない進行ruleを設計します。byte boundaryを次scalarへ進める場合もend-of-textを扱います。
+empty match可能なpatternで範囲を調べ、反復consumerが同じ位置を繰り返さない進行ruleを設計します。byte boundaryを次scalarへ進める場合もend-of-textを扱います。
 
 ## 120. 本巻から引き渡す未証明事項
 
-第一に、regex non-char-boundary panicと`max_ast_nodes`のbyte長代用はRTUCEHで修正され、任意byte offsetとASCII／非ASCII node計数の回帰testを持ちます。残るregexの未実装はtimeout、audit、JIT capability、flags、custom classです。第二に、grapheme cacheのhash collision、unbounded retention、version mismatch/concurrencyは静的読解中心で、stress/property evidenceが不足しています。第三に、effect/auditのTLS consumeとdoc global bufferのrequest isolationは単体testの成功からは証明できません。
+第一に、regexは二つのengineが一つの実装を共有し、正準例の出力で一致を確かめています。全件検索とWebAssemblyでの実行は未実装です。第二に、grapheme cacheのhash collision、unbounded retention、version mismatch/concurrencyは静的読解中心で、stress/property evidenceが不足しています。第三に、effect/auditのTLS consumeとdoc global bufferのrequest isolationは単体testの成功からは証明できません。
 
 第四に、casefold/script/emoji/locale/doc scannerはcurrent subset/heuristicであり、Unicode/BCP47/rustdoc完全conformanceを主張しません。第五に、width三policyの一致、embedded data全row、pretty pathological tree、real doctest executionは未確認または未実装です。第六に、Rust runtime semanticsからcompiled/native canonical routeとallocator ownershipへの縦断は後続巻に残ります。
 
@@ -2963,7 +2962,7 @@ empty match可能なpatternでspan/remainderを調べ、反復consumerが同じs
 | typed projection | `compiler/contracts/data/stdlib_typed_contract_projection.json` | path、fingerprint、failure、status、availability |
 | MIR dispatch | `compiler/interpreter/src/lib.rs` | Bytes、Unicode、GraphemeSeq、regex handle、operation count |
 | public prelink | `compiler/execution/src/mir_run.rs` | manifest identityとengine availability |
-| regex safety | `runtime/src/text/regex.rs` | range検証、`regex.range.invalid`、HIR node上限 |
+| regex | `compiler/pattern-table/src/regex.rs` | 共有の照合、失敗の種別、HIR node上限 |
 | replace semantics | `runtime/src/text/search.rs` | Literal／GraphemeSeq、空pattern、Result |
 | component版 | `runtime/Cargo.toml`とRTUCEH台帳 | segmentation 16.0、normalization 17.0、char 17.0、width 15.1、regex 16.0 |
 | 教材oracle | `docs/books/programming/examples/V07`と`docs/books/programming/examples/manifest.csv` | B001〜B012のcheck／test／run |

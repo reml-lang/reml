@@ -1237,6 +1237,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "reml_pattern_table"
+version = "0.1.0"
+dependencies = [
+ "regex",
+ "regex-automata",
+ "regex-syntax",
+]
+
+[[package]]
 name = "reml_runtime"
 version = "0.1.0"
 dependencies = [
@@ -1268,11 +1277,11 @@ dependencies = [
  "once_cell",
  "ordered-float",
  "regex",
- "regex-syntax",
  "reml_analysis_model",
  "reml_contracts",
  "reml_mir",
  "reml_parse_plan",
+ "reml_pattern_table",
  "reml_runtime_core",
  "reml_text_core",
  "schemars",

@@ -159,7 +159,6 @@ fn pretty_printing_routes_resolve_from_generated_projection() {
 fn eight_text_test_only_routes_in_slice_six_resolve_from_generated_projection() {
     let expected = [
         ("std.text.pretty.text", "reml_std_text_pretty_text_v1"),
-        ("std.text.regex.run", "reml_std_text_regex_run_v1"),
         ("std.text.replace", "reml_std_text_replace_v1"),
         (
             "std.text.slice_by_byte",
@@ -285,13 +284,13 @@ fn unicode_text_routes_resolve_from_generated_projection() {
 #[test]
 fn text_routes_classify_native_and_unsupported_operations() {
     let routes = generated_v3_text::ROUTES;
-    assert_eq!(routes.len(), 103);
+    assert_eq!(routes.len(), 104);
     assert_eq!(
         routes
             .iter()
             .filter(|route| route.route == "direct_native")
             .count(),
-        95
+        101
     );
     assert_eq!(
         routes
@@ -305,7 +304,7 @@ fn text_routes_classify_native_and_unsupported_operations() {
             .iter()
             .filter(|route| route.route == "unsupported")
             .count(),
-        8
+        3
     );
     for path in [
         "std.text.as_bytes",
@@ -315,7 +314,29 @@ fn text_routes_classify_native_and_unsupported_operations() {
         let id = StdApiId::from_canonical_path(path);
         assert!(resolve_direct_symbol(id).is_none(), "{path}");
     }
-    let path = "std.text.regex.compile";
-    let id = StdApiId::from_canonical_path(path);
-    assert!(resolve_direct_symbol(id).is_none(), "{path}");
+}
+
+#[test]
+fn std_text_regex_resolves_to_shared_direct_symbols() {
+    for operation in [
+        "captures",
+        "compile",
+        "find",
+        "is_match",
+        "options.default",
+        "replace",
+        "to_diagnostic",
+    ] {
+        let id = StdApiId::from_canonical_path(&format!("std.text.regex.{operation}"));
+        assert_eq!(
+            resolve_direct_symbol(id).map(str::to_owned),
+            Some(format!(
+                "reml_std_text_regex_{}_v1",
+                operation.replace('.', "_")
+            ))
+        );
+    }
+    let lifecycle = resolve_type_lifecycle("Regex").expect("Regex");
+    assert_eq!(lifecycle.retain_symbol, Some("inc_ref"));
+    assert_eq!(lifecycle.release_symbol, Some("dec_ref"));
 }

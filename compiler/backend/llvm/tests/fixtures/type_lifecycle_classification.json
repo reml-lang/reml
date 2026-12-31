@@ -842,25 +842,9 @@
   {
     "family": "generated_v3_text",
     "managed": false,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.text.RegexHandle\", carrier: \"borrowed-opaque-handle\", clone_strategy: \"owner-defined\", drop_strategy: \"owner-defined\", retain_symbol: None, release_symbol: None })",
+    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.text.Regex\", carrier: \"reml-arc-foreign-owner\", clone_strategy: \"inc_ref\", drop_strategy: \"dec_ref-last-owner\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
     "shared": false,
-    "type": "std.text.RegexHandle",
-    "unique": false
-  },
-  {
-    "family": "generated_v3_text",
-    "managed": false,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.text.RegexMatch\", carrier: \"reml-arc\", clone_strategy: \"inc_ref\", drop_strategy: \"dec_ref-last-owner-recursive\", retain_symbol: Some(\"inc_ref\"), release_symbol: Some(\"dec_ref\") })",
-    "shared": false,
-    "type": "std.text.RegexMatch",
-    "unique": false
-  },
-  {
-    "family": "generated_v3_text",
-    "managed": false,
-    "resolved": "Some(TypeLifecycleAbi { canonical_name: \"std.text.RegexRunMode\", carrier: \"borrowed-opaque-handle\", clone_strategy: \"owner-defined\", drop_strategy: \"owner-defined\", retain_symbol: None, release_symbol: None })",
-    "shared": false,
-    "type": "std.text.RegexRunMode",
+    "type": "std.text.Regex",
     "unique": false
   },
   {

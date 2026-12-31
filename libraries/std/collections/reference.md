@@ -9,10 +9,10 @@
 | 項目 | 内容 |
 | --- | --- |
 | ステータス | 正式仕様 |
-| 効果タグ | `@pure`, `effect {write}`, `effect {read}`, `effect {panic}`, `effect {mem}`, `effect {debug}`, `effect {cell}`, `effect {rc}`, `effect {io}` |
+| 効果タグ | `@pure`, `effect {write}`, `effect {read}`, `effect {panic}`, `effect {mem}`, `effect {debug}`, `effect {cell}`, `effect {rc}` |
 | 正準名 | `std.collections` |
 | 移行元 | `Core.Iter`, `Core.Collections.*` |
-| 契約参照モジュール | `std.errors`, `std.text`, `std.errors.diagnostic`, `std.io`, `std.path` |
+| 契約参照モジュール | `std.errors`, `std.text`, `std.errors.diagnostic` |
 | 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.errors`](../errors/reference.md), [`std.text`](../text/reference.md), [`std.concurrency`](../concurrency/reference.md), [`std.system`](../system/reference.md) |
 
 効果タグは操作の分類を示す。個々のAPIの効果と利用条件は、その宣言・契約と§8で確認する。正式仕様という文書の位置付けと、engine・targetごとの実装・実証状況は分けて読む。
@@ -1447,7 +1447,7 @@ MapとSetのMIR値表現は、キー・要素の安定順序を扱い、入力�
 | `iter<K, V>(&Table<K, V>) -> Iter<(K, V)>`。`K` と `V` に `Immutable` と `Shareable` を要求 | `mem`, `panic`, `read` |
 | `freeze<K, V>(&Table<K, V>) -> Map<K, V>`。`K` に `CollectionKey`、`V` に `Immutable` と `Shareable` を要求 | `mem`, `panic`, `read` |
 | `share<K, V>(table: &write Table<K, V>) -> Table<K, V>` | `panic`, `rc`。所有ハンドルを渡す |
-| `load_csv(Path)`、`load_csv_with_header(Path)` | `io`。両方とも `Result<Table<string, string>, Diagnostic>` を返す |
+| `from_csv(string)`、`from_csv_with_header(string)` | `mem`, `panic`。両方とも `Result<Table<string, string>, Diagnostic>` を返す |
 
 `insert` は渡されたキーと値の所有権を受け取る。テーブルを更新した後は元のハンドルを使い続ける。旧 `insert` が返した別名を保持していた箇所は、必要に応じて `share` を使う。旧 `to_map` からは `freeze` へ移行する。
 
@@ -1482,24 +1482,40 @@ groups.update("odd", group => {
 
 初期Wasmターゲットでは両APIを提供しない。
 
-両APIは [`std.encode.csv` の既定の読み取り規則](../encode/reference.md#ポータブル-codec) を使う。カンマ区切りのUTF-8を読み、引用符内のカンマ・改行・二重化した引用符を扱う。フィールドの空白はそのまま保持する。終端はLFまたはCRLFで、最後のレコードには改行がなくてもよい。
+`from_csv` と `from_csv_with_header` は、CSVの文字列から `Table<string, string>` を作る。ファイルは [`std.io`](../io/reference.md) の `read_text` で読み、その文字列を渡す。
 
-`load_csv` は先頭からデータとして読む。`load_csv_with_header` は最初のレコードをCSVとして構文解析して読み飛ばし、次のレコードからデータとして扱う。ヘッダーの列名や列数はデータの検査に使わない。データレコードがなければ空のTableを返す。
+```reml
+use std.collections.table as Table
+use std.io as IO
+use std.path as Path
+
+fn main() -> int = {
+  match IO.read_text(Path.from_string("prices.csv"), 64 * 1024, IO.decode_options_default()) with
+  | Ok(text) -> match Table.from_csv_with_header(text) with
+    | Ok(prices) -> println("{Table.len(prices)}")
+    | Err(error) -> println(error.message)
+  | Err(_) -> println("ファイルを読めません")
+  0
+}
+```
+
+両APIは [`std.encode.csv` の既定の読み取り規則](../encode/reference.md#ポータブル-codec) を使う。カンマ区切りの文字列を読み、引用符内のカンマ・改行・二重化した引用符を扱う。フィールドの空白はそのまま保持する。終端はLFまたはCRLFで、最後のレコードには改行がなくてもよい。
+
+`from_csv` は先頭からデータとして読む。`from_csv_with_header` は最初のレコードをCSVとして構文解析して読み飛ばし、次のレコードからデータとして扱う。ヘッダーの列名や列数はデータの検査に使わない。データレコードがなければ空のTableを返す。
 
 各データレコードはちょうど2列とし、先頭をキー、2列目を値とする。空の値は受理し、空のキーと同じキーの再出現は拒否する。空行は1列のレコードとして扱い、列数違いになる。成功時は入力のデータレコード順で列挙できるTableを返す。
 
 | 失敗 | 診断コード |
 | --- | --- |
-| ファイルを開けない | `collections.table.load_csv_failed` |
-| CSV構文・UTF-8・読み取り・上限違反 | 原因に対応する `std.encode.csv.*` |
+| CSV構文・上限違反 | 原因に対応する `std.encode.csv.*` |
 | 2列以外のデータレコード | `collections.table.csv.column_count` |
 | 空のキー | `collections.table.csv.empty_key` |
 | 重複キー | `collections.table.csv.duplicate_key` |
 | 読み取った組を格納する領域の確保に失敗 | `collections.table.allocation_failed` |
 
-読み取り開始後の診断の `extensions["prelude.collector"].location` には、対象レコードの `data_record` と開始位置の `line`・`byte_offset` が入る。データレコード番号と物理行番号は1から、バイトオフセットは0から数える。ヘッダーで失敗した場合の `data_record` はJSON nullとなる。重複時の同じ拡張には `key` と `first_location` も入り、メッセージからも初出と再出現の両方を確認できる。 [N39の採用仕様](decisions/rationale.md#n39-tableへのcsv取り込み)
+診断の `extensions["prelude.collector"].location` には、対象レコードの `data_record` と開始位置の `line`・`byte_offset` が入る。データレコード番号と物理行番号は1から、バイトオフセットは0から数える。ヘッダーで失敗した場合の `data_record` はJSON nullとなる。重複時の同じ拡張には `key` と `first_location` も入り、メッセージからも初出と再出現の両方を確認できる。 [N39の採用仕様](decisions/rationale.md#n39-tableへのcsv取り込み)
 
-公開の`Diagnostic`への変換は、失敗を別の型へ包むだけでなく、伝える情報を読み合わせる必要がある。現在のI/O変換は原因をnotes・拡張・監査metadataへ組み立てる一方、native payloadへの投影では情報の対応が残る。公開型を内部`GuardDiagnostic`へ縮めず、診断への情報対応はF238、実際の発行と効果はF267、CSVの入口・正常/失敗時の所有権はF282で追跡する。診断値の生成と発行は別の処理である。
+公開の`Diagnostic`への変換は、失敗を別の型へ包むだけでなく、伝える情報を読み合わせる必要がある。現在の変換は原因をnotes・拡張・監査metadataへ組み立てる一方、native payloadへの投影では情報の対応が残る。公開型を内部`GuardDiagnostic`へ縮めず、診断への情報対応はF238、実際の発行と効果はF267、CSVの入口・正常/失敗時の所有権はF282で追跡する。診断値の生成と発行は別の処理である。
 
 ### 6. `TableCollector` と挿入順保持
 

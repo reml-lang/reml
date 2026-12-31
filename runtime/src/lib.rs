@@ -94,6 +94,7 @@ pub use text_scalar_abi::{
     reml_runtime_std_text_ends_with_v1, reml_runtime_std_text_is_empty,
     reml_runtime_std_text_is_empty_v1, reml_runtime_std_text_starts_with_v1,
 };
+mod text_regex_abi;
 mod text_position_abi;
 pub use text_position_abi::{
     reml_std_text_slice_by_byte_checked_v2, reml_std_text_slice_from_byte_checked_v2,
@@ -117,9 +118,7 @@ pub use text_scalar_abi::{
 };
 mod text_extensions_abi;
 pub use text_extensions_abi::{
-    reml_runtime_std_text_regex_run_v1, reml_runtime_std_text_template_filter_registry_empty_v1,
-    RegexOptions_u002Edefault, RegexRunMode_u002Edefault, Regex_u002Ecompile, Regex_u002Eis_match,
-    Regex_u002Erun, Regex_u002Eto_diagnostic, TemplateFilterRegistry_u002Eempty,
+    reml_runtime_std_text_template_filter_registry_empty_v1, TemplateFilterRegistry_u002Eempty,
     Template_u002Ecompile, Template_u002Erender_to_string, Template_u002Eto_diagnostic,
 };
 mod text_pretty_abi;
@@ -402,8 +401,8 @@ pub use collections_callback_abi::{
 };
 mod collections_table_abi;
 pub use collections_table_abi::{
-    reml_std_collections_table_load_csv_export,
-    reml_std_collections_table_load_csv_with_header_export,
+    reml_std_collections_table_from_csv_export,
+    reml_std_collections_table_from_csv_with_header_export,
 };
 mod collections_set_abi;
 mod collections_value_abi;

@@ -4,9 +4,9 @@
 //! The `Cell`, `Ref`, and `Box` witnesses stay in their own modules.
 
 use super::map::Map;
-use super::shared_audit_lane::table_load_csv_io_to_diagnostic;
+use super::shared_audit_lane::table_csv_diagnostic;
 use super::GuardDiagnostic;
-use std::{hash::Hash, path::Path};
+use std::hash::Hash;
 
 pub use super::table::{Table, TableCollector};
 
@@ -19,19 +19,10 @@ where
     Map::from_map(table.to_map())
 }
 
-/// Calls `Table.load_csv` according to its public contract.
-pub fn table_load_csv<P>(path: P) -> Result<Table<String, String>, Box<GuardDiagnostic>>
-where
-    P: AsRef<Path>,
-{
-    Table::load_csv(path).map_err(|error| Box::new(table_load_csv_io_to_diagnostic(error)))
-}
-
-/// Calls the CSV loader with explicit header handling.
-pub fn table_load_csv_with_header<P>(path: P) -> Result<Table<String, String>, Box<GuardDiagnostic>>
-where
-    P: AsRef<Path>,
-{
-    Table::load_csv_with_header(path)
-        .map_err(|error| Box::new(table_load_csv_io_to_diagnostic(error)))
+/// Builds a table from CSV text as `Table.from_csv` and `Table.from_csv_with_header` do.
+pub fn table_from_csv(
+    text: &str,
+    has_header: bool,
+) -> Result<Table<String, String>, Box<GuardDiagnostic>> {
+    Table::from_csv(text, has_header).map_err(|error| Box::new(table_csv_diagnostic(error)))
 }

@@ -221,29 +221,9 @@ fn portable_text_test_only_sixth_checks_string_results_and_predicate_short_circu
         std::ptr::null_mut()
     ));
 
-    let options = RegexOptions_u002Edefault();
-    let compiled = Regex_u002Ecompile(abi("a+"), options);
-    assert!(unsafe { reml_is_ctor_tag(compiled, RESULT_TAG_OK) });
-    let handle = unsafe { reml_adt_payload(compiled) };
-    let mode = RegexRunMode_u002Edefault();
-    let matched = reml_runtime_std_text_regex_run_v1(handle, abi("caa"), mode);
-    let spans = p50_record_field(matched, 0, 4).expect("spans");
-    assert_eq!(unsafe { runtime_collect_ptr_list(spans) }.len(), 1);
-
     unsafe {
         reml_string_release(rendered);
-        for value in [
-            doc,
-            literal,
-            replaced,
-            invalid_replace,
-            words,
-            predicate,
-            matched,
-            compiled,
-            options,
-            mode,
-        ] {
+        for value in [doc, literal, replaced, invalid_replace, words, predicate] {
             dec_ref(value);
         }
     }

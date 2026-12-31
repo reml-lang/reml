@@ -1615,30 +1615,20 @@ fn token_decode<T>(parser: Parser<TokenView>, decoder: TokenView -> T) -> Parser
 
 ## 10. Regex 連携の境界
 
-`std.parse` は regex engine 自体を定義しないが、`RegexHandle` を受け取って parser へ接続する最小境界は保持する。regex engine の正本を `std.text.regex`、parser 側の接続面を `std.parse` として読む。
+`std.parse` は regex engine 自体を定義しないが、`Regex` を受け取って parser へ接続する最小境界は保持する。regex engine の正本を `std.text.regex`、parser 側の接続面を `std.parse` として読む。
 
-接続先の仕様とparserとしての契約を、次の順に確認する。
-
-| 確認すること | 参照先 |
-| --- | --- |
-| regexの最小API、型、現在のデータ版 | [`std.text`](../text/reference.md)の[§10.3 current APIと型](../text/reference.md#103-current-api-と型)と[§10.4 Unicode profile運用](../text/reference.md#104-unicode-profile-運用) |
-| parse連携で計画する条件・責務 | [`std.text`](../text/reference.md)の[§10.5 planned parse連携](../text/reference.md#105-planned-parse-連携) |
-| parser側が保持する契約と、engine側へ委ねる詳細 | 本節の§10.1〜§10.3 |
-
-この接続の契約と、公開pathの登録・実行方式ごとの提供状況を区別する。対応するregex側の説明はplanned連携として置かれており、そこで挙げる設定やprofileの参照点を、現在使える公開fieldやAPIだと仮定しない。
+正規表現の型、操作、パターンの規則は[`std.text.regex`](../text/reference.md#10-stdtextregex)を参照する。以下の接続は計画であり、現在使える公開APIではない。
 
 ### 10.1 parse 側に残すもの
 
-- `RegexHandle` を入力として受ける派生 combinator の存在
+- `Regex` を入力として受ける派生 combinator の存在
 - `Reply` / `Span` / `consumed` / `committed` に正規化する責務
-- `RunConfig.extensions["regex"]` を通じた最小設定入口
-- `regex.unicode.mismatch` のような parser 側診断名との接続
 
 ### 10.2 parse 側に残さないもの
 
 - regex パターン構文
 - オートマトン構築
-- Unicode class profile の完全定義
+- Unicode の文字クラスの定義
 - JIT / NFA / DFA など engine 実装詳細
 - regex engine 固有の memo policy の詳細
 
@@ -1648,35 +1638,25 @@ fn token_decode<T>(parser: Parser<TokenView>, decoder: TokenView -> T) -> Parser
 
 次は接続面の宣言であり、単独で実行するプログラムではない。返す値の型で3入口を読み分ける。
 
-公開フロントエンドでは、以下の3入口は現在、名前解決の対象外です。`RegexHandle`とparserを接続する計画上の宣言として参照してください。 公開入口での照合
+公開フロントエンドでは、以下の3入口は現在、名前解決の対象外です。`Regex`とparserを接続する計画上の宣言として参照してください。 公開入口での照合
 
 ```reml
-fn regex(handle: RegexHandle) -> Parser<string>
-fn regex_capture(handle: RegexHandle) -> Parser<List<string>>
-fn regex_token(handle: RegexHandle, to_token: string -> Token) -> Parser<Token>
+fn regex(pattern: Regex) -> Parser<string>
+fn regex_capture(pattern: Regex) -> Parser<List<string>>
+fn regex_token(pattern: Regex, to_token: string -> Token) -> Parser<Token>
 ```
 
 | 入口 | 受け取るもの | parserの成功値の型 |
 | --- | --- | --- |
-| `regex` | `RegexHandle` | `string` |
-| `regex_capture` | `RegexHandle` | `List<string>` |
-| `regex_token` | `RegexHandle`と`string -> Token`の変換 | `Token` |
+| `regex` | `Regex` | `string` |
+| `regex_capture` | `Regex` | `List<string>` |
+| `regex_token` | `Regex`と`string -> Token`の変換 | `Token` |
 
 - これらは **派生 combinator** であり、`std.parse` の最小公理系には含めない。
-- 実装は `position()` と `std.text.regex` 側の match / run 契約の合成で表現してよい。
+- 実装は `position()` と `std.text.regex` 側の操作の合成で表現してよい。
 - `regex_token` は lexer / token 化との接続面として使えるが、token engine の詳細仕様は parse 側に持ち込まない。
 
-**regex接続の照合（F327）:** 3入口の公開登録と`RegexHandle` / `Token`の型、成功値・位置・失敗の対応、callback・借用・結果の所有は実行台帳F327で追跡する。先頭位置での一致と検索の関係、captureの順序・不参加group、空一致・入力消費・commit、変換callbackの失敗や効果など、宣言だけでは決まらない条件を暗黙に補わない。設定と版不一致時の扱いは、続く§10.4とF302を読み合わせる。
-
-### 10.4 `RunConfig` と Unicode 整合
-
-接続設定、版不一致時の扱い、メモ化の責務を分けて確認する。regex側の現在のデータ版は[std.text §10.4](../text/reference.md#104-unicode-profile-運用)、計画する接続条件は[std.text §10.5](../text/reference.md#105-planned-parse-連携)を参照する。
-
-- `RunConfig.extensions["regex"].unicode_profile` は parse と regex engine の接続設定である。
-- `RegexHandle` 側の `UnicodeClassProfile` と入力側の Unicode version が不整合な場合、parse 側は `regex.unicode.mismatch` を診断化して実行を止めてよい。
-- Packrat や cache 昇格の詳細ポリシーは regex 章または runtime 章で扱い、parse 側では「必要に応じてメモ化要求を昇格し得る」という境界注記に留める。
-
-**版整合の判断境界（F302）:** regex側のplanned連携には不一致時に診断を生成する規則があり、本節は診断化して停止することを許している。検査主体・段階・継続条件の対応は実行台帳F302で照合する。profileの公開形、未指定時の値、停止の義務化、メモ化昇格の条件は暗黙に補わない。`extensions`の設定名があることと、現在の公開field・builder・実行方式でその設定を扱えることも区別する。接続面の型・値・位置・所有は§10.3のF327、`RunConfig`の生成・更新は§7のF312と読み合わせる。
+**regex接続の照合（F327）:** 3入口の公開登録と`Regex` / `Token`の型、成功値・位置・失敗の対応、callback・借用・結果の所有は実行台帳F327で追跡する。先頭位置での一致と検索の関係、captureの順序・不参加group、空一致・入力消費・commit、変換callbackの失敗や効果など、宣言だけでは決まらない条件を暗黙に補わない。
 
 ## 11. `std.parse.*` 高度節の見取り図
 

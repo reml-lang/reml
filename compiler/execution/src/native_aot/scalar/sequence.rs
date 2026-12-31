@@ -3,8 +3,8 @@
 use super::*;
 use reml_contracts::stdlib::{
     v3::{
-        collections_iter_catalog_contract, errors_catalog_contract, RecordLayout,
-        SurfaceDeclaration, TypeDeclarationKind,
+        builtin_iter_catalog_contract, errors_catalog_contract, RecordLayout, SurfaceDeclaration,
+        TypeDeclarationKind,
     },
     PrimitiveType, TypeExpr,
 };
@@ -241,7 +241,7 @@ static DIAGNOSTIC_LAYOUT: LazyLock<RecordLayout> = LazyLock::new(|| {
 static COLLECTOR_CONTRACT: LazyLock<CollectorContract> = LazyLock::new(|| {
     let mut records = BTreeMap::new();
     let mut tags = BTreeMap::new();
-    for entry in collections_iter_catalog_contract().surfaces {
+    for entry in builtin_iter_catalog_contract().surfaces {
         let path = entry.canonical_path;
         match entry.declaration {
             SurfaceDeclaration::Type(declaration)

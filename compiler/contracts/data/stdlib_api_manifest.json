@@ -2,10 +2,10 @@
   "schemaVersion": "reml.std-api-manifest/1",
   "source": "compiler/contracts/src/stdlib/v3::authored_contract",
   "counts": {
-    "values": 1007,
-    "types": 411,
-    "constructors": 442,
-    "total": 1860
+    "values": 1008,
+    "types": 415,
+    "constructors": 448,
+    "total": 1871
   },
   "entries": [
     {
@@ -2138,6 +2138,48 @@
     },
     {
       "category": "constructor",
+      "sourcePath": "RegexErrorKind.Syntax",
+      "identityPath": "RegexErrorKind::Syntax",
+      "ownerNamespace": "std.text.RegexErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "RegexErrorKind.TooLarge",
+      "identityPath": "RegexErrorKind::TooLarge",
+      "ownerNamespace": "std.text.RegexErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "RegexErrorKind.UnknownGroup",
+      "identityPath": "RegexErrorKind::UnknownGroup",
+      "ownerNamespace": "std.text.RegexErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "RegexErrorKind.Unsupported",
+      "identityPath": "RegexErrorKind::Unsupported",
+      "ownerNamespace": "std.text.RegexErrorKind",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "Replacement.Expand",
+      "identityPath": "Replacement::Expand",
+      "ownerNamespace": "std.text.Replacement",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
+      "sourcePath": "Replacement.Literal",
+      "identityPath": "Replacement::Literal",
+      "ownerNamespace": "std.text.Replacement",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "constructor",
       "sourcePath": "Reply.Err",
       "identityPath": "Reply::Err",
       "ownerNamespace": "parse",
@@ -3290,6 +3332,12 @@
     },
     {
       "category": "type",
+      "sourcePath": "Captures",
+      "ownerNamespace": "std.text",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "Child",
       "ownerNamespace": "std.system.process",
       "runtimeOwner": "language.prelude"
@@ -4142,6 +4190,12 @@
     },
     {
       "category": "type",
+      "sourcePath": "Match",
+      "ownerNamespace": "std.text",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "MemoryError",
       "ownerNamespace": "errors",
       "runtimeOwner": "language.prelude"
@@ -4544,19 +4598,31 @@
     },
     {
       "category": "type",
-      "sourcePath": "RegexHandle",
+      "sourcePath": "Regex",
       "ownerNamespace": "std.text",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "type",
-      "sourcePath": "RegexMatch",
+      "sourcePath": "RegexError",
       "ownerNamespace": "std.text",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "type",
-      "sourcePath": "RegexRunMode",
+      "sourcePath": "RegexErrorKind",
+      "ownerNamespace": "std.text",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "RegexOptions",
+      "ownerNamespace": "std.text",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
+      "sourcePath": "Replacement",
       "ownerNamespace": "std.text",
       "runtimeOwner": "language.prelude"
     },
@@ -6638,6 +6704,18 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.collections.table.from_csv",
+      "ownerNamespace": "std.collections.table",
+      "runtimeOwner": "std.collections.table"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.collections.table.from_csv_with_header",
+      "ownerNamespace": "std.collections.table",
+      "runtimeOwner": "std.collections.table"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.collections.table.get",
       "ownerNamespace": "std.collections.table",
       "runtimeOwner": "std.collections.table"
@@ -6657,18 +6735,6 @@
     {
       "category": "value",
       "sourcePath": "std.collections.table.len",
-      "ownerNamespace": "std.collections.table",
-      "runtimeOwner": "std.collections.table"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.table.load_csv",
-      "ownerNamespace": "std.collections.table",
-      "runtimeOwner": "std.collections.table"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.table.load_csv_with_header",
       "ownerNamespace": "std.collections.table",
       "runtimeOwner": "std.collections.table"
     },
@@ -11150,7 +11216,19 @@
     },
     {
       "category": "value",
+      "sourcePath": "std.text.regex.captures",
+      "ownerNamespace": "std.text.regex",
+      "runtimeOwner": "std.text.regex"
+    },
+    {
+      "category": "value",
       "sourcePath": "std.text.regex.compile",
+      "ownerNamespace": "std.text.regex",
+      "runtimeOwner": "std.text.regex"
+    },
+    {
+      "category": "value",
+      "sourcePath": "std.text.regex.find",
       "ownerNamespace": "std.text.regex",
       "runtimeOwner": "std.text.regex"
     },
@@ -11168,14 +11246,8 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.text.regex.run",
+      "sourcePath": "std.text.regex.replace",
       "ownerNamespace": "std.text.regex",
-      "runtimeOwner": "std.text.regex"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.text.regex.run_mode.default",
-      "ownerNamespace": "std.text.regex.run_mode",
       "runtimeOwner": "std.text.regex"
     },
     {

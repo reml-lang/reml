@@ -1336,8 +1336,6 @@ name = "reml_interpreter"
 version = "0.1.0"
 dependencies = [
  "libc",
- "regex",
- "regex-syntax 0.8.8",
  "reml_analysis_model",
  "reml_api_ids",
  "reml_contracts",
@@ -1405,6 +1403,7 @@ dependencies = [
 name = "reml_pattern_table"
 version = "0.1.0"
 dependencies = [
+ "regex",
  "regex-automata",
  "regex-syntax 0.8.8",
 ]
@@ -1441,11 +1440,11 @@ dependencies = [
  "once_cell",
  "ordered-float",
  "regex",
- "regex-syntax 0.8.8",
  "reml_analysis_model",
  "reml_contracts",
  "reml_mir",
  "reml_parse_plan",
+ "reml_pattern_table",
  "reml_runtime_core",
  "reml_text_core",
  "schemars",

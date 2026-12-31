@@ -13,13 +13,6 @@
     "frontendOwner": "compiler/analysis/src/typeck/driver.rs"
   },
   "types": [
-    {"canonicalPath":"Regex","declarationKind":"opaque-ref-counted-owner"},
-    {"canonicalPath":"RegexOptions","declarationKind":"readonly-record"},
-    {"canonicalPath":"RegexRunMode","declarationKind":"readonly-record"},
-    {"canonicalPath":"RegexError","declarationKind":"opaque-typed-error"},
-    {"canonicalPath":"Captures","declarationKind":"readonly-record"},
-    {"canonicalPath":"Match","declarationKind":"readonly-record"},
-    {"canonicalPath":"Replacement","declarationKind":"closed-sum"},
     {"canonicalPath":"Template","declarationKind":"opaque-ref-counted-owner"},
     {"canonicalPath":"TemplateFilters","declarationKind":"opaque-ref-counted-owner"},
     {"canonicalPath":"TemplateError","declarationKind":"opaque-typed-error"},
@@ -27,16 +20,8 @@
     {"canonicalPath":"TemplateValue","declarationKind":"recursive-closed-sum"},
     {"canonicalPath":"RenderOptions","declarationKind":"readonly-record"}
   ],
-  "constructorCount": 10,
+  "constructorCount": 8,
   "values": [
-    "official.text.regex.captures",
-    "official.text.regex.compile",
-    "official.text.regex.find",
-    "official.text.regex.is_match",
-    "official.text.regex.options.default",
-    "official.text.regex.replace",
-    "official.text.regex.run_mode.default",
-    "official.text.regex.to_diagnostic",
     "official.text.template.compile",
     "official.text.template.compile_with_filters",
     "official.text.template.filters.empty",
@@ -52,14 +37,6 @@
     "retainSymbol": "reml_official_text_value_retain_v1",
     "releaseSymbol": "reml_official_text_value_release_v1",
     "routes": [
-      {"path":"official.text.regex.captures","symbol":"reml_official_text_regex_captures_v1"},
-      {"path":"official.text.regex.compile","symbol":"reml_official_text_regex_compile_v1"},
-      {"path":"official.text.regex.find","symbol":"reml_official_text_regex_find_v1"},
-      {"path":"official.text.regex.is_match","symbol":"reml_official_text_regex_is_match_v1"},
-      {"path":"official.text.regex.options.default","symbol":"reml_official_text_regex_options_default_v1"},
-      {"path":"official.text.regex.replace","symbol":"reml_official_text_regex_replace_v1"},
-      {"path":"official.text.regex.run_mode.default","symbol":"reml_official_text_regex_run_mode_default_v1"},
-      {"path":"official.text.regex.to_diagnostic","symbol":"reml_official_text_regex_to_diagnostic_v1"},
       {"path":"official.text.template.compile","symbol":"reml_official_text_template_compile_v1"},
       {"path":"official.text.template.compile_with_filters","symbol":"reml_official_text_template_compile_with_filters_v1"},
       {"path":"official.text.template.filters.empty","symbol":"reml_official_text_template_filters_empty_v1"},
@@ -71,7 +48,7 @@
     "coreGeneratedRouteIncluded": false
   },
   "provider": {
-    "kind": "bounded-regex-template-conformance",
+    "kind": "bounded-template-conformance",
     "runtimeOwner": "runtime/src/official_text.rs",
     "unsupportedDiagnostic": "official.text.unsupported_target"
   }

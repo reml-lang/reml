@@ -104,7 +104,7 @@ pub use env::{
     PlatformSnapshot,
 };
 #[cfg(feature = "prelude")]
-pub use handles::{register_ref_capability, register_table_csv_capability, RefHandle};
+pub use handles::{register_ref_capability, RefHandle};
 pub use manifest_contract::{
     CapabilityContractSpan, CapabilityRequirement, CapabilityRequirementSet,
 };

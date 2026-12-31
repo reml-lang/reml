@@ -324,13 +324,7 @@ fn literal_inputs() -> (SourceDocument, ToolingParseOptions, TextChange) {
     Surface {
         package: "reml-official-text",
         alias: "OfficialText",
-        consumer: r#"use package(OfficialText).official.text.regex as RegexApi
-use package(OfficialText).official.text.template as TemplateApi
-fn compile_regex(pattern: string, options: RegexOptions) -> Result<Regex, RegexError> { RegexApi.compile(pattern, options) }
-fn regex_matches(regex: Regex, text: string) -> Result<bool, RegexError> { RegexApi.is_match(regex, text) }
-fn regex_find(regex: Regex, text: string) -> Result<Option<Match>, RegexError> { RegexApi.find(regex, text) }
-fn regex_captures(regex: Regex, text: string) -> Result<Option<Captures>, RegexError> { RegexApi.captures(regex, text) }
-fn regex_replace(regex: Regex, text: string, replacement: Replacement, limit: USize) -> Result<string, RegexError> { RegexApi.replace(regex, text, replacement, limit) }
+        consumer: r#"use package(OfficialText).official.text.template as TemplateApi
 fn compile_template(source: string, limits: TemplateLimits) -> Result<Template, TemplateError> { TemplateApi.compile(source, limits) }
 fn render_template(template: Template, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<string, TemplateError> { TemplateApi.render(template, values, options) }
 fn compile_with_filters(source: string, limits: TemplateLimits, filters: TemplateFilters) -> Result<Template, TemplateError> { TemplateApi.compile_with_filters(source, limits, filters) }
@@ -343,20 +337,9 @@ fn discard(_chunk: string) -> Result<Unit, TemplateError> { Ok(()) }
 fn stream(template: Template, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<Unit, TemplateError> !{} {
     TemplateApi.render_to_sink(template, values, options, discard)
 }
-fn regex_options() -> RegexOptions { RegexApi.options.default() }
-fn regex_run_mode() -> RegexRunMode { RegexApi.run_mode.default() }
-fn regex_diagnostic(error: RegexError) -> Diagnostic { RegexApi.to_diagnostic(error) }
 fn template_diagnostic(error: TemplateError) -> Diagnostic { TemplateApi.to_diagnostic(error) }
 "#,
         operations: &[
-            "official.text.regex.captures",
-            "official.text.regex.compile",
-            "official.text.regex.find",
-            "official.text.regex.is_match",
-            "std.text.regex.options.default",
-            "official.text.regex.replace",
-            "std.text.regex.run_mode.default",
-            "std.text.regex.to_diagnostic",
             "official.text.template.compile",
             "official.text.template.compile_with_filters",
             "official.text.template.filters.empty",
@@ -639,14 +622,6 @@ fn bad_discover(paths: List<Path>) -> Result<List<DocTest>, official.testing.Tes
             "OfficialTesting",
             r#"use package(OfficialTesting).official.testing.snapshot as SnapshotApi
 fn bad_snapshot<T: Snapshot>(name: string, value: T) -> Result<Unit, official.testing.TestFailure> { SnapshotApi.assert_snapshot(name, value) }
-"#,
-            "type.mismatch",
-        ),
-        (
-            "reml-official-text",
-            "OfficialText",
-            r#"use package(OfficialText).official.text.regex as RegexApi
-fn bad(pattern: string) -> Result<Regex, RegexError> { RegexApi.compile(pattern) }
 "#,
             "type.mismatch",
         ),

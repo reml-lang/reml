@@ -1,16 +1,53 @@
 use std.text.regex as Regex
 
-fn main() -> int {
-  let options = Regex.options.default()
-  let mode = Regex.run_mode.default()
-  match Regex.compile("reml", options) with
-  | Ok(rx) -> {
-      let _ = Regex.is_match(rx, "hello reml")
-      let _ = Regex.run(rx, "hello reml", mode)
-      0
+fn show(found: Option<Match>) -> string =
+  match found with
+  | .Some(found) -> "{found.start}..{found.end} {found.text}"
+  | .None -> "none"
+
+fn compile(pattern: string) -> Result<Regex, RegexError> =
+  Regex.compile(pattern, Regex.options.default())
+
+fn report(pattern: string) {
+  match compile(pattern) with
+  | Ok(_) -> println("ok")
+  | Err(error) -> {
+      let kind = match error.kind with
+        | RegexErrorKind.Syntax -> "syntax"
+        | RegexErrorKind.Unsupported -> "unsupported"
+        | RegexErrorKind.TooLarge -> "too large"
+        | RegexErrorKind.UnknownGroup -> "unknown group"
+      let diagnostic = Regex.to_diagnostic(error)
+      println("{kind}: {diagnostic.message}")
     }
-  | Err(err) -> {
-      let _ = Regex.to_diagnostic(err)
-      1
+}
+
+fn replace(regex: Regex, text: string, replacement: Replacement, limit: Option<uint>) {
+  match Regex.replace(regex, text, replacement, limit) with
+  | Ok(text) -> println(text)
+  | Err(error) -> println(error.message)
+}
+
+fn main() -> int = {
+  match compile(r"(?P<year>\d{4})-(\d{2})(Z)?") with
+  | Ok(date) -> {
+      let text = "開始 2026-12、終了 2027-01"
+      println("{Regex.is_match(date, text)}")
+      println("{Regex.is_match(date, \"２０２６-12\")}")
+      println(show(Regex.find(date, text)))
+      println(show(Regex.find(date, "なし")))
+      match Regex.captures(date, text) with
+      | .Some(captures) -> for group in captures.groups { println(show(group)) }
+      | .None -> println("none")
+      replace(date, text, Replacement.Expand(r"$2/${year}"), None)
+      replace(date, text, Replacement.Literal("$2"), Some(1))
+      replace(date, text, Replacement.Expand("$month"), None)
     }
+  | Err(error) -> println(error.message)
+  report("(")
+  report(r"(a)\1")
+  match Regex.compile("a.b", RegexOptions { literal: true, max_ast_nodes: 8 }) with
+  | Ok(literal) -> println("{Regex.is_match(literal, \"a.b\")} {Regex.is_match(literal, \"axb\")}")
+  | Err(error) -> println(error.message)
+  0
 }

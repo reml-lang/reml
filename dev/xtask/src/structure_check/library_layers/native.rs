@@ -13,7 +13,8 @@ use std::{
 /// ランタイムのリンク引数を組み立てるソース。
 const LINKER: &str = "compiler/backend/llvm/src/runtime_link.rs";
 /// ランタイムと、`#[path]` で取り込む実装の場所。
-const ROOTS: [&str; 6] = [
+const ROOTS: [&str; 7] = [
+    "compiler/pattern-table/src",
     "compiler/text-core/src",
     "libraries/std",
     "runtime/core/src",

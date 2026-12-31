@@ -797,8 +797,11 @@ pub(in super::super::super) fn apply_stdlib_contract_text(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
-    let generated =
-        |path: &str| path == stdlib::v3::TEXT_GENERATE || value_reads::BYTES.contains(&path);
+    let generated = |path: &str| {
+        path == stdlib::v3::TEXT_GENERATE
+            || value_reads::BYTES.contains(&path)
+            || stdlib::v3::is_text_regex_operation(path)
+    };
     apply_entries(env, var_gen, generated)?;
     let contract = stdlib::v3::authored_contract_ref();
     let registrations = v3_registrations()
@@ -808,7 +811,7 @@ pub(in super::super::super) fn apply_stdlib_contract_text(
         .collect::<Vec<_>>();
     assert_eq!(
         registrations.len(),
-        99,
+        93,
         "std.text contract projection drift"
     );
     for (_, canonical_path, signature_id, binding, _) in registrations {
@@ -853,7 +856,6 @@ pub(in super::super::super) fn apply_stdlib_contract_text(
                     | "std.text.pretty.render"
                     | "std.text.pretty.softline"
                     | "std.text.pretty.text"
-                    | "std.text.regex.run"
                     | "std.text.replace"
                     | "std.text.split"
                     | "std.text.split_once"

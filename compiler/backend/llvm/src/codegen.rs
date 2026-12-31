@@ -24412,12 +24412,8 @@ impl RecordBoundaryConversion {
     }
 
     fn for_official_text_type(path: &str) -> Option<Self> {
-        // These package records directly or recursively contain fields in a different native order.
-        matches!(
-            path,
-            "Match" | "Captures" | "RegexRunMode" | "TemplateLimits"
-        )
-        .then(|| Self::OfficialTextRecord(path.into()))
+        // The native fields of this package record have a different order.
+        (path == "TemplateLimits").then(|| Self::OfficialTextRecord(path.into()))
     }
 
     fn for_official_testing_type(path: &str) -> Option<Self> {
@@ -25677,7 +25673,7 @@ fn standard_enum_ctor_tag(owner: &str, ctor: &str) -> Option<i32> {
                 _ => None,
             });
     }
-    if matches!(time_owner, "Replacement" | "TemplateValue") {
+    if time_owner == "TemplateValue" {
         use reml_contracts::stdlib::v3::{official_text_catalog_contract, SurfaceDeclaration};
         let path = format!("{time_owner}::{ctor}");
         return official_text_catalog_contract()

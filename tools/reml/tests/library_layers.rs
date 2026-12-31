@@ -121,6 +121,64 @@ fn operations_left_in_a_split_module_keep_their_names() {
 }
 
 #[test]
+fn a_retired_operation_names_its_replacement() {
+    for (operation, replacement) in [
+        ("load_csv(\"in.csv\")", "Table.from_csv"),
+        (
+            "load_csv_with_header(\"in.csv\")",
+            "Table.from_csv_with_header",
+        ),
+        ("to_map(Table.new_table())", "Table.freeze"),
+    ] {
+        let source = format!(
+            "use std.collections.table as Table\nfn main() -> int = {{ let _ = Table.{operation}; 0 }}"
+        );
+        let output = run(&["--engine", "mir", "-c", &source]);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(!output.status.success(), "{source}");
+        assert!(
+            stderr.contains("language.scope.unresolved_ident") && stderr.contains(replacement),
+            "{source}: {stderr}"
+        );
+    }
+}
+
+#[test]
+fn a_table_reads_csv_text_the_same_way_in_mir_and_aot() {
+    let source = r#"use std.collections.table as Table
+
+fn show(result: Result<Table<string, string>, Diagnostic>) -> () = {
+  match result with
+  | Ok(table) -> println("{Table.len(table)}")
+  | Err(error) -> println(error.message)
+}
+
+fn main() -> int = {
+  let text = "key,value\nz,\"a,b\"\ny,\n"
+  show(Table.from_csv(text))
+  show(Table.from_csv_with_header(text))
+  show(Table.from_csv(""))
+  show(Table.from_csv("a,1\nb"))
+  show(Table.from_csv("a,1\na,2"))
+  0
+}
+"#;
+    let expected = "3\n2\n0\n\
+        expected 2 CSV fields, found 1 at data record 2 (line 2, byte 4)\n\
+        duplicate CSV key \"a\" at data record 2 (line 2, byte 4), \
+        first seen at data record 1 (line 1, byte 0)\n";
+    for engine in ["mir", "aot"] {
+        let output = run(&["--engine", engine, "-c", source]);
+        assert!(output.status.success(), "{engine}: {output:?}");
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout),
+            expected,
+            "{engine}"
+        );
+    }
+}
+
+#[test]
 fn programs_cannot_name_the_runtime_layer() {
     for source in [
         "use base.runtime\nfn main() -> int = 0",

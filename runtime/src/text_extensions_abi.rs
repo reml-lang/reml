@@ -1,77 +1,14 @@
-//! Typed regex and template carriers, compilation results, and public ABI.
+//! Typed template carriers, compilation results, and public ABI.
 use crate::diagnostic_payload_abi::runtime_build_guard_diagnostic_payload;
 use crate::native_value_access::native_typed_payload;
 use crate::text_carrier_abi::{
-    runtime_build_regex_match_payload, runtime_build_template_error_payload,
-    runtime_regex_handle_clone, runtime_regex_options_clone, runtime_regex_run_mode_clone,
-    runtime_template_filter_registry_owner, runtime_template_program_clone,
-    runtime_template_registry_clone,
+    runtime_build_template_error_payload, runtime_template_filter_registry_owner,
+    runtime_template_program_clone, runtime_template_registry_clone,
 };
 use crate::{ok_result, reml_result_err_payload, runtime_box_string, runtime_string_from_abi};
 use std::ffi::c_void;
 
 mod legacy_template_registry;
-
-#[no_mangle]
-pub extern "C" fn RegexOptions_u002Edefault() -> *mut c_void {
-    native_typed_payload(crate::text::RegexOptions::default())
-}
-
-#[no_mangle]
-pub extern "C" fn RegexRunMode_u002Edefault() -> *mut c_void {
-    native_typed_payload(crate::text::RegexRunMode::default())
-}
-
-#[no_mangle]
-pub extern "C" fn Regex_u002Ecompile(
-    pattern: crate::parse::ffi::reml_string_t,
-    options: *mut c_void,
-) -> *mut c_void {
-    let pattern = unsafe { runtime_string_from_abi(pattern) };
-    let options = unsafe { runtime_regex_options_clone(options) }
-        .unwrap_or_else(crate::text::RegexOptions::default);
-    legacy_compile_result(
-        crate::text::compile(&pattern, &options),
-        encode_regex_compile_error,
-    )
-}
-
-#[no_mangle]
-pub extern "C" fn Regex_u002Eis_match(
-    handle: *mut c_void,
-    text: crate::parse::ffi::reml_string_t,
-) -> bool {
-    let Some(handle) = (unsafe { runtime_regex_handle_clone(handle) }) else {
-        return false;
-    };
-    let text = unsafe { runtime_string_from_abi(text) };
-    crate::text::is_match(&handle, &text)
-}
-
-#[no_mangle]
-pub extern "C" fn Regex_u002Erun(
-    handle: *mut c_void,
-    text: crate::parse::ffi::reml_string_t,
-    mode: *mut c_void,
-) -> *mut c_void {
-    let Some(handle) = (unsafe { runtime_regex_handle_clone(handle) }) else {
-        return std::ptr::null_mut();
-    };
-    let text = unsafe { runtime_string_from_abi(text) };
-    let mode = unsafe { runtime_regex_run_mode_clone(mode) }
-        .unwrap_or_else(crate::text::RegexRunMode::default);
-    let result = crate::text::run(&handle, &text, &mode);
-    unsafe { runtime_build_regex_match_payload(&result) }
-}
-
-#[no_mangle]
-pub extern "C" fn Regex_u002Eto_diagnostic(error: *mut c_void) -> *mut c_void {
-    if error.is_null() {
-        return std::ptr::null_mut();
-    }
-    let error = unsafe { &*(error as *mut crate::text::RegexError) };
-    unsafe { runtime_build_guard_diagnostic_payload(&crate::text::to_diagnostic(error.clone())) }
-}
 
 #[no_mangle]
 pub extern "C" fn TemplateFilterRegistry_u002Eempty() -> *mut c_void {
@@ -120,15 +57,6 @@ pub extern "C" fn Template_u002Eto_diagnostic(error: *mut c_void) -> *mut c_void
     }
 }
 
-#[export_name = "reml_std_text_regex_run_v1"]
-pub extern "C" fn reml_runtime_std_text_regex_run_v1(
-    handle: *mut c_void,
-    text: crate::parse::ffi::reml_string_t,
-    mode: *mut c_void,
-) -> *mut c_void {
-    Regex_u002Erun(handle, text, mode)
-}
-
 #[export_name = "reml_std_text_template_filter_registry_empty_v1"]
 pub extern "C" fn reml_runtime_std_text_template_filter_registry_empty_v1() -> *mut c_void {
     runtime_template_filter_registry_owner(crate::text::TemplateFilterRegistry::empty())
@@ -145,11 +73,6 @@ fn legacy_compile_result<T, E>(
     }
 }
 
-fn encode_regex_compile_error(error: crate::text::RegexError) -> *mut c_void {
-    let diagnostic = crate::text::to_diagnostic(error);
-    unsafe { reml_result_err_payload(runtime_build_guard_diagnostic_payload(&diagnostic)) }
-}
-
 fn encode_template_error(error: crate::text::TemplateError) -> *mut c_void {
     unsafe { reml_result_err_payload(runtime_build_template_error_payload(&error)) }
 }
@@ -159,7 +82,7 @@ mod text_extension_boundary_tests {
     use super::*;
     use crate::{
         dec_ref, inc_ref, net_string_from_value, p50_record_field, reml_adt_payload,
-        reml_is_ctor_tag, reml_unbox_i64, runtime_collect_ptr_list, RESULT_TAG_ERR, RESULT_TAG_OK,
+        reml_is_ctor_tag, reml_unbox_i64, RESULT_TAG_ERR, RESULT_TAG_OK,
     };
 
     fn text(value: &str) -> crate::parse::ffi::reml_string_t {
@@ -178,65 +101,6 @@ mod text_extension_boundary_tests {
             dec_ref(result);
         }
         payload
-    }
-
-    #[test]
-    fn regex_compile_run_borrows_typed_handles_and_keeps_match_layout() {
-        let options = RegexOptions_u002Edefault();
-        let result = Regex_u002Ecompile(text("a(b)"), options);
-        let handle = unsafe { retained_payload::<crate::text::RegexHandle>(result) };
-        unsafe {
-            dec_ref(options);
-        }
-        assert!(Regex_u002Eis_match(handle.cast(), text("xabz")));
-        let mode = RegexRunMode_u002Edefault();
-        for result in [
-            Regex_u002Erun(handle.cast(), text("xabz"), mode),
-            reml_runtime_std_text_regex_run_v1(handle.cast(), text("xabz"), std::ptr::null_mut()),
-        ] {
-            let spans =
-                unsafe { runtime_collect_ptr_list(p50_record_field(result, 0, 4).unwrap()) };
-            let captures =
-                unsafe { runtime_collect_ptr_list(p50_record_field(result, 1, 4).unwrap()) };
-            assert_eq!(spans.len(), 2);
-            assert_eq!(
-                unsafe { reml_unbox_i64(p50_record_field(spans[0], 0, 2).unwrap()) },
-                1
-            );
-            assert_eq!(
-                unsafe { reml_unbox_i64(p50_record_field(spans[0], 1, 2).unwrap()) },
-                3
-            );
-            assert_eq!(
-                unsafe { net_string_from_value(captures[0]) },
-                Some("ab".to_owned())
-            );
-            assert_eq!(
-                unsafe { net_string_from_value(captures[1]) },
-                Some("b".to_owned())
-            );
-            unsafe {
-                dec_ref(result);
-            }
-        }
-        assert!(Regex_u002Eis_match(handle.cast(), text("ab")));
-        unsafe {
-            dec_ref(mode);
-            dec_ref(handle.cast());
-        }
-        assert!(!Regex_u002Eis_match(std::ptr::null_mut(), text("ab")));
-        assert!(Regex_u002Erun(std::ptr::null_mut(), text("ab"), std::ptr::null_mut()).is_null());
-        assert!(Regex_u002Eto_diagnostic(std::ptr::null_mut()).is_null());
-        let rejected = Regex_u002Ecompile(text("["), std::ptr::null_mut());
-        assert!(unsafe { reml_is_ctor_tag(rejected, RESULT_TAG_ERR) });
-        let error = unsafe { reml_adt_payload(rejected) };
-        assert_eq!(
-            unsafe { net_string_from_value(p50_record_field(error, 7, 21).unwrap()) },
-            Some("regex.syntax".to_owned())
-        );
-        unsafe {
-            dec_ref(rejected);
-        }
     }
 
     #[test]
@@ -287,23 +151,15 @@ mod text_extension_boundary_tests {
 
     #[test]
     fn typed_error_diagnostics_copy_input_and_keep_canonical_codes() {
-        let regex = Box::into_raw(Box::new(crate::text::RegexError {
-            kind: crate::text::RegexErrorKind::InvalidRange,
-            message: "範囲".to_owned(),
-        }));
         let template = Box::into_raw(Box::new(crate::text::TemplateError::RenderFailure(
             "描画".to_owned(),
         )));
-        let regex_diagnostic = Regex_u002Eto_diagnostic(regex.cast());
         let template_diagnostic = Template_u002Eto_diagnostic(template.cast());
         unsafe {
-            drop(Box::from_raw(regex));
             drop(Box::from_raw(template));
         }
-        for (native, code, message) in [
-            (regex_diagnostic, "regex.range.invalid", "範囲"),
-            (template_diagnostic, "template.render.failure", "描画"),
-        ] {
+        for (native, code, message) in [(template_diagnostic, "template.render.failure", "描画")]
+        {
             assert_eq!(
                 unsafe { net_string_from_value(p50_record_field(native, 7, 21).unwrap()) }
                     .as_deref(),
@@ -455,80 +311,29 @@ mod text_extension_boundary_tests {
             .unwrap();
     }
     #[test]
-    fn defaults_keep_typed_values_and_support_normal_native_owner_release() {
+    fn default_registry_supports_normal_native_owner_release() {
         for _ in 0..1000 {
-            let options = RegexOptions_u002Edefault();
-            let mode = RegexRunMode_u002Edefault();
             let registry = TemplateFilterRegistry_u002Eempty();
-            let read_options = unsafe { runtime_regex_options_clone(options) }.unwrap();
-            assert!(!read_options.literal);
-            assert_eq!(read_options.max_ast_nodes, 4096);
-            assert_eq!(
-                unsafe { runtime_regex_run_mode_clone(mode) }.unwrap(),
-                crate::text::RegexRunMode::default()
-            );
-            assert!(unsafe { runtime_template_registry_clone(registry) }.is_some());
-            for owner in [options, mode, registry] {
-                assert_eq!(unsafe { crate::reml_get_type_tag(owner) }, 0);
-                unsafe {
-                    inc_ref(owner);
-                    dec_ref(owner);
-                }
-            }
-            assert!(unsafe { runtime_regex_options_clone(options) }.is_some());
-            assert!(unsafe { runtime_regex_run_mode_clone(mode) }.is_some());
-            assert!(unsafe { runtime_template_registry_clone(registry) }.is_some());
+            assert_eq!(unsafe { crate::reml_get_type_tag(registry) }, 0);
             unsafe {
-                dec_ref(options);
-                dec_ref(mode);
+                inc_ref(registry);
                 dec_ref(registry);
             }
+            assert!(unsafe { runtime_template_registry_clone(registry) }.is_some());
+            unsafe { dec_ref(registry) };
         }
     }
     #[test]
     fn typed_decoders_still_borrow_external_rust_values_without_native_headers() {
-        let options = Box::new(crate::text::RegexOptions {
-            literal: true,
-            max_ast_nodes: 4096,
-        });
-        let mode = Box::new(crate::text::RegexRunMode {
-            start_at: Some(2),
-            end_at: Some(4),
-            find_all: true,
-        });
         let registry = Box::new(crate::text::TemplateFilterRegistry::empty());
-        let option_ptr = (&*options as *const crate::text::RegexOptions)
-            .cast_mut()
-            .cast();
-        let mode_ptr = (&*mode as *const crate::text::RegexRunMode)
-            .cast_mut()
-            .cast();
         let registry_ptr = (&*registry as *const crate::text::TemplateFilterRegistry)
             .cast_mut()
             .cast();
-        assert!(
-            unsafe { runtime_regex_options_clone(option_ptr) }
-                .unwrap()
-                .literal
-        );
-        assert_eq!(
-            unsafe { runtime_regex_run_mode_clone(mode_ptr) }.unwrap(),
-            *mode
-        );
         assert!(unsafe { runtime_template_registry_clone(registry_ptr) }.is_some());
-        let compiled = Regex_u002Ecompile(text("[a]"), option_ptr);
-        let handle = unsafe { reml_adt_payload(compiled) };
-        assert!(Regex_u002Eis_match(handle, text("[a]")));
-        assert!(!Regex_u002Eis_match(handle, text("a")));
         let template = Template_u002Ecompile(text("借用"), registry_ptr);
         assert!(unsafe { reml_is_ctor_tag(template, RESULT_TAG_OK) });
-        unsafe {
-            dec_ref(compiled);
-            dec_ref(template);
-        }
+        unsafe { dec_ref(template) };
         // The caller keeps the foreign Box. Exclude it from native release.
-        drop(options);
-        drop(mode);
         drop(registry);
     }
 }

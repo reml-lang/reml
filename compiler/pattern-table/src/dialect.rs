@@ -1,13 +1,57 @@
 //! Parses the regular expression syntax of Reml.
 //!
 //! The syntax is that of the Rust `regex` crate, except that `\d`, `\s`, `\w`, and `\b` are ASCII-only.
+//! The patterns of `match` and `std.text.regex` share it.
 
-use crate::{Error, ErrorKind, Unit};
 use regex_syntax::ast::{self, AssertionKind, Ast, ClassPerlKind, ClassSet, ClassSetItem};
-use regex_syntax::hir::{translate::TranslatorBuilder, Hir, Look};
+use regex_syntax::hir::{translate::TranslatorBuilder, Hir};
+use std::fmt;
 
-/// Returns the pattern anchored to the whole input.
-pub(crate) fn parse(pattern: &str, unit: Unit) -> Result<Hir, Error> {
+/// The unit that a pattern consumes.
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+pub enum Unit {
+    /// Unicode scalar values of a `string`.
+    Scalar,
+    /// Single bytes of a `bytes` value.
+    Byte,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ErrorKind {
+    Syntax,
+    /// Backreferences and look-around, which need more than linear time.
+    Unsupported,
+    TooLarge,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Error {
+    pub kind: ErrorKind,
+    /// Byte range within the pattern, when the parser knows it.
+    pub range: Option<(usize, usize)>,
+    pub detail: String,
+}
+
+impl Error {
+    pub fn too_large(detail: impl fmt::Display) -> Self {
+        Self {
+            kind: ErrorKind::TooLarge,
+            range: None,
+            detail: detail.to_string(),
+        }
+    }
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(&self.detail)
+    }
+}
+
+impl std::error::Error for Error {}
+
+/// Returns the syntax tree of a pattern that may match anywhere in the input.
+pub fn parse(pattern: &str, unit: Unit) -> Result<Hir, Error> {
     let mut syntax = ast::parse::Parser::new()
         .parse(pattern)
         .map_err(syntax_error)?;
@@ -15,7 +59,7 @@ pub(crate) fn parse(pattern: &str, unit: Unit) -> Result<Hir, Error> {
     if scalar {
         limit_shorthands_to_ascii(&mut syntax);
     }
-    let hir = TranslatorBuilder::new()
+    TranslatorBuilder::new()
         .unicode(scalar)
         .utf8(scalar)
         .build()
@@ -24,12 +68,7 @@ pub(crate) fn parse(pattern: &str, unit: Unit) -> Result<Hir, Error> {
             kind: ErrorKind::Syntax,
             range: Some(range(error.span())),
             detail: error.kind().to_string(),
-        })?;
-    Ok(Hir::concat(vec![
-        Hir::look(Look::Start),
-        hir,
-        Hir::look(Look::End),
-    ]))
+        })
 }
 
 fn syntax_error(error: ast::Error) -> Error {

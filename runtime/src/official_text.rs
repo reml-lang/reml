@@ -9,13 +9,12 @@ use once_cell::sync::Lazy;
 
 mod template;
 
+const MAX_FIXTURE_STRING_BYTES: usize = 16 * 1_048_576;
 const OWNER_MAGIC: u64 = 0x4f54_4558_545f_5631;
-const MAX_REGEX_OUTPUT_BYTES: usize = 16 * 1_048_576;
 static LIVE_VALUES: Lazy<Mutex<HashMap<usize, usize>>> = Lazy::new(|| Mutex::new(HashMap::new()));
 
 #[derive(Debug)]
 enum Compiled {
-    Regex(regex::Regex),
     Template(template::Template),
     FilterRegistry(Arc<template::FilterRegistry>),
 }
@@ -147,32 +146,8 @@ unsafe fn result_value(result: Result<*mut c_void, Failure>) -> *mut c_void {
     track(result)
 }
 
-unsafe fn regex_owner(value: *mut c_void) -> Result<&'static regex::Regex, Failure> {
-    match unsafe { owner_ref(value) }.map(|owner| &owner.compiled) {
-        Some(Compiled::Regex(regex)) => Ok(regex),
-        _ => Err(Failure::new(
-            "official.text.regex.invalid_owner",
-            "Regex owner is invalid",
-        )),
-    }
-}
-
-unsafe fn match_value(matched: regex::Match<'_>) -> *mut c_void {
-    unsafe {
-        crate::runtime_owned_record(vec![
-            crate::reml_box_i64(i64::try_from(matched.start()).unwrap_or(i64::MAX)),
-            crate::reml_box_i64(i64::try_from(matched.end()).unwrap_or(i64::MAX)),
-            crate::runtime_box_string(matched.as_str()),
-        ])
-    }
-}
-
 fn diagnostic_code(domain: &'static str, code: &str) -> &'static str {
     match (domain, code) {
-        ("regex", "official.text.regex.syntax") => "regex.syntax",
-        ("regex", "official.text.regex.too_many_nodes") => "regex.too_many_nodes",
-        ("regex", "official.text.regex.invalid_limit") => "regex.limit.invalid",
-        ("regex", "official.text.regex.invalid_owner") => "regex.owner.invalid",
         ("template", "official.text.template.parse") => "template.parse",
         ("template", "official.text.template.missing_value") => "template.value.missing",
         ("template", "official.text.template.control_type") => "template.control.type",
@@ -187,7 +162,6 @@ fn diagnostic_code(domain: &'static str, code: &str) -> &'static str {
         ("template", "official.text.template.sink_invalid") => "template.sink.invalid",
         ("template", "official.text.template.sink_panic") => "template.sink.panic",
         ("template", "official.text.template.invalid_owner") => "template.owner.invalid",
-        ("regex", _) => "regex.failure",
         ("template", _) => "template.render.failure",
         _ => "official.text.failure",
     }
@@ -229,188 +203,9 @@ fn error_field(error: *mut c_void, index: usize) -> Option<*mut c_void> {
     crate::p50_record_field(error, index, 4).or_else(|| crate::p50_record_field(error, index, 2))
 }
 
-#[export_name = "reml_official_text_regex_options_default_v1"]
-pub extern "C" fn regex_options_default_v1() -> *mut c_void {
-    track(unsafe {
-        crate::runtime_owned_record(vec![crate::reml_box_bool(0), crate::reml_box_i64(4096)])
-    })
-}
-
-#[export_name = "reml_official_text_regex_run_mode_default_v1"]
-pub extern "C" fn regex_run_mode_default_v1() -> *mut c_void {
-    track(unsafe {
-        crate::runtime_owned_record(vec![
-            std::ptr::null_mut(),
-            std::ptr::null_mut(),
-            crate::reml_box_bool(0),
-        ])
-    })
-}
-
-#[export_name = "reml_official_text_regex_to_diagnostic_v1"]
-pub extern "C" fn regex_to_diagnostic_v1(error: *mut c_void) -> *mut c_void {
-    unsafe { diagnostic_from_error(error, "regex") }
-}
-
 #[export_name = "reml_official_text_template_to_diagnostic_v1"]
 pub extern "C" fn template_to_diagnostic_v1(error: *mut c_void) -> *mut c_void {
     unsafe { diagnostic_from_error(error, "template") }
-}
-
-#[export_name = "reml_official_text_regex_compile_v1"]
-pub extern "C" fn regex_compile_v1(pattern: *mut c_void, options: *mut c_void) -> *mut c_void {
-    unsafe {
-        result_value((|| {
-            let pattern = string(pattern).ok_or_else(|| {
-                Failure::new("official.text.regex.invalid_input", "pattern must be Str")
-            })?;
-            let literal = boolean(crate::p50_record_field(options, 0, 2).ok_or_else(|| {
-                Failure::new(
-                    "official.text.regex.invalid_options",
-                    "RegexOptions is invalid",
-                )
-            })?)
-            .ok_or_else(|| {
-                Failure::new(
-                    "official.text.regex.invalid_options",
-                    "literal must be Bool",
-                )
-            })?;
-            let max_nodes = integer(crate::p50_record_field(options, 1, 2).ok_or_else(|| {
-                Failure::new(
-                    "official.text.regex.invalid_options",
-                    "RegexOptions is invalid",
-                )
-            })?)
-            .filter(|limit| *limit > 0)
-            .ok_or_else(|| {
-                Failure::new(
-                    "official.text.regex.invalid_limit",
-                    "max_ast_nodes must be nonzero",
-                )
-            })?;
-            let source = if literal {
-                regex::escape(&pattern)
-            } else {
-                pattern
-            };
-            let hir = regex_syntax::Parser::new()
-                .parse(&source)
-                .map_err(|error| Failure::new("official.text.regex.syntax", error.to_string()))?;
-            fn nodes(hir: &regex_syntax::hir::Hir) -> usize {
-                1usize.saturating_add(hir.kind().subs().iter().map(nodes).sum())
-            }
-            if nodes(&hir) > max_nodes {
-                return Err(Failure::new(
-                    "official.text.regex.too_many_nodes",
-                    "regex syntax tree exceeds max_ast_nodes",
-                ));
-            }
-            let regex = regex::Regex::new(&source)
-                .map_err(|error| Failure::new("official.text.regex.syntax", error.to_string()))?;
-            Ok(owner(Compiled::Regex(regex)))
-        })())
-    }
-}
-
-#[export_name = "reml_official_text_regex_is_match_v1"]
-pub extern "C" fn regex_is_match_v1(regex: *mut c_void, text: *mut c_void) -> *mut c_void {
-    unsafe {
-        result_value((|| {
-            let regex = regex_owner(regex)?;
-            let text = string(text).ok_or_else(|| {
-                Failure::new("official.text.regex.invalid_input", "text must be Str")
-            })?;
-            Ok(crate::reml_box_bool(regex.is_match(&text) as u8))
-        })())
-    }
-}
-
-#[export_name = "reml_official_text_regex_find_v1"]
-pub extern "C" fn regex_find_v1(regex: *mut c_void, text: *mut c_void) -> *mut c_void {
-    unsafe {
-        result_value((|| {
-            let regex = regex_owner(regex)?;
-            let text = string(text).ok_or_else(|| {
-                Failure::new("official.text.regex.invalid_input", "text must be Str")
-            })?;
-            Ok(regex
-                .find(&text)
-                .map(|matched| match_value(matched))
-                .unwrap_or(std::ptr::null_mut()))
-        })())
-    }
-}
-
-#[export_name = "reml_official_text_regex_captures_v1"]
-pub extern "C" fn regex_captures_v1(regex: *mut c_void, text: *mut c_void) -> *mut c_void {
-    unsafe {
-        result_value((|| {
-            let regex = regex_owner(regex)?;
-            let text = string(text).ok_or_else(|| {
-                Failure::new("official.text.regex.invalid_input", "text must be Str")
-            })?;
-            let Some(captures) = regex.captures(&text) else {
-                return Ok(std::ptr::null_mut());
-            };
-            let groups = captures
-                .iter()
-                .map(|item| {
-                    item.map(|matched| match_value(matched))
-                        .unwrap_or(std::ptr::null_mut())
-                })
-                .collect();
-            let groups = crate::runtime_owned_list(groups);
-            Ok(crate::runtime_owned_record(vec![groups]))
-        })())
-    }
-}
-
-#[export_name = "reml_official_text_regex_replace_v1"]
-pub extern "C" fn regex_replace_v1(
-    regex: *mut c_void,
-    text: *mut c_void,
-    replacement: *mut c_void,
-    limit: *mut c_void,
-) -> *mut c_void {
-    unsafe {
-        result_value((|| {
-            let regex = regex_owner(regex)?;
-            let text = string(text).ok_or_else(|| {
-                Failure::new("official.text.regex.invalid_input", "text must be Str")
-            })?;
-            let limit = integer(limit).ok_or_else(|| {
-                Failure::new("official.text.regex.invalid_limit", "limit must be USize")
-            })?;
-            let payload = string(crate::reml_adt_payload(replacement)).ok_or_else(|| {
-                Failure::new(
-                    "official.text.regex.invalid_replacement",
-                    "replacement payload must be Str",
-                )
-            })?;
-            let rendered = if limit == 0 {
-                text
-            } else if crate::reml_is_ctor_tag(replacement, 0) {
-                regex
-                    .replacen(&text, limit, regex::NoExpand(&payload))
-                    .into_owned()
-            } else if crate::reml_is_ctor_tag(replacement, 1) {
-                regex.replacen(&text, limit, payload.as_str()).into_owned()
-            } else {
-                return Err(Failure::new(
-                    "official.text.regex.invalid_replacement",
-                    "unknown Replacement constructor",
-                ));
-            };
-            if rendered.len() > MAX_REGEX_OUTPUT_BYTES {
-                return Err(Failure::new(
-                    "official.text.regex.output_limit",
-                    "replacement output exceeds package limit",
-                ));
-            }
-            Ok(crate::runtime_box_string(&rendered))
-        })())
-    }
 }
 
 #[export_name = "reml_official_text_template_compile_v1"]
@@ -721,7 +516,7 @@ pub extern "C" fn value_release_v1(value: *mut c_void) -> bool {
 /// Bounded fixture helpers for an independent artifact consumer.
 #[export_name = "reml_official_text_string_fixture_v1"]
 pub extern "C" fn string_fixture_v1(data: *const u8, length: usize) -> *mut c_void {
-    if length > MAX_REGEX_OUTPUT_BYTES || (data.is_null() && length != 0) {
+    if length > MAX_FIXTURE_STRING_BYTES || (data.is_null() && length != 0) {
         return std::ptr::null_mut();
     }
     let bytes = if length == 0 {
@@ -738,31 +533,6 @@ pub extern "C" fn string_fixture_v1(data: *const u8, length: usize) -> *mut c_vo
 #[export_name = "reml_official_text_usize_fixture_v1"]
 pub extern "C" fn usize_fixture_v1(value: usize) -> *mut c_void {
     unsafe { crate::reml_box_i64(i64::try_from(value).unwrap_or(i64::MAX)) }
-}
-
-#[export_name = "reml_official_text_regex_options_fixture_v1"]
-pub extern "C" fn regex_options_fixture_v1(literal: bool, max_nodes: usize) -> *mut c_void {
-    unsafe {
-        crate::runtime_owned_record(vec![
-            crate::reml_box_bool(literal as u8),
-            crate::reml_box_i64(i64::try_from(max_nodes).unwrap_or(i64::MAX)),
-        ])
-    }
-}
-
-#[export_name = "reml_official_text_replacement_fixture_v1"]
-pub extern "C" fn replacement_fixture_v1(
-    expand: bool,
-    data: *const u8,
-    length: usize,
-) -> *mut c_void {
-    let payload = string_fixture_v1(data, length);
-    if payload.is_null() {
-        return std::ptr::null_mut();
-    }
-    let value = unsafe { crate::reml_adt_new(i32::from(expand), payload) };
-    unsafe { crate::dec_ref(payload) };
-    value
 }
 
 #[export_name = "reml_official_text_template_limits_fixture_v1"]
@@ -890,41 +660,6 @@ mod tests {
 
     unsafe fn payload(result: *mut c_void) -> *mut c_void {
         unsafe { crate::reml_adt_payload(result) }
-    }
-
-    #[test]
-    fn regex_compiles_finds_captures_and_replaces() {
-        unsafe {
-            let pattern = crate::runtime_box_string("(é+)");
-            let options =
-                crate::runtime_owned_record(vec![crate::reml_box_bool(0), crate::reml_box_i64(16)]);
-            let compiled = regex_compile_v1(pattern, options);
-            assert!(crate::reml_is_ctor_tag(compiled, crate::RESULT_TAG_OK));
-            let regex = payload(compiled);
-            let text = crate::runtime_box_string("xééy");
-            let found = regex_find_v1(regex, text);
-            let matched = payload(found);
-            assert_eq!(
-                crate::reml_unbox_i64(crate::p50_record_field(matched, 0, 3).unwrap()),
-                1
-            );
-            assert_eq!(
-                crate::reml_unbox_i64(crate::p50_record_field(matched, 1, 3).unwrap()),
-                5
-            );
-            let captures = regex_captures_v1(regex, text);
-            assert!(!payload(captures).is_null());
-            let replacement = crate::reml_adt_new(0, crate::runtime_box_string("$0"));
-            let limit = crate::reml_box_i64(1);
-            let replaced = regex_replace_v1(regex, text, replacement, limit);
-            assert_eq!(string(payload(replaced)).as_deref(), Some("x$0y"));
-            for value in [replaced, captures, found, compiled] {
-                assert!(value_release_v1(value));
-            }
-            for value in [pattern, options, text, replacement, limit] {
-                crate::dec_ref(value);
-            }
-        }
     }
 
     #[test]
@@ -1381,38 +1116,5 @@ mod tests {
         text.literal("</p>").unwrap();
         assert_eq!(text.text(), Some("<p><駅></p>"));
         assert_eq!(text.text().unwrap().len(), 12);
-    }
-
-    #[test]
-    fn relocated_defaults_and_diagnostics_return_package_carriers() {
-        unsafe {
-            let options = regex_options_default_v1();
-            assert!(!options.is_null());
-            assert!(!boolean(crate::p50_record_field(options, 0, 2).unwrap()).unwrap());
-            assert_eq!(
-                integer(crate::p50_record_field(options, 1, 2).unwrap()),
-                Some(4096)
-            );
-
-            let mode = regex_run_mode_default_v1();
-            assert!(crate::p50_record_field(mode, 0, 3).unwrap().is_null());
-            assert!(crate::p50_record_field(mode, 1, 3).unwrap().is_null());
-            assert!(!boolean(crate::p50_record_field(mode, 2, 3).unwrap()).unwrap());
-
-            let error = failure_value(Failure::new("official.text.regex.syntax", "unclosed group"));
-            let diagnostic = regex_to_diagnostic_v1(error);
-            assert_eq!(
-                string(crate::p50_record_field(diagnostic, 2, 21).unwrap()).as_deref(),
-                Some("unclosed group")
-            );
-            assert_eq!(
-                string(crate::p50_record_field(diagnostic, 7, 21).unwrap()).as_deref(),
-                Some("regex.syntax")
-            );
-            assert!(value_release_v1(options));
-            assert!(value_release_v1(mode));
-            assert!(value_release_v1(diagnostic));
-            crate::dec_ref(error);
-        }
     }
 }

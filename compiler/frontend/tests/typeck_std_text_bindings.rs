@@ -443,11 +443,12 @@ use std.text.regex as Regex
 
 fn main() -> int {
   let options = Regex.options.default()
-  let mode = Regex.run_mode.default()
   match Regex.compile("reml", options) with
   | Ok(rx) -> {
-      let _ = Regex.is_match(rx, "hello reml")
-      let _ = Regex.run(rx, "hello reml", mode)
+      let _ : bool = Regex.is_match(rx, "hello reml")
+      let _ : Option<Match> = Regex.find(rx, "hello reml")
+      let _ : Option<Captures> = Regex.captures(rx, "hello reml")
+      let _ = Regex.replace(rx, "hello reml", Replacement.Literal("x"), Some(1))
       0
     }
   | Err(err) -> {
@@ -500,5 +501,27 @@ fn main() -> int {
             .iter()
             .map(|v| format!("{}:{}", v.code, v.message))
             .collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn std_text_regex_retired_run_names_its_replacements() {
+    let report = typecheck_source(
+        r#"
+use std.text.regex as Regex
+
+fn main(rx: Regex) -> int {
+  let _ = Regex.run(rx, "hello reml")
+  0
+}
+"#,
+    );
+    assert!(
+        report
+            .violations
+            .iter()
+            .any(|issue| issue.message.contains("Regex.captures")),
+        "{:?}",
+        report.violations
     );
 }

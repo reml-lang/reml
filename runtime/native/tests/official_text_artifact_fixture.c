@@ -13,11 +13,6 @@ extern reml_value reml_adt_payload(reml_value);
 extern reml_value reml_closure_new(reml_value, void *);
 extern void reml_panic_raise(const char *, int64_t);
 
-extern reml_value reml_official_text_regex_compile_v1(reml_value, reml_value);
-extern reml_value reml_official_text_regex_is_match_v1(reml_value, reml_value);
-extern reml_value reml_official_text_regex_find_v1(reml_value, reml_value);
-extern reml_value reml_official_text_regex_captures_v1(reml_value, reml_value);
-extern reml_value reml_official_text_regex_replace_v1(reml_value, reml_value, reml_value, reml_value);
 extern reml_value reml_official_text_template_compile_v1(reml_value, reml_value);
 extern reml_value reml_official_text_template_compile_with_filters_v1(reml_value, reml_value, reml_value);
 extern reml_value reml_official_text_template_filters_empty_v1(void);
@@ -28,9 +23,6 @@ extern bool reml_official_text_value_retain_v1(reml_value);
 extern bool reml_official_text_value_release_v1(reml_value);
 
 extern reml_value reml_official_text_string_fixture_v1(const uint8_t *, size_t);
-extern reml_value reml_official_text_usize_fixture_v1(size_t);
-extern reml_value reml_official_text_regex_options_fixture_v1(bool, size_t);
-extern reml_value reml_official_text_replacement_fixture_v1(bool, const uint8_t *, size_t);
 extern reml_value reml_official_text_template_limits_fixture_v1(size_t, size_t, size_t);
 extern reml_value reml_official_text_render_options_fixture_v1(bool, size_t);
 extern reml_value reml_official_text_template_values_fixture_v1(const uint8_t *, size_t, const uint8_t *, size_t);
@@ -147,7 +139,7 @@ static void check_filter_pipeline(reml_value limits, reml_value values, reml_val
   reml_value diagnostic = reml_official_text_template_to_diagnostic_v1(
       reml_official_text_result_payload_v1(failure));
   const char *code = "template.filter.failure";
-  require(reml_official_text_record_string_equals_v1(diagnostic, 7, 23, (const uint8_t *)code,
+  require(reml_official_text_record_string_equals_v1(diagnostic, 7, 21, (const uint8_t *)code,
       strlen(code)), "the filter error has its own diagnostic code");
   reml_value panicked = reml_official_text_template_render_v1(
       reml_official_text_result_payload_v1(crash_compiled), values, options);
@@ -156,9 +148,9 @@ static void check_filter_pipeline(reml_value limits, reml_value values, reml_val
       reml_official_text_result_payload_v1(panicked));
   const char *panic_code = "template.filter.panic";
   const char *panic_message = "フィルター `crash` が panic を起こしました。 fixture panic テンプレートのUTF-8バイト範囲は 10..15 です。";
-  require(reml_official_text_record_string_equals_v1(panic_diag, 7, 23, (const uint8_t *)panic_code,
+  require(reml_official_text_record_string_equals_v1(panic_diag, 7, 21, (const uint8_t *)panic_code,
       strlen(panic_code)), "the callback panic diagnostic is distinct");
-  require(reml_official_text_record_string_equals_v1(panic_diag, 2, 23, (const uint8_t *)panic_message,
+  require(reml_official_text_record_string_equals_v1(panic_diag, 2, 21, (const uint8_t *)panic_message,
       strlen(panic_message)), "the panic reason and filter position survive");
   reml_value again = reml_official_text_template_render_v1(
       reml_official_text_result_payload_v1(compiled), values, options);
@@ -172,35 +164,6 @@ static void check_filter_pipeline(reml_value limits, reml_value values, reml_val
 }
 
 int main(void) {
-  reml_value pattern = string_value("(é+)");
-  reml_value regex_options = reml_official_text_regex_options_fixture_v1(false, 32);
-  reml_value compiled = reml_official_text_regex_compile_v1(pattern, regex_options);
-  require(reml_official_text_result_is_ok_v1(compiled), "regex compile");
-  reml_value regex = reml_official_text_result_payload_v1(compiled);
-  require(reml_official_text_value_retain_v1(regex), "regex retain");
-  require(reml_official_text_value_release_v1(regex), "regex retained release");
-
-  reml_value text = string_value("xééy");
-  reml_value matched = reml_official_text_regex_is_match_v1(regex, text);
-  require(reml_official_text_result_is_ok_v1(matched), "regex is_match result");
-  require(reml_unbox_bool(reml_official_text_result_payload_v1(matched)), "regex is_match payload");
-
-  reml_value found = reml_official_text_regex_find_v1(regex, text);
-  require(reml_official_text_result_is_ok_v1(found), "regex find result");
-  reml_value match = reml_official_text_result_payload_v1(found);
-  require(reml_official_text_record_int_v1(match, 0, 3) == 1, "UTF-8 byte start");
-  require(reml_official_text_record_int_v1(match, 1, 3) == 5, "UTF-8 byte end");
-
-  reml_value captures = reml_official_text_regex_captures_v1(regex, text);
-  require(reml_official_text_result_is_ok_v1(captures), "regex captures result");
-  require(reml_official_text_result_payload_v1(captures) != NULL, "regex captures payload");
-
-  reml_value literal = reml_official_text_replacement_fixture_v1(false, (const uint8_t *)"$0", 2);
-  reml_value one = reml_official_text_usize_fixture_v1(1);
-  reml_value replaced = reml_official_text_regex_replace_v1(regex, text, literal, one);
-  require(reml_official_text_result_is_ok_v1(replaced), "regex replace result");
-  require(reml_official_text_string_equals_v1(reml_official_text_result_payload_v1(replaced), (const uint8_t *)"x$0y", 4), "literal replacement");
-
   reml_value template_source = string_value("Hello {{ name }}");
   reml_value template_limits = reml_official_text_template_limits_fixture_v1(128, 16, 4);
   reml_value template_compiled = reml_official_text_template_compile_v1(template_source, template_limits);
@@ -230,11 +193,11 @@ int main(void) {
   require(reml_official_text_result_is_ok_v1(plain), "same template available in text mode");
   require(reml_official_text_string_equals_v1(reml_official_text_result_payload_v1(plain), (const uint8_t *)plain_expected, strlen(plain_expected)), "text mode keeps bytes");
 
-  reml_value results[] = {plain, rejected, context_compiled, unsupported, rendered, template_compiled, replaced, captures, found, matched, compiled};
+  reml_value results[] = {plain, rejected, context_compiled, unsupported, rendered, template_compiled};
   for (size_t i = 0; i < sizeof(results) / sizeof(results[0]); ++i) {
     require(reml_official_text_value_release_v1(results[i]), "result release");
   }
-  reml_value inputs[] = {pattern, regex_options, text, literal, one, template_source, template_limits, values, render_options, unsupported_source, context_source, plain_options};
+  reml_value inputs[] = {template_source, template_limits, values, render_options, unsupported_source, context_source, plain_options};
   for (size_t i = 0; i < sizeof(inputs) / sizeof(inputs[0]); ++i) dec_ref(inputs[i]);
   require(reml_official_text_live_result_count_v1() == 0, "owned result balance");
   puts("official.text AOT fixture: PASS");

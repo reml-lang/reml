@@ -308,55 +308,10 @@ pub(in super::super::super) fn apply_text_extensions(
     let bool_ty = Type::builtin(BuiltinType::Bool);
     let int_ty = Type::builtin(BuiltinType::Int);
     let diagnostic_ty = Type::app("Diagnostic", Vec::new());
-    let regex_handle_ty = Type::app("RegexHandle", Vec::new());
-    let regex_options_ty = Type::app("RegexOptions", Vec::new());
-    let regex_run_mode_ty = Type::app("RegexRunMode", Vec::new());
-    let regex_error_ty = Type::app("RegexError", Vec::new());
     let template_registry_ty = Type::app("TemplateFilterRegistry", Vec::new());
     let template_program_ty = Type::app("TemplateProgram", Vec::new());
     let template_error_ty = Type::app("TemplateError", Vec::new());
     let result_of = |ok, err| Type::app("Result", vec![ok, err]);
-
-    registry.register_poly(
-        "std.text.regex.compile",
-        Vec::new(),
-        Type::arrow(
-            vec![str_ty.clone(), regex_options_ty.clone()],
-            result_of(regex_handle_ty.clone(), regex_error_ty.clone()),
-        ),
-    )?;
-    registry.register_poly(
-        "std.text.regex.run",
-        Vec::new(),
-        Type::arrow(
-            vec![
-                regex_handle_ty.clone(),
-                str_ty.clone(),
-                regex_run_mode_ty.clone(),
-            ],
-            Type::app("RegexMatch", Vec::new()),
-        ),
-    )?;
-    registry.register_poly(
-        "std.text.regex.is_match",
-        Vec::new(),
-        Type::arrow(vec![regex_handle_ty, str_ty.clone()], bool_ty.clone()),
-    )?;
-    registry.register_poly(
-        "std.text.regex.to_diagnostic",
-        Vec::new(),
-        Type::arrow(vec![regex_error_ty], diagnostic_ty.clone()),
-    )?;
-    registry.register_poly(
-        "std.text.regex.options.default",
-        Vec::new(),
-        Type::arrow(Vec::new(), regex_options_ty),
-    )?;
-    registry.register_poly(
-        "std.text.regex.run_mode.default",
-        Vec::new(),
-        Type::arrow(Vec::new(), regex_run_mode_ty),
-    )?;
 
     registry.register_poly(
         "std.text.template.compile",

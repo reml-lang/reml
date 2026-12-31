@@ -6,12 +6,14 @@ use super::collections_key_abi::{
 };
 use super::collections_map_abi::runtime_map_insert_borrowed_values_owned_map;
 use super::{
-    config_string_from_value, dec_ref, inc_ref, reml_call_with_owned_args_v1, reml_get_type_tag,
-    reml_panic_generation, reml_private_table_find, reml_private_table_insert,
-    reml_private_table_len, reml_private_table_new, reml_private_table_remove, reml_result_err_payload,
+    dec_ref, inc_ref, reml_call_with_owned_args_v1, reml_get_type_tag, reml_panic_generation,
+    reml_private_table_find, reml_private_table_insert, reml_private_table_len,
+    reml_private_table_new, reml_private_table_remove, reml_result_err_payload,
     reml_result_ok_payload, reml_tuple_from, runtime_box_string,
-    runtime_build_guard_diagnostic_payload, Map_u002Eempty_map, REML_TAG_TABLE,
+    runtime_build_guard_diagnostic_payload, runtime_string_from_abi, Map_u002Eempty_map,
+    REML_TAG_TABLE,
 };
+use crate::parse::ffi::reml_string_t;
 use std::ffi::c_void;
 
 unsafe extern "C" {
@@ -256,25 +258,9 @@ pub unsafe extern "C" fn reml_table_iter_checked_v2(table: *mut c_void) -> *mut 
     unsafe { call_table(table, false, raw_iter) }
 }
 
-fn load_csv(path: *mut c_void, has_header: bool) -> *mut c_void {
-    if !unsafe { crate::reml_path_has_native_style(path) } {
-        return unsafe { table_path_decode_error("path style does not match the host") };
-    }
-    let path = match unsafe { config_string_from_value(path) } {
-        Ok(Some(path)) => path,
-        Ok(None) => String::new(),
-        Err(message) => {
-            return unsafe { table_path_decode_error(&message) };
-        }
-    };
-
-    let path = std::path::Path::new(&path);
-    let result = if has_header {
-        crate::prelude::collectors::table_load_csv_with_header(path)
-    } else {
-        crate::prelude::collectors::table_load_csv(path)
-    };
-    match result {
+fn from_csv(text: reml_string_t, has_header: bool) -> *mut c_void {
+    let text = unsafe { runtime_string_from_abi(text) };
+    match crate::prelude::collectors::table_from_csv(&text, has_header) {
         Ok(table) => unsafe { csv_table_payload(table) },
         Err(diagnostic) => unsafe {
             reml_result_err_payload(runtime_build_guard_diagnostic_payload(&diagnostic))
@@ -282,16 +268,16 @@ fn load_csv(path: *mut c_void, has_header: bool) -> *mut c_void {
     }
 }
 
-#[export_name = "reml_std_collections_table_load_csv_v2"]
-pub extern "C" fn reml_std_collections_table_load_csv_export(path: *mut c_void) -> *mut c_void {
-    load_csv(path, false)
+#[export_name = "reml_std_collections_table_from_csv_v1"]
+pub extern "C" fn reml_std_collections_table_from_csv_export(text: reml_string_t) -> *mut c_void {
+    from_csv(text, false)
 }
 
-#[export_name = "reml_std_collections_table_load_csv_with_header_v2"]
-pub extern "C" fn reml_std_collections_table_load_csv_with_header_export(
-    path: *mut c_void,
+#[export_name = "reml_std_collections_table_from_csv_with_header_v1"]
+pub extern "C" fn reml_std_collections_table_from_csv_with_header_export(
+    text: reml_string_t,
 ) -> *mut c_void {
-    load_csv(path, true)
+    from_csv(text, true)
 }
 
 unsafe fn table_entries(table_ptr: *mut c_void) -> Vec<(*mut c_void, *mut c_void)> {
@@ -304,15 +290,6 @@ unsafe fn table_entries(table_ptr: *mut c_void) -> Vec<(*mut c_void, *mut c_void
         node = entry.next;
     }
     entries
-}
-
-unsafe fn table_path_decode_error(message: &str) -> *mut c_void {
-    unsafe {
-        csv_table_error(
-            "collections.table.decode.invalid",
-            format!("table load_csv path decode failed: {message}"),
-        )
-    }
 }
 
 unsafe fn csv_table_error(code: &'static str, message: String) -> *mut c_void {
@@ -344,7 +321,7 @@ unsafe fn csv_table_payload(
         return unsafe {
             csv_table_error(
                 "collections.table.allocation_failed",
-                "table load_csv could not allocate table storage".into(),
+                "table from_csv could not allocate table storage".into(),
             )
         };
     }
@@ -357,8 +334,8 @@ mod table_boundary_tests {
     use crate::collections_iter_owner::runtime_iter_values_from_input;
     use crate::collections_map_abi::runtime_map_entries;
     use crate::{
-        reml_adt_payload, reml_box_float, reml_box_i64, reml_field_access, reml_is_ctor_tag,
-        reml_tuple_get, reml_unbox_i64, reml_unbox_string, runtime_string_from_abi, RESULT_TAG_ERR,
+        reml_adt_payload, reml_box_float, reml_box_i64, reml_is_ctor_tag, reml_tuple_get,
+        reml_unbox_i64, RESULT_TAG_ERR,
     };
 
     #[test]
@@ -463,18 +440,11 @@ mod table_boundary_tests {
 
     #[test]
     fn table_csv_exposes_the_two_duplicate_record_locations() {
-        let path = std::env::temp_dir().join(format!(
-            "reml-table-csv-duplicate-{}.csv",
-            std::process::id()
-        ));
-        std::fs::write(&path, b"key,value\na,1\nb,\"one\ntwo\"\na,3").unwrap();
-        let result = unsafe {
-            let input = runtime_box_string(path.to_str().unwrap());
-            let result = reml_std_collections_table_load_csv_with_header_export(input);
-            dec_ref(input);
-            result
-        };
-        std::fs::remove_file(path).unwrap();
+        let text = "key,value\na,1\nb,\"one\ntwo\"\na,3";
+        let result = reml_std_collections_table_from_csv_with_header_export(reml_string_t {
+            data: text.as_ptr(),
+            length: text.len() as i64,
+        });
         assert!(unsafe { reml_is_ctor_tag(result, RESULT_TAG_ERR) });
         let diagnostic =
             unsafe { crate::runtime_guard_diagnostic_from_public(reml_adt_payload(result)) }
@@ -491,34 +461,6 @@ mod table_boundary_tests {
             fields["location"],
             serde_json::json!({"data_record": 3, "line": 5, "byte_offset": 26})
         );
-    }
-
-    #[test]
-    fn table_csv_distinguishes_invalid_path_type_from_missing_provider() {
-        let invalid = unsafe { reml_box_i64(5) };
-        for (input, expected) in [
-            (invalid, "collections.table.decode.invalid"),
-            (std::ptr::null_mut(), "collections.table.load_csv_failed"),
-        ] {
-            let result = reml_std_collections_table_load_csv_export(input);
-            assert!(unsafe { reml_is_ctor_tag(result, RESULT_TAG_ERR) });
-            let diagnostic = unsafe { reml_adt_payload(result) };
-            let code = unsafe { reml_field_access(diagnostic, c"7".as_ptr()) };
-            assert_eq!(
-                unsafe { runtime_string_from_abi(reml_unbox_string(code)) },
-                expected
-            );
-            if !input.is_null() {
-                let message = unsafe { reml_field_access(diagnostic, c"2".as_ptr()) };
-                assert_eq!(
-                    unsafe { runtime_string_from_abi(reml_unbox_string(message)) },
-                    "table load_csv path decode failed: value is not a string"
-                );
-                assert_eq!(unsafe { reml_unbox_i64(invalid) }, 5);
-            }
-            unsafe { dec_ref(result) };
-        }
-        unsafe { dec_ref(invalid) };
     }
 
     #[test]

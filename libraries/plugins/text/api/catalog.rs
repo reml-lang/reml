@@ -29,14 +29,6 @@ const RUNTIME_OWNER: &str = "runtime/src/official_text.rs";
 const SCOPE: &str = "P50-text-official-package-multi-layer-gap-001";
 
 const VALUES: &[&str] = &[
-    "official.text.regex.captures",
-    "official.text.regex.compile",
-    "official.text.regex.find",
-    "official.text.regex.is_match",
-    "official.text.regex.options.default",
-    "official.text.regex.replace",
-    "official.text.regex.run_mode.default",
-    "official.text.regex.to_diagnostic",
     "official.text.template.compile",
     "official.text.template.compile_with_filters",
     "official.text.template.filters.empty",
@@ -52,13 +44,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
         .map(|path| value_surface(path))
         .collect::<Vec<_>>();
     surfaces.extend([
-        opaque_type("Regex"),
-        record_type("RegexOptions", regex_options_fields()),
-        record_type("RegexRunMode", regex_run_mode_fields()),
-        opaque_type("RegexError"),
-        record_type("Captures", captures_fields()),
-        record_type("Match", match_fields()),
-        sum_type("Replacement", &["Literal", "Expand"]),
         opaque_type("Template"),
         opaque_type("TemplateFilters"),
         opaque_type("TemplateError"),
@@ -72,8 +57,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
         record_type("RenderOptions", render_options_fields()),
     ]);
     surfaces.extend([
-        constructor("Replacement", "Literal", 0, vec![named("Str", vec![])]),
-        constructor("Replacement", "Expand", 1, vec![named("Str", vec![])]),
         constructor("TemplateValue", "Null", 0, vec![]),
         constructor(
             "TemplateValue",
@@ -153,18 +136,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
 
 pub fn direct_symbol(path: &str) -> Option<&'static str> {
     match path {
-        "official.text.regex.captures" => Some("reml_official_text_regex_captures_v1"),
-        "official.text.regex.compile" => Some("reml_official_text_regex_compile_v1"),
-        "official.text.regex.find" => Some("reml_official_text_regex_find_v1"),
-        "official.text.regex.is_match" => Some("reml_official_text_regex_is_match_v1"),
-        "official.text.regex.options.default" => {
-            Some("reml_official_text_regex_options_default_v1")
-        }
-        "official.text.regex.replace" => Some("reml_official_text_regex_replace_v1"),
-        "official.text.regex.run_mode.default" => {
-            Some("reml_official_text_regex_run_mode_default_v1")
-        }
-        "official.text.regex.to_diagnostic" => Some("reml_official_text_regex_to_diagnostic_v1"),
         "official.text.template.compile" => Some("reml_official_text_template_compile_v1"),
         "official.text.template.compile_with_filters" => {
             Some("reml_official_text_template_compile_with_filters_v1")
@@ -285,32 +256,6 @@ fn constructor(
     entry
 }
 
-fn match_fields() -> Vec<RecordField> {
-    fields(vec![
-        ("start", usize_ty()),
-        ("end", usize_ty()),
-        ("text", named("Str", vec![])),
-    ])
-}
-fn regex_options_fields() -> Vec<RecordField> {
-    fields(vec![
-        ("literal", TypeExpr::primitive(PrimitiveType::Bool)),
-        ("max_ast_nodes", usize_ty()),
-    ])
-}
-fn regex_run_mode_fields() -> Vec<RecordField> {
-    fields(vec![
-        ("start_at", named("Option", vec![usize_ty()])),
-        ("end_at", named("Option", vec![usize_ty()])),
-        ("find_all", TypeExpr::primitive(PrimitiveType::Bool)),
-    ])
-}
-fn captures_fields() -> Vec<RecordField> {
-    fields(vec![(
-        "groups",
-        named("List", vec![named("Option", vec![named("Match", vec![])])]),
-    )])
-}
 fn template_limits_fields() -> Vec<RecordField> {
     fields(vec![
         ("max_source_bytes", usize_ty()),
@@ -344,47 +289,9 @@ fn signature(path: &str) -> Signature {
         name: name.into(),
         ty,
     };
-    let regex = named("Regex", vec![]);
     let text = named("Str", vec![]);
     let streaming = path == RENDER_TO_SINK;
     let (parameters, output) = match path {
-        "official.text.regex.captures" => (
-            vec![parameter("regex", regex), parameter("text", text)],
-            result(
-                named("Option", vec![named("Captures", vec![])]),
-                "RegexError",
-            ),
-        ),
-        "official.text.regex.compile" => (
-            vec![
-                parameter("pattern", text),
-                parameter("options", named("RegexOptions", vec![])),
-            ],
-            result(named("Regex", vec![]), "RegexError"),
-        ),
-        "official.text.regex.find" => (
-            vec![parameter("regex", regex), parameter("text", text)],
-            result(named("Option", vec![named("Match", vec![])]), "RegexError"),
-        ),
-        "official.text.regex.is_match" => (
-            vec![parameter("regex", regex), parameter("text", text)],
-            result(TypeExpr::primitive(PrimitiveType::Bool), "RegexError"),
-        ),
-        "official.text.regex.options.default" => (vec![], named("RegexOptions", vec![])),
-        "official.text.regex.replace" => (
-            vec![
-                parameter("regex", regex),
-                parameter("text", text),
-                parameter("replacement", named("Replacement", vec![])),
-                parameter("limit", usize_ty()),
-            ],
-            result(named("Str", vec![]), "RegexError"),
-        ),
-        "official.text.regex.run_mode.default" => (vec![], named("RegexRunMode", vec![])),
-        "official.text.regex.to_diagnostic" => (
-            vec![parameter("error", named("RegexError", vec![]))],
-            named("Diagnostic", vec![]),
-        ),
         "official.text.template.compile" => (
             vec![
                 parameter("source", text),
@@ -559,7 +466,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn official_text_defines_fifteen_values_thirteen_types_and_ten_constructors() {
+    fn official_text_defines_seven_values_six_types_and_eight_constructors() {
         let contract = catalog_contract();
         let count = |category| {
             contract
@@ -568,17 +475,15 @@ mod tests {
                 .filter(|entry| entry.category == category)
                 .count()
         };
-        assert_eq!(count(StdlibCategory::Value), 15);
-        assert_eq!(count(StdlibCategory::Type), 13);
-        assert_eq!(count(StdlibCategory::Constructor), 10);
-        assert_eq!(contract.execution.len(), 15);
-        assert_eq!(contract.artifact_abis.len(), 15);
+        assert_eq!(count(StdlibCategory::Value), 7);
+        assert_eq!(count(StdlibCategory::Type), 6);
+        assert_eq!(count(StdlibCategory::Constructor), 8);
+        assert_eq!(contract.execution.len(), 7);
+        assert_eq!(contract.artifact_abis.len(), 7);
     }
 
     #[test]
     fn signatures_omit_defaults_and_preserve_package_identity() {
-        assert_eq!(signature("official.text.regex.compile").parameters.len(), 2);
-        assert_eq!(signature("official.text.regex.replace").parameters.len(), 4);
         assert_eq!(
             signature("official.text.template.render").parameters.len(),
             3

@@ -34,7 +34,7 @@ pub mod try_support;
 
 /// Re-exports the Collector APIs.
 pub use collectors::{
-    map_from_iter, map_from_pairs, map_keys, table_load_csv, table_to_map, vec_to_list,
+    map_from_iter, map_from_pairs, map_keys, table_from_csv, table_to_map, vec_to_list,
     CollectError, CollectErrorKind, CollectOutcome, Collector, CollectorAuditTrail, CollectorKind,
     CollectorStageProfile, CollectorStageSnapshot, List, ListCollector, Map, MapCollector, Set,
     SetCollector, StringCollector, Table, TableCollector, VecCollector, EFFECT_MARKER_FINISH,

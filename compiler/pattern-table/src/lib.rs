@@ -16,13 +16,15 @@
 //! A state is the index of its first transition plus one, so that 0 is free for the dead state.
 
 mod dialect;
+pub mod regex;
 
+pub use dialect::{Error, ErrorKind, Unit};
 use regex_automata::dfa::{dense, Automaton, StartKind};
 use regex_automata::nfa::thompson;
 use regex_automata::util::primitives::StateID;
 use regex_automata::{Anchored, Input};
+use regex_syntax::hir::{Hir, Look};
 use std::collections::HashMap;
-use std::fmt;
 use std::sync::{Arc, Mutex, OnceLock};
 
 const CLASS_OFFSET: usize = 4;
@@ -34,49 +36,6 @@ const MAX_TRANSITIONS: usize = u16::MAX as usize;
 /// Memory limits that keep the conversion of one pattern short.
 const NFA_LIMIT: usize = 1 << 20;
 const DFA_LIMIT: usize = 1 << 20;
-
-/// The unit that a pattern consumes.
-#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
-pub enum Unit {
-    /// Unicode scalar values of a `string`.
-    Scalar,
-    /// Single bytes of a `bytes` value.
-    Byte,
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum ErrorKind {
-    Syntax,
-    /// Backreferences and look-around, which a table cannot express.
-    Unsupported,
-    TooLarge,
-}
-
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Error {
-    pub kind: ErrorKind,
-    /// Byte range within the pattern, when the parser knows it.
-    pub range: Option<(usize, usize)>,
-    pub detail: String,
-}
-
-impl Error {
-    fn too_large(detail: impl fmt::Display) -> Self {
-        Self {
-            kind: ErrorKind::TooLarge,
-            range: None,
-            detail: detail.to_string(),
-        }
-    }
-}
-
-impl fmt::Display for Error {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(&self.detail)
-    }
-}
-
-impl std::error::Error for Error {}
 
 type Tables = HashMap<(String, Unit), Result<Arc<[u8]>, Error>>;
 
@@ -100,7 +59,11 @@ fn lock(tables: &Mutex<Tables>) -> std::sync::MutexGuard<'_, Tables> {
 }
 
 fn build(pattern: &str, unit: Unit) -> Result<Vec<u8>, Error> {
-    let hir = dialect::parse(pattern, unit)?;
+    let hir = Hir::concat(vec![
+        Hir::look(Look::Start),
+        dialect::parse(pattern, unit)?,
+        Hir::look(Look::End),
+    ]);
     let nfa = thompson::Compiler::new()
         .configure(
             thompson::Config::new()

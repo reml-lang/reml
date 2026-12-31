@@ -2,7 +2,7 @@
 
 型名・関数名から定義元を探すための索引です。契約データから `cargo xtask stdlib-contract generate` が生成します。使用条件と実行環境ごとの対応範囲は、定義元の文書を参照してください。 [参照資料の目次](../README.md)
 
-標準ライブラリ 1860 件、公式パッケージと実行プロファイル 922 件を掲載しています。
+標準ライブラリ 1871 件、公式パッケージと実行プロファイル 906 件を掲載しています。
 
 機械可読版は [JSON](api-reference.json)、検索画面は [HTML](index.html) です。検索画面はファイルを直接開いて使えます。
 
@@ -189,7 +189,7 @@
 | `CapabilityManifest` | 型 | `profile.host` |
 | `CaptureLimits` | 型 | `std.testing.fixture` |
 | `CapturedStdio` | 型 | `std.testing.fixture` |
-| `Captures` | 型 | `official.text` |
+| `Captures` | 型 | `std.text` |
 | `CertificateInfo` | 型 | `official.net` |
 | `Child` | 型 | `std.system.process` |
 | `ChildId` | 型 | `profile.service` |
@@ -673,7 +673,7 @@
 | `ManifestValidationPolicy` | 型 | `profile.package` |
 | `Map` | 型 | `base.builtin.map` |
 | `MappedMemory` | 型 | `std.platform` |
-| `Match` | 型 | `official.text` |
+| `Match` | 型 | `std.text` |
 | `MediaDecoder` | 型 | `profile.media` |
 | `MediaDecoderInfo` | 型 | `profile.media` |
 | `MediaError` | 型 | `profile.media` |
@@ -953,12 +953,14 @@
 | `RedactionPolicy.Secrets` | 値の種類 | `std.errors.diagnostic` |
 | `RedactionPolicy.Strict` | 値の種類 | `std.errors.diagnostic` |
 | `Reducer` | 型 | `official.math` |
-| `Regex` | 型 | `official.text` |
-| `RegexError` | 型 | `official.text` |
-| `RegexHandle` | 型 | `std.text` |
-| `RegexMatch` | 型 | `std.text` |
-| `RegexOptions` | 型 | `official.text` |
-| `RegexRunMode` | 型 | `std.text` |
+| `Regex` | 型 | `std.text` |
+| `RegexError` | 型 | `std.text` |
+| `RegexErrorKind` | 型 | `std.text` |
+| `RegexErrorKind.Syntax` | 値の種類 | `std.text.RegexErrorKind` |
+| `RegexErrorKind.TooLarge` | 値の種類 | `std.text.RegexErrorKind` |
+| `RegexErrorKind.UnknownGroup` | 値の種類 | `std.text.RegexErrorKind` |
+| `RegexErrorKind.Unsupported` | 値の種類 | `std.text.RegexErrorKind` |
+| `RegexOptions` | 型 | `std.text` |
 | `RegistryAuthority` | 型 | `profile.package` |
 | `RegistryMutationOptions` | 型 | `profile.package` |
 | `RegistryMutationReceipt` | 型 | `profile.package` |
@@ -967,9 +969,9 @@
 | `ReleaseChannel.Canary` | 値の種類 | `profile.package` |
 | `ReleaseChannel.Stable` | 値の種類 | `profile.package` |
 | `RenderOptions` | 型 | `official.text` |
-| `Replacement` | 型 | `official.text` |
-| `Replacement.Expand` | 値の種類 | `official.text.Replacement` |
-| `Replacement.Literal` | 値の種類 | `official.text.Replacement` |
+| `Replacement` | 型 | `std.text` |
+| `Replacement.Expand` | 値の種類 | `std.text.Replacement` |
+| `Replacement.Literal` | 値の種類 | `std.text.Replacement` |
 | `Reply` | 型 | `parse` |
 | `Reply.Err` | 値の種類 | `parse` |
 | `Reply.Ok` | 値の種類 | `parse` |
@@ -1676,14 +1678,6 @@
 | `official.testing.property.run` | 関数・値 | `official.testing` |
 | `official.testing.property.run_cases` | 関数・値 | `official.testing` |
 | `official.testing.snapshot.assert_snapshot` | 関数・値 | `official.testing` |
-| `official.text.regex.captures` | 関数・値 | `official.text` |
-| `official.text.regex.compile` | 関数・値 | `official.text` |
-| `official.text.regex.find` | 関数・値 | `official.text` |
-| `official.text.regex.is_match` | 関数・値 | `official.text` |
-| `official.text.regex.options.default` | 関数・値 | `official.text` |
-| `official.text.regex.replace` | 関数・値 | `official.text` |
-| `official.text.regex.run_mode.default` | 関数・値 | `official.text` |
-| `official.text.regex.to_diagnostic` | 関数・値 | `official.text` |
 | `official.text.template.compile` | 関数・値 | `official.text` |
 | `official.text.template.compile_with_filters` | 関数・値 | `official.text` |
 | `official.text.template.filters.empty` | 関数・値 | `official.text` |
@@ -1904,12 +1898,12 @@
 | `std.collections.set.union` | 関数・値 | `std.collections.set` |
 | `std.collections.table.contains_key` | 関数・値 | `std.collections.table` |
 | `std.collections.table.freeze` | 関数・値 | `std.collections.table` |
+| `std.collections.table.from_csv` | 関数・値 | `std.collections.table` |
+| `std.collections.table.from_csv_with_header` | 関数・値 | `std.collections.table` |
 | `std.collections.table.get` | 関数・値 | `std.collections.table` |
 | `std.collections.table.insert` | 関数・値 | `std.collections.table` |
 | `std.collections.table.iter` | 関数・値 | `std.collections.table` |
 | `std.collections.table.len` | 関数・値 | `std.collections.table` |
-| `std.collections.table.load_csv` | 関数・値 | `std.collections.table` |
-| `std.collections.table.load_csv_with_header` | 関数・値 | `std.collections.table` |
 | `std.collections.table.new_table` | 関数・値 | `std.collections.table` |
 | `std.collections.table.remove` | 関数・値 | `std.collections.table` |
 | `std.collections.table.share` | 関数・値 | `std.collections.table` |
@@ -2715,11 +2709,12 @@
 | `std.text.pretty.render` | 関数・値 | `std.text.pretty` |
 | `std.text.pretty.softline` | 関数・値 | `std.text.pretty` |
 | `std.text.pretty.text` | 関数・値 | `std.text.pretty` |
+| `std.text.regex.captures` | 関数・値 | `std.text.regex` |
 | `std.text.regex.compile` | 関数・値 | `std.text.regex` |
+| `std.text.regex.find` | 関数・値 | `std.text.regex` |
 | `std.text.regex.is_match` | 関数・値 | `std.text.regex` |
 | `std.text.regex.options.default` | 関数・値 | `std.text.regex.options` |
-| `std.text.regex.run` | 関数・値 | `std.text.regex` |
-| `std.text.regex.run_mode.default` | 関数・値 | `std.text.regex.run_mode` |
+| `std.text.regex.replace` | 関数・値 | `std.text.regex` |
 | `std.text.regex.to_diagnostic` | 関数・値 | `std.text.regex` |
 | `std.text.replace` | 関数・値 | `std.text` |
 | `std.text.slice_by_byte` | 関数・値 | `std.text` |

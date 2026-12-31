@@ -7,7 +7,7 @@ Phase 4 のシナリオマトリクスで「実務投入」「監査ログ付き
 - `std_text/base_text/`: `std.text` 基礎面 (`TextBuilder`, `find`, `replace`, `display_width`) と `std.text.unicode` 接点の最小 practical representative
 - `std_text/unicode/`: `std.text.unicode.*` の正規化 / grapheme pattern / width façadeの current practical representative と edge fixture
 - `std_text/pretty/`: `std.text.pretty.*` のレイアウト最小例（extension lane practical representative）
-- `std_text/regex/`: `std.text.regex.*` の compile/run/is_match 最小例（extension lane practical representative）
+- `std_text/regex/`: `std.text.regex.*` の検索、グループ、置換、失敗の例
 - `std_text/template/`: `std.text.template.*` の compile/render_to_string 最小例（extension lane practical representative）
 - `std_collections/first_gate/`: `std.collections` の `Iter` + `List` / `Map` / `Set` basics を束ねる first gate practical representative
 - `std_collections/extension_lane/`: `std.collections.table` / `cell` / `ref` と `Box` helper を束ねる extension lane practical representative
@@ -49,7 +49,7 @@ static discoveryとstable ID再実行の第一級test最小例です。通常の
 
 `std_text/pretty/` は `std.text` mainline ではなく extension cluster の execution-confirmed practical representative です。[layout_width_basic.reml](std_text/pretty/layout_width_basic.reml) を `std.text.pretty` current lane の representative として扱い、mainline representative とは分けて読みます。2026-04-03 時点で `reports/build-artifacts/stdlib-rebuild-pipeline/std-text-pretty-smoke` により fixed pipeline 実証まで完了しています。
 
-`std_text/regex/` は `std.text.regex` extension cluster の execution-confirmed practical representative です。[canonical.reml](std_text/regex/canonical.reml) を `compile` / `is_match` / `run` / `to_diagnostic` の最小 representative として扱い、`std.text.pretty` lane とは分けて読みます。fixed pipeline artifact は `reports/build-artifacts/stdlib-rebuild-pipeline/std-text-regex-smoke` を正本とします。
+`std_text/regex/` は `std.text.regex` extension cluster の execution-confirmed practical representative です。[canonical.reml](std_text/regex/canonical.reml) を全操作の representative として扱い、`std.text.pretty` lane とは分けて読みます。fixed pipeline artifact は `reports/build-artifacts/stdlib-rebuild-pipeline/std-text-regex-smoke` を正本とします。
 
 `std_text/template/` は `std.text.template` extension cluster の execution-confirmed practical representative です。[canonical.reml](std_text/template/canonical.reml) を `TemplateFilterRegistry.empty` / `compile` / `render_to_string` / `to_diagnostic` の最小 representative として扱い、`std.text.pretty` / `std.text.regex` lane とは分けて読みます。fixed pipeline artifact は `reports/build-artifacts/stdlib-rebuild-pipeline/std-text-template-smoke` を正本とします。
 

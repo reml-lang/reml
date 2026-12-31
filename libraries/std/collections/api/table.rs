@@ -1,18 +1,18 @@
 //! `std.collections.table` の標準契約。
 
-use super::collections_map_set_catalog::option_transform;
+use super::builtin_map_catalog::option_transform;
 use super::*;
 use crate::stdlib::*;
 
 pub const TABLE_NEW: &str = "std.collections.table.new_table";
-pub use reml_api_ids::TABLE_INSERT;
-pub use reml_api_ids::TABLE_REMOVE;
-pub use reml_api_ids::TABLE_ITER;
 pub use reml_api_ids::TABLE_FREEZE;
+pub use reml_api_ids::TABLE_INSERT;
+pub use reml_api_ids::TABLE_ITER;
+pub use reml_api_ids::TABLE_REMOVE;
 pub use reml_api_ids::TABLE_SHARE;
 pub use reml_api_ids::{TABLE_CONTAINS_KEY, TABLE_GET, TABLE_LEN, TABLE_UPDATE};
-const TABLE_CSV: &str = "std.collections.table.load_csv";
-const TABLE_CSV_HEADER: &str = "std.collections.table.load_csv_with_header";
+const TABLE_CSV: &str = "std.collections.table.from_csv";
+const TABLE_CSV_HEADER: &str = "std.collections.table.from_csv_with_header";
 const VALUES: &[&str] = &[
     TABLE_NEW,
     TABLE_INSERT,
@@ -198,7 +198,7 @@ fn signature(path: &str) -> Signature {
             Owned,
         ),
         TABLE_CSV | TABLE_CSV_HEADER => (
-            vec![("path", TypeExpr::named("Path", vec![]), Borrowed)],
+            vec![("text", TypeExpr::primitive(PrimitiveType::String), Borrowed)],
             TypeExpr::named(
                 "Result",
                 vec![
@@ -206,12 +206,12 @@ fn signature(path: &str) -> Signature {
                     TypeExpr::named("Diagnostic", vec![]),
                 ],
             ),
-            &["io"],
+            &["mem", "panic"],
             Owned,
         ),
         _ => unreachable!("固定の table パス"),
     };
-    let type_parameters = if is_csv_load(path) {
+    let type_parameters = if is_csv(path) {
         Vec::new()
     } else {
         ["K", "V"]
@@ -268,16 +268,16 @@ fn tp(name: &str) -> TypeParameter {
     }
 }
 
-fn is_csv_load(path: &str) -> bool {
+fn is_csv(path: &str) -> bool {
     matches!(
         path,
-        "std.collections.table.load_csv" | "std.collections.table.load_csv_with_header"
+        "std.collections.table.from_csv" | "std.collections.table.from_csv_with_header"
     )
 }
 
 fn execution(path: &str) -> ExecutionContractV3 {
-    let smoke = if is_csv_load(path) {
-        "tests/examples/runtime_smoke/std-canonical-collections-table-load-csv-smoke.reml"
+    let smoke = if is_csv(path) {
+        "tests/examples/runtime_smoke/std-canonical-collections-table-from-csv-smoke.reml"
     } else {
         "tools/reml/tests/fixtures/reliability/collections/table_storage.reml"
     };
@@ -360,8 +360,8 @@ fn symbol(path: &str) -> Option<&'static str> {
         TABLE_ITER => "reml_table_iter_checked_v2",
         TABLE_FREEZE => "reml_table_freeze_checked_v2",
         TABLE_SHARE => "reml_table_share_checked_v2",
-        TABLE_CSV => "reml_std_collections_table_load_csv_v2",
-        TABLE_CSV_HEADER => "reml_std_collections_table_load_csv_with_header_v2",
+        TABLE_CSV => "reml_std_collections_table_from_csv_v1",
+        TABLE_CSV_HEADER => "reml_std_collections_table_from_csv_with_header_v1",
         _ => return None,
     })
 }
@@ -405,9 +405,14 @@ fn abi(path: &str) -> Option<ArtifactAbiContractV3> {
             ptr("f", Ownership::Borrowed),
         ],
         TABLE_SHARE => vec![ptr("table", Ownership::BorrowedMut)],
-        TABLE_ITER | TABLE_FREEZE | TABLE_CSV | TABLE_CSV_HEADER => {
-            vec![ptr("input", Ownership::Borrowed)]
-        }
+        TABLE_ITER | TABLE_FREEZE => vec![ptr("input", Ownership::Borrowed)],
+        TABLE_CSV | TABLE_CSV_HEADER => vec![AbiParameter {
+            name: "text".into(),
+            ty: AbiType::Struct {
+                layout_id: "reml_string_t".into(),
+            },
+            ownership: Ownership::Borrowed,
+        }],
         _ => unreachable!("table の直接 ABI"),
     };
     let scalar = match path {

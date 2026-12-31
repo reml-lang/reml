@@ -722,34 +722,14 @@
       "releaseSymbol": "dec_ref"
     },
     {
-      "surfaceKey": "type:RegexHandle",
-      "canonicalName": "std.text.RegexHandle",
-      "typeToken": "RegexHandle",
-      "carrier": "borrowed-opaque-handle",
-      "cloneStrategy": "owner-defined",
-      "dropStrategy": "owner-defined",
-      "retainSymbol": null,
-      "releaseSymbol": null
-    },
-    {
-      "surfaceKey": "type:RegexMatch",
-      "canonicalName": "std.text.RegexMatch",
-      "typeToken": "RegexMatch",
-      "carrier": "reml-arc",
+      "surfaceKey": "type:Regex",
+      "canonicalName": "std.text.Regex",
+      "typeToken": "Regex",
+      "carrier": "reml-arc-foreign-owner",
       "cloneStrategy": "inc_ref",
-      "dropStrategy": "dec_ref-last-owner-recursive",
+      "dropStrategy": "dec_ref-last-owner",
       "retainSymbol": "inc_ref",
       "releaseSymbol": "dec_ref"
-    },
-    {
-      "surfaceKey": "type:RegexRunMode",
-      "canonicalName": "std.text.RegexRunMode",
-      "typeToken": "RegexRunMode",
-      "carrier": "borrowed-opaque-handle",
-      "cloneStrategy": "owner-defined",
-      "dropStrategy": "owner-defined",
-      "retainSymbol": null,
-      "releaseSymbol": null
     },
     {
       "surfaceKey": "type:TemplateFilterRegistry",

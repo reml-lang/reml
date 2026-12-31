@@ -960,36 +960,9 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
             canonical,
         );
     }
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::collections_list_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::collections_iter_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::collections_map_set_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::collections_ref_box_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::collections_storage_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::collections_vec_table_catalog_contract),
-    );
+    for build in v3::COLLECTION_CATALOGS {
+        apply_contract_types(env, span, catalog_ref(*build));
+    }
     apply_contract_types(
         env,
         span,

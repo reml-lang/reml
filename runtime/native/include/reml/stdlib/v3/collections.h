@@ -54,6 +54,10 @@ void* reml_std_collections_set_union(void* left, void* right);
 bool reml_table_contains_key_checked_v2(void* table, void* key);
 #define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_FREEZE_0 "reml_table_freeze_checked_v2"
 void* reml_table_freeze_checked_v2(void* input);
+#define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_FROM_CSV_0 "reml_std_collections_table_from_csv_v1"
+void* reml_std_collections_table_from_csv_v1(reml_string_t text);
+#define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_FROM_CSV_WITH_HEADER_0 "reml_std_collections_table_from_csv_with_header_v1"
+void* reml_std_collections_table_from_csv_with_header_v1(reml_string_t text);
 #define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_GET_0 "reml_table_get_checked_v2"
 void* reml_table_get_checked_v2(void* table, void* key);
 #define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_INSERT_0 "reml_table_insert_checked_v2"
@@ -62,10 +66,6 @@ void reml_table_insert_checked_v2(void* table, void* key, void* value);
 void* reml_table_iter_checked_v2(void* input);
 #define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_LEN_0 "reml_table_len_checked_v2"
 int64_t reml_table_len_checked_v2(void* table);
-#define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_LOAD_CSV_0 "reml_std_collections_table_load_csv_v2"
-void* reml_std_collections_table_load_csv_v2(void* input);
-#define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_LOAD_CSV_WITH_HEADER_0 "reml_std_collections_table_load_csv_with_header_v2"
-void* reml_std_collections_table_load_csv_with_header_v2(void* input);
 #define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_NEW_TABLE_0 "reml_table_new_checked_v2"
 void* reml_table_new_checked_v2(void);
 #define REML_V3_SYMBOL_COLLECTIONS_ABI_VALUE_STD_COLLECTIONS_TABLE_REMOVE_0 "reml_table_remove_checked_v2"

@@ -102,8 +102,20 @@ reml_string_t reml_std_text_pretty_render_v1(void* doc, int64_t width);
 void* reml_std_text_pretty_softline_v1(void);
 #define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_PRETTY_TEXT_0 "reml_std_text_pretty_text_v1"
 void* reml_std_text_pretty_text_v1(reml_string_t value);
-#define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_REGEX_RUN_0 "reml_std_text_regex_run_v1"
-void* reml_std_text_regex_run_v1(void* regex, reml_string_t text, void* mode);
+#define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_REGEX_CAPTURES_0 "reml_std_text_regex_captures_v1"
+void* reml_std_text_regex_captures_v1(void* regex, reml_string_t text);
+#define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_REGEX_COMPILE_0 "reml_std_text_regex_compile_v1"
+void* reml_std_text_regex_compile_v1(reml_string_t pattern, void* options);
+#define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_REGEX_FIND_0 "reml_std_text_regex_find_v1"
+void* reml_std_text_regex_find_v1(void* regex, reml_string_t text);
+#define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_REGEX_IS_MATCH_0 "reml_std_text_regex_is_match_v1"
+bool reml_std_text_regex_is_match_v1(void* regex, reml_string_t text);
+#define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_REGEX_OPTIONS_DEFAULT_0 "reml_std_text_regex_options_default_v1"
+void* reml_std_text_regex_options_default_v1(void);
+#define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_REGEX_REPLACE_0 "reml_std_text_regex_replace_v1"
+void* reml_std_text_regex_replace_v1(void* regex, reml_string_t text, void* replacement, void* limit);
+#define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_REGEX_TO_DIAGNOSTIC_0 "reml_std_text_regex_to_diagnostic_v1"
+void* reml_std_text_regex_to_diagnostic_v1(void* error);
 #define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_REPLACE_0 "reml_std_text_replace_v1"
 void* reml_std_text_replace_v1(reml_string_t text, void* pattern, reml_string_t replacement);
 #define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_SLICE_BY_BYTE_0 "reml_std_text_slice_by_byte_checked_v2"

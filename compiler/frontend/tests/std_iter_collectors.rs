@@ -14,7 +14,7 @@ use reml_runtime::config::{
 };
 use reml_runtime_ffi::prelude::{
     collectors::{
-        map_from_pairs, table_load_csv, table_to_map, CollectErrorKind, CollectOutcome,
+        map_from_pairs, table_from_csv, table_to_map, CollectErrorKind, CollectOutcome,
         CollectorAuditTrail, CollectorEffectMarkers, CollectorKind, CollectorStageProfile,
         ListCollector, MapCollector, SetCollector, StringCollector, Table, TableCollector,
         VecCollector,
@@ -582,10 +582,8 @@ fn table_to_map_bridge_keeps_sorted_output() {
 }
 
 #[test]
-fn table_load_csv_reports_guard_diagnostic_on_missing_file() {
-    let path =
-        std::path::PathBuf::from("/tmp/reml-core-collections-missing-core-iter-collectors.csv");
-    let err = table_load_csv(&path).expect_err("missing file should fail");
-    assert_eq!(err.code, "collections.table.load_csv_failed");
+fn table_from_csv_rejects_a_duplicate_key() {
+    let err = table_from_csv("a,1\na,2\n", false).expect_err("duplicate key should fail");
+    assert_eq!(err.code, "collections.table.csv.duplicate_key");
     assert_eq!(err.domain, "runtime");
 }

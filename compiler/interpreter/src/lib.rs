@@ -350,6 +350,7 @@ pub enum MirValue {
     ByteBuffer(MirBytes),
     Json(SharedJson),
     Utf8Decoder(Rc<RefCell<reml_text_core::utf8::IncrementalDecoder>>),
+    Regex(Rc<reml_pattern_table::regex::Regex>),
     IoHandle(Rc<MirIoHandle>),
     DirectoryRoot(Rc<MirDirectoryRoot>),
     SyncResource(SyncResource),
@@ -2610,6 +2611,7 @@ fn mir_value_to_plan(value: MirValue) -> Result<PlanValue, PlanCallbackError> {
             .collect::<Result<Vec<_>, _>>()
             .map(|values| PlanValue::Variant { tag: name, values }),
         MirValue::Utf8Decoder(_)
+        | MirValue::Regex(_)
         | MirValue::AudioHandle(_)
         | MirValue::IoHandle(_)
         | MirValue::DirectoryRoot(_)

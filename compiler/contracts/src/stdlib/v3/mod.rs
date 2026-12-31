@@ -1,20 +1,30 @@
 mod abi;
+#[path = "../../../../../libraries/base/builtin/api/array.rs"]
+mod builtin_array_catalog;
+#[path = "../../../../../libraries/base/builtin/api/iter.rs"]
+mod builtin_iter_catalog;
+#[path = "../../../../../libraries/base/builtin/api/list.rs"]
+mod builtin_list_catalog;
+#[path = "../../../../../libraries/base/builtin/api/map.rs"]
+mod builtin_map_catalog;
 #[path = "../../../../../libraries/base/builtin/api/option_result.rs"]
 mod builtin_option_result_catalog;
-#[path = "../../../../../libraries/base/builtin/api/array.rs"]
-mod collections_array_catalog;
-#[path = "../../../../../libraries/base/builtin/api/iter.rs"]
-mod collections_iter_catalog;
-#[path = "../../../../../libraries/base/builtin/api/list.rs"]
-mod collections_list_catalog;
-#[path = "../../../../../libraries/base/builtin/api/map_set.rs"]
-mod collections_map_set_catalog;
 #[path = "../../../../../libraries/base/builtin/api/ref_box.rs"]
-mod collections_ref_box_catalog;
+mod builtin_ref_box_catalog;
 #[path = "../../../../../libraries/base/builtin/api/storage.rs"]
-mod collections_storage_catalog;
-#[path = "../../../../../libraries/std/collections/api/vec_table.rs"]
-mod collections_vec_table_catalog;
+mod builtin_storage_catalog;
+#[path = "../../../../../libraries/std/collections/api/buffer.rs"]
+mod collections_buffer_catalog;
+#[path = "../../../../../libraries/std/collections/api/iter.rs"]
+mod collections_iter_catalog;
+#[path = "../../../../../libraries/std/collections/api/list.rs"]
+mod collections_list_catalog;
+#[path = "../../../../../libraries/std/collections/api/queue.rs"]
+mod collections_queue_catalog;
+#[path = "../../../../../libraries/std/collections/api/set.rs"]
+mod collections_set_catalog;
+#[path = "../../../../../libraries/std/collections/api/table.rs"]
+mod collections_table_catalog;
 #[path = "../../../../../libraries/std/concurrency/api/channel_atomic.rs"]
 mod concurrency_channel_atomic_catalog;
 #[path = "../../../../../libraries/std/concurrency/api/declarations.rs"]
@@ -116,6 +126,8 @@ mod testing_catalog;
 mod text_bytes_catalog;
 #[path = "../../../../../libraries/std/text/api/values.rs"]
 mod text_catalog;
+#[path = "../../../../../libraries/std/text/api/regex.rs"]
+mod text_regex_catalog;
 #[path = "../../../../../libraries/std/time/api/values.rs"]
 mod time_catalog;
 mod validation;
@@ -123,29 +135,40 @@ mod validation;
 use serde::{Deserialize, Serialize};
 
 pub use abi::*;
-pub use builtin_option_result_catalog::catalog_contract as builtin_option_result_catalog_contract;
-pub use collections_array_catalog::ARRAY_MAP;
-pub use collections_iter_catalog::{
-    catalog_contract as collections_iter_catalog_contract, collect_error_kind_tag, INTO_ITER,
-    ITER_COLLECT_BUFFER, ITER_MAX_WITH_KEY,
+pub use builtin_array_catalog::ARRAY_MAP;
+pub use builtin_iter_catalog::{
+    catalog_contract as builtin_iter_catalog_contract, collect_error_kind_tag, INTO_ITER,
+    ITER_COLLECT_BUFFER,
 };
-pub use collections_list_catalog::catalog_contract as collections_list_catalog_contract;
-pub use collections_map_set_catalog::{
-    catalog_contract as collections_map_set_catalog_contract, MAP_CONTAINS_KEY, MAP_GET, MAP_LEN,
+pub use builtin_list_catalog::catalog_contract as builtin_list_catalog_contract;
+pub use builtin_map_catalog::{
+    catalog_contract as builtin_map_catalog_contract, MAP_CONTAINS_KEY, MAP_GET, MAP_LEN,
     MAP_UPDATE,
 };
-pub use collections_ref_box_catalog::catalog_contract as collections_ref_box_catalog_contract;
-pub use collections_storage_catalog::{
-    catalog_contract as collections_storage_catalog_contract, is_storage_projection,
-    BUFFER_BORROW_AT, BUFFER_FREEZE, BUFFER_FROM_ITER, BUFFER_GENERATE, BUFFER_GET, BUFFER_LEN,
-    BUFFER_MAX_BY_KEY, BUFFER_NEW, BUFFER_POP, BUFFER_PUSH, BUFFER_READ_AT, BUFFER_RESERVE,
-    BUFFER_SET, BUFFER_SHARE, BUFFER_SHRINK_TO_FIT, BUFFER_SWAP, BUFFER_VIEW, BUFFER_WITH_CAPACITY,
-    QUEUE_LEN, QUEUE_NEW, QUEUE_POP_FRONT, QUEUE_PUSH_BACK, READ_VIEW_BORROW_AT, READ_VIEW_GET,
-    READ_VIEW_LEN, SLOT_BORROW, SLOT_FREEZE, SLOT_GET, SLOT_NEW, SLOT_SET, SLOT_SHARE,
-    STORAGE_PROJECTIONS,
+pub use builtin_option_result_catalog::catalog_contract as builtin_option_result_catalog_contract;
+pub use builtin_ref_box_catalog::catalog_contract as builtin_ref_box_catalog_contract;
+pub use builtin_storage_catalog::{
+    catalog_contract as builtin_storage_catalog_contract, is_storage_projection, BUFFER_BORROW_AT,
+    BUFFER_FREEZE, BUFFER_FROM_ITER, BUFFER_GENERATE, BUFFER_GET, BUFFER_LEN, BUFFER_NEW,
+    BUFFER_POP, BUFFER_PUSH, BUFFER_READ_AT, BUFFER_RESERVE, BUFFER_SET, BUFFER_SHARE,
+    BUFFER_SHRINK_TO_FIT, BUFFER_SWAP, BUFFER_VIEW, BUFFER_WITH_CAPACITY, READ_VIEW_BORROW_AT,
+    READ_VIEW_GET, READ_VIEW_LEN, SLOT_BORROW, SLOT_FREEZE, SLOT_GET, SLOT_NEW, SLOT_SET,
+    SLOT_SHARE, STORAGE_PROJECTIONS,
 };
-pub use collections_vec_table_catalog::{
-    catalog_contract as collections_vec_table_catalog_contract, TABLE_CONTAINS_KEY, TABLE_FREEZE,
+pub use collections_buffer_catalog::{
+    catalog_contract as collections_buffer_catalog_contract, BUFFER_MAX_BY_KEY,
+};
+pub use collections_iter_catalog::{
+    catalog_contract as collections_iter_catalog_contract, ITER_MAX_WITH_KEY,
+};
+pub use collections_list_catalog::catalog_contract as collections_list_catalog_contract;
+pub use collections_queue_catalog::{
+    catalog_contract as collections_queue_catalog_contract, QUEUE_LEN, QUEUE_NEW, QUEUE_POP_FRONT,
+    QUEUE_PUSH_BACK,
+};
+pub use collections_set_catalog::catalog_contract as collections_set_catalog_contract;
+pub use collections_table_catalog::{
+    catalog_contract as collections_table_catalog_contract, TABLE_CONTAINS_KEY, TABLE_FREEZE,
     TABLE_GET, TABLE_INSERT, TABLE_ITER, TABLE_LEN, TABLE_NEW, TABLE_REMOVE, TABLE_SHARE,
     TABLE_UPDATE,
 };
@@ -325,6 +348,10 @@ pub use surface::*;
 pub use system_flags_catalog::catalog_contract as system_flags_catalog_contract;
 pub use testing_catalog::catalog_contract as testing_catalog_contract;
 pub use text_catalog::catalog_contract as text_catalog_contract;
+pub use text_regex_catalog::{
+    is_text_regex_operation, REGEX_CAPTURES, REGEX_COMPILE, REGEX_FIND, REGEX_IS_MATCH,
+    REGEX_OPTIONS_DEFAULT, REGEX_REPLACE, REGEX_TO_DIAGNOSTIC,
+};
 pub use text_catalog::{
     is_text_float_conversion_operation, is_text_position_operation,
     is_text_utf8_conversion_operation, text_value_can_panic, TEXT_GENERATE, UTF8_DECODER_MAX_BYTES,
@@ -379,8 +406,8 @@ fn requested_catalogs() -> Vec<usize> {
 
 /// The contract family of a collection operation, chosen by the layer that declares it.
 ///
-/// The basic operations are in `base.builtin`. Sorting, splitting, and aggregation stay in
-/// `std.collections` and share the declarations of their module.
+/// Each layer lists its operations in its own files. `std.collections` builds its entries with
+/// the functions of `base.builtin`, which derive the family from the path.
 fn collection_family(path: &str) -> String {
     if path.starts_with("base.") {
         "builtin"
@@ -405,6 +432,22 @@ fn collection_specification(path: &str) -> String {
     .into()
 }
 
+/// The catalogs of `base.builtin` and `std.collections`, in registration order.
+pub const COLLECTION_CATALOGS: &[fn() -> StdlibContractV3] = &[
+    builtin_option_result_catalog_contract,
+    builtin_list_catalog_contract,
+    builtin_iter_catalog_contract,
+    builtin_map_catalog_contract,
+    builtin_ref_box_catalog_contract,
+    builtin_storage_catalog_contract,
+    collections_list_catalog_contract,
+    collections_iter_catalog_contract,
+    collections_buffer_catalog_contract,
+    collections_set_catalog_contract,
+    collections_queue_catalog_contract,
+    collections_table_catalog_contract,
+];
+
 /// Catalogs every type check reads, whether through `authored_contract` or the type prelude.
 const STARTUP_CATALOGS: &[fn() -> StdlibContractV3] = &[
     io_catalog_contract,
@@ -427,12 +470,17 @@ const STARTUP_CATALOGS: &[fn() -> StdlibContractV3] = &[
     random_crypto_identity_catalog_contract,
     time_catalog_contract,
     builtin_option_result_catalog_contract,
+    builtin_list_catalog_contract,
+    builtin_iter_catalog_contract,
+    builtin_map_catalog_contract,
+    builtin_ref_box_catalog_contract,
+    builtin_storage_catalog_contract,
     collections_list_catalog_contract,
     collections_iter_catalog_contract,
-    collections_map_set_catalog_contract,
-    collections_ref_box_catalog_contract,
-    collections_storage_catalog_contract,
-    collections_vec_table_catalog_contract,
+    collections_buffer_catalog_contract,
+    collections_set_catalog_contract,
+    collections_queue_catalog_contract,
+    collections_table_catalog_contract,
     text_catalog_contract,
     encode_catalog_contract,
     errors_catalog_contract,
@@ -487,13 +535,6 @@ pub fn authored_contract() -> StdlibContractV3 {
     let platform_values = catalog_ref(platform_values_catalog_contract).clone();
     let random_crypto_identity = catalog_ref(random_crypto_identity_catalog_contract).clone();
     let time = catalog_ref(time_catalog_contract).clone();
-    let option_result = catalog_ref(builtin_option_result_catalog_contract).clone();
-    let collections_list = catalog_ref(collections_list_catalog_contract).clone();
-    let collections_iter = catalog_ref(collections_iter_catalog_contract).clone();
-    let collections_map_set = catalog_ref(collections_map_set_catalog_contract).clone();
-    let collections_ref_box = catalog_ref(collections_ref_box_catalog_contract).clone();
-    let collections_storage = catalog_ref(collections_storage_catalog_contract).clone();
-    let collections_vec_table = catalog_ref(collections_vec_table_catalog_contract).clone();
     let text = catalog_ref(text_catalog_contract).clone();
     let encode = catalog_ref(encode_catalog_contract).clone();
     let errors = catalog_ref(errors_catalog_contract).clone();
@@ -580,48 +621,15 @@ pub fn authored_contract() -> StdlibContractV3 {
     contract.frontend.extend(time.frontend);
     contract.execution.extend(time.execution);
     contract.artifact_abis.extend(time.artifact_abis);
-    contract.surfaces.extend(option_result.surfaces);
-    contract.frontend.extend(option_result.frontend);
-    contract.execution.extend(option_result.execution);
-    contract.artifact_abis.extend(option_result.artifact_abis);
-    contract.surfaces.extend(collections_list.surfaces);
-    contract.frontend.extend(collections_list.frontend);
-    contract.execution.extend(collections_list.execution);
-    contract
-        .artifact_abis
-        .extend(collections_list.artifact_abis);
-    contract.surfaces.extend(collections_iter.surfaces);
-    contract.frontend.extend(collections_iter.frontend);
-    contract.execution.extend(collections_iter.execution);
-    contract
-        .artifact_abis
-        .extend(collections_iter.artifact_abis);
-    contract.surfaces.extend(collections_map_set.surfaces);
-    contract.frontend.extend(collections_map_set.frontend);
-    contract.execution.extend(collections_map_set.execution);
-    contract
-        .artifact_abis
-        .extend(collections_map_set.artifact_abis);
-    contract.surfaces.extend(collections_ref_box.surfaces);
-    contract.frontend.extend(collections_ref_box.frontend);
-    contract.execution.extend(collections_ref_box.execution);
-    contract
-        .artifact_abis
-        .extend(collections_ref_box.artifact_abis);
-    contract.surfaces.extend(collections_storage.surfaces);
-    contract.frontend.extend(collections_storage.frontend);
-    contract.execution.extend(collections_storage.execution);
-    contract
-        .artifact_abis
-        .extend(collections_storage.artifact_abis);
-    collections_array_catalog::extend(&mut contract);
+    for build in COLLECTION_CATALOGS {
+        let catalog = catalog_ref(*build).clone();
+        contract.surfaces.extend(catalog.surfaces);
+        contract.frontend.extend(catalog.frontend);
+        contract.execution.extend(catalog.execution);
+        contract.artifact_abis.extend(catalog.artifact_abis);
+    }
+    builtin_array_catalog::extend(&mut contract);
     concurrency_parallel_catalog::extend(&mut contract);
-    contract.surfaces.extend(collections_vec_table.surfaces);
-    contract.frontend.extend(collections_vec_table.frontend);
-    contract.execution.extend(collections_vec_table.execution);
-    contract
-        .artifact_abis
-        .extend(collections_vec_table.artifact_abis);
     contract.surfaces.extend(text.surfaces);
     contract.frontend.extend(text.frontend);
     contract.execution.extend(text.execution);

@@ -716,7 +716,7 @@ fn prelink_function(
         }
         if let Some(message) = call
             .std_api_id
-            .and_then(reml_contracts::stdlib_api::retired_utf8_conversion_message)
+            .and_then(reml_contracts::stdlib_api::retired_text_operation_message)
         {
             return Err(at_expr(
                 &function.name,

@@ -177,10 +177,7 @@ fn resolve_official_time_type_lifecycle(type_token: &str) -> Option<TypeLifecycl
 fn resolve_official_text_type_lifecycle(type_token: &str) -> Option<TypeLifecycleAbi> {
     let token = type_token.trim();
     let nominal = token.strip_prefix("official.text.").unwrap_or(token);
-    if matches!(
-        nominal,
-        "Regex" | "Template" | "TemplateFilters"
-    ) {
+    if matches!(nominal, "Template" | "TemplateFilters") {
         return Some(TypeLifecycleAbi {
             canonical_name: "official.text.compiled-owner",
             carrier: "typed-arc",
@@ -190,9 +187,8 @@ fn resolve_official_text_type_lifecycle(type_token: &str) -> Option<TypeLifecycl
             release_symbol: Some("reml_official_text_value_release_v1"),
         });
     }
-    let owned_result = nominal.starts_with("Result<")
-        && (nominal.contains("RegexError") || nominal.contains("TemplateError"));
-    (matches!(nominal, "Captures" | "Match") || owned_result).then_some(TypeLifecycleAbi {
+    let owned_result = nominal.starts_with("Result<") && nominal.contains("TemplateError");
+    owned_result.then_some(TypeLifecycleAbi {
         canonical_name: "official.text.owned-value",
         carrier: "unique-owned-handle",
         clone_strategy: "forbidden",

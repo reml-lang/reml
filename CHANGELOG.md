@@ -4,6 +4,16 @@
 
 ## 未リリース
 
+- **互換性のない変更:** 正規表現を `std.text.regex` にまとめ、`official.text.regex` をなくしました。`use std.text.regex as Regex` と書き、パッケージの依存は要りません。[正規表現の操作](libraries/std/text/reference.md#10-stdtextregex)
+  - `find`（位置）、`captures`（グループ）、`replace`（置換）を使えるようにしました。`compile` 以外は `Result` で包まず、結果をそのまま返します。`replace` だけは、パターンにないグループを指定したときに `Err` を返します。
+  - 置き換える件数は、`replace` の最後の引数に `Some(2)` のように渡します。`None` ですべて置き換えます。
+  - `run`、`run_mode.default`、`RegexRunMode`、`RegexHandle`、`RegexMatch` をなくしました。`find` か `captures` を使います。変換したパターンの型の名前は `Regex` です。
+  - `\d`、`\s`、`\w`、`\b` は ASCII だけを対象にします。書き方は `match` の正規表現パターンと同じです。
+  - `max_ast_nodes` を超えたときの診断は `regex.too_many_nodes` から `regex.too_large` に、後方参照や先読みは `regex.syntax` から `regex.unsupported_feature` に変えました。
+- `std.text.regex` を AOT で使えるようにしました。以前は `backend.lowering.unsupported_std_text_api` で拒否していました。
+- **互換性のない変更:** `std.collections.table` の `load_csv` と `load_csv_with_header` を、文字列を受け取る `from_csv` と `from_csv_with_header` に置き換えました。ファイルは `std.io.read_text` で読み、その文字列を渡します。CSV の読み取り規則は変わりません。診断 `collections.table.load_csv_failed` はなくなりました。[CSV の取り込み](libraries/std/collections/reference.md#51-csv取り込み)
+- 廃止した標準の操作を呼ぶと、型検査の診断で代わりの操作を案内するようにしました。例: `Table.to_map` には `Table.freeze` を案内します。以前は「束縛されていません」とだけ表示していました。
+- エディターの補完とホバーに、`std.collections.buffer.max_by_key` が出ないのを直しました。
 - **互換性のない変更:** `match` の正規表現パターンを、型検査のときに調べるようにしました。書き方の誤り（`pattern.regex.invalid_syntax`）、後方参照・先読み・後読み（`pattern.regex.unsupported_feature`）、大きすぎるパターン（`pattern.regex.too_large`）を拒否します。以前の AOT では、不正なパターンは一致しないだけでした。
 - **互換性のない変更:** `match` の正規表現パターンを、`string` では Unicode の1文字、`bytes` では1バイトを単位に照合するようにしました。`\d`、`\s`、`\w`、`\b` は ASCII だけを対象にします。結果は、どの実行方式でも同じです。[正規表現パターンの規則](spec/values/patterns.md#正規表現パターン)
 - 長い入力に対して AOT の正規表現パターンが誤って不一致になることがあるのを直しました。例: `r"(a+)+b|a+"` と、`a` を30個並べた文字列。

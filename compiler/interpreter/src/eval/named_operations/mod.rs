@@ -437,6 +437,9 @@ impl Machine<'_> {
             name if reml_contracts::stdlib::v3::is_text_position_operation(name) => {
                 text_position::call(&mut self.value_operation_context(function, expr), name, args)
             }
+            name if reml_contracts::stdlib::v3::is_text_regex_operation(name) => {
+                text_regex::call(&mut self.value_operation_context(function, expr), name, args)
+            }
             "std.text.char.is_alphanumeric"
             | "std.text.contains"
             | "std.text.ends_with"
@@ -454,13 +457,6 @@ impl Machine<'_> {
             | "std.text.unicode.Grapheme.display_width"
             | "std.text.unicode.chars"
             | "std.text.string.chars" => text_unicode::call(
-                &mut self.value_operation_context(function, expr),
-                name,
-                args,
-            ),
-            "std.text.regex.options.default"
-            | "std.text.regex.compile"
-            | "std.text.regex.is_match" => text_regex::call(
                 &mut self.value_operation_context(function, expr),
                 name,
                 args,
@@ -907,8 +903,8 @@ impl Machine<'_> {
             | reml_contracts::stdlib::v3::TABLE_CONTAINS_KEY
             | reml_contracts::stdlib::v3::TABLE_LEN
             | "std.collections.table.iter"
-            | "std.collections.table.load_csv"
-            | "std.collections.table.load_csv_with_header"
+            | "std.collections.table.from_csv"
+            | "std.collections.table.from_csv_with_header"
             | "std.collections.table.freeze"
             | "std.collections.table.share" => {
                 self.call_collections_iter_operation(function, expr, name, args)

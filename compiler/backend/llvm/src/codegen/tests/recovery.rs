@@ -3,21 +3,21 @@ use super::*;
 
 #[test]
 fn text_relocation_uses_the_physical_path_for_provider_diagnostics() {
-    let api = StdApiId::from_canonical_path("std.text.regex.options.default");
+    let api = StdApiId::from_canonical_path("std.text.template.to_diagnostic");
     for (target, name, diagnostic) in [
         (
             Triple::AppleDarwinArm64,
-            "std.text.regex.options.default",
+            "std.text.template.to_diagnostic",
             Some("backend.lowering.unsupported_std_text_api"),
         ),
         (
             Triple::AppleDarwinArm64,
-            "official.text.regex.options.default",
+            "official.text.template.to_diagnostic",
             None,
         ),
         (
             Triple::Wasm32WasiP2,
-            "official.text.regex.options.default",
+            "official.text.template.to_diagnostic",
             Some("official.text.unsupported_target"),
         ),
     ] {
@@ -27,7 +27,7 @@ fn text_relocation_uses_the_physical_path_for_provider_diagnostics() {
         let callee = MirExpr {
             id: 1,
             span: None,
-            ty: "() -> RegexOptions".into(),
+            ty: "(TemplateError) -> Diagnostic".into(),
             std_api_id: Some(api),
             runtime_call_id: None,
             kind: MirExprKind::Identifier {
@@ -37,7 +37,7 @@ fn text_relocation_uses_the_physical_path_for_provider_diagnostics() {
         let call = MirExpr {
             id: 2,
             span: None,
-            ty: "RegexOptions".into(),
+            ty: "Diagnostic".into(),
             std_api_id: Some(api),
             runtime_call_id: None,
             kind: MirExprKind::Call {

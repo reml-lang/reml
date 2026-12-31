@@ -6,9 +6,6 @@
 #include <string.h>
 
 extern reml_string_t Pretty_u002Erender(void *doc, int64_t width);
-extern void *RegexOptions_u002Edefault(void);
-extern void *RegexRunMode_u002Edefault(void);
-extern void *Regex_u002Ecompile(reml_string_t pattern, void *options);
 
 static int predicate_calls = 0;
 
@@ -111,32 +108,14 @@ int main(void) {
   require(!reml_std_text_string_all_v1(text(""), NULL),
           "missing predicate fails closed");
 
-  void *options = RegexOptions_u002Edefault();
-  void *compiled = Regex_u002Ecompile(text("a+"), options);
-  require(reml_is_ctor_Ok(compiled), "regex factory compiles fixture pattern");
-  void *handle = reml_ctor_payload_Ok(compiled);
-  void *mode = RegexRunMode_u002Edefault();
-  void *matched = reml_std_text_regex_run_v1(handle, text("caa"), mode);
-  require(matched != NULL, "regex.run returns an owned RegexMatch graph");
-  reml_record_t *match = (reml_record_t *)matched;
-  require(match->field_count == 4, "RegexMatch has four internal graph fields");
-  reml_list_node_t *spans = (reml_list_node_t *)match->values[0];
-  require(spans != NULL && spans->tail == NULL,
-          "regex.run records one match span");
-  reml_record_t *span = (reml_record_t *)spans->head;
-  require(span->field_count == 2 && reml_unbox_i64(span->values[0]) == 1 &&
-              reml_unbox_i64(span->values[1]) == 3,
-          "regex.run span uses byte offsets");
-
   reml_string_release(rendered);
   void *owners[] = {doc, literal, replaced, invalid_replace, words, predicate,
-                    matched, compiled, options, mode, range, invalid_range,
+                    range, invalid_range,
                     prefix, suffix, empty, invalid_boundary};
   for (size_t index = 0; index < sizeof(owners) / sizeof(owners[0]); index++) {
     dec_ref(owners[index]);
   }
 
-  /* run borrows the typed handle. Release the successful Result and default owner using ordinary reference counting. */
   puts("portable text test-only sixth AOT fixture: PASS");
   return 0;
 }

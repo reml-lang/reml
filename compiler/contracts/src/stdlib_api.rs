@@ -129,6 +129,14 @@ const RETIRED_COLLECTION_OPERATIONS: &[(&str, &str)] = &[
         "std.collections.table.to_map",
         "Table.to_map は廃止されました。不変なキーと値のコピーには Table.freeze を使ってください。",
     ),
+    (
+        "std.collections.table.load_csv",
+        "Table.load_csv は廃止されました。std.io.read_text で読んだ文字列を Table.from_csv に渡してください。",
+    ),
+    (
+        "std.collections.table.load_csv_with_header",
+        "Table.load_csv_with_header は廃止されました。std.io.read_text で読んだ文字列を Table.from_csv_with_header に渡してください。",
+    ),
 ];
 
 /// 移行前の標準コレクションの呼び出しに対応する診断を返す。
@@ -138,7 +146,7 @@ pub fn retired_collection_message(id: StdApiId) -> Option<&'static str> {
         .find_map(|&(path, message)| (id == StdApiId::from_canonical_path(path)).then_some(message))
 }
 
-const RETIRED_UTF8_CONVERSIONS: &[(&str, &str)] = &[
+const RETIRED_TEXT_OPERATIONS: &[(&str, &str)] = &[
     (
         "std.text.as_bytes",
         "Text.as_bytes は std.text.utf8.encode へ移行してください。",
@@ -151,13 +159,27 @@ const RETIRED_UTF8_CONVERSIONS: &[(&str, &str)] = &[
         "std.text.bytes.decode_utf8",
         "Bytes.decode_utf8 は std.text.utf8.decode へ移行してください。",
     ),
+    (
+        "std.text.regex.run",
+        "Regex.run は廃止されました。位置は Regex.find、グループは Regex.captures で調べてください。",
+    ),
+    (
+        "std.text.regex.run_mode.default",
+        "Regex.run_mode.default は廃止されました。Regex.find と Regex.captures には実行モードを渡しません。",
+    ),
 ];
 
 /// 旧名で生成された MIR の診断に使う正準の変換先を返す。
-pub fn retired_utf8_conversion_message(id: StdApiId) -> Option<&'static str> {
-    RETIRED_UTF8_CONVERSIONS
+pub fn retired_text_operation_message(id: StdApiId) -> Option<&'static str> {
+    RETIRED_TEXT_OPERATIONS
         .iter()
         .find_map(|&(path, message)| (id == StdApiId::from_canonical_path(path)).then_some(message))
+}
+
+/// 廃止した標準の操作の名前に対する案内を返す。移した操作には [`moved_library_path`] を使う。
+pub fn retired_operation_message(path: &str) -> Option<&'static str> {
+    let id = StdApiId::from_canonical_path(path);
+    retired_collection_message(id).or_else(|| retired_text_operation_message(id))
 }
 
 /// Owner of the standard I/O effect, distinct from any source-defined `Io` declaration.
@@ -213,7 +235,7 @@ impl StdApiTargetAvailability {
             )
             || RETIRED_COLLECTION_OPERATIONS
                 .iter()
-                .chain(RETIRED_UTF8_CONVERSIONS)
+                .chain(RETIRED_TEXT_OPERATIONS)
                 .any(|(retired, _)| *retired == path)
         {
             return None;
@@ -236,8 +258,8 @@ impl StdApiTargetAvailability {
                 "base.builtin.iter.once",
                 "base.builtin.iter.try_unfold",
                 "std.collections.iter.collect_table",
-                "std.collections.table.load_csv",
-                "std.collections.table.load_csv_with_header",
+                "std.collections.table.from_csv",
+                "std.collections.table.from_csv_with_header",
                 "std.io.buffered",
                 "std.io.create",
                 "std.io.decode_options_default",
@@ -415,7 +437,7 @@ pub fn manifest() -> StdApiManifest {
 ///
 /// The library manifest is searched first, then the operations of the locked packages.
 pub fn canonical_value_path(id: StdApiId) -> Option<String> {
-    if retired_collection_message(id).is_some() || retired_utf8_conversion_message(id).is_some() {
+    if retired_collection_message(id).is_some() || retired_text_operation_message(id).is_some() {
         return None;
     }
     canonical_value_paths()
@@ -540,10 +562,10 @@ mod tests {
     }
 
     #[test]
-    fn retired_utf8_names_do_not_resolve_to_executable_operations() {
-        for &(path, hint) in RETIRED_UTF8_CONVERSIONS {
+    fn retired_text_names_do_not_resolve_to_executable_operations() {
+        for &(path, hint) in RETIRED_TEXT_OPERATIONS {
             let id = StdApiId::from_canonical_path(path);
-            assert_eq!(retired_utf8_conversion_message(id), Some(hint));
+            assert_eq!(retired_text_operation_message(id), Some(hint));
             assert_eq!(canonical_value_path(id), None);
             assert_eq!(StdApiTargetAvailability::for_source_path(path), None);
         }
@@ -552,10 +574,10 @@ mod tests {
     #[test]
     fn checked_in_manifest_is_unique_and_complete() {
         let manifest = manifest();
-        assert_eq!(manifest.counts.values, 1_007);
-        assert_eq!(manifest.counts.types, 411);
-        assert_eq!(manifest.counts.constructors, 442);
-        assert_eq!(manifest.counts.total, 1_860);
+        assert_eq!(manifest.counts.values, 1_008);
+        assert_eq!(manifest.counts.types, 415);
+        assert_eq!(manifest.counts.constructors, 448);
+        assert_eq!(manifest.counts.total, 1_871);
         validate_manifest(&manifest).expect("canonical manifestは有効であること");
     }
 
@@ -583,11 +605,15 @@ mod tests {
 
     #[test]
     fn storage_operations_do_not_claim_initial_wasm_support() {
-        let contract = crate::stdlib::v3::collections_storage_catalog_contract();
-        for surface in contract
-            .surfaces
-            .iter()
-            .filter(|surface| surface.category == crate::stdlib::StdlibCategory::Value)
+        let surfaces = [
+            crate::stdlib::v3::builtin_storage_catalog_contract,
+            crate::stdlib::v3::collections_buffer_catalog_contract,
+            crate::stdlib::v3::collections_queue_catalog_contract,
+        ]
+        .into_iter()
+        .flat_map(|build| build().surfaces);
+        for surface in
+            surfaces.filter(|surface| surface.category == crate::stdlib::StdlibCategory::Value)
         {
             let path = &surface.canonical_path;
             assert_eq!(
@@ -615,7 +641,7 @@ mod tests {
         assert_eq!(
             counts,
             BTreeMap::from([
-                (StdApiTargetAvailability::Pure, 530),
+                (StdApiTargetAvailability::Pure, 531),
                 (StdApiTargetAvailability::WasiP2, 52),
                 (StdApiTargetAvailability::NativeOnly, 134),
                 (StdApiTargetAvailability::UnsupportedInitial, 291),

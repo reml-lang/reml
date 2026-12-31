@@ -76,21 +76,17 @@ fn collections_slot_arc_shares_ownership_and_updates_after_share() {
 }
 
 #[test]
-fn collections_table_load_csv_bridge_supports_compiled_smoke_first_lane() {
-    let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-    let fixture_dir = repo_root.join(
-            "reports/build-artifacts/stdlib-rebuild-pipeline/std-canonical-collections-table-load-csv-smoke/runtime-fixture",
-        );
-    std::fs::create_dir_all(&fixture_dir).expect("fixture dir should exist");
-    let fixture_path = fixture_dir.join("bridge-owner.csv");
-    std::fs::write(&fixture_path, "alpha,1\nbeta,2\n").expect("fixture write should succeed");
-
-    let path = boxed_leaked_string_value(fixture_path.to_string_lossy().into_owned());
-    let loaded = super::super::reml_std_collections_table_load_csv_export(path);
-    unsafe { super::super::dec_ref(path) };
+fn collections_table_from_csv_builds_a_table() {
+    let text = "alpha,1\nbeta,2\n";
+    let loaded = super::super::reml_std_collections_table_from_csv_export(
+        crate::parse::ffi::reml_string_t {
+            data: text.as_ptr(),
+            length: text.len() as i64,
+        },
+    );
     assert!(
         unsafe { reml_is_ctor_Ok(loaded) },
-        "Table.load_csv should return Ok for canonical csv fixture"
+        "Table.from_csv should accept two records"
     );
 
     let table = decode_ok_payload(loaded);
@@ -112,26 +108,25 @@ fn collections_table_load_csv_bridge_supports_compiled_smoke_first_lane() {
 }
 
 #[test]
-fn collections_table_load_csv_bridge_surfaces_guard_diagnostic_for_missing_path() {
-    let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-    let missing = repo_root.join(
-            "reports/build-artifacts/stdlib-rebuild-pipeline/std-canonical-collections-table-load-csv-invalid-smoke/runtime-fixture/missing.csv",
-        );
-
-    let path = boxed_leaked_string_value(missing.to_string_lossy().into_owned());
-    let loaded = super::super::reml_std_collections_table_load_csv_export(path);
-    unsafe { super::super::dec_ref(path) };
+fn collections_table_from_csv_returns_the_public_diagnostic() {
+    let text = "alpha,1,2\n";
+    let loaded = super::super::reml_std_collections_table_from_csv_export(
+        crate::parse::ffi::reml_string_t {
+            data: text.as_ptr(),
+            length: text.len() as i64,
+        },
+    );
     assert!(
         unsafe { reml_is_ctor_Err(loaded) },
-        "Table.load_csv should return Err for missing csv fixture"
+        "Table.from_csv should reject three fields"
     );
 
     let payload = decode_err_payload(loaded);
     let code = unsafe { super::super::reml_field_access(payload, c"7".as_ptr()) };
     assert_eq!(
         unbox_string_value(code),
-        "collections.table.load_csv_failed",
-        "missing path should preserve current guard diagnostic code"
+        "collections.table.csv.column_count",
+        "the diagnostic names the failed rule"
     );
     unsafe { super::super::dec_ref(loaded) };
 }

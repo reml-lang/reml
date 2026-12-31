@@ -2,9 +2,9 @@
   "schemaVersion": "reml.stdlib-api-reference/2",
   "generatedBy": "cargo xtask stdlib-contract generate",
   "counts": {
-    "library": 1860,
-    "packages": 922,
-    "total": 2782
+    "library": 1871,
+    "packages": 906,
+    "total": 2777
   },
   "entries": [
     {
@@ -1980,8 +1980,8 @@
       "canonicalName": "Captures",
       "sourcePath": "Captures",
       "kind": "type",
-      "namespace": "official.text",
-      "stability": "experimental",
+      "namespace": "std.text",
+      "stability": "stable",
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/std/text/reference.md"
@@ -7304,8 +7304,8 @@
       "canonicalName": "Match",
       "sourcePath": "Match",
       "kind": "type",
-      "namespace": "official.text",
-      "stability": "experimental",
+      "namespace": "std.text",
+      "stability": "stable",
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/std/text/reference.md"
@@ -10384,8 +10384,8 @@
       "canonicalName": "Regex",
       "sourcePath": "Regex",
       "kind": "type",
-      "namespace": "official.text",
-      "stability": "experimental",
+      "namespace": "std.text",
+      "stability": "stable",
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/std/text/reference.md"
@@ -10395,16 +10395,16 @@
       "canonicalName": "RegexError",
       "sourcePath": "RegexError",
       "kind": "type",
-      "namespace": "official.text",
-      "stability": "experimental",
+      "namespace": "std.text",
+      "stability": "stable",
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/std/text/reference.md"
       }
     },
     {
-      "canonicalName": "RegexHandle",
-      "sourcePath": "RegexHandle",
+      "canonicalName": "RegexErrorKind",
+      "sourcePath": "RegexErrorKind",
       "kind": "type",
       "namespace": "std.text",
       "stability": "stable",
@@ -10414,10 +10414,43 @@
       }
     },
     {
-      "canonicalName": "RegexMatch",
-      "sourcePath": "RegexMatch",
-      "kind": "type",
-      "namespace": "std.text",
+      "canonicalName": "RegexErrorKind::Syntax",
+      "sourcePath": "RegexErrorKind.Syntax",
+      "kind": "constructor",
+      "namespace": "std.text.RegexErrorKind",
+      "stability": "stable",
+      "availability": {},
+      "discovery": {
+        "definition": "../../../libraries/std/text/reference.md"
+      }
+    },
+    {
+      "canonicalName": "RegexErrorKind::TooLarge",
+      "sourcePath": "RegexErrorKind.TooLarge",
+      "kind": "constructor",
+      "namespace": "std.text.RegexErrorKind",
+      "stability": "stable",
+      "availability": {},
+      "discovery": {
+        "definition": "../../../libraries/std/text/reference.md"
+      }
+    },
+    {
+      "canonicalName": "RegexErrorKind::UnknownGroup",
+      "sourcePath": "RegexErrorKind.UnknownGroup",
+      "kind": "constructor",
+      "namespace": "std.text.RegexErrorKind",
+      "stability": "stable",
+      "availability": {},
+      "discovery": {
+        "definition": "../../../libraries/std/text/reference.md"
+      }
+    },
+    {
+      "canonicalName": "RegexErrorKind::Unsupported",
+      "sourcePath": "RegexErrorKind.Unsupported",
+      "kind": "constructor",
+      "namespace": "std.text.RegexErrorKind",
       "stability": "stable",
       "availability": {},
       "discovery": {
@@ -10427,17 +10460,6 @@
     {
       "canonicalName": "RegexOptions",
       "sourcePath": "RegexOptions",
-      "kind": "type",
-      "namespace": "official.text",
-      "stability": "experimental",
-      "availability": {},
-      "discovery": {
-        "definition": "../../../libraries/std/text/reference.md"
-      }
-    },
-    {
-      "canonicalName": "RegexRunMode",
-      "sourcePath": "RegexRunMode",
       "kind": "type",
       "namespace": "std.text",
       "stability": "stable",
@@ -10538,8 +10560,8 @@
       "canonicalName": "Replacement",
       "sourcePath": "Replacement",
       "kind": "type",
-      "namespace": "official.text",
-      "stability": "experimental",
+      "namespace": "std.text",
+      "stability": "stable",
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/std/text/reference.md"
@@ -10549,8 +10571,8 @@
       "canonicalName": "Replacement::Expand",
       "sourcePath": "Replacement.Expand",
       "kind": "constructor",
-      "namespace": "official.text.Replacement",
-      "stability": "experimental",
+      "namespace": "std.text.Replacement",
+      "stability": "stable",
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/std/text/reference.md"
@@ -10560,8 +10582,8 @@
       "canonicalName": "Replacement::Literal",
       "sourcePath": "Replacement.Literal",
       "kind": "constructor",
-      "namespace": "official.text.Replacement",
-      "stability": "experimental",
+      "namespace": "std.text.Replacement",
+      "stability": "stable",
       "availability": {},
       "discovery": {
         "definition": "../../../libraries/std/text/reference.md"
@@ -21326,198 +21348,6 @@
       }
     },
     {
-      "canonicalName": "official.text.regex.captures",
-      "sourcePath": "official.text.regex.captures",
-      "kind": "value",
-      "namespace": "official.text",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/text/reference.md",
-        "module": "official.text.regex",
-        "alias": "Regex",
-        "use": "use package(Text).official.text.regex as Regex",
-        "package": "reml-official-text",
-        "dependencyAlias": "Text"
-      }
-    },
-    {
-      "canonicalName": "official.text.regex.compile",
-      "sourcePath": "official.text.regex.compile",
-      "kind": "value",
-      "namespace": "official.text",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/text/reference.md",
-        "module": "official.text.regex",
-        "alias": "Regex",
-        "use": "use package(Text).official.text.regex as Regex",
-        "package": "reml-official-text",
-        "dependencyAlias": "Text"
-      }
-    },
-    {
-      "canonicalName": "official.text.regex.find",
-      "sourcePath": "official.text.regex.find",
-      "kind": "value",
-      "namespace": "official.text",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/text/reference.md",
-        "module": "official.text.regex",
-        "alias": "Regex",
-        "use": "use package(Text).official.text.regex as Regex",
-        "package": "reml-official-text",
-        "dependencyAlias": "Text"
-      }
-    },
-    {
-      "canonicalName": "official.text.regex.is_match",
-      "sourcePath": "official.text.regex.is_match",
-      "kind": "value",
-      "namespace": "official.text",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/text/reference.md",
-        "module": "official.text.regex",
-        "alias": "Regex",
-        "use": "use package(Text).official.text.regex as Regex",
-        "package": "reml-official-text",
-        "dependencyAlias": "Text"
-      }
-    },
-    {
-      "canonicalName": "official.text.regex.options.default",
-      "sourcePath": "official.text.regex.options.default",
-      "kind": "value",
-      "namespace": "official.text",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/text/reference.md",
-        "module": "official.text.regex.options",
-        "alias": "Options",
-        "use": "use package(Text).official.text.regex.options as Options",
-        "package": "reml-official-text",
-        "dependencyAlias": "Text"
-      }
-    },
-    {
-      "canonicalName": "official.text.regex.replace",
-      "sourcePath": "official.text.regex.replace",
-      "kind": "value",
-      "namespace": "official.text",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/text/reference.md",
-        "module": "official.text.regex",
-        "alias": "Regex",
-        "use": "use package(Text).official.text.regex as Regex",
-        "package": "reml-official-text",
-        "dependencyAlias": "Text"
-      }
-    },
-    {
-      "canonicalName": "official.text.regex.run_mode.default",
-      "sourcePath": "official.text.regex.run_mode.default",
-      "kind": "value",
-      "namespace": "official.text",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/text/reference.md",
-        "module": "official.text.regex.run_mode",
-        "alias": "RunMode",
-        "use": "use package(Text).official.text.regex.run_mode as RunMode",
-        "package": "reml-official-text",
-        "dependencyAlias": "Text"
-      }
-    },
-    {
-      "canonicalName": "official.text.regex.to_diagnostic",
-      "sourcePath": "official.text.regex.to_diagnostic",
-      "kind": "value",
-      "namespace": "official.text",
-      "stability": "experimental",
-      "availability": {
-        "direct_runtime": "supported",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/text/reference.md",
-        "module": "official.text.regex",
-        "alias": "Regex",
-        "use": "use package(Text).official.text.regex as Regex",
-        "package": "reml-official-text",
-        "dependencyAlias": "Text"
-      }
-    },
-    {
       "canonicalName": "official.text.template.compile",
       "sourcePath": "official.text.template.compile",
       "kind": "value",
@@ -26768,6 +26598,54 @@
       }
     },
     {
+      "canonicalName": "std.collections.table.from_csv",
+      "sourcePath": "std.collections.table.from_csv",
+      "kind": "value",
+      "namespace": "std.collections.table",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "fixed_pipeline": "not_audited",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "mir": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/collections/reference.md",
+        "module": "std.collections.table",
+        "alias": "Table",
+        "use": "use std.collections.table as Table"
+      }
+    },
+    {
+      "canonicalName": "std.collections.table.from_csv_with_header",
+      "sourcePath": "std.collections.table.from_csv_with_header",
+      "kind": "value",
+      "namespace": "std.collections.table",
+      "stability": "stable",
+      "availability": {
+        "direct_runtime": "supported",
+        "fixed_pipeline": "not_audited",
+        "frontend": "supported",
+        "interpreter": "not_audited",
+        "jit": "supported",
+        "llvm_aot": "supported",
+        "macos": "supported",
+        "mir": "supported",
+        "wasm_wasi": "unsupported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/collections/reference.md",
+        "module": "std.collections.table",
+        "alias": "Table",
+        "use": "use std.collections.table as Table"
+      }
+    },
+    {
       "canonicalName": "std.collections.table.get",
       "sourcePath": "std.collections.table.get",
       "kind": "value",
@@ -26842,54 +26720,6 @@
     {
       "canonicalName": "std.collections.table.len",
       "sourcePath": "std.collections.table.len",
-      "kind": "value",
-      "namespace": "std.collections.table",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "mir": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/collections/reference.md",
-        "module": "std.collections.table",
-        "alias": "Table",
-        "use": "use std.collections.table as Table"
-      }
-    },
-    {
-      "canonicalName": "std.collections.table.load_csv",
-      "sourcePath": "std.collections.table.load_csv",
-      "kind": "value",
-      "namespace": "std.collections.table",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "supported",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "supported",
-        "llvm_aot": "supported",
-        "macos": "supported",
-        "mir": "supported",
-        "wasm_wasi": "unsupported"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/collections/reference.md",
-        "module": "std.collections.table",
-        "alias": "Table",
-        "use": "use std.collections.table as Table"
-      }
-    },
-    {
-      "canonicalName": "std.collections.table.load_csv_with_header",
-      "sourcePath": "std.collections.table.load_csv_with_header",
       "kind": "value",
       "namespace": "std.collections.table",
       "stability": "stable",
@@ -42263,20 +42093,51 @@
       }
     },
     {
+      "canonicalName": "std.text.regex.captures",
+      "sourcePath": "std.text.regex.captures",
+      "kind": "value",
+      "namespace": "std.text.regex",
+      "stability": "stable",
+      "availability": {
+        "frontend": "supported",
+        "llvm_aot": "supported",
+        "mir": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/text/reference.md",
+        "module": "std.text.regex",
+        "alias": "Regex",
+        "use": "use std.text.regex as Regex"
+      }
+    },
+    {
       "canonicalName": "std.text.regex.compile",
       "sourcePath": "std.text.regex.compile",
       "kind": "value",
       "namespace": "std.text.regex",
       "stability": "stable",
       "availability": {
-        "direct_runtime": "not_audited",
-        "fixed_pipeline": "not_audited",
         "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "unsupported",
-        "mir": "not_audited",
-        "wasm_wasi": "not_audited"
+        "llvm_aot": "supported",
+        "mir": "supported"
+      },
+      "discovery": {
+        "definition": "../../../libraries/std/text/reference.md",
+        "module": "std.text.regex",
+        "alias": "Regex",
+        "use": "use std.text.regex as Regex"
+      }
+    },
+    {
+      "canonicalName": "std.text.regex.find",
+      "sourcePath": "std.text.regex.find",
+      "kind": "value",
+      "namespace": "std.text.regex",
+      "stability": "stable",
+      "availability": {
+        "frontend": "supported",
+        "llvm_aot": "supported",
+        "mir": "supported"
       },
       "discovery": {
         "definition": "../../../libraries/std/text/reference.md",
@@ -42292,14 +42153,9 @@
       "namespace": "std.text.regex",
       "stability": "stable",
       "availability": {
-        "direct_runtime": "not_audited",
-        "fixed_pipeline": "not_audited",
         "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "unsupported",
-        "mir": "not_audited",
-        "wasm_wasi": "not_audited"
+        "llvm_aot": "supported",
+        "mir": "supported"
       },
       "discovery": {
         "definition": "../../../libraries/std/text/reference.md",
@@ -42315,14 +42171,9 @@
       "namespace": "std.text.regex.options",
       "stability": "stable",
       "availability": {
-        "direct_runtime": "not_audited",
-        "fixed_pipeline": "not_audited",
         "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "unsupported",
-        "mir": "not_audited",
-        "wasm_wasi": "not_audited"
+        "llvm_aot": "supported",
+        "mir": "supported"
       },
       "discovery": {
         "definition": "../../../libraries/std/text/reference.md",
@@ -42332,20 +42183,15 @@
       }
     },
     {
-      "canonicalName": "std.text.regex.run",
-      "sourcePath": "std.text.regex.run",
+      "canonicalName": "std.text.regex.replace",
+      "sourcePath": "std.text.regex.replace",
       "kind": "value",
       "namespace": "std.text.regex",
       "stability": "stable",
       "availability": {
-        "direct_runtime": "supported",
-        "fixed_pipeline": "not_audited",
         "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
         "llvm_aot": "supported",
-        "mir": "not_audited",
-        "wasm_wasi": "not_audited"
+        "mir": "supported"
       },
       "discovery": {
         "definition": "../../../libraries/std/text/reference.md",
@@ -42355,43 +42201,15 @@
       }
     },
     {
-      "canonicalName": "std.text.regex.run_mode.default",
-      "sourcePath": "std.text.regex.run_mode.default",
-      "kind": "value",
-      "namespace": "std.text.regex.run_mode",
-      "stability": "stable",
-      "availability": {
-        "direct_runtime": "not_audited",
-        "fixed_pipeline": "not_audited",
-        "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "unsupported",
-        "mir": "not_audited",
-        "wasm_wasi": "not_audited"
-      },
-      "discovery": {
-        "definition": "../../../libraries/std/text/reference.md",
-        "module": "std.text.regex.run_mode",
-        "alias": "RunMode",
-        "use": "use std.text.regex.run_mode as RunMode"
-      }
-    },
-    {
       "canonicalName": "std.text.regex.to_diagnostic",
       "sourcePath": "std.text.regex.to_diagnostic",
       "kind": "value",
       "namespace": "std.text.regex",
       "stability": "stable",
       "availability": {
-        "direct_runtime": "not_audited",
-        "fixed_pipeline": "not_audited",
         "frontend": "supported",
-        "interpreter": "not_audited",
-        "jit": "not_audited",
-        "llvm_aot": "unsupported",
-        "mir": "not_audited",
-        "wasm_wasi": "not_audited"
+        "llvm_aot": "supported",
+        "mir": "supported"
       },
       "discovery": {
         "definition": "../../../libraries/std/text/reference.md",

@@ -30,7 +30,6 @@ const VALUES: &[(&str, &str)] = &[
     ("base.builtin.list.fold", "list_transform"),
     ("base.builtin.list.iter", "list_iteration"),
     ("base.builtin.list.to_iter", "list_iteration"),
-    ("std.collections.list.sort_by", "list_transform"),
     ("base.builtin.list.push_front", "list_transform"),
     ("base.builtin.list.push_back", "list_transform"),
     ("base.builtin.list.filter", "list_transform"),
@@ -64,7 +63,10 @@ pub fn catalog_contract() -> StdlibContractV3 {
         .iter()
         .map(|surface| {
             if surface.category == StdlibCategory::Value {
-                value_frontend(&surface.canonical_path)
+                value_frontend(
+                    &surface.canonical_path,
+                    list_signature(&surface.canonical_path),
+                )
             } else if surface.category == StdlibCategory::Type {
                 type_frontend(&surface.canonical_path)
             } else {
@@ -75,7 +77,7 @@ pub fn catalog_contract() -> StdlibContractV3 {
     frontend.sort_by(|left, right| left.surface_key.cmp(&right.surface_key));
     let mut execution = VALUES
         .iter()
-        .map(|(path, _)| value_execution(path))
+        .map(|(path, _)| value_execution(path, direct_symbol(path).map(|_| direct_source(path))))
         .collect::<Vec<_>>();
     execution.sort_by(|left, right| left.surface_key.cmp(&right.surface_key));
     let mut artifact_abis = VALUES
@@ -91,7 +93,7 @@ pub fn catalog_contract() -> StdlibContractV3 {
     }
 }
 
-fn value_surface(path: &str, subfamily: &str) -> SurfaceCatalogEntry {
+pub(super) fn value_surface(path: &str, subfamily: &str) -> SurfaceCatalogEntry {
     SurfaceCatalogEntry {
         key: SurfaceKey::from_category_path(StdlibCategory::Value, path),
         canonical_path: path.into(),
@@ -241,11 +243,11 @@ fn constructor_frontend(surface: &SurfaceCatalogEntry) -> FrontendSemantics {
     }
 }
 
-fn value_frontend(path: &str) -> FrontendSemantics {
+pub(super) fn value_frontend(path: &str, signature: Signature) -> FrontendSemantics {
     let constrained_contains = path == "base.builtin.list.contains";
     FrontendSemantics {
         surface_key: SurfaceKey::from_category_path(StdlibCategory::Value, path),
-        signature: Some(list_signature(path)),
+        signature: Some(signature),
         binding: if constrained_contains {
             FrontendBinding::Custom {
                 id: CustomSchemeId(format!("{path}.eq-scheme-v1")),
@@ -304,11 +306,6 @@ fn list_signature(path: &str) -> Signature {
         "base.builtin.list.iter" | "base.builtin.list.to_iter" => {
             (vec!["T"], vec![list(t())], named("Iter", vec![t()]))
         }
-        "std.collections.list.sort_by" => (
-            vec!["T", "K"],
-            vec![list(t()), function(vec![t()], v("K"))],
-            list(t()),
-        ),
         "base.builtin.list.push_front" | "base.builtin.list.push_back" => {
             (vec!["T"], vec![list(t()), t()], list(t()))
         }
@@ -420,20 +417,19 @@ fn list_signature(path: &str) -> Signature {
     }
 }
 
-fn type_parameter(name: &str) -> TypeParameter {
+pub(super) fn type_parameter(name: &str) -> TypeParameter {
     TypeParameter {
         name: name.into(),
         constraints: Vec::new(),
     }
 }
 
-fn value_execution(path: &str) -> ExecutionContractV3 {
-    let direct = direct_symbol(path).is_some();
-    let mut fixtures = vec![if direct {
-        direct_source(path).into()
-    } else {
-        "compiler/contracts/data/stdlib_implementation_inventory.json".into()
-    }];
+/// `source` is the file that implements the operation, if it has a native implementation.
+pub(super) fn value_execution(path: &str, source: Option<&str>) -> ExecutionContractV3 {
+    let direct = source.is_some();
+    let mut fixtures = vec![source
+        .unwrap_or("compiler/contracts/data/stdlib_implementation_inventory.json")
+        .into()];
     let mut required_engines = if direct {
         vec![Engine::DirectRuntime, Engine::LlvmAot]
     } else {
@@ -587,7 +583,6 @@ fn direct_symbol(path: &str) -> Option<&'static str> {
         "base.builtin.list.fold" => "reml_std_collections_list_fold",
         "base.builtin.list.for_each" => "reml_std_collections_list_for_each",
         "base.builtin.list.get" => "reml_std_collections_list_get",
-        "std.collections.list.sort_by" => "reml_std_collections_list_sort_by",
         "base.builtin.list.any" => "reml_std_collections_list_any",
         "base.builtin.list.contains" => "reml_std_collections_list_contains",
         "base.builtin.list.iter" => "reml_std_collections_list_iter",
@@ -626,13 +621,6 @@ fn direct_source(path: &str) -> &'static str {
 
 fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
     let symbol = direct_symbol(path)?;
-    let source = direct_source(path);
-    let rust = source.ends_with("lib.rs");
-    let pointer = |name: &str| AbiParameter {
-        name: name.into(),
-        ty: pointer_result(),
-        ownership: Ownership::Borrowed,
-    };
     let i64_parameter = |name: &str| AbiParameter {
         name: name.into(),
         ty: AbiType::Scalar {
@@ -680,11 +668,6 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
         ),
         "base.builtin.list.filter" => (
             vec![pointer("list"), pointer("predicate")],
-            pointer_result(),
-            Ownership::Owned,
-        ),
-        "std.collections.list.sort_by" => (
-            vec![pointer("list"), pointer("selector")],
             pointer_result(),
             Ownership::Owned,
         ),
@@ -738,7 +721,26 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
         ),
         _ => unreachable!("direct list ABI"),
     };
-    Some(ArtifactAbiContractV3 {
+    Some(native_abi(
+        path,
+        symbol,
+        direct_source(path),
+        parameters,
+        result,
+        result_ownership,
+    ))
+}
+
+pub(super) fn native_abi(
+    path: &str,
+    symbol: &str,
+    source: &str,
+    parameters: Vec<AbiParameter>,
+    result: AbiType,
+    result_ownership: Ownership,
+) -> ArtifactAbiContractV3 {
+    let rust = source.ends_with("lib.rs");
+    ArtifactAbiContractV3 {
         abi_key: AbiKey::new(format!("abi:value:{path}")),
         owner: AbiOwnerKey::Surface {
             key: SurfaceKey::from_category_path(StdlibCategory::Value, path),
@@ -780,10 +782,18 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
         } else {
             source.into()
         },
-    })
+    }
 }
 
-fn pointer_result() -> AbiType {
+pub(super) fn pointer(name: &str) -> AbiParameter {
+    AbiParameter {
+        name: name.into(),
+        ty: pointer_result(),
+        ownership: Ownership::Borrowed,
+    }
+}
+
+pub(super) fn pointer_result() -> AbiType {
     AbiType::Pointer {
         mutable: true,
         pointee: "reml_value".into(),
@@ -796,20 +806,20 @@ mod tests {
     use crate::stdlib::v3::validate_contract_v3;
 
     #[test]
-    fn collections_list_contract_classifies_29_values_three_types_and_three_constructors() {
+    fn collections_list_contract_classifies_28_values_three_types_and_three_constructors() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).expect("list contract valid");
-        assert_eq!(contract.surfaces.len(), 35);
-        assert_eq!(contract.frontend.len(), 35);
-        assert_eq!(contract.execution.len(), 29);
-        assert_eq!(contract.artifact_abis.len(), 29);
+        assert_eq!(contract.surfaces.len(), 34);
+        assert_eq!(contract.frontend.len(), 34);
+        assert_eq!(contract.execution.len(), 28);
+        assert_eq!(contract.artifact_abis.len(), 28);
         assert_eq!(
             contract
                 .execution
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            29
+            28
         );
         assert_eq!(
             contract

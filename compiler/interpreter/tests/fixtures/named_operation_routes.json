@@ -317,15 +317,31 @@
   },
   {
     "family": "text_regex",
-    "name": "std.text.regex.options.default"
-  },
-  {
-    "family": "text_regex",
     "name": "std.text.regex.compile"
   },
   {
     "family": "text_regex",
     "name": "std.text.regex.is_match"
+  },
+  {
+    "family": "text_regex",
+    "name": "std.text.regex.find"
+  },
+  {
+    "family": "text_regex",
+    "name": "std.text.regex.captures"
+  },
+  {
+    "family": "text_regex",
+    "name": "std.text.regex.replace"
+  },
+  {
+    "family": "text_regex",
+    "name": "std.text.regex.options.default"
+  },
+  {
+    "family": "text_regex",
+    "name": "std.text.regex.to_diagnostic"
   },
   {
     "family": "text",

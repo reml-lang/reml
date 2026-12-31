@@ -154,9 +154,6 @@ fn official_db_resolves_to_versioned_package_symbols_outside_generated_core_rout
         ),
     ] {
         let identity = match path {
-            "official.text.regex.options.default" => "std.text.regex.options.default",
-            "official.text.regex.run_mode.default" => "std.text.regex.run_mode.default",
-            "official.text.regex.to_diagnostic" => "std.text.regex.to_diagnostic",
             "official.text.template.to_diagnostic" => "std.text.template.to_diagnostic",
             _ => path,
         };
@@ -360,40 +357,8 @@ fn official_testing_resolves_to_seven_versioned_symbols() {
 }
 
 #[test]
-fn official_text_resolves_to_nineteen_versioned_symbols() {
+fn official_text_resolves_to_versioned_symbols() {
     for (path, symbol) in [
-        (
-            "official.text.regex.captures",
-            "reml_official_text_regex_captures_v1",
-        ),
-        (
-            "official.text.regex.compile",
-            "reml_official_text_regex_compile_v1",
-        ),
-        (
-            "official.text.regex.find",
-            "reml_official_text_regex_find_v1",
-        ),
-        (
-            "official.text.regex.is_match",
-            "reml_official_text_regex_is_match_v1",
-        ),
-        (
-            "official.text.regex.options.default",
-            "reml_official_text_regex_options_default_v1",
-        ),
-        (
-            "official.text.regex.replace",
-            "reml_official_text_regex_replace_v1",
-        ),
-        (
-            "official.text.regex.run_mode.default",
-            "reml_official_text_regex_run_mode_default_v1",
-        ),
-        (
-            "official.text.regex.to_diagnostic",
-            "reml_official_text_regex_to_diagnostic_v1",
-        ),
         (
             "official.text.template.compile",
             "reml_official_text_template_compile_v1",
@@ -428,7 +393,7 @@ fn official_text_resolves_to_nineteen_versioned_symbols() {
             Some(symbol)
         );
     }
-    for ty in ["Regex", "Template", "TemplateFilters"] {
+    for ty in ["Template", "TemplateFilters"] {
         let lifecycle = resolve_type_lifecycle(ty).expect(ty);
         assert!(lifecycle.is_declared_shared_pointer(), "{ty}");
         assert_eq!(
@@ -440,15 +405,9 @@ fn official_text_resolves_to_nineteen_versioned_symbols() {
             Some("reml_official_text_value_release_v1")
         );
     }
-    for ty in [
-        "Captures",
-        "Match",
-        "Result<Regex, RegexError>",
-        "Result<Str, TemplateError>",
-    ] {
-        let lifecycle = resolve_type_lifecycle(ty).expect(ty);
-        assert!(lifecycle.is_declared_unique_pointer(), "{ty}");
-    }
+    let ty = "Result<Str, TemplateError>";
+    let lifecycle = resolve_type_lifecycle(ty).expect(ty);
+    assert!(lifecycle.is_declared_unique_pointer());
 }
 
 #[test]

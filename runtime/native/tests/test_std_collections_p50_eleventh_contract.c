@@ -43,22 +43,8 @@ int main(void) {
     assert(reml_unbox_i64((void*)map_head->value) == 20);
     dec_ref(map);
 
-    char csv_path[160];
-    int path_len = snprintf(
-        csv_path,
-        sizeof(csv_path),
-        "/tmp/reml-p50-collections-table-%ld.csv",
-        (long)getpid()
-    );
-    assert(path_len > 0 && (size_t)path_len < sizeof(csv_path));
-    FILE* csv = fopen(csv_path, "wb");
-    assert(csv != NULL);
-    assert(fputs("alpha,1\nbeta,2\n", csv) >= 0);
-    assert(fclose(csv) == 0);
-
-    void* boxed_path = reml_box_string((reml_string_t){csv_path, path_len});
-    void* loaded = reml_std_collections_table_load_csv_v2(boxed_path);
-    dec_ref(boxed_path);
+    void* loaded = reml_std_collections_table_from_csv_v1(
+        (reml_string_t){"alpha,1\nbeta,2\n", 15});
     assert(reml_is_ctor_Ok(loaded));
     void* loaded_table = reml_adt_payload(loaded);
     inc_ref(loaded_table);
@@ -75,13 +61,10 @@ int main(void) {
     assert_boxed_string((void*)loaded_head->next->value, "2");
     dec_ref(loaded_map);
 
-    assert(remove(csv_path) == 0);
-    boxed_path = reml_box_string((reml_string_t){csv_path, path_len});
-    void* missing = reml_std_collections_table_load_csv_v2(boxed_path);
-    dec_ref(boxed_path);
-    assert(reml_is_ctor_Err(missing));
-    assert(reml_adt_payload(missing) != NULL);
-    dec_ref(missing);
+    void* invalid = reml_std_collections_table_from_csv_v1((reml_string_t){"alpha\n", 6});
+    assert(reml_is_ctor_Err(invalid));
+    assert(reml_adt_payload(invalid) != NULL);
+    dec_ref(invalid);
 
     const int64_t values[] = {3, 1, 2};
     void* list = int_list(values, 3);

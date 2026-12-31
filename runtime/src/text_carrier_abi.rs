@@ -1,8 +1,7 @@
-//! Opaque text and pretty-printing ownership and clones, plus native payloads for documents, regexes, and templates.
+//! Opaque text and pretty-printing ownership and clones, plus native payloads for documents and templates.
 use crate::{
-    dec_ref, reml_box_float, reml_box_i64, reml_foreign_owner_new, reml_foreign_owner_payload,
-    reml_get_type_tag, reml_record_from, runtime_box_string,
-    runtime_build_guard_diagnostic_payload, runtime_build_ptr_list_payload, runtime_owned_record,
+    reml_box_float, reml_box_i64, reml_foreign_owner_new, reml_foreign_owner_payload,
+    reml_get_type_tag, reml_record_from, runtime_box_string, runtime_owned_record,
     REML_TAG_FOREIGN_OWNER,
 };
 use once_cell::sync::Lazy;
@@ -133,36 +132,6 @@ pub(crate) unsafe fn runtime_pretty_doc_clone(doc_ptr: *mut c_void) -> Option<cr
     }
 }
 
-pub(crate) unsafe fn runtime_regex_options_clone(
-    options_ptr: *mut c_void,
-) -> Option<crate::text::RegexOptions> {
-    if options_ptr.is_null() {
-        return None;
-    }
-    let options = unsafe { &*(options_ptr as *mut crate::text::RegexOptions) };
-    Some(options.clone())
-}
-
-pub(crate) unsafe fn runtime_regex_run_mode_clone(
-    mode_ptr: *mut c_void,
-) -> Option<crate::text::RegexRunMode> {
-    if mode_ptr.is_null() {
-        return None;
-    }
-    let mode = unsafe { &*(mode_ptr as *mut crate::text::RegexRunMode) };
-    Some(mode.clone())
-}
-
-pub(crate) unsafe fn runtime_regex_handle_clone(
-    handle_ptr: *mut c_void,
-) -> Option<crate::text::RegexHandle> {
-    if handle_ptr.is_null() {
-        return None;
-    }
-    let handle = unsafe { &*(handle_ptr as *mut crate::text::RegexHandle) };
-    Some(handle.clone())
-}
-
 pub(crate) unsafe fn runtime_template_registry_clone(
     registry_ptr: *mut c_void,
 ) -> Option<crate::text::TemplateFilterRegistry> {
@@ -209,49 +178,6 @@ pub(crate) unsafe fn runtime_build_grapheme_stats_payload(
     }
 }
 
-pub(crate) unsafe fn runtime_build_regex_span_payload(
-    span: &crate::text::SpanBytes,
-) -> *mut c_void {
-    let start = unsafe { reml_box_i64(span.start as i64) };
-    let end = unsafe { reml_box_i64(span.end as i64) };
-    let mut fields = [start, end];
-    let record = unsafe { reml_record_from(fields.len() as i64, fields.as_mut_ptr()) };
-    unsafe {
-        dec_ref(start);
-        dec_ref(end);
-    }
-    record
-}
-
-pub(crate) unsafe fn runtime_build_regex_match_payload(
-    result: &crate::text::RegexMatch,
-) -> *mut c_void {
-    let (_span_items, spans) = unsafe { build_regex_spans(&result.spans) };
-
-    let (_capture_items, captures) = unsafe { build_regex_captures(&result.captures) };
-
-    let remainder = result
-        .remainder
-        .as_ref()
-        .map_or(std::ptr::null_mut(), |span| unsafe {
-            runtime_build_regex_span_payload(span)
-        });
-
-    let (_diagnostic_items, diagnostics) = unsafe { build_regex_diagnostics(&result.diagnostics) };
-
-    let mut fields = [spans, captures, remainder, diagnostics];
-    let record = unsafe { reml_record_from(fields.len() as i64, fields.as_mut_ptr()) };
-    unsafe {
-        dec_ref(spans);
-        dec_ref(captures);
-        if !remainder.is_null() {
-            dec_ref(remainder);
-        }
-        dec_ref(diagnostics);
-    }
-    record
-}
-
 pub(crate) unsafe fn runtime_build_template_error_payload(
     error: &crate::text::TemplateError,
 ) -> *mut c_void {
@@ -263,61 +189,6 @@ pub(crate) unsafe fn runtime_build_template_error_payload(
     let message = unsafe { runtime_box_string(message) };
     let mut fields = [kind, message];
     unsafe { reml_record_from(fields.len() as i64, fields.as_mut_ptr()) }
-}
-
-unsafe fn build_regex_spans(
-    values: &[Option<crate::text::SpanBytes>],
-) -> (Vec<*mut c_void>, *mut c_void) {
-    let span_items = values
-        .iter()
-        .map(|span| match span {
-            Some(span) => unsafe { runtime_build_regex_span_payload(span) },
-            None => std::ptr::null_mut(),
-        })
-        .collect::<Vec<_>>();
-    let spans = unsafe { runtime_build_ptr_list_payload(&span_items) };
-    for item in &span_items {
-        if !item.is_null() {
-            unsafe { dec_ref(*item) };
-        }
-    }
-
-    (span_items, spans)
-}
-
-unsafe fn build_regex_captures(values: &[Option<String>]) -> (Vec<*mut c_void>, *mut c_void) {
-    let capture_items = values
-        .iter()
-        .map(|capture| match capture {
-            Some(capture) => unsafe { runtime_box_string(capture) },
-            None => std::ptr::null_mut(),
-        })
-        .collect::<Vec<_>>();
-    let captures = unsafe { runtime_build_ptr_list_payload(&capture_items) };
-    for item in &capture_items {
-        if !item.is_null() {
-            unsafe { dec_ref(*item) };
-        }
-    }
-
-    (capture_items, captures)
-}
-
-unsafe fn build_regex_diagnostics(
-    values: &[crate::prelude::ensure::GuardDiagnostic],
-) -> (Vec<*mut c_void>, *mut c_void) {
-    let diagnostic_items = values
-        .iter()
-        .map(|diagnostic| unsafe { runtime_build_guard_diagnostic_payload(diagnostic) })
-        .collect::<Vec<_>>();
-    let diagnostics = unsafe { runtime_build_ptr_list_payload(&diagnostic_items) };
-    for item in &diagnostic_items {
-        if !item.is_null() {
-            unsafe { dec_ref(*item) };
-        }
-    }
-
-    (diagnostic_items, diagnostics)
 }
 
 pub(crate) unsafe fn clone_grapheme_sequence(
@@ -347,54 +218,4 @@ pub(crate) fn test_register_payload(payload: *mut c_void) {
         .lock()
         .unwrap()
         .insert(payload as usize);
-}
-
-#[cfg(test)]
-mod text_carrier_boundary_tests {
-    use super::*;
-    use crate::{dec_ref, net_string_from_value, p50_record_field, runtime_collect_ptr_list};
-
-    #[test]
-    fn regex_match_payload_retains_optional_entries_in_field_order() {
-        let result = crate::text::RegexMatch {
-            spans: vec![Some(crate::text::SpanBytes { start: 2, end: 4 }), None],
-            captures: vec![Some("ab".to_owned()), None],
-            remainder: Some(crate::text::SpanBytes { start: 4, end: 7 }),
-            diagnostics: vec![],
-        };
-        let native = unsafe { runtime_build_regex_match_payload(&result) };
-        let spans = unsafe { runtime_collect_ptr_list(p50_record_field(native, 0, 4).unwrap()) };
-        let captures = unsafe { runtime_collect_ptr_list(p50_record_field(native, 1, 4).unwrap()) };
-        assert_eq!(spans.len(), 2);
-        assert!(spans[1].is_null());
-        assert_eq!(
-            unsafe { crate::reml_unbox_i64(p50_record_field(spans[0], 0, 2).unwrap()) },
-            2
-        );
-        assert_eq!(
-            unsafe { crate::reml_unbox_i64(p50_record_field(spans[0], 1, 2).unwrap()) },
-            4
-        );
-        assert_eq!(
-            unsafe { net_string_from_value(captures[0]) },
-            Some("ab".to_owned())
-        );
-        assert!(captures[1].is_null());
-        let remainder = p50_record_field(native, 2, 4).unwrap();
-        assert_eq!(
-            unsafe { crate::reml_unbox_i64(p50_record_field(remainder, 0, 2).unwrap()) },
-            4
-        );
-        assert_eq!(
-            unsafe { crate::reml_unbox_i64(p50_record_field(remainder, 1, 2).unwrap()) },
-            7
-        );
-        assert!(
-            unsafe { runtime_collect_ptr_list(p50_record_field(native, 3, 4).unwrap()) }.is_empty()
-        );
-        // The getter borrows. The record's child payloads are released through the record.
-        unsafe {
-            dec_ref(native);
-        }
-    }
 }

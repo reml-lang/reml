@@ -5,10 +5,10 @@
 //! Provides the audit, diagnostic, stage profile, and error conversion behavior
 //! used by individual collectors and re-exported by the facade.
 
-use std::{fmt::Debug, io};
+use std::fmt::Debug;
 
 use super::super::{
-    ensure::{DiagnosticNote, DiagnosticSeverity, GuardDiagnostic, IntoDiagnostic},
+    ensure::{DiagnosticSeverity, GuardDiagnostic, IntoDiagnostic},
     iter::{
         EffectLabels, IterError, StageRequirement as IteratorStageRequirement,
         StageRequirementDescriptor,
@@ -40,8 +40,6 @@ const COLLECTOR_AUDIT_PREFIX: &str = "collector.";
 const COLLECTOR_DIAGNOSTIC_CODE: &str = "prelude.collector_failed";
 /// Collector diagnostic domain.
 const COLLECTOR_DIAGNOSTIC_DOMAIN: &str = "runtime";
-/// Diagnostic code for an I/O failure in `Table.load_csv`.
-const TABLE_LOAD_CSV_DIAGNOSTIC_CODE: &str = "collections.table.load_csv_failed";
 /// ID of the audit capability.
 const CORE_COLLECTIONS_AUDIT_CAPABILITY: &str = "collections.audit";
 /// Effects required by the audit capability.
@@ -737,10 +735,10 @@ pub trait Collector<T, C> {
         Self: Sized;
 }
 
-/// Converts a low-level CSV loader I/O error to a `GuardDiagnostic`.
-pub fn table_load_csv_io_to_diagnostic(error: io::Error) -> GuardDiagnostic {
+/// Reports a CSV record that cannot become a table entry.
+pub(super) fn table_csv_diagnostic(error: TableCsvError) -> GuardDiagnostic {
     let mut extensions = JsonObject::new();
-    extensions.insert("source".into(), Value::String("Table::load_csv".into()));
+    extensions.insert("source".into(), Value::String("Table.from_csv".into()));
     let format_location = |location: &CsvRecordLocation| {
         serde_json::json!({
             "data_record": location.data_record,
@@ -748,31 +746,11 @@ pub fn table_load_csv_io_to_diagnostic(error: io::Error) -> GuardDiagnostic {
             "byte_offset": location.position.byte_offset,
         })
     };
-    let (code, message, notes) = match error
-        .get_ref()
-        .and_then(|cause| cause.downcast_ref::<TableCsvError>())
-    {
-        Some(details) => {
-            extensions.insert("location".into(), format_location(&details.location));
-            if let Some((key, first)) = &details.duplicate {
-                extensions.insert("key".into(), Value::String(key.clone()));
-                extensions.insert("first_location".into(), format_location(first));
-            }
-            (details.code, details.message.clone(), Vec::new())
-        }
-        None => {
-            extensions.insert(
-                "io_error_kind".into(),
-                Value::String(format!("{:?}", error.kind())),
-            );
-            extensions.insert("io_error".into(), Value::String(error.to_string()));
-            (
-                TABLE_LOAD_CSV_DIAGNOSTIC_CODE,
-                "Table.load_csv failed".into(),
-                vec![DiagnosticNote::plain(format!("I/O error: {error}"))],
-            )
-        }
-    };
+    extensions.insert("location".into(), format_location(&error.location));
+    if let Some((key, first)) = &error.duplicate {
+        extensions.insert("key".into(), Value::String(key.clone()));
+        extensions.insert("first_location".into(), format_location(first));
+    }
 
     let mut audit_metadata = JsonObject::new();
     audit_metadata.insert(
@@ -785,15 +763,15 @@ pub fn table_load_csv_io_to_diagnostic(error: io::Error) -> GuardDiagnostic {
     );
     audit_metadata.insert(
         "collector.stage.source".into(),
-        Value::String("Table::load_csv".into()),
+        Value::String("Table.from_csv".into()),
     );
 
     GuardDiagnostic {
-        code,
+        code: error.code,
         domain: COLLECTOR_DIAGNOSTIC_DOMAIN,
         severity: DiagnosticSeverity::Error,
-        message,
-        notes,
+        message: error.message,
+        notes: Vec::new(),
         extensions: {
             let mut root = JsonObject::new();
             root.insert(COLLECTOR_EXTENSION_KEY.into(), Value::Object(extensions));
@@ -1070,8 +1048,8 @@ mod tests {
     use super::*;
     use crate::collections::mutable::RuntimeVec;
     use crate::prelude::collectors::{
-        map_from_iter, map_from_pairs, map_keys, table_load_csv, table_to_map, vec_to_list, List,
-        ListCollector, Set, Table,
+        map_from_iter, map_from_pairs, map_keys, table_to_map, vec_to_list, List, ListCollector,
+        Set, Table,
     };
 
     fn list_audit() -> CollectorAuditTrail {
@@ -1198,15 +1176,5 @@ mod tests {
         let rhs = Set::new().insert(2_i64);
         let diff = lhs.diff(&rhs);
         assert_eq!(diff.into_iter().collect::<Vec<_>>(), vec![1, 3, 4]);
-    }
-
-    #[test]
-    fn table_load_csv_converts_io_error_to_guard_diagnostic() {
-        let missing =
-            std::path::PathBuf::from("/tmp/reml-collections-missing-table-load-csv-fixture.csv");
-        let err = table_load_csv(&missing).expect_err("missing file should fail");
-        assert_eq!(err.code, TABLE_LOAD_CSV_DIAGNOSTIC_CODE);
-        assert_eq!(err.domain, COLLECTOR_DIAGNOSTIC_DOMAIN);
-        assert_eq!(err.severity, DiagnosticSeverity::Error);
     }
 }

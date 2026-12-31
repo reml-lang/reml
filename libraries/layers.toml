@@ -149,13 +149,13 @@ objc2-metal = ["runtime/profiles/gpu"]
 once_cell = ["*"]
 ordered-float = ["libraries/std/numeric"]
 regex = [
+  "compiler/pattern-table/src",
   "libraries/std/parse",
-  "libraries/std/text",
   "runtime/src/audit",
-  "runtime/src/official_text.rs",
   "runtime/src/official_text/template/html.rs",
 ]
-regex-syntax = ["libraries/std/parse", "libraries/std/text", "runtime/src/official_text.rs"]
+regex-automata = ["compiler/pattern-table/src"]
+regex-syntax = ["compiler/pattern-table/src", "libraries/std/parse"]
 rust_decimal = ["libraries/std/numeric"]
 schemars = ["*"]
 semver = ["runtime/core/src"]
@@ -228,8 +228,6 @@ Diagnostic = ["Timestamp"]
 "official.encode.mime.next_part" = ["!{io}"]
 "official.encode.mime.reader" = ["Reader"]
 "official.encode.mime.write_part" = ["Writer", "!{io}"]
-"std.collections.table.load_csv" = ["!{io}"]
-"std.collections.table.load_csv_with_header" = ["!{io}"]
 "std.encode.binary.read" = ["Reader", "!{io}"]
 "std.encode.binary.write" = ["Writer", "!{io}"]
 "std.encode.csv.read_record" = ["!{io}"]

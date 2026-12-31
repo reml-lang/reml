@@ -91,24 +91,10 @@ pub(super) fn resolve_generated_direct_symbol(id: StdApiId) -> Option<&'static s
 }
 
 pub(super) fn resolve_official_package_direct_symbol(id: StdApiId) -> Option<&'static str> {
-    for (logical_path, package_path) in [
-        (
-            "std.text.regex.options.default",
-            "official.text.regex.options.default",
-        ),
-        (
-            "std.text.regex.run_mode.default",
-            "official.text.regex.run_mode.default",
-        ),
-        (
-            "std.text.regex.to_diagnostic",
-            "official.text.regex.to_diagnostic",
-        ),
-        (
-            "std.text.template.to_diagnostic",
-            "official.text.template.to_diagnostic",
-        ),
-    ] {
+    for (logical_path, package_path) in [(
+        "std.text.template.to_diagnostic",
+        "official.text.template.to_diagnostic",
+    )] {
         if id == StdApiId::from_canonical_path(logical_path) {
             return reml_contracts::stdlib::v3::official_text_direct_symbol(package_path);
         }
@@ -271,14 +257,6 @@ const OFFICIAL_PACKAGE_PATHS: &[&str] = &[
     "official.testing.property.run",
     "official.testing.property.run_cases",
     "official.testing.snapshot.assert_snapshot",
-    "official.text.regex.captures",
-    "official.text.regex.compile",
-    "official.text.regex.find",
-    "official.text.regex.is_match",
-    "official.text.regex.options.default",
-    "official.text.regex.replace",
-    "official.text.regex.run_mode.default",
-    "official.text.regex.to_diagnostic",
     "official.text.template.compile",
     "official.text.template.compile_with_filters",
     "official.text.template.filters.empty",

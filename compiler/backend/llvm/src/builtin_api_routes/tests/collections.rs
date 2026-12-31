@@ -198,12 +198,12 @@ fn set_empty_uses_a_custom_hook_and_set_and_table_operations_use_direct_symbols(
 fn table_operations_resolve_to_direct_symbols() {
     for (path, symbol) in [
         (
-            "std.collections.table.load_csv",
-            "reml_std_collections_table_load_csv_v2",
+            "std.collections.table.from_csv",
+            "reml_std_collections_table_from_csv_v1",
         ),
         (
-            "std.collections.table.load_csv_with_header",
-            "reml_std_collections_table_load_csv_with_header_v2",
+            "std.collections.table.from_csv_with_header",
+            "reml_std_collections_table_from_csv_with_header_v1",
         ),
         (
             "std.collections.table.new_table",

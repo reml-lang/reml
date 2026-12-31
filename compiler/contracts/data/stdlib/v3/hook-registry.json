@@ -3301,48 +3301,6 @@
     },
     {
       "kind": "custom_scheme",
-      "id": "std.text.family-schemes-v1:std.text.regex.compile",
-      "family": "text",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.text.family-schemes-v1:std.text.regex.is_match",
-      "family": "text",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.text.family-schemes-v1:std.text.regex.options.default",
-      "family": "text",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.text.family-schemes-v1:std.text.regex.run",
-      "family": "text",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.text.family-schemes-v1:std.text.regex.run_mode.default",
-      "family": "text",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.text.family-schemes-v1:std.text.regex.to_diagnostic",
-      "family": "text",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
       "id": "std.text.family-schemes-v1:std.text.replace",
       "family": "text",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook",

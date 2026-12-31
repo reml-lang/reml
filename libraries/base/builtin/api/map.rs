@@ -1,4 +1,4 @@
-//! persistent `base.builtin.map` / `std.collections.set` authoring source.
+//! persistent `base.builtin.map` authoring source.
 
 use super::{
     collection_family, collection_namespace, collection_specification, AbiKey, AbiOwnerKey,
@@ -36,36 +36,31 @@ const VALUES: &[&str] = &[
     "base.builtin.map.remove",
     MAP_UPDATE,
     "base.builtin.map.values",
-    "std.collections.set.empty",
-    "std.collections.set.empty_set",
-    "std.collections.set.insert",
-    "std.collections.set.contains",
-    "std.collections.set.is_empty",
-    "std.collections.set.difference",
-    "std.collections.set.intersection",
-    "std.collections.set.union",
-    "std.collections.set.from_list",
-    "std.collections.set.to_list",
-    "std.collections.set.len",
 ];
 
 pub fn catalog_contract() -> StdlibContractV3 {
     let mut surfaces = VALUES
         .iter()
-        .map(|path| value_surface(path))
+        .map(|path| value_surface(path, "map_persistent"))
         .collect::<Vec<_>>();
-    surfaces.extend([
-        type_surface("Map", "base.builtin.map", &["K", "V"]),
-        type_surface("Set", "std.collections.set", &["T"]),
-    ]);
+    surfaces.push(type_surface("Map", "base.builtin.map", &["K", "V"]));
     let mut frontend = VALUES
         .iter()
-        .map(|path| value_frontend(path))
+        .map(|path| value_frontend(path, map_signature(path)))
         .collect::<Vec<_>>();
-    frontend.extend([type_frontend("Map"), type_frontend("Set")]);
+    frontend.push(type_frontend("Map"));
     let mut execution = VALUES
         .iter()
-        .map(|path| value_execution(path))
+        .map(|path| {
+            value_execution(
+                path,
+                direct_symbol(path).map(|_| direct_source(path)),
+                matches!(
+                    *path,
+                    "base.builtin.map.empty" | "base.builtin.map.empty_map"
+                ),
+            )
+        })
         .collect::<Vec<_>>();
     let mut artifact_abis = VALUES
         .iter()
@@ -83,14 +78,7 @@ pub fn catalog_contract() -> StdlibContractV3 {
     }
 }
 
-fn family(path: &str) -> &'static str {
-    if path.contains(".map.") {
-        "map"
-    } else {
-        "set"
-    }
-}
-fn value_surface(path: &str) -> SurfaceCatalogEntry {
+pub(super) fn value_surface(path: &str, subfamily: &str) -> SurfaceCatalogEntry {
     SurfaceCatalogEntry {
         key: SurfaceKey::from_category_path(StdlibCategory::Value, path),
         canonical_path: path.into(),
@@ -98,13 +86,17 @@ fn value_surface(path: &str) -> SurfaceCatalogEntry {
         stability: Stability::Stable,
         namespace: collection_namespace(path),
         catalog_family: collection_family(path),
-        subfamily: Some(format!("{}_persistent", family(path))),
+        subfamily: Some(subfamily.into()),
         aliases: Vec::new(),
         declaration: SurfaceDeclaration::ValueIdentity,
         specification_owner: collection_specification(path),
     }
 }
-fn type_surface(path: &str, namespace: &str, parameters: &[&str]) -> SurfaceCatalogEntry {
+pub(super) fn type_surface(
+    path: &str,
+    namespace: &str,
+    parameters: &[&str],
+) -> SurfaceCatalogEntry {
     SurfaceCatalogEntry {
         key: SurfaceKey::from_category_path(StdlibCategory::Type, path),
         canonical_path: path.into(),
@@ -123,10 +115,10 @@ fn type_surface(path: &str, namespace: &str, parameters: &[&str]) -> SurfaceCata
         specification_owner: collection_specification(namespace),
     }
 }
-fn value_frontend(path: &str) -> FrontendSemantics {
+pub(super) fn value_frontend(path: &str, signature: Signature) -> FrontendSemantics {
     FrontendSemantics {
         surface_key: SurfaceKey::from_category_path(StdlibCategory::Value, path),
-        signature: Some(signature(path)),
+        signature: Some(signature),
         binding: FrontendBinding::Generated,
         registration_phase: RegistrationPhase::DependentValue,
         depends_on: Vec::new(),
@@ -137,7 +129,7 @@ fn value_frontend(path: &str) -> FrontendSemantics {
             .into(),
     }
 }
-fn type_frontend(path: &str) -> FrontendSemantics {
+pub(super) fn type_frontend(path: &str) -> FrontendSemantics {
     FrontendSemantics {
         surface_key: SurfaceKey::from_category_path(StdlibCategory::Type, path),
         signature: None,
@@ -163,25 +155,17 @@ fn compares_keys(path: &str) -> bool {
             | "base.builtin.map.merge"
             | "base.builtin.map.remove"
             | MAP_UPDATE
-            | "std.collections.set.insert"
-            | "std.collections.set.contains"
-            | "std.collections.set.difference"
-            | "std.collections.set.intersection"
-            | "std.collections.set.union"
-            | "std.collections.set.from_list"
     )
 }
 
-fn signature(path: &str) -> Signature {
+fn map_signature(path: &str) -> Signature {
     let v = |name: &str| TypeExpr::variable(name);
     let n = |name: &str, args| TypeExpr::named(name, args);
     let map = |k, value| n("Map", vec![k, value]);
-    let set = |value| n("Set", vec![value]);
     let list = |value| n("List", vec![value]);
     let tuple = |a, b| n("Tuple", vec![a, b]);
     let k = || v("K");
     let value = || v("V");
-    let t = || v("T");
     let (tps, inputs, output): (Vec<&str>, Vec<TypeExpr>, TypeExpr) = match path {
         "base.builtin.map.from_pairs" => (
             vec!["K", "V"],
@@ -254,45 +238,36 @@ fn signature(path: &str) -> Signature {
             vec![map(k(), value())],
             n("Iter", vec![value()]),
         ),
-        "std.collections.set.empty" | "std.collections.set.empty_set" => {
-            (vec!["T"], vec![], set(t()))
-        }
-        "std.collections.set.insert" => (vec!["T"], vec![set(t()), t()], set(t())),
-        "std.collections.set.contains" => (
-            vec!["T"],
-            vec![set(t()), t()],
-            TypeExpr::primitive(PrimitiveType::Bool),
-        ),
-        "std.collections.set.is_empty" => (
-            vec!["T"],
-            vec![set(t())],
-            TypeExpr::primitive(PrimitiveType::Bool),
-        ),
-        "std.collections.set.difference"
-        | "std.collections.set.intersection"
-        | "std.collections.set.union" => (vec!["T"], vec![set(t()), set(t())], set(t())),
-        "std.collections.set.from_list" => (vec!["T"], vec![list(t())], set(t())),
-        "std.collections.set.to_list" => (vec!["T"], vec![set(t())], list(t())),
-        "std.collections.set.len" => (
-            vec!["T"],
-            vec![set(t())],
-            TypeExpr::primitive(PrimitiveType::Int),
-        ),
-        _ => unreachable!("fixed map/set path"),
+        _ => unreachable!("fixed map path"),
     };
-    let count = inputs.len();
+    let compared = compares_keys(path).then_some("K");
+    signature(path, &tps, compared, inputs, output)
+}
+
+/// `compared` is the type parameter whose values the operation compares as keys.
+pub(super) fn signature(
+    path: &str,
+    type_parameters: &[&str],
+    compared: Option<&str>,
+    inputs: Vec<TypeExpr>,
+    result: TypeExpr,
+) -> Signature {
     Signature {
         id: format!("{}-v1", path.replace('.', "-")),
-        type_parameters: tps
-            .into_iter()
+        type_parameters: type_parameters
+            .iter()
             .map(|name| {
                 let mut parameter = tp(name);
-                if matches!(name, "K" | "T") && compares_keys(path) {
+                if compared == Some(*name) {
                     parameter.constraints.push("CollectionKey".into());
                 }
                 parameter
             })
             .collect(),
+        ownership: OwnershipContract {
+            parameters: vec![Ownership::Owned; inputs.len()],
+            result: Ownership::Owned,
+        },
         parameters: inputs
             .into_iter()
             .enumerate()
@@ -301,12 +276,8 @@ fn signature(path: &str) -> Signature {
                 ty,
             })
             .collect(),
-        result: output,
+        result,
         effects: EffectSet::default(),
-        ownership: OwnershipContract {
-            parameters: vec![Ownership::Owned; count],
-            result: Ownership::Owned,
-        },
     }
 }
 /// `(Option<V>) -> Option<V>`: 値を受け取り、`None` を返すと項目を削除する更新関数。
@@ -325,15 +296,14 @@ fn tp(name: &str) -> TypeParameter {
     }
 }
 
-fn value_execution(path: &str) -> ExecutionContractV3 {
-    let direct = direct_symbol(path).is_some();
-    let custom = matches!(
-        path,
-        "base.builtin.map.empty"
-            | "base.builtin.map.empty_map"
-            | "std.collections.set.empty"
-            | "std.collections.set.empty_set"
-    );
+/// `source` is the file that implements the operation, if it has a native implementation.
+/// `custom` marks operations that the LLVM backend lowers itself.
+pub(super) fn value_execution(
+    path: &str,
+    source: Option<&str>,
+    custom: bool,
+) -> ExecutionContractV3 {
+    let direct = source.is_some();
     let route = if custom {
         ExecutionRouteV3::CustomLlvm {
             id: BuiltinLoweringId::new(format!("{path}.lowering-v1")),
@@ -364,10 +334,10 @@ fn value_execution(path: &str) -> ExecutionContractV3 {
         evidence_policy: EvidencePolicy {
             fixtures: vec![if custom {
                 "compiler/backend/llvm/src/codegen.rs".into()
-            } else if direct {
-                direct_source(path).into()
             } else {
-                "compiler/contracts/data/stdlib_implementation_inventory.json".into()
+                source
+                    .unwrap_or("compiler/contracts/data/stdlib_implementation_inventory.json")
+                    .into()
             }],
             required_engines: if direct {
                 vec![Engine::DirectRuntime, Engine::LlvmAot]
@@ -478,17 +448,6 @@ fn direct_symbol(path: &str) -> Option<&'static str> {
         "base.builtin.map.remove" => "reml_std_collections_map_remove",
         MAP_UPDATE => "reml_std_collections_map_update",
         "base.builtin.map.values" => "reml_std_collections_map_values",
-        "std.collections.set.empty" => "reml_std_collections_set_empty",
-        "std.collections.set.empty_set" => "reml_std_collections_set_empty_set",
-        "std.collections.set.insert" => "reml_std_collections_set_insert",
-        "std.collections.set.contains" => "reml_std_collections_set_contains",
-        "std.collections.set.is_empty" => "reml_std_collections_set_is_empty",
-        "std.collections.set.difference" => "reml_std_collections_set_difference",
-        "std.collections.set.intersection" => "reml_std_collections_set_intersection",
-        "std.collections.set.union" => "reml_std_collections_set_union",
-        "std.collections.set.from_list" => "reml_std_collections_set_from_list",
-        "std.collections.set.to_list" => "reml_std_collections_set_to_list",
-        "std.collections.set.len" => "reml_std_collections_set_len",
         _ => return None,
     })
 }
@@ -499,16 +458,13 @@ fn direct_source(path: &str) -> &'static str {
             | "base.builtin.map.empty"
             | "base.builtin.map.contains_key"
             | MAP_LEN
-            | "std.collections.set.empty"
-            | "std.collections.set.empty_set"
-            | "std.collections.set.len"
     ) {
         "runtime/native/src/std_collections_exports.c"
     } else {
         "runtime/src/lib.rs"
     }
 }
-fn ptr() -> AbiType {
+pub(super) fn ptr() -> AbiType {
     AbiType::Pointer {
         mutable: true,
         pointee: "reml_value".into(),
@@ -516,17 +472,8 @@ fn ptr() -> AbiType {
 }
 fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
     let symbol = direct_symbol(path)?;
-    let source = direct_source(path);
-    let rust = source.ends_with("lib.rs");
-    let p = |name: &str| AbiParameter {
-        name: name.into(),
-        ty: ptr(),
-        ownership: Ownership::Borrowed,
-    };
     let (parameters, result, result_ownership) = match path {
-        "base.builtin.map.empty"
-        | "std.collections.set.empty"
-        | "std.collections.set.empty_set" => (vec![], ptr(), Ownership::Owned),
+        "base.builtin.map.empty" => (vec![], ptr(), Ownership::Owned),
         "base.builtin.map.insert" => (
             vec![p("map"), p("key"), p("value")],
             ptr(),
@@ -550,14 +497,6 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
             },
             Ownership::Copy,
         ),
-        "std.collections.set.insert" => (vec![p("set"), p("value")], ptr(), Ownership::Owned),
-        "std.collections.set.contains" => (
-            vec![p("set"), p("value")],
-            AbiType::Scalar {
-                scalar: AbiScalar::Bool,
-            },
-            Ownership::Copy,
-        ),
         MAP_LEN => (
             vec![p("map")],
             AbiType::Scalar {
@@ -565,31 +504,40 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
             },
             Ownership::Copy,
         ),
-        "std.collections.set.len" => (
-            vec![p("set")],
-            AbiType::Scalar {
-                scalar: AbiScalar::I64,
-            },
-            Ownership::Copy,
-        ),
-        "std.collections.set.is_empty" => (
-            vec![p("container")],
-            AbiType::Scalar {
-                scalar: AbiScalar::Bool,
-            },
-            Ownership::Copy,
-        ),
-        "std.collections.set.difference"
-        | "std.collections.set.intersection"
-        | "std.collections.set.union" => (vec![p("left"), p("right")], ptr(), Ownership::Owned),
         "base.builtin.map.from_pairs"
         | "base.builtin.map.from_list"
-        | "base.builtin.map.to_list"
-        | "std.collections.set.from_list"
-        | "std.collections.set.to_list" => (vec![p("input")], ptr(), Ownership::Owned),
-        _ => unreachable!("direct map/set ABI"),
+        | "base.builtin.map.to_list" => (vec![p("input")], ptr(), Ownership::Owned),
+        _ => unreachable!("direct map ABI"),
     };
-    Some(ArtifactAbiContractV3 {
+    Some(native_abi(
+        path,
+        symbol,
+        direct_source(path),
+        parameters,
+        result,
+        result_ownership,
+    ))
+}
+
+/// A borrowed boxed value.
+pub(super) fn p(name: &str) -> AbiParameter {
+    AbiParameter {
+        name: name.into(),
+        ty: ptr(),
+        ownership: Ownership::Borrowed,
+    }
+}
+
+pub(super) fn native_abi(
+    path: &str,
+    symbol: &str,
+    source: &str,
+    parameters: Vec<AbiParameter>,
+    result: AbiType,
+    result_ownership: Ownership,
+) -> ArtifactAbiContractV3 {
+    let rust = source.ends_with("lib.rs");
+    ArtifactAbiContractV3 {
         abi_key: AbiKey::new(format!("abi:value:{path}")),
         owner: AbiOwnerKey::Surface {
             key: SurfaceKey::from_category_path(StdlibCategory::Value, path),
@@ -631,7 +579,7 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
         } else {
             source.into()
         },
-    })
+    }
 }
 
 #[cfg(test)]
@@ -639,24 +587,24 @@ mod tests {
     use super::*;
     use crate::stdlib::v3::validate_contract_v3;
     #[test]
-    fn map_set_contract_classifies_26_values_and_two_types() {
+    fn map_contract_classifies_15_values_and_one_type() {
         let c = catalog_contract();
         validate_contract_v3(&c).unwrap();
-        assert_eq!(c.surfaces.len(), 28);
-        assert_eq!(c.artifact_abis.len(), 24);
+        assert_eq!(c.surfaces.len(), 16);
+        assert_eq!(c.artifact_abis.len(), 13);
         assert_eq!(
             c.execution
                 .iter()
                 .filter(|e| matches!(e.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            21
+            12
         );
         assert_eq!(
             c.execution
                 .iter()
                 .filter(|e| matches!(e.route, ExecutionRouteV3::CustomLlvm { .. }))
                 .count(),
-            4
+            2
         );
         assert_eq!(
             c.execution
@@ -665,57 +613,5 @@ mod tests {
                 .count(),
             1
         );
-    }
-
-    #[test]
-    fn set_contains_has_a_unique_strong_rust_provider() {
-        let contract = catalog_contract();
-        let abi = contract
-            .artifact_abis
-            .iter()
-            .find(|abi| abi.logical_operation == "std.collections.set.contains")
-            .expect("set.contains ABI");
-        assert_eq!(abi.providers.len(), 1);
-        assert_eq!(
-            abi.providers[0].strength,
-            ArtifactProviderStrength::StrongRust
-        );
-        assert_eq!(abi.runtime_owner, "runtime/src/lib.rs");
-        assert_eq!(abi.native_owner, "not-applicable");
-    }
-
-    #[test]
-    fn set_insert_uses_strong_rust_and_empty_and_len_keep_weak_c_owners() {
-        let contract = catalog_contract();
-        for (operation, strength, runtime_owner, native_owner) in [
-            (
-                "std.collections.set.insert",
-                ArtifactProviderStrength::StrongRust,
-                "runtime/src/lib.rs",
-                "not-applicable",
-            ),
-            (
-                "std.collections.set.empty",
-                ArtifactProviderStrength::WeakC,
-                "not-applicable",
-                "runtime/native/src/std_collections_exports.c",
-            ),
-            (
-                "std.collections.set.len",
-                ArtifactProviderStrength::WeakC,
-                "not-applicable",
-                "runtime/native/src/std_collections_exports.c",
-            ),
-        ] {
-            let abi = contract
-                .artifact_abis
-                .iter()
-                .find(|abi| abi.logical_operation == operation)
-                .expect("set ABI");
-            assert_eq!(abi.providers.len(), 1, "{operation}");
-            assert_eq!(abi.providers[0].strength, strength, "{operation}");
-            assert_eq!(abi.runtime_owner, runtime_owner, "{operation}");
-            assert_eq!(abi.native_owner, native_owner, "{operation}");
-        }
     }
 }

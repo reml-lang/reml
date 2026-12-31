@@ -353,19 +353,18 @@ fn retired_vec_type_has_no_standard_binding() {
 }
 
 #[test]
-fn std_collections_table_load_csv_binding_is_typechecked() {
+fn std_collections_table_from_csv_binding_is_typechecked() {
     let report = typecheck_source(
         r#"
 use base.builtin.map as Map
 use std.collections.table as Table
-use std.path as Path
 
 fn load_fixture() -> Result<Table<string, string>, Diagnostic> {
-  Table.load_csv(Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/std-canonical-collections-table-load-csv-smoke/runtime-fixture/input.csv"))
+  Table.from_csv("alpha,1\n")
 }
 
-fn load_with_header(path: Path) -> Result<Table<string, string>, Diagnostic> !{io} {
-  Table.load_csv_with_header(path)
+fn load_with_header(text: string) -> Result<Table<string, string>, Diagnostic> {
+  Table.from_csv_with_header(text)
 }
 
 fn mainline() -> Result<bool, Diagnostic> {
@@ -376,7 +375,7 @@ fn mainline() -> Result<bool, Diagnostic> {
 
     assert!(
         report.violations.is_empty(),
-        "Table.load_csv binding で違反が出ないこと: {:?}",
+        "Table.from_csv binding で違反が出ないこと: {:?}",
         report
             .violations
             .iter()

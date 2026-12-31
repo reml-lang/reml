@@ -193,7 +193,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/testing-tooling.mk"
     },
     "text": {
-      "surfaceCount": 146,
+      "surfaceCount": 157,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/text.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/text.rs",

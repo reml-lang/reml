@@ -131,19 +131,28 @@ pub(super) fn build_storage_api_hover(source: &str, line: u32, character: u32) -
 fn is_storage_api_path(path: &str) -> bool {
     path.starts_with("base.builtin.slot.")
         || path.starts_with("base.builtin.buffer.")
-        || path.starts_with("std.collections.queue.")
         || path.starts_with("base.builtin.read_view.")
+        || path.starts_with("std.collections.buffer.")
+        || path.starts_with("std.collections.queue.")
 }
 
 fn storage_signatures() -> impl Iterator<Item = (String, Signature)> {
-    let contract = stdlib::v3::collections_storage_catalog_contract();
-    contract.frontend.into_iter().filter_map(move |entry| {
-        let signature = entry.signature?;
-        let surface = contract
-            .surfaces
-            .iter()
-            .find(|surface| surface.key == entry.surface_key)?;
-        Some((surface.canonical_path.clone(), signature))
+    [
+        stdlib::v3::builtin_storage_catalog_contract,
+        stdlib::v3::collections_buffer_catalog_contract,
+        stdlib::v3::collections_queue_catalog_contract,
+    ]
+    .into_iter()
+    .flat_map(|build| {
+        let contract = build();
+        contract.frontend.into_iter().filter_map(move |entry| {
+            let signature = entry.signature?;
+            let surface = contract
+                .surfaces
+                .iter()
+                .find(|surface| surface.key == entry.surface_key)?;
+            Some((surface.canonical_path.clone(), signature))
+        })
     })
 }
 
@@ -344,4 +353,23 @@ fn parse_availability_line(engine: &StdParseEngineAvailability) -> String {
         "- `{}`: **{}** (`{}`, stage `{}`)",
         engine.engine, status, engine.reason_code, engine.evidence_stage
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn storage_operations_of_both_layers_are_offered() {
+        for path in [
+            BUFFER_GENERATE,
+            stdlib::v3::BUFFER_MAX_BY_KEY,
+            stdlib::v3::QUEUE_PUSH_BACK,
+        ] {
+            let items = build_storage_completion_items(path);
+            assert_eq!(items.len(), 1, "{path}");
+            assert_eq!(items[0]["label"], path);
+            assert!(build_storage_api_hover(path, 0, 0).is_some(), "{path}");
+        }
+    }
 }

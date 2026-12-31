@@ -248,14 +248,6 @@ fn text_unicode_helpers_preserve_profiles_and_boundary_rules() {
 }
 
 #[test]
-fn regex_ast_limit_counts_syntax_nodes_instead_of_bytes() {
-    let literal = regex_syntax::Parser::new().parse("é").unwrap();
-    let repetition = regex_syntax::Parser::new().parse("a+").unwrap();
-    assert_eq!(mir_regex_syntax_node_count(&literal), 1);
-    assert!(mir_regex_syntax_node_count(&repetition) > 1);
-}
-
-#[test]
 fn invalid_utf8_reports_the_first_invalid_byte_offset() {
     assert_eq!(
         mir_unicode_error("InvalidUtf8", Some(1), "bytes.decode_utf8", None),

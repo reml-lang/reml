@@ -23461,12 +23461,9 @@ fn std_api_id_from_lowering_name(name: &str) -> Option<StdApiId> {
                 || name.starts_with("profile.")
         })
         .map(|name| {
-            // P30 retained stable IDs for these four relocated surfaces. Keep their official.text
-            // source names and use the original stable IDs for MIR identity.
+            // P30 retained the stable ID of this relocated surface. Keep its official.text source
+            // name and use the original stable ID for MIR identity.
             let logical_identity = match name {
-                "official.text.regex.options.default" => "std.text.regex.options.default",
-                "official.text.regex.run_mode.default" => "std.text.regex.run_mode.default",
-                "official.text.regex.to_diagnostic" => "std.text.regex.to_diagnostic",
                 "official.text.template.to_diagnostic" => "std.text.template.to_diagnostic",
                 _ => name,
             };

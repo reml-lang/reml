@@ -311,7 +311,10 @@ impl TypecheckViolation {
         Self {
             kind: TypecheckViolationKind::ValueUnresolvedIdent,
             code: "language.scope.unresolved_ident",
-            message: format!("識別子 `{name}` はこのスコープで束縛されていません。"),
+            message: reml_contracts::stdlib_api::retired_operation_message(name).map_or_else(
+                || format!("識別子 `{name}` はこのスコープで束縛されていません。"),
+                str::to_owned,
+            ),
             span: Some(span),
             notes: vec![ViolationNote::plain(
                 "ブロック内で宣言した束縛はブロック外へは漏れません。継続して使う場合は外側で束縛してください。",

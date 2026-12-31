@@ -1,4 +1,4 @@
-//! 可変な格納位置を持つ Slot、Buffer、Queue の公開契約。
+//! 可変な格納位置を持つ Slot、Buffer、ReadView の公開契約。
 
 use super::*;
 use crate::stdlib::*;
@@ -15,7 +15,6 @@ pub const BUFFER_GENERATE: &str = "base.builtin.buffer.generate";
 pub const BUFFER_FROM_ITER: &str = "base.builtin.buffer.from_iter";
 pub const BUFFER_GET: &str = "base.builtin.buffer.get";
 pub const BUFFER_READ_AT: &str = "base.builtin.buffer.read_at";
-pub const BUFFER_MAX_BY_KEY: &str = "std.collections.buffer.max_by_key";
 pub use reml_api_ids::BUFFER_BORROW_AT;
 pub const BUFFER_SET: &str = "base.builtin.buffer.set";
 pub const BUFFER_SWAP: &str = "base.builtin.buffer.swap";
@@ -27,10 +26,6 @@ pub const BUFFER_SHRINK_TO_FIT: &str = "base.builtin.buffer.shrink_to_fit";
 pub const BUFFER_SHARE: &str = "base.builtin.buffer.share";
 pub const BUFFER_FREEZE: &str = "base.builtin.buffer.freeze";
 pub const BUFFER_VIEW: &str = "base.builtin.buffer.view";
-pub const QUEUE_NEW: &str = "std.collections.queue.new";
-pub const QUEUE_PUSH_BACK: &str = "std.collections.queue.push_back";
-pub const QUEUE_POP_FRONT: &str = "std.collections.queue.pop_front";
-pub const QUEUE_LEN: &str = "std.collections.queue.len";
 pub const READ_VIEW_GET: &str = "base.builtin.read_view.get";
 pub use reml_api_ids::READ_VIEW_BORROW_AT;
 pub const READ_VIEW_LEN: &str = "base.builtin.read_view.len";
@@ -52,28 +47,9 @@ pub fn catalog_contract() -> StdlibContractV3 {
     for (name, namespace) in [
         ("Slot", "base.builtin.slot"),
         ("Buffer", "base.builtin.buffer"),
-        ("Queue", "std.collections.queue"),
         ("ReadView", "base.builtin.read_view"),
     ] {
-        let key = SurfaceKey::from_category_path(StdlibCategory::Type, name);
-        catalog.surfaces.push(SurfaceCatalogEntry {
-            key: key.clone(),
-            canonical_path: name.into(),
-            category: StdlibCategory::Type,
-            stability: Stability::Experimental,
-            namespace: namespace.into(),
-            catalog_family: collection_family(namespace),
-            subfamily: Some("mutable_storage".into()),
-            aliases: Vec::new(),
-            declaration: SurfaceDeclaration::Type(TypeDeclaration {
-                type_parameters: vec![parameter(None)],
-                declaration: TypeDeclarationKind::Opaque {
-                    layout_owner: INTERPRETER.into(),
-                },
-            }),
-            specification_owner: collection_specification(namespace),
-        });
-        catalog.frontend.push(frontend(key, None, Vec::new()));
+        add_type(&mut catalog, name, namespace);
     }
 
     for path in [
@@ -88,7 +64,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
         BUFFER_FROM_ITER,
         BUFFER_GET,
         BUFFER_READ_AT,
-        BUFFER_MAX_BY_KEY,
         BUFFER_SET,
         BUFFER_SWAP,
         BUFFER_LEN,
@@ -99,94 +74,120 @@ pub fn catalog_contract() -> StdlibContractV3 {
         BUFFER_SHARE,
         BUFFER_FREEZE,
         BUFFER_VIEW,
-        QUEUE_NEW,
-        QUEUE_PUSH_BACK,
-        QUEUE_POP_FRONT,
-        QUEUE_LEN,
         READ_VIEW_GET,
         READ_VIEW_LEN,
     ]
     .into_iter()
     .chain(STORAGE_PROJECTIONS)
     {
-        let key = SurfaceKey::from_category_path(StdlibCategory::Value, path);
         let aliases = match path {
             SLOT_NEW => vec![alias("Slot")],
             BUFFER_NEW => vec![alias("Buffer")],
             BUFFER_GENERATE => vec![alias("Buffer.generate")],
             _ => Vec::new(),
         };
-        catalog.surfaces.push(SurfaceCatalogEntry {
-            key: key.clone(),
-            canonical_path: path.into(),
-            category: StdlibCategory::Value,
-            stability: Stability::Experimental,
-            namespace: collection_namespace(path),
-            catalog_family: collection_family(path),
-            subfamily: Some("mutable_storage".into()),
-            aliases: aliases.clone(),
-            declaration: SurfaceDeclaration::ValueIdentity,
-            specification_owner: collection_specification(path),
-        });
-        catalog
-            .frontend
-            .push(frontend(key.clone(), Some(signature(path)), aliases));
-        let abi = native_storage_abi(path, &key);
-        let abi_key = abi.abi_key.clone();
-        catalog.artifact_abis.push(abi);
-        let engines = [
-            (Engine::Frontend, FRONTEND),
-            (Engine::PublicMir, INTERPRETER),
-            (Engine::LlvmAot, NATIVE_BUFFER),
-        ];
-        let available = |source: &str, reason: &str| AvailabilityEvidence {
-            status: Availability::Supported,
-            reason: reason.into(),
-            owner: "可変データ移行".into(),
-            evidence: vec![source.into()],
-            reopen_condition: "所有権または実行方式が変わる場合".into(),
-        };
-        catalog.execution.push(ExecutionContractV3 {
-            surface_key: key,
-            route: ExecutionRouteV3::DirectNative { abi_key },
-            availability: AvailabilityContract {
-                engines: engines
-                    .into_iter()
-                    .map(|(engine, source)| EngineAvailability {
-                        engine,
-                        availability: available(source, "格納操作を提供する"),
-                    })
-                    .collect(),
-                targets: vec![TargetAvailability {
-                    target: "arm64-apple-darwin".into(),
-                    availability: available(NATIVE_BUFFER, "LLVM AOT の Rust ランタイムで提供する"),
-                }],
-                required_features: Vec::new(),
-            },
-            evidence_policy: EvidencePolicy {
-                fixtures: vec![INTERPRETER.into(), NATIVE_BUFFER.into()],
-                required_engines: vec![Engine::PublicMir, Engine::LlvmAot],
-                owner: "可変データ移行".into(),
-            },
-            native_fallback: NativeFallbackPolicyV2::None,
-            backend_owner: INTERPRETER.into(),
-        });
+        add_operation(
+            &mut catalog,
+            path,
+            aliases,
+            storage_signature(path),
+            native_storage_abi(path),
+        );
     }
     catalog
 }
 
-fn native_storage_abi(path: &str, key: &SurfaceKey) -> ArtifactAbiContractV3 {
+/// 1つの型引数 `T` を持つ格納域の型を加える。
+pub(super) fn add_type(catalog: &mut StdlibContractV3, name: &str, namespace: &str) {
+    let key = SurfaceKey::from_category_path(StdlibCategory::Type, name);
+    catalog.surfaces.push(SurfaceCatalogEntry {
+        key: key.clone(),
+        canonical_path: name.into(),
+        category: StdlibCategory::Type,
+        stability: Stability::Experimental,
+        namespace: namespace.into(),
+        catalog_family: collection_family(namespace),
+        subfamily: Some("mutable_storage".into()),
+        aliases: Vec::new(),
+        declaration: SurfaceDeclaration::Type(TypeDeclaration {
+            type_parameters: vec![parameter(None)],
+            declaration: TypeDeclarationKind::Opaque {
+                layout_owner: INTERPRETER.into(),
+            },
+        }),
+        specification_owner: collection_specification(namespace),
+    });
+    catalog.frontend.push(frontend(key, None, Vec::new()));
+}
+
+/// 公開 MIR と LLVM AOT で動く格納操作を加える。
+pub(super) fn add_operation(
+    catalog: &mut StdlibContractV3,
+    path: &str,
+    aliases: Vec<SurfaceAlias>,
+    signature: Signature,
+    abi: ArtifactAbiContractV3,
+) {
+    let key = SurfaceKey::from_category_path(StdlibCategory::Value, path);
+    catalog.surfaces.push(SurfaceCatalogEntry {
+        key: key.clone(),
+        canonical_path: path.into(),
+        category: StdlibCategory::Value,
+        stability: Stability::Experimental,
+        namespace: collection_namespace(path),
+        catalog_family: collection_family(path),
+        subfamily: Some("mutable_storage".into()),
+        aliases: aliases.clone(),
+        declaration: SurfaceDeclaration::ValueIdentity,
+        specification_owner: collection_specification(path),
+    });
+    catalog
+        .frontend
+        .push(frontend(key.clone(), Some(signature), aliases));
+    let abi_key = abi.abi_key.clone();
+    catalog.artifact_abis.push(abi);
+    let engines = [
+        (Engine::Frontend, FRONTEND),
+        (Engine::PublicMir, INTERPRETER),
+        (Engine::LlvmAot, NATIVE_BUFFER),
+    ];
+    let available = |source: &str, reason: &str| AvailabilityEvidence {
+        status: Availability::Supported,
+        reason: reason.into(),
+        owner: "可変データ移行".into(),
+        evidence: vec![source.into()],
+        reopen_condition: "所有権または実行方式が変わる場合".into(),
+    };
+    catalog.execution.push(ExecutionContractV3 {
+        surface_key: key,
+        route: ExecutionRouteV3::DirectNative { abi_key },
+        availability: AvailabilityContract {
+            engines: engines
+                .into_iter()
+                .map(|(engine, source)| EngineAvailability {
+                    engine,
+                    availability: available(source, "格納操作を提供する"),
+                })
+                .collect(),
+            targets: vec![TargetAvailability {
+                target: "arm64-apple-darwin".into(),
+                availability: available(NATIVE_BUFFER, "LLVM AOT の Rust ランタイムで提供する"),
+            }],
+            required_features: Vec::new(),
+        },
+        evidence_policy: EvidencePolicy {
+            fixtures: vec![INTERPRETER.into(), NATIVE_BUFFER.into()],
+            required_engines: vec![Engine::PublicMir, Engine::LlvmAot],
+            owner: "可変データ移行".into(),
+        },
+        native_fallback: NativeFallbackPolicyV2::None,
+        backend_owner: INTERPRETER.into(),
+    });
+}
+
+fn native_storage_abi(path: &str) -> ArtifactAbiContractV3 {
     use Ownership::{Borrowed, BorrowedMut, Copy, Owned};
 
-    let value_type = || AbiType::Pointer {
-        mutable: true,
-        pointee: "reml_value".into(),
-    };
-    let value = |name: &str, ownership| AbiParameter {
-        name: name.into(),
-        ty: value_type(),
-        ownership,
-    };
     let index = || AbiParameter {
         name: "index".into(),
         ty: AbiType::Scalar {
@@ -233,10 +234,6 @@ fn native_storage_abi(path: &str, key: &SurfaceKey) -> ArtifactAbiContractV3 {
         BUFFER_FROM_ITER => ("buffer_from_iter", vec![value("iter", Borrowed)]),
         BUFFER_GET => ("buffer_get", vec![value("handle", Borrowed), index()]),
         BUFFER_READ_AT => ("buffer_read_at", vec![value("handle", Borrowed), index()]),
-        BUFFER_MAX_BY_KEY => (
-            "buffer_max_by_key",
-            vec![value("handle", Borrowed), value("key", Borrowed)],
-        ),
         BUFFER_BORROW_AT => ("buffer_borrow_at", vec![value("handle", Borrowed), index()]),
         BUFFER_SET => {
             result = AbiType::Scalar {
@@ -288,23 +285,6 @@ fn native_storage_abi(path: &str, key: &SurfaceKey) -> ArtifactAbiContractV3 {
             )
         }
         BUFFER_POP => ("buffer_pop", write()),
-        QUEUE_NEW => ("queue_new", vec![]),
-        QUEUE_PUSH_BACK => {
-            result = AbiType::Scalar {
-                scalar: AbiScalar::Void,
-            };
-            result_ownership = Copy;
-            (
-                "queue_push_back",
-                vec![value("handle", BorrowedMut), value("value", Owned)],
-            )
-        }
-        QUEUE_POP_FRONT => ("queue_pop_front", write()),
-        QUEUE_LEN => {
-            result = index().ty;
-            result_ownership = Copy;
-            ("queue_len", read())
-        }
         BUFFER_RESERVE => (
             "buffer_reserve",
             vec![
@@ -331,9 +311,42 @@ fn native_storage_abi(path: &str, key: &SurfaceKey) -> ArtifactAbiContractV3 {
         }
         _ => unreachable!("標準の格納操作"),
     };
+    let mut abi = storage_abi(path, operation, parameters, result, result_ownership);
+    if path == BUFFER_NEW {
+        abi.providers[0].symbol = "reml_buffer_from_list_checked_v2".into();
+        abi.providers[0].abi_variant = "storage-v2".into();
+    }
+    abi
+}
+
+pub(super) fn value_type() -> AbiType {
+    AbiType::Pointer {
+        mutable: true,
+        pointee: "reml_value".into(),
+    }
+}
+
+pub(super) fn value(name: &str, ownership: Ownership) -> AbiParameter {
+    AbiParameter {
+        name: name.into(),
+        ty: value_type(),
+        ownership,
+    }
+}
+
+/// `operation` は、C のシンボル `reml_<operation>_checked_v1` の名前。
+pub(super) fn storage_abi(
+    path: &str,
+    operation: &str,
+    parameters: Vec<AbiParameter>,
+    result: AbiType,
+    result_ownership: Ownership,
+) -> ArtifactAbiContractV3 {
     ArtifactAbiContractV3 {
         abi_key: AbiKey::new(format!("abi:value:{path}")),
-        owner: AbiOwnerKey::Surface { key: key.clone() },
+        owner: AbiOwnerKey::Surface {
+            key: SurfaceKey::from_category_path(StdlibCategory::Value, path),
+        },
         logical_operation: path.into(),
         calling_convention: CallingConvention::C,
         shape: AbiShape::Explicit {
@@ -346,19 +359,10 @@ fn native_storage_abi(path: &str, key: &SurfaceKey) -> ArtifactAbiContractV3 {
             artifact: ArtifactKind::RustStaticlib,
             target: "arm64-apple-darwin".into(),
             feature_condition: Vec::new(),
-            symbol: if path == BUFFER_NEW {
-                "reml_buffer_from_list_checked_v2".into()
-            } else {
-                format!("reml_{operation}_checked_v1")
-            },
+            symbol: format!("reml_{operation}_checked_v1"),
             role: ProviderRole::Canonical,
             strength: ArtifactProviderStrength::StrongRust,
-            abi_variant: if path == BUFFER_NEW {
-                "storage-v2"
-            } else {
-                "storage-v1"
-            }
-            .into(),
+            abi_variant: "storage-v1".into(),
             source_owner: NATIVE_BUFFER.into(),
             implementation_hook: None,
         }],
@@ -375,7 +379,7 @@ fn alias(path: &str) -> SurfaceAlias {
     }
 }
 
-fn parameter(constraint: Option<&str>) -> TypeParameter {
+pub(super) fn parameter(constraint: Option<&str>) -> TypeParameter {
     let constraints = match constraint {
         Some("Immutable") => vec!["Immutable".into(), "Shareable".into()],
         _ => constraint.into_iter().map(str::to_owned).collect(),
@@ -417,12 +421,11 @@ fn frontend(
     }
 }
 
-fn signature(path: &str) -> Signature {
+fn storage_signature(path: &str) -> Signature {
     use Ownership::{Borrowed, BorrowedMut, Copy, Owned};
     let t = || TypeExpr::variable("T");
     let slot = || TypeExpr::named("Slot", vec![t()]);
     let buffer = || TypeExpr::named("Buffer", vec![t()]);
-    let queue = || TypeExpr::named("Queue", vec![t()]);
     let collect_result = |value| {
         TypeExpr::named(
             "Result",
@@ -522,24 +525,6 @@ fn signature(path: &str) -> Signature {
             Some("Immutable"),
             Owned,
         ),
-        BUFFER_MAX_BY_KEY => (
-            vec![
-                ("buffer", buffer(), Borrowed),
-                (
-                    "key",
-                    TypeExpr::Function {
-                        parameters: vec![t()],
-                        result: Box::new(TypeExpr::variable("K")),
-                        effects: EffectSet::default(),
-                    },
-                    Borrowed,
-                ),
-            ],
-            TypeExpr::named("Option", vec![t()]),
-            &["read", "mem", "panic"],
-            Some("Copy"),
-            Owned,
-        ),
         BUFFER_BORROW_AT => (
             vec![("buffer", buffer(), Borrowed), ("index", index(), Copy)],
             t(),
@@ -589,28 +574,6 @@ fn signature(path: &str) -> Signature {
             &["write", "mem", "panic"],
             None,
             Owned,
-        ),
-        QUEUE_NEW => (vec![], queue(), &["mem", "panic"], None, Owned),
-        QUEUE_PUSH_BACK => (
-            vec![("queue", queue(), BorrowedMut), ("value", t(), Owned)],
-            unit(),
-            &["write", "mem", "panic"],
-            None,
-            Copy,
-        ),
-        QUEUE_POP_FRONT => (
-            vec![("queue", queue(), BorrowedMut)],
-            TypeExpr::named("Option", vec![t()]),
-            &["write", "mem", "panic"],
-            None,
-            Owned,
-        ),
-        QUEUE_LEN => (
-            vec![("queue", queue(), Borrowed)],
-            index(),
-            &["read", "panic"],
-            None,
-            Copy,
         ),
         BUFFER_RESERVE => (
             vec![
@@ -673,17 +636,29 @@ fn signature(path: &str) -> Signature {
         ),
         _ => unreachable!("可変格納位置の既知の API"),
     };
+    signature(
+        path,
+        vec![parameter(constraint)],
+        inputs,
+        result,
+        effects,
+        result_ownership,
+    )
+}
+
+/// 引数は、名前、型、所有権の組で渡す。
+pub(super) fn signature(
+    path: &str,
+    type_parameters: Vec<TypeParameter>,
+    inputs: Vec<(&str, TypeExpr, Ownership)>,
+    result: TypeExpr,
+    effects: &[&str],
+    result_ownership: Ownership,
+) -> Signature {
     let ownership = OwnershipContract {
         parameters: inputs.iter().map(|(_, _, ownership)| *ownership).collect(),
         result: result_ownership,
     };
-    let mut type_parameters = vec![parameter(constraint)];
-    if path == BUFFER_MAX_BY_KEY {
-        type_parameters.push(TypeParameter {
-            name: "K".into(),
-            constraints: vec!["Integer".into()],
-        });
-    }
     Signature {
         id: format!("{}-v1", path.replace('.', "-")),
         type_parameters,

@@ -20,6 +20,8 @@ F273の反映時には、共通collector表とSetの個別契約、共有Rustの
 
 ## N39 TableへのCSV取り込み
 
+2026-12-31 変更。`Table` は文字列だけを受け取る。`load_csv` と `load_csv_with_header` を廃止し、`from_csv` と `from_csv_with_header` に置き換えた。ファイルの読み取りは `std.io.read_text` に任せ、`std.collections` が入出力に依存しないようにするためである。以下の読み取り規則と診断は変えていない。ファイルを開けないときの診断はなくなった。
+
 2026-12-03 JST 採用。`Table::load_csv` の読み取り規則を `std.encode.csv` に揃える。UTF-8のCSVとして、引用符内のカンマ・改行、二重化した引用符 `""` を扱い、フィールドの空白を保持する。既定では先頭レコードもデータとして読み、ヘッダー付きの場合は呼び出し側の明示指定で先頭レコードをヘッダーとして扱う。 [標準のCSV codec](../../encode/reference.md#ポータブル-codec) [PythonのCSV](https://docs.python.org/3/library/csv.html) [GoのCSV](https://pkg.go.dev/encoding/csv) [SQLiteのCSV取り込み](https://sqlite.org/cli.html)
 
 データレコードはちょうど2列とし、1列目をキー、2列目を値とする。空文字の値は受理し、空文字のキー、列数違い、重複キーはエラーにする。成功時はデータレコード順で列挙できる完成済みの `Table<Str, Str>` を返す。失敗時は原因と位置を含む `Err(Diagnostic)` を返す。重複の診断にはキーと初出・再出現のデータレコード位置を含める。例えば `a` が1番目と3番目に出現した場合は、両方の位置を特定できるようにする。 [変更前のTableのCSV契約](../reference.md#16-stdcollectionstable) D17の設計判断

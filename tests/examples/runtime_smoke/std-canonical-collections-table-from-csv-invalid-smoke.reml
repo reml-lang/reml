@@ -1,0 +1,15 @@
+module Runtime.Smoke.StdCanonicalCollectionsTableFromCsvInvalid
+
+use std.collections.table as Table
+
+fn main() -> int !{io, mem, panic} {
+  println("[std-canonical-collections-table-from-csv-invalid] start")
+  let result = Table.from_csv("alpha,1\nalpha,2\n")
+  if Result.is_err(result) then {
+    println("[std-canonical-collections-table-from-csv-invalid] checkpoint: invalid")
+    println("[std-canonical-collections-table-from-csv-invalid] end")
+    0
+  } else {
+    1
+  }
+}

@@ -6,11 +6,8 @@
 use std::{
     cell::Cell as EffectCell,
     collections::{BTreeMap, VecDeque},
-    fs::File,
     hash::{BuildHasher, Hasher},
-    io::{self, BufRead, BufReader},
     mem,
-    path::Path,
 };
 
 use indexmap::IndexMap;
@@ -18,43 +15,9 @@ use indexmap::IndexMap;
 use crate::csv::{CsvOptions, CsvPosition, CsvReader};
 
 #[cfg(feature = "prelude")]
-use std::sync::Once;
-
-#[cfg(feature = "prelude")]
-use crate::capability::{
-    CapabilityDescriptor, CapabilityHandle, CapabilityProvider, CapabilityRegistry, IoCapability,
-    IoCapabilityMetadata,
-};
-#[cfg(feature = "prelude")]
 use crate::prelude::iter::{EffectLabels, EffectSet};
 #[cfg(not(feature = "prelude"))]
 use crate::prelude::iter::{EffectLabels, EffectSet};
-#[cfg(feature = "prelude")]
-use crate::StageId;
-
-#[cfg(feature = "prelude")]
-fn register_table_csv_capability() {
-    const CAPABILITY_ID: &str = "collections.table.csv_load";
-    static REGISTER: Once = Once::new();
-
-    REGISTER.call_once(|| {
-        let descriptor = CapabilityDescriptor::new(
-            CAPABILITY_ID,
-            StageId::Stable,
-            vec![String::from("io"), String::from("write"), String::from("mem")],
-            CapabilityProvider::RuntimeComponent {
-                name: CAPABILITY_ID.into(),
-            },
-        );
-        // The runtime uses a struct and the standalone FFI uses a unit struct.
-        // Shared source constructs either representation through `Default`.
-        #[allow(clippy::default_constructed_unit_structs)]
-        let metadata = IoCapabilityMetadata::default();
-        let handle = CapabilityHandle::from(IoCapability::new(descriptor, metadata));
-        let _ = CapabilityRegistry::registry().register(handle);
-    });
-}
-
 /// Fixed seed for deterministic iteration order.
 const DETERMINISTIC_SEED: u64 = 0x9E37_79B9_7F4A_7C15;
 
@@ -606,13 +569,6 @@ where
         self.effects.set(effects);
     }
 
-    /// Records an I/O effect.
-    fn record_io(&self) {
-        let mut effects = self.effects.get();
-        effects.mark_io();
-        self.effects.set(effects);
-    }
-
     /// Inserts a value and replaces the previous value if the key exists.
     ///
     /// # Examples
@@ -771,9 +727,10 @@ where
     }
 }
 
+/// A CSV record that cannot become a table entry.
 #[derive(Debug, thiserror::Error)]
 #[error("{message}")]
-pub(crate) struct TableCsvError {
+pub struct TableCsvError {
     pub(crate) code: &'static str,
     pub(crate) message: String,
     pub(crate) location: CsvRecordLocation,
@@ -801,55 +758,18 @@ impl std::fmt::Display for CsvRecordLocation {
     }
 }
 
-impl TableCsvError {
-    fn invalid(
-        code: &'static str,
-        message: String,
-        location: CsvRecordLocation,
-        duplicate: Option<(String, CsvRecordLocation)>,
-    ) -> io::Error {
-        io::Error::new(
-            io::ErrorKind::InvalidData,
-            Self {
-                code,
-                message,
-                location,
-                duplicate,
-            },
-        )
-    }
-}
-
 impl Table<String, String> {
     /// Reads each CSV record as one key and value, preserving insertion order.
     ///
+    /// With `has_header`, the first record is parsed and skipped.
+    ///
     /// # Errors
     ///
-    /// Returns an I/O error for an unreadable source or invalid data for a
-    /// malformed record, an incorrect field count, an empty key or a duplicate.
-    pub fn load_csv(path: impl AsRef<Path>) -> io::Result<Self> {
-        Self::read_csv(path.as_ref(), false)
-    }
-
-    /// Parses and skips the first CSV record as a header before reading data.
-    pub fn load_csv_with_header(path: impl AsRef<Path>) -> io::Result<Self> {
-        Self::read_csv(path.as_ref(), true)
-    }
-
-    fn read_csv(path: &Path, has_header: bool) -> io::Result<Self> {
-        #[cfg(feature = "prelude")]
-        register_table_csv_capability();
-
-        let file = File::open(path)?;
-        Self::from_csv_reader(BufReader::new(file), has_header)
-    }
-
-    /// Imports records from an already opened CSV source.
-    pub fn from_csv_reader(input: impl BufRead, has_header: bool) -> io::Result<Self> {
-        let mut reader = CsvReader::new(input, CsvOptions::default())
-            .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, error))?;
-        let mut table = EffectfulTable::new();
-        table.record_io();
+    /// Returns the first malformed record, incorrect field count, empty key or duplicate.
+    pub fn from_csv(text: &str, has_header: bool) -> Result<Self, TableCsvError> {
+        let mut reader = CsvReader::new(text.as_bytes(), CsvOptions::default())
+            .expect("the default CSV options are valid");
+        let mut table = Table::new();
         let mut first_locations = BTreeMap::new();
         let mut data_record = 1;
         let mut skip_header = has_header;
@@ -858,20 +778,17 @@ impl Table<String, String> {
                 data_record: (!skip_header).then_some(data_record),
                 position: reader.position(),
             };
+            let invalid = |code, message, duplicate| TableCsvError {
+                code,
+                message,
+                location,
+                duplicate,
+            };
             let Some(fields) = reader.read_record().map_err(|error| {
-                let message = format!("{} at {location}", error.message);
-                io::Error::new(
-                    error.io_kind.unwrap_or(io::ErrorKind::InvalidData),
-                    TableCsvError {
-                        code: error.code,
-                        message,
-                        location,
-                        duplicate: None,
-                    },
-                )
+                invalid(error.code, format!("{} at {location}", error.message), None)
             })?
             else {
-                break;
+                return Ok(table);
             };
             if skip_header {
                 skip_header = false;
@@ -879,29 +796,24 @@ impl Table<String, String> {
             }
 
             let [key, value]: [String; 2] = fields.try_into().map_err(|fields: Vec<String>| {
-                TableCsvError::invalid(
+                let found = fields.len();
+                invalid(
                     "collections.table.csv.column_count",
-                    format!(
-                        "expected 2 CSV fields, found {} at {location}",
-                        fields.len()
-                    ),
-                    location,
+                    format!("expected 2 CSV fields, found {found} at {location}"),
                     None,
                 )
             })?;
             if key.is_empty() {
-                return Err(TableCsvError::invalid(
+                return Err(invalid(
                     "collections.table.csv.empty_key",
                     format!("empty CSV key at {location}"),
-                    location,
                     None,
                 ));
             }
             if let Some(first) = first_locations.get(&key).copied() {
-                return Err(TableCsvError::invalid(
+                return Err(invalid(
                     "collections.table.csv.duplicate_key",
                     format!("duplicate CSV key {key:?} at {location}, first seen at {first}"),
-                    location,
                     Some((key, first)),
                 ));
             }
@@ -909,26 +821,12 @@ impl Table<String, String> {
             table.insert(key, value);
             data_record += 1;
         }
-        Ok(table.into_parts().0)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::{EffectfulTable, Table};
-    use std::{
-        fs,
-        path::PathBuf,
-        sync::atomic::{AtomicU64, Ordering},
-    };
-
-    fn unique_temp_csv_path() -> PathBuf {
-        static NEXT: AtomicU64 = AtomicU64::new(0);
-        let sequence = NEXT.fetch_add(1, Ordering::Relaxed);
-        let process = std::process::id();
-        std::env::temp_dir().join(format!("reml-table-load-csv-{process}-{sequence}.csv"))
-    }
-
     #[test]
     fn table_to_map_sorts_keys() {
         let mut table = Table::new();
@@ -948,21 +846,9 @@ mod tests {
         );
     }
 
-    fn load_csv_fixture(input: &[u8], header: bool) -> std::io::Result<Table<String, String>> {
-        let path = unique_temp_csv_path();
-        fs::write(&path, input).expect("fixture write should succeed");
-        let result = if header {
-            Table::load_csv_with_header(&path)
-        } else {
-            Table::load_csv(&path)
-        };
-        fs::remove_file(path).expect("fixture cleanup should succeed");
-        result
-    }
-
     #[test]
-    fn load_csv_reads_key_value_rows() {
-        let input = b"key,value\r\nz,\"a,b\r\nc\"\"d\"\r\n  a  ,  3  \r\ne,";
+    fn from_csv_reads_key_value_rows() {
+        let input = "key,value\r\nz,\"a,b\r\nc\"\"d\"\r\n  a  ,  3  \r\ne,";
         let expected = [
             ("key", "value"),
             ("z", "a,b\r\nc\"d"),
@@ -970,7 +856,7 @@ mod tests {
             ("e", ""),
         ];
         for (header, expected) in [(false, &expected[..]), (true, &expected[1..])] {
-            let table = load_csv_fixture(input, header).unwrap();
+            let table = Table::from_csv(input, header).unwrap();
             let entries: Vec<_> = table
                 .iter()
                 .map(|(k, v)| (k.as_str(), v.as_str()))
@@ -978,80 +864,49 @@ mod tests {
             assert_eq!(entries, expected);
         }
 
-        let buffered = std::io::BufReader::with_capacity(1, &input[..]);
-        let table = Table::from_csv_reader(buffered, true).unwrap();
-        let entries: Vec<_> = table
-            .iter()
-            .map(|(key, value)| (key.as_str(), value.as_str()))
-            .collect();
-        assert_eq!(entries, &expected[1..]);
-        assert!(load_csv_fixture(b"header\n", true).unwrap().is_empty());
-
-        #[cfg(feature = "prelude")]
-        assert!(
-            crate::capability::CapabilityRegistry::registry()
-                .describe("collections.table.csv_load")
-                .is_ok(),
-            "prelude build should register the table CSV capability"
-        );
+        assert!(Table::from_csv("header\n", true).unwrap().is_empty());
     }
 
     #[test]
-    fn load_csv_reports_record_positions_without_returning_partial_data() {
-        let invalid_data: &[(&[u8], &str, usize, usize)] = &[
-            (b"a,1\n\n", "collections.table.csv.column_count", 2, 4),
-            (b"a,1\nb,2,3", "collections.table.csv.column_count", 2, 4),
-            (b"a,1\n,b", "collections.table.csv.empty_key", 2, 4),
+    fn from_csv_reports_record_positions_without_returning_partial_data() {
+        let invalid_data: &[(&str, &str, usize, usize)] = &[
+            ("a,1\n\n", "collections.table.csv.column_count", 2, 4),
+            ("a,1\nb,2,3", "collections.table.csv.column_count", 2, 4),
+            ("a,1\n,", "collections.table.csv.empty_key", 2, 4),
             (
-                b"a,1\nb,\"unclosed\nmore",
+                "a,1\nb,\"unclosed\nmore",
                 "std.encode.csv.unclosed_quote",
                 2,
                 4,
             ),
             (
-                b"a,1\nb,\"closed\"x",
+                "a,1\nb,\"closed\"x",
                 "std.encode.csv.trailing_after_quote",
                 2,
                 4,
             ),
-            (b"a,1\nb,in\"valid", "std.encode.csv.unexpected_quote", 2, 4),
-            (b"a,1\nb,\xff", "std.encode.csv.invalid_utf8", 2, 4),
+            ("a,1\nb,in\"valid", "std.encode.csv.unexpected_quote", 2, 4),
         ];
         for (input, code, line, offset) in invalid_data {
-            let error = load_csv_fixture(input, false).unwrap_err();
-            let details = error
-                .get_ref()
-                .unwrap()
-                .downcast_ref::<super::TableCsvError>()
-                .unwrap();
-            assert_eq!(details.code, *code);
-            assert_eq!(details.location.data_record, Some(2));
-            assert_eq!(details.location.position.line, *line);
-            assert_eq!(details.location.position.byte_offset, *offset);
+            let error = Table::from_csv(input, false).unwrap_err();
+            assert_eq!(error.code, *code);
+            assert_eq!(error.location.data_record, Some(2));
+            assert_eq!(error.location.position.line, *line);
+            assert_eq!(error.location.position.byte_offset, *offset);
         }
 
-        let error = load_csv_fixture(b"key,value\na,1\nb,\"one\ntwo\"\na,3", true).unwrap_err();
-        let details = error
-            .get_ref()
-            .unwrap()
-            .downcast_ref::<super::TableCsvError>()
-            .unwrap();
-        assert_eq!(details.code, "collections.table.csv.duplicate_key");
-        assert_eq!(details.location.data_record, Some(3));
-        assert_eq!(details.location.position.line, 5);
-        let (key, first) = details.duplicate.as_ref().unwrap();
+        let error = Table::from_csv("key,value\na,1\nb,\"one\ntwo\"\na,3", true).unwrap_err();
+        assert_eq!(error.code, "collections.table.csv.duplicate_key");
+        assert_eq!(error.location.data_record, Some(3));
+        assert_eq!(error.location.position.line, 5);
+        let (key, first) = error.duplicate.as_ref().unwrap();
         assert_eq!(key, "a");
         assert_eq!(first.data_record, Some(1));
         assert_eq!(first.position.line, 2);
 
-        let malformed_header = load_csv_fixture(b"\"unclosed", true).unwrap_err();
-        let details = malformed_header
-            .get_ref()
-            .unwrap()
-            .downcast_ref::<super::TableCsvError>()
-            .unwrap();
-        assert_eq!(details.location.data_record, None);
-        assert_eq!(details.location.position.line, 1);
+        let error = Table::from_csv("\"unclosed", true).unwrap_err();
+        assert_eq!(error.location.data_record, None);
+        assert_eq!(error.location.position.line, 1);
     }
 
     #[test]
@@ -1073,7 +928,10 @@ mod tests {
         let mut table = EffectfulTable::new();
         let _ = table.insert("a", 1);
         let labels = table.effect_labels();
-        assert!(labels.mutating, "Table.insert は effect {{write}} を記録する");
+        assert!(
+            labels.mutating,
+            "Table.insert は effect {{write}} を記録する"
+        );
         assert!(!labels.mem, "Table.insert は effect {{mem}} を記録しない");
     }
 

@@ -177,7 +177,8 @@ mod tests {
         // RCTP-02 adds `PlanRunOptions` as a public record. The structural and
         // native carrier layouts match, so the number of nonidentity conversions stays the same.
         // CollectFailure uses the native order (error, audit).
-        assert_eq!((total, changed), (120, 71));
+        // `std.text.regex` adds `RegexOptions`, `RegexError`, `Match`, and `Captures`.
+        assert_eq!((total, changed), (124, 71));
     }
 
     #[test]

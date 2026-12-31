@@ -455,7 +455,7 @@ fn std.encode.binary.read_f64(bytes: bytes, at: int, endian: Endian) -> Option<f
 
 `reader` は `FailFast` で読み始める。最初の読み取り・解析エラーを返し、失敗による終端に移る。`reader_with_mode` に `RecoverRecord` を指定した場合は、上限内でレコードの境界を確定でき、フィールドのUTF-8だけが不正なとき、そのレコードのエラーを返して次に進む。引用符内の改行は境界の判定に使わない。回復中もレコードのバイト数、フィールドのバイト数と個数を検査する。構文・上限・読み取りの失敗が見つかった場合は読み取りを終了する。 [CSVの改行と引用符](https://www.rfc-editor.org/rfc/rfc4180.html#section-2)
 
-`CsvReadError.code` は失敗の種類を示し、`message` はその詳細を示す。`record_number` は1から始まり、読み飛ばしたレコードも数える。`byte_offset` は入力の先頭を0とし、引用符の二重化や改行を含む元のバイト位置を示す。読み取り開始前の設定エラーでは、どちらも `None` を返す。`can_continue` が `true` のときは次のレコードか正常なEOFへ進める。失敗による終端後は失敗したレコード番号と位置を返す。`Table.load_csv` と `Table.load_csv_with_header` は最初の失敗を返し、全件が有効な場合に完成したテーブルを返す。
+`CsvReadError.code` は失敗の種類を示し、`message` はその詳細を示す。`record_number` は1から始まり、読み飛ばしたレコードも数える。`byte_offset` は入力の先頭を0とし、引用符の二重化や改行を含む元のバイト位置を示す。読み取り開始前の設定エラーでは、どちらも `None` を返す。`can_continue` が `true` のときは次のレコードか正常なEOFへ進める。失敗による終端後は失敗したレコード番号と位置を返す。`Table.from_csv` と `Table.from_csv_with_header` は最初の失敗を返し、全件が有効な場合に完成したテーブルを返す。
 
 **CSV の書込み。** `write_record` は、すべての field が UTF-8 テキストであることを検証する。delimiter、quote、CR / LF を含む field は quote で囲み、内部の quote を二重化する。record 全体を構築し、各上限を確認した後にだけ writer へ追記する。失敗時は部分出力を残さない。正準の行終端は LF である。
 

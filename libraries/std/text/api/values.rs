@@ -1,5 +1,6 @@
 //! Source for the `std.text` value surface and family-specific custom scheme hooks.
 
+use super::text_regex_catalog::{self, REGEX_ERROR_KIND_CONSTRUCTORS, REPLACEMENT_CONSTRUCTORS};
 use super::*;
 use crate::stdlib::*;
 
@@ -55,12 +56,6 @@ pub const VALUES: &[&str] = &[
     "std.text.pretty.render",
     "std.text.pretty.softline",
     "std.text.pretty.text",
-    "std.text.regex.compile",
-    "std.text.regex.is_match",
-    "std.text.regex.options.default",
-    "std.text.regex.run",
-    "std.text.regex.run_mode.default",
-    "std.text.regex.to_diagnostic",
     "std.text.replace",
     "std.text.split",
     "std.text.split_once",
@@ -109,9 +104,7 @@ const OPAQUE_TYPES: &[(&str, &str)] = &[
     ("Grapheme", "grapheme"),
     ("GraphemeSeq", "grapheme"),
     ("LocaleId", "locale"),
-    ("RegexHandle", "regex"),
-    ("RegexMatch", "regex"),
-    ("RegexRunMode", "regex"),
+    ("Regex", "regex"),
     ("TemplateFilterRegistry", "template"),
     ("TextBuilder", "builder"),
     ("Utf8Decoder", "utf8"),
@@ -297,6 +290,22 @@ pub fn catalog_contract() -> StdlibContractV3 {
             UNICODE_ERROR_KIND_CONSTRUCTORS,
         ),
     ]);
+    surfaces.extend(
+        text_regex_catalog::record_types()
+            .into_iter()
+            .map(|(path, fields)| record_type(path, "regex", fields)),
+    );
+    for (owner, constructors, string_payload) in [
+        ("RegexErrorKind", REGEX_ERROR_KIND_CONSTRUCTORS, false),
+        ("Replacement", REPLACEMENT_CONSTRUCTORS, true),
+    ] {
+        surfaces.push(sum_type(owner, "regex", constructors));
+        surfaces.extend(
+            constructors
+                .iter()
+                .map(|(path, tag)| constructor_surface(path, owner, "regex", *tag, string_payload)),
+        );
+    }
     for (owner, constructors) in [
         ("TextPositionErrorKind", TEXT_POSITION_ERROR_CONSTRUCTORS),
         ("DisplayColumnBias", DISPLAY_COLUMN_BIAS_CONSTRUCTORS),
@@ -338,6 +347,7 @@ pub fn catalog_contract() -> StdlibContractV3 {
         artifact_abis: values().filter_map(direct_abi).collect(),
     };
     super::text_bytes_catalog::extend(&mut contract);
+    text_regex_catalog::extend(&mut contract);
     contract
 }
 
@@ -356,6 +366,8 @@ fn position_range_fields(end: &str, start: &str) -> Vec<RecordField> {
 fn opaque_type(path: &str, lane: &str) -> SurfaceCatalogEntry {
     let layout_owner = if path == "TextBuilder" {
         "libraries/std/text/src/builder.rs::TextBuilder".to_string()
+    } else if path == "Regex" {
+        "runtime/src/text_regex_abi.rs".to_string()
     } else if path == "Utf8Decoder" {
         "runtime/src/lib.rs::RuntimeUtf8Decoder".to_string()
     } else {
@@ -769,14 +781,6 @@ fn portable_conversion_signature(path: &str) -> Option<Signature> {
             vec![parameter("value", str_ty())],
             TypeExpr::named("Doc", Vec::new()),
         ),
-        "std.text.regex.run" => (
-            vec![
-                parameter("regex", TypeExpr::named("RegexHandle", Vec::new())),
-                parameter("text", str_ty()),
-                parameter("mode", TypeExpr::named("RegexRunMode", Vec::new())),
-            ],
-            TypeExpr::named("RegexMatch", Vec::new()),
-        ),
         "std.text.replace" => (
             vec![
                 parameter("text", str_ty()),
@@ -1116,7 +1120,6 @@ fn direct_symbol(path: &str) -> Option<&'static str> {
         "std.text.pretty.render" => "reml_std_text_pretty_render_v1",
         "std.text.pretty.softline" => "reml_std_text_pretty_softline_v1",
         "std.text.pretty.text" => "reml_std_text_pretty_text_v1",
-        "std.text.regex.run" => "reml_std_text_regex_run_v1",
         "std.text.replace" => "reml_std_text_replace_v1",
         "std.text.split_whitespace" => "reml_std_text_split_whitespace_v1",
         "std.text.split" => "reml_std_text_split_v1",
@@ -1218,7 +1221,6 @@ fn execution_source(path: &str) -> &'static str {
             | "std.text.pretty.render"
             | "std.text.pretty.softline"
             | "std.text.pretty.text"
-            | "std.text.regex.run"
             | "std.text.replace"
             | "std.text.slice_by_byte"
             | "std.text.slice_from_byte"
@@ -1687,11 +1689,6 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
             Ownership::Owned,
         ),
         "std.text.pretty.text" => (vec![string("value")], ptr_result(), Ownership::Owned),
-        "std.text.regex.run" => (
-            vec![pointer("regex"), string("text"), pointer("mode")],
-            ptr_result(),
-            Ownership::Owned,
-        ),
         "std.text.replace" => (
             vec![string("text"), pointer("pattern"), string("replacement")],
             ptr_result(),
@@ -1849,17 +1846,17 @@ mod tests {
     fn text_contract_has_unique_values_and_native_routes() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 146);
-        assert_eq!(contract.frontend.len(), 146);
-        assert_eq!(contract.execution.len(), 103);
-        assert_eq!(contract.artifact_abis.len(), 95);
+        assert_eq!(contract.surfaces.len(), 157);
+        assert_eq!(contract.frontend.len(), 157);
+        assert_eq!(contract.execution.len(), 104);
+        assert_eq!(contract.artifact_abis.len(), 101);
         assert_eq!(
             contract
                 .execution
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            95
+            101
         );
         assert_eq!(
             contract
@@ -1875,7 +1872,7 @@ mod tests {
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::Unsupported { .. }))
                 .count(),
-            8
+            3
         );
         assert_eq!(
             contract
@@ -1883,7 +1880,7 @@ mod tests {
                 .iter()
                 .filter(|entry| entry.category == StdlibCategory::Type)
                 .count(),
-            24
+            28
         );
         assert_eq!(
             contract
@@ -1891,7 +1888,7 @@ mod tests {
                 .iter()
                 .filter(|entry| entry.category == StdlibCategory::Constructor)
                 .count(),
-            19
+            25
         );
     }
 
@@ -2087,7 +2084,6 @@ mod tests {
         let contract = catalog_contract();
         for path in [
             "std.text.pretty.text",
-            "std.text.regex.run",
             "std.text.replace",
             "std.text.slice_by_byte",
             "std.text.slice_from_byte",

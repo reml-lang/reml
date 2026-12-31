@@ -1783,16 +1783,6 @@ pub(super) fn mir_replace_grapheme_sequence(
     output
 }
 
-pub(super) fn mir_regex_syntax_node_count(hir: &regex_syntax::hir::Hir) -> usize {
-    1usize.saturating_add(
-        hir.kind()
-            .subs()
-            .iter()
-            .map(mir_regex_syntax_node_count)
-            .fold(0usize, usize::saturating_add),
-    )
-}
-
 pub(super) fn mir_unicode_error(
     kind: &str,
     offset: Option<usize>,
@@ -1886,6 +1876,7 @@ pub(super) fn mir_collection_value_cmp(left: &MirValue, right: &MirValue) -> Cmp
             MirValue::Queue(_) => 40,
             MirValue::AudioHandle(_) => 41,
             MirValue::Atomic(_) => 42,
+            MirValue::Regex(_) => 43,
         }
     }
     if let Some(order) = mir_string_order(left, right) {
@@ -2151,6 +2142,7 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             .is_some_and(|(profile, path)| profile == reml_contracts::stdlib::v3::PROFILE_AUDIO_ID && path == name);
     }
     if reml_contracts::stdlib::v3::is_text_position_operation(name)
+        || reml_contracts::stdlib::v3::is_text_regex_operation(name)
         || reml_contracts::float_math::complex::Operation::from_path(name).is_some()
         || reml_contracts::float_math::scalar::Operation::from_path(name).is_some()
         || reml_contracts::value_reads::contains(name)
@@ -2218,9 +2210,6 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.text.unicode.Grapheme.graphemes"
             | "std.text.unicode.grapheme.display_width"
             | "std.text.unicode.Grapheme.display_width"
-            | "std.text.regex.options.default"
-            | "std.text.regex.compile"
-            | "std.text.regex.is_match"
             | "std.text.bytes.from_list"
             | "std.text.bytes.slice_by_byte"
             | "std.text.append"
@@ -2655,8 +2644,8 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | reml_contracts::stdlib::v3::TABLE_LEN
             | reml_contracts::stdlib::v3::TABLE_UPDATE
             | "std.collections.table.iter"
-            | "std.collections.table.load_csv"
-            | "std.collections.table.load_csv_with_header"
+            | "std.collections.table.from_csv"
+            | "std.collections.table.from_csv_with_header"
             | "std.collections.table.freeze"
             | "std.collections.table.share"
             | reml_contracts::stdlib::v3::SLOT_NEW
@@ -2816,6 +2805,30 @@ pub(super) fn mir_some(value: MirValue) -> MirValue {
         name: "Some".into(),
         args: vec![value],
     }
+}
+
+/// 実行時の `GuardDiagnostic` を、ネイティブと同じ欄を持つ `Diagnostic` にする。
+pub(super) fn mir_guard_diagnostic(
+    diagnostic: reml_runtime_core::prelude::ensure::GuardDiagnostic,
+) -> MirValue {
+    let MirValue::Record(mut fields) = mir_diagnostic_from_string(diagnostic.message) else {
+        unreachable!("Diagnostic is a record");
+    };
+    let code = MirValue::String(diagnostic.code.into());
+    fields.insert("code".into(), mir_some(code.clone()));
+    fields.insert("codes".into(), MirValue::Array(vec![code]));
+    let domain = match diagnostic.domain {
+        "text" => "DiagnosticDomain.Text",
+        _ => "DiagnosticDomain.Runtime",
+    };
+    fields.insert("domain".into(), mir_some(adt(domain, Vec::new())));
+    let extensions = diagnostic
+        .extensions
+        .into_iter()
+        .map(|(key, value)| (MirValue::String(key), mir_json_from_serde(value)))
+        .collect();
+    fields.insert("extensions".into(), MirValue::Map(extensions));
+    MirValue::Record(fields)
 }
 
 pub(super) fn mir_input_position(byte: i128, line: i128, column: i128) -> MirValue {
@@ -3061,6 +3074,7 @@ pub(super) fn mir_value_to_json(value: &MirValue) -> JsonValue {
         }),
         MirValue::ByteBuffer(_)
         | MirValue::Utf8Decoder(_)
+        | MirValue::Regex(_)
         | MirValue::AudioHandle(_)
         | MirValue::IoHandle(_)
         | MirValue::DirectoryRoot(_)

@@ -10303,34 +10303,6 @@
   ],
   "text_regex": [
     {
-      "allocation_bytes": 29,
-      "allocation_count": 1,
-      "name": "std.text.regex.options.default",
-      "operation_count": 1,
-      "operations": [
-        {
-          "engine": "mir",
-          "operation_path": "std.text.regex.options.default",
-          "sequence": 1,
-          "stage": "execute",
-          "status": "invoked"
-        }
-      ],
-      "result": {
-        "value": "RegexOptions(false, 4096)"
-      },
-      "trace": [
-        {
-          "detail": "std.text.regex.options.default",
-          "expr_id": 0,
-          "function": "",
-          "kind": "host_operation",
-          "sequence": 0,
-          "span": null
-        }
-      ]
-    },
-    {
       "allocation_bytes": 0,
       "allocation_count": 0,
       "name": "std.text.regex.compile",
@@ -10380,6 +10352,151 @@
       "trace": [
         {
           "detail": "std.text.regex.is_match",
+          "expr_id": 0,
+          "function": "",
+          "kind": "host_operation",
+          "sequence": 0,
+          "span": null
+        }
+      ]
+    },
+    {
+      "allocation_bytes": 0,
+      "allocation_count": 0,
+      "name": "std.text.regex.find",
+      "operation_count": 1,
+      "operations": [
+        {
+          "engine": "mir",
+          "operation_path": "std.text.regex.find",
+          "sequence": 1,
+          "stage": "execute",
+          "status": "invoked"
+        }
+      ],
+      "result": {
+        "code": "execution.mir.type_contract_missing",
+        "message": "std.text.regex.find argument mismatch"
+      },
+      "trace": [
+        {
+          "detail": "std.text.regex.find",
+          "expr_id": 0,
+          "function": "",
+          "kind": "host_operation",
+          "sequence": 0,
+          "span": null
+        }
+      ]
+    },
+    {
+      "allocation_bytes": 0,
+      "allocation_count": 0,
+      "name": "std.text.regex.captures",
+      "operation_count": 1,
+      "operations": [
+        {
+          "engine": "mir",
+          "operation_path": "std.text.regex.captures",
+          "sequence": 1,
+          "stage": "execute",
+          "status": "invoked"
+        }
+      ],
+      "result": {
+        "code": "execution.mir.type_contract_missing",
+        "message": "std.text.regex.captures argument mismatch"
+      },
+      "trace": [
+        {
+          "detail": "std.text.regex.captures",
+          "expr_id": 0,
+          "function": "",
+          "kind": "host_operation",
+          "sequence": 0,
+          "span": null
+        }
+      ]
+    },
+    {
+      "allocation_bytes": 0,
+      "allocation_count": 0,
+      "name": "std.text.regex.replace",
+      "operation_count": 1,
+      "operations": [
+        {
+          "engine": "mir",
+          "operation_path": "std.text.regex.replace",
+          "sequence": 1,
+          "stage": "execute",
+          "status": "invoked"
+        }
+      ],
+      "result": {
+        "code": "execution.mir.type_contract_missing",
+        "message": "std.text.regex.replace argument mismatch"
+      },
+      "trace": [
+        {
+          "detail": "std.text.regex.replace",
+          "expr_id": 0,
+          "function": "",
+          "kind": "host_operation",
+          "sequence": 0,
+          "span": null
+        }
+      ]
+    },
+    {
+      "allocation_bytes": 0,
+      "allocation_count": 0,
+      "name": "std.text.regex.options.default",
+      "operation_count": 1,
+      "operations": [
+        {
+          "engine": "mir",
+          "operation_path": "std.text.regex.options.default",
+          "sequence": 1,
+          "stage": "execute",
+          "status": "invoked"
+        }
+      ],
+      "result": {
+        "code": "execution.mir.type_contract_missing",
+        "message": "std.text.regex.options.default argument mismatch"
+      },
+      "trace": [
+        {
+          "detail": "std.text.regex.options.default",
+          "expr_id": 0,
+          "function": "",
+          "kind": "host_operation",
+          "sequence": 0,
+          "span": null
+        }
+      ]
+    },
+    {
+      "allocation_bytes": 0,
+      "allocation_count": 0,
+      "name": "std.text.regex.to_diagnostic",
+      "operation_count": 1,
+      "operations": [
+        {
+          "engine": "mir",
+          "operation_path": "std.text.regex.to_diagnostic",
+          "sequence": 1,
+          "stage": "execute",
+          "status": "invoked"
+        }
+      ],
+      "result": {
+        "code": "execution.mir.type_contract_missing",
+        "message": "std.text.regex.to_diagnostic argument mismatch"
+      },
+      "trace": [
+        {
+          "detail": "std.text.regex.to_diagnostic",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",

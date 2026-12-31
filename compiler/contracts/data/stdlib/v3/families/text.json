@@ -113,6 +113,124 @@
         "specificationOwner": "libraries/std/text/reference.md"
       },
       {
+        "key": "constructor:RegexErrorKind::Syntax",
+        "canonicalPath": "RegexErrorKind::Syntax",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.text.RegexErrorKind",
+        "catalogFamily": "text",
+        "subfamily": "regex",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:RegexErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 0
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "constructor:RegexErrorKind::TooLarge",
+        "canonicalPath": "RegexErrorKind::TooLarge",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.text.RegexErrorKind",
+        "catalogFamily": "text",
+        "subfamily": "regex",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:RegexErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 2
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "constructor:RegexErrorKind::UnknownGroup",
+        "canonicalPath": "RegexErrorKind::UnknownGroup",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.text.RegexErrorKind",
+        "catalogFamily": "text",
+        "subfamily": "regex",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:RegexErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 3
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "constructor:RegexErrorKind::Unsupported",
+        "canonicalPath": "RegexErrorKind::Unsupported",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.text.RegexErrorKind",
+        "catalogFamily": "text",
+        "subfamily": "regex",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:RegexErrorKind",
+          "parameters": [],
+          "tagPolicy": "explicit",
+          "explicitTag": 1
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "constructor:Replacement::Expand",
+        "canonicalPath": "Replacement::Expand",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.text.Replacement",
+        "catalogFamily": "text",
+        "subfamily": "regex",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:Replacement",
+          "parameters": [
+            {
+              "kind": "primitive",
+              "primitive": "string"
+            }
+          ],
+          "tagPolicy": "explicit",
+          "explicitTag": 1
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "constructor:Replacement::Literal",
+        "canonicalPath": "Replacement::Literal",
+        "category": "constructor",
+        "stability": "stable",
+        "namespace": "std.text.Replacement",
+        "catalogFamily": "text",
+        "subfamily": "regex",
+        "aliases": [],
+        "declaration": {
+          "kind": "constructor",
+          "ownerType": "type:Replacement",
+          "parameters": [
+            {
+              "kind": "primitive",
+              "primitive": "string"
+            }
+          ],
+          "tagPolicy": "explicit",
+          "explicitTag": 0
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
         "key": "constructor:TextPattern::GraphemeSeq",
         "canonicalPath": "TextPattern::GraphemeSeq",
         "category": "constructor",
@@ -354,6 +472,47 @@
           "parameters": [],
           "tagPolicy": "explicit",
           "explicitTag": 1
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "type:Captures",
+        "canonicalPath": "Captures",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.text",
+        "catalogFamily": "text",
+        "subfamily": "regex",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "groups",
+                "ty": {
+                  "kind": "named",
+                  "path": "List",
+                  "arguments": [
+                    {
+                      "kind": "named",
+                      "path": "Option",
+                      "arguments": [
+                        {
+                          "kind": "named",
+                          "path": "Match",
+                          "arguments": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "layoutIndex": 0
+              }
+            ]
+          }
         },
         "specificationOwner": "libraries/std/text/reference.md"
       },
@@ -738,6 +897,52 @@
         "specificationOwner": "libraries/std/text/reference.md"
       },
       {
+        "key": "type:Match",
+        "canonicalPath": "Match",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.text",
+        "catalogFamily": "text",
+        "subfamily": "regex",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "end",
+                "ty": {
+                  "kind": "named",
+                  "path": "UInt",
+                  "arguments": []
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "start",
+                "ty": {
+                  "kind": "named",
+                  "path": "UInt",
+                  "arguments": []
+                },
+                "layoutIndex": 1
+              },
+              {
+                "name": "text",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "string"
+                },
+                "layoutIndex": 2
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
         "key": "type:NormalizationForm",
         "canonicalPath": "NormalizationForm",
         "category": "type",
@@ -762,8 +967,8 @@
         "specificationOwner": "libraries/std/text/reference.md"
       },
       {
-        "key": "type:RegexHandle",
-        "canonicalPath": "RegexHandle",
+        "key": "type:Regex",
+        "canonicalPath": "Regex",
         "category": "type",
         "stability": "stable",
         "namespace": "std.text",
@@ -775,14 +980,14 @@
           "typeParameters": [],
           "declaration": {
             "kind": "opaque",
-            "layout_owner": "libraries/std/text/src/regex.rs"
+            "layout_owner": "runtime/src/text_regex_abi.rs"
           }
         },
         "specificationOwner": "libraries/std/text/reference.md"
       },
       {
-        "key": "type:RegexMatch",
-        "canonicalPath": "RegexMatch",
+        "key": "type:RegexError",
+        "canonicalPath": "RegexError",
         "category": "type",
         "stability": "stable",
         "namespace": "std.text",
@@ -793,15 +998,33 @@
           "kind": "type",
           "typeParameters": [],
           "declaration": {
-            "kind": "opaque",
-            "layout_owner": "libraries/std/text/src/regex.rs"
+            "kind": "record",
+            "fields": [
+              {
+                "name": "kind",
+                "ty": {
+                  "kind": "named",
+                  "path": "RegexErrorKind",
+                  "arguments": []
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "message",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "string"
+                },
+                "layoutIndex": 1
+              }
+            ]
           }
         },
         "specificationOwner": "libraries/std/text/reference.md"
       },
       {
-        "key": "type:RegexRunMode",
-        "canonicalPath": "RegexRunMode",
+        "key": "type:RegexErrorKind",
+        "canonicalPath": "RegexErrorKind",
         "category": "type",
         "stability": "stable",
         "namespace": "std.text",
@@ -812,8 +1035,71 @@
           "kind": "type",
           "typeParameters": [],
           "declaration": {
-            "kind": "opaque",
-            "layout_owner": "libraries/std/text/src/regex.rs"
+            "kind": "sum",
+            "constructors": [
+              "constructor:RegexErrorKind::Syntax",
+              "constructor:RegexErrorKind::Unsupported",
+              "constructor:RegexErrorKind::TooLarge",
+              "constructor:RegexErrorKind::UnknownGroup"
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "type:RegexOptions",
+        "canonicalPath": "RegexOptions",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.text",
+        "catalogFamily": "text",
+        "subfamily": "regex",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "record",
+            "fields": [
+              {
+                "name": "literal",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "bool"
+                },
+                "layoutIndex": 0
+              },
+              {
+                "name": "max_ast_nodes",
+                "ty": {
+                  "kind": "primitive",
+                  "primitive": "int"
+                },
+                "layoutIndex": 1
+              }
+            ]
+          }
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "type:Replacement",
+        "canonicalPath": "Replacement",
+        "category": "type",
+        "stability": "stable",
+        "namespace": "std.text",
+        "catalogFamily": "text",
+        "subfamily": "regex",
+        "aliases": [],
+        "declaration": {
+          "kind": "type",
+          "typeParameters": [],
+          "declaration": {
+            "kind": "sum",
+            "constructors": [
+              "constructor:Replacement::Literal",
+              "constructor:Replacement::Expand"
+            ]
           }
         },
         "specificationOwner": "libraries/std/text/reference.md"
@@ -1839,8 +2125,36 @@
         "specificationOwner": "libraries/std/text/reference.md"
       },
       {
+        "key": "value:std.text.regex.captures",
+        "canonicalPath": "std.text.regex.captures",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.text.regex",
+        "catalogFamily": "text",
+        "subfamily": "regex",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
         "key": "value:std.text.regex.compile",
         "canonicalPath": "std.text.regex.compile",
+        "category": "value",
+        "stability": "stable",
+        "namespace": "std.text.regex",
+        "catalogFamily": "text",
+        "subfamily": "regex",
+        "aliases": [],
+        "declaration": {
+          "kind": "value_identity"
+        },
+        "specificationOwner": "libraries/std/text/reference.md"
+      },
+      {
+        "key": "value:std.text.regex.find",
+        "canonicalPath": "std.text.regex.find",
         "category": "value",
         "stability": "stable",
         "namespace": "std.text.regex",
@@ -1881,25 +2195,11 @@
         "specificationOwner": "libraries/std/text/reference.md"
       },
       {
-        "key": "value:std.text.regex.run",
-        "canonicalPath": "std.text.regex.run",
+        "key": "value:std.text.regex.replace",
+        "canonicalPath": "std.text.regex.replace",
         "category": "value",
         "stability": "stable",
         "namespace": "std.text.regex",
-        "catalogFamily": "text",
-        "subfamily": "regex",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/text/reference.md"
-      },
-      {
-        "key": "value:std.text.regex.run_mode.default",
-        "canonicalPath": "std.text.regex.run_mode.default",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.text.regex.run_mode",
         "catalogFamily": "text",
         "subfamily": "regex",
         "aliases": [],
@@ -2689,6 +2989,84 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
       },
       {
+        "surfaceKey": "constructor:RegexErrorKind::Syntax",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
+        "surfaceKey": "constructor:RegexErrorKind::TooLarge",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
+        "surfaceKey": "constructor:RegexErrorKind::UnknownGroup",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
+        "surfaceKey": "constructor:RegexErrorKind::Unsupported",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
+        "surfaceKey": "constructor:Replacement::Expand",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
+        "surfaceKey": "constructor:Replacement::Literal",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "constructor",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
         "surfaceKey": "constructor:TextPattern::GraphemeSeq",
         "signature": null,
         "binding": {
@@ -2858,6 +3236,19 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
       },
       {
+        "surfaceKey": "type:Captures",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
         "surfaceKey": "type:DecodeLimits",
         "signature": null,
         "binding": {
@@ -2975,6 +3366,19 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
       },
       {
+        "surfaceKey": "type:Match",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
         "surfaceKey": "type:NormalizationForm",
         "signature": null,
         "binding": {
@@ -2988,7 +3392,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
       },
       {
-        "surfaceKey": "type:RegexHandle",
+        "surfaceKey": "type:Regex",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -3001,7 +3405,7 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
       },
       {
-        "surfaceKey": "type:RegexMatch",
+        "surfaceKey": "type:RegexError",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -3014,7 +3418,33 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
       },
       {
-        "surfaceKey": "type:RegexRunMode",
+        "surfaceKey": "type:RegexErrorKind",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
+        "surfaceKey": "type:RegexOptions",
+        "signature": null,
+        "binding": {
+          "kind": "none"
+        },
+        "registrationPhase": "stdlib_type",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
+      },
+      {
+        "surfaceKey": "type:Replacement",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -5134,58 +5564,264 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook"
       },
       {
-        "surfaceKey": "value:std.text.regex.compile",
-        "signature": null,
-        "binding": {
-          "kind": "custom",
-          "id": "std.text.family-schemes-v1:std.text.regex.compile"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook"
-      },
-      {
-        "surfaceKey": "value:std.text.regex.is_match",
-        "signature": null,
-        "binding": {
-          "kind": "custom",
-          "id": "std.text.family-schemes-v1:std.text.regex.is_match"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook"
-      },
-      {
-        "surfaceKey": "value:std.text.regex.options.default",
-        "signature": null,
-        "binding": {
-          "kind": "custom",
-          "id": "std.text.family-schemes-v1:std.text.regex.options.default"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook"
-      },
-      {
-        "surfaceKey": "value:std.text.regex.run",
+        "surfaceKey": "value:std.text.regex.captures",
         "signature": {
-          "id": "p50-text-portable-v1:std.text.regex.run",
+          "id": "std-text-regex-captures-v1",
           "typeParameters": [],
           "parameters": [
             {
               "name": "regex",
               "ty": {
                 "kind": "named",
-                "path": "RegexHandle",
+                "path": "Regex",
+                "arguments": []
+              }
+            },
+            {
+              "name": "text",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "string"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Captures",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.text.regex.compile",
+        "signature": {
+          "id": "std-text-regex-compile-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "pattern",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "string"
+              }
+            },
+            {
+              "name": "options",
+              "ty": {
+                "kind": "named",
+                "path": "RegexOptions",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Regex",
+                "arguments": []
+              },
+              {
+                "kind": "named",
+                "path": "RegexError",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.text.regex.find",
+        "signature": {
+          "id": "std-text-regex-find-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "regex",
+              "ty": {
+                "kind": "named",
+                "path": "Regex",
+                "arguments": []
+              }
+            },
+            {
+              "name": "text",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "string"
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Option",
+            "arguments": [
+              {
+                "kind": "named",
+                "path": "Match",
+                "arguments": []
+              }
+            ]
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.text.regex.is_match",
+        "signature": {
+          "id": "std-text-regex-is_match-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "regex",
+              "ty": {
+                "kind": "named",
+                "path": "Regex",
+                "arguments": []
+              }
+            },
+            {
+              "name": "text",
+              "ty": {
+                "kind": "primitive",
+                "primitive": "string"
+              }
+            }
+          ],
+          "result": {
+            "kind": "primitive",
+            "primitive": "bool"
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed",
+              "borrowed"
+            ],
+            "result": "copy"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.text.regex.options.default",
+        "signature": {
+          "id": "std-text-regex-options-default-v1",
+          "typeParameters": [],
+          "parameters": [],
+          "result": {
+            "kind": "named",
+            "path": "RegexOptions",
+            "arguments": []
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [],
+            "result": "owned"
+          }
+        },
+        "binding": {
+          "kind": "generated"
+        },
+        "registrationPhase": "dependent_value",
+        "dependsOn": [],
+        "produces": [],
+        "aliases": [],
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
+      },
+      {
+        "surfaceKey": "value:std.text.regex.replace",
+        "signature": {
+          "id": "std-text-regex-replace-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "regex",
+              "ty": {
+                "kind": "named",
+                "path": "Regex",
                 "arguments": []
               }
             },
@@ -5197,18 +5833,42 @@
               }
             },
             {
-              "name": "mode",
+              "name": "replacement",
               "ty": {
                 "kind": "named",
-                "path": "RegexRunMode",
+                "path": "Replacement",
                 "arguments": []
+              }
+            },
+            {
+              "name": "limit",
+              "ty": {
+                "kind": "named",
+                "path": "Option",
+                "arguments": [
+                  {
+                    "kind": "named",
+                    "path": "UInt",
+                    "arguments": []
+                  }
+                ]
               }
             }
           ],
           "result": {
             "kind": "named",
-            "path": "RegexMatch",
-            "arguments": []
+            "path": "Result",
+            "arguments": [
+              {
+                "kind": "primitive",
+                "primitive": "string"
+              },
+              {
+                "kind": "named",
+                "path": "RegexError",
+                "arguments": []
+              }
+            ]
           },
           "effects": {
             "effects": [],
@@ -5218,49 +5878,62 @@
             "parameters": [
               "borrowed",
               "borrowed",
+              "borrowed",
               "borrowed"
             ],
             "result": "owned"
           }
         },
         "binding": {
-          "kind": "custom",
-          "id": "std.text.family-schemes-v1:std.text.regex.run"
+          "kind": "generated"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook"
-      },
-      {
-        "surfaceKey": "value:std.text.regex.run_mode.default",
-        "signature": null,
-        "binding": {
-          "kind": "custom",
-          "id": "std.text.family-schemes-v1:std.text.regex.run_mode.default"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook"
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
         "surfaceKey": "value:std.text.regex.to_diagnostic",
-        "signature": null,
+        "signature": {
+          "id": "std-text-regex-to_diagnostic-v1",
+          "typeParameters": [],
+          "parameters": [
+            {
+              "name": "error",
+              "ty": {
+                "kind": "named",
+                "path": "RegexError",
+                "arguments": []
+              }
+            }
+          ],
+          "result": {
+            "kind": "named",
+            "path": "Diagnostic",
+            "arguments": []
+          },
+          "effects": {
+            "effects": [],
+            "openRow": null
+          },
+          "ownership": {
+            "parameters": [
+              "borrowed"
+            ],
+            "result": "owned"
+          }
+        },
         "binding": {
-          "kind": "custom",
-          "id": "std.text.family-schemes-v1:std.text.regex.to_diagnostic"
+          "kind": "generated"
         },
         "registrationPhase": "dependent_value",
         "dependsOn": [],
         "produces": [],
         "aliases": [],
-        "fingerprintPolicy": "custom_scheme",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/text.rs::apply_stdlib_contract_text_hook"
+        "fingerprintPolicy": "exact",
+        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
         "surfaceKey": "value:std.text.replace",
@@ -13941,12 +14614,10 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.text.regex.compile",
+        "surfaceKey": "value:std.text.regex.captures",
         "route": {
-          "kind": "unsupported",
-          "reason": "canonical pathへjoin済みのexact ABI provider/loweringがない",
-          "owner": "compiler/contracts/data/stdlib_implementation_inventory.json",
-          "reopen_condition": "canonical signatureと一致するproviderまたはtyped loweringを追加しfamily fixtureを通す"
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.text.regex.captures"
         },
         "availability": {
           "engines": [
@@ -13954,82 +14625,36 @@
               "engine": "frontend",
               "availability": {
                 "status": "supported",
-                "reason": "current exact provider/loweringで実装を確認",
-                "owner": "SIC2-W6-text-FG5",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
                 "evidence": [
-                  "compiler/frontend"
+                  "tests/examples/practical/std_text/regex/canonical.reml"
                 ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             },
             {
               "engine": "public_mir",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             },
             {
               "engine": "llvm_aot",
               "availability": {
-                "status": "unsupported",
-                "reason": "canonical exact providerがない、またはABI不一致",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             }
           ],
@@ -14037,21 +14662,13 @@
             {
               "target": "native",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "target": "wasm32-wasip2",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             }
           ],
@@ -14059,23 +14676,179 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/contracts/data/stdlib_implementation_inventory.json"
+            "tests/examples/practical/std_text/regex/canonical.reml"
           ],
-          "requiredEngines": [],
-          "owner": "SIC2-W6-text-FG5"
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/text_regex_abi.rs"
         },
         "nativeFallback": {
           "kind": "none"
         },
-        "backendOwner": "compiler/contracts/data/stdlib_implementation_inventory.json"
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.text.regex.compile",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.text.regex.compile"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tests/examples/practical/std_text/regex/canonical.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/text_regex_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
+      },
+      {
+        "surfaceKey": "value:std.text.regex.find",
+        "route": {
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.text.regex.find"
+        },
+        "availability": {
+          "engines": [
+            {
+              "engine": "frontend",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
+              }
+            },
+            {
+              "engine": "public_mir",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
+              }
+            },
+            {
+              "engine": "llvm_aot",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "target": "native",
+              "availability": {
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
+              }
+            }
+          ],
+          "requiredFeatures": []
+        },
+        "evidencePolicy": {
+          "fixtures": [
+            "tests/examples/practical/std_text/regex/canonical.reml"
+          ],
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/text_regex_abi.rs"
+        },
+        "nativeFallback": {
+          "kind": "none"
+        },
+        "backendOwner": "compiler/backend/llvm::direct_native"
       },
       {
         "surfaceKey": "value:std.text.regex.is_match",
         "route": {
-          "kind": "unsupported",
-          "reason": "canonical pathへjoin済みのexact ABI provider/loweringがない",
-          "owner": "compiler/contracts/data/stdlib_implementation_inventory.json",
-          "reopen_condition": "canonical signatureと一致するproviderまたはtyped loweringを追加しfamily fixtureを通す"
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.text.regex.is_match"
         },
         "availability": {
           "engines": [
@@ -14083,82 +14856,36 @@
               "engine": "frontend",
               "availability": {
                 "status": "supported",
-                "reason": "current exact provider/loweringで実装を確認",
-                "owner": "SIC2-W6-text-FG5",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
                 "evidence": [
-                  "compiler/frontend"
+                  "tests/examples/practical/std_text/regex/canonical.reml"
                 ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             },
             {
               "engine": "public_mir",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             },
             {
               "engine": "llvm_aot",
               "availability": {
-                "status": "unsupported",
-                "reason": "canonical exact providerがない、またはABI不一致",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             }
           ],
@@ -14166,21 +14893,13 @@
             {
               "target": "native",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "target": "wasm32-wasip2",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             }
           ],
@@ -14188,150 +14907,25 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/contracts/data/stdlib_implementation_inventory.json"
+            "tests/examples/practical/std_text/regex/canonical.reml"
           ],
-          "requiredEngines": [],
-          "owner": "SIC2-W6-text-FG5"
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/text_regex_abi.rs"
         },
         "nativeFallback": {
           "kind": "none"
         },
-        "backendOwner": "compiler/contracts/data/stdlib_implementation_inventory.json"
+        "backendOwner": "compiler/backend/llvm::direct_native"
       },
       {
         "surfaceKey": "value:std.text.regex.options.default",
         "route": {
-          "kind": "unsupported",
-          "reason": "canonical pathへjoin済みのexact ABI provider/loweringがない",
-          "owner": "compiler/contracts/data/stdlib_implementation_inventory.json",
-          "reopen_condition": "canonical signatureと一致するproviderまたはtyped loweringを追加しfamily fixtureを通す"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact provider/loweringで実装を確認",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [
-                  "compiler/frontend"
-                ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "unsupported",
-                "reason": "canonical exact providerがない、またはABI不一致",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "target": "wasm32-wasip2",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "compiler/contracts/data/stdlib_implementation_inventory.json"
-          ],
-          "requiredEngines": [],
-          "owner": "SIC2-W6-text-FG5"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/contracts/data/stdlib_implementation_inventory.json"
-      },
-      {
-        "surfaceKey": "value:std.text.regex.run",
-        "route": {
           "kind": "direct_native",
-          "abi_key": "abi:value:std.text.regex.run"
+          "abi_key": "abi:value:std.text.regex.options.default"
         },
         "availability": {
           "engines": [
@@ -14339,86 +14933,36 @@
               "engine": "frontend",
               "availability": {
                 "status": "supported",
-                "reason": "current exact provider/loweringで実装を確認",
-                "owner": "SIC2-W6-text-FG5",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
                 "evidence": [
-                  "compiler/frontend"
+                  "tests/examples/practical/std_text/regex/canonical.reml"
                 ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             },
             {
               "engine": "public_mir",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
                 "status": "supported",
-                "reason": "current exact provider/loweringで実装を確認",
-                "owner": "SIC2-W6-text-FG5",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
                 "evidence": [
-                  "runtime"
+                  "tests/examples/practical/std_text/regex/canonical.reml"
                 ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             },
             {
               "engine": "llvm_aot",
               "availability": {
                 "status": "supported",
-                "reason": "current exact provider/loweringで実装を確認",
-                "owner": "SIC2-W6-text-FG5",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
                 "evidence": [
-                  "compiler/backend/llvm"
+                  "tests/examples/practical/std_text/regex/canonical.reml"
                 ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             }
           ],
@@ -14427,22 +14971,12 @@
               "target": "native",
               "availability": {
                 "status": "supported",
-                "reason": "current exact provider/loweringで実装を確認",
-                "owner": "SIC2-W6-text-FG5",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
                 "evidence": [
-                  "runtime"
+                  "tests/examples/practical/std_text/regex/canonical.reml"
                 ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "target": "wasm32-wasip2",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             }
           ],
@@ -14450,26 +14984,25 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "runtime/src/lib.rs"
+            "tests/examples/practical/std_text/regex/canonical.reml"
           ],
           "requiredEngines": [
-            "direct_runtime",
+            "frontend",
+            "public_mir",
             "llvm_aot"
           ],
-          "owner": "SIC2-W6-text-FG5"
+          "owner": "runtime/src/text_regex_abi.rs"
         },
         "nativeFallback": {
           "kind": "none"
         },
-        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
+        "backendOwner": "compiler/backend/llvm::direct_native"
       },
       {
-        "surfaceKey": "value:std.text.regex.run_mode.default",
+        "surfaceKey": "value:std.text.regex.replace",
         "route": {
-          "kind": "unsupported",
-          "reason": "canonical pathへjoin済みのexact ABI provider/loweringがない",
-          "owner": "compiler/contracts/data/stdlib_implementation_inventory.json",
-          "reopen_condition": "canonical signatureと一致するproviderまたはtyped loweringを追加しfamily fixtureを通す"
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.text.regex.replace"
         },
         "availability": {
           "engines": [
@@ -14477,82 +15010,36 @@
               "engine": "frontend",
               "availability": {
                 "status": "supported",
-                "reason": "current exact provider/loweringで実装を確認",
-                "owner": "SIC2-W6-text-FG5",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
                 "evidence": [
-                  "compiler/frontend"
+                  "tests/examples/practical/std_text/regex/canonical.reml"
                 ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             },
             {
               "engine": "public_mir",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             },
             {
               "engine": "llvm_aot",
               "availability": {
-                "status": "unsupported",
-                "reason": "canonical exact providerがない、またはABI不一致",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             }
           ],
@@ -14560,21 +15047,13 @@
             {
               "target": "native",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "target": "wasm32-wasip2",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             }
           ],
@@ -14582,23 +15061,25 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/contracts/data/stdlib_implementation_inventory.json"
+            "tests/examples/practical/std_text/regex/canonical.reml"
           ],
-          "requiredEngines": [],
-          "owner": "SIC2-W6-text-FG5"
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/text_regex_abi.rs"
         },
         "nativeFallback": {
           "kind": "none"
         },
-        "backendOwner": "compiler/contracts/data/stdlib_implementation_inventory.json"
+        "backendOwner": "compiler/backend/llvm::direct_native"
       },
       {
         "surfaceKey": "value:std.text.regex.to_diagnostic",
         "route": {
-          "kind": "unsupported",
-          "reason": "canonical pathへjoin済みのexact ABI provider/loweringがない",
-          "owner": "compiler/contracts/data/stdlib_implementation_inventory.json",
-          "reopen_condition": "canonical signatureと一致するproviderまたはtyped loweringを追加しfamily fixtureを通す"
+          "kind": "direct_native",
+          "abi_key": "abi:value:std.text.regex.to_diagnostic"
         },
         "availability": {
           "engines": [
@@ -14606,82 +15087,36 @@
               "engine": "frontend",
               "availability": {
                 "status": "supported",
-                "reason": "current exact provider/loweringで実装を確認",
-                "owner": "SIC2-W6-text-FG5",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
                 "evidence": [
-                  "compiler/frontend"
+                  "tests/examples/practical/std_text/regex/canonical.reml"
                 ],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             },
             {
               "engine": "public_mir",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "fixed_pipeline",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             },
             {
               "engine": "llvm_aot",
               "availability": {
-                "status": "unsupported",
-                "reason": "canonical exact providerがない、またはABI不一致",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "jit",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             }
           ],
@@ -14689,21 +15124,13 @@
             {
               "target": "native",
               "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
-              }
-            },
-            {
-              "target": "wasm32-wasip2",
-              "availability": {
-                "status": "not_audited",
-                "reason": "optional engine/targetは未監査",
-                "owner": "SIC2-W6-text-FG5",
-                "evidence": [],
-                "reopenCondition": "provider、ABI、engine evidenceが変化する"
+                "status": "supported",
+                "reason": "公開 MIR とネイティブの共通演算",
+                "owner": "runtime/src/text_regex_abi.rs",
+                "evidence": [
+                  "tests/examples/practical/std_text/regex/canonical.reml"
+                ],
+                "reopenCondition": "正規表現の文法、または結果の並びを変更するとき"
               }
             }
           ],
@@ -14711,15 +15138,19 @@
         },
         "evidencePolicy": {
           "fixtures": [
-            "compiler/contracts/data/stdlib_implementation_inventory.json"
+            "tests/examples/practical/std_text/regex/canonical.reml"
           ],
-          "requiredEngines": [],
-          "owner": "SIC2-W6-text-FG5"
+          "requiredEngines": [
+            "frontend",
+            "public_mir",
+            "llvm_aot"
+          ],
+          "owner": "runtime/src/text_regex_abi.rs"
         },
         "nativeFallback": {
           "kind": "none"
         },
-        "backendOwner": "compiler/contracts/data/stdlib_implementation_inventory.json"
+        "backendOwner": "compiler/backend/llvm::direct_native"
       },
       {
         "surfaceKey": "value:std.text.replace",
@@ -23730,12 +24161,12 @@
         "nativeOwner": "runtime/src/lib.rs"
       },
       {
-        "abiKey": "abi:value:std.text.regex.run",
+        "abiKey": "abi:value:std.text.regex.captures",
         "owner": {
           "kind": "surface",
-          "key": "value:std.text.regex.run"
+          "key": "value:std.text.regex.captures"
         },
-        "logicalOperation": "std.text.regex.run",
+        "logicalOperation": "std.text.regex.captures",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -23755,10 +24186,56 @@
                 "kind": "struct",
                 "layout_id": "reml_string_t"
               },
-              "ownership": "copy"
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_text_regex_captures_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-text-regex-v1",
+            "sourceOwner": "runtime/src/text_regex_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/text_regex_abi.rs",
+        "nativeOwner": "runtime/src/text_regex_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.text.regex.compile",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.text.regex.compile"
+        },
+        "logicalOperation": "std.text.regex.compile",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "pattern",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "borrowed"
             },
             {
-              "name": "mode",
+              "name": "options",
               "ty": {
                 "kind": "pointer",
                 "mutable": true,
@@ -23782,16 +24259,282 @@
             "artifact": "rust_staticlib",
             "target": "native",
             "featureCondition": [],
-            "symbol": "reml_std_text_regex_run_v1",
+            "symbol": "reml_std_text_regex_compile_v1",
             "role": "canonical",
             "strength": "strong_rust",
-            "abiVariant": "std-text-portable-v1",
-            "sourceOwner": "runtime/src/lib.rs",
+            "abiVariant": "std-text-regex-v1",
+            "sourceOwner": "runtime/src/text_regex_abi.rs",
             "implementationHook": null
           }
         ],
-        "runtimeOwner": "libraries/std/text/src",
-        "nativeOwner": "runtime/src/lib.rs"
+        "runtimeOwner": "runtime/src/text_regex_abi.rs",
+        "nativeOwner": "runtime/src/text_regex_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.text.regex.find",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.text.regex.find"
+        },
+        "logicalOperation": "std.text.regex.find",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "regex",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "text",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_text_regex_find_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-text-regex-v1",
+            "sourceOwner": "runtime/src/text_regex_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/text_regex_abi.rs",
+        "nativeOwner": "runtime/src/text_regex_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.text.regex.is_match",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.text.regex.is_match"
+        },
+        "logicalOperation": "std.text.regex.is_match",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "regex",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "text",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "scalar",
+            "scalar": "bool"
+          },
+          "result_ownership": "copy",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_text_regex_is_match_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-text-regex-v1",
+            "sourceOwner": "runtime/src/text_regex_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/text_regex_abi.rs",
+        "nativeOwner": "runtime/src/text_regex_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.text.regex.options.default",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.text.regex.options.default"
+        },
+        "logicalOperation": "std.text.regex.options.default",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_text_regex_options_default_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-text-regex-v1",
+            "sourceOwner": "runtime/src/text_regex_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/text_regex_abi.rs",
+        "nativeOwner": "runtime/src/text_regex_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.text.regex.replace",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.text.regex.replace"
+        },
+        "logicalOperation": "std.text.regex.replace",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "regex",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "text",
+              "ty": {
+                "kind": "struct",
+                "layout_id": "reml_string_t"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "replacement",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            },
+            {
+              "name": "limit",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_text_regex_replace_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-text-regex-v1",
+            "sourceOwner": "runtime/src/text_regex_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/text_regex_abi.rs",
+        "nativeOwner": "runtime/src/text_regex_abi.rs"
+      },
+      {
+        "abiKey": "abi:value:std.text.regex.to_diagnostic",
+        "owner": {
+          "kind": "surface",
+          "key": "value:std.text.regex.to_diagnostic"
+        },
+        "logicalOperation": "std.text.regex.to_diagnostic",
+        "callingConvention": "c",
+        "shape": {
+          "kind": "explicit",
+          "parameters": [
+            {
+              "name": "error",
+              "ty": {
+                "kind": "pointer",
+                "mutable": true,
+                "pointee": "reml_value"
+              },
+              "ownership": "borrowed"
+            }
+          ],
+          "result": {
+            "kind": "pointer",
+            "mutable": true,
+            "pointee": "reml_value"
+          },
+          "result_ownership": "owned",
+          "failure": {
+            "kind": "none"
+          }
+        },
+        "providers": [
+          {
+            "artifact": "rust_staticlib",
+            "target": "native",
+            "featureCondition": [],
+            "symbol": "reml_std_text_regex_to_diagnostic_v1",
+            "role": "canonical",
+            "strength": "strong_rust",
+            "abiVariant": "std-text-regex-v1",
+            "sourceOwner": "runtime/src/text_regex_abi.rs",
+            "implementationHook": null
+          }
+        ],
+        "runtimeOwner": "runtime/src/text_regex_abi.rs",
+        "nativeOwner": "runtime/src/text_regex_abi.rs"
       },
       {
         "abiKey": "abi:value:std.text.replace",

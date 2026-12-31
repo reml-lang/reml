@@ -16,17 +16,13 @@ use crate::stdlib::{
     Stability, StdlibCategory, TargetAvailability, TypeExpr, TypeParameter,
 };
 
-pub const ITER_MAX_WITH_KEY: &str = "std.collections.iter.max_with_key";
-
 const VALUES: &[(&str, &str)] = &[
     ("base.builtin.iter.all", "iter_terminal"),
     ("base.builtin.iter.any", "iter_terminal"),
-    ("std.collections.iter.chunks", "iter_transform"),
     ("base.builtin.iter.enumerate", "iter_transform"),
     ("base.builtin.iter.collect", "iter_collector"),
     ("base.builtin.iter.collect_list", "iter_collector"),
     ("base.builtin.iter.find", "iter_terminal"),
-    (ITER_MAX_WITH_KEY, "iter_terminal"),
     ("base.builtin.iter.fold", "iter_transform"),
     ("base.builtin.iter.map", "iter_transform"),
     ("base.builtin.iter.filter", "iter_transform"),
@@ -36,8 +32,6 @@ const VALUES: &[(&str, &str)] = &[
     ("base.builtin.iter.drop", "iter_transform"),
     (ITER_COLLECT_BUFFER, "iter_collector"),
     ("base.builtin.iter.collect_map", "iter_collector"),
-    ("std.collections.iter.collect_table", "iter_collector"),
-    ("std.collections.iter.collect_set", "iter_collector"),
     ("base.builtin.iter.try_fold", "iter_try"),
     ("base.builtin.iter.try_collect", "iter_try"),
     ("base.builtin.iter.from_generator", "iter_generator"),
@@ -46,7 +40,6 @@ const VALUES: &[(&str, &str)] = &[
     ("base.builtin.iter.range", "iter_generator"),
     ("base.builtin.iter.unfold", "iter_generator"),
     ("base.builtin.iter.try_unfold", "iter_generator"),
-    ("std.collections.iter.windows", "iter_transform"),
 ];
 
 const TYPES: &[(&str, &[&str], &str)] = &[
@@ -113,13 +106,19 @@ pub fn catalog_contract() -> StdlibContractV3 {
     surfaces.extend(constructors.iter().cloned());
     let mut frontend = VALUES
         .iter()
-        .map(|(path, _)| value_frontend(path))
+        .map(|(path, _)| value_frontend(path, iter_signature(path)))
         .chain(TYPES.iter().map(|(path, _, _)| type_frontend(path)))
         .collect::<Vec<_>>();
     frontend.extend(constructors.iter().map(constructor_frontend));
     let mut execution = VALUES
         .iter()
-        .map(|(path, _)| value_execution(path))
+        .map(|(path, _)| {
+            value_execution(
+                path,
+                direct_symbol(path).map(|_| direct_source(path)),
+                support(path),
+            )
+        })
         .collect::<Vec<_>>();
     let mut artifact_abis = VALUES
         .iter()
@@ -137,7 +136,7 @@ pub fn catalog_contract() -> StdlibContractV3 {
     }
 }
 
-fn value_surface(path: &str, subfamily: &str) -> SurfaceCatalogEntry {
+pub(super) fn value_surface(path: &str, subfamily: &str) -> SurfaceCatalogEntry {
     SurfaceCatalogEntry {
         key: SurfaceKey::from_category_path(StdlibCategory::Value, path),
         canonical_path: path.into(),
@@ -370,7 +369,7 @@ fn constructor_surfaces() -> impl Iterator<Item = SurfaceCatalogEntry> {
     entries.into_iter()
 }
 
-fn value_frontend(path: &str) -> FrontendSemantics {
+pub(super) fn value_frontend(path: &str, signature: Signature) -> FrontendSemantics {
     let (binding, fingerprint_policy) = if matches!(
         path,
         "base.builtin.iter.collect" | "base.builtin.iter.try_collect"
@@ -386,7 +385,7 @@ fn value_frontend(path: &str) -> FrontendSemantics {
     };
     FrontendSemantics {
         surface_key: SurfaceKey::from_category_path(StdlibCategory::Value, path),
-        signature: Some(iter_signature(path)),
+        signature: Some(signature),
         binding,
         registration_phase: RegistrationPhase::DependentValue,
         depends_on: Vec::new(),
@@ -468,19 +467,6 @@ fn iter_signature(path: &str) -> Signature {
             ],
             named("Option", vec![t()]),
         ),
-        ITER_MAX_WITH_KEY => (
-            vec!["T", "K"],
-            vec![iter(t()), function(vec![t()], v("K"))],
-            named("Option", vec![tuple(t(), v("K"))]),
-        ),
-        "std.collections.iter.chunks" | "std.collections.iter.windows" => (
-            vec!["T"],
-            vec![iter(t()), TypeExpr::primitive(PrimitiveType::Int)],
-            result(
-                iter(named("List", vec![t()])),
-                named("CollectError", vec![]),
-            ),
-        ),
         "base.builtin.iter.collect" => (
             vec!["T", "Value", "C"],
             vec![iter(t()), v("C"), TypeExpr::primitive(PrimitiveType::Int)],
@@ -540,26 +526,11 @@ fn iter_signature(path: &str) -> Signature {
                 named("CollectError", vec![]),
             ),
         ),
-        "base.builtin.iter.collect_map" | "std.collections.iter.collect_table" => {
-            let target = if path.ends_with("map") {
-                "Map"
-            } else {
-                "Table"
-            };
-            (
-                vec!["K", "V"],
-                vec![iter(tuple(v("K"), v("V")))],
-                result(
-                    outcome(named(target, vec![v("K"), v("V")])),
-                    named("CollectError", vec![]),
-                ),
-            )
-        }
-        "std.collections.iter.collect_set" => (
-            vec!["T"],
-            vec![iter(t())],
+        "base.builtin.iter.collect_map" => (
+            vec!["K", "V"],
+            vec![iter(tuple(v("K"), v("V")))],
             result(
-                outcome(named("Set", vec![t()])),
+                outcome(named("Map", vec![v("K"), v("V")])),
                 named("CollectError", vec![]),
             ),
         ),
@@ -615,87 +586,88 @@ fn iter_signature(path: &str) -> Signature {
         ),
         _ => unreachable!("fixed iter path"),
     };
-    let parameter_count = inputs.len();
+    let type_parameters = parameters
+        .into_iter()
+        .map(|name| {
+            let mut parameter = type_parameter(name);
+            if path == "base.builtin.iter.collect_map" && name == "K" {
+                parameter.constraints.push("CollectionKey".into());
+            }
+            parameter
+        })
+        .collect();
+    let inputs = inputs
+        .into_iter()
+        .enumerate()
+        .map(|(index, ty)| {
+            let name = match (path, index) {
+                ("base.builtin.iter.enumerate", 0) => "self".into(),
+                ("base.builtin.iter.once", 0) => "value".into(),
+                ("base.builtin.iter.range", 0) => "start".into(),
+                ("base.builtin.iter.range", 1) => "end".into(),
+                ("base.builtin.iter.range", 2) => "step".into(),
+                ("base.builtin.iter.unfold" | "base.builtin.iter.try_unfold", 0) => "state".into(),
+                ("base.builtin.iter.unfold" | "base.builtin.iter.try_unfold", 1) => "f".into(),
+                _ => format!("arg{index}"),
+            };
+            (name, ty)
+        })
+        .collect();
+    let effects: &[&str] = if matches!(path, ITER_COLLECT_BUFFER | "base.builtin.iter.range") {
+        &["mem", "panic"]
+    } else {
+        &[]
+    };
+    let ownership = if path == "base.builtin.iter.range" {
+        Ownership::Copy
+    } else {
+        Ownership::Owned
+    };
+    signature(path, type_parameters, inputs, output, effects, ownership)
+}
+
+/// `ownership` applies to every parameter.
+pub(super) fn signature(
+    path: &str,
+    type_parameters: Vec<TypeParameter>,
+    inputs: Vec<(String, TypeExpr)>,
+    result: TypeExpr,
+    effects: &[&str],
+    ownership: Ownership,
+) -> Signature {
     Signature {
         id: format!("{}-v1", path.replace('.', "-")),
-        type_parameters: parameters
-            .into_iter()
-            .map(|name| {
-                let mut parameter = type_parameter(name);
-                if matches!(
-                    (path, name),
-                    (
-                        "base.builtin.iter.collect_map"
-                            | "std.collections.iter.collect_table"
-                            | ITER_MAX_WITH_KEY,
-                        "K"
-                    ) | ("std.collections.iter.collect_set", "T")
-                ) {
-                    parameter.constraints.push("CollectionKey".into());
-                }
-                if path == ITER_MAX_WITH_KEY && name == "T" {
-                    parameter.constraints.push("Shareable".into());
-                }
-                parameter
-            })
-            .collect(),
+        type_parameters,
+        ownership: OwnershipContract {
+            parameters: vec![ownership; inputs.len()],
+            result: Ownership::Owned,
+        },
         parameters: inputs
             .into_iter()
-            .enumerate()
-            .map(|(index, ty)| Parameter {
-                name: match (path, index) {
-                    (ITER_MAX_WITH_KEY | "base.builtin.iter.enumerate", 0) => "self".into(),
-                    (ITER_MAX_WITH_KEY, 1) => "key".into(),
-                    ("base.builtin.iter.once", 0) => "value".into(),
-                    ("base.builtin.iter.range", 0) => "start".into(),
-                    ("base.builtin.iter.range", 1) => "end".into(),
-                    ("base.builtin.iter.range", 2) => "step".into(),
-                    ("base.builtin.iter.unfold" | "base.builtin.iter.try_unfold", 0) => {
-                        "state".into()
-                    }
-                    ("base.builtin.iter.unfold" | "base.builtin.iter.try_unfold", 1) => "f".into(),
-                    _ => format!("arg{index}"),
-                },
-                ty,
-            })
+            .map(|(name, ty)| Parameter { name, ty })
             .collect(),
-        result: output,
-        effects: if matches!(path, ITER_COLLECT_BUFFER | ITER_MAX_WITH_KEY) {
-            EffectSet {
-                effects: ["mem".into(), "panic".into()].into_iter().collect(),
-                open_row: None,
-            }
-        } else if path == "base.builtin.iter.range" {
-            EffectSet {
-                effects: vec!["mem".into(), "panic".into()],
-                open_row: None,
-            }
-        } else {
-            EffectSet::default()
-        },
-        ownership: OwnershipContract {
-            parameters: vec![
-                if path == "base.builtin.iter.range" {
-                    Ownership::Copy
-                } else {
-                    Ownership::Owned
-                };
-                parameter_count
-            ],
-            result: Ownership::Owned,
+        result,
+        effects: EffectSet {
+            effects: effects.iter().map(|effect| (*effect).into()).collect(),
+            open_row: None,
         },
     }
 }
 
-fn type_parameter(name: &str) -> TypeParameter {
+pub(super) fn type_parameter(name: &str) -> TypeParameter {
     TypeParameter {
         name: name.into(),
         constraints: Vec::new(),
     }
 }
 
-fn value_execution(path: &str) -> ExecutionContractV3 {
-    let direct = direct_symbol(path).is_some();
+/// `source` is the file that implements the operation, if it has a native implementation.
+pub(super) fn value_execution(
+    path: &str,
+    source: Option<&str>,
+    support: IterSupport,
+) -> ExecutionContractV3 {
+    let direct = source.is_some();
     let custom = matches!(
         path,
         "base.builtin.iter.fold" | "base.builtin.iter.collect" | "base.builtin.iter.try_collect"
@@ -727,14 +699,14 @@ fn value_execution(path: &str) -> ExecutionContractV3 {
     ExecutionContractV3 {
         surface_key: SurfaceKey::from_category_path(StdlibCategory::Value, path),
         route,
-        availability: availability(path, direct, custom),
+        availability: availability(support, direct, custom),
         evidence_policy: EvidencePolicy {
             fixtures: vec![if custom {
                 "compiler/backend/llvm/src/codegen.rs".into()
-            } else if direct {
-                direct_source(path).into()
             } else {
-                "compiler/contracts/data/stdlib_implementation_inventory.json".into()
+                source
+                    .unwrap_or("compiler/contracts/data/stdlib_implementation_inventory.json")
+                    .into()
             }],
             required_engines: if direct {
                 vec![Engine::DirectRuntime, Engine::LlvmAot]
@@ -760,50 +732,61 @@ fn value_execution(path: &str) -> ExecutionContractV3 {
     }
 }
 
-fn availability(path: &str, direct: bool, custom: bool) -> AvailabilityContract {
+/// Where an iterator operation runs besides the native runtime and ahead-of-time code.
+#[derive(Clone, Copy, Default)]
+pub(super) struct IterSupport {
+    /// The program that shows the public MIR engine running the operation.
+    pub mir_evidence: Option<&'static str>,
+    pub jit_unaudited: bool,
+    pub wasm_unsupported: bool,
+    pub apple_silicon_only: bool,
+}
+
+fn support(path: &str) -> IterSupport {
+    let mir_evidence = match path {
+        "base.builtin.iter.range" => {
+            Some("tools/reml/tests/fixtures/reliability/modules/segmented_sieve_features.reml")
+        }
+        "base.builtin.iter.all" => {
+            Some("tools/reml/tests/fixtures/reliability/modules/iter_all.reml")
+        }
+        "base.builtin.iter.find" => {
+            Some("tools/reml/tests/fixtures/reliability/modules/markov_chain_features.reml")
+        }
+        "base.builtin.iter.enumerate" => Some("docs/examples/collections/combinations/main.reml"),
+        "base.builtin.iter.unfold" => Some("docs/examples/collections/linked_list/main.reml"),
+        "base.builtin.iter.empty" | "base.builtin.iter.once" | "base.builtin.iter.try_unfold" => {
+            Some("tests/examples/runtime_smoke/std-canonical-collections-try-unfold-smoke.reml")
+        }
+        "base.builtin.iter.try_collect" => {
+            Some("tests/examples/runtime_smoke/std-canonical-collections-try-collect-smoke.reml")
+        }
+        ITER_COLLECT_BUFFER => {
+            Some("tests/examples/runtime_smoke/std-canonical-collections-collect-buffer-smoke.reml")
+        }
+        _ => None,
+    };
+    IterSupport {
+        mir_evidence,
+        jit_unaudited: path == "base.builtin.iter.enumerate",
+        wasm_unsupported: matches!(
+            path,
+            "base.builtin.iter.enumerate" | "base.builtin.iter.range"
+        ),
+        apple_silicon_only: matches!(path, ITER_COLLECT_BUFFER | "base.builtin.iter.enumerate"),
+    }
+}
+
+fn availability(support: IterSupport, direct: bool, custom: bool) -> AvailabilityContract {
     let implemented = direct || custom;
-    let (public_execution, smoke) = match path {
-        "base.builtin.iter.range" => (
-            Availability::Supported,
-            "tools/reml/tests/fixtures/reliability/modules/segmented_sieve_features.reml",
-        ),
-        "base.builtin.iter.all" => (
-            Availability::Supported,
-            "tools/reml/tests/fixtures/reliability/modules/iter_all.reml",
-        ),
-        ITER_MAX_WITH_KEY => (
-            Availability::Supported,
-            "tools/reml/tests/fixtures/reliability/modules/iter_max_with_key.reml",
-        ),
-        "base.builtin.iter.find" => (
-            Availability::Supported,
-            "tools/reml/tests/fixtures/reliability/modules/markov_chain_features.reml",
-        ),
-        "base.builtin.iter.enumerate" => (
-            Availability::Supported,
-            "docs/examples/collections/combinations/main.reml",
-        ),
-        "base.builtin.iter.unfold" => (
-            Availability::Supported,
-            "docs/examples/collections/linked_list/main.reml",
-        ),
-        "base.builtin.iter.empty" | "base.builtin.iter.once" | "base.builtin.iter.try_unfold" => (
-            Availability::Supported,
-            "tests/examples/runtime_smoke/std-canonical-collections-try-unfold-smoke.reml",
-        ),
-        "base.builtin.iter.try_collect" => (
-            Availability::Supported,
-            "tests/examples/runtime_smoke/std-canonical-collections-try-collect-smoke.reml",
-        ),
-        ITER_COLLECT_BUFFER => (
-            Availability::Supported,
-            "tests/examples/runtime_smoke/std-canonical-collections-collect-buffer-smoke.reml",
-        ),
-        "std.collections.iter.collect_table" => (
-            Availability::Supported,
-            "tools/reml/tests/fixtures/reliability/collections/table_storage.reml",
-        ),
-        _ => (Availability::NotAudited, "SIC2-W5"),
+    let (public_execution, smoke) = match support.mir_evidence {
+        Some(evidence) => (Availability::Supported, evidence),
+        None => (Availability::NotAudited, "SIC2-W5"),
+    };
+    let wasm = if support.wasm_unsupported {
+        Availability::Unsupported
+    } else {
+        Availability::NotAudited
     };
     let ev = |status, source: &str| AvailabilityEvidence {
         status,
@@ -857,7 +840,7 @@ fn availability(path: &str, direct: bool, custom: bool) -> AvailabilityContract 
             ),
             row(
                 Engine::Jit,
-                if path == "base.builtin.iter.enumerate" {
+                if support.jit_unaudited {
                     Availability::NotAudited
                 } else {
                     public_execution
@@ -865,29 +848,11 @@ fn availability(path: &str, direct: bool, custom: bool) -> AvailabilityContract 
                 smoke,
             ),
             row(Engine::Interpreter, Availability::NotAudited, "SIC2-W5"),
-            row(
-                Engine::Wasm,
-                if matches!(
-                    path,
-                    "std.collections.iter.collect_table"
-                        | "base.builtin.iter.enumerate"
-                        | "base.builtin.iter.range"
-                ) {
-                    Availability::Unsupported
-                } else {
-                    Availability::NotAudited
-                },
-                "SIC2-W5",
-            ),
+            row(Engine::Wasm, wasm, "SIC2-W5"),
         ],
         targets: vec![
             TargetAvailability {
-                target: if matches!(
-                    path,
-                    ITER_COLLECT_BUFFER
-                        | "std.collections.iter.collect_table"
-                        | "base.builtin.iter.enumerate"
-                ) {
+                target: if support.apple_silicon_only {
                     "arm64-apple-darwin"
                 } else {
                     "native"
@@ -904,19 +869,7 @@ fn availability(path: &str, direct: bool, custom: bool) -> AvailabilityContract 
             },
             TargetAvailability {
                 target: "wasm32-wasip2".into(),
-                availability: ev(
-                    if matches!(
-                        path,
-                        "std.collections.iter.collect_table"
-                            | "base.builtin.iter.enumerate"
-                            | "base.builtin.iter.range"
-                    ) {
-                        Availability::Unsupported
-                    } else {
-                        Availability::NotAudited
-                    },
-                    "SIC2-W5",
-                ),
+                availability: ev(wasm, "SIC2-W5"),
             },
         ],
         required_features: Vec::new(),
@@ -927,10 +880,8 @@ fn direct_symbol(path: &str) -> Option<&'static str> {
     Some(match path {
         "base.builtin.iter.all" => "reml_std_collections_iter_all",
         "base.builtin.iter.any" => "reml_std_collections_iter_any",
-        "std.collections.iter.chunks" => "reml_std_collections_iter_chunks",
         "base.builtin.iter.enumerate" => "reml_std_collections_iter_enumerate_v1",
         "base.builtin.iter.find" => "reml_std_collections_iter_find",
-        ITER_MAX_WITH_KEY => "reml_std_collections_iter_max_with_key_v1",
         "base.builtin.iter.map" => "reml_std_collections_iter_map",
         "base.builtin.iter.filter" => "reml_std_collections_iter_filter",
         "base.builtin.iter.flat_map" => "reml_std_collections_iter_flat_map",
@@ -946,10 +897,7 @@ fn direct_symbol(path: &str) -> Option<&'static str> {
         "base.builtin.iter.collect_list" => "reml_std_collections_iter_collect_list",
         ITER_COLLECT_BUFFER => "reml_std_collections_iter_collect_buffer_v1",
         "base.builtin.iter.collect_map" => "reml_std_collections_iter_collect_map",
-        "std.collections.iter.collect_set" => "reml_std_collections_iter_collect_set",
-        "std.collections.iter.collect_table" => "reml_std_collections_iter_collect_table_v2",
         "base.builtin.iter.try_fold" => "reml_std_collections_iter_try_fold",
-        "std.collections.iter.windows" => "reml_std_collections_iter_windows",
         _ => return None,
     })
 }
@@ -961,7 +909,7 @@ fn direct_source(path: &str) -> &'static str {
         | "base.builtin.iter.range"
         | "base.builtin.iter.unfold"
         | "base.builtin.iter.try_unfold" => "runtime/src/prelude/iter_ffi.rs",
-        "base.builtin.iter.empty" | "base.builtin.iter.once" | ITER_MAX_WITH_KEY => {
+        "base.builtin.iter.empty" | "base.builtin.iter.once" => {
             "runtime/src/collections_iter_abi.rs"
         }
         "base.builtin.iter.collect_list" => "runtime/src/stdlib/collections/abi.rs",
@@ -979,35 +927,17 @@ fn pointer() -> AbiType {
 
 fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
     let symbol = direct_symbol(path)?;
-    let parameter = |name: &str| AbiParameter {
-        name: name.into(),
-        ty: pointer(),
-        ownership: Ownership::Borrowed,
-    };
-    let mut parameters = match path {
+    let parameters = match path {
         "base.builtin.iter.all"
         | "base.builtin.iter.any"
         | "base.builtin.iter.find"
-        | ITER_MAX_WITH_KEY
         | "base.builtin.iter.map"
         | "base.builtin.iter.filter"
         | "base.builtin.iter.flat_map" => {
             vec![parameter("iter"), parameter("closure")]
         }
         "base.builtin.iter.zip" => vec![parameter("left"), parameter("right")],
-        "base.builtin.iter.drop"
-        | "base.builtin.iter.take"
-        | "std.collections.iter.chunks"
-        | "std.collections.iter.windows" => vec![
-            parameter("iter"),
-            AbiParameter {
-                name: "count".into(),
-                ty: AbiType::Scalar {
-                    scalar: AbiScalar::I64,
-                },
-                ownership: Ownership::Copy,
-            },
-        ],
+        "base.builtin.iter.drop" | "base.builtin.iter.take" => vec![parameter("iter"), count()],
         "base.builtin.iter.from_generator" => vec![parameter("generator")],
         "base.builtin.iter.empty" => vec![],
         "base.builtin.iter.once" => vec![parameter("value")],
@@ -1027,17 +957,62 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
         "base.builtin.iter.collect_list"
         | "base.builtin.iter.enumerate"
         | ITER_COLLECT_BUFFER
-        | "base.builtin.iter.collect_map"
-        | "std.collections.iter.collect_set"
-        | "std.collections.iter.collect_table" => vec![parameter("iter")],
+        | "base.builtin.iter.collect_map" => vec![parameter("iter")],
         "base.builtin.iter.try_fold" => {
             vec![parameter("iter"), parameter("init"), parameter("closure")]
         }
         _ => unreachable!("direct iter ABI"),
     };
-    let source = direct_source(path);
-    let bool_result = matches!(path, "base.builtin.iter.all" | "base.builtin.iter.any");
-    Some(ArtifactAbiContractV3 {
+    let mut abi = native_abi(path, symbol, direct_source(path), parameters);
+    if matches!(path, "base.builtin.iter.all" | "base.builtin.iter.any") {
+        if let AbiShape::Explicit {
+            result,
+            result_ownership,
+            ..
+        } = &mut abi.shape
+        {
+            *result = AbiType::Scalar {
+                scalar: AbiScalar::Bool,
+            };
+            *result_ownership = Ownership::Copy;
+        }
+    }
+    if path == ITER_COLLECT_BUFFER {
+        abi.providers[0].target = "arm64-apple-darwin".into();
+    }
+    if path == "base.builtin.iter.from_generator" {
+        abi.native_owner =
+            "runtime/native/src/std_collections_iter_exports.c (weak link fallback)".into();
+    }
+    Some(abi)
+}
+
+pub(super) fn parameter(name: &str) -> AbiParameter {
+    AbiParameter {
+        name: name.into(),
+        ty: pointer(),
+        ownership: Ownership::Borrowed,
+    }
+}
+
+pub(super) fn count() -> AbiParameter {
+    AbiParameter {
+        name: "count".into(),
+        ty: AbiType::Scalar {
+            scalar: AbiScalar::I64,
+        },
+        ownership: Ownership::Copy,
+    }
+}
+
+/// An operation of the Rust runtime that returns an owned value.
+pub(super) fn native_abi(
+    path: &str,
+    symbol: &str,
+    source: &str,
+    parameters: Vec<AbiParameter>,
+) -> ArtifactAbiContractV3 {
+    ArtifactAbiContractV3 {
         abi_key: AbiKey::new(format!("abi:value:{path}")),
         owner: AbiOwnerKey::Surface {
             key: SurfaceKey::from_category_path(StdlibCategory::Value, path),
@@ -1045,49 +1020,25 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
         logical_operation: path.into(),
         calling_convention: CallingConvention::C,
         shape: AbiShape::Explicit {
-            parameters: std::mem::take(&mut parameters),
-            result: if bool_result {
-                AbiType::Scalar {
-                    scalar: AbiScalar::Bool,
-                }
-            } else {
-                pointer()
-            },
-            result_ownership: if bool_result {
-                Ownership::Copy
-            } else {
-                Ownership::Owned
-            },
+            parameters,
+            result: pointer(),
+            result_ownership: Ownership::Owned,
             failure: FailureEnvelope::None,
         },
         providers: vec![ArtifactProvider {
             artifact: ArtifactKind::RustStaticlib,
-            target: if path == ITER_COLLECT_BUFFER {
-                "arm64-apple-darwin"
-            } else {
-                "native"
-            }
-            .into(),
+            target: "native".into(),
             feature_condition: Vec::new(),
             symbol: symbol.into(),
             role: ProviderRole::Canonical,
             strength: ArtifactProviderStrength::StrongRust,
-            abi_variant: if path == "std.collections.iter.collect_table" {
-                "std-collections-iter-table-v2"
-            } else {
-                "std-collections-iter-v1"
-            }
-            .into(),
+            abi_variant: "std-collections-iter-v1".into(),
             source_owner: source.into(),
             implementation_hook: None,
         }],
         runtime_owner: source.into(),
-        native_owner: if path == "base.builtin.iter.from_generator" {
-            "runtime/native/src/std_collections_iter_exports.c (weak link fallback)".into()
-        } else {
-            "not-applicable".into()
-        },
-    })
+        native_owner: "not-applicable".into(),
+    }
 }
 
 #[cfg(test)]
@@ -1096,20 +1047,20 @@ mod tests {
     use crate::stdlib::v3::validate_contract_v3;
 
     #[test]
-    fn collections_iter_contract_classifies_28_values_12_types_and_18_constructors() {
+    fn collections_iter_contract_classifies_23_values_12_types_and_18_constructors() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).expect("iter contract valid");
-        assert_eq!(contract.surfaces.len(), 58);
-        assert_eq!(contract.frontend.len(), 58);
-        assert_eq!(contract.execution.len(), 28);
-        assert_eq!(contract.artifact_abis.len(), 25);
+        assert_eq!(contract.surfaces.len(), 53);
+        assert_eq!(contract.frontend.len(), 53);
+        assert_eq!(contract.execution.len(), 23);
+        assert_eq!(contract.artifact_abis.len(), 20);
         assert_eq!(
             contract
                 .execution
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            25
+            20
         );
         assert_eq!(
             contract

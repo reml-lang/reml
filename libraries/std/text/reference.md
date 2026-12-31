@@ -33,7 +33,7 @@
 | 補間や書式指定を使い、I/O・診断へ接続する | [§6.2](#62-文字列補間と-format)・[§7](#7-io--diagnostics-との接続) |
 | Unicodeの型、位置のcache、統計を確認する | [Unicode節§4](#4-unicode-型と基本契約)・[§4.2](#42-graphemeseq-の-index-cache--stats-契約) |
 | 正規化・ケース変換・幅、データ版、安全性、外部符号化を確認する | Unicode節の[§5](#5-正規化ケース変換幅調整)・[§5.2](#52-component別unicode-data)・[§7](#7-セキュリティと運用)・[§8](#8-エンコーディング境界-api) |
-| regexの現行APIと計画する連携を確認する | [§10](#10-stdtextregex)。currentとplannedを読み分ける |
+| 正規表現で文字列を調べ、置き換える | [§10](#10-stdtextregex) |
 | templateと公式packageの契約を確認する | [§11](#11-stdtexttemplate)。移行関係は[§11.8](#118-officialtext-product境界)、package-nativeの型・制限は[§11.9](#119-reml-official-text-v01-contract)を読む |
 | 幅に応じた整形を行う | [§12](#12-stdtextpretty)。`Doc`の構成、レイアウト、例の順に読む |
 
@@ -539,7 +539,7 @@ fn finish_with_effects(builder: TextBuilder) -> Result<(string, EffectSet), Unic
 | literal / grapheme列の置換 | 左から右へ非重複で全置換する。空patternでは暗黙挿入せず、`InvalidRange`の`Err`を返す |
 | `finish_with_effects` | 監査・回帰テスト向けの補助API。通常利用では`finish`を優先する |
 
-current source surfaceの`TextPattern`は、上記の2正準constructorだけを持つ。bare形とdot区切り形は次期majorまでの互換aliasである。regex置換variantはplannedであり、regex検索の契約は本章後半の`std.text.regex`を参照する。
+current source surfaceの`TextPattern`は、上記の2正準constructorだけを持つ。bare形とdot区切り形は次期majorまでの互換aliasである。正規表現による検索と置換には、本章後半の[`std.text.regex`](#10-stdtextregex)を使う。
 
 ### リテラル検索と正準等価検索
 
@@ -1053,7 +1053,7 @@ let bytes = Unicode.utf16_range_to_utf8_bytes("界e\u{0301}🙂", emoji)
 
 | 担当節 | 扱う契約 |
 | --- | --- |
-| [`std.text.regex`](#10-stdtextregex) | pattern実行、Unicode profile、regex capability |
+| [`std.text.regex`](#10-stdtextregex) | パターンの変換、検索、グループ、置換 |
 | [`std.text.template`](#11-stdtexttemplate) | template segment、filter registry、render policy |
 | [`std.text.pretty`](#12-stdtextpretty) | `Doc` layout API、CST printer |
 
@@ -1069,123 +1069,116 @@ parser metadataやCSTの構造定義自体は[`std.parse.*`](../parse/reference.
 
 ## 10. `std.text.regex`
 
-この節では、regexのcurrent APIと型、Unicode profileの運用、plannedなparse連携とcapability・監査連携の順に説明する。最初にメタデータと位置付けを確認し、現行契約と将来案を読み分ける。
+実行時に受け取ったパターンで文字列を調べ、置き換える。パターンがソースに書いてあるときは、`match` の[正規表現パターン](../../../spec/values/patterns.md#正規表現パターン)も使える。受け付ける書き方は同じで、不正なパターンの報告だけが違う。`match` は型検査のとき、`compile` は実行時に `Err` で報告する。
 
-### 10.1 仕様メタデータ
+`match` のパターンは文字列の全体と照合する。この節の操作は、文字列のどこかに一致する部分を探す。全体と照合するときは `^(?:…)$` と書く。
 
-| 項目 | 内容 |
-| --- | --- |
-| ステータス | 正式仕様 |
-| 正準名 | `std.text.regex` |
-| 効果タグ | `effect {regex}`, `effect {unicode}`, `effect {audit}` |
-| 契約参照モジュール | `std.text`, `std.text.unicode`, `std.errors.diagnostic` |
-| 相互参照 | [`std.text`](reference.md), [`std.parse`](../parse/reference.md), [`std.system`](../system/reference.md) |
-
-「正式仕様」は文書の区分を示す。個々のAPIがどのengine・targetで提供され、検証されたかは別に確認する。効果タグは本節で扱う分類であり、個別操作の効果要件は、それぞれの契約と対応付けて読む。契約参照モジュールと、利用者が必要とするimportやpackage artifactも区別する。
-
-### 10.2 位置付け
-
-`std.text.regex`は、regex API、Unicode profileの運用、pattern実行契約の正本である。parseと接続する場合も、本節はtext側のpattern契約を扱う。関連する責務は次の正本へ委譲する。
-
-| 責務 | 正本・委譲先 |
-| --- | --- |
-| parserの意味論 | `std.parse.*` |
-| diagnosticsの意味論 | `std.errors.diagnostic` |
-| report / transport | 診断の出力 |
-| compile / timeout / cache / capability境界の監査event命名 | 監査の記録 |
-
-以下のcurrent APIと、後続のplannedなparse連携・capability/監査連携を読み分ける。関連機能の名前があることだけで、current実装での提供や監査送出まで保証したとは扱わない。
-
-### 10.3 current API と型
-
-最初に、最小の3操作とOptions/Errorの宣言を示す。型の宣言、公開pathの登録、各実行方式で扱える値の表現を分けて確認する。
+### 10.1 型と操作
 
 ```reml
-fn options.default() -> RegexOptions
-fn compile(pat: string, options: RegexOptions) -> Result<RegexHandle, RegexError>
-fn is_match(rx: RegexHandle, text: string) -> bool
-
 type RegexOptions = {
-  literal: bool = false,
-  max_ast_nodes: int = 4096,
+  literal: bool,
+  max_ast_nodes: int,
 }
 
 type RegexError = {
   kind: RegexErrorKind,
-  span: Option<Span>,
   message: string,
-  suggested_profile: Option<UnicodeClassProfile>,
 }
 
 enum RegexErrorKind =
   | Syntax
-  | InvalidRange
-  | UnsupportedUnicodeClass
-  | UnsupportedFlag
-  | TooManyNodes
-  | Timeout
-  | CapabilityRequired
+  | Unsupported
+  | TooLarge
+  | UnknownGroup
 
+type Match = {
+  start: uint,
+  end: uint,
+  text: string,
+}
+
+type Captures = {
+  groups: List<Option<Match>>,
+}
+
+enum Replacement =
+  | Literal(string)
+  | Expand(string)
+
+fn options.default() -> RegexOptions
+fn compile(pattern: string, options: RegexOptions) -> Result<Regex, RegexError>
+fn is_match(regex: Regex, text: string) -> bool
+fn find(regex: Regex, text: string) -> Option<Match>
+fn captures(regex: Regex, text: string) -> Option<Captures>
+fn replace(regex: Regex, text: string, replacement: Replacement, limit: Option<uint>) -> Result<string, RegexError>
+fn to_diagnostic(error: RegexError) -> Diagnostic
 ```
 
-**公開登録と実行の範囲。** 最小のsource／MIR面は、上の`options.default`、`compile`、`is_match`である。現在のcatalogとfrontendには、`run_mode.default`、`run`、`to_diagnostic`の登録もある。従来の「`run`と`to_diagnostic`はsource面へ未昇格」という説明を、この登録状況へ更新する。登録されていることと、MIR・nativeの提供や返値の表現まで一致することは別である。
+`Regex` は変換済みのパターンで、中身は公開しない。複製しても同じものを共有するので、一度作って何度でも使える。
 
-packageへの移行・compatibility placementとAPI IDの扱いは、後続の§11.8 / §11.9で定める。そこでの`official.text`契約を、最小面の`RegexHandle`や`is_match -> bool`へそのまま置き換えない。
-
-| Option | 条件・意味 |
+| 操作 | 結果 |
 | --- | --- |
-| `literal` | 既定値は`false`。`true`ではmeta文字を無効化し、安全なstring-search経路として扱う |
-| `max_ast_nodes` | 既定値は`4096`。patternのbyte長ではなく、`regex-syntax`が正規化したHIR／構文木のnode数を数える |
+| `is_match` | 一致する部分があれば `true` |
+| `find` | 最も左の一致。なければ `None` |
+| `captures` | 最も左の一致と、その中のグループ。`groups[0]` は一致の全体で、後ろにグループが番号順に並ぶ。一致に使われなかったグループは `None` |
+| `replace` | 左から順に置き換えた文字列。`limit` が `Some(n)` なら最大 `n` 件、`None` ならすべて |
 
-`RegexError`は、宣言に示した4fieldと7kindを参照する。この宣言と、Rust helperの内部エラー、MIRの失敗値、診断変換で保存される情報との対応は、下のF301で照合する。型や一部のfieldが受理されることだけで、全fieldの取得や情報保存を検証済みとはしない。
+`Match` の `start` と `end` は、`text` に渡した文字列の UTF-8 バイト位置で、`end` は一致の直後を指す。`std.text.slice_by_byte` にそのまま渡せる。`Match.text` は一致した部分の複製で、元の文字列を参照しない。
 
-**runtime `run`の範囲。** `start_at` / `end_at`はUTF-8 byte offsetである。範囲の逆転、範囲外、char boundary違反は、sliceする前に検査し、`regex.range.invalid`へ分類する。これらの入力でpanicしてはならない。
+```reml
+use std.text.regex as Regex
 
-**将来案。** flags、GraphemeMode、timeout、audit sink、JIT capability、custom Unicode setはricher planned surfaceであり、current保証ではない。
+fn main() -> int = {
+  match Regex.compile(r"(?P<year>\d{4})-(\d{2})", Regex.options.default()) with
+  | .Ok(date) -> {
+      match Regex.find(date, "開始 2026-12") with
+      | .Some(found) -> println("{found.start}..{found.end} {found.text}")
+      | .None -> println("なし")
+      match Regex.replace(date, "2026-12", Replacement.Expand(r"$2/${year}"), None) with
+      | .Ok(text) -> println(text)
+      | .Err(error) -> println(error.message)
+    }
+  | .Err(error) -> println(error.message)
+  0
+}
+```
 
-**公開型・値表現・情報保存の照合（F105・F301）:** 宣言と登録、最小MIR面と追加登録、Rust/nativeのowner・失敗表現は実行台帳で追跡する。Optionsのrecordと内部constructor、Errorの4field/7kind、資源上限・範囲・診断の対応を生成元からconsumerまで確認する。内部表現に合わせた公開型の変更、未記載の負数・上限規則、全engine提供や診断送出の保証は、ここで補わない。
+出力は次のとおり。
 
-### 10.4 Unicode profile 運用
+```text
+7..14 2026-12
+12/2026
+```
 
-現在使うデータと、将来選べるようにする機能を分ける。
+### 10.2 パターンの規則
 
-| 現行の範囲 | 内容 |
+- 文字の単位は Unicode の1文字（スカラ値）である。`\d`、`\s`、`\w`、`\b` は ASCII だけを対象にし、`\p{…}` と `(?i)` は Unicode の表を使う。表の版は[component別Unicode data](#52-component別unicode-data)に示す。
+- 後方参照、先読み、後読みは使えない。照合の時間は、入力の長さに比例する。
+- `literal: true` では、パターンの記号を文字として扱う。利用者が入力した語を探すときに使う。
+- `max_ast_nodes` は、パターンの構文木の節の数の上限である。パターンの長さではない。既定値は 4096、負の数ではどのパターンも受け付けない。変換した結果が大きすぎるパターンも `TooLarge` になる。
+
+### 10.3 置換
+
+| 指定 | `$` の扱い |
 | --- | --- |
-| regex class data | `regex-syntax 0.8.8`のUnicode 16.0.0 tableを使う |
-| sourceからの版選択 | 別versionを選択するprofile APIは、まだない |
+| `Replacement.Literal` | そのままの文字 |
+| `Replacement.Expand` | `$1`、`$name`、`${name}` をグループの文字列に、`$$` を `$` に置き換える。`$0` は一致の全体 |
 
-custom set、`\\p{dsl:Name}`、version selector、過去version互換tableはplannedである。現在のデータ版は、前半の[component別Unicode data](#52-component別unicode-data)と対応付けて読む。
+`$2x` は `2x` という名前のグループを指す。続けて文字を書くときは `${2}x` とする。パターンにないグループを指定すると、文字列の中に一致がなくても `UnknownGroup` を返す。一致に使われなかったグループは空文字列になる。
 
-crate更新時は、class／case-insensitiveの差分とHIR node countを再検証し、current data versionを更新する。ライブラリやデータの版記述と、更新後の差分検証は別々に確認する。
+### 10.4 失敗
 
-### 10.5 planned parse 連携
+| `RegexErrorKind` | 返す操作 | `to_diagnostic` のコード |
+| --- | --- | --- |
+| `Syntax` | `compile` | `regex.syntax` |
+| `Unsupported` | `compile` | `regex.unsupported_feature` |
+| `TooLarge` | `compile` | `regex.too_large` |
+| `UnknownGroup` | `replace` | `regex.replacement.unknown_group` |
 
-この節は、計画するparse連携の条件と責務を示す。ここで挙げるprofileの参照点や設定名を、current APIへ実装済みのfieldや版選択機能として読み替えない。
+`message` は、わかる場合はパターンの中のバイト範囲を含む。文面は変わることがあるので、種類は `kind` で判別する。
 
-| 関心 | planned連携での処理・条件 |
-| --- | --- |
-| 結果の変換 | `std.parse`側の派生combinatorが、`run`の結果をparserの`Reply`へ変換する |
-| Unicode版の整合 | `RegexHandle.unicode_profile.version`と`RunConfig.extensions["regex"].unicode_profile`が一致しない場合、`regex.unicode.mismatch`を生成する |
-| 位置の整合 | `regex_token`由来のspan計算を、byte単位だけでなくgrapheme幅とも整合させる。位置の単位と表示幅の対応を確認する |
-| メモ化の昇格 | `find_all = true`や`GraphemeMode`が内部memo policyの昇格を要求する場合は、その事実をdiagnosticsとauditに残す |
-
-parse側が保持するのは、`RegexHandle`を受け取る派生parser面と、`Reply` / `Span` / diagnosticsへの正規化責務だけである。接続側の定義は[`std.parse`](../parse/reference.md)の§10を参照する。
-
-**条件と位置の照合（F302）:** 本節の版不一致時の診断生成と、[`std.parse`](../parse/reference.md) §10.4の「診断化して実行を止めてよい」の対応、profileの公開形、byte位置とgrapheme幅、メモ化昇格の条件・観測を実行台帳F302で確認する。両章の義務を一律に強めたり弱めたりせず、未記載の既定値・失敗段階・停止規則はここで補わない。
-
-### 10.6 planned capability・監査との整合
-
-計画する機能では、実行の権限、監査eventの送出、実行統計の収集を分けて扱う。
-
-| 条件・対象 | planned連携での要件 |
-| --- | --- |
-| `PatternFlag::Jit`を指定する | [能力の検査](../../../runtime/reference/diagnostics-audit-capabilities.md)にあるregex JIT capabilityを必要とする |
-| `audit`を指定する | `regex.match`、`regex.timeout`、`regex.memo.promoted`などのeventを監査へ送る |
-| 実行統計を収集する | opt-inとし、常時コストを発生させない |
-
-current runtimeはRust `regex 1.12.2`を使う。JIT／PCRE2相当engineをcurrentの前提にはせず、導入時には別capability contractを必要とする。
-
-**認可・観測・送出の照合（F302）:** 具体的なcapability登録とStage、`audit`の指定と共通event分類、統計のopt-in、sinkへの情報保存・送出失敗の対応は、[`std.system`](../system/reference.md)の正本と実行台帳F302で照合する。統計の収集条件を、共通監査ポリシー全体の抑止条件と同一視しない。新しいflag・capability ID・既定の収集動作は、ここでは選択しない。
+MIR 実行とネイティブ AOT は同じ照合の実装を使い、結果も同じになる。WebAssembly では使えない。WebAssembly で固定のパターンを使うときは、`match` の正規表現パターンを使う。
 
 ## 11. `std.text.template`
 
@@ -1351,48 +1344,26 @@ template固有失敗の既定domainは`DiagnosticDomain::Template`とする。�
 
 | 移行対象 | API IDと互換性 |
 | --- | --- |
-| regexの`compile` / `is_match`、templateの`compile` / `render_to_string` | 別API IDを持つ`official.text.regex.compile` / `is_match`、`official.text.template.compile` / `render`へのcompatibility forwarderとして扱う。`render_to_string`から`render`への対応は、package移動と同時に生じる名称移行である |
-| regexの`options.default` / `run_mode.default` / `to_diagnostic`、templateの`to_diagnostic` | API IDを維持したまま`official.text`へpackage relocationする。現行`std.text`物理面はplacement compatibilityとして残る |
+| templateの`compile` / `render_to_string` | 別API IDを持つ`official.text.template.compile` / `render`へのcompatibility forwarderとして扱う。`render_to_string`から`render`への対応は、package移動と同時に生じる名称移行である |
+| templateの`to_diagnostic` | API IDを維持したまま`official.text`へpackage relocationする。現行`std.text`物理面はplacement compatibilityとして残る |
 
 移行先は、`reml-official-text` packageを明示的にimportする公開面である。preludeへ再exportしない。配布artifactとtarget frontend projectionがない段階では、core compilerへ`official.text`をbuiltin注入しない。package-nativeの型・署名・制限とartifactの条件は、次の§11.9で読む。
 
-**実装・移行記録。** 現在のv3 catalogでは、上の8つの`std.text`物理面は明示的`unsupported`である。`official.text`のcatalogは、解決済みartifactを前提に19のpackage valueとversioned direct-native routeを持つ。この2つの経路を、互換関係やAPI IDだけから同じ提供状態とはみなさない。
+**実装・移行記録。** 現在のv3 catalogでは、上の3つの`std.text`物理面は明示的`unsupported`である。`official.text`のcatalogは、解決済みartifactを前提に7つのpackage valueとversioned direct-native routeを持つ。この2つの経路を、互換関係やAPI IDだけから同じ提供状態とはみなさない。
 
-従来の「provider接続はP50 function driftで別途閉じる」という記述は、接続前の計画である。2026-09-17のofficial.text第1 sliceとtest-only sliceは、package側の7 APIと4 APIをそれぞれ閉じた記録として読む。Rustのregex / template extension moduleと過去の実行証拠だけを根拠に、旧`std.text`経路の接続済み化や、未監査engine・targetへの対応拡大を行わない。現在の提供範囲と再開条件は、[P80最終handoff](../maintenance.md)と各catalogを照合する。
+従来の「provider接続はP50 function driftで別途閉じる」という記述は、接続前の計画である。2026-09-17のofficial.text第1 sliceとtest-only sliceは、package側の7 APIと4 APIをそれぞれ閉じた記録として読む。Rustのtemplate extension moduleと過去の実行証拠だけを根拠に、旧`std.text`経路の接続済み化や、未監査engine・targetへの対応拡大を行わない。現在の提供範囲と再開条件は、[P80最終handoff](../maintenance.md)と各catalogを照合する。
 
 `std.text` sourceの削除は未承認である。移行先の先行提供、利用観測、deprecation、exact fix-it、移行期間、明示的なremoval authorizationが揃うまで保持する。上のslice完了だけで、削除条件を満たしたとは扱わない。
 
 ### 11.9 `reml-official-text` v0.1 contract
 
-`official.text`は、`reml-official-text` artifactが解決されたときだけ有効にする。Reml coreへのbuiltin登録やpreludeへの再exportは行わない。現行`std.text.regex` / `std.text.template`の公開identityは保持する。
+`official.text`は、`reml-official-text` artifactが解決されたときだけ有効にする。Reml coreへのbuiltin登録やpreludeへの再exportは行わない。現行`std.text.template`の公開identityは保持する。正規表現はパッケージに含めず、[`std.text.regex`](#10-stdtextregex)を使う。
 
-パッケージの17 valueは、パッケージ固有の13 valueと、API IDを維持して移転する4 valueからなる。互換入口・名称移行・placement compatibilityの関係は、前の[§11.8](#118-officialtext-product境界)を参照する。
+パッケージの7 valueは、パッケージ固有の6 valueと、API IDを維持して移転する`to_diagnostic`からなる。互換入口・名称移行・placement compatibilityの関係は、前の[§11.8](#118-officialtext-product境界)を参照する。
 
-次の宣言断片で、compiled owner、検索・置換の結果と指定、templateの値と制限、各APIの完全署名を確認する。宣言後の説明は、既定値、所有権、置換、上限、templateの対応範囲、targetの順に読む。
+次の宣言断片で、compiled owner、templateの値と制限、各APIの完全署名を確認する。宣言後の説明は、既定値、所有権、上限、templateの対応範囲、targetの順に読む。
 
 ```reml
-pub opaque type Regex
-
-pub type Match = {
-  start: USize,
-  end: USize,
-  text: string,
-}
-
-pub type Captures = {
-  groups: List<Option<Match>>,
-}
-
-pub type RegexRunMode = {
-  start_at: Option<USize>,
-  end_at: Option<USize>,
-  find_all: bool,
-}
-
-pub enum Replacement =
-  | Literal(string)
-  | Expand(string)
-
 pub opaque type Template
 pub opaque type TemplateFilters
 
@@ -1417,15 +1388,6 @@ pub type RenderOptions = {
   max_output_bytes: USize,
 }
 
-fn official.text.regex.compile(pattern: string, options: RegexOptions) -> Result<Regex, RegexError>
-fn official.text.regex.is_match(regex: Regex, text: string) -> Result<bool, RegexError>
-fn official.text.regex.find(regex: Regex, text: string) -> Result<Option<Match>, RegexError>
-fn official.text.regex.captures(regex: Regex, text: string) -> Result<Option<Captures>, RegexError>
-fn official.text.regex.replace(regex: Regex, text: string, replacement: Replacement, limit: USize) -> Result<string, RegexError>
-fn official.text.regex.options.default() -> RegexOptions
-fn official.text.regex.run_mode.default() -> RegexRunMode
-fn official.text.regex.to_diagnostic(error: RegexError) -> Diagnostic
-
 fn official.text.template.compile(source: string, limits: TemplateLimits) -> Result<Template, TemplateError>
 fn official.text.template.compile_with_filters(source: string, limits: TemplateLimits, filters: TemplateFilters) -> Result<Template, TemplateError>
 fn official.text.template.filters.empty() -> TemplateFilters
@@ -1437,36 +1399,16 @@ fn official.text.template.to_diagnostic(error: TemplateError) -> Diagnostic
 
 **公開署名と既定値。** `Text` / `usize`という仕様内別名に依存せず、公開署名では`string` / `USize`に正規化する。上の位置・上限・件数の型は、package catalogと既存の完全署名の決定に合わせて`USize`とする。
 
-`RegexOptions.bounded()`、`TemplateLimits.safe()`、`RenderOptions.escaped()`のdefault引数はfrontendが暗黙合成しない。呼出しでは、完全署名に従って引数を明示する。
+`TemplateLimits.safe()`、`RenderOptions.escaped()`のdefault引数はfrontendが暗黙合成しない。呼出しでは、完全署名に従って引数を明示する。
 
-| API | 既定値 |
-| --- | --- |
-| `options.default()` | `literal = false`、`max_ast_nodes = 4096` |
-| `run_mode.default()` | `start_at = None`、`end_at = None`、`find_all = false` |
+**値と所有権。** `Template`は、変更不能なコンパイル済み構造を所有する値（immutable compiled owner）である。copy時は外側ownerをretainし、最後のdropでcompile graphを1回だけ解放する。実行APIはownerをconsumeせず、call中だけborrowする。
 
-**値と所有権。** `Regex`と`Template`は、変更不能なコンパイル済み構造を所有する値（immutable compiled owner）である。copy時は外側ownerをretainし、最後のdropでcompile graphを1回だけ解放する。実行APIはownerをconsumeせず、call中だけborrowする。
-
-| 値・操作 | 保持する情報・所有権 |
-| --- | --- |
-| `Match` | `start` / `end`は入力`string`のUTF-8 byte offset。`0 <= start <= end <= byte_len(text)`かつchar boundaryである |
-| `Match.text` | 一致領域の独立したowned copy。入力bufferをborrowし続けない |
-| `Captures.groups` | `groups[0]`は全体一致、後続はcapture group順 |
-| `to_diagnostic` | typed errorをborrowし、`std.errors.diagnostic.Diagnostic`の23-field owned表現を返す |
-
-**置換。** replacementの種類によって、`$`の扱いを分ける。
-
-| 指定 | 展開規則 |
-| --- | --- |
-| `Replacement::Literal` | `$`を含む全byteをliteralとして扱う |
-| `Replacement::Expand` | `$0`と`$name`を展開する |
-
-`limit = 0`は置換なし、`limit > 0`は左から最大`limit`件とする。未定groupとoutput上限超過は、typed `RegexError`で失敗する。
+`to_diagnostic`はtyped errorをborrowし、`std.errors.diagnostic.Diagnostic`の21-field owned表現を返す。
 
 **上限の検査。** compile時の入力・構造の検査と、render時の出力の検査を分ける。
 
 | 処理 | 検査・維持する上限 |
 | --- | --- |
-| regex compile | 実行前に`RegexOptions.max_ast_nodes`を検査する |
 | template compile | 実行前に`TemplateLimits`の3上限を検査する |
 | template render | compile済みprogramのnode / depth上限を維持し、`max_output_bytes`を超えるchunkを追加する前に失敗する |
 
@@ -1497,9 +1439,9 @@ HTMLモードは、タグ・属性・コメントの途中や、`script`・`styl
 | Wasm / WASI | 専用providerとfixtureが追加されるまで、`official.text.unsupported_target`でfail closed |
 | その他 | nativeの証拠を外挿しない |
 
-**CLI検証記録。** 2026-12-02 JSTに試験用の解決済みartifactとlockを公開 `reml run` に渡し、macOS arm64のLLVM AOTでregexのコンパイル・検索・capture・置換と、templateのコンパイル・描画を確認した。旧 `std.text` の未提供入口はLLVMのbackend段階で `backend.lowering.unsupported_std_text_api` を返す。同じ公式artifactを渡したWASIでは、名前解決後のbackend段階で表の未対応診断を返した。MIR interpreterでの公式入口はprelinkで `execution.mir.operation_unsupported` になった。 公開CLIの検証記録
+**CLI検証記録。** 2026-12-02 JSTに試験用の解決済みartifactとlockを公開 `reml run` に渡し、macOS arm64のLLVM AOTでtemplateのコンパイル・描画を確認した。旧 `std.text` の未提供入口はLLVMのbackend段階で `backend.lowering.unsupported_std_text_api` を返す。同じ公式artifactを渡したWASIでは、名前解決後のbackend段階で表の未対応診断を返した。MIR interpreterでの公式入口はprelinkで `execution.mir.operation_unsupported` になった。 公開CLIの検証記録
 
-**型・値・制限の照合（F105・F301・F303〜F305）:** packageにおける`RegexOptions` / `RegexError` / `TemplateError`の定義、前節までの同名型とのidentity、値の所有・返値・失敗情報、replacementとnode / depth / output上限の検査は、実行台帳F305で対応付ける。今回の型表記の同期は既存のpackage契約に基づく。未記載の負数・0・範囲外の扱いや、list / objectの表示順・区切り、panic・確保失敗・途中出力の新しい保証は、ここでは選択しない。catalogの登録、過去のfixture、今回読んだsourceを、全境界条件や全engine・targetの新しい実行証拠とは扱わない。
+**型・値・制限の照合（F105・F303〜F305）:** packageにおける`TemplateError`の定義、前節までの同名型とのidentity、値の所有・返値・失敗情報、node / depth / output上限の検査は、実行台帳F305で対応付ける。今回の型表記の同期は既存のpackage契約に基づく。未記載の負数・0・範囲外の扱いや、list / objectの表示順・区切り、panic・確保失敗・途中出力の新しい保証は、ここでは選択しない。catalogの登録、過去のfixture、今回読んだsourceを、全境界条件や全engine・targetの新しい実行証拠とは扱わない。
 
 ## 12. `std.text.pretty`
 
