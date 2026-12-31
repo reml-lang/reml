@@ -376,7 +376,7 @@ fn std_parse_fail_with_expectations_binding_is_typechecked() {
     let report = typecheck_source(
         r#"
 use std.parse as Parse
-use std.collections.list as List
+use base.builtin.list as List
 
 fn parser() -> Parser<int> {
   std.parse.fail_with_expectations(
@@ -553,7 +553,7 @@ fn main() -> int {
 fn mini_lisp_combinator_sample_is_typechecked() {
     let report = typecheck_source(
         r#"
-use std.collections.list as List
+use base.builtin.list as List
 use std.parse as Parse
 
 fn sc() -> Parser<()> {

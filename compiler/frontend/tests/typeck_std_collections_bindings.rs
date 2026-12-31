@@ -25,7 +25,7 @@ fn typecheck_source(source: &str) -> TypecheckReport {
 fn concrete_list_binding_rejects_element_type_drift() {
     let report = typecheck_source(
         r#"
-use std.collections.list as List
+use base.builtin.list as List
 
 fn main() -> int {
   let numbers = List.push_back(List.empty(), 1)
@@ -52,7 +52,7 @@ fn main() -> int {
 fn concrete_map_binding_rejects_key_type_drift() {
     let report = typecheck_source(
         r#"
-use std.collections.map as Map
+use base.builtin.map as Map
 
 fn main() -> int {
   let first = Map.insert(Map.empty_map(), "chapter", 6)
@@ -79,9 +79,9 @@ fn main() -> int {
 fn collection_keys_require_stable_value_comparison() {
     let report = typecheck_source(
         r#"
-use std.collections.iter as Iter
-use std.collections.list as List
-use std.collections.map as Map
+use std.collections.iter as StdIter
+use base.builtin.list as List
+use base.builtin.map as Map
 use std.collections.set as Set
 use std.collections.table as Table
 
@@ -107,7 +107,7 @@ fn reject_affine_payload() -> Map<Option<Slot<int>>, int> =
   Map.insert(Map.empty(), Some(Slot(1)), 42)
 
 fn reject_collected_keys(keys: List<List<int>>) -> Result<CollectOutcome<Set<List<int>>>, CollectError> =
-  Iter.collect_set(List.iter(keys))
+  StdIter.collect_set(List.iter(keys))
 
 fn reject_general<K>(map: Map<K, int>, key: K) -> Option<int> =
   Map.get(map, key)
@@ -131,7 +131,7 @@ fn reject_general<K>(map: Map<K, int>, key: K) -> Option<int> =
 fn buffer_push_requires_the_buffer_element_type() {
     let report = typecheck_source(
         r#"
-use std.collections.buffer as Work
+use base.builtin.buffer as Work
 
 fn wrong() -> Unit {
   let values: Buffer<int> = Buffer([])
@@ -172,8 +172,9 @@ fn forged() -> Vec<int> {
 fn std_collections_list_canonical_bindings_are_typechecked() {
     let report = typecheck_source(
         r#"
-use std.collections.iter as Iter
-use std.collections.list as List
+use base.builtin.iter as Iter
+use base.builtin.list as List
+use std.collections.list as StdList
 
 fn build(xs: List<int>) -> List<int> {
   let ys = List.singleton(1)
@@ -203,7 +204,7 @@ fn iter_view(xs: List<int>) -> Iter<int> {
 }
 
 fn sorted_pairs(xs: List<(int, int)>) -> List<(int, int)> {
-  List.sort_by(xs, (key, _value) => key)
+  StdList.sort_by(xs, (key, _value) => key)
 }
 
 fn pair_up(xs: List<int>, ys: List<string>) -> List<(int, string)> {
@@ -226,7 +227,7 @@ fn visit_all(xs: List<int>) -> Unit {
 
     assert!(
         report.violations.is_empty(),
-        "std.collections.list の正準名で違反が出ないこと: {:?}",
+        "base.builtin.list の正準名で違反が出ないこと: {:?}",
         report
             .violations
             .iter()
@@ -268,10 +269,10 @@ fn unboxed_via_helper(value: int) -> int {
 fn std_collections_table_and_slot_bindings_are_typechecked() {
     let report = typecheck_source(
         r#"
-use std.collections.map as Map
-use std.collections.list as List
+use base.builtin.map as Map
+use base.builtin.list as List
 use std.collections.table as Table
-use std.collections.slot as SlotOps
+use base.builtin.slot as SlotOps
 
 fn table_roundtrip() -> List<(string, int)> {
   let table: Table<string, int> = Table.new_table()
@@ -355,7 +356,7 @@ fn retired_vec_type_has_no_standard_binding() {
 fn std_collections_table_load_csv_binding_is_typechecked() {
     let report = typecheck_source(
         r#"
-use std.collections.map as Map
+use base.builtin.map as Map
 use std.collections.table as Table
 use std.path as Path
 
@@ -388,7 +389,7 @@ fn mainline() -> Result<bool, Diagnostic> {
 fn std_collections_map_get_binding_is_typechecked() {
     let report = typecheck_source(
         r#"
-use std.collections.map as Map
+use base.builtin.map as Map
 
 fn lookup(map: Map<string, int>) -> Option<int> {
   Map.get(map, "answer")
@@ -411,8 +412,8 @@ fn lookup(map: Map<string, int>) -> Option<int> {
 fn std_collections_map_contains_and_to_list_bindings_are_typechecked() {
     let report = typecheck_source(
         r#"
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.list as List
+use base.builtin.map as Map
 
 fn inspect(map: Map<string, int>) -> List<(string, int)> {
   let _: bool = Map.contains(map, "answer")
@@ -436,8 +437,8 @@ fn inspect(map: Map<string, int>) -> List<(string, int)> {
 fn std_collections_map_from_list_binding_is_typechecked() {
     let report = typecheck_source(
         r#"
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.list as List
+use base.builtin.map as Map
 
 fn build(entries: List<(string, int)>) -> Map<string, int> {
   Map.from_list(entries)
@@ -460,7 +461,7 @@ fn build(entries: List<(string, int)>) -> Map<string, int> {
 fn std_collections_set_from_list_and_to_list_bindings_are_typechecked() {
     let report = typecheck_source(
         r#"
-use std.collections.list as List
+use base.builtin.list as List
 use std.collections.set as Set
 
 fn roundtrip(xs: List<string>) -> List<string> {
@@ -490,9 +491,9 @@ fn difference_and_empty(xs: List<string>, ys: List<string>) -> bool {
 fn std_collections_first_gate_representative_bindings_are_typechecked() {
     let report = typecheck_source(
         r#"
-use std.collections.iter as Iter
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.iter as Iter
+use base.builtin.list as List
+use base.builtin.map as Map
 use std.collections.set as Set
 
 fn entries() -> List<(string, int)> {

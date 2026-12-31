@@ -1,11 +1,11 @@
 // `wrapping` / `saturating` は呼び出しではなく命令になる。型の境界で結果を確かめる。
 
-use std.math
+use base.intrinsics
 
 fn wrap_all(xs: &write [i64], ys: &[i64]) -> () !{write, panic} {
   var i = 0
   while i < len(xs) {
-    xs[i] = math.wrapping.add(xs[i], ys[i])
+    xs[i] = intrinsics.wrapping.add(xs[i], ys[i])
     i = i + 1
   }
 }
@@ -13,7 +13,7 @@ fn wrap_all(xs: &write [i64], ys: &[i64]) -> () !{write, panic} {
 fn saturate_add(xs: &write [i64], ys: &[i64]) -> () !{write, panic} {
   var i = 0
   while i < len(xs) {
-    xs[i] = math.saturating.add(xs[i], ys[i])
+    xs[i] = intrinsics.saturating.add(xs[i], ys[i])
     i = i + 1
   }
 }
@@ -21,7 +21,7 @@ fn saturate_add(xs: &write [i64], ys: &[i64]) -> () !{write, panic} {
 fn saturate_sub(xs: &write [i64], ys: &[i64]) -> () !{write, panic} {
   var i = 0
   while i < len(xs) {
-    xs[i] = math.saturating.sub(xs[i], ys[i])
+    xs[i] = intrinsics.saturating.sub(xs[i], ys[i])
     i = i + 1
   }
 }
@@ -43,5 +43,5 @@ fn main() -> () !{io, write, panic} {
   let top = (max as uint) + (max as uint) + (1 as uint)
   let zero = 0 as uint
   let one = 1 as uint
-  println("uint={math.wrapping.add(top, one) == zero},{math.saturating.add(top, one) == top},{math.saturating.sub(zero, one) == zero}")
+  println("uint={intrinsics.wrapping.add(top, one) == zero},{intrinsics.saturating.add(top, one) == top},{intrinsics.saturating.sub(zero, one) == zero}")
 }

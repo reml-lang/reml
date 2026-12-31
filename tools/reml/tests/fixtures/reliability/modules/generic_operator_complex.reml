@@ -1,4 +1,4 @@
-use std.collections.list as List
+use base.builtin.list as List
 use std.math.complex as C
 
 fn sum<T>(a: T, b: T) -> T where T: Add = a + b

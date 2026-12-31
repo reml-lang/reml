@@ -1,7 +1,7 @@
 module Runtime.Smoke.AuthoringCollectionsTableLifecycle
 
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.list as List
+use base.builtin.map as Map
 use std.collections.table as Table
 
 fn build_table() -> Table<string, int> {

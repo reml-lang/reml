@@ -1,8 +1,10 @@
 // `List`、`Iter`、`Map` に渡した関数のパニックを、起動した側で受け取る。
 use std.concurrency.task as Task
-use std.collections.list as List
-use std.collections.iter as Iter
-use std.collections.map as Map
+use base.builtin.list as List
+use std.collections.list as StdList
+use base.builtin.iter as Iter
+use std.collections.iter as StdIter
+use base.builtin.map as Map
 // 子のパニックは `scope` では受け取れない。標準ライブラリのスコープは `Err` として返す。
 fn caught<T>(work: () -> T) -> Result<T, AsyncError> {
   let options: TaskScopeOptions = { join_timeout: None, cancel_on_timeout: false, origin: None }
@@ -30,8 +32,8 @@ fn main() -> int {
   report("List.find_index", match job5 { | Ok(_) -> false | Err(_) -> true })
   let job6 = caught(() => List.for_each(nums(), x => { let _ = stop(x); () }))
   report("List.for_each", match job6 { | Ok(_) -> false | Err(_) -> true })
-  let job7 = caught(() => List.len(List.sort_by(nums(), stop)))
-  report("List.sort_by", match job7 { | Ok(_) -> false | Err(_) -> true })
+  let job7 = caught(() => List.len(StdList.sort_by(nums(), stop)))
+  report("StdList.sort_by", match job7 { | Ok(_) -> false | Err(_) -> true })
   let job8 = caught(() => List.fold(nums(), "", (a, b) => a + stop(b)))
   report("List.fold", match job8 { | Ok(_) -> false | Err(_) -> true })
   let job9 = caught(() => Result.is_ok(List.from_iter(texts())))
@@ -58,10 +60,10 @@ fn main() -> int {
   report("Iter.zip", match job19 { | Ok(_) -> false | Err(_) -> true })
   let job20 = caught(() => Result.is_ok(Iter.collect_list(Iter.enumerate(texts()))))
   report("Iter.enumerate", match job20 { | Ok(_) -> false | Err(_) -> true })
-  let job21 = caught(() => Result.is_ok(Iter.chunks(texts(), 2)))
-  report("Iter.chunks", match job21 { | Ok(_) -> false | Err(_) -> true })
-  let job22 = caught(() => Result.is_ok(Iter.windows(texts(), 2)))
-  report("Iter.windows", match job22 { | Ok(_) -> false | Err(_) -> true })
+  let job21 = caught(() => Result.is_ok(StdIter.chunks(texts(), 2)))
+  report("StdIter.chunks", match job21 { | Ok(_) -> false | Err(_) -> true })
+  let job22 = caught(() => Result.is_ok(StdIter.windows(texts(), 2)))
+  report("StdIter.windows", match job22 { | Ok(_) -> false | Err(_) -> true })
   let job23 = caught(() => Iter.fold(texts(), "", (a, b) => a + b))
   report("Iter.fold", match job23 { | Ok(_) -> false | Err(_) -> true })
   let job24 = caught(() => Map.len(Map.merge(Map.insert(Map.empty(), 1, 2), Map.insert(Map.empty(), 1, 3), (a, b) => { let _ = stop(a + b); a })))

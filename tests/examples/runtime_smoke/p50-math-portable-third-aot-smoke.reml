@@ -3,8 +3,8 @@ module Runtime.Smoke.P50MathPortableThird
 fn sine(value: float) -> float = std.math.sin(value)
 fn square_root(value: float) -> Result<float, DomainError> = std.math.sqrt(value)
 fn tangent(value: float) -> float = std.math.tan(value)
-fn wrapping_add_int(left: int, right: int) -> int = std.math.wrapping.add(left, right)
-fn wrapping_add_uint(left: uint, right: uint) -> uint = std.math.wrapping.add(left, right)
+fn wrapping_add_int(left: int, right: int) -> int = base.intrinsics.wrapping.add(left, right)
+fn wrapping_add_uint(left: uint, right: uint) -> uint = base.intrinsics.wrapping.add(left, right)
 
 fn main() -> int {
   0

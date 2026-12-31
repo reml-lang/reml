@@ -4,7 +4,7 @@ module Runtime.Smoke.AuthoringPathPortableTestSecond
 // SecurityPolicy validation without filesystem inspection.
 
 use std.path as Path
-use std.collections.list as Lists
+use base.builtin.list as Lists
 
 fn main() -> int {
   let view = Path.from_string("/srv/app/./cache")

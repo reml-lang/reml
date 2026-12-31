@@ -223,6 +223,6 @@ mod tests {
     fn residual_declarations_are_valid() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 129);
+        assert_eq!(contract.surfaces.len(), 114);
     }
 }

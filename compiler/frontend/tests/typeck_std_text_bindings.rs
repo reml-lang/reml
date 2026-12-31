@@ -376,7 +376,7 @@ fn std_text_raw_bytes_constructor_preserves_result_carrier() {
     let report = typecheck_source(
         r#"
 use std.text.bytes as Bytes
-use std.collections.list as List
+use base.builtin.list as List
 
 fn make_raw() -> Result<bytes, UnicodeError> {
   let tail = List.singleton(111)
@@ -473,7 +473,7 @@ fn main() -> int {
 fn std_text_template_extension_bindings_are_typechecked() {
     let report = typecheck_source(
         r#"
-use std.collections.map as Map
+use base.builtin.map as Map
 use std.text.template as Template
 
 fn main() -> int {

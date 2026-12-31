@@ -1,6 +1,6 @@
 module Runtime.Smoke.CollectionsSlotReadWrite
 
-use std.collections.slot as SlotOps
+use base.builtin.slot as SlotOps
 
 fn escaped_slot() -> Slot<int> {
   let original = Slot(41)

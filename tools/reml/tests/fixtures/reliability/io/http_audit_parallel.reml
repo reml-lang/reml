@@ -5,7 +5,7 @@ use std.net.url as Url
 use std.time.duration as Duration
 
 fn configuration() -> ClientConfig {
-  {timeout_ms: Some(2500), max_redirects: 0, default_headers: std.collections.map.empty_map()}
+  {timeout_ms: Some(2500), max_redirects: 0, default_headers: base.builtin.map.empty_map()}
 }
 
 fn request_options(token: Cancellation) -> RequestOptions {

@@ -4,7 +4,7 @@ use super::*;
 use reml_mir::{MirMatchArm, MirPattern};
 
 pub(super) const POP_FRONT: StdApiId =
-    StdApiId::from_canonical_path("std.collections.list.pop_front");
+    StdApiId::from_canonical_path("base.builtin.list.pop_front");
 
 pub(super) const RUNTIME_DECLARATIONS: &str = concat!(
     "  llvm.func @List_u002Epush_front(!llvm.ptr, !llvm.ptr) -> !llvm.ptr\n",

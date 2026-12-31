@@ -1,9 +1,10 @@
 module Runtime.Smoke.P30017OrdinaryCollectionsMirSuccess
 
-use std.collections.buffer as Work
-use std.collections.iter as Iter
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.buffer as Work
+use base.builtin.iter as Iter
+use std.collections.iter as StdIter
+use base.builtin.list as List
+use base.builtin.map as Map
 
 fn main() -> int {
   let values = List.empty()
@@ -18,7 +19,7 @@ fn main() -> int {
 
   let as_list = Iter.collect_list(List.iter(values))
   let as_buffer = Iter.collect_buffer(List.iter(values))
-  let as_set = Iter.collect_set(List.iter(values))
+  let as_set = StdIter.collect_set(List.iter(values))
   let as_map = Iter.collect_map(List.iter(pairs))
 
   match (as_list, as_buffer, as_set, as_map) with

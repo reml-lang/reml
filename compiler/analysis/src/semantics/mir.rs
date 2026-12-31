@@ -4008,7 +4008,7 @@ impl MirExprBuilder {
         };
         let (bind_remaining, remaining) =
             self.bind_internal_operand(format!("__reml_for.{loop_id}.remaining"), iterator, true);
-        let id = StdApiId::from_canonical_path("std.collections.list.pop_front");
+        let id = StdApiId::from_canonical_path("base.builtin.list.pop_front");
         let callee = self.push_expr(
             span,
             format!("({list_ty}) -> {option_ty}"),
@@ -4017,7 +4017,7 @@ impl MirExprBuilder {
             Vec::new(),
             MirExprKind::Identifier {
                 ident: Ident {
-                    name: "std.collections.list.pop_front".into(),
+                    name: "base.builtin.list.pop_front".into(),
                     span,
                 },
             },

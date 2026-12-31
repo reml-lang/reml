@@ -1,7 +1,7 @@
 fn start(program: string, args: List<string>) -> Result<ProcessHandle, ProcessError> {
   let command = std.system.process.args(
     std.system.process.command(std.path.from_string(program)),
-    std.collections.list.to_iter(args),
+    base.builtin.list.to_iter(args),
   )
   let options: SpawnOptions = { stdin: None, stdout: None, stderr: None, detach: false }
   std.platform.system.process.spawn(command, options)
@@ -27,11 +27,11 @@ fn timeout_then_stop(child: ProcessHandle) -> i64 {
 }
 
 fn main() -> i64 {
-  match start("/usr/bin/true", std.collections.list.empty()) with
+  match start("/usr/bin/true", base.builtin.list.empty()) with
   | Err(_) -> 1
   | Ok(natural) -> match std.platform.system.process.wait(natural, None) with
     | Err(_) -> 2
-    | Ok(_) -> match start("/bin/sleep", std.collections.list.singleton("15")) with
+    | Ok(_) -> match start("/bin/sleep", base.builtin.list.singleton("15")) with
       | Err(_) -> 3
       | Ok(child) -> timeout_then_stop(child)
 }

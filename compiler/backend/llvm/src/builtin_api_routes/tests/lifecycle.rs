@@ -12,6 +12,7 @@ fn all_type_lifecycles_preserve_carrier_and_scope_classification() {
             }
         };
     }
+    collect_types!(generated_v3_builtin);
     collect_types!(generated_v3_collections);
     collect_types!(generated_v3_concurrency);
     collect_types!(generated_v3_encode);

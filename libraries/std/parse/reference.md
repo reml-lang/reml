@@ -1384,7 +1384,7 @@ fn string_multiline(dedent: bool) -> Parser<string>
 - 現行frontendは既定引数を表現しないため、`parse_i64`の`radix`は明示する。`radix`は2〜36とし、入力byte列全体を消費する。範囲外radix、桁不正、embedded NUL、overflowを`StringError`へ正規化する。旧decimal-only 1引数native ABIは`*_v1`の明示互換providerとして残し、無suffixと`*_v2`はともに`string, int`の2引数ABIとする。
 - `parse_u64` は2〜36の基数を明示し、入力全体を変換する。成功値は `0` から `18446744073709551615` までの `uint` で、`u64` と同じ型を使う。負号、不正な基数や桁、末尾の余分な文字、値域超過では `StringError` を返す。
 - `StringError.detail` に理由を、`offset` と `byte` に最初に失敗したバイト位置とバイト値を格納する。入力末尾では `offset` が入力のバイト長、`byte` が0になる。基数が無効な場合は両方を0とする。 [StringErrorの型](../text/reference.md#41-契約)
-- 呼び出し先で `int` が必要なときは、成功値を `std.math.convert.try_into` で範囲検査して変換する。例えば `9223372036854775808` は `uint` への解析が成功し、続く `int` への変換が `Err(OutOfRange)` になる。 [検査付き数値変換](../math/reference.md#42-検査付き演算変換と三角関数)
+- 呼び出し先で `int` が必要なときは、成功値を `base.intrinsics.convert.try_into` で範囲検査して変換する。例えば `9223372036854775808` は `uint` への解析が成功し、続く `int` への変換が `Err(OutOfRange)` になる。 [検査付き数値変換](../../base/intrinsics/reference.md#数値型の変換)
 - `parse_f64`の字句規則は本章の数値literal profileに従い、locale依存表記を受理しない。成功するのは有限値だけであり、NaNや無限大へ変換される入力は`StringError`を返す。
 - `parse_f64`の成功・失敗はともに独立したowned `Result` graphであり、matchの成功枝・失敗枝・合流後を問わず外側ownerのdropがpayloadを再帰的に解放する。
 

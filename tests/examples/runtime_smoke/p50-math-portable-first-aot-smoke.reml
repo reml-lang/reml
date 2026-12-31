@@ -2,15 +2,15 @@ module Runtime.Smoke.P50MathPortableFirst
 
 fn abs_int(value: int) -> int = std.math.abs(value)
 fn abs_float(value: float) -> float = std.math.abs(value)
-fn add_int(left: int, right: int) -> Result<int, ArithmeticError> = std.math.checked.add(left, right)
-fn sub_uint(left: uint, right: uint) -> Result<uint, ArithmeticError> = std.math.checked.sub(left, right)
-fn mul_int(left: int, right: int) -> Result<int, ArithmeticError> = std.math.checked.mul(left, right)
+fn add_int(left: int, right: int) -> Result<int, ArithmeticError> = base.intrinsics.checked.add(left, right)
+fn sub_uint(left: uint, right: uint) -> Result<uint, ArithmeticError> = base.intrinsics.checked.sub(left, right)
+fn mul_int(left: int, right: int) -> Result<int, ArithmeticError> = base.intrinsics.checked.mul(left, right)
 fn div_uint(left: uint, right: uint) -> Result<uint, ArithmeticError> =
-  std.math.checked.div(left, right)
+  base.intrinsics.checked.div(left, right)
 fn try_float(value: int) -> Result<float, NumericConversionError> =
-  std.math.convert.try_into(value)
+  base.intrinsics.convert.try_into(value)
 fn round_int(value: float) -> Result<int, NumericConversionError> =
-  std.math.convert.round_into(value, RoundingMode.NearestEven)
+  base.intrinsics.convert.round_into(value, RoundingMode.NearestEven)
 fn cosine(value: float) -> float = std.math.cos(value)
 
 fn main() -> int {

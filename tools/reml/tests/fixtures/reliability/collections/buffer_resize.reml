@@ -1,5 +1,5 @@
-use std.collections.buffer as Work
-use std.collections.read_view as View
+use base.builtin.buffer as Work
+use base.builtin.read_view as View
 
 fn capacity_overflow(result: Result<Unit, CollectError>) -> bool {
   match result with

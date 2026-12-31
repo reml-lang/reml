@@ -1,8 +1,8 @@
 // `Option`、`Result`、`std.errors`、`std.text`、`std.math` に渡した関数のパニックを、起動した側で受け取る。
 use std.concurrency.task as Task
-use std.collections.list as List
-use std.collections.iter as Iter
-use std.collections.map as Map
+use base.builtin.list as List
+use base.builtin.iter as Iter
+use base.builtin.map as Map
 use std.errors as Errors
 use std.text as Text
 // 子のパニックは `scope` では受け取れない。標準ライブラリのスコープは `Err` として返す。

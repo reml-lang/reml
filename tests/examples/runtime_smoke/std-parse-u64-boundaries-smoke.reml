@@ -13,7 +13,7 @@ fn rejects(text: string, radix: int, offset: int, byte: uint, detail: string) ->
   | Err(error) -> error.offset == offset && error.byte == byte && std.text.contains(error.detail, detail)
 
 fn narrow(value: uint) -> Result<int, NumericConversionError> =
-  std.math.convert.try_into(value)
+  base.intrinsics.convert.try_into(value)
 
 fn main() -> int {
   let max: u64 = 18446744073709551615

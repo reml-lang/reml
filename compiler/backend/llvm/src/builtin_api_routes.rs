@@ -28,6 +28,8 @@ use super::BuiltinCallKind;
 use reml_api_ids::{RuntimeCallId, StdApiId};
 use reml_contracts::execution::runtime_operation;
 
+#[path = "generated/stdlib_v3/builtin.rs"]
+mod generated_v3_builtin;
 #[path = "generated/stdlib_v3/collections.rs"]
 mod generated_v3_collections;
 #[path = "generated/stdlib_v3/concurrency.rs"]
@@ -69,10 +71,16 @@ mod generated_v3_time;
 
 /// Contract lookup for diagnosing unimplemented collections routes before generic closure fallback.
 pub(super) fn unsupported_collections_api(id: StdApiId) -> Option<&'static str> {
-    generated_v3_collections::ROUTES
+    generated_v3_builtin::ROUTES
         .iter()
         .find(|route| route.id == id.0 && route.route == "unsupported")
         .map(|route| route.canonical_path)
+        .or_else(|| {
+            generated_v3_collections::ROUTES
+                .iter()
+                .find(|route| route.id == id.0 && route.route == "unsupported")
+                .map(|route| route.canonical_path)
+        })
 }
 
 /// Contract lookup for diagnosing unimplemented time routes before generic closure fallback.
@@ -159,9 +167,14 @@ pub(super) fn unsupported_system_api(id: StdApiId) -> Option<&'static str> {
 #[cfg(test)]
 fn generated_v3_routes(
 ) -> impl Iterator<Item = (u64, &'static str, &'static str, Option<&'static str>)> {
-    generated_v3_collections::ROUTES
+    generated_v3_builtin::ROUTES
         .iter()
         .map(|route| (route.id, route.canonical_path, route.route, route.symbol))
+        .chain(
+            generated_v3_collections::ROUTES
+                .iter()
+                .map(|route| (route.id, route.canonical_path, route.route, route.symbol)),
+        )
         .chain(
             generated_v3_math::ROUTES
                 .iter()
@@ -384,6 +397,9 @@ pub(super) fn resolve(id: StdApiId) -> Option<BuiltinCallKind> {
     if let Some(hook) = generated_v3_system::resolve_custom_hook(id.0) {
         return custom_hooks::resolve_system_custom_hook(hook);
     }
+    if let Some(hook) = generated_v3_builtin::resolve_custom_hook(id.0) {
+        return custom_hooks::resolve_builtin_custom_hook(hook);
+    }
     if let Some(hook) = generated_v3_errors::resolve_custom_hook(id.0) {
         return custom_hooks::resolve_errors_custom_hook(hook);
     }
@@ -411,19 +427,19 @@ pub(super) fn resolve(id: StdApiId) -> Option<BuiltinCallKind> {
 
 pub(super) fn resolve_runtime(id: RuntimeCallId) -> Option<BuiltinCallKind> {
     match runtime_operation(id)?.key {
-        "internal.async.sleep_ms_payload" => Some(BuiltinCallKind::AsyncPayloadSleepMs),
-        "internal.async.wait_io_ms_payload" => Some(BuiltinCallKind::AsyncPayloadWaitIoMs),
-        "internal.async.sleep_ms_cancelable_payload" => {
+        "base.runtime.async.sleep_ms_payload" => Some(BuiltinCallKind::AsyncPayloadSleepMs),
+        "base.runtime.async.wait_io_ms_payload" => Some(BuiltinCallKind::AsyncPayloadWaitIoMs),
+        "base.runtime.async.sleep_ms_cancelable_payload" => {
             Some(BuiltinCallKind::AsyncPayloadSleepMsCancelable)
         }
-        "internal.async.cancel_after_ms_payload" => {
+        "base.runtime.async.cancel_after_ms_payload" => {
             Some(BuiltinCallKind::AsyncPayloadCancelAfterMs)
         }
-        "internal.async.timeout_payload" => Some(BuiltinCallKind::AsyncPayloadTimeout),
-        "internal.async.timeout" => Some(BuiltinCallKind::AsyncTimeout),
-        "internal.async.cancel_token_new" => Some(BuiltinCallKind::AsyncCancelTokenNew),
-        "internal.async.cancel_token_free" => Some(BuiltinCallKind::AsyncCancelTokenFree),
-        "internal.async.cancel_token_cancel" => Some(BuiltinCallKind::AsyncCancelTokenCancel),
+        "base.runtime.async.timeout_payload" => Some(BuiltinCallKind::AsyncPayloadTimeout),
+        "base.runtime.async.timeout" => Some(BuiltinCallKind::AsyncTimeout),
+        "base.runtime.async.cancel_token_new" => Some(BuiltinCallKind::AsyncCancelTokenNew),
+        "base.runtime.async.cancel_token_free" => Some(BuiltinCallKind::AsyncCancelTokenFree),
+        "base.runtime.async.cancel_token_cancel" => Some(BuiltinCallKind::AsyncCancelTokenCancel),
         _ => None,
     }
 }

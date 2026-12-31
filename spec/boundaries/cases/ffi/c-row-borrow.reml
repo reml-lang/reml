@@ -10,7 +10,7 @@ extern "C" {
 }
 
 fn to_length(value: u64) -> Result<size_t, NumericConversionError> =
-  std.math.convert.try_into(value)
+  base.intrinsics.convert.try_into(value)
 
 unsafe fn main() -> i64 {
   unsafe {

@@ -40,7 +40,7 @@ macOS では `cargo xtask structure-check executables` で、小さなプログ�
 ## モジュールを移すとき
 
 1. 契約の宣言を新しい層のディレクトリ（`base` なら [`libraries/base`](../base/README.ja.md)）に置き、名前と区分（`catalog_family`）を変える。区分を増やしたときは、型検査、LLVM、ランタイムの生成物の一覧にも加える。型を宣言するなら、[型の登録](../../compiler/analysis/src/typeck/driver/stdlib_surface/types.rs)にも加える。
-2. 古い名前を[移動の表](../../compiler/contracts/src/stdlib_api.rs)の `MOVED_MODULES` に加える。古い名前は別名にせず、新しい名前を案内して拒否する。
+2. 古い名前を[移動の表](../../compiler/contracts/src/stdlib_api.rs)の `MOVED_MODULES` に加える。古い名前は別名にせず、新しい名前を案内して拒否する。モジュールの一部だけを移すときは、残す名前を同じファイルの `REMAINING_PATHS` に書く。
 3. 実装、仕様、参照資料、試験、例の名前を1回の変更で書き換える。`git grep` で、古い名前が移動の表と変更履歴のほかに残っていないことを確かめる。
 4. `cargo xtask stdlib-contract generate` を2回実行する。1回目の結果を読んで作る表があるため、2回目で名前がそろう。[索引](../../docs/reference/stdlib-api/README.md)も一緒に作り直される。
 5. `[modules]` と `[types]` の古い行を消し、`cargo xtask structure-check` を通す。

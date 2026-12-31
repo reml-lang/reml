@@ -1,7 +1,7 @@
 // ハンドラと外側のコードが `var` を共有する。書き換えは再開と放棄のあとも残る。
 module reliability.effects.handler_state
 
-use std.collections.list as List
+use base.builtin.list as List
 
 @effect_stage("experimental")
 @effect_realm("local")

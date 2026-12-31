@@ -1060,13 +1060,13 @@ fn main() -> int {
     #[test]
     fn record_update_formats_dot_brace_without_compacting_fields() {
         let source =
-            "use std.collections.{list.{empty}}\nfn f(p: Point) -> Point = p . { x:1, y:2 }\n";
+            "use base.builtin.{list.{empty}}\nfn f(p: Point) -> Point = p . { x:1, y:2 }\n";
         let outcome = format_document(source);
         assert!(outcome.semantic_preserved, "{outcome:?}");
         assert!(
             outcome
                 .formatted
-                .contains("use std.collections.{list.{empty}}"),
+                .contains("use base.builtin.{list.{empty}}"),
             "{}",
             outcome.formatted
         );
@@ -1272,13 +1272,13 @@ fn main() -> int {
     #[test]
     fn grouped_import_is_compact_idempotent_and_semantic() {
         let source =
-            "use std.collections . { list . { empty as empty_list , push_back } }\nfn main()=0\n";
+            "use base.builtin . { list . { empty as empty_list , push_back } }\nfn main()=0\n";
         let outcome = format_document(source);
         assert!(outcome.semantic_preserved);
         assert_eq!(outcome.plan.mode, FormatMode::Canonical);
         assert_eq!(
             outcome.formatted,
-            "use std.collections.{list.{empty as empty_list, push_back}}\nfn main() = 0\n"
+            "use base.builtin.{list.{empty as empty_list, push_back}}\nfn main() = 0\n"
         );
         assert_eq!(format_document_text(&outcome.formatted), outcome.formatted);
         let with_comments = "use std.collections.{\n  // keep list\n  list.{empty /* keep alias */, push_back}\n}\nfn main() = 0\n";
@@ -1291,8 +1291,8 @@ fn main() -> int {
     fn migration_report_keeps_owner_and_api_identity_without_unsafe_edit() {
         let source = r#"use builtin.std.collections.list as List
 fn f(xs: List<int>) -> List<int> {
-  let ys = List::push_back(xs, 1)
-  List::push_back(ys, 2)
+  let ys = List::sort_by(xs, (left, right) => left - right)
+  List::sort_by(ys, (left, right) => right - left)
 }
 "#;
         let report = static_import_migration_report(source);
@@ -1300,10 +1300,10 @@ fn f(xs: List<int>) -> List<int> {
         let candidate = report
             .candidates
             .iter()
-            .find(|candidate| candidate.item == "push_back")
-            .expect("push_back candidate");
+            .find(|candidate| candidate.item == "sort_by")
+            .expect("sort_by candidate");
         assert_eq!(candidate.original_owner, "List");
-        assert_eq!(candidate.canonical_path, "std.collections.list.push_back");
+        assert_eq!(candidate.canonical_path, "std.collections.list.sort_by");
         assert_eq!(candidate.occurrences, 2);
         assert_eq!(candidate.changed_calls, 0);
         assert!(candidate.added_import.is_none());

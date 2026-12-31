@@ -69,37 +69,8 @@ pub(super) fn contract() -> StdlibContractV3 {
     surfaces.extend(sum_canonical(
         "math",
         spec,
-        "ArithmeticError",
-        &[
-            "DivisionByZero",
-            "Overflow",
-            "NegativeExponent",
-            "InvalidShiftCount",
-        ],
-    ));
-    surfaces.extend(sum_canonical(
-        "math",
-        spec,
         "ClampError",
         &["ReversedBounds", "NaNBound"],
-    ));
-    surfaces.extend(sum_canonical(
-        "math",
-        spec,
-        "NumericConversionError",
-        &["NonFinite", "OutOfRange", "Inexact"],
-    ));
-    surfaces.extend(sum_canonical(
-        "math",
-        spec,
-        "RoundingMode",
-        &[
-            "NearestEven",
-            "HalfAwayFromZero",
-            "TowardZero",
-            "Floor",
-            "Ceiling",
-        ],
     ));
     surfaces.extend(sum_canonical(
         "math",
@@ -217,30 +188,7 @@ mod tests {
     fn portable_scalar_math_has_stable_constructor_tags() {
         let contract = contract();
         let expected = [
-            (
-                "ArithmeticError",
-                vec![
-                    "DivisionByZero",
-                    "Overflow",
-                    "NegativeExponent",
-                    "InvalidShiftCount",
-                ],
-            ),
             ("ClampError", vec!["ReversedBounds", "NaNBound"]),
-            (
-                "NumericConversionError",
-                vec!["NonFinite", "OutOfRange", "Inexact"],
-            ),
-            (
-                "RoundingMode",
-                vec![
-                    "NearestEven",
-                    "HalfAwayFromZero",
-                    "TowardZero",
-                    "Floor",
-                    "Ceiling",
-                ],
-            ),
             (
                 "DomainError",
                 vec!["NonPositiveValue", "InvalidBase", "NonFinite"],

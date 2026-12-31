@@ -2014,8 +2014,8 @@ mod parse_result_tests {
 
     fn canonical_nested_match_collect_source() -> String {
         [
-            "use std.collections.list as List",
-            "use std.collections.map as Map",
+            "use base.builtin.list as List",
+            "use base.builtin.map as Map",
             "type Diagnostic = { message: string }",
             "type Entry = { name: string }",
             "fn empty_diagnostic(message: string) -> Diagnostic {",
@@ -2388,7 +2388,7 @@ fn collect() -> List<int> {
     fn nested_match_in_block_tail_with_calls_keeps_outer_match_arms() {
         let result = ParserDriver::parse(
             r#"
-use std.collections.list as List
+use base.builtin.list as List
 fn collect() -> List<int> {
   match Some(1) with
   | Some(x) ->
@@ -2445,8 +2445,8 @@ fn collect() -> List<int> {
     fn nested_match_under_map_get_outer_arm_keeps_inner_arms() {
         let result = ParserDriver::parse(
             r#"
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.list as List
+use base.builtin.map as Map
 type Diagnostic = { message: string }
 type Entry = { name: string }
 fn empty_diagnostic(message: string) -> Diagnostic {
@@ -2624,8 +2624,8 @@ fn collect(expected_map: Map<string, string>, acc: List<Diagnostic>, entry: Entr
     #[test]
     fn nested_match_under_map_get_outer_arm_reports_spill_boundary_inputs() {
         let raw_fixture = r#"
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.list as List
+use base.builtin.map as Map
 type Diagnostic = { message: string }
 type Entry = { name: string }
 fn empty_diagnostic(message: string) -> Diagnostic {

@@ -22,7 +22,7 @@ fn main() -> int {
   let command = std.system.process.command(std.path.from_string("/bin/sh"))
   let child_command = std.system.process.args(
     command,
-    std.collections.list.to_iter(["-c", "sleep 0.1; exit 0"]),
+    base.builtin.list.to_iter(["-c", "sleep 0.1; exit 0"]),
   )
   match std.system.process.spawn(child_command) with
   | Err(_) -> 1

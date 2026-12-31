@@ -1,6 +1,6 @@
 [
   {
-    "family": "generated_v3_collections",
+    "family": "generated_v3_builtin",
     "managed": true,
     "resolved": "Some(TypeLifecycleAbi { canonical_name: \"Box\", carrier: \"unique-owned-handle\", clone_strategy: \"forbidden\", drop_strategy: \"scope-release\", retain_symbol: None, release_symbol: Some(\"dec_ref\") })",
     "shared": false,

@@ -1,6 +1,7 @@
-//! persistent `std.collections.map` / `std.collections.set` authoring source.
+//! persistent `base.builtin.map` / `std.collections.set` authoring source.
 
 use super::{
+    collection_family, collection_namespace, collection_specification,
     AbiKey, AbiOwnerKey, AbiParameter, AbiScalar, AbiShape, AbiType, ArtifactAbiContractV3,
     ArtifactKind, ArtifactProvider, ArtifactProviderStrength, ExecutionContractV3,
     ExecutionRouteV3, FailureEnvelope, FingerprintPolicy, FrontendSemantics, ProviderRole,
@@ -14,27 +15,27 @@ use crate::stdlib::{
     TargetAvailability, TypeExpr, TypeParameter,
 };
 
-pub const MAP_GET: &str = "std.collections.map.get";
-pub const MAP_CONTAINS_KEY: &str = "std.collections.map.contains_key";
-pub const MAP_LEN: &str = "std.collections.map.len";
-pub const MAP_UPDATE: &str = "std.collections.map.update";
+pub const MAP_GET: &str = "base.builtin.map.get";
+pub const MAP_CONTAINS_KEY: &str = "base.builtin.map.contains_key";
+pub const MAP_LEN: &str = "base.builtin.map.len";
+pub const MAP_UPDATE: &str = "base.builtin.map.update";
 
 const VALUES: &[&str] = &[
-    "std.collections.map.from_pairs",
-    "std.collections.map.from_list",
-    "std.collections.map.empty",
-    "std.collections.map.empty_map",
-    "std.collections.map.insert",
-    "std.collections.map.get",
-    "std.collections.map.contains_key",
-    "std.collections.map.contains",
-    "std.collections.map.to_list",
-    "std.collections.map.keys",
+    "base.builtin.map.from_pairs",
+    "base.builtin.map.from_list",
+    "base.builtin.map.empty",
+    "base.builtin.map.empty_map",
+    "base.builtin.map.insert",
+    "base.builtin.map.get",
+    "base.builtin.map.contains_key",
+    "base.builtin.map.contains",
+    "base.builtin.map.to_list",
+    "base.builtin.map.keys",
     MAP_LEN,
-    "std.collections.map.merge",
-    "std.collections.map.remove",
+    "base.builtin.map.merge",
+    "base.builtin.map.remove",
     MAP_UPDATE,
-    "std.collections.map.values",
+    "base.builtin.map.values",
     "std.collections.set.empty",
     "std.collections.set.empty_set",
     "std.collections.set.insert",
@@ -54,8 +55,8 @@ pub fn catalog_contract() -> StdlibContractV3 {
         .map(|path| value_surface(path))
         .collect::<Vec<_>>();
     surfaces.extend([
-        type_surface("Map", &["K", "V"]),
-        type_surface("Set", &["T"]),
+        type_surface("Map", "base.builtin.map", &["K", "V"]),
+        type_surface("Set", "std.collections.set", &["T"]),
     ]);
     let mut frontend = VALUES
         .iter()
@@ -95,22 +96,22 @@ fn value_surface(path: &str) -> SurfaceCatalogEntry {
         canonical_path: path.into(),
         category: StdlibCategory::Value,
         stability: Stability::Stable,
-        namespace: format!("std.collections.{}", family(path)),
-        catalog_family: "collections".into(),
+        namespace: collection_namespace(path),
+        catalog_family: collection_family(path),
         subfamily: Some(format!("{}_persistent", family(path))),
         aliases: Vec::new(),
         declaration: SurfaceDeclaration::ValueIdentity,
-        specification_owner: "libraries/std/collections/reference.md".into(),
+        specification_owner: collection_specification(path),
     }
 }
-fn type_surface(path: &str, parameters: &[&str]) -> SurfaceCatalogEntry {
+fn type_surface(path: &str, namespace: &str, parameters: &[&str]) -> SurfaceCatalogEntry {
     SurfaceCatalogEntry {
         key: SurfaceKey::from_category_path(StdlibCategory::Type, path),
         canonical_path: path.into(),
         category: StdlibCategory::Type,
         stability: Stability::Stable,
-        namespace: format!("std.collections.{}", path.to_lowercase()),
-        catalog_family: "collections".into(),
+        namespace: namespace.into(),
+        catalog_family: collection_family(namespace),
         subfamily: Some(format!("{}_persistent", path.to_lowercase())),
         aliases: Vec::new(),
         declaration: SurfaceDeclaration::Type(TypeDeclaration {
@@ -119,7 +120,7 @@ fn type_surface(path: &str, parameters: &[&str]) -> SurfaceCatalogEntry {
                 layout_owner: "libraries/std/collections/src".into(),
             },
         }),
-        specification_owner: "libraries/std/collections/reference.md".into(),
+        specification_owner: collection_specification(namespace),
     }
 }
 fn value_frontend(path: &str) -> FrontendSemantics {
@@ -153,14 +154,14 @@ fn type_frontend(path: &str) -> FrontendSemantics {
 fn compares_keys(path: &str) -> bool {
     matches!(
         path,
-        "std.collections.map.from_pairs"
-            | "std.collections.map.from_list"
-            | "std.collections.map.insert"
-            | "std.collections.map.get"
-            | "std.collections.map.contains_key"
-            | "std.collections.map.contains"
-            | "std.collections.map.merge"
-            | "std.collections.map.remove"
+        "base.builtin.map.from_pairs"
+            | "base.builtin.map.from_list"
+            | "base.builtin.map.insert"
+            | "base.builtin.map.get"
+            | "base.builtin.map.contains_key"
+            | "base.builtin.map.contains"
+            | "base.builtin.map.merge"
+            | "base.builtin.map.remove"
             | MAP_UPDATE
             | "std.collections.set.insert"
             | "std.collections.set.contains"
@@ -182,40 +183,40 @@ fn signature(path: &str) -> Signature {
     let value = || v("V");
     let t = || v("T");
     let (tps, inputs, output): (Vec<&str>, Vec<TypeExpr>, TypeExpr) = match path {
-        "std.collections.map.from_pairs" => (
+        "base.builtin.map.from_pairs" => (
             vec!["K", "V"],
             vec![list(tuple(k(), value()))],
             n("Result", vec![map(k(), value()), n("CollectError", vec![])]),
         ),
-        "std.collections.map.from_list" => (
+        "base.builtin.map.from_list" => (
             vec!["K", "V"],
             vec![list(tuple(k(), value()))],
             map(k(), value()),
         ),
-        "std.collections.map.empty" | "std.collections.map.empty_map" => {
+        "base.builtin.map.empty" | "base.builtin.map.empty_map" => {
             (vec!["K", "V"], vec![], map(k(), value()))
         }
-        "std.collections.map.insert" => (
+        "base.builtin.map.insert" => (
             vec!["K", "V"],
             vec![map(k(), value()), k(), value()],
             map(k(), value()),
         ),
-        "std.collections.map.get" => (
+        "base.builtin.map.get" => (
             vec!["K", "V"],
             vec![map(k(), value()), k()],
             n("Option", vec![value()]),
         ),
-        "std.collections.map.contains_key" | "std.collections.map.contains" => (
+        "base.builtin.map.contains_key" | "base.builtin.map.contains" => (
             vec!["K", "V"],
             vec![map(k(), value()), k()],
             TypeExpr::primitive(PrimitiveType::Bool),
         ),
-        "std.collections.map.to_list" => (
+        "base.builtin.map.to_list" => (
             vec!["K", "V"],
             vec![map(k(), value())],
             list(tuple(k(), value())),
         ),
-        "std.collections.map.keys" => (
+        "base.builtin.map.keys" => (
             vec!["K", "V"],
             vec![map(k(), value())],
             n("Iter", vec![k()]),
@@ -225,7 +226,7 @@ fn signature(path: &str) -> Signature {
             vec![map(k(), value())],
             TypeExpr::primitive(PrimitiveType::Int),
         ),
-        "std.collections.map.merge" => (
+        "base.builtin.map.merge" => (
             vec!["K", "V"],
             vec![
                 map(k(), value()),
@@ -238,7 +239,7 @@ fn signature(path: &str) -> Signature {
             ],
             map(k(), value()),
         ),
-        "std.collections.map.remove" => (
+        "base.builtin.map.remove" => (
             vec!["K", "V"],
             vec![map(k(), value()), k()],
             tuple(n("Option", vec![value()]), map(k(), value())),
@@ -248,7 +249,7 @@ fn signature(path: &str) -> Signature {
             vec![map(k(), value()), k(), option_transform(value())],
             map(k(), value()),
         ),
-        "std.collections.map.values" => (
+        "base.builtin.map.values" => (
             vec!["K", "V"],
             vec![map(k(), value())],
             n("Iter", vec![value()]),
@@ -328,8 +329,8 @@ fn value_execution(path: &str) -> ExecutionContractV3 {
     let direct = direct_symbol(path).is_some();
     let custom = matches!(
         path,
-        "std.collections.map.empty"
-            | "std.collections.map.empty_map"
+        "base.builtin.map.empty"
+            | "base.builtin.map.empty_map"
             | "std.collections.set.empty"
             | "std.collections.set.empty_set"
     );
@@ -347,7 +348,7 @@ fn value_execution(path: &str) -> ExecutionContractV3 {
         }
     } else {
         ExecutionRouteV3::Unsupported {
-            reason: if path == "std.collections.map.from_pairs" {
+            reason: if path == "base.builtin.map.from_pairs" {
                 "現存ABIはfrontendにないduplicate tag引数を要求する".into()
             } else {
                 "現存providerはkeyをreml_string_tへ特殊化しておりgeneric K ABIではない".into()
@@ -464,19 +465,19 @@ fn availability(direct: bool, custom: bool) -> AvailabilityContract {
 }
 fn direct_symbol(path: &str) -> Option<&'static str> {
     Some(match path {
-        "std.collections.map.from_list" => "reml_std_collections_map_from_list",
-        "std.collections.map.from_pairs" => "reml_std_collections_map_from_pairs",
-        "std.collections.map.empty" => "reml_std_collections_map_empty",
-        "std.collections.map.insert" => "reml_std_collections_map_insert",
-        "std.collections.map.contains_key" => "reml_std_collections_map_contains_key",
-        "std.collections.map.get" => "reml_std_collections_map_get",
-        "std.collections.map.to_list" => "reml_std_collections_map_to_list",
-        "std.collections.map.keys" => "reml_std_collections_map_keys",
+        "base.builtin.map.from_list" => "reml_std_collections_map_from_list",
+        "base.builtin.map.from_pairs" => "reml_std_collections_map_from_pairs",
+        "base.builtin.map.empty" => "reml_std_collections_map_empty",
+        "base.builtin.map.insert" => "reml_std_collections_map_insert",
+        "base.builtin.map.contains_key" => "reml_std_collections_map_contains_key",
+        "base.builtin.map.get" => "reml_std_collections_map_get",
+        "base.builtin.map.to_list" => "reml_std_collections_map_to_list",
+        "base.builtin.map.keys" => "reml_std_collections_map_keys",
         MAP_LEN => "reml_std_collections_map_len",
-        "std.collections.map.merge" => "reml_std_collections_map_merge",
-        "std.collections.map.remove" => "reml_std_collections_map_remove",
+        "base.builtin.map.merge" => "reml_std_collections_map_merge",
+        "base.builtin.map.remove" => "reml_std_collections_map_remove",
         MAP_UPDATE => "reml_std_collections_map_update",
-        "std.collections.map.values" => "reml_std_collections_map_values",
+        "base.builtin.map.values" => "reml_std_collections_map_values",
         "std.collections.set.empty" => "reml_std_collections_set_empty",
         "std.collections.set.empty_set" => "reml_std_collections_set_empty_set",
         "std.collections.set.insert" => "reml_std_collections_set_insert",
@@ -494,9 +495,9 @@ fn direct_symbol(path: &str) -> Option<&'static str> {
 fn direct_source(path: &str) -> &'static str {
     if matches!(
         path,
-        "std.collections.map.insert"
-            | "std.collections.map.empty"
-            | "std.collections.map.contains_key"
+        "base.builtin.map.insert"
+            | "base.builtin.map.empty"
+            | "base.builtin.map.contains_key"
             | MAP_LEN
             | "std.collections.set.empty"
             | "std.collections.set.empty_set"
@@ -523,26 +524,26 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
         ownership: Ownership::Borrowed,
     };
     let (parameters, result, result_ownership) = match path {
-        "std.collections.map.empty"
+        "base.builtin.map.empty"
         | "std.collections.set.empty"
         | "std.collections.set.empty_set" => (vec![], ptr(), Ownership::Owned),
-        "std.collections.map.insert" => (
+        "base.builtin.map.insert" => (
             vec![p("map"), p("key"), p("value")],
             ptr(),
             Ownership::Owned,
         ),
-        "std.collections.map.keys" | "std.collections.map.values" => {
+        "base.builtin.map.keys" | "base.builtin.map.values" => {
             (vec![p("map")], ptr(), Ownership::Owned)
         }
-        "std.collections.map.merge" => (
+        "base.builtin.map.merge" => (
             vec![p("base"), p("delta"), p("resolve")],
             ptr(),
             Ownership::Owned,
         ),
-        "std.collections.map.remove" => (vec![p("map"), p("key")], ptr(), Ownership::Owned),
+        "base.builtin.map.remove" => (vec![p("map"), p("key")], ptr(), Ownership::Owned),
         MAP_UPDATE => (vec![p("map"), p("key"), p("f")], ptr(), Ownership::Owned),
-        "std.collections.map.get" => (vec![p("map"), p("key")], ptr(), Ownership::Owned),
-        "std.collections.map.contains_key" => (
+        "base.builtin.map.get" => (vec![p("map"), p("key")], ptr(), Ownership::Owned),
+        "base.builtin.map.contains_key" => (
             vec![p("map"), p("key")],
             AbiType::Scalar {
                 scalar: AbiScalar::Bool,
@@ -581,9 +582,9 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
         "std.collections.set.difference"
         | "std.collections.set.intersection"
         | "std.collections.set.union" => (vec![p("left"), p("right")], ptr(), Ownership::Owned),
-        "std.collections.map.from_pairs"
-        | "std.collections.map.from_list"
-        | "std.collections.map.to_list"
+        "base.builtin.map.from_pairs"
+        | "base.builtin.map.from_list"
+        | "base.builtin.map.to_list"
         | "std.collections.set.from_list"
         | "std.collections.set.to_list" => (vec![p("input")], ptr(), Ownership::Owned),
         _ => unreachable!("direct map/set ABI"),

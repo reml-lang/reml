@@ -97,7 +97,7 @@ pub(super) fn expand(
             reml_contracts::stdlib::v3::PARALLEL_REDUCE_RANGE => Some(&[
                 Some("range"), Some("chunk_size"), Some("identity"), Some("map"), Some("merge"),
             ]),
-            "std.collections.iter.range" => Some(&[Some("start"), Some("end"), Some("step")]),
+            "base.builtin.iter.range" => Some(&[Some("start"), Some("end"), Some("step")]),
             "profile.gpu.affine_into" => Some(&[
                 Some("device"), Some("dst"), Some("src"), Some("scale"), Some("offset"),
             ]),
@@ -121,7 +121,7 @@ pub(super) fn expand(
         if let Some(names) = builtin_names.filter(|_| !shadows_function) {
             has_call_names = true;
             env.record_editor_call_labels(callee, &names[implicit.min(names.len())..]);
-            let defaults = if canonical_name == "std.collections.iter.range" {
+            let defaults = if canonical_name == "base.builtin.iter.range" {
                 let step = Expr {
                     kind: ExprKind::Literal(super::super::super::int_literal(1)),
                     span: callee.span,

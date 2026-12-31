@@ -1,6 +1,6 @@
 fn main() -> int {
   let values = [3, 1, *];
-  let shared = std.collections.buffer.share(values);
+  let shared = base.builtin.buffer.share(values);
   defer {
     shared.push(8);
     println("released");

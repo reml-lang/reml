@@ -1,8 +1,8 @@
 //! TOML 1.0 の文書と、自作の型や `Data` との間で値を変換する。
 module std.encode.toml
 
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.list as List
+use base.builtin.map as Map
 use std.text as Text
 use std.text.convert as Convert
 use std.text.utf8 as Utf8

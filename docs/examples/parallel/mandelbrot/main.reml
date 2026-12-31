@@ -1,5 +1,5 @@
 use std.concurrency.parallel as Par
-use std.collections.buffer as Buffer
+use base.builtin.buffer as Buffer
 use std.text as Text
 
 fn escapes(cx: float, cy: float) -> bool {

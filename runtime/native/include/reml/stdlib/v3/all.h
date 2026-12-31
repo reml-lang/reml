@@ -2,6 +2,7 @@
 #ifndef REML_STDLIB_V3_ALL_H
 #define REML_STDLIB_V3_ALL_H
 
+#include "builtin.h"
 #include "collections.h"
 #include "concurrency.h"
 #include "encode.h"

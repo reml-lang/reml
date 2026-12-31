@@ -1,6 +1,6 @@
 // `Atomic<T>` は、`unsafe` なしで複数のタスクから同時に読み書きできる。
-use std.concurrency.atomic as Atomic
-use std.concurrency.atomic.MemoryOrder
+use base.intrinsics.atomic as Atomic
+use base.intrinsics.atomic.MemoryOrder
 
 type Progress = { done: Atomic<int>, failed: Atomic<bool> }
 

@@ -5,11 +5,11 @@ use super::*;
 fn collections_list_classifies_29_direct_and_no_unsupported_routes() {
     let list_routes = generated_v3_collections::ROUTES
         .iter()
-        .filter(|route| route.canonical_path.starts_with("std.collections.list."))
+        .filter(|route| route.canonical_path.starts_with("base.builtin.list."))
         .collect::<Vec<_>>();
     assert_eq!(
         resolve_direct_symbol(StdApiId::from_canonical_path(
-            "std.collections.list.singleton"
+            "base.builtin.list.singleton"
         )),
         Some("reml_std_collections_list_singleton")
     );
@@ -19,20 +19,20 @@ fn collections_list_classifies_29_direct_and_no_unsupported_routes() {
 fn collections_map_resolves_six_direct_routes_and_one_custom_hook() {
     for (path, symbol) in [
         (
-            "std.collections.map.contains_key",
+            "base.builtin.map.contains_key",
             "reml_std_collections_map_contains_key",
         ),
         (
-            "std.collections.map.from_list",
+            "base.builtin.map.from_list",
             "reml_std_collections_map_from_list",
         ),
         (
-            "std.collections.map.from_pairs",
+            "base.builtin.map.from_pairs",
             "reml_std_collections_map_from_pairs",
         ),
-        ("std.collections.map.get", "reml_std_collections_map_get"),
+        ("base.builtin.map.get", "reml_std_collections_map_get"),
         (
-            "std.collections.map.insert",
+            "base.builtin.map.insert",
             "reml_std_collections_map_insert",
         ),
     ] {
@@ -43,7 +43,7 @@ fn collections_map_resolves_six_direct_routes_and_one_custom_hook() {
         );
     }
     assert_eq!(
-        resolve(StdApiId::from_canonical_path("std.collections.map.empty")),
+        resolve(StdApiId::from_canonical_path("base.builtin.map.empty")),
         Some(BuiltinCallKind::MapEmpty)
     );
 }
@@ -52,43 +52,43 @@ fn collections_map_resolves_six_direct_routes_and_one_custom_hook() {
 fn collections_iter_classifies_22_direct_routes_and_three_custom_hooks() {
     let iter_routes = generated_v3_collections::ROUTES
         .iter()
-        .filter(|route| route.canonical_path.starts_with("std.collections.iter."))
+        .filter(|route| route.canonical_path.starts_with("base.builtin.iter."))
         .collect::<Vec<_>>();
     assert_eq!(
-        resolve(StdApiId::from_canonical_path("std.collections.iter.fold")),
+        resolve(StdApiId::from_canonical_path("base.builtin.iter.fold")),
         Some(BuiltinCallKind::IterFold)
     );
     assert_eq!(
         resolve(StdApiId::from_canonical_path(
-            "std.collections.iter.collect"
+            "base.builtin.iter.collect"
         )),
         Some(BuiltinCallKind::IterCollect)
     );
     assert_eq!(
         resolve(StdApiId::from_canonical_path(
-            "std.collections.iter.try_collect"
+            "base.builtin.iter.try_collect"
         )),
         Some(BuiltinCallKind::IterTryCollect)
     );
     assert_eq!(
         resolve_direct_symbol(StdApiId::from_canonical_path(
-            "std.collections.iter.from_generator"
+            "base.builtin.iter.from_generator"
         )),
         Some("reml_std_collections_iter_from_generator")
     );
     assert_eq!(
         resolve_direct_symbol(StdApiId::from_canonical_path(
-            "std.collections.iter.flat_map"
+            "base.builtin.iter.flat_map"
         )),
         Some("reml_std_collections_iter_flat_map")
     );
     for (path, symbol) in [
         (
-            "std.collections.iter.collect_buffer",
+            "base.builtin.iter.collect_buffer",
             "reml_std_collections_iter_collect_buffer_v1",
         ),
         (
-            "std.collections.iter.collect_map",
+            "base.builtin.iter.collect_map",
             "reml_std_collections_iter_collect_map",
         ),
         (
@@ -121,12 +121,12 @@ fn collections_containers_classify_direct_empty_and_unsupported_routes() {
         })
         .collect::<Vec<_>>();
     assert_eq!(
-        resolve(StdApiId::from_canonical_path("std.collections.map.empty")),
+        resolve(StdApiId::from_canonical_path("base.builtin.map.empty")),
         Some(BuiltinCallKind::MapEmpty)
     );
     assert_eq!(
         resolve(StdApiId::from_canonical_path(
-            "std.collections.map.empty_map"
+            "base.builtin.map.empty_map"
         )),
         Some(BuiltinCallKind::MapEmptyMap)
     );
@@ -142,7 +142,7 @@ fn collections_containers_classify_direct_empty_and_unsupported_routes() {
     );
     assert_eq!(
         resolve_direct_symbol(StdApiId::from_canonical_path(
-            "std.collections.map.from_pairs"
+            "base.builtin.map.from_pairs"
         )),
         Some("reml_std_collections_map_from_pairs")
     );
@@ -152,13 +152,13 @@ fn collections_containers_classify_direct_empty_and_unsupported_routes() {
 fn map_to_list_slot_operations_and_set_contains_resolve_to_direct_symbols() {
     for (path, symbol) in [
         (
-            "std.collections.map.to_list",
+            "base.builtin.map.to_list",
             "reml_std_collections_map_to_list",
         ),
-        ("std.collections.slot.new", "reml_slot_new_checked_v1"),
-        ("std.collections.slot.share", "reml_slot_share_checked_v1"),
-        ("std.collections.slot.get", "reml_slot_get_checked_v1"),
-        ("std.collections.slot.set", "reml_slot_set_checked_v1"),
+        ("base.builtin.slot.new", "reml_slot_new_checked_v1"),
+        ("base.builtin.slot.share", "reml_slot_share_checked_v1"),
+        ("base.builtin.slot.get", "reml_slot_get_checked_v1"),
+        ("base.builtin.slot.set", "reml_slot_set_checked_v1"),
         (
             "std.collections.set.contains",
             "reml_std_collections_set_contains",
@@ -266,9 +266,9 @@ fn retired_storage_operations_have_no_direct_symbol() {
 #[test]
 fn collections_collectors_resolve_to_generated_direct_symbols() {
     for path in [
-        "std.collections.iter.collect_list",
-        "std.collections.iter.collect_buffer",
-        "std.collections.iter.collect_map",
+        "base.builtin.iter.collect_list",
+        "base.builtin.iter.collect_buffer",
+        "base.builtin.iter.collect_map",
         "std.collections.iter.collect_set",
         "std.collections.iter.collect_table",
     ] {

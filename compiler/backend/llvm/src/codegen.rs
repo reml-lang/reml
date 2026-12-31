@@ -17920,13 +17920,13 @@ fn is_reml_rc_aggregate_type_token(token: &str) -> bool {
         || lower.starts_with("option<")
         || lower.starts_with("result<")
         || lower == "list"
-        || lower == "std.collections.list"
+        || lower == "base.builtin.list"
         || lower.starts_with("list<")
-        || lower.starts_with("std.collections.list<")
+        || lower.starts_with("base.builtin.list<")
         || lower == "map"
-        || lower == "std.collections.map"
+        || lower == "base.builtin.map"
         || lower.starts_with("map<")
-        || lower.starts_with("std.collections.map<")
+        || lower.starts_with("base.builtin.map<")
         || lower == "set"
         || lower == "std.collections.set"
         || lower.starts_with("set<")
@@ -17944,7 +17944,7 @@ fn is_reml_rc_aggregate_type_token(token: &str) -> bool {
         || lower.starts_with("table<")
         || lower.starts_with("std.collections.table<")
         || lower.starts_with("iter<")
-        || lower.starts_with("std.collections.iter<")
+        || lower.starts_with("base.builtin.iter<")
         || lower.starts_with("generator<")
         || lower.starts_with("std.collections.generator<")
         || lower == "bytes"
@@ -27038,7 +27038,7 @@ fn inline_creates_arc_value(node: &serde_json::Value, ssa: &LlvmBuilder) -> bool
                     callee.get("kind").and_then(|kind| kind.as_str()) == Some("field_access")
                         && matches!(
                             (owner, field),
-                            (Some("Map" | "std.collections.map"), Some("empty_map"))
+                            (Some("Map" | "base.builtin.map"), Some("empty_map"))
                                 | (Some("Text" | "std.text"), Some("as_bytes"))
                         )
                 }
@@ -27230,7 +27230,7 @@ fn emit_inline_map_namespace_call(
     args: &[serde_json::Value],
     ssa: &mut LlvmBuilder,
 ) -> Option<EmittedValue> {
-    if !matches!(owner, "Map" | "std.collections.map") {
+    if !matches!(owner, "Map" | "base.builtin.map") {
         return None;
     }
     let (symbol, result_ty, arity) = match field {

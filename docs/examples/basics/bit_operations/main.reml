@@ -1,4 +1,4 @@
-use std.math.checked as Checked
+use base.intrinsics.checked as Checked
 
 fn main() -> int {
   let read: u8 = 0b001

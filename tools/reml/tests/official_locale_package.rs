@@ -86,7 +86,7 @@ fn official_locale_data_version_reaches_native_aot_and_wasm_fails_closed() {
         &consumer,
         r#"module Packages.Consumer
 use package(OfficialLocale).official.locale as Locale
-use std.collections.map as Map
+use base.builtin.map as Map
 
 fn options() -> CollationOptions {
   { sensitivity: "tertiary", numeric: false, case_level: false, alternate_shifted: false, backward_second_level: false }
@@ -243,7 +243,7 @@ fn main() -> int {
     std::fs::write(
         &system_consumer,
         r#"use package(OfficialLocale).official.locale as Locale
-use std.collections.map as Map
+use base.builtin.map as Map
 
 fn main() -> int {
   match Locale.system() with

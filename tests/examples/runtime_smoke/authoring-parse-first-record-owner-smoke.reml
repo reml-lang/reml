@@ -1,6 +1,6 @@
 module Runtime.Smoke.AuthoringParseFirstRecordOwner
 
-use std.collections.list as List
+use base.builtin.list as List
 
 fn profile_ok(profile: ConfigTriviaProfile) -> bool =
   !profile.hash_inline && !profile.shebang

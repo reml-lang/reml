@@ -1069,7 +1069,7 @@ fn dormant_raw_abi(operation: &str, symbol: &str) -> ArtifactAbiContractV3 {
         owner: AbiOwnerKey::InternalOperation {
             key: InternalOperationKey::new(format!("interop.raw.compat.{operation}")),
         },
-        logical_operation: format!("internal.interop.raw.compat.{operation}"),
+        logical_operation: format!("std.interop.raw.compat.{operation}"),
         calling_convention: CallingConvention::C,
         shape: explicit_abi(parameters),
         providers: vec![ArtifactProvider {

@@ -1,6 +1,6 @@
 module Runtime.Smoke.AuthoringPlatformPortableTestSecond
 
-use std.collections.list as List
+use base.builtin.list as List
 use std.collections.set as Set
 use std.platform.posix.process as PosixProcess
 use std.platform.system.env as Env

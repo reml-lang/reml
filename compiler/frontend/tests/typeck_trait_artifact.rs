@@ -155,7 +155,7 @@ fn dependency_impl_rechecks_its_c_value_family_requirements() {
 fn dependency_impl_rechecks_its_collection_key_requirement() {
     dependency_impl_rechecks_builtin_requirement(
         TraitIdentity::collection_key_marker(),
-        "use std.collections.list as List
+        "use base.builtin.list as List
          fn main() -> int = Score.score(List.singleton(1))",
     );
 }
@@ -926,7 +926,7 @@ fn round_trips_bytes_separately_from_utf8_strings() {
     let config = TypecheckConfig::default();
     let provider = ParserDriver::parse(
         r#"
-comptime let OCTETS = std.collections.buffer.freeze(Buffer([65, 0, 255, 42]))
+comptime let OCTETS = base.builtin.buffer.freeze(Buffer([65, 0, 255, 42]))
 pub comptime let RAW: bytes = match std.text.bytes.from_list(OCTETS) with
   | Ok(value) -> value
   | Err(_) -> std.text.utf8.encode("")

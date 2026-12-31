@@ -12,7 +12,7 @@ type Result<T, E> =
 
 fn Iter.from_list(values: List<int>) -> Iter = Iter(values)
 
-fn std.collections.iter.try_fold(iter: Iter, init: int, f: (int, int) -> Result<int, string>) -> Result<int, string> =
+fn base.builtin.iter.try_fold(iter: Iter, init: int, f: (int, int) -> Result<int, string>) -> Result<int, string> =
   f(init, 0)
 
 fn Iter.peek(iter: Iter) -> List<int> =
@@ -24,7 +24,7 @@ fn add_acc(acc: int, x: int) -> Result<int, string> = Ok(acc + x)
 fn positive_sum(xs: List<int>) -> Result<int, string> =
   xs
     |> Iter.from_list
-    |> std.collections.iter.try_fold(0, add_acc)
+    |> base.builtin.iter.try_fold(0, add_acc)
 
 fn main() -> Result<int, string> {
   positive_sum([1, 2, 3])

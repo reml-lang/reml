@@ -3,7 +3,7 @@ module Examples.Minesweeper
 use package(Game).game as Game
 use package(Game).game.{Binding, Display, bind}
 use package(Draw).draw as Draw
-use std.collections.list as List
+use base.builtin.list as List
 
 type Action = Left | Right | Up | Down | Open | Flag | Reset
 type Phase = Playing | Lost | Won

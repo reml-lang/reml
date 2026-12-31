@@ -9272,9 +9272,9 @@ fn rewrite_expr_for_dict_dispatch(
                 .iter()
                 .map(|arg| rewrite_expr_for_dict_dispatch(arg, dict_params))
                 .collect::<Vec<_>>();
-            let iter_collect_id = StdApiId::from_canonical_path("std.collections.iter.collect");
+            let iter_collect_id = StdApiId::from_canonical_path("base.builtin.iter.collect");
             let iter_try_collect_id =
-                StdApiId::from_canonical_path("std.collections.iter.try_collect");
+                StdApiId::from_canonical_path("base.builtin.iter.try_collect");
             let is_iter_collect = expr.std_api_id == Some(iter_collect_id) && args.len() == 3;
             let is_iter_try_collect =
                 expr.std_api_id == Some(iter_try_collect_id) && args.len() == 2;
@@ -14680,9 +14680,9 @@ fn resolve_prelude_receiver_method(target_ty: &Type, method: &str) -> Option<Str
     if let Type::App { constructor, .. } = storage {
         // 関数と同じ正準名へ対応付け、型、効果、所有権の規則を共有する。
         let (namespace, methods): (_, &[&str]) = match constructor.as_str() {
-            "List" => ("list", &["len", "get", "push_front"]),
+            "List" => ("base.builtin.list", &["len", "get", "push_front"]),
             "Map" => (
-                "map",
+                "base.builtin.map",
                 &[
                     "get",
                     "contains_key",
@@ -14694,13 +14694,13 @@ fn resolve_prelude_receiver_method(target_ty: &Type, method: &str) -> Option<Str
                 ],
             ),
             "Table" => (
-                "table",
+                "std.collections.table",
                 &["get", "contains_key", "len", "insert", "update", "remove"],
             ),
             _ => ("", &[]),
         };
         if methods.contains(&method) {
-            return Some(format!("std.collections.{namespace}.{method}"));
+            return Some(format!("{namespace}.{method}"));
         }
     }
     let Type::App { constructor, .. } = target_ty else {
@@ -23159,30 +23159,30 @@ fn validate_std_math_constraint(
 ) {
     let paths = [
         "std.math.abs",
-        "std.math.bits.count_ones",
-        "std.math.bits.is_set",
-        "std.math.bits.logical_shift_right",
-        "std.math.bits.lowest_one_mask",
-        "std.math.bits.trailing_zeros",
-        "std.math.checked.add",
-        "std.math.checked.div",
-        "std.math.checked.mul",
-        "std.math.checked.sub",
-        "std.math.convert.round_into",
-        "std.math.convert.try_into",
+        "base.intrinsics.bits.count_ones",
+        "base.intrinsics.bits.is_set",
+        "base.intrinsics.bits.logical_shift_right",
+        "base.intrinsics.bits.lowest_one_mask",
+        "base.intrinsics.bits.trailing_zeros",
+        "base.intrinsics.checked.add",
+        "base.intrinsics.checked.div",
+        "base.intrinsics.checked.mul",
+        "base.intrinsics.checked.sub",
+        "base.intrinsics.convert.round_into",
+        "base.intrinsics.convert.try_into",
         "std.math.cos",
         "std.math.exp",
         "std.math.log",
         "std.math.max",
         "std.math.min",
         "std.math.pow",
-        "std.math.saturating.add",
-        "std.math.saturating.sub",
+        "base.intrinsics.saturating.add",
+        "base.intrinsics.saturating.sub",
         "std.math.sign",
         "std.math.sin",
         "std.math.sqrt",
         "std.math.tan",
-        "std.math.wrapping.add",
+        "base.intrinsics.wrapping.add",
     ];
     let Some(path) = paths
         .iter()
@@ -23210,11 +23210,11 @@ fn validate_std_math_constraint(
         .first()
         .map(|argument| apply_substitution_fully(substitution, &argument.ty));
     match path {
-        "std.math.bits.count_ones"
-        | "std.math.bits.is_set"
-        | "std.math.bits.logical_shift_right"
-        | "std.math.bits.lowest_one_mask"
-        | "std.math.bits.trailing_zeros" => {
+        "base.intrinsics.bits.count_ones"
+        | "base.intrinsics.bits.is_set"
+        | "base.intrinsics.bits.logical_shift_right"
+        | "base.intrinsics.bits.lowest_one_mask"
+        | "base.intrinsics.bits.trailing_zeros" => {
             if let Some(actual) = first {
                 let resolved = expand_type_aliases(&actual, state.env, violations);
                 if concrete_builtin(&resolved).is_some_and(|ty| !ty.is_integer()) {
@@ -23241,20 +23241,20 @@ fn validate_std_math_constraint(
                 }
             }
         }
-        "std.math.checked.add"
-        | "std.math.checked.div"
-        | "std.math.checked.mul"
-        | "std.math.checked.sub"
-        | "std.math.saturating.add"
-        | "std.math.saturating.sub"
-        | "std.math.wrapping.add" => {
+        "base.intrinsics.checked.add"
+        | "base.intrinsics.checked.div"
+        | "base.intrinsics.checked.mul"
+        | "base.intrinsics.checked.sub"
+        | "base.intrinsics.saturating.add"
+        | "base.intrinsics.saturating.sub"
+        | "base.intrinsics.wrapping.add" => {
             if let Some(actual) = first {
                 if concrete_builtin(&actual).is_some_and(|ty| !ty.is_integer()) {
                     report("Integer", actual, violations);
                 }
             }
         }
-        "std.math.convert.try_into" => {
+        "base.intrinsics.convert.try_into" => {
             let source = first;
             let target = result_payload_type(result, substitution);
             for actual in [source, target].into_iter().flatten() {
@@ -23270,7 +23270,7 @@ fn validate_std_math_constraint(
                 }
             }
         }
-        "std.math.convert.round_into" => {
+        "base.intrinsics.convert.round_into" => {
             if let Some(actual) = result_payload_type(result, substitution) {
                 if concrete_builtin(&actual).is_some_and(|ty| !ty.is_integer()) {
                     report("Integer", actual, violations);
@@ -23435,7 +23435,7 @@ fn attach_std_api_id(mut expr: TypedExprDraft, env: &TypeEnv, source_name: &str)
     }
     expr.std_api_id = lowering_name.and_then(std_api_id_from_lowering_name);
     expr.runtime_call_id = canonical
-        .filter(|name| name.starts_with("internal."))
+        .filter(|name| name.starts_with("base.runtime."))
         .map(RuntimeCallId::from_manifest_key);
     expr
 }
@@ -27710,9 +27710,9 @@ fn visit_literal(literal: &Literal, visitor: &mut impl FnMut(&Expr)) {
 fn matches_module_member(expr: &Expr, module_name: &str, member_name: &str) -> bool {
     if let Some(rendered) = render_qualified_access(expr) {
         let canonical_namespace = match module_name {
-            "List" => Some("std.collections.list"),
+            "List" => Some("base.builtin.list"),
             "Set" => Some("std.collections.set"),
-            "Map" => Some("std.collections.map"),
+            "Map" => Some("base.builtin.map"),
             "Parse" => Some("std.parse"),
             _ => None,
         };
@@ -27760,9 +27760,9 @@ fn extract_sync_token(expr: &Expr) -> Option<String> {
 /// Checks whether a module path names the given member.
 fn module_path_matches_member(path: &ModulePath, module_name: &str, member_name: &str) -> bool {
     let canonical_namespace = match module_name {
-        "List" => Some(["std", "collections", "list"].as_slice()),
+        "List" => Some(["base", "builtin", "list"].as_slice()),
         "Set" => Some(["std", "collections", "set"].as_slice()),
-        "Map" => Some(["std", "collections", "map"].as_slice()),
+        "Map" => Some(["base", "builtin", "map"].as_slice()),
         "Parse" => Some(["std", "parse", ""].as_slice()),
         _ => None,
     };

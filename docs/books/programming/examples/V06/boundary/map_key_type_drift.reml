@@ -1,6 +1,6 @@
 module Book.V06.MapKeyTypeDrift
 
-use std.collections.map as Map
+use base.builtin.map as Map
 
 fn main() -> int {
   let first = Map.insert(Map.empty_map(), "chapter", 6)

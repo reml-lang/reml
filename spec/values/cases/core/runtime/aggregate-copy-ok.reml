@@ -1,4 +1,4 @@
-use std.collections.buffer as Buffer
+use base.builtin.buffer as Buffer
 
 struct Vec2 { x: float, y: float }
 

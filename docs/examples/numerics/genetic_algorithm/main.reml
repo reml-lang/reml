@@ -1,5 +1,5 @@
-use std.collections.buffer as Buffer
-use std.math.bits as Bits
+use std.collections.buffer as StdBuffer
+use base.intrinsics.bits as Bits
 use std.random as Random
 
 const GENE_BITS: int = 16
@@ -16,7 +16,7 @@ fn fitter(a: u16, b: u16) -> u16 =
   if fitness(a) >= fitness(b) then a else b
 
 fn best_in(population: &u16[*]) -> u16 =
-  match Buffer.max_by_key(population, fitness) with
+  match StdBuffer.max_by_key(population, fitness) with
   | Some(gene) -> gene
   | .None -> panic("集団が空です")
 

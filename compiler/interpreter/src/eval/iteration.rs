@@ -377,9 +377,9 @@ impl Machine<'_> {
                     expression,
                     "execution.mir.type_contract_missing",
                     if unfold.fallible {
-                        "std.collections.iter.try_unfold callback must return Result<Option<(T, S)>, E>"
+                        "base.builtin.iter.try_unfold callback must return Result<Option<(T, S)>, E>"
                     } else {
-                        "std.collections.iter.unfold callback must return Option<(T, S)>"
+                        "base.builtin.iter.unfold callback must return Option<(T, S)>"
                     },
                 )
             };
@@ -438,7 +438,7 @@ impl Machine<'_> {
                 function,
                 expression,
                 "execution.mir.type_contract_missing",
-                "std.collections.iter.filter predicate must return Bool",
+                "base.builtin.iter.filter predicate must return Bool",
             )),
         }
     }

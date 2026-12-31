@@ -1,8 +1,8 @@
 fn shell(script: string) -> Result<ProcessHandle, ProcessError> {
-  let args = std.collections.list.append(std.collections.list.singleton("-c"), std.collections.list.singleton(script))
+  let args = base.builtin.list.append(base.builtin.list.singleton("-c"), base.builtin.list.singleton(script))
   let command = std.system.process.args(
     std.system.process.command(std.path.from_string("/bin/sh")),
-    std.collections.list.to_iter(args),
+    base.builtin.list.to_iter(args),
   )
   let options: SpawnOptions = { stdin: None, stdout: None, stderr: None, detach: false }
   std.platform.system.process.spawn(command, options)

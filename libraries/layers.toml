@@ -24,21 +24,6 @@ builtin_names = [
 [modules]
 "base" = "base"
 "prelude" = "base"
-"std.collections.array" = "base"
-"std.collections.buffer" = "base"
-"std.collections.iter" = "base"
-"std.collections.list" = "base"
-"std.collections.map" = "base"
-"std.collections.read_view" = "base"
-"std.collections.slot" = "base"
-"std.concurrency.atomic" = "base"
-"std.errors.option" = "base"
-"std.errors.result" = "base"
-"std.math.bits" = "base"
-"std.math.checked" = "base"
-"std.math.convert" = "base"
-"std.math.saturating" = "base"
-"std.math.wrapping" = "base"
 
 "math" = "std.value"
 "parse" = "std.value"
@@ -82,15 +67,8 @@ builtin_names = [
 
 # モジュールと違う層に置く型。
 [types]
-ArithmeticError = "base"
-Atomic = "base"
-BoundsError = "base"
-BoundsErrorKind = "base"
 CMutPtr = "base"
 CPtr = "base"
-MemoryOrder = "base"
-NumericConversionError = "base"
-RoundingMode = "base"
 
 # 契約が使う効果の名前。`io.blocking` は `io` として調べる。`system` の効果は、`std.os` より前の層では使えない。
 [effects]
@@ -242,9 +220,6 @@ wasmtime = ["runtime/src/runtime"]
 # 上の層の型を使う関数を `base` の外へ移すと消える。
 [exceptions.base]
 Collector = ["IntoDiagnostic"]
-"std.collections.iter.collect_set" = ["Set"]
-"std.collections.iter.collect_table" = ["Table"]
-"std.math.checked.clamp" = ["ClampError"]
 
 # 入出力と時刻を扱う部分を `std.os` へ移すと消える。
 [exceptions.operating-system]

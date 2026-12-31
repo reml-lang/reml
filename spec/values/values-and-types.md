@@ -223,25 +223,25 @@ nativeのindexやABI表現（carrier）へ変換する境界では、値域を�
 
 **論理とビット演算。** `&&`、`||`、`!` は `bool` に適用します。`&`、`|`、`^` は同じ型の固定幅整数に対してビット AND・OR・XOR を行い、`~` は固定幅整数の全ビットを反転します。結果型は整数のオペランドと同じです。符号付き整数の操作は、対象型の幅の二の補数表現で定義します。
 
-`<<` と `>>` は左辺に固定幅整数、右辺に `int` を受け取り、左辺と同じ型を返します。シフト量の有効範囲は 0 以上かつ左辺のビット幅未満です。左シフトでは上位からはみ出るビットを捨て、下位を 0 で埋めます。右シフトでは、符号付き整数の場合は上位を符号ビットで、符号なし整数の場合は上位を 0 で埋めます。範囲外のシフト量は、実行時には `panic`、定数評価時にはコンパイルエラーになります。符号付き整数で上位を 0 で埋めるには `std.math.bits.logical_shift_right` を使います。
+`<<` と `>>` は左辺に固定幅整数、右辺に `int` を受け取り、左辺と同じ型を返します。シフト量の有効範囲は 0 以上かつ左辺のビット幅未満です。左シフトでは上位からはみ出るビットを捨て、下位を 0 で埋めます。右シフトでは、符号付き整数の場合は上位を符号ビットで、符号なし整数の場合は上位を 0 で埋めます。範囲外のシフト量は、実行時には `panic`、定数評価時にはコンパイルエラーになります。符号付き整数で上位を 0 で埋めるには `base.intrinsics.bits.logical_shift_right` を使います。
 
 **べき乗。** `**` は固定幅整数の底と `int` の指数を受け取り、底の型で正確な値を返します。負の指数と値域を超える結果は、実行時に `panic`、定数評価時にコンパイルエラーになります。`f32` と `f64` の底に対しては `int` または底と同じ浮動小数点型の指数を受け取り、底の型を返します。浮動小数点の底に対して負の整数指数を使えます。たとえば `2.0 ** -3` は `0.125` です。指数が 0 の場合は底の型の 1 を返します。実行時の失敗規則は debug と release で共通です。
 
-**結果の扱いを選ぶ標準API。** [std.math §4.2](../../libraries/std/math/reference.md#42-検査付き演算変換と三角関数)は、次の正準入口を定めます。
+**結果の扱いを選ぶ標準API。** [`base.intrinsics`](../../libraries/base/intrinsics/reference.md#整数の演算) と [`std.math`](../../libraries/std/math/reference.md#42-数値の関数と三角関数) に、次の入口があります。
 
 `checked`は失敗を値で返すAPIであり、飽和やwrapとは動作が異なります。
 
 | 目的 | 正準入口の例 | 結果 |
 | :--- | :--- | :--- |
-| 算術の失敗を値で受け取る | `std.math.checked.add` / `sub` / `mul` / `div` / `pow` / `shl` / `shr` | `Result<T, ArithmeticError>` |
+| 算術の失敗を値で受け取る | `base.intrinsics.checked.add` / `sub` / `mul` / `div` / `pow` / `shl` / `shr` | `Result<T, ArithmeticError>` |
 | 浮動小数点の平方根を求める | `std.math.sqrt` | `Result<float, DomainError>` |
-| 上下限で飽和させる | `std.math.saturating.add` / `sub` | 対象整数型の上下限を使う |
-| モジュロ加算を行う | `std.math.wrapping.add` | 現行の`int` / `uint` instanceでは2^64を法とする |
+| 上下限で飽和させる | `base.intrinsics.saturating.add` / `sub` | 対象整数型の上下限を使う |
+| モジュロ加算を行う | `base.intrinsics.wrapping.add` | 現行の`int` / `uint` instanceでは2^64を法とする |
 | 指定した法で積・累乗の余りを求める | `std.math.modular.mul` / `pow` | `u64` の余り。法が0なら `panic` |
-| 下位から連続する0ビットを数える | `std.math.bits.trailing_zeros` | `int` のビット数。値が0なら入力の型幅 |
-| 変換の失敗を値で受け取る | `std.math.convert.try_into`（`TryFrom`制約） | `Result<U, NumericConversionError>`。正確な値保持・範囲などを検査する |
+| 下位から連続する0ビットを数える | `base.intrinsics.bits.trailing_zeros` | `int` のビット数。値が0なら入力の型幅 |
+| 変換の失敗を値で受け取る | `base.intrinsics.convert.try_into`（`TryFrom`制約） | `Result<U, NumericConversionError>`。正確な値保持・範囲などを検査する |
 
-ここに示した公開署名と、各固定幅型に対する組込みinstanceの有無は別です。対応する型・丸めAPI・失敗条件は[`std.math` の検査付き演算と変換](../../libraries/std/math/reference.md#42-検査付き演算変換と三角関数)を確認してください。
+ここに示した公開署名と、各固定幅型に対する組込みinstanceの有無は別です。対応する型・丸めAPI・失敗条件は[整数の演算](../../libraries/base/intrinsics/reference.md#整数の演算)と[数値型の変換](../../libraries/base/intrinsics/reference.md#数値型の変換)を確認してください。
 
 明示的なwrap / saturateは通常演算とは別の意味profileであり、[検証用固定幅整数意味論](../../compiler/execution/reference/language-implementation.md#a12-検証用固定幅整数意味論)のchecked profileのcertificateを流用しません。
 
@@ -533,7 +533,7 @@ AOT は固定長配列をスタックに置きます。一つの関数で合わ�
 
 固定長配列の型は `[T; N]` または `T[N]` と書きます。両方とも型 `T` の要素を `N` 個持つ同じ型を表し、長さはコンパイル時に確定します。`T[A][B]` は C と同じ寸法順で、`B` 要素の行を `A` 個持つ `[[T; B]; A]` です。括弧内で確定した型に寸法を付けると、その型を要素とする配列になります。たとえば `(T[A])[B]` は `[[T; A]; B]` です。
 
-`std.collections.array.map` は固定長配列の各要素を変換し、入力と同じ長さの固定長配列を返します。要素型は変換関数の戻り値から推論します。 [固定長配列の変換](../../libraries/std/collections/reference.md#22-固定長配列の変換)
+`base.builtin.array.map` は固定長配列の各要素を変換し、入力と同じ長さの固定長配列を返します。要素型は変換関数の戻り値から推論します。 [固定長配列の変換](../../libraries/std/collections/reference.md#22-固定長配列の変換)
 
 `&T[N]` は配列全体の借用 `&[T; N]` です。`&write T` は借用先の読み書きを許す排他的な借用です。借用スライスは `&T[]` または `&write T[]` と書けます。それぞれ `&[T]` と `&write [T]` と同じ型です。`T[]` と `[T]` は借用の直接の対象に使います。単独の型や固定長配列の要素型として使うと `type.sequence.dynamic_array_removed` を報告します。
 
@@ -576,7 +576,7 @@ fn main() -> int {
 整数、浮動小数点数、`bool`、`char`、`Unit`、標準の `Complex` は `Copy` です。`string`、`List`、`Buffer` などの所有する値、クロージャ、直和型、`newtype` は `Copy` ではなく、これらを含む型も `Copy` になりません。取り出した値は独立しているので、元の場所を書き換えても変わりません。
 
 ```reml
-use std.collections.buffer as Buffer
+use base.builtin.buffer as Buffer
 
 struct Vec2 { x: float, y: float }
 
@@ -595,7 +595,7 @@ fn main() -> int {
 
 `unsafe` の生メモリ操作が受け付ける型は、この規則では広がりません。`struct` やレコードは、`Copy` でも生のポインターから読み書きできません。
 
-組み込みの `len(a)` は、固定長配列、借用スライス、`Buffer<T>`、`Queue<T>`、`List<T>` の要素数を `int` で返します。引数は一度評価します。固定長配列では型の長さ、スライスでは借用した範囲の長さ、`Buffer<T>` と `Queue<T>` では呼び出し時点の要素数を返します。`List<T>` では `std.collections.list.len` と同じ動作をします。`len` は呼び出しに使う組み込み名で、同名の束縛がスコープ内にあればその束縛が優先されます。 [List の長さ](../../libraries/std/collections/reference.md#12-stdcollectionslist) · [Buffer の長さ](../../libraries/std/collections/reference.md#20-slot-と-buffer-の試験提供) · [Queue の長さ](../../libraries/std/collections/reference.md#21-queue)
+組み込みの `len(a)` は、固定長配列、借用スライス、`Buffer<T>`、`Queue<T>`、`List<T>` の要素数を `int` で返します。引数は一度評価します。固定長配列では型の長さ、スライスでは借用した範囲の長さ、`Buffer<T>` と `Queue<T>` では呼び出し時点の要素数を返します。`List<T>` では `base.builtin.list.len` と同じ動作をします。`len` は呼び出しに使う組み込み名で、同名の束縛がスコープ内にあればその束縛が優先されます。 [List の長さ](../../libraries/std/collections/reference.md#12-basebuiltinlist) · [Buffer の長さ](../../libraries/std/collections/reference.md#20-slot-と-buffer-の試験提供) · [Queue の長さ](../../libraries/std/collections/reference.md#21-queue)
 
 リテラルに固定長の期待型があれば、長さと要素の型に合う配列を生成します。`List<T>` と固定長配列は別の型で、型付け済みの値を暗黙には変換しません。
 

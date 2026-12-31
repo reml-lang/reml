@@ -1,6 +1,6 @@
-use std.collections.buffer as Work
-use std.collections.iter as Iter
-use std.collections.list as ListOps
+use base.builtin.buffer as Work
+use base.builtin.iter as Iter
+use base.builtin.list as ListOps
 
 fn accepts_capacity(capacity: int) -> bool {
   let created: Result<Buffer<int>, CollectError> = Work.with_capacity(capacity)

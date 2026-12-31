@@ -2005,7 +2005,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.range"
+        "base.builtin.list.range"
       ]
     },
     {
@@ -2033,7 +2033,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.pop_front"
+        "base.builtin.list.pop_front"
       ]
     },
     {
@@ -2074,7 +2074,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.array.map"
+        "base.builtin.array.map"
       ]
     },
     {
@@ -5614,7 +5614,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.empty"
+        "base.builtin.list.empty"
       ]
     },
     {
@@ -5629,7 +5629,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.push_front"
+        "base.builtin.list.push_front"
       ]
     },
     {
@@ -5644,7 +5644,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.push_back"
+        "base.builtin.list.push_back"
       ]
     },
     {
@@ -5659,7 +5659,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.map"
+        "base.builtin.list.map"
       ]
     },
     {
@@ -5674,7 +5674,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.pop_back"
+        "base.builtin.list.pop_back"
       ]
     },
     {
@@ -5689,7 +5689,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.singleton"
+        "base.builtin.list.singleton"
       ]
     },
     {
@@ -5704,7 +5704,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.find_index"
+        "base.builtin.list.find_index"
       ]
     },
     {
@@ -5719,7 +5719,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.fold"
+        "base.builtin.list.fold"
       ]
     },
     {
@@ -5734,7 +5734,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.for_each"
+        "base.builtin.list.for_each"
       ]
     },
     {
@@ -5749,7 +5749,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.get"
+        "base.builtin.list.get"
       ]
     },
     {
@@ -5764,7 +5764,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.append"
+        "base.builtin.list.append"
       ]
     },
     {
@@ -5779,7 +5779,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.any"
+        "base.builtin.list.any"
       ]
     },
     {
@@ -5794,7 +5794,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.contains"
+        "base.builtin.list.contains"
       ]
     },
     {
@@ -5809,7 +5809,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.iter"
+        "base.builtin.list.iter"
       ]
     },
     {
@@ -5837,7 +5837,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.insert"
+        "base.builtin.map.insert"
       ]
     },
     {
@@ -5852,7 +5852,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.from_pairs"
+        "base.builtin.map.from_pairs"
       ]
     },
     {
@@ -5867,7 +5867,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.contains_key"
+        "base.builtin.map.contains_key"
       ]
     },
     {
@@ -5882,7 +5882,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.len"
+        "base.builtin.map.len"
       ]
     },
     {
@@ -5897,7 +5897,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.from_list"
+        "base.builtin.map.from_list"
       ]
     },
     {
@@ -5912,7 +5912,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.get"
+        "base.builtin.map.get"
       ]
     },
     {
@@ -5940,7 +5940,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.to_list"
+        "base.builtin.map.to_list"
       ]
     },
     {
@@ -6127,7 +6127,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.map"
+        "base.builtin.iter.map"
       ]
     },
     {
@@ -6142,7 +6142,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.filter"
+        "base.builtin.iter.filter"
       ]
     },
     {
@@ -6157,7 +6157,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.drop"
+        "base.builtin.iter.drop"
       ]
     },
     {
@@ -6172,7 +6172,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.take"
+        "base.builtin.iter.take"
       ]
     },
     {
@@ -6187,7 +6187,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.zip"
+        "base.builtin.iter.zip"
       ]
     },
     {
@@ -6202,7 +6202,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.try_fold"
+        "base.builtin.iter.try_fold"
       ]
     },
     {
@@ -6308,7 +6308,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.from_generator"
+        "base.builtin.iter.from_generator"
       ]
     },
     {
@@ -7796,7 +7796,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.array.map"
+        "base.builtin.array.map"
       ]
     },
     {
@@ -13634,7 +13634,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.empty"
+        "base.builtin.map.empty"
       ]
     },
     {
@@ -13647,7 +13647,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.insert"
+        "base.builtin.map.insert"
       ]
     },
     {
@@ -13660,7 +13660,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.contains_key"
+        "base.builtin.map.contains_key"
       ]
     },
     {
@@ -13673,7 +13673,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.len"
+        "base.builtin.map.len"
       ]
     },
     {
@@ -13874,7 +13874,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.head"
+        "base.builtin.list.head"
       ]
     },
     {
@@ -13898,7 +13898,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.is_empty"
+        "base.builtin.list.is_empty"
       ]
     },
     {
@@ -13911,7 +13911,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.len"
+        "base.builtin.list.len"
       ]
     },
     {
@@ -13935,7 +13935,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.length"
+        "base.builtin.list.length"
       ]
     },
     {
@@ -13970,7 +13970,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.singleton"
+        "base.builtin.list.singleton"
       ]
     },
     {
@@ -13983,7 +13983,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.range"
+        "base.builtin.list.range"
       ]
     },
     {
@@ -14007,7 +14007,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.pop_front"
+        "base.builtin.list.pop_front"
       ]
     },
     {
@@ -14177,7 +14177,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.from_generator"
+        "base.builtin.iter.from_generator"
       ]
     },
     {
@@ -14232,7 +14232,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.empty"
+        "base.builtin.list.empty"
       ]
     },
     {
@@ -14245,7 +14245,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.push_front"
+        "base.builtin.list.push_front"
       ]
     },
     {
@@ -14258,7 +14258,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.push_back"
+        "base.builtin.list.push_back"
       ]
     },
     {
@@ -14271,7 +14271,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.singleton"
+        "base.builtin.list.singleton"
       ]
     },
     {
@@ -14284,7 +14284,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.append"
+        "base.builtin.list.append"
       ]
     },
     {
@@ -14297,7 +14297,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.iter"
+        "base.builtin.list.iter"
       ]
     },
     {
@@ -14332,7 +14332,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.errors.option.none"
+        "base.builtin.option.none"
       ]
     },
     {
@@ -14345,7 +14345,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.errors.option.some"
+        "base.builtin.option.some"
       ]
     },
     {
@@ -14358,7 +14358,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.errors.option.map"
+        "base.builtin.option.map"
       ]
     },
     {
@@ -14371,7 +14371,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.errors.option.and_then"
+        "base.builtin.option.and_then"
       ]
     },
     {
@@ -14384,7 +14384,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.errors.option.ok_or"
+        "base.builtin.option.ok_or"
       ]
     },
     {
@@ -14423,7 +14423,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.errors.result.err"
+        "base.builtin.result.err"
       ]
     },
     {
@@ -14436,7 +14436,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.errors.result.and_then"
+        "base.builtin.result.and_then"
       ]
     },
     {
@@ -14449,7 +14449,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.errors.result.is_err"
+        "base.builtin.result.is_err"
       ]
     },
     {
@@ -14462,7 +14462,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.errors.result.is_ok"
+        "base.builtin.result.is_ok"
       ]
     },
     {
@@ -14475,7 +14475,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.errors.result.ok"
+        "base.builtin.result.ok"
       ]
     },
     {
@@ -14488,7 +14488,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.errors.result.map"
+        "base.builtin.result.map"
       ]
     },
     {
@@ -14501,7 +14501,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.errors.result.map_error"
+        "base.builtin.result.map_error"
       ]
     },
     {
@@ -14514,7 +14514,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.errors.result.unwrap_or"
+        "base.builtin.result.unwrap_or"
       ]
     },
     {
@@ -20229,7 +20229,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.slot.borrow"
+        "base.builtin.slot.borrow"
       ]
     },
     {
@@ -20242,7 +20242,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.buffer.borrow_at"
+        "base.builtin.buffer.borrow_at"
       ]
     },
     {
@@ -20255,7 +20255,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.read_view.borrow_at"
+        "base.builtin.read_view.borrow_at"
       ]
     },
     {
@@ -20290,7 +20290,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.buffer.new"
+        "base.builtin.buffer.new"
       ]
     },
     {
@@ -20303,7 +20303,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.buffer.generate"
+        "base.builtin.buffer.generate"
       ]
     },
     {
@@ -20316,7 +20316,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.buffer.with_capacity"
+        "base.builtin.buffer.with_capacity"
       ]
     },
     {
@@ -20329,7 +20329,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.buffer.from_iter"
+        "base.builtin.buffer.from_iter"
       ]
     },
     {
@@ -20342,7 +20342,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.collect_buffer"
+        "base.builtin.iter.collect_buffer"
       ]
     },
     {
@@ -20355,7 +20355,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.buffer.get"
+        "base.builtin.buffer.get"
       ]
     },
     {
@@ -20390,7 +20390,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.buffer.read_at"
+        "base.builtin.buffer.read_at"
       ]
     },
     {
@@ -20416,7 +20416,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.buffer.set"
+        "base.builtin.buffer.set"
       ]
     },
     {
@@ -20451,7 +20451,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.buffer.swap"
+        "base.builtin.buffer.swap"
       ]
     },
     {
@@ -20464,7 +20464,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.buffer.len"
+        "base.builtin.buffer.len"
       ]
     },
     {
@@ -20488,7 +20488,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.buffer.push"
+        "base.builtin.buffer.push"
       ]
     },
     {
@@ -20523,7 +20523,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.buffer.pop"
+        "base.builtin.buffer.pop"
       ]
     },
     {
@@ -20588,7 +20588,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.buffer.reserve"
+        "base.builtin.buffer.reserve"
       ]
     },
     {
@@ -20601,7 +20601,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.buffer.shrink_to_fit"
+        "base.builtin.buffer.shrink_to_fit"
       ]
     },
     {
@@ -20614,7 +20614,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.slot.new"
+        "base.builtin.slot.new"
       ]
     },
     {
@@ -20627,7 +20627,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.slot.get"
+        "base.builtin.slot.get"
       ]
     },
     {
@@ -20640,7 +20640,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.slot.set"
+        "base.builtin.slot.set"
       ]
     },
     {
@@ -20653,7 +20653,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.slot.share"
+        "base.builtin.slot.share"
       ]
     },
     {
@@ -20666,7 +20666,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.slot.freeze"
+        "base.builtin.slot.freeze"
       ]
     },
     {
@@ -20679,7 +20679,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.buffer.share"
+        "base.builtin.buffer.share"
       ]
     },
     {
@@ -20692,7 +20692,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.buffer.freeze"
+        "base.builtin.buffer.freeze"
       ]
     },
     {
@@ -20705,7 +20705,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.buffer.view"
+        "base.builtin.buffer.view"
       ]
     },
     {
@@ -20718,7 +20718,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.read_view.get"
+        "base.builtin.read_view.get"
       ]
     },
     {
@@ -20731,7 +20731,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.read_view.len"
+        "base.builtin.read_view.len"
       ]
     },
     {
@@ -20921,7 +20921,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.collect_map"
+        "base.builtin.iter.collect_map"
       ]
     },
     {
@@ -20991,7 +20991,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.empty"
+        "base.builtin.iter.empty"
       ]
     },
     {
@@ -21004,7 +21004,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.once"
+        "base.builtin.iter.once"
       ]
     },
     {
@@ -21028,7 +21028,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.map"
+        "base.builtin.iter.map"
       ]
     },
     {
@@ -21052,7 +21052,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.filter"
+        "base.builtin.iter.filter"
       ]
     },
     {
@@ -21065,7 +21065,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.flat_map"
+        "base.builtin.iter.flat_map"
       ]
     },
     {
@@ -21078,7 +21078,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.all"
+        "base.builtin.iter.all"
       ]
     },
     {
@@ -21091,7 +21091,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.any"
+        "base.builtin.iter.any"
       ]
     },
     {
@@ -21104,7 +21104,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.find"
+        "base.builtin.iter.find"
       ]
     },
     {
@@ -21178,7 +21178,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.drop"
+        "base.builtin.iter.drop"
       ]
     },
     {
@@ -21202,7 +21202,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.take"
+        "base.builtin.iter.take"
       ]
     },
     {
@@ -21226,7 +21226,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.zip"
+        "base.builtin.iter.zip"
       ]
     },
     {
@@ -21261,7 +21261,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.try_fold"
+        "base.builtin.iter.try_fold"
       ]
     },
     {
@@ -21340,7 +21340,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.reverse"
+        "base.builtin.list.reverse"
       ]
     },
     {
@@ -21364,7 +21364,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.filter"
+        "base.builtin.list.filter"
       ]
     },
     {
@@ -21377,7 +21377,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.map"
+        "base.builtin.list.map"
       ]
     },
     {
@@ -21390,7 +21390,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.pop_back"
+        "base.builtin.list.pop_back"
       ]
     },
     {
@@ -21403,7 +21403,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.find_index"
+        "base.builtin.list.find_index"
       ]
     },
     {
@@ -21416,7 +21416,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.fold"
+        "base.builtin.list.fold"
       ]
     },
     {
@@ -21429,7 +21429,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.for_each"
+        "base.builtin.list.for_each"
       ]
     },
     {
@@ -21442,7 +21442,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.get"
+        "base.builtin.list.get"
       ]
     },
     {
@@ -21468,7 +21468,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.any"
+        "base.builtin.list.any"
       ]
     },
     {
@@ -21481,7 +21481,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.contains"
+        "base.builtin.list.contains"
       ]
     },
     {
@@ -21505,7 +21505,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.zip"
+        "base.builtin.list.zip"
       ]
     },
     {
@@ -21518,7 +21518,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.from_iter"
+        "base.builtin.list.from_iter"
       ]
     },
     {
@@ -21531,7 +21531,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.insert"
+        "base.builtin.list.insert"
       ]
     },
     {
@@ -21544,7 +21544,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.to_iter"
+        "base.builtin.list.to_iter"
       ]
     },
     {
@@ -21557,7 +21557,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.remove"
+        "base.builtin.list.remove"
       ]
     },
     {
@@ -21570,7 +21570,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.list.slice"
+        "base.builtin.list.slice"
       ]
     },
     {
@@ -21594,7 +21594,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.from_list"
+        "base.builtin.map.from_list"
       ]
     },
     {
@@ -21640,7 +21640,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.get"
+        "base.builtin.map.get"
       ]
     },
     {
@@ -21653,7 +21653,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.from_pairs"
+        "base.builtin.map.from_pairs"
       ]
     },
     {
@@ -21710,7 +21710,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.to_list"
+        "base.builtin.map.to_list"
       ]
     },
     {
@@ -21723,7 +21723,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.keys"
+        "base.builtin.map.keys"
       ]
     },
     {
@@ -21736,7 +21736,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.values"
+        "base.builtin.map.values"
       ]
     },
     {
@@ -21749,7 +21749,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.merge"
+        "base.builtin.map.merge"
       ]
     },
     {
@@ -21762,7 +21762,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.update"
+        "base.builtin.map.update"
       ]
     },
     {
@@ -21775,7 +21775,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.map.remove"
+        "base.builtin.map.remove"
       ]
     },
     {
@@ -25120,7 +25120,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.math.checked.pow"
+        "base.intrinsics.checked.pow"
       ]
     },
     {
@@ -25133,7 +25133,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.math.checked.shl"
+        "base.intrinsics.checked.shl"
       ]
     },
     {
@@ -25146,7 +25146,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.math.checked.shr"
+        "base.intrinsics.checked.shr"
       ]
     },
     {
@@ -25231,7 +25231,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.math.checked.clamp"
+        "std.math.checked_clamp"
       ]
     },
     {
@@ -25244,7 +25244,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.math.convert.try_into"
+        "base.intrinsics.convert.try_into"
       ]
     },
     {
@@ -25257,7 +25257,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.math.convert.try_into"
+        "base.intrinsics.convert.try_into"
       ]
     },
     {
@@ -25270,7 +25270,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.math.convert.try_into"
+        "base.intrinsics.convert.try_into"
       ]
     },
     {
@@ -25283,7 +25283,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.math.convert.round_into"
+        "base.intrinsics.convert.round_into"
       ]
     },
     {
@@ -25509,7 +25509,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.math.wrapping.add"
+        "base.intrinsics.wrapping.add"
       ]
     },
     {
@@ -25522,7 +25522,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.math.wrapping.add"
+        "base.intrinsics.wrapping.add"
       ]
     },
     {
@@ -31745,7 +31745,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.range"
+        "base.builtin.iter.range"
       ]
     },
     {
@@ -31758,7 +31758,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.enumerate"
+        "base.builtin.iter.enumerate"
       ]
     },
     {
@@ -31793,7 +31793,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.from_generator"
+        "base.builtin.iter.from_generator"
       ]
     },
     {
@@ -31806,7 +31806,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.unfold"
+        "base.builtin.iter.unfold"
       ]
     },
     {
@@ -31819,7 +31819,7 @@
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.try_unfold"
+        "base.builtin.iter.try_unfold"
       ]
     },
     {
@@ -32663,12 +32663,12 @@
       "kind": "rust_export",
       "strength": "strong",
       "sourcePath": "runtime/src/stdlib/collections/abi.rs",
-      "line": 16,
+      "line": 17,
       "cfgConditions": [],
       "classification": "contract_provider",
       "classificationReason": "four-plane pilot contract provider",
       "canonicalPaths": [
-        "std.collections.iter.collect_list"
+        "base.builtin.iter.collect_list"
       ]
     },
     {

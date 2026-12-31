@@ -1,5 +1,5 @@
 
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
 fn main() -> i64 {
   let empty: List<i64> = []
   var result: i64 = 0

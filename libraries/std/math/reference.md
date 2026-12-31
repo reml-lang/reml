@@ -109,7 +109,7 @@ fn clamp(value: float, lower: float, upper: float) -> float !{panic}
 | 上の条件を満たさず、`value > upper` | `upper` |
 | どちらも満たさない | `value` |
 
-比較の前に境界を検査する。下限と上限のいずれかがNaNなら `NaNBound`、下限が上限を超えるなら `ReversedBounds` に相当する診断で `panic` する。上下限が等しい範囲は有効とする。有効な範囲にNaNの `value` を渡した場合は、そのNaNを保持する。境界エラーから回復するには `std.math.checked.clamp` を使う。 [N52の採用仕様](decisions/rationale.md#n52-検査付き整数演算と-clamp-の境界)
+比較の前に境界を検査する。下限と上限のいずれかがNaNなら `NaNBound`、下限が上限を超えるなら `ReversedBounds` に相当する診断で `panic` する。上下限が等しい範囲は有効とする。有効な範囲にNaNの `value` を渡した場合は、そのNaNを保持する。境界エラーから回復するには `std.math.checked_clamp` を使う。 [N52の採用仕様](decisions/rationale.md#n52-検査付き整数演算と-clamp-の境界)
 
 generic宣言と現在の公開入口・組込みinstanceの接続はF242で照合する。Rustの同名traitや関数が存在することと、公開Remlから受理・実行できることは分けて確認する。
 
@@ -137,17 +137,14 @@ generic宣言と現在の公開入口・組込みinstanceの接続はF242で照�
 
 `reml_runtime::numeric::take_numeric_effects_snapshot()`は、数値APIが記録した効果ラベルを取得するRust側の観測入口である。現Rust実装ではthread-localの記録を取得後にリセットする。静的な効果検査やAPIの宣言上の効果を、この観測値だけで置き換えない。Reml公開面への接続もF241で確認する。
 
-### 4.2 検査付き演算・変換と三角関数
+### 4.2 数値の関数と三角関数
 
-通常演算、失敗を値で返す演算、飽和・wrapを明示する演算を区別する。以下はAPI宣言断片である。言語組込み演算とcastの規則は[A.6](../../../spec/values/values-and-types.md#a6-数値演算とキャスト型変換の挙動)を正本とする。
+以下は API の宣言断片である。桁あふれを検査する整数演算、飽和と折り返しの加算、ビット操作、数値型の検査付き変換は [`base.intrinsics`](../../base/intrinsics/reference.md#整数の演算) にある。言語組込み演算とcastの規則は[A.6](../../../spec/values/values-and-types.md#a6-数値演算とキャスト型変換の挙動)を正本とする。
 
 `std.math.PI` と `std.math.TAU` は、それぞれ円周率 π と一周の角度 2π（ラジアン）を表す `float`（binary64）の定数です。値はそれぞれ `3.141592653589793` と `6.283185307179586` に対応し、`comptime` からも参照できます。`use std.math as Math` で取り込んだ場合は `Math.PI` と `Math.TAU` と書きます。 [偏角の原理の実行例](../../../docs/examples/numerics/argument_principle/main.reml)
 
 ```reml
-pub enum ArithmeticError = DivisionByZero | Overflow | NegativeExponent | InvalidShiftCount
 pub enum ClampError = ReversedBounds | NaNBound
-pub enum NumericConversionError = NonFinite | OutOfRange | Inexact
-pub enum RoundingMode = NearestEven | HalfAwayFromZero | TowardZero | Floor | Ceiling
 pub enum DomainError = NonPositiveValue | InvalidBase | NonFinite
 
 fn abs<T: Signed>(value: T) -> T
@@ -156,21 +153,7 @@ fn asin(value: float) -> float
 fn atan(value: float) -> float
 fn atan2(y: float, x: float) -> float
 fn ceil(value: float) -> float
-fn checked.add<T: Integer>(left: T, right: T) -> Result<T, ArithmeticError>
-fn checked.clamp(value: float, lower: float, upper: float) -> Result<float, ClampError>
-fn checked.div<T: Integer>(left: T, right: T) -> Result<T, ArithmeticError>
-fn checked.mul<T: Integer>(left: T, right: T) -> Result<T, ArithmeticError>
-fn checked.pow<T: Integer>(base: T, exponent: int) -> Result<T, ArithmeticError>
-fn checked.shl<T: Integer>(value: T, count: int) -> Result<T, ArithmeticError>
-fn checked.shr<T: Integer>(value: T, count: int) -> Result<T, ArithmeticError>
-fn checked.sub<T: Integer>(left: T, right: T) -> Result<T, ArithmeticError>
-fn bits.count_ones<T: Integer>(value: T) -> int
-fn bits.is_set<T: Integer>(value: T, index: int) -> bool !{panic}
-fn bits.logical_shift_right<T: Integer>(value: T, count: int) -> T !{panic}
-fn bits.lowest_one_mask<T: Integer>(mask: T) -> T
-fn bits.trailing_zeros<T: Integer>(value: T) -> int
-fn convert.round_into<T: float, U: Integer>(value: T, mode: RoundingMode) -> Result<U, NumericConversionError>
-fn convert.try_into<T, U: TryFrom<T>>(value: T) -> Result<U, NumericConversionError>
+fn checked_clamp(value: float, lower: float, upper: float) -> Result<float, ClampError>
 fn cos<T: float>(value: T) -> T
 fn degrees(value: float) -> float
 fn div_ceil(left: int, right: int) -> int !{panic}
@@ -187,14 +170,11 @@ fn modular.pow(base: u64, exponent: u64, modulus: u64) -> u64 !{panic}
 fn pow<T: Number>(base: T, exponent: T) -> T
 fn radians(value: float) -> float
 fn round(value: float) -> float
-fn saturating.add<T: Integer>(left: T, right: T) -> T
-fn saturating.sub<T: Integer>(left: T, right: T) -> T
 fn sign<T: Signed>(value: T) -> Ordering
 fn sin<T: float>(value: T) -> T
 fn sin_cos(angle: float) -> (float, float)
 fn sqrt<T: float>(value: T) -> Result<T, DomainError>
 fn tan<T: float>(value: T) -> T
-fn wrapping.add<T: Integer>(left: T, right: T) -> T
 ```
 
 `std.math.is_finite` は `float` が有限のとき `true` を返します。正負のゼロと非正規数も有限です。NaN と正負の無限大は `false` です。
@@ -204,8 +184,6 @@ fn wrapping.add<T: Integer>(left: T, right: T) -> T
 | 制約・操作 | 組込みinstance |
 | --- | --- |
 | `Signed` | `int` / `float` |
-| 検査付き加減乗除・べき乗・シフト、`bits` の `Integer` | `i8`、`i16`、`i32`、`i64`、`u8`、`u16`、`u32`、`u64`。既定の `int` / `uint` は64ビット型の別名 |
-| 飽和・ラップ演算の `Integer` | `int` / `uint` |
 | 署名の`float`制約 | `float` |
 | `min` / `max` / `pow` | `int` / `uint` / `float` |
 
@@ -215,46 +193,21 @@ frontendはtrait obligationを一意に証明し、型付きMIRは具体的なso
 
 | 操作 | 結果・失敗条件 |
 | --- | --- |
-| `checked.add` / `sub` / `mul` | 有効な結果を `Ok(value)`、範囲外を `Err(Overflow)` で返す |
-| `checked.div` | 0除算は `Err(DivisionByZero)`、符号付き最小値を `-1` で割る場合は `Err(Overflow)`。正常商は0方向へ丸めて `Ok` で返す |
 | `div_ceil` | `int` の商を正の無限大方向へ丸める。たとえば `div_ceil(7, 3)` は `3`、`div_ceil(-7, 3)` は `-2`。0除算と符号付き最小値を `-1` で割る場合は `panic` |
-| `checked.pow` | `**` と同じ整数のべき乗。有効な結果は `Ok`、負の指数は `Err(NegativeExponent)`、結果が値域外なら `Err(Overflow)` |
-| `checked.shl` / `shr` | `<<` / `>>` と同じシフト。有効な結果は `Ok`、負または型幅以上のシフト量は `Err(InvalidShiftCount)` |
-| `bits.count_ones` | 入力の型幅のビット列で `1` の個数を返す。`0` の結果は `0`。符号付き整数は同じ幅の二の補数表現を使うため、`i8` の `-1` の結果は `8` |
-| `bits.is_set` | 最下位を位置 `0` とし、指定位置のビットが `1` なら `true`。負または型幅以上の位置はシフトと同じ `panic` |
-| `bits.logical_shift_right` | 上位を 0 で埋め、入力と同じ整数型を返す。負または型幅以上のシフト量は `panic` |
-| `bits.lowest_one_mask` | 入力のビット列の最下位の `1` 一つだけを保持し、同じ整数型で返す。`0` の結果は `0`。符号付き最小値の結果は元の値 |
-| `bits.trailing_zeros` | 入力の型幅のビット列で、最下位から連続する `0` の個数を `int` で返す。入力が `0` なら型幅を返す。符号付き入力には同じ幅の二の補数表現を使う |
 | `modular.mul` | 数学的な積の余りを `u64` で返す。積が `u64` の値域を超える場合も、余りを求めてから `u64` に収める |
 | `modular.pow` | `base` の `exponent` 乗の余りを `u64` で返す。指数が0の場合は `1 % modulus` を返す |
 | `abs(Int::MIN)` | wrapせず、stable arithmetic overflow diagnosticで停止する |
 | 整数`pow` | 指数は0以上かつ`u32`範囲。負指数は `negative integer exponent`、範囲を超える指数と演算overflowは `integer overflow` で `panic` する |
-| `saturating.add` / `sub` | 具体整数型の上下限で飽和する |
-| `wrapping.add` | `int` / `uint`の加算を2^64を法として行う。`int`の結果は同じ64-bit二の補数bit列として解釈する |
-
-検査付き整数演算は同じエラー型を返すため、複数の演算の失敗を前置の `try` で伝播できる。`checked.pow`、`checked.shl`、`checked.shr` と表にある `bits` の5関数は公開 MIR と Darwin arm64 の LLVM AOT で提供する。 [組み合わせの実行例](../../../docs/examples/collections/combinations/main.reml)
 
 `modular.mul` と `modular.pow` は法が0なら `panic` し、法が1なら0を返す。その他の法では、結果は0以上かつ法未満になる。公開 MIR と Darwin arm64 の LLVM AOT で提供する。 [ミラー・ラビン素数判定の実行例](../../../docs/examples/numerics/miller_rabin/main.reml)
 
 `div_ceil`、`min`、`max` は公開 MIR とネイティブ LLVM AOT で利用できる。整数の比較は符号に従い、浮動小数点の比較は全順序に従う。 [区間篩の実行例](../../../docs/examples/parallel/segmented_sieve/main.reml)
 
-`checked.clamp` は `clamp` と同じ境界検査を行い、逆順を `Err(ClampError.ReversedBounds)`、いずれかの境界がNaNなら `Err(ClampError.NaNBound)` で返す。有効な範囲の結果は `Ok` で返す。
+`checked_clamp` は `clamp` と同じ境界検査を行い、逆順を `Err(ClampError.ReversedBounds)`、いずれかの境界がNaNなら `Err(ClampError.NaNBound)` で返す。有効な範囲の結果は `Ok` で返す。
 
 `std.math.abs` は `int` と `float` で公開 MIR と LLVM AOT に対応します。`float` の `abs` は `-0.0` を `+0.0` にし、負の無限大を正の無限大にします。NaN の結果は NaN です。Floatの`pow`はIEEE `powf`意味論を用いる。
 
-**検査付き変換。** `TryFrom<T>` は `int`、`uint`、`float` 間に加え、`MemorySize`、`MemoryOffset`、`MemoryAddress`、`size_t`、`ptrdiff_t` との明示的な検査付き変換を提供する。レイアウト型や C ABI 型へ変換するときは対象の値域に収まることを確認する。
-
-`convert.try_into`は、同型のidentity、符号・範囲検査、整数とFloat間の正確な値保持を要求する。
-
-| 失敗する値・結果 | エラー |
-| --- | --- |
-| NaN / Inf | `NonFinite` |
-| destinationの範囲外 | `OutOfRange` |
-| 小数部または精度損失がある | `Inexact` |
-
-`convert.round_into`は非有限値を拒否し、指定したmodeで丸めた後にdestination整数範囲を検査する。`NearestEven`は厳密なhalf tieを偶数側へ、`HalfAwayFromZero`は0から離れる側へ丸める。
-
-`sin`、`cos`、`tan` の引数はラジアンで指定します。いずれも `float` について公開 MIR と LLVM AOT で使えます。`exp`、`log`、`pow`、`sign`、`saturating.add`、`saturating.sub`、`wrapping.add` も、対応する型について両方で同じ結果を返します。
+`sin`、`cos`、`tan` の引数はラジアンで指定します。いずれも `float` について公開 MIR と LLVM AOT で使えます。`exp`、`log`、`pow`、`sign` も、対応する型について両方で同じ結果を返します。
 
 `floor`、`ceil`、`round`、`fract`、`asin`、`acos`、`atan`、`atan2`、`sin_cos`、`radians`、`degrees`、`lerp` は `float` だけを受け取り、公開 MIR と LLVM AOT で同じ計算を使います。整数の変数や `f32` の値を渡すときは `as float` で変換します。
 

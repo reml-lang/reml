@@ -1,4 +1,4 @@
-use std.collections.buffer as BufferOps
+use base.builtin.buffer as BufferOps
 
 fn first(buffer: &Option<int>[*]) -> Option<int> = BufferOps.read_at(buffer, 0)
 

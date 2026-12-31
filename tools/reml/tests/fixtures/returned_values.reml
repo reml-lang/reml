@@ -1,5 +1,5 @@
 // 外側の変数を `if`、ブロック、`match`、`loop` から返しても、変数と結果がそれぞれ所有する。
-use std.collections.list as List
+use base.builtin.list as List
 type Named = { name: string }
 type Shape = | Label(string) | Empty
 

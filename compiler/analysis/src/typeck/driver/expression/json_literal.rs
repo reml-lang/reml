@@ -457,7 +457,7 @@ fn map(
     if entries.is_empty() {
         // 組がなければ値の型が引数から決まらないので、結果の型から決める。
         let callee = Expr::identifier(Ident {
-            name: "std.collections.map.empty".into(),
+            name: "base.builtin.map.empty".into(),
             span: expr.span,
         });
         let result = Type::app("Map", vec![Type::builtin(BuiltinType::Str), value]);
@@ -480,7 +480,7 @@ fn map(
     let entry = Type::app("Tuple", vec![Type::builtin(BuiltinType::Str), value]);
     let entries = list(expr, entries, entry);
     super::call::infer_storage_call(
-        "std.collections.map.from_list",
+        "base.builtin.map.from_list",
         expr.span,
         vec![expr.clone()],
         entries,

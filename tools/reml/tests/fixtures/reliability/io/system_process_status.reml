@@ -59,7 +59,7 @@ fn check_platform() -> bool {
 }
 
 fn posix_exit(script: string) -> int {
-  let args = std.collections.list.append(std.collections.list.singleton("-c"), std.collections.list.singleton(script))
+  let args = base.builtin.list.append(base.builtin.list.singleton("-c"), base.builtin.list.singleton(script))
   match std.platform.posix.process.spawn_handle("/bin/sh", args) with
   | Err(_) -> -2
   | Ok(process) -> std.platform.posix.process.wait(process)

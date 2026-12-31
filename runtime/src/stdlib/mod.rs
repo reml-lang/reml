@@ -4,6 +4,9 @@
 //! and checks exported symbols against generated expectations.
 
 #[cfg(test)]
+#[path = "generated/v3/builtin.rs"]
+mod generated_v3_builtin;
+#[cfg(test)]
 #[path = "generated/v3/collections.rs"]
 mod generated_v3_collections;
 #[cfg(test)]
@@ -99,6 +102,16 @@ pub(crate) fn generated_expected_exports() -> Vec<GeneratedExpectedExport> {
             abi_kind: export.abi_kind,
             checked_symbol: export.checked_symbol,
         })
+        .chain(
+            generated_v3_builtin::EXPORTS
+                .iter()
+                .map(|export| GeneratedExpectedExport {
+                    canonical_path: export.canonical_path,
+                    symbol: export.symbol,
+                    abi_kind: export.abi_kind,
+                    checked_symbol: export.checked_symbol,
+                }),
+        )
         .chain(
             generated_v3_errors::EXPORTS
                 .iter()
@@ -265,6 +278,7 @@ mod tests {
                 assert_eq!(expected, provided, stringify!($family));
             }};
         }
+        check!(generated_v3_builtin);
         check!(generated_v3_collections);
         check!(generated_v3_concurrency);
         check!(generated_v3_encode);

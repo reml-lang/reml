@@ -1,6 +1,6 @@
 #![allow(dead_code)]
 
-//! `std.collections.iter` facade.
+//! `base.builtin.iter` facade.
 //!
 //! Re-exports core iterators, adapters, terminal operations, generators, and FFI witnesses.
 //! The private `base_lane` module implements the shared `Iter` behavior.

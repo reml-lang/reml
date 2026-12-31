@@ -98,7 +98,7 @@ pub(super) fn primitive_can_panic(expr: &MirExpr) -> bool {
         reml_contracts::stdlib::v3::PARALLEL_GENERATE,
         reml_contracts::stdlib::v3::PARALLEL_REDUCE_CHUNKS,
         reml_contracts::stdlib::v3::PARALLEL_REDUCE_RANGE,
-        "std.collections.iter.range",
+        "base.builtin.iter.range",
         "std.math.div_ceil",
         reml_contracts::value_reads::BYTES_AT,
     ]
@@ -114,22 +114,22 @@ pub(super) fn primitive_can_panic(expr: &MirExpr) -> bool {
     {
         return true;
     }
-    const BIT_IS_SET: StdApiId = StdApiId::from_canonical_path("std.math.bits.is_set");
+    const BIT_IS_SET: StdApiId = StdApiId::from_canonical_path("base.intrinsics.bits.is_set");
     const LOGICAL_SHIFT_RIGHT: StdApiId =
-        StdApiId::from_canonical_path("std.math.bits.logical_shift_right");
+        StdApiId::from_canonical_path("base.intrinsics.bits.logical_shift_right");
     const MODULAR_MUL: StdApiId = StdApiId::from_canonical_path("std.math.modular.mul");
     const MODULAR_POW: StdApiId = StdApiId::from_canonical_path("std.math.modular.pow");
-    const FOLD: StdApiId = StdApiId::from_canonical_path("std.collections.iter.fold");
-    const TRY_FOLD: StdApiId = StdApiId::from_canonical_path("std.collections.iter.try_fold");
-    const TRY_COLLECT: StdApiId = StdApiId::from_canonical_path("std.collections.iter.try_collect");
+    const FOLD: StdApiId = StdApiId::from_canonical_path("base.builtin.iter.fold");
+    const TRY_FOLD: StdApiId = StdApiId::from_canonical_path("base.builtin.iter.try_fold");
+    const TRY_COLLECT: StdApiId = StdApiId::from_canonical_path("base.builtin.iter.try_collect");
     const COLLECT_LIST: StdApiId =
-        StdApiId::from_canonical_path("std.collections.iter.collect_list");
+        StdApiId::from_canonical_path("base.builtin.iter.collect_list");
     const COLLECT_BUFFER: StdApiId =
         StdApiId::from_canonical_path(reml_contracts::stdlib::v3::ITER_COLLECT_BUFFER);
     const BUFFER_FROM_ITER: StdApiId =
         StdApiId::from_canonical_path(reml_contracts::stdlib::v3::BUFFER_FROM_ITER);
     const COLLECT_SET: StdApiId = StdApiId::from_canonical_path("std.collections.iter.collect_set");
-    const COLLECT_MAP: StdApiId = StdApiId::from_canonical_path("std.collections.iter.collect_map");
+    const COLLECT_MAP: StdApiId = StdApiId::from_canonical_path("base.builtin.iter.collect_map");
     const COLLECT_TABLE: StdApiId =
         StdApiId::from_canonical_path("std.collections.iter.collect_table");
     const WITH_LINES: StdApiId = StdApiId::from_canonical_path("std.io.with_lines");

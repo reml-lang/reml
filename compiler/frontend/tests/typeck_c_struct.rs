@@ -277,7 +277,7 @@ fn c_pointer_offset_and_cast_check_permissions_and_target_type() {
 
 #[test]
 fn atomic_c_pointer_operations_check_the_value_type_and_the_order() {
-    let prefix = "use std.concurrency.atomic.MemoryOrder\nuse std.concurrency.atomic as A\n\
+    let prefix = "use base.intrinsics.atomic.MemoryOrder\nuse base.intrinsics.atomic as A\n\
         use base.intrinsics as C\nstruct Pair { a: u8, b: u32 }\ntype alias Word = i64\n";
     for source in [
         "fn probe(p: CPtr<Word>) -> i64 = unsafe C.atomic_load(p, MemoryOrder.Acquire)",

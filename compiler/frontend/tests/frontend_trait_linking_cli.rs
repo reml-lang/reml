@@ -464,7 +464,7 @@ pub fn measure<T>(input: T, value: int = Score.score(input)) -> int where T: Sco
     let mixed = run(concat!(
         "use package.local.helper.answer as own\n",
         "use package(Left).api.answer as dependency\n",
-        "use std.collections.list as List\n",
+        "use base.builtin.list as List\n",
         "fn main() -> int = if List.is_empty(List.singleton(1)) { 0 } else { own() + dependency() }",
     ), "mixed.mir", &with_source);
     assert!(mixed.status.success(), "{mixed:?}");

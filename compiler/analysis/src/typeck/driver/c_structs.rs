@@ -72,27 +72,27 @@ const POINTER_ATOMICS: [(StdApiId, AtomicOrders); 9] = [
 /// `Atomic<T>` の操作。値の寿命を型が守るので `unsafe` は要らない。
 const SHARED_ATOMICS: [(StdApiId, AtomicOrders); 6] = [
     (
-        StdApiId::from_canonical_path("std.concurrency.atomic.load"),
+        StdApiId::from_canonical_path("base.intrinsics.atomic.load"),
         LOAD_ORDER,
     ),
     (
-        StdApiId::from_canonical_path("std.concurrency.atomic.store"),
+        StdApiId::from_canonical_path("base.intrinsics.atomic.store"),
         STORE_ORDER,
     ),
     (
-        StdApiId::from_canonical_path("std.concurrency.atomic.compare_exchange"),
+        StdApiId::from_canonical_path("base.intrinsics.atomic.compare_exchange"),
         COMPARE_EXCHANGE_ORDERS,
     ),
     (
-        StdApiId::from_canonical_path("std.concurrency.atomic.exchange"),
+        StdApiId::from_canonical_path("base.intrinsics.atomic.exchange"),
         UPDATE_ORDER,
     ),
     (
-        StdApiId::from_canonical_path("std.concurrency.atomic.fetch_add"),
+        StdApiId::from_canonical_path("base.intrinsics.atomic.fetch_add"),
         UPDATE_ORDER,
     ),
     (
-        StdApiId::from_canonical_path("std.concurrency.atomic.fetch_sub"),
+        StdApiId::from_canonical_path("base.intrinsics.atomic.fetch_sub"),
         UPDATE_ORDER,
     ),
 ];
@@ -123,7 +123,7 @@ fn is_pointer_access(api: Option<StdApiId>) -> bool {
 
 /// `Atomic<T>` を作る操作か、読み書きする操作か。
 fn is_shared_atomic(api: Option<StdApiId>) -> bool {
-    const NEW: StdApiId = StdApiId::from_canonical_path("std.concurrency.atomic.new");
+    const NEW: StdApiId = StdApiId::from_canonical_path("base.intrinsics.atomic.new");
     api == Some(NEW) || SHARED_ATOMICS.iter().any(|(id, _)| Some(*id) == api)
 }
 

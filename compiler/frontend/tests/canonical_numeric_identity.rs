@@ -696,7 +696,7 @@ fn c_long_value(value: c_long) -> c_long = value
 fn c_ll_value(value: c_longlong) -> c_longlong = value
 fn c_char_value(value: c_char) -> c_char = value
 fn c_schar_value(value: c_schar) -> c_schar = value
-fn convert(value: i32) -> Result<c_int, NumericConversionError> = std.math.convert.try_into(value)
+fn convert(value: i32) -> Result<c_int, NumericConversionError> = base.intrinsics.convert.try_into(value)
 "#;
     let report = typecheck(source);
     assert!(report.can_publish_mir(), "{:?}", report.violations);
@@ -746,12 +746,12 @@ fn platform_role_conversions_require_the_checked_try_from_boundary() {
         r#"
 use std.interop.c.types.{size_t, ptrdiff_t}
 
-fn into_size(value: int) -> Result<MemorySize, NumericConversionError> = std.math.convert.try_into(value)
-fn into_offset(value: int) -> Result<MemoryOffset, NumericConversionError> = std.math.convert.try_into(value)
-fn into_address(value: uint) -> Result<MemoryAddress, NumericConversionError> = std.math.convert.try_into(value)
-fn into_c_size(value: uint) -> Result<size_t, NumericConversionError> = std.math.convert.try_into(value)
-fn into_c_ptrdiff(value: int) -> Result<ptrdiff_t, NumericConversionError> = std.math.convert.try_into(value)
-fn size_to_int(value: MemorySize) -> Result<int, NumericConversionError> = std.math.convert.try_into(value)
+fn into_size(value: int) -> Result<MemorySize, NumericConversionError> = base.intrinsics.convert.try_into(value)
+fn into_offset(value: int) -> Result<MemoryOffset, NumericConversionError> = base.intrinsics.convert.try_into(value)
+fn into_address(value: uint) -> Result<MemoryAddress, NumericConversionError> = base.intrinsics.convert.try_into(value)
+fn into_c_size(value: uint) -> Result<size_t, NumericConversionError> = base.intrinsics.convert.try_into(value)
+fn into_c_ptrdiff(value: int) -> Result<ptrdiff_t, NumericConversionError> = base.intrinsics.convert.try_into(value)
+fn size_to_int(value: MemorySize) -> Result<int, NumericConversionError> = base.intrinsics.convert.try_into(value)
 "#,
     );
     assert!(report.is_success(), "violations: {:?}", report.violations);

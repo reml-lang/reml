@@ -345,7 +345,7 @@ pub extern "C" fn reml_runtime_std_collections_list_zip(
 pub extern "C" fn reml_std_collections_list_from_iter_export(iter_ptr: *mut c_void) -> *mut c_void {
     let result = super::collections_container_abi::runtime_collect_list_propagating(
         iter_ptr,
-        "std.collections.list.from_iter",
+        "base.builtin.list.from_iter",
         "collections.list.from_iter.invalid_input",
     );
     if !unsafe { super::reml_is_ctor_tag(result, super::RESULT_TAG_OK) } {

@@ -891,7 +891,7 @@ V09 の時刻・環境フィクスチャを公開 MIR で実行すると、`exec
 module Book.V09.FlagsSurface
 
 use std.system.cli as Cli
-use std.collections.list as List
+use base.builtin.list as List
 
 fn decode_text(value: string) -> Result<string, CliError> = Ok(value)
 

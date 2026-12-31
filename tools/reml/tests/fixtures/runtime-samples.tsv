@@ -64,7 +64,7 @@ n82-path-style-io	42	42	succeeds with 42
 net-address-parse-ip-smoke	execution.mir.operation_unsupported	0
 p30-015-text-string-char-at-oob	execution.mir.index_out_of_bounds	execution.program.panic	panics by design
 p30-015-text-string-slice-from-oob	execution.mir.index_out_of_bounds	execution.program.panic	panics by design
-p30-017-ordinary-collections-mir-success	0	execution.aot.backend_failed	AOT has no std.collections.map.contains provider
+p30-017-ordinary-collections-mir-success	0	execution.aot.backend_failed	AOT has no base.builtin.map.contains provider
 p30-024-ordinary-system-cli-default-argv	1	1	the flag is absent
 p50-io-filesystem-path-portable-std-multi-layer-gap-001-aot-smoke	execution.mir.operation_unsupported	0
 p50-io-filesystem-path-portable-std-multi-layer-gap-002-aot-smoke	execution.mir.operation_unsupported	0

@@ -73,7 +73,7 @@ pub(in super::super::super) fn apply_prelude_option_result_early(
     let u = registry.next_type_var();
     registry.register_poly_prelude_alias(
         "Option.and_then",
-        "std.errors.option.and_then",
+        "base.builtin.option.and_then",
         vec![t, u],
         Type::arrow(
             vec![
@@ -161,7 +161,7 @@ pub(in super::super::super) fn apply_prelude_option_result_early(
     let f = registry.next_type_var();
     registry.register_poly_prelude_alias(
         "Result.map_err",
-        "std.errors.result.map_error",
+        "base.builtin.result.map_error",
         vec![t, e, f],
         Type::arrow(
             vec![
@@ -336,7 +336,7 @@ pub(in super::super::super) fn apply_prelude_result_late(
     let u = registry.next_type_var();
     registry.register_poly_prelude_alias(
         "Result.and_then",
-        "std.errors.result.and_then",
+        "base.builtin.result.and_then",
         vec![t, e, u],
         Type::arrow(
             vec![

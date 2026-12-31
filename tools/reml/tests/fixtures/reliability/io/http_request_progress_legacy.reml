@@ -3,7 +3,7 @@ use std.net.http as Http
 use std.net.url as Url
 
 fn main() -> i64 {
-  let config: ClientConfig = {timeout_ms: Some(1000), max_redirects: 0, default_headers: std.collections.map.empty_map()}
+  let config: ClientConfig = {timeout_ms: Some(1000), max_redirects: 0, default_headers: base.builtin.map.empty_map()}
   match std.system.env.get("REML_HTTP_REFUSED") with
   | Ok(Option.Some(target)) -> match (Url.parse(target), Net.http.client(config)) with
     | (Ok(url), Ok(client)) -> match Http.request(client, Net.http.request(HttpMethod.Post, url)) with

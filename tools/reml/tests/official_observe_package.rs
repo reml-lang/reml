@@ -82,7 +82,7 @@ fn official_observe_reaches_native_aot_and_wasm_fails_closed() {
         &consumer,
         r#"module Packages.ObserveConsumer
 use package(Observe).official.observe as Observe
-use std.collections.map as Map
+use base.builtin.map as Map
 
 fn detach_bridge(bridge_handle: BridgeHandle) -> Result<(), BridgeError> !{observe} { Observe.bridge.detach(bridge_handle) }
 fn diagnostic_bridge(options: DiagnosticLogOptions) -> Bridge { Observe.bridge.diagnostic_to_log(options) }

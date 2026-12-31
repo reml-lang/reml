@@ -2087,7 +2087,7 @@ fn c_function_name(statement: &str) -> Option<&str> {
 
 fn custom_abi_c_prototype(id: &str) -> Option<&'static str> {
     match id {
-        "std.collections.iter.collect_list.abi-v1" => {
+        "base.builtin.iter.collect_list.abi-v1" => {
             Some("void* reml_std_collections_iter_collect_list(void* iter_ptr);")
         }
         _ => None,

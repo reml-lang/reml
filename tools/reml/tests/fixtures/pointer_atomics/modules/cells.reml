@@ -1,6 +1,6 @@
 module cells
 
-use std.concurrency.atomic.MemoryOrder
+use base.intrinsics.atomic.MemoryOrder
 use base.intrinsics as C
 
 /// `AtomicValue` は `CValue` も満たすので、普通の読み書きもできる。

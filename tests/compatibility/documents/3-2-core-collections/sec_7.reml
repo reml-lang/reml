@@ -1,4 +1,4 @@
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
 
 fn parse_all<C>(
   items: Iter<string>,

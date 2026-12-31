@@ -1,6 +1,6 @@
 module Book.V15.DependencyRule
 
-use std.collections.list as List
+use base.builtin.list as List
 
 type ModuleRule = { owner: string, imports_platform: bool, effects: List<string> }
 

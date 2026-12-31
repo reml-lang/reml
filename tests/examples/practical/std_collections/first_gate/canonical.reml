@@ -1,11 +1,11 @@
 module Examples.Practical.StdCollections.FirstGate.Canonical
 
-use std.collections.iter as Iter
-use std.collections.iter.{collect_list, drop as iter_drop, filter as iter_filter, map as iter_map, take as iter_take, try_fold, zip as iter_zip}
-use std.collections.list as List
-use std.collections.list.{empty as empty_list, iter as list_iter, push_back, singleton as list_singleton}
-use std.collections.map as Map
-use std.collections.map.{contains_key as map_contains_key, from_list as map_from_list, get as map_get, to_list as map_to_list}
+use base.builtin.iter as Iter
+use base.builtin.iter.{collect_list, drop as iter_drop, filter as iter_filter, map as iter_map, take as iter_take, try_fold, zip as iter_zip}
+use base.builtin.list as List
+use base.builtin.list.{empty as empty_list, iter as list_iter, push_back, singleton as list_singleton}
+use base.builtin.map as Map
+use base.builtin.map.{contains_key as map_contains_key, from_list as map_from_list, get as map_get, to_list as map_to_list}
 use std.collections.set as Set
 use std.collections.set.{difference as set_difference, from_list as set_from_list, is_empty as set_is_empty, to_list as set_to_list}
 

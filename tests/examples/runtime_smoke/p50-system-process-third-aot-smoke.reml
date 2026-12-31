@@ -17,7 +17,7 @@ fn stdio_options() -> StdioOptions {
 
 fn main() -> int {
   let echo_command = std.system.process.command(std.path.from_string("/bin/echo"))
-  let echo_args = std.system.process.args(echo_command, std.collections.list.to_iter(["hello"]))
+  let echo_args = std.system.process.args(echo_command, base.builtin.list.to_iter(["hello"]))
   let echo_cwd = std.system.process.cwd(echo_args, std.path.from_string("/tmp"))
   let echo_env = std.system.process.env(echo_cwd, "REML_PROCESS_SMOKE", "1")
   match std.system.process.output(echo_env, output_options()) with
@@ -27,7 +27,7 @@ fn main() -> int {
         // terminate は終了済みの子を拒否するので、止めるまで動き続ける子を使う。
         std.system.process.args(
           std.system.process.command(std.path.from_string("/bin/sleep")),
-          std.collections.list.to_iter(["30"]),
+          base.builtin.list.to_iter(["30"]),
         ),
         stdio_options(),
       )

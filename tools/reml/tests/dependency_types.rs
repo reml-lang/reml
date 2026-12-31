@@ -716,7 +716,7 @@ fn main() -> int {
 #[test]
 fn package_traits_are_implemented_for_standard_collections() {
     const TAGS: &str = r#"module tags
-use std.collections.map as Map
+use base.builtin.map as Map
 pub trait Tag { fn tag(self: Self) -> string }
 impl Tag for int { fn tag(self: Self) -> string = "int {self}" }
 impl<T> Tag for List<T> where T: Tag, T: Shareable {
@@ -732,7 +732,7 @@ impl Tag for Map<string, int> { fn tag(self: Self) -> string = "map " + [for (na
         &["tags"],
         r#"module app
 use package(Tags).tags.Tag
-use std.collections.map as Map
+use base.builtin.map as Map
 fn main() -> int {
   let rows: List<List<int>> = [[1, 2], [3]]
   let sizes: Map<string, int> = Map.empty().insert("abc", 1)

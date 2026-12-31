@@ -1,6 +1,6 @@
 module Examples.Wasm.CoreCollections
 
-use std.collections.list as List
+use base.builtin.list as List
 
 // Core Wasmゲストで配列・タプルを作り、リストの先頭と残りを取り出す。
 fn main() -> int {

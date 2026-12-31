@@ -1,5 +1,5 @@
 module Runtime.Smoke.ErrorsGuardsAndSetters
-use std.collections.slot as SlotOps
+use base.builtin.slot as SlotOps
 use std.errors as Errors
 use std.errors.diagnostic as Diag
 use std.parse.span as Span

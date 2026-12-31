@@ -12,28 +12,28 @@
       "category": "constructor",
       "sourcePath": "ArithmeticError.DivisionByZero",
       "identityPath": "ArithmeticError::DivisionByZero",
-      "ownerNamespace": "math",
+      "ownerNamespace": "base.intrinsics.checked",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "ArithmeticError.InvalidShiftCount",
       "identityPath": "ArithmeticError::InvalidShiftCount",
-      "ownerNamespace": "math",
+      "ownerNamespace": "base.intrinsics.checked",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "ArithmeticError.NegativeExponent",
       "identityPath": "ArithmeticError::NegativeExponent",
-      "ownerNamespace": "math",
+      "ownerNamespace": "base.intrinsics.checked",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "ArithmeticError.Overflow",
       "identityPath": "ArithmeticError::Overflow",
-      "ownerNamespace": "math",
+      "ownerNamespace": "base.intrinsics.checked",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -285,21 +285,21 @@
       "category": "constructor",
       "sourcePath": "BoundsErrorKind.IndexOutOfBounds",
       "identityPath": "BoundsErrorKind::IndexOutOfBounds",
-      "ownerNamespace": "std.collections",
+      "ownerNamespace": "base.builtin.list",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "BoundsErrorKind.InvalidRange",
       "identityPath": "BoundsErrorKind::InvalidRange",
-      "ownerNamespace": "std.collections",
+      "ownerNamespace": "base.builtin.list",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "BoundsErrorKind.NegativeIndex",
       "identityPath": "BoundsErrorKind::NegativeIndex",
-      "ownerNamespace": "std.collections",
+      "ownerNamespace": "base.builtin.list",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -369,56 +369,56 @@
       "category": "constructor",
       "sourcePath": "CollectErrorKind.CapabilityDenied",
       "identityPath": "CollectErrorKind::CapabilityDenied",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "CollectErrorKind.CapacityOverflow",
       "identityPath": "CollectErrorKind::CapacityOverflow",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "CollectErrorKind.Custom",
       "identityPath": "CollectErrorKind::Custom",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "CollectErrorKind.DuplicateKey",
       "identityPath": "CollectErrorKind::DuplicateKey",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "CollectErrorKind.InvalidEncoding",
       "identityPath": "CollectErrorKind::InvalidEncoding",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "CollectErrorKind.IteratorFailure",
       "identityPath": "CollectErrorKind::IteratorFailure",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "CollectErrorKind.OutOfMemory",
       "identityPath": "CollectErrorKind::OutOfMemory",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "CollectErrorKind.UnstableOrder",
       "identityPath": "CollectErrorKind::UnstableOrder",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -1048,49 +1048,49 @@
       "category": "constructor",
       "sourcePath": "GeneratorErrorKind.AlreadyCompleted",
       "identityPath": "GeneratorErrorKind::AlreadyCompleted",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "GeneratorErrorKind.InvalidResume",
       "identityPath": "GeneratorErrorKind::InvalidResume",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "GeneratorErrorKind.RuntimeViolation",
       "identityPath": "GeneratorErrorKind::RuntimeViolation",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "GeneratorErrorKind.UnsafeGeneratorState",
       "identityPath": "GeneratorErrorKind::UnsafeGeneratorState",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "GeneratorState.Complete",
       "identityPath": "GeneratorState::Complete",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "GeneratorState.Failed",
       "identityPath": "GeneratorState::Failed",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "GeneratorState.Yielded",
       "identityPath": "GeneratorState::Yielded",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -1622,35 +1622,35 @@
       "category": "constructor",
       "sourcePath": "MemoryOrder.AcqRel",
       "identityPath": "MemoryOrder::AcqRel",
-      "ownerNamespace": "std.concurrency.atomic",
+      "ownerNamespace": "base.intrinsics.atomic",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "MemoryOrder.Acquire",
       "identityPath": "MemoryOrder::Acquire",
-      "ownerNamespace": "std.concurrency.atomic",
+      "ownerNamespace": "base.intrinsics.atomic",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "MemoryOrder.Relaxed",
       "identityPath": "MemoryOrder::Relaxed",
-      "ownerNamespace": "std.concurrency.atomic",
+      "ownerNamespace": "base.intrinsics.atomic",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "MemoryOrder.Release",
       "identityPath": "MemoryOrder::Release",
-      "ownerNamespace": "std.concurrency.atomic",
+      "ownerNamespace": "base.intrinsics.atomic",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "MemoryOrder.SeqCst",
       "identityPath": "MemoryOrder::SeqCst",
-      "ownerNamespace": "std.concurrency.atomic",
+      "ownerNamespace": "base.intrinsics.atomic",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -1832,21 +1832,21 @@
       "category": "constructor",
       "sourcePath": "NumericConversionError.Inexact",
       "identityPath": "NumericConversionError::Inexact",
-      "ownerNamespace": "math",
+      "ownerNamespace": "base.intrinsics.convert",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "NumericConversionError.NonFinite",
       "identityPath": "NumericConversionError::NonFinite",
-      "ownerNamespace": "math",
+      "ownerNamespace": "base.intrinsics.convert",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "NumericConversionError.OutOfRange",
       "identityPath": "NumericConversionError::OutOfRange",
-      "ownerNamespace": "math",
+      "ownerNamespace": "base.intrinsics.convert",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -2182,35 +2182,35 @@
       "category": "constructor",
       "sourcePath": "RoundingMode.Ceiling",
       "identityPath": "RoundingMode::Ceiling",
-      "ownerNamespace": "math",
+      "ownerNamespace": "base.intrinsics.convert",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "RoundingMode.Floor",
       "identityPath": "RoundingMode::Floor",
-      "ownerNamespace": "math",
+      "ownerNamespace": "base.intrinsics.convert",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "RoundingMode.HalfAwayFromZero",
       "identityPath": "RoundingMode::HalfAwayFromZero",
-      "ownerNamespace": "math",
+      "ownerNamespace": "base.intrinsics.convert",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "RoundingMode.NearestEven",
       "identityPath": "RoundingMode::NearestEven",
-      "ownerNamespace": "math",
+      "ownerNamespace": "base.intrinsics.convert",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "RoundingMode.TowardZero",
       "identityPath": "RoundingMode::TowardZero",
-      "ownerNamespace": "math",
+      "ownerNamespace": "base.intrinsics.convert",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -2714,21 +2714,21 @@
       "category": "constructor",
       "sourcePath": "TryCollectError.Collector",
       "identityPath": "TryCollectError::Collector",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "TryCollectError.Item",
       "identityPath": "TryCollectError::Item",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "constructor",
       "sourcePath": "TryCollectError.Iter",
       "identityPath": "TryCollectError::Iter",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3123,7 +3123,7 @@
     {
       "category": "type",
       "sourcePath": "ArithmeticError",
-      "ownerNamespace": "math",
+      "ownerNamespace": "base.intrinsics.checked",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3159,7 +3159,7 @@
     {
       "category": "type",
       "sourcePath": "Atomic",
-      "ownerNamespace": "std.concurrency",
+      "ownerNamespace": "base.intrinsics.atomic",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3225,13 +3225,13 @@
     {
       "category": "type",
       "sourcePath": "BoundsError",
-      "ownerNamespace": "std.collections",
+      "ownerNamespace": "base.builtin.list",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "type",
       "sourcePath": "BoundsErrorKind",
-      "ownerNamespace": "std.collections",
+      "ownerNamespace": "base.builtin.list",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3243,7 +3243,7 @@
     {
       "category": "type",
       "sourcePath": "Buffer",
-      "ownerNamespace": "std.collections.buffer",
+      "ownerNamespace": "base.builtin.buffer",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3351,31 +3351,31 @@
     {
       "category": "type",
       "sourcePath": "CollectError",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "type",
       "sourcePath": "CollectErrorKind",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "type",
       "sourcePath": "CollectFailure",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "type",
       "sourcePath": "CollectOutcome",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "type",
       "sourcePath": "Collector",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3795,25 +3795,25 @@
     {
       "category": "type",
       "sourcePath": "Generator",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "type",
       "sourcePath": "GeneratorError",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "type",
       "sourcePath": "GeneratorErrorKind",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "type",
       "sourcePath": "GeneratorState",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3975,7 +3975,7 @@
     {
       "category": "type",
       "sourcePath": "Iter",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -4065,7 +4065,7 @@
     {
       "category": "type",
       "sourcePath": "List",
-      "ownerNamespace": "std.collections.list",
+      "ownerNamespace": "base.builtin.list",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -4131,7 +4131,7 @@
     {
       "category": "type",
       "sourcePath": "Map",
-      "ownerNamespace": "std.collections.map",
+      "ownerNamespace": "base.builtin.map",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -4155,7 +4155,7 @@
     {
       "category": "type",
       "sourcePath": "MemoryOrder",
-      "ownerNamespace": "std.concurrency",
+      "ownerNamespace": "base.intrinsics.atomic",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -4233,7 +4233,7 @@
     {
       "category": "type",
       "sourcePath": "NumericConversionError",
-      "ownerNamespace": "math",
+      "ownerNamespace": "base.intrinsics.convert",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -4491,7 +4491,7 @@
     {
       "category": "type",
       "sourcePath": "ReadView",
-      "ownerNamespace": "std.collections.read_view",
+      "ownerNamespace": "base.builtin.read_view",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -4629,7 +4629,7 @@
     {
       "category": "type",
       "sourcePath": "RoundingMode",
-      "ownerNamespace": "math",
+      "ownerNamespace": "base.intrinsics.convert",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -4773,7 +4773,7 @@
     {
       "category": "type",
       "sourcePath": "Slot",
-      "ownerNamespace": "std.collections.slot",
+      "ownerNamespace": "base.builtin.slot",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -5115,7 +5115,7 @@
     {
       "category": "type",
       "sourcePath": "TryCollectError",
-      "ownerNamespace": "std.collections.iter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -5306,14 +5306,14 @@
     },
     {
       "category": "type",
-      "sourcePath": "base.intrinsics.Held",
-      "ownerNamespace": "base.intrinsics",
+      "sourcePath": "base.builtin.iter.IntoIter",
+      "ownerNamespace": "base.builtin.iter",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "type",
-      "sourcePath": "std.collections.iter.IntoIter",
-      "ownerNamespace": "std.collections.iter",
+      "sourcePath": "base.intrinsics.Held",
+      "ownerNamespace": "base.intrinsics",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -5570,9 +5570,687 @@
     },
     {
       "category": "value",
+      "sourcePath": "base.builtin.array.map",
+      "ownerNamespace": "base.builtin.array",
+      "runtimeOwner": "base.builtin.array"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.buffer.borrow_at",
+      "ownerNamespace": "base.builtin.buffer",
+      "runtimeOwner": "base.builtin.buffer"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.buffer.freeze",
+      "ownerNamespace": "base.builtin.buffer",
+      "runtimeOwner": "base.builtin.buffer"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.buffer.from_iter",
+      "ownerNamespace": "base.builtin.buffer",
+      "runtimeOwner": "base.builtin.buffer"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.buffer.generate",
+      "ownerNamespace": "base.builtin.buffer",
+      "runtimeOwner": "base.builtin.buffer"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.buffer.get",
+      "ownerNamespace": "base.builtin.buffer",
+      "runtimeOwner": "base.builtin.buffer"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.buffer.len",
+      "ownerNamespace": "base.builtin.buffer",
+      "runtimeOwner": "base.builtin.buffer"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.buffer.new",
+      "ownerNamespace": "base.builtin.buffer",
+      "runtimeOwner": "base.builtin.buffer"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.buffer.pop",
+      "ownerNamespace": "base.builtin.buffer",
+      "runtimeOwner": "base.builtin.buffer"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.buffer.push",
+      "ownerNamespace": "base.builtin.buffer",
+      "runtimeOwner": "base.builtin.buffer"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.buffer.read_at",
+      "ownerNamespace": "base.builtin.buffer",
+      "runtimeOwner": "base.builtin.buffer"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.buffer.reserve",
+      "ownerNamespace": "base.builtin.buffer",
+      "runtimeOwner": "base.builtin.buffer"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.buffer.set",
+      "ownerNamespace": "base.builtin.buffer",
+      "runtimeOwner": "base.builtin.buffer"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.buffer.share",
+      "ownerNamespace": "base.builtin.buffer",
+      "runtimeOwner": "base.builtin.buffer"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.buffer.shrink_to_fit",
+      "ownerNamespace": "base.builtin.buffer",
+      "runtimeOwner": "base.builtin.buffer"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.buffer.swap",
+      "ownerNamespace": "base.builtin.buffer",
+      "runtimeOwner": "base.builtin.buffer"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.buffer.view",
+      "ownerNamespace": "base.builtin.buffer",
+      "runtimeOwner": "base.builtin.buffer"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.buffer.with_capacity",
+      "ownerNamespace": "base.builtin.buffer",
+      "runtimeOwner": "base.builtin.buffer"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.all",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.any",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.collect",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.collect_buffer",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.collect_list",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.collect_map",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.drop",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.empty",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.enumerate",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.filter",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.find",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.flat_map",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.fold",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.from_generator",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.map",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.once",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.range",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.take",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.try_collect",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.try_fold",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.try_unfold",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.unfold",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.iter.zip",
+      "ownerNamespace": "base.builtin.iter",
+      "runtimeOwner": "base.builtin.iter"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.any",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.append",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.contains",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.empty",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.filter",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.find_index",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.fold",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.for_each",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.from_iter",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.get",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.head",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.insert",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.is_empty",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.iter",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.len",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.length",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.map",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.pop_back",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.pop_front",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.push_back",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.push_front",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.range",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.remove",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.reverse",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.singleton",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.slice",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.to_iter",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.list.zip",
+      "ownerNamespace": "base.builtin.list",
+      "runtimeOwner": "base.builtin.list"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.map.contains",
+      "ownerNamespace": "base.builtin.map",
+      "runtimeOwner": "base.builtin.map"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.map.contains_key",
+      "ownerNamespace": "base.builtin.map",
+      "runtimeOwner": "base.builtin.map"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.map.empty",
+      "ownerNamespace": "base.builtin.map",
+      "runtimeOwner": "base.builtin.map"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.map.empty_map",
+      "ownerNamespace": "base.builtin.map",
+      "runtimeOwner": "base.builtin.map"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.map.from_list",
+      "ownerNamespace": "base.builtin.map",
+      "runtimeOwner": "base.builtin.map"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.map.from_pairs",
+      "ownerNamespace": "base.builtin.map",
+      "runtimeOwner": "base.builtin.map"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.map.get",
+      "ownerNamespace": "base.builtin.map",
+      "runtimeOwner": "base.builtin.map"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.map.insert",
+      "ownerNamespace": "base.builtin.map",
+      "runtimeOwner": "base.builtin.map"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.map.keys",
+      "ownerNamespace": "base.builtin.map",
+      "runtimeOwner": "base.builtin.map"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.map.len",
+      "ownerNamespace": "base.builtin.map",
+      "runtimeOwner": "base.builtin.map"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.map.merge",
+      "ownerNamespace": "base.builtin.map",
+      "runtimeOwner": "base.builtin.map"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.map.remove",
+      "ownerNamespace": "base.builtin.map",
+      "runtimeOwner": "base.builtin.map"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.map.to_list",
+      "ownerNamespace": "base.builtin.map",
+      "runtimeOwner": "base.builtin.map"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.map.update",
+      "ownerNamespace": "base.builtin.map",
+      "runtimeOwner": "base.builtin.map"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.map.values",
+      "ownerNamespace": "base.builtin.map",
+      "runtimeOwner": "base.builtin.map"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.option.and_then",
+      "ownerNamespace": "base.builtin.option",
+      "runtimeOwner": "base.builtin.option"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.option.map",
+      "ownerNamespace": "base.builtin.option",
+      "runtimeOwner": "base.builtin.option"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.option.none",
+      "ownerNamespace": "base.builtin.option",
+      "runtimeOwner": "base.builtin.option"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.option.ok_or",
+      "ownerNamespace": "base.builtin.option",
+      "runtimeOwner": "base.builtin.option"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.option.some",
+      "ownerNamespace": "base.builtin.option",
+      "runtimeOwner": "base.builtin.option"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.read_view.borrow_at",
+      "ownerNamespace": "base.builtin.read_view",
+      "runtimeOwner": "base.builtin.read_view"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.read_view.get",
+      "ownerNamespace": "base.builtin.read_view",
+      "runtimeOwner": "base.builtin.read_view"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.read_view.len",
+      "ownerNamespace": "base.builtin.read_view",
+      "runtimeOwner": "base.builtin.read_view"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.result.and_then",
+      "ownerNamespace": "base.builtin.result",
+      "runtimeOwner": "base.builtin.result"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.result.err",
+      "ownerNamespace": "base.builtin.result",
+      "runtimeOwner": "base.builtin.result"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.result.is_err",
+      "ownerNamespace": "base.builtin.result",
+      "runtimeOwner": "base.builtin.result"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.result.is_ok",
+      "ownerNamespace": "base.builtin.result",
+      "runtimeOwner": "base.builtin.result"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.result.map",
+      "ownerNamespace": "base.builtin.result",
+      "runtimeOwner": "base.builtin.result"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.result.map_error",
+      "ownerNamespace": "base.builtin.result",
+      "runtimeOwner": "base.builtin.result"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.result.ok",
+      "ownerNamespace": "base.builtin.result",
+      "runtimeOwner": "base.builtin.result"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.result.unwrap_or",
+      "ownerNamespace": "base.builtin.result",
+      "runtimeOwner": "base.builtin.result"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.slot.borrow",
+      "ownerNamespace": "base.builtin.slot",
+      "runtimeOwner": "base.builtin.slot"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.slot.freeze",
+      "ownerNamespace": "base.builtin.slot",
+      "runtimeOwner": "base.builtin.slot"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.slot.get",
+      "ownerNamespace": "base.builtin.slot",
+      "runtimeOwner": "base.builtin.slot"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.slot.new",
+      "ownerNamespace": "base.builtin.slot",
+      "runtimeOwner": "base.builtin.slot"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.slot.set",
+      "ownerNamespace": "base.builtin.slot",
+      "runtimeOwner": "base.builtin.slot"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.builtin.slot.share",
+      "ownerNamespace": "base.builtin.slot",
+      "runtimeOwner": "base.builtin.slot"
+    },
+    {
+      "category": "value",
       "sourcePath": "base.intrinsics.as_const",
       "ownerNamespace": "base.intrinsics",
       "runtimeOwner": "base.intrinsics.as_const"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.atomic.compare_exchange",
+      "ownerNamespace": "base.intrinsics.atomic",
+      "runtimeOwner": "base.intrinsics.atomic"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.atomic.exchange",
+      "ownerNamespace": "base.intrinsics.atomic",
+      "runtimeOwner": "base.intrinsics.atomic"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.atomic.fetch_add",
+      "ownerNamespace": "base.intrinsics.atomic",
+      "runtimeOwner": "base.intrinsics.atomic"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.atomic.fetch_sub",
+      "ownerNamespace": "base.intrinsics.atomic",
+      "runtimeOwner": "base.intrinsics.atomic"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.atomic.load",
+      "ownerNamespace": "base.intrinsics.atomic",
+      "runtimeOwner": "base.intrinsics.atomic"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.atomic.new",
+      "ownerNamespace": "base.intrinsics.atomic",
+      "runtimeOwner": "base.intrinsics.atomic"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.atomic.store",
+      "ownerNamespace": "base.intrinsics.atomic",
+      "runtimeOwner": "base.intrinsics.atomic"
     },
     {
       "category": "value",
@@ -5630,6 +6308,36 @@
     },
     {
       "category": "value",
+      "sourcePath": "base.intrinsics.bits.count_ones",
+      "ownerNamespace": "base.intrinsics.bits",
+      "runtimeOwner": "base.intrinsics.bits"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.bits.is_set",
+      "ownerNamespace": "base.intrinsics.bits",
+      "runtimeOwner": "base.intrinsics.bits"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.bits.logical_shift_right",
+      "ownerNamespace": "base.intrinsics.bits",
+      "runtimeOwner": "base.intrinsics.bits"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.bits.lowest_one_mask",
+      "ownerNamespace": "base.intrinsics.bits",
+      "runtimeOwner": "base.intrinsics.bits"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.bits.trailing_zeros",
+      "ownerNamespace": "base.intrinsics.bits",
+      "runtimeOwner": "base.intrinsics.bits"
+    },
+    {
+      "category": "value",
       "sourcePath": "base.intrinsics.cast",
       "ownerNamespace": "base.intrinsics",
       "runtimeOwner": "base.intrinsics.cast"
@@ -5639,6 +6347,60 @@
       "sourcePath": "base.intrinsics.cast_mut",
       "ownerNamespace": "base.intrinsics",
       "runtimeOwner": "base.intrinsics.cast_mut"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.checked.add",
+      "ownerNamespace": "base.intrinsics.checked",
+      "runtimeOwner": "base.intrinsics.checked"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.checked.div",
+      "ownerNamespace": "base.intrinsics.checked",
+      "runtimeOwner": "base.intrinsics.checked"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.checked.mul",
+      "ownerNamespace": "base.intrinsics.checked",
+      "runtimeOwner": "base.intrinsics.checked"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.checked.pow",
+      "ownerNamespace": "base.intrinsics.checked",
+      "runtimeOwner": "base.intrinsics.checked"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.checked.shl",
+      "ownerNamespace": "base.intrinsics.checked",
+      "runtimeOwner": "base.intrinsics.checked"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.checked.shr",
+      "ownerNamespace": "base.intrinsics.checked",
+      "runtimeOwner": "base.intrinsics.checked"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.checked.sub",
+      "ownerNamespace": "base.intrinsics.checked",
+      "runtimeOwner": "base.intrinsics.checked"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.convert.round_into",
+      "ownerNamespace": "base.intrinsics.convert",
+      "runtimeOwner": "base.intrinsics.convert"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.convert.try_into",
+      "ownerNamespace": "base.intrinsics.convert",
+      "runtimeOwner": "base.intrinsics.convert"
     },
     {
       "category": "value",
@@ -5696,6 +6458,18 @@
     },
     {
       "category": "value",
+      "sourcePath": "base.intrinsics.saturating.add",
+      "ownerNamespace": "base.intrinsics.saturating",
+      "runtimeOwner": "base.intrinsics.saturating"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.saturating.sub",
+      "ownerNamespace": "base.intrinsics.saturating",
+      "runtimeOwner": "base.intrinsics.saturating"
+    },
+    {
+      "category": "value",
       "sourcePath": "base.intrinsics.store_field_unchecked",
       "ownerNamespace": "base.intrinsics",
       "runtimeOwner": "base.intrinsics.store_field_unchecked"
@@ -5714,45 +6488,9 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.collections.array.map",
-      "ownerNamespace": "std.collections.array",
-      "runtimeOwner": "std.collections.array"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.buffer.borrow_at",
-      "ownerNamespace": "std.collections.buffer",
-      "runtimeOwner": "std.collections.buffer"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.buffer.freeze",
-      "ownerNamespace": "std.collections.buffer",
-      "runtimeOwner": "std.collections.buffer"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.buffer.from_iter",
-      "ownerNamespace": "std.collections.buffer",
-      "runtimeOwner": "std.collections.buffer"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.buffer.generate",
-      "ownerNamespace": "std.collections.buffer",
-      "runtimeOwner": "std.collections.buffer"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.buffer.get",
-      "ownerNamespace": "std.collections.buffer",
-      "runtimeOwner": "std.collections.buffer"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.buffer.len",
-      "ownerNamespace": "std.collections.buffer",
-      "runtimeOwner": "std.collections.buffer"
+      "sourcePath": "base.intrinsics.wrapping.add",
+      "ownerNamespace": "base.intrinsics.wrapping",
+      "runtimeOwner": "base.intrinsics.wrapping"
     },
     {
       "category": "value",
@@ -5762,109 +6500,7 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.collections.buffer.new",
-      "ownerNamespace": "std.collections.buffer",
-      "runtimeOwner": "std.collections.buffer"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.buffer.pop",
-      "ownerNamespace": "std.collections.buffer",
-      "runtimeOwner": "std.collections.buffer"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.buffer.push",
-      "ownerNamespace": "std.collections.buffer",
-      "runtimeOwner": "std.collections.buffer"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.buffer.read_at",
-      "ownerNamespace": "std.collections.buffer",
-      "runtimeOwner": "std.collections.buffer"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.buffer.reserve",
-      "ownerNamespace": "std.collections.buffer",
-      "runtimeOwner": "std.collections.buffer"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.buffer.set",
-      "ownerNamespace": "std.collections.buffer",
-      "runtimeOwner": "std.collections.buffer"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.buffer.share",
-      "ownerNamespace": "std.collections.buffer",
-      "runtimeOwner": "std.collections.buffer"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.buffer.shrink_to_fit",
-      "ownerNamespace": "std.collections.buffer",
-      "runtimeOwner": "std.collections.buffer"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.buffer.swap",
-      "ownerNamespace": "std.collections.buffer",
-      "runtimeOwner": "std.collections.buffer"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.buffer.view",
-      "ownerNamespace": "std.collections.buffer",
-      "runtimeOwner": "std.collections.buffer"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.buffer.with_capacity",
-      "ownerNamespace": "std.collections.buffer",
-      "runtimeOwner": "std.collections.buffer"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.all",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.any",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.collections.iter.chunks",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.collect",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.collect_buffer",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.collect_list",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.collect_map",
       "ownerNamespace": "std.collections.iter",
       "runtimeOwner": "std.collections.iter"
     },
@@ -5882,103 +6518,7 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.collections.iter.drop",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.empty",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.enumerate",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.filter",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.find",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.flat_map",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.fold",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.from_generator",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.map",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.collections.iter.max_with_key",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.once",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.range",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.take",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.try_collect",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.try_fold",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.try_unfold",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.iter.unfold",
       "ownerNamespace": "std.collections.iter",
       "runtimeOwner": "std.collections.iter"
     },
@@ -5990,273 +6530,9 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.collections.iter.zip",
-      "ownerNamespace": "std.collections.iter",
-      "runtimeOwner": "std.collections.iter"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.any",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.append",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.contains",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.empty",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.filter",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.find_index",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.fold",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.for_each",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.from_iter",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.get",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.head",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.insert",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.is_empty",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.iter",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.len",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.length",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.map",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.pop_back",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.pop_front",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.push_back",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.push_front",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.range",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.remove",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.reverse",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.singleton",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.slice",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.collections.list.sort_by",
       "ownerNamespace": "std.collections.list",
       "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.to_iter",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.list.zip",
-      "ownerNamespace": "std.collections.list",
-      "runtimeOwner": "std.collections.list"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.map.contains",
-      "ownerNamespace": "std.collections.map",
-      "runtimeOwner": "std.collections.map"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.map.contains_key",
-      "ownerNamespace": "std.collections.map",
-      "runtimeOwner": "std.collections.map"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.map.empty",
-      "ownerNamespace": "std.collections.map",
-      "runtimeOwner": "std.collections.map"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.map.empty_map",
-      "ownerNamespace": "std.collections.map",
-      "runtimeOwner": "std.collections.map"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.map.from_list",
-      "ownerNamespace": "std.collections.map",
-      "runtimeOwner": "std.collections.map"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.map.from_pairs",
-      "ownerNamespace": "std.collections.map",
-      "runtimeOwner": "std.collections.map"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.map.get",
-      "ownerNamespace": "std.collections.map",
-      "runtimeOwner": "std.collections.map"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.map.insert",
-      "ownerNamespace": "std.collections.map",
-      "runtimeOwner": "std.collections.map"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.map.keys",
-      "ownerNamespace": "std.collections.map",
-      "runtimeOwner": "std.collections.map"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.map.len",
-      "ownerNamespace": "std.collections.map",
-      "runtimeOwner": "std.collections.map"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.map.merge",
-      "ownerNamespace": "std.collections.map",
-      "runtimeOwner": "std.collections.map"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.map.remove",
-      "ownerNamespace": "std.collections.map",
-      "runtimeOwner": "std.collections.map"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.map.to_list",
-      "ownerNamespace": "std.collections.map",
-      "runtimeOwner": "std.collections.map"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.map.update",
-      "ownerNamespace": "std.collections.map",
-      "runtimeOwner": "std.collections.map"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.map.values",
-      "ownerNamespace": "std.collections.map",
-      "runtimeOwner": "std.collections.map"
     },
     {
       "category": "value",
@@ -6281,24 +6557,6 @@
       "sourcePath": "std.collections.queue.push_back",
       "ownerNamespace": "std.collections.queue",
       "runtimeOwner": "std.collections.queue"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.read_view.borrow_at",
-      "ownerNamespace": "std.collections.read_view",
-      "runtimeOwner": "std.collections.read_view"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.read_view.get",
-      "ownerNamespace": "std.collections.read_view",
-      "runtimeOwner": "std.collections.read_view"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.read_view.len",
-      "ownerNamespace": "std.collections.read_view",
-      "runtimeOwner": "std.collections.read_view"
     },
     {
       "category": "value",
@@ -6365,42 +6623,6 @@
       "sourcePath": "std.collections.set.union",
       "ownerNamespace": "std.collections.set",
       "runtimeOwner": "std.collections.set"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.slot.borrow",
-      "ownerNamespace": "std.collections.slot",
-      "runtimeOwner": "std.collections.slot"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.slot.freeze",
-      "ownerNamespace": "std.collections.slot",
-      "runtimeOwner": "std.collections.slot"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.slot.get",
-      "ownerNamespace": "std.collections.slot",
-      "runtimeOwner": "std.collections.slot"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.slot.new",
-      "ownerNamespace": "std.collections.slot",
-      "runtimeOwner": "std.collections.slot"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.slot.set",
-      "ownerNamespace": "std.collections.slot",
-      "runtimeOwner": "std.collections.slot"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.collections.slot.share",
-      "ownerNamespace": "std.collections.slot",
-      "runtimeOwner": "std.collections.slot"
     },
     {
       "category": "value",
@@ -6473,48 +6695,6 @@
       "sourcePath": "std.collections.table.update",
       "ownerNamespace": "std.collections.table",
       "runtimeOwner": "std.collections.table"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.atomic.compare_exchange",
-      "ownerNamespace": "std.concurrency.atomic",
-      "runtimeOwner": "std.concurrency.atomic"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.atomic.exchange",
-      "ownerNamespace": "std.concurrency.atomic",
-      "runtimeOwner": "std.concurrency.atomic"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.atomic.fetch_add",
-      "ownerNamespace": "std.concurrency.atomic",
-      "runtimeOwner": "std.concurrency.atomic"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.atomic.fetch_sub",
-      "ownerNamespace": "std.concurrency.atomic",
-      "runtimeOwner": "std.concurrency.atomic"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.atomic.load",
-      "ownerNamespace": "std.concurrency.atomic",
-      "runtimeOwner": "std.concurrency.atomic"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.atomic.new",
-      "ownerNamespace": "std.concurrency.atomic",
-      "runtimeOwner": "std.concurrency.atomic"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.atomic.store",
-      "ownerNamespace": "std.concurrency.atomic",
-      "runtimeOwner": "std.concurrency.atomic"
     },
     {
       "category": "value",
@@ -7382,84 +7562,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.errors.option.and_then",
-      "ownerNamespace": "std.errors.option",
-      "runtimeOwner": "std.errors.option"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.errors.option.map",
-      "ownerNamespace": "std.errors.option",
-      "runtimeOwner": "std.errors.option"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.errors.option.none",
-      "ownerNamespace": "std.errors.option",
-      "runtimeOwner": "std.errors.option"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.errors.option.ok_or",
-      "ownerNamespace": "std.errors.option",
-      "runtimeOwner": "std.errors.option"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.errors.option.some",
-      "ownerNamespace": "std.errors.option",
-      "runtimeOwner": "std.errors.option"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.errors.result.and_then",
-      "ownerNamespace": "std.errors.result",
-      "runtimeOwner": "std.errors.result"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.errors.result.err",
-      "ownerNamespace": "std.errors.result",
-      "runtimeOwner": "std.errors.result"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.errors.result.is_err",
-      "ownerNamespace": "std.errors.result",
-      "runtimeOwner": "std.errors.result"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.errors.result.is_ok",
-      "ownerNamespace": "std.errors.result",
-      "runtimeOwner": "std.errors.result"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.errors.result.map",
-      "ownerNamespace": "std.errors.result",
-      "runtimeOwner": "std.errors.result"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.errors.result.map_error",
-      "ownerNamespace": "std.errors.result",
-      "runtimeOwner": "std.errors.result"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.errors.result.ok",
-      "ownerNamespace": "std.errors.result",
-      "runtimeOwner": "std.errors.result"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.errors.result.unwrap_or",
-      "ownerNamespace": "std.errors.result",
-      "runtimeOwner": "std.errors.result"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.identity.uuid.format",
       "ownerNamespace": "std.identity.uuid",
       "runtimeOwner": "std.identity.uuid"
@@ -8216,87 +8318,15 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.math.bits.count_ones",
-      "ownerNamespace": "std.math.bits",
-      "runtimeOwner": "std.math.bits"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.math.bits.is_set",
-      "ownerNamespace": "std.math.bits",
-      "runtimeOwner": "std.math.bits"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.math.bits.logical_shift_right",
-      "ownerNamespace": "std.math.bits",
-      "runtimeOwner": "std.math.bits"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.math.bits.lowest_one_mask",
-      "ownerNamespace": "std.math.bits",
-      "runtimeOwner": "std.math.bits"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.math.bits.trailing_zeros",
-      "ownerNamespace": "std.math.bits",
-      "runtimeOwner": "std.math.bits"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.math.ceil",
       "ownerNamespace": "std.math",
       "runtimeOwner": "std.math.ceil"
     },
     {
       "category": "value",
-      "sourcePath": "std.math.checked.add",
-      "ownerNamespace": "std.math.checked",
-      "runtimeOwner": "std.math.checked"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.math.checked.clamp",
-      "ownerNamespace": "std.math.checked",
-      "runtimeOwner": "std.math.checked"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.math.checked.div",
-      "ownerNamespace": "std.math.checked",
-      "runtimeOwner": "std.math.checked"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.math.checked.mul",
-      "ownerNamespace": "std.math.checked",
-      "runtimeOwner": "std.math.checked"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.math.checked.pow",
-      "ownerNamespace": "std.math.checked",
-      "runtimeOwner": "std.math.checked"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.math.checked.shl",
-      "ownerNamespace": "std.math.checked",
-      "runtimeOwner": "std.math.checked"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.math.checked.shr",
-      "ownerNamespace": "std.math.checked",
-      "runtimeOwner": "std.math.checked"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.math.checked.sub",
-      "ownerNamespace": "std.math.checked",
-      "runtimeOwner": "std.math.checked"
+      "sourcePath": "std.math.checked_clamp",
+      "ownerNamespace": "std.math",
+      "runtimeOwner": "std.math.checked_clamp"
     },
     {
       "category": "value",
@@ -8369,18 +8399,6 @@
       "sourcePath": "std.math.complex.to_string",
       "ownerNamespace": "std.math.complex",
       "runtimeOwner": "std.math.complex"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.math.convert.round_into",
-      "ownerNamespace": "std.math.convert",
-      "runtimeOwner": "std.math.convert"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.math.convert.try_into",
-      "ownerNamespace": "std.math.convert",
-      "runtimeOwner": "std.math.convert"
     },
     {
       "category": "value",
@@ -8528,18 +8546,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.math.saturating.add",
-      "ownerNamespace": "std.math.saturating",
-      "runtimeOwner": "std.math.saturating"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.math.saturating.sub",
-      "ownerNamespace": "std.math.saturating",
-      "runtimeOwner": "std.math.saturating"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.math.sign",
       "ownerNamespace": "std.math",
       "runtimeOwner": "std.math.sign"
@@ -8579,12 +8585,6 @@
       "sourcePath": "std.math.variance",
       "ownerNamespace": "std.math",
       "runtimeOwner": "std.math.variance"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.math.wrapping.add",
-      "ownerNamespace": "std.math.wrapping",
-      "runtimeOwner": "std.math.wrapping"
     },
     {
       "category": "value",

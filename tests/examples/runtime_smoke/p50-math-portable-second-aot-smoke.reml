@@ -7,8 +7,8 @@ fn maximum(left: int, right: int) -> int = std.math.max(left, right)
 fn minimum(left: uint, right: uint) -> uint = std.math.min(left, right)
 fn float_power(base: float, exponent: float) -> float = std.math.pow(base, exponent)
 fn int_power(base: int, exponent: int) -> int = std.math.pow(base, exponent)
-fn saturating_add(left: int, right: int) -> int = std.math.saturating.add(left, right)
-fn saturating_sub(left: uint, right: uint) -> uint = std.math.saturating.sub(left, right)
+fn saturating_add(left: int, right: int) -> int = base.intrinsics.saturating.add(left, right)
+fn saturating_sub(left: uint, right: uint) -> uint = base.intrinsics.saturating.sub(left, right)
 fn number_sign(value: float) -> Ordering = std.math.sign(value)
 
 fn main() -> int {

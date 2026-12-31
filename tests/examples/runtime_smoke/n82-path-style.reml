@@ -1,5 +1,5 @@
 use std.path as Path
-use std.collections.list as List
+use base.builtin.list as List
 
 fn is_absolute(text: string, style: PathStyle) -> bool {
   match Path.parse_with_style(text, style) with

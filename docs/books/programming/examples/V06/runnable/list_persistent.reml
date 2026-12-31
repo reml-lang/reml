@@ -1,6 +1,6 @@
 module Book.V06.ListPersistent
 
-use std.collections.list as List
+use base.builtin.list as List
 
 fn main() -> int {
   let empty = List.empty()

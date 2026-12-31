@@ -507,7 +507,7 @@ fn empty() -> int[*] = [*]
 fn identity(value: int[*]) -> Buffer<int> = value
 fn fill() -> Buffer<bool> {
   let flags = [*]
-  std.collections.buffer.push(flags, true)
+  base.builtin.buffer.push(flags, true)
   flags
 }
 "#,

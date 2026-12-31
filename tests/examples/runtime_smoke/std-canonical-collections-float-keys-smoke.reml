@@ -1,8 +1,9 @@
 module Runtime.Smoke.CollectionsFloatKeys
 
-use std.collections.iter as Iter
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.iter as Iter
+use std.collections.iter as StdIter
+use base.builtin.list as List
+use base.builtin.map as Map
 use std.collections.set as Set
 use std.collections.table as Table
 
@@ -28,7 +29,7 @@ fn zero_sign(acc: int, value: float) -> int {
 
 fn collected_zero(first: float, second: float, sign: int) -> bool {
   let items = List.push_front(List.singleton(second), first)
-  match Iter.collect_set(List.iter(items)) with
+  match StdIter.collect_set(List.iter(items)) with
     | Ok(result) -> {
       let set = result.value
       Set.len(set) == 1 && Set.contains(set, 0.0) && Set.contains(set, -0.0) &&
@@ -45,7 +46,7 @@ fn set_order(nan: float, other_nan: float) -> bool {
     |> List.push_front(-1.0)
     |> List.push_front(-1.0 / 0.0)
     |> List.push_front(other_nan)
-  match Iter.collect_set(List.iter(items)) with
+  match StdIter.collect_set(List.iter(items)) with
     | Ok(result) -> Set.len(result.value) == 6 && Set.contains(result.value, second_nan()) &&
         Iter.fold(List.iter(Set.to_list(result.value)), 0, order_digit) == 123456
     | Err(_) -> false
@@ -80,7 +81,7 @@ fn collection_rejects_duplicate(first: float, second: float) -> bool {
       | CollectErrorKind.DuplicateKey -> true
       | _ -> false
     | Ok(_) -> false
-  let table_rejects = match Iter.collect_table(List.iter(pairs)) with
+  let table_rejects = match StdIter.collect_table(List.iter(pairs)) with
     | Err(error) -> match error.kind with
       | CollectErrorKind.DuplicateKey -> true
       | _ -> false

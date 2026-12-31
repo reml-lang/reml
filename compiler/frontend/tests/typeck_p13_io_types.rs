@@ -564,7 +564,7 @@ fn p50_io_second_slice_rejects_invalid_file_reader_paths() {
 fn scoped_io_distinguishes_borrowed_values_from_independent_owners() {
     let report = check(
         r#"
-use std.errors.result as Errors
+use base.builtin.result as Errors
 fn same<T>(value: T) -> T = value
 fn open_other(reader: Reader) -> Result<Reader, IoError> !{io, io.blocking} {
   let _ = reader

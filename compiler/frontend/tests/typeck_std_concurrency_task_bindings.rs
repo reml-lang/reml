@@ -25,7 +25,7 @@ fn typecheck_source(source: &str) -> TypecheckReport {
 fn task_handle_moves_and_only_join_or_result_can_recover_the_value() {
     let report = typecheck_source(
         r#"
-use std.collections.list as List
+use base.builtin.list as List
 use std.concurrency.task as Task
 
 fn check_once(task: Task<int>) -> int {

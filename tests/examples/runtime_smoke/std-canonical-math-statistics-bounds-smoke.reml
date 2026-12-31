@@ -1,8 +1,8 @@
 module Runtime.Smoke.StatisticsBounds
 
 use std.math as Math
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.list as List
+use base.builtin.map as Map
 use std.errors.diagnostic as Diagnostics
 
 fn values2(first: float, second: float) -> List<float> {

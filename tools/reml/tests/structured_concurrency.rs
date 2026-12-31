@@ -253,7 +253,7 @@ fn trailing_values_of_generators_are_discarded() {
     prints(
         r#"fn numbers() -> Generator<int> { yield 1; yield 2; 0 }
 fn words() -> Generator<int> { yield 4; "終わり" }
-fn sum(items: Generator<int>) -> int = items |> std.collections.iter.from_generator |> std.collections.iter.fold(0, (a: int, b: int) => a + b)
+fn sum(items: Generator<int>) -> int = items |> base.builtin.iter.from_generator |> base.builtin.iter.fold(0, (a: int, b: int) => a + b)
 fn main() -> int {
   println("{sum(numbers())} {sum(words())}")
   0

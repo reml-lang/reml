@@ -1,6 +1,6 @@
 use std.testing as Testing
 use std.time as Clock
-use std.collections.list as List
+use base.builtin.list as List
 use std.concurrency.channel as Channel
 
 fn unexpected(_: TestContext) -> Result<Option<TestSkip>, std.testing.TestFailure> = panic("unexpected test body")

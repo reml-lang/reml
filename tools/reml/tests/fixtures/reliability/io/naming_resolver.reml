@@ -30,7 +30,7 @@ fn error_is(result: Result<List<SocketAddress>, ResolveError>, kind: string) -> 
 
 fn has_addresses(result: Result<List<SocketAddress>, ResolveError>) -> bool {
   match result with
-  | Ok(addresses) -> !std.collections.list.is_empty(addresses)
+  | Ok(addresses) -> !base.builtin.list.is_empty(addresses)
   | Err(_) -> false
 }
 

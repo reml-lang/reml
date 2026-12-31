@@ -34,10 +34,11 @@ fn max_with_key_stops_after_panic() {
     std::fs::write(
         &source,
         r#"
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
+use std.collections.iter as StdIter
 
 fn main() -> int {
-  let _ = Iter.max_with_key(Iter.range(0, 3), index => {
+  let _ = StdIter.max_with_key(Iter.range(0, 3), index => {
     let _ = printf("{}\n", index)
     if index == 1 then panic("評価失敗")
     index
@@ -74,10 +75,11 @@ fn scoped_keys_and_float_array_writes_keep_their_type_checks() {
         ),
         (
             r#"
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
+use std.collections.iter as StdIter
 fn rejected(a: &float[2]) -> Option<(int, float)> {
   let key = fn(index: int) = a[index]
-  Iter.max_with_key(Iter.range(0, 2), key)
+  StdIter.max_with_key(Iter.range(0, 2), key)
 }
 fn main() -> int = 0
 "#,
@@ -85,9 +87,10 @@ fn main() -> int = 0
         ),
         (
             r#"
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
+use std.collections.iter as StdIter
 fn rejected(a: &write float[2]) -> Option<(int, float)> =
-  Iter.max_with_key(Iter.range(0, 2), index => a[index])
+  StdIter.max_with_key(Iter.range(0, 2), index => a[index])
 fn main() -> int = 0
 "#,
             "ownership.storage.borrow_escape",

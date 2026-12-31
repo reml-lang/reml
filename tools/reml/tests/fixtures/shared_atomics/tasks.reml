@@ -1,6 +1,6 @@
 // 複数のタスクが同じ `Atomic<T>` を変える。途中で失われた変更があれば合計が合わない。
-use std.concurrency.atomic as Atomic
-use std.concurrency.atomic.MemoryOrder
+use base.intrinsics.atomic as Atomic
+use base.intrinsics.atomic.MemoryOrder
 
 type Shared = { added: Atomic<i64>, swapped: Atomic<i64>, raised: Atomic<i64>, lock: Atomic<bool>, guarded: Atomic<i64> }
 

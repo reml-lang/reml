@@ -378,7 +378,7 @@ fn destructuring_keeps_shared_slot_types_monomorphic() {
         for (call, can_publish) in [("store(42)", true), ("store(true)", false)] {
             let source = format!(
                 "fn main() -> int {{ \
-                 let state = Slot(None); let other = std.collections.slot.share(state); \
+                 let state = Slot(None); let other = base.builtin.slot.share(state); \
                  {binding}; other.value = Some(42); let _ = {call}; 42 }}"
             );
             let parsed = ParserDriver::parse(&source);
@@ -1308,7 +1308,7 @@ fn ch1_mod_005_accepts_std_iter_only_use() {
     let report = TypecheckDriver::infer_module(Some(&module), &TypecheckConfig::default());
     assert!(
         report.violations.is_empty(),
-        "std.collections.iter 単独 import サンプルは型検査を通過する必要があります: {:?}",
+        "base.builtin.iter 単独 import サンプルは型検査を通過する必要があります: {:?}",
         report
             .violations
             .iter()
@@ -1919,7 +1919,7 @@ fn ch1_text_015_accepts_format_with_inferred_lambda_parameter_types() {
         r#"
 module SpecAudit.TypeCastPrint.FormatInferredLambda
 
-use std.collections.list as List
+use base.builtin.list as List
 
 fn labels(names: List<string>) -> List<string> {
   List.map(names, name => format("name={}", name))
@@ -3699,7 +3699,7 @@ fn mutable_buffer_operations_contribute_their_stdlib_effect() {
         "fn update(values: &write Buffer<int>) -> Unit = Work.push(values, 40)",
         "fn update(values: &write Buffer<int>) -> Unit { values[0] = 40; () }",
     ] {
-        let source = format!("use std.collections.buffer as Work\n@pure\n{signature}\n");
+        let source = format!("use base.builtin.buffer as Work\n@pure\n{signature}\n");
         let parsed = ParserDriver::parse(&source);
         assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
         let report =

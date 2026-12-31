@@ -40,9 +40,9 @@ fn calls(expr: &TypedExpr, out: &mut Vec<(String, Option<StdApiId>, usize)>) {
 #[test]
 fn single_and_grouped_callable_imports_preserve_std_api_identity_through_pipe() {
     let source = r#"
-use std.collections.list.empty as empty_list
-use std.collections.list.{push_back}
-use std.collections.list as List
+use base.builtin.list.empty as empty_list
+use base.builtin.list.{push_back}
+use base.builtin.list as List
 
 fn numbers() -> List<int> {
   let values: List<int> = empty_list()
@@ -73,14 +73,14 @@ fn shortened(values: List<int>) -> List<int> = values |> push_back(1)
     calls(&report.typed_module.functions[0].body, &mut observed);
     assert!(observed.iter().any(|(name, id, args)| {
         name == "empty_list"
-            && *id == Some(StdApiId::from_canonical_path("std.collections.list.empty"))
+            && *id == Some(StdApiId::from_canonical_path("base.builtin.list.empty"))
             && *args == 0
     }));
     assert!(observed.iter().any(|(name, id, args)| {
         name == "push_back"
             && *id
                 == Some(StdApiId::from_canonical_path(
-                    "std.collections.list.push_back",
+                    "base.builtin.list.push_back",
                 ))
             && *args == 2
     }));
@@ -93,12 +93,12 @@ fn shortened(values: List<int>) -> List<int> = values |> push_back(1)
         })
         .collect::<Vec<_>>();
     assert!(mir_calls.contains(&(
-        Some(StdApiId::from_canonical_path("std.collections.list.empty")),
+        Some(StdApiId::from_canonical_path("base.builtin.list.empty")),
         0
     )));
     assert!(mir_calls.contains(&(
         Some(StdApiId::from_canonical_path(
-            "std.collections.list.push_back"
+            "base.builtin.list.push_back"
         )),
         2
     )));
@@ -147,7 +147,7 @@ fn shortened(values: List<int>) -> List<int> = values |> push_back(1)
     assert_eq!(
         direct_call.std_api_id,
         Some(StdApiId::from_canonical_path(
-            "std.collections.list.push_back"
+            "base.builtin.list.push_back"
         ))
     );
     let (
@@ -190,11 +190,11 @@ fn pipe_preserves_named_arguments_and_failure_propagation() {
 fn dot_lookup_does_not_fall_back_from_a_value_to_a_namespace() {
     for (source, success) in [
         (
-            "fn main() -> int { let std = { collections: { list: { len: 42 } } }; std.collections.list.len }",
+            "fn main() -> int { let base = { builtin: { list: { len: 42 } } }; base.builtin.list.len }",
             true,
         ),
         (
-            "fn main() -> int { let std = 42; std.collections.list.len(std.collections.list.singleton(3)) }",
+            "fn main() -> int { let base = 42; base.builtin.list.len(base.builtin.list.singleton(3)) }",
             false,
         ),
     ] {
@@ -206,7 +206,7 @@ fn dot_lookup_does_not_fall_back_from_a_value_to_a_namespace() {
         assert!(!report
             .violations
             .iter()
-            .any(|violation| violation.message.contains("std.collections.list")));
+            .any(|violation| violation.message.contains("base.builtin.list")));
         let main = report
             .mir
             .functions
@@ -342,7 +342,7 @@ fn qualified_prelude_constructor_errors_preserve_the_owner_and_arity() {
             "language.scope.unresolved_ident",
         ),
         (
-            "use std.collections.list as Option\nfn f() = Option.Some(1)",
+            "use base.builtin.list as Option\nfn f() = Option.Some(1)",
             "language.scope.unresolved_ident",
         ),
     ] {

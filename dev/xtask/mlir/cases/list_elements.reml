@@ -1,5 +1,5 @@
 
-use std.collections.list as List
+use base.builtin.list as List
 fn main() -> i64 {
   let empty: List<i64> = []
   let values: List<i64> = [10, 11, 19, 2]

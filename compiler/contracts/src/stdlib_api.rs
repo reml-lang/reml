@@ -6,14 +6,59 @@ use std::sync::OnceLock;
 /// Modules that moved to another library layer, with their new names.
 ///
 /// The old names are not aliases. They exist only so that a diagnostic can name the replacement.
-const MOVED_MODULES: &[(&str, &str)] = &[("std.interop.c.pointer", "base.intrinsics")];
+const MOVED_MODULES: &[(&str, &str)] = &[
+    ("std.errors.option", "base.builtin.option"),
+    ("std.errors.result", "base.builtin.result"),
+    ("std.interop.c.pointer", "base.intrinsics"),
+    ("std.collections.array", "base.builtin.array"),
+    ("std.collections.buffer", "base.builtin.buffer"),
+    ("std.collections.iter", "base.builtin.iter"),
+    ("std.collections.list", "base.builtin.list"),
+    ("std.collections.map", "base.builtin.map"),
+    ("std.collections.read_view", "base.builtin.read_view"),
+    ("std.collections.slot", "base.builtin.slot"),
+    ("std.concurrency.atomic", "base.intrinsics.atomic"),
+    ("std.math.bits", "base.intrinsics.bits"),
+    // The longer name comes first: `clamp` stayed in `std.math`.
+    ("std.math.checked.clamp", "std.math.checked_clamp"),
+    ("std.math.checked", "base.intrinsics.checked"),
+    ("std.math.convert", "base.intrinsics.convert"),
+    ("std.math.saturating", "base.intrinsics.saturating"),
+    ("std.math.wrapping", "base.intrinsics.wrapping"),
+];
+
+/// Names that stayed while most of their module moved.
+const REMAINING_PATHS: &[&str] = &[
+    "std.collections.buffer",
+    "std.collections.buffer.max_by_key",
+    "std.collections.iter",
+    "std.collections.iter.chunks",
+    "std.collections.iter.collect_set",
+    "std.collections.iter.collect_table",
+    "std.collections.iter.max_with_key",
+    "std.collections.iter.windows",
+    "std.collections.list",
+    "std.collections.list.sort_by",
+];
 
 /// Returns the new spelling of `path` if its module moved to another library layer.
 pub fn moved_library_path(path: &str) -> Option<String> {
+    if REMAINING_PATHS.contains(&path) {
+        return None;
+    }
     MOVED_MODULES.iter().find_map(|(old, new)| {
         let rest = path.strip_prefix(old)?;
         (rest.is_empty() || rest.starts_with('.')).then(|| format!("{new}{rest}"))
     })
+}
+
+/// Returns whether `path` names an operation on C object pointers.
+///
+/// These operations are declared in `base.intrinsics` itself. Its submodules hold operations that
+/// run on more targets.
+pub fn is_pointer_intrinsic(path: &str) -> bool {
+    path.strip_prefix("base.intrinsics.")
+        .is_some_and(|operation| !operation.contains('.'))
 }
 
 // Names removed from the contract. They must not regain an executable identity.
@@ -21,7 +66,7 @@ const RETIRED_CLOCK_OPERATIONS: [&str; 2] = ["std.time.monotonic_now", "std.time
 
 const RETIRED_COLLECTION_OPERATIONS: &[(&str, &str)] = &[
     (
-        "std.collections.iter.collect_vec",
+        "base.builtin.iter.collect_vec",
         "Iter.collect_vec は廃止されました。Iter.collect_buffer に移行してください。",
     ),
     (
@@ -186,10 +231,10 @@ impl StdApiTargetAvailability {
             || crate::stdlib::v3::is_text_utf8_conversion_operation(path)
             || crate::stdlib::v3::parse_stream_terminal_owns_continuation(path)
             || [
-                "std.collections.iter.empty",
-                "std.collections.iter.enumerate",
-                "std.collections.iter.once",
-                "std.collections.iter.try_unfold",
+                "base.builtin.iter.empty",
+                "base.builtin.iter.enumerate",
+                "base.builtin.iter.once",
+                "base.builtin.iter.try_unfold",
                 "std.collections.iter.collect_table",
                 "std.collections.table.load_csv",
                 "std.collections.table.load_csv_with_header",
@@ -234,18 +279,18 @@ impl StdApiTargetAvailability {
                 "std.io.append_text",
                 "std.math.mean",
                 "std.math.variance",
-                "std.math.bits.count_ones",
-                "std.math.bits.is_set",
-                "std.math.bits.logical_shift_right",
-                "std.math.bits.lowest_one_mask",
-                "std.math.bits.trailing_zeros",
+                "base.intrinsics.bits.count_ones",
+                "base.intrinsics.bits.is_set",
+                "base.intrinsics.bits.logical_shift_right",
+                "base.intrinsics.bits.lowest_one_mask",
+                "base.intrinsics.bits.trailing_zeros",
                 "std.math.modular.mul",
                 "std.math.modular.pow",
                 "std.math.div_ceil",
-                "std.collections.iter.range",
-                "std.math.checked.pow",
-                "std.math.checked.shl",
-                "std.math.checked.shr",
+                "base.builtin.iter.range",
+                "base.intrinsics.checked.pow",
+                "base.intrinsics.checked.shl",
+                "base.intrinsics.checked.shr",
                 "std.path.components",
                 "std.path.extension",
                 "std.path.filename",
@@ -269,7 +314,7 @@ impl StdApiTargetAvailability {
             return Some(Self::UnsupportedInitial);
         }
         if path.starts_with("std.interop.")
-            || path.starts_with("base.intrinsics.")
+            || is_pointer_intrinsic(path)
             || path.starts_with("std.platform.")
             || path.starts_with("std.system.env.")
             || matches!(
@@ -293,11 +338,13 @@ impl StdApiTargetAvailability {
             return Some(Self::WasiP2);
         }
         if [
-            "std.collections.array.",
+            "base.intrinsics.atomic.",
+            "base.builtin.array.",
+            "base.builtin.buffer.",
             "std.collections.buffer.",
             "std.collections.queue.",
-            "std.collections.read_view.",
-            "std.collections.slot.",
+            "base.builtin.read_view.",
+            "base.builtin.slot.",
             "std.collections.table.",
             "std.concurrency.",
             "std.net.",
@@ -531,7 +578,7 @@ mod tests {
             .map(|entry| entry.canonical_path)
             .collect::<BTreeSet<_>>();
         assert_eq!(observed, authored);
-        assert_eq!(authored.len(), 70);
+        assert_eq!(authored.len(), 53);
     }
 
     #[test]
@@ -578,7 +625,7 @@ mod tests {
 
     #[test]
     fn canonical_value_paths_and_ids_resolve_to_matching_manifest_entries() {
-        let path = "std.collections.map.empty_map";
+        let path = "base.builtin.map.empty_map";
         let id = StdApiId::from_canonical_path(path);
         assert_eq!(canonical_value_path(id).as_deref(), Some(path));
         assert!(is_canonical_value_operation(path, id));

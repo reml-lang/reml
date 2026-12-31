@@ -3,7 +3,7 @@ use package(HostProfile).profile.host.capability as Host
 fn main() -> int {
     match std.concurrency.resource.memory_limit.hard(4096) with
     | Ok(memory) -> {
-        let limits = { memory: Some(memory), cpu: None, annotations: std.collections.map.empty() }
+        let limits = { memory: Some(memory), cpu: None, annotations: base.builtin.map.empty() }
         let manifest = Host.require(Host.manifest(), "storage", limits)
         match Host.instantiate(manifest) with
         | Ok(host) -> {

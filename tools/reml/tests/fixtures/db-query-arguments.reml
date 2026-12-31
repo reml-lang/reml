@@ -1,8 +1,8 @@
 module Packages.DbQueryArguments
 
 use package(DbPackage).official.db as Db
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.list as List
+use base.builtin.map as Map
 use std.text as Text
 
 fn arguments(value: string) -> Map<string, bytes> =

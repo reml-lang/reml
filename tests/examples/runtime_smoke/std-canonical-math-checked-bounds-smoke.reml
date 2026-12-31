@@ -1,6 +1,6 @@
 module Runtime.Smoke.CheckedMathBounds
 
-use std.math.checked as Checked
+use base.intrinsics.checked as Checked
 use std.math as Math
 
 fn steps(left: int, right: int, divisor: int) -> Result<int, ArithmeticError> {
@@ -51,7 +51,7 @@ fn float_bounds() -> bool !{panic} {
     Math.clamp(1.5, 0.0, 2.0) == 1.5 &&
     Math.clamp(3.0, 1.0, 1.0) == 1.0
   let nan_value = Math.clamp(nan, 0.0, 2.0)
-  match (Checked.clamp(3.0, 0.0, 2.0), Checked.clamp(3.0, 1.0, 1.0), Checked.clamp(nan, 0.0, 2.0), Checked.clamp(0.0, 2.0, 1.0), Checked.clamp(0.0, nan, 1.0), Checked.clamp(0.0, 1.0, nan)) with
+  match (Math.checked_clamp(3.0, 0.0, 2.0), Math.checked_clamp(3.0, 1.0, 1.0), Math.checked_clamp(nan, 0.0, 2.0), Math.checked_clamp(0.0, 2.0, 1.0), Math.checked_clamp(0.0, nan, 1.0), Math.checked_clamp(0.0, 1.0, nan)) with
     | (Ok(upper), Ok(equal), Ok(nan_checked), Err(ClampError.ReversedBounds), Err(ClampError.NaNBound), Err(ClampError.NaNBound)) ->
       valid && nan_value != nan_value && nan_checked != nan_checked && upper == 2.0 && equal == 1.0
     | _ -> false

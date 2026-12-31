@@ -11,9 +11,9 @@ impl Machine<'_> {
         args: Vec<MirValue>,
     ) -> Result<MirValue, MirDiagnostic> {
         match name {
-            "std.collections.list.empty" => self.allocate(MirValue::Array(Vec::new())),
-            "std.collections.list.singleton" => self.allocate(MirValue::Array(args)),
-            "std.collections.list.push_front" => match args.as_slice() {
+            "base.builtin.list.empty" => self.allocate(MirValue::Array(Vec::new())),
+            "base.builtin.list.singleton" => self.allocate(MirValue::Array(args)),
+            "base.builtin.list.push_front" => match args.as_slice() {
                 [MirValue::Array(values), value] => {
                     let mut result = Vec::with_capacity(values.len() + 1);
                     result.push(value.clone());
@@ -24,10 +24,10 @@ impl Machine<'_> {
                     &self.program.functions[function].wire.name,
                     expr,
                     "execution.mir.type_contract_missing",
-                    "std.collections.list.push_front argument mismatch",
+                    "base.builtin.list.push_front argument mismatch",
                 )),
             },
-            "std.collections.list.push_back" => match args.as_slice() {
+            "base.builtin.list.push_back" => match args.as_slice() {
                 [MirValue::Array(values), value] => {
                     let mut result = values.clone();
                     result.push(value.clone());
@@ -37,10 +37,10 @@ impl Machine<'_> {
                     &self.program.functions[function].wire.name,
                     expr,
                     "execution.mir.type_contract_missing",
-                    "std.collections.list.push_back argument mismatch",
+                    "base.builtin.list.push_back argument mismatch",
                 )),
             },
-            "std.collections.list.append" => {
+            "base.builtin.list.append" => {
                 let mut args = args.into_iter();
                 match (args.next(), args.next(), args.next()) {
                     (Some(MirValue::Array(mut left)), Some(MirValue::Array(right)), None) => {
@@ -51,11 +51,11 @@ impl Machine<'_> {
                         &self.program.functions[function].wire.name,
                         expr,
                         "execution.mir.type_contract_missing",
-                        "std.collections.list.append argument mismatch",
+                        "base.builtin.list.append argument mismatch",
                     )),
                 }
             }
-            "std.collections.list.fold" => match args.as_slice() {
+            "base.builtin.list.fold" => match args.as_slice() {
                 [MirValue::Array(values), initial, folder] if self.is_iter_callback(folder) => {
                     let iter = IterValue::from_values(values.clone());
                     self.fold_iter(function, expr, &iter, initial.clone(), folder.clone())
@@ -67,7 +67,7 @@ impl Machine<'_> {
                     "List.fold の引数が型契約に一致しません。",
                 )),
             },
-            "std.collections.list.filter" => match args.as_slice() {
+            "base.builtin.list.filter" => match args.as_slice() {
                 [MirValue::Array(values), MirValue::Closure(predicate)] => {
                     let iter = IterValue::from_values(values.clone());
                     let predicate = predicate.clone();
@@ -88,7 +88,7 @@ impl Machine<'_> {
                                         function,
                                         expression,
                                         "execution.mir.type_contract_missing",
-                                        "std.collections.list.filter predicate must return Bool",
+                                        "base.builtin.list.filter predicate must return Bool",
                                     )),
                                 }
                                 Ok(ControlFlow::Continue(filtered))
@@ -101,28 +101,28 @@ impl Machine<'_> {
                     &self.program.functions[function].wire.name,
                     expr,
                     "execution.mir.type_contract_missing",
-                    "std.collections.list.filter argument mismatch",
+                    "base.builtin.list.filter argument mismatch",
                 )),
             },
-            "std.collections.list.is_empty" => match args.as_slice() {
+            "base.builtin.list.is_empty" => match args.as_slice() {
                 [MirValue::Array(values)] => Ok(MirValue::Bool(values.is_empty())),
                 _ => Err(at_expr(
                     &self.program.functions[function].wire.name,
                     expr,
                     "execution.mir.type_contract_missing",
-                    "std.collections.list.is_empty argument mismatch",
+                    "base.builtin.list.is_empty argument mismatch",
                 )),
             },
-            "std.collections.list.length" | "std.collections.list.len" => match args.as_slice() {
+            "base.builtin.list.length" | "base.builtin.list.len" => match args.as_slice() {
                 [MirValue::Array(values)] => Ok(MirValue::Int(values.len() as i128)),
                 _ => Err(at_expr(
                     &self.program.functions[function].wire.name,
                     expr,
                     "execution.mir.type_contract_missing",
-                    "std.collections.list.length の引数が型契約に一致しません。",
+                    "base.builtin.list.length の引数が型契約に一致しません。",
                 )),
             },
-            "std.collections.list.get" => {
+            "base.builtin.list.get" => {
                 let mut args = args.into_iter();
                 let (Some(MirValue::Array(values)), Some(MirValue::Int(index)), None) =
                     (args.next(), args.next(), args.next())
@@ -131,7 +131,7 @@ impl Machine<'_> {
                         &self.program.functions[function].wire.name,
                         expr,
                         "execution.mir.type_contract_missing",
-                        "std.collections.list.get の引数が型契約に一致しません。",
+                        "base.builtin.list.get の引数が型契約に一致しません。",
                     ));
                 };
                 let item = usize::try_from(index)
@@ -142,7 +142,7 @@ impl Machine<'_> {
                     None => adt("None", Vec::new()),
                 })
             }
-            "std.collections.list.pop_front" => match args.as_slice() {
+            "base.builtin.list.pop_front" => match args.as_slice() {
                 [MirValue::Array(values)] => {
                     self.allocate(if let Some((head, tail)) = values.split_first() {
                         MirValue::Constructor {
@@ -163,10 +163,10 @@ impl Machine<'_> {
                     &self.program.functions[function].wire.name,
                     expr,
                     "execution.mir.type_contract_missing",
-                    "std.collections.list.pop_front argument mismatch",
+                    "base.builtin.list.pop_front argument mismatch",
                 )),
             },
-            "std.collections.list.iter" | "std.collections.list.to_iter" => match args.as_slice() {
+            "base.builtin.list.iter" | "base.builtin.list.to_iter" => match args.as_slice() {
                 [MirValue::Array(values)] => {
                     self.allocate(MirValue::Iter(IterValue::from_values(values.clone())))
                 }

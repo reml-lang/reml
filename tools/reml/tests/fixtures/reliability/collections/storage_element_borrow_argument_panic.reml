@@ -1,4 +1,4 @@
-use std.collections.buffer as Work
+use base.builtin.buffer as Work
 use std.io as Io
 
 fn read(element: &Slot<int>, _marker: int) -> int = element.value

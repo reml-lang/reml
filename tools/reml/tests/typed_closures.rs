@@ -118,7 +118,7 @@ fn only_calls_without_managed_values_skip_boxing() {
     let source = directory.path().join("main.reml");
     std::fs::write(
         &source,
-        "use std.collections.buffer as Buffer\n\
+        "use base.builtin.buffer as Buffer\n\
          struct Pair { x: int, y: int }\n\
          fn direct(f: (int, int) -> bool, x: int) -> bool = f(x, x + 1)\n\
          fn paired(f: (Pair) -> Pair, x: int) -> int = f(Pair { x: x, y: 1 }).y\n\

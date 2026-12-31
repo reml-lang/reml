@@ -1,4 +1,4 @@
-use std.collections.list.{empty as empty_list, push_back}
+use base.builtin.list.{empty as empty_list, push_back}
 
 fn sum3(value: int, left: int, right: int) -> int = value + left + right
 

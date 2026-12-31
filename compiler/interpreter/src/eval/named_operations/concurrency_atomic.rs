@@ -12,7 +12,7 @@ impl Machine<'_> {
         name: &str,
         args: Vec<MirValue>,
     ) -> Result<MirValue, MirDiagnostic> {
-        let operation = name.strip_prefix("std.concurrency.atomic.").unwrap_or(name);
+        let operation = name.strip_prefix("base.intrinsics.atomic.").unwrap_or(name);
         if let ("new", [value]) = (operation, args.as_slice()) {
             let integer = self
                 .current_types()

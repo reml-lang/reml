@@ -228,9 +228,9 @@ C の関数、生ポインタ、`unsafe`、OS 固有の契約を扱う API を�
 collectionsで公開名と整理名が同じ場合の例:
 
 ```text
-std.collections.list = std.collections.list
+base.builtin.list = base.builtin.list
 std.collections.vec  = std.collections.vec
-std.collections.map  = std.collections.map
+base.builtin.map  = base.builtin.map
 std.collections.set  = std.collections.set
 ```
 

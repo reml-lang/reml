@@ -71,7 +71,7 @@ python3 dev/benchmarks/parser-performance.py \
 
 ## Iter の遅延評価最適化メモ
 
-`std.collections.iter` の最適化メモは仕様本文ではなく、このガイドで扱います。旧 `Core.Iter` 呼称は historical な説明としてのみ扱います。
+`base.builtin.iter` の最適化メモは仕様本文ではなく、このガイドで扱います。旧 `Core.Iter` 呼称は historical な説明としてのみ扱います。
 
 - `Iter` チェーンは終端操作が呼ばれるまで評価されないため、比較時は必ず同じ終端 API を使う。
 - `buffered` を使う場合は、先読み件数の違いがメモリ使用量と短絡位置に影響するため、capacity を固定して比較する。

@@ -1,6 +1,6 @@
 // `int` や `float` 用に複製した総称関数の中のパニックは、タスクの結果へ届き、途中の値を解放する。
 
-use std.collections.buffer as Buffer
+use base.builtin.buffer as Buffer
 use std.concurrency.task as Task
 // 子のパニックは `scope` では受け取れない。標準ライブラリのスコープは `Err` として返す。
 fn caught<T>(work: () -> T) -> Result<T, AsyncError> {

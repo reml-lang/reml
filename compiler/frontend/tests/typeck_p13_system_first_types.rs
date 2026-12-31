@@ -24,7 +24,7 @@ fn codes(report: &TypecheckReport) -> Vec<&str> {
 fn qualified_record_literals_check_the_selected_type() {
     let report = check(
         r#"
-use std.collections.map as Map
+use base.builtin.map as Map
 use std.observability.log as Log
 use std.observability.log.{LogEvent as Event}
 
@@ -51,7 +51,7 @@ fn bad() { Unknown.Envelope { value: 42 } }
     );
 
     let wrong_fields = check(
-        "use std.collections.map as Map\nfn bad() { std.observability.log.LogEvent { level: 42, message: \"a\", fields: Map.empty_map(), diagnostic: None } }",
+        "use base.builtin.map as Map\nfn bad() { std.observability.log.LogEvent { level: 42, message: \"a\", fields: Map.empty_map(), diagnostic: None } }",
     );
     assert!(
         codes(&wrong_fields).contains(&"type.mismatch"),

@@ -1,6 +1,6 @@
 module series_statistics
 
-use std.collections.list as List
+use base.builtin.list as List
 
 fn numbers() -> Iter<float> {
   let values: List<float> = [4.0, 1.0, 3.0, 2.0, 5.5]
@@ -56,10 +56,10 @@ fn main() -> int {
   hist(std.math.histogram(empty(), buckets))
   hist(std.math.histogram(numbers(), same))
   hist(std.math.histogram(numbers(), none))
-  conv(std.math.convert.round_into(2.5, RoundingMode.NearestEven))
-  conv(std.math.convert.round_into(2.5, RoundingMode.HalfAwayFromZero))
-  conv(std.math.convert.round_into(-3.5, RoundingMode.NearestEven))
-  conv(std.math.convert.round_into(1.0e300, RoundingMode.NearestEven))
-  conv(std.math.convert.round_into(1.0 / 0.0, RoundingMode.NearestEven))
+  conv(base.intrinsics.convert.round_into(2.5, RoundingMode.NearestEven))
+  conv(base.intrinsics.convert.round_into(2.5, RoundingMode.HalfAwayFromZero))
+  conv(base.intrinsics.convert.round_into(-3.5, RoundingMode.NearestEven))
+  conv(base.intrinsics.convert.round_into(1.0e300, RoundingMode.NearestEven))
+  conv(base.intrinsics.convert.round_into(1.0 / 0.0, RoundingMode.NearestEven))
   0
 }

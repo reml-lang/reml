@@ -1,6 +1,6 @@
 module Examples.Practical.StdPath.SecurityCheck
 
-use std.collections.list as List
+use base.builtin.list as List
 use std.path as Path
 
 type SecurityReport = new {

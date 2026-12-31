@@ -17,8 +17,8 @@ fn load_config(path: string, audit: AuditSink) -> Result<AppConfig, Diagnostic> 
       |> buffered(capacity: 64 * 1024)
       |> read_line
       |> Iter.from
-      |> std.collections.iter.take_while(line => line.is_some())
-      |> std.collections.iter.map(line => line.expect("line"))
+      |> base.builtin.iter.take_while(line => line.is_some())
+      |> base.builtin.iter.map(line => line.expect("line"))
       |> Config.parse_yaml()
   });
 

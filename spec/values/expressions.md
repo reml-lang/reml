@@ -249,8 +249,8 @@ fn main() -> int {
 **期待される型によるタプルの分解。** 引数を1個取る関数が期待される場所では、2個以上の引数を持つ `=>` 形式のラムダを、タプル1個を分解するラムダとして扱います。このとき `(a, b) => 式` は `((a, b)) => 式` と、`(a: int, b: int) => 式` は `((a, b): (int, int)) => 式` と同じ意味です。`(a: int, b) => 式` のように一部の引数だけに型を書いたときは、残りの要素の型を期待される型から決めます。
 
 ```reml
-use std.collections.iter as Iter
-use std.collections.list as List
+use base.builtin.iter as Iter
+use base.builtin.list as List
 
 fn main() -> int {
   let pairs = List.empty() |> List.push_back((1, 2)) |> List.push_back((3, 4))
@@ -506,7 +506,7 @@ fn main() -> int {
 
 整数を指定した刻みで走査するには `for n in Iter.range(3, 10, step: 2) { ... }` と書けます。この例では `3`、`5`、`7`、`9` を順に取り出します。負の刻みでは降順に進み、いずれも終端は含みません。 [刻み付き整数列の契約](../../libraries/std/collections/reference.md#3-生成関数)
 
-自作型は `std.collections.iter.IntoIter` を実装すると `for item in value { ... }` で走査できます。`for` は走査対象の式を一度評価し、その結果を標準トレイトの `into_iter(self)` に一度渡します。以後は戻り値の `Iter<Item>` を通常の反復規則で消費します。束縛する要素の型は実装の関連型 `Item` です。 [自作の連結リストの例](../../docs/examples/collections/linked_list/main.reml)
+自作型は `base.builtin.iter.IntoIter` を実装すると `for item in value { ... }` で走査できます。`for` は走査対象の式を一度評価し、その結果を標準トレイトの `into_iter(self)` に一度渡します。以後は戻り値の `Iter<Item>` を通常の反復規則で消費します。束縛する要素の型は実装の関連型 `Item` です。 [自作の連結リストの例](../../docs/examples/collections/linked_list/main.reml)
 
 列を得る関数が `Result<Iter<T>, E>` を返す場合、`for item in try source() { … }` と書くと、列を得られなかったときは `E` を含む失敗を伝播します。`Iter<Result<T, E>>` では、`Err` も一つの要素です。走査用の値は通常終端、途中の脱出、実行の失敗で解放します。走査対象の評価や `into_iter(self)` の呼び出しで生じた `panic` は、通常の呼び出しと同じように伝播します。
 
@@ -657,7 +657,7 @@ fn main() -> int =
 
 第一引数の型、残る引数、戻り値と効果は、通常の関数呼出しと同様に検査します。
 
-右辺の名前も通常の呼び出しと同じスコープで解決します。`items |> map(adjust)` と `map(items, adjust)` の `map` は同じ束縛を参照します。`map` が未導入なら、左辺の型にかかわらず名前解決エラーになります。標準の静的関数を呼ぶには `Iter.map` のように所属モジュールを示すか、`use std.collections.iter.map` で関数を導入します。 [導入の書き方](../source/modules.md#b1-モジュールとインポート)
+右辺の名前も通常の呼び出しと同じスコープで解決します。`items |> map(adjust)` と `map(items, adjust)` の `map` は同じ束縛を参照します。`map` が未導入なら、左辺の型にかかわらず名前解決エラーになります。標準の静的関数を呼ぶには `Iter.map` のように所属モジュールを示すか、`use base.builtin.iter.map` で関数を導入します。 [導入の書き方](../source/modules.md#b1-モジュールとインポート)
 
 ### 逆向きパイプ `<|`
 
@@ -740,13 +740,13 @@ fn main() -> int {
 
 後述の実装注記では、型検査と検証に使った実行エンジンでの結果を分けて示します。
 
-`Text`は`std.text`、`Iter`は`std.collections.iter`のimport aliasです。
+`Text`は`std.text`、`Iter`は`base.builtin.iter`のimport aliasです。
 
 分割と数値変換は[std.text §5.3/§5.4](../../libraries/std/text/reference.md#53-ordinary-text-の反復分割変換契約)、mapとfoldは[std.collections §4/§5](../../libraries/std/collections/reference.md#4-変換アダプタ)を参照してください。
 
 ```reml
 use std.text as Text
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
 
 // 値と関数のシンプルな定義
 let sep = ", "

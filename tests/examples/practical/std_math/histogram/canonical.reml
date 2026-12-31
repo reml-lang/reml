@@ -1,6 +1,6 @@
 module Examples.Practical.StdMath.Histogram.Canonical
 
-use std.collections.list as List
+use base.builtin.list as List
 
 fn sample_values() -> Iter<float> {
   let values = List.push_back(

@@ -1,5 +1,5 @@
 use std.text as Text
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
 
 // 値と関数のシンプルな定義
 let sep = ", "

@@ -5,11 +5,11 @@ use reml_analysis_model::fixed_integer_semantics::ArithmeticError;
 use reml_contracts::float_math::ClampError;
 
 pub(super) const CLAMP_API: StdApiId = StdApiId::from_canonical_path("std.math.clamp");
-const CHECKED_CLAMP_API: StdApiId = StdApiId::from_canonical_path("std.math.checked.clamp");
-const ADD_API: StdApiId = StdApiId::from_canonical_path("std.math.checked.add");
-const SUB_API: StdApiId = StdApiId::from_canonical_path("std.math.checked.sub");
-const MUL_API: StdApiId = StdApiId::from_canonical_path("std.math.checked.mul");
-const DIV_API: StdApiId = StdApiId::from_canonical_path("std.math.checked.div");
+const CHECKED_CLAMP_API: StdApiId = StdApiId::from_canonical_path("std.math.checked_clamp");
+const ADD_API: StdApiId = StdApiId::from_canonical_path("base.intrinsics.checked.add");
+const SUB_API: StdApiId = StdApiId::from_canonical_path("base.intrinsics.checked.sub");
+const MUL_API: StdApiId = StdApiId::from_canonical_path("base.intrinsics.checked.mul");
+const DIV_API: StdApiId = StdApiId::from_canonical_path("base.intrinsics.checked.div");
 
 #[derive(Clone, Copy)]
 pub(super) enum Runtime {

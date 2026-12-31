@@ -2165,7 +2165,7 @@ mod tests {
             Some("reml_std_text_append_v1")
         );
         assert_eq!(
-            direct_native_symbol(StdApiId::from_canonical_path("std.collections.list.empty")),
+            direct_native_symbol(StdApiId::from_canonical_path("base.builtin.list.empty")),
             Some("reml_std_collections_list_empty")
         );
     }

@@ -3,37 +3,37 @@
 use super::*;
 use crate::stdlib::*;
 
-pub const SLOT_NEW: &str = "std.collections.slot.new";
-pub const SLOT_GET: &str = "std.collections.slot.get";
+pub const SLOT_NEW: &str = "base.builtin.slot.new";
+pub const SLOT_GET: &str = "base.builtin.slot.get";
 pub use reml_api_ids::SLOT_BORROW;
-pub const SLOT_SET: &str = "std.collections.slot.set";
-pub const SLOT_SHARE: &str = "std.collections.slot.share";
-pub const SLOT_FREEZE: &str = "std.collections.slot.freeze";
-pub const BUFFER_NEW: &str = "std.collections.buffer.new";
-pub const BUFFER_WITH_CAPACITY: &str = "std.collections.buffer.with_capacity";
-pub const BUFFER_GENERATE: &str = "std.collections.buffer.generate";
-pub const BUFFER_FROM_ITER: &str = "std.collections.buffer.from_iter";
-pub const BUFFER_GET: &str = "std.collections.buffer.get";
-pub const BUFFER_READ_AT: &str = "std.collections.buffer.read_at";
+pub const SLOT_SET: &str = "base.builtin.slot.set";
+pub const SLOT_SHARE: &str = "base.builtin.slot.share";
+pub const SLOT_FREEZE: &str = "base.builtin.slot.freeze";
+pub const BUFFER_NEW: &str = "base.builtin.buffer.new";
+pub const BUFFER_WITH_CAPACITY: &str = "base.builtin.buffer.with_capacity";
+pub const BUFFER_GENERATE: &str = "base.builtin.buffer.generate";
+pub const BUFFER_FROM_ITER: &str = "base.builtin.buffer.from_iter";
+pub const BUFFER_GET: &str = "base.builtin.buffer.get";
+pub const BUFFER_READ_AT: &str = "base.builtin.buffer.read_at";
 pub const BUFFER_MAX_BY_KEY: &str = "std.collections.buffer.max_by_key";
 pub use reml_api_ids::BUFFER_BORROW_AT;
-pub const BUFFER_SET: &str = "std.collections.buffer.set";
-pub const BUFFER_SWAP: &str = "std.collections.buffer.swap";
-pub const BUFFER_LEN: &str = "std.collections.buffer.len";
-pub const BUFFER_PUSH: &str = "std.collections.buffer.push";
-pub const BUFFER_POP: &str = "std.collections.buffer.pop";
-pub const BUFFER_RESERVE: &str = "std.collections.buffer.reserve";
-pub const BUFFER_SHRINK_TO_FIT: &str = "std.collections.buffer.shrink_to_fit";
-pub const BUFFER_SHARE: &str = "std.collections.buffer.share";
-pub const BUFFER_FREEZE: &str = "std.collections.buffer.freeze";
-pub const BUFFER_VIEW: &str = "std.collections.buffer.view";
+pub const BUFFER_SET: &str = "base.builtin.buffer.set";
+pub const BUFFER_SWAP: &str = "base.builtin.buffer.swap";
+pub const BUFFER_LEN: &str = "base.builtin.buffer.len";
+pub const BUFFER_PUSH: &str = "base.builtin.buffer.push";
+pub const BUFFER_POP: &str = "base.builtin.buffer.pop";
+pub const BUFFER_RESERVE: &str = "base.builtin.buffer.reserve";
+pub const BUFFER_SHRINK_TO_FIT: &str = "base.builtin.buffer.shrink_to_fit";
+pub const BUFFER_SHARE: &str = "base.builtin.buffer.share";
+pub const BUFFER_FREEZE: &str = "base.builtin.buffer.freeze";
+pub const BUFFER_VIEW: &str = "base.builtin.buffer.view";
 pub const QUEUE_NEW: &str = "std.collections.queue.new";
 pub const QUEUE_PUSH_BACK: &str = "std.collections.queue.push_back";
 pub const QUEUE_POP_FRONT: &str = "std.collections.queue.pop_front";
 pub const QUEUE_LEN: &str = "std.collections.queue.len";
-pub const READ_VIEW_GET: &str = "std.collections.read_view.get";
+pub const READ_VIEW_GET: &str = "base.builtin.read_view.get";
 pub use reml_api_ids::READ_VIEW_BORROW_AT;
-pub const READ_VIEW_LEN: &str = "std.collections.read_view.len";
+pub const READ_VIEW_LEN: &str = "base.builtin.read_view.len";
 
 pub const STORAGE_PROJECTIONS: [&str; 3] = [SLOT_BORROW, BUFFER_BORROW_AT, READ_VIEW_BORROW_AT];
 
@@ -43,7 +43,6 @@ pub fn is_storage_projection(id: reml_api_ids::StdApiId) -> bool {
         .any(|path| reml_api_ids::StdApiId::from_canonical_path(path) == id)
 }
 
-const SPEC: &str = "libraries/std/collections/reference.md";
 const FRONTEND: &str = "compiler/analysis/src/typeck/driver/expression/assign.rs";
 const INTERPRETER: &str = "compiler/interpreter/src/eval/named_operations/collections_storage.rs";
 const NATIVE_BUFFER: &str = "runtime/src/buffer_abi.rs";
@@ -51,10 +50,10 @@ const NATIVE_BUFFER: &str = "runtime/src/buffer_abi.rs";
 pub fn catalog_contract() -> StdlibContractV3 {
     let mut catalog = StdlibContractV3::default();
     for (name, namespace) in [
-        ("Slot", "std.collections.slot"),
-        ("Buffer", "std.collections.buffer"),
+        ("Slot", "base.builtin.slot"),
+        ("Buffer", "base.builtin.buffer"),
         ("Queue", "std.collections.queue"),
-        ("ReadView", "std.collections.read_view"),
+        ("ReadView", "base.builtin.read_view"),
     ] {
         let key = SurfaceKey::from_category_path(StdlibCategory::Type, name);
         catalog.surfaces.push(SurfaceCatalogEntry {
@@ -63,7 +62,7 @@ pub fn catalog_contract() -> StdlibContractV3 {
             category: StdlibCategory::Type,
             stability: Stability::Experimental,
             namespace: namespace.into(),
-            catalog_family: "collections".into(),
+            catalog_family: collection_family(namespace),
             subfamily: Some("mutable_storage".into()),
             aliases: Vec::new(),
             declaration: SurfaceDeclaration::Type(TypeDeclaration {
@@ -72,7 +71,7 @@ pub fn catalog_contract() -> StdlibContractV3 {
                     layout_owner: INTERPRETER.into(),
                 },
             }),
-            specification_owner: SPEC.into(),
+            specification_owner: collection_specification(namespace),
         });
         catalog.frontend.push(frontend(key, None, Vec::new()));
     }
@@ -122,12 +121,12 @@ pub fn catalog_contract() -> StdlibContractV3 {
             canonical_path: path.into(),
             category: StdlibCategory::Value,
             stability: Stability::Experimental,
-            namespace: path.rsplit_once('.').expect("標準 API の名前空間").0.into(),
-            catalog_family: "collections".into(),
+            namespace: collection_namespace(path),
+            catalog_family: collection_family(path),
             subfamily: Some("mutable_storage".into()),
             aliases: aliases.clone(),
             declaration: SurfaceDeclaration::ValueIdentity,
-            specification_owner: SPEC.into(),
+            specification_owner: collection_specification(path),
         });
         catalog
             .frontend
@@ -371,7 +370,7 @@ fn native_storage_abi(path: &str, key: &SurfaceKey) -> ArtifactAbiContractV3 {
 fn alias(path: &str) -> SurfaceAlias {
     SurfaceAlias {
         path: path.into(),
-        owner: SPEC.into(),
+        owner: "libraries/base/builtin/reference.md".into(),
         removal_gate: None,
     }
 }

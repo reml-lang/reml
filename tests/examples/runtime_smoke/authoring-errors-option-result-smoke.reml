@@ -1,6 +1,6 @@
 module Runtime.Smoke.ErrorsSecond
-use std.errors.option as ErrorOption
-use std.errors.result as ErrorResult
+use base.builtin.option as ErrorOption
+use base.builtin.result as ErrorResult
 
 fn main() -> int {
   let mapped = ErrorOption.map(ErrorOption.some(40), value => value + 2)

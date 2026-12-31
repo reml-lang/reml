@@ -1,6 +1,6 @@
 //! Classifies ownership and lifecycles from borrowed type tokens and generated contracts.
 use super::{
-    generated_v3_collections, generated_v3_concurrency, generated_v3_encode,
+    generated_v3_builtin, generated_v3_collections, generated_v3_concurrency, generated_v3_encode,
     generated_v3_errors, generated_v3_interop, generated_v3_interop_platform, generated_v3_io,
     generated_v3_math, generated_v3_net, generated_v3_parse, generated_v3_path,
     generated_v3_platform, generated_v3_random_crypto_identity, generated_v3_system,
@@ -78,6 +78,7 @@ macro_rules! resolve_generated_type_lifecycle {
 /// use the shared release entry from the separate profile contract.
 fn resolve_type_lifecycle_exact(canonical_name: &str) -> Option<TypeLifecycleAbi> {
     let mut resolved = None;
+    resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_builtin);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_collections);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_concurrency);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_encode);

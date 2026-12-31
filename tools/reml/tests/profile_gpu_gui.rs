@@ -208,7 +208,7 @@ fn retry_gpu(info: GpuDeviceInfo) -> bool {
 
 fn main() -> int {
   let gpu_status = match Gpu.devices() with
-    | Ok(infos) -> match std.collections.list.head(infos) with
+    | Ok(infos) -> match base.builtin.list.head(infos) with
       | Some(info) -> if retry_gpu(info) then 0 else 2
       | .None -> 2
     | Err(error) -> match error.kind with
@@ -261,10 +261,10 @@ fn main() -> int {
           | Err(error) -> error.kind == MediaErrorKind.LimitExceeded
           | Ok(_) -> false
         let decoded = match Media.decode(media_decoder, std.text.utf8.encode("reml")) with
-          | Ok(frames) -> !std.collections.list.is_empty(frames)
+          | Ok(frames) -> !base.builtin.list.is_empty(frames)
           | Err(_) -> false
         let finished = match Media.finish(media_decoder) with
-          | Ok(frames) -> std.collections.list.is_empty(frames)
+          | Ok(frames) -> base.builtin.list.is_empty(frames)
           | Err(_) -> false
         input_rejected && decoded && finished
       }

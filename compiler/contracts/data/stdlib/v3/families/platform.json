@@ -8047,7 +8047,7 @@
           "kind": "internal_operation",
           "key": "platform.daemon.compat.daemonize"
         },
-        "logicalOperation": "internal.platform.daemon.compat.daemonize",
+        "logicalOperation": "std.platform.daemon.compat.daemonize",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -8117,7 +8117,7 @@
           "kind": "internal_operation",
           "key": "platform.daemon.compat.write_pid_file"
         },
-        "logicalOperation": "internal.platform.daemon.compat.write_pid_file",
+        "logicalOperation": "std.platform.daemon.compat.write_pid_file",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",

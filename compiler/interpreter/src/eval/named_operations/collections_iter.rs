@@ -111,7 +111,7 @@ impl Machine<'_> {
                     "Generator.from_fn requires a callable",
                 )),
             },
-            "std.collections.iter.from_generator" => match args.as_slice() {
+            "base.builtin.iter.from_generator" => match args.as_slice() {
                 [MirValue::Generator(generator)] => self.allocate(MirValue::Iter(IterValue::new(
                     IterSource::Generator(generator.clone()),
                 ))),
@@ -119,16 +119,16 @@ impl Machine<'_> {
                     &self.program.functions[function].wire.name,
                     expr,
                     "execution.mir.type_contract_missing",
-                    "std.collections.iter.from_generator requires a Generator",
+                    "base.builtin.iter.from_generator requires a Generator",
                 )),
             },
-            "std.collections.iter.empty" if args.is_empty() => {
+            "base.builtin.iter.empty" if args.is_empty() => {
                 self.allocate(MirValue::Iter(IterValue::from_values(args)))
             }
-            "std.collections.iter.once" if args.len() == 1 => {
+            "base.builtin.iter.once" if args.len() == 1 => {
                 self.allocate(MirValue::Iter(IterValue::from_values(args)))
             }
-            "std.collections.iter.range" => {
+            "base.builtin.iter.range" => {
                 use reml_analysis_model::fixed_integer_semantics::{SteppedRange, INVALID_RANGE_STEP_MESSAGE};
                 let [MirValue::Int(start), MirValue::Int(end), MirValue::Int(step)] = args.as_slice()
                 else {
@@ -148,13 +148,13 @@ impl Machine<'_> {
                     Rc::new(RefCell::new(range)),
                 ))))
             }
-            "std.collections.iter.unfold" | "std.collections.iter.try_unfold" => match <[MirValue; 2]>::try_from(args) {
+            "base.builtin.iter.unfold" | "base.builtin.iter.try_unfold" => match <[MirValue; 2]>::try_from(args) {
                 Ok([state, callback]) if self.is_iter_callback(&callback) => {
                     self.allocate(MirValue::Iter(IterValue::new(IterSource::Unfold(
                         Rc::new(UnfoldState {
                             callback,
                             next_state: RefCell::new(Some(state)),
-                            fallible: name == "std.collections.iter.try_unfold",
+                            fallible: name == "base.builtin.iter.try_unfold",
                         }),
                     ))))
                 }
@@ -165,7 +165,7 @@ impl Machine<'_> {
                     format!("{name} requires a state and a callable"),
                 )),
             },
-            "std.collections.iter.enumerate" => match args.as_slice() {
+            "base.builtin.iter.enumerate" => match args.as_slice() {
                 [MirValue::Iter(iter)] => self.allocate(MirValue::Iter(
                     iter.with_stage(IterStage::Enumerate(Rc::new(Cell::new(0)))),
                 )),
@@ -173,10 +173,10 @@ impl Machine<'_> {
                     &self.program.functions[function].wire.name,
                     expr,
                     "execution.mir.type_contract_missing",
-                    "std.collections.iter.enumerate requires an iterator",
+                    "base.builtin.iter.enumerate requires an iterator",
                 )),
             },
-            "std.collections.iter.map" => match args.as_slice() {
+            "base.builtin.iter.map" => match args.as_slice() {
                 [MirValue::Iter(iter), mapper] if self.is_iter_callback(mapper) => self.allocate(
                     MirValue::Iter(iter.with_stage(IterStage::Map(mapper.clone()))),
                 ),
@@ -184,10 +184,10 @@ impl Machine<'_> {
                     &self.program.functions[function].wire.name,
                     expr,
                     "execution.mir.type_contract_missing",
-                    "std.collections.iter.map argument mismatch",
+                    "base.builtin.iter.map argument mismatch",
                 )),
             },
-            "std.collections.iter.filter" => match args.as_slice() {
+            "base.builtin.iter.filter" => match args.as_slice() {
                 [MirValue::Iter(iter), predicate] if self.is_iter_callback(predicate) => self
                     .allocate(MirValue::Iter(
                         iter.with_stage(IterStage::Filter(predicate.clone())),
@@ -196,10 +196,10 @@ impl Machine<'_> {
                     &self.program.functions[function].wire.name,
                     expr,
                     "execution.mir.type_contract_missing",
-                    "std.collections.iter.filter argument mismatch",
+                    "base.builtin.iter.filter argument mismatch",
                 )),
             },
-            "std.collections.iter.take" => match args.as_slice() {
+            "base.builtin.iter.take" => match args.as_slice() {
                 [MirValue::Iter(iter), MirValue::Int(count)] => {
                     let count = usize::try_from((*count).max(0)).unwrap_or(usize::MAX);
                     let stage = match &iter.source {
@@ -218,10 +218,10 @@ impl Machine<'_> {
                     &self.program.functions[function].wire.name,
                     expr,
                     "execution.mir.type_contract_missing",
-                    "std.collections.iter.take requires an Int count",
+                    "base.builtin.iter.take requires an Int count",
                 )),
             },
-            "std.collections.iter.all" => match args.as_slice() {
+            "base.builtin.iter.all" => match args.as_slice() {
                 [MirValue::Iter(iter), predicate] if self.is_iter_callback(predicate) => {
                     let predicate = predicate.clone();
                     let callback_expr = expr.clone();
@@ -245,7 +245,7 @@ impl Machine<'_> {
                                     function,
                                     expression,
                                     "execution.mir.type_contract_missing",
-                                    "std.collections.iter.all callback must return bool",
+                                    "base.builtin.iter.all callback must return bool",
                                 )),
                             })
                         },
@@ -256,10 +256,10 @@ impl Machine<'_> {
                     &self.program.functions[function].wire.name,
                     expr,
                     "execution.mir.type_contract_missing",
-                    "std.collections.iter.all argument mismatch",
+                    "base.builtin.iter.all argument mismatch",
                 )),
             },
-            "std.collections.iter.find" => match args.as_slice() {
+            "base.builtin.iter.find" => match args.as_slice() {
                 [MirValue::Iter(iter), predicate] if self.is_iter_callback(predicate) => {
                     let predicate = predicate.clone();
                     let callback_expr = expr.clone();
@@ -280,7 +280,7 @@ impl Machine<'_> {
                                     function,
                                     expression,
                                     "execution.mir.type_contract_missing",
-                                    "std.collections.iter.find callback must return bool",
+                                    "base.builtin.iter.find callback must return bool",
                                 )),
                             })
                         },
@@ -291,7 +291,7 @@ impl Machine<'_> {
                     &self.program.functions[function].wire.name,
                     expr,
                     "execution.mir.type_contract_missing",
-                    "std.collections.iter.find argument mismatch",
+                    "base.builtin.iter.find argument mismatch",
                 )),
             },
             ITER_MAX_WITH_KEY => match args.as_slice() {
@@ -327,7 +327,7 @@ impl Machine<'_> {
                     "Iter.max_with_key requires an iterator and a key function",
                 )),
             },
-            "std.collections.iter.fold" => match args.as_slice() {
+            "base.builtin.iter.fold" => match args.as_slice() {
                 [MirValue::Iter(iter), initial, folder] if self.is_iter_callback(folder) => {
                     self.fold_iter(function, expr, iter, initial.clone(), folder.clone())
                 }
@@ -335,10 +335,10 @@ impl Machine<'_> {
                     &self.program.functions[function].wire.name,
                     expr,
                     "execution.mir.type_contract_missing",
-                    "std.collections.iter.fold argument mismatch",
+                    "base.builtin.iter.fold argument mismatch",
                 )),
             },
-            "std.collections.iter.try_fold" => match args.as_slice() {
+            "base.builtin.iter.try_fold" => match args.as_slice() {
                 [MirValue::Iter(iter), initial, folder] if self.is_iter_callback(folder) => {
                     let folder = folder.clone();
                     let callback_expr = expr.clone();
@@ -370,7 +370,7 @@ impl Machine<'_> {
                                     function,
                                     expression,
                                     "execution.mir.type_contract_missing",
-                                    "std.collections.iter.try_fold callback must return Result",
+                                    "base.builtin.iter.try_fold callback must return Result",
                                 )),
                             })
                         },
@@ -384,10 +384,10 @@ impl Machine<'_> {
                     &self.program.functions[function].wire.name,
                     expr,
                     "execution.mir.type_contract_missing",
-                    "std.collections.iter.try_fold argument mismatch",
+                    "base.builtin.iter.try_fold argument mismatch",
                 )),
             },
-            "std.collections.iter.try_collect" => match args.as_slice() {
+            "base.builtin.iter.try_collect" => match args.as_slice() {
                 [MirValue::Iter(iter), builder, push, finish]
                     if self.is_iter_callback(push) && self.is_iter_callback(finish) =>
                 {
@@ -510,10 +510,10 @@ impl Machine<'_> {
                     format!("{name} argument mismatch"),
                 )),
             },
-            "std.collections.iter.collect_list" | "std.collections.list.from_iter" => {
+            "base.builtin.iter.collect_list" | "base.builtin.list.from_iter" => {
                 match args.as_slice() {
                     [MirValue::Iter(iter)] => {
-                        let simplified = name == "std.collections.list.from_iter";
+                        let simplified = name == "base.builtin.list.from_iter";
                         self.evaluate_iter(function, expr, iter, move |machine, values| {
                             let collection = MirValue::Array(values);
                             let result = if simplified {
@@ -528,7 +528,7 @@ impl Machine<'_> {
                         &self.program.functions[function].wire.name,
                         expr,
                         "execution.mir.type_contract_missing",
-                        "std.collections.iter.collect_list argument mismatch",
+                        "base.builtin.iter.collect_list argument mismatch",
                     )),
                 }
             }
@@ -546,7 +546,7 @@ impl Machine<'_> {
                     "std.collections.iter.collect_set argument mismatch",
                 )),
             },
-            "std.collections.iter.collect_map" | "std.collections.iter.collect_table" => {
+            "base.builtin.iter.collect_map" | "std.collections.iter.collect_table" => {
                 match args.as_slice() {
                     [MirValue::Iter(iter)] => {
                         let table = name == "std.collections.iter.collect_table";

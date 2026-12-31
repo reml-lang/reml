@@ -6,39 +6,39 @@ use crate::stdlib::*;
 pub(crate) const CONCURRENCY_RUNTIME_OPERATIONS: &[crate::execution::RuntimeOperationDescriptor] =
     &[
         crate::execution::RuntimeOperationDescriptor {
-            key: "internal.async.sleep_ms_payload",
+            key: "base.runtime.async.sleep_ms_payload",
             symbol: "reml_std_concurrency_task_payload_sleep_ms",
         },
         crate::execution::RuntimeOperationDescriptor {
-            key: "internal.async.wait_io_ms_payload",
+            key: "base.runtime.async.wait_io_ms_payload",
             symbol: "reml_std_concurrency_task_payload_wait_io_ms",
         },
         crate::execution::RuntimeOperationDescriptor {
-            key: "internal.async.sleep_ms_cancelable_payload",
+            key: "base.runtime.async.sleep_ms_cancelable_payload",
             symbol: "reml_std_concurrency_task_payload_sleep_ms_cancelable",
         },
         crate::execution::RuntimeOperationDescriptor {
-            key: "internal.async.cancel_after_ms_payload",
+            key: "base.runtime.async.cancel_after_ms_payload",
             symbol: "reml_std_concurrency_task_payload_cancel_after_ms",
         },
         crate::execution::RuntimeOperationDescriptor {
-            key: "internal.async.timeout_payload",
+            key: "base.runtime.async.timeout_payload",
             symbol: "reml_std_concurrency_task_payload_timeout",
         },
         crate::execution::RuntimeOperationDescriptor {
-            key: "internal.async.timeout",
+            key: "base.runtime.async.timeout",
             symbol: "reml_std_concurrency_task_payload_timeout",
         },
         crate::execution::RuntimeOperationDescriptor {
-            key: "internal.async.cancel_token_new",
+            key: "base.runtime.async.cancel_token_new",
             symbol: "reml_std_concurrency_task_cancel_token_new_handle",
         },
         crate::execution::RuntimeOperationDescriptor {
-            key: "internal.async.cancel_token_free",
+            key: "base.runtime.async.cancel_token_free",
             symbol: "reml_std_concurrency_task_cancel_token_free_handle",
         },
         crate::execution::RuntimeOperationDescriptor {
-            key: "internal.async.cancel_token_cancel",
+            key: "base.runtime.async.cancel_token_cancel",
             symbol: "reml_std_concurrency_task_cancel_token_cancel_handle",
         },
     ];
@@ -956,7 +956,7 @@ fn internal_abis() -> Vec<ArtifactAbiContractV3> {
                 owner: AbiOwnerKey::InternalOperation {
                     key: InternalOperationKey::new(format!("concurrency.{key}")),
                 },
-                logical_operation: format!("internal.async.{key}"),
+                logical_operation: format!("base.runtime.async.{key}"),
                 calling_convention: CallingConvention::C,
                 shape: AbiShape::Explicit {
                     parameters: parameters.clone(),

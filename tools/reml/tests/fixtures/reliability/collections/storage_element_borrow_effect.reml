@@ -1,4 +1,4 @@
-use std.collections.buffer as Work
+use base.builtin.buffer as Work
 
 effect Gate : state { operation get : Unit -> int }
 

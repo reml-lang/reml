@@ -3,12 +3,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.iter.map",
+      "name": "base.builtin.iter.map",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.iter.map",
+          "operation_path": "base.builtin.iter.map",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -16,11 +16,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.iter.map argument mismatch"
+        "message": "base.builtin.iter.map argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.collections.iter.map",
+          "detail": "base.builtin.iter.map",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -32,12 +32,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.iter.filter",
+      "name": "base.builtin.iter.filter",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.iter.filter",
+          "operation_path": "base.builtin.iter.filter",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -45,11 +45,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.iter.filter argument mismatch"
+        "message": "base.builtin.iter.filter argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.collections.iter.filter",
+          "detail": "base.builtin.iter.filter",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -61,12 +61,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.iter.take",
+      "name": "base.builtin.iter.take",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.iter.take",
+          "operation_path": "base.builtin.iter.take",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -74,11 +74,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.iter.take requires an Int count"
+        "message": "base.builtin.iter.take requires an Int count"
       },
       "trace": [
         {
-          "detail": "std.collections.iter.take",
+          "detail": "base.builtin.iter.take",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -90,12 +90,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.iter.fold",
+      "name": "base.builtin.iter.fold",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.iter.fold",
+          "operation_path": "base.builtin.iter.fold",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -103,11 +103,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.iter.fold argument mismatch"
+        "message": "base.builtin.iter.fold argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.collections.iter.fold",
+          "detail": "base.builtin.iter.fold",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -119,12 +119,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.iter.collect_list",
+      "name": "base.builtin.iter.collect_list",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.iter.collect_list",
+          "operation_path": "base.builtin.iter.collect_list",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -132,11 +132,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.iter.collect_list argument mismatch"
+        "message": "base.builtin.iter.collect_list argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.collections.iter.collect_list",
+          "detail": "base.builtin.iter.collect_list",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -148,12 +148,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.iter.collect_buffer",
+      "name": "base.builtin.iter.collect_buffer",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.iter.collect_buffer",
+          "operation_path": "base.builtin.iter.collect_buffer",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -161,11 +161,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.iter.collect_buffer argument mismatch"
+        "message": "base.builtin.iter.collect_buffer argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.collections.iter.collect_buffer",
+          "detail": "base.builtin.iter.collect_buffer",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -206,12 +206,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.iter.collect_map",
+      "name": "base.builtin.iter.collect_map",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.iter.collect_map",
+          "operation_path": "base.builtin.iter.collect_map",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -219,11 +219,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.iter.collect_map argument mismatch"
+        "message": "base.builtin.iter.collect_map argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.collections.iter.collect_map",
+          "detail": "base.builtin.iter.collect_map",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -237,12 +237,12 @@
     {
       "allocation_bytes": 16,
       "allocation_count": 1,
-      "name": "std.collections.list.empty",
+      "name": "base.builtin.list.empty",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.list.empty",
+          "operation_path": "base.builtin.list.empty",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -253,7 +253,7 @@
       },
       "trace": [
         {
-          "detail": "std.collections.list.empty",
+          "detail": "base.builtin.list.empty",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -265,12 +265,12 @@
     {
       "allocation_bytes": 16,
       "allocation_count": 1,
-      "name": "std.collections.list.singleton",
+      "name": "base.builtin.list.singleton",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.list.singleton",
+          "operation_path": "base.builtin.list.singleton",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -281,7 +281,7 @@
       },
       "trace": [
         {
-          "detail": "std.collections.list.singleton",
+          "detail": "base.builtin.list.singleton",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -293,12 +293,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.list.push_front",
+      "name": "base.builtin.list.push_front",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.list.push_front",
+          "operation_path": "base.builtin.list.push_front",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -306,11 +306,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.list.push_front argument mismatch"
+        "message": "base.builtin.list.push_front argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.collections.list.push_front",
+          "detail": "base.builtin.list.push_front",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -322,12 +322,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.list.push_back",
+      "name": "base.builtin.list.push_back",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.list.push_back",
+          "operation_path": "base.builtin.list.push_back",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -335,11 +335,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.list.push_back argument mismatch"
+        "message": "base.builtin.list.push_back argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.collections.list.push_back",
+          "detail": "base.builtin.list.push_back",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -351,12 +351,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.list.filter",
+      "name": "base.builtin.list.filter",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.list.filter",
+          "operation_path": "base.builtin.list.filter",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -364,11 +364,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.list.filter argument mismatch"
+        "message": "base.builtin.list.filter argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.collections.list.filter",
+          "detail": "base.builtin.list.filter",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -380,12 +380,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.list.is_empty",
+      "name": "base.builtin.list.is_empty",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.list.is_empty",
+          "operation_path": "base.builtin.list.is_empty",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -393,11 +393,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.list.is_empty argument mismatch"
+        "message": "base.builtin.list.is_empty argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.collections.list.is_empty",
+          "detail": "base.builtin.list.is_empty",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -409,12 +409,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.list.pop_front",
+      "name": "base.builtin.list.pop_front",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.list.pop_front",
+          "operation_path": "base.builtin.list.pop_front",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -422,11 +422,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.list.pop_front argument mismatch"
+        "message": "base.builtin.list.pop_front argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.collections.list.pop_front",
+          "detail": "base.builtin.list.pop_front",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -438,12 +438,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.list.iter",
+      "name": "base.builtin.list.iter",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.list.iter",
+          "operation_path": "base.builtin.list.iter",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -451,11 +451,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.list.iter argument mismatch"
+        "message": "base.builtin.list.iter argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.collections.list.iter",
+          "detail": "base.builtin.list.iter",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -469,12 +469,12 @@
     {
       "allocation_bytes": 24,
       "allocation_count": 1,
-      "name": "std.collections.map.empty",
+      "name": "base.builtin.map.empty",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.map.empty",
+          "operation_path": "base.builtin.map.empty",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -485,7 +485,7 @@
       },
       "trace": [
         {
-          "detail": "std.collections.map.empty",
+          "detail": "base.builtin.map.empty",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -497,12 +497,12 @@
     {
       "allocation_bytes": 24,
       "allocation_count": 1,
-      "name": "std.collections.map.empty_map",
+      "name": "base.builtin.map.empty_map",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.map.empty_map",
+          "operation_path": "base.builtin.map.empty_map",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -513,7 +513,7 @@
       },
       "trace": [
         {
-          "detail": "std.collections.map.empty_map",
+          "detail": "base.builtin.map.empty_map",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -525,12 +525,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.map.insert",
+      "name": "base.builtin.map.insert",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.map.insert",
+          "operation_path": "base.builtin.map.insert",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -538,11 +538,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.map.insert argument mismatch"
+        "message": "base.builtin.map.insert argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.collections.map.insert",
+          "detail": "base.builtin.map.insert",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -554,12 +554,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.map.get",
+      "name": "base.builtin.map.get",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.map.get",
+          "operation_path": "base.builtin.map.get",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -567,11 +567,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.map.get argument mismatch"
+        "message": "base.builtin.map.get argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.collections.map.get",
+          "detail": "base.builtin.map.get",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -583,12 +583,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.map.contains",
+      "name": "base.builtin.map.contains",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.map.contains",
+          "operation_path": "base.builtin.map.contains",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -596,11 +596,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.map.contains_key argument mismatch"
+        "message": "base.builtin.map.contains_key argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.collections.map.contains",
+          "detail": "base.builtin.map.contains",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -612,12 +612,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.map.contains_key",
+      "name": "base.builtin.map.contains_key",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.map.contains_key",
+          "operation_path": "base.builtin.map.contains_key",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -625,11 +625,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.map.contains_key argument mismatch"
+        "message": "base.builtin.map.contains_key argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.collections.map.contains_key",
+          "detail": "base.builtin.map.contains_key",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -641,12 +641,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.map.to_list",
+      "name": "base.builtin.map.to_list",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.map.to_list",
+          "operation_path": "base.builtin.map.to_list",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -654,11 +654,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.map.to_list argument mismatch"
+        "message": "base.builtin.map.to_list argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.collections.map.to_list",
+          "detail": "base.builtin.map.to_list",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -670,12 +670,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.map.from_list",
+      "name": "base.builtin.map.from_list",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.map.from_list",
+          "operation_path": "base.builtin.map.from_list",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -683,11 +683,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.map.from_list argument mismatch"
+        "message": "base.builtin.map.from_list argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.collections.map.from_list",
+          "detail": "base.builtin.map.from_list",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -699,12 +699,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "std.collections.map.from_pairs",
+      "name": "base.builtin.map.from_pairs",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "std.collections.map.from_pairs",
+          "operation_path": "base.builtin.map.from_pairs",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -712,11 +712,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "std.collections.map.from_pairs argument mismatch"
+        "message": "base.builtin.map.from_pairs argument mismatch"
       },
       "trace": [
         {
-          "detail": "std.collections.map.from_pairs",
+          "detail": "base.builtin.map.from_pairs",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",
@@ -7916,12 +7916,12 @@
     {
       "allocation_bytes": 0,
       "allocation_count": 0,
-      "name": "internal.std.parse.plan.run_json",
+      "name": "std.parse.plan.run_json",
       "operation_count": 1,
       "operations": [
         {
           "engine": "mir",
-          "operation_path": "internal.std.parse.plan.run_json",
+          "operation_path": "std.parse.plan.run_json",
           "sequence": 1,
           "stage": "execute",
           "status": "invoked"
@@ -7929,11 +7929,11 @@
       ],
       "result": {
         "code": "execution.mir.type_contract_missing",
-        "message": "internal.std.parse.plan.run_json expects (Str, Str)"
+        "message": "std.parse.plan.run_json expects (Str, Str)"
       },
       "trace": [
         {
-          "detail": "internal.std.parse.plan.run_json",
+          "detail": "std.parse.plan.run_json",
           "expr_id": 0,
           "function": "",
           "kind": "host_operation",

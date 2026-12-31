@@ -1,5 +1,5 @@
 // 文字列は `Atomic<T>` に入れられない。`Mutex<string>` を使う。
-use std.concurrency.atomic as Atomic
+use base.intrinsics.atomic as Atomic
 
 fn main() -> int = {
   let name = Atomic.new("reml")

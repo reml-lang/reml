@@ -1,6 +1,6 @@
 module Book.V06.MapSetSurface
 
-use std.collections.map as Map
+use base.builtin.map as Map
 use std.collections.set as Set
 
 fn main() -> int {

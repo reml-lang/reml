@@ -65,8 +65,8 @@ fn tuple_pattern_accepts_matching_nested_shape_and_wildcard() {
 
 fn canonical_nested_match_list_helper_source() -> String {
     [
-        "use std.collections.list as List",
-        "use std.collections.map as Map",
+        "use base.builtin.list as List",
+        "use base.builtin.map as Map",
         "type Diagnostic = { message: string }",
         "type Entry = { name: string }",
         "fn empty_diagnostic(message: string) -> Diagnostic {",
@@ -101,8 +101,8 @@ fn canonical_nested_match_list_helper_source() -> String {
 
 fn canonical_nested_match_over_map_get_source() -> String {
     [
-        "use std.collections.list as List",
-        "use std.collections.map as Map",
+        "use base.builtin.list as List",
+        "use base.builtin.map as Map",
         "type Diagnostic = { message: string }",
         "type Entry = { name: string }",
         "fn empty_diagnostic(message: string) -> Diagnostic {",
@@ -601,7 +601,7 @@ fn bad(x: Foo) = match x with\n\
 #[test]
 fn loop_inner_match_return_result_tuple_does_not_collapse_to_unknown() {
     let report = typecheck_source(
-        "use std.collections.list as List\n\
+        "use base.builtin.list as List\n\
 type State = { tokens: List<int> }\n\
 fn advance_items(state: State) -> Result<(int, State), int> {\n\
   var current: State = state\n\
@@ -654,8 +654,8 @@ fn if_branch_return_does_not_conflict_with_unit_else_branch() {
 #[test]
 fn list_fold_callback_returning_map_via_match_is_typechecked() {
     let report = typecheck_source(
-        "use std.collections.list as List\n\
-use std.collections.map as Map\n\
+        "use base.builtin.list as List\n\
+use base.builtin.map as Map\n\
 fn build(env: Map<string, int>, pairs: List<(string, int)>) -> Map<string, int> {\n\
   List.fold(pairs, env, (acc, pair) => {\n\
     match pair with\n\
@@ -677,7 +677,7 @@ fn build(env: Map<string, int>, pairs: List<(string, int)>) -> Map<string, int> 
 #[test]
 fn list_any_callback_is_typechecked() {
     let report = typecheck_source(
-        "use std.collections.list as List\n\
+        "use base.builtin.list as List\n\
 fn has_large(xs: List<int>, threshold: int) -> bool {\n\
   List.any(xs, x => x > threshold)\n\
 }",
@@ -696,7 +696,7 @@ fn has_large(xs: List<int>, threshold: int) -> bool {\n\
 #[test]
 fn map_from_pairs_accepts_array_literal_as_list_argument() {
     let report = typecheck_source(
-        "use std.collections.map as Map\n\
+        "use base.builtin.map as Map\n\
 fn build() -> Result<Map<string, int>, CollectError> {\n\
   Map.from_pairs([(\"a\", 1), (\"b\", 2)])\n\
 }",
@@ -740,7 +740,7 @@ fn build(first: Value, second: Value, tail_empty: bool) -> Result<Value, string>
 #[test]
 fn recursive_list_helper_returning_list_via_fold_is_typechecked() {
     let report = typecheck_source(
-        "use std.collections.list as List\n\
+        "use base.builtin.list as List\n\
 type GraphQLField = { name: string }\n\
 type GraphQLType = | GraphqlScalar(string) | GraphqlObject(string, List<GraphQLField>)\n\
 type RemlDslEntry = {\n\
@@ -790,7 +790,7 @@ fn collect_entries(types: List<GraphQLType>) -> List<RemlDslEntry> {\n\
 #[test]
 fn recursive_list_helper_returning_list_via_pop_front_is_typechecked() {
     let report = typecheck_source(
-        "use std.collections.list as List\n\
+        "use base.builtin.list as List\n\
 type Item = { name: string }\n\
 type Entry = { name: string }\n\
 fn entry_from_item(item: Item) -> Entry {\n\
@@ -819,8 +819,8 @@ fn collect_entries(items: List<Item>) -> List<Entry> {\n\
 #[test]
 fn validation_result_fold_into_diagnostic_list_is_typechecked() {
     let report = typecheck_source(
-        "use std.collections.list as List\n\
-use std.collections.map as Map\n\
+        "use base.builtin.list as List\n\
+use base.builtin.map as Map\n\
 type Diagnostic = { message: string }\n\
 type Signature = { expected_name: string }\n\
 type Entry = { name: string }\n\
@@ -909,7 +909,7 @@ fn validate_entry(entry: Entry, expected_name: Option<string>) -> Option<Diagnos
 #[test]
 fn nested_match_over_option_record_payload_is_typechecked() {
     let report = typecheck_source(
-        "use std.collections.list as List\n\
+        "use base.builtin.list as List\n\
 type Diagnostic = { message: string }\n\
 type Entry = { name: string }\n\
 fn empty_diagnostic(message: string) -> Diagnostic {\n\
@@ -960,7 +960,7 @@ fn nested_match_over_map_get_and_option_record_payload_is_typechecked() {
 #[test]
 fn match_over_map_get_binds_payload_type() {
     let report = typecheck_source(
-        "use std.collections.map as Map\n\
+        "use base.builtin.map as Map\n\
 type Entry = { name: string }\n\
 fn read(expected_map: Map<string, string>, entry: Entry) -> string {\n\
   match Map.get(expected_map, entry.name) with\n\
@@ -982,7 +982,7 @@ fn read(expected_map: Map<string, string>, entry: Entry) -> string {\n\
 #[test]
 fn map_get_payload_flows_into_inner_call_argument() {
     let report = typecheck_source(
-        "use std.collections.map as Map\n\
+        "use base.builtin.map as Map\n\
 type Diagnostic = { message: string }\n\
 type Entry = { name: string }\n\
 fn empty_diagnostic(message: string) -> Diagnostic {\n\

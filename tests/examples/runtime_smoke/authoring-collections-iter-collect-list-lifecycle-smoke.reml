@@ -1,7 +1,7 @@
 module Runtime.Smoke.AuthoringCollectionsIterCollectListLifecycle
 
-use std.collections.iter as Iter
-use std.collections.list as List
+use base.builtin.iter as Iter
+use base.builtin.list as List
 
 fn collect_status(flag: bool) -> int {
   let source = List.range(1, 4)

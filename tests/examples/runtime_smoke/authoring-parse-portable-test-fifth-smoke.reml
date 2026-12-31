@@ -1,6 +1,6 @@
 module Runtime.Smoke.AuthoringParsePortableTestFifth
 
-use std.collections.list as List
+use base.builtin.list as List
 use std.parse as Parse
 
 fn pair(start: string, end: string) -> CommentPair {

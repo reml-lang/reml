@@ -1,6 +1,6 @@
 module spec_core.module_use.builtin_iter_only
 
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
 
 fn map_filter(xs: Iter<int>) -> Iter<int> {
   xs

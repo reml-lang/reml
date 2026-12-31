@@ -292,36 +292,36 @@ fn implemented_concurrency_task_route_clears_the_unsupported_diagnostic() {
 fn runtime_manifest_ids_connect_only_nine_existing_operations_to_lowering() {
     let connected = [
         (
-            "internal.async.sleep_ms_payload",
+            "base.runtime.async.sleep_ms_payload",
             BuiltinCallKind::AsyncPayloadSleepMs,
         ),
         (
-            "internal.async.wait_io_ms_payload",
+            "base.runtime.async.wait_io_ms_payload",
             BuiltinCallKind::AsyncPayloadWaitIoMs,
         ),
         (
-            "internal.async.sleep_ms_cancelable_payload",
+            "base.runtime.async.sleep_ms_cancelable_payload",
             BuiltinCallKind::AsyncPayloadSleepMsCancelable,
         ),
         (
-            "internal.async.cancel_after_ms_payload",
+            "base.runtime.async.cancel_after_ms_payload",
             BuiltinCallKind::AsyncPayloadCancelAfterMs,
         ),
         (
-            "internal.async.timeout_payload",
+            "base.runtime.async.timeout_payload",
             BuiltinCallKind::AsyncPayloadTimeout,
         ),
-        ("internal.async.timeout", BuiltinCallKind::AsyncTimeout),
+        ("base.runtime.async.timeout", BuiltinCallKind::AsyncTimeout),
         (
-            "internal.async.cancel_token_new",
+            "base.runtime.async.cancel_token_new",
             BuiltinCallKind::AsyncCancelTokenNew,
         ),
         (
-            "internal.async.cancel_token_free",
+            "base.runtime.async.cancel_token_free",
             BuiltinCallKind::AsyncCancelTokenFree,
         ),
         (
-            "internal.async.cancel_token_cancel",
+            "base.runtime.async.cancel_token_cancel",
             BuiltinCallKind::AsyncCancelTokenCancel,
         ),
     ];
@@ -344,7 +344,7 @@ fn runtime_manifest_ids_connect_only_nine_existing_operations_to_lowering() {
         );
     }
     assert_eq!(
-        resolve_runtime(RuntimeCallId::from_manifest_key("internal.unknown")),
+        resolve_runtime(RuntimeCallId::from_manifest_key("base.runtime.unknown")),
         None
     );
 }

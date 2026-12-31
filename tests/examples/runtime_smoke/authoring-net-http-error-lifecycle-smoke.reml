@@ -1,6 +1,6 @@
 module Runtime.Smoke.AuthoringNetHttpErrorLifecycle
 
-use std.collections.map as Map
+use base.builtin.map as Map
 use std.net.http as Http
 use std.net.url as Url
 use std.text as Text

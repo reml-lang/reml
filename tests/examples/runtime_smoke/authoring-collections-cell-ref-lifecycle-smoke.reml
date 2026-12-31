@@ -1,7 +1,7 @@
 module Runtime.Smoke.AuthoringCollectionsSlotLifecycle
 
-use std.collections.list as List
-use std.collections.slot as SlotOps
+use base.builtin.list as List
+use base.builtin.slot as SlotOps
 
 fn finish_slot_early(flag: bool) -> int {
   let location = Slot(7)

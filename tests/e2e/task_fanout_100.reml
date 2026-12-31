@@ -1,6 +1,6 @@
 module tooling.e2e.task_fanout_100
 
-use std.concurrency.atomic as Atomic
+use base.intrinsics.atomic as Atomic
 
 pub fn main() -> int {
   let total: Atomic<int> = Atomic.new(0)

@@ -27,8 +27,8 @@ impl Machine<'_> {
                 Some(self.after_value(next.map(Flow::Continue), move |machine, next| {
                     let map = MirValue::Map(entries);
                     let (operation, args) = match adt_payload(&next, "Some").flatten() {
-                        Some(value) => ("std.collections.map.insert", vec![map, key, value]),
-                        None => ("std.collections.map.remove", vec![map, key]),
+                        Some(value) => ("base.builtin.map.insert", vec![map, key, value]),
+                        None => ("base.builtin.map.remove", vec![map, key]),
                     };
                     let result =
                         machine.call_named_operation(function, &expression, operation, args)?;
@@ -93,7 +93,7 @@ impl Machine<'_> {
                 function,
                 expr.id,
                 "execution.mir.type_contract_missing",
-                "std.collections.map.merge argument mismatch",
+                "base.builtin.map.merge argument mismatch",
             ));
         };
         let mut merged = base.clone();

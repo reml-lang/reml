@@ -1,4 +1,4 @@
-use std.collections.map as Map
+use base.builtin.map as Map
 use std.encode.json as Json
 use std.observability.log as Log
 use std.time as Clock

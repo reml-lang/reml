@@ -1,6 +1,6 @@
 module Runtime.Smoke.AuthoringListHeadOwnerLifecycle
 
-use std.collections.list as List
+use base.builtin.list as List
 
 fn head_of_temporary() -> int {
   match List.head(List.range(41, 42)) with

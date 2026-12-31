@@ -2,6 +2,7 @@
 use super::{TypecheckViolation, TypecheckViolationKind, ViolationNote};
 use crate::span::Span;
 use crate::typeck::types::Type;
+use reml_contracts::stdlib_api::moved_library_path;
 
 impl TypecheckViolation {
     /// Builds a diagnostic when a condition has a type other than Bool.
@@ -303,6 +304,10 @@ impl TypecheckViolation {
 
     /// Builds a diagnostic for an unbound value identifier.
     pub(in crate::typeck::driver) fn value_unresolved_ident(span: Span, name: &str) -> Self {
+        // `use std.math as Math` のような別名から、移したモジュールをたどった場合。
+        if let Some(moved) = moved_library_path(name) {
+            return Self::library_module_moved(span, name, &moved);
+        }
         Self {
             kind: TypecheckViolationKind::ValueUnresolvedIdent,
             code: "language.scope.unresolved_ident",

@@ -1,8 +1,8 @@
 module Examples.Practical.StdCollections.ExtensionLane.Canonical
 
-use std.collections.map as Map
+use base.builtin.map as Map
 use std.collections.table as Table
-use std.collections.slot as SlotOps
+use base.builtin.slot as SlotOps
 
 fn table_snapshot() -> Map<string, int> {
   let table: Table<string, int> = Table.new_table()

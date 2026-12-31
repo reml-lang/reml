@@ -13,7 +13,7 @@ unsafe fn put<T: CValue>(items: CMutPtr<T>, index: int, value: T) -> () = unsafe
   C.store_unchecked(C.offset_mut(items, index), value)
 }
 fn count(size: MemorySize) -> int = {
-  let value: Result<int, NumericConversionError> = std.math.convert.try_into(size)
+  let value: Result<int, NumericConversionError> = base.intrinsics.convert.try_into(size)
   match value { | Ok(count) -> count | Err(_) -> 0 }
 }
 // 1つ分の幅は `stride` と一致する。書いた値は、バイト単位で進めた位置にある。

@@ -1,6 +1,6 @@
 module Runtime.Smoke.CollectionsTryUnfold
 
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
 
 fn normal(state: int) -> Result<Option<(int, int)>, string> {
   if state >= 3 then Ok(None) else Ok(Some((state, state + 1)))

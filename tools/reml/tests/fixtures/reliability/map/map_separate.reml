@@ -1,6 +1,6 @@
 module Reliability.MapSeparate
 
-use std.collections.map as Map
+use base.builtin.map as Map
 
 fn main() -> int {
   let original = Map.insert(Map.empty(), "symbol", 41)

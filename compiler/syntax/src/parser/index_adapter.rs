@@ -322,7 +322,7 @@ mod tests {
         let source = [
             "module samples.main",
             "use std.text as Text",
-            "use std.collections.{list, map as Map}",
+            "use base.builtin.{list, map as Map}",
             "",
             "type Result = Ok | Err",
             "fn run() -> Result {",
@@ -352,8 +352,8 @@ mod tests {
             imports,
             vec![
                 ("std.text", Some("Text"), Some("Text")),
-                ("std.collections.list", Some("list"), None),
-                ("std.collections.map", Some("Map"), Some("Map")),
+                ("base.builtin.list", Some("list"), None),
+                ("base.builtin.map", Some("Map"), Some("Map")),
             ]
         );
         let symbols: Vec<_> = input

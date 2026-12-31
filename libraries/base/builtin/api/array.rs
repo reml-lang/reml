@@ -3,7 +3,7 @@
 use super::*;
 use crate::stdlib::*;
 
-pub const ARRAY_MAP: &str = "std.collections.array.map";
+pub const ARRAY_MAP: &str = "base.builtin.array.map";
 const FRONTEND: &str = "compiler/analysis/src/typeck/driver/expression/call/array_map.rs";
 const PROVIDER: &str = "runtime/src/array_abi.rs";
 const FIXTURE: &str = "tools/reml/tests/fixtures/reliability/modules/fixed_array_map.reml";
@@ -16,12 +16,12 @@ pub(super) fn extend(contract: &mut StdlibContractV3) {
         canonical_path: ARRAY_MAP.into(),
         category: StdlibCategory::Value,
         stability: Stability::Stable,
-        namespace: "std.collections.array".into(),
-        catalog_family: "collections".into(),
+        namespace: "base.builtin.array".into(),
+        catalog_family: "builtin".into(),
         subfamily: Some("array".into()),
         aliases: Vec::new(),
         declaration: SurfaceDeclaration::ValueIdentity,
-        specification_owner: "libraries/std/collections/reference.md".into(),
+        specification_owner: "libraries/base/builtin/reference.md".into(),
     });
     contract.frontend.push(FrontendSemantics {
         surface_key: key.clone(),

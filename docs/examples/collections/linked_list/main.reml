@@ -1,7 +1,7 @@
 module Examples.Collections.LinkedList
 
-use std.collections.iter as Iter
-use std.collections.iter.{IntoIter}
+use base.builtin.iter as Iter
+use base.builtin.iter.{IntoIter}
 
 type Chain<T> =
   | Nil

@@ -1,7 +1,7 @@
 module Runtime.Smoke.AuthoringFlagsBuilderLifecycle
 
 use std.system.cli as Cli
-use std.collections.list as List
+use base.builtin.list as List
 
 fn nested_command() -> CliCommand<bool> {
   let decoder = Cli.flag("verbose", "show details")

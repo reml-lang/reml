@@ -16,8 +16,8 @@ fn check(source: &str) -> TypecheckReport {
 fn eight_list_and_map_apis_accept_canonical_signatures() {
     let report = check(
         r#"
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.list as List
+use base.builtin.map as Map
 
 fn len(xs: List<int>) -> int { List.len(xs) }
 fn remove(xs: List<int>, index: int) -> Result<(int, List<int>), BoundsError> { List.remove(xs, index) }
@@ -38,15 +38,15 @@ fn values(xs: Map<int, string>) -> Iter<string> { Map.values(xs) }
 fn list_and_map_apis_reject_legacy_usize_and_wrong_map_return_types() {
     for source in [
         r#"
-use std.collections.list as List
+use base.builtin.list as List
 fn bad(xs: List<int>) -> Option<(int, List<int>)> { List.remove(xs, 0) }
 "#,
         r#"
-use std.collections.map as Map
+use base.builtin.map as Map
 fn bad(xs: Map<int, string>) -> List<int> { Map.keys(xs) }
 "#,
         r#"
-use std.collections.map as Map
+use base.builtin.map as Map
 fn bad(left: Map<int, string>, right: Map<int, string>) -> Map<int, string> {
   Map.merge(left, right, (key, base, delta) => base)
 }

@@ -10,7 +10,7 @@ unsafe fn main() -> i64 {
   var left: [u16; 2] = [10, 20];
   var right: [u16; 2] = [21, 40];
   let before = left;
-  let length: Result<size_t, NumericConversionError> = std.math.convert.try_into(1);
+  let length: Result<size_t, NumericConversionError> = base.intrinsics.convert.try_into(1);
   match length {
     | Ok(count) -> unsafe {
         let status = add_samples(left, count, right, count);

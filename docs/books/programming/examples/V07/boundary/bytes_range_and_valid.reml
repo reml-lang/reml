@@ -1,7 +1,7 @@
 module Book.V07.BytesRangeAndValid
 
 use std.text.bytes as Bytes
-use std.collections.list as List
+use base.builtin.list as List
 
 fn check_slices(raw: bytes) -> bool {
   let complete = Bytes.slice_by_byte(raw, 1, 3)

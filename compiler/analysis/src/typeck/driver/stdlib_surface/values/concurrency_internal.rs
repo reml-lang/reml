@@ -18,22 +18,22 @@ pub(in super::super::super) fn apply_async_internal_helpers(
     let duration_ty = Type::app("Duration", Vec::new());
 
     registry.register_poly(
-        "internal.async.sleep_ms_payload",
+        "base.runtime.async.sleep_ms_payload",
         Vec::new(),
         Type::arrow(vec![int_ty.clone()], tuple2_int.clone()),
     )?;
     registry.register_poly(
-        "internal.async.wait_io_ms_payload",
+        "base.runtime.async.wait_io_ms_payload",
         Vec::new(),
         Type::arrow(vec![int_ty.clone()], tuple2_int),
     )?;
     registry.register_poly(
-        "internal.async.sleep_ms_cancelable_payload",
+        "base.runtime.async.sleep_ms_cancelable_payload",
         Vec::new(),
         Type::arrow(vec![int_ty.clone(), int_ty.clone()], tuple3_int.clone()),
     )?;
     registry.register_poly(
-        "internal.async.cancel_after_ms_payload",
+        "base.runtime.async.cancel_after_ms_payload",
         Vec::new(),
         Type::arrow(vec![int_ty.clone(), int_ty.clone()], tuple3_int),
     )?;
@@ -41,7 +41,7 @@ pub(in super::super::super) fn apply_async_internal_helpers(
     let t_future = registry.next_type_var();
     let t_origin = registry.next_type_var();
     registry.register_poly(
-        "internal.async.timeout_payload",
+        "base.runtime.async.timeout_payload",
         vec![t_future, t_origin],
         Type::arrow(
             vec![Type::var(t_future), int_ty.clone(), Type::var(t_origin)],
@@ -57,7 +57,7 @@ pub(in super::super::super) fn apply_async_internal_helpers(
         ),
     )?;
     registry.register_poly(
-        "internal.async.timeout",
+        "base.runtime.async.timeout",
         vec![t_future],
         Type::arrow(
             vec![Type::var(t_future), duration_ty],
@@ -68,17 +68,17 @@ pub(in super::super::super) fn apply_async_internal_helpers(
         ),
     )?;
     registry.register_poly(
-        "internal.async.cancel_token_new",
+        "base.runtime.async.cancel_token_new",
         Vec::new(),
         Type::arrow(Vec::new(), int_ty.clone()),
     )?;
     registry.register_poly(
-        "internal.async.cancel_token_free",
+        "base.runtime.async.cancel_token_free",
         Vec::new(),
         Type::arrow(vec![int_ty.clone()], unit_ty.clone()),
     )?;
     registry.register_poly(
-        "internal.async.cancel_token_cancel",
+        "base.runtime.async.cancel_token_cancel",
         Vec::new(),
         Type::arrow(vec![int_ty], unit_ty),
     )

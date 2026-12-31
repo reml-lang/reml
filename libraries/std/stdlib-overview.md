@@ -44,7 +44,7 @@
 **最初に学ぶもの**
 
 - [`std.errors`](errors/reference.md): `option`、`result`、`guard`、`convert`、診断
-- [`std.collections`](collections/reference.md): 列、表、集合と `std.collections.iter`
+- [`std.collections`](collections/reference.md): 表、集合、待ち行列と、列の並べ替え・分割・集計。基本操作は [`base.builtin`](../base/builtin/reference.md)
 - [`std.text`](text/reference.md): 文字列と `std.text.unicode`
 - [`std.math`](math/reference.md): 演算と `std.math.stats`
 - [`std.time`](time/reference.md): 時刻、期間、`format`、`zone`
@@ -65,11 +65,11 @@
 
 **境界**
 
-- [`base.intrinsics`](../base/intrinsics/reference.md): メモリとアトミックの基本操作
+- [`base.intrinsics`](../base/intrinsics/reference.md): メモリ、アトミック、整数演算、数値型の変換の基本操作
 - [`std.interop`](interop/reference.md): C との連携と生ポインタ
 - [`std.platform`](platform/reference.md): OS 固有の API
 
-[`internal`](internal.md) は公開 API ではなく、上の機能を支える実装の説明である。
+[標準ライブラリの内部実装](internal.md) は公開 API ではなく、上の機能を支える実装の説明である。
 
 ## 3. 層ごとの収容基準
 

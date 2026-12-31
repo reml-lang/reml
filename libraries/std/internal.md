@@ -1,8 +1,6 @@
-# `internal`
+# 標準ライブラリの内部実装
 
-> 正準名: `internal`, `internal.runtime`, `internal.parse`, `internal.io`, `internal.text`, `internal.async`, `internal.interop`, `internal.resource`
->
-> 目的: internal 系列を一冊へ統合し、公開 `std.*` 章を支える実装責務、ABI、bridge、resource 正規化の境界を内部正本として定義する。
+本章は、公開 `std.*` 章を支える実装責務、ABI、bridge、resource 正規化の境界を、実装者向けに定める。ここに書く名前は説明用の区分で、Reml のモジュールではない。処理系が内部で呼ぶ操作は [`base.runtime`](../base/runtime/reference.md) に置く。
 
 まず[§1の概要](#1-概要)で公開仕様と内部実装の役割を確認し、[§2の読み方](#2-本章の読み方)から担当する内部系列へ進む。
 
@@ -11,30 +9,29 @@
 | 項目 | 内容 |
 | --- | --- |
 | ステータス | 正式内部仕様 |
-| 正準名 | `internal`, `internal.runtime`, `internal.parse`, `internal.io`, `internal.text`, `internal.async`, `internal.interop`, `internal.resource` |
 | 契約参照モジュール | 標準ライブラリの全公開ファサード |
 
 「正式内部仕様」は、本章が定める内部責務と境界の成熟度を示す。各実装・engine・target での対応や検証の完了は、個別の実装・検証記録で確認する。「契約参照モジュール」は、仕様を読み合わせる参照先であり、実装の import / link 依存の一覧ではない（[標準ライブラリの概要 §0](stdlib-overview.md#0-仕様メタデータ)）。
 
 ## 1. 概要
 
-`internal` は、公開 `std.*` 章と境界系列を支える、差し替え可能な実装層である。実行エンジン、橋渡し、スケジューラ、ネイティブの公開シンボル、内部アダプタを収容する。
+内部実装は、公開 `std.*` 章と境界系列を支える、差し替え可能な実装層である。実行エンジン、橋渡し、スケジューラ、ネイティブの公開シンボル、内部アダプタを収容する。
 
-本章は標準ライブラリ仕様の補助章であり、internal 系列の内部正本である。公開 stdlib の延長として扱わず、原則としてエンドユーザー向け API とはみなさない。公開章との関係は、後述する[読み分けの原則](#読み分けの原則)に従う。
+本章は標準ライブラリ仕様の補助章であり、内部実装の正本である。公開 stdlib の延長として扱わず、原則としてエンドユーザー向け API とはみなさない。公開章との関係は、後述する[読み分けの原則](#読み分けの原則)に従う。
 
 ## 2. 本章の読み方
 
 内部の実装責務を調べる際は、次の表から担当する節へ進む。ここに示すのは内部系列の責務であり、利用者向けの公開 API の一覧ではない。
 
-| 内部系列 | 扱う実装責務 | 参照先 |
+| 区分 | 扱う実装責務 | 参照先 |
 | --- | --- | --- |
-| `internal.runtime` | capability registry、bridge 実体、platform adapter | [§3](#3-internalruntime) |
-| `internal.parse` | parse engine、memo table、streaming 実体 | [§4](#4-internalparse) |
-| `internal.io` | buffer、watcher、sandbox adapter | [§5](#5-internalio) |
-| `internal.text` | text / unicode / regex 実装 | [§6](#6-internaltext) |
-| `internal.async` | scheduler、executor、stream orchestration | [§7](#7-internalasync) |
-| `internal.interop` | FFI bridge、native export、ABI adapter | [§8](#8-internalinterop) |
-| `internal.resource` | resource limit 正規化、RunConfig / execution graph / Sandbox 間共有表現 | [§9](#9-internalresource) |
+| ランタイムの登録と接続 | capability registry、bridge 実体、platform adapter | [§3](#3-ランタイムの登録と接続) |
+| パーサー | parse engine、memo table、streaming 実体 | [§4](#4-パーサー) |
+| 入出力 | buffer、watcher、sandbox adapter | [§5](#5-入出力) |
+| 文字列 | text / unicode / regex 実装 | [§6](#6-文字列) |
+| 非同期処理 | scheduler、executor、stream orchestration | [§7](#7-非同期処理) |
+| C との接続 | FFI bridge、native export、ABI adapter | [§8](#8-c-との接続) |
+| 資源の上限 | resource limit 正規化、RunConfig / execution graph / Sandbox 間共有表現 | [§9](#9-資源の上限) |
 
 native 構文と内部実装の分担を確認する場合は[§8.3〜§8.4](#83-native-escape-hatch-実装境界)、資源制限の正規化から共有先への受け渡しを調べる場合は[§9.3〜§9.4](#93-正規化-api)へ進む。
 
@@ -42,11 +39,11 @@ native 構文と内部実装の分担を確認する場合は[§8.3〜§8.4](#83
 
 ## 公開契約と内部実装の分担
 
-`internal` は、公開 API の実体を整理するための層である。利用者に見せる必要がある契約は公開 facade に残し、本章は実装責務の整理と参照境界だけを扱う。
+本章の区分は、公開 API の実体を整理するための層である。利用者に見せる必要がある契約は公開 facade に残し、本章は実装責務の整理と参照境界だけを扱う。
 
 公開契約は、[`std.system.*`](system/reference.md)、[`std.parse.*`](parse/reference.md)、[`std.io.*`](io/reference.md)、[`std.text.*`](text/reference.md)、[`std.concurrency.*`](concurrency/reference.md)、[`std.interop.*`](interop/reference.md)、[`std.platform.*`](platform/reference.md) の各公開章に残す。
 
-`internal -> std.*` の責務逆流を避け、公開層と実装層の境界を保つ。内部系列の位置付けは、[標準ライブラリの選定・階層化 §4.4](stdlib-selection-and-layering.md#44-置かないもの)も参照する。
+内部実装から公開 `std.*` への責務の逆流を避け、公開層と実装層の境界を保つ。内部系列の位置付けは、[標準ライブラリの選定・階層化 §4.4](stdlib-selection-and-layering.md#44-置かないもの)も参照する。
 
 ### 読み分けの原則
 
@@ -54,9 +51,9 @@ native 構文と内部実装の分担を確認する場合は[§8.3〜§8.4](#83
 
 内部実装の差分を説明する場合も、外部から観測される意味論は公開章と一致しなければならない。
 
-## 3. `internal.runtime`
+## 3. ランタイムの登録と接続
 
-`internal.runtime` は capability registry、bridge 実体、platform adapter を支える内部実装層である。
+この区分は capability registry、bridge 実体、platform adapter を支える内部実装層である。
 
 公開側の capability / Stage 契約は [能力の検査](../../runtime/reference/diagnostics-audit-capabilities.md)、OS 固有契約との境界は [`std.platform`](platform/reference.md)を読み合わせる。本節では、それらを支える内部の保持・検証表現・接続を扱う。
 
@@ -117,43 +114,43 @@ diagnostics や audit へ出す前の backend 内部表現は、ここで管理�
 | `Map.keys` | `Iter<K>` | 中間的に `Vec<K>` や同等のバッファを返す場合も、公開境界では `Iter` へ昇格してから返す |
 | `Table.freeze` | `Map<K, V>` | 読み取り借用中に `Immutable` を満たすキーと値の組を取得し、永続 `Map<K, V>` へ整形する |
 
-`PersistentMap` は、上の表では内部表現の名前として読む。公開の `Map` は不透明な永続型であり、内部名から別の公開型や型別名を導かない（[std.collections §14](collections/reference.md#14-stdcollectionsmap)）。
+`PersistentMap` は、上の表では内部表現の名前として読む。公開の `Map` は不透明な永続型であり、内部名から別の公開型や型別名を導かない（[std.collections §14](collections/reference.md#14-basebuiltinmap)）。
 
-## 4. `internal.parse`
+## 4. パーサー
 
-`internal.parse` は parse engine、memo table、streaming 実体を支える内部実装層である。
+この区分は parse engine、memo table、streaming 実体を支える内部実装層である。
 
 パーサーの公開契約は [`std.parse`](parse/reference.md) に残す。本節は、これらを実現する backend 側の責務の切り分けだけを扱う。
 
 実行設定や memo に関する公開条件は[同§7](parse/reference.md#7-実行設定)、stream の公開契約は[同§12](parse/reference.md#12-stdparsestream)を読み合わせる。
 
-## 5. `internal.io`
+## 5. 入出力
 
-`internal.io` は [`std.io`](io/reference.md) / [`std.path`](path/reference.md) / [`std.platform.*`](platform/reference.md) を支える内部 I/O 実装層である。
+この区分は [`std.io`](io/reference.md) / [`std.path`](path/reference.md) / [`std.platform.*`](platform/reference.md) を支える内部 I/O 実装層である。
 
 本節は buffer、watcher、sandbox adapter の実装責務を整理する。これらの内部実装は、公開面へ直接出さない。
 
 利用者向けの契約は、移植的な I/O は `std.io`、パスの検証は `std.path`、OS 固有の契約は `std.platform.*` の各正本で確認する。
 
-## 6. `internal.text`
+## 6. 文字列
 
-`internal.text` は text / unicode / regex 実装の内部層である。
+この区分は text / unicode / regex 実装の内部層である。
 
 本節は index cache、unicode dictionary、regex engine の実体を整理する。利用者向けの公開契約は [`std.text`](text/reference.md) に残す。
 
 Unicode の公開契約は[同§8](text/reference.md#8-stdtextunicode)、regex の公開契約は[同§10](text/reference.md#10-stdtextregex)を参照する。
 
-## 7. `internal.async`
+## 7. 非同期処理
 
-`internal.async` は scheduler、executor、stream orchestration を支える内部実装層である。
+この区分は scheduler、executor、stream orchestration を支える内部実装層である。
 
 公開 facade は [`std.concurrency`](concurrency/reference.md) に残す。本節では、それらを支える実装ポリシーと backend の差し替え点を扱う。
 
 利用者が扱う型・操作と実行基盤の実体との分担は、[同§1](concurrency/reference.md#1-位置付け)を読み合わせる。
 
-## 8. `internal.interop`
+## 8. C との接続
 
-`internal.interop` は FFI bridge、native export、ABI adapter の内部実装層である。
+この区分は FFI bridge、native export、ABI adapter の内部実装層である。
 
 本節は、所有権変換、layout bridge、dynamic loader の実体を整理する。利用者向けの境界契約は [`std.interop`](interop/reference.md) に残す。
 
@@ -172,7 +169,7 @@ Unicode の公開契約は[同§8](text/reference.md#8-stdtextunicode)、regex �
 
 ネイティブのビルドでは `REML_RUNTIME_RUST_EMBEDDED` でCのfallbackを除外する。試験では `REML_RUNTIME_RUST_TEST_ARCHIVE` にRustのstaticlibを指定すると、同じ試験をその正準実装に対して実行する。アーカイブを指定しない試験はC単独構成を使う。正準の提供元がRustにだけある時間とSetの契約試験は、アーカイブを指定した構成でのみ登録する。
 
-generator の公開状態・操作は [std.collections §10.1](collections/reference.md#101-stdcollectionsitergenerator)、内部での yield / resume・所有権・layout の橋渡しは続く[§8.2](#82-abi-adapter-の責務)を参照する。
+generator の公開状態・操作は [std.collections §10.1](collections/reference.md#101-basebuiltinitergenerator)、内部での yield / resume・所有権・layout の橋渡しは続く[§8.2](#82-abi-adapter-の責務)を参照する。
 
 ### 8.2 ABI adapter の責務
 
@@ -180,9 +177,9 @@ generator の公開状態・操作は [std.collections §10.1](collections/refer
 | --- | --- |
 | generator の yield / resume 契約 | iterator pull モデルへ変換する |
 | 所有権、layout、lifetime の境界 | `std.interop` の公開契約と矛盾しない形で橋渡しする |
-| backend ごとの実装差 | `std.collections.iter.from_generator` の意味論を一致させる |
+| backend ごとの実装差 | `base.builtin.iter.from_generator` の意味論を一致させる |
 
-generator の状態・操作は [std.collections §10.1](collections/reference.md#101-stdcollectionsitergenerator)、外部言語との所有権・配置の境界は [`std.interop`](interop/reference.md)を読み合わせる。
+generator の状態・操作は [std.collections §10.1](collections/reference.md#101-basebuiltinitergenerator)、外部言語との所有権・配置の境界は [`std.interop`](interop/reference.md)を読み合わせる。
 
 ### 8.3 native escape hatch 実装境界
 
@@ -201,11 +198,11 @@ generator の状態・操作は [std.collections §10.1](collections/reference.m
 | 担当する系列 | 責務 |
 | --- | --- |
 | 能力の検査 / 計測の読み取り | Capability ID、Stage、effect_scope、diagnostics / audit で使う公開 metadata |
-| `internal.interop` | 実際の埋め込み ABI、asm / IR verifier、target / linker / codegen との接続、backend 差分の吸収 |
+| C との接続 | 実際の埋め込み ABI、asm / IR verifier、target / linker / codegen との接続、backend 差分の吸収 |
 
-## 9. `internal.resource`
+## 9. 資源の上限
 
-`internal.resource` は resource limit 正規化、RunConfig / execution graph / Sandbox 間の共有表現、監査用 digest を扱う内部実装層である。
+この区分は resource limit 正規化、RunConfig / execution graph / Sandbox 間の共有表現、監査用 digest を扱う内部実装層である。
 
 利用者向け facade の公開契約は `std.*` 側に置く。資源制限の公開 API はない。本節は正規化と共有表現の内部正本として読む。
 
@@ -230,7 +227,7 @@ generator の状態・操作は [std.collections §10.1](collections/reference.m
 以下は内部契約の型宣言である。利用者向けの型の公開表現とは分けて読む。たとえば、公開の `MemoryLimit` は内部表現を公開しない不透明型である（[std.concurrency §11](concurrency/reference.md#11-stdconcurrencytask-executionplan--dsl-orchestration)）。数値 field の型は下の宣言、有効範囲や基準値の条件は続く[§9.3](#93-正規化-api)を参照する。
 
 ```reml
-module internal.resource
+module Resource
 
 pub enum MemoryLimit =
   | Unlimited

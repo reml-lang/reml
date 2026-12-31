@@ -1,7 +1,7 @@
 module Examples.Practical.StdNet.HttpGet
 
 // role: current practical representative for Url.parse + Http.client/request
-use std.collections.map as Map
+use base.builtin.map as Map
 use std.net.http as Http
 use std.net.url as Url
 use std.text as Text

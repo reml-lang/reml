@@ -2,7 +2,7 @@ module Examples.Practical.LiteTemplate.Main
 
 use package.Examples.Practical.LiteTemplate.Parser
 use package.Examples.Practical.LiteTemplate.Parser.{Config, Entry, Value}
-use std.collections.list as List
+use base.builtin.list as List
 
 @dsl_export(name: "LiteDsl", category: "config", version: "0.1")
 pub fn lite_dsl() -> Parser<Config> = Parser.config_parser()

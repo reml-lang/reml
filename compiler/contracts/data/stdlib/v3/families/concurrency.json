@@ -1143,96 +1143,6 @@
         "specificationOwner": "libraries/std/concurrency/reference.md"
       },
       {
-        "key": "constructor:MemoryOrder::AcqRel",
-        "canonicalPath": "MemoryOrder::AcqRel",
-        "category": "constructor",
-        "stability": "stable",
-        "namespace": "std.concurrency.atomic",
-        "catalogFamily": "concurrency",
-        "subfamily": "atomic_channel_p50",
-        "aliases": [],
-        "declaration": {
-          "kind": "constructor",
-          "ownerType": "type:MemoryOrder",
-          "parameters": [],
-          "tagPolicy": "explicit",
-          "explicitTag": 3
-        },
-        "specificationOwner": "libraries/std/concurrency/reference.md"
-      },
-      {
-        "key": "constructor:MemoryOrder::Acquire",
-        "canonicalPath": "MemoryOrder::Acquire",
-        "category": "constructor",
-        "stability": "stable",
-        "namespace": "std.concurrency.atomic",
-        "catalogFamily": "concurrency",
-        "subfamily": "atomic_channel_p50",
-        "aliases": [],
-        "declaration": {
-          "kind": "constructor",
-          "ownerType": "type:MemoryOrder",
-          "parameters": [],
-          "tagPolicy": "explicit",
-          "explicitTag": 1
-        },
-        "specificationOwner": "libraries/std/concurrency/reference.md"
-      },
-      {
-        "key": "constructor:MemoryOrder::Relaxed",
-        "canonicalPath": "MemoryOrder::Relaxed",
-        "category": "constructor",
-        "stability": "stable",
-        "namespace": "std.concurrency.atomic",
-        "catalogFamily": "concurrency",
-        "subfamily": "atomic_channel_p50",
-        "aliases": [],
-        "declaration": {
-          "kind": "constructor",
-          "ownerType": "type:MemoryOrder",
-          "parameters": [],
-          "tagPolicy": "explicit",
-          "explicitTag": 0
-        },
-        "specificationOwner": "libraries/std/concurrency/reference.md"
-      },
-      {
-        "key": "constructor:MemoryOrder::Release",
-        "canonicalPath": "MemoryOrder::Release",
-        "category": "constructor",
-        "stability": "stable",
-        "namespace": "std.concurrency.atomic",
-        "catalogFamily": "concurrency",
-        "subfamily": "atomic_channel_p50",
-        "aliases": [],
-        "declaration": {
-          "kind": "constructor",
-          "ownerType": "type:MemoryOrder",
-          "parameters": [],
-          "tagPolicy": "explicit",
-          "explicitTag": 2
-        },
-        "specificationOwner": "libraries/std/concurrency/reference.md"
-      },
-      {
-        "key": "constructor:MemoryOrder::SeqCst",
-        "canonicalPath": "MemoryOrder::SeqCst",
-        "category": "constructor",
-        "stability": "stable",
-        "namespace": "std.concurrency.atomic",
-        "catalogFamily": "concurrency",
-        "subfamily": "atomic_channel_p50",
-        "aliases": [],
-        "declaration": {
-          "kind": "constructor",
-          "ownerType": "type:MemoryOrder",
-          "parameters": [],
-          "tagPolicy": "explicit",
-          "explicitTag": 4
-        },
-        "specificationOwner": "libraries/std/concurrency/reference.md"
-      },
-      {
         "key": "constructor:ParallelError::InvalidSize",
         "canonicalPath": "ParallelError::InvalidSize",
         "category": "constructor",
@@ -1699,30 +1609,6 @@
         "specificationOwner": "libraries/std/concurrency/reference.md"
       },
       {
-        "key": "type:Atomic",
-        "canonicalPath": "Atomic",
-        "category": "type",
-        "stability": "stable",
-        "namespace": "std.concurrency",
-        "catalogFamily": "concurrency",
-        "subfamily": "atomic_channel_p50",
-        "aliases": [],
-        "declaration": {
-          "kind": "type",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": []
-            }
-          ],
-          "declaration": {
-            "kind": "opaque",
-            "layout_owner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs"
-          }
-        },
-        "specificationOwner": "libraries/std/concurrency/reference.md"
-      },
-      {
         "key": "type:BackoffStrategy",
         "canonicalPath": "BackoffStrategy",
         "category": "type",
@@ -2089,31 +1975,6 @@
               "path": "AsyncError",
               "arguments": []
             }
-          }
-        },
-        "specificationOwner": "libraries/std/concurrency/reference.md"
-      },
-      {
-        "key": "type:MemoryOrder",
-        "canonicalPath": "MemoryOrder",
-        "category": "type",
-        "stability": "stable",
-        "namespace": "std.concurrency",
-        "catalogFamily": "concurrency",
-        "subfamily": "atomic_channel_p50",
-        "aliases": [],
-        "declaration": {
-          "kind": "type",
-          "typeParameters": [],
-          "declaration": {
-            "kind": "sum",
-            "constructors": [
-              "constructor:MemoryOrder::Relaxed",
-              "constructor:MemoryOrder::Acquire",
-              "constructor:MemoryOrder::Release",
-              "constructor:MemoryOrder::AcqRel",
-              "constructor:MemoryOrder::SeqCst"
-            ]
           }
         },
         "specificationOwner": "libraries/std/concurrency/reference.md"
@@ -2905,104 +2766,6 @@
             "kind": "opaque",
             "layout_owner": "runtime/src/lib.rs"
           }
-        },
-        "specificationOwner": "libraries/std/concurrency/reference.md"
-      },
-      {
-        "key": "value:std.concurrency.atomic.compare_exchange",
-        "canonicalPath": "std.concurrency.atomic.compare_exchange",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.concurrency.atomic",
-        "catalogFamily": "concurrency",
-        "subfamily": "atomic_channel_p50",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/concurrency/reference.md"
-      },
-      {
-        "key": "value:std.concurrency.atomic.exchange",
-        "canonicalPath": "std.concurrency.atomic.exchange",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.concurrency.atomic",
-        "catalogFamily": "concurrency",
-        "subfamily": "atomic_channel_p50",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/concurrency/reference.md"
-      },
-      {
-        "key": "value:std.concurrency.atomic.fetch_add",
-        "canonicalPath": "std.concurrency.atomic.fetch_add",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.concurrency.atomic",
-        "catalogFamily": "concurrency",
-        "subfamily": "atomic_channel_p50",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/concurrency/reference.md"
-      },
-      {
-        "key": "value:std.concurrency.atomic.fetch_sub",
-        "canonicalPath": "std.concurrency.atomic.fetch_sub",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.concurrency.atomic",
-        "catalogFamily": "concurrency",
-        "subfamily": "atomic_channel_p50",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/concurrency/reference.md"
-      },
-      {
-        "key": "value:std.concurrency.atomic.load",
-        "canonicalPath": "std.concurrency.atomic.load",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.concurrency.atomic",
-        "catalogFamily": "concurrency",
-        "subfamily": "atomic_channel_p50",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/concurrency/reference.md"
-      },
-      {
-        "key": "value:std.concurrency.atomic.new",
-        "canonicalPath": "std.concurrency.atomic.new",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.concurrency.atomic",
-        "catalogFamily": "concurrency",
-        "subfamily": "atomic_channel_p50",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/concurrency/reference.md"
-      },
-      {
-        "key": "value:std.concurrency.atomic.store",
-        "canonicalPath": "std.concurrency.atomic.store",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.concurrency.atomic",
-        "catalogFamily": "concurrency",
-        "subfamily": "atomic_channel_p50",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
         },
         "specificationOwner": "libraries/std/concurrency/reference.md"
       },
@@ -4801,96 +4564,6 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "constructor:MemoryOrder::AcqRel",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "constructor",
-        "dependsOn": [
-          {
-            "kind": "surface",
-            "key": "type:MemoryOrder"
-          }
-        ],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
-      },
-      {
-        "surfaceKey": "constructor:MemoryOrder::Acquire",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "constructor",
-        "dependsOn": [
-          {
-            "kind": "surface",
-            "key": "type:MemoryOrder"
-          }
-        ],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
-      },
-      {
-        "surfaceKey": "constructor:MemoryOrder::Relaxed",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "constructor",
-        "dependsOn": [
-          {
-            "kind": "surface",
-            "key": "type:MemoryOrder"
-          }
-        ],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
-      },
-      {
-        "surfaceKey": "constructor:MemoryOrder::Release",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "constructor",
-        "dependsOn": [
-          {
-            "kind": "surface",
-            "key": "type:MemoryOrder"
-          }
-        ],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
-      },
-      {
-        "surfaceKey": "constructor:MemoryOrder::SeqCst",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "constructor",
-        "dependsOn": [
-          {
-            "kind": "surface",
-            "key": "type:MemoryOrder"
-          }
-        ],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
-      },
-      {
         "surfaceKey": "constructor:ParallelError::InvalidSize",
         "signature": null,
         "binding": {
@@ -5124,19 +4797,6 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
       },
       {
-        "surfaceKey": "type:Atomic",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "stdlib_type",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
-      },
-      {
         "surfaceKey": "type:BackoffStrategy",
         "signature": null,
         "binding": {
@@ -5307,19 +4967,6 @@
       },
       {
         "surfaceKey": "type:LockError",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "stdlib_type",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
-      },
-      {
-        "surfaceKey": "type:MemoryOrder",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -5720,495 +5367,6 @@
         "aliases": [],
         "fingerprintPolicy": "exact",
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.atomic.compare_exchange",
-        "signature": {
-          "id": "std-concurrency-atomic-compare_exchange-v1",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": [
-                "AtomicValue"
-              ]
-            }
-          ],
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "named",
-                "path": "Atomic",
-                "arguments": [
-                  {
-                    "kind": "variable",
-                    "name": "T"
-                  }
-                ]
-              }
-            },
-            {
-              "name": "arg1",
-              "ty": {
-                "kind": "variable",
-                "name": "T"
-              }
-            },
-            {
-              "name": "arg2",
-              "ty": {
-                "kind": "variable",
-                "name": "T"
-              }
-            },
-            {
-              "name": "arg3",
-              "ty": {
-                "kind": "named",
-                "path": "MemoryOrder",
-                "arguments": []
-              }
-            },
-            {
-              "name": "arg4",
-              "ty": {
-                "kind": "named",
-                "path": "MemoryOrder",
-                "arguments": []
-              }
-            }
-          ],
-          "result": {
-            "kind": "variable",
-            "name": "T"
-          },
-          "effects": {
-            "effects": [
-              "mem"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "borrowed",
-              "borrowed",
-              "borrowed",
-              "borrowed",
-              "borrowed"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.atomic.exchange",
-        "signature": {
-          "id": "std-concurrency-atomic-exchange-v1",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": [
-                "AtomicValue"
-              ]
-            }
-          ],
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "named",
-                "path": "Atomic",
-                "arguments": [
-                  {
-                    "kind": "variable",
-                    "name": "T"
-                  }
-                ]
-              }
-            },
-            {
-              "name": "arg1",
-              "ty": {
-                "kind": "variable",
-                "name": "T"
-              }
-            },
-            {
-              "name": "arg2",
-              "ty": {
-                "kind": "named",
-                "path": "MemoryOrder",
-                "arguments": []
-              }
-            }
-          ],
-          "result": {
-            "kind": "variable",
-            "name": "T"
-          },
-          "effects": {
-            "effects": [
-              "mem"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "borrowed",
-              "borrowed",
-              "borrowed"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.atomic.fetch_add",
-        "signature": {
-          "id": "std-concurrency-atomic-fetch_add-v1",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": [
-                "AtomicInteger"
-              ]
-            }
-          ],
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "named",
-                "path": "Atomic",
-                "arguments": [
-                  {
-                    "kind": "variable",
-                    "name": "T"
-                  }
-                ]
-              }
-            },
-            {
-              "name": "arg1",
-              "ty": {
-                "kind": "variable",
-                "name": "T"
-              }
-            },
-            {
-              "name": "arg2",
-              "ty": {
-                "kind": "named",
-                "path": "MemoryOrder",
-                "arguments": []
-              }
-            }
-          ],
-          "result": {
-            "kind": "variable",
-            "name": "T"
-          },
-          "effects": {
-            "effects": [
-              "mem"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "borrowed",
-              "borrowed",
-              "borrowed"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.atomic.fetch_sub",
-        "signature": {
-          "id": "std-concurrency-atomic-fetch_sub-v1",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": [
-                "AtomicInteger"
-              ]
-            }
-          ],
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "named",
-                "path": "Atomic",
-                "arguments": [
-                  {
-                    "kind": "variable",
-                    "name": "T"
-                  }
-                ]
-              }
-            },
-            {
-              "name": "arg1",
-              "ty": {
-                "kind": "variable",
-                "name": "T"
-              }
-            },
-            {
-              "name": "arg2",
-              "ty": {
-                "kind": "named",
-                "path": "MemoryOrder",
-                "arguments": []
-              }
-            }
-          ],
-          "result": {
-            "kind": "variable",
-            "name": "T"
-          },
-          "effects": {
-            "effects": [
-              "mem"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "borrowed",
-              "borrowed",
-              "borrowed"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.atomic.load",
-        "signature": {
-          "id": "std-concurrency-atomic-load-v1",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": [
-                "AtomicValue"
-              ]
-            }
-          ],
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "named",
-                "path": "Atomic",
-                "arguments": [
-                  {
-                    "kind": "variable",
-                    "name": "T"
-                  }
-                ]
-              }
-            },
-            {
-              "name": "arg1",
-              "ty": {
-                "kind": "named",
-                "path": "MemoryOrder",
-                "arguments": []
-              }
-            }
-          ],
-          "result": {
-            "kind": "variable",
-            "name": "T"
-          },
-          "effects": {
-            "effects": [
-              "mem"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "borrowed",
-              "borrowed"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.atomic.new",
-        "signature": {
-          "id": "std-concurrency-atomic-new-v1",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": [
-                "AtomicValue"
-              ]
-            }
-          ],
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "variable",
-                "name": "T"
-              }
-            }
-          ],
-          "result": {
-            "kind": "named",
-            "path": "Atomic",
-            "arguments": [
-              {
-                "kind": "variable",
-                "name": "T"
-              }
-            ]
-          },
-          "effects": {
-            "effects": [
-              "mem"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "borrowed"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.atomic.store",
-        "signature": {
-          "id": "std-concurrency-atomic-store-v1",
-          "typeParameters": [
-            {
-              "name": "T",
-              "constraints": [
-                "AtomicValue"
-              ]
-            }
-          ],
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "named",
-                "path": "Atomic",
-                "arguments": [
-                  {
-                    "kind": "variable",
-                    "name": "T"
-                  }
-                ]
-              }
-            },
-            {
-              "name": "arg1",
-              "ty": {
-                "kind": "variable",
-                "name": "T"
-              }
-            },
-            {
-              "name": "arg2",
-              "ty": {
-                "kind": "named",
-                "path": "MemoryOrder",
-                "arguments": []
-              }
-            }
-          ],
-          "result": {
-            "kind": "primitive",
-            "primitive": "unit"
-          },
-          "effects": {
-            "effects": [
-              "mem"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "borrowed",
-              "borrowed",
-              "borrowed"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs"
       },
       {
         "surfaceKey": "value:std.concurrency.channel.bounded",
@@ -11854,622 +11012,6 @@
       }
     ],
     "execution": [
-      {
-        "surfaceKey": "value:std.concurrency.atomic.compare_exchange",
-        "route": {
-          "kind": "custom_llvm",
-          "id": "atomic.compare-exchange",
-          "abi_keys": []
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "一つのスレッドで値を直接読み書きする",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "unsupported",
-                "reason": "LLVM のコード生成を使う",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "tools/reml/tests/shared_atomics.rs"
-          ],
-          "requiredEngines": [
-            "llvm_aot"
-          ],
-          "owner": "std.concurrency.atomic"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.atomic.exchange",
-        "route": {
-          "kind": "custom_llvm",
-          "id": "atomic.exchange",
-          "abi_keys": []
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "一つのスレッドで値を直接読み書きする",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "unsupported",
-                "reason": "LLVM のコード生成を使う",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "tools/reml/tests/shared_atomics.rs"
-          ],
-          "requiredEngines": [
-            "llvm_aot"
-          ],
-          "owner": "std.concurrency.atomic"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.atomic.fetch_add",
-        "route": {
-          "kind": "custom_llvm",
-          "id": "atomic.fetch-add",
-          "abi_keys": []
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "一つのスレッドで値を直接読み書きする",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "unsupported",
-                "reason": "LLVM のコード生成を使う",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "tools/reml/tests/shared_atomics.rs"
-          ],
-          "requiredEngines": [
-            "llvm_aot"
-          ],
-          "owner": "std.concurrency.atomic"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.atomic.fetch_sub",
-        "route": {
-          "kind": "custom_llvm",
-          "id": "atomic.fetch-sub",
-          "abi_keys": []
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "一つのスレッドで値を直接読み書きする",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "unsupported",
-                "reason": "LLVM のコード生成を使う",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "tools/reml/tests/shared_atomics.rs"
-          ],
-          "requiredEngines": [
-            "llvm_aot"
-          ],
-          "owner": "std.concurrency.atomic"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.atomic.load",
-        "route": {
-          "kind": "custom_llvm",
-          "id": "atomic.load",
-          "abi_keys": []
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "一つのスレッドで値を直接読み書きする",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "unsupported",
-                "reason": "LLVM のコード生成を使う",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "tools/reml/tests/shared_atomics.rs"
-          ],
-          "requiredEngines": [
-            "llvm_aot"
-          ],
-          "owner": "std.concurrency.atomic"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.atomic.new",
-        "route": {
-          "kind": "custom_llvm",
-          "id": "atomic.new",
-          "abi_keys": []
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "一つのスレッドで値を直接読み書きする",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "unsupported",
-                "reason": "LLVM のコード生成を使う",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "tools/reml/tests/shared_atomics.rs"
-          ],
-          "requiredEngines": [
-            "llvm_aot"
-          ],
-          "owner": "std.concurrency.atomic"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs"
-      },
-      {
-        "surfaceKey": "value:std.concurrency.atomic.store",
-        "route": {
-          "kind": "custom_llvm",
-          "id": "atomic.store",
-          "abi_keys": []
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "public_mir",
-              "availability": {
-                "status": "supported",
-                "reason": "一つのスレッドで値を直接読み書きする",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "unsupported",
-                "reason": "LLVM のコード生成を使う",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "アトミック命令として出力する",
-                "owner": "std.concurrency.atomic",
-                "evidence": [
-                  "tools/reml/tests/shared_atomics.rs"
-                ],
-                "reopenCondition": "アトミック命令の出力を変える"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "tools/reml/tests/shared_atomics.rs"
-          ],
-          "requiredEngines": [
-            "llvm_aot"
-          ],
-          "owner": "std.concurrency.atomic"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs"
-      },
       {
         "surfaceKey": "value:std.concurrency.channel.bounded",
         "route": {
@@ -19891,7 +18433,7 @@
           "kind": "internal_operation",
           "key": "concurrency.cancel_token_cancel"
         },
-        "logicalOperation": "internal.async.cancel_token_cancel",
+        "logicalOperation": "base.runtime.async.cancel_token_cancel",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -19937,7 +18479,7 @@
           "kind": "internal_operation",
           "key": "concurrency.cancel_token_free"
         },
-        "logicalOperation": "internal.async.cancel_token_free",
+        "logicalOperation": "base.runtime.async.cancel_token_free",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -19983,7 +18525,7 @@
           "kind": "internal_operation",
           "key": "concurrency.cancel_token_new"
         },
-        "logicalOperation": "internal.async.cancel_token_new",
+        "logicalOperation": "base.runtime.async.cancel_token_new",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -20020,7 +18562,7 @@
           "kind": "internal_operation",
           "key": "concurrency.payload_cancel_after_ms"
         },
-        "logicalOperation": "internal.async.payload_cancel_after_ms",
+        "logicalOperation": "base.runtime.async.payload_cancel_after_ms",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -20076,7 +18618,7 @@
           "kind": "internal_operation",
           "key": "concurrency.payload_sleep_ms"
         },
-        "logicalOperation": "internal.async.payload_sleep_ms",
+        "logicalOperation": "base.runtime.async.payload_sleep_ms",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -20123,7 +18665,7 @@
           "kind": "internal_operation",
           "key": "concurrency.payload_sleep_ms_cancelable"
         },
-        "logicalOperation": "internal.async.payload_sleep_ms_cancelable",
+        "logicalOperation": "base.runtime.async.payload_sleep_ms_cancelable",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -20179,7 +18721,7 @@
           "kind": "internal_operation",
           "key": "concurrency.payload_timeout"
         },
-        "logicalOperation": "internal.async.payload_timeout",
+        "logicalOperation": "base.runtime.async.payload_timeout",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -20244,7 +18786,7 @@
           "kind": "internal_operation",
           "key": "concurrency.payload_wait_io_ms"
         },
-        "logicalOperation": "internal.async.payload_wait_io_ms",
+        "logicalOperation": "base.runtime.async.payload_wait_io_ms",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -20291,7 +18833,7 @@
           "kind": "internal_operation",
           "key": "concurrency.scope_begin_with_options"
         },
-        "logicalOperation": "internal.async.scope_begin_with_options",
+        "logicalOperation": "base.runtime.async.scope_begin_with_options",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -20345,7 +18887,7 @@
           "kind": "internal_operation",
           "key": "concurrency.scope_end"
         },
-        "logicalOperation": "internal.async.scope_end",
+        "logicalOperation": "base.runtime.async.scope_end",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -20390,7 +18932,7 @@
           "kind": "internal_operation",
           "key": "concurrency.scope_enter"
         },
-        "logicalOperation": "internal.async.scope_enter",
+        "logicalOperation": "base.runtime.async.scope_enter",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -20435,7 +18977,7 @@
           "kind": "internal_operation",
           "key": "concurrency.scope_leave"
         },
-        "logicalOperation": "internal.async.scope_leave",
+        "logicalOperation": "base.runtime.async.scope_leave",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -20480,7 +19022,7 @@
           "kind": "internal_operation",
           "key": "concurrency.scope_run_structural"
         },
-        "logicalOperation": "internal.async.scope_run_structural",
+        "logicalOperation": "base.runtime.async.scope_run_structural",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -20544,7 +19086,7 @@
           "kind": "internal_operation",
           "key": "concurrency.scope_run_with_options"
         },
-        "logicalOperation": "internal.async.scope_run_with_options",
+        "logicalOperation": "base.runtime.async.scope_run_with_options",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",

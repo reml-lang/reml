@@ -364,7 +364,7 @@ V15-F001は、層を文字列`"platform"`で代用する負例です。`depends_
 ```reml
 module Book.V15.DependencyRule
 
-use std.collections.list as List
+use base.builtin.list as List
 
 type ModuleRule = { owner: string, imports_platform: bool, effects: List<string> }
 
@@ -1816,7 +1816,7 @@ evidenceはdecisionを支えた観測です。benchmark、failure report、proto
 ```reml
 module Book.V15.DecisionRecord
 
-use std.collections.list as List
+use base.builtin.list as List
 
 type DecisionRecord = { context: string, choice: string, alternatives: List<string>, evidence: List<string>, revisit_on: string }
 

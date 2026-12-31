@@ -1,7 +1,7 @@
 module Runtime.Smoke.AuthoringCollectionsBufferSharedGrowth
 
-use std.collections.buffer as Work
-use std.collections.read_view as View
+use base.builtin.buffer as Work
+use base.builtin.read_view as View
 
 fn main() -> int {
   let root = Buffer([1])

@@ -1,6 +1,6 @@
 module Examples.Practical.StdMath.BaseNumeric.Canonical
 
-use std.collections.list as List
+use base.builtin.list as List
 
 fn samples() -> Iter<float> {
   let values = List.push_back(

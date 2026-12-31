@@ -1,6 +1,6 @@
 module Book.V06.ShortCircuit
 
-use std.collections.list as List
+use base.builtin.list as List
 
 fn sum_positive(values: List<int>, total: int) -> Result<int, string> {
   match List.pop_front(values) with

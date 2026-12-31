@@ -83,7 +83,7 @@ fn official_math_reaches_native_aot_and_wasm_fails_closed() {
         r#"module Packages.Consumer
 use package(OfficialMath).official.math as Math
 use package(OfficialMath).official.math.{array as ArrayMath, mean as average}
-use std.collections.list as List
+use base.builtin.list as List
 
 fn twice(value: float) -> float = value * 2.0
 fn add(accumulator: float, value: float) -> Result<float, StatsError> = Ok(accumulator + value)

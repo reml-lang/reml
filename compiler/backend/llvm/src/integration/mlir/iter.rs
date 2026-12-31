@@ -3,9 +3,9 @@
 use super::*;
 use reml_mir::{ITER_FOR_NEXT_SYMBOL, ITER_FOR_OPEN_SYMBOL};
 
-const EMPTY: StdApiId = StdApiId::from_canonical_path("std.collections.iter.empty");
-const ONCE: StdApiId = StdApiId::from_canonical_path("std.collections.iter.once");
-const TO_ITER: StdApiId = StdApiId::from_canonical_path("std.collections.list.to_iter");
+const EMPTY: StdApiId = StdApiId::from_canonical_path("base.builtin.iter.empty");
+const ONCE: StdApiId = StdApiId::from_canonical_path("base.builtin.iter.once");
+const TO_ITER: StdApiId = StdApiId::from_canonical_path("base.builtin.list.to_iter");
 
 pub(super) enum Source {
     Empty,

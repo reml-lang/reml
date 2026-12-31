@@ -1,6 +1,6 @@
 use std.testing as Testing
 use std.time as Clock
-use std.collections.list as List
+use base.builtin.list as List
 
 fn fail_with_diagnostic(context: TestContext) -> Result<Option<TestSkip>, std.testing.TestFailure> {
   try Testing.assert(context.seed == 73 && context.output_byte_limit == 4096, "context field mismatch")

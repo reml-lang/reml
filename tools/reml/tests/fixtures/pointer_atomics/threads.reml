@@ -1,5 +1,5 @@
 // 8本のスレッドで、加算、交換、比較交換、ロック、値の受け渡しを同時に行う。
-use std.concurrency.atomic.MemoryOrder
+use base.intrinsics.atomic.MemoryOrder
 use std.interop.c.function.FnPtr
 use base.intrinsics as C
 

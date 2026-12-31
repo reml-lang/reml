@@ -1,7 +1,7 @@
 module Runtime.Smoke.CollectionsTryCollect
 
-use std.collections.iter as Iter
-use std.collections.list as List
+use base.builtin.iter as Iter
+use base.builtin.list as List
 
 fn sample_outcome(value: int) -> CollectOutcome<List<int>> {
   let items: Iter<int> = if value == 0 then Iter.empty() else Iter.once(value)

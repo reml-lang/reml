@@ -21,21 +21,21 @@ fn build_generator() -> Generator<string> {
 
 fn fold_bool() -> bool =
   build_generator()
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(true, fn(acc: bool, _value: string) { if acc then false else true })
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(2)
+    |> base.builtin.iter.fold(true, fn(acc: bool, _value: string) { if acc then false else true })
 
 fn fold_float() -> float =
   build_generator()
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(0.5, fn(acc: float, _value: string) { acc + 1.25 })
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(2)
+    |> base.builtin.iter.fold(0.5, fn(acc: float, _value: string) { acc + 1.25 })
 
 fn fold_char() -> char =
   build_generator()
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(2)
-    |> std.collections.iter.fold('a', fn(acc: char, _value: string) {
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(2)
+    |> base.builtin.iter.fold('a', fn(acc: char, _value: string) {
       if acc == 'a' then 'b' else 'c'
     })
 

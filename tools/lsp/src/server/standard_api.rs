@@ -129,10 +129,10 @@ pub(super) fn build_storage_api_hover(source: &str, line: u32, character: u32) -
 }
 
 fn is_storage_api_path(path: &str) -> bool {
-    path.starts_with("std.collections.slot.")
-        || path.starts_with("std.collections.buffer.")
+    path.starts_with("base.builtin.slot.")
+        || path.starts_with("base.builtin.buffer.")
         || path.starts_with("std.collections.queue.")
-        || path.starts_with("std.collections.read_view.")
+        || path.starts_with("base.builtin.read_view.")
 }
 
 fn storage_signatures() -> impl Iterator<Item = (String, Signature)> {

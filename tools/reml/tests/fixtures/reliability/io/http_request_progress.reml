@@ -30,7 +30,7 @@ fn matching_error(result: Result<Response, HttpError>, key: string, kind: HttpEr
   match result with
   | Err(error) -> {
     let header_matches = match (error.response_headers, location) with
-    | (Option.Some(headers), Option.Some(value)) -> match std.collections.map.get(headers, "Location") with
+    | (Option.Some(headers), Option.Some(value)) -> match base.builtin.map.get(headers, "Location") with
       | Option.Some(actual) -> actual == value
       | Option.None -> false
     | (Option.None, Option.None) -> true
@@ -59,7 +59,7 @@ fn matching_error(result: Result<Response, HttpError>, key: string, kind: HttpEr
 }
 
 fn check_request(target: string, options: RequestOptions, official: bool, key: string, kind: HttpErrorKind, progress: HttpRequestProgress, status: Option<int>, location: Option<string>) -> bool {
-  let config: ClientConfig = {timeout_ms: Some(1000), max_redirects: 0, default_headers: std.collections.map.empty_map()}
+  let config: ClientConfig = {timeout_ms: Some(1000), max_redirects: 0, default_headers: base.builtin.map.empty_map()}
   match (Url.parse(target), Net.http.client(config)) with
   | (Ok(url), Ok(client)) -> matching_error(make_request(client, url, options, official), key, kind, progress, status, location)
   | _ -> false

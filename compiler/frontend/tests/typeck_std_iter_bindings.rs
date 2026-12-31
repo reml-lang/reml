@@ -25,7 +25,8 @@ fn typecheck_source(source: &str) -> TypecheckReport {
 fn std_iter_spec_signatures_are_typechecked() {
     let report = typecheck_source(
         r#"
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
+use std.collections.iter as StdIter
 
 fn map_filter(xs: Iter<int>) -> Iter<int> {
   xs
@@ -52,7 +53,7 @@ fn collect_buffer(xs: Iter<int>) -> Result<CollectOutcome<Buffer<int>>, CollectE
 }
 
 fn collect_set(xs: Iter<int>) -> Result<CollectOutcome<Set<int>>, CollectError> {
-  Iter.collect_set(xs)
+  StdIter.collect_set(xs)
 }
 
 fn collect_map(xs: Iter<(int, int)>) -> Result<CollectOutcome<Map<int, int>>, CollectError> {
@@ -60,14 +61,14 @@ fn collect_map(xs: Iter<(int, int)>) -> Result<CollectOutcome<Map<int, int>>, Co
 }
 
 fn collect_table(xs: Iter<(int, int)>) -> Result<CollectOutcome<Table<int, int>>, CollectError> {
-  Iter.collect_table(xs)
+  StdIter.collect_table(xs)
 }
 "#,
     );
 
     assert!(
         report.violations.is_empty(),
-        "std.collections.iter 仕様シグネチャで違反が出ないこと: {:?}",
+        "base.builtin.iter 仕様シグネチャで違反が出ないこと: {:?}",
         report
             .violations
             .iter()
@@ -80,7 +81,7 @@ fn collect_table(xs: Iter<(int, int)>) -> Result<CollectOutcome<Table<int, int>>
 fn std_iter_try_fold_failure_path_is_typechecked() {
     let report = typecheck_source(
         r#"
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
 
 fn sum_until_error(xs: Iter<int>) -> Result<int, string> {
   Iter.try_fold(xs, 0, (acc, x) => if x > 10 then Err("too_large") else Ok(acc + x))
@@ -103,7 +104,7 @@ fn sum_until_error(xs: Iter<int>) -> Result<int, string> {
 fn std_iter_try_collect_rejects_non_result_iter() {
     let report = typecheck_source(
         r#"
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
 
 fn invalid_try_collect<C>(
   xs: Iter<int>,
@@ -133,8 +134,8 @@ where C: Collector<int, CollectOutcome<Vec<int>>> {
 fn std_iter_first_gate_representative_pipeline_is_typechecked() {
     let report = typecheck_source(
         r#"
-use std.collections.iter as Iter
-use std.collections.list as List
+use base.builtin.iter as Iter
+use base.builtin.list as List
 
 fn labels() -> List<string> {
   let values = List.empty()
@@ -168,7 +169,7 @@ fn total(xs: List<int>) -> Result<int, string> {
 
     assert!(
         report.violations.is_empty(),
-        "std.collections.iter first gate representative の pipeline で違反が出ないこと: {:?}",
+        "base.builtin.iter first gate representative の pipeline で違反が出ないこと: {:?}",
         report
             .violations
             .iter()

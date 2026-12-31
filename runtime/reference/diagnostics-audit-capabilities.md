@@ -464,7 +464,7 @@ Mandatoryの抑止禁止、通過する値の匿名化、sinkへの送出結果�
 診断の生成経路が異なっても、公開監査面へ渡すときの相関語彙とenvelopeへの正規化を確認する。
 
 - [`std.system`](../../libraries/std/system/reference.md) が構築・運搬した `Diagnostic` は、本章の `AuditEnvelope` と同じ分岐条件・関連キーを共有できるように設計する。
-- `std.errors.result` の `tap_err`、`std.errors.option` の `tap_some`、`Option.match` / `Result.match` を経由して生成された診断でも、公開監査面へ出す際は本章の envelope へ正規化する。
+- `base.builtin.result` の `tap_err`、`base.builtin.option` の `tap_some`、`Option.match` / `Result.match` を経由して生成された診断でも、公開監査面へ出す際は本章の envelope へ正規化する。
 - 診断と監査を別々の語彙で組み立てるのではなく、失敗理由、発生箇所、関連 capability を共通キーで保持することを優先する。
 - 診断モデル、severity、transport 写像そのものは diagnostics 節を参照し、本章は監査相関と metadata 正規化の正本として読む。
 
@@ -554,9 +554,9 @@ collections監査で用いる情報を、collectorの識別、失敗の分類、
 
 collector名・失敗種別の「など」は例示を表す。監査用の文字列を、公開constructorの綴りや内部`collector.*`キーとそのまま同一視しない。また、最低要件という一覧と各操作への付与条件を読み合わせ、失敗のない場合の`error_kind` / `conflict_key`、該当値がない場合の省略・null・代替値をここで新たに選ばない。これらの型・付与対象・射影は実行台帳F264・F379・F380で照合する。
 
-`Iter.collect_map` と `Iter.collect_table` の成功時、`AuditEnvelope.metadata` は collector 名と順序を JSON の文字列値として持つ。両操作と `Map.from_pairs` の重複時は、collector 名、`duplicate_key`、および `CollectError.key` が `Some` の場合は同じ表示用表現を JSON の文字列値として持つ。重複時の順序と成功時の失敗種別・衝突キーのエントリは省略する。値は `std.collections.map.get` で `Option<Json>` として取得できる。 [Map と Table の収集結果](../../libraries/std/collections/reference.md#514-collect_map-current-runtime-abi)
+`Iter.collect_map` と `Iter.collect_table` の成功時、`AuditEnvelope.metadata` は collector 名と順序を JSON の文字列値として持つ。両操作と `Map.from_pairs` の重複時は、collector 名、`duplicate_key`、および `CollectError.key` が `Some` の場合は同じ表示用表現を JSON の文字列値として持つ。重複時の順序と成功時の失敗種別・衝突キーのエントリは省略する。値は `base.builtin.map.get` で `Option<Json>` として取得できる。 [Map と Table の収集結果](../../libraries/std/collections/reference.md#514-collect_map-current-runtime-abi)
 
-ネイティブの `Iter.try_collect` が列自体の障害を返すと、`CollectError.audit.metadata` は `collections.error_kind = "iterator_failure"` と `iterator.kind`、`iterator.stage.required`、`iterator.stage.mode`、`iterator.stage.actual`、`iterator.stage.source` を JSON の文字列値として持つ。`iterator.stage.source` はステージを観測した収集入口を表す。列が capability を持つ場合は `AuditEnvelope.capability` に保持する。元の障害の詳細は `CollectError.detail` で取得できる。 [短絡収集の失敗](../../libraries/std/collections/reference.md#191-stdcollectionsitertry_collect)
+ネイティブの `Iter.try_collect` が列自体の障害を返すと、`CollectError.audit.metadata` は `collections.error_kind = "iterator_failure"` と `iterator.kind`、`iterator.stage.required`、`iterator.stage.mode`、`iterator.stage.actual`、`iterator.stage.source` を JSON の文字列値として持つ。`iterator.stage.source` はステージを観測した収集入口を表す。列が capability を持つ場合は `AuditEnvelope.capability` に保持する。元の障害の詳細は `CollectError.detail` で取得できる。 [短絡収集の失敗](../../libraries/std/collections/reference.md#191-basebuiltinitertry_collect)
 
 ### 11.2 `change_set` / `audit_id` の扱い
 
@@ -1094,7 +1094,7 @@ pub type CapabilityStatusDetail = {
 | `fs.symlink.modify` | [`std.path`](../../libraries/std/path/reference.md) §3, 本章 §24 | symlink 作成 / 更新。 |
 | `fs.watcher.native` | [`std.io`](../../libraries/std/io/reference.md) §5, 本章 §26 | OS ネイティブ監視。 |
 | `fs.watcher.recursive` | [`std.io`](../../libraries/std/io/reference.md) §5, 本章 §26 | 再帰監視とバッファリング。 |
-| `watcher.resource_limits` | [`internal`](../../libraries/std/internal.md), 本章 §25 | 監視リソース制限。 |
+| `watcher.resource_limits` | [標準ライブラリの内部実装](../../libraries/std/internal.md), 本章 §25 | 監視リソース制限。 |
 | `memory.buffered_io` | [`std.io`](../../libraries/std/io/reference.md) §5, 本章 §25 | buffered IO に必要なメモリ許可。 |
 | `security.fs.policy` | [`std.path`](../../libraries/std/path/reference.md) §3, 本章 §24 | path sandbox / policy。 |
 | `platform.win32.kernel32.call` | [`std.platform`](../../libraries/std/platform/reference.md) | Windows 直アクセス gate。 |
@@ -1108,7 +1108,7 @@ pub type CapabilityStatusDetail = {
 
 ### 22.2 Native escape hatch capability
 
-`native.embed`・`native.asm`・`native.llvm_ir` について、本章が公開側で定義するのは Capability ID・Stage・security gate だけである。実行実体や backend 固有 ABI の正本は [`internal`](../../libraries/std/internal.md) とし、責務を次のように分ける。
+`native.embed`・`native.asm`・`native.llvm_ir` について、本章が公開側で定義するのは Capability ID・Stage・security gate だけである。実行実体や backend 固有 ABI の正本は [標準ライブラリの内部実装](../../libraries/std/internal.md) とし、責務を次のように分ける。
 
 | Capability | 公開責務 | 実装責務 |
 | --- | --- | --- |
@@ -1140,7 +1140,7 @@ type IteratorDictInfo = {
 | --- | --- | --- |
 | 辞書生成時 | `IteratorDictInfo` の `required`・`actual`・`kind`・`capability`・`source` | 生成時の情報を記録する |
 | 型推論フェーズから Core IR まで | `StageRequirement.Exact` / `StageRequirement.AtLeast` と `CapabilityId` | iterator 系のトレイト辞書に保持し、`effect.stage.iterator.*` を伝播させる |
-| 後段での追跡 | `std.collections.iter.from_generator` や capability 制約付き iterator 実装の Stage 前提 | どの前提で受理されたかを追跡できるようにする |
+| 後段での追跡 | `base.builtin.iter.from_generator` や capability 制約付き iterator 実装の Stage 前提 | どの前提で受理されたかを追跡できるようにする |
 
 診断・監査への出力は[§23.1](#231-診断監査への出力)、運用上の位置付けは[§23.2](#232-運用上の位置付け)を参照する。公開宣言の `source: SourceSpan`・必須 `CapabilityId` と内部 snapshot の表現、型推論から後段への情報保存は F388 で照合する。
 
@@ -1165,7 +1165,7 @@ type IteratorDictInfo = {
 | 責務 | 扱う場所 |
 | --- | --- |
 | iterator 監査メトリクス・CI レポート生成スクリプト | guide・tooling |
-| 具体的な runtime ABI・backend 実装詳細 | [`internal`](../../libraries/std/internal.md) |
+| 具体的な runtime ABI・backend 実装詳細 | [標準ライブラリの内部実装](../../libraries/std/internal.md) |
 
 属性の受理や grant の記録を、registry の同一 ID・stage 検証や実行経路の確認と同一視せず、接続は F389 で追跡する。
 

@@ -37,11 +37,11 @@ fn tokenize_comment() -> Result<string, UnicodeError> {
 }
 
 fn unicode_pipeline() -> Result<List<string>, UnicodeError> {
-  var tokens: List<string> = std.collections.list.empty();
-  tokens = std.collections.list.push_back(tokens, try tokenize_identifier());
-  tokens = std.collections.list.push_back(tokens, try tokenize_number());
-  tokens = std.collections.list.push_back(tokens, try emoji_token("👩‍💻"));
-  tokens = std.collections.list.push_back(tokens, try tokenize_comment());
+  var tokens: List<string> = base.builtin.list.empty();
+  tokens = base.builtin.list.push_back(tokens, try tokenize_identifier());
+  tokens = base.builtin.list.push_back(tokens, try tokenize_number());
+  tokens = base.builtin.list.push_back(tokens, try emoji_token("👩‍💻"));
+  tokens = base.builtin.list.push_back(tokens, try tokenize_comment());
   Ok(tokens)
 }
 

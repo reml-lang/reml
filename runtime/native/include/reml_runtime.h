@@ -86,7 +86,7 @@ typedef enum {
     REML_TAG_OP_LEVEL  = 12, ///< Internal OpBuilder level.
     REML_TAG_GENERATOR = 13, ///< Generator type for yielding and iteration.
     REML_TAG_GENERATOR_FN = 14, ///< Lightweight generator for Generator.from_fn.
-    REML_TAG_ITER_ADAPTER = 15, ///< Internal handle for the `std.collections.iter` adapter.
+    REML_TAG_ITER_ADAPTER = 15, ///< Internal handle for the `base.builtin.iter` adapter.
     REML_TAG_FOREIGN_OWNER = 16, ///< Internal carrier that brings an external allocation owner under Reml reference counting.
     REML_TAG_LIST = 17, ///< Persistent List node that shares ownership of its head and tail.
     REML_TAG_MAP = 18,  ///< Persistent Map that shares ownership of keys and values.
@@ -528,7 +528,7 @@ bool reml_generator_from_fn_pull(void* generator, bool propagating, void** out);
 void* reml_iter_fold_propagating(void* iter, void* init, void* closure);
 
 /**
- * Minimal adapter for `std.collections.iter.from_generator`.
+ * Minimal adapter for `base.builtin.iter.from_generator`.
  */
 typedef struct {
     uint64_t magic;
@@ -1960,7 +1960,7 @@ bool reml_std_text_unicode_eq_bytes(reml_string_t left, reml_string_t right);
 bool reml_std_text_unicode_eq_codepoint(reml_string_t left, reml_string_t right);
 reml_string_t reml_std_text_unicode_to_casefold(reml_string_t value);
 
-/* std.collections / std.collections.iter */
+/* std.collections / base.builtin.iter */
 void* reml_std_collections_list_empty(void);
 void* reml_std_collections_list_push_front(void* list_ptr, void* value_ptr);
 void* reml_std_collections_list_push_back(void* list_ptr, void* value_ptr);

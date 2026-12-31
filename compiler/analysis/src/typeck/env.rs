@@ -3167,7 +3167,7 @@ mod tests {
                 "std.parse.char_lit",
             ),
             (
-                "internal.text_builder.builder",
+                "base.runtime.text_builder.builder",
                 SurfaceRole::InternalHelper,
                 SurfaceVisibility::Internal,
                 "std.text.builder",
@@ -3181,8 +3181,8 @@ mod tests {
         }
 
         assert!(env.lookup_source("std.parse.char_lit").is_some());
-        assert!(env.lookup_source("internal.text_builder.builder").is_none());
-        assert!(env.lookup_source("internal.text_builder.builder").is_none());
+        assert!(env.lookup_source("base.runtime.text_builder.builder").is_none());
+        assert!(env.lookup_source("base.runtime.text_builder.builder").is_none());
     }
 }
 

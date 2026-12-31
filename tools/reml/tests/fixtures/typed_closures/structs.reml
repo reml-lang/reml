@@ -1,5 +1,5 @@
 // 小さい `struct` を受け渡すクロージャと、`Buffer` の要素の読み書きを、いろいろな組み合わせで確かめる。
-use std.collections.buffer as Buffer
+use base.builtin.buffer as Buffer
 
 struct Pair { x: int, y: int }
 struct Mixed { a: i8, b: f32, c: bool, d: u64 }

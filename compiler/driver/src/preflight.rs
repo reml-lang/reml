@@ -1,7 +1,7 @@
 //! MIR の機能を指定されたエンジンで使用できるか、コード生成に入る前に判定する。
 use reml_api_ids::StdApiId;
 use reml_contracts::execution::ExecutionDiagnostic;
-use reml_contracts::stdlib_api::canonical_value_path;
+use reml_contracts::stdlib_api::{canonical_value_path, is_pointer_intrinsic};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -18,7 +18,7 @@ pub fn unsupported_mir_engine_diagnostic(mir: &Path, engine: &str) -> Option<Exe
     {
         ("c_struct", "C 構造体を実行できません", "aot")
     } else if matches!(engine, "orc" | "lli" | "wasi" | "wasm")
-        && uses_standard_namespace(&module, "base.intrinsics.")
+        && uses_standard_operation(&module, is_pointer_intrinsic)
     {
         (
             "c_pointer",
@@ -26,7 +26,7 @@ pub fn unsupported_mir_engine_diagnostic(mir: &Path, engine: &str) -> Option<Exe
             "aot",
         )
     } else if matches!(engine, "wasi" | "wasm")
-        && uses_standard_namespace(&module, "std.concurrency.atomic.")
+        && uses_standard_namespace(&module, "base.intrinsics.atomic.")
     {
         ("shared_atomic", "アトミック操作を実行できません", "aot")
     } else {
@@ -53,6 +53,10 @@ fn uses_execution_graph(module: &Value) -> bool {
 }
 
 fn uses_standard_namespace(module: &Value, prefix: &str) -> bool {
+    uses_standard_operation(module, |path| path.starts_with(prefix))
+}
+
+fn uses_standard_operation(module: &Value, matches: impl Fn(&str) -> bool) -> bool {
     module
         .get("functions")
         .and_then(Value::as_array)
@@ -61,7 +65,7 @@ fn uses_standard_namespace(module: &Value, prefix: &str) -> bool {
         .filter_map(|function| function.get("exprs").and_then(Value::as_array))
         .flatten()
         .filter_map(|expr| expr.get("std_api_id").and_then(Value::as_u64))
-        .any(|id| canonical_value_path(StdApiId(id)).is_some_and(|path| path.starts_with(prefix)))
+        .any(|id| canonical_value_path(StdApiId(id)).is_some_and(|path| matches(&path)))
 }
 
 #[cfg(test)]
@@ -101,7 +105,7 @@ fn graph_feature_is_detected_from_artifacts_and_canonical_operations() {
 fn shared_atomics_are_rejected_before_wasm_codegen() {
     let mir = tempfile::NamedTempFile::new().unwrap();
     let operation = serde_json::json!({"functions": [{"exprs": [{
-        "std_api_id": StdApiId::from_canonical_path("std.concurrency.atomic.load")
+        "std_api_id": StdApiId::from_canonical_path("base.intrinsics.atomic.load")
     }]}]});
     std::fs::write(mir.path(), operation.to_string()).unwrap();
 

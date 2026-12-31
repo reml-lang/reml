@@ -1,6 +1,6 @@
-use std.collections.buffer as Work
-use std.collections.read_view as View
-use std.collections.slot as SlotOps
+use base.builtin.buffer as Work
+use base.builtin.read_view as View
+use base.builtin.slot as SlotOps
 
 fn read(element: &Slot<int>) -> int = element.value
 

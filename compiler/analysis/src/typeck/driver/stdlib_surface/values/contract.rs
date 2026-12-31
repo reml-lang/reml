@@ -663,7 +663,7 @@ pub(in super::super::super) fn apply_stdlib_contract_list(
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
     apply_entries(env, var_gen, |path| {
-        path.starts_with("std.collections.list.")
+        path.starts_with("base.builtin.list.") || path.starts_with("std.collections.list.")
     })
 }
 
@@ -672,7 +672,7 @@ pub(in super::super::super) fn apply_stdlib_contract_iter(
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
     apply_entries(env, var_gen, |path| {
-        path.starts_with("std.collections.iter.")
+        path.starts_with("base.builtin.iter.") || path.starts_with("std.collections.iter.")
     })
 }
 
@@ -681,9 +681,12 @@ pub(in super::super::super) fn apply_stdlib_contract_collection_containers(
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
     apply_entries(env, var_gen, |path| {
-        ["map", "set", "vec", "table", "slot", "buffer", "queue", "read_view", "array"]
+        ["map", "slot", "buffer", "read_view", "array"]
             .iter()
-            .any(|family| path.starts_with(&format!("std.collections.{family}.")))
+            .any(|module| path.starts_with(&format!("base.builtin.{module}.")))
+            || ["buffer", "set", "vec", "table", "queue"]
+                .iter()
+                .any(|module| path.starts_with(&format!("std.collections.{module}.")))
     })
 }
 
@@ -998,7 +1001,7 @@ pub(in super::super::super) fn apply_stdlib_contract_errors(
         .collect::<Vec<_>>();
     assert_eq!(
         registrations.len(),
-        32,
+        19,
         "std.errors contract projection drift"
     );
     for (surface_key, canonical_path, signature_id, binding, _) in registrations {
@@ -1023,8 +1026,6 @@ pub(in super::super::super) fn apply_stdlib_contract_errors(
                     | "std.errors.ensure"
                     | "std.errors.ensure_not_null"
             )
-            || canonical_path.starts_with("std.errors.option.")
-            || canonical_path.starts_with("std.errors.result.")
         {
             assert!(!signature_id.is_empty(), "{canonical_path}");
         } else {
@@ -1044,6 +1045,9 @@ pub(in super::super::super) fn apply_stdlib_contract_errors(
             _ => panic!("errors surface is not owned by family custom hook: {canonical_path}"),
         }
     }
+    apply_entries(env, var_gen, |path| {
+        path.starts_with("base.builtin.option.") || path.starts_with("base.builtin.result.")
+    })?;
     super::apply_std_errors_base(env, var_gen)?;
     super::apply_std_errors_diagnostic(env, var_gen)?;
     let mut registry = ValueRegistryContext::new(env, var_gen);
@@ -1397,8 +1401,7 @@ pub(in super::super::super) fn apply_stdlib_contract_concurrency(
         }
     }
     apply_entries(env, var_gen, |path| {
-        path.starts_with("std.concurrency.atomic.")
-            || path.starts_with("std.concurrency.channel.")
+        path.starts_with("std.concurrency.channel.")
             || path.starts_with("std.concurrency.plan.")
             || path.starts_with("std.concurrency.parallel.")
             || path.starts_with("std.concurrency.sync.")
@@ -1745,20 +1748,20 @@ fn apply_entries(
                 scheme_from_signature(signature, &mut registry)
                     .unwrap_or_else(|reason| panic!("{canonical_path}: {reason}"))
             }
-            FrontendBinding::Custom { id } if canonical_path == "std.collections.iter.collect" => {
+            FrontendBinding::Custom { id } if canonical_path == "base.builtin.iter.collect" => {
                 assert_eq!(binding, "custom", "{canonical_path}");
                 assert_eq!(
-                    id.0, "std.collections.iter.collect.static-witness-scheme-v1",
+                    id.0, "base.builtin.iter.collect.static-witness-scheme-v1",
                     "{canonical_path}"
                 );
                 iter_collect_static_witness_scheme(&mut registry)
             }
             FrontendBinding::Custom { id }
-                if canonical_path == "std.collections.iter.try_collect" =>
+                if canonical_path == "base.builtin.iter.try_collect" =>
             {
                 assert_eq!(binding, "custom", "{canonical_path}");
                 assert_eq!(
-                    id.0, "std.collections.iter.try_collect.static-witness-scheme-v1",
+                    id.0, "base.builtin.iter.try_collect.static-witness-scheme-v1",
                     "{canonical_path}"
                 );
                 iter_try_collect_static_witness_scheme(&mut registry)
@@ -1809,7 +1812,7 @@ fn apply_entries(
                 }
                 scheme
             }
-            FrontendBinding::Custom { id } if canonical_path == "std.collections.list.contains" => {
+            FrontendBinding::Custom { id } if canonical_path == "base.builtin.list.contains" => {
                 assert_eq!(binding, "custom", "{canonical_path}");
                 assert_eq!(id.0, format!("{canonical_path}.eq-scheme-v1"));
                 list_contains_eq_scheme(&mut registry)
@@ -1831,7 +1834,9 @@ fn apply_entries(
                 testing_constraint_scheme(signature, &mut registry)
             }
             FrontendBinding::Custom { id }
-                if angle_constant.is_none() && canonical_path.starts_with("std.math.") =>
+                if angle_constant.is_none()
+                    && (canonical_path.starts_with("std.math.")
+                        || canonical_path.starts_with("base.intrinsics.")) =>
             {
                 assert_eq!(binding, "custom", "{canonical_path}");
                 assert_eq!(
@@ -2017,7 +2022,7 @@ fn portable_math_scheme(canonical_path: &str, registry: &mut ValueRegistryContex
                 ty,
             )
         }
-        "std.math.checked.clamp" => (
+        "std.math.checked_clamp" => (
             vec![],
             IndexMap::new(),
             vec![Type::Builtin(BuiltinType::Float); 3],
@@ -2029,10 +2034,10 @@ fn portable_math_scheme(canonical_path: &str, registry: &mut ValueRegistryContex
                 ],
             ),
         ),
-        "std.math.checked.add"
-        | "std.math.checked.mul"
-        | "std.math.checked.sub"
-        | "std.math.checked.div" => {
+        "base.intrinsics.checked.add"
+        | "base.intrinsics.checked.mul"
+        | "base.intrinsics.checked.sub"
+        | "base.intrinsics.checked.div" => {
             let (variable, ty) = fresh(registry);
             (
                 vec![variable],
@@ -2041,12 +2046,12 @@ fn portable_math_scheme(canonical_path: &str, registry: &mut ValueRegistryContex
                 Type::app("Result", vec![ty, Type::app("ArithmeticError", Vec::new())]),
             )
         }
-        "std.math.checked.pow"
-        | "std.math.checked.shl"
-        | "std.math.checked.shr"
-        | "std.math.bits.logical_shift_right" => {
+        "base.intrinsics.checked.pow"
+        | "base.intrinsics.checked.shl"
+        | "base.intrinsics.checked.shr"
+        | "base.intrinsics.bits.logical_shift_right" => {
             let (variable, ty) = fresh(registry);
-            let result = if canonical_path == "std.math.bits.logical_shift_right" {
+            let result = if canonical_path == "base.intrinsics.bits.logical_shift_right" {
                 ty.clone()
             } else {
                 Type::app(
@@ -2061,7 +2066,7 @@ fn portable_math_scheme(canonical_path: &str, registry: &mut ValueRegistryContex
                 result,
             )
         }
-        "std.math.bits.lowest_one_mask" => {
+        "base.intrinsics.bits.lowest_one_mask" => {
             let (variable, ty) = fresh(registry);
             (
                 vec![variable],
@@ -2070,9 +2075,9 @@ fn portable_math_scheme(canonical_path: &str, registry: &mut ValueRegistryContex
                 ty,
             )
         }
-        "std.math.bits.count_ones" | "std.math.bits.trailing_zeros" | "std.math.bits.is_set" => {
+        "base.intrinsics.bits.count_ones" | "base.intrinsics.bits.trailing_zeros" | "base.intrinsics.bits.is_set" => {
             let (variable, ty) = fresh(registry);
-            let (parameters, result) = if canonical_path == "std.math.bits.is_set" {
+            let (parameters, result) = if canonical_path == "base.intrinsics.bits.is_set" {
                 (vec![ty.clone(), Type::builtin(BuiltinType::Int)], BuiltinType::Bool)
             } else {
                 (vec![ty.clone()], BuiltinType::Int)
@@ -2096,7 +2101,7 @@ fn portable_math_scheme(canonical_path: &str, registry: &mut ValueRegistryContex
             vec![Type::builtin(BuiltinType::Int); 2],
             Type::builtin(BuiltinType::Int),
         ),
-        "std.math.convert.try_into" => {
+        "base.intrinsics.convert.try_into" => {
             let (source_variable, source) = fresh(registry);
             let (target_variable, target) = fresh(registry);
             (
@@ -2109,7 +2114,7 @@ fn portable_math_scheme(canonical_path: &str, registry: &mut ValueRegistryContex
                 ),
             )
         }
-        "std.math.convert.round_into" => {
+        "base.intrinsics.convert.round_into" => {
             let (variable, target) = fresh(registry);
             (
                 vec![variable],
@@ -2166,7 +2171,7 @@ fn portable_math_scheme(canonical_path: &str, registry: &mut ValueRegistryContex
                 ty,
             )
         }
-        "std.math.saturating.add" | "std.math.saturating.sub" => {
+        "base.intrinsics.saturating.add" | "base.intrinsics.saturating.sub" => {
             let (variable, ty) = fresh(registry);
             (
                 vec![variable],
@@ -2202,7 +2207,7 @@ fn portable_math_scheme(canonical_path: &str, registry: &mut ValueRegistryContex
                 Type::app("Result", vec![ty, Type::app("DomainError", Vec::new())]),
             )
         }
-        "std.math.wrapping.add" => {
+        "base.intrinsics.wrapping.add" => {
             let (variable, ty) = fresh(registry);
             (
                 vec![variable],
@@ -2222,7 +2227,7 @@ fn portable_math_scheme(canonical_path: &str, registry: &mut ValueRegistryContex
         trait_obligations: Vec::new(),
         effects: if matches!(
             canonical_path,
-            "std.math.bits.logical_shift_right" | "std.math.bits.is_set"
+            "base.intrinsics.bits.logical_shift_right" | "base.intrinsics.bits.is_set"
                 | "std.math.modular.mul" | "std.math.modular.pow" | "std.math.div_ceil"
         ) {
             BTreeSet::from(["panic".into()])
@@ -2286,7 +2291,7 @@ fn iter_collect_static_witness_scheme(registry: &mut ValueRegistryContext<'_>) -
         .env
         .trait_identity("Collector")
         .cloned()
-        .unwrap_or_else(|| TraitIdentity::local("std.collections.iter", "Collector"));
+        .unwrap_or_else(|| TraitIdentity::local("base.builtin.iter", "Collector"));
 
     Scheme {
         unresolved_effects: false,
@@ -2333,7 +2338,7 @@ fn iter_try_collect_static_witness_scheme(registry: &mut ValueRegistryContext<'_
         .env
         .trait_identity("Collector")
         .cloned()
-        .unwrap_or_else(|| TraitIdentity::local("std.collections.iter", "Collector"));
+        .unwrap_or_else(|| TraitIdentity::local("base.builtin.iter", "Collector"));
 
     Scheme {
         unresolved_effects: false,

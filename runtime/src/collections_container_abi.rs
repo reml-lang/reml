@@ -29,7 +29,7 @@ pub extern "C" fn Iter_u002Ecollect_list(iter_ptr: *mut c_void) -> *mut c_void {
 pub extern "C" fn reml_iter_collect_list_propagating(iter_ptr: *mut c_void) -> *mut c_void {
     runtime_collect_list_propagating(
         iter_ptr,
-        "std.collections.iter.collect_list",
+        "base.builtin.iter.collect_list",
         "collections.iter.invalid_input",
     )
 }

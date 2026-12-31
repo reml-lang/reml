@@ -470,7 +470,7 @@ fn surfaces(error: ParseError) -> Parser<()> {
   let _: Parser<()> = std.parse.expect_symbol("=>")
   let _: Parser<int> = std.parse.fail("failed")
   let _: Parser<int> = std.parse.fail_error(error)
-  let _: Parser<int> = std.parse.fail_with_expectations("expected", std.collections.list.singleton("int"), "word")
+  let _: Parser<int> = std.parse.fail_with_expectations("expected", base.builtin.list.singleton("int"), "word")
   let _: Parser<string> = std.parse.float()
   let _: Parser<()> = std.parse.forbid_bidi_controls()
   let _: Parser<string> = std.parse.grapheme()

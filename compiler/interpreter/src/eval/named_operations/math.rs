@@ -126,24 +126,24 @@ pub(in crate::eval) fn call(
             Ok(ordering_value(order))
         }
         (
-            "std.math.saturating.add" | "std.math.saturating.sub" | "std.math.wrapping.add",
+            "base.intrinsics.saturating.add" | "base.intrinsics.saturating.sub" | "base.intrinsics.wrapping.add",
             [MirValue::Int(left), MirValue::Int(right)],
         ) => {
             let (left, right) = (*left as i64, *right as i64);
             Ok(MirValue::Int(i128::from(match name {
-                "std.math.saturating.add" => left.saturating_add(right),
-                "std.math.saturating.sub" => left.saturating_sub(right),
+                "base.intrinsics.saturating.add" => left.saturating_add(right),
+                "base.intrinsics.saturating.sub" => left.saturating_sub(right),
                 _ => left.wrapping_add(right),
             })))
         }
         (
-            "std.math.saturating.add" | "std.math.saturating.sub" | "std.math.wrapping.add",
+            "base.intrinsics.saturating.add" | "base.intrinsics.saturating.sub" | "base.intrinsics.wrapping.add",
             [MirValue::UInt(left), MirValue::UInt(right)],
         ) => {
             let (left, right) = (*left as u64, *right as u64);
             Ok(MirValue::UInt(u128::from(match name {
-                "std.math.saturating.add" => left.saturating_add(right),
-                "std.math.saturating.sub" => left.saturating_sub(right),
+                "base.intrinsics.saturating.add" => left.saturating_add(right),
+                "base.intrinsics.saturating.sub" => left.saturating_sub(right),
                 _ => left.wrapping_add(right),
             })))
         }
@@ -157,10 +157,10 @@ pub(in crate::eval) fn call(
                 Err(error) => adt("Err", vec![adt(error.constructor(), Vec::new())]),
             })
         }
-        ("std.math.bits.count_ones", [value])
-        | ("std.math.bits.trailing_zeros", [value])
-        | ("std.math.bits.lowest_one_mask", [value])
-        | ("std.math.bits.is_set", [value, MirValue::Int(_)]) => {
+        ("base.intrinsics.bits.count_ones", [value])
+        | ("base.intrinsics.bits.trailing_zeros", [value])
+        | ("base.intrinsics.bits.lowest_one_mask", [value])
+        | ("base.intrinsics.bits.is_set", [value, MirValue::Int(_)]) => {
             let ty = match &expr.kind {
                 MirWireExprKind::Call { args, .. } if !args.is_empty() => {
                     FixedIntegerType::from_type_token(&machine.expr(function, args[0])?.ty)
@@ -186,7 +186,7 @@ pub(in crate::eval) fn call(
                             error.diagnostic_message(),
                         )
                     })
-            } else if name == "std.math.bits.lowest_one_mask" {
+            } else if name == "base.intrinsics.bits.lowest_one_mask" {
                 let lowest = value & value.wrapping_neg();
                 if ty.signed {
                     let sign_bit = 1_i128 << (ty.bits - 1);
@@ -194,7 +194,7 @@ pub(in crate::eval) fn call(
                 } else {
                     Ok(MirValue::UInt(lowest as u128))
                 }
-            } else if name == "std.math.bits.trailing_zeros" {
+            } else if name == "base.intrinsics.bits.trailing_zeros" {
                 let zeros = (value as u64).trailing_zeros().min(u32::from(ty.bits));
                 Ok(MirValue::Int(i128::from(zeros)))
             } else {
@@ -226,7 +226,7 @@ pub(in crate::eval) fn call(
                 ),
             }
         }
-        ("std.math.bits.logical_shift_right", [value, MirValue::Int(count)]) => {
+        ("base.intrinsics.bits.logical_shift_right", [value, MirValue::Int(count)]) => {
             binary("lshr", value.clone(), MirValue::Int(*count), &expr.ty).map_err(|message| {
                 at_expr(
                     &machine.program.functions[function].wire.name,
@@ -249,7 +249,7 @@ pub(in crate::eval) fn call(
             "numeric precision argument mismatch",
         )),
         (
-            "std.math.clamp" | "std.math.checked.clamp",
+            "std.math.clamp" | "std.math.checked_clamp",
             [MirValue::Float(value), MirValue::Float(min), MirValue::Float(max)],
         ) => {
             let result = float_math::checked_clamp(*value, *min, *max);
@@ -275,13 +275,13 @@ pub(in crate::eval) fn call(
             })
         }
         (
-            "std.math.checked.add"
-            | "std.math.checked.sub"
-            | "std.math.checked.mul"
-            | "std.math.checked.div"
-            | "std.math.checked.pow"
-            | "std.math.checked.shl"
-            | "std.math.checked.shr",
+            "base.intrinsics.checked.add"
+            | "base.intrinsics.checked.sub"
+            | "base.intrinsics.checked.mul"
+            | "base.intrinsics.checked.div"
+            | "base.intrinsics.checked.pow"
+            | "base.intrinsics.checked.shl"
+            | "base.intrinsics.checked.shr",
             [left, right],
         ) => {
             let integer_type = expr
@@ -299,25 +299,25 @@ pub(in crate::eval) fn call(
                 ));
             };
             let evaluated = match name {
-                "std.math.checked.add" => {
+                "base.intrinsics.checked.add" => {
                     evaluate_in_range(FixedIntegerOperator::Add, ty, left, right)
                 }
-                "std.math.checked.sub" => {
+                "base.intrinsics.checked.sub" => {
                     evaluate_in_range(FixedIntegerOperator::Subtract, ty, left, right)
                 }
-                "std.math.checked.mul" => {
+                "base.intrinsics.checked.mul" => {
                     evaluate_in_range(FixedIntegerOperator::Multiply, ty, left, right)
                 }
-                "std.math.checked.div" => {
+                "base.intrinsics.checked.div" => {
                     evaluate_in_range(FixedIntegerOperator::Divide, ty, left, right)
                 }
-                "std.math.checked.pow" => {
+                "base.intrinsics.checked.pow" => {
                     evaluate_with_count(IntegerCountOperation::Power, ty, left, right)
                 }
-                "std.math.checked.shl" => {
+                "base.intrinsics.checked.shl" => {
                     evaluate_with_count(IntegerCountOperation::ShiftLeft, ty, left, right)
                 }
-                "std.math.checked.shr" => {
+                "base.intrinsics.checked.shr" => {
                     evaluate_with_count(IntegerCountOperation::ShiftRight, ty, left, right)
                 }
                 _ => unreachable!("operation was matched"),
@@ -330,7 +330,7 @@ pub(in crate::eval) fn call(
             machine.allocate(result)
         }
         (
-            "std.math.convert.round_into",
+            "base.intrinsics.convert.round_into",
             [MirValue::Float(value), MirValue::Constructor { name: mode, .. }],
         ) => {
             let mode = float_math::RoundingMode::ALL
@@ -364,7 +364,7 @@ pub(in crate::eval) fn call(
             };
             machine.allocate(result)
         }
-        ("std.math.convert.try_into", [value]) => {
+        ("base.intrinsics.convert.try_into", [value]) => {
             let target = conversion_target(&expr.ty);
             let (Some((target, (min, max))), Some(value)) = (
                 target.and_then(|target| target.bounds().map(|bounds| (target, bounds))),

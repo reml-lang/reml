@@ -233,7 +233,7 @@ fn numbers() -> Generator<int> {
 
 型と文脈の規則は[`yield` と `Generator` 型](#c43-yield-と-generator-型)を参照してください。
 
-> **実装注記（2026-12-02）。** 型検査は、送出要素型から求めた `Generator<T>` と戻り値注釈を照合します。公開MIRとDarwin arm64のLLVM AOTで、生成器を遅延構築し、`std.collections.iter.from_generator` で値を取得できることを確認しました。複数回の送出、`Unit` の送出、入れ子、途中での打ち切りも実行しました。 型と実行の検証記録
+> **実装注記（2026-12-02）。** 型検査は、送出要素型から求めた `Generator<T>` と戻り値注釈を照合します。公開MIRとDarwin arm64のLLVM AOTで、生成器を遅延構築し、`base.builtin.iter.from_generator` で値を取得できることを確認しました。複数回の送出、`Unit` の送出、入れ子、途中での打ち切りも実行しました。 型と実行の検証記録
 
 <a name="c43-yield-と-generator-型"></a>
 <a name="yield-と-generator-型"></a>
@@ -260,7 +260,7 @@ fn numbers() -> Generator<int> {
 
 **実装注記（2026-12-02）**。型検査では、送出要素型から `Generator<T>` を求めて戻り値注釈と照合する。内側のラムダの送出はそのラムダの型で検査し、`spawn` の中での送出は拒否する。
 
-公開MIRとDarwin arm64のLLVM AOTでは、注釈付きの生成器と戻り値注釈を省略したラムダを、`std.collections.iter.from_generator` を経由して再開できる。MIRでは再開時にローカル束縛と残りの計算を復元する。 型と実行の検証記録
+公開MIRとDarwin arm64のLLVM AOTでは、注釈付きの生成器と戻り値注釈を省略したラムダを、`base.builtin.iter.from_generator` を経由して再開できる。MIRでは再開時にローカル束縛と残りの計算を復元する。 型と実行の検証記録
 
 [既存の検証入力](../../tests/conformance/documents/spec/1-1-syntax/generator_values.reml)も、宣言例と拒否の記録として保持する。
 

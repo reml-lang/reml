@@ -1,4 +1,4 @@
-use std.collections.list as List
+use base.builtin.list as List
 
 fn numbers() -> Iter<i64> {
   let _ = std.io.println("iter source")

@@ -1,5 +1,5 @@
 use std.io as Fs
-use std.errors.result as Errors
+use base.builtin.result as Errors
 use std.text as Text
 
 type EmptyReader = new Unit

@@ -41,7 +41,7 @@ fn render(state: State, flags: CMutPtr<u32>, time: CPtr<TimeStamp>, bus: u32, fr
 
 /// 0で埋めた領域を、`T` の `count` 個分確保する。
 fn zeroed<T: CValue>(count: int) -> CMutPtr<T> = unsafe {
-  let size: Result<u64, NumericConversionError> = std.math.convert.try_into(type(MemoryLayout<T>).stride)
+  let size: Result<u64, NumericConversionError> = base.intrinsics.convert.try_into(type(MemoryLayout<T>).stride)
   match size with
   | Ok(size) -> C.cast_mut(calloc(count as u64, size))
   | Err(_) -> panic("大きさが範囲外")

@@ -1,6 +1,6 @@
 // 総称関数を `int` や `float` で呼んでも、ほかの型で呼んだときと同じ規則の結果になる。
 
-use std.collections.buffer as Buffer
+use base.builtin.buffer as Buffer
 
 struct Point { x: int, y: int }
 

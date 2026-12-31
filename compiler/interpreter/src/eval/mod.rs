@@ -437,13 +437,13 @@ fn execution_graph_callback_symbol(value: &MirValue) -> Option<String> {
 }
 
 fn error_callback_path(id: StdApiId) -> Option<&'static str> {
-    const OPTION_AND_THEN: StdApiId = StdApiId::from_canonical_path("std.errors.option.and_then");
-    const RESULT_AND_THEN: StdApiId = StdApiId::from_canonical_path("std.errors.result.and_then");
-    const MAP_ERROR: StdApiId = StdApiId::from_canonical_path("std.errors.result.map_error");
+    const OPTION_AND_THEN: StdApiId = StdApiId::from_canonical_path("base.builtin.option.and_then");
+    const RESULT_AND_THEN: StdApiId = StdApiId::from_canonical_path("base.builtin.result.and_then");
+    const MAP_ERROR: StdApiId = StdApiId::from_canonical_path("base.builtin.result.map_error");
     match id {
-        OPTION_AND_THEN => Some("std.errors.option.and_then"),
-        RESULT_AND_THEN => Some("std.errors.result.and_then"),
-        MAP_ERROR => Some("std.errors.result.map_error"),
+        OPTION_AND_THEN => Some("base.builtin.option.and_then"),
+        RESULT_AND_THEN => Some("base.builtin.result.and_then"),
+        MAP_ERROR => Some("base.builtin.result.map_error"),
         _ => None,
     }
 }
@@ -1751,7 +1751,7 @@ impl<'a> Machine<'a> {
                 } else if self.program.function_indices.contains_key(&name)
                     || expr.std_api_id.is_some()
                     || is_registered_std_operation(&name)
-                    || name == "internal.std.parse.plan.run_json"
+                    || name == "std.parse.plan.run_json"
                 {
                     let name = expr
                         .std_api_id
@@ -3316,11 +3316,11 @@ impl<'a> Machine<'a> {
             .std_api_id
             .is_some_and(|id| {
                 [
-                    "std.collections.list.head",
-                    "std.collections.list.get",
-                    "std.collections.list.is_empty",
-                    "std.collections.list.len",
-                    "std.collections.list.length",
+                    "base.builtin.list.head",
+                    "base.builtin.list.get",
+                    "base.builtin.list.is_empty",
+                    "base.builtin.list.len",
+                    "base.builtin.list.length",
                 ]
                 .iter()
                 .any(|path| id == StdApiId::from_canonical_path(path))
@@ -3477,7 +3477,7 @@ impl<'a> Machine<'a> {
                 .map(Flow::Continue);
         }
         if let Some(name) = named_callee {
-            if name == "internal.std.parse.plan.run_json" {
+            if name == "std.parse.plan.run_json" {
                 return self
                     .call_named_operation(function, expr, &name, argument_values)
                     .map(Flow::Continue);
@@ -3672,7 +3672,11 @@ impl<'a> Machine<'a> {
                 .map(Flow::Continue),
             MirValue::String(name) if name.starts_with("@callable:") => {
                 let name = &name[10..];
-                if name.starts_with("std.errors.") || matches!(name, "Box.of" | "Box.unbox") {
+                if name.starts_with("base.builtin.option.")
+                    || name.starts_with("base.builtin.result.")
+                    || name.starts_with("std.errors.")
+                    || matches!(name, "Box.of" | "Box.unbox")
+                {
                     if let Some(flow) =
                         self.call_prelude_adt_operation(function, expr, name, &argument_values)?
                     {
@@ -3779,6 +3783,8 @@ impl<'a> Machine<'a> {
     ) -> Result<Option<Flow>, MirDiagnostic> {
         if !name.starts_with("Option.")
             && !name.starts_with("Result.")
+            && !name.starts_with("base.builtin.option.")
+            && !name.starts_with("base.builtin.result.")
             && !name.starts_with("std.errors.")
             && !matches!(name, "Box.of" | "Box.unbox")
         {
@@ -3989,7 +3995,7 @@ impl<'a> Machine<'a> {
                 None if unary(value, "None") == Some(None) => adt("None", Vec::new()),
                 None => return Err(mismatch("Option.map requires Option")),
             },
-            ("Option.and_then" | "std.errors.option.and_then", [value, mapper]) => {
+            ("Option.and_then" | "base.builtin.option.and_then", [value, mapper]) => {
                 match unary(value, "Some") {
                     Some(Some(value)) => {
                         return self.call_adt_callback(
@@ -4044,7 +4050,7 @@ impl<'a> Machine<'a> {
                 None if unary(value, "Err").is_some() => value.clone(),
                 None => return Err(mismatch("Result.map requires Result")),
             },
-            ("Result.map_err" | "std.errors.result.map_error", [value, mapper]) => {
+            ("Result.map_err" | "base.builtin.result.map_error", [value, mapper]) => {
                 match unary(value, "Err") {
                     Some(Some(error)) => {
                         return self.call_adt_callback(
@@ -4060,7 +4066,7 @@ impl<'a> Machine<'a> {
                     None => return Err(mismatch("Result.map_err requires Result")),
                 }
             }
-            ("Result.and_then" | "std.errors.result.and_then", [value, mapper]) => {
+            ("Result.and_then" | "base.builtin.result.and_then", [value, mapper]) => {
                 match unary(value, "Ok") {
                     Some(Some(payload)) => {
                         return self.call_adt_callback(

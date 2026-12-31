@@ -1,4 +1,4 @@
-use std.math.bits as Bits
+use base.intrinsics.bits as Bits
 use std.math.modular as Mod
 
 fn main() -> int {

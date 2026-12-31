@@ -24,8 +24,8 @@
 
 | 入口・名前空間 | 本章での役割 |
 | --- | --- |
-| `std.errors` | 失敗制御と基本分岐の最小公開面。`Option` / `Result` / `Never`と`ensure`系、`try`伝播の前提を確認する |
-| `std.errors.option`、`std.errors.result` | Option/Result操作の正準namespace。[§2](#2-失敗制御プリミティブ)で基本操作とPrelude互換表記の対応を確認する |
+| `std.errors` | 失敗制御と基本分岐の最小公開面。`ensure`系、`try`伝播の前提を確認する |
+| `base.builtin.option`、`base.builtin.result` | Option/Result操作の正準namespace。[§2](#2-失敗制御プリミティブ)で基本操作とPrelude互換表記の対応を確認する |
 | `std.errors.diagnostic` | 診断の公開構造、builder、変換の正準namespace。`from_error`や`with_domain`はこの深い名前空間から明示importする |
 
 旧版の暗黙導入と、`ensure` のengineごとの実行範囲は検証台帳に残す。 C26 の検証記録 F215
@@ -132,25 +132,25 @@ pub type Result<T, E> =
 
 効果欄は各宣言の契約を示す。callbackに伴う効果の収集と検査は[効果と Capability](../../../spec/control/effects.md)に従い、APIに`@pure`とあることを理由にcallbackのI/Oを消去したり、呼出し側の純粋性検査を免除したりしない。現高階call経由の差はF31、`Result.expect`の`Display`制約の接続はF216で照合する。
 
-**正準namespaceと互換表記:** `std.errors.option`と`std.errors.result`が正準namespaceである。組込みADT表現を作り直すものではなく、Prelude互換表記と同じ型意味論・遅延評価規則を共有する。次の宣言は、その正準入口を示す。
+**正準namespaceと互換表記:** `base.builtin.option`と`base.builtin.result`が正準namespaceである。組込みADT表現を作り直すものではなく、Prelude互換表記と同じ型意味論・遅延評価規則を共有する。次の宣言は、その正準入口を示す。
 
 ```reml
-pub fn std.errors.option.none<T>() -> Option<T>
-pub fn std.errors.option.some<T>(value: T) -> Option<T>
-pub fn std.errors.option.map<T, U>(option: Option<T>, f: (T) -> U) -> Option<U>
-pub fn std.errors.option.and_then<T, U>(option: Option<T>, f: (T) -> Option<U>) -> Option<U>
-pub fn std.errors.option.ok_or<T, E>(option: Option<T>, err: () -> E) -> Result<T, E>
-pub fn std.errors.result.err<T, E>(error: E) -> Result<T, E>
-pub fn std.errors.result.and_then<T, U, E>(result: Result<T, E>, f: (T) -> Result<U, E>) -> Result<U, E>
-pub fn std.errors.result.is_err<T, E>(result: Result<T, E>) -> bool
-pub fn std.errors.result.is_ok<T, E>(result: Result<T, E>) -> bool
-pub fn std.errors.result.map<T, U, E>(result: Result<T, E>, f: (T) -> U) -> Result<U, E>
-pub fn std.errors.result.map_error<T, E, F>(result: Result<T, E>, f: (E) -> F) -> Result<T, F>
-pub fn std.errors.result.ok<T, E>(value: T) -> Result<T, E>
-pub fn std.errors.result.unwrap_or<T, E>(result: Result<T, E>, fallback: T) -> T
+pub fn base.builtin.option.none<T>() -> Option<T>
+pub fn base.builtin.option.some<T>(value: T) -> Option<T>
+pub fn base.builtin.option.map<T, U>(option: Option<T>, f: (T) -> U) -> Option<U>
+pub fn base.builtin.option.and_then<T, U>(option: Option<T>, f: (T) -> Option<U>) -> Option<U>
+pub fn base.builtin.option.ok_or<T, E>(option: Option<T>, err: () -> E) -> Result<T, E>
+pub fn base.builtin.result.err<T, E>(error: E) -> Result<T, E>
+pub fn base.builtin.result.and_then<T, U, E>(result: Result<T, E>, f: (T) -> Result<U, E>) -> Result<U, E>
+pub fn base.builtin.result.is_err<T, E>(result: Result<T, E>) -> bool
+pub fn base.builtin.result.is_ok<T, E>(result: Result<T, E>) -> bool
+pub fn base.builtin.result.map<T, U, E>(result: Result<T, E>, f: (T) -> U) -> Result<U, E>
+pub fn base.builtin.result.map_error<T, E, F>(result: Result<T, E>, f: (E) -> F) -> Result<T, F>
+pub fn base.builtin.result.ok<T, E>(value: T) -> Result<T, E>
+pub fn base.builtin.result.unwrap_or<T, E>(result: Result<T, E>, fallback: T) -> T
 ```
 
-`Option.and_then` と `Result.and_then` は、それぞれの正準 `and_then` へのPrelude表記です。`Result.map_err` は `std.errors.result.map_error` へ解決します。`is_ok` と `is_err` はpayloadを消費せずにtagを確認します。
+`Option.and_then` と `Result.and_then` は、それぞれの正準 `and_then` へのPrelude表記です。`Result.map_err` は `base.builtin.result.map_error` へ解決します。`is_ok` と `is_err` はpayloadを消費せずにtagを確認します。
 
 公開MIRのPrelude操作は[§9](#9-公開mirの組込みadt操作)、ガードのengine別の実行範囲はF215で確認する。
 
@@ -209,7 +209,7 @@ pub fn std.errors.result.unwrap_or<T, E>(result: Result<T, E>, fallback: T) -> T
 
 ```reml
 use std.errors as Errors
-use std.collections.map as MapOps
+use base.builtin.map as MapOps
 
 type User = { name: string }
 
@@ -1142,7 +1142,7 @@ supervisorの正準コードは`async.supervisor.capability_missing`、`async.su
 
 ### 8.21 `Option.match` / `Result.match` の診断運用
 
-`Option.match`と`Result.match`は、variantに対応するcallbackの結果を返す分岐補助である。正準namespaceは`std.errors.option`と`std.errors.result`であり、署名と評価規則は[§2.2](#22-基本操作)に従う。本節では、その分岐を診断の生成・整形へつなぐ方法を定める。
+`Option.match`と`Result.match`は、variantに対応するcallbackの結果を返す分岐補助である。正準namespaceは`base.builtin.option`と`base.builtin.result`であり、署名と評価規則は[§2.2](#22-基本操作)に従う。本節では、その分岐を診断の生成・整形へつなぐ方法を定める。
 
 両側のcallbackは同じ返値型`R`を返す。`R`に`Diagnostic`を選べば、CLI / LSP / batch処理で同じ分岐構造を使って診断値を構築できる。診断を返すことと、出力経路へ発行することは別であり、発行責務は[§8.4](#84-ピュア構築と発行責務の分離)に従う。
 
@@ -1169,7 +1169,7 @@ supervisorの正準コードは`async.supervisor.capability_missing`、`async.su
 
 `Option.match`で欠損を診断へ昇格する場合は、後段で再試行できるか、利用者による入力修正が必要かをseverityやhintへ反映する。欠損を通常の分岐として扱うかどうかの判断は前々節に従い、すべての`None`を一律にエラーへ変えない。
 
-`std.errors.result.tap_err`や`std.errors.option.tap_some`で観測を挟む場合も、最終的な公開エラー面は共通`Diagnostic`へ正規化する。`tap_*`は元のvariantと内包値を保つ操作であり、診断への型変換や実際の送出は、それを担う処理で行う。callbackの条件・効果と観測後の値は[§2.2](#22-基本操作)・[§2.3](#23-契約と遅延評価)、観測から診断へ変換する構成は[§5](#5-パターン補助と診断連携)で確認する。正準名の`tap_*`呼出しとPrelude表記の実装差もF237に含める。
+`base.builtin.result.tap_err`や`base.builtin.option.tap_some`で観測を挟む場合も、最終的な公開エラー面は共通`Diagnostic`へ正規化する。`tap_*`は元のvariantと内包値を保つ操作であり、診断への型変換や実際の送出は、それを担う処理で行う。callbackの条件・効果と観測後の値は[§2.2](#22-基本操作)・[§2.3](#23-契約と遅延評価)、観測から診断へ変換する構成は[§5](#5-パターン補助と診断連携)で確認する。正準名の`tap_*`呼出しとPrelude表記の実装差もF237に含める。
 
 ## 9. 公開MIRの組込みADT操作
 

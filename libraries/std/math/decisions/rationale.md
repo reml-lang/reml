@@ -4,9 +4,9 @@
 
 ## N52 検査付き整数演算と `clamp` の境界
 
-2026-12-02 JST 採用。`std.math.checked.add`、`sub`、`mul`、`div` の返値を `Result<T, ArithmeticError>` に揃える。整数の表現範囲を超える場合は `Err(Overflow)`、除数がゼロの場合は `Err(DivisionByZero)` を返す。呼び出し元は複数の演算の失敗を `try` で伝播できる。これまで加減乗算の `Some` / `None` を処理していた箇所は `Ok` / `Err` に移行する。 [検査付き整数演算の現行仕様](../reference.md#42-検査付き演算変換と三角関数) 伝播構文の決定
+2026-12-02 JST 採用。`base.intrinsics.checked.add`、`sub`、`mul`、`div` の返値を `Result<T, ArithmeticError>` に揃える。整数の表現範囲を超える場合は `Err(Overflow)`、除数がゼロの場合は `Err(DivisionByZero)` を返す。呼び出し元は複数の演算の失敗を `try` で伝播できる。これまで加減乗算の `Some` / `None` を処理していた箇所は `Ok` / `Err` に移行する。 [検査付き整数演算の現行仕様](../../../base/intrinsics/reference.md#整数の演算) 伝播構文の決定
 
-`std.math.clamp` は下限が上限を超える場合や、上下限のいずれかが `NaN` の場合に `panic` で知らせる。下限と上限が等しい範囲は有効とする。境界を外部入力から受け取る箇所向けに、同じ条件を検査し、不正な境界で `Err` を返す `std.math.checked.clamp` を設ける。境界エラーは `ClampError` とし、逆順は `ReversedBounds`、上限か下限がNaNなら `NaNBound` で区別する。 [通常の `clamp` の現行仕様](../reference.md#4-数値プリミティブと集計)
+`std.math.clamp` は下限が上限を超える場合や、上下限のいずれかが `NaN` の場合に `panic` で知らせる。下限と上限が等しい範囲は有効とする。境界を外部入力から受け取る箇所向けに、同じ条件を検査し、不正な境界で `Err` を返す `std.math.checked_clamp` を設ける。境界エラーは `ClampError` とし、逆順は `ReversedBounds`、上限か下限がNaNなら `NaNBound` で区別する。 [通常の `clamp` の現行仕様](../reference.md#4-数値プリミティブと集計)
 
 仕様・処理系への反映時には、加減乗除の成功とオーバーフロー、除数ゼロ、複数の演算からの `try` による伝播を確認する。両方の `clamp` について、通常範囲、上下限が等しい範囲、逆順、下限または上限が `NaN` の場合を公開実行経路で確認する。 変更前の公開実行結果
 

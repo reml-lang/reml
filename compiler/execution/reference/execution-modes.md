@@ -409,13 +409,13 @@ LLVM・QBE・Cranelift のネイティブ AOT では、ソースの `panic`、�
 
 ##### イテレータとコレクション
 
-MIR インタープリタとネイティブ AOT の LLVM・QBE・Cranelift では、`Generator.from_fn` と `std.collections.iter.from_generator`、または `std.collections.list.iter` で作った列に、`map`・`filter`・`take` を連結して `fold` または `try_fold` に渡せる。QBE と Cranelift は対応する要素型の `List` を `empty`、`singleton`、`push_front` で構築できる。生成器の `None` は列の終端、`Some(None)` は値が `None` の1要素を表す。`try_fold` は最初の `Err` で走査を止め、その値を返す。畳み込みで列を走査する間に生成器、変換関数、選別の判定関数、畳み込み関数のいずれかが panic すると、後続のコールバックや次の要素の取得を行う前に走査を終える。ネイティブランタイムは一時要素と蓄積値の所有参照を解放し、呼び出し元の `defer` へ失敗を伝える。
+MIR インタープリタとネイティブ AOT の LLVM・QBE・Cranelift では、`Generator.from_fn` と `base.builtin.iter.from_generator`、または `base.builtin.list.iter` で作った列に、`map`・`filter`・`take` を連結して `fold` または `try_fold` に渡せる。QBE と Cranelift は対応する要素型の `List` を `empty`、`singleton`、`push_front` で構築できる。生成器の `None` は列の終端、`Some(None)` は値が `None` の1要素を表す。`try_fold` は最初の `Err` で走査を止め、その値を返す。畳み込みで列を走査する間に生成器、変換関数、選別の判定関数、畳み込み関数のいずれかが panic すると、後続のコールバックや次の要素の取得を行う前に走査を終える。ネイティブランタイムは一時要素と蓄積値の所有参照を解放し、呼び出し元の `defer` へ失敗を伝える。
 
 同じ列を `collect_list` や `collect_buffer` に渡すと、訪問順の独立したコレクションと監査情報を `CollectOutcome` として受け取れる。上流の panic では列の走査を止め、収集済みの要素を解放して、呼び出し元の `defer` へ失敗を伝える。`collect_buffer` の実行は公開 MIR と macOS arm64 の LLVM AOT・LLVM JIT（`lli`）で確認している。 [List の収集結果と所有権](../../../libraries/std/collections/reference.md#511-collect_list-current-runtime-abi)、[Buffer の収集結果と所有権](../../../libraries/std/collections/reference.md#512-collect_buffer-の収集結果と所有権)
 
 GNU/Linux x86-64 の LLVM AOT は、`Buffer` のリストからの構築、`for` での直接走査、走査用の借用が終わった後の添字更新に対応する。直接 LLVM と MLIR のいずれでも `new`、`len`、`get`、`set` を利用できる。この範囲に `push`、`freeze`、`generate`、標準 I/O のバッファは含まない。通常退出と panic 時の実行記録
 
-Linux GNU arm64 の LLVM AOT は、リスト生成節の一時領域に必要な `std.collections.buffer.new` と `std.collections.buffer.push` を提供する。完成したリストの取り出しには一時領域専用の内部操作を使う。公開の `freeze`、`set`、他の格納操作や標準 I/O の対応範囲は個別に判定する。[対象別の検査](../../backend/llvm/src/integration/tests/reader.rs)
+Linux GNU arm64 の LLVM AOT は、リスト生成節の一時領域に必要な `base.builtin.buffer.new` と `base.builtin.buffer.push` を提供する。完成したリストの取り出しには一時領域専用の内部操作を使う。公開の `freeze`、`set`、他の格納操作や標準 I/O の対応範囲は個別に判定する。[対象別の検査](../../backend/llvm/src/integration/tests/reader.rs)
 
 `Buffer.generate` と Buffer の直接走査、および `Reader.read_into` と `Reader.read_up_to` は、公開 MIR と macOS arm64 の LLVM AOT・LLVM JIT（`lli`）で実行できる。既存の可変格納・標準 I/O の ABI を利用し、QBE、Cranelift、WASI Preview 2 では `backend.mir.io.buffer_unsupported` を報告する。 実行記録
 
@@ -425,17 +425,17 @@ Linux GNU arm64 の LLVM AOT は、リスト生成節の一時領域に必要な
 
 `collect_table` は同じ短絡・解放規則を使い、成功した Table に入力の訪問順を保持する。`table.iter` でその順序を観測できる。Table の格納操作は公開 MIR と macOS arm64 の LLVM AOT・LLVM JIT（`lli`）で提供する。QBE・Cranelift は、Table を生成する収集や CSV 読み込みを含めて、オブジェクト生成前に診断する。 [Table の収集結果と順序](../../../libraries/std/collections/reference.md#515-collect_table-current-runtime-abi)
 
-Map と Table の収集では、公開の監査フィールドから collector 名、成功時の順序、または重複時の失敗種別と表示用キーを読める。`Map.from_pairs` でも重複時に同じ Map の監査情報を返す。QBE と Cranelift は、比較に対応するキーと `Json` 値を持つ `Map` の `std.collections.map.get` と、取得した `Option<Json>` の `std.encode.json.stringify` を扱う。 [監査メタデータのキーと値](../../../runtime/reference/diagnostics-audit-capabilities.md#111-監査メタデータの最低要件)
+Map と Table の収集では、公開の監査フィールドから collector 名、成功時の順序、または重複時の失敗種別と表示用キーを読める。`Map.from_pairs` でも重複時に同じ Map の監査情報を返す。QBE と Cranelift は、比較に対応するキーと `Json` 値を持つ `Map` の `base.builtin.map.get` と、取得した `Option<Json>` の `std.encode.json.stringify` を扱う。 [監査メタデータのキーと値](../../../runtime/reference/diagnostics-audit-capabilities.md#111-監査メタデータの最低要件)
 
 QBE と Cranelift の `std.errors.diagnostic.from_error` は、標準 `IntoDiagnostic<CollectError>` が解決された直接呼び出しを扱う。診断の `message`・`code`・`audit`・`audit_metadata` を読み取れる。未対応の辞書やフィールド型はオブジェクト生成前に診断する。 [収集エラーの診断への変換](../../../libraries/std/errors/reference.md#32-from_error-と文字列互換入口)
 
-`try_collect` は具体的な Collector の `push` と `finish` が解決された呼び出しを扱う。同じソースプロジェクトのジェネリック関数を具体的な Collector で直接呼ぶ経路では、呼び出し時の witness から関連 Error と二つの callback が確定する。別モジュールにある同じ制約のジェネリック関数へ直接呼び出しを重ねる場合も、最初に選んだ witness を渡す。同名の実装は定義元のモジュールで区別する。MIR とネイティブ AOT の LLVM・QBE・Cranelift は、最初の項目エラーまたは `push` の失敗で取得を止め、失敗元を表す `TryCollectError` を返す。成功時に返すのは `CollectOutcome.value`。生成器、`push`、`finish` の panic は、取得済みの値と builder の解放を伴って呼び出し元の `defer` まで伝わる。QBE・Cranelift は未解決の witness や未対応の型をオブジェクト生成前に診断する。[収集結果・失敗型・所有権](../../../libraries/std/collections/reference.md#191-stdcollectionsitertry_collect)
+`try_collect` は具体的な Collector の `push` と `finish` が解決された呼び出しを扱う。同じソースプロジェクトのジェネリック関数を具体的な Collector で直接呼ぶ経路では、呼び出し時の witness から関連 Error と二つの callback が確定する。別モジュールにある同じ制約のジェネリック関数へ直接呼び出しを重ねる場合も、最初に選んだ witness を渡す。同名の実装は定義元のモジュールで区別する。MIR とネイティブ AOT の LLVM・QBE・Cranelift は、最初の項目エラーまたは `push` の失敗で取得を止め、失敗元を表す `TryCollectError` を返す。成功時に返すのは `CollectOutcome.value`。生成器、`push`、`finish` の panic は、取得済みの値と builder の解放を伴って呼び出し元の `defer` まで伝わる。QBE・Cranelift は未解決の witness や未対応の型をオブジェクト生成前に診断する。[収集結果・失敗型・所有権](../../../libraries/std/collections/reference.md#191-basebuiltinitertry_collect)
 
-三つのネイティブ AOT は共通の callback ABI を使う。Rust 由来のイテレータから列自体の障害が届くと、`TryCollectError::Iter` に詳細と監査情報を保持する。この入力境界を ABI 試験で照合した。公開ソースから生成器の正常終端を共有カーソルで二度観測する試験も行った。 [列の障害と正常終端](../../../libraries/std/collections/reference.md#191-stdcollectionsitertry_collect)
+三つのネイティブ AOT は共通の callback ABI を使う。Rust 由来のイテレータから列自体の障害が届くと、`TryCollectError::Iter` に詳細と監査情報を保持する。この入力境界を ABI 試験で照合した。公開ソースから生成器の正常終端を共有カーソルで二度観測する試験も行った。 [列の障害と正常終端](../../../libraries/std/collections/reference.md#191-basebuiltinitertry_collect)
 
-成功時の `CollectOutcome.audit` は MIR と共通ネイティブランタイムで列の内部状態に合流する。Reml の名前付きリテラルで `CollectOutcome` を組み立てる場合も、QBE と Cranelift は標準ランタイム由来の値と同じフィールド配置を使う。 [成功時の監査情報](../../../libraries/std/collections/reference.md#191-stdcollectionsitertry_collect)
+成功時の `CollectOutcome.audit` は MIR と共通ネイティブランタイムで列の内部状態に合流する。Reml の名前付きリテラルで `CollectOutcome` を組み立てる場合も、QBE と Cranelift は標準ランタイム由来の値と同じフィールド配置を使う。 [成功時の監査情報](../../../libraries/std/collections/reference.md#191-basebuiltinitertry_collect)
 
-標準 `CollectError` を返す Collector が失敗した場合にも、元の失敗を公開結果へ保持し、その監査を列の内部状態に合流させる。関数の直接呼び出しとジェネリック関数への転送では、監査を読む経路を `push` と同じ witness が選ぶ。 [失敗時の監査情報](../../../libraries/std/collections/reference.md#191-stdcollectionsitertry_collect)
+標準 `CollectError` を返す Collector が失敗した場合にも、元の失敗を公開結果へ保持し、その監査を列の内部状態に合流させる。関数の直接呼び出しとジェネリック関数への転送では、監査を読む経路を `push` と同じ witness が選ぶ。 [失敗時の監査情報](../../../libraries/std/collections/reference.md#191-basebuiltinitertry_collect)
 
 ##### 標準 I/O と後始末の診断
 
@@ -469,7 +469,7 @@ QBE と Cranelift は、対応型を持つモジュール直下の `let`・`cons
 
 `cranelift_jit` は `--features cranelift-jit` で有効化されるオプトイン実行エンジンであり、LLVMツールチェインに依存せず `reml_runtime` とリンクして動作する。
 
-実行時は `reml __cranelift-jit-run` による子プロセス分離を行い、タイムアウト・終了コード・パニック時の `REML_PANIC_DIAGNOSTIC_V1` 出力を親プロセスから隔離する。未対応の型や標準API（例: `Buffer<T>`、`std.collections.list.to_iter`、`std.math.round_to`）を含むプログラムは明示的に拒否する。
+実行時は `reml __cranelift-jit-run` による子プロセス分離を行い、タイムアウト・終了コード・パニック時の `REML_PANIC_DIAGNOSTIC_V1` 出力を親プロセスから隔離する。未対応の型や標準API（例: `Buffer<T>`、`base.builtin.list.to_iter`、`std.math.round_to`）を含むプログラムは明示的に拒否する。
 
 external `lli` はfeasibility・診断用driverに限定する。
 

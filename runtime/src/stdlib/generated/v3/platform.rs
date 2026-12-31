@@ -64,8 +64,8 @@ pub(crate) struct GeneratedV3Provider {
 
 #[rustfmt::skip]
 pub(crate) const PROVIDERS: &[GeneratedV3Provider] = &[
-    GeneratedV3Provider { abi_key: "abi:internal:platform.daemon.compat.daemonize", logical_operation: "internal.platform.daemon.compat.daemonize", symbol: "reml_std_platform_system_daemon_daemonize", role: "internal", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:internal:platform.daemon.compat.write_pid_file", logical_operation: "internal.platform.daemon.compat.write_pid_file", symbol: "reml_std_platform_system_daemon_write_pid_file", role: "internal", strength: "strong_rust", target: "native", features: &[] },
+    GeneratedV3Provider { abi_key: "abi:internal:platform.daemon.compat.daemonize", logical_operation: "std.platform.daemon.compat.daemonize", symbol: "reml_std_platform_system_daemon_daemonize", role: "internal", strength: "strong_rust", target: "native", features: &[] },
+    GeneratedV3Provider { abi_key: "abi:internal:platform.daemon.compat.write_pid_file", logical_operation: "std.platform.daemon.compat.write_pid_file", symbol: "reml_std_platform_system_daemon_write_pid_file", role: "internal", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.platform.mac.cocoa.foundation.nsstring_utf16_len", logical_operation: "std.platform.mac.cocoa.foundation.nsstring_utf16_len", symbol: "std_u002Eplatform_u002Emac_u002Ecocoa_u002Efoundation_u002Ensstring_utf16_len", role: "canonical", strength: "platform_specific", target: "apple-darwin", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.platform.posix.process.kill", logical_operation: "std.platform.posix.process.kill", symbol: "reml_std_platform_posix_process_kill_v2", role: "canonical", strength: "platform_specific", target: "unix", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.platform.posix.process.spawn", logical_operation: "std.platform.posix.process.spawn", symbol: "std_u002Eplatform_u002Eposix_u002Eprocess_u002Espawn", role: "canonical", strength: "platform_specific", target: "unix", features: &[] },

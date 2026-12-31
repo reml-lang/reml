@@ -110,7 +110,7 @@ fn format_value(value: Value) -> string {
 
 fn format_assignments(assignments: List<Assignment>) -> string {
   let parts = assignments
-    |> std.collections.list.map(a => format("%s=%s", [a.name, format_value(a.value)]))
+    |> base.builtin.list.map(a => format("%s=%s", [a.name, format_value(a.value)]))
   format("assignments=[%s]", [Text.join(parts, ",")])
 }
 

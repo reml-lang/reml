@@ -1,6 +1,6 @@
 // 捕捉した `Atomic<T>` をタスクの中で変え、読んだ値を変数に束ねる。
-use std.concurrency.atomic as Atomic
-use std.concurrency.atomic.MemoryOrder
+use base.intrinsics.atomic as Atomic
+use base.intrinsics.atomic.MemoryOrder
 
 fn main() -> int = {
   let count = Atomic.new(3)

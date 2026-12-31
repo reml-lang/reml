@@ -1,6 +1,6 @@
 #![allow(dead_code)]
 
-//! Shared core of the `std.collections.iter` facade.
+//! Shared core of the `base.builtin.iter` facade.
 //!
 //! Defines the shared `Iter`, stage and effect types, and collector integration types.
 //! The facade exposes adapters, terminal operations, generators, and FFI witnesses separately.

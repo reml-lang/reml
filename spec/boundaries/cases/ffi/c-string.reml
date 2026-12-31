@@ -25,8 +25,8 @@ unsafe fn main() -> i64 {
 }
 
 unsafe fn verify_raw_view() -> bool {
-  let one: Result<size_t, NumericConversionError> = std.math.convert.try_into(1);
-  let two: Result<size_t, NumericConversionError> = std.math.convert.try_into(2);
+  let one: Result<size_t, NumericConversionError> = base.intrinsics.convert.try_into(1);
+  let two: Result<size_t, NumericConversionError> = base.intrinsics.convert.try_into(2);
   match (one, two) {
     | (Ok(one_byte), Ok(two_bytes)) -> unsafe {
         let zero: u8 = 0;

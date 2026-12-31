@@ -24,7 +24,7 @@ fn codes(report: &TypecheckReport) -> Vec<&str> {
 fn client_config_allows_readonly_record_construction_and_field_reads() {
     let report = check(
         r#"
-use std.collections.map as Map
+use base.builtin.map as Map
 fn config() -> ClientConfig {
   { timeout_ms: Some(1500), max_redirects: 2, default_headers: Map.empty_map() }
 }

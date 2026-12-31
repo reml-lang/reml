@@ -1,7 +1,7 @@
 module counters
 
-use std.concurrency.atomic as Atomic
-use std.concurrency.atomic.MemoryOrder
+use base.intrinsics.atomic as Atomic
+use base.intrinsics.atomic.MemoryOrder
 
 pub fn start<T: AtomicValue>(value: T) -> Atomic<T> = Atomic.new(value)
 pub fn swap<T: AtomicValue>(slot: Atomic<T>, value: T) -> T = Atomic.exchange(slot, value, MemoryOrder.AcqRel)

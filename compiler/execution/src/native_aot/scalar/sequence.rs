@@ -11,47 +11,47 @@ use reml_contracts::stdlib::{
 use reml_mir::collection_key::{typed_collection_symbol, CollectionKeyLayout};
 use std::sync::LazyLock;
 
-pub(super) const FOLD_API: StdApiId = StdApiId::from_canonical_path("std.collections.iter.fold");
+pub(super) const FOLD_API: StdApiId = StdApiId::from_canonical_path("base.builtin.iter.fold");
 pub(super) const TRY_FOLD_API: StdApiId =
-    StdApiId::from_canonical_path("std.collections.iter.try_fold");
+    StdApiId::from_canonical_path("base.builtin.iter.try_fold");
 pub(super) const TRY_COLLECT_API: StdApiId =
-    StdApiId::from_canonical_path("std.collections.iter.try_collect");
+    StdApiId::from_canonical_path("base.builtin.iter.try_collect");
 const COLLECT_LIST_API: StdApiId =
-    StdApiId::from_canonical_path("std.collections.iter.collect_list");
+    StdApiId::from_canonical_path("base.builtin.iter.collect_list");
 const COLLECT_SET_API: StdApiId = StdApiId::from_canonical_path("std.collections.iter.collect_set");
-const COLLECT_MAP_API: StdApiId = StdApiId::from_canonical_path("std.collections.iter.collect_map");
+const COLLECT_MAP_API: StdApiId = StdApiId::from_canonical_path("base.builtin.iter.collect_map");
 const MAP_CONTAINS_KEY_API: StdApiId =
-    StdApiId::from_canonical_path("std.collections.map.contains_key");
-const MAP_CONTAINS_API: StdApiId = StdApiId::from_canonical_path("std.collections.map.contains");
-const MAP_TO_LIST_API: StdApiId = StdApiId::from_canonical_path("std.collections.map.to_list");
-const MAP_GET_API: StdApiId = StdApiId::from_canonical_path("std.collections.map.get");
+    StdApiId::from_canonical_path("base.builtin.map.contains_key");
+const MAP_CONTAINS_API: StdApiId = StdApiId::from_canonical_path("base.builtin.map.contains");
+const MAP_TO_LIST_API: StdApiId = StdApiId::from_canonical_path("base.builtin.map.to_list");
+const MAP_GET_API: StdApiId = StdApiId::from_canonical_path("base.builtin.map.get");
 const MAP_FROM_PAIRS_API: StdApiId =
-    StdApiId::from_canonical_path("std.collections.map.from_pairs");
+    StdApiId::from_canonical_path("base.builtin.map.from_pairs");
 const SET_LEN_API: StdApiId = StdApiId::from_canonical_path("std.collections.set.len");
 const SET_CONTAINS_API: StdApiId = StdApiId::from_canonical_path("std.collections.set.contains");
 const SET_TO_LIST_API: StdApiId = StdApiId::from_canonical_path("std.collections.set.to_list");
-const TAKE_API: StdApiId = StdApiId::from_canonical_path("std.collections.iter.take");
-const MAP_API: StdApiId = StdApiId::from_canonical_path("std.collections.iter.map");
-const FILTER_API: StdApiId = StdApiId::from_canonical_path("std.collections.iter.filter");
+const TAKE_API: StdApiId = StdApiId::from_canonical_path("base.builtin.iter.take");
+const MAP_API: StdApiId = StdApiId::from_canonical_path("base.builtin.iter.map");
+const FILTER_API: StdApiId = StdApiId::from_canonical_path("base.builtin.iter.filter");
 const FROM_GENERATOR_API: StdApiId =
-    StdApiId::from_canonical_path("std.collections.iter.from_generator");
-const ITER_EMPTY_API: StdApiId = StdApiId::from_canonical_path("std.collections.iter.empty");
-const ITER_ONCE_API: StdApiId = StdApiId::from_canonical_path("std.collections.iter.once");
-const TRY_UNFOLD_API: StdApiId = StdApiId::from_canonical_path("std.collections.iter.try_unfold");
-const LIST_EMPTY_API: StdApiId = StdApiId::from_canonical_path("std.collections.list.empty");
-const LIST_IS_EMPTY_API: StdApiId = StdApiId::from_canonical_path("std.collections.list.is_empty");
-const LIST_APPEND_API: StdApiId = StdApiId::from_canonical_path("std.collections.list.append");
-const LIST_LEN_API: StdApiId = StdApiId::from_canonical_path("std.collections.list.len");
-const LIST_LENGTH_API: StdApiId = StdApiId::from_canonical_path("std.collections.list.length");
+    StdApiId::from_canonical_path("base.builtin.iter.from_generator");
+const ITER_EMPTY_API: StdApiId = StdApiId::from_canonical_path("base.builtin.iter.empty");
+const ITER_ONCE_API: StdApiId = StdApiId::from_canonical_path("base.builtin.iter.once");
+const TRY_UNFOLD_API: StdApiId = StdApiId::from_canonical_path("base.builtin.iter.try_unfold");
+const LIST_EMPTY_API: StdApiId = StdApiId::from_canonical_path("base.builtin.list.empty");
+const LIST_IS_EMPTY_API: StdApiId = StdApiId::from_canonical_path("base.builtin.list.is_empty");
+const LIST_APPEND_API: StdApiId = StdApiId::from_canonical_path("base.builtin.list.append");
+const LIST_LEN_API: StdApiId = StdApiId::from_canonical_path("base.builtin.list.len");
+const LIST_LENGTH_API: StdApiId = StdApiId::from_canonical_path("base.builtin.list.length");
 const LIST_POP_FRONT_API: StdApiId =
-    StdApiId::from_canonical_path("std.collections.list.pop_front");
+    StdApiId::from_canonical_path("base.builtin.list.pop_front");
 const LIST_SINGLETON_API: StdApiId =
-    StdApiId::from_canonical_path("std.collections.list.singleton");
+    StdApiId::from_canonical_path("base.builtin.list.singleton");
 const LIST_PUSH_FRONT_API: StdApiId =
-    StdApiId::from_canonical_path("std.collections.list.push_front");
-const LIST_ITER_API: StdApiId = StdApiId::from_canonical_path("std.collections.list.iter");
+    StdApiId::from_canonical_path("base.builtin.list.push_front");
+const LIST_ITER_API: StdApiId = StdApiId::from_canonical_path("base.builtin.list.iter");
 const LIST_FROM_ITER_API: StdApiId =
-    StdApiId::from_canonical_path("std.collections.list.from_iter");
+    StdApiId::from_canonical_path("base.builtin.list.from_iter");
 const DIAGNOSTIC_FROM_ERROR_API: StdApiId =
     StdApiId::from_canonical_path("std.errors.diagnostic.from_error");
 

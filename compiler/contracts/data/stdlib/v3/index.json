@@ -2,6 +2,7 @@
   "schemaVersion": "reml.stdlib-contract-family-index/3",
   "generatedBy": "cargo xtask stdlib-contract generate",
   "families": {
+    "builtin": "families/builtin.json",
     "collections": "families/collections.json",
     "concurrency": "families/concurrency.json",
     "encode": "families/encode.json",
@@ -24,15 +25,16 @@
     "time": "families/time.json"
   },
   "surfaceCounts": {
-    "collections": 171,
-    "concurrency": 206,
+    "builtin": 147,
+    "collections": 37,
+    "concurrency": 192,
     "encode": 65,
-    "errors": 108,
+    "errors": 95,
     "interop": 108,
     "interop-platform": 30,
-    "intrinsics": 27,
+    "intrinsics": 73,
     "io": 124,
-    "math": 105,
+    "math": 73,
     "net": 92,
     "observability": 29,
     "parse": 271,
@@ -46,6 +48,7 @@
     "time": 42
   },
   "migrationStages": {
+    "builtin": "full_plane",
     "collections": "full_plane",
     "concurrency": "full_plane",
     "encode": "full_plane",

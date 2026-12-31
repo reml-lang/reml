@@ -40,7 +40,7 @@ extern "C" {
 unsafe fn payload(packet: ForeignPtr<Packet>, capacity: size_t) -> Result<bytes, COutputError> {
   unsafe { std.interop.c.memory.with_output(capacity, (out, available) => unsafe {
     let written = copy_packet(packet, out, available);
-    let within_signed_range: Result<i64, NumericConversionError> = std.math.convert.try_into(written);
+    let within_signed_range: Result<i64, NumericConversionError> = base.intrinsics.convert.try_into(written);
     match within_signed_range { | Ok(_) -> Ok(written) | Err(_) -> Err(COutputError.CallFailed) }
   }) }
 }
@@ -60,7 +60,7 @@ unsafe fn main() -> i64 {
     let too_low = set_settings_delta(settings, -9);
     let valid_bits = initial && level_set && delta_set && too_high == false && too_low == false &&
       settings_level(settings) == 7 && settings_delta(settings) == -8 && settings_neighbor(settings) == 19;
-    let capacity: Result<size_t, NumericConversionError> = std.math.convert.try_into(4);
+    let capacity: Result<size_t, NumericConversionError> = base.intrinsics.convert.try_into(4);
     match capacity {
       | Ok(capacity) -> {
           let packet = make_packet(2, false);

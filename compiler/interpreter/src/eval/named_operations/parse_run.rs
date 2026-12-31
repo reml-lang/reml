@@ -10,7 +10,7 @@ impl Machine<'_> {
         args: Vec<MirValue>,
     ) -> Result<MirValue, MirDiagnostic> {
         match name {
-            "internal.std.parse.plan.run_json" => match args.as_slice() {
+            "std.parse.plan.run_json" => match args.as_slice() {
                 [MirValue::String(plan), MirValue::String(input)] => {
                     let result = self.execute_shared_parse_plan(plan, input)?;
                     self.allocate(MirValue::String(result))
@@ -19,7 +19,7 @@ impl Machine<'_> {
                     &self.program.functions[function].wire.name,
                     expr,
                     "execution.mir.type_contract_missing",
-                    "internal.std.parse.plan.run_json expects (Str, Str)",
+                    "std.parse.plan.run_json expects (Str, Str)",
                 )),
             },
             "std.parse.run_config.with_lex"

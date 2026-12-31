@@ -1,7 +1,7 @@
 module Book.V07.InvalidUtf8Bytes
 
 use std.text.bytes as Bytes
-use std.collections.list as List
+use base.builtin.list as List
 
 fn main() -> int {
   let tail = List.singleton(111)

@@ -15,8 +15,8 @@ fn succeeds(source: &str) -> bool {
 #[test]
 fn six_signatures_in_canonical_option_and_result_namespaces_typecheck() {
     let source = r#"
-use std.errors.option as ErrorOption
-use std.errors.result as ErrorResult
+use base.builtin.option as ErrorOption
+use base.builtin.result as ErrorResult
 
 fn none_value() -> Option<string> { ErrorOption.none() }
 fn some_value(value: string) -> Option<string> { ErrorOption.some(value) }
@@ -51,7 +51,7 @@ fn sourced(value: Diagnostic, span: Span) -> Diagnostic {
 #[test]
 fn ok_or_requires_an_error_thunk() {
     let source = r#"
-use std.errors.option as ErrorOption
+use base.builtin.option as ErrorOption
 
 fn invalid(value: Option<string>) -> Result<string, string> {
   ErrorOption.ok_or(value, "eager")

@@ -1,18 +1,18 @@
-use std.collections.buffer as Work
-use std.collections.list as List
-use std.collections.slot as SlotOps
+use base.builtin.buffer as Work
+use base.builtin.list as List
+use base.builtin.slot as SlotOps
 
 // 不変の設定、作業中の履歴、明示的に共有するカウンターを使う。
 
 fn stage_pairs() -> List<(string, string)> {
-  let steps = std.collections.list.empty();
-  let steps = std.collections.list.push_front(steps, ("deploy", "complete"));
-  let steps = std.collections.list.push_front(steps, ("serve", "running"));
-  std.collections.list.push_front(steps, ("load", "pending"))
+  let steps = base.builtin.list.empty();
+  let steps = base.builtin.list.push_front(steps, ("deploy", "complete"));
+  let steps = base.builtin.list.push_front(steps, ("serve", "running"));
+  base.builtin.list.push_front(steps, ("load", "pending"))
 }
 
 fn stage_config() -> Result<Map<string, string>, CollectError> {
-  std.collections.map.from_pairs(stage_pairs())
+  base.builtin.map.from_pairs(stage_pairs())
 }
 
 fn stage_history() -> List<string> {
@@ -28,10 +28,10 @@ fn heartbeat(counter: &write Slot<int>) -> int {
 }
 
 fn runtime_trace() -> Map<string, string> {
-  let table = std.collections.map.empty_map();
-  let table = std.collections.map.insert(table, "load", "pending");
-  let table = std.collections.map.insert(table, "serve", "running");
-  std.collections.map.insert(table, "deploy", "complete")
+  let table = base.builtin.map.empty_map();
+  let table = base.builtin.map.insert(table, "load", "pending");
+  let table = base.builtin.map.insert(table, "serve", "running");
+  base.builtin.map.insert(table, "deploy", "complete")
 }
 
 fn snapshot_table() -> Map<string, string> = runtime_trace()
@@ -39,7 +39,7 @@ fn snapshot_table() -> Map<string, string> = runtime_trace()
 fn share_config_handle() -> Slot<Map<string, string>> {
   let config = match stage_config() with
     | Ok(map) -> map
-    | Err(_) -> std.collections.map.empty_map()
+    | Err(_) -> base.builtin.map.empty_map()
   let master = Slot(config)
   SlotOps.share(master)
 }

@@ -942,7 +942,7 @@ LLVM のネイティブ実行では、ワーカーで実行中のタスクが `T
 
 **読み取り：短いreadと必要byte数の確保**
 
-- `read(reader, max_bytes)` は最大 1048576 バイトの `Buffer<u8>` を用意し、選択した `Reader.read` を1回呼ぶ。実装は `std.collections.buffer.len` で書き込める範囲を確認できる。受け入れる報告値は `0..=max_bytes` で、成功時は先頭から報告数分を独立した不変の `bytes` にする。空バッファでもトレイトを呼ぶ。EOF の結果は空の `bytes` になる。上限超過はコールバックを実行する前に `LimitExceeded` とし、負の報告値やバッファ長を超える報告値は `InvalidInput` とする。`stream.read` と `read_line` は、コールバックが異なるバッファ長で成功を報告した場合も `InvalidInput` を返す。読み取りの `Err` はそのまま返し、コールバックの `panic` は呼び出し元に伝播する。
+- `read(reader, max_bytes)` は最大 1048576 バイトの `Buffer<u8>` を用意し、選択した `Reader.read` を1回呼ぶ。実装は `base.builtin.buffer.len` で書き込める範囲を確認できる。受け入れる報告値は `0..=max_bytes` で、成功時は先頭から報告数分を独立した不変の `bytes` にする。空バッファでもトレイトを呼ぶ。EOF の結果は空の `bytes` になる。上限超過はコールバックを実行する前に `LimitExceeded` とし、負の報告値やバッファ長を超える報告値は `InvalidInput` とする。`stream.read` と `read_line` は、コールバックが異なるバッファ長で成功を報告した場合も `InvalidInput` を返す。読み取りの `Err` はそのまま返し、コールバックの `panic` は呼び出し元に伝播する。
 - `reader.read_into(buf)` は標準 `Reader` の `read` を一度呼び、`buf: &write Buffer<u8>` を渡す表記。`buf` は `let` で束縛でき、書き込んだ件数は `Result<int, IoError>` で返る。標準の `File` と動的 `Reader`、利用者定義型、`R: Reader` のいずれも既存のトレイト実装を使う。
 - `reader.read_up_to(max_bytes)` は `std.io.stream.read(reader, max_bytes)` を呼ぶ表記。`max_bytes` は `uint`、返値は `Result<bytes, IoError>`。上限、借用、効果、空の読み取り、取得した `bytes` の独立性は同じ契約に従う。
 - `read_exact(reader, size)`は最大1048576 byteまでを許し、MIRとLLVM AOTで選択した`Reader.read_exact`のResultを返す。成功Bytesの長さが`size`と異なる場合はInvalidInputとする。標準Readerが必要byte数より先にEOFへ達した場合は、`UnexpectedEof` とともに `IoError.read_exact_eof` に要求数と取得済みバイト列を返す。失敗までに進んだ入力を巻き戻さない。

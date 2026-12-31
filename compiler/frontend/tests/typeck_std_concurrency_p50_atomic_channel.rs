@@ -20,7 +20,7 @@ fn typecheck(source: &str) -> Vec<String> {
 fn eight_atomic_and_channel_bindings_typecheck() {
     let violations = typecheck(
         r#"
-use std.concurrency.atomic as AtomicApi
+use base.intrinsics.atomic as AtomicApi
 use std.concurrency.channel as Channel
 
 fn atomic_load(value: Atomic<int>) -> int {
@@ -66,7 +66,7 @@ fn wrong(receiver: Receiver<int>) -> int {
 
 fn atomic_codes(body: &str) -> Vec<String> {
     typecheck(&format!(
-        "use std.concurrency.atomic as Atomic\nuse std.concurrency.atomic.MemoryOrder\n{body}\n"
+        "use base.intrinsics.atomic as Atomic\nuse base.intrinsics.atomic.MemoryOrder\n{body}\n"
     ))
 }
 

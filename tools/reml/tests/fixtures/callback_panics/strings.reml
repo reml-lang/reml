@@ -1,5 +1,5 @@
 // 引数の文字列や、その一部を返す関数が、呼び出し側の文字列を余分に解放しない。
-use std.collections.list as List
+use base.builtin.list as List
 use std.parse as Parse
 type Named = { name: string }
 fn stop(n: int) -> int { if n > 9 { panic("stop") }; n }

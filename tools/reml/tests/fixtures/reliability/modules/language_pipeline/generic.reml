@@ -1,6 +1,6 @@
 module Generic
 
-use std.collections.list as List
+use base.builtin.list as List
 
 pub fn push_twice<T>(first: T, second: T) -> List<T> {
   List.push_back(List.push_back(List.empty(), first), second)

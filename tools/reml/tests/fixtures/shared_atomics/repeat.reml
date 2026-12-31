@@ -1,6 +1,6 @@
 // 作っては捨てる。漏れがないことを確かめる。
-use std.concurrency.atomic as Atomic
-use std.concurrency.atomic.MemoryOrder
+use base.intrinsics.atomic as Atomic
+use base.intrinsics.atomic.MemoryOrder
 
 fn once(i: int) -> int = {
   let slot = Atomic.new(i)

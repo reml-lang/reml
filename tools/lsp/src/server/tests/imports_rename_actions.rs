@@ -47,10 +47,10 @@ fn retired_path_quick_fix_uses_the_exact_spelling() {
 
 #[test]
 fn grouped_static_import_completion_is_owner_scoped_and_identity_backed() {
-    let source = "use std.collections.list.{pu";
+    let source = "use base.builtin.list.{pu";
     let context = static_item_completion_context(source, 0, source.len() as u32)
         .expect("grouped static import context");
-    assert_eq!(context.owner, "std.collections.list");
+    assert_eq!(context.owner, "base.builtin.list");
     assert_eq!(context.prefix, "pu");
     let items = build_static_item_completion_items(&context);
     let push_back = items
@@ -59,7 +59,7 @@ fn grouped_static_import_completion_is_owner_scoped_and_identity_backed() {
         .expect("push_back completion");
     assert_eq!(
         push_back.pointer("/data/canonicalPath"),
-        Some(&json!("std.collections.list.push_back"))
+        Some(&json!("base.builtin.list.push_back"))
     );
     assert_eq!(
         push_back.pointer("/data/importKind"),
@@ -67,7 +67,7 @@ fn grouped_static_import_completion_is_owner_scoped_and_identity_backed() {
     );
     assert!(push_back.pointer("/data/stdApiId").is_some());
 
-    let duplicate = "pub use std.collections.list.{push_back, pu";
+    let duplicate = "pub use base.builtin.list.{push_back, pu";
     let context = static_item_completion_context(duplicate, 0, duplicate.len() as u32)
         .expect("duplicate context");
     let items = build_static_item_completion_items(&context);
@@ -115,7 +115,7 @@ fn every_library_layer_offers_its_items() {
 #[test]
 fn imported_static_alias_hover_reports_definition_identity() {
     let source = concat!(
-        "use std.collections.{list.{push_back as append}}\n",
+        "use base.builtin.{list.{push_back as append}}\n",
         "fn f(xs: List<int>) = append(xs, 1)\n",
         "fn field(value: {append: int}) = value.append\n",
         "fn shadow(append: int) = append\n",
@@ -126,7 +126,7 @@ fn imported_static_alias_hover_reports_definition_identity() {
         .and_then(Value::as_str)
         .unwrap();
     assert!(value.contains("ローカル名 `append`"));
-    assert!(value.contains("定義 `std.collections.list.push_back`"));
+    assert!(value.contains("定義 `base.builtin.list.push_back`"));
     assert!(value.contains("パッケージ `builtin`"));
     assert!(value.contains("API ID"));
     assert!(build_standard_import_hover(source, 2, 41).is_none());
@@ -135,7 +135,7 @@ fn imported_static_alias_hover_reports_definition_identity() {
 
 #[test]
 fn imported_static_rename_adds_or_updates_alias_without_renaming_definition() {
-    let source = "use std.collections.list.push_back\nfn f(xs: List<int>) = push_back(xs, 1)\n";
+    let source = "use base.builtin.list.push_back\nfn f(xs: List<int>) = push_back(xs, 1)\n";
     let edit = rename_import(source, "push_back", "append").expect("別名を追加する編集");
     let edits = edit
         .pointer("/changes/file:~1~1~1workspace~1main.reml")
@@ -150,7 +150,7 @@ fn imported_static_rename_adds_or_updates_alias_without_renaming_definition() {
         .any(|edit| edit.get("newText") == Some(&json!("append"))));
 
     let aliased =
-        "use std.collections.list.{push_back as append}\nfn f(xs: List<int>) = append(xs, 1)\n";
+        "use base.builtin.list.{push_back as append}\nfn f(xs: List<int>) = append(xs, 1)\n";
     let edit = rename_import(aliased, "append", "add_last").expect("別名を変更する編集");
     let encoded = serde_json::to_string(&edit).unwrap();
     assert!(!encoded.contains("push_back as add_last"));
@@ -173,7 +173,7 @@ fn rename_import(source: &str, spelling: &str, new_name: &str) -> Option<Value> 
 #[test]
 fn imported_rename_preserves_other_bindings_and_utf16_ranges() {
     let source = concat!(
-        "use std.collections.list.{push_back as 追加, push_back as another}\n",
+        "use base.builtin.list.{push_back as 追加, push_back as another}\n",
         "fn f(xs: List<int>) = { let _ = \"🍎\"; 追加(xs, 1) }\n",
         "fn field(x: {追加: int}) = x.追加\n",
         "fn shadow(追加: int) = 追加\n",
@@ -201,7 +201,7 @@ fn imported_rename_preserves_other_bindings_and_utf16_ranges() {
 #[test]
 fn imported_rename_edits_interpolations_and_preserves_literal_text_and_shadowing() {
     let source = concat!(
-        "use std.collections.list.{len as count}\n",
+        "use base.builtin.list.{len as count}\n",
         r#"fn text(xs: List<int>) = "🍎 \u{7B} count size { count(xs) } { \"nested {count(xs)}\" }""#,
         "\n",
         r#"fn shadow(count: int) = "count {count}""#,
@@ -238,7 +238,7 @@ fn imported_rename_edits_interpolations_and_preserves_literal_text_and_shadowing
         assert!(hover["contents"]["value"]
             .as_str()
             .unwrap()
-            .contains("std.collections.list.len"));
+            .contains("base.builtin.list.len"));
     }
     let literal_offset = source.find("count size").unwrap();
     assert!(super::super::imports::identifier_at(&tokens, literal_offset).is_none());
@@ -257,7 +257,7 @@ fn imported_rename_edits_interpolations_and_preserves_literal_text_and_shadowing
 #[test]
 fn namespace_alias_rename_follows_resolved_member_accesses() {
     let source = concat!(
-        "use std.collections.{list as Seq}\n",
+        "use base.builtin.{list as Seq}\n",
         "fn f(xs: List<int>) = Seq.push_back(xs, 1)\n",
         "fn member_value() = Seq.push_back\n",
     );
@@ -265,7 +265,7 @@ fn namespace_alias_rename_follows_resolved_member_accesses() {
     assert!(hover["contents"]["value"]
         .as_str()
         .unwrap()
-        .contains("std.collections.list"));
+        .contains("base.builtin.list"));
     let edit = rename_import(source, "Seq", "Sequence").expect("名前空間の名前変更");
     let edits = edit["changes"]["file:///workspace/main.reml"]
         .as_array()
@@ -286,7 +286,7 @@ fn rename_request_keeps_an_import_and_a_same_named_function_separate() {
         (
             imported,
             concat!(
-                "use std.collections.list.{push_back as append}\n",
+                "use base.builtin.list.{push_back as append}\n",
                 "fn f(xs: List<int>) = append(xs, 1)\n",
                 "fn message() = \"append\"\n",
             ),
@@ -341,7 +341,7 @@ fn project_import_rename_uses_open_sources_inside_the_package() {
             concat!(
                 "module Workspace.Main\n",
                 "use package.Workspace.Tools.{twice as double}\n",
-                "use std.collections.list.{push_back as append}\n",
+                "use base.builtin.list.{push_back as append}\n",
                 "fn calculate(xs: List<int>) = append(xs, double(21))\n",
                 "fn shadow(double: int) = double\n",
             ),
@@ -376,7 +376,7 @@ fn project_import_rename_uses_open_sources_inside_the_package() {
     };
     for (character, expected) in [
         (43, "Workspace.Tools.twice"),
-        (33, "std.collections.list.push_back"),
+        (33, "base.builtin.list.push_back"),
     ] {
         let params = position(3, character);
         let hover = build_hover_response(

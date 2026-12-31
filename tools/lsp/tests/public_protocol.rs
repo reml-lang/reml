@@ -80,7 +80,7 @@ fn group_items_have_local_edits_and_hover_only_in_attribute_positions() {
 #[test]
 fn public_storage_api_completion_and_hover_use_the_catalog() {
     let uri = "file:///workspace/storage.reml";
-    let source = "fn shared(slot: Slot<int>) -> Slot<int> = std.collections.slot.share(slot)";
+    let source = "fn shared(slot: Slot<int>) -> Slot<int> = base.builtin.slot.share(slot)";
     let character = source.find("share(").unwrap();
     let mut input = Vec::new();
     for message in [

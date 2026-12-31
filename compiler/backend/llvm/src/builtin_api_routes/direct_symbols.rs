@@ -1,6 +1,6 @@
 //! Prefers generated direct symbols and classifies canonical official package and profile symbols.
 use super::{
-    generated_v3_collections, generated_v3_concurrency, generated_v3_encode, generated_v3_errors,
+    generated_v3_builtin, generated_v3_collections, generated_v3_concurrency, generated_v3_encode, generated_v3_errors,
     generated_v3_interop, generated_v3_interop_platform, generated_v3_io, generated_v3_math,
     generated_v3_net, generated_v3_observability, generated_v3_parse, generated_v3_path,
     generated_v3_platform, generated_v3_random_crypto_identity, generated_v3_system,
@@ -63,7 +63,8 @@ fn resolve_text_direct_symbol(id: StdApiId) -> Option<&'static str> {
 }
 
 pub(super) fn resolve_generated_direct_symbol(id: StdApiId) -> Option<&'static str> {
-    generated_v3_collections::resolve_direct_symbol(id.0)
+    generated_v3_builtin::resolve_direct_symbol(id.0)
+        .or_else(|| generated_v3_collections::resolve_direct_symbol(id.0))
         .or_else(|| generated_v3_concurrency::resolve_direct_symbol(id.0))
         .or_else(|| generated_v3_encode::resolve_direct_symbol(id.0))
         .or_else(|| generated_v3_errors::resolve_direct_symbol(id.0))

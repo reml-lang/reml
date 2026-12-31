@@ -1,6 +1,6 @@
 module Runtime.Smoke.AuthoringRandomCryptoIdentityThird
 
-use std.collections.list as ListOps
+use base.builtin.list as ListOps
 use std.random as Random
 
 fn main() -> int !{mem, write, panic, random, security} {

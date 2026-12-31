@@ -1,6 +1,6 @@
 module Book.V06.SessionSummary
 
-use std.collections.list as List
+use base.builtin.list as List
 
 fn summarize(values: List<int>, count: int, total: int) -> (int, int) {
   match List.pop_front(values) with

@@ -141,7 +141,7 @@ fn names_shared_by_a_standard_type_and_a_value_are_still_accepted() {
         "fn f() -> int { let make = Buffer; let b = make([1, 2]); b.len() }\n",
         "fn f() -> Result<Buffer<int>, CollectError> = Buffer.generate(3, i => i)\n",
         "fn f() -> int { let s = Slot(1); s.value = 2; s.value }\n",
-        "use std.collections.buffer as Buffer\nfn f() -> int { let b = Buffer([1]); Buffer.push(b, 2); Buffer.len(b) }\n",
+        "use base.builtin.buffer as Buffer\nfn f() -> int { let b = Buffer([1]); Buffer.push(b, 2); Buffer.len(b) }\n",
         "struct P { a: int }\nfn f() -> int { let Buffer = P { a: 1 }; Buffer.a }\n",
         "struct P { a: int }\nimpl P { fn get(&self) -> int = self.a }\nfn f(Slot: P) -> int = Slot.get() + Slot.a\n",
         "struct Buffer { a: int }\nimpl Buffer { fn make(x: int) -> Buffer = Buffer { a: x } }\nfn f() -> int = Buffer.make(3).a\n",

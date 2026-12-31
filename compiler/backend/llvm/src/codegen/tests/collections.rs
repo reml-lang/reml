@@ -430,7 +430,7 @@ fn list_pop_front_keeps_the_head_and_tail_in_source_layout() {
     let (_codegen, mut builder) = test_builder();
     let input = "List<AsyncErrorLink>";
     let output = "Option<Tuple<AsyncErrorLink,List<AsyncErrorLink>>>";
-    let path = "std.collections.list.pop_front";
+    let path = "base.builtin.list.pop_front";
     let api = Some(StdApiId::from_canonical_path(path));
     builder.bind_local(
         "items".into(),

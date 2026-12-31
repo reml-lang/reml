@@ -87,11 +87,11 @@ fn pilot_symbol_resolves_using_only_generated_routes() {
 #[test]
 fn slot_and_collect_list_resolve_using_only_generated_routes() {
     for path in [
-        "std.collections.iter.collect_list",
-        "std.collections.slot.new",
-        "std.collections.slot.share",
-        "std.collections.slot.get",
-        "std.collections.slot.set",
+        "base.builtin.iter.collect_list",
+        "base.builtin.slot.new",
+        "base.builtin.slot.share",
+        "base.builtin.slot.get",
+        "base.builtin.slot.set",
     ] {
         let id = StdApiId::from_canonical_path(path);
         assert!(

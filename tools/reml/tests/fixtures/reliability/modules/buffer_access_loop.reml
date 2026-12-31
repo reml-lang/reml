@@ -1,4 +1,4 @@
-use std.collections.buffer as Buffer
+use base.builtin.buffer as Buffer
 
 fn main() -> int {
   var values: Buffer<int> = [1, 2, *]

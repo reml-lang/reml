@@ -441,7 +441,7 @@
   },
   {
     "family": "parse_run",
-    "name": "internal.std.parse.plan.run_json"
+    "name": "std.parse.plan.run_json"
   },
   {
     "family": "parse_primitives",
@@ -1273,71 +1273,71 @@
   },
   {
     "family": "collections_list",
-    "name": "std.collections.list.empty"
+    "name": "base.builtin.list.empty"
   },
   {
     "family": "collections_list",
-    "name": "std.collections.list.singleton"
+    "name": "base.builtin.list.singleton"
   },
   {
     "family": "collections_list",
-    "name": "std.collections.list.push_front"
+    "name": "base.builtin.list.push_front"
   },
   {
     "family": "collections_list",
-    "name": "std.collections.list.push_back"
+    "name": "base.builtin.list.push_back"
   },
   {
     "family": "collections_list",
-    "name": "std.collections.list.filter"
+    "name": "base.builtin.list.filter"
   },
   {
     "family": "collections_list",
-    "name": "std.collections.list.is_empty"
+    "name": "base.builtin.list.is_empty"
   },
   {
     "family": "collections_list",
-    "name": "std.collections.list.pop_front"
+    "name": "base.builtin.list.pop_front"
   },
   {
     "family": "collections_list",
-    "name": "std.collections.list.iter"
+    "name": "base.builtin.list.iter"
   },
   {
     "family": "collections_map",
-    "name": "std.collections.map.empty"
+    "name": "base.builtin.map.empty"
   },
   {
     "family": "collections_map",
-    "name": "std.collections.map.empty_map"
+    "name": "base.builtin.map.empty_map"
   },
   {
     "family": "collections_map",
-    "name": "std.collections.map.insert"
+    "name": "base.builtin.map.insert"
   },
   {
     "family": "collections_map",
-    "name": "std.collections.map.get"
+    "name": "base.builtin.map.get"
   },
   {
     "family": "collections_map",
-    "name": "std.collections.map.contains"
+    "name": "base.builtin.map.contains"
   },
   {
     "family": "collections_map",
-    "name": "std.collections.map.contains_key"
+    "name": "base.builtin.map.contains_key"
   },
   {
     "family": "collections_map",
-    "name": "std.collections.map.to_list"
+    "name": "base.builtin.map.to_list"
   },
   {
     "family": "collections_map",
-    "name": "std.collections.map.from_list"
+    "name": "base.builtin.map.from_list"
   },
   {
     "family": "collections_map",
-    "name": "std.collections.map.from_pairs"
+    "name": "base.builtin.map.from_pairs"
   },
   {
     "family": "collections_set",
@@ -1373,27 +1373,27 @@
   },
   {
     "family": "collections_iter",
-    "name": "std.collections.iter.map"
+    "name": "base.builtin.iter.map"
   },
   {
     "family": "collections_iter",
-    "name": "std.collections.iter.filter"
+    "name": "base.builtin.iter.filter"
   },
   {
     "family": "collections_iter",
-    "name": "std.collections.iter.take"
+    "name": "base.builtin.iter.take"
   },
   {
     "family": "collections_iter",
-    "name": "std.collections.iter.fold"
+    "name": "base.builtin.iter.fold"
   },
   {
     "family": "collections_iter",
-    "name": "std.collections.iter.collect_list"
+    "name": "base.builtin.iter.collect_list"
   },
   {
     "family": "collections_iter",
-    "name": "std.collections.iter.collect_buffer"
+    "name": "base.builtin.iter.collect_buffer"
   },
   {
     "family": "collections_iter",
@@ -1401,7 +1401,7 @@
   },
   {
     "family": "collections_iter",
-    "name": "std.collections.iter.collect_map"
+    "name": "base.builtin.iter.collect_map"
   },
   {
     "family": "system",

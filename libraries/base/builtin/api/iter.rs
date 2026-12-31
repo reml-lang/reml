@@ -1,6 +1,7 @@
-//! `std.collections.iter` subfamily authoring source.
+//! `base.builtin.iter` subfamily authoring source.
 
 use super::{
+    collection_family, collection_namespace, collection_specification,
     AbiKey, AbiOwnerKey, AbiParameter, AbiScalar, AbiShape, AbiType, ArtifactAbiContractV3,
     ArtifactKind, ArtifactProvider, ArtifactProviderStrength, ConstructorDeclaration,
     ConstructorTagPolicy, ExecutionContractV3, ExecutionRouteV3, FailureEnvelope,
@@ -18,33 +19,33 @@ use crate::stdlib::{
 pub const ITER_MAX_WITH_KEY: &str = "std.collections.iter.max_with_key";
 
 const VALUES: &[(&str, &str)] = &[
-    ("std.collections.iter.all", "iter_terminal"),
-    ("std.collections.iter.any", "iter_terminal"),
+    ("base.builtin.iter.all", "iter_terminal"),
+    ("base.builtin.iter.any", "iter_terminal"),
     ("std.collections.iter.chunks", "iter_transform"),
-    ("std.collections.iter.enumerate", "iter_transform"),
-    ("std.collections.iter.collect", "iter_collector"),
-    ("std.collections.iter.collect_list", "iter_collector"),
-    ("std.collections.iter.find", "iter_terminal"),
+    ("base.builtin.iter.enumerate", "iter_transform"),
+    ("base.builtin.iter.collect", "iter_collector"),
+    ("base.builtin.iter.collect_list", "iter_collector"),
+    ("base.builtin.iter.find", "iter_terminal"),
     (ITER_MAX_WITH_KEY, "iter_terminal"),
-    ("std.collections.iter.fold", "iter_transform"),
-    ("std.collections.iter.map", "iter_transform"),
-    ("std.collections.iter.filter", "iter_transform"),
-    ("std.collections.iter.flat_map", "iter_transform"),
-    ("std.collections.iter.zip", "iter_transform"),
-    ("std.collections.iter.take", "iter_transform"),
-    ("std.collections.iter.drop", "iter_transform"),
+    ("base.builtin.iter.fold", "iter_transform"),
+    ("base.builtin.iter.map", "iter_transform"),
+    ("base.builtin.iter.filter", "iter_transform"),
+    ("base.builtin.iter.flat_map", "iter_transform"),
+    ("base.builtin.iter.zip", "iter_transform"),
+    ("base.builtin.iter.take", "iter_transform"),
+    ("base.builtin.iter.drop", "iter_transform"),
     (ITER_COLLECT_BUFFER, "iter_collector"),
-    ("std.collections.iter.collect_map", "iter_collector"),
+    ("base.builtin.iter.collect_map", "iter_collector"),
     ("std.collections.iter.collect_table", "iter_collector"),
     ("std.collections.iter.collect_set", "iter_collector"),
-    ("std.collections.iter.try_fold", "iter_try"),
-    ("std.collections.iter.try_collect", "iter_try"),
-    ("std.collections.iter.from_generator", "iter_generator"),
-    ("std.collections.iter.empty", "iter_generator"),
-    ("std.collections.iter.once", "iter_generator"),
-    ("std.collections.iter.range", "iter_generator"),
-    ("std.collections.iter.unfold", "iter_generator"),
-    ("std.collections.iter.try_unfold", "iter_generator"),
+    ("base.builtin.iter.try_fold", "iter_try"),
+    ("base.builtin.iter.try_collect", "iter_try"),
+    ("base.builtin.iter.from_generator", "iter_generator"),
+    ("base.builtin.iter.empty", "iter_generator"),
+    ("base.builtin.iter.once", "iter_generator"),
+    ("base.builtin.iter.range", "iter_generator"),
+    ("base.builtin.iter.unfold", "iter_generator"),
+    ("base.builtin.iter.try_unfold", "iter_generator"),
     ("std.collections.iter.windows", "iter_transform"),
 ];
 
@@ -86,8 +87,8 @@ pub fn collect_error_kind_tag(name: &str) -> Option<i32> {
         .and_then(|ordinal| i32::try_from(ordinal).ok())
 }
 
-pub const ITER_COLLECT_BUFFER: &str = "std.collections.iter.collect_buffer";
-pub const INTO_ITER: &str = "std.collections.iter.IntoIter";
+pub const ITER_COLLECT_BUFFER: &str = "base.builtin.iter.collect_buffer";
+pub const INTO_ITER: &str = "base.builtin.iter.IntoIter";
 
 const TRY_COLLECT_ERROR_VARIANTS: &[&str] = &["Item", "Collector", "Iter"];
 const GENERATOR_STATE_VARIANTS: &[&str] = &["Yielded", "Complete", "Failed"];
@@ -142,12 +143,12 @@ fn value_surface(path: &str, subfamily: &str) -> SurfaceCatalogEntry {
         canonical_path: path.into(),
         category: StdlibCategory::Value,
         stability: Stability::Stable,
-        namespace: "std.collections.iter".into(),
-        catalog_family: "collections".into(),
+        namespace: collection_namespace(path),
+        catalog_family: collection_family(path),
         subfamily: Some(subfamily.into()),
         aliases: Vec::new(),
         declaration: SurfaceDeclaration::ValueIdentity,
-        specification_owner: "libraries/std/collections/reference.md".into(),
+        specification_owner: collection_specification(path),
     }
 }
 
@@ -157,15 +158,15 @@ fn type_surface(path: &str, parameters: &[&str], subfamily: &str) -> SurfaceCata
         canonical_path: path.into(),
         category: StdlibCategory::Type,
         stability: Stability::Stable,
-        namespace: "std.collections.iter".into(),
-        catalog_family: "collections".into(),
+        namespace: "base.builtin.iter".into(),
+        catalog_family: "builtin".into(),
         subfamily: Some(subfamily.into()),
         aliases: Vec::new(),
         declaration: SurfaceDeclaration::Type(TypeDeclaration {
             type_parameters: parameters.iter().map(|name| type_parameter(name)).collect(),
             declaration: type_declaration(path),
         }),
-        specification_owner: "libraries/std/collections/reference.md".into(),
+        specification_owner: "libraries/base/builtin/reference.md".into(),
     }
 }
 
@@ -348,8 +349,8 @@ fn constructor_surfaces() -> impl Iterator<Item = SurfaceCatalogEntry> {
                 canonical_path: path,
                 category: StdlibCategory::Constructor,
                 stability: Stability::Stable,
-                namespace: "std.collections.iter".into(),
-                catalog_family: "collections".into(),
+                namespace: "base.builtin.iter".into(),
+                catalog_family: "builtin".into(),
                 subfamily: Some(if owner.starts_with("Generator") {
                     "iter_generator".into()
                 } else {
@@ -362,7 +363,7 @@ fn constructor_surfaces() -> impl Iterator<Item = SurfaceCatalogEntry> {
                     tag_policy: ConstructorTagPolicy::Explicit,
                     explicit_tag: Some(tag as u32),
                 }),
-                specification_owner: "libraries/std/collections/reference.md".into(),
+                specification_owner: "libraries/base/builtin/reference.md".into(),
             });
         }
     }
@@ -372,7 +373,7 @@ fn constructor_surfaces() -> impl Iterator<Item = SurfaceCatalogEntry> {
 fn value_frontend(path: &str) -> FrontendSemantics {
     let (binding, fingerprint_policy) = if matches!(
         path,
-        "std.collections.iter.collect" | "std.collections.iter.try_collect"
+        "base.builtin.iter.collect" | "base.builtin.iter.try_collect"
     ) {
         (
             FrontendBinding::Custom {
@@ -446,12 +447,12 @@ fn iter_signature(path: &str) -> Signature {
     };
     let t = || v("T");
     let (parameters, inputs, output): (Vec<&str>, Vec<TypeExpr>, TypeExpr) = match path {
-        "std.collections.iter.range" => (
+        "base.builtin.iter.range" => (
             vec![],
             vec![TypeExpr::primitive(PrimitiveType::Int); 3],
             iter(TypeExpr::primitive(PrimitiveType::Int)),
         ),
-        "std.collections.iter.all" | "std.collections.iter.any" => (
+        "base.builtin.iter.all" | "base.builtin.iter.any" => (
             vec!["T"],
             vec![
                 iter(t()),
@@ -459,7 +460,7 @@ fn iter_signature(path: &str) -> Signature {
             ],
             TypeExpr::primitive(PrimitiveType::Bool),
         ),
-        "std.collections.iter.find" => (
+        "base.builtin.iter.find" => (
             vec!["T"],
             vec![
                 iter(t()),
@@ -480,22 +481,22 @@ fn iter_signature(path: &str) -> Signature {
                 named("CollectError", vec![]),
             ),
         ),
-        "std.collections.iter.collect" => (
+        "base.builtin.iter.collect" => (
             vec!["T", "Value", "C"],
             vec![iter(t()), v("C"), TypeExpr::primitive(PrimitiveType::Int)],
             result(outcome(v("Value")), named("CollectError", vec![])),
         ),
-        "std.collections.iter.fold" => (
+        "base.builtin.iter.fold" => (
             vec!["T", "S"],
             vec![iter(t()), v("S"), function(vec![v("S"), t()], v("S"))],
             v("S"),
         ),
-        "std.collections.iter.map" => (
+        "base.builtin.iter.map" => (
             vec!["T", "U"],
             vec![iter(t()), function(vec![t()], v("U"))],
             iter(v("U")),
         ),
-        "std.collections.iter.filter" => (
+        "base.builtin.iter.filter" => (
             vec!["T"],
             vec![
                 iter(t()),
@@ -503,27 +504,27 @@ fn iter_signature(path: &str) -> Signature {
             ],
             iter(t()),
         ),
-        "std.collections.iter.enumerate" => (
+        "base.builtin.iter.enumerate" => (
             vec!["T"],
             vec![iter(t())],
             iter(tuple(TypeExpr::primitive(PrimitiveType::Int), t())),
         ),
-        "std.collections.iter.flat_map" => (
+        "base.builtin.iter.flat_map" => (
             vec!["T", "U"],
             vec![iter(t()), function(vec![t()], iter(v("U")))],
             iter(v("U")),
         ),
-        "std.collections.iter.zip" => (
+        "base.builtin.iter.zip" => (
             vec!["A", "B"],
             vec![iter(v("A")), iter(v("B"))],
             iter(tuple(v("A"), v("B"))),
         ),
-        "std.collections.iter.take" | "std.collections.iter.drop" => (
+        "base.builtin.iter.take" | "base.builtin.iter.drop" => (
             vec!["T"],
             vec![iter(t()), TypeExpr::primitive(PrimitiveType::Int)],
             iter(t()),
         ),
-        "std.collections.iter.collect_list" => (
+        "base.builtin.iter.collect_list" => (
             vec!["T"],
             vec![iter(t())],
             result(
@@ -539,7 +540,7 @@ fn iter_signature(path: &str) -> Signature {
                 named("CollectError", vec![]),
             ),
         ),
-        "std.collections.iter.collect_map" | "std.collections.iter.collect_table" => {
+        "base.builtin.iter.collect_map" | "std.collections.iter.collect_table" => {
             let target = if path.ends_with("map") {
                 "Map"
             } else {
@@ -562,7 +563,7 @@ fn iter_signature(path: &str) -> Signature {
                 named("CollectError", vec![]),
             ),
         ),
-        "std.collections.iter.try_fold" => (
+        "base.builtin.iter.try_fold" => (
             vec!["T", "S", "E"],
             vec![
                 iter(t()),
@@ -571,7 +572,7 @@ fn iter_signature(path: &str) -> Signature {
             ],
             result(v("S"), v("E")),
         ),
-        "std.collections.iter.try_collect" => (
+        "base.builtin.iter.try_collect" => (
             vec!["T", "Value", "ItemError", "CollectorError"],
             vec![
                 iter(result(t(), v("ItemError"))),
@@ -588,12 +589,12 @@ fn iter_signature(path: &str) -> Signature {
                 ),
             ),
         ),
-        "std.collections.iter.from_generator" => {
+        "base.builtin.iter.from_generator" => {
             (vec!["T"], vec![named("Generator", vec![t()])], iter(t()))
         }
-        "std.collections.iter.empty" => (vec!["T"], vec![], iter(t())),
-        "std.collections.iter.once" => (vec!["T"], vec![t()], iter(t())),
-        "std.collections.iter.unfold" => (
+        "base.builtin.iter.empty" => (vec!["T"], vec![], iter(t())),
+        "base.builtin.iter.once" => (vec!["T"], vec![t()], iter(t())),
+        "base.builtin.iter.unfold" => (
             vec!["S", "T"],
             vec![
                 v("S"),
@@ -601,7 +602,7 @@ fn iter_signature(path: &str) -> Signature {
             ],
             iter(t()),
         ),
-        "std.collections.iter.try_unfold" => (
+        "base.builtin.iter.try_unfold" => (
             vec!["S", "T", "E"],
             vec![
                 v("S"),
@@ -624,7 +625,7 @@ fn iter_signature(path: &str) -> Signature {
                 if matches!(
                     (path, name),
                     (
-                        "std.collections.iter.collect_map"
+                        "base.builtin.iter.collect_map"
                             | "std.collections.iter.collect_table"
                             | ITER_MAX_WITH_KEY,
                         "K"
@@ -643,16 +644,16 @@ fn iter_signature(path: &str) -> Signature {
             .enumerate()
             .map(|(index, ty)| Parameter {
                 name: match (path, index) {
-                    (ITER_MAX_WITH_KEY | "std.collections.iter.enumerate", 0) => "self".into(),
+                    (ITER_MAX_WITH_KEY | "base.builtin.iter.enumerate", 0) => "self".into(),
                     (ITER_MAX_WITH_KEY, 1) => "key".into(),
-                    ("std.collections.iter.once", 0) => "value".into(),
-                    ("std.collections.iter.range", 0) => "start".into(),
-                    ("std.collections.iter.range", 1) => "end".into(),
-                    ("std.collections.iter.range", 2) => "step".into(),
-                    ("std.collections.iter.unfold" | "std.collections.iter.try_unfold", 0) => {
+                    ("base.builtin.iter.once", 0) => "value".into(),
+                    ("base.builtin.iter.range", 0) => "start".into(),
+                    ("base.builtin.iter.range", 1) => "end".into(),
+                    ("base.builtin.iter.range", 2) => "step".into(),
+                    ("base.builtin.iter.unfold" | "base.builtin.iter.try_unfold", 0) => {
                         "state".into()
                     }
-                    ("std.collections.iter.unfold" | "std.collections.iter.try_unfold", 1) => {
+                    ("base.builtin.iter.unfold" | "base.builtin.iter.try_unfold", 1) => {
                         "f".into()
                     }
                     _ => format!("arg{index}"),
@@ -666,7 +667,7 @@ fn iter_signature(path: &str) -> Signature {
                 effects: ["mem".into(), "panic".into()].into_iter().collect(),
                 open_row: None,
             }
-        } else if path == "std.collections.iter.range" {
+        } else if path == "base.builtin.iter.range" {
             EffectSet {
                 effects: vec!["mem".into(), "panic".into()],
                 open_row: None,
@@ -676,7 +677,7 @@ fn iter_signature(path: &str) -> Signature {
         },
         ownership: OwnershipContract {
             parameters: vec![
-                if path == "std.collections.iter.range" {
+                if path == "base.builtin.iter.range" {
                     Ownership::Copy
                 } else {
                     Ownership::Owned
@@ -699,9 +700,9 @@ fn value_execution(path: &str) -> ExecutionContractV3 {
     let direct = direct_symbol(path).is_some();
     let custom = matches!(
         path,
-        "std.collections.iter.fold"
-            | "std.collections.iter.collect"
-            | "std.collections.iter.try_collect"
+        "base.builtin.iter.fold"
+            | "base.builtin.iter.collect"
+            | "base.builtin.iter.try_collect"
     );
     let route = if direct {
         ExecutionRouteV3::DirectNative {
@@ -710,13 +711,13 @@ fn value_execution(path: &str) -> ExecutionContractV3 {
     } else if custom {
         ExecutionRouteV3::CustomLlvm {
             id: BuiltinLoweringId::new(match path {
-                "std.collections.iter.collect" => {
-                    "std.collections.iter.collect.static-witness-lowering-v1"
+                "base.builtin.iter.collect" => {
+                    "base.builtin.iter.collect.static-witness-lowering-v1"
                 }
-                "std.collections.iter.try_collect" => {
-                    "std.collections.iter.try_collect.static-witness-lowering-v1"
+                "base.builtin.iter.try_collect" => {
+                    "base.builtin.iter.try_collect.static-witness-lowering-v1"
                 }
-                _ => "std.collections.iter.fold.lowering-v1",
+                _ => "base.builtin.iter.fold.lowering-v1",
             }),
             abi_keys: Vec::new(),
         }
@@ -750,7 +751,7 @@ fn value_execution(path: &str) -> ExecutionContractV3 {
         },
         native_fallback: NativeFallbackPolicyV2::None,
         backend_owner: if custom {
-            if path == "std.collections.iter.collect" {
+            if path == "base.builtin.iter.collect" {
                 "compiler/backend/llvm/src/codegen.rs::IterCollect".into()
             } else {
                 "compiler/backend/llvm/src/codegen.rs::IterFold".into()
@@ -766,11 +767,11 @@ fn value_execution(path: &str) -> ExecutionContractV3 {
 fn availability(path: &str, direct: bool, custom: bool) -> AvailabilityContract {
     let implemented = direct || custom;
     let (public_execution, smoke) = match path {
-        "std.collections.iter.range" => (
+        "base.builtin.iter.range" => (
             Availability::Supported,
             "tools/reml/tests/fixtures/reliability/modules/segmented_sieve_features.reml",
         ),
-        "std.collections.iter.all" => (
+        "base.builtin.iter.all" => (
             Availability::Supported,
             "tools/reml/tests/fixtures/reliability/modules/iter_all.reml",
         ),
@@ -778,25 +779,25 @@ fn availability(path: &str, direct: bool, custom: bool) -> AvailabilityContract 
             Availability::Supported,
             "tools/reml/tests/fixtures/reliability/modules/iter_max_with_key.reml",
         ),
-        "std.collections.iter.find" => (
+        "base.builtin.iter.find" => (
             Availability::Supported,
             "tools/reml/tests/fixtures/reliability/modules/markov_chain_features.reml",
         ),
-        "std.collections.iter.enumerate" => (
+        "base.builtin.iter.enumerate" => (
             Availability::Supported,
             "docs/examples/collections/combinations/main.reml",
         ),
-        "std.collections.iter.unfold" => (
+        "base.builtin.iter.unfold" => (
             Availability::Supported,
             "docs/examples/collections/linked_list/main.reml",
         ),
-        "std.collections.iter.empty"
-        | "std.collections.iter.once"
-        | "std.collections.iter.try_unfold" => (
+        "base.builtin.iter.empty"
+        | "base.builtin.iter.once"
+        | "base.builtin.iter.try_unfold" => (
             Availability::Supported,
             "tests/examples/runtime_smoke/std-canonical-collections-try-unfold-smoke.reml",
         ),
-        "std.collections.iter.try_collect" => (
+        "base.builtin.iter.try_collect" => (
             Availability::Supported,
             "tests/examples/runtime_smoke/std-canonical-collections-try-collect-smoke.reml",
         ),
@@ -862,7 +863,7 @@ fn availability(path: &str, direct: bool, custom: bool) -> AvailabilityContract 
             ),
             row(
                 Engine::Jit,
-                if path == "std.collections.iter.enumerate" {
+                if path == "base.builtin.iter.enumerate" {
                     Availability::NotAudited
                 } else {
                     public_execution
@@ -875,8 +876,8 @@ fn availability(path: &str, direct: bool, custom: bool) -> AvailabilityContract 
                 if matches!(
                     path,
                     "std.collections.iter.collect_table"
-                        | "std.collections.iter.enumerate"
-                        | "std.collections.iter.range"
+                        | "base.builtin.iter.enumerate"
+                        | "base.builtin.iter.range"
                 ) {
                     Availability::Unsupported
                 } else {
@@ -891,7 +892,7 @@ fn availability(path: &str, direct: bool, custom: bool) -> AvailabilityContract 
                     path,
                     ITER_COLLECT_BUFFER
                         | "std.collections.iter.collect_table"
-                        | "std.collections.iter.enumerate"
+                        | "base.builtin.iter.enumerate"
                 ) {
                     "arm64-apple-darwin"
                 } else {
@@ -913,8 +914,8 @@ fn availability(path: &str, direct: bool, custom: bool) -> AvailabilityContract 
                     if matches!(
                         path,
                         "std.collections.iter.collect_table"
-                            | "std.collections.iter.enumerate"
-                            | "std.collections.iter.range"
+                            | "base.builtin.iter.enumerate"
+                            | "base.builtin.iter.range"
                     ) {
                         Availability::Unsupported
                     } else {
@@ -930,30 +931,30 @@ fn availability(path: &str, direct: bool, custom: bool) -> AvailabilityContract 
 
 fn direct_symbol(path: &str) -> Option<&'static str> {
     Some(match path {
-        "std.collections.iter.all" => "reml_std_collections_iter_all",
-        "std.collections.iter.any" => "reml_std_collections_iter_any",
+        "base.builtin.iter.all" => "reml_std_collections_iter_all",
+        "base.builtin.iter.any" => "reml_std_collections_iter_any",
         "std.collections.iter.chunks" => "reml_std_collections_iter_chunks",
-        "std.collections.iter.enumerate" => "reml_std_collections_iter_enumerate_v1",
-        "std.collections.iter.find" => "reml_std_collections_iter_find",
+        "base.builtin.iter.enumerate" => "reml_std_collections_iter_enumerate_v1",
+        "base.builtin.iter.find" => "reml_std_collections_iter_find",
         ITER_MAX_WITH_KEY => "reml_std_collections_iter_max_with_key_v1",
-        "std.collections.iter.map" => "reml_std_collections_iter_map",
-        "std.collections.iter.filter" => "reml_std_collections_iter_filter",
-        "std.collections.iter.flat_map" => "reml_std_collections_iter_flat_map",
-        "std.collections.iter.drop" => "reml_std_collections_iter_drop",
-        "std.collections.iter.take" => "reml_std_collections_iter_take",
-        "std.collections.iter.zip" => "reml_std_collections_iter_zip",
-        "std.collections.iter.from_generator" => "reml_std_collections_iter_from_generator",
-        "std.collections.iter.empty" => "reml_std_collections_iter_empty",
-        "std.collections.iter.once" => "reml_std_collections_iter_once",
-        "std.collections.iter.range" => "reml_std_collections_iter_range_v1",
-        "std.collections.iter.unfold" => "reml_std_collections_iter_unfold",
-        "std.collections.iter.try_unfold" => "reml_std_collections_iter_try_unfold",
-        "std.collections.iter.collect_list" => "reml_std_collections_iter_collect_list",
+        "base.builtin.iter.map" => "reml_std_collections_iter_map",
+        "base.builtin.iter.filter" => "reml_std_collections_iter_filter",
+        "base.builtin.iter.flat_map" => "reml_std_collections_iter_flat_map",
+        "base.builtin.iter.drop" => "reml_std_collections_iter_drop",
+        "base.builtin.iter.take" => "reml_std_collections_iter_take",
+        "base.builtin.iter.zip" => "reml_std_collections_iter_zip",
+        "base.builtin.iter.from_generator" => "reml_std_collections_iter_from_generator",
+        "base.builtin.iter.empty" => "reml_std_collections_iter_empty",
+        "base.builtin.iter.once" => "reml_std_collections_iter_once",
+        "base.builtin.iter.range" => "reml_std_collections_iter_range_v1",
+        "base.builtin.iter.unfold" => "reml_std_collections_iter_unfold",
+        "base.builtin.iter.try_unfold" => "reml_std_collections_iter_try_unfold",
+        "base.builtin.iter.collect_list" => "reml_std_collections_iter_collect_list",
         ITER_COLLECT_BUFFER => "reml_std_collections_iter_collect_buffer_v1",
-        "std.collections.iter.collect_map" => "reml_std_collections_iter_collect_map",
+        "base.builtin.iter.collect_map" => "reml_std_collections_iter_collect_map",
         "std.collections.iter.collect_set" => "reml_std_collections_iter_collect_set",
         "std.collections.iter.collect_table" => "reml_std_collections_iter_collect_table_v2",
-        "std.collections.iter.try_fold" => "reml_std_collections_iter_try_fold",
+        "base.builtin.iter.try_fold" => "reml_std_collections_iter_try_fold",
         "std.collections.iter.windows" => "reml_std_collections_iter_windows",
         _ => return None,
     })
@@ -961,15 +962,15 @@ fn direct_symbol(path: &str) -> Option<&'static str> {
 
 fn direct_source(path: &str) -> &'static str {
     match path {
-        "std.collections.iter.from_generator" => "runtime/src/prelude/iter_ffi.rs",
-        "std.collections.iter.enumerate"
-        | "std.collections.iter.range"
-        | "std.collections.iter.unfold"
-        | "std.collections.iter.try_unfold" => "runtime/src/prelude/iter_ffi.rs",
-        "std.collections.iter.empty" | "std.collections.iter.once" | ITER_MAX_WITH_KEY => {
+        "base.builtin.iter.from_generator" => "runtime/src/prelude/iter_ffi.rs",
+        "base.builtin.iter.enumerate"
+        | "base.builtin.iter.range"
+        | "base.builtin.iter.unfold"
+        | "base.builtin.iter.try_unfold" => "runtime/src/prelude/iter_ffi.rs",
+        "base.builtin.iter.empty" | "base.builtin.iter.once" | ITER_MAX_WITH_KEY => {
             "runtime/src/collections_iter_abi.rs"
         }
-        "std.collections.iter.collect_list" => "runtime/src/stdlib/collections/abi.rs",
+        "base.builtin.iter.collect_list" => "runtime/src/stdlib/collections/abi.rs",
         ITER_COLLECT_BUFFER => "runtime/src/buffer_abi.rs",
         _ => "runtime/src/lib.rs",
     }
@@ -990,18 +991,18 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
         ownership: Ownership::Borrowed,
     };
     let mut parameters = match path {
-        "std.collections.iter.all"
-        | "std.collections.iter.any"
-        | "std.collections.iter.find"
+        "base.builtin.iter.all"
+        | "base.builtin.iter.any"
+        | "base.builtin.iter.find"
         | ITER_MAX_WITH_KEY
-        | "std.collections.iter.map"
-        | "std.collections.iter.filter"
-        | "std.collections.iter.flat_map" => {
+        | "base.builtin.iter.map"
+        | "base.builtin.iter.filter"
+        | "base.builtin.iter.flat_map" => {
             vec![parameter("iter"), parameter("closure")]
         }
-        "std.collections.iter.zip" => vec![parameter("left"), parameter("right")],
-        "std.collections.iter.drop"
-        | "std.collections.iter.take"
+        "base.builtin.iter.zip" => vec![parameter("left"), parameter("right")],
+        "base.builtin.iter.drop"
+        | "base.builtin.iter.take"
         | "std.collections.iter.chunks"
         | "std.collections.iter.windows" => vec![
             parameter("iter"),
@@ -1013,10 +1014,10 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
                 ownership: Ownership::Copy,
             },
         ],
-        "std.collections.iter.from_generator" => vec![parameter("generator")],
-        "std.collections.iter.empty" => vec![],
-        "std.collections.iter.once" => vec![parameter("value")],
-        "std.collections.iter.range" => ["start", "end", "step"]
+        "base.builtin.iter.from_generator" => vec![parameter("generator")],
+        "base.builtin.iter.empty" => vec![],
+        "base.builtin.iter.once" => vec![parameter("value")],
+        "base.builtin.iter.range" => ["start", "end", "step"]
             .into_iter()
             .map(|name| AbiParameter {
                 name: name.into(),
@@ -1026,16 +1027,16 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
                 ownership: Ownership::Copy,
             })
             .collect(),
-        "std.collections.iter.unfold" | "std.collections.iter.try_unfold" => {
+        "base.builtin.iter.unfold" | "base.builtin.iter.try_unfold" => {
             vec![parameter("state"), parameter("callback")]
         }
-        "std.collections.iter.collect_list"
-        | "std.collections.iter.enumerate"
+        "base.builtin.iter.collect_list"
+        | "base.builtin.iter.enumerate"
         | ITER_COLLECT_BUFFER
-        | "std.collections.iter.collect_map"
+        | "base.builtin.iter.collect_map"
         | "std.collections.iter.collect_set"
         | "std.collections.iter.collect_table" => vec![parameter("iter")],
-        "std.collections.iter.try_fold" => {
+        "base.builtin.iter.try_fold" => {
             vec![parameter("iter"), parameter("init"), parameter("closure")]
         }
         _ => unreachable!("direct iter ABI"),
@@ -1043,7 +1044,7 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
     let source = direct_source(path);
     let bool_result = matches!(
         path,
-        "std.collections.iter.all" | "std.collections.iter.any"
+        "base.builtin.iter.all" | "base.builtin.iter.any"
     );
     Some(ArtifactAbiContractV3 {
         abi_key: AbiKey::new(format!("abi:value:{path}")),
@@ -1090,7 +1091,7 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
             implementation_hook: None,
         }],
         runtime_owner: source.into(),
-        native_owner: if path == "std.collections.iter.from_generator" {
+        native_owner: if path == "base.builtin.iter.from_generator" {
             "runtime/native/src/std_collections_iter_exports.c (weak link fallback)".into()
         } else {
             "not-applicable".into()

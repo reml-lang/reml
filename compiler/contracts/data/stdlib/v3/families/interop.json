@@ -8528,7 +8528,7 @@
           "kind": "internal_operation",
           "key": "interop.raw.compat.addr_of"
         },
-        "logicalOperation": "internal.interop.raw.compat.addr_of",
+        "logicalOperation": "std.interop.raw.compat.addr_of",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -8574,7 +8574,7 @@
           "kind": "internal_operation",
           "key": "interop.raw.compat.bounds_check"
         },
-        "logicalOperation": "internal.interop.raw.compat.bounds_check",
+        "logicalOperation": "std.interop.raw.compat.bounds_check",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -8645,7 +8645,7 @@
           "kind": "internal_operation",
           "key": "interop.raw.compat.require_non_null"
         },
-        "logicalOperation": "internal.interop.raw.compat.require_non_null",
+        "logicalOperation": "std.interop.raw.compat.require_non_null",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -8692,7 +8692,7 @@
           "kind": "internal_operation",
           "key": "interop.raw.compat.span_from_raw_parts"
         },
-        "logicalOperation": "internal.interop.raw.compat.span_from_raw_parts",
+        "logicalOperation": "std.interop.raw.compat.span_from_raw_parts",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",
@@ -8747,7 +8747,7 @@
           "kind": "internal_operation",
           "key": "interop.raw.compat.span_split_at"
         },
-        "logicalOperation": "internal.interop.raw.compat.span_split_at",
+        "logicalOperation": "std.interop.raw.compat.span_split_at",
         "callingConvention": "c",
         "shape": {
           "kind": "explicit",

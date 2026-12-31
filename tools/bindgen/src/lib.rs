@@ -1562,7 +1562,7 @@ fn render_reml(
             for variant in &aggregate.variants {
                 let input = if variant.discriminant > i128::from(i64::MAX) { "u64" } else { "i64" };
                 output.push_str(&format!(
-                    "pub fn {}() -> {} {{\n  let value: Result<{base}, NumericConversionError> = std.math.convert.try_into({} as {input});\n  match value {{\n    | Ok(decoded) -> {}(decoded)\n    | Err(_) -> panic(\"C 列挙定数が対象の値域を超えています\")\n  }}\n}}\n\n",
+                    "pub fn {}() -> {} {{\n  let value: Result<{base}, NumericConversionError> = base.intrinsics.convert.try_into({} as {input});\n  match value {{\n    | Ok(decoded) -> {}(decoded)\n    | Err(_) -> panic(\"C 列挙定数が対象の値域を超えています\")\n  }}\n}}\n\n",
                     variant.name, aggregate.name, variant.discriminant, aggregate.name,
                 ));
             }
@@ -1775,11 +1775,11 @@ fn render_buffer_wrapper(
         .join(", ");
     match buffer.kind {
         BufferKind::ReadOnlySlice => format!(
-            "\npub unsafe fn {}({params}) -> Result<{}, NumericConversionError> !{{ffi, panic, unsafe}} {{\n  let {written}: Result<{C_SIZE_T}, NumericConversionError> = std.math.convert.try_into({}.len);\n  match {written} {{\n    | Ok({count}) -> unsafe {{ Ok({entry}({args})) }}\n    | Err(error) -> Err(error)\n  }}\n}}\n",
+            "\npub unsafe fn {}({params}) -> Result<{}, NumericConversionError> !{{ffi, panic, unsafe}} {{\n  let {written}: Result<{C_SIZE_T}, NumericConversionError> = base.intrinsics.convert.try_into({}.len);\n  match {written} {{\n    | Ok({count}) -> unsafe {{ Ok({entry}({args})) }}\n    | Err(error) -> Err(error)\n  }}\n}}\n",
             function.name, function.return_type.reml, buffer.parameter,
         ),
         BufferKind::OutputBytes => format!(
-            "\npub unsafe fn {}({params}) -> Result<bytes, {C_OUTPUT_ERROR_TYPE}> !{{ffi, unsafe}} {{\n  unsafe {{\n    std.interop.c.memory.with_output({}, ({out}, {count}) => unsafe {{\n      let {written} = {entry}({args});\n      let {signed}: Result<i64, NumericConversionError> = std.math.convert.try_into({written});\n      match {signed} {{\n        | Ok(_) -> Ok({written})\n        | Err(_) -> Err({C_OUTPUT_ERROR_TYPE}.CallFailed)\n      }}\n    }})\n  }}\n}}\n",
+            "\npub unsafe fn {}({params}) -> Result<bytes, {C_OUTPUT_ERROR_TYPE}> !{{ffi, unsafe}} {{\n  unsafe {{\n    std.interop.c.memory.with_output({}, ({out}, {count}) => unsafe {{\n      let {written} = {entry}({args});\n      let {signed}: Result<i64, NumericConversionError> = base.intrinsics.convert.try_into({written});\n      match {signed} {{\n        | Ok(_) -> Ok({written})\n        | Err(_) -> Err({C_OUTPUT_ERROR_TYPE}.CallFailed)\n      }}\n    }})\n  }}\n}}\n",
             function.name, buffer.length,
         ),
     }

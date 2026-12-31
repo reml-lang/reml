@@ -1221,7 +1221,7 @@ mod tests {
             [
                 "module samples.main",
                 "use std.text as Text",
-                "use std.collections.{list, map as Map}",
+                "use base.builtin.{list, map as Map}",
                 "",
             ]
             .join("\n")
@@ -1242,8 +1242,8 @@ mod tests {
             targets,
             vec![
                 ("samples.main", "std.text", Some("Text")),
-                ("samples.main", "std.collections.list", None),
-                ("samples.main", "std.collections.map", Some("Map")),
+                ("samples.main", "base.builtin.list", None),
+                ("samples.main", "base.builtin.map", Some("Map")),
             ]
         );
     }
@@ -1254,7 +1254,7 @@ mod tests {
             [
                 "module samples.main",
                 "use std.text as Text",
-                "use std.collections.{list, map as Map}",
+                "use base.builtin.{list, map as Map}",
                 "",
                 "fn run() -> Unit {",
                 "  Text.length(\"x\")",
@@ -1279,8 +1279,8 @@ mod tests {
             imports,
             vec![
                 ("Text", "import", "std.text"),
-                ("list", "import", "std.collections.list"),
-                ("Map", "import", "std.collections.map"),
+                ("list", "import", "base.builtin.list"),
+                ("Map", "import", "base.builtin.map"),
             ]
         );
     }

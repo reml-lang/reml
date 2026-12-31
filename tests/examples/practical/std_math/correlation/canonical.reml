@@ -1,6 +1,6 @@
 module Examples.Practical.StdMath.Correlation.Canonical
 
-use std.collections.list as List
+use base.builtin.list as List
 
 fn x_values() -> Iter<float> {
   List.iter(

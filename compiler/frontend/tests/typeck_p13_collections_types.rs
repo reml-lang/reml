@@ -223,7 +223,7 @@ fn valid_call_transfer(value: Iter<int>) -> int {
 }
 
 fn valid_adapter_transfer(value: Iter<int>) -> int {
-  let limited = std.collections.iter.take(value, 1)
+  let limited = base.builtin.iter.take(value, 1)
   consume_iter(limited)
 }
 
@@ -234,7 +234,7 @@ fn valid_exclusive_branch(value: Iter<int>, flag: bool) -> int {
 fn valid_return_transfer(value: Iter<int>) -> Iter<int> { return value }
 
 fn valid_generator_transfer(value: Generator<int>) -> Iter<int> {
-  std.collections.iter.from_generator(value)
+  base.builtin.iter.from_generator(value)
 }
 "#,
     );
@@ -277,8 +277,8 @@ fn invalid(value: Iter<int>, flag: bool) -> int {
         (
             r#"
 fn invalid(value: Iter<int>) -> int {
-  let _ = std.collections.iter.take(value, 1)
-  let _ = std.collections.iter.collect_list(value)
+  let _ = base.builtin.iter.take(value, 1)
+  let _ = base.builtin.iter.collect_list(value)
   0
 }
 "#,
@@ -287,8 +287,8 @@ fn invalid(value: Iter<int>) -> int {
         (
             r#"
 fn invalid(value: Generator<int>) -> int {
-  let _ = std.collections.iter.from_generator(value)
-  let _ = std.collections.iter.from_generator(value)
+  let _ = base.builtin.iter.from_generator(value)
+  let _ = base.builtin.iter.from_generator(value)
   0
 }
 "#,
@@ -308,7 +308,7 @@ fn invalid(value: Generator<int>) -> int {
 fn storage_ownership_join_ignores_branches_that_return() {
     assert_success(
         r#"
-use std.collections.buffer as Work
+use base.builtin.buffer as Work
 
 fn build(flag: bool) -> Buffer<int> {
   let buffer = Buffer([1])
@@ -332,7 +332,7 @@ fn after_match(flag: bool) -> Buffer<int> {
 
     let report = typecheck_source(
         r#"
-use std.collections.buffer as Work
+use base.builtin.buffer as Work
 
 fn build(flag: bool) -> Buffer<int> {
   let buffer = Buffer([1])
@@ -353,7 +353,7 @@ fn build(flag: bool) -> Buffer<int> {
 
 #[test]
 fn inferred_cursor_owners_reject_reuse_through_import_aliases_and_pipes() {
-    let imports = "use std.collections.list as List\nuse std.collections.iter as Cursor";
+    let imports = "use base.builtin.list as List\nuse base.builtin.iter as Cursor";
     for (body, reused) in [
         (
             "let cursor = List.iter(List.singleton(7))\nlet _ = Cursor.collect_list(cursor)\nCursor.collect_list(cursor)",
@@ -394,8 +394,8 @@ fn inferred_cursor_owners_reject_reuse_through_import_aliases_and_pipes() {
 fn inferred_cursor_owners_allow_fresh_and_shadowed_bindings() {
     assert_success(
         r#"
-use std.collections.list as List
-use std.collections.iter as Cursor
+use base.builtin.list as List
+use base.builtin.iter as Cursor
 
 fn consume(cursor: Iter<int>) -> int = Cursor.fold(cursor, 0, fn(a: int, b: int) { a + b })
 
@@ -444,7 +444,7 @@ fn immutable_box_does_not_allow_retain_based_snapshots() {
     for namespace in ["Buffer", "Buffers"] {
         let report = typecheck_source(&format!(
             r#"
-use std.collections.buffer as {namespace}
+use base.builtin.buffer as {namespace}
 fn invalid(buffer: Buffer<Box<int>>) -> List<Box<int>> = {namespace}.freeze(buffer)
 "#
         ));
@@ -457,7 +457,7 @@ fn invalid(buffer: Buffer<Box<int>>) -> List<Box<int>> = {namespace}.freeze(buff
 
     let report = typecheck_source(
         r#"
-use std.collections.list as List
+use base.builtin.list as List
 fn invalid(left: List<Box<int>>, right: List<Box<int>>) -> List<Box<int>> =
   List.append(left, right)
 "#,

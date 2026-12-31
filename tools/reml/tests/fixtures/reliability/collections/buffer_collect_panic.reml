@@ -1,5 +1,5 @@
-use std.collections.iter as Iter
-use std.collections.list as ListOps
+use base.builtin.iter as Iter
+use base.builtin.list as ListOps
 use std.io as Io
 
 fn make_item(value: int) -> Slot<int> {

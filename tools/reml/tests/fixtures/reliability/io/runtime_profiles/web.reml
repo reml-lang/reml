@@ -4,7 +4,7 @@ use std.concurrency.stream as Stream
 use std.time as Clock
 
 fn read_batch(batch: StreamBatch<bytes>) -> int {
-    match std.collections.list.head(Stream.stream_batch.items(batch)) with
+    match base.builtin.list.head(Stream.stream_batch.items(batch)) with
     | Some(body) -> process_payload(body)
     | None -> 8
 }
@@ -12,7 +12,7 @@ fn read_batch(batch: StreamBatch<bytes>) -> int {
 fn fetch(cancellation: Cancellation) -> int {
     match (Web.parse_url("https://fixture.invalid/data", None), Clock.deadline.after(Clock.duration.from_millis(1000))) with
     | (Ok(url), Ok(deadline)) -> {
-        let request = { body: std.text.utf8.encode("storage"), headers: std.collections.map.empty(), method: "GET", url: url }
+        let request = { body: std.text.utf8.encode("storage"), headers: base.builtin.map.empty(), method: "GET", url: url }
         let options = { body_limit: 64, cancellation: cancellation, deadline: deadline }
         match Web.fetch(request, options) with
         | Ok(response) -> match Stream.request(Web.body_stream(response), 2, 2) with

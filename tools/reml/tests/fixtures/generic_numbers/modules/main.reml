@@ -1,7 +1,7 @@
 module main
 
 use package.heap as Heap
-use std.collections.buffer as Buffer
+use base.builtin.buffer as Buffer
 
 fn smallest<T: Copy>(values: List<T>, items: &write T[*], default: T, before: (T, T) -> bool) -> T {
   for value in values { Heap.push(items, value, before) }

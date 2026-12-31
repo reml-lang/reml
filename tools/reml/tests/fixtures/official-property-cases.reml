@@ -1,5 +1,5 @@
 use package(OfficialTesting).official.testing.property as Property
-use std.collections.list as List
+use base.builtin.list as List
 use std.testing as Testing
 
 fn values() { yield 0; yield 18; yield 77; () }

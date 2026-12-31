@@ -10,8 +10,8 @@ use reml_contracts::target_layout::MemoryLayoutQuery;
 
 /// `Atomic` の値を、整数の幅で折り返して更新する操作。
 fn updates_integer(operation: StdApiId) -> bool {
-    operation == StdApiId::from_canonical_path("std.concurrency.atomic.fetch_add")
-        || operation == StdApiId::from_canonical_path("std.concurrency.atomic.fetch_sub")
+    operation == StdApiId::from_canonical_path("base.intrinsics.atomic.fetch_add")
+        || operation == StdApiId::from_canonical_path("base.intrinsics.atomic.fetch_sub")
 }
 
 impl ExecutableMirProgram {

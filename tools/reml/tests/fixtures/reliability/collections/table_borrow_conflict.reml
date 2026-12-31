@@ -1,5 +1,5 @@
 use std.collections.table as Work
-use std.collections.map as Map
+use base.builtin.map as Map
 
 fn inspect(table: &Table<int, int>) -> int =
   match Map.get(Work.freeze(table), 0) with

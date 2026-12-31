@@ -1,7 +1,7 @@
 /*
- * Native export bridge for the current std.collections.iter reading.
+ * Native export bridge for the current base.builtin.iter reading.
  *
- * This physical path now matches the canonical std.collections.iter reading
+ * This physical path now matches the canonical base.builtin.iter reading
  * while List.iter bridge and Generator support
  * remain co-located. Header symbol rename is not part of this patch, and
  * richer iter/collections split stays deferred until the boundary against
@@ -17,17 +17,17 @@
 #endif
 
 /**
- * @brief Minimal exports for `std.collections.iter.generator` and `std.collections.iter`.
+ * @brief Minimal exports for `base.builtin.iter.generator` and `base.builtin.iter`.
  *
  * Lightweight adapter that the LLVM backend can link for generator construction,
  * conversion to Iter, and folding.
  */
 
-/** Identifies an object created by `std.collections.iter.generator.from_fn`. */
+/** Identifies an object created by `base.builtin.iter.generator.from_fn`. */
 static const uint64_t REML_FROM_FN_MAGIC = 0x52454D4C47464E31ULL; // "REMLGFN1"
-/** Identifies an object created by `std.collections.iter.from_generator`. */
+/** Identifies an object created by `base.builtin.iter.from_generator`. */
 static const uint64_t REML_ITER_MAGIC = 0x52454D4C49544552ULL;    // "REMLITER"
-/** Identifies an object created by `std.collections.iter.take`. */
+/** Identifies an object created by `base.builtin.iter.take`. */
 static const uint64_t REML_ITER_TAKE_MAGIC = 0x52454D4C54414B45ULL; // "REMLTAKE"
 /** Iterator kind for an iterator created by List.iter. */
 static const uint8_t REML_ITER_KIND_LIST = 2;

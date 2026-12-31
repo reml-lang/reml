@@ -33,7 +33,7 @@ pub(super) fn infer<'a>(
         let ty = expand_type_aliases(&ty, state.env, state.violations);
         if matches!(&ty, Type::App { constructor, arguments } if constructor == "List" && arguments.len() == 1)
         {
-            const LIST_LEN: &str = "std.collections.list.len";
+            const LIST_LEN: &str = "base.builtin.list.len";
             let result = Type::builtin(BuiltinType::Int);
             value.ty = ty.clone();
             let mut callee = identifier(

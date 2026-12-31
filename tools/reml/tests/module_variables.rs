@@ -60,7 +60,7 @@ fn main() -> int {
 fn values_read_before_an_assignment_stay_alive() {
     check(
         r#"
-use std.collections.list
+use base.builtin.list
 type Tree = | Leaf | Node(int, Tree)
 struct Point { x: int, y: int }
 var name = "a"

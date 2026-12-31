@@ -152,7 +152,7 @@ fn mutable_storage_distinguishes_moves_and_call_borrows() {
             "ownership.storage.borrow_suspends",
         ),
         (
-            "fn sharing(slot: &write Slot<int>) -> Slot<int> = std.collections.slot.share(slot)",
+            "fn sharing(slot: &write Slot<int>) -> Slot<int> = base.builtin.slot.share(slot)",
             "ownership.storage.share_requires_owner",
         ),
         (
@@ -187,12 +187,12 @@ fn snapshots_require_structurally_immutable_values() {
     };
     let accepted = report(
         "type Chain<T> = Link(T, Chain<T>) | End
-         fn freeze<T>(slot: &Slot<T>) -> T where T: Immutable, T: Shareable = std.collections.slot.freeze(slot)
+         fn freeze<T>(slot: &Slot<T>) -> T where T: Immutable, T: Shareable = base.builtin.slot.freeze(slot)
          fn tree(slot: &Slot<Chain<string>>) -> Chain<string> = freeze(slot)
          fn record(buffer: &Buffer<{ name: string }>) -> List<{ name: string }> =
-           std.collections.buffer.freeze(buffer)
+           base.builtin.buffer.freeze(buffer)
          fn read(view: &ReadView<string>) -> string = view[0]
-         fn len(view: &ReadView<Slot<int>>) -> int = std.collections.read_view.len(view)",
+         fn len(view: &ReadView<Slot<int>>) -> int = base.builtin.read_view.len(view)",
     );
     assert!(accepted.can_publish_mir(), "{:?}", accepted.violations);
 
@@ -200,7 +200,7 @@ fn snapshots_require_structurally_immutable_values() {
         (
             "type Chain<T> = Link(T, Chain<T>) | End
              fn freeze(slot: &Slot<Chain<Slot<int>>>) -> Chain<Slot<int>> =
-               std.collections.slot.freeze(slot)",
+               base.builtin.slot.freeze(slot)",
             "typeclass.obligation.missing",
         ),
         (
@@ -208,12 +208,12 @@ fn snapshots_require_structurally_immutable_values() {
             "typeclass.obligation.missing",
         ),
         (
-            "fn freeze<T>(slot: &Slot<T>) -> T = std.collections.slot.freeze(slot)",
+            "fn freeze<T>(slot: &Slot<T>) -> T = base.builtin.slot.freeze(slot)",
             "typeclass.obligation.missing",
         ),
         (
             "fn freeze(slot: &Slot<Slot<int>>) -> Slot<int> where Slot<int>: Immutable =
-               std.collections.slot.freeze(slot)",
+               base.builtin.slot.freeze(slot)",
             "typeclass.obligation.missing",
         ),
         (
@@ -226,7 +226,7 @@ fn snapshots_require_structurally_immutable_values() {
             "language.collection.immutable_assignment",
         ),
         (
-            "fn escaping(buffer: &Buffer<int>) -> ReadView<int> = std.collections.buffer.view(buffer)",
+            "fn escaping(buffer: &Buffer<int>) -> ReadView<int> = base.builtin.buffer.view(buffer)",
             "ownership.storage.share_requires_owner",
         ),
     ] {

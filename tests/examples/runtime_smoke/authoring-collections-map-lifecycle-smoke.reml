@@ -1,7 +1,7 @@
 module Runtime.Smoke.AuthoringCollectionsMapLifecycle
 
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.list as List
+use base.builtin.map as Map
 
 fn entries() -> List<(string, int)> {
   let values = List.empty()

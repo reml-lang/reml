@@ -111,7 +111,7 @@ const SURFACES: &[Surface] = &[
         package: "reml-official-locale",
         alias: "OfficialLocale",
         consumer: r#"use package(OfficialLocale).official.locale as Locale
-use std.collections.map as Map
+use base.builtin.map as Map
 fn parse_locale(tag: string) -> Result<LocaleId, LocaleError> { Locale.parse(tag) }
 fn build_collator(locale: LocaleId, options: CollationOptions) -> Result<Collator, LocaleError> { Locale.collator(locale, options) }
 fn compare(collator: Collator, left: string, right: string) -> Ordering { Locale.compare(collator, left, right) }

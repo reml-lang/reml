@@ -2,8 +2,18 @@
   "schemaVersion": "reml.stdlib-shadow-projection-index/3",
   "generatedBy": "cargo xtask stdlib-contract generate",
   "families": {
+    "builtin": {
+      "surfaceCount": 147,
+      "migrationStage": "full_plane",
+      "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/builtin.rs",
+      "backend": "compiler/backend/llvm/src/generated/stdlib_v3/builtin.rs",
+      "runtime": "runtime/src/stdlib/generated/v3/builtin.rs",
+      "nativeHeader": "runtime/native/include/reml/stdlib/v3/builtin.h",
+      "nativeSources": "runtime/native/generated/v3/builtin.cmake",
+      "nativeMakeSources": "runtime/native/generated/v3/builtin.mk"
+    },
     "collections": {
-      "surfaceCount": 171,
+      "surfaceCount": 37,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/collections.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/collections.rs",
@@ -13,7 +23,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/collections.mk"
     },
     "concurrency": {
-      "surfaceCount": 206,
+      "surfaceCount": 192,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/concurrency.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/concurrency.rs",
@@ -33,7 +43,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/encode.mk"
     },
     "errors": {
-      "surfaceCount": 108,
+      "surfaceCount": 95,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/errors.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/errors.rs",
@@ -63,7 +73,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/interop-platform.mk"
     },
     "intrinsics": {
-      "surfaceCount": 27,
+      "surfaceCount": 73,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/intrinsics.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/intrinsics.rs",
@@ -83,7 +93,7 @@
       "nativeMakeSources": "runtime/native/generated/v3/io.mk"
     },
     "math": {
-      "surfaceCount": 105,
+      "surfaceCount": 73,
       "migrationStage": "full_plane",
       "frontend": "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3/math.rs",
       "backend": "compiler/backend/llvm/src/generated/stdlib_v3/math.rs",

@@ -8,6 +8,7 @@ use super::super::GeneratedExpectedExport;
 #[cfg(test)]
 pub(crate) fn owns(export: &GeneratedExpectedExport) -> bool {
     export.canonical_path.starts_with("std.collections.")
+        || export.canonical_path.starts_with("base.builtin.")
 }
 
 /// The existing iterator provider implements `collect_list`.

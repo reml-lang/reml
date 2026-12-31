@@ -6,7 +6,7 @@ use package(Gui).gui.{
 }
 use package(Draw).draw as Draw
 use std.text as Str
-use std.collections.list as List
+use base.builtin.list as List
 
 type TodoItem = { id: int, title: string, done: bool }
 type Model = { draft: string, tasks: List<TodoItem>, next: int }

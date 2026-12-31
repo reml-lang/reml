@@ -26,7 +26,7 @@ fn canonical_platform_process_signatures_share_nominal_types() {
     let report = typecheck_source(
         r#"
 fn spawn_handle() -> Result<ProcessHandle, ProcessError> {
-  std.platform.posix.process.spawn_handle("/usr/bin/true", std.collections.list.empty())
+  std.platform.posix.process.spawn_handle("/usr/bin/true", base.builtin.list.empty())
 }
 
 fn preserve_pid(pid: ProcessId) -> ProcessId { pid }
@@ -92,8 +92,8 @@ fn unsupported() -> ProcessErrorKind { ProcessErrorKind.Unsupported }
 #[test]
 fn platform_process_options_reject_invalid_records_and_errors_reject_forgery() {
     for source in [
-        r#"fn wrong(program: Path) -> Command { { program: program, args: std.collections.list.empty(), cwd: None } }"#,
-        r#"fn wrong(program: Path) -> Command { { program: program, args: std.collections.list.singleton(1), cwd: None, env: None, stdio: None } }"#,
+        r#"fn wrong(program: Path) -> Command { { program: program, args: base.builtin.list.empty(), cwd: None } }"#,
+        r#"fn wrong(program: Path) -> Command { { program: program, args: base.builtin.list.singleton(1), cwd: None, env: None, stdio: None } }"#,
         r#"fn wrong() -> SpawnOptions { { stdin: None, stdout: None, stderr: None, detach: false, verbose: true } }"#,
         r#"fn wrong() -> SpawnOptions { { stdin: None, stdout: None, stderr: None, detach: 1 } }"#,
         r#"fn wrong() -> ProcessError { { kind: ProcessErrorKind.Unsupported, message: "x", context: None } }"#,

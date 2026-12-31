@@ -3,9 +3,9 @@ use super::*;
 
 const PRELUDE: &str = "\
 use std.concurrency.task as Task
-use std.collections.list as List
-use std.collections.iter as Iter
-use std.collections.buffer as Buffer
+use base.builtin.list as List
+use base.builtin.iter as Iter
+use base.builtin.buffer as Buffer
 fn num() -> int { 1 }
 fn text() -> string { \"a\" }
 fn load() -> Result<int, string> { Ok(1) }

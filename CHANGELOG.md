@@ -13,6 +13,8 @@
 - コンパイラと、コンパイルしたプログラムが PCRE2 を必要としなくなりました。Windows の配布物から `pcre2-8.dll` と `pcre2-8.lib` を除き、環境変数 `PCRE2_PREFIX` と vcpkg の準備は不要になりました。
 - `--backend cranelift` と `--backend qbe` で、`type T = | Ready(Message)` のように名前付きのレコード型を持つ列挙が「未対応の型」として拒否されるのを直しました。
 - **互換性のない変更:** C のポインタの操作を `std.interop.c.pointer` から `base.intrinsics` へ移しました。`use base.intrinsics as C` と書きます。古い名前は `language.module.moved` で拒否し、移動先を案内します。
+- **互換性のない変更:** `std.concurrency.atomic` と、`std.math` の `bits`、`checked`、`convert`、`saturating`、`wrapping` を `base.intrinsics` へ移しました。たとえば `std.math.convert.try_into` は `base.intrinsics.convert.try_into` と書きます。`std.math.checked.clamp` だけは `std.math.checked_clamp` に変えました。古い名前は移動先を案内して拒否します。
+- **互換性のない変更:** `std.collections` の `array`、`buffer`、`iter`、`list`、`map`、`read_view`、`slot` と、`std.errors` の `option`、`result` を `base.builtin` へ移しました。`use base.builtin.list as List` のように書きます。並べ替え、分割、集計（`list.sort_by`、`buffer.max_by_key`、`iter` の `chunks`、`windows`、`max_with_key`、`collect_set`、`collect_table`）は `std.collections` に残ります。古い名前は移動先を案内して拒否します。[`base.builtin`](libraries/base/builtin/reference.md)
 - **互換性のない変更:** 標準ライブラリから次の公開 API を外しました。別名は残していません。[代わりに使うもの](libraries/std/maintenance.md#標準ライブラリに置かないもの)
   - 監査の記録、権限と実行環境の問い合わせ（`std.system.audit`、`capability`、`inspect`、`runtime`、`diagnostics`、`profile.host.capability` の照会）。起動時の権限の検査はこれまでどおり働きます。リアルタイム処理とハードウェアカウンターのプラグインは読み込めますが、Reml から呼ぶ操作はなくなりました。
   - 設定の読み込みと互換（`std.system.config`）、マニフェストとスキーマ（`std.encode.manifest`、`std.encode.schema`）、移行（`std.db.migration`、`official.db.migration`）。
@@ -69,7 +71,7 @@
 - AOT で、`&write` や `&` で受け取った `Buffer`、`Slot`、`Queue` の要素の読み書きを速くしました。ほかから触れない借用では、1要素ごとの排他ロックを省きます。競合の診断は変わりません。`bool` を箱に入れる処理と、値の解放も速くなります。
 - AOT で、0〜255 の整数などを約10億回使うプログラムが、異常終了することがあるのを直しました。使い回す値の参照数が、使うたびに減っていたのが原因です。
 - C の領域を、複数のスレッドから同時に読み書きできるようにしました。`base.intrinsics` の `atomic_load`、`atomic_store`、`atomic_exchange`、`atomic_compare_exchange`、`atomic_fetch_add` などを使います。整数、`bool`、C ポインタ、`FnPtr` を扱え、メモリ順序は `MemoryOrder.Acquire` のように書きます。総称関数では `T: AtomicValue` か `T: AtomicInteger` を付けます。LLVM AOT で使えます。[C の領域のアトミック操作](spec/boundaries/native-interop.md#c-の領域のアトミック操作)
-- `Atomic<T>` を `Atomic.new(0)` で作り、`unsafe` なしで複数のタスクから読み書きできるようにしました。`store`、`exchange`、`fetch_add`、`fetch_sub` も加えました。値を箱に入れず、CPU のアトミック命令で動きます。LLVM AOT で使えます。[`Atomic<T>`](libraries/std/concurrency/reference.md#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面)
+- `Atomic<T>` を `Atomic.new(0)` で作り、`unsafe` なしで複数のタスクから読み書きできるようにしました。`store`、`exchange`、`fetch_add`、`fetch_sub` も加えました。値を箱に入れず、CPU のアトミック命令で動きます。LLVM AOT で使えます。[`Atomic<T>`](libraries/base/intrinsics/reference.md#タスクで共有する値)
 - `fn f() -> i32 = unsafe { g(); 0 }` のように、`unsafe` のブロックの最後に数値を書いたとき、戻り値の型に合わせるようにしました。以前は `0 as i32` と書かないと `type.mismatch` でした。
 - **互換性のない変更:** `Atomic<T>` の `compare_exchange` は、`Result<T, T>` ではなく、書き換える前の値を返します。返った値が `current` と等しければ成功です。`T` は整数、`bool`、C ポインタ、`FnPtr` に限ります。文字列やレコードの共有には `Mutex<T>` を使ってください。順序は `MemoryOrder.Acquire` のように名前で書きます。
 - クロージャなどの Reml の値を、C の関数の `void *` に渡せるようにしました。`base.intrinsics` の `hold` で番地に変え、コールバックの中で `take_held` か `read_held` を使って取り戻します。値の所有は番地へ移り、二重に使うと型検査で止まります。LLVM AOT で使えます。[値を C に預ける操作](spec/boundaries/native-interop.md#値を-c-に預ける操作)

@@ -18,7 +18,7 @@ fn parse_http_url(text: string) -> Result<Url, Http.HttpError> {
 fn get_text(url_text: string) -> Result<Http.Response, Http.HttpError>  // effect {net}
 {
   let url = try parse_http_url(url_text);
-  let headers = std.collections.map.empty_map();
+  let headers = base.builtin.map.empty_map();
   let client = std.net.http.client({
     timeout_ms: Some(1500),
     max_redirects: 2,

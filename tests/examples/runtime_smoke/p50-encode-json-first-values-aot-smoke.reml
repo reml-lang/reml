@@ -1,6 +1,6 @@
 module Runtime.Smoke.P50EncodeJsonFirstValues
 
-use std.collections.map as Map
+use base.builtin.map as Map
 use std.encode.json as Json
 
 fn main() -> int {

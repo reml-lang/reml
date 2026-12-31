@@ -1,6 +1,6 @@
 // `parser.name(args)` 形式の結合子と、その結果のリストを mir と aot で照合する。
 use std.parse as Parse
-use std.collections.list as List
+use base.builtin.list as List
 
 fn report(label: string, parser: Parser<()>, source: string) -> int {
   match Parse.parse_all(parser, source).value with

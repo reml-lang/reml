@@ -6,9 +6,9 @@ use super::super::super::{
     TypeVarGen, TypecheckViolation, TypedExprDraft,
 };
 
-const COLLECT: StdApiId = StdApiId::from_canonical_path("std.collections.iter.collect");
+const COLLECT: StdApiId = StdApiId::from_canonical_path("base.builtin.iter.collect");
 pub(super) const TRY_COLLECT: StdApiId =
-    StdApiId::from_canonical_path("std.collections.iter.try_collect");
+    StdApiId::from_canonical_path("base.builtin.iter.try_collect");
 
 /// 呼び出しの引数と一致する Collector 制約から、まだ特定していない収集結果型を得る。
 pub(super) fn bind_collector_output(

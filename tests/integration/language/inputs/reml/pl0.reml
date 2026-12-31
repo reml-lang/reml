@@ -1,6 +1,6 @@
 module samples.language_impl_samples.pl0
 
-use std.collections.list as List
+use base.builtin.list as List
 use std.parse as Parse
 use std.text as Text
 

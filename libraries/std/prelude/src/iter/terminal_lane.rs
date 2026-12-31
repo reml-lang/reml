@@ -1,4 +1,4 @@
-//! Terminal and collector operations for `std.collections.iter`.
+//! Terminal and collector operations for `base.builtin.iter`.
 //!
 //! Defines terminal operations on `Iter` and collector integration separately from the shared core.
 

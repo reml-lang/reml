@@ -1,5 +1,5 @@
-use std.math.bits as Bits
-use std.math.checked as Checked
+use base.intrinsics.bits as Bits
+use base.intrinsics.checked as Checked
 
 fn multiply_box(box: Box<int>) -> int = 7 * *box
 fn unbox_twice(box: Box<Box<int>>) -> int = **box

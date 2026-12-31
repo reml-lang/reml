@@ -10,7 +10,7 @@ fn Iter.from_list(values: List<int>) -> Iter = Iter(values)
 
 fn Iter.buffered(iter: Iter, size: int) -> Iter = iter
 
-fn std.collections.iter.collect_list(iter: Iter) -> List<int> =
+fn base.builtin.iter.collect_list(iter: Iter) -> List<int> =
   match iter with
     | Iter(values) -> values
 
@@ -18,5 +18,5 @@ fn main() -> List<int> {
   [1, 2, 3, 4,]
     |> Iter.from_list
     |> Iter.buffered(2)
-    |> std.collections.iter.collect_list
+    |> base.builtin.iter.collect_list
 }

@@ -236,7 +236,7 @@ fn malformed_control_recovery_does_not_evaluate_unresolved_children() {
 fn unsupported_api_preflight_preserves_typed_defaults_diagnostics_and_child_non_evaluation() {
     let mut outputs = Vec::new();
     for path in [
-        "std.collections.map.contains",
+        "base.builtin.map.contains",
         "std.concurrency.plan.builder.add_source",
         "std.concurrency.plan.builder.add_step",
         "std.concurrency.plan.builder.connect",

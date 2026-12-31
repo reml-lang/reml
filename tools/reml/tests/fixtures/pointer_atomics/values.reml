@@ -1,5 +1,5 @@
 // 各型の値、折り返し、比較交換の成否、`None` と NULL を確かめる。失敗した行の番号を終了値で返す。
-use std.concurrency.atomic.MemoryOrder
+use base.intrinsics.atomic.MemoryOrder
 use std.interop.c.function.FnPtr
 use base.intrinsics as C
 use std.interop.c.types.{c_int, size_t}
@@ -168,11 +168,11 @@ fn check_u64() -> int = unsafe {
   0
 }
 
-fn number(value: int) -> c_int = match std.math.convert.try_into(value) with
+fn number(value: int) -> c_int = match base.intrinsics.convert.try_into(value) with
 | Ok(converted) -> converted
 | Err(_) -> panic("c_int")
 
-fn size(value: int) -> size_t = match std.math.convert.try_into(value) with
+fn size(value: int) -> size_t = match base.intrinsics.convert.try_into(value) with
 | Ok(converted) -> converted
 | Err(_) -> panic("size_t")
 

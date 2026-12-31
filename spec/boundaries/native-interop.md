@@ -183,7 +183,7 @@ AOT は、この読み書きや移動を含む総称関数を、呼び出しで�
 複数のスレッドが同じ領域を同時に読み書きするときは、`base.intrinsics` の `atomic_` で始まる操作を使います。どれも `unsafe` の範囲で直接呼び出します。
 
 ```reml
-use std.concurrency.atomic.MemoryOrder
+use base.intrinsics.atomic.MemoryOrder
 use base.intrinsics as C
 
 fn count<T: AtomicInteger>(total: CMutPtr<T>, amount: T) -> T = unsafe {
@@ -209,7 +209,7 @@ fn count<T: AtomicInteger>(total: CMutPtr<T>, amount: T) -> T = unsafe {
 
 使える経路は、ネイティブの LLVM AOT です。 [適合例](cases/ffi/pointer-atomics.reml) · [操作の一覧](../../libraries/base/intrinsics/reference.md)
 
-C と領域を共有しない値には、`std.concurrency.atomic` の `Atomic<T>` を使います。使える型、メモリ順序、戻り値はこの節と同じで、`unsafe` は要りません。 [`Atomic<T>` の適合例](cases/ffi/shared-atomic.reml) · [`Atomic<T>` の操作](../../libraries/std/concurrency/reference.md#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面)
+C と領域を共有しない値には、`base.intrinsics.atomic` の `Atomic<T>` を使います。使える型、メモリ順序、戻り値はこの節と同じで、`unsafe` は要りません。 [`Atomic<T>` の適合例](cases/ffi/shared-atomic.reml) · [`Atomic<T>` の操作](../../libraries/base/intrinsics/reference.md#タスクで共有する値)
 
 <a name="値を-c-に預ける操作"></a>
 

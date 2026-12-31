@@ -39,7 +39,7 @@ fn sample(cancel_before: bool) -> Result<int, AsyncError> {
           | Err(_) -> Ok(2)
       | (Err(first), Err(second)) -> match (first.kind, second.kind) with
         | (AsyncErrorKind.RuntimeUnavailable, AsyncErrorKind.RuntimeUnavailable) ->
-          if std.collections.list.is_empty(first.cause) || std.collections.list.is_empty(second.cause) {
+          if base.builtin.list.is_empty(first.cause) || base.builtin.list.is_empty(second.cause) {
             Ok(2)
           } else {
             Ok(3)

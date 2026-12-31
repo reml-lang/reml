@@ -70,19 +70,19 @@ fn concurrency_constructor_tags_and_dot_aliases_are_contract_stable() {
 #[test]
 fn concurrency_resolves_internal_runtime_ids_and_public_api_ids() {
     assert!(matches!(
-        resolve_internal("internal.async.sleep_ms_payload"),
+        resolve_internal("base.runtime.async.sleep_ms_payload"),
         Some(BuiltinCallKind::AsyncPayloadSleepMs)
     ));
     assert!(matches!(
-        resolve_internal("internal.async.wait_io_ms_payload"),
+        resolve_internal("base.runtime.async.wait_io_ms_payload"),
         Some(BuiltinCallKind::AsyncPayloadWaitIoMs)
     ));
     assert!(matches!(
-        resolve_internal("internal.async.timeout_payload"),
+        resolve_internal("base.runtime.async.timeout_payload"),
         Some(BuiltinCallKind::AsyncPayloadTimeout)
     ));
     assert!(matches!(
-        resolve_internal("internal.async.timeout"),
+        resolve_internal("base.runtime.async.timeout"),
         Some(BuiltinCallKind::AsyncTimeout)
     ));
     assert!(matches!(
@@ -142,7 +142,7 @@ fn with_task_scope_options_delegates_validation_callbacks_and_cleanup_to_one_nat
 #[test]
 fn typed_ids_distinguish_internal_and_public_async_operations() {
     assert!(matches!(
-        resolve_internal("internal.async.timeout"),
+        resolve_internal("base.runtime.async.timeout"),
         Some(BuiltinCallKind::AsyncTimeout)
     ));
     assert!(matches!(

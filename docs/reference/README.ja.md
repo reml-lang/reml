@@ -38,7 +38,7 @@
 - [標準ライブラリの選定基準と層](../../libraries/std/stdlib-selection-and-layering.md)
 - [言語機能から参照する標準 API と実行契約](../../libraries/std/language-api-context.md)
 - [`base`](../../libraries/base/README.ja.md)
-- [`internal`](../../libraries/std/internal.md)
+- [標準ライブラリの内部実装](../../libraries/std/internal.md)
 - [`std.collections`](../../libraries/std/collections/reference.md)
 - [`std.concurrency`](../../libraries/std/concurrency/reference.md)
 - [`std.crypto` / `std.identity` / `std.random`](../../libraries/std/crypto-identity/reference.md)

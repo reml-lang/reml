@@ -23,14 +23,14 @@ pub(super) const OPERATIONS: [StdApiId; 9] = [
     StdApiId::from_canonical_path("base.intrinsics.atomic_fetch_xor"),
 ];
 
-const NEW_SHARED: StdApiId = StdApiId::from_canonical_path("std.concurrency.atomic.new");
+const NEW_SHARED: StdApiId = StdApiId::from_canonical_path("base.intrinsics.atomic.new");
 const SHARED_OPERATIONS: [StdApiId; 6] = [
-    StdApiId::from_canonical_path("std.concurrency.atomic.load"),
-    StdApiId::from_canonical_path("std.concurrency.atomic.store"),
-    StdApiId::from_canonical_path("std.concurrency.atomic.exchange"),
-    StdApiId::from_canonical_path("std.concurrency.atomic.compare_exchange"),
-    StdApiId::from_canonical_path("std.concurrency.atomic.fetch_add"),
-    StdApiId::from_canonical_path("std.concurrency.atomic.fetch_sub"),
+    StdApiId::from_canonical_path("base.intrinsics.atomic.load"),
+    StdApiId::from_canonical_path("base.intrinsics.atomic.store"),
+    StdApiId::from_canonical_path("base.intrinsics.atomic.exchange"),
+    StdApiId::from_canonical_path("base.intrinsics.atomic.compare_exchange"),
+    StdApiId::from_canonical_path("base.intrinsics.atomic.fetch_add"),
+    StdApiId::from_canonical_path("base.intrinsics.atomic.fetch_sub"),
 ];
 
 /// `Atomic<T>` は、値を1つ入れた8バイトの箱で表す。箱の番地をそのまま命令に渡す。

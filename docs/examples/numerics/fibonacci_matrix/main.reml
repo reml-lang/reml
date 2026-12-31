@@ -1,4 +1,4 @@
-use std.collections.array as Array
+use base.builtin.array as Array
 
 type alias Matrix = int[2][2]
 

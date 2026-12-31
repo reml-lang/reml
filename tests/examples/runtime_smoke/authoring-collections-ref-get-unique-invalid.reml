@@ -1,6 +1,6 @@
 module Runtime.Smoke.AuthoringCollectionsSlotFreezeUniqueInvalid
 
-use std.collections.slot as SlotOps
+use base.builtin.slot as SlotOps
 use std.parse as Parse
 
 fn main() -> int {

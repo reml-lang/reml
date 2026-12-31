@@ -1,6 +1,6 @@
 module Runtime.Smoke.CustomBufferedAudit
 use std.io as IO
-use std.errors.result as Errors
+use base.builtin.result as Errors
 
 type EmptyReader = new IoError
 type WrappedReader = new { inner: Reader }

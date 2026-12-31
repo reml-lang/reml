@@ -1,6 +1,6 @@
 // MIR と AOT で同じ値になる操作。幅の違う整数、写した値、待つループを通す。
-use std.concurrency.atomic as Atomic
-use std.concurrency.atomic.MemoryOrder
+use base.intrinsics.atomic as Atomic
+use base.intrinsics.atomic.MemoryOrder
 use std.concurrency.task as Task
 
 type Counter = Atomic<u32>

@@ -1,4 +1,4 @@
-use std.collections.buffer as Buffer
+use base.builtin.buffer as Buffer
 
 struct V { x: float, y: float }
 type Sub = { v: V, n: int }

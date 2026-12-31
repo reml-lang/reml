@@ -23,19 +23,6 @@ pub const VALUES: &[&str] = &[
     "std.errors.diagnostic.with_span",
     "std.errors.ensure",
     "std.errors.ensure_not_null",
-    OPTION_AND_THEN,
-    "std.errors.option.map",
-    "std.errors.option.none",
-    "std.errors.option.ok_or",
-    "std.errors.option.some",
-    "std.errors.result.and_then",
-    "std.errors.result.err",
-    "std.errors.result.is_err",
-    "std.errors.result.is_ok",
-    "std.errors.result.map",
-    "std.errors.result.map_error",
-    "std.errors.result.ok",
-    "std.errors.result.unwrap_or",
 ];
 
 const TYPES: &[&str] = &[
@@ -78,8 +65,6 @@ const P50_ERRORS_FIRST_VALUES: &[&str] = &[
     "std.errors.diagnostic.with_cause",
 ];
 
-const OPTION_AND_THEN: &str = "std.errors.option.and_then";
-
 const P50_ERRORS_FIRST_DIRECT_VALUES: &[&str] = &[
     "std.errors.diagnostic.redact",
     "std.errors.diagnostic.render",
@@ -89,26 +74,11 @@ const P50_ERRORS_FIRST_DIRECT_VALUES: &[&str] = &[
 const P50_ERRORS_SECOND_VALUES: &[&str] = &[
     "std.errors.diagnostic.with_context",
     "std.errors.diagnostic.with_source",
-    "std.errors.option.map",
-    "std.errors.option.none",
-    "std.errors.option.ok_or",
-    "std.errors.option.some",
-    "std.errors.result.and_then",
-    "std.errors.result.err",
 ];
 
 const P50_ERRORS_SECOND_DIRECT_VALUES: &[&str] = &[
     "std.errors.diagnostic.with_context",
     "std.errors.diagnostic.with_source",
-];
-
-const P50_ERRORS_THIRD_VALUES: &[&str] = &[
-    "std.errors.result.is_err",
-    "std.errors.result.is_ok",
-    "std.errors.result.map",
-    "std.errors.result.map_error",
-    "std.errors.result.ok",
-    "std.errors.result.unwrap_or",
 ];
 
 const P50_ERRORS_TEST_ONLY_FIRST_VALUES: &[&str] = &[
@@ -130,43 +100,6 @@ const P50_ERRORS_TEST_ONLY_SECOND_VALUES: &[&str] = &[
 ];
 
 const CUSTOM_ROUTES: &[(&str, &str)] = &[
-    (OPTION_AND_THEN, "std-errors-option-and-then.lowering-v1"),
-    ("std.errors.option.map", "std-errors-option-map.lowering-v1"),
-    (
-        "std.errors.option.none",
-        "std-errors-option-none.lowering-v1",
-    ),
-    (
-        "std.errors.option.ok_or",
-        "std-errors-option-ok-or.lowering-v1",
-    ),
-    (
-        "std.errors.option.some",
-        "std-errors-option-some.lowering-v1",
-    ),
-    (
-        "std.errors.result.and_then",
-        "std-errors-result-and-then.lowering-v1",
-    ),
-    ("std.errors.result.err", "std-errors-result-err.lowering-v1"),
-    (
-        "std.errors.result.is_err",
-        "std-errors-result-is-err.lowering-v1",
-    ),
-    (
-        "std.errors.result.is_ok",
-        "std-errors-result-is-ok.lowering-v1",
-    ),
-    ("std.errors.result.map", "std-errors-result-map.lowering-v1"),
-    (
-        "std.errors.result.map_error",
-        "std-errors-result-map-error.lowering-v1",
-    ),
-    ("std.errors.result.ok", "std-errors-result-ok.lowering-v1"),
-    (
-        "std.errors.result.unwrap_or",
-        "std-errors-result-unwrap-or.lowering-v1",
-    ),
     (
         "std.errors.diagnostic.from_error",
         "std-errors-diagnostic-from-error.lowering-v1",
@@ -262,31 +195,6 @@ const ABI_PROVIDERS: &[(&str, &str)] = &[
     (
         "std.errors.diagnostic.with_source",
         "reml_std_errors_diagnostic_with_source_v1",
-    ),
-    (OPTION_AND_THEN, "reml_std_errors_option_and_then_v1"),
-    ("std.errors.option.map", "reml_std_errors_option_map_v1"),
-    ("std.errors.option.none", "reml_std_errors_option_none_v1"),
-    ("std.errors.option.ok_or", "reml_std_errors_option_ok_or_v1"),
-    ("std.errors.option.some", "reml_std_errors_option_some_v1"),
-    (
-        "std.errors.result.and_then",
-        "reml_std_errors_result_and_then_v1",
-    ),
-    ("std.errors.result.err", "reml_std_errors_result_err_v1"),
-    (
-        "std.errors.result.is_err",
-        "reml_std_errors_result_is_err_v1",
-    ),
-    ("std.errors.result.is_ok", "reml_std_errors_result_is_ok_v1"),
-    ("std.errors.result.map", "reml_std_errors_result_map_v1"),
-    (
-        "std.errors.result.map_error",
-        "reml_std_errors_result_map_error_v1",
-    ),
-    ("std.errors.result.ok", "reml_std_errors_result_ok_v1"),
-    (
-        "std.errors.result.unwrap_or",
-        "reml_std_errors_result_unwrap_or_v1",
     ),
     (
         "std.errors.diagnostic.with_code",
@@ -564,10 +472,8 @@ fn constructor_surface(owner: &str, variant: &str, tag: u32) -> SurfaceCatalogEn
 fn value_frontend(path: &str) -> FrontendSemantics {
     FrontendSemantics {
         surface_key: SurfaceKey::from_category_path(StdlibCategory::Value, path),
-        signature: (path == OPTION_AND_THEN
-            || P50_ERRORS_FIRST_VALUES.contains(&path)
+        signature: (P50_ERRORS_FIRST_VALUES.contains(&path)
             || P50_ERRORS_SECOND_VALUES.contains(&path)
-            || P50_ERRORS_THIRD_VALUES.contains(&path)
             || P50_ERRORS_TEST_ONLY_FIRST_VALUES.contains(&path)
             || P50_ERRORS_TEST_ONLY_SECOND_VALUES.contains(&path))
             .then(|| value_signature(path)),
@@ -779,192 +685,6 @@ fn value_signature(path: &str) -> Signature {
             Vec::new(),
             vec![Ownership::Owned, Ownership::Borrowed],
         ),
-        OPTION_AND_THEN | "std.errors.option.map" => (
-            vec!["T", "U"]
-                .into_iter()
-                .map(|name| TypeParameter {
-                    name: name.into(),
-                    constraints: Vec::new(),
-                })
-                .collect(),
-            vec![
-                parameter("option", named_with("Option", vec![variable("T")])),
-                parameter(
-                    "f",
-                    function(
-                        vec![variable("T")],
-                        if path == OPTION_AND_THEN {
-                            named_with("Option", vec![variable("U")])
-                        } else {
-                            variable("U")
-                        },
-                    ),
-                ),
-            ],
-            named_with("Option", vec![variable("U")]),
-            Vec::new(),
-            vec![Ownership::Owned, Ownership::Borrowed],
-        ),
-        "std.errors.option.none" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: Vec::new(),
-            }],
-            Vec::new(),
-            named_with("Option", vec![variable("T")]),
-            Vec::new(),
-            Vec::new(),
-        ),
-        "std.errors.option.ok_or" => (
-            vec!["T", "E"]
-                .into_iter()
-                .map(|name| TypeParameter {
-                    name: name.into(),
-                    constraints: Vec::new(),
-                })
-                .collect(),
-            vec![
-                parameter("option", named_with("Option", vec![variable("T")])),
-                parameter("err", function(Vec::new(), variable("E"))),
-            ],
-            named_with("Result", vec![variable("T"), variable("E")]),
-            Vec::new(),
-            vec![Ownership::Owned, Ownership::Borrowed],
-        ),
-        "std.errors.option.some" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: Vec::new(),
-            }],
-            vec![parameter("value", variable("T"))],
-            named_with("Option", vec![variable("T")]),
-            Vec::new(),
-            vec![Ownership::Owned],
-        ),
-        "std.errors.result.and_then" => (
-            vec!["T", "U", "E"]
-                .into_iter()
-                .map(|name| TypeParameter {
-                    name: name.into(),
-                    constraints: Vec::new(),
-                })
-                .collect(),
-            vec![
-                parameter(
-                    "result",
-                    named_with("Result", vec![variable("T"), variable("E")]),
-                ),
-                parameter(
-                    "f",
-                    function(
-                        vec![variable("T")],
-                        named_with("Result", vec![variable("U"), variable("E")]),
-                    ),
-                ),
-            ],
-            named_with("Result", vec![variable("U"), variable("E")]),
-            Vec::new(),
-            vec![Ownership::Owned, Ownership::Borrowed],
-        ),
-        "std.errors.result.err" => (
-            vec!["T", "E"]
-                .into_iter()
-                .map(|name| TypeParameter {
-                    name: name.into(),
-                    constraints: Vec::new(),
-                })
-                .collect(),
-            vec![parameter("error", variable("E"))],
-            named_with("Result", vec![variable("T"), variable("E")]),
-            Vec::new(),
-            vec![Ownership::Owned],
-        ),
-        "std.errors.result.is_err" | "std.errors.result.is_ok" => (
-            vec!["T", "E"]
-                .into_iter()
-                .map(|name| TypeParameter {
-                    name: name.into(),
-                    constraints: Vec::new(),
-                })
-                .collect(),
-            vec![parameter(
-                "result",
-                named_with("Result", vec![variable("T"), variable("E")]),
-            )],
-            TypeExpr::primitive(PrimitiveType::Bool),
-            Vec::new(),
-            vec![Ownership::Borrowed],
-        ),
-        "std.errors.result.map" => (
-            vec!["T", "U", "E"]
-                .into_iter()
-                .map(|name| TypeParameter {
-                    name: name.into(),
-                    constraints: Vec::new(),
-                })
-                .collect(),
-            vec![
-                parameter(
-                    "result",
-                    named_with("Result", vec![variable("T"), variable("E")]),
-                ),
-                parameter("f", function(vec![variable("T")], variable("U"))),
-            ],
-            named_with("Result", vec![variable("U"), variable("E")]),
-            Vec::new(),
-            vec![Ownership::Owned, Ownership::Borrowed],
-        ),
-        "std.errors.result.map_error" => (
-            vec!["T", "E", "F"]
-                .into_iter()
-                .map(|name| TypeParameter {
-                    name: name.into(),
-                    constraints: Vec::new(),
-                })
-                .collect(),
-            vec![
-                parameter(
-                    "result",
-                    named_with("Result", vec![variable("T"), variable("E")]),
-                ),
-                parameter("f", function(vec![variable("E")], variable("F"))),
-            ],
-            named_with("Result", vec![variable("T"), variable("F")]),
-            Vec::new(),
-            vec![Ownership::Owned, Ownership::Borrowed],
-        ),
-        "std.errors.result.ok" => (
-            vec!["T", "E"]
-                .into_iter()
-                .map(|name| TypeParameter {
-                    name: name.into(),
-                    constraints: Vec::new(),
-                })
-                .collect(),
-            vec![parameter("value", variable("T"))],
-            named_with("Result", vec![variable("T"), variable("E")]),
-            Vec::new(),
-            vec![Ownership::Owned],
-        ),
-        "std.errors.result.unwrap_or" => (
-            vec!["T", "E"]
-                .into_iter()
-                .map(|name| TypeParameter {
-                    name: name.into(),
-                    constraints: Vec::new(),
-                })
-                .collect(),
-            vec![
-                parameter(
-                    "result",
-                    named_with("Result", vec![variable("T"), variable("E")]),
-                ),
-                parameter("fallback", variable("T")),
-            ],
-            variable("T"),
-            Vec::new(),
-            vec![Ownership::Owned, Ownership::Owned],
-        ),
         _ => unreachable!("fixed P50 errors signature: {path}"),
     };
     Signature {
@@ -1051,14 +771,8 @@ fn execution(path: &str) -> ExecutionContractV3 {
         route,
         availability: availability(custom.is_some() || direct),
         evidence_policy: EvidencePolicy {
-            fixtures: if path == OPTION_AND_THEN {
-                vec![
-                    "runtime/src/errors_adt_abi.rs".into(),
-                    "docs/plans/reml-spec-design-review-20261201/implementation-progress.md".into(),
-                ]
-            } else if P50_ERRORS_FIRST_VALUES.contains(&path)
+            fixtures: if P50_ERRORS_FIRST_VALUES.contains(&path)
                 || P50_ERRORS_SECOND_VALUES.contains(&path)
-                || P50_ERRORS_THIRD_VALUES.contains(&path)
                 || P50_ERRORS_TEST_ONLY_FIRST_VALUES.contains(&path)
                 || P50_ERRORS_TEST_ONLY_SECOND_VALUES.contains(&path)
             {
@@ -1072,10 +786,8 @@ fn execution(path: &str) -> ExecutionContractV3 {
                     "compiler/backend/llvm/src/codegen.rs".into(),
                 ]
             },
-            required_engines: if path == OPTION_AND_THEN
-                || P50_ERRORS_FIRST_VALUES.contains(&path)
+            required_engines: if P50_ERRORS_FIRST_VALUES.contains(&path)
                 || P50_ERRORS_SECOND_VALUES.contains(&path)
-                || P50_ERRORS_THIRD_VALUES.contains(&path)
                 || P50_ERRORS_TEST_ONLY_FIRST_VALUES.contains(&path)
                 || P50_ERRORS_TEST_ONLY_SECOND_VALUES.contains(&path)
             {
@@ -1083,14 +795,10 @@ fn execution(path: &str) -> ExecutionContractV3 {
             } else {
                 Vec::new()
             },
-            owner: if path == OPTION_AND_THEN {
-                "D13".into()
-            } else if P50_ERRORS_TEST_ONLY_SECOND_VALUES.contains(&path) {
+            owner: if P50_ERRORS_TEST_ONLY_SECOND_VALUES.contains(&path) {
                 "P50-errors-portable-std-test-only-002".into()
             } else if P50_ERRORS_TEST_ONLY_FIRST_VALUES.contains(&path) {
                 "P50-errors-portable-std-test-only-001".into()
-            } else if P50_ERRORS_THIRD_VALUES.contains(&path) {
-                "P50-errors-portable-std-multi-layer-gap-003".into()
             } else if P50_ERRORS_SECOND_VALUES.contains(&path) {
                 "P50-errors-portable-std-multi-layer-gap-002".into()
             } else if P50_ERRORS_FIRST_VALUES.contains(&path) {
@@ -1256,26 +964,6 @@ fn abi(path: &str, symbol: &str) -> ArtifactAbiContractV3 {
             vec![owned_pointer("value"), pointer("err")],
             Ownership::Owned,
         ),
-        "std.errors.option.none" => (Vec::new(), Ownership::Owned),
-        "std.errors.option.some" | "std.errors.result.err" | "std.errors.result.ok" => {
-            (vec![owned_pointer("value")], Ownership::Owned)
-        }
-        "std.errors.result.is_err" | "std.errors.result.is_ok" => {
-            (vec![pointer("result")], Ownership::Owned)
-        }
-        OPTION_AND_THEN
-        | "std.errors.option.map"
-        | "std.errors.option.ok_or"
-        | "std.errors.result.and_then"
-        | "std.errors.result.map"
-        | "std.errors.result.map_error" => (
-            vec![owned_pointer("value"), pointer("closure")],
-            Ownership::Owned,
-        ),
-        "std.errors.result.unwrap_or" => (
-            vec![owned_pointer("result"), owned_pointer("fallback")],
-            Ownership::Owned,
-        ),
         _ => unreachable!("fixed errors ABI"),
     };
     ArtifactAbiContractV3 {
@@ -1310,11 +998,8 @@ fn abi(path: &str, symbol: &str) -> ArtifactAbiContractV3 {
             symbol: symbol.into(),
             role: ProviderRole::Canonical,
             strength: ArtifactProviderStrength::StrongRust,
-            abi_variant: if path == OPTION_AND_THEN {
-                "std-errors-adt-v1".into()
-            } else if P50_ERRORS_FIRST_VALUES.contains(&path)
+            abi_variant: if P50_ERRORS_FIRST_VALUES.contains(&path)
                 || P50_ERRORS_SECOND_VALUES.contains(&path)
-                || P50_ERRORS_THIRD_VALUES.contains(&path)
                 || P50_ERRORS_TEST_ONLY_FIRST_VALUES.contains(&path)
                 || P50_ERRORS_TEST_ONLY_SECOND_VALUES.contains(&path)
             {
@@ -1322,12 +1007,9 @@ fn abi(path: &str, symbol: &str) -> ArtifactAbiContractV3 {
             } else {
                 "std-errors-diagnostic-v1".into()
             },
-            source_owner: if path == OPTION_AND_THEN {
-                "runtime/src/errors_adt_abi.rs".into()
-            } else if path.starts_with("std.errors.ensure")
+            source_owner: if path.starts_with("std.errors.ensure")
                 || P50_ERRORS_FIRST_VALUES.contains(&path)
                 || P50_ERRORS_SECOND_VALUES.contains(&path)
-                || P50_ERRORS_THIRD_VALUES.contains(&path)
             {
                 "runtime/src/lib.rs".into()
             } else {
@@ -1335,17 +1017,10 @@ fn abi(path: &str, symbol: &str) -> ArtifactAbiContractV3 {
             },
             implementation_hook: None,
         }],
-        runtime_owner: if path == OPTION_AND_THEN {
-            "runtime/src/errors_adt_abi.rs".into()
-        } else {
-            "runtime/src/diagnostics".into()
-        },
-        native_owner: if path == OPTION_AND_THEN {
-            "runtime/src/errors_adt_abi.rs".into()
-        } else if path.starts_with("std.errors.ensure")
+        runtime_owner: "runtime/src/diagnostics".into(),
+        native_owner: if path.starts_with("std.errors.ensure")
             || P50_ERRORS_FIRST_VALUES.contains(&path)
             || P50_ERRORS_SECOND_VALUES.contains(&path)
-            || P50_ERRORS_THIRD_VALUES.contains(&path)
         {
             "runtime/src/lib.rs".into()
         } else {
@@ -1359,20 +1034,20 @@ mod tests {
     use super::*;
 
     #[test]
-    fn errors_contract_classifies_37_values_24_types_and_40_constructors() {
+    fn errors_contract_classifies_19_values_and_their_types() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 84);
-        assert_eq!(contract.frontend.len(), 84);
-        assert_eq!(contract.execution.len(), 32);
-        assert_eq!(contract.artifact_abis.len(), 30);
+        assert_eq!(contract.surfaces.len(), 71);
+        assert_eq!(contract.frontend.len(), 71);
+        assert_eq!(contract.execution.len(), 19);
+        assert_eq!(contract.artifact_abis.len(), 17);
         assert_eq!(
             contract
                 .execution
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::CustomLlvm { .. }))
                 .count(),
-            26
+            13
         );
         assert_eq!(
             contract

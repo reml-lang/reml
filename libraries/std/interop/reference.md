@@ -35,7 +35,7 @@ dynamic FFIのsafe DSLを使う場合は、[型付き動的 FFI の公開範囲]
 | OS 固有の契約 | [`std.platform`](../platform/reference.md)の `std.platform.*` |
 | 実行環境・監視・監査 | [`std.system`](../system/reference.md)の `std.system.*` |
 | 診断の基本モデル | [`std.errors`](../errors/reference.md)の `std.errors.diagnostic` |
-| backend bridge・adapter などの実装詳細 | [`internal`](../internal.md)。利用者向けの契約は本章に残す |
+| backend bridge・adapter などの実装詳細 | [標準ライブラリの内部実装](../internal.md)。利用者向けの契約は本章に残す |
 
 `std.system.*` の制度 API と接続する場合も、[標準ライブラリの概要の系列と層の区分](../stdlib-overview.md#1-標準ライブラリの読み方)に従い、本章は境界系列の独立した章として扱う。
 
@@ -69,7 +69,7 @@ dynamic FFIのsafe DSLを使う場合は、[型付き動的 FFI の公開範囲]
 | report / transport | [診断の出力](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 | 監査相関 | [監査の記録](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 
-backend bridge や adapter の実装詳細は[`internal`](../internal.md)へ置く。利用者向けの ABI / FFI / raw 契約は本章に残し、公開契約と、それを実現する内部実装を読み分ける。
+backend bridge や adapter の実装詳細は[標準ライブラリの内部実装](../internal.md)へ置く。利用者向けの ABI / FFI / raw 契約は本章に残し、公開契約と、それを実現する内部実装を読み分ける。
 
 ### 1.3 互換注記
 
@@ -507,7 +507,7 @@ C ABIとRemlの型を対応付けるための語彙と問い合わせをまと�
 
 C の固定幅型名は `std.interop.c.types` から使う。`intN_t` と `uintN_t` は対応する `iN` と `uN` の透過エイリアス。`c_float` は `f32`、`c_double` は `f64` と同じ型である。外部署名の引数と戻り値には解決後の幅・符号・浮動小数点表現を使う。 [外部関数の ABI](../../../spec/boundaries/native-interop.md#45-ffi)
 
-C の基本整数型は同じモジュールから導入する。たとえば `c_int` は C の `int`、`c_long` は C の `long`、`c_char` は C の plain `char` に対応する。型の同一性は C での型に対応し、物理表現が一致する場合も保つ。整数の幅、符号、整列は選んだ対象の既定の C ABI に従う。macOS arm64 と Linux x86-64 の `c_long` は64ビット、Windows x64 の MSVC ABI では32ビット。整数値との変換には `std.math.convert.try_into` を用い、対象の値域を検査する。初期の静的 C 呼び出しは、この3対象の LLVM AOT で基本整数型の引数と戻り値を扱う。 [対象の整数表現](../../../compiler/mir/src/c_scalar.rs) · 実装・実行記録
+C の基本整数型は同じモジュールから導入する。たとえば `c_int` は C の `int`、`c_long` は C の `long`、`c_char` は C の plain `char` に対応する。型の同一性は C での型に対応し、物理表現が一致する場合も保つ。整数の幅、符号、整列は選んだ対象の既定の C ABI に従う。macOS arm64 と Linux x86-64 の `c_long` は64ビット、Windows x64 の MSVC ABI では32ビット。整数値との変換には `base.intrinsics.convert.try_into` を用い、対象の値域を検査する。初期の静的 C 呼び出しは、この3対象の LLVM AOT で基本整数型の引数と戻り値を扱う。 [対象の整数表現](../../../compiler/mir/src/c_scalar.rs) · 実装・実行記録
 
 `size_t` と `ptrdiff_t` も同じモジュールから使う。どちらも用途別の型として同一性を持ち、一般整数との変換は値域を検査する。ソースの旧名 `CSize` と `CPtrDiff` は組み込み名として解決しない。同名の利用者定義はその宣言に従う。MIR は標準型に完全修飾名を使い、外部宣言の引数と戻り値を照合してから対象 C ABI の物理表現へ変換する。 [数値型とレイアウト型](../../../spec/values/values-and-types.md#a11-数値型identityとlayout型)
 

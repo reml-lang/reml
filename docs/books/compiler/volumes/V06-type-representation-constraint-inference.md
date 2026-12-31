@@ -708,7 +708,7 @@ stdlibの型や値はregistry helperから大量に環境へ入ります。V06�
 
 <!-- walkthrough -->
 
-envへ`internal.text_builder.builder : Unit`をinsert_with_surfaceし、visibility Internalを付けます。`lookup`ならBindingを返しますが、`lookup_source`はfalseになりNoneを返します。identifier branchはその後のbuiltin/constructor fallbackにも該当しなければunresolved violationとUnknownを作ります。
+envへ`base.runtime.text_builder.builder : Unit`をinsert_with_surfaceし、visibility Internalを付けます。`lookup`ならBindingを返しますが、`lookup_source`はfalseになりNoneを返します。identifier branchはその後のbuiltin/constructor fallbackにも該当しなければunresolved violationとUnknownを作ります。
 
 この時、型は環境に「ある」状態です。しかしsource resolver contractでは「見えない」状態です。debugでtable dumpだけを見て「登録済みなのにbug」と判断せず、surface metadataとlookup APIを確認します。
 

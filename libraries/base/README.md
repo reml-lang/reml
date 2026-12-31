@@ -6,4 +6,6 @@
 
 | Module | Contents |
 | --- | --- |
-| [`base.intrinsics`](intrinsics/reference.md) | Reading, writing, and moving C pointers, atomic operations on C memory, and lending values to C |
+| [`base.builtin`](builtin/reference.md) | Basic operations on `Option`, `Result`, `List`, `Map`, `Iter`, `Buffer`, and `Slot` |
+| [`base.intrinsics`](intrinsics/reference.md) | Reading, writing, and moving C pointers, atomic operations, lending values to C, overflow-aware integer arithmetic, bit operations, and checked numeric conversion |
+| [`base.runtime`](runtime/reference.md) | Operations used only by the compiler and the standard library implementation. Programs cannot import them |

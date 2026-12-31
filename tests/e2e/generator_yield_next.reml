@@ -1,6 +1,6 @@
 module tooling.e2e.generator_yield_next
 
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
 
 var resumed: int = 0
 

@@ -1,6 +1,6 @@
 module Runtime.Smoke.CollectionsListSearch
 
-use std.collections.list as List
+use base.builtin.list as List
 
 fn main() -> int {
   let no_items: List<int> = []

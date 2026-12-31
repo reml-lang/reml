@@ -604,16 +604,21 @@ fn interop_routes_classify_direct_custom_and_unsupported() {
 
 #[test]
 fn every_intrinsic_has_its_own_lowering() {
-    assert_eq!(generated_v3_intrinsics::ROUTES.len(), 24);
+    assert_eq!(generated_v3_intrinsics::ROUTES.len(), 48);
     for route in generated_v3_intrinsics::ROUTES {
         let id = StdApiId(route.id);
         assert_eq!(route.route, "custom_llvm", "{}", route.canonical_path);
-        assert_eq!(route.symbol, None, "{}", route.canonical_path);
-        assert!(
-            matches!(resolve(id), Some(BuiltinCallKind::CPointer(_))),
-            "{}",
-            route.canonical_path
-        );
+        match resolve(id) {
+            // The backend generates the code itself.
+            Some(BuiltinCallKind::CPointer(_)) => {
+                assert_eq!(route.symbol, None, "{}", route.canonical_path);
+            }
+            kind => assert!(
+                kind.is_some_and(crate::codegen::builtin::math::handles),
+                "{}",
+                route.canonical_path
+            ),
+        }
     }
 }
 

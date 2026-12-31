@@ -33,7 +33,7 @@ fn eval(expr: Expr, env: Env) -> int =
   | Choose(left, right) -> eval(left, env) + eval(right, env)
 
 fn main() -> int {
-  let env = std.collections.list.empty()
+  let env = base.builtin.list.empty()
   let arithmetic = eval(Add(Lit(1), Mul(Lit(2), Lit(3))), env)
   let divided = eval(Div(Lit(8), Lit(2)), env)
   let state = eval(Put(Lit(4)), env) + eval(Get, env)

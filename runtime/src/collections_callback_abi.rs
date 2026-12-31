@@ -99,7 +99,7 @@ fn try_collect_callbacks(
             crate::prelude::iter::ffi::visit_iter_with_errors(
                 iter_ptr,
                 propagating,
-                "std.collections.iter.try_collect",
+                "base.builtin.iter.try_collect",
                 |item| match try_collect_step(&mut callbacks, item, checkpoint) {
                     Ok(()) => ControlFlow::Continue(()),
                     Err(result) => ControlFlow::Break(result),

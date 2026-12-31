@@ -1,6 +1,6 @@
 module Runtime.Smoke.AuthoringCollectionsBufferLifecycle
 
-use std.collections.buffer as Work
+use base.builtin.buffer as Work
 
 fn build_buffer() -> Buffer<int> {
   let buffer = Buffer([1, 2, 3, 4])

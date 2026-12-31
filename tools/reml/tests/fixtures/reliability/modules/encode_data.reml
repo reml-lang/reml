@@ -1,5 +1,5 @@
 use std.encode.json as Json
-use std.collections.map as Map
+use base.builtin.map as Map
 use std.encode.data.{Data, Encode, Decode, field, record, from_json, to_json, mismatch}
 
 struct Point { x: float, y: float }

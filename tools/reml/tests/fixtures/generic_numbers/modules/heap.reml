@@ -1,6 +1,6 @@
 module heap
 
-use std.collections.buffer as Buffer
+use base.builtin.buffer as Buffer
 
 pub fn push<T: Copy>(items: &write T[*], value: T, before: (T, T) -> bool) -> () {
   Buffer.push(items, value)

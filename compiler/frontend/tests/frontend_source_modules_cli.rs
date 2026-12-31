@@ -504,14 +504,14 @@ fn canonical_package_and_standard_origins_keep_identical_paths_distinct() {
     write(
         dir.path(),
         "local_list.reml",
-        "module std.collections.list\npub fn singleton(value: int) -> int = value + 2",
+        "module base.builtin.list\npub fn singleton(value: int) -> int = value + 2",
     );
     write(
         dir.path(),
         "main.reml",
         r#"module app.main
-use package.std.collections.list as Local
-use std.collections.list as Standard
+use package.base.builtin.list as Local
+use base.builtin.list as Standard
 fn main() -> int {
     let actual = Local.singleton(40)
     if Standard.is_empty(Standard.singleton(6)) { 0 } else { actual }
@@ -1141,7 +1141,7 @@ fn grouped_imports_are_checked_even_if_unused() {
         ("package.Audit.Helper.{answer}", None),
         ("package.Audit.Helper.{answer as result}", None),
         ("package.Audit.Helper.{scalar}", None),
-        ("std.collections.list.{push_back}", None),
+        ("base.builtin.list.{push_back}", None),
         ("package.Audit.Helper.{}", Some("language.use.empty_group")),
         (
             "package.Audit.Helper.{*}",

@@ -1,7 +1,7 @@
 module Spec.Matrix.S3_2.C1.MutableCollections
 
-use std.collections.buffer as Work
-use std.collections.slot as SlotOps
+use base.builtin.buffer as Work
+use base.builtin.slot as SlotOps
 use std.collections.table as TableOps
 
 fn main() -> int {

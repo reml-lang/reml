@@ -11,7 +11,7 @@ type Token =
 
 fn tokenize_identifier() -> Parser<Token> =
   Unicode.segment_words(lexeme(spaces0(), identifier_raw()))
-    |> std.collections.iter.try_fold(String.empty(), (acc, word) => {
+    |> base.builtin.iter.try_fold(String.empty(), (acc, word) => {
          let normalized = try Unicode.prepare_identifier(word)
          Ok(acc + normalized)
        })
@@ -31,8 +31,8 @@ fn tokenize_doc_comment() -> Parser<Token> =
       text
         |> GraphemeSeq.new
         |> Iter.from
-        |> std.collections.iter.map(g => Unicode.width_map(g.as_str(), WidthMode.Narrow).unwrap_or(g.as_str().to_string()))
-        |> std.collections.iter.collect_vec()
+        |> base.builtin.iter.map(g => Unicode.width_map(g.as_str(), WidthMode.Narrow).unwrap_or(g.as_str().to_string()))
+        |> base.builtin.iter.collect_vec()
         |> std.text.builder.new()
         |> std.text.builder.finish()
         |> Token.DocComment

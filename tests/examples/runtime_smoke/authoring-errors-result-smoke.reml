@@ -1,5 +1,5 @@
 module Runtime.Smoke.ErrorsThird
-use std.errors.result as ErrorResult
+use base.builtin.result as ErrorResult
 
 fn success(value: int) -> Result<int, int> { ErrorResult.ok(value) }
 fn failure(value: int) -> Result<int, int> { ErrorResult.err(value) }

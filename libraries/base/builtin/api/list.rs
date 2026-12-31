@@ -1,6 +1,7 @@
-//! `std.collections.list` subfamily authoring source.
+//! `base.builtin.list` subfamily authoring source.
 
 use super::{
+    collection_family, collection_namespace, collection_specification,
     AbiKey, AbiOwnerKey, AbiParameter, AbiScalar, AbiShape, AbiType, ArtifactAbiContractV3,
     ArtifactKind, ArtifactProvider, ArtifactProviderStrength, ConstructorDeclaration,
     ConstructorTagPolicy, ExecutionContractV3, ExecutionRouteV3, FailureEnvelope,
@@ -16,35 +17,35 @@ use crate::stdlib::{
 };
 
 const VALUES: &[(&str, &str)] = &[
-    ("std.collections.list.empty", "list_base"),
-    ("std.collections.list.singleton", "list_base"),
-    ("std.collections.list.is_empty", "list_base"),
-    ("std.collections.list.length", "list_base"),
-    ("std.collections.list.len", "list_base"),
-    ("std.collections.list.range", "list_base"),
-    ("std.collections.list.head", "list_base"),
-    ("std.collections.list.get", "list_base"),
-    ("std.collections.list.pop_back", "list_base"),
-    ("std.collections.list.pop_front", "list_base"),
-    ("std.collections.list.append", "list_transform"),
-    ("std.collections.list.fold", "list_transform"),
-    ("std.collections.list.iter", "list_iteration"),
-    ("std.collections.list.to_iter", "list_iteration"),
+    ("base.builtin.list.empty", "list_base"),
+    ("base.builtin.list.singleton", "list_base"),
+    ("base.builtin.list.is_empty", "list_base"),
+    ("base.builtin.list.length", "list_base"),
+    ("base.builtin.list.len", "list_base"),
+    ("base.builtin.list.range", "list_base"),
+    ("base.builtin.list.head", "list_base"),
+    ("base.builtin.list.get", "list_base"),
+    ("base.builtin.list.pop_back", "list_base"),
+    ("base.builtin.list.pop_front", "list_base"),
+    ("base.builtin.list.append", "list_transform"),
+    ("base.builtin.list.fold", "list_transform"),
+    ("base.builtin.list.iter", "list_iteration"),
+    ("base.builtin.list.to_iter", "list_iteration"),
     ("std.collections.list.sort_by", "list_transform"),
-    ("std.collections.list.push_front", "list_transform"),
-    ("std.collections.list.push_back", "list_transform"),
-    ("std.collections.list.filter", "list_transform"),
-    ("std.collections.list.map", "list_transform"),
-    ("std.collections.list.reverse", "list_transform"),
-    ("std.collections.list.contains", "list_query"),
-    ("std.collections.list.find_index", "list_query"),
-    ("std.collections.list.zip", "list_transform"),
-    ("std.collections.list.any", "list_query"),
-    ("std.collections.list.for_each", "list_iteration"),
-    ("std.collections.list.from_iter", "list_iteration"),
-    ("std.collections.list.insert", "list_transform"),
-    ("std.collections.list.remove", "list_transform"),
-    ("std.collections.list.slice", "list_transform"),
+    ("base.builtin.list.push_front", "list_transform"),
+    ("base.builtin.list.push_back", "list_transform"),
+    ("base.builtin.list.filter", "list_transform"),
+    ("base.builtin.list.map", "list_transform"),
+    ("base.builtin.list.reverse", "list_transform"),
+    ("base.builtin.list.contains", "list_query"),
+    ("base.builtin.list.find_index", "list_query"),
+    ("base.builtin.list.zip", "list_transform"),
+    ("base.builtin.list.any", "list_query"),
+    ("base.builtin.list.for_each", "list_iteration"),
+    ("base.builtin.list.from_iter", "list_iteration"),
+    ("base.builtin.list.insert", "list_transform"),
+    ("base.builtin.list.remove", "list_transform"),
+    ("base.builtin.list.slice", "list_transform"),
 ];
 
 const BOUNDS_ERROR_KINDS: &[&str] = &["NegativeIndex", "IndexOutOfBounds", "InvalidRange"];
@@ -98,12 +99,12 @@ fn value_surface(path: &str, subfamily: &str) -> SurfaceCatalogEntry {
         canonical_path: path.into(),
         category: StdlibCategory::Value,
         stability: Stability::Stable,
-        namespace: "std.collections.list".into(),
-        catalog_family: "collections".into(),
+        namespace: collection_namespace(path),
+        catalog_family: collection_family(path),
         subfamily: Some(subfamily.into()),
         aliases: Vec::new(),
         declaration: SurfaceDeclaration::ValueIdentity,
-        specification_owner: "libraries/std/collections/reference.md".into(),
+        specification_owner: collection_specification(path),
     }
 }
 
@@ -113,8 +114,8 @@ fn list_type_surface() -> SurfaceCatalogEntry {
         canonical_path: "List".into(),
         category: StdlibCategory::Type,
         stability: Stability::Stable,
-        namespace: "std.collections.list".into(),
-        catalog_family: "collections".into(),
+        namespace: "base.builtin.list".into(),
+        catalog_family: "builtin".into(),
         subfamily: Some("list_base".into()),
         aliases: Vec::new(),
         declaration: SurfaceDeclaration::Type(TypeDeclaration {
@@ -123,7 +124,7 @@ fn list_type_surface() -> SurfaceCatalogEntry {
                 layout_owner: "libraries/std/collections/src/persistent/list.rs".into(),
             },
         }),
-        specification_owner: "libraries/std/collections/reference.md".into(),
+        specification_owner: "libraries/base/builtin/reference.md".into(),
     }
 }
 
@@ -139,8 +140,8 @@ fn bounds_type_surfaces() -> Vec<SurfaceCatalogEntry> {
             canonical_path: "BoundsError".into(),
             category: StdlibCategory::Type,
             stability: Stability::Stable,
-            namespace: "std.collections".into(),
-            catalog_family: "collections".into(),
+            namespace: "base.builtin.list".into(),
+            catalog_family: "builtin".into(),
             subfamily: Some("list_diagnostic".into()),
             aliases: Vec::new(),
             declaration: SurfaceDeclaration::Type(TypeDeclaration {
@@ -154,15 +155,15 @@ fn bounds_type_surfaces() -> Vec<SurfaceCatalogEntry> {
                     ],
                 },
             }),
-            specification_owner: "libraries/std/collections/reference.md".into(),
+            specification_owner: "libraries/base/builtin/reference.md".into(),
         },
         SurfaceCatalogEntry {
             key: SurfaceKey::from_category_path(StdlibCategory::Type, "BoundsErrorKind"),
             canonical_path: "BoundsErrorKind".into(),
             category: StdlibCategory::Type,
             stability: Stability::Stable,
-            namespace: "std.collections".into(),
-            catalog_family: "collections".into(),
+            namespace: "base.builtin.list".into(),
+            catalog_family: "builtin".into(),
             subfamily: Some("list_diagnostic".into()),
             aliases: Vec::new(),
             declaration: SurfaceDeclaration::Type(TypeDeclaration {
@@ -179,7 +180,7 @@ fn bounds_type_surfaces() -> Vec<SurfaceCatalogEntry> {
                         .collect(),
                 },
             }),
-            specification_owner: "libraries/std/collections/reference.md".into(),
+            specification_owner: "libraries/base/builtin/reference.md".into(),
         },
     ]
 }
@@ -192,8 +193,8 @@ fn bounds_constructor_surfaces() -> impl Iterator<Item = SurfaceCatalogEntry> {
             canonical_path: path,
             category: StdlibCategory::Constructor,
             stability: Stability::Stable,
-            namespace: "std.collections".into(),
-            catalog_family: "collections".into(),
+            namespace: "base.builtin.list".into(),
+            catalog_family: "builtin".into(),
             subfamily: Some("list_diagnostic".into()),
             aliases: Vec::new(),
             declaration: SurfaceDeclaration::Constructor(ConstructorDeclaration {
@@ -202,7 +203,7 @@ fn bounds_constructor_surfaces() -> impl Iterator<Item = SurfaceCatalogEntry> {
                 tag_policy: ConstructorTagPolicy::Explicit,
                 explicit_tag: Some(tag as u32),
             }),
-            specification_owner: "libraries/std/collections/reference.md".into(),
+            specification_owner: "libraries/base/builtin/reference.md".into(),
         }
     })
 }
@@ -243,7 +244,7 @@ fn constructor_frontend(surface: &SurfaceCatalogEntry) -> FrontendSemantics {
 }
 
 fn value_frontend(path: &str) -> FrontendSemantics {
-    let constrained_contains = path == "std.collections.list.contains";
+    let constrained_contains = path == "base.builtin.list.contains";
     FrontendSemantics {
         surface_key: SurfaceKey::from_category_path(StdlibCategory::Value, path),
         signature: Some(list_signature(path)),
@@ -285,28 +286,28 @@ fn list_signature(path: &str) -> Signature {
     let unit = || TypeExpr::primitive(PrimitiveType::Unit);
     let t = || v("T");
     let (parameters, inputs, output): (Vec<&str>, Vec<TypeExpr>, TypeExpr) = match path {
-        "std.collections.list.empty" => (vec!["T"], vec![], list(t())),
-        "std.collections.list.singleton" => (vec!["T"], vec![t()], list(t())),
-        "std.collections.list.is_empty" => (vec!["T"], vec![list(t())], boolean()),
-        "std.collections.list.length" | "std.collections.list.len" => {
+        "base.builtin.list.empty" => (vec!["T"], vec![], list(t())),
+        "base.builtin.list.singleton" => (vec!["T"], vec![t()], list(t())),
+        "base.builtin.list.is_empty" => (vec!["T"], vec![list(t())], boolean()),
+        "base.builtin.list.length" | "base.builtin.list.len" => {
             (vec!["T"], vec![list(t())], int())
         }
-        "std.collections.list.range" => (vec![], vec![int(), int()], list(int())),
-        "std.collections.list.head" => (vec!["T"], vec![list(t())], option(t())),
-        "std.collections.list.get" => (vec!["T"], vec![list(t()), int()], option(t())),
-        "std.collections.list.pop_back" => {
+        "base.builtin.list.range" => (vec![], vec![int(), int()], list(int())),
+        "base.builtin.list.head" => (vec!["T"], vec![list(t())], option(t())),
+        "base.builtin.list.get" => (vec!["T"], vec![list(t()), int()], option(t())),
+        "base.builtin.list.pop_back" => {
             (vec!["T"], vec![list(t())], option(tuple(list(t()), t())))
         }
-        "std.collections.list.pop_front" => {
+        "base.builtin.list.pop_front" => {
             (vec!["T"], vec![list(t())], option(tuple(t(), list(t()))))
         }
-        "std.collections.list.append" => (vec!["T"], vec![list(t()), list(t())], list(t())),
-        "std.collections.list.fold" => (
+        "base.builtin.list.append" => (vec!["T"], vec![list(t()), list(t())], list(t())),
+        "base.builtin.list.fold" => (
             vec!["T", "S"],
             vec![list(t()), v("S"), function(vec![v("S"), t()], v("S"))],
             v("S"),
         ),
-        "std.collections.list.iter" | "std.collections.list.to_iter" => {
+        "base.builtin.list.iter" | "base.builtin.list.to_iter" => {
             (vec!["T"], vec![list(t())], named("Iter", vec![t()]))
         }
         "std.collections.list.sort_by" => (
@@ -314,57 +315,57 @@ fn list_signature(path: &str) -> Signature {
             vec![list(t()), function(vec![t()], v("K"))],
             list(t()),
         ),
-        "std.collections.list.push_front" | "std.collections.list.push_back" => {
+        "base.builtin.list.push_front" | "base.builtin.list.push_back" => {
             (vec!["T"], vec![list(t()), t()], list(t()))
         }
-        "std.collections.list.filter" => (
+        "base.builtin.list.filter" => (
             vec!["T"],
             vec![list(t()), function(vec![t()], boolean())],
             list(t()),
         ),
-        "std.collections.list.map" => (
+        "base.builtin.list.map" => (
             vec!["T", "U"],
             vec![list(t()), function(vec![t()], v("U"))],
             list(v("U")),
         ),
-        "std.collections.list.reverse" => (vec!["T"], vec![list(t())], list(t())),
-        "std.collections.list.contains" => (vec!["T"], vec![list(t()), t()], boolean()),
-        "std.collections.list.find_index" => (
+        "base.builtin.list.reverse" => (vec!["T"], vec![list(t())], list(t())),
+        "base.builtin.list.contains" => (vec!["T"], vec![list(t()), t()], boolean()),
+        "base.builtin.list.find_index" => (
             vec!["T"],
             vec![list(t()), function(vec![t()], boolean())],
             option(int()),
         ),
-        "std.collections.list.zip" => (
+        "base.builtin.list.zip" => (
             vec!["A", "B"],
             vec![list(v("A")), list(v("B"))],
             list(tuple(v("A"), v("B"))),
         ),
-        "std.collections.list.any" => (
+        "base.builtin.list.any" => (
             vec!["T"],
             vec![list(t()), function(vec![t()], boolean())],
             boolean(),
         ),
-        "std.collections.list.for_each" => (
+        "base.builtin.list.for_each" => (
             vec!["T"],
             vec![list(t()), function(vec![t()], unit())],
             unit(),
         ),
-        "std.collections.list.from_iter" => (
+        "base.builtin.list.from_iter" => (
             vec!["T"],
             vec![named("Iter", vec![t()])],
             result(list(t()), named("CollectError", vec![])),
         ),
-        "std.collections.list.insert" => (
+        "base.builtin.list.insert" => (
             vec!["T"],
             vec![list(t()), int(), t()],
             result(list(t()), named("BoundsError", vec![])),
         ),
-        "std.collections.list.remove" => (
+        "base.builtin.list.remove" => (
             vec!["T"],
             vec![list(t()), int()],
             result(tuple(t(), list(t())), named("BoundsError", vec![])),
         ),
-        "std.collections.list.slice" => (
+        "base.builtin.list.slice" => (
             vec!["T"],
             vec![list(t()), named("Range", vec![int()])],
             result(list(t()), named("BoundsError", vec![])),
@@ -375,15 +376,15 @@ fn list_signature(path: &str) -> Signature {
     let mut ownership = vec![Ownership::Owned; parameter_count];
     if matches!(
         path,
-        "std.collections.list.head"
-            | "std.collections.list.get"
-            | "std.collections.list.is_empty"
-            | "std.collections.list.len"
-            | "std.collections.list.length"
+        "base.builtin.list.head"
+            | "base.builtin.list.get"
+            | "base.builtin.list.is_empty"
+            | "base.builtin.list.len"
+            | "base.builtin.list.length"
     ) {
         ownership[0] = Ownership::Borrowed;
     }
-    if path == "std.collections.list.append" {
+    if path == "base.builtin.list.append" {
         ownership.fill(Ownership::Borrowed);
     }
     Signature {
@@ -392,15 +393,15 @@ fn list_signature(path: &str) -> Signature {
             .into_iter()
             .map(|name| {
                 let mut parameter = type_parameter(name);
-                if path == "std.collections.list.contains" && name == "T" {
+                if path == "base.builtin.list.contains" && name == "T" {
                     parameter.constraints.push("Eq".into());
                 }
                 if name == "T"
                     && matches!(
                         path,
-                        "std.collections.list.head"
-                            | "std.collections.list.get"
-                            | "std.collections.list.append"
+                        "base.builtin.list.head"
+                            | "base.builtin.list.get"
+                            | "base.builtin.list.append"
                     )
                 {
                     parameter.constraints.push("Shareable".into());
@@ -444,7 +445,7 @@ fn value_execution(path: &str) -> ExecutionContractV3 {
     } else {
         Vec::new()
     };
-    if path == "std.collections.list.to_iter" {
+    if path == "base.builtin.list.to_iter" {
         fixtures.push(TO_ITER_FIXTURE.into());
         required_engines.push(Engine::PublicMir);
     }
@@ -454,7 +455,7 @@ fn value_execution(path: &str) -> ExecutionContractV3 {
         }
     } else {
         ExecutionRouteV3::Unsupported {
-            reason: if path == "std.collections.list.fold" {
+            reason: if path == "base.builtin.list.fold" {
                 "現存C providerはgeneric Sをi64へ特殊化しておりcanonical ABIではない".into()
             } else {
                 "canonical generic provider/loweringがない".into()
@@ -483,7 +484,7 @@ fn value_execution(path: &str) -> ExecutionContractV3 {
 
 fn list_availability(path: &str, direct: bool) -> AvailabilityContract {
     let implemented = direct;
-    let (public_execution, smoke) = if path == "std.collections.list.from_iter" {
+    let (public_execution, smoke) = if path == "base.builtin.list.from_iter" {
         (
             Availability::Supported,
             "tests/examples/runtime_smoke/std-canonical-collections-try-collect-smoke.reml",
@@ -519,16 +520,16 @@ fn list_availability(path: &str, direct: bool) -> AvailabilityContract {
             ),
             if matches!(
                 path,
-                "std.collections.list.get"
-                    | "std.collections.list.length"
-                    | "std.collections.list.len"
+                "base.builtin.list.get"
+                    | "base.builtin.list.length"
+                    | "base.builtin.list.len"
             ) {
                 row(
                     Engine::PublicMir,
                     Availability::Supported,
                     "tools/reml/tests/reml_cli_shell.rs",
                 )
-            } else if path == "std.collections.list.to_iter" {
+            } else if path == "base.builtin.list.to_iter" {
                 row(Engine::PublicMir, Availability::Supported, TO_ITER_FIXTURE)
             } else {
                 row(Engine::PublicMir, public_execution, smoke)
@@ -583,35 +584,35 @@ fn list_availability(path: &str, direct: bool) -> AvailabilityContract {
 
 fn direct_symbol(path: &str) -> Option<&'static str> {
     Some(match path {
-        "std.collections.list.empty" => "reml_std_collections_list_empty",
-        "std.collections.list.push_front" => "reml_std_collections_list_push_front",
-        "std.collections.list.push_back" => "reml_std_collections_list_push_back",
-        "std.collections.list.append" => "reml_std_collections_list_append",
-        "std.collections.list.singleton" => "reml_std_collections_list_singleton",
-        "std.collections.list.map" => "reml_std_collections_list_map",
-        "std.collections.list.pop_back" => "reml_std_collections_list_pop_back",
-        "std.collections.list.find_index" => "reml_std_collections_list_find_index",
-        "std.collections.list.fold" => "reml_std_collections_list_fold",
-        "std.collections.list.for_each" => "reml_std_collections_list_for_each",
-        "std.collections.list.get" => "reml_std_collections_list_get",
+        "base.builtin.list.empty" => "reml_std_collections_list_empty",
+        "base.builtin.list.push_front" => "reml_std_collections_list_push_front",
+        "base.builtin.list.push_back" => "reml_std_collections_list_push_back",
+        "base.builtin.list.append" => "reml_std_collections_list_append",
+        "base.builtin.list.singleton" => "reml_std_collections_list_singleton",
+        "base.builtin.list.map" => "reml_std_collections_list_map",
+        "base.builtin.list.pop_back" => "reml_std_collections_list_pop_back",
+        "base.builtin.list.find_index" => "reml_std_collections_list_find_index",
+        "base.builtin.list.fold" => "reml_std_collections_list_fold",
+        "base.builtin.list.for_each" => "reml_std_collections_list_for_each",
+        "base.builtin.list.get" => "reml_std_collections_list_get",
         "std.collections.list.sort_by" => "reml_std_collections_list_sort_by",
-        "std.collections.list.any" => "reml_std_collections_list_any",
-        "std.collections.list.contains" => "reml_std_collections_list_contains",
-        "std.collections.list.iter" => "reml_std_collections_list_iter",
-        "std.collections.list.to_iter" => "reml_std_collections_list_to_iter",
-        "std.collections.list.filter" => "std_u002Ecollections_u002Elist_u002Efilter",
-        "std.collections.list.is_empty" => "std_u002Ecollections_u002Elist_u002Eis_empty",
-        "std.collections.list.pop_front" => "std_u002Ecollections_u002Elist_u002Epop_front",
-        "std.collections.list.head" => "List_u002Ehead",
-        "std.collections.list.range" => "List_u002Erange",
-        "std.collections.list.reverse" => "std_u002Ecollections_u002Elist_u002Ereverse",
-        "std.collections.list.length" => "std_u002Ecollections_u002Elist_u002Elength",
-        "std.collections.list.len" => "reml_std_collections_list_len",
-        "std.collections.list.zip" => "std_u002Ecollections_u002Elist_u002Ezip",
-        "std.collections.list.from_iter" => "reml_std_collections_list_from_iter",
-        "std.collections.list.insert" => "reml_std_collections_list_insert",
-        "std.collections.list.remove" => "reml_std_collections_list_remove",
-        "std.collections.list.slice" => "reml_std_collections_list_slice",
+        "base.builtin.list.any" => "reml_std_collections_list_any",
+        "base.builtin.list.contains" => "reml_std_collections_list_contains",
+        "base.builtin.list.iter" => "reml_std_collections_list_iter",
+        "base.builtin.list.to_iter" => "reml_std_collections_list_to_iter",
+        "base.builtin.list.filter" => "std_u002Ecollections_u002Elist_u002Efilter",
+        "base.builtin.list.is_empty" => "std_u002Ecollections_u002Elist_u002Eis_empty",
+        "base.builtin.list.pop_front" => "std_u002Ecollections_u002Elist_u002Epop_front",
+        "base.builtin.list.head" => "List_u002Ehead",
+        "base.builtin.list.range" => "List_u002Erange",
+        "base.builtin.list.reverse" => "std_u002Ecollections_u002Elist_u002Ereverse",
+        "base.builtin.list.length" => "std_u002Ecollections_u002Elist_u002Elength",
+        "base.builtin.list.len" => "reml_std_collections_list_len",
+        "base.builtin.list.zip" => "std_u002Ecollections_u002Elist_u002Ezip",
+        "base.builtin.list.from_iter" => "reml_std_collections_list_from_iter",
+        "base.builtin.list.insert" => "reml_std_collections_list_insert",
+        "base.builtin.list.remove" => "reml_std_collections_list_remove",
+        "base.builtin.list.slice" => "reml_std_collections_list_slice",
         _ => return None,
     })
 }
@@ -619,11 +620,11 @@ fn direct_symbol(path: &str) -> Option<&'static str> {
 fn direct_source(path: &str) -> &'static str {
     if matches!(
         path,
-        "std.collections.list.empty"
-            | "std.collections.list.push_front"
-            | "std.collections.list.push_back"
-            | "std.collections.list.append"
-            | "std.collections.list.iter"
+        "base.builtin.list.empty"
+            | "base.builtin.list.push_front"
+            | "base.builtin.list.push_back"
+            | "base.builtin.list.append"
+            | "base.builtin.list.iter"
     ) {
         "runtime/native/src/std_collections_iter_exports.c"
     } else {
@@ -648,44 +649,44 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
         ownership: Ownership::Copy,
     };
     let (parameters, result, result_ownership) = match path {
-        "std.collections.list.empty" => (vec![], pointer_result(), Ownership::Owned),
-        "std.collections.list.push_front"
-        | "std.collections.list.push_back"
-        | "std.collections.list.append"
-        | "std.collections.list.zip"
-        | "std.collections.list.map" => (
+        "base.builtin.list.empty" => (vec![], pointer_result(), Ownership::Owned),
+        "base.builtin.list.push_front"
+        | "base.builtin.list.push_back"
+        | "base.builtin.list.append"
+        | "base.builtin.list.zip"
+        | "base.builtin.list.map" => (
             vec![pointer("left"), pointer("right")],
             pointer_result(),
             Ownership::Owned,
         ),
-        "std.collections.list.iter"
-        | "std.collections.list.to_iter"
-        | "std.collections.list.pop_back"
-        | "std.collections.list.pop_front"
-        | "std.collections.list.head"
-        | "std.collections.list.reverse"
-        | "std.collections.list.from_iter" => {
+        "base.builtin.list.iter"
+        | "base.builtin.list.to_iter"
+        | "base.builtin.list.pop_back"
+        | "base.builtin.list.pop_front"
+        | "base.builtin.list.head"
+        | "base.builtin.list.reverse"
+        | "base.builtin.list.from_iter" => {
             (vec![pointer("list")], pointer_result(), Ownership::Owned)
         }
-        "std.collections.list.singleton" => {
+        "base.builtin.list.singleton" => {
             (vec![pointer("value")], pointer_result(), Ownership::Owned)
         }
-        "std.collections.list.insert" => (
+        "base.builtin.list.insert" => (
             vec![pointer("list"), i64_parameter("index"), pointer("value")],
             pointer_result(),
             Ownership::Owned,
         ),
-        "std.collections.list.remove" => (
+        "base.builtin.list.remove" => (
             vec![pointer("list"), i64_parameter("index")],
             pointer_result(),
             Ownership::Owned,
         ),
-        "std.collections.list.slice" => (
+        "base.builtin.list.slice" => (
             vec![pointer("list"), pointer("range")],
             pointer_result(),
             Ownership::Owned,
         ),
-        "std.collections.list.filter" => (
+        "base.builtin.list.filter" => (
             vec![pointer("list"), pointer("predicate")],
             pointer_result(),
             Ownership::Owned,
@@ -695,48 +696,48 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
             pointer_result(),
             Ownership::Owned,
         ),
-        "std.collections.list.find_index" | "std.collections.list.for_each" => (
+        "base.builtin.list.find_index" | "base.builtin.list.for_each" => (
             vec![pointer("list"), pointer("closure")],
             pointer_result(),
             Ownership::Owned,
         ),
-        "std.collections.list.fold" => (
+        "base.builtin.list.fold" => (
             vec![pointer("list"), pointer("init"), pointer("closure")],
             pointer_result(),
             Ownership::Owned,
         ),
-        "std.collections.list.get" => (
+        "base.builtin.list.get" => (
             vec![pointer("list"), i64_parameter("index")],
             pointer_result(),
             Ownership::Owned,
         ),
-        "std.collections.list.any" => (
+        "base.builtin.list.any" => (
             vec![pointer("list"), pointer("predicate")],
             AbiType::Scalar {
                 scalar: AbiScalar::Bool,
             },
             Ownership::Copy,
         ),
-        "std.collections.list.contains" => (
+        "base.builtin.list.contains" => (
             vec![pointer("list"), pointer("value")],
             AbiType::Scalar {
                 scalar: AbiScalar::Bool,
             },
             Ownership::Copy,
         ),
-        "std.collections.list.range" => (
+        "base.builtin.list.range" => (
             vec![i64_parameter("start"), i64_parameter("end")],
             pointer_result(),
             Ownership::Owned,
         ),
-        "std.collections.list.is_empty" => (
+        "base.builtin.list.is_empty" => (
             vec![pointer("list")],
             AbiType::Scalar {
                 scalar: AbiScalar::Bool,
             },
             Ownership::Copy,
         ),
-        "std.collections.list.length" | "std.collections.list.len" => (
+        "base.builtin.list.length" | "base.builtin.list.len" => (
             vec![pointer("list")],
             AbiType::Scalar {
                 scalar: AbiScalar::I64,
@@ -837,7 +838,7 @@ mod tests {
         let contains = contract
             .frontend
             .iter()
-            .find(|entry| entry.surface_key.as_str() == "value:std.collections.list.contains")
+            .find(|entry| entry.surface_key.as_str() == "value:base.builtin.list.contains")
             .expect("List.contains frontend contract");
         assert!(matches!(contains.binding, FrontendBinding::Custom { .. }));
         assert_eq!(

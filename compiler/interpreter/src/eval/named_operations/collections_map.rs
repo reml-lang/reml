@@ -10,10 +10,10 @@ pub(in crate::eval) fn call(
     let function_name = context.function_name;
     let expr = context.expr;
     match name {
-        "std.collections.map.empty" | "std.collections.map.empty_map" => {
+        "base.builtin.map.empty" | "base.builtin.map.empty_map" => {
             context.allocate(MirValue::Map(Vec::new()))
         }
-        "std.collections.map.insert" => match args.as_slice() {
+        "base.builtin.map.insert" => match args.as_slice() {
             [MirValue::Map(entries), key, value] => {
                 let mut result = entries.clone();
                 if let Some((_, current)) = result
@@ -31,10 +31,10 @@ pub(in crate::eval) fn call(
                 function_name,
                 expr,
                 "execution.mir.type_contract_missing",
-                "std.collections.map.insert argument mismatch",
+                "base.builtin.map.insert argument mismatch",
             )),
         },
-        "std.collections.map.get" => match args.as_slice() {
+        "base.builtin.map.get" => match args.as_slice() {
             [MirValue::Map(entries), key] => context.allocate(
                 entries
                     .iter()
@@ -52,10 +52,10 @@ pub(in crate::eval) fn call(
                 function_name,
                 expr,
                 "execution.mir.type_contract_missing",
-                "std.collections.map.get argument mismatch",
+                "base.builtin.map.get argument mismatch",
             )),
         },
-        "std.collections.map.contains" | "std.collections.map.contains_key" => {
+        "base.builtin.map.contains" | "base.builtin.map.contains_key" => {
             match args.as_slice() {
                 [MirValue::Map(entries), key] => Ok(MirValue::Bool(
                     entries
@@ -66,7 +66,7 @@ pub(in crate::eval) fn call(
                     function_name,
                     expr,
                     "execution.mir.type_contract_missing",
-                    "std.collections.map.contains_key argument mismatch",
+                    "base.builtin.map.contains_key argument mismatch",
                 )),
             }
         }
@@ -76,10 +76,10 @@ pub(in crate::eval) fn call(
                 function_name,
                 expr,
                 "execution.mir.type_contract_missing",
-                "std.collections.map.len argument mismatch",
+                "base.builtin.map.len argument mismatch",
             )),
         },
-        "std.collections.map.to_list" => match args.as_slice() {
+        "base.builtin.map.to_list" => match args.as_slice() {
             [MirValue::Map(entries)] => context.allocate(MirValue::Array(
                 entries
                     .iter()
@@ -90,10 +90,10 @@ pub(in crate::eval) fn call(
                 function_name,
                 expr,
                 "execution.mir.type_contract_missing",
-                "std.collections.map.to_list argument mismatch",
+                "base.builtin.map.to_list argument mismatch",
             )),
         },
-        "std.collections.map.keys" | "std.collections.map.values" => match args.as_slice() {
+        "base.builtin.map.keys" | "base.builtin.map.values" => match args.as_slice() {
             [MirValue::Map(entries)] => {
                 let values = entries
                     .iter()
@@ -109,7 +109,7 @@ pub(in crate::eval) fn call(
                 format!("{name} argument mismatch"),
             )),
         },
-        "std.collections.map.remove" => match args.as_slice() {
+        "base.builtin.map.remove" => match args.as_slice() {
             [MirValue::Map(entries), key] => {
                 let mut result = entries.clone();
                 let removed = result
@@ -125,10 +125,10 @@ pub(in crate::eval) fn call(
                 function_name,
                 expr,
                 "execution.mir.type_contract_missing",
-                "std.collections.map.remove argument mismatch",
+                "base.builtin.map.remove argument mismatch",
             )),
         },
-        "std.collections.map.from_list" => match args.as_slice() {
+        "base.builtin.map.from_list" => match args.as_slice() {
             [MirValue::Array(values)] => {
                 let entries = map_entries_from_values(values, false).map_err(|error| {
                     let message = match error {
@@ -148,10 +148,10 @@ pub(in crate::eval) fn call(
                 function_name,
                 expr,
                 "execution.mir.type_contract_missing",
-                "std.collections.map.from_list argument mismatch",
+                "base.builtin.map.from_list argument mismatch",
             )),
         },
-        "std.collections.map.from_pairs" => match args.as_slice() {
+        "base.builtin.map.from_pairs" => match args.as_slice() {
             [MirValue::Array(values)] => {
                 context.allocate(match map_entries_from_values(values, true) {
                     Ok(entries) => MirValue::Constructor {
@@ -175,7 +175,7 @@ pub(in crate::eval) fn call(
                 function_name,
                 expr,
                 "execution.mir.type_contract_missing",
-                "std.collections.map.from_pairs argument mismatch",
+                "base.builtin.map.from_pairs argument mismatch",
             )),
         },
         _ => Err(at_expr(

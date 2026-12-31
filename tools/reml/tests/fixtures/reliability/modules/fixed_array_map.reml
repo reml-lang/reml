@@ -1,4 +1,4 @@
-use std.collections.array as Array
+use base.builtin.array as Array
 
 fn invoke(f: (int[2]) -> int) -> int = f([3, 9])
 

@@ -329,7 +329,7 @@ match List.pop_front(values) with
 ```reml
 module Book.V06.ListPersistent
 
-use std.collections.list as List
+use base.builtin.list as List
 
 fn main() -> int {
   let empty = List.empty()
@@ -1580,7 +1580,7 @@ call 1: 受け取った (3, 90) を返す
 ```reml
 module Book.V06.SessionSummary
 
-use std.collections.list as List
+use base.builtin.list as List
 
 fn summarize(values: List<int>, count: int, total: int) -> (int, int) {
   match List.pop_front(values) with
@@ -1770,7 +1770,7 @@ fn sum_positive(values: List<int>, total: int) -> Result<int, string> {
 ```reml
 module Book.V06.ShortCircuit
 
-use std.collections.list as List
+use base.builtin.list as List
 
 fn sum_positive(values: List<int>, total: int) -> Result<int, string> {
   match List.pop_front(values) with

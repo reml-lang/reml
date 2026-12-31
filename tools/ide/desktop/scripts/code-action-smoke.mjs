@@ -26,7 +26,7 @@ const importSymbols = [
   {
     name: "Map",
     namespace: "import",
-    qualifiedName: "std.collections.map",
+    qualifiedName: "base.builtin.map",
   },
   {
     name: "Text",

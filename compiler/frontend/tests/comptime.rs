@@ -94,7 +94,7 @@ fn embeds_the_result_of_a_checked_block_without_runtime_operations() {
         r#"
 fn main() -> int = comptime {
   let buffer = Buffer([0, 0])
-  let view = std.collections.buffer.view(buffer)
+  let view = base.builtin.buffer.view(buffer)
   var index = 0
   while index < 2 {
     buffer[index] = 40 + index
@@ -119,7 +119,7 @@ fn main() -> int = comptime {
 fn checks_builtin_copy_for_a_resized_buffer_in_a_comptime_declaration() {
     let report = check(
         r#"
-use std.collections.buffer as Work
+use base.builtin.buffer as Work
 
 comptime let ANSWER = {
   let allocated: Result<Buffer<int>, CollectError> = Work.with_capacity(8)
@@ -160,7 +160,7 @@ fn embeds_frozen_lists_and_rejects_mutable_results() {
 pub let saved: List<int> = comptime {
   let buffer = Buffer([0])
   buffer[0] = 42
-  std.collections.buffer.freeze(buffer)
+  base.builtin.buffer.freeze(buffer)
 }
 fn main() -> int = 0
 "#,
@@ -192,7 +192,7 @@ fn embeds_exact_byte_sequences_without_runtime_conversion() {
     let report = check(
         r#"
 use std.text.bytes as ByteOps
-comptime let OCTETS = std.collections.buffer.freeze(Buffer([65, 0, 255, 42]))
+comptime let OCTETS = base.builtin.buffer.freeze(Buffer([65, 0, 255, 42]))
 pub comptime let RAW: bytes = match ByteOps.from_list(OCTETS) with
   | Ok(value) -> value
   | Err(_) -> std.text.utf8.encode("")

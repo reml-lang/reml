@@ -1,6 +1,6 @@
 # `std.concurrency`
 
-> 正準名: `std.concurrency`, `std.concurrency.task`, `std.concurrency.stream`, `std.concurrency.sync`, `std.concurrency.atomic`, `std.concurrency.channel`, `std.concurrency.plan`
+> 正準名: `std.concurrency`, `std.concurrency.task`, `std.concurrency.stream`, `std.concurrency.sync`, `std.concurrency.channel`, `std.concurrency.plan`
 >
 > 目的: `std.concurrency` として、task / stream / sync の通常利用面を整理し、runtime・diagnostics・audit・parse との境界を定義する。
 
@@ -11,9 +11,9 @@
 | 項目 | 内容 |
 | --- | --- |
 | ステータス | 正式仕様 |
-| 正準名 | `std.concurrency`, `std.concurrency.task`, `std.concurrency.stream`, `std.concurrency.sync`, `std.concurrency.atomic`, `std.concurrency.channel`, `std.concurrency.plan` |
+| 正準名 | `std.concurrency`, `std.concurrency.task`, `std.concurrency.stream`, `std.concurrency.sync`, `std.concurrency.channel`, `std.concurrency.plan` |
 | 効果タグ | `effect {io.async}`, `effect {runtime}` |
-| 契約参照モジュール | `std.errors.result`, `std.errors.diagnostic`, `std.time` |
+| 契約参照モジュール | `base.builtin.result`, `std.errors.diagnostic`, `std.time` |
 | 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.system`](../system/reference.md), [`std.parse`](../parse/reference.md), [`std.collections`](../collections/reference.md) |
 
 「正式仕様」は文書の成熟度を示す。個別APIの公開条件や実装状況、engine / targetごとの提供・検証範囲は、各節と対応記録で確認する。
@@ -35,7 +35,7 @@
 | capability registry、Stage検証、セキュリティ検査（security gate）、bridgeの注入 | 実行条件と実行環境への接続は能力の検査を参照する | [std.system](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 | 診断値の意味（diagnosticsの意味論） | 診断値の意味は `std.errors.diagnostic` を参照する | [std.errors](../errors/reference.md) |
 | 診断の提示・送出（report / sink / transport） | 提示・送出の契約は診断の出力を参照する | [std.system](../../../runtime/reference/diagnostics-audit-capabilities.md) |
-| executor / scheduler / fiberの実装実体 | 公開利用面に置かず、internal 系列へ委ねる | [internal](../internal.md#7-internalasync) |
+| executor / scheduler / fiberの実装実体 | 公開利用面に置かず、内部実装へ委ねる | [internal](../internal.md#7-非同期処理) |
 
 最後の行は、実行基盤の実装実体を指す。利用者が扱う `Task`、`Fiber`などのハンドルや効果の契約は、本章の[§9](#9-stdconcurrencytask-task--taskscope-契約)・[§13](#13-stdconcurrencytask-fiber--thread-効果)などで確認する。実装をinternalへ委ねても、利用者が観測する公開型・操作の意味は本章で確認する。
 
@@ -47,10 +47,10 @@
 
 | 確認したいこと | 読む場所 |
 | --- | --- |
-| atomic、bounded channel、streamへの接続、同期操作 | [§4.1](#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面)・[§4.2](#42-非blocking-channelとchannel-backed-stream)・[§4.3](#43-stream-pullpipeと同期owner) |
+| bounded channel、streamへの接続、同期操作 | [§4.1](#41-stdconcurrencychannel-の最小実行面)・[§4.2](#42-非blocking-channelとchannel-backed-stream)・[§4.3](#43-stream-pullpipeと同期owner) |
 | 有限範囲の進行性の検証とruntime観測 | [検証profile](#検証profile) |
 | 旧系列からの移行と他章への委譲 | [§5](#5-互換注記) |
-| `AsyncStream`の位置付けと`std.collections.iter`との接続 | [§6](#6-stdconcurrencystream-asyncstream-の位置付け)・[§7](#7-stdconcurrencystream-stdcollectionsiter-との接続) |
+| `AsyncStream`の位置付けと`base.builtin.iter`との接続 | [§6](#6-stdconcurrencystream-asyncstream-の位置付け)・[§7](#7-stdconcurrencystream-basebuiltiniter-との接続) |
 | Stage / Capability、タスクのscope、高度な非同期パターン | [§8](#8-stdconcurrency-stage--capability-契約)・[§9](#9-stdconcurrencytask-task--taskscope-契約)・[§10](#10-stdconcurrencytask-高度な非同期パターン) |
 | 実行計画（execution plan）、DSL orchestration | [§11](#11-stdconcurrencytask-executionplan--dsl-orchestration) |
 | `AsyncError`とFiber / Thread効果 | [§12](#12-stdconcurrencytask-asyncerror-契約)・[§13](#13-stdconcurrencytask-fiber--thread-効果) |
@@ -68,7 +68,7 @@
 | task scope | `TaskScope` | [§9](#9-stdconcurrencytask-task--taskscope-契約) |
 | taskの生成・取消し・待合せ | 構文の `scope`、`spawn`、`join`、標準関数の `cancel`、`result` | [§9](#9-stdconcurrencytask-task--taskscope-契約)、取消しは[§4.3](#43-stream-pullpipeと同期owner)も参照 |
 | 非同期stream | `AsyncStream` | [§6](#6-stdconcurrencystream-asyncstream-の位置付け) |
-| 実行計画 | `with_execution_plan` | [§11](#11-stdconcurrencytask-executionplan--dsl-orchestration)、streamへの適用は[§7](#7-stdconcurrencystream-stdcollectionsiter-との接続) |
+| 実行計画 | `with_execution_plan` | [§11](#11-stdconcurrencytask-executionplan--dsl-orchestration)、streamへの適用は[§7](#7-stdconcurrencystream-basebuiltiniter-との接続) |
 | 非同期の失敗 | `AsyncError` | [§12](#12-stdconcurrencytask-asyncerror-契約) |
 | 協調実行の効果 | Fiber / Thread 効果 | [§13](#13-stdconcurrencytask-fiber--thread-効果) |
 
@@ -82,38 +82,28 @@
 
 | 領域 | 扱う型・操作・関心 | 本章内の入口 |
 | --- | --- | --- |
-| `std.concurrency.atomic` | `Atomic<T>`、`MemoryOrder`、値の生成・読み書き・交換・比較交換・加減算 | [§4.1](#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面) |
-| `std.concurrency.channel` | bounded channelの生成・送受信・close、非blocking操作 | [§4.1](#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面)・[§4.2](#42-非blocking-channelとchannel-backed-stream) |
+| `std.concurrency.channel` | bounded channelの生成・送受信・close、非blocking操作 | [§4.1](#41-stdconcurrencychannel-の最小実行面)・[§4.2](#42-非blocking-channelとchannel-backed-stream) |
 | `std.concurrency.task` | `Task`, `TaskScope`, `sleep`, `result`, `cancel`, `timeout`, `race`, `first_ok`, `retry` | [§9〜§10](#9-stdconcurrencytask-task--taskscope-契約)。構文の `join` と標準関数の `result` の区別は§9に従う |
 | `std.concurrency.stream` | `AsyncStream<T>`、backpressure、`Iter<T>`との接続面 | [§6〜§7](#6-stdconcurrencystream-asyncstream-の位置付け)。現行の有限sourceと将来の変換案を読み分ける |
 | `std.concurrency.sync` | semaphore / mutexなどの同期操作とowner | [§4.3](#43-stream-pullpipeと同期owner) |
 | `std.concurrency.plan` | execution graph / DSL orchestrationの実行計画 | [§11](#11-stdconcurrencytask-executionplan--dsl-orchestration) |
 | `std.concurrency.parallel` | `generate`、`reduce_chunks`、`reduce_range` | [§18](#18-添字と区間を使った並列処理) |
 
-初期案内の「channel / semaphore / mutex / atomic facade の入口候補」は、現行の名前空間・署名をまだ反映していない。atomicとchannelの正準面は`std.concurrency.atomic` / `std.concurrency.channel`として[§4.1](#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面)、非blocking操作とstream接続は§4.2、`std.concurrency.sync`の同期操作は§4.3を参照する。
+初期案内の「channel / semaphore / mutex / atomic facade の入口候補」は、現行の名前空間・署名をまだ反映していない。atomicの正準面は[`base.intrinsics.atomic`](../../base/intrinsics/reference.md#タスクで共有する値)、channelの正準面は`std.concurrency.channel`として[§4.1](#41-stdconcurrencychannel-の最小実行面)、非blocking操作とstream接続は§4.2、`std.concurrency.sync`の同期操作は§4.3を参照する。
 
 この見取り図で候補と現行契約を読み分けることと、各APIの実装・engine / target対応を検証することは別である。正準型・呼出し名、公開/内部境界と実行証拠の対応はF403/F404/F418/F419で追跡する。
 
-### 4.1 `std.concurrency.atomic` / `std.concurrency.channel` の最小実行面
+### 4.1 `std.concurrency.channel` の最小実行面
 
-P50で再開したatomicとbounded channelの正準型・関数は次とする。以下は型と13関数の宣言断片であり、単独で実行する例ではない。
+P50で再開したbounded channelの正準型・関数は次とする。以下は型と6関数の宣言断片であり、単独で実行する例ではない。複数のタスクから1つの値を読み書きする `Atomic<T>` は [`base.intrinsics.atomic`](../../base/intrinsics/reference.md#タスクで共有する値) にある。
 
 ```reml
-pub type Atomic<T>
-pub enum MemoryOrder = Relaxed | Acquire | Release | AcqRel | SeqCst
 pub type Sender<T> = DslSender<T>
 pub type Receiver<T> = DslReceiver<T>
 pub type Cancellation
 pub type ReceiveError = AsyncError
 pub type SendError<T> = { error: AsyncError, value: T }
 
-fn atomic.new<T: AtomicValue>(value: T) -> Atomic<T>
-fn atomic.load<T: AtomicValue>(value: Atomic<T>, order: MemoryOrder) -> T
-fn atomic.store<T: AtomicValue>(value: Atomic<T>, new: T, order: MemoryOrder) -> ()
-fn atomic.exchange<T: AtomicValue>(value: Atomic<T>, new: T, order: MemoryOrder) -> T
-fn atomic.compare_exchange<T: AtomicValue>(value: Atomic<T>, current: T, new: T, success: MemoryOrder, failure: MemoryOrder) -> T
-fn atomic.fetch_add<T: AtomicInteger>(value: Atomic<T>, amount: T, order: MemoryOrder) -> T
-fn atomic.fetch_sub<T: AtomicInteger>(value: Atomic<T>, amount: T, order: MemoryOrder) -> T
 fn channel.bounded<T>(capacity: int) -> (Sender<T>, Receiver<T>)
 fn channel.capacity<T>(sender: Sender<T>) -> int
 fn channel.close<T>(sender: Sender<T>) -> ()
@@ -121,43 +111,6 @@ fn channel.is_closed<T>(receiver: Receiver<T>) -> bool
 fn channel.receive<T>(receiver: Receiver<T>, cancellation: Cancellation) -> Result<Option<T>, ReceiveError>
 fn channel.send<T>(sender: Sender<T>, value: T, cancellation: Cancellation) -> Result<(), SendError<T>>
 ```
-
-**共有値。** `Atomic<T>`は、複数のタスクが同時に読み書きできる1つの値である。変数、レコード、`List`、クロージャに写しても、同じ値を指す。操作に`unsafe`は要らない。
-
-```reml
-use std.concurrency.atomic as Atomic
-use std.concurrency.atomic.MemoryOrder
-
-fn work(count: Atomic<int>) -> int = {
-  for i in 0..1000 { let _ = Atomic.fetch_add(count, 1, MemoryOrder.Relaxed) }
-  0
-}
-
-fn main() -> int = {
-  let count = Atomic.new(0)
-  scope {
-    let task = spawn work(count)
-    let _ = work(count)
-    let _ = join task
-  }
-  println("{Atomic.load(count, MemoryOrder.SeqCst)}")
-  0
-}
-```
-
-`T`に使えるのは、整数、`bool`、Cポインタ、`FnPtr`と、それらのポインタの`Option`である。`fetch_add`と`fetch_sub`は整数だけを受け付け、桁あふれは折り返す。ほかの型は`type.atomic.value_unsupported`で拒否する。文字列やレコードを共有するときは[`Mutex<T>`](#43-stream-pullpipeと同期owner)を使う。
-
-**メモリ順序。** 順序は`MemoryOrder.Acquire`のように名前で書く。変数や式で渡すと`type.atomic.memory_order_literal_required`で、表にない順序は`type.atomic.memory_order_invalid`で拒否する。
-
-| 操作 | 使える順序 |
-| --- | --- |
-| `load`、`compare_exchange`の`failure` | `Relaxed`、`Acquire`、`SeqCst` |
-| `store` | `Relaxed`、`Release`、`SeqCst` |
-| `exchange`、`fetch_add`、`fetch_sub`、`compare_exchange`の`success` | すべて |
-
-**戻り値。** `exchange`、`compare_exchange`、`fetch_add`、`fetch_sub`は、書き換える前の値を返す。`compare_exchange`は、値が`current`と等しいときだけ`new`に書き換える。返った値が`current`と等しければ成功している。見かけ上の失敗はない。
-
-操作は直接呼び出す。関数値が必要なときは`value => Atomic.new(value)`のように書く。使える経路は、ネイティブのLLVM AOTと`reml run --engine mir`である。MIRはタスクを一つずつ進めるので、どの順序を指定しても結果は同じになる。Cと共有する領域には、[Cポインタのアトミック操作](../../../spec/boundaries/native-interop.md#c-の領域のアトミック操作)を使う。
 
 **channelの生成。** `bounded`の`capacity`は正の`int`でなければならない。返されるsenderとreceiverは、同じFIFO state（先入れ先出しの状態）を共有する。送信側と受信側のendpoint種別を交換して使用できない。
 
@@ -403,18 +356,18 @@ GuardやPermitを格納したレコード、タプル、列挙型なども一意
 
 ## 6. `std.concurrency.stream`: `AsyncStream` の位置付け
 
-`AsyncStream<T>`は、scheduler / task scope / cancellationと結びついた高度公開面として本章で扱う。[std.collections.iter](../collections/reference.md)を単に非同期化した型としては扱わない。
+`AsyncStream<T>`は、scheduler / task scope / cancellationと結びついた高度公開面として本章で扱う。[base.builtin.iter](../collections/reference.md)を単に非同期化した型としては扱わない。
 
 | 型 | 中心となる処理 | 仕様上の配置 |
 | --- | --- | --- |
-| `Iter<T>` | `@pure`な遅延列を中心に据える | `std.collections.iter` |
+| `Iter<T>` | `@pure`な遅延列を中心に据える | `base.builtin.iter` |
 | `AsyncStream<T>` | `effect {io.async}`を伴う要素供給とbackpressureを扱う | `std.concurrency.stream` |
 
-`std.collections.iter`から`AsyncStream`を直接公開しない。両者の間で必要になる変換点は、本章で定義する。有限sourceの現行契約と、将来の相互変換案は[§7](#7-stdconcurrencystream-stdcollectionsiter-との接続)で読み分ける。
+`base.builtin.iter`から`AsyncStream`を直接公開しない。両者の間で必要になる変換点は、本章で定義する。有限sourceの現行契約と、将来の相互変換案は[§7](#7-stdconcurrencystream-basebuiltiniter-との接続)で読み分ける。
 
 上の表は、中心となる処理と仕様上の配置を対比したものである。個々の操作に必要な効果や利用条件は、それぞれの契約で確認する。
 
-## 7. `std.concurrency.stream`: `std.collections.iter` との接続
+## 7. `std.concurrency.stream`: `base.builtin.iter` との接続
 
 **有限sourceの最小実行面。** G4で選定した有限の供給元（source）の正準宣言を次に示す。
 
@@ -475,10 +428,10 @@ fn to_async_stream<T>(iter: Iter<T>) -> AsyncStream<T>               // `effect 
 
 | API | 想定する接続 |
 | --- | --- |
-| `from_async_stream` | 要素を取り出すたびに到着を待つ`Iter`として露出し、既存の`std.collections.iter`パイプラインへ接続する |
+| `from_async_stream` | 要素を取り出すたびに到着を待つ`Iter`として露出し、既存の`base.builtin.iter`パイプラインへ接続する |
 | `to_async_stream` | `Iter`の供給を非同期実行基盤へ接続し、schedulerとbackpressure制御の対象へ載せる |
 
-この2つの変換APIは、`std.collections.iter`本体ではなく、`std.concurrency.stream`側でStageとcapabilityを伴う高度APIとして定義する。
+この2つの変換APIは、`base.builtin.iter`本体ではなく、`std.concurrency.stream`側でStageとcapabilityを伴う高度APIとして定義する。
 
 有限sourceの要求条件、batchとdecoratorの所有、互換名の接続と効果、将来bridgeとの境界は実行台帳F409・F422で照合する。宣言、保存fixtureの結果、engine / targetごとの実行証拠を分けて確認する。
 

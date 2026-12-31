@@ -40,31 +40,5 @@ void* reml_std_errors_diagnostic_with_span_v1(void* builder, void* span);
 void* reml_std_errors_ensure_v1(void* cond, void* err);
 #define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_ENSURE_NOT_NULL_0 "reml_std_errors_ensure_not_null_v1"
 void* reml_std_errors_ensure_not_null_v1(void* value, void* err);
-#define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_OPTION_AND_THEN_0 "reml_std_errors_option_and_then_v1"
-void* reml_std_errors_option_and_then_v1(void* value, void* closure);
-#define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_OPTION_MAP_0 "reml_std_errors_option_map_v1"
-void* reml_std_errors_option_map_v1(void* value, void* closure);
-#define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_OPTION_NONE_0 "reml_std_errors_option_none_v1"
-void* reml_std_errors_option_none_v1(void);
-#define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_OPTION_OK_OR_0 "reml_std_errors_option_ok_or_v1"
-void* reml_std_errors_option_ok_or_v1(void* value, void* closure);
-#define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_OPTION_SOME_0 "reml_std_errors_option_some_v1"
-void* reml_std_errors_option_some_v1(void* value);
-#define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_RESULT_AND_THEN_0 "reml_std_errors_result_and_then_v1"
-void* reml_std_errors_result_and_then_v1(void* value, void* closure);
-#define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_RESULT_ERR_0 "reml_std_errors_result_err_v1"
-void* reml_std_errors_result_err_v1(void* value);
-#define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_RESULT_IS_ERR_0 "reml_std_errors_result_is_err_v1"
-void* reml_std_errors_result_is_err_v1(void* result);
-#define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_RESULT_IS_OK_0 "reml_std_errors_result_is_ok_v1"
-void* reml_std_errors_result_is_ok_v1(void* result);
-#define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_RESULT_MAP_0 "reml_std_errors_result_map_v1"
-void* reml_std_errors_result_map_v1(void* value, void* closure);
-#define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_RESULT_MAP_ERROR_0 "reml_std_errors_result_map_error_v1"
-void* reml_std_errors_result_map_error_v1(void* value, void* closure);
-#define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_RESULT_OK_0 "reml_std_errors_result_ok_v1"
-void* reml_std_errors_result_ok_v1(void* value);
-#define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_RESULT_UNWRAP_OR_0 "reml_std_errors_result_unwrap_or_v1"
-void* reml_std_errors_result_unwrap_or_v1(void* result, void* fallback);
 
 #endif /* REML_STDLIB_V3_ERRORS_H */

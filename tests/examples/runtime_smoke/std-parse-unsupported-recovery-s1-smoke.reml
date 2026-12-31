@@ -1,7 +1,7 @@
 module Runtime.Smoke.StdParseUnsupportedRecoveryS1
 
 use std.parse as Parse
-use std.collections.list as List
+use base.builtin.list as List
 
 fn bracketed() -> Parser<string> {
   Parse.do_notation(bind => {

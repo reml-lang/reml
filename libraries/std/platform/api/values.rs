@@ -1022,7 +1022,7 @@ fn daemon_compat_abi(write: bool) -> ArtifactAbiContractV3 {
         owner: AbiOwnerKey::InternalOperation {
             key: InternalOperationKey::new(format!("platform.daemon.compat.{operation}")),
         },
-        logical_operation: format!("internal.platform.daemon.compat.{operation}"),
+        logical_operation: format!("std.platform.daemon.compat.{operation}"),
         calling_convention: CallingConvention::C,
         shape: AbiShape::Explicit {
             parameters: if write {

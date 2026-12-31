@@ -31,7 +31,7 @@ fn submit_and_close(info: GpuDeviceInfo) -> int {
 fn main() -> int {
   match Gpu.devices() with
     | Ok(infos) -> {
-        match std.collections.list.head(infos) with
+        match base.builtin.list.head(infos) with
           | Some(info) -> if info.backend == "metal" && info.name != "" then submit_and_close(info) else 3
           | None -> 2
       }

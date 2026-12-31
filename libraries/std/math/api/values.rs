@@ -1,4 +1,4 @@
-//! `std.math` portable checked arithmetic / conversion value catalog.
+//! `std.math` value catalog.
 
 use super::*;
 use crate::stdlib::*;
@@ -19,21 +19,7 @@ pub fn math_angle_constant(path: &str) -> Option<f64> {
 
 pub const VALUES: &[&str] = &[
     "std.math.abs",
-    "std.math.bits.count_ones",
-    "std.math.bits.is_set",
-    "std.math.bits.logical_shift_right",
-    "std.math.bits.lowest_one_mask",
-    "std.math.bits.trailing_zeros",
-    "std.math.checked.add",
-    "std.math.checked.clamp",
-    "std.math.checked.div",
-    "std.math.checked.mul",
-    "std.math.checked.pow",
-    "std.math.checked.shl",
-    "std.math.checked.shr",
-    "std.math.checked.sub",
-    "std.math.convert.round_into",
-    "std.math.convert.try_into",
+    "std.math.checked_clamp",
     "std.math.cos",
     "std.math.div_ceil",
     "std.math.exp",
@@ -44,13 +30,10 @@ pub const VALUES: &[&str] = &[
     "std.math.modular.mul",
     "std.math.modular.pow",
     "std.math.pow",
-    "std.math.saturating.add",
-    "std.math.saturating.sub",
     "std.math.sign",
     "std.math.sin",
     "std.math.sqrt",
     "std.math.tan",
-    "std.math.wrapping.add",
 ];
 
 const FRONTEND_EVIDENCE: &str = "compiler/frontend/tests/typeck_std_math_bindings.rs";
@@ -61,7 +44,7 @@ const WASM_CORE_PROVIDER: &str = "runtime/wasm/portable_core.c";
 const WASM_CORE_TARGET: &str = "wasm32-unknown-unknown";
 
 fn is_checked_bounds(path: &str) -> bool {
-    path == "std.math.clamp" || path.starts_with("std.math.checked.")
+    matches!(path, "std.math.clamp" | "std.math.checked_clamp")
 }
 const TEST_FIRST_FIXTURE: &str =
     "tests/examples/runtime_smoke/p50-math-portable-test-first-aot-smoke.reml";
@@ -698,7 +681,7 @@ fn signature(path: &str) -> Signature {
             vec![variable("T")],
             variable("T"),
         ),
-        "std.math.checked.clamp" => (
+        "std.math.checked_clamp" => (
             vec![],
             vec![TypeExpr::primitive(PrimitiveType::Float); 3],
             named_ty(
@@ -706,73 +689,6 @@ fn signature(path: &str) -> Signature {
                 vec![
                     TypeExpr::primitive(PrimitiveType::Float),
                     named_ty("ClampError", Vec::new()),
-                ],
-            ),
-        ),
-        "std.math.checked.add"
-        | "std.math.checked.mul"
-        | "std.math.checked.sub"
-        | "std.math.checked.div" => (
-            vec![type_parameter("T", &["Integer"])],
-            vec![variable("T"), variable("T")],
-            named_ty(
-                "Result",
-                vec![variable("T"), named_ty("ArithmeticError", Vec::new())],
-            ),
-        ),
-        "std.math.checked.pow" | "std.math.checked.shl" | "std.math.checked.shr" => (
-            vec![type_parameter("T", &["Integer"])],
-            vec![variable("T"), TypeExpr::primitive(PrimitiveType::Int)],
-            named_ty(
-                "Result",
-                vec![variable("T"), named_ty("ArithmeticError", Vec::new())],
-            ),
-        ),
-        "std.math.bits.logical_shift_right" => (
-            vec![type_parameter("T", &["Integer"])],
-            vec![variable("T"), TypeExpr::primitive(PrimitiveType::Int)],
-            variable("T"),
-        ),
-        "std.math.bits.count_ones" | "std.math.bits.trailing_zeros" => (
-            vec![type_parameter("T", &["Integer"])],
-            vec![variable("T")],
-            TypeExpr::primitive(PrimitiveType::Int),
-        ),
-        "std.math.bits.lowest_one_mask" => (
-            vec![type_parameter("T", &["Integer"])],
-            vec![variable("T")],
-            variable("T"),
-        ),
-        "std.math.bits.is_set" => (
-            vec![type_parameter("T", &["Integer"])],
-            vec![variable("T"), TypeExpr::primitive(PrimitiveType::Int)],
-            TypeExpr::primitive(PrimitiveType::Bool),
-        ),
-        "std.math.convert.try_into" => (
-            vec![
-                type_parameter("T", &[]),
-                type_parameter("U", &["TryFrom<T>"]),
-            ],
-            vec![variable("T")],
-            named_ty(
-                "Result",
-                vec![
-                    variable("U"),
-                    named_ty("NumericConversionError", Vec::new()),
-                ],
-            ),
-        ),
-        "std.math.convert.round_into" => (
-            vec![type_parameter("U", &["Integer"])],
-            vec![
-                TypeExpr::primitive(PrimitiveType::Float),
-                named_ty("RoundingMode", Vec::new()),
-            ],
-            named_ty(
-                "Result",
-                vec![
-                    variable("U"),
-                    named_ty("NumericConversionError", Vec::new()),
                 ],
             ),
         ),
@@ -814,11 +730,6 @@ fn signature(path: &str) -> Signature {
             vec![variable("T"), variable("T")],
             variable("T"),
         ),
-        "std.math.saturating.add" | "std.math.saturating.sub" => (
-            vec![type_parameter("T", &["Integer"])],
-            vec![variable("T"), variable("T")],
-            variable("T"),
-        ),
         "std.math.sign" => (
             vec![type_parameter("T", &["Signed"])],
             vec![variable("T")],
@@ -837,11 +748,6 @@ fn signature(path: &str) -> Signature {
                 vec![variable("T"), named_ty("DomainError", Vec::new())],
             ),
         ),
-        "std.math.wrapping.add" => (
-            vec![type_parameter("T", &["Integer"])],
-            vec![variable("T"), variable("T")],
-            variable("T"),
-        ),
         _ => unreachable!("fixed portable math path"),
     };
     let count = inputs.len();
@@ -854,14 +760,6 @@ fn signature(path: &str) -> Signature {
             .map(|(index, ty)| Parameter {
                 name: match (path, index) {
                     (IS_FINITE, 0) => "value".into(),
-                    (
-                        "std.math.bits.count_ones"
-                        | "std.math.bits.is_set"
-                        | "std.math.bits.trailing_zeros",
-                        0,
-                    ) => "value".into(),
-                    ("std.math.bits.is_set", 1) => "index".into(),
-                    ("std.math.bits.lowest_one_mask", 0) => "mask".into(),
                     ("std.math.modular.mul", 0) => "left".into(),
                     ("std.math.modular.mul", 1) => "right".into(),
                     ("std.math.modular.pow", 0) => "base".into(),
@@ -875,11 +773,7 @@ fn signature(path: &str) -> Signature {
         result: output,
         effects: if matches!(
             path,
-            "std.math.bits.logical_shift_right"
-                | "std.math.bits.is_set"
-                | "std.math.modular.mul"
-                | "std.math.modular.pow"
-                | "std.math.div_ceil"
+            "std.math.modular.mul" | "std.math.modular.pow" | "std.math.div_ceil"
         ) {
             EffectSet {
                 effects: vec!["panic".into()],
@@ -911,7 +805,7 @@ fn execution(path: &str) -> ExecutionContractV3 {
         ),
         "std.math.sin" | "std.math.cos" => Some(TRIG_FIXTURE),
         "std.math.sqrt" => Some(SQRT_FIXTURE),
-        "std.math.bits.trailing_zeros" | "std.math.modular.mul" | "std.math.modular.pow" => {
+        "std.math.modular.mul" | "std.math.modular.pow" => {
             Some("tools/reml/tests/fixtures/reliability/modules/modular_arithmetic.reml")
         }
         _ => None,
@@ -927,20 +821,12 @@ fn execution(path: &str) -> ExecutionContractV3 {
         "runtime/src/numeric/checked_convert.rs"
     } else if matches!(
         path,
-        "std.math.abs"
-            | "std.math.checked.add"
-            | "std.math.checked.clamp"
-            | "std.math.checked.div"
-            | "std.math.checked.mul"
-            | "std.math.checked.sub"
-            | "std.math.convert.round_into"
-            | "std.math.convert.try_into"
-            | "std.math.cos"
+        "std.math.abs" | "std.math.checked_clamp" | "std.math.cos"
     ) {
         "P50-math-portable-std-multi-layer-gap-004"
     } else if matches!(
         path,
-        "std.math.sin" | "std.math.sqrt" | "std.math.tan" | "std.math.wrapping.add"
+        "std.math.sin" | "std.math.sqrt" | "std.math.tan"
     ) {
         "P50-math-portable-std-multi-layer-gap-003"
     } else {
@@ -1073,56 +959,6 @@ fn artifact_abis(path: &str) -> Vec<ArtifactAbiContractV3> {
                 scalar(AbiScalar::F64),
             ),
         ],
-        "std.math.checked.add"
-        | "std.math.checked.sub"
-        | "std.math.checked.mul"
-        | "std.math.checked.div" => {
-            let operation = path.rsplit('.').next().expect("fixed math operation");
-            let mut integer_abis: Vec<_> = [("i64", AbiScalar::I64), ("u64", AbiScalar::U64)]
-                .into_iter()
-                .map(|(suffix, scalar_ty)| {
-                    (
-                        format!("reml_std_math_checked_{operation}_{suffix}_v1"),
-                        vec![
-                            abi_parameter("left", scalar(scalar_ty)),
-                            abi_parameter("right", scalar(scalar_ty)),
-                        ],
-                        pointer(),
-                    )
-                })
-                .collect();
-            integer_abis.push((
-                format!("reml_std_math_checked_{operation}_fixed_v1"),
-                vec![
-                    abi_parameter("left", scalar(AbiScalar::U64)),
-                    abi_parameter("right", scalar(AbiScalar::U64)),
-                    abi_parameter("is_unsigned", scalar(AbiScalar::I32)),
-                    abi_parameter("width", scalar(AbiScalar::I32)),
-                ],
-                pointer(),
-            ));
-            integer_abis
-        }
-        "std.math.checked.pow" | "std.math.checked.shl" | "std.math.checked.shr" => {
-            let operation = path.rsplit('.').next().expect("integer count operation");
-            vec![(
-                format!("reml_std_math_checked_{operation}_fixed_v1"),
-                vec![
-                    abi_parameter("value", scalar(AbiScalar::U64)),
-                    abi_parameter("count", scalar(AbiScalar::I64)),
-                    abi_parameter("is_unsigned", scalar(AbiScalar::I32)),
-                    abi_parameter("width", scalar(AbiScalar::I32)),
-                ],
-                pointer(),
-            )]
-        }
-        "std.math.bits.logical_shift_right"
-        | "std.math.bits.count_ones"
-        | "std.math.bits.is_set"
-        | "std.math.bits.lowest_one_mask"
-        | "std.math.bits.trailing_zeros" => {
-            vec![]
-        }
         "std.math.modular.mul" | "std.math.modular.pow" => {
             let (operation, operands) = if path.ends_with(".mul") {
                 ("mul", ["left", "right", "modulus"])
@@ -1146,47 +982,12 @@ fn artifact_abis(path: &str) -> Vec<ArtifactAbiContractV3> {
             ],
             scalar(AbiScalar::I64),
         )],
-        "std.math.checked.clamp" => vec![(
+        "std.math.checked_clamp" => vec![(
             "reml_std_math_checked_clamp_v1".into(),
             ["value", "lower", "upper"]
                 .into_iter()
                 .map(|name| abi_parameter(name, scalar(AbiScalar::F64)))
                 .collect(),
-            pointer(),
-        )],
-        "std.math.convert.try_into" => vec![
-            (
-                "reml_std_math_try_from_i64_v1".into(),
-                vec![
-                    abi_parameter("value", scalar(AbiScalar::I64)),
-                    abi_parameter("target", scalar(AbiScalar::I32)),
-                ],
-                pointer(),
-            ),
-            (
-                "reml_std_math_try_from_u64_v1".into(),
-                vec![
-                    abi_parameter("value", scalar(AbiScalar::U64)),
-                    abi_parameter("target", scalar(AbiScalar::I32)),
-                ],
-                pointer(),
-            ),
-            (
-                "reml_std_math_try_from_f64_v1".into(),
-                vec![
-                    abi_parameter("value", scalar(AbiScalar::F64)),
-                    abi_parameter("target", scalar(AbiScalar::I32)),
-                ],
-                pointer(),
-            ),
-        ],
-        "std.math.convert.round_into" => vec![(
-            "reml_std_math_round_into_f64_v1".into(),
-            vec![
-                abi_parameter("value", scalar(AbiScalar::F64)),
-                abi_parameter("mode", pointer()),
-                abi_parameter("target", scalar(AbiScalar::I32)),
-            ],
             pointer(),
         )],
         "std.math.cos" => vec![(
@@ -1244,22 +1045,6 @@ fn artifact_abis(path: &str) -> Vec<ArtifactAbiContractV3> {
             )
         })
         .collect(),
-        "std.math.saturating.add" | "std.math.saturating.sub" => {
-            let operation = path.rsplit('.').next().expect("fixed math operation");
-            [("i64", AbiScalar::I64), ("u64", AbiScalar::U64)]
-                .into_iter()
-                .map(|(suffix, scalar_ty)| {
-                    (
-                        format!("reml_std_math_saturating_{operation}_{suffix}_v1"),
-                        vec![
-                            abi_parameter("left", scalar(scalar_ty)),
-                            abi_parameter("right", scalar(scalar_ty)),
-                        ],
-                        scalar(scalar_ty),
-                    )
-                })
-                .collect()
-        }
         "std.math.sign" => vec![
             (
                 "reml_std_math_sign_i64_v1".into(),
@@ -1285,19 +1070,6 @@ fn artifact_abis(path: &str) -> Vec<ArtifactAbiContractV3> {
             vec![abi_parameter("value", scalar(AbiScalar::F64))],
             pointer(),
         )],
-        "std.math.wrapping.add" => [("i64", AbiScalar::I64), ("u64", AbiScalar::U64)]
-            .into_iter()
-            .map(|(suffix, scalar_ty)| {
-                (
-                    format!("reml_std_math_wrapping_add_{suffix}_v1"),
-                    vec![
-                        abi_parameter("left", scalar(scalar_ty)),
-                        abi_parameter("right", scalar(scalar_ty)),
-                    ],
-                    scalar(scalar_ty),
-                )
-            })
-            .collect(),
         _ => unreachable!("fixed portable math path"),
     };
     variants
@@ -1352,10 +1124,10 @@ mod tests {
     #[test]
     fn v3_contract_covers_portable_math_values() {
         let contract = catalog_contract();
-        assert_eq!(contract.surfaces.len(), 70);
-        assert_eq!(contract.frontend.len(), 70);
-        assert_eq!(contract.execution.len(), 70);
-        assert_eq!(contract.artifact_abis.len(), 84);
+        assert_eq!(contract.surfaces.len(), 53);
+        assert_eq!(contract.frontend.len(), 53);
+        assert_eq!(contract.execution.len(), 53);
+        assert_eq!(contract.artifact_abis.len(), 59);
         assert!(contract
             .execution
             .iter()
@@ -1370,7 +1142,7 @@ mod tests {
                 .iter()
                 .filter(|entry| matches!(entry.binding, FrontendBinding::Custom { .. }))
                 .count(),
-            34
+            17
         );
         assert_eq!(
             contract

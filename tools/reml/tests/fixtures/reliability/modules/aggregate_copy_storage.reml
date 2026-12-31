@@ -1,4 +1,4 @@
-use std.collections.buffer as Buffer
+use base.builtin.buffer as Buffer
 use std.collections.queue as Queue
 struct V { x: float, y: float }
 type Seg = (V, V)

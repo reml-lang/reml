@@ -15,8 +15,8 @@ mod tuple_lambdas;
 
 fn canonical_nested_match_collect_source() -> String {
     [
-        "use std.collections.list as List",
-        "use std.collections.map as Map",
+        "use base.builtin.list as List",
+        "use base.builtin.map as Map",
         "type Diagnostic = { message: string }",
         "type Entry = { name: string }",
         "fn empty_diagnostic(message: string) -> Diagnostic {",

@@ -2,42 +2,42 @@
   {
     "counter": 0,
     "declarations": [],
-    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_collections_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.collections.map.contains\"), recovery_generated: true, publish_blocking: true, message: \"std.collections.map.containsのLLVM AOT providerは未接続です\" }]",
-    "path": "std.collections.map.contains",
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_collections_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"base.builtin.map.contains\"), recovery_generated: true, publish_blocking: true, message: \"base.builtin.map.containsのLLVM AOT providerは未接続です\" }]",
+    "path": "base.builtin.map.contains",
     "result_type": "Float64",
-    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported collections API: std.collections.map.contains\")] }"
+    "value": "EmittedValue { ty: \"double\", operand: \"0.0\", instrs: [Comment(\"unsupported collections API: base.builtin.map.contains\")] }"
   },
   {
     "counter": 0,
     "declarations": [],
-    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_collections_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.collections.map.contains\"), recovery_generated: true, publish_blocking: true, message: \"std.collections.map.containsのLLVM AOT providerは未接続です\" }]",
-    "path": "std.collections.map.contains",
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_collections_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"base.builtin.map.contains\"), recovery_generated: true, publish_blocking: true, message: \"base.builtin.map.containsのLLVM AOT providerは未接続です\" }]",
+    "path": "base.builtin.map.contains",
     "result_type": "Unit",
-    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported collections API: std.collections.map.contains\")] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported collections API: base.builtin.map.contains\")] }"
   },
   {
     "counter": 0,
     "declarations": [],
-    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_collections_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.collections.map.contains\"), recovery_generated: true, publish_blocking: true, message: \"std.collections.map.containsのLLVM AOT providerは未接続です\" }]",
-    "path": "std.collections.map.contains",
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_collections_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"base.builtin.map.contains\"), recovery_generated: true, publish_blocking: true, message: \"base.builtin.map.containsのLLVM AOT providerは未接続です\" }]",
+    "path": "base.builtin.map.contains",
     "result_type": "Bool",
-    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported collections API: std.collections.map.contains\")] }"
+    "value": "EmittedValue { ty: \"i1\", operand: \"false\", instrs: [Comment(\"unsupported collections API: base.builtin.map.contains\")] }"
   },
   {
     "counter": 0,
     "declarations": [],
-    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_collections_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.collections.map.contains\"), recovery_generated: true, publish_blocking: true, message: \"std.collections.map.containsのLLVM AOT providerは未接続です\" }]",
-    "path": "std.collections.map.contains",
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_collections_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"base.builtin.map.contains\"), recovery_generated: true, publish_blocking: true, message: \"base.builtin.map.containsのLLVM AOT providerは未接続です\" }]",
+    "path": "base.builtin.map.contains",
     "result_type": "Pointer",
-    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported collections API: std.collections.map.contains\")] }"
+    "value": "EmittedValue { ty: \"ptr\", operand: \"null\", instrs: [Comment(\"unsupported collections API: base.builtin.map.contains\")] }"
   },
   {
     "counter": 0,
     "declarations": [],
-    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_collections_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"std.collections.map.contains\"), recovery_generated: true, publish_blocking: true, message: \"std.collections.map.containsのLLVM AOT providerは未接続です\" }]",
-    "path": "std.collections.map.contains",
+    "diagnostics": "[LoweringDiagnostic { code: \"backend.lowering.unsupported_std_collections_api\", severity: Error, function: Some(\"preflight_fixture\"), expr_id: None, source_span: None, expected_type: Some(\"LLVM AOT provider\"), actual_type: Some(\"base.builtin.map.contains\"), recovery_generated: true, publish_blocking: true, message: \"base.builtin.map.containsのLLVM AOT providerは未接続です\" }]",
+    "path": "base.builtin.map.contains",
     "result_type": "Int64",
-    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported collections API: std.collections.map.contains\")] }"
+    "value": "EmittedValue { ty: \"i64\", operand: \"0\", instrs: [Comment(\"unsupported collections API: base.builtin.map.contains\")] }"
   },
   {
     "counter": 0,

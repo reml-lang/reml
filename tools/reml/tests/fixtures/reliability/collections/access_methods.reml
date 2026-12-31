@@ -1,6 +1,6 @@
 use std.collections.table as Table
-use std.collections.map as Map
-use std.collections.iter as Iter
+use base.builtin.map as Map
+use base.builtin.iter as Iter
 
 type Bag = { items: List<int> }
 

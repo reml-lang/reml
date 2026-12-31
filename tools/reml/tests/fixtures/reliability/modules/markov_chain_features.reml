@@ -1,4 +1,4 @@
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
 use std.random as Random
 
 fn read_row(row: &int[]) -> int = row[0] * 100 + row[1] * 10 + row[2]

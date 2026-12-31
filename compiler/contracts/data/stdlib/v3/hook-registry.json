@@ -4,56 +4,196 @@
   "entries": [
     {
       "kind": "custom_scheme",
+      "id": "base-builtin-buffer-freeze-v1",
+      "family": "builtin",
+      "owner": "compiler/analysis/src/typeck/driver/expression/assign.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base-builtin-buffer-get-v1",
+      "family": "builtin",
+      "owner": "compiler/analysis/src/typeck/driver/expression/assign.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base-builtin-buffer-read_at-v1",
+      "family": "builtin",
+      "owner": "compiler/analysis/src/typeck/driver/expression/assign.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base-builtin-read_view-get-v1",
+      "family": "builtin",
+      "owner": "compiler/analysis/src/typeck/driver/expression/assign.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base-builtin-slot-freeze-v1",
+      "family": "builtin",
+      "owner": "compiler/analysis/src/typeck/driver/expression/assign.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base-builtin-slot-get-v1",
+      "family": "builtin",
+      "owner": "compiler/analysis/src/typeck/driver/expression/assign.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.builtin.iter.collect.static-witness-scheme-v1",
+      "family": "builtin",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.builtin.iter.try_collect.static-witness-scheme-v1",
+      "family": "builtin",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.builtin.list.contains.eq-scheme-v1",
+      "family": "builtin",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.intrinsics.bits.count_ones.portable-numeric-scheme-v1",
+      "family": "intrinsics",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.intrinsics.bits.is_set.portable-numeric-scheme-v1",
+      "family": "intrinsics",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.intrinsics.bits.logical_shift_right.portable-numeric-scheme-v1",
+      "family": "intrinsics",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.intrinsics.bits.lowest_one_mask.portable-numeric-scheme-v1",
+      "family": "intrinsics",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.intrinsics.bits.trailing_zeros.portable-numeric-scheme-v1",
+      "family": "intrinsics",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.intrinsics.checked.add.portable-numeric-scheme-v1",
+      "family": "intrinsics",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.intrinsics.checked.div.portable-numeric-scheme-v1",
+      "family": "intrinsics",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.intrinsics.checked.mul.portable-numeric-scheme-v1",
+      "family": "intrinsics",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.intrinsics.checked.pow.portable-numeric-scheme-v1",
+      "family": "intrinsics",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.intrinsics.checked.shl.portable-numeric-scheme-v1",
+      "family": "intrinsics",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.intrinsics.checked.shr.portable-numeric-scheme-v1",
+      "family": "intrinsics",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.intrinsics.checked.sub.portable-numeric-scheme-v1",
+      "family": "intrinsics",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.intrinsics.convert.round_into.portable-numeric-scheme-v1",
+      "family": "intrinsics",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.intrinsics.convert.try_into.portable-numeric-scheme-v1",
+      "family": "intrinsics",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.intrinsics.saturating.add.portable-numeric-scheme-v1",
+      "family": "intrinsics",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.intrinsics.saturating.sub.portable-numeric-scheme-v1",
+      "family": "intrinsics",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
+      "id": "base.intrinsics.wrapping.add.portable-numeric-scheme-v1",
+      "family": "intrinsics",
+      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
+      "status": "registered"
+    },
+    {
+      "kind": "custom_scheme",
       "id": "std-collections-array-map-v1",
-      "family": "collections",
+      "family": "builtin",
       "owner": "compiler/analysis/src/typeck/driver/expression/call/array_map.rs",
       "status": "registered"
     },
     {
       "kind": "custom_scheme",
-      "id": "std-collections-buffer-freeze-v1",
-      "family": "collections",
-      "owner": "compiler/analysis/src/typeck/driver/expression/assign.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std-collections-buffer-get-v1",
-      "family": "collections",
-      "owner": "compiler/analysis/src/typeck/driver/expression/assign.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
       "id": "std-collections-buffer-max_by_key-v1",
-      "family": "collections",
-      "owner": "compiler/analysis/src/typeck/driver/expression/assign.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std-collections-buffer-read_at-v1",
-      "family": "collections",
-      "owner": "compiler/analysis/src/typeck/driver/expression/assign.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std-collections-read_view-get-v1",
-      "family": "collections",
-      "owner": "compiler/analysis/src/typeck/driver/expression/assign.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std-collections-slot-freeze-v1",
-      "family": "collections",
-      "owner": "compiler/analysis/src/typeck/driver/expression/assign.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std-collections-slot-get-v1",
       "family": "collections",
       "owner": "compiler/analysis/src/typeck/driver/expression/assign.rs",
       "status": "registered"
@@ -75,27 +215,6 @@
     {
       "kind": "custom_scheme",
       "id": "std-collections-table-iter-v2",
-      "family": "collections",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.collections.iter.collect.static-witness-scheme-v1",
-      "family": "collections",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.collections.iter.try_collect.static-witness-scheme-v1",
-      "family": "collections",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.collections.list.contains.eq-scheme-v1",
       "family": "collections",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/collections.rs",
       "status": "registered"
@@ -404,97 +523,6 @@
     {
       "kind": "custom_scheme",
       "id": "std.errors.family-schemes-v1:std.errors.ensure_not_null",
-      "family": "errors",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_errors",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.errors.family-schemes-v1:std.errors.option.and_then",
-      "family": "errors",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_errors",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.errors.family-schemes-v1:std.errors.option.map",
-      "family": "errors",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_errors",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.errors.family-schemes-v1:std.errors.option.none",
-      "family": "errors",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_errors",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.errors.family-schemes-v1:std.errors.option.ok_or",
-      "family": "errors",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_errors",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.errors.family-schemes-v1:std.errors.option.some",
-      "family": "errors",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_errors",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.errors.family-schemes-v1:std.errors.result.and_then",
-      "family": "errors",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_errors",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.errors.family-schemes-v1:std.errors.result.err",
-      "family": "errors",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_errors",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.errors.family-schemes-v1:std.errors.result.is_err",
-      "family": "errors",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_errors",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.errors.family-schemes-v1:std.errors.result.is_ok",
-      "family": "errors",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_errors",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.errors.family-schemes-v1:std.errors.result.map",
-      "family": "errors",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_errors",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.errors.family-schemes-v1:std.errors.result.map_error",
-      "family": "errors",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_errors",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.errors.family-schemes-v1:std.errors.result.ok",
-      "family": "errors",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_errors",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.errors.family-schemes-v1:std.errors.result.unwrap_or",
       "family": "errors",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_errors",
       "status": "registered"
@@ -886,105 +914,7 @@
     },
     {
       "kind": "custom_scheme",
-      "id": "std.math.bits.count_ones.portable-numeric-scheme-v1",
-      "family": "math",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.math.bits.is_set.portable-numeric-scheme-v1",
-      "family": "math",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.math.bits.logical_shift_right.portable-numeric-scheme-v1",
-      "family": "math",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.math.bits.lowest_one_mask.portable-numeric-scheme-v1",
-      "family": "math",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.math.bits.trailing_zeros.portable-numeric-scheme-v1",
-      "family": "math",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.math.checked.add.portable-numeric-scheme-v1",
-      "family": "math",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.math.checked.clamp.portable-numeric-scheme-v1",
-      "family": "math",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.math.checked.div.portable-numeric-scheme-v1",
-      "family": "math",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.math.checked.mul.portable-numeric-scheme-v1",
-      "family": "math",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.math.checked.pow.portable-numeric-scheme-v1",
-      "family": "math",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.math.checked.shl.portable-numeric-scheme-v1",
-      "family": "math",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.math.checked.shr.portable-numeric-scheme-v1",
-      "family": "math",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.math.checked.sub.portable-numeric-scheme-v1",
-      "family": "math",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.math.convert.round_into.portable-numeric-scheme-v1",
-      "family": "math",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.math.convert.try_into.portable-numeric-scheme-v1",
+      "id": "std.math.checked_clamp.portable-numeric-scheme-v1",
       "family": "math",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
       "status": "registered"
@@ -1054,20 +984,6 @@
     },
     {
       "kind": "custom_scheme",
-      "id": "std.math.saturating.add.portable-numeric-scheme-v1",
-      "family": "math",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.math.saturating.sub.portable-numeric-scheme-v1",
-      "family": "math",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
       "id": "std.math.sign.portable-numeric-scheme-v1",
       "family": "math",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
@@ -1090,13 +1006,6 @@
     {
       "kind": "custom_scheme",
       "id": "std.math.tan.portable-numeric-scheme-v1",
-      "family": "math",
-      "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
-      "status": "registered"
-    },
-    {
-      "kind": "custom_scheme",
-      "id": "std.math.wrapping.add.portable-numeric-scheme-v1",
       "family": "math",
       "owner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::portable_math_scheme",
       "status": "registered"
@@ -3778,50 +3687,295 @@
     {
       "kind": "builtin_lowering",
       "id": "atomic.compare-exchange",
-      "family": "concurrency",
+      "family": "intrinsics",
       "owner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs",
       "status": "registered"
     },
     {
       "kind": "builtin_lowering",
       "id": "atomic.exchange",
-      "family": "concurrency",
+      "family": "intrinsics",
       "owner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs",
       "status": "registered"
     },
     {
       "kind": "builtin_lowering",
       "id": "atomic.fetch-add",
-      "family": "concurrency",
+      "family": "intrinsics",
       "owner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs",
       "status": "registered"
     },
     {
       "kind": "builtin_lowering",
       "id": "atomic.fetch-sub",
-      "family": "concurrency",
+      "family": "intrinsics",
       "owner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs",
       "status": "registered"
     },
     {
       "kind": "builtin_lowering",
       "id": "atomic.load",
-      "family": "concurrency",
+      "family": "intrinsics",
       "owner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs",
       "status": "registered"
     },
     {
       "kind": "builtin_lowering",
       "id": "atomic.new",
-      "family": "concurrency",
+      "family": "intrinsics",
       "owner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs",
       "status": "registered"
     },
     {
       "kind": "builtin_lowering",
       "id": "atomic.store",
-      "family": "concurrency",
+      "family": "intrinsics",
       "owner": "compiler/backend/llvm/src/codegen/c_structs/atomic.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base-builtin-option-and-then.lowering-v1",
+      "family": "builtin",
+      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base-builtin-option-map.lowering-v1",
+      "family": "builtin",
+      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base-builtin-option-none.lowering-v1",
+      "family": "builtin",
+      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base-builtin-option-ok-or.lowering-v1",
+      "family": "builtin",
+      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base-builtin-option-some.lowering-v1",
+      "family": "builtin",
+      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base-builtin-result-and-then.lowering-v1",
+      "family": "builtin",
+      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base-builtin-result-err.lowering-v1",
+      "family": "builtin",
+      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base-builtin-result-is-err.lowering-v1",
+      "family": "builtin",
+      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base-builtin-result-is-ok.lowering-v1",
+      "family": "builtin",
+      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base-builtin-result-map-error.lowering-v1",
+      "family": "builtin",
+      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base-builtin-result-map.lowering-v1",
+      "family": "builtin",
+      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base-builtin-result-ok.lowering-v1",
+      "family": "builtin",
+      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base-builtin-result-unwrap-or.lowering-v1",
+      "family": "builtin",
+      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.builtin.iter.collect.static-witness-lowering-v1",
+      "family": "builtin",
+      "owner": "compiler/backend/llvm/src/codegen.rs::IterCollect",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.builtin.iter.fold.lowering-v1",
+      "family": "builtin",
+      "owner": "compiler/backend/llvm/src/codegen.rs::IterFold",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.builtin.iter.try_collect.static-witness-lowering-v1",
+      "family": "builtin",
+      "owner": "compiler/backend/llvm/src/codegen.rs::IterFold",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.builtin.map.empty.lowering-v1",
+      "family": "builtin",
+      "owner": "compiler/backend/llvm/src/codegen.rs::collections-empty-lowering",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.builtin.map.empty_map.lowering-v1",
+      "family": "builtin",
+      "owner": "compiler/backend/llvm/src/codegen.rs::collections-empty-lowering",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.intrinsics.bits.count_ones.portable-lowering-v1",
+      "family": "intrinsics",
+      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.intrinsics.bits.is_set.portable-lowering-v1",
+      "family": "intrinsics",
+      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.intrinsics.bits.logical_shift_right.portable-lowering-v1",
+      "family": "intrinsics",
+      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.intrinsics.bits.lowest_one_mask.portable-lowering-v1",
+      "family": "intrinsics",
+      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.intrinsics.bits.trailing_zeros.portable-lowering-v1",
+      "family": "intrinsics",
+      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.intrinsics.checked.add.portable-lowering-v1",
+      "family": "intrinsics",
+      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.intrinsics.checked.div.portable-lowering-v1",
+      "family": "intrinsics",
+      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.intrinsics.checked.mul.portable-lowering-v1",
+      "family": "intrinsics",
+      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.intrinsics.checked.pow.portable-lowering-v1",
+      "family": "intrinsics",
+      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.intrinsics.checked.shl.portable-lowering-v1",
+      "family": "intrinsics",
+      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.intrinsics.checked.shr.portable-lowering-v1",
+      "family": "intrinsics",
+      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.intrinsics.checked.sub.portable-lowering-v1",
+      "family": "intrinsics",
+      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.intrinsics.convert.round_into.portable-lowering-v1",
+      "family": "intrinsics",
+      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.intrinsics.convert.try_into.portable-lowering-v1",
+      "family": "intrinsics",
+      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.intrinsics.saturating.add.portable-lowering-v1",
+      "family": "intrinsics",
+      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.intrinsics.saturating.sub.portable-lowering-v1",
+      "family": "intrinsics",
+      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
+      "status": "registered"
+    },
+    {
+      "kind": "builtin_lowering",
+      "id": "base.intrinsics.wrapping.add.portable-lowering-v1",
+      "family": "intrinsics",
+      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
       "status": "registered"
     },
     {
@@ -4086,97 +4240,6 @@
     {
       "kind": "builtin_lowering",
       "id": "std-errors-ensure.lowering-v1",
-      "family": "errors",
-      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-errors-option-and-then.lowering-v1",
-      "family": "errors",
-      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-errors-option-map.lowering-v1",
-      "family": "errors",
-      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-errors-option-none.lowering-v1",
-      "family": "errors",
-      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-errors-option-ok-or.lowering-v1",
-      "family": "errors",
-      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-errors-option-some.lowering-v1",
-      "family": "errors",
-      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-errors-result-and-then.lowering-v1",
-      "family": "errors",
-      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-errors-result-err.lowering-v1",
-      "family": "errors",
-      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-errors-result-is-err.lowering-v1",
-      "family": "errors",
-      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-errors-result-is-ok.lowering-v1",
-      "family": "errors",
-      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-errors-result-map-error.lowering-v1",
-      "family": "errors",
-      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-errors-result-map.lowering-v1",
-      "family": "errors",
-      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-errors-result-ok.lowering-v1",
-      "family": "errors",
-      "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std-errors-result-unwrap-or.lowering-v1",
       "family": "errors",
       "owner": "compiler/backend/llvm/src/builtin_api_routes.rs",
       "status": "registered"
@@ -5226,41 +5289,6 @@
     },
     {
       "kind": "builtin_lowering",
-      "id": "std.collections.iter.collect.static-witness-lowering-v1",
-      "family": "collections",
-      "owner": "compiler/backend/llvm/src/codegen.rs::IterCollect",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.collections.iter.fold.lowering-v1",
-      "family": "collections",
-      "owner": "compiler/backend/llvm/src/codegen.rs::IterFold",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.collections.iter.try_collect.static-witness-lowering-v1",
-      "family": "collections",
-      "owner": "compiler/backend/llvm/src/codegen.rs::IterFold",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.collections.map.empty.lowering-v1",
-      "family": "collections",
-      "owner": "compiler/backend/llvm/src/codegen.rs::collections-empty-lowering",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.collections.map.empty_map.lowering-v1",
-      "family": "collections",
-      "owner": "compiler/backend/llvm/src/codegen.rs::collections-empty-lowering",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
       "id": "std.collections.set.empty.lowering-v1",
       "family": "collections",
       "owner": "compiler/backend/llvm/src/codegen.rs::collections-empty-lowering",
@@ -5317,105 +5345,7 @@
     },
     {
       "kind": "builtin_lowering",
-      "id": "std.math.bits.count_ones.portable-lowering-v1",
-      "family": "math",
-      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.math.bits.is_set.portable-lowering-v1",
-      "family": "math",
-      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.math.bits.logical_shift_right.portable-lowering-v1",
-      "family": "math",
-      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.math.bits.lowest_one_mask.portable-lowering-v1",
-      "family": "math",
-      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.math.bits.trailing_zeros.portable-lowering-v1",
-      "family": "math",
-      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.math.checked.add.portable-lowering-v1",
-      "family": "math",
-      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.math.checked.clamp.portable-lowering-v1",
-      "family": "math",
-      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.math.checked.div.portable-lowering-v1",
-      "family": "math",
-      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.math.checked.mul.portable-lowering-v1",
-      "family": "math",
-      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.math.checked.pow.portable-lowering-v1",
-      "family": "math",
-      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.math.checked.shl.portable-lowering-v1",
-      "family": "math",
-      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.math.checked.shr.portable-lowering-v1",
-      "family": "math",
-      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.math.checked.sub.portable-lowering-v1",
-      "family": "math",
-      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.math.convert.round_into.portable-lowering-v1",
-      "family": "math",
-      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.math.convert.try_into.portable-lowering-v1",
+      "id": "std.math.checked_clamp.portable-lowering-v1",
       "family": "math",
       "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
       "status": "registered"
@@ -5485,20 +5415,6 @@
     },
     {
       "kind": "builtin_lowering",
-      "id": "std.math.saturating.add.portable-lowering-v1",
-      "family": "math",
-      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.math.saturating.sub.portable-lowering-v1",
-      "family": "math",
-      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
       "id": "std.math.sign.portable-lowering-v1",
       "family": "math",
       "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
@@ -5521,13 +5437,6 @@
     {
       "kind": "builtin_lowering",
       "id": "std.math.tan.portable-lowering-v1",
-      "family": "math",
-      "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
-      "status": "registered"
-    },
-    {
-      "kind": "builtin_lowering",
-      "id": "std.math.wrapping.add.portable-lowering-v1",
       "family": "math",
       "owner": "compiler/backend/llvm/src/codegen.rs::portable-math-lowering",
       "status": "registered"

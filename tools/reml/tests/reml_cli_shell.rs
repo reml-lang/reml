@@ -439,10 +439,10 @@ fn reborrow(slot: &write Slot<int>) { slot.value = slot.value + 1 }
 
 fn main() -> int {
   let slot = Slot(0)
-  let other = std.collections.slot.share(slot)
+  let other = base.builtin.slot.share(slot)
   reborrow(other)
   let buffer = Buffer([0])
-  let shared = std.collections.buffer.share(buffer)
+  let shared = base.builtin.buffer.share(buffer)
   shared[0] = 41
   slot.value + buffer[0]
 }
@@ -473,7 +473,7 @@ fn update(left: &write Slot<int>, right: &Slot<int>) {
 
 fn main() -> int {
   let slot = Slot(7)
-  let shared = std.collections.slot.share(slot)
+  let shared = base.builtin.slot.share(slot)
   defer println(format("{}", slot.value))
   update(slot, shared)
   42
@@ -483,7 +483,7 @@ fn main() -> int {
         ),
         (
             r#"
-use std.collections.buffer as Work
+use base.builtin.buffer as Work
 
 fn total(items: &int[*]) -> int {
   var sum = 0
@@ -512,7 +512,7 @@ fn main() -> int {
         ),
         (
             r#"
-use std.collections.buffer as Work
+use base.builtin.buffer as Work
 
 fn update(items: &write int[*], view: ReadView<int>) -> int {
   for index in 0..len(items) { items[index] = items[index] + 1 }
@@ -613,8 +613,8 @@ fn buffer_construction_reserves_empty_storage_and_collects_in_order() {
         "mir",
         "-c",
         r#"
-use std.collections.buffer as Work
-use std.collections.iter as Iter
+use base.builtin.buffer as Work
+use base.builtin.iter as Iter
 
 fn main() -> int {
   let source = Iter.once(42)
@@ -1013,7 +1013,7 @@ fn discarded(slot: &write Slot<int>) {
 
 fn main() -> int {
   let slot = Slot(7)
-  let shared = std.collections.slot.share(slot)
+  let shared = base.builtin.slot.share(slot)
   let _ = handle discarded(slot) with handler StopLoan {
     operation stop(_, _) { () }
     return value { value }
@@ -1043,21 +1043,21 @@ fn check_storage_live_view_and_snapshot(engine: &str) {
         "-c",
         r#"
 fn freeze<T>(buffer: &Buffer<T>) -> List<T> where T: Immutable, T: Shareable =
-  std.collections.buffer.freeze(buffer)
+  base.builtin.buffer.freeze(buffer)
 
 fn main() -> int {
   var buffer = Buffer([{ label: "前", number: 1 }])
-  let view = std.collections.buffer.view(buffer)
+  let view = base.builtin.buffer.view(buffer)
   let frozen = freeze(buffer)
-  let shared = std.collections.buffer.share(buffer)
+  let shared = base.builtin.buffer.share(buffer)
   shared[0] = { label: "後", number: 41 }
   buffer = Buffer([{ label: "別", number: 0 }])
   let current = view[0]
-  match std.collections.list.get(frozen, -1) with | Option.None -> () | Some(_) -> panic("負の添字")
-  match std.collections.list.get(frozen, 1) with | Option.None -> () | Some(_) -> panic("範囲外")
-  match std.collections.list.get(frozen, 0) with
+  match base.builtin.list.get(frozen, -1) with | Option.None -> () | Some(_) -> panic("負の添字")
+  match base.builtin.list.get(frozen, 1) with | Option.None -> () | Some(_) -> panic("範囲外")
+  match base.builtin.list.get(frozen, 0) with
   | Some(before) -> {
-    if before.label == "前" && current.label == "後" && std.collections.read_view.len(view) == 1
+    if before.label == "前" && current.label == "後" && base.builtin.read_view.len(view) == 1
     then before.number + current.number
     else 0
   }
@@ -2573,7 +2573,7 @@ fn first_class_mir_uses_the_same_eq_and_only_displays_a_mismatch() {
         r#"
 use std.testing as Testing
 use std.testing.{assert_equal}
-use std.collections.map as Map
+use base.builtin.map as Map
 use std.encode.json as Json
 
 type Entry = { id: int, name: string }
@@ -2677,7 +2677,7 @@ fn first_class_mir_exposes_assertion_values_and_moves_error_payload() {
         &source,
         r#"
 use std.testing as Testing
-use std.collections.map as Map
+use base.builtin.map as Map
 use std.encode.json as Json
 
 fn checked() -> Result<Unit, std.testing.TestFailure> {
@@ -5534,8 +5534,8 @@ fn values() -> Generator<i64> {
 }
 
 fn evaluate() -> i64 {
-  let iter = values() |> std.collections.iter.from_generator
-  iter |> std.collections.iter.fold(0, fn(acc: i64, value: i64) { acc + value })
+  let iter = values() |> base.builtin.iter.from_generator
+  iter |> base.builtin.iter.fold(0, fn(acc: i64, value: i64) { acc + value })
 }
 
 fn main() -> i64 {

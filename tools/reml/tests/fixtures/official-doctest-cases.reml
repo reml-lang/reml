@@ -1,5 +1,5 @@
 use package(OfficialTesting).official.testing.doctest as Docs
-use std.collections.list as List
+use base.builtin.list as List
 use std.errors.diagnostic as Diag
 use std.io as IO
 use std.path as PathApi

@@ -1,15 +1,17 @@
 mod abi;
-#[path = "../../../../../libraries/std/collections/api/array.rs"]
+#[path = "../../../../../libraries/base/builtin/api/option_result.rs"]
+mod builtin_option_result_catalog;
+#[path = "../../../../../libraries/base/builtin/api/array.rs"]
 mod collections_array_catalog;
-#[path = "../../../../../libraries/std/collections/api/iter.rs"]
+#[path = "../../../../../libraries/base/builtin/api/iter.rs"]
 mod collections_iter_catalog;
-#[path = "../../../../../libraries/std/collections/api/list.rs"]
+#[path = "../../../../../libraries/base/builtin/api/list.rs"]
 mod collections_list_catalog;
-#[path = "../../../../../libraries/std/collections/api/map_set.rs"]
+#[path = "../../../../../libraries/base/builtin/api/map_set.rs"]
 mod collections_map_set_catalog;
-#[path = "../../../../../libraries/std/collections/api/ref_box.rs"]
+#[path = "../../../../../libraries/base/builtin/api/ref_box.rs"]
 mod collections_ref_box_catalog;
-#[path = "../../../../../libraries/std/collections/api/storage.rs"]
+#[path = "../../../../../libraries/base/builtin/api/storage.rs"]
 mod collections_storage_catalog;
 #[path = "../../../../../libraries/std/collections/api/vec_table.rs"]
 mod collections_vec_table_catalog;
@@ -121,6 +123,7 @@ mod validation;
 use serde::{Deserialize, Serialize};
 
 pub use abi::*;
+pub use builtin_option_result_catalog::catalog_contract as builtin_option_result_catalog_contract;
 pub use collections_array_catalog::ARRAY_MAP;
 pub use collections_iter_catalog::{
     catalog_contract as collections_iter_catalog_contract, collect_error_kind_tag, INTO_ITER,
@@ -374,6 +377,34 @@ fn requested_catalogs() -> Vec<usize> {
         .collect()
 }
 
+/// The contract family of a collection operation, chosen by the layer that declares it.
+///
+/// The basic operations are in `base.builtin`. Sorting, splitting, and aggregation stay in
+/// `std.collections` and share the declarations of their module.
+fn collection_family(path: &str) -> String {
+    if path.starts_with("base.") {
+        "builtin"
+    } else {
+        "collections"
+    }
+    .into()
+}
+
+/// The module that contains a collection operation.
+fn collection_namespace(path: &str) -> String {
+    path.rsplit_once('.').expect("collection module").0.into()
+}
+
+/// The reference document of a collection operation.
+fn collection_specification(path: &str) -> String {
+    if path.starts_with("base.") {
+        "libraries/base/builtin/reference.md"
+    } else {
+        "libraries/std/collections/reference.md"
+    }
+    .into()
+}
+
 /// Catalogs every type check reads, whether through `authored_contract` or the type prelude.
 const STARTUP_CATALOGS: &[fn() -> StdlibContractV3] = &[
     io_catalog_contract,
@@ -395,6 +426,7 @@ const STARTUP_CATALOGS: &[fn() -> StdlibContractV3] = &[
     platform_values_catalog_contract,
     random_crypto_identity_catalog_contract,
     time_catalog_contract,
+    builtin_option_result_catalog_contract,
     collections_list_catalog_contract,
     collections_iter_catalog_contract,
     collections_map_set_catalog_contract,
@@ -455,6 +487,7 @@ pub fn authored_contract() -> StdlibContractV3 {
     let platform_values = catalog_ref(platform_values_catalog_contract).clone();
     let random_crypto_identity = catalog_ref(random_crypto_identity_catalog_contract).clone();
     let time = catalog_ref(time_catalog_contract).clone();
+    let option_result = catalog_ref(builtin_option_result_catalog_contract).clone();
     let collections_list = catalog_ref(collections_list_catalog_contract).clone();
     let collections_iter = catalog_ref(collections_iter_catalog_contract).clone();
     let collections_map_set = catalog_ref(collections_map_set_catalog_contract).clone();
@@ -502,6 +535,7 @@ pub fn authored_contract() -> StdlibContractV3 {
     contract.surfaces.extend(intrinsics.surfaces);
     contract.frontend.extend(intrinsics.frontend);
     contract.execution.extend(intrinsics.execution);
+    contract.artifact_abis.extend(intrinsics.artifact_abis);
     contract.surfaces.extend(math_values.surfaces);
     contract.frontend.extend(math_values.frontend);
     contract.execution.extend(math_values.execution);
@@ -546,6 +580,10 @@ pub fn authored_contract() -> StdlibContractV3 {
     contract.frontend.extend(time.frontend);
     contract.execution.extend(time.execution);
     contract.artifact_abis.extend(time.artifact_abis);
+    contract.surfaces.extend(option_result.surfaces);
+    contract.frontend.extend(option_result.frontend);
+    contract.execution.extend(option_result.execution);
+    contract.artifact_abis.extend(option_result.artifact_abis);
     contract.surfaces.extend(collections_list.surfaces);
     contract.frontend.extend(collections_list.frontend);
     contract.execution.extend(collections_list.execution);

@@ -52,7 +52,7 @@ def verify(work):
         widths = {field["name"]: field["width"] for field in manifest["bitfield_accessors"]["SettingsBits"]}
         assert widths == {"delta": 4, "level": 3, "neighbor": 5}
         assert f"name: [std.interop.c.types.{char_type}; 16]" in (work / "src/Data.reml").read_text(encoding="utf-8")
-        checks = f"""let typed_char: Result<std.interop.c.types.{char_type}, NumericConversionError> = std.math.convert.try_into({char_value});
+        checks = f"""let typed_char: Result<std.interop.c.types.{char_type}, NumericConversionError> = base.intrinsics.convert.try_into({char_value});
     let char_ok = match typed_char {{ | Ok(value) -> C.read_plain_char(value) == {char_value} | Err(_) -> false }};
     """
         (work / "src/main.reml").write_text(main.replace("let enum_ok", checks + "let enum_ok").replace(

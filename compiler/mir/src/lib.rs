@@ -2141,7 +2141,7 @@ mod tests {
         .unwrap();
         let encoded = serde_json::json!({
             "id": 2, "span": null, "ty": "&Slot<Int>", "dict_ref_ids": [],
-            "std_api_id": StdApiId::from_canonical_path("std.collections.slot.borrow"),
+            "std_api_id": StdApiId::from_canonical_path("base.builtin.slot.borrow"),
             "kind": {"kind": "call", "callee": 0, "args": [1]}
         });
         let call: MirWireExpr = serde_json::from_value(encoded.clone()).unwrap();

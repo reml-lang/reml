@@ -211,7 +211,7 @@ fn a_missing_key_panics_before_the_right_hand_side() {
         message,
     );
     expect_panic(
-        "use std.collections.map as Map\nfn main() {\n  let m: Map<int, string> = Map.empty().insert(3, \"three\")\n  println(m[3])\n  println(m[0])\n}\n",
+        "use base.builtin.map as Map\nfn main() {\n  let m: Map<int, string> = Map.empty().insert(3, \"three\")\n  println(m[3])\n  println(m[0])\n}\n",
         "three\n",
         "指定したキーが `Map<int, string>` にありません",
     );

@@ -1,4 +1,4 @@
-use std.collections.map as Map
+use base.builtin.map as Map
 
 fn main() {
   var ports: Map<string, int> = Map.empty()

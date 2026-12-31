@@ -1,6 +1,6 @@
 module Docs.Spec.Syntax.Examples
 
-use std.collections.{list.{singleton as one, is_empty}, list as List}
+use base.builtin.{list.{singleton as one, is_empty}, list as List}
 
 fn main() -> int {
   let values = one(42)

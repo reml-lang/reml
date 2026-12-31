@@ -88,12 +88,12 @@ impl RuntimeCallId {
 }
 
 /// Constructs a suspended source-level generator from its zero-argument body.
-pub const GENERATOR_FROM_THUNK_KEY: &str = "internal.generator.from_thunk";
+pub const GENERATOR_FROM_THUNK_KEY: &str = "base.runtime.generator.from_thunk";
 pub const GENERATOR_FROM_THUNK: RuntimeCallId =
     RuntimeCallId::from_manifest_key(GENERATOR_FROM_THUNK_KEY);
 
 /// Builds a failed test result from display strings produced by the selected Debug implementation.
-pub const ASSERTION_MISMATCH_KEY: &str = "internal.testing.assertion_mismatch";
+pub const ASSERTION_MISMATCH_KEY: &str = "base.runtime.testing.assertion_mismatch";
 pub const ASSERTION_MISMATCH: RuntimeCallId =
     RuntimeCallId::from_manifest_key(ASSERTION_MISMATCH_KEY);
 pub const ASSERTION_MISMATCH_SYMBOL: &str = "reml_testing_assertion_mismatch_v1";
@@ -111,9 +111,9 @@ pub const TABLE_UPDATE: &str = "std.collections.table.update";
 pub const TABLE_ITER: &str = "std.collections.table.iter";
 pub const TABLE_FREEZE: &str = "std.collections.table.freeze";
 pub const TABLE_SHARE: &str = "std.collections.table.share";
-pub const SLOT_BORROW: &str = "std.collections.slot.borrow";
-pub const BUFFER_BORROW_AT: &str = "std.collections.buffer.borrow_at";
-pub const READ_VIEW_BORROW_AT: &str = "std.collections.read_view.borrow_at";
+pub const SLOT_BORROW: &str = "base.builtin.slot.borrow";
+pub const BUFFER_BORROW_AT: &str = "base.builtin.buffer.borrow_at";
+pub const READ_VIEW_BORROW_AT: &str = "base.builtin.read_view.borrow_at";
 pub const C_STR_VIEW_TYPE: &str = "std.interop.c.string.CStrView";
 
 #[cfg(test)]

@@ -1,7 +1,7 @@
 // 並行処理、構文解析、CLI の関数に渡した関数のパニックを、起動した側で受け取る。
-use std.collections.list as List
-use std.collections.iter as Iter
-use std.collections.map as Map
+use base.builtin.list as List
+use base.builtin.iter as Iter
+use base.builtin.map as Map
 use std.concurrency.stream as Stream
 use std.concurrency.sync as Sync
 use std.concurrency.task as Task

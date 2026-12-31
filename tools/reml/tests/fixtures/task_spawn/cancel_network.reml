@@ -2,7 +2,7 @@
 
 use std.concurrency.task as Task
 use std.time.duration as Duration
-use std.collections.map as Map
+use base.builtin.map as Map
 use std.net.http as Http
 use std.net.socket.tcp as Tcp
 use std.net.url as Url

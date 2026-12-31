@@ -1,6 +1,6 @@
 module Examples.RuntimeSmoke.P50SystemProcessCliFirstAotSmoke
 
-use std.collections.list as List
+use base.builtin.list as List
 
 fn decode_seven(_value: string) -> Result<int, CliError> {
   Ok(7)

@@ -18,8 +18,9 @@ fn check(source: &str) -> TypecheckReport {
 fn eight_collections_apis_accept_canonical_signatures() {
     let report = check(
         r#"
-use std.collections.iter as Iter
-use std.collections.list as List
+use base.builtin.iter as Iter
+use std.collections.iter as StdIter
+use base.builtin.list as List
 
 type LocalCollector = new int
 impl Collector<int, CollectOutcome<List<int>>> for LocalCollector {
@@ -35,8 +36,8 @@ impl Collector<int, CollectOutcome<List<int>>> for LocalCollector {
 fn all(xs: Iter<int>, pred: (int) -> bool) -> bool { Iter.all(xs, pred) }
 fn any(xs: Iter<int>, pred: (int) -> bool) -> bool { Iter.any(xs, pred) }
 fn find(xs: Iter<int>, pred: (int) -> bool) -> Option<int> { Iter.find(xs, pred) }
-fn chunks(xs: Iter<int>) -> Result<Iter<List<int>>, CollectError> { Iter.chunks(xs, 3) }
-fn windows(xs: Iter<int>) -> Result<Iter<List<int>>, CollectError> { Iter.windows(xs, 2) }
+fn chunks(xs: Iter<int>) -> Result<Iter<List<int>>, CollectError> { StdIter.chunks(xs, 3) }
+fn windows(xs: Iter<int>) -> Result<Iter<List<int>>, CollectError> { StdIter.windows(xs, 2) }
 fn collect<C>(
   xs: Iter<int>,
   builder: C
@@ -74,7 +75,7 @@ fn insert(xs: List<int>) -> Result<List<int>, BoundsError> { List.insert(xs, 0, 
         .find(|expr| {
             expr.std_api_id
                 == Some(StdApiId::from_canonical_path(
-                    "std.collections.iter.collect",
+                    "base.builtin.iter.collect",
                 ))
                 && matches!(expr.kind, MirExprKind::Call { .. })
         })
@@ -118,15 +119,15 @@ fn invalid_range() -> BoundsErrorKind { BoundsErrorKind.InvalidRange }
 fn collection_apis_reject_legacy_usize_shapes_and_wrong_return_types() {
     for source in [
         r#"
-use std.collections.iter as Iter
-fn bad(xs: Iter<int>) -> Iter<List<int>> { Iter.chunks(xs, 2) }
+use std.collections.iter as StdIter
+fn bad(xs: Iter<int>) -> Iter<List<int>> { StdIter.chunks(xs, 2) }
 "#,
         r#"
-use std.collections.list as List
+use base.builtin.list as List
 fn bad(xs: List<int>) -> Option<List<int>> { List.insert(xs, 0, 1) }
 "#,
         r#"
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
 fn bad<C>(xs: Iter<int>, builder: C) -> Result<List<int>, CollectError>
 where C: Collector<int, CollectOutcome<List<int>>> {
   Iter.collect(xs, builder, 10)
@@ -142,7 +143,7 @@ where C: Collector<int, CollectOutcome<List<int>>> {
 fn iter_collect_rejects_a_mismatched_collector_error() {
     let report = check(
         r#"
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
 type LocalError = new Diagnostic
 type BadCollector = new int
 

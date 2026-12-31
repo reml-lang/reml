@@ -1,6 +1,6 @@
 module Symbols
 
-use std.collections.list as List
+use base.builtin.list as List
 use std.text as Text
 
 fn count_names(names: List<string>, count: int) -> int {

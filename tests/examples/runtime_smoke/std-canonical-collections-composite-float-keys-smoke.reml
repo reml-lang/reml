@@ -1,8 +1,9 @@
 module Runtime.Smoke.CollectionsCompositeFloatKeys
 
-use std.collections.iter as Iter
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.iter as Iter
+use std.collections.iter as StdIter
+use base.builtin.list as List
+use base.builtin.map as Map
 use std.collections.set as Set
 use std.collections.table as Table
 
@@ -26,14 +27,14 @@ fn set_nested(nan: float, other_nan: float) -> bool {
     |> List.push_front(key(-0.0, 2))
     |> List.push_front(key(0.0, 1))
     |> List.push_front(key(nan, 1))
-  match Iter.collect_set(List.iter(values)) with
+  match StdIter.collect_set(List.iter(values)) with
     | Err(_) -> false
     | Ok(result) -> {
       let set = result.value
       let zeros = List.singleton(key(-0.0, 1))
         |> List.push_front(key(-0.0, 2))
         |> List.push_front(key(0.0, 1))
-      let kept = match Iter.collect_set(List.iter(zeros)) with
+      let kept = match StdIter.collect_set(List.iter(zeros)) with
         | Ok(zero_set) -> Iter.fold(List.iter(Set.to_list(zero_set.value)), 0, representative) == 12
         | Err(_) -> false
       Set.len(set) == 3 && Set.contains(set, key(other_nan, 1)) &&
@@ -83,7 +84,7 @@ fn f32_keys() -> bool {
     |> List.push_front(other_nan)
     |> List.push_front(negative_zero)
     |> List.push_front(zero)
-  match Iter.collect_set(List.iter(values)) with
+  match StdIter.collect_set(List.iter(values)) with
     | Err(_) -> false
     | Ok(result) -> Set.len(result.value) == 2 && Set.contains(result.value, negative_zero) &&
         Set.contains(result.value, nan) && nan != other_nan && zero == negative_zero

@@ -92,7 +92,7 @@ fn start(thread: CMutPtr<u64>, work: Work) -> i32 = unsafe pthread_create(thread
 
 次の点は型検査で見つからないので、利用者が守る。
 
-- **`Buffer` などの一意に所有する値を捕まえたクロージャは、1回しか呼べない。** `read_held` で2回呼ぶとパニックになる。変わる状態は、C の領域か [`Atomic<T>`](../../../libraries/std/concurrency/reference.md#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面) に置く。
+- **`Buffer` などの一意に所有する値を捕まえたクロージャは、1回しか呼べない。** `read_held` で2回呼ぶとパニックになる。変わる状態は、C の領域か [`Atomic<T>`](../../../libraries/base/intrinsics/reference.md#タスクで共有する値) に置く。
 - **複数のスレッドが同じ領域を書き換えるときは、`atomic_` で始まる操作かロックで守る。**
 - **音声のコールバックでは、文字列、リスト、出力、ロックを使わない。** メモリの確保や、ほかのスレッドを待つことがあり、音が途切れる。必要な値は先に作り、数値と C ポインタだけを読み書きする。
 

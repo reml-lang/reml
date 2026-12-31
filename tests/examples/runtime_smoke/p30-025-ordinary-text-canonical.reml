@@ -1,6 +1,6 @@
 module Runtime.Smoke.P30025OrdinaryTextCanonical
 
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
 use std.text as Text
 
 fn main() -> int {

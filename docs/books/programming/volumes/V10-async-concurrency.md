@@ -1095,7 +1095,7 @@ fn main() -> int {
 ```reml
 module Book.V10.StreamBackpressure
 
-use std.collections.list as List
+use base.builtin.list as List
 use std.concurrency.stream as Stream
 
 fn snapshot(batch: StreamBatch<int>, pending: int, dropped: int, maximum: int, done: bool) -> bool {

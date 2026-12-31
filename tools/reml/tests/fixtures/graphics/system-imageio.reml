@@ -8,9 +8,9 @@ fn splits(format: MediaFormat, mime: string, name: string) -> bool {
 }
 
 fn check_frame(frames: List<MediaFrame>) -> bool {
-  match std.collections.list.head(frames) with
+  match base.builtin.list.head(frames) with
     | Some(frame) -> {
-        std.collections.list.len(frames) == 1 &&
+        base.builtin.list.len(frames) == 1 &&
         frame.format.mime_type == "application/x-reml-rgba8" &&
         frame.format.codec == "reml.media.rgba8-premultiplied/1" &&
         splits(frame.format, "application/x-reml-rgba8", "reml.media.rgba8-premultiplied/1") &&
@@ -23,7 +23,7 @@ fn check_frame(frames: List<MediaFrame>) -> bool {
 fn decode_png(opened: MediaDecoder, prefix: bytes, suffix: bytes, full: bytes) -> bool {
   var decoder = opened
   let buffered = match Media.decode(decoder, prefix) with
-    | Ok(frames) -> std.collections.list.is_empty(frames)
+    | Ok(frames) -> base.builtin.list.is_empty(frames)
     | Err(_) -> false
   let limited = match Media.decode(decoder, full) with
     | Err(error) -> error.kind == MediaErrorKind.LimitExceeded && error.code == "profile.media.input_limit"
@@ -33,8 +33,8 @@ fn decode_png(opened: MediaDecoder, prefix: bytes, suffix: bytes, full: bytes) -
   match (decoded, drained) with
     | (Ok(ready), Ok(final_frames)) -> {
         buffered && limited &&
-          ((check_frame(ready) && std.collections.list.is_empty(final_frames)) ||
-           (std.collections.list.is_empty(ready) && check_frame(final_frames)))
+          ((check_frame(ready) && base.builtin.list.is_empty(final_frames)) ||
+           (base.builtin.list.is_empty(ready) && check_frame(final_frames)))
       }
     | _ -> false
 }
@@ -65,7 +65,7 @@ fn accepts_png(format: MediaFormat) -> bool {
 fn has_no_echo() -> bool {
   let echo: MediaFormat = { mime_type: "application/octet-stream", codec: "reml.media.echo/1" }
   match Media.decoders(echo) with
-    | Ok(infos) -> std.collections.list.is_empty(infos)
+    | Ok(infos) -> base.builtin.list.is_empty(infos)
     | Err(_) -> false
 }
 
@@ -77,7 +77,7 @@ fn main() -> int {
         else if error.kind == MediaErrorKind.ProviderMissing then 44 else 1
       }
     | Ok(infos) -> {
-        match std.collections.list.head(infos) with
+        match base.builtin.list.head(infos) with
           | Some(info) -> {
               let descriptor_ok = info.id == "apple-imageio-png" && info.codec == "png" &&
                 info.format.mime_type == "image/png" &&

@@ -456,11 +456,11 @@ fn resource_borrows_first_argument(id: Option<StdApiId>) -> bool {
             .and_then(|id| graphics_parameter_ownership(id, 0))
             .is_some_and(|mode| matches!(mode, Ownership::Borrowed | Ownership::BorrowedMut))
         || [
-            "std.collections.list.is_empty",
-            "std.collections.list.get",
-            "std.collections.list.head",
-            "std.collections.list.len",
-            "std.collections.list.length",
+            "base.builtin.list.is_empty",
+            "base.builtin.list.get",
+            "base.builtin.list.head",
+            "base.builtin.list.len",
+            "base.builtin.list.length",
             "std.crypto.digest.update",
             "std.random.next_u64",
             "std.random.float",
@@ -555,7 +555,10 @@ fn contains_sync_owner<'a>(
         return contains_sync_owner(element, lookup_type, parameters, visiting);
     }
     let (name, arguments) = application(ty);
-    let short_name = name.strip_prefix("std.collections.").unwrap_or(name);
+    let short_name = name
+        .strip_prefix("base.builtin.")
+        .or_else(|| name.strip_prefix("std.collections."))
+        .unwrap_or(name);
     if short_name == "Box" && lookup_type(name).is_some_and(|decl| decl.span == Span::default()) {
         return true;
     }

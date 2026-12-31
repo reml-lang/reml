@@ -1,16 +1,20 @@
 //! Types and operations of `base.intrinsics`.
 //!
-//! The backend generates the code of each operation. No runtime function implements one alone.
+//! The backend generates the code of each pointer operation. No runtime function implements one
+//! alone. `atomic` and `numbers` declare the operations of the submodules.
 
 use super::*;
 use crate::stdlib::*;
+
+mod atomic;
+mod numbers;
 
 const NAMESPACE: &str = "base.intrinsics";
 const HELD: &str = "base.intrinsics.Held";
 const SPECIFICATION: &str = "libraries/base/intrinsics/reference.md";
 const LOWERING: &str = "compiler/backend/llvm/src/codegen/c_structs.rs";
 
-const TYPES: &[&str] = &["CPtr", "CMutPtr", HELD];
+const POINTER_TYPES: &[&str] = &["CPtr", "CMutPtr", HELD];
 
 /// Each operation with the lowering that implements it.
 const OPERATIONS: &[(&str, &str)] = &[
@@ -49,27 +53,12 @@ pub fn catalog_contract() -> StdlibContractV3 {
             (*operation, format!("{NAMESPACE}.{operation}"), *lowering)
         })
     };
-    let mut surfaces = TYPES
+    let mut surfaces = POINTER_TYPES
         .iter()
-        .map(|name| pointer_type(name))
+        .map(|name| opaque_type(name, LOWERING))
         .collect::<Vec<_>>();
     surfaces.sort_by(|left, right| left.key.cmp(&right.key));
-    let mut frontend = surfaces
-        .iter()
-        .map(|surface| FrontendSemantics {
-            surface_key: surface.key.clone(),
-            signature: None,
-            binding: FrontendBinding::None,
-            registration_phase: RegistrationPhase::StdlibType,
-            depends_on: Vec::new(),
-            produces: Vec::new(),
-            aliases: Vec::new(),
-            fingerprint_policy: FingerprintPolicy::Exact,
-            source_owner:
-                "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
-                    .into(),
-        })
-        .collect::<Vec<_>>();
+    let mut frontend = surfaces.iter().map(type_frontend).collect::<Vec<_>>();
     surfaces.extend(paths().map(|(_, path, _)| {
         surface(
             &path,
@@ -77,9 +66,30 @@ pub fn catalog_contract() -> StdlibContractV3 {
             SurfaceDeclaration::ValueIdentity,
         )
     }));
-    frontend.extend(paths().map(|(operation, path, _)| FrontendSemantics {
-        surface_key: SurfaceKey::from_category_path(StdlibCategory::Value, &path),
-        signature: Some(signature(operation)),
+    frontend.extend(
+        paths().map(|(operation, path, _)| value_frontend(&path, signature(operation))),
+    );
+    let mut contract = StdlibContractV3 {
+        surfaces,
+        frontend,
+        execution: paths()
+            .map(|(_, path, lowering)| execution(&path, lowering))
+            .collect(),
+        artifact_abis: Vec::new(),
+    };
+    for unit in [atomic::contract(), numbers::contract()] {
+        contract.surfaces.extend(unit.surfaces);
+        contract.frontend.extend(unit.frontend);
+        contract.execution.extend(unit.execution);
+        contract.artifact_abis.extend(unit.artifact_abis);
+    }
+    contract
+}
+
+fn value_frontend(path: &str, signature: Signature) -> FrontendSemantics {
+    FrontendSemantics {
+        surface_key: SurfaceKey::from_category_path(StdlibCategory::Value, path),
+        signature: Some(signature),
         binding: FrontendBinding::Generated,
         registration_phase: RegistrationPhase::DependentValue,
         depends_on: Vec::new(),
@@ -87,37 +97,68 @@ pub fn catalog_contract() -> StdlibContractV3 {
         aliases: Vec::new(),
         fingerprint_policy: FingerprintPolicy::Exact,
         source_owner: "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_intrinsics".into(),
-    }));
-    StdlibContractV3 {
-        surfaces,
-        frontend,
-        execution: paths()
-            .map(|(_, path, lowering)| execution(&path, lowering))
-            .collect(),
-        artifact_abis: Vec::new(),
     }
 }
 
+fn type_frontend(surface: &SurfaceCatalogEntry) -> FrontendSemantics {
+    let owner = match &surface.declaration {
+        SurfaceDeclaration::Constructor(constructor) => Some(constructor.owner_type.clone()),
+        _ => None,
+    };
+    FrontendSemantics {
+        surface_key: surface.key.clone(),
+        signature: None,
+        binding: FrontendBinding::None,
+        registration_phase: if owner.is_some() {
+            RegistrationPhase::Constructor
+        } else {
+            RegistrationPhase::StdlibType
+        },
+        depends_on: owner
+            .map(|key| RegistrationDependency::Surface { key })
+            .into_iter()
+            .collect(),
+        produces: Vec::new(),
+        aliases: Vec::new(),
+        fingerprint_policy: FingerprintPolicy::Exact,
+        source_owner:
+            "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
+                .into(),
+    }
+}
+
+/// Values belong to the module their path names. Types take theirs from the caller, because most
+/// of them are known by their bare name.
 fn surface(
     path: &str,
     category: StdlibCategory,
     declaration: SurfaceDeclaration,
 ) -> SurfaceCatalogEntry {
+    let namespace = match category {
+        StdlibCategory::Value => path.rsplit_once('.').expect("qualified intrinsic").0,
+        _ => NAMESPACE,
+    };
     SurfaceCatalogEntry {
         key: SurfaceKey::from_category_path(category, path),
         canonical_path: path.into(),
         category,
         stability: Stability::Stable,
-        namespace: NAMESPACE.into(),
+        namespace: namespace.into(),
         catalog_family: "intrinsics".into(),
-        subfamily: Some("pointer".into()),
+        subfamily: Some(
+            namespace
+                .strip_prefix("base.intrinsics.")
+                .unwrap_or("pointer")
+                .into(),
+        ),
         aliases: Vec::new(),
         declaration,
         specification_owner: SPECIFICATION.into(),
     }
 }
 
-fn pointer_type(path: &str) -> SurfaceCatalogEntry {
+/// A type with one type parameter whose layout only the backend knows.
+fn opaque_type(path: &str, layout_owner: &str) -> SurfaceCatalogEntry {
     surface(
         path,
         StdlibCategory::Type,
@@ -127,10 +168,49 @@ fn pointer_type(path: &str) -> SurfaceCatalogEntry {
                 constraints: Vec::new(),
             }],
             declaration: TypeDeclarationKind::Opaque {
-                layout_owner: LOWERING.into(),
+                layout_owner: layout_owner.into(),
             },
         }),
     )
+}
+
+/// Adds a type whose variants have no payload. The tags follow the order of `variants`.
+fn sum_type(contract: &mut StdlibContractV3, module: &str, name: &str, variants: &[&str]) {
+    let paths = variants
+        .iter()
+        .map(|variant| format!("{name}::{variant}"))
+        .collect::<Vec<_>>();
+    let mut entries = vec![surface(
+        name,
+        StdlibCategory::Type,
+        SurfaceDeclaration::Type(TypeDeclaration {
+            type_parameters: Vec::new(),
+            declaration: TypeDeclarationKind::Sum {
+                constructors: paths
+                    .iter()
+                    .map(|path| SurfaceKey::from_category_path(StdlibCategory::Constructor, path))
+                    .collect(),
+            },
+        }),
+    )];
+    entries.extend(paths.iter().enumerate().map(|(tag, path)| {
+        surface(
+            path,
+            StdlibCategory::Constructor,
+            SurfaceDeclaration::Constructor(ConstructorDeclaration {
+                owner_type: SurfaceKey::from_category_path(StdlibCategory::Type, name),
+                parameters: Vec::new(),
+                tag_policy: ConstructorTagPolicy::Explicit,
+                explicit_tag: Some(tag as u32),
+            }),
+        )
+    }));
+    for mut entry in entries {
+        entry.namespace = module.into();
+        entry.subfamily = module.strip_prefix("base.intrinsics.").map(str::to_owned);
+        contract.frontend.push(type_frontend(&entry));
+        contract.surfaces.push(entry);
+    }
 }
 
 fn signature(operation: &str) -> Signature {
@@ -332,8 +412,14 @@ mod tests {
     fn operations_that_need_a_valid_region_are_unsafe() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), TYPES.len() + OPERATIONS.len());
-        assert!(contract.artifact_abis.is_empty());
+        assert_eq!(
+            contract
+                .surfaces
+                .iter()
+                .filter(|surface| surface.namespace == NAMESPACE)
+                .count(),
+            POINTER_TYPES.len() + OPERATIONS.len()
+        );
         let safe = OPERATIONS
             .iter()
             .map(|(operation, _)| *operation)

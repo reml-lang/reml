@@ -3,5 +3,5 @@ use builtin.std as Core;
 fn sum_positive(xs: List<int>) -> Result<int, Diagnostic> =
   xs
     |> Iter.from_list
-    |> std.collections.iter.map(x => try std.errors.ensure(x >= 0, () => Diagnostic.invalid_value(x)))
-    |> std.collections.iter.try_fold(0, (acc, x) => Ok(acc + x))
+    |> base.builtin.iter.map(x => try std.errors.ensure(x >= 0, () => Diagnostic.invalid_value(x)))
+    |> base.builtin.iter.try_fold(0, (acc, x) => Ok(acc + x))

@@ -18,7 +18,7 @@ fn type_surface() -> SurfaceCatalogEntry {
         category: StdlibCategory::Type,
         stability: Stability::Stable,
         namespace: "prelude".into(),
-        catalog_family: "collections".into(),
+        catalog_family: "builtin".into(),
         subfamily: Some("ref_box".into()),
         aliases: Vec::new(),
         declaration: SurfaceDeclaration::Type(TypeDeclaration {
@@ -30,7 +30,7 @@ fn type_surface() -> SurfaceCatalogEntry {
                 layout_owner: "runtime/native/src/std_collections_exports.c::reml_box_t".into(),
             },
         }),
-        specification_owner: "libraries/std/collections/reference.md".into(),
+        specification_owner: "libraries/base/builtin/reference.md".into(),
     }
 }
 

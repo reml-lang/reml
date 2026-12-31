@@ -1,6 +1,6 @@
 module Examples.Practical.StdMath.LinearRegression.Canonical
 
-use std.collections.list as List
+use base.builtin.list as List
 
 fn points() -> Iter<(float, float)> {
   List.iter(

@@ -335,7 +335,7 @@ mod tests {
             .iter()
             .map(|finding| finding.source_path.as_str())
             .collect::<BTreeSet<_>>();
-        assert!(!paths.contains("std.collections.iter.collect_list"));
+        assert!(!paths.contains("base.builtin.iter.collect_list"));
         for member in ["borrow", "borrow_mut", "clone_ref", "get", "new_ref", "set"] {
             assert!(!paths.contains(format!("std.collections.ref.{member}").as_str()));
         }

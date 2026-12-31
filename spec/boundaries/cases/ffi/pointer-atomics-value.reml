@@ -1,4 +1,4 @@
 // 浮動小数点数は、アトミックに読み書きできる型に含めない。
-use std.concurrency.atomic.MemoryOrder
+use base.intrinsics.atomic.MemoryOrder
 fn read(address: CPtr<f64>) -> f64 = unsafe base.intrinsics.atomic_load(address, MemoryOrder.Acquire)
 fn main() -> int = 0

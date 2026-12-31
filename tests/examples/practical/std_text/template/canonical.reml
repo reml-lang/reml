@@ -1,4 +1,4 @@
-use std.collections.map as Map
+use base.builtin.map as Map
 use std.text.template as Template
 
 fn main() -> int {

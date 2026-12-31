@@ -1,7 +1,7 @@
 module Runtime.Smoke.P50SystemPortableThird
 
 use std.system.cli as Cli
-use std.collections.list as List
+use base.builtin.list as List
 
 fn decode_path(value: string) -> Result<string, CliError> = Ok(value)
 

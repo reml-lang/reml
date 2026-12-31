@@ -1,6 +1,6 @@
 module Book.V15.DecisionRecord
 
-use std.collections.list as List
+use base.builtin.list as List
 
 type DecisionRecord = { context: string, choice: string, alternatives: List<string>, evidence: List<string>, revisit_on: string }
 

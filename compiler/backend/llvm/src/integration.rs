@@ -1496,7 +1496,7 @@ fn static_try_collect_methods(
 ) -> Option<(BTreeSet<String>, StaticCollectorCalls)> {
     use reml_api_ids::StdApiId;
     use reml_mir::COLLECTOR_DICTIONARY_PARAMETER;
-    let try_collect = StdApiId::from_canonical_path("std.collections.iter.try_collect");
+    let try_collect = StdApiId::from_canonical_path("base.builtin.iter.try_collect");
     let mut prefixes = BTreeMap::new();
     let mut methods = BTreeSet::new();
     for reference in &spec.dict_refs {

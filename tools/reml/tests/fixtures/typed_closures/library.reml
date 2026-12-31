@@ -1,5 +1,5 @@
 // 標準ライブラリへ渡したクロージャは、箱を使う入口から呼ばれる。ポインタを受け渡すクロージャも確かめる。
-use std.collections.list as List
+use base.builtin.list as List
 use base.intrinsics as C
 extern "C" { fn calloc(count: u64, size: u64) -> CMutPtr<i64>; fn free(value: CMutPtr<i64>); }
 

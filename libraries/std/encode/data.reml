@@ -4,8 +4,8 @@
 //! 型の実装は変わらない。
 module std.encode.data
 
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.list as List
+use base.builtin.map as Map
 use std.encode.json as Json
 
 /// 形式に依存しない値。

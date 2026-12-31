@@ -43,7 +43,7 @@ fn repeat(client: Client, get_url: Url, post_url: Url, open: Cancellation, cance
 }
 
 fn main() -> i64 {
-  let config: ClientConfig = {timeout_ms: Some(1500), max_redirects: 0, default_headers: std.collections.map.empty_map()}
+  let config: ClientConfig = {timeout_ms: Some(1500), max_redirects: 0, default_headers: base.builtin.map.empty_map()}
   match std.system.env.get("REML_HTTP_ORIGIN") with
   | Ok(Option.Some(origin)) -> match (Url.parse(origin + "/empty"), Url.parse(origin + "/bytes"), Net.http.client(config)) with
     | (Ok(get_url), Ok(post_url), Ok(client)) -> repeat(client, get_url, post_url, cancellation(false), cancellation(true))

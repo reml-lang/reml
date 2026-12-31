@@ -2,10 +2,10 @@ use super::*;
 
 #[test]
 fn imported_std_callable_alias_uses_fixed_api_identity() {
-    let id = StdApiId::from_canonical_path("std.collections.list.push_back");
+    let id = StdApiId::from_canonical_path("base.builtin.list.push_back");
     assert_eq!(
         canonical_std_operation_name("push_back", id).as_deref(),
-        Some("std.collections.list.push_back")
+        Some("base.builtin.list.push_back")
     );
 }
 
@@ -18,7 +18,7 @@ fn inline_collection_namespace_alias_is_canonicalized() {
     });
     assert_eq!(
         nested_field_operation_name(&field).as_deref(),
-        Some("std.collections.map.get")
+        Some("base.builtin.map.get")
     );
 }
 
@@ -1458,7 +1458,7 @@ fn shared_parse_plan_evaluates_named_mir_callbacks_and_eof_in_one_executor() {
                 "return_type":"Str",
                 "body":3,
                 "exprs":[
-                    {"id":0,"ty":"(Str,Str)->Str","kind":{"kind":"identifier","ident":{"name":"internal.std.parse.plan.run_json"}}},
+                    {"id":0,"ty":"(Str,Str)->Str","kind":{"kind":"identifier","ident":{"name":"std.parse.plan.run_json"}}},
                     {"id":1,"ty":"Str","kind":{"kind":"literal","value":{"kind":"string","string_kind":"normal","value":plan_json}}},
                     {"id":2,"ty":"Str","kind":{"kind":"literal","value":{"kind":"string","string_kind":"normal","value":"41"}}},
                     {"id":3,"ty":"Str","kind":{"kind":"call","callee":0,"args":[1,2]}}
@@ -1480,7 +1480,7 @@ fn shared_parse_plan_evaluates_named_mir_callbacks_and_eof_in_one_executor() {
     assert!(outcome
         .operations
         .iter()
-        .any(|event| event.operation_path == "internal.std.parse.plan.run_json"));
+        .any(|event| event.operation_path == "std.parse.plan.run_json"));
 }
 
 #[test]

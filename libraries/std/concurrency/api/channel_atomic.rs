@@ -1,17 +1,10 @@
-//! Canonical contracts for `std.concurrency.atomic`, `std.concurrency.channel`,
+//! Canonical contracts for `base.intrinsics.atomic`, `std.concurrency.channel`,
 //! `std.concurrency.stream`, and `std.concurrency.sync`, resumed in P50.
 
 use super::*;
 use crate::stdlib::*;
 
 const VALUES: &[&str] = &[
-    "std.concurrency.atomic.compare_exchange",
-    "std.concurrency.atomic.exchange",
-    "std.concurrency.atomic.fetch_add",
-    "std.concurrency.atomic.fetch_sub",
-    "std.concurrency.atomic.load",
-    "std.concurrency.atomic.new",
-    "std.concurrency.atomic.store",
     "std.concurrency.channel.bounded",
     "std.concurrency.channel.capacity",
     "std.concurrency.channel.close",
@@ -55,7 +48,6 @@ const VALUES: &[&str] = &[
     "std.concurrency.task.with_deadline",
     "std.concurrency.task.yield_now",
 ];
-const MEMORY_ORDERS: &[&str] = &["Relaxed", "Acquire", "Release", "AcqRel", "SeqCst"];
 const STREAM_ORDERINGS: &[&str] = &["Preserve", "Unordered"];
 const TRY_RECEIVE_STATES: &[&str] = &["Item", "Pending", "Closed"];
 
@@ -65,26 +57,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
         .map(|path| value_surface(path))
         .collect::<Vec<_>>();
     surfaces.extend(type_surfaces());
-    surfaces.extend(MEMORY_ORDERS.iter().enumerate().map(|(tag, variant)| {
-        let path = format!("MemoryOrder::{variant}");
-        SurfaceCatalogEntry {
-            key: SurfaceKey::from_category_path(StdlibCategory::Constructor, &path),
-            canonical_path: path,
-            category: StdlibCategory::Constructor,
-            stability: Stability::Stable,
-            namespace: "std.concurrency.atomic".into(),
-            catalog_family: "concurrency".into(),
-            subfamily: Some("atomic_channel_p50".into()),
-            aliases: Vec::new(),
-            declaration: SurfaceDeclaration::Constructor(ConstructorDeclaration {
-                owner_type: SurfaceKey::from_category_path(StdlibCategory::Type, "MemoryOrder"),
-                parameters: Vec::new(),
-                tag_policy: ConstructorTagPolicy::Explicit,
-                explicit_tag: Some(tag as u32),
-            }),
-            specification_owner: "libraries/std/concurrency/reference.md".into(),
-        }
-    }));
     surfaces.extend(STREAM_ORDERINGS.iter().enumerate().map(|(tag, variant)| {
         let path = format!("StreamOrdering::{variant}");
         SurfaceCatalogEntry {
@@ -162,10 +134,8 @@ pub fn catalog_contract() -> StdlibContractV3 {
         .iter()
         .map(|path| execution(path))
         .collect::<Vec<_>>();
-    // アトミック操作は命令になるので、ランタイムの ABI を持たない。
     let mut artifact_abis = VALUES
         .iter()
-        .filter(|path| !path.contains(".atomic."))
         .map(|path| abi(path))
         .collect::<Vec<_>>();
     surfaces.sort_by(|a, b| a.key.cmp(&b.key));
@@ -224,28 +194,6 @@ fn type_surfaces() -> Vec<SurfaceCatalogEntry> {
         specification_owner: "libraries/std/concurrency/reference.md".into(),
     };
     vec![
-        type_surface(
-            "Atomic",
-            &["T"],
-            TypeDeclarationKind::Opaque {
-                layout_owner: "compiler/backend/llvm/src/codegen/c_structs/atomic.rs".into(),
-            },
-        ),
-        type_surface(
-            "MemoryOrder",
-            &[],
-            TypeDeclarationKind::Sum {
-                constructors: MEMORY_ORDERS
-                    .iter()
-                    .map(|variant| {
-                        SurfaceKey::from_category_path(
-                            StdlibCategory::Constructor,
-                            &format!("MemoryOrder::{variant}"),
-                        )
-                    })
-                    .collect(),
-            },
-        ),
         type_surface(
             "Sender",
             &["T"],
@@ -447,7 +395,6 @@ fn frontend(path: &str) -> FrontendSemantics {
 
 fn signature(path: &str) -> Signature {
     let t = || var("T");
-    let atomic = || named("Atomic", vec![t()]);
     let sender = || named("Sender", vec![t()]);
     let receiver = || named("Receiver", vec![t()]);
     let result = |ok, error| named("Result", vec![ok, error]);
@@ -456,27 +403,6 @@ fn signature(path: &str) -> Signature {
     let instant_result = |owner| lock_result(named("Option", vec![owner]));
     let stream = || named("AsyncStream", vec![t()]);
     let (parameters, output) = match path {
-        "std.concurrency.atomic.compare_exchange" => (
-            vec![
-                atomic(),
-                t(),
-                t(),
-                named("MemoryOrder", vec![]),
-                named("MemoryOrder", vec![]),
-            ],
-            t(),
-        ),
-        "std.concurrency.atomic.new" => (vec![t()], atomic()),
-        "std.concurrency.atomic.store" => (
-            vec![atomic(), t(), named("MemoryOrder", vec![])],
-            TypeExpr::primitive(PrimitiveType::Unit),
-        ),
-        "std.concurrency.atomic.exchange"
-        | "std.concurrency.atomic.fetch_add"
-        | "std.concurrency.atomic.fetch_sub" => {
-            (vec![atomic(), t(), named("MemoryOrder", vec![])], t())
-        }
-        "std.concurrency.atomic.load" => (vec![atomic(), named("MemoryOrder", vec![])], t()),
         "std.concurrency.channel.bounded" => (
             vec![TypeExpr::primitive(PrimitiveType::Int)],
             named("Tuple", vec![sender(), receiver()]),
@@ -729,11 +655,6 @@ fn signature(path: &str) -> Signature {
             Vec::new()
         } else {
             let mut result = tp("T");
-            if path.contains(".atomic.fetch_") {
-                result.constraints.push("AtomicInteger".into());
-            } else if path.contains(".atomic.") {
-                result.constraints.push("AtomicValue".into());
-            }
             if matches!(
                 path,
                 "std.concurrency.task.race_cancel_remaining"
@@ -754,12 +675,7 @@ fn signature(path: &str) -> Signature {
             })
             .collect(),
         result: output,
-        effects: if path.contains(".atomic.") {
-            EffectSet {
-                effects: vec!["mem".into()],
-                open_row: None,
-            }
-        } else if matches!(
+        effects: if matches!(
             path,
             "std.concurrency.sync.acquire"
                 | "std.concurrency.sync.lock"
@@ -806,61 +722,7 @@ fn signature(path: &str) -> Signature {
     }
 }
 
-fn atomic_execution(path: &str, operation: &str) -> ExecutionContractV3 {
-    let evidence = |status, reason: &str| AvailabilityEvidence {
-        status,
-        reason: reason.into(),
-        owner: "std.concurrency.atomic".into(),
-        evidence: vec!["tools/reml/tests/shared_atomics.rs".into()],
-        reopen_condition: "アトミック命令の出力を変える".into(),
-    };
-    let supported = || evidence(Availability::Supported, "アトミック命令として出力する");
-    let unsupported = || evidence(Availability::Unsupported, "LLVM のコード生成を使う");
-    ExecutionContractV3 {
-        surface_key: SurfaceKey::from_category_path(StdlibCategory::Value, path),
-        route: ExecutionRouteV3::CustomLlvm {
-            id: BuiltinLoweringId(format!("atomic.{}", operation.replace('_', "-"))),
-            abi_keys: Vec::new(),
-        },
-        availability: AvailabilityContract {
-            engines: vec![
-                EngineAvailability {
-                    engine: Engine::Frontend,
-                    availability: supported(),
-                },
-                EngineAvailability {
-                    engine: Engine::PublicMir,
-                    availability: evidence(Availability::Supported, "一つのスレッドで値を直接読み書きする"),
-                },
-                EngineAvailability {
-                    engine: Engine::LlvmAot,
-                    availability: supported(),
-                },
-                EngineAvailability {
-                    engine: Engine::DirectRuntime,
-                    availability: unsupported(),
-                },
-            ],
-            targets: vec![TargetAvailability {
-                target: "native".into(),
-                availability: supported(),
-            }],
-            required_features: Vec::new(),
-        },
-        evidence_policy: EvidencePolicy {
-            fixtures: vec!["tools/reml/tests/shared_atomics.rs".into()],
-            required_engines: vec![Engine::LlvmAot],
-            owner: "std.concurrency.atomic".into(),
-        },
-        native_fallback: NativeFallbackPolicyV2::None,
-        backend_owner: "compiler/backend/llvm/src/codegen/c_structs/atomic.rs".into(),
-    }
-}
-
 fn execution(path: &str) -> ExecutionContractV3 {
-    if let Some(operation) = path.strip_prefix("std.concurrency.atomic.") {
-        return atomic_execution(path, operation);
-    }
     let slice = if path.ends_with(".yield_now") {
         "P50-concurrency-portable-std-multi-layer-gap-004"
     } else if path.ends_with(".rw_lock")
@@ -1347,11 +1209,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn concurrency_slices_have_42_direct_native_values_and_7_atomic_operations() {
+    fn concurrency_slices_have_42_direct_native_values() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 83);
-        assert_eq!(contract.execution.len(), 49);
+        assert_eq!(contract.surfaces.len(), 69);
+        assert_eq!(contract.execution.len(), 42);
         assert_eq!(contract.artifact_abis.len(), 42);
         let direct = contract
             .execution

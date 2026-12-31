@@ -48,12 +48,85 @@ fn moved_modules_are_rejected_with_their_new_names() {
             "fn main() -> int = { let _ = std.interop.c.pointer.is_null(None); 0 }".into(),
             "base.intrinsics",
         ),
+        (
+            format!("use std.concurrency.atomic as Atomic\n{main}"),
+            "base.intrinsics.atomic",
+        ),
+        (
+            format!("use std.concurrency.atomic.MemoryOrder\n{main}"),
+            "base.intrinsics.atomic.MemoryOrder",
+        ),
+        (
+            format!("use std.math.{{abs, checked}}\n{main}"),
+            "base.intrinsics.checked",
+        ),
+        (
+            "fn main() -> int = { let _ = std.math.wrapping.add(1, 2); 0 }".into(),
+            "base.intrinsics.wrapping",
+        ),
+        (
+            "use std.math as Math\nfn main() -> int = { let _ = Math.checked.add(1, 2); 0 }".into(),
+            "base.intrinsics.checked.add",
+        ),
+        (
+            format!("use std.collections.map as Map\n{main}"),
+            "base.builtin.map",
+        ),
+        (
+            format!("use std.collections.list.{{push_back}}\n{main}"),
+            "base.builtin.list.push_back",
+        ),
+        (
+            "use std.collections.iter as Iter\nfn main() -> int = { let _ = Iter.empty(); 0 }".into(),
+            "base.builtin.iter.empty",
+        ),
+        (
+            format!("use std.errors.{{option, ensure}}\n{main}"),
+            "base.builtin.option",
+        ),
+        (
+            format!("use std.math.checked.clamp\n{main}"),
+            "std.math.checked_clamp",
+        ),
     ] {
         let output = run(&["--engine", "mir", "-c", &source]);
         let stderr = String::from_utf8_lossy(&output.stderr);
         assert!(!output.status.success(), "{source}");
         assert!(
             stderr.contains("language.module.moved") && stderr.contains(&format!("`{new}`")),
+            "{source}: {stderr}"
+        );
+    }
+}
+
+#[test]
+fn operations_left_in_a_split_module_keep_their_names() {
+    let source = "use base.builtin.list as List\nuse std.collections.iter as StdIter\nuse std.collections.list as StdList\nfn main() -> int = {\n  let xs = StdList.sort_by([3, 1, 2], (left, right) => left - right)\n  println(\"{xs}\")\n  match StdIter.collect_set(List.iter(xs)) with\n  | Ok(_) => 0\n  | Err(_) => 1\n}\n";
+    for engine in ["mir", "aot"] {
+        let output = run(&["--engine", engine, "-c", source]);
+        assert!(output.status.success(), "{engine}: {output:?}");
+        assert_eq!(
+            String::from_utf8_lossy(&output.stdout),
+            "[1, 2, 3]\n",
+            "{engine}"
+        );
+    }
+}
+
+#[test]
+fn programs_cannot_name_the_runtime_layer() {
+    for source in [
+        "use base.runtime\nfn main() -> int = 0",
+        "use base.runtime.async as Runtime\nfn main() -> int = 0",
+        "use base.runtime.async.{timeout}\nfn main() -> int = 0",
+        "fn main() -> int = { let _ = base.runtime.async.cancel_token_new(); 0 }",
+    ] {
+        let output = run(&["--engine", "mir", "-c", source]);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(!output.status.success(), "{source}");
+        assert!(
+            stderr.contains("language.module.item_unresolved")
+                || stderr.contains("language.scope.unresolved_ident"),
             "{source}: {stderr}"
         );
     }

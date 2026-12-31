@@ -683,9 +683,9 @@ fn main() -> i64 {
 }
 """)
     coexisting = source("record-audit-coexists", r"""
-use std.collections.list as List
-use std.collections.iter as Iter
-use std.collections.map as Map
+use base.builtin.list as List
+use base.builtin.iter as Iter
+use base.builtin.map as Map
 use std.encode.json as Json
 
 type AuditEnvelope = { note: i64, metadata: i64 }
@@ -726,7 +726,7 @@ fn main() -> i64 { let _ = Small { number: 128 }\n 42 }
     unsupported = source("record-unsupported", """
 type Payload = { items: Map<i64, i64>, number: i64 }
 fn main() -> i64 {
-  let item = Payload { items: std.collections.map.empty(), number: 42 }
+  let item = Payload { items: base.builtin.map.empty(), number: 42 }
   item.number
 }
 """)
@@ -2476,9 +2476,9 @@ def verify_iter_callbacks():
         (source("iter-fold-scalar", """
 fn main() -> i64 {
   Generator.from_fn(() => Some(2))
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(38, |acc: i64, value: i64| { acc + value })
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(2)
+    |> base.builtin.iter.fold(38, |acc: i64, value: i64| { acc + value })
 }
 """), "", None, None),
         (source("iter-fold-empty", """
@@ -2486,16 +2486,16 @@ fn end() -> Option<i64> { None }
 fn never_called() -> Option<i64> { panic("空列で生成器が呼ばれた") }
 fn main() -> i64 {
   let from_end = Generator.from_fn(end)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.fold(40, |acc: i64, value: i64| { panic("終端を誤認した") })
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.fold(40, |acc: i64, value: i64| { panic("終端を誤認した") })
   let from_zero = Generator.from_fn(never_called)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(0)
-    |> std.collections.iter.fold(from_end, |acc: i64, value: i64| { panic("空でない") })
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(0)
+    |> base.builtin.iter.fold(from_end, |acc: i64, value: i64| { panic("空でない") })
   Generator.from_fn(never_called)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(-1)
-    |> std.collections.iter.fold(from_zero + 2, |acc: i64, value: i64| { panic("空でない") })
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(-1)
+    |> base.builtin.iter.fold(from_zero + 2, |acc: i64, value: i64| { panic("空でない") })
 }
 """), "", None, None),
         (source("iter-fold-null", """
@@ -2508,9 +2508,9 @@ fn combine(acc: Option<i64>, value: Option<i64>) -> Option<i64> {
 }
 fn main() -> i64 {
   let total = Generator.from_fn(next_value)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(Some(0), combine)
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(2)
+    |> base.builtin.iter.fold(Some(0), combine)
   match total { | None -> 42 | Some(value) -> value }
 }
 """), "要素は None\n要素は None\n", None, None),
@@ -2518,9 +2518,9 @@ fn main() -> i64 {
 fn piece() -> Option<string> { Some("入" + "力") }
 fn main() -> i64 {
   let total = Generator.from_fn(piece)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(2)
-    |> std.collections.iter.fold("開" + "始", |acc: string, value: string| { acc + value })
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(2)
+    |> base.builtin.iter.fold("開" + "始", |acc: string, value: string| { acc + value })
   std.io.println(total)
   if total == "開始入力入力" { 42 } else { 2 }
 }
@@ -2530,9 +2530,9 @@ fn next_value() -> Option<i64> { std.io.println("生成"); Some(2) }
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let total = Generator.from_fn(next_value)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(3)
-    |> std.collections.iter.fold(0, |acc: i64, value: i64| {
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(3)
+    |> base.builtin.iter.fold(0, |acc: i64, value: i64| {
       defer { std.io.println("コールバック後始末") }
       if acc == 2 { panic("コールバックの失敗") } else { acc + value }
     })
@@ -2549,9 +2549,9 @@ fn next_value() -> Option<i64> {
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   Generator.from_fn(next_value)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(0, |acc: i64, value: i64| {
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(2)
+    |> base.builtin.iter.fold(0, |acc: i64, value: i64| {
       std.io.println("未到達")
       acc + value
     })
@@ -2562,9 +2562,9 @@ fn piece() -> Option<string> { Some("入" + "力") }
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let total = Generator.from_fn(piece)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(2)
-    |> std.collections.iter.fold("開" + "始", |acc: string, value: string| {
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(2)
+    |> base.builtin.iter.fold("開" + "始", |acc: string, value: string| {
       if acc == "開始" { acc + value } else { panic("蓄積後の失敗") }
     })
   std.io.println(total)
@@ -2576,10 +2576,10 @@ fn next_value() -> Option<i64> { std.io.println("生成"); Some(2) }
 fn add(acc: i64, value: i64) -> i64 { acc + value }
 fn main() -> i64 {
   let input = Generator.from_fn(next_value)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(2)
-  let first = std.collections.iter.fold(input, 0, add)
-  std.collections.iter.fold(input, 38 + first, add)
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(2)
+  let first = base.builtin.iter.fold(input, 0, add)
+  base.builtin.iter.fold(input, 38 + first, add)
 }
 """), "生成\n生成\n", None, None),
         (source("iter-fold-narrow", """
@@ -2587,13 +2587,13 @@ fn next_char() -> Option<char> { Some('猫') }
 fn next_narrow() -> Option<i8> { Some(2 as i8) }
 fn main() -> i64 {
   let character = Generator.from_fn(next_char)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(1)
-    |> std.collections.iter.fold('犬', |acc: char, value: char| { value })
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(1)
+    |> base.builtin.iter.fold('犬', |acc: char, value: char| { value })
   let number = Generator.from_fn(next_narrow)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(1)
-    |> std.collections.iter.fold(40 as i8, |acc: i8, value: i8| { acc + value })
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(1)
+    |> base.builtin.iter.fold(40 as i8, |acc: i8, value: i8| { acc + value })
   if character == '猫' { number as i64 } else { 2 }
 }
 """), "", None, None),
@@ -2608,12 +2608,12 @@ fn next_item() -> Option<i64> { std.io.println("生成"); Some(2) }
 fn convert(value: i64) -> i64 { std.io.println("変換"); value }
 fn main() -> i64 {
   let mapped = Generator.from_fn(next_item)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.map(convert)
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.map(convert)
   std.io.println("準備")
   mapped
-    |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(38, |acc: i64, value: i64| {
+    |> base.builtin.iter.take(2)
+    |> base.builtin.iter.fold(38, |acc: i64, value: i64| {
       std.io.println("畳み込み")
       acc + value
     })
@@ -2624,15 +2624,15 @@ fn never_pull() -> Option<i64> { panic("生成が未到達") }
 fn never_map(value: i64) -> i64 { panic("変換が未到達") }
 fn main() -> i64 {
   let first = Generator.from_fn(never_pull)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(0)
-    |> std.collections.iter.map(never_map)
-    |> std.collections.iter.fold(42, |acc: i64, value: i64| { acc + value })
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(0)
+    |> base.builtin.iter.map(never_map)
+    |> base.builtin.iter.fold(42, |acc: i64, value: i64| { acc + value })
   Generator.from_fn(never_pull)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.map(never_map)
-    |> std.collections.iter.take(-1)
-    |> std.collections.iter.fold(first, |acc: i64, value: i64| { acc + value })
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.map(never_map)
+    |> base.builtin.iter.take(-1)
+    |> base.builtin.iter.fold(first, |acc: i64, value: i64| { acc + value })
 }
 """), "", None, None),
         (source("iter-map-null", """
@@ -2642,10 +2642,10 @@ fn count_none(acc: i64, value: Option<i64>) -> i64 {
 }
 fn main() -> i64 {
   Generator.from_fn(() => Some(2))
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.map(nothing)
-    |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(40, count_none)
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.map(nothing)
+    |> base.builtin.iter.take(2)
+    |> base.builtin.iter.fold(40, count_none)
 }
 """), "", None, None),
         (source("iter-map-input-panic", """
@@ -2656,9 +2656,9 @@ fn next_item() -> Option<i64> {
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   Generator.from_fn(next_item)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.map(|value: i64| { std.io.println("未到達"); value })
-    |> std.collections.iter.fold(0, |acc: i64, value: i64| { acc + value })
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.map(|value: i64| { std.io.println("未到達"); value })
+    |> base.builtin.iter.fold(0, |acc: i64, value: i64| { acc + value })
 }
 """), "生成の後始末\n入口の後始末\n", "array index is out of range", None),
         (source("iter-map-chain-panic", """
@@ -2666,46 +2666,46 @@ fn next_item() -> Option<string> { Some("入" + "力") }
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   Generator.from_fn(next_item)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.map(|value: string| { value + "済" })
-    |> std.collections.iter.map(|value: string| {
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.map(|value: string| { value + "済" })
+    |> base.builtin.iter.map(|value: string| {
       defer { std.io.println(value) }
       panic("変換に失敗")
     })
-    |> std.collections.iter.map(|value: string| { std.io.println("未到達"); value })
-    |> std.collections.iter.fold("開" + "始", |acc: string, value: string| { acc + value })
+    |> base.builtin.iter.map(|value: string| { std.io.println("未到達"); value })
+    |> base.builtin.iter.fold("開" + "始", |acc: string, value: string| { acc + value })
   42
 }
 """), "入力済\n入口の後始末\n", "変換に失敗", 16),
         (source("iter-map-nested", """
 fn sum(value: i64) -> i64 {
   Generator.from_fn(() => Some(value))
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.map(|n: i64| { n + 1 })
-    |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(0, |acc: i64, n: i64| { acc + n })
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.map(|n: i64| { n + 1 })
+    |> base.builtin.iter.take(2)
+    |> base.builtin.iter.fold(0, |acc: i64, n: i64| { acc + n })
 }
 fn main() -> i64 {
   Generator.from_fn(() => Some(3))
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.map(sum)
-    |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(26, |acc: i64, value: i64| { acc + value })
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.map(sum)
+    |> base.builtin.iter.take(2)
+    |> base.builtin.iter.fold(26, |acc: i64, value: i64| { acc + value })
 }
 """), "", None, None),
         (source("iter-map-list-lazy", """
 fn project(value: string) -> string { std.io.println(value); value + "済" }
 fn main() -> i64 {
-  let empty: List<string> = std.collections.list.empty()
+  let empty: List<string> = base.builtin.list.empty()
   let mapped = empty
-    |> std.collections.list.push_front("後" + "半")
-    |> std.collections.list.push_front("前" + "半")
-    |> std.collections.list.iter
-    |> std.collections.iter.map(project)
+    |> base.builtin.list.push_front("後" + "半")
+    |> base.builtin.list.push_front("前" + "半")
+    |> base.builtin.list.iter
+    |> base.builtin.iter.map(project)
   std.io.println("準備")
   let result = mapped
-    |> std.collections.iter.take(1)
-    |> std.collections.iter.fold("開" + "始", |acc: string, value: string| { acc + value })
+    |> base.builtin.iter.take(1)
+    |> base.builtin.iter.fold("開" + "始", |acc: string, value: string| { acc + value })
   std.io.println(result)
   if result == "開始前半済" { 42 } else { 2 }
 }
@@ -2717,12 +2717,12 @@ fn convert(value: string) -> string {
 }
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
-  let result = std.collections.list.singleton("三" + "番")
-    |> std.collections.list.push_front("二" + "番")
-    |> std.collections.list.push_front("一" + "番")
-    |> std.collections.list.iter
-    |> std.collections.iter.map(convert)
-    |> std.collections.iter.fold("開" + "始", |acc: string, value: string| {
+  let result = base.builtin.list.singleton("三" + "番")
+    |> base.builtin.list.push_front("二" + "番")
+    |> base.builtin.list.push_front("一" + "番")
+    |> base.builtin.list.iter
+    |> base.builtin.iter.map(convert)
+    |> base.builtin.iter.fold("開" + "始", |acc: string, value: string| {
       std.io.println(value)
       acc + value
     })
@@ -2732,14 +2732,14 @@ fn main() -> i64 {
 """), "一番\n一番済\n二番\n入口の後始末\n", "変換に失敗", 21),
         (source("iter-map-list-singleton", """
 fn main() -> i64 {
-  let text = std.collections.list.singleton("唯" + "一")
-    |> std.collections.list.iter
-    |> std.collections.iter.map(|value: string| { value + "件" })
-    |> std.collections.iter.fold("", |acc: string, value: string| { acc + value })
-  let number = std.collections.list.singleton(250 as u8)
-    |> std.collections.list.iter
-    |> std.collections.iter.map(|x: u8| { x as i64 })
-    |> std.collections.iter.fold(0, |acc: i64, value: i64| { acc + value })
+  let text = base.builtin.list.singleton("唯" + "一")
+    |> base.builtin.list.iter
+    |> base.builtin.iter.map(|value: string| { value + "件" })
+    |> base.builtin.iter.fold("", |acc: string, value: string| { acc + value })
+  let number = base.builtin.list.singleton(250 as u8)
+    |> base.builtin.list.iter
+    |> base.builtin.iter.map(|x: u8| { x as i64 })
+    |> base.builtin.iter.fold(0, |acc: i64, value: i64| { acc + value })
   if text == "唯一件" { number - 208 } else { 2 }
 }
 """), "", None, None),
@@ -2755,15 +2755,15 @@ fn selected(value: string) -> bool {
   value == "採用"
 }
 fn main() -> i64 {
-  let accepted = std.collections.list.singleton("未" + "到達")
-    |> std.collections.list.push_front("採" + "用")
-    |> std.collections.list.push_front("不" + "採用")
-    |> std.collections.list.iter
-    |> std.collections.iter.filter(selected)
+  let accepted = base.builtin.list.singleton("未" + "到達")
+    |> base.builtin.list.push_front("採" + "用")
+    |> base.builtin.list.push_front("不" + "採用")
+    |> base.builtin.list.iter
+    |> base.builtin.iter.filter(selected)
   std.io.println("準備")
   let answer = accepted
-    |> std.collections.iter.take(1)
-    |> std.collections.iter.fold("", |acc: string, value: string| { acc + value })
+    |> base.builtin.iter.take(1)
+    |> base.builtin.iter.fold("", |acc: string, value: string| { acc + value })
   std.io.println(answer)
   if answer == "採用" { 42 } else { 2 }
 }
@@ -2773,10 +2773,10 @@ fn next_item() -> Option<i64> { std.io.println("生成"); Some(2) }
 fn reject(value: i64) -> bool { std.io.println("判定"); value == 0 }
 fn main() -> i64 {
   Generator.from_fn(next_item)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(2)
-    |> std.collections.iter.filter(reject)
-    |> std.collections.iter.fold(42, |acc: i64, value: i64| {
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(2)
+    |> base.builtin.iter.filter(reject)
+    |> base.builtin.iter.fold(42, |acc: i64, value: i64| {
       std.io.println("未到達")
       acc + value
     })
@@ -2788,14 +2788,14 @@ fn never_pull() -> Option<i64> { panic("未到達の取得") }
 fn never_select(value: i64) -> bool { panic("未到達の判定") }
 fn main() -> i64 {
   let empty = Generator.from_fn(source_end)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.filter(never_select)
-    |> std.collections.iter.fold(40, |acc: i64, value: i64| { acc + value })
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.filter(never_select)
+    |> base.builtin.iter.fold(40, |acc: i64, value: i64| { acc + value })
   Generator.from_fn(never_pull)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.filter(never_select)
-    |> std.collections.iter.take(0)
-    |> std.collections.iter.fold(empty + 2, |acc: i64, value: i64| { acc + value })
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.filter(never_select)
+    |> base.builtin.iter.take(0)
+    |> base.builtin.iter.fold(empty + 2, |acc: i64, value: i64| { acc + value })
 }
 """), "", None, None),
         (source("iter-filter-null", """
@@ -2808,10 +2808,10 @@ fn count_none(acc: i64, value: Option<i64>) -> i64 {
 }
 fn main() -> i64 {
   Generator.from_fn(next_item)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.filter(selected)
-    |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(40, count_none)
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.filter(selected)
+    |> base.builtin.iter.take(2)
+    |> base.builtin.iter.fold(40, count_none)
 }
 """), "", None, None),
         (source("iter-filter-predicate-panic", """
@@ -2821,14 +2821,14 @@ fn selected(value: string) -> bool {
 }
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
-  let answer = std.collections.list.singleton("未" + "到達")
-    |> std.collections.list.push_front("失" + "敗")
-    |> std.collections.list.push_front("採" + "用")
-    |> std.collections.list.push_front("破" + "棄")
-    |> std.collections.list.iter
-    |> std.collections.iter.map(|value: string| { value + "済" })
-    |> std.collections.iter.filter(selected)
-    |> std.collections.iter.fold("開" + "始", |acc: string, value: string| {
+  let answer = base.builtin.list.singleton("未" + "到達")
+    |> base.builtin.list.push_front("失" + "敗")
+    |> base.builtin.list.push_front("採" + "用")
+    |> base.builtin.list.push_front("破" + "棄")
+    |> base.builtin.list.iter
+    |> base.builtin.iter.map(|value: string| { value + "済" })
+    |> base.builtin.iter.filter(selected)
+    |> base.builtin.iter.fold("開" + "始", |acc: string, value: string| {
       std.io.println("畳み込み")
       acc + value
     })
@@ -2844,38 +2844,38 @@ fn next_item() -> Option<i64> {
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   Generator.from_fn(next_item)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.filter(|item: i64| { std.io.println("未到達"); true })
-    |> std.collections.iter.fold(0, |acc: i64, item: i64| { acc + item })
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.filter(|item: i64| { std.io.println("未到達"); true })
+    |> base.builtin.iter.fold(0, |acc: i64, item: i64| { acc + item })
 }
 """), "生成の後始末\n入口の後始末\n", "array index is out of range", None),
         (source("iter-filter-nested-terminal", """
 fn paired(value: i64) -> bool {
   let answer = Generator.from_fn(() => Some(value))
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.filter(|n: i64| { n > 0 })
-    |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(0, |acc: i64, n: i64| { acc + n })
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.filter(|n: i64| { n > 0 })
+    |> base.builtin.iter.take(2)
+    |> base.builtin.iter.fold(0, |acc: i64, n: i64| { acc + n })
   answer == 4
 }
 fn main() -> i64 {
   Generator.from_fn(() => Some(2))
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.filter(paired)
-    |> std.collections.iter.take(2)
-    |> std.collections.iter.fold(38, |acc: i64, n: i64| { acc + n })
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.filter(paired)
+    |> base.builtin.iter.take(2)
+    |> base.builtin.iter.fold(38, |acc: i64, n: i64| { acc + n })
 }
 """), "", None, None),
         (source("iter-filter-chained", """
 fn main() -> i64 {
-  let answer = std.collections.list.singleton(3)
-    |> std.collections.list.push_front(2)
-    |> std.collections.list.push_front(1)
-    |> std.collections.list.iter
-    |> std.collections.iter.filter(|n: i64| { n > 1 })
-    |> std.collections.iter.map(|n: i64| { n + 39 })
-    |> std.collections.iter.filter(|n: i64| { n > 41 })
-    |> std.collections.iter.fold(0, |acc: i64, n: i64| { acc + n })
+  let answer = base.builtin.list.singleton(3)
+    |> base.builtin.list.push_front(2)
+    |> base.builtin.list.push_front(1)
+    |> base.builtin.list.iter
+    |> base.builtin.iter.filter(|n: i64| { n > 1 })
+    |> base.builtin.iter.map(|n: i64| { n + 39 })
+    |> base.builtin.iter.filter(|n: i64| { n > 41 })
+    |> base.builtin.iter.fold(0, |acc: i64, n: i64| { acc + n })
   answer
 }
 """), "", None, None),
@@ -2893,9 +2893,9 @@ fn stop(acc: i64, value: i64) -> Result<i64, string> {
 }
 fn main() -> i64 {
   let result = Generator.from_fn(next_item)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(3)
-    |> std.collections.iter.try_fold(0, stop)
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(3)
+    |> base.builtin.iter.try_fold(0, stop)
   match result { | Err(reason) -> { std.io.println(reason); 42 } | _ -> 2 }
 }
 """), "生成\n畳み込み\n中断\n", None, None),
@@ -2904,9 +2904,9 @@ fn next_item() -> Option<i64> { panic("未到達の取得") }
 fn never_step(acc: u8, item: i64) -> Result<u8, string> { panic("未到達の畳み込み") }
 fn main() -> i64 {
   let result = Generator.from_fn(next_item)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(0)
-    |> std.collections.iter.try_fold(250 as u8, never_step)
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(0)
+    |> base.builtin.iter.try_fold(250 as u8, never_step)
   match result { | Ok(value) -> (value as i64) - 208 | _ -> 2 }
 }
 """), "", None, None),
@@ -2920,9 +2920,9 @@ fn update(acc: Option<string>, item: i64) -> Result<Option<string>, string> {
 fn main() -> i64 {
   let initial: Option<string> = None
   let result = Generator.from_fn(() => Some(2))
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(2)
-    |> std.collections.iter.try_fold(initial, update)
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(2)
+    |> base.builtin.iter.try_fold(initial, update)
   match result { | Ok(None) -> 42 | _ -> 2 }
 }
 """), "None を保持\nNone を保持\n", None, None),
@@ -2932,11 +2932,11 @@ fn update(acc: string, value: string) -> Result<string, string> {
   if value == "失敗" { Err(acc + value) } else { Ok(acc + value) }
 }
 fn main() -> i64 {
-  let result = std.collections.list.singleton("未" + "到達")
-    |> std.collections.list.push_front("失" + "敗")
-    |> std.collections.list.push_front("前" + "半")
-    |> std.collections.list.iter
-    |> std.collections.iter.try_fold("開" + "始", update)
+  let result = base.builtin.list.singleton("未" + "到達")
+    |> base.builtin.list.push_front("失" + "敗")
+    |> base.builtin.list.push_front("前" + "半")
+    |> base.builtin.list.iter
+    |> base.builtin.iter.try_fold("開" + "始", update)
   match result {
     | Err(reason) -> { std.io.println(reason); if reason == "開始前半失敗" { 42 } else { 2 } }
     | _ -> 1
@@ -2944,12 +2944,12 @@ fn main() -> i64 {
 }
 """), "前半\n失敗\n開始前半失敗\n", None, 21),
         (source("iter-try-fold-owned-ok", """
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
 
 fn update(acc: string, value: string) -> Result<string, string> { Ok(acc + value) }
 fn main() -> i64 {
-  let result = std.collections.list.singleton("取" + "得")
-    |> std.collections.list.iter
+  let result = base.builtin.list.singleton("取" + "得")
+    |> base.builtin.list.iter
     |> Iter.map(|item: string| { item + "済" })
     |> Iter.try_fold("収" + "集", update)
   match result {
@@ -2974,9 +2974,9 @@ fn update(acc: i64, item: i64) -> Result<i64, string> {
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let result = Generator.from_fn(next_item)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.filter(accept)
-    |> std.collections.iter.try_fold(0, update)
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.filter(accept)
+    |> base.builtin.iter.try_fold(0, update)
   match result { | Ok(value) -> value | _ -> 42 }
 }
 """), "生成\n判定の後始末\n入口の後始末\n", "判定に失敗", None),
@@ -2987,11 +2987,11 @@ fn update(acc: string, value: string) -> Result<string, string> {
 }
 fn run_fold() -> Result<string, string> {
   defer { std.io.println("走査の後始末") }
-  std.collections.list.singleton("未" + "到達")
-    |> std.collections.list.push_front("失" + "敗")
-    |> std.collections.list.push_front("前" + "半")
-    |> std.collections.list.iter
-    |> std.collections.iter.try_fold("開" + "始", update)
+  base.builtin.list.singleton("未" + "到達")
+    |> base.builtin.list.push_front("失" + "敗")
+    |> base.builtin.list.push_front("前" + "半")
+    |> base.builtin.list.iter
+    |> base.builtin.iter.try_fold("開" + "始", update)
 }
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
@@ -3012,8 +3012,8 @@ fn update(acc: i64, value: i64) -> Result<i64, string> {
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let result = Generator.from_fn(next_item)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.try_fold(0, update)
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.try_fold(0, update)
   match result { | Ok(value) -> value | _ -> 42 }
 }
 """), "生成の後始末\n入口の後始末\n", "array index is out of range", None),
@@ -3024,18 +3024,18 @@ fn main() -> i64 {
 def verify_iter_collect_list():
     cases = (
         (source("iter-collect-list-order", """
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
 fn collect(source: Iter<i64>) -> Result<CollectOutcome<List<i64>>, CollectError> {
   Iter.collect_list(source)
 }
 fn main() -> i64 {
-  let result = std.collections.list.singleton(2)
-    |> std.collections.list.push_front(4)
-    |> std.collections.list.iter
+  let result = base.builtin.list.singleton(2)
+    |> base.builtin.list.push_front(4)
+    |> base.builtin.list.iter
     |> collect
   match result {
     | Ok(outcome) -> outcome.value
-        |> std.collections.list.iter
+        |> base.builtin.list.iter
         |> Iter.fold(0, |acc: i64, n: i64| { 10 * acc + n })
     | Err(error) -> match error.kind {
         | CollectErrorKind::IteratorFailure -> 3
@@ -3049,9 +3049,9 @@ fn check(metadata: Map<string, Json>, fields: (Option<string>, Option<Json>, Opt
   match fields { | (None, None, None) -> 42 | _ -> 2 }
 }
 fn main() -> i64 {
-  let result = std.collections.list.singleton(3)
-    |> std.collections.list.iter
-    |> std.collections.iter.collect_list
+  let result = base.builtin.list.singleton(3)
+    |> base.builtin.list.iter
+    |> base.builtin.iter.collect_list
   match result {
     | Ok(outcome) -> {
         let audit = outcome.audit
@@ -3065,13 +3065,13 @@ fn main() -> i64 {
 fn never_called() -> Option<u8> { panic("空列で生成器が呼ばれた") }
 fn main() -> i64 {
   let result = Generator.from_fn(never_called)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(0)
-    |> std.collections.iter.collect_list
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(0)
+    |> base.builtin.iter.collect_list
   match result {
     | Ok(outcome) -> outcome.value
-        |> std.collections.list.iter
-        |> std.collections.iter.fold(42, |acc: i64, item: u8| { 2 })
+        |> base.builtin.list.iter
+        |> base.builtin.iter.fold(42, |acc: i64, item: u8| { 2 })
     | _ -> 1
   }
 }
@@ -3081,31 +3081,31 @@ fn append(acc: i64, item: Option<i64>) -> i64 {
   match item { | None -> 10 * acc + 4 | Some(n) -> 10 * acc + n }
 }
 fn main() -> i64 {
-  let result = std.collections.list.singleton(Some(2))
-    |> std.collections.list.push_front(None)
-    |> std.collections.list.iter
-    |> std.collections.iter.collect_list
+  let result = base.builtin.list.singleton(Some(2))
+    |> base.builtin.list.push_front(None)
+    |> base.builtin.list.iter
+    |> base.builtin.iter.collect_list
   match result {
     | Ok(outcome) -> outcome.value
-        |> std.collections.list.iter
-        |> std.collections.iter.fold(0, append)
+        |> base.builtin.list.iter
+        |> base.builtin.iter.fold(0, append)
     | _ -> 1
   }
 }
 """), "", None, None),
         (source("iter-collect-list-owned", """
 fn gather(tail: string) -> Result<CollectOutcome<List<string>>, CollectError> {
-  std.collections.list.singleton("二" + tail)
-    |> std.collections.list.push_front("一" + tail)
-    |> std.collections.list.iter
-    |> std.collections.iter.map(|item: string| { item + "追加" })
-    |> std.collections.iter.collect_list
+  base.builtin.list.singleton("二" + tail)
+    |> base.builtin.list.push_front("一" + tail)
+    |> base.builtin.list.iter
+    |> base.builtin.iter.map(|item: string| { item + "追加" })
+    |> base.builtin.iter.collect_list
 }
 fn main() -> i64 {
   match gather("番") {
     | Ok(outcome) -> {
-        let text = outcome.value |> std.collections.list.iter
-          |> std.collections.iter.fold("", |acc: string, item: string| { acc + item })
+        let text = outcome.value |> base.builtin.list.iter
+          |> base.builtin.iter.fold("", |acc: string, item: string| { acc + item })
         std.io.println(text)
         if text == "一番追加二番追加" { 42 } else { 2 }
       }
@@ -3120,12 +3120,12 @@ fn convert(value: string) -> string {
 }
 fn gather() -> i64 {
   defer { std.io.println("収集の後始末") }
-  let result = std.collections.list.singleton("何" + "も起きない")
-    |> std.collections.list.push_front("失" + "敗")
-    |> std.collections.list.push_front("成" + "功")
-    |> std.collections.list.iter
-    |> std.collections.iter.map(convert)
-    |> std.collections.iter.collect_list
+  let result = base.builtin.list.singleton("何" + "も起きない")
+    |> base.builtin.list.push_front("失" + "敗")
+    |> base.builtin.list.push_front("成" + "功")
+    |> base.builtin.list.iter
+    |> base.builtin.iter.map(convert)
+    |> base.builtin.iter.collect_list
   match result { | Ok(_) -> 42 | _ -> 2 }
 }
 fn main() -> i64 {
@@ -3140,12 +3140,12 @@ fn accept(value: string) -> bool {
 }
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
-  let result = std.collections.list.singleton("失" + "敗")
-    |> std.collections.list.push_front("成" + "功")
-    |> std.collections.list.push_front("除" + "外")
-    |> std.collections.list.iter
-    |> std.collections.iter.filter(accept)
-    |> std.collections.iter.collect_list
+  let result = base.builtin.list.singleton("失" + "敗")
+    |> base.builtin.list.push_front("成" + "功")
+    |> base.builtin.list.push_front("除" + "外")
+    |> base.builtin.list.iter
+    |> base.builtin.iter.filter(accept)
+    |> base.builtin.iter.collect_list
   match result { | Ok(_) -> 42 | _ -> 2 }
 }
 """), "除外\n成功\n失敗\n入口の後始末\n", "収集前の選別に失敗", 16),
@@ -3157,31 +3157,31 @@ fn next_item() -> Option<i64> {
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let result = Generator.from_fn(next_item)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.collect_list
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.collect_list
   match result { | Ok(_) -> 42 | _ -> 2 }
 }
 """), "生成の後始末\n入口の後始末\n", "収集前の生成に失敗", None),
         (source("iter-collect-list-nested", """
 fn collect_inner(n: i64) -> List<i64> {
   let result = Generator.from_fn(() => Some(n))
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(2)
-    |> std.collections.iter.collect_list
-  match result { | Ok(outcome) -> outcome.value | _ -> std.collections.list.empty() }
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(2)
+    |> base.builtin.iter.collect_list
+  match result { | Ok(outcome) -> outcome.value | _ -> base.builtin.list.empty() }
 }
 fn add_inner(acc: i64, values: List<i64>) -> i64 {
-  values |> std.collections.list.iter
-    |> std.collections.iter.fold(acc, |sum: i64, n: i64| { sum + n })
+  values |> base.builtin.list.iter
+    |> base.builtin.iter.fold(acc, |sum: i64, n: i64| { sum + n })
 }
 fn main() -> i64 {
   let result = Generator.from_fn(() => Some(2))
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(2)
-    |> std.collections.iter.map(collect_inner)
-    |> std.collections.iter.collect_list
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(2)
+    |> base.builtin.iter.map(collect_inner)
+    |> base.builtin.iter.collect_list
   match result {
-    | Ok(outcome) -> outcome.value |> std.collections.list.iter |> std.collections.iter.fold(34, add_inner)
+    | Ok(outcome) -> outcome.value |> base.builtin.list.iter |> base.builtin.iter.fold(34, add_inner)
     | _ -> 1
   }
 }
@@ -3195,11 +3195,11 @@ def verify_iter_collect_vec():
         (source("iter-collect-vec-order", """
 use std.collections.vec as Vector
 fn gather(tail: string) -> Result<CollectOutcome<Vec<string>>, CollectError> {
-  std.collections.list.singleton("二" + tail)
-    |> std.collections.list.push_front("一" + tail)
-    |> std.collections.list.iter
-    |> std.collections.iter.map(|item: string| { item + "追加" })
-    |> std.collections.iter.collect_vec
+  base.builtin.list.singleton("二" + tail)
+    |> base.builtin.list.push_front("一" + tail)
+    |> base.builtin.list.iter
+    |> base.builtin.iter.map(|item: string| { item + "追加" })
+    |> base.builtin.iter.collect_vec
 }
 fn main() -> i64 {
   match gather("番") {
@@ -3227,9 +3227,9 @@ fn check(metadata: Map<string, Json>, fields: (Option<string>, Option<Json>, Opt
   match fields { | (None, None, None) -> 42 | _ -> 2 }
 }
 fn main() -> i64 {
-  let result = std.collections.list.singleton(3)
-    |> std.collections.list.iter
-    |> std.collections.iter.collect_vec
+  let result = base.builtin.list.singleton(3)
+    |> base.builtin.list.iter
+    |> base.builtin.iter.collect_vec
   match result {
     | Ok(outcome) -> {
       let audit = outcome.audit
@@ -3246,9 +3246,9 @@ fn main() -> i64 {
 fn never_called() -> Option<u8> { panic("空列で生成器が呼ばれた") }
 fn main() -> i64 {
   let result = Generator.from_fn(never_called)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(0)
-    |> std.collections.iter.collect_vec
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(0)
+    |> base.builtin.iter.collect_vec
   match result {
     | Ok(outcome) -> match std.collections.vec.pop(outcome.value) { | None -> 42 | _ -> 2 }
     | _ -> 1
@@ -3267,11 +3267,11 @@ fn inspect(values: Vec<Option<Option<i64>>>) -> i64 {
   }
 }
 fn main() -> i64 {
-  let result = std.collections.list.singleton(None)
-    |> std.collections.list.push_front(Some(None))
-    |> std.collections.list.push_front(Some(Some(42)))
-    |> std.collections.list.iter
-    |> std.collections.iter.collect_vec
+  let result = base.builtin.list.singleton(None)
+    |> base.builtin.list.push_front(Some(None))
+    |> base.builtin.list.push_front(Some(Some(42)))
+    |> base.builtin.list.iter
+    |> base.builtin.iter.collect_vec
   match result { | Ok(outcome) -> inspect(outcome.value) | _ -> 1 }
 }
 """), "", None, None),
@@ -3284,9 +3284,9 @@ fn sum(values: Vec<i64>, acc: i64) -> i64 {
 }
 fn main() -> i64 {
   let result = Generator.from_fn(() => Some(4))
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.take(10)
-    |> std.collections.iter.collect_vec
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(10)
+    |> base.builtin.iter.collect_vec
   match result { | Ok(outcome) -> sum(outcome.value, 2) | _ -> 1 }
 }
 """), "", None, None),
@@ -3297,12 +3297,12 @@ fn convert(value: string) -> string {
 }
 fn gather() -> i64 {
   defer { std.io.println("収集の後始末") }
-  let result = std.collections.list.singleton("何" + "も起きない")
-    |> std.collections.list.push_front("失" + "敗")
-    |> std.collections.list.push_front("成" + "功")
-    |> std.collections.list.iter
-    |> std.collections.iter.map(convert)
-    |> std.collections.iter.collect_vec
+  let result = base.builtin.list.singleton("何" + "も起きない")
+    |> base.builtin.list.push_front("失" + "敗")
+    |> base.builtin.list.push_front("成" + "功")
+    |> base.builtin.list.iter
+    |> base.builtin.iter.map(convert)
+    |> base.builtin.iter.collect_vec
   match result { | Ok(_) -> 42 | _ -> 2 }
 }
 fn main() -> i64 {
@@ -3317,12 +3317,12 @@ fn accept(value: string) -> bool {
 }
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
-  let result = std.collections.list.singleton("失" + "敗")
-    |> std.collections.list.push_front("成" + "功")
-    |> std.collections.list.push_front("除" + "外")
-    |> std.collections.list.iter
-    |> std.collections.iter.filter(accept)
-    |> std.collections.iter.collect_vec
+  let result = base.builtin.list.singleton("失" + "敗")
+    |> base.builtin.list.push_front("成" + "功")
+    |> base.builtin.list.push_front("除" + "外")
+    |> base.builtin.list.iter
+    |> base.builtin.iter.filter(accept)
+    |> base.builtin.iter.collect_vec
   match result { | Ok(_) -> 42 | _ -> 2 }
 }
 """), "除外\n成功\n失敗\n入口の後始末\n", "Vec 収集前の選別に失敗", 17),
@@ -3334,8 +3334,8 @@ fn next_item() -> Option<i64> {
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
   let result = Generator.from_fn(next_item)
-    |> std.collections.iter.from_generator
-    |> std.collections.iter.collect_vec
+    |> base.builtin.iter.from_generator
+    |> base.builtin.iter.collect_vec
   match result { | Ok(_) -> 42 | _ -> 2 }
 }
 """), "生成の後始末\n入口の後始末\n", "Vec 収集前の生成に失敗", None),
@@ -3344,9 +3344,9 @@ fn main() -> i64 {
 
     unsupported = source("iter-collect-vec-unsupported-mut", """
 fn main() -> i64 {
-  let result = std.collections.list.singleton(41)
-    |> std.collections.list.iter
-    |> std.collections.iter.collect_vec
+  let result = base.builtin.list.singleton(41)
+    |> base.builtin.list.iter
+    |> base.builtin.iter.collect_vec
   match result {
     | Ok(outcome) -> {
       let updated = std.collections.vec.push(outcome.value, 42)
@@ -3373,10 +3373,10 @@ fn place(acc: i64, item: i8) -> i64 {
   else { 2 }
 }
 fn gather() -> Result<CollectOutcome<Set<i8>>, CollectError> {
-  std.collections.list.singleton(7 as i8)
-    |> std.collections.list.push_front(-2 as i8)
-    |> std.collections.list.push_front(7 as i8)
-    |> std.collections.list.iter
+  base.builtin.list.singleton(7 as i8)
+    |> base.builtin.list.push_front(-2 as i8)
+    |> base.builtin.list.push_front(7 as i8)
+    |> base.builtin.list.iter
     |> std.collections.iter.collect_set
 }
 fn main() -> i64 {
@@ -3384,7 +3384,7 @@ fn main() -> i64 {
     | Ok(outcome) -> {
       let values = outcome.value
       if std.collections.set.len(values) == 2 && std.collections.set.contains(values, -2 as i8) {
-        values |> std.collections.set.to_list |> std.collections.list.iter |> std.collections.iter.fold(0, place)
+        values |> std.collections.set.to_list |> base.builtin.list.iter |> base.builtin.iter.fold(0, place)
       } else { 3 }
     }
     | _ -> 1
@@ -3395,11 +3395,11 @@ fn main() -> i64 {
 use std.collections.set as Sets
 fn gather(tail: string) -> Result<CollectOutcome<Set<string>>, CollectError> {
   let captured = "甲" + tail
-  std.collections.list.singleton(3)
-    |> std.collections.list.push_front(2)
-    |> std.collections.list.push_front(1)
-    |> std.collections.list.iter
-    |> std.collections.iter.map(|item: i64| {
+  base.builtin.list.singleton(3)
+    |> base.builtin.list.push_front(2)
+    |> base.builtin.list.push_front(1)
+    |> base.builtin.list.iter
+    |> base.builtin.iter.map(|item: i64| {
         if item == 1 { captured } else if item == 2 { "甲種" } else { "乙" + tail }
     })
     |> std.collections.iter.collect_set
@@ -3409,8 +3409,8 @@ fn main() -> i64 {
     | Ok(outcome) -> {
       let values = outcome.value
       if Sets.len(values) == 2 && Sets.contains(values, "甲" + "種") && !Sets.contains(values, "未" + "登録") {
-        let text = values |> Sets.to_list |> std.collections.list.iter
-          |> std.collections.iter.fold("", |acc: string, item: string| { acc + item })
+        let text = values |> Sets.to_list |> base.builtin.list.iter
+          |> base.builtin.iter.fold("", |acc: string, item: string| { acc + item })
         std.io.println(text)
         if text == "乙種甲種" { 42 } else { 2 }
       } else { 3 }
@@ -3426,23 +3426,23 @@ fn place(acc: i64, item: u32) -> i64 {
   else { 2 }
 }
 fn main() -> i64 {
-  let result = std.collections.list.singleton(1 as u32)
-    |> std.collections.list.push_front(4294967295 as u32)
-    |> std.collections.list.iter
+  let result = base.builtin.list.singleton(1 as u32)
+    |> base.builtin.list.push_front(4294967295 as u32)
+    |> base.builtin.list.iter
     |> std.collections.iter.collect_set
   match result {
     | Ok(outcome) -> outcome.value |> std.collections.set.to_list
-        |> std.collections.list.iter |> std.collections.iter.fold(0, place)
+        |> base.builtin.list.iter |> base.builtin.iter.fold(0, place)
     | _ -> 1
   }
 }
 """), "", None, None),
         (source("iter-collect-set-bool-char-unit", """
 fn chars() -> i64 {
-  let result = std.collections.list.singleton('乙')
-    |> std.collections.list.push_front('甲')
-    |> std.collections.list.push_front('乙')
-    |> std.collections.list.iter |> std.collections.iter.collect_set
+  let result = base.builtin.list.singleton('乙')
+    |> base.builtin.list.push_front('甲')
+    |> base.builtin.list.push_front('乙')
+    |> base.builtin.list.iter |> std.collections.iter.collect_set
   match result {
     | Ok(outcome) -> {
       if std.collections.set.len(outcome.value) == 2 && std.collections.set.contains(outcome.value, '乙') { 20 } else { 1 }
@@ -3451,16 +3451,16 @@ fn chars() -> i64 {
   }
 }
 fn units() -> i64 {
-  let result = std.collections.list.singleton(())
-    |> std.collections.list.push_front(())
-    |> std.collections.list.iter |> std.collections.iter.collect_set
+  let result = base.builtin.list.singleton(())
+    |> base.builtin.list.push_front(())
+    |> base.builtin.list.iter |> std.collections.iter.collect_set
   match result { | Ok(outcome) -> std.collections.set.len(outcome.value) | _ -> 2 }
 }
 fn main() -> i64 {
-  let result = std.collections.list.singleton(false)
-    |> std.collections.list.push_front(true)
-    |> std.collections.list.push_front(false)
-    |> std.collections.list.iter |> std.collections.iter.collect_set
+  let result = base.builtin.list.singleton(false)
+    |> base.builtin.list.push_front(true)
+    |> base.builtin.list.push_front(false)
+    |> base.builtin.list.iter |> std.collections.iter.collect_set
   match result {
     | Ok(outcome) -> {
       if std.collections.set.len(outcome.value) == 2 && std.collections.set.contains(outcome.value, false) {
@@ -3477,8 +3477,8 @@ fn check(metadata: Map<string, Json>, fields: (Option<string>, Option<Json>, Opt
 }
 fn never_called() -> Option<i64> { panic("空列で生成器が呼ばれた") }
 fn main() -> i64 {
-  let result = Generator.from_fn(never_called) |> std.collections.iter.from_generator
-    |> std.collections.iter.take(0) |> std.collections.iter.collect_set
+  let result = Generator.from_fn(never_called) |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(0) |> std.collections.iter.collect_set
   match result {
     | Ok(outcome) -> {
       let audit = outcome.audit
@@ -3499,12 +3499,12 @@ fn convert(item: i64) -> string {
 }
 fn gather() -> i64 {
   defer { std.io.println("収集の後始末") }
-  let result = std.collections.list.singleton(4)
-    |> std.collections.list.push_front(3)
-    |> std.collections.list.push_front(2)
-    |> std.collections.list.push_front(1)
-    |> std.collections.list.iter
-    |> std.collections.iter.map(convert)
+  let result = base.builtin.list.singleton(4)
+    |> base.builtin.list.push_front(3)
+    |> base.builtin.list.push_front(2)
+    |> base.builtin.list.push_front(1)
+    |> base.builtin.list.iter
+    |> base.builtin.iter.map(convert)
     |> std.collections.iter.collect_set
   match result { | Ok(_) -> 42 | _ -> 2 }
 }
@@ -3520,12 +3520,12 @@ fn accept(value: string) -> bool {
 }
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
-  let result = std.collections.list.singleton("失" + "敗")
-    |> std.collections.list.push_front("採" + "用")
-    |> std.collections.list.push_front("採" + "用")
-    |> std.collections.list.push_front("除" + "外")
-    |> std.collections.list.iter
-    |> std.collections.iter.filter(accept)
+  let result = base.builtin.list.singleton("失" + "敗")
+    |> base.builtin.list.push_front("採" + "用")
+    |> base.builtin.list.push_front("採" + "用")
+    |> base.builtin.list.push_front("除" + "外")
+    |> base.builtin.list.iter
+    |> base.builtin.iter.filter(accept)
     |> std.collections.iter.collect_set
   match result { | Ok(_) -> 42 | _ -> 2 }
 }
@@ -3537,7 +3537,7 @@ fn next_item() -> Option<i64> {
 }
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
-  let result = Generator.from_fn(next_item) |> std.collections.iter.from_generator
+  let result = Generator.from_fn(next_item) |> base.builtin.iter.from_generator
     |> std.collections.iter.collect_set
   match result { | Ok(_) -> 42 | _ -> 2 }
 }
@@ -3548,7 +3548,7 @@ fn main() -> i64 {
     for name, value in (("tuple-option", "(1, Some(2))"), ("option", "Some(1)")):
         unsupported = source(f"iter-collect-set-{name}", f"""
 fn main() -> i64 {{
-  let result = std.collections.list.singleton({value}) |> std.collections.list.iter |> std.collections.iter.collect_set
+  let result = base.builtin.list.singleton({value}) |> base.builtin.list.iter |> std.collections.iter.collect_set
   match result {{ | Ok(_) -> 42 | _ -> 2 }}
 }}
 """)
@@ -3563,7 +3563,7 @@ fn main() -> i64 {{
 def verify_iter_collect_map():
     cases = (
         (source("iter-collect-map-value", """
-use std.collections.map as Maps
+use base.builtin.map as Maps
 fn item_order(acc: i64, pair: (string, Option<(string, i64)>)) -> i64 {
   match pair {
     | ("乙種", None) -> if acc == 0 { 1 } else { 2 }
@@ -3575,16 +3575,16 @@ fn gather(tail: string) -> Result<CollectOutcome<Map<string, Option<(string, i64
   let key = "甲" + tail
   let value = "保" + "管"
   let pair: (string, Option<(string, i64)>) = ("乙" + tail, None)
-  std.collections.list.singleton(pair)
-    |> std.collections.list.push_front((key, Some((value, 41))))
-    |> std.collections.list.iter |> std.collections.iter.collect_map
+  base.builtin.list.singleton(pair)
+    |> base.builtin.list.push_front((key, Some((value, 41))))
+    |> base.builtin.list.iter |> base.builtin.iter.collect_map
 }
 fn main() -> i64 {
   match gather("種") {
     | Ok(outcome) -> {
       let map = outcome.value
       if Maps.contains_key(map, "乙" + "種") && !Maps.contains_key(map, "未" + "登録") {
-        map |> Maps.to_list |> std.collections.list.iter |> std.collections.iter.fold(0, item_order)
+        map |> Maps.to_list |> base.builtin.list.iter |> base.builtin.iter.fold(0, item_order)
       } else { 5 }
     }
     | _ -> 6
@@ -3594,13 +3594,13 @@ fn main() -> i64 {
         (source("iter-collect-map-empty", """
 fn never_called() -> Option<(i64, string)> { panic("空列から取得した") }
 fn main() -> i64 {
-  let result = Generator.from_fn(never_called) |> std.collections.iter.from_generator
-    |> std.collections.iter.take(0) |> std.collections.iter.collect_map
+  let result = Generator.from_fn(never_called) |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(0) |> base.builtin.iter.collect_map
   match result {
     | Ok(outcome) -> {
       let audit = outcome.audit
-      if std.collections.map.contains_key(outcome.value, 1)
-        || std.collections.map.contains_key(audit.metadata, "監査") { 2 }
+      if base.builtin.map.contains_key(outcome.value, 1)
+        || base.builtin.map.contains_key(audit.metadata, "監査") { 2 }
       else { match (audit.audit_id, audit.change_set, audit.capability) {
         | (None, None, None) -> 42 | _ -> 3
       } }
@@ -3618,10 +3618,10 @@ fn item(index: i64, key: string) -> (string, string) {
 }
 fn gather(tail: string) -> Result<CollectOutcome<Map<string, string>>, CollectError> {
   let key = "共通" + tail
-  std.collections.list.singleton(4) |> std.collections.list.push_front(3)
-    |> std.collections.list.push_front(2) |> std.collections.list.push_front(1)
-    |> std.collections.list.iter |> std.collections.iter.map(|index: i64| { item(index, key) })
-    |> std.collections.iter.collect_map
+  base.builtin.list.singleton(4) |> base.builtin.list.push_front(3)
+    |> base.builtin.list.push_front(2) |> base.builtin.list.push_front(1)
+    |> base.builtin.list.iter |> base.builtin.iter.map(|index: i64| { item(index, key) })
+    |> base.builtin.iter.collect_map
 }
 fn main() -> i64 {
   match gather("鍵") {
@@ -3629,7 +3629,7 @@ fn main() -> i64 {
       match (error.kind, error.key, error.detail, error.capability) {
         | (DuplicateKey, Some("共通鍵"), None, None) -> {
           let audit = error.audit
-          if std.collections.map.contains_key(audit.metadata, "監査") { 2 }
+          if base.builtin.map.contains_key(audit.metadata, "監査") { 2 }
           else { match (audit.audit_id, audit.change_set, audit.capability) {
             | (None, None, None) -> {
               std.io.println(error.message)
@@ -3648,40 +3648,40 @@ fn main() -> i64 {
         (source("iter-collect-map-pull-order", """
 fn item() -> Option<(string, i64)> { std.io.println("取得"); Some(("鍵", 1)) }
 fn main() -> i64 {
-  let result = Generator.from_fn(item) |> std.collections.iter.from_generator
-    |> std.collections.iter.take(3) |> std.collections.iter.collect_map
+  let result = Generator.from_fn(item) |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(3) |> base.builtin.iter.collect_map
   match result { | Err(_) -> 42 | _ -> 2 }
 }
 """), "取得\n取得\n", None, None),
         (source("iter-collect-map-key-text", """
 fn wide_key() -> i64 {
   let pair = (4294967295 as u32, 2)
-  let result = std.collections.list.singleton(pair) |> std.collections.list.push_front(pair)
-    |> std.collections.list.iter |> std.collections.iter.collect_map
+  let result = base.builtin.list.singleton(pair) |> base.builtin.list.push_front(pair)
+    |> base.builtin.list.iter |> base.builtin.iter.collect_map
   match result { | Err(error) -> match error.key { | Some("4294967295") -> 10 | _ -> 1 } | _ -> 2 }
 }
 fn unit_key() -> i64 {
-  let result = std.collections.list.singleton(((), 1))
-    |> std.collections.list.push_front(((), 2))
-    |> std.collections.list.iter |> std.collections.iter.collect_map
+  let result = base.builtin.list.singleton(((), 1))
+    |> base.builtin.list.push_front(((), 2))
+    |> base.builtin.list.iter |> base.builtin.iter.collect_map
   match result { | Err(error) -> match error.key { | Some("()") -> 10 | _ -> 1 } | _ -> 2 }
 }
 fn bool_key() -> i64 {
-  let result = std.collections.list.singleton((false, 1))
-    |> std.collections.list.push_front((false, 2))
-    |> std.collections.list.iter |> std.collections.iter.collect_map
+  let result = base.builtin.list.singleton((false, 1))
+    |> base.builtin.list.push_front((false, 2))
+    |> base.builtin.list.iter |> base.builtin.iter.collect_map
   match result { | Err(error) -> match error.key { | Some("false") -> 10 | _ -> 1 } | _ -> 2 }
 }
 fn char_key() -> i64 {
-  let result = std.collections.list.singleton(('鍵', 1))
-    |> std.collections.list.push_front(('鍵', 2))
-    |> std.collections.list.iter |> std.collections.iter.collect_map
+  let result = base.builtin.list.singleton(('鍵', 1))
+    |> base.builtin.list.push_front(('鍵', 2))
+    |> base.builtin.list.iter |> base.builtin.iter.collect_map
   match result { | Err(error) -> match error.key { | Some("鍵") -> 10 | _ -> 1 } | _ -> 2 }
 }
 fn main() -> i64 {
-  let result = std.collections.list.singleton((-2 as i8, 1))
-    |> std.collections.list.push_front((-2 as i8, 2))
-    |> std.collections.list.iter |> std.collections.iter.collect_map
+  let result = base.builtin.list.singleton((-2 as i8, 1))
+    |> base.builtin.list.push_front((-2 as i8, 2))
+    |> base.builtin.list.iter |> base.builtin.iter.collect_map
   match result {
     | Err(error) -> match error.key {
       | Some("-2") -> 2 + wide_key() + unit_key() + bool_key() + char_key()
@@ -3699,9 +3699,9 @@ fn convert(value: i64) -> (string, string) {
 }
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
-  let _ = std.collections.list.singleton(2) |> std.collections.list.push_front(1)
-    |> std.collections.list.iter |> std.collections.iter.map(convert)
-    |> std.collections.iter.collect_map
+  let _ = base.builtin.list.singleton(2) |> base.builtin.list.push_front(1)
+    |> base.builtin.list.iter |> base.builtin.iter.map(convert)
+    |> base.builtin.iter.collect_map
   std.io.println("収集を継続")
   42
 }
@@ -3714,10 +3714,10 @@ fn accept(pair: (string, string)) -> bool {
 }
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
-  let _ = std.collections.list.singleton(("破" + "棄", "候" + "補"))
-    |> std.collections.list.push_front(("保" + "持", "中" + "身"))
-    |> std.collections.list.iter |> std.collections.iter.filter(accept)
-    |> std.collections.iter.collect_map
+  let _ = base.builtin.list.singleton(("破" + "棄", "候" + "補"))
+    |> base.builtin.list.push_front(("保" + "持", "中" + "身"))
+    |> base.builtin.list.iter |> base.builtin.iter.filter(accept)
+    |> base.builtin.iter.collect_map
   std.io.println("収集を継続")
   42
 }
@@ -3730,7 +3730,7 @@ fn from_source() -> Option<(string, string)> {
 }
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
-  let _ = Generator.from_fn(from_source) |> std.collections.iter.from_generator |> std.collections.iter.collect_map
+  let _ = Generator.from_fn(from_source) |> base.builtin.iter.from_generator |> base.builtin.iter.collect_map
   std.io.println("収集を継続")
   42
 }
@@ -3740,8 +3740,8 @@ fn main() -> i64 {
     for name, key in (("tuple-option", "(1, Some(2))"), ("option", "Some(1)")):
         unsupported = source(f"iter-collect-map-{name}", f"""
 fn main() -> i64 {{
-  let result = std.collections.list.singleton(({key}, 1))
-    |> std.collections.list.iter |> std.collections.iter.collect_map
+  let result = base.builtin.list.singleton(({key}, 1))
+    |> base.builtin.list.iter |> base.builtin.iter.collect_map
   match result {{ | Ok(_) -> 42 | _ -> 2 }}
 }}
 """)
@@ -3762,9 +3762,9 @@ def verify_iter_collect_table():
 fn gather(suffix: string) -> Iter<(string, Option<string>)> {
   let first: (string, Option<string>) = ("z" + suffix, Some("内" + "側"))
   let second: (string, Option<string>) = ("a" + suffix, None)
-  let result = std.collections.list.singleton(second)
-    |> std.collections.list.push_front(first)
-    |> std.collections.list.iter |> std.collections.iter.collect_table
+  let result = base.builtin.list.singleton(second)
+    |> base.builtin.list.push_front(first)
+    |> base.builtin.list.iter |> std.collections.iter.collect_table
   match result {
     | Ok(outcome) -> match (outcome.audit.audit_id, outcome.audit.change_set, outcome.audit.capability) {
       | (None, None, None) -> std.collections.table.iter(outcome.value)
@@ -3781,17 +3781,17 @@ fn check(index: i64, pair: (string, Option<string>)) -> i64 {
   }
 }
 fn main() -> i64 {
-  gather("鍵") |> std.collections.iter.fold(0, check)
+  gather("鍵") |> base.builtin.iter.fold(0, check)
 }
 """), "", None, {"llvm": 40, "qbe": 37, "cranelift": 37}),
         (source("iter-collect-table-empty", """
 fn fail() -> Option<(i64, string)> { panic("空列から取得した") }
 fn main() -> i64 {
-  let result = Generator.from_fn(fail) |> std.collections.iter.from_generator
-    |> std.collections.iter.take(0) |> std.collections.iter.collect_table
+  let result = Generator.from_fn(fail) |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(0) |> std.collections.iter.collect_table
   match result {
     | Ok(outcome) -> std.collections.table.iter(outcome.value)
-      |> std.collections.iter.fold(42, |acc: i64, item: (i64, string)| { acc - 1 })
+      |> base.builtin.iter.fold(42, |acc: i64, item: (i64, string)| { acc - 1 })
     | _ -> 1
   }
 }
@@ -3802,15 +3802,15 @@ fn concat(text: string, pair: (string, i64)) -> string {
   text + key
 }
 fn main() -> i64 {
-  let result = std.collections.list.singleton(("a", 20))
-    |> std.collections.list.push_front(("z", 22))
-    |> std.collections.list.iter |> std.collections.iter.collect_table
+  let result = base.builtin.list.singleton(("a", 20))
+    |> base.builtin.list.push_front(("z", 22))
+    |> base.builtin.list.iter |> std.collections.iter.collect_table
   match result {
     | Ok(outcome) -> {
       let table = outcome.value
-      let visit = table |> std.collections.table.iter |> std.collections.iter.fold("", concat)
-      let sorted = table |> std.collections.table.to_map |> std.collections.map.to_list
-         |> std.collections.list.iter |> std.collections.iter.fold("", concat)
+      let visit = table |> std.collections.table.iter |> base.builtin.iter.fold("", concat)
+      let sorted = table |> std.collections.table.to_map |> base.builtin.map.to_list
+         |> base.builtin.list.iter |> base.builtin.iter.fold("", concat)
       std.io.println(visit)
       std.io.println(sorted)
       if visit == "za" && sorted == "az" { 42 } else { 3 }
@@ -3825,13 +3825,13 @@ fn item() -> Option<(string, string)> {
   Some(("共通" + "鍵", "中" + "身"))
 }
 fn main() -> i64 {
-  let result = Generator.from_fn(item) |> std.collections.iter.from_generator
-    |> std.collections.iter.take(3) |> std.collections.iter.collect_table
+  let result = Generator.from_fn(item) |> base.builtin.iter.from_generator
+    |> base.builtin.iter.take(3) |> std.collections.iter.collect_table
   match result {
     | Err(error) -> match (error.kind, error.key, error.detail, error.capability) {
       | (DuplicateKey, Some("共通鍵"), None, None) -> {
         let audit = error.audit
-        if std.collections.map.contains_key(audit.metadata, "監査") { 3 }
+        if base.builtin.map.contains_key(audit.metadata, "監査") { 3 }
         else { match (audit.audit_id, audit.change_set, audit.capability) {
           | (None, None, None) -> 42 | _ -> 4
         } }
@@ -3844,9 +3844,9 @@ fn main() -> i64 {
 """), "取得\n取得\n", None, {"llvm": 42, "qbe": 39, "cranelift": 39}),
         (source("iter-collect-table-key-text", """
 fn main() -> i64 {
-  let result = std.collections.list.singleton((-2 as i8, 1))
-    |> std.collections.list.push_front((-2 as i8, 2))
-    |> std.collections.list.iter |> std.collections.iter.collect_table
+  let result = base.builtin.list.singleton((-2 as i8, 1))
+    |> base.builtin.list.push_front((-2 as i8, 2))
+    |> base.builtin.list.iter |> std.collections.iter.collect_table
   match result {
     | Err(error) -> match (error.kind, error.key) {
       | (DuplicateKey, Some("-2")) -> 42
@@ -3864,8 +3864,8 @@ fn convert(value: i64) -> (string, string) {
 }
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
-  let _ = std.collections.list.singleton(2) |> std.collections.list.push_front(1)
-    |> std.collections.list.iter |> std.collections.iter.map(convert)
+  let _ = base.builtin.list.singleton(2) |> base.builtin.list.push_front(1)
+    |> base.builtin.list.iter |> base.builtin.iter.map(convert)
     |> std.collections.iter.collect_table
   std.io.println("収集を継続")
   42
@@ -3873,9 +3873,9 @@ fn main() -> i64 {
 """), "変換の後始末\n変換の後始末\n入口の後始末\n", "Table の変換に失敗", 17),
         (source("iter-collect-table-filter-panic", """
 fn gather() -> Iter<(string, string)> {
-  let result = std.collections.list.singleton(("破" + "棄", "候" + "補"))
-    |> std.collections.list.push_front(("保" + "持", "中" + "身"))
-    |> std.collections.list.iter |> std.collections.iter.collect_table
+  let result = base.builtin.list.singleton(("破" + "棄", "候" + "補"))
+    |> base.builtin.list.push_front(("保" + "持", "中" + "身"))
+    |> base.builtin.list.iter |> std.collections.iter.collect_table
   match result {
     | Ok(outcome) -> std.collections.table.iter(outcome.value)
     | _ -> panic("最初の収集に失敗")
@@ -3888,7 +3888,7 @@ fn accept(pair: (string, string)) -> bool {
 }
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
-  let _ = gather() |> std.collections.iter.filter(accept) |> std.collections.iter.collect_table
+  let _ = gather() |> base.builtin.iter.filter(accept) |> std.collections.iter.collect_table
   std.io.println("収集を継続")
   42
 }
@@ -3901,7 +3901,7 @@ fn fail() -> Option<(string, string)> {
 }
 fn main() -> i64 {
   defer { std.io.println("入口の後始末") }
-  let _ = Generator.from_fn(fail) |> std.collections.iter.from_generator |> std.collections.iter.collect_table
+  let _ = Generator.from_fn(fail) |> base.builtin.iter.from_generator |> std.collections.iter.collect_table
   std.io.println("収集を継続")
   42
 }
@@ -3911,8 +3911,8 @@ fn main() -> i64 {
     for name, key in (("tuple-option", "(1, Some(2))"), ("option", "Some(1)")):
         unsupported = source(f"iter-collect-table-{name}", f"""
 fn main() -> i64 {{
-  let result = std.collections.list.singleton(({key}, 1))
-    |> std.collections.list.iter |> std.collections.iter.collect_table
+  let result = base.builtin.list.singleton(({key}, 1))
+    |> base.builtin.list.iter |> std.collections.iter.collect_table
   match result {{ | Ok(_) -> 42 | _ -> 2 }}
 }}
 """)
@@ -3929,9 +3929,10 @@ fn main() -> i64 {{
 
 def verify_unsigned_collection_keys():
     keys = """
-use std.collections.iter as Iter
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.iter as Iter
+use std.collections.iter as StdIter
+use base.builtin.list as List
+use base.builtin.map as Map
 use std.collections.set as Set
 use std.collections.table as Table
 use std.encode.json as Json
@@ -3987,7 +3988,7 @@ fn main() -> i64 {
     else if item == 1 { boundary() }
     else if item == 2 { captured }
     else { signed_maximum() }
-  }) |> Iter.collect_set
+  }) |> StdIter.collect_set
   match values {
     | Ok(outcome) -> {
       let set = outcome.value
@@ -4011,7 +4012,7 @@ fn insertion_order(index: i64, pair: (u64, i64)) -> i64 {
   }
 }
 fn main() -> i64 {
-  match pairs() |> List.iter |> Iter.collect_table {
+  match pairs() |> List.iter |> StdIter.collect_table {
     | Ok(outcome) -> {
       let table = outcome.value
       let in_order = table |> Table.iter |> Iter.fold(0, insertion_order)
@@ -4026,7 +4027,7 @@ fn main() -> i64 {
     ]
     for label, collect in (
         ("map", "input |> List.iter |> Iter.collect_map"),
-        ("table", "input |> List.iter |> Iter.collect_table"),
+        ("table", "input |> List.iter |> StdIter.collect_table"),
         ("from-pairs", "input |> Map.from_pairs"),
     ):
         cases.append((source(f"uint64-{label}-duplicate", keys + r"""
@@ -4053,9 +4054,10 @@ fn main() -> i64 {
 
 def verify_float_collection_keys():
     common = """
-use std.collections.iter as Iter
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.iter as Iter
+use std.collections.iter as StdIter
+use base.builtin.list as List
+use base.builtin.map as Map
 use std.collections.set as Set
 use std.collections.table as Table
 use std.encode.json as Json
@@ -4121,7 +4123,7 @@ fn main() -> i64 {
     |> List.push_front(zero())
     |> List.push_front(negative_infinity())
     |> List.push_front(1.0 as FLOAT_TYPE)
-  match items |> List.iter |> Iter.collect_set {
+  match items |> List.iter |> StdIter.collect_set {
     | Ok(outcome) -> {
       let set = outcome.value
       if Set.len(set) == 6 && Set.contains(set, zero()) && Set.contains(set, negative_zero())
@@ -4136,7 +4138,7 @@ fn main() -> i64 {
 """), ""),
             (fixture("table-order", """
 fn main() -> i64 {
-  match entries() |> List.iter |> Iter.collect_table {
+  match entries() |> List.iter |> StdIter.collect_table {
     | Ok(outcome) -> {
       let table = outcome.value
       let order = table |> Table.iter |> Iter.fold(0, append_digit)
@@ -4150,7 +4152,7 @@ fn main() -> i64 {
         ))
         for name, collect, first, last, expected_text in (
             ("map-zero", "input |> List.iter |> Iter.collect_map", "zero()", "negative_zero()", "-0"),
-            ("table-zero", "input |> List.iter |> Iter.collect_table", "negative_zero()", "zero()", "0"),
+            ("table-zero", "input |> List.iter |> StdIter.collect_table", "negative_zero()", "zero()", "0"),
             ("from-pairs-infinite", "input |> Map.from_pairs", "infinity()", "infinity()", "inf"),
         ):
             body = r"""
@@ -4180,9 +4182,10 @@ fn main() -> i64 {
 
 def verify_tuple_collection_keys():
     imports = """
-use std.collections.iter as Iter
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.iter as Iter
+use std.collections.iter as StdIter
+use base.builtin.list as List
+use base.builtin.map as Map
 use std.collections.set as Set
 use std.collections.table as Table
 use std.encode.json as Json
@@ -4221,7 +4224,7 @@ fn main() -> i64 {
 """), ""),
         (source("tuple-table-order", order + """
 fn main() -> i64 {
-  match pairs() |> List.iter |> Iter.collect_table {
+  match pairs() |> List.iter |> StdIter.collect_table {
     | Ok(outcome) -> {
       let table = outcome.value
       let visited = table |> Table.iter |> Iter.fold(0, append_rank)
@@ -4250,7 +4253,7 @@ fn main() -> i64 {
     |> List.push_front((negative_zero(), 1))
     |> List.push_front((zero(), 1))
     |> List.push_front((negative_zero(), 2))
-  match values |> List.iter |> Iter.collect_set {
+  match values |> List.iter |> StdIter.collect_set {
     | Ok(outcome) -> {
       let set = outcome.value
       if Set.len(set) == 4 && Set.contains(set, (zero(), 1))
@@ -4266,7 +4269,7 @@ fn main() -> i64 {
     ]
     for name, collect in (
         ("tuple-map-duplicate", "input |> List.iter |> Iter.collect_map"),
-        ("tuple-table-duplicate", "input |> List.iter |> Iter.collect_table"),
+        ("tuple-table-duplicate", "input |> List.iter |> StdIter.collect_table"),
         ("tuple-from-pairs-duplicate", "input |> Map.from_pairs"),
     ):
         cases.append((source(name, imports + r"""
@@ -4296,9 +4299,10 @@ fn main() -> i64 {
 
 def verify_record_collection_keys():
     imports = """
-use std.collections.iter as Iter
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.iter as Iter
+use std.collections.iter as StdIter
+use base.builtin.list as List
+use base.builtin.map as Map
 use std.collections.set as Set
 use std.collections.table as Table
 use std.encode.json as Json
@@ -4342,7 +4346,7 @@ fn main() -> i64 {
 """), ""),
         (source("record-table-order", ordered + """
 fn main() -> i64 {
-  match entries() |> List.iter |> Iter.collect_table {
+  match entries() |> List.iter |> StdIter.collect_table {
     | Ok(outcome) -> {
       let table = outcome.value
       let visited = table |> Table.iter |> Iter.fold(0, append_digit)
@@ -4373,7 +4377,7 @@ fn main() -> i64 {
     |> List.push_front(key(negative_zero(), 1))
     |> List.push_front(key(zero(), 1))
     |> List.push_front(key(negative_zero(), 2))
-  match keys |> List.iter |> Iter.collect_set {
+  match keys |> List.iter |> StdIter.collect_set {
     | Ok(outcome) -> {
       let set = outcome.value
       if Set.len(set) == 4 && Set.contains(set, key(zero(), 1))
@@ -4403,7 +4407,7 @@ fn main() -> i64 {
     ]
     for name, collector in (
         ("record-map-duplicate", "input |> List.iter |> Iter.collect_map"),
-        ("record-table-duplicate", "input |> List.iter |> Iter.collect_table"),
+        ("record-table-duplicate", "input |> List.iter |> StdIter.collect_table"),
         ("record-from-pairs-duplicate", "input |> Map.from_pairs"),
     ):
         cases.append((source(name, imports + r"""
@@ -4452,9 +4456,10 @@ fn main() -> i64 {
 
 def verify_tagged_collection_keys():
     imports = """
-use std.collections.iter as Iter
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.iter as Iter
+use std.collections.iter as StdIter
+use base.builtin.list as List
+use base.builtin.map as Map
 use std.collections.set as Set
 use std.collections.table as Table
 use std.encode.json as Json
@@ -4467,7 +4472,7 @@ fn main() -> i64 {
   let input = List.singleton((Alpha(10), 2))
     |> List.push_front((Zebra(0), 3))
     |> List.push_front((Alpha(2), 1))
-  match input |> List.iter |> Iter.collect_table {
+  match input |> List.iter |> StdIter.collect_table {
     | Ok(outcome) -> {
         let table = outcome.value
         let visited = table |> Table.iter |> Iter.fold(0, digit)
@@ -4489,7 +4494,7 @@ fn main() -> i64 {
     |> List.push_front(first())
     |> List.push_front(Link(2, End))
     |> List.push_front(second())
-  match keys |> List.iter |> Iter.collect_set {
+  match keys |> List.iter |> StdIter.collect_set {
     | Ok(outcome) -> {
         let set = outcome.value
         if Set.len(set) == 3 && Set.contains(set, second()) && Set.contains(set, Key::End)
@@ -4510,7 +4515,7 @@ fn main() -> i64 {
     |> List.push_front(Number(-zero(), 1))
     |> List.push_front(Number(zero(), 1))
     |> List.push_front(Number(-zero(), 2))
-  match keys |> List.iter |> Iter.collect_set {
+  match keys |> List.iter |> StdIter.collect_set {
     | Ok(outcome) -> {
         let set = outcome.value
         if Set.len(set) == 4 && Set.contains(set, Number(zero(), 1))
@@ -4528,7 +4533,7 @@ fn main() -> i64 {
          "input |> List.iter |> Iter.collect_map"),
         ("tagged-key-tuple-argument", "| Whole((Int64, Str)) | Empty",
          'Whole((7, "甲" + "鍵"))', 'Whole((7, "甲鍵"))', "Whole((7, 甲鍵))",
-         "input |> List.iter |> Iter.collect_table"),
+         "input |> List.iter |> StdIter.collect_table"),
         ("tagged-key-unit-argument", "| With(()) | Empty",
          "With(())", "Key::With(())", "With(())", "input |> Map.from_pairs"),
         ("tagged-key-nullary", "| Empty | Other",
@@ -4578,9 +4583,10 @@ fn main() -> i64 {
 
 def verify_option_result_collection_keys():
     imports = """
-use std.collections.iter as Iter
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.iter as Iter
+use std.collections.iter as StdIter
+use base.builtin.list as List
+use base.builtin.map as Map
 use std.collections.set as Set
 use std.collections.table as Table
 use std.encode.json as Json
@@ -4600,7 +4606,7 @@ fn digit(acc: i64, value: Option<Option<Unit>>) -> i64 {
 fn main() -> i64 {
   let keys = List.singleton(unit())
     |> List.push_front(wrapped()) |> List.push_front(empty()) |> List.push_front(wrapped())
-  match keys |> List.iter |> Iter.collect_set {
+  match keys |> List.iter |> StdIter.collect_set {
     | Ok(outcome) -> {
       let set = outcome.value
       if Set.len(set) == 3 && Set.contains(set, wrapped())
@@ -4617,7 +4623,7 @@ fn to_map() -> Result<Map<Option<string>, Option<i64>>, CollectError> {
   let tail: List<(Option<string>, Option<i64>)> = List.singleton((Some("乙"), Some(42)))
   let rows = List.push_front(tail, (None, Some(2)))
     |> List.push_front((Some("甲"), None))
-  match rows |> List.iter |> Iter.collect_table {
+  match rows |> List.iter |> StdIter.collect_table {
     | Ok(outcome) -> Ok(Table.to_map(outcome.value))
     | Err(error) -> Err(error)
   }
@@ -4660,7 +4666,7 @@ fn main() -> i64 {
     |> List.push_front(nan)
     |> List.push_front(Some(-zero()))
     |> List.push_front(None)
-  match keys |> List.iter |> Iter.collect_set {
+  match keys |> List.iter |> StdIter.collect_set {
     | Ok(outcome) -> {
       let set = outcome.value
       if Set.len(set) == 4 && Set.contains(set, None) && Set.contains(set, Some(zero()))
@@ -4680,7 +4686,7 @@ fn main() -> i64 {
 type Key = { mode: Option<string>, result: Result<(Option<Unit>, i64), string> }
 fn make() -> Key { Key { result: Ok((Some(()), 7)), mode: None } }
 """, "make()", "{mode: None, result: Ok((Some(()), 7))}",
-         "input |> List.iter |> Iter.collect_table"),
+         "input |> List.iter |> StdIter.collect_table"),
         ("option-recursive-sum-key", """
 type Key = | Step(Option<i64>, Key) | End
 fn make() -> Key { Step(Some(7), Step(None, End)) }
@@ -4779,8 +4785,8 @@ def verify_collection_key_cases(cases):
 def verify_iter_try_collect():
     def collector(name, push, finish, program, *, error="CollectError", extra_types=""):
         return source(name, """
-use std.collections.iter as Iter
-use std.collections.list as List
+use base.builtin.iter as Iter
+use base.builtin.list as List
 """ + extra_types + """
 type LocalCollector = new string
 impl Collector<int, CollectOutcome<List<int>>> for LocalCollector {
@@ -4849,7 +4855,7 @@ fn main() -> int {
   }
 }
 """, extra_types="""
-use std.collections.map as Map
+use base.builtin.map as Map
 use std.encode.json as Json
 """), "取得\n", None, {"llvm": 52, "qbe": 49, "cranelift": 49}),
         (collector("iter-try-collect-distinct-error", '    Err(Rejected("独立" + "失敗"))', stop, """
@@ -4914,7 +4920,7 @@ fn main() -> i64 {
   }
 }
 """, extra_types="""
-use std.collections.map as Map
+use base.builtin.map as Map
 use std.encode.json as Json
 """), "終了\n", None, None),
         (collector("iter-try-collect-exhausted", accept, '    std.io.println("完了")\n' + finishes, """
@@ -5013,9 +5019,9 @@ def verify_iter_collect_audit():
         ("table", "TableCollector", "insertion_order", {"llvm": 78, "qbe": 72, "cranelift": 72}),
     ):
         text = r"""
-use std.collections.iter as Iter
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.iter as Iter
+use base.builtin.list as List
+use base.builtin.map as Map
 use std.encode.json as Json
 
 fn meta(metadata: Map<string, Json>, key: string) -> string {
@@ -5059,8 +5065,8 @@ fn main() -> i64 {
         text = text.replace("KIND", collector).replace("COLLECTOR", name).replace("ORDERING", ordering)
         cases.append((source(f"collect-{collector}-audit-values", text), "", None, allocations))
     cases.append((source("map-from-pairs-audit-values", r"""
-use std.collections.list as List
-use std.collections.map as Map
+use base.builtin.list as List
+use base.builtin.map as Map
 use std.encode.json as Json
 
 fn main() -> i64 {
@@ -5089,16 +5095,16 @@ fn main() -> i64 {
 
 def verify_collect_error_diagnostic():
     path = source("collect-error-diagnostic", r"""
-use std.collections.iter as Iter
-use std.collections.list as List
-use std.collections.map as Map
+use std.collections.iter as StdIter
+use base.builtin.list as List
+use base.builtin.map as Map
 use std.encode.json as Json
 use std.errors.diagnostic as Diagnostic
 
 fn make_diagnostic() -> Diagnostic {
   let key = "衝突" + "鍵"
   let pairs = List.singleton((key, 1)) |> List.push_front((key, 2))
-  match pairs |> List.iter |> Iter.collect_table {
+  match pairs |> List.iter |> StdIter.collect_table {
     | Err(error) -> {
       let diagnostic = Diagnostic.from_error(error)
       match error.key {
@@ -5147,8 +5153,8 @@ fn main() -> i64 {
 
 def generic_collector_source():
     return """
-use std.collections.iter as Iter
-use std.collections.list as List
+use base.builtin.iter as Iter
+use base.builtin.list as List
 
 fn parse_all<C>(
   items: Iter<string>,
@@ -5301,7 +5307,7 @@ def verify_iter_try_collect_modules():
     signature, _ = declaration.split("  items\n", 1)
     failure = fixture.split("\ntype PushError", 1)[1].split("\nfn main()", 1)[0]
     audit_imports = """
-use std.collections.map as Map
+use base.builtin.map as Map
 use std.encode.json as Json
 """
     audit_push = """
@@ -5431,7 +5437,7 @@ fn main() -> int {
             expression["kind"] for expression in expressions.values()
             if expression["kind"]["kind"] == "call"
             and expressions[expression["kind"]["callee"]]["kind"].get("ident", {}).get("name")
-            == "std.collections.iter.try_collect"
+            == "base.builtin.iter.try_collect"
         )
         assert len(call["args"]) == 5, call
         audit_mode = expressions[call["args"][-1]]["kind"]

@@ -944,7 +944,7 @@ fn fixed_array_map_stops_at_a_panicking_callback() {
     let source = directory.path().join("map_panic.reml");
     std::fs::write(
         &source,
-        r#"use std.collections.array as Array
+        r#"use base.builtin.array as Array
 
 fn convert(n: int) -> int {
   defer println("callback")
@@ -1009,7 +1009,7 @@ fn fixed_array_map_rejects_invalid_types() {
         let source = directory.path().join(format!("{name}.reml"));
         std::fs::write(
             &source,
-            format!("use std.collections.array as Array\nfn main() -> int {{\n  {body}\n  0\n}}\n"),
+            format!("use base.builtin.array as Array\nfn main() -> int {{\n  {body}\n  0\n}}\n"),
         )
         .expect("配列変換の型検査入力を書き込む");
         let result = Command::new(env!("CARGO_BIN_EXE_reml"))
@@ -1656,7 +1656,7 @@ fn bit_queries_reject_out_of_range_indices_on_mir_and_aot() {
         std::fs::write(
             &source,
             format!(
-                "use std.math.bits as Bits\nfn test(i: int) -> bool {{\n  let value: u8 = 1\n  Bits.is_set(value, i)\n}}\nfn main() -> int = if test({index}) then 1 else 0\n"
+                "use base.intrinsics.bits as Bits\nfn test(i: int) -> bool {{\n  let value: u8 = 1\n  Bits.is_set(value, i)\n}}\nfn main() -> int = if test({index}) then 1 else 0\n"
             ),
         )
         .expect("範囲外のビット照会の入力を書き込む");
@@ -1733,12 +1733,12 @@ fn integer_bit_operations_report_static_errors() {
         ),
         (
             "count_ones_on_bool",
-            "use std.math.bits as Bits\nfn wrong(value: bool) -> int = Bits.count_ones(value)",
+            "use base.intrinsics.bits as Bits\nfn wrong(value: bool) -> int = Bits.count_ones(value)",
             "type.mismatch",
         ),
         (
             "lowest_one_mask_on_bool",
-            "use std.math.bits as Bits\nfn wrong(value: bool) -> bool = Bits.lowest_one_mask(value)",
+            "use base.intrinsics.bits as Bits\nfn wrong(value: bool) -> bool = Bits.lowest_one_mask(value)",
             "type.mismatch",
         ),
         (
@@ -1763,12 +1763,12 @@ fn integer_bit_operations_report_static_errors() {
         ),
         (
             "is_set_on_float",
-            "use std.math.bits as Bits\nfn wrong(value: float) -> bool = Bits.is_set(value, 0)",
+            "use base.intrinsics.bits as Bits\nfn wrong(value: float) -> bool = Bits.is_set(value, 0)",
             "type.mismatch",
         ),
         (
             "is_set_with_unsigned_index",
-            "use std.math.bits as Bits\nfn wrong(i: u8) -> bool = Bits.is_set(1, i)",
+            "use base.intrinsics.bits as Bits\nfn wrong(i: u8) -> bool = Bits.is_set(1, i)",
             "type.mismatch",
         ),
         (
@@ -2134,7 +2134,7 @@ fn iterator_for_pulls_lazily_and_preserves_error_items() {
     std::fs::write(
         &source,
         r#"
-use std.collections.iter as Iter
+use base.builtin.iter as Iter
 
 fn checked_next(state: int) -> Result<Option<(int, int)>, int> {
     if state < 2 then { Ok(Some((state, state + 1))) }
@@ -2675,7 +2675,7 @@ fn list_fold_preserves_a_scalar_initial_value_and_visits_in_order() {
     std::fs::write(
         &source,
         r#"
-use std.collections.list as List
+use base.builtin.list as List
 fn append_digit(acc: int, digit: int) -> int = acc * 10 + digit
 
 fn main() -> int {
@@ -2706,7 +2706,7 @@ fn list_fold_stops_at_a_panicking_callback() {
     let source = temporary.path().join("list_fold_panic.reml");
     std::fs::write(
         &source,
-        r#"use std.collections.list as List
+        r#"use base.builtin.list as List
 
 fn step(state: string, digit: int) -> string {
   defer println("callback")
@@ -2752,8 +2752,8 @@ fn custom_for_acquires_once_and_unfold_only_pulls_requested_items() {
     std::fs::write(
         &source,
         r#"
-use std.collections.iter as Iter
-use std.collections.iter.{IntoIter as Iterable}
+use base.builtin.iter as Iter
+use base.builtin.iter.{IntoIter as Iterable}
 
 type Sequence = | Sequence(int)
 type Counter<T> = | Counter(T)
@@ -2834,8 +2834,8 @@ fn llvm_iterator_for_preserves_empty_list_items() {
     std::fs::write(
         &source,
         r#"
-use std.collections.iter as Iter
-use std.collections.list as List
+use base.builtin.iter as Iter
+use base.builtin.list as List
 
 fn main() -> i64 {
     let empty: List<i64> = []
@@ -2979,12 +2979,12 @@ fn for_rejects_refutable_patterns_even_for_empty_ranges() {
         ),
         (
             3,
-            "use std.collections.iter as Iter\nfn main() { for 1 in Iter.once(2) { () } }",
+            "use base.builtin.iter as Iter\nfn main() { for 1 in Iter.once(2) { () } }",
             "pattern.binding.refutable",
         ),
         (
             4,
-            "use std.collections.iter as Iter\nfn main() { let xs = Iter.once(2); for _ in xs { () }; for _ in xs { () } }",
+            "use base.builtin.iter as Iter\nfn main() { let xs = Iter.once(2); for _ in xs { () }; for _ in xs { () } }",
             "ownership.unique.use_after_move",
         ),
     ] {
@@ -3141,7 +3141,7 @@ fn http_configuration_error_exposes_its_public_fields() {
     std::fs::write(
         &source,
         r#"
-use std.collections.map as Map
+use base.builtin.map as Map
 use std.net.http as Http
 use std.net.url as UrlApi
 use std.text as Text
@@ -3450,7 +3450,7 @@ fn parallel_sieve_arithmetic_reports_panics_on_mir_and_aot() {
         std::fs::write(
             &source,
             format!(
-                "use std.collections.iter as Iter\nuse std.math as Math\n\
+                "use base.builtin.iter as Iter\nuse std.math as Math\n\
                  fn main() -> int {{\n  defer println(\"cleanup\")\n  let _ = {expression}\n  0\n}}\n"
             ),
         )

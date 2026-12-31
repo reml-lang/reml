@@ -103,8 +103,8 @@ fn z_score_contract() {
 fn std_math_rolling_average_binding_is_typechecked() {
     let report = typecheck_source(
         r#"
-use std.collections.iter as Iter
-use std.collections.list as List
+use base.builtin.iter as Iter
+use base.builtin.list as List
 
 fn samples() -> Iter<float> {
   List.iter(
@@ -143,7 +143,7 @@ fn rolling_average_contract() {
 fn std_math_quantiles_binding_is_typechecked() {
     let report = typecheck_source(
         r#"
-use std.collections.list as List
+use base.builtin.list as List
 
 fn percentile_points() -> List<float> {
   List.push_back(List.push_back(List.empty(), 0.5), 0.75)
@@ -170,7 +170,7 @@ fn quantile_contract(samples: Iter<float>) {
 fn std_math_histogram_binding_is_typechecked() {
     let report = typecheck_source(
         r#"
-use std.collections.list as List
+use base.builtin.list as List
 
 fn sample_values() -> Iter<float> {
   List.iter(
@@ -213,7 +213,7 @@ fn histogram_contract() {
 fn std_math_correlation_binding_is_typechecked() {
     let report = typecheck_source(
         r#"
-use std.collections.list as List
+use base.builtin.list as List
 
 fn x_values() -> Iter<float> {
   List.iter(
@@ -254,7 +254,7 @@ fn correlation_contract() {
 fn std_math_linear_regression_binding_is_typechecked() {
     let report = typecheck_source(
         r#"
-use std.collections.list as List
+use base.builtin.list as List
 
 fn points() -> Iter<(float, float)> {
   List.iter(
