@@ -1496,7 +1496,6 @@
         ],
         "C2-runtime-availability": [
           "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p30-019-ordinary-public-concurrency-availability-evidence.json",
-          "tests/examples/runtime_smoke/p30-019-ordinary-concurrency-with-task-scope.reml",
           "reports/build-artifacts/stdlib-rebuild-pipeline/p30-019-ordinary-public-concurrency/mir-with-task-scope-outcome.json",
           "reports/build-artifacts/stdlib-rebuild-pipeline/p30-019-ordinary-public-concurrency/aot-with-task-scope-outcome.json",
           "reports/build-artifacts/stdlib-rebuild-pipeline/p30-019-ordinary-public-concurrency/aot-join-task-unsupported-outcome.json",

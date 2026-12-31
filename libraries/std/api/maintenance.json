@@ -56,7 +56,7 @@
     "p20b-constructor-alias-slices.json": "0c8393d5b5784a60fbd94d32659e6a86abf9875d7e6695d27127ac7e7aa2c076",
     "p30-019-ordinary-public-concurrency-reopen-judgment.md": "6a26a77622272022f56fbce79dd4b33a9f616e13d5fad73c08314fc8d1835dd7",
     "p30-logical-rejections.json": "0fc2707c649856deece9c8a5c481099ce2183d11e14eb89f5c9ba081ca644e12",
-    "p30-public-boundary-slices.json": "41432bb96b8b97b77452fe9c59be7386d0dbc666ced6426e2729535864345fb4",
+    "p30-public-boundary-slices.json": "3d4ade7df3ecaacef0f7471647f455b79d4046703a9125790bdf2c20821231da",
     "p31-c-ffi-boundary-slices.json": "9d478c015f1ff585890f9cb730ca49de46e06557723fb3a7fe3e8a2232098dd4",
     "p40-residual-cell-slices.json": "1b5955235b66ecdf38432fcd18806a2146722b839e329bdcc586135c993f8238",
     "p50-function-slices.csv": "bfe27f033120882a257fae9379a937a5c7183ef1cdcae212795ff8c029f47ba0",
