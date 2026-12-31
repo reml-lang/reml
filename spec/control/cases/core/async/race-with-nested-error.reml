@@ -1,0 +1,8 @@
+fn pick(x: int) -> int =
+  match x with
+  | 0 -> race with
+    | 1
+    | 2
+  | _ -> 3
+
+fn main() -> int = pick(0)

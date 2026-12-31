@@ -151,8 +151,8 @@
       "path": "tests/conformance/documents/spec/1-1-syntax/async_syntax.reml",
       "source_path": "spec/control/suspended-computation.md",
       "source_status": "current_source_matched",
-      "source_block_start": 27,
-      "source_block_end": 37,
+      "source_block_start": 28,
+      "source_block_end": 38,
       "content_sha256": "91bf2a14e8688ae7b83436b34a9459aef5f23ad33a41e8f7677a29e72cbbff9a",
       "test_owners": [],
       "validation_level": "parse"
@@ -405,8 +405,8 @@
       "path": "tests/conformance/documents/spec/1-1-syntax/generator_values.reml",
       "source_path": "spec/control/suspended-computation.md",
       "source_status": "current_source_matched",
-      "source_block_start": 200,
-      "source_block_end": 205,
+      "source_block_start": 223,
+      "source_block_end": 228,
       "content_sha256": "3f00b819744ffe11f563535c9cf14a12e14601b91dd4d095f4ccb4d5ce1b6a1c",
       "test_owners": [],
       "validation_level": "parse"

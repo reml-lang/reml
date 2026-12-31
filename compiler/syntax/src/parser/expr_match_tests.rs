@@ -254,3 +254,59 @@ fn match_arm_ast_preserves_guard_form_alias_and_span() {
         }
     }
 }
+
+#[test]
+fn outer_arms_after_a_nested_match_follow_indentation() {
+    // 内側の `match` を、アームの本体のどの末尾に置いても、字下げで所属が決まる。
+    for (before, after) in [
+        ("", ""),
+        ("if c then 0 else ", ""),
+        ("if c then ", ""),
+        ("if let Some(x) = c then x else ", ""),
+        ("if c then 0 else if d then 1 else ", ""),
+        ("1 + ", ""),
+        ("x => ", ""),
+        ("for x in xs do ", ""),
+        ("while c do ", ""),
+        ("while c do x = ", ""),
+        ("return ", ""),
+        ("scope do ", ""),
+        ("scope jobs do if c then 0 else ", ""),
+        ("{ g(); ", " }"),
+        ("(", ")"),
+        ("if c { 0 } else { ", " }"),
+        ("g(", ")"),
+    ] {
+        let arms_of = |inner: &str| {
+            let source = format!(
+                "fn main() =\n  match a with\n  | 1 -> {before}{inner}{after}\n  | 3 -> 12\n  | _ -> 13\n"
+            );
+            arms(&parse_main(&source)).len()
+        };
+        let indented = "match b with\n    | 1 -> 10\n    | _ -> 11";
+        assert_eq!(arms_of(indented), 3, "{before}…{after}");
+        let braced = "match b {\n  | 1 -> 10\n  | _ -> 11 }";
+        assert_eq!(arms_of(braced), 3, "{before}…{after}");
+        // 括弧の中のアームは、字下げが浅くても外へ出ない。
+        if !after.is_empty() {
+            let shallow = "match b with\n| 1 -> 10\n| _ -> 11";
+            assert_eq!(arms_of(shallow), 3, "{before}…{after}");
+        }
+    }
+    let source = "fn main() =\n  match a with\n  | 1 -> if c then 0 else match b with\n    | 1 -> x => match d with\n      | 1 -> 1\n      | _ -> 2\n    | _ -> 3\n  | _ -> 4\n";
+    let outer = parse_main(source);
+    let ExprKind::IfElse {
+        else_branch: Some(middle),
+        ..
+    } = &arms(&outer)[0].body.kind
+    else {
+        panic!("{outer:?}");
+    };
+    let ExprKind::Lambda { body: inner, .. } = &arms(middle)[0].body.kind else {
+        panic!("{middle:?}");
+    };
+    assert_eq!(
+        [arms(&outer).len(), arms(middle).len(), arms(inner).len()],
+        [2, 2, 2]
+    );
+}

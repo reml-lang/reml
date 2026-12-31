@@ -15,12 +15,13 @@ Reml には、待つ関数を区別する構文がありません。時間待ち
 | --- | --- | --- |
 | `scope { … }` | ブロックの値の型 | 中で起動したタスクがすべて終わるまで完了しない |
 | `scope 名前 { … }` | 同上 | 本体の中で、名前を `TaskScope` として使える |
+| `scope do 式`、`scope 名前 do 式` | 式の型 | 本体が1つの式のときの書き方。`scope { 式 }` と同じ |
 | `spawn 式` | `Task<T>` | 式全体を新しいタスクで評価する。`T` は式の型 |
 | `try spawn 式` | `Task<T>` | 式の型は `Result<T, E>`。`Err` になったら、関数の失敗としてすぐに返す |
 | `join タスク` | `T` | タスクの完了を待ち、値を一度だけ取り出す |
-| `race { \| 式 -> 式 … }` | 枝の結果の型 | 枝を同時に始め、最初に終わったものを選ぶ |
+| `race { \| 式 -> 式 … }`、`race with \| 式 -> 式 …` | 枝の結果の型 | 枝を同時に始め、最初に終わったものを選ぶ |
 
-`scope` と `race` は文脈によるキーワードです。`{` が同じ行に続かなければ、普通の名前として使えます。
+`scope` と `race` は文脈によるキーワードです。表の形で書いたとき以外は、普通の名前として使えます。[キーワードになる位置](../source/source-text.md#a3-識別子とキーワード)
 
 次の例は、2つの計算を同時に進め、値の和 42 を返します。
 
@@ -41,6 +42,28 @@ fn main() -> int = task_sum()
 特定のスレッド数や公平性、実際に同時に進むことまで、この記法だけで保証するわけではありません。ネイティブ LLVM AOT の実行方法は[標準ライブラリの説明](../../libraries/std/concurrency/reference.md#9-stdconcurrencytask-task--taskscope-契約)にあります。
 
 > **実行経路。** 公開 MIR と LLVM AOT で実行できます。QBE、Cranelift、MLIR 経路では拒否します。
+
+### 波括弧を使わない書き方
+
+`scope` の本体が1つの式なら `scope do 式` と書けます。`race` は、`match … with` と同じように `with` の後に枝を並べられます。どちらも波括弧の形と意味は同じです。
+
+```reml
+fn double(n: int) -> int = n * 2
+
+fn both() -> int =
+  scope do match (spawn double(10), spawn double(11)) with
+  | (a, b) -> (join a) + (join b)
+
+fn first() -> int = race with | double(21) | double(21)
+
+fn main() -> int = if both() == first() then 42 else 0
+```
+
+[braceless-ok.reml](cases/core/async/braceless-ok.reml)はこの例に対応し、42を返します。
+
+`scope` で複数の計算を起動するときは、波括弧の中で `let` を並べるのが基本です。`scope do (join (spawn f())) + (join (spawn g()))` は、`f` の完了を待ってから `g` を起動するので、同時には進みません。
+
+`race with` の枝がどこで終わるか、`match` や別の `race` の枝の中にどう書くかは、[式の文法](../grammar/grammar.md#4-式)に従います。
 
 ### `scope` の終わり方
 

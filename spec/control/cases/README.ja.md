@@ -37,6 +37,8 @@ cargo xtask test spec/control
 | [非同期処理とジェネレータ](../suspended-computation.md) | [scope-ok](core/async/scope-ok.reml) | 受理、終了値 7 |
 | [非同期処理とジェネレータ](../suspended-computation.md) | [try-spawn-err](core/async/try-spawn-err.reml) | 受理、終了値 1 |
 | [非同期処理とジェネレータ](../suspended-computation.md) | [spawn-unjoined-ok](core/async/spawn-unjoined-ok.reml) | 受理、終了値 0 |
+| [非同期処理とジェネレータ](../suspended-computation.md) | [braceless-ok](core/async/braceless-ok.reml) | 受理、終了値 42 |
+| [非同期処理とジェネレータ](../suspended-computation.md) | [race-with-nested-error](core/async/race-with-nested-error.reml) | 拒否 `parser.syntax.expected_tokens` |
 | [非同期処理とジェネレータ](../suspended-computation.md) | [S1-1-B8-E01-conductor-basic](matrix/S1-1-B8-E01-conductor-basic.reml) | 受理 |
 
 ## 検査に使う期待値

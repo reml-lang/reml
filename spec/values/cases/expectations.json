@@ -50,6 +50,7 @@
   {"input": "core/match_expr/bnf-match-binding-duplicate.reml", "rule": "patterns", "outcome": "reject", "code": "pattern.binding.duplicate_name"},
   {"input": "core/match_expr/bnf-match-range-bound-inverted.reml", "rule": "patterns", "outcome": "reject", "code": "pattern.range.bound_inverted"},
   {"input": "core/match_expr/bnf-match-range-inclusive-ok.reml", "rule": "patterns", "outcome": "accept"},
+  {"input": "core/match_expr/bnf-match-nested-tail-ok.reml", "rule": "patterns", "outcome": "accept", "exit": 42, "stdout": []},
   {"input": "core/match_expr/bnf-match-slice-multiple-rest.reml", "rule": "patterns", "outcome": "reject", "code": "pattern.slice.multiple_rest"},
   {"input": "core/type_inference/bnf-inference-let-generalization-ok.reml", "rule": "type-inference", "outcome": "accept"},
   {"input": "core/type_inference/bnf-inference-value-restriction-error.reml", "rule": "type-inference", "outcome": "reject", "code": "language.inference.value_restriction"},

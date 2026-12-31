@@ -15,6 +15,9 @@
 - LLVM AOT で、`yield` を使う関数の最後に値を書くと、ビルドに失敗するのを直しました。例: `fn numbers() -> Generator<int> { yield 1; 0 }`。最後の値は捨てます。
 - LLVM AOT で、`Task.yield_now()` や `Task.cancel(task, None)` のように値を返さない標準関数を、`spawn` やクロージャの最後に置くと、異常終了することがあるのを直しました。
 - 最初に終わった計算の結果を使い、残りを取り消す `race { … }` を書けるようにしました。枝の数が実行時に決まるときは `Task.race(works)`、最初に `Ok` を返したものを使うときは `Task.first_ok(works)` を使います。
+- `race` と `scope` を波括弧なしでも書けるようにしました。`race with | fetch(a) | fetch(b)` は `race { | fetch(a) | fetch(b) }` と、`scope do 式` は `scope { 式 }` と同じです。
+- リストの生成節に `scope { … }` と `race { … }` を書くと構文エラーになるのを直しました。例: `[for x in xs -> scope { f(x) }]`。
+- `match … with` のアームの末尾に、`if c then 0 else match b with …` のように別の `match … with` を置くと、続く外側のアームが内側の `match` に入るのを直しました。字下げで所属が決まります。`x => match …` や `for … do match …` なども同じです。
 - **互換性のない変更:** `std.concurrency.task` の関数を置き換えました。
   - `timeout(duration, work)` と `race(works)` は、`Future` や `Task` の代わりに、引数のないクロージャを受け取ります。`task_scope.spawn` と `spawn_supervised` も同じです。
   - `sleep_async` は `sleep`、`join_task` は構文の `join` か `result`、`with_task_scope` は構文の `scope`、`task_scope.cancel_all` は `task_scope.cancel` に置き換えました。`Task.spawn`、`future.map`、`select`、`select_cancel_remaining` は廃止しました。

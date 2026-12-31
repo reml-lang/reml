@@ -97,6 +97,16 @@ fn tasks_return_values_and_races_take_the_first() {
 }
 
 #[test]
+fn braceless_forms_run_like_the_braced_forms() {
+    prints(
+        include_str!("fixtures/structured_concurrency/braceless.reml"),
+        true,
+        "遅い枝を片付けた\n速い1\n期限切れの枝を片付けた\n失敗 期限切れ\n合計 42\n\
+         失敗 子のErr\n終わり\n",
+    );
+}
+
+#[test]
 fn leaving_a_scope_cancels_and_waits_for_the_rest() {
     prints(
         include_str!("fixtures/structured_concurrency/leaving.reml"),

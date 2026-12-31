@@ -37,6 +37,8 @@ Use `cargo xtask test spec/effects` to focus on effect declarations, operations,
 | [Asynchronous code and generators](../suspended-computation.md) | [scope-ok](core/async/scope-ok.reml) | Accept, exit 7 |
 | [Asynchronous code and generators](../suspended-computation.md) | [try-spawn-err](core/async/try-spawn-err.reml) | Accept, exit 1 |
 | [Asynchronous code and generators](../suspended-computation.md) | [spawn-unjoined-ok](core/async/spawn-unjoined-ok.reml) | Accept, exit 0 |
+| [Asynchronous code and generators](../suspended-computation.md) | [braceless-ok](core/async/braceless-ok.reml) | Accept, exit 42 |
+| [Asynchronous code and generators](../suspended-computation.md) | [race-with-nested-error](core/async/race-with-nested-error.reml) | Reject `parser.syntax.expected_tokens` |
 | [Asynchronous code and generators](../suspended-computation.md) | [S1-1-B8-E01-conductor-basic](matrix/S1-1-B8-E01-conductor-basic.reml) | Accept |
 
 ## Expected results

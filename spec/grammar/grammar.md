@@ -587,8 +587,9 @@ TightUnary      ::= PostfixExpr
                   | TryExpr
                   | "unsafe" UnaryExpr
 TryExpr         ::= "try" Block | "try" UnaryExpr
-ScopeExpr       ::= "scope" [ LowerIdent ] Block
-RaceExpr        ::= "race" "{" RaceArm { RaceArm } "}"
+ScopeExpr       ::= "scope" [ LowerIdent ] ( Block | "do" Expr )
+RaceExpr        ::= "race" ( "with" RaceArm { RaceArm }
+                           | "{" RaceArm { RaceArm } "}" )
 RaceArm         ::= "|" [ "let" Pattern "=" ] Expr [ "->" Expr ]
 ```
 
@@ -613,7 +614,9 @@ RaceArm         ::= "|" [ "let" Pattern "=" ] Expr [ "->" Expr ]
 
 キーワードの単項構文、`ScopeExpr`、`RaceExpr` は[並行処理](../control/suspended-computation.md#c61-非同期処理とタスク-async--await--spawn--join)の配置・型・効果に従います。`spawn (a + b)` と `spawn a + b` はまとまりが異なり、後者を「加算全体を起動する」とは読みません。
 
-`scope` と `race` は、同じ行に `{`（`scope` では名前と `{`）が続くときだけキーワードです。`race` の枝の中で括弧の外にある `|` は、いつも次の枝の始まりです。枝の式に `|` 演算子や `match … with` を使うときは、丸括弧で囲みます。
+`scope` は、同じ行に `{` か `do`、または名前とそのどちらかが続くときだけキーワードです。`race` は、同じ行に `{` が続くか、同じ行の `with` に `|` が続くときだけキーワードです。`with` の後の `|` は次の行でも構いません。`if`、`while`、`for`、`match` の見出しでは、どちらも名前として読みます。見出しに書くときは丸括弧で囲みます。
+
+`race` の枝の中で括弧の外にある `|` は、いつも次の枝の始まりです。枝の式に `|` 演算子や `match … with` を使うときは、丸括弧で囲みます。`race with` の枝は、文の終わり、`,`、`;`、外側の閉じ括弧、外側の `if` の `else` の前で終わります。`match` と `race` の枝に `race with` を書くときは、全体を丸括弧で囲むか、波括弧の形にします。
 
 型名の選択など、ここで省略した句形と非規範的な構文一覧（1.1 の説明用スナップショット）の対応はF66で扱います。
 

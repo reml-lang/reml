@@ -38,6 +38,27 @@ impl MatchSource<'_> {
             .is_some_and(|token| token.kind == TokenKind::LBrace)
     }
 
+    /// 内側の `match` が読んだ `arm` が、`outer` から始まるアームの次のアームか。
+    /// 括弧の中で始まるアームは、字下げによらず内側に属する。
+    fn returns_to_outer(&self, arm: &MatchArm, outer: usize) -> bool {
+        let start = arm.pattern.span.start as usize;
+        if indentation_at(self.text, start) > indentation_at(self.text, outer) {
+            return false;
+        }
+        let from = self
+            .tokens
+            .partition_point(|token| (token.span.start as usize) < outer);
+        let mut depth = 0i32;
+        for token in &self.tokens[from..self.arm_start_index(arm)] {
+            match token.kind {
+                TokenKind::LBrace | TokenKind::LParen | TokenKind::LBracket => depth += 1,
+                TokenKind::RBrace | TokenKind::RParen | TokenKind::RBracket => depth -= 1,
+                _ => {}
+            }
+        }
+        depth <= 0
+    }
+
     fn arm_start_index(&self, arm: &MatchArm) -> usize {
         self.tokens
             .partition_point(|token| token.span.start < arm.span.start)
@@ -292,8 +313,8 @@ fn normalize_match_arms_with_indentation(arms: &mut Vec<MatchArm>, source: &mut 
             normalize_expr_nested_match_arms(guard, source);
         }
 
-        let arm_indent = indentation_at(source.text, arms[index].pattern.span.start as usize);
-        let spilled = spill_nested_match_arms(&mut arms[index].body, source, arm_indent);
+        let outer = arms[index].pattern.span.start as usize;
+        let spilled = spill_nested_match_arms(&mut arms[index].body, source, outer);
 
         if let Some(mut spilled_arms) = spilled {
             // Apply the outer brace form's rules to arms initially consumed by the inner with expression.
@@ -308,16 +329,23 @@ fn normalize_match_arms_with_indentation(arms: &mut Vec<MatchArm>, source: &mut 
     }
 }
 
+/// アームの本体の末尾をたどり、そこにある `match … with` が読み過ぎた、外側のアームを取り出す。
 fn spill_nested_match_arms(
     expr: &mut Expr,
     source: &mut MatchSource<'_>,
-    arm_indent: usize,
+    outer: usize,
 ) -> Option<Vec<MatchArm>> {
-    if matches!(expr.kind, ExprKind::Match { .. }) && source.is_if_let(expr.span) {
-        normalize_expr_nested_match_arms(expr, source);
-        return None;
-    }
+    let is_if_let = matches!(expr.kind, ExprKind::Match { .. }) && source.is_if_let(expr.span);
     match &mut expr.kind {
+        // `if let` の最後の枝は `else` の側なので、その本体だけが外側のアームへ続きうる。
+        ExprKind::Match { target, arms } if is_if_let => {
+            normalize_expr_nested_match_arms(target, source);
+            let (last, rest) = arms.split_last_mut()?;
+            for arm in rest {
+                normalize_expr_nested_match_arms(&mut arm.body, source);
+            }
+            spill_nested_match_arms(&mut last.body, source, outer)
+        }
         ExprKind::Match {
             target,
             arms: inner_arms,
@@ -330,9 +358,9 @@ fn spill_nested_match_arms(
             {
                 return None;
             }
-            let split_index = inner_arms.iter().position(|arm| {
-                indentation_at(source.text, arm.pattern.span.start as usize) <= arm_indent
-            });
+            let split_index = inner_arms
+                .iter()
+                .position(|arm| source.returns_to_outer(arm, outer));
             split_index.map(|split| inner_arms.split_off(split))
         }
         ExprKind::Block {
@@ -348,17 +376,62 @@ fn spill_nested_match_arms(
                 .last_mut()
                 .filter(|stmt| !stmt.terminated_with_semicolon)
                 .and_then(|stmt| match &mut stmt.kind {
-                    StmtKind::Expr { expr } => Some(expr),
+                    StmtKind::Expr { expr } | StmtKind::Assign { value: expr, .. } => Some(expr),
                     _ => None,
                 });
-            tail_expr.and_then(|expr| spill_nested_match_arms(expr, source, arm_indent))
+            tail_expr.and_then(|expr| spill_nested_match_arms(expr, source, outer))
         }
-        // `scope do 式` には閉じる波括弧がないので、外側のアームが中の `match` に入りうる。
-        ExprKind::Scope { body, .. }
-            if !source.text[body.span.start as usize..].starts_with('{') =>
-        {
-            spill_nested_match_arms(body, source, arm_indent)
+        ExprKind::IfElse {
+            condition,
+            then_branch,
+            else_branch,
+        } => {
+            normalize_expr_nested_match_arms(condition, source);
+            let tail = match else_branch {
+                Some(else_branch) => {
+                    normalize_expr_nested_match_arms(then_branch, source);
+                    else_branch
+                }
+                None => then_branch,
+            };
+            spill_nested_match_arms(tail, source, outer)
         }
+        ExprKind::Binary {
+            left: head,
+            right: tail,
+            ..
+        }
+        | ExprKind::Pipe {
+            left: head,
+            right: tail,
+            ..
+        }
+        | ExprKind::While {
+            condition: head,
+            body: tail,
+            ..
+        }
+        | ExprKind::For {
+            start: head,
+            end: tail,
+            ..
+        } => {
+            normalize_expr_nested_match_arms(head, source);
+            spill_nested_match_arms(tail, source, outer)
+        }
+        ExprKind::Lambda { body: tail, .. }
+        | ExprKind::Scope { body: tail, .. }
+        | ExprKind::Loop { body: tail }
+        | ExprKind::Unsafe { body: tail }
+        | ExprKind::Defer { body: tail }
+        | ExprKind::Unary { expr: tail, .. }
+        | ExprKind::Rec { expr: tail }
+        | ExprKind::Propagate { expr: tail, .. }
+        | ExprKind::Return { value: Some(tail) }
+        | ExprKind::Spawn { expr: tail }
+        | ExprKind::Join { expr: tail }
+        | ExprKind::Yield { expr: tail }
+        | ExprKind::Break { value: Some(tail) } => spill_nested_match_arms(tail, source, outer),
         _ => {
             normalize_expr_nested_match_arms(expr, source);
             None

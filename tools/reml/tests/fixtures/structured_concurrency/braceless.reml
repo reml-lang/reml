@@ -1,0 +1,24 @@
+fn pick() -> string = race with | let n = slow(10, 1) -> "速い{n}" | endless("遅い枝") -> "遅い"
+
+fn limit() -> Result<i64, string> =
+  race with
+  | let n = endless("期限切れの枝") -> Ok(n)
+  | pause(20) -> Err("期限切れ")
+
+fn sum() -> i64 =
+  scope do match (spawn slow(20, 40), spawn slow(5, 2)) with
+  | (a, b) -> (join a) + (join b)
+
+fn first_failure() -> Result<i64, string> =
+  scope do match (try spawn failing("子のErr"), try spawn working(1)) with
+  | (a, b) -> Ok((join a) + (join b))
+
+fn main() -> () {
+  println(pick())
+  show(limit())
+  println("合計 {sum()}")
+  show(first_failure())
+  scope do for i in 0..200 do spawn slow(5, i)
+  scope jobs do jobs.cancel()
+  println("終わり")
+}

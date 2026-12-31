@@ -16,6 +16,8 @@
   {"input": "core/async/scope-ok.reml", "rule": "suspended-computation", "outcome": "accept", "exit": 7, "stdout": ["開始", "後始末"]},
   {"input": "core/async/try-spawn-err.reml", "rule": "suspended-computation", "outcome": "accept", "exit": 1, "stdout": ["開始"]},
   {"input": "core/async/spawn-unjoined-ok.reml", "rule": "suspended-computation", "outcome": "accept", "exit": 0, "stdout": ["子の処理", "本体の値"]},
+  {"input": "core/async/braceless-ok.reml", "rule": "suspended-computation", "outcome": "accept", "exit": 42, "stdout": []},
+  {"input": "core/async/race-with-nested-error.reml", "rule": "suspended-computation", "outcome": "reject", "code": "parser.syntax.expected_tokens"},
   {"input": "matrix/S1-1-B8-E01-conductor-basic.reml", "rule": "suspended-computation", "outcome": "accept"},
   {"input": "matrix/S1-1-C6-E04-block-defer-lifo.reml", "rule": "failure-and-cleanup", "outcome": "accept", "exit": 21, "stdout": []},
   {"input": "matrix/S1-1-B5-E01-effect-decl-basic.reml", "rule": "effects", "outcome": "accept", "experimental_effects": true}
