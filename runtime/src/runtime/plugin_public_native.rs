@@ -23,8 +23,7 @@ use super::{
         VerificationPolicy,
     },
     plugin_bridge::{
-        NativePluginExecutionBridge, PluginExecutionBridge, PluginInstance, PluginInvokeRequest,
-        PluginLoadRequest,
+        NativePluginExecutionBridge, PluginExecutionBridge, PluginInstance, PluginLoadRequest,
     },
 };
 
@@ -250,6 +249,7 @@ pub(crate) fn bootstrap(
     Ok(())
 }
 
+#[cfg(test)]
 pub(crate) fn invoke(
     id: &str,
     entrypoint: &str,
@@ -266,7 +266,7 @@ pub(crate) fn invoke(
         bridge
             .invoke(
                 &instance,
-                PluginInvokeRequest {
+                crate::runtime::plugin_bridge::PluginInvokeRequest {
                     entrypoint: entrypoint.to_owned(),
                     payload: std::mem::take(payload),
                 },
@@ -316,18 +316,6 @@ pub(crate) fn with_timer_api<T>(
             plugin_id: id.into(),
         })?
         .with_timer_api(call)
-}
-
-#[cfg(reml_native_plugin_host)]
-pub(crate) fn with_scheduler_api<T>(
-    call: impl FnOnce(reml_contracts::realtime_plugin::SchedulerApiV1) -> T,
-) -> Result<T, PluginError> {
-    let id = reml_contracts::realtime_plugin::PLUGIN_ID;
-    enrolled_bridge(id)
-        .ok_or_else(|| PluginError::NotLoaded {
-            plugin_id: id.into(),
-        })?
-        .with_scheduler_api(call)
 }
 
 #[cfg(reml_native_plugin_host)]

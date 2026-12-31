@@ -18,7 +18,7 @@ pub fn unsupported_mir_engine_diagnostic(mir: &Path, engine: &str) -> Option<Exe
     {
         ("c_struct", "C 構造体を実行できません", "aot")
     } else if matches!(engine, "orc" | "lli" | "wasi" | "wasm")
-        && uses_standard_namespace(&module, "std.interop.c.pointer.")
+        && uses_standard_namespace(&module, "base.intrinsics.")
     {
         (
             "c_pointer",

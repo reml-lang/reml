@@ -12,7 +12,6 @@ docs/books/programming/examples/V13/check/conductor_basic.reml	migrated-current	
 docs/books/programming/examples/V13/check/conductor_channels.reml	migrated-current	accept	typed linear graph
 docs/books/programming/examples/V13/check/conductor_tails.reml	migrated-current	accept	export capability and run options
 tests/examples/practical/embedded_dsl/markdown_reml_conductor.reml	migrated-current	accept	direct embedding metadata and explicit export
-tests/examples/practical/embedded_dsl/markdown_reml_lsp.reml	migrated-current	accept	direct embedding metadata and explicit LSP export
 compiler/frontend/tests/regression/documents/1-1-syntax/sec_b_1_1.reml	migrated-current	documentation	explicit graph export snippet
 compiler/frontend/tests/regression/documents/1-1-syntax/sec_b_8_3_2.reml	migrated-current	documentation	explicit DSL export snippet
 docs/books/programming/examples/V13/compile-fail/conductor_cycle.reml	retirement-negative	reject:language.conductor.retired	old semantic defect is no longer the current oracle

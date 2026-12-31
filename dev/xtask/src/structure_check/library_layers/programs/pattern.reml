@@ -1,0 +1,4 @@
+fn main() -> int =
+  match "abc" with
+  | r"^a.c$" -> 0
+  | _ -> 1

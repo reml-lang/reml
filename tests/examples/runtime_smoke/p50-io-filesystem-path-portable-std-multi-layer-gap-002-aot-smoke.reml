@@ -15,7 +15,7 @@ fn close_file(result: Result<File, IoError>) -> bool !{io} {
   | Err(_) -> false
 }
 
-fn main() -> int !{io, io_blocking} {
+fn main() -> int !{io, io.blocking} {
   let root_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-002/runtime-fixture"
   let input_text = "reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-002/runtime-fixture/input.txt"
   let root: Path = Path.from_string(root_text)

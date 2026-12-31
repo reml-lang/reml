@@ -1,6 +1,6 @@
 # `std.parse`
 
-`std.parse`は、パーサーの型、入力と位置、実行設定、基本combinator、lexerとの接続を定める。本章は、その基礎面と`std.parse.*`の各領域、処理系支援を担う`std.tools.*`との境界を読むための正本である。
+`std.parse`は、パーサーの型、入力と位置、実行設定、基本combinator、lexerとの接続を定める。本章は、その基礎面と`std.parse.*`の各領域の正本である。
 
 まず§1・§2で担当範囲と読む順序を確認し、型・入力・設定から個別APIへ進む。engine別の提供状況は、以下のメタデータと§0.1を参照する。
 
@@ -11,8 +11,8 @@
 | ステータス | 正式設計 / experimental availability |
 | 効果タグ | `@pure`, `effect {diagnostic}`, `effect {trace}` |
 | 正準名 | `std.parse` |
-| 契約参照モジュール | `std.errors.diagnostic`, `std.system.diagnostics`, `std.system.runtime`, `std.text`, `std.text.unicode` |
-| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.errors`](../errors/reference.md), [`std.system`](../system/reference.md), [`std.concurrency`](../concurrency/reference.md), [`std.tools`](../tools/reference.md) |
+| 契約参照モジュール | `std.errors.diagnostic`, `std.text`, `std.text.unicode` |
+| 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.errors`](../errors/reference.md), [`std.system`](../system/reference.md), [`std.concurrency`](../concurrency/reference.md) |
 
 ステータスは、本章の設計と提供に関する位置付けを示す。個別操作のengine別の提供範囲は[§0.1](#01-current-engine-availability)、experimentalな機能の利用条件やopt-inは各節で確認する。
 
@@ -35,20 +35,20 @@
 
 <!-- BEGIN GENERATED STD.PARSE AVAILABILITY -->
 schema: `reml.std.parse.availability/1`<br>
-source SHA-256: `e6cd1a901894af5a26a01db70408af0f04b761ece944be7bea5e1f52cf3d4f03`<br>
-operation count: `209`
+source SHA-256: `d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af`<br>
+operation count: `207`
 
 | engine | status | evidence stage | coverage | reason code | tracking | fallback |
 | --- | --- | --- | ---: | --- | --- | --- |
-| `mir` | `supported` | `public_e2e` | 209 / 209 | `std.parse.availability.public_e2e_verified` | `PH1-PH6` | prohibited |
-| `native_aot` | `supported` | `public_e2e` | 209 / 209 | `std.parse.availability.public_e2e_verified` | `PH1-PH6` | prohibited |
-| `llvm_jit` | `supported` | `public_e2e` | 209 / 209 | `std.parse.availability.public_e2e_verified` | `PH7-J` | prohibited |
-| `wasm` | `unsupported` | `public_e2e` | 4 / 209 | `target.wasm.partial_provider_coverage` | `PH7-W` | prohibited |
+| `mir` | `supported` | `public_e2e` | 207 / 207 | `std.parse.availability.public_e2e_verified` | `PH1-PH6` | prohibited |
+| `native_aot` | `supported` | `public_e2e` | 207 / 207 | `std.parse.availability.public_e2e_verified` | `PH1-PH6` | prohibited |
+| `llvm_jit` | `supported` | `public_e2e` | 207 / 207 | `std.parse.availability.public_e2e_verified` | `PH7-J` | prohibited |
+| `wasm` | `unsupported` | `public_e2e` | 4 / 207 | `target.wasm.partial_provider_coverage` | `PH7-W` | prohibited |
 <!-- END GENERATED STD.PARSE AVAILABILITY -->
 
-Wasmの`4 / 209`は、一部の操作に証拠があることを示す。engine全体の判定は`unsupported`のままであり、個別操作の判定と読み分ける。
+Wasmの`4 / 207`は、一部の操作に証拠があることを示す。engine全体の判定は`unsupported`のままであり、個別操作の判定と読み分ける。
 
-`run`、`run_partial`、`spanned`はこの対応表に含まれる。[ランナー API](#83-ランナー-api)の`parse_all`・`parse_prefix`と既定上限の`parse_limits.default`は表の対象外で、`209 / 209`の判定は適用されない。また、検証時に記録した`std.parse.op.OpBuilder.new`の行は当時の表記を保持している。現行の公開カタログでは`std.parse.op.op_builder.new`が正準名である。
+`run`、`run_partial`、`spanned`はこの対応表に含まれる。[ランナー API](#83-ランナー-api)の`parse_all`・`parse_prefix`と既定上限の`parse_limits.default`は表の対象外で、`207 / 207`の判定は適用されない。また、検証時に記録した`std.parse.op.OpBuilder.new`の行は当時の表記を保持している。現行の公開カタログでは`std.parse.op.op_builder.new`が正準名である。
 
 検証時点と再検証条件は、[production hardeningのhandoff](maintenance.md)と、CLIの`last_verified_run` / `reopen_condition`で確認する。対応表やowner実装、JITのprovider image・lowering ABIが変わった場合は、そこで定める再検証を行う。対応表のdigestが一致することだけでは、現在の実行ファイルで全操作を再検証した証拠にはならない。
 
@@ -56,16 +56,15 @@ Wasmの`4 / 209`は、一部の操作に証拠があることを示す。engine�
 
 ## 1. 位置付け
 
-本章は`std.parse`の正本章である。パーサー型、入力と位置、実行設定、基本combinator、lexer境界の最小sugarを基礎面として定める。`stream` / `plugin` / `embedded` / `recovery` / `op` / `cst`は、本章後半の`std.parse.*`の各節で扱う。
+本章は`std.parse`の正本章である。パーサー型、入力と位置、実行設定、基本combinator、lexer境界の最小sugarを基礎面として定める。`stream` / `plugin` / `embedded` / `recovery` / `op`は、本章後半の`std.parse.*`の各節で扱う。
 
 | 関心 | 正本・担当 |
 | --- | --- |
 | 基礎パーサーと各`std.parse.*`領域 | 本章。型・入力・実行と、下位領域の契約を読む |
 | embedded DSLの通常利用 | 本章の`std.parse.embedded` |
-| derive / test / LSPなどの処理系支援 | `std.tools.*`（[`std.tools`](../tools/reference.md)） |
 | 診断の基本モデル | `std.errors.diagnostic`（[`std.errors`](../errors/reference.md)） |
-| 診断の提示・report / transport | `std.system.diagnostics`（[`std.system`](../system/reference.md)） |
-| 監査の相関 | `std.system.audit`（[`std.system`](../system/reference.md)） |
+| 診断の提示・report / transport | [診断の出力](../../../runtime/reference/diagnostics-audit-capabilities.md) |
+| 監査の相関 | [監査の記録](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 
 解析結果や診断値を得ることと、その結果をツールへ提示・送出することは、上記の担当に従って読み分ける。
 
@@ -81,7 +80,7 @@ Wasmの`4 / 209`は、一部の操作に証拠があることを示す。engine�
 | パーサーの組立て、消費・commit、実行 | [§8 基本combinatorとrunner](#8-基本-combinator-と-runner) |
 | lexerとの受け渡しと空白profile | [§9 lexer境界](#9-lexer-境界と空白プロファイル共有) |
 | regexとの責務・位置・版の対応 | [§10 Regex連携](#10-regex-連携の境界) |
-| stream / plugin / embedded / recovery / op / CST | [§11の見取り図](#11-stdparse-高度節の見取り図)から§12〜§17へ進む |
+| stream / plugin / embedded / recovery / op | [§11の見取り図](#11-stdparse-高度節の見取り図)から§12〜§16へ進む |
 | tooling用の公式package | [§18 `reml-official-parse`](#18-reml-official-parse-tooling-package) |
 
 後半の各領域も、基礎面と同じ章内の`std.parse.*`の契約として読む。旧advanced parser系列という呼称は移行前の出自を示す。現在の提供状況やexperimentalな利用条件は、§0.1と各節の条件を確認する。
@@ -98,7 +97,7 @@ Wasmの`4 / 209`は、一部の操作に証拠があることを示す。engine�
 | 解析単位に名前を付け、実行する | `rule`, `label`, `parse`, `parse_all` |
 | パーサーを合成する | `map`, `and_then`, `or`, `many`, `optional` |
 | lexer境界のsugarを使う | `lexeme`, `symbol`, `padded`, `with_space`, `space_id` |
-| 下位領域の契約を読む | `std.parse.stream`, `std.parse.plugin`, `std.parse.embedded`, `std.parse.recovery`, `std.parse.op`, `std.parse.cst` |
+| 下位領域の契約を読む | `std.parse.stream`, `std.parse.plugin`, `std.parse.embedded`, `std.parse.recovery`, `std.parse.op` |
 
 選択combinatorの正準operationは`std.parse.or`である。これは[portable parseの確定済み判断](decisions/p50-parse-portable-std-multi-layer-gap-001-architecture-decision.md)と、§8.3.1の名前互換表に従う。旧説明の`or_else`はこの正準名へ同期する。旧名の互換aliasや移行の扱いは実行台帳F82へ残し、ここで新しいaliasを追加したり、既存入口の廃止を決めたりしない。
 
@@ -161,7 +160,7 @@ type ParserProfile = {
 
 **プロファイルと検証。** `ParserProfile`はrunner生成専用のreadonly recordであり、literal構築を許可しない。6 counterは非負`int`として観測し、収集無効時はprofile自体を返さない。Rustの`u64` / `usize`表現とJSON出力先は公開ABIではない。
 
-parser testのtyped expectationはこの結果を投影し、正常値、未消費入力、`span`、診断code / position、`recovered`、profile metricsを独立に検証できなければならない。公開matcherはruntime tag番号、numeric record key、pointer表現を観測してはならない。具体的なtest builderは[`std.tools`](../tools/reference.md)を正本とする。
+parser testのtyped expectationはこの結果を投影し、正常値、未消費入力、`span`、診断code / position、`recovered`、profile metricsを独立に検証できなければならない。公開matcherはruntime tag番号、numeric record key、pointer表現を観測してはならない。検査は[`std.testing`](../testing/reference.md)で書く。
 
 **公開型・生成制限と実装の照合（F310）:** 7型の形、provider/runnerだけが生成する規則、所有・借用・解放、結果と診断への投影は実行台帳F310で追跡する。選定prebuilt frontendでの名前付き`ParserProfile`構築やtyped `Reply` constructorの受理を、公開の生成制限を緩める根拠にはしない。Rust内部のfieldやnative carrier、型の受理、一部の実行値は、公開情報・全owner/consumer・各engineの適合と分けて確認する。現在のsourceとprebuiltのbuild同一性もF286へ残す。
 
@@ -312,7 +311,7 @@ impl RunConfig {
 | `packrat` / `left_recursion` | 性能と安全弁を切り替える。左再帰を通常運用する前提ではない |
 | `trace` | span traceとイベント列の観測を有効化する |
 | `merge_warnings` | recover系警告の集約を制御する |
-| `locale` | `std.system.diagnostics`と`std.text.pretty`側の表示ロケール解決にも使う |
+| `locale` | 診断の出力と`std.text.pretty`側の表示ロケール解決にも使う |
 
 `trace`の設定と、§7.4の明示APIによる観測reportの取得は分けて読む。通常runner、trace、観測APIそれぞれの出力対象・生成条件はF312で照合する。
 
@@ -1557,7 +1556,7 @@ compiled spec cacheは最大256件の非意味的最適化であり、cache収�
 
 `to_json(..., false)`はmain tokenとinvalid tokenのsemantic射影、`true`はhidden以外のtrivia/named tokenを含むlossless射影を返す。両者は同一`LexerOutput`から射影する。
 
-`lossless` が保持するのは公開tokenの範囲である。JSONにはtokenの位置とsource idが入り、元のsource文字列は `LexerOutput` が別に保持する。`hidden` を含む入力では、lossless射影のtokenを元のsourceから切り出して順につないでも、hiddenに対応する範囲が欠ける。formatter等で入力全体の再現を求めるときは、[CSTのsource保持契約](#174-設計補足)も参照する。
+`lossless` が保持するのは公開tokenの範囲である。JSONにはtokenの位置とsource idが入り、元のsource文字列は `LexerOutput` が別に保持する。`hidden` を含む入力では、lossless射影のtokenを元のsourceから切り出して順につないでも、hiddenに対応する範囲が欠ける。入力全体が要るときは、元のsource文字列を使う。
 
 `LexerSpec`と`LexerOutput`はopaque型である。JSONはG5で導入したversioned bootstrap/inspection境界として読む。G5/G6は実用化計画の段階名であり、[G6の判断](decisions/G6-token-input.md)はtoken parserの接続とtyped lexer builderの未実装を区別している。現在のtyped token射影は[§9.6](#96-typed-token-projection)を参照する。
 
@@ -1692,7 +1691,6 @@ fn regex_token(handle: RegexHandle, to_token: string -> Token) -> Parser<Token>
 | [`std.parse.embedded`（§14）](#14-stdparseembedded) | 埋め込み DSL の通常利用 API、部分文法の合成、manifest / capability / stage 連携 |
 | [`std.parse.recovery`（§15）](#15-stdparserecovery) | `recover`、同期点、FixIt、recover metadata |
 | [`std.parse.op`（§16）](#16-stdparseop) | precedence builder、committed / cut、operator-level semantics |
-| [`std.parse.cst`（§17）](#17-stdparsecst) | CST node、trivia、lossless parse、AST linking 規約 |
 
 この表は契約の置き場所を案内する。各節の公開型、入口、効果、所有、失敗、targetごとの提供は、それぞれの本文と照合する。Rustの内部module名や再公開の形を、同じ綴りのReml公開namespace・APIの提供証拠にはしない。
 
@@ -1704,7 +1702,7 @@ fn regex_token(handle: RegexHandle, to_token: string -> Token) -> Parser<Token>
 | --- | --- |
 | 公開入口、互換綴り、v1 / v2の読み分け | [§12.3 初期API範囲](#123-初期-api-範囲) |
 | 状態遷移、所有、上限、診断、対応範囲 | [§12.4 設計補足](#124-設計補足) |
-| runtimeとの共有キー、flow、監査・非同期実行の接続 | [std.system §31 Parse Streaming Runtime契約](../system/reference.md#31-stdsystemruntime-parse-streaming-runtime-契約) |
+| runtimeとの共有キー、flow、監査・非同期実行の接続 | [std.system §31 Parse Streaming Runtime契約](../../../runtime/reference/diagnostics-audit-capabilities.md#31-stdsystemruntime-parse-streaming-runtime-契約) |
 
 ### 12.1 仕様メタデータ
 
@@ -1712,7 +1710,7 @@ fn regex_token(handle: RegexHandle, to_token: string -> Token) -> Parser<Token>
 | --- | --- |
 | ステータス | 正式仕様 |
 | 効果タグ | `@pure`, `effect {trace}`, `effect {diagnostic}`, `effect {audit}` |
-| 契約参照モジュール | `std.parse`, `std.system.runtime`, `std.errors.diagnostic`, `std.system.audit` |
+| 契約参照モジュール | `std.parse`, `std.errors.diagnostic` |
 | 相互参照 | [`std.parse`](reference.md), [`std.system`](../system/reference.md), [`std.concurrency`](../concurrency/reference.md) |
 
 正式仕様という区分、効果タグの記載、各入口の公開署名・実装状況・対応targetは別々に確認する。個別操作の効果・失敗・所有は、後続の契約と照合する。
@@ -1721,7 +1719,7 @@ fn regex_token(handle: RegexHandle, to_token: string -> Token) -> Parser<Token>
 
 - `std.parse.stream` は分割入力、継続、DemandHint、backpressure、incremental reparse を扱う正本である。
 - バッチ解析の基本契約は `std.parse` に残し、本節は streaming 経路に固有の state と flow 制御に集中する。
-- runtime 共有キーや flow control は `std.system.runtime` と接続し、表示・transport は `std.system.diagnostics` へ委譲する。
+- runtime 共有キーや flow control は能力の検査と接続し、表示・transport は診断の出力へ委譲する。
 
 **stream契約と接続の照合（F328）:** 分割入力・継続とincremental reparseの範囲、各入口への効果タグの適用、runtime共有設定・非同期供給・表示/transportとの接続は実行台帳F328で追跡する。v1 / v2の状態・上限・所有やproviderの正準経路を、正式仕様の表示や内部symbol名だけから同一視しない。
 
@@ -1798,7 +1796,7 @@ fn with_lex(config: StreamingConfig, profile: LexProfile) -> StreamingConfig
 
 - 旧 parser 章の streaming 節を `std.parse.stream` へ移す。
 - `RunConfig.extensions["stream"]` に関する詳細は本節の正本とする。
-- 非同期供給や flow control の実装面は `std.concurrency` と `std.system.runtime` を参照する。
+- 非同期供給や flow control の実装面は `std.concurrency` と能力の検査を参照する。
 
 **sessionとoutcomeの状態。**
 
@@ -1957,14 +1955,13 @@ cancelの競合・回収、plan認定とprefix回収後の絶対位置、excerpt
 | --- | --- |
 | ステータス | 正式仕様 |
 | 効果タグ | `effect {plugin}`, `effect {diagnostic}`, `effect {audit}` |
-| 契約参照モジュール | `std.parse`, `std.system.runtime`, `std.errors.diagnostic`, `std.system.audit` |
-| 相互参照 | [`std.parse`](reference.md), [`std.tools`](../tools/reference.md), [`std.system`](../system/reference.md), [`std.encode`](../encode/reference.md), [`std.concurrency`](../concurrency/reference.md) |
+| 契約参照モジュール | `std.parse`, `std.errors.diagnostic` |
+| 相互参照 | [`std.parse`](reference.md), [`std.system`](../system/reference.md), [`std.encode`](../encode/reference.md), [`std.concurrency`](../concurrency/reference.md) |
 
 ### 13.2 位置付け
 
 - `std.parse.plugin` は parser plugin の登録モデル、capability model、hook 契約の正本である。
-- build / package / toolchain 契約は `std.tools.*` に置き、本節は parser 側の拡張点に集中する。
-- diagnostics の意味論は `std.errors.diagnostic`、監査 event 命名は `std.system.audit` を参照する。
+- diagnostics の意味論は `std.errors.diagnostic`、監査 event 命名は監査の記録を参照する。
 
 本節の責務と、詳細を参照する章は次のとおりである。
 
@@ -1972,9 +1969,8 @@ cancelの競合・回収、plan認定とprefix回収後の絶対位置、excerpt
 | --- | --- |
 | parser固有の登録・capability・hook | 本節と[Parse Plugin と DSL 拡張の登録契約](../../plugins/core-parse/reference.md#2-登録-api-とランタイム契約) |
 | 配布・導入判定・Capability/Sandbox・共通監査 | [Extension Plugin Runtime](../../plugins/extension-plugin-runtime.md) |
-| build / package / toolchainと開発支援 | [`std.tools`](../tools/reference.md) |
 | 診断の意味と表現 | [`std.errors.diagnostic`](../errors/reference.md#8-stderrorsdiagnostic) |
-| 監査eventの命名、capability gateとstage条件 | [`std.system.audit` / `std.system.runtime`](../system/reference.md) |
+| 監査eventの命名、capability gateとstage条件 | [監査の記録 / 能力の検査](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 | 埋め込みDSLの利用 | [§14 `std.parse.embedded`](#14-stdparseembedded) |
 
 [Parse Plugin と DSL 拡張](../../plugins/core-parse/reference.md)は parse 固有の契約、[拡張プラグインの共通ランタイム契約](../../plugins/extension-plugin-runtime.md)は共通の契約を扱う。いずれもドラフトである。本節の正式仕様という位置付けと、参照先の成熟度・適用範囲を区別する。参照先の構造体やcallbackの例と、本節に列挙する型・hookの完全署名との対応は、下の照合事項に含める。
@@ -1993,8 +1989,8 @@ cancelの競合・回収、plan認定とprefix回収後の絶対位置、excerpt
 **移管方針と連携先。**
 
 - 旧 parser 章の plugin / extension 記述を `std.parse.plugin` へ移す。
-- DSL 利用面は `std.parse.embedded`、開発支援は `std.tools.*` へ分ける。
-- capability gate と stage 条件は `std.system.runtime` と整合させる。
+- DSL 利用面は `std.parse.embedded` へ分ける。
+- capability gate と stage 条件は能力の検査と整合させる。
 
 型とhookの完全署名、所有権・効果・失敗、登録の権限、`RunConfig.extensions["plugin"]`の設定形状、関連Draftとの適用関係は実行台帳F334で照合する。Rust側の登録・capability検証、Remlからの公開名の解決、pluginの実行・監査は、それぞれの証拠を確認する。
 
@@ -2008,27 +2004,26 @@ cancelの競合・回収、plan認定とprefix回収後の絶対位置、excerpt
 | --- | --- |
 | ステータス | 正式仕様 |
 | 効果タグ | `@pure`, `effect {plugin}`, `effect {diagnostic}`, `effect {audit}` |
-| 契約参照モジュール | `std.parse`, `std.parse.plugin`, `std.system.runtime`, `std.errors.diagnostic`, `std.system.audit` |
-| 相互参照 | [`std.parse`](reference.md), [`std.tools`](../tools/reference.md), [`std.system`](../system/reference.md) |
+| 契約参照モジュール | `std.parse`, `std.parse.plugin`, `std.errors.diagnostic` |
+| 相互参照 | [`std.parse`](reference.md), [`std.system`](../system/reference.md) |
 
 ### 14.2 位置付け
 
 - `std.parse.embedded` は埋め込み DSL の通常利用 API、部分文法の合成、manifest / capability / stage 連携の正本である。
 - 単独 parser の基本 combinator からは分離し、DSL 利用時に必要な最小契約に集中する。
-- editor support、JSON-RPC helper、test kit、syntax derive は `std.tools.*` 側へ分ける。
 
 **詳細を確認する順序。**
 
 | 確認する内容 | 本章内の参照先 |
 | --- | --- |
-| 実行mode、結果snapshotとCSTの境界 | [§14.4 設計補足](#144-設計補足) |
+| 実行mode、結果snapshot | [§14.4 設計補足](#144-設計補足) |
 | `@dsl_export`、manifestと公開signature | [§14.5 Manifest / 型システム連携](#145-manifest--型システム連携) |
 | capabilityとstageの互換性 | [§14.6 Capability / Stage 連携](#146-capability--stage-連携) |
 | execution planとresource limit | [§14.7 実行計画連携](#147-実行計画連携) |
 | DSL利用面と開発支援の分離 | [§14.8 利用面の固定方針](#148-利用面の固定方針) |
 | 実行metadata、診断と監査、最小メトリクス | [§14.9 可観測性と監査の最小契約](#149-可観測性と監査の最小契約) |
 
-pluginの登録は[§13 `std.parse.plugin`](#13-stdparseplugin)、editor support・JSON-RPC helper・test kit・syntax deriveは[`std.tools`](../tools/reference.md)へ進む。
+pluginの登録は[§13 `std.parse.plugin`](#13-stdparseplugin)へ進む。
 
 ### 14.3 初期 API 範囲
 
@@ -2082,35 +2077,26 @@ pluginの登録は[§13 `std.parse.plugin`](#13-stdparseplugin)、editor support
 
 [P13-017の判断](decisions/p13-017-parse-reopen-judgment.md)は、providerのある経路でのAST/CST/diagnosticsの再帰所有と、未接続経路の安定したunsupported・成果物非公開を定めている。型の受理、Rust内部の構造、Remlからsnapshotを生成・利用できる経路を、それぞれ確認する。
 
-**CSTと実行・開発支援の境界。**
-
-- CST / Trivia / `run_with_cst` の正本は本章後半の `std.parse.cst` 節に分離する。
-- 実行戦略と制約は `std.system.runtime`、開発支援は `std.tools.*` と整合させる。
-
-CST取得の詳細は[§17 `std.parse.cst`](#17-stdparsecst)、実行戦略と制約は[`std.system.runtime`](../system/reference.md)、開発支援は[`std.tools`](../tools/reference.md)を参照する。
-
 modeの正準constructorと旧aliasのidentity、closed sumとtag、snapshotの生成権限・非公開field・nested owner、`with_embedded`の返値とsnapshot生成の関係は実行台帳F336で照合する。本文の互換契約を、現在のsourceで旧表記が拒否されることだけを理由に変更しない。
 
 ### 14.5 Manifest / 型システム連携
 
 sourceのexport署名とmanifestに記した期待を照合し、公開時に整合した状態を保つ。manifest本体のモデル・load / validateと、署名を導出する補助の責務を分ける。
 
-- `@dsl_export` と `reml.toml` の `dsl.<name>.expect_effects` は [`std.encode`](../encode/reference.md) の `std.encode.manifest` に従って同期する。
-- 埋め込み DSL を提供する実装は `DslExportSignature.requires_capabilities` を更新し、`manifest.dsl.effect_mismatch` / `manifest.dsl.category_mismatch` を解消した状態で公開する。
-- manifest 本体のモデルと load / validate 規約は `std.encode.manifest` を参照する。
-- parser metadata から export signature へ接続する derive 補助は [`std.tools`](../tools/reference.md) を参照する。
+- `@dsl_export` と `reml.toml` の `dsl.<name>.expect_effects` は [`reml.toml` の条件](../../../tools/reml/reference/manifest.md)に従って同期する。
+- 埋め込み DSL を提供する実装は、公開宣言が要求する能力を更新し、`manifest.dsl.effect_mismatch` / `manifest.dsl.category_mismatch` を解消した状態で公開する。
 
-`@dsl_export`の属性契約は[属性契約](../../../spec/compile-time/attributes.md)、DSLとmanifestの同期は[std.encodeのDSL・manifest連携](../encode/reference.md#5-dslmanifest-連携)も参照する。
+`@dsl_export`の属性契約は[属性契約](../../../spec/compile-time/attributes.md)、DSLとmanifestの同期は[DSL・manifest連携](../../../tools/reml/reference/manifest.md#5-dslmanifest-連携)も参照する。
 
 ### 14.6 Capability / Stage 連携
 
 profileの登録と互換判定、非互換時の実行前拒否、失敗の表示・transportを順に確認する。
 
-- DSL プロファイル登録と互換判定は `std.system.runtime` の capability 契約を使用する。
+- DSL プロファイル登録と互換判定は能力の検査の capability 契約を使用する。
 - `analyze_dsl_compatibility` 相当の結果が非互換なら `dsl.compatibility.failed` を生成し、CLI / LSP は実行前に失敗として扱う。
-- 失敗の表示・transport は `std.system.diagnostics` を、editor support の事前表示は [`std.tools`](../tools/reference.md) を参照する。
+- 失敗の表示・transport は診断の出力を参照する。
 
-互換判定で用いるprofileとreportは[std.systemのDSL Capability Utility](../system/reference.md#27-stdsystemruntime-dsl-capability-utility)、CLI / LSPへの表示は[std.systemの診断統合](../system/reference.md#4-stdsystemdiagnostics-cli--lsp-統合の最小契約)を参照する。
+互換判定で用いるprofileとreportは[std.systemのDSL Capability Utility](../../../runtime/reference/diagnostics-audit-capabilities.md#27-stdsystemruntime-dsl-capability-utility)、CLI / LSPへの表示は[std.systemの診断統合](../../../runtime/reference/diagnostics-audit-capabilities.md#4-stdsystemdiagnostics-cli--lsp-統合の最小契約)を参照する。
 
 ### 14.7 実行計画連携
 
@@ -2118,7 +2104,7 @@ planとresource limitの検証結果をDSL実行へ反映し、計画の不整�
 
 - actor / VM を含む DSL 実行は `with_execution_plan` / `with_resource_limits`（[`std.concurrency`](../concurrency/reference.md)）の検証結果を反映する。
 - `ExecutionPlan` 不整合は `async.plan.invalid` として返し、DSL / execution graph の issue へ接続する。
-- execution plan の意味論は `std.concurrency` と `std.system.runtime` を参照し、具体 kit 実装そのものは本章の正本範囲に含めない。
+- execution plan の意味論は `std.concurrency` と能力の検査を参照し、具体 kit 実装そのものは本章の正本範囲に含めない。
 
 **3つの検証と失敗時の扱い。**
 
@@ -2137,14 +2123,11 @@ planとresource limitの検証結果をDSL実行へ反映し、計画の不整�
 埋め込みDSLを利用する入口と、DSLを開発するための支援APIを分ける。旧利用面の移行先は、次の方針に従う。
 
 - 旧 DSL 利用面は、主に `std.parse.embedded` へ移す。
-- test 支援、LSP 支援、reference kit は別の移行先を明記し、単一入口のまま再現しない。
-- 新規仕様・新規サンプルでは `std.parse.embedded` を利用面の正準入口とし、開発支援 API は `std.tools.*` を参照する。
+- 新規仕様・新規サンプルでは `std.parse.embedded` を利用面の正準入口とする。
 
 | 調べたいこと | 参照先 | 参照先で扱う範囲 |
 | --- | --- | --- |
 | 埋め込みDSLの利用 | [本節の初期API範囲](#143-初期-api-範囲) | `std.parse.embedded`の利用面 |
-| test / LSPによる開発支援 | [`std.tools.test`](../tools/reference.md#5-stdtoolstest)、[`std.tools.lsp`](../tools/reference.md#6-stdtoolslsp) | parserの検証、editor向け支援 |
-| reference kitの例示 | [std.tools §7](../tools/reference.md#7-内部実装注記-reference-kit-の例示) | 内部実装・教育用サンプルとしての位置付け |
 
 ### 14.9 可観測性と監査の最小契約
 
@@ -2157,7 +2140,7 @@ planとresource limitの検証結果をDSL実行へ反映し、計画の不整�
 
 **契約と運用の読み分け。** 共有キーは、監査・診断・メトリクスを横断して情報を関連付ける名前である。`AuditReference`の2つの項目は診断と監査イベントの相互参照を要求し、4つのメトリクス名はgraph実行の可観測性のために予約する。
 
-診断の内容モデルは[std.errors §8](../errors/reference.md#8-stderrorsdiagnostic)、監査の内容モデルと相関IDは[std.system §6](../system/reference.md#6-stdsystemaudit-auditenvelope)を参照する。data / order edgeを持つ実行依存グラフの機械可読形状は[`execution-graph.schema.json`](../../../compiler/execution/schemas/execution-graph.schema.json)を参照する。
+診断の内容モデルは[std.errors §8](../errors/reference.md#8-stderrorsdiagnostic)、監査の内容モデルと相関IDは[std.system §6](../../../runtime/reference/diagnostics-audit-capabilities.md#6-stdsystemaudit-auditenvelope)を参照する。data / order edgeを持つ実行依存グラフの機械可読形状は[`execution-graph.schema.json`](../../../compiler/execution/schemas/execution-graph.schema.json)を参照する。
 
 具体的な監視方法は[DSLパフォーマンスプレイブック](../../../docs/guides/dsl/dsl-performance-playbook.md#2-モニタリングとアラート)を参照する。同ガイドの表にある数値はしきい値の例であり、本節で固定する既定値ではない。
 
@@ -2180,7 +2163,7 @@ planとresource limitの検証結果をDSL実行へ反映し、計画の不整�
 | --- | --- |
 | ステータス | 正式仕様 |
 | 効果タグ | `effect {diagnostic}`, `effect {trace}`, `effect {audit}` |
-| 契約参照モジュール | `std.parse`, `std.errors.diagnostic`, `std.system.diagnostics`, `std.system.audit` |
+| 契約参照モジュール | `std.parse`, `std.errors.diagnostic` |
 | 相互参照 | [`std.parse`](reference.md), [`std.system`](../system/reference.md) |
 
 ### 15.2 位置付け
@@ -2190,9 +2173,9 @@ planとresource limitの検証結果をDSL実行へ反映し、計画の不整�
 - `std.parse.recovery` は `recover`、同期点、回復糖衣、FixIt、recover metadata の正本である。
 - IDE / LSP と build / CI で mode を切り替える契約を扱う。
 - 回復解析の意味論は本節に残し、診断モデルの最終正本は `std.errors.diagnostic` を参照する。
-- transport / render は `std.system.diagnostics`、監査 event / metadata naming は `std.system.audit` を参照する。
+- transport / render は診断の出力、監査 event / metadata naming は監査の記録を参照する。
 
-診断の内容モデルは[std.errors §8](../errors/reference.md#8-stderrorsdiagnostic)、CLI / LSPへの出力は[std.system §4](../system/reference.md#4-stdsystemdiagnostics-cli--lsp-統合の最小契約)、監査の内容モデルと命名は[std.system §6](../system/reference.md#6-stdsystemaudit-auditenvelope)を参照する。IDE / LSPとbuild / CIでのmode切替は、これらの出力先の違いと区別して読む。
+診断の内容モデルは[std.errors §8](../errors/reference.md#8-stderrorsdiagnostic)、CLI / LSPへの出力は[std.system §4](../../../runtime/reference/diagnostics-audit-capabilities.md#4-stdsystemdiagnostics-cli--lsp-統合の最小契約)、監査の内容モデルと命名は[std.system §6](../../../runtime/reference/diagnostics-audit-capabilities.md#6-stdsystemaudit-auditenvelope)を参照する。IDE / LSPとbuild / CIでのmode切替は、これらの出力先の違いと区別して読む。
 
 ### 15.3 初期 API 範囲
 
@@ -2287,8 +2270,8 @@ LSPでは `initializationOptions.reml.syntaxLimits` に `maxDiagnostics` と `ma
 旧parser章の内容は、回復解析・診断・出力・監査の責務に分けて参照する。移行後の正本は次のとおりである。
 
 - 旧 parser 章の error / recovery / diagnostic integration を `std.parse.recovery` へ移す。
-- diagnostics の最終公開面は `std.errors.diagnostic` と `std.system.diagnostics` を参照する。
-- audit 相関や recovery event naming は `std.system.audit` と整合させる。
+- diagnostics の最終公開面は `std.errors.diagnostic` と診断の出力を参照する。
+- audit 相関や recovery event naming は監査の記録と整合させる。
 
 回復操作の範囲は[§15.3](#153-初期-api-範囲)、診断情報・進捗・上限・所有権は[§15.4](#154-構造化診断契約)を参照する。診断の内容、出力、監査それぞれの正本への導線は[§15.2](#152-位置付け)にまとめる。
 
@@ -2300,7 +2283,7 @@ LSPでは `initializationOptions.reml.syntaxLimits` に `maxDiagnostics` と `ma
 | --- | --- | --- |
 | モジュールの責務 | [§16.2](#162-位置付け) | 式parser・優先順位表と診断生成の分担 |
 | builderの署名と利用条件 | [§16.3](#163-初期-api-範囲) | 正準`PrecedenceBuilder`と互換`OpBuilder` |
-| recovery / CSTとの接点 | [§16.4](#164-設計補足) | 関連契約と旧token-table builderの扱い |
+| recoveryとの接点 | [§16.4](#164-設計補足) | 関連契約と旧token-table builderの扱い |
 | 基本的なcommit境界 | [§8.1.2](#812-commit終端診断補助-api) | `cut` / `cut_here`などの基本操作 |
 
 ### 16.1 仕様メタデータ
@@ -2309,7 +2292,7 @@ LSPでは `initializationOptions.reml.syntaxLimits` に `maxDiagnostics` と `ma
 | --- | --- |
 | ステータス | 正式仕様 |
 | 効果タグ | `@pure`, `effect {diagnostic}` |
-| 契約参照モジュール | `std.parse`, `std.errors.diagnostic`, `std.system.diagnostics` |
+| 契約参照モジュール | `std.parse`, `std.errors.diagnostic` |
 | 相互参照 | [`std.parse`](reference.md), [`std.text`](../text/reference.md) |
 
 ### 16.2 位置付け
@@ -2318,9 +2301,9 @@ LSPでは `initializationOptions.reml.syntaxLimits` に `maxDiagnostics` と `ma
 
 - `std.parse.op` は precedence builder、committed / cut、operator-level semantics の正本である。
 - 一般利用者向けの基本 combinator からは切り離し、式 parser と演算子優先順位表に集中する。
-- diagnostic integration は parse 章に残すが、report 生成そのものは `std.system.diagnostics` を参照する。
+- diagnostic integration は parse 章に残すが、report 生成そのものは診断の出力を参照する。
 
-`PrecedenceBuilder`と互換`OpBuilder`の適用範囲・所有権・公開名は[§16.3](#163-初期-api-範囲)、消費とcommitの一般規則は[§8.2](#82-消費コミットの意味論)を参照する。診断の内容モデルは[std.errors §8](../errors/reference.md#8-stderrorsdiagnostic)、提示・transportは[std.system §2](../system/reference.md#2-stdsystemdiagnostics-diagnostic-ハイライト統合)を参照する。
+`PrecedenceBuilder`と互換`OpBuilder`の適用範囲・所有権・公開名は[§16.3](#163-初期-api-範囲)、消費とcommitの一般規則は[§8.2](#82-消費コミットの意味論)を参照する。診断の内容モデルは[std.errors §8](../errors/reference.md#8-stderrorsdiagnostic)、提示・transportは[std.system §2](../../../runtime/reference/diagnostics-audit-capabilities.md#2-stdsystemdiagnostics-diagnostic-ハイライト統合)を参照する。
 
 ### 16.3 初期 API 範囲
 
@@ -2381,125 +2364,17 @@ configのschemaとsnapshot・live handleに関する既決条件は[P50-013の�
 
 ### 16.4 設計補足
 
-旧token-table builderを互換経路として残し、消費・commit、診断、CST、回復解析との接続をそれぞれの正本へ対応付ける。
+旧token-table builderを互換経路として残し、消費・commit、診断、回復解析との接続をそれぞれの正本へ対応付ける。
 
 - 旧 parser 章の token-table builder は `OpBuilder` 互換経路として `std.parse.op` に保持する。
 - committed / cut / expected set の説明は `std.errors.diagnostic` と整合させる。
-- CST や recovery との接点は `std.parse.cst` と `std.parse.recovery` を参照する。
+- recovery との接点は `std.parse.recovery` を参照する。
 
-builderの条件は[§16.3](#163-初期-api-範囲)、消費とcommitの一般規則は[§8.2](#82-消費コミットの意味論)、回復と構造化診断は[§15.4](#154-構造化診断契約)を参照する。CSTとの接点は、続く[§17](#17-stdparsecst)で扱う。
-
-## 17. `std.parse.cst`
-
-CSTは、tokenやtriviaを含む具体構文の情報を扱う。ASTとの対応を付け、入力を失わずに扱うための契約を本節にまとめる。
-
-| 調べたいこと | 参照先 | 扱う内容 |
-| --- | --- | --- |
-| 型と解析入口 | [§17.3](#173-初期-api-範囲) | node・trivia・ASTとの組、CSTを得るrunner |
-| 保持内容・表現・提供範囲 | [§17.4](#174-設計補足) | lossless sourceと所有、内部incremental設計と公開面の境界 |
-| 埋め込みDSLとの接続 | [§14.4](#144-設計補足) | embedded側のsnapshotとCST正本の分担 |
-| CSTからの整形・表示 | [std.text §12.5](../text/reference.md#125-cst-printer) | CSTを`Doc`へ変換するprinter |
-
-### 17.1 仕様メタデータ
-
-| 項目 | 内容 |
-| --- | --- |
-| ステータス | 正式仕様 |
-| 効果タグ | `@pure`, `effect {diagnostic}`, `effect {trace}` |
-| 契約参照モジュール | `std.parse`, `std.text.pretty`, `std.errors.diagnostic` |
-| 相互参照 | [`std.parse`](reference.md), [`std.text`](../text/reference.md), [`std.system`](../system/reference.md) |
-
-### 17.2 位置付け
-
-構文情報を保持するCSTの契約と、CSTを利用して整形・表示する側の契約を分ける。埋め込みDSLもCSTの利用者として読む。
-
-- `std.parse.cst` は CST node、trivia、lossless parse、AST linking 規約の正本である。
-- 埋め込み DSL でも CST を利用できるが、CST 自体は embedded 専用機能ではないため独立責務として扱う。
-- formatter、doc 抽出、incremental rebuild、syntax highlight のような利用者は本節を参照する。
-- pretty printer への変換は `std.text.pretty` を参照する。
-
-公開表現と内部実装の境界、incrementalな利用の提供範囲は[§17.4](#174-設計補足)を参照する。診断の内容・出力・監査の正本は[§15.2](#152-位置付け)から辿れる。
-
-### 17.3 初期 API 範囲
-
-CSTとtriviaの型、ASTとCSTを対応付ける結果、解析入口の順に示す。
-
-**CSTとtriviaの型。**
-
-- `CstNode`, `CstChild`
-- `Trivia`, `TriviaKind`
-
-**runnerが生成する結果。**
-
-- `CstOutput<T> = { ast: T, cst: CstNode }`。fieldはreadonlyであり、`ast`と`cst`は通常のReml record所有権に従う。整合した組は`run_with_cst`系だけが生成し、利用者によるrecord literal構築は許可しない。
-
-**解析入口。**
-
-- `run_with_cst`, `run_with_cst_shared`
-
-| 入口 | 入力 | 返値 |
-| --- | --- | --- |
-| `run_with_cst` | `Parser<T>`、`string`、`RunConfig` | `ParseResult<CstOutput<T>>` |
-| `run_with_cst_shared` | `Parser<T>`、`string`、`RunConfig` | `ParseResult<CstOutput<T>>` |
-
-2つは別の正準入口であり、いずれも公開入力型は`string`である。parser・入力・configは呼出し中だけborrowし、lossless sourceを含むownedな結果を返す。外側の結果を解放した後も、取り出して保持したASTや`CstNode`のownerは生存する。これらの借用・所有と入口のidentityは[P50-005の判断](decisions/p50-parse-portable-std-test-only-005-architecture-decision.md)を読み合わせる。
-
-CSTの保持levelとopaque表現は[§17.4](#174-設計補足)、`Doc`への変換は[std.text §12.5](../text/reference.md#125-cst-printer)を参照する。公開型の登録・生成制限、runnerの結果と保持内容、pretty consumerへの接続、所有権と各engineの対応は実行台帳F342で照合する。
-
-### 17.4 設計補足
-
-公開CSTの保持・所有、treeの内部設計、LSPへの接続を分けて読む。ここでいうgreen treeは構文要素を保持するimmutableなtree、red facadeはgenerationと出現位置を使ってそのtreeを参照する内部の窓口である。
-
-| 対象 | この節で確認する内容 | 公開面との関係 |
-| --- | --- | --- |
-| 公開CST | sourceの保持、opaqueな所有値、runnerと解放 | 公開型と生成制限は[§17.3](#173-初期-api-範囲)も参照する |
-| green / redの内部設計 | kind・identity、資源上限、edit、世代を揃えたpublish | 内部のtree表現・更新手順であり、任意parser planの公開incremental APIを定めない |
-| frontend LSP | 明示opt-in、range変換、cache無効化、診断の取得元 | experimentalな接続。公開availabilityとの境界は末尾で確認する |
-
-**章の移管と責務。** CSTの構造を保持する責務と、埋め込み利用・診断表示の責務を分ける。
-
-- 旧 parser 章の `CST と Trivia` 節を `std.parse.cst` へ移す。
-- 埋め込み DSL 側が必要とする CST 境界契約は本章の `std.parse.embedded` 節から参照する形に整理する。
-- diagnostics の表示や transport は `std.system.diagnostics` 側へ委譲する。
-
-埋め込み側とのCST正本の分担は[§14.4](#144-設計補足)、診断内容と表示・transportの分担は[§15.2](#152-位置付け)を参照する。
-
-**公開CSTの保持と所有。** 次の保持・解放の契約は公開`CstNode`とCST runnerについて定める。
-
-- 公開`CstNode`はimmutableかつopaqueな所有値とする。現行v1はlossless source内容をroot単位で所有し、Remlの参照カウントで共有する。versioned immutable green tree、generation、red facadeはincremental CST昇格時の内部設計であり、現行の公開表現契約には含めない。token textはsource byte spanまたはowned synthetic textであり、trivia、error、missing、syntheticを独立に表現する。
-- CST実行routeは保持levelを明示しなければならない。`run_with_cst`と`run_with_cst_shared`はいずれも`owned-arc-source-lossless`で、入力をbyte-for-byte再現できるsource内容をCstNode lifetimeまで保持する。`CstOutput`をdropした後も、取り出して保持した`cst`は`std.text.pretty.cst_doc`へ渡せる。
-- native `CstNode` carrierはRemlのforeign-owner ARCとし、通常のretain / last-owner releaseで自動解放する。旧tooling向けの`reml_parse_green_cst_release_v1`はpayloadだけを冪等に無効化し、double releaseをfalseでfail-closedにする。整数IDとprocess-global registryは公開ABIにも実装にも用いない。
-
-sourceからCSTを得る入口は[§17.3](#173-初期-api-範囲)、保持したCSTを`Doc`へ変換する入口は[std.text §12.5](../text/reference.md#125-cst-printer)を参照する。
-
-**treeの構築・identity・資源上限。** 構文要素の同定、sourceの再現、構築時の停止条件をまとめる。
-
-- stable kind IDは予約kindとnamespace/nameから決定するnamed kindに分ける。node identityはformat、kind、span、flags、子identity/tokenから決定し、pointerや構築順を含めない。
-- parser/lexer event streamからtreeを構築し、semantic AST actionをgreen builderへ渡さない。formatterはsource tokenだけを順にrenderし、synthetic recovery tokenを元sourceへ混入させない。
-- node数、tree depth、synthetic byte数に上限を持ち、超過時は`parse.green.*`resource診断で停止する。
-
-**内部の差分更新と世代の公開。** edit後のtreeだけでなく、診断とconsumer cacheも同じgenerationとして扱う。
-
-- read-only red facadeはtree generationとoccurrence path、parent / child / sibling traversal、stale generation拒否を持つ。canonical UTF-8 byte editはrange / resource validation、非変更failure、classified fallbackを持ち、full reparseをcorrectness oracleとする。
-- tree、diagnostic sidecar、semantic-token / formatter cacheは同一generationへ原子的にpublishする。changed rootのdiagnosticを再生成し、prefixを保持、suffixのprimary / secondary / recovery action / fix spanを移動する。局所性やshift safetyを証明できないcacheはinvalidatedにする。
-
-次の性能数値は、2026-08-30の`lossless-lines-v1`に対する内部gateの測定記録である。5,000行の代表sourceを用いた5 process ×500 editと、別processの1,000行・10,000 editを対象とし、任意parser planや全入力の性能保証を表す数値ではない。
-
-- additive relative Green v2はtext length / source content identity、red prefix-sum range、挿入・削除後のsuffix Arc reuseを実装する。line-local editは5 process ×500 editでadoption 100%、p95 / p99がfull parse比0.444839 / 0.468315、別10,000 editでRSS 16,891,904 bytesの内部gateを通過した。Green v1は互換維持する。
-
-測定条件と採用runはPH4 S4.12〜S4.13の記録を参照する。同記録に残る診断・cacheの「未接続」はS4.13時点の状態であり、後続段階の統合・LSP接続を含む判定は[PH4完了判定](decisions/PH4-incremental-cst-red-facade.md)で確認する。Green v1の互換維持と、内部基盤のpassを公開APIの昇格へ読み替えない。
-
-**experimental LSPと公開availability。** LSPのopt-in接続と、公開`std.parse.cst`の利用可能範囲を区別する。
-
-- LSPの `didChange` は、開いている文書の版より新しい通知を適用する。同じ版や古い版の通知を受け取った場合は、現在の文書・構文木・診断を保持する。
-- frontend LSPは`initializationOptions.reml.incrementalCst: true`の明示指定時だけrelative line sessionを`didChange`へ接続する。UTF-16 rangeはvalidated byte editへ変換し、semantic token / document formatter cacheはgeneration単位で無効化する。parser diagnosticは現段階では毎回full parser oracleからpublishする。無指定時は従来経路である。
-- このLSP接続はexperimentalであり、公開`std.parse.cst` incremental APIではない。general parser planの局所root認定と公開ABIが未昇格なので、現行`std.parse` availabilityは`full-reparse-only`を維持する。
-
-公開型・生成制限・source保持・prettyと所有権の照合残件は実行台帳F342で追跡する。
+builderの条件は[§16.3](#163-初期-api-範囲)、消費とcommitの一般規則は[§8.2](#82-消費コミットの意味論)、回復と構造化診断は[§15.4](#154-構造化診断契約)を参照する。
 
 ## 18. `reml-official-parse` tooling package
 
-このpackageは、文書の解析結果とCST・source map・diagnosticsをsnapshotとして扱うための公開面である。[§17のCST](#17-stdparsecst)との違いは、独立packageとしての有効化条件と、document versionに結び付いたsnapshot・更新APIを持つ点にある。
+このpackageは、文書の解析結果とCST・source map・diagnosticsをsnapshotとして扱うための公開面である。独立packageとして有効化し、document versionに結び付いたsnapshotと更新APIを持つ。
 
 | 読む順 | 確認する内容 | 対応する節 |
 | --- | --- | --- |
@@ -2516,7 +2391,7 @@ sourceからCSTを得る入口は[§17.3](#173-初期-api-範囲)、保持した
 
 **既存型とAPIのidentity。** packageが追加する型と、既存定義を再利用する型を区別する。
 
-`Parser<T>`は本章の`std.parse.Parser<T>`、`Diagnostic`は`std.errors.Diagnostic`のidentityを再利用する。packageは同名型をshadowしない。`std.tools.lsp.diagnostic`はLSP用constructorであり、tooling parse結果から診断一覧を読むAPIとは別identityである。
+`Parser<T>`は本章の`std.parse.Parser<T>`、`Diagnostic`は`std.errors.Diagnostic`のidentityを再利用する。packageは同名型をshadowしない。
 
 ### 18.2 公開型と署名
 
@@ -2587,9 +2462,9 @@ snapshotの不変性と更新条件は[§18.3](#183-snapshotとincremental-edit)
 
 diagnosticsはsource順、同一位置ではstable code順とし、`max_diagnostics`を超えない。CST、source map、diagnosticsは同一document versionへ束縛し、世代の異なるcacheを混在させない。
 
-`diagnostics` が返す `Diagnostic` では、`primary` が元のUTF-8バイト範囲を示し、`extensions["parse.document"]` にスナップショットの `source_id` と `version` を保持する。LSP通知を構築する規則は[std.tools §6.1](../tools/reference.md#61-officialparsetoolingdiagnostics-への製品境界)に従う。
+`diagnostics` が返す `Diagnostic` では、`primary` が元のUTF-8バイト範囲を示し、`extensions["parse.document"]` にスナップショットの `source_id` と `version` を保持する。LSP通知への変換は、使うプログラムで行う。
 
-処理の順序は、旧snapshotに対する全changeの検査、新textの構築、limitとparseの再検証、successorの公開である。複数changeのrangeを、先に適用したchangeで変化した位置へ読み替えない。このdocument versionに束縛された公開snapshotと、[§17.4](#174-設計補足)の内部green/red・experimental LSPのgenerationを混同しない。
+処理の順序は、旧snapshotに対する全changeの検査、新textの構築、limitとparseの再検証、successorの公開である。複数changeのrangeを、先に適用したchangeで変化した位置へ読み替えない。
 
 ### 18.4 ABIとtarget境界
 
@@ -2611,6 +2486,6 @@ package・identity・snapshotとABIの既決事項は[P50 official parseの設�
 
 旧`2-5-core-parser.md`のパーサー型、入力、span、実行設定、基本combinatorは、本章の`std.parse`基礎面へ引き継いでいる。旧advanced節の内容も、本章後半の`std.parse.*`各節から読む。これらは文書構成の移行履歴である。
 
-lexer境界の`lexeme` / `symbol` / `with_space` / `space_id`は、基礎面で扱う機能として残す。各表記と公開入口・sugarの対応は§3とF309を参照する。embedded DSLの通常利用は`std.parse.embedded`、derive / test / LSPの支援は`std.tools.syntax` / `std.tools.test` / `std.tools.lsp`が担当する。
+lexer境界の`lexeme` / `symbol` / `with_space` / `space_id`は、基礎面で扱う機能として残す。各表記と公開入口・sugarの対応は§3とF309を参照する。embedded DSLの通常利用は`std.parse.embedded`が担当する。
 
 旧`Core.Parser`から`Core.Parse`へのalias案内は、旧APIの移行時点の説明として読む。5.0.0での旧API互換終了に従い、現在の公開入口は`std.parse`である。現行`std.parse`内の名前互換は§8.3.1で別に定める。

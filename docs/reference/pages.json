@@ -56,6 +56,8 @@
   "docs/reference/stdlib/std-db.md": "libraries/std/db/reference.md",
   "docs/reference/stdlib/std-encode.md": "libraries/std/encode/reference.md",
   "docs/reference/stdlib/std-errors.md": "libraries/std/errors/reference.md",
+  "docs/reference/stdlib/base.md": "libraries/base/README.md",
+  "docs/reference/stdlib/base-intrinsics.md": "libraries/base/intrinsics/reference.md",
   "docs/reference/stdlib/std-interop.md": "libraries/std/interop/reference.md",
   "docs/reference/stdlib/std-io.md": "libraries/std/io/reference.md",
   "docs/reference/stdlib/std-math.md": "libraries/std/math/reference.md",
@@ -68,7 +70,6 @@
   "docs/reference/stdlib/std-testing.md": "libraries/std/testing/reference.md",
   "docs/reference/stdlib/std-text.md": "libraries/std/text/reference.md",
   "docs/reference/stdlib/std-time.md": "libraries/std/time/reference.md",
-  "docs/reference/stdlib/std-tools.md": "libraries/std/tools/reference.md",
   "docs/reference/stdlib/stdlib-overview.md": "libraries/std/stdlib-overview.md",
   "docs/reference/stdlib/stdlib-selection-and-layering.md": "libraries/std/stdlib-selection-and-layering.md"
 }

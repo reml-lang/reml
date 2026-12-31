@@ -102,7 +102,7 @@ fn basic_docs(root: &Path) -> Result<()> {
     )
 }
 
-pub(super) fn binary(root: &Path, variable: &str, owner: &str, name: &str) -> Result<PathBuf> {
+pub(crate) fn binary(root: &Path, variable: &str, owner: &str, name: &str) -> Result<PathBuf> {
     let path = env::var_os(variable).map(PathBuf::from).unwrap_or_else(|| {
         let dir = env::var_os("CARGO_TARGET_DIR")
             .map(PathBuf::from)

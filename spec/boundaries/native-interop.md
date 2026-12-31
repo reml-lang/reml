@@ -36,7 +36,7 @@ extern "C" {
 
 これは宣言の構文を示す断片です。実際に結合・実行するには、外部symbolを指定する `@link_name`、pointerの所有権契約、targetとABIの対応なども必要です。
 
-`CPtr<T>` と `CMutPtr<T>` を引数や戻り値に指定した場合は、非 null の C アドレスを直接受け渡します。null を受け渡す場合は `Option<CPtr<T>>` または `Option<CMutPtr<T>>` を使います。参照先の有効性は呼び出し元と C 側で保証します。 [C オブジェクトポインタ](../../libraries/std/interop/reference.md#75-stdinteropcpointer)
+`CPtr<T>` と `CMutPtr<T>` を引数や戻り値に指定した場合は、非 null の C アドレスを直接受け渡します。null を受け渡す場合は `Option<CPtr<T>>` または `Option<CMutPtr<T>>` を使います。参照先の有効性は呼び出し元と C 側で保証します。 [C オブジェクトポインタ](../../libraries/base/intrinsics/reference.md)
 
 `...` は可変長引数の表記ですが、構文として記述できることとbackendで実行対象に選べることは別です。
 
@@ -105,7 +105,7 @@ unsafe fn invoke(read: unsafe fn(CPtr<Node>) -> i32, node: CPtr<Node>) -> i32 =
 
 通常の `fn` の本体に `unsafe` を書いた場合は `unsafe` 効果を推論し、関数の呼び出し契約は通常のままです。`!{unsafe}` は効果の明示です。内部の `ffi` などの効果と Capability の条件も適用します。 [登録済みポインタの操作ごとの契約](../../libraries/std/interop/reference.md#931-p31-raw-guard境界)
 
-前置形は `try` と同じ単項の優先順位です。`unsafe node.value + 1` は `(unsafe node.value) + 1` と読みます。逆向きパイプの呼び出しを囲む場合は `unsafe (read_value() <| node)` と書きます。代入や複数の文は `unsafe { ... }` に置きます。ラムダ本体の操作は、ラムダ本体の `unsafe` で囲みます。 [呼び出しと効果の検査](#d1-ffi-と-unsafe-ブロック) · [C ポインタの操作](../../libraries/std/interop/reference.md#75-stdinteropcpointer)
+前置形は `try` と同じ単項の優先順位です。`unsafe node.value + 1` は `(unsafe node.value) + 1` と読みます。逆向きパイプの呼び出しを囲む場合は `unsafe (read_value() <| node)` と書きます。代入や複数の文は `unsafe { ... }` に置きます。ラムダ本体の操作は、ラムダ本体の `unsafe` で囲みます。 [呼び出しと効果の検査](#d1-ffi-と-unsafe-ブロック) · [C ポインタの操作](../../libraries/base/intrinsics/reference.md)
 
 <a name="f43-unsafe-と-ffi"></a>
 <a name="unsafe-と-ffi"></a>
@@ -152,7 +152,7 @@ fn corrected_value() -> u32 {
 
 `CPtr<T>`、`CMutPtr<T>` と、それらを一度 `Option` で包んだ型のフィールドは C ポインタを一つ格納します。`struct Node { value: i32, next: Option<CMutPtr<Node>> }` のように、ポインタを介して宣言中の型を参照できます。関数ポインタの `FnPtr<Args, Ret>` と `Option<FnPtr<Args, Ret>>` もフィールドにできます。`None` は C の null を表します。
 
-C ポインタどうしと `FnPtr` どうしの `==` と `!=` は、番地が同じかを比べます。`None` は `None` とだけ等しくなります。`Option`、`List`、タプル、レコード、`struct`、直和型の中のポインタも、同じ規則で比べます。参照先の内容は読まないので、`unsafe` は要りません。 [適合例](cases/ffi/pointer-equality.reml)。操作の一覧は次を参照してください。 [C ポインタの操作](../../libraries/std/interop/reference.md#75-stdinteropcpointer)
+C ポインタどうしと `FnPtr` どうしの `==` と `!=` は、番地が同じかを比べます。`None` は `None` とだけ等しくなります。`Option`、`List`、タプル、レコード、`struct`、直和型の中のポインタも、同じ規則で比べます。参照先の内容は読まないので、`unsafe` は要りません。 [適合例](cases/ffi/pointer-equality.reml)。操作の一覧は次を参照してください。 [C ポインタの操作](../../libraries/base/intrinsics/reference.md)
 
 <a name="c-ポインタの先の値cvalue"></a>
 
@@ -161,7 +161,7 @@ C ポインタどうしと `FnPtr` どうしの `==` と `!=` は、番地が同
 C ポインタの先を値として読み書きできる型は、組み込み制約 `CValue` を満たします。総称関数で読み書きするときは、型引数にこの制約を付けます。
 
 ```reml
-use std.interop.c.pointer as C
+use base.intrinsics as C
 
 unsafe fn swap<T: CValue>(address: CMutPtr<T>, value: T) -> T = unsafe {
   let before = C.load_unchecked(address)
@@ -172,7 +172,7 @@ unsafe fn swap<T: CValue>(address: CMutPtr<T>, value: T) -> T = unsafe {
 
 数値、`bool`、C 互換構造体、`CPtr<T>`、`CMutPtr<T>`、`FnPtr<Args, Ret>`、それらを一度 `Option` で包んだ型が満たします。`char` と、`string` や `List<int>` のように Reml が中身を管理する型は満たしません。制約のない型引数や満たさない型の読み書きは `type.c_pointer.pointee_unsupported` で拒否します。
 
-`offset` と `offset_mut` は、C ポインタを要素の数だけ進めます。1個分の幅は `type(MemoryLayout<T>).stride` で、`T` には `CValue` が必要です。結果は、元の領域の中かその末尾の直後でなければならないため、`unsafe` の範囲で呼び出します。`cast` と `cast_mut` は、アドレスを変えずに参照先の型だけを変えます。変換先は受け取る側の型から決まり、決まらない場合は `type.c_pointer.cast_target_unresolved` で拒否します。読み取り用のポインタに書き込み権限を加えることはできません。 [適合例](cases/ffi/pointer-offset-cast.reml) · [操作の一覧](../../libraries/std/interop/reference.md)
+`offset` と `offset_mut` は、C ポインタを要素の数だけ進めます。1個分の幅は `type(MemoryLayout<T>).stride` で、`T` には `CValue` が必要です。結果は、元の領域の中かその末尾の直後でなければならないため、`unsafe` の範囲で呼び出します。`cast` と `cast_mut` は、アドレスを変えずに参照先の型だけを変えます。変換先は受け取る側の型から決まり、決まらない場合は `type.c_pointer.cast_target_unresolved` で拒否します。読み取り用のポインタに書き込み権限を加えることはできません。 [適合例](cases/ffi/pointer-offset-cast.reml) · [操作の一覧](../../libraries/base/intrinsics/reference.md)
 
 AOT は、この読み書きや移動を含む総称関数を、呼び出しで決まった型ごとに生成します。型ごとに生成できない呼び出しは `backend.c_pointer.generic_access_unsupported` で拒否します。型を決めた関数に書き直してください。 [適合例](cases/ffi/generic-pointer-access.reml)
 
@@ -180,11 +180,11 @@ AOT は、この読み書きや移動を含む総称関数を、呼び出しで�
 
 ### C の領域のアトミック操作
 
-複数のスレッドが同じ領域を同時に読み書きするときは、`std.interop.c.pointer` の `atomic_` で始まる操作を使います。どれも `unsafe` の範囲で直接呼び出します。
+複数のスレッドが同じ領域を同時に読み書きするときは、`base.intrinsics` の `atomic_` で始まる操作を使います。どれも `unsafe` の範囲で直接呼び出します。
 
 ```reml
 use std.concurrency.atomic.MemoryOrder
-use std.interop.c.pointer as C
+use base.intrinsics as C
 
 fn count<T: AtomicInteger>(total: CMutPtr<T>, amount: T) -> T = unsafe {
   C.atomic_fetch_add(total, amount, MemoryOrder.Relaxed)
@@ -207,7 +207,7 @@ fn count<T: AtomicInteger>(total: CMutPtr<T>, amount: T) -> T = unsafe {
 
 領域は、値の大きさの倍数の番地に置きます。別のスレッドが、同じ領域をアトミックでない操作で同時に書き換えてはいけません。どちらかに反した場合の動作は未定義です。C の側と領域を共有するときは、C の側でも `_Atomic` の操作を使います。
 
-使える経路は、ネイティブの LLVM AOT です。 [適合例](cases/ffi/pointer-atomics.reml) · [操作の一覧](../../libraries/std/interop/reference.md)
+使える経路は、ネイティブの LLVM AOT です。 [適合例](cases/ffi/pointer-atomics.reml) · [操作の一覧](../../libraries/base/intrinsics/reference.md)
 
 C と領域を共有しない値には、`std.concurrency.atomic` の `Atomic<T>` を使います。使える型、メモリ順序、戻り値はこの節と同じで、`unsafe` は要りません。 [`Atomic<T>` の適合例](cases/ffi/shared-atomic.reml) · [`Atomic<T>` の操作](../../libraries/std/concurrency/reference.md#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面)
 
@@ -215,10 +215,10 @@ C と領域を共有しない値には、`std.concurrency.atomic` の `Atomic<T>
 
 ### 値を C に預ける操作
 
-C の関数には、コールバックと一緒に `void *` を1つ受け取り、後でコールバックへ渡し返すものがあります。`std.interop.c.pointer` の `hold` は、Reml の値をこの番地に変えます。
+C の関数には、コールバックと一緒に `void *` を1つ受け取り、後でコールバックへ渡し返すものがあります。`base.intrinsics` の `hold` は、Reml の値をこの番地に変えます。
 
 ```reml
-use std.interop.c.pointer as C
+use base.intrinsics as C
 
 type Work = fn() -> ()
 type State = CMutPtr<C.Held<Work>>
@@ -255,7 +255,7 @@ fn start(thread: CMutPtr<u64>, work: Work) -> i32 = unsafe {
 
 取り戻さなかった値は解放されません。`take_held` は、1つの番地につき1回だけ呼び出します。取り戻した番地や、`hold` が返していない番地を `read_held` や `take_held` に渡した場合の動作は未定義です。実装は、分かる範囲でパニックにします。複数のスレッドから同時に `read_held` を呼べますが、`take_held` は、ほかのスレッドが使い終えてから呼び出します。
 
-使える経路は、ネイティブの LLVM AOT です。 [適合例](cases/ffi/pointer-held.reml) · [操作の一覧](../../libraries/std/interop/reference.md)
+使える経路は、ネイティブの LLVM AOT です。 [適合例](cases/ffi/pointer-held.reml) · [操作の一覧](../../libraries/base/intrinsics/reference.md)
 
 構築式は型名に続けて全フィールドを一度ずつ指定し、初期化式を記述順に評価します。フィールドを `value.field` で参照し、レコードパターンで分解できます。`with` は元の式と各更新式を一度ずつ評価し、同じ構造体型の新しい値を作ります。フィールドは不変で、`var` の束縛では値全体を再代入できます。
 
@@ -744,6 +744,6 @@ fn popcount(x: i64) -> i64 = std.interop.c.raw.ctpop_fallback(x)
 >
 > LLVM toolchain/parser/verifier、object生成、実行、全target・全optimization levelは今回実行していません。
 
-CapabilityのID、Stage、監査要件は[ランタイムの公開契約](../../libraries/std/system/reference.md#30-stdsystemruntime-runtime-bridge)を参照してください。
+CapabilityのID、Stage、監査要件は[ランタイムの公開契約](../../runtime/reference/diagnostics-audit-capabilities.md#30-stdsystemruntime-runtime-bridge)を参照してください。
 
 [この分野の適合例と期待値](cases/README.md)から受理・拒否の条件や試験の実行方法を確認できます。

@@ -234,7 +234,6 @@ impl TypecheckViolation {
             | TypecheckViolationKind::ExecutionGraphContractViolation
             | TypecheckViolationKind::UnsafeInPureContext
             | TypecheckViolationKind::UnsafeCallRequired
-            | TypecheckViolationKind::AuditMissingEffect
             | TypecheckViolationKind::IoMissingEffect
             | TypecheckViolationKind::IoBlockingMissingEffect => "effects",
             TypecheckViolationKind::ParseRecoverBranch
@@ -248,7 +247,6 @@ impl TypecheckViolation {
             | TypecheckViolationKind::OpBuilderFixityMissing => "parser",
             TypecheckViolationKind::UniqueOwnedUseAfterMove
             | TypecheckViolationKind::ScopedIoBorrowEscape => "ownership",
-            TypecheckViolationKind::RuntimeBridgeStageMismatch => "runtime",
             TypecheckViolationKind::TestContractViolation => "typecheck",
             TypecheckViolationKind::TestLint => "typecheck",
         }

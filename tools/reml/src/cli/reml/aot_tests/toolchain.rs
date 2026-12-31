@@ -47,7 +47,6 @@ pub(super) fn unavailable(
             harness_symbol: descriptor.harness_symbol.clone(),
             assertions: Vec::new(),
             attachments: Vec::new(),
-            child_cases: Vec::new(),
             stdout: String::new(),
             stderr: message.to_owned(),
             diagnostic_code: Some("execution.aot.toolchain_unavailable".into()),

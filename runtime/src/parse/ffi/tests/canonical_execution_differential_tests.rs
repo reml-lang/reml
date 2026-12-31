@@ -13,9 +13,10 @@ use super::{
     reml_std_parse_vspace0_v1, reml_std_parse_whitespace_v1, run_registered_plan,
     runtime_plan_from_ptr, string_from_value, structured_diagnostic_count,
     structured_diagnostics_json, CallbackError, CallbackHost, PlanExecutionLimits, PlanNode,
-    PlanVerifyLimits, RunConfig, WhitespaceClass,
+    PlanVerifyLimits, WhitespaceClass,
 };
 use crate::parse::run;
+use crate::run_config::RunConfig;
 use reml_parse_plan::CallbackRef;
 use reml_parse_plan::{PlanValue, RecoveryStrategy};
 

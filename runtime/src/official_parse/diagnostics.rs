@@ -2,7 +2,7 @@
 
 use super::{Snapshot, ToolingError};
 use crate::diagnostics::{from_parse_error, Diagnostic, Recoverability, Severity, SpanLabel};
-use crate::lsp::{self, LspDiagnostic, RelatedInformation};
+use crate::lsp::{self, RelatedInformation};
 use crate::parse::{ParseError, Span};
 use reml_parse_plan::{
     lexer::SourcePosition, ByteSpan, DiagnosticSeverity, PlanDiagnostic, SecondarySpan,
@@ -97,7 +97,6 @@ fn lsp_range(text: &str, start: usize, end: usize) -> Result<lsp::Range, Tooling
 
 pub(super) fn encode_publish(
     snapshot: &Snapshot,
-    additional: Vec<LspDiagnostic>,
     documents: &[(String, usize, String)],
 ) -> Result<String, ToolingError> {
     let mut sources = BTreeMap::from([(snapshot.source_id.as_str(), snapshot.text.as_str())]);
@@ -106,7 +105,7 @@ pub(super) fn encode_publish(
             return Err(ToolingError::InvalidDocument);
         }
     }
-    let mut output = Vec::with_capacity(snapshot.diagnostics.len() + additional.len());
+    let mut output = Vec::with_capacity(snapshot.diagnostics.len());
     for error in snapshot.diagnostics.iter() {
         let (diagnostic, related) = project(snapshot, error);
         let range = lsp_range(
@@ -134,7 +133,6 @@ pub(super) fn encode_publish(
             }));
         output.push(value);
     }
-    output.extend(additional);
     let version = i64::try_from(snapshot.version).map_err(|_| ToolingError::InvalidDocument)?;
     Ok(lsp::encode_publish_versioned(
         &snapshot.source_id,

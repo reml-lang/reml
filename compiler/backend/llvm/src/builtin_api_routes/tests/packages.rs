@@ -13,26 +13,6 @@ fn profile_host_resolves_to_versioned_symbols_outside_generated_core_routes() {
             "reml_profile_host_capability_manifest_v2",
         ),
         (
-            "profile.host.capability.query",
-            "reml_profile_host_capability_query_v3",
-        ),
-        (
-            "profile.host.capability.query_detail",
-            "reml_profile_host_capability_query_detail_v2",
-        ),
-        (
-            "profile.host.capability.request",
-            "reml_profile_host_capability_request_v2",
-        ),
-        (
-            "profile.host.capability.require",
-            "reml_profile_host_capability_require_v2",
-        ),
-        (
-            "profile.host.capability.revoke",
-            "reml_profile_host_capability_revoke_v2",
-        ),
-        (
             "profile.host.capability.shutdown",
             "reml_profile_host_capability_shutdown_v2",
         ),
@@ -468,18 +448,9 @@ fn profile_web_resolves_to_separate_versioned_symbols_and_release_functions() {
 fn profile_platform_resolves_to_separate_versioned_symbols_and_release_functions() {
     for (path, symbol) in [
         ("std.platform.adapter", "reml_profile_platform_adapter_v1"),
-        (
-            "std.platform.capability",
-            "reml_profile_platform_capability_v2",
-        ),
-        (
-            "std.platform.capability_detail",
-            "reml_profile_platform_capability_detail_v1",
-        ),
         ("std.platform.close", "reml_profile_platform_close_v1"),
         ("std.platform.invoke", "reml_profile_platform_invoke_v1"),
         ("std.platform.open", "reml_profile_platform_open_v1"),
-        ("std.platform.require", "reml_profile_platform_require_v2"),
     ] {
         assert_eq!(
             resolve_direct_symbol(StdApiId::from_canonical_path(path)),
@@ -507,7 +478,7 @@ fn platform_routes_classify_thirty_three_direct_six_custom_and_four_unsupported(
             .iter()
             .filter(|r| r.route == "direct_native")
             .count(),
-        33
+        31
     );
     assert_eq!(
         generated_v3_platform::ROUTES
@@ -568,8 +539,6 @@ fn platform_routes_classify_thirty_three_direct_six_custom_and_four_unsupported(
         "std.platform.system.process.wait",
         "std.platform.system.process.wait_with_options",
         "std.platform.system.daemon.write_pid_file",
-        "std.platform.system.env.has_capability",
-        "std.platform.system.env.platform_info",
         "std.platform.system.env.remove_env",
     ] {
         let route = generated_v3_platform::ROUTES

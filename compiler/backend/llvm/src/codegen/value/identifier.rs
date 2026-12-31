@@ -33,10 +33,6 @@ pub(in crate::codegen) fn emit(
         if let Some(value) = super::field::try_native_nullary_value(ty, std_api_id, ssa) {
             return value;
         }
-        if let Some(kind) = super::super::builtin::lsp::severity_value_kind(std_api_id) {
-            return super::super::builtin::lsp::severity(kind, &[], ssa)
-                .expect("LSP severity is a zero-argument value");
-        }
         if let Some(value) = recursive_parser(&name, ty, ssa) {
             return value;
         }
@@ -433,7 +429,7 @@ fn is_direct_native_callee(name: &str, std_api_id: Option<StdApiId>) -> bool {
         .and_then(builtin_api_routes::resolve_direct_symbol)
         .is_some()
         || std_api_id.and_then(builtin_api_routes::resolve).is_some()
-        || (name.starts_with("std.")
+        || (reml_contracts::stdlib_api::is_library_path(name)
             && builtin_api_routes::resolve(StdApiId::from_canonical_path(name)).is_some())
         || reml_contracts::stdlib::v3::profile_host_direct_symbol(name).is_some()
         || reml_contracts::stdlib::v3::profile_gpu_gui_direct_symbol(name).is_some()

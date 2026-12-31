@@ -22,8 +22,6 @@ node dev/book_examples/check.mjs --check \
 
 V05のexperimental effect fixtureは明示stage/realmを正準とし、handler oracleは利用可能engineだけを成功判定へ算入する。
 
-検証器は、V08のスナップショット正本を `docs/books/programming/examples/V08/fixtures/snapshots` から読み込む。V08の例を単独で実行する場合は、そのディレクトリを `REML_SNAPSHOT_ROOT` に指定する。
-
 [移行記録](../../../migration/source.json)の `book_fixtures` には、7件の入力について移行時の `source_path` と SHA-256、現在の `path` を記載している。保存されたコマンドの `examples/book/` は、実行時に `docs/books/programming/examples/` と読み替える。
 
 第15巻の [program-design-evidence-bundle.json](V15/fixtures/program-design-evidence-bundle.json) は、以前の再編で `fixture` の先頭が `examples/` から `tests/examples/` に変わった。移行時の SHA-256 は、初回コミット `e8a6df4a2` の `examples/book/V15/fixtures/program-design-evidence-bundle.json` と照合する。

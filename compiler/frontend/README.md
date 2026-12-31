@@ -18,10 +18,6 @@
 - `reml_frontend` の `--runtime-phase` は「型検査成功後に追加診断を生成する」用途です。
 - 現行実装で実行対象になるのは次の practical シナリオのみです。
   - `tests/examples/practical/std_path/security_check/relative_denied.reml`
-  - `tests/examples/practical/std_system_runtime/capability/stage_mismatch_runtime_bridge.reml`
-  - `tests/examples/practical/std_tools_test/snapshot/basic_ok.reml`
-  - `tests/examples/practical/std_tools_test/table/basic_ok.reml`
-  - `tests/examples/practical/std_tools_test/fuzz/basic_ok.reml`
 - 上記以外の入力では runtime phase を有効にしても追加診断は生成されません。
 
 ## ビルド/テスト

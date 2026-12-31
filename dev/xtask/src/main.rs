@@ -61,7 +61,10 @@ fn run() -> Result<(), Box<dyn Error>> {
         "net-http-audit" => net_http_audit::run(rest.into_iter()),
         "check-local-info" if rest.is_empty() => local_info::run(&find_repo_root()?),
         "structure-check" if rest.is_empty() => structure_check::run(),
-        "structure-check" => Err("structure-checkは引数を取りません".into()),
+        "structure-check" if rest == ["executables"] => {
+            structure_check::check_executables(&find_repo_root()?)
+        }
+        "structure-check" => Err("structure-check の引数は executables だけです".into()),
         _ => {
             eprintln!("未知のサブコマンド: {cmd}");
             print_usage();
@@ -97,7 +100,7 @@ fn print_usage() {
     eprintln!("  stdlib-contract artifact-scan --artifact <path> [--output <path>]");
     eprintln!("  net-http-audit --log <path> [--log <path> ...] --observation-ms <ms> [--as-of <RFC3339>]");
     eprintln!("  check-local-info");
-    eprintln!("  structure-check");
+    eprintln!("  structure-check [executables]");
     eprintln!("  parse-evidence <check|generate>");
 }
 

@@ -157,9 +157,7 @@ pub(super) fn run_frontend(args: &CliArgs) -> Result<CliRunResult, Box<dyn std::
         unfiltered_exit_code,
         warning_is_failure,
         can_publish_mir,
-        test_audit_events,
         filter_stats,
-        test_diags: _test_diags,
     } = frontend_phases::process_diagnostics(
         diagnostics_entries,
         parse_only,
@@ -230,7 +228,6 @@ pub(super) fn run_frontend(args: &CliArgs) -> Result<CliRunResult, Box<dyn std::
             warning_is_failure,
             unfiltered_exit_code,
             stage_payload: &stage_payload,
-            test_audit_events,
         },
     ))
 }

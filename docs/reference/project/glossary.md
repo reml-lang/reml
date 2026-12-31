@@ -148,19 +148,19 @@
 ### Capability と提供元
 
 - **Capability（権限・機能）** — 実行環境の機能と、その利用に必要な許可を照合するための識別単位。効果タグが計算で起こり得る作用を表す一方、Capability の要求は利用に必要な ID と段階を示す。 [Capability の同一性と実行時の照合](../../../spec/control/effects.md#42-capability-identity)
-- **Capability Registry** — GC、I/O等の機能の識別子、実装ハンドル、記述情報を登録・照会するレジストリ。Stageや効果、提供者の情報を診断・監査へ渡す。[std.system §21](../../../libraries/std/system/reference.md#21-stdsystemruntime-capabilityregistry)を参照。
-- **Capability Handle** — 機能の種類と、その実装を包む値。`CapabilityHandle` は `Io` 等のcaseを持つ和型で、各caseのtypedハンドルは不透明な型である。利用者は種類を区別できるが、内部の関数テーブルやメモリ配置には依存しない。[std.system §21.1](../../../libraries/std/system/reference.md#211-capabilityhandle)を参照。
-- **Capability Stage（`StageId`）** — 機能の成熟度。公開値は `Experimental`、`Beta`、`Stable` の順で、必要な段階は `StageRequirement` が示す。`Experimental` の機能は明示的に有効にする。 [Stage と Capability の検証](../../../libraries/std/system/reference.md#22-stdsystemruntime-stage-と-capability-検証)
-- **StageRequirement** — 必要なStageを指定する値。`StageRequirement.Exact` は、指定した段階との一致を要求する。`StageRequirement.AtLeast` は、指定した段階以上を要求する。公開の順序は `Experimental < Beta < Stable`。[std.system §22](../../../libraries/std/system/reference.md#22-stdsystemruntime-stage-と-capability-検証)を参照。
-- **SecurityCapability** — セキュリティ機能の実装を表す不透明なハンドル。署名・許可・隔離等を記述する `CapabilitySecurity` という検証条件のrecordとは区別する。[std.system §21.1](../../../libraries/std/system/reference.md#211-capabilityhandle)と[§24](../../../libraries/std/system/reference.md#24-stdsystemruntime-security--sandbox-契約)を参照。
-- **RuntimeCapability / TargetCapability** — 能力を識別する文字列に、用途に応じた名前を付けた型alias。`RuntimeCapability` は実行系のregistryで観測する能力を表す。`TargetCapability` はコンパイル先が保証する能力を表す。既知の名前は閉じた列挙ではなく、拡張できる語彙である。取得時点の集合と、取得後の環境変更を区別する。[std.system §22](../../../libraries/std/system/reference.md#22-stdsystemruntime-stage-と-capability-検証)を参照。
-- **SandboxProfile** — 実行制限や隔離方針を記述するプロファイル。`CapabilitySecurity.sandbox` で任意の検証条件として参照され、registryと監査の情報を整合させる。[std.system §24](../../../libraries/std/system/reference.md#24-stdsystemruntime-security--sandbox-契約)を参照。
-- **RuntimeBridge** — 外部の実行基盤をReml実行系へ接続する契約。descriptorでStage、必要なCapability・効果、対象profile、監査要件を記述する。ブリッジの存在だけでホットリロード対応を保証しない。[std.system §30](../../../libraries/std/system/reference.md#30-stdsystemruntime-runtime-bridge)を参照。
-- **RuntimeBridgeRegistry** — 登録済みブリッジを管理する内部レジストリ。`register_bridge`・`acquire_bridge` はcompiler/runtime間の内部操作であり、利用者は `describe_bridge` 等の公開facadeから情報を得る。[std.system §30](../../../libraries/std/system/reference.md#30-stdsystemruntime-runtime-bridge)を参照。
-- **RuntimeBridgeReloadSpec** — ブリッジの再読込指定に使う不透明型。現在のproviderには構築経路がなく、取得したhandleの `reload` は `None` である。詳細な再読込形式や操作は接続時の契約として定める。[std.system §30](../../../libraries/std/system/reference.md#30-stdsystemruntime-runtime-bridge)を参照。
-- **RunConfigTarget** — ターゲット設定の説明で、OS・ABI・Capability等をまとめたモデルを指す名称。`RunConfig.extensions["target"]` とbridgeの照合は[std.system §30.1](../../../libraries/std/system/reference.md#301-bridge-と-target-の責務境界)を参照。
-- **PlatformInfo** — プラットフォームのOS・アーキテクチャ・familyを表す、field非公開の不変snapshot。`platform_info()` が返し、能力の集合は別の照会で得る。[std.platform §3.6](../../../libraries/std/platform/reference.md#36-env)と[std.system §22](../../../libraries/std/system/reference.md#22-stdsystemruntime-stage-と-capability-検証)を参照。
-- **StreamSignal** — ストリーミングとbridgeの運用説明で使う状態通知モデルの名称。供給待ちや再開等の通知を監査へ結び付ける。この設計上の名称と内部FFIの通知表現を、Remlの公開recordや `RuntimeBridgeHandle` の公開methodだと仮定しない。[現在のストリーミング操作](../../../libraries/std/parse/reference.md#12-stdparsestream)と[bridgeの公開境界](../../../libraries/std/system/reference.md#30-stdsystemruntime-runtime-bridge)を参照。
+- **Capability Registry** — GC、I/O等の機能の識別子、実装ハンドル、記述情報を登録・照会するレジストリ。Stageや効果、提供者の情報を診断・監査へ渡す。[std.system §21](../../../runtime/reference/diagnostics-audit-capabilities.md#21-stdsystemruntime-capabilityregistry)を参照。
+- **Capability Handle** — 機能の種類と、その実装を包む値。`CapabilityHandle` は `Io` 等のcaseを持つ和型で、各caseのtypedハンドルは不透明な型である。利用者は種類を区別できるが、内部の関数テーブルやメモリ配置には依存しない。[std.system §21.1](../../../runtime/reference/diagnostics-audit-capabilities.md#211-capabilityhandle)を参照。
+- **Capability Stage（`StageId`）** — 機能の成熟度。公開値は `Experimental`、`Beta`、`Stable` の順で、必要な段階は `StageRequirement` が示す。`Experimental` の機能は明示的に有効にする。 [Stage と Capability の検証](../../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証)
+- **StageRequirement** — 必要なStageを指定する値。`StageRequirement.Exact` は、指定した段階との一致を要求する。`StageRequirement.AtLeast` は、指定した段階以上を要求する。公開の順序は `Experimental < Beta < Stable`。[std.system §22](../../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証)を参照。
+- **SecurityCapability** — セキュリティ機能の実装を表す不透明なハンドル。署名・許可・隔離等を記述する `CapabilitySecurity` という検証条件のrecordとは区別する。[std.system §21.1](../../../runtime/reference/diagnostics-audit-capabilities.md#211-capabilityhandle)と[§24](../../../runtime/reference/diagnostics-audit-capabilities.md#24-stdsystemruntime-security--sandbox-契約)を参照。
+- **RuntimeCapability / TargetCapability** — 能力を識別する文字列に、用途に応じた名前を付けた型alias。`RuntimeCapability` は実行系のregistryで観測する能力を表す。`TargetCapability` はコンパイル先が保証する能力を表す。既知の名前は閉じた列挙ではなく、拡張できる語彙である。取得時点の集合と、取得後の環境変更を区別する。[std.system §22](../../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証)を参照。
+- **SandboxProfile** — 実行制限や隔離方針を記述するプロファイル。`CapabilitySecurity.sandbox` で任意の検証条件として参照され、registryと監査の情報を整合させる。[std.system §24](../../../runtime/reference/diagnostics-audit-capabilities.md#24-stdsystemruntime-security--sandbox-契約)を参照。
+- **RuntimeBridge** — 外部の実行基盤をReml実行系へ接続する契約。descriptorでStage、必要なCapability・効果、対象profile、監査要件を記述する。ブリッジの存在だけでホットリロード対応を保証しない。[std.system §30](../../../runtime/reference/diagnostics-audit-capabilities.md#30-stdsystemruntime-runtime-bridge)を参照。
+- **RuntimeBridgeRegistry** — 登録済みブリッジを管理する内部レジストリ。`register_bridge`・`acquire_bridge` はcompiler/runtime間の内部操作であり、利用者は `describe_bridge` 等の公開facadeから情報を得る。[std.system §30](../../../runtime/reference/diagnostics-audit-capabilities.md#30-stdsystemruntime-runtime-bridge)を参照。
+- **RuntimeBridgeReloadSpec** — ブリッジの再読込指定に使う不透明型。現在のproviderには構築経路がなく、取得したhandleの `reload` は `None` である。詳細な再読込形式や操作は接続時の契約として定める。[std.system §30](../../../runtime/reference/diagnostics-audit-capabilities.md#30-stdsystemruntime-runtime-bridge)を参照。
+- **RunConfigTarget** — ターゲット設定の説明で、OS・ABI・Capability等をまとめたモデルを指す名称。`RunConfig.extensions["target"]` とbridgeの照合は[std.system §30.1](../../../runtime/reference/diagnostics-audit-capabilities.md#301-bridge-と-target-の責務境界)を参照。
+- **PlatformInfo** — プラットフォームのOS・アーキテクチャ・familyを表す、field非公開の不変snapshot。`platform_info()` が返し、能力の集合は別の照会で得る。[std.platform §3.6](../../../libraries/std/platform/reference.md#36-env)と[std.system §22](../../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証)を参照。
+- **StreamSignal** — ストリーミングとbridgeの運用説明で使う状態通知モデルの名称。供給待ちや再開等の通知を監査へ結び付ける。この設計上の名称と内部FFIの通知表現を、Remlの公開recordや `RuntimeBridgeHandle` の公開methodだと仮定しない。[現在のストリーミング操作](../../../libraries/std/parse/reference.md#12-stdparsestream)と[bridgeの公開境界](../../../runtime/reference/diagnostics-audit-capabilities.md#30-stdsystemruntime-runtime-bridge)を参照。
 
 <a name="非同期実行と-ffi"></a>
 
@@ -172,7 +172,6 @@ FFI の借用と資源の寿命は[所有権・借用・失敗制御](#所有権
 - **`SchedulerHandle` / `Task`** — `SchedulerHandle` は実行を管理するschedulerの不透明な共有ハンドルである。`Task<T>` は起動した計算を追跡する値である。構文の `spawn` は既定schedulerを使い、明示schedulerを受ける操作とは分けて扱う。登録されていないhandleや失効したhandleを既定値へ置き換えない。[std.concurrency §9](../../../libraries/std/concurrency/reference.md#9-stdconcurrencytask-task--taskscope-契約)を参照。
 - **バックプレッシャー (Backpressure)** — 下流の処理速度や要求量に合わせ、供給量・待機・破棄を制御する仕組み。上限到達時の動作や損失の記録は、channel、stream、実行方針ごとの契約に従う。[std.concurrency §7](../../../libraries/std/concurrency/reference.md#7-stdconcurrencystream-stdcollectionsiter-との接続)と[§11](../../../libraries/std/concurrency/reference.md#11-stdconcurrencytask-executionplan--dsl-orchestration)を参照。
 - **`ExecutionPlan`** — 逐次・並列・streamingの実行戦略、失敗の伝播、scheduler、backpressureをまとめる設定値。処理の接続関係を表す `ExecutionGraph<I, O>` とは役割が異なる。[std.concurrency §11](../../../libraries/std/concurrency/reference.md#11-stdconcurrencytask-executionplan--dsl-orchestration)と[DSL と実行グラフ](#dsl-と実行グラフ)を参照。
-- **`Codec`** — channelの送信型 `S` と受信型 `R` の変換を保持する `Codec<S, R>`。正準形は不透明なcodecであり、任意のencode/decode/validate関数を持つ公開recordではない。現行の互換入口は文字列の `"identity"` に限定され、型付きの生成関数は公開前の契約として区別する。[std.concurrency §14.2](../../../libraries/std/concurrency/reference.md#142-channel-representative-contract)を参照。
 - **`RetryPolicy`** — 再試行の設定値。試行の最大回数、待機時間を決める `BackoffStrategy`、失敗を再試行するかの判定をまとめる。`retry` へ渡すのは、試行ごとに呼び出す関数である。`retry` は `max_attempts >= 1` を要求する。[std.concurrency §10](../../../libraries/std/concurrency/reference.md#10-stdconcurrencytask-高度な非同期パターン)を参照。
 
 ## 標準ライブラリの利用
@@ -197,12 +196,12 @@ FFI の借用と資源の寿命は[所有権・借用・失敗制御](#所有権
 
 ## 診断と監査
 
-- **`Diagnostic`** — エラーや警告の内容、位置、補足や修正提案を保持する報告単位。構造を組み立てた診断値は CLI や LSP などで表示できる。 [診断の基本モデル](../../../libraries/std/errors/reference.md#81-diagnostic-完全構造) [出力と監査](../../../libraries/std/system/reference.md#34-stdsystemdiagnostics-cli-診断と監査)
+- **`Diagnostic`** — エラーや警告の内容、位置、補足や修正提案を保持する報告単位。構造を組み立てた診断値は CLI や LSP などで表示できる。 [診断の基本モデル](../../../libraries/std/errors/reference.md#81-diagnostic-完全構造) [出力と監査](../../../runtime/reference/diagnostics-audit-capabilities.md#34-stdsystemdiagnostics-cli-診断と監査)
 - **Severity / SeverityHint** — 診断の重要度と対応方針のヒント。公開 `Severity` は `Error`・`Warning`・`Info`・`Hint`、`SeverityHint` は `Rollback`・`Retry`・`Ignore`・`Escalate` であり、別の分類である。[std.errors §8.1](../../../libraries/std/errors/reference.md#81-diagnostic-完全構造)を参照。
 - **`DiagnosticDomain`** — 診断を解析・型・効果・ターゲット等の領域へ分類する公開の列挙型。`Parser`・`Type`・`Effect` 等の正準caseは[std.errors §8.2](../../../libraries/std/errors/reference.md#82-diagnosticdomain-と拡張語彙)に従う。コンパイラ内部の分類や自由形式metadataを、この型の追加caseとはみなさない。
 - **FixIt** — ソースの特定範囲への挿入・置換・削除を表す修正提案。`Insert`・`Replace`・`Delete` を持つ。提案の存在は自動適用の許可を意味せず、適用前にsourceの版・hash・範囲等を検証する。[std.errors §8.1](../../../libraries/std/errors/reference.md#81-diagnostic-完全構造)と[CLI stable wire](../../guides/tooling/diagnostic-format.md#stable-diagnostic-wire-400)を参照。
-- **`AuditEnvelope`** — 診断やログに関連付ける監査情報をまとめたrecord。`audit_id` は事象の識別子、`change_set` は変更単位、`capability` は関連する能力、`metadata` は拡張情報を表す。監査情報の値であり、出力先そのものではない。[std.system §6](../../../libraries/std/system/reference.md#6-stdsystemaudit-auditenvelope)を参照。
-- **`AuditSink`** — `Diagnostic` を受け取り、監査出力の成功または `AuditError` を返す関数型。ファイル・CLI・LSP等への具体的な送出処理を抽象化する。正準署名は `fn(Diagnostic) -> Result<(), AuditError>`。[std.system §8](../../../libraries/std/system/reference.md#8-stdsystemaudit-auditerror-と-auditpolicy)を参照。
+- **`AuditEnvelope`** — 診断やログに関連付ける監査情報をまとめたrecord。`audit_id` は事象の識別子、`change_set` は変更単位、`capability` は関連する能力、`metadata` は拡張情報を表す。監査情報の値であり、出力先そのものではない。[std.system §6](../../../runtime/reference/diagnostics-audit-capabilities.md#6-stdsystemaudit-auditenvelope)を参照。
+- **`AuditSink`** — `Diagnostic` を受け取り、監査出力の成功または `AuditError` を返す関数型。ファイル・CLI・LSP等への具体的な送出処理を抽象化する。正準署名は `fn(Diagnostic) -> Result<(), AuditError>`。[std.system §8](../../../runtime/reference/diagnostics-audit-capabilities.md#8-stdsystemaudit-auditerror-と-auditpolicy)を参照。
 
 <a name="dslエコシステムツール"></a>
 
@@ -224,7 +223,7 @@ FFI の借用と資源の寿命は[所有権・借用・失敗制御](#所有権
 - **サンドボックス (Sandbox)** — plugin等の実行資源や外部アクセスを、policyに基づいて制限する環境・仕組み。CPU・memory・network・file等の最低要件はCapability classとprofileの組合せで定まる。[拡張プラグインの共通ランタイム契約 §4.2〜§4.3](../../../libraries/plugins/extension-plugin-runtime.md#42-capability-class)を参照。
 - **署名検証 (Signature Verification)** — artifactに対する署名を、信頼する鍵とpolicyに従って検証すること。pluginのdigestだけによるintegrity確認は、暗号署名の検証成功とは区別する。署名の成功とCapability・Sandboxの許可も別の条件である。[拡張プラグインの共通ランタイム契約 §4.1](../../../libraries/plugins/extension-plugin-runtime.md#41-integrity署名-policy)を参照。
 - **拡張フック (Extension Hook)** — parserやruntimeへ、設定・登録情報・追加機能を接続する入口。`RunConfig.extensions` は設定の受渡しを担い、pluginの登録・検証の操作とは区別する。値を設定しただけで導入・実行許可が成立するとはみなさない。[std.parse §7.3](../../../libraries/std/parse/reference.md#73-標準拡張ネームスペース)と[§13](../../../libraries/std/parse/reference.md#13-stdparseplugin)を参照。
-- **互換性検証 (Compatibility Verification)** — 対象どうしを組み合わせるために、必要なCapability、許容効果、カテゴリ、Stage等の条件を照合すること。DSL間の結果は `DslCompatibilityReport` で不足や差分を示す。pluginのartifact検証・導入判定とは適用先を分ける。[std.system §27](../../../libraries/std/system/reference.md#27-stdsystemruntime-dsl-capability-utility)と[拡張プラグインの共通ランタイム契約 §3](../../../libraries/plugins/extension-plugin-runtime.md#3-導入アクション契約)を参照。
+- **互換性検証 (Compatibility Verification)** — 対象どうしを組み合わせるために、必要なCapability、許容効果、カテゴリ、Stage等の条件を照合すること。DSL間の結果は `DslCompatibilityReport` で不足や差分を示す。pluginのartifact検証・導入判定とは適用先を分ける。[std.system §27](../../../runtime/reference/diagnostics-audit-capabilities.md#27-stdsystemruntime-dsl-capability-utility)と[拡張プラグインの共通ランタイム契約 §3](../../../libraries/plugins/extension-plugin-runtime.md#3-導入アクション契約)を参照。
 
 <a name="標準ライブラリ支援モジュール"></a>
 
@@ -233,10 +232,7 @@ FFI の借用と資源の寿命は[所有権・借用・失敗制御](#所有権
 - **`reml`** — 利用者向けの実行・ビルド・検査等をまとめる公開CLI。各commandのstageと対応範囲は `reml commands inspect --output json` と[パッケージ管理と CLI](../../../tools/reml/reference/package-manager-cli.md)、実際の操作は[公開CLIガイド](../../guides/tooling/reml-cli-current.md)で確認する。
 - **`remlc`** — コンパイル段階の開発・互換検証に使う内部ツールの名称。利用者向けCLIの正準名は `reml` である。責務の違いは[パッケージ管理と CLI](../../../tools/reml/reference/package-manager-cli.md)と[公開CLIガイド](../../guides/tooling/reml-cli-current.md)を参照。
 - **`std.system.cli`** — 型付きデコーダーで CLI 引数を解析するモジュール。コマンドごとに得られる値の型を指定する。 [標準ライブラリ仕様](../../../libraries/std/system/reference.md#33-型付きcliと環境照会)
-- **`std.tools.test`** — DSL向けのテストを支援する現行モジュール。assertion、snapshot/golden、fuzz、parser testを扱う。snapshotの既定動作は検証だけを行い、更新は明示した別経路で扱う。`std.testing` 等への論理的な移行先と、維持される現在の公開面を区別する。[std.tools §5](../../../libraries/std/tools/reference.md#5-stdtoolstest)を参照。
 - **`std.text.pretty`** — `Doc` を合成し、指定幅に応じて改行や字下げを選んで文字列へ描画するモジュール。formatterやコード生成に使い、Unicodeの表示幅はtext/unicodeの契約に従う。[std.text §12](../../../libraries/std/text/reference.md#12-stdtextpretty)を参照。
-- **`std.text.doc`** — ドキュメントコメントを文書モデルへ抽出し、Markdown/HTMLへ描画するモジュール。Doctestの結果モデルと失敗方針も扱い、実行ランナーの責務は `std.tools.test` と分担する。[std.text §13](../../../libraries/std/text/reference.md#13-stdtextdoc)を参照。
-- **`std.tools.lsp`** — DSL向けのLSP位置・範囲・診断等の基本型とJSON-RPC helperを提供するモジュール。通常のLSP診断constructorと、公式parse packageから診断一覧を取り出す操作を同一視しない。[std.tools §6](../../../libraries/std/tools/reference.md#6-stdtoolslsp)を参照。
 
 ## 監査・移行関連
 

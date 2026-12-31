@@ -66,14 +66,6 @@ void* reml_std_text_convert_parse_float_v1(reml_string_t text);
 void* reml_std_text_convert_parse_int_v1(reml_string_t text);
 #define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_DISPLAY_WIDTH_0 "reml_std_text_display_width_v1"
 int64_t reml_std_text_display_width_v1(reml_string_t value);
-#define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_DOC_EXTRACT_0 "reml_std_text_doc_extract_v1"
-void* reml_std_text_doc_extract_v1(reml_string_t source);
-#define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_DOC_RENDER_HTML_0 "reml_std_text_doc_render_html_v1"
-reml_string_t reml_std_text_doc_render_html_v1(void* page);
-#define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_DOC_RENDER_MARKDOWN_0 "reml_std_text_doc_render_markdown_v1"
-reml_string_t reml_std_text_doc_render_markdown_v1(void* page);
-#define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_DOC_RUN_DOCTEST_0 "reml_std_text_doc_run_doctest_v1"
-void* reml_std_text_doc_run_doctest_v1(void* page);
 #define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_EMPTY_0 "reml_std_text_empty_v1"
 reml_string_t reml_std_text_empty_v1(void);
 #define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_ENDS_WITH_0 "reml_std_text_ends_with_v1"
@@ -98,10 +90,6 @@ void* reml_std_text_lines_v1(reml_string_t text);
 void* reml_std_text_log_grapheme_stats_v1(reml_string_t text);
 #define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_PRETTY_CONCAT_0 "reml_std_text_pretty_concat_v1"
 void* reml_std_text_pretty_concat_v1(void* left, void* right);
-#define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_PRETTY_CST_DOC_0 "reml_std_text_pretty_cst_doc_v1"
-void* reml_std_text_pretty_cst_doc_v1(void* printer, void* node);
-#define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_PRETTY_CST_PRINTER_0 "reml_std_text_pretty_cst_printer_v1"
-void* reml_std_text_pretty_cst_printer_v1(void);
 #define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_PRETTY_GROUP_0 "reml_std_text_pretty_group_v1"
 void* reml_std_text_pretty_group_v1(void* doc);
 #define REML_V3_SYMBOL_TEXT_ABI_VALUE_STD_TEXT_PRETTY_LINE_0 "reml_std_text_pretty_line_v1"

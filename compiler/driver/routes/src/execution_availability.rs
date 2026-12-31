@@ -117,13 +117,13 @@ mod tests {
     fn rndpech_availability_is_canonical_and_has_evidence_for_both_engines() {
         let rows = rows().expect("matrix parse");
         validate_rows(&rows).expect("matrix valid");
-        assert_eq!(rows.len(), 52);
+        assert_eq!(rows.len(), 48);
         assert_eq!(
             rows.iter()
                 .map(|row| row.operation)
                 .collect::<BTreeSet<_>>()
                 .len(),
-            26
+            24
         );
     }
 }

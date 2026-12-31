@@ -426,7 +426,7 @@ pattern (|Normalize|)(value: i64) = value
 
 戻り値と効果の両方に違反する入力では、両方の原因を保持します。
 
-診断の論理モデルとCLI JSONのfield名は同一と仮定せず、位置・補助情報の公開形は [std.systemのdiagnostics](../../libraries/std/system/reference.md#4-stdsystemdiagnostics-cli--lsp-統合の最小契約)に従います。特定の一件の診断があることを、残る検査が不要である根拠にはしません。
+診断の論理モデルとCLI JSONのfield名は同一と仮定せず、位置・補助情報の公開形は [std.systemのdiagnostics](../../runtime/reference/diagnostics-audit-capabilities.md#4-stdsystemdiagnostics-cli--lsp-統合の最小契約)に従います。特定の一件の診断があることを、残る検査が不要である根拠にはしません。
 
 [既存の完全例](../../tests/conformance/documents/spec/1-1-syntax/active_patterns.reml)は、部分パターンの一致/不一致と、完全パターンによる値の受渡しを示し、`main` は42を返します。
 

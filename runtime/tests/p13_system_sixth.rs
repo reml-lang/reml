@@ -1,18 +1,7 @@
-use std::ffi::c_void;
-
 use reml_runtime::{
     runtime::api::runtime_capabilities,
     stage::{PublicStageConversionError, StageId, StageRequirement},
 };
-
-unsafe extern "C" {
-    #[link_name = "reml_std_system_runtime_capabilities"]
-    fn runtime_capability_snapshot() -> *mut c_void;
-    #[link_name = "reml_std_collections_set_retain_v1"]
-    fn retain_set(value: *mut c_void);
-    #[link_name = "reml_std_collections_set_release_v1"]
-    fn release_set(value: *mut c_void);
-}
 
 #[test]
 fn public_stage_requirement_tags_roundtrip_two_canonical_cases() {
@@ -68,20 +57,4 @@ fn runtime_capability_views_are_independent_owned_snapshots() {
         .collect::<Vec<_>>();
     detached_ids[0].push_str(".detached");
     assert_ne!(detached_ids[0], second[0].id);
-}
-
-#[test]
-fn runtime_capability_set_ffi_is_an_independent_retainable_owner() {
-    let first = unsafe { runtime_capability_snapshot() };
-    let second = unsafe { runtime_capability_snapshot() };
-    assert!(!first.is_null());
-    assert!(!second.is_null());
-    assert_ne!(first, second);
-
-    unsafe {
-        retain_set(first);
-        release_set(first);
-        release_set(first);
-        release_set(second);
-    }
 }

@@ -23,7 +23,6 @@ pub mod data;
 pub mod ensure;
 pub mod file_changes;
 pub mod generator;
-pub mod golden_reference;
 pub mod io_error;
 /// Shared guard for validating stages in the metrics and audit APIs.
 #[cfg(feature = "metrics")]

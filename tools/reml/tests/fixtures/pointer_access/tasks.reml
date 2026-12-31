@@ -1,5 +1,5 @@
 // 呼び出しをまたぐポインタ、タスクの結果、パニックと取り消しの後始末。
-use std.interop.c.pointer as C
+use base.intrinsics as C
 use std.concurrency.task as Task
 // 子のパニックは `scope` では受け取れない。標準ライブラリのスコープは `Err` として返す。
 fn caught<T>(work: () -> T) -> Result<T, AsyncError> {

@@ -1,11 +1,10 @@
 //! Prefers generated direct symbols and classifies canonical official package and profile symbols.
 use super::{
-    generated_v3_collections, generated_v3_concurrency, generated_v3_db, generated_v3_encode,
-    generated_v3_errors, generated_v3_interop, generated_v3_interop_platform, generated_v3_io,
-    generated_v3_math, generated_v3_net, generated_v3_observability, generated_v3_parse,
-    generated_v3_path, generated_v3_platform, generated_v3_random_crypto_identity,
-    generated_v3_system, generated_v3_testing_tooling, generated_v3_text, generated_v3_time,
-    generated_v3_tools,
+    generated_v3_collections, generated_v3_concurrency, generated_v3_encode, generated_v3_errors,
+    generated_v3_interop, generated_v3_interop_platform, generated_v3_io, generated_v3_math,
+    generated_v3_net, generated_v3_observability, generated_v3_parse, generated_v3_path,
+    generated_v3_platform, generated_v3_random_crypto_identity, generated_v3_system,
+    generated_v3_testing_tooling, generated_v3_text, generated_v3_time,
 };
 use reml_api_ids::StdApiId;
 
@@ -66,7 +65,6 @@ fn resolve_text_direct_symbol(id: StdApiId) -> Option<&'static str> {
 pub(super) fn resolve_generated_direct_symbol(id: StdApiId) -> Option<&'static str> {
     generated_v3_collections::resolve_direct_symbol(id.0)
         .or_else(|| generated_v3_concurrency::resolve_direct_symbol(id.0))
-        .or_else(|| generated_v3_db::resolve_direct_symbol(id.0))
         .or_else(|| generated_v3_encode::resolve_direct_symbol(id.0))
         .or_else(|| generated_v3_errors::resolve_direct_symbol(id.0))
         .or_else(|| resolve_io_direct_symbol(id))
@@ -83,7 +81,6 @@ pub(super) fn resolve_generated_direct_symbol(id: StdApiId) -> Option<&'static s
         .or_else(|| generated_v3_testing_tooling::resolve_direct_symbol(id.0))
         .or_else(|| generated_v3_time::resolve_direct_symbol(id.0))
         .or_else(|| resolve_text_direct_symbol(id))
-        .or_else(|| generated_v3_tools::resolve_direct_symbol(id.0))
         // Keep official package IDs separate from generated core routes. Use this catalog only for
         // `StdApiId` values that the frontend assigned from resolved package artifacts.
         .or_else(|| resolve_official_package_direct_symbol(id))
@@ -162,13 +159,6 @@ const OFFICIAL_PACKAGE_PATHS: &[&str] = &[
     "official.db.close",
     "official.db.connect",
     "official.db.health",
-    "official.db.migration.apply",
-    "official.db.migration.backup_before_migration",
-    "official.db.migration.diff_to_table",
-    "official.db.migration.render_summary",
-    "official.db.migration.rollback_migration",
-    "official.db.migration.validate_migration",
-    "official.db.migration.verify_migration",
     "official.db.pool",
     "official.db.query.bind",
     "official.db.query.close",
@@ -289,26 +279,17 @@ const OFFICIAL_PACKAGE_PATHS: &[&str] = &[
     "official.text.regex.run_mode.default",
     "official.text.regex.to_diagnostic",
     "official.text.template.compile",
-    "official.text.template.compile_with_capabilities",
     "official.text.template.compile_with_filters",
     "official.text.template.filters.empty",
     "official.text.template.filters.register_pure",
-    "official.text.template.filters.register_secure",
     "official.text.template.render",
     "official.text.template.render_to_sink",
-    "official.text.template.render_to_sink_with_capabilities",
-    "official.text.template.render_with_capabilities",
     "official.text.template.to_diagnostic",
 ];
 
 const RUNTIME_PROFILE_PATHS: &[&str] = &[
     "profile.host.capability.instantiate",
     "profile.host.capability.manifest",
-    "profile.host.capability.query",
-    "profile.host.capability.query_detail",
-    "profile.host.capability.request",
-    "profile.host.capability.require",
-    "profile.host.capability.revoke",
     "profile.host.capability.shutdown",
     "profile.host.event.create_loop",
     "profile.host.event.post",
@@ -487,10 +468,7 @@ const RUNTIME_PROFILE_PATHS: &[&str] = &[
     "profile.web.storage",
     "profile.web.store",
     "std.platform.adapter",
-    "std.platform.capability",
-    "std.platform.capability_detail",
     "std.platform.close",
     "std.platform.invoke",
     "std.platform.open",
-    "std.platform.require",
 ];

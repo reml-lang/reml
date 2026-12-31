@@ -34,7 +34,7 @@ macOS のフレームワークには `framework`、`-l` で指定するライブ
 `qsort` の比較、スレッドの処理、通知の受け取りのように、C の API が関数ポインタを求める場所には、トップレベルの関数の名前をそのまま書く。C の中継コードは要らない。LLVM AOT で使える。
 
 ```reml
-use std.interop.c.pointer as Pointer
+use base.intrinsics as Pointer
 use std.interop.c.function.FnPtr
 
 extern "C" fn qsort(base: CMutPtr<i64>, count: u64, size: u64, compare: FnPtr<(CPtr<i64>, CPtr<i64>), i32>);
@@ -67,7 +67,7 @@ unsafe fn sort(values: CMutPtr<i64>, count: u64) -> () = unsafe {
 スレッド、通知、音声などの C の API は、コールバックと一緒に `void *` を1つ受け取り、呼び出すときに渡し返す。`hold` は、クロージャをこの番地に変える。
 
 ```reml
-use std.interop.c.pointer as C
+use base.intrinsics as C
 use std.interop.c.function.FnPtr
 
 type Work = fn() -> ()

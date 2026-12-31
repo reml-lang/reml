@@ -1,6 +1,6 @@
 // 標準ライブラリへ渡したクロージャは、箱を使う入口から呼ばれる。ポインタを受け渡すクロージャも確かめる。
 use std.collections.list as List
-use std.interop.c.pointer as C
+use base.intrinsics as C
 extern "C" { fn calloc(count: u64, size: u64) -> CMutPtr<i64>; fn free(value: CMutPtr<i64>); }
 
 fn twice(x: int) -> int = x * 2

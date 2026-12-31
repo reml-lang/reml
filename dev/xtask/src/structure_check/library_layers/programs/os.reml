@@ -1,0 +1,9 @@
+use std.system.env as Env
+use std.time as Time
+
+fn main() -> int {
+  let now = Time.now()
+  let started = Time.instant_now()
+  let home = Env.get("HOME")
+  0
+}

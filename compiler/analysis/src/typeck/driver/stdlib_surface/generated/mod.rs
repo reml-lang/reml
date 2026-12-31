@@ -4,8 +4,6 @@
 mod v3_collections;
 #[path = "v3/concurrency.rs"]
 mod v3_concurrency;
-#[path = "v3/db.rs"]
-mod v3_db;
 #[path = "v3/encode.rs"]
 mod v3_encode;
 #[path = "v3/errors.rs"]
@@ -14,6 +12,8 @@ mod v3_errors;
 mod v3_interop;
 #[path = "v3/interop-platform.rs"]
 mod v3_interop_platform;
+#[path = "v3/intrinsics.rs"]
+mod v3_intrinsics;
 #[path = "v3/io.rs"]
 mod v3_io;
 #[path = "v3/math.rs"]
@@ -38,8 +38,6 @@ mod v3_testing_tooling;
 mod v3_text;
 #[path = "v3/time.rs"]
 mod v3_time;
-#[path = "v3/tools.rs"]
-mod v3_tools;
 
 pub(super) type V3RegistrationProjection = (
     &'static str,
@@ -133,6 +131,19 @@ pub(super) fn v3_registrations() -> impl Iterator<Item = V3RegistrationProjectio
             ))
         }))
         .chain(
+            v3_intrinsics::REGISTRATIONS
+                .iter()
+                .filter_map(|registration| {
+                    (registration.category == "value").then_some((
+                        registration.surface_key,
+                        registration.canonical_path,
+                        registration.signature_id,
+                        registration.binding,
+                        registration.phase,
+                    ))
+                }),
+        )
+        .chain(
             v3_interop_platform::REGISTRATIONS
                 .iter()
                 .filter_map(|registration| {
@@ -145,15 +156,6 @@ pub(super) fn v3_registrations() -> impl Iterator<Item = V3RegistrationProjectio
                     ))
                 }),
         )
-        .chain(v3_db::REGISTRATIONS.iter().filter_map(|registration| {
-            (registration.category == "value").then_some((
-                registration.surface_key,
-                registration.canonical_path,
-                registration.signature_id,
-                registration.binding,
-                registration.phase,
-            ))
-        }))
         .chain(v3_encode::REGISTRATIONS.iter().filter_map(|registration| {
             (registration.category == "value").then_some((
                 registration.surface_key,
@@ -239,15 +241,6 @@ pub(super) fn v3_registrations() -> impl Iterator<Item = V3RegistrationProjectio
                 }),
         )
         .chain(v3_text::REGISTRATIONS.iter().filter_map(|registration| {
-            (registration.category == "value").then_some((
-                registration.surface_key,
-                registration.canonical_path,
-                registration.signature_id,
-                registration.binding,
-                registration.phase,
-            ))
-        }))
-        .chain(v3_tools::REGISTRATIONS.iter().filter_map(|registration| {
             (registration.category == "value").then_some((
                 registration.surface_key,
                 registration.canonical_path,

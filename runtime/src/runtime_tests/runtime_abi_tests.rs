@@ -1,108 +1,16 @@
 use super::{
-    dec_ref, reml_is_ctor_tag, reml_rt_test_build_inspect_diagnostic_v1,
-    reml_rt_test_emit_inspect_audit_v1, reml_rt_test_emit_inspect_diagnostic_v1,
-    reml_rt_test_inspect_audit_event_v1, reml_rt_test_inspect_limits_hint_v1,
-    reml_rt_test_inspect_registry_code_v1, reml_rt_test_inspect_scope_sample_v1,
-    reml_rt_test_requirement_set_sample_v1, reml_runtime_acquire_bridge,
-    reml_runtime_describe_bridge, reml_runtime_diag_add_hint, reml_runtime_diag_attach_audit,
-    reml_runtime_diag_builder, reml_runtime_diag_finish, reml_runtime_diag_with_code,
+    dec_ref, reml_is_ctor_tag, reml_runtime_diag_add_hint, reml_runtime_diag_builder,
+    reml_runtime_diag_finish, reml_runtime_diag_with_code,
     reml_runtime_diagnostics_builder_checked_v1, reml_runtime_diagnostics_finish_checked_v1,
-    reml_runtime_diagnostics_release_v1, reml_runtime_execution_metrics_registry,
-    reml_runtime_execution_metrics_resolved_limits, reml_runtime_execution_metrics_sub_scope,
-    reml_runtime_execution_scope, reml_runtime_inspect_bridge_descriptor,
-    reml_runtime_inspect_bridge_id, reml_runtime_inspect_build_payload_diagnostic,
-    reml_runtime_inspect_capability_id, reml_runtime_inspect_contract_seed,
-    reml_runtime_inspect_emit_payload_audit, reml_runtime_inspect_emitted_audit_event,
-    reml_runtime_inspect_emitted_diagnostic_code, reml_runtime_inspect_emitted_guard_delta,
-    reml_runtime_inspect_last_audit_event, reml_runtime_inspect_last_diagnostic_code,
-    reml_runtime_inspect_last_guard_delta, reml_runtime_inspect_observed_audit_event,
-    reml_runtime_inspect_observed_diagnostic_code, reml_runtime_inspect_observed_guard_delta,
-    reml_runtime_inspect_payload_audit_event, reml_runtime_inspect_payload_code,
-    reml_runtime_inspect_payload_hint, reml_runtime_inspect_requirement_set,
-    reml_runtime_inspect_scope_from_execution_scope, reml_runtime_inspect_stage_requirement,
-    reml_runtime_list_singleton, reml_runtime_platform_info, reml_runtime_platform_info_release,
-    reml_runtime_platform_info_retain, reml_runtime_register_bridge,
-    reml_runtime_runtime_capabilities, reml_runtime_verify_capability,
-    reml_runtime_verify_capability_stage, reml_runtime_verify_requirement_set,
-    reml_std_collections_set_release, reml_std_collections_set_retain, reml_tuple_get,
-    runtime_box_string, take_runtime_abi_diagnostics, ContractAbiListHandle,
-    ContractAbiRequirementSetHandle, InspectAbiExecutionMetricsScopeHandle,
-    InspectAbiMetricsRegistryHandle, InspectAbiPlatformInfoHandle, InspectAbiResolvedLimitsHandle,
-    RuntimeAbiString, GATE14_DIAGNOSTIC_EMITS, RESULT_TAG_ERR,
+    reml_runtime_diagnostics_release_v1, reml_tuple_get, take_runtime_abi_diagnostics,
+    RuntimeAbiString,
 };
 use crate::prelude::ensure::GuardDiagnostic;
-use crate::runtime::bridge::RuntimeBridgeRegistry;
-use crate::runtime_bridge_abi::{
-    BridgeAbiBridgeHandle, BridgeAbiUnitResultHandle, CapabilityAbiCapabilityGuardHandle,
-};
 use serde_json::Value;
 use std::ffi::c_void;
 use std::fs;
 use std::net::TcpListener;
 use std::path::PathBuf;
-
-static P50_ENCODE_SCHEMA_BUILD_CALL_COUNT: std::sync::atomic::AtomicI64 =
-    std::sync::atomic::AtomicI64::new(0);
-static P50_ENCODE_QUALITY_CALLBACK_ORDER: std::sync::Mutex<Vec<i64>> =
-    std::sync::Mutex::new(Vec::new());
-
-unsafe extern "C" fn p50_encode_schema_build_callback(
-    _env: *mut c_void,
-    argc: i64,
-    argv: *mut *mut c_void,
-) -> *mut c_void {
-    assert_eq!(argc, 1);
-    assert!(!unsafe { *argv }.is_null());
-    P50_ENCODE_SCHEMA_BUILD_CALL_COUNT.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-    std::ptr::null_mut()
-}
-
-unsafe fn p50_encode_quality_callback_result(item: *mut c_void, rule_id: i64) -> *mut c_void {
-    let value = unsafe { super::reml_unbox_i64(item) };
-    P50_ENCODE_QUALITY_CALLBACK_ORDER
-        .lock()
-        .unwrap()
-        .push(value * 10 + rule_id);
-    if value >= 0 {
-        return unsafe { super::reml_result_ok_payload(std::ptr::null_mut()) };
-    }
-    let code = if rule_id == 1 {
-        "data.quality.warning"
-    } else {
-        "data.quality.critical"
-    };
-    let diagnostic = crate::prelude::ensure::GuardDiagnostic {
-        code,
-        domain: "data",
-        severity: crate::prelude::ensure::DiagnosticSeverity::Error,
-        message: format!("rule {rule_id} rejected {value}"),
-        notes: Vec::new(),
-        extensions: serde_json::Map::new(),
-        audit_metadata: serde_json::Map::new(),
-    };
-    let diagnostic = unsafe { super::runtime_build_guard_diagnostic_payload(&diagnostic) };
-    let violation = unsafe { super::runtime_owned_record(vec![diagnostic]) };
-    // Transfer ownership of the payload to the Result constructor.
-    unsafe { super::reml_result_err_payload(violation) }
-}
-
-unsafe extern "C" fn p50_encode_quality_warning_callback(
-    _env: *mut c_void,
-    argc: i64,
-    argv: *mut *mut c_void,
-) -> *mut c_void {
-    assert_eq!(argc, 1);
-    unsafe { p50_encode_quality_callback_result(*argv, 1) }
-}
-
-unsafe extern "C" fn p50_encode_quality_critical_callback(
-    _env: *mut c_void,
-    argc: i64,
-    argv: *mut *mut c_void,
-) -> *mut c_void {
-    assert_eq!(argc, 1);
-    unsafe { p50_encode_quality_callback_result(*argv, 2) }
-}
 
 unsafe extern "C" {
     fn reml_box_string(value: crate::parse::ffi::reml_string_t) -> *mut c_void;
@@ -121,82 +29,6 @@ unsafe extern "C" {
     fn reml_ctor_payload_Ok(value: *mut c_void) -> *mut c_void;
     fn reml_ctor_payload_Err(value: *mut c_void) -> *mut c_void;
     fn Map_u002Eempty_map() -> *mut c_void;
-    fn Schema_u002Eschema(
-        name: crate::parse::ffi::reml_string_t,
-        builder: *mut c_void,
-    ) -> *mut c_void;
-    fn Schema_u002Eidentity_patch() -> *mut c_void;
-    fn Schema_u002Ecombine_patches(left: *mut c_void, right: *mut c_void) -> *mut c_void;
-    fn Schema_u002Eset_required(
-        field_name: crate::parse::ffi::reml_string_t,
-        required: bool,
-    ) -> *mut c_void;
-    fn Schema_u002Ereplace_field_type(
-        field_name: crate::parse::ffi::reml_string_t,
-        next_type: crate::parse::ffi::reml_string_t,
-    ) -> *mut c_void;
-    fn Schema_u002Eset_description(
-        field_name: crate::parse::ffi::reml_string_t,
-        description: *mut c_void,
-    ) -> *mut c_void;
-    fn Schema_u002Ediff(old: *mut c_void, new: *mut c_void) -> *mut c_void;
-    fn Schema_u002Eapply_patch(schema: *mut c_void, patch: *mut c_void) -> *mut c_void;
-    fn Schema_u002Eplan(old: *mut c_void, new: *mut c_void) -> *mut c_void;
-    fn Migration_u002Evalidate_migration(old: *mut c_void, new: *mut c_void) -> *mut c_void;
-    fn Migration_u002Eestimate_migration_cost(plan: *mut c_void) -> *mut c_void;
-    fn reml_std_db_migration_diff_to_table_v2(diff: *mut c_void) -> *mut c_void;
-    fn Migration_u002Erender_summary(
-        diff: *mut c_void,
-        format: *mut c_void,
-    ) -> crate::parse::ffi::reml_string_t;
-    fn Migration_u002Everify_migration(
-        old_data: crate::parse::ffi::reml_string_t,
-        new_data: crate::parse::ffi::reml_string_t,
-        schema: *mut c_void,
-    ) -> *mut c_void;
-    fn Migration_u002Ebackup_before_migration(
-        schema: *mut c_void,
-        data: crate::parse::ffi::reml_string_t,
-        backup_path: *mut c_void,
-    ) -> *mut c_void;
-    fn Migration_u002Erollback_migration(backup: *mut c_void) -> *mut c_void;
-    fn Manifest_u002Eload_manifest(path: *mut c_void) -> *mut c_void;
-    fn Manifest_u002Evalidate_manifest(manifest: *mut c_void) -> *mut c_void;
-    fn Manifest_u002Edeclared_effects(manifest: *mut c_void, dsl: *mut c_void) -> *mut c_void;
-    fn Manifest_u002Eupdate_dsl_signature(
-        manifest: *mut c_void,
-        dsl: crate::parse::ffi::reml_string_t,
-        signature: *mut c_void,
-    ) -> *mut c_void;
-    fn Manifest_u002Eiter_dsl(manifest: *mut c_void) -> *mut c_void;
-    fn Config_u002Eload(path: *mut c_void, schema: *mut c_void) -> *mut c_void;
-    fn Config_u002Evalidate(value: *mut c_void, schema: *mut c_void) -> *mut c_void;
-    fn Config_u002Ecompare(
-        old_value: *mut c_void,
-        new_value: *mut c_void,
-        schema: *mut c_void,
-    ) -> *mut c_void;
-    fn Config_u002Eapply_diff(value: *mut c_void, diff: *mut c_void) -> *mut c_void;
-    fn Config_u002Eparse_yaml_stream(buffered_reader: *mut c_void) -> *mut c_void;
-    fn Actor_u002Ecreate_channel(
-        buffer_size: i64,
-        codec: crate::parse::ffi::reml_string_t,
-    ) -> *mut c_void;
-    fn Actor_u002Esend(channel: *mut c_void, message: i64) -> *mut c_void;
-    fn Actor_u002Ereceive(channel: *mut c_void) -> *mut c_void;
-    fn Actor_u002Eclose_channel(channel: *mut c_void) -> *mut c_void;
-    fn Actor_u002Echannel_metrics(
-        scope: *mut c_void,
-        channel: *mut c_void,
-        channel_id: crate::parse::ffi::reml_string_t,
-        opts: *mut c_void,
-    ) -> *mut c_void;
-    fn Actor_u002Esnapshot_channel_metrics(metrics: *mut c_void) -> *mut c_void;
-
-    #[allow(dead_code)]
-    fn Actor_u002Eask(actor: *mut c_void, message: i64, timeout_ms: *mut c_void) -> *mut c_void;
-    fn Doc_u002Eextract(source: crate::parse::ffi::reml_string_t) -> *mut c_void;
-    fn Doc_u002Erun_doctest(page: *mut c_void) -> *mut c_void;
     fn std_u002Eplatform_u002Emac_u002Ecocoa_u002Efoundation_u002Ensstring_utf16_len(
         value: crate::parse::ffi::reml_string_t,
     ) -> i64;
@@ -326,25 +158,8 @@ pub(super) fn build_string_map(entries: &[(&str, &str)]) -> *mut c_void {
     map
 }
 
-fn build_schema_value(name: &str) -> *mut c_void {
-    unsafe {
-        Schema_u002Eschema(
-            crate::parse::ffi::reml_string_t {
-                data: name.as_ptr(),
-                length: name.len() as i64,
-            },
-            std::ptr::null_mut(),
-        )
-    }
-}
-
 fn boxed_path_value(text: &str) -> *mut c_void {
     boxed_string_value(text)
-}
-
-fn decode_schema_value(handle: *mut c_void) -> crate::data::Schema {
-    let handle = unsafe { &*(handle as *const super::RuntimeSchemaHandle) };
-    handle.value.clone()
 }
 
 pub(super) fn build_string_array(items: &[&str]) -> *mut c_void {
@@ -370,60 +185,6 @@ fn build_compiled_list_empty() -> *mut c_void {
         let ctor = reml_adt_new(0, std::ptr::null_mut());
         let method = super::reml_field_access(ctor, c"empty".as_ptr());
         super::reml_call(method, 0, std::ptr::null_mut())
-    }
-}
-
-fn build_output_format_markdown() -> *mut c_void {
-    unsafe { reml_adt_new(1, std::ptr::null_mut()) }
-}
-
-fn build_compiled_manifest_signature_value() -> *mut c_void {
-    unsafe {
-        let name = boxed_string_value("export_dsl");
-        let category = boxed_string_value("config");
-        let allows_effects = build_compiled_set_from_list(&["config"]);
-        let requires_capabilities = build_compiled_list_empty();
-        let stage_bounds = std::ptr::null_mut();
-        let extra = Map_u002Eempty_map();
-        // Current backend lowering stores named record fields in lexicographic slot order.
-        let mut fields = [
-            allows_effects,
-            category,
-            extra,
-            name,
-            requires_capabilities,
-            stage_bounds,
-        ];
-        reml_record_from(fields.len() as i64, fields.as_mut_ptr())
-    }
-}
-
-fn build_runtime_config_value(
-    name: &str,
-    enabled: bool,
-    timeout_seconds: Option<f64>,
-    notes: Option<&str>,
-) -> *mut c_void {
-    unsafe {
-        let port = reml_box_i64(8080);
-        let name = boxed_string_value(name);
-        let host = boxed_string_value("127.0.0.1");
-        let enabled = reml_box_bool(if enabled { 1 } else { 0 });
-        let tags = build_string_array(&["edge", "canary"]);
-        let timeout = timeout_seconds.map_or(std::ptr::null_mut(), |value| reml_box_float(value));
-        let notes = notes.map_or(std::ptr::null_mut(), boxed_string_value);
-        let mut service_fields = [port, name, host, enabled, tags, timeout, notes];
-        let service = reml_record_from(service_fields.len() as i64, service_fields.as_mut_ptr());
-
-        let manifest_path = std::ptr::null_mut();
-        let compatibility = boxed_string_value("yaml-stream-current");
-        let feature_guard = build_string_array(&["config.parse.yaml-stream"]);
-        let diff = build_string_array(&[]);
-        let mut schema_fields = [manifest_path, compatibility, feature_guard, diff];
-        let schema = reml_record_from(schema_fields.len() as i64, schema_fields.as_mut_ptr());
-
-        let mut config_fields = [service, schema];
-        reml_record_from(config_fields.len() as i64, config_fields.as_mut_ptr())
     }
 }
 
@@ -458,17 +219,6 @@ fn decode_collect_outcome_value(result: *mut c_void) -> *mut c_void {
 pub(super) fn decode_err_payload(result: *mut c_void) -> *mut c_void {
     assert!(unsafe { reml_is_ctor_Err(result) }, "result should be Err");
     unsafe { reml_ctor_payload_Err(result) }
-}
-
-fn decode_migration_error(result: *mut c_void) -> (String, String) {
-    let owner = decode_err_payload(result);
-    assert_eq!(
-        unsafe { super::reml_get_type_tag(owner) },
-        super::REML_TAG_FOREIGN_OWNER
-    );
-    let payload = unsafe { super::reml_foreign_owner_payload(owner) };
-    let error = unsafe { &*(payload as *const super::RuntimeMigrationErrorHandle) };
-    (error.code.clone(), error.message.clone())
 }
 
 pub(super) fn assert_async_error_kind(error: *mut c_void, expected: i32) {
@@ -637,35 +387,19 @@ fn stringify_runtime_json(value: *mut c_void) -> String {
     crate::data::json::Json::stringify(Some(json))
 }
 
-#[path = "runtime_abi_tests/actor.rs"]
-mod actor;
-#[path = "runtime_abi_tests/bridge.rs"]
-mod bridge;
-#[path = "runtime_abi_tests/capabilities.rs"]
-mod capabilities;
 #[path = "runtime_abi_tests/cli.rs"]
 mod cli;
 #[path = "runtime_abi_tests/collections.rs"]
 mod collections;
 #[path = "runtime_abi_tests/concurrency.rs"]
 mod concurrency;
-#[path = "runtime_abi_tests/config.rs"]
-mod config;
 #[path = "runtime_abi_tests/diagnostics.rs"]
 mod diagnostics;
-#[path = "runtime_abi_tests/inspect.rs"]
-mod inspect;
 #[path = "runtime_abi_tests/io.rs"]
 mod io;
 #[path = "runtime_abi_tests/json.rs"]
 mod json;
-#[path = "runtime_abi_tests/manifest.rs"]
-mod manifest;
-#[path = "runtime_abi_tests/migration.rs"]
-mod migration;
 #[path = "runtime_abi_tests/platform.rs"]
 mod platform;
-#[path = "runtime_abi_tests/schema.rs"]
-mod schema;
 #[path = "runtime_abi_tests/text.rs"]
 mod text;

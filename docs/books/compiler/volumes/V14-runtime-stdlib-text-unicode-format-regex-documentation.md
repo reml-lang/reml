@@ -4,6 +4,8 @@
 
 基準コミット: `1c7eaf54e1e0d957eaa04a1e3d22f9ebbead3c77`
 
+> **2026年12月の変更。** 原文を保つ構文木（CST）の印字と、文書コメントの処理（`std.text.doc`）は、標準ライブラリを三層に分けたときに外しました。該当する節は、当時のソースの解説として残しています。現在の公開 API は [標準ライブラリの保守](../../../../libraries/std/maintenance.md) を参照してください。
+
 ## 0. 「一文字」を数える前に
 
 テキスト処理の難しさは、UTF-8をdecodeできれば終わるという点にはありません。「文字」という日常語が、実装では少なくともbyte、Unicode scalar value、extended grapheme cluster、表示cell幅という異なる単位へ分かれることにあります。`é`は一つのprecomposed scalarとしても、`e`とcombining acute accentという二つのscalarとしても書けます。家族の絵文字は複数のscalarをZWJで結んだ一つのgraphemeになり得ます。さらに、terminal上の表示幅はUnicode scalar数と一致しません。

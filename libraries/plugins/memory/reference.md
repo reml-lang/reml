@@ -45,7 +45,7 @@ pub type MemoryCapability = {
 
 引数の `MmapRequest` と `SharedMemoryRequest` は[マッピングと共有メモリの要求](#マッピングと共有メモリの要求)、返却される `MappedMemory` は[マッピングと共有領域の型](#マッピングと共有領域の型)、`SharedMemory` は[共有メモリ](#共有メモリ)、失敗値の `MemoryError` は[エラーと診断](#エラーと診断)を参照する。
 
-関数 field と [std.system §21.1](../../std/system/reference.md#211-capabilityhandle) の公開 opaque `MemoryCapability` の対応、操作ごとの所有・効果・OS差と監査の具体的な条件は、実行台帳の F688で追跡する。監査contextとキーの正本は [std.system §12](../../std/system/reference.md#12-stdsystemaudit-platform-監査コンテキスト)を参照する。
+関数 field と [std.system §21.1](../../../runtime/reference/diagnostics-audit-capabilities.md#211-capabilityhandle) の公開 opaque `MemoryCapability` の対応、操作ごとの所有・効果・OS差と監査の具体的な条件は、実行台帳の F688で追跡する。監査contextとキーの正本は [std.system §12](../../../runtime/reference/diagnostics-audit-capabilities.md#12-stdsystemaudit-platform-監査コンテキスト)を参照する。
 
 <a name="2-型定義"></a>
 
@@ -169,7 +169,7 @@ macOS arm64、GNU系Linuxの対応対象、Windows MSVC x64で、LLVM AOTに署�
 | `SecurityPolicy` | `max_memory_usage` と `allowed_syscalls` を連携させ、メモリマッピングの許可を制御する |
 | 共有メモリ名称 | `SecurityPolicy` の `allowed_shared_memory`（将来追加予定）と照合する |
 
-セキュリティ情報の共通契約は [std.system §24](../../std/system/reference.md#24-stdsystemruntime-security--sandbox-契約)を参照する。効果の適用範囲（scope）と各操作の対応、上限・許可リスト・危険な設定の判定主体と適用時点、共有名のポリシーの採用・接続と失敗時の扱いは、実行台帳の F695で追跡する。
+セキュリティ情報の共通契約は [std.system §24](../../../runtime/reference/diagnostics-audit-capabilities.md#24-stdsystemruntime-security--sandbox-契約)を参照する。効果の適用範囲（scope）と各操作の対応、上限・許可リスト・危険な設定の判定主体と適用時点、共有名のポリシーの採用・接続と失敗時の扱いは、実行台帳の F695で追跡する。
 
 <a name="4-memoryerror-と診断"></a>
 
@@ -212,7 +212,7 @@ fn log_mmap(request: MmapRequest, result: Result<MappedMemory, MemoryError>, aud
 | `result` が成功した場合 | `ptr` と `len` を記録する |
 | `result` が失敗した場合 | `MemoryError` の詳細を記録する |
 
-[`AuditContext` の監査コンテキスト](../../std/system/reference.md#12-stdsystemaudit-platform-監査コンテキスト)と組み合わせることで、[システム Capabilityの監査付き呼び出しの構成](../system/reference.md#監査付き呼び出しの構成)の `SyscallCapability.audited_syscall` をラップできる。
+[`AuditContext` の監査コンテキスト](../../../runtime/reference/diagnostics-audit-capabilities.md#12-stdsystemaudit-platform-監査コンテキスト)と組み合わせることで、[システム Capabilityの監査付き呼び出しの構成](../system/reference.md#監査付き呼び出しの構成)の `SyscallCapability.audited_syscall` をラップできる。
 
 監査記録の具体化に必要な次の事項は、実行台帳の F693で追跡する。
 

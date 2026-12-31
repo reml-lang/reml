@@ -4,7 +4,7 @@ use std.io as IO
 use std.path as Path
 use std.text as Text
 
-fn main() -> int !{io, io_blocking, write, read, panic} {
+fn main() -> int !{io, io.blocking, write, read, panic} {
   let path: Path = Path.from_string("written.bin")
   let options: FileOptions = { append: false, truncate: true, permissions: None }
   let text = "Reml 日本\n"

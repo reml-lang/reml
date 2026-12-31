@@ -339,7 +339,6 @@ fn write_output(src: Path, dst: Path) -> Result<int, IoError> {
       operation write(_, _, _) { Ok(4) }
       operation flush(_, _) { Ok(5) }
       operation close(_, resume) { resume(Err(close_error)) }
-      operation log(_, _) { Ok(6) }
       return value { value }
     }
   }

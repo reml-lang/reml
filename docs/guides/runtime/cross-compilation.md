@@ -13,7 +13,7 @@
 
 ### 1.1 ターゲット別ビルド例
 
-Reml コンパイラ `remlc` は `RunConfig.extensions["target"]` に整形済みターゲット情報を渡す。クロスビルド時は以下のスニペットを基準として、`@cfg` と標準ライブラリのプラットフォーム抽象（[std.io](../../../libraries/std/io/reference.md)、[std.path](../../../libraries/std/path/reference.md)、[std.parse.embedded](../../../libraries/std/parse/reference.md)、[std.tools.*](../../../libraries/std/tools/reference.md)）を同期させる。事前に `reml target list` / `reml toolchain install <profile>` で必要なプロファイルと標準ライブラリを取得し、本ガイドの残りの節で整合性チェックを進める。
+Reml コンパイラ `remlc` は `RunConfig.extensions["target"]` に整形済みターゲット情報を渡す。クロスビルド時は以下のスニペットを基準として、`@cfg` と標準ライブラリのプラットフォーム抽象（[std.io](../../../libraries/std/io/reference.md)、[std.path](../../../libraries/std/path/reference.md)、[std.parse.embedded](../../../libraries/std/parse/reference.md)）を同期させる。事前に `reml target list` / `reml toolchain install <profile>` で必要なプロファイルと標準ライブラリを取得し、本ガイドの残りの節で整合性チェックを進める。
 
 ```bash
 # Windows 用バイナリを Linux ホストで生成

@@ -242,7 +242,7 @@ fn upgrade(request: Request, options: WebSocketOptions) -> Result<(Response, Web
         consumer: r#"use package(Observe).official.observe as Observe
 fn detach(bridge_handle: BridgeHandle) -> Result<(), BridgeError> !{observe} { Observe.bridge.detach(bridge_handle) }
 fn diagnostic(options: DiagnosticLogOptions) -> Bridge { Observe.bridge.diagnostic_to_log(options) }
-fn flush(bridge_handle: BridgeHandle, deadline: Deadline) -> Result<(), BridgeError> !{observe, io_async} { Observe.bridge.flush(bridge_handle, deadline) }
+fn flush(bridge_handle: BridgeHandle, deadline: Deadline) -> Result<(), BridgeError> !{observe, io.async} { Observe.bridge.flush(bridge_handle, deadline) }
 fn install(bridge: Bridge) -> Result<BridgeHandle, BridgeError> !{observe} { Observe.bridge.install(bridge) }
 fn trace(options: LogTraceOptions) -> Bridge { Observe.bridge.log_to_trace(options) }
 fn audit(options: SecurityAuditOptions) -> Bridge { Observe.bridge.security_to_audit(options) }
@@ -250,7 +250,7 @@ fn add(counter: Counter, value: uint, attributes: Map<string, MetricValue>) -> R
 fn counter(name: string, options: MetricOptions) -> Result<Counter, BridgeError> !{observe} { Observe.metric.counter(name, options) }
 fn histogram(name: string, options: HistogramOptions) -> Result<Histogram, ObserveError> !{observe} { Observe.metric.histogram(name, options) }
 fn record(histogram: Histogram, value: float, attributes: Map<string, MetricValue>) -> Result<(), ObserveError> !{observe} { Observe.metric.record(histogram, value, attributes) }
-fn shutdown(deadline: Deadline) -> Result<(), ObserveError> !{observe, io_async} { Observe.shutdown(deadline) }
+fn shutdown(deadline: Deadline) -> Result<(), ObserveError> !{observe, io.async} { Observe.shutdown(deadline) }
 fn span(name: string, attributes: Map<string, MetricValue>) -> Result<Span, TraceError> !{observe} { Observe.trace.span(name, attributes) }
 fn context() -> Result<TraceContext, TraceError> !{observe} { Observe.trace.context() }
 fn event(span: Span, name: string, attributes: Map<string, MetricValue>) -> Result<(), TraceError> !{observe} { Observe.trace.event(span, name, attributes) }
@@ -285,7 +285,7 @@ fn inject(context: TraceContext, carrier: &write HeaderMap) -> Result<(), TraceE
 fn parse<T>(parser: Parser<T>, document: SourceDocument, options: ToolingParseOptions) -> Result<ToolingParse<T>, ToolingError> { Tooling.parse_document(parser, document, options) }
 fn tree<T>(snapshot: ToolingParse<T>) -> ConcreteSyntaxTree { Tooling.concrete_tree(snapshot) }
 fn diagnostics<T>(snapshot: ToolingParse<T>) -> List<Diagnostic> { Tooling.diagnostics(snapshot) }
-fn publish<T>(snapshot: ToolingParse<T>, warnings: List<LspDiagnostic>, related: List<SourceDocument>) -> Result<string, ToolingError> { Tooling.encode_publish_diagnostics(snapshot, warnings, related) }
+fn publish<T>(snapshot: ToolingParse<T>, related: List<SourceDocument>) -> Result<string, ToolingError> { Tooling.encode_publish_diagnostics(snapshot, related) }
 fn source_map<T>(snapshot: ToolingParse<T>) -> SourceMap { Tooling.source_map(snapshot) }
 fn update<T>(snapshot: ToolingParse<T>, changes: List<TextChange>) -> Result<ToolingParse<T>, ToolingError> { Tooling.update(snapshot, changes) }
 fn literal_inputs() -> (SourceDocument, ToolingParseOptions, TextChange) {
@@ -339,25 +339,9 @@ fn register_identity() -> Result<TemplateFilters, TemplateError> {
     let callback = identity
     TemplateApi.filters.register_pure(TemplateApi.filters.empty(), "identity", callback)
 }
-fn print_value(value: TemplateValue, _args: List<TemplateValue>) -> Result<TemplateValue, TemplateError> {
-    println("callback")
-    Ok(value)
-}
-fn register_protected() -> Result<TemplateFilters, TemplateError> !{runtime} {
-    TemplateApi.filters.register_secure(TemplateApi.filters.empty(), "protected", print_value, "runtime.io", Stage.Stable)
-}
-fn compile_protected(source: string, limits: TemplateLimits, filters: TemplateFilters) -> Result<SecureTemplate, TemplateError> {
-    TemplateApi.compile_with_capabilities(source, limits, filters)
-}
-fn render_protected(template: SecureTemplate, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<string, TemplateError> {
-    TemplateApi.render_with_capabilities(template, values, options)
-}
 fn discard(_chunk: string) -> Result<Unit, TemplateError> { Ok(()) }
 fn stream(template: Template, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<Unit, TemplateError> !{} {
     TemplateApi.render_to_sink(template, values, options, discard)
-}
-fn stream_protected(template: SecureTemplate, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<Unit, TemplateError> {
-    TemplateApi.render_to_sink_with_capabilities(template, values, options, discard)
 }
 fn regex_options() -> RegexOptions { RegexApi.options.default() }
 fn regex_run_mode() -> RegexRunMode { RegexApi.run_mode.default() }
@@ -374,15 +358,11 @@ fn template_diagnostic(error: TemplateError) -> Diagnostic { TemplateApi.to_diag
             "std.text.regex.run_mode.default",
             "std.text.regex.to_diagnostic",
             "official.text.template.compile",
-            "official.text.template.compile_with_capabilities",
             "official.text.template.compile_with_filters",
             "official.text.template.filters.empty",
             "official.text.template.filters.register_pure",
-            "official.text.template.filters.register_secure",
             "official.text.template.render",
             "official.text.template.render_to_sink",
-            "official.text.template.render_to_sink_with_capabilities",
-            "official.text.template.render_with_capabilities",
             "std.text.template.to_diagnostic",
         ],
     },
@@ -832,53 +812,4 @@ test filter_shadowing {
             report.violations
         );
     }
-}
-
-#[test]
-fn protected_rendering_preserves_the_open_callback_effect() {
-    for source in [
-        r#"use package(OfficialText).official.text.template as TemplateApi
-fn restricted(template: SecureTemplate, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<string, TemplateError> !{runtime} {
-    TemplateApi.render_with_capabilities(template, values, options)
-}
-"#,
-        r#"use package(OfficialText).official.text.template as TemplateApi
-fn unrestricted(template: SecureTemplate, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<string, TemplateError> {
-    let run = TemplateApi.render_with_capabilities
-    run(template, values, options)
-}
-fn restricted(template: SecureTemplate, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<string, TemplateError> !{runtime} {
-    unrestricted(template, values, options)
-}
-"#,
-    ] {
-        let report = check("reml-official-text", "OfficialText", source);
-        assert!(!report.can_publish_mir());
-        assert!(
-            report
-                .violations
-                .iter()
-                .any(|item| item.code == "effects.contract.unproven"),
-            "{:?}",
-            report.violations
-        );
-    }
-    let report = check(
-        "reml-official-text",
-        "OfficialText",
-        r#"use package(OfficialText).official.text.template as TemplateApi
-fn mismatched(template: SecureTemplate, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<string, TemplateError> {
-    TemplateApi.render(template, values, options)
-}
-"#,
-    );
-    assert!(!report.can_publish_mir());
-    assert!(
-        report
-            .violations
-            .iter()
-            .any(|item| item.code == "type.mismatch"),
-        "{:?}",
-        report.violations
-    );
 }

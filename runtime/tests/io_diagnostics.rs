@@ -1,19 +1,12 @@
-use insta::assert_yaml_snapshot;
 use reml_runtime::{
-    audit::AuditEnvelope,
     io::{
-        copy_runtime_bridge_paths, log_io, log_io_event, IoAuditRecord, IoContext, IoError,
-        IoErrorKind, IoLogEvent, Reader as IoReader, Writer as IoWriter,
+        copy_runtime_bridge_paths, IoContext, IoError, IoErrorKind, Reader as IoReader,
+        Writer as IoWriter,
     },
-    prelude::{
-        ensure::{DiagnosticSeverity, IntoDiagnostic},
-        iter::EffectLabels,
-    },
+    prelude::{ensure::IntoDiagnostic, iter::EffectLabels},
 };
 use serde_json::{json, Value};
 use std::io::{self, Read as StdRead, Write as StdWrite};
-use std::path::Path;
-use std::time::Duration;
 
 const EXPECTED_JSON: &str = include_str!("expected/io_error_open.json");
 const COPY_MISSING_SOURCE_EXPECTED_JSON: &str =
@@ -22,8 +15,6 @@ const COPY_MISSING_SOURCE_EXPECTED_JSON: &str =
 const COPY_WRITE_FAILURE_EXPECTED_JSON: &str =
     include_str!("expected/io_error_copy_write_failure.json");
 const SAMPLE_PATH: &str = "/tmp/config.toml";
-const LOG_IO_BRIDGE_FIXTURE_PATH: &str =
-    "reports/build-artifacts/stdlib-rebuild-pipeline/core-io-log-bridge/runtime-fixture/config.toml";
 
 #[test]
 fn io_error_into_diagnostic_matches_expected_subset() {
@@ -213,213 +204,6 @@ fn writer_write_all_reports_bytes_processed_on_failure() {
     );
 }
 
-#[test]
-fn log_io_emits_core_metadata_contract() {
-    let mut captured: Option<IoAuditRecord> = None;
-    let mut sink = |record: &IoAuditRecord| {
-        captured = Some(record.clone());
-        Ok(())
-    };
-
-    log_io(
-        "config.load",
-        Some(Path::new("/tmp/config.toml")),
-        Duration::from_millis(7),
-        &mut sink,
-    )
-    .expect("log_io should succeed");
-
-    let record = captured.expect("record should be captured");
-    assert_eq!(record.event, "config.load");
-    assert_eq!(
-        record.metadata.get("event.kind").and_then(Value::as_str),
-        Some("io.log")
-    );
-    assert_eq!(
-        record.metadata.get("io.event").and_then(Value::as_str),
-        Some("config.load")
-    );
-    assert_eq!(
-        record.metadata.get("io.path").and_then(Value::as_str),
-        Some("/tmp/config.toml")
-    );
-    assert_eq!(
-        record.metadata.get("io.helper").and_then(Value::as_str),
-        Some("log_io")
-    );
-}
-
-#[test]
-fn log_io_event_propagates_sink_failure() {
-    let mut sink = |_record: &IoAuditRecord| {
-        Err(Box::new(reml_runtime::prelude::ensure::GuardDiagnostic {
-            code: "io.audit_sink_failed",
-            domain: "runtime",
-            severity: DiagnosticSeverity::Error,
-            message: "forced sink failure".to_string(),
-            notes: Vec::new(),
-            extensions: serde_json::Map::new(),
-            audit_metadata: serde_json::Map::new(),
-        }))
-    };
-
-    let event = IoLogEvent::new("io.copy")
-        .with_capability("io.fs.write")
-        .with_bytes(128)
-        .with_message("copy failed");
-    let error = log_io_event(event, Duration::from_millis(3), &mut sink)
-        .expect_err("sink error should propagate");
-    assert_eq!(error.code, "io.audit_sink_failed");
-}
-
-#[test]
-fn log_io_metadata_is_valid_audit_envelope() {
-    let mut captured: Option<IoAuditRecord> = None;
-    let mut sink = |record: &IoAuditRecord| {
-        captured = Some(record.clone());
-        Ok(())
-    };
-
-    log_io(
-        "config.load",
-        Some(Path::new("/tmp/config.toml")),
-        Duration::from_millis(5),
-        &mut sink,
-    )
-    .expect("log_io should succeed");
-
-    let record = captured.expect("record should be captured");
-    let envelope = AuditEnvelope::from_parts(
-        record.metadata.clone(),
-        None,
-        None,
-        Some("io.log_io".into()),
-    );
-    envelope
-        .validate()
-        .expect("log_io metadata should satisfy std.system.audit envelope contract");
-}
-
-#[test]
-fn log_io_metadata_contract_snapshot_is_stable() {
-    let mut captured: Option<IoAuditRecord> = None;
-    let mut sink = |record: &IoAuditRecord| {
-        captured = Some(record.clone());
-        Ok(())
-    };
-
-    log_io(
-        "config.load",
-        Some(Path::new("/tmp/config.toml")),
-        Duration::from_millis(5),
-        &mut sink,
-    )
-    .expect("log_io should succeed");
-
-    let record = captured.expect("record should be captured");
-    let snapshot = log_io_contract_snapshot(&record);
-    assert_yaml_snapshot!("log_io_metadata_contract", snapshot);
-}
-
-#[test]
-fn log_io_matches_file_copy_bridge_metadata_subset() {
-    let mut captured: Option<IoAuditRecord> = None;
-    let mut sink = |record: &IoAuditRecord| {
-        captured = Some(record.clone());
-        Ok(())
-    };
-
-    log_io(
-        "examples.practical.std_io.file_copy",
-        Some(Path::new("/tmp/reml/sandbox/output.txt")),
-        Duration::from_millis(11),
-        &mut sink,
-    )
-    .expect("log_io should succeed");
-
-    let record = captured.expect("record should be captured");
-    assert_eq!(record.event, "examples.practical.std_io.file_copy");
-    assert_eq!(
-        record.metadata.get("io.event").and_then(Value::as_str),
-        Some("examples.practical.std_io.file_copy")
-    );
-    assert_eq!(
-        record.metadata.get("io.path").and_then(Value::as_str),
-        Some("/tmp/reml/sandbox/output.txt")
-    );
-    assert_eq!(
-        record.metadata.get("io.helper").and_then(Value::as_str),
-        Some("log_io")
-    );
-    assert_eq!(
-        record
-            .metadata
-            .get("io.duration_ms")
-            .and_then(Value::as_u64),
-        Some(11)
-    );
-    assert!(
-        record
-            .metadata
-            .get("io.duration_ns")
-            .and_then(Value::as_u64)
-            .is_some(),
-        "nanosecond duration should be recorded"
-    );
-    assert!(
-        record
-            .metadata
-            .get("io.platform")
-            .and_then(Value::as_str)
-            .is_some(),
-        "platform metadata should be attached"
-    );
-}
-
-#[test]
-fn log_io_matches_practical_log_bridge_contract() {
-    let mut captured: Option<IoAuditRecord> = None;
-    let mut sink = |record: &IoAuditRecord| {
-        captured = Some(record.clone());
-        Ok(())
-    };
-
-    log_io(
-        "config.load",
-        Some(Path::new(LOG_IO_BRIDGE_FIXTURE_PATH)),
-        Duration::from_millis(7),
-        &mut sink,
-    )
-    .expect("log_io should succeed");
-
-    let record = captured.expect("record should be captured");
-    assert_eq!(record.event, "config.load");
-    assert_eq!(
-        record.metadata.get("event.kind").and_then(Value::as_str),
-        Some("io.log")
-    );
-    assert_eq!(
-        record.metadata.get("io.event").and_then(Value::as_str),
-        Some("config.load")
-    );
-    assert_eq!(
-        record.metadata.get("io.path").and_then(Value::as_str),
-        Some(LOG_IO_BRIDGE_FIXTURE_PATH)
-    );
-    assert_eq!(
-        record.metadata.get("io.helper").and_then(Value::as_str),
-        Some("log_io")
-    );
-    assert!(
-        record.metadata.contains_key("io.duration_ms"),
-        "millisecond duration metadata should be attached"
-    );
-    assert!(
-        record.metadata.contains_key("io.duration_ns"),
-        "nanosecond duration metadata should be attached"
-    );
-}
-
 fn sample_effects() -> EffectLabels {
     EffectLabels {
         mem: false,
@@ -477,88 +261,6 @@ fn assert_contains(actual: &Value, expected: &Value) {
             "diagnostic value mismatch (expected {expected:?}, got {actual:?})"
         ),
     }
-}
-
-fn log_io_contract_snapshot(record: &IoAuditRecord) -> Value {
-    let mut metadata = serde_json::Map::new();
-    metadata.insert(
-        "event.kind".to_string(),
-        record
-            .metadata
-            .get("event.kind")
-            .cloned()
-            .unwrap_or(Value::Null),
-    );
-    metadata.insert(
-        "io.event".to_string(),
-        record
-            .metadata
-            .get("io.event")
-            .cloned()
-            .unwrap_or(Value::Null),
-    );
-    metadata.insert(
-        "io.path".to_string(),
-        record
-            .metadata
-            .get("io.path")
-            .cloned()
-            .unwrap_or(Value::Null),
-    );
-    metadata.insert(
-        "io.helper".to_string(),
-        record
-            .metadata
-            .get("io.helper")
-            .cloned()
-            .unwrap_or(Value::Null),
-    );
-    metadata.insert(
-        "io.severity".to_string(),
-        record
-            .metadata
-            .get("io.severity")
-            .cloned()
-            .unwrap_or(Value::Null),
-    );
-    metadata.insert(
-        "io.duration_ms".to_string(),
-        record
-            .metadata
-            .get("io.duration_ms")
-            .cloned()
-            .unwrap_or(Value::Null),
-    );
-    metadata.insert(
-        "io.duration_ns".to_string(),
-        record
-            .metadata
-            .get("io.duration_ns")
-            .cloned()
-            .unwrap_or(Value::Null),
-    );
-    metadata.insert(
-        "timestamp".to_string(),
-        Value::String("<dynamic>".to_string()),
-    );
-
-    let mut required_keys = vec![
-        "event.kind".to_string(),
-        "io.duration_ms".to_string(),
-        "io.duration_ns".to_string(),
-        "io.event".to_string(),
-        "io.helper".to_string(),
-        "io.path".to_string(),
-        "io.severity".to_string(),
-        "timestamp".to_string(),
-    ];
-    required_keys.sort();
-
-    json!({
-        "event": record.event,
-        "required_keys": required_keys,
-        "metadata": Value::Object(metadata),
-    })
 }
 
 struct ForcedReadFailure;

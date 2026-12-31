@@ -8,7 +8,7 @@
 
 ### `RunConfigTarget` と型検査の整合
 
-担当ごとの責務、説明モデル、診断への接続の順に読む。モデル名の位置付けは[用語集](../../../docs/reference/project/glossary.md)、profile照合とbridgeの責務境界は[std.system §30.1](../../../libraries/std/system/reference.md#301-bridge-と-target-の責務境界)を参照する。
+担当ごとの責務、説明モデル、診断への接続の順に読む。モデル名の位置付けは[用語集](../../../docs/reference/project/glossary.md)、profile照合とbridgeの責務境界は[std.system §30.1](../../../runtime/reference/diagnostics-audit-capabilities.md#301-bridge-と-target-の責務境界)を参照する。
 
 `RunConfigTarget` は、OS・CPU・ABI・profile・feature・Capabilityなど、target解決の結果をまとめる説明上のモデルである。
 
@@ -64,7 +64,7 @@ type RunConfigTarget = {
 
 ターゲット条件の適用範囲は課題 F36で追跡する。
 
-profile情報をruntime bridgeへ渡す責務は[std.system §30.1](../../../libraries/std/system/reference.md#301-bridge-と-target-の責務境界)、対象の選び方は[クロスコンパイルの手順](../../../docs/guides/runtime/cross-compilation.md)を参照する。
+profile情報をruntime bridgeへ渡す責務は[std.system §30.1](../../../runtime/reference/diagnostics-audit-capabilities.md#301-bridge-と-target-の責務境界)、対象の選び方は[クロスコンパイルの手順](../../../docs/guides/runtime/cross-compilation.md)を参照する。
 
 型検査がtarget情報を参照することから、profile・ABIに関するすべてのエラーを型検査だけで検出できるとは結論しない。
 
@@ -141,7 +141,7 @@ CLIはtargetや環境・設定ファイルを反映するため、structの既�
 
 設定を比較するときは、終了状態、診断、`stage_trace`、`violations`、実行用MIRの公開結果を合わせて確認する。
 
-診断・監査への接続は[std.system §34](../../../libraries/std/system/reference.md#34-stdsystemdiagnostics-cli-診断と監査)と監査成果物ガイドを参照する。
+診断・監査への接続は[std.system §34](../../../runtime/reference/diagnostics-audit-capabilities.md#34-stdsystemdiagnostics-cli-診断と監査)と監査成果物ガイドを参照する。
 
 
 

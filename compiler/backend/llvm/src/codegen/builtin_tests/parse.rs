@@ -1152,18 +1152,6 @@ fn shared_parse_lowering_preserves_result_config_truncation_and_rejection() {
             BuiltinCallKind::ParseRunPartial,
             vec!["Parser<Int64>", "Str", "RunConfig", "FourthUnreachable"],
         ),
-        (
-            BuiltinCallKind::ParseRunWithCst,
-            vec!["Parser<Int64>", "Str"],
-        ),
-        (
-            BuiltinCallKind::ParseRunWithCst,
-            vec!["Parser<Int64>", "Str", "RunConfig"],
-        ),
-        (
-            BuiltinCallKind::ParseRunWithCst,
-            vec!["Parser<Int64>", "Str", "RunConfig", "FourthUnreachable"],
-        ),
     ] {
         let context = CodegenContext::new(
             crate::target_machine::TargetMachineBuilder::new().build(),

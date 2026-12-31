@@ -11,7 +11,7 @@
 | ステータス | 正式仕様 |
 | 効果タグ | `@pure`, `effect {time}`, `effect {unicode}`, `effect {audit}` |
 | 正準名 | `std.time` |
-| 契約参照モジュール | `std.errors.diagnostic`, `std.system.diagnostics`, `std.system.runtime`, `std.system.inspect`, `std.concurrency`, `std.math` |
+| 契約参照モジュール | `std.errors.diagnostic`, `std.concurrency`, `std.math` |
 | 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.math`](../math/reference.md), [`std.system`](../system/reference.md), [`std.concurrency`](../concurrency/reference.md) |
 
 効果タグは、本章で扱う操作の分類を示す。個々のAPIやeffect operationの効果・利用条件は、それぞれの宣言と説明で確認する。正式仕様という文書の位置付けと、target・engineごとの実装・検証状況は分けて読む。
@@ -24,9 +24,9 @@
 | --- | --- |
 | 時間型、時刻・期間の計算、format / zone | 本章。型と操作は§5、フォーマットとタイムゾーンは§6で定める |
 | 診断の基本モデル | [`std.errors`](../errors/reference.md)の`std.errors.diagnostic` |
-| 診断のreport / transport | [`std.system`](../system/reference.md)の`std.system.diagnostics` |
-| `ClockProvider`の実行環境への導入、capability gate、仮想時間の注入 | `std.system.runtime`。[`std.system`](../system/reference.md) §28のTime provider注入と、本章§7を読み合わせる |
-| profile、時計のmetricsなどの観測 | `std.system.inspect`。[`std.system`](../system/reference.md) §29と本章§7.1を参照する |
+| 診断のreport / transport | [診断の出力](../../../runtime/reference/diagnostics-audit-capabilities.md) |
+| `ClockProvider`の実行環境への導入、capability gate、仮想時間の注入 | 能力の検査。[`std.system`](../../../runtime/reference/diagnostics-audit-capabilities.md) §28のTime provider注入と、本章§7を読み合わせる |
+| profile、時計のmetricsなどの観測 | 計測の読み取り。[`std.system`](../../../runtime/reference/diagnostics-audit-capabilities.md) §29と本章§7.1を参照する |
 | timeout、sleep、task scope、schedulerとの統合 | [`std.concurrency`](../concurrency/reference.md)の`std.concurrency.*`。時間型の意味を前提に、実行制御を接続する |
 
 **official packageとの境界:** RFC 3339やtimezone databaseを使う`official.time.civil`の契約は、[Official Time Package](../../plugins/time/reference.md)で定める。`reml-official-time`は独立したSemVer packageであり、解決済みpackage artifactを必要とする。coreの`std.time`へ登録するAPI群ではない。`std.time`の基本契約を読むことと、official packageの型・API・利用条件を確認することを分ける。
@@ -48,7 +48,7 @@
 
 `std.time.*`をmodule APIとして呼ぶ場合と、`perform Time.*`でeffect operationを呼ぶ場合は、名前解決の入口が異なる。同じ時間操作に接続していても、両者を同じ公開名やaliasとして読み替えない。effect operationとその互換表記は§5.2、module APIの正準pathは§6で確認する。
 
-runtime注入や仮想時間は、本章の型意味論を前提として`std.system.runtime`へ接続する。非同期timeoutやschedulerとの連携は`std.concurrency.*`の正本を読み、本章では時間契約との接続を確認する。
+runtime注入や仮想時間は、本章の型意味論を前提として能力の検査へ接続する。非同期timeoutやschedulerとの連携は`std.concurrency.*`の正本を読み、本章では時間契約との接続を確認する。
 
 ## 3. 初期 API 範囲
 
@@ -266,7 +266,7 @@ pub enum TimeErrorKind = SystemClockUnavailable | InvalidTimezone | TimeOverflow
 
 `TimeErrorKind`は宣言順の4 constructorからなるclosed sumであり、内部tagは0〜3に固定する。フォーマットやパースの失敗は`InvalidFormat`として扱う。
 
-**診断への接続:** runtime実装は`TimeError`を返してよく、公開面では`std.errors.diagnostic` / `std.system.diagnostics`への変換契約を共有する。公開6 fieldとprivate metadataを保ったまま各変換経路へ渡す対応はF254で照合する。Rust補助が`GuardDiagnostic`や`ParseError`を返すことと、公開Remlの変換入口・発行・consumerが接続済みであることは分けて確認する。
+**診断への接続:** runtime実装は`TimeError`を返してよく、公開面では`std.errors.diagnostic` / 診断の出力への変換契約を共有する。公開6 fieldとprivate metadataを保ったまま各変換経路へ渡す対応はF254で照合する。Rust補助が`GuardDiagnostic`や`ParseError`を返すことと、公開Remlの変換入口・発行・consumerが接続済みであることは分けて確認する。
 
 ## 6. フォーマットとタイムゾーン
 
@@ -382,16 +382,16 @@ fn take_time_effects_snapshot() -> EffectLabels
 fn take_time_syscall_metrics() -> TimeSyscallMetrics
 ```
 
-`ClockMode::Virtual` / `Manual`は、testやCI向けの高度経路である。`monotonic_origin`の設定値は、単調時計の数値原点を既存の設定形式で渡す。`instant_now()`が返す実行中の時刻点は`Instant`である。`RunConfig.extensions["time"]`の解釈とprovider注入は本章の補助APIとして扱う。一方、実行環境への導入とgate判定の正本は、[std.system §28 `std.system.runtime`](../system/reference.md#28-stdsystemruntime-time-provider-注入)に置く。
+`ClockMode::Virtual` / `Manual`は、testやCI向けの高度経路である。`monotonic_origin`の設定値は、単調時計の数値原点を既存の設定形式で渡す。`instant_now()`が返す実行中の時刻点は`Instant`である。`RunConfig.extensions["time"]`の解釈とprovider注入は本章の補助APIとして扱う。一方、実行環境への導入とgate判定の正本は、[能力の検査](../../../runtime/reference/diagnostics-audit-capabilities.md#28-stdsystemruntime-time-provider-注入)に置く。
 
-metricsやprofileの読み出しは`std.system.inspect`、schedulerやtask timeoutとの統合は`std.concurrency.task` / `std.concurrency.stream`の正本へ接続する。補助APIの公開経路はF256、providerの差し替え前後の値やfixtureとの関係はF252と読み合わせる。
+metricsやprofileの読み出しは計測の読み取り、schedulerやtask timeoutとの統合は`std.concurrency.task` / `std.concurrency.stream`の正本へ接続する。補助APIの公開経路はF256、providerの差し替え前後の値やfixtureとの関係はF252と読み合わせる。
 
 ### 7.1 `runtime` / `inspect` / `concurrency` の境界
 
 | 確認する責務 | 正本・参照先 |
 | --- | --- |
-| provider登録、mode切替、security gate | [std.system §28 `std.system.runtime`](../system/reference.md#28-stdsystemruntime-time-provider-注入) |
-| `clock_profile`、syscall metrics、effects snapshotの読み取り | [std.system §29 `std.system.inspect`](../system/reference.md#29-stdsysteminspect-runtime-監視とデバッグ) |
+| provider登録、mode切替、security gate | [能力の検査](../../../runtime/reference/diagnostics-audit-capabilities.md#28-stdsystemruntime-time-provider-注入) |
+| `clock_profile`、syscall metrics、effects snapshotの読み取り | [計測の読み取り](../../../runtime/reference/diagnostics-audit-capabilities.md#29-stdsysteminspect-runtime-監視とデバッグ) |
 | timeout policy、sleep queue、deadline実行、streamの時間制御 | [`std.concurrency.*`](../concurrency/reference.md) |
 
 本章は時間型とその計算規約を定め、実行制御そのものは各正本へ委ねる。参照先の責務と、本章の宣言から実際に呼び出せる公開pathは分けて確認する。

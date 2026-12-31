@@ -145,7 +145,7 @@ GUI の API は、Application と Window の作成、Clipboard とアクセシ�
 pub fn application(options: &ApplicationOptions)
   -> Result<Application, GuiError> !{gui}
 pub fn clipboard(application: &Application)
-  -> Result<Clipboard, AvailabilityError> !{gui}
+  -> Result<Clipboard, GuiError> !{gui}
 pub fn accessibility(window: &Window)
   -> Result<AccessibilityTree, GuiError> !{gui}
 ```
@@ -198,11 +198,11 @@ pub type GuiErrorKind =
   | ProviderFailure
 ```
 
-`application`と`accessibility`は`GuiError`を返す。`clipboard`のavailability failureは、既存の[`std.errors.AvailabilityError`](../../../libraries/std/errors/reference.md#33-availability-error)へ射影する。
+`application`、`accessibility`、`clipboard`は`GuiError`を返す。
 
 wrong thread、GUI session不在、permission拒否、provider不在を区別し、headless環境や別profileへfallbackしてはならない。
 
-clipboardのエラーは `profile.gui.*` のcodeと、`reml-profile-gui` のprofileを保持する。存在しない提供元は `ProviderMissing`、一時的な機能の利用不能は `TemporarilyUnavailable`、提供元の結果を確定できない場合は `Indeterminate`、OSによる拒否は `PolicyDenied` を理由に持つ。間違ったスレッドと終了済みハンドルは、それぞれ `profile.gui.wrong_thread` と `profile.gui.closed` で表す。 課題 F177
+エラーの `code` は `profile.gui.*`。間違ったスレッドは `profile.gui.wrong_thread`、終了済みハンドルは `profile.gui.closed` で表す。
 
 <a name="gui拡張とmedia-profile"></a>
 
@@ -374,7 +374,7 @@ Linux GNU arm64 の LLVM AOT で、Wayland と Reskia を組み込んだ `system
 
 [AccessKit C を組み込む構成](../../../libraries/native/tests/README.md#linux-gnu-arm64-の-at-spi) では、`controls` と `tree` が表示する部品の名前、役割、有効状態、窓に対する論理矩形と操作を AT-SPI に公開する。[横並びのチケット](../../../tests/examples/gui/tickets_high.reml)では、二つのボタンの座標、操作の有効状態、割引表示を AT-SPI から確認し、Orca、Enter、ポインターで操作した。操作通知は Wayland の待機処理で受け取り、対象が有効ならポインターやキーと同じ `Activated` を送る。これは他の要素を照会する `accessibility` とは別の機能で、同操作の対応判定は変わらない。
 
-起動には GUI の権限と Wayland セッションが必要。窓と入力を所有する UI スレッドがイベントを受信し、CPU では Reskia の画素を共有メモリで提示する。接続できない場合は `Unavailable` と `profile.gui.session_unavailable` を返す。未接続の `clipboard` は `AvailabilityError`、`notify` と `accessibility` は `GuiErrorKind.Unsupported` で、いずれもコードは `profile.gui.unsupported`。部品の `activate` はアプリケーション内の操作であり、OS の読み上げ機能を通した操作とは区別する。
+起動には GUI の権限と Wayland セッションが必要。窓と入力を所有する UI スレッドがイベントを受信し、CPU では Reskia の画素を共有メモリで提示する。接続できない場合は `Unavailable` と `profile.gui.session_unavailable` を返す。未接続の `clipboard`、`notify`、`accessibility` は `GuiErrorKind.Unsupported` で、いずれもコードは `profile.gui.unsupported`。部品の `activate` はアプリケーション内の操作であり、OS の読み上げ機能を通した操作とは区別する。
 
 CPU 描画で2枚の共有バッファがどちらも使用中の間は、最新の画素と未提示の変更範囲を窓ごとに保持する。イベント処理でバッファが戻ると、同じ窓・寸法のままなら提示する。描画本体を再度呼ばず、閉鎖や倍率変更の前の画像は送らない。`with_frame` の成功は描画の完了を示す。実際の画面への反映を待つものではない。
 

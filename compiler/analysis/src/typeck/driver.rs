@@ -12,6 +12,7 @@ use reml_contracts::execution_graph::{
     ExecutionGraphCapture, ExecutionGraphEdge, ExecutionGraphEdgeKind, ExecutionGraphNode,
     ExecutionGraphPort, ExecutionGraphPortDirection, EXECUTION_GRAPH_SCHEMA_VERSION,
 };
+use reml_contracts::stdlib_api::{is_library_layer, is_library_path, moved_library_path};
 use reml_contracts::trait_environment::{
     merge_trait_environments, CanonicalTypePattern, PackageCodeKind, PackageCodeReference,
     PackageFunctionExport, PackageIdentity, PackageItemAlias, PackageTypeDeclaration,
@@ -104,7 +105,7 @@ pub use source_modules::embedded::{
     artifacts_use_embedded_modules, embedded_module_declares_trait,
     owns as is_embedded_module_item, uses_embedded_module,
 };
-pub use source_modules::resolve_source_module_path;
+pub use source_modules::{resolve_source_module_path, source_visible_name};
 mod stdlib_surface;
 mod task_escape;
 mod task_handlers;
@@ -2710,7 +2711,6 @@ impl TypecheckDriver {
                 &trait_method_impls,
                 &substitution,
                 &source_imports,
-                &env,
             );
             if function.name.name.contains("$default$") {
                 // 省略した引数を補う呼び出しからは、引数に現れない型の辞書を渡せない。
@@ -3258,7 +3258,6 @@ impl TypecheckDriver {
                         &requirements,
                         &trait_impl_index,
                         &trait_method_impls,
-                        &env,
                     );
                     // 実装の `where` の証明は、メソッドの関数ではなくトレイトの実装から得る。
                     let obligations = collect_method_obligations(
@@ -3280,7 +3279,6 @@ impl TypecheckDriver {
                         &trait_method_impls,
                         &substitution,
                         &source_imports,
-                        &env,
                     );
                     let obligations = signature_trait_obligations(
                         scheme_obligations,
@@ -3482,7 +3480,7 @@ impl TypecheckDriver {
         let iterator_stage_violations =
             detect_iterator_stage_mismatches(&dict_ref_drafts, &final_substitution, config);
         violations.extend(iterator_stage_violations);
-        violations.extend(detect_audit_io_effect_violations(module));
+        violations.extend(detect_io_effect_violations(module));
         violations.extend(detect_capability_violations(
             module,
             config,
@@ -3832,7 +3830,6 @@ impl TypecheckDriver {
                             &[],
                             &trait_impl_index,
                             &trait_method_impls,
-                            &module_env,
                         )
                     })
                     .unwrap_or_default()
@@ -4554,7 +4551,8 @@ fn register_use_imported_bindings(
         env.mark_imported(name);
     }
     for use_decl in &module.uses {
-        let path = match &use_decl.tree {
+        let mut tree = std::borrow::Cow::Borrowed(&use_decl.tree);
+        let path = match tree.as_ref() {
             UseTree::Path { path, .. }
             | UseTree::Item { path, .. }
             | UseTree::Brace { path, .. }
@@ -4567,7 +4565,17 @@ fn register_use_imported_bindings(
             ));
             continue;
         }
-        if let Some(path) = unresolved_platform_profile_import(&use_decl.tree, env) {
+        if let Some(moved) = moved_library_path(&path) {
+            violations.push(TypecheckViolation::library_module_moved(
+                use_decl.span,
+                &path,
+                &moved,
+            ));
+            // エラーは一度だけ伝える。残りの検査は新しい名前で続ける。
+            replace_import_path(tree.to_mut(), &moved);
+        }
+        let tree = tree.as_ref();
+        if let Some(path) = unresolved_platform_profile_import(tree, env) {
             violations.push(TypecheckViolation::profile_artifact_required(
                 use_decl.span,
                 &path,
@@ -4575,7 +4583,7 @@ fn register_use_imported_bindings(
             ));
             continue;
         }
-        if let UseTree::Path { path, alias } = &use_decl.tree {
+        if let UseTree::Path { path, alias } = tree {
             let target = normalize_entry_import_path(&path.render());
             let namespace_alias = alias
                 .as_ref()
@@ -4595,12 +4603,30 @@ fn register_use_imported_bindings(
             {
                 continue;
             }
+            // 型とトレイトには、モジュール名のない名前だけで登録されたものがある。
+            if is_library_path(&target)
+                && !env.has_public_surface_namespace(&target)
+                && lookup_type_decl_with_qualified_fallback(env, &target).is_none()
+                && ![
+                    reml_mir::c_scalar::C_FUNCTION_POINTER,
+                    reml_mir::c_scalar::C_CALLBACK_HANDLE,
+                ]
+                .contains(&target.as_str())
+                && !module_path_last_segment(path)
+                    .is_some_and(|leaf| env.trait_identity(&leaf.name).is_some())
+            {
+                violations.push(TypecheckViolation::module_item_unresolved(
+                    use_decl.span,
+                    &target,
+                ));
+                continue;
+            }
             if let Some(namespace_alias) = namespace_alias {
                 env.mark_imported_namespace_alias(namespace_alias, target);
             }
-        } else if let UseTree::Item { item, alias, .. } = &use_decl.tree {
+        } else if let UseTree::Item { item, alias, .. } = tree {
             let local_name = alias.as_ref().unwrap_or(item).name.clone();
-            if let UseTree::Item { path, .. } = &use_decl.tree {
+            if let UseTree::Item { path, .. } = tree {
                 let owner = normalize_entry_import_path(&path.render());
                 let target = format!("{owner}.{}", item.name);
                 if env.import_value_alias(&target, local_name.clone()) {
@@ -4614,12 +4640,12 @@ fn register_use_imported_bindings(
                     env.mark_imported(local_name);
                 }
             }
-        } else if let UseTree::Brace { path, items } = &use_decl.tree {
+        } else if let UseTree::Brace { path, items } = tree {
             if is_standard_import_path(path) {
                 let owner = normalize_entry_import_path(&path.render());
                 register_standard_group(&owner, items, env, violations);
             }
-        } else if let UseTree::StaticItems { path, items } = &use_decl.tree {
+        } else if let UseTree::StaticItems { path, items } = tree {
             let owner = normalize_entry_import_path(&path.render());
             for item in items {
                 register_static_use_item_binding(&owner, item, env, violations);
@@ -4628,11 +4654,30 @@ fn register_use_imported_bindings(
     }
 }
 
+/// `use` の導入先を `target` にする。ローカルの名前と項目は変えない。
+fn replace_import_path(tree: &mut UseTree, target: &str) {
+    let (UseTree::Path { path, .. }
+    | UseTree::Item { path, .. }
+    | UseTree::Brace { path, .. }
+    | UseTree::StaticItems { path, .. }) = tree;
+    let span = module_path_last_segment(path).map_or(Span::new(0, 0), |leaf| leaf.span);
+    let mut names = target.split('.').map(|name| Ident {
+        name: name.into(),
+        span,
+    });
+    if let Some(head) = names.next() {
+        *path = ModulePath::Relative {
+            head: RelativeHead::PlainIdent(head),
+            segments: names.collect(),
+        };
+    }
+}
+
 fn unresolved_platform_profile_import(tree: &UseTree, env: &TypeEnv) -> Option<String> {
     use reml_contracts::stdlib::v3::profile_platform_direct_symbol;
 
     if env
-        .lookup_surface_metadata("std.platform.capability")
+        .lookup_surface_metadata("std.platform.open")
         .is_some()
     {
         return None;
@@ -4671,7 +4716,7 @@ fn is_standard_import_path(path: &ModulePath) -> bool {
         ModulePath::Relative {
             head: RelativeHead::PlainIdent(head),
             ..
-        } if head.name == "std"
+        } if is_library_layer(&head.name)
     )
 }
 
@@ -4716,7 +4761,13 @@ fn register_standard_group(
             continue;
         };
         let local = &item.alias.as_ref().unwrap_or(name).name;
-        let target = format!("{owner}.{}", name.name);
+        let mut target = format!("{owner}.{}", name.name);
+        if let Some(moved) = moved_library_path(&target) {
+            violations.push(TypecheckViolation::library_module_moved(
+                name.span, &target, &moved,
+            ));
+            target = moved;
+        }
         if env.has_public_surface_namespace(&target) {
             if item.nested.is_empty() {
                 env.mark_imported_namespace_alias(local, target);
@@ -8115,21 +8166,6 @@ fn is_std_collector(identity: &TraitIdentity) -> bool {
         && identity.declaration_name == "Collector"
 }
 
-fn is_std_collect_error(ty: Option<&Type>, env: &TypeEnv) -> bool {
-    let Some(Type::App {
-        constructor,
-        arguments,
-    }) = ty
-    else {
-        return false;
-    };
-    constructor == "CollectError"
-        && arguments.is_empty()
-        && env
-            .lookup_type_decl_surface(constructor)
-            .is_some_and(|surface| surface.role == SurfaceRole::PreludeBuiltin)
-}
-
 /// 演算子の制約を満たせない実装を、辞書の候補から除く。
 ///
 /// `arguments` は制約の引数で、対象と同じ型なら `None` を置く。
@@ -8169,7 +8205,6 @@ fn collect_dict_candidates(
     arguments: &[Option<Type>],
     trait_impl_index: &TraitImplIndex,
     trait_method_impls: &TraitMethodImplIndex,
-    env: &TypeEnv,
 ) -> Vec<typed::DictImplCandidate> {
     let mut impl_candidates = trait_impl_index
         .iter()
@@ -8214,8 +8249,6 @@ fn collect_dict_candidates(
                     .collect(),
                 tag: 0,
                 methods,
-                collect_error_audit: is_std_collector(identity)
-                    && is_std_collect_error(entry.associated_types.get("Error"), env),
                 external: None,
             }
         })
@@ -8245,7 +8278,6 @@ fn collect_dict_params(
     trait_method_impls: &TraitMethodImplIndex,
     substitution: &Substitution,
     source_imports: &SourceTypeImports<'_>,
-    env: &TypeEnv,
 ) -> Vec<typed::DictParam> {
     let mut dict_params = Vec::new();
     let mut seen = HashSet::new();
@@ -8323,7 +8355,6 @@ fn collect_dict_params(
                 &arguments,
                 trait_impl_index,
                 trait_method_impls,
-                env,
             )
         };
         dict_params.push(typed::DictParam {
@@ -8475,7 +8506,6 @@ mod cycle4_dictionary_tests {
                     explicit_arguments: vec!["i64".into()],
                     tag: 0,
                     methods: Vec::new(),
-                    collect_error_audit: false,
                     external: None,
                 },
                 typed::DictImplCandidate {
@@ -8484,7 +8514,6 @@ mod cycle4_dictionary_tests {
                     explicit_arguments: vec!["Str".into()],
                     tag: 1,
                     methods: Vec::new(),
-                    collect_error_audit: false,
                     external: None,
                 },
             ],
@@ -8811,20 +8840,6 @@ fn collector_dict_match(
         factory_layout: None,
         dict_ref_ids: Vec::new(),
     }
-}
-
-fn collector_dict_audit_mode(span: Span, dict_param: &typed::DictParam) -> typed::TypedExpr {
-    let arms = dict_param
-        .impl_candidates
-        .iter()
-        .map(|candidate| typed::TypedMatchArm {
-            pattern: typed_int_pattern(span, candidate.tag),
-            guard: None,
-            alias: None,
-            body: typed_int_literal(span, i64::from(candidate.collect_error_audit)),
-        })
-        .collect();
-    collector_dict_match(span, dict_param, arms, "Int".into())
 }
 
 fn try_collect_push_result(label: &str) -> Option<String> {
@@ -9312,9 +9327,6 @@ fn rewrite_expr_for_dict_dispatch(
                     ) {
                         args.push(push);
                         args.push(finish);
-                        if is_iter_try_collect {
-                            args.push(collector_dict_audit_mode(span, dict_param));
-                        }
                     }
                 }
             }
@@ -10947,7 +10959,6 @@ fn add_external_candidates<'a>(
                 explicit_arguments: Vec::new(),
                 tag: -1,
                 methods: Vec::new(),
-                collect_error_audit: false,
                 external: Some(reference),
             });
         }
@@ -12293,7 +12304,6 @@ effect Io : io {
   operation write : (IoHandle, bytes) -> Result<int, IoError>
   operation flush : IoHandle -> Result<Unit, IoError>
   operation close : IoHandle -> Result<Unit, IoError>
-  operation log : IoLogEvent -> Result<Unit, Diagnostic>
 }"#,
         );
         assert!(
@@ -13887,7 +13897,7 @@ fn unique_owner(
     }
     if !matches!(
         operation,
-        "with_span" | "with_severity" | "with_domain" | "with_code" | "add_hint" | "attach_audit"
+        "with_span" | "with_severity" | "with_domain" | "with_code" | "add_hint"
     ) {
         return None;
     }
@@ -13907,7 +13917,6 @@ fn unique_receiver_consume_call(expr: &Expr) -> Option<(String, String)> {
         "with_domain",
         "with_code",
         "add_hint",
-        "attach_audit",
         "finish",
         "unbox",
     ];
@@ -14706,7 +14715,7 @@ fn resolve_prelude_receiver_method(target_ty: &Type, method: &str) -> Option<Str
                     | "with_domain"
                     | "with_code"
                     | "add_hint"
-                    | "attach_audit"
+                   
                     | "finish"
             ) {
                 Some(format!("std.errors.diagnostic.{method}"))
@@ -14842,7 +14851,7 @@ fn explicit_trait_head_matches(
 
 fn call_package_id(impl_id: Option<&str>, def_id: &str) -> String {
     let identity = impl_id.unwrap_or(def_id);
-    if identity.starts_with("std.") || identity.starts_with("stdlib::") {
+    if is_library_path(identity) || identity.starts_with("stdlib::") {
         return "stdlib".to_string();
     }
     if identity.starts_with("reml_") || identity.starts_with("language.") {
@@ -15151,7 +15160,7 @@ fn unresolved_std_namespace_member(callee: &Expr, env: &TypeEnv) -> Option<Strin
     let source_name = render_qualified_access(callee)?;
     let (alias, rest) = source_name.split_once('.')?;
     let target = env.imported_namespace_target(alias)?;
-    if !target.starts_with("std.") {
+    if !is_library_path(target) {
         return None;
     }
     let canonical = format!("{target}.{rest}");
@@ -15187,11 +15196,11 @@ fn unresolved_source_namespace_member(callee: &Expr, env: &TypeEnv) -> Option<St
     let (alias, rest) = source_name.split_once('.')?;
     if matches!(alias, "package" | "root") {
         let resolved = env.lookup_source(&source_name).is_some()
-            || !rest.starts_with("std.") && env.lookup_source(rest).is_some();
+            || !is_library_path(rest) && env.lookup_source(rest).is_some();
         return (!resolved).then_some(source_name);
     }
     let target = env.imported_namespace_target(alias)?;
-    if target.starts_with("std.") {
+    if is_library_path(target) {
         return None;
     }
     let canonical = format!("{target}.{rest}");
@@ -20564,6 +20573,12 @@ impl<'a> TypeAliasResolver<'a> {
 
     /// Records an unresolved reference.
     fn report_unresolved(&mut self, span: Span, name: &str) {
+        let path = normalize_entry_import_path(name);
+        if let Some(moved) = moved_library_path(&path) {
+            self.violations
+                .push(TypecheckViolation::library_module_moved(span, &path, &moved));
+            return;
+        }
         let excluded = self
             .env
             .cfg_exclusions(span, name)
@@ -20700,7 +20715,7 @@ fn lookup_type_decl_with_qualified_fallback<'a>(
         if matches!(qualifier, "package" | "root")
             || env
                 .imported_namespace_target(qualifier)
-                .is_some_and(|target| !target.starts_with("std."))
+                .is_some_and(|target| !is_library_path(target))
         {
             return None;
         }
@@ -22975,7 +22990,7 @@ fn effect_has_tag(effect: &Option<EffectAnnotation>, tag: &str) -> bool {
 }
 
 pub(super) fn normalize_effect_tag_name(tag: &str) -> String {
-    tag.trim().to_ascii_lowercase().replace('_', ".")
+    tag.trim().to_ascii_lowercase()
 }
 
 /// Finds the first type disallowed in an intrinsic.
@@ -23098,84 +23113,6 @@ fn validate_std_encode_json_number_constraint(
             actual,
             Some("std.encode.json.number requires Numeric".into()),
         ));
-    }
-}
-
-fn validate_schema_mapping_literal(
-    args: &[Expr],
-    typed_args: &[Box<TypedExprDraft>],
-    state: &mut InferState<'_, '_>,
-) {
-    let [_, _, descriptor, ..] = args else { return };
-    let ExprKind::Literal(Literal {
-        value: LiteralKind::Record { fields, .. },
-    }) = &descriptor.kind
-    else {
-        return;
-    };
-    let Some(description) = fields.iter().find(|field| field.key.name == "description") else {
-        return;
-    };
-    let ExprKind::Literal(Literal {
-        value: LiteralKind::String { value, .. },
-    }) = &description.value.kind
-    else {
-        return;
-    };
-    let Ok(pairs) = reml_runtime_core::data::schema_mapping::parse_pairs(value) else {
-        return;
-    };
-    for (side, argument) in typed_args.iter().take(2).enumerate() {
-        let Type::App {
-            constructor,
-            arguments,
-        } = apply_substitution_fully(state.solver.substitution(), &argument.ty)
-        else {
-            continue;
-        };
-        let [item] = arguments.as_slice() else {
-            continue;
-        };
-        if constructor.as_str().rsplit('.').next() != Some("Schema") {
-            continue;
-        }
-        let item = expand_type_aliases(item, state.env, state.violations);
-        let names: BTreeSet<&str> = match &item {
-            Type::Record { fields } => fields.keys().map(String::as_str).collect(),
-            Type::App { constructor, .. } => {
-                let Some(declaration) =
-                    lookup_type_decl_with_qualified_fallback(state.env, constructor.as_str())
-                else {
-                    continue;
-                };
-                if declaration.kind != TypeDeclKind::CStruct {
-                    continue;
-                }
-                declaration
-                    .record_fields
-                    .iter()
-                    .map(|field| field.label.name.as_str())
-                    .collect()
-            }
-            _ => continue,
-        };
-        for &(source, target) in &pairs {
-            let (label, name) = if side == 0 {
-                ("変換元", source)
-            } else {
-                ("変換先", target)
-            };
-            if !names.contains(name) {
-                state.violations.push(TypecheckViolation::type_mismatch(
-                    description.value.span,
-                    Type::record([(name.into(), Type::builtin(BuiltinType::Unknown))]),
-                    item.clone(),
-                    Some(format!(
-                        "スキーマ対応表の{label}にフィールド `{name}` はありません"
-                    )),
-                ));
-            }
-        }
     }
 }
 
@@ -23477,7 +23414,7 @@ fn std_api_id_from_lowering_name(name: &str) -> Option<StdApiId> {
         // package-public metadata. Lookup requires the artifact, so these values are not exposed
         // by default through checked core standard library surfaces.
         .filter(|name| {
-            name.starts_with("std.")
+            is_library_path(name)
                 || name.starts_with("official.db.")
                 || name.starts_with("official.archive.")
                 || name.starts_with("official.encode.")
@@ -25936,19 +25873,12 @@ fn detect_capability_violations(
 }
 
 #[derive(Default)]
-struct AuditIoUsage {
-    audit_span: Option<Span>,
+struct IoUsage {
     io_span: Option<Span>,
     io_blocking_span: Option<Span>,
 }
 
-impl AuditIoUsage {
-    fn mark_audit(&mut self, span: Span) {
-        if self.audit_span.is_none() {
-            self.audit_span = Some(span);
-        }
-    }
-
+impl IoUsage {
     fn mark_io(&mut self, span: Span) {
         if self.io_span.is_none() {
             self.io_span = Some(span);
@@ -25962,39 +25892,39 @@ impl AuditIoUsage {
     }
 }
 
-/// 監査と入出力に必要な効果注釈を検査する。
-fn detect_audit_io_effect_violations(module: &Module) -> Vec<TypecheckViolation> {
+/// 入出力に必要な効果注釈を検査する。
+fn detect_io_effect_violations(module: &Module) -> Vec<TypecheckViolation> {
     let mut violations = Vec::new();
     for function in &module.functions {
-        detect_audit_io_effect_violations_in_function(function, &mut violations);
+        detect_io_effect_violations_in_function(function, &mut violations);
     }
     for decl in &module.decls {
-        detect_audit_io_effect_violations_in_decl(decl, &mut violations);
+        detect_io_effect_violations_in_decl(decl, &mut violations);
     }
     violations
 }
 
-fn detect_audit_io_effect_violations_in_decl(
+fn detect_io_effect_violations_in_decl(
     decl: &Decl,
     violations: &mut Vec<TypecheckViolation>,
 ) {
     match &decl.kind {
         DeclKind::Module(module_decl) => {
             for function in &module_decl.body.functions {
-                detect_audit_io_effect_violations_in_function(function, violations);
+                detect_io_effect_violations_in_function(function, violations);
             }
             for nested in &module_decl.body.decls {
-                detect_audit_io_effect_violations_in_decl(nested, violations);
+                detect_io_effect_violations_in_decl(nested, violations);
             }
         }
         DeclKind::Impl(impl_decl) => {
             for item in &impl_decl.items {
                 match item {
                     ImplItem::Function(function) => {
-                        detect_audit_io_effect_violations_in_function(function, violations);
+                        detect_io_effect_violations_in_function(function, violations);
                     }
                     ImplItem::Decl(nested) => {
-                        detect_audit_io_effect_violations_in_decl(nested, violations);
+                        detect_io_effect_violations_in_decl(nested, violations);
                     }
                 }
             }
@@ -26003,22 +25933,14 @@ fn detect_audit_io_effect_violations_in_decl(
     }
 }
 
-fn detect_audit_io_effect_violations_in_function(
+fn detect_io_effect_violations_in_function(
     function: &Function,
     violations: &mut Vec<TypecheckViolation>,
 ) {
-    let usage = collect_audit_io_usage(&function.body);
+    let usage = collect_io_usage(&function.body);
     let has_io_effect =
         effect_has_tag(&function.effect, "io") || effect_has_tag(&function.effect, "io.blocking");
     let has_io_blocking_effect = effect_has_tag(&function.effect, "io.blocking");
-    if let Some(span) = usage.audit_span {
-        if !effect_has_tag(&function.effect, "audit") {
-            violations.push(TypecheckViolation::audit_missing_effect(
-                span,
-                function.binding_key().as_str(),
-            ));
-        }
-    }
     if let Some(span) = usage.io_span {
         if !has_io_effect {
             violations.push(TypecheckViolation::io_missing_effect(
@@ -26037,15 +25959,10 @@ fn detect_audit_io_effect_violations_in_function(
     }
 }
 
-fn collect_audit_io_usage(expr: &Expr) -> AuditIoUsage {
-    let mut usage = AuditIoUsage::default();
+fn collect_io_usage(expr: &Expr) -> IoUsage {
+    let mut usage = IoUsage::default();
     visit_expr(expr, &mut |node| match &node.kind {
         ExprKind::PerformCall { call } => {
-            if call.effect.name.eq_ignore_ascii_case("audit")
-                || call.effect.name.starts_with("Audit.")
-            {
-                usage.mark_audit(node.span());
-            }
             if call.effect.name.eq_ignore_ascii_case("io") {
                 usage.mark_io(node.span());
                 if io_call_requires_blocking(call.effect.name.as_str()) {
@@ -26055,12 +25972,6 @@ fn collect_audit_io_usage(expr: &Expr) -> AuditIoUsage {
         }
         ExprKind::Call { callee, .. } => {
             if let Some(callee_label) = call_callee_label(callee) {
-                if callee_label == "Audit"
-                    || callee_label.starts_with("Audit.")
-                    || callee_label.contains(".Audit.")
-                {
-                    usage.mark_audit(node.span());
-                }
                 if io_call_requires_effect(callee_label.as_str()) {
                     usage.mark_io(node.span());
                     if io_call_requires_blocking(callee_label.as_str()) {
@@ -26905,18 +26816,6 @@ fn detect_spec_runtime_violations(module: &Module) -> Vec<TypecheckViolation> {
             recover_hint.clone(),
         ));
     }
-    if let Some(call) = find_runtime_bridge_call(module) {
-        if let (Some(required), Some(provided)) = (call.required_stage, call.provided_stage) {
-            if required != provided {
-                violations.push(TypecheckViolation::runtime_bridge_stage_mismatch(
-                    call.span,
-                    call.bridge_name,
-                    required,
-                    provided,
-                ));
-            }
-        }
-    }
     violations
 }
 
@@ -27553,53 +27452,6 @@ fn find_sync_to_hint(module: &Module) -> Option<String> {
     token
 }
 
-struct RuntimeBridgeCallInfo {
-    span: Span,
-    bridge_name: Option<String>,
-    required_stage: Option<String>,
-    provided_stage: Option<String>,
-}
-
-/// Finds a runtime bridge call.
-fn find_runtime_bridge_call(module: &Module) -> Option<RuntimeBridgeCallInfo> {
-    let mut result = None;
-    visit_module_exprs(module, &mut |expr| {
-        if result.is_some() {
-            return;
-        }
-        if let ExprKind::Call { callee, args } = &expr.kind {
-            if matches_module_member(callee, "RuntimeBridge", "verify_stage") {
-                let mut call = RuntimeBridgeCallInfo {
-                    span: expr.span,
-                    bridge_name: None,
-                    required_stage: None,
-                    provided_stage: None,
-                };
-                for arg in args {
-                    if let ExprKind::Assign { target, value } = &arg.kind {
-                        if let Some(name) = expr_ident_name(target) {
-                            match name {
-                                "bridge" => {
-                                    call.bridge_name = extract_string_literal(value);
-                                }
-                                "required" => {
-                                    call.required_stage = extract_stage_identifier(value);
-                                }
-                                "provided" => {
-                                    call.provided_stage = extract_stage_identifier(value);
-                                }
-                                _ => {}
-                            }
-                        }
-                    }
-                }
-                result = Some(call);
-            }
-        }
-    });
-    result
-}
-
 /// Extracts a string literal.
 fn extract_string_literal(expr: &Expr) -> Option<String> {
     match &expr.kind {
@@ -27607,58 +27459,6 @@ fn extract_string_literal(expr: &Expr) -> Option<String> {
             value: LiteralKind::String { value, .. },
         }) => Some(value.clone()),
         _ => None,
-    }
-}
-
-/// Extracts a stage identifier.
-fn extract_stage_identifier(expr: &Expr) -> Option<String> {
-    match &expr.kind {
-        ExprKind::FieldAccess { target, field, .. } => {
-            if matches_identifier(target, "Stage") {
-                Some(field.name.clone())
-            } else {
-                None
-            }
-        }
-        ExprKind::ModulePath(path) => {
-            if module_path_head_is(path, "Stage") {
-                module_path_last_segment(path)
-                    .map(|segment| segment.name.clone())
-                    .or_else(|| {
-                        // Use the head if the path contains only a head.
-                        module_path_head_name(path).map(|name| name.to_string())
-                    })
-            } else {
-                None
-            }
-        }
-        _ => None,
-    }
-}
-
-/// Checks whether the module path starts with the expected name.
-fn module_path_head_is(path: &ModulePath, expected: &str) -> bool {
-    match path {
-        ModulePath::Root { segments } => segments
-            .first()
-            .map(|segment| segment.name.as_str())
-            .map(|name| name == expected)
-            .unwrap_or(false),
-        ModulePath::Relative { head, .. } => match head {
-            RelativeHead::PlainIdent(ident) => ident.name == expected,
-            _ => false,
-        },
-    }
-}
-
-/// Returns the name at the head of a module path.
-fn module_path_head_name(path: &ModulePath) -> Option<&str> {
-    match path {
-        ModulePath::Root { segments } => segments.first().map(|segment| segment.name.as_str()),
-        ModulePath::Relative { head, .. } => match head {
-            RelativeHead::PlainIdent(ident) => Some(ident.name.as_str()),
-            _ => None,
-        },
     }
 }
 
@@ -27984,13 +27784,6 @@ fn expr_ident_name(expr: &Expr) -> Option<&str> {
         ExprKind::Identifier(ident) => Some(ident.name.as_str()),
         _ => None,
     }
-}
-
-/// Checks whether an identifier expression has the given name.
-fn matches_identifier(expr: &Expr, expected: &str) -> bool {
-    expr_ident_name(expr)
-        .map(|name| name == expected)
-        .unwrap_or(false)
 }
 
 /// Collects effects invoked by perform expressions.
@@ -29538,12 +29331,7 @@ fn collect_function_effect_facts_for_body(
             }
             if call.owner.as_deref() == Some(reml_contracts::stdlib_api::STANDARD_IO_EFFECT_OWNER) {
                 // 捕捉されない標準操作には、既定提供元が行い得る処理の効果を残す。
-                let effects: &[&str] = if call.operation == "log" {
-                    &["audit"]
-                } else {
-                    &["io", "io.blocking", "security", "audit"]
-                };
-                for effect in effects {
+                for effect in ["io", "io.blocking", "security"] {
                     facts.record_effect(effect, expr.span);
                 }
                 return;
@@ -29815,7 +29603,6 @@ fn collect_function_effect_facts_for_body(
                 "std.concurrency.plan.then_step",
                 "std.concurrency.plan.builder.add_source",
                 "std.concurrency.plan.builder.add_step",
-                reml_contracts::stdlib::v3::OFFICIAL_TEXT_REGISTER_SECURE_FILTER,
             ]
             .map(StdApiId::from_canonical_path);
             let mut pending = vec![body];

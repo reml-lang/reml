@@ -47,7 +47,6 @@ fn options() -> PlanRunOptions = {
     scheduling: SchedulingPolicy.Auto,
     backpressure: BackpressurePolicy.Block,
   },
-  resources: std.concurrency.resource.resource_limit_set.new(None, None),
 }
 
 fn main() -> int =
@@ -74,9 +73,9 @@ fn main() -> int =
 | `depends_on` | `builder.order_before` |
 | `with_capabilities` | callable の潜在効果 + `@dsl_export(requires_capabilities: ...)` |
 | `with_execution_plan` | `PlanRunOptions.execution` |
-| `with_resource_limits` | `PlanRunOptions.resources` |
+| `with_resource_limits` | `reml run --memory-limit`、`--cpu-quota`（プログラム全体） |
 | `execution` section | 通常の `std.concurrency.plan.run` 呼出し |
-| `monitoring` section | `std.system.inspect` / audit を通常関数から明示呼出し |
+| `monitoring` section | 通常の関数で記録する |
 | 暗黙 DSL export | `@dsl_export` + `pub` |
 
 ## 6. 移行診断
@@ -89,7 +88,7 @@ formatter は移行を行いません。すべての profile は旧構文を `la
 
 - graph の入出力型と公開 entry を明示した。
 - node callable の潜在効果と Capability requirement を確認した。
-- resource limit と実行設定を `PlanRunOptions` に分離した。
+- 実行設定を `PlanRunOptions` に分離した。
 - builder のすべての `Result` を処理し、`finish` 済み graph だけを実行した。
 - failure / cancel / cleanup と、未対応 engine の先行拒否を試験した。
 - `@dsl_export` writer、LSP、Graphviz、ABI が `reml.execution-graph/1` を使うことを確認した。

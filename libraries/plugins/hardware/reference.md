@@ -24,7 +24,7 @@ CPU の識別、機能フラグ、NUMA 情報、カウンター読取りを扱�
 
 ## `HardwareCapability` の操作
 
-次の宣言は、本ドラフトが扱う7つの低レベル操作を示す。公開層との分担は [公式プラグイン仕様 概要](../official-plugins-overview.md)、公開された不透明な capability 型は [std.system §21.1](../../std/system/reference.md#211-capabilityhandle)を参照する。
+次の宣言は、本ドラフトが扱う7つの低レベル操作を示す。公開層との分担は [公式プラグイン仕様 概要](../official-plugins-overview.md)、公開された不透明な capability 型は [std.system §21.1](../../../runtime/reference/diagnostics-audit-capabilities.md#211-capabilityhandle)を参照する。
 
 ```reml
 pub type HardwareCapability = {
@@ -98,7 +98,7 @@ pub type NumaNode = {
 
 `x86_64-unknown-linux-gnu` の `core.hardware` 成果物を `reml_runtime` の `official_native_plugin_export` 機能で作る。導入と起動で `reml.native.v1` の署名と成果物の同一性を照合し、起動元は `hardware` の付与を指定する。ランタイムは検証済みELFから版付きの `reml_hardware_counter_api_v1` を読み、関数表と各呼び出し先の所在を確認する。 [提供元マニフェスト](../../../runtime/plugins/core-hardware/reml.toml) [ネイティブABI](../extension-plugin-runtime.md#233-ネイティブの公開バイトabi)
 
-Remlの `std.system.runtime.plugin.invoke` では、プラグインIDを `core.hardware` とし、`rdtsc` または `rdtscp` を空の入力で呼び出す。`rdtsc` の応答は8バイトの符号なしTSCティック、`rdtscp` の応答は同じティックに4バイトの `TSC_AUX` を続けた12バイトである。各値はリトルエンディアンで表現する。仮想CPUを含めて命令が利用できない場合は `native_unsupported`、OSスレッドの読取り拒否は `native_capability_denied`、読取りポリシーの取得失敗は `native_call_failed` を返す。OSの拒否は監査に記録する。 [版付き関数表](../../../compiler/contracts/src/resource_plugin.rs)
+Reml から直接呼ぶ公開 API はない。内部の呼び出しでは、プラグインIDを `core.hardware` とし、`rdtsc` または `rdtscp` を空の入力で呼び出す。`rdtsc` の応答は8バイトの符号なしTSCティック、`rdtscp` の応答は同じティックに4バイトの `TSC_AUX` を続けた12バイトである。各値はリトルエンディアンで表現する。仮想CPUを含めて命令が利用できない場合は `native_unsupported`、OSスレッドの読取り拒否は `native_capability_denied`、読取りポリシーの取得失敗は `native_call_failed` を返す。OSの拒否は監査に記録する。 [版付き関数表](../../../compiler/contracts/src/resource_plugin.rs)
 
 <a name="tsc提供元の検証範囲"></a>
 
@@ -129,7 +129,7 @@ pub enum HardwareErrorKind = Unsupported | PermissionDenied | InvalidNode | Oper
 
 **拒否条件の確認事項:** 上の記述が対象とする操作、権限の不足・拒否との関係、各エラー種別への写像、操作と監査がともに失敗した場合の結果は、実行台帳の F709で追跡する。
 
-監査の公開入力・送出結果・policy の共通契約は [std.system §8](../../std/system/reference.md#8-stdsystemaudit-auditerror-と-auditpolicy)を参照する。
+監査の公開入力・送出結果・policy の共通契約は [std.system §8](../../../runtime/reference/diagnostics-audit-capabilities.md#8-stdsystemaudit-auditerror-と-auditpolicy)を参照する。
 
 <a name="4-使用例ドラフト"></a>
 

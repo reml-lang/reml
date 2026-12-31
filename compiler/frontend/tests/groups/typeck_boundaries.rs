@@ -24,8 +24,6 @@ mod typeck_p13_path_types;
 mod typeck_p13_prelude_types;
 #[path = "../typeck_p13_system_first_types.rs"]
 mod typeck_p13_system_first_types;
-#[path = "../typeck_p13_system_fourth_types.rs"]
-mod typeck_p13_system_fourth_types;
 #[path = "../typeck_p30_official_db_boundaries.rs"]
 mod typeck_p30_official_db_boundaries;
 #[path = "../typeck_p31_raw_guards.rs"]

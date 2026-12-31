@@ -38,8 +38,8 @@ pub use constraint::iterator::{
 pub use constraint::{Constraint, ConstraintSolver, ConstraintSolverError, Substitution};
 pub use driver::{
     artifacts_use_embedded_modules, embedded_module_declares_trait, is_embedded_module_item,
-    resolve_source_module_path, uses_embedded_module, visit_typed_expr, EditorImport, EditorImportQuery,
-    EditorLocalSymbols,
+    resolve_source_module_path, source_visible_name, uses_embedded_module, visit_typed_expr,
+    EditorImport, EditorImportQuery, EditorLocalSymbols,
 };
 /// Public API for running type checks and reading reports.
 pub use driver::{

@@ -12,7 +12,7 @@
 | 効果タグ | `@pure`, `effect {write}`, `effect {read}`, `effect {panic}`, `effect {mem}`, `effect {debug}`, `effect {cell}`, `effect {rc}`, `effect {io}` |
 | 正準名 | `std.collections` |
 | 移行元 | `Core.Iter`, `Core.Collections.*` |
-| 契約参照モジュール | `std.errors`, `std.text`, `std.system.diagnostics`, `std.errors.diagnostic`, `std.system.audit`, `std.io`, `std.path` |
+| 契約参照モジュール | `std.errors`, `std.text`, `std.errors.diagnostic`, `std.io`, `std.path` |
 | 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.errors`](../errors/reference.md), [`std.text`](../text/reference.md), [`std.concurrency`](../concurrency/reference.md), [`std.system`](../system/reference.md) |
 
 効果タグは操作の分類を示す。個々のAPIの効果と利用条件は、その宣言・契約と§8で確認する。正式仕様という文書の位置付けと、engine・targetごとの実装・実証状況は分けて読む。
@@ -33,7 +33,7 @@
 
 `Box<T>` は prelude の一意所有型であり、`Box.of` と `Box.unbox` を使う。所有権は §12 の `Box<T>` の契約に従う。
 
-generatorの詳細は本章の低レベル節、非同期streamとruntimeの詳細は[`std.concurrency.stream`](../concurrency/reference.md)と[`std.system.runtime`](../system/reference.md)との境界として読む。
+generatorの詳細は本章の低レベル節、非同期streamとruntimeの詳細は[`std.concurrency.stream`](../concurrency/reference.md)と[能力の検査](../../../runtime/reference/diagnostics-audit-capabilities.md)との境界として読む。
 
 **節番号の読み方:** §11〜§18では、各節の中で0から節番号を付け直している。「本章§5.1」は章前半の[公開収集結果・エラー型](#51-公開収集結果エラー型)、「本章§5.2」は[Collector契約](#52-collector-契約)を指す。一方、「§14内§5」はMapの署名差分、型別節の「同§4」はその系列の公開型・基本APIを指す。番号と見出し名を合わせて確認する。
 
@@ -138,8 +138,8 @@ fn try_unfold<S, T, E>(state: S, f: (S) -> Result<Option<(T, S)>, E>) -> Iter<Re
 
 | 関数 | シグネチャ | 戻り値 |
 | --- | --- | --- |
-| `Iter.collect_list` | `fn collect_list<T>(self: Iter<T>) -> Result<CollectOutcome<List<T>>, CollectError>` | 収集結果 + 監査情報 |
-| `Iter.collect_buffer` | `fn collect_buffer<T>(self: Iter<T>) -> Result<CollectOutcome<Buffer<T>>, CollectError> !{mem, panic}` | 可変バッファと監査情報 |
+| `Iter.collect_list` | `fn collect_list<T>(self: Iter<T>) -> Result<CollectOutcome<List<T>>, CollectError>` | 収集結果 |
+| `Iter.collect_buffer` | `fn collect_buffer<T>(self: Iter<T>) -> Result<CollectOutcome<Buffer<T>>, CollectError> !{mem, panic}` | 可変バッファ |
 | `Iter.fold` | `fn fold<T, S>(self: Iter<T>, init: S, f: (S, T) -> S) -> S` | 畳み込み |
 | `Iter.reduce` | `fn reduce<T>(self: Iter<T>, f: (T, T) -> T) -> Option<T>` | 空列も扱える畳み込み |
 | `Iter.all` | `fn all<T>(self: Iter<T>, pred: (T) -> bool) -> bool` | 全要素判定 |
@@ -158,14 +158,13 @@ fn try_unfold<S, T, E>(state: S, f: (S) -> Result<Option<(T, S)>, E>) -> Iter<Re
 
 第2引数に直接渡すラムダは、`&Buffer<T>` および一次元の固定長整数配列・`float` 配列の読み取り借用を捕捉できる。呼び出し中にキー関数を実行し、捕捉した借用は走査後へ持ち出せない。書き込み借用の捕捉と、借用を捕捉したキー関数の `yield` は型検査で拒否する。公開 MIR と LLVM AOT で提供する。 [隠れマルコフモデルの例](../../../docs/examples/numerics/hidden_markov_model/main.reml)
 
-`collect_list` と `collect_buffer` は、収集した値と監査情報を返す。
+`collect_list` と `collect_buffer` は、収集した値を返す。
 
 | 情報 | 意味 |
 | --- | --- |
 | `CollectOutcome.value` | 収集済みの値本体 |
-| `CollectOutcome.audit` | 収集過程の監査情報 |
 
-両操作は入力イテレータの訪問順を保持し、取り出した値の並びと診断表示順が一致することを保証する。収集結果・失敗・監査情報の実装への対応はF262で確認する。
+両操作は入力イテレータの訪問順を保持し、取り出した値の並びと診断表示順が一致することを保証する。収集結果・失敗の実装への対応はF262で確認する。
 
 **畳み込みと短絡:** `fold`は、要素型`T`と集計値の型`S`が異なる畳み込みを許容し、左結合で評価する。`try_fold` / `try_collect`は`Result`ベースの短絡を提供し、`?`と組み合わせて構造化エラー処理を維持する。`Collector`の契約と失敗の区別は§5.2・§6・§19で読み合わせる。
 
@@ -187,13 +186,13 @@ P30-017 で保護した公開面のうち、現在の互換 forwarder を次に�
 | `list.length` | `list.len` | `fn<T>(List<T>) -> int` |
 | `map.contains` | `map.contains_key` | `fn<K, V>(Map<K, V>, K) -> bool` |
 
-専用collectorの5面は、`CollectOutcome`の値と監査情報を保持する。Map/Tableの重複キーによる失敗と衝突キー、Setの重複正規化、List/Vecの訪問順、Tableの挿入順も、それぞれの契約に従って保存する。`list.length`の公開scalarは`int`であり、Rustの`usize`ではない。
+専用collectorの5面は、`CollectOutcome`の値を保持する。Map/Tableの重複キーによる失敗と衝突キー、Setの重複正規化、List/Vecの訪問順、Tableの挿入順も、それぞれの契約に従って保存する。`list.length`の公開scalarは`int`であり、Rustの`usize`ではない。
 
 **接続状況と履歴:** P30時点では`iter.collect`・`list.to_iter`・`list.len`のphysical surfaceが未接続で、`map.contains_key`だけが接続済みだった。後続のP50 collect sliceとList/Map sliceは、正準targetと互換面の接続・実証を記録している。現在のcatalogもこれらのtargetを登録する。過去の「未接続」を現在の全経路の状態として使わず、過去のnative実証も全engineの対応保証へ広げない。
 
 専用collectorと正準callback経路の同値性、limitを省く場合のpolicy、各engineへの接続はF263で照合する。signatureが異なるため、単純な同型aliasとして扱わない。
 
-**正準`collect`の契約:** 旧候補signature `fn<T, C: FromIter<T>>(items: Iter<T>, limit: usize) -> Result<C, CollectError>`は採用しない。公開されていない`FromIter`とRust固有`usize`を漏らし、`CollectOutcome.audit`も失うためである。正準signatureは公開`Collector`を明示し、`int`のlimitと`CollectOutcome`を保持する。
+**正準`collect`の契約:** 旧候補signature `fn<T, C: FromIter<T>>(items: Iter<T>, limit: usize) -> Result<C, CollectError>`は採用しない。公開されていない`FromIter`とRust固有`usize`を漏らすためである。正準signatureは公開`Collector`を明示し、`int`のlimitと`CollectOutcome`を保持する。
 
 | limitの境界 | 拒否の時点 |
 | --- | --- |
@@ -217,19 +216,16 @@ P30-017 で保護した公開面のうち、現在の互換 forwarder を次に�
 ```reml
 type CollectOutcome<T> = {
   value: T,
-  audit: AuditEnvelope,
 }
 
 type CollectFailure<E> = {
   error: E,
-  audit: AuditEnvelope,
 }
 
 type CollectError = {
   kind: CollectErrorKind,
   message: string,
   detail: Option<string>,
-  audit: AuditEnvelope,
   key: Option<string>,
   capability: Option<string>,
 }
@@ -250,18 +246,16 @@ type TryCollectError<ItemError, CollectorError> =
   | Iter(error: CollectError)
 ```
 
-`CollectOutcome`、`CollectFailure`、`CollectError` は収集操作が生成する読み取り専用レコードである。利用者のrecord literalから偽造しない。公開情報は、結果の2 fieldとエラーの6 field、宣言した8種のkind・3種の`TryCollectError`で読み分ける。
+`CollectOutcome`、`CollectFailure`、`CollectError` は収集操作が生成する読み取り専用レコードである。利用者のrecord literalから偽造しない。公開情報は、結果の1 fieldとエラーの5 field、宣言した8種のkind・3種の`TryCollectError`で読み分ける。
 
 | 情報・変換 | 公開契約 |
 | --- | --- |
-| `CollectOutcome.audit` / `CollectFailure.audit` / `CollectError.audit` | `std.system.audit.AuditEnvelope`を用いる |
-| 内部`CollectorAuditTrail` | 直接公開せず、provider境界で情報を失わないよう`AuditEnvelope`へ射影する |
 | メモリ確保失敗 | 正準constructor名は`OutOfMemory`。内部`MemoryError`ラベルも同じ公開kindへ射影し、別の公開constructorにしない |
 | `DuplicateKey` | 衝突キーを`CollectError.key`へ保存する |
 | capability拒否 | 拒否対象を`CollectError.capability`へ保存する |
-| `TryCollectError.Iter` | 内部`IterError`を直接公開せず、`IteratorFailure` kindとdetail/auditを保持する`CollectError`へ変換する |
+| `TryCollectError.Iter` | 内部`IterError`を直接公開せず、`IteratorFailure` kindとdetailを保持する`CollectError`へ変換する |
 
-公開recordのfieldを持つことと、内部情報を保存して射影することは、別々に確認する。監査・エラーの情報保存とconsumerへの対応はF264で照合する。
+公開recordのfieldを持つことと、内部情報を保存して射影することは、別々に確認する。エラーの情報保存とconsumerへの対応はF264で照合する。
 
 ### 5.1.1 `collect_list` current runtime ABI
 
@@ -281,25 +275,23 @@ MIR インタープリタと LLVM・QBE・Cranelift のネイティブ AOT で�
 | --- | --- |
 | 無効な非Iter pointer | nullではなく、安定コード`collections.iter.invalid_input`をpayloadに持つowned `Err`を返す |
 | null入力 | current compatibilityとして空Iterを表し、空Listの`Ok`として扱う |
-| `Ok` payload | `CollectOutcome { value, audit }`。valueに独立List owner、auditに所有された`AuditEnvelope`を格納する |
+| `Ok` payload | `CollectOutcome { value }`。valueに独立List ownerを格納する |
 
-nullの扱いはC ABIの互換境界であり、高水準の`Iter<T>`入力と混同しない。recordのshapeと、監査内容の情報保存も読み分ける。
-
-標準の `collect_list` が収集に由来する追加の監査情報を持たない場合、`audit_id`・`change_set`・`capability` は `None`、`metadata` は空Mapになる。結果の監査情報は通常のフィールドアクセスで読める。
+nullの扱いはC ABIの互換境界であり、高水準の`Iter<T>`入力と混同しない。
 
 **実証記録の時点:** P13の型閉鎖は、当時のList直接payloadと公開`CollectOutcome`の差をP50の残差としていた。後続P50 C2は、互換`collect_list`と正準callback `collect`の同値性・last-dropの実行証拠を固定した。現在のsource・公開MIRとの対応はF262・F263・F264で確認し、過去の型閉鎖やnative実証だけから全経路を対応済みにしない。
 
 ### 5.1.2 `collect_buffer` の収集結果と所有権
 
-`Iter.collect_buffer` は `Iter<T>` を消費し、訪問順に独立した `Buffer<T>` を構築する。`Iter<Result<T, E>>` では `Err(e)` も一件の要素として受理する。要素の `Err` で短絡する場合は §5.2 の `Iter.try_collect` を使う。成功時の `CollectOutcome.audit` は入力由来の監査 ID、変更情報、能力名、メタデータを引き継ぐ。`collector.items_accepted` は今回受理した件数であり、空列では 0 になる。
+`Iter.collect_buffer` は `Iter<T>` を消費し、訪問順に独立した `Buffer<T>` を構築する。`Iter<Result<T, E>>` では `Err(e)` も一件の要素として受理する。要素の `Err` で短絡する場合は §5.2 の `Iter.try_collect` を使う。
 
-容量超過と格納領域の確保失敗は `CollectError.kind` の `CapacityOverflow` と `OutOfMemory` で表す。これらの失敗の監査にも受理済み件数を記録する。上流で panic が起きると、走査を止め、収集済みの要素を解放し、呼び出し元の `defer` を経由して panic を伝える。Rust のネイティブ provider は `Iter` の参照を借用して走査する。無効な C ABI 入力は `IteratorFailure`、NULL は空入力になる。
+容量超過と格納領域の確保失敗は `CollectError.kind` の `CapacityOverflow` と `OutOfMemory` で表す。上流で panic が起きると、走査を止め、収集済みの要素を解放し、呼び出し元の `defer` を経由して panic を伝える。Rust のネイティブ provider は `Iter` の参照を借用して走査する。無効な C ABI 入力は `IteratorFailure`、NULL は空入力になる。
 
-実行経路は公開 MIR と macOS arm64 の LLVM AOT・LLVM JIT（`lli`）を確認している。QBE、Cranelift、その他の LLVM AOT ターゲットには可変格納 ABI の対応が必要になる。`Ok({ value, audit })` のパターンで格納値と監査情報を取り出せる。格納操作は §20 に従う。値本体だけが必要な場合は `Buffer.from_iter` を使う。 [収集と監査の実行例](../../../tests/examples/runtime_smoke/std-canonical-collections-collect-buffer-smoke.reml)
+実行経路は公開 MIR と macOS arm64 の LLVM AOT・LLVM JIT（`lli`）を確認している。QBE、Cranelift、その他の LLVM AOT ターゲットには可変格納 ABI の対応が必要になる。`Ok({ value })` のパターンで格納値を取り出せる。格納操作は §20 に従う。値本体だけが必要な場合は `Buffer.from_iter` を使う。 [収集の実行例](../../../tests/examples/runtime_smoke/std-canonical-collections-collect-buffer-smoke.reml)
 
 ### 5.1.3 `collect_set` current runtime ABI
 
-MIR インタープリタと LLVM・QBE・Cranelift のネイティブ AOT の `collect_set` は、入力を訪問順に読み、同値の要素のうち最初に受理した値を保持する。集合を列挙すると要素は昇順になる。成功時は独立した `Set` と監査情報を `CollectOutcome` に格納する。取得中に生成器・変換関数・選別関数が panic すると、残りの走査を打ち切り、途中の集合と保持した要素を解放し、呼び出し元まで `defer` を実行する。
+MIR インタープリタと LLVM・QBE・Cranelift のネイティブ AOT の `collect_set` は、入力を訪問順に読み、同値の要素のうち最初に受理した値を保持する。集合を列挙すると要素は昇順になる。成功時は独立した `Set` を `CollectOutcome` に格納する。取得中に生成器・変換関数・選別関数が panic すると、残りの走査を打ち切り、途中の集合と保持した要素を解放し、呼び出し元まで `defer` を実行する。
 
 ネイティブの provider は `Iter` を借用し、Set の各更新で旧 owner を解放する。無効な C ABI 入力は `IteratorFailure`、NULL は空入力になる。`std.collections.set.len` は正規化後の件数を返す。`contains` で値を照合でき、`to_list` は要素を昇順で保持する独立した `List` を返す。
 
@@ -319,23 +311,19 @@ SetとMapの列挙では数値の昇順を使い、NaNは正の無限大の後�
 
 ### 5.1.4 `collect_map` current runtime ABI
 
-MIR インタープリタと LLVM・QBE・Cranelift のネイティブ AOT では、`Iter<(K, V)>` の要素を一件ずつ訪問する。成功時は独立した `Map<K, V>` と監査情報を `CollectOutcome` に格納する。最初に同値のキーへ再び到達した時点で走査を止め、`CollectErrorKind.DuplicateKey` を返す。`CollectError.key` は衝突した `string` の内容を保持する。対応する整数・`bool`・`char`・単位値のキーは、それぞれ十進表記・`true` または `false`・1文字・`"()"` の `string` として保持する。符号なし整数は型の全範囲を十進数で表し、`u64` の最大値は `"18446744073709551615"` になる。
-
-成功時は `CollectOutcome.audit.metadata` に collector 名 `MapCollector` と順序 `sorted_key_order` を保持する。重複時は `CollectError.audit.metadata` に collector 名 `MapCollector`、失敗種別 `duplicate_key`、および `CollectError.key` に表示用表現がある場合は同じ衝突キーを保持する。キー名と値の型は [監査メタデータの最低要件](../system/reference.md#111-監査メタデータの最低要件) に従う。
-
-`std.errors.diagnostic.from_error` に渡すと、結果の `Diagnostic.audit.metadata` と `Diagnostic.audit_metadata` の両方から、同じ監査キーと値を取得できる。 [診断への変換](../errors/reference.md#32-from_error-と文字列互換入口)
+MIR インタープリタと LLVM・QBE・Cranelift のネイティブ AOT では、`Iter<(K, V)>` の要素を一件ずつ訪問する。成功時は独立した `Map<K, V>` を `CollectOutcome` に格納する。最初に同値のキーへ再び到達した時点で走査を止め、`CollectErrorKind.DuplicateKey` を返す。`CollectError.key` は衝突した `string` の内容を保持する。対応する整数・`bool`・`char`・単位値のキーは、それぞれ十進表記・`true` または `false`・1文字・`"()"` の `string` として保持する。符号なし整数は型の全範囲を十進数で表し、`u64` の最大値は `"18446744073709551615"` になる。
 
 ネイティブの収集入口は `Iter` を借用する。成功した Map はキーと値を保持する。キー衝突時は公開エラーを構築して途中の Map と候補の参照を解放する。上流の生成器・変換関数・選別関数が panic した場合は途中の Map と保持した要素を解放し、呼び出し元の `defer` へ失敗を伝える。
 
 QBE と Cranelift は、`collect_map` と結果に対する `std.collections.map.contains_key`・`to_list` で、`collect_set` と同じキー型を受理する。`to_list` はキーの昇順で組を返す。キーの順序と同値は `collect_set` と同じ規則に従い、二つ目のNaNキーは衝突となる。浮動小数点の衝突キーには、衝突を起こした入力の表示用表現を記録する。正の 0 は `"0"`、負の 0 は `"-0"`、正の無限大は `"inf"` と表す。タプルの衝突キーは各要素の表示を順に並べ、`"(7, (鍵, 0))"` のように入れ子を保持する。レコードの衝突キーはフィールド名の昇順で名前と値を表示し、入れ子にも同じ規則を適用する。値には、バックエンドが表現できるペイロード型を使用できる。比較 ABI が同値と順序を保証できないキー型は、収集をオブジェクト生成前に診断する。他の公開収集入口でのエラー射影は F264 で照合する。
 
-直和型の衝突キーはコンストラクタの短名と各引数を表示する。引数のない値は `Empty`、単位値を一つ取る値は `With(())`、タプルを一つ取る値は `Whole((7, 鍵))` と表す。監査メタデータには衝突キーと同じ表示を入れる。
+直和型の衝突キーはコンストラクタの短名と各引数を表示する。引数のない値は `Empty`、単位値を一つ取る値は `With(())`、タプルを一つ取る値は `Whole((7, 鍵))` と表す。
 
 `Option` と `Result` の衝突キーも `None`、`Some(7)`、`Some(None)`、`Ok(7)`、`Err(失敗)` のようにコンストラクタを明示する。キーがタプル、レコード、直和型の引数を含む場合は、フィールドや引数の型に沿って入れ子を表示する。
 
 ### 5.1.5 `collect_table` current runtime ABI
 
-公開 MIR と macOS arm64 の LLVM AOT・LLVM JIT では、`collect_table` が入力の組を一件ずつ訪問し、訪問順を保つ所有値 `Table<K, V>` と監査情報を返す。最初のキー衝突で走査を止め、`CollectErrorKind.DuplicateKey` と衝突キーを格納する。成功時と重複時の監査には `TableCollector` を、成功時の順序には `insertion_order` を記録する。対応するキーの表記、重複時の監査、生成器・変換関数・選別関数の panic による途中解放は、前節の `collect_map` と同じ規則に従う。
+公開 MIR と macOS arm64 の LLVM AOT・LLVM JIT では、`collect_table` が入力の組を一件ずつ訪問し、訪問順を保つ所有値 `Table<K, V>` を返す。最初のキー衝突で走査を止め、`CollectErrorKind.DuplicateKey` と衝突キーを格納する。対応するキーの表記、生成器・変換関数・選別関数の panic による途中解放は、前節の `collect_map` と同じ規則に従う。
 
 `std.collections.table.iter` は Table を読み取り借用し、呼び出し時点の不変な組を挿入順に保持する独立した `Iter<(K, V)>` を返す。Table の更新や解放後もその組を訪問できる。`Table.freeze` の結果を列挙するとキーの昇順になる。 [Table の更新とスナップショット](#16-stdcollectionstable)
 
@@ -432,7 +420,7 @@ where C: Collector<int, CollectOutcome<List<int>>> {
 | collectorの失敗 | `TryCollectError.Collector` |
 | 列本体の失敗 | `TryCollectError.Iter` |
 
-成功時は収集済みの `List<int>` を `outcome.value` から、監査情報を `outcome.audit` から取得できる。失敗時は `failure.error` と `failure.audit` を読む。最初の失敗で後続要素を評価しない規則と、生成済みの値・collector状態・監査の扱いは§19.1に従う。呼び出し時に選んだ impl が `Error` を決める。具体例と検証結果は [§19.1](#191-stdcollectionsitertry_collect) を参照する。監査情報の保存と追加の実装経路は F264・F265・F266 で追跡する。
+成功時は収集済みの `List<int>` を `outcome.value` から取得できる。失敗時は `failure.error` を読む。最初の失敗で後続要素を評価しない規則と、生成済みの値・collector状態の扱いは§19.1に従う。呼び出し時に選んだ impl が `Error` を決める。具体例と検証結果は [§19.1](#191-stdcollectionsitertry_collect) を参照する。追加の実装経路は F264・F265・F266 で追跡する。
 
 **例と実証の範囲:** 上の関数は呼出し側の引数を必要とする定義断片であり、単独の実行プログラムではない。現在の公開入口/型検査/実行との対応はF266で追跡する。spec-matrixの[生成・変換・終端](../prelude/tests/matrix/S3-1-C1-E01-iter-basic.reml)と[try_fold](../prelude/tests/matrix/S3-1-C2-E01-iter-try-fold.reml)は、局所的な型・関数定義を持つ処理系fixtureである。その受理だけで公開APIの短絡意味論を検証済みにしない。
 
@@ -442,11 +430,11 @@ where C: Collector<int, CollectOutcome<List<int>>> {
 
 | 連携する操作・領域 | 読み合わせる契約 |
 | --- | --- |
-| `Iter.collect_list` / `Iter.collect_buffer` / `Iter.try_collect` | 本章後半の各container・collector節と、結果/失敗/監査を照合する |
+| `Iter.collect_list` / `Iter.collect_buffer` / `Iter.try_collect` | 本章後半の各container・collector節と、結果/失敗を照合する |
 | ListからのIter生成と`List.fold` | 左結合の集計モデルを共有する。公開入口の互換関係は§5.0を参照する |
 | `Iter.map` / `Iter.flat_map` | [`std.text`](../text/reference.md)のhelperを段階的に適用する |
-| `MapCollector` | Mapのキー順序保証と重複キー失敗契約を共有し、診断や監査の順序を安定させる |
-| diagnosticsへの射影 | `std.system.diagnostics`を参照する。iter自体はreport transportを持たない |
+| `MapCollector` | Mapのキー順序保証と重複キー失敗契約を共有し、診断の順序を安定させる |
+| diagnosticsへの射影 | 診断の出力を参照する。iter自体はreport transportを持たない |
 
 Mapのキー順と入力列の訪問順は、同じ順序とは限らない。Mapへ収集した後の順序は§14の契約に従って読む。
 
@@ -507,9 +495,9 @@ API自体の効果、供給元・クロージャから伝わる効果、ハン�
 
 | 読む境界 | 担う契約 |
 | --- | --- |
-| `std.collections.*` / `std.text.*` | 高度な収集先・特殊collectorと、それぞれの値・失敗・監査 |
+| `std.collections.*` / `std.text.*` | 高度な収集先・特殊collectorと、それぞれの値・失敗 |
 | `std.collections.iter.generator` | pull-based generatorの低レベル契約。本節に続く§10.1以降で扱う |
-| `std.concurrency.*` / `std.system.runtime` | 非同期stream、schedulerやruntimeの詳細。generator側から必要な境界を参照する |
+| `std.concurrency.*` / 能力の検査 | 非同期stream、schedulerやruntimeの詳細。generator側から必要な境界を参照する |
 
 高度入口を各領域へ整理し、本章からの再エクスポートを必要最小限にする方針を保つ。具体的な公開面は各宣言と§5.0・§19を確認し、方針文を新しいexportの宣言として扱わない。残る対応はF268へ引き継ぐ。
 
@@ -522,7 +510,7 @@ API自体の効果、供給元・クロージャから伝わる効果、ハン�
 | ステータス | ドラフト（骨格） |
 | 効果タグ | `@pure`, `effect {runtime}` |
 | 正準名 | `std.collections.iter.generator` |
-| 契約参照モジュール | `std.collections.iter`, `std.system.runtime`, `std.concurrency.stream` |
+| 契約参照モジュール | `std.collections.iter`, `std.concurrency.stream` |
 | 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.concurrency`](../concurrency/reference.md), [`std.system`](../system/reference.md) |
 
 このステータスは本節の文書としての成熟度を示し、型の閉鎖、個々のAPIの接続、engine・targetごとの実証とは分けて読む。効果タグも、すべての操作に一律の実行条件を与えるものではない。個別の宣言と§8、runtime側のStage・Capability契約を読み合わせる。
@@ -540,7 +528,7 @@ API自体の効果、供給元・クロージャから伝わる効果、ハン�
 | `Iter<T>`の意味論、変換アダプタ、終端操作、collector | 本章前半の`std.collections.iter` |
 | `yield` / `resume` / `GeneratorState`などの低レベル語彙 | 本節の§10.1.3以降。通常のIter操作との境界は§10.1.4 |
 | `pending`、backpressure、checkpoint、transport、schedulerを前提にするstream | [`std.concurrency.stream`](../concurrency/reference.md) |
-| resume frame、fiber、Stage gate、security policy、runtime bridgeの実体 | [`std.system.runtime`](../system/reference.md) |
+| resume frame、fiber、Stage gate、security policy、runtime bridgeの実体 | [能力の検査](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 
 generatorの状態遷移を説明することと、schedulerや非同期transportの契約を定めることは区別する。後者の詳細を本節へ重複して定義しない。
 
@@ -551,7 +539,7 @@ generatorの状態遷移を説明することと、schedulerや非同期transpor
 | 役割 | 担う範囲 |
 | --- | --- |
 | primary owner: `std.collections.iter.generator` | Iterに接続する低レベルgeneratorの公開契約 |
-| secondary reference: `std.concurrency.stream` / `std.system.runtime` | streamの非同期契約と、runtimeの実行条件・内部実装を参照する先 |
+| secondary reference: `std.concurrency.stream` / 能力の検査 | streamの非同期契約と、runtimeの実行条件・内部実装を参照する先 |
 | escape hatch: generator state machine、resume frame、scheduler / fiber接続 | 内部実装の詳細。公開stdlibの正本に内部設計を取り込まない |
 
 本節はIter側の低レベルfaçadeを保ち、stream・runtimeが担う契約への境界を示す。利用者が確認すべき公開条件と、実装者が扱う内部の仕組みを分ける。公開名・Stage/効果・各実装経路の対応はF269・F267へ引き継ぐ。
@@ -634,15 +622,15 @@ fn to_iter<T>(generator: Generator<T>) -> Iter<T>
 
 generatorとstreamを同一視しない。generatorからstreamを構成するadapterが将来追加されても、そのadapterの正本は本節に置かない。[`std.concurrency.stream`](../concurrency/reference.md)の有限sourceの現選定面と、将来的な相互変換の構想を読み分ける。公開入口・変換境界の照合はF268へ引き継ぐ。
 
-#### 10.1.6 `std.system.runtime` との境界
+#### 10.1.6能力の検査との境界
 
 本節はruntimeに依存する低レベルfaçadeの境界を定める。公開契約の範囲は§10.1.3の宣言に従い、`resume`の意味論、最小の状態・失敗情報、Iterへの橋渡しを読み合わせる。
 
 | 確認する内容 | 責務・参照先 |
 | --- | --- |
-| generator state machineの実体、resume frame、fiber、scheduler連携 | [`std.system.runtime`](../system/reference.md)の内部実装に関する説明 |
-| runtime gateの判定、Capabilityの語彙 | `std.system.runtime`の公開実行条件 |
-| `RuntimeViolation` / `UnsafeGeneratorState`の表示・transport | `std.system.diagnostics`の診断連携 |
+| generator state machineの実体、resume frame、fiber、scheduler連携 | [能力の検査](../../../runtime/reference/diagnostics-audit-capabilities.md)の内部実装に関する説明 |
+| runtime gateの判定、Capabilityの語彙 | 能力の検査の公開実行条件 |
+| `RuntimeViolation` / `UnsafeGeneratorState`の表示・transport | 診断の出力の診断連携 |
 
 生成器の公開状態とruntime内部の仕組みを分けて読む。エラーの生成、診断への変換、transportでの発行は別の処理として確認する。公開の失敗情報から診断へ渡す情報と、gate判定の対応はF271・F267で照合する。
 
@@ -668,7 +656,6 @@ generator本体の契約を必要とする場合に、本節の低レベル説�
 
 旧Core名を現在の互換aliasや再エクスポートとして扱う説明は、5.0.0の旧API終了へ同期して履歴として読む。正準名の公開面と実装への接続、所有権と失敗情報の未決点はF269〜F271へ引き継ぐ。
 
-
 ## 11. コンテナ系列 overview
 
 本節は、`std.collections.*` の各コンテナに共通する公開面、収集契約、相互運用方針をまとめる。まず系列の構成と `Iter` / `Collector` との関係を確認し、型ごとの操作・効果・失敗条件は本章の§12以降で読む。
@@ -681,7 +668,7 @@ generator本体の契約を必要とする場合に、本節の低レベル説�
 | 効果タグ | `@pure`, `effect {write}`, `effect {mem}`, `effect {cell}`, `effect {rc}` |
 | 正準系列 | `std.collections.*` |
 | 移行元（旧名） | `Core.Collections.*` |
-| 契約参照モジュール | `std.errors`, `std.collections.iter`, `std.text`, `std.errors.diagnostic`, `std.system.audit` |
+| 契約参照モジュール | `std.errors`, `std.collections.iter`, `std.text`, `std.errors.diagnostic` |
 | 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.collections`](reference.md), [`std.errors`](../errors/reference.md), [`std.system`](../system/reference.md) |
 
 「正式仕様」は本節の文書としての位置付けを表す。効果タグは系列で使うタグの一覧であり、すべてのAPIに一括して要求するものではない。各操作の効果は個別の署名・契約で確認する。また、このステータスだけで各実行engine・targetの実装対応を示すものではない。
@@ -756,9 +743,9 @@ Frontendは、生成元や型注釈の有無にかかわらず、消費した束
 
 `Map.from_iter` / `Map.from_pairs` / `collect_map`は、重複キーには `kind` が `CollectErrorKind.DuplicateKey` の `CollectError` を返す。衝突キーの保存と各公開経路への射影はF264で照合する。`SetCollector` と `Iter.collect_set` は、同値の要素が後から現れても収集を続ける。同値の判定は[Setの要素同値規則](#15-stdcollectionsset)に従う。
 
-`CollectError`から`Diagnostic`への標準変換は、`std.errors.diagnostic`と連携して定義する。変換と診断の発行は別の処理である。表の効果タグと個別の終端操作・Rust内部の監査マーカーの対応はF265・F267で確認する。
+`CollectError`から`Diagnostic`への標準変換は、`std.errors.diagnostic`と連携して定義する。変換と診断の発行は別の処理である。表の効果タグと個別の終端操作・Rust内部の効果マーカーの対応はF265・F267で確認する。
 
-### 7. 監査・性能の共通方針
+### 7. 性能の共通方針
 
 | 対象 | 共通方針 |
 | --- | --- |
@@ -800,9 +787,9 @@ Frontendは、生成元や型注釈の有無にかかわらず、消費した束
 
 `Map.from_iter` / `Map.from_pairs` / `collect_map`は、重複キーには `kind` が `CollectErrorKind.DuplicateKey` の `CollectError` を返す。`Map.from_pairs`は、DSLの標準環境やテーブル初期値をペアのリストで構造的に宣言するための入口である。利用者が`Map.insert`を連鎖させる必要はない。
 
-`List.from_iter` は成功時に収集したListを返す。監査情報も必要な場合は `Iter.collect_list` を使う。列の取得中に失敗した場合、`List.from_iter` は失敗原因の `CollectError` を返す。
+`List.from_iter` は成功時に収集したListを返す。列の取得中に失敗した場合、`List.from_iter` は失敗原因の `CollectError` を返す。
 
-6宣言の正準path、戻り値と監査情報、個別効果、実装への接続はF274で照合する。Set収集の重複規則は§15の§6を参照する。
+6宣言の正準path、戻り値、個別効果、実装への接続はF274で照合する。Set収集の重複規則は§15の§6を参照する。
 
 ### 10. 順序保証と更新契約
 
@@ -818,11 +805,9 @@ Frontendは、生成元や型注釈の有無にかかわらず、消費した束
 
 `Table`の挿入順と`Map`のキー順を区別する。`Table`から`Map`への変換で順序が変わっても、元の`Table`の順序規則がキー昇順へ変わるわけではない。公開の順序・非破壊更新の契約と、内部の借用・所有権やcarrierの構成も分けて確認する。
 
-### 11. 監査・差分との連携
+### 11. 差分との連携
 
-`Map.merge` / `Set.diff`などは、設定差分やデータ更新を追跡する監査フローで使うことを想定する。`change_set`は上位の変更単位、`audit_id`は診断と監査で同じ事象を追う識別子として読み分ける。これらは高度運用向けの注記であり、すべてのAPIが必須で埋めるという意味ではない（[std.system §10・§11](../system/reference.md)）。
-
-`CollectError`から`Diagnostic`への共通変換は、`std.errors.diagnostic` / `std.system.audit`と連携して定義する。失敗の生成、診断への変換、監査・診断の発行は別の処理である。操作を呼ぶだけで監査ログが自動発行されるとは扱わない。
+`CollectError`から`Diagnostic`への共通変換は、`std.errors.diagnostic`と連携して定義する。失敗の生成、診断への変換、監査・診断の発行は別の処理である。操作を呼ぶだけで監査ログが自動発行されるとは扱わない。
 
 可変コンテナの操作履歴は、`ChangeTrace`や`AuditEnvelope.metadata`と整合するキー体系で扱う。collector名、失敗種別、順序、衝突キーのメタデータ名は[`std.system`](../system/reference.md) §11を正本とする。公開失敗情報からmetadataへの射影と各consumerへの接続はF264で照合し、内部の差分helperがあることだけで情報保存を実証済みにしない。
 
@@ -886,7 +871,6 @@ spec-matrixの最小例の参照先は、次の`S3-2-*`系ケースである。
 これらの計画APIは、まだ公開面へ昇格しない。特に、計画名`map_keys`の`Set<K>`返値と、既決の正準`std.collections.map.keys`の`Iter<K>`返値は別の面として読む。Rustのキー集合helperが存在しても、公開`Map.keys`の結果型をSetへ変更する根拠にはしない。`map_values`のList返値も、正準`std.collections.map.values`のIter返値と区別する。
 
 採用する場合は、公開名と型、効果、所有権、順序、失敗、監査、実装と例の対応を確認する。現行の公開操作を使った組合せと、新しい計画名の公開を区別し、具体的な接続はF272・F274へ引き継ぐ。
-
 
 ## 12. `std.collections.list`
 
@@ -993,7 +977,7 @@ LLVM AOT の `List.fold` は走査元を保持し、先頭から要素を一つ�
 
 `to_iter` はリストの先頭から順に要素を返す `Iter<T>` を作る。`len(list)` と `List.to_iter(list)` は公開 MIR と LLVM AOT で使える。 [離散フーリエ変換の実行例](../../../docs/examples/numerics/discrete_fourier_transform/main.reml)
 
-`from_iter` は `ListCollector` を再利用して入力順を保ち、成功時に `CollectOutcome.value` を取り出す。監査情報を返さない簡便APIとして、監査付きの収集結果と区別する。
+`from_iter` は `ListCollector` を再利用して入力順を保ち、成功時に `CollectOutcome.value` を取り出す。`CollectOutcome`に包まずに値を返す。
 
 次の表で、`length`は操作前のListの要素数を表す。`insert`・`remove`・`slice`は入力Listを変更しない。
 
@@ -1080,20 +1064,19 @@ nativeでは、`REML_TAG_BOX`を持つReml ARC objectをcarrierとする。paylo
 
 `ListCollector`は、構造共有を前提とした永続Listの収集器である。`Iter.collect_list`の標準経路として使い、`CollectOutcome.value`の並びを入力イテレータの訪問順に一致させる。
 
-Listを得る入口でも、入力型・失敗型・監査情報の返し方は同じとは限らない。次は既存の宣言を読み分けるための表である。表の`E`は要素に含まれる失敗型、`C`はListを収集先にするbuilderの型を表す。正準署名は本章§5・§5.2と同§4を参照する。
+Listを得る入口でも、入力型・失敗型・戻り値の形は同じとは限らない。次は既存の宣言を読み分けるための表である。表の`E`は要素に含まれる失敗型、`C`はListを収集先にするbuilderの型を表す。正準署名は本章§5・§5.2と同§4を参照する。
 
-| 入口 | 入力と収集先 | 戻り値・監査情報の境界 |
+| 入口 | 入力と収集先 | 戻り値 |
 | --- | --- | --- |
-| `Iter.collect_list` | `Iter<T>`からListへ収集する | `Result<CollectOutcome<List<T>>, CollectError>`。値と監査情報を返す |
-| `List.from_iter` | `Iter<T>`を`ListCollector`経路で収集する | `Result<List<T>, CollectError>`。成功時にvalueを取り出し、監査情報を返さない |
-| `Iter.try_collect` | `Iter<Result<T, E>>`とbuilderを受け、Listを収集先に選ぶ | `Result<CollectOutcome<List<T>>, CollectFailure<TryCollectError<E, via(Collector<T, CollectOutcome<List<T>>> for C)::Error>>>`。どちらの結果からも監査情報を読める |
+| `Iter.collect_list` | `Iter<T>`からListへ収集する | `Result<CollectOutcome<List<T>>, CollectError>`。値を返す |
+| `List.from_iter` | `Iter<T>`を`ListCollector`経路で収集する | `Result<List<T>, CollectError>`。成功時にvalueを取り出す |
+| `Iter.try_collect` | `Iter<Result<T, E>>`とbuilderを受け、Listを収集先に選ぶ | `Result<CollectOutcome<List<T>>, CollectFailure<TryCollectError<E, via(Collector<T, CollectOutcome<List<T>>> for C)::Error>>>` |
 
 旧略記`Iter.try_collect(ListCollector)`は、収集器を使ってListへ集める役割を説明したものである。通常の列と`Result`列を同じ入力として扱ったり、上の3入口を同型のaliasとみなしたりしない。builderを明示する公開traitの契約は本章§5.2に従い、具体的なcollector型・構築式の導入はF265・F272で追跡する。
 
 `List.fold`と`Iter.fold`は、どちらも左結合で左から右へ評価する。この共通の評価順により、ListとIterで同じ畳み込みの考え方を使える。
 
-Listへ戻した後も`@pure`契約を維持し、collectorは追加の可変状態を利用者へ露出してはならない。内部のメモリ確保や効果マーカー・監査記録と、公開の効果契約を区別する。監査情報の射影・保存と効果の実装対応はF264・F267、宣言と各engineの接続はF261・F274で確認する。
-
+Listへ戻した後も`@pure`契約を維持し、collectorは追加の可変状態を利用者へ露出してはならない。内部のメモリ確保や効果マーカー・監査記録と、公開の効果契約を区別する。効果の実装対応はF264・F267、宣言と各engineの接続はF261・F274で確認する。
 
 ## 13. `std.collections.vec`
 
@@ -1105,15 +1088,13 @@ Listへ戻した後も`@pure`契約を維持し、collectorは追加の可変状
 | `Vec.with_capacity(n)` | `Buffer.with_capacity(n)` で `Result<Buffer<T>, CollectError>` を処理する |
 | `Vec.push(vec, value)` が返す別名を使う | `Buffer.push(buffer, value)` で書き込み借用し、以後も元の所有ハンドルを使う |
 | `Vec.pop(vec)` | `Buffer.pop(buffer)` で末尾の所有値を `Option<T>` として受け取る |
-| `Vec.collect_from(iter)` | `Buffer.from_iter(iter)` の結果を処理する。監査付きなら `std.collections.iter.collect_buffer` を使う |
+| `Vec.collect_from(iter)` | `Buffer.from_iter(iter)` の結果を処理する。`CollectOutcome` で受け取るなら `std.collections.iter.collect_buffer` を使う |
 | 同じ格納場所を複数の所有者から使う | `Buffer.share(buffer)`。読み取り専用なら `Buffer.view(buffer)` |
 | 可変な列から独立した永続リストを取得する | `Buffer.freeze(buffer)`。要素型には `Immutable` と `Shareable` が必要 |
 
 容量の再配置・縮小、添字と要素の借用、失敗時の取り扱いは §20 に従う。旧 `Vec.push` の別名と追加所有者を使うコードは、移行先で明示的に共有するか、更新後に元の所有ハンドルを再使用する。 旧 API の検証記録
 
-
 ## 14. `std.collections.map`
-
 
 本節は、キー順が安定した永続連想配列`Map<K, V>`の正準仕様である。検索・非破壊更新・併合、キーと値の反復、列からの収集を扱う。公開型・署名は同§4、署名差分の方針は同§5、順序と所有権は同§6・§6.1、収集器は同§7を参照する。
 
@@ -1125,7 +1106,7 @@ Listへ戻した後も`@pure`契約を維持し、collectorは追加の可変状
 | 効果タグ | `@pure` |
 | 旧公開名（終了済み履歴） | `Core.Map`, `Core.Collections.Map` |
 | 正準名 | `std.collections.map` |
-| 契約参照モジュール | `std.errors`, `std.collections.iter`, `std.errors.diagnostic`, `std.encode.schema` |
+| 契約参照モジュール | `std.errors`, `std.collections.iter`, `std.errors.diagnostic` |
 | 相互参照 | [コンテナ系列の共通方針](reference.md#11-コンテナ系列-overview), [Setの個別契約](reference.md#15-stdcollectionsset), [`std.encode`](../encode/reference.md) |
 
 `@pure`は公開の効果契約を示す。個別操作やcallbackの条件は各署名・契約で確認し、内部の確保・ARC処理・監査マーカーと区別する。正式仕様という文書の位置付けも、各実行engine・targetの対応完了を示すものではない。
@@ -1137,8 +1118,6 @@ Listへ戻した後も`@pure`契約を維持し、collectorは追加の可変状
 `Map`は、入力を保ったまま新しい値を返す永続連想配列である。走査ではキー昇順を使い、挿入順とは区別する。挿入順を保つ処理が必要なら[Tableの個別契約](reference.md#16-stdcollectionstable)を参照する。更新・収集時の衝突や個別の引数・結果は、同§4以降で確認する。
 
 公開APIの正本は`std.collections.map`である。共有Rust実装の`PersistentMap`と内部btree、各engineのcarrierは、Remlの公開型・source pathと読み分ける。内部型名やlayoutをそのまま新しい公開alias・ABI保証とみなさず、公開宣言と承認済みモデルの対応は同§4で照合する（F260）。
-
-設定、監査metadata、schema diffは、Mapを共通基盤として使う場面である。用途としての連携と、各APIが返す値・診断・監査情報の契約を区別する。Mapを使うことだけで監査ログが自動発行されるという意味にはしない。
 
 旧`Core.Map` / `Core.Collections.Map`は、5.0.0で互換経路を終了した移行元の名前である。同§3に残る互換説明も移行履歴として読み、旧名を新規コードの導入先や現在維持するaliasにはしない。
 
@@ -1154,7 +1133,7 @@ Listへ戻した後も`@pure`契約を維持し、collectorは追加の可変状
 | キー・値を反復する | `keys`, `values` | キー順に対応する`Iter`を得る |
 | 列から収集する | `from_iter`, `from_pairs` | 入力が`Iter<(K, V)>`か`List<(K, V)>`かを区別し、`Result`で結果を受け取る |
 
-この一覧は本節の宣言範囲を示す。実行経路ごとの対応状況は、同§4末尾の実装注記で確認する。収集の監査情報を含む結果と値本体の違いは同§7、共通の変換入口は§11内§9で扱う。
+この一覧は本節の宣言範囲を示す。実行経路ごとの対応状況は、同§4末尾の実装注記で確認する。`CollectOutcome`と値本体の違いは同§7、共通の変換入口は§11内§9で扱う。
 
 ### 3. 互換運用
 
@@ -1252,7 +1231,7 @@ Map本体は`REML_TAG_MAP`を持つReml ARCオブジェクトである。各entr
 
 ### 7. `MapCollector` と収集契約
 
-`MapCollector`は、キーを `CollectionKey` の比較規則に従って並べ、キー昇順で走査できるMapを作る収集器である。重複キーを拒否し、暗黙の上書きは行わない。次の宣言では、監査情報を含む収集結果とMap本体を返す入口を読み分ける。
+`MapCollector`は、キーを `CollectionKey` の比較規則に従って並べ、キー昇順で走査できるMapを作る収集器である。重複キーを拒否し、暗黙の上書きは行わない。次の宣言では、`CollectOutcome`とMap本体を返す入口を読み分ける。
 
 ```reml
 type MapCollector<K, V>
@@ -1263,30 +1242,28 @@ fn from_iter<K: CollectionKey, V>(iter: Iter<(K, V)>) -> Result<Map<K, V>, Colle
 
 表の`E`は入力要素に含まれる失敗型、`C`はMapを収集先にするbuilderの型を表す。正準の終端操作と公開traitは本章§5・§5.2、Mapの基本APIは同§4を参照する。
 
-| 入口 | 入力と収集先 | 戻り値・監査情報の境界 |
+| 入口 | 入力と収集先 | 戻り値 |
 | --- | --- | --- |
-| `Iter.collect_map` | `Iter<(K, V)>`からMapへ収集する | `Result<CollectOutcome<Map<K, V>>, CollectError>`。値と監査情報を返す |
-| `Map.from_iter` | `Iter<(K, V)>`からMapを得る宣言 | `Result<Map<K, V>, CollectError>`。成功値はMap本体であり、監査情報を返す署名ではない |
+| `Iter.collect_map` | `Iter<(K, V)>`からMapへ収集する | `Result<CollectOutcome<Map<K, V>>, CollectError>`。値を返す |
+| `Map.from_iter` | `Iter<(K, V)>`からMapを得る宣言 | `Result<Map<K, V>, CollectError>`。成功値はMap本体 |
 | `Map.from_pairs` | `List<(K, V)>`からMapを得る | `Result<Map<K, V>, CollectError>`。入力の列型と重複拒否は同§4・§5に従う |
-| `Iter.try_collect` | `Iter<Result<(K, V), E>>`とbuilderを受け、Mapを収集先に選ぶ | `Result<CollectOutcome<Map<K, V>>, CollectFailure<TryCollectError<E, via(Collector<(K, V), CollectOutcome<Map<K, V>>> for C)::Error>>>`。どちらの結果からも監査情報を読める |
+| `Iter.try_collect` | `Iter<Result<(K, V), E>>`とbuilderを受け、Mapを収集先に選ぶ | `Result<CollectOutcome<Map<K, V>>, CollectFailure<TryCollectError<E, via(Collector<(K, V), CollectOutcome<Map<K, V>>> for C)::Error>>>` |
 
 旧略記`Iter.try_collect(MapCollector)`は、Mapを収集先に選ぶ役割を示したものである。通常のpair列と`Result`を含む列を同じ入力としたり、表の4入口を同型のaliasとみなしたりしない。builderを明示する公開traitの6 methodは本章§5.2に従う。具体的なcollector型・構築式と公開入口への接続はF265・F272・F274で追跡し、Rust側の`MapCollector::create`だけをRemlで同名の構築式が使える証拠にはしない。
 
-重複キーの失敗は、`CollectError`レコードの`kind`が`CollectErrorKind.DuplicateKey`になることで表す。旧表記`CollectError::DuplicateKey`は失敗種別の略記であり、独立した公開コンストラクタの追加ではない。`try_collect`でcollectorが失敗した場合は`TryCollectError.Collector`として伝播し、入力要素の`Err`や列本体の失敗と区別する。衝突キー・監査情報を各結果へ保存する責務と実装上の差は、[本章§5.1「公開収集結果・エラー型」](#51-公開収集結果エラー型)・§6およびF264で確認する。
+重複キーの失敗は、`CollectError`レコードの`kind`が`CollectErrorKind.DuplicateKey`になることで表す。旧表記`CollectError::DuplicateKey`は失敗種別の略記であり、独立した公開コンストラクタの追加ではない。`try_collect`でcollectorが失敗した場合は`TryCollectError.Collector`として伝播し、入力要素の`Err`や列本体の失敗と区別する。衝突キーを各結果へ保存する責務と実装上の差は、[本章§5.1「公開収集結果・エラー型」](#51-公開収集結果エラー型)・§6およびF264で確認する。
 
-MapCollectorの公開`@pure`契約と、内部の確保・局所更新・効果マーカー・監査記録は別に扱う。Rust実装の`Clone` / `Debug` / `Serialize`制約を、上の公開署名へ黙って追加しない。公開trait・効果・各engineの接続はF265・F267、値と監査情報の射影はF264に残る。
+MapCollectorの公開`@pure`契約と、内部の確保・局所更新・効果マーカー・監査記録は別に扱う。Rust実装の`Clone` / `Debug` / `Serialize`制約を、上の公開署名へ黙って追加しない。公開trait・効果・各engineの接続はF265・F267、値の射影はF264に残る。
 
 #### 7.1 安定順序と診断整合
 
 入力列を訪問する順序と、完成したMapを走査する順序は分けて読む。入力の評価・短絡は本章§2・§6の列契約に従い、結果のMapは入力順によらずキー昇順で走査する。旧略記`Iter.from_list |> Iter.try_collect(MapCollector)`も、入力順をMapへ保存する保証としては読まない。
 
-CLI出力、監査ログ、差分レポートへMapの内容を渡す場合は、このキー順の安定性を使える。順序が安定することと、診断内容・相関情報・監査イベントを生成または発行することは別の責務である。収集結果の監査情報、診断への変換、実際の発行を混同しない。
+CLI出力、監査ログ、差分レポートへMapの内容を渡す場合は、このキー順の安定性を使える。順序が安定することと、診断内容・相関情報・監査イベントを生成または発行することは別の責務である。
 
 挿入順を保ったまま診断やDSLのエラーメッセージを示す場合は、[Tableの個別契約](reference.md#16-stdcollectionstable)を参照する。旧草案と公開経路の対応はF266で確認できる。
 
-
 ## 15. `std.collections.set`
-
 
 本節は、要素順が安定した永続集合`Set<T>`の正準仕様である。要素の存在判定、非破壊更新、差集合などの集合演算、条件による分割、列からの収集を扱う。公開型・署名は同§4、集合の契約と所有権は同§5・§5.1、収集器は同§6、選定MIRの公開実行範囲は同§6.1を参照する。
 
@@ -1393,16 +1370,16 @@ genericな要素の物理ABIは、型消去したReml value pointerである。�
 
 ### 6. `SetCollector` と学習モデル整合
 
-`SetCollector`は、Setを収集先とする標準収集器である。集合性と要素の昇順を扱い、Listの訪問順保持やTableの挿入順保持とは目的が異なる。Setを得る入口でも、入力型・戻り型・監査情報の返し方は分けて読む。
+`SetCollector`は、Setを収集先とする標準収集器である。集合性と要素の昇順を扱い、Listの訪問順保持やTableの挿入順保持とは目的が異なる。Setを得る入口でも、入力型・戻り型は分けて読む。
 
 表の`E`は入力要素に含まれる失敗型、`C`はSetを収集先にするbuilderの型を表す。公開traitの6 methodと終端操作は本章§5・§5.2、宣言されたバッチ変換は§11内§9を参照する。
 
-| 入口 | 入力 | 戻り値・監査情報の境界 |
+| 入口 | 入力 | 戻り値 |
 | --- | --- | --- |
-| `Iter.collect_set` | `Iter<T>` | `Result<CollectOutcome<Set<T>>, CollectError>`。値と監査情報を返す |
+| `Iter.collect_set` | `Iter<T>` | `Result<CollectOutcome<Set<T>>, CollectError>`。値を返す |
 | `Set.of_iter` | §11内§9にある`Iter<T>`からの収集宣言 | `Result<Set<T>, CollectError>`。公開path・他の入口との対応はF274で照合する |
-| `Iter.try_collect` | `Iter<Result<T, E>>`とbuilder | `Result<CollectOutcome<Set<T>>, CollectFailure<TryCollectError<E, via(Collector<T, CollectOutcome<Set<T>>> for C)::Error>>>`。どちらの結果からも監査情報を読める |
-| `Set.from_list` | 現行公開入口の`List<T>` | `Set<T>`。直接Setを返す入口であり、上の監査付き結果や`Result`返値と同型ではない |
+| `Iter.try_collect` | `Iter<Result<T, E>>`とbuilder | `Result<CollectOutcome<Set<T>>, CollectFailure<TryCollectError<E, via(Collector<T, CollectOutcome<Set<T>>> for C)::Error>>>` |
+| `Set.from_list` | 現行公開入口の`List<T>` | `Set<T>`。直接Setを返す入口であり、上の`Result`返値と同型ではない |
 
 共通の収集規則は、専用の `Iter.collect_set` と標準の `SetCollector.push` に適用する。同値の要素は挿入済みの代表を保持して成功し、収集は次の要素へ進む。例えば `+0.0`、`-0.0` の順では代表は `+0.0` になる。すべての `NaN` は同値とし、最初の値を保持する。要素の `Err(error)` に達した `try_collect` は `failure.error` に `TryCollectError.Item(error)` を保持する。 [N38の設計判断](decisions/rationale.md#n38-set収集の重複処理) [N44の同値規則](decisions/rationale.md#n44-浮動小数点の列挙と集合の同値)
 
@@ -1442,12 +1419,11 @@ fn unique_ids(ids: Iter<string>) -> Result<Set<string>, string> {
 
 MapとSetのMIR値表現は、キー・要素の安定順序を扱い、入力を変更せず新しい値を返す更新経路を持つ。Setの入力保持・scope後List利用などの成功例と、複数Mapを同時に使う式の期待外結果は区別して記録している。機能名の掲載だけで、すべての組み合わせ・比較型・owner収支への適合を保証しない（F261/F272/F280）。
 
-`Map.from_pairs` の重複入力は `Err` の payload に公開 `CollectError` レコードを持つ。`kind` は `DuplicateKey` で、表示可能なキーは `key` と `audit.metadata` の両方で読める。監査の collector 名と失敗種別は [§5.1.4](#514-collect_map-current-runtime-abi) の重複時と共通である。`collect_set` は同値の要素を最初の一件にまとめる。
+`Map.from_pairs` の重複入力は `Err` の payload に公開 `CollectError` レコードを持つ。`kind` は `DuplicateKey` で、表示可能なキーは `key` で読める。`collect_set` は同値の要素を最初の一件にまとめる。
 
 上表の有限List sourceでは、adapterのclosure評価を終端操作まで遅らせ、下流の`take`が満了した後のsource要素を評価しない。`Generator.from_fn` から作った列の実行範囲は [実行モード仕様](../../../compiler/execution/reference/execution-modes.md#41-cli-で選ぶ代替ネイティブ-aot) に示す。外部資源sourceや`drop/flat_map/zip/try_collect`の実行可否は個別に確認する。未対応の正準操作は`execution.mir.operation_unsupported`で拒否する。Setの交差・和が型検査を通ってもMIRではprelink未対応になる例がある。
 
 この表はMIRの全操作を網羅する一覧ではない。記載されていないAPIを一律に対応済み・未対応とは推定せず、宣言・登録・実行・失敗情報・効果・owner・targetを実行台帳の各課題と読み合わせる。
-
 
 ## 16. `std.collections.table`
 
@@ -1504,7 +1480,7 @@ groups.update("odd", group => {
 
 初期Wasmターゲットでは両APIを提供しない。
 
-両APIは [`std.encode.csv` の既定の読み取り規則](../encode/reference.md#83-portable-base64--binary--csv--hex--typed-json-codec) を使う。カンマ区切りのUTF-8を読み、引用符内のカンマ・改行・二重化した引用符を扱う。フィールドの空白はそのまま保持する。終端はLFまたはCRLFで、最後のレコードには改行がなくてもよい。
+両APIは [`std.encode.csv` の既定の読み取り規則](../encode/reference.md#ポータブル-codec) を使う。カンマ区切りのUTF-8を読み、引用符内のカンマ・改行・二重化した引用符を扱う。フィールドの空白はそのまま保持する。終端はLFまたはCRLFで、最後のレコードには改行がなくてもよい。
 
 `load_csv` は先頭からデータとして読む。`load_csv_with_header` は最初のレコードをCSVとして構文解析して読み飛ばし、次のレコードからデータとして扱う。ヘッダーの列名や列数はデータの検査に使わない。データレコードがなければ空のTableを返す。
 
@@ -1535,18 +1511,18 @@ type TableCollector<K, V>
 fn collect_table<K: CollectionKey, V>(iter: Iter<(K, V)>) -> Result<CollectOutcome<Table<K, V>>, CollectError>
 ```
 
-収集先がTableでも、通常の組の列と`Result`を要素とする列、監査付きの結果と値本体を分ける。表の`E`は入力要素の失敗型、`C`はTableを収集先とするbuilderの型を表す。
+収集先がTableでも、通常の組の列と`Result`を要素とする列、`CollectOutcome`と値本体を分ける。表の`E`は入力要素の失敗型、`C`はTableを収集先とするbuilderの型を表す。
 
 | 入口 | 入力 | 成功値と失敗の境界 |
 | --- | --- | --- |
-| `Iter.collect_table` | `Iter<(K, V)>` | `Result<CollectOutcome<Table<K, V>>, CollectError>`。Tableと監査情報を返す |
-| `Iter.try_collect` | `Iter<Result<(K, V), E>>`とbuilder | `Result<CollectOutcome<Table<K, V>>, CollectFailure<TryCollectError<E, via(Collector<(K, V), CollectOutcome<Table<K, V>>> for C)::Error>>>`。どちらの結果からも監査情報を読める |
+| `Iter.collect_table` | `Iter<(K, V)>` | `Result<CollectOutcome<Table<K, V>>, CollectError>`。Tableを返す |
+| `Iter.try_collect` | `Iter<Result<(K, V), E>>`とbuilder | `Result<CollectOutcome<Table<K, V>>, CollectFailure<TryCollectError<E, via(Collector<(K, V), CollectOutcome<Table<K, V>>> for C)::Error>>>` |
 
 旧略記`Iter.from_list |> Iter.try_collect(TableCollector)`は、順序を保持して集約する役割の説明として残す。通常の組の列を`Result`列と同じ入力として扱ったり、具体的な収集器の型・構築式を省略した実行可能例としたりしない。選定frontendでは具体型`TableCollector`が未解決で、generic builderの誤ったOutcome返値も受理するため、公開traitとの対応はF265で追跡する。
 
 **重複キーの区別:** 共通collector表（§11内§6）は、`TableCollector`の収集時の重複を`CollectError`の`DuplicateKey`失敗として扱う。Rustとnativeの収集経路も、既存キーを検出してからTableへ挿入する。直接の`Table.insert`が既存値を置き換える現在の実装とは別の入口である。CSV取り込みは同§5.1の診断契約に従う。
 
-共通collector表の公開効果`write`と、内部の確保・局所更新・監査マーカーは分けて読む。内部Rustの`Eq / Hash / Clone / Debug`制約をそのまま公開署名へ追加しない。結果のTable、監査情報、失敗情報の保持とconsumerへの投影はF264、効果・handlerとの対応はF267へ接続する。
+共通collector表の公開効果`write`と、内部の確保・局所更新・監査マーカーは分けて読む。内部Rustの`Eq / Hash / Clone / Debug`制約をそのまま公開署名へ追加しない。結果のTable、失敗情報の保持とconsumerへの投影はF264、効果・handlerとの対応はF267へ接続する。
 
 **実装範囲:** 正準の `collect_table` は MIR インタープリタと、Table の格納 ABI を提供する Darwin arm64 の LLVM ネイティブ実行で使える。挿入順の観測と重複時の短絡・途中解放は [§5.1.5](#515-collect_table-current-runtime-abi) に従う。旧構築草案との対応はF266、その他の Table 操作と対象別の実行範囲はF282で照合する。
 
@@ -1556,7 +1532,7 @@ DSLのエラーメッセージや監査イベントの内容を、利用者が�
 
 表示順が重要な工程ではTableのまま扱う。`Table.freeze` で取得した Map の走査順はキー順である。
 
-順序の保持と、診断への変換・監査情報の受渡し・実際の発行は別の責務である。`CollectOutcome`や`CollectError`を持つだけでDiagnosticや監査イベントが発行されるとはしない。公開診断への情報対応はF238/F264、効果と発行はF267を参照する。
+順序の保持と、診断への変換・実際の発行は別の責務である。`CollectOutcome`や`CollectError`を持つだけでDiagnosticや監査イベントが発行されるとはしない。公開診断への情報対応はF238/F264、効果と発行はF267を参照する。
 
 旧草案で扱っていた順序と失敗を現在の公開経路に対応付けた記録はF266を参照する。
 
@@ -1596,7 +1572,6 @@ CSV 読み込みと反復からの収集は成功結果にテーブルの所有�
 
 本節は、深い名前空間をそのまま公開入口とするAPIの契約と、実装経路を読むための補足である。同§19.1では`try_collect`の入力・結果・失敗と所有権を定め、P30当時の未対応記録と、後続P50の接続・検証範囲を分けて説明する。
 
-
 ### 19.1 `std.collections.iter.try_collect`
 
 `std.collections.iter.try_collect`は、用途を明示する深い名前空間のdirect-public APIである。論理API IDと物理surfaceは同じAPIのidentityを保つ。互換forwarder、浅い`std.collections.try_collect` alias、Preludeへの再exportは追加しない。
@@ -1608,33 +1583,29 @@ CSV 読み込みと反復からの収集は成功結果にテーブルの所有�
 | `Iter` | `Iter<Result<T, ItemError>>`をowned入力として消費する。通常の`Iter<T>`をそのまま渡す操作とは分ける |
 | `Collector` | `Collector<T, CollectOutcome<Value>>`をowned入力として消費する |
 | `Result` | owned `Result<CollectOutcome<Value>, CollectFailure<TryCollectError<ItemError, CollectorError>>>` を返す |
-| 効果 | pure operationである。内部の保持・解放や監査情報の保持を理由に、新たな公開効果を追加しない |
+| 効果 | pure operationである。内部の保持・解放を理由に、新たな公開効果を追加しない |
 
 失敗は、要素の`Err(ItemError)`、collector由来の`CollectorError`、iterator由来の失敗を区別する。`CollectorError`は公開契約の独立した型引数であり、Rust host helperの制限だけを根拠に`CollectError`へ固定しない。iterator由来の失敗は、要素の`Result`に含まれる`ItemError`とは別に扱う。
 
-item、collector、iteratorのいずれかが失敗した時点で収集を停止し、後続要素を評価しない。生成済みの値とcollector状態を適切に解放する。成功時は `outcome.value` と `outcome.audit`、失敗時は `failure.error` と `failure.audit` を返す。
+item、collector、iteratorのいずれかが失敗した時点で収集を停止し、後続要素を評価しない。生成済みの値とcollector状態を適切に解放する。成功時は `outcome.value`、失敗時は `failure.error` を返す。
 
 **実装の時点と範囲:** [P30のreopen判断](decisions/p30-011-advanced-public-collections-reopen-judgment.md)は、Rust hostの`C::Error = CollectError`制限と、当時のLLVM routeが`unsupported`だったことを記録している。これらをP50へ送った経緯は履歴として残し、現在の経路は次のように読む。
 
 | 経路・証拠 | 現在の対応と検証の限界 |
 | --- | --- |
-| 共有Rust host | `C: Collector<..., Error = CollectError>`という制限が残る。成功時は値と監査情報を返し、失敗時は元のエラーとその時点の監査情報を保持する。このhelperの型制限を公開契約へ一般化しない |
-| MIR、LLVM、QBE、Cranelift | 具体的な Collector の `push` と `finish` が解決された呼び出しを走査する。最初の項目または Collector の失敗を公開の `Item`・`Collector` へ包み、成功時は `finish` が返す値と監査情報を保持する。macOS arm64 のネイティブ AOT で各バックエンドを LLD・mold と組み合わせて検証した。[CLI の対応範囲](../../../compiler/execution/reference/execution-modes.md#41-cli-で選ぶ代替ネイティブ-aot) |
+| 共有Rust host | `C: Collector<..., Error = CollectError>`という制限が残る。成功時は値を返し、失敗時は元のエラーを保持する。このhelperの型制限を公開契約へ一般化しない |
+| MIR、LLVM、QBE、Cranelift | 具体的な Collector の `push` と `finish` が解決された呼び出しを走査する。最初の項目または Collector の失敗を公開の `Item`・`Collector` へ包み、成功時は `finish` が返す値を保持する。macOS arm64 のネイティブ AOT で各バックエンドを LLD・mold と組み合わせて検証した。[CLI の対応範囲](../../../compiler/execution/reference/execution-modes.md#41-cli-で選ぶ代替ネイティブ-aot) |
 | 現在の型照合 | 具体的な Collector では、選択した `push` の失敗型と `finish` の結果型を呼び出し結果へ反映する。ジェネリック宣言では、対応する `where C: Collector<T, CollectOutcome<Value>>` から `via(Collector<T, CollectOutcome<Value>> for C)::Error` を参照できる。呼び出しで選んだ impl の Error が注釈と一致することを確認する。[関連型の規則](../../../spec/values/traits.md#b21-関連itemとsupertrait) |
-
-成功時、MIR と既定機能のネイティブランタイムは、`finish` が返した `CollectOutcome.audit` を入力イテレータの内部状態に合流させる。監査 ID、変更集合、capability は既に保持する値を優先し、未設定の項目を補う。一般のメタデータは同じキーの新しい値を採用する。共有 Rust の効果に対応する `collector.effect.*` のフラグは論理和、計数値は飽和加算で合流させる。合流後の監査情報を戻り値の `audit` に格納する。`audit.metadata` の `collector.items_accepted` は、今回の呼び出しで `push` が受理した件数を表す。空の列と先頭で失敗した列では 0 になる。
 
 同じソースプロジェクトの直接呼び出しで Collector を具体化すると、MIR・LLVM・QBE・Cranelift で収集できる。同じ制約を持つジェネリック関数を複数モジュール経由しても、最初に選んだ impl に従う。QBE と Cranelift は、転送先の `push`・`finish` と辞書の選択を照合してからコードを生成する。実機試験では、別モジュールの同名の実装と、異なる関連 Error を照合した。実機検証
 
 既定機能のネイティブランタイムは列から一件ずつ取得し、項目の `Ok` を調べてから `push` を呼ぶ。失敗 payload の所有参照を公開結果へ保持し、途中の値と builder を解放する。型の異なる項目エラーと Collector エラーの照合には、`TryCollectError.Item` と `TryCollectError.Collector` を使える。生成器、`push`、`finish` の panic は呼び出し元の `defer` へ伝わる。
 
-選択した Collector の関連 Error が標準の `CollectError` の場合、`push` が返した失敗の `audit` を合流し、`failure.audit` から参照できるようにする。`failure.error` の `TryCollectError.Collector` は元のエラーを保持する。ジェネリック関数を経由する場合も、実際に選んだ実装の関連 Error を使う。独自の関連 Error と入力項目の `Err` は、それぞれの型で返す。
+ネイティブランタイムの Rust 由来のイテレータが内部の `IterStep::Error` を返すと、`try_collect` は取得を止めて `TryCollectError.Iter(CollectError)` を返す。`kind` は `IteratorFailure`、`detail` は元の列の障害を表す文字列で、入力を解放した後も読める。待機中のステップはランタイムの poll 上限に従って再試行し、正常終端でだけ `finish` を呼ぶ。`Generator.from_fn` で正常終端を観測した共有カーソルを再度収集した場合も、空の入力として `finish` を呼ぶ。
 
-ネイティブランタイムの Rust 由来のイテレータが内部の `IterStep::Error` を返すと、`try_collect` は取得を止めて `TryCollectError.Iter(CollectError)` を返す。`kind` は `IteratorFailure`、`detail` は元の列の障害を表す文字列で、入力を解放した後も読める。`audit` は失敗分類、イテレータの種別とステージ情報、該当する capability を保持する。待機中のステップはランタイムの poll 上限に従って再試行し、正常終端でだけ `finish` を呼ぶ。`Generator.from_fn` で正常終端を観測した共有カーソルを再度収集した場合も、空の入力として `finish` を呼ぶ。 [監査メタデータのキー](../system/reference.md#111-監査メタデータの最低要件)
+この列の障害は、初回の取得と一部の取得後に失敗する Rust 由来のイテレータを callback ABI に渡す試験で照合した。公開 Reml の `Generator.from_fn` からは、要素の `Err`、生成器の panic、正常終端をそれぞれ照合している。
 
-この列の障害は、初回の取得と一部の取得後に失敗する Rust 由来のイテレータを callback ABI に渡す試験で照合した。公開 Reml の `Generator.from_fn` からは、要素の `Err`、生成器の panic、正常終端をそれぞれ照合している。失敗結果の外側の `audit` からも、列の障害の監査情報と受理件数を取得できる。
-
-公開の4型引数と二つの失敗型は、P50 first judgmentの簡略な履歴記法へ狭めない。実行台帳のF264〜F267で、全trait引数・関連ErrorとValue、短絡・破棄・監査情報、公開効果/consumerの追補を継続する。Rust unit、C fixture、型検査、各engineからのReml実行は、それぞれ実施した範囲の証拠として扱う。
+公開の4型引数と二つの失敗型は、P50 first judgmentの簡略な履歴記法へ狭めない。実行台帳のF264〜F267で、全trait引数・関連ErrorとValue、短絡・破棄、公開効果/consumerの追補を継続する。Rust unit、C fixture、型検査、各engineからのReml実行は、それぞれ実施した範囲の証拠として扱う。
 
 <a name="20-slot-と-buffer-の試験提供"></a>
 
@@ -1654,7 +1625,7 @@ item、collector、iteratorのいずれかが失敗した時点で収集を停�
 
 `freeze` はその呼び出しで読み取った値を保持する。`Slot<T>` の凍結は `T`、`Buffer<T>` の凍結は `List<T>` を返す。以後の格納位置への書き込みは返した値に反映しない。どちらでも元の所有ハンドルを引き続き使える。
 
-`Immutable` は到達できる内容まで不変であることを表す。数値、真偽値、文字、`string`、`bytes` と、すべての要素やフィールドが条件を満たす配列、タプル、レコード、直和型、`List`、`Map`、`Set`、`Box` などを対象とする。`Slot`、`Buffer`、`ReadView`、借用参照は制約を満たさない。表現を検査できない不透明型は、型検査器が既知の型として保証する場合に限り認める。`Json`、`Grapheme`、`Ordering`、`std.encode.schema` の `TypeRef<T>` がこれに当たる。
+`Immutable` は到達できる内容まで不変であることを表す。数値、真偽値、文字、`string`、`bytes` と、すべての要素やフィールドが条件を満たす配列、タプル、レコード、直和型、`List`、`Map`、`Set`、`Box` などを対象とする。`Slot`、`Buffer`、`ReadView`、借用参照は制約を満たさない。表現を検査できない不透明型は、型検査器が既知の型として保証する場合に限り認める。`Json`、`Grapheme`、`Ordering`がこれに当たる。
 
 `Shareable` は、元の値を保持したまま別の所有者も同じ値を保持できることを表す。`freeze` と要素を返すビュー操作は、安定した内容と両方の所有者を成立させるため `Immutable` と `Shareable` を要求する。`List.head` と `List.get` はリストを借りて `Shareable` な要素の所有値を返す。一意所有の要素を取り出す `List.pop_front` は入力リストを消費する。両制約は型検査器が証明し、手書き実装はできない。
 
@@ -1725,7 +1696,7 @@ item、collector、iteratorのいずれかが失敗した時点で収集を停�
 | `Vec.with_capacity` で初期容量を指定する | `std.collections.buffer.with_capacity(capacity)` |
 | `Vec.reserve` や `Vec.shrink_to_fit` で容量を調整する | `std.collections.buffer.reserve(buffer, additional)` または `std.collections.buffer.shrink_to_fit(buffer)` の結果を処理する |
 | `Vec.collect_from` で可変な列を構築する | `std.collections.buffer.from_iter(iter)` の `Ok(buffer)` を受け取る |
-| 旧 `Iter.collect_vec` で監査付きの可変な列を構築する | `Iter.collect_buffer(iter)` の `Ok(outcome)` から `outcome.value` と `outcome.audit` を受け取る |
+| 旧 `Iter.collect_vec` で`CollectOutcome` で可変な列を構築する | `Iter.collect_buffer(iter)` の `Ok(outcome)` から `outcome.value` を受け取る |
 | `Vec.push` で更新した配列を戻り値から再束縛する | `std.collections.buffer.push(buffer, value)` の後で、同じ `buffer` を使う |
 | `Vec.pop` で末尾の値を受け取る | `std.collections.buffer.pop(buffer)` で `Option<T>` を受け取る |
 | `Cell.get` と `Cell.set` で `Copy` 値を更新する | `slot.value` と `slot.value = x` を使う |
@@ -1813,6 +1784,5 @@ fn main() -> int {
 | 遅延列のfacade | `libraries/std/prelude/src/iter/mod.rs`。共有状態は`base_lane.rs`、生成・変換・終端は各laneへ分かれる |
 | collector facade | `libraries/std/prelude/src/collectors/*.rs` |
 | 永続構造 | `libraries/std/collections/src/persistent/*.rs` |
-| 監査差分 | `libraries/std/collections/src/audit_bridge.rs` |
 
 sourceの配置を、公開名や全engineでの実行可能性の証明には使わない。

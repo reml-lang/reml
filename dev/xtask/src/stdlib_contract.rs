@@ -1,3 +1,5 @@
+mod reference_index;
+
 use std::{
     collections::{BTreeMap, BTreeSet},
     error::Error,
@@ -10,23 +12,17 @@ use reml_api_ids::StdApiId;
 use reml_contracts::{
     execution::direct_native_symbol,
     stdlib::v3::{
-        authored_contract, hard_family_representative_contract, runtime_type_lifecycle_catalog,
-        type_semantic_contract_catalog, validate_catalog_v3, validate_contract_v3,
-        validate_frontend_contract_v3, validate_runtime_type_lifecycle_catalog,
-        validate_type_semantic_contract_catalog, AbiKey, AbiOwnerKey, AbiShape,
+        authored_contract, runtime_type_lifecycle_catalog, validate_catalog_v3,
+        validate_contract_v3, validate_frontend_contract_v3,
+        validate_runtime_type_lifecycle_catalog, AbiKey, AbiOwnerKey, AbiShape,
         ArtifactProviderStrength, ExecutionRouteV3, ProviderRole, RegistrationDependency,
         RegistrationPhase, RuntimeTypeLifecycleCatalog, StdlibContractV3, SurfaceDeclaration,
-        TypeSemanticContractCatalog, STDLIB_CONTRACT_V3_SCHEMA_VERSION,
+        STDLIB_CONTRACT_V3_SCHEMA_VERSION,
     },
     stdlib::{NativeFallbackPolicyV2, StdlibCategory},
     stdlib_api::{
         validate_manifest, StdApiCategory, StdApiEntry, StdApiManifest, StdApiManifestCounts,
         STDLIB_API_MANIFEST_SCHEMA_VERSION,
-    },
-    stdlib_consolidation_control::{
-        build_migration_ledger, build_parse_migration_units, build_scope_delta_projection,
-        build_type_assignment_queue, validate_migration_ledger, validate_parse_migration_units,
-        validate_scope_delta, validate_type_assignment_queue,
     },
     stdlib_implementation_inventory::{
         validate_inventory_against_manifest, BackendObservation, BackendRouteObservation,
@@ -49,21 +45,12 @@ const BACKEND_ROUTES: &str = "compiler/backend/llvm/src/builtin_api_routes.rs";
 const RUNTIME_RUST_ROOTS: &str = include_str!("../../../runtime/rust-sources.txt");
 const RUNTIME_NATIVE_SOURCE_ROOT: &str = "runtime/native/src";
 const RUNTIME_NATIVE_HEADER_ROOT: &str = "runtime/native/include";
-const MIGRATION_LEDGER_PROJECTION: &str = "compiler/contracts/data/stdlib_migration_ledger.json";
-const SCOPE_DELTA_PROJECTION: &str = "compiler/contracts/data/stdlib_scope_delta.json";
-const TYPE_ASSIGNMENT_PROJECTION: &str =
-    "compiler/contracts/data/stdlib_type_constructor_assignments.json";
-const PARSE_MIGRATION_UNITS_PROJECTION: &str =
-    "compiler/contracts/data/stdlib_parse_migration_units.json";
 const SOURCE_SYMBOL_INVENTORY_PROJECTION: &str =
     "compiler/contracts/data/stdlib_source_symbol_inventory.json";
-const V3_HARD_FAMILY_PROJECTION: &str =
-    "compiler/contracts/data/stdlib_contract_v3_hard_family_representatives.json";
 const V3_FAMILY_INDEX_PROJECTION: &str = "compiler/contracts/data/stdlib/v3/index.json";
 const V3_HOOK_REGISTRY_PROJECTION: &str = "compiler/contracts/data/stdlib/v3/hook-registry.json";
 const V3_SHADOW_INDEX_PROJECTION: &str =
     "compiler/contracts/data/stdlib/v3/shadow-projections.json";
-const V3_TYPE_SEMANTICS_PROJECTION: &str = "compiler/contracts/data/stdlib/v3/type-semantics.json";
 const V3_RUNTIME_TYPE_LIFECYCLES_PROJECTION: &str =
     "compiler/contracts/data/stdlib/v3/runtime-type-lifecycles.json";
 const V3_FRONTEND_ROOT: &str = "compiler/analysis/src/typeck/driver/stdlib_surface/generated/v3";
@@ -257,14 +244,6 @@ struct GeneratedOutput {
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-struct V3PilotProjection {
-    schema_version: &'static str,
-    generated_by: &'static str,
-    contract: StdlibContractV3,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
 struct V3FamilyProjection {
     schema_version: &'static str,
     generated_by: &'static str,
@@ -352,31 +331,12 @@ fn generated_outputs(
     let canonical_manifest = canonical_manifest_from_authored(&authored_contract)?;
     let inventory = build_inventory(repository_root, &canonical_manifest, &authored_contract)?;
     validate_inventory_against_manifest(&inventory, &canonical_manifest)?;
-    let migration_ledger = build_migration_ledger();
-    validate_migration_ledger(&migration_ledger)?;
-    let scope_delta = build_scope_delta_projection();
-    validate_scope_delta(&scope_delta)?;
-    let type_assignments = build_type_assignment_queue();
-    validate_type_assignment_queue(&type_assignments)?;
-    let parse_migration_units = build_parse_migration_units()?;
-    validate_parse_migration_units(&parse_migration_units)?;
     let source_symbol_inventory =
         build_source_symbol_inventory(repository_root, &authored_contract)?;
     validate_source_symbol_inventory(&source_symbol_inventory)?;
-    let type_semantics = type_semantic_contract_catalog();
-    validate_type_semantic_contract_catalog(&type_semantics, &authored_contract)
-        .map_err(|errors| errors.join("\n"))?;
     let runtime_type_lifecycles = runtime_type_lifecycle_catalog();
     validate_runtime_type_lifecycle_catalog(&runtime_type_lifecycles, &authored_contract)
         .map_err(|errors| errors.join("\n"))?;
-    let hard_family_contract = hard_family_representative_contract();
-    validate_contract_v3(&hard_family_contract).map_err(|errors| {
-        errors
-            .into_iter()
-            .map(|error| error.to_string())
-            .collect::<Vec<_>>()
-            .join("\n")
-    })?;
     let family_shards = build_v3_family_shards(&authored_contract)?;
     let family_index = build_v3_family_index(&family_shards, authored_contract.surfaces.len())?;
     let hook_registry = build_hook_registry(&family_shards)?;
@@ -390,29 +350,6 @@ fn generated_outputs(
             format!("{}\n", serde_json::to_string_pretty(&canonical_manifest)?),
         ),
         output(repository_root, inventory_path, inventory_json),
-        output(
-            repository_root,
-            Path::new(MIGRATION_LEDGER_PROJECTION),
-            format!("{}\n", serde_json::to_string_pretty(&migration_ledger)?),
-        ),
-        output(
-            repository_root,
-            Path::new(SCOPE_DELTA_PROJECTION),
-            format!("{}\n", serde_json::to_string_pretty(&scope_delta)?),
-        ),
-        output(
-            repository_root,
-            Path::new(TYPE_ASSIGNMENT_PROJECTION),
-            format!("{}\n", serde_json::to_string_pretty(&type_assignments)?),
-        ),
-        output(
-            repository_root,
-            Path::new(PARSE_MIGRATION_UNITS_PROJECTION),
-            format!(
-                "{}\n",
-                serde_json::to_string_pretty(&parse_migration_units)?
-            ),
-        ),
         output(
             repository_root,
             Path::new(SOURCE_SYMBOL_INVENTORY_PROJECTION),
@@ -438,27 +375,10 @@ fn generated_outputs(
         ),
         output(
             repository_root,
-            Path::new(V3_TYPE_SEMANTICS_PROJECTION),
-            format!("{}\n", serde_json::to_string_pretty(&type_semantics)?),
-        ),
-        output(
-            repository_root,
             Path::new(V3_RUNTIME_TYPE_LIFECYCLES_PROJECTION),
             format!(
                 "{}\n",
                 serde_json::to_string_pretty(&runtime_type_lifecycles)?
-            ),
-        ),
-        output(
-            repository_root,
-            Path::new(V3_HARD_FAMILY_PROJECTION),
-            format!(
-                "{}\n",
-                serde_json::to_string_pretty(&V3PilotProjection {
-                    schema_version: STDLIB_CONTRACT_V3_SCHEMA_VERSION,
-                    generated_by: "cargo xtask stdlib-contract generate",
-                    contract: hard_family_contract,
-                })?
             ),
         ),
     ];
@@ -474,8 +394,11 @@ fn generated_outputs(
     outputs.extend(render_v3_shadow_outputs(
         repository_root,
         &family_shards,
-        &type_semantics,
         &runtime_type_lifecycles,
+    )?);
+    outputs.extend(reference_index::reference_outputs(
+        repository_root,
+        &authored_contract,
     )?);
     Ok(outputs)
 }
@@ -798,7 +721,6 @@ fn family_migration_stage(contract: &StdlibContractV3) -> &'static str {
 fn render_v3_shadow_outputs(
     repository_root: &Path,
     shards: &BTreeMap<String, StdlibContractV3>,
-    type_semantics: &TypeSemanticContractCatalog,
     runtime_type_lifecycles: &RuntimeTypeLifecycleCatalog,
 ) -> Result<Vec<GeneratedOutput>, Box<dyn Error>> {
     let mut outputs = Vec::new();
@@ -811,7 +733,7 @@ fn render_v3_shadow_outputs(
         outputs.push(output(
             repository_root,
             Path::new(&format!("{V3_BACKEND_ROOT}/{family}.rs")),
-            render_v3_backend_shadow(family, contract, type_semantics, runtime_type_lifecycles),
+            render_v3_backend_shadow(family, contract, runtime_type_lifecycles),
         ));
         outputs.push(output(
             repository_root,
@@ -926,7 +848,6 @@ fn render_v3_frontend_shadow(family: &str, contract: &StdlibContractV3) -> Strin
 fn render_v3_backend_shadow(
     family: &str,
     contract: &StdlibContractV3,
-    type_semantics: &TypeSemanticContractCatalog,
     runtime_type_lifecycles: &RuntimeTypeLifecycleCatalog,
 ) -> String {
     let surfaces = contract
@@ -1013,49 +934,10 @@ fn render_v3_backend_shadow(
          \x20   pub drop_strategy: &'static str,\n\
          \x20   pub retain_symbol: Option<&'static str>,\n\
          \x20   pub release_symbol: Option<&'static str>,\n\
-         \x20   pub backend_lowering_status: &'static str,\n\
          }\n\n\
          #[rustfmt::skip]\n\
          pub(crate) const TYPE_LIFECYCLES: &[GeneratedV3TypeLifecycle] = &[\n",
     );
-    for entry in type_semantics
-        .entries
-        .iter()
-        .filter(|entry| entry.family == family)
-        .filter(|entry| {
-            !runtime_type_lifecycles
-                .entries
-                .iter()
-                .any(|runtime| runtime.surface_key == entry.surface_key)
-        })
-        .filter_map(|entry| {
-            entry
-                .lifecycle_abi
-                .as_ref()
-                .map(|lifecycle| (entry, lifecycle))
-        })
-    {
-        let (entry, lifecycle) = entry;
-        let SurfaceDeclaration::Type(_) = &entry.source_declaration else {
-            unreachable!("validated type semantics entries are type declarations");
-        };
-        let source_name = entry
-            .surface_key
-            .0
-            .strip_prefix("type:")
-            .expect("validated type surface key");
-        rendered.push_str(&format!(
-            "    GeneratedV3TypeLifecycle {{ canonical_name: {:?}, source_name: {:?}, carrier: {:?}, clone_strategy: {:?}, drop_strategy: {:?}, retain_symbol: {}, release_symbol: {}, backend_lowering_status: {:?} }},\n",
-            entry.canonical_name,
-            source_name,
-            lifecycle.carrier,
-            backend_clone_strategy(&lifecycle.clone_strategy),
-            backend_drop_strategy(&lifecycle.drop_strategy),
-            rust_option(lifecycle.retain_symbol.as_deref()),
-            rust_option(lifecycle.release_symbol.as_deref()),
-            lifecycle.backend_lowering_status,
-        ));
-    }
     for entry in runtime_type_lifecycles.entries.iter().filter(|entry| {
         surface_families
             .get(&entry.surface_key)
@@ -1063,7 +945,7 @@ fn render_v3_backend_shadow(
     }) {
         let lifecycle = &entry.lifecycle;
         rendered.push_str(&format!(
-            "    GeneratedV3TypeLifecycle {{ canonical_name: {:?}, source_name: {:?}, carrier: {:?}, clone_strategy: {:?}, drop_strategy: {:?}, retain_symbol: {}, release_symbol: {}, backend_lowering_status: {:?} }},\n",
+            "    GeneratedV3TypeLifecycle {{ canonical_name: {:?}, source_name: {:?}, carrier: {:?}, clone_strategy: {:?}, drop_strategy: {:?}, retain_symbol: {}, release_symbol: {} }},\n",
             entry.canonical_name,
             entry.type_token,
             lifecycle.carrier,
@@ -1071,7 +953,6 @@ fn render_v3_backend_shadow(
             lifecycle.drop_strategy,
             rust_option(lifecycle.retain_symbol.as_deref()),
             rust_option(lifecycle.release_symbol.as_deref()),
-            lifecycle.backend_lowering_status,
         ));
     }
     rendered.push_str(
@@ -1085,20 +966,6 @@ fn render_v3_backend_shadow(
          }\n",
     );
     rendered
-}
-
-fn backend_clone_strategy(strategy: &str) -> &str {
-    match strategy {
-        "inc-ref" => "retain",
-        strategy => strategy,
-    }
-}
-
-fn backend_drop_strategy(strategy: &str) -> &str {
-    match strategy {
-        "dec-ref-last-owner" | "dec-ref-last-owner-recursive" => "last-owner-release",
-        strategy => strategy,
-    }
 }
 
 fn render_v3_runtime_shadow(family: &str, contract: &StdlibContractV3) -> String {
@@ -1637,6 +1504,13 @@ fn build_inventory(
         &[repository_root.join(V3_NATIVE_HEADER_ROOT)],
     )?;
 
+    // 項目ごとに読み直さず、必要な内容を先に一度だけ取り出す。
+    let rust_exports = observed_sources(repository_root, &rust_files, |text| {
+        rust_export_names(&text)
+    })?;
+    let native_c_texts = observed_sources(repository_root, &native_c_files, |text| text)?;
+    let native_header_texts = observed_sources(repository_root, &native_header_files, |text| text)?;
+
     let mut entries = Vec::with_capacity(canonical.entries.len());
     let mut findings = Vec::<ImplementationInventoryFinding>::new();
     for entry in canonical.entries.iter().cloned() {
@@ -1678,10 +1552,9 @@ fn build_inventory(
             .collect::<Vec<_>>();
         candidates.sort();
 
-        let rust = observe_rust_exports(repository_root, &rust_files, &candidates)?;
-        let native_c = observe_text_symbols(repository_root, &native_c_files, &candidates)?;
-        let native_header =
-            observe_text_symbols(repository_root, &native_header_files, &candidates)?;
+        let rust = observe_rust_exports(&rust_exports, &candidates);
+        let native_c = observe_text_symbols(&native_c_texts, &candidates);
+        let native_header = observe_text_symbols(&native_header_texts, &candidates);
         let generated_route_evidence = generated_direct_symbol
             .map(|_| {
                 let family = entry
@@ -2367,26 +2240,58 @@ fn collect_source_files(
     Ok(())
 }
 
-fn observe_rust_exports(
+/// 調べるソースのリポジトリ内のパスと、そこから取り出した内容。
+type ObservedSource<T> = (String, T);
+
+fn observed_sources<T>(
     repository_root: &Path,
     files: &[PathBuf],
+    read: impl Fn(String) -> T,
+) -> Result<Vec<ObservedSource<T>>, Box<dyn Error>> {
+    files
+        .iter()
+        .map(|file| {
+            Ok((
+                relative_path(repository_root, file),
+                read(fs::read_to_string(file)?),
+            ))
+        })
+        .collect()
+}
+
+fn observe_rust_exports(
+    sources: &[ObservedSource<BTreeSet<String>>],
     candidates: &[String],
-) -> Result<LayerObservation, Box<dyn Error>> {
+) -> LayerObservation {
+    observe(sources, candidates, |exports, candidate| {
+        exports.contains(candidate)
+    })
+}
+
+fn observe_text_symbols(
+    sources: &[ObservedSource<String>],
+    candidates: &[String],
+) -> LayerObservation {
+    observe(sources, candidates, |text, candidate| {
+        text.contains(&format!("{candidate}("))
+    })
+}
+
+fn observe<T>(
+    sources: &[ObservedSource<T>],
+    candidates: &[String],
+    contains: impl Fn(&T, &str) -> bool,
+) -> LayerObservation {
     if candidates.is_empty() {
-        return Ok(not_audited());
+        return not_audited();
     }
-    let mut evidence = Vec::new();
-    for file in files {
-        let text = fs::read_to_string(file)?;
-        let exports = rust_export_names(&text);
-        if candidates
+    observation_from_evidence(
+        sources
             .iter()
-            .any(|candidate| exports.contains(candidate))
-        {
-            evidence.push(relative_path(repository_root, file));
-        }
-    }
-    Ok(observation_from_evidence(evidence))
+            .filter(|(_, content)| candidates.iter().any(|symbol| contains(content, symbol)))
+            .map(|(path, _)| path.clone())
+            .collect(),
+    )
 }
 
 fn rust_export_names(text: &str) -> BTreeSet<String> {
@@ -2423,27 +2328,6 @@ fn extern_function_name(line: &str) -> Option<&str> {
         .nth(1)
         .or_else(|| line.strip_prefix("pub fn "))?;
     function.split('(').next().map(str::trim)
-}
-
-fn observe_text_symbols(
-    repository_root: &Path,
-    files: &[PathBuf],
-    candidates: &[String],
-) -> Result<LayerObservation, Box<dyn Error>> {
-    if candidates.is_empty() {
-        return Ok(not_audited());
-    }
-    let mut evidence = Vec::new();
-    for file in files {
-        let text = fs::read_to_string(file)?;
-        if candidates
-            .iter()
-            .any(|candidate| text.contains(&format!("{candidate}(")))
-        {
-            evidence.push(relative_path(repository_root, file));
-        }
-    }
-    Ok(observation_from_evidence(evidence))
 }
 
 fn observation_from_evidence(evidence: Vec<String>) -> LayerObservation {

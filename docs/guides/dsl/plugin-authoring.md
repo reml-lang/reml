@@ -37,9 +37,9 @@ RemlでDSLの入口を公開する場合は、ソースの `pub` と `@dsl_expor
 
 <a name="32-safe-wasm-exportをremlから呼ぶ"></a>
 
-## 呼び出しを確認する
+## 導入したプラグイン
 
-Remlソースからは `std.system.runtime.plugin.invoke` に、導入済みのプラグインID、エントリーポイント名、バイト列を渡します。対応するエンジンとホスト機能、成果物の形式に応じた信頼条件を確認してから試します。 [呼び出しの契約](../../../libraries/plugins/extension-plugin-runtime.md#起動と呼び出し) [Wasmの呼び出し例](../../../tests/examples/spec-gap-closure/plugin/extension-runtime-smoke/plugin-invoke-smoke.reml)
+導入したプラグインを Reml のソースから呼び出す公開 API は、2026年12月に外しました。起動と終了は処理系が行います。 [起動と信頼の条件](../../../libraries/plugins/extension-plugin-runtime.md)
 
 DSLを設計し、プラグインの導入・利用時の失敗を整理する方法は[Remlプログラミング V13](../../books/programming/volumes/V13-dsl-extension.md)で扱います。旧本文はこのファイルのGit履歴から参照できます。
 

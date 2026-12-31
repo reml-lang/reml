@@ -299,7 +299,7 @@ package identity は[パッケージの識別と有効化](#パッケージの�
 
 ### 型付き TOML の読み書き
 
-`official.encode.toml` は、TOML と `Json` を変換する。自作の型との変換と、日時を含む文書には、依存の要らない標準の [`std.encode.toml`](../../std/encode/reference.md#toml-と変換する) を使う。プロジェクトマニフェストの型と検証は [`std.encode.manifest`](../../std/encode/reference.md#1-位置付け)を参照する。
+`official.encode.toml` は、TOML と `Json` を変換する。自作の型との変換と、日時を含む文書には、依存の要らない標準の [`std.encode.toml`](../../std/encode/reference.md#toml-と変換する) を使う。プロジェクトマニフェストの検証は [`reml.toml` の参照資料](../../../tools/reml/reference/manifest.md)を参照する。
 
 ```reml
 fn decode(
@@ -381,7 +381,7 @@ package ABI は次の2 symbol である。
 
 panic、NULL success、core package への silent fallback を公開 failure として使用しない。
 
-package・trait・ABI の対応は実行台帳F786、上限・変換・失敗情報は実行台帳F787で照合する。core error record の定義は[std.encode §8.3](../../std/encode/reference.md#83-portable-base64--binary--csv--hex--typed-json-codec)を参照する。
+package・trait・ABI の対応は実行台帳F786、上限・変換・失敗情報は実行台帳F787で照合する。core error record の定義は[std.encode §8.3](../../std/encode/reference.md#ポータブル-codec)を参照する。
 
 <a name="5-errorとdiagnostic"></a>
 

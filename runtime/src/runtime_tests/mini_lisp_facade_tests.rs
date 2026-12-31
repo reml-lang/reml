@@ -56,14 +56,7 @@ unsafe extern "C" fn p50_collect_finish_callback(
 ) -> *mut c_void {
     assert_eq!(argc, 1);
     let value = unsafe { reml_box_i64(P50_COLLECT_PUSH_COUNT.load(Ordering::SeqCst)) };
-    let audit = unsafe { runtime_empty_audit_envelope_record() };
-    let mut fields = [value, audit];
-    let outcome = unsafe { reml_record_from(fields.len() as i64, fields.as_mut_ptr()) };
-    unsafe {
-        dec_ref(value);
-        dec_ref(audit);
-    }
-    outcome
+    unsafe { crate::runtime_owned_record(vec![value]) }
 }
 
 unsafe extern "C" fn p50_map_resolve_callback(
@@ -204,7 +197,7 @@ unsafe fn collect_string_list(list: *mut c_void) -> Vec<String> {
 unsafe fn collect_outcome_value(result: *mut c_void) -> *mut c_void {
     let outcome = unsafe { reml_ctor_payload_Ok(result) } as *const RemlRecord;
     assert!(!outcome.is_null());
-    assert_eq!(unsafe { (*outcome).field_count }, 2);
+    assert_eq!(unsafe { (*outcome).field_count }, 1);
     unsafe { *(*outcome).values }
 }
 

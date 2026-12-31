@@ -9,7 +9,7 @@ fn official_parse_generic_abi_keeps_logical_arguments_separate_from_descriptors(
         ("reml_official_parse_tooling_diagnostics_v1", 1),
         (
             "reml_official_parse_tooling_encode_publish_diagnostics_v1",
-            3,
+            2,
         ),
         ("reml_official_parse_tooling_parse_document_v1", 3),
         ("reml_official_parse_tooling_source_map_v1", 1),
@@ -453,11 +453,6 @@ fn shared_parse_lowering_emits_the_selected_intrinsic() {
             BuiltinCallKind::ParseRun,
             vec![pointer.clone(), string.clone()],
             super::super::INTRINSIC_PARSE_RUN,
-        ),
-        (
-            BuiltinCallKind::ParseRunWithCst,
-            vec![pointer.clone(), string],
-            super::super::INTRINSIC_PARSE_RUN_WITH_CST,
         ),
         (
             BuiltinCallKind::ParseRunConfigDefault,

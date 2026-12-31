@@ -130,9 +130,9 @@ fn no_panic_fails_closed_through_dynamic_callee() {
 fn safety_attributes_reject_their_declared_effect_rows() {
     for (attribute, effect, expected_code) in [
         ("no_panic", "panic", "effects.contract.no_panic"),
-        ("async_free", "io_async", "effects.contract.async_free"),
-        ("no_blocking", "io_blocking", "effects.contract.no_blocking"),
-        ("no_timer", "io_timer", "effects.contract.no_timer"),
+        ("async_free", "io.async", "effects.contract.async_free"),
+        ("no_blocking", "io.blocking", "effects.contract.no_blocking"),
+        ("no_timer", "io.timer", "effects.contract.no_timer"),
     ] {
         let source = format!("@{attribute}\nfn guarded() -> int !{{{effect}}} {{ 1 }}");
         let report = typecheck_source(&source);

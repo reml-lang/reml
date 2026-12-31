@@ -792,50 +792,6 @@ unsafe fn gui_error_value(error: GuiError) -> *mut c_void {
     }
 }
 
-unsafe fn availability_error_value(error: GuiError) -> *mut c_void {
-    let capability = unsafe { crate::runtime_box_string("profile.gui.clipboard") };
-    let profile = unsafe { crate::runtime_box_string("reml-profile-gui") };
-    let tag = |value| unsafe { crate::reml_adt_new(value, std::ptr::null_mut()) };
-    let denial = if error.kind == GuiErrorKind::Denied {
-        tag(1)
-    } else {
-        std::ptr::null_mut()
-    };
-    let unavailable = match error.kind {
-        GuiErrorKind::ProviderMissing => tag(0),
-        GuiErrorKind::Unavailable => tag(2),
-        GuiErrorKind::ProviderFailure => tag(3),
-        _ => std::ptr::null_mut(),
-    };
-    let value = unsafe {
-        crate::availability_abi::p50_errors_availability_error(
-            error.code,
-            capability,
-            profile,
-            error.message,
-            denial,
-            unavailable,
-        )
-    };
-    unsafe {
-        // プロファイルの直接呼び出しでも AvailabilityError のフィールド名を保持する。
-        if !value.is_null() {
-            let schema =
-                b"code\x1fcapability\x1fprofile\x1fmessage\x1fdenial_reason\x1funavailable_reason";
-            crate::reml_source_metadata_register_record(
-                value,
-                schema.as_ptr(),
-                schema.len() as i64,
-            );
-        }
-        crate::dec_ref(capability);
-        crate::dec_ref(profile);
-        crate::dec_ref(denial);
-        crate::dec_ref(unavailable);
-    }
-    value
-}
-
 unsafe fn result<T>(value: Result<T, GuiError>, ok: impl FnOnce(T) -> *mut c_void) -> *mut c_void {
     match value {
         Ok(value) => unsafe { crate::reml_result_ok_payload(ok(value)) },
@@ -950,11 +906,11 @@ pub extern "C" fn clipboard_v1(application: *mut c_void) -> *mut c_void {
             Ok(clipboard) => {
                 crate::reml_result_ok_payload(abi_value(GuiAbiValue::Clipboard(clipboard)))
             }
-            Err(error) => crate::reml_result_err_payload(availability_error_value(error)),
+            Err(error) => crate::reml_result_err_payload(gui_error_value(error)),
         }
     }))
     .unwrap_or_else(|_| unsafe {
-        crate::reml_result_err_payload(availability_error_value(GuiError::new(
+        crate::reml_result_err_payload(gui_error_value(GuiError::new(
             GuiErrorKind::ProviderFailure,
             "profile.gui.provider_failure",
             "invalid profile.gui clipboard ABI value",
@@ -1263,30 +1219,24 @@ mod tests {
     }
 
     #[test]
-    fn clipboard_failure_projects_availability_without_changing_the_gui_code() {
+    fn clipboard_failure_returns_the_gui_error() {
         unsafe {
-            let denied = availability_error_value(GuiError::new(
+            let denied = gui_error_value(GuiError::new(
                 GuiErrorKind::Denied,
                 "profile.gui.denied",
                 "denied",
             ));
-            assert_eq!(
-                crate::reml_field_access(denied, c"code".as_ptr()),
-                crate::reml_field_access(denied, c"0".as_ptr())
-            );
-            let reason = crate::reml_field_access(denied, c"4".as_ptr());
-            assert!(crate::reml_is_ctor_tag(reason, 1));
-            assert!(crate::reml_field_access(denied, c"5".as_ptr()).is_null());
+            let kind = crate::reml_field_access(denied, c"kind".as_ptr());
+            assert!(crate::reml_is_ctor_tag(kind, GuiErrorKind::Denied as i32));
             crate::dec_ref(denied);
             let closed = clipboard_v1(std::ptr::null_mut());
             assert!(crate::reml_is_ctor_tag(closed, 1));
             let value = crate::reml_adt_payload(closed);
-            let code = crate::reml_field_access(value, c"0".as_ptr());
+            let code = crate::reml_field_access(value, c"code".as_ptr());
             assert_eq!(
                 crate::runtime_string_from_abi(crate::reml_unbox_string(code)),
                 "profile.gui.closed"
             );
-            assert!(crate::reml_field_access(value, c"5".as_ptr()).is_null());
             crate::dec_ref(closed);
         }
     }

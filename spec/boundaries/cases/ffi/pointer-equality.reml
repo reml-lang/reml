@@ -1,5 +1,5 @@
 // C ポインタは番地で比べる。同じ番地は、別々に求めても、値の中に入れても等しい。
-use std.interop.c.pointer as C
+use base.intrinsics as C
 struct Slot { at: CMutPtr<u8>, id: i32 }
 type Span = { start: CMutPtr<u8>, length: int }
 type Place = | At(CMutPtr<u8>) | Range(int, CMutPtr<u8>) | Nowhere

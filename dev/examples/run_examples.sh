@@ -28,8 +28,6 @@ usage: dev/examples/run_examples.sh --suite <name> [--with-audit] [--update-gold
   std_io           - tests/examples/practical/std_io/ 以下の Reader/Writer サンプル
   std_path         - tests/examples/practical/std_path/ 以下のセキュリティサンプル
   std_net          - tests/examples/practical/std_net/ 以下の practical net サンプル
-  std_system_runtime - tests/examples/practical/std_system_runtime/ 以下の runtime practical サンプル
-  std_tools_test   - tests/examples/practical/std_tools_test/ 以下の test practical サンプル
   std_system_diagnostics - libraries/std/diagnostics/tests/examples/ 以下の監査パイプラインサンプル
   std_system_config - libraries/std/config/tests/examples/cli の Config CLI サンプル
   native           - native embedding frontend / LLVM verifier / compile-link-run
@@ -254,16 +252,6 @@ case "$SUITE" in
       "practical/std_net/udp_close/canonical.reml"
       "practical/std_net/udp_recv/canonical.reml"
       "practical/std_net/udp_send/canonical.reml"
-    )
-    ;;
-  std_system_runtime)
-    FILES=("practical/std_system_runtime/capability/stage_mismatch_runtime_bridge.reml")
-    ;;
-  std_tools_test)
-    FILES=(
-      "practical/std_tools_test/snapshot/basic_ok.reml"
-      "practical/std_tools_test/table/basic_ok.reml"
-      "practical/std_tools_test/fuzz/basic_ok.reml"
     )
     ;;
   std_system_diagnostics)

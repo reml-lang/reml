@@ -12,12 +12,7 @@ pub(crate) struct GeneratedV3ExpectedExport {
 
 #[rustfmt::skip]
 pub(crate) const EXPORTS: &[GeneratedV3ExpectedExport] = &[
-    GeneratedV3ExpectedExport { canonical_path: "std.errors.availability.denied", symbol: "reml_std_errors_availability_denied_v1", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.errors.availability.require", symbol: "reml_std_errors_availability_require_v1", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.errors.availability.unavailable", symbol: "reml_std_errors_availability_unavailable_v1", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.errors.availability.unsupported", symbol: "reml_std_errors_availability_unsupported_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.errors.diagnostic.add_hint", symbol: "reml_std_errors_diagnostic_add_hint_v1", abi_kind: "explicit", checked_symbol: None },
-    GeneratedV3ExpectedExport { canonical_path: "std.errors.diagnostic.attach_audit", symbol: "reml_std_errors_diagnostic_attach_audit_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.errors.diagnostic.builder", symbol: "reml_std_errors_diagnostic_builder_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.errors.diagnostic.emit", symbol: "reml_std_errors_diagnostic_emit_v1", abi_kind: "explicit", checked_symbol: None },
     GeneratedV3ExpectedExport { canonical_path: "std.errors.diagnostic.finish", symbol: "reml_std_errors_diagnostic_finish_v1", abi_kind: "explicit", checked_symbol: None },
@@ -62,12 +57,7 @@ pub(crate) struct GeneratedV3Provider {
 
 #[rustfmt::skip]
 pub(crate) const PROVIDERS: &[GeneratedV3Provider] = &[
-    GeneratedV3Provider { abi_key: "abi:value:std.errors.availability.denied", logical_operation: "std.errors.availability.denied", symbol: "reml_std_errors_availability_denied_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.errors.availability.require", logical_operation: "std.errors.availability.require", symbol: "reml_std_errors_availability_require_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.errors.availability.unavailable", logical_operation: "std.errors.availability.unavailable", symbol: "reml_std_errors_availability_unavailable_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.errors.availability.unsupported", logical_operation: "std.errors.availability.unsupported", symbol: "reml_std_errors_availability_unsupported_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.errors.diagnostic.add_hint", logical_operation: "std.errors.diagnostic.add_hint", symbol: "reml_std_errors_diagnostic_add_hint_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
-    GeneratedV3Provider { abi_key: "abi:value:std.errors.diagnostic.attach_audit", logical_operation: "std.errors.diagnostic.attach_audit", symbol: "reml_std_errors_diagnostic_attach_audit_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.errors.diagnostic.builder", logical_operation: "std.errors.diagnostic.builder", symbol: "reml_std_errors_diagnostic_builder_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.errors.diagnostic.emit", logical_operation: "std.errors.diagnostic.emit", symbol: "reml_std_errors_diagnostic_emit_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },
     GeneratedV3Provider { abi_key: "abi:value:std.errors.diagnostic.finish", logical_operation: "std.errors.diagnostic.finish", symbol: "reml_std_errors_diagnostic_finish_v1", role: "canonical", strength: "strong_rust", target: "native", features: &[] },

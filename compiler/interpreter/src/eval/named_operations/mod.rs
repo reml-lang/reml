@@ -12,11 +12,9 @@ mod collections_set;
 mod collections_storage;
 mod collections_update;
 mod complex;
-mod concurrency_actor;
 mod concurrency_atomic;
 mod concurrency_channel;
 mod concurrency_plan;
-pub(super) mod concurrency_resource;
 mod concurrency_stream;
 mod concurrency_sync;
 mod concurrency_task;
@@ -25,7 +23,6 @@ mod duration;
 mod host;
 mod io;
 pub(crate) mod json;
-mod lsp;
 mod math;
 mod parse_bytes;
 mod parse_composition;
@@ -41,10 +38,8 @@ mod parse_tokens;
 mod parse_warning;
 mod path;
 mod random;
-mod schema;
 mod system;
 mod test_execution;
-mod test_expectation;
 mod test_runner;
 mod text;
 mod text_position;
@@ -103,9 +98,6 @@ impl Machine<'_> {
             "std.io.open" | "std.io.create" | "std.io.stream.open_reader" | "std.io.stream.open_writer"
         ) {
             return self.call_handled_file_open(function, expr, name, &args);
-        }
-        if name == "std.io.log_io" {
-            return self.call_io_log(function, expr, args);
         }
         if name == "std.io.format_error" || io::is_stdio_operation(name, &args) {
             return self.call_io_operation(function, expr, name, args);
@@ -259,15 +251,6 @@ impl Machine<'_> {
             | "std.system.cli.zip"
             | "std.system.cli.map"
             | "std.system.cli.render_help" => self.call_cli_operation(function, expr, name, args),
-            "std.system.config.compatibility_profile" => match args.as_slice() {
-                [MirValue::String(profile)] => self.allocate(mir_compatibility_profile(profile)),
-                _ => Err(at_expr(
-                    &self.program.functions[function].wire.name,
-                    expr,
-                    "execution.mir.type_contract_missing",
-                    "std.system.config.compatibility_profile argument mismatch",
-                )),
-            },
             "std.net.url.parse" | "std.net.url.build" | "std.net.url.to_text" => url::call(
                 &mut self.value_operation_context(function, expr),
                 name,
@@ -287,9 +270,6 @@ impl Machine<'_> {
                 name,
                 args,
             ),
-            "std.encode.schema.schema" | "std.db.migration.validate_migration" => {
-                self.call_schema_operation(function, expr, name, args)
-            }
             "std.time.duration.from_millis" | "std.time.duration.seconds" => duration::call(
                 &mut self.value_operation_context(function, expr),
                 name,
@@ -320,21 +300,6 @@ impl Machine<'_> {
             | "std.concurrency.sync.with_permit" => {
                 self.call_concurrency_sync_operation(function, expr, name, args)
             }
-            "std.concurrency.actor.create_channel"
-            | "std.concurrency.actor.send"
-            | "std.concurrency.actor.receive"
-            | "std.concurrency.actor.close_channel"
-            | "std.concurrency.actor.channel_metrics"
-            | "std.concurrency.actor.snapshot_channel_metrics"
-            | "std.concurrency.actor.in_memory_system"
-            | "std.concurrency.actor.spawn_actor"
-            | "std.concurrency.actor.tell"
-            | "std.concurrency.actor.reply"
-            | "std.concurrency.actor.stop"
-            | "std.concurrency.actor.ask"
-            | "std.concurrency.actor.ask_with" => {
-                self.call_concurrency_actor_operation(function, expr, name, args)
-            }
             "std.concurrency.channel.bounded"
             | "std.concurrency.channel.capacity"
             | "std.concurrency.channel.close"
@@ -345,21 +310,6 @@ impl Machine<'_> {
             | "std.concurrency.channel.try_receive" => {
                 self.call_concurrency_channel_operation(function, expr, name, args)
             }
-            "std.concurrency.resource.memory_limit.mebibytes"
-            | "std.concurrency.resource.memory_limit.hard"
-            | "std.concurrency.resource.memory_limit.relative"
-            | "std.concurrency.resource.memory_limit.relative_effective"
-            | "std.concurrency.resource.memory_limit.resolve"
-            | "std.concurrency.resource.memory_limit.resolve_with_environment"
-            | "std.concurrency.resource.cpu_quota.cores"
-            | "std.concurrency.resource.cpu_quota.fraction"
-            | "std.concurrency.resource.cpu_quota.milli_cores"
-            | "std.concurrency.resource.cpu_quota.normalize"
-            | "std.concurrency.resource.resource_limit_set.new" => concurrency_resource::call(
-                &mut self.value_operation_context(function, expr),
-                name,
-                args,
-            ),
             "std.concurrency.plan.flow"
             | "std.concurrency.plan.then_step"
             | "std.concurrency.plan.fail_on_error"
@@ -375,7 +325,6 @@ impl Machine<'_> {
             }
             "std.concurrency.stream.from_iter"
             | "std.concurrency.stream.with_plan"
-            | "std.concurrency.stream.with_resource_limits"
             | "std.concurrency.stream.request"
             | "std.concurrency.stream.prefetch"
             | "std.concurrency.stream.close"
@@ -416,16 +365,7 @@ impl Machine<'_> {
             ASSERTION_MISMATCH_KEY
             | "std.testing.assert"
             | "std.testing.assert_equal"
-            | "std.testing.assert_error"
-            | "std.tools.test.check"
-            | "std.tools.test.fail"
-            | "std.tools.test.assert_eq"
-            | "std.tools.test.assert_eq_case"
-            | "std.tools.test.assert_round_trip_case"
-            | "std.tools.test.assert_snapshot"
-            | "std.tools.test.table_test"
-            | "std.tools.test.fuzz_bytes"
-            | "std.tools.test.test_parser" => {
+            | "std.testing.assert_error" => {
                 self.call_test_execution_operation(function, expr, name, args)
             }
             "std.testing.test" | "std.testing.test_with_id" | "std.testing.run" | "std.testing.run_with"
@@ -440,27 +380,9 @@ impl Machine<'_> {
             | "std.errors.diagnostic.with_severity"
             | "std.errors.diagnostic.with_domain"
             | "std.errors.diagnostic.add_hint"
-            | "std.errors.diagnostic.attach_audit"
-            | "std.errors.diagnostic.finish"
-            | "std.system.diagnostics.emit" => {
+            | "std.errors.diagnostic.finish" => {
                 self.call_diagnostics_operation(function, expr, name, args)
             }
-            name if lsp_severity_constructor(name).is_some() => lsp::call(
-                &mut self.value_operation_context(function, expr),
-                name,
-                args,
-            ),
-            "std.tools.lsp.position"
-            | "std.tools.lsp.utf16_character"
-            | "std.tools.lsp.range"
-            | "std.tools.lsp.diagnostic"
-            | "std.tools.lsp.diagnostic_related"
-            | "std.tools.lsp.encode_publish"
-            | "std.tools.lsp.encode_publish_versioned" => lsp::call(
-                &mut self.value_operation_context(function, expr),
-                name,
-                args,
-            ),
             "std.text.join" => self.join_text(function, expr, args),
             reml_contracts::stdlib::v3::TEXT_GENERATE => self.generate_text(function, expr, args),
             "std.text.byte_len"
@@ -489,26 +411,6 @@ impl Machine<'_> {
             | "std.text.string.slice_by_scalar"
             | "std.text.string.slice_from_scalar"
             | "std.text.starts_with" => text::call(
-                &mut self.value_operation_context(function, expr),
-                name,
-                args,
-            ),
-            "std.tools.test.matcher.any"
-            | "std.tools.test.matcher.exact"
-            | "std.tools.test.matcher.pattern"
-            | "std.tools.test.matcher.list"
-            | "std.tools.test.matcher.record"
-            | "std.tools.test.at.offset"
-            | "std.tools.test.expectation.ast"
-            | "std.tools.test.expectation.ast_rest"
-            | "std.tools.test.expectation.ast_span"
-            | "std.tools.test.expectation.recovered"
-            | "std.tools.test.expectation.metrics"
-            | "std.tools.test.expectation.golden"
-            | "std.tools.test.expectation.error"
-            | "std.tools.test.golden_case"
-            | "std.tools.test.error_expectation"
-            | "std.tools.test.case" => test_expectation::call(
                 &mut self.value_operation_context(function, expr),
                 name,
                 args,
@@ -563,9 +465,7 @@ impl Machine<'_> {
                 name,
                 args,
             ),
-            "std.text.pretty.cst_printer"
-            | "std.text.pretty.cst_doc"
-            | "std.text.pretty.render" => text_pretty::call(
+            "std.text.pretty.render" => text_pretty::call(
                 &mut self.value_operation_context(function, expr),
                 name,
                 args,
@@ -594,8 +494,6 @@ impl Machine<'_> {
             | "std.parse.run_bytes"
             | "std.parse.observe"
             | "std.parse.observe_bytes"
-            | "std.parse.cst.run_with_cst"
-            | "std.parse.cst.run_with_cst_shared"
             | "std.parse.diagnostics_first_message" => {
                 self.call_parse_run_operation(function, expr, name, args)
             }

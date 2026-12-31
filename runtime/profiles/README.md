@@ -8,7 +8,7 @@
 | 実行環境 | [ホスト](host/README.md)、[プラットフォーム](platform/README.md)、[シグナル](system/README.md)、[パッケージ](package/README.md) |
 | 通信 | [ネットワーク](net/README.md)、[サービス](service/README.md)、[Web](web/README.md) |
 
-[描画系の型と経路](gpu-gui/api/catalog.rs)と[描画実装の選択](gpu-gui/src/mod.rs)は GPU、GUI、画像が共有する。[権限状態](shared/src/mod.rs)はホストとプラットフォームが共有する。各プロファイルの実体と解放処理は個別の `src/` に置く。
+[描画系の型と経路](gpu-gui/api/catalog.rs)と[描画実装の選択](gpu-gui/src/mod.rs)は GPU、GUI、画像が共有する。各プロファイルの実体と解放処理は個別の `src/` に置く。
 
 ## 機器を使わない確認
 

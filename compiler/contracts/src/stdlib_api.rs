@@ -3,7 +3,20 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::OnceLock;
 
-// These names also occur in the frozen logical product projections.
+/// Modules that moved to another library layer, with their new names.
+///
+/// The old names are not aliases. They exist only so that a diagnostic can name the replacement.
+const MOVED_MODULES: &[(&str, &str)] = &[("std.interop.c.pointer", "base.intrinsics")];
+
+/// Returns the new spelling of `path` if its module moved to another library layer.
+pub fn moved_library_path(path: &str) -> Option<String> {
+    MOVED_MODULES.iter().find_map(|(old, new)| {
+        let rest = path.strip_prefix(old)?;
+        (rest.is_empty() || rest.starts_with('.')).then(|| format!("{new}{rest}"))
+    })
+}
+
+// Names removed from the contract. They must not regain an executable identity.
 const RETIRED_CLOCK_OPERATIONS: [&str; 2] = ["std.time.monotonic_now", "std.time.timestamp_now"];
 
 const RETIRED_COLLECTION_OPERATIONS: &[(&str, &str)] = &[
@@ -114,9 +127,9 @@ pub fn is_time_sleep_effect(operation: &str) -> bool {
 }
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 
 use reml_api_ids::StdApiId;
+pub use reml_api_ids::{is_library_layer, is_library_path, split_library_path};
 
 /// canonical manifest schema version.
 pub const STDLIB_API_MANIFEST_SCHEMA_VERSION: &str = "reml.std-api-manifest/1";
@@ -147,7 +160,7 @@ pub enum StdApiTargetAvailability {
 impl StdApiTargetAvailability {
     /// Classifies a canonical value path under the initial Wasm target policy.
     pub fn for_source_path(path: &str) -> Option<Self> {
-        if !path.starts_with("std.")
+        if !is_library_path(path)
             || RETIRED_CLOCK_OPERATIONS.contains(&path)
             || matches!(
                 path,
@@ -178,7 +191,6 @@ impl StdApiTargetAvailability {
                 "std.collections.iter.once",
                 "std.collections.iter.try_unfold",
                 "std.collections.iter.collect_table",
-                "std.db.migration.diff_to_table",
                 "std.collections.table.load_csv",
                 "std.collections.table.load_csv_with_header",
                 "std.io.buffered",
@@ -187,7 +199,6 @@ impl StdApiTargetAvailability {
                 "std.io.decode_stream",
                 "std.io.encode_options_default",
                 "std.io.encode_stream",
-                "std.io.log_io",
                 "std.io.open",
                 "std.io.read_line",
                 "std.io.reader_open",
@@ -258,9 +269,9 @@ impl StdApiTargetAvailability {
             return Some(Self::UnsupportedInitial);
         }
         if path.starts_with("std.interop.")
+            || path.starts_with("base.intrinsics.")
             || path.starts_with("std.platform.")
             || path.starts_with("std.system.env.")
-            || path == "std.system.runtime.plugin.invoke"
             || matches!(
                 path,
                 "std.io.watch"
@@ -278,7 +289,6 @@ impl StdApiTargetAvailability {
         if ["std.io.", "std.path.", "std.time.", "std.db."]
             .iter()
             .any(|prefix| path.starts_with(prefix))
-            || path.starts_with("std.system.config.")
         {
             return Some(Self::WasiP2);
         }
@@ -293,7 +303,6 @@ impl StdApiTargetAvailability {
             "std.net.",
             "std.observability.",
             "std.testing.",
-            "std.tools.",
         ]
         .iter()
         .any(|prefix| path.starts_with(prefix))
@@ -357,8 +366,7 @@ pub fn manifest() -> StdApiManifest {
 
 /// Returns the stable operation path for a `StdApiId`.
 ///
-/// The physical manifest and the logical functions retained in the product
-/// projection distinguish canonical IDs from surfaces actually implemented by an engine.
+/// The library manifest is searched first, then the operations of the locked packages.
 pub fn canonical_value_path(id: StdApiId) -> Option<String> {
     if retired_collection_message(id).is_some() || retired_utf8_conversion_message(id).is_some() {
         return None;
@@ -366,9 +374,7 @@ pub fn canonical_value_path(id: StdApiId) -> Option<String> {
     canonical_value_paths()
         .get(&id)
         .map(String::as_str)
-        .or_else(|| crate::stdlib::v3::official_parse_value_path(id))
-        .or_else(|| crate::stdlib::v3::runtime_profile_operation(id).map(|(_, path)| path))
-        .or_else(|| logical_function_paths().get(&id).map(String::as_str))
+        .or_else(|| provider_value_paths().get(&id).map(String::as_str))
         .map(str::to_owned)
 }
 
@@ -392,34 +398,18 @@ fn canonical_value_paths() -> &'static HashMap<StdApiId, String> {
     })
 }
 
-/// Function paths retained in the logical product projections.
-fn logical_function_paths() -> &'static HashMap<StdApiId, String> {
+/// Operations published by the official packages and runtime profiles.
+fn provider_value_paths() -> &'static HashMap<StdApiId, String> {
     static PATHS: OnceLock<HashMap<StdApiId, String>> = OnceLock::new();
     PATHS.get_or_init(|| {
-        let mut paths = HashMap::new();
-        for source in [
-            include_str!("../data/stdlib/logical/products/portable-std.json"),
-            include_str!("../data/stdlib/logical/products/runtime-profile.json"),
-            include_str!("../data/stdlib/logical/products/official-package.json"),
-            include_str!("../data/stdlib/logical/products/internal.json"),
-        ] {
-            let product: Value = serde_json::from_str(source)
-                .expect("checked-in product projectionはJSONとして妥当");
-            let Some(entries) = product.get("entries").and_then(Value::as_array) else {
-                continue;
-            };
-            for entry in entries {
-                let field = |name| entry.get(name).and_then(Value::as_str);
-                if let (Some("function"), Some(path)) = (field("kind"), field("canonicalName")) {
-                    if !RETIRED_CLOCK_OPERATIONS.contains(&path) {
-                        paths
-                            .entry(StdApiId::from_canonical_path(path))
-                            .or_insert_with(|| path.to_owned());
-                    }
-                }
-            }
-        }
-        paths
+        crate::stdlib::v3::provider_contracts()
+            .flat_map(|(_, _, contract)| &contract.surfaces)
+            .filter(|surface| surface.category == crate::stdlib::StdlibCategory::Value)
+            .map(|surface| {
+                let path = &surface.canonical_path;
+                (StdApiId::from_canonical_path(path), path.clone())
+            })
+            .collect()
     })
 }
 
@@ -460,9 +450,9 @@ pub fn validate_manifest(manifest: &StdApiManifest) -> Result<(), String> {
                         entry.source_path
                     ));
                 }
-                if !entry.source_path.starts_with("std.") {
+                if !is_library_path(&entry.source_path) {
                     return Err(format!(
-                        "value canonical pathがstd.*ではありません: {}",
+                        "value canonical pathが標準ライブラリの層にありません: {}",
                         entry.source_path
                     ));
                 }
@@ -493,7 +483,7 @@ mod tests {
     }
 
     #[test]
-    fn retired_collections_are_absent_from_current_and_frozen_projections() {
+    fn retired_collections_are_absent_from_the_current_contract() {
         for &(path, hint) in RETIRED_COLLECTION_OPERATIONS {
             let id = StdApiId::from_canonical_path(path);
             assert_eq!(retired_collection_message(id), Some(hint));
@@ -515,10 +505,10 @@ mod tests {
     #[test]
     fn checked_in_manifest_is_unique_and_complete() {
         let manifest = manifest();
-        assert_eq!(manifest.counts.values, 1_182);
-        assert_eq!(manifest.counts.types, 570);
-        assert_eq!(manifest.counts.constructors, 585);
-        assert_eq!(manifest.counts.total, 2_337);
+        assert_eq!(manifest.counts.values, 1_007);
+        assert_eq!(manifest.counts.types, 411);
+        assert_eq!(manifest.counts.constructors, 442);
+        assert_eq!(manifest.counts.total, 1_860);
         validate_manifest(&manifest).expect("canonical manifestは有効であること");
     }
 
@@ -578,10 +568,10 @@ mod tests {
         assert_eq!(
             counts,
             BTreeMap::from([
-                (StdApiTargetAvailability::Pure, 613),
-                (StdApiTargetAvailability::WasiP2, 72),
-                (StdApiTargetAvailability::NativeOnly, 137),
-                (StdApiTargetAvailability::UnsupportedInitial, 360),
+                (StdApiTargetAvailability::Pure, 530),
+                (StdApiTargetAvailability::WasiP2, 52),
+                (StdApiTargetAvailability::NativeOnly, 134),
+                (StdApiTargetAvailability::UnsupportedInitial, 291),
             ])
         );
     }
@@ -606,29 +596,6 @@ mod tests {
     }
 
     #[test]
-    fn tool_members_have_dotted_source_paths_and_keep_their_operation_ids() {
-        let manifest = manifest();
-        for identity in [
-            "std.tools.ContextBridge::inherit",
-            "std.tools.lsp.DiagnosticSeverity::Error",
-            "std.tools.lsp.DiagnosticSeverity::Hint",
-            "std.tools.lsp.DiagnosticSeverity::Information",
-            "std.tools.lsp.DiagnosticSeverity::Warning",
-        ] {
-            let source = identity.replace("::", ".");
-            let entry = manifest
-                .entries
-                .iter()
-                .find(|entry| entry.source_path == source)
-                .expect("標準型メンバーはドットで公開する");
-            assert_eq!(entry.identity_path(), identity);
-            let id = StdApiId::from_canonical_path(identity);
-            assert_eq!(entry.id(), Some(id));
-            assert_eq!(canonical_value_path(id).as_deref(), Some(identity));
-        }
-    }
-
-    #[test]
     fn physical_from_error_resolves_its_canonical_id() {
         let path = "std.errors.diagnostic.from_error";
         let id = StdApiId::from_canonical_path(path);
@@ -641,7 +608,7 @@ mod tests {
     }
 
     #[test]
-    fn official_package_functions_resolve_canonical_ids_from_product_projection() {
+    fn official_package_functions_resolve_canonical_ids_from_package_contracts() {
         let path = "official.db.register_driver";
         let id = StdApiId::from_canonical_path(path);
         assert_eq!(canonical_value_path(id).as_deref(), Some(path));

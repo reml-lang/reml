@@ -239,8 +239,6 @@ erased ABI v1 の境界では、provider が対応する primitive・tuple・rec
 
 `Snapshot` の実装は、その型をこの閉じた renderer 契約へ参加させる。暗黙の callback を登録したり、source level の3引数を変更したりするものではない。
 
-portable な `std.tools.test.assert_snapshot` と内部アルゴリズムを共有してもよい。ただし、この package API の frontend alias ではなく、package が有効になったことの証拠にもならない。
-
 `SnapshotPolicy` と `Snapshot` の役割は[公開型](#公開型)、3引数の宣言は[公開 API](#公開-api)を参照する。filesystem の閉じ込めと更新の照合は実行台帳F838、構造描画と上限・型対応の照合はF839へ引き継ぐ。
 
 <a name="6-ownership-and-abi"></a>

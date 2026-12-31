@@ -29,7 +29,7 @@ pub(crate) fn distribution_namespace(name: &str) -> Result<Option<&str>, String>
 
 pub(crate) fn publication_namespace(name: &str) -> Result<Option<&str>, String> {
     let first = name.split('/').next().unwrap_or_default();
-    if ["core", "std", "experimental"]
+    if ["base", "core", "std", "vendor", "experimental"]
         .iter()
         .any(|reserved| first.eq_ignore_ascii_case(reserved))
     {

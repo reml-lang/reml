@@ -16,6 +16,7 @@ use crate::parser::{
     ParserDriver,
 };
 use crate::span::Span;
+use reml_contracts::stdlib_api::is_library_layer;
 use reml_contracts::trait_environment::{
     PackageIdentity, TraitEnvironmentArtifact, TypeConstructorIdentity,
 };
@@ -105,11 +106,10 @@ impl EmbeddedModule {
             name: name.to_owned(),
             span,
         };
-        let mut path = ModulePath::Relative {
-            head: RelativeHead::PlainIdent(ident("std")),
-            segments: self.path.split('.').skip(1).map(ident).collect(),
+        let path = ModulePath::Relative {
+            head: RelativeHead::PlainIdent(ident("package")),
+            segments: self.path.split('.').map(ident).collect(),
         };
-        root_in_package(&mut path);
         UseDecl {
             is_pub: false,
             tree: UseTree::Path {
@@ -684,14 +684,14 @@ fn split_items(owner: &ModulePath, items: &[UseItem], embedded: &mut Vec<UseTree
         .collect()
 }
 
-/// `std.math.linear` を `package.std.math.linear` にする。
+/// 層の名前で始まるパスを、`std.math.linear` なら `package.std.math.linear` のように、パッケージの中のパスにする。
 fn root_in_package(path: &mut ModulePath) {
     if let ModulePath::Relative {
         head: RelativeHead::PlainIdent(head),
         segments,
     } = path
     {
-        if head.name == "std" {
+        if is_library_layer(&head.name) {
             segments.insert(0, head.clone());
             head.name = "package".into();
         }

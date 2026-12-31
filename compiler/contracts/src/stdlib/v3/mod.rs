@@ -21,8 +21,6 @@ mod concurrency_declarations_catalog;
 mod concurrency_parallel_catalog;
 #[path = "../../../../../libraries/std/concurrency/api/values.rs"]
 mod concurrency_values_catalog;
-#[path = "../../../../../libraries/std/db/api/values.rs"]
-mod db_catalog;
 mod declaration_catalog;
 #[path = "../../../../../libraries/std/encode/api/values.rs"]
 mod encode_catalog;
@@ -39,6 +37,8 @@ mod interop_platform_catalog;
 pub use interop_platform_catalog::LAUNCH_ROUTES as FFI_LAUNCH_ROUTES;
 #[path = "../../../../../libraries/std/interop/api/values.rs"]
 mod interop_values_catalog;
+#[path = "../../../../../libraries/base/intrinsics/api/values.rs"]
+mod intrinsics_catalog;
 #[path = "../../../../../libraries/std/io/api/values.rs"]
 mod io_catalog;
 mod key;
@@ -104,19 +104,10 @@ mod provider_members;
 mod random_crypto_identity_catalog;
 mod record_layout;
 mod record_order;
-mod representatives;
 mod runtime_type_lifecycles;
 mod surface;
-#[path = "../../../../../libraries/std/system/api/audit.rs"]
-mod system_audit_catalog;
-#[path = "../../../../../libraries/std/system/api/config.rs"]
-mod system_config_catalog;
 #[path = "../../../../../libraries/std/system/api/flags.rs"]
 mod system_flags_catalog;
-#[path = "../../../../../libraries/std/system/api/inspect.rs"]
-mod system_inspect_catalog;
-#[path = "../../../../../libraries/std/system/api/runtime.rs"]
-mod system_runtime_catalog;
 #[path = "../../../../../libraries/std/testing/api/values.rs"]
 mod testing_catalog;
 #[path = "../../../../../libraries/std/text/api/bytes.rs"]
@@ -125,13 +116,6 @@ mod text_bytes_catalog;
 mod text_catalog;
 #[path = "../../../../../libraries/std/time/api/values.rs"]
 mod time_catalog;
-#[path = "../../../../../libraries/std/tools/api/lsp.rs"]
-mod tools_lsp_catalog;
-#[path = "../../../../../libraries/std/tools/api/syntax.rs"]
-mod tools_syntax_catalog;
-#[path = "../../../../../libraries/std/tools/api/test.rs"]
-mod tools_test_catalog;
-mod type_semantics;
 mod validation;
 
 use serde::{Deserialize, Serialize};
@@ -171,7 +155,6 @@ pub use concurrency_parallel_catalog::{
 };
 pub use concurrency_values_catalog::catalog_contract as concurrency_values_catalog_contract;
 pub(crate) use concurrency_values_catalog::CONCURRENCY_RUNTIME_OPERATIONS;
-pub use db_catalog::catalog_contract as db_catalog_contract;
 pub use declaration_catalog::catalog_contract as declaration_catalog_contract;
 pub use declaration_catalog::{StreamAccessErrorTag, StreamStateTag};
 pub use encode_catalog::catalog_contract as encode_catalog_contract;
@@ -185,6 +168,7 @@ pub use interop_declarations_catalog::{
 };
 pub use interop_platform_catalog::catalog_contract as interop_platform_catalog_contract;
 pub use interop_values_catalog::catalog_contract as interop_values_catalog_contract;
+pub use intrinsics_catalog::catalog_contract as intrinsics_catalog_contract;
 pub use io_catalog::catalog_contract as io_catalog_contract;
 pub use io_catalog::IO_READ_TEXT_PARAMETER_NAMES;
 pub use key::*;
@@ -233,7 +217,6 @@ pub use official_observe_catalog::{
     PACKAGE_ID as OFFICIAL_OBSERVE_PACKAGE_ID,
     PACKAGE_NAMESPACE as OFFICIAL_OBSERVE_PACKAGE_NAMESPACE,
 };
-pub(crate) use official_parse_catalog::canonical_value_path as official_parse_value_path;
 pub use official_parse_catalog::catalog_contract as official_parse_catalog_contract;
 pub use official_parse_catalog::{
     direct_symbol as official_parse_direct_symbol, ABI_VARIANT as OFFICIAL_PARSE_ABI_VARIANT,
@@ -251,12 +234,7 @@ pub use official_text_catalog::{
     direct_symbol as official_text_direct_symbol, ABI_VARIANT as OFFICIAL_TEXT_ABI_VARIANT,
     PACKAGE_ID as OFFICIAL_TEXT_PACKAGE_ID, PACKAGE_NAMESPACE as OFFICIAL_TEXT_PACKAGE_NAMESPACE,
 };
-pub use official_text_catalog::{
-    REGISTER_SECURE_FILTER as OFFICIAL_TEXT_REGISTER_SECURE_FILTER,
-    RENDER_TO_SINK as OFFICIAL_TEXT_RENDER_TO_SINK,
-    RENDER_TO_SINK_WITH_CAPABILITIES as OFFICIAL_TEXT_RENDER_TO_SINK_WITH_CAPABILITIES,
-    RENDER_WITH_CAPABILITIES as OFFICIAL_TEXT_RENDER_WITH_CAPABILITIES,
-};
+pub use official_text_catalog::RENDER_TO_SINK as OFFICIAL_TEXT_RENDER_TO_SINK;
 pub use official_time_catalog::catalog_contract as official_time_catalog_contract;
 pub use official_time_catalog::{
     direct_symbol as official_time_direct_symbol, ABI_VARIANT as OFFICIAL_TIME_ABI_VARIANT,
@@ -330,7 +308,7 @@ pub use profile_web_catalog::{
     WEB_FETCH_SYMBOL,
 };
 pub use provider_members::{
-    provider_contract, provider_members, runtime_profile_operation, runtime_profile_package,
+    provider_contract, provider_contracts, provider_members, runtime_profile_operation, runtime_profile_package,
     ProviderMember, NATIVE_FIXTURE_PROVIDER,
 };
 pub use random_crypto_identity_catalog::{
@@ -339,16 +317,9 @@ pub use random_crypto_identity_catalog::{
 };
 pub use record_layout::*;
 pub use record_order::*;
-pub use representatives::*;
 pub use runtime_type_lifecycles::*;
 pub use surface::*;
-pub use system_audit_catalog::{
-    catalog_contract as system_audit_catalog_contract, AUDIT_ENVELOPE_TYPE,
-};
-pub use system_config_catalog::catalog_contract as system_config_catalog_contract;
 pub use system_flags_catalog::catalog_contract as system_flags_catalog_contract;
-pub use system_inspect_catalog::catalog_contract as system_inspect_catalog_contract;
-pub use system_runtime_catalog::catalog_contract as system_runtime_catalog_contract;
 pub use testing_catalog::catalog_contract as testing_catalog_contract;
 pub use text_catalog::catalog_contract as text_catalog_contract;
 pub use text_catalog::{
@@ -356,10 +327,6 @@ pub use text_catalog::{
     is_text_utf8_conversion_operation, text_value_can_panic, TEXT_GENERATE, UTF8_DECODER_MAX_BYTES,
 };
 pub use time_catalog::catalog_contract as time_catalog_contract;
-pub use tools_lsp_catalog::catalog_contract as tools_lsp_catalog_contract;
-pub use tools_syntax_catalog::catalog_contract as tools_syntax_catalog_contract;
-pub use tools_test_catalog::catalog_contract as tools_test_catalog_contract;
-pub use type_semantics::*;
 pub use validation::*;
 
 #[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
@@ -417,6 +384,7 @@ const STARTUP_CATALOGS: &[fn() -> StdlibContractV3] = &[
     interop_declarations_catalog_contract,
     interop_platform_catalog_contract,
     interop_values_catalog_contract,
+    intrinsics_catalog_contract,
     math_values_catalog_contract,
     net_declarations_catalog_contract,
     net_values_catalog_contract,
@@ -427,10 +395,6 @@ const STARTUP_CATALOGS: &[fn() -> StdlibContractV3] = &[
     platform_values_catalog_contract,
     random_crypto_identity_catalog_contract,
     time_catalog_contract,
-    tools_lsp_catalog_contract,
-    tools_syntax_catalog_contract,
-    tools_test_catalog_contract,
-    db_catalog_contract,
     collections_list_catalog_contract,
     collections_iter_catalog_contract,
     collections_map_set_catalog_contract,
@@ -440,11 +404,7 @@ const STARTUP_CATALOGS: &[fn() -> StdlibContractV3] = &[
     text_catalog_contract,
     encode_catalog_contract,
     errors_catalog_contract,
-    system_audit_catalog_contract,
-    system_config_catalog_contract,
     system_flags_catalog_contract,
-    system_inspect_catalog_contract,
-    system_runtime_catalog_contract,
     testing_catalog_contract,
 ];
 
@@ -484,6 +444,7 @@ pub fn authored_contract() -> StdlibContractV3 {
     let interop_declarations = catalog_ref(interop_declarations_catalog_contract).clone();
     let interop_platform = catalog_ref(interop_platform_catalog_contract).clone();
     let interop_values = catalog_ref(interop_values_catalog_contract).clone();
+    let intrinsics = catalog_ref(intrinsics_catalog_contract).clone();
     let math_values = catalog_ref(math_values_catalog_contract).clone();
     let net_declarations = catalog_ref(net_declarations_catalog_contract).clone();
     let net_values = catalog_ref(net_values_catalog_contract).clone();
@@ -494,10 +455,6 @@ pub fn authored_contract() -> StdlibContractV3 {
     let platform_values = catalog_ref(platform_values_catalog_contract).clone();
     let random_crypto_identity = catalog_ref(random_crypto_identity_catalog_contract).clone();
     let time = catalog_ref(time_catalog_contract).clone();
-    let tools_lsp = catalog_ref(tools_lsp_catalog_contract).clone();
-    let tools_syntax = catalog_ref(tools_syntax_catalog_contract).clone();
-    let tools_test = catalog_ref(tools_test_catalog_contract).clone();
-    let db = catalog_ref(db_catalog_contract).clone();
     let collections_list = catalog_ref(collections_list_catalog_contract).clone();
     let collections_iter = catalog_ref(collections_iter_catalog_contract).clone();
     let collections_map_set = catalog_ref(collections_map_set_catalog_contract).clone();
@@ -507,11 +464,7 @@ pub fn authored_contract() -> StdlibContractV3 {
     let text = catalog_ref(text_catalog_contract).clone();
     let encode = catalog_ref(encode_catalog_contract).clone();
     let errors = catalog_ref(errors_catalog_contract).clone();
-    let system_audit = catalog_ref(system_audit_catalog_contract).clone();
-    let system_config = catalog_ref(system_config_catalog_contract).clone();
     let system_flags = catalog_ref(system_flags_catalog_contract).clone();
-    let system_inspect = catalog_ref(system_inspect_catalog_contract).clone();
-    let system_runtime = catalog_ref(system_runtime_catalog_contract).clone();
     let testing = catalog_ref(testing_catalog_contract).clone();
     contract.surfaces.extend(io.surfaces);
     contract.frontend.extend(io.frontend);
@@ -546,6 +499,9 @@ pub fn authored_contract() -> StdlibContractV3 {
     contract.frontend.extend(interop_values.frontend);
     contract.execution.extend(interop_values.execution);
     contract.artifact_abis.extend(interop_values.artifact_abis);
+    contract.surfaces.extend(intrinsics.surfaces);
+    contract.frontend.extend(intrinsics.frontend);
+    contract.execution.extend(intrinsics.execution);
     contract.surfaces.extend(math_values.surfaces);
     contract.frontend.extend(math_values.frontend);
     contract.execution.extend(math_values.execution);
@@ -590,22 +546,6 @@ pub fn authored_contract() -> StdlibContractV3 {
     contract.frontend.extend(time.frontend);
     contract.execution.extend(time.execution);
     contract.artifact_abis.extend(time.artifact_abis);
-    contract.surfaces.extend(tools_lsp.surfaces);
-    contract.frontend.extend(tools_lsp.frontend);
-    contract.execution.extend(tools_lsp.execution);
-    contract.artifact_abis.extend(tools_lsp.artifact_abis);
-    contract.surfaces.extend(tools_syntax.surfaces);
-    contract.frontend.extend(tools_syntax.frontend);
-    contract.execution.extend(tools_syntax.execution);
-    contract.artifact_abis.extend(tools_syntax.artifact_abis);
-    contract.surfaces.extend(tools_test.surfaces);
-    contract.frontend.extend(tools_test.frontend);
-    contract.execution.extend(tools_test.execution);
-    contract.artifact_abis.extend(tools_test.artifact_abis);
-    contract.surfaces.extend(db.surfaces);
-    contract.frontend.extend(db.frontend);
-    contract.execution.extend(db.execution);
-    contract.artifact_abis.extend(db.artifact_abis);
     contract.surfaces.extend(collections_list.surfaces);
     contract.frontend.extend(collections_list.frontend);
     contract.execution.extend(collections_list.execution);
@@ -656,26 +596,10 @@ pub fn authored_contract() -> StdlibContractV3 {
     contract.frontend.extend(errors.frontend);
     contract.execution.extend(errors.execution);
     contract.artifact_abis.extend(errors.artifact_abis);
-    contract.surfaces.extend(system_audit.surfaces);
-    contract.frontend.extend(system_audit.frontend);
-    contract.execution.extend(system_audit.execution);
-    contract.artifact_abis.extend(system_audit.artifact_abis);
-    contract.surfaces.extend(system_config.surfaces);
-    contract.frontend.extend(system_config.frontend);
-    contract.execution.extend(system_config.execution);
-    contract.artifact_abis.extend(system_config.artifact_abis);
     contract.surfaces.extend(system_flags.surfaces);
     contract.frontend.extend(system_flags.frontend);
     contract.execution.extend(system_flags.execution);
     contract.artifact_abis.extend(system_flags.artifact_abis);
-    contract.surfaces.extend(system_inspect.surfaces);
-    contract.frontend.extend(system_inspect.frontend);
-    contract.execution.extend(system_inspect.execution);
-    contract.artifact_abis.extend(system_inspect.artifact_abis);
-    contract.surfaces.extend(system_runtime.surfaces);
-    contract.frontend.extend(system_runtime.frontend);
-    contract.execution.extend(system_runtime.execution);
-    contract.artifact_abis.extend(system_runtime.artifact_abis);
     contract.surfaces.extend(testing.surfaces);
     contract.frontend.extend(testing.frontend);
     contract.execution.extend(testing.execution);
@@ -849,25 +773,6 @@ mod tests {
     }
 
     #[test]
-    fn common_v3_model_represents_representative_hard_families() {
-        let contract = hard_family_representative_contract();
-        validate_contract_v3(&contract).expect("hard-family representative valid");
-        let order = registration_order(&contract.frontend).expect("registration DAG");
-        assert_eq!(order.len(), contract.surfaces.len());
-        assert!(contract
-            .artifact_abis
-            .iter()
-            .any(|abi| { matches!(abi.owner, AbiOwnerKey::InternalOperation { .. }) }));
-        assert!(contract.artifact_abis.iter().any(|abi| {
-            matches!(abi.shape, AbiShape::Explicit { .. })
-                && abi.providers.iter().any(|provider| {
-                    provider.role == ProviderRole::HostImport
-                        && provider.strength == ArtifactProviderStrength::Imported
-                })
-        }));
-    }
-
-    #[test]
     fn rejects_duplicate_surfaces_and_invalid_constructor_owners() {
         let mut duplicate = validation_sample();
         duplicate.surfaces.push(duplicate.surfaces[0].clone());
@@ -876,7 +781,7 @@ mod tests {
             .iter()
             .any(|error| error.code == "duplicate_surface_key"));
 
-        let mut invalid_owner = hard_family_representative_contract();
+        let mut invalid_owner = authored_contract();
         let constructor = invalid_owner
             .surfaces
             .iter_mut()

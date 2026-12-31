@@ -2,12 +2,23 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use super::{StdlibContractV3, SurfaceDeclaration, SurfaceKey, TypeLifecycleAbiContract};
+use super::{StdlibContractV3, SurfaceDeclaration, SurfaceKey};
 
 pub const STDLIB_RUNTIME_TYPE_LIFECYCLES_SCHEMA_VERSION: &str =
     "reml.stdlib-runtime-type-lifecycles/1";
 
-/// Auxiliary runtime carrier contract for existing types, independent of the type semantics registry.
+/// How values of a type are retained and released.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TypeLifecycleAbiContract {
+    pub carrier: String,
+    pub clone_strategy: String,
+    pub drop_strategy: String,
+    pub retain_symbol: Option<String>,
+    pub release_symbol: Option<String>,
+}
+
+/// Runtime carrier of one standard type.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RuntimeTypeLifecycleContract {
@@ -84,33 +95,30 @@ pub fn validate_runtime_type_lifecycle_catalog(
             ));
         }
         let lifecycle = &entry.lifecycle;
-        let is_typed_arc = lifecycle.carrier == "typed-arc"
-            && lifecycle.clone_strategy == "retain"
-            && lifecycle.drop_strategy == "last-owner-release"
-            && lifecycle
-                .retain_symbol
-                .as_deref()
-                .is_some_and(|value| !value.is_empty())
-            && lifecycle
-                .release_symbol
-                .as_deref()
-                .is_some_and(|value| !value.is_empty());
-        let is_unique_owner = lifecycle.carrier == "unique-owned-handle"
-            && lifecycle.clone_strategy == "forbidden"
-            && lifecycle.drop_strategy == "scope-release"
-            && lifecycle.retain_symbol.is_none()
-            && lifecycle
-                .release_symbol
-                .as_deref()
-                .is_some_and(|value| !value.is_empty());
-        if (!is_typed_arc && !is_unique_owner)
-            || lifecycle.backend_lowering_status.trim().is_empty()
-            || lifecycle.evidence_refs.is_empty()
-            || lifecycle
-                .evidence_refs
-                .iter()
-                .any(|value| value.trim().is_empty())
-        {
+        let named =
+            |symbol: &Option<String>| symbol.as_deref().is_some_and(|name| !name.is_empty());
+        let incomplete = [
+            &lifecycle.carrier,
+            &lifecycle.clone_strategy,
+            &lifecycle.drop_strategy,
+        ]
+        .iter()
+        .any(|text| text.trim().is_empty());
+        let inconsistent = match lifecycle.carrier.as_str() {
+            "typed-arc" => {
+                lifecycle.clone_strategy != "retain"
+                    || lifecycle.drop_strategy != "last-owner-release"
+                    || !named(&lifecycle.retain_symbol)
+                    || !named(&lifecycle.release_symbol)
+            }
+            "unique-owned-handle" => {
+                lifecycle.clone_strategy != "forbidden"
+                    || lifecycle.retain_symbol.is_some()
+                    || !named(&lifecycle.release_symbol)
+            }
+            _ => false,
+        };
+        if incomplete || inconsistent {
             errors.push(format!(
                 "invalid runtime type lifecycle: {}",
                 entry.surface_key.0
@@ -162,31 +170,6 @@ mod tests {
             csv_reader.lifecycle.release_symbol.as_deref(),
             Some("reml_std_encode_csv_reader_release_v1")
         );
-        let tools = catalog
-            .entries
-            .iter()
-            .filter(|entry| entry.canonical_name.starts_with("std.tools."))
-            .collect::<Vec<_>>();
-        assert_eq!(tools.len(), 6);
-        let diagnostic = tools
-            .iter()
-            .find(|entry| entry.type_token == "LspDiagnostic")
-            .expect("LspDiagnostic lifecycle");
-        assert_eq!(diagnostic.surface_key.0, "type:LspDiagnostic");
-        assert_eq!(
-            diagnostic.lifecycle.release_symbol.as_deref(),
-            Some("reml_std_tools_lsp_diagnostic_release_v1")
-        );
-        let derive_model = tools
-            .iter()
-            .find(|entry| entry.type_token == "DeriveModel")
-            .expect("DeriveModel lifecycle");
-        assert_eq!(derive_model.surface_key.0, "type:DeriveModel");
-        let capabilities = tools
-            .iter()
-            .find(|entry| entry.type_token == "LspCapabilities")
-            .expect("LspCapabilities lifecycle");
-        assert_eq!(capabilities.surface_key.0, "type:LspCapabilities");
         let stream = catalog
             .entries
             .iter()
@@ -222,32 +205,6 @@ mod tests {
             http_client.lifecycle.release_symbol.as_deref(),
             Some("reml_std_net_http_client_drop_v1")
         );
-        let actor_system = catalog
-            .entries
-            .iter()
-            .find(|entry| entry.type_token == "ActorSystem")
-            .expect("ActorSystem lifecycle");
-        assert_eq!(actor_system.surface_key.0, "type:ActorSystem");
-        assert_eq!(actor_system.lifecycle.carrier, "unique-owned-handle");
-        assert_eq!(actor_system.lifecycle.clone_strategy, "forbidden");
-        assert!(actor_system.lifecycle.retain_symbol.is_none());
-        assert_eq!(
-            actor_system.lifecycle.release_symbol.as_deref(),
-            Some("reml_std_concurrency_actor_system_drop_v1")
-        );
-        let metrics_handle = catalog
-            .entries
-            .iter()
-            .find(|entry| entry.type_token == "ChannelMetricsHandle")
-            .expect("ChannelMetricsHandle lifecycle");
-        assert_eq!(metrics_handle.surface_key.0, "type:ChannelMetricsHandle");
-        assert_eq!(metrics_handle.lifecycle.carrier, "unique-owned-handle");
-        assert_eq!(metrics_handle.lifecycle.clone_strategy, "forbidden");
-        assert!(metrics_handle.lifecycle.retain_symbol.is_none());
-        assert_eq!(
-            metrics_handle.lifecycle.release_symbol.as_deref(),
-            Some("reml_std_concurrency_channel_metrics_drop_v1")
-        );
         let file = catalog
             .entries
             .iter()
@@ -267,12 +224,12 @@ mod tests {
     fn lifecycle_owners_cannot_become_value_producers() {
         let contract = authored_contract();
         let mut catalog = runtime_type_lifecycle_catalog();
-        let derive_model = catalog
+        let lex_profile = catalog
             .entries
             .iter_mut()
-            .find(|entry| entry.type_token == "DeriveModel")
-            .expect("DeriveModel lifecycle");
-        derive_model.surface_key = SurfaceKey("value:std.tools.syntax.collect".into());
+            .find(|entry| entry.type_token == "LexProfile")
+            .expect("LexProfile lifecycle");
+        lex_profile.surface_key = SurfaceKey("value:std.parse.lexeme".into());
         let errors = validate_runtime_type_lifecycle_catalog(&catalog, &contract)
             .expect_err("value identity must not own a type lifecycle");
         assert!(errors.iter().any(|error| error.contains("must be a type")));

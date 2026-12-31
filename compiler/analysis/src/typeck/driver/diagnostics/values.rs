@@ -403,6 +403,20 @@ impl TypecheckViolation {
         }
     }
 
+    /// 別の層へ移した標準モジュールを、古い名前で参照したことを報告する。
+    pub(in crate::typeck::driver) fn library_module_moved(
+        span: Span,
+        path: &str,
+        moved: &str,
+    ) -> Self {
+        let mut violation = Self::module_item_unresolved(span, path);
+        violation.code = "language.module.moved";
+        violation.message =
+            format!("`{path}` は `{moved}` に移りました。新しい名前で書いてください。");
+        violation.notes = vec![ViolationNote::plain("古い名前は別名として使えません。")];
+        violation
+    }
+
     /// 独立プロファイルの導入に必要な依存パッケージを報告する。
     pub fn profile_artifact_required(span: Span, path: &str, package: &str) -> Self {
         let mut violation = Self::module_item_unresolved(span, path);

@@ -151,10 +151,22 @@ pub(super) fn run(root: &Path, mode: &str, args: &[String]) -> Result<()> {
 
 fn load_crates(root: &Path) -> Result<Crates> {
     let mut crates = Crates::new();
-    for manifest in git_paths(root, &["ls-files", "-z", "*Cargo.toml"])? {
+    let listed = [
+        "ls-files",
+        "-z",
+        "--cached",
+        "--others",
+        "--exclude-standard",
+        "*Cargo.toml",
+    ];
+    for manifest in git_paths(root, &listed)? {
         let Some(name) = manifest.strip_suffix("/Cargo.toml") else {
             continue;
         };
+        // 移動や削除をコミットする前は、消えたファイルも一覧に残る。
+        if !root.join(&manifest).is_file() {
+            continue;
+        }
         if EXCLUDED.contains(&name) {
             continue;
         }

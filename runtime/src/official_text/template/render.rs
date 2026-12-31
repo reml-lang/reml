@@ -17,7 +17,6 @@ impl Template {
         &self,
         values: &HashMap<String, *mut c_void>,
         output: &mut Output,
-        launch: u64,
     ) -> Result<(), Failure> {
         let mut loops = Vec::new();
         let mut pc = 0;
@@ -37,10 +36,8 @@ impl Template {
                                 lookup(values, &loops, &self.source[argument.clone()], argument)
                             })
                             .collect::<Result<Vec<_>, _>>()?;
-                        let next = unsafe {
-                            self.filters
-                                .apply(call, &self.source, value, &arguments, launch)?
-                        };
+                        let next =
+                            unsafe { self.filters.apply(call, &self.source, value, &arguments)? };
                         value = next.as_ptr();
                         filtered = Some(next);
                     }

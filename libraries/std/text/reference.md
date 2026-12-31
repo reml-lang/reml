@@ -11,7 +11,7 @@
 | ステータス | 正式仕様 |
 | 効果タグ | `@pure`, `effect {mem}`, `effect {unicode}`, `effect {io}` |
 | 正準名 | `std.text` |
-| 契約参照モジュール | `std.errors.diagnostic`, `std.system.diagnostics`, `std.system.audit`, `std.io`, `std.parse.cst`, `std.text.unicode` |
+| 契約参照モジュール | `std.errors.diagnostic`, `std.io`, `std.text.unicode` |
 | 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.io`](../io/reference.md), [`std.parse`](../parse/reference.md), [`std.system`](../system/reference.md) |
 
 効果タグは本章で扱う操作の分類であり、すべてのAPIが4種類の効果を持つという指定ではない。個々の署名・条件で必要な効果を確認する。正式仕様という文書の位置付けも、各engine・targetの実装対応や検証済みの範囲とは分けて読む。
@@ -35,8 +35,7 @@
 | 正規化・ケース変換・幅、データ版、安全性、外部符号化を確認する | Unicode節の[§5](#5-正規化ケース変換幅調整)・[§5.2](#52-component別unicode-data)・[§7](#7-セキュリティと運用)・[§8](#8-エンコーディング境界-api) |
 | regexの現行APIと計画する連携を確認する | [§10](#10-stdtextregex)。currentとplannedを読み分ける |
 | templateと公式packageの契約を確認する | [§11](#11-stdtexttemplate)。移行関係は[§11.8](#118-officialtext-product境界)、package-nativeの型・制限は[§11.9](#119-reml-official-text-v01-contract)を読む |
-| 幅に応じた整形とCSTのテキスト化を行う | [§12](#12-stdtextpretty)。`Doc`の構成、レイアウト、CST変換、例の順に読む |
-| コメントから文書を抽出・描画し、doctestの方針を確認する | [§13](#13-stdtextdoc)。抽出・描画と、コードの実行・診断・監査の担当を区別する |
+| 幅に応じた整形を行う | [§12](#12-stdtextpretty)。`Doc`の構成、レイアウト、例の順に読む |
 
 切り出しの位置単位は関数名に含まれる。[§5.2](#52-stdtextstring-の-scalar-index-契約)の `slice_by_scalar` はスカラ値、`slice_by_byte` はバイト、`slice_by_grapheme` は拡張書記素クラスタの位置を使う。[§5.3のdecoder](#53-ordinary-text-の反復分割変換契約)は、通常の入力を借用し、`feed` はデコーダを可変借用し、`finish` は消費する。
 
@@ -44,7 +43,7 @@
 
 | 連携先 | 責務の境界 |
 | --- | --- |
-| diagnostics / audit | 基本モデルは`std.errors.diagnostic`、report / transportは`std.system.diagnostics`、監査の命名は`std.system.audit`が定める |
+| diagnostics / audit | 基本モデルは`std.errors.diagnostic`、report / transportは診断の出力、監査の命名は監査の記録が定める |
 | parser metadata / CST | それ自体の意味論は`std.parse.*`、そのテキスト化・整形は`std.text.*`が担う |
 
 互換名や移行由来の説明は、現在の公開契約と分けた補足注記として読む。同§1.1にあるsubset・実装追従の記録も、文書の対象範囲、個別の公開宣言、実行経路ごとの対応を読み分けて確認する。
@@ -66,7 +65,6 @@
 | --- | --- | --- |
 | Base Text | [canonical.reml](../../../tests/examples/practical/std_text/base_text/canonical.reml) | [文字列の記録](../decisions/smoke-history.md#stdtext) |
 | pretty（2026-04-03） | [layout_width_basic.reml](../../../tests/examples/practical/std_text/pretty/layout_width_basic.reml) | [整形の記録](../decisions/smoke-history.md#stdtext) |
-| doc（2026-04-04） | [basic_generate_ok.reml](../../../tests/examples/practical/std_text_doc/basic_generate_ok.reml) | [文書生成の記録](../decisions/smoke-history.md#stdtext) |
 | regex（2026-04-04） | [canonical.reml](../../../tests/examples/practical/std_text/regex/canonical.reml) | [正規表現の記録](../decisions/smoke-history.md#stdtext) |
 | template（2026-04-04） | [canonical.reml](../../../tests/examples/practical/std_text/template/canonical.reml) | [テンプレートの記録](../decisions/smoke-history.md#stdtext) |
 
@@ -297,10 +295,6 @@ fn doc.render_markdown(page: DocPage) -> string
 物理ABIでは、成功時に所有権付きの `char` ボックスを返し、範囲外を `NULL` で表す。LLVM native AOT は成功値を取り出してボックスを解放し、`NULL` を受け取ったときは `panic` を伝播して到達済みの `defer` を実行する。この扱いは `std.text.string.char_at` にも適用する。`display_width` の値も、バイト数・スカラ値数・書記素クラスタ数とは区別する。各入口・engineとの照合は実行台帳F106・F107へ引き継ぐ。
 
 **実行時の診断照合（2026-12-01）。** 両 `char_at` の負数と末尾位置を試したところ、公開 MIR は `execution.mir.index_out_of_bounds`、LLVM AOT は `execution.program.panic` を返した。両経路とも終了値は1で、到達済みの `defer` を実行した。共通契約が指定するのは範囲外での実行失敗と NUL 値との区別である。 N07 の対照
-
-`doc.extract`は、成功時に`DocPage`を`Result`へ格納する。公開の`DocPage`は`items: List<DocItem>`を持つrecordであり、項目とエラーの形は[§13.3](#133-型と-api)を参照する。`doc.render_html`と`doc.render_markdown`はページのownerを借用し、独立したowned文字列を返す。HTML描画では本文をHTML escapeする。
-
-**DocのownerとABIの照合（F290）:** 旧説明のforeign owner表記は、§13.3と現在のcatalog・providerが持つ公開recordの形へ同期した。不正なowner入力を空のABI文字列へfail-closeする境界は保持する。Rust補助関数がページ値を受け取ることと、公開ABIが入力recordを借用して内部値を再構築することは別の層の契約である。P50 text第3 test-only sliceのC1/C2に残るforeign ownerという履歴表記、C3の公開record graph、現在の生成・借用・解放経路の対応は実行台帳F290へ記録する。
 
 `string`は内部で`Vec<u8>`を利用してよい。公開契約ではtext層の型として扱う。書記素単位の走査や正規化は、本章後半のUnicode節を通じて`std.text.unicode`の契約を確認する。
 
@@ -652,7 +646,7 @@ fn format(fmt: string, args: ...) -> string
 | `std.io.encode_stream` | `fn encode_stream(writer: &write Writer, text: string, options: TextEncodeOptions) -> Result<int, Diagnostic>` | `!{io, io.blocking, write}` | 文字列を書き出し、書き出したbyte数を返す |
 | `std.text.log_grapheme_stats` | `fn log_grapheme_stats(text: string) -> Result<GraphemeStats, UnicodeError>` | `effect {unicode}` | 幅・統計を集計する。結果は監査メタデータの入力源にもなりうる |
 
-`TextDecodeOptions` / `TextEncodeOptions`は[std.io §6の公開input recordと既定値](../io/reference.md#62-text-options-defaultの現行物理abi)を参照する。Unicode由来の失敗種別は、本章後半の[`UnicodeErrorKind`契約](#4-unicode-型と基本契約)に従う。`std.text`は`UnicodeError`を一次境界とし、公開codecの`Diagnostic`とは層を分ける。診断のモデルと変換は[`std.errors.diagnostic`](../errors/reference.md)、提示・transport・observabilityは[`std.system.diagnostics`](../system/reference.md#2-stdsystemdiagnostics-diagnostic-ハイライト統合)と協調する。
+`TextDecodeOptions` / `TextEncodeOptions`は[std.io §6の公開input recordと既定値](../io/reference.md#62-text-options-defaultの現行物理abi)を参照する。Unicode由来の失敗種別は、本章後半の[`UnicodeErrorKind`契約](#4-unicode-型と基本契約)に従う。`std.text`は`UnicodeError`を一次境界とし、公開codecの`Diagnostic`とは層を分ける。診断のモデルと変換は[`std.errors.diagnostic`](../errors/reference.md)、提示・transport・observabilityは[診断の出力](../../../runtime/reference/diagnostics-audit-capabilities.md#2-stdsystemdiagnostics-diagnostic-ハイライト統合)と協調する。
 
 監査との接続では、次の名前を区別する。
 
@@ -677,7 +671,7 @@ fn format(fmt: string, args: ...) -> string
 | --- | --- |
 | ステータス | 正式仕様 |
 | 効果タグ | `@pure`, `effect {unicode}` |
-| 契約参照モジュール | `std.errors`, `std.text`, `std.errors.diagnostic`, `std.system.diagnostics` |
+| 契約参照モジュール | `std.errors`, `std.text`, `std.errors.diagnostic` |
 | 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.text`](reference.md), [Unicode 文字モデル](../../../spec/values/text-and-unicode.md) |
 
 「正式仕様」は本節の契約の位置付けを示し、各engine・targetでの実装や検証の完了を示さない。効果タグは本節の分類であり、すべての操作がpureであることや、すべての操作に同じ効果を要求することを意味しない。`mem`を含む個別操作の要求は、後述する署名・効果注記で確認する。
@@ -960,12 +954,12 @@ fn unicode_result_to_diagnostic<T>(span: Span, phase: string, result: Result<T, 
 | 接続面 | 役割・返値 |
 | --- | --- |
 | `unicode_error_to_parse_error` | `ParseError`を返す軽量なhelper。[`std.parse`](../parse/reference.md)側で期待値や`span`を保ち、失敗を伝える |
-| `unicode_error_to_diagnostic` | `GuardDiagnostic`を返す正規変換面。[`std.system`](../system/reference.md)を通じて`std.errors.diagnostic` / `std.system.diagnostics`へ接続する |
+| `unicode_error_to_diagnostic` | `GuardDiagnostic`を返す正規変換面。[`std.system`](../../../runtime/reference/diagnostics-audit-capabilities.md)を通じて`std.errors.diagnostic` / 診断の出力へ接続する |
 | `unicode_result_to_diagnostic<T>` | `Result<T, UnicodeError>`から`Result<T, GuardDiagnostic>`への橋渡し。成功側の型`T`と、診断へ変換する失敗側を区別する |
 
 引数の`phase`は、`lex`、`normalize`、`render`など、呼出し側の責務名を表し、診断キーの一部として使う。エラー値自身の`UnicodeError.phase`や、呼出し側が渡す`span`と読み分ける。
 
-診断値の生成と、その送出・表示・transportは別の処理である。診断の共通契約は`std.errors.diagnostic`、reportやtransportは`std.system.diagnostics`を参照する。
+診断値の生成と、その送出・表示・transportは別の処理である。診断の共通契約は`std.errors.diagnostic`、reportやtransportは診断の出力を参照する。
 
 **公開経路と情報保存の照合（F105・F296）:** 本節の署名と、Rust helperの借用入力・feature別返値・Result helperの引数順、Remlの公開path・型・各engineの提供は実行台帳で対応付ける。期待値・span・phase・offset・内部原因の保存も、生成元から変換先・consumerまで確認する。Rust helperが存在することだけで、公開呼出しや診断送出まで検証済みとは扱わない。
 
@@ -1062,15 +1056,14 @@ let bytes = Unicode.utf16_range_to_utf8_bytes("界e\u{0301}🙂", emoji)
 | [`std.text.regex`](#10-stdtextregex) | pattern実行、Unicode profile、regex capability |
 | [`std.text.template`](#11-stdtexttemplate) | template segment、filter registry、render policy |
 | [`std.text.pretty`](#12-stdtextpretty) | `Doc` layout API、CST printer |
-| [`std.text.doc`](#13-stdtextdoc) | document model、comment extract、doc emission、doctest policy |
 
 これらの節と、共通契約の正本を読み分ける。
 
 | 共通の関心 | 参照する正本 |
 | --- | --- |
 | diagnosticsの意味論 | `std.errors.diagnostic`（[`std.errors`](../errors/reference.md)） |
-| report / transport | `std.system.diagnostics`（[`std.system`](../system/reference.md)） |
-| 監査の命名 | `std.system.audit`（[`std.system`](../system/reference.md)） |
+| report / transport | [診断の出力](../../../runtime/reference/diagnostics-audit-capabilities.md) |
+| 監査の命名 | [監査の記録](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 
 parser metadataやCSTの構造定義自体は[`std.parse.*`](../parse/reference.md)に残す。本章後半は、それらのtext化・整形・表示を扱う。節の統合は文書構成の整理であり、個別APIの公開path・実装owner・各engineの提供は、それぞれの契約と実行台帳F105で照合する。
 
@@ -1085,7 +1078,7 @@ parser metadataやCSTの構造定義自体は[`std.parse.*`](../parse/reference.
 | ステータス | 正式仕様 |
 | 正準名 | `std.text.regex` |
 | 効果タグ | `effect {regex}`, `effect {unicode}`, `effect {audit}` |
-| 契約参照モジュール | `std.text`, `std.text.unicode`, `std.system.runtime`, `std.errors.diagnostic`, `std.system.audit` |
+| 契約参照モジュール | `std.text`, `std.text.unicode`, `std.errors.diagnostic` |
 | 相互参照 | [`std.text`](reference.md), [`std.parse`](../parse/reference.md), [`std.system`](../system/reference.md) |
 
 「正式仕様」は文書の区分を示す。個々のAPIがどのengine・targetで提供され、検証されたかは別に確認する。効果タグは本節で扱う分類であり、個別操作の効果要件は、それぞれの契約と対応付けて読む。契約参照モジュールと、利用者が必要とするimportやpackage artifactも区別する。
@@ -1098,8 +1091,8 @@ parser metadataやCSTの構造定義自体は[`std.parse.*`](../parse/reference.
 | --- | --- |
 | parserの意味論 | `std.parse.*` |
 | diagnosticsの意味論 | `std.errors.diagnostic` |
-| report / transport | `std.system.diagnostics` |
-| compile / timeout / cache / capability境界の監査event命名 | `std.system.audit` |
+| report / transport | 診断の出力 |
+| compile / timeout / cache / capability境界の監査event命名 | 監査の記録 |
 
 以下のcurrent APIと、後続のplannedなparse連携・capability/監査連携を読み分ける。関連機能の名前があることだけで、current実装での提供や監査送出まで保証したとは扱わない。
 
@@ -1186,7 +1179,7 @@ parse側が保持するのは、`RegexHandle`を受け取る派生parser面と�
 
 | 条件・対象 | planned連携での要件 |
 | --- | --- |
-| `PatternFlag::Jit`を指定する | [`std.system`](../system/reference.md)の`std.system.runtime`にあるregex JIT capabilityを必要とする |
+| `PatternFlag::Jit`を指定する | [能力の検査](../../../runtime/reference/diagnostics-audit-capabilities.md)にあるregex JIT capabilityを必要とする |
 | `audit`を指定する | `regex.match`、`regex.timeout`、`regex.memo.promoted`などのeventを監査へ送る |
 | 実行統計を収集する | opt-inとし、常時コストを発生させない |
 
@@ -1205,8 +1198,8 @@ current runtimeはRust `regex 1.12.2`を使う。JIT／PCRE2相当engineをcurre
 | ステータス | 正式仕様 |
 | 正準名 | `std.text.template` |
 | 効果タグ | `@pure`, `effect {mem}`, `effect {audit}` |
-| 契約参照モジュール | `std.text`, `std.system.runtime`, `std.errors.diagnostic`, `std.system.audit` |
-| 相互参照 | [`std.text`](reference.md), [`std.parse`](../parse/reference.md), [`std.tools`](../tools/reference.md), [`std.system`](../system/reference.md) |
+| 契約参照モジュール | `std.text`, `std.errors.diagnostic` |
+| 相互参照 | [`std.text`](reference.md), [`std.parse`](../parse/reference.md), [`std.system`](../system/reference.md) |
 
 「正式仕様」は文書の区分を示す。個々のAPI・filterについて、公開pathや型、効果、capability・Stage、engine・targetでの提供を別々に確認する。`@pure` / `effect {mem}` / `effect {audit}`のタグは、各操作やfilterの条件と対応付けて読む。契約参照モジュールの列挙と、利用者のimportやpackage artifactも区別する。
 
@@ -1218,9 +1211,9 @@ current runtimeはRust `regex 1.12.2`を使う。JIT／PCRE2相当engineをcurre
 
 | 関心 | 正本・参照先 |
 | --- | --- |
-| filterのcapability・Stage条件 | `std.system.runtime`（[`std.system`](../system/reference.md)） |
+| filterのcapability・Stage条件 | [能力の検査](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 | error code・severity | `std.errors.diagnostic`（[`std.errors`](../errors/reference.md)） |
-| 監査eventの命名 | `std.system.audit`（[`std.system`](../system/reference.md)） |
+| 監査eventの命名 | [監査の記録](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 
 **提供範囲と効果の照合（F105・F267）:** 本節が示す契約と、Rust helper・公開登録・各engineの実行、後続§11.8 / §11.9の`official.text`契約を実行台帳で対応付ける。分類タグ、操作やfilterの効果、capability検証、診断値の生成、実際の監査送出は、それぞれ確認する。内部実装や一部の検証結果に合わせて、公開契約の範囲・効果・失敗を変更しない。
 
@@ -1268,16 +1261,14 @@ pub type TemplateFilter = fn(Value, List<Value>, &TemplateRenderCtx) -> Result<V
 pub type TemplateFilterRegistry
 pub type TemplateFilterId = u32
 
-fn register_secure(registry: &write TemplateFilterRegistry, name: string, filter: TemplateFilter, requires: CapabilityId) -> Result<(), TemplateFilterError>
 fn register_pure(registry: &write TemplateFilterRegistry, name: string, filter: TemplateFilter) -> Result<(), TemplateFilterError>
 fn lookup(registry: &TemplateFilterRegistry, id: TemplateFilterId) -> Option<(TemplateFilter, CapabilityId)>
 ```
 
 | 操作 | 条件・結果 |
 | --- | --- |
-| `register_secure` | capability検証フローを通し、未付与時は`TemplateError::CapabilityMissing`を返す |
-| `register_pure` | capabilityを要求しない純粋filter向けの登録入口 |
-| `lookup` | IDからfilterとcapabilityの対応を`Option<(TemplateFilter, CapabilityId)>`で調べる |
+| `register_pure` | 純粋なfilterを登録する |
+| `lookup` | IDからfilterを調べる |
 
 `TemplateFilterId`は解析段階で解決し、render時の名前検索コストを避ける。宣言の固定幅型名は、[基本型](../../../spec/README.ja.md#値式型)に合わせて`u32`とする。
 
@@ -1403,7 +1394,6 @@ pub enum Replacement =
   | Expand(string)
 
 pub opaque type Template
-pub opaque type SecureTemplate
 pub opaque type TemplateFilters
 
 pub type TemplateLimits = {
@@ -1438,14 +1428,10 @@ fn official.text.regex.to_diagnostic(error: RegexError) -> Diagnostic
 
 fn official.text.template.compile(source: string, limits: TemplateLimits) -> Result<Template, TemplateError>
 fn official.text.template.compile_with_filters(source: string, limits: TemplateLimits, filters: TemplateFilters) -> Result<Template, TemplateError>
-fn official.text.template.compile_with_capabilities(source: string, limits: TemplateLimits, filters: TemplateFilters) -> Result<SecureTemplate, TemplateError>
 fn official.text.template.filters.empty() -> TemplateFilters
 fn official.text.template.filters.register_pure(registry: TemplateFilters, name: string, filter: (TemplateValue, List<TemplateValue>) -> Result<TemplateValue, TemplateError>) -> Result<TemplateFilters, TemplateError>
-fn official.text.template.filters.register_secure(registry: TemplateFilters, name: string, filter: (TemplateValue, List<TemplateValue>) -> Result<TemplateValue, TemplateError>, capability: CapabilityId, required_stage: StageId) -> Result<TemplateFilters, TemplateError> !{runtime}
 fn official.text.template.render(template: Template, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<string, TemplateError>
 fn official.text.template.render_to_sink(template: Template, values: Map<string, TemplateValue>, options: RenderOptions, sink: (string) -> Result<(), TemplateError>) -> Result<(), TemplateError>
-fn official.text.template.render_to_sink_with_capabilities(template: SecureTemplate, values: Map<string, TemplateValue>, options: RenderOptions, sink: (string) -> Result<(), TemplateError>) -> Result<(), TemplateError>
-fn official.text.template.render_with_capabilities(template: SecureTemplate, values: Map<string, TemplateValue>, options: RenderOptions) -> Result<string, TemplateError>
 fn official.text.template.to_diagnostic(error: TemplateError) -> Diagnostic
 ```
 
@@ -1497,15 +1483,11 @@ HTMLモードは、タグ・属性・コメントの途中や、`script`・`styl
 
 純粋フィルターは `filters.empty()` で登録表を作り、`filters.register_pure` が返す新しい登録表を `compile_with_filters` に渡す。元の登録表は再利用できる。フィルター関数の効果を登録時に検査するため、`register_pure` は直接呼び出す。関数の効果が空であることをコンパイラが確認できる場合に登録できる。通常の `compile` は空の登録表を使う。
 
-`filters.register_secure` は権限IDと要求Stageを確認して関数値を保持し、新しい登録表を返す。フィルター本体は描画時に実行する。`compile_with_capabilities` は同じ登録表から `SecureTemplate` を作り、`render_with_capabilities` が描画する。純粋フィルターと権限付きフィルターは同じテンプレート内で使える。通常の `compile_with_filters` で権限付きフィルターを参照すると、フィルター名の位置で `template.filter.requires_secure_template` を返す。
-
-`render_with_capabilities` は `runtime` と登録された関数に由来する開いた効果行を持つ。実行時に選ばれる関数の効果を静的に確定できないため、閉じた効果上限に含まれることの証明が必要な箇所では診断する。描画時の権限またはStageが不足した場合は、フィルターを呼ぶ前に `template.capability.missing` を返す。
-
 フィルター引数には埋め込み内から参照できる値の名前を並べる。フィルターの適用と引数は `max_nodes` にそれぞれ1個として数える。未対応の制御ブロックや未知のフィルターは、コンパイル時に位置付きの `TemplateError` を返す。`template.filter.unknown` の位置はフィルター名を指す。埋め込みの外に書いた `|` は通常の文字として扱う。描画時に、エスケープされた値とテンプレートの文字を合わせたUTF-8バイト数が `max_output_bytes` を超える場合は失敗する。
 
-**分割出力。** `render_to_sink` と `render_to_sink_with_capabilities` は、描画順に空でない `string` を出力先の関数へ渡す。成功時に各断片を連結した文字列は、対応する文字列を返す入口の描画結果と同じになる。UTF-8の文字の途中で断片を切らず、断片の境目は実装に任せる。バイト上限とHTML文脈の検査は両方の描画入口で共通である。
+**分割出力。** `render_to_sink` は、描画順に空でない `string` を出力先の関数へ渡す。成功時に各断片を連結した文字列は、`render` の結果と同じになる。UTF-8の文字の途中で断片を切らず、断片の境目は実装に任せる。バイト上限とHTML文脈の検査は両方の描画入口で共通である。
 
-出力先が `Err` を返すと `template.sink.failure`、panicを起こすと `template.sink.panic` を返し、残りの描画と出力を停止する。すでに出力先に書き込まれた部分は残り得る。出力先の関数は描画中に同期的に呼ばれる。分割出力の効果には出力先の効果が含まれ、権限付きの入口ではさらに `runtime` と登録済みフィルターの効果が加わる。
+出力先が `Err` を返すと `template.sink.failure`、panicを起こすと `template.sink.panic` を返し、残りの描画と出力を停止する。すでに出力先に書き込まれた部分は残り得る。出力先の関数は描画中に同期的に呼ばれる。分割出力の効果には出力先の効果が含まれる。
 
 **targetの条件。** target別の提供と検証は、次の条件に従う。
 
@@ -1521,7 +1503,7 @@ HTMLモードは、タグ・属性・コメントの途中や、`script`・`styl
 
 ## 12. `std.text.pretty`
 
-この節では、`Doc`を組み立てて幅に応じたレイアウトを選ぶ処理と、CSTを`Doc`へ変換する処理を扱う。型と操作は[§12.3](#123-型と-api)、レイアウトの規則は[§12.4](#124-レイアウト規則)、CSTからの変換は[§12.5](#125-cst-printer)で確認する。使い方の例は§12.6に置く。
+この節では、`Doc`を組み立てて幅に応じたレイアウトを選ぶ処理を扱う。型と操作は[§12.3](#123-型と-api)、レイアウトの規則は[§12.4](#124-レイアウト規則)で確認する。
 
 ### 12.1 仕様メタデータ
 
@@ -1530,7 +1512,7 @@ HTMLモードは、タグ・属性・コメントの途中や、`script`・`styl
 | ステータス | 正式仕様 |
 | 正準名 | `std.text.pretty` |
 | 効果タグ | `@pure`, `effect {mem}` |
-| 契約参照モジュール | `std.text`, `std.text.unicode`, `std.parse.cst` |
+| 契約参照モジュール | `std.text`, `std.text.unicode` |
 | 相互参照 | [`std.text`](reference.md), [幅に応じて描画する例](../../../tests/examples/practical/std_text/pretty/layout_width_basic.reml) |
 
 「正式仕様」は文書の区分である。個々の操作の公開名・型・効果と、engine・targetでの提供は別々に確認する。`@pure` / `effect {mem}`のタグは、各操作の条件と対応付けて読む。契約参照モジュールの列挙を、利用者のimport指定や全操作の実装完了とは同一視しない。
@@ -1543,14 +1525,13 @@ HTMLモードは、タグ・属性・コメントの途中や、`script`・`styl
 | --- | --- |
 | 基本文字列型 | `std.text`。本章前半の[文字列型の層構造](#5-文字列型の層構造)を参照する |
 | 幅計算の語彙・grapheme規約 | `std.text.unicode`。本節のレイアウト規則から、本章前半の幅計算へ辿る |
-| CSTのnode・trivia・lossless parse | [`std.parse`](../parse/reference.md)の`std.parse.cst`。CSTを`Doc`へ変換する側は本節の§12.5が担当する |
-| diagnostics reportのcanonical render pipeline | [`std.system`](../system/reference.md)の`std.system.diagnostics` |
+| diagnostics reportのcanonical render pipeline | [診断の出力](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 
 **責務・公開接続・効果の照合（F105・F111・F267）:** 本節の定義とcatalog、Rust helper、公開ABI、各engine・targetの対応を実行台帳で追跡する。型の存在や内部の文字幅計算・確保だけから、全操作の提供、所有権・幅規約への適合、効果の一律追加や緩和を導かない。具体的な操作・レイアウト・CST変換の条件は、続く§12.3〜12.5で確認する。
 
 ### 12.3 型と API
 
-次は、`Doc`の生成・組合せ・描画と、CSTからの変換を行うAPIの宣言断片である。`CstNode`の定義と取得方法は、[`std.parse`](../parse/reference.md)の`std.parse.cst`を参照する。
+次は、`Doc`の生成・組合せ・描画を行うAPIの宣言断片である。
 
 ```reml
 pub type Doc
@@ -1566,8 +1547,6 @@ fn render(doc: Doc, width: int) -> string
 
 type CstPrinter
 type CstNode
-fn cst_printer() -> CstPrinter
-fn cst_doc(printer: CstPrinter, node: CstNode) -> Doc
 ```
 
 | 操作 | 役割 |
@@ -1575,12 +1554,8 @@ fn cst_doc(printer: CstPrinter, node: CstNode) -> Doc
 | `text` / `line` / `softline` | `Doc`を生成する |
 | `group` / `nest` / `concat` | `Doc`のレイアウト候補や組合せを構成する |
 | `render` | `Doc`と幅を受け取り、`string`へ描画する |
-| `cst_printer` | CST変換に使う`CstPrinter`を生成する |
-| `cst_doc` | `CstPrinter`を使い、`CstNode`を`Doc`へ変換する |
 
 `Doc`は、再帰的な変更不能の所有構造（recursive immutable owner graph）である。`Text` nodeの文字列と、`Concat` / `Nest` / `Group`の子nodeを所有する。copy時は外側ownerをretainし、最後のdropでgraph全体を一度だけ解放する。`render`は`Doc`を消費せず、call中だけ借用し、独立した`string`を返す。
-
-`CstPrinter`は、利用者がraw値を偽造できない、状態を持たない名目型のtoken（stateless nominal token）である。`cst_printer`だけが生成する。copy時はretainし、最後のdropでtoken ownerを解放する。型の存在だけを理由に、未接続のpretty callableや未監査targetをavailableへ昇格しない。
 
 公開APIが入力を借用することと、Rust内部の関数が複製した値を受け取って処理することは、別の境界の説明である。生成・借用・複製・解放と公開型の対応は、下のF306で照合する。
 
@@ -1595,17 +1570,6 @@ fn cst_doc(printer: CstPrinter, node: CstNode) -> Doc
 | 文字幅 | 本章前半の`std.text.unicode`にある`display_width`とgrapheme規約を正本とする |
 
 表示幅は、バイト長やスカラ値数とは区別する。[Unicode節の幅計算](#5-正規化ケース変換幅調整)と本節の判断を対応付ける。固定改行と`softline`、入れ子のgroup、幅0・負数・境界値の扱いを、規則の説明だけから新しく補わず、F111・F306で実装と照合する。
-
-### 12.5 CST printer
-
-`CstPrinter`は、`std.parse.cst`が返すCSTを`Doc`へ変換する標準printerである。`cst_doc`は、`trivia_leading`、`children`、`trivia_trailing`の順に、各部分を入力順で連結する。
-
-| 入力 | 出力の扱い |
-| --- | --- |
-| trivia | `TriviaKind`の種別に関わらず、`Trivia.text`をそのまま出力し、既定ではlossless経路を維持する |
-| `CstChild.Token` | `Token.text`をそのまま出力する。追加整形は明示的な別段で行う |
-
-**型・所有・幅・CSTの照合（F105・F111・F267・F306）:** 公開の9署名と型・owner、レイアウトの条件と表示幅、CSTの保持内容とsource token・回復時のsynthetic token、triviaと出力順の対応は、実行台帳F306で追跡する。型検査、MIR、native、CSTの各経路を分け、空CSTの変換や一部の受理を、全入力のlossless再現・共有/解放・全targetの適合へ広げない。未記載の上限・失敗型や、正本の幅規約に対する例外を、ここでは選択しない。
 
 ### 12.6 例
 
@@ -1625,140 +1589,6 @@ fn main() -> string {
 }
 ```
 
-次は、呼出し側からparserを受け取るhelperの断片であり、単独起動する`main`は含まない。`Parser<T>`を再定義せず、標準のparser型を使う。CST用の入口`std.parse.cst.run_with_cst`へparser・入力・設定の3引数を渡し、設定はopaqueな`RunConfig`の値を生成する`std.parse.run_config.default`から得る。
-
-```reml
-use std.parse.cst as Cst
-use std.parse.run_config as Config
-use std.text.pretty as Pretty
-
-fn format_with_cst<T>(parser: Parser<T>, input: string) -> string {
-  let result = Cst.run_with_cst(parser, input, Config.default())
-  match result.value with
-  | Some(output) -> {
-      let printer = Pretty.cst_printer()
-      let doc = Pretty.cst_doc(printer, output.cst)
-      Pretty.render(doc, 80)
-    }
-  | Option.None -> ""
-}
-```
-
-
-`Some(output)`では、`output.cst`を`Doc`へ変換して描画する。元のtriviaとtokenの文字列を順に出力する経路であり、追加整形はこの例では行わない。`None`では空文字列を返し、解析診断をこのhelperの返値に含めない。
-
-例の期待結果と、型検査・各engineで確認した範囲は実行台帳F306へ記録する。CSTの取得と保持、失敗時の診断の扱いは[`std.parse`](../parse/reference.md)の正本と対応付ける。
-
-## 13. `std.text.doc`
-
-この節では、文書モデル、コメントからの抽出、Markdown / HTMLへの描画、doctestの方針を扱う。役割の分担は§13.2、型と操作は[§13.3](#133-型と-api)、doctestの条件は[§13.4](#134-doctest-policy)、使い方は[§13.5](#135-例)で確認する。
-
-### 13.1 仕様メタデータ
-
-| 項目 | 内容 |
-| --- | --- |
-| ステータス | 正式仕様 |
-| 正準名 | `std.text.doc` |
-| 効果タグ | `@pure`, `effect {mem}`, `effect {io}`, `effect {audit}` |
-| 契約参照モジュール | `std.text`, `std.tools.test`, `std.errors.diagnostic`, `std.system.audit` |
-| 相互参照 | [`std.text`](reference.md), [`std.system`](../system/reference.md), [抽出と描画の例](../../../tests/examples/practical/std_text_doc/basic_generate_ok.reml) |
-
-「正式仕様」は文書の区分であり、個々の操作の提供や全targetでの検証完了を示さない。`@pure` / `effect {mem}` / `effect {io}` / `effect {audit}`のタグは、抽出・描画・doctestそれぞれの操作条件と対応付ける。契約参照モジュールの列挙と、利用者のimport、実行helperの担当、診断や監査の送出も分けて読む。
-
-### 13.2 位置付け
-
-`std.text.doc`は、文書モデル、コメントからの抽出、文書の出力、doctestの方針を扱う正本である。`std.text`の基本型を利用し、文書モデルと検証ポリシーは本節で定める。
-
-| 関心 | 正本・担当 |
-| --- | --- |
-| 文書モデル・抽出・描画・doctestの方針 | 本節。型と操作は§13.3、doctestの結果モデルは§13.4を参照する |
-| doctest実行helper・実行ランナー | `std.tools.test`（[`std.tools`](../tools/reference.md)） |
-| 失敗の診断モデルと提示 | `std.errors.diagnostic`（[`std.errors`](../errors/reference.md)）と、表示・transportの`std.system.diagnostics`（[`std.system`](../system/reference.md)） |
-| 失敗や実行ログの監査 | `std.system.audit`（[`std.system`](../system/reference.md)） |
-
-文書を抽出・描画する処理、抽出したcode片を実行する処理、結果を診断や監査へ渡す処理は、それぞれの担当に従う。内部helperの存在だけで、実行ランナーとの接続や外部への送出まで確認済みとは扱わない。
-
-### 13.3 型と API
-
-次は、文書の項目・ページ・失敗の形と、抽出・描画・doctestのAPI宣言断片である。
-
-```reml
-pub type DocItem = {
-  name: string,
-  summary: string,
-  body: string,
-  examples: List<string>,
-}
-
-pub type DocPage = { items: List<DocItem> }
-
-pub type DocError = { kind: DocErrorKind, message: string }
-
-pub enum DocErrorKind =
-  | ParseFailed
-  | RenderFailed
-  | DoctestFailed
-
-fn extract(source: string) -> Result<DocPage, DocError>
-fn render_markdown(page: DocPage) -> string
-fn render_html(page: DocPage) -> string
-fn run_doctest(page: DocPage) -> Result<(), DocError>
-```
-
-| 型 | 保持する情報 |
-| --- | --- |
-| `DocItem` | `name`、`summary`、`body`と、`examples: List<string>` |
-| `DocPage` | `items: List<DocItem>`で構成するページ |
-| `DocError` | `kind`と`message` |
-| `DocErrorKind` | `ParseFailed`、`RenderFailed`、`DoctestFailed`の3分類 |
-
-| 操作 | 結果 |
-| --- | --- |
-| `extract` | sourceから文書を抽出し、`Result<DocPage, DocError>`を返す |
-| `render_markdown` | ページをMarkdownの`string`へ描画する |
-| `render_html` | ページをHTMLの`string`へ描画する |
-| `run_doctest` | ページのdoctestについて、`Result<(), DocError>`を返す |
-
-`DocPage`は、項目のlistと各文字列を持つ公開recordの構造である。描画APIはページを借用し、独立したowned文字列を返す。公開recordと借用・独立した返値の説明は、前半の[文書描画の契約](#識別子文字文字位置文書描画)とも対応付ける。
-
-描画の2関数は、署名上は`Result`ではなく`string`を直接返す。`DocErrorKind`に`RenderFailed`があることだけから、これらの署名や失敗の返し方を変更しない。抽出・描画・検証の失敗がどの経路で観測されるかは、下のF307で照合する。
-
-### 13.4 Doctest policy
-
-失敗値、診断、監査ログ、実行ランナーの責務を分けて定める。
-
-| 対象 | 方針 |
-| --- | --- |
-| doctestの失敗値 | 返す`DocError`の`kind`を`DocErrorKind::DoctestFailed`とする |
-| diagnostic code | `doc.doctest.failed`を用いる |
-| doctest実行ログ | `AuditEvent::DocTest`として監査へ記録する |
-| 結果の区別 | 抽出したcode片の実行結果を、render失敗・parse失敗とは別種別で保持する |
-| 実行ランナー | `std.tools.test`側に置く。本節は方針と結果モデルの正本とする |
-
-**文書の所有・失敗・実行と送出の照合（F105・F267・F290・F296・F307）:** 公開recordと失敗の3分類、4署名の引数・返値、実行ランナーとの接続、診断情報と実際の監査記録は、実行台帳F307で追跡する。Rust最小helperのマーカー検査や内部バッファへの記録を、一般のcode片の実行・外部sinkへの送出と同一視しない。型検査、一部の実行証拠、nativeの所有・解放も経路ごとに確認し、未記載の実行条件・上限・失敗型や監査の抑止条件を、ここでは選択しない。
-
-**提供状況（2026-12-02）。** 公開LLVM AOTの `run_doctest` は、抽出したコード片の `doctest:fail` マーカーを検査する。有効な例と構文誤りのある例を渡すと、どちらもコード片を実行せず成功を返した。実行ログはruntimeの内部バッファに入り、公開CLIの結果には現れなかった。 公開入口での確認
-
-### 13.5 例
-
-この例は、文書化するソースを文字列として渡し、`/// add`の説明を抽出してMarkdownへ描画する。入力中の関数本体と波括弧を文字列の内容として保持するため、raw文字列を使う。改行はraw文字列の中にそのまま記述する。
-
-```reml
-use builtin.std.text.doc as Doc
-
-fn main() -> string {
-  let source = r"/// add
-fn add(a: int, b: int) -> int { a + b }"
-  match Doc.extract(source) with
-  | Ok(page) -> Doc.render_markdown(page)
-  | Err(_) -> "doc:error"
-}
-```
-
-`Ok(page)`では描画した文書の`string`を返し、`Err(_)`では`"doc:error"`を返す。ここで示すのは文書の抽出と描画であり、入力中の`add`関数やdoctestの実行は別の操作である。
-
-Markdownの詳細な書式・末尾改行と、各engineで確認した範囲は実行台帳F307へ記録する。Rust helperの出力や過去のstdoutを、そのまま全engineの実行結果とは扱わない。
-
 <a name="3-互換注記"></a>
 
 ## 互換と移行
@@ -1769,6 +1599,6 @@ Markdownの詳細な書式・末尾改行と、各engineで確認した範囲は
 
 型名の`String` / `Text`と、例で`use std.text as Text`のように付けるmodule aliasは別の文脈である。module aliasの綴りが同じでも、廃止した組込み文字列型名を提供する宣言にはならない。
 
-`regex` / `template` / `pretty` / `doc`は旧高度text系列の名前ではなく、本章後半の`std.text.*`節として案内する。旧`Core.*`のnamespace互換経路は5.0.0の旧API終了に従って履歴として扱い、旧型名の受理や現在の再exportを復活させる説明にはしない。
+`regex` / `template` / `pretty` は旧高度text系列の名前ではなく、本章後半の`std.text.*`節として案内する。旧`Core.*`のnamespace互換経路は5.0.0の旧API終了に従って履歴として扱い、旧型名の受理や現在の再exportを復活させる説明にはしない。
 
-diagnosticsやauditへ渡すためのtext helperはtextに残す。基本モデル、report / transport、監査命名の制度は`std.errors.diagnostic` / `std.system.diagnostics` / `std.system.audit`へ委ねる。CST / parser metadataの正本は`std.parse.cst`とし、本章はそのテキスト化・整形を担う。責務の読み分けは§1も参照する。
+diagnosticsやauditへ渡すためのtext helperはtextに残す。基本モデル、report / transport、監査命名の制度は`std.errors.diagnostic` / 診断の出力 / 監査の記録へ委ねる。責務の読み分けは§1も参照する。

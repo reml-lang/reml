@@ -321,18 +321,9 @@ const INTRINSIC_PARSE_LAYOUT_TOKEN: &str = "@reml_std_parse_layout_token";
 const INTRINSIC_PARSE_LEX_FORBID_BIDI_CONTROLS: &str = "@reml_std_parse_forbid_bidi_controls_v1";
 const INTRINSIC_PARSE_RUN: &str = "@reml_private_parse_run_with_span_v1";
 const INTRINSIC_PARSE_RUN_PARTIAL: &str = "@reml_std_parse_run_partial";
-const INTRINSIC_PARSE_RUN_WITH_CST: &str = "@reml_std_parse_run_with_cst";
 const INTRINSIC_PARSE_DIAGNOSTICS_FIRST_MESSAGE: &str = "@reml_std_parse_diagnostics_first_message";
 const INTRINSIC_PARSE_RUN_CONFIG_DEFAULT: &str = "@reml_std_parse_run_config_default";
 const INTRINSIC_PARSE_RUN_CONFIG_BUILDER: &str = "@reml_std_parse_run_config_builder";
-const INTRINSIC_LSP_SERVER: &str = "@Lsp_u002Eserver";
-const INTRINSIC_LSP_DIAGNOSTIC_SEVERITY_ERROR: &str =
-    "@Lsp_u002EDiagnosticSeverity_u003A_u003AError";
-const INTRINSIC_LSP_DIAGNOSTIC_SEVERITY_WARNING: &str =
-    "@Lsp_u002EDiagnosticSeverity_u003A_u003AWarning";
-const INTRINSIC_LSP_DIAGNOSTIC_SEVERITY_INFORMATION: &str =
-    "@Lsp_u002EDiagnosticSeverity_u003A_u003AInformation";
-const INTRINSIC_LSP_DIAGNOSTIC_SEVERITY_HINT: &str = "@Lsp_u002EDiagnosticSeverity_u003A_u003AHint";
 
 const REML_TAG_INT: u32 = 1;
 const REML_TAG_FLOAT: u32 = 2;
@@ -788,8 +779,7 @@ fn native_closure_signature(symbol: &str, ssa: &LlvmBuilder) -> Option<(Vec<Stri
         || platform_resource_consumes_first_argument(symbol)
         || matches!(
             symbol,
-            "reml_std_encode_schema_infer_schema_v1"
-                | "reml_std_interop_ffi_close_v2"
+            "reml_std_interop_ffi_close_v2"
                 | "reml_official_db_close_v2"
                 | "reml_official_db_query_close_v2"
                 | "reml_official_db_release_v2"
@@ -798,8 +788,6 @@ fn native_closure_signature(symbol: &str, ssa: &LlvmBuilder) -> Option<(Vec<Stri
                 | "reml_official_archive_open_v2"
                 | "reml_official_archive_close_v2"
                 | "reml_official_archive_create_v2"
-                | "reml_std_encode_schema_update_stats_v1"
-                | "reml_std_encode_schema_validate_data_quality_v1"
                 | "reml_std_testing_fixture_cleanup_v1"
                 | "reml_std_testing_fixture_use_v1"
         );
@@ -1036,7 +1024,6 @@ enum BoundaryCatalog {
     OfficialTesting,
     ProfileService,
     ProfileNet,
-    ProfileGui,
 }
 
 impl BoundaryCatalog {
@@ -1071,7 +1058,6 @@ impl BoundaryCatalog {
             Self::OfficialTesting => shared!(v3::official_testing_catalog_contract),
             Self::ProfileService => shared!(v3::profile_service_catalog_contract),
             Self::ProfileNet => shared!(v3::profile_net_catalog_contract),
-            Self::ProfileGui => shared!(v3::profile_gui_catalog_contract),
         }
     }
 }
@@ -1108,15 +1094,12 @@ fn native_record_boundary_plan_uncached(symbol: &str) -> Option<NativeRecordBoun
         symbol,
         PROFILE_TCP_CONNECT_SYMBOL | "reml_profile_net_udp_bind_v1"
     );
-    // GUI 独自のエラーと異なり、clipboard の失敗型は std.errors の
-    // AvailabilityError。公開側のフィールド順に変換する。
     let catalogs = BoundaryCatalog::BASE
         .iter()
         .chain(official_text.then_some(&BoundaryCatalog::OfficialText))
         .chain(official_testing.then_some(&BoundaryCatalog::OfficialTesting))
         .chain(profile_service_record.then_some(&BoundaryCatalog::ProfileService))
         .chain(profile_address_options.then_some(&BoundaryCatalog::ProfileNet))
-        .chain((symbol == "reml_profile_gui_clipboard_v1").then_some(&BoundaryCatalog::ProfileGui))
         .map(|catalog| catalog.contract())
         .collect::<Vec<_>>();
     let abi = catalogs
@@ -1523,8 +1506,6 @@ fn is_runtime_closure_provider(name: &str) -> bool {
             | "std.text.pretty.concat"
             | "std.text.pretty.nest"
             | "std.text.pretty.group"
-            | "std.text.pretty.cst_printer"
-            | "std.text.pretty.cst_doc"
             | "std.text.pretty.render"
     )
 }
@@ -4179,18 +4160,6 @@ impl CodegenContext {
         self.plugin_bootstrap_json = entries;
     }
 
-    fn has_realtime_plugin(&self) -> bool {
-        !self.target_machine.is_wasm()
-            && self.plugin_bootstrap_json.iter().any(|entry| {
-                serde_json::from_str::<serde_json::Value>(entry).is_ok_and(|payload| {
-                    payload["plugin_id"].as_str()
-                        == Some(reml_contracts::realtime_plugin::PLUGIN_ID)
-                        && payload["abi_version"].as_str()
-                            == Some(reml_contracts::native_plugin::ABI_VERSION)
-                })
-            })
-    }
-
     /// Returns the associated TargetMachine.
     pub fn target_machine(&self) -> &TargetMachine {
         &self.target_machine
@@ -4838,13 +4807,9 @@ impl CodegenContext {
                         || builtin_api_routes::resolve_direct_symbol(id).is_some_and(reml_contracts::stdlib::v3::graphics_launch_route)
                         || builtin_api_routes::resolve_direct_symbol(id) == Some(reml_contracts::stdlib::v3::WEB_FETCH_SYMBOL)
                         || [
-                            "std.system.runtime.check_capability", "profile.net.tcp.connect",
-                            "std.platform.capability", "std.platform.capability_detail", "std.platform.require",
+                            "profile.net.tcp.connect",
                             "std.io.watch", "std.io.watch_with_limits",
                             "official.archive.extract",
-                            reml_contracts::stdlib::v3::OFFICIAL_TEXT_REGISTER_SECURE_FILTER,
-                            reml_contracts::stdlib::v3::OFFICIAL_TEXT_RENDER_WITH_CAPABILITIES,
-                            reml_contracts::stdlib::v3::OFFICIAL_TEXT_RENDER_TO_SINK_WITH_CAPABILITIES,
                         ]
                             .iter().any(|path| id == StdApiId::from_canonical_path(path))
                     })
@@ -4855,7 +4820,6 @@ impl CodegenContext {
             ));
         }
         self.panic_propagation = self.capture_launch_capabilities
-            || self.has_realtime_plugin()
             || !self.target_machine.is_wasm() && functions.iter().any(handle_escape::appears_in)
             || functions.iter().any(|function| {
                 function
@@ -4879,7 +4843,7 @@ impl CodegenContext {
                             || expr.std_api_id.is_some_and(|id| {
                                 ["std.concurrency.task.sleep", "std.concurrency.task.timeout", "std.concurrency.task.race",
                                     "std.concurrency.task.first_ok", "std.concurrency.task.result",
-                                    "std.concurrency.actor.ask", "std.concurrency.actor.ask_with"]
+]
                                     .iter().any(|path| id == StdApiId::from_canonical_path(path))
                             }))
             });
@@ -4989,7 +4953,6 @@ impl CodegenContext {
         if self.module_bindings.is_empty() {
             return;
         }
-        let guard_timer_worker = self.has_realtime_plugin();
         let shared = self.llvm_shared_context();
         let mut ssa = LlvmBuilder::new(&shared, "__reml_module_binding_cache");
         let wasm = ssa.is_wasm_target();
@@ -5018,12 +4981,7 @@ impl CodegenContext {
             let cached_value = "%binding_cached".to_string();
             let compute_value = "%binding_value".to_string();
             let entry_block = LlvmBlock {
-                label: if guard_timer_worker {
-                    "read_cache"
-                } else {
-                    "entry"
-                }
-                .into(),
+                label: "entry".into(),
                 instrs: vec![
                     LlvmInstr::Load {
                         result: init_flag.clone(),
@@ -5158,39 +5116,6 @@ impl CodegenContext {
                 ready_block,
                 cycle_block,
             ];
-            if guard_timer_worker {
-                let worker = "@reml_std_system_realtime_is_timer_worker_v1";
-                ssa.register_decl(format!("declare i1 {worker}()"));
-                blocks.insert(
-                    0,
-                    LlvmBlock {
-                        label: "entry".into(),
-                        instrs: vec![LlvmInstr::Call {
-                            result: Some("%timer_worker".into()),
-                            ret_ty: "i1".into(),
-                            callee: worker.into(),
-                            args: Vec::new(),
-                        }],
-                        terminator: LlvmTerminator::BrCond {
-                            cond: "%timer_worker".into(),
-                            then_bb: "timer_worker_denied".into(),
-                            else_bb: "read_cache".into(),
-                        },
-                    },
-                );
-                let message = "タイマーのワーカーからモジュールの束縛を参照できません。";
-                let (pointer, mut instrs) = emit_string_literal_ptr(message, &mut ssa);
-                instrs.push(panic_flow::raise_message(
-                    pointer,
-                    message.len().to_string(),
-                    &mut ssa,
-                ));
-                blocks.push(LlvmBlock {
-                    label: "timer_worker_denied".into(),
-                    instrs,
-                    terminator: panic_flow::placeholder(&llvm_ty),
-                });
-            }
             blocks.extend(publication);
             let mut functions = vec![LlvmFunction {
                 name: sanitize_llvm_ident(&cached_name),
@@ -7465,7 +7390,6 @@ fn build_function_wrapper(mir: &MirFunction, shared: &LlvmSharedContext) -> Llvm
 }
 
 const LAUNCH_CAPABILITIES_GLOBAL: &str = "@__reml_launch_capabilities";
-const CHECK_CAPABILITY_SYMBOL: &str = "reml_std_system_runtime_check_capability_v1";
 const PROFILE_TCP_CONNECT_SYMBOL: &str = "reml_profile_net_tcp_connect_v2";
 
 fn is_process_transfer_symbol(symbol: &str) -> bool {
@@ -7507,18 +7431,11 @@ fn uses_native_launch_id(symbol: &str) -> bool {
         || reml_contracts::stdlib::v3::graphics_launch_route(symbol)
         || matches!(
             symbol,
-            CHECK_CAPABILITY_SYMBOL
-                | PROFILE_TCP_CONNECT_SYMBOL
+            PROFILE_TCP_CONNECT_SYMBOL
                 | reml_contracts::stdlib::v3::WEB_FETCH_SYMBOL
-                | "reml_profile_platform_capability_v2"
-                | "reml_profile_platform_capability_detail_v1"
-                | "reml_profile_platform_require_v2"
                 | "reml_std_io_watch"
                 | "reml_std_io_watch_with_limits"
                 | "reml_official_archive_extract_v2"
-                | "reml_official_text_template_filters_register_secure_v1"
-                | "reml_official_text_template_render_with_capabilities_v1"
-                | "reml_official_text_template_render_to_sink_with_capabilities_v1"
         )
 }
 
@@ -15029,32 +14946,15 @@ pub(super) enum BuiltinCallKind {
     CPointer(c_structs::PointerOperation),
     FfiDslInt,
     FfiDslDouble,
-    RuntimePlatformInfo,
-    RuntimeHasCapability,
-    RuntimePluginInvoke,
-    TextPrettyCstPrinter,
-    TextPrettyCstDoc,
-    TextPrettyRender,
-    RuntimeExecutionScope,
-    RuntimeVerifyCapability,
-    RuntimeVerifyCapabilityStage,
-    RuntimeVerifyRequirementSet,
-    RuntimeRegisterBridge,
-    RuntimeDescribeBridge,
-    RuntimeAcquireBridge,
     PlatformMacFoundationNsStringUtf16Len,
     PlatformSystemDaemonDaemonize,
     PlatformPosixProcessSpawn,
     PlatformPosixProcessSpawnHandle,
     PlatformPosixProcessWait,
     PlatformPosixProcessKill,
-    InspectSubScope,
-    InspectRegistry,
-    InspectResolvedLimits,
     DiagnosticBuilder,
     DiagnosticWithCode,
     DiagnosticAddHint,
-    DiagnosticAttachAudit,
     DiagnosticFromError,
     DiagnosticHintText,
     DiagnosticFinish,
@@ -15078,14 +14978,6 @@ pub(super) enum BuiltinCallKind {
     ErrorsResultMapError,
     ErrorsResultOk,
     ErrorsResultUnwrapOr,
-    DiagnosticsEmit,
-    AuditEmit,
-    ConfigCompare,
-    ConfigApplyDiff,
-    ConfigDecodePatch,
-    ConfigLoad,
-    ConfigParseYamlStream,
-    ConfigValidate,
     AsyncPayloadSleepMs,
     AsyncPayloadWaitIoMs,
     AsyncPayloadSleepMsCancelable,
@@ -15216,15 +15108,9 @@ pub(super) enum BuiltinCallKind {
     ParseLayoutToken,
     ParseRun,
     ParseRunPartial,
-    ParseRunWithCst,
     ParseDiagnosticsFirstMessage,
     ParseRunConfigDefault,
     ParseRunConfigBuilder,
-    LspServer,
-    LspDiagnosticSeverityError,
-    LspDiagnosticSeverityWarning,
-    LspDiagnosticSeverityInformation,
-    LspDiagnosticSeverityHint,
     ParseOpBuilderNew,
     ParseOpBuilderLevel,
     ParseOpBuilderBuild,
@@ -15242,50 +15128,6 @@ fn resolve_builtin_call_kind(
             expr.runtime_call_id
                 .and_then(builtin_api_routes::resolve_runtime)
         })
-}
-
-fn resolve_special_field_access_builtin(
-    target: MirExprId,
-    field: &str,
-    expr_map: &HashMap<MirExprId, &MirExpr>,
-) -> Option<BuiltinCallKind> {
-    if field == "server" {
-        let target_expr = expr_map.get(&target)?;
-        let MirExprKind::Identifier { summary } = &target_expr.kind else {
-            return None;
-        };
-        let trimmed = summary.trim();
-        if trimmed == "Lsp" || trimmed.contains("\"name\":\"Lsp\"") || trimmed.contains("Lsp") {
-            return Some(BuiltinCallKind::LspServer);
-        }
-    }
-    let severity_kind = match field {
-        "Error" => Some(BuiltinCallKind::LspDiagnosticSeverityError),
-        "Warning" => Some(BuiltinCallKind::LspDiagnosticSeverityWarning),
-        "Information" => Some(BuiltinCallKind::LspDiagnosticSeverityInformation),
-        "Hint" => Some(BuiltinCallKind::LspDiagnosticSeverityHint),
-        _ => None,
-    }?;
-    let target_expr = expr_map.get(&target)?;
-    let MirExprKind::FieldAccess {
-        target: severity_target,
-        field: severity_field,
-    } = &target_expr.kind
-    else {
-        return None;
-    };
-    if severity_field != "DiagnosticSeverity" {
-        return None;
-    }
-    let severity_target_expr = expr_map.get(severity_target)?;
-    let MirExprKind::Identifier { summary } = &severity_target_expr.kind else {
-        return None;
-    };
-    let trimmed = summary.trim();
-    if trimmed == "Lsp" || trimmed.contains("\"name\":\"Lsp\"") || trimmed.contains("Lsp") {
-        return Some(severity_kind);
-    }
-    None
 }
 
 /// Returns the tag for the initial fold value.
@@ -16045,43 +15887,6 @@ fn register_direct_call_decl(
         arg_types
     );
     ssa.register_decl(decl);
-}
-
-/// Converts a 16-byte string struct to the form used by the macOS arm64 C ABI.
-///
-/// When multiple aggregate arguments cross a register boundary, Clang and Rust declare
-/// `reml_string_t` as `[2 x i64]`. Reml keeps its internal `{ptr, i64}` representation
-/// and repacks the same bits only at the external call boundary.
-fn normalize_darwin_arm64_string_call_arg(
-    value: EmittedValue,
-    ssa: &mut LlvmBuilder,
-) -> EmittedValue {
-    let internal_ty = ssa.string_type();
-    let slot = ssa.new_tmp("darwin_string_abi_addr");
-    let packed = ssa.new_tmp("darwin_string_abi");
-    let mut instrs = value.instrs;
-    instrs.push(LlvmInstr::Comment(
-        "darwin arm64 C ABI string argument -> [2 x i64]".into(),
-    ));
-    instrs.push(LlvmInstr::Alloca {
-        result: slot.clone(),
-        ty: internal_ty.clone(),
-    });
-    instrs.push(LlvmInstr::Store {
-        ty: internal_ty,
-        ptr: slot.clone(),
-        value: value.operand,
-    });
-    instrs.push(LlvmInstr::Load {
-        result: packed.clone(),
-        ty: "[2 x i64]".into(),
-        ptr: slot,
-    });
-    EmittedValue {
-        ty: "[2 x i64]".into(),
-        operand: packed,
-        instrs,
-    }
 }
 
 /// Emits a zero-argument direct call as a value.
@@ -17455,20 +17260,6 @@ fn emit_builtin_call(
     emit_builtin_call_with_result(kind, args, expr_map, ssa, None)
 }
 
-fn stable_runtime_type_id(type_label: &str) -> u64 {
-    let hash = type_label
-        .as_bytes()
-        .iter()
-        .fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
-            (hash ^ u64::from(*byte)).wrapping_mul(0x0000_0100_0000_01b3)
-        });
-    if hash == 0 {
-        1
-    } else {
-        hash
-    }
-}
-
 fn result_ok_type_label(type_label: &str) -> Option<&str> {
     let body = type_label.strip_prefix("Result<")?.strip_suffix('>')?;
     let mut depth = 0_u32;
@@ -17546,39 +17337,6 @@ fn emit_builtin_call_inner(
         }
         BuiltinCallKind::FfiDslInt => builtin::constructors::ffi_int(args, ssa),
         BuiltinCallKind::FfiDslDouble => builtin::constructors::ffi_double(args, ssa),
-        BuiltinCallKind::RuntimePlatformInfo => builtin::runtime::runtime_platform_info(args, ssa),
-        BuiltinCallKind::RuntimeHasCapability => {
-            builtin::runtime::runtime_has_capability(args, expr_map, ssa)
-        }
-        BuiltinCallKind::RuntimePluginInvoke => {
-            builtin::runtime::runtime_plugin_invoke(args, expr_map, ssa)
-        }
-        BuiltinCallKind::TextPrettyCstPrinter => builtin::text::text_pretty_cst_printer(args, ssa),
-        BuiltinCallKind::TextPrettyCstDoc => {
-            builtin::text::text_pretty_cst_doc(args, expr_map, ssa)
-        }
-        BuiltinCallKind::TextPrettyRender => builtin::text::text_pretty_render(args, expr_map, ssa),
-        BuiltinCallKind::RuntimeExecutionScope => {
-            builtin::runtime::runtime_execution_scope(args, expr_map, ssa)
-        }
-        BuiltinCallKind::RuntimeVerifyCapability => {
-            builtin::runtime::runtime_verify_capability(args, expr_map, ssa)
-        }
-        BuiltinCallKind::RuntimeVerifyCapabilityStage => {
-            builtin::runtime::runtime_verify_capability_stage(args, expr_map, ssa)
-        }
-        BuiltinCallKind::RuntimeVerifyRequirementSet => {
-            builtin::runtime::runtime_verify_requirement_set(args, expr_map, ssa)
-        }
-        BuiltinCallKind::RuntimeRegisterBridge => {
-            builtin::runtime::runtime_register_bridge(args, expr_map, ssa)
-        }
-        BuiltinCallKind::RuntimeDescribeBridge => {
-            builtin::runtime::runtime_describe_bridge(args, expr_map, ssa)
-        }
-        BuiltinCallKind::RuntimeAcquireBridge => {
-            builtin::runtime::runtime_acquire_bridge(args, expr_map, ssa)
-        }
         BuiltinCallKind::PlatformMacFoundationNsStringUtf16Len => {
             builtin::platform::mac_foundation_ns_string_utf16_len(args, expr_map, ssa)
         }
@@ -17594,13 +17352,6 @@ fn emit_builtin_call_inner(
         BuiltinCallKind::PlatformPosixProcessWait | BuiltinCallKind::PlatformPosixProcessKill => {
             builtin::platform::posix_process_wait(kind, args, expr_map, ssa)
         }
-        BuiltinCallKind::InspectSubScope => {
-            builtin::runtime::inspect_sub_scope(args, expr_map, ssa)
-        }
-        BuiltinCallKind::InspectRegistry => builtin::runtime::inspect_registry(args, expr_map, ssa),
-        BuiltinCallKind::InspectResolvedLimits => {
-            builtin::runtime::inspect_resolved_limits(args, expr_map, ssa)
-        }
         kind @ (BuiltinCallKind::PrintStr
         | BuiltinCallKind::PrintlnStr
         | BuiltinCallKind::EprintlnStr) => builtin::line_output::emit(kind, args, expr_map, ssa),
@@ -17613,9 +17364,6 @@ fn emit_builtin_call_inner(
         BuiltinCallKind::DiagnosticAddHint => {
             builtin::diagnostics::diagnostic_add_hint(args, expr_map, ssa)
         }
-        BuiltinCallKind::DiagnosticAttachAudit => {
-            builtin::diagnostics::diagnostic_attach_audit(args, expr_map, ssa)
-        }
         BuiltinCallKind::DiagnosticFromError => {
             builtin::diagnostics::diagnostic_from_error(args, expr_map, ssa)
         }
@@ -17625,19 +17373,10 @@ fn emit_builtin_call_inner(
         BuiltinCallKind::DiagnosticFinish => {
             builtin::diagnostics::diagnostic_finish(args, expr_map, ssa)
         }
+        BuiltinCallKind::DiagnosticEmit => {
+            builtin::diagnostics::diagnostic_emit(args, expr_map, ssa)
+        }
         BuiltinCallKind::DiagnosticNewUuid => builtin::diagnostics::diagnostic_new_uuid(args, ssa),
-        BuiltinCallKind::DiagnosticEmit | BuiltinCallKind::DiagnosticsEmit => {
-            builtin::diagnostics::diagnostics_emit(kind, args, expr_map, ssa)
-        }
-        BuiltinCallKind::AuditEmit => builtin::diagnostics::audit_emit(args, expr_map, ssa),
-        BuiltinCallKind::ConfigCompare
-        | BuiltinCallKind::ConfigApplyDiff
-        | BuiltinCallKind::ConfigDecodePatch
-        | BuiltinCallKind::ConfigLoad
-        | BuiltinCallKind::ConfigParseYamlStream
-        | BuiltinCallKind::ConfigValidate => {
-            builtin::config::emit(kind, args, expr_map, ssa, result_type_hint)
-        }
         BuiltinCallKind::IoStreamFlush
         | BuiltinCallKind::IoStreamRead
         | BuiltinCallKind::IoStreamReadExact
@@ -17852,8 +17591,7 @@ fn emit_builtin_call_inner(
         BuiltinCallKind::LexLayout => builtin::lex_layout::layout(args, expr_map, ssa),
         BuiltinCallKind::ParseLayoutToken => builtin::lex_layout::token(args, expr_map, ssa),
         BuiltinCallKind::ParseRun
-        | BuiltinCallKind::ParseRunPartial
-        | BuiltinCallKind::ParseRunWithCst => {
+        | BuiltinCallKind::ParseRunPartial => {
             unreachable!("handled by shared parse lowering")
         }
         BuiltinCallKind::ParseDiagnosticsFirstMessage => {
@@ -17865,11 +17603,6 @@ fn emit_builtin_call_inner(
         BuiltinCallKind::ParseRunConfigBuilder => {
             builtin::parse_execution::run_config_builder(args, ssa)
         }
-        BuiltinCallKind::LspServer => builtin::lsp::server(args, ssa),
-        BuiltinCallKind::LspDiagnosticSeverityError
-        | BuiltinCallKind::LspDiagnosticSeverityWarning
-        | BuiltinCallKind::LspDiagnosticSeverityInformation
-        | BuiltinCallKind::LspDiagnosticSeverityHint => builtin::lsp::severity(kind, args, ssa),
         BuiltinCallKind::MathAbs
         | BuiltinCallKind::MathCheckedAdd
         | BuiltinCallKind::MathCheckedPow
@@ -18249,32 +17982,6 @@ fn is_reml_rc_aggregate_type_token(token: &str) -> bool {
         || lower == "std.interop.c.dsl.ffi_raw_fn"
         || lower == "ffitype"
         || lower == "std.interop.c.dsl.ffi_type"
-        || lower == "migrationplan"
-        || lower == "std.db.migration.migration_plan"
-        || lower.starts_with("migrationplan<")
-        || lower.starts_with("std.db.migration.migration_plan<")
-        || lower == "migrationcost"
-        || lower == "std.db.migration.migration_cost"
-        || lower == "backuphandle"
-        || lower == "std.db.migration.backup_handle"
-        || lower == "testmatcher"
-        || lower == "std.tools.test.test_matcher"
-        || lower.starts_with("testmatcher<")
-        || lower.starts_with("std.tools.test.test_matcher<")
-        || lower == "testat"
-        || lower == "std.tools.test.test_at"
-        || lower == "parsererrorexpectation"
-        || lower == "std.tools.test.parser_error_expectation"
-        || lower == "parsergoldencase"
-        || lower == "std.tools.test.parser_golden_case"
-        || lower == "parserexpectation"
-        || lower == "std.tools.test.parser_expectation"
-        || lower.starts_with("parserexpectation<")
-        || lower.starts_with("std.tools.test.parser_expectation<")
-        || lower == "parsercase"
-        || lower == "std.tools.test.parser_case"
-        || lower.starts_with("parsercase<")
-        || lower.starts_with("std.tools.test.parser_case<")
         || lower == "histogrambucket"
         || lower == "std.math.histogram_bucket"
         || lower == "histogrambucketstate"
@@ -18337,10 +18044,6 @@ fn is_channel_endpoint_type_token(token: &str) -> bool {
             | "Receiver"
             | "channel.Sender"
             | "channel.Receiver"
-            | "DslSender"
-            | "DslReceiver"
-            | "actor.DslSender"
-            | "actor.DslReceiver"
     )
 }
 
@@ -18737,7 +18440,6 @@ fn is_embedded_dsl_function_type(token: &str) -> bool {
         .collect::<String>();
     compact.contains("Parser<")
         && compact.contains("EmbeddedMode")
-        && compact.contains("ContextBridge")
         && compact.contains("->Parser<EmbeddedNode<")
         && compact.ends_with(">>")
 }
@@ -21117,13 +20819,6 @@ fn projection_owns_type(
 }
 
 fn is_owned_nullary_constructor(expr: &MirExpr, ssa: &LlvmBuilder) -> bool {
-    if matches!(
-        expr.kind,
-        MirExprKind::Identifier { .. } | MirExprKind::FieldAccess { .. }
-    ) && builtin::lsp::severity_value_kind(expr.std_api_id).is_some()
-    {
-        return true;
-    }
     let MirExprKind::Identifier { summary } = &expr.kind else {
         return false;
     };
@@ -23383,14 +23078,10 @@ fn emit_value_expr_unlocated(
                                 | "reml_std_system_process_exit_code_v1"
                                 | "reml_std_system_process_exit_signal_v1")
                 }) || [
-                    reml_contracts::stdlib::v3::OFFICIAL_TEXT_REGISTER_SECURE_FILTER,
-                    reml_contracts::stdlib::v3::OFFICIAL_TEXT_RENDER_WITH_CAPABILITIES,
                     reml_contracts::stdlib::v3::OFFICIAL_TEXT_RENDER_TO_SINK,
-                    reml_contracts::stdlib::v3::OFFICIAL_TEXT_RENDER_TO_SINK_WITH_CAPABILITIES,
                     "std.net.http.try_client",
                     "official.net.http.client",
                     "official.net.http.send",
-                    "std.io.log_io",
                     "std.testing.render",
                 ]
                 .iter()
@@ -24256,14 +23947,6 @@ fn native_io_diagnostic_result(symbol: &str) -> bool {
     )
 }
 
-fn native_source_callback_symbol(symbol: &str) -> &str {
-    match symbol {
-        // Reml側のsinkと返却値はどちらも構造順のDiagnosticを使う。
-        "reml_std_io_log_io" => "reml_std_io_log_io_source_v1",
-        _ => symbol,
-    }
-}
-
 fn native_result_callback_error(symbol: &str, index: usize) -> Option<&'static str> {
     match (symbol, index) {
         (
@@ -24279,11 +23962,7 @@ fn native_result_callback_error(symbol: &str, index: usize) -> Option<&'static s
         ("reml_std_io_with_stdin_lines_v1", 0) => Some("IoError"),
         ("reml_std_concurrency_sync_with_lock", 2)
         | ("reml_std_concurrency_sync_with_permit", 3)
-        | ("reml_std_concurrency_task_with_deadline", 1)
-        | ("reml_std_concurrency_actor_ask_with", 2) => Some("AsyncError"),
-        ("reml_std_system_config_encode_patch" | "reml_std_system_config_patch_changes", 1) => {
-            Some("Diagnostic")
-        }
+        | ("reml_std_concurrency_task_with_deadline", 1) => Some("AsyncError"),
         ("reml_std_testing_fixture_use_v1" | "reml_std_testing_test_v1", 1)
         | ("reml_std_testing_test_with_id_v1", 2) => Some("TestFailure"),
         (
@@ -24662,7 +24341,6 @@ impl RecordBoundaryConversion {
             .map(|(name, _)| name.trim())
             .unwrap_or(trimmed);
         let nominal_name = match nominal_name {
-            reml_contracts::stdlib::v3::AUDIT_ENVELOPE_TYPE => "AuditEnvelope",
             "std.interop.c.FfiError" => "FfiError",
             name => name,
         };
@@ -25599,11 +25277,10 @@ fn collect_stdlib_record_layouts_uncached() -> HashMap<String, Vec<String>> {
             .map(|field| field.name.clone())
             .collect::<Vec<_>>();
         let surface_name = surface.key.0.strip_prefix("type:").unwrap_or_default();
-        let namespace = surface
-            .namespace
-            .strip_prefix("std.")
-            .unwrap_or(&surface.namespace);
-        let qualified = if namespace.starts_with("profile.") {
+        let namespace = &surface.namespace;
+        let qualified = if namespace.starts_with("profile.")
+            || reml_contracts::stdlib_api::is_library_path(namespace)
+        {
             format!("{namespace}.{surface_name}")
         } else {
             format!("std.{namespace}.{surface_name}")
@@ -27860,11 +27537,11 @@ fn emit_inline_builtin_call_inner(
         BuiltinCallKind::DiagnosticWithCode | BuiltinCallKind::DiagnosticAddHint => {
             builtin::diagnostics::inline_string_update(kind, args, ssa)
         }
-        BuiltinCallKind::DiagnosticAttachAudit
-        | BuiltinCallKind::DiagnosticFinish
-        | BuiltinCallKind::DiagnosticEmit
-        | BuiltinCallKind::DiagnosticsEmit => {
-            builtin::diagnostics::inline_diagnostic_record_call(kind, args, ssa)
+        BuiltinCallKind::DiagnosticFinish => {
+            builtin::diagnostics::inline_diagnostic_finish(args, ssa)
+        }
+        BuiltinCallKind::DiagnosticEmit => {
+            builtin::diagnostics::inline_diagnostic_emit(args, ssa)
         }
         BuiltinCallKind::DiagnosticHintText => builtin::diagnostics::inline_hint_text(args, ssa),
         BuiltinCallKind::DiagnosticNewUuid => builtin::diagnostics::inline_new_uuid(args, ssa),
@@ -27877,15 +27554,6 @@ fn emit_inline_builtin_call_inner(
         }
         BuiltinCallKind::FfiDslInt => builtin::constructors::inline_ffi_int(args, ssa),
         BuiltinCallKind::FfiDslDouble => builtin::constructors::inline_ffi_double(args, ssa),
-        BuiltinCallKind::RuntimePlatformInfo => builtin::runtime::inline_platform_info(args, ssa),
-        BuiltinCallKind::RuntimeHasCapability => builtin::runtime::inline_has_capability(args, ssa),
-        BuiltinCallKind::RuntimePluginInvoke => builtin::runtime::inline_plugin_invoke(args, ssa),
-        BuiltinCallKind::TextPrettyCstPrinter => builtin::text::inline_cst_printer(args, ssa),
-        BuiltinCallKind::TextPrettyCstDoc => builtin::text::inline_cst_doc(args, ssa),
-        BuiltinCallKind::TextPrettyRender => builtin::text::inline_render(args, ssa),
-        BuiltinCallKind::RuntimeExecutionScope => {
-            builtin::runtime::inline_execution_scope(args, ssa)
-        }
         BuiltinCallKind::PlatformMacFoundationNsStringUtf16Len => {
             builtin::platform::inline_nsstring_utf16_len(args, ssa)
         }
@@ -27901,26 +27569,13 @@ fn emit_inline_builtin_call_inner(
         BuiltinCallKind::PlatformPosixProcessWait | BuiltinCallKind::PlatformPosixProcessKill => {
             builtin::platform::inline_wait_or_kill(kind, args, ssa)
         }
-        BuiltinCallKind::InspectSubScope => builtin::runtime::inline_sub_scope(args, ssa),
-        BuiltinCallKind::InspectRegistry => builtin::runtime::inline_registry(args, ssa),
-        BuiltinCallKind::InspectResolvedLimits => {
-            builtin::runtime::inline_resolved_limits(args, ssa)
-        }
         BuiltinCallKind::ParseOk => builtin::parse_primitive::inline_ok(args, ssa),
         BuiltinCallKind::ParseFail => builtin::parse_primitive::inline_fail(args, ssa),
         BuiltinCallKind::LexString => builtin::parse_primitive::inline_lex_string(args, ssa),
         BuiltinCallKind::ParseEof => unreachable!("handled by shared parse lowering"),
         BuiltinCallKind::ParseRun
-        | BuiltinCallKind::ParseRunWithCst
         | BuiltinCallKind::ParseRunConfigDefault => {
             unreachable!("handled by shared parse lowering")
-        }
-        BuiltinCallKind::LspServer => builtin::lsp::inline_server(args, ssa),
-        BuiltinCallKind::LspDiagnosticSeverityError
-        | BuiltinCallKind::LspDiagnosticSeverityWarning
-        | BuiltinCallKind::LspDiagnosticSeverityInformation
-        | BuiltinCallKind::LspDiagnosticSeverityHint => {
-            builtin::lsp::inline_severity(kind, args, ssa)
         }
         BuiltinCallKind::ParseRule | BuiltinCallKind::ParseLabel => {
             builtin::parse_primitive::inline_rule(kind, args, ssa)

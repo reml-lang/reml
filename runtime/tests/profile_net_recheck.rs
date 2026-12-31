@@ -6,28 +6,14 @@ use reml_runtime::capability::{
 };
 use reml_runtime::profile_net::{reml_profile_net_tcp_connect_v1, reml_profile_net_tcp_connect_v2};
 use reml_runtime::StageId;
-use std::ffi::{c_char, c_void, CStr};
+use std::ffi::{c_char, c_void};
 use std::ptr::null_mut;
 
 const CONNECT_ID: &str = "net.tcp.connect";
 
-#[repr(C)]
-struct NativeString {
-    data: *const c_char,
-    length: i64,
-}
-
 unsafe extern "C" {
     fn reml_capture_launch_capabilities_v1() -> u64;
     fn reml_release_launch_capabilities_v1(launch: u64);
-    fn reml_std_system_runtime_check_capability_v1(
-        id: *mut c_void,
-        stage: *mut c_void,
-        target: *mut c_void,
-        launch: u64,
-    ) -> *mut c_void;
-    fn reml_box_string(value: NativeString) -> *mut c_void;
-    fn reml_adt_new(tag: i32, payload: *mut c_void) -> *mut c_void;
     fn reml_adt_payload(value: *mut c_void) -> *mut c_void;
     fn reml_is_ctor_tag(value: *mut c_void, tag: i32) -> bool;
     fn reml_field_access(record: *mut c_void, index: *const c_char) -> *mut c_void;
@@ -35,12 +21,18 @@ unsafe extern "C" {
     fn dec_ref(value: *mut c_void);
 }
 
-fn boxed_text(value: &CStr) -> *mut c_void {
+/// `NetErrorKind::PermissionDenied`
+const PERMISSION_DENIED: i32 = 6;
+
+/// 空の引数で接続し、権限で拒否されたかを返す。
+unsafe fn denied(launch: u64) -> bool {
     unsafe {
-        reml_box_string(NativeString {
-            data: value.as_ptr(),
-            length: value.to_bytes().len() as i64,
-        })
+        let result = reml_profile_net_tcp_connect_v2(null_mut(), null_mut(), launch);
+        assert!(reml_is_ctor_tag(result, 1));
+        let kind = reml_field_access(reml_adt_payload(result), c"1".as_ptr());
+        let denied = reml_is_ctor_tag(kind, PERMISSION_DENIED);
+        dec_ref(result);
+        denied
     }
 }
 
@@ -53,18 +45,9 @@ fn connect_rechecks_after_the_registered_provider_changes() {
             reml_capture_launch_capabilities_v1()
         });
     unsafe {
-        let id = boxed_text(c"net.tcp.connect");
-        let stable = reml_adt_new(2, null_mut());
-        let native = boxed_text(c"native");
-        let before = reml_std_system_runtime_check_capability_v1(id, stable, native, launch);
-        assert!(reml_is_ctor_tag(before, 0));
+        assert!(!denied(launch));
         registry.unregister(CONNECT_ID).unwrap();
-        let stale = reml_profile_net_tcp_connect_v2(null_mut(), null_mut(), launch);
-        assert!(reml_is_ctor_tag(stale, 1));
-        let kind = reml_field_access(reml_adt_payload(stale), c"1".as_ptr());
-        assert!(reml_is_ctor_tag(kind, 9));
-        let reason = reml_field_access(reml_adt_payload(kind), c"2".as_ptr());
-        assert!(reml_is_ctor_tag(reason, 0));
+        assert!(denied(launch));
 
         let descriptor = CapabilityDescriptor::new(
             CONNECT_ID,
@@ -81,26 +64,16 @@ fn connect_rechecks_after_the_registered_provider_changes() {
                 IoCapabilityMetadata::default(),
             )))
             .unwrap();
-        let current = reml_std_system_runtime_check_capability_v1(id, stable, native, launch);
-        let blocked = reml_profile_net_tcp_connect_v2(null_mut(), null_mut(), launch);
-        assert!(reml_is_ctor_tag(current, 1));
-        assert!(reml_is_ctor_tag(blocked, 1));
-        let kind = reml_field_access(reml_adt_payload(blocked), c"1".as_ptr());
-        assert!(reml_is_ctor_tag(kind, 9));
-        let operation_reason = reml_field_access(reml_adt_payload(kind), c"2".as_ptr());
-        let query_reason = reml_field_access(reml_adt_payload(current), c"1".as_ptr());
-        assert!(reml_is_ctor_tag(operation_reason, 4));
-        assert!(reml_is_ctor_tag(query_reason, 4));
+        assert!(denied(launch));
 
         registry.unregister(CONNECT_ID).unwrap();
         registry.register(original).unwrap();
+        assert!(!denied(launch));
         let legacy = reml_profile_net_tcp_connect_v1(null_mut(), null_mut());
         assert!(reml_is_ctor_tag(legacy, 1));
         let legacy_kind = reml_field_access(reml_adt_payload(legacy), c"1".as_ptr());
         assert_eq!(reml_unbox_i64(legacy_kind), 6);
-        for value in [legacy, before, stale, current, blocked, id, stable, native] {
-            dec_ref(value);
-        }
+        dec_ref(legacy);
         reml_release_launch_capabilities_v1(launch);
     }
 }

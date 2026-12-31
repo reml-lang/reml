@@ -86,7 +86,7 @@ use std.collections.map as Map
 
 fn detach_bridge(bridge_handle: BridgeHandle) -> Result<(), BridgeError> !{observe} { Observe.bridge.detach(bridge_handle) }
 fn diagnostic_bridge(options: DiagnosticLogOptions) -> Bridge { Observe.bridge.diagnostic_to_log(options) }
-fn flush_bridge(bridge_handle: BridgeHandle, deadline: Deadline) -> Result<(), BridgeError> !{observe, io_async} { Observe.bridge.flush(bridge_handle, deadline) }
+fn flush_bridge(bridge_handle: BridgeHandle, deadline: Deadline) -> Result<(), BridgeError> !{observe, io.async} { Observe.bridge.flush(bridge_handle, deadline) }
 fn install_bridge(bridge: Bridge) -> Result<BridgeHandle, BridgeError> !{observe} { Observe.bridge.install(bridge) }
 fn trace_bridge(options: LogTraceOptions) -> Bridge { Observe.bridge.log_to_trace(options) }
 fn audit_bridge(options: SecurityAuditOptions) -> Bridge { Observe.bridge.security_to_audit(options) }
@@ -94,7 +94,7 @@ fn add_metric(counter: Counter, value: uint, attributes: Map<string, MetricValue
 fn make_counter(name: string, options: MetricOptions) -> Result<Counter, BridgeError> !{observe} { Observe.metric.counter(name, options) }
 fn make_histogram(name: string, options: HistogramOptions) -> Result<Histogram, ObserveError> !{observe} { Observe.metric.histogram(name, options) }
 fn record_metric(histogram: Histogram, value: float, attributes: Map<string, MetricValue>) -> Result<(), ObserveError> !{observe} { Observe.metric.record(histogram, value, attributes) }
-fn shutdown_observe(deadline: Deadline) -> Result<(), ObserveError> !{observe, io_async} { Observe.shutdown(deadline) }
+fn shutdown_observe(deadline: Deadline) -> Result<(), ObserveError> !{observe, io.async} { Observe.shutdown(deadline) }
 fn make_span(name: string, attributes: Map<string, MetricValue>) -> Result<Span, TraceError> !{observe} { Observe.trace.span(name, attributes) }
 fn current_context() -> Result<TraceContext, TraceError> !{observe} { Observe.trace.context() }
 fn emit_event(span: Span, name: string, attributes: Map<string, MetricValue>) -> Result<(), TraceError> !{observe} { Observe.trace.event(span, name, attributes) }

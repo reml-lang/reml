@@ -1,4 +1,4 @@
-use std::{ffi::c_void, num::NonZeroU64};
+use std::num::NonZeroU64;
 
 use reml_runtime::{
     capability::{
@@ -16,15 +16,6 @@ use reml_runtime::{
     },
     stage::{StageId, StageRequirement},
 };
-
-unsafe extern "C" {
-    #[link_name = "reml_std_system_inspect_execution_metrics_registry"]
-    fn metrics_registry(scope: *mut c_void) -> *mut c_void;
-    #[link_name = "reml_std_system_inspect_metrics_registry_retain_v1"]
-    fn metrics_registry_retain(value: *mut c_void);
-    #[link_name = "reml_std_system_inspect_metrics_registry_release_v1"]
-    fn metrics_registry_release(value: *mut c_void);
-}
 
 #[test]
 fn cli_results_own_nested_values_independently_of_inputs_and_result_wrappers() {
@@ -90,19 +81,6 @@ fn execution_scope_adapter_preserves_registry_plan_and_limits_owners() {
     assert!(copied.execution_plan.is_some());
     assert!(copied.registry.descriptor_count() >= copied.registry.runtime_capability_count());
     assert!(copied.registry.owner_count() >= 1);
-}
-
-#[test]
-fn metrics_registry_typed_arc_handles_null_and_intermediate_release() {
-    let registry = unsafe { metrics_registry(std::ptr::null_mut()) };
-    assert!(!registry.is_null());
-    unsafe {
-        metrics_registry_retain(registry);
-        metrics_registry_release(registry);
-        metrics_registry_release(registry);
-        metrics_registry_retain(std::ptr::null_mut());
-        metrics_registry_release(std::ptr::null_mut());
-    }
 }
 
 #[test]

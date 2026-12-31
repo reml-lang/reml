@@ -1,5 +1,5 @@
 // `Option` に包んだポインタは、null を `None` とする番地で持つ。どこへ渡しても、番地と `None` を保つ。
-use std.interop.c.pointer as C
+use base.intrinsics as C
 use std.collections.list as List
 use std.collections.iter as Iter
 extern "C" {

@@ -4,11 +4,11 @@
 
 #include "collections.h"
 #include "concurrency.h"
-#include "db.h"
 #include "encode.h"
 #include "errors.h"
 #include "interop.h"
 #include "interop-platform.h"
+#include "intrinsics.h"
 #include "io.h"
 #include "math.h"
 #include "net.h"
@@ -22,6 +22,5 @@
 #include "testing-tooling.h"
 #include "text.h"
 #include "time.h"
-#include "tools.h"
 
 #endif /* REML_STDLIB_V3_ALL_H */

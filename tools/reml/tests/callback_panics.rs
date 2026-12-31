@@ -4,14 +4,13 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const PROGRAMS: [(&str, &str); 6] = [
+const PROGRAMS: [(&str, &str); 5] = [
     (
         "collections",
         "呼び出し 1\n呼び出し 2\ntrue v1v0v1 2 v1-v0-\n",
     ),
     ("values", "v1 v1 v1,v0\n"),
     ("services", "v1v1\n"),
-    ("audit", "err\n"),
     (
         "assertions",
         "成功 testing.assertion_failed\n成功 testing.assertion_failed ab1\n成功成功成功成功\n成功成功成功\ntesting.callback_failure\n",

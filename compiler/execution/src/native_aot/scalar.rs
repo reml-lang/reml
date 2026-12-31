@@ -1303,8 +1303,7 @@ fn validate_active_pattern_effects(
                 Operation::ClosureCall(..)
                 | Operation::SequenceCall(
                     _,
-                    sequence::SequenceRuntime::TryCollect
-                    | sequence::SequenceRuntime::TryCollectAudited,
+                    sequence::SequenceRuntime::TryCollect,
                     ..,
                 ) => {
                     effect = Some("間接呼び出しの効果");

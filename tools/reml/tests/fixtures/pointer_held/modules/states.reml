@@ -1,6 +1,6 @@
 module states
 
-use std.interop.c.pointer as C
+use base.intrinsics as C
 
 pub fn keep<T>(value: T) -> CMutPtr<C.Held<T>> = C.hold(value)
 

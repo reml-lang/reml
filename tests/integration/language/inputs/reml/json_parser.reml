@@ -3,7 +3,6 @@ module samples.language_impl_samples.json_parser
 use std.collections.list as List
 use std.parse as Parse
 use std.text as Text
-use std.tools.test as Test
 
 /// 手続き型の字句解析と再帰下降で JSON を解析する実行可能サンプル。
 /// エラーは安定した code と半開区間 [start, end) を持つ。
@@ -242,27 +241,31 @@ fn parse_weight(source: string) -> Result<int, ParseError> {
 fn braced(body: string) -> string =
   Text.append(Text.from_char('{'), Text.append(body, Text.from_char('}')))
 
-fn run_tests() -> Result<Unit, Diagnostic> {
+fn has_weight(source: string, expected: int) -> bool =
+  match parse_weight(source) with | Ok(actual) -> actual == expected | Err(_) -> false
+
+fn is_rejected(source: string, code: string, start: int, end: int) -> bool =
+  match parse_json(source) with
+  | Ok(_) -> false
+  | Err(found) -> found.code == code && found.start == start && found.end == end
+
+fn run_tests() -> bool {
   let normal_object = braced("\"name\":\"Reml\",\"values\":[1,true,null]")
   let normal_array = Text.append("[\"line\\nnext\",-2.5e2,", Text.append(braced(""), "]"))
   let missing_colon = braced("\"x\" 1")
   let invalid_escape = Text.append("\"bad", Text.append(Text.from_char('\\'), "q\""))
-  try Test.assert_eq_case("object", parse_weight(normal_object), Ok(8))
-  try Test.assert_eq_case("array", parse_weight(normal_array), Ok(4))
-  try Test.assert_eq_case("array_separator", parse_json("[1 2]"), Err(error("json.expected_array_separator", 3, 4)))
-  try Test.assert_eq_case("missing_colon", parse_json(missing_colon), Err(error("json.expected_colon", 5, 6)))
-  try Test.assert_eq_case("invalid_escape_construction", Text.char_at(invalid_escape, 4), '\\')
-  try Test.assert_eq_case("invalid_escape", parse_json(invalid_escape), Err({ code: "json.invalid_escape", start: 4, end: 6 }))
-  Ok(())
+  has_weight(normal_object, 8) && has_weight(normal_array, 4) &&
+    is_rejected("[1 2]", "json.expected_array_separator", 3, 4) &&
+    is_rejected(missing_colon, "json.expected_colon", 5, 6) &&
+    Text.char_at(invalid_escape, 4) == '\\' &&
+    is_rejected(invalid_escape, "json.invalid_escape", 4, 6)
 }
 
 fn main() -> int {
-  match run_tests() with
-  | Ok(_) -> {
+  if run_tests() {
     println("json_parser result=ok")
     0
-  }
-  | Err(_) -> {
+  } else {
     println("json_parser result=ng")
     1
   }

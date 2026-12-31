@@ -12,7 +12,7 @@
 
 継続教材は`session-report`です。読書セッションを表すテキストファイルを読み、題名と分数を検証し、設定に従って報告を生成します。CLIは入出力パス、検査専用モード、詳細度を受け取ります。設定ファイル、環境、コマンドラインの優先順位を解決し、タイムスタンプを記録します。出力は一時ファイルへ書いてから公開し、失敗時には途中成果物を残さず、意味のある終了値を返します。この小さなプログラムには実用CLIに必要な設計判断がほぼすべて現れます。
 
-Remlの現行実装には重要な境界があります。`std.io`、`std.path`、`std.system.flags`、`std.system.config`、`std.system.environment`、`std.time`のソースコード上の公開面は公開検査に合格します。選定した公開MIR sliceでは、Path、flags、config、scoped I/O、environment、timeを主処理まで実行できます。能力を付けない環境・時刻・I/Oは`capability_denied`で拒否され、MIR型契約違反は`engine_error`として基盤障害から分離されます。ファイルコピー、設定読み込み、フラグ解析にはネイティブ固定パイプラインの実行証拠もあります。
+Remlの現行実装には重要な境界があります。`std.io`、`std.path`、`std.system.cli`、`std.system.env`、`std.time`のソースコード上の公開面は公開検査に合格します。選定した公開MIR sliceでは、Path、flags、scoped I/O、environment、timeを主処理まで実行できます。能力を付けない環境・時刻・I/Oは`capability_denied`で拒否され、MIR型契約違反は`engine_error`として基盤障害から分離されます。ファイルコピー、フラグ解析にはネイティブ固定パイプラインの実行証拠もあります。
 
 現行公開`reml run --engine mir`では、選定した標準操作を実行できるようになりました。ただし、型検査、操作登録、実行エンジン対応、実行時能力は別々の契約です。本巻では成功例と、パストラバーサル、未知フラグ、不明設定プロファイル、能力不足、scoped handle失効の反例を対にして示します。未選定APIや未監査engineへ保証を広げません。
 
@@ -234,7 +234,6 @@ fn main() -> int {
 各段階で失敗したときの返却値、公開済み状態、途中成果物、保持中資源を記録してください。その記録を正常経路と照合し、「解析、正規化、認可、`open`を別の判断にする」という判断がソースコードのどこに現れるかを特定します。観測には基準ディレクトリ、構成要素、リンク方針、対象操作を使います。
 
 逆算しても説明できない状態があれば、そこは未確認です。「正規化だけでサンドボックス内だと断定しない」という停止条件を保ち、「許可済み対象を資源として取得し解放する」という次の課題へ引き渡します。
-
 
 #### 2026年8月24日の現行観測
 
@@ -495,7 +494,7 @@ use std.io as IO
 use std.path as Path
 use std.system.env as Env
 
-fn copy_file(source: Path, destination: Path) -> Result<u64, IoError> !{io, io_blocking} {
+fn copy_file(source: Path, destination: Path) -> Result<u64, IoError> !{io, io.blocking} {
   IO.with_reader(source, reader => {
     IO.with_writer(destination, writer => {
       IO.stream.copy(reader, writer)
@@ -503,7 +502,7 @@ fn copy_file(source: Path, destination: Path) -> Result<u64, IoError> !{io, io_b
   })
 }
 
-fn main() -> int !{io, io_blocking, runtime} {
+fn main() -> int !{io, io.blocking, runtime} {
   let source = Path.from_string("docs/books/programming/examples/V09/fixtures/input.txt")
   match Env.get("REML_BOOK_V09_OUTPUT") with
   | Ok(Some(output)) -> if Result.is_ok(copy_file(source, Path.from_string(output))) then 0 else 1
@@ -512,7 +511,7 @@ fn main() -> int !{io, io_blocking, runtime} {
 }
 ```
 
-ソースコードは`!{io, io_blocking}`を宣言します。`with_reader`のクロージャ内で`with_writer`を呼び出して書き手を取得し、`std.io.stream.copy`を呼びます。内側のクロージャはreaderをキャプチャします。この教材の検証対象は公開CLIでの型検査です。実行時の入力はリポジトリ内のフィクスチャ、出力は`REML_BOOK_V09_OUTPUT`で渡したパスです。
+ソースコードは`!{io, io.blocking}`を宣言します。`with_reader`のクロージャ内で`with_writer`を呼び出して書き手を取得し、`std.io.stream.copy`を呼びます。内側のクロージャはreaderをキャプチャします。この教材の検証対象は公開CLIでの型検査です。実行時の入力はリポジトリ内のフィクスチャ、出力は`REML_BOOK_V09_OUTPUT`で渡したパスです。
 
 パス解析失敗は終了値2、出力環境変数の欠落は終了値3へ明示的に写像します。scoped reader/writerはコールバック終了時に失効し、コールバックが失敗した場合も後始末されます。
 
@@ -525,7 +524,6 @@ fn main() -> int !{io, io_blocking, runtime} {
 3. 読んだ量、書いた量、残り、最終内容のどれをテストで観測し、どれを証拠の非対象として残しますか。
 
 三問への答えが一つの因果関係になれば、「型検査を公開MIR実行の証拠にしない」という原則を守り、過剰な一般化を避けられます。次の査読対象は、I/Oを効果と能力の境界へ接続する点です。
-
 
 #### 2026年8月24日の現行観測
 
@@ -634,7 +632,7 @@ fn main() -> int {
 
 ### 5.1 効果注釈の意味
 
-`!{io, io_blocking}` は単なる文書ではありません。関数が外部 I/O と同期阻害を行う可能性を呼び出し元へ伝え、純粋中核とシェルを分ける目印になります。非同期実行器内で同期阻害呼び出しを行う問題は V10 で扱いますが、今の段階でも同期阻害境界をシグネチャに残します。
+`!{io, io.blocking}` は単なる文書ではありません。関数が外部 I/O と同期阻害を行う可能性を呼び出し元へ伝え、純粋中核とシェルを分ける目印になります。非同期実行器内で同期阻害呼び出しを行う問題は V10 で扱いますが、今の段階でも同期阻害境界をシグネチャに残します。
 
 効果注釈は認可そのものではありません。`io` を宣言した関数が任意のパスを読めてよいわけではありません。効果は「何が起こり得るか」、能力は「どの資源や操作を許すか」、パス妥当性検査は「どの対象を許すか」を担当します。
 
@@ -928,7 +926,6 @@ fn main() -> int {
 
 引数の構文が受理されたあと、入力ファイル名や値が用途上の条件に合うかを検証します。次は、引数をほかの設定源と統合し、採用した値の由来を記録します。
 
-
 #### 2026年8月24日の現行観測
 
 V09-B003は公開検査とMIR実行がともに終了値0です。正常解析、`get_flag=true`、未知フラグの`Err`を主処理で観測し、操作件数5です。
@@ -1083,28 +1080,48 @@ fn main() -> int {
 
 逆算しても説明できない状態があれば、そこは未確認です。「後勝ち規則だけで秘密情報や型妥当性を保証しない」という停止条件を保ち、「暗黙入力である環境を隔離する」という次の課題へ引き渡します。
 
-### 9.4 現行設定公開面
+### 9.4 設定を型へ読み込む
+
+標準ライブラリに、設定専用のモジュールはありません。形式を読む`std.encode.json`などの操作と、項目を調べる自分の関数を組み合わせます。
 
 <!-- book-example: V09-B004 -->
 ```reml
 module Book.V09.ConfigSurface
 
-use std.system.config as Config
+use std.encode.json as Json
 
-fn profile(name: string) -> Result<ConfigCompatibility, Diagnostic> {
-  Config.compatibility_profile(name)
+type Settings = { name: string, retries: int }
+
+fn load(text: string) -> Option<Settings> {
+  match Json.parse(text) with
+    | Err(_) -> None
+    | Ok(document) -> {
+        let name = Option.and_then(Json.get(document, "name"), Json.as_string)
+        let retries = Option.and_then(Json.get(document, "retries"), Json.as_int)
+        match (name, retries) with
+          | (Some(name), Some(retries)) ->
+              if retries >= 0 && retries <= 10 then Some({ name: name, retries: retries }) else None
+          | _ -> None
+      }
 }
 
 fn main() -> int {
-  if Result.is_ok(profile("toml-relaxed")) && Result.is_err(profile("unknown-profile")) then 0 else 1
+  let valid = load(r#"{"name":"daily","retries":3}"#)
+  let out_of_range = load(r#"{"name":"daily","retries":11}"#)
+  let missing = load(r#"{"name":"daily"}"#)
+  match (valid, out_of_range, missing) with
+    | (Some(settings), Option.None, Option.None) -> if settings.retries == 3 then 0 else 1
+    | _ -> 2
 }
 ```
 
-現行公開面には`compatibility_profile`、`load(Path, Schema<T>)`、`parse_yaml_stream`、`validate`、`compare`、`apply_diff`があります。フィクスチャは既知の`toml-relaxed`が`Ok`、未知プロファイルが`Err`となる最小契約を公開MIRで実行します。設定読み込みのネイティブ固定パイプライン証拠は別に存在します。
+`Json.parse`は文字列の構文を調べ、`Json.get`は項目を取り出し、`as_string`と`as_int`は種類が合うときだけ値を返します。`load`は、項目がそろい、`retries`が0から10までのときに`Settings`を返します。後の処理は`Settings`だけを受け取るので、項目の有無や範囲をもう一度調べる必要がありません。
+
+この例は失敗の理由を区別せずに`None`を返します。実用のプログラムでは`Result`を使い、構文の誤り、項目の欠落、範囲外を別々のエラーにします。
 
 #### 読み解きの焦点
 
-「9.4 現行設定公開面」では、設定値とその由来を同時に扱う方法のうち、この見出しが受け持つ判断を切り出します。コードは入力値、分岐、返却値の順に追い、型検査できた範囲と実行して観測した範囲を分けて記録します。
+「9.4 設定を型へ読み込む」では、設定値とその由来を同時に扱う方法のうち、この見出しが受け持つ判断を切り出します。コードは入力値、分岐、返却値の順に追い、型検査できた範囲と実行して観測した範囲を分けて記録します。
 
 - 入力: この判断へ入る値、外部状態、前提条件
 - 判断: 既定値、設定ファイル、環境、CLIの優先順位を固定する
@@ -1113,10 +1130,7 @@ fn main() -> int {
 
 四点を同じ言葉で正常例と失敗例へ適用してください。返却値だけでなく、外部状態と保持中資源まで書くと、どの境界が判断したかを説明できます。次は、暗黙入力である環境を隔離するという接続へ進みます。
 
-
-#### 2026年8月24日の現行観測
-
-V09-B004は公開検査とMIR実行がともに終了値0です。既知・未知プロファイルの正負2操作を主処理で観測しました。
+V09-B004は、正しい設定、範囲外の値、項目の欠落の三つを主処理で確かめます。公開検査とMIR実行の終了値はともに0です。
 
 ### 9.5 Compile-fail: 読み込みのパス契約
 
@@ -1124,18 +1138,16 @@ V09-B004は公開検査とMIR実行がともに終了値0です。既知・未�
 ```reml
 module Book.V09.ConfigPathType
 
-use std.system.config as Config
+use std.io.fs as Fs
 
-fn load_bad(schema: Schema<string>) -> Result<string, Diagnostic> {
-  Config.load(42, schema)
-}
+fn exists() -> bool = Result.is_ok(Fs.metadata(42))
 
 fn main() -> int {
   0
 }
 ```
 
-設定読み込みへintを渡すソースコードは`type.mismatch`で拒否されます。実用コードではパスであることに加え、認可済み読み取りパス、大きさ上限、エンコーディング、スキーマバージョンを確認します。型検査は最初の防波堤であり、最後の妥当性検査ではありません。
+`std.io.fs.metadata`は`Path`を受け取ります。intを渡すソースコードは`type.mismatch`で拒否されます。実用コードではパスであることに加え、認可済み読み取りパス、大きさ上限、エンコーディング、スキーマバージョンを確認します。型検査は最初の防波堤であり、最後の妥当性検査ではありません。
 
 #### 対照例を作る
 
@@ -1179,7 +1191,7 @@ fn main() -> int {
 
 利用者が相対パスを指定できる場合は、`std.io.fs.open_root` が返すルートを `open_under` に渡し、そのルートに読み取りを制約します。シンボリックリンクをたどる必要がなければ、既定の設定で拒否します。アクセス拒否や読み取り失敗と、読み取れた設定の形式・値の失敗を、別々の診断にできるようにします。
 
-`tests/examples/practical/std_system_config/config_load/canonical.reml` で、バッファ付きの読み手から `std.system.config.parse_yaml_stream` とスキーマへ設定を渡す部分を確認できます。`tests/examples/practical/std_system_config/runtime_api/canonical.reml` は読み込み、検証、比較、差分適用をつなぐ例です。入力ファイルと実行条件は `tests/examples/practical/std_system_config/` の各例で確認してください。
+設定の読み込みと、値の検査は別の関数にします。ファイルを読む関数は`IoError`を、内容を調べる関数は項目名と理由を返すと、利用者は直す場所を判断できます。
 
 ## 10. 環境を隔離する
 
@@ -1234,7 +1246,6 @@ V09 の `time_environment_surface.reml` は公開検査に合格します。能�
 各段階で失敗したときの返却値、公開済み状態、途中成果物、保持中資源を記録してください。その記録を正常経路と照合し、「必要な環境値を一度読み、明示的な値として内側へ渡す」という判断がソースコードのどこに現れるかを特定します。観測には参照キー、欠落、注入値、能力拒否を使います。
 
 逆算しても説明できない状態があれば、そこは未確認です。「開発機の環境をテストフィクスチャとみなさない」という停止条件を保ち、「時計も同じく注入可能な依存へ変える」という次の課題へ引き渡します。
-
 
 #### 2026年8月24日の現行観測
 
@@ -1296,7 +1307,6 @@ fn main() -> int !{io, runtime, time} {
 3. 時刻源、タイムゾーン、形式、進み方のどれをテストで観測し、どれを証拠の非対象として残しますか。
 
 三問への答えが一つの因果関係になれば、「壁時計の差分をタイムアウト計測へ使わない」という判断基準を適用できます。次の査読対象は、失敗値を診断と終了値へ写すという接続です。
-
 
 #### 2026年8月24日の現行観測
 
@@ -2279,7 +2289,6 @@ CLI=なし、環境=`0`、ファイル=`1440`、既定値=`60`の条件で`max_m
 
 提出物には前提、判断表、期待する観測、保証しない範囲を含め、結論だけの回答にしません。 この演習では、入力、判断、期待結果、失敗後状態を提出物へ含めてください。設計案が一つに決まらない場合は、採用した前提と、前提が変わったときに選び直す箇所を示します。
 
-
 #### 2026年8月24日の現行観測
 
 2026年8月24日の更新後観測では、五教材は公開検査に合格し、必要能力と一時入力を与えた正例はすべてMIR主処理まで成功します。能力なしのI/O・環境・時刻は`capability_denied`、MIR型契約違反は`engine_error`です。この差を分類して答えてください。
@@ -2391,7 +2400,6 @@ Failing 書き手は累計 32 バイトまでは accept し、次の書き込み
 #### 採点の観点
 
 自分の回答と比べるときは語句の一致ではなく、失敗後状態と証拠の選び方が契約に合うかを確認します。 解答例の結論だけでなく、「複数案のうち契約に適合する理由を説明する」という判断と、分類、優先順位、オラクル、非保証の観測方法がつながっているかを確認します。別案でも同じ契約と停止条件を満たせば妥当です。
-
 
 #### 2026年8月24日の現行観測
 
@@ -2653,7 +2661,7 @@ Failing 書き手は累計 32 バイトまでは accept し、次の書き込み
 
 実用CLIは引数パーサーにファイル処理を足しただけのプログラムではありません。外部入力を型付き計画へ変え、パスを解析/正規化/認可し、資源を取得-利用-解放の生存期間へ閉じ込め、部分失敗後の状態を定義する小さなシステムです。
 
-ここでは「`Reader`/書き手と`with_reader`/`with_writer`は生存期間をソースコードの構造に表す」と捉えます。この境界では「Resultと`!{io, io_blocking}`は失敗と効果を呼び出し元へ見せる」と説明できます。判断の要点は「しかし型/効果だけでパス認可、能力スコープ、後始末失敗、永続性は保証されない」です。コミット地点と失敗対応表が必要です。
+ここでは「`Reader`/書き手と`with_reader`/`with_writer`は生存期間をソースコードの構造に表す」と捉えます。この境界では「Resultと`!{io, io.blocking}`は失敗と効果を呼び出し元へ見せる」と説明できます。判断の要点は「しかし型/効果だけでパス認可、能力スコープ、後始末失敗、永続性は保証されない」です。コミット地点と失敗対応表が必要です。
 
 引数、設定、環境、時刻はすべて入力です。設定元の優先順位と由来を保持し、上位の不正値を無通知で代替処理しません。壁時計と単調時計を使い分け、ドメインへ暗黙の状態を持ち込まず、テストフィクスチャから注入します。
 

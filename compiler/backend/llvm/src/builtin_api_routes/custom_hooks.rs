@@ -86,27 +86,6 @@ pub(super) fn resolve_interop_custom_hook(hook: &str) -> Option<BuiltinCallKind>
         "std-interop-c-dsl-int.lowering-v1" => Some(BuiltinCallKind::FfiDslInt),
         "std-interop-c-dsl-double.lowering-v1" => Some(BuiltinCallKind::FfiDslDouble),
         "std-interop-c-raw-addr-of.lowering-v2" => Some(BuiltinCallKind::RawAddrOf),
-        "c-pointer.null" | "c-pointer.null-mut" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Null)),
-        "c-pointer.as-const" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::AsConst)),
-        "c-pointer.cast" | "c-pointer.cast-mut" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Cast)),
-        "c-pointer.offset" | "c-pointer.offset-mut" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Offset)),
-        "c-pointer.is-null" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::IsNull)),
-        "c-pointer.load" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Load)),
-        "c-pointer.store" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Store)),
-        "c-pointer.load-field" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::LoadField)),
-        "c-pointer.store-field" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::StoreField)),
-        "c-pointer.hold" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Hold)),
-        "c-pointer.read-held" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::ReadHeld)),
-        "c-pointer.take-held" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::TakeHeld)),
-        "c-pointer.atomic-load" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Load))),
-        "c-pointer.atomic-store" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Store))),
-        "c-pointer.atomic-exchange" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Update("xchg")))),
-        "c-pointer.atomic-compare-exchange" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::CompareExchange))),
-        "c-pointer.atomic-fetch-add" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Update("add")))),
-        "c-pointer.atomic-fetch-sub" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Update("sub")))),
-        "c-pointer.atomic-fetch-and" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Update("and")))),
-        "c-pointer.atomic-fetch-or" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Update("or")))),
-        "c-pointer.atomic-fetch-xor" => Some(BuiltinCallKind::CPointer(crate::codegen::c_structs::PointerOperation::Atomic(crate::codegen::c_structs::AtomicOperation::Update("xor")))),
         "std-interop-c-raw-bounds-check.lowering-v2" => Some(BuiltinCallKind::RawBoundsCheck),
         "std-interop-c-raw-check-alignment.lowering-v2" => Some(BuiltinCallKind::RawCheckAlignment),
         "std-interop-c-raw-copy-nonoverlapping.lowering-v2" => {
@@ -126,76 +105,38 @@ pub(super) fn resolve_interop_custom_hook(hook: &str) -> Option<BuiltinCallKind>
     }
 }
 
-pub(super) fn resolve_tools_custom_hook(hook: &str) -> Option<BuiltinCallKind> {
-    match hook {
-        "std-tools-lsp-server.lowering-v1" => Some(BuiltinCallKind::LspServer),
-        "std-tools-lsp-DiagnosticSeverity-Error.lowering-v1" => {
-            Some(BuiltinCallKind::LspDiagnosticSeverityError)
-        }
-        "std-tools-lsp-DiagnosticSeverity-Warning.lowering-v1" => {
-            Some(BuiltinCallKind::LspDiagnosticSeverityWarning)
-        }
-        "std-tools-lsp-DiagnosticSeverity-Information.lowering-v1" => {
-            Some(BuiltinCallKind::LspDiagnosticSeverityInformation)
-        }
-        "std-tools-lsp-DiagnosticSeverity-Hint.lowering-v1" => {
-            Some(BuiltinCallKind::LspDiagnosticSeverityHint)
-        }
-        _ => None,
-    }
+pub(super) fn resolve_intrinsics_custom_hook(hook: &str) -> Option<BuiltinCallKind> {
+    use crate::codegen::c_structs::{AtomicOperation, PointerOperation};
+
+    let operation = match hook {
+        "c-pointer.null" | "c-pointer.null-mut" => PointerOperation::Null,
+        "c-pointer.as-const" => PointerOperation::AsConst,
+        "c-pointer.cast" | "c-pointer.cast-mut" => PointerOperation::Cast,
+        "c-pointer.offset" | "c-pointer.offset-mut" => PointerOperation::Offset,
+        "c-pointer.is-null" => PointerOperation::IsNull,
+        "c-pointer.load" => PointerOperation::Load,
+        "c-pointer.store" => PointerOperation::Store,
+        "c-pointer.load-field" => PointerOperation::LoadField,
+        "c-pointer.store-field" => PointerOperation::StoreField,
+        "c-pointer.hold" => PointerOperation::Hold,
+        "c-pointer.read-held" => PointerOperation::ReadHeld,
+        "c-pointer.take-held" => PointerOperation::TakeHeld,
+        "c-pointer.atomic-load" => PointerOperation::Atomic(AtomicOperation::Load),
+        "c-pointer.atomic-store" => PointerOperation::Atomic(AtomicOperation::Store),
+        "c-pointer.atomic-exchange" => PointerOperation::Atomic(AtomicOperation::Update("xchg")),
+        "c-pointer.atomic-compare-exchange" => PointerOperation::Atomic(AtomicOperation::CompareExchange),
+        "c-pointer.atomic-fetch-add" => PointerOperation::Atomic(AtomicOperation::Update("add")),
+        "c-pointer.atomic-fetch-sub" => PointerOperation::Atomic(AtomicOperation::Update("sub")),
+        "c-pointer.atomic-fetch-and" => PointerOperation::Atomic(AtomicOperation::Update("and")),
+        "c-pointer.atomic-fetch-or" => PointerOperation::Atomic(AtomicOperation::Update("or")),
+        "c-pointer.atomic-fetch-xor" => PointerOperation::Atomic(AtomicOperation::Update("xor")),
+        _ => return None,
+    };
+    Some(BuiltinCallKind::CPointer(operation))
 }
 
 pub(super) fn resolve_system_custom_hook(hook: &str) -> Option<BuiltinCallKind> {
     match hook {
-        "std-system-audit-emit.lowering-v2" => Some(BuiltinCallKind::AuditEmit),
-        "std-system-config-compare.witness-lowering-v1" => Some(BuiltinCallKind::ConfigCompare),
-        "std-system-config-apply-diff.witness-lowering-v1" => {
-            Some(BuiltinCallKind::ConfigApplyDiff)
-        }
-        "std-system-config-load.witness-lowering-v1" => Some(BuiltinCallKind::ConfigLoad),
-        "std-system-config-decode-patch.witness-lowering-v1" => {
-            Some(BuiltinCallKind::ConfigDecodePatch)
-        }
-        "std-system-config-parse-yaml-stream.type-lowering-v1" => {
-            Some(BuiltinCallKind::ConfigParseYamlStream)
-        }
-        "std-system-config-validate.witness-lowering-v1" => Some(BuiltinCallKind::ConfigValidate),
-        "std-system-diagnostics-emit.lowering-v1" => Some(BuiltinCallKind::DiagnosticsEmit),
-        "std-system-runtime-platform-info.lowering-v1" => {
-            Some(BuiltinCallKind::RuntimePlatformInfo)
-        }
-        "std-system-runtime-has-capability.lowering-v1" => {
-            Some(BuiltinCallKind::RuntimeHasCapability)
-        }
-        "std-system-runtime-plugin-invoke.lowering-v1" => {
-            Some(BuiltinCallKind::RuntimePluginInvoke)
-        }
-        "std-system-runtime-execution-scope.lowering-v1" => {
-            Some(BuiltinCallKind::RuntimeExecutionScope)
-        }
-        "std-system-runtime-verify-capability.lowering-v1" => {
-            Some(BuiltinCallKind::RuntimeVerifyCapability)
-        }
-        "std-system-runtime-verify-capability-stage.lowering-v1" => {
-            Some(BuiltinCallKind::RuntimeVerifyCapabilityStage)
-        }
-        "std-system-runtime-verify-requirement-set.lowering-v1" => {
-            Some(BuiltinCallKind::RuntimeVerifyRequirementSet)
-        }
-        "std-system-runtime-register-bridge.lowering-v1" => {
-            Some(BuiltinCallKind::RuntimeRegisterBridge)
-        }
-        "std-system-runtime-describe-bridge.lowering-v1" => {
-            Some(BuiltinCallKind::RuntimeDescribeBridge)
-        }
-        "std-system-runtime-acquire-bridge.lowering-v1" => {
-            Some(BuiltinCallKind::RuntimeAcquireBridge)
-        }
-        "std-system-inspect-sub-scope.lowering-v1" => Some(BuiltinCallKind::InspectSubScope),
-        "std-system-inspect-registry.lowering-v1" => Some(BuiltinCallKind::InspectRegistry),
-        "std-system-inspect-resolved-limits.lowering-v1" => {
-            Some(BuiltinCallKind::InspectResolvedLimits)
-        }
         _ => None,
     }
 }
@@ -203,9 +144,6 @@ pub(super) fn resolve_system_custom_hook(hook: &str) -> Option<BuiltinCallKind> 
 pub(super) fn resolve_errors_custom_hook(hook: &str) -> Option<BuiltinCallKind> {
     match hook {
         "std-errors-diagnostic-add-hint.lowering-v1" => Some(BuiltinCallKind::DiagnosticAddHint),
-        "std-errors-diagnostic-attach-audit.lowering-v1" => {
-            Some(BuiltinCallKind::DiagnosticAttachAudit)
-        }
         "std-errors-diagnostic-builder.lowering-v1" => Some(BuiltinCallKind::DiagnosticBuilder),
         "std-errors-diagnostic-emit.lowering-v1" => Some(BuiltinCallKind::DiagnosticEmit),
         "std-errors-diagnostic-finish.lowering-v1" => Some(BuiltinCallKind::DiagnosticFinish),
@@ -276,15 +214,6 @@ pub(super) fn resolve_io_custom_hook(hook: &str) -> Option<BuiltinCallKind> {
     }
 }
 
-pub(super) fn resolve_text_custom_hook(hook: &str) -> Option<BuiltinCallKind> {
-    match hook {
-        "std-text-pretty-cst_printer.lowering-v1" => Some(BuiltinCallKind::TextPrettyCstPrinter),
-        "std-text-pretty-cst_doc.lowering-v1" => Some(BuiltinCallKind::TextPrettyCstDoc),
-        "std-text-pretty-render.lowering-v1" => Some(BuiltinCallKind::TextPrettyRender),
-        _ => None,
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -294,11 +223,9 @@ mod tests {
         assert!(resolve_concurrency_custom_hook("unknown.future-hook-v2").is_none());
         assert!(resolve_platform_custom_hook("unknown.future-hook-v2").is_none());
         assert!(resolve_interop_custom_hook("unknown.future-hook-v2").is_none());
-        assert!(resolve_tools_custom_hook("unknown.future-hook-v2").is_none());
         assert!(resolve_system_custom_hook("unknown.future-hook-v2").is_none());
         assert!(resolve_errors_custom_hook("unknown.future-hook-v2").is_none());
         assert!(resolve_collections_custom_hook("unknown.future-hook-v2").is_none());
         assert!(resolve_io_custom_hook("unknown.future-hook-v2").is_none());
-        assert!(resolve_text_custom_hook("unknown.future-hook-v2").is_none());
     }
 }

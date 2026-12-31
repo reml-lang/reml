@@ -600,19 +600,17 @@ fn generic_argument(label: &str, constructor: &str) -> Option<String> {
 
 pub(super) fn validate_plan_run_options(
     value: &MirValue,
-) -> Result<reml_contracts::resource_limits::ResourceLimitSet, MirDiagnostic> {
+) -> Result<(), MirDiagnostic> {
     let MirValue::Record(options) = value else {
         return Err(MirDiagnostic::new(
             "execution.graph.setting_unsupported",
             "PlanRunOptions must be a record",
         ));
     };
-    let (Some(MirValue::Record(execution)), Some(MirValue::Record(resources))) =
-        (options.get("execution"), options.get("resources"))
-    else {
+    let Some(MirValue::Record(execution)) = options.get("execution") else {
         return Err(MirDiagnostic::new(
             "execution.graph.setting_unsupported",
-            "PlanRunOptions requires execution and resources",
+            "PlanRunOptions requires execution",
         ));
     };
     for (field, expected) in [
@@ -639,29 +637,7 @@ pub(super) fn validate_plan_run_options(
             .with_detail("actual", serde_json::json!(actual)));
         }
     }
-    let (Some(memory), Some(cpu), Some(MirValue::Map(annotations))) = (
-        resources.get("memory"),
-        resources.get("cpu"),
-        resources.get("annotations"),
-    ) else {
-        return Err(MirDiagnostic::new(
-            "execution.graph.setting_unsupported",
-            "PlanRunOptions requires memory, CPU, and annotations",
-        ));
-    };
-    if !annotations.is_empty() {
-        return Err(MirDiagnostic::new(
-            "execution.graph.setting_unsupported",
-            "MIR graph execution has no provider for resource annotations",
-        )
-        .with_detail("setting", "resources.annotations")
-        .with_detail("expected_count", 0)
-        .with_detail("actual_count", annotations.len()));
-    }
-    named_operations::concurrency_resource::resource_set(memory, cpu).map_err(|error| {
-        MirDiagnostic::new("execution.graph.resource_denied", error.to_string())
-            .with_detail("reason", error.name())
-    })
+    Ok(())
 }
 
 fn execution_graph_error_value(diagnostic: &MirDiagnostic) -> MirValue {
@@ -886,8 +862,6 @@ impl<'a> Machine<'a> {
                     .iter()
                     .filter(|channel| channel.strong_count() > 0)
                     .count(),
-            actor_systems: self.actor_systems.len(),
-            actors: self.actors.len(),
         }
     }
 
@@ -904,10 +878,6 @@ impl<'a> Machine<'a> {
             emitted_diagnostics: Vec::new(),
             resource_audit: Vec::new(),
             assertions: Vec::new(),
-            advanced_test_events: Vec::new(),
-            generated_test_groups: [0; 2],
-            report_child_cases: false,
-            on_child_test_start: None,
             started: Instant::now(),
             trace: Vec::new(),
             breakpoints: Vec::new(),
@@ -943,12 +913,6 @@ impl<'a> Machine<'a> {
             next_channel_id: 0,
             channel_owners: Vec::new(),
             channels: HashMap::new(),
-            next_actor_system_id: 0,
-            actor_systems: HashSet::new(),
-            next_actor_id: 0,
-            actors: HashMap::new(),
-            next_actor_context_id: 0,
-            actor_contexts: HashMap::new(),
             parser_recovery_profile: ParserRecoveryProfile::default(),
             fallback_parser_budget: None,
             next_execution_graph_builder_id: 0,
@@ -1046,7 +1010,6 @@ impl<'a> Machine<'a> {
             emitted_diagnostics: self.emitted_diagnostics,
             resource_audit: self.resource_audit,
             assertions: self.assertions,
-            advanced_test_events: self.advanced_test_events,
             trace: self.trace,
             breakpoints: self.breakpoints,
             profile: self.options.profile,
@@ -1125,7 +1088,6 @@ impl<'a> Machine<'a> {
             emitted_diagnostics: self.emitted_diagnostics,
             resource_audit: self.resource_audit,
             assertions: self.assertions,
-            advanced_test_events: self.advanced_test_events,
             trace: self.trace,
             breakpoints: self.breakpoints,
             profile: self.options.profile,
@@ -1190,7 +1152,6 @@ impl<'a> Machine<'a> {
                 MirChannelState {
                     capacity: edge.capacity.unwrap_or(1) as usize,
                     queue: VecDeque::new(),
-                    closed: false,
                 },
             );
             channels_by_target.insert(edge.target.clone(), channel_id);
@@ -4433,9 +4394,6 @@ impl<'a> Machine<'a> {
     ) -> Result<MirValue, MirDiagnostic> {
         match &work {
             MirValue::Constructor { name, args } => match (name.as_str(), args.as_slice()) {
-                ("@Task.ActorHandler", [MirValue::UInt(actor_id), message]) => {
-                    self.drive_actor_handler(function, expr, *actor_id as u64, message.clone())
-                }
                 ("@Task.Timer", [duration]) => {
                     self.wait_for_timer(mir_timer_duration(duration).unwrap_or_default())
                 }
@@ -5105,10 +5063,6 @@ impl<'a> Machine<'a> {
                 }
                 self.allocate(mir_diagnostic_builder_from_state(id, state))
             }
-            ("attach_audit", [audit]) => {
-                state.insert("audit".into(), audit.clone());
-                self.allocate(mir_diagnostic_builder_from_state(id, state))
-            }
             ("finish", []) => {
                 self.finished_diagnostic_builders.insert(id);
                 state.remove("builder_id");
@@ -5551,218 +5505,6 @@ impl<'a> Machine<'a> {
                 "OpBuilder method arguments are invalid",
             )),
         }
-    }
-
-    fn mir_fuzz_bytes(
-        &mut self,
-        callback: ClosureValue,
-        seed: Arc<[u8]>,
-        max_cases: usize,
-        max_bytes: usize,
-    ) -> Result<Result<(), String>, MirDiagnostic> {
-        use reml_contracts::testing::{GeneratedCaseKind, TestStatus};
-        const OPERATION: &str = "std.tools.test.fuzz_bytes";
-        let kind = GeneratedCaseKind::Fuzz;
-        let group = self.next_generated_test_group(kind);
-        let started = Instant::now();
-        let mut state = 0_u64;
-        for (index, byte) in seed.iter().enumerate() {
-            state ^= u64::from(*byte) << ((index % 8) * 8);
-        }
-        if state == 0 {
-            state = 0x6f_72_65_6d_6c;
-        }
-        let seed_hex = mir_hex(&seed);
-        let seed_digest = (self.report_child_cases && seed.len() > 64)
-            .then(|| reml_contracts::testing::stable_sha256(&seed));
-        for case_index in 0..max_cases {
-            if started.elapsed() > Duration::from_secs(30) {
-                for rest in case_index..max_cases {
-                    let id = kind.case_id(group, rest);
-                    if self
-                        .options
-                        .test_case_id
-                        .as_deref()
-                        .is_some_and(|selected| selected != id)
-                    {
-                        self.record_generated_test_case(
-                            &id,
-                            TestStatus::Excluded,
-                            OPERATION,
-                            Some("selection"),
-                            None,
-                        );
-                    } else {
-                        self.record_generated_test_case(
-                            &id,
-                            TestStatus::NotRun,
-                            OPERATION,
-                            Some("time_limit"),
-                            None,
-                        );
-                    }
-                }
-                return Ok(Err(format!(
-                    "fuzz.budget.time_exceeded: seed={seed_hex} case={case_index}"
-                )));
-            }
-            state = state.wrapping_mul(6364136223846793005).wrapping_add(1);
-            let length = (state % max_bytes as u64) as usize;
-            let mut bytes = vec![0_u8; length];
-            for chunk in bytes.chunks_mut(8) {
-                state = state.wrapping_mul(6364136223846793005).wrapping_add(1);
-                let generated = state.to_le_bytes();
-                chunk.copy_from_slice(&generated[..chunk.len()]);
-            }
-            let case_id = kind.case_id(group, case_index);
-            if !self.admit_generated_test_case(&case_id, OPERATION, false) {
-                continue;
-            }
-            let callback_value = match self.call_closure(
-                callback.clone(),
-                vec![MirValue::ByteBuffer(bytes.as_slice().into())],
-            ) {
-                Ok(value) => value,
-                Err(error) => {
-                    self.interrupt_generated_test_case(
-                        kind, group, case_index, max_cases, OPERATION, &error,
-                    );
-                    return Err(error);
-                }
-            };
-            match callback_value {
-                MirValue::Constructor { ref name, .. } if name.ends_with("Ok") => {
-                    self.record_generated_test_case(
-                        &case_id,
-                        TestStatus::Passed,
-                        OPERATION,
-                        None,
-                        None,
-                    );
-                    if self.report_child_cases {
-                        let details = &mut self
-                            .advanced_test_events
-                            .last_mut()
-                            .expect("実行した子ケースの結果")["details"];
-                        details["case_index"] = serde_json::json!(case_index);
-                        details["max_cases"] = serde_json::json!(max_cases);
-                        details["max_bytes"] = serde_json::json!(max_bytes);
-                        if let Some(digest) = &seed_digest {
-                            details["seed_sha256"] = serde_json::json!(digest);
-                        } else {
-                            details["seed_hex"] = serde_json::json!(seed_hex);
-                        }
-                    }
-                }
-                MirValue::Constructor { ref name, ref args } if name.ends_with("Err") => {
-                    let diagnostic = args.first().and_then(|value| match value {
-                        MirValue::Record(fields) => Some(fields),
-                        _ => None,
-                    });
-                    let diagnostic_code = diagnostic
-                        .and_then(|fields| fields.get("code"))
-                        .and_then(|code| {
-                            code.as_str()
-                                .map(str::to_owned)
-                                .or_else(|| mir_option_string(code).flatten())
-                        });
-                    let diagnostic_message = diagnostic
-                        .and_then(|fields| fields.get("message"))
-                        .and_then(MirValue::as_str);
-                    let original = bytes.clone();
-                    let mut shrunk = bytes;
-                    let mut attempts = 0_usize;
-                    let mut index = 0_usize;
-                    while index < shrunk.len()
-                        && attempts < 4096
-                        && started.elapsed() <= Duration::from_secs(30)
-                    {
-                        attempts += 1;
-                        let mut candidate = shrunk.clone();
-                        candidate.remove(index);
-                        let result = match self.call_closure(
-                            callback.clone(),
-                            vec![MirValue::ByteBuffer(candidate.as_slice().into())],
-                        ) {
-                            Ok(value) => value,
-                            Err(error) => {
-                                self.interrupt_generated_test_case(
-                                    kind, group, case_index, max_cases, OPERATION, &error,
-                                );
-                                return Err(error);
-                            }
-                        };
-                        if matches!(result, MirValue::Constructor { ref name, .. } if name.ends_with("Err"))
-                        {
-                            shrunk = candidate;
-                        } else {
-                            index += 1;
-                        }
-                    }
-                    let reproduction_command = std::env::var("REML_TEST_REPRO_COMMAND")
-                        .ok()
-                        .and_then(|value| serde_json::from_str::<JsonValue>(&value).ok())
-                        .unwrap_or(JsonValue::Null);
-                    self.record_test_event_with_details(
-                        &case_id,
-                        false,
-                        Some(mir_hex(&original)),
-                        Some("callback Ok".into()),
-                        serde_json::json!({
-                            "operation": OPERATION,
-                            "code": "fuzz.case.failed",
-                            "callback_diagnostic_code": diagnostic_code,
-                            "callback_diagnostic_message": diagnostic_message,
-                            "seed_hex": seed_hex,
-                            "case_index": case_index,
-                            "original_hex": mir_hex(&original),
-                            "shrunk_hex": mir_hex(&shrunk),
-                            "max_cases": max_cases,
-                            "max_bytes": max_bytes,
-                            "shrink_attempts": attempts,
-                            "reproduction_command": reproduction_command
-                        }),
-                    );
-                    self.mark_generated_test_case(Some(
-                        diagnostic_code.as_deref().unwrap_or("fuzz.case.failed"),
-                    ));
-                    for rest in case_index + 1..max_cases {
-                        self.admit_generated_test_case(&kind.case_id(group, rest), OPERATION, true);
-                    }
-                    return Ok(Err(format!(
-                        "fuzz.case.failed: seed={seed_hex} case={case_index} original={} shrunk={}",
-                        mir_hex(&original),
-                        mir_hex(&shrunk)
-                    )));
-                }
-                _ => {
-                    let error = MirDiagnostic::new(
-                        "execution.mir.type_contract_missing",
-                        "fuzz callback must return Result",
-                    );
-                    self.interrupt_generated_test_case(
-                        kind, group, case_index, max_cases, OPERATION, &error,
-                    );
-                    return Err(error);
-                }
-            }
-        }
-        if !self.report_child_cases {
-            self.record_test_event_with_details(
-                &format!("fuzz:{seed_hex}"),
-                true,
-                Some(max_cases.to_string()),
-                Some(max_cases.to_string()),
-                serde_json::json!({
-                    "operation": OPERATION,
-                    "seed_hex": seed_hex,
-                    "generated_count": max_cases,
-                    "max_cases": max_cases,
-                    "max_bytes": max_bytes
-                }),
-            );
-        }
-        Ok(Ok(()))
     }
 
     fn host_time(&mut self, monotonic: bool) -> Result<i128, String> {
@@ -7566,41 +7308,6 @@ impl<'a> Machine<'a> {
             &mut host,
         );
         plan_envelope_to_parser_reply(result)
-    }
-
-    fn run_parser_with_cst(
-        &mut self,
-        parser: &ParserValue,
-        source: &str,
-        config: &[MirValue],
-    ) -> Result<MirValue, MirDiagnostic> {
-        let parsed = self.run_parser_reply_configured(parser, source, config, false)?;
-        let green = GreenTree::from_source_and_diagnostics(
-            "mir-input",
-            Arc::from(source),
-            &parsed.structured_diagnostics,
-            GreenLimits::default(),
-        )
-        .map_err(|error| MirDiagnostic::new(error.code, format!("green event {}", error.event)))?;
-        let mut result = self.parser_reply_to_result(parsed, source)?;
-        let MirValue::Record(fields) = &mut result else {
-            return Ok(result);
-        };
-        let Some(MirValue::Constructor { name, args }) = fields.get_mut("value") else {
-            return Ok(result);
-        };
-        if name != "Some" {
-            return Ok(result);
-        }
-        let Some(ast) = args.first().cloned() else {
-            return Ok(result);
-        };
-        let cst = MirValue::Cst(Arc::new(green));
-        *args = vec![MirValue::Record(BTreeMap::from([
-            ("ast".into(), ast),
-            ("cst".into(), cst),
-        ]))];
-        Ok(result)
     }
 
     pub(super) fn parse_parser_reply(

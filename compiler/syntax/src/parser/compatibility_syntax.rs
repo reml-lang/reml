@@ -646,11 +646,11 @@ pub fn compatibility_syntax_diagnostics(
                     "compat.declaration.conductor" => "`conductor` 宣言は廃止されました。型付き実行計画を返す通常の `pub fn` / `pub let` へ移行してください。".to_string(),
                     "compat.path.root-anchor" | "compat.path.builtin-anchor"
                     | "compat.path.leading-colons" => format!(
-                        "旧 `use` の起点 `{}` は使えません。参照先に応じて `std`、`package`、`package(Alias)` を指定してください。",
+                        "旧 `use` の起点 `{}` は使えません。参照先に応じて `base`、`std`、`vendor`、`package`、`package(Alias)` を指定してください。",
                         occurrence.spelling
                     ),
                     LEGACY_IMPLICIT_USE => format!(
-                        "`use {}` には参照の起点がありません。参照先に応じて `std`、`package`、`package(Alias)`、`self`、`super` のいずれかを先頭に指定してください。依存パッケージを導入する場合、`Alias` には依存ロックの別名を指定します。",
+                        "`use {}` には参照の起点がありません。参照先に応じて `base`、`std`、`vendor`、`package`、`package(Alias)`、`self`、`super` のいずれかを先頭に指定してください。依存パッケージを導入する場合、`Alias` には依存ロックの別名を指定します。",
                         occurrence.spelling
                     ),
                     LEGACY_MODULE_IMPORT_ANCHOR => "`module` には現在のパッケージ内で宣言する名前を指定してください。`self`、`super`、`package(Alias)` は導入の起点です。".to_string(),

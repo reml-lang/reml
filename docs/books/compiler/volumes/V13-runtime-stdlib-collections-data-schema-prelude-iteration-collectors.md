@@ -1,5 +1,7 @@
 # Reml コンパイラ・ソースコード完全解説 V13
 
+> **2026年12月の変更。** スキーマと移行の公開 APIは、標準ライブラリを三層に分けたときに外しました。該当する節は、当時のソースの解説として残しています。現在の公開 API は [標準ライブラリの保守](../../../../libraries/std/maintenance.md) を参照してください。
+
 ## Collectionを「容器」ではなく値の時間軸として読む
 
 collectionの解説は、`List`、`Map`、`Vec`のAPIを並べるだけでは完成しません。同じ要素列でも、旧版を残す永続値、内部を更新する可変値、一件ずつ遅延生成するiterator、最後に具体containerへ確定するcollectorでは、時間と所有権の意味が違います。さらにReml runtimeは、更新や収集で生じた`mem`、`mut`、`rc`、`io`、`audit` effectとStage/capabilityを記録し、schemaやdata qualityへ接続します。

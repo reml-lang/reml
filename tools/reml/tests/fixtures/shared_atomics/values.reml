@@ -2,7 +2,7 @@
 use std.concurrency.atomic as Atomic
 use std.concurrency.atomic.MemoryOrder
 use std.interop.c.function.FnPtr
-use std.interop.c.pointer as C
+use base.intrinsics as C
 
 type Counter = Atomic<u32>
 type Meter = { hits: Atomic<int>, name: string }

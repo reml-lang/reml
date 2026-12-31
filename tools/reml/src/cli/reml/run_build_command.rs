@@ -42,12 +42,6 @@ pub(super) fn run_with_profile(
     else {
         return;
     };
-    {
-        use reml_runtime_core::snapshot_review::{CAPTURE_NAME, MIR_CAPTURE, NATIVE_CAPTURE};
-        for key in [CAPTURE_NAME, MIR_CAPTURE, NATIVE_CAPTURE] {
-            execution.environment.remove(key);
-        }
-    }
     let engine = reml_driver::select_engine(execution.engine.as_deref())
         .unwrap_or_else(|error| super::fail(error));
     if profiling.is_some() && engine.value != ExecutionEngineId::Mir {
@@ -360,7 +354,6 @@ pub(super) fn run_with_profile(
             mir::MirConfiguration {
                 resource: mir_resource,
                 debug: mir_debug,
-                baselines,
                 profiling,
             },
         ),

@@ -4,6 +4,18 @@
 
 ## 未リリース
 
+- **互換性のない変更:** C のポインタの操作を `std.interop.c.pointer` から `base.intrinsics` へ移しました。`use base.intrinsics as C` と書きます。古い名前は `language.module.moved` で拒否し、移動先を案内します。
+- **互換性のない変更:** 標準ライブラリから次の公開 API を外しました。別名は残していません。[代わりに使うもの](libraries/std/maintenance.md#標準ライブラリに置かないもの)
+  - 監査の記録、権限と実行環境の問い合わせ（`std.system.audit`、`capability`、`inspect`、`runtime`、`diagnostics`、`profile.host.capability` の照会）。起動時の権限の検査はこれまでどおり働きます。リアルタイム処理とハードウェアカウンターのプラグインは読み込めますが、Reml から呼ぶ操作はなくなりました。
+  - 設定の読み込みと互換（`std.system.config`）、マニフェストとスキーマ（`std.encode.manifest`、`std.encode.schema`）、移行（`std.db.migration`、`official.db.migration`）。
+  - アクター（`std.concurrency.actor`）と資源の制限（`std.concurrency.resource`、`PlanRunOptions.resources`）。`reml run` の `--memory-limit` と `--cpu-quota` は使えます。
+  - 開発ツール（`std.tools`、`std.text.doc`、`std.parse.cst` と `run_with_cst`、`std.text.pretty` の `cst_*`）。試験は `std.testing` で書きます。
+  - `reml test` の `--update-snapshots`、`--snapshot-name`、`--candidate`。`official.testing.snapshot` の更新は `--apply-snapshot` を使います。
+- **互換性のない変更:** 外した機能に合わせて、残した型の欄を減らしました。`Diagnostic` の `audit` と `audit_metadata`、`IoError` の `capability`、`CollectError` の監査の欄、`AsyncErrorKind.ActorStopped`、`NetErrorKind.CapabilityDenied` がなくなりました。ネットワークの権限の不足は `NetErrorKind.PermissionDenied` になります。
+- **互換性のない変更:** 標準ライブラリの効果の名前をそろえました。たとえば `std.parse.warn_confusable` の効果は `audit` ではなく `diagnostic` です。使える名前は[層の割り当て](libraries/layers.toml)にあります。
+- 標準ライブラリの層の名前 `base` と `vendor` を、`std` と同じように `use` の起点に使えるようにしました。同じ名前の変数と、自分のパッケージの `package.base` は、これまでどおり使えます。
+- 自分のパッケージに `module base.intrinsics` や `module std.text` のような標準と同じ名前のモジュールを作り、標準と同じ名前の型を宣言しても、両方を区別して使えるようにしました。以前は標準の型が自分の型に置き換わりました。このようなモジュールの型の固有の関数も、ほかのモジュールから呼べます。
+- **互換性のない変更:** 標準ライブラリにないモジュールの `use` を、使っていなくても `language.module.item_unresolved` で拒否するようにしました。以前は、名前を使うまでエラーになりませんでした。
 - **互換性のない変更:** `async`、`await`、`@must_await`、型 `Future` を除きました。待つ関数も普通の関数として書き、そのまま呼びます。`async fn main` は `fn main` に、`await sleep_async(d)` は `Task.sleep(d)` に書き換えます。
 - **互換性のない変更:** `spawn` は `scope { … }` の中だけで使えます。`scope` は、中で起動したタスクがすべて終わるまで抜けません。`spawn async { f() }` は `spawn f()` か `spawn { … }` に書き換えます。`join` は `Result` に包まず、計算の値をそのまま返します。取消しを値として受け取るときは `Task.result` を使います。
 - `handle` の対象の計算に書いた `return` と失敗した `try` が、`handle` を書いた関数から戻るようにしました。`break` と `continue` は、`handle` を囲むループに働きます。以前は、AOT では値の型が合わずに異常終了するかビルドに失敗し、`reml run --engine mir` では `handle` を入れ子にすると誤った値になりました。`resume` を待つ節は、`defer` だけを実行して終わります。
@@ -21,7 +33,6 @@
 - **互換性のない変更:** `std.concurrency.task` の関数を置き換えました。
   - `timeout(duration, work)` と `race(works)` は、`Future` や `Task` の代わりに、引数のないクロージャを受け取ります。`task_scope.spawn` と `spawn_supervised` も同じです。
   - `sleep_async` は `sleep`、`join_task` は構文の `join` か `result`、`with_task_scope` は構文の `scope`、`task_scope.cancel_all` は `task_scope.cancel` に置き換えました。`Task.spawn`、`future.map`、`select`、`select_cancel_remaining` は廃止しました。
-  - `std.concurrency.actor` の `ask`、`ask_with`、`send`、`receive` は `Result` を直接返します。`spawn_actor` に渡す関数は `()` を返します。
 - LLVM AOT で、総称関数を `int` や `float` で呼ぶ場合を速くしました。型ごとに専用のコードを作り、値を箱に入れずに扱います。`fn push<T: Copy>(items: &write T[*], value: T, before: (T, T) -> bool)` のような総称の優先度付きキューは時間が約3分の1になり、`int` 専用に書いた場合と並びます。小さい `struct` や、`i32`、`bool` などで呼ぶ場合、非同期の関数、Wasm では、これまでと変わりません。
 - LLVM AOT で、小さい `struct` の `Buffer` を速くしました。`Pair { x: int, y: int }` の列をクロージャで比べて並べ替えるプログラムは、時間が約5分の1になります。
 - LLVM AOT で、外側の `struct` をそのまま返すクロージャ（`() => p`）を2回以上呼ぶと、異常終了するか値が壊れるのを直しました。
@@ -49,11 +60,11 @@
 - `std.encode.toml`、`std.encode.data`、`std.math.linear` を取り込むプログラムの `reml build` を速くしました。使わない関数を、コードを生成する前に除きます。`toml` を取り込むだけのプログラムでは、時間が約半分になります。
 - AOT で、`&write` や `&` で受け取った `Buffer`、`Slot`、`Queue` の要素の読み書きを速くしました。ほかから触れない借用では、1要素ごとの排他ロックを省きます。競合の診断は変わりません。`bool` を箱に入れる処理と、値の解放も速くなります。
 - AOT で、0〜255 の整数などを約10億回使うプログラムが、異常終了することがあるのを直しました。使い回す値の参照数が、使うたびに減っていたのが原因です。
-- C の領域を、複数のスレッドから同時に読み書きできるようにしました。`std.interop.c.pointer` の `atomic_load`、`atomic_store`、`atomic_exchange`、`atomic_compare_exchange`、`atomic_fetch_add` などを使います。整数、`bool`、C ポインタ、`FnPtr` を扱え、メモリ順序は `MemoryOrder.Acquire` のように書きます。総称関数では `T: AtomicValue` か `T: AtomicInteger` を付けます。LLVM AOT で使えます。[C の領域のアトミック操作](spec/boundaries/native-interop.md#c-の領域のアトミック操作)
+- C の領域を、複数のスレッドから同時に読み書きできるようにしました。`base.intrinsics` の `atomic_load`、`atomic_store`、`atomic_exchange`、`atomic_compare_exchange`、`atomic_fetch_add` などを使います。整数、`bool`、C ポインタ、`FnPtr` を扱え、メモリ順序は `MemoryOrder.Acquire` のように書きます。総称関数では `T: AtomicValue` か `T: AtomicInteger` を付けます。LLVM AOT で使えます。[C の領域のアトミック操作](spec/boundaries/native-interop.md#c-の領域のアトミック操作)
 - `Atomic<T>` を `Atomic.new(0)` で作り、`unsafe` なしで複数のタスクから読み書きできるようにしました。`store`、`exchange`、`fetch_add`、`fetch_sub` も加えました。値を箱に入れず、CPU のアトミック命令で動きます。LLVM AOT で使えます。[`Atomic<T>`](libraries/std/concurrency/reference.md#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面)
 - `fn f() -> i32 = unsafe { g(); 0 }` のように、`unsafe` のブロックの最後に数値を書いたとき、戻り値の型に合わせるようにしました。以前は `0 as i32` と書かないと `type.mismatch` でした。
 - **互換性のない変更:** `Atomic<T>` の `compare_exchange` は、`Result<T, T>` ではなく、書き換える前の値を返します。返った値が `current` と等しければ成功です。`T` は整数、`bool`、C ポインタ、`FnPtr` に限ります。文字列やレコードの共有には `Mutex<T>` を使ってください。順序は `MemoryOrder.Acquire` のように名前で書きます。
-- クロージャなどの Reml の値を、C の関数の `void *` に渡せるようにしました。`std.interop.c.pointer` の `hold` で番地に変え、コールバックの中で `take_held` か `read_held` を使って取り戻します。値の所有は番地へ移り、二重に使うと型検査で止まります。LLVM AOT で使えます。[値を C に預ける操作](spec/boundaries/native-interop.md#値を-c-に預ける操作)
+- クロージャなどの Reml の値を、C の関数の `void *` に渡せるようにしました。`base.intrinsics` の `hold` で番地に変え、コールバックの中で `take_held` か `read_held` を使って取り戻します。値の所有は番地へ移り、二重に使うと型検査で止まります。LLVM AOT で使えます。[値を C に預ける操作](spec/boundaries/native-interop.md#値を-c-に預ける操作)
 - `Buffer.from([1, 2])` のように、`Buffer` か `Slot` に続けて存在しない関数名を書いても型検査を通り、実行時に異常終了していたのを直しました。ほかの標準の型と同じく `language.scope.unresolved_ident` で拒否します。
 - 関数の値に続けて `g.zzz(1)` のように存在しない名前を書いても、型検査を通っていたのを直しました。
 - **互換性のない変更:** 型引数の値 `v: T` に続けて、`where` の制約が与えない欄やメソッドを書くと `language.scope.unresolved_ident` で拒否します。以前は `v.zzz(1)` が型検査を通って実行時に異常終了し、`v.x` は渡した値に欄があれば動いていました。`T` をレコードの型にするか、トレイトの制約を付けてください。[型パラメータの値](spec/values/traits.md)
@@ -80,7 +91,7 @@
 - AOT で `Option` の `ok_or` と `tap_some`、`Result` の `tap_ok`、`tap_err`、`map` を呼ぶと、元の値を二重に解放し、後で壊れた値を読んだり異常終了したりすることがあるのを直しました。
 - C ポインタの `==` と `!=` が、同じ番地でも等しくないと判定することがあるのを直しました。`Option`、`List`、レコードなどの中のポインタも番地で比べます。
 - 欄が2つ以上ある総称の型のメソッドから C ポインタの先を読み書きすると、AOT のビルドが `backend.c_pointer.generic_access_unsupported` で失敗するのを直しました。
-- C ポインタを移動する `offset` / `offset_mut` と、参照先の型を変える `cast` / `cast_mut` を `std.interop.c.pointer` に加えました。`unsafe C.load_unchecked(C.offset(items, i))` のように、総称関数でも配列の要素を読み書きできます。読み書きや `extern "C"` の引数に直接書いた場合、AOT はアドレスの箱を確保しません。[C ポインタの操作](libraries/std/interop/reference.md)
+- C ポインタを移動する `offset` / `offset_mut` と、参照先の型を変える `cast` / `cast_mut` を `base.intrinsics` に加えました。`unsafe C.load_unchecked(C.offset(items, i))` のように、総称関数でも配列の要素を読み書きできます。読み書きや `extern "C"` の引数に直接書いた場合、AOT はアドレスの箱を確保しません。[C ポインタの操作](libraries/std/interop/reference.md)
 - `C.as_const` を関数値として渡すと、AOT の実行ファイルが異常終了していました。`type.c_pointer.operation_requires_direct_call` でビルド前に拒否します。`p => C.as_const(p)` と書けば動きます。
 - AOT で、総称関数、クロージャ、トレイトのメソッド、`Map` などを通した `i32` と `u32` が、負の値や 1,114,111 を超える値で `char scalar value out of range` になり停止するのを直しました。`char` と同じ形で受け渡していたのが原因です。
 - 総称関数の中で `load_unchecked` と `store_unchecked` を使えるようにしました。型引数には、C ポインタの先に置ける値を表す新しい組み込み制約 `CValue` を付けます（例: `unsafe fn read<T: CValue>(p: CPtr<T>) -> T`）。`CValue` という名前のトレイトは宣言できなくなります。[C ポインタの先の値](spec/boundaries/native-interop.md#c-ポインタの先の値cvalue)

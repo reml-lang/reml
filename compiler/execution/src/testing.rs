@@ -17,7 +17,6 @@ use reml_syntax::parser::{ParserDriver, ParserOptions, RunConfig};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -75,20 +74,8 @@ pub struct TestSelector {
 }
 
 impl TestSelector {
-    pub fn selected_case_id(&self) -> Option<&str> {
-        self.exact_id
-            .as_deref()?
-            .split_once('#')
-            .map(|(_, case)| case)
-    }
-
     fn matches_exact_id(&self, test_id: &str) -> bool {
-        self.exact_id.as_deref().is_none_or(|id| {
-            id.split_once('#').map_or_else(
-                || test_id == id,
-                |(parent, case)| test_id == parent && !case.is_empty(),
-            )
-        })
+        self.exact_id.as_deref().is_none_or(|id| test_id == id)
     }
 
     pub fn skip_reason<'a>(&self, test: &'a TestDescriptor) -> Option<&'a str> {
@@ -110,13 +97,10 @@ impl TestSelector {
 
     fn matches_id_filter(&self, test: &TestDescriptor) -> bool {
         self.matches_exact_id(&test.id)
-            && self.failed_ids.as_ref().is_none_or(|failed_ids| {
-                failed_ids.contains(&test.id)
-                    || failed_ids.iter().any(|id| {
-                        id.strip_prefix(&test.id)
-                            .is_some_and(|suffix| suffix.starts_with('#'))
-                    })
-            })
+            && self
+                .failed_ids
+                .as_ref()
+                .is_none_or(|failed_ids| failed_ids.contains(&test.id))
             && self.filter.as_deref().is_none_or(|pattern| {
                 test.id.contains(pattern)
                     || test.identifier.contains(pattern)
@@ -309,8 +293,6 @@ pub struct FirstClassTestOutcome {
     pub harness_symbol: String,
     pub assertions: Vec<TestAssertionRecord>,
     pub attachments: Vec<TestAttachmentV2>,
-    #[serde(skip)]
-    pub child_cases: Vec<FirstClassTestOutcome>,
     pub stdout: String,
     pub stderr: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -326,7 +308,6 @@ impl FirstClassTestOutcome {
             harness_symbol: test.harness_symbol.clone(),
             assertions: Vec::new(),
             attachments: Vec::new(),
-            child_cases: Vec::new(),
             stdout: String::new(),
             stderr: String::new(),
             diagnostic_code: None,
@@ -366,7 +347,6 @@ impl FirstClassTestOutcome {
                 content: Some(content.to_string()),
                 metadata: serde_json::json!({ "truncated": end < reason.len() }),
             }],
-            child_cases: Vec::new(),
             stdout: String::new(),
             stderr: String::new(),
             diagnostic_code: Some("test.selection.ignored".into()),
@@ -535,7 +515,6 @@ pub fn execute_mir_source_with_start(
                     harness_symbol: descriptor.harness_symbol,
                     assertions: Vec::new(),
                     attachments: Vec::new(),
-                    child_cases: Vec::new(),
                     stdout: String::new(),
                     stderr: String::new(),
                     diagnostic_code: Some("test.execution.capability_denied".into()),
@@ -545,7 +524,6 @@ pub fn execute_mir_source_with_start(
                 profile: execution_profile,
                 host: host.clone(),
                 capabilities: granted.clone(),
-                test_case_id: selector.selected_case_id().map(ToString::to_string),
                 ..InterpreterOptions::default()
             };
             if let Some(timeout) = descriptor.timeout.as_deref().and_then(parse_test_timeout) {
@@ -563,53 +541,13 @@ pub fn execute_mir_source_with_start(
                 }
             }
             interpreter_options.budget.cleanup_wall_time = execution_options.cleanup_timeout;
-            if selector.selected_case_id().is_none() {
-                on_start(result_id);
-            }
+            on_start(result_id);
             let outcome = program
                 .as_ref()
                 .expect("権限を付与されたテストはMIRに追加済み")
-                .run_test_with_child_start(
-                    &descriptor.harness_symbol,
-                    interpreter_options,
-                    &mut |case| {
-                        on_start(&format!("{}#{case}", descriptor.id));
-                    },
-                );
+                .run_test(&descriptor.harness_symbol, interpreter_options);
             let failed_assertion = outcome.assertions.iter().any(|assertion| !assertion.passed);
-            let advanced_failed = outcome.advanced_test_events.iter().any(|event| {
-                event.get("status").and_then(serde_json::Value::as_str) == Some("failed")
-            });
-            let mut child_cases = outcome
-                .advanced_test_events
-                .iter()
-                .filter_map(|event| generated_case_outcome(path, &descriptor, event))
-                .collect::<Vec<_>>();
-            let mut selected_child = child_cases
-                .iter()
-                .position(|case| case.test_id == result_id)
-                .map(|index| child_cases.remove(index));
-            if selected_child
-                .as_ref()
-                .is_some_and(|child| child.status.permits_zero_attempts())
-            {
-                let mut omitted = selected_child.take().expect("指定された未実行ケース");
-                omitted.child_cases = child_cases;
-                return omitted;
-            }
-            let missing_selected_case = selector.selected_case_id().is_some()
-                && selected_child.is_none()
-                && !outcome.advanced_test_events.iter().any(|event| {
-                    !is_generated_case(event)
-                        && event.get("case").and_then(serde_json::Value::as_str)
-                            == selector.selected_case_id()
-                });
-            let mut attachments = outcome
-                .advanced_test_events
-                .iter()
-                .filter(|event| !is_generated_case(event))
-                .filter_map(advanced_event_attachment)
-                .collect::<Vec<_>>();
+            let mut attachments = Vec::new();
             if execution_options.io_fixture.is_some() {
                 let operations = outcome
                     .resource_audit
@@ -622,9 +560,6 @@ pub fn execute_mir_source_with_start(
                     .collect::<Vec<_>>();
                 attachments.push(io_fixture_attachment(&operations));
             }
-            if let Some(child) = &selected_child {
-                attachments.extend(child.attachments.iter().cloned());
-            }
             let resource_leaked = !outcome.resource_leaks.is_empty();
             let (stdout, stdout_overflow) = bound_test_output(outcome.stdout);
             let (stderr, stderr_overflow) = bound_test_output(outcome.stderr);
@@ -634,8 +569,6 @@ pub fn execute_mir_source_with_start(
                     diagnostic.code.as_ref() == "execution.mir.budget_exhausted"
                 }) {
                 Some("test.execution.suite_timeout".to_string())
-            } else if missing_selected_case {
-                Some("test.selection.no_match".to_string())
             } else if output_overflow {
                 Some("test.execution.output_limit".to_string())
             } else if resource_leaked {
@@ -644,11 +577,6 @@ pub fn execute_mir_source_with_start(
                 outcome
                     .diagnostic
                     .map(|diagnostic| diagnostic.code.to_string())
-                    .or_else(|| {
-                        selected_child
-                            .as_ref()
-                            .and_then(|child| child.diagnostic_code.clone())
-                    })
             };
             let assertions = outcome
                 .assertions
@@ -669,118 +597,21 @@ pub fn execute_mir_source_with_start(
                 .collect();
             FirstClassTestOutcome {
                 test_id: result_id.into(),
-                status: if selected_child
-                    .as_ref()
-                    .is_some_and(|case| case.status == TestStatus::Infrastructure)
-                {
-                    TestStatus::Infrastructure
-                } else if diagnostic_code.is_some() || failed_assertion || advanced_failed {
+                status: if diagnostic_code.is_some() || failed_assertion {
                     TestStatus::Failed
                 } else {
                     TestStatus::Passed
                 },
-                reason: selected_child.and_then(|child| child.reason),
+                reason: None,
                 harness_symbol: descriptor.harness_symbol,
                 assertions,
                 attachments,
-                child_cases,
                 stdout,
                 stderr,
                 diagnostic_code,
             }
         })
         .collect())
-}
-
-fn is_generated_case(event: &serde_json::Value) -> bool {
-    event.get("child_case").and_then(serde_json::Value::as_bool) == Some(true)
-}
-
-fn generated_case_outcome(
-    source: &Path,
-    test: &TestDescriptor,
-    event: &serde_json::Value,
-) -> Option<FirstClassTestOutcome> {
-    if !is_generated_case(event) {
-        return None;
-    }
-    let case = event.get("case")?.as_str()?;
-    let status: TestStatus = serde_json::from_value(event.get("status")?.clone()).ok()?;
-    let mut outcome = FirstClassTestOutcome {
-        test_id: format!("{}#{case}", test.id),
-        status,
-        reason: event
-            .get("reason")
-            .and_then(serde_json::Value::as_str)
-            .map(str::to_owned),
-        harness_symbol: test.harness_symbol.clone(),
-        assertions: Vec::new(),
-        attachments: Vec::new(),
-        child_cases: Vec::new(),
-        stdout: String::new(),
-        stderr: String::new(),
-        diagnostic_code: event
-            .get("diagnostic_code")
-            .and_then(serde_json::Value::as_str)
-            .map(str::to_owned),
-    };
-    if !status.permits_zero_attempts() {
-        if let Some(mut attachment) = advanced_event_attachment(event) {
-            match bound_case_attachment(source, &mut attachment) {
-                Ok(()) => outcome.attachments.push(attachment),
-                Err(error) => {
-                    outcome.status = TestStatus::Infrastructure;
-                    outcome.diagnostic_code = Some("test.execution.attachment_unavailable".into());
-                    outcome.stderr = error.to_string();
-                }
-            }
-        }
-    }
-    Some(outcome)
-}
-
-fn bound_case_attachment(source: &Path, attachment: &mut TestAttachmentV2) -> io::Result<()> {
-    const INLINE_BYTES: usize = 64 * 1024;
-    let Some(content) = attachment
-        .content
-        .as_ref()
-        .filter(|content| content.len() > INLINE_BYTES)
-    else {
-        return Ok(());
-    };
-    let directory = source
-        .parent()
-        .unwrap_or_else(|| Path::new("."))
-        .join("target/reml/test-attachments");
-    fs::create_dir_all(&directory)?;
-    let directory = directory.canonicalize()?;
-    let path = directory.join(format!("{}.json", attachment.sha256));
-    let path_text = path.to_str().ok_or_else(|| {
-        io::Error::new(
-            io::ErrorKind::InvalidInput,
-            "テスト添付のパスをUTF-8で表せません",
-        )
-    })?;
-    let mut temporary = tempfile::NamedTempFile::new_in(&directory)?;
-    temporary.write_all(content.as_bytes())?;
-    if let Err(error) = temporary.persist_noclobber(&path) {
-        if error.error.kind() != io::ErrorKind::AlreadyExists {
-            return Err(error.error);
-        }
-        if fs::read(&path)? != content.as_bytes() {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidData,
-                "同じハッシュ名のテスト添付の内容が一致しません",
-            ));
-        }
-    }
-    attachment.path = Some(path_text.into());
-    attachment.metadata = serde_json::json!({
-        "operation": attachment.metadata.get("operation"),
-        "bytes": content.len(),
-    });
-    attachment.content = None;
-    Ok(())
 }
 
 pub fn io_fixture_attachment(operations: &[serde_json::Value]) -> TestAttachmentV2 {
@@ -794,37 +625,6 @@ pub fn io_fixture_attachment(operations: &[serde_json::Value]) -> TestAttachment
         content: Some(content),
         metadata: serde_json::json!({ "operation_count": operations.len() }),
     }
-}
-
-fn advanced_event_attachment(event: &serde_json::Value) -> Option<TestAttachmentV2> {
-    let case = event.get("case")?.as_str()?;
-    let details = event
-        .get("details")
-        .cloned()
-        .unwrap_or_else(|| serde_json::json!({}));
-    let operation = details
-        .get("operation")
-        .and_then(serde_json::Value::as_str)
-        .unwrap_or("std.testing");
-    let kind = if operation.contains("fuzz") {
-        "fuzz"
-    } else if operation.contains("snapshot") {
-        "snapshot"
-    } else if operation.contains("table") || operation.contains("property") {
-        "property"
-    } else {
-        "diagnostic"
-    };
-    let content = serde_json::to_string(event).ok()?;
-    Some(TestAttachmentV2 {
-        name: case.to_string(),
-        kind: kind.to_string(),
-        media_type: "application/json".to_string(),
-        sha256: reml_contracts::testing::stable_sha256(content.as_bytes()),
-        path: None,
-        content: Some(content),
-        metadata: details,
-    })
 }
 
 fn bound_test_output(output: String) -> (String, bool) {
@@ -922,29 +722,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn generated_case_large_attachment_preserves_content_and_hash() {
-        let directory = tempfile::tempdir().unwrap();
-        let source = directory.path().join("test.reml");
-        let event = serde_json::json!({
-            "case": "fuzz-case-0",
-            "details": {"operation": "std.tools.test.fuzz_bytes", "shrunk_hex": "aa".repeat(40_000)},
-        });
-        let mut attachment = advanced_event_attachment(&event).unwrap();
-        let expected = attachment.content.clone().unwrap();
-        bound_case_attachment(&source, &mut attachment).unwrap();
-        assert!(attachment.content.is_none());
-        let path = attachment.path.as_ref().unwrap();
-        assert_eq!(fs::read_to_string(path).unwrap(), expected);
-        assert_eq!(
-            attachment.sha256,
-            reml_contracts::testing::stable_sha256(expected.as_bytes())
-        );
-        let mut duplicate = advanced_event_attachment(&event).unwrap();
-        bound_case_attachment(&source, &mut duplicate).unwrap();
-        assert_eq!(duplicate, attachment);
-    }
-
-    #[test]
     fn module_name_is_logical_and_portable() {
         assert_eq!(module_name_from_path("src/Cart/価格.reml"), "Cart.価格");
     }
@@ -999,21 +776,12 @@ mod tests {
         let failed_selected = select_tests(
             &[artifact.clone()],
             &TestSelector {
-                failed_ids: Some(BTreeSet::from(["pkg::Module::one#row-a".into()])),
+                failed_ids: Some(BTreeSet::from(["pkg::Module::one".into()])),
                 ..TestSelector::default()
             },
         )
         .unwrap();
         assert_eq!(failed_selected[0].id, "pkg::Module::one");
-        let selected_case = select_tests(
-            &[artifact.clone()],
-            &TestSelector {
-                exact_id: Some("pkg::Module::one#row-a".into()),
-                ..TestSelector::default()
-            },
-        )
-        .unwrap();
-        assert_eq!(selected_case[0].id, "pkg::Module::one");
         assert_eq!(
             select_tests(
                 &[artifact],
@@ -1033,26 +801,5 @@ mod tests {
         assert!(overflow);
         assert_eq!(bounded.len(), 1024 * 1024);
         assert!(bounded.is_char_boundary(bounded.len()));
-    }
-
-    #[test]
-    fn advanced_events_share_the_v2_attachment_model() {
-        let event = serde_json::json!({
-            "case": "fuzz-case-7",
-            "status": "failed",
-            "details": {
-                "operation": "std.tools.test.fuzz_bytes",
-                "seed_hex": "deadbeef",
-                "shrunk_hex": "00",
-                "max_cases": 32,
-                "max_bytes": 64,
-                "shrink_attempts": 3
-            }
-        });
-        let attachment = advanced_event_attachment(&event).expect("advanced attachment");
-        assert_eq!(attachment.kind, "fuzz");
-        assert_eq!(attachment.name, "fuzz-case-7");
-        assert_eq!(attachment.metadata["seed_hex"], "deadbeef");
-        assert_eq!(attachment.sha256.len(), 64);
     }
 }

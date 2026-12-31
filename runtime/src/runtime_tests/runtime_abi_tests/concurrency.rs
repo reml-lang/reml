@@ -143,37 +143,8 @@ fn p50_try_channel_and_stream_preserve_the_ownership_graph() {
 }
 
 #[test]
-fn p50_resource_helpers_and_finite_batch_streams_execute() {
+fn p50_finite_batch_streams_execute() {
     unsafe {
-        let memory_result = super::super::reml_std_concurrency_resource_memory_limit_mebibytes(2);
-        let memory = decode_ok_payload(memory_result);
-        assert!(super::super::concurrency_resource_abi::memory_limit_from_value(memory).is_some());
-
-        let total = reml_box_i64(8 * 1024 * 1024);
-        let resolved =
-            super::super::reml_std_concurrency_resource_memory_limit_resolve(memory, total);
-        let resolved_record = decode_ok_payload(resolved) as *const super::super::RemlRecord;
-        assert_eq!((*resolved_record).field_count, 3);
-        assert_eq!(
-            reml_unbox_i64(*(*resolved_record).values.add(1)),
-            2 * 1024 * 1024
-        );
-        dec_ref(total);
-        dec_ref(resolved);
-
-        let invalid = super::super::reml_std_concurrency_resource_memory_limit_relative(1.5);
-        assert!(reml_is_ctor_Err(invalid));
-        assert!(reml_is_ctor_tag(decode_err_payload(invalid), 1));
-        dec_ref(invalid);
-
-        let limits = super::super::reml_std_concurrency_resource_resource_limit_set_new(
-            memory,
-            std::ptr::null_mut(),
-        );
-        assert!(!limits.is_null());
-        dec_ref(limits);
-        dec_ref(memory_result);
-
         let mut values = [reml_box_i64(10), reml_box_i64(20), reml_box_i64(30)];
         let array = reml_array_from(values.len() as i64, values.as_mut_ptr());
         for value in values {
@@ -206,10 +177,10 @@ fn p50_resource_helpers_and_finite_batch_streams_execute() {
         assert!(reml_is_ctor_Ok(closed));
         dec_ref(closed);
         let closed_again = super::super::reml_std_concurrency_stream_close(stream);
-        assert_async_error_kind(decode_err_payload(closed_again), 12);
+        assert_async_error_kind(decode_err_payload(closed_again), 11);
         dec_ref(closed_again);
         let request_after_close = super::super::reml_std_concurrency_stream_request(stream, 1, 1);
-        assert_async_error_kind(decode_err_payload(request_after_close), 12);
+        assert_async_error_kind(decode_err_payload(request_after_close), 11);
         dec_ref(request_after_close);
         dec_ref(stream);
     }
@@ -277,7 +248,7 @@ fn p50_stream_projection_policy_preserves_task_ownership() {
         let joined = super::super::reml_std_concurrency_task_result_v1(task);
         assert_eq!(reml_unbox_i64(decode_ok_payload(joined)), 42);
         let joined_again = super::super::reml_std_concurrency_task_result_v1(task);
-        assert_async_error_kind(decode_err_payload(joined_again), 11);
+        assert_async_error_kind(decode_err_payload(joined_again), 10);
         dec_ref(joined);
         dec_ref(joined_again);
         dec_ref(task);
@@ -464,7 +435,7 @@ fn p50_sync_producers_and_task_controls_execute() {
         dec_ref(winner);
         let joined_task =
             super::super::reml_std_concurrency_task_race_index_v1(tasks, cancellation);
-        assert_async_error_kind(decode_err_payload(joined_task), 11);
+        assert_async_error_kind(decode_err_payload(joined_task), 10);
         dec_ref(joined_task);
 
         let pending = super::super::p50_task_owner(std::ptr::null_mut(), false);
@@ -530,7 +501,7 @@ fn p50_sync_producers_and_task_controls_execute() {
         );
         assert_eq!(reml_unbox_i64(decode_ok_payload(outcome)), 42);
         let joined = super::super::reml_std_concurrency_task_result_v1(loser);
-        assert_async_error_kind(decode_err_payload(joined), 11);
+        assert_async_error_kind(decode_err_payload(joined), 10);
         for value in [outcome, joined, timeout, candidates, victor, loser] {
             dec_ref(value);
         }
@@ -553,51 +524,6 @@ fn p50_sync_producers_and_task_controls_execute() {
 }
 
 #[test]
-fn p50_resource_values_validate_ranges_and_retain_nested_owners() {
-    unsafe {
-        let cores = super::super::reml_std_concurrency_resource_cpu_quota_cores(2);
-        let quota = decode_ok_payload(cores);
-        super::super::inc_ref(quota);
-        dec_ref(cores);
-        assert!(super::super::concurrency_resource_abi::cpu_quota_valid(
-            quota
-        ));
-
-        let normalized =
-            super::super::reml_std_concurrency_resource_cpu_quota_normalize(quota, 8, 4);
-        let sample = decode_ok_payload(normalized);
-        assert_eq!(super::super::net_field_ptr(sample, 0), quota);
-        assert_eq!(reml_unbox_i64(super::super::net_field_ptr(sample, 1)), 1);
-        assert!(
-            (reml_unbox_float(super::super::net_field_ptr(sample, 2)) - 0.25).abs() < f64::EPSILON
-        );
-        dec_ref(normalized);
-
-        let fraction = super::super::reml_std_concurrency_resource_cpu_quota_fraction(0.5);
-        assert!(reml_is_ctor_Ok(fraction));
-        dec_ref(fraction);
-        let milli = super::super::reml_std_concurrency_resource_cpu_quota_milli_cores(500);
-        assert!(reml_is_ctor_Ok(milli));
-        dec_ref(milli);
-        let hard = super::super::reml_std_concurrency_resource_memory_limit_hard(1024);
-        assert!(reml_is_ctor_Ok(hard));
-        dec_ref(hard);
-
-        for error in [
-            super::super::reml_std_concurrency_resource_cpu_quota_cores(0),
-            super::super::reml_std_concurrency_resource_cpu_quota_fraction(f64::NAN),
-            super::super::reml_std_concurrency_resource_cpu_quota_milli_cores(-1),
-            super::super::reml_std_concurrency_resource_cpu_quota_normalize(quota, 0, 4),
-            super::super::reml_std_concurrency_resource_memory_limit_hard(0),
-        ] {
-            assert!(reml_is_ctor_tag(error, RESULT_TAG_ERR));
-            dec_ref(error);
-        }
-        dec_ref(quota);
-    }
-}
-
-#[test]
 fn std_concurrency_stream_bridge_fails_closed_until_state_owner_is_connected() {
     let list = super::super::reml_runtime_list_range(0, 3);
     assert!(!list.is_null(), "List.range should produce a handle");
@@ -608,27 +534,10 @@ fn std_concurrency_stream_bridge_fails_closed_until_state_owner_is_connected() {
         "native from_iter must not claim support by preserving the source handle"
     );
 
-    let memory = super::super::reml_runtime_resource_memory_limit_mebibytes(128);
-    let cpu = super::super::reml_runtime_resource_cpu_quota_cores(1);
-    assert!(!memory.is_null(), "memory limit handle should be boxed");
-    assert!(!cpu.is_null(), "cpu quota handle should be boxed");
-
-    let limits = super::super::reml_runtime_resource_limit_set_new(memory, cpu);
-    assert!(
-        !limits.is_null(),
-        "ResourceLimitSet.new should produce a handle"
-    );
     let plan = {
         let mut fields = [std::ptr::null_mut(); 4];
         unsafe { reml_record_from(fields.len() as i64, fields.as_mut_ptr()) }
     };
     let planned = super::super::reml_runtime_std_concurrency_stream_with_plan(stream, plan);
     assert!(planned.is_null(), "native with_plan must fail closed");
-
-    let bounded =
-        super::super::reml_runtime_std_concurrency_stream_with_resource_limits(planned, limits);
-    assert!(
-        bounded.is_null(),
-        "native with_resource_limits must fail closed"
-    );
 }

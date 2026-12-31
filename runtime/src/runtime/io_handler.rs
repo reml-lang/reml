@@ -1230,33 +1230,21 @@ unsafe fn err_from_io_error(
 ) -> *mut c_void {
     let message = err.message();
     emit_io_error_audit(err.kind(), message, path_value);
-    let record = io_error_record(
-        err.kind(),
-        message,
-        path_value,
-        err.operation(),
-        err.capability(),
-    );
+    let record = io_error_record(err.kind(), message, path_value, err.operation());
     reml_result_err_payload(record)
 }
 
 /// Converts an input error to a Reml `Result::Err`.
 unsafe fn err_invalid_input(message: &str, path_value: Option<*mut c_void>) -> *mut c_void {
     emit_io_error_audit(IoErrorKind::InvalidInput, message, path_value);
-    let record = io_error_record(IoErrorKind::InvalidInput, message, path_value, None, None);
+    let record = io_error_record(IoErrorKind::InvalidInput, message, path_value, None);
     reml_result_err_payload(record)
 }
 
 /// Converts a security violation to a Reml `Result::Err`.
 unsafe fn err_security_violation(message: &str, path_value: Option<*mut c_void>) -> *mut c_void {
     emit_io_error_audit(IoErrorKind::SecurityViolation, message, path_value);
-    let record = io_error_record(
-        IoErrorKind::SecurityViolation,
-        message,
-        path_value,
-        None,
-        None,
-    );
+    let record = io_error_record(IoErrorKind::SecurityViolation, message, path_value, None);
     reml_result_err_payload(record)
 }
 
@@ -1267,7 +1255,7 @@ unsafe fn err_with_kind(
     path_value: Option<*mut c_void>,
 ) -> *mut c_void {
     emit_io_error_audit(kind, message, path_value);
-    let record = io_error_record(kind, message, path_value, None, None);
+    let record = io_error_record(kind, message, path_value, None);
     reml_result_err_payload(record)
 }
 
@@ -1277,9 +1265,8 @@ pub(crate) unsafe fn io_error_record(
     message: &str,
     path_value: Option<*mut c_void>,
     operation: Option<&str>,
-    capability: Option<&str>,
 ) -> *mut c_void {
-    io_error_record_in_layout(kind, message, path_value, operation, capability, false)
+    io_error_record_in_layout(kind, message, path_value, operation, false)
 }
 
 /// ネストしたADTペイロードなど、呼出し元が直接読む構造順のIoError。
@@ -1289,7 +1276,7 @@ pub(crate) unsafe fn source_io_error_record(
     path_value: Option<*mut c_void>,
     operation: &str,
 ) -> *mut c_void {
-    io_error_record_in_layout(kind, message, path_value, Some(operation), None, true)
+    io_error_record_in_layout(kind, message, path_value, Some(operation), true)
 }
 
 unsafe fn io_error_record_in_layout(
@@ -1297,30 +1284,26 @@ unsafe fn io_error_record_in_layout(
     message: &str,
     path_value: Option<*mut c_void>,
     operation: Option<&str>,
-    capability: Option<&str>,
     source_order: bool,
 ) -> *mut c_void {
     let kind_value = io_error_kind_value(kind);
     let message_value = box_string(message);
     let operation_value = operation.map_or(ptr::null_mut(), |value| box_string(value));
-    let capability_value = capability.map_or(ptr::null_mut(), |value| box_string(value));
     let mut fields = [
         kind_value,
         message_value,
         path_value.unwrap_or(ptr::null_mut()),
         operation_value,
-        capability_value,
         ptr::null_mut(), // This provider does not perform read_exact.
     ];
     if source_order {
-        let [kind, message, path, operation, capability, read_exact_eof] = fields;
-        fields = [capability, kind, message, operation, path, read_exact_eof];
+        let [kind, message, path, operation, read_exact_eof] = fields;
+        fields = [kind, message, operation, path, read_exact_eof];
     }
     let record = reml_record_from(fields.len() as i64, fields.as_mut_ptr());
     dec_ref(kind_value);
     dec_ref(message_value);
     dec_ref(operation_value);
-    dec_ref(capability_value);
     record
 }
 

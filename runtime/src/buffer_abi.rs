@@ -6,7 +6,6 @@ use crate::{
     REML_TAG_FOREIGN_OWNER, REML_TAG_INT, REML_TAG_LIST,
 };
 use reml_contracts::stdlib::v3::{BUFFER_FROM_ITER, ITER_COLLECT_BUFFER};
-use reml_contracts::stdlib::IteratorCollectorAudit;
 use std::cell::UnsafeCell;
 use std::collections::VecDeque;
 use std::ffi::c_void;
@@ -922,24 +921,10 @@ pub unsafe extern "C" fn reml_buffer_from_list_checked_v2(list: Value) -> Value 
     ))))
 }
 
-fn buffer_collect_error(kind: &str, message: &str, audit: Option<IteratorCollectorAudit>) -> Value {
-    use crate::collections_error_abi::{
-        runtime_box_iterator_collector_audit, runtime_collect_error,
-        runtime_collect_error_with_audit,
-    };
-
+fn buffer_collect_error(kind: &str, message: &str) -> Value {
     let tag =
         reml_contracts::stdlib::v3::collect_error_kind_tag(kind).expect("標準 CollectErrorKind");
-    unsafe {
-        if let Some(audit) = audit {
-            let audit = runtime_box_iterator_collector_audit(audit);
-            let error = runtime_collect_error_with_audit(tag, message, audit);
-            crate::dec_ref(audit);
-            error
-        } else {
-            runtime_collect_error(tag, message)
-        }
-    }
+    unsafe { crate::collections_error_abi::runtime_collect_error(tag, message) }
 }
 
 enum CapacityError {
@@ -948,12 +933,12 @@ enum CapacityError {
 }
 
 impl CapacityError {
-    fn collect_result(self, audit: Option<IteratorCollectorAudit>) -> Value {
+    fn collect_result(self) -> Value {
         let (kind, message) = match self {
             Self::Overflow => ("CapacityOverflow", "Buffer の容量が範囲外です"),
             Self::Allocation => ("OutOfMemory", "Buffer の領域を確保できません"),
         };
-        buffer_collect_error(kind, message, audit)
+        buffer_collect_error(kind, message)
     }
 }
 
@@ -979,31 +964,22 @@ fn shrink_items<T>(items: &mut Vec<T>) -> Result<(), CapacityError> {
     Ok(())
 }
 
-fn collected_buffer(items: Vec<OwnedValue>, audit: Option<IteratorCollectorAudit>) -> Value {
+fn collected_buffer(items: Vec<OwnedValue>) -> Value {
     let buffer = box_buffer(StorageHandle::new(Items::Values(items)));
     if buffer.is_null() {
-        return CapacityError::Allocation.collect_result(audit);
+        return CapacityError::Allocation.collect_result();
     }
-    if let Some(audit) = audit {
-        unsafe {
-            crate::collections_container_abi::runtime_collect_outcome_with_audit(
-                buffer,
-                crate::collections_error_abi::runtime_box_iterator_collector_audit(audit),
-            )
-        }
-    } else {
-        crate::ok_result(buffer)
-    }
+    crate::ok_result(buffer)
 }
 
 #[no_mangle]
 pub unsafe extern "C" fn reml_buffer_generate_checked_v1(count: i64, init: Value) -> Value {
     let Ok(length) = usize::try_from(count) else {
-        return CapacityError::Overflow.collect_result(None);
+        return CapacityError::Overflow.collect_result();
     };
     let mut items = Vec::new();
     if let Err(error) = reserve_items(&mut items, length) {
-        return error.collect_result(None);
+        return error.collect_result();
     }
     let before = unsafe { crate::reml_panic_generation() };
     for index in 0..count {
@@ -1015,18 +991,18 @@ pub unsafe extern "C" fn reml_buffer_generate_checked_v1(count: i64, init: Value
         }
         items.push(value);
     }
-    collected_buffer(items, None)
+    collected_buffer(items)
 }
 
 #[no_mangle]
 pub extern "C" fn reml_buffer_with_capacity_checked_v1(capacity: i64) -> Value {
     let Ok(capacity) = usize::try_from(capacity) else {
-        return CapacityError::Overflow.collect_result(None);
+        return CapacityError::Overflow.collect_result();
     };
     let mut items = Vec::new();
     match reserve_items(&mut items, capacity) {
-        Ok(()) => collected_buffer(items, None),
-        Err(error) => error.collect_result(None),
+        Ok(()) => collected_buffer(items),
+        Err(error) => error.collect_result(),
     }
 }
 
@@ -1041,19 +1017,8 @@ pub unsafe extern "C" fn reml_std_collections_iter_collect_buffer_v1(iter: Value
 }
 
 unsafe fn collect_buffer_from_iter(iter: Value, operation: &str) -> Value {
-    let audit = |accepted: usize| {
-        (operation == ITER_COLLECT_BUFFER).then(|| {
-            #[cfg(feature = "iter_ffi_exports")]
-            let mut audit = unsafe { crate::prelude::iter::ffi::iterator_collector_audit(iter) }
-                .unwrap_or_default();
-            #[cfg(not(feature = "iter_ffi_exports"))]
-            let mut audit = IteratorCollectorAudit::default();
-            audit.set_items_accepted(accepted as u64);
-            audit
-        })
-    };
     let invalid =
-        || buffer_collect_error("IteratorFailure", "Buffer の反復入力が無効です", audit(0));
+        || buffer_collect_error("IteratorFailure", "Buffer の反復入力が無効です");
     let mut items = Vec::new();
     #[cfg(feature = "iter_ffi_exports")]
     {
@@ -1077,16 +1042,15 @@ unsafe fn collect_buffer_from_iter(iter: Value, operation: &str) -> Value {
             Ok(Some(ControlFlow::Continue(()))) => {}
             Ok(Some(ControlFlow::Break(result))) => {
                 return match capacity_error {
-                    Some(error) => error.collect_result(audit(items.len())),
+                    Some(error) => error.collect_result(),
                     None => result,
                 };
             }
             Ok(None) => return invalid(),
             Err(error) => {
-                return crate::collections_error_abi::runtime_iter_source_error_with_audit(
+                return crate::collections_error_abi::runtime_iter_source_error(
                     *error,
                     "Buffer の反復入力で失敗しました",
-                    audit(items.len()).unwrap_or_default(),
                 );
             }
         }
@@ -1099,7 +1063,7 @@ unsafe fn collect_buffer_from_iter(iter: Value, operation: &str) -> Value {
             return invalid();
         };
         if let Err(error) = reserve_items(&mut items, values.len()) {
-            return error.collect_result(audit(0));
+            return error.collect_result();
         }
         items.extend(
             values
@@ -1107,8 +1071,16 @@ unsafe fn collect_buffer_from_iter(iter: Value, operation: &str) -> Value {
                 .map(|value| unsafe { OwnedValue::retain(value) }),
         );
     }
-    let audit = audit(items.len());
-    collected_buffer(items, audit)
+    let collected = collected_buffer(items);
+    if operation != ITER_COLLECT_BUFFER || !unsafe { crate::reml_is_ctor_tag(collected, crate::RESULT_TAG_OK) } {
+        return collected;
+    }
+    unsafe {
+        let buffer = crate::reml_adt_payload(collected);
+        crate::inc_ref(buffer);
+        crate::dec_ref(collected);
+        crate::collections_container_abi::runtime_collect_outcome_result(buffer)
+    }
 }
 
 #[no_mangle]
@@ -1580,7 +1552,7 @@ unsafe fn resize_result(
     });
     match checked(result.map(Some)) {
         Some(Ok(value)) => value.into_raw(),
-        Some(Err(error)) => error.collect_result(None),
+        Some(Err(error)) => error.collect_result(),
         None => ptr::null_mut(),
     }
 }

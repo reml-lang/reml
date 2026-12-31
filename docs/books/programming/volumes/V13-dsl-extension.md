@@ -224,13 +224,13 @@ operatorを増やすと短く書けますが、短さが意味を隠す場合が
 | 局所span | DSL内のどの文字列が値や失敗に対応するか |
 | 親・root識別子 | どのDSLの内側にあり、全体の起点は何か |
 | path・depth・edge | 入れ子をどの経路でたどったか |
-| mode・LSP有無 | どの解析方式と編集支援を要求するか |
+| mode | どの解析方式を要求するか |
 
 診断を返すときは、局所位置を受け入れ側へ投影し、利用者が見ているファイル位置をprimaryにします。同時に、元のDSL識別子、局所位置、親子経路をmetadataへ残します。これにより、LSPと監査ログが同じ失敗を追えます。終了境界が欠けた場合は受け入れ側が境界の失敗を所有し、内側の構文が不正ならDSL側の診断を位置写像で戻します。
 
 責任を混ぜると診断がずれます。受け入れ側が内側のoffsetから行と列を推測すると、indent除去後の位置を誤ります。DSL側がRemlファイル全体を知らなければ、入れ子の親宣言や関連位置を示せません。境界がsource mapと親子graphを持ち、両者を接続する必要があります。
 
-現行実装には、この契約を支える複数の証拠があります。公開CLIの`CliDslEmbedding`は、DSL識別子、span、mode、親、root、path、depth、edge、LSP経路の有無を出力できます。runtimeの埋め込みparser試験は、開始・終了境界、直接埋め込み、親を持つ入れ子、子parserの失敗位置、終了境界欠落の監査metadataを確認しています。
+現行実装には、この契約を支える複数の証拠があります。公開CLIの`CliDslEmbedding`は、DSL識別子、span、mode、親、root、path、depth、edgeを出力できます。runtimeの埋め込みparser試験は、開始・終了境界、直接埋め込み、親を持つ入れ子、子parserの失敗位置、終了境界欠落の監査metadataを確認しています。
 
 ただし、metadataが存在することと、すべてのeditor機能が自動的に委譲されることは別です。補完には局所文法とscope、hoverには対象領域のsymbol、renameには安定識別子、整形にはコメントや空白を保つ構文表現が必要です。現行の基本LSP経路から、これらが任意のDSLで完成しているとは推測しません。本文では公開CLIの観測、runtime責任層の試験、将来の豊富な委譲を別の証拠として扱います。
 
@@ -441,7 +441,7 @@ renameも文字列置換ではありません。nodeの表示名`source`と、�
 
 各機能には正しさのoracleがあります。補完候補は文法位置に合わない候補やscope外を含まないこと、hoverは正しい安定IDと版を示すこと、renameは対象参照だけを変えて再解析できること、整形はコメントを保持し、二回目で差分0になり、意味modelが変わらないことを確認します。
 
-現行実装には埋め込みDSLのmetadataと基本LSP routeを表す面があります。しかし、`has_lsp`が真であることだけで、任意のDSLに補完、hover、rename、整形が自動委譲されるとは扱いません。公開CLIで観測できる登録情報、runtime内部の埋め込み境界、個々のeditor機能のend-to-end証拠を分けます。
+現行実装には埋め込みDSLのmetadataがあります。しかし、登録されていることだけで、任意のDSLに補完、hover、rename、整形が自動委譲されるとは扱いません。公開CLIで観測できる登録情報、runtime内部の埋め込み境界、個々のeditor機能のend-to-end証拠を分けます。
 
 開発支援を先に考える目的は、機能一覧を膨らませることではありません。将来必要な情報を捨てず、まだ保証できない操作を安全に無効化し、完成した機能だけを狭い契約で公開することです。
 
@@ -590,9 +590,9 @@ fn main() -> int { 0 }
 
 キューを持つ設計では、容量に加えて、満杯時に送り手を待たせるかどうか、受け手が失敗したときに残りのデータをどう扱うかを記録します。容量が制限されると、処理速度の差が送り手にも伝わります。必要な方針を実行環境が受理するかは、グラフの型検査とは別に確認します。現在のMIRの計画ランナーはノードを直列に実行します。
 
-## 8. 能力、効果、資源上限
+## 8. 能力と効果
 
-グラフを動かす `std.concurrency.plan.run` には、グラフ、入力値、`PlanRunOptions` を渡します。下の例は直列実行・失敗時即停止を選び、メモリとCPUの上限を個別に作っています。公開の運用コードで上限を必須にする場合は、上限値の生成に失敗した時点でエラーを呼び出し元へ返します。この型検査例では定数をコンストラクタへ渡しています。
+グラフを動かす `std.concurrency.plan.run` には、グラフ、入力値、`PlanRunOptions` を渡します。下の例は、直列実行と、失敗時に直ちに止める方針を選びます。メモリやCPUの上限は、グラフの設定ではなく`reml run`の起動オプションで指定します。
 
 <!-- book-example: V13-B003 -->
 ```reml
@@ -611,14 +611,6 @@ fn options() -> PlanRunOptions = {
     scheduling: SchedulingPolicy.Auto,
     backpressure: BackpressurePolicy.Block,
   },
-  resources: std.concurrency.resource.resource_limit_set.new(
-    match std.concurrency.resource.memory_limit.mebibytes(128) with
-    | Ok(limit) -> Some(limit)
-    | Err(_) -> None,
-    match std.concurrency.resource.cpu_quota.cores(1) with
-    | Ok(quota) -> Some(quota)
-    | Err(_) -> None,
-  ),
 }
 
 fn main() -> int { 0 }
@@ -705,7 +697,7 @@ fn main() -> int { 0 }
 | `resolved_limits` digest | 実行時に適用した資源契約を照合する |
 | execution plan digest | 方針の版と実行記録を結ぶ |
 
-MIRの監査イベント `execution.graph.diagnostic` は、グラフID、診断コード、事前検査またはノード実行の段階を記録します。実行中の資源上限違反では、停止したノード、資源、実効上限、観測値を確認できます。
+MIRの監査イベント `execution.graph.diagnostic` は、グラフID、診断コード、事前検査またはノード実行の段階を記録します。
 
 経路は前向きと逆向きの両方を持たせます。コンパイル時には、ソース宣言から頂点・依存辺・通信路を作り、正準schemaの`nodes`、`edges`、`channels`として監査metadataへ残します。実行時には同じIDをeventへ付けます。調査時はeventのIDから依存graphを引き、宣言とspanへ戻ります。これで「遅かった」という観測から、どの通信路の逆圧、どの資源契約、どの宣言に対応するのかまで絞り込めます。
 
@@ -907,7 +899,7 @@ pluginを使うまでの流れを、一つの曖昧な「実行」にまとめ�
 | invoke | entrypoint contractに従ってrequestとresponseを交換する | 応答長違反、memory範囲外、fuel枯渇、trap | 呼び出し中だけ資源を消費 |
 | unload | 新規callの受け付けを止め、進行中callと資源を整理する | 終了待ち超過、解放失敗 | instanceと資源を解放 |
 
-現在のCLIには実験段階の `install`、`verify`、`dry-run` があります。 `verify` と `dry-run` は導入キャッシュを書き換えません。`install` が検証済みの成果物を導入記録に固定します。Remlソースから起動済みプラグインを呼ぶ公開入口は `std.system.runtime.plugin.invoke` です。実行形式ごとの条件を第15章で確認します。
+現在のCLIには実験段階の `install`、`verify`、`dry-run` があります。 `verify` と `dry-run` は導入キャッシュを書き換えません。`install` が検証済みの成果物を導入記録に固定します。Remlソースからプラグインを呼ぶ操作は、標準ライブラリにはありません。呼び出しはhostが受け持ちます。実行形式ごとの条件を第15章で確認します。
 
 ### 失敗は起きた段階の名前で報告する
 
@@ -959,78 +951,37 @@ memory上限は未指定なら64 MiB、最大256 MiBです。CPU上限は未指�
 
 ### 現行証拠を広げすぎない
 
-公開の `std.system.runtime.plugin.invoke` には、検証済みのsafe WASMと、明示承認を受けた署名付きnativeバイトABIの経路があります。WASMでは対象のホスト機能、エントリーポイント、資源上限を確認し、nativeではホストABIと信頼・承認条件も確認します。WASMの公開呼び出し例は `tests/examples/spec-gap-closure/plugin/extension-runtime-smoke/plugin-invoke-smoke.reml` にあります。
+hostの実装には、検証済みのsafe WASMと、明示承認を受けた署名付きnativeバイトABIの経路があります。WASMでは対象のホスト機能、エントリーポイント、資源上限を確認し、nativeではホストABIと信頼・承認条件も確認します。
 
 署名付きnativeバイトABIは、対応するホスト向けのLLVM AOTで利用できます。nativeコードはホストと同じプロセスで動くため、運用ではABIの版、発行元の信頼、進行中の呼び出しを終えてから解放する条件を確認します。対象トリプルと導入時の承認条件は `libraries/plugins/extension-plugin-runtime.md` の「ネイティブの公開バイト ABI」にあります。
 
 選定は「nativeの方が速そう」では終えません。WASMで要求性能を満たせるか、必要能力を明示importへ限定できるかを先に測ります。nativeだけが満たすOS連携や性能要件があり、`privileged`または`unsafe` profile、明示承認、追加監査、復旧手順まで用意できる場合に限って例外とします。
 
-## 16. Capability Registryをprogramから見る
+## 16. 必要な能力を宣言する
 
-pluginが供給した能力は、`std.system.runtime`の`has_capability`から問い合わせられます。これは「この実行時点のregistryに、そのIDが登録されているか」を返す観測面です。plugin全体が安全か、任意のentrypointを呼べるか、process終了まで登録が変わらないかを保証する証明ではありません。
+pluginが供給する能力が登録されているかを、Remlのprogramから問い合わせる操作はありません。programは必要な能力を宣言し、コンパイラーと起動時の検査がそろっているかを確かめます。programが途中で能力の有無を調べて動作を変えると、同じsourceの意味が環境ごとに変わり、不足が深い場所で見つかるためです。
 
-まず、能力の有無で終了codeを変える最小例を読みます。
+宣言は二か所にあります。関数には`@requires_capability`で能力のIDとStageを付け、公開入口には`@dsl_export`の`requires_capabilities`で必要な能力を並べます。第8章のV13-F002は、公開入口の宣言とノード関数の宣言が食い違うときに、`reml check`が拒否する例です。
 
-<!-- book-example: V13-B005 -->
-```reml
-module Book.V13.PluginCapability
+検査は三つの時点に分かれます。
 
-use std.system.runtime as Runtime
-
-fn main() -> int {
-  if Runtime.has_capability("plugin.demo.audit") then 0 else 1
-}
-```
-
-V13-B005は同一sourceをnative固定pipelineで再測定済みです。空のinstall cacheでは終了値`1`、署名・digest・manifestを検証したsafe bundle導入後は終了値`0`になり、どちらも`main`まで実行されます。したがって教材分類は`check-only`ではなく、環境差を正負一組で観測する`check-run`です。能力がsourceへ暗黙付与されないことと、検証済み導入状態が`plugin_bootstrap[]`を介してruntimeへ届くことを、同じsourceで分離して証明します。
-
-ここで証拠を二つに分けます。
-
-| 証拠 | 言えること | 言えないこと |
+| 時点 | 確かめること | 不足したとき |
 | --- | --- | --- |
-| V13-B005のclean/installed実行 | cache→`plugin_bootstrap[]`→runtime登録→queryと終了値がつながる | 任意の未検証artifactが安全であること |
-| `Plugin.invoke`公開WASM fixture | 検証済みartifactのload→invoke→unloadと失敗分類 | native routeや全WASI importの対応 |
+| `reml check` | 関数の要求と公開入口の宣言が合っているか | 診断を出し、実行へ進まない |
+| 起動時 | 宣言した能力が付与され、Stageが足りるか | 最初の処理を始める前に止まる |
+| pluginのload | 成果物のexport、ABI、許可範囲が宣言と合っているか | pluginを登録しない |
 
-同じsourceでも、clean cacheなら`plugin.demo.audit`は見つからず、上の例は`1`を返す側へ進みます。検証済みpluginを`install`し、frontendがcacheをbootstrapへ埋め込んだ実行では、登録後に`true`を観測できます。この正負一組が、sourceに能力が暗黙付与されていないことと、導入状態がruntimeへ届いたことを分けて示します。
+どの能力があるかを人が調べるときは、`reml capability list`と`reml capability describe`を使います。結果は診断や運用の手掛かりであり、programの分岐には使いません。
 
-### `false`を異常と決めつけない
+### なくても動く機能は設定で選ぶ
 
-能力問い合わせをfeature detectionとして使うときは、`false`の意味を利用側で決めます。
+能力がなくても別の方法で動かせる機能では、利用者がどちらを使うかを設定で選びます。programは選ばれた方法に必要な能力だけを要求します。こうすると、実行前に必要な能力が決まり、どちらの方法で動いたかも記録に残ります。
 
-| 要求の種類 | `false`時の扱い | 確認する場所 |
-| --- | --- | --- |
-| optional | 組込み実装や機能縮小へfallback | 機能入口の近く |
-| required | 起動を止め、不足IDをまとめて報告 | startup/admission境界 |
-| profile依存 | 現在profileで許可された代替だけを選択 | policy決定の直後 |
+fallbackを使う場合は、二つの方法が同じ結果契約を満たすかを試験します。性能や精度が下がるなら、それを利用者へ示します。必要な能力がないのに黙ってfallbackへ進む設計は、設定の誤りを隠すので避けます。
 
-requiredな能力を深いcall siteで一件ずつ調べると、処理を半分進めてから失敗するおそれがあります。起動時に要求集合をまとめ、足りないID、要求Stage、要求元を一つの診断にします。一方、optionalなら`false`は正常な分岐です。fallback側が同じ結果契約を満たすか、性能や精度が下がるならそれを利用者へ見えるようにするかも決めます。
+### IDの綴りも検査する
 
-問い合わせ結果を永続cacheに保存してはいけません。install、revoke、profile変更、process再構成によってregistryの状態は変わり得ます。長寿命processで結果を保持する設計なら、registry generationや変更通知と組み合わせて古い判定を捨てる必要があります。ただし、generation/subscriptionは本節の現行公開source APIとして確定していません。現在の公開面だけを使うなら、admissionと実際の利用境界で再確認し、確認と利用の間に状態が変わる競合をpolicy側でも拒否します。
-
-### 型が通ってもID検証は残る
-
-引数はstable IDを表す`string`であり、任意の型ではありません。次の負例は数値を渡します。
-
-<!-- book-example: V13-F004 -->
-```reml
-module Book.V13.PluginCapabilityType
-
-use std.system.runtime as Runtime
-
-fn main() -> int {
-  let _ = Runtime.has_capability(42)
-  0
-}
-```
-
-V13-F004は`type.mismatch`で拒否されます。これは第一の防壁です。しかし`"plugin.dmeo.audit"`のような綴り違いも型は`string`なので、型検査だけでは見つけられません。防壁は次の四段階で考えます。
-
-1. 型検査による`string -> bool`の呼び出し表面の確認
-2. registryによる文字列の正準化と既知stable IDの確認
-3. descriptorによるproviderと要求Stageの確認
-4. runtime policyによる現在profileでの利用許可の確認
-
-`has_capability`の`true`は、このうち現在registryから見える能力の存在を示します。呼び出し側が特定Stageやeffect scopeを要求するなら、契約を単純なboolだけに縮めず、起動時のrequirements検証やdescriptor照合へ進みます。観測面、登録面、利用許可面を分けることで、「名前は見えたが、必要な条件では使えない」という失敗を説明できます。
+能力のIDは文字列なので、`"plugin.dmeo.audit"`のような綴り違いは型検査だけでは見つかりません。宣言したIDは、既知のIDの一覧と照合します。名前が見つかっても、要求するStageや利用を許す範囲が足りなければ使えません。「知らない名前」「Stageが足りない」「許可されていない」を別々の失敗として報告すると、直す場所が分かります。
 
 ## 17. 静的検査と動的拡張
 
@@ -1109,7 +1060,7 @@ unknown pluginを受け入れるextension pointでも、unknown capabilityを無
 
 ### 6〜7: 外部artifactを最後に接続する
 
-第六段階ではsafe profileのWASM pluginをregistry fixtureから`install`します。registry metadata、manifest、artifact bytesを照合し、canonical digest、Ed25519署名envelope、trust set、失効・期限、entrypoint allowlist、`reml.bytes.v1`、memory、fuelを検査します。現行source-level `Plugin.invoke`はこの選定WASM sliceを公開実行できます。ただしfixtureが証明するのはlocal trust setと決定的registry経路であり、production marketplaceのTLS、鍵透明性、remote revocation配布、可用性ではありません。
+第六段階ではsafe profileのWASM pluginをregistry fixtureから`install`します。registry metadata、manifest、artifact bytesを照合し、canonical digest、Ed25519署名envelope、trust set、失効・期限、entrypoint allowlist、`reml.bytes.v1`、memory、fuelを検査します。fixtureが証明するのはlocal trust setと決定的registry経路であり、production marketplaceのTLS、鍵透明性、remote revocation配布、可用性ではありません。
 
 第七段階は成功を増やす段階ではなく、失敗を運用可能にする段階です。clean cacheでの能力不足、不正署名、approval不足、missing export、ABI不一致、fuel枯渇、trapを一件ずつ起こし、診断code、audit event、cleanupを確認します。wall-clock timeoutが必要なら、fuelとは別のownerとtestを用意します。「fuel testがあるから時間切れも安全」とは読み替えません。
 
@@ -1527,7 +1478,7 @@ Optional fieldのdefaultは「loaderが適当に補う値」ではありませ�
 
 Default適用後のnormalized request/descriptorをtest oracleにし、明示値とdefault値を区別するprovenanceも残します。新versionでdefaultを変えるならsemantic changeとしてcompatibility matrixへ記録します。
 
-現行runtimeは内部WASM bridge、install/cache/bootstrap、Reml sourceからの公開`Plugin.invoke`を一つの選定sliceとして接続しています。invoke前にversioned signature envelopeとlocal trust stateを検証し、entrypoint・payload・資源上限・cleanupを構造化された結果へまとめます。これは任意のnative plugin、任意のWASI import、hosted marketplace運用まで完成したという意味ではありません。
+現行runtimeは内部WASM bridge、install/cache/bootstrapを一つの選定sliceとして接続しています。Reml sourceからpluginを呼ぶ公開操作はありません。invoke前にversioned signature envelopeとlocal trust stateを検証し、entrypoint・payload・資源上限・cleanupを構造化された結果へまとめます。これは任意のnative plugin、任意のWASI import、hosted marketplace運用まで完成したという意味ではありません。
 
 Step 7の完了条件はmanifest fieldが揃うことだけではありません。Serializableなwire、秘密分類、二つのidentity、決定的provider選定、三つのmetadataとbytesの照合、versioned default、正負matrix、現行証拠境界が一つのcontractとして追跡できることです。
 
@@ -1669,7 +1620,7 @@ Documentationは実装後の紹介記事ではありません。利用者が同�
 
 Operator guideにはregistry outage時のfallback可否、鍵・pluginのrevocation、generation更新、drain、rollback条件、audit queryとrestricted metadataへのaccessを載せます。「再起動してください」で終わらず、どのcache・instance・in-flight callが残るかを確認するchecklistにします。
 
-Plugin author guideには`runtime_artifacts[]`、entrypoint allowlist、`reml.bytes.v1`、schema version、payload/memory/fuel budget、negative test kit、digest/署名、publisher metadata、release順を載せます。ただし内部WASM bridgeのcall例を、Reml sourceから呼べる公開`Plugin.invoke`として掲載しません。Current completionとdeferred APIを見出し直下で区別します。
+Plugin author guideには`runtime_artifacts[]`、entrypoint allowlist、`reml.bytes.v1`、schema version、payload/memory/fuel budget、negative test kit、digest/署名、publisher metadata、release順を載せます。ただし内部WASM bridgeのcall例を、Reml sourceから呼べる操作として掲載しません。Current completionとdeferred APIを見出し直下で区別します。
 
 ##### 再現cardを各手順へ付ける
 
@@ -1794,9 +1745,9 @@ Hostが`[1.2, 2.0)`、pluginが`[1.0, 1.5]`に対応しているなら、交差�
 
 証拠には少なくとも、sourceのfrontend受理、MIR/backend lowering、固定pipeline実行、runtime内部test、公開source APIという段階があります。ある段階の成功を別の段階の証拠として流用しません。
 
-V13-B004は `@dsl_export` の属性・可視性・型を、V13-B005はCapability照会の型を確認する例です。導入キャッシュからMIR起動時の登録と照会へつなぐ例、公開APIで実際に呼び出す例は `tests/examples/spec-gap-closure/plugin/extension-runtime-smoke/` にあります。
+V13-B004は `@dsl_export` の属性・可視性・型を確認する例です。V13-F002は、必要な能力の宣言が足りないときの拒否を確認する例です。
 
-したがって本文では「B005がrunした」とは書かず、「query固定経路が別証拠で接続済み」と書きます。内部bridgeの成功も公開API完成とは書きません。Current truthが変わったら、fixture manifest、本文claim、evidence、既知制約を一緒に更新します。
+したがって本文では「宣言の検査に通った」ことを「pluginが動いた」とは書きません。内部bridgeの成功も公開API完成とは書きません。Current truthが変わったら、fixture manifest、本文claim、evidence、既知制約を一緒に更新します。
 
 この十項目をreview checklistに入れ、該当なしとする場合にも理由を残します。典型的な設計失敗を避けたというclaimは、注意深く設計した意図ではなく、境界ごとの負testと追跡可能なartifactによって初めて支えられます。
 
@@ -2001,7 +1952,7 @@ Cached statusを許すなら、取得時刻、有効期限、最後に成功し�
 
 受入試験には、少なくともdigest不一致、未知鍵、失効鍵、署名済みの過剰権限、未許可import、memory/fuel/output超過、壊れたschema、trap反復、再入depth超過、検証後の差し替え、失効確認不能を含めます。各caseを、拒否stage、安定code、audit event、cleanup、再試行条件へ対応させます。
 
-現行の固定registry fixtureとruntime内部bridgeは、決定的なartifact検証、sandbox、ABI、resource境界の一部を確認できます。しかしproduction registryのTLS、実鍵の保管・rotation、外部失効serviceの可用性、公開source-level `Plugin.invoke`までを証明するものではありません。証拠の段階を明記することも脅威モデルの一部です。
+現行の固定registry fixtureとruntime内部bridgeは、決定的なartifact検証、sandbox、ABI、resource境界の一部を確認できます。しかしproduction registryのTLS、実鍵の保管・rotation、外部失効serviceの可用性までを証明するものではありません。証拠の段階を明記することも脅威モデルの一部です。
 
 よい脅威モデルは「安全です」と結論する文書ではありません。どの主体のどの行動から何を守り、どの防御が失敗し得て、そのとき何を観測してどう回復するかを説明する文書です。境界と証拠を更新するたびに台帳も更新すれば、security claimを実装と運用の現状と一致させ続けられます。
 
@@ -2433,7 +2384,7 @@ Cycleはcompile-time semantic checkで拒否できます。Resourceの単位は�
 
 一つの機能が段階ごとに異なる状態であっても矛盾ではありません。重要なのは、どこまで接続済みかを正確に示すことです。仕様が先行し、frontendが受理し、runtime内部では動くが公開source routeは未接続、という状態もあり得ます。
 
-V13-B004とV13-B005の証拠は型検査です。導入・起動後にCapabilityを照会する例と、ソースからWasmの公開APIを呼び出す例は、別の実行結果として確認します。
+V13-B004の証拠は型検査です。pluginの導入、起動、呼び出しは、runtimeの試験の結果として別に確認します。
 
 この否定的な境界記述は弱気な注記ではありません。次に必要な接続と、実装進展時に更新するclaimを明確にする設計情報です。
 
@@ -3179,7 +3130,7 @@ Shared bufferやzero-copyを導入すると、ownership、lifetime、aliasing、
 
 このcaseの受入条件は正常なecho一件ではありません。Integer正規化、checked end、current memory、copy前ceiling、decode budget、failure taxonomy、instance cleanup、retry/idempotency、import allowlist、zero-copy所有権を正負fixtureで確認します。
 
-現行runtime内部のWASM bridgeはdigest、sandbox、ABI、resourceを含む重要な証拠です。しかし、公開Reml sourceから任意のpluginを呼ぶ`Plugin.invoke`が完成している証拠ではありません。内部call boundaryのpassと公開routeを分けて記録します。
+現行runtime内部のWASM bridgeはdigest、sandbox、ABI、resourceを含む重要な証拠です。しかし、Reml sourceからpluginを呼べる証拠ではありません。そのための公開操作はありません。内部call boundaryのpassとして記録します。
 
 Linear memoryをuntrusted boundaryとして一貫して扱えば、小さなoffset/length APIでもinteger、memory、schema、resource、policy、lifecycleの全責任を明示できます。最適化はこの安全契約を保つ同値testと計測を得てから採用します。
 
@@ -3430,7 +3381,7 @@ Responseのoffsetとlengthを検証する順序を書きます。ABI幅のunsign
 
 ### 課題10: Evidence昇格計画
 
-以前current gapだった`Runtime.has_capability`がpublic MIRでrun可能になったと仮定します。影響symbolからfixture、manifest、evidence、本文、review、PDFまでimpact graphを作ります。
+check-onlyだったV13-B004が、public MIRでrun可能になったと仮定します。影響symbolからfixture、manifest、evidence、本文、review、PDFまでimpact graphを作ります。
 
 Check-only例をrunnableへ昇格する条件、期待value、public command、feature/target、全教材再検証、current/deferred記述を列挙します。一例の成功からplugin invokeやsecurity matrix全体を完成扱いしません。実装が再び退行した場合の降格条件も書きます。
 
@@ -3657,7 +3608,7 @@ Copy後に上限を検査する、guest offsetをhost pointerとして参照す�
 
 ### 10. Evidence昇格計画
 
-`Runtime.has_capability`がpublic MIRで実行可能になったなら、まずfresh CLI probeとowner testでroute、入力、期待value、target/featureを固定します。次に該当fixtureを`check-only`から`runnable`へ変更し、manifest validationと本文code blockを同期します。
+V13-B004がpublic MIRで実行可能になったなら、まずfresh CLI probeとowner testでroute、入力、期待value、target/featureを固定します。次に該当fixtureを`check-only`から`runnable`へ変更し、manifest validationと本文code blockを同期します。
 
 影響範囲はfixture、manifest、evidence/judgment、本文のcurrent boundary、chapter/volume review、handoff、全教材検証、volume manuscript、PDFです。Evidence rowにはcommand、件数、oracle、artifact hash、非証明範囲を置きます。
 

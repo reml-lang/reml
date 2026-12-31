@@ -20,8 +20,6 @@ use serde_json::{Map as JsonMap, Value as JsonValue};
 
 use super::task_scope;
 use reml_runtime_core::backoff;
-use crate::dsl::actor::{Actor, ActorDefinition, ActorErrorKind, MailboxBridge};
-use crate::runtime::async_bridge::ActorSystem;
 
 /// Error kinds shared by the `std.concurrency.task` APIs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -47,16 +45,14 @@ pub enum AsyncErrorKind {
     ChannelClosed = 8,
     /// The channel handle state is invalid.
     InvalidChannelState = 9,
-    /// The actor has stopped.
-    ActorStopped = 10,
     /// The task handle state is invalid.
-    InvalidTaskState = 11,
+    InvalidTaskState = 10,
     /// The stream handle is invalid or closed.
-    InvalidStreamState = 12,
+    InvalidStreamState = 11,
     /// A resource limit was exceeded.
-    ResourceLimitExceeded = 13,
+    ResourceLimitExceeded = 12,
     /// Cleanup did not complete.
-    CleanupIncomplete = 14,
+    CleanupIncomplete = 13,
 }
 
 /// Error sources shared by the `std.concurrency.task` APIs.
@@ -67,20 +63,18 @@ pub enum AsyncErrorOrigin {
     Task = 0,
     /// Channel operation.
     Channel = 1,
-    /// Actor operation.
-    Actor = 2,
     /// Scheduler execution.
-    Scheduler = 3,
+    Scheduler = 2,
     /// Timer operation.
-    Timer = 4,
+    Timer = 3,
     /// Capability validation.
-    Capability(String) = 5,
+    Capability(String) = 4,
     /// FFI boundary.
-    Ffi = 6,
+    Ffi = 5,
     /// Configuration loading or validation.
-    Config = 7,
+    Config = 6,
     /// External cause.
-    External(String) = 8,
+    External(String) = 7,
 }
 
 /// Runtime source location with the same start and end offsets as public `Span`.
@@ -203,13 +197,12 @@ impl AsyncErrorOrigin {
         match self {
             Self::Task => 0,
             Self::Channel => 1,
-            Self::Actor => 2,
-            Self::Scheduler => 3,
-            Self::Timer => 4,
-            Self::Capability(_) => 5,
-            Self::Ffi => 6,
-            Self::Config => 7,
-            Self::External(_) => 8,
+            Self::Scheduler => 2,
+            Self::Timer => 3,
+            Self::Capability(_) => 4,
+            Self::Ffi => 5,
+            Self::Config => 6,
+            Self::External(_) => 7,
         }
     }
 
@@ -217,7 +210,6 @@ impl AsyncErrorOrigin {
         match self {
             Self::Task => "task".into(),
             Self::Channel => "channel".into(),
-            Self::Actor => "actor".into(),
             Self::Scheduler => "scheduler".into(),
             Self::Timer => "timer".into(),
             Self::Capability(name) => format!("capability:{name}"),
@@ -1322,75 +1314,6 @@ where
             resume_unwind(payload)
         }
     }
-}
-
-/// Actor reference returned by the `std.concurrency.actor` facade.
-#[derive(Clone)]
-pub struct ActorRef<Message> {
-    mailbox: MailboxBridge<Message>,
-}
-
-impl<Message> fmt::Debug for ActorRef<Message> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("ActorRef(..)")
-    }
-}
-
-/// Minimal `spawn_actor` implementation.
-pub fn spawn_actor<Message>(
-    system: &ActorSystem<Message>,
-    definition: ActorDefinition<Message>,
-) -> Result<ActorRef<Message>, AsyncError>
-where
-    Message: Clone + Send + 'static,
-{
-    let mailbox = Actor::spawn(system, definition, None)
-        .map_err(|err| actor_error_to_async("spawn actor failed", err))?;
-    Ok(ActorRef { mailbox })
-}
-
-/// Minimal `send` implementation.
-pub fn send<Message>(actor: &ActorRef<Message>, message: Message) -> Result<(), AsyncError> {
-    actor
-        .mailbox
-        .send(message)
-        .map_err(|err| actor_error_to_async("send failed", err))
-}
-
-/// Internal entry point that rejects actor links until support is published and connected.
-pub fn link<Message>(
-    _left: &ActorRef<Message>,
-    _right: &ActorRef<Message>,
-) -> Result<(), AsyncError> {
-    Err(AsyncError::runtime_unavailable(
-        "actor link is not connected to supervision state",
-        AsyncErrorOrigin::Scheduler,
-    ))
-}
-
-/// Internal entry point that rejects actor monitoring until support is published and connected.
-pub fn monitor<Message>(_actor: &ActorRef<Message>) -> Result<(), AsyncError> {
-    Err(AsyncError::runtime_unavailable(
-        "actor monitor is not connected to exit status delivery",
-        AsyncErrorOrigin::Scheduler,
-    ))
-}
-
-fn actor_error_to_async(message: &str, err: crate::dsl::actor::ActorError) -> AsyncError {
-    let origin = match err.kind {
-        ActorErrorKind::SpawnFailed => AsyncErrorOrigin::Task,
-        ActorErrorKind::MailboxUnavailable => AsyncErrorOrigin::Scheduler,
-        ActorErrorKind::RuntimeFailure => AsyncErrorOrigin::External("actor-runtime".to_string()),
-    };
-    AsyncError::runtime_unavailable(format!("{message}: {}", err.message), origin)
-}
-
-/// Returns the in-memory actor system.
-pub fn in_memory_actor_system<Message>() -> ActorSystem<Message>
-where
-    Message: Clone + Send + 'static,
-{
-    ActorSystem::in_memory()
 }
 
 #[cfg(test)]

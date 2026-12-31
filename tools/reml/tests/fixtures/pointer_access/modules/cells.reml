@@ -4,12 +4,12 @@ extern "C" { @link_name("calloc") fn allocate_cell(count: u64, size: u64) -> CMu
 pub fn cell() -> CMutPtr<Cell> = unsafe allocate_cell(1, 64)
 pub fn value(a: i64, b: i64) -> Cell = Cell { a: a, b: b }
 pub fn sum(value: Cell) -> i64 = value.a + value.b
-pub unsafe fn write<T: CValue>(address: CMutPtr<T>, value: T) -> () = unsafe std.interop.c.pointer.store_unchecked(address, value)
+pub unsafe fn write<T: CValue>(address: CMutPtr<T>, value: T) -> () = unsafe base.intrinsics.store_unchecked(address, value)
 pub unsafe fn swap<T: CValue>(address: CMutPtr<T>, value: T) -> T = unsafe {
-  let before = std.interop.c.pointer.load_unchecked(address)
+  let before = base.intrinsics.load_unchecked(address)
   write(address, value)
   before
 }
-pub fn after(address: CMutPtr<Cell>) -> CMutPtr<Cell> = unsafe std.interop.c.pointer.offset_mut(address, 1)
+pub fn after(address: CMutPtr<Cell>) -> CMutPtr<Cell> = unsafe base.intrinsics.offset_mut(address, 1)
 pub fn keep<T>(value: T) -> T = value
 pub fn apply(address: CMutPtr<Cell>, by: (CMutPtr<Cell>) -> CMutPtr<Cell>) -> CMutPtr<Cell> = by(address)

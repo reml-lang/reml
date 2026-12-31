@@ -1,7 +1,6 @@
 module samples.language_impl_samples.template_engine
 
 use std.text as Text
-use std.tools.test as Test
 
 /// variable、条件、反復、HTML escape、unsafe filter拒否を示すtemplate engine。
 type RenderOutcome = | Rendered(string) | MissingVariable | UnsafeFilter | UnclosedTag
@@ -60,15 +59,17 @@ fn is_missing(template: string) -> bool = match render(template) with | RenderOu
 fn is_unsafe(template: string) -> bool = match render(template) with | RenderOutcome.UnsafeFilter -> true | _ -> false
 fn is_unclosed(template: string) -> bool = match render(template) with | RenderOutcome.UnclosedTag -> true | _ -> false
 
+fn fail(message: string) -> int { println(message); 1 }
+
 fn main() -> int {
   let greeting = Text.append("Hello, ", Text.append(tag("name"), "!"))
   let unicode_greeting = Text.append("猫", tag("name"))
   let control = Text.append(tag("#if show"), Text.append("enabled", Text.append(tag("/if"), Text.append(":", Text.append(tag("#for item"), Text.append(tag("item"), Text.append(",", tag("/for"))))))))
-  if !expect_render(greeting, "Hello, &lt;Reml&gt;!") then Test.fail("template normal escape failed")
-  else if !expect_render(unicode_greeting, "猫&lt;Reml&gt;") then Test.fail("template scalar position failed")
-  else if !expect_render(control, "enabled:a,b,") then Test.fail("template normal control failed")
-  else if !is_missing(tag("missing")) then Test.fail("template missing variable failed")
-  else if !is_unsafe(tag("name|raw")) then Test.fail("template unsafe filter failed")
-  else if !is_unclosed(open_tag()) then Test.fail("template unclosed tag failed")
+  if !expect_render(greeting, "Hello, &lt;Reml&gt;!") then fail("template normal escape failed")
+  else if !expect_render(unicode_greeting, "猫&lt;Reml&gt;") then fail("template scalar position failed")
+  else if !expect_render(control, "enabled:a,b,") then fail("template normal control failed")
+  else if !is_missing(tag("missing")) then fail("template missing variable failed")
+  else if !is_unsafe(tag("name|raw")) then fail("template unsafe filter failed")
+  else if !is_unclosed(open_tag()) then fail("template unclosed tag failed")
   else { let _ = println("template_engine result=ok"); 0 }
 }

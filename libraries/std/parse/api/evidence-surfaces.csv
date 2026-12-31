@@ -28,8 +28,6 @@ surface_key,operation,contract_route
 "value:std.parse.config_lexeme","std.parse.config_lexeme","custom_llvm"
 "value:std.parse.config_symbol","std.parse.config_symbol","custom_llvm"
 "value:std.parse.config_trivia","std.parse.config_trivia","custom_llvm"
-"value:std.parse.cst.run_with_cst","std.parse.cst.run_with_cst","custom_llvm"
-"value:std.parse.cst.run_with_cst_shared","std.parse.cst.run_with_cst_shared","custom_llvm"
 "value:std.parse.cut","std.parse.cut","custom_llvm"
 "value:std.parse.cut_here","std.parse.cut_here","custom_llvm"
 "value:std.parse.delimited","std.parse.delimited","custom_llvm"

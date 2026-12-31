@@ -1,8 +1,5 @@
 //! Borrowed pretty-printing documents and printers, plus canonical and closure ABI entry points.
-use crate::text_carrier_abi::{
-    runtime_cst_node_clone, runtime_pretty_cst_printer_clone, runtime_pretty_cst_printer_owner,
-    runtime_pretty_doc_clone, runtime_pretty_doc_owner,
-};
+use crate::text_carrier_abi::{runtime_pretty_doc_clone, runtime_pretty_doc_owner};
 use crate::{
     reml_box_string, reml_unbox_i64, reml_unbox_string, runtime_string_from_abi,
     runtime_string_to_abi,
@@ -27,51 +24,11 @@ pub extern "C" fn reml_closure_pretty_text(
     Pretty_u002Etext(unsafe { reml_unbox_string(value) })
 }
 
-#[no_mangle]
-pub extern "C" fn Pretty_u002Ecst_printer() -> *mut c_void {
-    runtime_pretty_cst_printer_owner(crate::text::cst_printer())
-}
-
 unsafe fn closure_argv(argv: *mut *mut c_void, argc: i64, index: usize) -> Option<*mut c_void> {
     if argv.is_null() || argc < 0 || index >= argc as usize {
         return None;
     }
     Some(unsafe { *argv.add(index) })
-}
-
-#[export_name = "reml_closure__std_u002Etext_u002Epretty_u002Ecst_printer"]
-pub extern "C" fn reml_closure_pretty_cst_printer(
-    _env: *mut c_void,
-    argc: i64,
-    _argv: *mut *mut c_void,
-) -> *mut c_void {
-    if argc != 0 {
-        return std::ptr::null_mut();
-    }
-    Pretty_u002Ecst_printer()
-}
-
-#[export_name = "reml_closure__std_u002Etext_u002Epretty_u002Ecst_doc"]
-pub extern "C" fn reml_closure_pretty_cst_doc(
-    _env: *mut c_void,
-    argc: i64,
-    argv: *mut *mut c_void,
-) -> *mut c_void {
-    let Some((printer, node)) = (unsafe { pretty_closure_pair(argc, argv) }) else {
-        return std::ptr::null_mut();
-    };
-    Pretty_u002Ecst_doc(printer, node)
-}
-
-#[no_mangle]
-pub extern "C" fn Pretty_u002Ecst_doc(printer: *mut c_void, node: *mut c_void) -> *mut c_void {
-    let Some(printer) = (unsafe { runtime_pretty_cst_printer_clone(printer) }) else {
-        return std::ptr::null_mut();
-    };
-    let Some(node) = (unsafe { runtime_cst_node_clone(node) }) else {
-        return std::ptr::null_mut();
-    };
-    runtime_pretty_doc_owner(crate::text::cst_doc(printer, &node))
 }
 
 #[no_mangle]
@@ -180,19 +137,6 @@ pub extern "C" fn reml_runtime_std_text_pretty_concat_v1(
     Pretty_u002Econcat(left, right)
 }
 
-#[export_name = "reml_std_text_pretty_cst_doc_v1"]
-pub extern "C" fn reml_runtime_std_text_pretty_cst_doc_v1(
-    printer: *mut c_void,
-    node: *mut c_void,
-) -> *mut c_void {
-    Pretty_u002Ecst_doc(printer, node)
-}
-
-#[export_name = "reml_std_text_pretty_cst_printer_v1"]
-pub extern "C" fn reml_runtime_std_text_pretty_cst_printer_v1() -> *mut c_void {
-    Pretty_u002Ecst_printer()
-}
-
 #[export_name = "reml_std_text_pretty_group_v1"]
 pub extern "C" fn reml_runtime_std_text_pretty_group_v1(doc: *mut c_void) -> *mut c_void {
     Pretty_u002Egroup(doc)
@@ -279,10 +223,8 @@ mod pretty_closure_boundary_tests {
     #[test]
     fn arity_precedes_argv_and_null_slots_keep_decoder_semantics() {
         let _guard = TEXT_OWNER_TEST_LOCK.lock().unwrap();
-        let providers: [(Closure, i64); 8] = [
+        let providers: [(Closure, i64); 6] = [
             (reml_closure_pretty_text, 1),
-            (reml_closure_pretty_cst_printer, 0),
-            (reml_closure_pretty_cst_doc, 2),
             (reml_closure_pretty_softline, 0),
             (reml_closure_pretty_concat, 2),
             (reml_closure_pretty_nest, 2),
@@ -353,14 +295,8 @@ mod pretty_closure_boundary_tests {
             dec_ref(rendered);
         }
         assert_eq!(output, "leftright");
-        let printer =
-            reml_closure_pretty_cst_printer(std::ptr::null_mut(), 0, std::ptr::null_mut());
         let softline = reml_closure_pretty_softline(std::ptr::null_mut(), 0, std::ptr::null_mut());
-        assert!(!printer.is_null());
         assert!(!softline.is_null());
-        unsafe {
-            dec_ref(printer);
-            dec_ref(softline);
-        }
+        unsafe { dec_ref(softline) };
     }
 }

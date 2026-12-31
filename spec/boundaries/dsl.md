@@ -42,18 +42,18 @@ DSLの公開対象には `pub` と `@dsl_export` の両方が必要です。公�
 module sample.config
 
 // @dsl_export を使用し、DSLの構成や能力(capability)をコンパイラに伝えます
-@dsl_export(category: "config", requires_capabilities: ["std.encode.manifest"], version: "0.1")
+@dsl_export(category: "config", requires_capabilities: ["runtime.async"], version: "0.1")
 pub fn config_dsl() -> Parser<AppConfig> =
   root_object(builder => builder)
 
-@dsl_export(name: "config_orchestrator", requires_capabilities: ["std.encode.manifest"])
+@dsl_export(name: "config_orchestrator", requires_capabilities: ["runtime.async"])
 pub fn config_orchestrator() -> ExecutionGraph<(), AppConfig> =
   std.concurrency.plan.flow(config_dsl)
 ```
 
 DSLのentryをmanifestに登録した場合、公開名、カテゴリ、version、許可効果、要求capability、stageなどの情報を、sourceの宣言とmanifestの間で照合します。
 
-manifestのモデルと検証の責務は [std.encode.manifest](../../libraries/std/encode/reference.md)、埋め込みDSLとの接続は [std.parse §14.5](../../libraries/std/parse/reference.md)を参照してください。
+manifestのモデルと検証の責務は [`reml.toml` の読み込みと検証](../../tools/reml/reference/manifest.md)、埋め込みDSLとの接続は [std.parse §14.5](../../libraries/std/parse/reference.md)を参照してください。
 
 公開する値や戻り値が許容された型に合わないときは、`dsl.export.type_mismatch` を報告します。 公開型の検証
 
@@ -62,7 +62,7 @@ manifestのモデルと検証の責務は [std.encode.manifest](../../libraries/
 
 ## 公開名・型・署名と互換性
 
-公開宣言、署名record、descriptorとmanifestの比較を順に確認します。source recordの正本は[std.tools §3.1](../../libraries/std/tools/reference.md#31-stdtools-共通型)、潜在効果と許可集合の境界は[DSL エクスポートの効果境界](#dsl_export_effects)で確認してください。
+公開宣言、descriptorとmanifestの比較を順に確認します。潜在効果と許可集合の境界は[DSL エクスポートの効果境界](#dsl_export_effects)で確認してください。
 
 DSLの公開では、利用者に見せるsourceの宣言、公開情報を運ぶdescriptor、manifest側の期待条件を照合します。
 
@@ -71,7 +71,7 @@ DSLの公開対象は`pub`と`@dsl_export`を持つFunctionまたはConstであ�
 | 検査・投影 | 確認する内容 |
 | --- | --- |
 | source宣言 | 公開対象・公開性・属性、ParserやExecutionGraphとしての型、潜在効果・要求Capabilityなどの条件を確認します。 |
-| 署名・descriptorの構築 | 名前、category、許可効果、要求Capability、Stage境界等を、対応する表現へ正規化します。 |
+| descriptorの構築 | 名前、category、許可効果、要求Capability、Stage境界等を、対応する表現へ正規化します。 |
 | manifestとの照合 | 宣言したexportの存在、公開性・属性、category/version/効果/Capability/Stageの期待値との一致を検査します。 |
 | graph等の詳細検査 | `input_shape` と `ExecutionGraph<I, O>` の厳密な条件は、typed port と graph validator の結果を用いて検査します。 |
 
@@ -81,32 +81,17 @@ DSLの公開対象は`pub`と`@dsl_export`を持つFunctionまたはConstであ�
 
 外部 DSL を導入する場合の保証は、ここに挙げた個別の検査条件の範囲に限ります。
 
-**sourceで使う署名record。** 次は、公開情報を表す型の宣言です。
+**公開情報。** 処理系は、公開する宣言ごとに次の情報を記録します。属性に書いた値と、型検査で確定した値を使います。
 
-`Stage`、`EffectTag`、`CapabilityId`、集合・リスト・map等の定義を前提とします。
+| 項目 | 内容 |
+| --- | --- |
+| 名前と型 | 公開名と、引数を含む確定した型 |
+| `category` | 属性に書いた分類 |
+| `allows_effects` | 公開時に許す効果 |
+| `requires_capabilities` | 要求する能力 |
+| `stage_bounds` | 能力の段階の下限、上限、現在の値 |
 
-型の正本は[std.tools §3.1](../../libraries/std/tools/reference.md#31-stdtools-共通型)を参照してください。
-
-```reml
-type DslStageBounds = {
-  minimum: Option<Stage>,
-  maximum: Option<Stage>,
-  current: Option<Stage>,
-}
-
-type DslExportSignature<T> = {
-  name: string,
-  category: Option<string>,
-  allows_effects: Set<EffectTag>,
-  requires_capabilities: List<CapabilityId>,
-  stage_bounds: Option<DslStageBounds>,
-  extra: Map<string, T>,
-}
-```
-
-`DslExportSignature<T>`は、上記 6 つの field を持ち、利用者が構築可能な readonly source record です。
-
-`T`は`extra: Map<string, T>`の値型を表します。
+この情報は成果物と言語サーバーのためのもので、プログラムから作る型はありません。manifest との照合は[`reml.toml` の読み込みと検証](../../tools/reml/reference/manifest.md#5-dslmanifest-連携)に従います。
 
 <a name="f2-dsl-エクスポートの効果境界"></a>
 <a name="dsl_export_effects"></a>
@@ -147,7 +132,7 @@ graphを返す関数の構築時の効果と、登録したcallableを実行す�
 
 ### Capability と Stage の照合
 
-sourceの要求属性は[capability identity](../control/effects.md#42-capability-identity)、公開レコードは[std.system §21.2](../../libraries/std/system/reference.md#212-capabilitydescriptor)、Stageの照合は[§22](../../libraries/std/system/reference.md#22-stdsystemruntime-stage-と-capability-検証)で確認できます。
+sourceの要求属性は[capability identity](../control/effects.md#42-capability-identity)、公開レコードは[std.system §21.2](../../runtime/reference/diagnostics-audit-capabilities.md#212-capabilitydescriptor)、Stageの照合は[§22](../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証)で確認できます。
 
 Capability要求は `@dsl_export(requires_capabilities: [...])` とgraph nodeの潜在効果から組み立てます。
 
@@ -212,32 +197,27 @@ pub fn docs_pipeline() -> MarkdownDsl = markdown_parser()
 
 埋め込みの利用面は[std.parse §14.4](../../libraries/std/parse/reference.md#144-設計補足)、位置対応のwire形状は[embedding-map.schema.json](../../tools/lsp/schemas/embedding-map.schema.json)で確認できます。
 
-埋め込み定義では、境界の目印、処理するparser/LSP、実行モード、引き継ぐ文脈を指定します。
+埋め込み定義では、境界の目印、処理するparser、実行モードを指定します。
 
 次は各項目の役割を示す**構成の説明断片**です。
 
-`Reml.Parser.main` と `Reml.Lsp.server` は提供側の定義を省略した名前です。
+`Reml.Parser.main` は提供側の定義を省略した名前です。
 
 実際の型・所有権は[std.parse.embedded](../../libraries/std/parse/reference.md#14-stdparseembedded)の契約に従います。
 
 ```reml
-use std.tools as Tools
-use std.collections.list as List
-
 let embedded = embedded_dsl(
   dsl_id: "reml",
   start: "```reml",
   end: "```",
   parser: Reml.Parser.main,
-  lsp: Reml.Lsp.server,
-  mode: EmbeddedMode.ParallelSafe,
-  context: Tools.ContextBridge.inherit(List.singleton("scope"))
+  mode: EmbeddedMode.ParallelSafe
 )
 ```
 
 `dsl_id`は追跡用のDSL identity、`start` / `end`は埋め込み範囲を区切る目印です。
 
-`parser` / `lsp`は各処理の提供値、`context`はscopeや型環境を引き継ぐ範囲を表します。
+`parser`は埋め込み部分を読む処理です。
 
 `EmbeddedMode.ParallelSafe` は埋め込み処理側のモードです。実行グラフの並列実行は実行計画側で指定します。
 
@@ -266,8 +246,8 @@ LSP座標はUTF-16 code unit、transformの正本はUTF-8 byte境界です。
 
 設定やschemaは、扱う対象に応じた通常のAPIで構築・検証します。
 
-- [std.system.config](../../libraries/std/system/reference.md)は、設定値のmerge、互換プロファイル、実行時への適用を扱います。
-- [std.encode.manifest / std.encode.schema](../../libraries/std/encode/reference.md)は、Reml manifestのモデル・読込・検証と、schemaモデル・builder・差分などを扱います。manifest APIを任意の型向けTOML codecへ一般化しません。
+- 値の読み書きは [`std.encode`](../../libraries/std/encode/reference.md) の `toml`・`json` などと、利用者が定義する型で行います。
+- `reml.toml` のモデルと検証は処理系の内部のもので、公開 API ではありません。
 
 埋め込みDSLに必要な糖衣は、マクロやparse pluginなどの拡張機構が所有する契約として扱います。
 

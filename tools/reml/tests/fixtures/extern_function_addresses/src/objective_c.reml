@@ -1,7 +1,7 @@
 // 実行時に Objective-C のクラスを作り、Reml の関数をメソッドとして登録する。
 module main
 
-use std.interop.c.pointer as Pointer
+use base.intrinsics as Pointer
 use std.interop.c.function.FnPtr
 
 type Id = Option<CPtr<u8>>

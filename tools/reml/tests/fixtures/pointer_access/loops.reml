@@ -1,5 +1,5 @@
 // ポインタを変数、引数、戻り値で持つだけのループは、番地の箱を作らない。
-use std.interop.c.pointer as C
+use base.intrinsics as C
 extern "C" { fn calloc(count: u64, size: u64) -> CMutPtr<f64>; }
 fn next(p: CMutPtr<f64>) -> CMutPtr<f64> = unsafe C.offset_mut(p, 1)
 fn walk(start: CMutPtr<f64>, count: int) -> f64 {

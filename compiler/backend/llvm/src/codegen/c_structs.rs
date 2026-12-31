@@ -591,10 +591,10 @@ pub(crate) enum PointerOperation {
 /// C ポインタの先を型引数の型のまま読み書きするか、その幅で移動する操作か。
 pub(super) fn accesses_type_parameter(callee: &MirExpr) -> bool {
     const ACCESSES: [StdApiId; 4] = [
-        StdApiId::from_canonical_path("std.interop.c.pointer.load_unchecked"),
-        StdApiId::from_canonical_path("std.interop.c.pointer.store_unchecked"),
-        StdApiId::from_canonical_path("std.interop.c.pointer.offset"),
-        StdApiId::from_canonical_path("std.interop.c.pointer.offset_mut"),
+        StdApiId::from_canonical_path("base.intrinsics.load_unchecked"),
+        StdApiId::from_canonical_path("base.intrinsics.store_unchecked"),
+        StdApiId::from_canonical_path("base.intrinsics.offset"),
+        StdApiId::from_canonical_path("base.intrinsics.offset_mut"),
     ];
     callee
         .std_api_id

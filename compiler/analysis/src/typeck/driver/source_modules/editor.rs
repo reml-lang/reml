@@ -1,6 +1,6 @@
 //! 公開フロントエンドが解決した導入と、編集対象文書の参照を投影する。
 
-use super::{SourceLinkNames, SourceReexports};
+use super::{source_visible_name, SourceLinkNames, SourceReexports};
 use crate::{
     parser::{
         ast::Module,
@@ -263,7 +263,7 @@ pub(super) fn resolve_source_editor_import(
                 .map(EditorValue::Linked)
                 .collect();
             let types = (item.kind == StaticItemKind::Type)
-                .then(|| (definition.clone(), definition.clone()))
+                .then(|| (source_visible_name(definition.clone()), definition.clone()))
                 .into_iter()
                 .collect();
             Some(EditorImportTarget {
@@ -293,7 +293,10 @@ pub(super) fn resolve_source_editor_import(
                 .types
                 .iter()
                 .filter(|(name, _)| name.starts_with(&prefix))
-                .map(|(_, identity)| (identity.clone(), identity.clone()))
+                .map(|(_, identity)| {
+                    let definition = identity.strip_prefix("package.").unwrap_or(identity);
+                    (identity.clone(), definition.to_owned())
+                })
                 .collect();
             Some(EditorImportTarget {
                 package,

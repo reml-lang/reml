@@ -45,7 +45,7 @@ let cfg = {
 - `extensions.lsp.highlight` : トークン種別を LSP の `SemanticTokens` へ変換。
 - `extensions.lsp.completion` : プラグイン capability (`parser.requires`) を参照し DSL 別の補完候補を生成。
 - `extensions.lsp.codeActions` : FixIt 情報を LSP CodeAction として返す。
-- `extensions.lsp.semanticTokens` : 拡張モジュール。構造化ログとの連携は[診断と監査の公開契約](../../../libraries/std/system/reference.md#9-stdsystemaudit-diagnostics-との監査ログ統合)を参照する。
+- `extensions.lsp.semanticTokens` : 拡張モジュール。構造化ログとの連携は[診断と監査の公開契約](../../../runtime/reference/diagnostics-audit-capabilities.md#9-stdsystemaudit-diagnostics-との監査ログ統合)を参照する。
 - `locale` が `Some` のときは `RunConfig` から `PrettyOptions` へロケールを伝搬し、診断メッセージと期待テンプレートの両方を同じ言語で整形する。
 - `extensions.i18n` は LSP 側の翻訳カタログの監視・ホットリロード設定を保持し、`workspace/didChangeWatchedFiles` で更新を拾う。
 
@@ -146,10 +146,10 @@ fn to_lsp_diagnostics(diags: List<Diagnostic>) -> List<LspDiagnostic> =
 | Legend | scope | 説明 |
 | --- | --- | --- |
 | `namespace.dsl` | Core | `use` 宣言で導入される DSL 名前空間 |
-| `type.config.required` | Config | 必須フィールドを表す型シンボル（現在の `std.system.config` / manifest bridge で `requires` 相当としてマークされるもの） |
+| `type.config.required` | Config | 必須フィールドを表す型シンボル |
 | `type.config.optional` | Config | 任意フィールド。`optional` で生成され、警告時に別カラーで表示 |
 | `parameter.template.slot` | Template | テンプレート DSL のスロット名（`{{slot}}`） |
-| `property.data.metric` | Data | `std.encode.schema` 側の統計値（`mean`, `stddev` 等） |
+| `property.data.metric` | Data | 統計値（`mean`, `stddev` 等） |
 | `modifier.audit` | Audit | `audit` 効果で追跡される領域（`audit_id` を埋め込む） |
 
 Legend の拡張はプラグインが `register_capability` で `semantic_tokens.legend` を追加し、IDE 初期化時に `workspace/semanticTokens/refresh` を送信して再配布する。
@@ -162,7 +162,7 @@ Legend の拡張はプラグインが `register_capability` で `semantic_tokens
 reml check src/main.reml --output json
 ```
 
-CLI の診断と IDE の通知を比較するときは、同じ版のソースで診断コードと範囲を照らし合わせます。CLI JSON と LSP が使う位置の単位や出力形式はそれぞれの契約を参照します。 [CLI診断の出力と検証](../tooling/diagnostic-format.md) [LSPの通知](../../../libraries/std/tools/reference.md#6-stdtoolslsp)
+CLI の診断と IDE の通知を比較するときは、同じ版のソースで診断コードと範囲を照らし合わせます。CLI JSON と LSP が使う位置の単位や出力形式はそれぞれの契約を参照します。 [CLI診断の出力と検証](../tooling/diagnostic-format.md) [言語サーバー](../../../tools/lsp/README.md)
 
 ## 6. 運用メモ
 

@@ -18,7 +18,7 @@
 
 ## 1. モジュール構成と import 規則
 
-失敗の表現と変換は[失敗制御プリミティブ](#2-失敗制御プリミティブ)と[共有エラー値](#3-共有エラー値)、それを診断情報として扱う場合は[`std.errors.diagnostic`](#8-stderrorsdiagnostic)を参照する。診断の表示・収集・転送を設定する場合は[`std.system.diagnostics`](../system/reference.md#2-stdsystemdiagnostics-diagnostic-ハイライト統合)へ進む。
+失敗の表現と変換は[失敗制御プリミティブ](#2-失敗制御プリミティブ)と[共有エラー値](#3-共有エラー値)、それを診断情報として扱う場合は[`std.errors.diagnostic`](#8-stderrorsdiagnostic)を参照する。診断の表示・収集・転送を設定する場合は[診断の出力](../../../runtime/reference/diagnostics-audit-capabilities.md#2-stdsystemdiagnostics-diagnostic-ハイライト統合)へ進む。
 
 `use std.errors` はモジュール名 `errors` を導入する。たとえば `errors.ensure(condition, make_error)` と呼び出せる。修飾なしで呼び出す場合は `use std.errors.{ensure}` で項目を導入する。`Option` と `Result` はPreludeで利用できる。 [モジュールとインポート](../../../spec/source/modules.md#b1-モジュールとインポート)
 
@@ -326,9 +326,9 @@ pub trait IntoDiagnostic<T> {
 
 **boundの読み方:** `E: IntoDiagnostic`は、target型引数を補った`E: IntoDiagnostic<E>`の短縮表記である。`from_error`を呼ぶには、入力型`E`に対応する実装を解決できなければならない。trait名が見えることだけを、その型の変換実装が存在する証拠にしない。trait宣言自体はruntime carrierを持たず、値の変換は選ばれたimplが担う。
 
-**内部Rust traitとの区別:** runtime内部の同名Rust traitは、compactな`GuardDiagnostic`を返しうる。この戻り値と、公開`Diagnostic`を同じ型・構造として扱わない。公開時には既定の射影を介し、`schema_version`、code、domain、severity、message、notes、extensions、auditを保持する。公開側の23 fieldは[§8.1](#81-diagnostic-完全構造)で確認する。
+**内部Rust traitとの区別:** runtime内部の同名Rust traitは、compactな`GuardDiagnostic`を返しうる。この戻り値と、公開`Diagnostic`を同じ型・構造として扱わない。公開時には既定の射影を介し、`schema_version`、code、domain、severity、message、notes、extensions、auditを保持する。公開側の21 fieldは[§8.1](#81-diagnostic-完全構造)で確認する。
 
-公開 MIR は標準の `string`、`CollectError`、`StatisticsError` の射影を扱う。統計のエラー種別は診断コード、拡張メタデータ、監査メタデータに反映する。利用者 impl の辞書解決とエンジンごとの実行範囲は F215 で照合する。 [統計の失敗条件](../math/reference.md#5-統計データ品質サポート)
+公開 MIR は標準の `string`、`CollectError`、`StatisticsError` の射影を扱う。統計のエラー種別は診断コードと拡張メタデータに反映する。利用者 impl の辞書解決とエンジンごとの実行範囲は F215 で照合する。 [統計の失敗条件](../math/reference.md#5-統計データ品質サポート)
 
 ### 3.2 `from_error` と文字列互換入口
 
@@ -343,9 +343,9 @@ pub fn std.errors.diagnostic.from_str(message: string) -> Diagnostic
 
 `from_str(message) = from_error<string>(message)`
 
-この同値性は公開23 fieldすべてに及ぶ。`from_str`を、任意の`E: IntoDiagnostic`を受け取る汎用入口として拡張する説明ではない。現frontendが利用者定義型や汎用引数を受理する差はF217で追跡する。
+この同値性は公開21 fieldすべてに及ぶ。`from_str`を、任意の`E: IntoDiagnostic`を受け取る汎用入口として拡張する説明ではない。現frontendが利用者定義型や汎用引数を受理する差はF217で追跡する。
 
-**標準Str射影の既定値:** `Str: IntoDiagnostic<string>`は入力文字列を`Diagnostic.message`へ移し、23 fieldを次のように初期化する。各fieldの型と合成値の構造は§8.1に従う。
+**標準Str射影の既定値:** `Str: IntoDiagnostic<string>`は入力文字列を`Diagnostic.message`へ移し、21 fieldを次のように初期化する。各fieldの型と合成値の構造は§8.1に従う。
 
 | field | 既定値 |
 | --- | --- |
@@ -353,87 +353,14 @@ pub fn std.errors.diagnostic.from_str(message: string) -> Diagnostic
 | `severity`、`recoverability`、`domain`、`code` | それぞれ`Error`、`Fatal`、`None`、`Some("errors.message")` |
 | `id`、`severity_hint`、`source_dsl`、`location`、`expected` | `None` |
 | `codes`、`span_trace`、`secondary`、`notes`、`hints`、`structured_hints`、`fixits` | 空の列 |
-| `extensions`、`audit_metadata` | 空のmap |
-| `primary`、`audit`、`timestamp` | 各型の正準合成値 |
+| `extensions` | 空のmap |
+| `primary`、`timestamp` | 各型の正準合成値 |
 
 **構造化情報を保持する変換:** `from_str`を、任意domain errorの表示文字列化に流用してはならない。元のcode、domain、位置、notes、extensions、auditを保持する必要がある値は、その型固有の`IntoDiagnostic`実装を`from_error`から呼び出す。人向けのmessageだけへ縮退させない。
 
-`from_error` の標準 `CollectError` 実装は、元の `message` を持つ `Diagnostic` を返す。`code` は `Some("collections.collect")`。`CollectError.audit` を `Diagnostic.audit` に保持し、その `metadata` を `Diagnostic.audit_metadata` でも参照できる。変換元の所有参照が解放された後も、変換結果から監査情報を読める。 [収集エラーの公開監査メタデータ](../collections/reference.md#514-collect_map-current-runtime-abi)
+`from_error` の標準 `CollectError` 実装は、元の `message` を持つ `Diagnostic` を返す。`code` は `Some("collections.collect")`。変換元の所有参照が解放された後も、変換結果を使える。
 
 **importの範囲:** `from_error`と`from_str`は`std.errors.diagnostic`から明示importする。Preludeや浅い`std.errors`名前空間へは再exportしない。変換して診断値を作る責務と、表示・送出する操作の実行範囲は分けて確認する。
-
-### 3.3 availability error
-
-この節は、capabilityの拒否・利用不能・profileでの未対応を表すエラー値を定める。失敗値を作るconstructorと、registryを照会する`require`を分けて読む。
-
-```reml
-pub type ProfileId = string
-
-pub enum DenialReason =
-  | MissingGrant
-  | PolicyDenied
-  | StageMismatch
-
-pub enum UnavailableReason =
-  | ProviderMissing
-  | FeatureDisabled
-  | TemporarilyUnavailable
-  | Indeterminate
-
-pub type CapabilityInfo = {
-  id: CapabilityId,
-  profile: ProfileId,
-  provider: string,
-}
-
-pub type AvailabilityError = {
-  code: string,
-  capability: CapabilityId,
-  profile: Option<ProfileId>,
-  message: string,
-  denial_reason: Option<DenialReason>,
-  unavailable_reason: Option<UnavailableReason>,
-}
-
-pub fn std.errors.availability.denied(
-  capability: CapabilityId,
-  reason: DenialReason,
-) -> AvailabilityError
-
-pub fn std.errors.availability.unavailable(
-  capability: CapabilityId,
-  reason: UnavailableReason,
-) -> AvailabilityError
-
-pub fn std.errors.availability.unsupported(
-  capability: CapabilityId,
-  profile: ProfileId,
-) -> AvailabilityError
-
-pub fn std.errors.availability.require(
-  capability: CapabilityId,
-) -> Result<CapabilityInfo, AvailabilityError> !{runtime}
-```
-
-**型identityと分類:** `CapabilityId`は`std.system.runtime.CapabilityId`と同じ型identityを共有する。errors固有の複製型を作らない。次の3 APIはpure constructorであり、権限拒否、利用不能、profileでの未対応を異なる安定codeで表す。
-
-| constructor | 安定code | 理由・profileの対応 |
-| --- | --- | --- |
-| `denied(capability, reason)` | `availability.denied` | `DenialReason`を保持する権限拒否 |
-| `unavailable(capability, reason)` | `availability.unavailable` | `UnavailableReason`を保持する利用不能 |
-| `unsupported(capability, profile)` | `availability.unsupported` | 未対応の`ProfileId`を保持する |
-
-provider欠落やgrant拒否を、同じ自由形式messageへ丸めて分類してはならない。拒否と利用不能の理由型を混同せず、機械判定には安定codeと理由fieldを使う。
-
-`UnavailableReason.Indeterminate` は照会に必要な情報を確認できない場合を表す。対象や照会先を保持できるときは、詳細値に加える。
-
-**registryの照会:** `require`は現在のruntime capability registryの不変descriptorだけを問い合わせる。返値は、登録済みなら`Ok(CapabilityInfo)`、未登録なら`ProviderMissing`を持つ`Err(AvailabilityError)`である。別profile、ambient authority、近い名前のcapabilityへfallbackしない。
-
-この照会は`!{runtime}`を持つ。descriptorを取得できることを、grant・Stageなど各操作の実行条件を満たしたという証明へ読み替えない。capabilityの管理と各操作の利用条件は[`std.system`](../system/reference.md)を参照する。
-
-**providerの表示:** `CapabilityInfo.provider`は`core`、`plugin:<package>[@<version>]`、`bridge:<name>[@<version>]`、`runtime:<name>`の安定分類を使う。secretやhost pointerをこの表示へ含めない。
-
-**実装範囲:** pure constructor、runtime照会、型の登録は別々に検証する。現公開MIRの入口対応はF215で追跡し、型検査の成功や別targetの既存証拠から、全engineの実行対応を推定しない。
 
 ### 3.4 diagnostic transformとrender
 
@@ -483,7 +410,7 @@ pub fn std.errors.diagnostic.with_source(
 | --- | --- | --- |
 | `redact` | owned入力から新しいowned `Diagnostic`を返す | policyに従って情報を除去する。下表を参照する |
 | `render` | 入力`Diagnostic`はborrow-use。返却`string`は入力ownerから独立する | 公開fieldに基づく表示を作る |
-| `with_cause` | 2つのowned入力を消費し、owned `Diagnostic`を返す | causeの23 field表現を`extensions["cause"]`へ構造化保存する。表示文字列だけへ縮退させない |
+| `with_cause` | 2つのowned入力を消費し、owned `Diagnostic`を返す | causeの21 field表現を`extensions["cause"]`へ構造化保存する。表示文字列だけへ縮退させない |
 | `with_context` | owned診断を消費し、keyと`Json`はborrow-use | `extensions[key]`へ値を所有化して追加する。他の22 fieldを保持する |
 | `with_source` | owned診断を消費し、`Span`はborrow-use | `primary`を渡したspanで置き換える。他の22 fieldを保持する |
 
@@ -492,14 +419,14 @@ pub fn std.errors.diagnostic.with_source(
 | policy | 本節が定める処理 |
 | --- | --- |
 | `None` | 構造を保持する |
-| `Secrets` | source/location/audit metadataを除去する |
+| `Secrets` | source/locationを除去する |
 | `Strict` | `Secrets`に加え、利用者由来message、notes、hints、structured hintsを除去する |
 
 redactionを実施したときは、`extensions["privacy.redacted"] = true`を残す。
 
-**policyの具体化が必要な範囲:** sourceという語と`primary`/`source_dsl`等の対応、利用者由来messageの判定、列挙していないfieldの扱いはF219で判断する。現Rust/native実装は`source_dsl`、`location`、`audit_metadata`を消去し、Strictでは既存の`extensions`も除去する。この実装範囲を、そのまま新しい正準policyとして採用したとは扱わない。
+**policyの具体化が必要な範囲:** sourceという語と`primary`/`source_dsl`等の対応、利用者由来messageの判定、列挙していないfieldの扱いはF219で判断する。現Rust/native実装は`source_dsl`、`location`を消去し、Strictでは既存の`extensions`も除去する。この実装範囲を、そのまま新しい正準policyとして採用したとは扱わない。
 
-**表示形式:** `Human`と`Compact`はmessageを再解析せず、公開fieldだけを使って表示する。`Json`は公開23 fieldの正準JSON表現を返す。native ABIの文字列射影の既定値とJson描画の差はF218、現MIRでの実行範囲はF215へ引き継ぐ。表示できた一部のfieldを、完全な公開JSONと同一視しない。
+**表示形式:** `Human`と`Compact`はmessageを再解析せず、公開fieldだけを使って表示する。`Json`は公開21 fieldの正準JSON表現を返す。native ABIの文字列射影の既定値とJson描画の差はF218、現MIRでの実行範囲はF215へ引き継ぐ。表示できた一部のfieldを、完全な公開JSONと同一視しない。
 
 これらはpure操作である。診断値を加工・表示することと、diagnostic sinkへのemit、audit送信、log出力を行うことは別であり、後者を暗黙に実行しない。構築と発行の責務は[§8.4](#84-ピュア構築と発行責務の分離)で確認する。
 
@@ -609,13 +536,13 @@ task_scope::end(scope_id);
 
 `std.errors.diagnostic`は、`Diagnostic`、`Severity`、`DiagnosticDomain`、builder、正規化補助の正本である。本章では、診断が保持する情報と、それを構築・加工するAPIの契約を定める。
 
-完成した診断の表示・transport・observabilityは[`std.system`](../system/reference.md)の`std.system.diagnostics`で扱う。診断の値を作ることと、CLI・LSP・auditへ出力することは別の責務である。
+完成した診断の表示・transport・observabilityは[診断の出力](../../../runtime/reference/diagnostics-audit-capabilities.md)で扱う。診断の値を作ることと、CLI・LSP・auditへ出力することは別の責務である。
 
 runtime bridgeやhistorical oracleに残る`core.diagnostics.*` / `core.prelude.*`のcode・metadataは互換観測面として読む。これらを公開構造やbuilder契約の別の正本にしない。
 
 ### 8.1 `Diagnostic` 完全構造
 
-公開`Diagnostic`のrecordは、次の23 fieldを持つ。これは公開型と補助型の宣言断片であり、CLI出力全体のJSONをそのまま宣言したものではない。recordの型、構築APIの既定値、JSON出力時に補う情報を分けて確認する。
+公開`Diagnostic`のrecordは、次の21 fieldを持つ。これは公開型と補助型の宣言断片であり、CLI出力全体のJSONをそのまま宣言したものではない。recordの型、構築APIの既定値、JSON出力時に補う情報を分けて確認する。
 
 ```reml
 type Diagnostic = {
@@ -639,8 +566,6 @@ type Diagnostic = {
   expected: Option<ExpectationSummary>,
   recoverability: Recoverability,
   extensions: Map<string, Json>,
-  audit_metadata: Map<string, Json>,
-  audit: AuditEnvelope,
   timestamp: Timestamp,
 }
 
@@ -692,7 +617,7 @@ pub type ExpectationSummary = {
 pub enum Recoverability = Recoverable | Fatal
 ```
 
-**23 fieldの読み方:** 情報の役割を次のように分ける。以下の表はfieldを省略するための別shapeではない。
+**21 fieldの読み方:** 情報の役割を次のように分ける。以下の表はfieldを省略するための別shapeではない。
 
 | 情報 | field | 読み方 |
 | --- | --- | --- |
@@ -701,7 +626,7 @@ pub enum Recoverability = Recoverable | Fatal
 | 位置と経路 | `primary`, `location`, `span_trace`, `secondary` | 主位置、表示用位置、経路、補助位置を保持する |
 | 補足と修正 | `notes`, `hints`, `structured_hints`, `fixits`, `expected` | 人間向け補足と、修正・期待候補などの構造化情報を保持する |
 | 検査の継続 | `recoverability` | 同じ入力内で検査を続けられるかを示す |
-| 拡張・監査・時刻 | `extensions`, `audit_metadata`, `audit`, `timestamp` | ドメイン別payload、監査情報とenvelope、診断の時刻を保持する |
+| 拡張・時刻 | `extensions`, `timestamp` | ドメイン別payloadと、診断の時刻を保持する |
 
 `Option`の`None`、空の`List`、空の`Map`は異なる値である。これらを返すfieldもrecordには存在する。構築時の未指定値の解決方法は、[§3.2](#32-from_error-と文字列互換入口)や[§8.3](#83-診断生成ヘルパ)など、各構築APIの契約で確認する。本節の型一覧だけから、全producer共通の既定値を追加しない。
 
@@ -709,8 +634,8 @@ pub enum Recoverability = Recoverable | Fatal
 
 | 層 | 定義・責務 |
 | --- | --- |
-| Remlの公開record | 上記23 fieldとその型を保持する |
-| JSONの診断payload | Schemaの`definitions.Diagnostic`に従う。23 fieldに対応するpropertyのほか、位置規約・source identityの5 propertyを定義する。wireで必須か、欠落またはnullを許すかはSchemaを確認する |
+| Remlの公開record | 上記21 fieldとその型を保持する |
+| JSONの診断payload | Schemaの`definitions.Diagnostic`に従う。21 fieldに対応するpropertyのほか、位置規約・source identityの5 propertyを定義する。wireで必須か、欠落またはnullを許すかはSchemaを確認する |
 | CLI出力全体のenvelope | `command`, `phase`, `run_id`, `diagnostics`, `summary`, `exit_code`を持ち、`diagnostics`に診断payloadを格納する |
 
 JSON field、必須envelope、位置表現の機械可読な正本は[`diagnostic.schema.json`](../../../compiler/frontend/schemas/diagnostic.schema.json)である。JSONの`position_encoding`、`line_base`、`column_base`、`end_exclusive`、`source`はserialization envelopeが補う情報であり、24番目以降のReml record fieldとして二重計上しない。
@@ -733,13 +658,13 @@ JSON field、必須envelope、位置表現の機械可読な正本は[`diagnosti
 - `extensions["type.propagate"]`は`schema_version`と、利用可能な`operand`、`required_container`、`actual_return`、`required_error`、`actual_error`、`boundary`を保持する。note文字列を機械判定の正本にしない。
 - `extensions["effects"]`はstage、realm、tag、provenance、capabilityを保持する。`effect.*`などのflattened keyは互換projectionとして併存できるが、新consumerはversioned objectを優先する。
 
-`span_trace`、`notes`、`structured_hints`、`fixits`、`audit_metadata`は、CLI / LSP / AI / CIが同じ情報粒度で診断を扱うための標準fieldである。`Hint`は短い補足文を区別する`string`意味aliasであり、実行時carrierを追加しない。構造化した`StructuredHint`とは別型である。
+`span_trace`、`notes`、`structured_hints`、`fixits`は、CLI / LSP / AI / CIが同じ情報粒度で診断を扱うための標準fieldである。`Hint`は短い補足文を区別する`string`意味aliasであり、実行時carrierを追加しない。構造化した`StructuredHint`とは別型である。
 
 `Uuid`はlowercase canonical textual UUIDを保持する`Str`意味aliasである。正準表記の文字列の生成は`new_uuid`が担当し、任意文字列からの検証なし暗黙変換は提供しない。旧説明の「妥当でない文字列を生成する」という誤記を、この正準生成へ同期した。型aliasの通常展開と値の妥当性を検証する境界の関係はF220で判断する。現catalog/frontendが任意の`Str`を受理することを、本節の妥当性要件の撤去へ読み替えない。
 
 `ExpectationSummary`は表示済みmessageだけでなく、機械可読な`ExpectedToken`列を保持する。parser内部の候補集合を単一文字列へ不可逆に潰してはならない。`Recoverability.Recoverable`は同じ入力内で解析・検査を継続できること、`Recoverability.Fatal`は診断対象のartifactを公開できないことを表す。process全体の再試行可能性とは別契約である。
 
-runtimeの`GuardDiagnostic`などのcompact構造は内部projectionであり、公開`Diagnostic`と同じ型identityや完全layoutを名乗らない。公開境界へ出す前に、欠落fieldを既定値とprovenance付きで補完する。公開recordを構築することと、wireに必要な情報を補って出力することも分ける。23 fieldを持つ値のJSONだけで、完全なCLI envelopeや位置射影の適合を保証しない。実装との対応はF218、秘匿化のfield範囲はF219へ引き継ぐ。
+runtimeの`GuardDiagnostic`などのcompact構造は内部projectionであり、公開`Diagnostic`と同じ型identityや完全layoutを名乗らない。公開境界へ出す前に、欠落fieldを既定値とprovenance付きで補完する。公開recordを構築することと、wireに必要な情報を補って出力することも分ける。21 fieldを持つ値のJSONだけで、完全なCLI envelopeや位置射影の適合を保証しない。実装との対応はF218、秘匿化のfield範囲はF219へ引き継ぐ。
 
 ### 8.2 `DiagnosticDomain` と拡張語彙
 
@@ -799,7 +724,6 @@ fn with_span(builder: DiagnosticBuilder, span: Span) -> DiagnosticBuilder
 fn add_hint(builder: DiagnosticBuilder, hint: Hint) -> DiagnosticBuilder
 
 @pure
-fn attach_audit(builder: DiagnosticBuilder, audit: AuditEnvelope) -> DiagnosticBuilder
 
 @pure
 fn finish(builder: DiagnosticBuilder) -> Diagnostic
@@ -819,7 +743,6 @@ type DiagnosticBuilder = {
   with_domain: Fn(DiagnosticDomain) -> DiagnosticBuilder,
   with_code: Fn(string) -> DiagnosticBuilder,
   add_hint: Fn(Hint) -> DiagnosticBuilder,
-  attach_audit: Fn(AuditEnvelope) -> DiagnosticBuilder,
   finish: Fn() -> Diagnostic,
 }
 ```
@@ -831,15 +754,13 @@ type DiagnosticBuilder = {
 | 操作 | 効果 | 所有・責務 |
 | --- | --- | --- |
 | `builder` | pure | 新しい一意所有のbuilderを作る。送出しない |
-| `with_code`, `with_domain`, `with_severity`, `with_span`, `add_hint`, `attach_audit` | pure | 入力builder ownerを消費し、設定した状態を持つ唯一のbuilder ownerを返す |
+| `with_code`, `with_domain`, `with_severity`, `with_span`, `add_hint` | pure | 入力builder ownerを消費し、設定した状態を持つ唯一のbuilder ownerを返す |
 | `finish` | pure | builder ownerを消費し、owned `Diagnostic`へ移す。診断を確定するが送出しない |
 | `hint_text` | pure | `string`からString-backed `Hint`へのidentity constructor。入力の文字列を変えない |
 | `new_uuid` | runtime | runtime providerからlowercase canonical UUIDを生成する |
 | `emit` | io | 完成済みの公開`Diagnostic`を借用してsinkへ送る。builder状態を再解釈しない |
 
-このhelper群で完成済み診断をsinkへ送るのは`emit`である。`attach_audit`はbuilderに監査envelopeを結び付ける操作であり、実際の監査送信はaudit facadeやruntime sinkが担う。純粋構築と発行の責務は[§8.4](#84-ピュア構築と発行責務の分離)に従う。
-
-`attach_audit`は借用した監査envelopeの内容を保持し、`finish`で確定する公開診断の `audit` に引き継ぐ。`change_set`では `None`、`Some(Json.null())`、空のオブジェクトを区別し、入れ子のJSONと拡張メタデータを保持する。送出側は確定済みの `audit` を読み取る。 [監査envelopeの構造](../system/reference.md#6-stdsystemaudit-auditenvelope)
+このhelper群で完成済み診断をsinkへ送るのは`emit`である。純粋構築と発行の責務は[§8.4](#84-ピュア構築と発行責務の分離)に従う。
 
 **builderの所有と確定:** `DiagnosticBuilder`はcopy不能な一意所有値である。上のrecord風の宣言はmember-call表記の操作面を示し、自由に複製できる通常のrecordを宣言するものではない。正準free functionと対応するmember-callは同じschemeへ接続する。`with_domain`の公開境界は[§8.3.1](#831-p30-advanced-public-with_domain-境界)で確認する。
 
@@ -847,7 +768,7 @@ setterの呼出し後に使えるのは、返されたbuilder ownerである。p
 
 未指定値は実装で定義した既定値へ解決する。`finish`は一度だけ診断値を確定し、builderをowned `Diagnostic`へ移す。未finishのbuilderも通常のscope退出で解放される。finish後のbuilder利用と二重finishは、型検査またはversioned runtime handle検査で拒否し、raw pointerのuse-after-freeへ進ませない。
 
-**共通モデルへの射影:** builderは、`GuardDiagnostic`、parse由来診断、collections由来診断を同じ公開構造へ寄せる。`with_span`、`with_severity`、`with_domain`、`with_code`は、各サブシステムが下位診断を公開面へ射影する最小構成である。`finish`で得る公開23 fieldの値と、内部のcompact projectionを同一視しない。
+**共通モデルへの射影:** builderは、`GuardDiagnostic`、parse由来診断、collections由来診断を同じ公開構造へ寄せる。`with_span`、`with_severity`、`with_domain`、`with_code`は、各サブシステムが下位診断を公開面へ射影する最小構成である。`finish`で得る公開21 fieldの値と、内部のcompact projectionを同一視しない。
 
 **実装との照合:** 一意所有の検査がimport aliasの綴りで変わる差と、MIRでsetter前のownerを再利用できる差はF221、MIRのfinish結果と公開shapeの差はF222で追跡する。`hint_text`がMIRで空・空白の入力を拒否する差はF223に残し、新しい入力条件にしない。engineごとの利用可能範囲と、型受理・実行・checked pilot ABIの証拠はF215に従って分ける。
 
@@ -865,7 +786,7 @@ setterの呼出し後に使えるのは、返されたbuilder ownerである。p
 
 診断を作ることと、作った診断を外へ出すことを分ける。`builder`、setter、`finish`はpure操作であり、`@pure`の処理でも診断値を構築・確定できる。`finish`が返すのは完成済みの`Diagnostic`であり、この時点で出力・収集・LSP送信・監査送信は行わない。
 
-発行は`emit`などの効果を持つ層が担う。`std.errors.diagnostic.emit`は完成済みの診断を借用し、io効果を伴ってsinkへ送る。`attach_audit`で監査情報を付けることも、その情報をaudit sinkへ送ることとは別である。CLI/LSPへの写像と監査sinkの契約は[std.system §4 `std.system.diagnostics`](../system/reference.md#4-stdsystemdiagnostics-cli--lsp-統合の最小契約)と[同章§8 監査の送出・失敗方針](../system/reference.md#8-stdsystemaudit-auditerror-と-auditpolicy)を参照する。
+発行は`emit`などの効果を持つ層が担う。`std.errors.diagnostic.emit`は完成済みの診断を借用し、io効果を伴ってsinkへ送る。CLI/LSPへの写像と監査sinkの契約は[診断の出力](../../../runtime/reference/diagnostics-audit-capabilities.md#4-stdsystemdiagnostics-cli--lsp-統合の最小契約)と[同章§8 監査の送出・失敗方針](../../../runtime/reference/diagnostics-audit-capabilities.md#8-stdsystemaudit-auditerror-と-auditpolicy)を参照する。
 
 `tap_diag`や`tap_err`でパイプライン中に診断の観測・収集を挟む場合も、診断値の構築と実際の送出を区別する。特に`tap_err`の効果はcallbackに従い、名前だけを理由に送出効果が付くわけではない。元の値を保持する契約は[§2.3](#23-契約と遅延評価)と[§8.5](#85-result--option-連携)に従う。
 
@@ -910,7 +831,6 @@ type ParseDiagnosticOptions = {
   domain: Option<DiagnosticDomain>,
   code: Option<string>,
   locale: Option<Locale>,
-  audit: Option<AuditEnvelope>,
   input_name: Option<string>,
   attach_span_trace: bool,
 }
@@ -926,7 +846,6 @@ fn from_parse_errors(errs: List<ParseError>, opts: ParseDiagnosticOptions) -> Li
 | --- | --- |
 | `severity`, `domain`, `code` | 診断の重大度、責務領域、識別コード |
 | `locale`, `input_name` | 表示ロケールと解析対象の入力名 |
-| `audit` | 診断に結び付ける監査情報 |
 | `attach_span_trace` | `true`の場合、rule stackやcommitted境界を`span_trace`へ転写してよい。転写自体は必須ではない |
 
 既定設定の入口は`parse_error_defaults()`であり、domainの既定は`Parser`である。recoverabilityの既定値と`extensions["recover"]`の最小転写規約も、このプリセットの対象とする。Parser固有の監査キーと拡張情報は[§8.11](#811-parser-プリセット)で確認する。
@@ -937,14 +856,14 @@ fn from_parse_errors(errs: List<ParseError>, opts: ParseDiagnosticOptions) -> Li
 
 **実装との照合:** 現在のRust内部変換は、オプション引数のない`from_parse_error(&ParseError)`とslice版である。公開Remlの2引数宣言との接続はF225に残す。内部変換が保持する情報と、typedな回復情報からの転写が不足する範囲はF228で追跡し、内部変換の既定値を公開契約の未決定部分へそのまま採用しない。
 
-### 8.7 `std.system.diagnostics` への橋渡し: エラーコードカタログ
+### 8.7診断の出力への橋渡し: エラーコードカタログ
 
 エラーコードカタログは、parser、runtime、async、platformなどのコード体系を、説明文やドキュメントへの導線とともに公開するregistryである。診断値の意味と、カタログの管理を次のように分担する。
 
 | 担当 | 責務 |
 | --- | --- |
 | `std.errors.diagnostic` | `Diagnostic.code`と`domain`の意味、カタログなしでも構築できる共通診断モデル |
-| `std.system.diagnostics` | 名前付きカタログの登録・解決と、コード説明・ドキュメントへの導線 |
+| 診断の出力 | 名前付きカタログの登録・解決と、コード説明・ドキュメントへの導線 |
 | CLI / LSP / docs生成 | カタログを解決し、表示に必要な説明や参照先を得る |
 
 次の宣言はregistry側の操作を示す。カタログ名で`DiagnosticCatalog`を選び、その中のコード文字列から`DiagnosticTemplate`を引く。
@@ -1009,7 +928,7 @@ enum PreludeGuardKind = Ensure | EnsureNotNull
 
 ### 8.9 監査キー規約
 
-[§8.8](#88-prelude-ガード診断)のPreludeガード診断は、`Diagnostic.audit_metadata`に次の5キーを必ず残す。キーを保持する義務と、その値に`null`を許す条件を分ける。
+[§8.8](#88-prelude-ガード診断)のPreludeガード診断は、内部の監査メタデータに次の5キーを必ず残す。キーを保持する義務と、その値に`null`を許す条件を分ける。
 
 | 監査キー | 元のガード情報 | 値の扱い |
 | --- | --- | --- |
@@ -1019,7 +938,7 @@ enum PreludeGuardKind = Ensure | EnsureNotNull
 | `core.prelude.guard.stage` | `stage` | 未設定なら、キーを残して値を`null`にする |
 | `core.prelude.guard.module` | `module_path` | 未設定なら、キーを残して値を`null`にする |
 
-`pointer_class`、`stage`、`module`が未設定でも、キー自体を省略してはならない。値を`null`にして監査スキーマの列を安定させる。これは個々のキーの値に対する規則であり、`audit_metadata`全体を`null`にする規則ではない。
+`pointer_class`、`stage`、`module`が未設定でも、キー自体を省略してはならない。値を`null`にして監査スキーマの列を安定させる。これは個々のキーの値に対する規則であり、監査メタデータ全体を`null`にする規則ではない。
 
 `ensure_not_null`による境界失敗も、`std.interop` / `std.platform`側のnullability監査キーと区別できるよう、互換観測キーの`core.prelude.*`名前空間を維持する。現行Rustの`prelude.guard.*`との差と、既存consumerとの同期はF230で追跡する。
 
@@ -1031,7 +950,6 @@ enum PreludeGuardKind = Ensure | EnsureNotNull
 | --- | --- |
 | `Diagnostic.domain` | 診断が属する責務領域 |
 | `Diagnostic.code` | 設定した診断コードが表す失敗 |
-| `audit_metadata` | 監査・検索・相関に使う情報 |
 | `extensions[...]` | CLI / LSPなどが使う構造化情報 |
 
 正準プリセットとして`Parser`、`Effect`、`Net`、`Type`を固定する。この4値を`DiagnosticDomain`の全種類と混同しない。domainの全variantは[§8.2](#82-diagnosticdomain-と拡張語彙)、`Bridge`との関係は[§8.13](#813-type--bridge-プリセット)、`Target` / `Runtime`の境界規則は[§8.15](#815-target--runtime-境界)を参照する。
@@ -1123,7 +1041,7 @@ Target側の正準コードは`target.profile.missing`、`target.abi.mismatch`�
 
 Runtime側の正準コードは`bridge.contract.violation`、`bridge.stage.experimental`、`bridge.stage.backpressure`、`bridge.target.mismatch`、`bridge.audit.missing_event`、`bridge.diff.invalid`である。ここに挙げた`bridge.*`コードは、runtime境界の失敗を`Runtime`へ分類するためのコードである。
 
-bridge固有のtarget profile照合と、その結果を診断へ渡す責務は[std.system §30.1](../system/reference.md#301-bridge-と-target-の責務境界)に従う。FFI契約の情報は[§8.13](#813-type--bridge-プリセット)、TargetとRuntime Bridgeの拡張情報は次の2節で確認する。
+bridge固有のtarget profile照合と、その結果を診断へ渡す責務は[std.system §30.1](../../../runtime/reference/diagnostics-audit-capabilities.md#301-bridge-と-target-の責務境界)に従う。FFI契約の情報は[§8.13](#813-type--bridge-プリセット)、TargetとRuntime Bridgeの拡張情報は次の2節で確認する。
 
 ### 8.16 `Target` 拡張の最小フィールド
 
@@ -1142,7 +1060,7 @@ bridge固有のtarget profile照合と、その結果を診断へ渡す責務は
 
 ### 8.17 `Runtime Bridge` 拡張の最小フィールド
 
-`Diagnostic.extensions["bridge"]`には、次のfieldを保持してよい。転写元のruntime側正規化データは、[std.system §30.2の`BridgeDiagnosticInfo`](../system/reference.md#302-bridge-診断へ供給する最小情報)で定める。
+`Diagnostic.extensions["bridge"]`には、次のfieldを保持してよい。転写元のruntime側正規化データは、[std.system §30.2の`BridgeDiagnosticInfo`](../../../runtime/reference/diagnostics-audit-capabilities.md#302-bridge-診断へ供給する最小情報)で定める。
 
 | field | 保持する情報 |
 | --- | --- |
@@ -1163,7 +1081,7 @@ bridge固有のtarget profile照合と、その結果を診断へ渡す責務は
 
 診断用の7field、正規化データ、監査キーへの対応と供給元はF233で追跡する。Rust側の正規化・metadata helperの動作確認を、完成済み`Diagnostic`や監査sinkへの転写の確認へ広げない。
 
-bridgeの取得・検証・再読込フローは[std.system §30 `std.system.runtime`](../system/reference.md#30-stdsystemruntime-runtime-bridge)を正本とする。本章の責務は、そこで得た情報を診断へ射影することである。
+bridgeの取得・検証・再読込フローは[能力の検査](../../../runtime/reference/diagnostics-audit-capabilities.md#30-stdsystemruntime-runtime-bridge)を正本とする。本章の責務は、そこで得た情報を診断へ射影することである。
 
 ### 8.18 `AsyncError` と診断統合の境界
 
@@ -1171,7 +1089,7 @@ bridgeの取得・検証・再読込フローは[std.system §30 `std.system.run
 
 `AsyncError`の型と原因列は[std.concurrency §12](../concurrency/reference.md#12-stdconcurrencytask-asyncerror-契約)、task scope・supervisor・schedulerなどの実行モデルは同章を正本とする。本章は、診断の共通構造、拡張情報、正準コードと共有metadataへの射影を定める。[std.concurrency §16](../concurrency/reference.md#16-stdconcurrencytask-asyncerror-の診断統合)で定める`std.system`側の射影責務と併せて確認する。
 
-診断値の構築と実際の発行の区別は[§8.4](#84-ピュア構築と発行責務の分離)、CLI / LSPへの写像は[std.system §4](../system/reference.md#4-stdsystemdiagnostics-cli--lsp-統合の最小契約)に従う。本節で非同期処理の実行・取消し・再起動の規則を追加しない。
+診断値の構築と実際の発行の区別は[§8.4](#84-ピュア構築と発行責務の分離)、CLI / LSPへの写像は[std.system §4](../../../runtime/reference/diagnostics-audit-capabilities.md#4-stdsystemdiagnostics-cli--lsp-統合の最小契約)に従う。本節で非同期処理の実行・取消し・再起動の規則を追加しない。
 
 ### 8.19 `AsyncDiagnosticExtension`
 
@@ -1241,45 +1159,17 @@ supervisorの正準コードは`async.supervisor.capability_missing`、`async.su
 
 `Option.match` / `Result.match`の返値に`AuditEvent`や監査metadataを載せる場合、診断と監査で同じ分岐条件を共有する。欠損や失敗を診断にした条件と、対応する監査情報を記録する条件を揃える。
 
-`change_set`、`audit_id`、関連metadataは、本章の診断builderと`std.system`の監査envelopeを通じて正規化する。監査情報を保持する`AuditEnvelope`の内容は[std.system §6](../system/reference.md#6-stdsystemaudit-auditenvelope)、イベントの種別を表す`AuditEvent`は[同章§7](../system/reference.md#7-stdsystemaudit-auditevent)を正本とする。イベント種別と、それに関連付けるenvelopeを区別する。
+`change_set`、`audit_id`、関連metadataは、本章の診断builderと`std.system`の監査envelopeを通じて正規化する。監査情報を保持する`AuditEnvelope`の内容は[std.system §6](../../../runtime/reference/diagnostics-audit-capabilities.md#6-stdsystemaudit-auditenvelope)、イベントの種別を表す`AuditEvent`は[同章§7](../../../runtime/reference/diagnostics-audit-capabilities.md#7-stdsystemaudit-auditevent)を正本とする。イベント種別と、それに関連付けるenvelopeを区別する。
 
 診断と監査を個別の規約で構築せず、共通helperを経由して同じキー体系へ揃えることを推奨する。この推奨だけで特定の統合APIや自動送信先が定まるわけではない。返値とhelperの対応はF236、監査情報の付与と発行の区別は[§8.3](#83-診断生成ヘルパ)・[§8.4](#84-ピュア構築と発行責務の分離)で確認する。
 
 ### 8.23 運用上の指針
 
-失敗を公開診断へ渡す境界では、`Result.match`から`Diagnostic`を返し、構造化情報を維持する。表示文字列だけを返して、元の失敗理由や補足情報を失わないようにする。公開構造と各fieldの役割は[§8.1](#81-diagnostic-完全構造)、CLI / LSPへの写像は[std.system §4](../system/reference.md#4-stdsystemdiagnostics-cli--lsp-統合の最小契約)に従う。
+失敗を公開診断へ渡す境界では、`Result.match`から`Diagnostic`を返し、構造化情報を維持する。表示文字列だけを返して、元の失敗理由や補足情報を失わないようにする。公開構造と各fieldの役割は[§8.1](#81-diagnostic-完全構造)、CLI / LSPへの写像は[std.system §4](../../../runtime/reference/diagnostics-audit-capabilities.md#4-stdsystemdiagnostics-cli--lsp-統合の最小契約)に従う。
 
 `Option.match`で欠損を診断へ昇格する場合は、後段で再試行できるか、利用者による入力修正が必要かをseverityやhintへ反映する。欠損を通常の分岐として扱うかどうかの判断は前々節に従い、すべての`None`を一律にエラーへ変えない。
 
 `std.errors.result.tap_err`や`std.errors.option.tap_some`で観測を挟む場合も、最終的な公開エラー面は共通`Diagnostic`へ正規化する。`tap_*`は元のvariantと内包値を保つ操作であり、診断への型変換や実際の送出は、それを担う処理で行う。callbackの条件・効果と観測後の値は[§2.2](#22-基本操作)・[§2.3](#23-契約と遅延評価)、観測から診断へ変換する構成は[§5](#5-パターン補助と診断連携)で確認する。正準名の`tap_*`呼出しとPrelude表記の実装差もF237に含める。
-
-### 8.24 `CollectError` と diagnostics 統合境界
-
-`std.collections.*`で発生した`CollectError`を公開診断へ渡すときは、本章の共通`Diagnostic`へ正規化する。収集結果と失敗の公開型、監査情報を保持する契約は[std.collections §5.1](../collections/reference.md#51-公開収集結果エラー型)を正本とする。
-
-`Diagnostic`と`AuditEnvelope`を同時に組み立てる統合APIは、`std.system.diagnostics`側の責務である。診断の共通構造は本章、監査envelopeの内容は[std.system §6](../system/reference.md#6-stdsystemaudit-auditenvelope)で定める。
-
-次は、仮称`Collections.audit_bridge`の宣言断片である。`DuplicateKey`、`OutOfMemory`、順序再配置の注記を、診断と監査で共通のキー体系へ移す互換helperを表す。仮称を、そのまま現在の正準import名や利用可能な公開APIとみなさない。
-
-```reml
-fn audit_bridge(
-  err: CollectError,
-  span: Option<Span>,
-  metadata: Map<string, JsonValue>
-) -> (Diagnostic, AuditEnvelope)
-```
-
-この統合で診断へ渡す情報は`severity`、`hint`、`related_keys`、`span`である。監査側では`audit_id`、`change_set`、`metadata["collections.ordering"]`などを共有する。これらは情報の対応を示す語彙であり、すべてが公開`Diagnostic`の同名fieldとして定義されているわけではない。共通構造への具体的な対応は[§8.1](#81-diagnostic-完全構造)とF238で照合する。
-
-| 収集処理 | 診断・監査へ反映する情報 |
-| --- | --- |
-| `MapCollector` / `SetCollector`の`DuplicateKey` | 衝突したキー |
-| `TableCollector` | 入力順を保った失敗位置 |
-| `VecCollector` | 確保失敗や容量制限 |
-
-Parse / Config / Data側がcollections由来のエラーを診断へ変換する場合も、このbridgeと同じ語彙を使う。下位の失敗を表示文字列だけへ潰さず、診断と監査の対応を保つ。
-
-**定義・実装を照合する境界:** 仮称helperの正準入口、宣言中の`JsonValue`と共通JSON型、診断情報のfieldへの写像をF238へ引き継ぐ。Rust内部の`GuardDiagnostic`への変換やcollections差分の`ChangeSet`生成を、上の`(Diagnostic, AuditEnvelope)`を返す統合APIの実装確認にはしない。構築と実際の送出の区別は[§8.4](#84-ピュア構築と発行責務の分離)に従う。
 
 ## 9. 公開MIRの組込みADT操作
 

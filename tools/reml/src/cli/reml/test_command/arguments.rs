@@ -7,9 +7,6 @@ use super::super::{fail, BTreeMap};
 pub(super) struct ModeArguments {
     pub(super) report: String,
     pub(super) list: bool,
-    pub(super) update_snapshots: bool,
-    pub(super) snapshot_name: Option<String>,
-    pub(super) candidate: Option<String>,
     pub(super) compat_main: bool,
     pub(super) inputs: Vec<String>,
 }
@@ -18,9 +15,6 @@ impl Default for ModeArguments {
         Self {
             report: "human".to_string(),
             list: false,
-            update_snapshots: false,
-            snapshot_name: None,
-            candidate: None,
             compat_main: false,
             inputs: Vec::new(),
         }
@@ -117,14 +111,10 @@ impl Arguments {
                 "--experimental-effects" | "--effect-stage" => {
                     execution::parse(&mut parsed.execution, args, &mut index)
                 }
-                "--update-snapshots" | "--snapshot-name" | "--candidate" => {
-                    mode::parse(&mut parsed.mode, args, &mut index)
-                }
                 "--compat-main" => mode::parse(&mut parsed.mode, args, &mut index),
                 "--runtime" => mode::parse(&mut parsed.mode, args, &mut index),
                 "--help" | "-h" => {
                     println!("usage: reml test [--list] [--id TEST_ID|--failed] [--filter TEXT] [--tag TAG] [--allow-empty] [--ignored] [--shuffle] [--seed N] [--shard INDEX/TOTAL] [--retry N] [--suite-timeout-ms N] [--infrastructure-timeout-ms N] [--cleanup-timeout-ms N] [--engine aot|llvm_jit|mir] [--profile normal|deterministic|debug|const] [--capability NAME] [--env KEY=VALUE] [--io-fixture PATH] [--experimental-effects] [--effect-stage STAGE] [--compat-main|--runtime smoke] [--report human|json|ndjson|junit] SOURCE ...");
-                    println!("       reml test --update-snapshots --id TEST_ID --snapshot-name NAME --candidate FILE SOURCE");
                     println!("       reml test --apply-snapshot FILE --approve-digest SHA256");
                     std::process::exit(0);
                 }

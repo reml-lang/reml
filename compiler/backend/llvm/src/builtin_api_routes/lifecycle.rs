@@ -1,13 +1,13 @@
 //! Classifies ownership and lifecycles from borrowed type tokens and generated contracts.
 use super::{
-    generated_v3_collections, generated_v3_concurrency, generated_v3_db, generated_v3_encode,
+    generated_v3_collections, generated_v3_concurrency, generated_v3_encode,
     generated_v3_errors, generated_v3_interop, generated_v3_interop_platform, generated_v3_io,
     generated_v3_math, generated_v3_net, generated_v3_parse, generated_v3_path,
     generated_v3_platform, generated_v3_random_crypto_identity, generated_v3_system,
-    generated_v3_testing_tooling, generated_v3_text, generated_v3_time, generated_v3_tools,
+    generated_v3_testing_tooling, generated_v3_text, generated_v3_time,
 };
 
-/// Ownership ABI for backend lowering, generated from the type semantics catalog.
+/// Ownership ABI for backend lowering, generated from the type lifecycle table.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(in crate::codegen) struct TypeLifecycleAbi {
     pub canonical_name: &'static str,
@@ -16,7 +16,6 @@ pub(in crate::codegen) struct TypeLifecycleAbi {
     pub drop_strategy: &'static str,
     pub retain_symbol: Option<&'static str>,
     pub release_symbol: Option<&'static str>,
-    pub backend_lowering_status: &'static str,
 }
 
 impl TypeLifecycleAbi {
@@ -34,7 +33,6 @@ impl TypeLifecycleAbi {
             && self.drop_strategy == "last-owner-release"
             && self.retain_symbol.is_some()
             && self.release_symbol.is_some()
-            && !self.backend_lowering_status.is_empty()
     }
 
     /// Checks whether lowering recognizes the declaration as a uniquely owned pointer carrier.
@@ -48,7 +46,6 @@ impl TypeLifecycleAbi {
             )
             && self.retain_symbol.is_none()
             && self.release_symbol.is_some()
-            && !self.backend_lowering_status.is_empty()
     }
 
     /// Checks whether a managed pointer must be released at the end of its lexical scope.
@@ -67,7 +64,6 @@ macro_rules! resolve_generated_type_lifecycle {
                 drop_strategy: entry.drop_strategy,
                 retain_symbol: entry.retain_symbol,
                 release_symbol: entry.release_symbol,
-                backend_lowering_status: entry.backend_lowering_status,
             };
             if $resolved.replace(candidate).is_some() {
                 return None;
@@ -84,7 +80,6 @@ fn resolve_type_lifecycle_exact(canonical_name: &str) -> Option<TypeLifecycleAbi
     let mut resolved = None;
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_collections);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_concurrency);
-    resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_db);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_encode);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_errors);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_interop);
@@ -104,7 +99,6 @@ fn resolve_type_lifecycle_exact(canonical_name: &str) -> Option<TypeLifecycleAbi
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_text);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_testing_tooling);
     resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_time);
-    resolve_generated_type_lifecycle!(resolved, canonical_name, generated_v3_tools);
     resolved
 }
 
@@ -146,7 +140,6 @@ fn resolve_official_db_type_lifecycle(type_token: &str) -> Option<TypeLifecycleA
         drop_strategy: "last-owner-release",
         retain_symbol: Some("inc_ref"),
         release_symbol: Some("dec_ref"),
-        backend_lowering_status: "official-package-versioned-lifecycle",
     })
 }
 
@@ -164,7 +157,6 @@ fn resolve_official_archive_type_lifecycle(type_token: &str) -> Option<TypeLifec
         drop_strategy: "last-owner-release",
         retain_symbol: Some("inc_ref"),
         release_symbol: Some("dec_ref"),
-        backend_lowering_status: "official-package-versioned-lifecycle",
     })
 }
 
@@ -178,7 +170,6 @@ fn resolve_official_time_type_lifecycle(type_token: &str) -> Option<TypeLifecycl
         drop_strategy: "last-owner-release",
         retain_symbol: Some("reml_official_time_value_retain_v1"),
         release_symbol: Some("reml_official_time_value_release_v1"),
-        backend_lowering_status: "official-package-versioned-lifecycle",
     })
 }
 
@@ -187,7 +178,7 @@ fn resolve_official_text_type_lifecycle(type_token: &str) -> Option<TypeLifecycl
     let nominal = token.strip_prefix("official.text.").unwrap_or(token);
     if matches!(
         nominal,
-        "Regex" | "Template" | "SecureTemplate" | "TemplateFilters"
+        "Regex" | "Template" | "TemplateFilters"
     ) {
         return Some(TypeLifecycleAbi {
             canonical_name: "official.text.compiled-owner",
@@ -196,7 +187,6 @@ fn resolve_official_text_type_lifecycle(type_token: &str) -> Option<TypeLifecycl
             drop_strategy: "last-owner-release",
             retain_symbol: Some("reml_official_text_value_retain_v1"),
             release_symbol: Some("reml_official_text_value_release_v1"),
-            backend_lowering_status: "official-package-versioned-lifecycle",
         });
     }
     let owned_result = nominal.starts_with("Result<")
@@ -208,7 +198,6 @@ fn resolve_official_text_type_lifecycle(type_token: &str) -> Option<TypeLifecycl
         drop_strategy: "scope-release",
         retain_symbol: None,
         release_symbol: Some("reml_official_text_value_release_v1"),
-        backend_lowering_status: "official-package-versioned-release",
     })
 }
 
@@ -222,7 +211,6 @@ fn resolve_official_testing_type_lifecycle(type_token: &str) -> Option<TypeLifec
         drop_strategy: "scope-release",
         retain_symbol: None,
         release_symbol: Some("reml_official_testing_value_release_v1"),
-        backend_lowering_status: "official-package-versioned-release",
     })
 }
 
@@ -253,7 +241,6 @@ fn resolve_system_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
             drop_strategy: "scope-release",
             retain_symbol: None,
             release_symbol: Some("reml_profile_system_value_release_v1"),
-            backend_lowering_status: "runtime-profile-versioned-release",
         });
     }
     None
@@ -271,7 +258,6 @@ fn resolve_net_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
             drop_strategy: "scope-release",
             retain_symbol: None,
             release_symbol: Some("reml_profile_net_value_release_v1"),
-            backend_lowering_status: "runtime-profile-versioned-release",
         });
     }
     None
@@ -324,7 +310,6 @@ fn resolve_package_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
             drop_strategy: "scope-release",
             retain_symbol: None,
             release_symbol: Some("reml_profile_package_value_release_v1"),
-            backend_lowering_status: "runtime-profile-versioned-release",
         });
     }
     None
@@ -343,7 +328,6 @@ fn resolve_service_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
             drop_strategy: "scope-release",
             retain_symbol: None,
             release_symbol: Some("reml_profile_service_value_release_v1"),
-            backend_lowering_status: "runtime-profile-versioned-release",
         });
     }
     None
@@ -372,7 +356,6 @@ fn resolve_platform_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
             drop_strategy: "scope-release",
             retain_symbol: None,
             release_symbol: Some("reml_profile_platform_value_release_v1"),
-            backend_lowering_status: "runtime-profile-versioned-release",
         });
     }
     None
@@ -388,7 +371,6 @@ fn resolve_web_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
             drop_strategy: "scope-release",
             retain_symbol: None,
             release_symbol: Some("reml_profile_web_value_release_v1"),
-            backend_lowering_status: "runtime-profile-versioned-release",
         });
     }
     if matches!(web_nominal, "WebResponse" | "WebStorage") {
@@ -399,7 +381,6 @@ fn resolve_web_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
             drop_strategy: "last-owner-release",
             retain_symbol: Some("inc_ref"),
             release_symbol: Some("dec_ref"),
-            backend_lowering_status: "runtime-profile-generic-arc",
         });
     }
     None
@@ -418,7 +399,6 @@ fn resolve_gpu_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
             drop_strategy: "scope-release",
             retain_symbol: None,
             release_symbol: Some("reml_profile_gpu_value_release_v1"),
-            backend_lowering_status: "runtime-profile-versioned-release",
         });
     }
     None
@@ -438,7 +418,6 @@ fn resolve_gui_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
             drop_strategy: "scope-release",
             retain_symbol: None,
             release_symbol: Some("reml_profile_gui_value_release_v1"),
-            backend_lowering_status: "runtime-profile-versioned-release",
         });
     }
     None
@@ -458,7 +437,6 @@ fn resolve_audio_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
             drop_strategy: "last-owner-release",
             retain_symbol: Some("inc_ref"),
             release_symbol: Some("dec_ref"),
-            backend_lowering_status: "runtime-profile-generic-arc",
         }),
         "AudioSession" | "AudioVoice" => Some(TypeLifecycleAbi {
             canonical_name: "profile.audio.opaque-value",
@@ -467,7 +445,6 @@ fn resolve_audio_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
             drop_strategy: "scope-release",
             retain_symbol: None,
             release_symbol: Some("reml_profile_audio_value_release_v1"),
-            backend_lowering_status: "runtime-profile-versioned-release",
         }),
         _ => None,
     }
@@ -483,7 +460,6 @@ fn resolve_media_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
             drop_strategy: "scope-release",
             retain_symbol: None,
             release_symbol: Some("reml_profile_media_value_release_v1"),
-            backend_lowering_status: "runtime-profile-versioned-release",
         });
     }
     None
@@ -499,7 +475,6 @@ fn resolve_host_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
             drop_strategy: "last-owner-release",
             retain_symbol: Some("inc_ref"),
             release_symbol: Some("dec_ref"),
-            backend_lowering_status: "runtime-profile-versioned-release",
         });
     }
     let (canonical_name, release_symbol) = match nominal {
@@ -517,6 +492,5 @@ fn resolve_host_profile_lifecycle(token: &str) -> Option<TypeLifecycleAbi> {
         drop_strategy: "scope-release",
         retain_symbol: None,
         release_symbol: Some(release_symbol),
-        backend_lowering_status: "runtime-profile-versioned-release",
     })
 }

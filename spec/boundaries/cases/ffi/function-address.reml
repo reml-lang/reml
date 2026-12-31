@@ -1,6 +1,6 @@
 // Reml の関数を、比較関数として C の `qsort` に渡す。
 use std.interop.c.function.FnPtr
-use std.interop.c.pointer as C
+use base.intrinsics as C
 
 extern "C" {
   fn malloc(size: u64) -> CMutPtr<i64>;

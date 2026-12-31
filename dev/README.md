@@ -16,12 +16,12 @@ Run commands from the repository root. For implementation changes, run the basic
 | Language rules, conformance, and standard library | `cargo xtask test spec/effects`, `cargo xtask test libraries/std/parse` |
 | Engine parity and distribution | `cargo xtask test tests/parity`, `cargo xtask distribution check` |
 | Documentation, books, and website | `cargo xtask docs check`, `cargo xtask docs build` |
-| Compiler dependencies and test input locations | `cargo xtask structure-check` |
+| Compiler dependencies, [standard library layers](../libraries/std/layers.md), and test input locations | `cargo xtask structure-check` |
 | Standard library declarations, implementations, and generated files | `cargo xtask stdlib-contract check` |
 | [Verified std.parse operations](../libraries/std/parse/api/README.md) | `cargo xtask parse-evidence check` |
 | Native libraries and provenance | `cargo xtask native-sources check` |
 
-See [standard API checks](stdlib_api/README.md), [native AOT verification](ci/native-aot/README.md), [LLVM and MLIR comparison](xtask/mlir/README.md), and [website generation](../docs/site/generator/README.md) for detailed instructions.
+See [standard library maintenance](../libraries/std/maintenance.md), [native AOT verification](ci/native-aot/README.md), [LLVM and MLIR comparison](xtask/mlir/README.md), and [website generation](../docs/site/generator/README.md) for detailed instructions.
 
 ## Where to put test inputs
 

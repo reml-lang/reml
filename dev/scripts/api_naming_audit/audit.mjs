@@ -75,7 +75,6 @@ const ownerByFile = {
   "std-db.md": "std.db",
   "std-interop.md": "std.interop",
   "std-platform.md": "std.platform",
-  "std-tools.md": "std.tools",
   "std-observability.md": "std.observability",
   "std-crypto-identity.md": "std.crypto/std.identity",
   "std-testing.md": "std.testing",

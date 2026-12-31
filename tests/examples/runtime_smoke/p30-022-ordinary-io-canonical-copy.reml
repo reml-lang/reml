@@ -4,7 +4,7 @@ use std.io as IO
 use std.io.stream as Stream
 use std.path as Path
 
-fn main() -> int !{io, io_blocking} {
+fn main() -> int !{io, io.blocking} {
   let src: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p30-022-ordinary-public-io/runtime-fixture/source.txt")
   let dst: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p30-022-ordinary-public-io/runtime-fixture/copied.txt")
   let copied = IO.with_reader(src, reader => {

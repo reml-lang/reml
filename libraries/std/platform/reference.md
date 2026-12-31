@@ -13,7 +13,7 @@ OS固有の契約を調べる場合は、まず[§1の責務分担](#1-stdplatfo
 | ステータス | 正式仕様 |
 | 正準名 | `std.platform`, `std.platform.layering`, `std.platform.system`, `std.platform.windows`, `std.platform.mac`, `std.platform.posix` |
 | 役割 | OS 固有 API と native handle 契約を明示する境界系列 |
-| 契約参照モジュール | `std.system.runtime`, `std.system.audit`, `std.system.diagnostics`, `std.errors.diagnostic`, `std.interop`, `std.io`, `std.path`, `std.time` |
+| 契約参照モジュール | `std.errors.diagnostic`, `std.interop`, `std.io`, `std.path`, `std.time` |
 | 主な相互参照 | [Standard Library Overview](../stdlib-overview.md), [`std.system`](../system/reference.md), [`std.interop`](../interop/reference.md), [Standard Library Selection & Layering](../stdlib-selection-and-layering.md) |
 
 「正式仕様」は本章の契約の成熟度を示す。各API・engine・targetで実装・検証が済んでいることは、個別の実装・検証記録と分けて確認する。「契約参照モジュール」は、仕様を読むための参照先として扱う。
@@ -72,8 +72,8 @@ raw OS API や native handle のような、OS に直接結び付く契約は、
 | 確認する契約 | 参照先 |
 | --- | --- |
 | 診断（diagnostics）の code | [`std.errors.diagnostic`](../errors/reference.md#8-stderrorsdiagnostic) |
-| 監査相関 | [`std.system.audit`](../system/reference.md#6-stdsystemaudit-auditenvelope) |
-| capability gate | [`std.system.runtime`](../system/reference.md#20-stdsystemruntime-位置付けと初期-api-範囲) |
+| 監査相関 | [監査の記録](../../../runtime/reference/diagnostics-audit-capabilities.md#6-stdsystemaudit-auditenvelope) |
+| capability gate | [能力の検査](../../../runtime/reference/diagnostics-audit-capabilities.md#20-stdsystemruntime-位置付けと初期-api-範囲) |
 
 ## 2. `std.platform.layering`
 
@@ -131,7 +131,7 @@ OS 階層の下に置くモジュールには、次のような例がある。
 
 Capability ID の形式は `platform.<os>.<domain>.<op>` とする。形式の例は `platform.win32.file.create`、`platform.posix.process.spawn` である。
 
-公開モジュール名と Capability ID は、用途の異なる名前である。実際に登録・検証する ID は、[std.system §25の接続契約](../system/reference.md#25-stdsystemruntime-platform--interop-との接続)と個別 API の契約で確認する。
+公開モジュール名と Capability ID は、用途の異なる名前である。実際に登録・検証する ID は、[std.system §25の接続契約](../../../runtime/reference/diagnostics-audit-capabilities.md#25-stdsystemruntime-platform--interop-との接続)と個別 API の契約で確認する。
 
 ### 2.4 効果タグと監査キー
 
@@ -143,7 +143,7 @@ OS 直アクセスと上位 facade の監査契約を、次のように分ける
 | 監査メタデータ | 少なくとも `platform.api`、`platform.code`、`platform.target`、`platform.callsite` を含める |
 | 上位 facade の `std.platform.system` | 監査キーを引き継ぎつつ、利用者向け診断 code へ正規化する |
 
-効果の意味と型注釈は[効果と安全性](../../../spec/control/effects.md)、capability の登録と Stage 検証は[std.system §22.1](../system/reference.md#221-platform-capability-仕様参照)、監査 context とキー命名は[std.system §12](../system/reference.md#12-stdsystemaudit-platform-監査コンテキスト)を読み合わせる。個別 API からの監査出力と実装・target ごとの検証状況は、それぞれの実装・検証記録で確認する。
+効果の意味と型注釈は[効果と安全性](../../../spec/control/effects.md)、capability の登録と Stage 検証は[std.system §22.1](../../../runtime/reference/diagnostics-audit-capabilities.md#221-platform-capability-仕様参照)、監査 context とキー命名は[std.system §12](../../../runtime/reference/diagnostics-audit-capabilities.md#12-stdsystemaudit-platform-監査コンテキスト)を読み合わせる。個別 API からの監査出力と実装・target ごとの検証状況は、それぞれの実装・検証記録で確認する。
 
 ### 2.5 初期モジュールセット
 
@@ -187,11 +187,9 @@ frontend の互換 registry が返す alias には、個別に永続互換を宣
 | namespace | `std.platform` |
 | ABI variant | `reml-profile-platform-0.1-v1` |
 
-`capability`、`capability_detail`、`require` は `reml-profile-platform-capability-status-v2` を使う。実行側から起動時の付与を参照するIDを受け取る。
-
 artifact が解決されていない import は、`profile.artifact.required` で拒否する（fail-close）。`profile.host` や ambient OS provider を暗黙に読み込んではならない。
 
-**公開型と操作。** 次は型と7操作の宣言・署名断片である。
+**公開型と操作。** 次は型と4操作の宣言・署名断片である。
 
 ```reml
 trait PlatformHandle
@@ -203,18 +201,12 @@ opaque type PlatformRequest<T>
 
 fn adapter<T: PlatformHandle, U: PortableAdapter<T>>(handle: T)
   -> Result<U, (T, PlatformError)> !{platform}
-fn capability(id: CapabilityId) -> CapabilityStatus !{runtime}
-fn capability_detail(id: CapabilityId) -> CapabilityStatusDetail !{runtime}
 fn close<T: PlatformHandle>(handle: T) -> Result<(), PlatformError> !{platform}
 fn invoke<T: PlatformHandle, U>(handle: &write T, operation: PlatformOperation<U>)
   -> Result<U, PlatformError> !{platform}
 fn open<T: PlatformHandle>(request: PlatformRequest<T>)
   -> Result<T, PlatformError> !{platform}
-fn require(id: CapabilityId)
-  -> Result<CapabilityInfo, AvailabilityError> !{runtime}
 ```
-
-**型の identity。** `CapabilityId`、`CapabilityStatus`、`CapabilityStatusDetail` は [`std.system.runtime`](../system/reference.md)で定める。`profile.host` も同じ型を使う。`CapabilityInfo` と `AvailabilityError` は [`std.errors`のavailability契約](../errors/reference.md#33-availability-error)の型を使う。
 
 **操作ごとの契約。** owner は値の所有権、borrow は呼出中の借用を指す。
 
@@ -224,9 +216,6 @@ fn require(id: CapabilityId)
 | `close` | 成功・失敗の両結果で handle を消費する。active invoke があれば closing 状態へ進み、最後の mutable borrow が終わった時点で release をちょうど一度行う |
 | `invoke` | handle を呼出中だけ mutable borrow する。成功・error・panic の全出口で borrow generation を無効化する。operation descriptor 自体は borrowed で再利用できる |
 | `open` | request の provider ID、handle type fingerprint、有限 resource limit、必要 capability を commit 前に検証し、成功時だけ generation 付きの unique handle を発行する |
-| `capability` / `capability_detail` / `require` | 現在の実行対象、起動時のgrant、登録Stage、提供元を照会する。3操作は同じ条件で判定し、grantを生成しない |
-
-`std.platform.require` は利用可能なら `Ok(CapabilityInfo)`、権限・Stageの不足、対象未対応、提供元の欠落、判定不能の場合は理由を保持した `Err(AvailabilityError)` を返す。 `std.platform.capability_detail` は同じ理由、Capability ID、現在の実行対象を返す。マニフェストに要求と上限を追加する入口は [`profile.host.capability.require`](../../../runtime/profiles/host/reference.md#マニフェストと権限の付与)。
 
 `open` の request は、既存の[profile決定](decisions/p50-interop-platform-runtime-profile-multi-layer-gap-002-architecture-decision.md)に従い、変更せずに借用する。呼出後も再利用できる。
 
@@ -281,7 +270,7 @@ descriptor の欠落・重複・別 artifact の witness・layout 不一致は�
 | --- | --- | --- |
 | `process` | `Process.spawn`、`Process.wait`、`Process.kill` | [§3.4](#34-process) |
 | `signal` | `Signal.send`、`Signal.wait`、`Signal.raise` | [§3.5](#35-signal) |
-| `env` | `Env.get_env`、`Env.set_env`、`Env.remove_env`、`Env.platform_info` | [§3.6](#36-env) |
+| `env` | `Env.get_env`、`Env.set_env`、`Env.remove_env` | [§3.6](#36-env) |
 | `daemon` | `Daemon.daemonize`、`Daemon.write_pid_file` | [§3.7](#37-daemon) |
 
 ### 3.4 `process`
@@ -369,7 +358,7 @@ record 内の `Path`、`List`、`Map`、`string` は、その record が所有�
 | `cwd`、`env`、stdio redirect、`detach` の指定が provider に未接続 | `Unsupported` を返す |
 | `core.process` capability が存在しない | `Unsupported` を返す |
 
-capability gate と stage の検証は [`std.system.runtime`](../system/reference.md)を参照する。監査の event kind は `process.spawn`、`process.wait`、`process.kill`、`process.transfer` とし、`process.pid`、`process.command`、`process.exit_status` を必須 metadata とする。移転では `process.operation` に呼び出した入口を記録する。
+capability gate と stage の検証は [能力の検査](../../../runtime/reference/diagnostics-audit-capabilities.md)を参照する。監査の event kind は `process.spawn`、`process.wait`、`process.kill`、`process.transfer` とし、`process.pid`、`process.command`、`process.exit_status` を必須 metadata とする。移転では `process.operation` に呼び出した入口を記録する。
 
 ### 3.5 `signal`
 
@@ -422,11 +411,11 @@ fn Signal.raise(signal: Signal) -> Result<(), SignalError> // `effect {signal}`
 
 `Signal.wait` が成功してよいのは、OS 側の signal mask / wait backend が接続されている場合だけである。backend がない runtime は `Unsupported` を返し、signal `0` などの sentinel を受信成功として合成してはならない。
 
-**OS 依存情報の扱い。** raw signal code と signal 定数は、各 OS 節へ委譲する。`raw_code` は OS 依存の生値であり、監査ポリシーが許可しない限り `masked` 扱いとする。表示・transport は [`std.system.diagnostics`](../system/reference.md)を参照する。
+**OS 依存情報の扱い。** raw signal code と signal 定数は、各 OS 節へ委譲する。`raw_code` は OS 依存の生値であり、監査ポリシーが許可しない限り `masked` 扱いとする。表示・transport は [診断の出力](../../../runtime/reference/diagnostics-audit-capabilities.md)を参照する。
 
 ### 3.6 `env`
 
-この節は、環境変数の取得・変更と、directory・runtime 情報の取得を扱う。以下は公開型と関数の契約を示す宣言断片である。高水準の設定方針は [`std.system.config`](../system/reference.md)に委ねる。
+この節は、環境変数の取得・変更と、directory の取得を扱う。以下は公開型と関数の契約を示す宣言断片である。
 
 ```reml
 enum EnvErrorKind =
@@ -448,8 +437,6 @@ fn Env.remove_env(key: string) -> Result<(), EnvError>            // `effect {io
 fn Env.get_temp_dir() -> Result<Path, EnvError>                // `effect {io}`
 fn Env.cache_dir(app: string) -> Result<Path, EnvError>           // `effect {io}`
 fn Env.config_dir(app: string) -> Result<Path, EnvError>          // `effect {io}`
-fn Env.platform_info() -> PlatformInfo                         // `effect {runtime}`
-fn Env.has_capability(cap: CapabilityId) -> bool               // `effect {runtime}`
 ```
 
 **エラーの公開範囲。** `EnvErrorKind` は宣言に示す5 constructor からなる閉じた和型である。構築式とパターンでは `EnvErrorKind.InvalidEncoding` のように書く。`EnvError` は、environment 操作だけが生成できる nominal readonly record とする。利用者は `kind`、`message`、`key` を読み取れるが、同形の record literal から構築してはならない。runtime 内部の platform context は公開 field に含めない。
@@ -462,16 +449,6 @@ fn Env.has_capability(cap: CapabilityId) -> bool               // `effect {runti
 | `remove_env` | 空の key、`=` または NUL を含む key | `env.operation=remove`、`requested_by=std.platform.system.env.remove_env` |
 
 環境変更系 API は `AuditEvent::EnvMutation` を記録し、`env.operation`、`env.key`、`env.scope` を必須 metadata とする。上表の2操作では `env.key` に対象の key、`env.scope` に `process` を記録する。監査は変更成功後にだけ記録する。
-
-**runtime 情報の共有。** `has_capability()` と `platform_info()` は、[`std.system.runtime`](../system/reference.md)と Capability Registry / PlatformInfo の意味上の実装を共有する。それぞれの正準公開 API を保ち、source alias へ置き換えない。`std.platform` 側の各正準 ABI symbol から共有 owner へ forward し、独立した registry や別系統の carrier を作らない。
-
-`platform_info()` の返却値には、次の条件を適用する。
-
-| 対象 | 契約 |
-| --- | --- |
-| `PlatformInfo` | field 非公開の immutable snapshot とする |
-| native carrier の所有権 | 共有所有とする。束縛の copy は retain、lexical scope からの退出は release とし、明示的な close は公開しない |
-| target との整合 | `RunConfig.extensions["target"]` と整合させ、差異は target 診断へ正規化する |
 
 ### 3.7 `daemon`
 
@@ -530,7 +507,7 @@ fn Daemon.write_pid_file(path: Path, pid: ProcessId) -> Result<(), DaemonError> 
 
 ### 3.9 監査メタデータ境界
 
-`std.platform.system` は、[std.system §12の Platform 監査契約](../system/reference.md#12-stdsystemaudit-platform-監査コンテキスト)を正本とし、同じキーを利用する。記録条件を次のように区別する。
+`std.platform.system` は、[std.system §12の Platform 監査契約](../../../runtime/reference/diagnostics-audit-capabilities.md#12-stdsystemaudit-platform-監査コンテキスト)を正本とし、同じキーを利用する。記録条件を次のように区別する。
 
 | 記録条件 | 必須の監査キー |
 | --- | --- |
@@ -549,10 +526,9 @@ Darwin LLVM AOT の `env.set_env` と `env.remove_env` の成功イベントで�
 | --- | --- | --- |
 | 共通制度 API | `std.system.*` | [std.system](../system/reference.md) |
 | 診断コード | `std.errors.diagnostic` | [std.errors §8](../errors/reference.md#8-stderrorsdiagnostic) |
-| 診断の表示・transport | `std.system.diagnostics` | [std.system](../system/reference.md) |
+| 診断の表示・transport | 診断の出力 | [std.system](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 | OS 固有の handle・constant・raw code | 各 OS 節 | [Windows §4](#4-stdplatformwindows)・[macOS §5](#5-stdplatformmac)・[POSIX §6](#6-stdplatformposix) |
 | foreign ABI | `std.interop.*` | [std.interop](../interop/reference.md) |
-| 高水準の config policy | `std.system.config` | [std.system §16](../system/reference.md#16-stdsystemconfig-基本責務) |
 
 ### 3.11 `memory`
 

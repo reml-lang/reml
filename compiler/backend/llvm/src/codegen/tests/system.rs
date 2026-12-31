@@ -10,13 +10,6 @@ fn codec_boundary_converts_only_diagnostics() {
         "reml_std_io_encode_stream"
     ));
     assert!(!super::super::native_io_diagnostic_result(
-        "reml_std_io_log_io"
-    ));
-    assert_eq!(
-        super::super::native_source_callback_symbol("reml_std_io_log_io"),
-        "reml_std_io_log_io_source_v1"
-    );
-    assert!(!super::super::native_io_diagnostic_result(
         "reml_std_io_reader_open"
     ));
     assert!(super::super::native_io_error_result(
@@ -51,7 +44,6 @@ fn codec_boundary_converts_only_diagnostics() {
     assert!(inline.contains("record ABI conversion Diagnostic to_native=false"));
     assert!(inline.contains("record ABI conversion Span to_native=false"));
     assert!(inline.contains("record ABI conversion InputPosition to_native=false"));
-    assert!(inline.contains("record ABI conversion AuditEnvelope to_native=false"));
     assert!(inline.contains("__reml_record_list_"));
 }
 
@@ -119,75 +111,9 @@ fn result_constructors_delegate_reader_retention_to_the_runtime_once() {
 }
 
 #[test]
-fn darwin_arm64_lowers_related_diagnostic_strings_to_c_abi_arrays() {
-    let (_codegen, mut builder) = test_builder();
-    let value = EmittedValue {
-        ty: builder.string_type(),
-        operand: "%text".into(),
-        instrs: Vec::new(),
-    };
-    let normalized = normalize_darwin_arm64_string_call_arg(value, &mut builder);
-    assert_eq!(normalized.ty, "[2 x i64]");
-    let rendered = format!("{:?}", normalized.instrs);
-    assert!(rendered.contains("darwin_string_abi_addr"));
-    assert!(rendered.contains("[2 x i64]"));
-}
-
-#[test]
-fn five_managed_audit_and_config_types_lower_copies_and_scope_exits_symmetrically() {
+fn managed_cli_types_lower_copies_and_scope_exits_by_carrier() {
     let (_codegen, mut builder) = test_builder();
     let types = [
-        "AuditPolicy",
-        "AuditSink",
-        "AuditError",
-        "CompatibilityLayer",
-        "ConfigCompatibility",
-    ];
-    let mut retained_count = 0;
-    for (index, source_ty) in types.into_iter().enumerate() {
-        let original = MirPattern {
-            ty: None,
-            kind: MirPatternKind::Var {
-                name: format!("original_{index}"),
-            },
-        };
-        let copied = MirPattern {
-            ty: None,
-            kind: MirPatternKind::Var {
-                name: format!("copy_{index}"),
-            },
-        };
-        let operand = format!("%managed_{index}");
-        let moved = bind_pattern_operand(
-            &original,
-            operand.clone(),
-            "ptr".into(),
-            Some(source_ty),
-            false,
-            &mut builder,
-        );
-        let retained = bind_pattern_operand(
-            &copied,
-            operand,
-            "ptr".into(),
-            Some(source_ty),
-            true,
-            &mut builder,
-        );
-        assert!(!format!("{moved:?}").contains("inc_ref"), "{source_ty}");
-        retained_count += format!("{retained:?}").matches("inc_ref").count();
-    }
-    let released = emit_current_scope_managed_releases(None, &mut builder);
-    assert_eq!(retained_count, 5);
-    assert_eq!(format!("{released:?}").matches("dec_ref").count(), 10);
-}
-
-#[test]
-fn five_managed_config_and_cli_types_lower_copies_and_scope_exits_by_carrier() {
-    let (_codegen, mut builder) = test_builder();
-    let types = [
-        ("ResolveCompatOptions", "inc_ref", "dec_ref"),
-        ("ResolvedConfigCompatibility", "inc_ref", "dec_ref"),
         (
             "CliCommand<Str>",
             "reml_std_system_cli_command_retain_v1",
@@ -243,36 +169,6 @@ fn five_managed_config_and_cli_types_lower_copies_and_scope_exits_by_carrier() {
     for (source_ty, _, release_symbol) in types {
         assert!(released.contains(release_symbol), "{source_ty}: {released}");
     }
-}
-
-#[test]
-fn audit_emit_lowers_to_the_two_argument_diagnostic_and_sink_callback_abi() {
-    let (_codegen, mut builder) = test_builder();
-    let values =
-        [(1, "Diagnostic", "diagnostic"), (2, "AuditSink", "sink")].map(|(id, ty, summary)| {
-            MirExpr {
-                id,
-                span: None,
-                ty: ty.into(),
-                std_api_id: None,
-                runtime_call_id: None,
-                kind: MirExprKind::Identifier {
-                    summary: summary.into(),
-                },
-            }
-        });
-    let expr_map = values
-        .iter()
-        .map(|expr| (expr.id, expr))
-        .collect::<HashMap<_, _>>();
-    assert!(emit_builtin_call(BuiltinCallKind::AuditEmit, &[1], &expr_map, &mut builder).is_none());
-    let emitted = emit_builtin_call(BuiltinCallKind::AuditEmit, &[1, 2], &expr_map, &mut builder)
-        .expect("two-argument audit callback lowering");
-    let rendered = format!("{:?}", emitted.instrs);
-    assert!(
-        rendered.contains("@reml_std_system_audit_emit"),
-        "{rendered}"
-    );
 }
 
 #[test]
@@ -347,7 +243,6 @@ fn diagnostic_builder_operations_lower_to_versioned_abis() {
         (1, "Str", "text"),
         (2, "DiagnosticBuilder", "builder"),
         (3, "Hint", "hint"),
-        (4, "AuditEnvelope", "audit"),
         (5, "Diagnostic", "diagnostic"),
         (6, "DiagnosticDomain", "domain"),
         (7, "Severity", "severity"),
@@ -402,11 +297,6 @@ fn diagnostic_builder_operations_lower_to_versioned_abis() {
             "reml_std_errors_diagnostic_add_hint_v1",
         ),
         (
-            BuiltinCallKind::DiagnosticAttachAudit,
-            &[2, 4][..],
-            "reml_std_errors_diagnostic_attach_audit_v1",
-        ),
-        (
             BuiltinCallKind::DiagnosticFinish,
             &[2][..],
             "reml_std_errors_diagnostic_finish_v1",
@@ -415,11 +305,6 @@ fn diagnostic_builder_operations_lower_to_versioned_abis() {
             BuiltinCallKind::DiagnosticEmit,
             &[5][..],
             "reml_std_errors_diagnostic_emit_v1",
-        ),
-        (
-            BuiltinCallKind::DiagnosticsEmit,
-            &[5][..],
-            "reml_std_system_diagnostics_emit",
         ),
         (
             BuiltinCallKind::DiagnosticNewUuid,
@@ -444,12 +329,9 @@ fn diagnostic_builder_operations_lower_to_versioned_abis() {
         assert!(rendered.contains(symbol), "{kind:?}: {rendered}");
         let to_native = match kind {
             BuiltinCallKind::DiagnosticFinish => false,
-            BuiltinCallKind::DiagnosticEmit | BuiltinCallKind::DiagnosticsEmit => true,
             _ => continue,
         };
-        for record in ["Diagnostic", "AuditEnvelope"] {
-            let boundary = format!("record ABI conversion {record} to_native={to_native}");
-            assert!(rendered.contains(&boundary), "{kind:?}: {boundary}");
-        }
+        let boundary = format!("record ABI conversion Diagnostic to_native={to_native}");
+        assert!(rendered.contains(&boundary), "{kind:?}: {boundary}");
     }
 }

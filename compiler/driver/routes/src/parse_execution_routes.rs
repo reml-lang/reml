@@ -161,6 +161,6 @@ mod tests {
     fn rppeth_parse_matrix_preserves_canonical_routes_and_evidence_stages() {
         let rows = rows().expect("matrix parse");
         validate_rows(&rows).expect("matrix valid");
-        assert_eq!(rows.len(), 68);
+        assert_eq!(rows.len(), 56);
     }
 }

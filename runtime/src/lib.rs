@@ -22,24 +22,15 @@
 
 use net_http_abi::build_string_map_value;
 mod buffer_abi;
-mod contract_handle_abi;
 mod launch_capability_abi;
 mod native_io_effect;
 mod native_test_io;
-pub use contract_handle_abi::{
-    reml_rt_test_requirement_set_sample_v1, reml_runtime_list_singleton,
-};
-#[cfg(all(test, not(feature = "metrics")))]
-use contract_handle_abi::{ContractAbiListHandle, ContractAbiRequirementSetHandle};
 pub use launch_capability_abi::with_native_launch_capabilities;
 mod lowering_scalar_abi;
 pub use lowering_scalar_abi::{
     runtime_int_add_checked, runtime_int_div_checked, runtime_int_mul_checked,
     runtime_int_rem_checked, runtime_int_sub_checked, runtime_str_concat_parts,
 };
-mod tools_cst_owner_abi;
-pub use tools_cst_owner_abi::reml_parse_green_cst_release_v1;
-pub(crate) use tools_cst_owner_abi::store_cst_node_handle;
 mod async_error_abi;
 use async_error_abi::p50_receive_error;
 mod native_value_ownership;
@@ -131,60 +122,30 @@ pub use text_extensions_abi::{
     Regex_u002Erun, Regex_u002Eto_diagnostic, TemplateFilterRegistry_u002Eempty,
     Template_u002Ecompile, Template_u002Erender_to_string, Template_u002Eto_diagnostic,
 };
-mod tools_doc_abi;
-pub use tools_doc_abi::{
-    reml_runtime_std_text_doc_extract_v1, reml_runtime_std_text_doc_render_html_v1,
-    reml_runtime_std_text_doc_render_markdown_v1, reml_runtime_std_text_doc_run_doctest_v1,
-    Doc_u002Eextract, Doc_u002Erender_html, Doc_u002Erender_markdown, Doc_u002Erun_doctest,
-};
 mod text_pretty_abi;
 pub use text_pretty_abi::{
-    reml_closure_pretty_concat, reml_closure_pretty_cst_doc, reml_closure_pretty_cst_printer,
-    reml_closure_pretty_group, reml_closure_pretty_nest, reml_closure_pretty_render,
+    reml_closure_pretty_concat, reml_closure_pretty_group, reml_closure_pretty_nest, reml_closure_pretty_render,
     reml_closure_pretty_softline, reml_closure_pretty_text, reml_runtime_std_text_pretty_concat_v1,
-    reml_runtime_std_text_pretty_cst_doc_v1, reml_runtime_std_text_pretty_cst_printer_v1,
     reml_runtime_std_text_pretty_group_v1, reml_runtime_std_text_pretty_line_v1,
     reml_runtime_std_text_pretty_nest_v1, reml_runtime_std_text_pretty_render_v1,
     reml_runtime_std_text_pretty_softline_v1, reml_runtime_std_text_pretty_text_v1,
-    Pretty_u002Econcat, Pretty_u002Ecst_doc, Pretty_u002Ecst_printer, Pretty_u002Egroup,
+    Pretty_u002Econcat, Pretty_u002Egroup,
     Pretty_u002Enest, Pretty_u002Erender, Pretty_u002Esoftline, Pretty_u002Etext,
 };
-mod tools_lsp_syntax_abi;
-pub use tools_lsp_syntax_abi::{
-    std_tools_lsp_diagnostic, std_tools_lsp_diagnostic_related, std_tools_lsp_diagnostic_release,
-    std_tools_lsp_diagnostic_retain, std_tools_lsp_encode_publish,
-    std_tools_lsp_encode_publish_versioned, std_tools_lsp_position, std_tools_lsp_position_release,
-    std_tools_lsp_position_retain, std_tools_lsp_range, std_tools_lsp_range_release,
-    std_tools_lsp_range_retain, std_tools_lsp_server, std_tools_lsp_server_release,
-    std_tools_lsp_server_retain, std_tools_lsp_severity_error, std_tools_lsp_severity_hint,
-    std_tools_lsp_severity_information, std_tools_lsp_severity_release,
-    std_tools_lsp_severity_retain, std_tools_lsp_severity_warning, std_tools_lsp_utf16_character,
-    std_tools_syntax_apply_standard_capabilities, std_tools_syntax_collect,
-    std_tools_syntax_collect_with_source, std_tools_syntax_derive_model_release,
-    std_tools_syntax_derive_model_retain, std_tools_syntax_lsp_capabilities_release,
-    std_tools_syntax_lsp_capabilities_retain, std_tools_syntax_standard_capabilities,
-};
-#[cfg(test)]
-use tools_lsp_syntax_abi::{
-    StdToolsLspPositionHandle, StdToolsLspSeverityHandle, StdToolsSyntaxCapabilitiesHandle,
-    StdToolsSyntaxDeriveModelHandle, StdToolsSyntaxServerHandle,
-};
 mod text_carrier_abi;
-#[cfg(test)]
-use text_carrier_abi::runtime_doc_page_clone;
 #[cfg(test)]
 use text_carrier_abi::runtime_text_grapheme_seq_owner;
 pub(crate) use text_carrier_abi::runtime_text_locale_owner;
 #[cfg(test)]
 use text_carrier_abi::{
     release_text_opaque_owner, runtime_text_grapheme_owner, runtime_text_owner_payload,
-    RuntimeTextOpaqueOwner, TEXT_CST_PRINTER_OWNER_RELEASES, TEXT_DOC_OWNER_RELEASES,
+    RuntimeTextOpaqueOwner, TEXT_DOC_OWNER_RELEASES,
     TEXT_GRAPHEME_OWNER_RELEASES, TEXT_GRAPHEME_SEQ_OWNER_RELEASES, TEXT_LOCALE_OWNER_RELEASES,
     TEXT_OWNER_TEST_LOCK, TEXT_TEMPLATE_REGISTRY_OWNER_RELEASES,
 };
 
 #[cfg(test)]
-use text_carrier_abi::{runtime_pretty_cst_printer_owner, runtime_pretty_doc_owner};
+use text_carrier_abi::{runtime_pretty_doc_owner};
 
 mod text_format_abi;
 pub use text_format_abi::reml_runtime_std_text_format;
@@ -195,206 +156,29 @@ pub use text_utf8_decoder_abi::{
     reml_runtime_std_text_utf8_encode_v1, reml_runtime_std_text_utf8_feed_v1,
     reml_runtime_std_text_utf8_finish_v1,
 };
-mod tools_test_execution_abi;
-pub use tools_test_execution_abi::{
-    std_tools_test_assert_eq, std_tools_test_assert_eq_case, std_tools_test_assert_round_trip_case,
-    std_tools_test_assert_snapshot, std_tools_test_at_offset, std_tools_test_case,
-    std_tools_test_check, std_tools_test_error_expectation, std_tools_test_expectation_ast,
-    std_tools_test_expectation_ast_rest, std_tools_test_expectation_ast_span,
-    std_tools_test_expectation_error, std_tools_test_expectation_golden,
-    std_tools_test_expectation_metrics, std_tools_test_expectation_recovered, std_tools_test_fail,
-    std_tools_test_fuzz_bytes, std_tools_test_golden_case, std_tools_test_matcher_any,
-    std_tools_test_matcher_exact, std_tools_test_matcher_list, std_tools_test_matcher_pattern,
-    std_tools_test_matcher_record, std_tools_test_table_test,
-};
-mod tools_test_dsl_abi;
-mod tools_test_error_abi;
-pub use tools_test_dsl_abi::std_tools_test_test_parser;
-#[path = "diagnostics/availability.rs"]
-mod availability;
 mod callback;
 mod capability_abi_decode;
-mod system_capability_abi;
-pub use runtime_bridge_abi::reml_rt_test_register_bridge_sample_v1;
 use std::ffi::{c_char, c_void};
 #[cfg(test)]
 use std::sync::atomic::{AtomicUsize, Ordering};
-#[cfg(test)]
-use std::sync::Arc;
-pub use system_capability_abi::{
-    reml_runtime_capability_name, reml_runtime_has_capability, reml_runtime_has_target_capability,
-    reml_runtime_platform_capabilities, reml_runtime_platform_features,
-    reml_runtime_platform_variant, reml_runtime_runtime_capabilities,
-    reml_runtime_target_capabilities,
-};
 
-mod inspect_abi;
-#[cfg(not(feature = "metrics"))]
-pub(crate) use inspect_abi::record_observed_diagnostic;
-pub use inspect_abi::reml_rt_test_audit_metadata_v1;
-#[cfg(all(test, not(feature = "metrics")))]
-use inspect_abi::GATE14_DIAGNOSTIC_EMITS;
-#[cfg(not(feature = "metrics"))]
-pub use inspect_abi::{
-    reml_rt_test_build_inspect_diagnostic_v1, reml_rt_test_emit_inspect_audit_v1,
-    reml_rt_test_emit_inspect_diagnostic_v1, reml_runtime_inspect_build_payload_diagnostic,
-    reml_runtime_inspect_emit_payload_audit, reml_runtime_inspect_emitted_audit_event,
-    reml_runtime_inspect_emitted_diagnostic_code, reml_runtime_inspect_emitted_guard_delta,
-    reml_runtime_inspect_last_audit_event, reml_runtime_inspect_last_diagnostic_code,
-    reml_runtime_inspect_last_guard_delta, reml_runtime_inspect_observed_audit_event,
-    reml_runtime_inspect_observed_diagnostic_code, reml_runtime_inspect_observed_guard_delta,
-};
 
-pub use inspect_abi::{
-    reml_rt_test_inspect_audit_event_v1, reml_rt_test_inspect_limits_hint_v1,
-    reml_rt_test_inspect_registry_code_v1, reml_rt_test_inspect_scope_sample_v1,
-    reml_rt_test_public_inspect_scope_sample_v1, reml_runtime_inspect_audit_event,
-    reml_runtime_inspect_bridge_descriptor, reml_runtime_inspect_bridge_id,
-    reml_runtime_inspect_capability_id, reml_runtime_inspect_contract_seed,
-    reml_runtime_inspect_limits_hint, reml_runtime_inspect_payload_audit_event,
-    reml_runtime_inspect_payload_code, reml_runtime_inspect_payload_hint,
-    reml_runtime_inspect_registry_code, reml_runtime_inspect_requirement_set,
-    reml_runtime_inspect_stage_requirement,
-};
 
-pub use inspect_abi::{
-    reml_runtime_execution_metrics_registry, reml_runtime_execution_metrics_resolved_limits,
-    reml_runtime_execution_metrics_sub_scope, reml_runtime_execution_scope,
-    reml_runtime_inspect_scope_from_execution_scope, reml_runtime_metrics_registry_release,
-    reml_runtime_metrics_registry_retain,
-};
 
-pub use inspect_abi::{
-    reml_runtime_platform_info, reml_runtime_platform_info_release,
-    reml_runtime_platform_info_retain,
-};
-#[cfg(all(test, not(feature = "metrics")))]
-use inspect_abi::{
-    InspectAbiExecutionMetricsScopeHandle, InspectAbiMetricsRegistryHandle,
-    InspectAbiPlatformInfoHandle, InspectAbiResolvedLimitsHandle,
-};
 
-mod config_witness_abi;
-#[cfg(test)]
-use config_witness_abi::RuntimeConfigRecord;
 
-mod schema_abi;
-#[cfg(all(test, not(feature = "metrics")))]
-use schema_abi::migration_schema_from_value;
-#[cfg(all(test, not(feature = "metrics")))]
-use schema_abi::runtime_schema_arc_clone;
-pub use schema_abi::{
-    reml_runtime_column_stats_release, reml_runtime_column_stats_retain,
-    reml_runtime_compatibility_result_release, reml_runtime_compatibility_result_retain,
-    reml_runtime_data_patch_release, reml_runtime_data_patch_retain,
-    reml_runtime_data_schema_release, reml_runtime_data_schema_retain,
-    reml_runtime_schema_version_release, reml_runtime_schema_version_retain,
-};
-#[cfg(all(test, not(feature = "metrics")))]
-use schema_abi::{
-    runtime_registered_arc_clone, runtime_registered_arc_into_ptr, runtime_registered_arc_release,
-    RuntimeColumnStatsResultOwner, RuntimeCompatibilityResultHandle, RuntimeSchemaVersionHandle,
-    RUNTIME_COLUMN_STATS_HANDLES, RUNTIME_COLUMN_STATS_RESULT_OWNER_MAGIC,
-    RUNTIME_COMPATIBILITY_RESULT_HANDLES, RUNTIME_SCHEMA_HANDLES, RUNTIME_SCHEMA_PATCH_HANDLES,
-    RUNTIME_SCHEMA_VERSION_HANDLES,
-};
-#[cfg(test)]
-use schema_abi::{runtime_schema_into_ptr, RuntimeSchemaHandle};
 
-#[cfg(all(test, not(feature = "metrics")))]
-use schema_abi::RuntimeColumnStatsHandle;
 
-mod schema_mapping_abi;
-mod schema_patch_abi;
-#[cfg(all(test, not(feature = "metrics")))]
-use schema_abi::{
-    runtime_schema_patch_from_value, runtime_schema_patch_into_ptr, RuntimeSchemaPatchHandle,
-    RuntimeSchemaPatchOperation,
-};
-pub use schema_mapping_abi::{apply_mapping_v1, prepare_mapping_v1};
-#[cfg(test)]
-use schema_patch_abi::runtime_schema_from_descriptor;
-pub use schema_patch_abi::{
-    reml_runtime_data_apply_patch, reml_runtime_data_combine_patches,
-    reml_runtime_data_identity_patch, reml_runtime_data_replace_field_type_patch,
-    reml_runtime_data_schema, reml_runtime_data_set_description_patch,
-    reml_runtime_data_set_required_patch, reml_std_encode_schema_apply_patch_v1,
-    reml_std_encode_schema_combine_patches_v1, reml_std_encode_schema_identity_patch_v1,
-    reml_std_encode_schema_merge_patches_v1, reml_std_encode_schema_replace_field_type_v1,
-    reml_std_encode_schema_set_description_v1, reml_std_encode_schema_set_required_v1,
-};
 
-mod schema_payload_abi;
-#[cfg(all(test, not(feature = "metrics")))]
-use schema_payload_abi::{
-    runtime_box_schema_data_type, runtime_decode_schema_data_type_payload,
-    runtime_decode_schema_diff_payload, runtime_field_attribute_from_descriptor,
-    RUNTIME_TYPE_REF_SCHEMA_VERSION,
-};
 
-mod schema_composition_abi;
-#[cfg(all(test, not(feature = "metrics")))]
-use schema_abi::runtime_schema_version_into_ptr;
-pub use schema_composition_abi::{
-    reml_runtime_data_diff, reml_runtime_data_plan, reml_std_encode_schema_auto_version_schema_v1,
-    reml_std_encode_schema_auto_version_schema_v2, reml_std_encode_schema_check_compatibility_v1,
-    reml_std_encode_schema_check_compatibility_v2, reml_std_encode_schema_diff_v1,
-    reml_std_encode_schema_intersect_schemas_v1, reml_std_encode_schema_plan_v1,
-    reml_std_encode_schema_project_schema_v1, reml_std_encode_schema_schema_v1,
-    reml_std_encode_schema_transform_data_v1, reml_std_encode_schema_transform_data_v2,
-    reml_std_encode_schema_union_schemas_v1,
-};
 
-mod schema_quality_abi;
-pub use schema_quality_abi::{
-    reml_std_encode_schema_auto_fix_quality_issues_v1,
-    reml_std_encode_schema_validate_data_quality_v1,
-};
 
-mod schema_inference_abi;
-pub use schema_inference_abi::{
-    reml_std_encode_schema_infer_schema_v1, reml_std_encode_schema_map_schema_v1,
-    reml_std_encode_schema_merge_stats_v1, reml_std_encode_schema_update_stats_v1,
-};
 
-mod schema_metric_abi;
-pub use schema_metric_abi::reml_std_encode_schema_as_metric_v1;
 
-mod migration_abi;
-#[cfg(all(test, not(feature = "metrics")))]
-use migration_abi::RuntimeMigrationErrorHandle;
-pub use migration_abi::{
-    reml_runtime_migration_backup_before_migration, reml_runtime_migration_diff_to_table,
-    reml_runtime_migration_estimate_migration_cost, reml_runtime_migration_render_summary,
-    reml_runtime_migration_rollback_migration, reml_runtime_migration_validate_migration,
-    reml_runtime_migration_verify_migration,
-};
-#[cfg(all(test, not(feature = "metrics"), feature = "experimental_migration"))]
-use migration_abi::{
-    RuntimeBackupHandle, RuntimeMigrationCostHandle, RuntimeMigrationPlanHandle,
-    MIGRATION_BACKUP_RELEASES, MIGRATION_COST_RELEASES, MIGRATION_ERROR_RELEASES,
-    MIGRATION_PLAN_RELEASES,
-};
 
 mod data_value_abi;
-#[cfg(all(test, not(feature = "metrics")))]
-use data_value_abi::RuntimeDataErrorValue;
 use data_value_abi::{runtime_json_from_value, runtime_json_value, runtime_timestamp_value};
-#[cfg(all(test, not(feature = "metrics")))]
-use data_value_abi::{runtime_manifest_from_value, runtime_typed_manifest_from_value};
 
-mod manifest_abi;
-#[cfg(all(test, not(feature = "metrics")))]
-use manifest_abi::runtime_decode_dsl_export_signature;
-pub use manifest_abi::{
-    reml_runtime_manifest_declared_effects, reml_runtime_manifest_iter_dsl,
-    reml_runtime_manifest_load_manifest, reml_runtime_manifest_update_dsl_signature,
-    reml_runtime_manifest_validate_manifest, reml_std_encode_manifest_as_manifest_v1,
-    reml_std_encode_manifest_declared_effects_v1, reml_std_encode_manifest_iter_dsl_v1,
-    reml_std_encode_manifest_load_manifest_v1, reml_std_encode_manifest_prepare_manifest_v1,
-    reml_std_encode_manifest_update_dsl_signature_v1,
-    reml_std_encode_manifest_validate_manifest_v1,
-};
 
 mod json_abi;
 pub use json_abi::{
@@ -404,11 +188,9 @@ pub use json_abi::{
 
 mod abi_error_payload;
 mod concurrency_duration_abi;
-mod system_plugin_abi;
-mod system_realtime_abi;
-mod system_scheduler_abi;
-pub use system_plugin_abi::{reml_runtime_bootstrap_plugin, reml_runtime_plugin_invoke};
 mod net_audit_abi;
+mod system_plugin_abi;
+pub use system_plugin_abi::reml_runtime_bootstrap_plugin;
 pub use net_audit_abi::{
     reml_runtime_net_http_request_audit, reml_runtime_net_http_response_audit,
     reml_runtime_net_tcp_connect_audit, reml_runtime_net_tcp_listen_audit,
@@ -473,7 +255,7 @@ pub use platform_process_abi::{
 };
 mod system_env_abi;
 pub use system_env_abi::{
-    reml_platform_system_env_has_capability, reml_platform_system_env_remove_env,
+    reml_platform_system_env_remove_env,
     reml_platform_system_env_set_env_v1,
 };
 #[cfg(not(target_family = "wasm"))]
@@ -514,39 +296,6 @@ pub use system_cli_abi::{
     reml_runtime_system_cli_flag, reml_runtime_system_cli_option, reml_runtime_system_cli_parse,
     reml_runtime_system_cli_positional, reml_runtime_system_cli_render_help,
     reml_runtime_system_cli_subcommand,
-};
-mod actor_system_abi;
-pub use actor_system_abi::{
-    reml_runtime_actor_ask, reml_runtime_actor_in_memory_system, reml_runtime_actor_spawn_actor,
-    reml_std_concurrency_actor_ask, reml_std_concurrency_actor_ask_with,
-    reml_std_concurrency_actor_in_memory_system, reml_std_concurrency_actor_reply,
-    reml_std_concurrency_actor_spawn_actor, reml_std_concurrency_actor_stop,
-    reml_std_concurrency_actor_system_drop, reml_std_concurrency_actor_system_release,
-    reml_std_concurrency_actor_tell,
-};
-mod actor_channel_abi;
-pub use actor_channel_abi::{
-    reml_runtime_actor_channel_metrics, reml_runtime_actor_close_channel,
-    reml_runtime_actor_create_channel, reml_runtime_actor_receive, reml_runtime_actor_send,
-    reml_runtime_actor_snapshot_channel_metrics, reml_std_concurrency_actor_channel_metrics,
-    reml_std_concurrency_actor_receive, reml_std_concurrency_actor_snapshot_channel_metrics,
-    reml_std_concurrency_channel_drop, reml_std_concurrency_channel_metrics_drop,
-    reml_std_concurrency_channel_metrics_release, reml_std_concurrency_channel_release,
-};
-mod concurrency_resource_abi;
-pub use concurrency_resource_abi::{
-    reml_runtime_resource_cpu_quota_cores, reml_runtime_resource_limit_set_new,
-    reml_runtime_resource_memory_limit_mebibytes, reml_std_concurrency_resource_cpu_quota_cores,
-    reml_std_concurrency_resource_cpu_quota_fraction,
-    reml_std_concurrency_resource_cpu_quota_milli_cores,
-    reml_std_concurrency_resource_cpu_quota_normalize,
-    reml_std_concurrency_resource_memory_limit_hard,
-    reml_std_concurrency_resource_memory_limit_mebibytes,
-    reml_std_concurrency_resource_memory_limit_relative,
-    reml_std_concurrency_resource_memory_limit_relative_effective,
-    reml_std_concurrency_resource_memory_limit_resolve,
-    reml_std_concurrency_resource_memory_limit_resolve_with_environment,
-    reml_std_concurrency_resource_resource_limit_set_new,
 };
 mod concurrency_sync_abi;
 #[cfg(all(test, not(feature = "metrics")))]
@@ -590,8 +339,7 @@ pub(crate) use concurrency_control_abi::{
 };
 mod concurrency_channel_abi;
 pub use concurrency_channel_abi::{
-    reml_std_concurrency_actor_close_channel, reml_std_concurrency_actor_create_channel,
-    reml_std_concurrency_actor_send, reml_std_concurrency_channel_bounded,
+    reml_std_concurrency_channel_bounded,
     reml_std_concurrency_channel_capacity, reml_std_concurrency_channel_close,
     reml_std_concurrency_channel_is_closed, reml_std_concurrency_channel_receive,
     reml_std_concurrency_channel_send, reml_std_concurrency_channel_try_receive,
@@ -600,7 +348,7 @@ pub use concurrency_channel_abi::{
 mod concurrency_stream_abi;
 pub use concurrency_stream_abi::{
     reml_runtime_std_concurrency_stream_from_iter, reml_runtime_std_concurrency_stream_with_plan,
-    reml_runtime_std_concurrency_stream_with_resource_limits, reml_std_concurrency_stream_buffer,
+    reml_std_concurrency_stream_buffer,
     reml_std_concurrency_stream_cancel, reml_std_concurrency_stream_close,
     reml_std_concurrency_stream_collect, reml_std_concurrency_stream_filter,
     reml_std_concurrency_stream_from_iter, reml_std_concurrency_stream_from_receiver,
@@ -611,8 +359,7 @@ pub use concurrency_stream_abi::{
     reml_std_concurrency_stream_stream_batch_items,
     reml_std_concurrency_stream_stream_batch_max_buffered,
     reml_std_concurrency_stream_stream_batch_pending, reml_std_concurrency_stream_with_plan,
-    reml_std_concurrency_stream_with_resource_limits,
-};
+    };
 mod numeric_checked_abi;
 pub use numeric_checked_abi::{
     reml_runtime_std_math_clamp_checked_v1, reml_runtime_std_math_correlation_checked_v1,
@@ -634,7 +381,6 @@ mod test_threads;
 mod collections_iter_owner;
 mod numeric_iter_abi;
 mod numeric_payload_abi;
-use collections_iter_owner::runtime_box_iter_values;
 #[cfg(test)]
 use collections_iter_owner::runtime_box_iter_values_owned;
 pub(crate) use collections_iter_owner::runtime_iter_values_from_input;
@@ -649,8 +395,6 @@ pub use collections_iter_owner::{
 mod collections_error_abi;
 #[cfg(test)]
 use collections_error_abi::runtime_collect_error;
-#[cfg(test)]
-use collections_error_abi::runtime_empty_audit_envelope_record;
 mod collections_callback_abi;
 pub use collections_callback_abi::{
     reml_std_collections_iter_collect_callbacks_export,
@@ -730,13 +474,6 @@ pub use io_metadata_abi::{
     reml_runtime_io_metadata_size, reml_runtime_io_permissions_unix_mode,
     reml_runtime_io_permissions_windows_attributes,
 };
-mod audit_context_abi;
-mod audit_dispatch_abi;
-pub use audit_context_abi::{
-    reml_runtime_system_audit_apply_policy, reml_runtime_system_audit_with_context,
-};
-#[cfg(test)]
-use audit_context_abi::{runtime_audit_context_sidecar, runtime_audit_event_label};
 mod errors_adt_abi;
 pub use errors_adt_abi::{
     reml_std_errors_ensure_not_null_v1, reml_std_errors_ensure_v1,
@@ -755,43 +492,9 @@ pub use errors_diagnostic_abi::{
     reml_std_errors_diagnostic_with_cause_v1, reml_std_errors_diagnostic_with_context_v1,
     reml_std_errors_diagnostic_with_source_v1,
 };
-mod availability_abi;
-pub use availability_abi::{
-    reml_std_errors_availability_denied_v1, reml_std_errors_availability_require_v1,
-    reml_std_errors_availability_unavailable_v1, reml_std_errors_availability_unsupported_v1,
-};
 mod diagnostic_payload_abi;
 pub(crate) use diagnostic_payload_abi::{
     runtime_build_guard_diagnostic_payload, runtime_guard_diagnostic_from_public,
-};
-mod change_set_abi;
-mod json_payload_abi;
-#[cfg(all(test, not(feature = "metrics")))]
-use change_set_abi::runtime_decode_change_set_payload;
-mod config_legacy_abi;
-pub use config_legacy_abi::{
-    reml_runtime_config_apply_diff_fixture, reml_runtime_config_apply_diff_legacy,
-    reml_runtime_config_compare_fixture, reml_runtime_config_compare_legacy,
-    reml_runtime_config_load_legacy, reml_runtime_config_parse_yaml_stream_legacy,
-    reml_runtime_config_validate_legacy,
-};
-mod config_compat_abi;
-mod config_diagnostic_abi;
-mod config_fixture_abi;
-mod config_payload_abi;
-pub use config_compat_abi::{
-    reml_runtime_config_compatibility_default, reml_runtime_config_compatibility_profile,
-    reml_runtime_config_compatibility_profile_for_stage, reml_runtime_config_compatibility_stable,
-    reml_runtime_config_resolve_compat, reml_runtime_config_with_compat,
-};
-mod config_generic_abi;
-pub use config_generic_abi::{
-    reml_runtime_config_load, reml_runtime_config_parse_yaml_stream, reml_runtime_config_validate,
-};
-mod config_patch_abi;
-pub use config_patch_abi::{
-    reml_runtime_config_apply_diff, reml_runtime_config_compare, reml_runtime_config_decode_patch,
-    reml_runtime_config_encode_patch, reml_runtime_config_patch_changes,
 };
 
 /// C ABI input decoders, checked envelopes, and panic sanitization.
@@ -812,8 +515,6 @@ mod crypto_digest;
 pub mod data;
 /// Diagnostic data structures and transport.
 pub mod diagnostics;
-/// Documentation and metadata.
-pub mod doc;
 /// DSL execution support.
 pub mod dsl;
 /// Embedding API for the C ABI.
@@ -866,8 +567,6 @@ pub mod path;
 pub mod platform;
 /// Standard prelude.
 pub mod prelude;
-#[path = "../profiles/shared/src/mod.rs"]
-mod profile_capability;
 /// Deterministic conformance provider for `reml-profile-gpu`.
 #[path = "../profiles/gpu/src/mod.rs"]
 pub mod profile_gpu;
@@ -908,8 +607,6 @@ pub mod profile_web;
 pub mod run_config;
 /// Core runtime execution.
 pub mod runtime;
-/// `std.system.runtime` bridge / capability C ABI owner.
-mod runtime_bridge_abi;
 /// Internal capabilities for platform calls.
 pub(crate) mod runtime_capability;
 /// Stage checks, implemented by a shared native-independent provider.
@@ -920,8 +617,6 @@ pub mod stage {
 mod stdlib;
 /// System operations.
 pub mod system;
-/// Test support.
-pub mod test;
 /// Test-only helpers.
 pub mod test_support;
 /// portable `std.testing` assertion / fixture provider.
@@ -947,12 +642,8 @@ pub use capability::{
     },
     registry::{CapabilityDescriptorList, CapabilityError, CapabilityRegistry},
 };
-#[cfg(test)]
-pub(crate) use diagnostics::emit_guard_diagnostic;
 pub use diagnostics::{
-    emit_runtime_warning, reml_runtime_diag_add_hint, reml_runtime_diag_attach_audit,
-    reml_runtime_diag_attach_audit_parts, reml_runtime_diag_builder, reml_runtime_diag_emit,
-    reml_runtime_diag_finish, reml_runtime_diag_with_code,
+    emit_runtime_warning, reml_runtime_diag_add_hint, reml_runtime_diag_builder, reml_runtime_diag_finish, reml_runtime_diag_with_code,
     reml_runtime_diagnostics_builder_checked_v1, reml_runtime_diagnostics_builder_release_v1,
     reml_runtime_diagnostics_emit_checked_v1, reml_runtime_diagnostics_finish_checked_v1,
     reml_runtime_diagnostics_release_v1, reml_runtime_diagnostics_with_code_checked_v1,
@@ -960,11 +651,6 @@ pub use diagnostics::{
 };
 /// Re-exports parser FFI helper APIs.
 pub use parse::ffi as parse_ffi;
-pub use runtime_bridge_abi::{
-    reml_runtime_acquire_bridge, reml_runtime_describe_bridge, reml_runtime_register_bridge,
-    reml_runtime_verify_capability, reml_runtime_verify_capability_stage,
-    reml_runtime_verify_requirement_set,
-};
 /// Re-exports the public stage check API.
 pub use stage::{PublicStageConversionError, StageId, StageParseError, StageRequirement};
 
@@ -994,11 +680,7 @@ const REML_TAG_FOREIGN_OWNER: u32 = 16;
 const REML_TAG_LIST: u32 = 17;
 const REML_TAG_MAP: u32 = 18;
 const REML_TAG_SET: u32 = 9;
-const REML_TAG_CELL: u32 = 19;
-const REML_TAG_REF: u32 = 20;
 const REML_TAG_TABLE: u32 = 21;
-const REML_TAG_VEC: u32 = 22;
-
 const RESULT_TAG_OK: i32 = 0;
 const RESULT_TAG_ERR: i32 = 1;
 
@@ -1061,10 +743,6 @@ unsafe extern "C" {
     fn reml_adt_payload(ptr: *mut c_void) -> *mut c_void;
     fn reml_adt_new(tag: i32, payload: *mut c_void) -> *mut c_void;
     fn reml_adt_nullary_shared(tag: i32) -> *mut c_void;
-    fn reml_source_metadata_adt(
-        value: *mut c_void,
-        constructor_name: *mut crate::parse::ffi::reml_string_t,
-    ) -> bool;
     fn reml_source_metadata_record(
         value: *mut c_void,
         field_schema: *mut crate::parse::ffi::reml_string_t,
@@ -1074,11 +752,6 @@ unsafe extern "C" {
         field_schema: *const u8,
         schema_length: i64,
     );
-    fn reml_private_audit_context_register(value: *mut c_void, json: *const c_char, length: i64);
-    fn reml_private_audit_context_lookup(
-        value: *mut c_void,
-        json: *mut crate::parse::ffi::reml_string_t,
-    ) -> bool;
     fn List_u002Eempty() -> *mut c_void;
     fn List_u002Epush_front(list_ptr: *mut c_void, value_ptr: *mut c_void) -> *mut c_void;
     fn List_u002Epush_back(list_ptr: *mut c_void, value_ptr: *mut c_void) -> *mut c_void;
@@ -1129,12 +802,7 @@ unsafe extern "C" {
         -> i32;
 
     fn reml_runtime_io_copy_resources(reader: *mut c_void, writer: *mut c_void) -> *mut c_void;
-    fn reml_std_io_read_line_v2(buffered_reader: *mut c_void) -> *mut c_void;
 }
-
-#[cfg(test)]
-#[path = "runtime_tests/p50_system_audit_abi_tests.rs"]
-mod p50_system_audit_abi_tests;
 
 #[cfg(test)]
 #[path = "runtime_tests/p50_errors_abi_tests.rs"]
@@ -1174,25 +842,9 @@ mod p50_system_env_process_second_runtime_tests;
 #[path = "runtime_tests/std_text_arc_lifecycle_tests.rs"]
 mod std_text_arc_lifecycle_tests;
 
-#[cfg(test)]
-#[path = "runtime_tests/p50_system_config_compat_abi_tests.rs"]
-mod p50_system_config_compat_abi_tests;
-
-#[cfg(test)]
-#[path = "runtime_tests/p50_system_config_generic_witness_tests.rs"]
-mod p50_system_config_generic_witness_tests;
-
-#[cfg(all(test, not(feature = "metrics")))]
-#[path = "runtime_tests/p50_system_diagnostics_public_adapter_tests.rs"]
-mod p50_system_diagnostics_public_adapter_tests;
-
 fn ok_result(payload: *mut c_void) -> *mut c_void {
     unsafe { reml_result_ok_payload(payload) }
 }
-
-#[cfg(test)]
-#[path = "runtime_tests/std_tools_arc_lifecycle_tests.rs"]
-mod std_tools_arc_lifecycle_tests;
 
 #[no_mangle]
 pub extern "C" fn Option_u002Eis_some(value: *mut c_void) -> bool {

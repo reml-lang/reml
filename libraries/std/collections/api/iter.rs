@@ -191,25 +191,18 @@ fn type_declaration(path: &str) -> TypeDeclarationKind {
     };
     match path {
         "CollectOutcome" => TypeDeclarationKind::Record {
-            fields: vec![
-                field("value", TypeExpr::variable("T"), 0),
-                field("audit", named("AuditEnvelope", vec![]), 1),
-            ],
+            fields: vec![field("value", TypeExpr::variable("T"), 0)],
         },
         "CollectFailure" => TypeDeclarationKind::Record {
-            fields: vec![
-                field("error", TypeExpr::variable("E"), 0),
-                field("audit", named("AuditEnvelope", vec![]), 1),
-            ],
+            fields: vec![field("error", TypeExpr::variable("E"), 0)],
         },
         "CollectError" => TypeDeclarationKind::Record {
             fields: vec![
                 field("kind", named("CollectErrorKind", vec![]), 0),
                 field("message", string(), 1),
                 field("detail", option(string()), 2),
-                field("audit", named("AuditEnvelope", vec![]), 3),
-                field("key", option(string()), 4),
-                field("capability", option(string()), 5),
+                field("key", option(string()), 3),
+                field("capability", option(string()), 4),
             ],
         },
         "CollectErrorKind" => sum("CollectErrorKind", COLLECT_ERROR_KINDS),
@@ -805,7 +798,7 @@ fn availability(path: &str, direct: bool, custom: bool) -> AvailabilityContract 
         ),
         "std.collections.iter.try_collect" => (
             Availability::Supported,
-            "tests/examples/runtime_smoke/std-canonical-collections-try-collect-audit-smoke.reml",
+            "tests/examples/runtime_smoke/std-canonical-collections-try-collect-smoke.reml",
         ),
         ITER_COLLECT_BUFFER => (
             Availability::Supported,
@@ -1161,14 +1154,14 @@ mod tests {
             SurfaceDeclaration::Type(TypeDeclaration {
                 declaration: TypeDeclarationKind::Record { fields },
                 ..
-            }) if fields.len() == 2
+            }) if fields.len() == 1
         ));
         assert!(matches!(
             declaration("CollectError"),
             SurfaceDeclaration::Type(TypeDeclaration {
                 declaration: TypeDeclarationKind::Record { fields },
                 ..
-            }) if fields.len() == 6
+            }) if fields.len() == 5
         ));
         assert!(matches!(
             declaration("Collector"),

@@ -785,7 +785,7 @@ fn operand_phi_blocks_typed_result_preserves_branch_outcome_fields() {
 }
 
 #[test]
-fn std_diagnostics_audit_canonical_names_are_matched() {
+fn std_diagnostics_canonical_names_are_matched() {
     assert!(matches!(
         resolve_canonical("std.errors.diagnostic.builder"),
         Some(BuiltinCallKind::DiagnosticBuilder)
@@ -797,10 +797,6 @@ fn std_diagnostics_audit_canonical_names_are_matched() {
     assert!(matches!(
         resolve_canonical("std.errors.diagnostic.add_hint"),
         Some(BuiltinCallKind::DiagnosticAddHint)
-    ));
-    assert!(matches!(
-        resolve_canonical("std.errors.diagnostic.attach_audit"),
-        Some(BuiltinCallKind::DiagnosticAttachAudit)
     ));
     assert!(matches!(
         resolve_canonical("std.errors.diagnostic.hint_text"),
@@ -818,60 +814,12 @@ fn std_diagnostics_audit_canonical_names_are_matched() {
         resolve_canonical("std.errors.diagnostic.new_uuid"),
         Some(BuiltinCallKind::DiagnosticNewUuid)
     ));
-    assert!(matches!(
-        resolve_canonical("std.system.diagnostics.emit"),
-        Some(BuiltinCallKind::DiagnosticsEmit)
-    ));
-    assert!(matches!(
-        resolve_canonical("std.system.audit.emit"),
-        Some(BuiltinCallKind::AuditEmit)
-    ));
 }
 
 #[test]
-fn std_runtime_inspect_canonical_names_are_matched() {
-    assert!(matches!(
-        resolve_canonical("std.system.runtime.platform_info"),
-        Some(BuiltinCallKind::RuntimePlatformInfo)
-    ));
-    assert!(matches!(
-        resolve_canonical("std.system.runtime.has_capability"),
-        Some(BuiltinCallKind::RuntimeHasCapability)
-    ));
-    assert!(matches!(
-        resolve_canonical("std.system.runtime.plugin.invoke"),
-        Some(BuiltinCallKind::RuntimePluginInvoke)
-    ));
+fn std_platform_canonical_names_are_matched() {
     assert!(resolve_canonical("std.text.as_bytes").is_none());
     assert!(resolve_canonical("std.text.bytes.decode_utf8").is_none());
-    assert!(matches!(
-        resolve_canonical("std.system.runtime.execution_scope"),
-        Some(BuiltinCallKind::RuntimeExecutionScope)
-    ));
-    assert!(matches!(
-        resolve_canonical("std.system.runtime.verify_capability"),
-        Some(BuiltinCallKind::RuntimeVerifyCapability)
-    ));
-    assert!(matches!(
-        resolve_canonical("std.system.runtime.verify_capability_stage"),
-        Some(BuiltinCallKind::RuntimeVerifyCapabilityStage)
-    ));
-    assert!(matches!(
-        resolve_canonical("std.system.runtime.verify_requirement_set"),
-        Some(BuiltinCallKind::RuntimeVerifyRequirementSet)
-    ));
-    assert!(matches!(
-        resolve_canonical("std.system.runtime.register_bridge"),
-        Some(BuiltinCallKind::RuntimeRegisterBridge)
-    ));
-    assert!(matches!(
-        resolve_canonical("std.system.runtime.describe_bridge"),
-        Some(BuiltinCallKind::RuntimeDescribeBridge)
-    ));
-    assert!(matches!(
-        resolve_canonical("std.system.runtime.acquire_bridge"),
-        Some(BuiltinCallKind::RuntimeAcquireBridge)
-    ));
     assert!(matches!(
         resolve_canonical("std.platform.mac.cocoa.foundation.nsstring_utf16_len"),
         Some(BuiltinCallKind::PlatformMacFoundationNsStringUtf16Len)
@@ -895,18 +843,6 @@ fn std_runtime_inspect_canonical_names_are_matched() {
     assert!(matches!(
         resolve_canonical("std.platform.posix.process.kill"),
         Some(BuiltinCallKind::PlatformPosixProcessKill)
-    ));
-    assert!(matches!(
-        resolve_canonical("std.system.inspect.execution_metrics_scope.sub_scope"),
-        Some(BuiltinCallKind::InspectSubScope)
-    ));
-    assert!(matches!(
-        resolve_canonical("std.system.inspect.execution_metrics_scope.registry"),
-        Some(BuiltinCallKind::InspectRegistry)
-    ));
-    assert!(matches!(
-        resolve_canonical("std.system.inspect.execution_metrics_scope.resolved_limits"),
-        Some(BuiltinCallKind::InspectResolvedLimits)
     ));
 }
 

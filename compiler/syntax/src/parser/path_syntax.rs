@@ -3,6 +3,7 @@
 //! Preserves separator spans and canonical profile entries while the semantic AST folds
 //! qualified names into single identifiers. The PMW-2 resolver uses this structure as input.
 
+use reml_contracts::stdlib_api::is_library_layer;
 use serde::Serialize;
 
 use crate::{
@@ -325,7 +326,7 @@ fn parse_module_path(
                 canonical_entry_id: None,
             },
         )
-    } else if !module_declaration && token_text(first, source) == "std" {
+    } else if !module_declaration && is_library_layer(token_text(first, source)) {
         anchor_span = Some(first.span);
         segments.push(segment(first, source)?);
         index += 1;

@@ -23,7 +23,6 @@ mod error;
 mod facade;
 #[path = "../../../../runtime/hosts/io/src/file.rs"]
 mod file;
-mod logging;
 #[path = "../../../../runtime/hosts/io/src/metadata.rs"]
 mod metadata;
 mod options;
@@ -53,9 +52,8 @@ pub(crate) use effects::record_io_operation;
 pub use effects::{take_io_effects_snapshot, take_watch_metrics_snapshot, WatchMetricsSnapshot};
 pub use env::{time_env_snapshot, TimeEnvSnapshot};
 pub use error::{IoError, IoErrorKind, IoResult, ReadExactEof};
-pub use facade::{mode_from, open_with_mode, options_from_mode, IoHandle, IoLogEvent, IoOpenMode};
+pub use facade::{mode_from, open_with_mode, options_from_mode, IoHandle, IoOpenMode};
 pub use file::File;
-pub use logging::{log_io, log_io_event, IoAuditRecord, IoAuditSink};
 pub use metadata::FileMetadata;
 pub use options::FileOptions;
 pub use permissions::FilePermissions;

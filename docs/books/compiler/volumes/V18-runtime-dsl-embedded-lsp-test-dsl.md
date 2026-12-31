@@ -4,6 +4,8 @@
 
 基準コミット: `1c7eaf54e1e0d957eaa04a1e3d22f9ebbead3c77`
 
+> **2026年12月の変更。** アクター、組み込みの LSP、試験用 DSLは、標準ライブラリを三層に分けたときに外しました。該当する節は、当時のソースの解説として残しています。現在の公開 API は [標準ライブラリの保守](../../../../libraries/std/maintenance.md) を参照してください。
+
 ## 0. 「DSL runtime」はDSL言語処理系そのものではない
 
 `runtime/src/dsl/`というdirectory名を見て、ここにSQLや正規表現のlexer、parser、AST、interpreterが揃っていると考えると、最初の一歩からsourceを読み違えます。本巻でいうruntime DSLは、actor、GC、object dispatch、small VMという「言語を実行するための機構」を、generated codeや埋込みDSL実装が呼べる小さなRust APIへまとめたfacadeです。個々のDSLの構文を理解するのではなく、すでに構成された値、callback、命令、method tableを実行環境へ橋渡しします。

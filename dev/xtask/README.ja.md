@@ -50,7 +50,7 @@
 
 ## 依存関係と生成物を調べる
 
-- `cargo xtask structure-check` はクレート間の依存、ソースの取り込み、試験入力の配置を検査します。
+- `cargo xtask structure-check` はクレート間の依存、[標準ライブラリの層](../../libraries/std/layers.md)、ソースの取り込み、試験入力の配置を検査します。macOS では `cargo xtask structure-check executables` で、実行ファイルが読み込む共有ライブラリも検査できます。
 - `cargo xtask stdlib-contract check` は[標準ライブラリ](../../libraries/std/README.ja.md)の宣言と生成済みの契約、型検査、実行時の実装、C ヘッダーを照合します。宣言を変更したときだけ `cargo xtask stdlib-contract generate` で再生成し、差分を確認してから再検査します。
 - `cargo xtask parse-evidence check` は [`std.parse` の公開操作](../../libraries/std/parse/api/README.md)と試験結果の対応を確認します。
 

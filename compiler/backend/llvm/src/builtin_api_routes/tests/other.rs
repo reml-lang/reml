@@ -49,22 +49,6 @@ fn encode_values_have_direct_routes() {
         ("std.encode.json.object", "reml_std_encode_json_object_v1"),
         ("std.encode.json.string", "reml_std_encode_json_string_v1"),
         (
-            "std.encode.manifest.declared_effects",
-            "reml_std_encode_manifest_declared_effects_v1",
-        ),
-        (
-            "std.encode.manifest.iter_dsl",
-            "reml_std_encode_manifest_iter_dsl_v1",
-        ),
-        (
-            "std.encode.manifest.prepare_manifest",
-            "reml_std_encode_manifest_prepare_manifest_v1",
-        ),
-        (
-            "std.encode.manifest.as_manifest",
-            "reml_std_encode_manifest_as_manifest_v1",
-        ),
-        (
             "std.encode.base64.decode",
             "reml_std_encode_base64_decode_v1",
         ),
@@ -74,22 +58,6 @@ fn encode_values_have_direct_routes() {
         ("std.encode.json.parse", "reml_std_encode_json_parse_v1"),
         ("std.encode.json.read", "reml_std_encode_json_read_v1"),
         ("std.encode.json.write", "reml_std_encode_json_write_v1"),
-        (
-            "std.encode.schema.merge_patches",
-            "reml_std_encode_schema_merge_patches_v1",
-        ),
-        (
-            "std.encode.schema.prepare_mapping",
-            "reml_std_encode_schema_prepare_mapping_v1",
-        ),
-        (
-            "std.encode.schema.apply_mapping",
-            "reml_std_encode_schema_apply_mapping_v1",
-        ),
-        (
-            "std.encode.schema.transform_data",
-            "reml_std_encode_schema_transform_data_v2",
-        ),
         (
             "std.encode.json.stringify",
             "reml_std_encode_json_stringify_v1",
@@ -131,17 +99,6 @@ fn slot_and_collect_list_resolve_using_only_generated_routes() {
             "generated route missing: {path}"
         );
     }
-}
-
-#[test]
-fn encode_schema_resolves_to_generated_direct_symbols() {
-    let id = StdApiId::from_canonical_path("std.encode.schema.schema");
-    assert_eq!(unsupported_encode_api(id), None);
-    assert_eq!(
-        resolve_direct_symbol(id),
-        Some("reml_std_encode_schema_schema_v1")
-    );
-    assert!(unsupported_encode_api(StdApiId::from_canonical_path("std.path.path")).is_none());
 }
 
 #[test]

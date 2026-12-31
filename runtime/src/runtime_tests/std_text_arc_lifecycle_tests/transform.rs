@@ -145,21 +145,11 @@ fn portable_text_test_only_fourth_checks_search_transform_documents_and_statisti
     assert_eq!(unsafe { reml_unbox_i64((*stats).values.read()) }, 3);
     assert_eq!(unsafe { reml_unbox_i64((*stats).values.add(1).read()) }, 6);
 
-    let source = "/// sample\nfn sample() {}";
-    let extracted = reml_runtime_std_text_doc_extract_v1(crate::parse::ffi::reml_string_t {
-        data: source.as_ptr(),
-        length: source.len() as i64,
-    });
-    let page = unsafe { reml_adt_payload(extracted) };
-    let doctest = reml_runtime_std_text_doc_run_doctest_v1(page);
-    assert!(unsafe { reml_is_ctor_tag(doctest, RESULT_TAG_OK) });
-    assert!(reml_runtime_std_text_doc_run_doctest_v1(scalar).is_null());
-
     unsafe {
         reml_string_release(empty);
         reml_string_release(integer);
         reml_string_release(scalar_text);
-        for value in [doctest, extracted, stats_result, hit, literal, scalar] {
+        for value in [stats_result, hit, literal, scalar] {
             dec_ref(value);
         }
     }

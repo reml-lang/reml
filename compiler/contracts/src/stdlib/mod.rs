@@ -4,7 +4,6 @@
 
 mod errors;
 mod model;
-mod pair_collection_audit;
 mod signature;
 pub mod v3;
 
@@ -16,9 +15,6 @@ pub use model::{
     NativeFallbackId, NativeFallbackPolicyV2, Stability, StdlibCategory, StdlibEntryV2,
     TargetAvailability,
 };
-pub use pair_collection_audit::PairCollectorKind;
-mod iterator_collector_audit;
-pub use iterator_collector_audit::IteratorCollectorAudit;
 pub use signature::{
     EffectSet, Ownership, OwnershipContract, Parameter, PrimitiveType, Signature,
     StructuralRecordField, TypeExpr, TypeParameter,

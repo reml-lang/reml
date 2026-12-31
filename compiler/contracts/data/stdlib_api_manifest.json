@@ -2,10 +2,10 @@
   "schemaVersion": "reml.std-api-manifest/1",
   "source": "compiler/contracts/src/stdlib/v3::authored_contract",
   "counts": {
-    "values": 1182,
-    "types": 570,
-    "constructors": 585,
-    "total": 2337
+    "values": 1007,
+    "types": 411,
+    "constructors": 442,
+    "total": 1860
   },
   "entries": [
     {
@@ -34,13 +34,6 @@
       "sourcePath": "ArithmeticError.Overflow",
       "identityPath": "ArithmeticError::Overflow",
       "ownerNamespace": "math",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AsyncErrorKind.ActorStopped",
-      "identityPath": "AsyncErrorKind::ActorStopped",
-      "ownerNamespace": "std.concurrency",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -143,13 +136,6 @@
     },
     {
       "category": "constructor",
-      "sourcePath": "AsyncErrorOrigin.Actor",
-      "identityPath": "AsyncErrorOrigin::Actor",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
       "sourcePath": "AsyncErrorOrigin.Capability",
       "identityPath": "AsyncErrorOrigin::Capability",
       "ownerNamespace": "std.concurrency",
@@ -234,174 +220,6 @@
     },
     {
       "category": "constructor",
-      "sourcePath": "AuditErrorKind.Encoding",
-      "identityPath": "AuditErrorKind::Encoding",
-      "ownerNamespace": "std.system.audit.AuditErrorKind",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditErrorKind.PolicyViolation",
-      "identityPath": "AuditErrorKind::PolicyViolation",
-      "ownerNamespace": "std.system.audit.AuditErrorKind",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditErrorKind.Transport",
-      "identityPath": "AuditErrorKind::Transport",
-      "ownerNamespace": "std.system.audit.AuditErrorKind",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditEvent.AsyncSupervisorExhausted",
-      "identityPath": "AuditEvent::AsyncSupervisorExhausted",
-      "ownerNamespace": "std.system.audit.AuditEvent",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditEvent.AsyncSupervisorRestarted",
-      "identityPath": "AuditEvent::AsyncSupervisorRestarted",
-      "ownerNamespace": "std.system.audit.AuditEvent",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditEvent.CapabilityMismatch",
-      "identityPath": "AuditEvent::CapabilityMismatch",
-      "ownerNamespace": "std.system.audit.AuditEvent",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditEvent.ConfigCompatChanged",
-      "identityPath": "AuditEvent::ConfigCompatChanged",
-      "ownerNamespace": "std.system.audit.AuditEvent",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditEvent.Custom",
-      "identityPath": "AuditEvent::Custom",
-      "ownerNamespace": "std.system.audit.AuditEvent",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditEvent.EnvMutation",
-      "identityPath": "AuditEvent::EnvMutation",
-      "ownerNamespace": "std.system.audit.AuditEvent",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditEvent.FiberCompleted",
-      "identityPath": "AuditEvent::FiberCompleted",
-      "ownerNamespace": "std.system.audit.AuditEvent",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditEvent.FiberDropped",
-      "identityPath": "AuditEvent::FiberDropped",
-      "ownerNamespace": "std.system.audit.AuditEvent",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditEvent.FiberParked",
-      "identityPath": "AuditEvent::FiberParked",
-      "ownerNamespace": "std.system.audit.AuditEvent",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditEvent.FiberSpawned",
-      "identityPath": "AuditEvent::FiberSpawned",
-      "ownerNamespace": "std.system.audit.AuditEvent",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditEvent.FiberWoken",
-      "identityPath": "AuditEvent::FiberWoken",
-      "ownerNamespace": "std.system.audit.AuditEvent",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditEvent.FiberYielded",
-      "identityPath": "AuditEvent::FiberYielded",
-      "ownerNamespace": "std.system.audit.AuditEvent",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditEvent.PipelineCompleted",
-      "identityPath": "AuditEvent::PipelineCompleted",
-      "ownerNamespace": "std.system.audit.AuditEvent",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditEvent.PipelineFailed",
-      "identityPath": "AuditEvent::PipelineFailed",
-      "ownerNamespace": "std.system.audit.AuditEvent",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditEvent.PipelineStarted",
-      "identityPath": "AuditEvent::PipelineStarted",
-      "ownerNamespace": "std.system.audit.AuditEvent",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditLevel.Debug",
-      "identityPath": "AuditLevel::Debug",
-      "ownerNamespace": "std.system.audit.AuditLevel",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditLevel.Error",
-      "identityPath": "AuditLevel::Error",
-      "ownerNamespace": "std.system.audit.AuditLevel",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditLevel.Info",
-      "identityPath": "AuditLevel::Info",
-      "ownerNamespace": "std.system.audit.AuditLevel",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditLevel.Off",
-      "identityPath": "AuditLevel::Off",
-      "ownerNamespace": "std.system.audit.AuditLevel",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditLevel.Trace",
-      "identityPath": "AuditLevel::Trace",
-      "ownerNamespace": "std.system.audit.AuditLevel",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "AuditLevel.Warning",
-      "identityPath": "AuditLevel::Warning",
-      "ownerNamespace": "std.system.audit.AuditLevel",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
       "sourcePath": "BackoffStrategy.Custom",
       "identityPath": "BackoffStrategy::Custom",
       "ownerNamespace": "std.concurrency",
@@ -482,251 +300,6 @@
       "sourcePath": "BoundsErrorKind.NegativeIndex",
       "identityPath": "BoundsErrorKind::NegativeIndex",
       "ownerNamespace": "std.collections",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityCheckErrorKind.Indeterminate",
-      "identityPath": "CapabilityCheckErrorKind::Indeterminate",
-      "ownerNamespace": "std.system.runtime.CapabilityCheckErrorKind",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityCheckErrorKind.NotRegistered",
-      "identityPath": "CapabilityCheckErrorKind::NotRegistered",
-      "ownerNamespace": "std.system.runtime.CapabilityCheckErrorKind",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityCheckErrorKind.PermissionDenied",
-      "identityPath": "CapabilityCheckErrorKind::PermissionDenied",
-      "ownerNamespace": "std.system.runtime.CapabilityCheckErrorKind",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityCheckErrorKind.ProviderUnavailable",
-      "identityPath": "CapabilityCheckErrorKind::ProviderUnavailable",
-      "ownerNamespace": "std.system.runtime.CapabilityCheckErrorKind",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityCheckErrorKind.StageInsufficient",
-      "identityPath": "CapabilityCheckErrorKind::StageInsufficient",
-      "ownerNamespace": "std.system.runtime.CapabilityCheckErrorKind",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityCheckErrorKind.TargetUnsupported",
-      "identityPath": "CapabilityCheckErrorKind::TargetUnsupported",
-      "ownerNamespace": "std.system.runtime.CapabilityCheckErrorKind",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityErrorKind.AlreadyRegistered",
-      "identityPath": "CapabilityErrorKind::AlreadyRegistered",
-      "ownerNamespace": "std.system.runtime.CapabilityErrorKind",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityErrorKind.InvalidHandle",
-      "identityPath": "CapabilityErrorKind::InvalidHandle",
-      "ownerNamespace": "std.system.runtime.CapabilityErrorKind",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityErrorKind.NotFound",
-      "identityPath": "CapabilityErrorKind::NotFound",
-      "ownerNamespace": "std.system.runtime.CapabilityErrorKind",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityErrorKind.SecurityViolation",
-      "identityPath": "CapabilityErrorKind::SecurityViolation",
-      "ownerNamespace": "std.system.runtime.CapabilityErrorKind",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityErrorKind.StageViolation",
-      "identityPath": "CapabilityErrorKind::StageViolation",
-      "ownerNamespace": "std.system.runtime.CapabilityErrorKind",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityErrorKind.UnsafeViolation",
-      "identityPath": "CapabilityErrorKind::UnsafeViolation",
-      "ownerNamespace": "std.system.runtime.CapabilityErrorKind",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityHandle.Actor",
-      "identityPath": "CapabilityHandle::Actor",
-      "ownerNamespace": "std.system.runtime.CapabilityHandle",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityHandle.Async",
-      "identityPath": "CapabilityHandle::Async",
-      "ownerNamespace": "std.system.runtime.CapabilityHandle",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityHandle.Audit",
-      "identityPath": "CapabilityHandle::Audit",
-      "ownerNamespace": "std.system.runtime.CapabilityHandle",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityHandle.Fiber",
-      "identityPath": "CapabilityHandle::Fiber",
-      "ownerNamespace": "std.system.runtime.CapabilityHandle",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityHandle.Gc",
-      "identityPath": "CapabilityHandle::Gc",
-      "ownerNamespace": "std.system.runtime.CapabilityHandle",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityHandle.Hardware",
-      "identityPath": "CapabilityHandle::Hardware",
-      "ownerNamespace": "std.system.runtime.CapabilityHandle",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityHandle.Io",
-      "identityPath": "CapabilityHandle::Io",
-      "ownerNamespace": "std.system.runtime.CapabilityHandle",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityHandle.Memory",
-      "identityPath": "CapabilityHandle::Memory",
-      "ownerNamespace": "std.system.runtime.CapabilityHandle",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityHandle.Metrics",
-      "identityPath": "CapabilityHandle::Metrics",
-      "ownerNamespace": "std.system.runtime.CapabilityHandle",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityHandle.Plugin",
-      "identityPath": "CapabilityHandle::Plugin",
-      "ownerNamespace": "std.system.runtime.CapabilityHandle",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityHandle.Process",
-      "identityPath": "CapabilityHandle::Process",
-      "ownerNamespace": "std.system.runtime.CapabilityHandle",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityHandle.RealTime",
-      "identityPath": "CapabilityHandle::RealTime",
-      "ownerNamespace": "std.system.runtime.CapabilityHandle",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityHandle.Security",
-      "identityPath": "CapabilityHandle::Security",
-      "ownerNamespace": "std.system.runtime.CapabilityHandle",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityHandle.Signal",
-      "identityPath": "CapabilityHandle::Signal",
-      "ownerNamespace": "std.system.runtime.CapabilityHandle",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityHandle.System",
-      "identityPath": "CapabilityHandle::System",
-      "ownerNamespace": "std.system.runtime.CapabilityHandle",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityProvider.Core",
-      "identityPath": "CapabilityProvider::Core",
-      "ownerNamespace": "std.system.runtime.CapabilityProvider",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityProvider.ExternalBridge",
-      "identityPath": "CapabilityProvider::ExternalBridge",
-      "ownerNamespace": "std.system.runtime.CapabilityProvider",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityProvider.Plugin",
-      "identityPath": "CapabilityProvider::Plugin",
-      "ownerNamespace": "std.system.runtime.CapabilityProvider",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityProvider.RuntimeComponent",
-      "identityPath": "CapabilityProvider::RuntimeComponent",
-      "ownerNamespace": "std.system.runtime.CapabilityProvider",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityStatus.Denied",
-      "identityPath": "CapabilityStatus::Denied",
-      "ownerNamespace": "std.system.runtime.CapabilityStatus",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityStatus.Granted",
-      "identityPath": "CapabilityStatus::Granted",
-      "ownerNamespace": "std.system.runtime.CapabilityStatus",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityStatus.Unavailable",
-      "identityPath": "CapabilityStatus::Unavailable",
-      "ownerNamespace": "std.system.runtime.CapabilityStatus",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "CapabilityStatus.Unsupported",
-      "identityPath": "CapabilityStatus::Unsupported",
-      "ownerNamespace": "std.system.runtime.CapabilityStatus",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -850,62 +423,6 @@
     },
     {
       "category": "constructor",
-      "sourcePath": "ConfigComparison.Changed",
-      "identityPath": "ConfigComparison::Changed",
-      "ownerNamespace": "std.system.config.ConfigComparison",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "ConfigComparison.Unchanged",
-      "identityPath": "ConfigComparison::Unchanged",
-      "ownerNamespace": "std.system.config.ConfigComparison",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "ConfigFormat.Json",
-      "identityPath": "ConfigFormat::Json",
-      "ownerNamespace": "std.system.config.ConfigFormat",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "ConfigFormat.Toml",
-      "identityPath": "ConfigFormat::Toml",
-      "ownerNamespace": "std.system.config.ConfigFormat",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "ConfigSource.Cli",
-      "identityPath": "ConfigSource::Cli",
-      "ownerNamespace": "std.system.config.ConfigSource",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "ConfigSource.Default",
-      "identityPath": "ConfigSource::Default",
-      "ownerNamespace": "std.system.config.ConfigSource",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "ConfigSource.Env",
-      "identityPath": "ConfigSource::Env",
-      "ownerNamespace": "std.system.config.ConfigSource",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "ConfigSource.Manifest",
-      "identityPath": "ConfigSource::Manifest",
-      "ownerNamespace": "std.system.config.ConfigSource",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
       "sourcePath": "CryptoError.Finalized",
       "identityPath": "CryptoError::Finalized",
       "ownerNamespace": "std.crypto.digest",
@@ -986,27 +503,6 @@
       "sourcePath": "DaemonErrorKind.Unsupported",
       "identityPath": "DaemonErrorKind::Unsupported",
       "ownerNamespace": "std.platform",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "DenialReason.MissingGrant",
-      "identityPath": "DenialReason::MissingGrant",
-      "ownerNamespace": "std.errors.availability",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "DenialReason.PolicyDenied",
-      "identityPath": "DenialReason::PolicyDenied",
-      "ownerNamespace": "std.errors.availability",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "DenialReason.StageMismatch",
-      "identityPath": "DenialReason::StageMismatch",
-      "ownerNamespace": "std.errors.availability",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -1165,27 +661,6 @@
     },
     {
       "category": "constructor",
-      "sourcePath": "DocErrorKind.DoctestFailed",
-      "identityPath": "DocErrorKind::DoctestFailed",
-      "ownerNamespace": "std.text.DocErrorKind",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "DocErrorKind.ParseFailed",
-      "identityPath": "DocErrorKind::ParseFailed",
-      "ownerNamespace": "std.text.DocErrorKind",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "DocErrorKind.RenderFailed",
-      "identityPath": "DocErrorKind::RenderFailed",
-      "ownerNamespace": "std.text.DocErrorKind",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
       "sourcePath": "DomainError.InvalidBase",
       "identityPath": "DomainError::InvalidBase",
       "ownerNamespace": "math",
@@ -1203,27 +678,6 @@
       "sourcePath": "DomainError.NonPositiveValue",
       "identityPath": "DomainError::NonPositiveValue",
       "ownerNamespace": "math",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "DuplicateKeyPolicy.CollectAll",
-      "identityPath": "DuplicateKeyPolicy::CollectAll",
-      "ownerNamespace": "std.system.config.DuplicateKeyPolicy",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "DuplicateKeyPolicy.Error",
-      "identityPath": "DuplicateKeyPolicy::Error",
-      "ownerNamespace": "std.system.config.DuplicateKeyPolicy",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "DuplicateKeyPolicy.LastWriteWins",
-      "identityPath": "DuplicateKeyPolicy::LastWriteWins",
-      "ownerNamespace": "std.system.config.DuplicateKeyPolicy",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -1984,27 +1438,6 @@
     },
     {
       "category": "constructor",
-      "sourcePath": "KeyPolicy.AllowAlpha",
-      "identityPath": "KeyPolicy::AllowAlpha",
-      "ownerNamespace": "std.system.config.KeyPolicy",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "KeyPolicy.AllowAlphaNumeric",
-      "identityPath": "KeyPolicy::AllowAlphaNumeric",
-      "ownerNamespace": "std.system.config.KeyPolicy",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "KeyPolicy.Forbid",
-      "identityPath": "KeyPolicy::Forbid",
-      "ownerNamespace": "std.system.config.KeyPolicy",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
       "sourcePath": "LetterCase.Lower",
       "identityPath": "LetterCase::Lower",
       "ownerNamespace": "std.encode.LetterCase",
@@ -2120,27 +1553,6 @@
       "sourcePath": "LogLevel.Warn",
       "identityPath": "LogLevel::Warn",
       "ownerNamespace": "std.observability.log",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "Measurement.Disabled",
-      "identityPath": "Measurement::Disabled",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "Measurement.Measured",
-      "identityPath": "Measurement::Measured",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "Measurement.NoSamples",
-      "identityPath": "Measurement::NoSamples",
-      "ownerNamespace": "std.concurrency",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -2327,13 +1739,6 @@
     },
     {
       "category": "constructor",
-      "sourcePath": "NetErrorKind.CapabilityDenied",
-      "identityPath": "NetErrorKind::CapabilityDenied",
-      "ownerNamespace": "std.net",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
       "sourcePath": "NetErrorKind.ConnectionRefused",
       "identityPath": "NetErrorKind::ConnectionRefused",
       "ownerNamespace": "std.net",
@@ -2425,27 +1830,6 @@
     },
     {
       "category": "constructor",
-      "sourcePath": "NumberCompatibility.AllowHexFloat",
-      "identityPath": "NumberCompatibility::AllowHexFloat",
-      "ownerNamespace": "std.system.config.NumberCompatibility",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "NumberCompatibility.AllowLeadingPlus",
-      "identityPath": "NumberCompatibility::AllowLeadingPlus",
-      "ownerNamespace": "std.system.config.NumberCompatibility",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "NumberCompatibility.Strict",
-      "identityPath": "NumberCompatibility::Strict",
-      "ownerNamespace": "std.system.config.NumberCompatibility",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
       "sourcePath": "NumericConversionError.Inexact",
       "identityPath": "NumericConversionError::Inexact",
       "ownerNamespace": "math",
@@ -2488,27 +1872,6 @@
     },
     {
       "category": "constructor",
-      "sourcePath": "OutputFormat.Human",
-      "identityPath": "OutputFormat::Human",
-      "ownerNamespace": "tools",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "OutputFormat.Json",
-      "identityPath": "OutputFormat::Json",
-      "ownerNamespace": "tools",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "OutputFormat.Markdown",
-      "identityPath": "OutputFormat::Markdown",
-      "ownerNamespace": "tools",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
       "sourcePath": "Ownership.Borrowed",
       "identityPath": "Ownership::Borrowed",
       "ownerNamespace": "std.interop.c",
@@ -2547,27 +1910,6 @@
       "sourcePath": "ParallelError.RuntimeUnavailable",
       "identityPath": "ParallelError::RuntimeUnavailable",
       "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "PatchConflict.Description",
-      "identityPath": "PatchConflict::Description",
-      "ownerNamespace": "std.encode.PatchConflict",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "PatchConflict.FieldType",
-      "identityPath": "PatchConflict::FieldType",
-      "ownerNamespace": "std.encode.PatchConflict",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "PatchConflict.Required",
-      "identityPath": "PatchConflict::Required",
-      "ownerNamespace": "std.encode.PatchConflict",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -2733,34 +2075,6 @@
     },
     {
       "category": "constructor",
-      "sourcePath": "QualitySeverity.Critical",
-      "identityPath": "QualitySeverity::Critical",
-      "ownerNamespace": "std.encode.QualitySeverity",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "QualitySeverity.Error",
-      "identityPath": "QualitySeverity::Error",
-      "ownerNamespace": "std.encode.QualitySeverity",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "QualitySeverity.Info",
-      "identityPath": "QualitySeverity::Info",
-      "ownerNamespace": "std.encode.QualitySeverity",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "QualitySeverity.Warning",
-      "identityPath": "QualitySeverity::Warning",
-      "ownerNamespace": "std.encode.QualitySeverity",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
       "sourcePath": "RandomAlgorithm.Stable",
       "identityPath": "RandomAlgorithm::Stable",
       "ownerNamespace": "std.random",
@@ -2785,139 +2099,6 @@
       "sourcePath": "RangeError.Reversed",
       "identityPath": "RangeError::Reversed",
       "ownerNamespace": "std.random",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RealTimeErrorKind.ClockFailed",
-      "identityPath": "RealTimeErrorKind::ClockFailed",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RealTimeErrorKind.DeadlineMissed",
-      "identityPath": "RealTimeErrorKind::DeadlineMissed",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RealTimeErrorKind.HandlerFailed",
-      "identityPath": "RealTimeErrorKind::HandlerFailed",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RealTimeErrorKind.InvalidHandler",
-      "identityPath": "RealTimeErrorKind::InvalidHandler",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RealTimeErrorKind.InvalidPolicy",
-      "identityPath": "RealTimeErrorKind::InvalidPolicy",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RealTimeErrorKind.PermissionDenied",
-      "identityPath": "RealTimeErrorKind::PermissionDenied",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RealTimeErrorKind.SchedulerFailed",
-      "identityPath": "RealTimeErrorKind::SchedulerFailed",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RealTimeErrorKind.SelfWait",
-      "identityPath": "RealTimeErrorKind::SelfWait",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RealTimeErrorKind.TimerOverflow",
-      "identityPath": "RealTimeErrorKind::TimerOverflow",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RealTimeErrorKind.UnknownTimer",
-      "identityPath": "RealTimeErrorKind::UnknownTimer",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RealTimeErrorKind.Unsupported",
-      "identityPath": "RealTimeErrorKind::Unsupported",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RealTimeErrorKind.WorkerFailed",
-      "identityPath": "RealTimeErrorKind::WorkerFailed",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RealTimeSchedulingPolicy.Fifo",
-      "identityPath": "RealTimeSchedulingPolicy::Fifo",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RealTimeSchedulingPolicy.Normal",
-      "identityPath": "RealTimeSchedulingPolicy::Normal",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RealTimeSchedulingPolicy.RoundRobin",
-      "identityPath": "RealTimeSchedulingPolicy::RoundRobin",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RealTimeScopeError.Body",
-      "identityPath": "RealTimeScopeError::Body",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RealTimeScopeError.BodyAndRestore",
-      "identityPath": "RealTimeScopeError::BodyAndRestore",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RealTimeScopeError.Restore",
-      "identityPath": "RealTimeScopeError::Restore",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RealTimeScopeError.Setup",
-      "identityPath": "RealTimeScopeError::Setup",
-      "ownerNamespace": "std.system.runtime.realtime",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -2985,41 +2166,6 @@
     },
     {
       "category": "constructor",
-      "sourcePath": "ResourceLimitError.ExceedsPhysicalMemory",
-      "identityPath": "ResourceLimitError::ExceedsPhysicalMemory",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "ResourceLimitError.MissingBaseline",
-      "identityPath": "ResourceLimitError::MissingBaseline",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "ResourceLimitError.PercentageOutOfRange",
-      "identityPath": "ResourceLimitError::PercentageOutOfRange",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "ResourceLimitError.SchedulingOverflow",
-      "identityPath": "ResourceLimitError::SchedulingOverflow",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "ResourceLimitError.ZeroOrNegative",
-      "identityPath": "ResourceLimitError::ZeroOrNegative",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
       "sourcePath": "RootOpenOptions.AllowWithinRoot",
       "identityPath": "RootOpenOptions::AllowWithinRoot",
       "ownerNamespace": "std.io",
@@ -3065,62 +2211,6 @@
       "sourcePath": "RoundingMode.TowardZero",
       "identityPath": "RoundingMode::TowardZero",
       "ownerNamespace": "math",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RuntimeBridgeError.AlreadyRegistered",
-      "identityPath": "RuntimeBridgeError::AlreadyRegistered",
-      "ownerNamespace": "std.system.runtime.RuntimeBridgeError",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RuntimeBridgeError.CapabilityViolation",
-      "identityPath": "RuntimeBridgeError::CapabilityViolation",
-      "ownerNamespace": "std.system.runtime.RuntimeBridgeError",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RuntimeBridgeError.NotFound",
-      "identityPath": "RuntimeBridgeError::NotFound",
-      "ownerNamespace": "std.system.runtime.RuntimeBridgeError",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RuntimeBridgeError.RegistryUnavailable",
-      "identityPath": "RuntimeBridgeError::RegistryUnavailable",
-      "ownerNamespace": "std.system.runtime.RuntimeBridgeError",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RuntimeBridgeError.ReloadFailure",
-      "identityPath": "RuntimeBridgeError::ReloadFailure",
-      "ownerNamespace": "std.system.runtime.RuntimeBridgeError",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RuntimeBridgeError.ReloadUnsupported",
-      "identityPath": "RuntimeBridgeError::ReloadUnsupported",
-      "ownerNamespace": "std.system.runtime.RuntimeBridgeError",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RuntimeBridgeError.StageViolation",
-      "identityPath": "RuntimeBridgeError::StageViolation",
-      "ownerNamespace": "std.system.runtime.RuntimeBridgeError",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "RuntimeBridgeError.TargetMismatch",
-      "identityPath": "RuntimeBridgeError::TargetMismatch",
-      "ownerNamespace": "std.system.runtime.RuntimeBridgeError",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3268,41 +2358,6 @@
       "sourcePath": "SignalErrorKind.Unsupported",
       "identityPath": "SignalErrorKind::Unsupported",
       "ownerNamespace": "std.platform",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "StageId.Beta",
-      "identityPath": "StageId::Beta",
-      "ownerNamespace": "system",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "StageId.Experimental",
-      "identityPath": "StageId::Experimental",
-      "ownerNamespace": "system",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "StageId.Stable",
-      "identityPath": "StageId::Stable",
-      "ownerNamespace": "system",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "StageRequirement.AtLeast",
-      "identityPath": "StageRequirement::AtLeast",
-      "ownerNamespace": "StageRequirement",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "StageRequirement.Exact",
-      "identityPath": "StageRequirement::Exact",
-      "ownerNamespace": "StageRequirement",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -3657,34 +2712,6 @@
     },
     {
       "category": "constructor",
-      "sourcePath": "TrailingCommaMode.Arrays",
-      "identityPath": "TrailingCommaMode::Arrays",
-      "ownerNamespace": "std.system.config.TrailingCommaMode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "TrailingCommaMode.ArraysAndObjects",
-      "identityPath": "TrailingCommaMode::ArraysAndObjects",
-      "ownerNamespace": "std.system.config.TrailingCommaMode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "TrailingCommaMode.Forbid",
-      "identityPath": "TrailingCommaMode::Forbid",
-      "ownerNamespace": "std.system.config.TrailingCommaMode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "TrailingCommaMode.Objects",
-      "identityPath": "TrailingCommaMode::Objects",
-      "ownerNamespace": "std.system.config.TrailingCommaMode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
       "sourcePath": "TryCollectError.Collector",
       "identityPath": "TryCollectError::Collector",
       "ownerNamespace": "std.collections.iter",
@@ -3723,34 +2750,6 @@
       "sourcePath": "TryReceiveState.Pending",
       "identityPath": "TryReceiveState::Pending",
       "ownerNamespace": "std.concurrency.channel",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "UnavailableReason.FeatureDisabled",
-      "identityPath": "UnavailableReason::FeatureDisabled",
-      "ownerNamespace": "std.errors.availability",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "UnavailableReason.Indeterminate",
-      "identityPath": "UnavailableReason::Indeterminate",
-      "ownerNamespace": "std.errors.availability",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "UnavailableReason.ProviderMissing",
-      "identityPath": "UnavailableReason::ProviderMissing",
-      "ownerNamespace": "std.errors.availability",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "constructor",
-      "sourcePath": "UnavailableReason.TemporarilyUnavailable",
-      "identityPath": "UnavailableReason::TemporarilyUnavailable",
-      "ownerNamespace": "std.errors.availability",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -4105,30 +3104,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "ActorContext",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ActorRef",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ActorRuntimeCapability",
-      "ownerNamespace": "system",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ActorSystem",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "AdaptiveStrategy",
       "ownerNamespace": "std.concurrency",
       "runtimeOwner": "language.prelude"
@@ -4149,12 +3124,6 @@
       "category": "type",
       "sourcePath": "ArithmeticError",
       "ownerNamespace": "math",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "AsyncCapability",
-      "ownerNamespace": "system",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -4207,66 +3176,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "AuditCapability",
-      "ownerNamespace": "system",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "AuditContext",
-      "ownerNamespace": "std.system.audit",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "AuditEnvelope",
-      "ownerNamespace": "std.system.audit",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "AuditError",
-      "ownerNamespace": "std.system.audit",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "AuditErrorKind",
-      "ownerNamespace": "std.system.audit",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "AuditEvent",
-      "ownerNamespace": "std.system.audit",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "AuditLevel",
-      "ownerNamespace": "std.system.audit",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "AuditPolicy",
-      "ownerNamespace": "std.system.audit",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "AuditSink",
-      "ownerNamespace": "std.system.audit",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "AvailabilityError",
-      "ownerNamespace": "std.errors.availability",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "BackoffStrategy",
       "ownerNamespace": "std.concurrency",
       "runtimeOwner": "language.prelude"
@@ -4275,12 +3184,6 @@
       "category": "type",
       "sourcePath": "BackpressurePolicy",
       "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "BackupHandle",
-      "ownerNamespace": "std.db.migration",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -4352,13 +3255,13 @@
     {
       "category": "type",
       "sourcePath": "CMutPtr",
-      "ownerNamespace": "std.interop.c",
+      "ownerNamespace": "base.intrinsics",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "type",
       "sourcePath": "CPtr",
-      "ownerNamespace": "std.interop.c",
+      "ownerNamespace": "base.intrinsics",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -4375,90 +3278,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "CapabilityCheckError",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "CapabilityCheckErrorKind",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "CapabilityDescriptor",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "CapabilityError",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "CapabilityErrorKind",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "CapabilityHandle",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "CapabilityId",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "CapabilityInfo",
-      "ownerNamespace": "std.errors.availability",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "CapabilityProvider",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "CapabilityRegistry",
-      "ownerNamespace": "system",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "CapabilityRequirement",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "CapabilityRequirementSet",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "CapabilityStatus",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "CapabilityStatusDetail",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "CaptureLimits",
       "ownerNamespace": "std.testing.fixture",
       "runtimeOwner": "language.prelude"
@@ -4467,36 +3286,6 @@
       "category": "type",
       "sourcePath": "CapturedStdio",
       "ownerNamespace": "std.testing.fixture",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ChangeSet",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ChannelId",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ChannelMetricOptions",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ChannelMetricsHandle",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ChannelMetricsSample",
-      "ownerNamespace": "std.concurrency",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -4561,12 +3350,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "Codec",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "CollectError",
       "ownerNamespace": "std.collections.iter",
       "runtimeOwner": "language.prelude"
@@ -4597,12 +3380,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "ColumnStats",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "Command",
       "ownerNamespace": "std.platform",
       "runtimeOwner": "language.prelude"
@@ -4611,60 +3388,6 @@
       "category": "type",
       "sourcePath": "CommentPair",
       "ownerNamespace": "parse",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "CompatibilityLayer",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "CompatibilityResult",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ConfigComparison",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ConfigCompatibility",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ConfigCompatibilityOverrides",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ConfigCompatibilitySources",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ConfigFormat",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ConfigPatch",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ConfigSource",
-      "ownerNamespace": "std.system.config",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -4681,50 +3404,14 @@
     },
     {
       "category": "type",
-      "sourcePath": "ContextBridge",
-      "ownerNamespace": "tools",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "Continuation",
       "ownerNamespace": "parse",
       "runtimeOwner": "language.prelude"
     },
     {
       "category": "type",
-      "sourcePath": "CpuQuota",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "CpuQuotaNormalized",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "CryptoError",
       "ownerNamespace": "std.crypto.digest",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "CstNode",
-      "ownerNamespace": "parse",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "CstOutput",
-      "ownerNamespace": "parse",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "CstPrinter",
-      "ownerNamespace": "std.text",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -4771,18 +3458,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "DataError",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "DataQualityRule",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "Datagram",
       "ownerNamespace": "std.net",
       "runtimeOwner": "language.prelude"
@@ -4809,18 +3484,6 @@
       "category": "type",
       "sourcePath": "DemandHint",
       "ownerNamespace": "parse",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "DenialReason",
-      "ownerNamespace": "std.errors.availability",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "DeriveModel",
-      "ownerNamespace": "std.tools.syntax",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -4891,25 +3554,7 @@
     },
     {
       "category": "type",
-      "sourcePath": "DocError",
-      "ownerNamespace": "std.text",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "DocErrorKind",
-      "ownerNamespace": "std.text",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "DocItem",
-      "ownerNamespace": "std.text",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "DocPage",
       "ownerNamespace": "std.text",
       "runtimeOwner": "language.prelude"
     },
@@ -4921,62 +3566,8 @@
     },
     {
       "category": "type",
-      "sourcePath": "DslCategory",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "DslEntry",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "DslExportRef",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "DslExportSignature",
-      "ownerNamespace": "tools",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "DslReceiver",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "DslSender",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "DslStageBounds",
-      "ownerNamespace": "tools",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "DuplicateKeyPolicy",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "Duration",
       "ownerNamespace": "std.time",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "EffectTag",
-      "ownerNamespace": "system",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -5047,19 +3638,7 @@
     },
     {
       "category": "type",
-      "sourcePath": "ExecutionMetricsScope",
-      "ownerNamespace": "std.system.inspect",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "ExecutionPlan",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ExecutionPlanDigest",
       "ownerNamespace": "std.concurrency",
       "runtimeOwner": "language.prelude"
     },
@@ -5179,42 +3758,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "FiberCapability",
-      "ownerNamespace": "system",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "Field",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "FieldAttribute",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "FieldChange",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "FieldConversion",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "FieldMapping",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "File",
       "ownerNamespace": "std.io",
       "runtimeOwner": "language.prelude"
@@ -5247,12 +3790,6 @@
       "category": "type",
       "sourcePath": "ForeignFunction",
       "ownerNamespace": "std.interop.c",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "GcCapability",
-      "ownerNamespace": "system",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -5301,12 +3838,6 @@
       "category": "type",
       "sourcePath": "GraphemeStats",
       "ownerNamespace": "std.text",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "HardwareCapability",
-      "ownerNamespace": "system",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -5413,12 +3944,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "IoCapability",
-      "ownerNamespace": "system",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "IoError",
       "ownerNamespace": "std.io",
       "runtimeOwner": "language.prelude"
@@ -5432,12 +3957,6 @@
     {
       "category": "type",
       "sourcePath": "IoHandle",
-      "ownerNamespace": "std.io",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "IoLogEvent",
       "ownerNamespace": "std.io",
       "runtimeOwner": "language.prelude"
     },
@@ -5493,12 +4012,6 @@
       "category": "type",
       "sourcePath": "JsonWriteOptions",
       "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "KeyPolicy",
-      "ownerNamespace": "std.system.config",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -5617,48 +4130,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "LspCapabilities",
-      "ownerNamespace": "std.tools.syntax",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "LspDiagnostic",
-      "ownerNamespace": "std.tools.lsp",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "LspDiagnosticSeverity",
-      "ownerNamespace": "std.tools.lsp",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "LspPosition",
-      "ownerNamespace": "std.tools.lsp",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "LspRange",
-      "ownerNamespace": "std.tools.lsp",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "LspServer",
-      "ownerNamespace": "std.tools.lsp",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "Manifest",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "Map",
       "ownerNamespace": "std.collections.map",
       "runtimeOwner": "language.prelude"
@@ -5671,24 +4142,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "MappingError",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "Measurement",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "MemoryCapability",
-      "ownerNamespace": "system",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "MemoryError",
       "ownerNamespace": "errors",
       "runtimeOwner": "language.prelude"
@@ -5697,18 +4150,6 @@
       "category": "type",
       "sourcePath": "MemoryErrorKind",
       "ownerNamespace": "errors",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "MemoryLimit",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "MemoryLimitResolved",
-      "ownerNamespace": "std.concurrency",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -5727,42 +4168,6 @@
       "category": "type",
       "sourcePath": "MemoryReleaseStage",
       "ownerNamespace": "errors",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "MetricPoint",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "MetricsCapability",
-      "ownerNamespace": "system",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "MetricsRegistry",
-      "ownerNamespace": "std.system.inspect",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "MigrationCost",
-      "ownerNamespace": "std.db.migration",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "MigrationError",
-      "ownerNamespace": "std.db.migration",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "MigrationPlan",
-      "ownerNamespace": "std.db.migration",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -5827,12 +4232,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "NumberCompatibility",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "NumericConversionError",
       "ownerNamespace": "math",
       "runtimeOwner": "language.prelude"
@@ -5859,12 +4258,6 @@
       "category": "type",
       "sourcePath": "Ordering",
       "ownerNamespace": "prelude",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "OutputFormat",
-      "ownerNamespace": "tools",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -5929,30 +4322,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "ParserCase",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ParserErrorExpectation",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ParserExpectation",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ParserGoldenCase",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "ParserId",
       "ownerNamespace": "parse",
       "runtimeOwner": "language.prelude"
@@ -5961,18 +4330,6 @@
       "category": "type",
       "sourcePath": "ParserProfile",
       "ownerNamespace": "parse",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "Patch",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "PatchConflict",
-      "ownerNamespace": "std.encode",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -6055,32 +4412,8 @@
     },
     {
       "category": "type",
-      "sourcePath": "PlatformInfo",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "PluginCapability",
-      "ownerNamespace": "system",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "PluginInvokeError",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "PrecedenceBuilder",
       "ownerNamespace": "parse",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ProcessCapability",
-      "ownerNamespace": "system",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -6115,32 +4448,8 @@
     },
     {
       "category": "type",
-      "sourcePath": "ProfileId",
-      "ownerNamespace": "std.errors.availability",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "Ptr",
       "ownerNamespace": "std.interop.c",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "QualityReport",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "QualitySeverity",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "QualityViolation",
-      "ownerNamespace": "std.encode",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -6189,36 +4498,6 @@
       "category": "type",
       "sourcePath": "Reader",
       "ownerNamespace": "std.io",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "RealTimeCapability",
-      "ownerNamespace": "system",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "RealTimeError",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "RealTimeErrorKind",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "RealTimeSchedulingPolicy",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "RealTimeScopeError",
-      "ownerNamespace": "std.system.runtime.realtime",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -6289,12 +4568,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "ReplyTo",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "ReportFormat",
       "ownerNamespace": "std.testing",
       "runtimeOwner": "language.prelude"
@@ -6307,12 +4580,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "ResolveCompatOptions",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "ResolveError",
       "ownerNamespace": "std.net",
       "runtimeOwner": "language.prelude"
@@ -6321,30 +4588,6 @@
       "category": "type",
       "sourcePath": "ResolveOptions",
       "ownerNamespace": "std.net",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ResolvedConfigCompatibility",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ResourceLimitDigest",
-      "ownerNamespace": "std.system.inspect",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ResourceLimitError",
-      "ownerNamespace": "std.concurrency",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ResourceLimitSet",
-      "ownerNamespace": "std.concurrency",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -6403,54 +4646,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "RuntimeBridgeAuditSpec",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "RuntimeBridgeDescriptor",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "RuntimeBridgeError",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "RuntimeBridgeHandle",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "RuntimeBridgeId",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "RuntimeBridgeReloadHandle",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "RuntimeBridgeReloadSpec",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "RuntimeCapability",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "RwLock",
       "ownerNamespace": "std.concurrency",
       "runtimeOwner": "language.prelude"
@@ -6475,42 +4670,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "Schema",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "SchemaBuilder",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "SchemaDiff",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "SchemaRecord",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "SchemaVersion",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "SchemaVersionError",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "SecretBytes",
       "ownerNamespace": "std.crypto.digest",
       "runtimeOwner": "language.prelude"
@@ -6519,12 +4678,6 @@
       "category": "type",
       "sourcePath": "SecretText",
       "ownerNamespace": "std.random",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "SecurityCapability",
-      "ownerNamespace": "system",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -6595,12 +4748,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "SignalCapability",
-      "ownerNamespace": "system",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "SignalDetail",
       "ownerNamespace": "std.platform",
       "runtimeOwner": "language.prelude"
@@ -6643,12 +4790,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "SourceSpan",
-      "ownerNamespace": "system",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "Span",
       "ownerNamespace": "parse",
       "runtimeOwner": "language.prelude"
@@ -6663,24 +4804,6 @@
       "category": "type",
       "sourcePath": "SpawnOptions",
       "ownerNamespace": "std.platform",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "Stage",
-      "ownerNamespace": "system",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "StageId",
-      "ownerNamespace": "system",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "StageRequirement",
-      "ownerNamespace": "std.system.runtime",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -6775,20 +4898,8 @@
     },
     {
       "category": "type",
-      "sourcePath": "SyscallCapability",
-      "ownerNamespace": "system",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "Table",
       "ownerNamespace": "std.collections.table",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "TargetCapability",
-      "ownerNamespace": "std.system.runtime",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -6847,12 +4958,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "TestAt",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "TestAttempt",
       "ownerNamespace": "std.testing",
       "runtimeOwner": "language.prelude"
@@ -6891,12 +4996,6 @@
       "category": "type",
       "sourcePath": "TestGroup",
       "ownerNamespace": "std.testing",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "TestMatcher",
-      "ownerNamespace": "std.tools.test",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -6985,24 +5084,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "TimerEvent",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "TimerHandle",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "TimerHandler",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "Timestamp",
       "ownerNamespace": "std.time",
       "runtimeOwner": "language.prelude"
@@ -7029,18 +5110,6 @@
       "category": "type",
       "sourcePath": "TraceFrame",
       "ownerNamespace": "std.errors.diagnostic",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "TrailingCommaMode",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "TransformError",
-      "ownerNamespace": "std.encode",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -7075,12 +5144,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "TypeRef",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "TypedToken",
       "ownerNamespace": "parse",
       "runtimeOwner": "language.prelude"
@@ -7089,12 +5152,6 @@
       "category": "type",
       "sourcePath": "UdpSocket",
       "ownerNamespace": "std.net",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "UnavailableReason",
-      "ownerNamespace": "std.errors.availability",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -7189,18 +5246,6 @@
     },
     {
       "category": "type",
-      "sourcePath": "ValidatedConfigManifest",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "ValidatedMapping",
-      "ownerNamespace": "std.encode",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
       "sourcePath": "ValidationError",
       "ownerNamespace": "errors",
       "runtimeOwner": "language.prelude"
@@ -7261,6 +5306,12 @@
     },
     {
       "category": "type",
+      "sourcePath": "base.intrinsics.Held",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "type",
       "sourcePath": "std.collections.iter.IntoIter",
       "ownerNamespace": "std.collections.iter",
       "runtimeOwner": "language.prelude"
@@ -7281,12 +5332,6 @@
       "category": "type",
       "sourcePath": "std.interop.c.memory.ForeignPtr",
       "ownerNamespace": "std.interop.c.memory",
-      "runtimeOwner": "language.prelude"
-    },
-    {
-      "category": "type",
-      "sourcePath": "std.interop.c.pointer.Held",
-      "ownerNamespace": "std.interop.c.pointer",
       "runtimeOwner": "language.prelude"
     },
     {
@@ -7522,6 +5567,150 @@
       "sourcePath": "std.math.complex.Complex",
       "ownerNamespace": "math",
       "runtimeOwner": "language.prelude"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.as_const",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.as_const"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.atomic_compare_exchange",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.atomic_compare_exchange"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.atomic_exchange",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.atomic_exchange"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.atomic_fetch_add",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.atomic_fetch_add"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.atomic_fetch_and",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.atomic_fetch_and"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.atomic_fetch_or",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.atomic_fetch_or"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.atomic_fetch_sub",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.atomic_fetch_sub"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.atomic_fetch_xor",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.atomic_fetch_xor"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.atomic_load",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.atomic_load"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.atomic_store",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.atomic_store"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.cast",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.cast"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.cast_mut",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.cast_mut"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.hold",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.hold"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.is_null",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.is_null"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.load_field_unchecked",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.load_field_unchecked"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.load_unchecked",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.load_unchecked"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.null",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.null"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.null_mut",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.null_mut"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.offset",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.offset"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.offset_mut",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.offset_mut"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.read_held",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.read_held"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.store_field_unchecked",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.store_field_unchecked"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.store_unchecked",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.store_unchecked"
+    },
+    {
+      "category": "value",
+      "sourcePath": "base.intrinsics.take_held",
+      "ownerNamespace": "base.intrinsics",
+      "runtimeOwner": "base.intrinsics.take_held"
     },
     {
       "category": "value",
@@ -8287,84 +6476,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.concurrency.actor.ask",
-      "ownerNamespace": "std.concurrency.actor",
-      "runtimeOwner": "std.concurrency.actor"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.actor.ask_with",
-      "ownerNamespace": "std.concurrency.actor",
-      "runtimeOwner": "std.concurrency.actor"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.actor.channel_metrics",
-      "ownerNamespace": "std.concurrency.actor",
-      "runtimeOwner": "std.concurrency.actor"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.actor.close_channel",
-      "ownerNamespace": "std.concurrency.actor",
-      "runtimeOwner": "std.concurrency.actor"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.actor.create_channel",
-      "ownerNamespace": "std.concurrency.actor",
-      "runtimeOwner": "std.concurrency.actor"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.actor.in_memory_system",
-      "ownerNamespace": "std.concurrency.actor",
-      "runtimeOwner": "std.concurrency.actor"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.actor.receive",
-      "ownerNamespace": "std.concurrency.actor",
-      "runtimeOwner": "std.concurrency.actor"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.actor.reply",
-      "ownerNamespace": "std.concurrency.actor",
-      "runtimeOwner": "std.concurrency.actor"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.actor.send",
-      "ownerNamespace": "std.concurrency.actor",
-      "runtimeOwner": "std.concurrency.actor"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.actor.snapshot_channel_metrics",
-      "ownerNamespace": "std.concurrency.actor",
-      "runtimeOwner": "std.concurrency.actor"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.actor.spawn_actor",
-      "ownerNamespace": "std.concurrency.actor",
-      "runtimeOwner": "std.concurrency.actor"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.actor.stop",
-      "ownerNamespace": "std.concurrency.actor",
-      "runtimeOwner": "std.concurrency.actor"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.actor.tell",
-      "ownerNamespace": "std.concurrency.actor",
-      "runtimeOwner": "std.concurrency.actor"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.concurrency.atomic.compare_exchange",
       "ownerNamespace": "std.concurrency.atomic",
       "runtimeOwner": "std.concurrency.atomic"
@@ -8539,72 +6650,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.concurrency.resource.cpu_quota.cores",
-      "ownerNamespace": "std.concurrency.resource.cpu_quota",
-      "runtimeOwner": "std.concurrency.resource"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.resource.cpu_quota.fraction",
-      "ownerNamespace": "std.concurrency.resource.cpu_quota",
-      "runtimeOwner": "std.concurrency.resource"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.resource.cpu_quota.milli_cores",
-      "ownerNamespace": "std.concurrency.resource.cpu_quota",
-      "runtimeOwner": "std.concurrency.resource"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.resource.cpu_quota.normalize",
-      "ownerNamespace": "std.concurrency.resource.cpu_quota",
-      "runtimeOwner": "std.concurrency.resource"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.resource.memory_limit.hard",
-      "ownerNamespace": "std.concurrency.resource.memory_limit",
-      "runtimeOwner": "std.concurrency.resource"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.resource.memory_limit.mebibytes",
-      "ownerNamespace": "std.concurrency.resource.memory_limit",
-      "runtimeOwner": "std.concurrency.resource"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.resource.memory_limit.relative",
-      "ownerNamespace": "std.concurrency.resource.memory_limit",
-      "runtimeOwner": "std.concurrency.resource"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.resource.memory_limit.relative_effective",
-      "ownerNamespace": "std.concurrency.resource.memory_limit",
-      "runtimeOwner": "std.concurrency.resource"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.resource.memory_limit.resolve",
-      "ownerNamespace": "std.concurrency.resource.memory_limit",
-      "runtimeOwner": "std.concurrency.resource"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.resource.memory_limit.resolve_with_environment",
-      "ownerNamespace": "std.concurrency.resource.memory_limit",
-      "runtimeOwner": "std.concurrency.resource"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.resource.resource_limit_set.new",
-      "ownerNamespace": "std.concurrency.resource.resource_limit_set",
-      "runtimeOwner": "std.concurrency.resource"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.concurrency.stream.buffer",
       "ownerNamespace": "std.concurrency.stream",
       "runtimeOwner": "std.concurrency.stream"
@@ -8708,12 +6753,6 @@
     {
       "category": "value",
       "sourcePath": "std.concurrency.stream.with_plan",
-      "ownerNamespace": "std.concurrency.stream",
-      "runtimeOwner": "std.concurrency.stream"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.concurrency.stream.with_resource_limits",
       "ownerNamespace": "std.concurrency.stream",
       "runtimeOwner": "std.concurrency.stream"
     },
@@ -8977,48 +7016,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.db.migration.backup_before_migration",
-      "ownerNamespace": "std.db.migration",
-      "runtimeOwner": "std.db.migration"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.db.migration.diff_to_table",
-      "ownerNamespace": "std.db.migration",
-      "runtimeOwner": "std.db.migration"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.db.migration.estimate_migration_cost",
-      "ownerNamespace": "std.db.migration",
-      "runtimeOwner": "std.db.migration"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.db.migration.render_summary",
-      "ownerNamespace": "std.db.migration",
-      "runtimeOwner": "std.db.migration"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.db.migration.rollback_migration",
-      "ownerNamespace": "std.db.migration",
-      "runtimeOwner": "std.db.migration"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.db.migration.validate_migration",
-      "ownerNamespace": "std.db.migration",
-      "runtimeOwner": "std.db.migration"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.db.migration.verify_migration",
-      "ownerNamespace": "std.db.migration",
-      "runtimeOwner": "std.db.migration"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.encode.base64.decode",
       "ownerNamespace": "std.encode.base64",
       "runtimeOwner": "std.encode.base64"
@@ -9271,229 +7268,7 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.encode.manifest.as_manifest",
-      "ownerNamespace": "std.encode.manifest",
-      "runtimeOwner": "std.encode.manifest"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.manifest.declared_effects",
-      "ownerNamespace": "std.encode.manifest",
-      "runtimeOwner": "std.encode.manifest"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.manifest.iter_dsl",
-      "ownerNamespace": "std.encode.manifest",
-      "runtimeOwner": "std.encode.manifest"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.manifest.load_manifest",
-      "ownerNamespace": "std.encode.manifest",
-      "runtimeOwner": "std.encode.manifest"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.manifest.prepare_manifest",
-      "ownerNamespace": "std.encode.manifest",
-      "runtimeOwner": "std.encode.manifest"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.manifest.update_dsl_signature",
-      "ownerNamespace": "std.encode.manifest",
-      "runtimeOwner": "std.encode.manifest"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.manifest.validate_manifest",
-      "ownerNamespace": "std.encode.manifest",
-      "runtimeOwner": "std.encode.manifest"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.apply_mapping",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.apply_patch",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.as_metric",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.auto_fix_quality_issues",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.auto_version_schema",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.check_compatibility",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.combine_patches",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.diff",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.identity_patch",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.infer_schema",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.intersect_schemas",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.map_schema",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.merge_patches",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.merge_stats",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.plan",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.prepare_mapping",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.project_schema",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.replace_field_type",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.schema",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.set_description",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.set_required",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.transform_data",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.union_schemas",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.update_stats",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.encode.schema.validate_data_quality",
-      "ownerNamespace": "std.encode.schema",
-      "runtimeOwner": "std.encode.schema"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.errors.availability.denied",
-      "ownerNamespace": "std.errors.availability",
-      "runtimeOwner": "std.errors.availability"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.errors.availability.require",
-      "ownerNamespace": "std.errors.availability",
-      "runtimeOwner": "std.errors.availability"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.errors.availability.unavailable",
-      "ownerNamespace": "std.errors.availability",
-      "runtimeOwner": "std.errors.availability"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.errors.availability.unsupported",
-      "ownerNamespace": "std.errors.availability",
-      "runtimeOwner": "std.errors.availability"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.errors.diagnostic.add_hint",
-      "ownerNamespace": "std.errors.diagnostic",
-      "runtimeOwner": "std.errors.diagnostic"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.errors.diagnostic.attach_audit",
       "ownerNamespace": "std.errors.diagnostic",
       "runtimeOwner": "std.errors.diagnostic"
     },
@@ -9807,150 +7582,6 @@
       "category": "value",
       "sourcePath": "std.interop.c.memory.with_output",
       "ownerNamespace": "std.interop.c.memory",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.as_const",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.atomic_compare_exchange",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.atomic_exchange",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.atomic_fetch_add",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.atomic_fetch_and",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.atomic_fetch_or",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.atomic_fetch_sub",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.atomic_fetch_xor",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.atomic_load",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.atomic_store",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.cast",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.cast_mut",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.hold",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.is_null",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.load_field_unchecked",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.load_unchecked",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.null",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.null_mut",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.offset",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.offset_mut",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.read_held",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.store_field_unchecked",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.store_unchecked",
-      "ownerNamespace": "std.interop.c.pointer",
-      "runtimeOwner": "std.interop.c"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.interop.c.pointer.take_held",
-      "ownerNamespace": "std.interop.c.pointer",
       "runtimeOwner": "std.interop.c"
     },
     {
@@ -10348,12 +7979,6 @@
       "sourcePath": "std.io.fs.write_atomic",
       "ownerNamespace": "std.io.fs",
       "runtimeOwner": "std.io.fs"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.io.log_io",
-      "ownerNamespace": "std.io",
-      "runtimeOwner": "std.io.log_io"
     },
     {
       "category": "value",
@@ -11398,18 +9023,6 @@
       "sourcePath": "std.parse.config_trivia",
       "ownerNamespace": "std.parse",
       "runtimeOwner": "std.parse.config_trivia"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.cst.run_with_cst",
-      "ownerNamespace": "std.parse.cst",
-      "runtimeOwner": "std.parse.cst"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.parse.cst.run_with_cst_shared",
-      "ownerNamespace": "std.parse.cst",
-      "runtimeOwner": "std.parse.cst"
     },
     {
       "category": "value",
@@ -12691,18 +10304,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.platform.system.env.has_capability",
-      "ownerNamespace": "std.platform.system.env",
-      "runtimeOwner": "std.platform.system"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.platform.system.env.platform_info",
-      "ownerNamespace": "std.platform.system.env",
-      "runtimeOwner": "std.platform.system"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.platform.system.env.remove_env",
       "ownerNamespace": "std.platform.system.env",
       "runtimeOwner": "std.platform.system"
@@ -12943,48 +10544,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.system.audit.apply_policy",
-      "ownerNamespace": "std.system.audit",
-      "runtimeOwner": "std.system.audit"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.audit.audit_with_policy",
-      "ownerNamespace": "std.system.audit",
-      "runtimeOwner": "std.system.audit"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.audit.emit",
-      "ownerNamespace": "std.system.audit",
-      "runtimeOwner": "std.system.audit"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.audit.new_context",
-      "ownerNamespace": "std.system.audit",
-      "runtimeOwner": "std.system.audit"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.audit.with_context",
-      "ownerNamespace": "std.system.audit",
-      "runtimeOwner": "std.system.audit"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.audit.with_metadata",
-      "ownerNamespace": "std.system.audit",
-      "runtimeOwner": "std.system.audit"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.audit.write_file",
-      "ownerNamespace": "std.system.audit",
-      "runtimeOwner": "std.system.audit"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.system.cli.command",
       "ownerNamespace": "std.system.cli",
       "runtimeOwner": "std.system.cli"
@@ -13051,96 +10610,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.system.config.apply_diff",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "std.system.config"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.config.compare",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "std.system.config"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.config.compatibility_profile",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "std.system.config"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.config.compatibility_profile_for_stage",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "std.system.config"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.config.config_compatibility.default",
-      "ownerNamespace": "std.system.config.config_compatibility",
-      "runtimeOwner": "std.system.config"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.config.config_compatibility.stable",
-      "ownerNamespace": "std.system.config.config_compatibility",
-      "runtimeOwner": "std.system.config"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.config.decode_patch",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "std.system.config"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.config.encode_patch",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "std.system.config"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.config.load",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "std.system.config"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.config.parse_yaml_stream",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "std.system.config"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.config.patch_changes",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "std.system.config"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.config.resolve_compat",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "std.system.config"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.config.validate",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "std.system.config"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.config.with_compat",
-      "ownerNamespace": "std.system.config",
-      "runtimeOwner": "std.system.config"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.diagnostics.emit",
-      "ownerNamespace": "std.system.diagnostics",
-      "runtimeOwner": "std.system.diagnostics"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.system.env.cache_dir",
       "ownerNamespace": "std.system.env",
       "runtimeOwner": "std.system.env"
@@ -13180,24 +10649,6 @@
       "sourcePath": "std.system.env.temp_dir",
       "ownerNamespace": "std.system.env",
       "runtimeOwner": "std.system.env"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.inspect.execution_metrics_scope.registry",
-      "ownerNamespace": "std.system.inspect.execution_metrics_scope",
-      "runtimeOwner": "std.system.inspect"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.inspect.execution_metrics_scope.resolved_limits",
-      "ownerNamespace": "std.system.inspect.execution_metrics_scope",
-      "runtimeOwner": "std.system.inspect"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.inspect.execution_metrics_scope.sub_scope",
-      "ownerNamespace": "std.system.inspect.execution_metrics_scope",
-      "runtimeOwner": "std.system.inspect"
     },
     {
       "category": "value",
@@ -13282,174 +10733,6 @@
       "sourcePath": "std.system.process.with_child",
       "ownerNamespace": "std.system.process",
       "runtimeOwner": "std.system.process"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.acquire_bridge",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.capability_name",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.check_capability",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.describe",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.describe_bridge",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.execution_scope",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.family_tag",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.get_capability_registry",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.get_default_scheduler",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.has_capability",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.has_target_capability",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.platform_capabilities",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.platform_features",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.platform_info",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.platform_variant",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.plugin.invoke",
-      "ownerNamespace": "std.system.runtime.plugin",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.realtime.cancel_timer",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.realtime.create_timer",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.realtime.release_timer",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.realtime.sleep_precise",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.realtime.wait_timer",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.realtime.with_scheduler",
-      "ownerNamespace": "std.system.runtime.realtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.register_bridge",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.runtime_capabilities",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.target_capabilities",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.verify_capability",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.verify_capability_stage",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.system.runtime.verify_requirement_set",
-      "ownerNamespace": "std.system.runtime",
-      "runtimeOwner": "std.system.runtime"
     },
     {
       "category": "value",
@@ -13759,30 +11042,6 @@
     },
     {
       "category": "value",
-      "sourcePath": "std.text.doc.extract",
-      "ownerNamespace": "std.text.doc",
-      "runtimeOwner": "std.text.doc"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.text.doc.render_html",
-      "ownerNamespace": "std.text.doc",
-      "runtimeOwner": "std.text.doc"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.text.doc.render_markdown",
-      "ownerNamespace": "std.text.doc",
-      "runtimeOwner": "std.text.doc"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.text.doc.run_doctest",
-      "ownerNamespace": "std.text.doc",
-      "runtimeOwner": "std.text.doc"
-    },
-    {
-      "category": "value",
       "sourcePath": "std.text.empty",
       "ownerNamespace": "std.text",
       "runtimeOwner": "std.text.empty"
@@ -13850,18 +11109,6 @@
     {
       "category": "value",
       "sourcePath": "std.text.pretty.concat",
-      "ownerNamespace": "std.text.pretty",
-      "runtimeOwner": "std.text.pretty"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.text.pretty.cst_doc",
-      "ownerNamespace": "std.text.pretty",
-      "runtimeOwner": "std.text.pretty"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.text.pretty.cst_printer",
       "ownerNamespace": "std.text.pretty",
       "runtimeOwner": "std.text.pretty"
     },
@@ -14362,263 +11609,6 @@
       "sourcePath": "std.time.timezone",
       "ownerNamespace": "std.time",
       "runtimeOwner": "std.time.timezone"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.ContextBridge.inherit",
-      "identityPath": "std.tools.ContextBridge::inherit",
-      "ownerNamespace": "std.tools",
-      "runtimeOwner": "std.tools.ContextBridge::inherit"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.lsp.DiagnosticSeverity.Error",
-      "identityPath": "std.tools.lsp.DiagnosticSeverity::Error",
-      "ownerNamespace": "std.tools.lsp",
-      "runtimeOwner": "std.tools.lsp"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.lsp.DiagnosticSeverity.Hint",
-      "identityPath": "std.tools.lsp.DiagnosticSeverity::Hint",
-      "ownerNamespace": "std.tools.lsp",
-      "runtimeOwner": "std.tools.lsp"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.lsp.DiagnosticSeverity.Information",
-      "identityPath": "std.tools.lsp.DiagnosticSeverity::Information",
-      "ownerNamespace": "std.tools.lsp",
-      "runtimeOwner": "std.tools.lsp"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.lsp.DiagnosticSeverity.Warning",
-      "identityPath": "std.tools.lsp.DiagnosticSeverity::Warning",
-      "ownerNamespace": "std.tools.lsp",
-      "runtimeOwner": "std.tools.lsp"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.lsp.diagnostic",
-      "ownerNamespace": "std.tools.lsp",
-      "runtimeOwner": "std.tools.lsp"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.lsp.diagnostic_related",
-      "ownerNamespace": "std.tools.lsp",
-      "runtimeOwner": "std.tools.lsp"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.lsp.encode_publish",
-      "ownerNamespace": "std.tools.lsp",
-      "runtimeOwner": "std.tools.lsp"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.lsp.encode_publish_versioned",
-      "ownerNamespace": "std.tools.lsp",
-      "runtimeOwner": "std.tools.lsp"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.lsp.position",
-      "ownerNamespace": "std.tools.lsp",
-      "runtimeOwner": "std.tools.lsp"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.lsp.range",
-      "ownerNamespace": "std.tools.lsp",
-      "runtimeOwner": "std.tools.lsp"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.lsp.server",
-      "ownerNamespace": "std.tools.lsp",
-      "runtimeOwner": "std.tools.lsp"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.lsp.utf16_character",
-      "ownerNamespace": "std.tools.lsp",
-      "runtimeOwner": "std.tools.lsp"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.syntax.apply_standard_capabilities",
-      "ownerNamespace": "std.tools.syntax",
-      "runtimeOwner": "std.tools.syntax"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.syntax.collect",
-      "ownerNamespace": "std.tools.syntax",
-      "runtimeOwner": "std.tools.syntax"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.syntax.collect_with_source",
-      "ownerNamespace": "std.tools.syntax",
-      "runtimeOwner": "std.tools.syntax"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.syntax.standard_capabilities",
-      "ownerNamespace": "std.tools.syntax",
-      "runtimeOwner": "std.tools.syntax"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.assert_eq",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.assert_eq_case",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.assert_round_trip_case",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.assert_snapshot",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.at.offset",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.case",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.check",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.error_expectation",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.expectation.ast",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.expectation.ast_rest",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.expectation.ast_span",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.expectation.error",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.expectation.golden",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.expectation.metrics",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.expectation.recovered",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.fail",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.fuzz_bytes",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.golden_case",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.matcher.any",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.matcher.exact",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.matcher.list",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.matcher.pattern",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.matcher.record",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.table_test",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
-    },
-    {
-      "category": "value",
-      "sourcePath": "std.tools.test.test_parser",
-      "ownerNamespace": "std.tools.test",
-      "runtimeOwner": "std.tools.test"
     }
   ]
 }

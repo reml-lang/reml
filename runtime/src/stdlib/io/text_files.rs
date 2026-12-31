@@ -76,8 +76,8 @@ mod lines {
     unsafe fn source_error(result: Value) -> Value {
         let payload = reml_adt_payload(result);
         // Iter の要素は Reml の構造順で IoError のフィールドを参照する。
-        let mut fields = [4, 0, 1, 3, 2, 5].map(|index| reml_record_get(payload, index));
-        let error = reml_result_err_payload(reml_record_from(6, fields.as_mut_ptr()));
+        let mut fields = [0, 1, 3, 2, 4].map(|index| reml_record_get(payload, index));
+        let error = reml_result_err_payload(reml_record_from(5, fields.as_mut_ptr()));
         dec_ref(result);
         error
     }

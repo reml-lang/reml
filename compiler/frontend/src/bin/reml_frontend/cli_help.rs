@@ -66,8 +66,6 @@ pub(super) fn print_help(program_name: &str) {
 
 runtime phase が実行される対象は、現行では次の practical シナリオに限定されます:
   - tests/examples/practical/std_path/security_check/relative_denied.reml
-  - tests/examples/practical/std_system_runtime/capability/stage_mismatch_regression.reml
-  - tests/examples/practical/std_tools_test/{{snapshot,table,fuzz}}/basic_ok.reml
 
 これら以外にも recover, runtime capability, streaming flow などの
 細かなオプションがあります。詳細は `compiler/frontend/README.md`、

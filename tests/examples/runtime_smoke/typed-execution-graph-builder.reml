@@ -20,7 +20,6 @@ fn options() -> PlanRunOptions = {
     scheduling: SchedulingPolicy.Auto,
     backpressure: BackpressurePolicy.Block,
   },
-  resources: std.concurrency.resource.resource_limit_set.new(None, None),
 }
 
 fn main() -> int =

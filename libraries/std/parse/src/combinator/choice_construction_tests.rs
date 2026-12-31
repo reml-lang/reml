@@ -1,6 +1,5 @@
 //! Compares choice construction with the original implementation independently of parser dispatch.
 use super::*;
-use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::{Arc, Mutex};
 #[test]
 fn public_choice_preserves_empty_single_and_short_circuit_contracts() {

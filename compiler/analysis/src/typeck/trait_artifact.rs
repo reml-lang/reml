@@ -36,6 +36,7 @@ use crate::parser::ast::{
 };
 pub(super) use crate::parser::path_syntax::canonicalize_selection_paths as artifact_source_paths;
 use crate::parser::ParserDriver;
+use super::driver::source_modules::source_type_name;
 use crate::semantics::{
     mir,
     typed::{TypedFunction, TypedModule},
@@ -1117,7 +1118,7 @@ fn export_trait_code_with_locals(
             let path = format!("{}.{}", declaration.module_path, declaration.name);
             let symbol = package_code_symbol(&environment.package, &path);
             let local = if is_source_set {
-                path
+                source_type_name(&declaration.module_path, &declaration.name)
             } else {
                 declaration.name.clone()
             };
@@ -1149,7 +1150,7 @@ fn export_trait_code_with_locals(
         let mut types = SourceTypes::with_names(code_types, &mut renamed.sum_types);
         for entry in &environment.type_declarations {
             let local = if is_source_set {
-                format!("{}.{}", entry.module_path, entry.name)
+                source_type_name(&entry.module_path, &entry.name)
             } else {
                 entry.name.clone()
             };
@@ -1868,7 +1869,10 @@ fn export_trait_modules(
             constructor.clone(),
         );
         if constructor.definition_package == package || constructor.definition_package == language {
-            type_paths.insert(path, constructor.clone());
+            type_paths.insert(
+                source_type_name(&constructor.module_path, &constructor.declaration_name),
+                constructor.clone(),
+            );
         }
     }
 

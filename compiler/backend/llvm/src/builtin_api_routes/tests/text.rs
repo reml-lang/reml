@@ -74,19 +74,6 @@ fn canonical_and_compatibility_text_names_resolve_direct_routes() {
             "reml_std_text_convert_parse_int_v1",
         ),
         ("std.text.display_width", "reml_std_text_display_width_v1"),
-        ("std.text.doc.extract", "reml_std_text_doc_extract_v1"),
-        (
-            "std.text.doc.render_html",
-            "reml_std_text_doc_render_html_v1",
-        ),
-        (
-            "std.text.doc.render_markdown",
-            "reml_std_text_doc_render_markdown_v1",
-        ),
-        (
-            "std.text.doc.run_doctest",
-            "reml_std_text_doc_run_doctest_v1",
-        ),
         ("std.text.empty", "reml_std_text_empty_v1"),
         ("std.text.ends_with", "reml_std_text_ends_with_v1"),
         ("std.text.find", "reml_std_text_find_v1"),
@@ -144,14 +131,9 @@ fn canonical_and_compatibility_text_names_resolve_direct_routes() {
 }
 
 #[test]
-fn eight_pretty_printing_routes_resolve_from_generated_projection() {
+fn pretty_printing_routes_resolve_from_generated_projection() {
     let expected = [
         ("std.text.pretty.concat", "reml_std_text_pretty_concat_v1"),
-        ("std.text.pretty.cst_doc", "reml_std_text_pretty_cst_doc_v1"),
-        (
-            "std.text.pretty.cst_printer",
-            "reml_std_text_pretty_cst_printer_v1",
-        ),
         ("std.text.pretty.group", "reml_std_text_pretty_group_v1"),
         ("std.text.pretty.line", "reml_std_text_pretty_line_v1"),
         ("std.text.pretty.nest", "reml_std_text_pretty_nest_v1"),
@@ -301,37 +283,15 @@ fn unicode_text_routes_resolve_from_generated_projection() {
 }
 
 #[test]
-fn two_system_audit_context_and_policy_routes_resolve_exact_direct_symbols() {
-    for (path, symbol) in [
-        (
-            "std.system.audit.apply_policy",
-            "reml_std_system_audit_apply_policy",
-        ),
-        (
-            "std.system.audit.with_context",
-            "reml_std_system_audit_with_context",
-        ),
-    ] {
-        let route = generated_v3_system::ROUTES
-            .iter()
-            .find(|route| route.canonical_path == path)
-            .expect("system audit context/policy route");
-        assert_eq!(route.route, "direct_native");
-        assert_eq!(route.symbol, Some(symbol));
-        assert_eq!(resolve_direct_symbol(StdApiId(route.id)), Some(symbol));
-    }
-}
-
-#[test]
 fn text_routes_classify_native_and_unsupported_operations() {
     let routes = generated_v3_text::ROUTES;
-    assert_eq!(routes.len(), 109);
+    assert_eq!(routes.len(), 103);
     assert_eq!(
         routes
             .iter()
             .filter(|route| route.route == "direct_native")
             .count(),
-        101
+        95
     );
     assert_eq!(
         routes

@@ -249,15 +249,15 @@ fn type_surfaces() -> Vec<SurfaceCatalogEntry> {
         type_surface(
             "Sender",
             &["T"],
-            TypeDeclarationKind::Alias {
-                target: named("DslSender", vec![var("T")]),
+            TypeDeclarationKind::Opaque {
+                layout_owner: "runtime/src/runtime/std_concurrency_runtime.rs".into(),
             },
         ),
         type_surface(
             "Receiver",
             &["T"],
-            TypeDeclarationKind::Alias {
-                target: named("DslReceiver", vec![var("T")]),
+            TypeDeclarationKind::Opaque {
+                layout_owner: "runtime/src/runtime/std_concurrency_runtime.rs".into(),
             },
         ),
         type_surface(

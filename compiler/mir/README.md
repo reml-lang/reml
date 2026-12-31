@@ -1,6 +1,6 @@
 # 型付き MIR
 
-[データ型と検査](src/lib.rs)は `reml_mir` が提供します。形式は `frontend-mir/0.8` です。操作の識別子は [標準 API](../../libraries/std/api/ids/src/lib.rs)、効果などの意味情報は [解析の共有型](../analysis/model/src/lib.rs)から読みます。フロントエンド、インタプリタ、LLVM とランタイムを依存先に加えません。
+[データ型と検査](src/lib.rs)は `reml_mir` が提供します。形式は `frontend-mir/0.8` です。操作の識別子は [標準 API](../../compiler/contracts/ids/src/lib.rs)、効果などの意味情報は [解析の共有型](../analysis/model/src/lib.rs)から読みます。フロントエンド、インタプリタ、LLVM とランタイムを依存先に加えません。
 
 [型付き構文木からの変換](../analysis/src/semantics/mir.rs)が生成した値を、[インタプリタ](../interpreter/src/)と [LLVM の読込み](../backend/llvm/src/integration.rs)が受け取ります。両者で受理条件を変えないよう、参照と型の組合せはこのクレートで検査します。対象の C 整数表現、コレクションのキー、ネイティブ入出力の記述はそれぞれ [c_scalar](src/c_scalar.rs)、[collection_key](src/collection_key.rs)、[native_io](src/native_io.rs) にあります。
 

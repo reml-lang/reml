@@ -13,14 +13,6 @@ fn options() -> PlanRunOptions = {
     scheduling: SchedulingPolicy.Auto,
     backpressure: BackpressurePolicy.Block,
   },
-  resources: std.concurrency.resource.resource_limit_set.new(
-    match std.concurrency.resource.memory_limit.mebibytes(128) with
-    | Ok(limit) -> Some(limit)
-    | Err(_) -> None,
-    match std.concurrency.resource.cpu_quota.cores(1) with
-    | Ok(quota) -> Some(quota)
-    | Err(_) -> None,
-  ),
 }
 
 fn main() -> int { 0 }

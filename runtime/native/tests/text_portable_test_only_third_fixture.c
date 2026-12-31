@@ -12,15 +12,6 @@ static void require(bool condition, const char *message) {
   }
 }
 
-static bool string_contains(reml_string_t value, const char *needle) {
-  size_t length = strlen(needle);
-  if (value.data == NULL || value.length < 0 || (size_t)value.length < length) return false;
-  for (size_t index = 0; index + length <= (size_t)value.length; ++index) {
-    if (memcmp(value.data + index, needle, length) == 0) return true;
-  }
-  return false;
-}
-
 int main(void) {
   void *latin = reml_box_char('A');
   void *lambda = reml_box_char(0x03bb);
@@ -49,25 +40,6 @@ int main(void) {
   const char width_bytes[] = "A\xE7\x95\x8C" "e\xCC\x81";
   reml_string_t width = {width_bytes, (int64_t)(sizeof(width_bytes) - 1)};
   require(reml_std_text_display_width_v1(width) == 4, "Unicode display width");
-
-  const char source_bytes[] = "/// <title>\n/// body & text\nfn sample() {}";
-  reml_string_t source = {source_bytes, (int64_t)(sizeof(source_bytes) - 1)};
-  void *result = reml_std_text_doc_extract_v1(source);
-  require(result != NULL && reml_is_ctor_tag(result, 0), "doc.extract Ok");
-  void *page = reml_adt_payload(result);
-  require(page != NULL && reml_get_type_tag(page) == REML_TAG_RECORD,
-          "DocPage public record owner");
-  reml_string_t markdown = reml_std_text_doc_render_markdown_v1(page);
-  reml_string_t html = reml_std_text_doc_render_html_v1(page);
-  require(string_contains(markdown, "<title>"), "Markdown title");
-  require(string_contains(html, "&lt;title&gt;"), "HTML title escaping");
-  require(string_contains(html, "body &amp; text"), "HTML body escaping");
-  reml_string_release(markdown);
-  reml_string_release(html);
-  dec_ref(result);
-
-  reml_string_t invalid = reml_std_text_doc_render_html_v1(latin);
-  require(invalid.data == NULL && invalid.length == 0, "mismatched DocPage fails closed");
 
   dec_ref(latin);
   dec_ref(lambda);

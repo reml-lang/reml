@@ -13,12 +13,12 @@ use super::super::{
     is_profile_platform_generic_symbol, map_type_token_to_llvm, native_callback_context_record,
     native_closure_signature, native_function_arity, native_io_diagnostic_result,
     native_io_error_result, native_record_boundary_plan, native_result_callback_error,
-    native_service_handler_index, native_source_callback_symbol, panic_flow,
+    native_service_handler_index, panic_flow,
     parse_result_llvm_type, platform_resource_consumes_first_argument, propagating_io_symbol,
     register_closure_new_decl, register_direct_call_decl, register_field_access_decl,
     register_foreign_owner_decls, register_refcount_decls, register_unbox_decl,
     release_borrowed_call_temporary, release_inline_arc, release_native_record_result,
-    requires_numeric_unboxing, resolve_builtin_call_kind, resolve_special_field_access_builtin,
+    requires_numeric_unboxing, resolve_builtin_call_kind,
     sanitize_llvm_global, sanitize_llvm_ident, standard_enum_ctor_tag, uses_native_launch_id,
     EmittedValue, LlvmBlock, LlvmBuilder, LlvmFunction, LlvmInstr, LlvmTerminator, MirExpr,
     MirExprId, MirExprKind, NativeRecordBoundaryPlan, StdApiId, INTRINSIC_CLOSURE_NEW,
@@ -51,11 +51,6 @@ pub(in crate::codegen) fn emit(
     if let Some(value) = try_native_value(expr_id, ty, std_api_id, ssa) {
         return value;
     }
-    if let Some(kind) = resolve_special_field_access_builtin(*target, field, expr_map) {
-        if let Some(value) = emit_builtin_call(kind, &[], expr_map, ssa) {
-            return value;
-        }
-    }
     if let Some(value) = emit_io_metadata_field_access(*target, field, expr_map, ssa) {
         return value;
     }
@@ -64,7 +59,7 @@ pub(in crate::codegen) fn emit(
     }
     let target_value = emit_value_expr(*target, expr_map, ssa);
     if let Some(target_expr) = expr_map.get(target) {
-        // Only the historical native ABI for `run` and `run_with_cst` returns a two-pointer aggregate by value.
+        // Only the historical native ABI for `run` returns a two-pointer aggregate by value.
         // ParseResult obtained through a public record carrier, such as `run_partial.result`,
         // is a pointer, so use the ordinary nominal record field path below.
         if ssa.is_parse_result(&target_expr.ty)
@@ -543,7 +538,7 @@ fn convert_factory_result(
     wrapper: &mut LlvmBuilder,
 ) -> EmittedValue {
     let result_plan = boundary_plan.as_ref().and_then(|plan| plan.result.as_ref());
-    if let Some(plan) = result_plan.filter(|_| symbol != "reml_std_io_log_io") {
+    if let Some(plan) = result_plan {
         let converted = plan.emit(&result, false, wrapper);
         instrs.extend(converted.instrs);
         instrs.push(release_native_record_result(symbol, result, wrapper));
@@ -720,7 +715,7 @@ fn native_factory(
     .then(|| panic_flow::generation(&mut wrapper, &mut instrs));
     let target = wasm_observe
         .or(propagating)
-        .unwrap_or_else(|| native_source_callback_symbol(symbol));
+        .unwrap_or(symbol);
     register_direct_call_decl(&mut wrapper, target, &ret_ty, &call_args);
     let result = wrapper.new_tmp("native_factory");
     instrs.push(LlvmInstr::Call {

@@ -26,11 +26,6 @@ const SPEC_OWNER: &str = "runtime/profiles/host/reference.md";
 pub(super) const VALUE_PATHS: &[&str] = &[
     "profile.host.capability.instantiate",
     "profile.host.capability.manifest",
-    "profile.host.capability.query",
-    "profile.host.capability.query_detail",
-    "profile.host.capability.request",
-    "profile.host.capability.require",
-    "profile.host.capability.revoke",
     "profile.host.capability.shutdown",
     "profile.host.event.create_loop",
     "profile.host.event.post",
@@ -39,13 +34,7 @@ pub(super) const VALUE_PATHS: &[&str] = &[
     "profile.host.event.suspend",
     "profile.host.event.terminate",
 ];
-const OPAQUE_TYPES: &[&str] = &[
-    "CapabilityManifest",
-    "Host",
-    "CapabilityGrant",
-    "EventLoop",
-    "SuspendToken",
-];
+const OPAQUE_TYPES: &[&str] = &["CapabilityManifest", "Host", "EventLoop", "SuspendToken"];
 const HOST_ERROR_KIND_VARIANTS: &[&str] = &[
     "Denied",
     "Unsupported",
@@ -141,13 +130,6 @@ pub fn direct_symbol(path: &str) -> Option<&'static str> {
             Some("reml_profile_host_capability_instantiate_v2")
         }
         "profile.host.capability.manifest" => Some("reml_profile_host_capability_manifest_v2"),
-        "profile.host.capability.query" => Some("reml_profile_host_capability_query_v3"),
-        "profile.host.capability.query_detail" => {
-            Some("reml_profile_host_capability_query_detail_v2")
-        }
-        "profile.host.capability.request" => Some("reml_profile_host_capability_request_v2"),
-        "profile.host.capability.require" => Some("reml_profile_host_capability_require_v2"),
-        "profile.host.capability.revoke" => Some("reml_profile_host_capability_revoke_v2"),
         "profile.host.capability.shutdown" => Some("reml_profile_host_capability_shutdown_v2"),
         "profile.host.event.create_loop" => Some("reml_profile_host_event_loop_v1"),
         "profile.host.event.post" => Some("reml_profile_host_event_post_v2"),
@@ -174,51 +156,6 @@ fn signature(path: &str) -> Signature {
             named("CapabilityManifest"),
             Vec::new(),
             Vec::new(),
-        ),
-        "profile.host.capability.query" | "profile.host.capability.query_detail" => (
-            vec![
-                parameter("host", named("Host")),
-                parameter("id", named("CapabilityId")),
-            ],
-            if path.ends_with(".query_detail") {
-                named("CapabilityStatusDetail")
-            } else {
-                named("CapabilityStatus")
-            },
-            Vec::new(),
-            vec![Ownership::Borrowed, Ownership::Borrowed],
-        ),
-        "profile.host.capability.request" => (
-            vec![
-                parameter("host", named("Host")),
-                parameter("id", named("CapabilityId")),
-            ],
-            result(named("CapabilityGrant"), named("HostError")),
-            vec!["host"],
-            vec![Ownership::BorrowedMut, Ownership::Borrowed],
-        ),
-        "profile.host.capability.require" => (
-            vec![
-                parameter("manifest", named("CapabilityManifest")),
-                parameter("id", named("CapabilityId")),
-                parameter("limits", named("ResourceLimitSet")),
-            ],
-            named("CapabilityManifest"),
-            Vec::new(),
-            vec![
-                Ownership::Borrowed,
-                Ownership::Borrowed,
-                Ownership::Borrowed,
-            ],
-        ),
-        "profile.host.capability.revoke" => (
-            vec![
-                parameter("host", named("Host")),
-                parameter("grant", named("CapabilityGrant")),
-            ],
-            result(unit.clone(), named("HostError")),
-            vec!["host"],
-            vec![Ownership::BorrowedMut, Ownership::Owned],
         ),
         "profile.host.capability.shutdown" => (
             vec![parameter("host", named("Host"))],
@@ -375,29 +312,9 @@ fn value_abi(path: &str) -> ArtifactAbiContractV3 {
     };
     let value = |name, ownership| pointer(name, ownership, "reml_value");
     let legacy = |name, ownership| pointer(name, ownership, "reml_profile_host_value_v1");
-    let id = |name: &str| AbiParameter {
-        name: name.into(),
-        ty: AbiType::Struct {
-            layout_id: "reml_string_t".into(),
-        },
-        ownership: Ownership::Borrowed,
-    };
     let parameters = match path {
         "profile.host.capability.instantiate" => vec![value("manifest", Ownership::Owned)],
         "profile.host.capability.manifest" => Vec::new(),
-        "profile.host.capability.query" | "profile.host.capability.query_detail" => {
-            vec![value("host", Ownership::Borrowed), id("id")]
-        }
-        "profile.host.capability.request" => vec![value("host", Ownership::BorrowedMut), id("id")],
-        "profile.host.capability.require" => vec![
-            value("manifest", Ownership::Borrowed),
-            id("id"),
-            value("limits", Ownership::Borrowed),
-        ],
-        "profile.host.capability.revoke" => vec![
-            value("host", Ownership::BorrowedMut),
-            value("grant", Ownership::Owned),
-        ],
         "profile.host.capability.shutdown" => vec![value("host", Ownership::Owned)],
         "profile.host.event.create_loop" => vec![legacy("options", Ownership::Borrowed)],
         "profile.host.event.post" => vec![
@@ -598,10 +515,10 @@ mod tests {
     fn profile_catalog_is_artifact_gated_and_complete() {
         let profile = catalog_contract();
         super::super::validate_contract_v3(&profile).expect("profile host contract valid");
-        assert_eq!(profile.surfaces.len(), 30);
-        assert_eq!(profile.frontend.len(), 30);
-        assert_eq!(profile.execution.len(), 14);
-        assert_eq!(profile.artifact_abis.len(), 14);
+        assert_eq!(profile.surfaces.len(), 24);
+        assert_eq!(profile.frontend.len(), 24);
+        assert_eq!(profile.execution.len(), 9);
+        assert_eq!(profile.artifact_abis.len(), 9);
         assert!(profile
             .surfaces
             .iter()
@@ -630,12 +547,6 @@ mod tests {
                 .ownership
                 .parameters,
             vec![Ownership::Owned]
-        );
-        assert_eq!(
-            signature("profile.host.capability.revoke")
-                .ownership
-                .parameters,
-            vec![Ownership::BorrowedMut, Ownership::Owned]
         );
         assert_eq!(
             signature("profile.host.capability.shutdown")

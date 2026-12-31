@@ -1,6 +1,6 @@
 // C の領域をアトミックに読み書きする。書き換える操作は、前の値を返す。
 use std.concurrency.atomic.MemoryOrder
-use std.interop.c.pointer as C
+use base.intrinsics as C
 
 extern "C" {
   @link_name("calloc") fn new_count(count: u64, size: u64) -> CMutPtr<u8>;

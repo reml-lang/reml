@@ -7,7 +7,6 @@ use reml_frontend::{
     dsl_exports::validate_manifest_exports,
     parser::RunConfig,
 };
-use reml_runtime::test as runtime_test;
 use reml_runtime_core::config::{validate_manifest_sources, ValidatedManifest};
 use serde_json::Value;
 use std::path::Path;
@@ -52,13 +51,6 @@ pub(super) fn append_runtime_diagnostics(
     apply_runtime_time_extension(run_config);
     let mut runtime_diags = execute_runtime_phase(input_path);
     diagnostics_entries.append(&mut runtime_diags);
-}
-
-pub(super) fn take_test_diagnostics() -> Vec<Value> {
-    runtime_test::take_test_diagnostics()
-        .into_iter()
-        .map(|diag| diag.into_json())
-        .collect::<Vec<_>>()
 }
 
 pub(super) fn filter_diagnostics(

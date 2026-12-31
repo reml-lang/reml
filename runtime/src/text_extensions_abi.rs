@@ -231,7 +231,7 @@ mod text_extension_boundary_tests {
         assert!(unsafe { reml_is_ctor_tag(rejected, RESULT_TAG_ERR) });
         let error = unsafe { reml_adt_payload(rejected) };
         assert_eq!(
-            unsafe { net_string_from_value(p50_record_field(error, 7, 23).unwrap()) },
+            unsafe { net_string_from_value(p50_record_field(error, 7, 21).unwrap()) },
             Some("regex.syntax".to_owned())
         );
         unsafe {
@@ -305,12 +305,12 @@ mod text_extension_boundary_tests {
             (template_diagnostic, "template.render.failure", "描画"),
         ] {
             assert_eq!(
-                unsafe { net_string_from_value(p50_record_field(native, 7, 23).unwrap()) }
+                unsafe { net_string_from_value(p50_record_field(native, 7, 21).unwrap()) }
                     .as_deref(),
                 Some(code)
             );
             assert_eq!(
-                unsafe { net_string_from_value(p50_record_field(native, 2, 23).unwrap()) }
+                unsafe { net_string_from_value(p50_record_field(native, 2, 21).unwrap()) }
                     .as_deref(),
                 Some(message)
             );

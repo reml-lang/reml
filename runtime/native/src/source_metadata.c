@@ -17,7 +17,6 @@ enum {
     REML_SOURCE_METADATA_ADT = 1,
     REML_SOURCE_METADATA_RECORD = 2,
     REML_PRIVATE_DIAGNOSTIC = 3,
-    REML_PRIVATE_AUDIT_CONTEXT = 4,
     REML_COLLECTION_KEY_LAYOUT = 5,
 };
 
@@ -692,15 +691,6 @@ void reml_private_diagnostic_register(void* value, const char* json, int64_t len
 
 bool reml_private_diagnostic_lookup(void* value, reml_string_t* json) {
     return reml_source_metadata_lookup(value, REML_PRIVATE_DIAGNOSTIC, json, NULL);
-}
-
-/* Stores this separately from the public AuditEvent sum payload and removes it on the last owner drop. */
-void reml_private_audit_context_register(void* value, const char* json, int64_t length) {
-    reml_source_metadata_register(value, REML_PRIVATE_AUDIT_CONTEXT, json, length, -1);
-}
-
-bool reml_private_audit_context_lookup(void* value, reml_string_t* json) {
-    return reml_source_metadata_lookup(value, REML_PRIVATE_AUDIT_CONTEXT, json, NULL);
 }
 
 void reml_collection_key_layout_attach(void* collection, void* owner) {

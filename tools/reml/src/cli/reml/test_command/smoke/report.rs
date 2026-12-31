@@ -1,7 +1,7 @@
 //! Classifies outcomes, aggregates assertions and operations, and writes the report.
 use super::{
-    fs, junit_from_test_report, read_test_assertions, test_case_report, test_report_diagnostic,
-    test_report_termination, CaseExecution, CaseIdentity, CasePhases, CaseResult, ExecutionOutcome,
+    fs, junit_from_test_report, test_case_report, test_report_diagnostic, test_report_termination,
+    CaseExecution, CaseIdentity, CasePhases, CaseResult, ExecutionOutcome,
     ExecutionTerminationKind,
 };
 pub(super) fn case(
@@ -9,7 +9,6 @@ pub(super) fn case(
     engine: &str,
     reproduction: &serde_json::Value,
     run_output: std::process::Output,
-    event_path: &std::path::Path,
     outcome_path: &std::path::Path,
 ) -> CaseResult {
     let mut final_exit = 0;
@@ -57,7 +56,6 @@ pub(super) fn case(
                 .and_then(serde_json::Value::as_array)
                 .cloned()
                 .unwrap_or_default();
-            let assertions = read_test_assertions(event_path, &outcome.audit);
             let mut case = test_case_report(
                 CaseIdentity {
                     name: input,
@@ -79,13 +77,8 @@ pub(super) fn case(
                 },
                 reproduction.clone(),
             );
-            append_details(
-                &mut case,
-                assertions,
-                operations,
-                operation_count,
-                &mut final_exit,
-            );
+            case["operations"] = serde_json::json!(operations);
+            case["counts"]["operation_count"] = serde_json::json!(operation_count);
             CaseResult {
                 case,
                 exit_code: final_exit,
@@ -216,27 +209,5 @@ fn classify(outcome: &ExecutionOutcome) -> Classification {
         main_executed,
         case_status,
         case_exit,
-    }
-}
-fn append_details(
-    case: &mut serde_json::Value,
-    assertions: Vec<serde_json::Value>,
-    operations: Vec<serde_json::Value>,
-    operation_count: u64,
-    final_exit: &mut i32,
-) {
-    case["assertions"] = serde_json::json!(assertions);
-    case["operations"] = serde_json::json!(operations);
-    case["counts"]["assertion_count"] =
-        serde_json::json!(case["assertions"].as_array().map_or(0, Vec::len));
-    case["counts"]["operation_count"] = serde_json::json!(operation_count);
-    if case["assertions"].as_array().is_some_and(|assertions| {
-        assertions
-            .iter()
-            .any(|assertion| assertion["status"] == "failed")
-    }) {
-        case["status"] = serde_json::json!("failed");
-        case["exit_code"] = serde_json::json!(1);
-        *final_exit = (*final_exit).max(1);
     }
 }

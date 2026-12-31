@@ -9,7 +9,7 @@ fn layout<T>(value: T) -> (MemorySize, MemorySize, MemorySize) =
 fn relay<U>(value: U) -> (MemorySize, MemorySize, MemorySize) = layout(value)
 fn width<T>(value: Option<CPtr<T>>) -> MemorySize = type(MemoryLayout<T>).size
 fn measure<T>(sample: T) -> () -> MemorySize = () => type(MemoryLayout<T>).size
-fn null<T>() -> Option<CPtr<T>> = std.interop.c.pointer.null()
+fn null<T>() -> Option<CPtr<T>> = base.intrinsics.null()
 
 fn main() -> int {
   let small: i8 = 1

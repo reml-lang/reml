@@ -12,7 +12,7 @@ fn main() -> int = unsafe {
   if first.a != 1 || first.b != 2 { return 1 }
   if small.a != 3 || small.b != 4 { return 2 }
   if Cells.sum(Cells.swap(large, Cells.value(5, 6))) != 700 { return 3 }
-  if Cells.sum(std.interop.c.pointer.load_unchecked(large)) != 11 { return 4 }
+  if Cells.sum(base.intrinsics.load_unchecked(large)) != 11 { return 4 }
   // ポインタを別のモジュールの関数、総称関数、関数値に渡しても、番地は変わらない。
   let next = Cells.after(large)
   if next == large || Cells.keep(next) != next || Cells.apply(large, Cells.after) != next { return 5 }

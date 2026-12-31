@@ -47,24 +47,21 @@ impl Machine<'_> {
                 "std.concurrency.channel.receive",
                 [MirValue::ChannelEndpoint(receiver), MirValue::TaskCancellation(cancellation)],
             ) if receiver.direction == ChannelDirection::Receiver => {
-                let started = self.scheduler_now();
                 if !Self::channel_receive_is_ready(receiver, cancellation) {
                     return Self::value_from_flow(Ok(Flow::Suspended(Suspension::new(
                         SuspensionRequest::ChannelReceive {
                             receiver: receiver.clone(),
                             cancellation: cancellation.clone(),
-                            started,
                         },
                     ))));
                 }
-                return self.finish_channel_receive(receiver, cancellation, started);
+                return self.finish_channel_receive(receiver, cancellation);
             }
             ("std.concurrency.channel.try_receive", [MirValue::ChannelEndpoint(receiver)])
                 if receiver.direction == ChannelDirection::Receiver =>
             {
                 let channel = &receiver.channel;
-                let now = self.scheduler_now();
-                let state = match channel.dequeue(now, now) {
+                let state = match channel.dequeue() {
                     Some(item) => adt("TryReceiveState::Item", vec![item]),
                     None if channel.closed.get() => adt("TryReceiveState::Closed", Vec::new()),
                     None => adt("TryReceiveState::Pending", Vec::new()),
@@ -78,13 +75,13 @@ impl Machine<'_> {
                 if cancellation.get() {
                     channel_send_error("Cancelled", "チャネル送信を取り消しました", value.clone())
                 } else {
-                    try_channel_send(sender, value.clone(), self.scheduler_now())
+                    try_channel_send(sender, value.clone())
                 }
             }
             ("std.concurrency.channel.try_send", [MirValue::ChannelEndpoint(sender), value])
                 if sender.direction == ChannelDirection::Sender =>
             {
-                try_channel_send(sender, value.clone(), self.scheduler_now())
+                try_channel_send(sender, value.clone())
             }
             _ => {
                 return Err(at_expr(
@@ -111,7 +108,6 @@ impl Machine<'_> {
         &mut self,
         receiver: &ChannelEndpoint,
         cancellation: &Cell<bool>,
-        started: i128,
     ) -> Result<MirValue, MirDiagnostic> {
         if cancellation.get() {
             return self.allocate(mir_async_error(
@@ -120,7 +116,7 @@ impl Machine<'_> {
                 "channel",
             ));
         }
-        let option = match receiver.channel.dequeue(started, self.scheduler_now()) {
+        let option = match receiver.channel.dequeue() {
             Some(item) => adt("Some", vec![item]),
             None => adt("None", Vec::new()),
         };
@@ -128,14 +124,14 @@ impl Machine<'_> {
     }
 }
 
-fn try_channel_send(sender: &ChannelEndpoint, value: MirValue, now: i128) -> MirValue {
+fn try_channel_send(sender: &ChannelEndpoint, value: MirValue) -> MirValue {
     let channel = &sender.channel;
     if channel.closed.get() {
         channel_send_error("ChannelClosed", "チャネルは閉じています", value)
     } else if channel.queue.borrow().len() >= channel.capacity {
         channel_send_error("Backpressure", "チャネルは満杯です", value)
     } else {
-        channel.enqueue(value, now);
+        channel.enqueue(value);
         adt("Ok", vec![MirValue::Unit])
     }
 }

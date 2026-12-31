@@ -68,7 +68,7 @@ fn parse_routes_classify_84_direct_and_131_custom() {
             .iter()
             .filter(|route| route.route == "custom_llvm")
             .count(),
-        131
+        129
     );
     assert_eq!(
         generated_v3_parse::ROUTES
@@ -77,7 +77,7 @@ fn parse_routes_classify_84_direct_and_131_custom() {
             .count(),
         0
     );
-    assert_eq!(PARSE_CUSTOM_HANDLERS.len(), 119);
+    assert_eq!(PARSE_CUSTOM_HANDLERS.len(), 117);
     assert_eq!(PARSE_CUSTOM_EXPLICIT_HANDLERS.len(), 12);
     assert_eq!(PARSE_CUSTOM_EXPLICIT_PATHS.len(), 12);
     for (path, symbol) in [

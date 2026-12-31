@@ -10,7 +10,7 @@ use super::op_builder::FixitySymbol;
 use crate::lsp::EmbeddedLspRegistry;
 use crate::prelude::ensure::{DiagnosticNote, DiagnosticSeverity, GuardDiagnostic};
 use crate::run_config::{LeftRecursionStrategy, RunConfig};
-use crate::text::{Str, String as TextString};
+use crate::text::String as TextString;
 use once_cell::sync::Lazy;
 use regex::Regex;
 use reml_text_core::is_bidi_control;
@@ -20,8 +20,6 @@ use std::any::Any;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::env;
 use std::fmt;
-#[cfg(test)]
-use std::fs;
 use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -116,9 +114,6 @@ mod till;
 mod token_recording;
 mod value_transformation;
 mod whitespace_parser;
-
-#[cfg(test)]
-use lex_configuration::TYPED_LEX_SPACES;
 
 use state_snapshot::ParseStateSnapshot;
 

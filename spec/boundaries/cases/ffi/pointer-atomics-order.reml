@@ -1,4 +1,4 @@
 // 読み取りに、書き込みの順序は使えない。
 use std.concurrency.atomic.MemoryOrder
-fn read(address: CPtr<i32>) -> i32 = unsafe std.interop.c.pointer.atomic_load(address, MemoryOrder.Release)
+fn read(address: CPtr<i32>) -> i32 = unsafe base.intrinsics.atomic_load(address, MemoryOrder.Release)
 fn main() -> int = 0

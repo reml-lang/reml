@@ -1,0 +1,12 @@
+module Book.V08.GoldenText
+
+use std.testing as Testing
+
+fn session_status(open: bool) -> string = if open then "accepted" else "closed"
+
+fn main() -> int {
+  let golden = "accepted"
+  match Testing.assert_equal(session_status(true), golden) with
+  | Ok(_) -> 0
+  | Err(_) -> 1
+}

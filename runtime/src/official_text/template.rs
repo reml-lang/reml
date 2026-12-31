@@ -10,7 +10,7 @@ use std::ffi::c_void;
 use std::ops::Range;
 use std::sync::Arc;
 
-pub(super) use filter::{FilterCapability, FilterRegistry};
+pub(super) use filter::FilterRegistry;
 
 #[derive(Debug)]
 pub(super) struct Template {
@@ -48,26 +48,6 @@ enum Operation {
 }
 
 impl Template {
-    pub(super) fn check_pure_filters(&self) -> Result<(), Failure> {
-        for instruction in &self.instructions {
-            let Operation::Value { filters, .. } = &instruction.operation else {
-                continue;
-            };
-            if let Some(call) = filters
-                .iter()
-                .find(|call| self.filters.requires_capability(call))
-            {
-                let name = &self.source[call.name.clone()];
-                return Err(Failure::at(
-                    "official.text.template.requires_secure_template",
-                    format!("フィルター `{name}` を使うテンプレートは compile_with_capabilities でコンパイルしてください。"),
-                    call.name.clone(),
-                ));
-            }
-        }
-        Ok(())
-    }
-
     pub(super) fn check_html(&self) -> Result<(), Failure> {
         if let Some((span, context)) = &self.html_conflict {
             return Err(Failure::at(

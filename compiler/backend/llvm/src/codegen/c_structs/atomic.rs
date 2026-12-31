@@ -12,15 +12,15 @@ pub(crate) enum AtomicOperation {
 }
 
 pub(super) const OPERATIONS: [StdApiId; 9] = [
-    StdApiId::from_canonical_path("std.interop.c.pointer.atomic_load"),
-    StdApiId::from_canonical_path("std.interop.c.pointer.atomic_store"),
-    StdApiId::from_canonical_path("std.interop.c.pointer.atomic_exchange"),
-    StdApiId::from_canonical_path("std.interop.c.pointer.atomic_compare_exchange"),
-    StdApiId::from_canonical_path("std.interop.c.pointer.atomic_fetch_add"),
-    StdApiId::from_canonical_path("std.interop.c.pointer.atomic_fetch_sub"),
-    StdApiId::from_canonical_path("std.interop.c.pointer.atomic_fetch_and"),
-    StdApiId::from_canonical_path("std.interop.c.pointer.atomic_fetch_or"),
-    StdApiId::from_canonical_path("std.interop.c.pointer.atomic_fetch_xor"),
+    StdApiId::from_canonical_path("base.intrinsics.atomic_load"),
+    StdApiId::from_canonical_path("base.intrinsics.atomic_store"),
+    StdApiId::from_canonical_path("base.intrinsics.atomic_exchange"),
+    StdApiId::from_canonical_path("base.intrinsics.atomic_compare_exchange"),
+    StdApiId::from_canonical_path("base.intrinsics.atomic_fetch_add"),
+    StdApiId::from_canonical_path("base.intrinsics.atomic_fetch_sub"),
+    StdApiId::from_canonical_path("base.intrinsics.atomic_fetch_and"),
+    StdApiId::from_canonical_path("base.intrinsics.atomic_fetch_or"),
+    StdApiId::from_canonical_path("base.intrinsics.atomic_fetch_xor"),
 ];
 
 const NEW_SHARED: StdApiId = StdApiId::from_canonical_path("std.concurrency.atomic.new");

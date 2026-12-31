@@ -53,7 +53,7 @@ unsafe fn format_error_line(error: *mut c_void) -> String {
         fn reml_record_get(record: *mut c_void, index: i64) -> *mut c_void;
     }
 
-    // 契約順の kind, message, path, operation, capability, read_exact_eof を受け取る。
+    // 契約順の kind, message, path, operation, read_exact_eof を受け取る。
     let text_field = |index| unsafe {
         crate::config_string_from_value(reml_record_get(error, index))
             .ok()
@@ -98,7 +98,7 @@ mod tests {
                 .iter()
                 .filter(|provider| provider.strength == "weak_c")
                 .count(),
-            38
+            37
         );
     }
 }

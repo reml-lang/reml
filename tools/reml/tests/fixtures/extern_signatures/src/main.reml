@@ -37,7 +37,7 @@ fn main() -> int = unsafe {
   if as_u8(200) != 201 { return 5 }
   if !as_bool(0) { return 6 }
   let start = match as_nullable(None) { | Some(address) -> address | .None -> return 7 }
-  if as_pointer(start) != std.interop.c.pointer.offset(start, 1) { return 8 }
+  if as_pointer(start) != base.intrinsics.offset(start, 1) { return 8 }
   as_unit(1)
   if as_text(c"text") == 0 { return 9 }
   if as_mixed(1.5, 41) != 2.0 || as_mixed_whole(1.5, 41) != 42 { return 10 }

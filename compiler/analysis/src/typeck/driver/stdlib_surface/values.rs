@@ -3,10 +3,8 @@
 use super::super::*;
 use crate::typeck::env::{SurfaceMetadata, SurfaceRole, SurfaceVisibility};
 
-mod concurrency;
 mod concurrency_internal;
 mod contract;
-mod diagnostics_audit;
 mod encode;
 mod ffi;
 mod flags_cli;
@@ -15,20 +13,12 @@ mod json;
 mod net;
 mod parse;
 mod prelude;
-mod resource;
 mod span;
-mod system_config;
+mod system_environment;
 mod system_process;
 mod text;
-mod tools;
 mod unsafe_memory;
 
-pub(in super::super) use concurrency::{
-    apply_std_concurrency_actor_early, apply_std_concurrency_actor_late,
-    apply_std_concurrency_stream,
-    apply_std_concurrency_task_restart, apply_std_concurrency_task_scope,
-    apply_std_concurrency_task_spawn,
-};
 pub(in super::super) use concurrency_internal::apply_async_internal_helpers;
 pub(in super::super) use contract::{
     apply_official_archive_package_contract, apply_official_db_package_contract,
@@ -44,13 +34,7 @@ pub(in super::super) use contract::{
 };
 #[cfg(test)]
 use contract::{apply_stdlib_contract_io, apply_stdlib_contract_path, apply_stdlib_contract_time};
-pub(in super::super) use diagnostics_audit::{
-    apply_std_system_audit, apply_std_system_diagnostics_emit,
-};
-pub(in super::super) use encode::{
-    apply_std_encode_codecs, apply_std_encode_manifest, apply_std_encode_schema_build_quality,
-    apply_std_encode_schema_diff_patch, apply_std_encode_schema_stats_advanced,
-};
+pub(in super::super) use encode::apply_std_encode_codecs;
 pub(in super::super) use generator::apply_prelude_generator_from_fn;
 pub(in super::super) use json::apply_std_data_json;
 pub(in super::super) use parse::{
@@ -62,13 +46,11 @@ pub(in super::super) use parse::{
     apply_std_parse_token_wrappers, apply_std_parse_trivia,
 };
 pub(in super::super) use prelude::{
+    apply_prelude_embedded_dsl,
     apply_prelude_option_result_early, apply_prelude_parse_int, apply_prelude_result_late,
 };
-pub(in super::super) use resource::apply_internal_resource_limits;
 pub(in super::super) use span::apply_std_parse_span_empty;
-pub(in super::super) use system_config::{
-    apply_std_system_config_profile, apply_std_system_config_runtime, apply_std_system_environment,
-};
+pub(in super::super) use system_environment::apply_std_system_environment;
 pub(in super::super) use text::{
     apply_text_base, apply_text_bytes, apply_text_char_slicing, apply_text_extensions,
 };
@@ -111,7 +93,7 @@ impl<'a> ValueRegistryContext<'a> {
     }
 
     fn register(&mut self, identity: &str, scheme: Scheme) -> Result<(), ValueRegistryError> {
-        let spelling = if identity.starts_with("std.") {
+        let spelling = if is_library_path(identity) {
             reml_contracts::stdlib::v3::source_spelling(identity)
         } else {
             std::borrow::Cow::Borrowed(identity)
@@ -122,7 +104,7 @@ impl<'a> ValueRegistryContext<'a> {
                 name: canonical.to_string(),
             });
         }
-        let (role, visibility) = if canonical.starts_with("std.") {
+        let (role, visibility) = if is_library_path(canonical) {
             (SurfaceRole::CanonicalPublic, SurfaceVisibility::Public)
         } else if Self::is_prelude_builtin(canonical) {
             (SurfaceRole::PreludeBuiltin, SurfaceVisibility::Prelude)
@@ -189,30 +171,6 @@ impl<'a> ValueRegistryContext<'a> {
         Ok(())
     }
 
-    /// Keeps a typed binding for compiler and runtime use and hides it from source code.
-    fn register_internal(
-        &mut self,
-        canonical: &str,
-        scheme: Scheme,
-    ) -> Result<(), ValueRegistryError> {
-        if self.env.lookup(canonical).is_some() {
-            return Err(ValueRegistryError::CanonicalCollision {
-                name: canonical.to_string(),
-            });
-        }
-        self.env.insert_with_surface(
-            canonical,
-            scheme,
-            SurfaceMetadata::stdlib(
-                Self::owner_namespace(canonical),
-                SurfaceRole::InternalHelper,
-                SurfaceVisibility::Internal,
-                Some(canonical),
-            ),
-        );
-        Ok(())
-    }
-
     fn register_prelude_alias(
         &mut self,
         alias: &str,
@@ -238,7 +196,7 @@ impl<'a> ValueRegistryContext<'a> {
     }
 
     fn owner_namespace(name: &str) -> String {
-        if name.starts_with("std.") {
+        if is_library_path(name) {
             let mut segments = name.split('.').collect::<Vec<_>>();
             if segments.len() > 2 {
                 segments.pop();
@@ -260,7 +218,7 @@ impl<'a> ValueRegistryContext<'a> {
             Some(("Option" | "Result" | "Box" | "Generator", _))
         ) || matches!(
             name.split_once("::"),
-            Some(("ContextBridge" | "EmbeddedMode", _))
+            Some(("EmbeddedMode", _))
         )
     }
 
@@ -739,216 +697,6 @@ pub(in super::super) fn apply_std_path_public_boundaries(
     )
 }
 
-pub(in super::super) fn apply_std_system_runtime_platform_bridge(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    let mut registry = ValueRegistryContext::new(env, var_gen);
-    let str_ty = Type::builtin(BuiltinType::Str);
-    let bool_ty = Type::builtin(BuiltinType::Bool);
-    let unit = Type::builtin(BuiltinType::Unit);
-    let set_of = |ty| Type::app("Set", vec![ty]);
-    let option_of = |ty| Type::app("Option", vec![ty]);
-    let result_of = |ok, err| Type::app("Result", vec![ok, err]);
-    let platform_info_ty = Type::app("PlatformInfo", Vec::new());
-    let runtime_capability_ty = Type::app("RuntimeCapability", Vec::new());
-    let target_capability_ty = Type::app("TargetCapability", Vec::new());
-    let capability_id_ty = Type::app("CapabilityId", Vec::new());
-    let capability_handle_ty = Type::app("CapabilityHandle", Vec::new());
-    let capability_error_ty = Type::app("CapabilityError", Vec::new());
-    let stage_requirement_ty = Type::app("StageRequirement", Vec::new());
-    let requirement_set_ty = Type::app("CapabilityRequirementSet", Vec::new());
-    let bridge_descriptor_ty = Type::app("RuntimeBridgeDescriptor", Vec::new());
-    let bridge_id_ty = Type::app("RuntimeBridgeId", Vec::new());
-    let bridge_handle_ty = Type::app("RuntimeBridgeHandle", Vec::new());
-    let bridge_error_ty = Type::app("RuntimeBridgeError", Vec::new());
-    let bytes_ty = Type::builtin(BuiltinType::Bytes);
-    let plugin_invoke_error_ty = Type::app("PluginInvokeError", Vec::new());
-
-    for (canonical, result) in [
-        ("std.system.runtime.platform_info", platform_info_ty.clone()),
-        (
-            "std.system.runtime.platform_features",
-            set_of(str_ty.clone()),
-        ),
-        (
-            "std.system.runtime.platform_capabilities",
-            set_of(runtime_capability_ty.clone()),
-        ),
-        (
-            "std.system.runtime.runtime_capabilities",
-            set_of(runtime_capability_ty.clone()),
-        ),
-        (
-            "std.system.runtime.target_capabilities",
-            set_of(target_capability_ty.clone()),
-        ),
-        (
-            "std.system.runtime.platform_variant",
-            option_of(str_ty.clone()),
-        ),
-    ] {
-        registry.register(canonical, Scheme::simple(Type::arrow(Vec::new(), result)))?;
-    }
-    registry.register(
-        "std.system.runtime.has_capability",
-        Scheme::simple(Type::arrow(vec![runtime_capability_ty], bool_ty.clone())),
-    )?;
-    registry.register(
-        "std.system.runtime.has_target_capability",
-        Scheme::simple(Type::arrow(vec![target_capability_ty.clone()], bool_ty)),
-    )?;
-    registry.register(
-        "std.system.runtime.capability_name",
-        Scheme::simple(Type::arrow(vec![target_capability_ty], str_ty.clone())),
-    )?;
-    registry.register_internal(
-        "std.system.runtime.family_tag",
-        Scheme::simple(Type::arrow(vec![platform_info_ty], str_ty.clone())),
-    )?;
-    registry.register_internal(
-        "std.system.runtime.verify_capability",
-        Scheme::simple(Type::arrow(
-            vec![capability_id_ty.clone()],
-            result_of(capability_handle_ty.clone(), capability_error_ty.clone()),
-        )),
-    )?;
-    registry.register_internal(
-        "std.system.runtime.verify_capability_stage",
-        Scheme::simple(Type::arrow(
-            vec![capability_id_ty, stage_requirement_ty],
-            result_of(capability_handle_ty, capability_error_ty.clone()),
-        )),
-    )?;
-    registry.register_internal(
-        "std.system.runtime.verify_requirement_set",
-        Scheme::simple(Type::arrow(
-            vec![requirement_set_ty],
-            result_of(unit.clone(), capability_error_ty),
-        )),
-    )?;
-    registry.register_internal(
-        "std.system.runtime.register_bridge",
-        Scheme::simple(Type::arrow(
-            vec![bridge_descriptor_ty.clone()],
-            result_of(unit, bridge_error_ty.clone()),
-        )),
-    )?;
-    registry.register(
-        "std.system.runtime.describe_bridge",
-        Scheme::simple(Type::arrow(
-            vec![bridge_id_ty.clone()],
-            option_of(bridge_descriptor_ty),
-        )),
-    )?;
-    registry.register_internal(
-        "std.system.runtime.acquire_bridge",
-        Scheme::simple(Type::arrow(
-            vec![bridge_id_ty],
-            result_of(bridge_handle_ty, bridge_error_ty),
-        )),
-    )?;
-    let canonical = "std.system.runtime.plugin.invoke";
-    let scheme = Scheme::simple(Type::arrow(
-        vec![str_ty.clone(), str_ty, bytes_ty.clone()],
-        result_of(bytes_ty, plugin_invoke_error_ty),
-    ));
-    registry.register(canonical, scheme.clone())?;
-    registry.register_public_alias("std.system.runtime.Plugin.invoke", canonical, scheme)
-}
-
-pub(in super::super) fn apply_std_system_runtime_execution_scope(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    let mut registry = ValueRegistryContext::new(env, var_gen);
-    let str_ty = Type::builtin(BuiltinType::Str);
-    let list_of = |ty| Type::app("List", vec![ty]);
-    let option_of = |ty| Type::app("Option", vec![ty]);
-    let result_of = |ok, err| Type::app("Result", vec![ok, err]);
-    let execution_plan_ty = Type::app("ExecutionPlan", Vec::new());
-    let resource_limit_set_ty = Type::app("ResourceLimitSet", Vec::new());
-    let scope_ty = Type::app("ExecutionMetricsScope", Vec::new());
-    let capability_error_ty = Type::app("CapabilityError", Vec::new());
-
-    registry.register_internal(
-        "std.system.runtime.execution_scope",
-        Scheme::simple(Type::arrow(
-            vec![
-                str_ty.clone(),
-                str_ty.clone(),
-                list_of(str_ty.clone()),
-                option_of(execution_plan_ty),
-                option_of(resource_limit_set_ty),
-            ],
-            result_of(scope_ty.clone(), capability_error_ty),
-        )),
-    )
-}
-
-pub(in super::super) fn apply_std_system_inspect(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    let mut registry = ValueRegistryContext::new(env, var_gen);
-    let str_ty = Type::builtin(BuiltinType::Str);
-    let list_of = |ty| Type::app("List", vec![ty]);
-    let scope_ty = Type::app("ExecutionMetricsScope", Vec::new());
-    let canonical = "std.system.inspect.execution_metrics_scope.sub_scope";
-    let scheme = Scheme::simple(Type::arrow(
-        vec![scope_ty.clone(), list_of(str_ty)],
-        scope_ty.clone(),
-    ));
-    registry.register(canonical, scheme.clone())?;
-    registry.register_public_alias(
-        "std.system.inspect.ExecutionMetricsScope.sub_scope",
-        canonical,
-        scheme,
-    )?;
-    let canonical = "std.system.inspect.execution_metrics_scope.registry";
-    let scheme = Scheme::simple(Type::arrow(
-        vec![scope_ty.clone()],
-        Type::app("MetricsRegistry", Vec::new()),
-    ));
-    registry.register(canonical, scheme.clone())?;
-    registry.register_public_alias(
-        "std.system.inspect.ExecutionMetricsScope.registry",
-        canonical,
-        scheme,
-    )?;
-    let canonical = "std.system.inspect.execution_metrics_scope.resolved_limits";
-    let scheme = Scheme::simple(Type::arrow(
-        vec![scope_ty],
-        Type::app("ResourceLimitDigest", Vec::new()),
-    ));
-    registry.register(canonical, scheme.clone())?;
-    registry.register_public_alias(
-        "std.system.inspect.ExecutionMetricsScope.resolved_limits",
-        canonical,
-        scheme,
-    )
-}
-
-pub(in super::super) fn apply_std_system_runtime_accessors(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    let mut registry = ValueRegistryContext::new(env, var_gen);
-    for (canonical, result) in [
-        (
-            "std.system.runtime.get_capability_registry",
-            Type::app("CapabilityRegistry", Vec::new()),
-        ),
-        (
-            "std.system.runtime.get_default_scheduler",
-            Type::app("SchedulerHandle", Vec::new()),
-        ),
-    ] {
-        registry.register_internal(canonical, Scheme::simple(Type::arrow(Vec::new(), result)))?;
-    }
-    Ok(())
-}
-
 pub(in super::super) fn apply_std_text_grapheme(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
@@ -988,12 +736,7 @@ pub(in super::super) fn apply_std_text_pretty_doc(
     let mut registry = ValueRegistryContext::new(env, var_gen);
     let str_ty = Type::builtin(BuiltinType::Str);
     let int_ty = Type::builtin(BuiltinType::Int);
-    let unit = Type::builtin(BuiltinType::Unit);
     let doc = Type::app("Doc", Vec::new());
-    let cst_printer = Type::app("CstPrinter", Vec::new());
-    let cst_node = Type::app("CstNode", Vec::new());
-    let page = Type::app("DocPage", Vec::new());
-    let error = Type::app("DocError", Vec::new());
     let result_of = |ok, err| Type::app("Result", vec![ok, err]);
     let specs = [
         (
@@ -1023,24 +766,6 @@ pub(in super::super) fn apply_std_text_pretty_doc(
             vec![doc.clone(), int_ty],
             str_ty.clone(),
         ),
-        ("std.text.pretty.cst_printer", vec![], cst_printer.clone()),
-        ("std.text.pretty.cst_doc", vec![cst_printer, cst_node], doc),
-        (
-            "std.text.doc.extract",
-            vec![str_ty.clone()],
-            result_of(page.clone(), error.clone()),
-        ),
-        (
-            "std.text.doc.render_markdown",
-            vec![page.clone()],
-            str_ty.clone(),
-        ),
-        ("std.text.doc.render_html", vec![page.clone()], str_ty),
-        (
-            "std.text.doc.run_doctest",
-            vec![page],
-            result_of(unit, error),
-        ),
     ];
     for (canonical, parameters, result) in specs {
         if matches!(
@@ -1049,8 +774,6 @@ pub(in super::super) fn apply_std_text_pretty_doc(
                 | "std.platform.posix.process.kill"
                 | "std.platform.posix.process.spawn_handle"
                 | "std.platform.system.env.remove_env"
-                | "std.platform.system.env.platform_info"
-                | "std.platform.system.env.has_capability"
         ) {
             continue;
         }
@@ -1094,14 +817,11 @@ pub(in super::super) fn apply_std_platform_scalar(
         "std.platform.posix.process.spawn_handle",
         "std.platform.posix.process.kill",
         "std.platform.system.env.remove_env",
-        "std.platform.system.env.platform_info",
-        "std.platform.system.env.has_capability",
         "std.platform.system.env.set_env",
     ];
     let mut registry = ValueRegistryContext::new(env, var_gen);
     let str_ty = Type::builtin(BuiltinType::Str);
     let int_ty = Type::builtin(BuiltinType::Int);
-    let bool_ty = Type::builtin(BuiltinType::Bool);
     let unit = Type::builtin(BuiltinType::Unit);
     let env_error = Type::app("EnvError", Vec::new());
     let path = Type::app("Path", Vec::new());
@@ -1163,16 +883,6 @@ pub(in super::super) fn apply_std_platform_scalar(
             "std.platform.system.env.config_dir",
             vec![str_ty],
             result_of(path, env_error),
-        ),
-        (
-            "std.platform.system.env.platform_info",
-            vec![],
-            Type::app("PlatformInfo", Vec::new()),
-        ),
-        (
-            "std.platform.system.env.has_capability",
-            vec![Type::app("CapabilityId", Vec::new())],
-            bool_ty,
         ),
     ];
     for (canonical, parameters, result) in specs {

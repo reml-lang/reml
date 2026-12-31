@@ -233,9 +233,7 @@ fn builtin_parameter_names(callee: &str) -> Option<&'static [Option<&'static str
             Some("start"),
             Some("end"),
             Some("parser"),
-            Some("lsp"),
             Some("mode"),
-            Some("context"),
         ]),
         _ => None,
     }

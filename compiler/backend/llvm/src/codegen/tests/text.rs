@@ -2,55 +2,8 @@
 use super::*;
 
 #[test]
-fn lsp_severity_values_lower_by_std_api_id() {
-    use crate::codegen::{
-        expr_binding_requires_managed_retain, INTRINSIC_LSP_DIAGNOSTIC_SEVERITY_ERROR,
-        INTRINSIC_LSP_DIAGNOSTIC_SEVERITY_HINT, INTRINSIC_LSP_DIAGNOSTIC_SEVERITY_INFORMATION,
-        INTRINSIC_LSP_DIAGNOSTIC_SEVERITY_WARNING,
-    };
-    use reml_api_ids::StdApiId;
-    for (variant, symbol) in [
-        ("Error", INTRINSIC_LSP_DIAGNOSTIC_SEVERITY_ERROR),
-        ("Warning", INTRINSIC_LSP_DIAGNOSTIC_SEVERITY_WARNING),
-        ("Information", INTRINSIC_LSP_DIAGNOSTIC_SEVERITY_INFORMATION),
-        ("Hint", INTRINSIC_LSP_DIAGNOSTIC_SEVERITY_HINT),
-    ] {
-        let (_codegen, mut builder) = test_builder();
-        let identity = format!("std.tools.lsp.DiagnosticSeverity::{variant}");
-        let value = MirExpr {
-            id: 0,
-            span: None,
-            ty: "LspDiagnosticSeverity".into(),
-            std_api_id: Some(StdApiId::from_canonical_path(&identity)),
-            runtime_call_id: None,
-            kind: MirExprKind::Identifier {
-                summary: "imported_severity".into(),
-            },
-        };
-        let expr_map = HashMap::from([(0, &value)]);
-        let emitted = emit_value_expr(0, &expr_map, &mut builder);
-        assert!(
-            emitted.instrs.iter().any(|instruction| {
-                let instruction = match instruction {
-                    LlvmInstr::Located { instr, .. } => instr.as_ref(),
-                    instruction => instruction,
-                };
-                matches!(instruction, LlvmInstr::Call { callee, args, .. } if callee == symbol && args.is_empty())
-            }),
-            "{identity}: {:?}",
-            emitted.instrs
-        );
-        assert!(!expr_binding_requires_managed_retain(
-            0, &expr_map, &builder
-        ));
-        let cleanup = release_borrowed_call_temporary(0, &emitted.operand, &expr_map, &mut builder);
-        assert!(format!("{cleanup:?}").contains("reml_std_tools_lsp_severity_release_v1"));
-    }
-}
-
-#[test]
 fn copying_owned_text_retains_it_and_all_owners_are_released() {
-    for source_ty in ["Grapheme", "GraphemeSeq", "LocaleId", "Doc", "CstPrinter"] {
+    for source_ty in ["Grapheme", "GraphemeSeq", "LocaleId", "Doc"] {
         let (_codegen, mut builder) = test_builder();
         let original = MirPattern {
             ty: None,
@@ -134,79 +87,6 @@ fn cli_decoder_copies_and_temporaries_use_generated_lifecycle_symbols() {
     let released =
         release_borrowed_call_temporary(1, "%temporary_decoder", &expr_map, &mut builder);
     assert!(format!("{released:?}").contains("reml_std_system_cli_arg_decoder_release_v1"));
-}
-
-#[test]
-fn tools_dto_copies_and_temporaries_use_generated_lifecycle_symbols() {
-    let (_codegen, mut builder) = test_builder();
-    let copied = MirPattern {
-        ty: None,
-        kind: MirPatternKind::Var {
-            name: "diagnostic_copy".into(),
-        },
-    };
-    let retained = bind_pattern_operand(
-        &copied,
-        "%diagnostic".into(),
-        "ptr".into(),
-        Some("LspDiagnostic"),
-        true,
-        &mut builder,
-    );
-    assert!(format!("{retained:?}").contains("reml_std_tools_lsp_diagnostic_retain_v1"));
-
-    let severity_copy = MirPattern {
-        ty: None,
-        kind: MirPatternKind::Var {
-            name: "severity_copy".into(),
-        },
-    };
-    let retained_severity = bind_pattern_operand(
-        &severity_copy,
-        "%severity".into(),
-        "ptr".into(),
-        Some("LspDiagnosticSeverity"),
-        true,
-        &mut builder,
-    );
-    assert!(format!("{retained_severity:?}").contains("reml_std_tools_lsp_severity_retain_v1"));
-
-    let expressions = [MirExpr {
-        id: 1,
-        span: None,
-        ty: "DeriveModel".into(),
-        std_api_id: None,
-        runtime_call_id: None,
-        kind: MirExprKind::Call {
-            callee: 2,
-            args: Vec::new(),
-        },
-    }];
-    let expr_map = expressions
-        .iter()
-        .map(|expression| (expression.id, expression))
-        .collect();
-    let released = release_borrowed_call_temporary(1, "%temporary_model", &expr_map, &mut builder);
-    assert!(format!("{released:?}").contains("reml_std_tools_syntax_derive_model_release_v1"));
-
-    let severity_expressions = [MirExpr {
-        id: 3,
-        span: None,
-        ty: "LspDiagnosticSeverity".into(),
-        std_api_id: None,
-        runtime_call_id: None,
-        kind: MirExprKind::Call {
-            callee: 4,
-            args: Vec::new(),
-        },
-    }];
-    let severity_expr_map = severity_expressions
-        .iter()
-        .map(|expression| (expression.id, expression))
-        .collect();
-    let released_severity =
-        release_borrowed_call_temporary(3, "%temporary_severity", &severity_expr_map, &mut builder);
-    assert!(format!("{released_severity:?}").contains("reml_std_tools_lsp_severity_release_v1"));
 }
 
 #[test]

@@ -329,9 +329,9 @@ fn manifest_export_errors_are_added_before_filter_and_block_publication() {
 }
 
 #[test]
-fn runtime_test_diagnostics_are_taken_before_filter_and_execution_respects_guards() {
+fn runtime_diagnostics_are_taken_before_filter_and_execution_respects_guards() {
     let root = tempdir().unwrap();
-    let input = "tests/examples/practical/std_tools_test/snapshot/basic_ok.reml";
+    let input = "tests/examples/practical/std_path/security_check/relative_denied.reml";
     let path = root.path().join(input);
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     for (options, code, suppressed, published) in [
@@ -372,13 +372,7 @@ fn runtime_scenarios_keep_rejections_success_and_disabled_guards() {
             "std_path/security_check/relative_denied",
             Some("path.security.invalid"),
         ),
-        (
-            "std_system_runtime/capability/stage_mismatch_regression",
-            Some("runtime.bridge.stage_mismatch"),
-        ),
-        ("std_tools_test/snapshot/basic_ok", None),
-        ("std_tools_test/table/basic_ok", None),
-        ("std_tools_test/fuzz/basic_ok", None),
+        ("std_path/security_check/other", None),
     ];
     for (label, expected) in scenarios {
         let root = tempdir().unwrap();

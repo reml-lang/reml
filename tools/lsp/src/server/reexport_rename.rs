@@ -374,6 +374,7 @@ fn workspace_type_sites(
     definition: &str,
 ) -> Option<Vec<TypeSites>> {
     let local_declaration = type_declaration(sources.first()?.module(), local_name)?;
+    let definition = crate::typeck::source_visible_name(definition.to_owned());
     project
         .inspect_workspace_types(scope, sources, entry)?
         .into_iter()

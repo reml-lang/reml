@@ -9,11 +9,6 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use std::path::PathBuf;
 
-pub use crate::availability::{
-    denied, require, unavailable, unsupported, AvailabilityError, CapabilityInfo, DenialReason,
-    ProfileId, UnavailableReason,
-};
-
 pub type Uuid = String;
 pub type Hint = String;
 pub type Severity = DiagnosticSeverity;
@@ -639,22 +634,6 @@ mod tests {
         assert!(diagnostic.codes.is_empty());
         assert_eq!(diagnostic.recoverability, Recoverability::Fatal);
         assert_eq!(diagnostic.timestamp, Timestamp::unix_epoch());
-    }
-
-    #[test]
-    fn p50_error_availability_distinguishes_three_states_using_only_the_registry() {
-        let denied = denied("secret.read", DenialReason::PolicyDenied);
-        assert_eq!(denied.code, "availability.denied");
-        assert_eq!(denied.denial_reason, Some(DenialReason::PolicyDenied));
-        let unavailable = require("definitely.missing.capability").unwrap_err();
-        assert_eq!(unavailable.code, "availability.unavailable");
-        assert_eq!(
-            unavailable.unavailable_reason,
-            Some(UnavailableReason::ProviderMissing)
-        );
-        let supported = require("io.fs.read").expect("builtin capability");
-        assert_eq!(supported.id, "io.fs.read");
-        assert_eq!(supported.profile, "native");
     }
 
     #[test]

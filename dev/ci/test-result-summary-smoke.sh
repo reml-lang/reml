@@ -21,24 +21,14 @@ cd "$work"
 work=$(pwd -P)
 
 cat > same.reml <<'REML'
-use std.tools.test as Test
-fn render(value: Str) -> Str = value
 test accepted { expect true }
 test rejected { expect false }
-test attached {
-    let _ = Test.table_test([{ input: "a", expected: "a" }], render)
-    expect true
-}
+test second { expect true }
 @ignore(reason: "未対応の入力")
 test ignored_case { expect false }
-fn main() -> Int {
-    let _ = Test.check(true, case: "accepted")
-    let _ = Test.check(false, case: "rejected")
-    let _ = Test.table_test([{ input: "a", expected: "a" }], render)
-    0
-}
+fn main() -> () { panic("失敗する互換main") }
 REML
-printf '%s\n' 'fn main() -> Int { 0 }' > plain.reml
+printf '%s\n' 'fn main() -> int { 0 }' > plain.reml
 printf '%s\n' 'test invalid { expect unknown }' > invalid.reml
 
 capture() {
@@ -62,13 +52,9 @@ capture compile 2 --report json "$work/invalid.reml"
 jq -e --arg source "$work/same.reml" '
   .mode == "compat_main" and .process_exit_code == 1 and
   .counts == {test_declarations: null, selected_tests: null, excluded_tests: null,
-              main_candidates: 1, main_executions: 1, assertions: 3, operations: 3} and
+              main_candidates: 1, main_executions: 1, assertions: 0, operations: 0} and
   (.cases | length == 1) and
-  (.cases[0] | .name == $source and .execution.exit_status == 0 and
-    .status == "failed" and .phases.main_executed and
-    ([.assertions[] | select(.id == "accepted" or .id == "rejected") | [.id, .status]] ==
-      [["accepted", "passed"], ["rejected", "failed"]]) and
-    (any(.assertions[]; .details.row_id == "row-0")))
+  (.cases[0] | .name == $source and .status == "failed" and .phases.main_executed)
 ' outputs/compat.summary > /dev/null
 jq -e '.counts.main_executions == 1 and .counts.assertions == 0 and .counts.operations == 0' outputs/plain.summary > /dev/null
 
@@ -77,19 +63,15 @@ for name in first-class stream; do
     .mode == "first_class" and .process_exit_code == 1 and
     .counts == {test_declarations: 4, selected_tests: 3, excluded_tests: 1,
                 main_candidates: null, main_executions: null, assertions: 3, operations: null} and
-    (.outcomes | .selected == 4 and .passed == 3 and .failed == 1 and .skipped == 0 and .excluded == 1) and
+    (.outcomes | .selected == 3 and .passed == 2 and .failed == 1 and .skipped == 0 and .excluded == 1) and
     .seeds == {seed: 73, schedule_seed: 73} and
     (any(.tests[]; .test_id == "workspace::same.reml::accepted" and .status == "passed")) and
     (any(.tests[]; .test_id == "workspace::same.reml::rejected" and .status == "failed" and .failure_phase == "assertion")) and
     (all(.tests[] | select(.status != "excluded"); [.attempts[].attempt] == [1, 2])) and
-    (any(.tests[]; .test_id == "workspace::same.reml::ignored_case" and .status == "excluded" and .attempts == [])) and
-    (any(.tests[]; .test_id == "workspace::same.reml::attached#row-0" and .status == "passed" and
-      any(.attachments[]?; .kind == "property" and .metadata.row_id == "row-0")))
+    (any(.tests[]; .test_id == "workspace::same.reml::ignored_case" and .status == "excluded" and .attempts == []))
   ' "outputs/$name.summary" > /dev/null
 done
-jq -e '
-  any(.previous_attempt_details[]; .attempt == 1 and any(.attachments[]?; .metadata.row_id == "row-0"))
-' outputs/stream.summary > /dev/null
+jq -e 'any(.previous_attempt_details[]; .attempt == 1)' outputs/stream.summary > /dev/null
 
 jq -e '
   .process_exit_code == 0 and .outcomes.skipped == 1 and

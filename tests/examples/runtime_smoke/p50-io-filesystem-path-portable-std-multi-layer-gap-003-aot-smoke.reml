@@ -19,7 +19,7 @@ impl Writer for LocalWriter {
   fn flush(self: LocalWriter) -> Result<Unit, IoError> !{io, write} { Ok(()) }
 }
 
-fn read_file(path: Path) -> bool !{io, io_blocking, write, panic, read} {
+fn read_file(path: Path) -> bool !{io, io.blocking, write, panic, read} {
   match IO.stream.open_reader(path) with
   | Err(_) -> false
   | Ok(file) -> {
@@ -30,7 +30,7 @@ fn read_file(path: Path) -> bool !{io, io_blocking, write, panic, read} {
   }
 }
 
-fn write_file(path: Path, options: FileOptions, bytes: bytes) -> bool !{io, io_blocking, write} {
+fn write_file(path: Path, options: FileOptions, bytes: bytes) -> bool !{io, io.blocking, write} {
   match IO.stream.open_writer(path, options) with
   | Err(_) -> false
   | Ok(file) -> {
@@ -41,7 +41,7 @@ fn write_file(path: Path, options: FileOptions, bytes: bytes) -> bool !{io, io_b
   }
 }
 
-fn main() -> int !{io, io_blocking, write, panic, read} {
+fn main() -> int !{io, io.blocking, write, panic, read} {
   let input: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-003/runtime-fixture/input.txt")
   let output: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-003/runtime-fixture/output.txt")
   let whole: Path = Path.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-003/runtime-fixture/whole.txt")

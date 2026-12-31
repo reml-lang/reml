@@ -13,13 +13,13 @@ use super::{
 };
 
 const LOAD_UNCHECKED: StdApiId =
-    StdApiId::from_canonical_path("std.interop.c.pointer.load_unchecked");
+    StdApiId::from_canonical_path("base.intrinsics.load_unchecked");
 const STORE_UNCHECKED: StdApiId =
-    StdApiId::from_canonical_path("std.interop.c.pointer.store_unchecked");
+    StdApiId::from_canonical_path("base.intrinsics.store_unchecked");
 const LOAD_FIELD: StdApiId =
-    StdApiId::from_canonical_path("std.interop.c.pointer.load_field_unchecked");
+    StdApiId::from_canonical_path("base.intrinsics.load_field_unchecked");
 const STORE_FIELD: StdApiId =
-    StdApiId::from_canonical_path("std.interop.c.pointer.store_field_unchecked");
+    StdApiId::from_canonical_path("base.intrinsics.store_field_unchecked");
 
 /// アトミック操作の引数の中の、メモリ順序の位置と選べる順序。
 type AtomicOrders = &'static [(usize, &'static [&'static str])];
@@ -32,39 +32,39 @@ const COMPARE_EXCHANGE_ORDERS: AtomicOrders = &[(3, UPDATE_ORDER[0].1), (4, LOAD
 /// C ポインタの先のアトミック操作。
 const POINTER_ATOMICS: [(StdApiId, AtomicOrders); 9] = [
     (
-        StdApiId::from_canonical_path("std.interop.c.pointer.atomic_load"),
+        StdApiId::from_canonical_path("base.intrinsics.atomic_load"),
         LOAD_ORDER,
     ),
     (
-        StdApiId::from_canonical_path("std.interop.c.pointer.atomic_store"),
+        StdApiId::from_canonical_path("base.intrinsics.atomic_store"),
         STORE_ORDER,
     ),
     (
-        StdApiId::from_canonical_path("std.interop.c.pointer.atomic_compare_exchange"),
+        StdApiId::from_canonical_path("base.intrinsics.atomic_compare_exchange"),
         COMPARE_EXCHANGE_ORDERS,
     ),
     (
-        StdApiId::from_canonical_path("std.interop.c.pointer.atomic_exchange"),
+        StdApiId::from_canonical_path("base.intrinsics.atomic_exchange"),
         UPDATE_ORDER,
     ),
     (
-        StdApiId::from_canonical_path("std.interop.c.pointer.atomic_fetch_add"),
+        StdApiId::from_canonical_path("base.intrinsics.atomic_fetch_add"),
         UPDATE_ORDER,
     ),
     (
-        StdApiId::from_canonical_path("std.interop.c.pointer.atomic_fetch_sub"),
+        StdApiId::from_canonical_path("base.intrinsics.atomic_fetch_sub"),
         UPDATE_ORDER,
     ),
     (
-        StdApiId::from_canonical_path("std.interop.c.pointer.atomic_fetch_and"),
+        StdApiId::from_canonical_path("base.intrinsics.atomic_fetch_and"),
         UPDATE_ORDER,
     ),
     (
-        StdApiId::from_canonical_path("std.interop.c.pointer.atomic_fetch_or"),
+        StdApiId::from_canonical_path("base.intrinsics.atomic_fetch_or"),
         UPDATE_ORDER,
     ),
     (
-        StdApiId::from_canonical_path("std.interop.c.pointer.atomic_fetch_xor"),
+        StdApiId::from_canonical_path("base.intrinsics.atomic_fetch_xor"),
         UPDATE_ORDER,
     ),
 ];
@@ -105,14 +105,14 @@ fn atomic_orders(api: Option<StdApiId>) -> Option<AtomicOrders> {
         .map(|(_, orders)| *orders)
 }
 
-pub(super) const HOLD: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.hold");
-const READ_HELD: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.read_held");
-const TAKE_HELD: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.take_held");
-const OFFSET: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.offset");
-const OFFSET_MUT: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.offset_mut");
-const CAST: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.cast");
-const CAST_MUT: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.cast_mut");
-const AS_CONST: StdApiId = StdApiId::from_canonical_path("std.interop.c.pointer.as_const");
+pub(super) const HOLD: StdApiId = StdApiId::from_canonical_path("base.intrinsics.hold");
+const READ_HELD: StdApiId = StdApiId::from_canonical_path("base.intrinsics.read_held");
+const TAKE_HELD: StdApiId = StdApiId::from_canonical_path("base.intrinsics.take_held");
+const OFFSET: StdApiId = StdApiId::from_canonical_path("base.intrinsics.offset");
+const OFFSET_MUT: StdApiId = StdApiId::from_canonical_path("base.intrinsics.offset_mut");
+const CAST: StdApiId = StdApiId::from_canonical_path("base.intrinsics.cast");
+const CAST_MUT: StdApiId = StdApiId::from_canonical_path("base.intrinsics.cast_mut");
+const AS_CONST: StdApiId = StdApiId::from_canonical_path("base.intrinsics.as_const");
 
 fn is_pointer_access(api: Option<StdApiId>) -> bool {
     matches!(
@@ -183,9 +183,9 @@ pub(super) fn field_operation(
     let mut operands = vec![receiver.clone(), selector];
     let operation = if let Some(value) = value {
         operands.push(value.clone());
-        "std.interop.c.pointer.store_field_unchecked"
+        "base.intrinsics.store_field_unchecked"
     } else {
-        "std.interop.c.pointer.load_field_unchecked"
+        "base.intrinsics.load_field_unchecked"
     };
     (operation, operands)
 }

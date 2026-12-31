@@ -1379,7 +1379,6 @@ pub const JIT_CORE_RUNTIME_SYMBOLS: &[&str] = &[
     "reml_iter_fold_propagating",
     "reml_iter_try_fold_propagating",
     "reml_iter_try_collect_propagating",
-    "reml_iter_try_collect_audited",
     "reml_iter_collect_list_propagating",
     "reml_iter_collect_set_propagating",
     "reml_iter_collect_map_propagating",
@@ -1625,7 +1624,6 @@ pub const JIT_PARSE_LOWERING_RUNTIME_SYMBOLS: &[&str] = &[
     "reml_std_parse_rule_with",
     "reml_std_parse_run_config_builder",
     "reml_std_parse_run_partial",
-    "reml_std_parse_run_with_cst",
     "reml_std_parse_satisfy_v1",
     "reml_std_parse_sep_by1",
     "reml_std_parse_space",
@@ -2179,7 +2177,7 @@ mod tests {
 
     #[test]
     fn direct_native_symbols_cover_parse_apis_used_by_language_samples() {
-        assert_eq!(contract_direct_native_symbols().len(), 868);
+        assert_eq!(contract_direct_native_symbols().len(), 726);
         for path in ["std.parse.parse_f64", "std.parse.parse_i64"] {
             assert!(
                 direct_native_symbol(StdApiId::from_canonical_path(path)).is_some(),

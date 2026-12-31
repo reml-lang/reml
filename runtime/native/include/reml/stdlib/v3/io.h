@@ -62,8 +62,6 @@ void* reml_std_io_fs_walk(void* path, int64_t max_depth, int64_t max_entries);
 void* reml_std_io_fs_with_atomic_writer_v1(void* destination, void* closure);
 #define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_FS_WRITE_ATOMIC_0 "reml_std_io_fs_write_atomic"
 void* reml_std_io_fs_write_atomic(void* destination, void* contents, void* durability);
-#define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_LOG_IO_0 "reml_std_io_log_io"
-void* reml_std_io_log_io(reml_string_t event, void* path, void* duration, void* sink);
 #define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_OPEN_0 "reml_std_io_open"
 void* reml_std_io_open(void* path);
 #define REML_V3_SYMBOL_IO_ABI_VALUE_STD_IO_PRINT_0 "reml_std_io_print"

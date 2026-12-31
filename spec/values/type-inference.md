@@ -351,7 +351,7 @@ fn main() -> int {
 
 ## 型推論の診断
 
-利用者へ示す情報と、原因に応じた診断の選択・抑制を分けて読む。伝播制約の原因は[`try` の型制約](../control/failure-and-cleanup.md#c61-try-の型制約)、公開JSONと出力先への写像は[std.system §4](../../libraries/std/system/reference.md#4-stdsystemdiagnostics-cli--lsp-統合の最小契約)で確認する。
+利用者へ示す情報と、原因に応じた診断の選択・抑制を分けて読む。伝播制約の原因は[`try` の型制約](../control/failure-and-cleanup.md#c61-try-の型制約)、公開JSONと出力先への写像は[std.system §4](../../runtime/reference/diagnostics-audit-capabilities.md#4-stdsystemdiagnostics-cli--lsp-統合の最小契約)で確認する。
 
 型推論の失敗を報告するときは、期待した型、式から得られた型、不整合や不足制約の原因を、可能な限り原因に近いsource範囲とともに示す。
 
@@ -361,7 +361,7 @@ fn main() -> int {
 
 全診断に同じ名前のJSON fieldを要求するものではなく、未解決名や型の手がかり不足を、確定した具体型の不一致と同じ説明へ置き換えるものでもない。
 
-公開JSONの構造・位置規約は[std.system §4](../../libraries/std/system/reference.md#4-stdsystemdiagnostics-cli--lsp-統合の最小契約)と[診断Schema](../../compiler/frontend/schemas/diagnostic.schema.json)を正本として確認する。
+公開JSONの構造・位置規約は[std.system §4](../../runtime/reference/diagnostics-audit-capabilities.md#4-stdsystemdiagnostics-cli--lsp-統合の最小契約)と[診断Schema](../../compiler/frontend/schemas/diagnostic.schema.json)を正本として確認する。
 
 表示・利用の補助には[診断フォーマットガイド](../../docs/guides/tooling/diagnostic-format.md)も参照する。
 
@@ -464,7 +464,7 @@ typeclass.obligation.missing: Score<bool>を証明できない
 
 演算子traitとの接続はF74で引き続き照合する。 実行台帳のF74
 
-**構造化情報と表示。** 診断モデルは[std.errors §8](../../libraries/std/errors/reference.md#8-stderrorsdiagnostic)、CLI/LSPへの写像は[std.system §4](../../libraries/std/system/reference.md#4-stdsystemdiagnostics-cli--lsp-統合の最小契約)、JSONの構造は[診断Schema](../../compiler/frontend/schemas/diagnostic.schema.json)を参照する。
+**構造化情報と表示。** 診断モデルは[std.errors §8](../../libraries/std/errors/reference.md#8-stderrorsdiagnostic)、CLI/LSPへの写像は[std.system §4](../../runtime/reference/diagnostics-audit-capabilities.md#4-stdsystemdiagnostics-cli--lsp-統合の最小契約)、JSONの構造は[診断Schema](../../compiler/frontend/schemas/diagnostic.schema.json)を参照する。
 
 message、notes、hints、structured_hints、FixItは別の情報であり、この節のヒント要件を、全診断で機械適用可能なFixItを一件以上返すという保証へ広げない。
 

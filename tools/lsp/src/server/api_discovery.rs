@@ -18,26 +18,22 @@ use serde_json::{json, Value};
 use std::{collections::BTreeMap, sync::LazyLock};
 
 static REFERENCE: LazyLock<ApiReference> = LazyLock::new(|| {
-    let mut reference: ApiReference = serde_json::from_str(include_str!(
+    serde_json::from_str(include_str!(
         "../../../../docs/reference/stdlib-api/api-reference.json"
     ))
-    .expect("公開APIリファレンスが有効である");
-    reference.entries.append(&mut reference.published_calls);
-    reference
+    .expect("公開APIリファレンスが有効である")
 });
 
 #[derive(Deserialize)]
 struct ApiReference {
     entries: Vec<Api>,
-    #[serde(rename = "publishedCalls", default)]
-    published_calls: Vec<Api>,
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Api {
     canonical_name: String,
-    source_path: Option<String>,
+    source_path: String,
     availability: BTreeMap<String, String>,
     #[serde(default)]
     discovery: Discovery,
@@ -173,7 +169,7 @@ fn qualified_items(
             format!("{base}.{suffix}")
         };
         (module, package)
-    } else if owner.starts_with("std.") {
+    } else if reml_api_ids::is_library_path(owner) {
         (owner.to_owned(), None)
     } else {
         return None;
@@ -200,7 +196,7 @@ fn qualified_items(
                 (None, None) => {}
                 _ => return None,
             }
-            let source_path = api.source_path.as_deref()?;
+            let source_path = api.source_path.as_str();
             let (_, name) = source_path.rsplit_once('.')?;
             if !name.starts_with(leaf) {
                 return None;
@@ -260,7 +256,7 @@ fn import_items(
         .entries
         .iter()
         .filter_map(|api| {
-            let source_path = api.source_path.as_deref()?;
+            let source_path = api.source_path.as_str();
             let owner = api.discovery.module.as_deref()?;
             let name = source_path.rsplit('.').next()?;
             let (rank, legacy) = relevance(api, source_path, name, &query)?;

@@ -6,8 +6,8 @@ mod tests {
 
     #[test]
     fn concurrency_preserves_direct_exports_and_internal_provider_profile() {
-        assert_eq!(generated_v3_concurrency::EXPORTS.len(), 89);
-        assert_eq!(generated_v3_concurrency::PROVIDERS.len(), 103);
+        assert_eq!(generated_v3_concurrency::EXPORTS.len(), 64);
+        assert_eq!(generated_v3_concurrency::PROVIDERS.len(), 78);
         let internal = generated_v3_concurrency::PROVIDERS
             .iter()
             .filter(|provider| provider.role == "internal")

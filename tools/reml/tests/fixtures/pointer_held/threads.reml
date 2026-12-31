@@ -1,7 +1,7 @@
 // 預けたクロージャを別のスレッドで呼び、1つのクロージャを8本のスレッドから同時に呼ぶ。
 use std.concurrency.atomic.MemoryOrder
 use std.interop.c.function.FnPtr
-use std.interop.c.pointer as C
+use base.intrinsics as C
 
 type Work = fn() -> ()
 type State = CMutPtr<C.Held<Work>>

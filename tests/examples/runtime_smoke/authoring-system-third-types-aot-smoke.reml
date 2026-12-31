@@ -2,14 +2,6 @@ module Runtime.Smoke.AuthoringSystemThirdTypesAot
 
 use std.system.cli as Cli
 
-fn copy_options(value: ResolveCompatOptions) -> ResolveCompatOptions {
-  let copied = value
-  copied
-}
-fn copy_resolved(value: ResolvedConfigCompatibility) -> ResolvedConfigCompatibility {
-  let copied = value
-  copied
-}
 fn copy_decoder(value: ArgDecoder<bool>) -> ArgDecoder<bool> {
   let copied = value
   copied
@@ -18,19 +10,9 @@ fn copy_error(value: CliError) -> CliError {
   let copied = value
   copied
 }
-fn options_stage(value: ResolveCompatOptions) -> StageId { value.stage }
 
 fn main() -> int {
-  let options = copy_options({
-    format : ConfigFormat.Json,
-    stage : StageId.Stable,
-    cli : None,
-    env : None,
-    manifest : None,
-  })
   let decoder = copy_decoder(Cli.flag("trace", "show trace"))
   let cli_command = Cli.command("example", "trace options", decoder)
-  let number = NumberCompatibility.AllowHexFloat
-  let trailing = TrailingCommaMode.ArraysAndObjects
   0
 }

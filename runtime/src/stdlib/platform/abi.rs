@@ -10,8 +10,8 @@ mod tests {
 
     #[test]
     fn platform_provider_profile_has_canonical_and_internal_exports() {
-        assert_eq!(generated_v3_platform::EXPORTS.len(), 39);
-        assert_eq!(generated_v3_platform::PROVIDERS.len(), 41);
+        assert_eq!(generated_v3_platform::EXPORTS.len(), 37);
+        assert_eq!(generated_v3_platform::PROVIDERS.len(), 39);
         assert_eq!(
             generated_v3_platform::PROVIDERS
                 .iter()
@@ -24,7 +24,7 @@ mod tests {
                 .iter()
                 .filter(|p| p.strength == "strong_rust")
                 .count(),
-            16
+            14
         );
         assert_eq!(
             generated_v3_platform::PROVIDERS

@@ -50,8 +50,7 @@ fn collect(
     result_type_hint: Option<&str>,
 ) -> Option<EmittedValue> {
     let expected = if with_limit { 5 } else { 4 };
-    let has_audit_mode = !with_limit && args.len() == expected + 1;
-    if !has_audit_mode && args.len() != expected {
+    if args.len() != expected {
         return None;
     }
     let values = evaluate_collector(with_limit, args, expr_map, ssa);
@@ -62,21 +61,6 @@ fn collect(
             "reml_std_collections_iter_collect_callbacks",
             "iter_collect",
         )
-    } else if has_audit_mode {
-        let mode = ensure_i64_value(
-            emit_value_expr(args[4], expr_map, ssa),
-            ssa,
-            "Iter.try_collect audit mode",
-        );
-        if mode.ty != "i64" {
-            return None;
-        }
-        prepared.instrs.extend(mode.instrs);
-        prepared.call_args.extend([
-            ("i64".into(), mode.operand),
-            ("i64".into(), i64::from(propagating).to_string()),
-        ]);
-        ("reml_iter_try_collect_audited", "iter_try_collect")
     } else if propagating {
         ("reml_iter_try_collect_propagating", "iter_try_collect")
     } else {

@@ -2184,7 +2184,7 @@ def verify_scoped_io():
 
     cases = (
         (io_source("scoped-copy", """
-fn main() -> i64 !{io, io_blocking} {
+fn main() -> i64 !{io, io.blocking} {
   let expected: uint = 6
   let result = std.io.with_reader(std.path.from_string(INPUT_PATH), reader => {
     std.io.with_writer(std.path.from_string(OUTPUT_PATH), writer => {
@@ -2198,7 +2198,7 @@ fn main() -> i64 !{io, io_blocking} {
 }
 """), 42, "", True, None),
         (io_source("scoped-result-error", """
-fn main() -> i64 !{io, io_blocking} {
+fn main() -> i64 !{io, io.blocking} {
   let result = std.io.with_reader(std.path.from_string(INPUT_PATH), fn(reader) -> Result<uint, IoError> {
     defer { std.io.println("Result の後始末") }
     let size = std.io.with_writer(std.path.from_string(MISSING_PATH), writer => {
@@ -2210,12 +2210,12 @@ fn main() -> i64 !{io, io_blocking} {
 }
 """), 42, "Result の後始末\n", False, None),
         (io_source("scoped-panic", """
-fn fail(reader: Reader, writer: Writer) -> Result<uint, IoError> !{io, io_blocking} {
+fn fail(reader: Reader, writer: Writer) -> Result<uint, IoError> !{io, io.blocking} {
   defer { std.io.println("Writer の後始末") }
   let _ = std.io.stream.copy(reader, writer)?
   panic("コールバック本体の失敗")
 }
-fn main() -> i64 !{io, io_blocking} {
+fn main() -> i64 !{io, io.blocking} {
   defer { std.io.println("呼び出し元の後始末") }
   let _ = std.io.with_reader(std.path.from_string(INPUT_PATH), reader => {
     defer {

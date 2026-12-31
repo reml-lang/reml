@@ -27,24 +27,21 @@ pub(in super::super::super) fn apply_stdlib_contract_all(
     apply_stdlib_contract_iter(env, var_gen)?;
     super::apply_prelude_box_helpers(env, var_gen)?;
     apply_stdlib_contract_collection_containers(env, var_gen)?;
-    apply_stdlib_contract_system_audit(env, var_gen)?;
-    apply_stdlib_contract_system_config(env, var_gen)?;
+    super::apply_std_system_environment(env, var_gen)?;
     apply_stdlib_contract_system_cli(env, var_gen)?;
     apply_stdlib_contract_net(env, var_gen)?;
     apply_stdlib_contract_observability(env, var_gen)?;
     apply_stdlib_contract_encode(env, var_gen)?;
-    apply_stdlib_contract_db(env, var_gen)?;
     apply_stdlib_contract_random_crypto_identity(env, var_gen)?;
-    apply_stdlib_contract_system_runtime(env, var_gen)?;
     apply_stdlib_contract_interop(env, var_gen)?;
+    apply_stdlib_contract_intrinsics(env, var_gen)?;
     apply_stdlib_contract_path(env, var_gen)?;
     apply_stdlib_contract_platform(env, var_gen)?;
     apply_stdlib_contract_io(env, var_gen)?;
     super::apply_async_internal_helpers(env, var_gen)?;
-    apply_stdlib_contract_system_inspect(env, var_gen)?;
     apply_stdlib_contract_concurrency(env, var_gen)?;
     apply_stdlib_contract_parse(env, var_gen)?;
-    apply_stdlib_contract_tools(env, var_gen)
+    super::apply_prelude_embedded_dsl(env, var_gen)
 }
 
 pub(in super::super::super) fn apply_official_db_package_contract(
@@ -246,27 +243,11 @@ fn apply_official_package_contract(
             parameter.constraints.clear();
         }
         let path = surface.canonical_path.as_str();
-        let secure_filter_render = matches!(
-            path,
-            stdlib::v3::OFFICIAL_TEXT_RENDER_WITH_CAPABILITIES
-                | stdlib::v3::OFFICIAL_TEXT_RENDER_TO_SINK_WITH_CAPABILITIES
-        );
-        let streams_output = matches!(
-            path,
-            stdlib::v3::OFFICIAL_TEXT_RENDER_TO_SINK
-                | stdlib::v3::OFFICIAL_TEXT_RENDER_TO_SINK_WITH_CAPABILITIES
-        );
+        let streams_output = path == stdlib::v3::OFFICIAL_TEXT_RENDER_TO_SINK;
         let runs_doctests = path == "official.testing.doctest.run_cases";
-        if secure_filter_render || streams_output || runs_doctests {
+        if streams_output || runs_doctests {
             unconstrained.effects.open_row = None;
-        }
-        let callback_index = if streams_output || runs_doctests {
-            Some(3)
-        } else {
-            (path == stdlib::v3::OFFICIAL_TEXT_REGISTER_SECURE_FILTER).then_some(2)
-        };
-        if let Some(index) = callback_index {
-            let TypeExpr::Function { effects, .. } = &mut unconstrained.parameters[index].ty else {
+            let TypeExpr::Function { effects, .. } = &mut unconstrained.parameters[3].ty else {
                 unreachable!("official package callback signature");
             };
             // その場で実行するコールバックの効果は呼び出し側で調べる。
@@ -274,9 +255,6 @@ fn apply_official_package_contract(
         }
         let mut scheme = scheme_from_signature_with_ownership(&unconstrained, &mut registry)
             .unwrap_or_else(|reason| panic!("{}: {reason}", surface.canonical_path));
-        if secure_filter_render {
-            scheme.set_effects(signature.effects.effects.iter().cloned().collect(), true);
-        }
         for (parameter, variable) in signature.type_parameters.iter().zip(&scheme.quantifiers) {
             for constraint in &parameter.constraints {
                 scheme
@@ -800,13 +778,6 @@ pub(in super::super::super) fn apply_stdlib_contract_testing(
     apply_entries(env, var_gen, |path| path.starts_with("std.testing."))
 }
 
-pub(in super::super::super) fn apply_stdlib_contract_db(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    apply_entries(env, var_gen, |path| path.starts_with("std.db."))
-}
-
 pub(in super::super::super) fn apply_stdlib_contract_random_crypto_identity(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
@@ -834,7 +805,7 @@ pub(in super::super::super) fn apply_stdlib_contract_text(
         .collect::<Vec<_>>();
     assert_eq!(
         registrations.len(),
-        105,
+        99,
         "std.text contract projection drift"
     );
     for (_, canonical_path, signature_id, binding, _) in registrations {
@@ -870,14 +841,9 @@ pub(in super::super::super) fn apply_stdlib_contract_text(
                     | "std.text.convert.parse_finite_float"
                     | "std.text.convert.parse_int"
                     | "std.text.display_width"
-                    | "std.text.doc.extract"
-                    | "std.text.doc.render_html"
-                    | "std.text.doc.render_markdown"
                     | "std.text.join"
                     | "std.text.lines"
                     | "std.text.pretty.concat"
-                    | "std.text.pretty.cst_doc"
-                    | "std.text.pretty.cst_printer"
                     | "std.text.pretty.group"
                     | "std.text.pretty.line"
                     | "std.text.pretty.nest"
@@ -1018,13 +984,8 @@ pub(in super::super::super) fn apply_stdlib_contract_encode(
             None => assert!(signature_id.is_empty(), "{canonical_path}"),
         }
     }
-    super::apply_std_encode_manifest(env, var_gen)?;
     super::apply_std_encode_codecs(env, var_gen)?;
-    super::apply_std_encode_schema_build_quality(env, var_gen)?;
-    super::apply_std_data_json(env, var_gen)?;
-    super::apply_std_encode_schema_stats_advanced(env, var_gen)?;
-    let _ = super::apply_std_encode_schema_diff_patch(env, var_gen)?;
-    Ok(())
+    super::apply_std_data_json(env, var_gen)
 }
 
 pub(in super::super::super) fn apply_stdlib_contract_errors(
@@ -1037,12 +998,11 @@ pub(in super::super::super) fn apply_stdlib_contract_errors(
         .collect::<Vec<_>>();
     assert_eq!(
         registrations.len(),
-        37,
+        32,
         "std.errors contract projection drift"
     );
     for (surface_key, canonical_path, signature_id, binding, _) in registrations {
-        if canonical_path.starts_with("std.errors.availability.")
-            || matches!(
+        if matches!(
                 canonical_path,
                 "std.errors.diagnostic.from_error"
                     | "std.errors.diagnostic.redact"
@@ -1051,7 +1011,6 @@ pub(in super::super::super) fn apply_stdlib_contract_errors(
                     | "std.errors.diagnostic.with_context"
                     | "std.errors.diagnostic.with_source"
                     | "std.errors.diagnostic.add_hint"
-                    | "std.errors.diagnostic.attach_audit"
                     | "std.errors.diagnostic.builder"
                     | "std.errors.diagnostic.emit"
                     | "std.errors.diagnostic.finish"
@@ -1106,111 +1065,6 @@ pub(in super::super::super) fn apply_stdlib_contract_errors(
     Ok(())
 }
 
-pub(in super::super::super) fn apply_stdlib_contract_system_audit(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    let contract = stdlib::v3::authored_contract_ref();
-    let registrations = v3_registrations()
-        .filter(|(_, path, _, _, _)| {
-            path.starts_with("std.system.audit.") || path.starts_with("std.system.diagnostics.")
-        })
-        .collect::<Vec<_>>();
-    assert_eq!(
-        registrations.len(),
-        8,
-        "std.system audit contract projection drift"
-    );
-    for (surface_key, canonical_path, signature_id, binding, _) in registrations {
-        if canonical_path == "std.system.diagnostics.emit" {
-            assert!(signature_id.is_empty(), "{canonical_path}");
-        } else {
-            assert_eq!(
-                signature_id,
-                format!("{}-v2", canonical_path.replace('.', "-")),
-                "{canonical_path}"
-            );
-        }
-        assert_eq!(binding, "custom", "{canonical_path}");
-        let frontend = contract
-            .frontend
-            .iter()
-            .find(|entry| entry.surface_key.as_str() == surface_key)
-            .unwrap_or_else(|| {
-                panic!("v3 system audit frontend semantics missing: {canonical_path}")
-            });
-        match &frontend.binding {
-            FrontendBinding::Custom { id } => assert!(
-                id.0.starts_with("std.system.audit-family-schemes-v1:"),
-                "{canonical_path}"
-            ),
-            _ => panic!("system audit surface is not owned by family hook: {canonical_path}"),
-        }
-    }
-    super::apply_std_system_diagnostics_emit(env, var_gen)?;
-    super::apply_std_system_audit(env, var_gen)
-}
-
-pub(in super::super::super) fn apply_stdlib_contract_system_config(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    let contract = stdlib::v3::authored_contract_ref();
-    let registrations = v3_registrations()
-        .filter(|(_, path, _, _, _)| path.starts_with("std.system.config."))
-        .collect::<Vec<_>>();
-    assert_eq!(
-        registrations.len(),
-        14,
-        "std.system config contract projection drift"
-    );
-    for (surface_key, canonical_path, signature_id, binding, _) in registrations {
-        if matches!(
-            canonical_path,
-            "std.system.config.apply_diff"
-                | "std.system.config.compare"
-                | "std.system.config.decode_patch"
-                | "std.system.config.encode_patch"
-                | "std.system.config.patch_changes"
-                | "std.system.config.compatibility_profile"
-                | "std.system.config.compatibility_profile_for_stage"
-                | "std.system.config.config_compatibility.default"
-                | "std.system.config.config_compatibility.stable"
-                | "std.system.config.load"
-                | "std.system.config.parse_yaml_stream"
-                | "std.system.config.resolve_compat"
-                | "std.system.config.validate"
-                | "std.system.config.with_compat"
-        ) {
-            assert_eq!(
-                signature_id,
-                format!("{}-v1", canonical_path.replace('.', "-")),
-                "{canonical_path}"
-            );
-        } else {
-            assert!(signature_id.is_empty(), "{canonical_path}");
-        }
-        assert_eq!(binding, "custom", "{canonical_path}");
-        let frontend = contract
-            .frontend
-            .iter()
-            .find(|entry| entry.surface_key.as_str() == surface_key)
-            .unwrap_or_else(|| {
-                panic!("v3 system config frontend semantics missing: {canonical_path}")
-            });
-        match &frontend.binding {
-            FrontendBinding::Custom { id } => assert!(
-                id.0.starts_with("std.system.config-family-schemes-v1:"),
-                "{canonical_path}"
-            ),
-            _ => panic!("system config surface is not owned by family hook: {canonical_path}"),
-        }
-    }
-    super::apply_std_system_environment(env, var_gen)?;
-    super::apply_std_system_config_profile(env, var_gen)?;
-    super::apply_std_system_config_runtime(env, var_gen)
-}
-
 pub(in super::super::super) fn apply_stdlib_contract_system_cli(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
@@ -1251,204 +1105,6 @@ pub(in super::super::super) fn apply_stdlib_contract_system_cli(
             "std.system.cli.zip" | "std.system.cli.map" | "std.system.cli.subcommands"
         )
     })
-}
-
-pub(in super::super::super) fn apply_stdlib_contract_system_runtime(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    let contract = stdlib::v3::authored_contract_ref();
-    let registrations = v3_registrations()
-        .filter(|(_, path, _, _, _)| path.starts_with("std.system.runtime."))
-        .collect::<Vec<_>>();
-    assert_eq!(
-        registrations.len(),
-        28,
-        "std.system runtime projection drift"
-    );
-    for (surface_key, canonical_path, signature_id, binding, _) in registrations {
-        if canonical_path.starts_with("std.system.runtime.realtime.")
-            || matches!(
-                canonical_path,
-                "std.system.runtime.describe" | "std.system.runtime.check_capability"
-            )
-        {
-            assert_eq!(
-                signature_id,
-                format!("{}-v1", canonical_path.replace('.', "-"))
-            );
-        } else {
-            assert!(signature_id.is_empty(), "{canonical_path}");
-        }
-        assert_eq!(binding, "custom", "{canonical_path}");
-        let frontend = contract
-            .frontend
-            .iter()
-            .find(|entry| entry.surface_key.as_str() == surface_key)
-            .unwrap_or_else(|| panic!("v3 system runtime frontend missing: {canonical_path}"));
-        match &frontend.binding {
-            FrontendBinding::Custom { id } => assert!(
-                id.0.starts_with("std.system.runtime-family-schemes-v1:"),
-                "{canonical_path}"
-            ),
-            _ => panic!("system runtime surface is not owned by family hook: {canonical_path}"),
-        }
-    }
-    super::apply_std_system_runtime_platform_bridge(env, var_gen)?;
-    super::apply_std_system_runtime_execution_scope(env, var_gen)?;
-    super::apply_std_system_runtime_accessors(env, var_gen)?;
-    let mut registry = ValueRegistryContext::new(env, var_gen);
-    for (path, signature) in contract.frontend.iter().filter_map(|entry| {
-        let path = entry.surface_key.as_str().strip_prefix("value:")?;
-        path.starts_with("std.system.runtime.")
-            .then_some((path, entry.signature.as_ref()?))
-    }) {
-        let scheme = scheme_from_signature(signature, &mut registry)
-            .unwrap_or_else(|reason| panic!("{path}: {reason}"));
-        registry.register(path, scheme)?;
-    }
-    Ok(())
-}
-
-pub(in super::super::super) fn apply_stdlib_contract_system_inspect(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    let contract = stdlib::v3::authored_contract_ref();
-    let registrations = v3_registrations()
-        .filter(|(_, path, _, _, _)| path.starts_with("std.system.inspect."))
-        .collect::<Vec<_>>();
-    assert_eq!(
-        registrations.len(),
-        3,
-        "std.system inspect projection drift"
-    );
-    for (surface_key, canonical_path, signature_id, binding, _) in registrations {
-        assert!(signature_id.is_empty(), "{canonical_path}");
-        assert_eq!(binding, "custom", "{canonical_path}");
-        let frontend = contract
-            .frontend
-            .iter()
-            .find(|entry| entry.surface_key.as_str() == surface_key)
-            .unwrap_or_else(|| panic!("v3 system inspect frontend missing: {canonical_path}"));
-        match &frontend.binding {
-            FrontendBinding::Custom { id } => assert!(
-                id.0.starts_with("std.system.inspect-family-schemes-v1:"),
-                "{canonical_path}"
-            ),
-            _ => panic!("system inspect surface is not owned by family hook: {canonical_path}"),
-        }
-    }
-    super::apply_std_system_inspect(env, var_gen)
-}
-
-pub(in super::super::super) fn apply_stdlib_contract_tools(
-    env: &mut TypeEnv,
-    var_gen: &mut TypeVarGen,
-) -> Result<(), ValueRegistryError> {
-    const P50_TOOLS_TEST_ONLY_001: &[&str] = &[
-        "std.tools.lsp.diagnostic_related",
-        "std.tools.lsp.encode_publish",
-        "std.tools.lsp.encode_publish_versioned",
-        "std.tools.lsp.position",
-        "std.tools.lsp.range",
-        "std.tools.lsp.server",
-        "std.tools.lsp.utf16_character",
-        "std.tools.syntax.apply_standard_capabilities",
-    ];
-    const P50_TOOLS_TEST_ONLY_002: &[&str] = &[
-        "std.tools.syntax.collect",
-        "std.tools.syntax.collect_with_source",
-        "std.tools.syntax.standard_capabilities",
-        "std.tools.test.assert_eq_case",
-        "std.tools.test.assert_round_trip_case",
-        "std.tools.test.assert_snapshot",
-        "std.tools.test.at.offset",
-        "std.tools.test.case",
-    ];
-    const P50_TOOLS_TEST_ONLY_003: &[&str] = &[
-        "std.tools.test.check",
-        "std.tools.test.error_expectation",
-        "std.tools.test.expectation.ast",
-        "std.tools.test.expectation.ast_rest",
-        "std.tools.test.expectation.ast_span",
-        "std.tools.test.expectation.error",
-        "std.tools.test.expectation.golden",
-        "std.tools.test.expectation.metrics",
-    ];
-    const P50_TOOLS_TEST_ONLY_006: &[&str] = &[
-        "std.tools.test.expectation.recovered",
-        "std.tools.test.fail",
-        "std.tools.test.fuzz_bytes",
-        "std.tools.test.golden_case",
-        "std.tools.test.matcher.any",
-        "std.tools.test.matcher.exact",
-        "std.tools.test.matcher.list",
-        "std.tools.test.matcher.pattern",
-    ];
-    const P50_TOOLS_TEST_ONLY_004: &[&str] = &[
-        "std.tools.test.matcher.record",
-        "std.tools.test.table_test",
-        "std.tools.test.test_parser",
-    ];
-    let contract = stdlib::v3::authored_contract_ref();
-    let registrations = v3_registrations()
-        .filter(|(_, path, _, _, _)| path.starts_with("std.tools."))
-        .collect::<Vec<_>>();
-    assert_eq!(registrations.len(), 42, "std.tools projection drift");
-    for (surface_key, canonical_path, signature_id, binding, _) in registrations {
-        if P50_TOOLS_TEST_ONLY_001.contains(&canonical_path) {
-            assert!(
-                signature_id.starts_with("p50-tools-test-only-001-v1:"),
-                "{canonical_path}"
-            );
-        } else if P50_TOOLS_TEST_ONLY_002.contains(&canonical_path) {
-            assert!(
-                signature_id.starts_with("p50-tools-test-only-002-v1:"),
-                "{canonical_path}"
-            );
-        } else if P50_TOOLS_TEST_ONLY_003.contains(&canonical_path) {
-            assert!(
-                signature_id.starts_with("p50-tools-test-only-003-v1:"),
-                "{canonical_path}"
-            );
-        } else if P50_TOOLS_TEST_ONLY_006.contains(&canonical_path) {
-            assert!(
-                signature_id.starts_with("p50-tools-test-only-006-v1:"),
-                "{canonical_path}"
-            );
-        } else if P50_TOOLS_TEST_ONLY_004.contains(&canonical_path) {
-            assert!(
-                signature_id.starts_with("p50-tools-test-only-004-v1:"),
-                "{canonical_path}"
-            );
-        } else {
-            assert!(signature_id.is_empty(), "{canonical_path}");
-        }
-        assert_eq!(binding, "custom", "{canonical_path}");
-        let frontend = contract
-            .frontend
-            .iter()
-            .find(|entry| entry.surface_key.as_str() == surface_key)
-            .unwrap_or_else(|| panic!("v3 tools frontend missing: {canonical_path}"));
-        match &frontend.binding {
-            FrontendBinding::Custom { id } => assert!(
-                id.0.starts_with("std.tools.family-schemes-v1:"),
-                "{canonical_path}"
-            ),
-            _ => panic!("tools surface is not owned by family hook: {canonical_path}"),
-        }
-        assert_eq!(
-            frontend.signature.is_some(),
-            P50_TOOLS_TEST_ONLY_001.contains(&canonical_path)
-                || P50_TOOLS_TEST_ONLY_002.contains(&canonical_path)
-                || P50_TOOLS_TEST_ONLY_003.contains(&canonical_path)
-                || P50_TOOLS_TEST_ONLY_006.contains(&canonical_path)
-                || P50_TOOLS_TEST_ONLY_004.contains(&canonical_path),
-            "{canonical_path}"
-        );
-    }
-    super::tools::apply_std_tools_and_embedded(env, var_gen)
 }
 
 pub(in super::super::super) fn apply_stdlib_contract_net(
@@ -1501,22 +1157,28 @@ pub(in super::super::super) fn apply_stdlib_contract_net(
     super::net::apply_std_net(env, var_gen)
 }
 
+pub(in super::super::super) fn apply_stdlib_contract_intrinsics(
+    env: &mut TypeEnv,
+    var_gen: &mut TypeVarGen,
+) -> Result<(), ValueRegistryError> {
+    apply_entries(env, var_gen, |path| path.starts_with("base.intrinsics."))
+}
+
 pub(in super::super::super) fn apply_stdlib_contract_interop(
     env: &mut TypeEnv,
     var_gen: &mut TypeVarGen,
 ) -> Result<(), ValueRegistryError> {
     let scoped = |path: &str| {
         path.starts_with("std.interop.c.string.") || path == "std.interop.c.memory.with_output"
-            || path.starts_with("std.interop.c.pointer.")
     };
     let contract = stdlib::v3::authored_contract_ref();
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| path.starts_with("std.interop."))
         .collect::<Vec<_>>();
-    assert_eq!(registrations.len(), 78, "std.interop projection drift");
+    assert_eq!(registrations.len(), 54, "std.interop projection drift");
     for (surface_key, canonical_path, signature_id, binding, _) in registrations {
         if scoped(canonical_path) {
-            assert!(signature_id.starts_with("c-string-v1:") || signature_id.starts_with("c-output-v1:") || signature_id.starts_with("c-pointer-v1:"), "{canonical_path}");
+            assert!(signature_id.starts_with("c-string-v1:") || signature_id.starts_with("c-output-v1:"), "{canonical_path}");
             assert_eq!(binding, "generated", "{canonical_path}");
             continue;
         }
@@ -1646,8 +1308,6 @@ pub(in super::super::super) fn apply_stdlib_contract_platform(
         "std.platform.posix.process.spawn_handle",
         "std.platform.system.daemon.daemonize",
         "std.platform.system.daemon.write_pid_file",
-        "std.platform.system.env.has_capability",
-        "std.platform.system.env.platform_info",
         "std.platform.system.env.remove_env",
         "std.platform.system.env.set_env",
         "std.platform.system.signal.from_runtime_info",
@@ -1664,7 +1324,7 @@ pub(in super::super::super) fn apply_stdlib_contract_platform(
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| path.starts_with("std.platform."))
         .collect::<Vec<_>>();
-    assert_eq!(registrations.len(), 43, "std.platform projection drift");
+    assert_eq!(registrations.len(), 41, "std.platform projection drift");
     for (surface_key, canonical_path, signature_id, binding, _) in registrations {
         let frontend = contract
             .frontend
@@ -1762,30 +1422,6 @@ pub(in super::super::super) fn apply_stdlib_contract_concurrency(
                     | "std.concurrency.task.first_success"
                     | "std.concurrency.task.with_deadline"
                     | "std.concurrency.task.yield_now"
-                    | "std.concurrency.actor.ask"
-                    | "std.concurrency.actor.ask_with"
-                    | "std.concurrency.actor.channel_metrics"
-                    | "std.concurrency.actor.close_channel"
-                    | "std.concurrency.actor.create_channel"
-                    | "std.concurrency.actor.in_memory_system"
-                    | "std.concurrency.actor.receive"
-                    | "std.concurrency.actor.send"
-                    | "std.concurrency.actor.snapshot_channel_metrics"
-                    | "std.concurrency.actor.spawn_actor"
-                    | "std.concurrency.actor.tell"
-                    | "std.concurrency.actor.reply"
-                    | "std.concurrency.actor.stop"
-                    | "std.concurrency.resource.cpu_quota.cores"
-                    | "std.concurrency.resource.cpu_quota.fraction"
-                    | "std.concurrency.resource.cpu_quota.milli_cores"
-                    | "std.concurrency.resource.cpu_quota.normalize"
-                    | "std.concurrency.resource.memory_limit.hard"
-                    | "std.concurrency.resource.memory_limit.mebibytes"
-                    | "std.concurrency.resource.memory_limit.relative"
-                    | "std.concurrency.resource.memory_limit.relative_effective"
-                    | "std.concurrency.resource.memory_limit.resolve"
-                    | "std.concurrency.resource.memory_limit.resolve_with_environment"
-                    | "std.concurrency.resource.resource_limit_set.new"
                     | "std.concurrency.stream.close"
                     | "std.concurrency.stream.from_iter"
                     | "std.concurrency.stream.prefetch"
@@ -1796,7 +1432,6 @@ pub(in super::super::super) fn apply_stdlib_contract_concurrency(
                     | "std.concurrency.stream.stream_batch.max_buffered"
                     | "std.concurrency.stream.stream_batch.pending"
                     | "std.concurrency.stream.with_plan"
-                    | "std.concurrency.stream.with_resource_limits"
                     | "std.concurrency.task.result"
                     | "std.concurrency.task.restart_strategy.permanent"
                     | "std.concurrency.task.retry"
@@ -1808,14 +1443,7 @@ pub(in super::super::super) fn apply_stdlib_contract_concurrency(
                     | "std.concurrency.task.timeout"
                     | "std.concurrency.task.with_task_scope_options"
             )
-    })?;
-    super::apply_std_concurrency_actor_early(env, var_gen)?;
-    super::apply_std_concurrency_stream(env, var_gen)?;
-    super::apply_std_concurrency_actor_late(env, var_gen)?;
-    super::apply_std_concurrency_task_spawn(env, var_gen)?;
-    super::apply_internal_resource_limits(env, var_gen)?;
-    super::apply_std_concurrency_task_restart(env, var_gen)?;
-    super::apply_std_concurrency_task_scope(env, var_gen)
+    })
 }
 
 pub(in super::super::super) fn apply_stdlib_contract_parse(
@@ -1826,7 +1454,7 @@ pub(in super::super::super) fn apply_stdlib_contract_parse(
     let registrations = v3_registrations()
         .filter(|(_, path, _, _, _)| path.starts_with("std.parse."))
         .collect::<Vec<_>>();
-    assert_eq!(registrations.len(), 215, "std.parse projection drift");
+    assert_eq!(registrations.len(), 213, "std.parse projection drift");
     for (surface_key, canonical_path, signature_id, binding, _) in registrations {
         let p50_test_only_owner = match canonical_path {
             "std.parse.whitespace" => Some("p50-parse-test-only-019"),
@@ -1966,9 +1594,7 @@ pub(in super::super::super) fn apply_stdlib_contract_parse(
             | "std.parse.comment_line"
             | "std.parse.config_lexeme"
             | "std.parse.config_symbol"
-            | "std.parse.config_trivia"
-            | "std.parse.cst.run_with_cst"
-            | "std.parse.cst.run_with_cst_shared" => Some("p50-parse-test-only-005"),
+            | "std.parse.config_trivia" => Some("p50-parse-test-only-005"),
             "std.parse.cut"
             | "std.parse.cut_here"
             | "std.parse.delimited"
@@ -2941,7 +2567,6 @@ fn type_from_expr(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::typeck::driver::stdlib_surface::generated::v3_registrations;
 
     #[test]
     fn every_authored_std_value_is_registered() {
@@ -2952,7 +2577,7 @@ mod tests {
             .into_iter()
             .filter(|surface| {
                 surface.category == stdlib::StdlibCategory::Value
-                    && surface.canonical_path.starts_with("std.")
+                    && is_library_path(&surface.canonical_path)
                     && env.lookup(&surface.canonical_path).is_none()
             })
             .map(|surface| surface.canonical_path)

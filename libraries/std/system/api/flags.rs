@@ -509,7 +509,7 @@ fn value_frontend(path: &str) -> FrontendSemantics {
             produces: Vec::new(),
             aliases: Vec::new(),
             fingerprint_policy: FingerprintPolicy::CustomScheme,
-            source_owner: "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_config.rs::apply_std_system_environment".into(),
+            source_owner: "compiler/analysis/src/typeck/driver/stdlib_surface/values/system_environment.rs::apply_std_system_environment".into(),
         };
     }
     if let Some(signature) = combinator_signature(path) {
@@ -637,10 +637,7 @@ fn execution(path: &str) -> ExecutionContractV3 {
                         .into(),
                 ]
             } else if child_scope {
-                vec![
-                    "tools/reml/tests/fixtures/reliability/io/verify_system_child_scope.sh"
-                        .into(),
-                ]
+                vec!["tools/reml/tests/fixtures/reliability/io/verify_system_child_scope.sh".into()]
             } else {
                 vec!["runtime/src/lib.rs".into()]
             },

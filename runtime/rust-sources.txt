@@ -17,7 +17,6 @@ runtime/profiles/net/src
 runtime/profiles/package/src
 runtime/profiles/platform/src
 runtime/profiles/service/src
-runtime/profiles/shared/src
 runtime/profiles/system/src
 runtime/profiles/web/src
 runtime/src

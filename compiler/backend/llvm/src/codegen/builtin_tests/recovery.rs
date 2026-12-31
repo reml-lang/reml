@@ -255,10 +255,6 @@ fn unsupported_api_preflight_preserves_typed_defaults_diagnostics_and_child_non_
         "std.platform.system.env.config_dir",
         "std.platform.system.env.get_env",
         "std.platform.system.env.get_temp_dir",
-        "std.system.runtime.family_tag",
-        "std.system.runtime.get_capability_registry",
-        "std.system.runtime.get_default_scheduler",
-        "std.tools.ContextBridge::inherit",
     ] {
         for ty in ["Float64", "Unit", "Bool", "Pointer", "Int64"] {
             let context = CodegenContext::new(

@@ -1158,8 +1158,6 @@ fn validate_buffer_io_native_boundary(
         "std.collections.table.load_csv",
         "std.collections.table.load_csv_with_header",
         "std.collections.iter.collect_table",
-        "std.db.migration.diff_to_table",
-        "official.db.migration.diff_to_table",
     ]
     .map(StdApiId::from_canonical_path);
     let is_storage_loan = |ty: &str, name: &str| {
@@ -1550,24 +1548,11 @@ fn static_try_collect_methods(
         .map(|function| (function.name.as_str(), function))
         .collect::<BTreeMap<_, _>>();
     let mut callback_sites = BTreeMap::new();
-    let mut audit_sites = BTreeMap::new();
     let functions = spec
         .functions
         .iter()
         .map(|function| (function.name.as_str(), function))
         .collect::<BTreeMap<_, _>>();
-    let audit_mode_for_push = |push: &str| {
-        let (result, args) =
-            crate::codegen::split_generic_type_token(&functions.get(push)?.return_type)?;
-        let [_, error] = args.as_slice() else {
-            return None;
-        };
-        (result == "Result").then(|| {
-            i128::from(
-                error == "CollectError" && !spec.sum_types.iter().any(|ty| ty.name == *error),
-            )
-        })
-    };
     for function in &spec.functions {
         for expr in &function.exprs {
             let MirExprKindJson::Call { args, .. } = &expr.kind else {
@@ -1576,22 +1561,15 @@ fn static_try_collect_methods(
             if expr.std_api_id != Some(try_collect) {
                 continue;
             }
-            let (push, finish, audit) = match args.as_slice() {
-                [_, _, push, finish] => (*push, *finish, None),
-                [_, _, push, finish, audit] => (*push, *finish, Some(*audit)),
-                _ => return None,
+            let [_, _, push, finish] = args.as_slice() else {
+                return None;
             };
+            let (push, finish) = (*push, *finish);
             if expr.dict_ref_ids.is_empty() && conversion::collector_specialization(function) {
                 callback_sites
                     .entry(function.name.as_str())
                     .or_insert_with(Vec::new)
                     .extend([(push, "push"), (finish, "finish")]);
-                if let Some(audit) = audit {
-                    audit_sites
-                        .entry(function.name.as_str())
-                        .or_insert_with(Vec::new)
-                        .push(audit);
-                }
                 continue;
             }
             let [id] = expr.dict_ref_ids.as_slice() else {
@@ -1607,13 +1585,6 @@ fn static_try_collect_methods(
                 if ident.get("name").and_then(Value::as_str) != Some(expected.as_str())
                     || !methods.contains(&expected)
                     || !functions.contains_key(expected.as_str())
-                {
-                    return None;
-                }
-            }
-            if let Some(audit) = audit {
-                if collector_audit_literal(&function.exprs, audit)?
-                    != audit_mode_for_push(&format!("{prefix}push"))?
                 {
                     return None;
                 }
@@ -1698,14 +1669,6 @@ fn static_try_collect_methods(
                 return None;
             }
             selected.insert(lambda, expected);
-        }
-        for &audit in audit_sites.get(name).into_iter().flatten() {
-            let selected = collector_dispatch_result(&template.exprs, audit, tag, dictionary)?;
-            if collector_audit_literal(&template.exprs, selected)?
-                != audit_mode_for_push(&format!("{prefix}push"))?
-            {
-                return None;
-            }
         }
         calls
             .callbacks
@@ -1906,16 +1869,6 @@ fn collector_arm<'a>(
         return None;
     }
     mir_identifier(exprs, *callee)
-}
-
-fn collector_audit_literal(exprs: &[MirExprJson], id: usize) -> Option<i128> {
-    let MirExprKindJson::Literal { value } = &mir_node(exprs, id)?.kind else {
-        return None;
-    };
-    if value.get("kind")?.as_str()? != "int" {
-        return None;
-    }
-    reml_mir::integer_literal_value(value.get("value")?)
 }
 
 fn collector_dispatch_result(

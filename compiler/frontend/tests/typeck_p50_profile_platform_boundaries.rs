@@ -1,4 +1,3 @@
-use reml_api_ids::StdApiId;
 use reml_contracts::trait_environment::{
     trait_artifact_sha256, PackageIdentity, PackageResolutionLock, ResolvedDependencyEdge,
     ResolvedPackageNode, PACKAGE_RESOLUTION_LOCK_SCHEMA,
@@ -80,7 +79,7 @@ fn platform_profile_does_not_resolve_as_a_core_surface_without_an_artifact() {
     let consumer = parse(
         r#"
 use std.platform as Platform
-fn query(id: CapabilityId) -> CapabilityStatus { Platform.capability(id) }
+fn query(error: PlatformError) -> PlatformError { error }
 "#,
     );
     let report = TypecheckDriver::infer_module(Some(&consumer), &TypecheckConfig::default());
@@ -95,23 +94,11 @@ fn query(id: CapabilityId) -> CapabilityStatus { Platform.capability(id) }
 }
 
 #[test]
-fn only_the_resolved_platform_profile_enables_seven_apis_and_generic_constraints() {
+fn only_the_resolved_platform_profile_enables_its_types_and_generic_constraints() {
     let (artifact, lock) = resolved_platform_profile();
     let consumer = parse(
         r#"
 use std.platform as Platform
-
-fn capability(id: CapabilityId) -> CapabilityStatus {
-  Platform.capability(id)
-}
-
-fn capability_detail(id: CapabilityId) -> CapabilityStatusDetail {
-  Platform.capability_detail(id)
-}
-
-fn require_capability(id: CapabilityId) -> Result<CapabilityInfo, AvailabilityError> {
-  Platform.require(id)
-}
 
 fn request_type(request: PlatformRequest<int>) -> PlatformRequest<int> { request }
 fn operation_type(operation: PlatformOperation<string>) -> PlatformOperation<string> { operation }
@@ -132,32 +119,12 @@ fn error_type(error: PlatformError) -> PlatformError { error }
     )
     .expect("resolved platform profile typecheck");
     assert!(output.report.is_success(), "{:?}", output.report.violations);
-    for path in [
-        "std.platform.capability",
-        "std.platform.capability_detail",
-        "std.platform.require",
-    ] {
-        let id = StdApiId::from_canonical_path(path);
-        assert!(
-            output
-                .report
-                .mir
-                .functions
-                .iter()
-                .flat_map(|function| function.exprs.iter())
-                .any(|expr| expr.std_api_id == Some(id)),
-            "{path}にStdApiIdが必要"
-        );
-    }
     let contract = reml_contracts::stdlib::v3::profile_platform_catalog_contract();
     for path in [
         "std.platform.adapter",
-        "std.platform.capability",
-        "std.platform.capability_detail",
         "std.platform.close",
         "std.platform.invoke",
         "std.platform.open",
-        "std.platform.require",
     ] {
         assert!(contract
             .surfaces
@@ -182,7 +149,7 @@ fn unrelated_profile_artifacts_do_not_enable_platform_apis() {
     lock.direct_dependencies[0].package_id = lock.packages[0].identity.canonical_id();
     lock.packages[0].artifact_sha256 = trait_artifact_sha256(&artifact).expect("artifact hash");
     let consumer = parse(
-        "use std.platform as Platform\nfn query(id: CapabilityId) -> CapabilityStatus { Platform.capability(id) }",
+        "use std.platform as Platform\nfn query(error: PlatformError) -> PlatformError { error }",
     );
     let output = TypecheckDriver::infer_package_module_from_lock(
         Some(&consumer),

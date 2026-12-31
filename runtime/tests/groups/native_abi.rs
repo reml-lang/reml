@@ -8,10 +8,6 @@ mod effect_resume_value_semantics;
 mod prelude_parse_int;
 #[path = "../resume_frame_smoke.rs"]
 mod resume_frame_smoke;
-#[path = "../std_system_diagnostics_exports.rs"]
-mod std_system_diagnostics_exports;
-#[path = "../std_tools_test_exports.rs"]
-mod std_tools_test_exports;
 #[path = "../../src/test_threads.rs"]
 mod test_threads;
 #[path = "../text_internal_cache.rs"]

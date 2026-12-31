@@ -120,8 +120,8 @@ static void* reml_io_error_result_with_detail(
     void* kind_value = reml_adt_new(reml_io_error_kind_tag(code), NULL);
     void* operation_value = operation == NULL ? NULL :
         reml_option_some(reml_box_string(reml_static_string(operation)));
-    void* fields[] = {kind_value, message_value, path, operation_value, NULL, read_exact_eof};
-    void* payload = reml_record_from(6, fields);
+    void* fields[] = {kind_value, message_value, path, operation_value, read_exact_eof};
+    void* payload = reml_record_from(5, fields);
     dec_ref(message_value);
     dec_ref(kind_value);
     dec_ref(operation_value);
@@ -155,53 +155,34 @@ static void* reml_io_path_style_error(void) {
 
 /*
  * The public codec API returns std.errors.Diagnostic.
- * This provider constructs the 23 fields in contract order. The backend then
+ * This provider constructs the 21 fields in contract order. The backend then
  * recursively converts them to structural layout, including nested public records,
  * using their field types at the same boundary.
  */
-static void* reml_io_diagnostic_with_layout(
-    const char* code, const char* message, int64_t byte_offset, bool structural
-) {
+static void* reml_io_diagnostic_at(const char* code, const char* message, int64_t byte_offset) {
     static const char diagnostic_schema[] =
         "schema_version" "\x1f" "id" "\x1f" "message" "\x1f" "severity" "\x1f"
         "severity_hint" "\x1f" "domain" "\x1f" "source_dsl" "\x1f" "code" "\x1f"
         "codes" "\x1f" "primary" "\x1f" "location" "\x1f" "span_trace" "\x1f"
         "secondary" "\x1f" "notes" "\x1f" "hints" "\x1f" "structured_hints" "\x1f"
         "fixits" "\x1f" "expected" "\x1f" "recoverability" "\x1f" "extensions" "\x1f"
-        "audit_metadata" "\x1f" "audit" "\x1f" "timestamp";
+        "timestamp";
     static const char position_schema[] = "byte" "\x1f" "line" "\x1f" "column";
     static const char span_schema[] = "start" "\x1f" "end";
-    static const char structural_schema[] =
-        "audit" "\x1f" "audit_metadata" "\x1f" "code" "\x1f" "codes" "\x1f"
-        "domain" "\x1f" "expected" "\x1f" "extensions" "\x1f" "fixits" "\x1f"
-        "hints" "\x1f" "id" "\x1f" "location" "\x1f" "message" "\x1f"
-        "notes" "\x1f" "primary" "\x1f" "recoverability" "\x1f" "schema_version" "\x1f"
-        "secondary" "\x1f" "severity" "\x1f" "severity_hint" "\x1f" "source_dsl" "\x1f"
-        "span_trace" "\x1f" "structured_hints" "\x1f" "timestamp";
-    static const char structural_position_schema[] = "byte" "\x1f" "column" "\x1f" "line";
-    static const char structural_span_schema[] = "end" "\x1f" "start";
-    static const char audit_schema[] =
-        "audit_id" "\x1f" "change_set" "\x1f" "capability" "\x1f" "metadata";
-
     void* zero = reml_box_i64(0);
     void* one = reml_box_i64(1);
     void* byte = reml_box_i64(byte_offset);
     void* position_fields[3] = {byte, one, one};
     void* position = reml_record_from(3, position_fields);
     reml_source_metadata_register_record(
-        position, structural ? structural_position_schema : position_schema, (int64_t)(sizeof(position_schema) - 1));
+        position, position_schema, (int64_t)(sizeof(position_schema) - 1));
 
     void* span_fields[2] = {position, position};
     void* primary = reml_record_from(2, span_fields);
     reml_source_metadata_register_record(
-        primary, structural ? structural_span_schema : span_schema, (int64_t)(sizeof(span_schema) - 1));
+        primary, span_schema, (int64_t)(sizeof(span_schema) - 1));
 
     void* empty_map = reml_std_collections_map_empty_map();
-    void* audit_fields[4] = {NULL, NULL, NULL, empty_map};
-    void* audit = reml_record_from(4, audit_fields);
-    reml_source_metadata_register_record(
-        audit, audit_schema, (int64_t)(sizeof(audit_schema) - 1));
-
     /* Timestamp is a public opaque carrier using the native runtime's existing [seconds, nanos] layout. */
     void* timestamp_fields[2] = {zero, zero};
     void* timestamp = reml_record_from(2, timestamp_fields);
@@ -213,21 +194,14 @@ static void* reml_io_diagnostic_with_layout(
     void* code_value = reml_box_string(reml_static_string(code));
     void* codes = reml_std_collections_list_push_front(NULL, code_value);
     void* recoverability = reml_adt_new(1, NULL); /* Recoverability::Fatal */
-    void* fields[23] = {
+    void* fields[21] = {
         schema_version, NULL, message_value, severity, NULL, domain, NULL,
         code_value, codes, primary, NULL, NULL, NULL, NULL, NULL, NULL,
-        NULL, NULL, recoverability, empty_map, empty_map, audit, timestamp,
+        NULL, NULL, recoverability, empty_map, timestamp,
     };
-    void* structural_fields[23] = {
-        audit, empty_map, code_value, codes, domain, NULL, empty_map, NULL,
-        NULL, NULL, NULL, message_value, NULL, primary, recoverability, schema_version,
-        NULL, severity, NULL, NULL, NULL, NULL, timestamp,
-    };
-    void* diagnostic = reml_record_from(23, structural ? structural_fields : fields);
+    void* diagnostic = reml_record_from(21, fields);
     reml_source_metadata_register_record(
-        diagnostic,
-        structural ? structural_schema : diagnostic_schema,
-        (int64_t)(structural ? sizeof(structural_schema) - 1 : sizeof(diagnostic_schema) - 1));
+        diagnostic, diagnostic_schema, (int64_t)(sizeof(diagnostic_schema) - 1));
 
     dec_ref(recoverability);
     dec_ref(codes);
@@ -237,7 +211,6 @@ static void* reml_io_diagnostic_with_layout(
     dec_ref(message_value);
     dec_ref(schema_version);
     dec_ref(timestamp);
-    dec_ref(audit);
     dec_ref(empty_map);
     dec_ref(primary);
     dec_ref(position);
@@ -245,10 +218,6 @@ static void* reml_io_diagnostic_with_layout(
     dec_ref(one);
     dec_ref(zero);
     return reml_result_err_payload(diagnostic);
-}
-
-static void* reml_io_diagnostic_at(const char* code, const char* message, int64_t byte_offset) {
-    return reml_io_diagnostic_with_layout(code, message, byte_offset, false);
 }
 
 static void* reml_io_diagnostic_result(const char* code, const char* message) {
@@ -606,21 +575,6 @@ void* reml_io_own_read_fd_v1(int fd) {
 }
 #endif
 
-static bool reml_io_try_duration(void* value, int64_t* seconds, int64_t* nanos) {
-    if (value == NULL || reml_get_type_tag(value) != REML_TAG_RECORD) {
-        return false;
-    }
-    reml_record_t* record = (reml_record_t*)value;
-    if (record->field_count != 2 || record->values == NULL ||
-        record->values[0] == NULL || reml_get_type_tag(record->values[0]) != REML_TAG_INT ||
-        record->values[1] == NULL || reml_get_type_tag(record->values[1]) != REML_TAG_INT) {
-        return false;
-    }
-    *seconds = reml_unbox_i64(record->values[0]);
-    *nanos = reml_unbox_i64(record->values[1]);
-    return *seconds >= 0 && *nanos >= 0 && *nanos < 1000000000LL;
-}
-
 static bool reml_io_try_permissions(void* value, bool* has_unix_mode, unsigned int* unix_mode) {
     *has_unix_mode = false;
     if (value == NULL) {
@@ -696,13 +650,12 @@ static void* reml_io_attach_close_failure(void* result, const char* code, void* 
         return result;
     }
     const reml_record_t* error = payload;
-    if ((error->field_count != 5 && error->field_count != 6) ||
-        error->values == NULL || error->values[1] == NULL ||
+    if (error->field_count != 5 || error->values == NULL || error->values[1] == NULL ||
         reml_get_type_tag(error->values[1]) != REML_TAG_STRING) {
         return result;
     }
-    void* fields[6];
-    memcpy(fields, error->values, (size_t)error->field_count * sizeof(*fields));
+    void* fields[5];
+    memcpy(fields, error->values, sizeof(fields));
     fields[1] = reml_box_string(
         reml_io_message_with_close_failure(reml_unbox_string(fields[1]), code));
     void* updated = reml_record_from(error->field_count, fields);
@@ -1870,7 +1823,7 @@ void* reml_std_io_buffered_with_reader_v1(void* reader, int64_t capacity, void* 
 }
 
 static void* reml_effect_io_error(
-    const char* operation, const char* code, const char* message, void* path, const char* capability
+    const char* operation, const char* code, const char* message, void* path
 );
 
 static void* reml_io_buffered_checked(void* reader, int64_t capacity, void* callback, bool typed) {
@@ -1886,7 +1839,7 @@ static void* reml_io_buffered_checked(void* reader, int64_t capacity, void* call
     } else {
         return reml_io_buffered_with_reader(reader, capacity, callback, typed);
     }
-    void* error = reml_effect_io_error("buffered", code, message, NULL, NULL);
+    void* error = reml_effect_io_error("buffered", code, message, NULL);
     void* fields[] = {reml_ctor_payload_Err(error), reader};
     void* failure = reml_record_from(2, fields);
     static const char schema[] = "cause" "\x1f" "reader";
@@ -2685,13 +2638,13 @@ static void* reml_io_writer_callback_result(void* result) {
     if (!reml_is_ctor_Err(result)) return result;
     const reml_record_t* error = reml_ctor_payload_Err(result);
     if (error == NULL || reml_get_type_tag((void*)error) != REML_TAG_RECORD ||
-        error->field_count != 6 || error->values == NULL) {
+        error->field_count != 5 || error->values == NULL) {
         return result;
     }
     void** value = error->values;
     // Reml records use name order at the callback boundary.
-    void* fields[] = {value[4], value[0], value[1], value[3], value[2], value[5]};
-    void* converted = reml_result_err_payload(reml_record_from(6, fields));
+    void* fields[] = {value[0], value[1], value[3], value[2], value[4]};
+    void* converted = reml_result_err_payload(reml_record_from(5, fields));
     dec_ref(result);
     return converted;
 }
@@ -2722,16 +2675,13 @@ static void* reml_io_effect_native_result(void* result) {
     /* The direct native ABI uses declaration order for IoError. */
     const reml_record_t* error = reml_ctor_payload_Err(result);
     if (error == NULL || reml_get_type_tag((void*)error) != REML_TAG_RECORD ||
-        (error->field_count != 5 && error->field_count != 6) || error->values == NULL) {
+        error->field_count != 5 || error->values == NULL) {
         dec_ref(result);
         return reml_io_error_result("io.invalid_input", "Io handler returned an invalid IoError");
     }
     void** values = error->values;
-    void* fields[] = {
-        values[1], values[2], values[4], values[3], values[0],
-        error->field_count == 6 ? values[5] : NULL,
-    };
-    void* converted = reml_result_err_payload(reml_record_from(6, fields));
+    void* fields[] = {values[0], values[1], values[3], values[2], values[4]};
+    void* converted = reml_result_err_payload(reml_record_from(5, fields));
     dec_ref(result);
     return converted;
 }
@@ -3489,95 +3439,6 @@ REML_WEAK void* reml_std_io_encode_stream(void* writer, reml_string_t text, void
     return reml_result_ok_payload(reml_box_i64((int64_t)total));
 }
 
-static void* reml_io_log_io(
-    reml_string_t event,
-    void* path,
-    void* duration,
-    void* sink,
-    bool source_layout
-) {
-    int64_t seconds = 0;
-    int64_t nanos = 0;
-    if (event.length < 0 || event.length > 511 || (event.data == NULL && event.length != 0) ||
-        (path != NULL && reml_get_type_tag(path) != REML_TAG_STRING) ||
-        !reml_io_try_duration(duration, &seconds, &nanos) || sink == NULL ||
-        reml_get_type_tag(sink) != REML_TAG_CLOSURE) {
-        return reml_io_diagnostic_with_layout(
-            "io.audit.invalid_input", "log_io arguments are invalid", 0, source_layout);
-    }
-
-    char message[1600];
-    reml_string_t path_text = path == NULL
-        ? (reml_string_t){NULL, 0}
-        : reml_unbox_string(path);
-    if (path_text.length < 0 || path_text.length > 1023 ||
-        (path_text.data == NULL && path_text.length != 0)) {
-        return reml_io_diagnostic_with_layout(
-            "io.audit.invalid_input", "log_io path is invalid", 0, source_layout);
-    }
-    int written = snprintf(
-        message,
-        sizeof(message),
-        "io.log event=%.*s path=%.*s duration=%lld.%09lld",
-        (int)event.length,
-        event.data == NULL ? "" : event.data,
-        (int)path_text.length,
-        path_text.data == NULL ? "" : path_text.data,
-        (long long)seconds,
-        (long long)nanos
-    );
-    if (written < 0 || (size_t)written >= sizeof(message)) {
-        return reml_io_diagnostic_with_layout(
-            "io.audit.limit_exceeded", "log_io event exceeds audit limit", 0, source_layout);
-    }
-
-    static const char effect[] = REML_STANDARD_IO_PREFIX "log";
-    if (source_layout && reml_io_has_effect_handler(effect)) {
-        void* operation = reml_io_box_text_copy(event);
-        void* detail = reml_io_box_text_copy(reml_static_string(message));
-        void* level = reml_adt_new(1, NULL); /* LogLevel.Info */
-        void* fields[] = {NULL, NULL, detail, operation, path, level};
-        static const char schema[] =
-            "bytes" "\x1f" "capability" "\x1f" "message" "\x1f"
-            "operation" "\x1f" "path" "\x1f" "severity";
-        void* request = reml_record_from(6, fields);
-        reml_source_metadata_register_record(request, schema, (int64_t)(sizeof(schema) - 1));
-        dec_ref(operation);
-        dec_ref(detail);
-        dec_ref(level);
-        void* approval = reml_perform_standard_io_owned_v1(effect, request, 0);
-        if (!reml_is_ctor_Ok(approval)) return approval;
-        dec_ref(approval);
-    }
-
-    void* diagnostic_result = reml_io_diagnostic_with_layout("io.audit", message, 0, source_layout);
-    void* diagnostic = reml_ctor_payload_Err(diagnostic_result);
-    inc_ref(diagnostic);
-    dec_ref(diagnostic_result);
-    void* arguments[1] = {diagnostic};
-    void* sink_result;
-    bool completed = reml_call_checked_v1(sink, 1, arguments, &sink_result);
-    dec_ref(diagnostic);
-    if (!completed) return NULL;
-
-    if (sink_result != NULL && reml_is_ctor_Ok(sink_result)) {
-        return sink_result;
-    }
-    if (sink_result != NULL) {
-        dec_ref(sink_result);
-    }
-    return reml_io_diagnostic_with_layout(
-        "io.audit.delivery_failed", "log_io audit sink failed", 0, source_layout);
-}
-
-REML_WEAK void* reml_std_io_log_io(reml_string_t event, void* path, void* duration, void* sink) {
-    return reml_io_log_io(event, path, duration, sink, false);
-}
-
-void* reml_std_io_log_io_source_v1(reml_string_t event, void* path, void* duration, void* sink) {
-    return reml_io_log_io(event, path, duration, sink, true);
-}
-
 static void reml_io_file_release(void* payload) {
     if (payload != NULL) (void)fclose((FILE*)payload);
 }
@@ -3956,25 +3817,23 @@ extern bool reml_standard_io_granted_v1(uint64_t launch, const char* id, const c
 extern void reml_standard_io_audit_file_v1(
     const char* operation, const char* path, const char* capability, bool allowed, bool blocking
 );
-extern const char* reml_standard_io_log_v1(uint64_t launch, void* event);
 #endif
 
 static void* reml_effect_io_error(
-    const char* operation, const char* code, const char* message, void* path, const char* capability
+    const char* operation, const char* code, const char* message, void* path
 ) {
     static const char schema[] =
-        "capability" "\x1f" "kind" "\x1f" "message" "\x1f" "operation" "\x1f" "path" "\x1f" "read_exact_eof";
-    void* fields[6] = {
-        capability == NULL ? NULL : reml_box_string(reml_static_string(capability)),
+        "kind" "\x1f" "message" "\x1f" "operation" "\x1f" "path" "\x1f" "read_exact_eof";
+    void* fields[5] = {
         reml_adt_new(reml_io_error_kind_tag(code), NULL),
         reml_box_string(reml_static_string(message)),
         reml_box_string(reml_static_string(operation)),
         path,
         NULL,
     };
-    void* error = reml_record_from(6, fields);
+    void* error = reml_record_from(5, fields);
     reml_source_metadata_register_record(error, schema, (int64_t)(sizeof(schema) - 1));
-    for (size_t index = 0; index < 4; ++index) dec_ref(fields[index]);
+    for (size_t index = 0; index < 3; ++index) dec_ref(fields[index]);
     return reml_result_err_payload(error);
 }
 
@@ -4090,24 +3949,24 @@ static void* reml_effect_io_open(void* path, void* mode_value, uint64_t launch) 
     bool permissions = false;
     unsigned int unix_mode = 0;
     int mode = reml_effect_io_open_mode(mode_value, &permissions, &unix_mode);
-    if (mode < 0) return reml_effect_io_error("Open", "io.invalid_input", "Io.open mode is invalid", path, NULL);
+    if (mode < 0) return reml_effect_io_error("Open", "io.invalid_input", "Io.open mode is invalid", path);
     handle.readable = mode == 0;
     const char* operation = handle.readable ? "OpenRead" : "OpenWrite";
     if (!reml_path_has_native_style(path)) {
-        return reml_effect_io_error(operation, "io.invalid_input", "path style does not match the host", path, NULL);
+        return reml_effect_io_error(operation, "io.invalid_input", "path style does not match the host", path);
     }
     if (path == NULL || reml_get_type_tag(path) != REML_TAG_STRING ||
         !reml_copy_path_to_c_string(reml_unbox_string(path), handle.path, sizeof(handle.path))) {
-        return reml_effect_io_error(operation, "io.invalid_input", "Io.open path is invalid", NULL, NULL);
+        return reml_effect_io_error(operation, "io.invalid_input", "Io.open path is invalid", NULL);
     }
     if (reml_effect_io_has_parent(handle.path)) {
-        return reml_effect_io_error(operation, "io.security_violation", "Io.open path contains a parent component", path, NULL);
+        return reml_effect_io_error(operation, "io.security_violation", "Io.open path contains a parent component", path);
     }
     handle.fixture = reml_io_fixture_active();
     handle.launch = launch;
     const char* profile = getenv("REML_STANDARD_IO_HOST_V1");
     if (!handle.fixture && profile != NULL && strcmp(profile, "restricted") == 0) {
-        return reml_effect_io_error(operation, "io.security_violation", "Io.open filesystem provider is unavailable in this profile", path, NULL);
+        return reml_effect_io_error(operation, "io.security_violation", "Io.open filesystem provider is unavailable in this profile", path);
     }
 #if defined(_WIN32)
     const bool supports_permissions = false;
@@ -4115,24 +3974,24 @@ static void* reml_effect_io_open(void* path, void* mode_value, uint64_t launch) 
     const bool supports_permissions = !handle.fixture;
 #endif
     if (permissions && !supports_permissions) {
-        return reml_effect_io_error(operation, "io.unsupported_platform", "Io.open permissions are unavailable for this provider", path, NULL);
+        return reml_effect_io_error(operation, "io.unsupported_platform", "Io.open permissions are unavailable for this provider", path);
     }
     if (!handle.fixture) {
         const char* capability = handle.readable ? "io.fs.read" : "io.fs.write";
         if (permissions && !reml_effect_io_granted(launch, "open", handle.path, "fs.permissions.modify")) {
-            return reml_effect_io_error(operation, "io.permission_denied", "Io.open cannot set permissions", path, "fs.permissions.modify");
+            return reml_effect_io_error(operation, "io.permission_denied", "Io.open cannot set permissions", path);
         }
         if (!reml_effect_io_granted(launch, "open", handle.path, capability)) {
-            return reml_effect_io_error(operation, "io.permission_denied", "Io.open permission denied", path, capability);
+            return reml_effect_io_error(operation, "io.permission_denied", "Io.open permission denied", path);
         }
     }
     reml_io_effect_handle_t* owner = malloc(sizeof(*owner));
-    if (owner == NULL) return reml_effect_io_error(operation, "io.out_of_memory", "IoHandle allocation failed", path, NULL);
+    if (owner == NULL) return reml_effect_io_error(operation, "io.out_of_memory", "IoHandle allocation failed", path);
     handle.file = reml_effect_io_open_file(handle.path, mode, handle.fixture, permissions, unix_mode);
     if (handle.file == NULL) {
         const char* code = reml_io_errno_code();
         free(owner);
-        return reml_effect_io_error(operation, code, "Io.open failed", path, NULL);
+        return reml_effect_io_error(operation, code, "Io.open failed", path);
     }
     handle.path_value = path;
     inc_ref(path);
@@ -4157,23 +4016,23 @@ static void* reml_effect_io_handle(const char* operation, void* value, void* dat
     bool closing = strcmp(operation, "close") == 0;
     const char* failed_operation = reading ? "Read" : writing ? "Write" : closing ? "Close" : "Flush";
     reml_io_effect_handle_t* handle = reml_foreign_owner_payload_for(value, (void*)reml_effect_io_release);
-    if (handle == NULL) return reml_effect_io_error(failed_operation, "io.invalid_input", "IoHandle is invalid", NULL, NULL);
-    if (handle->file == NULL) return reml_effect_io_error(failed_operation, "io.closed", "IoHandle is closed", handle->path_value, NULL);
+    if (handle == NULL) return reml_effect_io_error(failed_operation, "io.invalid_input", "IoHandle is invalid", NULL);
+    if (handle->file == NULL) return reml_effect_io_error(failed_operation, "io.closed", "IoHandle is closed", handle->path_value);
     if (!closing && reading != handle->readable) {
-        return reml_effect_io_error(failed_operation, "io.invalid_input", "IoHandle mode does not support this operation", handle->path_value, NULL);
+        return reml_effect_io_error(failed_operation, "io.invalid_input", "IoHandle mode does not support this operation", handle->path_value);
     }
     int64_t limit = 0;
     if (reading) {
         if (data == NULL || reml_get_type_tag(data) != REML_TAG_INT ||
             (limit = reml_unbox_i64(data)) < 0 || (uint64_t)limit >= SIZE_MAX) {
-            return reml_effect_io_error(failed_operation, "io.invalid_input", "Io.read length is invalid", handle->path_value, NULL);
+            return reml_effect_io_error(failed_operation, "io.invalid_input", "Io.read length is invalid", handle->path_value);
         }
         if (limit == 0) return reml_effect_io_read_result("", 0);
     }
     if (!handle->fixture) {
         const char* capability = handle->readable ? "io.fs.read" : "io.fs.write";
         if (!reml_effect_io_granted(launch, operation, handle->path, capability)) {
-            return reml_effect_io_error(failed_operation, "io.permission_denied", "IoHandle permission denied", handle->path_value, capability);
+            return reml_effect_io_error(failed_operation, "io.permission_denied", "IoHandle permission denied", handle->path_value);
         }
     }
     reml_io_file_t* file = handle->file;
@@ -4196,7 +4055,7 @@ static void* reml_effect_io_handle(const char* operation, void* value, void* dat
         unsigned char* bytes = NULL;
         size_t length = 0;
         if (!reml_standard_io_unpack_bytes_v1(data, &bytes, &length)) {
-            return reml_effect_io_error(failed_operation, "io.invalid_input", "Io.write requires Bytes", handle->path_value, NULL);
+            return reml_effect_io_error(failed_operation, "io.invalid_input", "Io.write requires Bytes", handle->path_value);
         }
         size_t count = reml_io_file_write(bytes, length, file);
         int saved = errno;
@@ -4204,12 +4063,12 @@ static void* reml_effect_io_handle(const char* operation, void* value, void* dat
         errno = saved;
         if (count > 0 || !reml_io_file_error(file)) return reml_result_ok_payload(reml_box_i64((int64_t)count));
 #else
-        return reml_effect_io_error(failed_operation, "io.unsupported_platform", "Io.write provider is unavailable", handle->path_value, NULL);
+        return reml_effect_io_error(failed_operation, "io.unsupported_platform", "Io.write provider is unavailable", handle->path_value);
 #endif
     } else if (reml_io_file_flush(file) == 0) {
         return reml_result_ok_payload(NULL);
     }
-    return reml_effect_io_error(failed_operation, reml_io_errno_code(), "IoHandle operation failed", handle->path_value, NULL);
+    return reml_effect_io_error(failed_operation, reml_io_errno_code(), "IoHandle operation failed", handle->path_value);
 }
 
 void* reml_std_io_effect_v1(const char* effect, void* payload, uint64_t launch) {
@@ -4218,15 +4077,6 @@ void* reml_std_io_effect_v1(const char* effect, void* payload, uint64_t launch) 
         operation += sizeof(REML_STANDARD_IO_PREFIX) - 1;
     } else if (strncmp(effect, "Io::", 4) == 0) {
         operation += 4;
-    }
-    if (strcmp(operation, "log") == 0) {
-#if defined(REML_RUNTIME_RUST_EMBEDDED)
-        const char* error = reml_standard_io_log_v1(launch, payload);
-        if (error == NULL) return reml_result_ok_payload(NULL);
-        return reml_io_diagnostic_with_layout(error, "Io.log failed", 0, true);
-#else
-        return reml_io_diagnostic_with_layout("io.unsupported_platform", "Io.log is unavailable", 0, true);
-#endif
     }
     if (strcmp(operation, "flush") == 0 || strcmp(operation, "close") == 0) {
         return reml_effect_io_handle(operation, payload, NULL, launch);
@@ -4240,5 +4090,5 @@ void* reml_std_io_effect_v1(const char* effect, void* payload, uint64_t launch) 
             }
         }
     }
-    return reml_effect_io_error(operation, "io.invalid_input", "Io operation or payload is invalid", NULL, NULL);
+    return reml_effect_io_error(operation, "io.invalid_input", "Io operation or payload is invalid", NULL);
 }

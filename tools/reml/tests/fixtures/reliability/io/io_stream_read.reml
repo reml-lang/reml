@@ -83,7 +83,7 @@ fn fixed_width_buffer() -> bool {
   initial == (0 as u32) && buffer[0] == (4294967295 as u32)
 }
 
-fn main() -> int !{io, io_blocking, write, panic, mem, read} {
+fn main() -> int !{io, io.blocking, write, panic, mem, read} {
   let file_ok = match IO.with_reader(std.path.from_string("bytes.bin"), read_file) with | Ok(true) -> true | _ -> false
   if file_ok && custom() && fixed_width_buffer() && bounded() && propagates_reader_error() &&
       invalid_count(forwarded(CustomReader(2), 1)) && invalid_count(read_up_to(CustomReader(-1), 1))

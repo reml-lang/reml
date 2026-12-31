@@ -31,6 +31,12 @@ fn main() -> int {
   let keyword_ok = match Parse.run(Parse.expect_keyword("let"), "let", config).value with
     | Some(()) -> true
     | _ -> false
+  let keyword_space_ok = match Parse.run(Parse.keyword(Parse.hspace0(), "let"), "let  ", config).value with
+    | Some(_) -> true
+    | Option.None -> false
+  let keyword_boundary_ok = match Parse.run(Parse.keyword(Parse.hspace0(), "let"), "letter", config).value with
+    | Some(_) -> false
+    | Option.None -> true
   let keyword_negative = match Parse.run(Parse.expect_keyword("let"), "var", config).value with
     | Option.None -> true
     | _ -> false
@@ -89,7 +95,7 @@ fn main() -> int {
   if !casefold_ok then { let _ = println("failed=casefold_ok"); () } else ()
   if !casefold_negative then { let _ = println("failed=casefold_negative"); () } else ()
   if !keyword_ok then { let _ = println("failed=keyword_ok"); () } else ()
-  if !keyword_negative then { let _ = println("failed=keyword_negative"); () } else ()
+  if !keyword_space_ok && keyword_boundary_ok && keyword_negative then { let _ = println("failed=keyword_negative"); () } else ()
   if !symbol_ok then { let _ = println("failed=symbol_ok"); () } else ()
   if !expected_ok then { let _ = println("failed=expected_ok"); () } else ()
   if !u64_ok then { let _ = println("failed=u64_ok"); () } else ()

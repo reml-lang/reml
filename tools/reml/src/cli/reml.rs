@@ -46,7 +46,7 @@ use subsystem::tool_path as internal_tool_path;
 use test_history::{load_failed_test_ids, persist_last_test_report};
 use test_list::run as run_test_list;
 use test_support::{
-    emit_test_event, read_test_assertions, sha256_file_optional, test_case_report,
+    emit_test_event, sha256_file_optional, test_case_report,
     test_failure_phase, test_report_diagnostic, test_report_termination, test_timeout_millis,
     CaseExecution, CaseIdentity, CasePhases, TestEventIdentity,
 };

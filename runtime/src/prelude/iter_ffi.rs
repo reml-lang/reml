@@ -4,7 +4,6 @@
 //! Reml iterators can interoperate with generators and closures.
 //! Enabled only with the `iter_ffi_exports` feature.
 
-use reml_contracts::stdlib::IteratorCollectorAudit;
 use std::ops::ControlFlow;
 use std::sync::{Arc, Mutex};
 use std::{cell::RefCell, ffi::c_void};
@@ -232,7 +231,6 @@ impl Drop for GeneratorHandle {
 struct IterHandle {
     magic: u64,
     iter: Iter<RawPtr>,
-    collector_audit: Mutex<IteratorCollectorAudit>,
 }
 
 unsafe extern "C" fn release_iter_handle(payload: *mut c_void) {
@@ -248,7 +246,11 @@ static ITER_HANDLE_DROP_COUNT: std::sync::atomic::AtomicUsize =
     std::sync::atomic::AtomicUsize::new(0);
 
 fn iter_into_owner(iter: Iter<RawPtr>) -> *mut c_void {
-    iter_into_owner_with_audit(iter, IteratorCollectorAudit::default())
+    let payload = Box::into_raw(Box::new(IterHandle {
+        magic: REML_RUST_ITER_HANDLE_MAGIC,
+        iter,
+    })) as *mut c_void;
+    unsafe { reml_foreign_owner_new(payload, release_iter_handle as *mut c_void) }
 }
 
 #[export_name = "reml_std_collections_iter_range_v1"]
@@ -284,100 +286,6 @@ pub(crate) fn result_iter_from_pull(
             item.is_none_or(|item| unsafe { crate::reml_is_ctor_tag(item, crate::RESULT_TAG_ERR) });
         item.map(|item| retained.keep_pulled(item))
     }))
-}
-
-fn iter_into_owner_with_audit(iter: Iter<RawPtr>, audit: IteratorCollectorAudit) -> *mut c_void {
-    let payload = Box::into_raw(Box::new(IterHandle {
-        magic: REML_RUST_ITER_HANDLE_MAGIC,
-        iter,
-        collector_audit: Mutex::new(audit),
-    })) as *mut c_void;
-    unsafe { reml_foreign_owner_new(payload, release_iter_handle as *mut c_void) }
-}
-
-unsafe fn derived_iter_into_owner(iter: Iter<RawPtr>, input: *mut c_void) -> *mut c_void {
-    let audit = unsafe { iterator_collector_audit(input) }.unwrap_or_default();
-    iter_into_owner_with_audit(iter, audit)
-}
-
-// Keep audit state separate from the C owner's layout and remove it on final drop.
-static MATERIALIZED_COLLECTOR_AUDIT: Mutex<()> = Mutex::new(());
-
-pub(crate) unsafe fn merge_iterator_collector_audit(owner: *mut c_void, audit: *mut c_void) {
-    let Some(audit) = crate::collections_error_abi::runtime_read_iterator_collector_audit(audit)
-    else {
-        return;
-    };
-    if audit.is_empty() {
-        return;
-    }
-    if unsafe { crate::collections_iter_owner::is_owned_materialized_iter(owner) } {
-        let _lock = MATERIALIZED_COLLECTOR_AUDIT
-            .lock()
-            .expect("collector audit lock poisoned");
-        let mut merged = materialized_collector_audit(owner).unwrap_or_default();
-        merged.merge(audit);
-        store_materialized_collector_audit(owner, merged);
-    } else if let Some(handle) = unsafe { iter_from_owner(owner) } {
-        let mut merged = handle
-            .collector_audit
-            .lock()
-            .expect("collector audit lock poisoned");
-        handle.iter.merge_collector_effect_metadata(&audit.metadata);
-        merged.merge(audit);
-    }
-}
-
-pub(crate) unsafe fn iterator_collector_audit(
-    owner: *mut c_void,
-) -> Option<IteratorCollectorAudit> {
-    if unsafe { crate::collections_iter_owner::is_owned_materialized_iter(owner) } {
-        let _lock = MATERIALIZED_COLLECTOR_AUDIT
-            .lock()
-            .expect("collector audit lock poisoned");
-        return materialized_collector_audit(owner);
-    }
-    let handle = unsafe { iter_from_owner(owner) }?;
-    let audit = handle
-        .collector_audit
-        .lock()
-        .expect("collector audit lock poisoned");
-    (!audit.is_empty()).then(|| audit.clone())
-}
-
-fn materialized_collector_audit(owner: *mut c_void) -> Option<IteratorCollectorAudit> {
-    let snapshot = crate::audit_context_abi::runtime_audit_context_sidecar(owner)?;
-    serde_json::from_value(snapshot).ok()
-}
-
-fn store_materialized_collector_audit(owner: *mut c_void, audit: IteratorCollectorAudit) {
-    crate::audit_context_abi::runtime_register_audit_context_sidecar(
-        owner,
-        &serde_json::to_value(audit).expect("collector audit serialization"),
-    );
-}
-
-pub(crate) unsafe fn inherit_materialized_collector_audit(
-    owner: *mut c_void,
-    sources: &[*mut c_void],
-) {
-    let mut audit = IteratorCollectorAudit::default();
-    for &source in sources {
-        if let Some(source) = unsafe { iterator_collector_audit(source) } {
-            audit.merge(source);
-        }
-    }
-    if !audit.is_empty() && !owner.is_null() {
-        store_materialized_collector_audit(owner, audit);
-    }
-}
-
-#[cfg(test)]
-pub(crate) fn test_iter_effect_labels(owner: *mut c_void) -> super::EffectLabels {
-    unsafe { iter_from_owner(owner) }
-        .unwrap()
-        .iter
-        .effect_labels()
 }
 
 #[cfg(test)]
@@ -432,10 +340,6 @@ unsafe fn iter_source(owner: *mut c_void) -> Option<Iter<RawPtr>> {
         unsafe { crate::collections_iter_owner::RetainedIterInput::new(owner) }
     {
         let iter = Iter::from_fn(move || values.next().map(RawPtr));
-        if let Some(audit) = unsafe { iterator_collector_audit(owner) } {
-            // Restore the effects when creating a Rust cursor from a C owner.
-            iter.merge_collector_effect_metadata(&audit.metadata);
-        }
         Some(iter)
     } else {
         Some(unsafe { iter_from_owner(owner) }?.iter.clone())
@@ -461,7 +365,7 @@ pub extern "C" fn reml_std_collections_iter_enumerate_v1(owner: *mut c_void) -> 
         let tuple = unsafe { reml_tuple_from(fields.len() as i64, fields.as_mut_ptr()) };
         Some(retained.keep_pulled(tuple))
     });
-    unsafe { derived_iter_into_owner(iter, owner) }
+    iter_into_owner(iter)
 }
 
 fn raise_for_iteration_error(message: &str) {
@@ -530,7 +434,7 @@ pub(crate) unsafe fn try_map_owner(
         let result = call_pull_callback(&closure, value)?;
         Some(retained.keep_pulled(result))
     });
-    Some(unsafe { derived_iter_into_owner(iter, owner) })
+    Some(iter_into_owner(iter))
 }
 
 /// Handles candidate ownership when the predicate fails, accepts, or rejects.
@@ -556,7 +460,7 @@ pub(crate) unsafe fn try_filter_owner(
         }
         Some(matched)
     });
-    Some(unsafe { derived_iter_into_owner(iter, owner) })
+    Some(iter_into_owner(iter))
 }
 
 /// Retains the input and lazily expands only the requested items.
@@ -587,7 +491,7 @@ pub(crate) unsafe fn try_flat_map_owner(
         Some(Iter::from_list(inner_values))
     });
     let iter = inner_iters.flat_map(|inner| inner);
-    Some(unsafe { derived_iter_into_owner(iter, owner) })
+    Some(iter_into_owner(iter))
 }
 
 /// Drains the iterator returned by a `flat_map` function. Returns `None` after a panic.
@@ -603,23 +507,19 @@ fn drain_inner_iter(owner: *mut c_void) -> Option<Vec<*mut c_void>> {
 /// Builds a lazy `drop` for a Rust embedded provider owner.
 pub(crate) unsafe fn try_drop_owner(owner: *mut c_void, count: i64) -> Option<*mut c_void> {
     let handle = unsafe { iter_from_owner(owner) }?;
-    Some(unsafe { derived_iter_into_owner(handle.iter.clone().drop(count.max(0) as usize), owner) })
+    Some(iter_into_owner(handle.iter.clone().drop(count.max(0) as usize)))
 }
 
 /// Builds a lazy `take` for a Rust embedded provider owner.
 pub(crate) unsafe fn try_take_owner(owner: *mut c_void, count: i64) -> Option<*mut c_void> {
     let handle = unsafe { iter_from_owner(owner) }?;
-    Some(unsafe { derived_iter_into_owner(handle.iter.clone().take(count.max(0) as usize), owner) })
+    Some(iter_into_owner(handle.iter.clone().take(count.max(0) as usize)))
 }
 
 /// Builds a lazy `zip` when both owners come from the Rust embedded provider.
 pub(crate) unsafe fn try_zip_owners(left: *mut c_void, right: *mut c_void) -> Option<*mut c_void> {
     let left_handle = unsafe { iter_from_owner(left) }?;
     let right_handle = unsafe { iter_from_owner(right) }?;
-    let mut audit = unsafe { iterator_collector_audit(left) }.unwrap_or_default();
-    if let Some(right) = unsafe { iterator_collector_audit(right) } {
-        audit.merge(right);
-    }
     let retained = Arc::new(RetainedValues {
         values: Mutex::new(Vec::new()),
     });
@@ -639,7 +539,7 @@ pub(crate) unsafe fn try_zip_owners(left: *mut c_void, right: *mut c_void) -> Op
             }
             RawPtr(tuple)
         });
-    Some(iter_into_owner_with_audit(iter, audit))
+    Some(iter_into_owner(iter))
 }
 
 /// Retrieves one value from a C runtime `Generator.from_fn` handle.
@@ -830,7 +730,7 @@ pub extern "C" fn reml_std_collections_iter_generator_take(
     let Some(handle) = (unsafe { iter_from_owner(iter_ptr) }) else {
         return std::ptr::null_mut();
     };
-    unsafe { derived_iter_into_owner(handle.iter.clone().take(take_count), iter_ptr) }
+    iter_into_owner(handle.iter.clone().take(take_count))
 }
 
 /// Borrows items one at a time for the terminal operation and releases the current item's owner on early exit.

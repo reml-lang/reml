@@ -21,13 +21,9 @@ use reml_contracts::net_http_audit;
 pub use reml_runtime_core::audit::{
     AuditEnvelope, AuditEvent, AuditEventClassification, AuditEventKind,
 };
-mod file_sink;
-pub(crate) use file_sink::FileAuditSink;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
-use std::borrow::Cow;
 use std::ffi::c_void;
-use std::fmt;
 use std::io::Write as _;
 use std::result::Result as StdResult;
 use std::sync::Mutex;
@@ -360,118 +356,6 @@ pub const PLUGIN_PERMISSIVE_AUDIT_REQUIRED_KEYS: &[&str] = &[
     "expires_at",
 ];
 
-/// Public Reml `AuditEvent` sum type with 15 variants.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum PublicAuditEvent {
-    PipelineStarted,
-    PipelineCompleted,
-    PipelineFailed,
-    CapabilityMismatch,
-    AsyncSupervisorRestarted,
-    AsyncSupervisorExhausted,
-    ConfigCompatChanged,
-    EnvMutation,
-    FiberSpawned,
-    FiberYielded,
-    FiberParked,
-    FiberWoken,
-    FiberCompleted,
-    FiberDropped,
-    Custom(String),
-}
-
-impl PublicAuditEvent {
-    /// Maps a public constructor to its stable label.
-    pub fn as_label(&self) -> Cow<'_, str> {
-        match self {
-            Self::PipelineStarted => Cow::Borrowed("pipeline_started"),
-            Self::PipelineCompleted => Cow::Borrowed("pipeline_completed"),
-            Self::PipelineFailed => Cow::Borrowed("pipeline_failed"),
-            Self::CapabilityMismatch => Cow::Borrowed("capability_mismatch"),
-            Self::AsyncSupervisorRestarted => Cow::Borrowed("async_supervisor_restarted"),
-            Self::AsyncSupervisorExhausted => Cow::Borrowed("async_supervisor_exhausted"),
-            Self::ConfigCompatChanged => Cow::Borrowed("config_compat_changed"),
-            Self::EnvMutation => Cow::Borrowed("env_mutation"),
-            Self::FiberSpawned => Cow::Borrowed("fiber_spawned"),
-            Self::FiberYielded => Cow::Borrowed("fiber_yielded"),
-            Self::FiberParked => Cow::Borrowed("fiber_parked"),
-            Self::FiberWoken => Cow::Borrowed("fiber_woken"),
-            Self::FiberCompleted => Cow::Borrowed("fiber_completed"),
-            Self::FiberDropped => Cow::Borrowed("fiber_dropped"),
-            Self::Custom(value) => Cow::Borrowed(value),
-        }
-    }
-
-    /// Explicitly converts to the internal transport record.
-    pub fn into_transport(self, timestamp: impl Into<String>) -> AuditEvent {
-        let mut envelope = AuditEnvelope::new();
-        envelope.insert_metadata(EVENT_KIND_KEY, Value::String(self.as_label().into_owned()));
-        AuditEvent::new(timestamp, envelope)
-    }
-
-    /// Reconstructs the public sum value from the internal transport record.
-    pub fn try_from_transport(event: &AuditEvent) -> StdResult<Self, AuditPublicAdapterError> {
-        let label = event
-            .event_kind()
-            .ok_or(AuditPublicAdapterError::MissingEventKind)?;
-        match label {
-            "pipeline_started" => Ok(Self::PipelineStarted),
-            "pipeline_completed" => Ok(Self::PipelineCompleted),
-            "pipeline_failed" => Ok(Self::PipelineFailed),
-            "capability_mismatch" => Ok(Self::CapabilityMismatch),
-            "async_supervisor_restarted" => Ok(Self::AsyncSupervisorRestarted),
-            "async_supervisor_exhausted" => Ok(Self::AsyncSupervisorExhausted),
-            "config_compat_changed" => Ok(Self::ConfigCompatChanged),
-            "env_mutation" => Ok(Self::EnvMutation),
-            "fiber_spawned" => Ok(Self::FiberSpawned),
-            "fiber_yielded" => Ok(Self::FiberYielded),
-            "fiber_parked" => Ok(Self::FiberParked),
-            "fiber_woken" => Ok(Self::FiberWoken),
-            "fiber_completed" => Ok(Self::FiberCompleted),
-            "fiber_dropped" => Ok(Self::FiberDropped),
-            "capability_check"
-            | "bridge.reload"
-            | "bridge.rollback"
-            | "snapshot.updated"
-            | "plugin.resolve"
-            | "plugin.install.bundle_rejected"
-            | "plugin.signature.policy_violation"
-            | "doc.doctest" => Err(AuditPublicAdapterError::InternalEventKind),
-            other => Ok(Self::Custom(other.to_string())),
-        }
-    }
-}
-
-/// Failure converting between public audit values and the internal transport.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum AuditPublicAdapterError {
-    MissingEventKind,
-    InternalEventKind,
-    InvalidAuditId,
-    InvalidCapabilityId,
-    InvalidContextIdentity,
-}
-
-impl AuditPublicAdapterError {
-    pub const fn code(self) -> &'static str {
-        match self {
-            Self::MissingEventKind => "runtime.audit.event_kind_missing",
-            Self::InternalEventKind => "runtime.audit.internal_event_not_public",
-            Self::InvalidAuditId => "runtime.audit.invalid_uuid",
-            Self::InvalidCapabilityId => "runtime.audit.invalid_capability_id",
-            Self::InvalidContextIdentity => "runtime.audit.invalid_context_identity",
-        }
-    }
-}
-
-impl fmt::Display for AuditPublicAdapterError {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(self.code())
-    }
-}
-
-impl std::error::Error for AuditPublicAdapterError {}
-
 #[export_name = "reml_internal_system_audit_emit_text_v1"]
 pub extern "C" fn reml_runtime_audit_emit(event: RuntimeAbiString) -> *mut c_void {
     let event_name = runtime_abi_string_to_string(event);
@@ -485,65 +369,6 @@ pub extern "C" fn reml_runtime_audit_emit(event: RuntimeAbiString) -> *mut c_voi
     let _ = stdout.flush();
     GATE5_AUDIT_EVENTS.lock().unwrap().push(audit_event);
     std::ptr::null_mut()
-}
-
-/// Canonical callback ABI for `std.system.audit.emit`.
-///
-/// Borrows the diagnostic and audit sink and returns the owned `Result<Unit, AuditError>`.
-/// The legacy text bridge uses
-/// `reml_internal_system_audit_emit_text_v1`.
-#[export_name = "reml_std_system_audit_emit"]
-pub extern "C" fn reml_runtime_audit_emit_canonical(
-    diagnostic: *mut c_void,
-    sink: *mut c_void,
-) -> *mut c_void {
-    crate::audit_dispatch_abi::dispatch_diagnostic(diagnostic, sink)
-}
-
-/// Adapter that preserves the named identity of public `AuditEnvelope`.
-#[derive(Debug, Clone, PartialEq)]
-pub struct PublicAuditEnvelope {
-    pub audit_id: Option<uuid::Uuid>,
-    pub change_set: Option<Value>,
-    pub capability: Option<String>,
-    pub metadata: Map<String, Value>,
-}
-
-impl TryFrom<&AuditEnvelope> for PublicAuditEnvelope {
-    type Error = AuditPublicAdapterError;
-
-    fn try_from(value: &AuditEnvelope) -> StdResult<Self, Self::Error> {
-        let audit_id = value
-            .audit_id
-            .as_deref()
-            .map(uuid::Uuid::parse_str)
-            .transpose()
-            .map_err(|_| AuditPublicAdapterError::InvalidAuditId)?;
-        if value
-            .capability
-            .as_deref()
-            .is_some_and(|id| id.trim().is_empty())
-        {
-            return Err(AuditPublicAdapterError::InvalidCapabilityId);
-        }
-        Ok(Self {
-            audit_id,
-            change_set: value.change_set.clone(),
-            capability: value.capability.clone(),
-            metadata: value.metadata.clone(),
-        })
-    }
-}
-
-impl From<PublicAuditEnvelope> for AuditEnvelope {
-    fn from(value: PublicAuditEnvelope) -> Self {
-        Self {
-            audit_id: value.audit_id.map(|id| id.to_string()),
-            change_set: value.change_set,
-            capability: value.capability,
-            metadata: value.metadata,
-        }
-    }
 }
 
 /// Audit context used by `std.system.audit.with_context`.
@@ -567,58 +392,6 @@ impl AuditContext {
     }
 }
 
-/// Public `AuditContext` provider model holding a valid sink owner.
-#[derive(Debug)]
-pub struct PublicAuditContext<S> {
-    domain: String,
-    subject: String,
-    sink: S,
-    metadata: Map<String, Value>,
-}
-
-impl<S> PublicAuditContext<S> {
-    /// Validated construction boundary for `new_context`.
-    pub fn new(
-        domain: impl Into<String>,
-        subject: impl Into<String>,
-        sink: S,
-        metadata: Map<String, Value>,
-    ) -> StdResult<Self, AuditPublicAdapterError> {
-        let domain = domain.into();
-        let subject = subject.into();
-        if domain.trim().is_empty() || subject.trim().is_empty() {
-            return Err(AuditPublicAdapterError::InvalidContextIdentity);
-        }
-        Ok(Self {
-            domain,
-            subject,
-            sink,
-            metadata,
-        })
-    }
-
-    pub fn domain(&self) -> &str {
-        &self.domain
-    }
-    pub fn subject(&self) -> &str {
-        &self.subject
-    }
-    pub fn sink(&self) -> &S {
-        &self.sink
-    }
-    pub fn metadata(&self) -> &Map<String, Value> {
-        &self.metadata
-    }
-
-    /// Moves the internal context metadata and sink owner together.
-    pub fn into_internal_parts(self) -> (AuditContext, S) {
-        let mut metadata = self.metadata;
-        metadata.insert("domain".into(), Value::String(self.domain));
-        metadata.insert("subject".into(), Value::String(self.subject));
-        (AuditContext { metadata }, self.sink)
-    }
-}
-
 /// Attaches context to the audit event.
 ///
 /// Stores metadata in `extensions["audit.context"]` and preserves
@@ -639,82 +412,6 @@ fn missing_keys(metadata: &Map<String, Value>, required: &[&str]) -> Vec<String>
         .filter(|key| !metadata.contains_key(**key))
         .map(|key| (*key).to_string())
         .collect()
-}
-
-#[cfg(test)]
-mod p13_system_adapter_tests {
-    use super::*;
-
-    #[test]
-    fn public_audit_event_preserves_custom_payload_and_rejects_internal_kind() {
-        let public = PublicAuditEvent::Custom("user.event".into());
-        let transport = public.clone().into_transport("2026-09-08T00:00:00Z");
-        assert_eq!(PublicAuditEvent::try_from_transport(&transport), Ok(public));
-
-        let internal =
-            PublicAuditEvent::Custom("bridge.reload".into()).into_transport("2026-09-08T00:00:00Z");
-        assert_eq!(
-            PublicAuditEvent::try_from_transport(&internal)
-                .unwrap_err()
-                .code(),
-            "runtime.audit.internal_event_not_public"
-        );
-    }
-
-    #[test]
-    fn public_envelope_validates_uuid_and_clones_nested_json_owner() {
-        let mut transport = AuditEnvelope::new();
-        transport.audit_id = Some("00000000-0000-0000-0000-000000000001".into());
-        transport.capability = Some("io.fs.read".into());
-        transport
-            .metadata
-            .insert("nested".into(), serde_json::json!({"value": [1, 2, 3]}));
-
-        let public = PublicAuditEnvelope::try_from(&transport).unwrap();
-        transport
-            .metadata
-            .insert("nested".into(), serde_json::json!({"value": []}));
-        assert_eq!(public.metadata["nested"]["value"][2], 3);
-        let round_trip: AuditEnvelope = public.into();
-        assert_eq!(
-            round_trip.audit_id.as_deref(),
-            Some("00000000-0000-0000-0000-000000000001")
-        );
-
-        transport.audit_id = Some("not-a-uuid".into());
-        assert_eq!(
-            PublicAuditEnvelope::try_from(&transport)
-                .unwrap_err()
-                .code(),
-            "runtime.audit.invalid_uuid"
-        );
-    }
-
-    #[test]
-    fn public_context_validates_identity_and_transfers_sink_owner() {
-        let sink = std::sync::Arc::new("sink-owner".to_string());
-        let context = PublicAuditContext::new(
-            "build",
-            "pipeline",
-            std::sync::Arc::clone(&sink),
-            Map::new(),
-        )
-        .unwrap();
-        assert_eq!(context.domain(), "build");
-        assert_eq!(context.subject(), "pipeline");
-        assert_eq!(std::sync::Arc::strong_count(&sink), 2);
-        let (internal, transferred_sink) = context.into_internal_parts();
-        assert_eq!(internal.metadata["domain"], "build");
-        assert_eq!(internal.metadata["subject"], "pipeline");
-        assert_eq!(std::sync::Arc::strong_count(&transferred_sink), 2);
-
-        assert_eq!(
-            PublicAuditContext::new("", "pipeline", (), Map::new())
-                .unwrap_err()
-                .code(),
-            "runtime.audit.invalid_context_identity"
-        );
-    }
 }
 
 /// Finds missing audit fields required by `policy_profile = permissive`.

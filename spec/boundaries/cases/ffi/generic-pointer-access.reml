@@ -1,5 +1,5 @@
 // 総称関数で C の領域に書いて読み戻した値が、具体的な型の値と一致する。
-use std.interop.c.pointer as C
+use base.intrinsics as C
 struct Pair { a: u8, b: u32 }
 struct Large { a: i64, b: i64, c: i64, d: i64, e: i64 }
 extern "C" {

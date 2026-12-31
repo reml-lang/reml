@@ -1086,17 +1086,13 @@ wire型に実際のraw pointerやruntime resourceが入るわけではありま�
 
 ### 正準operation identityをsourceからconsumerまで保つ
 
-版同期追補で追加された具体例を、ここへ統合します。次の12 routeは、`compiler/contracts/data/stdlib_route_coverage.json`で同じsource pathを軸に追跡されています。
+版同期追補で追加された具体例を、ここへ統合します。`std.errors.diagnostic.builder`は、`compiler/contracts/data/stdlib_route_coverage.json`でsource pathを軸に追跡されています。
 
-- `std.tools.test.assert_snapshot`、`table_test`、`fuzz_bytes`
-- `std.errors.diagnostic.builder`、`std.system.diagnostics.emit`
-- `std.tools.lsp`のposition、range、diagnostic、publish encoding関連7 route
-
-coverageの各行は、frontend、MIR interpreter、runtime、LLVMのavailabilityと証拠を分けます。`validate_coverage`は12行という件数だけでなく、重複、canonical manifestへの所属、未監査layer、証拠path、owner、再開条件を検査します。
+coverageの各行は、frontend、MIR interpreter、runtime、LLVMのavailabilityと証拠を分けます。`validate_coverage`は件数だけでなく、重複、canonical manifestへの所属、未監査layer、証拠path、owner、再開条件を検査します。
 
 ```text
 source path
-  std.tools.test.assert_snapshot
+  std.errors.diagnostic.builder
         ↓ typecheckで正準StdApiIdへ解決
 shared MIR
   operation path + StdApiId
@@ -1107,7 +1103,7 @@ interpreter dispatch
 
 重要なのは、sourceの綴りを単に文字列として運ぶことではありません。`StdApiId`とoperation pathがcanonical manifest上で対応するかをconsumerも検証します。aliasや未知IDを既知の実装へ推測で丸めず、「frontendが受理した名前」と「interpreterがdispatchする名前」の一致をGateにします。
 
-12 routeがすべて同じ実装状態だという意味ではありません。coverageはlayerごとの`Supported`、`Unsupported`、`NotAudited`を別fieldに持ちます。frontendで型検査できるからといって、MIR実行・runtime・LLVMでも利用可能だと外挿しないための台帳です。
+どの標準操作も同じ実装状態だという意味ではありません。coverageはlayerごとの`Supported`、`Unsupported`、`NotAudited`を別fieldに持ちます。frontendで型検査できるからといって、MIR実行・runtime・LLVMでも利用可能だと外挿しないための台帳です。
 
 この区別はコレクション操作でも同じです。公開MIRの選定範囲ではMap/Setと有限List起点Iterの一部を実行できますが、Vec、Table、Cell、Refや未選定操作は別のavailabilityです。MIR interpreterの`Supported`をAOT、JIT、Wasmへコピーしません。正準IDをwireへ保持できたことと、選択engineがそのoperationを実装したことは別契約です。
 
@@ -1121,7 +1117,7 @@ shared MIRを変更するとき、frontendのunit testだけでは不十分で�
 - old/future/foreign schemaをpayload処理前に拒否します。
 - operation pathと正準IDの不一致をfail-closedにします。
 
-X0001はproducer成功、X0002はfrontendからbackendへのcurrent schema成功、X0003はfuture schema拒否を証明します。route coverage testは、選択した12 routeについてcanonical manifestと各layerの状態を照合します。成功例と拒否例が揃って初めて、Gateが存在するだけでなく機能していると判断できます。
+X0001はproducer成功、X0002はfrontendからbackendへのcurrent schema成功、X0003はfuture schema拒否を証明します。route coverage testは、選択したrouteについてcanonical manifestと各layerの状態を照合します。成功例と拒否例が揃って初めて、Gateが存在するだけでなく機能していると判断できます。
 
 次節では、frontendがMIRを公開してよい条件と、consumerがschema・operationを受理してよい条件を一つの失敗地図へまとめます。
 
@@ -1220,14 +1216,14 @@ flowchart TD
 
 巻頭同期追補の残りを、ここへ統合します。schemaがcurrentでも、consumerはoperation pathと`StdApiId`を正準manifest上で照合します。一致しなければ`execution.mir.operation_unresolved`として拒否します。正準operationとして妥当でも、MIR engineが未実装なら`execution.mir.operation_unsupported`です。
 
-たとえば`std.tools.lsp.server`は、未知名を似た既知routeへ丸めません。interpreterの検証testはoperation path、`StdApiId`、engine `mir`を診断detailsへ残します。さらにstage `prelink`とexpected ownerを確認し、codeが`execution.mir.operation_unsupported`になることを固定します。
+未知の標準操作の名前は、似た既知routeへ丸めません。interpreterの検証testはoperation path、`StdApiId`、engine `mir`を診断detailsへ残します。さらにstage `prelink`とexpected ownerを確認し、codeが`execution.mir.operation_unsupported`になることを固定します。
 
 この区別により、次の二つを混同しません。
 
 - operation identityが壊れていて解決できません。
 - identityは正しいものの、選択したengineでは利用できません。
 
-12 route coverageも、frontend受理を全engineの実装済み状態へ丸めず、layer別availabilityを保持します。source表記からshared MIRへ正準identityを保つことと、各consumerで実行可能であることは別のGateです。
+route coverageも、frontend受理を全engineの実装済み状態へ丸めず、layer別availabilityを保持します。source表記からshared MIRへ正準identityを保つことと、各consumerで実行可能であることは別のGateです。
 
 ### failure matrixから調査入口を選ぶ
 

@@ -62,7 +62,6 @@ fn outcome(result: IoResult<Value>, operation: &str) -> Value {
                     &message,
                     None,
                     Some(operation),
-                    None,
                 ))
             }
         }

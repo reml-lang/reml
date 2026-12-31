@@ -10,7 +10,6 @@ use reml_frontend::{
     typeck::{DualWriteGuards, TypecheckConfig},
 };
 use reml_runtime::lsp::derive::DeriveModel;
-use reml_runtime_core::audit::AuditEvent;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -36,7 +35,6 @@ pub(super) struct CompletionInput<'a> {
     pub(super) warning_is_failure: bool,
     pub(super) unfiltered_exit_code: CliExitCode,
     pub(super) stage_payload: &'a StageAuditPayload,
-    pub(super) test_audit_events: Vec<AuditEvent>,
 }
 pub(super) struct DualwriteInput<'a> {
     pub(super) observation: &'a artifact_output::ObservationInputs<'a>,
@@ -115,7 +113,6 @@ pub(super) fn build_result(
         source: input.source,
         diagnostic_count,
         stage_payload: input.stage_payload.clone(),
-        test_audit_events: input.test_audit_events,
         lsp_derive: None,
     }
 }
@@ -128,6 +125,5 @@ pub(super) struct CliRunResult {
     pub(super) source: Arc<str>,
     pub(super) diagnostic_count: usize,
     pub(super) stage_payload: StageAuditPayload,
-    pub(super) test_audit_events: Vec<AuditEvent>,
     pub(super) lsp_derive: Option<DeriveModel>,
 }

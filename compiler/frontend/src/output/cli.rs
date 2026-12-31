@@ -319,7 +319,6 @@ pub struct CliExitCode {
 ///     path: vec!["example".to_string()],
 ///     depth: 0,
 ///     edges: Vec::new(),
-///     has_lsp: false,
 /// };
 /// let _ = embedding;
 /// ```
@@ -349,8 +348,6 @@ pub struct CliDslEmbedding {
     pub depth: usize,
     /// The parent-to-child edges.
     pub edges: Vec<CliDslEdge>,
-    /// Whether this DSL has an LSP route.
-    pub has_lsp: bool,
 }
 
 impl CliExitCode {

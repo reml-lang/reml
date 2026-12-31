@@ -115,10 +115,9 @@ Reml コンパイラ (`remlc`) は、エラー、警告、情報メッセージ�
 
 ### 構造化メタデータの扱い
 
-- `Diagnostic.extensions` と `Diagnostic.audit_metadata` には、公開モジュール名とは別に安定した検索キーを入れることがあります。
-- たとえば data quality / histogram 系診断では、runtime は統計詳細を `numeric.statistics.*` に保持しつつ、`std.encode.schema.*` 側の検索語彙として同じ値を `data.stats.*` にも転写します。
+- `Diagnostic.extensions` には、公開モジュール名とは別に安定した検索キーを入れることがあります。
+- たとえば data quality / histogram 系診断では、runtime は統計詳細を `numeric.statistics.*` に保持しつつ、同じ値を `data.stats.*` にも転写します。
 - このとき `data.stats.invalid_bucket` は schema/data quality 側の診断コード、`numeric.statistics.*` は runtime 内部の統計 payload キーであり、どちらも旧公開名 alias とは別の構造化診断キーとして扱います。
-- 詳細な契約は [std.encode.schema / std.db.migration](../../../libraries/std/encode/reference.md) を正本とします。
 
 ### 代表的な警告コード
 
@@ -222,9 +221,9 @@ current writerは各診断へ`schema_version = "4.0.0"`、`position_encoding = "
 
 ## 関連仕様書
 
-- [std.errors.diagnostic / std.system.diagnostics](../../../libraries/std/system/reference.md) - 診断モデル本体
-- [std.system.audit](../../../libraries/std/system/reference.md) - 監査メタデータと `audit_id`
-- [std.tools.cli](../../../libraries/std/system/reference.md) - CLI envelope の最小契約
+- [std.errors.diagnostic](../../../libraries/std/errors/reference.md) - 診断モデル本体
+- [診断と監査の内部契約](../../../runtime/reference/diagnostics-audit-capabilities.md) - 監査メタデータと `audit_id`
+- [公開 CLI](../../../tools/reml/reference/package-manager-cli.md) - CLI envelope の最小契約
 - [std.parse](../../../libraries/std/parse/reference.md) - parse 基本契約
 - [std.parse.recovery](../../../libraries/std/parse/reference.md) - recover / FixIt
 

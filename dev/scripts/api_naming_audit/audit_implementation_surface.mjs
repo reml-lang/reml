@@ -118,8 +118,13 @@ function memberCaseOk(name) {
   return /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/.test(leaf);
 }
 
+// 標準ライブラリの層。base.* も公開する名前として扱う。
+function isLibraryName(name) {
+  return /^(?:std|base)\./.test(name ?? "");
+}
+
 function namespaceKind(name) {
-  if (name.startsWith("std.")) return "std";
+  if (isLibraryName(name)) return "std";
   if (/^(Core|Platform|Interop|Backend|Reml)\./.test(name)) return "legacy-root";
   if (/^[A-Z][A-Za-z0-9_]*(?:\.|::)/.test(name)) return "shallow-facade";
   if (/^[a-z][a-z0-9_]*$/.test(name)) return "bare";
@@ -131,13 +136,14 @@ const preludeAssociatedOwners = new Set(["Option", "Result", "Box"]);
 const preludeBareNames = new Set(["println", "parse_int"]);
 
 function familyFor(name, stdAliases = []) {
-  const candidate = name.startsWith("std.") ? name : (stdAliases[0] ?? name);
+  const candidate = isLibraryName(name) ? name : (stdAliases[0] ?? name);
   const parts = candidate.split(".");
-  if (parts[0] === "std") return parts.slice(0, Math.min(3, parts.length)).join(".");
+  if (parts[0] === "std" || parts[0] === "base") return parts.slice(0, Math.min(3, parts.length)).join(".");
   return parts[0] || "unknown";
 }
 
 const specOwnerByRoot = [
+  ["base.intrinsics", "libraries/base/intrinsics/reference.md"],
   ["std.errors", "libraries/std/errors/reference.md"],
   ["std.collections", "libraries/std/collections/reference.md"],
   ["std.text", "libraries/std/text/reference.md"],
@@ -153,7 +159,6 @@ const specOwnerByRoot = [
   ["std.db", "libraries/std/db/reference.md"],
   ["std.interop", "libraries/std/interop/reference.md"],
   ["std.platform", "libraries/std/platform/reference.md"],
-  ["std.tools", "libraries/std/tools/reference.md"],
   ["std.testing", "libraries/std/testing/reference.md"],
   ["std.observability", "libraries/std/observability/reference.md"],
   ["std.crypto", "libraries/std/crypto-identity/reference.md"],
@@ -176,12 +181,12 @@ function specOwner(name, stdAliases) {
 }
 
 function classifyCanonical(name, aliases, publicCanonical = null) {
-  const stdAliases = aliases.filter((alias) => alias.startsWith("std."));
+  const stdAliases = aliases.filter((alias) => isLibraryName(alias));
   const owner = name.split(/[.:]/)[0];
   const ns = namespaceKind(name);
   const caseOk = memberCaseOk(name);
   const spec = specOwner(name, stdAliases);
-  if (name.startsWith("std.")) {
+  if (isLibraryName(name)) {
     return {
       surfaceClass: "source-canonical",
       status: caseOk ? (spec ? "compliant" : "needs-spec-owner") : "implementation-drift",
@@ -357,9 +362,9 @@ for (const entry of compatEntries) {
 
 const publicCanonicalByTarget = new Map();
 for (const entry of compatEntries) {
-  const publicCanonical = entry.canonical.startsWith("std.")
+  const publicCanonical = isLibraryName(entry.canonical)
     ? entry.canonical
-    : entry.aliases.find((alias) => alias.startsWith("std.") && specOwner(alias, []) !== null) ?? null;
+    : entry.aliases.find((alias) => isLibraryName(alias) && specOwner(alias, []) !== null) ?? null;
   publicCanonicalByTarget.set(entry.canonical, publicCanonical);
 }
 
@@ -413,7 +418,7 @@ for (const name of runtimeValues) {
   const aliases = aliasTarget ? [] : (aliasesByCanonical.get(name) ?? []);
   const implementationTarget = aliasTarget ?? name;
   const declaredSurface = runtimeValueSurfaces.get(name) ?? null;
-  const publicCanonical = declaredSurface?.canonicalName ?? publicCanonicalByTarget.get(implementationTarget) ?? (name.startsWith("std.") ? name : null);
+  const publicCanonical = declaredSurface?.canonicalName ?? publicCanonicalByTarget.get(implementationTarget) ?? (isLibraryName(name) ? name : null);
   const staticRecord = staticByName.get(name) ?? firstQuotedOccurrence(name, valueFiles.filter((file) => file !== compatFile));
   const isPublicCanonical = publicCanonical === name;
   let classification = isPublicCanonical ? {
@@ -506,11 +511,11 @@ for (const [kind, names] of [["type", runtimeDump.types], ["constructor", runtim
   for (const name of [...names].sort(natural)) {
     const source = firstQuotedOccurrence(name, [path.join(repositoryRoot, "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs")]);
     const declaredSurface = kind === "type" ? runtimeTypeSurfaces.get(name) : runtimeConstructorSurfaces.get(name);
-    const qualified = name.startsWith("std.");
+    const qualified = isLibraryName(name);
     const owner = qualified ? specOwner(name, []) : "spec/values/values-and-types.md";
     const typeSpellingOk = qualified
       ? (kind === "type" && cTypeNames.has(name)) ||
-        /^std(?:\.[a-z][a-z0-9]*(?:_[a-z0-9]+)*)+\.[A-Z][A-Za-z0-9_]*(?:(?:\.|::)[A-Z][A-Za-z0-9_]*)*$/.test(name)
+        /^(?:std|base)(?:\.[a-z][a-z0-9]*(?:_[a-z0-9]+)*)+\.[A-Z][A-Za-z0-9_]*(?:(?:\.|::)[A-Z][A-Za-z0-9_]*)*$/.test(name)
       : name.split(/::|\./).every((part) => /^[A-Z][A-Za-z0-9_]*$/.test(part));
     records.push({
       id: `IMPL-API-OCC-${String(occurrenceSequence++).padStart(6, "0")}`,
@@ -682,11 +687,10 @@ const familyOwnerFiles = new Map([
   ["std.db", "libraries/std/db/reference.md"],
   ["std.interop", "libraries/std/interop/reference.md"],
   ["std.platform", "libraries/std/platform/reference.md"],
-  ["std.tools", "libraries/std/tools/reference.md"],
 ]);
 
 function remediationFamily(record) {
-  if (record.family?.startsWith("std.")) return record.family.split(".").slice(0, 2).join(".");
+  if (isLibraryName(record.family)) return record.family.split(".").slice(0, 2).join(".");
   const file = record.file ?? "";
   if (/parse|span/.test(file)) return "std.parse";
   if (/text|json/.test(file)) return "std.text";
@@ -696,13 +700,13 @@ function remediationFamily(record) {
   if (/net/.test(file)) return "std.net";
   if (/concurrency|Async|Task/.test(`${file}:${record.observedName ?? ""}`)) return "std.concurrency";
   if (/ffi|unsafe/.test(file)) return "std.interop";
-  if (/tools|Cli|Lsp/.test(`${file}:${record.observedName ?? ""}`)) return "std.tools";
+  if (/tools|Cli|Lsp/.test(`${file}:${record.observedName ?? ""}`)) return "std.testing";
   return "std.system";
 }
 
 function remediationCanonicalCandidate(record, family) {
-  if (record.resolvedTarget?.startsWith("std.")) return record.resolvedTarget;
-  if (record.observedName?.startsWith("std.")) return record.observedName;
+  if (isLibraryName(record.resolvedTarget)) return record.resolvedTarget;
+  if (isLibraryName(record.observedName)) return record.observedName;
   const leaf = (record.observedName ?? "")
     .split(/[.:]/)
     .filter(Boolean)
@@ -737,7 +741,7 @@ const ownerDecisions = records
       ? "language-prelude-or-builtin"
       : record.declaredVisibility === "internal"
         ? "internal-only"
-        : record.metadataCanonicalName?.startsWith("std.")
+        : isLibraryName(record.metadataCanonicalName)
           ? "retained-with-spec-owner"
           : "compatibility-only",
     specOwner: record.specOwner,
@@ -809,7 +813,7 @@ const remediationRouteItems = legacyOnlyRoutes.map((record, index) => ({
   findingId: "IMPL-NAMING-0008",
   kind: "backend-route",
   observedName: record.implementationTarget,
-  family: record.canonical?.startsWith("std.") ? record.canonical.split(".").slice(0, 2).join(".") : "std.parse",
+  family: isLibraryName(record.canonical) ? record.canonical.split(".").slice(0, 2).join(".") : "std.parse",
   owner: record.canonical?.startsWith("std.system") ? familyOwnerFiles.get("std.system") : familyOwnerFiles.get("std.parse"),
   canonicalCandidate: record.canonical ?? `std.parse.${record.implementationTarget.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase()}`,
   compatPolicy: "legacy branches converge on canonical builtin discriminator",
@@ -884,7 +888,7 @@ const summary = {
   specOwned: records.filter((record) => record.specOwner !== null).length,
   specUnowned: records.filter((record) => record.specOwner === null).length,
   surfaceMetadataMissing: records.filter((record) => record.ownerNamespace === null || record.declaredVisibility === null).length,
-  canonicalRoleMisclassified: records.filter((record) => record.status === "compliant" && record.observedName.startsWith("std.") && record.role !== "canonical-public").length,
+  canonicalRoleMisclassified: records.filter((record) => record.status === "compliant" && isLibraryName(record.observedName) && record.role !== "canonical-public").length,
   forbiddenCanonicalNamespaces: records.filter((record) => record.role === "canonical-public" && record.observedName.startsWith("std.parse.lex.")).length,
 };
 

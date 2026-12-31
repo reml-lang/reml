@@ -91,7 +91,7 @@ pub(in super::super::super) fn apply_std_interop_c(
             ],
             result_of(value, error.clone()),
         ),
-        ["ffi", "unsafe", "security", "audit"],
+        ["ffi", "unsafe", "security"],
     )?;
     registry.register_poly_with_effects(
         "std.interop.c.dsl.bind_library",

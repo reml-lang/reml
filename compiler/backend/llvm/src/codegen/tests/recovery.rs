@@ -56,41 +56,6 @@ fn text_relocation_uses_the_physical_path_for_provider_diagnostics() {
 }
 
 #[test]
-fn protected_template_function_values_forward_the_launch_id() {
-    let (_codegen, mut builder) = test_builder();
-    let register = MirExpr {
-        id: 1,
-        span: None,
-        ty: "(TemplateFilters, Str, (TemplateValue, List<TemplateValue>) -> Result<TemplateValue, TemplateError>, CapabilityId, StageId) -> Result<TemplateFilters, TemplateError>".into(),
-        std_api_id: Some(StdApiId::from_canonical_path(
-            reml_contracts::stdlib::v3::OFFICIAL_TEXT_REGISTER_SECURE_FILTER,
-        )),
-        runtime_call_id: None,
-        kind: MirExprKind::Identifier {
-            summary: "pkg__text__official.text.template.filters.register_secure".into(),
-        },
-    };
-    let emitted = emit_value_expr(1, &HashMap::from([(1, &register)]), &mut builder);
-    assert_ne!(emitted.operand, "null");
-    let wrappers = builder.inline_lambda_functions.borrow();
-    let [wrapper] = wrappers.as_slice() else {
-        panic!("expected one native closure wrapper");
-    };
-    assert!(wrapper
-        .blocks
-        .iter()
-        .flat_map(|block| &block.instrs)
-        .any(|instruction| matches!(
-            instruction,
-            LlvmInstr::Call { callee, args, .. }
-                if callee == "@reml_official_text_template_filters_register_secure_v1"
-                    && args.len() == 6
-                    && args[5].0 == "i64"
-                    && args[5].1.starts_with("%capability_launch")
-        )));
-}
-
-#[test]
 fn recovery_profile_copies_and_temporaries_use_generated_lifecycle_symbols() {
     let (_codegen, mut builder) = test_builder();
     let copied = MirPattern {
@@ -346,7 +311,7 @@ fn unsupported_embedded_dsl_aot_records_publish_blocking_diagnostic() {
     let expr = MirExpr {
         id: 1,
         span: None,
-        ty: "(Str, Str, Str, Parser<()>, Option<LspServer>, EmbeddedMode, ContextBridge) -> Parser<EmbeddedNode<()>>".to_string(),
+        ty: "(Str, Str, Str, Parser<()>, EmbeddedMode) -> Parser<EmbeddedNode<()>>".to_string(),
         std_api_id: None,
         runtime_call_id: None,
         kind: MirExprKind::Identifier {
@@ -380,7 +345,7 @@ fn unsupported_embedded_dsl_aot_call_records_publish_blocking_diagnostic() {
         MirExpr {
             id: 2,
             span: None,
-            ty: "(Str, Str, Str, Parser<()>, Option<LspServer>, EmbeddedMode, ContextBridge) -> Parser<EmbeddedNode<()>>".to_string(),
+            ty: "(Str, Str, Str, Parser<()>, EmbeddedMode) -> Parser<EmbeddedNode<()>>".to_string(),
             std_api_id: None,
             runtime_call_id: None,
             kind: MirExprKind::Identifier {

@@ -1,0 +1,22 @@
+module Runtime.Smoke.AuthoringConcurrencyPlanOwner
+
+fn strategy_code(value: ExecutionStrategy) -> int {
+  match value with
+  | ExecutionStrategy.Serial -> 0
+  | ExecutionStrategy.Parallel(_) -> 1
+  | ExecutionStrategy.Streaming -> 2
+}
+
+fn main() -> int {
+  let strategy = ExecutionStrategy.Parallel({ max_concurrency : None, })
+  let retained_strategy = strategy
+  let plan: ExecutionPlan = {
+    strategy : retained_strategy,
+    backpressure : BackpressurePolicy.Block,
+    error : ErrorPropagationPolicy.FailFast,
+    scheduling : SchedulingPolicy.Auto,
+  }
+  let retained_plan = plan
+  let ok = strategy_code(retained_plan.strategy) == 1
+  if ok { 0 } else { 1 }
+}

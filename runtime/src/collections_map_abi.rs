@@ -11,7 +11,6 @@ use super::{
     runtime_collect_ptr_list, runtime_string_from_abi, List_u002Eiter, Map_u002Eempty_map,
     Map_u002Einsert, REML_TAG_MAP, REML_TAG_STRING, REML_TAG_TUPLE,
 };
-use reml_contracts::stdlib::PairCollectorKind;
 use std::ffi::c_void;
 
 unsafe extern "C" {
@@ -390,12 +389,7 @@ unsafe fn map_pair_error(map: *const c_void, failure: MapPairFailure) -> *mut c_
             runtime_collect_list_error("collections.map.from_pairs.expected_tuple")
         },
         MapPairFailure::DuplicateKey(key) => unsafe {
-            runtime_collect_duplicate_key_error(
-                map,
-                key,
-                PairCollectorKind::Map,
-                "Map.from_pairs rejected duplicate key",
-            )
+            runtime_collect_duplicate_key_error(map, key, "Map.from_pairs rejected duplicate key")
         },
     }
 }
@@ -576,7 +570,7 @@ mod map_boundary_tests {
         let duplicate_error = reml_std_collections_map_from_pairs_export(duplicates);
         assert!(unsafe { reml_is_ctor_tag(duplicate_error, RESULT_TAG_ERR) });
         let duplicate_key =
-            unsafe { reml_field_access(reml_adt_payload(duplicate_error), c"4".as_ptr()) };
+            unsafe { reml_field_access(reml_adt_payload(duplicate_error), c"3".as_ptr()) };
         unsafe {
             dec_ref(map);
             dec_ref(text);

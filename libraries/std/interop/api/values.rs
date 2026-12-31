@@ -18,126 +18,6 @@ enum Route {
 
 const VALUES: &[(&str, &str, Route)] = &[
     (
-        "std.interop.c.pointer.null",
-        "pointer",
-        Route::CustomOnly("c-pointer.null"),
-    ),
-    (
-        "std.interop.c.pointer.null_mut",
-        "pointer",
-        Route::CustomOnly("c-pointer.null-mut"),
-    ),
-    (
-        "std.interop.c.pointer.as_const",
-        "pointer",
-        Route::CustomOnly("c-pointer.as-const"),
-    ),
-    (
-        "std.interop.c.pointer.cast",
-        "pointer",
-        Route::CustomOnly("c-pointer.cast"),
-    ),
-    (
-        "std.interop.c.pointer.cast_mut",
-        "pointer",
-        Route::CustomOnly("c-pointer.cast-mut"),
-    ),
-    (
-        "std.interop.c.pointer.offset",
-        "pointer",
-        Route::CustomOnly("c-pointer.offset"),
-    ),
-    (
-        "std.interop.c.pointer.offset_mut",
-        "pointer",
-        Route::CustomOnly("c-pointer.offset-mut"),
-    ),
-    (
-        "std.interop.c.pointer.is_null",
-        "pointer",
-        Route::CustomOnly("c-pointer.is-null"),
-    ),
-    (
-        "std.interop.c.pointer.load_unchecked",
-        "pointer",
-        Route::CustomOnly("c-pointer.load"),
-    ),
-    (
-        "std.interop.c.pointer.store_unchecked",
-        "pointer",
-        Route::CustomOnly("c-pointer.store"),
-    ),
-    (
-        "std.interop.c.pointer.load_field_unchecked",
-        "pointer",
-        Route::CustomOnly("c-pointer.load-field"),
-    ),
-    (
-        "std.interop.c.pointer.store_field_unchecked",
-        "pointer",
-        Route::CustomOnly("c-pointer.store-field"),
-    ),
-    (
-        "std.interop.c.pointer.atomic_load",
-        "pointer",
-        Route::CustomOnly("c-pointer.atomic-load"),
-    ),
-    (
-        "std.interop.c.pointer.atomic_store",
-        "pointer",
-        Route::CustomOnly("c-pointer.atomic-store"),
-    ),
-    (
-        "std.interop.c.pointer.atomic_exchange",
-        "pointer",
-        Route::CustomOnly("c-pointer.atomic-exchange"),
-    ),
-    (
-        "std.interop.c.pointer.atomic_compare_exchange",
-        "pointer",
-        Route::CustomOnly("c-pointer.atomic-compare-exchange"),
-    ),
-    (
-        "std.interop.c.pointer.atomic_fetch_add",
-        "pointer",
-        Route::CustomOnly("c-pointer.atomic-fetch-add"),
-    ),
-    (
-        "std.interop.c.pointer.atomic_fetch_sub",
-        "pointer",
-        Route::CustomOnly("c-pointer.atomic-fetch-sub"),
-    ),
-    (
-        "std.interop.c.pointer.atomic_fetch_and",
-        "pointer",
-        Route::CustomOnly("c-pointer.atomic-fetch-and"),
-    ),
-    (
-        "std.interop.c.pointer.atomic_fetch_or",
-        "pointer",
-        Route::CustomOnly("c-pointer.atomic-fetch-or"),
-    ),
-    (
-        "std.interop.c.pointer.atomic_fetch_xor",
-        "pointer",
-        Route::CustomOnly("c-pointer.atomic-fetch-xor"),
-    ),
-    (
-        "std.interop.c.pointer.hold",
-        "pointer",
-        Route::CustomOnly("c-pointer.hold"),
-    ),
-    (
-        "std.interop.c.pointer.read_held",
-        "pointer",
-        Route::CustomOnly("c-pointer.read-held"),
-    ),
-    (
-        "std.interop.c.pointer.take_held",
-        "pointer",
-        Route::CustomOnly("c-pointer.take-held"),
-    ),
-    (
         "std.interop.c.memory.with_output",
         "output",
         Route::Direct("reml_std_interop_c_memory_with_output_v1"),
@@ -361,9 +241,8 @@ pub fn catalog_contract() -> StdlibContractV3 {
             surface_key: surface.key.clone(),
             signature: output_signature(&surface.canonical_path)
                 .or_else(|| string_signature(&surface.canonical_path))
-                .or_else(|| pointer_signature(&surface.canonical_path))
                 .or_else(|| p31_signature(&surface.canonical_path)),
-            binding: if matches!(surface.subfamily.as_deref(), Some("string" | "output" | "pointer")) {
+            binding: if matches!(surface.subfamily.as_deref(), Some("string" | "output")) {
                 FrontendBinding::Generated
             } else { FrontendBinding::Custom {
                 id: CustomSchemeId(format!(
@@ -375,7 +254,7 @@ pub fn catalog_contract() -> StdlibContractV3 {
             depends_on: Vec::new(),
             produces: Vec::new(),
             aliases: Vec::new(),
-            fingerprint_policy: if matches!(surface.subfamily.as_deref(), Some("string" | "output" | "pointer")) {
+            fingerprint_policy: if matches!(surface.subfamily.as_deref(), Some("string" | "output")) {
                 FingerprintPolicy::Exact
             } else {
                 FingerprintPolicy::CustomScheme
@@ -405,154 +284,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
         execution,
         artifact_abis,
     }
-}
-
-fn pointer_signature(path: &str) -> Option<Signature> {
-    let operation = path.strip_prefix("std.interop.c.pointer.")?;
-    let target = || TypeExpr::variable("T");
-    let ptr = || TypeExpr::named("CPtr", vec![target()]);
-    let mut_ptr = || TypeExpr::named("CMutPtr", vec![target()]);
-    let address = |ty| Parameter {
-        name: "address".into(),
-        ty,
-    };
-    let field = || Parameter {
-        name: "field".into(),
-        ty: TypeExpr::primitive(PrimitiveType::String),
-    };
-    let value = |ty| Parameter {
-        name: "value".into(),
-        ty,
-    };
-    let field_type = || TypeExpr::variable("F");
-    let operand = |name: &str| Parameter {
-        name: name.into(),
-        ty: target(),
-    };
-    let order = |name: &str| Parameter {
-        name: name.into(),
-        ty: TypeExpr::named("MemoryOrder", vec![]),
-    };
-    let count = || Parameter {
-        name: "count".into(),
-        ty: TypeExpr::primitive(PrimitiveType::Int),
-    };
-    let cast_result =
-        |constructor: &str| TypeExpr::named(constructor, vec![TypeExpr::variable("U")]);
-    let held = |constructor: &str| {
-        TypeExpr::named(
-            constructor,
-            vec![TypeExpr::named(
-                "std.interop.c.pointer.Held",
-                vec![target()],
-            )],
-        )
-    };
-    let option = |ty| TypeExpr::named("Option", vec![ty]);
-    let (parameters, result, effects) = match operation {
-        "null" => (vec![], option(ptr()), vec![]),
-        "null_mut" => (vec![], option(mut_ptr()), vec![]),
-        "as_const" => (vec![address(mut_ptr())], ptr(), vec![]),
-        "cast" => (vec![address(ptr())], cast_result("CPtr"), vec![]),
-        "cast_mut" => (vec![address(mut_ptr())], cast_result("CMutPtr"), vec![]),
-        "offset" => (vec![address(ptr()), count()], ptr(), vec!["unsafe".into()]),
-        "offset_mut" => (
-            vec![address(mut_ptr()), count()],
-            mut_ptr(),
-            vec!["unsafe".into()],
-        ),
-        "is_null" => (
-            vec![address(option(ptr()))],
-            TypeExpr::primitive(PrimitiveType::Bool),
-            vec![],
-        ),
-        "load_unchecked" => (vec![address(ptr())], target(), vec!["unsafe".into()]),
-        "store_unchecked" => (
-            vec![address(mut_ptr()), value(target())],
-            TypeExpr::primitive(PrimitiveType::Unit),
-            vec!["unsafe".into()],
-        ),
-        "load_field_unchecked" => (
-            vec![address(ptr()), field()],
-            field_type(),
-            vec!["unsafe".into()],
-        ),
-        "store_field_unchecked" => (
-            vec![address(mut_ptr()), field(), value(field_type())],
-            TypeExpr::primitive(PrimitiveType::Unit),
-            vec!["unsafe".into()],
-        ),
-        "hold" => (vec![value(target())], held("CMutPtr"), vec!["mem".into()]),
-        "read_held" => (vec![address(held("CPtr"))], target(), vec!["unsafe".into()]),
-        "take_held" => (
-            vec![address(held("CMutPtr"))],
-            target(),
-            vec!["unsafe".into()],
-        ),
-        "atomic_load" => (
-            vec![address(ptr()), order("order")],
-            target(),
-            vec!["unsafe".into()],
-        ),
-        "atomic_store" => (
-            vec![address(mut_ptr()), value(target()), order("order")],
-            TypeExpr::primitive(PrimitiveType::Unit),
-            vec!["unsafe".into()],
-        ),
-        "atomic_compare_exchange" => (
-            vec![
-                address(mut_ptr()),
-                operand("current"),
-                operand("new"),
-                order("success"),
-                order("failure"),
-            ],
-            target(),
-            vec!["unsafe".into()],
-        ),
-        "atomic_exchange" | "atomic_fetch_add" | "atomic_fetch_sub" | "atomic_fetch_and"
-        | "atomic_fetch_or" | "atomic_fetch_xor" => (
-            vec![address(mut_ptr()), value(target()), order("order")],
-            target(),
-            vec!["unsafe".into()],
-        ),
-        _ => return None,
-    };
-    let type_parameters = match operation {
-        "load_field_unchecked" | "store_field_unchecked" => &["T", "F"][..],
-        "cast" | "cast_mut" => &["T", "U"][..],
-        _ => &["T"][..],
-    };
-    Some(Signature {
-        id: format!("c-pointer-v1:{path}"),
-        type_parameters: type_parameters
-            .iter()
-            .map(|name| TypeParameter {
-                name: (*name).into(),
-                constraints: match operation {
-                    "load_unchecked" | "store_unchecked" | "offset" | "offset_mut" => {
-                        vec!["CValue".into()]
-                    }
-                    _ if operation.starts_with("atomic_fetch_") => {
-                        vec!["AtomicInteger".into()]
-                    }
-                    _ if operation.starts_with("atomic_") => vec!["AtomicValue".into()],
-                    "read_held" => vec!["HeldValue".into()],
-                    _ => vec![],
-                },
-            })
-            .collect(),
-        ownership: OwnershipContract {
-            parameters: vec![Ownership::Borrowed; parameters.len()],
-            result: Ownership::Owned,
-        },
-        parameters,
-        result,
-        effects: EffectSet {
-            effects,
-            open_row: None,
-        },
-    })
 }
 
 fn output_signature(path: &str) -> Option<Signature> {
@@ -762,7 +493,7 @@ fn p31_signature(path: &str) -> Option<Signature> {
                 parameter("args", named("FfiArgs")),
             ],
             result(named("FfiValue")),
-            vec!["ffi", "unsafe", "security", "audit"],
+            vec!["ffi", "unsafe", "security"],
             vec![Ownership::Borrowed; 3],
             Ownership::Owned,
         ),
@@ -1025,7 +756,6 @@ fn evidence(status: Availability, lane: &str) -> AvailabilityEvidence {
             vec![match lane {
                 "string" => STRING_OWNER,
                 "output" => OUTPUT_OWNER,
-                "pointer" => "compiler/backend/llvm/src/codegen/c_structs.rs",
                 _ => "runtime/native/src/std_interop_c_dsl_exports.c",
             }
             .into()]
@@ -1076,7 +806,7 @@ fn execution(path: &str, lane: &str, route: Route) -> ExecutionContractV3 {
                 EngineAvailability {
                     engine: Engine::DirectRuntime,
                     availability: evidence(
-                        if matches!(lane, "string" | "output" | "pointer") {
+                        if matches!(lane, "string" | "output") {
                             Availability::Unsupported
                         } else {
                             status
@@ -1090,7 +820,7 @@ fn execution(path: &str, lane: &str, route: Route) -> ExecutionContractV3 {
                 availability: evidence(status, lane),
             }],
             required_features: if status == Availability::Supported
-                && !matches!(lane, "raw" | "string" | "output" | "pointer")
+                && !matches!(lane, "raw" | "string" | "output")
             {
                 vec!["native-dynamic-ffi".into()]
             } else {
@@ -1108,8 +838,6 @@ fn execution(path: &str, lane: &str, route: Route) -> ExecutionContractV3 {
                 vec![STRING_TEST.into()]
             } else if lane == "output" {
                 vec!["spec/boundaries/cases/ffi/c-output.reml".into()]
-            } else if lane == "pointer" {
-                vec!["docs/examples/interop/c_linked_list/main.reml".into()]
             } else {
                 vec!["runtime/native/tests/test_std_interop_c_dsl.c".into()]
             },
@@ -1368,7 +1096,7 @@ mod tests {
     fn interop_classifies_value_routes_and_tracks_dormant_raw_providers() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 63);
+        assert_eq!(contract.surfaces.len(), 39);
         assert_eq!(
             contract
                 .execution
@@ -1383,7 +1111,7 @@ mod tests {
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::CustomLlvm { .. }))
                 .count(),
-            38
+            14
         );
         assert_eq!(
             contract
@@ -1410,7 +1138,7 @@ mod tests {
             (
                 "std.interop.c.call_with_capability",
                 3,
-                &["ffi", "unsafe", "security", "audit"][..],
+                &["ffi", "unsafe", "security"][..],
                 false,
             ),
             (

@@ -16,19 +16,8 @@ use crate::abi::{
     into_abi_handle, release_abi_handle, take_abi_handle, with_abi_handle_mut, with_abi_handle_ref,
     AbiHandleKind,
 };
-use crate::availability;
 use crate::capability::CapabilityRegistry;
 use crate::parse::ffi::reml_string_t;
-use crate::profile_capability::{
-    availability_error_value, availability_status, capability_detail_value, capability_info_value,
-};
-use crate::runtime::api::{
-    check_registered_capability_for_launch, CapabilityCheckErrorKind, CapabilityCheckFailure,
-    TCP_CONNECT_CAPABILITY,
-};
-use crate::stage::StageId;
-
-pub use crate::profile_capability::CapabilityStatus;
 
 pub const PROFILE_ID: &str = "reml-profile-platform";
 pub const PROFILE_VERSION: &str = "0.1.0";
@@ -70,20 +59,6 @@ pub const DESCRIPTOR_BUNDLE: PlatformDescriptorBundleV1 = PlatformDescriptorBund
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PlatformError {
     pub code: &'static str,
-    pub message: &'static str,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct CapabilityInfo {
-    pub id: String,
-    pub profile: String,
-    pub provider: String,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct AvailabilityError {
-    pub code: &'static str,
-    pub capability: String,
     pub message: &'static str,
 }
 
@@ -271,9 +246,6 @@ enum PlatformAbiValue {
     Operation(PlatformOperation),
     Adapter(PortableAdapter),
     Bytes(Vec<u8>),
-    Status(CapabilityStatus),
-    CapabilityInfo(CapabilityInfo),
-    AvailabilityError(AvailabilityError),
     Error(PlatformError),
     Unit,
     Result(Result<Box<PlatformAbiValue>, Box<PlatformAbiValue>>),
@@ -334,45 +306,11 @@ unsafe fn decode_id(value: reml_string_t) -> Option<String> {
     std::str::from_utf8(bytes).ok().map(str::to_string)
 }
 
-pub fn capability(id: &str) -> CapabilityStatus {
-    if id.starts_with("denied.") {
-        CapabilityStatus::Denied
-    } else if id.starts_with("unsupported.") {
-        CapabilityStatus::Unsupported
-    } else if CapabilityRegistry::registry().describe(id).is_ok() {
-        CapabilityStatus::Granted
-    } else {
-        CapabilityStatus::Unavailable
-    }
-}
-
-pub fn require(id: &str) -> Result<CapabilityInfo, AvailabilityError> {
-    if id.starts_with("denied.") {
-        return Err(AvailabilityError {
-            code: "availability.denied",
-            capability: id.into(),
-            message: "capability is denied by platform profile policy",
-        });
-    }
-    if id.starts_with("unsupported.") {
-        return Err(AvailabilityError {
-            code: "availability.unsupported",
-            capability: id.into(),
-            message: "capability is unsupported by the platform profile",
-        });
-    }
-    CapabilityRegistry::registry()
-        .describe(id)
-        .map(|descriptor| CapabilityInfo {
-            id: descriptor.id,
-            profile: "native".into(),
-            provider: format!("runtime:{PROFILE_ID}"),
-        })
-        .map_err(|_| AvailabilityError {
-            code: "availability.unavailable",
-            capability: id.into(),
-            message: "capability provider is not registered",
-        })
+/// 登録済みの提供元だけを認める。
+fn provider_registered(id: &str) -> bool {
+    !id.starts_with("denied.")
+        && !id.starts_with("unsupported.")
+        && CapabilityRegistry::registry().describe(id).is_ok()
 }
 
 pub fn open(request: &PlatformRequest) -> Result<PlatformHandle, PlatformError> {
@@ -385,7 +323,7 @@ pub fn open(request: &PlatformRequest) -> Result<PlatformHandle, PlatformError> 
             "request provider, type fingerprint, or finite resource limit is invalid",
         ));
     }
-    if capability(&request.capability) != CapabilityStatus::Granted {
+    if !provider_registered(&request.capability) {
         return Err(PlatformError::new(
             "availability.unavailable",
             "required platform capability is not granted",
@@ -417,7 +355,7 @@ pub fn invoke(
     operation: &PlatformOperation,
 ) -> Result<Vec<u8>, PlatformError> {
     if operation.output_layout_fingerprint != handle.type_fingerprint
-        || capability(&operation.capability) != CapabilityStatus::Granted
+        || !provider_registered(&operation.capability)
     {
         return Err(PlatformError::new(
             "profile.platform.operation_mismatch",
@@ -480,120 +418,6 @@ pub extern "C" fn reml_profile_platform_operation_fixture_v1(id: reml_string_t) 
     abi_value(PlatformAbiValue::Operation(
         PlatformOperation::deterministic(id, echo_operation),
     ))
-}
-
-#[no_mangle]
-pub extern "C" fn reml_profile_platform_capability_v1(id: reml_string_t) -> *mut c_void {
-    let status = unsafe { decode_id(id) }
-        .map(|id| capability(&id))
-        .unwrap_or(CapabilityStatus::Unavailable);
-    abi_value(PlatformAbiValue::Status(status))
-}
-
-#[no_mangle]
-pub extern "C" fn reml_profile_platform_require_v1(id: reml_string_t) -> *mut c_void {
-    let Some(id) = (unsafe { decode_id(id) }) else {
-        return abi_value(PlatformAbiValue::Result(Err(Box::new(
-            PlatformAbiValue::AvailabilityError(AvailabilityError {
-                code: "availability.unavailable",
-                capability: "<invalid>".into(),
-                message: "capability id is not valid UTF-8",
-            }),
-        ))));
-    };
-    abi_value(PlatformAbiValue::Result(
-        require(&id)
-            .map(|info| Box::new(PlatformAbiValue::CapabilityInfo(info)))
-            .map_err(|error| Box::new(PlatformAbiValue::AvailabilityError(error))),
-    ))
-}
-
-fn platform_target() -> String {
-    if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
-        "aarch64-apple-darwin".into()
-    } else {
-        format!("{}-{}", std::env::consts::ARCH, std::env::consts::OS)
-    }
-}
-
-fn check_platform_capability(
-    id: &str,
-    launch: u64,
-    target: &str,
-) -> Result<availability::CapabilityInfo, availability::AvailabilityError> {
-    use availability::{denied, unavailable, unsupported, DenialReason, UnavailableReason};
-    use CapabilityCheckErrorKind::*;
-
-    let check = || -> Result<_, CapabilityCheckFailure> {
-        if id.is_empty() {
-            return Err(CapabilityCheckFailure::new(Indeterminate));
-        }
-        if target != "aarch64-apple-darwin" {
-            return Err(CapabilityCheckFailure::new(TargetUnsupported));
-        }
-        let descriptor = CapabilityRegistry::registry()
-            .describe(id)
-            .map_err(|_| CapabilityCheckFailure::new(NotRegistered))?;
-        let required = if id == TCP_CONNECT_CAPABILITY {
-            StageId::Stable
-        } else {
-            descriptor.stage()
-        };
-        check_registered_capability_for_launch(launch, &descriptor, required, "native")?;
-        Ok(availability::CapabilityInfo {
-            id: descriptor.id.clone(),
-            profile: target.into(),
-            provider: availability::provider_label(&descriptor.metadata().provider),
-        })
-    };
-    check().map_err(|failure| {
-        let mut error = match failure.kind {
-            PermissionDenied if failure.policy_denied => denied(id, DenialReason::PolicyDenied),
-            PermissionDenied => denied(id, DenialReason::MissingGrant),
-            StageInsufficient => denied(id, DenialReason::StageMismatch),
-            TargetUnsupported => unsupported(id, target),
-            NotRegistered | ProviderUnavailable => {
-                unavailable(id, UnavailableReason::ProviderMissing)
-            }
-            Indeterminate => unavailable(id, UnavailableReason::Indeterminate),
-        };
-        error.profile = Some(target.into());
-        error.message = format!(
-            "std.platform.capability / std.platform.require: {}",
-            error.message
-        );
-        error
-    })
-}
-
-#[no_mangle]
-pub extern "C" fn reml_profile_platform_capability_v2(
-    id: reml_string_t,
-    launch: u64,
-) -> *mut c_void {
-    let id = unsafe { decode_id(id) }.unwrap_or_default();
-    let outcome = check_platform_capability(&id, launch, &platform_target());
-    availability_status(&outcome).into_source_value()
-}
-
-#[no_mangle]
-pub extern "C" fn reml_profile_platform_capability_detail_v1(
-    id: reml_string_t,
-    launch: u64,
-) -> *mut c_void {
-    let id = unsafe { decode_id(id) }.unwrap_or_default();
-    let target = platform_target();
-    let outcome = check_platform_capability(&id, launch, &target);
-    capability_detail_value(&id, &target, outcome)
-}
-
-#[no_mangle]
-pub extern "C" fn reml_profile_platform_require_v2(id: reml_string_t, launch: u64) -> *mut c_void {
-    let id = unsafe { decode_id(id) }.unwrap_or_default();
-    match check_platform_capability(&id, launch, &platform_target()) {
-        Ok(info) => unsafe { crate::reml_result_ok_payload(capability_info_value(info)) },
-        Err(error) => unsafe { crate::reml_result_err_payload(availability_error_value(error)) },
-    }
 }
 
 #[no_mangle]
@@ -801,99 +625,10 @@ mod tests {
     }
 
     #[test]
-    fn capability_queries_are_read_only_and_classified() {
-        assert_eq!(capability("denied.fixture"), CapabilityStatus::Denied);
-        assert_eq!(
-            capability("unsupported.fixture"),
-            CapabilityStatus::Unsupported
-        );
-        assert_eq!(capability("missing.fixture"), CapabilityStatus::Unavailable);
-        assert_eq!(
-            require("denied.fixture").expect_err("denied").code,
-            "availability.denied"
-        );
-        assert_eq!(
-            require("unsupported.fixture")
-                .expect_err("unsupported")
-                .code,
-            "availability.unsupported"
-        );
-    }
-
-    #[test]
-    fn platform_availability_uses_launch_stage_provider_and_target() {
-        use crate::launch_capability_abi::{
-            reml_capture_launch_capabilities_v1, reml_release_launch_capabilities_v1,
-            with_native_launch_capabilities,
-        };
-        use availability::{DenialReason, UnavailableReason};
-        let target = "aarch64-apple-darwin";
-        let id = TCP_CONNECT_CAPABILITY;
-        let capture = |grants: &str| {
-            with_native_launch_capabilities(grants.to_owned(), || {
-                reml_capture_launch_capabilities_v1()
-            })
-        };
-        let permitted = capture("net.tcp.connect@stable");
-        let denied = capture("");
-        let beta = capture("net.tcp.connect@beta");
-        let info = check_platform_capability(id, permitted, target).unwrap();
-        assert_eq!(info.id, id);
-        assert_eq!(info.profile, target);
-        assert_eq!(info.provider, "core");
-
-        for (id, launch, target, status, denial_reason, unavailable_reason) in [
-            (
-                id,
-                denied,
-                target,
-                CapabilityStatus::Denied,
-                Some(DenialReason::MissingGrant),
-                None,
-            ),
-            (
-                id,
-                beta,
-                target,
-                CapabilityStatus::Denied,
-                Some(DenialReason::StageMismatch),
-                None,
-            ),
-            (
-                id,
-                0,
-                target,
-                CapabilityStatus::Unavailable,
-                None,
-                Some(UnavailableReason::Indeterminate),
-            ),
-            (
-                "absent.fixture",
-                permitted,
-                target,
-                CapabilityStatus::Unavailable,
-                None,
-                Some(UnavailableReason::ProviderMissing),
-            ),
-            (
-                id,
-                permitted,
-                "x86_64-linux",
-                CapabilityStatus::Unsupported,
-                None,
-                None,
-            ),
-        ] {
-            let outcome = check_platform_capability(id, launch, target);
-            assert_eq!(availability_status(&outcome), status);
-            let error = outcome.unwrap_err();
-            assert_eq!(error.capability, id);
-            assert_eq!(error.profile.as_deref(), Some(target));
-            assert_eq!(error.denial_reason, denial_reason);
-            assert_eq!(error.unavailable_reason, unavailable_reason);
-        }
-        for launch in [permitted, denied, beta] {
-            reml_release_launch_capabilities_v1(launch);
+    fn provider_check_rejects_denied_unsupported_and_missing_ids() {
+        for id in ["denied.fixture", "unsupported.fixture", "missing.fixture"] {
+            assert!(!provider_registered(id), "{id}");
+            assert!(open(&PlatformRequest::deterministic(id)).is_err());
         }
     }
 

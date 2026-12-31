@@ -127,8 +127,10 @@ impl PackageTypes {
             std::borrow::Cow::Borrowed(name)
         };
         if let Some(names) = self.names.get(package_id) {
+            // 標準と同じ名前のモジュールの型は、公開資料に `package.base.x.T` と書かれている。
+            let path = name.strip_prefix("package.").unwrap_or(&name);
             if let Some(visible) = names
-                .get(name.as_ref())
+                .get(path)
                 .or_else(|| names.get(&format!("{module_path}.{name}")))
             {
                 return Some(visible);

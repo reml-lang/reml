@@ -160,7 +160,7 @@ pub fn validate_source_symbol_inventory(
             || entry
                 .canonical_paths
                 .iter()
-                .any(|path| !path.starts_with("std."))
+                .any(|path| !crate::stdlib_api::is_library_path(path))
         {
             return Err(format!(
                 "source symbol metadata不備: {}:{}",

@@ -320,12 +320,7 @@ pub extern "C" fn Iter_u002Edrop(iter_ptr: *mut c_void, count: i64) -> *mut c_vo
     };
     let count = count.max(0) as usize;
     let values = values.into_iter().skip(count).collect::<Vec<_>>();
-    let result = runtime_box_iter_values_borrowed(values);
-    #[cfg(feature = "iter_ffi_exports")]
-    unsafe {
-        crate::prelude::iter::ffi::inherit_materialized_collector_audit(result, &[iter_ptr])
-    };
-    result
+    runtime_box_iter_values_borrowed(values)
 }
 
 #[export_name = "reml_std_collections_iter_drop"]
@@ -347,12 +342,7 @@ pub extern "C" fn Iter_u002Etake(iter_ptr: *mut c_void, count: i64) -> *mut c_vo
     };
     let count = count.max(0) as usize;
     let values = values.into_iter().take(count).collect::<Vec<_>>();
-    let result = runtime_box_iter_values_borrowed(values);
-    #[cfg(feature = "iter_ffi_exports")]
-    unsafe {
-        crate::prelude::iter::ffi::inherit_materialized_collector_audit(result, &[iter_ptr])
-    };
-    result
+    runtime_box_iter_values_borrowed(values)
 }
 
 #[export_name = "reml_std_collections_iter_take"]
@@ -381,12 +371,7 @@ pub extern "C" fn Iter_u002Ezip(left: *mut c_void, right: *mut c_void) -> *mut c
             let mut fields = [lhs, rhs];
             values.push(unsafe { reml_tuple_from(fields.len() as i64, fields.as_mut_ptr()) });
         }
-        let result = runtime_box_iter_values(values);
-        #[cfg(feature = "iter_ffi_exports")]
-        unsafe {
-            crate::prelude::iter::ffi::inherit_materialized_collector_audit(result, &[left, right])
-        };
-        result
+        runtime_box_iter_values(values)
     })
 }
 

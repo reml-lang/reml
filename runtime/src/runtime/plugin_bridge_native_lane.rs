@@ -182,17 +182,6 @@ impl NativePluginExecutionBridge {
     }
 
     #[cfg(reml_native_plugin_host)]
-    pub(crate) fn with_scheduler_api<T>(
-        &self,
-        call: impl FnOnce(reml_contracts::realtime_plugin::SchedulerApiV1) -> T,
-    ) -> Result<T, PluginError> {
-        let id = reml_contracts::realtime_plugin::PLUGIN_ID;
-        let slot = self.instance(id)?;
-        let native = slot.call(id)?;
-        Ok(call(native.instance().scheduler()?))
-    }
-
-    #[cfg(reml_native_plugin_host)]
     pub(crate) fn with_process_pipes<T>(
         &self,
         call: impl FnOnce(reml_contracts::resource_plugin::ProcessPipeApiV1) -> T,

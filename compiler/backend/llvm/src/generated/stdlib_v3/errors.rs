@@ -15,12 +15,7 @@ pub(crate) struct GeneratedV3Route {
 
 #[rustfmt::skip]
 pub(crate) const ROUTES: &[GeneratedV3Route] = &[
-    GeneratedV3Route { id: 17058756364615709411, surface_key: "value:std.errors.availability.denied", canonical_path: "std.errors.availability.denied", route: "direct_native", abi_key: Some("abi:value:std.errors.availability.denied"), symbol: Some("reml_std_errors_availability_denied_v1"), hook_key: None },
-    GeneratedV3Route { id: 9627249467437965991, surface_key: "value:std.errors.availability.require", canonical_path: "std.errors.availability.require", route: "direct_native", abi_key: Some("abi:value:std.errors.availability.require"), symbol: Some("reml_std_errors_availability_require_v1"), hook_key: None },
-    GeneratedV3Route { id: 125746527215206906, surface_key: "value:std.errors.availability.unavailable", canonical_path: "std.errors.availability.unavailable", route: "direct_native", abi_key: Some("abi:value:std.errors.availability.unavailable"), symbol: Some("reml_std_errors_availability_unavailable_v1"), hook_key: None },
-    GeneratedV3Route { id: 9867482562487608591, surface_key: "value:std.errors.availability.unsupported", canonical_path: "std.errors.availability.unsupported", route: "direct_native", abi_key: Some("abi:value:std.errors.availability.unsupported"), symbol: Some("reml_std_errors_availability_unsupported_v1"), hook_key: None },
     GeneratedV3Route { id: 2509319691198161317, surface_key: "value:std.errors.diagnostic.add_hint", canonical_path: "std.errors.diagnostic.add_hint", route: "custom_llvm", abi_key: Some("abi:value:std.errors.diagnostic.add_hint"), symbol: Some("reml_std_errors_diagnostic_add_hint_v1"), hook_key: Some("std-errors-diagnostic-add-hint.lowering-v1") },
-    GeneratedV3Route { id: 2846134618616621825, surface_key: "value:std.errors.diagnostic.attach_audit", canonical_path: "std.errors.diagnostic.attach_audit", route: "custom_llvm", abi_key: Some("abi:value:std.errors.diagnostic.attach_audit"), symbol: Some("reml_std_errors_diagnostic_attach_audit_v1"), hook_key: Some("std-errors-diagnostic-attach-audit.lowering-v1") },
     GeneratedV3Route { id: 15289865529650216671, surface_key: "value:std.errors.diagnostic.builder", canonical_path: "std.errors.diagnostic.builder", route: "custom_llvm", abi_key: Some("abi:value:std.errors.diagnostic.builder"), symbol: Some("reml_std_errors_diagnostic_builder_v1"), hook_key: Some("std-errors-diagnostic-builder.lowering-v1") },
     GeneratedV3Route { id: 10861894690643556019, surface_key: "value:std.errors.diagnostic.emit", canonical_path: "std.errors.diagnostic.emit", route: "custom_llvm", abi_key: Some("abi:value:std.errors.diagnostic.emit"), symbol: Some("reml_std_errors_diagnostic_emit_v1"), hook_key: Some("std-errors-diagnostic-emit.lowering-v1") },
     GeneratedV3Route { id: 17247590980697266247, surface_key: "value:std.errors.diagnostic.finish", canonical_path: "std.errors.diagnostic.finish", route: "custom_llvm", abi_key: Some("abi:value:std.errors.diagnostic.finish"), symbol: Some("reml_std_errors_diagnostic_finish_v1"), hook_key: Some("std-errors-diagnostic-finish.lowering-v1") },
@@ -79,12 +74,11 @@ pub(crate) struct GeneratedV3TypeLifecycle {
     pub drop_strategy: &'static str,
     pub retain_symbol: Option<&'static str>,
     pub release_symbol: Option<&'static str>,
-    pub backend_lowering_status: &'static str,
 }
 
 #[rustfmt::skip]
 pub(crate) const TYPE_LIFECYCLES: &[GeneratedV3TypeLifecycle] = &[
-    GeneratedV3TypeLifecycle { canonical_name: "std.errors.DiagnosticBuilder", source_name: "DiagnosticBuilder", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "scope-release", retain_symbol: None, release_symbol: Some("reml_std_errors_diagnostic_builder_release_v1"), backend_lowering_status: "connected-p50-c1" },
+    GeneratedV3TypeLifecycle { canonical_name: "std.errors.DiagnosticBuilder", source_name: "DiagnosticBuilder", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "scope-release", retain_symbol: None, release_symbol: Some("reml_std_errors_diagnostic_builder_release_v1") },
 ];
 
 pub(crate) fn resolve_type_lifecycle(

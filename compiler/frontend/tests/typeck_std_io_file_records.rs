@@ -108,11 +108,11 @@ fn file_records_reject_mistyped_and_unknown_fields() {
 fn canonical_file_operations_use_file_options_and_metadata() {
     let report = typecheck_source(
         r#"
-fn create_file(path: Path, options: FileOptions) -> Result<File, IoError> !{io, io_blocking} {
+fn create_file(path: Path, options: FileOptions) -> Result<File, IoError> !{io, io.blocking} {
   std.io.create(path, options)
 }
 
-fn read_metadata(path: Path) -> Result<FileMetadata, IoError> !{io, io_blocking} {
+fn read_metadata(path: Path) -> Result<FileMetadata, IoError> !{io, io.blocking} {
   std.io.fs.metadata(path)
 }
 "#,

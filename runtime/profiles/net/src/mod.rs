@@ -561,13 +561,13 @@ pub extern "C" fn reml_profile_net_tcp_connect_v2(
                 started.elapsed(),
                 Some(key),
             );
-            let detail = crate::system_capability_abi::box_capability_check_error(
-                TCP_CONNECT_CAPABILITY,
-                Some(TCP_CONNECT_STAGE),
-                "native",
-                failure,
+            return crate::net_error_abi::net_error_result(
+                crate::net_error_abi::NetErrorKindTag::PermissionDenied,
+                "TCP connection capability check failed",
+                key,
+                false,
+                std::ptr::null_mut(),
             );
-            return crate::net_error_abi::net_capability_denial_result(detail, key);
         }
         let peer = crate::net_address_abi::portable_socket_address_from_value(address);
         let result = guarded(|| match connect_tcp_socket(peer, options) {

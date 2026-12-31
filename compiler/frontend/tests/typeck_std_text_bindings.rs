@@ -436,36 +436,6 @@ fn main() -> string {
 }
 
 #[test]
-fn std_text_doc_extension_bindings_are_typechecked() {
-    let report = typecheck_source(
-        r#"
-use std.text.doc as Doc
-
-fn main() -> string {
-  let source = "/// add\nfn add(a: Int, b: Int) -> Int {{ a + b }}"
-  match Doc.extract(source) with
-  | Ok(page) -> {
-      let _ = Doc.render_html(page)
-      let _ = Doc.run_doctest(page)
-      Doc.render_markdown(page)
-    }
-  | Err(_) -> "doc:error"
-}
-"#,
-    );
-
-    assert!(
-        report.violations.is_empty(),
-        "Text.doc extension binding で違反が出ないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
 fn std_text_regex_extension_bindings_are_typechecked() {
     let report = typecheck_source(
         r#"

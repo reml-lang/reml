@@ -47,12 +47,10 @@ fn collections_operation_records_expose_canonical_fields() {
     assert_success(
         r#"
 fn outcome_value(value: CollectOutcome<int>) -> int { value.value }
-fn outcome_audit(value: CollectOutcome<int>) -> std.system.audit.AuditEnvelope { value.audit }
 
 fn error_kind(value: CollectError) -> CollectErrorKind { value.kind }
 fn error_message(value: CollectError) -> string { value.message }
 fn error_detail(value: CollectError) -> Option<string> { value.detail }
-fn error_audit(value: CollectError) -> std.system.audit.AuditEnvelope { value.audit }
 fn error_key(value: CollectError) -> Option<string> { value.key }
 fn error_capability(value: CollectError) -> Option<string> { value.capability }
 
@@ -141,7 +139,7 @@ fn bad(value: TryCollectError<string, int>) -> int =
 #[test]
 fn operation_generated_records_cannot_be_forged_with_literals() {
     for source in [
-        r#"fn bad(audit: std.system.audit.AuditEnvelope) -> CollectOutcome<int> { { value: 1, audit } }"#,
+        r#"fn bad() -> CollectOutcome<int> { { value: 1 } }"#,
         r#"fn bad(kind: GeneratorErrorKind) -> GeneratorError { { kind, message: "forged" } }"#,
     ] {
         let report = typecheck_source(source);

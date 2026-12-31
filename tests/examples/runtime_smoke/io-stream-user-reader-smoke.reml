@@ -12,7 +12,7 @@ impl Reader for Source {
   }
 }
 
-fn main() -> int !{io, io_blocking, write, panic, read} {
+fn main() -> int !{io, io.blocking, write, panic, read} {
   let exact = Result.is_ok(IO.stream.read_exact(Source(0), 4))
   let short = Result.is_err(IO.stream.read_exact(Source(0), 5))
   if exact && short then 0 else 1

@@ -1,11 +1,9 @@
 //! Compatibility facade for the `std.io` effect handler.
 //!
 //! Connects the existing `FileOptions` and `File` APIs to
-//! the specification's `IoOpenMode`, `IoHandle`, and `IoLogEvent`.
+//! the specification's `IoOpenMode` and `IoHandle`.
 
-use std::path::{Path, PathBuf};
-
-use crate::prelude::ensure::DiagnosticSeverity;
+use std::path::Path;
 
 use super::{File, FileOptions, IoResult};
 
@@ -37,67 +35,6 @@ impl IoHandle {
     /// Returns the raw identifier.
     pub fn raw(self) -> u64 {
         self.0
-    }
-}
-
-/// Audit event passed to `log_io`.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct IoLogEvent {
-    /// Operation name, such as `config.load`.
-    pub operation: String,
-    /// Target path.
-    pub path: Option<PathBuf>,
-    /// Number of bytes processed.
-    pub bytes: Option<u64>,
-    /// Capability used by the operation.
-    pub capability: Option<String>,
-    /// Audit severity.
-    pub severity: DiagnosticSeverity,
-    /// Additional message.
-    pub message: Option<String>,
-}
-
-impl IoLogEvent {
-    /// Creates a minimal event.
-    pub fn new(operation: impl Into<String>) -> Self {
-        Self {
-            operation: operation.into(),
-            path: None,
-            bytes: None,
-            capability: None,
-            severity: DiagnosticSeverity::Info,
-            message: None,
-        }
-    }
-
-    /// Attaches the path.
-    pub fn with_path(mut self, path: impl Into<PathBuf>) -> Self {
-        self.path = Some(path.into());
-        self
-    }
-
-    /// Attaches the byte count.
-    pub fn with_bytes(mut self, bytes: u64) -> Self {
-        self.bytes = Some(bytes);
-        self
-    }
-
-    /// Attaches the capability.
-    pub fn with_capability(mut self, capability: impl Into<String>) -> Self {
-        self.capability = Some(capability.into());
-        self
-    }
-
-    /// Sets the severity.
-    pub fn with_severity(mut self, severity: DiagnosticSeverity) -> Self {
-        self.severity = severity;
-        self
-    }
-
-    /// Sets a supplemental message.
-    pub fn with_message(mut self, message: impl Into<String>) -> Self {
-        self.message = Some(message.into());
-        self
     }
 }
 

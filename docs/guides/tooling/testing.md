@@ -16,17 +16,17 @@ reml test --report json "$source_file"
 
 ## スナップショットを承認する
 
-通常のテストでは保存済みの期待値と観測値を比較します。意図した変更を反映する場合は、対象のテストとスナップショットを1件ずつ指定します。
+通常のテストでは保存済みの期待値と観測値を比較します。意図した変更は1件ずつ承認して反映します。
+
+`official.testing.snapshot` を使うテストに `Update` を指定して実行すると、更新候補を保存領域の外に作ります。 [候補の作り方](../../../libraries/plugins/testing/reference.md#5-snapshot-filesystem-policy)
 
 ```sh
-reml test --update-snapshots --id "$test_id" --snapshot-name "$snapshot_name" \
-  --candidate "$candidate_file" "$source_file"
 reml test --apply-snapshot "$candidate_file" --approve-digest "$approved_sha256"
 ```
 
-1行目で更新候補をスナップショット保存領域の外に生成します。期待値との不一致があると、候補を作成しても終了コードは1です。保存先と差分を確認し、出力されたSHA-256を承認してから2行目を実行し、該当するテストを再実行します。 [候補と承認の契約](../../../tools/reml/reference/package-manager-cli.md#スナップショットの候補と承認)
+保存先と差分を確認し、候補のSHA-256を承認してからこのコマンドを実行し、該当するテストを再実行します。 [候補と承認の契約](../../../tools/reml/reference/package-manager-cli.md#スナップショットの候補と承認)
 
-診断JSONを比較するテストでは、診断コードと位置、正規化したファイルパスを基準にします。表示を検査する場合はテキストの期待値も置きます。 [CLI診断の出力と検証](diagnostic-format.md) [テストAPI](../../../libraries/std/tools/reference.md#53-snapshotとgoldencase)
+診断JSONを比較するテストでは、診断コードと位置、正規化したファイルパスを基準にします。表示を検査する場合はテキストの期待値も置きます。 [CLI診断の出力と検証](diagnostic-format.md) [テストAPI](../../../libraries/std/testing/reference.md)
 
 処理系の旧E2E手順と開発初期のスナップショット運用はこのファイルのGit履歴から参照できます。現在の開発環境とツールは[コンパイラのREADME](../../../compiler/README.md)と[CIツールのREADME](../../../dev/ci/README.md)を参照してください。
 

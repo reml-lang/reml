@@ -18,7 +18,7 @@ function normalize(name) {
 
 function matches(entry, query) {
   const discovery = entry.discovery ?? {};
-  const preferred = [entry.sourcePath, entry.displayName, entry.canonicalName]
+  const preferred = [entry.sourcePath, entry.canonicalName]
     .filter(Boolean).map(normalize);
   const legacy = (discovery.legacyNames ?? []).map(normalize);
   const terms = (discovery.keywords ?? []).map(normalize);
@@ -41,7 +41,7 @@ function appendResult(entry, query, names) {
   const discovery = entry.discovery ?? {};
   const row = document.createElement('tr');
   const api = append(row, 'td', '');
-  const label = entry.sourcePath ?? entry.displayName;
+  const label = entry.sourcePath;
   if (discovery.definition) {
     append(api, 'a', label).href = discovery.definition;
   } else {
@@ -49,7 +49,7 @@ function appendResult(entry, query, names) {
   }
   const legacy = (discovery.legacyNames ?? []).find((name) => normalize(name) === query);
   if (legacy && normalize(entry.canonicalName) !== query) {
-    append(api, 'small', `互換名 ${legacy} の移行先 ${entry.displayName}`);
+    append(api, 'small', `互換名 ${legacy} の移行先 ${entry.sourcePath}`);
   }
   for (const related of discovery.related ?? []) {
     const name = names.get(related) ?? related;
@@ -58,6 +58,7 @@ function appendResult(entry, query, names) {
   const usage = append(row, 'td', '');
   if (discovery.package) append(usage, 'small', `必要な依存 ${discovery.package}`);
   if (discovery.use) append(usage, 'code', discovery.use);
+  else append(usage, 'small', `場所 ${entry.namespace}`);
   if (discovery.dependencyAlias) {
     append(usage, 'small', `package(${discovery.dependencyAlias}) は依存ロックで選んだ別名に置き換えます。`);
   }
@@ -67,19 +68,19 @@ function appendResult(entry, query, names) {
 }
 
 try {
-  const data = JSON.parse(document.querySelector('#api-reference-data').textContent);
+  const entries = JSON.parse(document.querySelector('#api-reference-data').textContent);
   const requestedTarget = new URLSearchParams(location.search).get('target');
   if (Array.from(target.options).some((option) => option.value === requestedTarget)) {
     target.value = requestedTarget;
   }
-  const names = new Map(data.entries.map((entry) => [entry.canonicalName, entry.sourcePath ?? entry.displayName]));
+  const names = new Map(entries.map((entry) => [entry.canonicalName, entry.sourcePath]));
   const render = () => {
     const query = normalize(input.value);
-    const rows = data.entries.flatMap((entry) => {
+    const rows = entries.flatMap((entry) => {
       const score = matches(entry, query);
       return score === null ? [] : [{ entry, score }];
     }).sort((left, right) => left.score - right.score);
-    count.textContent = `${rows.length} / ${data.counts.searchableApis}`;
+    count.textContent = `${rows.length} / ${entries.length}`;
     body.replaceChildren(...rows.slice(0, 500).map(({ entry }) => appendResult(entry, query, names)));
   };
   const followLink = () => {

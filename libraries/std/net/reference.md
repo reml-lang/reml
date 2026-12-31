@@ -15,7 +15,7 @@
 | ステータス | ドラフト |
 | 効果タグ | `effect {net}`, `effect {io}`, `effect {io.async}` |
 | 正準名 | `std.net` |
-| 契約参照モジュール | `std.errors.diagnostic`, `std.system.diagnostics`, `std.system.audit`, `std.system.runtime`, `std.concurrency`, `std.io`, `std.text`, `std.platform.*` |
+| 契約参照モジュール | `std.errors.diagnostic`, `std.concurrency`, `std.io`, `std.text`, `std.platform.*` |
 | 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.io`](../io/reference.md), [`std.errors`](../errors/reference.md), [`std.system`](../system/reference.md), [`std.concurrency`](../concurrency/reference.md) |
 
 「ドラフト」は文書の成熟度を示す。個別APIの公開契約・実装状況・engine / targetごとの検証範囲は、それぞれの本文と対応記録で確認する。章の分類だけから、すべての操作が未実装または全面対応済みとは判断しない。
@@ -31,8 +31,8 @@
 - 本章は `std.net` の正本章である。
 - `std.net` は URL、HTTP、socket、naming の入口であり、移植的ネットワーク API の正本を担う。
 - 安全性優先で、失敗は `Result` と明示的な error 型で返す。
-- diagnostics の基本モデルは `std.errors.diagnostic`、report / transport は `std.system.diagnostics`、監査相関は `std.system.audit` を参照する。
-- capability gate や実行環境への接続は `std.system.runtime` を参照し、async transport や timeout / retry 運用は `std.concurrency.*` を参照する。
+- diagnostics の基本モデルは `std.errors.diagnostic`、report / transport は診断の出力、監査相関は監査の記録を参照する。
+- capability gate や実行環境への接続は能力の検査を参照し、async transport や timeout / retry 運用は `std.concurrency.*` を参照する。
 - socket や handle が platform と接続しても、移植的ネットワーク API の意味論自体は本章に残す。
 - HTTP サーバーや TLS の厚い抽象は後続段階で拡張する。
 
@@ -40,8 +40,8 @@
 | --- | --- | --- |
 | URL、名前・アドレス、HTTP、TCP / UDPの基本契約 | 本章の[アドレス・名前解決・URL](#5-アドレス名前解決url)以降 | 公開入口、型・失敗・所有権、個別の利用条件 |
 | 診断の基本モデル | [`std.errors.diagnostic`](../errors/reference.md#8-stderrorsdiagnostic) | 失敗を共通診断へ写すモデル |
-| 診断の提示・report / transportと監査相関 | [`std.system`](../system/reference.md) | `std.system.diagnostics`と`std.system.audit`の責務 |
-| capability gateと実行環境への接続 | [std.system §22](../system/reference.md#22-stdsystemruntime-stage-と-capability-検証) | 要求・grant・Stageと検証主体 |
+| 診断の提示・report / transportと監査相関 | [`std.system`](../../../runtime/reference/diagnostics-audit-capabilities.md) | 診断の出力と監査の記録の責務 |
+| capability gateと実行環境への接続 | [std.system §22](../../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証) | 要求・grant・Stageと検証主体 |
 | async transport、timeout / retry、scheduler / pool運用 | [`std.concurrency`](../concurrency/reference.md) | ネットワーク操作と非同期運用の境界 |
 | OS固有のsocket・handleと内部provider | [`std.platform`](../platform/reference.md) | 移植的な意味論とOS固有契約の接続 |
 
@@ -118,19 +118,19 @@
 
 `std.net` の API は原則として `effect {net}` を要求し、必要に応じて `effect {io}` / `effect {io.async}` を併記する。
 
-- `effect {net}` を伴う操作は `std.system.audit` の metadata に `net.*` キーを残す。
+- `effect {net}` を伴う操作は監査の記録の metadata に `net.*` キーを残す。
 - `std.net.url.parse` / `build` は `@pure` とし、URL 解析だけでは `effect {net}` を要求しない。
 - 初期 capability は `net.http.client`, `net.tcp.connect`, `net.tcp.listen`, `net.udp.bind`, `net.udp.send` を対象とする。
-- capability gate の詳細は `std.system.runtime` を参照し、本章はネットワーク側の最小 capability 語彙を定義する。
+- capability gate の詳細は能力の検査を参照し、本章はネットワーク側の最小 capability 語彙を定義する。
 
 | 確認する条件 | 読み分けること | 詳細への入口 |
 | --- | --- | --- |
 | `effect {net}` | DNS・接続・送受信などの作用と、純粋な解析・整形を区別する | [URL の解析と構築](#url-の解析と構築)・[アドレスと名前解決](#アドレスと名前解決)と各操作の契約 |
 | `effect {io}` / `effect {io.async}` | 必要な追加効果を操作ごとに確認する。本章の3タグを全呼出しへ一律に課さない | 個別APIの署名・利用条件、[効果と Capability](../../../spec/control/effects.md) |
 | `@pure` | 上記の`parse` / `build`はURL解析だけでは`net`を要求しない。他の操作も個別の純粋性の規定を読む | [URL の解析と構築](#url-の解析と構築)と[アドレスと名前解決](#アドレスと名前解決) |
-| capability | 初期5語彙、各操作の要求、実際のgrantとStageを分けて確認する | [std.system §22](../system/reference.md#22-stdsystemruntime-stage-と-capability-検証)と各操作の契約 |
-| 監査 | `net`を伴う操作の監査metadataと、通信そのものの結果を区別する | [§10の監査ログと診断キー](#10-監査ログと診断キー)、[`std.system.audit`](../system/reference.md) |
-| 実行環境 | 効果・権限の条件に加え、利用するAPI・provider・engine / targetの提供範囲を確認する | 個別APIの契約と[std.system §22](../system/reference.md#22-stdsystemruntime-stage-と-capability-検証) |
+| capability | 初期5語彙、各操作の要求、実際のgrantとStageを分けて確認する | [std.system §22](../../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証)と各操作の契約 |
+| 監査 | `net`を伴う操作の監査metadataと、通信そのものの結果を区別する | [§10の監査ログと診断キー](#10-監査ログと診断キー)、[監査の記録](../../../runtime/reference/diagnostics-audit-capabilities.md) |
+| 実行環境 | 効果・権限の条件に加え、利用するAPI・provider・engine / targetの提供範囲を確認する | 個別APIの契約と[std.system §22](../../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証) |
 
 例えば、`Url.parse`による解析と、そのURLを使う接続は別の操作である。解析が`@pure`であることから、接続側の効果やcapabilityを省略できるとは判断しない。
 
@@ -743,14 +743,13 @@ enum NetErrorKind =
   | PermissionDenied
   | ProtocolViolation
   | Unsupported
-  | CapabilityDenied(CapabilityCheckError)
 ```
 
 **失敗値の読み方。**
 
 | フィールド | 型 | 役割 |
 | --- | --- | --- |
-| `kind` | `NetErrorKind` | 操作の失敗を表す。権限判定の失敗は `CapabilityDenied` に型付きの理由を保持する |
+| `kind` | `NetErrorKind` | 操作の失敗を表す。権限の不足は `PermissionDenied` |
 | `message` | `string` | 失敗の説明を保持する |
 | `diagnostic_key` | `string` | 診断キーを保持し、診断への射影時に対応を確認する |
 | `retryable` | `bool` | 呼出し側がretry policyを判断する材料とする |
@@ -758,13 +757,13 @@ enum NetErrorKind =
 
 `NetError`はネットワーク操作が生成する読み取り専用recordである。フィールドを投影できるが、raw record literalによる構築や再代入は認めない。owned recordは文字列と内部の`Url` ownerを再帰所有する。
 
-`NetErrorKind` は上記の閉じた和型です。従来の9分類はそれぞれのタグを保持し、N98の `CapabilityDenied` が権限判定の詳細を運びます。旧綴りの経緯と現行catalog・frontendでの受理範囲は、P13とP20bの記録を参照します。 [P13の決定](decisions/p13-011-net-reopen-judgment.md)
+`NetErrorKind` は上記の閉じた和型です。権限の不足は `PermissionDenied` で表します。旧綴りの経緯と現行catalog・frontendでの受理範囲は、P13とP20bの記録を参照します。 [P13の決定](decisions/p13-011-net-reopen-judgment.md)
 
 **適用範囲と呼出し側の責務。**
 
 - `NetError` は TCP / UDP / HTTP 下位失敗の共通基底として扱う。
 - `retryable` は呼び出し側の retry policy 判定に使う。
-- diagnostics への射影は `std.errors.diagnostic` / `std.system.diagnostics` を参照し、本章に report transport を持ち込まない。
+- diagnostics への射影は `std.errors.diagnostic` / 診断の出力を参照し、本章に report transport を持ち込まない。
 
 `retryable`を使った具体的な再試行手順は呼出し側のpolicyであり、本節は自動再試行を定めない。分類・キー・URLの診断射影、旧綴りとABIの整合は実行台帳のF370で追跡する。
 
@@ -774,7 +773,7 @@ enum NetErrorKind =
 
 **最小語彙と初期イベント。**
 
-- `Diagnostic.domain = Net` を既定とし、`std.system.audit` の metadata には `net.url`, `net.method`, `net.status`, `net.request_bytes`, `net.response_bytes`, `net.elapsed_ms`, `net.peer`, `net.listen_port` の該当項目を残す。
+- `Diagnostic.domain = Net` を既定とし、監査の記録の metadata には `net.url`, `net.method`, `net.status`, `net.request_bytes`, `net.response_bytes`, `net.elapsed_ms`, `net.peer`, `net.listen_port` の該当項目を残す。
 - `event.kind` は `net.http.start`, `net.http.request`, `net.http.response`, `net.http.finish`, `net.tcp.connect`, `net.tcp.listen`, `net.udp.bind`, `net.udp.send` を初期イベント集合とする。
 
 | metadataのまとまり | 該当するキー |
@@ -799,7 +798,7 @@ enum NetErrorKind =
 
 `net.outcome` は応答受信完了 `response_complete`、通信失敗 `transport_error`、期限切れ `timed_out`、利用者による取消し `cancelled`、試行前の入力や権限の拒否 `rejected` のいずれかとする。全本文を受け取った後に公式APIの本文制限やJSON変換で失敗した場合は `response_complete` と該当の `error.code` を併記する。呼び出しの通信結果は終了イベントから集計する。 [採用仕様 N92](decisions/rationale.md#n92-ネットワーク監査の相関と終了結果の集計) [監査集計の手順](../../../docs/guides/tooling/audit-metrics.md#httpの終了結果の集計)
 
-**ネイティブの `profile.net.tcp.connect`。** 提供元では、`net.tcp.connect` の登録、現在の実行への付与、Stable以上のStage、`net` の許可範囲と提供状態を接続直前に照合する。[`std.system.runtime.check_capability`](../system/reference.md#22-stdsystemruntime-stage-と-capability-検証) と同じ判定を使い、拒否は `NetErrorKind.CapabilityDenied(CapabilityCheckError)` を持つ `NetError` として返す。照会後に登録が変わった場合や、照会を省略して接続した場合にも、操作を開始する時点の条件を使う。権限を確認した後にOSが接続を拒否した場合は `NetErrorKind.ConnectionRefused` を返す。関数自体に `@requires_capability` がある場合は、関数に入る前の権限照合も行う。
+**ネイティブの `profile.net.tcp.connect`。** 提供元では、`net.tcp.connect` の登録、現在の実行への付与、Stable以上のStage、`net` の許可範囲と提供状態を接続直前に照合する。拒否は `NetErrorKind.PermissionDenied` を持つ `NetError` として返す。権限を確認した後にOSが接続を拒否した場合は `NetErrorKind.ConnectionRefused` を返す。関数自体に `@requires_capability` がある場合は、関数に入る前の権限照合も行う。
 
 `REML_EFFECT_LOG_PATH` で効果ログを指定すると、`capability_check` と `net.tcp.connect` を共通の `capability.id` で追える。関数に入る前の判定は `capability.source = "native-launch"`、接続開始時の判定は `capability.source = "native-operation"` とし、要求Stageと取得できたStageを記録する。提供元から返す接続結果の `net.outcome` は `success` または `error` とし、失敗時は返した診断キーを `error.code` に記録する。入力が数値ソケットアドレスのため `net.url` は `null` とし、権限を確認して接続先を得られた場合は `net.peer` に記録する。
 

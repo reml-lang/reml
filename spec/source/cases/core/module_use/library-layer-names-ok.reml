@@ -1,0 +1,14 @@
+// 層の名前 `base` と `vendor` は、`use` の起点になり、変数の名前にも使える。
+use base.intrinsics as C
+
+type Inner = { is_null: int }
+type Outer = { intrinsics: Inner }
+
+fn first(address: CPtr<C.Held<int>>) -> CPtr<C.Held<int>> = address
+
+fn main() -> int = {
+  let base: Outer = { intrinsics: { is_null: 3 } }
+  let vendor = { x: { y: 1 } }
+  println("{base.intrinsics.is_null} {vendor.x.y}")
+  0
+}

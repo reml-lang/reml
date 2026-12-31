@@ -1,36 +1,20 @@
 module Book.V10.StreamSurface
 
-use std.concurrency.resource
+use std.concurrency.stream as Stream
 
 fn build() -> AsyncStream<int> {
   let values: List<int> = [0, 1, 2, 3]
-  let stream = std.concurrency.stream.from_iter(values)
   let plan: ExecutionPlan = {
     strategy: ExecutionStrategy.Serial,
     backpressure: BackpressurePolicy.DropOldest,
     error: ErrorPropagationPolicy.FailFast,
     scheduling: SchedulingPolicy.Auto,
   }
-  let limits: ResourceLimitSet =
-    std.concurrency.resource.resource_limit_set.new(
-      match std.concurrency.resource.memory_limit.mebibytes(64) with
-      | Ok(limit) -> Some(limit)
-      | Err(_) -> None,
-      match std.concurrency.resource.cpu_quota.cores(1) with
-      | Ok(quota) -> Some(quota)
-      | Err(_) -> None
-    )
-  std.concurrency.stream.with_resource_limits(
-    std.concurrency.stream.with_plan(stream, plan),
-    limits
-  )
+  Stream.with_plan(Stream.from_iter(values), plan)
 }
 
 fn main() -> int {
-  let stream: AsyncStream<int> = build()
-  match std.concurrency.stream.request(stream, 1, 2) with
-    | Ok(batch) ->
-        if std.concurrency.stream.stream_batch.max_buffered(batch) <= 2 then 0
-        else 1
+  match Stream.request(build(), 1, 2) with
+    | Ok(batch) -> if Stream.stream_batch.max_buffered(batch) <= 2 then 0 else 1
     | Err(_) -> 2
 }

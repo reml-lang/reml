@@ -9,7 +9,6 @@ fn text_opaque_values_share_foreign_owners_and_release_on_last_drop() {
     let grapheme = sequence.get(0).expect("grapheme").clone();
     let locale = crate::text::LocaleId::parse("ja-JP").expect("locale");
     let doc = crate::text::text("owned");
-    let printer = crate::text::CstPrinter::new();
 
     let cases = [
         (
@@ -25,10 +24,6 @@ fn text_opaque_values_share_foreign_owners_and_release_on_last_drop() {
             &TEXT_LOCALE_OWNER_RELEASES,
         ),
         (runtime_pretty_doc_owner(doc), &TEXT_DOC_OWNER_RELEASES),
-        (
-            runtime_pretty_cst_printer_owner(printer),
-            &TEXT_CST_PRINTER_OWNER_RELEASES,
-        ),
     ];
 
     for (owner, releases) in cases {

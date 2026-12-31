@@ -1,6 +1,5 @@
 //! Compares batch results, early exit, drops, and public I/O with the original two runners and two field accessors.
 use super::super::*;
-use std::panic::{catch_unwind, AssertUnwindSafe};
 fn string_parser() -> Parser<String> {
     Parser::with_id(ParserId::from_raw(0x5c00_0003), |state| {
         let input = state.input().clone();

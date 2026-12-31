@@ -4,12 +4,7 @@ use super::*;
 use crate::stdlib::*;
 
 pub const VALUES: &[&str] = &[
-    "std.errors.availability.denied",
-    "std.errors.availability.require",
-    "std.errors.availability.unavailable",
-    "std.errors.availability.unsupported",
     "std.errors.diagnostic.add_hint",
-    "std.errors.diagnostic.attach_audit",
     "std.errors.diagnostic.builder",
     "std.errors.diagnostic.emit",
     "std.errors.diagnostic.finish",
@@ -44,9 +39,6 @@ pub const VALUES: &[&str] = &[
 ];
 
 const TYPES: &[&str] = &[
-    "AvailabilityError",
-    "CapabilityInfo",
-    "DenialReason",
     "Diagnostic",
     "DiagnosticBuilder",
     "DiagnosticDomain",
@@ -57,7 +49,6 @@ const TYPES: &[&str] = &[
     "Hint",
     "IntoDiagnostic",
     "Location",
-    "ProfileId",
     "Recoverability",
     "RedactionPolicy",
     "Severity",
@@ -65,7 +56,6 @@ const TYPES: &[&str] = &[
     "SpanLabel",
     "StructuredHint",
     "TraceFrame",
-    "UnavailableReason",
     "Uuid",
     "DiagnosticStyle",
 ];
@@ -78,21 +68,10 @@ const DIAGNOSTIC_DOMAIN_VARIANTS: &[&str] = &[
 const SEVERITY_HINT_VARIANTS: &[&str] = &["Rollback", "Retry", "Ignore", "Escalate"];
 const FIX_IT_VARIANTS: &[&str] = &["Insert", "Replace", "Delete"];
 const RECOVERABILITY_VARIANTS: &[&str] = &["Recoverable", "Fatal"];
-const DENIAL_REASON_VARIANTS: &[&str] = &["MissingGrant", "PolicyDenied", "StageMismatch"];
-const UNAVAILABLE_REASON_VARIANTS: &[&str] = &[
-    "ProviderMissing",
-    "FeatureDisabled",
-    "TemporarilyUnavailable",
-    "Indeterminate",
-];
 const REDACTION_POLICY_VARIANTS: &[&str] = &["None", "Secrets", "Strict"];
 const DIAGNOSTIC_STYLE_VARIANTS: &[&str] = &["Human", "Compact", "Json"];
 
 const P50_ERRORS_FIRST_VALUES: &[&str] = &[
-    "std.errors.availability.denied",
-    "std.errors.availability.require",
-    "std.errors.availability.unavailable",
-    "std.errors.availability.unsupported",
     "std.errors.diagnostic.from_error",
     "std.errors.diagnostic.redact",
     "std.errors.diagnostic.render",
@@ -102,10 +81,6 @@ const P50_ERRORS_FIRST_VALUES: &[&str] = &[
 const OPTION_AND_THEN: &str = "std.errors.option.and_then";
 
 const P50_ERRORS_FIRST_DIRECT_VALUES: &[&str] = &[
-    "std.errors.availability.denied",
-    "std.errors.availability.require",
-    "std.errors.availability.unavailable",
-    "std.errors.availability.unsupported",
     "std.errors.diagnostic.redact",
     "std.errors.diagnostic.render",
     "std.errors.diagnostic.with_cause",
@@ -138,7 +113,6 @@ const P50_ERRORS_THIRD_VALUES: &[&str] = &[
 
 const P50_ERRORS_TEST_ONLY_FIRST_VALUES: &[&str] = &[
     "std.errors.diagnostic.add_hint",
-    "std.errors.diagnostic.attach_audit",
     "std.errors.diagnostic.builder",
     "std.errors.diagnostic.emit",
     "std.errors.diagnostic.finish",
@@ -202,10 +176,6 @@ const CUSTOM_ROUTES: &[(&str, &str)] = &[
         "std-errors-diagnostic-add-hint.lowering-v1",
     ),
     (
-        "std.errors.diagnostic.attach_audit",
-        "std-errors-diagnostic-attach-audit.lowering-v1",
-    ),
-    (
         "std.errors.diagnostic.builder",
         "std-errors-diagnostic-builder.lowering-v1",
     ),
@@ -250,28 +220,8 @@ const CUSTOM_ROUTES: &[(&str, &str)] = &[
 
 const ABI_PROVIDERS: &[(&str, &str)] = &[
     (
-        "std.errors.availability.denied",
-        "reml_std_errors_availability_denied_v1",
-    ),
-    (
-        "std.errors.availability.require",
-        "reml_std_errors_availability_require_v1",
-    ),
-    (
-        "std.errors.availability.unavailable",
-        "reml_std_errors_availability_unavailable_v1",
-    ),
-    (
-        "std.errors.availability.unsupported",
-        "reml_std_errors_availability_unsupported_v1",
-    ),
-    (
         "std.errors.diagnostic.add_hint",
         "reml_std_errors_diagnostic_add_hint_v1",
-    ),
-    (
-        "std.errors.diagnostic.attach_audit",
-        "reml_std_errors_diagnostic_attach_audit_v1",
     ),
     (
         "std.errors.diagnostic.builder",
@@ -459,8 +409,6 @@ fn type_surface(path: &str) -> SurfaceCatalogEntry {
             ("expected", option(named("ExpectationSummary", vec![]))),
             ("recoverability", named("Recoverability", vec![])),
             ("extensions", map(string(), named("Json", vec![]))),
-            ("audit_metadata", map(string(), named("Json", vec![]))),
-            ("audit", named("AuditEnvelope", vec![])),
             ("timestamp", named("Timestamp", vec![])),
         ]),
         "DiagnosticNote" => record(vec![
@@ -501,23 +449,7 @@ fn type_surface(path: &str) -> SurfaceCatalogEntry {
             ("label", option(string())),
             ("span", named("Span", vec![])),
         ]),
-        "AvailabilityError" => record(vec![
-            ("code", string()),
-            ("capability", named("CapabilityId", vec![])),
-            ("profile", option(named("ProfileId", vec![]))),
-            ("message", string()),
-            ("denial_reason", option(named("DenialReason", vec![]))),
-            (
-                "unavailable_reason",
-                option(named("UnavailableReason", vec![])),
-            ),
-        ]),
-        "CapabilityInfo" => record(vec![
-            ("id", named("CapabilityId", vec![])),
-            ("profile", named("ProfileId", vec![])),
-            ("provider", string()),
-        ]),
-        "Hint" | "ProfileId" | "Uuid" => TypeDeclarationKind::Alias { target: string() },
+        "Hint" | "Uuid" => TypeDeclarationKind::Alias { target: string() },
         "IntoDiagnostic" => TypeDeclarationKind::Trait {
             associated_types: Vec::new(),
             methods: vec![Signature {
@@ -543,8 +475,6 @@ fn type_surface(path: &str) -> SurfaceCatalogEntry {
         "SeverityHint" => sum("SeverityHint", SEVERITY_HINT_VARIANTS),
         "FixIt" => sum("FixIt", FIX_IT_VARIANTS),
         "Recoverability" => sum("Recoverability", RECOVERABILITY_VARIANTS),
-        "DenialReason" => sum("DenialReason", DENIAL_REASON_VARIANTS),
-        "UnavailableReason" => sum("UnavailableReason", UNAVAILABLE_REASON_VARIANTS),
         "RedactionPolicy" => sum("RedactionPolicy", REDACTION_POLICY_VARIANTS),
         "DiagnosticStyle" => sum("DiagnosticStyle", DIAGNOSTIC_STYLE_VARIANTS),
         "DiagnosticBuilder" => TypeDeclarationKind::Opaque {
@@ -559,15 +489,6 @@ fn type_surface(path: &str) -> SurfaceCatalogEntry {
         stability: Stability::Stable,
         namespace: if path == "IntoDiagnostic" {
             "std.errors"
-        } else if matches!(
-            path,
-            "AvailabilityError"
-                | "CapabilityInfo"
-                | "DenialReason"
-                | "ProfileId"
-                | "UnavailableReason"
-        ) {
-            "std.errors.availability"
         } else {
             "std.errors.diagnostic"
         }
@@ -597,8 +518,6 @@ fn constructor_surfaces() -> Vec<SurfaceCatalogEntry> {
         ("SeverityHint", SEVERITY_HINT_VARIANTS),
         ("FixIt", FIX_IT_VARIANTS),
         ("Recoverability", RECOVERABILITY_VARIANTS),
-        ("DenialReason", DENIAL_REASON_VARIANTS),
-        ("UnavailableReason", UNAVAILABLE_REASON_VARIANTS),
         ("RedactionPolicy", REDACTION_POLICY_VARIANTS),
         ("DiagnosticStyle", DIAGNOSTIC_STYLE_VARIANTS),
     ];
@@ -628,12 +547,7 @@ fn constructor_surface(owner: &str, variant: &str, tag: u32) -> SurfaceCatalogEn
         canonical_path: path,
         category: StdlibCategory::Constructor,
         stability: Stability::Stable,
-        namespace: if matches!(owner, "DenialReason" | "UnavailableReason") {
-            "std.errors.availability"
-        } else {
-            "std.errors.diagnostic"
-        }
-        .into(),
+        namespace: "std.errors.diagnostic".into(),
         catalog_family: "errors".into(),
         subfamily: Some("diagnostic".into()),
         aliases: Vec::new(),
@@ -684,43 +598,6 @@ fn value_signature(path: &str) -> Signature {
     };
     let result = |ok, error| TypeExpr::named("Result", vec![ok, error]);
     let (type_parameters, parameters, output, effects, ownership) = match path {
-        "std.errors.availability.denied" => (
-            Vec::new(),
-            vec![
-                parameter("capability", named("CapabilityId")),
-                parameter("reason", named("DenialReason")),
-            ],
-            named("AvailabilityError"),
-            Vec::new(),
-            vec![Ownership::Borrowed, Ownership::Copy],
-        ),
-        "std.errors.availability.require" => (
-            Vec::new(),
-            vec![parameter("capability", named("CapabilityId"))],
-            result(named("CapabilityInfo"), named("AvailabilityError")),
-            vec!["runtime".into()],
-            vec![Ownership::Borrowed],
-        ),
-        "std.errors.availability.unavailable" => (
-            Vec::new(),
-            vec![
-                parameter("capability", named("CapabilityId")),
-                parameter("reason", named("UnavailableReason")),
-            ],
-            named("AvailabilityError"),
-            Vec::new(),
-            vec![Ownership::Borrowed, Ownership::Copy],
-        ),
-        "std.errors.availability.unsupported" => (
-            Vec::new(),
-            vec![
-                parameter("capability", named("CapabilityId")),
-                parameter("profile", named("ProfileId")),
-            ],
-            named("AvailabilityError"),
-            Vec::new(),
-            vec![Ownership::Borrowed, Ownership::Borrowed],
-        ),
         "std.errors.diagnostic.from_error" => (
             vec![TypeParameter {
                 name: "E".into(),
@@ -842,16 +719,6 @@ fn value_signature(path: &str) -> Signature {
             Vec::new(),
             vec![Ownership::Owned, Ownership::Borrowed],
         ),
-        "std.errors.diagnostic.attach_audit" => (
-            Vec::new(),
-            vec![
-                parameter("builder", named("DiagnosticBuilder")),
-                parameter("audit", named("AuditEnvelope")),
-            ],
-            named("DiagnosticBuilder"),
-            Vec::new(),
-            vec![Ownership::Owned, Ownership::Borrowed],
-        ),
         "std.errors.diagnostic.finish" => (
             Vec::new(),
             vec![parameter("builder", named("DiagnosticBuilder"))],
@@ -873,7 +740,7 @@ fn value_signature(path: &str) -> Signature {
             Vec::new(),
             Vec::new(),
             named("Uuid"),
-            vec!["runtime".into()],
+            vec!["random".into()],
             Vec::new(),
         ),
         "std.errors.diagnostic.emit" => (
@@ -1327,15 +1194,6 @@ fn abi(path: &str, symbol: &str) -> ArtifactAbiContractV3 {
         ownership: Ownership::Owned,
     };
     let (parameters, result_ownership) = match path {
-        "std.errors.availability.denied" | "std.errors.availability.unavailable" => (
-            vec![string("capability"), copy_pointer("reason")],
-            Ownership::Owned,
-        ),
-        "std.errors.availability.require" => (vec![string("capability")], Ownership::Owned),
-        "std.errors.availability.unsupported" => (
-            vec![string("capability"), string("profile")],
-            Ownership::Owned,
-        ),
         "std.errors.diagnostic.builder" => (vec![string("message")], Ownership::Owned),
         "std.errors.diagnostic.with_code" => (
             vec![owned_pointer("builder"), string("code")],
@@ -1355,10 +1213,6 @@ fn abi(path: &str, symbol: &str) -> ArtifactAbiContractV3 {
         ),
         "std.errors.diagnostic.add_hint" => (
             vec![owned_pointer("builder"), string("hint")],
-            Ownership::Owned,
-        ),
-        "std.errors.diagnostic.attach_audit" => (
-            vec![owned_pointer("builder"), pointer("audit")],
             Ownership::Owned,
         ),
         "std.errors.diagnostic.finish" => (vec![owned_pointer("builder")], Ownership::Owned),
@@ -1508,17 +1362,17 @@ mod tests {
     fn errors_contract_classifies_37_values_24_types_and_40_constructors() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 101);
-        assert_eq!(contract.frontend.len(), 101);
-        assert_eq!(contract.execution.len(), 37);
-        assert_eq!(contract.artifact_abis.len(), 35);
+        assert_eq!(contract.surfaces.len(), 84);
+        assert_eq!(contract.frontend.len(), 84);
+        assert_eq!(contract.execution.len(), 32);
+        assert_eq!(contract.artifact_abis.len(), 30);
         assert_eq!(
             contract
                 .execution
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::CustomLlvm { .. }))
                 .count(),
-            27
+            26
         );
         assert_eq!(
             contract
@@ -1526,7 +1380,7 @@ mod tests {
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            9
+            5
         );
         assert_eq!(
             contract
@@ -1552,7 +1406,7 @@ mod tests {
         else {
             panic!("Diagnostic must be a record")
         };
-        assert_eq!(fields.len(), 23);
+        assert_eq!(fields.len(), 21);
         assert!(fields.iter().any(|field| field.name == "structured_hints"));
         let into_diagnostic = contract
             .surfaces

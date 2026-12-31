@@ -7,11 +7,11 @@ members = [
     "compiler/backend/wasm",
     "compiler/driver",
     "compiler/driver/routes",
-    "libraries/std/api/ids",
+    "compiler/contracts/ids",
     "compiler/syntax",
     "tests/reml_e2e",
 ]
-default-members = ["compiler/contracts", "compiler/syntax", "compiler/mir", "compiler/analysis/model", "libraries/std/api/ids", "compiler/driver", "compiler/driver/routes"]
+default-members = ["compiler/contracts", "compiler/syntax", "compiler/mir", "compiler/analysis/model", "compiler/contracts/ids", "compiler/driver", "compiler/driver/routes"]
 
 # 個別のロックファイル・出力先・ビルド設定を維持する。統合の条件は README.md を参照。
 exclude = [

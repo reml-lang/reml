@@ -7,6 +7,6 @@
 - parent-linked metadata:
   `dsl.parent_id`, `dsl.graph.*`
 - frontend summary:
-  `summary.dsl_embeddings[*].parent_id`, `root_id`, `path`, `depth`, `edges`, `has_lsp`
+  `summary.dsl_embeddings[*].parent_id`, `root_id`, `path`, `depth`, `edges`
 
 `markdown_reml_error.reml` 自体は frontend success sample のままであり、failure metadata の正本は runtime unit test である。ここに置く `markdown_reml_error.diagnostic.json` は、その runtime oracle の shape を説明するための current snapshot として読む。

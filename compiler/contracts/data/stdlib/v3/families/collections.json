@@ -580,15 +580,6 @@
                 "layoutIndex": 2
               },
               {
-                "name": "audit",
-                "ty": {
-                  "kind": "named",
-                  "path": "AuditEnvelope",
-                  "arguments": []
-                },
-                "layoutIndex": 3
-              },
-              {
                 "name": "key",
                 "ty": {
                   "kind": "named",
@@ -600,7 +591,7 @@
                     }
                   ]
                 },
-                "layoutIndex": 4
+                "layoutIndex": 3
               },
               {
                 "name": "capability",
@@ -614,7 +605,7 @@
                     }
                   ]
                 },
-                "layoutIndex": 5
+                "layoutIndex": 4
               }
             ]
           }
@@ -676,15 +667,6 @@
                   "name": "E"
                 },
                 "layoutIndex": 0
-              },
-              {
-                "name": "audit",
-                "ty": {
-                  "kind": "named",
-                  "path": "AuditEnvelope",
-                  "arguments": []
-                },
-                "layoutIndex": 1
               }
             ]
           }
@@ -718,15 +700,6 @@
                   "name": "T"
                 },
                 "layoutIndex": 0
-              },
-              {
-                "name": "audit",
-                "ty": {
-                  "kind": "named",
-                  "path": "AuditEnvelope",
-                  "arguments": []
-                },
-                "layoutIndex": 1
               }
             ]
           }
@@ -17214,7 +17187,7 @@
                 "reason": "current provider/loweringで実装を確認",
                 "owner": "SIC2-W5-collections-iter-FG5",
                 "evidence": [
-                  "tests/examples/runtime_smoke/std-canonical-collections-try-collect-audit-smoke.reml"
+                  "tests/examples/runtime_smoke/std-canonical-collections-try-collect-smoke.reml"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -17258,7 +17231,7 @@
                 "reason": "current provider/loweringで実装を確認",
                 "owner": "SIC2-W5-collections-iter-FG5",
                 "evidence": [
-                  "tests/examples/runtime_smoke/std-canonical-collections-try-collect-audit-smoke.reml"
+                  "tests/examples/runtime_smoke/std-canonical-collections-try-collect-smoke.reml"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -19127,7 +19100,7 @@
                 "reason": "current provider/loweringで実装を確認",
                 "owner": "SIC2-W5-collections-list-FG5",
                 "evidence": [
-                  "tests/examples/runtime_smoke/std-canonical-collections-try-collect-audit-smoke.reml"
+                  "tests/examples/runtime_smoke/std-canonical-collections-try-collect-smoke.reml"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }
@@ -19173,7 +19146,7 @@
                 "reason": "current provider/loweringで実装を確認",
                 "owner": "SIC2-W5-collections-list-FG5",
                 "evidence": [
-                  "tests/examples/runtime_smoke/std-canonical-collections-try-collect-audit-smoke.reml"
+                  "tests/examples/runtime_smoke/std-canonical-collections-try-collect-smoke.reml"
                 ],
                 "reopenCondition": "provider、engine、target evidenceが変化する"
               }

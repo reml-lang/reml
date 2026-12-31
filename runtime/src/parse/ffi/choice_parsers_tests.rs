@@ -29,11 +29,7 @@ fn reml_array_choice_keeps_parsers_alive_after_releasing_the_elements() {
     unsafe { dec_ref(value.ptr()) };
     reml_parse_parser_release(choice);
 }
-use super::super::{
-    dec_ref, parse_error_ref_from_ptr, reml_parse_char, reml_parse_cut, reml_parse_fail,
-    reml_parse_ok, reml_parse_parser_release, reml_parse_result_release, reml_parse_result_t,
-    reml_parse_run, reml_string_t,
-};
+use super::super::{dec_ref, reml_parse_char, reml_parse_parser_release};
 use crate::{
     parse::combinator::{ParseState, Reply},
     run_config::RunConfig,

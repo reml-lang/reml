@@ -420,8 +420,8 @@ token列を変数で渡す場合の診断、`Fixity`型名の解決、fixity値�
 | --- | --- |
 | `ExecutionGraph<I, O>` | 入出力型、処理node、型付きport、data/order edge、潜在効果、Capability要求を保持する |
 | `ExecutionPlan` | strategy・error・backpressure・schedulingなどの実行設定。グラフ本体には含めない |
-| `PlanRunOptions` | `ExecutionPlan`と資源制約を実行時に渡すための設定 |
-| `embedded_dsl` / embedding map | 親文書と埋め込み範囲、parser/LSP、位置変換を結び付ける |
+| `PlanRunOptions` | `ExecutionPlan`を実行時に渡すための設定 |
+| `embedded_dsl` / embedding map | 親文書と埋め込み範囲、parser、位置変換を結び付ける |
 | `pub` + `@dsl_export` | DSL entryの公開名・型・効果・Capabilityなどの公開契約を定める |
 
 次の宣言は、値40を作るnodeと2を加えるnodeを接続します。
@@ -483,12 +483,12 @@ conductor宣言への主診断は全profile共通の `language.conductor.retired
   大きな出力にはstreamingのrender経路があり、文字列へまとめる経路とは使い分けます。
 
   利用するだけで全入力・全targetの性能と安全性を保証するという意味にはしません。[^purpose-perf]
-- **filterと権限。** Capabilityを要求するfilterは `register_secure`、純粋なfilterは `register_pure` の契約へ接続します。
+- **filter。** 純粋なfilterを `register_pure` で登録します。
 
   登録・renderの失敗は各APIの `Result` と `TemplateFilterError` / `TemplateError` で扱います。
 
   エスケープや文字列置換を、一律に副作用として分類しません。[^purpose-safe]
-- **診断と監査。** 失敗を `to_diagnostic` で診断へ変換し、`std.system.audit`などへ渡す際は公開eventと秘匿規則に従います。
+- **診断と監査。** 失敗を `to_diagnostic` で診断へ変換し、監査の記録などへ渡す際は公開eventと秘匿規則に従います。
 
   LSP/CIで観測する情報はその診断・監査契約に基づきます。
 
@@ -513,7 +513,7 @@ conductor宣言への主診断は全profile共通の `language.conductor.retired
 
 ### DSL の公開情報と成果物
 
-公開型と効果の条件は[言語仕様書の DSL 公開契約](../../spec/boundaries/dsl.md)で確認します。マニフェストとの照合、不一致の診断、MIR・CLI・LSP に渡す公開情報は[`std.encode` の「DSL の公開情報と成果物」](encode/reference.md#dsl-の公開情報と成果物)にまとめています。
+公開型と効果の条件は[言語仕様書の DSL 公開契約](../../spec/boundaries/dsl.md)で確認します。マニフェストとの照合、不一致の診断、MIR・CLI・LSP に渡す公開情報は[「DSL の公開情報と成果物」](../../tools/reml/reference/manifest.md#dsl-の公開情報と成果物)にまとめています。
 
 ---
 

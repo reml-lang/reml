@@ -14,7 +14,6 @@ fn all_type_lifecycles_preserve_carrier_and_scope_classification() {
     }
     collect_types!(generated_v3_collections);
     collect_types!(generated_v3_concurrency);
-    collect_types!(generated_v3_db);
     collect_types!(generated_v3_encode);
     collect_types!(generated_v3_errors);
     collect_types!(generated_v3_interop);
@@ -31,7 +30,6 @@ fn all_type_lifecycles_preserve_carrier_and_scope_classification() {
     collect_types!(generated_v3_testing_tooling);
     collect_types!(generated_v3_text);
     collect_types!(generated_v3_time);
-    collect_types!(generated_v3_tools);
 
     let tokens: Vec<String> = serde_json::from_str(include_str!(
         "../../../tests/fixtures/type_lifecycle_cases.json"
@@ -228,7 +226,6 @@ fn parse_limits_lifecycle_abi_resolves_from_type_semantic_catalog() {
         lifecycle.release_symbol,
         Some("reml_std_parse_parse_limits_release_v1")
     );
-    assert_eq!(lifecycle.backend_lowering_status, "connected-verified");
 }
 
 #[test]
@@ -247,17 +244,6 @@ fn precedence_builder_resolves_generated_shared_lifecycle_abi() {
 }
 
 #[test]
-fn cst_nodes_and_outputs_resolve_generic_refcount_lifecycles() {
-    for token in ["CstNode", "CstOutput<Str>"] {
-        let lifecycle = resolve_type_lifecycle(token)
-            .unwrap_or_else(|| panic!("{token} lifecycle ABI must be generated"));
-        assert!(lifecycle.is_declared_shared_pointer());
-        assert_eq!(lifecycle.retain_symbol, Some("inc_ref"));
-        assert_eq!(lifecycle.release_symbol, Some("dec_ref"));
-    }
-}
-
-#[test]
 fn interop_records_and_closures_resolve_generic_refcount_lifecycles() {
     for token in [
         "FfiWrapSpec",
@@ -270,7 +256,6 @@ fn interop_records_and_closures_resolve_generic_refcount_lifecycles() {
         assert!(lifecycle.is_declared_shared_pointer());
         assert_eq!(lifecycle.retain_symbol, Some("inc_ref"));
         assert_eq!(lifecycle.release_symbol, Some("dec_ref"));
-        assert_eq!(lifecycle.backend_lowering_status, "connected-p13-025-e3");
     }
 }
 
@@ -283,71 +268,12 @@ fn three_platform_signal_records_resolve_generic_refcount_lifecycles() {
         assert_eq!(lifecycle.carrier, "refcounted-runtime-record");
         assert_eq!(lifecycle.retain_symbol, Some("inc_ref"));
         assert_eq!(lifecycle.release_symbol, Some("dec_ref"));
-        assert_eq!(lifecycle.backend_lowering_status, "connected-p13-027-e3");
     }
 }
 
 #[test]
-fn twenty_system_snapshot_audit_and_capability_types_resolve_generic_refcount_lifecycles() {
+fn managed_system_cli_types_resolve_carrier_specific_lifecycles() {
     for token in [
-        "CapabilityRegistry",
-        "SourceSpan",
-        "AuditContext",
-        "AuditEnvelope",
-        "AuditEvent",
-        "GcCapability",
-        "IoCapability",
-        "AsyncCapability",
-        "FiberCapability",
-        "ActorRuntimeCapability",
-        "AuditCapability",
-        "MetricsCapability",
-        "PluginCapability",
-        "SyscallCapability",
-        "ProcessCapability",
-        "MemoryCapability",
-        "SignalCapability",
-        "HardwareCapability",
-        "RealTimeCapability",
-        "SecurityCapability",
-    ] {
-        let lifecycle = resolve_type_lifecycle(token)
-            .unwrap_or_else(|| panic!("{token} lifecycle ABI must be generated"));
-        assert!(lifecycle.is_declared_shared_pointer());
-        assert_eq!(lifecycle.retain_symbol, Some("inc_ref"));
-        assert_eq!(lifecycle.release_symbol, Some("dec_ref"));
-        assert_eq!(lifecycle.backend_lowering_status, "connected-p13-028-e3");
-    }
-}
-
-#[test]
-fn five_managed_system_audit_and_config_types_resolve_generic_refcount_lifecycles() {
-    for token in [
-        "AuditPolicy",
-        "AuditSink",
-        "AuditError",
-        "CompatibilityLayer",
-        "ConfigCompatibility",
-    ] {
-        let lifecycle = resolve_type_lifecycle(token)
-            .unwrap_or_else(|| panic!("{token} lifecycle ABI must be generated"));
-        assert!(lifecycle.is_declared_shared_pointer());
-        assert_eq!(lifecycle.retain_symbol, Some("inc_ref"));
-        assert_eq!(lifecycle.release_symbol, Some("dec_ref"));
-        assert_eq!(lifecycle.backend_lowering_status, "connected-p13-029-e3");
-        if token == "AuditSink" {
-            assert_eq!(lifecycle.carrier, "refcounted-runtime-closure");
-        } else {
-            assert_eq!(lifecycle.carrier, "reml-generic-arc");
-        }
-    }
-}
-
-#[test]
-fn managed_system_config_and_cli_types_resolve_carrier_specific_lifecycles() {
-    for token in [
-        "ResolveCompatOptions",
-        "ResolvedConfigCompatibility",
         "CliError",
     ] {
         let lifecycle = resolve_type_lifecycle(token)
@@ -356,7 +282,6 @@ fn managed_system_config_and_cli_types_resolve_carrier_specific_lifecycles() {
         assert_eq!(lifecycle.carrier, "reml-generic-arc");
         assert_eq!(lifecycle.retain_symbol, Some("inc_ref"));
         assert_eq!(lifecycle.release_symbol, Some("dec_ref"));
-        assert_eq!(lifecycle.backend_lowering_status, "connected-p13-030-e3");
     }
     for (token, retain, release) in [
         (
@@ -382,77 +307,14 @@ fn managed_system_config_and_cli_types_resolve_carrier_specific_lifecycles() {
 }
 
 #[test]
-fn managed_system_inspect_and_capability_types_resolve_carrier_specific_lifecycles() {
-    for token in [
-        "ExecutionMetricsScope",
-        "ResourceLimitDigest",
-        "CapabilityError",
-        "CapabilityHandle",
-        "CapabilityDescriptor",
-        "CapabilityProvider",
-    ] {
-        let lifecycle = resolve_type_lifecycle(token)
-            .unwrap_or_else(|| panic!("{token} lifecycle ABI must be generated"));
-        assert!(lifecycle.is_declared_shared_pointer());
-        assert_eq!(lifecycle.carrier, "reml-generic-arc");
-        assert_eq!(lifecycle.retain_symbol, Some("inc_ref"));
-        assert_eq!(lifecycle.release_symbol, Some("dec_ref"));
-        assert_eq!(lifecycle.backend_lowering_status, "connected-p13-031-e3");
-    }
-    let registry =
-        resolve_type_lifecycle("MetricsRegistry").expect("MetricsRegistry lifecycle ABI");
-    assert!(registry.is_declared_shared_pointer());
-    assert_eq!(registry.carrier, "typed-arc");
-    assert_eq!(
-        registry.retain_symbol,
-        Some("reml_std_system_inspect_metrics_registry_retain_v1")
-    );
-    assert_eq!(
-        registry.release_symbol,
-        Some("reml_std_system_inspect_metrics_registry_release_v1")
-    );
-    assert_eq!(registry.backend_lowering_status, "connected-p13-031-e3");
-}
-
-#[test]
-fn system_stage_requirement_resolves_the_generic_arc_lifecycle() {
-    let lifecycle = resolve_type_lifecycle("StageRequirement")
-        .expect("StageRequirement lifecycle ABI must be generated");
-    assert!(lifecycle.is_declared_shared_pointer());
-    assert_eq!(lifecycle.carrier, "reml-generic-arc");
-    assert_eq!(lifecycle.retain_symbol, Some("inc_ref"));
-    assert_eq!(lifecycle.release_symbol, Some("dec_ref"));
-    assert_eq!(lifecycle.backend_lowering_status, "connected-p13-033-e3");
-}
-
-#[test]
-fn four_opaque_db_migration_types_resolve_generic_refcount_lifecycles() {
-    for token in [
-        "BackupHandle",
-        "MigrationCost",
-        "MigrationError",
-        "MigrationPlan<Str>",
-    ] {
-        let lifecycle = resolve_type_lifecycle(token)
-            .unwrap_or_else(|| panic!("{token} lifecycle ABI must be generated"));
-        assert!(lifecycle.is_declared_shared_pointer());
-        assert_eq!(lifecycle.carrier, "refcounted-runtime-record");
-        assert_eq!(lifecycle.retain_symbol, Some("inc_ref"));
-        assert_eq!(lifecycle.release_symbol, Some("dec_ref"));
-        assert_eq!(lifecycle.backend_lowering_status, "connected-p13-034-e3");
-    }
-}
-
-#[test]
 fn opaque_owned_text_types_resolve_generic_refcount_lifecycles() {
-    for token in ["Grapheme", "GraphemeSeq", "LocaleId", "Doc", "CstPrinter"] {
+    for token in ["Grapheme", "GraphemeSeq", "LocaleId", "Doc"] {
         let lifecycle = resolve_type_lifecycle(token)
             .unwrap_or_else(|| panic!("{token} lifecycle ABI must be generated"));
         assert!(lifecycle.is_declared_shared_pointer());
         assert_eq!(lifecycle.carrier, "typed-arc");
         assert_eq!(lifecycle.retain_symbol, Some("inc_ref"));
         assert_eq!(lifecycle.release_symbol, Some("dec_ref"));
-        assert_eq!(lifecycle.backend_lowering_status, "connected-p13-005");
     }
 }
 
@@ -465,7 +327,6 @@ fn text_builder_resolves_a_unique_lifecycle() {
     assert_eq!(lifecycle.clone_strategy, "forbidden");
     assert!(lifecycle.retain_symbol.is_none());
     assert_eq!(lifecycle.release_symbol, Some("dec_ref"));
-    assert_eq!(lifecycle.backend_lowering_status, "connected-p13-006-f2");
 }
 
 #[test]
@@ -482,7 +343,6 @@ fn box_resolves_its_generated_unique_lifecycle() {
     assert_eq!(lifecycle.carrier, "unique-owned-handle");
     assert_eq!(lifecycle.clone_strategy, "forbidden");
     assert_eq!(lifecycle.release_symbol, Some("dec_ref"));
-    assert_eq!(lifecycle.backend_lowering_status, "connected-p13-004");
 }
 
 #[test]
@@ -537,55 +397,6 @@ fn run_config_builder_resolves_its_generated_record_lifecycle_abi() {
     assert_eq!(lifecycle.carrier, "refcounted-runtime-record");
     assert_eq!(lifecycle.retain_symbol, Some("inc_ref"));
     assert_eq!(lifecycle.release_symbol, Some("dec_ref"));
-}
-
-#[test]
-fn encode_schema_patch_and_records_resolve_generated_lifecycles() {
-    for token in [
-        "Json",
-        "Manifest",
-        "MetricPoint<Float>",
-        "QualityReport",
-        "SchemaDiff<Int>",
-        "TypeRef<Int>",
-    ] {
-        let lifecycle = resolve_type_lifecycle(token)
-            .unwrap_or_else(|| panic!("{token} lifecycle ABI must be generated"));
-        assert!(lifecycle.is_declared_shared_pointer());
-        assert_eq!(lifecycle.carrier, "refcounted-runtime-record");
-        assert_eq!(lifecycle.retain_symbol, Some("inc_ref"));
-        assert_eq!(lifecycle.release_symbol, Some("dec_ref"));
-    }
-    let schema = resolve_type_lifecycle("Schema<Json>").expect("Schema lifecycle ABI");
-    assert!(schema.is_declared_shared_pointer());
-    assert_eq!(
-        schema.retain_symbol,
-        Some("reml_std_encode_schema_retain_v1")
-    );
-    assert_eq!(
-        schema.release_symbol,
-        Some("reml_std_encode_schema_release_v1")
-    );
-    let schema_record =
-        resolve_type_lifecycle("SchemaRecord<Json>").expect("SchemaRecord lifecycle ABI");
-    assert!(schema_record.is_declared_shared_pointer());
-    assert_eq!(schema_record.carrier, "typed-arc");
-    assert_eq!(
-        schema_record.retain_symbol,
-        Some("reml_std_encode_schema_retain_v1")
-    );
-    assert_eq!(
-        schema_record.release_symbol,
-        Some("reml_std_encode_schema_release_v1")
-    );
-    let patch = resolve_type_lifecycle("Patch<Json>").expect("Patch lifecycle ABI");
-    assert!(patch.is_declared_shared_pointer());
-    assert_eq!(patch.retain_symbol, Some("reml_std_encode_patch_retain_v1"));
-    assert_eq!(
-        patch.release_symbol,
-        Some("reml_std_encode_patch_release_v1")
-    );
-    assert!(resolve_type_lifecycle("SchemaBuilder<Json>").is_none());
 }
 
 #[test]

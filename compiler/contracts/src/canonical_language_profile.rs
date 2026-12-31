@@ -814,18 +814,4 @@ mod tests {
         }
         assert_eq!(unaffected_rows(&human), unaffected_rows(&previous));
     }
-
-    #[test]
-    fn retired_stdlib_compatibility_catalog_is_empty_and_not_imported() {
-        let profile = registry();
-        let catalog: serde_json::Value = serde_json::from_str(include_str!(
-            "../data/stdlib/logical/compatibility-catalog.json"
-        ))
-        .unwrap();
-        assert!(profile
-            .imports
-            .iter()
-            .all(|entry| entry.id != "stdlib.compatibility"));
-        assert_eq!(catalog["entries"].as_array().map(Vec::len), Some(0));
-    }
 }

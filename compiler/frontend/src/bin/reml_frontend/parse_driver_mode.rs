@@ -159,7 +159,6 @@ fn build_driver_output(
         source,
         diagnostic_count,
         stage_payload,
-        test_audit_events: Vec::new(),
         lsp_derive,
     })
 }

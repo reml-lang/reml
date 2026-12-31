@@ -17,7 +17,6 @@ static LIVE_VALUES: Lazy<Mutex<HashMap<usize, usize>>> = Lazy::new(|| Mutex::new
 enum Compiled {
     Regex(regex::Regex),
     Template(template::Template),
-    SecureTemplate(template::Template),
     FilterRegistry(Arc<template::FilterRegistry>),
 }
 
@@ -184,12 +183,6 @@ fn diagnostic_code(domain: &'static str, code: &str) -> &'static str {
         ("template", "official.text.template.filter_duplicate") => "template.filter.duplicate",
         ("template", "official.text.template.filter_failed") => "template.filter.failure",
         ("template", "official.text.template.filter_panic") => "template.filter.panic",
-        ("template", "official.text.template.filter_capability_missing") => {
-            "template.capability.missing"
-        }
-        ("template", "official.text.template.requires_secure_template") => {
-            "template.filter.requires_secure_template"
-        }
         ("template", "official.text.template.sink_failed") => "template.sink.failure",
         ("template", "official.text.template.sink_invalid") => "template.sink.invalid",
         ("template", "official.text.template.sink_panic") => "template.sink.panic",
@@ -422,7 +415,7 @@ pub extern "C" fn regex_replace_v1(
 
 #[export_name = "reml_official_text_template_compile_v1"]
 pub extern "C" fn template_compile_v1(source: *mut c_void, limits: *mut c_void) -> *mut c_void {
-    compile_template(source, limits, None, false)
+    compile_template(source, limits, None)
 }
 
 #[export_name = "reml_official_text_template_filters_empty_v1"]
@@ -445,39 +438,7 @@ pub extern "C" fn template_filters_register_pure_v1(
                     "フィルター名には Str が必要です。",
                 )
             })?;
-            let next = registry.with_filter(name, callback, None, 0)?;
-            Ok(owner(Compiled::FilterRegistry(Arc::new(next))))
-        })())
-    }
-}
-
-#[export_name = "reml_official_text_template_filters_register_secure_v1"]
-pub extern "C" fn template_filters_register_secure_v1(
-    registry: *mut c_void,
-    name: *mut c_void,
-    callback: *mut c_void,
-    capability: *mut c_void,
-    required_stage: *mut c_void,
-    launch: u64,
-) -> *mut c_void {
-    unsafe {
-        result_value((|| {
-            let registry = filter_registry(registry)?;
-            let invalid = || {
-                Failure::new(
-                    "official.text.template.filter_invalid",
-                    "フィルター名・権限名・要求Stageの指定が不正です。",
-                )
-            };
-            let name = string(name).ok_or_else(invalid)?;
-            let id = crate::capability_abi_decode::capability_abi_string_from_ptr(capability)
-                .ok_or_else(invalid)?;
-            let stage = (0..=2)
-                .find(|&tag| crate::reml_is_ctor_tag(required_stage, tag))
-                .and_then(|tag| crate::stage::StageId::from_public_tag(i64::from(tag)).ok())
-                .ok_or_else(invalid)?;
-            let capability = template::FilterCapability { id, stage };
-            let next = registry.with_filter(name, callback, Some(capability), launch)?;
+            let next = registry.with_filter(name, callback)?;
             Ok(owner(Compiled::FilterRegistry(Arc::new(next))))
         })())
     }
@@ -489,16 +450,7 @@ pub extern "C" fn template_compile_with_filters_v1(
     limits: *mut c_void,
     registry: *mut c_void,
 ) -> *mut c_void {
-    compile_template(source, limits, Some(registry), false)
-}
-
-#[export_name = "reml_official_text_template_compile_with_capabilities_v1"]
-pub extern "C" fn template_compile_with_capabilities_v1(
-    source: *mut c_void,
-    limits: *mut c_void,
-    registry: *mut c_void,
-) -> *mut c_void {
-    compile_template(source, limits, Some(registry), true)
+    compile_template(source, limits, Some(registry))
 }
 
 unsafe fn filter_registry(
@@ -517,7 +469,6 @@ fn compile_template(
     source: *mut c_void,
     limits: *mut c_void,
     registry: Option<*mut c_void>,
-    with_capabilities: bool,
 ) -> *mut c_void {
     unsafe {
         result_value((|| {
@@ -560,12 +511,7 @@ fn compile_template(
                 )?,
                 None => template::Template::compile(source, max_nodes, max_depth)?,
             };
-            if with_capabilities {
-                Ok(owner(Compiled::SecureTemplate(template)))
-            } else {
-                template.check_pure_filters()?;
-                Ok(owner(Compiled::Template(template)))
-            }
+            Ok(owner(Compiled::Template(template)))
         })())
     }
 }
@@ -661,17 +607,7 @@ pub extern "C" fn template_render_v1(
     values: *mut c_void,
     options: *mut c_void,
 ) -> *mut c_void {
-    render_template(template, values, options, None, None)
-}
-
-#[export_name = "reml_official_text_template_render_with_capabilities_v1"]
-pub extern "C" fn template_render_with_capabilities_v1(
-    template: *mut c_void,
-    values: *mut c_void,
-    options: *mut c_void,
-    launch: u64,
-) -> *mut c_void {
-    render_template(template, values, options, Some(launch), None)
+    render_template(template, values, options, None)
 }
 
 #[export_name = "reml_official_text_template_render_to_sink_v1"]
@@ -681,25 +617,13 @@ pub extern "C" fn template_render_to_sink_v1(
     options: *mut c_void,
     sink: *mut c_void,
 ) -> *mut c_void {
-    render_template(template, values, options, None, Some(sink))
-}
-
-#[export_name = "reml_official_text_template_render_to_sink_with_capabilities_v1"]
-pub extern "C" fn template_render_to_sink_with_capabilities_v1(
-    template: *mut c_void,
-    values: *mut c_void,
-    options: *mut c_void,
-    sink: *mut c_void,
-    launch: u64,
-) -> *mut c_void {
-    render_template(template, values, options, Some(launch), Some(sink))
+    render_template(template, values, options, Some(sink))
 }
 
 fn render_template(
     template: *mut c_void,
     values: *mut c_void,
     options: *mut c_void,
-    launch: Option<u64>,
     sink: Option<*mut c_void>,
 ) -> *mut c_void {
     unsafe {
@@ -710,15 +634,11 @@ fn render_template(
                     "Template owner is invalid",
                 )
             })?;
-            let template = match (&owner.compiled, launch) {
-                (Compiled::Template(template), None)
-                | (Compiled::SecureTemplate(template), Some(_)) => template,
-                _ => {
-                    return Err(Failure::new(
-                        "official.text.template.invalid_owner",
-                        "描画入口に対応するテンプレート型を渡してください。",
-                    ))
-                }
+            let Compiled::Template(template) = &owner.compiled else {
+                return Err(Failure::new(
+                    "official.text.template.invalid_owner",
+                    "Template owner is invalid",
+                ));
             };
             let escape = boolean(crate::p50_record_field(options, 0, 2).ok_or_else(|| {
                 Failure::new(
@@ -761,7 +681,7 @@ fn render_template(
                 }
                 None => template::Output::new(escape, max_output),
             };
-            template.render(&lookup, &mut out, launch.unwrap_or_default())?;
+            template.render(&lookup, &mut out)?;
             Ok(out
                 .text()
                 .map_or(std::ptr::null_mut(), |text| crate::runtime_box_string(text)))
@@ -1099,18 +1019,18 @@ mod tests {
             let template = template::Template::compile(source.into(), 16, 4).unwrap();
             template.check_html().unwrap();
             let mut output = template::Output::new(true, 27);
-            template.render(&values, &mut output, 0).unwrap();
+            template.render(&values, &mut output).unwrap();
             assert_eq!(output.text(), Some("&lt;駅&gt;&amp;終:outside"));
             let mut short = template::Output::new(true, 26);
             assert_eq!(
-                template.render(&values, &mut short, 0).unwrap_err().code,
+                template.render(&values, &mut short).unwrap_err().code,
                 "official.text.template.output_limit"
             );
 
             let wrong = "雪{% if rows %}…{% endif %}";
             let wrong = template::Template::compile(wrong.into(), 8, 2).unwrap();
             let mut scratch = template::Output::new(true, 27);
-            let error = wrong.render(&values, &mut scratch, 0).unwrap_err();
+            let error = wrong.render(&values, &mut scratch).unwrap_err();
             let carrier = failure_value(error);
             let diagnostic = template_to_diagnostic_v1(carrier);
             let decoded =
@@ -1332,7 +1252,7 @@ mod tests {
 
         let literal = template::Template::compile("雪 | 駅".to_owned(), 1, 4).unwrap();
         let mut rendered = template::Output::new(false, 16);
-        unsafe { literal.render(&HashMap::new(), &mut rendered, 0) }.unwrap();
+        unsafe { literal.render(&HashMap::new(), &mut rendered) }.unwrap();
         assert_eq!(rendered.text(), Some("雪 | 駅"));
         let mismatched = template::Template::compile("}}{{ name".to_owned(), 8, 4).unwrap_err();
         assert_eq!(mismatched.template_span, Some(0..2));
@@ -1449,141 +1369,6 @@ mod tests {
     }
 
     #[test]
-    fn secure_template_filter_checks_registration_and_render_against_current_grants() {
-        use crate::capability::{
-            CapabilityDescriptor, CapabilityHandle, CapabilityProvider, CapabilityRegistry,
-            IoCapability, IoCapabilityMetadata,
-        };
-        use crate::launch_capability_abi::{
-            reml_capture_launch_capabilities_v1, reml_release_launch_capabilities_v1,
-            with_native_launch_capabilities,
-        };
-        use crate::stage::StageId;
-        use std::sync::atomic::{AtomicUsize, Ordering};
-
-        extern "C" {
-            fn reml_closure_new(env: *mut c_void, code: *mut c_void) -> *mut c_void;
-        }
-
-        static CALLS: AtomicUsize = AtomicUsize::new(0);
-        unsafe extern "C" fn identity(
-            _env: *mut c_void,
-            _argc: i64,
-            args: *mut *mut c_void,
-        ) -> *mut c_void {
-            CALLS.fetch_add(1, Ordering::Relaxed);
-            crate::reml_adt_new(crate::RESULT_TAG_OK, *args)
-        }
-
-        let _guard = crate::test_support::lock();
-        let cap_id = "example.template-filter";
-        let provider = CapabilityRegistry::registry();
-        let descriptor =
-            CapabilityDescriptor::new(cap_id, StageId::Stable, ["io"], CapabilityProvider::Core);
-        provider
-            .register(CapabilityHandle::Io(IoCapability::new(
-                descriptor,
-                IoCapabilityMetadata::default(),
-            )))
-            .unwrap();
-        let launch = |grant| {
-            with_native_launch_capabilities(grant, || reml_capture_launch_capabilities_v1())
-        };
-        let denied = launch(String::new());
-        let beta = launch(format!("{cap_id}@beta"));
-        let stable = launch(format!("{cap_id}@stable"));
-        unsafe {
-            let source_text = "雪{{ name | guarded }}";
-            let source = crate::runtime_box_string(source_text);
-            let empty = template_filters_empty_v1();
-            let name = crate::runtime_box_string("guarded");
-            let capability = crate::runtime_box_string(cap_id);
-            let stage = crate::reml_adt_new(
-                StageId::Stable.to_public_tag().unwrap() as i32,
-                std::ptr::null_mut(),
-            );
-            let callback = reml_closure_new(std::ptr::null_mut(), identity as *mut c_void);
-            let register = |launch| {
-                template_filters_register_secure_v1(
-                    empty, name, callback, capability, stage, launch,
-                )
-            };
-            let diagnostic = |result, code| {
-                assert!(crate::reml_is_ctor_tag(result, crate::RESULT_TAG_ERR));
-                let diag = template_to_diagnostic_v1(payload(result));
-                let decoded =
-                    crate::diagnostic_payload_abi::runtime_guard_diagnostic_from_public(diag)
-                        .expect("public diagnostic");
-                assert!(value_release_v1(diag));
-                assert_eq!(decoded.code, code);
-                assert!(value_release_v1(result));
-                decoded
-            };
-            let denied_diagnostic = |result| diagnostic(result, "template.capability.missing");
-            assert!(denied_diagnostic(register(denied))
-                .message
-                .contains("execution.capability.denied"));
-            assert!(denied_diagnostic(register(beta))
-                .message
-                .contains("execution.capability.stage_insufficient"));
-            let registry = register(stable);
-            assert!(crate::reml_is_ctor_tag(registry, crate::RESULT_TAG_OK));
-
-            let limits = crate::runtime_owned_record(vec![
-                crate::reml_box_i64(64),
-                crate::reml_box_i64(8),
-                crate::reml_box_i64(2),
-            ]);
-            let start = source_text.find("guarded").unwrap();
-            let span = serde_json::json!({ "start": start, "end": start + "guarded".len() });
-            let pure_error = diagnostic(
-                template_compile_with_filters_v1(source, limits, payload(registry)),
-                "template.filter.requires_secure_template",
-            );
-            assert_eq!(pure_error.extensions["template.source_span"], span);
-            let compiled = template_compile_with_capabilities_v1(source, limits, payload(registry));
-            assert!(crate::reml_is_ctor_tag(compiled, crate::RESULT_TAG_OK));
-            let template = payload(compiled);
-            let options =
-                crate::runtime_owned_record(vec![crate::reml_box_bool(0), crate::reml_box_i64(64)]);
-            let values = template_values_fixture_v1(b"name".as_ptr(), 4, b"value".as_ptr(), 5);
-            let render =
-                |launch| template_render_with_capabilities_v1(template, values, options, launch);
-            let failure = denied_diagnostic(render(denied));
-            assert_eq!(failure.extensions["template.source_span"], span);
-            assert!(failure.message.contains(cap_id));
-            assert!(denied_diagnostic(render(beta))
-                .message
-                .contains("execution.capability.stage_insufficient"));
-            diagnostic(
-                template_render_v1(template, values, options),
-                "template.owner.invalid",
-            );
-            assert_eq!(CALLS.load(Ordering::Relaxed), 0);
-            let rendered = render(stable);
-            assert_eq!(string(payload(rendered)).as_deref(), Some("雪value"));
-            assert!(value_release_v1(rendered));
-            provider.unregister(cap_id).unwrap();
-            assert!(denied_diagnostic(render(stable))
-                .message
-                .contains("execution.capability.not_registered"));
-            assert_eq!(CALLS.load(Ordering::Relaxed), 1);
-
-            for tracked in [compiled, registry, empty] {
-                assert!(value_release_v1(tracked));
-            }
-            for ptr in [
-                source, name, capability, stage, callback, limits, options, values,
-            ] {
-                crate::dec_ref(ptr);
-            }
-        }
-        for handle in [denied, beta, stable] {
-            reml_release_launch_capabilities_v1(handle);
-        }
-    }
-
-    #[test]
     fn template_bounded_output_counts_escaped_utf8_bytes() {
         let mut html = template::Output::new(true, 12);
         assert!(html.literal("<p>").is_ok());
@@ -1617,11 +1402,11 @@ mod tests {
             let error = failure_value(Failure::new("official.text.regex.syntax", "unclosed group"));
             let diagnostic = regex_to_diagnostic_v1(error);
             assert_eq!(
-                string(crate::p50_record_field(diagnostic, 2, 23).unwrap()).as_deref(),
+                string(crate::p50_record_field(diagnostic, 2, 21).unwrap()).as_deref(),
                 Some("unclosed group")
             );
             assert_eq!(
-                string(crate::p50_record_field(diagnostic, 7, 23).unwrap()).as_deref(),
+                string(crate::p50_record_field(diagnostic, 7, 21).unwrap()).as_deref(),
                 Some("regex.syntax")
             );
             assert!(value_release_v1(options));

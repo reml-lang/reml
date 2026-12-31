@@ -3455,8 +3455,8 @@ impl TraitEnvironmentArtifact {
         match &alias.definition_package_id {
             Some(origin) if origin == BUILTIN_DEFINITION_PACKAGE => {
                 !alias.definition_name.contains('.')
-                    && (alias.definition_module_path == "std"
-                        || alias.definition_module_path.starts_with("std."))
+                    && (crate::stdlib_api::is_library_layer(&alias.definition_module_path)
+                        || crate::stdlib_api::is_library_path(&alias.definition_module_path))
                     && builtin_category.is_some_and(|category| {
                         builtin_alias_targets()
                             .get(&alias.definition_path())
@@ -3479,7 +3479,7 @@ fn builtin_alias_targets() -> &'static BTreeMap<String, crate::stdlib_api::StdAp
             crate::stdlib_api::manifest()
                 .entries
                 .into_iter()
-                .filter(|entry| entry.source_path.starts_with("std."))
+                .filter(|entry| crate::stdlib_api::is_library_path(&entry.source_path))
                 .map(|entry| (entry.source_path, entry.category))
                 .collect()
         });

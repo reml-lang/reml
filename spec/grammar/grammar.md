@@ -21,7 +21,7 @@ Reml の生成規則を定めます。名前解決、型・効果の検査、評
 
 **後続決定との同期。** 本章に残った古い表記は、対応する決定と説明章を照合して改めます。
 
-importの起点は `std`、`package`、`package(Alias)` です。 [N193の設計決定](../source/decisions/rationale.md#n193-名前参照の起点とドット表記)
+importの起点は、標準ライブラリの層 `base`、`std`、`vendor` と、`package`、`package(Alias)` です。 [N193の設計決定](../source/decisions/rationale.md#n193-名前参照の起点とドット表記)
 
 未確定の差は実行台帳のE06と関連課題に記録します。
 

@@ -10,7 +10,6 @@ use super::{settings::ExecutionSettings, source::EngineSource, target::EngineTar
 pub(super) struct MirConfiguration {
     pub(super) resource: MirResourceArguments,
     pub(super) debug: MirDebugArguments,
-    pub(super) baselines: reml_contracts::resource_limits::ResourceBaselines,
     pub(super) profiling: Option<super::super::profile_command::ProfileRequest>,
 }
 
@@ -74,7 +73,6 @@ fn options(
         trait_artifacts: artifact.trait_artifacts,
         trait_code_artifacts: artifact.trait_code_artifacts,
         stage_timeout_ms: settings.stage_timeout_ms,
-        resource_baselines: configuration.baselines,
         budget: budget_from_cli(
             configuration.resource.mir_max_steps,
             configuration.resource.mir_max_call_depth,

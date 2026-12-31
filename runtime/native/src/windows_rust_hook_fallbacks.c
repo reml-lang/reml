@@ -28,10 +28,6 @@ extern void* Set_u002Eempty_set(void);
 #pragma comment(linker, "/alternatename:Set_u002Efrom_list=reml_windows_fallback_set_from_list")
 #pragma comment(linker, "/alternatename:reml_async_scheduler_enqueue=reml_windows_fallback_async_scheduler_enqueue")
 #pragma comment(linker, "/alternatename:reml_runtime_io_perform=reml_windows_fallback_runtime_io_perform")
-#pragma comment(linker, "/alternatename:reml_std_errors_diagnostic_with_code=reml_windows_fallback_diagnostic_with_code")
-#pragma comment(linker, "/alternatename:reml_std_errors_diagnostic_attach_audit=reml_windows_fallback_diagnostic_attach_audit")
-#pragma comment(linker, "/alternatename:reml_std_errors_diagnostic_attach_audit_parts=reml_windows_fallback_diagnostic_attach_audit_parts")
-#pragma comment(linker, "/alternatename:reml_std_errors_diagnostic_finish=reml_windows_fallback_diagnostic_finish")
 
 void reml_windows_rust_hook_fallbacks(void) {}
 
@@ -115,63 +111,5 @@ void* reml_windows_fallback_runtime_io_perform(const char* effect, void* payload
     (void)effect; (void)payload;
     return NULL;
 }
-
-void* reml_windows_fallback_diagnostic_with_code(void* builder, reml_string_t code) {
-    (void)code;
-    return builder;
-}
-
-void* reml_windows_fallback_diagnostic_attach_audit(void* builder, void* audit) {
-    (void)audit;
-    return builder;
-}
-
-void* reml_windows_fallback_diagnostic_attach_audit_parts(
-    void* builder,
-    reml_string_t audit_id,
-    reml_string_t audit_source,
-    reml_string_t capability,
-    reml_string_t change_set_kind,
-    reml_string_t change_set_target,
-    int64_t change_set_summary_total,
-    int64_t change_set_summary_updated,
-    reml_string_t change_set_item0_kind,
-    reml_string_t change_set_item0_key,
-    reml_string_t change_set_item0_previous,
-    reml_string_t change_set_item0_current,
-    reml_string_t change_set_item1_kind,
-    reml_string_t change_set_item1_key,
-    reml_string_t change_set_item1_previous,
-    reml_string_t change_set_item1_current,
-    reml_string_t change_set_item2_kind,
-    reml_string_t change_set_item2_key,
-    reml_string_t change_set_item2_previous,
-    reml_string_t change_set_item2_current,
-    reml_string_t change_set_item3_kind,
-    reml_string_t change_set_item3_key,
-    reml_string_t change_set_item3_previous,
-    reml_string_t change_set_item3_current,
-    reml_string_t change_set_item4_kind,
-    reml_string_t change_set_item4_key,
-    reml_string_t change_set_item4_previous,
-    reml_string_t change_set_item4_current
-) {
-    (void)audit_id; (void)audit_source; (void)capability;
-    (void)change_set_kind; (void)change_set_target;
-    (void)change_set_summary_total; (void)change_set_summary_updated;
-    (void)change_set_item0_kind; (void)change_set_item0_key;
-    (void)change_set_item0_previous; (void)change_set_item0_current;
-    (void)change_set_item1_kind; (void)change_set_item1_key;
-    (void)change_set_item1_previous; (void)change_set_item1_current;
-    (void)change_set_item2_kind; (void)change_set_item2_key;
-    (void)change_set_item2_previous; (void)change_set_item2_current;
-    (void)change_set_item3_kind; (void)change_set_item3_key;
-    (void)change_set_item3_previous; (void)change_set_item3_current;
-    (void)change_set_item4_kind; (void)change_set_item4_key;
-    (void)change_set_item4_previous; (void)change_set_item4_current;
-    return builder;
-}
-
-void* reml_windows_fallback_diagnostic_finish(void* builder) { return builder; }
 
 #endif

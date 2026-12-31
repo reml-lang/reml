@@ -1,5 +1,5 @@
 // 番地のまま持つ場所と、箱に入れる場所の間を、同じポインタが行き来しても番地が変わらない。
-use std.interop.c.pointer as C
+use base.intrinsics as C
 use std.collections.list as List
 use std.collections.iter as Iter
 extern "C" {

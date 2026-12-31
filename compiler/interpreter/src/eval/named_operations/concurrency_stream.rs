@@ -23,7 +23,6 @@ impl Machine<'_> {
                             dropped: 0,
                             max_buffered: 0,
                             closed: false,
-                            memory_limit_bytes: Ok(None),
                         },
                     );
                     self.allocate(adt("@AsyncStream", vec![MirValue::UInt(stream_id as u128)]))
@@ -59,41 +58,6 @@ impl Machine<'_> {
                     expr,
                     "execution.mir.type_contract_missing",
                     "stream.with_plan requires an AsyncStream and ExecutionPlan",
-                )),
-            },
-            "std.concurrency.stream.with_resource_limits" => match args.as_slice() {
-                [stream, MirValue::Record(limits)]
-                    if mir_opaque_id(stream, "@AsyncStream").is_some() =>
-                {
-                    let stream_id =
-                        mir_opaque_id(stream, "@AsyncStream").expect("stream shape was checked");
-                    let memory_limit = limits.get("memory").ok_or_else(|| {
-                        at_expr(
-                            &self.program.functions[function].wire.name,
-                            expr,
-                            "execution.mir.type_contract_missing",
-                            "resource limit set requires memory",
-                        )
-                    })?;
-                    let memory_limit = super::concurrency_resource::stream_memory_limit(
-                        memory_limit,
-                        self.options.resource_baselines.memory,
-                    );
-                    let Some(state) = self.streams.get_mut(&stream_id) else {
-                        return self.allocate(mir_async_error(
-                            "InvalidStreamState",
-                            "stream handle is unknown",
-                            "stream",
-                        ));
-                    };
-                    state.memory_limit_bytes = memory_limit;
-                    self.allocate(stream.clone())
-                }
-                _ => Err(at_expr(
-                    &self.program.functions[function].wire.name,
-                    expr,
-                    "execution.mir.type_contract_missing",
-                    "stream.with_resource_limits requires an AsyncStream and ResourceLimitSet",
                 )),
             },
             "std.concurrency.stream.request" | "std.concurrency.stream.prefetch" => {
@@ -224,20 +188,10 @@ impl Machine<'_> {
                 "stream",
             ));
         }
-        let memory_limit = match &state.memory_limit_bytes {
-            Ok(bytes) => *bytes,
-            Err(error) => {
-                let name = error.name();
-                return self.allocate(mir_async_error("InvalidConfiguration", name, "stream"));
-            }
-        };
-
         // 需要0は状態照会、需要の指定がない場合は明示的な先読み。
         if demand != Some(0) {
             let capacity = usize::try_from(capacity).unwrap_or(usize::MAX);
-            if let Err(error) = fill_finite_stream(state, capacity, memory_limit) {
-                return self.allocate(error);
-            }
+            fill_finite_stream(state, capacity);
         }
         let items = match demand {
             Some(demand) if demand > 0 => {
@@ -262,11 +216,7 @@ impl Machine<'_> {
     }
 }
 
-fn fill_finite_stream(
-    state: &mut MirStreamState,
-    capacity: usize,
-    memory_limit: Option<u64>,
-) -> Result<(), MirValue> {
+fn fill_finite_stream(state: &mut MirStreamState, capacity: usize) {
     while let Some(value) = state.source.pop_front() {
         if state.buffer.len() >= capacity {
             match state.policy {
@@ -284,24 +234,7 @@ fn fill_finite_stream(
                 }
             }
         }
-        if let Some(limit) = memory_limit {
-            let bytes = state
-                .buffer
-                .iter()
-                .fold(value.display().len(), |total, item| {
-                    total.saturating_add(item.display().len())
-                });
-            if bytes as u64 > limit {
-                state.source.push_front(value);
-                return Err(mir_async_error(
-                    "ResourceLimitExceeded",
-                    "stream memory limit exceeded",
-                    "stream",
-                ));
-            }
-        }
         state.buffer.push_back(value);
         state.max_buffered = state.max_buffered.max(state.buffer.len());
     }
-    Ok(())
 }

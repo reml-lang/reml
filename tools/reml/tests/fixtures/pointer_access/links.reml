@@ -1,5 +1,5 @@
 // null で終わるポインタをたどるループは、`Option` の箱も番地の箱も作らない。
-use std.interop.c.pointer as C
+use base.intrinsics as C
 struct Node { value: i64, next: Option<CMutPtr<Node>> }
 extern "C" { fn calloc(count: u64, size: u64) -> CMutPtr<Node>; }
 fn following(node: CMutPtr<Node>) -> Option<CMutPtr<Node>> = unsafe node.next

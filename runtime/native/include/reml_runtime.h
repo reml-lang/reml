@@ -1469,8 +1469,6 @@ bool reml_record_named_fields(void* record, int64_t count, reml_named_record_fie
 void reml_private_diagnostic_register(void* value, const char* json, int64_t length);
 bool reml_private_diagnostic_lookup(void* value, reml_string_t* json);
 /* Stores the AuditEvent context snapshot separately from the public sum payload. A lookup borrows it while its owner is alive. */
-void reml_private_audit_context_register(void* value, const char* json, int64_t length);
-bool reml_private_audit_context_lookup(void* value, reml_string_t* json);
 /* Shared internal provider entry point that builds a diagnostic snapshot from the TimeError kind and message. */
 void reml_time_attach_diagnostic(void* record, int32_t kind_tag, const char* message);
 
@@ -1910,44 +1908,6 @@ void* reml_std_io_permissions_unix_mode(void* permissions);
  */
 void* reml_std_io_permissions_windows_attributes(void* permissions);
 
-/**
- * @brief Runtime bridge for `std.system.config.parse_yaml_stream`.
- */
-void* reml_std_system_config_parse_yaml_stream(
-    void* buffered_reader,
-    void* schema,
-    uint64_t type_id);
-
-/**
- * @brief Runtime bridge for `std.system.config.load`.
- */
-void* reml_std_system_config_load(void* path, void* schema, uint64_t type_id);
-
-/**
- * @brief Runtime bridge for `std.system.config.validate`.
- */
-void* reml_std_system_config_validate(void* value, void* schema, uint64_t type_id);
-
-/**
- * @brief Runtime bridge for `std.system.config.compare`.
- */
-void* reml_std_system_config_compare(
-    void* old_value,
-    void* new_value,
-    void* schema,
-    uint64_t type_id
-);
-
-/**
- * @brief Runtime bridge for `std.system.config.apply_diff`.
- */
-void* reml_std_system_config_apply_diff(void* value, void* patch, void* schema, uint64_t type_id);
-void* reml_std_system_config_encode_patch(void* patch, void* encode);
-void* reml_std_system_config_decode_patch(
-    void* text, void* schema, void* decode, void* encode, uint64_t type_id
-);
-void* reml_std_system_config_patch_changes(void* patch, void* encode);
-
 /* ========== Wave 4 H-3 canonical public bridge ABI ========== */
 
 /* std.math */
@@ -2060,25 +2020,9 @@ void* reml_iter_try_collect_propagating(
     void* builder,
     void* push,
     void* finish);
-void* reml_iter_try_collect_audited(
-    void* iter_ptr,
-    void* builder,
-    void* push,
-    void* finish,
-    int64_t standard_error,
-    int64_t propagating);
 void* reml_std_collections_iter_from_generator(void* generator);
 void* reml_std_collections_iter_generator_take(void* iter_ptr, int64_t count);
 uint64_t reml_std_collections_iter_fold(void* iter_ptr, uint64_t init, uint32_t acc_tag, void* closure);
-
-/* std.encode.schema */
-void* reml_std_encode_schema_schema(reml_string_t name, void* builder);
-void* reml_std_encode_schema_infer_schema(reml_string_t input);
-void* reml_std_encode_schema_validate_data_quality(reml_string_t input);
-void* reml_std_encode_schema_auto_fix_quality_issues(reml_string_t input);
-void* reml_std_encode_schema_update_stats(void* column, void* values);
-void* reml_std_encode_schema_merge_stats(void* left, void* right);
-void* reml_std_encode_schema_as_metric(void* points);
 
 /*
  * As of Wave 4 H-3, `std.platform.system.process` and `std.platform.system.signal`
@@ -2087,60 +2031,8 @@ void* reml_std_encode_schema_as_metric(void* points);
 
 /* ========== Wave 4 H-4 helper / FFI bridge / daemon public ABI ========== */
 
-/* std.platform.system.env */
-void* reml_std_platform_system_env_platform_info(void);
-
-/* std.system.runtime / std.system.inspect */
-void* reml_std_system_runtime_capabilities(void);
-void* reml_std_system_inspect_execution_scope(
-    void* execution_id,
-    void* pipeline_id,
-    void* node_path,
-    void* plan,
-    void* limits
-);
-void* reml_std_system_inspect_execution_metrics_sub_scope(void* scope, void* path);
-void* reml_std_system_inspect_execution_metrics_registry(void* scope);
-void* reml_std_system_inspect_execution_metrics_resolved_limits(void* scope);
-void* reml_std_system_runtime_register_bridge(void* descriptor);
-void* reml_std_system_runtime_describe_bridge(void* id);
-void* reml_std_system_runtime_acquire_bridge(void* id);
-void* reml_std_system_runtime_verify_capability(void* id);
-void* reml_std_system_runtime_verify_capability_stage(void* id, void* requirement);
-void* reml_std_system_runtime_verify_requirement_set(void* contract);
+/* Runtime launch checks */
 int reml_std_system_runtime_capability_reentrant_resume_allowed(const char* effect);
-void* reml_std_system_inspect_scope_from_execution_scope(void* scope_result);
-void* reml_std_system_inspect_registry_code(void* scope);
-void* reml_std_system_inspect_limits_hint(void* scope);
-void* reml_std_system_inspect_audit_event(void* scope);
-void* reml_std_system_inspect_payload_code(void* scope);
-void* reml_std_system_inspect_payload_hint(void* scope);
-void* reml_std_system_inspect_payload_audit_event(void* scope);
-void* reml_std_system_inspect_capability_id(void* scope);
-void* reml_std_system_inspect_stage_requirement(void* scope);
-int64_t reml_std_system_inspect_contract_seed(void* scope);
-void* reml_std_system_inspect_bridge_descriptor(void* scope);
-void* reml_std_system_inspect_bridge_id(void* scope);
-void* reml_std_system_inspect_requirement_set(void* scope);
-void* reml_std_system_inspect_build_payload_diagnostic(
-    void* scope,
-    void* soft_result,
-    void* strict_result
-);
-void* reml_std_system_inspect_emit_payload_audit(
-    void* scope,
-    void* soft_result,
-    void* strict_result
-);
-void* reml_std_system_inspect_observed_diagnostic_code(void* scope);
-void* reml_std_system_inspect_observed_guard_delta(void* scope);
-void* reml_std_system_inspect_observed_audit_event(void* scope);
-void* reml_std_system_inspect_last_diagnostic_code(void* scope);
-void* reml_std_system_inspect_last_guard_delta(void* scope);
-void* reml_std_system_inspect_last_audit_event(void* scope);
-void* reml_std_system_inspect_emitted_diagnostic_code(void* scope);
-void* reml_std_system_inspect_emitted_guard_delta(void* scope);
-void* reml_std_system_inspect_emitted_audit_event(void* scope);
 
 /* std.platform.system.daemon */
 void* reml_std_platform_system_daemon_daemonize(

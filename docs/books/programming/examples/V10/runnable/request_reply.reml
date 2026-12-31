@@ -1,0 +1,41 @@
+module Book.V10.RequestReply
+
+use std.concurrency.channel as Channel
+use std.concurrency.task as Task
+
+type StockRequest = { sku: string, reply_to: Sender<int> }
+
+fn serve(requests: Receiver<StockRequest>, stop: Cancellation) -> () {
+  match Channel.receive(requests, stop) with
+    | Ok(Some(request)) -> {
+        let quantity = if request.sku == "A-17" then 7 else 0
+        let _ = Channel.send(request.reply_to, quantity, stop)
+        serve(requests, stop)
+      }
+    | _ -> ()
+}
+
+fn ask(service: Sender<StockRequest>, sku: string, stop: Cancellation) -> Option<int> {
+  let (reply_to, reply) = Channel.bounded(1)
+  match Channel.send(service, { sku: sku, reply_to: reply_to }, stop) with
+    | Err(_) -> None
+    | Ok(_) -> match Channel.receive(reply, stop) with
+      | Ok(quantity) -> quantity
+      | Err(_) -> None
+}
+
+fn main() -> int {
+  let (service, requests) = Channel.bounded(4)
+  let answers = scope jobs {
+    let stop = Task.cancellation(jobs)
+    let worker = spawn serve(requests, stop)
+    let known = ask(service, "A-17", stop)
+    let unknown = ask(service, "B-02", stop)
+    Channel.close(service)
+    join worker
+    (known, unknown)
+  }
+  match answers with
+    | (Some(7), Some(0)) -> 0
+    | _ -> 1
+}

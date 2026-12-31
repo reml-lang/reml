@@ -1,6 +1,5 @@
 //! Private implementation of builtin families. The parent owns public entry points and parse argument cleanup.
 pub(super) mod concurrency;
-pub(super) mod config;
 pub(super) mod constructors;
 pub(super) mod diagnostics;
 pub(super) mod errors_generic;
@@ -15,7 +14,6 @@ pub(super) mod lex_numeric;
 pub(super) mod lex_scalar;
 pub(super) mod lex_simple;
 pub(super) mod line_output;
-pub(super) mod lsp;
 pub(super) mod math;
 pub(super) mod parse_adapters;
 pub(super) mod parse_composition;
@@ -27,5 +25,3 @@ pub(super) mod parse_recovery;
 pub(super) mod parse_shared;
 pub(super) mod platform;
 pub(super) mod precedence;
-pub(super) mod runtime;
-pub(super) mod text;

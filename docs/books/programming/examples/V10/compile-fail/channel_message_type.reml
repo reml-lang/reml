@@ -1,0 +1,9 @@
+module Book.V10.ChannelMessageType
+
+use std.concurrency.channel as Channel
+
+fn main() -> int {
+  let (sender, receiver): (Sender<int>, Receiver<int>) = Channel.bounded(4)
+  let _ = Channel.try_send(sender, "seven")
+  0
+}

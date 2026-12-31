@@ -336,20 +336,19 @@ Registryの登録、明示grant、およびスケジューラがその操作を�
 
 `Io` は[コードスタイルガイド](../../docs/reference/project/code-style-guide.md)のPascalCase略語規則に従う**効果名**です。
 
-操作の署名と検証済みの実行範囲は [std.io §3.1](../../libraries/std/io/reference.md#31-効果ハンドラ正準-api計画-api)に記載します。`IoOpenMode`、`IoHandle`、`IoLogEvent` の定義は [同章§3.2](../../libraries/std/io/reference.md#32-基本型)に従います。
+操作の署名と検証済みの実行範囲は [std.io §3.1](../../libraries/std/io/reference.md#31-効果ハンドラ正準-api計画-api)に記載します。`IoOpenMode`、`IoHandle` の定義は [同章§3.2](../../libraries/std/io/reference.md#32-基本型)に従います。
 
 | 操作 | ドラフトでの役割 |
 | --- | --- |
 | `open` / `read` / `write` / `flush` / `close` | 高位APIを正規化する最小の操作集合 |
-| `log` | 監査・診断統合との互換点 |
 
 `IoHandle` はruntimeが管理するopaqueハンドルであり、OSのfdやhandleを利用者へ直接公開しません。
 
 **既定の処理と検証。** 既定の提供元はパスと操作のCapability・Stageを検査してから実I/Oを実行します。ルートを指定する呼び出し側の字句検査と、既存APIとの対応は [std.io §3.1](../../libraries/std/io/reference.md#31-効果ハンドラ正準-api計画-api) と [§3.3](../../libraries/std/io/reference.md#33-既存-api-との対応) を参照してください。
 
-realmの `runtime.io` と、個別操作の `io.fs.read` / `io.fs.write` / `audit.emit` 等の要求IDの関係はF34・F87で照合し、realm名を書くだけで個別権限を取得できるとはみなしません。 実行台帳のF34・F87
+realmの `runtime.io` と、個別操作の `io.fs.read` / `io.fs.write` 等の要求IDの関係はF34・F87で照合し、realm名を書くだけで個別権限を取得できるとはみなしません。 実行台帳のF34・F87
 
-**残余効果と提供範囲。** 捕捉されない標準 `Io` のファイル操作には `io`、`io.blocking`、`security`、`audit` が残ります。捕捉されない `Io.log` の効果は `audit` です。全操作を定義したハンドラが対象式の `perform` を捕捉した場合、その操作の効果を除き、操作節や戻り節で行う処理の効果を残します。`@pure` はこの残余効果を基準に判定します。
+**残余効果と提供範囲。** 捕捉されない標準 `Io` のファイル操作には `io`、`io.blocking`、`security`、`audit` が残ります。全操作を定義したハンドラが対象式の `perform` を捕捉した場合、その操作の効果を除き、操作節や戻り節で行う処理の効果を残します。`@pure` はこの残余効果を基準に判定します。
 
 標準の `perform Io.*` と既定の提供元の接続状況は、N78の実装・検証記録で追跡します。
 

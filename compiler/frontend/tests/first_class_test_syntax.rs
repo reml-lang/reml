@@ -110,7 +110,7 @@ test accepted { expect true; standard_result() }
 #[test]
 fn keyword_labels_and_member_segments_remain_compatible() {
     let parsed = ParserDriver::parse(
-        "type Case = { expect: int }\nfn read(value: Case) -> int = value.expect\nfn use_test_module() = std.tools.test.check(true)",
+        "type Case = { expect: int }\nfn read(value: Case) -> int = value.expect\nfn use_test_module() = demo.test.check(true)",
     );
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
     assert!(parsed.value.is_some());

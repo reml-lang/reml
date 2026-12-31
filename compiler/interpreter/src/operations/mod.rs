@@ -391,7 +391,6 @@ pub(super) fn nested_field_operation_name(value: &JsonValue) -> Option<String> {
         "Text" => "std.text",
         "Pretty" => "std.text.pretty",
         "Parse" => "std.parse",
-        "Test" => "std.tools.test",
         _ => return Some(format!("{alias}.{field}")),
     };
     Some(format!("{namespace}.{field}"))
@@ -1228,16 +1227,6 @@ pub(super) fn mir_json_string(value: impl Into<String>) -> MirValue {
     MirValue::Json(Json::string(value).into())
 }
 
-pub(super) fn mir_schema_state(value: &MirValue) -> Option<BTreeMap<String, MirValue>> {
-    let MirValue::Constructor { name, args } = value else {
-        return None;
-    };
-    match (name.as_str(), args.as_slice()) {
-        ("@Schema", [MirValue::Record(state)]) => Some(state.clone()),
-        _ => None,
-    }
-}
-
 pub(super) fn mir_async_error(kind: &str, message: &str, origin: &str) -> MirValue {
     mir_async_error_with_causes(kind, message, origin, Vec::new())
 }
@@ -1265,10 +1254,6 @@ pub(super) fn mir_async_error_with_causes(
             ("origin".into(), MirValue::String(origin.into())),
         ]))],
     )
-}
-
-pub(super) fn mir_resource_limit_ok(kind: &str, value: MirValue) -> MirValue {
-    adt("Ok", vec![adt(kind, vec![value])])
 }
 
 pub(super) fn mir_opaque_id(value: &MirValue, expected: &str) -> Option<u64> {
@@ -1509,7 +1494,6 @@ pub(super) fn mir_io_error_record(
             "operation".into(),
             adt("Some", vec![MirValue::String(operation.into())]),
         ),
-        ("capability".into(), adt("None", Vec::new())),
         ("read_exact_eof".into(), read_exact_eof),
     ]))
 }
@@ -1777,33 +1761,6 @@ pub(super) fn mir_env_error(kind: &str, key: &str, message: &str) -> MirValue {
     ]))
 }
 
-pub(super) fn mir_compatibility_profile(profile: &str) -> MirValue {
-    let normalized = profile.trim().to_ascii_lowercase();
-    let canonical = match normalized.as_str() {
-        "strict" | "strict-json" | "json-strict" => Some("strict-json"),
-        "json-relaxed" | "relaxed-json" => Some("json-relaxed"),
-        "toml" | "toml-strict" | "strict-toml" => Some("toml-strict"),
-        "toml-relaxed" | "relaxed-toml" => Some("toml-relaxed"),
-        _ => None,
-    };
-    match canonical {
-        Some(label) => adt(
-            "Ok",
-            vec![MirValue::Record(BTreeMap::from([(
-                "profile".into(),
-                MirValue::String(label.into()),
-            )]))],
-        ),
-        None => adt(
-            "Err",
-            vec![MirValue::Record(BTreeMap::from([(
-                "requested".into(),
-                MirValue::String(profile.into()),
-            )]))],
-        ),
-    }
-}
-
 pub(super) fn mir_replace_grapheme_sequence(
     source: &str,
     pattern: &str,
@@ -1916,8 +1873,6 @@ pub(super) fn mir_collection_value_cmp(left: &MirValue, right: &MirValue) -> Cmp
             MirValue::MovedSyncOwner => 26,
             MirValue::TaskCancellation(_) => 27,
             MirValue::ChannelEndpoint(_) => 28,
-            MirValue::ActorReply(_) => 29,
-            MirValue::ChannelMetricsHandle(_) => 30,
             MirValue::Ref(_) => 31,
             MirValue::ArrayPlace(_) | MirValue::SumPlace(_) => 31,
             MirValue::ParseContinuation(_) => 32,
@@ -2090,82 +2045,10 @@ pub(super) fn map_entries_from_values(
 }
 
 pub(super) fn collect_success(value: MirValue) -> MirValue {
-    collect_success_with_audit(value, empty_audit_envelope())
-}
-
-pub(super) fn collect_pair_success(
-    value: MirValue,
-    kind: reml_contracts::stdlib::PairCollectorKind,
-) -> MirValue {
-    collect_success_with_audit(value, audit_envelope(kind.success_metadata()))
-}
-
-pub(super) fn collect_success_with_audit(value: MirValue, audit: MirValue) -> MirValue {
-    MirValue::Constructor {
-        name: "Ok".into(),
-        args: vec![MirValue::Record(BTreeMap::from([
-            ("value".into(), value),
-            ("audit".into(), audit),
-        ]))],
-    }
-}
-
-pub(super) fn mir_read_iterator_collector_audit(
-    audit: &MirValue,
-) -> Option<reml_contracts::stdlib::IteratorCollectorAudit> {
-    let MirValue::Record(fields) = audit else {
-        return None;
-    };
-    let MirValue::Map(entries) = fields.get("metadata")? else {
-        return None;
-    };
-    let text = |name| match adt_payload(fields.get(name)?, "Some")? {
-        Some(MirValue::String(value)) => Some(value),
-        _ => None,
-    };
-    let change = fields.get("change_set")?;
-    let change_set = match adt_payload(change, "Some") {
-        Some(Some(value)) => Some(mir_json_to_serde(&value).ok()?),
-        _ => None,
-    };
-    let mut metadata = serde_json::Map::new();
-    for (key, value) in entries {
-        let MirValue::String(key) = key else {
-            return None;
-        };
-        metadata.insert(key.clone(), mir_json_to_serde(value).ok()?);
-    }
-    Some(reml_contracts::stdlib::IteratorCollectorAudit {
-        audit_id: text("audit_id"),
-        change_set,
-        capability: text("capability"),
-        metadata,
-    })
-}
-
-pub(super) fn mir_iterator_collector_audit(
-    audit: reml_contracts::stdlib::IteratorCollectorAudit,
-) -> MirValue {
-    let option_text = |text: Option<String>| {
-        text.map_or_else(mir_none, |value| mir_some(MirValue::String(value)))
-    };
-    let mut metadata = audit
-        .metadata
-        .into_iter()
-        .map(|(key, value)| (MirValue::String(key), mir_json_from_serde(value)))
-        .collect::<Vec<_>>();
-    metadata.sort_by(|(left, _), (right, _)| mir_collection_value_cmp(left, right));
-    MirValue::Record(BTreeMap::from([
-        ("audit_id".into(), option_text(audit.audit_id)),
-        (
-            "change_set".into(),
-            audit
-                .change_set
-                .map_or_else(mir_none, |value| mir_some(mir_json_from_serde(value))),
-        ),
-        ("capability".into(), option_text(audit.capability)),
-        ("metadata".into(), MirValue::Map(metadata)),
-    ]))
+    adt(
+        "Ok",
+        vec![MirValue::Record(BTreeMap::from([("value".into(), value)]))],
+    )
 }
 
 pub(super) fn mir_json_from_serde(value: JsonValue) -> MirValue {
@@ -2174,7 +2057,6 @@ pub(super) fn mir_json_from_serde(value: JsonValue) -> MirValue {
 
 pub(super) fn collect_duplicate_key(
     key: &MirValue,
-    collector: reml_contracts::stdlib::PairCollectorKind,
     message: &str,
 ) -> MirValue {
     let key_text = match key {
@@ -2183,27 +2065,20 @@ pub(super) fn collect_duplicate_key(
         }
         _ => key.display(),
     };
-    let audit = audit_envelope(collector.duplicate_metadata(Some(&key_text)));
     adt(
         "Err",
-        vec![collect_error_with_audit(
+        vec![collect_error_record(
             "DuplicateKey",
             message,
             mir_some(MirValue::String(key_text)),
-            audit,
         )],
     )
 }
 
-pub(super) fn collect_error_record(kind: &str, message: &str, key: MirValue) -> MirValue {
-    collect_error_with_audit(kind, message, key, empty_audit_envelope())
-}
-
-pub(super) fn collect_error_with_audit(
+pub(super) fn collect_error_record(
     kind: &str,
     message: &str,
     key: MirValue,
-    audit: MirValue,
 ) -> MirValue {
     MirValue::Record(BTreeMap::from([
         (
@@ -2212,32 +2087,7 @@ pub(super) fn collect_error_with_audit(
         ),
         ("message".into(), MirValue::String(message.into())),
         ("detail".into(), mir_none()),
-        ("audit".into(), audit),
         ("key".into(), key),
-        ("capability".into(), mir_none()),
-    ]))
-}
-
-fn empty_audit_envelope() -> MirValue {
-    audit_envelope(std::iter::empty())
-}
-
-fn audit_envelope<'a>(entries: impl IntoIterator<Item = (&'static str, &'a str)>) -> MirValue {
-    let mut entries = entries
-        .into_iter()
-        .map(|(key, value)| {
-            (
-                MirValue::String(key.into()),
-                mir_json_string(value),
-            )
-        })
-        .collect::<Vec<_>>();
-    entries.sort_by(|(left, _), (right, _)| mir_collection_value_cmp(left, right));
-    MirValue::Record(BTreeMap::from([
-        ("audit_id".into(), mir_none()),
-        ("change_set".into(), mir_none()),
-        ("capability".into(), mir_none()),
-        ("metadata".into(), MirValue::Map(entries)),
     ]))
 }
 
@@ -2287,18 +2137,6 @@ pub fn mir_std_operation_availability(name: &str) -> MirStdOperationAvailability
         MirStdOperationAvailability::Supported
     } else {
         MirStdOperationAvailability::Unsupported
-    }
-}
-
-pub(super) fn lsp_severity_constructor(name: &str) -> Option<&'static str> {
-    match name {
-        "std.tools.lsp.DiagnosticSeverity::Error" => Some("LspDiagnosticSeverity::Error"),
-        "std.tools.lsp.DiagnosticSeverity::Warning" => Some("LspDiagnosticSeverity::Warning"),
-        "std.tools.lsp.DiagnosticSeverity::Information" => {
-            Some("LspDiagnosticSeverity::Information")
-        }
-        "std.tools.lsp.DiagnosticSeverity::Hint" => Some("LspDiagnosticSeverity::Hint"),
-        _ => None,
     }
 }
 
@@ -2353,8 +2191,6 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.errors.option.and_then"
             | "std.errors.result.and_then"
             | "std.errors.result.map_error"
-            | "std.encode.schema.schema"
-            | "std.db.migration.validate_migration"
             | "std.text.byte_len"
             | "std.text.string.char_len"
             | "std.text.char.is_alphanumeric"
@@ -2408,8 +2244,6 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.text.string.to_lowercase"
             | "std.text.string.to_uppercase"
             | "std.text.len"
-            | "std.text.pretty.cst_printer"
-            | "std.text.pretty.cst_doc"
             | "std.text.pretty.render"
             | "std.text.replace"
             | "std.text.string.slice_by_scalar"
@@ -2439,12 +2273,6 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.concurrency.sync.try_acquire"
             | "std.concurrency.sync.with_lock"
             | "std.concurrency.sync.with_permit"
-            | "std.concurrency.actor.create_channel"
-            | "std.concurrency.actor.send"
-            | "std.concurrency.actor.receive"
-            | "std.concurrency.actor.close_channel"
-            | "std.concurrency.actor.channel_metrics"
-            | "std.concurrency.actor.snapshot_channel_metrics"
             | "std.concurrency.channel.bounded"
             | "std.concurrency.channel.capacity"
             | "std.concurrency.channel.close"
@@ -2453,24 +2281,6 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.concurrency.channel.try_send"
             | "std.concurrency.channel.receive"
             | "std.concurrency.channel.try_receive"
-            | "std.concurrency.actor.in_memory_system"
-            | "std.concurrency.actor.spawn_actor"
-            | "std.concurrency.actor.tell"
-            | "std.concurrency.actor.reply"
-            | "std.concurrency.actor.stop"
-            | "std.concurrency.actor.ask"
-            | "std.concurrency.actor.ask_with"
-            | "std.concurrency.resource.memory_limit.mebibytes"
-            | "std.concurrency.resource.memory_limit.hard"
-            | "std.concurrency.resource.memory_limit.relative"
-            | "std.concurrency.resource.memory_limit.relative_effective"
-            | "std.concurrency.resource.memory_limit.resolve"
-            | "std.concurrency.resource.memory_limit.resolve_with_environment"
-            | "std.concurrency.resource.cpu_quota.cores"
-            | "std.concurrency.resource.cpu_quota.fraction"
-            | "std.concurrency.resource.cpu_quota.milli_cores"
-            | "std.concurrency.resource.cpu_quota.normalize"
-            | "std.concurrency.resource.resource_limit_set.new"
             | "std.concurrency.plan.flow"
             | "std.concurrency.plan.then_step"
             | "std.concurrency.plan.fail_on_error"
@@ -2484,7 +2294,6 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.concurrency.plan.builder.finish"
             | "std.concurrency.stream.from_iter"
             | "std.concurrency.stream.with_plan"
-            | "std.concurrency.stream.with_resource_limits"
             | "std.concurrency.stream.request"
             | "std.concurrency.stream.prefetch"
             | "std.concurrency.stream.close"
@@ -2699,8 +2508,6 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.parse.parse_all"
             | "std.parse.parse_prefix"
             | "std.parse.run_tokens"
-            | "std.parse.cst.run_with_cst"
-            | "std.parse.cst.run_with_cst_shared"
             | "std.parse.stream.config"
             | "std.parse.stream.config_v2"
             | "std.parse.stream.with_lex"
@@ -2898,8 +2705,6 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.system.cli.zip"
             | "std.system.cli.map"
             | "std.system.cli.render_help"
-            | "std.system.config.compatibility_profile"
-            | "std.io.log_io"
             | "std.io.with_reader"
             | "std.io.with_lines"
             | "std.io.with_stdin_lines"
@@ -2968,17 +2773,8 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.errors.diagnostic.with_severity"
             | "std.errors.diagnostic.with_domain"
             | "std.errors.diagnostic.add_hint"
-            | "std.errors.diagnostic.attach_audit"
             | "std.errors.diagnostic.finish"
             | "std.errors.diagnostic.hint_text"
-            | "std.system.diagnostics.emit"
-            | "std.tools.lsp.position"
-            | "std.tools.lsp.utf16_character"
-            | "std.tools.lsp.range"
-            | "std.tools.lsp.diagnostic"
-            | "std.tools.lsp.diagnostic_related"
-            | "std.tools.lsp.encode_publish"
-            | "std.tools.lsp.encode_publish_versioned"
             | "std.testing.assert"
             | "std.testing.assert_equal"
             | "std.testing.assert_error"
@@ -2987,31 +2783,6 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.testing.run_with"
             | "std.testing.test"
             | "std.testing.test_with_id"
-            | "std.tools.test.assert_eq"
-            | "std.tools.test.assert_eq_case"
-            | "std.tools.test.check"
-            | "std.tools.test.fail"
-            | "std.tools.test.assert_round_trip_case"
-            | "std.tools.test.assert_snapshot"
-            | "std.tools.test.table_test"
-            | "std.tools.test.fuzz_bytes"
-            | "std.tools.test.at.offset"
-            | "std.tools.test.case"
-            | "std.tools.test.error_expectation"
-            | "std.tools.test.expectation.ast"
-            | "std.tools.test.expectation.ast_rest"
-            | "std.tools.test.expectation.ast_span"
-            | "std.tools.test.expectation.recovered"
-            | "std.tools.test.expectation.metrics"
-            | "std.tools.test.expectation.golden"
-            | "std.tools.test.expectation.error"
-            | "std.tools.test.golden_case"
-            | "std.tools.test.matcher.any"
-            | "std.tools.test.matcher.exact"
-            | "std.tools.test.matcher.list"
-            | "std.tools.test.matcher.pattern"
-            | "std.tools.test.matcher.record"
-            | "std.tools.test.test_parser"
             | "std.random.next_u64"
             | "std.random.int"
             | "std.random.float"
@@ -3019,58 +2790,10 @@ pub(super) fn is_registered_std_operation(name: &str) -> bool {
             | "std.random.seeded"
             | "std.random.split"
             | "std.random.shuffle"
-    ) || lsp_severity_constructor(name).is_some()
+    )
 }
 
 impl Machine<'_> {
-    pub(super) fn record_test_event(
-        &mut self,
-        case: &str,
-        passed: bool,
-        actual: Option<String>,
-        expected: Option<String>,
-    ) {
-        self.record_test_event_with_details(case, passed, actual, expected, serde_json::json!({}));
-    }
-
-    pub(super) fn record_test_event_with_details(
-        &mut self,
-        case: &str,
-        passed: bool,
-        actual: Option<String>,
-        expected: Option<String>,
-        details: JsonValue,
-    ) {
-        let mut event = serde_json::json!({
-            "schema_version": 1,
-            "case": case,
-            "status": if passed { "passed" } else { "failed" },
-            "engine": "mir",
-            "diagnostic_code": if passed { JsonValue::Null } else { JsonValue::String("test.failed".into()) },
-            "actual": actual,
-            "expected": expected,
-        });
-        write_compat_test_event(&event);
-        event["details"] = details;
-        self.advanced_test_events.push(event);
-    }
-}
-
-pub(super) fn write_compat_test_event(event: &JsonValue) {
-    let Ok(path) = std::env::var("REML_TEST_EVENTS_PATH") else {
-        return;
-    };
-    if path.is_empty() {
-        return;
-    }
-    let Ok(mut file) = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(path)
-    else {
-        return;
-    };
-    let _ = writeln!(file, "{event}");
 }
 
 pub(super) fn mir_usize_field(value: Option<&MirValue>) -> Option<usize> {
@@ -3079,10 +2802,6 @@ pub(super) fn mir_usize_field(value: Option<&MirValue>) -> Option<usize> {
         MirValue::Int(value) => usize::try_from(*value).ok(),
         _ => None,
     }
-}
-
-pub(super) fn mir_hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 pub(super) fn mir_none() -> MirValue {
@@ -3152,8 +2871,6 @@ pub(super) fn mir_diagnostic_from_string(message: String) -> MirValue {
             },
         ),
         ("extensions".into(), MirValue::Map(Vec::new())),
-        ("audit_metadata".into(), MirValue::Map(Vec::new())),
-        ("audit".into(), empty_audit_envelope()),
         (
             "timestamp".into(),
             MirValue::Constructor {
@@ -3170,11 +2887,6 @@ pub(super) fn mir_diagnostic_from_collect_error(
     let MirValue::String(message) = error.get("message")? else {
         return None;
     };
-    let audit = error.get("audit")?;
-    let MirValue::Record(envelope) = audit else {
-        return None;
-    };
-    let metadata = envelope.get("metadata")?;
     let MirValue::Record(mut fields) = mir_diagnostic_from_string(message.clone()) else {
         unreachable!("Diagnostic は公開レコード")
     };
@@ -3185,8 +2897,6 @@ pub(super) fn mir_diagnostic_from_collect_error(
         "domain".into(),
         mir_some(adt("DiagnosticDomain::Runtime", vec![])),
     );
-    fields.insert("audit_metadata".into(), metadata.clone());
-    fields.insert("audit".into(), audit.clone());
     Some(MirValue::Record(fields))
 }
 
@@ -3234,60 +2944,7 @@ pub(super) fn mir_diagnostic_from_statistics_error(
             ),
         ]),
     );
-    fields.insert(
-        "audit_metadata".into(),
-        MirValue::Map(vec![(
-            MirValue::String("numeric.statistics.kind".into()),
-            mir_json_string(kind),
-        )]),
-    );
     Some(MirValue::Record(fields))
-}
-
-pub(super) fn mir_assert_eq_result(actual: &MirValue, expected: &MirValue) -> MirValue {
-    if actual == expected {
-        MirValue::Constructor {
-            name: "Ok".into(),
-            args: vec![MirValue::Unit],
-        }
-    } else {
-        mir_equality_test_failure(actual.display(), expected.display())
-    }
-}
-
-pub(super) fn mir_equality_test_failure(actual: String, expected: String) -> MirValue {
-    let message = format!("assert_eq failed: actual={actual} expected={expected}");
-    let extensions = [("actual", actual), ("expected", expected)]
-        .into_iter()
-        .map(|(name, value)| {
-            (
-                MirValue::String(name.into()),
-                mir_json_string(value),
-            )
-        })
-        .collect();
-    mir_test_failure_with_extensions(message, extensions)
-}
-
-pub(super) fn mir_test_failure(message: impl Into<String>) -> MirValue {
-    mir_test_failure_with_extensions(message.into(), Vec::new())
-}
-
-fn mir_test_failure_with_extensions(
-    message: String,
-    extensions: Vec<(MirValue, MirValue)>,
-) -> MirValue {
-    let MirValue::Record(mut diagnostic) = mir_diagnostic_from_string(message) else {
-        unreachable!("Diagnostic は公開レコード")
-    };
-    let code = MirValue::String("test.failed".into());
-    diagnostic.insert("code".into(), mir_some(code.clone()));
-    diagnostic.insert("codes".into(), MirValue::Array(vec![code]));
-    diagnostic.insert("extensions".into(), MirValue::Map(extensions));
-    MirValue::Constructor {
-        name: "Err".into(),
-        args: vec![MirValue::Record(diagnostic)],
-    }
 }
 
 pub(super) fn mir_constructor_leaf(name: &str) -> &str {
@@ -3309,7 +2966,6 @@ pub(super) fn mir_diagnostic_builder(id: u64, message: String) -> MirValue {
             ("domain".into(), MirValue::String("runtime".into())),
             ("severity".into(), MirValue::String("error".into())),
             ("hints".into(), MirValue::Array(Vec::new())),
-            ("audit".into(), mir_none()),
         ]),
     )
 }
@@ -3337,30 +2993,6 @@ pub(super) fn mir_diagnostic_builder_parts(
         return None;
     }
     Some((u64::try_from(*id).ok()?, state.clone()))
-}
-
-pub(super) fn mir_lsp_range(
-    start_line: i128,
-    start_character: i128,
-    end_line: i128,
-    end_character: i128,
-) -> MirValue {
-    MirValue::Record(BTreeMap::from([
-        (
-            "start".into(),
-            MirValue::Record(BTreeMap::from([
-                ("line".into(), MirValue::Int(start_line)),
-                ("character".into(), MirValue::Int(start_character)),
-            ])),
-        ),
-        (
-            "end".into(),
-            MirValue::Record(BTreeMap::from([
-                ("line".into(), MirValue::Int(end_line)),
-                ("character".into(), MirValue::Int(end_character)),
-            ])),
-        ),
-    ]))
 }
 
 pub(super) fn mir_record_to_json(record: &BTreeMap<String, MirValue>) -> JsonValue {
@@ -3456,72 +3088,8 @@ pub(super) fn mir_value_to_json(value: &MirValue) -> JsonValue {
         | MirValue::Json(_)
         | MirValue::LexerOutput(_)
         | MirValue::Cst(_)
-        | MirValue::ActorReply(_)
-        | MirValue::ChannelMetricsHandle(_)
         | MirValue::Closure(_) => JsonValue::String(value.display()),
     }
-}
-
-pub(super) fn mir_fuzz_config_valid(seed: &[u8], max_cases: usize, max_bytes: usize) -> bool {
-    !seed.is_empty() && (1..=10_000).contains(&max_cases) && (1..=1_048_576).contains(&max_bytes)
-}
-
-type MirSnapshotFailure = (String, Option<String>, JsonValue);
-
-pub(super) fn mir_assert_snapshot(
-    name: &str,
-    actual: &str,
-    environment: Option<&std::collections::BTreeMap<String, String>>,
-) -> Result<JsonValue, MirSnapshotFailure> {
-    use reml_runtime_core::snapshot_review::{Observation, Scope, CAPTURE_NAME, MIR_CAPTURE};
-
-    let setting = |key| {
-        environment
-            .and_then(|values| values.get(key))
-            .map(String::as_str)
-    };
-    let scope = Scope::Tools;
-    let mut details = serde_json::json!({
-        "operation": "std.tools.test.assert_snapshot", "mode": "verify", "name": name,
-    });
-    let root = match setting("REML_SNAPSHOT_ROOT") {
-        Some(path) => scope.root(Some(std::path::Path::new(path))),
-        None => scope.root_from_environment(),
-    }
-    .map_err(|error| (error.to_string(), None, details.clone()))?;
-    let filename = scope
-        .filename(name)
-        .map_err(|error| (error.code.into(), None, details.clone()))?;
-    details["artifact_path"] = serde_json::json!(root.join(filename));
-    let observation = Observation::read(scope, root, name, actual)
-        .map_err(|error| (error.to_string(), None, details.clone()))?;
-    if let Some(path) = setting(MIR_CAPTURE).filter(|_| setting(CAPTURE_NAME) == Some(name)) {
-        observation
-            .capture(std::path::Path::new(path))
-            .map_err(|error| (error.to_string(), None, details.clone()))?;
-    }
-    let matches = observation.matches();
-    let expected = observation
-        .before
-        .map(|value| mir_normalize_snapshot(&value));
-    if let Some(value) = &expected {
-        details["artifact_sha256"] = serde_json::json!(format!("{:x}", Sha256::digest(value)));
-    }
-    if matches {
-        Ok(details)
-    } else {
-        let code = if expected.is_some() {
-            "snapshot.mismatch"
-        } else {
-            "snapshot.missing"
-        };
-        Err((code.into(), expected, details))
-    }
-}
-
-pub(super) fn mir_normalize_snapshot(value: &str) -> String {
-    let normalized = value.replace("\r\n", "\n").replace('\r', "\n");
-    format!("{}\n", normalized.trim_end_matches('\n'))
 }
 
 pub(super) fn parse_identifier(source: &str) -> Option<(String, usize)> {
@@ -3532,224 +3100,6 @@ pub(super) fn parse_identifier(source: &str) -> Option<(String, usize)> {
 pub(super) fn canonical_std_operation_name(_name: &str, id: StdApiId) -> Option<String> {
     // Use the `StdApiId` fixed by the type checker as the authority regardless of import alias spelling.
     canonical_value_path(id)
-}
-
-pub(super) fn test_value_constructor(
-    name: &str,
-    args: Vec<MirValue>,
-) -> Result<MirValue, MirDiagnostic> {
-    let [value] = args.as_slice() else {
-        return Err(MirDiagnostic::new(
-            "execution.mir.type_contract_missing",
-            format!("std.tools.test {name} constructor requires one argument"),
-        ));
-    };
-    Ok(MirValue::Constructor {
-        name: name.into(),
-        args: vec![value.clone()],
-    })
-}
-
-pub(super) fn mir_source_projection(value: &MirValue) -> String {
-    match value {
-        MirValue::String(value) => format!("{value:?}"),
-        MirValue::Char(value) => format!("{value:?}"),
-        MirValue::Tuple(values) => format!(
-            "({})",
-            values
-                .iter()
-                .map(mir_source_projection)
-                .collect::<Vec<_>>()
-                .join(", ")
-        ),
-        MirValue::Record(fields) => format!(
-            "{{{}}}",
-            fields
-                .iter()
-                .map(|(name, value)| format!("{name}: {}", mir_source_projection(value)))
-                .collect::<Vec<_>>()
-                .join(", ")
-        ),
-        MirValue::Array(values) => format!(
-            "[{}]",
-            values
-                .iter()
-                .map(mir_source_projection)
-                .collect::<Vec<_>>()
-                .join(", ")
-        ),
-        MirValue::Constructor { name, args } if args.is_empty() => name.clone(),
-        MirValue::Constructor { name, args } => format!(
-            "{name}({})",
-            args.iter()
-                .map(mir_source_projection)
-                .collect::<Vec<_>>()
-                .join(", ")
-        ),
-        other => other.display(),
-    }
-}
-
-pub(super) fn mir_test_pattern_matches(actual: &str, pattern: &str) -> bool {
-    if pattern == "..." {
-        return true;
-    }
-    if !pattern.contains("...") {
-        return actual == pattern;
-    }
-    let mut remainder = actual;
-    for (index, part) in pattern.split("...").enumerate() {
-        if part.is_empty() {
-            continue;
-        }
-        if index == 0 && !pattern.starts_with("...") {
-            let Some(next) = remainder.strip_prefix(part) else {
-                return false;
-            };
-            remainder = next;
-            continue;
-        }
-        let Some(offset) = remainder.find(part) else {
-            return false;
-        };
-        remainder = &remainder[offset + part.len()..];
-    }
-    pattern.ends_with("...") || remainder.is_empty()
-}
-
-pub(super) fn mir_test_matcher_matches(actual: &MirValue, matcher: &MirValue) -> bool {
-    let MirValue::Constructor { name, args } = matcher else {
-        return false;
-    };
-    match (constructor_leaf(name), args.as_slice()) {
-        ("Any", []) => true,
-        ("Exact", [expected]) => actual == expected,
-        ("Pattern", [MirValue::String(pattern)]) => {
-            mir_test_pattern_matches(&mir_source_projection(actual), pattern)
-        }
-        ("List", [MirValue::Array(matchers)]) => match actual {
-            MirValue::Array(values) if values.len() == matchers.len() => values
-                .iter()
-                .zip(matchers)
-                .all(|(value, matcher)| mir_test_matcher_matches(value, matcher)),
-            _ => false,
-        },
-        ("Record", [MirValue::Array(fields)]) => {
-            let MirValue::Record(actual_fields) = actual else {
-                return false;
-            };
-            fields.iter().all(|field| {
-                let MirValue::Tuple(pair) = field else {
-                    return false;
-                };
-                let [MirValue::String(name), matcher] = pair.as_slice() else {
-                    return false;
-                };
-                actual_fields
-                    .get(name)
-                    .is_some_and(|value| mir_test_matcher_matches(value, matcher))
-            })
-        }
-        _ => false,
-    }
-}
-
-pub(super) fn mir_test_expectation_matches(
-    parsed: &ParserReplyValue,
-    expectation: &MirValue,
-    source: &str,
-) -> bool {
-    let MirValue::Constructor { name, args } = expectation else {
-        return false;
-    };
-    match (constructor_leaf(name), args.as_slice()) {
-        ("Ast", [matcher]) => parsed
-            .value
-            .as_ref()
-            .map(|value| mir_test_matcher_matches(value, matcher))
-            .unwrap_or(false),
-        ("AstRest", [matcher, MirValue::String(rest)]) => parsed
-            .value
-            .as_ref()
-            .map(|value| {
-                mir_test_matcher_matches(value, matcher)
-                    && source
-                        .get(parsed.offset..)
-                        .is_some_and(|actual| actual == rest)
-            })
-            .unwrap_or(false),
-        ("AstSpan", [matcher, MirValue::Int(start), MirValue::Int(end)]) => parsed
-            .value
-            .as_ref()
-            .map(|value| {
-                mir_test_matcher_matches(value, matcher)
-                    && *start == 0
-                    && usize::try_from(*end).ok() == Some(parsed.offset)
-            })
-            .unwrap_or(false),
-        ("Recovered", [matcher, MirValue::Bool(recovered)]) => parsed
-            .value
-            .as_ref()
-            .map(|value| mir_test_matcher_matches(value, matcher) && !*recovered)
-            .unwrap_or(false),
-        ("Metrics", [matcher, MirValue::Int(min_recoveries)]) => parsed
-            .value
-            .as_ref()
-            .map(|value| mir_test_matcher_matches(value, matcher) && *min_recoveries <= 0)
-            .unwrap_or(false),
-        ("Error", [MirValue::Record(fields)]) if parsed.value.is_none() => {
-            let expected_code = fields.get("code").and_then(|value| match value {
-                MirValue::String(value) => Some(value.as_str()),
-                _ => None,
-            });
-            let raw_code = parsed
-                .structured_diagnostics
-                .first()
-                .map(|diagnostic| diagnostic.code.as_ref())
-                .unwrap_or("parser.syntax.error");
-            let actual_code = if raw_code == "parse.expected" {
-                "parser.syntax.error"
-            } else {
-                raw_code
-            };
-            let at_matches = match fields.get("at") {
-                None => true,
-                Some(MirValue::Constructor { name, args })
-                    if constructor_leaf(name) == "None" && args.is_empty() =>
-                {
-                    true
-                }
-                Some(MirValue::Constructor { name, args }) if constructor_leaf(name) == "Some" => {
-                    matches!(
-                        args.as_slice(),
-                        [MirValue::Constructor { name, args }]
-                            if constructor_leaf(name) == "Offset"
-                                && matches!(args.as_slice(), [MirValue::Int(offset)] if usize::try_from(*offset).ok() == Some(parsed.offset))
-                    )
-                }
-                _ => false,
-            };
-            let actual_message = parsed
-                .structured_diagnostics
-                .first()
-                .and_then(|diagnostic| diagnostic.message.as_deref())
-                .unwrap_or("");
-            let message_matches = match fields.get("message") {
-                None => true,
-                Some(MirValue::Constructor { name, args })
-                    if constructor_leaf(name) == "None" && args.is_empty() =>
-                {
-                    true
-                }
-                Some(MirValue::Constructor { name, args }) if constructor_leaf(name) == "Some" => {
-                    matches!(args.as_slice(), [MirValue::String(expected)] if actual_message.contains(expected))
-                }
-                _ => false,
-            };
-            expected_code == Some(actual_code) && at_matches && message_matches
-        }
-        _ => false,
-    }
 }
 
 pub(super) fn match_pattern(

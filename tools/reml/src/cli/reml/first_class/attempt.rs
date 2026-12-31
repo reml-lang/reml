@@ -31,7 +31,6 @@ pub(super) fn execute(
                 harness_symbol: descriptor.harness_symbol.clone(),
                 assertions: Vec::new(),
                 attachments: Vec::new(),
-                child_cases: Vec::new(),
                 stdout: String::new(),
                 stderr: String::new(),
                 diagnostic_code: Some(if engine == "llvm_jit" {

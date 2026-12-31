@@ -120,6 +120,9 @@ files.sort.each do |file|
   relative = Pathname.new(file).relative_path_from(ROOT).to_s
   File.foreach(file).with_index(1) do |line, line_number|
     line.scan(/`reml(?:\s+[^`]*)?`/).each do |form|
+      # `__` で始まるのは、処理系が自分を呼ぶための内部の名前。
+      next if form.start_with?("`reml __")
+
       forms[form] << { "path" => relative, "line" => line_number }
     end
   end

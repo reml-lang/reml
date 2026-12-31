@@ -260,9 +260,6 @@ pub struct DictImplCandidate {
     pub explicit_arguments: Vec<String>,
     pub tag: i64,
     pub methods: Vec<DictImplMethod>,
-    /// Whether the selected standard Collector uses the standard CollectError as its associated Error.
-    #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
-    pub(crate) collect_error_audit: bool,
     /// The witness of an implementation that the callee does not know. Linking assigns its tag.
     #[serde(default, skip_serializing_if = "crate::private_fields::omitted")]
     pub(crate) external: Option<DictRefId>,

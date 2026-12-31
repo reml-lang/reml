@@ -2,74 +2,6 @@
 use super::*;
 
 #[test]
-fn runtime_inspect_lowering_preserves_output_rejection_and_cleanup() {
-    let values: Vec<_> = (0..5)
-        .map(|id| MirExpr {
-            id,
-            span: None,
-            ty: "Int64".into(),
-            std_api_id: None,
-            runtime_call_id: None,
-            kind: MirExprKind::Literal {
-                summary: format!(
-                    r#"{{"kind":"int","value":{},"raw":"{}","base":"base10"}}"#,
-                    id + 1,
-                    id + 1
-                ),
-            },
-        })
-        .collect();
-    let expr_map: HashMap<_, _> = values.iter().map(|v| (v.id, v)).collect();
-    let mut output = Vec::new();
-    for (kind, arity) in [
-        (BuiltinCallKind::RuntimePlatformInfo, 0),
-        (BuiltinCallKind::RuntimeHasCapability, 1),
-        (BuiltinCallKind::RuntimePluginInvoke, 3),
-        (BuiltinCallKind::RuntimeExecutionScope, 5),
-        (BuiltinCallKind::RuntimeVerifyCapability, 1),
-        (BuiltinCallKind::RuntimeVerifyCapabilityStage, 2),
-        (BuiltinCallKind::RuntimeVerifyRequirementSet, 1),
-        (BuiltinCallKind::RuntimeRegisterBridge, 1),
-        (BuiltinCallKind::RuntimeDescribeBridge, 1),
-        (BuiltinCallKind::RuntimeAcquireBridge, 1),
-        (BuiltinCallKind::InspectSubScope, 2),
-        (BuiltinCallKind::InspectRegistry, 1),
-        (BuiltinCallKind::InspectResolvedLimits, 1),
-    ] {
-        let context = CodegenContext::new(
-            crate::target_machine::TargetMachineBuilder::new().build(),
-            Vec::new(),
-        );
-        let mut ssa = LlvmBuilder::new(&context.llvm_shared_context(), "runtime_fixture");
-        let args: Vec<_> = (0..arity).collect();
-        let value =
-            emit_builtin_call_with_result(kind, &args, &expr_map, &mut ssa, Some("Result<Int64>"))
-                .unwrap_or_else(|| panic!("{kind:?}"));
-        assert!(ssa.parse_arg_cleanup_scopes.is_empty());
-        assert!(ssa.closure_arg_cleanup_scopes.is_empty());
-        let counter = ssa.counter;
-        let declarations = ssa.module_decls.borrow().entries.clone();
-        let invalid = vec![usize::MAX; arity + 1];
-        assert!(
-            emit_builtin_call_with_result(kind, &invalid, &expr_map, &mut ssa, None).is_none(),
-            "{kind:?}"
-        );
-        assert_eq!(ssa.counter, counter, "拒否時に子式を評価しない: {kind:?}");
-        assert!(ssa.lowering_diagnostics.borrow().is_empty());
-        assert_eq!(ssa.module_decls.borrow().entries.clone(), declarations);
-        assert!(ssa.parse_arg_cleanup_scopes.is_empty());
-        assert!(ssa.closure_arg_cleanup_scopes.is_empty());
-        output.push(serde_json::json!({"kind":format!("{kind:?}"),"type":value.ty,"operand":value.operand,"instructions":format!("{:?}",value.instrs),"counter":counter,"declarations":declarations}));
-    }
-    let actual = serde_json::Value::Array(output);
-    let expected: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../tests/fixtures/runtime_inspect_lowering.json"
-    ))
-    .unwrap();
-    assert_eq!(actual, expected);
-}
-
-#[test]
 fn diagnostic_dictionary_hint_and_borrowed_emit_preserve_outputs_and_rejection() {
     let mut output = Vec::new();
     for (kind, types) in [
@@ -77,7 +9,6 @@ fn diagnostic_dictionary_hint_and_borrowed_emit_preserve_outputs_and_rejection()
         (BuiltinCallKind::DiagnosticFromError, vec!["CollectError"]),
         (BuiltinCallKind::DiagnosticFromError, vec!["Str", "Int64"]),
         (BuiltinCallKind::DiagnosticHintText, vec!["Str"]),
-        (BuiltinCallKind::DiagnosticsEmit, vec!["Diagnostic"]),
     ] {
         let context = CodegenContext::new(
             crate::target_machine::TargetMachineBuilder::new().build(),
@@ -124,14 +55,11 @@ fn diagnostic_dictionary_hint_and_borrowed_emit_preserve_outputs_and_rejection()
         BuiltinCallKind::DiagnosticBuilder,
         BuiltinCallKind::DiagnosticWithCode,
         BuiltinCallKind::DiagnosticAddHint,
-        BuiltinCallKind::DiagnosticAttachAudit,
         BuiltinCallKind::DiagnosticFromError,
         BuiltinCallKind::DiagnosticHintText,
         BuiltinCallKind::DiagnosticFinish,
         BuiltinCallKind::DiagnosticEmit,
         BuiltinCallKind::DiagnosticNewUuid,
-        BuiltinCallKind::DiagnosticsEmit,
-        BuiltinCallKind::AuditEmit,
     ] {
         let context = CodegenContext::new(
             crate::target_machine::TargetMachineBuilder::new().build(),
@@ -185,46 +113,6 @@ fn diagnostic_dictionary_hint_and_borrowed_emit_preserve_outputs_and_rejection()
     ))
     .unwrap();
     assert_eq!(actual, expected);
-}
-
-#[test]
-fn config_rejects_missing_identity_before_evaluating_arguments() {
-    let kinds = [
-        BuiltinCallKind::ConfigCompare,
-        BuiltinCallKind::ConfigApplyDiff,
-        BuiltinCallKind::ConfigDecodePatch,
-        BuiltinCallKind::ConfigLoad,
-        BuiltinCallKind::ConfigParseYamlStream,
-        BuiltinCallKind::ConfigValidate,
-    ];
-    for kind in kinds {
-        let arity = match kind {
-            BuiltinCallKind::ConfigCompare | BuiltinCallKind::ConfigApplyDiff => 3,
-            BuiltinCallKind::ConfigDecodePatch => 4,
-            _ => 2,
-        };
-        for (args, hint) in [
-            (vec![usize::MAX; 5], None),
-            (vec![usize::MAX; arity], None),
-            (vec![usize::MAX; arity], Some("Unit")),
-        ] {
-            let context = CodegenContext::new(
-                crate::target_machine::TargetMachineBuilder::new().build(),
-                Vec::new(),
-            );
-            let mut ssa = LlvmBuilder::new(&context.llvm_shared_context(), "config_rejection");
-            assert!(
-                emit_builtin_call_with_result(kind, &args, &HashMap::new(), &mut ssa, hint)
-                    .is_none(),
-                "{kind:?}"
-            );
-            assert_eq!(ssa.counter, 0, "identity拒否前に子式を評価しない: {kind:?}");
-            assert!(ssa.module_decls.borrow().entries.is_empty());
-            assert!(ssa.lowering_diagnostics.borrow().is_empty());
-            assert!(ssa.parse_arg_cleanup_scopes.is_empty());
-            assert!(ssa.closure_arg_cleanup_scopes.is_empty());
-        }
-    }
 }
 
 #[test]

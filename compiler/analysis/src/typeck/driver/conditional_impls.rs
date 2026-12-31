@@ -66,7 +66,6 @@ pub(super) fn parameters(
     requirements: &[TraitRequirement],
     implementations: &TraitImplIndex,
     methods: &TraitMethodImplIndex,
-    env: &TypeEnv,
 ) -> Vec<typed::DictParam> {
     let mut parameters = requirements
         .iter()
@@ -90,7 +89,6 @@ pub(super) fn parameters(
                 &arguments,
                 implementations,
                 methods,
-                env,
             );
             candidates.retain(|candidate| {
                 operator_traits::builtin_impl(&candidate.impl_identity).is_some()
@@ -128,7 +126,7 @@ impl ConditionalImplementations {
         let mut collected = Self::default();
         for entry in implementations.values().flatten() {
             let bounds = &entry.requirements[..entry.dictionary_bounds];
-            let parameters = parameters(bounds, implementations, methods, env);
+            let parameters = parameters(bounds, implementations, methods);
             if !parameters.is_empty() {
                 collected
                     .parameters
@@ -199,7 +197,7 @@ impl ConditionalImplementations {
                     env,
                     &mut Vec::new(),
                 ));
-                let parameters = parameters(&requirements, implementations, methods, env);
+                let parameters = parameters(&requirements, implementations, methods);
                 if parameters.is_empty() {
                     continue;
                 }
@@ -404,7 +402,6 @@ impl ConditionalImplementations {
             explicit_arguments: Vec::new(),
             tag: -1,
             methods: Vec::new(),
-            collect_error_audit: false,
             external: Some(self.issue(witness)),
         };
         let value = dictionary_value(span, &candidate);

@@ -1,6 +1,6 @@
 module main
 use std.interop.c.function.FnPtr
-use std.interop.c.pointer as C
+use base.intrinsics as C
 
 type Unary = FnPtr<(i64,), i64>
 struct Hooks { tag: i8, call: Unary, maybe: Option<Unary>, table: [Option<Unary>; 3], tail: i16 }

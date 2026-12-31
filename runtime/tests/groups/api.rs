@@ -12,8 +12,6 @@ mod audit_capability;
 mod audit_snapshot;
 #[path = "../audit_validation.rs"]
 mod audit_validation;
-#[path = "../authoring_test_contract.rs"]
-mod authoring_test_contract;
 #[path = "../bridge_stage_records.rs"]
 mod bridge_stage_records;
 #[path = "../buffered_reader.rs"]
@@ -26,8 +24,6 @@ mod capability_registry;
 mod capability_text_audit;
 #[path = "../data_quality_stats_phase_a.rs"]
 mod data_quality_stats_phase_a;
-#[path = "../diagnostics_audit_integration.rs"]
-mod diagnostics_audit_integration;
 #[path = "../fiber_audit.rs"]
 mod fiber_audit;
 #[path = "../file_ops.rs"]
@@ -106,8 +102,6 @@ mod stage_order;
 mod std_io_capabilities;
 #[path = "../std_math_exports.rs"]
 mod std_math_exports;
-#[path = "../std_parse_run_with_cst_abi_repro.rs"]
-mod std_parse_run_with_cst_abi_repro;
 #[path = "../std_time_capability.rs"]
 mod std_time_capability;
 #[path = "../task_scope_bridge.rs"]

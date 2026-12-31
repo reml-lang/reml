@@ -1,6 +1,6 @@
 # DSLパフォーマンスプレイブック
 
-DSLファーストアプローチを運用する際の性能測定・最適化手順をまとめる。`5-1-dsl-first-development.md` 第3章および `std.concurrency` / `std.system.diagnostics` 仕様を前提とする。
+DSLファーストアプローチを運用する際の性能測定・最適化手順をまとめる。`5-1-dsl-first-development.md` 第3章および `std.concurrency` の仕様を前提とする。
 
 ## 1. ベンチマーク戦略
 
@@ -37,14 +37,14 @@ DSLファーストアプローチを運用する際の性能測定・最適化�
 | `dsl.in_flight` | 平常の 2倍 | BackpressurePolicy を Adaptive に変更 |
 | `dsl.throughput` | 要求比 -20% | ExecutionPlan の strategy/scheduling を再計算 |
 
-- アラートは `std.system.diagnostics` の `record_dsl_failure` をトリガとして発火させ、監査ログと連携させる。
+- アラートは、上の値を記録する処理から発火させる。
 
 ## 3. 最適化のチェックポイント
 
 1. **`std.parse` 層**: Packrat キャッシュサイズ、左再帰最適化、トランポリンの適用状況を確認。
 2. **`std.concurrency` 層**: `with_execution_plan` で指定したスケジューリングと実際のランタイム挙動を比較。
 3. **`std.interop.c` 層**: `auto_bind` された関数の呼び出し時間を計測し、同期ブロッキングを検出。
-4. **`std.system.diagnostics` 層**: メトリクス収集のオーバーヘッドを `observe_backpressure` で測定し、必要ならサンプリング率を調整。
+4. **計測**: メトリクス収集のオーバーヘッドを測り、必要ならサンプリング率を調整。
 
 ## 4. 手順テンプレート
 
@@ -72,5 +72,5 @@ fn run_dsl_benchmark(config: BenchConfig) -> Result<BenchReport, Diagnostic> = {
 - [`conductor` 移行ガイド](conductor-pattern.md)
 - [`std.concurrency`](../../../libraries/std/concurrency/reference.md)
 - [2-3-1 `std.interop.c`](../../../libraries/std/interop/reference.md)
-- [2-2-3 `std.errors.diagnostic` / `std.system.diagnostics`](../../../libraries/std/system/reference.md)
+- [2-2-3 `std.errors.diagnostic`](../../../libraries/std/errors/reference.md)
 - DSL enhancement proposal

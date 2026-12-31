@@ -486,7 +486,7 @@ fn list_availability(path: &str, direct: bool) -> AvailabilityContract {
     let (public_execution, smoke) = if path == "std.collections.list.from_iter" {
         (
             Availability::Supported,
-            "tests/examples/runtime_smoke/std-canonical-collections-try-collect-audit-smoke.reml",
+            "tests/examples/runtime_smoke/std-canonical-collections-try-collect-smoke.reml",
         )
     } else {
         (Availability::NotAudited, "SIC2-W5")

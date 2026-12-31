@@ -51,50 +51,7 @@ fn portable_text_test_only_third_checks_scalar_width_and_document_ownership() {
         4
     );
 
-    let source = "/// <title>\n/// body & text\nfn sample() {}";
-    let result = reml_runtime_std_text_doc_extract_v1(crate::parse::ffi::reml_string_t {
-        data: source.as_ptr(),
-        length: source.len() as i64,
-    });
-    assert!(unsafe { reml_is_ctor_tag(result, RESULT_TAG_OK) });
-    let page = unsafe { reml_adt_payload(result) };
-    assert_eq!(unsafe { reml_get_type_tag(page) }, REML_TAG_RECORD);
-    let items = p50_record_field(page, 0, 1).expect("DocPage.items");
-    let item_values = unsafe { runtime_collect_ptr_list(items) };
-    assert_eq!(item_values.len(), 1);
-    assert_eq!(
-        unsafe { reml_get_type_tag(item_values[0]) },
-        REML_TAG_RECORD
-    );
-    assert!(p50_record_field(item_values[0], 0, 4).is_some());
-    for index in 0..3 {
-        assert!(unsafe {
-            net_string_from_value(p50_record_field(item_values[0], index, 4).unwrap())
-        }
-        .is_some());
-    }
-    let example_values = p50_record_field(item_values[0], 3, 4).unwrap();
-    assert!(example_values.is_null());
-    let decoded_page = unsafe { runtime_doc_page_clone(page) }.expect("public DocPage graph");
-    assert_eq!(decoded_page.items.len(), 1);
-    assert_eq!(decoded_page.items[0].summary, "<title>");
-    assert_eq!(decoded_page.items[0].body, "body & text");
-
-    let markdown = reml_runtime_std_text_doc_render_markdown_v1(page);
-    assert!(unsafe { runtime_string_from_abi(markdown) }.contains("<title>"));
-    let html = reml_runtime_std_text_doc_render_html_v1(page);
-    let html_text = unsafe { runtime_string_from_abi(html) };
-    assert!(html_text.contains("&lt;title&gt;"));
-    assert!(html_text.contains("body &amp; text"));
-
-    let invalid = reml_runtime_std_text_doc_render_html_v1(latin);
-    assert!(invalid.data.is_null());
-    assert_eq!(invalid.length, 0);
-
     unsafe {
-        reml_string_release(markdown);
-        reml_string_release(html);
-        dec_ref(result);
         dec_ref(scalar);
         for value in [latin, greek, combining, emoji, supplementary] {
             dec_ref(value);

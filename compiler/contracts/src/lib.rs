@@ -5,7 +5,6 @@
 pub mod build;
 pub mod cache_root;
 pub mod canonical_language_profile;
-pub mod channel_metrics;
 pub mod cli;
 pub mod cli_decoder;
 pub mod cli_surface;
@@ -32,7 +31,6 @@ pub mod std_parse_availability;
 pub mod std_parse_evidence;
 pub mod stdlib;
 pub mod stdlib_api;
-pub mod stdlib_consolidation_control;
 pub mod stdlib_implementation_inventory;
 pub mod stdlib_route_coverage;
 pub mod stdlib_symbol_inventory;

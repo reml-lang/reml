@@ -2,6 +2,7 @@
 //!
 //! Each stage passes its artifacts to the next without retaining mutable inference state.
 use super::newtype_layouts::NewtypeLayouts;
+use reml_contracts::stdlib_api::is_library_path;
 use reml_contracts::trait_environment::package_default_code_name;
 use super::package::{
     imported_traits_from_lock, resolved_package_context, PackageItemImports,
@@ -2220,13 +2221,20 @@ fn visible_source_names<'a, T: Clone + 'a>(
         .collect()
 }
 
-pub(super) fn source_visible_name(name: String) -> String {
-    // 自パッケージにある同名のソース定義で標準ライブラリの登録名を上書きしない。
-    if name.starts_with("std.") && !embedded::owns(&name) {
+/// 自分のパッケージの定義の全パスを、標準ライブラリの登録名と重ならない名前にする。
+pub fn source_visible_name(name: String) -> String {
+    if is_library_path(&name) && !embedded::owns(&name) {
         format!("package.{name}")
     } else {
         name
     }
+}
+
+/// ソースのモジュールで宣言した型の識別子を返す。
+///
+/// `module base.intrinsics` の `Held` は `package.base.intrinsics.Held` になり、標準の型と区別される。
+pub(in crate::typeck) fn source_type_name(module_path: &str, name: &str) -> String {
+    source_visible_name(format!("{module_path}.{name}"))
 }
 
 fn visible_function_defaults(
@@ -2969,7 +2977,7 @@ fn qualify_source_type(ty: &mut Type, module_path: &str, public_types: &HashSet<
             arguments,
         } => {
             if public_types.contains(constructor.as_str()) {
-                *constructor = format!("{module_path}.{constructor}").into();
+                *constructor = source_type_name(module_path, constructor).into();
             }
             for argument in arguments {
                 qualify_source_type(argument, module_path, public_types);

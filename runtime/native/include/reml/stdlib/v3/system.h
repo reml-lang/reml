@@ -6,20 +6,6 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_AUDIT_APPLY_POLICY_0 "reml_std_system_audit_apply_policy"
-void* reml_std_system_audit_apply_policy(void* event, void* policy);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_AUDIT_AUDIT_WITH_POLICY_0 "reml_std_system_audit_audit_with_policy"
-void* reml_std_system_audit_audit_with_policy(void* event, void* sink, void* policy);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_AUDIT_EMIT_0 "reml_std_system_audit_emit"
-void* reml_std_system_audit_emit(void* diagnostic, void* sink);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_AUDIT_NEW_CONTEXT_0 "reml_std_system_audit_new_context"
-void* reml_std_system_audit_new_context(reml_string_t domain, reml_string_t subject, void* sink);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_AUDIT_WITH_CONTEXT_0 "reml_std_system_audit_with_context"
-void* reml_std_system_audit_with_context(void* event, void* context);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_AUDIT_WITH_METADATA_0 "reml_std_system_audit_with_metadata"
-void* reml_std_system_audit_with_metadata(void* context, void* metadata);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_AUDIT_WRITE_FILE_0 "reml_std_system_audit_write_file"
-void* reml_std_system_audit_write_file(void* event, reml_string_t directory, void* policy);
 #define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CLI_COMMAND_0 "reml_std_system_cli_command"
 void* reml_std_system_cli_command(reml_string_t name, reml_string_t about, void* decoder);
 #define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CLI_DISPATCH_0 "reml_std_system_cli_dispatch"
@@ -42,36 +28,6 @@ void* reml_std_system_cli_subcommand(reml_string_t name, void* command);
 void* reml_std_system_cli_subcommands(void* commands);
 #define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CLI_ZIP_0 "reml_std_system_cli_zip"
 void* reml_std_system_cli_zip(void* left, void* right);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CONFIG_APPLY_DIFF_0 "reml_std_system_config_apply_diff"
-void* reml_std_system_config_apply_diff(void* value, void* patch, void* schema, uint64_t type_id);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CONFIG_COMPARE_0 "reml_std_system_config_compare"
-void* reml_std_system_config_compare(void* old, void* new, void* schema, uint64_t type_id);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CONFIG_COMPATIBILITY_PROFILE_0 "reml_std_system_config_compatibility_profile"
-void* reml_std_system_config_compatibility_profile(reml_string_t name);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CONFIG_COMPATIBILITY_PROFILE_FOR_STAGE_0 "reml_std_system_config_compatibility_profile_for_stage"
-void* reml_std_system_config_compatibility_profile_for_stage(void* format, void* stage);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CONFIG_CONFIG_COMPATIBILITY_DEFAULT_0 "reml_std_system_config_config_compatibility_default"
-void* reml_std_system_config_config_compatibility_default(void);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CONFIG_CONFIG_COMPATIBILITY_STABLE_0 "reml_std_system_config_config_compatibility_stable"
-void* reml_std_system_config_config_compatibility_stable(void* format);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CONFIG_DECODE_PATCH_0 "reml_std_system_config_decode_patch"
-void* reml_std_system_config_decode_patch(void* text, void* schema, void* decode, void* encode, uint64_t type_id);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CONFIG_ENCODE_PATCH_0 "reml_std_system_config_encode_patch"
-void* reml_std_system_config_encode_patch(void* patch, void* encode);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CONFIG_LOAD_0 "reml_std_system_config_load"
-void* reml_std_system_config_load(void* path, void* schema, uint64_t type_id);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CONFIG_PARSE_YAML_STREAM_0 "reml_std_system_config_parse_yaml_stream"
-void* reml_std_system_config_parse_yaml_stream(void* reader, void* schema, uint64_t type_id);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CONFIG_PATCH_CHANGES_0 "reml_std_system_config_patch_changes"
-void* reml_std_system_config_patch_changes(void* patch, void* encode);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CONFIG_RESOLVE_COMPAT_0 "reml_std_system_config_resolve_compat"
-void* reml_std_system_config_resolve_compat(void* options);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CONFIG_VALIDATE_0 "reml_std_system_config_validate"
-void* reml_std_system_config_validate(void* value, void* schema, uint64_t type_id);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_CONFIG_WITH_COMPAT_0 "reml_std_system_config_with_compat"
-void* reml_std_system_config_with_compat(void* cfg, void* compat);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_DIAGNOSTICS_EMIT_0 "reml_std_system_diagnostics_emit"
-void* reml_std_system_diagnostics_emit(void* diagnostic);
 #define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_ENV_CACHE_DIR_0 "reml_std_system_env_cache_dir"
 void* reml_std_system_env_cache_dir(reml_string_t app);
 #define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_ENV_CONFIG_DIR_0 "reml_std_system_env_config_dir"
@@ -86,12 +42,6 @@ void* reml_std_system_env_get(reml_string_t name);
 void* reml_std_system_env_home_dir(void);
 #define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_ENV_TEMP_DIR_0 "reml_std_system_env_temp_dir"
 void* reml_std_system_env_temp_dir(void);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_INSPECT_EXECUTION_METRICS_SCOPE_REGISTRY_0 "reml_std_system_inspect_execution_metrics_registry"
-void* reml_std_system_inspect_execution_metrics_registry(void* arg0);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_INSPECT_EXECUTION_METRICS_SCOPE_RESOLVED_LIMITS_0 "reml_std_system_inspect_execution_metrics_resolved_limits"
-void* reml_std_system_inspect_execution_metrics_resolved_limits(void* arg0);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_INSPECT_EXECUTION_METRICS_SCOPE_SUB_SCOPE_0 "reml_std_system_inspect_execution_metrics_sub_scope"
-void* reml_std_system_inspect_execution_metrics_sub_scope(void* arg0, void* arg1);
 #define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_PROCESS_ARG_0 "reml_std_system_process_arg"
 void* reml_std_system_process_arg(void* command, reml_string_t value);
 #define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_PROCESS_ARGS_0 "reml_std_system_process_args"
@@ -120,54 +70,6 @@ void* reml_std_system_process_try_wait_v3(void* child);
 void* reml_std_system_process_wait_v3(void* child, void* deadline);
 #define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_PROCESS_WITH_CHILD_0 "reml_std_system_process_with_child_v1"
 void* reml_std_system_process_with_child_v1(void* command, void* wait_timeout, void* cleanup_timeout, void* body);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_ACQUIRE_BRIDGE_0 "reml_std_system_runtime_acquire_bridge"
-void* reml_std_system_runtime_acquire_bridge(void* arg0);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_CAPABILITY_NAME_0 "reml_std_system_runtime_capability_name"
-void* reml_std_system_runtime_capability_name(void* arg0);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_CHECK_CAPABILITY_0 "reml_std_system_runtime_check_capability_v1"
-void* reml_std_system_runtime_check_capability_v1(void* arg0, void* arg1, void* arg2, uint64_t launch_id);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_DESCRIBE_0 "reml_std_system_runtime_describe_v1"
-void* reml_std_system_runtime_describe_v1(void* arg0);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_DESCRIBE_BRIDGE_0 "reml_std_system_runtime_describe_bridge"
-void* reml_std_system_runtime_describe_bridge(void* arg0);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_EXECUTION_SCOPE_0 "reml_std_system_inspect_execution_scope"
-void* reml_std_system_inspect_execution_scope(void* arg0, void* arg1, void* arg2, void* arg3, void* arg4);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_HAS_CAPABILITY_0 "reml_std_system_runtime_has_capability"
-bool reml_std_system_runtime_has_capability(void* arg0);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_HAS_TARGET_CAPABILITY_0 "reml_std_system_runtime_has_target_capability"
-bool reml_std_system_runtime_has_target_capability(void* arg0);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_PLATFORM_CAPABILITIES_0 "reml_std_system_runtime_platform_capabilities"
-void* reml_std_system_runtime_platform_capabilities(void);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_PLATFORM_FEATURES_0 "reml_std_system_runtime_platform_features"
-void* reml_std_system_runtime_platform_features(void);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_PLATFORM_VARIANT_0 "reml_std_system_runtime_platform_variant"
-void* reml_std_system_runtime_platform_variant(void);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_PLUGIN_INVOKE_0 "reml_std_system_runtime_plugin_invoke"
-void* reml_std_system_runtime_plugin_invoke(void* arg0, void* arg1, void* arg2);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_REALTIME_CANCEL_TIMER_0 "reml_std_system_realtime_cancel_timer_v1"
-void* reml_std_system_realtime_cancel_timer_v1(void* arg0);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_REALTIME_CREATE_TIMER_0 "reml_std_system_realtime_create_timer_v1"
-void* reml_std_system_realtime_create_timer_v1(void* arg0, void* arg1);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_REALTIME_RELEASE_TIMER_0 "reml_std_system_realtime_release_timer_v1"
-void* reml_std_system_realtime_release_timer_v1(void* arg0);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_REALTIME_SLEEP_PRECISE_0 "reml_std_system_realtime_sleep_precise_v1"
-void* reml_std_system_realtime_sleep_precise_v1(void* arg0);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_REALTIME_WAIT_TIMER_0 "reml_std_system_realtime_wait_timer_v1"
-void* reml_std_system_realtime_wait_timer_v1(void* arg0);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_REALTIME_WITH_SCHEDULER_0 "reml_std_system_realtime_with_scheduler_v1"
-void* reml_std_system_realtime_with_scheduler_v1(void* arg0, int32_t priority, void* arg2);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_REGISTER_BRIDGE_0 "reml_std_system_runtime_register_bridge"
-void* reml_std_system_runtime_register_bridge(void* arg0);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_RUNTIME_CAPABILITIES_0 "reml_std_system_runtime_capabilities"
-void* reml_std_system_runtime_capabilities(void);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_TARGET_CAPABILITIES_0 "reml_std_system_runtime_target_capabilities"
-void* reml_std_system_runtime_target_capabilities(void);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_VERIFY_CAPABILITY_0 "reml_std_system_runtime_verify_capability"
-void* reml_std_system_runtime_verify_capability(void* arg0);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_VERIFY_CAPABILITY_STAGE_0 "reml_std_system_runtime_verify_capability_stage"
-void* reml_std_system_runtime_verify_capability_stage(void* arg0, void* arg1);
-#define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_RUNTIME_VERIFY_REQUIREMENT_SET_0 "reml_std_system_runtime_verify_requirement_set"
-void* reml_std_system_runtime_verify_requirement_set(void* arg0);
 #define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_TERMINAL_IS_TERMINAL_0 "reml_std_system_terminal_is_terminal"
 bool reml_std_system_terminal_is_terminal(void* stream);
 #define REML_V3_SYMBOL_SYSTEM_ABI_VALUE_STD_SYSTEM_TERMINAL_READ_SECRET_0 "reml_std_system_terminal_read_secret"

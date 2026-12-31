@@ -1,4 +1,4 @@
 // 一意に所有する値は、預けたまま読み出せない。take_held で1回だけ取り戻す。
-use std.interop.c.pointer as C
+use base.intrinsics as C
 fn read(state: CPtr<C.Held<Buffer<int>>>) -> Buffer<int> = unsafe C.read_held(state)
 fn main() -> int = 0

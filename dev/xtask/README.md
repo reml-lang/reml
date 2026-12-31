@@ -50,7 +50,7 @@ Parity and distribution checks also need [both runtimes and the backend](../guid
 
 ## Inspect dependencies and generated files
 
-- `cargo xtask structure-check` checks crate dependencies, source inclusion, and test input locations.
+- `cargo xtask structure-check` checks crate dependencies, [standard library layers](../../libraries/std/layers.md), source inclusion, and test input locations. On macOS, `cargo xtask structure-check executables` also checks which shared libraries executables load.
 - `cargo xtask stdlib-contract check` compares [standard library](../../libraries/std/README.md) declarations with generated contracts, type checks, runtime implementations, and C headers. After changing declarations, run `cargo xtask stdlib-contract generate`, review the diff, and check again.
 - `cargo xtask parse-evidence check` matches [public `std.parse` operations](../../libraries/std/parse/api/README.md) against test results.
 

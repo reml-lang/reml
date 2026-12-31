@@ -1,10 +1,7 @@
-//! ABI for plugin bootstrap registration and feature-specific invocation.
-use super::{net_box_bytes, ok_result};
-use super::{net_bytes_from_value, net_string_from_value};
-use crate::abi_error_payload::plugin_invoke_error_result;
+//! プラグインの起動時の登録と終了のABI。
 use serde_json::Value;
 use std::{
-    ffi::{c_char, c_void, CStr},
+    ffi::{c_char, CStr},
     str::FromStr,
 };
 #[export_name = "reml_std_system_runtime_bootstrap_plugin"]
@@ -92,44 +89,6 @@ fn bootstrap_metadata(value: &Value, launch_requirement: Option<&str>) -> Result
     Ok(())
 }
 
-/// 公開のプラグイン入口を、選択済みの提供元で呼び出す。
-#[export_name = "reml_std_system_runtime_plugin_invoke"]
-pub extern "C" fn reml_runtime_plugin_invoke(
-    plugin_id: *mut c_void,
-    entrypoint: *mut c_void,
-    payload: *mut c_void,
-) -> *mut c_void {
-    let plugin_id = match unsafe { decode_plugin_invoke_id(plugin_id) } {
-        Ok(value) => value,
-        Err(error) => return error,
-    };
-    let entrypoint = match unsafe { decode_plugin_invoke_entrypoint(entrypoint) } {
-        Ok(value) => value,
-        Err(error) => return error,
-    };
-    let mut payload = match unsafe { decode_plugin_invoke_payload(payload) } {
-        Ok(value) => value,
-        Err(error) => return error,
-    };
-    if let Some(result) =
-        crate::runtime::plugin_public_native::invoke(&plugin_id, &entrypoint, &mut payload)
-    {
-        return invoke_result(result, true);
-    }
-    #[cfg(feature = "wasm_plugin_host")]
-    {
-        invoke_selected_wasm_plugin(&plugin_id, &entrypoint, payload)
-    }
-    #[cfg(not(feature = "wasm_plugin_host"))]
-    {
-        let _ = (plugin_id, entrypoint, payload);
-        plugin_invoke_error_result(
-            "runtime.plugin.invoke.feature_unavailable",
-            "runtime was built without wasm_plugin_host",
-        )
-    }
-}
-
 fn decode_bootstrap_plugin_id(value: &Value) -> Result<&str, String> {
     let plugin_id = value
         .get("plugin_id")
@@ -205,49 +164,6 @@ fn bootstrap_selected_plugin_feature(value: &Value) -> Result<(), String> {
     }
     Ok(())
 }
-unsafe fn decode_plugin_invoke_text(
-    value: *mut c_void,
-    code: &str,
-    message: &str,
-) -> Result<String, *mut c_void> {
-    unsafe { net_string_from_value(value) }.ok_or_else(|| plugin_invoke_error_result(code, message))
-}
-unsafe fn decode_plugin_invoke_payload(payload: *mut c_void) -> Result<Vec<u8>, *mut c_void> {
-    unsafe { net_bytes_from_value(payload) }.map_err(|message| {
-        plugin_invoke_error_result("runtime.plugin.invoke.payload_invalid", &message)
-    })
-}
-#[cfg(feature = "wasm_plugin_host")]
-fn invoke_selected_wasm_plugin(plugin_id: &str, entrypoint: &str, payload: Vec<u8>) -> *mut c_void {
-    invoke_result(
-        crate::runtime::plugin_public_invoke::invoke_public_wasm_plugin(
-            plugin_id, entrypoint, payload,
-        ),
-        false,
-    )
-}
-
-fn invoke_result(
-    value: Result<Vec<u8>, crate::runtime::plugin::PluginError>,
-    native: bool,
-) -> *mut c_void {
-    match value {
-        Ok(response) => ok_result(unsafe { net_box_bytes(&response) }),
-        Err(error) => {
-            let code = match &error {
-                crate::runtime::plugin::PluginError::InvocationFailed { code, .. } if native => {
-                    code.diagnostic_code()
-                }
-                crate::runtime::plugin::PluginError::InvocationFailed { code, .. } => code.as_str(),
-                crate::runtime::plugin::PluginError::NotLoaded { .. } => {
-                    "runtime.plugin.invoke.not_loaded"
-                }
-                _ => "runtime.plugin.invoke.failed",
-            };
-            plugin_invoke_error_result(code, &error.to_string())
-        }
-    }
-}
 
 fn decode_bootstrap_capability_stage(
     capability: &Value,
@@ -274,44 +190,10 @@ fn decode_bootstrap_declared_effects(capability: &Value) -> Vec<String> {
         })
         .unwrap_or_default()
 }
-unsafe fn decode_plugin_invoke_id(value: *mut c_void) -> Result<String, *mut c_void> {
-    unsafe {
-        decode_plugin_invoke_text(
-            value,
-            "runtime.plugin.invoke.plugin_id_invalid",
-            "plugin_id must be a string",
-        )
-    }
-}
-unsafe fn decode_plugin_invoke_entrypoint(value: *mut c_void) -> Result<String, *mut c_void> {
-    unsafe {
-        decode_plugin_invoke_text(
-            value,
-            "runtime.plugin.invoke.entrypoint_invalid",
-            "entrypoint must be a string",
-        )
-    }
-}
 
 #[cfg(test)]
 mod runtime_plugin_boundary_tests {
     use super::*;
-    use crate::{
-        dec_ref, net_box_string, net_field_ptr, reml_adt_payload, reml_box_bool, reml_is_ctor_tag,
-        RESULT_TAG_ERR,
-    };
-    fn assert_error(result: *mut c_void, expected: &str) {
-        unsafe {
-            assert!(reml_is_ctor_tag(result, RESULT_TAG_ERR));
-            // Borrow the payload while holding the parent. Drop only the parent.
-            let payload = reml_adt_payload(result);
-            assert_eq!(
-                net_string_from_value(net_field_ptr(payload, 0)).as_deref(),
-                Some(expected)
-            );
-            dec_ref(result);
-        }
-    }
     #[test]
     fn bootstrap_rejects_missing_envelope_fields_before_registration() {
         assert!(runtime_bootstrap_plugin_from_json("{").is_err());
@@ -351,32 +233,6 @@ mod runtime_plugin_boundary_tests {
         let invalid_json = std::ffi::CString::new("{").unwrap();
         assert!(!reml_runtime_bootstrap_plugin(invalid_json.as_ptr()));
     }
-    #[test]
-    fn invoke_retains_identifier_entrypoint_payload_rejection_priority_and_borrowed_inputs() {
-        let null = std::ptr::null_mut();
-        assert_error(
-            reml_runtime_plugin_invoke(null, null, null),
-            "runtime.plugin.invoke.plugin_id_invalid",
-        );
-        let id = unsafe { net_box_string("cmr.plugin") };
-        assert_error(
-            reml_runtime_plugin_invoke(id, null, null),
-            "runtime.plugin.invoke.entrypoint_invalid",
-        );
-        let entry = unsafe { net_box_string("plugin.echo") };
-        let invalid = unsafe { reml_box_bool(1) };
-        assert_error(
-            reml_runtime_plugin_invoke(id, entry, invalid),
-            "runtime.plugin.invoke.payload_invalid",
-        );
-        unsafe {
-            assert_eq!(net_string_from_value(id).as_deref(), Some("cmr.plugin"));
-            assert_eq!(net_string_from_value(entry).as_deref(), Some("plugin.echo"));
-            dec_ref(id);
-            dec_ref(entry);
-            dec_ref(invalid);
-        }
-    }
     #[cfg(not(feature = "wasm_plugin_host"))]
     #[test]
     fn entrypoints_unavailable_is_checked_after_capability_registration() {
@@ -390,40 +246,9 @@ mod runtime_plugin_boundary_tests {
             .get("cmr.plugin.disabled.cap")
             .is_ok());
     }
-    #[test]
-    fn invoke_valid_input_reaches_the_selected_feature_branch() {
-        let id = unsafe { net_box_string("cmr.plugin.absent") };
-        let entry = unsafe { net_box_string("plugin.echo") };
-        #[cfg(not(feature = "wasm_plugin_host"))]
-        assert_error(
-            reml_runtime_plugin_invoke(id, entry, std::ptr::null_mut()),
-            "runtime.plugin.invoke.feature_unavailable",
-        );
-        #[cfg(feature = "wasm_plugin_host")]
-        assert_error(
-            reml_runtime_plugin_invoke(id, entry, std::ptr::null_mut()),
-            "runtime.plugin.invoke.not_loaded",
-        );
-        unsafe {
-            dec_ref(id);
-            dec_ref(entry);
-        }
-    }
-    #[test]
-    fn shared_text_error_boxer_keeps_native_code_and_parent_ownership() {
-        let invalid = unsafe { reml_box_bool(1) };
-        assert_error(
-            crate::reml_std_text_bytes_decode_utf8_export(invalid),
-            "text.unicode.invalid_bytes",
-        );
-        unsafe {
-            dec_ref(invalid);
-        }
-    }
     #[cfg(feature = "wasm_plugin_host")]
     #[test]
-    fn public_bootstrap_and_invoke_preserve_echo_and_single_consumption() {
-        use crate::net_box_bytes;
+    fn public_bootstrap_registers_a_loaded_wasm_plugin_once() {
         use sha2::{Digest, Sha256};
         crate::capability::registry::reset_for_tests();
         crate::runtime::bridge::RuntimeBridgeRegistry::global().clear();
@@ -437,26 +262,17 @@ mod runtime_plugin_boundary_tests {
         let value = serde_json::json!({"plugin_id":"cmr.plugin.echo","plugin_version":"0.1.0","manifest_path":manifest.to_string_lossy(),"capabilities":[{"id":"cmr.plugin.echo.cap","stage":"beta","declared_effects":["audit"]}],"entrypoints":["plugin.echo"],"abi_version":"reml.bytes.v1","runtime_artifacts":[{"kind":"wasm","target":"native","path_or_uri":module.to_string_lossy(),"digest":hash,"capability_profile":"safe"}],"integrity_status":"integrity_checked","policy_mode":"strict"});
         let payload = std::ffi::CString::new(value.to_string()).unwrap();
         assert!(reml_runtime_bootstrap_plugin(payload.as_ptr()));
-        let id = unsafe { net_box_string("cmr.plugin.echo") };
-        let entry = unsafe { net_box_string("plugin.echo") };
-        let input = unsafe { net_box_bytes(b"public-abi-echo") };
-        let result = reml_runtime_plugin_invoke(id, entry, input);
-        unsafe {
-            assert!(reml_is_ctor_tag(result, 0));
-            assert_eq!(
-                net_bytes_from_value(reml_adt_payload(result)).unwrap(),
-                b"public-abi-echo"
-            );
-            dec_ref(result);
-        }
-        assert_error(
-            reml_runtime_plugin_invoke(id, entry, input),
-            "runtime.plugin.invoke.not_loaded",
-        );
-        unsafe {
-            dec_ref(id);
-            dec_ref(entry);
-            dec_ref(input);
-        }
+        let echo = || {
+            crate::runtime::plugin_public_invoke::invoke_public_wasm_plugin(
+                "cmr.plugin.echo",
+                "plugin.echo",
+                b"public-abi-echo".to_vec(),
+            )
+        };
+        assert_eq!(echo().unwrap(), b"public-abi-echo");
+        assert!(matches!(
+            echo(),
+            Err(crate::runtime::plugin::PluginError::NotLoaded { .. })
+        ));
     }
 }

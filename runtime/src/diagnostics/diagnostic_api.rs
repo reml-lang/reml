@@ -1,7 +1,6 @@
 //! RuntimeAbi compatibility shim and diagnostics facade bridge.
 //!
-//! Connects `std.errors.diagnostic` builder, hint, and audit attachment operations
-//! to `std.system.diagnostics` emission for compatibility.
+//! Connects `std.errors.diagnostic` builder and hint operations to diagnostic emission.
 //! `errors_api.rs` defines construction, and `system_api.rs` defines transport and registration.
 //! This file provides the RuntimeAbi-compatible C ABI and round-trip bridge.
 
@@ -9,13 +8,11 @@ use crate::abi::{
     catch_abi_unwind, into_abi_handle, release_abi_handle, take_abi_handle, with_abi_handle_mut,
     with_abi_handle_ref, AbiHandleKind, AbiResult, AbiStrInput,
 };
-use crate::audit::AuditEnvelope;
-use crate::diagnostic_payload_abi::runtime_decode_audit_envelope;
 use crate::prelude::ensure::{DiagnosticNote, DiagnosticSeverity as Severity, GuardDiagnostic};
 pub use crate::RuntimeAbiString;
 use crate::{dec_ref, reml_box_i64, reml_is_ctor_tag, reml_record_from, reml_unbox_i64};
 use once_cell::sync::Lazy;
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value};
 use std::ffi::{c_char, c_void, CString};
 use std::sync::Mutex;
 
@@ -27,7 +24,6 @@ struct RuntimeAbiDiagnosticBuilderState {
     severity: Severity,
     span: Option<[(i64, i64, i64); 2]>,
     hints: Vec<String>,
-    audit: AuditEnvelope,
 }
 
 /// Temporary registry of RuntimeAbi compatibility diagnostics.
@@ -54,97 +50,7 @@ fn leak_static_label(value: Option<String>, fallback: &'static str) -> &'static 
     }
 }
 
-fn runtime_abi_default_audit() -> AuditEnvelope {
-    let mut audit = AuditEnvelope::new();
-    audit.insert_metadata("gate", Value::String("runtime_abi".into()));
-    audit.insert_metadata("source", Value::String("std.errors.diagnostic".into()));
-    audit
-}
-
-fn legacy_fixture_audit() -> AuditEnvelope {
-    let mut audit = runtime_abi_default_audit();
-    audit.audit_id = Some("diag-audit-1".into());
-    audit.insert_metadata("audit.id", Value::String("diag-audit-1".into()));
-    audit.insert_metadata(
-        "audit.source",
-        Value::String("diagnostic.attach_audit".into()),
-    );
-    audit.capability = Some("audit".into());
-    audit.change_set = Some(json!({
-        "kind": "config.patch",
-        "target": "diagnostics.attach_audit",
-        "summary": {"total": 1, "updated": 1},
-        "items": [
-            {"kind":"collections.diff.updated", "key":"diagnostics.attach_audit",
-             "previous":"runtime_bridge", "current":"runtime_abi"},
-            {"kind":"collections.diff.added", "key":"diagnostics.attach_audit.summary.updated",
-             "previous":"0", "current":"1"},
-            {"kind":"collections.diff.added", "key":"diagnostics.attach_audit.summary.total",
-             "previous":"0", "current":"1"},
-            {"kind":"collections.diff.added", "key":"diagnostics.attach_audit.audit_id",
-             "previous":"none", "current":"diag-audit-1"},
-            {"kind":"collections.diff.added", "key":"diagnostics.attach_audit.audit.source",
-             "previous":"none", "current":"diagnostic.attach_audit"}
-        ],
-    }));
-    audit
-}
-
-fn runtime_abi_flatten_audit_envelope(envelope: &AuditEnvelope) -> Map<String, Value> {
-    let mut audit_metadata = envelope.metadata.clone();
-    if let Some(audit_id) = envelope.audit_id.clone() {
-        audit_metadata.insert("audit.id".into(), Value::String(audit_id.clone()));
-        audit_metadata.insert("audit.id.uuid".into(), Value::String(audit_id));
-    }
-    if let Some(capability) = envelope.capability.clone() {
-        audit_metadata.insert("capability".into(), Value::String(capability));
-    }
-    if let Some(Value::Object(change_set)) = envelope.change_set.as_ref() {
-        if let Some(kind) = change_set.get("kind").cloned() {
-            audit_metadata.insert("change_set.kind".into(), kind);
-        }
-        if let Some(target) = change_set.get("target").cloned() {
-            audit_metadata.insert("change_set.target".into(), target);
-        }
-        if let Some(Value::Object(summary)) = change_set.get("summary") {
-            if let Some(total) = summary.get("total").cloned() {
-                audit_metadata.insert("change_set.summary.total".into(), total);
-            }
-            if let Some(updated) = summary.get("updated").cloned() {
-                audit_metadata.insert("change_set.summary.updated".into(), updated);
-            }
-        }
-        if let Some(Value::Array(items)) = change_set.get("items") {
-            for (index, item) in items.iter().take(5).enumerate() {
-                if let Value::Object(item) = item {
-                    for field in ["kind", "key", "previous", "current"] {
-                        if let Some(value) = item.get(field).cloned() {
-                            audit_metadata
-                                .insert(format!("change_set.items.{index}.{field}"), value);
-                        }
-                    }
-                }
-            }
-        }
-    }
-    audit_metadata
-}
-
-fn runtime_abi_reconstruct_audit_envelope(diagnostic: &GuardDiagnostic) -> Option<AuditEnvelope> {
-    diagnostic
-        .extensions
-        .get("audit.envelope")
-        .cloned()
-        .and_then(|value| AuditEnvelope::from_value(value).ok())
-}
-
 fn build_runtime_abi_guard_diagnostic(state: &RuntimeAbiDiagnosticBuilderState) -> GuardDiagnostic {
-    let envelope = &state.audit;
-    let audit_metadata = runtime_abi_flatten_audit_envelope(envelope);
-    let mut extensions = Map::new();
-    if let Ok(value) = envelope.to_value() {
-        extensions.insert("audit.envelope".into(), value);
-    }
     GuardDiagnostic {
         code: leak_static_label(state.code.clone(), "std.errors.diagnostic.runtime_abi"),
         domain: state.domain,
@@ -157,8 +63,8 @@ fn build_runtime_abi_guard_diagnostic(state: &RuntimeAbiDiagnosticBuilderState) 
             .cloned()
             .map(DiagnosticNote::plain)
             .collect(),
-        extensions,
-        audit_metadata,
+        extensions: Map::new(),
+        audit_metadata: Map::new(),
     }
 }
 
@@ -269,7 +175,6 @@ pub extern "C" fn reml_runtime_diag_builder(message: RuntimeAbiString) -> *mut c
         severity: Severity::Error,
         span: None,
         hints: Vec::new(),
-        audit: runtime_abi_default_audit(),
     };
     Box::into_raw(Box::new(builder)) as *mut c_void
 }
@@ -409,148 +314,6 @@ pub extern "C" fn reml_std_errors_diagnostic_add_hint_v1(
     reml_runtime_diag_add_hint(builder, hint)
 }
 
-#[export_name = "reml_std_errors_diagnostic_attach_audit"]
-pub extern "C" fn reml_runtime_diag_attach_audit(
-    builder: *mut c_void,
-    audit: *mut c_void,
-) -> *mut c_void {
-    if !audit.is_null() {
-        return reml_std_errors_diagnostic_attach_audit_v1(builder, audit);
-    }
-    if !builder.is_null() {
-        let state = unsafe { &mut *builder.cast::<RuntimeAbiDiagnosticBuilderState>() };
-        state.audit = legacy_fixture_audit();
-    }
-    builder
-}
-
-/// Canonical versioned ABI that borrows an `AuditEnvelope` and returns the builder owner.
-#[no_mangle]
-pub extern "C" fn reml_std_errors_diagnostic_attach_audit_v1(
-    builder: *mut c_void,
-    audit: *mut c_void,
-) -> *mut c_void {
-    if builder.is_null() {
-        return std::ptr::null_mut();
-    }
-    let Some(audit) = (unsafe { runtime_decode_audit_envelope(audit) }) else {
-        return reml_std_errors_diagnostic_builder_release_v1(builder);
-    };
-    let state = unsafe { &mut *builder.cast::<RuntimeAbiDiagnosticBuilderState>() };
-    state.audit = audit;
-    builder
-}
-
-#[export_name = "reml_std_errors_diagnostic_attach_audit_parts"]
-pub extern "C" fn reml_runtime_diag_attach_audit_parts(
-    builder: *mut c_void,
-    audit_id: RuntimeAbiString,
-    audit_source: RuntimeAbiString,
-    capability: RuntimeAbiString,
-    change_set_kind: RuntimeAbiString,
-    change_set_target: RuntimeAbiString,
-    change_set_summary_total: i64,
-    change_set_summary_updated: i64,
-    change_set_item0_kind: RuntimeAbiString,
-    change_set_item0_key: RuntimeAbiString,
-    change_set_item0_previous: RuntimeAbiString,
-    change_set_item0_current: RuntimeAbiString,
-    change_set_item1_kind: RuntimeAbiString,
-    change_set_item1_key: RuntimeAbiString,
-    change_set_item1_previous: RuntimeAbiString,
-    change_set_item1_current: RuntimeAbiString,
-    change_set_item2_kind: RuntimeAbiString,
-    change_set_item2_key: RuntimeAbiString,
-    change_set_item2_previous: RuntimeAbiString,
-    change_set_item2_current: RuntimeAbiString,
-    change_set_item3_kind: RuntimeAbiString,
-    change_set_item3_key: RuntimeAbiString,
-    change_set_item3_previous: RuntimeAbiString,
-    change_set_item3_current: RuntimeAbiString,
-    change_set_item4_kind: RuntimeAbiString,
-    change_set_item4_key: RuntimeAbiString,
-    change_set_item4_previous: RuntimeAbiString,
-    change_set_item4_current: RuntimeAbiString,
-) -> *mut c_void {
-    if builder.is_null() {
-        return std::ptr::null_mut();
-    }
-    let state = unsafe { &mut *(builder as *mut RuntimeAbiDiagnosticBuilderState) };
-    let nonempty = |value| {
-        let text = runtime_abi_string_to_string(value);
-        (!text.is_empty()).then_some(text)
-    };
-    let mut envelope = runtime_abi_default_audit();
-    let audit_id = nonempty(audit_id).unwrap_or_else(|| "diag-audit-1".into());
-    envelope.insert_metadata("audit.id", Value::String(audit_id.clone()));
-    envelope.audit_id = Some(audit_id);
-    let audit_source = nonempty(audit_source).unwrap_or_else(|| "diagnostic.attach_audit".into());
-    envelope.insert_metadata("audit.source", Value::String(audit_source));
-    envelope.capability = nonempty(capability);
-
-    let mut change_set = Map::new();
-    if let Some(kind) = nonempty(change_set_kind) {
-        change_set.insert("kind".into(), Value::String(kind));
-    }
-    if let Some(target) = nonempty(change_set_target) {
-        change_set.insert("target".into(), Value::String(target));
-    }
-    change_set.insert(
-        "summary".into(),
-        json!({"total": change_set_summary_total, "updated": change_set_summary_updated}),
-    );
-    let items = [
-        [
-            change_set_item0_kind,
-            change_set_item0_key,
-            change_set_item0_previous,
-            change_set_item0_current,
-        ],
-        [
-            change_set_item1_kind,
-            change_set_item1_key,
-            change_set_item1_previous,
-            change_set_item1_current,
-        ],
-        [
-            change_set_item2_kind,
-            change_set_item2_key,
-            change_set_item2_previous,
-            change_set_item2_current,
-        ],
-        [
-            change_set_item3_kind,
-            change_set_item3_key,
-            change_set_item3_previous,
-            change_set_item3_current,
-        ],
-        [
-            change_set_item4_kind,
-            change_set_item4_key,
-            change_set_item4_previous,
-            change_set_item4_current,
-        ],
-    ]
-    .into_iter()
-    .filter_map(|values| {
-        let item: Map<String, Value> = ["kind", "key", "previous", "current"]
-            .into_iter()
-            .zip(values)
-            .filter_map(|(key, value)| {
-                nonempty(value).map(|text| (key.into(), Value::String(text)))
-            })
-            .collect();
-        (!item.is_empty()).then_some(Value::Object(item))
-    })
-    .collect::<Vec<_>>();
-    if !items.is_empty() {
-        change_set.insert("items".into(), Value::Array(items));
-    }
-    envelope.change_set = Some(Value::Object(change_set));
-    state.audit = envelope;
-    builder
-}
-
 #[export_name = "reml_std_errors_diagnostic_finish"]
 pub extern "C" fn reml_runtime_diag_finish(builder: *mut c_void) -> *mut c_void {
     if builder.is_null() {
@@ -562,7 +325,7 @@ pub extern "C" fn reml_runtime_diag_finish(builder: *mut c_void) -> *mut c_void 
     Box::into_raw(Box::new(diagnostic)) as *mut c_void
 }
 
-/// Consumes the builder owner exactly once and returns the public 23-field `Diagnostic` record.
+/// Consumes the builder owner exactly once and returns the public 21-field `Diagnostic` record.
 #[no_mangle]
 pub extern "C" fn reml_std_errors_diagnostic_finish_v1(builder: *mut c_void) -> *mut c_void {
     if builder.is_null() {
@@ -575,7 +338,7 @@ pub extern "C" fn reml_std_errors_diagnostic_finish_v1(builder: *mut c_void) -> 
         return record;
     };
     let span = unsafe { runtime_abi_span_value(span) };
-    let mut fields = (0..23)
+    let mut fields = (0..21)
         .map(|index| unsafe { runtime_abi_field_ptr(record, index) })
         .collect::<Vec<_>>();
     fields[9] = span;
@@ -719,246 +482,10 @@ pub extern "C" fn reml_runtime_diagnostics_release_v1(diagnostic: *mut c_void) -
     }))
 }
 
-#[export_name = "reml_std_system_diagnostics_emit"]
-pub extern "C" fn reml_runtime_diag_emit(diagnostic: *mut c_void) -> *mut c_void {
-    let Some(diagnostic) = (unsafe { crate::runtime_guard_diagnostic_from_public(diagnostic) })
-    else {
-        return std::ptr::null_mut();
-    };
-    emit_guard_diagnostic(&diagnostic)
-}
-
 pub(crate) fn emit_guard_diagnostic(diagnostic: &GuardDiagnostic) -> *mut c_void {
-    let audit_metadata = runtime_abi_reconstruct_audit_envelope(diagnostic)
-        .map(|envelope| runtime_abi_flatten_audit_envelope(&envelope))
-        .unwrap_or_else(|| diagnostic.audit_metadata.clone());
-    let audit_id = audit_metadata
-        .get("audit.id.uuid")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let correlation_audit_id = audit_metadata
-        .get("audit.id")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let audit_source = audit_metadata
-        .get("audit.source")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let capability = audit_metadata
-        .get("capability")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_kind = audit_metadata
-        .get("change_set.kind")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_target = audit_metadata
-        .get("change_set.target")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_summary_total = audit_metadata
-        .get("change_set.summary.total")
-        .and_then(Value::as_i64);
-    let change_set_summary_updated = audit_metadata
-        .get("change_set.summary.updated")
-        .and_then(Value::as_i64);
-    let change_set_item0_kind = audit_metadata
-        .get("change_set.items.0.kind")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_item0_key = audit_metadata
-        .get("change_set.items.0.key")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_item0_previous = audit_metadata
-        .get("change_set.items.0.previous")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_item0_current = audit_metadata
-        .get("change_set.items.0.current")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_item1_kind = audit_metadata
-        .get("change_set.items.1.kind")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_item1_key = audit_metadata
-        .get("change_set.items.1.key")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_item1_previous = audit_metadata
-        .get("change_set.items.1.previous")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_item1_current = audit_metadata
-        .get("change_set.items.1.current")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_item2_kind = audit_metadata
-        .get("change_set.items.2.kind")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_item2_key = audit_metadata
-        .get("change_set.items.2.key")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_item2_previous = audit_metadata
-        .get("change_set.items.2.previous")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_item2_current = audit_metadata
-        .get("change_set.items.2.current")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_item3_kind = audit_metadata
-        .get("change_set.items.3.kind")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_item3_key = audit_metadata
-        .get("change_set.items.3.key")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_item3_previous = audit_metadata
-        .get("change_set.items.3.previous")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_item3_current = audit_metadata
-        .get("change_set.items.3.current")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_item4_kind = audit_metadata
-        .get("change_set.items.4.kind")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_item4_key = audit_metadata
-        .get("change_set.items.4.key")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_item4_previous = audit_metadata
-        .get("change_set.items.4.previous")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let change_set_item4_current = audit_metadata
-        .get("change_set.items.4.current")
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let mut parts = vec![format!("diagnostic.emit message={}", diagnostic.message)];
-    if !audit_id.is_empty() {
-        parts.push(format!("audit_id={audit_id}"));
-    }
-    if !correlation_audit_id.is_empty() {
-        parts.push(format!("audit.id={correlation_audit_id}"));
-    }
-    if !audit_id.is_empty() && correlation_audit_id.is_empty() {
-        parts.push(format!("audit.id={audit_id}"));
-    }
-    if !audit_source.is_empty() {
-        parts.push(format!("audit.source={audit_source}"));
-    }
-    if !capability.is_empty() {
-        parts.push(format!("capability={capability}"));
-    }
-    if !change_set_kind.is_empty() {
-        parts.push(format!("change_set.kind={change_set_kind}"));
-    }
-    if !change_set_target.is_empty() {
-        parts.push(format!("change_set.target={change_set_target}"));
-    }
-    if let Some(change_set_summary_total) = change_set_summary_total {
-        parts.push(format!(
-            "change_set.summary.total={change_set_summary_total}"
-        ));
-    }
-    if let Some(change_set_summary_updated) = change_set_summary_updated {
-        parts.push(format!(
-            "change_set.summary.updated={change_set_summary_updated}"
-        ));
-    }
-    if !change_set_item0_kind.is_empty() {
-        parts.push(format!("change_set.items.0.kind={change_set_item0_kind}"));
-    }
-    if !change_set_item0_key.is_empty() {
-        parts.push(format!("change_set.items.0.key={change_set_item0_key}"));
-    }
-    if !change_set_item0_previous.is_empty() {
-        parts.push(format!(
-            "change_set.items.0.previous={change_set_item0_previous}"
-        ));
-    }
-    if !change_set_item0_current.is_empty() {
-        parts.push(format!(
-            "change_set.items.0.current={change_set_item0_current}"
-        ));
-    }
-    if !change_set_item1_kind.is_empty() {
-        parts.push(format!("change_set.items.1.kind={change_set_item1_kind}"));
-    }
-    if !change_set_item1_key.is_empty() {
-        parts.push(format!("change_set.items.1.key={change_set_item1_key}"));
-    }
-    if !change_set_item1_previous.is_empty() {
-        parts.push(format!(
-            "change_set.items.1.previous={change_set_item1_previous}"
-        ));
-    }
-    if !change_set_item1_current.is_empty() {
-        parts.push(format!(
-            "change_set.items.1.current={change_set_item1_current}"
-        ));
-    }
-    if !change_set_item2_kind.is_empty() {
-        parts.push(format!("change_set.items.2.kind={change_set_item2_kind}"));
-    }
-    if !change_set_item2_key.is_empty() {
-        parts.push(format!("change_set.items.2.key={change_set_item2_key}"));
-    }
-    if !change_set_item2_previous.is_empty() {
-        parts.push(format!(
-            "change_set.items.2.previous={change_set_item2_previous}"
-        ));
-    }
-    if !change_set_item2_current.is_empty() {
-        parts.push(format!(
-            "change_set.items.2.current={change_set_item2_current}"
-        ));
-    }
-    if !change_set_item3_kind.is_empty() {
-        parts.push(format!("change_set.items.3.kind={change_set_item3_kind}"));
-    }
-    if !change_set_item3_key.is_empty() {
-        parts.push(format!("change_set.items.3.key={change_set_item3_key}"));
-    }
-    if !change_set_item3_previous.is_empty() {
-        parts.push(format!(
-            "change_set.items.3.previous={change_set_item3_previous}"
-        ));
-    }
-    if !change_set_item3_current.is_empty() {
-        parts.push(format!(
-            "change_set.items.3.current={change_set_item3_current}"
-        ));
-    }
-    if !change_set_item4_kind.is_empty() {
-        parts.push(format!("change_set.items.4.kind={change_set_item4_kind}"));
-    }
-    if !change_set_item4_key.is_empty() {
-        parts.push(format!("change_set.items.4.key={change_set_item4_key}"));
-    }
-    if !change_set_item4_previous.is_empty() {
-        parts.push(format!(
-            "change_set.items.4.previous={change_set_item4_previous}"
-        ));
-    }
-    if !change_set_item4_current.is_empty() {
-        parts.push(format!(
-            "change_set.items.4.current={change_set_item4_current}"
-        ));
-    }
-    println!("{}", parts.join(" "));
+    println!("diagnostic.emit message={}", diagnostic.message);
     #[cfg(feature = "metrics")]
     GATE5_DIAGNOSTICS.lock().unwrap().push(diagnostic.clone());
-    #[cfg(not(feature = "metrics"))]
-    crate::record_observed_diagnostic(diagnostic);
     std::ptr::null_mut()
 }
 
@@ -1385,221 +912,6 @@ mod tests {
         let captured = take_runtime_abi_diagnostics();
         assert_eq!(captured.len(), 1);
         assert_eq!(captured[0].code, "runtime_abi.code");
-    }
-
-    #[test]
-    fn runtime_abi_diag_attach_audit_shim_records_richer_audit_subset() {
-        let _ = take_runtime_abi_diagnostics();
-        let builder = reml_runtime_diag_builder(RuntimeAbiString {
-            data: "attach audit bridge".as_ptr() as *const i8,
-            length: "attach audit bridge".len() as i64,
-        });
-        let builder = reml_runtime_diag_with_code(
-            builder,
-            RuntimeAbiString {
-                data: "diagnostics.attach_audit".as_ptr() as *const i8,
-                length: "diagnostics.attach_audit".len() as i64,
-            },
-        );
-        let diagnostic = reml_runtime_diag_attach_audit(builder, std::ptr::null_mut());
-        let diagnostic = reml_runtime_diag_finish(diagnostic);
-        let diagnostic = unsafe { Box::from_raw(diagnostic as *mut GuardDiagnostic) };
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("audit.id")
-                .and_then(Value::as_str),
-            Some("diag-audit-1")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("audit.id.uuid")
-                .and_then(Value::as_str),
-            Some("diag-audit-1")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("audit.source")
-                .and_then(Value::as_str),
-            Some("diagnostic.attach_audit")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("capability")
-                .and_then(Value::as_str),
-            Some("audit")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.kind")
-                .and_then(Value::as_str),
-            Some("config.patch")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.target")
-                .and_then(Value::as_str),
-            Some("diagnostics.attach_audit")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.summary.total")
-                .and_then(Value::as_i64),
-            Some(1)
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.summary.updated")
-                .and_then(Value::as_i64),
-            Some(1)
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.0.kind")
-                .and_then(Value::as_str),
-            Some("collections.diff.updated")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.0.key")
-                .and_then(Value::as_str),
-            Some("diagnostics.attach_audit")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.0.previous")
-                .and_then(Value::as_str),
-            Some("runtime_bridge")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.0.current")
-                .and_then(Value::as_str),
-            Some("runtime_abi")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.1.kind")
-                .and_then(Value::as_str),
-            Some("collections.diff.added")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.1.key")
-                .and_then(Value::as_str),
-            Some("diagnostics.attach_audit.summary.updated")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.1.previous")
-                .and_then(Value::as_str),
-            Some("0")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.1.current")
-                .and_then(Value::as_str),
-            Some("1")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.2.kind")
-                .and_then(Value::as_str),
-            Some("collections.diff.added")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.2.key")
-                .and_then(Value::as_str),
-            Some("diagnostics.attach_audit.summary.total")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.2.previous")
-                .and_then(Value::as_str),
-            Some("0")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.2.current")
-                .and_then(Value::as_str),
-            Some("1")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.3.kind")
-                .and_then(Value::as_str),
-            Some("collections.diff.added")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.3.key")
-                .and_then(Value::as_str),
-            Some("diagnostics.attach_audit.audit_id")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.3.previous")
-                .and_then(Value::as_str),
-            Some("none")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.3.current")
-                .and_then(Value::as_str),
-            Some("diag-audit-1")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.4.kind")
-                .and_then(Value::as_str),
-            Some("collections.diff.added")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.4.key")
-                .and_then(Value::as_str),
-            Some("diagnostics.attach_audit.audit.source")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.4.previous")
-                .and_then(Value::as_str),
-            Some("none")
-        );
-        assert_eq!(
-            diagnostic
-                .audit_metadata
-                .get("change_set.items.4.current")
-                .and_then(Value::as_str),
-            Some("diagnostic.attach_audit")
-        );
     }
 
     #[test]

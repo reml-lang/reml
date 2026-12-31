@@ -1,7 +1,9 @@
 //! Native record, tuple, and ADT layouts, field borrowing and exclusive replacement, and strict config decoding.
+#[cfg(test)]
+use super::dec_ref;
 use crate::native_value_codec::{config_string_from_value, RemlArray};
 use crate::{
-    dec_ref, reml_box_i64, reml_field_access, reml_get_type_tag, reml_unbox_bool,
+    reml_box_i64, reml_field_access, reml_get_type_tag, reml_unbox_bool,
     reml_unbox_i64, REML_TAG_ARRAY, REML_TAG_BOOL, REML_TAG_INT, REML_TAG_RECORD,
 };
 use std::ffi::{c_void, CString};

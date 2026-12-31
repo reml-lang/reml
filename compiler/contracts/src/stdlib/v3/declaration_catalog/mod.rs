@@ -11,12 +11,8 @@ mod math;
 mod parse;
 #[path = "../../../../../../libraries/std/prelude/api/declarations.rs"]
 mod prelude;
-#[path = "../../../../../../libraries/std/system/api/declarations.rs"]
-mod system;
 #[path = "../../../../../../libraries/std/text/api/declarations.rs"]
 mod text;
-#[path = "../../../../../../libraries/std/tools/api/declarations.rs"]
-mod tools;
 
 pub use parse::{StreamAccessErrorTag, StreamStateTag};
 
@@ -28,8 +24,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
         errors::contract(),
         math::contract(),
         text::contract(),
-        system::contract(),
-        tools::contract(),
     ] {
         out.surfaces.extend(unit.surfaces);
         out.frontend.extend(unit.frontend);
@@ -137,19 +131,6 @@ fn builtin(
     )
 }
 
-fn alias(family: &str, spec: &str, path: &str, target: TypeExpr) -> SurfaceCatalogEntry {
-    base(
-        family,
-        spec,
-        StdlibCategory::Type,
-        path,
-        SurfaceDeclaration::Type(TypeDeclaration {
-            type_parameters: Vec::new(),
-            declaration: TypeDeclarationKind::Alias { target },
-        }),
-    )
-}
-
 fn record(family: &str, spec: &str, path: &str, fields: Vec<RecordField>) -> SurfaceCatalogEntry {
     base(
         family,
@@ -239,12 +220,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn residual_declarations_cover_seven_bounded_units() {
+    fn residual_declarations_are_valid() {
         let contract = catalog_contract();
-        assert!(contract.execution.iter().any(|entry| {
-            entry.surface_key.as_str() == "value:std.tools.ContextBridge::inherit"
-        }));
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 162);
+        assert_eq!(contract.surfaces.len(), 129);
     }
 }

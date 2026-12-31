@@ -1,10 +1,9 @@
 //! 標準Io効果の起動時権限と監査をネイティブ提供元に接続する。
 
 use crate::launch_capability_abi::native_launch_grant;
-use crate::native_value_access::p50_errors_record_fields;
-use crate::native_value_codec::{config_string_from_value, net_bytes_from_value};
+use crate::native_value_codec::net_bytes_from_value;
 use reml_mir::CapabilityStage;
-use reml_runtime_core::audit::standard_io::{Event, LogMetadata, Severity, LIMIT_BYTES, PATH_ENV};
+use reml_runtime_core::audit::standard_io::{Event, LIMIT_BYTES, PATH_ENV};
 use std::ffi::{c_char, c_void, CStr, CString};
 use std::fs::{File, OpenOptions};
 use std::io::Write;
@@ -114,56 +113,6 @@ pub unsafe extern "C" fn reml_standard_io_audit_file_v1(
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn reml_standard_io_log_v1(launch: u64, event: *mut c_void) -> *const c_char {
-    match native_launch_grant(launch, "audit.emit").flatten() {
-        Some(stage) if stage >= CapabilityStage::Beta => {}
-        Some(_) => return c"execution.capability.stage_insufficient".as_ptr(),
-        None => return c"execution.capability.denied".as_ptr(),
-    }
-    let Some(fields) = (unsafe { p50_errors_record_fields(event, 6) }) else {
-        return c"io.invalid_input".as_ptr();
-    };
-    // IoLogEvent is a Reml record and arrives in structural field order.
-    let [bytes, capability, message, operation, path, severity] = fields.as_slice() else {
-        return c"io.invalid_input".as_ptr();
-    };
-    let Some(severity) = Severity::ALL
-        .into_iter()
-        .enumerate()
-        .find_map(|(tag, level)| unsafe {
-            crate::reml_is_ctor_tag(*severity, tag as i32).then_some(level)
-        })
-    else {
-        return c"io.invalid_input".as_ptr();
-    };
-    let decode = |value| unsafe { config_string_from_value(value) };
-    let (Ok(Some(operation)), Ok(path), Ok(capability), Ok(message)) = (
-        decode(*operation),
-        decode(*path),
-        decode(*capability),
-        decode(*message),
-    ) else {
-        return c"io.invalid_input".as_ptr();
-    };
-    let bytes = if bytes.is_null() {
-        None
-    } else if unsafe { crate::reml_get_type_tag(*bytes) } == crate::REML_TAG_INT {
-        Some(unsafe { crate::reml_unbox_i64(*bytes) } as u64)
-    } else {
-        return c"io.invalid_input".as_ptr();
-    };
-    emit(Event::log(LogMetadata {
-        operation,
-        path,
-        bytes,
-        capability,
-        severity,
-        message,
-    }));
-    ptr::null()
-}
-
-#[no_mangle]
 pub unsafe extern "C" fn reml_standard_io_unpack_bytes_v1(
     value: *mut c_void,
     data: *mut *mut u8,
@@ -208,16 +157,9 @@ mod tests {
             written: 0,
             truncated: false,
         };
-        let log = Event::log(LogMetadata {
-            operation: "limit".into(),
-            path: None,
-            bytes: None,
-            capability: None,
-            severity: Severity::Info,
-            message: Some("x".repeat(LIMIT_BYTES / 2)),
-        });
+        let event = Event::file("open", &"x".repeat(LIMIT_BYTES / 2), "io.fs.read", true);
         for _ in 0..3 {
-            output.write(&log).unwrap();
+            output.write(&event).unwrap();
         }
         assert!(output.file.metadata().unwrap().len() <= LIMIT_BYTES as u64);
         output.file.rewind().unwrap();
@@ -228,7 +170,7 @@ mod tests {
         assert!(matches!(
             records.as_slice(),
             [
-                Event::Log { .. },
+                Event::FileOperation { .. },
                 Event::Truncated {
                     limit_bytes: LIMIT_BYTES
                 }

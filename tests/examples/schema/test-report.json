@@ -5,7 +5,7 @@
   },
   "cases": [
     {
-      "name": "tests/examples/practical/std_tools_test/snapshot/basic_ok.reml",
+      "name": "tests/examples/practical/testing/first_class_basic.reml",
       "status": "passed",
       "engine": "mir",
       "exit_code": 0,
@@ -22,28 +22,27 @@
           "expected": "alpha",
           "span": null,
           "details": {
-            "operation": "std.tools.test.assert_snapshot",
-            "artifact_path": "snapshots/session_status.snap"
+            "operation": "std.testing.assert_eq"
           }
         }
       ],
       "operations": [
         {
           "sequence": 1,
-          "operation_path": "std.tools.test.assert_snapshot",
+          "operation_path": "std.testing.assert_eq",
           "engine": "mir",
           "stage": "execute",
           "status": "invoked"
         }
       ],
       "reproduction": {
-        "command": ["reml", "test", "tests/examples/practical/std_tools_test/snapshot/basic_ok.reml", "--engine", "mir", "--profile", "normal", "--report", "json"],
+        "command": ["reml", "test", "tests/examples/practical/testing/first_class_basic.reml", "--engine", "mir", "--profile", "normal", "--report", "json"],
         "binary": {
           "path": "tools/reml/target/debug/reml",
           "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         },
         "source": {
-          "path": "tests/examples/practical/std_tools_test/snapshot/basic_ok.reml",
+          "path": "tests/examples/practical/testing/first_class_basic.reml",
           "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
         },
         "target": { "triple": "host", "profile": null },

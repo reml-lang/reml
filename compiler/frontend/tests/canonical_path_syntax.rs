@@ -11,7 +11,8 @@ fn compact_double_colon_root_retains_an_ast_and_reports_the_migration() {
     assert!(
         result.diagnostics.iter().any(|d| {
             d.code.as_deref() == Some("language.path.legacy_anchor")
-                && d.message.contains("`std`、`package`、`package(Alias)`")
+                && d.message
+                    .contains("`base`、`std`、`vendor`、`package`、`package(Alias)`")
                 && d.fixits.is_empty()
         }),
         "compact `::` root must point to explicit origins: {:?}",
@@ -73,6 +74,22 @@ fn canonical_module_anchors_parse_and_keep_distinct_domains() {
     assert_eq!(paths[0].separator_spans.len(), 2);
     assert_eq!(paths[1].separator_spans.len(), 1);
     assert_eq!(paths[2].separator_spans.len(), 1);
+}
+
+#[test]
+fn every_library_layer_is_an_import_origin() {
+    for layer in ["base", "std", "vendor"] {
+        let source = format!("use {layer}.item as Item\nfn main() = 0");
+        let result = ParserDriver::parse(&source);
+        assert!(result.diagnostics.is_empty(), "{layer}: {result:?}");
+        assert!(
+            result.path_syntax.iter().any(|node| matches!(
+                node,
+                PathSyntaxNode::ModulePath(path) if path.anchor == ModulePathAnchorSyntax::Builtin
+            )),
+            "{layer}"
+        );
+    }
 }
 
 #[test]

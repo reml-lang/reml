@@ -52,7 +52,7 @@ fn main() -> int {
   if count(real, 3) != four { return 6 }
   if unsafe probe(large) != type(MemoryLayout<Large>).size { return 7 }
   if unsafe repeated(small) != two { return 8 }
-  let pointer: Option<CPtr<i64>> = std.interop.c.pointer.null()
+  let pointer: Option<CPtr<i64>> = base.intrinsics.null()
   if unsafe measured(pointer) != type(MemoryLayout<CPtr<i64>>).stride { return 9 }
   if returned()(pointer) != type(MemoryLayout<CPtr<i64>>).size { return 10 }
   if unsafe measured("text") != type(MemoryLayout<string>).stride { return 11 }

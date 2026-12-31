@@ -1,6 +1,6 @@
 //! `@derive(Encode, Decode)` を付けた型の実装を、その型のモジュールに加える。
 
-use super::{root_in_package, visit, TypecheckReport};
+use super::{visit, TypecheckReport};
 use crate::parser::{
     ast::{
         Attribute, Decl, DeclKind, Expr, ExprKind, Ident, Module, ModulePath, Literal, LiteralKind, RelativeHead,
@@ -119,11 +119,10 @@ pub(super) fn expand(module: &mut Module, origins: &mut Vec<Origin>) {
         name: name.to_owned(),
         span,
     };
-    let mut path = ModulePath::Relative {
-        head: RelativeHead::PlainIdent(ident("std")),
-        segments: OWNER.split('.').skip(1).map(ident).collect(),
+    let path = ModulePath::Relative {
+        head: RelativeHead::PlainIdent(ident("package")),
+        segments: OWNER.split('.').map(ident).collect(),
     };
-    root_in_package(&mut path);
     module.uses.push(UseDecl {
         is_pub: false,
         tree: UseTree::Path {

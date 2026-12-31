@@ -8,13 +8,16 @@
 #include <stdio.h>
 #include <string.h>
 
+/* C だけの構成は1、Rust のランタイムは2を返す。 */
+static uint32_t expected_version = 1;
+
 static bool succeeded(uint32_t version, uint32_t status) {
-    return version == 1 && status == 0;
+    return version == expected_version && status == 0;
 }
 
 static void assert_error(uint32_t version, uint32_t status, reml_abi_string_ref_t code,
                          const char *expected) {
-    assert(version == 1 && status != 0);
+    assert(version == expected_version && status != 0);
     assert(code.data != NULL && code.length == (int64_t)strlen(expected));
     assert(memcmp(code.data, expected, (size_t)code.length) == 0);
 }
@@ -213,6 +216,7 @@ static void test_unavailable(reml_abi_f64_result_t zero, bool c_only) {
 
 int main(int argc, char **argv) {
     assert(argc == 2 || argc == 3);
+    if (strcmp(argv[1], "c-only") != 0) expected_version = 2;
     reml_abi_f64_result_t zero = reml_runtime_std_math_round_to_checked_v1(0.0, 0);
     if (strcmp(argv[1], "rust-numeric") == 0) {
         assert(argc == 2 || strcmp(argv[2], "--require-address-reuse") == 0);

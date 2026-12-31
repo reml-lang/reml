@@ -11,7 +11,7 @@
 | ステータス | 正式仕様 |
 | 効果タグ | `@pure`, `effect {mem}`, `effect {audit}` |
 | 正準名 | `std.math` |
-| 契約参照モジュール | `std.errors`, `std.collections`, `std.errors.diagnostic`, `std.system.diagnostics` |
+| 契約参照モジュール | `std.errors`, `std.collections`, `std.errors.diagnostic` |
 | 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.time`](../time/reference.md), [`std.encode`](../encode/reference.md), [`std.db`](../db/reference.md) |
 
 効果タグの一覧は、本章で扱う操作の分類を示す。個々のAPIの効果は、各宣言と説明に従う。すべての操作に`mem`や`audit`が付くという意味にはしない。正式仕様という分類と、target・engineごとの実装・検証状況も区別する。
@@ -510,9 +510,8 @@ fn linear_regression(points: Iter<(float, float)>) -> Result<LinearModel, Statis
 
 | 利用・接続先 | 本章との境界 |
 | --- | --- |
-| `MetricPoint` | 型定義と送出契約の正本は[`std.system`](../system/reference.md)の`std.system.diagnostics`。本章は数値APIがこれを利用する前提を扱う |
+| `MetricPoint` | 型定義と送出契約の正本は[診断の出力](../../../runtime/reference/diagnostics-audit-capabilities.md)。本章は数値APIがこれを利用する前提を扱う |
 | latency / qualityメトリクス | `quantiles`や`mean`の結果を`MetricPoint`へ集約する使い方を、本章の正規利用例として許容する |
-| schema品質・migration計画 | [`std.encode`](../encode/reference.md)の`std.encode.schema.*`と[`std.db`](../db/reference.md)の`std.db.migration.*`で定める |
 
 以下は精度指定・丸め・金融APIの契約断片である。`decimal` featureの条件と、現在の公開入口・実装との対応は宣言後で分けて説明する。
 

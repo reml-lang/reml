@@ -7,8 +7,9 @@ publish = false
 
 [dependencies]
 proc-macro2 = "1"
-reml_api_ids = { path = "../../libraries/std/api/ids" }
+reml_api_ids = { path = "../../compiler/contracts/ids" }
 reml_contracts = { path = "../../compiler/contracts" }
+reml_syntax = { path = "../../compiler/syntax" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sha2 = "0.10"

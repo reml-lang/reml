@@ -347,30 +347,6 @@
         "specificationOwner": "libraries/std/net/reference.md"
       },
       {
-        "key": "constructor:NetErrorKind::CapabilityDenied",
-        "canonicalPath": "NetErrorKind::CapabilityDenied",
-        "category": "constructor",
-        "stability": "stable",
-        "namespace": "std.net",
-        "catalogFamily": "net",
-        "subfamily": "declarations",
-        "aliases": [],
-        "declaration": {
-          "kind": "constructor",
-          "ownerType": "type:NetErrorKind",
-          "parameters": [
-            {
-              "kind": "named",
-              "path": "CapabilityCheckError",
-              "arguments": []
-            }
-          ],
-          "tagPolicy": "explicit",
-          "explicitTag": 9
-        },
-        "specificationOwner": "libraries/std/net/reference.md"
-      },
-      {
         "key": "constructor:NetErrorKind::ConnectionRefused",
         "canonicalPath": "NetErrorKind::ConnectionRefused",
         "category": "constructor",
@@ -1192,8 +1168,7 @@
               "constructor:NetErrorKind::InvalidAddress",
               "constructor:NetErrorKind::PermissionDenied",
               "constructor:NetErrorKind::ProtocolViolation",
-              "constructor:NetErrorKind::Unsupported",
-              "constructor:NetErrorKind::CapabilityDenied"
+              "constructor:NetErrorKind::Unsupported"
             ]
           }
         },
@@ -2491,19 +2466,6 @@
       },
       {
         "surfaceKey": "constructor:HttpRequestProgress::Unknown",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "stdlib_type",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs::apply_contract_types"
-      },
-      {
-        "surfaceKey": "constructor:NetErrorKind::CapabilityDenied",
         "signature": null,
         "binding": {
           "kind": "none"

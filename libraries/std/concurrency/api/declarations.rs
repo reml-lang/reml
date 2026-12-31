@@ -14,7 +14,6 @@ const ASYNC_ERROR_KIND: &[&str] = &[
     "ChannelEmpty",
     "ChannelClosed",
     "InvalidChannelState",
-    "ActorStopped",
     "InvalidTaskState",
     "InvalidStreamState",
     "ResourceLimitExceeded",
@@ -31,7 +30,6 @@ const SUMS: &[(&str, &[&str])] = &[
 const ASYNC_ERROR_ORIGIN: &[&str] = &[
     "Task",
     "Channel",
-    "Actor",
     "Scheduler",
     "Timer",
     "Capability",
@@ -40,13 +38,6 @@ const ASYNC_ERROR_ORIGIN: &[&str] = &[
     "External",
 ];
 const BACKOFF_STRATEGY: &[&str] = &["Linear", "Exponential", "Custom"];
-const RESOURCE_LIMIT_ERROR: &[&str] = &[
-    "ZeroOrNegative",
-    "PercentageOutOfRange",
-    "MissingBaseline",
-    "ExceedsPhysicalMemory",
-    "SchedulingOverflow",
-];
 const EXECUTION_GRAPH_DEFINITION_ERROR: &[&str] = &[
     "ForeignGraph",
     "StaleHandle",
@@ -76,10 +67,6 @@ const EXECUTION_GRAPH_ERROR: &[&str] = &[
 
 pub fn catalog_contract() -> StdlibContractV3 {
     let mut surfaces = vec![
-        opaque("ActorContext", &[], "actor"),
-        opaque("ActorRef", &["T"], "actor"),
-        opaque("ReplyTo", &["Reply"], "actor"),
-        opaque("ActorSystem", &[], "actor"),
         opaque("AdaptiveStrategy", &[], "task"),
         opaque("AsyncStream", &["T"], "stream"),
         record(
@@ -93,8 +80,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
                 f("metadata", map(named("Str"), named("Json")), 4),
             ],
         ),
-        opaque("ChannelMetricsHandle", &[], "actor"),
-        opaque("CpuQuota", &[], "resource"),
         record(
             "RetryPolicy",
             "task",
@@ -108,7 +93,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
                 ),
             ],
         ),
-        opaque("MemoryLimit", &[], "resource"),
         opaque("RestartStrategy", &[], "scope"),
         opaque("SchedulerHandle", &[], "scope"),
         opaque("StreamBatch", &["T"], "stream"),
@@ -128,9 +112,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
                 f("origin", option(named("Str")), 2),
             ],
         ),
-        opaque("DslSender", &["T"], "actor"),
-        opaque("DslReceiver", &["T"], "actor"),
-        alias_with_params("Codec", &["S", "R"], "actor", named("Str")),
         record(
             "ExecutionPlan",
             "stream",
@@ -141,64 +122,10 @@ pub fn catalog_contract() -> StdlibContractV3 {
                 f("scheduling", named("SchedulingPolicy"), 3),
             ],
         ),
-        alias("ExecutionPlanDigest", "stream", named("ExecutionPlan")),
-        record(
-            "ResourceLimitSet",
-            "resource",
-            vec![
-                f("memory", option(named("MemoryLimit")), 0),
-                f("cpu", option(named("CpuQuota")), 1),
-                f("annotations", map(named("Str"), named("Json")), 2),
-            ],
-        ),
         record(
             "PlanRunOptions",
             "plan",
-            vec![
-                f("execution", named("ExecutionPlan"), 0),
-                f("resources", named("ResourceLimitSet"), 1),
-            ],
-        ),
-        record(
-            "MemoryLimitResolved",
-            "resource",
-            vec![
-                f("declaration", named("MemoryLimit"), 0),
-                f("hard_bytes", named("Int"), 1),
-                f("soft_bytes", option(named("Int")), 2),
-            ],
-        ),
-        record(
-            "CpuQuotaNormalized",
-            "resource",
-            vec![
-                f("declaration", named("CpuQuota"), 0),
-                f("scheduler_slots", named("Int"), 1),
-                f("share", named("Float"), 2),
-            ],
-        ),
-        alias("ChannelId", "actor", named("Str")),
-        record(
-            "ChannelMetricOptions",
-            "actor",
-            vec![
-                f("collect_dropped_messages", named("Bool"), 0),
-                f("collect_producer_latency", named("Bool"), 1),
-                f("collect_consumer_latency", named("Bool"), 2),
-                f("collect_throughput", named("Bool"), 3),
-            ],
-        ),
-        record(
-            "ChannelMetricsSample",
-            "actor",
-            vec![
-                f("queue_depth", named("Int"), 0),
-                f("dropped_messages", measurement("Int"), 1),
-                f("producer_latency_p95", measurement("Duration"), 2),
-                f("consumer_latency_p95", measurement("Duration"), 3),
-                f("throughput_per_sec", measurement("Float"), 4),
-                f("observed_at", named("Timestamp"), 5),
-            ],
+            vec![f("execution", named("ExecutionPlan"), 0)],
         ),
         record(
             "AsyncError",
@@ -222,39 +149,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
             let path = format!("{owner}::{variant}");
             surfaces.push(constructor(owner, lane(owner), &path, tag as u32));
         }
-    }
-    let measurement =
-        ["Measured", "Disabled", "NoSamples"].map(|variant| format!("Measurement::{variant}"));
-    surfaces.push(sum_with_parameters(
-        "Measurement",
-        "actor",
-        &["T"],
-        &measurement,
-    ));
-    for (path, tag, payload) in [
-        (
-            &measurement[0],
-            crate::channel_metrics::MEASURED_TAG,
-            vec![TypeExpr::variable("T")],
-        ),
-        (
-            &measurement[1],
-            crate::channel_metrics::DISABLED_TAG,
-            Vec::new(),
-        ),
-        (
-            &measurement[2],
-            crate::channel_metrics::NO_SAMPLES_TAG,
-            Vec::new(),
-        ),
-    ] {
-        surfaces.push(constructor_with_parameters(
-            "Measurement",
-            "actor",
-            path,
-            tag as u32,
-            payload,
-        ));
     }
     add_payload_sum(
         &mut surfaces,
@@ -315,20 +209,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
             "Isolate" => vec![option(named("Duration"))],
             "Retry" => vec![named("RetryPolicy")],
             _ => unreachable!("known ErrorPropagationPolicy variant"),
-        },
-    );
-    add_payload_sum(
-        &mut surfaces,
-        "ResourceLimitError",
-        "resource",
-        RESOURCE_LIMIT_ERROR,
-        true,
-        |variant| match variant {
-            "ZeroOrNegative" | "MissingBaseline" => Vec::new(),
-            "PercentageOutOfRange" => vec![named("Float"), named("Float")],
-            "ExceedsPhysicalMemory" => vec![named("UInt64"), named("UInt64")],
-            "SchedulingOverflow" => vec![named("UInt16"), named("UInt16")],
-            _ => unreachable!("known ResourceLimitError variant"),
         },
     );
     add_payload_sum(
@@ -458,20 +338,6 @@ fn record_with_params(
         }),
     )
 }
-fn alias(path: &str, lane: &str, target: TypeExpr) -> SurfaceCatalogEntry {
-    alias_with_params(path, &[], lane, target)
-}
-fn alias_with_params(path: &str, p: &[&str], lane: &str, target: TypeExpr) -> SurfaceCatalogEntry {
-    base(
-        StdlibCategory::Type,
-        path,
-        lane,
-        SurfaceDeclaration::Type(TypeDeclaration {
-            type_parameters: params(p),
-            declaration: TypeDeclarationKind::Alias { target },
-        }),
-    )
-}
 fn sum(path: &str, lane: &str, constructors: &[String]) -> SurfaceCatalogEntry {
     sum_with_parameters(path, lane, &[], constructors)
 }
@@ -497,9 +363,6 @@ fn sum_with_parameters(
     )
 }
 
-fn measurement(value_type: &str) -> TypeExpr {
-    TypeExpr::named("Measurement", vec![named(value_type)])
-}
 fn constructor(owner: &str, lane: &str, path: &str, tag: u32) -> SurfaceCatalogEntry {
     constructor_with_parameters(owner, lane, path, tag, Vec::new())
 }
@@ -594,14 +457,14 @@ mod tests {
                 .iter()
                 .filter(|s| s.category == StdlibCategory::Type)
                 .count(),
-            47
+            28
         );
         assert_eq!(
             c.surfaces
                 .iter()
                 .filter(|s| s.category == StdlibCategory::Constructor)
                 .count(),
-            71
+            61
         );
         assert_eq!(
             c.surfaces
@@ -626,11 +489,6 @@ mod tests {
             ("ExecutionStrategy::Serial", 0, 0),
             ("ExecutionStrategy::Parallel", 1, 1),
             ("ExecutionStrategy::Streaming", 2, 0),
-            ("ResourceLimitError::ZeroOrNegative", 0, 0),
-            ("ResourceLimitError::PercentageOutOfRange", 1, 2),
-            ("ResourceLimitError::MissingBaseline", 2, 0),
-            ("ResourceLimitError::ExceedsPhysicalMemory", 3, 2),
-            ("ResourceLimitError::SchedulingOverflow", 4, 2),
         ] {
             let SurfaceDeclaration::Constructor(declaration) = &constructor(path).declaration
             else {
@@ -707,125 +565,5 @@ mod tests {
                 .collect::<Vec<_>>(),
             ["join_timeout", "cancel_on_timeout", "origin"]
         );
-    }
-
-    #[test]
-    fn core_actor_types_are_stable_opaque_declarations_with_fixed_type_arity() {
-        let contract = catalog_contract();
-        for (name, parameter_count) in [("ActorContext", 0), ("ActorRef", 1), ("ActorSystem", 0)] {
-            let surface = contract
-                .surfaces
-                .iter()
-                .find(|surface| surface.canonical_path == name)
-                .expect("actor core type declaration");
-            assert_eq!(surface.category, StdlibCategory::Type);
-            assert_eq!(surface.stability, Stability::Stable);
-            assert_eq!(surface.subfamily.as_deref(), Some("actor"));
-            let SurfaceDeclaration::Type(declaration) = &surface.declaration else {
-                panic!("actor core declaration must be a type");
-            };
-            assert_eq!(declaration.type_parameters.len(), parameter_count);
-            assert!(matches!(
-                declaration.declaration,
-                TypeDeclarationKind::Opaque { .. }
-            ));
-        }
-    }
-
-    #[test]
-    fn channel_metrics_split_into_label_options_unique_handle_and_snapshot_types() {
-        let contract = catalog_contract();
-        let declaration = |name: &str| {
-            let surface = contract
-                .surfaces
-                .iter()
-                .find(|surface| surface.canonical_path == name)
-                .expect("channel metrics type declaration");
-            assert_eq!(surface.stability, Stability::Stable);
-            assert_eq!(surface.subfamily.as_deref(), Some("actor"));
-            let SurfaceDeclaration::Type(declaration) = &surface.declaration else {
-                panic!("channel metrics declaration must be a type");
-            };
-            declaration
-        };
-
-        assert!(matches!(
-            &declaration("ChannelId").declaration,
-            TypeDeclarationKind::Alias {
-                target: TypeExpr::Named { path, arguments }
-            } if path == "Str" && arguments.is_empty()
-        ));
-        assert!(matches!(
-            declaration("ChannelMetricsHandle").declaration,
-            TypeDeclarationKind::Opaque { .. }
-        ));
-        let TypeDeclarationKind::Record { fields } =
-            &declaration("ChannelMetricOptions").declaration
-        else {
-            panic!("ChannelMetricOptions must be a record");
-        };
-        assert_eq!(
-            fields
-                .iter()
-                .map(|field| field.name.as_str())
-                .collect::<Vec<_>>(),
-            [
-                "collect_dropped_messages",
-                "collect_producer_latency",
-                "collect_consumer_latency",
-                "collect_throughput"
-            ]
-        );
-        let TypeDeclarationKind::Record { fields } =
-            &declaration("ChannelMetricsSample").declaration
-        else {
-            panic!("ChannelMetricsSample must be a record");
-        };
-        assert_eq!(
-            fields
-                .iter()
-                .map(|field| field.name.as_str())
-                .collect::<Vec<_>>(),
-            [
-                "queue_depth",
-                "dropped_messages",
-                "producer_latency_p95",
-                "consumer_latency_p95",
-                "throughput_per_sec",
-                "observed_at"
-            ]
-        );
-    }
-
-    #[test]
-    fn channel_codec_and_endpoint_keep_type_parameters_and_only_endpoint_is_opaque() {
-        let contract = catalog_contract();
-        let declaration = |name: &str| {
-            let surface = contract
-                .surfaces
-                .iter()
-                .find(|surface| surface.canonical_path == name)
-                .expect("channel endpoint type declaration");
-            let SurfaceDeclaration::Type(declaration) = &surface.declaration else {
-                panic!("channel endpoint declaration must be a type");
-            };
-            declaration
-        };
-        let codec = declaration("Codec");
-        assert_eq!(codec.type_parameters.len(), 2);
-        assert!(matches!(
-            &codec.declaration,
-            TypeDeclarationKind::Alias {
-                target: TypeExpr::Named { path, arguments }
-            } if path == "Str" && arguments.is_empty()
-        ));
-        for name in ["DslSender", "DslReceiver"] {
-            let endpoint = declaration(name);
-            assert_eq!(endpoint.type_parameters.len(), 1);
-            assert!(matches!(
-                endpoint.declaration,
-                TypeDeclarationKind::Opaque { .. }
-            ));
-        }
     }
 }

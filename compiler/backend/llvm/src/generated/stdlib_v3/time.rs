@@ -64,16 +64,15 @@ pub(crate) struct GeneratedV3TypeLifecycle {
     pub drop_strategy: &'static str,
     pub retain_symbol: Option<&'static str>,
     pub release_symbol: Option<&'static str>,
-    pub backend_lowering_status: &'static str,
 }
 
 #[rustfmt::skip]
 pub(crate) const TYPE_LIFECYCLES: &[GeneratedV3TypeLifecycle] = &[
-    GeneratedV3TypeLifecycle { canonical_name: "std.time.Duration", source_name: "Duration", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-generic-arc-p13-008-duration-aot" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.time.TimeError", source_name: "TimeError", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-generic-arc-p13-008-time-aot" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.time.TimeFormat", source_name: "TimeFormat", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-generic-arc-p13-008-time-aot" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.time.Timezone", source_name: "Timezone", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-generic-arc-p13-008-zone-aot" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.time.Timer", source_name: "Timer", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-p50-c1" },
+    GeneratedV3TypeLifecycle { canonical_name: "std.time.Duration", source_name: "Duration", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.time.TimeError", source_name: "TimeError", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.time.TimeFormat", source_name: "TimeFormat", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.time.Timezone", source_name: "Timezone", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.time.Timer", source_name: "Timer", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
 ];
 
 pub(crate) fn resolve_type_lifecycle(

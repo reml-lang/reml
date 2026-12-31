@@ -25,7 +25,7 @@ V07では、Unicodeを含むテキストを扱い、読書記録のタイトル�
 
 ただし、これは全機能が同じ強さで利用できるという意味ではありません。現行の公開CLIでは、`reml test --engine mir --report json`を使うと、`reml.test-report/1`という版付き形式のJSON報告を得られます。
 
-通常プログラムに加え、`std.tools.test`のsnapshot、table、fuzz、`std.tools.lsp`、`DiagnosticBuilder`を使う本書の教材も公開MIR経路で実行できます。snapshotのverify/update分離、tableの行oracle、fuzzのseed・budget・failure artifact、LSP値のencode、builderの完成値までを個別の正・負fixtureで確認しています。この到達点から、他のengineや全LSP機能まで実装済みとは一般化しません。
+標準ライブラリの試験用の操作は`std.testing`にあります。本書では、二つの値を比べる`assert_equal`と、診断値を組み立てる`DiagnosticBuilder`を公開MIR経路で動かします。スナップショット、性質の試験、ファズは、別に取得する公式パッケージ`official.testing`が担当します。LSPの通信はライブラリの操作ではなく、`reml lsp`コマンドが受け持ちます。
 
 フォーマッタは`reml.formatter/1`として、選択した構文sliceのtoken間空白とindentを整え、未対応や不完全なsourceではlossless normalizationへ戻ります。CLIとLSPは同じ関数を使い、source SHAでstaleなRewritePlanを拒否します。選択したsliceの成功から全構文のcanonical layoutまで一般化しないようにします。
 
@@ -606,24 +606,31 @@ baseline: 263fa... + current worktree
 ```reml
 module Book.V08.TableSurface
 
-use std.tools.test as Test
+use std.testing as Testing
 
-fn main() -> int {
+fn checked() -> Result<(), std.testing.TestFailure> {
   let cases: List<{ input: string, expected: string }> = [
     { input : "alpha", expected : "alpha" },
     { input : "beta", expected : "beta" },
   ]
-  match Test.table_test(cases, value => value) with
+  for item in cases {
+    try Testing.assert_equal(item.input, item.expected)
+  }
+  Ok(())
+}
+
+fn main() -> int {
+  match checked() with
   | Ok(_) -> 0
   | Err(_) -> 1
 }
 ```
 
-この教材`V08-B002`の入力は、`alpha`と`beta`という二つのレコードです。各レコードの`input`を恒等関数へ渡し、その結果を`expected`と比較する契約を`Test.table_test`へ渡しています。APIが`Ok`を返せば終了値`0`、`Err`なら`1`を返すため、表全体の結果をプロセスの観測へ結び付ける形です。
+この教材`V08-B002`の入力は、`alpha`と`beta`という二つのレコードです。`for`で一行ずつ取り出し、`Testing.assert_equal`へ実際の値と期待値を渡します。一致すれば次の行へ進み、一致しなければ`try`が`TestFailure`を呼び出し元へ返します。`main`は、すべての行が一致したときに終了値`0`、途中で失敗したときに`1`を返します。
 
-2026年8月24日の公開`check`、MIR `test --report json`、MIR `run`はいずれも成功しました。test reportは`main_executed=true`、`termination=exited`を示し、`std.tools.test.table_test`のoperationと二行の比較結果を記録します。不一致を含む負fixtureでは終了値1となり、失敗したrow、expected、actualを同じoperationへ結び付けます。
+一致しなかった場合、`TestFailure`の診断には、実際の値と期待値の表示が`extensions`の`actual`と`expected`へ入ります。表示を作るために、比べる値の型には`Eq`と`Debug`の実装が必要です。診断コードは`testing.assertion_failed`です。
 
-したがって、この教材では二つの行が実行され、恒等関数の結果が期待値と比較されたところまでをcurrent truthとできます。ただし二行だけで表APIの全型や巨大表の性能まで保証しません。表を増やす前に、「どの境界を守る行か」と「失敗時にどの行だと分かるか」を答えられる状態にすることが、保守しやすい表形式テストの出発点です。
+この書き方は最初の失敗で止まります。すべての行を実行して結果を集めるには、行ごとに`Testing.test_with_id`でケースを作り、`Testing.run`へ渡します。表を増やす前に、「どの境界を守る行か」と「失敗時にどの行だと分かるか」を答えられる状態にすることが、保守しやすい表形式テストの出発点です。
 
 ### 4.2 プロパティで関係を表明する
 
@@ -641,33 +648,11 @@ fn main() -> int {
 
 ファズテストは、生成した多数の入力を同じオラクルへ渡し、手書きの例では届きにくい失敗を探す方法です。無制限に乱数を投げるのではなく、入力の種類、生成規則、実行予算、再現に必要な識別子を設定します。何を生成できるかが、実際に探索する入力空間の面になります。
 
-<!-- book-example: V08-B003 -->
-```reml
-module Book.V08.FuzzSurface
+ファズと性質の試験は、標準ライブラリではなく公式パッケージ`official.testing`の`fuzz`と`property`が提供します。使い方は[公式テストパッケージの参照資料](../../../../libraries/plugins/testing/reference.md)にあります。ここでは、どのツールでも決めておくことを整理します。
 
-use std.tools.test as Test
-use std.text as Text
+設定には三つの値があり、それぞれ役割が違います。シードは同じ疑似乱数系列を再現する手掛かりです。最大ケース数は一回の探索予算を、最大バイト数は一入力の大きさをそれぞれ制限します。ケース数を増やしても生成規則がASCIIだけならUnicode境界へは届かず、最大バイト数を増やしても構文上有効な入れ子を作れるとは限りません。予算と到達範囲を同じものとして扱わないことが大切です。
 
-fn main() -> int {
-  let seed = Text.utf8.encode("book-v08-seed")
-  let config = {
-    seed : seed,
-    max_cases : 8,
-    max_bytes : 16,
-  }
-  match Test.fuzz_bytes(config, _ => Ok(())) with
-  | Ok(_) -> 0
-  | Err(_) -> 1
-}
-```
-
-この教材`V08-B003`は、シード、最大ケース数、入力一件の最大バイト数を設定レコードへまとめています。シードには`"book-v08-seed"`を`Text.utf8.encode`でバイト列へ変換した値を用い、`max_cases = 8`、`max_bytes = 16`を指定します。生成された各バイト列を受け取るラムダは常に`Ok(())`を返すため、ここで示すのは失敗を発見する強いプロパティではなく、ファズAPIへ設定と評価関数を渡す型の面です。
-
-三つの値には別々の役割があります。シードは同じ疑似乱数系列を再現する手掛かりです。最大ケース数は一回の探索予算を、最大バイト数は一入力の大きさをそれぞれ制限します。ケース数を増やしても生成規則がASCIIだけならUnicode境界へは届かず、最大バイト数を増やしても構文上有効な入れ子を作れるとは限りません。予算と到達範囲を同じものとして扱わないことが大切です。
-
-2026年8月24日の公開`check`、MIR `test --report json`、MIR `run`はいずれも成功し、reportは`std.tools.test.fuzz_bytes`のoperation identity、seed、8件のcase budget、16 byteの入力budget、実行件数を記録しました。propertyを失敗させる負fixtureでは終了値1となり、case番号と再現入力をfailure artifactへ保存します。
-
-この観測は、指定budget内で生成入力がラムダへ渡されたことを証明しますが、全バイト列やUnicode、構文木を探索したことは証明しません。シードだけでは生成器の版や設定変更後に同じ入力を得られないことがあるため、発見済みの失敗は具体的な入力として回帰フィクスチャへ移します。探索を再開する情報と、同じ欠陥の再発を防ぐ情報を分けることで、ファズ結果を一回限りの偶然から保守可能なテストへ変えられます。
+ファズの成功が示すのは、指定した予算の中で生成した入力がオラクルを通ったことだけです。全バイト列やUnicode、構文木を探索したことにはなりません。シードだけでは生成器の版や設定変更後に同じ入力を得られないことがあるため、発見済みの失敗は具体的な入力として回帰フィクスチャへ移します。探索を再開する情報と、同じ欠陥の再発を防ぐ情報を分けることで、ファズ結果を一回限りの偶然から保守可能なテストへ変えられます。
 
 ### 4.4 ランダム生成とカバレッジ
 
@@ -717,28 +702,29 @@ fn main() -> int {
 
 したがって、ゴールデンは「以前の出力をそのまま正しいとみなすファイル」ではありません。根拠を持つ期待結果と、その変更を査読する工程を組み合わせたオラクルです。大量の出力を守れる利点は、差分の意味を人が判断できる形式と運用があって初めて生きます。
 
-### 5.2 スナップショットの呼び出し面
+### 5.2 短い正本をソースに書く
 
-スナップショットの呼び出しには、「どの正本と比べるか」を示す安定IDと、「今回得られた値」を渡します。安定IDはテスト関数名や一時パスに依存させず、出力の意味を表す名前にします。同じIDを無関係な二ケースで使い回すと、一方の更新が他方の期待値を上書きするためです。
+短い出力なら、正本をファイルに分けず、テストの中に書けます。期待値が入力のすぐそばにあるので、査読者は別のファイルを開かずに意味を確かめられます。
 
 <!-- book-example: V08-B001 -->
 ```reml
-module Book.V08.SnapshotSurface
+module Book.V08.GoldenText
 
-use std.tools.test as Test
+use std.testing as Testing
+
+fn session_status(open: bool) -> string = if open then "accepted" else "closed"
 
 fn main() -> int {
-  match Test.assert_snapshot("session_status", "accepted") with
+  let golden = "accepted"
+  match Testing.assert_equal(session_status(true), golden) with
   | Ok(_) -> 0
   | Err(_) -> 1
 }
 ```
 
-この教材`V08-B001`は、`Test.assert_snapshot`へ安定ID`"session_status"`と実際値`"accepted"`を渡します。APIが正本との一致を`Ok`で返せば終了値`0`、差異などを`Err`で返せば`1`となる形です。IDはセッション状態という出力の意味を示し、二つ目の引数は今回観測したテキストです。
+この教材`V08-B001`は、`session_status`の結果を、承認済みの文字列`"accepted"`と`Testing.assert_equal`で比べます。一致すれば終了値`0`、異なれば`1`です。期待値は実装の出力から作らず、仕様から書き起こします。
 
-2026年8月24日の公開`check`、MIR `test --report json`、MIR `run`はいずれも成功しました。reportは`std.tools.test.assert_snapshot`のoperation、ID、verify mode、`main_executed=true`、`termination=exited`を記録します。正本不在と不一致の負fixtureは失敗し、通常のverifyが正本を書き換えないこと、明示的updateだけがcandidateを生成することも別々に確認しています。
-
-この教材は、安定IDと実際値を渡して結果を`Result`として扱う実行例です。ただし一つの文字列一致から、binary snapshotや大規模差分表示まで保証したとは扱いません。次の「検証と更新を分ける」運用を読むための最小API境界として位置付けます。
+出力が長くなったら、正本をファイルへ移します。そのときは「どの正本と比べるか」を示す安定した名前が要ります。テスト関数名や一時パスに依存させず、出力の意味を表す名前にします。同じ名前を無関係な二ケースで使い回すと、一方の更新が他方の期待値を上書きするためです。ファイルの保存、比較、更新候補の作成と承認は、公式パッケージの`official.testing.snapshot`が担当します。
 
 ### 5.3 検証と更新を分ける
 
@@ -1156,7 +1142,7 @@ fn main() -> int {
 
 この分離には三つの利点があります。第一に、同じcore診断からCLIのrich snippet、LSPのrangeとrelated information、CIのJSONを生成できます。第二に、表示文言やredactionのtransport policyを変えても、診断コードや原因範囲の意味を保てます。第三に、値構築のテストと、各transportの配送・変換テストを別々に失敗分類できます。
 
-2026年8月24日の公開`check`、MIR `test --report json`、MIR `run`はいずれも成功し、`finish()`でmessage/codeを持つ診断値を完成させてmainが0へ到達しました。builderのsetterが元の値を変更しないこと、既定値、`finish`一回の確定、完成値とemit構造の分離は負fixtureとroute testでも確認しています。
+2026年8月24日の公開`check`、MIR `test --report json`、MIR `run`はいずれも成功し、`finish()`でmessage/codeを持つ診断値を完成させてmainが0へ到達しました。builderのsetterが元の値を変更しないこと、既定値、`finish`一回の確定は負fixtureとroute testでも確認しています。
 
 この教材が示すのは、診断を表示の副作用として作らず、再利用可能な値として完成させる実行可能なAPI境界です。ただし、この例自体はtransportへ送信しないため、CLI・LSP・CIへの配送成功までは別のroute testで判断します。
 
@@ -1382,30 +1368,9 @@ editorは`didOpen`、`didChange`、`didSave`でdocumentの状態を更新し、s
 
 診断には、計算に使ったdocument versionまたは内容identityを結びつけます。診断計算中に次の`didChange`が届いたなら、古い結果を新しいtextへpublishしないか、versionを確認して破棄・再計算します。閉じたdocumentや別URIに残った診断をclearするlifecycleも必要です。
 
-<!-- book-example: V08-B004 -->
-```reml
-module Book.V08.LspDiagnostic
+LSPの値を作る操作は、標準ライブラリにはありません。Remlのコードの診断は`reml lsp --stdio`が作り、上の変換も受け持ちます。自作の言語のためにLSPサーバーを書く場合は、`std.encode.json`でメッセージを組み立てます。そのときも、位置の変換を一つの関数に集め、JSONを組み立てる処理と分けて試験します。
 
-use std.tools.lsp as Lsp
-use std.collections.list as List
-
-fn main() -> string {
-  let diagnostic = Lsp.diagnostic(
-    Lsp.range(3, 10, 3, 28),
-    Lsp.DiagnosticSeverity.Error,
-    "placeholder count mismatch"
-  )
-  Lsp.encode_publish("file:///book/V08/sample.reml", List.singleton(diagnostic))
-}
-```
-
-ここでは `Lsp.diagnostic` を関数値として呼び出すので、引数はラベルを付けずに順番に渡します。
-
-教材V08-B004は、3行10文字目から3行28文字目までのrange、`Error` severity、人向けmessageを`Lsp.diagnostic`へ渡します。`Lsp.encode_publish`には、URIと診断1件を含む`List<LspDiagnostic>`を渡します。数値は変換済みの0始まりのLSP座標です。
-
-2026年8月24日の公開`check`、MIR `test --report json`、MIR `run`はいずれも成功し、診断値の構築、publish JSONのencode、`main` が `string` を返すことを確認しました。値helperの単体testではUTF-16位置、document version、related informationを検証しています。
-
-さらに`reml lsp --stdio`のprocess protocol testで、`initialize`、`didOpen`、version付き`didChange`、`publishDiagnostics`、code action、`shutdown`、`exit`を一連のsessionとして確認しました。これは実editor全種類、cancellation、restartを保証するものではありません。値のMIR実行、射影単体、server lifecycleを別の証拠として読みます。
+`reml lsp --stdio`のprocess protocol testは、`initialize`、`didOpen`、version付き`didChange`、`publishDiagnostics`、code action、`shutdown`、`exit`を一連のsessionとして確認しています。これは実editor全種類、cancellation、restartを保証するものではありません。射影の単体testとserver lifecycleを別の証拠として読みます。
 
 ### 10.5 editorからのfeedback
 
@@ -1631,7 +1596,7 @@ F系四件は、成功する出力ではなく拒否contractを守ります。F0
 
 表を横に読むとcoverage gapも分かります。E001は汎用的な0〜limit規則で、session minutesの1〜1440を直接網羅しません。E003は`minutes.non_positive`を通しますが、`minutes.too_large`は未検証です。E002は`Reml`と45の一例であり、他のtitleやboundary formatを保証しません。
 
-V08にはB系のsnapshot、table、fuzz、LSP、diagnostic builder教材もあります。2026年8月24日の再probeで五件すべてが公開MIR実行へ昇格しました。B001〜B003は`check-test-run`、B004〜B005は`check-run`としてmanifestに登録し、snapshot/table/fuzzのoperation oracleとLSP/builderの戻り値をそれぞれ確認します。
+V08にはB系の表形式の比較、正本との比較、diagnostic builderの教材もあります。B001とB002は`check-test-run`、B005は`check-run`としてmanifestに登録し、終了値で結果を確認します。
 
 良いinventoryでは、分類名を付けるだけでなく「どの入力を、どのengine・phaseで、何と比較し、何は未確認か」を一行で説明できます。
 
@@ -1645,7 +1610,7 @@ minutes規則の単体testでは、受理範囲1〜1440の両端と、その一�
 
 一つのmainへ四つのbool式を`&&`でまとめる形は簡潔ですが、途中結果とassertion件数が見えません。現行のtest reportもsourceを一件として数え、個々の式を独立したassertionにはしません。成熟したrunnerではtable-driven testへ移し、case IDと結果を別々に記録します。
 
-V08-B002では、`std.tools.test.table_test` を使った表形式テストを公開MIRで実行します。読書時間の境界をさらに詳しく検査するには、負値、0、1、1440、1441を名前付きのケースにして、値と診断コードを個別に観測します。
+V08-B002では、`std.testing.assert_equal`を行ごとに呼ぶ表形式テストを公開MIRで実行します。読書時間の境界をさらに詳しく検査するには、負値、0、1、1440、1441を名前付きのケースにして、値と診断コードを個別に観測します。
 
 int最大値やoverflowは、現在のarithmetic contractをこの章で別途probeしていないため一般には保証しません。追加するなら、minutes domainの範囲拒否と、int演算自体のoverflow挙動を別のtestへ分けます。
 
@@ -1717,23 +1682,21 @@ CIでも、局所確認と全体validatorに同じbinaryを渡し、そのbuild 
 - golden: 検証と更新を別の操作にすること。差分の理由を読む前に期待値を上書きする変更は差戻し。
 - test report: schema版、target、engine、binary identityを記録すること。異なるbinaryの結果を同じbaselineとして比較しない。
 - 実行段階: `check`、`test`、`run`を別の証拠として読むこと。source受理だけでmain実行やassertion成功を主張しない。
-- 実装状態: LSPやformatterの未検証surfaceをcurrentと書かないこと。V08-B001〜B005は2026年8月24日のpublic MIR probeでrunnableへ昇格済みだが、他engine・全構文・全clientへ一般化しない。
+- 実装状態: LSPやformatterの未検証surfaceをcurrentと書かないこと。V08-B001、B002、B005はpublic MIRで実行できるが、他engine・全構文・全clientへ一般化しない。
 
 差戻すときは「test不足」とだけ書かず、欠けた契約、必要なcase、期待oracle、再実行するcommandを示します。これにより、修正後の再査読でも同じ基準を使えます。
 
 ### 12.10 実装改善が及ぼす影響
 
-V08の旧check-only fixtureは、2026年8月24日の実装改善後に同じIDで再probeし、公開MIR実行へ昇格しました。古い拒否証拠を履歴として残し、現在の到達点と次の境界を次のように管理します。
+実装を変えたら、関係する教材を同じIDで再probeします。変更ごとに、どの教材で何を確かめるかを次のように管理します。
 
 | 実装の変更 | 再probeする教材 | 確認する到達点 |
 |---|---|---|
-| snapshotのMIR lowering | V08-B001 | 実装済み。verify/update分離、missing/mismatch |
-| table/fuzzのMIR lowering | V08-B002、B003 | 実装済み。row oracle、seed・budget・failure artifact |
-| LSP diagnostic encode | V08-B004 | 実装済み。publish payload、UTF-16、document version |
-| DiagnosticBuilder実行 | V08-B005 | 実装済み。immutable setter、既定値、finish、emit分離 |
+| `std.testing`の比較 | V08-B001、B002 | 一致と不一致、表示の実装の選択 |
+| DiagnosticBuilder実行 | V08-B005 | immutable setter、既定値、finish |
 | formatter transformation | V08-A003と関連source | `reml.formatter/1`選択slice、冪等性、意味保存、stale拒否 |
 
-今回の再probeでは、同じbinaryで`check`、`test`、`run`を独立実行し、main実行、operation実行、oracleまで到達したためmanifestを昇格しました。今後の改善でも同じ基準を使い、診断が消えただけでは機能動作の証拠にしません。
+再probeでは、同じbinaryで`check`、`test`、`run`を独立実行し、main実行、operation実行、oracleまで到達したことを確かめてからmanifestを更新します。診断が消えただけでは機能動作の証拠にしません。
 
 昇格したcaseについて、current gapを説明する本文、evidence note、manifest、保存artifactを同じ変更で同期します。教材validatorとschema検証を通し、章・巻の査読を開き直してからPDFを再生成します。古いPDFを配布物に残さないよう、生成元と成果物のrevisionを対応付けます。
 
@@ -1995,7 +1958,7 @@ test runnerの更新では、case discovery、filter、parallel order、exit agg
 
 昇格記録には、以前の`operation unresolved`診断、実装後の実値oracle、期待するfailure、resource behaviorを並べます。check-only caseを単に実行caseへ改名せず、どの保証が追加されたかを明示します。実行環境が未対応のplatformでは、対応済みと同じ成功を装わず、未実行理由を残します。
 
-runtime変更の影響は該当fixtureだけに閉じません。snapshot、table、fuzz、LSP、DiagnosticBuilderはV08のtracked boundaryです。各ownerの変更点から、出力形式、診断、補完、再現artifactを参照する章とcaseを逆引きします。影響がない項目も調査済みとして記録すると、見落としと非該当を区別できます。
+runtime変更の影響は該当fixtureだけに閉じません。`std.testing`、LSP、formatter、DiagnosticBuilderはV08のtracked boundaryです。各ownerの変更点から、出力形式、診断、補完、再現artifactを参照する章とcaseを逆引きします。影響がない項目も調査済みとして記録すると、見落としと非該当を区別できます。
 
 ### 15.7 Goldenの移行
 
@@ -2455,7 +2418,7 @@ CIはfirst failure artifactをretry前に保存し、binary、target、environme
 
 証拠は量ではなくchainで評価します。Reproduction manifestを入口に、case ID、fixture hash、command、binary revision、target、expected signal、artifact hashを結びます。Audit evidenceはclaimから実行、oracle、review、judgmentへ逆引きできる記録です。大量のlogを保存しても、どの判断を支えるかが分からなければchainは不完全です。secretやPIIを除去した後にも、case identityとfailure triggerが残ることを再確認します。
 
-本巻のcurrent truthでは、従来の`unit_limit`、`integration_report`、`negative_policy`に加え、snapshot、table、fuzz、LSP diagnostic、DiagnosticBuilderの五教材をpublic MIR経路で実行し、operationまたは戻り値oracleまで確認しています。manifestはB001〜B003を`check-test-run`、B004〜B005を`check-run`へ昇格させました。
+本巻では、`unit_limit`、`integration_report`、`negative_policy`に加え、`std.testing`による比較とDiagnosticBuilderの三教材をpublic MIR経路で実行し、終了値まで確認しています。
 
 Formatterは`reml.formatter/1`の選択構文slice、冪等性、意味保存、stale plan拒否、CLI/LSP一致を確認しました。LSPは`reml lsp --stdio`の公開processでinitializeからexitまでの最小sessionを通しています。診断wireはstable `4.0.0`、test reportの終了語彙は`exited`へ統一しました。
 

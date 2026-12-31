@@ -4,7 +4,7 @@
 
 ## 実行
 
-このディレクトリで `reml run --engine mir .` または `reml run --engine aot .` を実行すると、組み込みの入力から `port=8080` を表示します。表形式テストとスナップショットを実行するには、作業用コピーの `[build].entry` を `src/dsl_test.reml` に変更します。結果は `table:ok` と `snapshot:ok` です。
+このディレクトリで `reml run --engine mir .` または `reml run --engine aot .` を実行すると、組み込みの入力から `port=8080` を表示します。テストを実行するには、作業用コピーの `[build].entry` を `src/dsl_test.reml` に変更します。結果は `table:ok` です。
 
 ## ファイル入力
 

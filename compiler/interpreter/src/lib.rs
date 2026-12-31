@@ -25,7 +25,7 @@ use reml_contracts::stdlib_api::canonical_value_path;
 use reml_contracts::target_layout::c_struct::CStructDescription;
 #[cfg(test)]
 use reml_contracts::stdlib_api::is_canonical_value_operation;
-use reml_parse_plan::green::{GreenElement, GreenLimits, GreenNode, GreenTokenText, GreenTree};
+use reml_parse_plan::green::{GreenElement, GreenNode, GreenTokenText, GreenTree};
 use reml_parse_plan::lexer::{decode_lexer_spec, ScalarRange};
 use reml_parse_plan::lexer_engine::{canonical_unicode_ranges, CompiledLexer, LexerOutput};
 use reml_parse_plan::stream::{
@@ -53,13 +53,11 @@ use reml_parse_plan::{
 use reml_runtime_core::data::json::{Json, SharedJson};
 use serde::{Deserialize, Serialize};
 use serde_json::Value as JsonValue;
-use sha2::{Digest, Sha256};
 use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
 use std::cmp::Ordering as CmpOrdering;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::fmt;
-use std::io::Write;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Condvar, Mutex};
@@ -299,10 +297,8 @@ use eval::validate_plan_run_options;
 pub use operations::*;
 use prelink::at_expr;
 use value::frame::*;
-pub use value::actor::ActorReply;
 pub use value::atomic::MirAtomic;
-pub use value::channel::{ChannelEndpoint, ChannelMetricsHandle};
-use value::frame::*;
+pub use value::channel::ChannelEndpoint;
 pub use value::storage::MirStorage;
 pub use value::sync::{SyncGuard, SyncResource};
 pub use value::algebraic_place::MirSumPlace;
@@ -361,8 +357,6 @@ pub enum MirValue {
     TaskCancellation(Rc<Cell<bool>>),
     Atomic(MirAtomic),
     ChannelEndpoint(Rc<ChannelEndpoint>),
-    ChannelMetricsHandle(Rc<ChannelMetricsHandle>),
-    ActorReply(Rc<ActorReply>),
     ParseContinuation(MirParseContinuation),
     MovedSyncOwner,
     UniqueBox(MirBox),
@@ -515,7 +509,6 @@ fn mir_bit_order(value: &MirValue) -> Option<BitOrder> {
 pub struct IterValue {
     source: IterSource,
     stages: Vec<IterStage>,
-    collector_audit: Rc<RefCell<reml_contracts::stdlib::IteratorCollectorAudit>>,
 }
 
 impl IterValue {
@@ -523,7 +516,6 @@ impl IterValue {
         Self {
             source,
             stages: Vec::new(),
-            collector_audit: Rc::default(),
         }
     }
 
@@ -534,7 +526,6 @@ impl IterValue {
     fn with_stage(&self, stage: IterStage) -> Self {
         let mut derived = self.clone();
         derived.stages.push(stage);
-        derived.collector_audit = Rc::new(RefCell::new(self.collector_audit.borrow().clone()));
         derived
     }
 }
@@ -2031,8 +2022,6 @@ pub struct ResourceLeakSummary {
     pub task_scopes: usize,
     pub streams: usize,
     pub channels: usize,
-    pub actor_systems: usize,
-    pub actors: usize,
 }
 
 impl ResourceLeakSummary {
@@ -2042,8 +2031,6 @@ impl ResourceLeakSummary {
             && self.task_scopes == 0
             && self.streams == 0
             && self.channels == 0
-            && self.actor_systems == 0
-            && self.actors == 0
     }
 }
 
@@ -2301,10 +2288,7 @@ pub struct InterpreterOptions {
     pub capability_stages: BTreeMap<String, CapabilityStage>,
     /// Source program arguments returned by `argv()`, separate from the interpreter host's own arguments.
     pub program_args: Vec<String>,
-    /// Stable case ID for rerunning one property, table, or fuzz test case.
-    pub test_case_id: Option<String>,
     pub budget: ResourceBudget,
-    pub resource_baselines: reml_contracts::resource_limits::ResourceBaselines,
     pub debug: DebugOptions,
     pub host: HostMode,
     pub cancellation: Arc<AtomicBool>,
@@ -2332,9 +2316,7 @@ impl Default for InterpreterOptions {
             capabilities: BTreeSet::new(),
             capability_stages: BTreeMap::new(),
             program_args: Vec::new(),
-            test_case_id: None,
             budget: ResourceBudget::default(),
-            resource_baselines: Default::default(),
             debug: DebugOptions::default(),
             host: HostMode::Deny,
             cancellation: Arc::new(AtomicBool::new(false)),
@@ -2360,7 +2342,6 @@ pub struct InterpreterOutcome {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub resource_audit: Vec<JsonValue>,
     pub assertions: Vec<MirAssertionEvent>,
-    pub advanced_test_events: Vec<JsonValue>,
     pub trace: Vec<TraceEvent>,
     pub breakpoints: Vec<BreakpointSnapshot>,
     pub profile: ExecutionProfileId,
@@ -2638,8 +2619,6 @@ fn mir_value_to_plan(value: MirValue) -> Result<PlanValue, PlanCallbackError> {
         | MirValue::TaskCancellation(_)
         | MirValue::Atomic(_)
         | MirValue::ChannelEndpoint(_)
-        | MirValue::ChannelMetricsHandle(_)
-        | MirValue::ActorReply(_)
         | MirValue::MovedSyncOwner
         | MirValue::UniqueBox(_)
         | MirValue::Map(_)

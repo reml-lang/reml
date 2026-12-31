@@ -107,11 +107,6 @@ pub(super) fn publish_success(
     descriptor: &PipelineDescriptor,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let outcome = PipelineOutcome::success(1, result.diagnostic_count, result.exit_code.label());
-    for event in &result.test_audit_events {
-        if let Err(err) = audit_emitter.emit_external_event(event) {
-            eprintln!("[AUDIT] test イベントの書き出しに失敗しました: {err}");
-        }
-    }
     if let Err(err) =
         audit_emitter.pipeline_completed(descriptor, &outcome, Some(&result.stage_payload))
     {

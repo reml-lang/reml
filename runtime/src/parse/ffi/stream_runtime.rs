@@ -289,6 +289,7 @@ unsafe fn runtime_stream_feeder_from_ptr(ptr: *const c_void) -> Option<RuntimeSt
         .map(|handle| (*handle).clone())
 }
 
+#[cfg(test)]
 fn runtime_stream_continuation_into_ptr(value: RuntimeStreamContinuationHandle) -> *mut c_void {
     let identity = match &value {
         RuntimeStreamContinuationHandle::V1(value) => (1, value.id),
@@ -664,6 +665,7 @@ fn take_stream_continuation(outcome: *const c_void, generation: u8) -> *mut c_vo
     }
 }
 
+#[cfg(test)]
 pub(super) fn runtime_stream_id(continuation: *const c_void) -> Option<u64> {
     checked_stream_id(continuation, 1).ok()
 }

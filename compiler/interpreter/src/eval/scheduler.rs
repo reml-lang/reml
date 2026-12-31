@@ -49,7 +49,6 @@ impl SuspensionRequest {
     fn deadline(&self) -> Option<i128> {
         match self {
             Self::Timer(target) | Self::ClockWait { deadline: target, .. } => Some(*target),
-            Self::ActorReply(reply) => Some(reply.deadline),
             Self::ScopeJoin { deadline, .. } | Self::Sync { deadline, .. } => *deadline,
             _ => None,
         }
@@ -64,7 +63,6 @@ impl SuspensionRequest {
                 | Self::Join(_)
                 | Self::Race { .. }
                 | Self::ChannelReceive { .. }
-                | Self::ActorReply(_)
                 | Self::ScopeJoin { .. }
                 | Self::ScopeFinish(_)
                 | Self::RaceWinner(_)
@@ -132,20 +130,6 @@ impl Machine<'_> {
 
     pub(super) fn task_is_known(&self, id: u64) -> bool {
         self.scheduler.sites.contains_key(&id)
-    }
-
-    pub(super) fn admit_actor_handler(
-        &mut self,
-        function: usize,
-        expression: usize,
-        work: MirValue,
-    ) {
-        let outer_scope = self.scheduler.current_scope.take();
-        let id = self.admit_task(function, expression, work, None);
-        self.scheduler.current_scope = outer_scope;
-        if let Some(site) = self.scheduler.sites.get_mut(&id) {
-            site.discard_result = true;
-        }
     }
 
     pub(super) fn run_in_task_scope(
@@ -898,7 +882,6 @@ impl Machine<'_> {
             SuspensionRequest::ChannelReceive { receiver, cancellation, .. } => {
                 Self::channel_receive_is_ready(receiver, cancellation)
             }
-            SuspensionRequest::ActorReply(reply) => reply.is_ready(),
             SuspensionRequest::ScopeJoin { scope, .. } => {
                 let mut all_ready = true;
                 for &task in self.task_scopes.get(scope).into_iter().flatten() {
@@ -935,9 +918,6 @@ impl Machine<'_> {
 
     fn scheduler_input(&mut self, request: &SuspensionRequest, owner: Option<u64>) -> Evaluation {
         if self.wait_is_cancelled(owner) {
-            if let SuspensionRequest::ActorReply(reply) = request {
-                reply.cancel();
-            }
             if let SuspensionRequest::Sync { request, .. } = request {
                 request.cancel();
                 return self
@@ -972,10 +952,9 @@ impl Machine<'_> {
             }
             SuspensionRequest::Join(task) => self.take_task_result(*task)?,
             SuspensionRequest::Race { .. } => return Ok(Flow::Continue(MirValue::Unit)),
-            SuspensionRequest::ChannelReceive { receiver, cancellation, started } => {
-                return self.finish_channel_receive(receiver, cancellation, *started).map(Flow::Continue);
+            SuspensionRequest::ChannelReceive { receiver, cancellation } => {
+                return self.finish_channel_receive(receiver, cancellation).map(Flow::Continue);
             }
-            SuspensionRequest::ActorReply(reply) => reply.take_result(),
             SuspensionRequest::ScopeJoin { scope, deadline } => {
                 match self.wait_task_scope(*scope, *deadline)? {
                     ScopeJoin::Complete => {

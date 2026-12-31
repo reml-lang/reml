@@ -9,7 +9,7 @@
 | 02 | [MIR](../mir/src/lib.rs)、`c_scalar`、`collection_key`、`native_io` | 解析結果 → MIR → インタプリタ、LLVM、デバッガ | `frontend-mir/0.8` の版、参照・型・値の検査 |
 | 02 | [解析の共有型](../analysis/model/src/lib.rs)の `semantic_query`、`canonical_json`、`fixed_integer_semantics` | 解析結果 → 問い合わせ応答、識別子と整数演算の検査 → IDE・実行側 | 正規化とハッシュ、幅・符号・境界値 |
 | 02 | 同じ共有型の `effect_row`、`effect_contract`、`effect_outcome`、`handler_completeness`、`handler_residual` | 推論 → 効果行・処理後の残余 → MIR と実行時検査 | 効果名、残余、検査結果と証拠 |
-| 02・05 | [標準 API の識別子](../../libraries/std/api/ids/src/lib.rs) | 各分野の宣言と MIR の双方が参照 → 型検査、組込み操作の選択 | 公開パスと ID。生成済み一覧から ID を逆算しない |
+| 02・05 | [標準 API の識別子](../../compiler/contracts/ids/src/lib.rs) | 各分野の宣言と MIR の双方が参照 → 型検査、組込み操作の選択 | 公開パスと ID。生成済み一覧から ID を逆算しない |
 | 03 | [ターゲット解決](../driver/src/target_resolver.rs)と[実行条件](../driver/src/lib.rs) | プロジェクト・CLI → 選択と拒否理由 → 各エンジン | 優先順位、診断コード、対象とホストの組合せ |
 | 03 | [Wasm コンポーネント生成](../backend/wasm/src/lib.rs) | Core Wasm と WIT → ライブラリ・コマンド → Wasmtime | 公開名、インポート、WASI の版 |
 | 04 | [CLI](../../tools/reml/src/cli/)と[デバッガ](../../tools/reml/src/mir_dap.rs) | 引数 → 実行要求 → 標準出力・標準エラー・DAP | コマンド名、終了状態、単独起動と CLI 経由の応答 |
@@ -37,7 +37,7 @@
 | 04・CLI | `cache_root`、`cli`、`cli_decoder`、`cli_surface`、`testing` | 宣言 → CLI、検査器、補完、IDE、試験報告 | 既定の保存場所、引数、出力の版と診断、試験結果 |
 | 04・計測と配布 | `measurement`、`promotion` | 実行記録 → 計測・リリース検証 | 証拠の版、単位と判定条件 |
 | 05・プラグイン | `native_plugin`、`realtime_plugin`、`resource_plugin` | 登録情報 → ビルドと実行時の受入れ検査 | ABI、コールバック、登録版と資源条件 |
-| 05・標準 API | `stdlib`、`stdlib_api`、`stdlib_typed_contract` | [各分野の宣言](../../libraries/std/api/README.md) → 共通の型・生成データ → 解析と各エンジン | ID、署名、効果と型の指紋 |
+| 05・標準 API | `stdlib`、`stdlib_api`、`stdlib_typed_contract` | [各分野の宣言](../../libraries/std/README.ja.md#宣言と生成物) → 共通の型・生成データ → 解析と各エンジン | ID、署名、効果と型の指紋 |
 | 05・標準 API の照合 | `stdlib_consolidation_control`、`stdlib_implementation_inventory`、`stdlib_route_coverage`、`stdlib_symbol_inventory` | 保守入力・生成データ → 実装、シンボル、経路の差分検査 | 証拠の所在、対応状況と集計基準 |
 | 05・解析 API と通信 | `std_parse_availability`、`std_parse_evidence`、`net_http_audit` | 分野の試験と記録 → ツール・実行経路の照合 | 監査項目、判定と根拠 |
 

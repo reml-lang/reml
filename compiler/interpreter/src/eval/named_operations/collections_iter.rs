@@ -2,7 +2,6 @@
 use super::super::{iteration::IterVisit, *};
 use super::collections_storage::{immutable_value, reserve_items, take_operands};
 use reml_contracts::stdlib::v3::{BUFFER_FROM_ITER, ITER_COLLECT_BUFFER, ITER_MAX_WITH_KEY};
-use reml_contracts::stdlib::PairCollectorKind;
 use std::ops::ControlFlow;
 
 fn table_csv_diagnostic(error: std::io::Error) -> MirValue {
@@ -21,7 +20,6 @@ fn table_csv_diagnostic(error: std::io::Error) -> MirValue {
     );
     for (name, metadata) in [
         ("extensions", diagnostic.extensions),
-        ("audit_metadata", diagnostic.audit_metadata),
     ] {
         let metadata = metadata
             .into_iter()
@@ -36,58 +34,20 @@ fn try_collect_error(variant: &str, value: MirValue) -> MirValue {
     adt(&format!("TryCollectError::{variant}"), vec![value])
 }
 
-fn try_collect_result(
-    iter: Option<&IterValue>,
-    accepted: u64,
-    value: Result<MirValue, MirValue>,
-) -> MirValue {
-    let mut audit = iter.map_or_else(Default::default, |iter| {
-        iter.collector_audit.borrow().clone()
-    });
-    audit.set_items_accepted(accepted);
+fn try_collect_result(value: Result<MirValue, MirValue>) -> MirValue {
     let (tag, field, value) = match value {
         Ok(value) => ("Ok", "value", value),
         Err(error) => ("Err", "error", error),
     };
     adt(
         tag,
-        vec![MirValue::Record(BTreeMap::from([
-            (field.into(), value),
-            ("audit".into(), mir_iterator_collector_audit(audit)),
-        ]))],
+        vec![MirValue::Record(BTreeMap::from([(field.into(), value)]))],
     )
 }
 
 fn try_collect_iter_error(message: &str) -> MirValue {
     let diagnostic = collect_error_record("IteratorFailure", message, mir_none());
     try_collect_error("Iter", diagnostic)
-}
-
-fn try_collect_outcome_value(iter: &IterValue, outcome: MirValue) -> Option<MirValue> {
-    let MirValue::Record(mut fields) = outcome else {
-        return None;
-    };
-    let value = fields.remove("value")?;
-    if let Some(audit) = fields
-        .get("audit")
-        .and_then(mir_read_iterator_collector_audit)
-    {
-        iter.collector_audit.borrow_mut().merge(audit);
-    }
-    Some(value)
-}
-
-fn try_collect_push_error(iter: &IterValue, error: MirValue, standard_error: bool) -> MirValue {
-    let audit = match (standard_error, &error) {
-        (true, MirValue::Record(fields)) => fields
-            .get("audit")
-            .and_then(mir_read_iterator_collector_audit),
-        _ => None,
-    };
-    if let Some(audit) = audit {
-        iter.collector_audit.borrow_mut().merge(audit);
-    }
-    try_collect_error("Collector", error)
 }
 
 impl Machine<'_> {
@@ -428,84 +388,72 @@ impl Machine<'_> {
                 )),
             },
             "std.collections.iter.try_collect" => match args.as_slice() {
-                [MirValue::Iter(iter), builder, push, finish, audit_mode @ ..]
-                    if self.is_iter_callback(push)
-                        && self.is_iter_callback(finish)
-                        && matches!(audit_mode, [] | [MirValue::Int(0 | 1)]) =>
+                [MirValue::Iter(iter), builder, push, finish]
+                    if self.is_iter_callback(push) && self.is_iter_callback(finish) =>
                 {
-                    let standard_error = matches!(audit_mode, [MirValue::Int(1)]);
                     let (builder, push, finish) = (builder.clone(), push.clone(), finish.clone());
                     let push_builder = builder.clone();
                     let callback_expr = expr.clone();
                     let finish_expr = expr.clone();
-                    let audit = iter.clone();
-                    let finish_audit = iter.clone();
                     self.drain_iter(
                         function,
                         expr,
                         iter,
-                        (0u64, None),
-                        move |machine, (accepted, _), item| {
+                        None,
+                        move |machine, _, item| {
                             if let Some(Some(error)) = adt_payload(&item, "Err") {
-                                return IterVisit::Complete(Ok(ControlFlow::Break((accepted, Some(
+                                return IterVisit::Complete(Ok(ControlFlow::Break(Some(
                                     try_collect_error("Item", error),
-                                )))));
+                                ))));
                             }
                             let Some(Some(value)) = adt_payload(&item, "Ok") else {
-                                return IterVisit::Complete(Ok(ControlFlow::Break((accepted, Some(
+                                return IterVisit::Complete(Ok(ControlFlow::Break(Some(
                                     try_collect_iter_error("Iter.try_collect item is not a Result value"),
-                                )))));
+                                ))));
                             };
                             let result = machine.invoke_callable(
                                 function, &callback_expr, push.clone(), vec![push_builder.clone(), value],
                             );
-                            let audit = audit.clone();
-                            machine.iter_callback(result, move |_, pushed| {
+                            machine.iter_callback(result, |_, pushed| {
                                 if let Some(Some(error)) = adt_payload(&pushed, "Err") {
-                                    Ok(ControlFlow::Break((accepted, Some(try_collect_push_error(
-                                        &audit, error, standard_error,
-                                    )))))
+                                    Ok(ControlFlow::Break(Some(try_collect_error("Collector", error))))
                                 } else if adt_payload(&pushed, "Ok").is_some() {
-                                    Ok(ControlFlow::Continue((accepted.saturating_add(1), None)))
+                                    Ok(ControlFlow::Continue(None))
                                 } else {
-                                    Ok(ControlFlow::Break((accepted, Some(try_collect_iter_error(
+                                    Ok(ControlFlow::Break(Some(try_collect_iter_error(
                                         "Iter.try_collect push callback returned a non-Result value",
-                                    )))))
+                                    ))))
                                 }
                             })
                         },
-                        move |machine, (accepted, failure)| {
+                        move |machine, failure| {
                             if let Some(error) = failure {
-                                return machine.allocate(try_collect_result(Some(&finish_audit), accepted, Err(error)));
+                                return machine.allocate(try_collect_result(Err(error)));
                             }
                             let result = machine.invoke_callable(
                                 function, &finish_expr, finish, vec![builder],
                             );
-                            let result = machine.after_value(result.map(Flow::Continue), move |machine, outcome| {
-                                let result = match try_collect_outcome_value(&finish_audit, outcome) {
-                                    Some(value) => Ok(value),
-                                    None => Err(try_collect_iter_error(
-                                        "Iter.try_collect finish callback returned an invalid outcome",
-                                    )),
+                            let result = machine.after_value(result.map(Flow::Continue), |machine, outcome| {
+                                let value = match outcome {
+                                    MirValue::Record(mut fields) => fields.remove("value"),
+                                    _ => None,
                                 };
-                                machine.allocate(try_collect_result(Some(&finish_audit), accepted, result)).map(Flow::Continue)
+                                let result = value.ok_or_else(|| try_collect_iter_error(
+                                    "Iter.try_collect finish callback returned an invalid outcome",
+                                ));
+                                machine.allocate(try_collect_result(result)).map(Flow::Continue)
                             });
                             Self::value_from_flow(result)
                         },
                     )
                 }
-                _ => self.allocate(try_collect_result(
-                    None,
-                    0,
-                    Err(try_collect_iter_error(
-                        "Iter.try_collect requires builder push/finish callbacks",
-                    )),
-                )),
+                _ => self.allocate(try_collect_result(Err(try_collect_iter_error(
+                    "Iter.try_collect requires builder push/finish callbacks",
+                )))),
             },
             BUFFER_FROM_ITER | ITER_COLLECT_BUFFER => match args.as_slice() {
                 [MirValue::Iter(iter)] => {
-                    let audited = name == ITER_COLLECT_BUFFER;
-                    let source = iter.clone();
+                    let wrapped = name == ITER_COLLECT_BUFFER;
                     self.drain_iter(
                         function,
                         expr,
@@ -530,42 +478,27 @@ impl Machine<'_> {
                                     values.push(value);
                                     ControlFlow::Continue(Ok(values))
                                 }
-                                Err(error) => ControlFlow::Break(Err((error, values.len()))),
+                                Err(error) => ControlFlow::Break(Err(error)),
                             }))
                         },
                         move |machine, result| {
-                            let audit = audited.then(|| {
-                                let accepted = match &result {
-                                    Ok(values) => values.len(),
-                                    Err((_, accepted)) => *accepted,
-                                };
-                                let mut audit = source.collector_audit.borrow().clone();
-                                audit.set_items_accepted(accepted as u64);
-                                mir_iterator_collector_audit(audit)
-                            });
                             machine.allocate(match result {
                                 Ok(values) => {
                                     let buffer = MirValue::Buffer(MirStorage::new(values));
-                                    match audit {
-                                        Some(audit) => collect_success_with_audit(buffer, audit),
-                                        None => adt("Ok", vec![buffer]),
+                                    if wrapped {
+                                        collect_success(buffer)
+                                    } else {
+                                        adt("Ok", vec![buffer])
                                     }
                                 }
-                                Err((error, _)) => match audit {
-                                    Some(audit) => {
+                                Err(error) => {
+                                    if wrapped {
                                         let (kind, message) = error.collect_failure();
-                                        adt(
-                                            "Err",
-                                            vec![collect_error_with_audit(
-                                                kind,
-                                                message,
-                                                mir_none(),
-                                                audit,
-                                            )],
-                                        )
+                                        adt("Err", vec![collect_error_record(kind, message, mir_none())])
+                                    } else {
+                                        error.collect_result()
                                     }
-                                    None => error.collect_result(),
-                                },
+                                }
                             })
                         },
                     )
@@ -616,11 +549,7 @@ impl Machine<'_> {
             "std.collections.iter.collect_map" | "std.collections.iter.collect_table" => {
                 match args.as_slice() {
                     [MirValue::Iter(iter)] => {
-                        let kind = if name == "std.collections.iter.collect_table" {
-                            PairCollectorKind::Table
-                        } else {
-                            PairCollectorKind::Map
-                        };
+                        let table = name == "std.collections.iter.collect_table";
                         let operation = name.to_owned();
                         let expression = expr.id;
                         self.drain_iter(
@@ -649,7 +578,6 @@ impl Machine<'_> {
                                     return IterVisit::Complete(Ok(ControlFlow::Break(Err(
                                         collect_duplicate_key(
                                             &key,
-                                            kind,
                                             "collector rejected duplicate key",
                                         ),
                                     ))));
@@ -659,17 +587,14 @@ impl Machine<'_> {
                             },
                             move |machine, outcome| {
                                 machine.allocate(match outcome {
-                                    Ok(entries) if matches!(kind, PairCollectorKind::Table) => {
-                                        collect_pair_success(
-                                            MirValue::Table(MirStorage::new(entries)),
-                                            kind,
-                                        )
+                                    Ok(entries) if table => {
+                                        collect_success(MirValue::Table(MirStorage::new(entries)))
                                     }
                                     Ok(mut entries) => {
                                         entries.sort_by(|(left, _), (right, _)| {
                                             mir_collection_value_cmp(left, right)
                                         });
-                                        collect_pair_success(MirValue::Map(entries), kind)
+                                        collect_success(MirValue::Map(entries))
                                     }
                                     Err(error) => error,
                                 })
@@ -903,88 +828,3 @@ impl Machine<'_> {
     }
 }
 
-#[cfg(test)]
-mod try_collect_audit_tests {
-    use super::*;
-    use serde_json::json;
-
-    #[test]
-    fn collector_error_merges_the_audit_only_for_the_selected_standard_type() {
-        let iter = IterValue::from_values(Vec::new());
-        let before = iter.with_stage(IterStage::Take(0));
-        let error = collect_duplicate_key(
-            &MirValue::String("a".into()),
-            PairCollectorKind::Map,
-            "push rejected",
-        );
-        let Some(Some(error)) = adt_payload(&error, "Err") else {
-            panic!("試験用の Collector 失敗が必要");
-        };
-        let expected = try_collect_error("Collector", error.clone());
-        assert_eq!(
-            try_collect_push_error(&iter, error.clone(), false),
-            expected
-        );
-        assert!(iter.collector_audit.borrow().is_empty());
-        assert_eq!(try_collect_push_error(&iter, error, true), expected);
-        assert!(before.collector_audit.borrow().is_empty());
-        let after = iter.with_stage(IterStage::Take(0));
-        drop(iter);
-        assert_eq!(
-            after.collector_audit.borrow().metadata["collections.conflict_key"],
-            json!("a")
-        );
-    }
-
-    #[test]
-    fn finish_merges_an_owned_audit_and_returns_only_the_value() {
-        let iter = IterValue::from_values(Vec::new());
-        let alias = iter.clone();
-        let earlier = iter.with_stage(IterStage::Take(0));
-        for (id, bytes, mem) in [("first", 16, true), ("second", 32, false)] {
-            let audit = MirValue::Record(BTreeMap::from([
-                ("audit_id".into(), mir_some(MirValue::String(id.into()))),
-                (
-                    "change_set".into(),
-                    mir_some(mir_json_string(id)),
-                ),
-                ("capability".into(), mir_none()),
-                (
-                    "metadata".into(),
-                    MirValue::Map(vec![
-                        (
-                            MirValue::String("collector.effect.mem".into()),
-                            MirValue::Json(Json::bool(mem).into()),
-                        ),
-                        (
-                            MirValue::String("collector.effect.mem_bytes".into()),
-                            MirValue::Json(Json::integer(bytes).into()),
-                        ),
-                        (
-                            MirValue::String("batch".into()),
-                            mir_json_string(id),
-                        ),
-                    ]),
-                ),
-            ]));
-            let outcome = MirValue::Record(BTreeMap::from([
-                ("value".into(), MirValue::Int(42)),
-                ("audit".into(), audit),
-            ]));
-            assert_eq!(
-                try_collect_outcome_value(&iter, outcome),
-                Some(MirValue::Int(42))
-            );
-        }
-        let later = alias.with_stage(IterStage::Take(0));
-        assert!(earlier.collector_audit.borrow().is_empty());
-        drop(alias);
-        drop(iter);
-        let audit = later.collector_audit.borrow();
-        assert_eq!(audit.audit_id.as_deref(), Some("first"));
-        assert_eq!(audit.change_set, Some(json!("first")));
-        assert_eq!(audit.metadata["collector.effect.mem"], json!(true));
-        assert_eq!(audit.metadata["collector.effect.mem_bytes"], json!(48));
-        assert_eq!(audit.metadata["batch"], json!("second"));
-    }
-}

@@ -301,6 +301,7 @@ fn collect_builder_extensions(env: *mut c_void) -> Vec<(String, *mut c_void)> {
     stack
 }
 
+#[cfg(test)]
 pub(super) fn configured_limit(config: &RunConfig, key: &str) -> Option<usize> {
     config
         .extensions

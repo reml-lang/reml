@@ -487,7 +487,6 @@ pub extern "C" fn reml_official_parse_tooling_diagnostics_v1(
 #[no_mangle]
 pub extern "C" fn reml_official_parse_tooling_encode_publish_diagnostics_v1(
     snapshot: *mut c_void,
-    additional: *mut c_void,
     related_documents: *mut c_void,
     bundle: *const OfficialParseDescriptorBundleV1,
 ) -> *mut c_void {
@@ -498,7 +497,6 @@ pub extern "C" fn reml_official_parse_tooling_encode_publish_diagnostics_v1(
         let Some(ParseValue::Snapshot(snapshot)) = opaque_ref(snapshot) else {
             return err(ToolingError::InvalidDocument);
         };
-        let additional = crate::tools_lsp_syntax_abi::std_tools_lsp_collect_diagnostics(additional);
         let documents = crate::runtime_collect_ptr_list(related_documents)
             .into_iter()
             .map(|document| decode_document(document))
@@ -506,7 +504,7 @@ pub extern "C" fn reml_official_parse_tooling_encode_publish_diagnostics_v1(
         let Some(documents) = documents else {
             return err(ToolingError::InvalidDocument);
         };
-        match diagnostics::encode_publish(snapshot, additional, &documents) {
+        match diagnostics::encode_publish(snapshot, &documents) {
             Ok(message) => ok(crate::runtime_box_string(&message)),
             Err(error) => err(error),
         }
@@ -835,22 +833,19 @@ mod tests {
                 .expect("canonical public diagnostic");
         assert_eq!(diagnostic.code, "parser.fixture");
         assert_eq!(diagnostic.extensions["parse.document"]["version"], 7);
-        let primary = crate::p50_record_field(payload, 9, 23).expect("primary span");
+        let primary = crate::p50_record_field(payload, 9, 21).expect("primary span");
         let end = crate::p50_record_field(primary, 1, 2).expect("end position");
         let byte = crate::p50_record_field(end, 0, 3).expect("end byte");
         assert_eq!(unsafe { crate::reml_unbox_i64(byte) }, 6);
         unsafe { crate::dec_ref(payload) };
 
         assert_eq!(
-            diagnostics::encode_publish(&document, Vec::new(), &[]).unwrap_err(),
+            diagnostics::encode_publish(&document, &[]).unwrap_err(),
             ToolingError::InvalidDocument,
         );
-        let encoded = diagnostics::encode_publish(
-            &document,
-            Vec::new(),
-            &[("grammar.reml".into(), 3, "b🙂".into())],
-        )
-        .unwrap();
+        let encoded =
+            diagnostics::encode_publish(&document, &[("grammar.reml".into(), 3, "b🙂".into())])
+                .unwrap();
         let encoded: serde_json::Value = serde_json::from_str(&encoded).unwrap();
         let published = &encoded["params"]["diagnostics"][0];
         assert_eq!(encoded["params"]["version"], 7);

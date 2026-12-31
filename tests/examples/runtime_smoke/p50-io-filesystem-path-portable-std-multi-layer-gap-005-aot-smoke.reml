@@ -11,7 +11,7 @@ fn check(root: Path, child: Path, absolute_child: Path) -> bool {
     Result.is_err(PathApi.parse(""))
 }
 
-fn main() -> int !{io, io_blocking, write} {
+fn main() -> int !{io, io.blocking, write} {
   match PathApi.parse("/srv/app") with
   | Err(_) -> 1
   | Ok(root) -> match PathApi.parse("logs/./output.txt") with

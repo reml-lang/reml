@@ -11,102 +11,6 @@ fn concurrency_routes_classify_direct_custom_and_unsupported_operations() {
     ));
     for (path, symbol) in [
         (
-            "std.concurrency.actor.ask",
-            "reml_std_concurrency_actor_ask",
-        ),
-        (
-            "std.concurrency.actor.ask_with",
-            "reml_std_concurrency_actor_ask_with",
-        ),
-        (
-            "std.concurrency.actor.reply",
-            "reml_std_concurrency_actor_reply",
-        ),
-        (
-            "std.concurrency.actor.stop",
-            "reml_std_concurrency_actor_stop",
-        ),
-        (
-            "std.concurrency.actor.channel_metrics",
-            "reml_std_concurrency_actor_channel_metrics",
-        ),
-        (
-            "std.concurrency.actor.close_channel",
-            "reml_std_concurrency_actor_close_channel",
-        ),
-        (
-            "std.concurrency.actor.create_channel",
-            "reml_std_concurrency_actor_create_channel",
-        ),
-        (
-            "std.concurrency.actor.in_memory_system",
-            "reml_std_concurrency_actor_in_memory_system",
-        ),
-        (
-            "std.concurrency.actor.receive",
-            "reml_std_concurrency_actor_receive",
-        ),
-        (
-            "std.concurrency.actor.send",
-            "reml_std_concurrency_actor_send",
-        ),
-        (
-            "std.concurrency.actor.snapshot_channel_metrics",
-            "reml_std_concurrency_actor_snapshot_channel_metrics",
-        ),
-        (
-            "std.concurrency.actor.spawn_actor",
-            "reml_std_concurrency_actor_spawn_actor",
-        ),
-        (
-            "std.concurrency.actor.tell",
-            "reml_std_concurrency_actor_tell",
-        ),
-        (
-            "std.concurrency.resource.cpu_quota.cores",
-            "reml_std_concurrency_resource_cpu_quota_cores",
-        ),
-        (
-            "std.concurrency.resource.cpu_quota.fraction",
-            "reml_std_concurrency_resource_cpu_quota_fraction",
-        ),
-        (
-            "std.concurrency.resource.cpu_quota.milli_cores",
-            "reml_std_concurrency_resource_cpu_quota_milli_cores",
-        ),
-        (
-            "std.concurrency.resource.cpu_quota.normalize",
-            "reml_std_concurrency_resource_cpu_quota_normalize",
-        ),
-        (
-            "std.concurrency.resource.memory_limit.hard",
-            "reml_std_concurrency_resource_memory_limit_hard",
-        ),
-        (
-            "std.concurrency.resource.memory_limit.mebibytes",
-            "reml_std_concurrency_resource_memory_limit_mebibytes",
-        ),
-        (
-            "std.concurrency.resource.memory_limit.relative",
-            "reml_std_concurrency_resource_memory_limit_relative",
-        ),
-        (
-            "std.concurrency.resource.memory_limit.resolve",
-            "reml_std_concurrency_resource_memory_limit_resolve",
-        ),
-        (
-            "std.concurrency.resource.memory_limit.relative_effective",
-            "reml_std_concurrency_resource_memory_limit_relative_effective",
-        ),
-        (
-            "std.concurrency.resource.memory_limit.resolve_with_environment",
-            "reml_std_concurrency_resource_memory_limit_resolve_with_environment",
-        ),
-        (
-            "std.concurrency.resource.resource_limit_set.new",
-            "reml_std_concurrency_resource_resource_limit_set_new",
-        ),
-        (
             "std.concurrency.stream.close",
             "reml_std_concurrency_stream_close",
         ),
@@ -145,10 +49,6 @@ fn concurrency_routes_classify_direct_custom_and_unsupported_operations() {
         (
             "std.concurrency.stream.with_plan",
             "reml_std_concurrency_stream_with_plan",
-        ),
-        (
-            "std.concurrency.stream.with_resource_limits",
-            "reml_std_concurrency_stream_with_resource_limits",
         ),
         (
             "std.concurrency.task.result",

@@ -92,12 +92,6 @@ fn constructor_payload_from_contract(
         || canonical_path.ends_with("ExecutionStrategy.Parallel")
     {
         Some(&["max_concurrency"])
-    } else if canonical_path.ends_with("ResourceLimitError::PercentageOutOfRange") {
-        Some(&["min", "max"])
-    } else if canonical_path.ends_with("ResourceLimitError::ExceedsPhysicalMemory")
-        || canonical_path.ends_with("ResourceLimitError::SchedulingOverflow")
-    {
-        Some(&["requested", "available"])
     } else {
         None
     };
@@ -152,7 +146,7 @@ pub(in crate::typeck::driver) fn apply_contract_types(
             let (module, name) = surface
                 .canonical_path
                 .rsplit_once('.')
-                .filter(|(module, _)| module.starts_with("std."))
+                .filter(|(module, _)| is_library_path(module))
                 .map(|(module, name)| (module.to_string(), name.to_string()))
                 .unwrap_or_else(|| {
                     (
@@ -207,7 +201,6 @@ pub(in crate::typeck::driver) fn apply_contract_types(
                 let nominal_readonly = matches!(
                     surface.canonical_path.as_str(),
                     "Span"
-                        | "CstOutput"
                         | "Located"
                         | "LexDiagnostic"
                         | "ParseResult"
@@ -215,26 +208,11 @@ pub(in crate::typeck::driver) fn apply_contract_types(
                         | "ParserProfile"
                         | "TokenView"
                         | "TypedToken"
-                        | "Field"
-                        | "FieldChange"
-                        | "MetricPoint"
-                        | "SchemaDiff"
                         | "ProcessError"
                         | "DaemonError"
                         | "EnvError"
                         | "SignalError"
-                        | "ResolvedConfigCompatibility"
                         | "CliError"
-                        | "ExecutionMetricsScope"
-                        | "CapabilityError"
-                        | "CapabilityDescriptor"
-                        | "CapabilityCheckError"
-                        | "PluginInvokeError"
-                        | "RealTimeError"
-                        | "TimerEvent"
-                        | "RuntimeBridgeHandle"
-                        | "CapabilityRegistry"
-                        | "AuditContext"
                         | "FileMetadata"
                         | "IoError"
                         | "PathSecurityError"
@@ -267,8 +245,6 @@ pub(in crate::typeck::driver) fn apply_contract_types(
                         | "UrlError"
                         | "AsyncError"
                         | "AsyncErrorLink"
-                        | "CpuQuotaNormalized"
-                        | "MemoryLimitResolved"
                         | "BinaryUInt"
                         | "AudioRender"
                         | "AudioNotice"
@@ -385,7 +361,7 @@ pub(in crate::typeck::driver) fn apply_contract_types(
                             && matches!(&candidate.declaration, SurfaceDeclaration::Type(decl)
                                 if matches!(&decl.declaration, TypeDeclarationKind::Trait { .. }))
                     }).map(|declaration| {
-                        if declaration.canonical_path.starts_with("std.") {
+                        if is_library_path(&declaration.canonical_path) {
                             declaration.canonical_path.clone()
                         } else {
                             format!("std.{}.{}", declaration.catalog_family, bound)
@@ -397,7 +373,7 @@ pub(in crate::typeck::driver) fn apply_contract_types(
             })
             .collect();
         env.insert_type_decl(binding);
-        if surface.namespace.starts_with("std.") && !surface.canonical_path.contains('.') {
+        if is_library_path(&surface.namespace) && !surface.canonical_path.contains('.') {
             qualified_types.insert(format!("{}.{}", surface.namespace, name), name.to_owned());
         }
         if name != surface.canonical_path {
@@ -798,7 +774,7 @@ pub(in super::super) fn stdlib_trait_aliases(
         .iter()
         .filter_map(|declaration| {
             let name = &declaration.name.name;
-            if !name.starts_with("std.") {
+            if !is_library_path(name) {
                 return None;
             }
             let identity = env.trait_identity(name)?;
@@ -876,20 +852,12 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
         ("InputPosition", &[]),
         ("ParseError", &[]),
         ("ParseFixIt", &[]),
-        ("CstOutput", &["T"]),
-        ("CstNode", &[]),
         ("Tuple", &[]),
         ("Record", &[]),
         ("Never", &[]),
         ("Option", &["T"]),
         ("Result", &["T", "E"]),
-        ("Stage", &[]),
-        ("StageId", &[]),
-        ("SourceSpan", &[]),
-        ("EffectTag", &[]),
-        ("DslExportSignature", &["T"]),
         ("ValidationError", &[]),
-        ("OutputFormat", &[]),
         ("MemoryError", &[]),
         ("UnsafeError", &[]),
         ("StringError", &[]),
@@ -909,29 +877,10 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
         ("BackpressurePolicy", &[]),
         ("AdaptiveStrategy", &[]),
         ("ExecutionPlan", &[]),
-        ("ExecutionPlanDigest", &[]),
-        ("ResourceLimitSet", &[]),
-        ("MemoryLimit", &[]),
-        ("MemoryLimitResolved", &[]),
-        ("CpuQuota", &[]),
-        ("CpuQuotaNormalized", &[]),
-        ("ResourceLimitError", &[]),
-        ("ChannelId", &[]),
-        ("ChannelMetricOptions", &[]),
-        ("ChannelMetricsSample", &[]),
-        ("CapabilityRegistry", &[]),
         ("SchedulerHandle", &[]),
-        ("DslSender", &["T"]),
-        ("DslReceiver", &["T"]),
-        ("Codec", &["S", "R"]),
-        ("ChannelMetricsHandle", &[]),
         ("RestartStrategy", &[]),
-        ("ActorSystem", &[]),
-        ("ActorContext", &[]),
-        ("ActorRef", &["T"]),
         ("Range", &["T"]),
         ("Histogram", &[]),
-        ("ContextBridge", &[]),
         ("EmbeddedMode", &[]),
         ("EmbeddedNode", &["T"]),
     ];
@@ -1049,11 +998,6 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
     apply_contract_types(
         env,
         span,
-        &catalog_ref(v3::db_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
         &catalog_ref(v3::text_catalog_contract),
     );
     apply_contract_types(
@@ -1069,32 +1013,12 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
     apply_contract_types(
         env,
         span,
-        &catalog_ref(v3::system_audit_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::system_config_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
         &catalog_ref(v3::system_flags_catalog_contract),
     );
     apply_contract_types(
         env,
         span,
-        &catalog_ref(v3::system_runtime_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
         &catalog_ref(v3::interop_platform_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::system_inspect_catalog_contract),
     );
     apply_contract_types(
         env,
@@ -1110,21 +1034,6 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
         env,
         span,
         &catalog_ref(v3::declaration_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::tools_syntax_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::tools_lsp_catalog_contract),
-    );
-    apply_contract_types(
-        env,
-        span,
-        &catalog_ref(v3::tools_test_catalog_contract),
     );
     apply_contract_types(
         env,
@@ -1145,9 +1054,13 @@ pub(in super::super) fn apply_prelude_types(env: &mut TypeEnv) {
     apply_contract_types(
         env,
         span,
+        &catalog_ref(v3::intrinsics_catalog_contract),
+    );
+    apply_contract_types(
+        env,
+        span,
         &catalog_ref(v3::net_declarations_catalog_contract),
     );
-    env.import_type_constructor_reexports(&HashMap::from([("Stage".into(), "StageId".into())]));
     env.mark_local_types_as_stdlib_prelude();
 }
 
@@ -1221,7 +1134,7 @@ mod tests {
         let missing: Vec<_> = reml_contracts::stdlib::v3::authored_contract()
             .surfaces
             .into_iter()
-            .filter(|surface| surface.canonical_path.starts_with("std."))
+            .filter(|surface| is_library_path(&surface.canonical_path))
             .filter(|surface| match surface.category {
                 reml_contracts::stdlib::StdlibCategory::Type => {
                     env.lookup_type_decl(&surface.canonical_path).is_none()
@@ -1416,7 +1329,6 @@ mod tests {
             ("Str", 0),
             ("Tuple", 0),
             ("Map", 2),
-            ("CapabilityRequirementSet", 0),
         ] {
             let binding = env
                 .lookup_type_decl(name)

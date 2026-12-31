@@ -1,5 +1,5 @@
 // 番地の移動と型変換が、C から見た要素とフィールドの位置に一致する。
-use std.interop.c.pointer as C
+use base.intrinsics as C
 struct Pair { a: u8, b: u32 }
 struct Wide { a: u8, b: f64, c: i16 }
 extern "C" {

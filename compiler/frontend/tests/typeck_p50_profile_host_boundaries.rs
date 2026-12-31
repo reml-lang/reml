@@ -34,7 +34,7 @@ fn make_manifest() -> CapabilityManifest {
 }
 
 #[test]
-fn only_the_resolved_host_profile_artifact_enables_fourteen_apis() {
+fn only_the_resolved_host_profile_artifact_enables_nine_apis() {
     let provider_source = parse(
         r#"
 module Profile.Host
@@ -95,28 +95,8 @@ fn manifest() -> CapabilityManifest {
   Capability.manifest()
 }
 
-fn require_capability(manifest: CapabilityManifest, id: CapabilityId, limits: ResourceLimitSet) -> CapabilityManifest {
-  Capability.require(manifest, id, limits)
-}
-
 fn instantiate(manifest: CapabilityManifest) -> Result<Host, HostError> {
   Capability.instantiate(manifest)
-}
-
-fn query(host: Host, id: CapabilityId) -> CapabilityStatus {
-  Capability.query(host, id)
-}
-
-fn query_detail(host: Host, id: CapabilityId) -> CapabilityStatusDetail {
-  Capability.query_detail(host, id)
-}
-
-fn request(host: &write Host, id: CapabilityId) -> Result<CapabilityGrant, HostError> {
-  Capability.request(host, id)
-}
-
-fn revoke(host: &write Host, grant: CapabilityGrant) -> Result<(), HostError> {
-  Capability.revoke(host, grant)
 }
 
 fn shutdown(host: Host) -> Result<(), HostError> {
@@ -171,11 +151,6 @@ fn terminate(event_loop: EventLoop, deadline: Deadline) -> Result<(), HostError>
     for path in [
         "profile.host.capability.instantiate",
         "profile.host.capability.manifest",
-        "profile.host.capability.query",
-        "profile.host.capability.query_detail",
-        "profile.host.capability.request",
-        "profile.host.capability.require",
-        "profile.host.capability.revoke",
         "profile.host.capability.shutdown",
         "profile.host.event.create_loop",
         "profile.host.event.post",

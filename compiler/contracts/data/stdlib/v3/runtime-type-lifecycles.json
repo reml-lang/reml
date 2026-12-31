@@ -2,18 +2,774 @@
   "schemaVersion": "reml.stdlib-runtime-type-lifecycles/1",
   "entries": [
     {
-      "surfaceKey": "type:ActorSystem",
-      "canonicalName": "std.concurrency.ActorSystem",
-      "typeToken": "ActorSystem",
+      "surfaceKey": "type:Json",
+      "canonicalName": "std.encode.Json",
+      "typeToken": "Json",
+      "carrier": "refcounted-runtime-record",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:FfiCapability",
+      "canonicalName": "std.interop.c.FfiCapability",
+      "typeToken": "FfiCapability",
+      "carrier": "refcounted-runtime-record",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:FfiError",
+      "canonicalName": "std.interop.c.FfiError",
+      "typeToken": "FfiError",
+      "carrier": "refcounted-runtime-record",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:FfiErrorKind",
+      "canonicalName": "std.interop.c.FfiErrorKind",
+      "typeToken": "FfiErrorKind",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:FfiFnSig",
+      "canonicalName": "std.interop.c.FfiFnSig",
+      "typeToken": "FfiFnSig",
+      "carrier": "refcounted-runtime-record",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:FfiLibrary",
+      "canonicalName": "std.interop.c.FfiLibrary",
+      "typeToken": "FfiLibrary",
+      "carrier": "refcounted-runtime-record",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:FfiRawFn",
+      "canonicalName": "std.interop.c.FfiRawFn",
+      "typeToken": "FfiRawFn",
+      "carrier": "refcounted-runtime-closure",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:FfiType",
+      "canonicalName": "std.interop.c.FfiType",
+      "typeToken": "FfiType",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:FfiWrapSpec",
+      "canonicalName": "std.interop.c.FfiWrapSpec",
+      "typeToken": "FfiWrapSpec",
+      "carrier": "refcounted-runtime-record",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:FfiWrappedFn",
+      "canonicalName": "std.interop.c.FfiWrappedFn",
+      "typeToken": "FfiWrappedFn",
+      "carrier": "refcounted-runtime-closure",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:ForeignFunction",
+      "canonicalName": "std.interop.c.ForeignFunction",
+      "typeToken": "ForeignFunction",
+      "carrier": "refcounted-runtime-closure",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:LibraryHandle",
+      "canonicalName": "std.interop.c.LibraryHandle",
+      "typeToken": "LibraryHandle",
+      "carrier": "refcounted-runtime-record",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:HistogramBucket",
+      "canonicalName": "std.math.HistogramBucket",
+      "typeToken": "HistogramBucket",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:HistogramBucketState",
+      "canonicalName": "std.math.HistogramBucketState",
+      "typeToken": "HistogramBucketState",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:LinearModel",
+      "canonicalName": "std.math.LinearModel",
+      "typeToken": "LinearModel",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:ClientConfig",
+      "canonicalName": "std.net.ClientConfig",
+      "typeToken": "ClientConfig",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:Datagram",
+      "canonicalName": "std.net.Datagram",
+      "typeToken": "Datagram",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:HttpError",
+      "canonicalName": "std.net.HttpError",
+      "typeToken": "HttpError",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:HttpErrorKind",
+      "canonicalName": "std.net.HttpErrorKind",
+      "typeToken": "HttpErrorKind",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:HttpRequestProgress",
+      "canonicalName": "std.net.HttpRequestProgress",
+      "typeToken": "HttpRequestProgress",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:HttpMethod",
+      "canonicalName": "std.net.HttpMethod",
+      "typeToken": "HttpMethod",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:NetError",
+      "canonicalName": "std.net.NetError",
+      "typeToken": "NetError",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:NetErrorKind",
+      "canonicalName": "std.net.NetErrorKind",
+      "typeToken": "NetErrorKind",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:Request",
+      "canonicalName": "std.net.Request",
+      "typeToken": "Request",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:Response",
+      "canonicalName": "std.net.Response",
+      "typeToken": "Response",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:ShutdownMode",
+      "canonicalName": "std.net.ShutdownMode",
+      "typeToken": "ShutdownMode",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:SocketAddr",
+      "canonicalName": "std.net.SocketAddr",
+      "typeToken": "SocketAddr",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:UrlAuthority",
+      "canonicalName": "std.net.UrlAuthority",
+      "typeToken": "UrlAuthority",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:UrlError",
+      "canonicalName": "std.net.UrlError",
+      "typeToken": "UrlError",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:UrlErrorKind",
+      "canonicalName": "std.net.UrlErrorKind",
+      "typeToken": "UrlErrorKind",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:UrlParts",
+      "canonicalName": "std.net.UrlParts",
+      "typeToken": "UrlParts",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:OpBuilder",
+      "canonicalName": "std.parse.OpBuilder",
+      "typeToken": "OpBuilder",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "reml_std_parse_opbuilder_retain",
+      "releaseSymbol": "reml_std_parse_opbuilder_release"
+    },
+    {
+      "surfaceKey": "type:ParseLimits",
+      "canonicalName": "std.parse.ParseLimits",
+      "typeToken": "ParseLimits",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "reml_std_parse_parse_limits_retain_v1",
+      "releaseSymbol": "reml_std_parse_parse_limits_release_v1"
+    },
+    {
+      "surfaceKey": "type:ParseResult",
+      "canonicalName": "std.parse.ParseResult",
+      "typeToken": "ParseResult",
+      "carrier": "owned-aggregate-value",
+      "cloneStrategy": "nested-retain",
+      "dropStrategy": "nested-release-last-owner-sidecar",
+      "retainSymbol": "reml_std_parse_result_retain",
+      "releaseSymbol": "reml_std_parse_result_release"
+    },
+    {
+      "surfaceKey": "type:Parser",
+      "canonicalName": "std.parse.Parser",
+      "typeToken": "Parser",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "reml_std_parse_parser_retain",
+      "releaseSymbol": "reml_std_parse_parser_release"
+    },
+    {
+      "surfaceKey": "type:RecoveryMode",
+      "canonicalName": "std.parse.RecoveryMode",
+      "typeToken": "RecoveryMode",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:RecoveryProfile",
+      "canonicalName": "std.parse.RecoveryProfile",
+      "typeToken": "RecoveryProfile",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "reml_std_parse_recovery_profile_retain_v1",
+      "releaseSymbol": "reml_std_parse_recovery_profile_release_v1"
+    },
+    {
+      "surfaceKey": "type:RunConfigBuilder",
+      "canonicalName": "std.parse.RunConfigBuilder",
+      "typeToken": "RunConfigBuilder",
+      "carrier": "refcounted-runtime-record",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:MappedMemory",
+      "canonicalName": "std.platform.MappedMemory",
+      "typeToken": "MappedMemory",
       "carrier": "unique-owned-handle",
       "cloneStrategy": "forbidden",
       "dropStrategy": "scope-release",
-      "releaseSymbol": "reml_std_concurrency_actor_system_drop_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p11a-01-actor-core-first-judgment.md"
-      ]
+      "retainSymbol": null,
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:SharedMemory",
+      "canonicalName": "std.platform.SharedMemory",
+      "typeToken": "SharedMemory",
+      "carrier": "unique-owned-handle",
+      "cloneStrategy": "forbidden",
+      "dropStrategy": "scope-release",
+      "retainSymbol": null,
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:ProcessHandle",
+      "canonicalName": "std.platform.ProcessHandle",
+      "typeToken": "ProcessHandle",
+      "carrier": "unique-owned-handle",
+      "cloneStrategy": "forbidden",
+      "dropStrategy": "scope-release",
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_platform_process_handle_drop_v1"
+    },
+    {
+      "surfaceKey": "type:SignalDetail",
+      "canonicalName": "std.platform.SignalDetail",
+      "typeToken": "SignalDetail",
+      "carrier": "refcounted-runtime-record",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:SignalError",
+      "canonicalName": "std.platform.SignalError",
+      "typeToken": "SignalError",
+      "carrier": "refcounted-runtime-record",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:SignalInfo",
+      "canonicalName": "std.platform.SignalInfo",
+      "typeToken": "SignalInfo",
+      "carrier": "refcounted-runtime-record",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:CliError",
+      "canonicalName": "std.system.cli.CliError",
+      "typeToken": "CliError",
+      "carrier": "reml-generic-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:Duration",
+      "canonicalName": "std.time.Duration",
+      "typeToken": "Duration",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:TimeError",
+      "canonicalName": "std.time.TimeError",
+      "typeToken": "TimeError",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:TimeFormat",
+      "canonicalName": "std.time.TimeFormat",
+      "typeToken": "TimeFormat",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:Timezone",
+      "canonicalName": "std.time.Timezone",
+      "typeToken": "Timezone",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:BomHandling",
+      "canonicalName": "std.io.BomHandling",
+      "typeToken": "BomHandling",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:InvalidSequenceStrategy",
+      "canonicalName": "std.io.InvalidSequenceStrategy",
+      "typeToken": "InvalidSequenceStrategy",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:ArgDecoder",
+      "canonicalName": "std.system.cli.ArgDecoder",
+      "typeToken": "ArgDecoder",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "reml_std_system_cli_arg_decoder_retain_v1",
+      "releaseSymbol": "reml_std_system_cli_arg_decoder_release_v1"
+    },
+    {
+      "surfaceKey": "type:CliCommand",
+      "canonicalName": "std.system.cli.CliCommand",
+      "typeToken": "CliCommand",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "reml_std_system_cli_command_retain_v1",
+      "releaseSymbol": "reml_std_system_cli_command_release_v1"
+    },
+    {
+      "surfaceKey": "type:AddressError",
+      "canonicalName": "std.net.AddressError",
+      "typeToken": "AddressError",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:IpAddress",
+      "canonicalName": "std.net.IpAddress",
+      "typeToken": "IpAddress",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:ResolveError",
+      "canonicalName": "std.net.ResolveError",
+      "typeToken": "ResolveError",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:ResolveOptions",
+      "canonicalName": "std.net.ResolveOptions",
+      "typeToken": "ResolveOptions",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:SocketAddress",
+      "canonicalName": "std.net.SocketAddress",
+      "typeToken": "SocketAddress",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:LogError",
+      "canonicalName": "std.observability.log.LogError",
+      "typeToken": "LogError",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:LogEvent",
+      "canonicalName": "std.observability.log.LogEvent",
+      "typeToken": "LogEvent",
+      "carrier": "typed-arc",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:ExitCode",
+      "canonicalName": "std.system.cli.ExitCode",
+      "typeToken": "ExitCode",
+      "carrier": "immediate-copy",
+      "cloneStrategy": "bit-copy",
+      "dropStrategy": "none",
+      "retainSymbol": null,
+      "releaseSymbol": null
+    },
+    {
+      "surfaceKey": "type:ValueDecoder",
+      "canonicalName": "std.system.cli.ValueDecoder",
+      "typeToken": "ValueDecoder",
+      "carrier": "refcounted-runtime-closure",
+      "cloneStrategy": "retain",
+      "dropStrategy": "last-owner-release",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:OutputOptions",
+      "canonicalName": "std.system.process.OutputOptions",
+      "typeToken": "OutputOptions",
+      "carrier": "aggregate-value",
+      "cloneStrategy": "field-retain",
+      "dropStrategy": "field-release",
+      "retainSymbol": null,
+      "releaseSymbol": null
+    },
+    {
+      "surfaceKey": "type:ProcessOutput",
+      "canonicalName": "std.system.process.ProcessOutput",
+      "typeToken": "ProcessOutput",
+      "carrier": "aggregate-value",
+      "cloneStrategy": "field-retain",
+      "dropStrategy": "field-release",
+      "retainSymbol": null,
+      "releaseSymbol": null
+    },
+    {
+      "surfaceKey": "type:StdioOptions",
+      "canonicalName": "std.system.process.StdioOptions",
+      "typeToken": "StdioOptions",
+      "carrier": "aggregate-value",
+      "cloneStrategy": "field-retain",
+      "dropStrategy": "field-release",
+      "retainSymbol": null,
+      "releaseSymbol": null
+    },
+    {
+      "surfaceKey": "type:StandardStream",
+      "canonicalName": "std.system.terminal.StandardStream",
+      "typeToken": "StandardStream",
+      "carrier": "immediate-adt",
+      "cloneStrategy": "copy",
+      "dropStrategy": "none",
+      "retainSymbol": null,
+      "releaseSymbol": null
+    },
+    {
+      "surfaceKey": "type:TerminalError",
+      "canonicalName": "std.system.terminal.TerminalError",
+      "typeToken": "TerminalError",
+      "carrier": "aggregate-value",
+      "cloneStrategy": "field-retain",
+      "dropStrategy": "field-release",
+      "retainSymbol": null,
+      "releaseSymbol": null
+    },
+    {
+      "surfaceKey": "type:TerminalSize",
+      "canonicalName": "std.system.terminal.TerminalSize",
+      "typeToken": "TerminalSize",
+      "carrier": "aggregate-value",
+      "cloneStrategy": "field-retain",
+      "dropStrategy": "field-release",
+      "retainSymbol": null,
+      "releaseSymbol": null
+    },
+    {
+      "surfaceKey": "type:Fixture",
+      "canonicalName": "std.testing.fixture.Fixture",
+      "typeToken": "Fixture",
+      "carrier": "unique-owned-handle",
+      "cloneStrategy": "forbidden",
+      "dropStrategy": "consume-or-scope-cleanup",
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_testing_fixture_release_v1"
+    },
+    {
+      "surfaceKey": "type:TestCase",
+      "canonicalName": "std.testing.TestCase",
+      "typeToken": "TestCase",
+      "carrier": "unique-owned-handle",
+      "cloneStrategy": "forbidden",
+      "dropStrategy": "consume-or-scope-cleanup",
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_testing_case_release_v1"
+    },
+    {
+      "surfaceKey": "type:TestGroup",
+      "canonicalName": "std.testing.TestGroup",
+      "typeToken": "TestGroup",
+      "carrier": "unique-owned-handle",
+      "cloneStrategy": "forbidden",
+      "dropStrategy": "consume-or-scope-cleanup",
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_testing_group_release_v1"
+    },
+    {
+      "surfaceKey": "type:DocItem",
+      "canonicalName": "std.text.DocItem",
+      "typeToken": "DocItem",
+      "carrier": "reml-arc",
+      "cloneStrategy": "inc_ref",
+      "dropStrategy": "dec_ref-last-owner",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:RegexHandle",
+      "canonicalName": "std.text.RegexHandle",
+      "typeToken": "RegexHandle",
+      "carrier": "borrowed-opaque-handle",
+      "cloneStrategy": "owner-defined",
+      "dropStrategy": "owner-defined",
+      "retainSymbol": null,
+      "releaseSymbol": null
+    },
+    {
+      "surfaceKey": "type:RegexMatch",
+      "canonicalName": "std.text.RegexMatch",
+      "typeToken": "RegexMatch",
+      "carrier": "reml-arc",
+      "cloneStrategy": "inc_ref",
+      "dropStrategy": "dec_ref-last-owner-recursive",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:RegexRunMode",
+      "canonicalName": "std.text.RegexRunMode",
+      "typeToken": "RegexRunMode",
+      "carrier": "borrowed-opaque-handle",
+      "cloneStrategy": "owner-defined",
+      "dropStrategy": "owner-defined",
+      "retainSymbol": null,
+      "releaseSymbol": null
+    },
+    {
+      "surfaceKey": "type:TemplateFilterRegistry",
+      "canonicalName": "std.text.TemplateFilterRegistry",
+      "typeToken": "TemplateFilterRegistry",
+      "carrier": "reml-arc-foreign-owner",
+      "cloneStrategy": "inc_ref",
+      "dropStrategy": "dec_ref-last-owner",
+      "retainSymbol": "inc_ref",
+      "releaseSymbol": "dec_ref"
+    },
+    {
+      "surfaceKey": "type:Utf8Decoder",
+      "canonicalName": "std.text.Utf8Decoder",
+      "typeToken": "Utf8Decoder",
+      "carrier": "foreign-unique-owner",
+      "cloneStrategy": "forbidden",
+      "dropStrategy": "last-drop",
+      "retainSymbol": null,
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:Box",
@@ -22,12 +778,8 @@
       "carrier": "unique-owned-handle",
       "cloneStrategy": "forbidden",
       "dropStrategy": "scope-release",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-p13-004",
-      "evidenceRefs": [
-        "runtime/native/src/std_collections_exports.c",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-004-collections-reopen-judgment.md"
-      ]
+      "retainSymbol": null,
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:BufferedReader",
@@ -37,26 +789,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/native/src/std_io_exports.c",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-e02d-io-buffered-evidence.md"
-      ]
-    },
-    {
-      "surfaceKey": "type:ChannelMetricsHandle",
-      "canonicalName": "std.concurrency.ChannelMetricsHandle",
-      "typeToken": "ChannelMetricsHandle",
-      "carrier": "unique-owned-handle",
-      "cloneStrategy": "forbidden",
-      "dropStrategy": "scope-release",
-      "releaseSymbol": "reml_std_concurrency_channel_metrics_drop_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p11a-02-channel-metrics-first-judgment.md"
-      ]
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:Child",
@@ -65,12 +798,8 @@
       "carrier": "unique-owned-handle",
       "cloneStrategy": "forbidden",
       "dropStrategy": "scope-release",
-      "releaseSymbol": "reml_std_system_process_child_release_v1",
-      "backendLoweringStatus": "connected-p50-system-process-c1",
-      "evidenceRefs": [
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-system-process-cli-portable-std-multi-layer-gap-003-first-judgment.md"
-      ]
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_system_process_child_release_v1"
     },
     {
       "surfaceKey": "type:Client",
@@ -79,12 +808,8 @@
       "carrier": "unique-owned-handle",
       "cloneStrategy": "forbidden",
       "dropStrategy": "scope-release",
-      "releaseSymbol": "reml_std_net_http_client_drop_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-d4-http-client-evidence.md"
-      ]
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_net_http_client_drop_v1"
     },
     {
       "surfaceKey": "type:Continuation",
@@ -93,28 +818,8 @@
       "carrier": "unique-owned-handle",
       "cloneStrategy": "forbidden",
       "dropStrategy": "scope-release",
-      "releaseSymbol": "reml_std_parse_stream_continuation_drop_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/parse/ffi.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-d3-stream-owner-evidence.md"
-      ]
-    },
-    {
-      "surfaceKey": "type:CstPrinter",
-      "canonicalName": "std.text.CstPrinter",
-      "typeToken": "CstPrinter",
-      "carrier": "typed-arc",
-      "cloneStrategy": "retain",
-      "dropStrategy": "last-owner-release",
-      "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-p13-005",
-      "evidenceRefs": [
-        "libraries/std/text/src/pretty.rs",
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-005-text-reopen-judgment.md"
-      ]
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_parse_stream_continuation_drop_v1"
     },
     {
       "surfaceKey": "type:CsvReader",
@@ -123,27 +828,8 @@
       "carrier": "unique-owned-handle",
       "cloneStrategy": "forbidden",
       "dropStrategy": "scope-release",
-      "releaseSymbol": "reml_std_encode_csv_reader_release_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/encode_codec.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-encoding-portable-std-multi-layer-gap-001-first-judgment.md"
-      ]
-    },
-    {
-      "surfaceKey": "type:DeriveModel",
-      "canonicalName": "std.tools.syntax.DeriveModel",
-      "typeToken": "DeriveModel",
-      "carrier": "typed-arc",
-      "cloneStrategy": "retain",
-      "dropStrategy": "last-owner-release",
-      "retainSymbol": "reml_std_tools_syntax_derive_model_retain_v1",
-      "releaseSymbol": "reml_std_tools_syntax_derive_model_release_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-d2-tools-dto-evidence.md"
-      ]
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_encode_csv_reader_release_v1"
     },
     {
       "surfaceKey": "type:DiagnosticBuilder",
@@ -152,12 +838,8 @@
       "carrier": "unique-owned-handle",
       "cloneStrategy": "forbidden",
       "dropStrategy": "scope-release",
-      "releaseSymbol": "reml_std_errors_diagnostic_builder_release_v1",
-      "backendLoweringStatus": "connected-p50-c1",
-      "evidenceRefs": [
-        "runtime/src/diagnostics/diagnostic_api.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-errors-portable-std-test-only-001-first-judgment.md"
-      ]
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_errors_diagnostic_builder_release_v1"
     },
     {
       "surfaceKey": "type:Doc",
@@ -167,13 +849,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-p13-005",
-      "evidenceRefs": [
-        "libraries/std/text/src/pretty.rs",
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-005-text-reopen-judgment.md"
-      ]
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:Feeder",
@@ -183,12 +859,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "reml_std_parse_stream_feeder_retain_v1",
-      "releaseSymbol": "reml_std_parse_stream_feeder_drop_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/parse/ffi.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-d3-stream-owner-evidence.md"
-      ]
+      "releaseSymbol": "reml_std_parse_stream_feeder_drop_v1"
     },
     {
       "surfaceKey": "type:File",
@@ -197,13 +868,8 @@
       "carrier": "unique-owned-handle",
       "cloneStrategy": "forbidden",
       "dropStrategy": "scope-release",
-      "releaseSymbol": "reml_std_io_file_drop_v1",
-      "backendLoweringStatus": "connected-verified-function-provider-residual",
-      "evidenceRefs": [
-        "runtime/native/src/std_io_exports.c",
-        "compiler/backend/llvm/src/codegen.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p12b-01-file-resource-handle-first-judgment.md"
-      ]
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_io_file_drop_v1"
     },
     {
       "surfaceKey": "type:MutexGuard",
@@ -212,12 +878,8 @@
       "carrier": "unique-owned-handle",
       "cloneStrategy": "forbidden",
       "dropStrategy": "scope-release",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-n103",
-      "evidenceRefs": [
-        "runtime/src/concurrency_sync_abi.rs",
-        "compiler/backend/llvm/src/codegen.rs"
-      ]
+      "retainSymbol": null,
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:Permit",
@@ -226,12 +888,8 @@
       "carrier": "unique-owned-handle",
       "cloneStrategy": "forbidden",
       "dropStrategy": "scope-release",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-n103",
-      "evidenceRefs": [
-        "runtime/src/concurrency_sync_abi.rs",
-        "compiler/backend/llvm/src/codegen.rs"
-      ]
+      "retainSymbol": null,
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:ReadGuard",
@@ -240,12 +898,8 @@
       "carrier": "unique-owned-handle",
       "cloneStrategy": "forbidden",
       "dropStrategy": "scope-release",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-n103",
-      "evidenceRefs": [
-        "runtime/src/concurrency_sync_abi.rs",
-        "compiler/backend/llvm/src/codegen.rs"
-      ]
+      "retainSymbol": null,
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:WriteGuard",
@@ -254,12 +908,8 @@
       "carrier": "unique-owned-handle",
       "cloneStrategy": "forbidden",
       "dropStrategy": "scope-release",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-n103",
-      "evidenceRefs": [
-        "runtime/src/concurrency_sync_abi.rs",
-        "compiler/backend/llvm/src/codegen.rs"
-      ]
+      "retainSymbol": null,
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:Grapheme",
@@ -269,13 +919,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-p13-005",
-      "evidenceRefs": [
-        "libraries/std/text/src/grapheme.rs",
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-005-text-reopen-judgment.md"
-      ]
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:GraphemeSeq",
@@ -285,13 +929,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-p13-005",
-      "evidenceRefs": [
-        "libraries/std/text/src/grapheme.rs",
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-005-text-reopen-judgment.md"
-      ]
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:Hasher",
@@ -300,12 +938,8 @@
       "carrier": "unique-owned-handle",
       "cloneStrategy": "forbidden",
       "dropStrategy": "scope-release",
-      "releaseSymbol": "reml_std_crypto_digest_hasher_release_v1",
-      "backendLoweringStatus": "connected-p50-c1",
-      "evidenceRefs": [
-        "runtime/src/crypto_digest.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-random-crypto-identity-portable-std-multi-layer-gap-001-checklist.md"
-      ]
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_crypto_digest_hasher_release_v1"
     },
     {
       "surfaceKey": "type:JsonDecoder",
@@ -314,13 +948,8 @@
       "carrier": "unique-owned-handle",
       "cloneStrategy": "forbidden",
       "dropStrategy": "scope-release",
-      "releaseSymbol": "reml_std_encode_json_decoder_release_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/encode_codec.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-encoding-portable-std-multi-layer-gap-003-first-judgment.md",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-encoding-portable-std-multi-layer-gap-003-execution-evidence.json"
-      ]
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_encode_json_decoder_release_v1"
     },
     {
       "surfaceKey": "type:JsonEncoder",
@@ -329,13 +958,8 @@
       "carrier": "unique-owned-handle",
       "cloneStrategy": "forbidden",
       "dropStrategy": "scope-release",
-      "releaseSymbol": "reml_std_encode_json_encoder_release_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/encode_codec.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-encoding-portable-std-multi-layer-gap-005-first-judgment.md",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/data/p50-encoding-portable-std-multi-layer-gap-005-execution-evidence.json"
-      ]
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_encode_json_encoder_release_v1"
     },
     {
       "surfaceKey": "type:LexProfile",
@@ -345,12 +969,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "reml_std_parse_lex_profile_retain_v1",
-      "releaseSymbol": "reml_std_parse_lex_profile_release_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/parse/ffi.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-d2-lex-profile-evidence.md"
-      ]
+      "releaseSymbol": "reml_std_parse_lex_profile_release_v1"
     },
     {
       "surfaceKey": "type:LexerOutput",
@@ -360,12 +979,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "reml_std_parse_lexer_output_retain_v1",
-      "releaseSymbol": "reml_std_parse_lexer_output_drop_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/parse/ffi.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-d3-stream-owner-evidence.md"
-      ]
+      "releaseSymbol": "reml_std_parse_lexer_output_drop_v1"
     },
     {
       "surfaceKey": "type:LocaleId",
@@ -375,103 +989,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-p13-005",
-      "evidenceRefs": [
-        "libraries/std/text/src/locale.rs",
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-005-text-reopen-judgment.md"
-      ]
-    },
-    {
-      "surfaceKey": "type:LspCapabilities",
-      "canonicalName": "std.tools.syntax.LspCapabilities",
-      "typeToken": "LspCapabilities",
-      "carrier": "typed-arc",
-      "cloneStrategy": "retain",
-      "dropStrategy": "last-owner-release",
-      "retainSymbol": "reml_std_tools_syntax_lsp_capabilities_retain_v1",
-      "releaseSymbol": "reml_std_tools_syntax_lsp_capabilities_release_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-d2-tools-dto-evidence.md"
-      ]
-    },
-    {
-      "surfaceKey": "type:LspDiagnostic",
-      "canonicalName": "std.tools.lsp.LspDiagnostic",
-      "typeToken": "LspDiagnostic",
-      "carrier": "typed-arc",
-      "cloneStrategy": "retain",
-      "dropStrategy": "last-owner-release",
-      "retainSymbol": "reml_std_tools_lsp_diagnostic_retain_v1",
-      "releaseSymbol": "reml_std_tools_lsp_diagnostic_release_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-d2-tools-dto-evidence.md"
-      ]
-    },
-    {
-      "surfaceKey": "type:LspPosition",
-      "canonicalName": "std.tools.lsp.LspPosition",
-      "typeToken": "LspPosition",
-      "carrier": "typed-arc",
-      "cloneStrategy": "retain",
-      "dropStrategy": "last-owner-release",
-      "retainSymbol": "reml_std_tools_lsp_position_retain_v1",
-      "releaseSymbol": "reml_std_tools_lsp_position_release_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-d2-tools-dto-evidence.md"
-      ]
-    },
-    {
-      "surfaceKey": "type:LspRange",
-      "canonicalName": "std.tools.lsp.LspRange",
-      "typeToken": "LspRange",
-      "carrier": "typed-arc",
-      "cloneStrategy": "retain",
-      "dropStrategy": "last-owner-release",
-      "retainSymbol": "reml_std_tools_lsp_range_retain_v1",
-      "releaseSymbol": "reml_std_tools_lsp_range_release_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-d2-tools-dto-evidence.md"
-      ]
-    },
-    {
-      "surfaceKey": "type:LspServer",
-      "canonicalName": "std.tools.lsp.LspServer",
-      "typeToken": "LspServer",
-      "carrier": "typed-arc",
-      "cloneStrategy": "retain",
-      "dropStrategy": "last-owner-release",
-      "retainSymbol": "reml_std_tools_lsp_server_retain_v1",
-      "releaseSymbol": "reml_std_tools_lsp_server_release_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-d2-tools-dto-evidence.md"
-      ]
-    },
-    {
-      "surfaceKey": "type:PlatformInfo",
-      "canonicalName": "std.system.runtime.PlatformInfo",
-      "typeToken": "PlatformInfo",
-      "carrier": "typed-arc",
-      "cloneStrategy": "retain",
-      "dropStrategy": "last-owner-release",
-      "retainSymbol": "reml_std_platform_system_env_platform_info_retain_v1",
-      "releaseSymbol": "reml_std_platform_system_env_platform_info_release_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-d2-metadata-evidence.md"
-      ]
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:PrecedenceBuilder",
@@ -481,12 +999,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "reml_std_parse_precedence_builder_retain_v1",
-      "releaseSymbol": "reml_std_parse_precedence_builder_release_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/parse/ffi.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p10a-05-precedence-builder-evidence.md"
-      ]
+      "releaseSymbol": "reml_std_parse_precedence_builder_release_v1"
     },
     {
       "surfaceKey": "type:Reader",
@@ -496,12 +1009,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/native/src/std_io_exports.c",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-e02d-io-buffered-evidence.md"
-      ]
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:Rng",
@@ -510,12 +1018,8 @@
       "carrier": "unique-owned-handle",
       "cloneStrategy": "forbidden",
       "dropStrategy": "scope-release",
-      "releaseSymbol": "reml_std_random_rng_release_v1",
-      "backendLoweringStatus": "connected-p50-c1",
-      "evidenceRefs": [
-        "runtime/src/crypto_digest.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-random-crypto-identity-portable-std-multi-layer-gap-002-checklist.md"
-      ]
+      "retainSymbol": null,
+      "releaseSymbol": "reml_std_random_rng_release_v1"
     },
     {
       "surfaceKey": "type:RunConfig",
@@ -525,27 +1029,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "reml_std_parse_run_config_retain_v1",
-      "releaseSymbol": "reml_std_parse_run_config_release_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/parse/ffi.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-d2-run-config-evidence.md"
-      ]
-    },
-    {
-      "surfaceKey": "type:RuntimeCapability",
-      "canonicalName": "std.collections.Set<std.system.runtime.RuntimeCapability>",
-      "typeToken": "Set<Str>",
-      "carrier": "typed-arc",
-      "cloneStrategy": "retain",
-      "dropStrategy": "last-owner-release",
-      "retainSymbol": "reml_std_collections_set_retain_v1",
-      "releaseSymbol": "reml_std_collections_set_release_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-d2-metadata-evidence.md"
-      ]
+      "releaseSymbol": "reml_std_parse_run_config_release_v1"
     },
     {
       "surfaceKey": "type:SecretText",
@@ -555,12 +1039,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-p50-c1",
-      "evidenceRefs": [
-        "runtime/src/crypto_digest.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-random-crypto-identity-portable-std-multi-layer-gap-003-checklist.md"
-      ]
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:StreamOutcome",
@@ -570,12 +1049,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "reml_std_parse_stream_outcome_retain_v1",
-      "releaseSymbol": "reml_std_parse_stream_outcome_drop_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/parse/ffi.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-d3-stream-owner-evidence.md"
-      ]
+      "releaseSymbol": "reml_std_parse_stream_outcome_drop_v1"
     },
     {
       "surfaceKey": "type:StreamingConfig",
@@ -585,12 +1059,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "reml_std_parse_stream_config_retain_v1",
-      "releaseSymbol": "reml_std_parse_stream_config_drop_v1",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/parse/ffi.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-d3-stream-owner-evidence.md"
-      ]
+      "releaseSymbol": "reml_std_parse_stream_config_drop_v1"
     },
     {
       "surfaceKey": "type:TcpListener",
@@ -600,12 +1069,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-e03e-net-tcp-listener-evidence.md"
-      ]
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:TcpStream",
@@ -615,12 +1079,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-e03d-net-tcp-stream-evidence.md"
-      ]
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:TextBuilder",
@@ -629,13 +1088,8 @@
       "carrier": "unique-owned-handle",
       "cloneStrategy": "forbidden",
       "dropStrategy": "scope-release",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-p13-006-f2",
-      "evidenceRefs": [
-        "runtime/native/src/std_text_exports.c",
-        "compiler/analysis/src/typeck/driver.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p13-006-text-reopen-judgment.md"
-      ]
+      "retainSymbol": null,
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:TextDecodeOptions",
@@ -645,12 +1099,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/native/src/std_io_exports.c",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-e02c-io-text-options-evidence.md"
-      ]
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:TextEncodeOptions",
@@ -660,12 +1109,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/native/src/std_io_exports.c",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-e02c-io-text-options-evidence.md"
-      ]
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:Timer",
@@ -675,12 +1119,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-p50-c1",
-      "evidenceRefs": [
-        "runtime/src/stdlib/time/portable.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p50-time-portable-std-multi-layer-gap-002-architecture-decision.md"
-      ]
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:UdpSocket",
@@ -690,12 +1129,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-e03c-net-udp-evidence.md"
-      ]
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:Url",
@@ -705,12 +1139,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/src/lib.rs",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-e03a-net-url-evidence.md"
-      ]
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:Writer",
@@ -720,12 +1149,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/native/src/std_io_exports.c",
-        "docs/plans/reml-stdlib-api-implementation-master-20260903/documents/p05-e02e-io-text-stream-evidence.md"
-      ]
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:std.interop.ffi.DynamicLibrary",
@@ -735,12 +1159,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/native/src/std_interop_platform_exports.c",
-        "libraries/std/interop/reference.md"
-      ]
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:std.interop.ffi.ForeignArena",
@@ -750,12 +1169,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/native/src/std_interop_platform_exports.c",
-        "libraries/std/interop/reference.md"
-      ]
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:std.interop.ffi.ForeignFunction",
@@ -765,12 +1179,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/native/src/std_interop_platform_exports.c",
-        "libraries/std/interop/reference.md"
-      ]
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:std.interop.ffi.VerifiedForeignFunction",
@@ -780,12 +1189,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "native-verified-ffi",
-      "evidenceRefs": [
-        "runtime/src/stdlib/interop/native_ffi.rs",
-        "libraries/std/interop/reference.md"
-      ]
+      "releaseSymbol": "dec_ref"
     },
     {
       "surfaceKey": "type:std.interop.ffi.ForeignValue",
@@ -795,12 +1199,7 @@
       "cloneStrategy": "retain",
       "dropStrategy": "last-owner-release",
       "retainSymbol": "inc_ref",
-      "releaseSymbol": "dec_ref",
-      "backendLoweringStatus": "connected-verified",
-      "evidenceRefs": [
-        "runtime/native/src/std_interop_platform_exports.c",
-        "libraries/std/interop/reference.md"
-      ]
+      "releaseSymbol": "dec_ref"
     }
   ]
 }

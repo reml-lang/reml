@@ -3,12 +3,10 @@
 //! Provides async execution, fibers, plugins, I/O, and signals.
 //! Implements the internal runtime behind `std.system.runtime`, `std.concurrency.*`, and plugin execution.
 //! Use [`api`](crate::runtime::api) as the entry point and consult [`plugin`](crate::runtime::plugin) and [`signal`](crate::runtime::signal) as needed.
-//! See [`async_bridge`](crate::runtime::async_bridge), [`async_scheduler`](crate::runtime::async_scheduler), and [`fiber`](crate::runtime::fiber) for execution details.
+//! See [`async_scheduler`](crate::runtime::async_scheduler), and [`fiber`](crate::runtime::fiber) for execution details.
 
 /// Runtime API entry points.
 pub mod api;
-/// Async execution bridge.
-pub mod async_bridge;
 /// Async scheduler implementation.
 pub mod async_scheduler;
 /// Runtime bridge registry.

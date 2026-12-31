@@ -5,7 +5,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | ステータス | 正式仕様 |
-| 正準名 | `std.*` / `internal.*` |
+| 正準名 | `base.*` / `std.*` / `internal.*` |
 | 契約参照モジュール | [Standard Library Selection & Layering](stdlib-selection-and-layering.md) |
 
 **仕様を読むための参照**
@@ -16,9 +16,9 @@
 
 この参照関係は、実装の import / link 依存を表さない。
 
-実装の依存方向は `主系列・制度高度・境界 -> internal` を基本とし、公開 family 間の循環 import を禁止する。
+実装の依存方向は[層の規則](layers.md)に従う。下の層は上の層を使わない。
 
-共有型が必要な場合は、その意味を定義する低位のモジュール、または `internal.*` の橋渡し層に置く。表示・監査など上位の機能との連携は adapter を介して行う。
+共有型が必要な場合は、その意味を定義する下の層のモジュールに置く。
 
 ## 概要
 
@@ -33,54 +33,47 @@
 | 値を作り、失敗を扱う | [失敗値と伝播](errors/reference.md)、[コレクションと遅延列](collections/reference.md)。演算と時刻は[数値計算](math/reference.md)、[時刻・期間](time/reference.md)を参照する。 |
 | 文字列や入力を解析する | [文字列と Unicode](text/reference.md)で位置の単位を確認し、[パーサー](parse/reference.md)で入力、成功値、失敗と消費を確認する。 |
 | ファイルや通信を扱う | [パス](path/reference.md)で構築・検証の条件を確認し、[入出力](io/reference.md)や[ネットワーク](net/reference.md)の資源の寿命・終了条件へ進む。 |
-| 実行を構成し、状態を記録する | [システム](system/reference.md)で設定、型付き CLI、診断、監査、実行時権限を探す。設定の外部表現は[エンコード](encode/reference.md)、利用者向け構造化ログは[観測](observability/reference.md)を参照する。 |
-| 非同期処理や開発支援を使う | [並行処理](concurrency/reference.md)でタスクの寿命と同期を、[テスト](testing/reference.md)で検査・フィクスチャを、[開発ツール](tools/reference.md)で構文処理と LSP を確認する。 |
-| C ABI や OS 固有機能を使う | [外部言語連携](interop/reference.md)で型・ABI・所有権を、[OS API](platform/reference.md)で対象環境・権限・監査を確認する。 |
+| 実行を構成し、状態を記録する | [システム](system/reference.md)でコマンドライン引数と環境変数、プロセスを探す。データの外部表現は[エンコード](encode/reference.md)、利用者向け構造化ログは[観測](observability/reference.md)を参照する。 |
+| 非同期処理や開発支援を使う | [並行処理](concurrency/reference.md)でタスクの寿命と同期を、[テスト](testing/reference.md)で検査とフィクスチャを確認する。 |
+| C ABI や OS 固有機能を使う | [外部言語連携](interop/reference.md)で型・ABI・所有権を、[OS API](platform/reference.md)で対象環境と失敗の条件を確認する。 |
 
-この案内は利用目的の順で並べている。[モジュール一覧](#2-章ガイド)は公開範囲や実装責務に基づく系列で分類する。配置を決める場合は[層ごとの収容基準](#3-層ごとの収容基準)と[選定・層構造の設計方針](stdlib-selection-and-layering.md)を参照する。
+この案内は利用目的の順で並べている。[モジュール一覧](#2-章ガイド)は学ぶ順で分類する。配置を決める場合は[層ごとの収容基準](#3-層ごとの収容基準)と[選定・層構造の設計方針](stdlib-selection-and-layering.md)を参照する。
 
 ## 2. 章ガイド
 
-**主系列入口**
+**最初に学ぶもの**
 
-- [`std.errors`](errors/reference.md): `option` / `result` / `guard` / `convert` を含む失敗制御の入口。
-- [`std.collections`](collections/reference.md): `std.collections.iter` を含む collections 入口。
-- [`std.text`](text/reference.md): `std.text` と `std.text.unicode` を統合した入口。
-- [`std.math`](math/reference.md): `std.math` overview と `std.math.stats` への入口。
-- [`std.time`](time/reference.md): `std.time` overview と `format` / `zone` への入口。
-- [`std.parse`](parse/reference.md): `std.parse` 基礎面と `std.parse.*` / `std.tools.*` 境界の入口。
-- [`std.io`](io/reference.md): `std.io` overview と `print` / `buffered` / `watcher` を含む導線。
-- [`std.path`](path/reference.md): `std.path` overview と `sandbox` / `native` への入口。
-- [`std.net`](net/reference.md): `std.net` overview と `http` / `socket` への入口。
+- [`std.errors`](errors/reference.md): `option`、`result`、`guard`、`convert`、診断
+- [`std.collections`](collections/reference.md): 列、表、集合と `std.collections.iter`
+- [`std.text`](text/reference.md): 文字列と `std.text.unicode`
+- [`std.math`](math/reference.md): 演算と `std.math.stats`
+- [`std.time`](time/reference.md): 時刻、期間、`format`、`zone`
+- [`std.parse`](parse/reference.md): パーサーの部品と実行
+- [`std.io`](io/reference.md): ファイル、標準入出力、`buffered`、`watcher`
+- [`std.path`](path/reference.md): パスの構築と検証
+- [`std.net`](net/reference.md): 通信と URL、HTTP の部品
 
-**制度・高度系列入口**
+**必要になったら学ぶもの**
 
-- [`std.system`](system/reference.md): `std.system.diagnostics`、`std.system.audit`、`std.system.config`、`std.system.runtime`、`std.system.inspect`、`std.system.cli` の正本章。
-- [`std.concurrency`](concurrency/reference.md): `std.concurrency` の正本章。
-- [`std.encode`](encode/reference.md): `std.encode.manifest` と `std.encode.schema` の正本章。
-- [`std.db`](db/reference.md): 移行用の `std.db.migration` と、DB 接続・クエリを提供する [`official.db`](db/reference.md#13-reml-official-db-package-基盤) の契約。
-- [`std.tools`](tools/reference.md): `std.tools.syntax`、`std.tools.test`、`std.tools.lsp` の正本章。
-- [`std.observability`](observability/reference.md): structured loggingの正本章。
-- [`std.crypto` / `std.identity` / `std.random`](crypto-identity/reference.md) — ダイジェスト、UUID、決定的疑似乱数、OS のエントロピーを使う乱数。
-- [`std.testing`](testing/reference.md): assertion、matcher、fixture と決定的なテスト環境の正本章。
+- [`std.concurrency`](concurrency/reference.md): タスク、channel、同期、stream
+- [`std.encode`](encode/reference.md): JSON、CSV、バイナリなど
+- [`std.system`](system/reference.md): コマンドライン引数、環境変数、プロセス
+- [`std.observability`](observability/reference.md): 構造化ログ
+- [`std.crypto`、`std.identity`、`std.random`](crypto-identity/reference.md): ダイジェスト、UUID、乱数
+- [`std.testing`](testing/reference.md): 検査、フィクスチャ、決定的なテスト環境
+- [`official.db`](db/reference.md#13-reml-official-db-package-基盤): データベース（公式パッケージ）
 
-**境界系列入口**
+**境界**
 
-- [`std.interop`](interop/reference.md): ABI / FFI / raw 境界を統合した正本章。
-- [`std.platform`](platform/reference.md): OS 固有 API 境界を統合した正本章。
+- [`base.intrinsics`](../base/intrinsics/reference.md): メモリとアトミックの基本操作
+- [`std.interop`](interop/reference.md): C との連携と生ポインタ
+- [`std.platform`](platform/reference.md): OS 固有の API
 
-**内部系列入口**
-
-- [`internal`](internal.md): 公開 stdlib の延長ではなく internal 系列として読む統合章。
+[`internal`](internal.md) は公開 API ではなく、上の機能を支える実装の説明である。
 
 ## 3. 層ごとの収容基準
 
-| 層 | 収容する機能・契約 | 選定原則 |
-| --- | --- | --- |
-| 主系列 | 利用者が最初に触れる高水準・安全・移植的 API | [標準ライブラリの選定・階層化 §4.1](stdlib-selection-and-layering.md#41-主系列に置くべきもの) |
-| 制度・高度系列 | diagnostics、runtime、audit、concurrency、tooling、encoding、database のような制度 API や高度 API | [標準ライブラリの選定・階層化 §4.2](stdlib-selection-and-layering.md#42-制度高度系列に置くべきもの) |
-| 境界系列 | ABI / FFI / raw / unsafe / OS 固有契約のように、明示的 opt-in が必要な境界 | [標準ライブラリの選定・階層化 §4.3](stdlib-selection-and-layering.md#43-境界系列に置かなければならないもの) |
-| 内部系列 | 公開面を支える実装層。正準公開 API としては扱わない | [標準ライブラリの選定・階層化 §4.4](stdlib-selection-and-layering.md#44-内部系列に置くべきもの) |
+標準ライブラリは `base`、`std`、`vendor` の三層に分ける。置くものと条件は[選定基準 §3〜§4](stdlib-selection-and-layering.md#3-標準ライブラリの基本層)、モジュールごとの割り当てと検査は[標準ライブラリの層](layers.md)に書く。
 
 ## 4. 選定原則
 
@@ -131,9 +124,7 @@ API の採否と配置を検討する際は、[設計時の判断手順](stdlib-
 
 この時点では、再編後の `std.*` の地図と統合章を整備することを主眼としていた。
 
-その後の標準ライブラリ API 統合は P80 まで完了している。
-
-最終状態と再開条件は[P80 最終 handoff](maintenance.md)、経緯は[実装追従の handoff](maintenance.md)を参照する。
+現在の変更の手順は[標準ライブラリの保守](maintenance.md)に従う。
 
 過去の記録にある次段の作業を、現在の未完了作業として再開しない。
 
@@ -161,9 +152,9 @@ API の採否と配置を検討する際は、[設計時の判断手順](stdlib-
 
 ### 旧制度・高度系列の再配置
 
-`Core.Advanced.*` の責務は、`std.errors.*`、`std.system.*`、`std.concurrency.*`、`std.parse.*`、`std.tools.*`、`std.encode.*`、`std.db.*` へ再配置された。
+`Core.Advanced.*` の責務は、`std.errors.*`、`std.system.*`、`std.concurrency.*`、`std.parse.*`、`std.encode.*` へ再配置された。監査、権限、設定の互換、スキーマの移行、開発ツールの API は、2026年12月に公開をやめた。[なくなった API の移行先](maintenance.md)を参照する。
 
-再編初期に bridge として扱っていた責務のうち、diagnostics、audit、runtime / inspect、concurrency、config / manifest、schema / migration、embedded parse / tools は、現状では再配置先が概ね固定している。
+再編初期に bridge として扱っていた責務のうち、diagnostics、concurrency、embedded parse は、現状では再配置先が概ね固定している。
 
 <a name="23-現時点の主要再配置マップ"></a>
 
@@ -174,16 +165,13 @@ API の採否と配置を検討する際は、[設計時の判断手順](stdlib-
 | 移行元（旧名） | 再配置先 |
 | --- | --- |
 | `Core.Collections.*` | `std.collections.*` |
-| `Core.Advanced.Diagnostics` | `std.errors.diagnostic` + `std.system.diagnostics` |
-| `Core.Advanced.Audit` | `std.system.audit` |
-| `Core.Advanced.Config` | `std.system.config.*` + `std.encode.manifest.*` |
-| `Core.Advanced.Data` | `std.encode.schema.*` + `std.db.migration.*` |
-| `Core.Advanced.Runtime` | `std.system.runtime` + `std.system.inspect` |
+| `Core.Advanced.Diagnostics` | `std.errors.diagnostic` |
+| `Core.Advanced.Audit`、`.Config`、`.Data`、`.Runtime` | なし（公開をやめた） |
 | `Core.Advanced.Async` | `std.concurrency.*` |
 | `Core.Advanced.Text.*` | `std.text.*` |
 | `Core.Advanced.Parse.*` | `std.parse.*` |
-| `Core.Advanced.Cli` | `std.system.cli` + `std.io.print` + `std.system.diagnostics` |
-| `Core.Advanced.Dsl` | `std.parse.embedded` + `std.tools.syntax` + `std.tools.test` + `std.tools.lsp` |
+| `Core.Advanced.Cli` | `std.system.cli` + `std.io.print` |
+| `Core.Advanced.Dsl` | `std.parse.embedded` + `std.testing` |
 
 ## 8. 相互参照
 

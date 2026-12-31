@@ -62,17 +62,6 @@ const findings = [
     sourceTest: "present",
   },
   {
-    id: "V2-002",
-    status: "resolved",
-    severity: "high",
-    kind: "success-no-op",
-    owner: "runtime actor runtime",
-    specImpact: "std.concurrency.actor link/monitor が副作用なしで成功し、利用者が監視関係を誤認する",
-    recommendation: "公開追加時は separate reopen judgment、仕様 signature、source representative を要求する",
-    evidence: [evidence("runtime/src/runtime/std_concurrency_runtime.rs", "actor link is not connected to supervision state")],
-    sourceTest: "present",
-  },
-  {
     id: "V2-003",
     status: "resolved",
     severity: "medium",

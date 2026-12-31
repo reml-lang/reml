@@ -19,7 +19,7 @@ fn run(arguments: &[&str]) -> Output {
 
 /// `unsafe`、外部関数、ほかの制約、クロージャ、関数値、メソッド、再帰を含む関数も型ごとに複製する。
 const FORMS: &str = r#"
-use std.interop.c.pointer as C
+use base.intrinsics as C
 extern "C" {
   @link_name("calloc") fn ints(count: u64, size: u64) -> CMutPtr<i64>;
   @link_name("calloc") fn reals(count: u64, size: u64) -> CMutPtr<f64>;
@@ -206,11 +206,11 @@ fn computed_addresses_do_not_allocate() {
 fn accesses_through_values_and_tasks_are_specialized() {
     let source = r#"
 extern "C" { fn calloc(count: u64, size: u64) -> CMutPtr<i64>; }
-fn read<T: CValue>(address: CMutPtr<T>) -> T = unsafe std.interop.c.pointer.load_unchecked(address)
+fn read<T: CValue>(address: CMutPtr<T>) -> T = unsafe base.intrinsics.load_unchecked(address)
 fn read_in_task<T: CValue>(address: CMutPtr<T>) -> T = scope { join (spawn { read(address) }) }
 fn main() -> int = {
   let cell = unsafe calloc(1, 8)
-  unsafe std.interop.c.pointer.store_unchecked(cell, 7)
+  unsafe base.intrinsics.store_unchecked(cell, 7)
   let action: fn(CMutPtr<i64>) -> i64 = read
   let direct = scope { join (spawn read(cell)) }
   if action(cell) == 7 && read_in_task(cell) == 7 && direct == 7 { 0 } else { 3 }

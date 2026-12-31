@@ -1,0 +1,4 @@
+module vendor.gfx
+use package.base.intrinsics as Mine
+
+pub fn draw(count: int) -> int = count + Mine.null() - 40

@@ -319,7 +319,7 @@ fn main() -> int {
 
 パーサーと診断機能は、入力のどこで問題が起きたかを共有します。その際は、入力内の範囲、位置を伝える形式、画面に描く幅を分けて扱います。
 
-`std.parse` の入力・位置の公開契約は [std.parse §6](../../libraries/std/parse/reference.md#6-入力モデルとスパン)、診断の提示と変換は [std.system §2](../../libraries/std/system/reference.md#2-stdsystemdiagnostics-diagnostic-ハイライト統合)を参照してください。
+`std.parse` の入力・位置の公開契約は [std.parse §6](../../libraries/std/parse/reference.md#6-入力モデルとスパン)、診断の提示と変換は [std.system §2](../../runtime/reference/diagnostics-audit-capabilities.md#2-stdsystemdiagnostics-diagnostic-ハイライト統合)を参照してください。
 
 ### エラーレポートと位置情報 (`Span`)
 

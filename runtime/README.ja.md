@@ -44,10 +44,10 @@ CMake が以前のソースの場所を参照している場合は、[作業領�
 
 | 処理 | 実装 | 確認すること |
 | --- | --- | --- |
-| 値の検査と権限 | [inspect_abi](src/inspect_abi.rs)、[schema_abi](src/schema_abi.rs)、[capability_abi_decode](src/capability_abi_decode.rs)、[runtime_bridge_abi](src/runtime_bridge_abi.rs) | ハンドルの登録、データの変換、権限の判定を分けます。 |
+| 値の検査と権限 | [capability_abi_decode](src/capability_abi_decode.rs) | データの変換と権限の判定を分けます。 |
 | ネイティブ値 | [native_value_ownership](src/native_value_ownership.rs)、[native_value_access](src/native_value_access.rs)、[native_value_codec](src/native_value_codec.rs) | 参照の保持と解放、フィールドの参照、バイト列への変換を分けます。 |
 | 文字列、数値、コレクション | [text_conversion_abi](src/text_conversion_abi.rs)、[text_bytes_abi](src/text_bytes_abi.rs)、[lowering_scalar_abi](src/lowering_scalar_abi.rs)、[collections_iter_owner](src/collections_iter_owner.rs) | 反復子と非公開の状態を解放する順序を維持します。 |
-| 診断と監査 | [diagnostic_payload_abi](src/diagnostic_payload_abi.rs)、[audit_context_abi](src/audit_context_abi.rs)、[diagnostics](src/diagnostics/mod.rs)、[diagnostics_fallback](src/diagnostics/diagnostic_api.rs) | イベントの記録と診断の構築を分け、両方の機能構成で試験します。 |
+| 診断と監査 | [diagnostic_payload_abi](src/diagnostic_payload_abi.rs)、[diagnostics](src/diagnostics/mod.rs)、[diagnostics_fallback](src/diagnostics/diagnostic_api.rs) | イベントの記録と診断の構築を分け、両方の機能構成で試験します。 |
 | システム、入出力、並行処理 | `src/*_abi.rs` | タスク、プロセス、ストリームはホスト側で管理します。 |
 | 試験 | [runtime_tests](src/runtime_tests/)、各モジュールの単体試験 | 所有権、解放、拒否時の挙動を確認します。 |
 

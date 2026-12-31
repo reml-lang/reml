@@ -1,5 +1,4 @@
 //! Tests text results, rejection behavior, and ownership.
-use super::*;
 
 #[test]
 fn std_text_format_renders_basic_placeholder() {
@@ -67,26 +66,4 @@ fn text_pretty_render_bridge_preserves_literal_doc_text() {
         super::super::REML_TAG_FOREIGN_OWNER
     );
     unsafe { super::super::dec_ref(doc) };
-}
-
-#[test]
-fn text_doc_run_doctest_bridge_accepts_success_only_runner_lane() {
-    let page = unsafe {
-        Doc_u002Eextract(crate::parse::ffi::reml_string_t {
-            data: "/// add\nfn add(a: int, b: int) -> int { a + b }".as_ptr(),
-            length: "/// add\nfn add(a: int, b: int) -> int { a + b }".len() as i64,
-        })
-    };
-    let page = decode_ok_payload(page);
-    assert!(
-        !page.is_null(),
-        "Doc.extract should provide a page handle before run_doctest"
-    );
-
-    let result = unsafe { Doc_u002Erun_doctest(page) };
-    let payload = decode_ok_payload(result);
-    assert!(
-        !payload.is_null(),
-        "Doc.run_doctest success lane should return an Ok payload"
-    );
 }

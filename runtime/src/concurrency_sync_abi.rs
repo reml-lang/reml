@@ -92,7 +92,7 @@ impl<T> WaitQueue<T> {
 
         let _worker = worker_for_sync_wait().map_err(|_| unsafe {
             p50_receive_error(
-                13,
+                12,
                 "could not leave a scheduling slot available while waiting",
             )
         })?;

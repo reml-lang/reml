@@ -362,18 +362,16 @@ fn main() -> int {
 }
 
 #[test]
-fn parse_test_only_slice_05_preserves_eight_full_signatures() {
+fn parse_test_only_slice_05_preserves_six_full_signatures() {
     let report = typecheck(
         r#"
-fn surfaces(parser: Parser<int>, config: RunConfig, trivia: ConfigTriviaProfile) -> Parser<()> {
+fn surfaces(parser: Parser<int>, trivia: ConfigTriviaProfile) -> Parser<()> {
   let _: Parser<int> = std.parse.column()
   let _: Parser<()> = std.parse.comment_block("/*", "*/", true)
   let _: Parser<()> = std.parse.comment_line("//")
   let _: Parser<int> = std.parse.config_lexeme(trivia, parser)
   let _: Parser<()> = std.parse.config_symbol(trivia, "=")
   let _: Parser<()> = std.parse.config_trivia(trivia)
-  let _: ParseResult<CstOutput<int>> = std.parse.cst.run_with_cst(parser, "1", config)
-  let _: ParseResult<CstOutput<int>> = std.parse.cst.run_with_cst_shared(parser, "1", config)
   std.parse.config_trivia(trivia)
 }
 
@@ -400,14 +398,13 @@ fn main() -> int {
   let _: Parser<()> = std.parse.comment_line(1)
   let _: Parser<()> = std.parse.comment_block("/*", "*/", "true")
   let _: Parser<()> = std.parse.config_trivia(lex)
-  let _: ParseResult<CstOutput<int>> = std.parse.cst.run_with_cst(std.parse.ok(1), "1", 0)
   0
 }
 "#,
     );
     assert!(
         !report.violations.is_empty(),
-        "第5 slice の誤ったcomment/profile/CST引数型を拒否すること"
+        "第5 slice の誤ったcomment/profile引数型を拒否すること"
     );
 }
 

@@ -1,5 +1,5 @@
 use reml_runtime::parse::{
-    cut_here, identifier_value, keyword, layout_token, ok, position, run, symbol, sync_to,
+    cut_here, fail, identifier_value, keyword, layout_token, ok, position, run, symbol, sync_to,
     BinaryOp, ParseError, ParseFixIt, Parser, ParserId, RecoverAction, Reply, Span,
 };
 use reml_runtime::run_config::{LeftRecursionStrategy, RunConfig};
@@ -638,5 +638,30 @@ fn layout_reports_mixed_indent() {
             .iter()
             .any(|d| d.message.contains("混在")),
         "混在インデント診断 lex.layout.* が記録されること"
+    );
+}
+
+fn limits(entries: &[(&str, u64)]) -> RunConfig {
+    RunConfig::default().with_extension("limits", |mut payload| {
+        for (key, value) in entries {
+            payload.insert((*key).into(), serde_json::Value::from(*value));
+        }
+        payload
+    })
+}
+
+#[test]
+fn typed_parse_limits_fail_closed_with_a_stable_budget_code() {
+    let input = run(&ok(()), "too-long", &limits(&[("max_input_bytes", 2)]));
+    assert_eq!(input.diagnostics[0].code, Some("parser.budget.input_bytes"));
+
+    let nodes = run(&ok(()), "", &limits(&[("max_ast_nodes", 0)]));
+    assert_eq!(nodes.diagnostics[0].code, Some("parser.budget.ast_nodes"));
+
+    let parser = fail::<()>("left").attempt().or(ok(()));
+    let backtracks = run(&parser, "", &limits(&[("max_backtracks", 0)]));
+    assert_eq!(
+        backtracks.diagnostics[0].code,
+        Some("parser.budget.backtracks")
     );
 }

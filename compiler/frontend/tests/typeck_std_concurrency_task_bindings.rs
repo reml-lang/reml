@@ -81,7 +81,6 @@ fn all_async_error_kinds() {
   let _: AsyncErrorKind = AsyncErrorKind.ChannelEmpty
   let _: AsyncErrorKind = AsyncErrorKind.ChannelClosed
   let _: AsyncErrorKind = AsyncErrorKind.InvalidChannelState
-  let _: AsyncErrorKind = AsyncErrorKind.ActorStopped
   let _: AsyncErrorKind = AsyncErrorKind.InvalidTaskState
   let _: AsyncErrorKind = AsyncErrorKind.InvalidStreamState
   let _: AsyncErrorKind = AsyncErrorKind.ResourceLimitExceeded

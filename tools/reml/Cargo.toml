@@ -39,7 +39,7 @@ url = "2.5"
 
 [dev-dependencies]
 base64 = "0.22"
-reml_api_ids = { path = "../../libraries/std/api/ids" }
+reml_api_ids = { path = "../../compiler/contracts/ids" }
 toml_edit = "0.22"
 ureq = "2.12"
 

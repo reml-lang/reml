@@ -1709,20 +1709,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
             parser(TypeExpr::primitive(PrimitiveType::Unit)),
             vec![Ownership::Borrowed],
         ),
-        "std.parse.cst.run_with_cst" | "std.parse.cst.run_with_cst_shared" => (
-            vec![type_parameter("T")],
-            vec![
-                parameter("parser", parser(variable("T"))),
-                parameter("input", TypeExpr::primitive(PrimitiveType::String)),
-                parameter("config", named("RunConfig", Vec::new())),
-            ],
-            named("ParseResult", vec![named("CstOutput", vec![variable("T")])]),
-            vec![
-                Ownership::Borrowed,
-                Ownership::Borrowed,
-                Ownership::Borrowed,
-            ],
-        ),
         _ => return None,
     };
     Some(Signature {
@@ -1994,8 +1980,6 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
                     | "std.parse.config_lexeme"
                     | "std.parse.config_symbol"
                     | "std.parse.config_trivia"
-                    | "std.parse.cst.run_with_cst"
-                    | "std.parse.cst.run_with_cst_shared"
             ) {
                 "p50-parse-test-only-005"
             } else if matches!(
@@ -2043,7 +2027,7 @@ pub fn explicit_signature(path: &str) -> Option<Signature> {
         result,
         effects: if path == "std.parse.warn_confusable" {
             EffectSet {
-                effects: vec!["audit".into()],
+                effects: vec!["diagnostic".into()],
                 open_row: None,
             }
         } else {
@@ -2352,7 +2336,7 @@ mod tests {
     fn parse_classifies_all_values_in_12_units() {
         let c = catalog_contract();
         validate_contract_v3(&c).unwrap();
-        assert_eq!(c.surfaces.len(), 215);
+        assert_eq!(c.surfaces.len(), 213);
         assert_eq!(
             c.execution
                 .iter()
@@ -2365,7 +2349,7 @@ mod tests {
                 .iter()
                 .filter(|e| matches!(e.route, ExecutionRouteV3::CustomLlvm { .. }))
                 .count(),
-            131
+            129
         );
         assert_eq!(
             c.execution
@@ -2559,22 +2543,6 @@ mod tests {
                 vec![Ownership::Borrowed, Ownership::Borrowed],
             ),
             ("std.parse.config_trivia", vec![Ownership::Borrowed]),
-            (
-                "std.parse.cst.run_with_cst",
-                vec![
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                ],
-            ),
-            (
-                "std.parse.cst.run_with_cst_shared",
-                vec![
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                ],
-            ),
         ];
         for (path, parameter_ownership) in cases {
             let key = SurfaceKey::from_category_path(StdlibCategory::Value, path);
@@ -3670,7 +3638,7 @@ mod tests {
             assert_eq!(signature.id, format!("p50-parse-test-only-026:{path}"));
             assert_eq!(signature.ownership.parameters, parameter_ownership);
             if path == "std.parse.warn_confusable" {
-                assert_eq!(signature.effects.effects, vec!["audit"]);
+                assert_eq!(signature.effects.effects, vec!["diagnostic"]);
                 assert_eq!(signature.ownership.result, Ownership::Copy);
             } else {
                 assert!(signature.effects.effects.is_empty());

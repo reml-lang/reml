@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "case": "tests/examples/practical/std_tools_test/snapshot/basic_ok.reml",
+  "case": "tests/examples/practical/testing/first_class_basic.reml",
   "status": "passed",
   "engine": "mir",
   "diagnostic_code": null,

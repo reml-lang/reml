@@ -13,14 +13,14 @@
 | 項目 | 内容 |
 | --- | --- |
 | ステータス | 正式仕様 |
-| 効果タグ | `effect {io}`, `effect {write}`, `effect {mem}`, `effect {io.blocking}`, `effect {io.async}`, `effect {security}`, `effect {audit}` |
+| 効果タグ | `effect {io}`, `effect {write}`, `effect {mem}`, `effect {io.blocking}`, `effect {io.async}`, `effect {security}` |
 | 正準名 | `std.io` |
-| 契約参照モジュール | `std.errors.diagnostic`, `std.system.diagnostics`, `std.system.audit`, `std.concurrency`, `std.path`, `std.time`, `std.text` |
+| 契約参照モジュール | `std.errors.diagnostic`, `std.concurrency`, `std.path`, `std.time`, `std.text` |
 | 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.path`](../path/reference.md), [`std.errors`](../errors/reference.md), [`std.system`](../system/reference.md), [`std.concurrency`](../concurrency/reference.md) |
 
 正式仕様という区分は、本章の契約の位置付けを示す。個別APIの実装時点、計画中の高位API、engine・targetごとの提供範囲は、[§3](#3-api-成熟度と責務境界)と各APIの本文で確認する。章全体のステータスだけから、すべての入口が同じ環境で使えるとは判断しない。
 
-効果タグは、本章で扱う操作の分類であり、各呼出しに7タグすべてを要求する一覧ではない。必要な効果は個別の署名と条件に従う。`log_io`の`audit`効果は[§6.6](#66-log_ioの現行物理abi)と[P50の確定判断](decisions/p50-io-portable-std-test-only-001-architecture-decision.md)を読み合わせる。契約参照モジュールは規則を読み合わせる先であり、利用者のimportや実装のlink依存とは区別する（[標準ライブラリの概要 §0](../stdlib-overview.md#0-仕様メタデータ)）。
+効果タグは、本章で扱う操作の分類であり、各呼出しに6タグすべてを要求する一覧ではない。必要な効果は個別の署名と条件に従う。契約参照モジュールは規則を読み合わせる先であり、利用者のimportや実装のlink依存とは区別する（[標準ライブラリの概要 §0](../stdlib-overview.md#0-仕様メタデータ)）。
 
 ## 1. 位置付け
 
@@ -29,7 +29,7 @@
 - 本章は `std.io` の正本章である。
 - `std.io` は stream、buffer、channel、watcher、print の入口であり、移植的な I/O 契約の正本を担う。
 - パス抽象と検証は `std.path` へ分ける。
-- 診断の基本モデルは `std.errors.diagnostic`、report / transport は `std.system.diagnostics`、監査相関は `std.system.audit` を参照する。
+- 診断の基本モデルは `std.errors.diagnostic`、report / transport は診断の出力、監査相関は監査の記録を参照する。
 - watcher や非同期橋渡しは `std.concurrency.*` を参照しつつ整理し、本章は同期 API と移植的 I/O 契約の正準面を優先する。
 - file / attrs のような filesystem 固有契約は、将来の `std.fs` 側へ分離し得るが、現時点では本章で扱う。
 
@@ -38,8 +38,8 @@
 | 同期I/O、stream、file、buffer、watcher、print | 本章の[§4](#4-基本公開面)・[§5](#5-ファイルストリーム契約)・[§6](#6-バッファtext-streamwatcher) | 公開入口と読み書き・保持・失敗の個別契約 |
 | パスの抽象と検証 | [`std.path`](../path/reference.md) | I/O操作へ渡すパスの意味と安全条件 |
 | 診断の内容モデル | [std.errors §8 `std.errors.diagnostic`](../errors/reference.md#8-stderrorsdiagnostic) | I/Oの失敗を共通診断へ接続する基本モデル |
-| 診断のreport・表示・transport | [`std.system.diagnostics`](../system/reference.md) | 診断内容を利用者やツールへ提示する処理 |
-| 監査の相関 | [std.system §6 `std.system.audit`](../system/reference.md#6-stdsystemaudit-auditenvelope) | audit IDやevent・metadataを関連付ける規約 |
+| 診断のreport・表示・transport | [診断の出力](../../../runtime/reference/diagnostics-audit-capabilities.md) | 診断内容を利用者やツールへ提示する処理 |
+| 監査の相関 | [監査の記録](../../../runtime/reference/diagnostics-audit-capabilities.md#6-stdsystemaudit-auditenvelope) | audit IDやevent・metadataを関連付ける規約 |
 | channel、backpressure、watcherの非同期橋渡し | [`std.concurrency`](../concurrency/reference.md) | 同期I/Oから非同期transport・flow制御への境界 |
 
 filesystem操作の現在の正準配置は、[§4.1の`std.io.fs`](#41-正準namespaceと互換入口)を参照する。上に述べた将来の`std.fs`への分離案と、この現在のnamespaceを区別し、分離済みだと読み替えない。
@@ -52,7 +52,7 @@ I/Oの成熟度を記した時点とAPIごとの提供範囲、公開名・効�
 
 - `std.io` の契約は本章にまとめる。
 - `Reader` / `Writer` / buffered / watcher / print など、日常利用で直接触る移植的 I/O 語彙を本章から案内する。
-- `IoError` の意味論は本章に残すが、diagnostics への射影は `std.errors.diagnostic` / `std.system.diagnostics` を参照する。
+- `IoError` の意味論は本章に残すが、diagnostics への射影は `std.errors.diagnostic` / 診断の出力を参照する。
 - 非同期 I/O の transport や pool 運用は `std.concurrency.*` の正本を参照し、本章では同期 I/O からの境界だけを定義する。
 
 | 確認したいこと | 読む範囲 |
@@ -78,15 +78,12 @@ I/Oの成熟度を記した時点とAPIごとの提供範囲、公開名・効�
 | 区分 | 主な API 群 | 状態 |
 | --- | --- | --- |
 | 正式 API（実装済み） | `Reader` / `Writer`, `copy`, `with_reader`, `with_writer`, `File::open/create/metadata/remove/sync_all/sync_data`, `buffered/read_line`, `decode_stream/encode_stream`, `watch/watch_with_limits/close_watcher`, `with_file/with_temp_dir` | runtime 実装と整合 |
-| 正式 API（契約固定） | `log_io` | 具体型、`Result<(), Diagnostic>`、`audit`効果とnative ABIは[§6.6](#66-log_ioの現行物理abi)とP50の確定契約に従う |
-| 計画 API | `IoOpenMode` / `IoHandle` / `IoLogEvent` を用いる効果ハンドラ正準 API、`batch_process_files` / `stream_file_contents` / `IoPool`、`track_resources` 系デバッグ API | 後続フェーズで導入 |
-
-旧表の`log_io`に対する「正式 API（実装進行中）」「仕様契約を先行固定」という記載は履歴として扱う。現在のdirect-call契約は[2026-09-12のP50設計判断](decisions/p50-io-portable-std-test-only-001-architecture-decision.md)に固定されている。同判断が対象としたDarwin arm64 native AOTと、MIR・JIT・他OS・Wasm等への非昇格は区別する。この更新は、計画中の高位handlerを提供済みとするものではない。
+| 計画 API | `IoOpenMode` / `IoHandle` を用いる効果ハンドラ正準 API、`batch_process_files` / `stream_file_contents` / `IoPool`、`track_resources` 系デバッグ API | 後続フェーズで導入 |
 
 **2026-04-21の実装記録。** 次の注記は、記載日のfixed pipelineと計画APIの境界を残したものである。
 
 > **current contract と計画 API の境界**:
-> 2026-04-21 時点の current fixed pipeline owner は `Reader` / `Writer` / `copy` / `with_reader` / `with_writer` / `decode_stream` / `encode_stream` / `watch` 系と `log_io` の direct-call path です。本章にある `perform Io.*` は高位 virtualization の正準形を示す **計画 API** であり、現時点で source-level current truth として一律に実装済みとはみなしません。
+> 2026-04-21 時点の current fixed pipeline owner は `Reader` / `Writer` / `copy` / `with_reader` / `with_writer` / `decode_stream` / `encode_stream` / `watch` 系の direct-call path です。本章にある `perform Io.*` は高位 virtualization の正準形を示す **計画 API** であり、現時点で source-level current truth として一律に実装済みとはみなしません。
 
 引用中の「現時点」は2026-04-21を指す。現在の個別direct-call契約は後続のAPI・物理ABIの節で確認し、高位handlerの型・対応モデルは§3.1〜§3.3を計画として読む。移行中の実装名、公開名、利用環境、証拠の時点の照合は実行台帳F06で追跡する。
 
@@ -96,8 +93,7 @@ I/Oの成熟度を記した時点とAPIごとの提供範囲、公開名・効�
 | --- | --- | --- | --- |
 | `std.io` | 同期 I/O 実体、`Reader` / `Writer`、watcher、text stream 連携 | `copy`, `with_reader`, `sync_all`, `watch_with_limits`, `decode_stream` | `libraries/std/io/src/*` |
 | `std.path` | パス抽象、正規化、結合、検証、glob | `path`, `join`, `normalize`, `glob`, `normalize_path_str` | [`std.path`](../path/reference.md) |
-| `std.errors.diagnostic` / `std.system.diagnostics` | `Diagnostic` 基本モデル、`metadata.io.*` / `unicode.*` キーの診断射影 | `IoError::into_diagnostic`, render / sink | [`std.errors`](../errors/reference.md), [`std.system`](../system/reference.md) |
-| `std.system.audit` | `audit_id` / `change_set` / `io.*` metadata naming | `log_io`, watcher / stream 監査 | [`std.system`](../system/reference.md) |
+| `std.errors.diagnostic` / 診断の出力 | `Diagnostic` 基本モデル、`metadata.io.*` / `unicode.*` キーの診断射影 | `IoError::into_diagnostic`, render / sink | [`std.errors`](../errors/reference.md), [`std.system`](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 | `std.concurrency.*` | watcher transport、async bridge、timeout / pool 運用 | async read / write bridge, channel, stream | [`std.concurrency`](../concurrency/reference.md) |
 
 ### 3.1 効果ハンドラ正準 API（計画 API）
@@ -115,7 +111,6 @@ effect Io : io {
   operation write : (IoHandle, bytes) -> Result<int, IoError>
   operation flush : IoHandle -> Result<(), IoError>
   operation close : IoHandle -> Result<(), IoError>
-  operation log : IoLogEvent -> Result<(), Diagnostic>
 }
 ```
 
@@ -123,19 +118,17 @@ effect Io : io {
 - `open` / `read` / `write` / `flush` / `close` を最小 operation とし、高位 API はこれらへ正規化される。
 - 操作の入出力と型の役割は本章を正本とする。公開する型の表現は下のオープン指定を保持できることを条件とする。
 
-`log`は監査・診断統合との互換点とする。テストで提供元を選んだスコープの中では、対応する操作をその提供元に渡す。未対応の操作は操作名付きの診断で失敗し、実I/Oへ移るにはテスト側の明示的な委譲を要する。書き込み後の `flush` が失敗した場合も、スコープの終了時に `close` を一度試みる。
-
 操作節から同じ `Io` 操作を実行すると、外側のハンドラーを探す。対応する外側のハンドラーがなければ既定の提供元へ渡し、実I/Oに必要な権限とStageを検査する。継続を再開した計算は、捕捉された時点のハンドラーで次の操作を処理する。 [効果の再委譲](../../../spec/control/effects.md#effect_emission_and_latent_set)
 
 補足:
 
 実験機能を有効にしたMIRとmacOS arm64のLLVM AOTで、利用者のハンドラーによる捕捉と、未捕捉の標準 `Io` 操作を既定の提供元へ渡す経路を確認している。`reml test --engine mir --experimental-effects --effect-stage beta --capability runtime.io --io-fixture fixture.json example.reml` では、第3.4節のフィクスチャを `open`、`read`、`write`、`flush`、`close` から利用できる。macOS arm64では対応するネイティブランタイムを使い、同じ指定を `--engine aot` でも実行できる。
 
-実ファイル操作では、読み取り時は `io.fs.read`、書き込み時は `io.fs.write` を安定Stageで検査する。`open` は親ディレクトリ指定を含むパスを拒否する。`Io.log` は `audit.emit` をBeta以上で検査して、監査に `IoLogEvent` の内容を記録する。`close` は終了処理の成否にかかわらず対象の `IoHandle` を失効させる。ネイティブAOTの `deterministic` プロファイルで `Io.open` を使う場合は、フィクスチャを明示する。
+実ファイル操作では、読み取り時は `io.fs.read`、書き込み時は `io.fs.write` を安定Stageで検査する。`open` は親ディレクトリ指定を含むパスを拒否する。`close` は終了処理の成否にかかわらず対象の `IoHandle` を失効させる。ネイティブAOTの `deterministic` プロファイルで `Io.open` を使う場合は、フィクスチャを明示する。
 
 表示や入力検証に使うパスの事前検査は `std.path.resolve_under_lexically(root, child)` で行う。ルートを制約して実ファイルを開く場合は、[§5.3.1](#531-ルートを制約した読み取り)の `DirectoryRoot` を使う。 [字句検査と実体の検査](../path/reference.md#3-セキュリティヘルパ) [ルートを制約したI/Oの設計](decisions/rationale.md#n81-パスの事前検査とルートを制約したio)
 
-CLIの実行結果を `--outcome` で保存すると、MIRとネイティブAOTは標準 `Io` の既定提供元の監査を `audit` に記録する。`Io.log` の記録は `io.effect.log` で、`metadata.severity` は `Info` などの列挙子名の文字列となる。任意フィールドの欠落は `null` で表す。同期の実ファイル操作は、許可時に `io.effect.operation` の `blocking` が `true` となり、拒否時は `false` となる。ネイティブAOTが1 MiBの監査保存上限に達した場合は、完全な記録に続けて `execution.standard_io_audit_truncated` を一度記録する。
+CLIの実行結果を `--outcome` で保存すると、MIRとネイティブAOTは標準 `Io` の既定提供元の監査を `audit` に記録する。同期の実ファイル操作は、許可時に `io.effect.operation` の `blocking` が `true` となり、拒否時は `false` となる。ネイティブAOTが1 MiBの監査保存上限に達した場合は、完全な記録に続けて `execution.standard_io_audit_truncated` を一度記録する。
 
 ### 3.2 基本型
 
@@ -149,26 +142,15 @@ pub enum IoOpenMode =
   | CreateWith(FileOptions)
 
 pub type IoHandle = opaque
-
-pub type IoLogEvent = {
-  operation: string,
-  path: Option<Path>,
-  bytes: Option<u64>,
-  capability: Option<CapabilityId>,
-  severity: LogLevel,
-  message: Option<string>,
-}
 ```
 
 | 型 | モデル内の役割 | 読み合わせる契約 |
 | --- | --- | --- |
 | `IoOpenMode` | オープン指定を提供元へ伝える。上の5種類は代表例 | 下の変換規則と§3.3の`create`の対応 |
 | `IoHandle` | runtimeが管理するopaqueな資源の識別 | fd / handleを直接公開しない規則と`close`の対応 |
-| `IoLogEvent` | 操作名・path・byte数・capability・severity・messageのモデル | 監査metadataへの展開と、`Io.log` / `log_io`の対応 |
 
 - `IoOpenMode.CreateWith(options)` は `FileOptions` を提供元へ渡す。追記を有効にしてファイルを作る場合も、追記指定と作成操作の意味を保持する。提供元は [FileOptionsの検証規則](#5-ファイルストリーム契約) に従う。
 - `IoHandle` は runtime 内部で `File` / `Reader` / `Writer` 識別子に対応する opaque 値であり、fd / handle を利用者へ直接露出しない。
-- `IoLogEvent` は `log_io` が構築する監査ペイロードの最小項目を表し、`metadata.io.*` へ展開される。
 
 ここでの型の役割と、Reml公開型としての登録、値を生成・保持・解放する入口、Rust内部の表現を区別する。内部のraw IDやstructの存在だけから、同じ形の公開constructorやrecordの構築方法を補わない。
 
@@ -185,7 +167,6 @@ pub type IoLogEvent = {
 | `Writer.flush` | `perform Io.flush(handle)` | `io.fs.write`, `StageRequirement::AtLeast(Stable)` | 書き込み結果とは独立して成功・失敗を返す |
 | `with_reader` / `with_writer` | `perform Io.close(handle)` を `defer` で保証 | `io.fs.read` / `io.fs.write`, `StageRequirement::AtLeast(Stable)` | 既存の解放保証を維持 |
 | `copy(reader, writer)` | `Io.read` + `Io.write` のループ | `io.fs.read`, `io.fs.write`, `StageRequirement::AtLeast(Stable)` | `metadata.io.helper = "copy"` を継承 |
-| `log_io(...)` | `perform Io.log(event)` | `audit.emit`, `StageRequirement::AtLeast(Beta)` | 監査キーを維持し handler 情報を追加 |
 
 標準 `Io` のハンドラーが有効なスコープでは、`std.io.open` と `std.io.stream.open_reader` は `Io.open(path, Read)`、`std.io.create` と `std.io.stream.open_writer` は `Io.open(path, CreateWith(options))` として捕捉できる。呼び出し先の関数がこれらのAPIを使ったときも、呼び出し元のハンドラーが受け取る。ハンドラーが成功した `IoHandle` で再開した場合、呼び出し元は `File` として受け取る。
 
@@ -199,13 +180,11 @@ pub type IoLogEvent = {
 
 可変バッファ版の `read` は `Io.read` が返したバイトを `Buffer<u8>` の先頭に反映し、長さと未使用の末尾を保つ。空バッファでは提供元を呼ばず、EOFでは内容を保って `Ok(0)` を返す。標準 `Io` から取得した資源を使う `copy` は、読み取ったバイト列の部分書き込みを残りの位置から繰り返す。書き込みがゼロ件なら `WriteZero` を返し、EOFまで転送できたら `flush` の結果を確認する。スコープ付き資源の解放は取得元の `with_reader` または `with_writer` が担う。
 
-`log_io` は入力を検証した後、標準 `Io` ハンドラーが有効なら `Io.log` に `IoLogEvent` を渡す。`operation` と `path` は呼び出しの引数から取り、`severity` は `LogLevel.Info` とする。`message` には `Duration` を含む監査メッセージを入れる。操作節が `Ok(())` で再開した後、または操作節がない場合は、指定した `AuditSink` にそのメッセージを含む `Diagnostic` を一回渡す。操作節が `Err` で再開した場合はその診断を返し、継続を放棄した場合と同様にsinkを呼ばない。この接続はMIRとmacOS arm64 LLVM AOTで確認した。
-
 この表は **意味論上の正準化先** を示します。current implementation では、少なくとも次の読み分けを行います。
 
 **direct-callと計画の提供範囲。**
 
-* 標準ハンドラーのない `with_reader` / `with_writer`、従来のReaderとWriterだけを使う `copy`、`log_io` は現在の直接呼び出しを使う。
+* 標準ハンドラーのない `with_reader` / `with_writer`、従来のReaderとWriterだけを使う `copy` は現在の直接呼び出しを使う。
 * `perform Io.*` は高位 effect virtualization が安定化した後の source-level canonical path
 * したがって、本表は「今日すぐ `perform Io.*` を書けば fixed pipeline で同等に動く」という保証ではなく、surface normalization の目標形を示す
 
@@ -215,9 +194,9 @@ pub type IoLogEvent = {
 
 `resume(v)`へ渡す値の型と、再開先が完了して`resume(v)`式へ返す値の型は別に確認する。正準のperform構文、探索・評価順、ワンショット再開と残余効果は[E.2.6](../../../spec/control/effects.md#effect_line_ordering)と[Io仮想化ドラフト](../../../spec/control/suspended-computation.md#e28-io-効果io-仮想化ドラフト)に従う。`Io`を捕捉したことだけで`security` / `audit` / `io.blocking`等の残余効果がなくなるとはしない。
 
-**権限・Stageと照合事項。** 表の個別Capability IDとStage、ドラフトのrealm `runtime.io`、要求の宣言と実際のgrantは分けて確認する。Stage・Capability検証の正本は[std.system §22](../system/reference.md#22-stdsystemruntime-stage-と-capability-検証)を参照する。
+**権限・Stageと照合事項。** 表の個別Capability IDとStage、ドラフトのrealm `runtime.io`、要求の宣言と実際のgrantは分けて確認する。Stage・Capability検証の正本は[std.system §22](../../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証)を参照する。
 
-`flush`の独立した失敗、`log_io`の引数と`Io.log(event)`、mode変換が保持する情報、公開型・operation・providerとStageの対応は実行台帳F344で照合する。
+`flush`の独立した失敗、mode変換が保持する情報、公開型・operation・providerとStageの対応は実行台帳F344で照合する。
 
 ### 3.4 テストのファイルI/Oフィクスチャ
 
@@ -337,7 +316,6 @@ pub type IoError = {
   message: string,
   path: Option<Path>,
   operation: Option<string>,
-  capability: Option<CapabilityId>,
   read_exact_eof: Option<{ partial: bytes, requested: int }>,
 }
 
@@ -365,7 +343,7 @@ pub enum IoErrorKind = {
 
 **公開エラーと内部文脈。** レコード宣言は、利用者が読み取る情報の形を示す。生成権限と内部情報の境界は次の規則で定める。
 
-- `IoError` はI/O operationだけが生成できるnominal readonly recordである。利用者は6 fieldを読み取れるが、record literalから偽造できない。
+- `IoError` はI/O operationだけが生成できるnominal readonly recordである。利用者は5 fieldを読み取れるが、record literalから偽造できない。
 - 標準のファイルストリームと一括テキスト操作では、`operation` に失敗を検出した段階を、`path` にその段階の対象ファイルを保持する。ファイルハンドルは取得時に指定されたパスを保持し、ハンドルの解放後も `IoError.path` を参照できる。パスを持たないストリームでは `path` は `None` になり得る。
 
 | 失敗した段階 | `IoError.operation` | `IoError.path` |
@@ -748,9 +726,9 @@ pub type WatchLimits = {
 バッファ、文字コード変換、変更通知を利用するときは、表示・診断・通知配送を担当する次の API と合わせて読む。
 
 - `buffered` は I/O バッファの意味論を扱い、表示整形の責務は持たない。
-- `decode_stream` / `encode_stream` は text 境界だが、error 表示そのものは `std.system.diagnostics` と `std.io.print` を参照する。
+- `decode_stream` / `encode_stream` は text 境界だが、error 表示そのものは診断の出力と `std.io.print` を参照する。
 
-表示と診断は [§5.4](#54-bounded-whole-input-と表示) と [`std.system.diagnostics`](../system/reference.md) を参照する。
+表示と診断は [§5.4](#54-bounded-whole-input-と表示) と [診断の出力](../../../runtime/reference/diagnostics-audit-capabilities.md) を参照する。
 
 **ファイル監視の配送と終了**
 
@@ -921,36 +899,6 @@ LLVM のネイティブ実行では、ワーカーで実行中のタスクが `T
 
 現在のproviderと公開MIRを照合する課題は実行台帳のF355で追跡する。MIRで結果・scope外拒否・ファイルへの副作用を確認しても、それだけでnativeのclose回数やARCのowner収支を検証したことにはならない。
 
-### 6.6 `log_io`の現行物理ABI
-
-本節は、[§7の公開署名](#7-リソース解放監査非同期統合)をnative direct-callへ接続する際の引数表現・検証・結果を定める。監査payloadとsinkの公開契約は[`std.system.audit`](../system/reference.md)を参照する。
-
-**引数の表現とcall限定の借用**
-
-current canonical native direct-call providerは`event: reml_string_t`、`path: pointer`、`duration: pointer`、`sink: pointer`をcall中だけ借用し、owned `Result<(), Diagnostic>` pointerを返す。`path`はnullable `Option<Path>` carrier、`duration`は正準`Duration { seconds, nanos }` record、`sink`は`AuditSink` closureである。LLVMのReml向け入口では、sinkへの引数と返却値の `Diagnostic` にフィールド名の構造順を使う。Cの直接呼び出しでは従来の宣言順を使う。
-
-**sinkを呼ぶ前の入力検証**
-
-- event/pathの不正長、Duration field・範囲、sink種別の不整合はsink呼出前に`io.audit.invalid_input`として拒否する。
-
-**sinkへの配送と結果の正規化**
-
-- providerは23-field Diagnosticを構築し、sinkを1引数でちょうど1回呼ぶ。sinkの`Ok(Unit)`をそのまま成功とし、`Err(AuditError)`、null、非Resultを`io.audit.delivery_failed` Diagnosticへ正規化する。
-
-次の表は、入力検証で拒否する場合と、sinkへ配送した後の結果を区別する。
-
-| 段階・sink呼出し | 返却値 |
-| --- | --- |
-| 上記の引数検証で拒否し、sinkを呼ばない（0回） | `io.audit.invalid_input` の `Diagnostic` を持つ失敗Result |
-| sinkを1回呼び、`Ok(Unit)` を受け取る | 成功のowned Result |
-| sinkを1回呼び、`Err(AuditError)`・null・非Resultを受け取る | `io.audit.delivery_failed` の `Diagnostic` を持つ失敗Result |
-
-**入力と返却値の所有権**
-
-- providerはevent/path/duration/sinkを呼び出し終了後に保持せず、暗黙の標準出力fallbackを行わない。配送する診断のメッセージは独立した所有値で、sinkで保持できる。成功値と失敗Diagnosticは独立したowned返却値である。
-
-具体型・`audit`効果・native ABIの既決事項は[P50の確定判断](decisions/p50-io-portable-std-test-only-001-architecture-decision.md)を参照する。Rust内部の`IoAuditRecord` / `IoAuditSink`、構造化metadataとsinkの結果検証、providerの値域・所有権・各targetの照合は実行台帳のF356で追跡し、内部型や検査値を新しい公開契約へ読み替えない。
-
 ### 6.7 動的Reader/Writerのtrait method ABI
 
 この節は、[§5.2で生成する動的resource](#52-reader_open--writer_create-の現行物理-abi)の4 methodを扱う。次節のstream関数とは、入力Bytesを更新するか、新しいBytesを返すか、部分成功をどう扱うかを区別して読む。
@@ -1069,7 +1017,6 @@ type ScopeGuard<T> = new {
 fn guard<T>(value: T, on_drop: fn(T)) -> ScopeGuard<T>
 fn into_inner<T>(guard: ScopeGuard<T>) -> T
 
-fn log_io(event: string, path: Option<Path>, duration: Duration, audit: AuditSink) -> Result<(), Diagnostic> !{audit}
 ```
 
 **解放責任とproviderごとの実現方法**
@@ -1089,9 +1036,6 @@ fn log_io(event: string, path: Option<Path>, duration: Duration, audit: AuditSin
 **非同期統合と監査envelopeの正本**
 
 - 非同期 I/O ブリッジ (`async_read`, `async_write`, `batch_process_files`, `stream_file_contents`, `IoPool`) は [`std.concurrency`](../concurrency/reference.md) を通じて `std.concurrency.*` を正本とし、本章では同期 API からの境界だけを定義する。
-- `log_io` は `Duration`、`audit_id`、`change_set` を含む監査テンプレートの入口であり、詳しい envelope 契約は [`std.system`](../system/reference.md) を通じて `std.system.audit` を参照する。
-
-`log_io`の具体的な引数・効果・一回配送と返却値は[§6.6](#66-log_ioの現行物理abi)を参照する。統合先の詳細な責務は次節の表に従う。
 
 ### 7.1 `std.io` の外側へ送るもの
 
@@ -1100,8 +1044,8 @@ fn log_io(event: string, path: Option<Path>, duration: Duration, audit: AuditSin
 | 責務と正本 | 章への入口 |
 | --- | --- |
 | scheduler、pool、queue、backpressure の正本は `std.concurrency.*`。 | [`std.concurrency`](../concurrency/reference.md) |
-| diagnostics transport や sink の正本は `std.system.diagnostics`。 | [`std.system`](../system/reference.md) |
-| audit event 名、metadata naming、相関値の正本は `std.system.audit`。 | [`std.system`](../system/reference.md) |
+| diagnostics transport や sink の正本は診断の出力。 | [`std.system`](../../../runtime/reference/diagnostics-audit-capabilities.md) |
+| audit event 名、metadata naming、相関値の正本は監査の記録。 | [`std.system`](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 | platform 固有の file handle や watcher backend は `std.platform.*` または internal 実装側を参照する。 | [`std.platform`](../platform/reference.md) |
 
 <a name="10-公開mir-scoped-copy-slice"></a>
@@ -1141,7 +1085,6 @@ fn log_io(event: string, path: Option<Path>, duration: Duration, audit: AuditSin
 | 目的と入口 | 読み取る内容 |
 | --- | --- |
 | [Remlプログラミング V09](../../../docs/books/programming/volumes/V09-files-practical-cli.md) | 第9章でパスの制約、設定の読み取りと検証、失敗の扱いを辿る |
-| 設定読み込みの代表例：[config_load/canonical.reml](../../../tests/examples/practical/std_system_config/config_load/canonical.reml) | `BufferedReader<R>` と `Config.parse_yaml_stream` の最小入口。I/Oの失敗と設定decodeの失敗を、外側の `IoError` と内側の `Diagnostic` で区別する |
 | scoped copyの代表例：[file_copy/canonical.reml](../../../tests/examples/practical/std_io/file_copy/canonical.reml) | `with_reader` / `with_writer` / `copy` と `sandbox_path` の接続。資源を使うscope、pathの型とsandbox判定の扱いを確認する |
 
 **実行前に確認すること**
@@ -1206,7 +1149,7 @@ Prelude の `print` と `println` はそれぞれ `std.io.print` と `std.io.pri
 - `reml run` と `reml build` が標準エラーへ実行診断を書き込めなかった場合も、元の実行結果と終了値を保持する。`--outcome` には元の診断を記録する。
 - `CliCommand<T>` と `CliError` の意味論は [`std.system`](../system/reference.md) の `std.system.cli` 節を参照し、本節では表示順とテキスト整形を正本として扱う。
 
-型と解析結果は[std.system §33](../system/reference.md#33-型付きcliと環境照会)、CLI診断のenvelope・transportは[std.system §34](../system/reference.md#34-stdsystemdiagnostics-cli-診断と監査)を読み合わせる。文字列を出力する関数と、解析失敗を診断へ写して整形する処理を分けて確認する。
+型と解析結果は[std.system §33](../system/reference.md#33-型付きcliと環境照会)、CLI診断のenvelope・transportは[std.system §34](../../../runtime/reference/diagnostics-audit-capabilities.md#34-stdsystemdiagnostics-cli-診断と監査)を読み合わせる。文字列を出力する関数と、解析失敗を診断へ写して整形する処理を分けて確認する。
 
 出力の型・効果・ownerとengine / target、ヘルプ生成・hint・診断への写像の実装対応は実行台帳のF361で追跡する。個別の出力結果や過去の検証記録だけで、CLI整形全体や全環境の対応完了を判断しない。
 
@@ -1253,8 +1196,8 @@ Prelude の `print` と `println` はそれぞれ `std.io.print` と `std.io.pri
 | 責務 | 読み替える正本 |
 | --- | --- |
 | 診断の基本モデル・公開構造 | [std.errorsの`std.errors.diagnostic`](../errors/reference.md#8-stderrorsdiagnostic) |
-| 診断の提示・収集・report / transport | [std.systemの`std.system.diagnostics`](../system/reference.md#1-位置付け) |
-| 監査イベント・相関値・metadata | [std.systemの`std.system.audit`](../system/reference.md#6-stdsystemaudit-auditenvelope) |
+| 診断の提示・収集・report / transport | [診断の出力](../system/reference.md#1-位置付け) |
+| 監査イベント・相関値・metadata | [監査の記録](../../../runtime/reference/diagnostics-audit-capabilities.md#6-stdsystemaudit-auditenvelope) |
 | 非同期I/Oのtransport・pool等 | [std.concurrencyの`std.concurrency.*`](../concurrency/reference.md) |
 
 **旧resource記述の扱い**

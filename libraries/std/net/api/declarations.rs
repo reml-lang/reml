@@ -37,7 +37,6 @@ const NET_ERROR: &[&str] = &[
     "PermissionDenied",
     "ProtocolViolation",
     "Unsupported",
-    "CapabilityDenied",
 ];
 
 pub fn catalog_contract() -> StdlibContractV3 {
@@ -301,14 +300,7 @@ fn constructor(owner: &str, path: &str, tag: u32) -> SurfaceCatalogEntry {
 
 fn net_error_constructor(variant: &str, tag: u32) -> SurfaceCatalogEntry {
     let path = format!("NetErrorKind::{variant}");
-    let mut surface = constructor("NetErrorKind", &path, tag);
-    if variant == "CapabilityDenied" {
-        let SurfaceDeclaration::Constructor(declaration) = &mut surface.declaration else {
-            unreachable!("NetErrorKind constructor");
-        };
-        declaration.parameters.push(named("CapabilityCheckError"));
-    }
-    surface
+    constructor("NetErrorKind", &path, tag)
 }
 fn named(path: &str) -> TypeExpr {
     TypeExpr::Named {
@@ -355,7 +347,7 @@ mod tests {
                 .iter()
                 .filter(|s| s.category == StdlibCategory::Constructor)
                 .count(),
-            41
+            40
         );
         let net_error = c
             .surfaces
@@ -369,7 +361,7 @@ mod tests {
         else {
             panic!("NetErrorKind must be a closed sum")
         };
-        assert_eq!(constructors.len(), 10);
+        assert_eq!(constructors.len(), 9);
         let mut tags = c
             .surfaces
             .iter()
@@ -394,7 +386,6 @@ mod tests {
                 ("NetErrorKind::PermissionDenied", Some(6)),
                 ("NetErrorKind::ProtocolViolation", Some(7)),
                 ("NetErrorKind::Unsupported", Some(8)),
-                ("NetErrorKind::CapabilityDenied", Some(9)),
             ]
         );
         assert!(c.surfaces.iter().all(|surface| surface.aliases.is_empty()));

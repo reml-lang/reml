@@ -430,7 +430,7 @@ use std.io as IO
 trait Reader { fn read(self: Self, buf: bytes) -> Result<int, IoError>; }
 type Local = new int
 impl Reader for Local { fn read(self: Local, buf: bytes) -> Result<int, IoError> = Ok(0) }
-fn invalid(value: Local) -> Result<BufferedReader<Local>, IoError> !{io, write, io_blocking} { IO.buffered(value, 256) }
+fn invalid(value: Local) -> Result<BufferedReader<Local>, IoError> !{io, write, io.blocking} { IO.buffered(value, 256) }
 "#,
     );
     assert!(
@@ -447,20 +447,17 @@ fn invalid(value: Local) -> Result<BufferedReader<Local>, IoError> !{io, write, 
 fn p50_io_canonical_signatures_use_concrete_types_and_effects() {
     let report = check(
         r#"
-fn open_file(path: Path) -> Result<File, IoError> !{io, io_blocking} {
+fn open_file(path: Path) -> Result<File, IoError> !{io, io.blocking} {
   std.io.open(path)
 }
-fn create_file(path: Path, options: FileOptions) -> Result<File, IoError> !{io, io_blocking} {
+fn create_file(path: Path, options: FileOptions) -> Result<File, IoError> !{io, io.blocking} {
   std.io.create(path, options)
 }
-fn decode(reader: Reader, options: TextDecodeOptions) -> Result<string, Diagnostic> !{io, io_blocking, write} {
+fn decode(reader: Reader, options: TextDecodeOptions) -> Result<string, Diagnostic> !{io, io.blocking, write} {
   std.io.decode_stream(reader, options)
 }
-fn encode(writer: Writer, text: string, options: TextEncodeOptions) -> Result<int, Diagnostic> !{io, io_blocking, write} {
+fn encode(writer: Writer, text: string, options: TextEncodeOptions) -> Result<int, Diagnostic> !{io, io.blocking, write} {
   std.io.encode_stream(writer, text, options)
-}
-fn audit(event: string, path: Option<Path>, duration: Duration, sink: AuditSink) -> Result<Unit, Diagnostic> !{audit} {
-  std.io.log_io(event, path, duration, sink)
 }
 "#,
     );
@@ -468,9 +465,8 @@ fn audit(event: string, path: Option<Path>, duration: Duration, sink: AuditSink)
 }
 
 #[test]
-fn p50_io_rejects_legacy_generic_log_and_invalid_buffered_types() {
+fn p50_io_rejects_invalid_buffered_types() {
     for source in [
-        "fn invalid(event: string, path: int, duration: int, sink: int) -> Unit { std.io.log_io(event, path, duration, sink) }",
         "fn invalid(value: int) -> Result<BufferedReader<int>, IoError> { std.io.buffered(value, 256) }",
     ] {
         let report = check(source);
@@ -482,27 +478,27 @@ fn p50_io_rejects_legacy_generic_log_and_invalid_buffered_types() {
 fn p50_io_second_slice_checks_seven_canonical_signatures_and_effects() {
     let report = check(
         r#"
-fn opened_reader(path: string) -> Result<Reader, IoError> !{io, io_blocking} {
+fn opened_reader(path: string) -> Result<Reader, IoError> !{io, io.blocking} {
   std.io.reader_open(path)
 }
-fn created_writer(path: string) -> Result<Writer, IoError> !{io, io_blocking} {
+fn created_writer(path: string) -> Result<Writer, IoError> !{io, io.blocking} {
   std.io.writer_create(path)
 }
-fn synced_all(file: File) -> Result<Unit, IoError> !{io, io_blocking, write} {
+fn synced_all(file: File) -> Result<Unit, IoError> !{io, io.blocking, write} {
   std.io.sync_all(file)
 }
-fn synced_data(file: File) -> Result<Unit, IoError> !{io, io_blocking, write} {
+fn synced_data(file: File) -> Result<Unit, IoError> !{io, io.blocking, write} {
   std.io.sync_data(file)
 }
-fn line<R: Reader>(reader: BufferedReader<R>) -> Result<Option<string>, IoError> !{io, io_blocking, write, panic, read} {
+fn line<R: Reader>(reader: BufferedReader<R>) -> Result<Option<string>, IoError> !{io, io.blocking, write, panic, read} {
   std.io.read_line(reader)
 }
 fn reader_callback(reader: Reader) -> Result<int, IoError> { Ok(1) }
 fn writer_callback(writer: Writer) -> Result<int, IoError> { Ok(2) }
-fn scoped_reader(path: Path) -> Result<int, IoError> !{io, io_blocking} {
+fn scoped_reader(path: Path) -> Result<int, IoError> !{io, io.blocking} {
   std.io.with_reader(path, reader_callback)
 }
-fn scoped_writer(path: Path) -> Result<int, IoError> !{io, io_blocking} {
+fn scoped_writer(path: Path) -> Result<int, IoError> !{io, io.blocking} {
   std.io.with_writer(path, writer_callback)
 }
 "#,
@@ -514,7 +510,7 @@ fn scoped_writer(path: Path) -> Result<int, IoError> !{io, io_blocking} {
 fn reader_callback_effects_are_required_for_short_and_line_reads() {
     for source in [
         "fn read(reader: Reader) -> Result<bytes, IoError> !{io, read, write} { std.io.stream.read(reader, 1) }",
-        "fn read(reader: BufferedReader<Reader>) -> Result<Option<string>, IoError> !{io, io_blocking, read, write} { std.io.read_line(reader) }",
+        "fn read(reader: BufferedReader<Reader>) -> Result<Option<string>, IoError> !{io, io.blocking, read, write} { std.io.read_line(reader) }",
     ] {
         let report = check(source);
         assert!(
@@ -570,38 +566,38 @@ fn scoped_io_distinguishes_borrowed_values_from_independent_owners() {
         r#"
 use std.errors.result as Errors
 fn same<T>(value: T) -> T = value
-fn open_other(reader: Reader) -> Result<Reader, IoError> !{io, io_blocking} {
+fn open_other(reader: Reader) -> Result<Reader, IoError> !{io, io.blocking} {
   let _ = reader
   std.io.reader_open("other.txt")
 }
-fn owned(path: Path) -> Result<Reader, IoError> !{io, io_blocking} {
+fn owned(path: Path) -> Result<Reader, IoError> !{io, io.blocking} {
   std.io.with_reader(path, reader => open_other(reader))
 }
-fn immediate(path: Path) -> Result<int, IoError> !{io, io_blocking} {
+fn immediate(path: Path) -> Result<int, IoError> !{io, io.blocking} {
   std.io.with_reader(path, reader => {
     let local = () => { let _ = reader; 42 }
     Ok(local())
   })
 }
-fn read_inside(path: Path) -> Result<bytes, IoError> !{io, io_blocking, write} {
+fn read_inside(path: Path) -> Result<bytes, IoError> !{io, io.blocking, write} {
   std.io.with_reader(path, reader => reader.read_exact(0))
 }
-fn buffer_inside(path: Path) -> Result<Option<string>, IoError> !{io, io_blocking, write, panic, read} {
+fn buffer_inside(path: Path) -> Result<Option<string>, IoError> !{io, io.blocking, write, panic, read} {
   std.io.with_reader(path, reader => {
     let buffer = try Errors.map_error(std.io.buffered(reader, 256), failure => failure.cause)
     std.io.read_line(buffer)
   })
 }
-fn escaped(path: Path) -> Result<Reader, IoError> !{io, io_blocking} {
+fn escaped(path: Path) -> Result<Reader, IoError> !{io, io.blocking} {
   std.io.with_reader(path, reader => Ok(same(reader)))
 }
-fn captured(path: Path) -> Result<fn() -> Reader, IoError> !{io, io_blocking} {
+fn captured(path: Path) -> Result<fn() -> Reader, IoError> !{io, io.blocking} {
   std.io.with_reader(path, reader => Ok(() => { reader }))
 }
-fn buffered_escape(path: Path) -> Result<BufferedReader<Reader>, IoError> !{io, io_blocking, write} {
+fn buffered_escape(path: Path) -> Result<BufferedReader<Reader>, IoError> !{io, io.blocking, write} {
   std.io.with_reader(path, reader => Errors.map_error(std.io.buffered(reader, 256), failure => failure.cause))
 }
-fn failed_buffer_escape(path: Path) -> Result<Option<Reader>, IoError> !{io, io_blocking, write} {
+fn failed_buffer_escape(path: Path) -> Result<Option<Reader>, IoError> !{io, io.blocking, write} {
   std.io.with_reader(path, reader => {
     match std.io.buffered(reader, -1) with
     | Err(failure) -> Ok(Some(failure.reader))
@@ -650,7 +646,7 @@ fn captured(path: Path) -> Result<fn() -> Iter<Result<string, IoError>>, IoError
 fn grouped_with_rejects_escaping_a_scoped_reader() {
     let report = check(
         r#"
-fn escape(first: Path, second: Path) -> Result<Reader, IoError> !{io, io_blocking} {
+fn escape(first: Path, second: Path) -> Result<Reader, IoError> !{io, io.blocking} {
   with std.io.with_reader(first) as a, std.io.with_reader(second) as b {
     let _ = b
     Ok(a)
@@ -687,7 +683,7 @@ fn escape(path: Path) -> Result<Writer, IoError> {
 fn buffered_consumes_the_original_reader_binding() {
     let report = check(
         r#"
-fn reuse(reader: Reader) -> Result<bytes, IoError> !{io, write, io_blocking} {
+fn reuse(reader: Reader) -> Result<bytes, IoError> !{io, write, io.blocking} {
   let _ = std.io.buffered(reader, -1)
   reader.read_exact(1)
 }
@@ -708,7 +704,7 @@ fn read_text_named_input_limit_uses_the_public_signature() {
     let accepted = check(
         r#"
 use std.io as Fs
-fn read(path: Path) -> Result<string, IoError> !{io, io_blocking} {
+fn read(path: Path) -> Result<string, IoError> !{io, io.blocking} {
     Fs.read_text(options: Fs.decode_options_default(), max_input_bytes: 4, path: path)
 }
 "#,
@@ -718,7 +714,7 @@ fn read(path: Path) -> Result<string, IoError> !{io, io_blocking} {
     let invalid = check(
         r#"
 use std.io as Fs
-fn read(path: Path) -> Result<string, IoError> !{io, io_blocking} {
+fn read(path: Path) -> Result<string, IoError> !{io, io.blocking} {
     Fs.read_text(path, limit: 4, Fs.decode_options_default())
 }
 "#,
@@ -731,7 +727,7 @@ fn read(path: Path) -> Result<string, IoError> !{io, io_blocking} {
     let missing = check(
         r#"
 use std.io as Fs
-fn read(path: Path) -> Result<string, IoError> !{io, io_blocking} {
+fn read(path: Path) -> Result<string, IoError> !{io, io.blocking} {
     Fs.read_text(path: path, options: Fs.decode_options_default())
 }
 "#,
@@ -743,20 +739,20 @@ fn read(path: Path) -> Result<string, IoError> !{io, io_blocking} {
 fn p50_filesystem_second_slice_accepts_seven_functions_and_close_impls() {
     let report = check(
         r#"
-fn temporary(prefix: string) -> Result<TempDir, IoError> !{io, io_blocking} {
+fn temporary(prefix: string) -> Result<TempDir, IoError> !{io, io.blocking} {
   std.io.fs.temp_dir(prefix)
 }
-fn descendants(path: Path, depth: uint, entries: uint) -> Result<List<PathBuf>, IoError> !{io, io_blocking} {
+fn descendants(path: Path, depth: uint, entries: uint) -> Result<List<PathBuf>, IoError> !{io, io.blocking} {
   std.io.fs.walk(path, depth, entries)
 }
 fn raw_print(text: string) -> () !{io} { std.io.print(text) }
-fn bytes(path: Path, limit: uint) -> Result<bytes, IoError> !{io, io_blocking} {
+fn bytes(path: Path, limit: uint) -> Result<bytes, IoError> !{io, io.blocking} {
   std.io.read_bytes(path, limit)
 }
-fn input(limit: uint) -> Result<bytes, IoError> !{io, io_blocking} {
+fn input(limit: uint) -> Result<bytes, IoError> !{io, io.blocking} {
   std.io.read_stdin(limit)
 }
-fn text(path: Path, limit: uint, options: TextDecodeOptions) -> Result<string, IoError> !{io, io_blocking} {
+fn text(path: Path, limit: uint, options: TextDecodeOptions) -> Result<string, IoError> !{io, io.blocking} {
   std.io.read_text(path, limit, options)
 }
 fn close_file(file: File) -> Result<Unit, IoError> !{io} {
@@ -774,7 +770,7 @@ fn close_temp(temp: TempDir) -> Result<Unit, IoError> !{io} {
 fn p50_filesystem_second_slice_rejects_invalid_arguments_and_use_after_close() {
     for source in [
         "fn invalid(value: int) -> Result<Unit, IoError> !{io} { std.io.stream.close(value) }",
-        "fn invalid(path: Path) -> Result<bytes, IoError> !{io, io_blocking} { std.io.read_bytes(path, -1) }",
+        "fn invalid(path: Path) -> Result<bytes, IoError> !{io, io.blocking} { std.io.read_bytes(path, -1) }",
         "fn invalid(temp: TempDir) -> Result<Unit, IoError> !{io} { let _ = std.io.stream.close(temp); std.io.stream.close(temp) }",
     ] {
         let report = check(source);
@@ -787,13 +783,13 @@ fn p50_filesystem_slice_checks_eight_canonical_signatures_and_effects() {
     let report = check(
         r#"
 fn stderr_line(text: string) -> () !{io} { std.io.eprintln(text) }
-fn replace(source: Path, destination: Path) -> Result<Unit, IoError> !{io, io_blocking} { std.io.fs.atomic_replace(source, destination) }
-fn copy_path(source: Path, destination: Path) -> Result<uint, IoError> !{io, io_blocking} { std.io.fs.copy_file(source, destination) }
-fn mkdir(path: Path) -> Result<Unit, IoError> !{io, io_blocking} { std.io.fs.create_dir(path) }
-fn stat(path: Path) -> Result<FileMetadata, IoError> !{io, io_blocking} { std.io.fs.metadata(path) }
-fn move_entry(source: Path, destination: Path) -> Result<Unit, IoError> !{io, io_blocking} { std.io.fs.move_path(source, destination) }
-fn entries(path: Path) -> Result<List<PathBuf>, IoError> !{io, io_blocking} { std.io.fs.read_dir(path) }
-fn unlink(path: Path) -> Result<Unit, IoError> !{io, io_blocking} { std.io.fs.remove(path) }
+fn replace(source: Path, destination: Path) -> Result<Unit, IoError> !{io, io.blocking} { std.io.fs.atomic_replace(source, destination) }
+fn copy_path(source: Path, destination: Path) -> Result<uint, IoError> !{io, io.blocking} { std.io.fs.copy_file(source, destination) }
+fn mkdir(path: Path) -> Result<Unit, IoError> !{io, io.blocking} { std.io.fs.create_dir(path) }
+fn stat(path: Path) -> Result<FileMetadata, IoError> !{io, io.blocking} { std.io.fs.metadata(path) }
+fn move_entry(source: Path, destination: Path) -> Result<Unit, IoError> !{io, io.blocking} { std.io.fs.move_path(source, destination) }
+fn entries(path: Path) -> Result<List<PathBuf>, IoError> !{io, io.blocking} { std.io.fs.read_dir(path) }
+fn unlink(path: Path) -> Result<Unit, IoError> !{io, io.blocking} { std.io.fs.remove(path) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -829,14 +825,14 @@ impl Writer for LocalWriter {
   fn write(self: LocalWriter, buf: bytes) -> Result<int, IoError> !{io, write} = Ok(0)
   fn flush(self: LocalWriter) -> Result<Unit, IoError> !{io, write} = Ok(())
 }
-fn open_r(path: Path) -> Result<File, IoError> !{io, io_blocking} { std.io.stream.open_reader(path) }
-fn open_w(path: Path, options: FileOptions) -> Result<File, IoError> !{io, io_blocking} { std.io.stream.open_writer(path, options) }
+fn open_r(path: Path) -> Result<File, IoError> !{io, io.blocking} { std.io.stream.open_reader(path) }
+fn open_w(path: Path, options: FileOptions) -> Result<File, IoError> !{io, io.blocking} { std.io.stream.open_writer(path, options) }
 fn read_file(file: File, size: uint) -> Result<bytes, IoError> !{io, write, panic, read} { std.io.stream.read(file, size) }
 fn exact_local(reader: LocalReader, size: uint) -> Result<bytes, IoError> !{io, write} { std.io.stream.read_exact(reader, size) }
 fn write_file(file: File, bytes: bytes) -> Result<uint, IoError> !{io, write} { std.io.stream.write(file, bytes) }
 fn write_local(writer: LocalWriter, bytes: bytes) -> Result<Unit, IoError> !{io, write} { std.io.stream.write_all(writer, bytes) }
 fn flush_file(file: File) -> Result<Unit, IoError> !{io, write} { std.io.stream.flush(file) }
-fn whole(path: Path, bytes: bytes, options: FileOptions) -> Result<Unit, IoError> !{io, io_blocking} { std.io.write_bytes(path, bytes, options) }
+fn whole(path: Path, bytes: bytes, options: FileOptions) -> Result<Unit, IoError> !{io, io.blocking} { std.io.write_bytes(path, bytes, options) }
 "#,
     );
     assert!(report.violations.is_empty(), "{:?}", report.violations);
@@ -847,7 +843,7 @@ fn p50_filesystem_third_slice_rejects_incorrect_traits_and_arguments() {
     for source in [
         "fn invalid(value: int, size: uint) -> Result<bytes, IoError> !{io, write} { std.io.stream.read(value, size) }",
         "fn invalid(value: int, bytes: bytes) -> Result<Unit, IoError> !{io, write} { std.io.stream.write_all(value, bytes) }",
-        "fn invalid(path: Path, options: FileOptions) -> Result<File, IoError> !{io, io_blocking} { std.io.stream.open_writer(options, path) }",
+        "fn invalid(path: Path, options: FileOptions) -> Result<File, IoError> !{io, io.blocking} { std.io.stream.open_writer(options, path) }",
     ] {
         let report = check(source);
         assert!(!report.violations.is_empty(), "不正な第3 filesystem slice入力を受理した: {source}");
@@ -858,7 +854,7 @@ fn p50_filesystem_third_slice_rejects_incorrect_traits_and_arguments() {
 fn p50_filesystem_fourth_slice_typechecks_write_text_signature() {
     let report = check(
         r#"
-fn write(path: Path, value: string, options: FileOptions) -> Result<Unit, IoError> !{io, io_blocking} {
+fn write(path: Path, value: string, options: FileOptions) -> Result<Unit, IoError> !{io, io.blocking} {
   std.io.write_text_with_options(path, value, options)
 }
 "#,
@@ -866,8 +862,8 @@ fn write(path: Path, value: string, options: FileOptions) -> Result<Unit, IoErro
     assert!(report.violations.is_empty(), "{:?}", report.violations);
 
     for source in [
-        "fn invalid(path: Path, options: FileOptions) -> Result<Unit, IoError> !{io, io_blocking} { std.io.write_text_with_options(path, 1, options) }",
-        "fn invalid(path: Path, value: string, options: FileOptions) -> Result<Unit, IoError> !{io, io_blocking} { std.io.write_text_with_options(options, value, path) }",
+        "fn invalid(path: Path, options: FileOptions) -> Result<Unit, IoError> !{io, io.blocking} { std.io.write_text_with_options(path, 1, options) }",
+        "fn invalid(path: Path, value: string, options: FileOptions) -> Result<Unit, IoError> !{io, io.blocking} { std.io.write_text_with_options(options, value, path) }",
     ] {
         let report = check(source);
         assert!(!report.violations.is_empty(), "不正なwrite_text入力を受理: {source}");

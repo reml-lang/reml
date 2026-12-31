@@ -4,7 +4,7 @@ use reml_contracts::stdlib::{v3::graphics_parameter_ownership, Ownership};
 use super::super::super::{
     coerce_array_literal_to_expected_list, coerce_numeric_literal, decode_limits,
     expand_type_aliases, infer_expr_boxed, infer_lambda_with_expected_signature, read_borrowed_string, untuple_arrow_parameters, unify_with_span,
-    validate_raw_memory_copy_constraint, validate_schema_mapping_literal,
+    validate_raw_memory_copy_constraint,
     validate_std_encode_json_number_constraint, validate_std_math_constraint, Constraint,
     ExpectedLambdaSignature, Expr, ExprKind, InferState, StdApiId, Type, TypedExprDraft,
     TypedExprKindDraft,
@@ -269,13 +269,6 @@ pub(super) fn bind(
         state.solver.substitution(),
         state.violations,
     );
-    if std_api_id
-        == Some(StdApiId::from_canonical_path(
-            "std.encode.schema.prepare_mapping",
-        ))
-    {
-        validate_schema_mapping_literal(expanded_args, typed_args, state);
-    }
     validate_std_math_constraint(
         std_api_id,
         typed_args,
@@ -667,8 +660,6 @@ fn mutable_local_borrow_target<'a>(
     state: &mut InferState<'_, '_>,
 ) -> Option<&'a Type> {
     const MUTABLE_RECEIVER_APIS: &[StdApiId] = &[
-        StdApiId::from_canonical_path("profile.host.capability.request"),
-        StdApiId::from_canonical_path("profile.host.capability.revoke"),
         StdApiId::from_canonical_path("profile.host.event.post"),
         StdApiId::from_canonical_path("profile.host.event.receive"),
         StdApiId::from_canonical_path("profile.host.event.suspend"),

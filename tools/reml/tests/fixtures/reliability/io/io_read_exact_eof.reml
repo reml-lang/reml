@@ -49,7 +49,6 @@ fn from_file(forward: bool) -> Result<bool, IoError> {
     operation write(_, _, _) { panic("open only") }
     operation flush(_, _) { panic("open only") }
     operation close(_, _) { panic("open only") }
-    operation log(_, _) { panic("open only") }
     return value { value }
   })
   let invalid = file.read_exact(-1)
@@ -67,7 +66,6 @@ fn from_file(forward: bool) -> Result<bool, IoError> {
     operation write(_, _, _) { panic("read only") }
     operation flush(_, _) { panic("read only") }
     operation close(_, _) { panic("read only") }
-    operation log(_, _) { panic("read only") }
     return value { value }
   })
   let partial = Fs.stream.read_exact(file, 5)

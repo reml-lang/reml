@@ -11,6 +11,9 @@ python3 dev/examples/check_conformance.py --area source
 | 規則 | 入力 | 期待する結果 |
 | --- | --- | --- |
 | [モジュールと名前解決](../modules.md) | [bnf-usedecl-super-root-invalid](core/module_use/bnf-usedecl-super-root-invalid.reml) | 拒否 `language.use.invalid_super` |
+| [モジュールと名前解決](../modules.md) | [library-layer-names-ok](core/module_use/library-layer-names-ok.reml) | 受理、終了値 0 |
+| [モジュールと名前解決](../modules.md) | [library-module-moved](core/module_use/library-module-moved.reml) | 拒否 `language.module.moved` |
+| [モジュールと名前解決](../modules.md) | [library-module-unknown](core/module_use/library-module-unknown.reml) | 拒否 `language.module.item_unresolved` |
 | [モジュールと名前解決](../modules.md) | [S1-1-B1-E01-module-header](matrix/S1-1-B1-E01-module-header.reml) | 受理 |
 | [モジュールと名前解決](../modules.md) | [S1-1-B2-E02-use-name-conflict](matrix/S1-1-B2-E02-use-name-conflict.reml) | 拒否 `language.use.name_conflict` |
 | [モジュールと名前解決](../modules.md) | [S1-1-B2-E03-reexport-conflict](matrix/S1-1-B2-E03-reexport-conflict.reml) | 拒否 `language.use.name_conflict` |

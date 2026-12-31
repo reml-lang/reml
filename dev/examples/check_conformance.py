@@ -48,7 +48,7 @@ def inventory():
             raise ValueError(f"{name} の対応規則がありません")
         names.add(name)
         paths.add(path)
-    for suite, count in (("core", 85), ("matrix", 394)):
+    for suite, count in (("core", 85), ("matrix", 378)):
         if sum(name.startswith(f"examples/spec_{suite}/") for name in names) != count:
             raise ValueError(f"旧 spec_{suite} は {count} 件です")
     rules = {}

@@ -45,33 +45,6 @@
       "owner": "compiler/frontend/schemas/canonical-language-profile.schema.json"
     },
     {
-      "id": "schema-wire-api-reference",
-      "match": {
-        "surface": "schema",
-        "file": "libraries/std/api/schemas/stdlib-api-reference.schema.json",
-        "kind": "schema-field",
-        "observedName": [
-          "apiId",
-          "baselineStatus",
-          "browserAudit",
-          "canonicalName",
-          "dependencyAlias",
-          "displayName",
-          "generatedAt",
-          "legacyNames",
-          "physicalSurfaces",
-          "publishedCalls",
-          "schemaVersion",
-          "sourcePath",
-          "specOwner",
-          "supplementalCandidateDecisions"
-        ]
-      },
-      "disposition": "justified-exception",
-      "reason": "この版の JSON Schema が規定する外部表現のキー。既存の読み手との互換性を保つ。",
-      "owner": "libraries/std/api/schemas/stdlib-api-reference.schema.json"
-    },
-    {
       "id": "schema-wire-migration",
       "match": {
         "surface": "schema",
@@ -199,8 +172,7 @@
         "observedName": [
           "builtin.std.text.pretty",
           "builtin.std.parse.cst",
-          "builtin.std.parse.run_config",
-          "builtin.std.text.doc"
+          "builtin.std.parse.run_config"
         ]
       },
       "disposition": "justified-exception",
@@ -288,17 +260,6 @@
       "disposition": "justified-exception",
       "reason": "thenは1-1のkeywordであり、std.parseの関数名衝突を避ける限定的な末尾underscoreである。",
       "owner": "spec/grammar/grammar.md + libraries/std/parse/reference.md"
-    },
-    {
-      "id": "spec-encoded-backend-symbol",
-      "match": {
-        "surface": "spec",
-        "namespaceClass": "std",
-        "observedName": "Test_u002Eassert_snapshot"
-      },
-      "disposition": "excluded-context",
-      "reason": "2-16が実装上のencoded backend symbolとして記録した名前で、Reml source向けattributeではない。",
-      "owner": "libraries/std/tools/reference.md"
     },
     {
       "id": "spec-builtin-metavariable",
@@ -464,7 +425,7 @@
       "id": "versioned-json-schema-fields",
       "match": {
         "surface": "schema",
-        "filePattern": "^(?:libraries/std/parse/schemas/std-parse-evidence|libraries/std/api/schemas/stdlib-(?:route-coverage|typed-contract-projection)|tools/lsp/schemas/trait-lsp-source-unavailable)\\.schema\\.json$"
+        "filePattern": "^(?:libraries/std/parse/schemas/std-parse-evidence|compiler/contracts/schemas/stdlib-(?:route-coverage|typed-contract-projection)|tools/lsp/schemas/trait-lsp-source-unavailable)\\.schema\\.json$"
       },
       "disposition": "justified-exception",
       "reason": "既存versioned JSON artifactのwire fieldであり、Reml source identifierのsnake_case規則を適用しない。",

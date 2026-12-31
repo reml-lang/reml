@@ -71,19 +71,6 @@ int main(void) {
   require(reml_unbox_i64(stats->values[1]) == 6, "UTF-8 byte count");
   dec_ref(stats_result);
 
-  const char source_bytes[] = "/// sample\nfn sample() {}";
-  reml_string_t source = {source_bytes, (int64_t)(sizeof(source_bytes) - 1)};
-  void *extracted = reml_std_text_doc_extract_v1(source);
-  require(extracted != NULL && reml_is_ctor_tag(extracted, 0), "doc.extract Ok");
-  void *page = reml_adt_payload(extracted);
-  void *doctest = reml_std_text_doc_run_doctest_v1(page);
-  require(doctest != NULL && reml_is_ctor_tag(doctest, 0), "run_doctest Ok Unit");
-  require(reml_adt_payload(doctest) != NULL, "Unit payload is distinct from None");
-  dec_ref(doctest);
-  dec_ref(extracted);
-  require(reml_std_text_doc_run_doctest_v1(scalar) == NULL,
-          "mismatched DocPage fails closed");
-
   dec_ref(scalar);
   puts("portable text test-only fourth AOT fixture: PASS");
   return 0;

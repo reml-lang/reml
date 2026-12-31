@@ -66,7 +66,7 @@ pub type SyscallCapability = {
 | `audited_syscall` | [std.system](../../std/system/reference.md)の `AuditContext` と統合し、必ず監査ログを発行する |
 | `supports` | 特定システムコールの有効性を判定し、`@cfg` 条件分岐の静的検査支援に利用する |
 
-低レベル宣言の `SyscallArgs` は6要素固定の `[i64; 6]` である。論理的な引数数と、使わないスロットの扱いは OS ごとの提供元で確認する。公開される不透明な `SyscallCapability` の同一性と構築制限は [std.system](../../std/system/reference.md#211-capabilityhandle)で確認する。低レベルの配列、公開型、効果・所有権、`supports` の照会条件の対応は実行台帳F668に残す。
+低レベル宣言の `SyscallArgs` は6要素固定の `[i64; 6]` である。論理的な引数数と、使わないスロットの扱いは OS ごとの提供元で確認する。公開される不透明な `SyscallCapability` の同一性と構築制限は [std.system](../../../runtime/reference/diagnostics-audit-capabilities.md#211-capabilityhandle)で確認する。低レベルの配列、公開型、効果・所有権、`supports` の照会条件の対応は実行台帳F668に残す。
 
 <a name="2-プラットフォーム別ラッパ構造"></a>
 
@@ -174,7 +174,7 @@ pub type SyscallDescriptor = {
 
 ### 監査付き呼び出しの構成
 
-次は、Capability の登録時に構成した `AuditSink` を受け取る補助関数の例である。`SyscallDescriptor` はこの節の冒頭で示した宣言を使う。 [標準の監査先](../../std/system/reference.md#8-stdsystemaudit-auditerror-と-auditpolicy)
+次は、Capability の登録時に構成した `AuditSink` を受け取る補助関数の例である。`SyscallDescriptor` はこの節の冒頭で示した宣言を使う。 [標準の監査先](../../../runtime/reference/diagnostics-audit-capabilities.md#8-stdsystemaudit-auditerror-と-auditpolicy)
 
 ```reml
 fn run_audited_syscall(
@@ -191,9 +191,9 @@ fn run_audited_syscall(
 | 監査ログ | 成功・失敗を問わず出力し、`SyscallError` 発生時もエラー情報を記録する |
 | `sink` | Capability登録時に構成された `AuditSink` を利用する |
 
-`SyscallCapability.audited_syscall` の呼び出し側は `desc` と `thunk` を渡す。実装が登録済みの `sink` を補助関数へ渡す。コンテキストには `new_context(domain, subject, sink)` を使う。コンテキストの生成と `log` の失敗は `AuditError` であり、補助関数の `SyscallError` への変換は別途定める。 [公開の監査コンテキスト](../../std/system/reference.md#12-stdsystemaudit-platform-監査コンテキスト)
+`SyscallCapability.audited_syscall` の呼び出し側は `desc` と `thunk` を渡す。実装が登録済みの `sink` を補助関数へ渡す。コンテキストには `new_context(domain, subject, sink)` を使う。コンテキストの生成と `log` の失敗は `AuditError` であり、補助関数の `SyscallError` への変換は別途定める。 [公開の監査コンテキスト](../../../runtime/reference/diagnostics-audit-capabilities.md#12-stdsystemaudit-platform-監査コンテキスト)
 
-中央 registry で `Mandatory` と分類された監査イベントは、レベルやフィルタで抑止できない。検証・呼出し・送出の処理順序、送出も失敗した場合の結果とエラー情報の保持は実行台帳F671で確認する。 [共通の監査ポリシー](../../std/system/reference.md#8-stdsystemaudit-auditerror-と-auditpolicy)
+中央 registry で `Mandatory` と分類された監査イベントは、レベルやフィルタで抑止できない。検証・呼出し・送出の処理順序、送出も失敗した場合の結果とエラー情報の保持は実行台帳F671で確認する。 [共通の監査ポリシー](../../../runtime/reference/diagnostics-audit-capabilities.md#8-stdsystemaudit-auditerror-と-auditpolicy)
 
 <a name="4-システムエラーと変換"></a>
 

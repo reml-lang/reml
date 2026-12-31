@@ -29,7 +29,6 @@ pub(super) fn resource_callback_can_panic(symbol: &str) -> bool {
             | "reml_std_system_process_with_child_v1"
             | "reml_profile_gpu_with_device_v1"
             | "reml_profile_gui_with_frame_v3"
-            | "reml_std_system_realtime_with_scheduler_v1"
             | "reml_buffer_from_list_checked_v2"
             | "reml_buffer_from_iter_checked_v1"
             | reml_contracts::stdlib::v3::PARALLEL_GENERATE_SYMBOL
@@ -143,8 +142,6 @@ pub(super) fn primitive_can_panic(expr: &MirExpr) -> bool {
     const WITH_CHILD: StdApiId = StdApiId::from_canonical_path("std.system.process.with_child");
     const WITH_GUI_FRAME: StdApiId = StdApiId::from_canonical_path("profile.gui.with_frame");
     const WITH_GPU_DEVICE: StdApiId = StdApiId::from_canonical_path("profile.gpu.with_device");
-    const WITH_SCHEDULER: StdApiId =
-        StdApiId::from_canonical_path("std.system.runtime.realtime.with_scheduler");
     const CHAR_AT: StdApiId = StdApiId::from_canonical_path("std.text.char_at");
     const ARRAY_MAP: StdApiId =
         StdApiId::from_canonical_path(reml_contracts::stdlib::v3::ARRAY_MAP);
@@ -190,7 +187,6 @@ pub(super) fn primitive_can_panic(expr: &MirExpr) -> bool {
                 | WITH_CHILD
                 | WITH_GUI_FRAME
                 | WITH_GPU_DEVICE
-                | WITH_SCHEDULER
                 | CHAR_AT
                 | STRING_CHAR_AT
                 | STRING_SLICE

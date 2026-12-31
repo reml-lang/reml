@@ -2,7 +2,7 @@
 mod arguments;
 mod selection;
 mod smoke;
-pub(super) mod snapshot;
+mod snapshot;
 use super::{first_class, run_test_list, test_error, FirstClassRunRequest};
 use reml_contracts::testing::summary::TestRunErrorStage::Setup;
 use reml_interpreter::TestIoFixture;
@@ -19,7 +19,6 @@ pub(super) fn run(args: &[String]) -> ! {
         mut execution,
         timing,
     } = parsed;
-    let proposal = snapshot::prepare(&mode, &selection, &mut execution, timing.retry);
     let selected = selection::prepare(&mut mode, selection, &mut execution, timing.retry);
     if mode.list {
         run_test_list(
@@ -31,11 +30,6 @@ pub(super) fn run(args: &[String]) -> ! {
         );
     }
     if selected.first_class_requested {
-        for name in ["REML_SNAPSHOT_ROOT", "REML_TEST_FIXTURE_ROOT"] {
-            if let Ok(root) = std::env::var(name) {
-                execution.environment.entry(name.into()).or_insert(root);
-            }
-        }
         let errors = test_error::Context {
             report: &mode.report,
             inputs: &mode.inputs,
@@ -84,7 +78,6 @@ pub(super) fn run(args: &[String]) -> ! {
                 infrastructure_timeout_ms: timing.infrastructure_timeout_ms,
                 cleanup_timeout_ms: timing.cleanup_timeout_ms,
             },
-            proposal.as_ref(),
         );
         std::process::exit(status);
     }

@@ -189,8 +189,6 @@ fn main() -> int {
   let cfg: RunConfig = std.parse.run_config.default()
   let _: ParseResult<int> = std.parse.run(parser, "input", cfg)
   let _: ParseResultWithRest<int> = std.parse.run_partial(parser, "input", cfg)
-  let _: ParseResult<CstOutput<int>> = std.parse.cst.run_with_cst(parser, "input", cfg)
-  let _: ParseResult<CstOutput<int>> = std.parse.cst.run_with_cst_shared(parser, "input", cfg)
   0
 }
 "#,
@@ -707,10 +705,10 @@ fn main() -> int {
 }
 
 #[test]
-fn p50_parse_test_only_026_accepts_full_signatures_and_audit_effect() {
+fn p50_parse_test_only_026_accepts_full_signatures_and_diagnostic_effect() {
     let report = typecheck_source(
         r#"
-fn main() -> int !{audit} {
+fn main() -> int !{diagnostic} {
   let body: Parser<string> = std.parse.string("x")
   let space: Parser<()> = std.parse.hspace0()
   let _: Parser<string> = std.parse.trace(body)

@@ -2,7 +2,7 @@
 
 <a name="realtime-capability-プラグイン--scheduling--high-precision-timers"></a>
 
-精密タイマーと一時的なスケジューラー設定を扱う。提供元が対応する環境と、設定を戻す条件は[タイマーとスケジューリングの公開操作](#タイマーとスケジューリングの公開操作)を参照する。通常の待機やタイマーの公開契約は `std.time` にある。 [標準の待機とタイマー](../../std/time/reference.md#513-clocksleeptimer-と-test-clock) [導入と実行の共通契約](../extension-plugin-runtime.md)
+精密タイマーと一時的なスケジューラー設定を扱う。提供元が対応する環境と、設定を戻す条件は[タイマーとスケジューリングの公開操作](#タイマーとスケジューリングの内部の操作)を参照する。通常の待機やタイマーの公開契約は `std.time` にある。 [標準の待機とタイマー](../../std/time/reference.md#513-clocksleeptimer-と-test-clock) [導入と実行の共通契約](../extension-plugin-runtime.md)
 
 <a name="0-仕様メタデータ"></a>
 
@@ -24,7 +24,7 @@
 
 ## `RealTimeCapability` の操作
 
-次の宣言は低レベル操作を示す。 [公開層との分担](../official-plugins-overview.md) [CapabilityHandle](../../std/system/reference.md#211-capabilityhandle)
+次の宣言は低レベル操作を示す。 [公開層との分担](../official-plugins-overview.md) [CapabilityHandle](../../../runtime/reference/diagnostics-audit-capabilities.md#211-capabilityhandle)
 
 ```reml
 pub type RealTimeCapability = {
@@ -92,7 +92,9 @@ pub type TimerEvent = {
 
 優先度の有効範囲、状態復元、タイマーの同一性・所有・解放、ハンドラの効果・捕捉・寿命と取消しとの競合は、実行台帳の F715で追跡する。
 
-## タイマーとスケジューリングの公開操作
+## タイマーとスケジューリングの内部の操作
+
+Reml から呼ぶ公開 API（`std.system.runtime.realtime`）は2026年12月に外した。提供元は導入と起動ができる。本節は、処理系の内部から使う関数表の契約を示す。
 
 ### 公式ネイティブ提供元
 
@@ -100,13 +102,13 @@ macOS arm64、GNU系Linuxの対応対象、Windows MSVC x64向けの `core.realt
 
 タイマーの型付きABIは `sleep_precise`、`create_timer`、`cancel_timer`、`wait_timer`、`release_timer` を提供する。ホストは `std.time.instant_now()` と共通の単調時計を渡し、予定時刻・実際の開始時刻・実測期間をその時計から取得する。ハンドラーと時計の所有権は提供元へ渡り、登録失敗、取消し、実行終了のどの経路でも一度だけ解放される。`wait_timer` はスレッド終了まで待ち、`release_timer` は取消しと終了待ちを行って登録を除く。ハンドラー自身からの終了待ちと解放は `SelfWait` を返す。 [版付き関数表と型](../../../compiler/contracts/src/realtime_plugin.rs)
 
-公開Remlの `plugin.invoke` からは `clock_resolution` を空の入力で呼べる。Darwinでは `CLOCK_UPTIME_RAW`、GNU系Linuxでは `CLOCK_MONOTONIC` の分解能を `clock_getres` で取得する。Windowsでは `std.time` の単調時計が使う `QueryPerformanceCounter` の周波数を `QueryPerformanceFrequency` で取得する。1ティックをナノ秒に換算し、端数を切り上げる。結果はナノ秒単位で、8バイトのリトルエンディアン整数として返す。ハンドラーが実際に起動する時点には、OSの待機粒度とスレッドのスケジューリングも影響する。 [Rustの単調時計](https://doc.rust-lang.org/stable/std/time/struct.Instant.html#underlying-system-calls) [Windowsの高精度計測](https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps)
+内部の呼び出しでは `clock_resolution` を空の入力で呼べる。Darwinでは `CLOCK_UPTIME_RAW`、GNU系Linuxでは `CLOCK_MONOTONIC` の分解能を `clock_getres` で取得する。Windowsでは `std.time` の単調時計が使う `QueryPerformanceCounter` の周波数を `QueryPerformanceFrequency` で取得する。1ティックをナノ秒に換算し、端数を切り上げる。結果はナノ秒単位で、8バイトのリトルエンディアン整数として返す。ハンドラーが実際に起動する時点には、OSの待機粒度とスレッドのスケジューリングも影響する。 [Rustの単調時計](https://doc.rust-lang.org/stable/std/time/struct.Instant.html#underlying-system-calls) [Windowsの高精度計測](https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps)
 
-上記の対象では、LLVM AOT利用者は `std.system.runtime.realtime` から型付きタイマー操作を呼び出す。登録時にクロージャーが保持する値のうち、ワーカースレッドに渡せることを確認した不変データを保持する。可変参照など、共有を確認できない捕捉値は `InvalidHandler` を返す。モジュール束縛の遅延初期化は起動スレッドの処理であり、ワーカーがモジュール束縛を直接参照すると `wait_timer` が `HandlerFailed` を返す。必要な値は呼び出し側で評価し、クロージャーで捕捉する。ハンドラーのパニックも `HandlerFailed` となる。 [公開操作](../../std/system/reference.md#262-型付きrealtimeタイマー)
+上記の対象では、LLVM AOT 向けの関数表から型付きタイマー操作を呼び出す。登録時にクロージャーが保持する値のうち、ワーカースレッドに渡せることを確認した不変データを保持する。可変参照など、共有を確認できない捕捉値は `InvalidHandler` を返す。モジュール束縛の遅延初期化は起動スレッドの処理であり、ワーカーがモジュール束縛を直接参照すると `wait_timer` が `HandlerFailed` を返す。必要な値は呼び出し側で評価し、クロージャーで捕捉する。ハンドラーのパニックも `HandlerFailed` となる。 [タイマーの内部契約](../../../runtime/reference/diagnostics-audit-capabilities.md#262-型付きrealtimeタイマー)
 
 ### 型付きスケジューリング範囲
 
-公開操作は `std.system.runtime.realtime.with_scheduler`。方針は `RealTimeSchedulingPolicy.Normal`、`Fifo`、`RoundRobin` で、優先度は `i32` とする。通常方針の優先度は0。特権方針の有効範囲と設定可否はOSが決める。操作は `realtime` と `thread`、および本体の効果を持つ。
+操作は `with_scheduler`。方針は `RealTimeSchedulingPolicy.Normal`、`Fifo`、`RoundRobin` で、優先度は `i32` とする。通常方針の優先度は0。特権方針の有効範囲と設定可否はOSが決める。操作は `realtime` と `thread`、および本体の効果を持つ。
 
 Windowsでは `Normal` の優先度0を、現在のプロセス優先度クラス内の `THREAD_PRIORITY_NORMAL` に対応させる。現在のOSスレッドの相対優先度を取得し、スコープの終了時に復元する。`Normal` のその他の優先度は `Setup(InvalidPolicy)`、`Fifo` と `RoundRobin` は `Setup(Unsupported)` を返す。 [Windowsのスレッド優先度](https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities)
 
@@ -140,7 +142,7 @@ pub enum RealTimeErrorKind = Unsupported | PermissionDenied | InvalidPolicy | Ti
 | `DeadlineMissed` | スケジューラが要求を満たせなかった場合に返す |
 | 監査ログ | `audit.log("realtime.schedule", {...})` 等で記録し、`CapabilitySecurity` と整合させる |
 
-監査 context と記録操作の正本は [std.system §12](../../std/system/reference.md#12-stdsystemaudit-platform-監査コンテキスト)、送出失敗と抑止の境界は [同 §8](../../std/system/reference.md#8-stdsystemaudit-auditerror-と-auditpolicy)を参照する。
+監査 context と記録操作の正本は [std.system §12](../../../runtime/reference/diagnostics-audit-capabilities.md#12-stdsystemaudit-platform-監査コンテキスト)、送出失敗と抑止の境界は [同 §8](../../../runtime/reference/diagnostics-audit-capabilities.md#8-stdsystemaudit-auditerror-と-auditpolicy)を参照する。
 
 各操作と失敗種別の対応、`DeadlineMissed` の観測条件は、実行台帳の F716で追跡する。
 
@@ -150,7 +152,7 @@ pub enum RealTimeErrorKind = Unsupported | PermissionDenied | InvalidPolicy | Ti
 
 ## 利用例の設計案
 
-以下は低レベルの構成案である。公開の `with_scheduler` とタイマー操作の署名・効果は、[タイマーとスケジューリングの公開操作](#タイマーとスケジューリングの公開操作)を参照する。
+以下は低レベルの構成案である。公開の `with_scheduler` とタイマー操作の署名・効果は、[タイマーとスケジューリングの公開操作](#タイマーとスケジューリングの内部の操作)を参照する。
 
 | 用途 | 利用の流れ |
 | --- | --- |
@@ -163,7 +165,7 @@ pub enum RealTimeErrorKind = Unsupported | PermissionDenied | InvalidPolicy | Ti
 
 ## 標準ライブラリへの追加案
 
-以下は標準 API への追加を検討した時点の案である。現行の型付きタイマーとスケジューリングは `std.system.runtime.realtime` にある。 [公開の型付きタイマー](../../std/system/reference.md#262-型付きrealtimeタイマー)
+以下は標準 API への追加を検討した時点の案である。現在、公開 API はない。 [内部の型付きタイマー](../../../runtime/reference/diagnostics-audit-capabilities.md#262-型付きrealtimeタイマー)
 
 | 方針・案 | 対象と条件 |
 | --- | --- |

@@ -1,10 +1,9 @@
 //! Deterministic in-process provider for `reml-profile-host`.
 //!
-//! Grants only the capabilities listed in an explicit manifest, with no ambient OS privileges.
-//! The fixture exercises finite limits, provider identity, and the lifecycle
-//! of grants and host resources.
+//! Provides no ambient OS privileges. The fixture exercises finite event queues,
+//! provider identity, and the lifecycle of host resources.
 
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::collections::VecDeque;
 use std::ffi::c_void;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -13,81 +12,14 @@ use crate::abi::{
     into_abi_handle, release_abi_handle, take_abi_handle, with_abi_handle_mut, with_abi_handle_ref,
     AbiHandleKind,
 };
-use crate::availability::{
-    denied, unavailable, unsupported, AvailabilityError, DenialReason, UnavailableReason,
-};
-use crate::parse::ffi::reml_string_t;
-use crate::profile_capability::{availability_status, capability_detail_value};
-use crate::runtime::std_concurrency_runtime::ResourceLimitSet;
 
 mod source_abi;
 pub use source_abi::*;
 
-pub use crate::profile_capability::CapabilityStatus;
-
-static NEXT_HOST_ID: AtomicU64 = AtomicU64::new(1);
-static NEXT_GRANT_ID: AtomicU64 = AtomicU64::new(1);
 static NEXT_EVENT_LOOP_ID: AtomicU64 = AtomicU64::new(1);
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct ResourceLimit {
-    pub maximum_units: u64,
-}
-
-impl ResourceLimit {
-    pub fn bounded(maximum_units: u64) -> Result<Self, HostError> {
-        if maximum_units == 0 {
-            return Err(HostError::new(HostErrorKind::QuotaExceeded));
-        }
-        Ok(Self { maximum_units })
-    }
-}
-
-#[derive(Clone, Debug, PartialEq)]
-enum ManifestLimit {
-    Legacy(ResourceLimit),
-    Source(ResourceLimitSet),
-    Invalid,
-}
-
-impl ManifestLimit {
-    fn validate(&self) -> Result<(), HostError> {
-        let bounded = match self {
-            Self::Legacy(limit) => limit.maximum_units > 0,
-            Self::Source(limits) => {
-                (limits.cpu.is_some() || limits.memory.is_some())
-                    && limits.cpu.as_ref().is_none_or(|cpu| cpu.has_finite_bound())
-                    && limits
-                        .memory
-                        .as_ref()
-                        .is_none_or(|memory| memory.has_finite_bound())
-            }
-            Self::Invalid => return Err(HostError::new(HostErrorKind::HostFailure)),
-        };
-        if bounded {
-            Ok(())
-        } else {
-            Err(HostError::new(HostErrorKind::QuotaExceeded))
-        }
-    }
-}
-
 #[derive(Clone, Debug, Default, PartialEq)]
-pub struct CapabilityManifest {
-    requirements: BTreeMap<String, ManifestLimit>,
-}
-
-impl CapabilityManifest {
-    pub fn require(&self, id: impl Into<String>, limit: ResourceLimit) -> Self {
-        self.with_limit(id.into(), ManifestLimit::Legacy(limit))
-    }
-
-    fn with_limit(&self, id: String, limit: ManifestLimit) -> Self {
-        let mut next = self.clone();
-        next.requirements.insert(id, limit);
-        next
-    }
-}
+pub struct CapabilityManifest;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u32)]
@@ -122,101 +54,8 @@ impl HostError {
     }
 }
 
-#[derive(Debug, PartialEq, Eq)]
-pub struct CapabilityGrant {
-    host_id: u64,
-    grant_id: u64,
-    capability: String,
-}
-
 #[derive(Debug, PartialEq)]
-pub struct Host {
-    id: u64,
-    requirements: BTreeMap<String, ManifestLimit>,
-    grants: BTreeMap<u64, String>,
-}
-
-impl Host {
-    pub fn query(&self, id: &str) -> CapabilityStatus {
-        availability_status(&self.check(id))
-    }
-
-    fn check(&self, id: &str) -> Result<(), AvailabilityError> {
-        let mut error = if id.is_empty() {
-            unavailable(id, UnavailableReason::Indeterminate)
-        } else if id.starts_with("denied.") {
-            denied(id, DenialReason::PolicyDenied)
-        } else if !supported_capabilities().contains(id) {
-            unsupported(id, "reml-profile-host")
-        } else if self.grants.values().any(|capability| capability == id) {
-            return Ok(());
-        } else if self.requirements.contains_key(id) {
-            denied(id, DenialReason::MissingGrant)
-        } else {
-            denied(id, DenialReason::PolicyDenied)
-        };
-        error.profile = Some("reml-profile-host".into());
-        Err(error)
-    }
-
-    pub fn request(&mut self, id: &str) -> Result<CapabilityGrant, HostError> {
-        if id.starts_with("denied.") {
-            return Err(HostError::new(HostErrorKind::Denied));
-        }
-        if !supported_capabilities().contains(id) {
-            return Err(HostError::new(HostErrorKind::Unsupported));
-        }
-        let limit = self
-            .requirements
-            .get(id)
-            .ok_or_else(|| HostError::new(HostErrorKind::Denied))?;
-        limit.validate()?;
-        let grant_id = NEXT_GRANT_ID.fetch_add(1, Ordering::Relaxed);
-        self.grants.insert(grant_id, id.to_string());
-        Ok(CapabilityGrant {
-            host_id: self.id,
-            grant_id,
-            capability: id.to_string(),
-        })
-    }
-
-    pub fn revoke(&mut self, grant: CapabilityGrant) -> Result<(), HostError> {
-        if grant.host_id != self.id || self.grants.get(&grant.grant_id) != Some(&grant.capability) {
-            return Err(HostError::new(HostErrorKind::HostFailure));
-        }
-        self.grants.remove(&grant.grant_id);
-        Ok(())
-    }
-
-    pub fn shutdown(self) -> Result<(), HostError> {
-        if self.grants.is_empty() {
-            Ok(())
-        } else {
-            Err(HostError::new(HostErrorKind::CleanupFailed))
-        }
-    }
-}
-
-pub fn instantiate(manifest: CapabilityManifest) -> Result<Host, HostError> {
-    for (id, limit) in &manifest.requirements {
-        if id.starts_with("denied.") {
-            return Err(HostError::new(HostErrorKind::Denied));
-        }
-        if !supported_capabilities().contains(id.as_str()) {
-            return Err(HostError::new(HostErrorKind::Unsupported));
-        }
-        limit.validate()?;
-    }
-    Ok(Host {
-        id: NEXT_HOST_ID.fetch_add(1, Ordering::Relaxed),
-        requirements: manifest.requirements,
-        grants: BTreeMap::new(),
-    })
-}
-
-fn supported_capabilities() -> BTreeSet<&'static str> {
-    ["clock", "network", "storage"].into_iter().collect()
-}
+pub struct Host;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct EventLoopOptions {
@@ -353,9 +192,6 @@ impl EventLoop {
 enum ProfileHostAbiValue {
     Manifest(CapabilityManifest),
     Host(Host),
-    Grant(CapabilityGrant),
-    Status(CapabilityStatus),
-    ResourceLimit(ResourceLimit),
     EventLoopOptions(EventLoopOptions),
     EventLoop(EventLoop),
     Message(HostMessageOwner),
@@ -390,30 +226,9 @@ unsafe fn take_value(pointer: *mut c_void) -> Option<ProfileHostAbiValue> {
     unsafe { take_abi_handle(pointer, AbiHandleKind::ProfileHostValue).ok() }
 }
 
-unsafe fn decode_id(value: reml_string_t) -> Option<String> {
-    if value.length < 0 || (value.data.is_null() && value.length != 0) {
-        return None;
-    }
-    let length = usize::try_from(value.length).ok()?;
-    let bytes = if length == 0 {
-        &[]
-    } else {
-        unsafe { std::slice::from_raw_parts(value.data, length) }
-    };
-    std::str::from_utf8(bytes).ok().map(str::to_string)
-}
-
 #[no_mangle]
 pub extern "C" fn reml_profile_host_capability_manifest_v1() -> *mut c_void {
-    abi_value(ProfileHostAbiValue::Manifest(CapabilityManifest::default()))
-}
-
-#[no_mangle]
-pub extern "C" fn reml_profile_host_resource_limit_v1(maximum_units: u64) -> *mut c_void {
-    match ResourceLimit::bounded(maximum_units) {
-        Ok(value) => abi_value(ProfileHostAbiValue::ResourceLimit(value)),
-        Err(error) => abi_result(Err(error)),
-    }
+    abi_value(ProfileHostAbiValue::Manifest(CapabilityManifest))
 }
 
 #[no_mangle]
@@ -424,139 +239,14 @@ pub extern "C" fn reml_profile_host_event_loop_options_bounded_v1() -> *mut c_vo
 }
 
 #[no_mangle]
-pub extern "C" fn reml_profile_host_capability_require_v1(
-    manifest: *mut c_void,
-    id: reml_string_t,
-    limits: *mut c_void,
-) -> *mut c_void {
-    catch_unwind(AssertUnwindSafe(|| unsafe {
-        let Some(id) = decode_id(id) else {
-            return abi_result(Err(HostError::new(HostErrorKind::HostFailure)));
-        };
-        let Some(manifest) = with_value_ref(manifest, |value| match value {
-            ProfileHostAbiValue::Manifest(value) => Some(value.clone()),
-            _ => None,
-        })
-        .flatten() else {
-            return abi_result(Err(HostError::new(HostErrorKind::HostFailure)));
-        };
-        let Some(limit) = with_value_ref(limits, |value| match value {
-            ProfileHostAbiValue::ResourceLimit(value) => Some(*value),
-            _ => None,
-        })
-        .flatten() else {
-            return abi_result(Err(HostError::new(HostErrorKind::HostFailure)));
-        };
-        abi_value(ProfileHostAbiValue::Manifest(manifest.require(id, limit)))
-    }))
-    .unwrap_or_else(|_| abi_result(Err(HostError::new(HostErrorKind::HostFailure))))
-}
-
-#[no_mangle]
 pub extern "C" fn reml_profile_host_capability_instantiate_v1(
     manifest: *mut c_void,
 ) -> *mut c_void {
     catch_unwind(AssertUnwindSafe(|| unsafe {
-        let Some(ProfileHostAbiValue::Manifest(manifest)) = take_value(manifest) else {
+        let Some(ProfileHostAbiValue::Manifest(_)) = take_value(manifest) else {
             return abi_result(Err(HostError::new(HostErrorKind::HostFailure)));
         };
-        abi_result(instantiate(manifest).map(ProfileHostAbiValue::Host))
-    }))
-    .unwrap_or_else(|_| abi_result(Err(HostError::new(HostErrorKind::HostFailure))))
-}
-
-#[no_mangle]
-pub extern "C" fn reml_profile_host_capability_query_v1(
-    host: *mut c_void,
-    id: reml_string_t,
-) -> *mut c_void {
-    catch_unwind(AssertUnwindSafe(|| unsafe {
-        let Some(id) = decode_id(id) else {
-            return abi_value(ProfileHostAbiValue::Status(CapabilityStatus::Unavailable));
-        };
-        let status = with_value_ref(host, |value| match value {
-            ProfileHostAbiValue::Host(value) => Some(value.query(&id)),
-            _ => None,
-        })
-        .flatten()
-        .unwrap_or(CapabilityStatus::Unavailable);
-        abi_value(ProfileHostAbiValue::Status(status))
-    }))
-    .unwrap_or_else(|_| abi_value(ProfileHostAbiValue::Status(CapabilityStatus::Unavailable)))
-}
-
-fn query_availability(
-    host: *mut c_void,
-    id: reml_string_t,
-) -> (String, String, Result<(), AvailabilityError>) {
-    let id = unsafe { decode_id(id) }.unwrap_or_default();
-    let (target, outcome) = unsafe {
-        with_value_ref(host, |value| match value {
-            ProfileHostAbiValue::Host(host) => Some((format!("host:{}", host.id), host.check(&id))),
-            _ => None,
-        })
-    }
-    .flatten()
-    .unwrap_or_else(|| {
-        let mut error = unavailable(&id, UnavailableReason::Indeterminate);
-        error.profile = Some("reml-profile-host".into());
-        ("host:unknown".into(), Err(error))
-    });
-    (id, target, outcome)
-}
-
-#[no_mangle]
-pub extern "C" fn reml_profile_host_capability_query_v2(
-    host: *mut c_void,
-    id: reml_string_t,
-) -> *mut c_void {
-    let (_, _, outcome) = query_availability(host, id);
-    availability_status(&outcome).into_source_value()
-}
-
-#[no_mangle]
-pub extern "C" fn reml_profile_host_capability_query_detail_v1(
-    host: *mut c_void,
-    id: reml_string_t,
-) -> *mut c_void {
-    let (id, target, outcome) = query_availability(host, id);
-    capability_detail_value(&id, &target, outcome)
-}
-
-#[no_mangle]
-pub extern "C" fn reml_profile_host_capability_request_v1(
-    host: *mut c_void,
-    id: reml_string_t,
-) -> *mut c_void {
-    catch_unwind(AssertUnwindSafe(|| unsafe {
-        let Some(id) = decode_id(id) else {
-            return abi_result(Err(HostError::new(HostErrorKind::HostFailure)));
-        };
-        let result = with_value_mut(host, |value| match value {
-            ProfileHostAbiValue::Host(value) => value.request(&id),
-            _ => Err(HostError::new(HostErrorKind::HostFailure)),
-        })
-        .unwrap_or_else(|| Err(HostError::new(HostErrorKind::HostFailure)));
-        abi_result(result.map(ProfileHostAbiValue::Grant))
-    }))
-    .unwrap_or_else(|_| abi_result(Err(HostError::new(HostErrorKind::HostFailure))))
-}
-
-#[no_mangle]
-pub extern "C" fn reml_profile_host_capability_revoke_v1(
-    host: *mut c_void,
-    grant: *mut c_void,
-) -> *mut c_void {
-    catch_unwind(AssertUnwindSafe(|| unsafe {
-        let Some(ProfileHostAbiValue::Grant(grant)) = take_value(grant) else {
-            return abi_result(Err(HostError::new(HostErrorKind::HostFailure)));
-        };
-        let result = with_value_mut(host, |value| match value {
-            ProfileHostAbiValue::Host(value) => value.revoke(grant),
-            _ => Err(HostError::new(HostErrorKind::HostFailure)),
-        })
-        .unwrap_or_else(|| Err(HostError::new(HostErrorKind::HostFailure)));
-        abi_result(result.map(|()| ProfileHostAbiValue::Unit))
+        abi_result(Ok(ProfileHostAbiValue::Host(Host)))
     }))
     .unwrap_or_else(|_| abi_result(Err(HostError::new(HostErrorKind::HostFailure))))
 }
@@ -564,10 +254,10 @@ pub extern "C" fn reml_profile_host_capability_revoke_v1(
 #[no_mangle]
 pub extern "C" fn reml_profile_host_capability_shutdown_v1(host: *mut c_void) -> *mut c_void {
     catch_unwind(AssertUnwindSafe(|| unsafe {
-        let Some(ProfileHostAbiValue::Host(host)) = take_value(host) else {
+        let Some(ProfileHostAbiValue::Host(_)) = take_value(host) else {
             return abi_result(Err(HostError::new(HostErrorKind::HostFailure)));
         };
-        abi_result(host.shutdown().map(|()| ProfileHostAbiValue::Unit))
+        abi_result(Ok(ProfileHostAbiValue::Unit))
     }))
     .unwrap_or_else(|_| abi_result(Err(HostError::new(HostErrorKind::HostFailure))))
 }
@@ -689,13 +379,6 @@ fn release_profile_host_value(value: *mut c_void) -> bool {
 mod tests {
     use super::*;
 
-    fn text(value: &str) -> reml_string_t {
-        reml_string_t {
-            data: value.as_ptr(),
-            length: value.len() as i64,
-        }
-    }
-
     unsafe fn take_ok(pointer: *mut c_void) -> ProfileHostAbiValue {
         let Some(ProfileHostAbiValue::Result(Ok(value))) = (unsafe { take_value(pointer) }) else {
             panic!("expected profile host ok result")
@@ -711,142 +394,15 @@ mod tests {
     }
 
     #[test]
-    fn manifest_grant_revoke_shutdown_is_terminal() {
+    fn host_shutdown_is_terminal() {
         let manifest = reml_profile_host_capability_manifest_v1();
-        let limit = reml_profile_host_resource_limit_v1(8);
-        let required = reml_profile_host_capability_require_v1(manifest, text("storage"), limit);
-        assert!(release_profile_host_value(manifest));
-        assert!(release_profile_host_value(limit));
-        let host_result = reml_profile_host_capability_instantiate_v1(required);
-        let ProfileHostAbiValue::Host(host) = (unsafe { take_ok(host_result) }) else {
-            panic!("host")
-        };
-        let host = abi_value(ProfileHostAbiValue::Host(host));
-        let grant_result = reml_profile_host_capability_request_v1(host, text("storage"));
-        let ProfileHostAbiValue::Grant(grant) = (unsafe { take_ok(grant_result) }) else {
-            panic!("grant")
-        };
-        let status = reml_profile_host_capability_query_v1(host, text("storage"));
-        assert!(matches!(
-            unsafe { take_value(status) },
-            Some(ProfileHostAbiValue::Status(CapabilityStatus::Granted))
-        ));
-        let revoked = reml_profile_host_capability_revoke_v1(
-            host,
-            abi_value(ProfileHostAbiValue::Grant(grant)),
-        );
-        assert!(matches!(
-            unsafe { take_ok(revoked) },
-            ProfileHostAbiValue::Unit
-        ));
-        let shutdown = reml_profile_host_capability_shutdown_v1(host);
-        assert!(matches!(
-            unsafe { take_ok(shutdown) },
-            ProfileHostAbiValue::Unit
-        ));
-        assert!(!release_profile_host_value(host));
-    }
-
-    #[test]
-    fn authority_denial_and_cleanup_failure_are_typed() {
-        let denied = CapabilityManifest::default()
-            .require("denied.storage", ResourceLimit::bounded(1).expect("limit"));
-        assert_eq!(
-            instantiate(denied).expect_err("denied"),
-            HostError::new(HostErrorKind::Denied)
-        );
-
-        let denied = CapabilityManifest::default()
-            .require("filesystem", ResourceLimit::bounded(1).expect("limit"));
-        assert_eq!(
-            instantiate(denied).expect_err("unsupported"),
-            HostError::new(HostErrorKind::Unsupported)
-        );
-
-        let manifest = CapabilityManifest::default()
-            .require("network", ResourceLimit::bounded(1).expect("limit"));
-        let mut host = instantiate(manifest).expect("host");
-        let _grant = host.request("network").expect("grant");
-        assert_eq!(
-            host.shutdown().expect_err("active grant must fail cleanup"),
-            HostError::new(HostErrorKind::CleanupFailed)
-        );
-    }
-
-    #[test]
-    fn public_query_distinguishes_policies_grants_and_unknown_hosts() {
-        use crate::{
-            config_string_from_value, dec_ref, p50_errors_record_fields, reml_is_ctor_tag,
-        };
-
-        let manifest =
-            CapabilityManifest::default().require("storage", ResourceLimit::bounded(8).unwrap());
-        let mut first = instantiate(manifest.clone()).unwrap();
-        let grant = first.request("storage").unwrap();
-        let first = abi_value(ProfileHostAbiValue::Host(first));
-        let second = abi_value(ProfileHostAbiValue::Host(instantiate(manifest).unwrap()));
-
-        for (handle, id, expected, denial_tag, unavailable_tag) in [
-            (first, "storage", CapabilityStatus::Granted, None, None),
-            (second, "storage", CapabilityStatus::Denied, Some(0), None),
-            (second, "clock", CapabilityStatus::Denied, Some(1), None),
-            (
-                second,
-                "filesystem",
-                CapabilityStatus::Unsupported,
-                None,
-                None,
-            ),
-            (
-                std::ptr::null_mut(),
-                "storage",
-                CapabilityStatus::Unavailable,
-                None,
-                Some(3),
-            ),
-        ] {
-            unsafe {
-                let status = reml_profile_host_capability_query_v2(handle, text(id));
-                let detail = reml_profile_host_capability_query_detail_v1(handle, text(id));
-                let fields = p50_errors_record_fields(detail, 4).unwrap();
-                assert!(reml_is_ctor_tag(status, expected as i32));
-                assert!(reml_is_ctor_tag(fields[2], expected as i32));
-                assert_eq!(
-                    config_string_from_value(fields[1]).unwrap().as_deref(),
-                    Some(id)
-                );
-                let target = config_string_from_value(fields[3]).unwrap().unwrap();
-                assert!(target.starts_with("host:"));
-                if expected == CapabilityStatus::Granted {
-                    assert!(fields[0].is_null());
-                } else {
-                    let error = p50_errors_record_fields(fields[0], 6).unwrap();
-                    assert_eq!(
-                        config_string_from_value(error[0]).unwrap().as_deref(),
-                        Some(id)
-                    );
-                    assert_eq!(
-                        config_string_from_value(error[4]).unwrap().as_deref(),
-                        Some("reml-profile-host")
-                    );
-                    assert!(denial_tag
-                        .map_or(error[2].is_null(), |tag| reml_is_ctor_tag(error[2], tag)));
-                    assert!(unavailable_tag
-                        .map_or(error[5].is_null(), |tag| reml_is_ctor_tag(error[5], tag)));
-                }
-                dec_ref(detail);
-                dec_ref(status);
-            }
-        }
-        unsafe {
-            with_value_mut(first, |value| match value {
-                ProfileHostAbiValue::Host(host) => host.revoke(grant).unwrap(),
-                _ => panic!("host handle"),
-            })
-            .unwrap();
-        }
-        assert!(release_profile_host_value(first));
-        assert!(release_profile_host_value(second));
+        let host = unsafe { take_ok(reml_profile_host_capability_instantiate_v1(manifest)) };
+        assert!(!release_profile_host_value(manifest));
+        let host = abi_value(host);
+        let stopped = unsafe { take_ok(reml_profile_host_capability_shutdown_v1(host)) };
+        assert!(matches!(stopped, ProfileHostAbiValue::Unit));
+        let repeated = unsafe { take_err(reml_profile_host_capability_shutdown_v1(host)) };
+        assert_eq!(repeated, HostError::new(HostErrorKind::HostFailure));
     }
 
     #[test]

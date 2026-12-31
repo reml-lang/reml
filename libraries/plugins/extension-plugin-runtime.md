@@ -855,7 +855,7 @@ cache の変更と破損時の扱いは、次のとおりである。
 
 cache の保存・移行と失敗時の扱いは、実行台帳F758で照合する。
 
-公開 invoke の契約は[公開 API の呼び出し](#公開-api-の呼び出し)、cache から起動までの情報伝播は[固定パイプラインの起動](#固定パイプラインの起動)を参照する。
+invoke の契約は[内部の呼び出しの契約](#内部の呼び出しの契約)、cache から起動までの情報伝播は[固定パイプラインの起動](#固定パイプラインの起動)を参照する。
 
 ## 起動と呼び出し
 
@@ -891,7 +891,7 @@ native 実行の提供条件は次の5項目で構成する。対応対象と共
 
 Wasmの選択とmetadata/test bridgeの保証範囲は、実行台帳F745で照合する。
 
-現在の公開 invoke の契約は[公開 API の呼び出し](#公開-api-の呼び出し)、backend の責務は[バックエンド](#バックエンド)を参照する。
+現在のinvoke の契約は[内部の呼び出しの契約](#内部の呼び出しの契約)、backend の責務は[バックエンド](#バックエンド)を参照する。
 
 <a name="37-fixed-pipeline-bootstrap"></a>
 
@@ -920,30 +920,15 @@ bootstrap の情報伝播・起動前の検査と失敗時の扱いは、実行�
 
 <a name="232-公開-plugininvoke"></a>
 
-### 公開 API の呼び出し
+### 内部の呼び出しの契約
 
-初期公開面は次の1操作に限定する。
+プラグインの操作を Reml から直接呼ぶ公開 API は、2026年12月に外した。利用者は、各機能の公開 API（`std.audio`、`profile.*`、`official.*` など）を通して使う。本節は、処理系が内部で行う呼び出しの契約を示す。
 
-```reml
-type PluginInvokeError = {
-  code: string,
-  message: string,
-}
-
-fn std.system.runtime.plugin.invoke(
-  plugin_id: string,
-  entrypoint: string,
-  payload: bytes,
-) -> Result<bytes, PluginInvokeError>
-```
-
-`PluginInvokeError` は、invoke 境界だけが生成する readonly record である。
-
-`code` は、内部 enum の case 集合ではなく、`runtime.plugin.invoke.*` の stable diagnostic code を保持する。
+内部の呼び出しは、プラグイン ID、入口の名前、バイト列を受け取り、バイト列か失敗を返す。失敗の `code` は `runtime.plugin.invoke.*` の安定した診断コードとする。
 
 bootstrap、未 load、入力 decode、feature unavailable を含む失敗について、`message` とともに情報を保存する。
 
-safe Wasmの公開経路では、install cache から MIR `plugin_bootstrap[]` へ、次の情報を固定する。
+safe Wasmの経路では、install cache から MIR `plugin_bootstrap[]` へ、次の情報を固定する。
 
 - plugin ID/version。
 - manifest 絶対 path、entrypoint allowlist、ABI version。
@@ -966,7 +951,7 @@ invoke 時の検査と instance の扱いは、次のとおりである。
 | unload | 初期 slice は、1回の invoke 後、成功・失敗のどちらでも instance を unload する。 |
 | 成功へ変換しない失敗 | unknown entrypoint、missing export、malformed length、trap、resource exhaustion、unload failure。 |
 
-この公開 API は、ビルド時に導入状態を固定する[固定パイプライン](#37-fixed-pipeline-bootstrap)で提供する。
+この呼び出しは、ビルド時に導入状態を固定する[固定パイプライン](#37-fixed-pipeline-bootstrap)で提供する。
 
 safe Wasmの初期範囲からは次の機能を除く。
 
@@ -976,7 +961,7 @@ safe Wasmの初期範囲からは次の機能を除く。
 - 長寿命 instance。
 - production registry trust service。
 
-公開 code・bootstrap と invoke/unload の適用範囲は、実行台帳F750で照合する。
+code・bootstrap と invoke/unload の適用範囲は、実行台帳F750で照合する。
 
 呼び出し時に使う内部 bridge の規則は[Wasm のバイト ABI](#wasm-のバイト-abi)、install state cache は[導入状態の保存](#導入状態の保存)、fixed pipeline の起動時処理は[固定パイプラインの起動](#固定パイプラインの起動)を参照する。
 
@@ -1016,13 +1001,13 @@ WASM bridge は runtime 側（host）から WASM module 側（guest）を呼び�
 
 ABI・資源制限と検査段階・失敗の対応は、実行台帳F749で照合する。
 
-公開 API の呼び出し・bootstrap・unload の契約は[公開 API の呼び出し](#公開-api-の呼び出し)、sandbox profile の制約は[サンドボックスの方針](#サンドボックスの方針)を参照する。
+呼び出し・bootstrap・unload の契約は[内部の呼び出しの契約](#内部の呼び出しの契約)、sandbox profile の制約は[サンドボックスの方針](#サンドボックスの方針)を参照する。
 
 <a name="233-ネイティブの公開バイトabi"></a>
 
 ### ネイティブの公開バイト ABI
 
-LLVM AOTでは、ホストトリプルに一致する署名済み `reml.native.v1` 成果物を `plugin.invoke` から呼び出せる。ローダーの対象は `aarch64-apple-darwin`、`aarch64-unknown-linux-gnu`、`x86_64-unknown-linux-gnu`、`x86_64-pc-windows-msvc` とする。マニフェストと成果物の両方にABIの版を記し、マニフェストに操作名と1件以上の起動権限、成果物に `privileged` または `unsafe` を宣言する。導入時は `--artifact native` と承認トークンを指定し、発行元署名を検証する。
+LLVM AOTでは、ホストトリプルに一致する署名済み `reml.native.v1` 成果物を内部の呼び出しから使える。ローダーの対象は `aarch64-apple-darwin`、`aarch64-unknown-linux-gnu`、`x86_64-unknown-linux-gnu`、`x86_64-pc-windows-msvc` とする。マニフェストと成果物の両方にABIの版を記し、マニフェストに操作名と1件以上の起動権限、成果物に `privileged` または `unsafe` を宣言する。導入時は `--artifact native` と承認トークンを指定し、発行元署名を検証する。
 
 導入結果にはバンドル、マニフェスト、選択した成果物のパスとダイジェストを固定する。起動元は `REML_NATIVE_PLUGIN_TRUST_STORE` に発行元のトラストストアを指定し、署名済みマニフェストが要求するCapabilityとStageを付与する。ランタイムは起動時に署名とファイルの同一性を再検査し、検証した実体の複製を読み込む。macOSはMach-O、GNU系LinuxはELF、WindowsはPEの共有ライブラリをロードする。Windowsでは複製の書き込みと差し替えを拒否する読み取りハンドルを、照合からアンロードまで保持する。ロード時の依存DLL探索にはシステムディレクトリを指定する。エントリーポイントと型付き関数表の各呼び出し先は、検証済みの同じライブラリに属する必要がある。ネイティブコードはホストと同一プロセスの信頼境界を共有する。 [macOSの動的ロード](https://keith.github.io/xcode-man-pages/dlopen.3.html) [WindowsのDLL探索](https://learn.microsoft.com/en-us/windows/desktop/dlls/dynamic-link-library-search-order)
 
@@ -1229,7 +1214,7 @@ runtime の導入判定・監査・rollback の範囲は、実行台帳F769で�
 
 起動時の登録と公開 invoke・unload の対応は、実行台帳F770で照合する。
 
-公開 invoke の適用範囲は[公開 API の呼び出し](#公開-api-の呼び出し)、入力互換の移行は[`module_path` の移行記録](#module_path-の移行記録)を参照する。
+invoke の適用範囲は[内部の呼び出しの契約](#内部の呼び出しの契約)、入力互換の移行は[`module_path` の移行記録](#module_path-の移行記録)を参照する。
 
 <a name="63-backend"></a>
 
@@ -1243,15 +1228,13 @@ backend の責務は、次の3点に限定する。
 
 - metadata passthrough（メタデータの受け渡し）。
 - runtime bootstrap の呼び出し。
-- `std.system.runtime.plugin.invoke` から C ABI への機械的な変換（lowering）。
-
-旧 `std.system.runtime.Plugin.invoke` は、M0 互換 alias として M4 major review まで同じ lowering へ引き渡す。
+- 起動時の処理から C ABI への機械的な変換（lowering）。
 
 CLI 入力と保存・MIR 生成は[フロントエンド](#フロントエンド)、導入判定と実行時の処理は[ランタイム](#ランタイム)を参照する。
 
-backend の受け渡し・bootstrap・lowering と互換 alias の対応は、実行台帳F771で照合する。
+backend の受け渡し・bootstrap・lowering の対応は、実行台帳F771で照合する。
 
-固定パイプラインの bootstrap 伝播は[固定パイプラインの起動](#固定パイプラインの起動)、公開 invoke の契約は[公開 API の呼び出し](#公開-api-の呼び出し)を参照する。
+固定パイプラインの bootstrap 伝播は[固定パイプラインの起動](#固定パイプラインの起動)、invoke の契約は[内部の呼び出しの契約](#内部の呼び出しの契約)を参照する。
 
 <a name="7-互換移行"></a>
 
@@ -1350,9 +1333,9 @@ CLI 入力と結果表示の責務は、[フロントエンド](#フロントエ
 | 権限と ABI | WASI 権限モデル、host function、native ABI の安定化方針を別章または付録で定義する。 |
 | CLI の管理操作 | `status` / `revoke` / `package` / `sign` の CLI 実装状況と仕様語彙を再同期する。 |
 | ガイドの更新 | [プラグイン開発ガイド](../../docs/guides/dsl/plugin-authoring.md)から、共通の導入手順と DSL 固有の登録契約を案内する。 |
-| 公開 invoke の実行形式と拡張 | [公開 API の呼び出し](#公開-api-の呼び出し)でsafe Wasmの単一呼び出し、[ネイティブの公開バイト ABI](#ネイティブの公開バイト-abi)で対応するホストトリプルでのネイティブ実行を定める。Wasmの追加クラス、任意のWASI host import、長寿命インスタンスと本番レジストリ運用は公開Wasm APIの計画で追う。 |
+| invoke の実行形式と拡張 | [内部の呼び出しの契約](#内部の呼び出しの契約)でsafe Wasmの単一呼び出し、[ネイティブの公開バイト ABI](#ネイティブの公開バイト-abi)で対応するホストトリプルでのネイティブ実行を定める。Wasmの追加クラス、任意のWASI host import、長寿命インスタンスと本番レジストリ運用は公開Wasm APIの計画で追う。 |
 
-本章の位置付けは[適用範囲と提供状況](#適用範囲と提供状況)、現在の公開 invoke の境界は[公開 API の呼び出し](#公開-api-の呼び出し)を参照する。
+本章の位置付けは[適用範囲と提供状況](#適用範囲と提供状況)、現在のinvoke の境界は[内部の呼び出しの契約](#内部の呼び出しの契約)を参照する。
 
 非正準の改善論点と限定公開・関連計画の対応は、実行台帳F774で照合する。
 

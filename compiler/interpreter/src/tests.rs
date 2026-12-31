@@ -105,18 +105,6 @@ fn composite_collection_keys_group_float_equivalents_without_changing_value_equa
 }
 
 #[test]
-fn valid_resource_limit_constructor_returns_ok() {
-    assert_eq!(
-        mir_resource_limit_ok("@MemoryLimitBytes", MirValue::Int(1)),
-        adt("Ok", vec![adt("@MemoryLimitBytes", vec![MirValue::Int(1)])])
-    );
-    assert_eq!(
-        mir_resource_limit_ok("@CpuCores", MirValue::Int(2)),
-        adt("Ok", vec![adt("@CpuCores", vec![MirValue::Int(2)])])
-    );
-}
-
-#[test]
 fn stream_v2_result_releases_discarded_source_and_preserves_absolute_spans() {
     let program = program(serde_json::json!({"body":0,"exprs":[
         {"id":0,"ty":"i64","kind":{"kind":"literal","value":{"kind":"int","value":0,"raw":"0","base":"base10"}}}
@@ -367,6 +355,27 @@ fn rtdtih_selected_routes_match_mir_implementations() {
 }
 
 #[test]
+fn rfcpeh_path_and_cli_accept_valid_and_reject_invalid_carriers() {
+    assert!(matches!(
+        mir_sandbox_path(("logs/output.txt", EffectiveStyle::Posix), ("/workspace", EffectiveStyle::Posix), false),
+        MirValue::Constructor { ref name, .. } if name == "Ok"
+    ));
+    assert!(matches!(
+        mir_sandbox_path(("../escape.txt", EffectiveStyle::Posix), ("/workspace", EffectiveStyle::Posix), false),
+        MirValue::Constructor { ref name, .. } if name == "Err"
+    ));
+
+    let command = cli_flag_command();
+    assert_eq!(
+        reml_contracts::cli_decoder::match_command(&command, &["--missing".into()])
+            .err()
+            .expect("unknown flag")
+            .kind,
+        reml_contracts::cli_decoder::ErrorKind::UnknownFlag,
+    );
+}
+
+#[test]
 fn rfcpeh_selected_routes_match_v09_mir_implementations() {
     use reml_execution_routes::public_execution_routes::{
         routes, validate_routes, PublicRouteAvailability,
@@ -483,12 +492,12 @@ fn rndpech_json_stringify_preserves_escaping_and_key_order() {
 }
 
 #[test]
-fn p30_021_string_converts_to_an_owned_diagnostic_with_23_fields() {
+fn p30_021_string_converts_to_an_owned_diagnostic_with_21_fields() {
     let diagnostic = mir_diagnostic_from_string("message".into());
     let MirValue::Record(fields) = diagnostic else {
         panic!("Diagnostic record");
     };
-    assert_eq!(fields.len(), 23);
+    assert_eq!(fields.len(), 21);
     assert_eq!(
         fields.get("schema_version"),
         Some(&MirValue::String("4.0.0".into()))
@@ -504,53 +513,8 @@ fn p30_021_string_converts_to_an_owned_diagnostic_with_23_fields() {
 }
 
 #[test]
-fn p30_027_assert_eq_returns_an_owned_diagnostic() {
-    assert_eq!(
-        mir_assert_eq_result(&MirValue::Int(7), &MirValue::Int(7)),
-        MirValue::Constructor {
-            name: "Ok".into(),
-            args: vec![MirValue::Unit],
-        }
-    );
-
-    let MirValue::Constructor { name, args } =
-        mir_assert_eq_result(&MirValue::Int(7), &MirValue::Int(8))
-    else {
-        panic!("Result constructor");
-    };
-    assert_eq!(name, "Err");
-    let [MirValue::Record(diagnostic)] = args.as_slice() else {
-        panic!("owned Diagnostic payload");
-    };
-    assert_eq!(diagnostic.len(), 23);
-    assert_eq!(
-        diagnostic.get("message"),
-        Some(&MirValue::String(
-            "assert_eq failed: actual=7 expected=8".into()
-        ))
-    );
-    assert_eq!(
-        diagnostic.get("code"),
-        Some(&mir_some(MirValue::String("test.failed".into())))
-    );
-    assert_eq!(
-        diagnostic.get("extensions"),
-        Some(&MirValue::Map(vec![
-            (
-                MirValue::String("actual".into()),
-                mir_json_string("7"),
-            ),
-            (
-                MirValue::String("expected".into()),
-                mir_json_string("8"),
-            ),
-        ]))
-    );
-}
-
-#[test]
 fn rtdtih_unsupported_route_diagnostic_identifies_operation_engine_and_owner() {
-    let path = "std.tools.lsp.server";
+    let path = "std.io.watch";
     let api_id = StdApiId::from_canonical_path(path).0;
     let bytes = serde_json::to_vec(&serde_json::json!({
         "schema_version":"frontend-mir/0.8",
@@ -631,58 +595,6 @@ fn preflight_rejects_malformed_lowered_async_in_an_uncalled_function() {
         );
         assert_eq!(diagnostic.function.as_deref(), Some("unused"));
     }
-}
-
-#[test]
-fn snapshot_checks_are_read_only_and_reject_invalid_paths() {
-    let root = std::env::temp_dir().canonicalize().unwrap().join(format!(
-        "reml-snapshot-check-{}-{}",
-        std::process::id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos()
-    ));
-    std::fs::create_dir(&root).unwrap();
-    let environment = std::collections::BTreeMap::from([
-        (
-            "REML_SNAPSHOT_ROOT".to_string(),
-            root.to_string_lossy().into_owned(),
-        ),
-        ("REML_UPDATE_SNAPSHOTS".to_string(), "1".to_string()),
-    ]);
-    let verify = |name, value| mir_assert_snapshot(name, value, Some(&environment));
-    assert_eq!(
-        verify("missing", "value").unwrap_err().0,
-        "snapshot.missing"
-    );
-    assert!(!root.join("missing.snap").exists());
-    std::fs::write(root.join("same.snap"), "value\r\n").unwrap();
-    assert!(verify("same", "value").is_ok());
-    assert_eq!(
-        verify("same", "different").unwrap_err().0,
-        "snapshot.mismatch"
-    );
-    assert_eq!(
-        verify("../escape", "value").unwrap_err().0,
-        "snapshot.path_invalid"
-    );
-    assert_eq!(
-        std::fs::read_to_string(root.join("same.snap")).unwrap(),
-        "value\r\n"
-    );
-    std::fs::remove_dir_all(root).unwrap();
-}
-
-#[test]
-fn fuzz_budget_rejects_out_of_range_values_without_clamping() {
-    assert!(mir_fuzz_config_valid(&[1], 1, 1));
-    assert!(mir_fuzz_config_valid(&[1], 10_000, 1_048_576));
-    assert!(!mir_fuzz_config_valid(&[], 1, 1));
-    assert!(!mir_fuzz_config_valid(&[1], 0, 1));
-    assert!(!mir_fuzz_config_valid(&[1], 10_001, 1));
-    assert!(!mir_fuzz_config_valid(&[1], 1, 0));
-    assert!(!mir_fuzz_config_valid(&[1], 1, 1_048_577));
 }
 
 fn program(body: JsonValue) -> ExecutableMirProgram {
@@ -1138,7 +1050,7 @@ fn typed_execution_graph_skips_unstarted_nodes_and_releases_resources_after_fail
 
 #[test]
 fn typed_execution_graph_rejects_unsupported_settings_before_starting_nodes() {
-    let options = |strategy: &str, memory: MirValue| {
+    let options = |strategy: &str| {
         MirValue::Record(BTreeMap::from([
             (
                 "execution".into(),
@@ -1149,28 +1061,11 @@ fn typed_execution_graph_rejects_unsupported_settings_before_starting_nodes() {
                     ("backpressure".into(), adt("Block", Vec::new())),
                 ])),
             ),
-            (
-                "resources".into(),
-                MirValue::Record(BTreeMap::from([
-                    ("memory".into(), memory),
-                    ("cpu".into(), adt("None", Vec::new())),
-                    ("annotations".into(), MirValue::Map(Vec::new())),
-                ])),
-            ),
         ]))
     };
-    assert!(validate_plan_run_options(&options("Serial", adt("None", Vec::new()))).is_ok());
-    let limits = validate_plan_run_options(&options(
-        "Serial",
-        adt(
-            "Some",
-            vec![adt("@MemoryLimitBytes", vec![MirValue::Int(1)])],
-        ),
-    ))
-    .unwrap();
-    assert_eq!(limits.memory.unwrap().resolve(None).unwrap().hard_bytes, 1);
+    assert!(validate_plan_run_options(&options("Serial")).is_ok());
     let unsupported =
-        validate_plan_run_options(&options("Streaming", adt("None", Vec::new()))).unwrap_err();
+        validate_plan_run_options(&options("Streaming")).unwrap_err();
     assert_eq!(
         unsupported.code.as_ref(),
         "execution.graph.setting_unsupported"
@@ -1586,35 +1481,6 @@ fn shared_parse_plan_evaluates_named_mir_callbacks_and_eof_in_one_executor() {
         .operations
         .iter()
         .any(|event| event.operation_path == "internal.std.parse.plan.run_json"));
-}
-
-#[test]
-fn rfcpeh_path_cli_and_config_accept_valid_and_reject_invalid_carriers() {
-    assert!(matches!(
-        mir_sandbox_path(("logs/output.txt", EffectiveStyle::Posix), ("/workspace", EffectiveStyle::Posix), false),
-        MirValue::Constructor { ref name, .. } if name == "Ok"
-    ));
-    assert!(matches!(
-        mir_sandbox_path(("../escape.txt", EffectiveStyle::Posix), ("/workspace", EffectiveStyle::Posix), false),
-        MirValue::Constructor { ref name, .. } if name == "Err"
-    ));
-
-    let command = cli_flag_command();
-    assert_eq!(
-        reml_contracts::cli_decoder::match_command(&command, &["--missing".into()])
-            .err()
-            .expect("unknown flag")
-            .kind,
-        reml_contracts::cli_decoder::ErrorKind::UnknownFlag,
-    );
-    assert!(matches!(
-        mir_compatibility_profile("toml-relaxed"),
-        MirValue::Constructor { ref name, .. } if name == "Ok"
-    ));
-    assert!(matches!(
-        mir_compatibility_profile("unknown"),
-        MirValue::Constructor { ref name, .. } if name == "Err"
-    ));
 }
 
 #[test]

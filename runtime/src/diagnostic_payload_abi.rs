@@ -1,34 +1,25 @@
 //! Canonical native diagnostic payload construction and borrowed decoding.
-use super::audit_context_abi::audit_context_metadata;
 use super::collections_map_abi::runtime_map_insert_owned_local;
 use super::{
     config_string_from_value, dec_ref, p50_errors_record_fields, reml_adt_new, reml_box_i64,
-    reml_is_ctor_tag, reml_record_from, reml_record_pattern_field, runtime_box_string,
-    runtime_build_ptr_list_payload, runtime_json_from_value, runtime_json_value,
-    Map_u002Eempty_map,
+    reml_is_ctor_tag, reml_record_from, runtime_box_string, runtime_build_ptr_list_payload,
+    runtime_json_from_value, runtime_json_value, Map_u002Eempty_map,
 };
-use crate::{audit::AuditEnvelope, data::json::Json};
+use crate::data::json::Json;
 use serde_json::{Map, Value};
-use std::ffi::{c_void, CStr};
+use std::ffi::c_void;
 
-pub(super) unsafe fn runtime_decode_audit_envelope(value: *mut c_void) -> Option<AuditEnvelope> {
-    unsafe {
-        p50_errors_record_fields(value, 4)?;
-        let field = |label: &CStr, slot: &CStr| {
-            reml_record_pattern_field(value, label.as_ptr(), slot.as_ptr())
-        };
-        let change_set = field(c"change_set", c"1");
-        Some(AuditEnvelope {
-            audit_id: config_string_from_value(field(c"audit_id", c"0")).ok()?,
-            change_set: if change_set.is_null() {
-                None
-            } else {
-                Some(runtime_json_from_value(change_set)?.as_serde().clone())
-            },
-            capability: config_string_from_value(field(c"capability", c"2")).ok()?,
-            metadata: audit_context_metadata(field(c"metadata", c"3"))?,
+/// 文字列から `Json` への `Map` を借用して読む。
+pub(crate) fn json_map_fields(value: *mut c_void) -> Option<Map<String, Value>> {
+    unsafe { super::runtime_map_entries(value) }?
+        .into_iter()
+        .map(|(key, value)| unsafe {
+            Some((
+                config_string_from_value(key).ok().flatten()?,
+                runtime_json_from_value(value)?.as_serde().clone(),
+            ))
         })
-    }
+        .collect()
 }
 
 unsafe fn box_json_map(values: &Map<String, Value>) -> *mut c_void {
@@ -39,33 +30,6 @@ unsafe fn box_json_map(values: &Map<String, Value>) -> *mut c_void {
         map = unsafe { runtime_map_insert_owned_local(map, key, value) };
     }
     map
-}
-
-unsafe fn box_audit_envelope(audit: &AuditEnvelope) -> *mut c_void {
-    let optional_text = |text: Option<&str>| {
-        text.map_or(std::ptr::null_mut(), |text| unsafe {
-            runtime_box_string(text)
-        })
-    };
-    unsafe {
-        owned_record(vec![
-            optional_text(audit.audit_id.as_deref()),
-            audit
-                .change_set
-                .as_ref()
-                .map_or(std::ptr::null_mut(), |value| {
-                    runtime_json_value(Json::from_serde(value.clone()))
-                }),
-            optional_text(audit.capability.as_deref()),
-            box_json_map(&audit.metadata),
-        ])
-    }
-}
-
-pub(crate) unsafe fn runtime_build_guard_diagnostic_payload(
-    diagnostic: &crate::prelude::ensure::GuardDiagnostic,
-) -> *mut c_void {
-    unsafe { runtime_build_guard_diagnostic_with_audit(diagnostic, std::ptr::null_mut()) }
 }
 
 /// Projects a parser diagnostic with its source spans into the public record.
@@ -92,7 +56,7 @@ pub(crate) unsafe fn runtime_build_parser_diagnostic_payload(
     };
     unsafe {
         let record = runtime_build_guard_diagnostic_payload(guard);
-        let fields = p50_errors_record_fields(record, 23).expect("public diagnostic layout");
+        let fields = p50_errors_record_fields(record, 21).expect("public diagnostic layout");
         let mut projected = fields.to_vec();
         let secondary = diagnostic.secondary.iter().map(|label| {
             owned_record(vec![
@@ -200,9 +164,8 @@ pub(crate) unsafe fn runtime_build_parser_diagnostic_payload(
     }
 }
 
-pub(crate) unsafe fn runtime_build_guard_diagnostic_with_audit(
+pub(crate) unsafe fn runtime_build_guard_diagnostic_payload(
     diagnostic: &crate::prelude::ensure::GuardDiagnostic,
-    borrowed_audit: *mut c_void,
 ) -> *mut c_void {
     let schema_version = unsafe { runtime_box_string("4.0.0") };
     let message = unsafe { runtime_box_string(&diagnostic.message) };
@@ -216,28 +179,11 @@ pub(crate) unsafe fn runtime_build_guard_diagnostic_with_audit(
     let codes = unsafe { diagnostic_code_list(diagnostic.code) };
     let primary = unsafe { diagnostic_primary_span() };
     let extensions = unsafe { box_json_map(&diagnostic.extensions) };
-    let (audit, audit_metadata) = match unsafe { p50_errors_record_fields(borrowed_audit, 4) } {
-        Some(fields) => unsafe {
-            super::inc_ref(borrowed_audit);
-            super::inc_ref(fields[3]);
-            (borrowed_audit, fields[3])
-        },
-        None => {
-            let envelope = diagnostic
-                .extensions
-                .get("audit.envelope")
-                .and_then(|value| AuditEnvelope::from_value(value.clone()).ok())
-                .unwrap_or_default();
-            (unsafe { box_audit_envelope(&envelope) }, unsafe {
-                box_json_map(&diagnostic.audit_metadata)
-            })
-        }
-    };
     let recoverability = unsafe { reml_adt_new(1, std::ptr::null_mut()) };
     let timestamp = unsafe { owned_record(vec![reml_box_i64(0), reml_box_i64(0)]) };
 
     // The native diagnostic carrier follows the authoring contract's layoutIndex order.
-    // The backend's structural conversion reads 23 fields, so a legacy three-field payload would be too short.
+    // The backend's structural conversion reads 21 fields, so a legacy three-field payload would be too short.
     unsafe {
         owned_record(vec![
             schema_version,
@@ -260,8 +206,6 @@ pub(crate) unsafe fn runtime_build_guard_diagnostic_with_audit(
             std::ptr::null_mut(), // expected
             recoverability,
             extensions,
-            audit_metadata,
-            audit,
             timestamp,
         ])
     }
@@ -270,29 +214,17 @@ pub(crate) unsafe fn runtime_build_guard_diagnostic_with_audit(
 pub(crate) unsafe fn runtime_guard_diagnostic_from_public(
     value: *mut c_void,
 ) -> Option<crate::prelude::ensure::GuardDiagnostic> {
-    let fields = unsafe { p50_errors_record_fields(value, 23) }?;
+    let fields = unsafe { p50_errors_record_fields(value, 21) }?;
     let message = unsafe { config_string_from_value(fields[2]) }
         .ok()
         .flatten()?;
     let code = unsafe { config_string_from_value(fields[7]) }
         .ok()
         .flatten()
-        .unwrap_or_else(|| "std.system.diagnostics.emit".into());
+        .unwrap_or_else(|| "std.errors.diagnostic.emit".into());
     let severity = unsafe { decode_diagnostic_severity(fields[3]) };
     let domain = unsafe { decode_diagnostic_domain(fields[5]) };
-    let mut extensions = audit_context_metadata(fields[19]).unwrap_or_default();
-    let audit_metadata = audit_context_metadata(fields[20]).unwrap_or_default();
-    if let Some(audit) = unsafe { runtime_decode_audit_envelope(fields[21]) } {
-        if audit.audit_id.is_some()
-            || audit.change_set.is_some()
-            || audit.capability.is_some()
-            || !audit.metadata.is_empty()
-        {
-            if let Ok(value) = audit.to_value() {
-                extensions.insert("audit.envelope".into(), value);
-            }
-        }
-    }
+    let extensions = json_map_fields(fields[19]).unwrap_or_default();
     Some(crate::prelude::ensure::GuardDiagnostic {
         code: Box::leak(code.into_boxed_str()),
         domain,
@@ -300,7 +232,7 @@ pub(crate) unsafe fn runtime_guard_diagnostic_from_public(
         message,
         notes: Vec::new(),
         extensions,
-        audit_metadata,
+        audit_metadata: Map::new(),
     })
 }
 unsafe fn owned_record(mut fields: Vec<*mut c_void>) -> *mut c_void {
@@ -394,53 +326,8 @@ unsafe fn decode_diagnostic_domain(value: *mut c_void) -> &'static str {
 #[cfg(test)]
 mod diagnostic_payload_boundary_tests {
     use super::*;
-    use crate::diagnostics as diagnostic_api;
     use crate::prelude::ensure::{DiagnosticSeverity, GuardDiagnostic};
     use crate::{config_i64_from_value, runtime_owned_record};
-    use diagnostic_api::{
-        reml_std_errors_diagnostic_attach_audit_v1, reml_std_errors_diagnostic_builder_v1,
-        reml_std_errors_diagnostic_finish_v1, RuntimeAbiString,
-    };
-    use serde_json::json;
-
-    #[test]
-    fn attached_audit_survives_builder_finish_and_public_decode() {
-        let items: Vec<_> = (0..7).map(|index| json!({"index": index})).collect();
-        let change_sets = [
-            None,
-            Some(Value::Null),
-            Some(json!({})),
-            Some(json!({"items":items, "custom":{"enabled":true,"count":u64::MAX}})),
-        ];
-        for change_set in change_sets {
-            let metadata = Map::from_iter([("user.detail".into(), json!([null, true, "記録"]))]);
-            let expected =
-                AuditEnvelope::from_parts(metadata, None, change_set, Some("audit".into()));
-            let audit = unsafe { box_audit_envelope(&expected) };
-            let message = "audit round trip";
-            let builder = reml_std_errors_diagnostic_builder_v1(RuntimeAbiString {
-                data: message.as_ptr().cast(),
-                length: message.len() as i64,
-            });
-            let updated = reml_std_errors_diagnostic_attach_audit_v1(builder, audit);
-            unsafe { dec_ref(audit) };
-            assert_eq!(updated, builder);
-            let diagnostic = reml_std_errors_diagnostic_finish_v1(updated);
-            let fields = unsafe { p50_errors_record_fields(diagnostic, 23) }.unwrap();
-            let stored = unsafe { runtime_decode_audit_envelope(fields[21]) }.unwrap();
-            let emitted = unsafe { runtime_guard_diagnostic_from_public(diagnostic) }.unwrap();
-            unsafe { dec_ref(diagnostic) };
-
-            let snapshot = expected.to_value().unwrap();
-            assert_eq!(stored.to_value().unwrap(), snapshot);
-            assert_eq!(emitted.extensions.get("audit.envelope"), Some(&snapshot));
-            assert_eq!(
-                emitted.audit_metadata.get("user.detail"),
-                expected.metadata.get("user.detail")
-            );
-            assert!(!emitted.audit_metadata.contains_key("audit.id"));
-        }
-    }
 
     #[test]
     fn diagnostic_payload_preserves_severity_domain_aliases_fixed_positions_and_borrows() {
@@ -466,7 +353,7 @@ mod diagnostic_payload_boundary_tests {
                     audit_metadata: serde_json::Map::new(),
                 };
                 let value = unsafe { crate::runtime_build_guard_diagnostic_payload(&diagnostic) };
-                let fields = unsafe { p50_errors_record_fields(value, 23) }.unwrap();
+                let fields = unsafe { p50_errors_record_fields(value, 21) }.unwrap();
                 let primary = unsafe { p50_errors_record_fields(fields[9], 2) }.unwrap();
                 for position in primary {
                     let coordinates = unsafe { p50_errors_record_fields(position, 3) }.unwrap();

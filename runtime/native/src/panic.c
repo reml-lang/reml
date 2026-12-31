@@ -277,7 +277,7 @@ void reml_panic_record_task_cleanup_incomplete_v1(void) {
         const char* message = "task race cleanup did not complete";
         reml_panic_record_kind(
             (reml_string_t){message, (int64_t)strlen(message)},
-            (reml_capability_denial_t){0}, 14 /* CleanupIncomplete */, NULL
+            (reml_capability_denial_t){0}, 13 /* CleanupIncomplete */, NULL
         );
     }
 }
@@ -311,7 +311,7 @@ void reml_panic_record_process_cleanup_incomplete_v1(void* message) {
     if (g_panic.generation != 0) {
         reml_panic_record_kind(
             reml_unbox_string(message), (reml_capability_denial_t){0},
-            14 /* CleanupIncomplete */, "process.cleanup_incomplete"
+            13 /* CleanupIncomplete */, "process.cleanup_incomplete"
         );
     }
 }
@@ -320,7 +320,7 @@ void reml_panic_record_scheduler_restore_failure_v1(void* message) {
     if (g_panic.generation != 0) {
         reml_panic_record_kind(
             reml_unbox_string(message), (reml_capability_denial_t){0},
-            14 /* CleanupIncomplete */, "runtime.realtime.scheduler.restore_failed"
+            13 /* CleanupIncomplete */, "runtime.realtime.scheduler.restore_failed"
         );
     }
 }

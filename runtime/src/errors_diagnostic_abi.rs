@@ -1,5 +1,5 @@
 //! `std.errors` diagnostic conversion, redaction, rendering, and record updates.
-use super::diagnostic_payload_abi::runtime_build_guard_diagnostic_with_audit;
+use super::diagnostic_payload_abi::runtime_build_guard_diagnostic_payload;
 use super::{
     dec_ref, inc_ref, p50_errors_record_fields, reml_box_bool, reml_get_type_tag, reml_is_ctor_tag,
     reml_record_from, reml_unbox_i64, runtime_box_string, runtime_string_from_abi,
@@ -10,24 +10,17 @@ use std::ffi::c_void;
 
 use super::collections_map_abi::runtime_map_insert_owned_local;
 
-fn p50_errors_guard_diagnostic(
-    code: &'static str,
-    message: String,
-    audit: *mut c_void,
-) -> *mut c_void {
+fn p50_errors_guard_diagnostic(code: &'static str, message: String) -> *mut c_void {
     unsafe {
-        runtime_build_guard_diagnostic_with_audit(
-            &crate::prelude::ensure::GuardDiagnostic {
-                code,
-                domain: "runtime",
-                severity: crate::prelude::ensure::DiagnosticSeverity::Error,
-                message,
-                notes: Vec::new(),
-                extensions: serde_json::Map::new(),
-                audit_metadata: serde_json::Map::new(),
-            },
-            audit,
-        )
+        runtime_build_guard_diagnostic_payload(&crate::prelude::ensure::GuardDiagnostic {
+            code,
+            domain: "runtime",
+            severity: crate::prelude::ensure::DiagnosticSeverity::Error,
+            message,
+            notes: Vec::new(),
+            extensions: serde_json::Map::new(),
+            audit_metadata: serde_json::Map::new(),
+        })
     }
 }
 
@@ -38,9 +31,7 @@ pub extern "C" fn reml_std_errors_diagnostic_from_error_v1(
 ) -> *mut c_void {
     let diagnostic = match into_diagnostic_dictionary {
         0 => capability_abi_string_from_ptr(error)
-            .map(|message| {
-                p50_errors_guard_diagnostic("errors.from_str", message, std::ptr::null_mut())
-            })
+            .map(|message| p50_errors_guard_diagnostic("errors.from_str", message))
             .unwrap_or(std::ptr::null_mut()),
         1 => reml_diagnostic_from_collect_error(error),
         2 => diagnostic_from_statistics_error(error),
@@ -70,17 +61,17 @@ fn diagnostic_from_statistics_error(error: *mut c_void) -> *mut c_void {
     };
     let mut diagnostic = StatisticsError::new(kind, &message).into_diagnostic();
     diagnostic.message = message;
-    unsafe { runtime_build_guard_diagnostic_with_audit(&diagnostic, std::ptr::null_mut()) }
+    unsafe { runtime_build_guard_diagnostic_payload(&diagnostic) }
 }
 
-/// Borrows the public `CollectError` in declaration order and returns a diagnostic with its audit data.
+/// Borrows the public `CollectError` in declaration order and returns a diagnostic.
 #[no_mangle]
 pub extern "C" fn reml_diagnostic_from_collect_error(error: *mut c_void) -> *mut c_void {
-    let Some(fields) = (unsafe { p50_errors_record_fields(error, 6) }) else {
+    let Some(fields) = (unsafe { p50_errors_record_fields(error, 5) }) else {
         return std::ptr::null_mut();
     };
     capability_abi_string_from_ptr(fields[1])
-        .map(|message| p50_errors_guard_diagnostic("collections.collect", message, fields[3]))
+        .map(|message| p50_errors_guard_diagnostic("collections.collect", message))
         .unwrap_or(std::ptr::null_mut())
 }
 
@@ -128,21 +119,13 @@ pub extern "C" fn reml_std_errors_diagnostic_redact_v1(
     if unsafe { reml_is_ctor_tag(policy, 0) } {
         return diagnostic;
     }
-    let Some(mut fields) = (unsafe { p50_errors_record_fields(diagnostic, 23) }) else {
+    let Some(mut fields) = (unsafe { p50_errors_record_fields(diagnostic, 21) }) else {
         unsafe { dec_ref(diagnostic) };
         return std::ptr::null_mut();
     };
     let strict = unsafe { reml_is_ctor_tag(policy, 2) };
     let extensions = unsafe { p50_errors_redacted_extensions(fields[19], !strict) };
-    let audit_metadata = unsafe { Map_u002Eempty_map() };
-    redact_sensitive_fields(&mut fields, extensions, audit_metadata);
-    let redacted_audit = unsafe { p50_errors_record_fields(fields[21], 4) }.map(|mut audit| {
-        audit[3] = audit_metadata;
-        unsafe { reml_record_from(audit.len() as i64, audit.as_mut_ptr()) }
-    });
-    if let Some(audit) = redacted_audit {
-        fields[21] = audit;
-    }
+    redact_sensitive_fields(&mut fields, extensions);
     let strict_message = strict.then(|| unsafe { runtime_box_string("[redacted]") });
     if let Some(message) = strict_message {
         redact_strict_fields(&mut fields, message);
@@ -150,10 +133,6 @@ pub extern "C" fn reml_std_errors_diagnostic_redact_v1(
     let result = unsafe { reml_record_from(fields.len() as i64, fields.as_mut_ptr()) };
     unsafe {
         dec_ref(extensions);
-        dec_ref(audit_metadata);
-        if let Some(audit) = redacted_audit {
-            dec_ref(audit);
-        }
         if let Some(message) = strict_message {
             dec_ref(message);
         }
@@ -177,7 +156,7 @@ pub extern "C" fn reml_std_errors_diagnostic_render_v1(
     diagnostic: *mut c_void,
     style: *mut c_void,
 ) -> crate::parse::ffi::reml_string_t {
-    let Some(fields) = (unsafe { p50_errors_record_fields(diagnostic, 23) }) else {
+    let Some(fields) = (unsafe { p50_errors_record_fields(diagnostic, 21) }) else {
         return unsafe { runtime_string_to_abi("") };
     };
     let message = capability_abi_string_from_ptr(fields[2]).unwrap_or_default();
@@ -205,7 +184,7 @@ pub extern "C" fn reml_std_errors_diagnostic_with_cause_v1(
     diagnostic: *mut c_void,
     cause: *mut c_void,
 ) -> *mut c_void {
-    let Some(mut fields) = (unsafe { p50_errors_record_fields(diagnostic, 23) }) else {
+    let Some(mut fields) = (unsafe { p50_errors_record_fields(diagnostic, 21) }) else {
         unsafe {
             dec_ref(diagnostic);
             dec_ref(cause);
@@ -230,7 +209,7 @@ pub extern "C" fn reml_std_errors_diagnostic_with_context_v1(
     key: crate::parse::ffi::reml_string_t,
     value: *mut c_void,
 ) -> *mut c_void {
-    let Some(mut fields) = (unsafe { p50_errors_record_fields(diagnostic, 23) }) else {
+    let Some(mut fields) = (unsafe { p50_errors_record_fields(diagnostic, 21) }) else {
         unsafe { dec_ref(diagnostic) };
         return std::ptr::null_mut();
     };
@@ -252,7 +231,7 @@ pub extern "C" fn reml_std_errors_diagnostic_with_source_v1(
     diagnostic: *mut c_void,
     span: *mut c_void,
 ) -> *mut c_void {
-    let Some(mut fields) = (unsafe { p50_errors_record_fields(diagnostic, 23) }) else {
+    let Some(mut fields) = (unsafe { p50_errors_record_fields(diagnostic, 21) }) else {
         unsafe { dec_ref(diagnostic) };
         return std::ptr::null_mut();
     };
@@ -289,15 +268,10 @@ unsafe fn diagnostic_extensions_owner(extensions: *mut c_void) -> *mut c_void {
     }
 }
 
-fn redact_sensitive_fields(
-    fields: &mut [*mut c_void],
-    extensions: *mut c_void,
-    audit_metadata: *mut c_void,
-) {
+fn redact_sensitive_fields(fields: &mut [*mut c_void], extensions: *mut c_void) {
     fields[6] = std::ptr::null_mut();
     fields[10] = std::ptr::null_mut();
     fields[19] = extensions;
-    fields[20] = audit_metadata;
 }
 
 fn redact_strict_fields(fields: &mut [*mut c_void], message: *mut c_void) {
@@ -377,7 +351,7 @@ mod diagnostic_api_boundary_tests {
             );
             assert_eq!(
                 capability_abi_string_from_ptr(
-                    p50_errors_record_fields(diagnostic, 23).unwrap()[2]
+                    p50_errors_record_fields(diagnostic, 21).unwrap()[2]
                 )
                 .as_deref(),
                 Some("borrowed error")
@@ -396,12 +370,11 @@ mod diagnostic_api_boundary_tests {
                 std::ptr::null_mut(),
                 std::ptr::null_mut(),
                 std::ptr::null_mut(),
-                std::ptr::null_mut(),
             ]);
             let diagnostic = reml_std_errors_diagnostic_from_error_v1(record, 1);
             assert_eq!(
                 capability_abi_string_from_ptr(
-                    p50_errors_record_fields(diagnostic, 23).unwrap()[7]
+                    p50_errors_record_fields(diagnostic, 21).unwrap()[7]
                 )
                 .as_deref(),
                 Some("collections.collect")
@@ -433,7 +406,7 @@ mod diagnostic_api_boundary_tests {
             let sourced = reml_std_errors_diagnostic_with_source_v1(contextual, span);
             let policy = crate::reml_adt_new(99, std::ptr::null_mut());
             let redacted = reml_std_errors_diagnostic_redact_v1(sourced, policy);
-            let fields = p50_errors_record_fields(redacted, 23).unwrap();
+            let fields = p50_errors_record_fields(redacted, 21).unwrap();
             assert_eq!(fields[9], span);
             assert!(fields[6].is_null());
             assert!(fields[10].is_null());

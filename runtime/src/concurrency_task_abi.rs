@@ -521,13 +521,13 @@ pub extern "C" fn reml_std_concurrency_task_result_v1(task: *mut c_void) -> *mut
     let Some(task) = p50_task_from_value(task) else {
         let result = unsafe { reml_native_task_join_result_v1(task) };
         return if result.is_null() {
-            unsafe { p50_receive_error(11, "invalid task owner") }
+            unsafe { p50_receive_error(10, "invalid task owner") }
         } else {
             result
         };
     };
     take_p50_task_result(task)
-        .unwrap_or_else(|| unsafe { p50_receive_error(11, "task was already joined") })
+        .unwrap_or_else(|| unsafe { p50_receive_error(10, "task was already joined") })
 }
 
 fn take_p50_task_result(task: &RuntimeP50Task) -> Option<*mut c_void> {
@@ -550,7 +550,7 @@ fn take_p50_task_result(task: &RuntimeP50Task) -> Option<*mut c_void> {
             reml_result_ok_payload(value as *mut c_void)
         },
         RuntimeP50TaskOutcome::Failed(error) => error as *mut c_void,
-        RuntimeP50TaskOutcome::Unavailable => unsafe { p50_receive_error(11, "task is not ready") },
+        RuntimeP50TaskOutcome::Unavailable => unsafe { p50_receive_error(10, "task is not ready") },
     })
 }
 
@@ -785,14 +785,14 @@ pub extern "C" fn reml_std_concurrency_task_spawn_supervised(
         return unsafe { p50_receive_error(4, "invalid restart strategy state") };
     }
     let Some(scheduler_state) = p50_scheduler_from_value(scheduler) else {
-        return unsafe { p50_receive_error(11, "unknown scheduler handle") };
+        return unsafe { p50_receive_error(10, "unknown scheduler handle") };
     };
     if !scheduler_state.active.load(Ordering::Acquire) {
-        return unsafe { p50_receive_error(11, "stale scheduler handle") };
+        return unsafe { p50_receive_error(10, "stale scheduler handle") };
     }
     match p50_spawn_ready_task(future, Some(strategy), Some(scheduler)) {
         Some(task) => unsafe { reml_result_ok_payload(task) },
-        None => unsafe { p50_receive_error(11, "supervised future is not ready") },
+        None => unsafe { p50_receive_error(10, "supervised future is not ready") },
     }
 }
 
@@ -827,7 +827,7 @@ pub extern "C" fn reml_std_concurrency_task_task_scope_spawn(
 #[export_name = "reml_std_concurrency_task_task_scope_join_all"]
 pub extern "C" fn reml_std_concurrency_task_task_scope_join_all(scope: *mut c_void) -> *mut c_void {
     let Some(scope_state) = p50_task_scope_from_value(scope) else {
-        return unsafe { p50_receive_error(11, "invalid task scope") };
+        return unsafe { p50_receive_error(10, "invalid task scope") };
     };
     if let Some(scope_id) = scope_state.registry_id() {
         if unsafe { reml_native_task_scope_wait_children_v1(scope_id as u64) } {
@@ -1039,7 +1039,7 @@ fn join_unjoined_children(children: &[usize]) -> Result<(), *mut c_void> {
     for child in children.iter().copied() {
         let task_ptr = child as *mut c_void;
         let Some(task) = p50_task_from_value(task_ptr) else {
-            return Err(unsafe { p50_receive_error(11, "task scope contains an invalid child") });
+            return Err(unsafe { p50_receive_error(10, "task scope contains an invalid child") });
         };
         if task.joined.load(Ordering::Acquire) {
             continue;
@@ -1116,11 +1116,11 @@ fn race_task_list(
     let mut input_positions = Vec::new();
     while !node.is_null() {
         if unsafe { reml_get_type_tag(node.cast()) } != REML_TAG_LIST || !visited.insert(node) {
-            return unsafe { p50_receive_error(11, "invalid task list") };
+            return unsafe { p50_receive_error(10, "invalid task list") };
         }
         let task_value = unsafe { (*node).head };
         if task_value.is_null() {
-            return unsafe { p50_receive_error(11, "invalid task in race") };
+            return unsafe { p50_receive_error(10, "invalid task in race") };
         }
         node = unsafe { (*node).tail };
         if !candidates.insert(task_value) {
@@ -1136,7 +1136,7 @@ fn race_task_list(
         });
     }
     if entries.is_empty() {
-        return unsafe { p50_receive_error(11, "task race needs at least one candidate") };
+        return unsafe { p50_receive_error(10, "task race needs at least one candidate") };
     }
     let wait = cancellation.is_some();
     let first_success = matches!(policy, RacePolicy::FirstSuccess);
@@ -1153,7 +1153,7 @@ fn race_task_list(
                 .lock()
                 .unwrap_or_else(|error| error.into_inner());
             if task.joined.load(Ordering::Acquire) {
-                return unsafe { p50_receive_error(11, "a candidate was already joined") };
+                return unsafe { p50_receive_error(10, "a candidate was already joined") };
             }
             let cancelled = task.cancelled.load(Ordering::Acquire);
             if ready == entries.len()
@@ -1192,10 +1192,10 @@ fn race_task_list(
                 let error = unsafe { p50_receive_error(1, "task race cancelled") };
                 return finish_task_race(error, policy, &entries, &native);
             }
-            -1 => return unsafe { p50_receive_error(11, "invalid task in race") },
+            -1 => return unsafe { p50_receive_error(10, "invalid task in race") },
             0 if !wait => return unsafe { reml_result_ok_payload(std::ptr::null_mut()) },
             0 if has_native => continue,
-            0 => return unsafe { p50_receive_error(11, "task race has no runnable task") },
+            0 => return unsafe { p50_receive_error(10, "task race has no runnable task") },
             1 => {
                 if index_only {
                     return unsafe {
@@ -1204,7 +1204,7 @@ fn race_task_list(
                 }
                 if let Some(task) = entries[winner] {
                     let Some(task_result) = take_p50_task_result(task) else {
-                        return unsafe { p50_receive_error(11, "a candidate was already joined") };
+                        return unsafe { p50_receive_error(10, "a candidate was already joined") };
                     };
                     result = task_result;
                 }
@@ -1323,7 +1323,7 @@ mod lifecycle_tests {
                 strategy,
                 std::ptr::null_mut(),
             );
-            assert_async_error_kind(decode_err_payload(invalid_scheduler), 11);
+            assert_async_error_kind(decode_err_payload(invalid_scheduler), 10);
             dec_ref(invalid_scheduler);
             dec_ref(invalid_scheduler_future);
 
@@ -1335,7 +1335,7 @@ mod lifecycle_tests {
             let joined_all = super::reml_std_concurrency_task_task_scope_join_all(scope);
             assert!(reml_is_ctor_Ok(joined_all));
             let joined_again = super::reml_std_concurrency_task_result_v1(child);
-            assert_async_error_kind(decode_err_payload(joined_again), 11);
+            assert_async_error_kind(decode_err_payload(joined_again), 10);
             dec_ref(joined_again);
             dec_ref(joined_all);
             dec_ref(child);
@@ -1390,7 +1390,7 @@ mod lifecycle_tests {
             // ワーカーで実行する子は、ネイティブのスコープ終了で回収する。
             super::reml_std_concurrency_task_scope_end(scope_id);
             let joined_again = super::reml_std_concurrency_task_result_v1(child);
-            assert_async_error_kind(decode_err_payload(joined_again), 11);
+            assert_async_error_kind(decode_err_payload(joined_again), 10);
             dec_ref(joined_again);
             dec_ref(child);
             dec_ref(future);
@@ -1410,7 +1410,7 @@ mod lifecycle_tests {
             );
             super::reml_std_concurrency_task_scope_end(scope_id);
             let joined_again = super::reml_std_concurrency_task_result_v1(child);
-            assert_async_error_kind(decode_err_payload(joined_again), 11);
+            assert_async_error_kind(decode_err_payload(joined_again), 10);
             dec_ref(joined_again);
             dec_ref(child);
             dec_ref(future);
@@ -1548,7 +1548,7 @@ mod task_boundary_tests {
             assert!(reml_is_ctor_tag(error, RESULT_TAG_ERR));
             assert!(reml_is_ctor_tag(
                 net_field_ptr(reml_adt_payload(error), 0),
-                11
+                10
             ));
             dec_ref(error);
         }

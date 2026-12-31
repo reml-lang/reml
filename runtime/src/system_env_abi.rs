@@ -133,14 +133,6 @@ pub extern "C" fn reml_runtime_system_env_temp_dir() -> *mut c_void {
     runtime_box_env_path_result(crate::system::env::temp_dir())
 }
 
-#[export_name = "reml_std_platform_system_env_has_capability"]
-pub extern "C" fn reml_platform_system_env_has_capability(
-    id: crate::parse::ffi::reml_string_t,
-) -> bool {
-    let capability = unsafe { runtime_string_from_abi(id) };
-    crate::runtime::api::has_capability(&capability)
-}
-
 thread_local! {
     static ENV_MUTATION_CALLSITE: std::cell::RefCell<Option<Value>> = const {
         std::cell::RefCell::new(None)
@@ -384,15 +376,7 @@ mod platform_env_runtime_tests {
     use super::*;
     use crate::runtime_abi_tests::{decode_err_payload, decode_ok_payload};
     #[test]
-    fn platform_env_forwarder_shares_the_registry_and_audits_removal() {
-        let capability = "runtime.async";
-        assert!(super::reml_platform_system_env_has_capability(
-            crate::parse::ffi::reml_string_t {
-                data: capability.as_ptr(),
-                length: capability.len() as i64,
-            }
-        ));
-
+    fn platform_env_removal_is_recorded() {
         let key = format!("REML_P50_PLATFORM_REMOVE_{}", std::process::id());
         std::env::set_var(&key, "present");
         let before = crate::capability::registry::CapabilityRegistry::registry()

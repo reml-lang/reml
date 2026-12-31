@@ -1,4 +1,5 @@
 const cryptoModules = ["crypto", "identity", "random"];
+const baseModules = ["intrinsics"];
 const stdlibModules = [
   "errors", "collections", "text", "math", "time", "parse", "io", "path", "net",
   "system", "concurrency", "encode", "db", "interop", "platform", "tools",
@@ -7,6 +8,11 @@ const stdlibModules = [
 
 export function stdlibSpecTarget(qualifiedName) {
   const [root, module] = qualifiedName.split(".");
+  if (root === "base") {
+    return baseModules.includes(module)
+      ? { path: `libraries/base/${module}/reference.md`, label: `base.${module}` }
+      : { path: "libraries/base/README.md", label: "土台のライブラリ" };
+  }
   if (root !== "std") return null;
   if (!stdlibModules.includes(module)) {
     return { path: "libraries/std/stdlib-overview.md", label: "標準ライブラリの概要" };
@@ -38,6 +44,6 @@ export function namespaceSpecTarget(namespace) {
 }
 
 export const docsSpecMappingSamples = {
-  stdlib: ["std", ...stdlibModules.map((name) => `std.${name}`)],
+  stdlib: ["base", ...baseModules.map((name) => `base.${name}`), "std", ...stdlibModules.map((name) => `std.${name}`)],
   namespaces: ["module", "import", "type", "trait", "variant", "constructor", "value", "effect", "test"],
 };

@@ -27,7 +27,7 @@
 - `std.math` / `std.time` が出力する統計・時計系メトリクスは、個別 JSON ではなく `MetricPoint` に正規化して監査ログへ送る。
 - `latency.mean`, `latency.p95`, `clock.syscall.count`, `time.sleep.waited` のような名称は `metric_point.name` へ入れ、単位は `metric_point.unit` に分離する。
 - `QuantilePoint` や `Duration` は送出前に scalar 値へ変換し、元の意味は `metric_point.source` や `extensions` へ残す。
-- `attach_audit` を使う場合は `AuditId` を省略せず、numeric/time と diagnostics の追跡単位を揃える。
+- 監査の記録では `AuditId` を省略せず、numeric/time と diagnostics の追跡単位を揃える。
 
 ## Diagnostics / Streaming KPI
 
@@ -58,4 +58,4 @@ cargo xtask net-http-audit --log http-audit.jsonl --observation-ms 15000
 ## 関連ドキュメント
 
 - [クロスコンパイルとCIの検証](../runtime/cross-compilation.md#5-ci-テンプレートgithub-actions例)
-- [監査情報の公開契約](../../../libraries/std/system/reference.md#15-stdsystemaudit-ガイドへ委ねる運用詳細)
+- [監査情報の公開契約](../../../runtime/reference/diagnostics-audit-capabilities.md#15-stdsystemaudit-ガイドへ委ねる運用詳細)

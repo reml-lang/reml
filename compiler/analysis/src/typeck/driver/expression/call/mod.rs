@@ -722,7 +722,7 @@ fn infer_call(
         },
     );
     if callee_result.std_api_id == Some(callbacks::TRY_COLLECT) {
-        if let Some((witness, _)) = &iter_collect_callbacks {
+        if let Some(witness) = &iter_collect_callbacks {
             callbacks::bind_try_collect_result(
                 expr.span,
                 &param_types,
@@ -760,14 +760,8 @@ fn infer_call(
         },
     );
 
-    if let Some((callbacks, collect_error_audit)) = iter_collect_callbacks {
+    if let Some(callbacks) = iter_collect_callbacks {
         typed_args.extend(callbacks.map(Box::new));
-        if callee_result.std_api_id == Some(callbacks::TRY_COLLECT) {
-            typed_args.push(Box::new(callbacks::collector_audit_argument(
-                expr.span,
-                collect_error_audit,
-            )));
-        }
     }
     if let Some(callback) = io_stream_callback {
         typed_args.push(Box::new(callback));

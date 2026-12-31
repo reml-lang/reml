@@ -9,13 +9,10 @@
 | 担当 | 扱うもの | 境界・参照先 |
 | --- | --- | --- |
 | `std.testing` | 移植的なassertion・決定的fixtureと本章のvalue API | 公開型・操作の契約を本章で定める |
-| `std.tools.test` | 既存の互換面 | [std.tools §5](../tools/reference.md#5-stdtoolstest)を参照する |
 | 言語構文 | 第一級 `test` 宣言、`expect` / `require` 文 | [第一級テスト](../../../spec/boundaries/tests.md)でテスト本体と失敗後の制御を定める |
 | `official.testing` | benchmark・property・fuzz・doctest・snapshot | 独立package `reml-official-testing`が所有する。`official.testing`は本章の型や実行providerを暗黙にaliasしない。[公式テストパッケージ](../../plugins/testing/reference.md)を参照する |
 
-**既存互換面とfailureのidentity。**
-
-`std.tools.test.assert_eq`は`std.testing.assert_equal`へのlogical compatibility edgeを持つ。既存名を削除せず、呼出規約と診断情報を失う単純なsymbol aliasにもしてはならない。先行公開・互換終了の条件は[std.tools §5.1.1](../tools/reference.md#511-assert_eq-compatibility境界)を参照する。
+**failureのidentity。**
 
 言語構文とvalue APIは別だが、failure carrierは本章のcanonical `TestFailure`を共有する。test bodyの`Result`終了型も`std.testing.TestFailure` identityへ解決する。構文側が同名の別型や、情報を失う文字列failureを合成してはならない。
 
@@ -203,7 +200,7 @@ fn assert_match<T: Debug>(
 
 `assert_equal` の不一致は `testing.assertion_failed` を返す。`TestFailure.diagnostic` の `extensions` に、文字列の `actual` と `expected`、真偽値の `actual_truncated` と `expected_truncated` を記録する。表示はそれぞれUTF-8で256バイト以内とする。上限を超える場合は文字境界で切り詰めて末尾に `…` を付け、対応する省略フラグを真にする。
 
-既存`std.tools.test.assert_eq`の`Diagnostic`は、code、message、補助情報を失わず`TestFailure.diagnostic`へ保持する。互換面の保持条件は[std.tools §5.1.1](../tools/reference.md#511-assert_eq-compatibility境界)、callbackとowned値の共通条件は[§2](#2-公開型)を参照する。
+callbackとowned値の共通条件は[§2](#2-公開型)を参照する。
 
 witnessによる比較・表示、genericな結果の移送と失敗情報の保存は実行台帳F525で照合する。
 

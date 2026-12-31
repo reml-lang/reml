@@ -2,12 +2,8 @@
 
 #[path = "../typeck_std_api_id.rs"]
 mod typeck_std_api_id;
-#[path = "../typeck_std_audit_bindings.rs"]
-mod typeck_std_audit_bindings;
 #[path = "../typeck_std_collections_bindings.rs"]
 mod typeck_std_collections_bindings;
-#[path = "../typeck_std_concurrency_actor_bindings.rs"]
-mod typeck_std_concurrency_actor_bindings;
 #[path = "../typeck_std_concurrency_p50_atomic_channel.rs"]
 mod typeck_std_concurrency_p50_atomic_channel;
 #[path = "../typeck_std_concurrency_p50_stream_sync.rs"]
@@ -20,16 +16,8 @@ mod typeck_std_concurrency_p50_task_lifecycle;
 mod typeck_std_concurrency_stream_bindings;
 #[path = "../typeck_std_concurrency_task_bindings.rs"]
 mod typeck_std_concurrency_task_bindings;
-#[path = "../typeck_std_db_migration_bindings.rs"]
-mod typeck_std_db_migration_bindings;
-#[path = "../typeck_std_db_migration_samples.rs"]
-mod typeck_std_db_migration_samples;
 #[path = "../typeck_std_diagnostics_bindings.rs"]
 mod typeck_std_diagnostics_bindings;
-#[path = "../typeck_std_encode_bindings.rs"]
-mod typeck_std_encode_bindings;
-#[path = "../typeck_std_inspect_bindings.rs"]
-mod typeck_std_inspect_bindings;
 #[path = "../typeck_std_io_error_records.rs"]
 mod typeck_std_io_error_records;
 #[path = "../typeck_std_io_file_records.rs"]
@@ -52,19 +40,9 @@ mod typeck_std_platform_daemon_env_types;
 mod typeck_std_platform_os_direct_bindings;
 #[path = "../typeck_std_platform_process_types.rs"]
 mod typeck_std_platform_process_types;
-#[path = "../typeck_std_runtime_bindings.rs"]
-mod typeck_std_runtime_bindings;
-#[path = "../typeck_std_system_config_bindings.rs"]
-mod typeck_std_system_config_bindings;
 #[path = "../typeck_std_system_flags_bindings.rs"]
 mod typeck_std_system_flags_bindings;
 #[path = "../typeck_std_text_bindings.rs"]
 mod typeck_std_text_bindings;
 #[path = "../typeck_std_time_bindings.rs"]
 mod typeck_std_time_bindings;
-#[path = "../typeck_std_tools_lsp_bindings.rs"]
-mod typeck_std_tools_lsp_bindings;
-#[path = "../typeck_std_tools_syntax_bindings.rs"]
-mod typeck_std_tools_syntax_bindings;
-#[path = "../typeck_std_tools_test_bindings.rs"]
-mod typeck_std_tools_test_bindings;

@@ -2,37 +2,6 @@
 use super::*;
 
 #[test]
-fn tools_routes_resolve_forty_one_providers_and_one_unsupported_entry_from_generated_projection() {
-    assert_eq!(
-        unsupported_tools_api(StdApiId::from_canonical_path(
-            "std.tools.ContextBridge::inherit"
-        )),
-        Some("std.tools.ContextBridge::inherit")
-    );
-    for route in generated_v3_tools::ROUTES
-        .iter()
-        .filter(|route| route.route == "custom_llvm")
-    {
-        assert!(
-            resolve(StdApiId(route.id)).is_some(),
-            "{}",
-            route.canonical_path
-        );
-    }
-    for route in generated_v3_tools::ROUTES
-        .iter()
-        .filter(|route| route.route == "direct_native")
-    {
-        assert_eq!(
-            resolve_direct_symbol(StdApiId(route.id)),
-            route.symbol,
-            "{}",
-            route.canonical_path
-        );
-    }
-}
-
-#[test]
 fn net_routes_resolve_providers_from_generated_projection() {
     assert!(generated_v3_net::ROUTES
         .iter()
@@ -86,46 +55,6 @@ fn pilot_direct_routes_resolve_from_generated_projection() {
             symbol,
             "{}",
             canonical_path
-        );
-    }
-}
-
-#[test]
-fn seven_db_direct_routes_resolve_from_generated_projection() {
-    for (path, symbol) in [
-        (
-            "std.db.migration.validate_migration",
-            "Migration_u002Evalidate_migration",
-        ),
-        (
-            "std.db.migration.estimate_migration_cost",
-            "Migration_u002Eestimate_migration_cost",
-        ),
-        (
-            "std.db.migration.backup_before_migration",
-            "Migration_u002Ebackup_before_migration",
-        ),
-        (
-            "std.db.migration.rollback_migration",
-            "Migration_u002Erollback_migration",
-        ),
-        (
-            "std.db.migration.verify_migration",
-            "Migration_u002Everify_migration",
-        ),
-        (
-            "std.db.migration.render_summary",
-            "Migration_u002Erender_summary",
-        ),
-        (
-            "std.db.migration.diff_to_table",
-            "reml_std_db_migration_diff_to_table_v2",
-        ),
-    ] {
-        assert_eq!(
-            resolve_direct_symbol(StdApiId::from_canonical_path(path)),
-            Some(symbol),
-            "{path}"
         );
     }
 }

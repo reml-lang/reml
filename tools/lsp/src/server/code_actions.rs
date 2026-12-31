@@ -1,8 +1,6 @@
 //! 開いている文書からコードアクションの候補を組み立てる。
 #[path = "code_actions/alias.rs"]
 mod alias;
-#[path = "code_actions/assertion_migration.rs"]
-mod assertion_migration;
 #[path = "code_actions/canonical.rs"]
 mod canonical;
 #[path = "code_actions/expected.rs"]
@@ -146,11 +144,6 @@ fn append_typecheck_code_actions(
     actions.extend(build_missing_trait_item_code_actions(
         document,
         module,
-        &report,
-        params.range,
-    ));
-    actions.extend(assertion_migration::actions(
-        document,
         &report,
         params.range,
     ));

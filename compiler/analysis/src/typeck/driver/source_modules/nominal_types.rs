@@ -5,7 +5,7 @@ use super::super::{
     rewrite_declaration_types_with_lengths,
 };
 use super::{
-    embedded, mir, source_type_decl_name, visible_type_reexports, SourceModuleInput,
+    embedded, mir, source_type_decl_name, source_type_name, visible_type_reexports, SourceModuleInput,
     SourcePackageImports,
     SourceReexports, TypeEnv, TypecheckReport,
 };
@@ -90,7 +90,7 @@ impl SourceTypeDeclarations {
                 let Some(leaf) = source_type_decl_name(declaration) else {
                     continue;
                 };
-                let canonical = format!("{}.{leaf}", source.module_path);
+                let canonical = source_type_name(source.module_path, leaf);
                 let name = if declaration.visibility == Visibility::Public {
                     canonical
                 } else {
@@ -183,7 +183,7 @@ impl SourceTypeDeclarations {
             .flat_map(|(module_path, implementation)| {
                 let target = implementation.target.render();
                 let base = target.split('<').next().unwrap_or(&target);
-                let owner = super::super::props::imported_key(&format!("{module_path}.{base}"));
+                let owner = super::super::props::imported_key(&source_type_name(module_path, base));
                 implementation.items.iter().filter_map(move |item| match item {
                     ImplItem::Function(function) if function.is_prop => {
                         Some((owner.clone(), function.name.name.clone()))
@@ -299,7 +299,7 @@ impl SourceTypes {
             .decls
             .iter()
             .filter_map(source_type_decl_name)
-            .map(|name| (name.to_string(), format!("{}.{}", source.module_path, name)))
+            .map(|name| (name.to_string(), source_type_name(source.module_path, name)))
             .collect();
         let mut types = Self::with_names(names, sums);
         for declaration in &source.module.decls {

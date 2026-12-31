@@ -53,7 +53,7 @@ pub(crate) unsafe fn p50_timer_provider_error(message: &str, cause_message: &str
     const RUNTIME_UNAVAILABLE: i32 = 3;
     let kind = reml_adt_new(RUNTIME_UNAVAILABLE, std::ptr::null_mut());
     let cause_message = runtime_box_string(cause_message);
-    let origin = reml_adt_new(4, std::ptr::null_mut()); // AsyncErrorOrigin.Timer
+    let origin = reml_adt_new(3, std::ptr::null_mut()); // AsyncErrorOrigin.Timer
     let metadata = Map_u002Eempty_map();
     let mut fields = [kind, cause_message, origin, std::ptr::null_mut(), metadata];
     let link = reml_record_from(fields.len() as i64, fields.as_mut_ptr());
@@ -70,7 +70,7 @@ pub(super) unsafe fn first_success_error(
     for result in failures {
         let Some(fields) = (unsafe { p50_errors_record_fields(reml_adt_payload(result), 5) })
         else {
-            return unsafe { p50_receive_error(11, "invalid task error in first_success") };
+            return unsafe { p50_receive_error(10, "invalid task error in first_success") };
         };
         records.push(fields);
     }
@@ -98,7 +98,7 @@ pub(super) unsafe fn first_success_error(
 
 pub(super) unsafe fn race_cleanup_incomplete(result: *mut c_void) -> *mut c_void {
     const MESSAGE: &str = "task race cleanup did not complete";
-    const CLEANUP_INCOMPLETE: i32 = 14;
+    const CLEANUP_INCOMPLETE: i32 = 13;
     let primary = if unsafe { reml_is_ctor_tag(result, RESULT_TAG_ERR) } {
         unsafe { p50_errors_record_fields(reml_adt_payload(result), 5) }
     } else {

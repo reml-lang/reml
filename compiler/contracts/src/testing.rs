@@ -188,26 +188,8 @@ impl TestStatus {
     }
 }
 
-/// 一つのハーネスが実行時に列挙する子ケースの種類。
-#[derive(Clone, Copy, Debug)]
-pub enum GeneratedCaseKind {
-    Table,
-    Fuzz,
-}
-
 /// ネイティブのテストハーネスへ子ケース選択を渡す環境キー。
 pub const NATIVE_TEST_CASE_ENV: &str = "REML_TEST_HARNESS_CASE";
-
-impl GeneratedCaseKind {
-    pub fn case_id(self, group: usize, index: usize) -> String {
-        match (self, group) {
-            (Self::Table, 0) => format!("row-{index}"),
-            (Self::Fuzz, 0) => format!("fuzz-case-{index}"),
-            (Self::Table, group) => format!("table-{group}-row-{index}"),
-            (Self::Fuzz, group) => format!("fuzz-{group}-case-{index}"),
-        }
-    }
-}
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]

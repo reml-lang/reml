@@ -125,69 +125,6 @@ fn call(value: float) -> Result<float, FfiError> = effect {ffi, unsafe} {
 }
 
 #[test]
-fn canonical_snake_case_and_legacy_pascal_case_system_names_share_std_api_ids() {
-    let report = typecheck_source(
-        r#"
-fn config_paths(format: ConfigFormat) -> ConfigCompatibility {
-  let _ = std.system.config.config_compatibility.default()
-  let _ = std.system.config.ConfigCompatibility.default()
-  let _ = std.system.config.ConfigCompatibility.stable(format)
-  std.system.config.config_compatibility.stable(format)
-}
-
-fn inspect_paths(scope: ExecutionMetricsScope, children: List<string>) -> ResourceLimitDigest {
-  let _ = std.system.inspect.execution_metrics_scope.sub_scope(scope, children)
-  let _ = std.system.inspect.ExecutionMetricsScope.sub_scope(scope, children)
-  let _ = std.system.inspect.execution_metrics_scope.registry(scope)
-  let _ = std.system.inspect.ExecutionMetricsScope.registry(scope)
-  let _ = std.system.inspect.ExecutionMetricsScope.resolved_limits(scope)
-  std.system.inspect.execution_metrics_scope.resolved_limits(scope)
-}
-
-fn plugin_paths(payload: bytes) -> Result<bytes, PluginInvokeError> {
-  let _ = std.system.runtime.Plugin.invoke("plugin.demo", "legacy", payload)
-  std.system.runtime.plugin.invoke("plugin.demo", "canonical", payload)
-}
-"#,
-    );
-    assert!(
-        report.can_publish_mir(),
-        "system name migration sliceが型検査を通ること: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|violation| format!("{}:{}", violation.code, violation.message))
-            .collect::<Vec<_>>()
-    );
-    assert_eq!(report.violations.len(), 6);
-    assert!(report
-        .violations
-        .iter()
-        .all(|v| v.code == "api.deprecated_alias"));
-    for path in [
-        "std.system.config.config_compatibility.default",
-        "std.system.config.config_compatibility.stable",
-        "std.system.inspect.execution_metrics_scope.sub_scope",
-        "std.system.inspect.execution_metrics_scope.registry",
-        "std.system.inspect.execution_metrics_scope.resolved_limits",
-        "std.system.runtime.plugin.invoke",
-    ] {
-        let expected = StdApiId::from_canonical_path(path);
-        let observed = report
-            .mir
-            .functions
-            .iter()
-            .flat_map(|function| function.exprs.iter())
-            .filter(|expr| expr.std_api_id == Some(expected))
-            .count();
-        assert!(
-            observed >= 4,
-            "{path}の正準名と旧名が同じcanonical IDを保持すること: observed={observed}"
-        );
-    }
-}
-
-#[test]
 fn canonical_snake_case_and_legacy_pascal_case_grapheme_names_share_std_api_ids() {
     let report = typecheck_source(
         r#"

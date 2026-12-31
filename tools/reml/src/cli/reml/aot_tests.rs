@@ -57,7 +57,6 @@ pub(super) fn execute(
         effects,
         profile: execution_profile,
         infrastructure_timeout_ms: *infrastructure_timeout_ms,
-        selected_case: selector.selected_case_id(),
     };
     descriptors
         .iter()

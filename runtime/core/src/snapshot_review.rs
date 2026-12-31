@@ -8,9 +8,6 @@ use std::path::{Path, PathBuf};
 use reml_contracts::testing::{stable_sha256, value_runner::valid_explicit_id};
 use serde::{Deserialize, Serialize};
 
-pub const CAPTURE_NAME: &str = "REML_TEST_SNAPSHOT_NAME";
-pub const MIR_CAPTURE: &str = "REML_TEST_SNAPSHOT_MIR";
-pub const NATIVE_CAPTURE: &str = "REML_TEST_SNAPSHOT_NATIVE";
 pub const OFFICIAL_CANDIDATE: &str = "REML_SNAPSHOT_CANDIDATE";
 pub const OFFICIAL_CASE: &str = "REML_SNAPSHOT_CASE_ID";
 const TEXT_LIMIT: usize = 1024 * 1024;
@@ -20,7 +17,6 @@ const SCHEMA: &str = "reml.snapshot-candidate/1";
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Scope {
-    Tools,
     Official,
 }
 
@@ -28,7 +24,6 @@ impl Scope {
     pub fn root(self, configured: Option<&Path>) -> Result<PathBuf, Error> {
         let root = match (self, configured) {
             (_, Some(path)) => path.to_path_buf(),
-            (Self::Tools, None) => PathBuf::from("snapshots"),
             (Self::Official, None) => std::env::temp_dir()
                 .canonicalize()
                 .map_err(|cause| Error::io("snapshot.root_unavailable", cause))?
@@ -44,31 +39,17 @@ impl Scope {
     }
 
     pub fn root_from_environment(self) -> Result<PathBuf, Error> {
-        let name = match self {
-            Self::Tools => "REML_SNAPSHOT_ROOT",
-            Self::Official => "REML_OFFICIAL_SNAPSHOT_ROOT",
-        };
-        self.root(std::env::var_os(name).as_deref().map(Path::new))
-    }
-
-    fn proposed(self, value: &str) -> String {
-        if self == Self::Tools {
-            let normalized = value.replace("\r\n", "\n").replace('\r', "\n");
-            format!("{}\n", normalized.trim_end_matches('\n'))
-        } else {
-            value.to_owned()
-        }
+        self.root(
+            std::env::var_os("REML_OFFICIAL_SNAPSHOT_ROOT")
+                .as_deref()
+                .map(Path::new),
+        )
     }
 
     pub fn filename(self, name: &str) -> Result<String, Error> {
         let valid = !matches!(name, "" | "." | "..")
             && name.len() <= 240
-            && match self {
-                Self::Tools => name
-                    .bytes()
-                    .all(|byte| byte.is_ascii_alphanumeric() || b"._-".contains(&byte)),
-                Self::Official => !name.contains(['/', '\\', '\0']),
-            };
+            && !name.contains(['/', '\\', '\0']);
         if !valid {
             return Err(Error::new("snapshot.path_invalid", "invalid snapshot name"));
         }
@@ -124,7 +105,7 @@ pub struct Observation {
 impl Observation {
     pub fn read(scope: Scope, root: PathBuf, name: &str, actual: &str) -> Result<Self, Error> {
         let filename = scope.filename(name)?;
-        let after = scope.proposed(actual);
+        let after = actual.to_owned();
         check_size(&after)?;
         let before = read_current(&root, &filename)?;
         Ok(Self {
@@ -139,7 +120,7 @@ impl Observation {
     pub fn matches(&self) -> bool {
         self.before
             .as_ref()
-            .is_some_and(|value| self.scope.proposed(value) == self.after)
+            .is_some_and(|value| *value == self.after)
     }
 
     pub fn capture(&self, path: &Path) -> Result<(), Error> {
@@ -162,17 +143,6 @@ impl Observation {
             }
             result => result.map_err(|error| Error::io("snapshot.capture_failed", error)),
         }
-    }
-
-    pub fn load(path: &Path) -> Result<Self, Error> {
-        if path.with_extension("duplicate").exists() {
-            return Err(Error::new(
-                "snapshot.capture_ambiguous",
-                "snapshot was observed more than once",
-            ));
-        }
-        serde_json::from_slice(&load_document(path)?)
-            .map_err(|error| Error::new("snapshot.capture_invalid", error.to_string()))
     }
 }
 

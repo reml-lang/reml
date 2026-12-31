@@ -2,24 +2,6 @@
 use super::*;
 
 #[test]
-fn schema_diff_fields_use_their_generic_record_layout() {
-    let mut codegen = CodegenContext::new(TargetMachineBuilder::new().build(), Vec::new());
-    codegen.preload_record_layouts(&[]);
-    let shared = codegen.llvm_shared_context();
-    let builder = LlvmBuilder::new(&shared, "schema_diff_fields");
-
-    assert_eq!(
-        builder.record_field_index("Field<Json>", "description"),
-        Some(1)
-    );
-    assert_eq!(
-        builder.record_field_index("FieldChange<Json>", "current"),
-        Some(1)
-    );
-    assert_eq!(builder.record_field_index("Field<Json>", "unknown"), None);
-}
-
-#[test]
 fn never_call_propagates_panic_without_returning_a_value_to_the_caller() {
     let target = TargetMachineBuilder::new().build();
     let mut codegen = CodegenContext::new(target, Vec::new());
@@ -374,18 +356,6 @@ fn native_function_values_check_arity_and_explicit_abi() {
             builder.pointer_type()
         ))
     );
-    assert_eq!(
-        super::super::native_closure_signature("reml_std_io_log_io", &builder),
-        Some((
-            vec![
-                builder.string_type(),
-                builder.pointer_type(),
-                builder.pointer_type(),
-                builder.pointer_type()
-            ],
-            builder.pointer_type()
-        ))
-    );
     assert!(super::super::native_closure_signature("missing_provider", &builder).is_none());
     assert!(
         super::super::native_closure_signature("std_u002Emath_u002Ehistogram", &builder).is_none()
@@ -402,35 +372,6 @@ fn first_encode_values_use_the_explicit_boxed_value_abi() {
         ("reml_std_encode_json_number_v1", 1),
         ("reml_std_encode_json_object_v1", 1),
         ("reml_std_encode_json_string_v1", 1),
-        ("reml_std_encode_manifest_declared_effects_v1", 2),
-        ("reml_std_encode_manifest_iter_dsl_v1", 1),
-        ("reml_std_encode_manifest_load_manifest_v1", 1),
-        ("reml_std_encode_manifest_update_dsl_signature_v1", 3),
-        ("reml_std_encode_manifest_validate_manifest_v1", 1),
-        ("reml_std_encode_schema_apply_patch_v1", 2),
-        ("reml_std_encode_schema_as_metric_v1", 1),
-        ("reml_std_encode_schema_auto_fix_quality_issues_v1", 2),
-        ("reml_std_encode_schema_auto_version_schema_v2", 2),
-        ("reml_std_encode_schema_check_compatibility_v2", 2),
-        ("reml_std_encode_schema_combine_patches_v1", 2),
-        ("reml_std_encode_schema_merge_patches_v1", 2),
-        ("reml_std_encode_schema_diff_v1", 2),
-        ("reml_std_encode_schema_identity_patch_v1", 0),
-        ("reml_std_encode_schema_infer_schema_v1", 1),
-        ("reml_std_encode_schema_intersect_schemas_v1", 1),
-        ("reml_std_encode_schema_map_schema_v1", 3),
-        ("reml_std_encode_schema_prepare_mapping_v1", 6),
-        ("reml_std_encode_schema_apply_mapping_v1", 2),
-        ("reml_std_encode_schema_merge_stats_v1", 2),
-        ("reml_std_encode_schema_plan_v1", 2),
-        ("reml_std_encode_schema_project_schema_v1", 2),
-        ("reml_std_encode_schema_replace_field_type_v1", 2),
-        ("reml_std_encode_schema_schema_v1", 2),
-        ("reml_std_encode_schema_set_description_v1", 2),
-        ("reml_std_encode_schema_set_required_v1", 2),
-        ("reml_std_encode_schema_transform_data_v2", 3),
-        ("reml_std_encode_schema_union_schemas_v1", 1),
-        ("reml_std_encode_schema_update_stats_v1", 2),
     ] {
         assert_eq!(
             super::super::native_closure_signature(symbol, &builder),
@@ -531,17 +472,6 @@ fn channel_send_passes_scalar_and_string_values_as_boxed_pointers() {
 #[test]
 fn direct_native_boundary_plan_checks_logical_signature_and_explicit_pointer_abi() {
     use super::super::RecordBoundaryConversion as Plan;
-    let clipboard =
-        super::super::native_record_boundary_plan("reml_profile_gui_clipboard_v1").unwrap();
-    assert_eq!(clipboard.parameters, vec![None]);
-    assert_eq!(
-        clipboard.result,
-        Some(Plan::Result {
-            ok: None,
-            err: Some(Box::new(Plan::Record("AvailabilityError".into()))),
-        })
-    );
-
     let metadata = super::super::native_record_boundary_plan("reml_std_io_metadata").unwrap();
     assert_eq!(metadata.parameters, vec![None]);
     assert_eq!(
@@ -767,18 +697,11 @@ fn cloned_builders_emit_the_io_boundary_helper_only_once() {
     let layouts = super::super::collect_stdlib_record_layouts();
     assert_eq!(
         layouts["IoError"],
-        [
-            "capability",
-            "kind",
-            "message",
-            "operation",
-            "path",
-            "read_exact_eof",
-        ]
+        ["kind", "message", "operation", "path", "read_exact_eof",]
     );
-    assert_eq!(layouts["Diagnostic"][0], "audit");
-    assert_eq!(layouts["Diagnostic"][11], "message");
-    assert_eq!(layouts["Diagnostic"].len(), 23);
+    assert!(!layouts["Diagnostic"].iter().any(|field| field == "audit"));
+    assert_eq!(layouts["Diagnostic"][9], "message");
+    assert_eq!(layouts["Diagnostic"].len(), 21);
 }
 
 #[test]
@@ -1031,66 +954,6 @@ fn typed_arc_bindings_move_fresh_values_retain_copies_and_release_both_owners() 
 }
 
 #[test]
-fn encode_schema_patch_bindings_emit_dedicated_retain_and_release_calls() {
-    for (source_ty, retain_symbol, release_symbol) in [
-        (
-            "Schema<Json>",
-            "reml_std_encode_schema_retain_v1",
-            "reml_std_encode_schema_release_v1",
-        ),
-        (
-            "Patch<Json>",
-            "reml_std_encode_patch_retain_v1",
-            "reml_std_encode_patch_release_v1",
-        ),
-        (
-            "SchemaRecord<Json>",
-            "reml_std_encode_schema_retain_v1",
-            "reml_std_encode_schema_release_v1",
-        ),
-        (
-            "ColumnStats",
-            "reml_std_encode_column_stats_retain_v1",
-            "reml_std_encode_column_stats_release_v1",
-        ),
-    ] {
-        let (_codegen, mut builder) = test_builder();
-        let original = MirPattern {
-            ty: None,
-            kind: MirPatternKind::Var {
-                name: "original".into(),
-            },
-        };
-        let copied = MirPattern {
-            ty: None,
-            kind: MirPatternKind::Var {
-                name: "copied".into(),
-            },
-        };
-        let moved = bind_pattern_operand(
-            &original,
-            "%fresh".into(),
-            "ptr".into(),
-            Some(source_ty),
-            false,
-            &mut builder,
-        );
-        let retained = bind_pattern_operand(
-            &copied,
-            "%fresh".into(),
-            "ptr".into(),
-            Some(source_ty),
-            true,
-            &mut builder,
-        );
-        let released = emit_current_scope_managed_releases(None, &mut builder);
-        assert!(!format!("{moved:?}").contains(retain_symbol), "{source_ty}");
-        assert_eq!(format!("{retained:?}").matches(retain_symbol).count(), 1);
-        assert_eq!(format!("{released:?}").matches(release_symbol).count(), 2);
-    }
-}
-
-#[test]
 fn rebinding_a_continuation_transfers_release_responsibility_without_retaining() {
     let (_codegen, mut builder) = test_builder();
     builder.bind_local(
@@ -1145,70 +1008,6 @@ fn rebinding_a_continuation_transfers_release_responsibility_without_retaining()
     assert_eq!(
         format!("{releases:?}")
             .matches("reml_std_parse_stream_continuation_drop_v1")
-            .count(),
-        1
-    );
-
-    let used_after_move = emit_value_expr(1, &expr_map, &mut builder);
-    assert_eq!(used_after_move.operand, "null");
-    assert!(format!("{:?}", used_after_move.instrs).contains("use-after-move rejected"));
-}
-
-#[test]
-fn rebinding_an_actor_system_transfers_versioned_drop_responsibility_without_retaining() {
-    let (_codegen, mut builder) = test_builder();
-    builder.bind_local(
-        "system".into(),
-        LocalBinding {
-            ptr: "%system_addr".into(),
-            value_operand: None,
-            ty: "ptr".into(),
-            source_ty: Some("ActorSystem".into()),
-            is_parse_parser: false,
-        },
-    );
-    let expressions = [MirExpr {
-        id: 1,
-        span: None,
-        ty: "ActorSystem".into(),
-        std_api_id: None,
-        runtime_call_id: None,
-        kind: MirExprKind::Identifier {
-            summary: "system".into(),
-        },
-    }];
-    let expr_map = expressions
-        .iter()
-        .map(|expression| (expression.id, expression))
-        .collect();
-    assert!(!prepare_binding_ownership(
-        1,
-        Some("ActorSystem"),
-        &expr_map,
-        &mut builder,
-        &mut Vec::new(),
-    ));
-    assert!(builder.is_moved_unique_local("system"));
-
-    let moved = MirPattern {
-        ty: None,
-        kind: MirPatternKind::Var {
-            name: "next_system".into(),
-        },
-    };
-    let binding = bind_pattern_operand(
-        &moved,
-        "%system".into(),
-        "ptr".into(),
-        Some("ActorSystem"),
-        false,
-        &mut builder,
-    );
-    assert!(!format!("{binding:?}").contains("retain"));
-    let releases = emit_current_scope_managed_releases(None, &mut builder);
-    assert_eq!(
-        format!("{releases:?}")
-            .matches("reml_std_concurrency_actor_system_drop_v1")
             .count(),
         1
     );
@@ -1358,132 +1157,6 @@ fn rebinding_a_file_handle_transfers_scope_drop_responsibility_without_retaining
         })
         .collect();
     assert_eq!(released_slots, [next_slot.as_str(), "%file_addr"]);
-}
-
-#[test]
-fn rebinding_channel_metrics_handles_transfers_subscription_drop_responsibility() {
-    let (_codegen, mut builder) = test_builder();
-    builder.bind_local(
-        "metrics".into(),
-        LocalBinding {
-            ptr: "%metrics_addr".into(),
-            value_operand: None,
-            ty: "ptr".into(),
-            source_ty: Some("ChannelMetricsHandle".into()),
-            is_parse_parser: false,
-        },
-    );
-    let expressions = [MirExpr {
-        id: 1,
-        span: None,
-        ty: "ChannelMetricsHandle".into(),
-        std_api_id: None,
-        runtime_call_id: None,
-        kind: MirExprKind::Identifier {
-            summary: "metrics".into(),
-        },
-    }];
-    let expr_map = expressions
-        .iter()
-        .map(|expression| (expression.id, expression))
-        .collect();
-    assert!(!prepare_binding_ownership(
-        1,
-        Some("ChannelMetricsHandle"),
-        &expr_map,
-        &mut builder,
-        &mut Vec::new(),
-    ));
-    assert!(builder.is_moved_unique_local("metrics"));
-
-    let moved = MirPattern {
-        ty: None,
-        kind: MirPatternKind::Var {
-            name: "next_metrics".into(),
-        },
-    };
-    let binding = bind_pattern_operand(
-        &moved,
-        "%metrics".into(),
-        "ptr".into(),
-        Some("ChannelMetricsHandle"),
-        false,
-        &mut builder,
-    );
-    assert!(!format!("{binding:?}").contains("retain"));
-    let releases = emit_current_scope_managed_releases(None, &mut builder);
-    assert_eq!(
-        format!("{releases:?}")
-            .matches("reml_std_concurrency_channel_metrics_drop_v1")
-            .count(),
-        1
-    );
-
-    let used_after_move = emit_value_expr(1, &expr_map, &mut builder);
-    assert_eq!(used_after_move.operand, "null");
-    assert!(format!("{:?}", used_after_move.instrs).contains("use-after-move rejected"));
-}
-
-#[test]
-fn eight_managed_system_requirement_bridge_and_plugin_types_retain_and_release_by_contract() {
-    let (_codegen, mut builder) = test_builder();
-    let types = [
-        ("CapabilityRequirementSet", "inc_ref", "dec_ref"),
-        ("CapabilityRequirement", "inc_ref", "dec_ref"),
-        (
-            "PlatformInfo",
-            "reml_std_platform_system_env_platform_info_retain_v1",
-            "reml_std_platform_system_env_platform_info_release_v1",
-        ),
-        ("PluginInvokeError", "inc_ref", "dec_ref"),
-        ("RuntimeBridgeDescriptor", "inc_ref", "dec_ref"),
-        ("RuntimeBridgeError", "inc_ref", "dec_ref"),
-        ("RuntimeBridgeHandle", "inc_ref", "dec_ref"),
-        ("RuntimeBridgeAuditSpec", "inc_ref", "dec_ref"),
-    ];
-    for (index, (source_ty, retain_symbol, _)) in types.iter().enumerate() {
-        let original = MirPattern {
-            ty: None,
-            kind: MirPatternKind::Var {
-                name: format!("system_fifth_owner_{index}"),
-            },
-        };
-        let copied = MirPattern {
-            ty: None,
-            kind: MirPatternKind::Var {
-                name: format!("system_fifth_copy_{index}"),
-            },
-        };
-        let operand = format!("%system_fifth_{index}");
-        let moved = bind_pattern_operand(
-            &original,
-            operand.clone(),
-            "ptr".into(),
-            Some(source_ty),
-            false,
-            &mut builder,
-        );
-        let retained = bind_pattern_operand(
-            &copied,
-            operand,
-            "ptr".into(),
-            Some(source_ty),
-            true,
-            &mut builder,
-        );
-        assert!(!format!("{moved:?}").contains(retain_symbol), "{source_ty}");
-        assert!(
-            format!("{retained:?}").contains(retain_symbol),
-            "{source_ty}: {retained:?}"
-        );
-    }
-    let released = format!(
-        "{:?}",
-        emit_current_scope_managed_releases(None, &mut builder)
-    );
-    for (source_ty, _, release_symbol) in types {
-        assert!(released.contains(release_symbol), "{source_ty}: {released}");
-    }
 }
 
 #[test]

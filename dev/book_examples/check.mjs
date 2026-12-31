@@ -25,7 +25,6 @@ if (!checkMode && !syncOnly) {
 const bookRoot = resolve(repoRoot, "docs/books/programming/examples");
 const manifestPath = resolve(repoRoot, option("--manifest", resolve(bookRoot, "manifest.csv")));
 const remlBin = resolve(repoRoot, option("--reml-bin", "tools/reml/target/debug/reml"));
-const snapshotRoot = resolve(bookRoot, "V08/fixtures/snapshots");
 const allowedKinds = new Set([
   "runnable",
   "check-only",
@@ -94,7 +93,6 @@ function run(commandArgs, expectedExit, label) {
   if (process.env.BOOK_EXAMPLE_PROGRESS === "1") console.error(`RUN ${label}`);
   const result = spawnSync(remlBin, commandArgs, {
     cwd: repoRoot,
-    env: { ...process.env, REML_SNAPSHOT_ROOT: snapshotRoot, REML_UPDATE_SNAPSHOTS: "0" },
     encoding: "utf8",
     timeout: 30_000,
   });

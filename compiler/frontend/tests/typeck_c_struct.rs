@@ -117,7 +117,7 @@ fn rejects_invalid_c_struct_declarations_even_when_unused() {
 fn c_pointer_fields_keep_a_typed_address_and_allow_self_reference() {
     let report = check(
         r#"
-use std.interop.c.pointer as C
+use base.intrinsics as C
 struct Node { value: i32, next: Option<CMutPtr<Node>> }
 type alias Head = Option<CMutPtr<Node>>
 extern "C" { fn get_head() -> Head; fn verify_head(head: Option<CPtr<Node>>) -> i32; }
@@ -173,19 +173,19 @@ fn empty() -> Node { full().{ next: None } }
 fn c_pointer_dereference_checks_permissions_and_pointee_type() {
     for (source, code) in [
         (
-            "use std.interop.c.pointer as C\nfn read(p: CPtr<i32>) -> i32 { C.load_unchecked(p) }",
+            "use base.intrinsics as C\nfn read(p: CPtr<i32>) -> i32 { C.load_unchecked(p) }",
             "native.unsafe_required",
         ),
         (
-            "use std.interop.c.pointer as C\nfn read(p: CPtr<i32>) -> i32 { let load = C.load_unchecked; load(p) }",
+            "use base.intrinsics as C\nfn read(p: CPtr<i32>) -> i32 { let load = C.load_unchecked; load(p) }",
             "type.c_pointer.operation_requires_direct_call",
         ),
         (
-            "unsafe fn write(p: CPtr<i32>) -> () { unsafe { std.interop.c.pointer.store_unchecked(p, 1 as i32) } }",
+            "unsafe fn write(p: CPtr<i32>) -> () { unsafe { base.intrinsics.store_unchecked(p, 1 as i32) } }",
             "type.mismatch",
         ),
         (
-            "unsafe fn read(p: CPtr<string>) -> string { unsafe { std.interop.c.pointer.load_unchecked(p) } }",
+            "unsafe fn read(p: CPtr<string>) -> string { unsafe { base.intrinsics.load_unchecked(p) } }",
             "type.c_pointer.pointee_unsupported",
         ),
         ("struct Node { next: Ptr<Node> }", "type.struct.field_type_unsupported"),
@@ -209,7 +209,7 @@ fn c_pointer_dereference_checks_permissions_and_pointee_type() {
 
 #[test]
 fn generic_c_pointer_access_requires_a_c_value() {
-    let prefix = "use std.interop.c.pointer as C\nstruct Pair { a: u8, b: u32 }\n\
+    let prefix = "use base.intrinsics as C\nstruct Pair { a: u8, b: u32 }\n\
         type alias Shared = Pair\n\
         unsafe fn read<T: CValue>(p: CPtr<T>) -> T = unsafe C.load_unchecked(p)\n\
         unsafe fn put<T>(p: CMutPtr<T>, value: T) -> () where T: CValue = unsafe C.store_unchecked(p, value)\n";
@@ -242,7 +242,7 @@ fn generic_c_pointer_access_requires_a_c_value() {
 
 #[test]
 fn c_pointer_offset_and_cast_check_permissions_and_target_type() {
-    let prefix = "use std.interop.c.pointer as C\nfn take(p: CPtr<u8>) -> () = ()\n";
+    let prefix = "use base.intrinsics as C\nfn take(p: CPtr<u8>) -> () = ()\n";
     for source in [
         "unsafe fn probe<T: CValue>(p: CMutPtr<T>, n: int) -> CMutPtr<T> = unsafe C.offset_mut(p, -n)",
         "unsafe fn probe(p: CMutPtr<i32>) -> CPtr<i32> = unsafe C.offset(p, 1)",
@@ -278,7 +278,7 @@ fn c_pointer_offset_and_cast_check_permissions_and_target_type() {
 #[test]
 fn atomic_c_pointer_operations_check_the_value_type_and_the_order() {
     let prefix = "use std.concurrency.atomic.MemoryOrder\nuse std.concurrency.atomic as A\n\
-        use std.interop.c.pointer as C\nstruct Pair { a: u8, b: u32 }\ntype alias Word = i64\n";
+        use base.intrinsics as C\nstruct Pair { a: u8, b: u32 }\ntype alias Word = i64\n";
     for source in [
         "fn probe(p: CPtr<Word>) -> i64 = unsafe C.atomic_load(p, MemoryOrder.Acquire)",
         "fn probe(p: CMutPtr<u8>) -> u8 = unsafe C.atomic_load(p, A.MemoryOrder.SeqCst)",
@@ -329,7 +329,7 @@ fn atomic_c_pointer_operations_check_the_value_type_and_the_order() {
 
 #[test]
 fn values_held_for_c_keep_their_ownership_and_effects() {
-    let prefix = "use std.interop.c.pointer as C\ntype Work = fn() -> int\n";
+    let prefix = "use base.intrinsics as C\ntype Work = fn() -> int\n";
     for source in [
         "fn probe(v: Buffer<int>) -> CMutPtr<C.Held<Buffer<int>>> = C.hold(v)",
         "fn probe(p: CPtr<C.Held<Work>>) -> int = (unsafe C.read_held(p))()",
@@ -428,7 +428,7 @@ fn values_held_for_c_keep_their_ownership_and_effects() {
 fn c_pointer_field_access_infers_the_declared_field_type() {
     let report = check(
         r#"
-use std.interop.c.pointer as C
+use base.intrinsics as C
 struct Reading { code: u32 }
 struct Node { value: i32, next: CMutPtr<Node>, nested: Reading }
 type alias Head = CMutPtr<Node>
@@ -450,7 +450,7 @@ unsafe fn reading(head: CPtr<Node>) -> Reading {
 #[test]
 fn c_pointer_field_access_rejects_invalid_selectors_and_access() {
     let prefix = r#"
-use std.interop.c.pointer as C
+use base.intrinsics as C
 struct Node { value: i32, data: i32[2] }
 "#;
     for (source, code) in [

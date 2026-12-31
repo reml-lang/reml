@@ -630,7 +630,6 @@ fn histogram_failure(error: &SeriesError) -> MirValue {
             mir_some(adt("DiagnosticDomain::Runtime", Vec::new())),
         );
         fields.insert("extensions".into(), map(details.extensions));
-        fields.insert("audit_metadata".into(), map(details.audit_metadata));
     }
     adt("Err", vec![diagnostic])
 }

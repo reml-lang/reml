@@ -206,7 +206,6 @@ function ownerCandidate(file) {
     "std-db.md": "std.db",
     "std-interop.md": "std.interop",
     "std-platform.md": "std.platform",
-    "std-tools.md": "std.tools",
     "internal.md": "internal 実装層",
     "ecosystem-overview.md": "エコシステム overview",
     "3-0-ecosystem-integration-plan.md": "エコシステム統合計画（規範性要判断）",

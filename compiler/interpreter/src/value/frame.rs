@@ -62,20 +62,11 @@ pub(crate) struct MirStreamState {
     pub(crate) dropped: usize,
     pub(crate) max_buffered: usize,
     pub(crate) closed: bool,
-    pub(crate) memory_limit_bytes: Result<Option<u64>, reml_contracts::resource_limits::ResourceLimitError>,
 }
 
 pub(crate) struct MirChannelState {
     pub(crate) capacity: usize,
     pub(crate) queue: VecDeque<MirValue>,
-    pub(crate) closed: bool,
-}
-
-pub(crate) struct MirActorState {
-    pub(crate) state: MirValue,
-    pub(crate) handler: MirValue,
-    pub(crate) stopped: bool,
-    pub(crate) replies: Vec<std::rc::Weak<ActorReply>>,
 }
 
 pub(crate) enum Flow {
@@ -101,8 +92,7 @@ pub(crate) enum SuspensionRequest {
     ClockWait { deadline: i128, cancellation: Rc<Cell<bool>> },
     Join(u64),
     Race { tasks: Vec<u64>, cancellation: Rc<Cell<bool>> },
-    ChannelReceive { receiver: Rc<ChannelEndpoint>, cancellation: Rc<Cell<bool>>, started: i128 },
-    ActorReply(Rc<ActorReply>),
+    ChannelReceive { receiver: Rc<ChannelEndpoint>, cancellation: Rc<Cell<bool>> },
     ScopeJoin { scope: u64, deadline: Option<i128> },
     /// 言語の `scope` のタスクがすべて終わるのを待つ。
     ScopeFinish(u64),
@@ -190,10 +180,6 @@ pub(crate) struct Machine<'a> {
     pub(crate) emitted_diagnostics: Vec<JsonValue>,
     pub(crate) resource_audit: Vec<JsonValue>,
     pub(crate) assertions: Vec<MirAssertionEvent>,
-    pub(crate) advanced_test_events: Vec<JsonValue>,
-    pub(crate) generated_test_groups: [usize; 2],
-    pub(crate) report_child_cases: bool,
-    pub(crate) on_child_test_start: Option<&'a mut dyn FnMut(&str)>,
     pub(crate) started: Instant,
     pub(crate) trace: Vec<TraceEvent>,
     pub(crate) breakpoints: Vec<BreakpointSnapshot>,
@@ -230,12 +216,6 @@ pub(crate) struct Machine<'a> {
     pub(crate) next_channel_id: u64,
     pub(crate) channel_owners: Vec<std::rc::Weak<crate::value::channel::Channel>>,
     pub(crate) channels: HashMap<u64, MirChannelState>,
-    pub(crate) next_actor_system_id: u64,
-    pub(crate) actor_systems: HashSet<u64>,
-    pub(crate) next_actor_id: u64,
-    pub(crate) actors: HashMap<u64, MirActorState>,
-    pub(crate) next_actor_context_id: u64,
-    pub(crate) actor_contexts: HashMap<u64, u64>,
     pub(crate) parser_recovery_profile: ParserRecoveryProfile,
     pub(crate) fallback_parser_budget: Option<crate::eval::FallbackParserBudget>,
     pub(crate) next_execution_graph_builder_id: u64,

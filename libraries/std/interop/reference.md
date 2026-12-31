@@ -1,6 +1,6 @@
 # `std.interop`
 
-> 正準名: `std.interop`, `std.interop.ffi`, `std.interop.resource`, `std.interop.c`, `std.interop.c.types`, `std.interop.c.memory`, `std.interop.c.string`, `std.interop.c.function`, `std.interop.c.struct`, `std.interop.c.pointer`, `std.interop.c.dylib`, `std.interop.c.raw`
+> 正準名: `std.interop`, `std.interop.ffi`, `std.interop.resource`, `std.interop.c`, `std.interop.c.types`, `std.interop.c.memory`, `std.interop.c.string`, `std.interop.c.function`, `std.interop.c.struct`, `std.interop.c.dylib`, `std.interop.c.raw`
 >
 > 目的: ABI / FFI / raw 境界の正本として、`std.interop` の位置付けと、C ABI・型・メモリ・文字列・関数・構造体・動的ライブラリ・raw 操作の契約を本章にまとめる。
 
@@ -13,9 +13,9 @@ dynamic FFIのsafe DSLを使う場合は、[型付き動的 FFI の公開範囲]
 | 項目 | 内容 |
 | --- | --- |
 | ステータス | 正式仕様 |
-| 正準名 | `std.interop`, `std.interop.ffi`, `std.interop.resource`, `std.interop.c`, `std.interop.c.types`, `std.interop.c.memory`, `std.interop.c.string`, `std.interop.c.function`, `std.interop.c.struct`, `std.interop.c.pointer`, `std.interop.c.dylib`, `std.interop.c.raw` |
+| 正準名 | `std.interop`, `std.interop.ffi`, `std.interop.resource`, `std.interop.c`, `std.interop.c.types`, `std.interop.c.memory`, `std.interop.c.string`, `std.interop.c.function`, `std.interop.c.struct`, `std.interop.c.dylib`, `std.interop.c.raw` |
 | 効果タグ | `effect {ffi}`, `effect {unsafe}`, `effect {security}`, `effect {audit}`, `effect {unicode}`, `effect {io}` |
-| 契約参照モジュール | `std.errors.diagnostic`, `std.system.runtime`, `std.system.audit`, `std.system.diagnostics`, `std.text`, `std.path` |
+| 契約参照モジュール | `std.errors.diagnostic`, `std.text`, `std.path` |
 | 相互参照 | [`std.system`](../system/reference.md), [`std.text`](../text/reference.md), [`std.path`](../path/reference.md), [`std.platform`](../platform/reference.md), [`std.collections`](../collections/reference.md) |
 
 「正式仕様」は本章の契約の成熟度を示す。target・engine ごとの実装・検証状況は、[§1.4](#14-高水準-stdinteropffi--stdinteropresource)などの各節の注記と分けて読む。効果タグの行は本章で扱う効果の一覧であり、個々の API の効果は、その署名と契約に従う。
@@ -31,6 +31,7 @@ dynamic FFIのsafe DSLを使う場合は、[型付き動的 FFI の公開範囲]
 | 確認する内容 | 正本・参照先 |
 | --- | --- |
 | ABI / FFI / raw の公開境界 | 本章。C ABI 共通の契約から、型・メモリなどの個別契約へ進む |
+| C のオブジェクトポインタの読み書き、移動、アトミック操作 | [`base.intrinsics`](../../base/intrinsics/reference.md) |
 | OS 固有の契約 | [`std.platform`](../platform/reference.md)の `std.platform.*` |
 | 実行環境・監視・監査 | [`std.system`](../system/reference.md)の `std.system.*` |
 | 診断の基本モデル | [`std.errors`](../errors/reference.md)の `std.errors.diagnostic` |
@@ -52,22 +53,21 @@ dynamic FFIのsafe DSLを使う場合は、[型付き動的 FFI の公開範囲]
 | `std.interop.c.string` | nul 終端文字列と文字エンコーディングの境界 | [§5](#5-stdinteropcstring) |
 | `std.interop.c.function` | 呼出規約、コールバック、関数ポインタ | [§6](#6-stdinteropcfunction) |
 | `std.interop.c.struct` | struct / union のデータ配置 | [§7](#7-stdinteropcstruct) |
-| `std.interop.c.pointer` | C のオブジェクトポインタと読み書き | [§7.5](#75-stdinteropcpointer) |
 | `std.interop.c.dylib` | 動的ライブラリとシンボル解決 | [§8](#8-stdinteropcdylib) |
 | `std.interop.c.raw` | raw pointer と unchecked operation を扱う最深境界 | [§9](#9-stdinteropcraw) |
 | `std.interop.c.dsl` | dynamic FFIのsafe DSLと初期公開範囲 | [§10](#10-dynamic-ffi初期公開slice) |
 
 ### 1.2 章立て方針
 
-高水準 facade は `std.interop.ffi` / `std.interop.resource` へ分離し、低水準の `std.interop.c` と混在させない。危険度の高い操作ほど深い責務へ置く。たとえば、外部メモリの所有権は§4で扱い、C のオブジェクトポインタを使う読み書きは§7.5、管理対象の raw ポインタ操作は§9で扱う。
+高水準 facade は `std.interop.ffi` / `std.interop.resource` へ分離し、低水準の `std.interop.c` と混在させない。危険度の高い操作ほど深い責務へ置く。たとえば、外部メモリの所有権は§4で扱い、C のオブジェクトポインタを使う読み書きは [`base.intrinsics`](../../base/intrinsics/reference.md)、管理対象の raw ポインタ操作は§9で扱う。
 
 制度 API と接続する場合も、ABI / FFI / raw の契約は独立した境界系列に保つ。診断・監査に関する責務は、次の正本へ分けて参照する。
 
 | 責務 | 参照する正本 |
 | --- | --- |
 | 診断 code の正規化 | [`std.errors`](../errors/reference.md)の `std.errors.diagnostic` |
-| report / transport | [`std.system`](../system/reference.md)の `std.system.diagnostics` |
-| 監査相関 | [`std.system`](../system/reference.md)の `std.system.audit` |
+| report / transport | [診断の出力](../../../runtime/reference/diagnostics-audit-capabilities.md) |
+| 監査相関 | [監査の記録](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 
 backend bridge や adapter の実装詳細は[`internal`](../internal.md)へ置く。利用者向けの ABI / FFI / raw 契約は本章に残し、公開契約と、それを実現する内部実装を読み分ける。
 
@@ -179,10 +179,10 @@ Windowsのライブラリローダーへ渡すパスは、RemlのUTF-8文字列�
 | 契約・責務 | 担当する正本 |
 | --- | --- |
 | C境界固有の契約 | 本節の `std.interop.c` |
-| capability gate、Stage、security条件の検証 | [`std.system`](../system/reference.md)の `std.system.runtime` |
+| capability gate、Stage、security条件の検証 | [能力の検査](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 | 診断codeの正規化 | [`std.errors`](../errors/reference.md)の `std.errors.diagnostic` |
-| report / transport | [`std.system`](../system/reference.md)の `std.system.diagnostics` |
-| 監査相関 | [`std.system`](../system/reference.md)の `std.system.audit` |
+| report / transport | [診断の出力](../../../runtime/reference/diagnostics-audit-capabilities.md) |
+| 監査相関 | [監査の記録](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 
 この表は契約の分担を示す。各API・engine・targetで検証を実施済みかどうかは、個別の実装・検証記録と分けて確認する。
 
@@ -311,7 +311,7 @@ enum FfiErrorKindPlanned =
 | `library_path` | `Option<Path>`。関連付けられたlibraryのパス |
 | `symbol_name` | `Option<string>`。関連付けられたsymbol名 |
 
-**現行の種別。** `FfiErrorKind` の公開集合は次の9種。構築式とパターンでは `FfiErrorKind.PermissionDenied` のように書く。既決のタグ0〜7を保持し、実行権限の不足にはタグ8を割り当てる。 [既決constructor契約](../api/post-freeze-api-decisions.json)
+**現行の種別。** `FfiErrorKind` の公開集合は次の9種。構築式とパターンでは `FfiErrorKind.PermissionDenied` のように書く。既決のタグ0〜7を保持し、実行権限の不足にはタグ8を割り当てる。
 
 | constructor | 明示タグ |
 | --- | ---: |
@@ -768,7 +768,7 @@ leakが `UnsafeErrorKind.MemoryLeak` に由来していても、公開面では 
 | 診断 | `ffi.string.*` 系のコード | 変換失敗と検証失敗（validation failure）を正規化する |
 | 監査 | `ffi.string.convert`、`ffi.string.validate` | 安定イベントとして扱う |
 
-監査の詳細キーは [`std.system.audit`](../system/reference.md#62-監査キー命名方針)を参照する。[同章§14](../system/reference.md#14-stdsystemaudit-差分ffi-監査テンプレート)のFFI監査テンプレートも読み合わせる。診断コードと監査イベントの名前が似ていても、同じ格納先や値を持つとはみなさない。
+監査の詳細キーは [監査の記録](../../../runtime/reference/diagnostics-audit-capabilities.md#62-監査キー命名方針)を参照する。[同章§14](../../../runtime/reference/diagnostics-audit-capabilities.md#14-stdsystemaudit-差分ffi-監査テンプレート)のFFI監査テンプレートも読み合わせる。診断コードと監査イベントの名前が似ていても、同じ格納先や値を持つとはみなさない。
 
 **実装との照合事項**: §5.3の`CStringError`から診断コード・重大度・付随情報への変換、2つの安定イベントの生成から正準metadataへの写像・送出・収集先までの接続は、実行台帳F483で追跡する。一般のFFI呼出監査や任意ラベルを保持する内部イベント型の存在だけを、文字列固有の経路の実証とはしない。
 
@@ -783,9 +783,9 @@ leakが `UnsafeErrorKind.MemoryLeak` に由来していても、公開面では 
 | 担当 | 定めること |
 | --- | --- |
 | `std.interop.c.function` | `extern`宣言、呼出規約、コールバック、エラー変換。ABI呼出そのものの契約を保持する |
-| `std.system.runtime` | 実行可否を判断するgate |
+| 能力の検査 | 実行可否を判断するgate |
 
-利用可否とStageの検証は、[`std.system` §25](../system/reference.md#25-stdsystemruntime-platform--interop-との接続)を読み合わせる。gateの通過と、対象環境でのABI適合・実行結果の確認は別々に照合する。公開APIから許可経路までの接続はF459、targetとABIの対応はF467、例外・panicの境界はF469で追跡する（実行台帳）。
+利用可否とStageの検証は、[`std.system` §25](../../../runtime/reference/diagnostics-audit-capabilities.md#25-stdsystemruntime-platform--interop-との接続)を読み合わせる。gateの通過と、対象環境でのABI適合・実行結果の確認は別々に照合する。公開APIから許可経路までの接続はF459、targetとABIの対応はF467、例外・panicの境界はF469で追跡する（実行台帳）。
 
 ### 6.2 初期 API 範囲
 
@@ -957,7 +957,7 @@ fn decode_result<T>(raw: FfiValue) -> Result<T, FfiError>
 
 最後の行は、`status`が`"stubbed"`である場合の意味と併記情報を定める。ハンドラを使ったことから`status`をどう選ぶかは、この条件だけでは定まらない。
 
-共通テンプレート・metadataの格納先と命名は[§2.6](#26-監査テンプレート境界)および[`std.system` §14](../system/reference.md#14-stdsystemaudit-差分ffi-監査テンプレート)を読み合わせる。
+共通テンプレート・metadataの格納先と命名は[§2.6](#26-監査テンプレート境界)および[`std.system` §14](../../../runtime/reference/diagnostics-audit-capabilities.md#14-stdsystemaudit-差分ffi-監査テンプレート)を読み合わせる。
 
 **実装との照合事項**: 収集対象から各producerの記録項目への対応、`latency_ns`の計測、`stubbed`とstageの意味・格納先、所有権情報の転写から送出・収集先までの接続はF487で追跡する（実行台帳）。監査metadataを構築することと、必要な情報を保持して送出・収集できることを分けて確認する。
 
@@ -1020,95 +1020,6 @@ type alias StructLayoutError = string
 unionやpacked structを扱う場合は、raw / unsafe参照を必須とする。本節単独で高水準化しない。
 
 公開型とvalidatorへの接続はF488、配置・版の互換判定とraw / unsafe境界の検証はF489で追跡する（実行台帳）。内部descriptorにunionやpackedの表現を追加しただけで、公開の安全性やtargetごとのABI適合が検証されたとはしない。
-
-### 7.5 `std.interop.c.pointer`
-
-`CPtr<T>` は非 null の C の `const T *`、`CMutPtr<T>` は非 null の `T *` に対応する。どちらも参照先を所有しない。null を受け渡すときは `Option<CPtr<T>>` または `Option<CMutPtr<T>>` を使う。C 互換構造体のフィールド、固定長配列の要素、固定個数の `extern "C"` の引数と戻り値では、`Some(address)` を C のアドレス、`None` を C の null としてポインタ一つ分で受け渡す。非 null 型を使う場合、Reml と C の境界で双方が非 null を保証する。
-
-```reml
-struct Node { value: i32, next: Option<CMutPtr<Node>> }
-
-unsafe fn read_value(node: CPtr<Node>) -> i32 = unsafe node.value
-
-unsafe fn set_next(node: CMutPtr<Node>, next: Option<CMutPtr<Node>>) -> () = unsafe {
-  node.next = next
-}
-```
-
-C 互換構造体へのポインタは `unsafe` の範囲で `node.value` と読める。書き込みは `CMutPtr<T>` に対して `node.value = value` と書ける。`let` と `var` はポインタ変数そのものの再代入を制御する。`let` に束縛した `CMutPtr<T>` からも、有効な参照先へ書き込める。
-
-値として受け渡す場合は、同じ参照先の `CMutPtr<T>` から `CPtr<T>` に暗黙変換できる。`Option` で一度包んだ組にも適用する。`CMutPtr<CMutPtr<T>>` などの参照先の型はそのまま維持する。登録済み領域を使う `Ptr<T>` / `MutPtr<T>` の操作は §9 に従う。
-
-`==` と `!=` は、アドレスが同じかを比べる。参照先の内容は比べない。大小の比較は使えない。 [比較の適合例](../../../spec/boundaries/cases/ffi/pointer-equality.reml)
-
-| 操作 | 型 | 動作 |
-| --- | --- | --- |
-| `null()` | `() -> Option<CPtr<T>>` | `None` を返す |
-| `null_mut()` | `() -> Option<CMutPtr<T>>` | `None` を返す |
-| `as_const(address)` | `CMutPtr<T> -> CPtr<T>` | 同じアドレスを読み取り用として渡す |
-| `cast(address)` | `CPtr<T> -> CPtr<U>` | 同じアドレスを、別の参照先の型として渡す |
-| `cast_mut(address)` | `CMutPtr<T> -> CMutPtr<U>` | 同じアドレスを、書き込み権限を保ったまま別の参照先の型として渡す |
-| `offset(address, count)` | `(CPtr<T>, int) -> CPtr<T>`（`T: CValue`） | `unsafe` で要素 `count` 個分だけ進める。負の値で戻る |
-| `offset_mut(address, count)` | `(CMutPtr<T>, int) -> CMutPtr<T>`（`T: CValue`） | `unsafe` で要素 `count` 個分だけ、書き込み権限を保って進める |
-| `is_null(address)` | `Option<CPtr<T>> -> bool` | `None` か調べる |
-| `load_unchecked(address)` | `CPtr<T> -> T`（`T: CValue`） | `unsafe` で C の領域から値を読み取る |
-| `store_unchecked(address, value)` | `(CMutPtr<T>, T) -> ()`（`T: CValue`） | `unsafe` で C の領域へ値を書き込む |
-| `load_field_unchecked(address, field)` | `(CPtr<T>, string) -> F` | `unsafe` で C 構造体の指定フィールドを読み取る |
-| `store_field_unchecked(address, field, value)` | `(CMutPtr<T>, string, F) -> ()` | `unsafe` で C 構造体の指定フィールドを書き込む |
-| `atomic_load(address, order)` | `(CPtr<T>, MemoryOrder) -> T`（`T: AtomicValue`） | `unsafe` でアトミックに読み取る |
-| `atomic_store(address, value, order)` | `(CMutPtr<T>, T, MemoryOrder) -> ()`（`T: AtomicValue`） | `unsafe` でアトミックに書き込む |
-| `atomic_exchange(address, value, order)` | `(CMutPtr<T>, T, MemoryOrder) -> T`（`T: AtomicValue`） | `unsafe` で書き換え、前の値を返す |
-| `atomic_compare_exchange(address, current, new, success, failure)` | `(CMutPtr<T>, T, T, MemoryOrder, MemoryOrder) -> T`（`T: AtomicValue`） | `unsafe` で、値が `current` と等しいときだけ `new` に書き換える。どちらの場合も、読み取った値を返す |
-| `atomic_fetch_add(address, value, order)`、`atomic_fetch_sub`、`atomic_fetch_and`、`atomic_fetch_or`、`atomic_fetch_xor` | `(CMutPtr<T>, T, MemoryOrder) -> T`（`T: AtomicInteger`） | `unsafe` で加算、減算、ビットごとの AND、OR、XOR を行い、前の値を返す |
-| `hold(value)` | `T -> CMutPtr<Held<T>>` | 値の所有を移し、C に渡せる番地を返す。効果は `mem` |
-| `read_held(address)` | `CPtr<Held<T>> -> T`（`T: HeldValue`） | `unsafe` で、預けたまま値を読む |
-| `take_held(address)` | `CMutPtr<Held<T>> -> T` | `unsafe` で値を取り戻す。番地は使えなくなる |
-
-`load_unchecked`、`store_unchecked`、`offset`、`offset_mut` は総称関数の中でも使える。型引数には `T: CValue` を付ける。[満たす型と制限](../../../spec/boundaries/native-interop.md#c-ポインタの先の値cvalue)
-
-```reml
-unsafe fn at<T: CValue>(items: CPtr<T>, index: int) -> T = unsafe {
-  std.interop.c.pointer.load_unchecked(std.interop.c.pointer.offset(items, index))
-}
-```
-
-`offset` と `offset_mut` の1個分の幅は `type(MemoryLayout<T>).stride` と一致する。移動の途中と結果は、元のアドレスと同じ確保領域の中か、その末尾の直後に収める。範囲外への移動は、読み書きしなくても未定義となる。バイト単位で進めるには、`u8` へ変換してから移動する。
-
-`cast` と `cast_mut` の `U` は、受け取る側の型から決める。決まらない場合は `type.c_pointer.cast_target_unresolved` で拒否する。変換はアドレスを変えず、アラインメントや領域の内容も調べない。それらの条件は読み書きのときに満たす。`as_const`、`cast`、`offset` などの操作は直接呼び出す。関数値が必要な場合は `p => C.cast(p)` のように書く。 [移動と型変換の適合例](../../../spec/boundaries/cases/ffi/pointer-offset-cast.reml)
-
-空ポインタの `T` は束縛の型注釈や引数の期待型で指定できる。読み書きは `unsafe` の範囲で行う。読み取りには、正しくアラインされ、対象型で初期化された生存中の領域が必要となる。書き込みは、生存中で正しくアラインされ、書き込み権限のある領域を初期化できる。呼び出し元は領域の有効性と、別名経由のアクセスを含む同期を保証する。無効なアドレスを参照した場合の動作は未定義となる。
-
-アトミック操作は、複数のスレッドが同じ領域を同時に読み書きするときに使う。
-
-```reml
-use std.concurrency.atomic.MemoryOrder
-use std.interop.c.pointer as C
-
-fn lock(state: CMutPtr<i32>) -> () = unsafe {
-  while C.atomic_compare_exchange(state, 0, 1, MemoryOrder.Acquire, MemoryOrder.Relaxed) != 0 {}
-}
-
-fn unlock(state: CMutPtr<i32>) -> () = unsafe C.atomic_store(state, 0, MemoryOrder.Release)
-```
-
-比較交換は、返った値が `current` と等しければ成功している。加算と減算の桁あふれは折り返す。領域は、値の大きさの倍数の番地に置く。同じ領域をアトミックでない操作と同時に読み書きした場合の動作は未定義となる。[使える型とメモリ順序](../../../spec/boundaries/native-interop.md#c-の領域のアトミック操作) · [適合例](../../../spec/boundaries/cases/ffi/pointer-atomics.reml)
-
-`hold` は、`void *` を1つ渡せる C の関数に、クロージャなどの Reml の値を渡すときに使う。C がコールバックを1回だけ呼ぶなら、コールバックの中で `take_held` を呼ぶ。何度も呼ぶなら `read_held` で読み、使い終えてから `take_held` で取り戻す。
-
-```reml
-use std.interop.c.pointer as C
-
-fn once(state: CMutPtr<C.Held<fn() -> ()>>) -> () = {
-  let work = unsafe C.take_held(state)
-  work()
-}
-```
-
-取り戻さなかった値は解放されない。[所有と効果](../../../spec/boundaries/native-interop.md#値を-c-に預ける操作) · [適合例](../../../spec/boundaries/cases/ffi/pointer-held.reml)
-
-フィールドの操作は対象 ABI 上の位置を使い、選択したフィールドを読み書きする。API でフィールドを指定する場合は `field` に文字列リテラルを使う。フィールド型には C 互換の基本スカラー、C オブジェクトポインタとその `Option`、C 互換構造体を使える。
-
-実行経路はネイティブ LLVM AOT。`load_unchecked` で構造体全体を値として読んだ場合はスナップショットを作る。直接フィールド操作は、外側の構造体の複製を省いて C の領域で行う。`CPtr<T>`、`CMutPtr<T>`、`FnPtr<Args, Ret>` と、それらを一度 `Option` で包んだ型は、変数、関数の引数と戻り値、`extern "C"` の呼び出し、C の領域の読み書きではアドレスのまま扱い、メモリを確保しない。`None` は null で表す。`Some`、`None`、`match`、`if let`、`while let`、`try`、`is_null` もアドレスのまま処理する。`List`、レコード、タプル、直和型、二重の `Option` に入れるとき、クロージャや関数値で受け渡すとき、`map` などの標準の関数へ渡すときは、アドレスを箱に入れる。 [Reml の連結リスト](../../../docs/examples/interop/c_linked_list/main.reml) · [対応する C コード](../../../docs/examples/interop/c_linked_list/c_linked_list.c)
 
 ## 8. `std.interop.c.dylib`
 
@@ -1175,7 +1086,7 @@ fn prefetch_symbols(library: DynamicLibrary, names: List<string>) -> Result<List
 | --- | --- |
 | `open_library` | プラットフォーム依存の検索規則を抽象化する |
 | `load_symbol` | シンボル名と期待シグネチャの両方を用いて検証する |
-| path解決・sandbox条件 | `std.system.runtime` / `std.platform.*`と接続する |
+| path解決・sandbox条件 | 能力の検査 / `std.platform.*`と接続する |
 | symbol解決失敗・capability不足 | diagnostics / auditと相関できるstable metadataを要求する |
 | 署名済みライブラリや許可リスト照合が必要な環境 | `effect {security}`を強く要求する |
 
@@ -1183,7 +1094,7 @@ fn prefetch_symbols(library: DynamicLibrary, names: List<string>) -> Result<List
 
 **公開名の照合（2026-12-02）。** 本節の4操作は公開 `check` で名前解決に失敗した。提供済みの高水準 `std.interop.ffi.symbol` は、戻り値の `ForeignFunction<Args, Ret>` から具体的なレイアウトを生成し、ライブラリが提供するシンボル名で検索する。 公開入口とレイアウトの確認
 
-**security・監査の確認事項**: 「強く要求する」という条件付きの表現を、別の義務の強さへ読み替えない。シンボルの期待シグネチャと、ライブラリの署名検証も区別する。効果検査、署名・許可リスト、capabilityの許可とsandbox、失敗のmetadataからdiagnostics / auditへの相関・送出は、実行台帳F492で照合する。共通のsecurity / sandbox契約は[`std.system` §24](../system/reference.md#24-stdsystemruntime-security--sandbox-契約)を読み合わせる。
+**security・監査の確認事項**: 「強く要求する」という条件付きの表現を、別の義務の強さへ読み替えない。シンボルの期待シグネチャと、ライブラリの署名検証も区別する。効果検査、署名・許可リスト、capabilityの許可とsandbox、失敗のmetadataからdiagnostics / auditへの相関・送出は、実行台帳F492で照合する。共通のsecurity / sandbox契約は[`std.system` §24](../../../runtime/reference/diagnostics-audit-capabilities.md#24-stdsystemruntime-security--sandbox-契約)を読み合わせる。
 
 ### 8.4 設計補足
 

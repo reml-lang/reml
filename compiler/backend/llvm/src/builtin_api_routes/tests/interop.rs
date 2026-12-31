@@ -88,34 +88,6 @@ fn official_db_resolves_to_versioned_package_symbols_outside_generated_core_rout
         ("official.db.close", "reml_official_db_close_v2"),
         ("official.db.connect", "reml_official_db_connect_v2"),
         ("official.db.health", "reml_official_db_health_v2"),
-        (
-            "official.db.migration.apply",
-            "reml_official_db_migration_apply_v1",
-        ),
-        (
-            "official.db.migration.backup_before_migration",
-            "reml_official_db_migration_backup_before_migration_v1",
-        ),
-        (
-            "official.db.migration.diff_to_table",
-            "reml_official_db_migration_diff_to_table_v2",
-        ),
-        (
-            "official.db.migration.render_summary",
-            "reml_official_db_migration_render_summary_v1",
-        ),
-        (
-            "official.db.migration.rollback_migration",
-            "reml_official_db_migration_rollback_migration_v1",
-        ),
-        (
-            "official.db.migration.validate_migration",
-            "reml_official_db_migration_validate_migration_v1",
-        ),
-        (
-            "official.db.migration.verify_migration",
-            "reml_official_db_migration_verify_migration_v1",
-        ),
         ("official.db.pool", "reml_official_db_pool_v2"),
         ("official.db.query.bind", "reml_official_db_query_bind_v2"),
         ("official.db.query.close", "reml_official_db_query_close_v2"),
@@ -193,9 +165,6 @@ fn official_db_resolves_to_versioned_package_symbols_outside_generated_core_rout
             Some(symbol)
         );
     }
-    assert!(generated_v3_db::ROUTES
-        .iter()
-        .all(|route| !route.canonical_path.starts_with("official.db.")));
 }
 
 #[test]
@@ -263,10 +232,6 @@ fn official_encoding_resolves_to_separate_versioned_package_symbols() {
         );
     }
     assert!(generated_v3_encode::ROUTES.iter().all(|route| !route
-        .canonical_path
-        .starts_with("official.archive.")
-        && !route.canonical_path.starts_with("official.encode.")));
-    assert!(generated_v3_db::ROUTES.iter().all(|route| !route
         .canonical_path
         .starts_with("official.archive.")
         && !route.canonical_path.starts_with("official.encode.")));
@@ -434,10 +399,6 @@ fn official_text_resolves_to_nineteen_versioned_symbols() {
             "reml_official_text_template_compile_v1",
         ),
         (
-            "official.text.template.compile_with_capabilities",
-            "reml_official_text_template_compile_with_capabilities_v1",
-        ),
-        (
             "official.text.template.compile_with_filters",
             "reml_official_text_template_compile_with_filters_v1",
         ),
@@ -450,24 +411,12 @@ fn official_text_resolves_to_nineteen_versioned_symbols() {
             "reml_official_text_template_filters_register_pure_v1",
         ),
         (
-            "official.text.template.filters.register_secure",
-            "reml_official_text_template_filters_register_secure_v1",
-        ),
-        (
             "official.text.template.render",
             "reml_official_text_template_render_v1",
         ),
         (
-            "official.text.template.render_with_capabilities",
-            "reml_official_text_template_render_with_capabilities_v1",
-        ),
-        (
             "official.text.template.render_to_sink",
             "reml_official_text_template_render_to_sink_v1",
-        ),
-        (
-            "official.text.template.render_to_sink_with_capabilities",
-            "reml_official_text_template_render_to_sink_with_capabilities_v1",
         ),
         (
             "official.text.template.to_diagnostic",
@@ -479,7 +428,7 @@ fn official_text_resolves_to_nineteen_versioned_symbols() {
             Some(symbol)
         );
     }
-    for ty in ["Regex", "Template", "SecureTemplate", "TemplateFilters"] {
+    for ty in ["Regex", "Template", "TemplateFilters"] {
         let lifecycle = resolve_type_lifecycle(ty).expect(ty);
         assert!(lifecycle.is_declared_shared_pointer(), "{ty}");
         assert_eq!(
@@ -594,7 +543,7 @@ fn interop_routes_classify_direct_custom_and_unsupported() {
             .iter()
             .filter(|route| route.route == "custom_llvm")
             .count(),
-        38
+        14
     );
     assert_eq!(
         generated_v3_interop::ROUTES
@@ -619,24 +568,6 @@ fn interop_routes_classify_direct_custom_and_unsupported() {
         "std.interop.c.raw.require_non_null",
         "std.interop.c.raw.write",
         "std.interop.c.raw.write_unaligned",
-        "std.interop.c.pointer.load_field_unchecked",
-        "std.interop.c.pointer.store_field_unchecked",
-        "std.interop.c.pointer.offset",
-        "std.interop.c.pointer.offset_mut",
-        "std.interop.c.pointer.cast",
-        "std.interop.c.pointer.cast_mut",
-        "std.interop.c.pointer.hold",
-        "std.interop.c.pointer.read_held",
-        "std.interop.c.pointer.take_held",
-        "std.interop.c.pointer.atomic_load",
-        "std.interop.c.pointer.atomic_store",
-        "std.interop.c.pointer.atomic_exchange",
-        "std.interop.c.pointer.atomic_compare_exchange",
-        "std.interop.c.pointer.atomic_fetch_add",
-        "std.interop.c.pointer.atomic_fetch_sub",
-        "std.interop.c.pointer.atomic_fetch_and",
-        "std.interop.c.pointer.atomic_fetch_or",
-        "std.interop.c.pointer.atomic_fetch_xor",
     ] {
         assert_eq!(
             unsupported_interop_api(StdApiId::from_canonical_path(path)),
@@ -665,6 +596,21 @@ fn interop_routes_classify_direct_custom_and_unsupported() {
     {
         assert!(
             resolve(StdApiId(route.id)).is_some(),
+            "{}",
+            route.canonical_path
+        );
+    }
+}
+
+#[test]
+fn every_intrinsic_has_its_own_lowering() {
+    assert_eq!(generated_v3_intrinsics::ROUTES.len(), 24);
+    for route in generated_v3_intrinsics::ROUTES {
+        let id = StdApiId(route.id);
+        assert_eq!(route.route, "custom_llvm", "{}", route.canonical_path);
+        assert_eq!(route.symbol, None, "{}", route.canonical_path);
+        assert!(
+            matches!(resolve(id), Some(BuiltinCallKind::CPointer(_))),
             "{}",
             route.canonical_path
         );

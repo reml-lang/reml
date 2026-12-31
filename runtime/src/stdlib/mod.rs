@@ -10,9 +10,6 @@ mod generated_v3_collections;
 #[path = "generated/v3/concurrency.rs"]
 mod generated_v3_concurrency;
 #[cfg(test)]
-#[path = "generated/v3/db.rs"]
-mod generated_v3_db;
-#[cfg(test)]
 #[path = "generated/v3/encode.rs"]
 mod generated_v3_encode;
 #[cfg(test)]
@@ -24,6 +21,9 @@ mod generated_v3_interop;
 #[cfg(test)]
 #[path = "generated/v3/interop-platform.rs"]
 mod generated_v3_interop_platform;
+#[cfg(test)]
+#[path = "generated/v3/intrinsics.rs"]
+mod generated_v3_intrinsics;
 #[cfg(test)]
 #[path = "generated/v3/io.rs"]
 mod generated_v3_io;
@@ -63,13 +63,9 @@ mod generated_v3_text;
 #[cfg(test)]
 #[path = "generated/v3/time.rs"]
 mod generated_v3_time;
-#[cfg(test)]
-#[path = "generated/v3/tools.rs"]
-mod generated_v3_tools;
 
 pub(crate) mod collections;
 pub(crate) mod concurrency;
-pub(crate) mod db;
 pub(crate) mod errors;
 pub(crate) mod interop;
 pub(crate) mod io;
@@ -83,7 +79,6 @@ pub(crate) mod random_crypto_identity;
 pub(crate) mod system;
 pub(crate) mod text;
 pub(crate) mod time;
-pub(crate) mod tools;
 
 #[cfg(test)]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -104,16 +99,6 @@ pub(crate) fn generated_expected_exports() -> Vec<GeneratedExpectedExport> {
             abi_kind: export.abi_kind,
             checked_symbol: export.checked_symbol,
         })
-        .chain(
-            generated_v3_db::EXPORTS
-                .iter()
-                .map(|export| GeneratedExpectedExport {
-                    canonical_path: export.canonical_path,
-                    symbol: export.symbol,
-                    abi_kind: export.abi_kind,
-                    checked_symbol: export.checked_symbol,
-                }),
-        )
         .chain(
             generated_v3_errors::EXPORTS
                 .iter()
@@ -252,16 +237,6 @@ pub(crate) fn generated_expected_exports() -> Vec<GeneratedExpectedExport> {
                     checked_symbol: export.checked_symbol,
                 }),
         )
-        .chain(
-            generated_v3_tools::EXPORTS
-                .iter()
-                .map(|export| GeneratedExpectedExport {
-                    canonical_path: export.canonical_path,
-                    symbol: export.symbol,
-                    abi_kind: export.abi_kind,
-                    checked_symbol: export.checked_symbol,
-                }),
-        )
         .collect()
 }
 
@@ -292,11 +267,11 @@ mod tests {
         }
         check!(generated_v3_collections);
         check!(generated_v3_concurrency);
-        check!(generated_v3_db);
         check!(generated_v3_encode);
         check!(generated_v3_errors);
         check!(generated_v3_interop);
         check!(generated_v3_interop_platform);
+        check!(generated_v3_intrinsics);
         check!(generated_v3_io);
         check!(generated_v3_math);
         check!(generated_v3_net);
@@ -310,7 +285,6 @@ mod tests {
         check!(generated_v3_testing_tooling);
         check!(generated_v3_text);
         check!(generated_v3_time);
-        check!(generated_v3_tools);
     }
 
     #[test]
@@ -358,7 +332,6 @@ mod tests {
                 || super::interop::abi::owns(&export)
                 || super::net::abi::owns(&export)
                 || super::observability::abi::owns(&export)
-                || super::db::abi::owns(&export)
                 || super::errors::abi::owns(&export)
                 || super::path::abi::owns(&export)
                 || super::parse::owns(&export)
@@ -366,8 +339,7 @@ mod tests {
                 || super::random_crypto_identity::abi::owns(&export)
                 || super::system::abi::owns(&export)
                 || super::text::abi::owns(&export)
-                || super::time::abi::owns(&export)
-                || super::tools::abi::owns(&export);
+                || super::time::abi::owns(&export);
             assert!(owned, "ABI owner missing for {}", export.canonical_path);
         }
     }

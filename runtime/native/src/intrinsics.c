@@ -1017,9 +1017,6 @@ static void* field_access(void* target, const char* field, const char* record_fa
             if (strcmp(field, "ast") == 0) {
                 return record->values[0];
             }
-            if (strcmp(field, "cst") == 0) {
-                return record->values[1];
-            }
             if (strcmp(field, "name") == 0) {
                 return record->values[0];
             }
@@ -2850,7 +2847,7 @@ static void* reml_async_task_scope_add_cleanup_cause(void* primary_result) {
         return primary_result;
     }
     const char* message = "task scope cleanup incomplete";
-    void* kind = reml_adt_new(14, NULL); /* CleanupIncomplete */
+    void* kind = reml_adt_new(13, NULL); /* CleanupIncomplete */
     void* text = reml_box_string((reml_string_t){message, (int64_t)strlen(message)});
     void* metadata = Map_u002Eempty_map();
     void* origin = reml_adt_new(0, NULL); /* Task */
@@ -3984,7 +3981,7 @@ static void* reml_async_task_scope_run(
     bool structural_errors
 ) {
     if (body == NULL || reml_get_type_tag(body) != REML_TAG_CLOSURE) {
-        return reml_async_error_result(11, "task scope body is not callable", structural_errors);
+        return reml_async_error_result(10, "task scope body is not callable", structural_errors);
     }
     uint64_t scope_id = reml_std_concurrency_task_scope_begin_with_options(
         options_value,
@@ -4017,7 +4014,7 @@ static void* reml_async_task_scope_run(
     if (!failed && finish_status < 0) {
         dec_ref(result);
         if (registered_error == NULL) {
-            result = reml_async_error_result(11, "task scope child join failed", structural_errors);
+            result = reml_async_error_result(10, "task scope child join failed", structural_errors);
         } else {
             result = structural_errors
                 ? reml_native_async_error_to_structural_v1(registered_error)
@@ -4065,7 +4062,7 @@ static void* reml_async_task_scope_run(
             result = reml_async_task_scope_add_cleanup_cause(result);
         } else {
             dec_ref(result);
-            result = reml_async_error_result(14, "task scope cleanup incomplete", true);
+            result = reml_async_error_result(13, "task scope cleanup incomplete", true);
         }
     }
     return result;
@@ -5472,7 +5469,7 @@ void* reml_native_task_join_result_v1(void* task) {
     void* cancellation = NULL;
     bool failure_taken = false;
     if (!reml_async_task_take(id, &value, &cancellation, &failure_taken)) {
-        return reml_async_error_result(11, "task was already joined or is invalid", false);
+        return reml_async_error_result(10, "task was already joined or is invalid", false);
     }
     if (reml_async_task_join_cancelled(value, cancellation)) {
         return NULL;

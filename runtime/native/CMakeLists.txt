@@ -24,13 +24,9 @@ set(RUNTIME_SOURCES
     src/checked_arithmetic.c
     src/closure.c
     src/checked_abi_fallbacks.c
-    src/std_system_audit_exports.c
     ${REML_STDLIB_V3_NATIVE_SOURCES}
-    src/std_encode_schema_exports.c
     src/std_errors_adt_exports.c
-    src/std_system_diagnostics_exports.c
     src/std_collections_iter_exports.c
-    src/std_system_runtime_exports.c
     src/std_text_exports.c
     src/std_interop_c_raw_exports.c
     src/std_text_unicode_exports.c

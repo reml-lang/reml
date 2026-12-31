@@ -38,7 +38,6 @@ pub(super) enum NetErrorKindTag {
     PermissionDenied = 6,
     ProtocolViolation = 7,
     Unsupported = 8,
-    CapabilityDenied = 9,
 }
 
 pub(super) fn net_error_value(
@@ -77,21 +76,6 @@ unsafe fn net_error_record(
         dec_ref(message);
         dec_ref(retryable);
         record
-    }
-}
-
-/// `CapabilityDenied` は事前照会と同じ型の失敗を保持する。
-pub(super) fn net_capability_denial_result(reason: *mut c_void, key: &str) -> *mut c_void {
-    unsafe {
-        let kind = crate::reml_adt_new(NetErrorKindTag::CapabilityDenied as i32, reason);
-        dec_ref(reason);
-        reml_result_err_payload(net_error_record(
-            kind,
-            "TCP connection capability check failed",
-            key,
-            false,
-            std::ptr::null_mut(),
-        ))
     }
 }
 

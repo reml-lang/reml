@@ -1,22 +1,16 @@
-// 並行処理、構文解析、スキーマ、CLI、試験の関数に渡した関数のパニックを、起動した側で受け取る。
+// 並行処理、構文解析、CLI の関数に渡した関数のパニックを、起動した側で受け取る。
 use std.collections.list as List
 use std.collections.iter as Iter
 use std.collections.map as Map
 use std.concurrency.stream as Stream
-use std.concurrency.actor as Actor
 use std.concurrency.sync as Sync
 use std.concurrency.task as Task
 use std.time.duration as Duration
 use std.time.deadline as Deadline
-use std.encode.schema as Schema
-use std.encode.json as Json
 use std.system.cli as Cli
 use std.system.process as Process
-use std.tools.test as Test
 use std.parse as Parse
 use std.path as Path
-use std.io as IO
-use std.text as Text
 // 子のパニックは `scope` では受け取れない。標準ライブラリのスコープは `Err` として返す。
 fn caught<T>(work: () -> T) -> Result<T, AsyncError> {
   let options: TaskScopeOptions = { join_timeout: None, cancel_on_timeout: false, origin: None }
@@ -30,12 +24,7 @@ fn items() -> Iter<int> = List.to_iter(nums())
 fn texts() -> Iter<string> = Iter.map(items(), stop)
 fn report(name: string, failed: bool) -> () { if !failed { println(name + " がパニックを返さない") } }
 fn one() -> Parser<string> = Parse.string("1") |> Parse.map(_ => stop(5))
-fn on_message(_message: int, _state: string, _context: ActorContext) -> () { () }
-fn quality(value: int) -> Result<Unit, QualityViolation> { let _ = stop(value); Ok(()) }
-fn rules() -> List<DataQualityRule<int>> =
-  List.singleton({ name: "n", description: "d", validator: quality, severity: QualitySeverity.Critical })
 fn argument(value: string) -> Result<string, CliError> { let _ = stop(5); Ok(value) }
-fn sink(_diagnostic: Diagnostic) -> Result<(), AuditError> { let _ = stop(5); Ok(()) }
 fn main() -> int {
   let job0 = caught(() => scope jobs { let _ = Stream.collect(Stream.map(Stream.from_iter(nums()), stop), 5, Task.cancellation(jobs)); 1 })
   report("Stream.collect", match job0 { | Ok(_) -> false | Err(_) -> true })
@@ -43,8 +32,6 @@ fn main() -> int {
   report("Sync.once", match job1 { | Ok(_) -> false | Err(_) -> true })
   let job2 = caught(() => match Deadline.after(Duration.from_millis(9000)) with | Ok(limit) -> Result.is_ok(Task.with_deadline(limit, _ => Ok(stop(5)))) | Err(_) -> true)
   report("Task.with_deadline", match job2 { | Ok(_) -> false | Err(_) -> true })
-  let job3 = caught(() => Result.is_ok(Actor.spawn_actor(Actor.in_memory_system(), () => stop(5), on_message)))
-  report("Actor.spawn_actor", match job3 { | Ok(_) -> false | Err(_) -> true })
   let job4 = caught(() => Option.is_none(Parse.parse_all(one(), "1").value))
   report("Parse.parse_all", match job4 { | Ok(_) -> false | Err(_) -> true })
   let job5 = caught(() => Option.is_none(Parse.run(one(), "1", Parse.run_config.default()).value))
@@ -57,24 +44,10 @@ fn main() -> int {
   report("Parse.satisfy", match job8 { | Ok(_) -> false | Err(_) -> true })
   let job9 = caught(() => { let parser: Parser<int> = Parse.recursive("e", parser => { let _ = stop(5); parser }); 1 })
   report("Parse.recursive", match job9 { | Ok(_) -> false | Err(_) -> true })
-  let job10 = caught(() => { let schema: Schema<Json> = Schema.schema("A", _ => { let _ = stop(5); () }); 1 })
-  report("Schema.schema", match job10 { | Ok(_) -> false | Err(_) -> true })
-  let job11 = caught(() => Result.is_ok(Schema.infer_schema(Iter.map(texts(), Json.string))))
-  report("Schema.infer_schema", match job11 { | Ok(_) -> false | Err(_) -> true })
-  let job12 = caught(() => { let _ = Schema.validate_data_quality(items(), rules()); 1 })
-  report("Schema.validate_data_quality", match job12 { | Ok(_) -> false | Err(_) -> true })
-  let job13 = caught(() => Result.is_ok(Schema.auto_fix_quality_issues(5, rules())))
-  report("Schema.auto_fix_quality_issues", match job13 { | Ok(_) -> false | Err(_) -> true })
   let job14 = caught(() => Result.is_ok(Cli.parse(Cli.command("t", "d", Cli.positional("input", "i", argument)), List.singleton("x"))))
   report("Cli.parse", match job14 { | Ok(_) -> false | Err(_) -> true })
   let job15 = caught(() => { let _ = Process.args(Process.command(Path.from_string("x")), texts()); 1 })
   report("Process.args", match job15 { | Ok(_) -> false | Err(_) -> true })
-  let job16 = caught(() => Result.is_ok(IO.log_io("e", Some(Path.from_string("p")), Duration.from_millis(7), sink)))
-  report("IO.log_io", match job16 { | Ok(_) -> false | Err(_) -> true })
-  let job18 = caught(() => Result.is_ok(Test.table_test([{ input: 5, expected: "5" }], stop)))
-  report("Test.table_test", match job18 { | Ok(_) -> false | Err(_) -> true })
-  let job19 = caught(() => Result.is_ok(Test.fuzz_bytes({ seed: Text.utf8.encode("A"), max_cases: 3, max_bytes: 4 }, _ => { let _ = stop(5); Ok(()) })))
-  report("Test.fuzz_bytes", match job19 { | Ok(_) -> false | Err(_) -> true })
   match Parse.parse_all((Parse.string("1") |> Parse.map(_ => stop(1))).many(), "11").value with
   | Some(values) -> println(List.fold(values, "", (a, b) => a + b))
   | Option.None -> println("解析できない")

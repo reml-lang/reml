@@ -1,7 +1,5 @@
 //! List、Set、Map、Table の収集と失敗時の所有権移動。
-use super::collections_error_abi::{
-    runtime_audit_envelope_record, runtime_collect_list_error, runtime_empty_audit_envelope_record,
-};
+use super::collections_error_abi::runtime_collect_list_error;
 use super::collections_iter_owner::runtime_iter_values_from_input;
 #[cfg(test)]
 use super::collections_key_abi::runtime_collect_key_display;
@@ -11,12 +9,11 @@ use super::collections_key_abi::{
 };
 use super::collections_table_abi::raw_insert_borrowed;
 use super::{
-    dec_ref, ok_result, reml_adt_new, reml_get_type_tag, reml_private_table_new, reml_record_from,
+    dec_ref, ok_result, reml_adt_new, reml_get_type_tag, reml_private_table_new,
     reml_result_err_payload, reml_set_insert_collected, reml_std_collections_map_contains_key,
-    reml_tuple_get, runtime_box_string, runtime_build_ptr_list_payload, Map_u002Eempty_map,
-    Map_u002Einsert, Set_u002Eempty_set, REML_TAG_TUPLE,
+    reml_tuple_get, runtime_box_string, runtime_build_ptr_list_payload, runtime_owned_record,
+    Map_u002Eempty_map, Map_u002Einsert, Set_u002Eempty_set, REML_TAG_TUPLE,
 };
-use reml_contracts::stdlib::PairCollectorKind;
 use std::ffi::c_void;
 
 #[no_mangle]
@@ -77,24 +74,9 @@ pub(super) fn runtime_collect_list_propagating(
     }
 }
 
-/// Builds the shared `CollectOutcome` for compatibility collectors.
-unsafe fn runtime_collect_outcome_result(value: *mut c_void) -> *mut c_void {
-    let audit = unsafe { runtime_empty_audit_envelope_record() };
-    unsafe { runtime_collect_outcome_with_audit(value, audit) }
-}
-
-/// Transfers the local value and audit owners to the result.
-pub(super) unsafe fn runtime_collect_outcome_with_audit(
-    value: *mut c_void,
-    audit: *mut c_void,
-) -> *mut c_void {
-    let mut fields = [value, audit];
-    let outcome = unsafe { reml_record_from(fields.len() as i64, fields.as_mut_ptr()) };
-    unsafe {
-        dec_ref(value);
-        dec_ref(audit);
-    }
-    ok_result(outcome)
+/// Transfers the local value owner to the shared `CollectOutcome`.
+pub(super) unsafe fn runtime_collect_outcome_result(value: *mut c_void) -> *mut c_void {
+    ok_result(unsafe { runtime_owned_record(vec![value]) })
 }
 
 #[export_name = "reml_std_collections_iter_collect_set"]
@@ -189,35 +171,28 @@ pub unsafe extern "C" fn reml_iter_collect_set_typed(
     unsafe { runtime_collect_set_propagating(iter, layout.get()) }
 }
 
+/// 重複する鍵の拒否を、鍵の表示を添えた誤りにする。
 pub(super) unsafe fn runtime_collect_duplicate_key_error(
     collection: *const c_void,
     key: *mut c_void,
-    collector: PairCollectorKind,
     message: &str,
 ) -> *mut c_void {
     const DUPLICATE_KEY_TAG: i32 = 2;
-    let kind = unsafe { reml_adt_new(DUPLICATE_KEY_TAG, std::ptr::null_mut()) };
-    let message = unsafe { runtime_box_string(message) };
-    let key = unsafe { runtime_collect_key_text(collection, key) };
-    let text = super::capability_abi_decode::capability_abi_string_from_ptr(key);
-    let audit =
-        unsafe { runtime_audit_envelope_record(collector.duplicate_metadata(text.as_deref())) };
-    let mut fields = [
-        kind,
-        message,
-        std::ptr::null_mut(),
-        audit,
-        key,
-        std::ptr::null_mut(),
-    ];
-    let error = unsafe { reml_record_from(fields.len() as i64, fields.as_mut_ptr()) };
     unsafe {
-        dec_ref(kind);
-        dec_ref(message);
-        dec_ref(audit);
-        dec_ref(key);
-        reml_result_err_payload(error)
+        reml_result_err_payload(runtime_owned_record(vec![
+            reml_adt_new(DUPLICATE_KEY_TAG, std::ptr::null_mut()),
+            runtime_box_string(message),
+            std::ptr::null_mut(),
+            runtime_collect_key_text(collection, key),
+            std::ptr::null_mut(),
+        ]))
     }
+}
+
+#[derive(Clone, Copy)]
+enum PairCollectorKind {
+    Map,
+    Table,
 }
 
 unsafe fn runtime_collect_pairs(
@@ -233,7 +208,7 @@ unsafe fn runtime_collect_pairs(
     let mut collector = unsafe { PairCollector::new(kind, layout) };
     for pair in values {
         if let Err(failure) = unsafe { collector.push(pair, kind) } {
-            return unsafe { collector.abort(failure, kind) };
+            return unsafe { collector.abort(failure) };
         }
     }
     unsafe { collector.finish(kind) }
@@ -274,7 +249,7 @@ unsafe fn runtime_collect_pairs_propagating(
                 Some(|pair| match collector.push(pair, kind) {
                     Ok(()) => ControlFlow::Continue(()),
                     // Retain the key in the public error before releasing the candidate pair.
-                    Err(failure) => ControlFlow::Break(failure.into_error(kind, collector.target)),
+                    Err(failure) => ControlFlow::Break(failure.into_error(collector.target)),
                 }),
             )
         };
@@ -356,7 +331,7 @@ enum PairCollectFailure {
 }
 
 impl PairCollectFailure {
-    unsafe fn into_error(self, kind: PairCollectorKind, collection: *const c_void) -> *mut c_void {
+    unsafe fn into_error(self, collection: *const c_void) -> *mut c_void {
         match self {
             Self::ExpectedTuple => unsafe {
                 runtime_collect_list_error("collections.iter.collect_pairs.expected_tuple")
@@ -365,7 +340,6 @@ impl PairCollectFailure {
                 runtime_collect_duplicate_key_error(
                     collection,
                     key,
-                    kind,
                     "collector rejected duplicate key",
                 )
             },
@@ -435,9 +409,9 @@ impl PairCollector {
         }
     }
 
-    unsafe fn abort(self, failure: PairCollectFailure, kind: PairCollectorKind) -> *mut c_void {
+    unsafe fn abort(self, failure: PairCollectFailure) -> *mut c_void {
         unsafe {
-            let error = failure.into_error(kind, self.target);
+            let error = failure.into_error(self.target);
             self.discard();
             error
         }
@@ -453,12 +427,11 @@ impl PairCollector {
     unsafe fn finish(self, kind: PairCollectorKind) -> *mut c_void {
         unsafe {
             dec_ref(self.seen);
-            let audit = runtime_audit_envelope_record(kind.success_metadata());
             let target = match kind {
                 PairCollectorKind::Table => crate::buffer_abi::wrap_table_owned(self.target),
                 PairCollectorKind::Map => self.target,
             };
-            runtime_collect_outcome_with_audit(target, audit)
+            runtime_collect_outcome_result(target)
         }
     }
 }
@@ -470,9 +443,9 @@ mod container_collector_boundary_tests {
         reml_adt_payload, reml_box_i64, reml_collection_key_equals, reml_collection_key_order,
         reml_field_access, reml_is_ctor_tag, reml_source_metadata_register_record,
         reml_std_collections_set_intersection_export, reml_std_collections_set_union_export,
-        reml_unbox_i64, reml_unbox_string, runtime_string_from_abi, Set_u002Einsert,
-        Set_u002Eto_list, REML_TAG_FOREIGN_OWNER, REML_TAG_LIST, REML_TAG_MAP, REML_TAG_SET,
-        RESULT_TAG_ERR, RESULT_TAG_OK,
+        reml_unbox_string, runtime_string_from_abi, Set_u002Einsert, Set_u002Eto_list,
+        REML_TAG_FOREIGN_OWNER, REML_TAG_LIST, REML_TAG_MAP, REML_TAG_SET, RESULT_TAG_ERR,
+        RESULT_TAG_OK,
     };
 
     unsafe fn collect_i64_list(list: *mut c_void) -> Vec<i64> {
@@ -530,7 +503,7 @@ mod container_collector_boundary_tests {
             if reversed {
                 fields.reverse();
             }
-            let record = reml_record_from(fields.len() as i64, fields.as_mut_ptr());
+            let record = crate::reml_record_from(fields.len() as i64, fields.as_mut_ptr());
             for field in fields {
                 dec_ref(field);
             }
@@ -576,47 +549,15 @@ mod container_collector_boundary_tests {
     }
 
     #[test]
-    fn duplicate_audit_retains_json_and_key_after_input_release() {
-        use crate::collections_map_abi::reml_std_collections_map_get_export;
-
+    fn duplicate_error_retains_the_key_after_input_release() {
         unsafe {
-            for (collector, expected) in [
-                (PairCollectorKind::Map, "MapCollector"),
-                (PairCollectorKind::Table, "TableCollector"),
-            ] {
-                let key = runtime_box_string("鍵");
-                let failure = runtime_collect_duplicate_key_error(
-                    std::ptr::null(),
-                    key,
-                    collector,
-                    "duplicate",
-                );
-                dec_ref(key);
-                assert!(reml_is_ctor_tag(failure, RESULT_TAG_ERR));
-                let error = reml_adt_payload(failure);
-                let public_key = reml_field_access(error, c"4".as_ptr());
-                assert_eq!(runtime_string_from_abi(reml_unbox_string(public_key)), "鍵");
-                let audit = reml_field_access(error, c"3".as_ptr());
-                let metadata = reml_field_access(audit, c"3".as_ptr());
-                for (field, expected) in [
-                    ("collections.collector", expected),
-                    ("collections.error_kind", "duplicate_key"),
-                    ("collections.conflict_key", "鍵"),
-                ] {
-                    let field = runtime_box_string(field);
-                    let entry = reml_std_collections_map_get_export(metadata, field);
-                    dec_ref(field);
-                    assert_eq!(
-                        crate::runtime_json_from_value(entry)
-                            .unwrap()
-                            .as_serde()
-                            .as_str(),
-                        Some(expected),
-                    );
-                    dec_ref(entry);
-                }
-                dec_ref(failure);
-            }
+            let key = runtime_box_string("鍵");
+            let failure = runtime_collect_duplicate_key_error(std::ptr::null(), key, "duplicate");
+            dec_ref(key);
+            assert!(reml_is_ctor_tag(failure, RESULT_TAG_ERR));
+            let public_key = reml_field_access(reml_adt_payload(failure), c"3".as_ptr());
+            assert_eq!(runtime_string_from_abi(reml_unbox_string(public_key)), "鍵");
+            dec_ref(failure);
         }
     }
 
@@ -657,8 +598,6 @@ mod container_collector_boundary_tests {
             } else {
                 assert_eq!(unsafe { reml_get_type_tag(value) }, tag);
             }
-            let audit = unsafe { reml_field_access(outcome, c"1".as_ptr()) };
-            assert!(!audit.is_null());
             unsafe { dec_ref(result) };
             let failure = constructor(invalid);
             assert!(unsafe { reml_is_ctor_tag(failure, RESULT_TAG_ERR) });

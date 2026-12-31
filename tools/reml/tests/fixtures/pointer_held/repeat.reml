@@ -1,5 +1,5 @@
 // 預けて取り戻す操作を繰り返す。使用量の上限を付けて動かし、漏れがないことを確かめる。
-use std.interop.c.pointer as C
+use base.intrinsics as C
 type Point = { x: int, name: string }
 fn once(i: int) -> int = unsafe {
   let text = C.hold("t{i}")

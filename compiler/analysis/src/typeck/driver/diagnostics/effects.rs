@@ -852,30 +852,6 @@ impl TypecheckViolation {
         }
     }
 
-    /// Builds a diagnostic for a missing audit effect annotation.
-    pub(in crate::typeck::driver) fn audit_missing_effect(span: Span, function: &str) -> Self {
-        Self {
-            kind: TypecheckViolationKind::AuditMissingEffect,
-            code: "effects.audit.missing_effect",
-            message: format!(
-                "`{function}` は監査 API/効果を利用しているため `effect {{audit}}` が必要です。"
-            ),
-            span: Some(span),
-            notes: vec![ViolationNote::plain(
-                "関数シグネチャに `!{audit}` を追加してください。",
-            )],
-            capability: Some("audit".to_string()),
-            function: Some(function.to_string()),
-            expected: None,
-            recover: None,
-            iterator_stage: None,
-            capability_mismatch: None,
-            pattern_missing_variants: None,
-            pattern_missing_ranges: None,
-            pattern_range: None,
-        }
-    }
-
     /// Builds a diagnostic for a missing I/O effect annotation.
     pub(in crate::typeck::driver) fn io_missing_effect(span: Span, function: &str) -> Self {
         Self {
@@ -927,35 +903,4 @@ impl TypecheckViolation {
         }
     }
 
-    /// Builds a diagnostic for a runtime bridge stage mismatch.
-    pub(in crate::typeck::driver) fn runtime_bridge_stage_mismatch(
-        span: Span,
-        bridge: Option<String>,
-        required: String,
-        provided: String,
-    ) -> Self {
-        let bridge_label = bridge.unwrap_or_else(|| "bridge".to_string());
-        let message = format!(
-            "Bridge `{}` は Stage::{} で、要求 Stage::{} を満たしていません。",
-            bridge_label, provided, required
-        );
-        Self {
-            kind: TypecheckViolationKind::RuntimeBridgeStageMismatch,
-            code: "runtime.bridge.stage_mismatch",
-            message,
-            span: Some(span),
-            notes: vec![ViolationNote::plain(
-                "`reml.toml` の stage_bounds を更新するか、要求レベルを下げてください。",
-            )],
-            capability: None,
-            function: None,
-            expected: None,
-            recover: None,
-            iterator_stage: None,
-            capability_mismatch: None,
-            pattern_missing_variants: None,
-            pattern_missing_ranges: None,
-            pattern_range: None,
-        }
-    }
 }

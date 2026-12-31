@@ -75,43 +75,6 @@ const VALUES: &[(&str, &str)] = &[
     ("std.concurrency.stream.prefetch", "stream"),
     ("std.concurrency.stream.request", "stream"),
     ("std.concurrency.stream.with_plan", "stream"),
-    ("std.concurrency.stream.with_resource_limits", "stream"),
-    ("std.concurrency.actor.ask", "actor"),
-    ("std.concurrency.actor.ask_with", "actor"),
-    ("std.concurrency.actor.channel_metrics", "actor"),
-    ("std.concurrency.actor.close_channel", "actor"),
-    ("std.concurrency.actor.create_channel", "actor"),
-    ("std.concurrency.actor.in_memory_system", "actor"),
-    ("std.concurrency.actor.receive", "actor"),
-    ("std.concurrency.actor.reply", "actor"),
-    ("std.concurrency.actor.send", "actor"),
-    ("std.concurrency.actor.snapshot_channel_metrics", "actor"),
-    ("std.concurrency.actor.spawn_actor", "actor"),
-    ("std.concurrency.actor.stop", "actor"),
-    ("std.concurrency.actor.tell", "actor"),
-    ("std.concurrency.resource.cpu_quota.cores", "resource"),
-    ("std.concurrency.resource.cpu_quota.fraction", "resource"),
-    ("std.concurrency.resource.cpu_quota.milli_cores", "resource"),
-    ("std.concurrency.resource.cpu_quota.normalize", "resource"),
-    ("std.concurrency.resource.memory_limit.hard", "resource"),
-    (
-        "std.concurrency.resource.memory_limit.mebibytes",
-        "resource",
-    ),
-    ("std.concurrency.resource.memory_limit.relative", "resource"),
-    (
-        "std.concurrency.resource.memory_limit.relative_effective",
-        "resource",
-    ),
-    ("std.concurrency.resource.memory_limit.resolve", "resource"),
-    (
-        "std.concurrency.resource.memory_limit.resolve_with_environment",
-        "resource",
-    ),
-    (
-        "std.concurrency.resource.resource_limit_set.new",
-        "resource",
-    ),
 ];
 
 pub fn catalog_contract() -> StdlibContractV3 {
@@ -120,7 +83,7 @@ pub fn catalog_contract() -> StdlibContractV3 {
         .map(|(path, lane)| surface(path, lane))
         .collect::<Vec<_>>();
     let frontend = surfaces.iter().map(|surface| {
-        let signature = actor_p50_signature(&surface.canonical_path);
+        let signature = concurrency_p50_signature(&surface.canonical_path);
         let binding = if surface.canonical_path == "std.concurrency.plan.fail_on_error" {
             FrontendBinding::Custom { id: CustomSchemeId("std.concurrency.plan.fail_on_error.show-scheme-v1".into()) }
         } else if signature.is_some() {
@@ -147,19 +110,16 @@ pub fn catalog_contract() -> StdlibContractV3 {
             .collect(),
         artifact_abis: internal_abis()
             .into_iter()
-            .chain(actor_p50_abis())
+            .chain(concurrency_p50_abis())
             .collect(),
     }
 }
 
-fn actor_p50_signature(path: &str) -> Option<Signature> {
+fn concurrency_p50_signature(path: &str) -> Option<Signature> {
     let named_ty = |name: &str, args| named(name, args);
     let result = |ok, error| named_ty("Result", vec![ok, error]);
     let work = |value| function(Vec::new(), value);
     let async_error = || named_ty("AsyncError", vec![]);
-    let actor_ref = |value| named_ty("ActorRef", vec![value]);
-    let sender = |value| named_ty("DslSender", vec![value]);
-    let receiver = |value| named_ty("DslReceiver", vec![value]);
     let graph = |input, output| named_ty("ExecutionGraph", vec![input, output]);
     let builder = |input| named_ty("PlanBuilder", vec![input]);
     let input_port = |value| named_ty("InputPort", vec![value]);
@@ -379,374 +339,6 @@ fn actor_p50_signature(path: &str) -> Option<Signature> {
                 vec!["async".into()],
             )
         }
-        "std.concurrency.actor.ask" | "std.concurrency.actor.ask_with" => {
-            parameters = vec![
-                Parameter {
-                    name: "target".into(),
-                    ty: actor_ref(var("Message")),
-                },
-                Parameter {
-                    name: "make_message".into(),
-                    ty: function(vec![named("ReplyTo", vec![var("Reply")])], var("Message")),
-                },
-            ];
-            ownership = vec![Ownership::Borrowed; 2];
-            let mut type_parameters = vec![tp("Message"), tp("Reply")];
-            let value = if path.ends_with(".ask_with") {
-                parameters.push(Parameter {
-                    name: "decode_reply".into(),
-                    ty: function(vec![var("Reply")], result(var("Output"), async_error())),
-                });
-                ownership.push(Ownership::Borrowed);
-                type_parameters.push(tp("Output"));
-                var("Output")
-            } else {
-                var("Reply")
-            };
-            parameters.push(Parameter {
-                name: "timeout".into(),
-                ty: named_ty("Duration", vec![]),
-            });
-            ownership.push(Ownership::Copy);
-            (
-                type_parameters,
-                result(value, async_error()),
-                vec!["async".into(), "timer".into()],
-            )
-        }
-        "std.concurrency.actor.reply" => {
-            parameters = vec![
-                Parameter {
-                    name: "target".into(),
-                    ty: named("ReplyTo", vec![var("Reply")]),
-                },
-                Parameter {
-                    name: "value".into(),
-                    ty: var("Reply"),
-                },
-            ];
-            ownership = vec![Ownership::Borrowed, Ownership::Owned];
-            (
-                vec![tp("Reply")],
-                TypeExpr::primitive(PrimitiveType::Bool),
-                vec!["async".into()],
-            )
-        }
-        "std.concurrency.actor.stop" => {
-            parameters = vec![Parameter {
-                name: "context".into(),
-                ty: named_ty("ActorContext", vec![]),
-            }];
-            ownership = vec![Ownership::Borrowed];
-            (
-                Vec::new(),
-                result(TypeExpr::primitive(PrimitiveType::Unit), async_error()),
-                vec!["async".into()],
-            )
-        }
-        "std.concurrency.actor.channel_metrics" => {
-            parameters = vec![
-                Parameter {
-                    name: "receiver".into(),
-                    ty: receiver(var("T")),
-                },
-                Parameter {
-                    name: "channel_id".into(),
-                    ty: named_ty("ChannelId", vec![]),
-                },
-                Parameter {
-                    name: "options".into(),
-                    ty: named_ty("ChannelMetricOptions", vec![]),
-                },
-            ];
-            ownership = vec![Ownership::Borrowed; 3];
-            (
-                vec![tp("T")],
-                result(named_ty("ChannelMetricsHandle", vec![]), async_error()),
-                vec!["async".into(), "metrics".into()],
-            )
-        }
-        "std.concurrency.actor.close_channel" => {
-            parameters = vec![Parameter {
-                name: "sender".into(),
-                ty: sender(var("T")),
-            }];
-            ownership = vec![Ownership::BorrowedMut];
-            (
-                vec![tp("T")],
-                result(TypeExpr::primitive(PrimitiveType::Unit), async_error()),
-                vec!["async".into()],
-            )
-        }
-        "std.concurrency.actor.create_channel" => {
-            parameters = vec![
-                Parameter {
-                    name: "capacity".into(),
-                    ty: TypeExpr::primitive(PrimitiveType::Int),
-                },
-                Parameter {
-                    name: "codec".into(),
-                    ty: named_ty("Codec", vec![var("Send"), var("Receive")]),
-                },
-            ];
-            ownership = vec![Ownership::Copy, Ownership::Borrowed];
-            (
-                vec![tp("Send"), tp("Receive")],
-                result(
-                    named_ty("Tuple", vec![sender(var("Send")), receiver(var("Receive"))]),
-                    async_error(),
-                ),
-                vec!["async".into()],
-            )
-        }
-        "std.concurrency.actor.in_memory_system" => (
-            Vec::new(),
-            named_ty("ActorSystem", vec![]),
-            vec!["async".into()],
-        ),
-        "std.concurrency.actor.receive" => {
-            parameters = vec![Parameter {
-                name: "receiver".into(),
-                ty: receiver(var("T")),
-            }];
-            ownership = vec![Ownership::BorrowedMut];
-            (
-                vec![tp("T")],
-                result(var("T"), async_error()),
-                vec!["async".into()],
-            )
-        }
-        "std.concurrency.actor.send" => {
-            parameters = vec![
-                Parameter {
-                    name: "sender".into(),
-                    ty: sender(var("T")),
-                },
-                Parameter {
-                    name: "message".into(),
-                    ty: var("T"),
-                },
-            ];
-            ownership = vec![Ownership::Borrowed, Ownership::Owned];
-            (
-                vec![tp("T")],
-                result(TypeExpr::primitive(PrimitiveType::Unit), async_error()),
-                vec!["async".into()],
-            )
-        }
-        "std.concurrency.actor.snapshot_channel_metrics" => {
-            parameters = vec![Parameter {
-                name: "metrics".into(),
-                ty: named_ty("ChannelMetricsHandle", vec![]),
-            }];
-            ownership = vec![Ownership::Borrowed];
-            (
-                Vec::new(),
-                result(named_ty("ChannelMetricsSample", vec![]), async_error()),
-                vec!["async".into(), "metrics".into()],
-            )
-        }
-        "std.concurrency.actor.spawn_actor" => {
-            parameters = vec![
-                Parameter {
-                    name: "system".into(),
-                    ty: named_ty("ActorSystem", vec![]),
-                },
-                Parameter {
-                    name: "init".into(),
-                    ty: function(Vec::new(), var("State")),
-                },
-                Parameter {
-                    name: "on_message".into(),
-                    ty: function(
-                        vec![
-                            var("Message"),
-                            var("State"),
-                            named_ty("ActorContext", vec![]),
-                        ],
-                        TypeExpr::primitive(PrimitiveType::Unit),
-                    ),
-                },
-            ];
-            ownership = vec![Ownership::Borrowed; 3];
-            (
-                vec![tp("Message"), tp("State")],
-                result(actor_ref(var("Message")), async_error()),
-                vec!["async".into()],
-            )
-        }
-        "std.concurrency.actor.tell" => {
-            parameters = vec![
-                Parameter {
-                    name: "target".into(),
-                    ty: actor_ref(var("Message")),
-                },
-                Parameter {
-                    name: "message".into(),
-                    ty: var("Message"),
-                },
-            ];
-            ownership = vec![Ownership::Borrowed, Ownership::Owned];
-            (
-                vec![tp("Message")],
-                result(TypeExpr::primitive(PrimitiveType::Unit), async_error()),
-                vec!["async".into()],
-            )
-        }
-        "std.concurrency.resource.cpu_quota.cores"
-        | "std.concurrency.resource.cpu_quota.milli_cores" => {
-            parameters = vec![Parameter {
-                name: if path.ends_with("cores") && !path.ends_with("milli_cores") {
-                    "cores".into()
-                } else {
-                    "milli_cores".into()
-                },
-                ty: TypeExpr::primitive(PrimitiveType::Int),
-            }];
-            ownership = vec![Ownership::Copy];
-            (
-                Vec::new(),
-                result(
-                    named_ty("CpuQuota", vec![]),
-                    named_ty("ResourceLimitError", vec![]),
-                ),
-                Vec::new(),
-            )
-        }
-        "std.concurrency.resource.cpu_quota.fraction" => {
-            parameters = vec![Parameter {
-                name: "share".into(),
-                ty: TypeExpr::primitive(PrimitiveType::Float),
-            }];
-            ownership = vec![Ownership::Copy];
-            (
-                Vec::new(),
-                result(
-                    named_ty("CpuQuota", vec![]),
-                    named_ty("ResourceLimitError", vec![]),
-                ),
-                Vec::new(),
-            )
-        }
-        "std.concurrency.resource.cpu_quota.normalize" => {
-            parameters = vec![
-                Parameter {
-                    name: "quota".into(),
-                    ty: named_ty("CpuQuota", vec![]),
-                },
-                Parameter {
-                    name: "logical_cores".into(),
-                    ty: TypeExpr::primitive(PrimitiveType::Int),
-                },
-                Parameter {
-                    name: "scheduler_parallelism".into(),
-                    ty: TypeExpr::primitive(PrimitiveType::Int),
-                },
-            ];
-            ownership = vec![Ownership::Borrowed, Ownership::Copy, Ownership::Copy];
-            (
-                Vec::new(),
-                result(
-                    named_ty("CpuQuotaNormalized", vec![]),
-                    named_ty("ResourceLimitError", vec![]),
-                ),
-                Vec::new(),
-            )
-        }
-        "std.concurrency.resource.memory_limit.hard" => {
-            parameters = vec![Parameter {
-                name: "bytes".into(),
-                ty: TypeExpr::primitive(PrimitiveType::Int),
-            }];
-            ownership = vec![Ownership::Copy];
-            (
-                Vec::new(),
-                result(
-                    named_ty("MemoryLimit", vec![]),
-                    named_ty("ResourceLimitError", vec![]),
-                ),
-                Vec::new(),
-            )
-        }
-        "std.concurrency.resource.memory_limit.mebibytes" => {
-            parameters = vec![Parameter {
-                name: "mebibytes".into(),
-                ty: TypeExpr::primitive(PrimitiveType::Int),
-            }];
-            ownership = vec![Ownership::Copy];
-            (
-                Vec::new(),
-                result(
-                    named_ty("MemoryLimit", vec![]),
-                    named_ty("ResourceLimitError", vec![]),
-                ),
-                Vec::new(),
-            )
-        }
-        "std.concurrency.resource.memory_limit.relative"
-        | "std.concurrency.resource.memory_limit.relative_effective" => {
-            parameters = vec![Parameter {
-                name: if path.ends_with(".relative_effective") {
-                    "percent_of_effective"
-                } else {
-                    "percent_of_physical"
-                }
-                .into(),
-                ty: TypeExpr::primitive(PrimitiveType::Float),
-            }];
-            ownership = vec![Ownership::Copy];
-            (
-                Vec::new(),
-                result(
-                    named_ty("MemoryLimit", vec![]),
-                    named_ty("ResourceLimitError", vec![]),
-                ),
-                Vec::new(),
-            )
-        }
-        "std.concurrency.resource.memory_limit.resolve"
-        | "std.concurrency.resource.memory_limit.resolve_with_environment" => {
-            parameters = vec![
-                Parameter {
-                    name: "limit".into(),
-                    ty: named_ty("MemoryLimit", vec![]),
-                },
-                Parameter {
-                    name: "total_physical".into(),
-                    ty: named_ty("Option", vec![TypeExpr::primitive(PrimitiveType::Int)]),
-                },
-            ];
-            ownership = vec![Ownership::Borrowed, Ownership::Borrowed];
-            if path.ends_with(".resolve_with_environment") {
-                parameters.push(Parameter {
-                    name: "environment_limit".into(),
-                    ty: named_ty("Option", vec![TypeExpr::primitive(PrimitiveType::Int)]),
-                });
-                ownership.push(Ownership::Borrowed);
-            }
-            (
-                Vec::new(),
-                result(
-                    named_ty("MemoryLimitResolved", vec![]),
-                    named_ty("ResourceLimitError", vec![]),
-                ),
-                Vec::new(),
-            )
-        }
-        "std.concurrency.resource.resource_limit_set.new" => {
-            parameters = vec![
-                Parameter {
-                    name: "memory".into(),
-                    ty: named_ty("Option", vec![named_ty("MemoryLimit", vec![])]),
-                },
-                Parameter {
-                    name: "cpu".into(),
-                    ty: named_ty("Option", vec![named_ty("CpuQuota", vec![])]),
-                },
-            ];
-            ownership = vec![Ownership::Borrowed, Ownership::Borrowed];
-            (Vec::new(), named_ty("ResourceLimitSet", vec![]), Vec::new())
-        }
         "std.concurrency.stream.from_iter" => {
             parameters = vec![Parameter {
                 name: "values".into(),
@@ -866,24 +458,6 @@ fn actor_p50_signature(path: &str) -> Option<Signature> {
                 vec!["async".into()],
             )
         }
-        "std.concurrency.stream.with_resource_limits" => {
-            parameters = vec![
-                Parameter {
-                    name: "stream".into(),
-                    ty: named_ty("AsyncStream", vec![var("T")]),
-                },
-                Parameter {
-                    name: "limits".into(),
-                    ty: named_ty("ResourceLimitSet", vec![]),
-                },
-            ];
-            ownership = vec![Ownership::Borrowed, Ownership::Borrowed];
-            (
-                vec![tp("T")],
-                named_ty("AsyncStream", vec![var("T")]),
-                vec!["async".into()],
-            )
-        }
         "std.concurrency.task.result" => {
             parameters = vec![Parameter {
                 name: "task".into(),
@@ -945,7 +519,7 @@ fn actor_p50_signature(path: &str) -> Option<Signature> {
             (
                 vec![tp("T")],
                 result(named_ty("Task", vec![var("T")]), async_error()),
-                vec!["scheduler".into(), "io.timer".into(), "audit".into()],
+                vec!["scheduler".into(), "io.timer".into()],
             )
         }
         "std.concurrency.task.task_scope.cancel" => {
@@ -957,7 +531,7 @@ fn actor_p50_signature(path: &str) -> Option<Signature> {
             (
                 Vec::new(),
                 TypeExpr::primitive(PrimitiveType::Unit),
-                vec!["async".into(), "audit".into()],
+                vec!["async".into()],
             )
         }
         "std.concurrency.task.task_scope.join_all" => {
@@ -969,7 +543,7 @@ fn actor_p50_signature(path: &str) -> Option<Signature> {
             (
                 Vec::new(),
                 result(TypeExpr::primitive(PrimitiveType::Unit), async_error()),
-                vec!["async".into(), "timer".into()],
+                vec!["async".into(), "io.timer".into()],
             )
         }
         "std.concurrency.task.task_scope.spawn" => {
@@ -1008,7 +582,7 @@ fn actor_p50_signature(path: &str) -> Option<Signature> {
             (
                 vec![tp("T")],
                 result(var("T"), async_error()),
-                vec!["async".into(), "timer".into(), "audit".into()],
+                vec!["async".into(), "io.timer".into()],
             )
         }
         "std.concurrency.task.retry" => {
@@ -1107,7 +681,7 @@ fn execution(path: &str, lane: &str) -> ExecutionContractV3 {
         }
         _ => None,
     };
-    let direct = actor_p50_signature(path).is_some()
+    let direct = concurrency_p50_signature(path).is_some()
         && custom.is_none()
         && !path.starts_with("std.concurrency.plan.");
     let direct_slice = if matches!(
@@ -1134,37 +708,18 @@ fn execution(path: &str, lane: &str) -> ExecutionContractV3 {
             | "std.concurrency.stream.stream_batch.max_buffered"
             | "std.concurrency.stream.stream_batch.pending"
             | "std.concurrency.stream.with_plan"
-            | "std.concurrency.stream.with_resource_limits"
             | "std.concurrency.task.result"
     ) {
         "P50-concurrency-portable-std-test-only-006"
     } else if matches!(
         path,
-        "std.concurrency.resource.memory_limit.mebibytes"
-            | "std.concurrency.resource.memory_limit.relative"
-            | "std.concurrency.resource.memory_limit.relative_effective"
-            | "std.concurrency.resource.memory_limit.resolve"
-            | "std.concurrency.resource.memory_limit.resolve_with_environment"
-            | "std.concurrency.resource.resource_limit_set.new"
-            | "std.concurrency.stream.close"
+        "std.concurrency.stream.close"
             | "std.concurrency.stream.from_iter"
             | "std.concurrency.stream.prefetch"
             | "std.concurrency.stream.request"
             | "std.concurrency.stream.stream_batch.completed"
     ) {
         "P50-concurrency-portable-std-test-only-005"
-    } else if matches!(
-        path,
-        "std.concurrency.actor.snapshot_channel_metrics"
-            | "std.concurrency.actor.spawn_actor"
-            | "std.concurrency.actor.tell"
-            | "std.concurrency.resource.cpu_quota.cores"
-            | "std.concurrency.resource.cpu_quota.fraction"
-            | "std.concurrency.resource.cpu_quota.milli_cores"
-            | "std.concurrency.resource.cpu_quota.normalize"
-            | "std.concurrency.resource.memory_limit.hard"
-    ) {
-        "P50-concurrency-portable-std-test-only-001"
     } else {
         "P50-concurrency-portable-std-test-only-003"
     };
@@ -1427,7 +982,7 @@ fn internal_abis() -> Vec<ArtifactAbiContractV3> {
         .collect()
 }
 
-fn actor_p50_abis() -> Vec<ArtifactAbiContractV3> {
+fn concurrency_p50_abis() -> Vec<ArtifactAbiContractV3> {
     let pointer = |name: &str, ownership| AbiParameter {
         name: name.into(),
         ty: ptr_ty(),
@@ -1440,174 +995,7 @@ fn actor_p50_abis() -> Vec<ArtifactAbiContractV3> {
         },
         ownership: Ownership::Copy,
     };
-    let float = |name: &str| AbiParameter {
-        name: name.into(),
-        ty: AbiType::Scalar {
-            scalar: AbiScalar::F64,
-        },
-        ownership: Ownership::Copy,
-    };
     let rows: &[(&str, &str, Vec<AbiParameter>)] = &[
-        (
-            "std.concurrency.actor.ask",
-            "reml_std_concurrency_actor_ask",
-            vec![
-                pointer("target", Ownership::Borrowed),
-                pointer("make_message", Ownership::Borrowed),
-                pointer("timeout", Ownership::Copy),
-            ],
-        ),
-        (
-            "std.concurrency.actor.ask_with",
-            "reml_std_concurrency_actor_ask_with",
-            vec![
-                pointer("target", Ownership::Borrowed),
-                pointer("make_message", Ownership::Borrowed),
-                pointer("decode_reply", Ownership::Borrowed),
-                pointer("timeout", Ownership::Copy),
-            ],
-        ),
-        (
-            "std.concurrency.actor.channel_metrics",
-            "reml_std_concurrency_actor_channel_metrics",
-            vec![
-                pointer("receiver", Ownership::Borrowed),
-                pointer("channel_id", Ownership::Borrowed),
-                pointer("options", Ownership::Borrowed),
-            ],
-        ),
-        (
-            "std.concurrency.actor.close_channel",
-            "reml_std_concurrency_actor_close_channel",
-            vec![pointer("sender", Ownership::BorrowedMut)],
-        ),
-        (
-            "std.concurrency.actor.create_channel",
-            "reml_std_concurrency_actor_create_channel",
-            vec![scalar("capacity"), pointer("codec", Ownership::Borrowed)],
-        ),
-        (
-            "std.concurrency.actor.in_memory_system",
-            "reml_std_concurrency_actor_in_memory_system",
-            vec![],
-        ),
-        (
-            "std.concurrency.actor.receive",
-            "reml_std_concurrency_actor_receive",
-            vec![pointer("receiver", Ownership::BorrowedMut)],
-        ),
-        (
-            "std.concurrency.actor.reply",
-            "reml_std_concurrency_actor_reply",
-            vec![
-                pointer("target", Ownership::Borrowed),
-                pointer("value", Ownership::Owned),
-            ],
-        ),
-        (
-            "std.concurrency.actor.send",
-            "reml_std_concurrency_actor_send",
-            vec![
-                pointer("sender", Ownership::Borrowed),
-                pointer("message", Ownership::Owned),
-            ],
-        ),
-        (
-            "std.concurrency.actor.snapshot_channel_metrics",
-            "reml_std_concurrency_actor_snapshot_channel_metrics",
-            vec![pointer("metrics", Ownership::Borrowed)],
-        ),
-        (
-            "std.concurrency.actor.spawn_actor",
-            "reml_std_concurrency_actor_spawn_actor",
-            vec![
-                pointer("system", Ownership::Borrowed),
-                pointer("init", Ownership::Borrowed),
-                pointer("on_message", Ownership::Borrowed),
-            ],
-        ),
-        (
-            "std.concurrency.actor.stop",
-            "reml_std_concurrency_actor_stop",
-            vec![pointer("context", Ownership::Borrowed)],
-        ),
-        (
-            "std.concurrency.actor.tell",
-            "reml_std_concurrency_actor_tell",
-            vec![
-                pointer("target", Ownership::Borrowed),
-                pointer("message", Ownership::Owned),
-            ],
-        ),
-        (
-            "std.concurrency.resource.cpu_quota.cores",
-            "reml_std_concurrency_resource_cpu_quota_cores",
-            vec![scalar("cores")],
-        ),
-        (
-            "std.concurrency.resource.cpu_quota.fraction",
-            "reml_std_concurrency_resource_cpu_quota_fraction",
-            vec![float("share")],
-        ),
-        (
-            "std.concurrency.resource.cpu_quota.milli_cores",
-            "reml_std_concurrency_resource_cpu_quota_milli_cores",
-            vec![scalar("milli_cores")],
-        ),
-        (
-            "std.concurrency.resource.cpu_quota.normalize",
-            "reml_std_concurrency_resource_cpu_quota_normalize",
-            vec![
-                pointer("quota", Ownership::Borrowed),
-                scalar("logical_cores"),
-                scalar("scheduler_parallelism"),
-            ],
-        ),
-        (
-            "std.concurrency.resource.memory_limit.hard",
-            "reml_std_concurrency_resource_memory_limit_hard",
-            vec![scalar("bytes")],
-        ),
-        (
-            "std.concurrency.resource.memory_limit.mebibytes",
-            "reml_std_concurrency_resource_memory_limit_mebibytes",
-            vec![scalar("mebibytes")],
-        ),
-        (
-            "std.concurrency.resource.memory_limit.relative",
-            "reml_std_concurrency_resource_memory_limit_relative",
-            vec![float("percent_of_physical")],
-        ),
-        (
-            "std.concurrency.resource.memory_limit.resolve",
-            "reml_std_concurrency_resource_memory_limit_resolve",
-            vec![
-                pointer("limit", Ownership::Borrowed),
-                pointer("total_physical", Ownership::Borrowed),
-            ],
-        ),
-        (
-            "std.concurrency.resource.memory_limit.relative_effective",
-            "reml_std_concurrency_resource_memory_limit_relative_effective",
-            vec![float("percent_of_effective")],
-        ),
-        (
-            "std.concurrency.resource.memory_limit.resolve_with_environment",
-            "reml_std_concurrency_resource_memory_limit_resolve_with_environment",
-            vec![
-                pointer("limit", Ownership::Borrowed),
-                pointer("total_physical", Ownership::Borrowed),
-                pointer("environment_limit", Ownership::Borrowed),
-            ],
-        ),
-        (
-            "std.concurrency.resource.resource_limit_set.new",
-            "reml_std_concurrency_resource_resource_limit_set_new",
-            vec![
-                pointer("memory", Ownership::Borrowed),
-                pointer("cpu", Ownership::Borrowed),
-            ],
-        ),
         (
             "std.concurrency.stream.close",
             "reml_std_concurrency_stream_close",
@@ -1643,14 +1031,6 @@ fn actor_p50_abis() -> Vec<ArtifactAbiContractV3> {
             vec![
                 pointer("stream", Ownership::Borrowed),
                 pointer("plan", Ownership::Borrowed),
-            ],
-        ),
-        (
-            "std.concurrency.stream.with_resource_limits",
-            "reml_std_concurrency_stream_with_resource_limits",
-            vec![
-                pointer("stream", Ownership::Borrowed),
-                pointer("limits", Ownership::Borrowed),
             ],
         ),
         (
@@ -1724,9 +1104,6 @@ fn actor_p50_abis() -> Vec<ArtifactAbiContractV3> {
             shape: AbiShape::Explicit {
                 parameters: parameters.clone(),
                 result: match *path {
-                    "std.concurrency.actor.reply" => AbiType::Scalar {
-                        scalar: AbiScalar::Bool,
-                    },
                     "std.concurrency.task.sleep" | "std.concurrency.task.task_scope.cancel" => {
                         AbiType::Scalar {
                             scalar: AbiScalar::Void,
@@ -1736,8 +1113,7 @@ fn actor_p50_abis() -> Vec<ArtifactAbiContractV3> {
                 },
                 result_ownership: if matches!(
                     *path,
-                    "std.concurrency.actor.reply"
-                        | "std.concurrency.task.sleep"
+                    "std.concurrency.task.sleep"
                         | "std.concurrency.task.task_scope.cancel"
                 ) {
                     Ownership::Copy
@@ -1753,7 +1129,7 @@ fn actor_p50_abis() -> Vec<ArtifactAbiContractV3> {
                 symbol: (*symbol).into(),
                 role: ProviderRole::Canonical,
                 strength: ArtifactProviderStrength::StrongRust,
-                abi_variant: "concurrency-actor-p50-v1".into(),
+                abi_variant: "concurrency-p50-v1".into(),
                 source_owner: "runtime/src/lib.rs".into(),
                 implementation_hook: None,
             }],
@@ -1868,13 +1244,13 @@ mod tests {
     fn concurrency_classifies_56_values_into_44_direct_one_custom_and_11_unsupported() {
         let c = catalog_contract();
         validate_contract_v3(&c).unwrap();
-        assert_eq!(c.surfaces.len(), 56);
+        assert_eq!(c.surfaces.len(), 31);
         assert_eq!(
             c.execution
                 .iter()
                 .filter(|e| matches!(e.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            44
+            19
         );
         assert_eq!(
             c.execution
@@ -1890,7 +1266,7 @@ mod tests {
                 .count(),
             11
         );
-        assert_eq!(c.artifact_abis.len(), 58);
+        assert_eq!(c.artifact_abis.len(), 33);
     }
 
     #[test]
@@ -1952,47 +1328,9 @@ mod tests {
     }
 
     #[test]
-    fn p50_eight_actor_values_have_full_signatures() {
-        let contract = catalog_contract();
-        let paths = [
-            "std.concurrency.actor.ask",
-            "std.concurrency.actor.ask_with",
-            "std.concurrency.actor.channel_metrics",
-            "std.concurrency.actor.close_channel",
-            "std.concurrency.actor.create_channel",
-            "std.concurrency.actor.in_memory_system",
-            "std.concurrency.actor.receive",
-            "std.concurrency.actor.send",
-        ];
-        for path in paths {
-            let frontend = contract
-                .frontend
-                .iter()
-                .find(|entry| {
-                    entry.surface_key == SurfaceKey::from_category_path(StdlibCategory::Value, path)
-                })
-                .expect("actor frontend contract");
-            assert!(frontend.signature.is_some(), "{path}");
-            assert!(
-                matches!(frontend.binding, FrontendBinding::Generated),
-                "{path}"
-            );
-            assert_eq!(
-                frontend.fingerprint_policy,
-                FingerprintPolicy::Exact,
-                "{path}"
-            );
-        }
-    }
-
-    #[test]
     fn p50_eight_resource_and_stream_values_have_full_signatures_and_canonical_abi() {
         let contract = catalog_contract();
         let paths = [
-            "std.concurrency.resource.memory_limit.mebibytes",
-            "std.concurrency.resource.memory_limit.relative",
-            "std.concurrency.resource.memory_limit.resolve",
-            "std.concurrency.resource.resource_limit_set.new",
             "std.concurrency.stream.close",
             "std.concurrency.stream.from_iter",
             "std.concurrency.stream.request",
@@ -2041,7 +1379,6 @@ mod tests {
             "std.concurrency.stream.stream_batch.max_buffered",
             "std.concurrency.stream.stream_batch.pending",
             "std.concurrency.stream.with_plan",
-            "std.concurrency.stream.with_resource_limits",
             "std.concurrency.task.result",
         ];
         for path in paths {
@@ -2093,7 +1430,7 @@ mod tests {
             let signature = frontend.signature.as_ref().expect("complete signature");
             assert!(matches!(frontend.binding, FrontendBinding::Generated));
             assert_eq!(frontend.fingerprint_policy, FingerprintPolicy::Exact);
-            assert_eq!(signature.effects.effects, vec!["async", "timer", "audit"]);
+            assert_eq!(signature.effects.effects, vec!["async", "io.timer"]);
             assert!(signature
                 .ownership
                 .parameters
@@ -2115,42 +1452,6 @@ mod tests {
             assert_eq!(
                 execution.evidence_policy.owner,
                 "P50-concurrency-portable-std-test-only-002"
-            );
-        }
-    }
-
-    #[test]
-    fn p50_eight_actor_and_resource_values_have_full_signatures_and_canonical_abi() {
-        let contract = catalog_contract();
-        let paths = [
-            "std.concurrency.actor.snapshot_channel_metrics",
-            "std.concurrency.actor.spawn_actor",
-            "std.concurrency.actor.tell",
-            "std.concurrency.resource.cpu_quota.cores",
-            "std.concurrency.resource.cpu_quota.fraction",
-            "std.concurrency.resource.cpu_quota.milli_cores",
-            "std.concurrency.resource.cpu_quota.normalize",
-            "std.concurrency.resource.memory_limit.hard",
-        ];
-        for path in paths {
-            let frontend = contract
-                .frontend
-                .iter()
-                .find(|entry| {
-                    entry.surface_key == SurfaceKey::from_category_path(StdlibCategory::Value, path)
-                })
-                .expect("active frontend contract");
-            assert!(frontend.signature.is_some(), "{path}");
-            assert!(
-                matches!(frontend.binding, FrontendBinding::Generated),
-                "{path}"
-            );
-            assert!(
-                contract
-                    .artifact_abis
-                    .iter()
-                    .any(|abi| { abi.abi_key == AbiKey::new(format!("abi:value:{path}")) }),
-                "{path}"
             );
         }
     }
@@ -2192,115 +1493,4 @@ mod tests {
         }
     }
 
-    #[test]
-    fn only_active_core_actor_values_bind_canonical_providers() {
-        let contract = catalog_contract();
-        for (member, direct) in [
-            ("in_memory_system", true),
-            ("spawn_actor", true),
-            ("tell", true),
-            ("ask", true),
-            ("ask_with", true),
-        ] {
-            let path = format!("std.concurrency.actor.{member}");
-            let execution = contract
-                .execution
-                .iter()
-                .find(|execution| {
-                    execution.surface_key
-                        == SurfaceKey::from_category_path(StdlibCategory::Value, &path)
-                })
-                .expect("actor core execution declaration");
-            assert_eq!(
-                matches!(execution.route, ExecutionRouteV3::DirectNative { .. }),
-                direct,
-                "{path}"
-            );
-            for engine in [Engine::LlvmAot, Engine::DirectRuntime] {
-                let availability = execution
-                    .availability
-                    .engines
-                    .iter()
-                    .find(|entry| entry.engine == engine)
-                    .expect("actor core engine availability");
-                assert_eq!(
-                    availability.availability.status,
-                    if direct {
-                        Availability::Supported
-                    } else {
-                        Availability::Unsupported
-                    }
-                );
-            }
-        }
-    }
-
-    #[test]
-    fn only_active_channel_metrics_values_bind_the_six_field_carrier() {
-        let contract = catalog_contract();
-        for (member, direct) in [
-            ("channel_metrics", true),
-            ("snapshot_channel_metrics", true),
-        ] {
-            let path = format!("std.concurrency.actor.{member}");
-            let execution = contract
-                .execution
-                .iter()
-                .find(|execution| {
-                    execution.surface_key
-                        == SurfaceKey::from_category_path(StdlibCategory::Value, &path)
-                })
-                .expect("channel metrics execution declaration");
-            assert_eq!(
-                matches!(execution.route, ExecutionRouteV3::DirectNative { .. }),
-                direct,
-                "{path}"
-            );
-            for engine in [Engine::LlvmAot, Engine::DirectRuntime] {
-                let availability = execution
-                    .availability
-                    .engines
-                    .iter()
-                    .find(|entry| entry.engine == engine)
-                    .expect("channel metrics engine availability");
-                assert_eq!(
-                    availability.availability.status,
-                    if direct {
-                        Availability::Supported
-                    } else {
-                        Availability::Unsupported
-                    }
-                );
-            }
-        }
-    }
-
-    #[test]
-    fn four_channel_endpoint_values_bind_typed_tuple_providers() {
-        let contract = catalog_contract();
-        for member in ["create_channel", "send", "receive", "close_channel"] {
-            let path = format!("std.concurrency.actor.{member}");
-            let execution = contract
-                .execution
-                .iter()
-                .find(|execution| {
-                    execution.surface_key
-                        == SurfaceKey::from_category_path(StdlibCategory::Value, &path)
-                })
-                .expect("channel endpoint execution declaration");
-            assert!(matches!(
-                execution.route,
-                ExecutionRouteV3::DirectNative { .. }
-            ));
-            for engine in [Engine::LlvmAot, Engine::DirectRuntime] {
-                let availability = execution
-                    .availability
-                    .engines
-                    .iter()
-                    .find(|entry| entry.engine == engine)
-                    .expect("channel endpoint engine availability");
-                assert_eq!(availability.availability.status, Availability::Supported);
-            }
-        }
-    }
 }

@@ -215,27 +215,19 @@ fn event_from_record(value: *mut c_void) -> Result<(LogEvent, *mut c_void), LogE
 
 fn project_diagnostic(source: *mut c_void) -> Result<Value, LogError> {
     let invalid = || LogError::InvalidEvent("observe.diagnostic.type".into());
-    let fields = unsafe { p50_errors_record_fields(source, 23) }.ok_or_else(invalid)?;
+    let fields = unsafe { p50_errors_record_fields(source, 21) }.ok_or_else(invalid)?;
     let string =
         |index: usize| unsafe { config_string_from_value(fields[index]) }.map_err(|_| invalid());
-    let audit = unsafe { p50_errors_record_fields(fields[21], 4) };
-    let metadata = audit
-        .as_ref()
-        .map(|audit| log_json_fields(audit[3]).ok_or_else(invalid))
-        .transpose()?;
     Ok(serde_json::json!({
         "code": string(7)?,
         "message": string(2)?.ok_or_else(invalid)?,
         "extensions": log_json_fields(fields[19]).ok_or_else(invalid)?,
-        "audit_metadata": log_json_fields(fields[20]).ok_or_else(invalid)?,
-        "audit": metadata.map(|fields| serde_json::json!({"metadata": fields})),
     }))
 }
 
 fn sanitized_diagnostic(source: *mut c_void) -> Result<*mut c_void, LogError> {
     let invalid = || LogError::InvalidEvent("observe.diagnostic.type".into());
-    let mut fields = unsafe { p50_errors_record_fields(source, 23) }.ok_or_else(invalid)?;
-    let mut audit = unsafe { p50_errors_record_fields(fields[21], 4) };
+    let mut fields = unsafe { p50_errors_record_fields(source, 21) }.ok_or_else(invalid)?;
     let redact_map = |value: *mut c_void| {
         let map = log_json_fields(value).ok_or_else(invalid)?;
         Ok::<_, LogError>(
@@ -248,24 +240,9 @@ fn sanitized_diagnostic(source: *mut c_void) -> Result<*mut c_void, LogError> {
         )
     };
     let extensions = redact_map(fields[19])?;
-    let metadata = redact_map(fields[20])?;
-    let audit_metadata = audit
-        .as_ref()
-        .map(|audit| redact_map(audit[3]))
-        .transpose()?;
     unsafe {
         fields[19] = owned_log_json_fields(extensions);
-        fields[20] = owned_log_json_fields(metadata);
-        if let Some((audit, metadata)) = audit.as_mut().zip(audit_metadata) {
-            audit[3] = owned_log_json_fields(metadata);
-            for &value in &audit[..3] {
-                inc_ref(value);
-            }
-            fields[21] = runtime_owned_record(std::mem::take(audit));
-        } else {
-            inc_ref(fields[21]);
-        }
-        for &value in fields[..19].iter().chain(&fields[22..]) {
+        for &value in fields[..19].iter().chain(&fields[20..]) {
             inc_ref(value);
         }
         Ok(runtime_owned_record(fields))

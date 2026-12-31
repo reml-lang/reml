@@ -1,5 +1,5 @@
 // クロージャを C に預け、qsort_r のコールバックの中で読み出す。
-use std.interop.c.pointer as C
+use base.intrinsics as C
 
 type Order = fn(i64, i64) -> int
 type State = CMutPtr<C.Held<Order>>

@@ -929,7 +929,7 @@ fn signature(path: &str) -> Signature {
         ),
         "profile.gui.clipboard" => (
             vec![parameter("application", named("Application"))],
-            result(named("Clipboard"), named("AvailabilityError")),
+            result(named("Clipboard"), named("GuiError")),
             vec!["gui"],
             vec![Ownership::Borrowed],
         ),

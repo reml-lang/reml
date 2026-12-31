@@ -64,12 +64,16 @@ C06/C07の決定には、収集・結合の初期設計を記録しています�
 | 参照のルール | 例 | 解説 |
 | --- | --- | --- |
 | 現在のパッケージ | `package.app.config` | 現在のパッケージのルートから辿ります |
-| 標準ライブラリ | `std.parse` | ツールチェーンが提供する標準ライブラリから辿ります |
+| 標準ライブラリ | `std.parse`、`base.intrinsics` | ツールチェーンが提供するライブラリから辿ります。層の名前 `base`、`std`、`vendor` が起点です |
 | 依存パッケージ | `package(Left).api` | lockfileで固定した依存alias `Left` のパッケージルートから辿ります |
 | 現在のモジュール・親 | `self.syntax`, `super.lexer` | `self` は現在のモジュール、`super` は一つ上の階層を起点にします。`super.super` のように繰り返せます |
 | 起点を省略した旧表記 | `use local.helpers` | `language.path.explicit_origin_required` で拒否します。現在のパッケージの `local.helpers` を指す場合は `use package.local.helpers` と書きます |
 
-`package`、`std`、`package(Alias)` はそれぞれ異なる名前解決の起点です。たとえば `package.std.parse` は自パッケージの `std.parse` を指します。
+`package`、標準ライブラリの層、`package(Alias)` はそれぞれ異なる名前解決の起点です。たとえば `package.std.parse` は自パッケージの `std.parse` を、`package.base.item` は自パッケージの `base.item` を指します。`module base.item` と宣言しても、標準の `base` には加わりません。
+
+`base` は標準ライブラリを書くための土台、`std` は通常のプログラムで使うライブラリ、`vendor` は外部ライブラリのバインディングです。`vendor` のモジュールはまだありません。`base` と `vendor` は変数やモジュールの名前にも使えます。変数がスコープにあるときの `base.x` は、その値のフィールドを読みます。
+
+別の層へ移した標準モジュールを古い名前で参照すると、`language.module.moved` で拒否し、新しい名前を案内します。古い名前は別名として働きません。
 
 `super` は宣言された現在のモジュールパスから末尾を一つずつ取り除き、同じパッケージ内の親モジュールを起点にします。最上位のモジュールを越える `super` は `language.use.invalid_super` で拒否します。
 

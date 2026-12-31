@@ -1,9 +1,9 @@
 //! Builds hidden callbacks from selected proofs. The call entry point controls registration and argument order.
 use super::super::super::{
-    apply_substitution_fully, int_literal, is_std_collect_error, normalize_impl_target_for_match,
-    result_inner_types, trait_callback_expr, trait_callback_method, unify_with_span, BuiltinType,
-    Constraint, FunctionContext, InferState, Span, StdApiId, TraitObligation, TraitProof, Type,
-    TypeEnv, TypeVarGen, TypecheckViolation, TypedExprDraft, TypedExprKindDraft,
+    apply_substitution_fully, normalize_impl_target_for_match, result_inner_types,
+    trait_callback_expr, trait_callback_method, unify_with_span, BuiltinType, Constraint,
+    FunctionContext, InferState, Span, StdApiId, TraitObligation, TraitProof, Type, TypeEnv,
+    TypeVarGen, TypecheckViolation, TypedExprDraft,
 };
 
 const COLLECT: StdApiId = StdApiId::from_canonical_path("std.collections.iter.collect");
@@ -76,7 +76,7 @@ pub(super) fn iter_collect(
     std_api_id: Option<StdApiId>,
     proofs: &[(usize, TraitProof)],
     state: CallbackState<'_, '_>,
-) -> Option<([TypedExprDraft; 2], bool)> {
+) -> Option<[TypedExprDraft; 2]> {
     let CallbackState {
         env,
         var_gen,
@@ -105,7 +105,7 @@ pub(super) fn iter_collect(
                 ));
                 return None;
             }
-            let callbacks = [
+            Some([
                 trait_callback_expr(
                     span,
                     context.trait_method_impls,
@@ -122,29 +122,13 @@ pub(super) fn iter_collect(
                     env,
                     var_gen,
                 )?,
-            ];
-            let collect_error_audit =
-                is_std_collect_error(proof.associated_types.get("Error"), env);
-            Some((callbacks, collect_error_audit))
+            ])
         })
     } else {
         None
     };
 
     callbacks
-}
-
-pub(super) fn collector_audit_argument(span: Span, mode: bool) -> TypedExprDraft {
-    TypedExprDraft {
-        span,
-        kind: TypedExprKindDraft::Literal(int_literal(i64::from(mode))),
-        ty: Type::builtin(BuiltinType::Int),
-        std_api_id: None,
-        runtime_call_id: None,
-        factory_layout: None,
-        pending_assertion: None,
-        dict_ref_ids: Vec::new(),
-    }
 }
 
 /// Maps the selected Collector's actual associated Error and success type to the public result.

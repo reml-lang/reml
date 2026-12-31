@@ -116,7 +116,7 @@ fn a_value_cannot_be_taken_twice() {
     for operation in ["take_held", "read_held"] {
         let output = run_source(
             &format!(
-                "use std.interop.c.pointer as C\nfn main() -> int = unsafe {{\n  let state = C.hold(5)\n  let _ = C.take_held(state)\n  C.{operation}(state)\n}}\n"
+                "use base.intrinsics as C\nfn main() -> int = unsafe {{\n  let state = C.hold(5)\n  let _ = C.take_held(state)\n  C.{operation}(state)\n}}\n"
             ),
             &[],
         );
@@ -132,7 +132,7 @@ fn held_functions_must_handle_their_own_effects() {
     let run = |body: &str| {
         run_source(
             &format!(
-                "use std.interop.c.pointer as C\neffect Ask : state {{\n  operation ask : Unit -> int\n}}\nfn work() -> int = perform Ask::ask(())\nfn make() -> fn() -> int = () => perform Ask::ask(())\nfn main() -> int = {{\n  {body}\n  (unsafe C.take_held(state))()\n}}\n"
+                "use base.intrinsics as C\neffect Ask : state {{\n  operation ask : Unit -> int\n}}\nfn work() -> int = perform Ask::ask(())\nfn make() -> fn() -> int = () => perform Ask::ask(())\nfn main() -> int = {{\n  {body}\n  (unsafe C.take_held(state))()\n}}\n"
             ),
             &["--experimental-effects"],
         )

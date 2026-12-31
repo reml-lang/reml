@@ -362,3 +362,32 @@ pub(in super::super::super) fn apply_prelude_parse_int(
         )),
     )
 }
+
+/// Registers `embedded_dsl` and the `EmbeddedMode` values.
+pub(in super::super::super) fn apply_prelude_embedded_dsl(
+    env: &mut TypeEnv,
+    var_gen: &mut TypeVarGen,
+) -> Result<(), ValueRegistryError> {
+    let mut registry = ValueRegistryContext::new(env, var_gen);
+    let mode = Type::app("EmbeddedMode", Vec::new());
+    for name in ["ParallelSafe", "SequentialOnly", "Exclusive"] {
+        registry.register_poly(&format!("EmbeddedMode::{name}"), Vec::new(), mode.clone())?;
+    }
+    let str_ty = Type::builtin(BuiltinType::Str);
+    let parser_of = |ty| Type::app("Parser", vec![ty]);
+    let output = registry.next_type_var();
+    registry.register_poly(
+        "embedded_dsl",
+        vec![output],
+        Type::arrow(
+            vec![
+                str_ty.clone(),
+                str_ty.clone(),
+                str_ty,
+                parser_of(Type::var(output)),
+                mode,
+            ],
+            parser_of(Type::app("EmbeddedNode", vec![Type::var(output)])),
+        ),
+    )
+}

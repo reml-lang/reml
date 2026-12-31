@@ -1152,21 +1152,6 @@
                 "layoutIndex": 3
               },
               {
-                "name": "capability",
-                "ty": {
-                  "kind": "named",
-                  "path": "Option",
-                  "arguments": [
-                    {
-                      "kind": "named",
-                      "path": "CapabilityId",
-                      "arguments": []
-                    }
-                  ]
-                },
-                "layoutIndex": 4
-              },
-              {
                 "name": "read_exact_eof",
                 "ty": {
                   "kind": "named",
@@ -1193,7 +1178,7 @@
                     }
                   ]
                 },
-                "layoutIndex": 5
+                "layoutIndex": 4
               }
             ]
           }
@@ -1253,104 +1238,6 @@
           "declaration": {
             "kind": "opaque",
             "layout_owner": "runtime/hosts/io/src/file.rs"
-          }
-        },
-        "specificationOwner": "libraries/std/io/reference.md"
-      },
-      {
-        "key": "type:IoLogEvent",
-        "canonicalPath": "IoLogEvent",
-        "category": "type",
-        "stability": "experimental",
-        "namespace": "std.io",
-        "catalogFamily": "io",
-        "subfamily": "effect",
-        "aliases": [],
-        "declaration": {
-          "kind": "type",
-          "typeParameters": [],
-          "declaration": {
-            "kind": "record",
-            "fields": [
-              {
-                "name": "operation",
-                "ty": {
-                  "kind": "named",
-                  "path": "Str",
-                  "arguments": []
-                },
-                "layoutIndex": 0
-              },
-              {
-                "name": "path",
-                "ty": {
-                  "kind": "named",
-                  "path": "Option",
-                  "arguments": [
-                    {
-                      "kind": "named",
-                      "path": "Path",
-                      "arguments": []
-                    }
-                  ]
-                },
-                "layoutIndex": 1
-              },
-              {
-                "name": "bytes",
-                "ty": {
-                  "kind": "named",
-                  "path": "Option",
-                  "arguments": [
-                    {
-                      "kind": "named",
-                      "path": "UInt64",
-                      "arguments": []
-                    }
-                  ]
-                },
-                "layoutIndex": 2
-              },
-              {
-                "name": "capability",
-                "ty": {
-                  "kind": "named",
-                  "path": "Option",
-                  "arguments": [
-                    {
-                      "kind": "named",
-                      "path": "CapabilityId",
-                      "arguments": []
-                    }
-                  ]
-                },
-                "layoutIndex": 3
-              },
-              {
-                "name": "severity",
-                "ty": {
-                  "kind": "named",
-                  "path": "LogLevel",
-                  "arguments": []
-                },
-                "layoutIndex": 4
-              },
-              {
-                "name": "message",
-                "ty": {
-                  "kind": "named",
-                  "path": "Option",
-                  "arguments": [
-                    {
-                      "kind": "named",
-                      "path": "Str",
-                      "arguments": []
-                    }
-                  ]
-                },
-                "layoutIndex": 5
-              }
-            ]
           }
         },
         "specificationOwner": "libraries/std/io/reference.md"
@@ -2370,20 +2257,6 @@
         "namespace": "std.io.fs",
         "catalogFamily": "io",
         "subfamily": "filesystem",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/io/reference.md"
-      },
-      {
-        "key": "value:std.io.log_io",
-        "canonicalPath": "std.io.log_io",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.io",
-        "catalogFamily": "io",
-        "subfamily": "audit",
         "aliases": [],
         "declaration": {
           "kind": "value_identity"
@@ -3700,19 +3573,6 @@
       },
       {
         "surfaceKey": "type:IoHandle",
-        "signature": null,
-        "binding": {
-          "kind": "none"
-        },
-        "registrationPhase": "stdlib_type",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/types.rs"
-      },
-      {
-        "surfaceKey": "type:IoLogEvent",
         "signature": null,
         "binding": {
           "kind": "none"
@@ -5698,91 +5558,6 @@
             "key": "type:IoError"
           }
         ],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_io"
-      },
-      {
-        "surfaceKey": "value:std.io.log_io",
-        "signature": {
-          "id": "std-io-log_io-v1",
-          "typeParameters": [],
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "primitive",
-                "primitive": "string"
-              }
-            },
-            {
-              "name": "arg1",
-              "ty": {
-                "kind": "named",
-                "path": "Option",
-                "arguments": [
-                  {
-                    "kind": "named",
-                    "path": "Path",
-                    "arguments": []
-                  }
-                ]
-              }
-            },
-            {
-              "name": "arg2",
-              "ty": {
-                "kind": "named",
-                "path": "Duration",
-                "arguments": []
-              }
-            },
-            {
-              "name": "arg3",
-              "ty": {
-                "kind": "named",
-                "path": "AuditSink",
-                "arguments": []
-              }
-            }
-          ],
-          "result": {
-            "kind": "named",
-            "path": "Result",
-            "arguments": [
-              {
-                "kind": "primitive",
-                "primitive": "unit"
-              },
-              {
-                "kind": "named",
-                "path": "Diagnostic",
-                "arguments": []
-              }
-            ]
-          },
-          "effects": {
-            "effects": [
-              "audit"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "copy",
-              "borrowed",
-              "borrowed",
-              "borrowed"
-            ],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
         "produces": [],
         "aliases": [],
         "fingerprintPolicy": "exact",
@@ -10880,100 +10655,6 @@
         "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
       },
       {
-        "surfaceKey": "value:std.io.log_io",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.io.log_io"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "current backend/runtime providerとrepresentative testを確認",
-                "owner": "SIC2-W4-io-FG5",
-                "evidence": [
-                  "runtime/native/src/std_io_exports.c"
-                ],
-                "reopenCondition": "provider削除またはavailability matrix変更時に再監査する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "current backend/runtime providerとrepresentative testを確認",
-                "owner": "SIC2-W4-io-FG5",
-                "evidence": [
-                  "runtime/native/src/std_io_exports.c"
-                ],
-                "reopenCondition": "provider削除またはavailability matrix変更時に再監査する"
-              }
-            },
-            {
-              "engine": "wasm",
-              "availability": {
-                "status": "unsupported",
-                "reason": "native C ABI providerはwasmへ公開しない",
-                "owner": "SIC2-W4-io-FG5",
-                "evidence": [],
-                "reopenCondition": "対応するengine/target providerとfamily fixtureを追加する"
-              }
-            },
-            {
-              "engine": "interpreter",
-              "availability": {
-                "status": "unsupported",
-                "reason": "interpreter hookがない",
-                "owner": "SIC2-W4-io-FG5",
-                "evidence": [],
-                "reopenCondition": "対応するengine/target providerとfamily fixtureを追加する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "native backend/runtime providerを確認",
-                "owner": "SIC2-W4-io-FG5",
-                "evidence": [
-                  "runtime/native/src/std_io_exports.c"
-                ],
-                "reopenCondition": "provider削除またはavailability matrix変更時に再監査する"
-              }
-            },
-            {
-              "target": "wasm32-wasip2",
-              "availability": {
-                "status": "unsupported",
-                "reason": "native C ABI providerはwasmへ公開しない",
-                "owner": "SIC2-W4-io-FG5",
-                "evidence": [],
-                "reopenCondition": "対応するengine/target providerとfamily fixtureを追加する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "runtime/native/src/std_io_exports.c"
-          ],
-          "requiredEngines": [
-            "direct_runtime",
-            "llvm_aot"
-          ],
-          "owner": "SIC2-W4-io-FG5"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm/src/builtin_api_routes.rs::resolve_direct_symbol"
-      },
-      {
         "surfaceKey": "value:std.io.open",
         "route": {
           "kind": "direct_native",
@@ -15585,79 +15266,6 @@
         ],
         "runtimeOwner": "runtime/src/stdlib/io/file_changes.rs",
         "nativeOwner": "not-applicable"
-      },
-      {
-        "abiKey": "abi:value:std.io.log_io",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.io.log_io"
-        },
-        "logicalOperation": "std.io.log_io",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "event",
-              "ty": {
-                "kind": "struct",
-                "layout_id": "reml_string_t"
-              },
-              "ownership": "copy"
-            },
-            {
-              "name": "path",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            },
-            {
-              "name": "duration",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            },
-            {
-              "name": "sink",
-              "ty": {
-                "kind": "pointer",
-                "mutable": true,
-                "pointee": "reml_value"
-              },
-              "ownership": "borrowed"
-            }
-          ],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "native_archive",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_io_log_io",
-            "role": "canonical",
-            "strength": "weak_c",
-            "abiVariant": "std-io-v1",
-            "sourceOwner": "runtime/native/src/std_io_exports.c",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "not-applicable",
-        "nativeOwner": "runtime/native/src/std_io_exports.c"
       },
       {
         "abiKey": "abi:value:std.io.open",

@@ -40,8 +40,8 @@ fn io_copy_bridge_owns_result_payloads_on_success_and_failure() {
         super::super::REML_TAG_RECORD
     );
     let io_error = unsafe { &*(diagnostic as *const super::super::RemlRecord) };
-    assert_eq!(io_error.field_count, 6);
-    assert!(unsafe { *io_error.values.add(5) }.is_null());
+    assert_eq!(io_error.field_count, 5);
+    assert!(unsafe { *io_error.values.add(4) }.is_null());
     assert!(unsafe { reml_is_ctor_tag(*io_error.values, 0) });
     assert!(unbox_string_value(unsafe { *io_error.values.add(1) })
         .starts_with("copy could not open source"));
@@ -181,7 +181,7 @@ fn io_metadata_bridge_preserves_not_found_error_contract() {
         "metadata errors should use the canonical diagnostic record"
     );
     let error_record = unsafe { &*(error as *const super::super::RemlRecord) };
-    assert_eq!(error_record.field_count, 23);
+    assert_eq!(error_record.field_count, 21);
     let diagnostic_code = unsafe { *error_record.values.add(7) };
     assert_eq!(
         unbox_string_value(diagnostic_code),

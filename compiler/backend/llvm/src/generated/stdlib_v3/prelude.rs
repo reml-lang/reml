@@ -42,7 +42,6 @@ pub(crate) struct GeneratedV3TypeLifecycle {
     pub drop_strategy: &'static str,
     pub retain_symbol: Option<&'static str>,
     pub release_symbol: Option<&'static str>,
-    pub backend_lowering_status: &'static str,
 }
 
 #[rustfmt::skip]

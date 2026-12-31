@@ -23,7 +23,6 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 const MIR_INTERPRETER_STACK_BYTES: usize = 64 * 1024 * 1024;
-pub const MIR_TEST_EVENTS_AUDIT: &str = "execution.mir.test_events";
 
 #[cfg(all(reml_audio, feature = "orc-jit"))]
 #[path = "mir_audio.rs"]
@@ -56,7 +55,6 @@ struct MirExecutionProjection {
     operations: Vec<MirOperationEvent>,
     emitted_diagnostics: Vec<serde_json::Value>,
     resource_audit: Vec<serde_json::Value>,
-    test_events: Vec<serde_json::Value>,
     trace: Vec<TraceEvent>,
     breakpoints: Vec<BreakpointSnapshot>,
 }
@@ -113,7 +111,6 @@ pub struct MirRunOptions {
     pub trait_code_artifacts: Vec<PathBuf>,
     pub stage_timeout_ms: Option<u64>,
     pub budget: ResourceBudget,
-    pub resource_baselines: reml_contracts::resource_limits::ResourceBaselines,
     pub trace: bool,
     pub max_trace_events: usize,
     pub break_expr_ids: BTreeSet<usize>,
@@ -367,9 +364,7 @@ pub fn run_mir_source_with_profile(
         capabilities: options.capabilities.clone(),
         capability_stages: Default::default(),
         program_args: options.program_args.clone(),
-        test_case_id: None,
         budget: options.budget.clone(),
-        resource_baselines: options.resource_baselines,
         debug: DebugOptions {
             trace: options.trace,
             max_trace_events: options.max_trace_events,
@@ -427,7 +422,6 @@ pub fn run_mir_source_with_profile(
                     operations: interpreted.operations,
                     emitted_diagnostics: interpreted.emitted_diagnostics,
                     resource_audit: interpreted.resource_audit,
-                    test_events: interpreted.advanced_test_events,
                     trace: interpreted.trace,
                     breakpoints: interpreted.breakpoints,
                 }
@@ -464,15 +458,6 @@ pub fn run_mir_source_with_profile(
         json!({"event":"execution.completed","engine":"mir"}),
     ]);
     outcome.audit.extend(interpreted.resource_audit);
-    // 互換runnerには詳細を渡し、v1のイベントファイルは公開スキーマに合わせる。
-    if !interpreted.test_events.is_empty()
-        && std::env::var_os("REML_TEST_EVENTS_PATH").is_some_and(|path| !path.is_empty())
-    {
-        outcome.audit.push(json!({
-            "event": MIR_TEST_EVENTS_AUDIT,
-            "events": interpreted.test_events,
-        }));
-    }
     if let Some(event) = trait_witness_audit {
         outcome.audit.push(event);
     }

@@ -10,7 +10,7 @@ use crate::stdlib::{
 };
 
 use super::{
-    AbiKey, AbiOwnerKey, AbiParameter, AbiScalar, AbiShape, AbiType, ArtifactAbiContractV3,
+    AbiKey, AbiOwnerKey, AbiParameter, AbiShape, AbiType, ArtifactAbiContractV3,
     ArtifactKind, ArtifactProvider, ArtifactProviderStrength, ConstructorDeclaration,
     ConstructorTagPolicy, ExecutionContractV3, ExecutionRouteV3, FailureEnvelope,
     FingerprintPolicy, FrontendSemantics, ProviderRole, RecordField, RegistrationPhase,
@@ -22,11 +22,7 @@ pub const PACKAGE_ID: &str = "reml-official-text";
 pub const PACKAGE_NAMESPACE: &str = "official.text";
 pub const ABI_VARIANT: &str = "reml-official-text-0.1-v1";
 pub const REGISTER_PURE_FILTER: &str = "official.text.template.filters.register_pure";
-pub const REGISTER_SECURE_FILTER: &str = "official.text.template.filters.register_secure";
 pub const RENDER_TO_SINK: &str = "official.text.template.render_to_sink";
-pub const RENDER_TO_SINK_WITH_CAPABILITIES: &str =
-    "official.text.template.render_to_sink_with_capabilities";
-pub const RENDER_WITH_CAPABILITIES: &str = "official.text.template.render_with_capabilities";
 
 const SPEC_OWNER: &str = "libraries/std/text/reference.md";
 const RUNTIME_OWNER: &str = "runtime/src/official_text.rs";
@@ -42,15 +38,11 @@ const VALUES: &[&str] = &[
     "official.text.regex.run_mode.default",
     "official.text.regex.to_diagnostic",
     "official.text.template.compile",
-    "official.text.template.compile_with_capabilities",
     "official.text.template.compile_with_filters",
     "official.text.template.filters.empty",
     REGISTER_PURE_FILTER,
-    REGISTER_SECURE_FILTER,
     "official.text.template.render",
     RENDER_TO_SINK,
-    RENDER_TO_SINK_WITH_CAPABILITIES,
-    RENDER_WITH_CAPABILITIES,
     "official.text.template.to_diagnostic",
 ];
 
@@ -68,7 +60,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
         record_type("Match", match_fields()),
         sum_type("Replacement", &["Literal", "Expand"]),
         opaque_type("Template"),
-        opaque_type("SecureTemplate"),
         opaque_type("TemplateFilters"),
         opaque_type("TemplateError"),
         record_type("TemplateLimits", template_limits_fields()),
@@ -175,9 +166,6 @@ pub fn direct_symbol(path: &str) -> Option<&'static str> {
         }
         "official.text.regex.to_diagnostic" => Some("reml_official_text_regex_to_diagnostic_v1"),
         "official.text.template.compile" => Some("reml_official_text_template_compile_v1"),
-        "official.text.template.compile_with_capabilities" => {
-            Some("reml_official_text_template_compile_with_capabilities_v1")
-        }
         "official.text.template.compile_with_filters" => {
             Some("reml_official_text_template_compile_with_filters_v1")
         }
@@ -185,13 +173,8 @@ pub fn direct_symbol(path: &str) -> Option<&'static str> {
             Some("reml_official_text_template_filters_empty_v1")
         }
         REGISTER_PURE_FILTER => Some("reml_official_text_template_filters_register_pure_v1"),
-        REGISTER_SECURE_FILTER => Some("reml_official_text_template_filters_register_secure_v1"),
         "official.text.template.render" => Some("reml_official_text_template_render_v1"),
         RENDER_TO_SINK => Some("reml_official_text_template_render_to_sink_v1"),
-        RENDER_TO_SINK_WITH_CAPABILITIES => {
-            Some("reml_official_text_template_render_to_sink_with_capabilities_v1")
-        }
-        RENDER_WITH_CAPABILITIES => Some("reml_official_text_template_render_with_capabilities_v1"),
         "official.text.template.to_diagnostic" => {
             Some("reml_official_text_template_to_diagnostic_v1")
         }
@@ -363,11 +346,7 @@ fn signature(path: &str) -> Signature {
     };
     let regex = named("Regex", vec![]);
     let text = named("Str", vec![]);
-    let secure_render = matches!(
-        path,
-        RENDER_WITH_CAPABILITIES | RENDER_TO_SINK_WITH_CAPABILITIES
-    );
-    let streaming = matches!(path, RENDER_TO_SINK | RENDER_TO_SINK_WITH_CAPABILITIES);
+    let streaming = path == RENDER_TO_SINK;
     let (parameters, output) = match path {
         "official.text.regex.captures" => (
             vec![parameter("regex", regex), parameter("text", text)],
@@ -413,24 +392,13 @@ fn signature(path: &str) -> Signature {
             ],
             result(named("Template", vec![]), "TemplateError"),
         ),
-        "official.text.template.compile_with_filters"
-        | "official.text.template.compile_with_capabilities" => (
+        "official.text.template.compile_with_filters" => (
             vec![
                 parameter("source", text),
                 parameter("limits", named("TemplateLimits", vec![])),
                 parameter("filters", named("TemplateFilters", vec![])),
             ],
-            result(
-                named(
-                    if path == "official.text.template.compile_with_filters" {
-                        "Template"
-                    } else {
-                        "SecureTemplate"
-                    },
-                    vec![],
-                ),
-                "TemplateError",
-            ),
+            result(named("Template", vec![]), "TemplateError"),
         ),
         "official.text.template.filters.empty" => (vec![], named("TemplateFilters", vec![])),
         REGISTER_PURE_FILTER => (
@@ -441,32 +409,9 @@ fn signature(path: &str) -> Signature {
             ],
             result(named("TemplateFilters", vec![]), "TemplateError"),
         ),
-        REGISTER_SECURE_FILTER => (
-            vec![
-                parameter("registry", named("TemplateFilters", vec![])),
-                parameter("name", text),
-                parameter("filter", template_filter_type(true)),
-                parameter("capability", named("CapabilityId", vec![])),
-                parameter("required_stage", named("StageId", vec![])),
-            ],
-            result(named("TemplateFilters", vec![]), "TemplateError"),
-        ),
-        "official.text.template.render"
-        | RENDER_WITH_CAPABILITIES
-        | RENDER_TO_SINK
-        | RENDER_TO_SINK_WITH_CAPABILITIES => {
+        "official.text.template.render" | RENDER_TO_SINK => {
             let mut parameters = vec![
-                parameter(
-                    "template",
-                    named(
-                        if secure_render {
-                            "SecureTemplate"
-                        } else {
-                            "Template"
-                        },
-                        vec![],
-                    ),
-                ),
+                parameter("template", named("Template", vec![])),
                 parameter(
                     "values",
                     named(
@@ -511,15 +456,9 @@ fn signature(path: &str) -> Signature {
         parameters,
         result: output,
         effects: EffectSet {
-            effects: if path == REGISTER_SECURE_FILTER || secure_render {
-                vec!["runtime".into()]
-            } else {
-                vec![]
-            },
+            effects: vec![],
             open_row: match path {
-                RENDER_WITH_CAPABILITIES => Some("filter_effects".into()),
                 RENDER_TO_SINK => Some("sink_effects".into()),
-                RENDER_TO_SINK_WITH_CAPABILITIES => Some("render_effects".into()),
                 _ => None,
             },
         },
@@ -571,7 +510,7 @@ fn execution(path: &str) -> ExecutionContractV3 {
 }
 
 fn artifact_abi(path: &str) -> ArtifactAbiContractV3 {
-    let mut parameters = (0..signature(path).parameters.len())
+    let parameters = (0..signature(path).parameters.len())
         .map(|index| AbiParameter {
             name: format!("arg{index}"),
             ty: AbiType::Pointer {
@@ -581,18 +520,6 @@ fn artifact_abi(path: &str) -> ArtifactAbiContractV3 {
             ownership: Ownership::Borrowed,
         })
         .collect::<Vec<_>>();
-    if matches!(
-        path,
-        REGISTER_SECURE_FILTER | RENDER_WITH_CAPABILITIES | RENDER_TO_SINK_WITH_CAPABILITIES
-    ) {
-        parameters.push(AbiParameter {
-            name: "launch_id".into(),
-            ty: AbiType::Scalar {
-                scalar: AbiScalar::U64,
-            },
-            ownership: Ownership::Copy,
-        });
-    }
     ArtifactAbiContractV3 {
         abi_key: AbiKey::new(format!("abi:package:{PACKAGE_ID}:value:{path}")),
         owner: AbiOwnerKey::Surface {
@@ -632,7 +559,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn official_text_defines_nineteen_values_fourteen_types_and_ten_constructors() {
+    fn official_text_defines_fifteen_values_thirteen_types_and_ten_constructors() {
         let contract = catalog_contract();
         let count = |category| {
             contract
@@ -641,11 +568,11 @@ mod tests {
                 .filter(|entry| entry.category == category)
                 .count()
         };
-        assert_eq!(count(StdlibCategory::Value), 19);
-        assert_eq!(count(StdlibCategory::Type), 14);
+        assert_eq!(count(StdlibCategory::Value), 15);
+        assert_eq!(count(StdlibCategory::Type), 13);
         assert_eq!(count(StdlibCategory::Constructor), 10);
-        assert_eq!(contract.execution.len(), 19);
-        assert_eq!(contract.artifact_abis.len(), 19);
+        assert_eq!(contract.execution.len(), 15);
+        assert_eq!(contract.artifact_abis.len(), 15);
     }
 
     #[test]

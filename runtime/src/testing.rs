@@ -1098,7 +1098,7 @@ unsafe fn combine_fixture_failures(primary: *mut c_void, cleanup: Failure) -> *m
         return unsafe { result_value(Err(cleanup)) };
     };
     let existing = fields[2];
-    let diagnostic = if crate::p50_record_field(existing, 19, 23).is_some() {
+    let diagnostic = if crate::p50_record_field(existing, 19, 21).is_some() {
         unsafe { crate::inc_ref(existing) };
         existing
     } else {
@@ -1681,11 +1681,11 @@ unsafe fn report_failure(value: *mut c_void) -> Option<ReportFailure> {
     let string =
         |index| unsafe { crate::net_string_from_value(crate::p50_record_field(value, index, 3)?) };
     let diagnostic = crate::p50_record_field(value, 2, 3)?;
-    let diagnostic = unsafe { crate::p50_errors_record_fields(diagnostic, 23) }.map(|fields| {
+    let diagnostic = unsafe { crate::p50_errors_record_fields(diagnostic, 21) }.map(|fields| {
         serde_json::json!({
             "code": unsafe { crate::net_string_from_value(fields[7]) },
             "message": unsafe { crate::net_string_from_value(fields[2]) },
-            "extensions": crate::audit_context_abi::audit_context_metadata(fields[19]).unwrap_or_default(),
+            "extensions": crate::diagnostic_payload_abi::json_map_fields(fields[19]).unwrap_or_default(),
         })
     });
     Some(ReportFailure {
@@ -2609,12 +2609,12 @@ mod tests {
                 "primary message"
             );
             let diagnostic = crate::p50_record_field(failure, 2, 3).unwrap();
-            let message = crate::p50_record_field(diagnostic, 2, 23).unwrap();
+            let message = crate::p50_record_field(diagnostic, 2, 21).unwrap();
             assert_eq!(
                 crate::net_string_from_value(message).unwrap(),
                 "original diagnostic"
             );
-            let extensions = crate::p50_record_field(diagnostic, 19, 23).unwrap();
+            let extensions = crate::p50_record_field(diagnostic, 19, 21).unwrap();
             let lookup = |key: &[u8]| {
                 crate::Map_u002Eget(
                     extensions,

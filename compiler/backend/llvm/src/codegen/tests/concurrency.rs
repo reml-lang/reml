@@ -9,13 +9,12 @@ fn concurrency_constructor_tags_and_dot_aliases_are_contract_stable() {
             vec![
                 ("Task", 0),
                 ("Channel", 1),
-                ("Actor", 2),
-                ("Scheduler", 3),
-                ("Timer", 4),
-                ("Capability", 5),
-                ("Ffi", 6),
-                ("Config", 7),
-                ("External", 8),
+                ("Scheduler", 2),
+                ("Timer", 3),
+                ("Capability", 4),
+                ("Ffi", 5),
+                ("Config", 6),
+                ("External", 7),
             ],
         ),
         (
@@ -33,16 +32,6 @@ fn concurrency_constructor_tags_and_dot_aliases_are_contract_stable() {
         (
             "ExecutionStrategy",
             vec![("Serial", 0), ("Parallel", 1), ("Streaming", 2)],
-        ),
-        (
-            "ResourceLimitError",
-            vec![
-                ("ZeroOrNegative", 0),
-                ("PercentageOutOfRange", 1),
-                ("MissingBaseline", 2),
-                ("ExceedsPhysicalMemory", 3),
-                ("SchedulingOverflow", 4),
-            ],
         ),
     ] {
         for (constructor, tag) in constructors {
@@ -73,9 +62,6 @@ fn concurrency_constructor_tags_and_dot_aliases_are_contract_stable() {
     assert_eq!(registry.tag_for("BackoffStrategy::Linear"), Some(0));
     assert_eq!(registry.tag_for("BackoffStrategy::Exponential"), Some(1));
     assert_eq!(registry.tag_for("BackoffStrategy::Custom"), Some(2));
-    assert!(super::super::is_reml_rc_aggregate_type_token(
-        "ResourceLimitError"
-    ));
     assert!(super::super::is_reml_rc_aggregate_type_token(
         "std.concurrency.ExecutionStrategy"
     ));

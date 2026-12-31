@@ -8,14 +8,14 @@ fn errors_custom_routes_keep_generated_hooks_and_abi_references() {
             .iter()
             .filter(|route| route.route == "custom_llvm")
             .count(),
-        27
+        26
     );
     assert_eq!(
         generated_v3_errors::ROUTES
             .iter()
             .filter(|route| route.abi_key.is_some())
             .count(),
-        35
+        30
     );
     for route in generated_v3_errors::ROUTES
         .iter()

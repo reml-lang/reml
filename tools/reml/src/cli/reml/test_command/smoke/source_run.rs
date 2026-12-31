@@ -8,21 +8,18 @@ pub(super) fn run(
     case_index: usize,
     settings: &Settings<'_>,
     context: &Context,
-    reproduction_command: &[String],
     reproduction: &serde_json::Value,
-) -> Result<(std::process::Output, std::path::PathBuf, std::path::PathBuf), CaseResult> {
+) -> Result<(std::process::Output, std::path::PathBuf), CaseResult> {
     let Settings {
         engine,
         profile,
         capabilities,
         environment,
-        update_snapshots,
         resolved_target,
     } = settings;
     let Context {
         exchange,
         test_binary,
-        snapshot_root,
         ..
     } = context;
     let outcome_path = exchange.path().join(format!("outcome-{case_index}.json"));
@@ -48,20 +45,9 @@ pub(super) fn run(
         run_args.extend(["--env".into(), format!("{key}={value}")]);
     }
     run_args.push(input.to_owned());
-    let event_path = exchange.path().join(format!("events-{case_index}.ndjson"));
     let run_output = match Command::new(test_binary)
         .args(&run_args)
-        .env("REML_TEST_EVENTS_PATH", &event_path)
         .env("REML_EXECUTION_ENGINE", engine)
-        .env(
-            "REML_TEST_REPRO_COMMAND",
-            serde_json::to_string(reproduction_command).expect("reproduction command JSON"),
-        )
-        .env("REML_SNAPSHOT_ROOT", snapshot_root)
-        .env(
-            "REML_UPDATE_SNAPSHOTS",
-            if *update_snapshots { "1" } else { "0" },
-        )
         .output()
     {
         Ok(value) => value,
@@ -95,5 +81,5 @@ pub(super) fn run(
             });
         }
     };
-    Ok((run_output, event_path, outcome_path))
+    Ok((run_output, outcome_path))
 }

@@ -1,6 +1,6 @@
 // 預けた値の番地を、C 関数の引数と戻り値の型に書く。`labs` は渡された番地をそのまま返す。
 use std.interop.c.function.FnPtr
-use std.interop.c.pointer as C
+use base.intrinsics as C
 type Point = { x: int, name: string }
 type S<T> = CMutPtr<C.Held<T>>
 extern "C" {

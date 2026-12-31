@@ -1,6 +1,5 @@
 //! Compares the original implementation and public wrapper for unused until, conversion, recovery, and ownership.
 use super::super::*;
-use std::panic::{catch_unwind, AssertUnwindSafe};
 type Events = Arc<Mutex<(usize, Vec<String>)>>;
 
 struct Token {

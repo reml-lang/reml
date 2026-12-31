@@ -28,8 +28,6 @@ const OPTION_MAP: StdApiId = StdApiId::from_canonical_path("std.errors.option.ma
 const OPTION_AND_THEN: StdApiId = StdApiId::from_canonical_path("std.errors.option.and_then");
 
 const STREAM_COPY: StdApiId = StdApiId::from_canonical_path("std.io.stream.copy");
-const PARSE_YAML_STREAM: StdApiId =
-    StdApiId::from_canonical_path("std.system.config.parse_yaml_stream");
 const IO_TRAIT_DATA: &[StdApiId] = &[
     StdApiId::from_canonical_path("std.io.stream.read"),
     StdApiId::from_canonical_path("std.io.stream.read_exact"),
@@ -802,10 +800,7 @@ impl<'a> Checker<'a, '_> {
                 return result;
             }
         }
-        if id == PARSE_YAML_STREAM {
-            // この処理は Reader から同期的に読み切り、デコーダへ読み取ったデータだけを渡す。
-            self.check_unresolved_call(site, args.get(1..).unwrap_or_default());
-        } else if !IO_DATA.contains(&id) {
+        if !IO_DATA.contains(&id) {
             self.check_unresolved_call(site, args);
         }
         Value::unknown()

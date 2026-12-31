@@ -5,9 +5,6 @@ pub(super) fn parse(parsed: &mut ModeArguments, args: &[String], index: &mut usi
     let ModeArguments {
         report,
         list,
-        update_snapshots,
-        snapshot_name,
-        candidate,
         compat_main,
         ..
     } = parsed;
@@ -15,16 +12,6 @@ pub(super) fn parse(parsed: &mut ModeArguments, args: &[String], index: &mut usi
         "--list" => *list = true,
         "--report" => {
             *report = take_value(args, index, "--report").unwrap_or_else(|error| fail(error))
-        }
-        "--update-snapshots" => *update_snapshots = true,
-        "--snapshot-name" => {
-            *snapshot_name = Some(
-                take_value(args, index, "--snapshot-name").unwrap_or_else(|error| fail(error)),
-            );
-        }
-        "--candidate" => {
-            *candidate =
-                Some(take_value(args, index, "--candidate").unwrap_or_else(|error| fail(error)));
         }
         "--compat-main" => *compat_main = true,
         "--runtime" => {

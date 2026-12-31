@@ -54,22 +54,19 @@ int main(void) {
   require(string_equals(borrowed_still_live, "a"),
           "combinators do not consume borrowed Doc inputs");
 
-  void *printer = reml_std_text_pretty_cst_printer_v1();
-  require(printer != NULL, "cst_printer returns an owned nominal token");
-  require(reml_std_text_pretty_cst_doc_v1(printer, NULL) == NULL,
-          "missing CstNode fails closed");
-  require(reml_std_text_pretty_concat_v1(printer, right) == NULL,
+  void *other = reml_box_i64(1);
+  require(reml_std_text_pretty_concat_v1(other, right) == NULL,
           "mismatched Doc owner fails closed");
-  reml_string_t invalid = reml_std_text_pretty_render_v1(printer, 80);
+  reml_string_t invalid = reml_std_text_pretty_render_v1(other, 80);
   require(invalid.data == NULL && invalid.length == 0,
-          "render rejects CstPrinter without reinterpreting payload");
+          "render rejects other values without reinterpreting them");
 
   reml_string_release(wide);
   reml_string_release(narrow);
   reml_string_release(hard_rendered);
   reml_string_release(borrowed_still_live);
   void *owners[] = {left,    right,     softline, tail, nested, joined,
-                    grouped, line,      hard_tail, hard, printer};
+                    grouped, line,      hard_tail, hard, other};
   for (size_t index = 0; index < sizeof(owners) / sizeof(owners[0]); index++) {
     dec_ref(owners[index]);
   }

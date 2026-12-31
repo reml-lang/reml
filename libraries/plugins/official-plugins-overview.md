@@ -33,7 +33,7 @@
 | シグナル | [低レベルのハンドラーとマスク](signal/reference.md) | [シグナル操作](../std/platform/reference.md#35-signal) |
 | メモリ | [仮想メモリと共有領域](memory/reference.md) | [メモリ操作](../std/platform/reference.md#311-memory) |
 | CPU とプラットフォーム | [CPU 情報とカウンター](hardware/reference.md) | [プラグインの公開呼び出し](extension-plugin-runtime.md#232-公開-plugininvoke) |
-| タイマーとスケジューリング | [精密タイマーとスケジューラー](realtime/reference.md) | [型付きタイマー](../std/system/reference.md#262-型付きrealtimeタイマー)、[標準の待機とタイマー](../std/time/reference.md#513-clocksleeptimer-と-test-clock) |
+| タイマーとスケジューリング | [精密タイマーとスケジューラー](realtime/reference.md) | [型付きタイマー](../../runtime/reference/diagnostics-audit-capabilities.md#262-型付きrealtimeタイマー)、[標準の待機とタイマー](../std/time/reference.md#513-clocksleeptimer-と-test-clock) |
 
 ## 独立配布の公式パッケージ
 
@@ -48,7 +48,7 @@
 | テキストの変換とテンプレート | `official.text` | [公式テキストパッケージの契約](../std/text/reference.md#119-reml-official-text-v01-contract) |
 | 多次元配列と統計 | `official.math` | [配列と統計](math/reference.md) |
 | HTTP・TLS・WebSocket | `official.net` | [ネットワーク](net/reference.md) |
-| DB 接続とマイグレーション | `official.db` | [接続・クエリ・トランザクション](../std/db/reference.md#13-reml-official-db-package-基盤)、[マイグレーションと互換 API](../std/db/reference.md#11-product--package-投影) |
+| DB 接続 | `official.db` | [接続・クエリ・トランザクション](../std/db/reference.md#13-reml-official-db-package-基盤) |
 | 診断・ログ・メトリクス・トレース | `official.observe` | [観測](observe/reference.md) |
 | プロパティテスト、ファズ、スナップショット | `official.testing` | [高度なテスト](testing/reference.md) |
 | パーサーの診断と開発ツール | `official.parse.tooling` | [公式パーサー開発支援パッケージの契約](../std/parse/reference.md#18-reml-official-parse-tooling-package) |

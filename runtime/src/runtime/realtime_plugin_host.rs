@@ -38,14 +38,6 @@ pub fn create_timer(
 }
 
 impl TimerHandle {
-    pub(crate) fn from_id(id: u64) -> Self {
-        Self(id)
-    }
-
-    pub(crate) fn id(self) -> u64 {
-        self.0
-    }
-
     pub fn cancel(self) -> Result<(), RealTimeError> {
         platform::timer_operation(self, platform::Operation::Cancel)
     }

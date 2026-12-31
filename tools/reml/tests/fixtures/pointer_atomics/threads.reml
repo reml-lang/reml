@@ -1,7 +1,7 @@
 // 8本のスレッドで、加算、交換、比較交換、ロック、値の受け渡しを同時に行う。
 use std.concurrency.atomic.MemoryOrder
 use std.interop.c.function.FnPtr
-use std.interop.c.pointer as C
+use base.intrinsics as C
 
 struct Shared { added: i64, swapped: i64, raised: i64, lock: i64, guarded: i64, data: i64, ready: i64 }
 type Entry = FnPtr<(CMutPtr<Shared>,), Option<CMutPtr<u8>>>

@@ -486,10 +486,6 @@ mod legacy_math_boundary_tests {
                 public.extensions["numeric.statistics"]["kind"],
                 "insufficient_data"
             );
-            assert_eq!(
-                public.audit_metadata["numeric.statistics.kind"],
-                "insufficient_data"
-            );
             unsafe { crate::dec_ref(diagnostic) };
         }
     }

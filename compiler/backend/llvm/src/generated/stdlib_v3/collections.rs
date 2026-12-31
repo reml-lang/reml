@@ -169,12 +169,11 @@ pub(crate) struct GeneratedV3TypeLifecycle {
     pub drop_strategy: &'static str,
     pub retain_symbol: Option<&'static str>,
     pub release_symbol: Option<&'static str>,
-    pub backend_lowering_status: &'static str,
 }
 
 #[rustfmt::skip]
 pub(crate) const TYPE_LIFECYCLES: &[GeneratedV3TypeLifecycle] = &[
-    GeneratedV3TypeLifecycle { canonical_name: "Box", source_name: "Box", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "scope-release", retain_symbol: None, release_symbol: Some("dec_ref"), backend_lowering_status: "connected-p13-004" },
+    GeneratedV3TypeLifecycle { canonical_name: "Box", source_name: "Box", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "scope-release", retain_symbol: None, release_symbol: Some("dec_ref") },
 ];
 
 pub(crate) fn resolve_type_lifecycle(

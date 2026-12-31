@@ -160,7 +160,7 @@ DSLの提案と、その判断に使う類似度を次のように扱う。
 
 `dependencies` は `name`、`constraint`、`kind`、`optional` を持つ。`kind` は `runtime`、`build`、`dev` のいずれかである。
 
-`dsl` ブロックは、[std.system §27](../../../libraries/std/system/reference.md#27-stdsystemruntime-dsl-capability-utility)が定める `DslCapabilityProfile` と照合され、互換性判定の根拠となる。
+`dsl` ブロックは、[std.system §27](../../../runtime/reference/diagnostics-audit-capabilities.md#27-stdsystemruntime-dsl-capability-utility)が定める `DslCapabilityProfile` と照合され、互換性判定の根拠となる。
 
 この応答構造と、[現行CLIのoffline依存解決](package-manager-cli.md#32-reml-add)・[publish](package-manager-cli.md#36-reml-publish)で使うデータとの対応は実行台帳F572に残す。上の省略表現から、未記載の必須条件や既定値を補わない。
 
@@ -174,7 +174,7 @@ DSLの提案と、その判断に使う類似度を次のように扱う。
 | `triple` | `string` | LLVM triple（例：`x86_64-unknown-linux-gnu`）。`RunArtifactMetadata.llvm_triple` と突合する。 |
 | `runtime_revision` | `string` | ランタイム互換リビジョン。CLI 側のランタイムと一致する必要がある。 |
 | `stdlib_version` | `SemVer` | バンドル済み標準ライブラリのバージョン。`std.platform.system.env.resolve_run_config_target` が検証する。 |
-| `capabilities` | `List<string>` | `TargetCapability` の文字列tokenを列挙する。`std.system.runtime.capability_name` による名前の扱いは[std.system §22](../../../libraries/std/system/reference.md#22-stdsystemruntime-stage-と-capability-検証)に従う。 |
+| `capabilities` | `List<string>` | `TargetCapability` の文字列tokenを列挙する。名前の扱いは[std.system §22](../../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証)に従う。 |
 | `artifact` | `Url` | 当該ターゲット用アーティファクト（`.remlpkg`, `staticlib` 等）への署名付き URL。 |
 | `hash` | `Digest` | `RunArtifactMetadata.hash`。`sha256:` などアルゴリズムのプレフィクスを含む。 |
 | `format` | `string` | `"remlpkg"`, `"staticlib"`, `"cdylib"` 等。MIME の判定に用いる。 |
@@ -403,7 +403,7 @@ Pluginはpackageと同様にregistryで正式配布する。plugin配布の真�
 
 ### 監査イベント
 
-レジストリは `publish`、`yank`、`advisory` を監査イベントとして保管する。CLIからは、[`std.system.audit`](../../../libraries/std/system/reference.md#6-stdsystemaudit-auditenvelope)と互換のJSON形式で取得できる。
+レジストリは `publish`、`yank`、`advisory` を監査イベントとして保管する。CLIからは、[監査の記録](../../../runtime/reference/diagnostics-audit-capabilities.md#6-stdsystemaudit-auditenvelope)と互換のJSON形式で取得できる。
 
 pluginの公開・導入に関するイベントは、次のように扱う。
 

@@ -1,7 +1,6 @@
 module Examples.Practical.StdPlatformSystemEnv.EnvCfg.Merge
 
 use std.collections.map as Map
-use std.platform.system.env as Env
 
 type Profile = {
   name: string,
@@ -47,7 +46,6 @@ fn main() -> string {
     name: "cli",
     values: cli_values,
   }
-  let _ = Env.platform_info()
   let merged = merge_profiles([base, cli], "cli")
   Map.get(merged.values, "API_URL") |> Option.unwrap_or("https://prod")
 }

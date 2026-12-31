@@ -20,7 +20,7 @@ fn check_path(path_buf: PathBuf, absolute: Path) -> bool {
     normalize_ok
 }
 
-fn main() -> int !{io, io_blocking, write} {
+fn main() -> int !{io, io.blocking, write} {
   let output: Path = PathApi.from_string("reports/build-artifacts/stdlib-rebuild-pipeline/p50-io-filesystem-path-portable-std-multi-layer-gap-004/runtime-fixture/output.txt")
   let absolute: Path = PathApi.from_string("/srv/app/config/data.json")
   let options: FileOptions = { append : false, truncate : true, permissions : None }

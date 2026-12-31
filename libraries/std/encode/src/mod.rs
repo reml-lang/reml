@@ -1,6 +1,5 @@
 //! 符号化、バイナリ、CSV、JSON の値変換と上限検査。
 
-use std::fmt;
 
 use base64::engine::general_purpose::{STANDARD, STANDARD_NO_PAD, URL_SAFE, URL_SAFE_NO_PAD};
 use base64::Engine as _;

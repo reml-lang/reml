@@ -38,8 +38,7 @@ mod capability_probe_lane;
 mod runtime_bridge_lane;
 
 pub(crate) use capability_check_lane::{
-    check_capability_for_launch, check_registered_capability_for_launch, CapabilityCheckErrorKind,
-    CapabilityCheckFailure, TCP_CONNECT_CAPABILITY,
+    check_capability_for_launch, CapabilityCheckErrorKind, TCP_CONNECT_CAPABILITY,
 };
 pub use capability_probe_lane::{
     has_capability, runtime_capabilities, stream_runtime, stream_runtime_extension,

@@ -1,6 +1,5 @@
 //! Compares depth, progress, side effects, and ownership with the original synchronization and panic recovery paths.
 use super::super::*;
-use std::panic::{catch_unwind, AssertUnwindSafe};
 type Events = Arc<Mutex<(usize, Vec<String>)>>;
 struct Probe {
     name: &'static str,

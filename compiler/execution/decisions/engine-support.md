@@ -15,7 +15,7 @@
 - `assertion_count`: 観測できた表明数。観測不能な場合は0とし、推測で増やさない。
 - `operation_count`: 観測できたテスト操作数。観測不能な場合は0とし、推測で増やさない。
 
-mainをsmoke caseとして扱う段階では、source一件につき`discovered_count=1`、main終了まで到達した場合だけ`executed_count=1`とする。将来`std.tools.test` eventを回収できる場合は同じfieldへ実数を投影する。
+mainをsmoke caseとして扱う段階では、source一件につき`discovered_count=1`、main終了まで到達した場合だけ`executed_count=1`とする。テスト操作の記録を回収できる場合は同じfieldへ実数を投影する。
 
 ### 1.2 engine availability
 

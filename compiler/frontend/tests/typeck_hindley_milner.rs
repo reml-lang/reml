@@ -425,41 +425,6 @@ fn label(p: Person) = match p with\n\
 }
 
 #[test]
-fn qualified_type_alias_config_compat_resolves() {
-    let report = typecheck_source(
-        "use std.system.config as Config\n\
-type RuntimeCompat = Config.ConfigCompatibility\n\
-fn default_compat() -> RuntimeCompat = std.system.config.config_compatibility.default()",
-    );
-    assert!(
-        report.violations.is_empty(),
-        "qualified Config.ConfigCompatibility should resolve: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn qualified_param_type_manifest_dsl_entry_resolves() {
-    let report = typecheck_source(
-        "use std.encode.manifest as Manifest\n\
-fn read_entry(entry: Manifest.DslEntry) -> string = entry.kind",
-    );
-    assert!(
-        report.violations.is_empty(),
-        "qualified Manifest.DslEntry should resolve: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
 fn fully_qualified_interop_resource_opaque_type_resolves_to_contract_identity() {
     let report = typecheck_source(
         "use std.interop.resource as resource\n\
@@ -480,60 +445,9 @@ fn exercise(owned: std.interop.resource.OwnedHandle<int>) -> int !{ffi} =\n\
 }
 
 #[test]
-fn qualified_enum_type_trailing_comma_mode_resolves() {
-    let report = typecheck_source(
-        "use std.system.config as Config\n\
-fn keep(mode: Config.TrailingCommaMode) -> int = 0",
-    );
-    assert!(
-        report.violations.is_empty(),
-        "qualified Config.TrailingCommaMode should resolve: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn config_compatibility_record_literal_resolves() {
-    let report = typecheck_source(
-        "use std.system.config as Config\n\
-fn update(\n\
-  mode: Config.TrailingCommaMode,\n\
-  key: Config.KeyPolicy,\n\
-  dup: Config.DuplicateKeyPolicy,\n\
-  num: Config.NumberCompatibility,\n\
-  trivia: ConfigTriviaProfile,\n\
-  guards: Set<string>\n\
-) -> Config.ConfigCompatibility {\n\
-  ConfigCompatibility {\n\
-    trivia: trivia,\n\
-    trailing_comma: mode,\n\
-    unquoted_key: key,\n\
-    duplicate_key: dup,\n\
-    number: num,\n\
-    feature_guard: guards,\n\
-  }\n\
-}",
-    );
-    assert!(
-        report.violations.is_empty(),
-        "ConfigCompatibility record literal should resolve: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
 fn diagnostic_helper_bindings_resolve() {
     let report = typecheck_source(
         "use std.errors.diagnostic as Diag\n\
-use std.source.span as Span\n\
 fn make_hint() -> Diag.Hint = Diag.hint_text(\"hint\")\n\
 fn make_id() -> string = Diag.new_uuid()\n\
 fn make_span() -> Span = std.parse.span.empty()\n\
@@ -865,42 +779,6 @@ fn collect_entries(types: List<GraphQLType>) -> List<RemlDslEntry> {\n\
     assert!(
         report.violations.is_empty(),
         "List<T> を返す helper と List.append/List.fold の合成が Unknown に落ちないこと: {:?}",
-        report
-            .violations
-            .iter()
-            .map(|v| format!("{}:{}", v.code, v.message))
-            .collect::<Vec<_>>()
-    );
-}
-
-#[test]
-fn generic_alias_typed_record_literal_flows_into_manifest_signature() {
-    let report = typecheck_source(
-        "use std.collections.list as List\n\
-use std.collections.map as Map\n\
-use std.collections.set as Set\n\
-type alias JsonDslExportSignature = DslExportSignature<Json>\n\
-fn sample_signature() -> JsonDslExportSignature {\n\
-  JsonDslExportSignature {\n\
-    name: \"sample\",\n\
-    category: Some(\"config\"),\n\
-    allows_effects: Set.from_list([\"config\"]),\n\
-    requires_capabilities: List.empty(),\n\
-    stage_bounds: None,\n\
-    extra: Map.empty_map(),\n\
-  }\n\
-}\n\
-fn accept_signature(signature: DslExportSignature<Json>) -> int {\n\
-  let _ = signature\n\
-  0\n\
-}\n\
-fn main() -> int {\n\
-  accept_signature(sample_signature())\n\
-}",
-    );
-    assert!(
-        report.violations.is_empty(),
-        "generic alias typed record literal should satisfy DslExportSignature<Json>: {:?}",
         report
             .violations
             .iter()

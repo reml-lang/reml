@@ -4,7 +4,7 @@
 
 診断・ログ・監査の転送、メトリクスの記録、トレースの作成を扱う。
 
-ログ値の構築・送出は[標準の構造化ログ](../../std/observability/reference.md)、診断と監査の共通型は[システムの診断・監査契約](../../std/system/reference.md#34-stdsystemdiagnostics-cli-診断と監査)を参照する。転送時の伏せ字は[ブリッジ固有の規則](#4-循環防止とredaction)に従う。
+ログ値の構築・送出は[標準の構造化ログ](../../std/observability/reference.md)、診断と監査の共通型は[システムの診断・監査契約](../../../runtime/reference/diagnostics-audit-capabilities.md#34-stdsystemdiagnostics-cli-診断と監査)を参照する。転送時の伏せ字は[ブリッジ固有の規則](#4-循環防止とredaction)に従う。
 
 | 作業 | 参照先 |
 | --- | --- |
@@ -39,7 +39,7 @@ package が不在の場合は、import/package 解決時に拒否する。次の
 | `std.system.RuntimeBridgeHandle` | 公開 alias として流用しない。 |
 | core registry | 暗黙に登録しない。 |
 
-同名の内部モデルと公開契約の区別は[std.system §3](../../std/system/reference.md#3-stdsystemdiagnostics-metricpoint-と-numerictime-監査連携)、runtime bridge との境界は[std.system §30](../../std/system/reference.md#30-stdsystemruntime-runtime-bridge)を参照する。循環防止と redaction は[転送の循環防止と秘匿化](#転送の循環防止と秘匿化)、初回 provider と対応環境は[所有権・ABI・対応環境](#所有権abi対応環境)と読み合わせる。package の登録条件・内部型との境界と各 consumer の対応は実行台帳F818で照合する。
+同名の内部モデルと公開契約の区別は[std.system §3](../../../runtime/reference/diagnostics-audit-capabilities.md#3-stdsystemdiagnostics-metricpoint-と-numerictime-監査連携)、runtime bridge との境界は[std.system §30](../../../runtime/reference/diagnostics-audit-capabilities.md#30-stdsystemruntime-runtime-bridge)を参照する。循環防止と redaction は[転送の循環防止と秘匿化](#転送の循環防止と秘匿化)、初回 provider と対応環境は[所有権・ABI・対応環境](#所有権abi対応環境)と読み合わせる。package の登録条件・内部型との境界と各 consumer の対応は実行台帳F818で照合する。
 
 <a name="2-公開型"></a>
 

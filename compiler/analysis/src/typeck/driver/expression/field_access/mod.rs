@@ -10,6 +10,7 @@ use super::super::{
     TypedExprKindDraft,
 };
 use crate::parser::ast::TypeDeclBody;
+use reml_contracts::stdlib_api::moved_library_path;
 
 mod builder_fields;
 pub(super) mod settled;
@@ -42,6 +43,25 @@ pub(super) fn infer_with_receiver(
             render_qualified_access(expr)
         };
         if let Some(qualified) = qualified.as_ref() {
+            if let Some(moved) = moved_library_path(qualified) {
+                // `a.b.c` は、`a.b` を調べた後にもう一度ここへ来ることがある。
+                if !state.violations.iter().any(|violation| {
+                    violation.code == "language.module.moved"
+                        && violation.span.is_some_and(|span| span.start == expr.span.start)
+                }) {
+                    state
+                        .violations
+                        .push(TypecheckViolation::library_module_moved(
+                            expr.span, qualified, &moved,
+                        ));
+                }
+                return make_typed(
+                    expr,
+                    TypedExprKindDraft::Unknown,
+                    state.var_gen.fresh_type(),
+                    Vec::new(),
+                );
+            }
             if let Some(binding) =
                 lookup_qualified_type_constructor(state.env, qualified.as_str(), *static_access)
             {
@@ -96,13 +116,6 @@ pub(super) fn infer_with_receiver(
             .then(|| render_qualified_access(target))
             .flatten()
         {
-            let owner_tail = owner
-                .rsplit("::")
-                .next()
-                .unwrap_or(owner.as_str())
-                .rsplit('.')
-                .next()
-                .unwrap_or(owner.as_str());
             if !source_binding
                 && state.env.lookup_source(&owner).is_none()
                 && lookup_type_decl_with_qualified_fallback(state.env, &owner).is_some_and(
@@ -115,8 +128,6 @@ pub(super) fn infer_with_receiver(
                                         .is_some_and(|ty| is_private_sum_type(&ty, state.env))
                             )
                             || core_constructors::is_core_owner(state.env, &owner)
-                            || matches!(binding.name.as_str(), "ContextBridge" | "Stage")
-                            || matches!(owner_tail, "RuntimeCapability" | "TargetCapability")
                     },
                 )
             {

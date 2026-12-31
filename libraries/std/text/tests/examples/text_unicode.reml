@@ -51,7 +51,7 @@ fn emit_stats(_: List<string>) -> Result<(), UnicodeError> {
   Ok(())
 }
 
-fn sample_decode(path: string) -> Result<string, Diagnostic> !{io, io_blocking} {
+fn sample_decode(path: string) -> Result<string, Diagnostic> !{io, io.blocking} {
   // TextDecodeOptions を使ったストリーミング decode。
   let reader = try IO.reader_open(path);
   let options: TextDecodeOptions = IO.decode_options_default();

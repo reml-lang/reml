@@ -52,29 +52,11 @@ int main(void) {
     dec_ref(planned);
     dec_ref(stream);
 
-    void* limited_stream = finite_stream(1, 2, 3);
-    void* memory_result = reml_std_concurrency_resource_memory_limit_hard(1);
-    assert(reml_is_ctor_Ok(memory_result));
-    void* limits = reml_std_concurrency_resource_resource_limit_set_new(
-        reml_adt_payload(memory_result), NULL);
-    dec_ref(memory_result);
-    assert(limits != NULL);
-    void* bounded = reml_std_concurrency_stream_with_resource_limits(
-        limited_stream, limits);
-    dec_ref(limits);
-    assert(bounded == limited_stream);
-    void* exceeded = reml_std_concurrency_stream_request(bounded, 1, 1);
-    assert(reml_is_ctor_Err(exceeded));
-    dec_ref(exceeded);
-    dec_ref(bounded);
-    dec_ref(limited_stream);
-
     assert(reml_std_concurrency_stream_stream_batch_items(NULL) == NULL);
     assert(reml_std_concurrency_stream_stream_batch_dropped(NULL) == -1);
     assert(reml_std_concurrency_stream_stream_batch_pending(NULL) == -1);
     assert(reml_std_concurrency_stream_stream_batch_max_buffered(NULL) == -1);
     assert(reml_std_concurrency_stream_with_plan(NULL, NULL) == NULL);
-    assert(reml_std_concurrency_stream_with_resource_limits(NULL, NULL) == NULL);
     void* invalid_result = reml_std_concurrency_task_result_v1(NULL);
     assert(reml_is_ctor_Err(invalid_result));
     dec_ref(invalid_result);

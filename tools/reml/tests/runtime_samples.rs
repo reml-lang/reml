@@ -197,7 +197,6 @@ fn wasm_rejects_native_only_samples_before_running_them() {
     let samples = samples();
     for name in [
         "authoring-parse-portable-second-smoke",
-        "authoring-errors-availability-smoke",
         "authoring-interop-platform-arena-aot-smoke",
         "authoring-platform-portable-test-first-smoke",
         "authoring-path-portable-test-second-smoke",

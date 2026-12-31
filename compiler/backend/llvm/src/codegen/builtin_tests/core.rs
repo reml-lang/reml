@@ -63,66 +63,6 @@ fn zero_arg_constructor_preserves_abi_and_rejection() {
 }
 
 #[test]
-fn lsp_constructor_preserves_server_and_severity_intrinsics() {
-    let values: Vec<_> = (0..5)
-        .map(|id| MirExpr {
-            id,
-            span: None,
-            ty: "Int64".into(),
-            std_api_id: None,
-            runtime_call_id: None,
-            kind: MirExprKind::Literal {
-                summary: format!(
-                    r#"{{"kind":"int","value":{},"raw":"{}","base":"base10"}}"#,
-                    id + 1,
-                    id + 1
-                ),
-            },
-        })
-        .collect();
-    let expr_map: HashMap<_, _> = values.iter().map(|v| (v.id, v)).collect();
-    let mut output = Vec::new();
-    for (kind, arity) in [
-        (BuiltinCallKind::LspServer, 0),
-        (BuiltinCallKind::LspDiagnosticSeverityError, 0),
-        (BuiltinCallKind::LspDiagnosticSeverityWarning, 0),
-        (BuiltinCallKind::LspDiagnosticSeverityInformation, 0),
-        (BuiltinCallKind::LspDiagnosticSeverityHint, 0),
-    ] {
-        let context = CodegenContext::new(
-            crate::target_machine::TargetMachineBuilder::new().build(),
-            Vec::new(),
-        );
-        let mut ssa = LlvmBuilder::new(&context.llvm_shared_context(), "lsp_constructor_fixture");
-        let args: Vec<_> = (0..arity).collect();
-        let value =
-            emit_builtin_call_with_result(kind, &args, &expr_map, &mut ssa, Some("Result<Int64>"))
-                .unwrap_or_else(|| panic!("{kind:?}"));
-        assert!(ssa.parse_arg_cleanup_scopes.is_empty());
-        assert!(ssa.closure_arg_cleanup_scopes.is_empty());
-        let counter = ssa.counter;
-        let declarations = ssa.module_decls.borrow().entries.clone();
-        let invalid = vec![usize::MAX; arity + 1];
-        assert!(
-            emit_builtin_call_with_result(kind, &invalid, &expr_map, &mut ssa, None).is_none(),
-            "{kind:?}"
-        );
-        assert_eq!(ssa.counter, counter, "拒否時に子式を評価しない: {kind:?}");
-        assert!(ssa.lowering_diagnostics.borrow().is_empty());
-        assert_eq!(ssa.module_decls.borrow().entries.clone(), declarations);
-        assert!(ssa.parse_arg_cleanup_scopes.is_empty());
-        assert!(ssa.closure_arg_cleanup_scopes.is_empty());
-        output.push(serde_json::json!({"kind":format!("{kind:?}"),"type":value.ty,"operand":value.operand,"instructions":format!("{:?}",value.instrs),"counter":counter,"declarations":declarations}));
-    }
-    let actual = serde_json::Value::Array(output);
-    let expected: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../tests/fixtures/lsp_constructor_lowering.json"
-    ))
-    .unwrap();
-    assert_eq!(actual, expected);
-}
-
-#[test]
 fn call_value_lowering_preserves_constructor_direct_and_indirect_ownership() {
     let mut outputs = Vec::new();
     for (name, types, result_ty, indirect, callee_ty) in [
@@ -324,7 +264,7 @@ fn inline_builtin_context(kind: BuiltinCallKind) -> CodegenContext {
     CodegenContext::new(TargetMachineBuilder::for_triple(triple).build(), Vec::new())
 }
 
-fn inline_builtin_kinds() -> [BuiltinCallKind; 246] {
+fn inline_builtin_kinds() -> [BuiltinCallKind; 216] {
     [
         BuiltinCallKind::MathAbs,
         BuiltinCallKind::MathCheckedAdd,
@@ -375,32 +315,15 @@ fn inline_builtin_kinds() -> [BuiltinCallKind; 246] {
         BuiltinCallKind::RawFill,
         BuiltinCallKind::FfiDslInt,
         BuiltinCallKind::FfiDslDouble,
-        BuiltinCallKind::RuntimePlatformInfo,
-        BuiltinCallKind::RuntimeHasCapability,
-        BuiltinCallKind::RuntimePluginInvoke,
-        BuiltinCallKind::TextPrettyCstPrinter,
-        BuiltinCallKind::TextPrettyCstDoc,
-        BuiltinCallKind::TextPrettyRender,
-        BuiltinCallKind::RuntimeExecutionScope,
-        BuiltinCallKind::RuntimeVerifyCapability,
-        BuiltinCallKind::RuntimeVerifyCapabilityStage,
-        BuiltinCallKind::RuntimeVerifyRequirementSet,
-        BuiltinCallKind::RuntimeRegisterBridge,
-        BuiltinCallKind::RuntimeDescribeBridge,
-        BuiltinCallKind::RuntimeAcquireBridge,
         BuiltinCallKind::PlatformMacFoundationNsStringUtf16Len,
         BuiltinCallKind::PlatformSystemDaemonDaemonize,
         BuiltinCallKind::PlatformPosixProcessSpawn,
         BuiltinCallKind::PlatformPosixProcessSpawnHandle,
         BuiltinCallKind::PlatformPosixProcessWait,
         BuiltinCallKind::PlatformPosixProcessKill,
-        BuiltinCallKind::InspectSubScope,
-        BuiltinCallKind::InspectRegistry,
-        BuiltinCallKind::InspectResolvedLimits,
         BuiltinCallKind::DiagnosticBuilder,
         BuiltinCallKind::DiagnosticWithCode,
         BuiltinCallKind::DiagnosticAddHint,
-        BuiltinCallKind::DiagnosticAttachAudit,
         BuiltinCallKind::DiagnosticFromError,
         BuiltinCallKind::DiagnosticHintText,
         BuiltinCallKind::DiagnosticFinish,
@@ -423,13 +346,6 @@ fn inline_builtin_kinds() -> [BuiltinCallKind; 246] {
         BuiltinCallKind::ErrorsResultMapError,
         BuiltinCallKind::ErrorsResultOk,
         BuiltinCallKind::ErrorsResultUnwrapOr,
-        BuiltinCallKind::DiagnosticsEmit,
-        BuiltinCallKind::AuditEmit,
-        BuiltinCallKind::ConfigCompare,
-        BuiltinCallKind::ConfigApplyDiff,
-        BuiltinCallKind::ConfigLoad,
-        BuiltinCallKind::ConfigParseYamlStream,
-        BuiltinCallKind::ConfigValidate,
         BuiltinCallKind::AsyncPayloadSleepMs,
         BuiltinCallKind::AsyncPayloadWaitIoMs,
         BuiltinCallKind::AsyncPayloadSleepMsCancelable,
@@ -560,15 +476,9 @@ fn inline_builtin_kinds() -> [BuiltinCallKind; 246] {
         BuiltinCallKind::ParseLayoutToken,
         BuiltinCallKind::ParseRun,
         BuiltinCallKind::ParseRunPartial,
-        BuiltinCallKind::ParseRunWithCst,
         BuiltinCallKind::ParseDiagnosticsFirstMessage,
         BuiltinCallKind::ParseRunConfigDefault,
         BuiltinCallKind::ParseRunConfigBuilder,
-        BuiltinCallKind::LspServer,
-        BuiltinCallKind::LspDiagnosticSeverityError,
-        BuiltinCallKind::LspDiagnosticSeverityWarning,
-        BuiltinCallKind::LspDiagnosticSeverityInformation,
-        BuiltinCallKind::LspDiagnosticSeverityHint,
         BuiltinCallKind::ParseOpBuilderNew,
         BuiltinCallKind::ParseOpBuilderLevel,
         BuiltinCallKind::ParseOpBuilderBuild,

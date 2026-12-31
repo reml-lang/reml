@@ -500,10 +500,6 @@ fn resource_borrows_first_argument(id: Option<StdApiId>) -> bool {
 
 fn host_borrows_first_argument(id: Option<StdApiId>) -> bool {
     [
-        "profile.host.capability.query",
-        "profile.host.capability.query_detail",
-        "profile.host.capability.request",
-        "profile.host.capability.revoke",
         "profile.host.event.create_loop",
         "profile.host.event.post",
         "profile.host.event.receive",

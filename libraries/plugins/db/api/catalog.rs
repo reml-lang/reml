@@ -30,13 +30,6 @@ const VALUE_PATHS: &[&str] = &[
     "official.db.close",
     "official.db.connect",
     "official.db.health",
-    "official.db.migration.apply",
-    "official.db.migration.backup_before_migration",
-    "official.db.migration.diff_to_table",
-    "official.db.migration.render_summary",
-    "official.db.migration.rollback_migration",
-    "official.db.migration.validate_migration",
-    "official.db.migration.verify_migration",
     "official.db.pool",
     "official.db.query.bind",
     "official.db.query.close",
@@ -68,9 +61,6 @@ const TYPE_NAMES: &[&str] = &[
     "DbHealth",
     "Driver",
     "ExecuteResult",
-    "MigrationPlan",
-    "MigrationReport",
-    "MigrationError",
     "Parameter",
     "Pool",
     "PooledConnection",
@@ -154,25 +144,6 @@ pub fn direct_symbol(path: &str) -> Option<&'static str> {
         return Some(symbol);
     }
     match path {
-        "official.db.migration.apply" => Some("reml_official_db_migration_apply_v1"),
-        "official.db.migration.backup_before_migration" => {
-            Some("reml_official_db_migration_backup_before_migration_v1")
-        }
-        "official.db.migration.diff_to_table" => {
-            Some("reml_official_db_migration_diff_to_table_v2")
-        }
-        "official.db.migration.render_summary" => {
-            Some("reml_official_db_migration_render_summary_v1")
-        }
-        "official.db.migration.rollback_migration" => {
-            Some("reml_official_db_migration_rollback_migration_v1")
-        }
-        "official.db.migration.validate_migration" => {
-            Some("reml_official_db_migration_validate_migration_v1")
-        }
-        "official.db.migration.verify_migration" => {
-            Some("reml_official_db_migration_verify_migration_v1")
-        }
         "official.db.query.decode" => Some("reml_official_db_query_decode_v1"),
         "official.db.query.get" => Some("reml_official_db_query_get_v1"),
         "official.db.register_driver" => Some("reml_official_db_register_driver_v1"),
@@ -261,17 +232,7 @@ fn value_execution(path: &str) -> ExecutionContractV3 {
                     reopen_condition: "native package providerが変化する".into(),
                 },
             }],
-            required_features: if matches!(
-                path,
-                "official.db.migration.backup_before_migration"
-                    | "official.db.migration.rollback_migration"
-                    | "official.db.migration.validate_migration"
-                    | "official.db.migration.verify_migration"
-            ) {
-                vec![PACKAGE_ID.into(), "experimental_migration".into()]
-            } else {
-                vec![PACKAGE_ID.into()]
-            },
+            required_features: vec![PACKAGE_ID.into()],
         },
         evidence_policy: EvidencePolicy {
             fixtures: vec!["runtime/src/official_db.rs".into()],
@@ -305,47 +266,6 @@ fn value_abi(path: &str) -> ArtifactAbiContractV3 {
         },
         ownership,
     };
-    if let Some(legacy_path) = legacy_migration_path(path) {
-        return ArtifactAbiContractV3 {
-            abi_key: AbiKey::new(format!("abi:package:{PACKAGE_ID}:value:{path}")),
-            owner: AbiOwnerKey::Surface {
-                key: SurfaceKey::from_category_path(StdlibCategory::Value, path),
-            },
-            logical_operation: path.into(),
-            calling_convention: CallingConvention::C,
-            shape: super::db_catalog::db_abi_shape(legacy_path),
-            providers: vec![ArtifactProvider {
-                artifact: ArtifactKind::RustStaticlib,
-                target: "native".into(),
-                feature_condition: if matches!(
-                    path,
-                    "official.db.migration.backup_before_migration"
-                        | "official.db.migration.rollback_migration"
-                        | "official.db.migration.validate_migration"
-                        | "official.db.migration.verify_migration"
-                ) {
-                    vec![PACKAGE_ID.into(), "experimental_migration".into()]
-                } else {
-                    vec![PACKAGE_ID.into()]
-                },
-                symbol: direct_symbol(path)
-                    .expect("fixed official DB migration path")
-                    .into(),
-                role: ProviderRole::Canonical,
-                strength: ArtifactProviderStrength::StrongRust,
-                abi_variant: if path == "official.db.migration.diff_to_table" {
-                    "reml-official-db-0.1-table-v2"
-                } else {
-                    ABI_VARIANT
-                }
-                .into(),
-                source_owner: "runtime/src/official_db.rs".into(),
-                implementation_hook: Some(format!("{PACKAGE_ID}@0.1.0")),
-            }],
-            runtime_owner: "runtime/src/official_db.rs".into(),
-            native_owner: "package-artifact:reml-official-db".into(),
-        };
-    }
     let parameters = match path {
         "official.db.acquire" => vec![
             pointer("pool", Ownership::Borrowed),
@@ -357,11 +277,6 @@ fn value_abi(path: &str) -> ArtifactAbiContractV3 {
             pointer("options", Ownership::Borrowed),
         ],
         "official.db.health" => vec![pointer("connection", Ownership::Borrowed)],
-        "official.db.migration.apply" => vec![
-            pointer("connection", Ownership::BorrowedMut),
-            pointer("plan", Ownership::Borrowed),
-            pointer("deadline", Ownership::Copy),
-        ],
         "official.db.query.bind" => vec![
             pointer("statement", Ownership::Borrowed),
             pointer("name", Ownership::Borrowed),
@@ -470,9 +385,7 @@ fn value_surface(path: &str) -> SurfaceCatalogEntry {
         canonical_path: path.into(),
         category: StdlibCategory::Value,
         stability: Stability::Experimental,
-        namespace: if path.contains(".migration.") {
-            "official.db.migration".into()
-        } else if path.contains(".query.") {
+        namespace: if path.contains(".query.") {
             "official.db.query".into()
         } else if path.contains(".transaction.") {
             "official.db.transaction".into()
@@ -490,10 +403,7 @@ fn value_surface(path: &str) -> SurfaceCatalogEntry {
 }
 
 fn type_surface(name: &str, is_trait: bool) -> SurfaceCatalogEntry {
-    let type_parameters = match name {
-        "MigrationPlan" => vec![type_parameter("T", &[])],
-        _ => Vec::new(),
-    };
+    let type_parameters = Vec::new();
     let declaration = if is_trait {
         TypeDeclarationKind::Trait {
             associated_types: Vec::<TraitAssociatedType>::new(),
@@ -551,11 +461,6 @@ fn type_surface(name: &str, is_trait: bool) -> SurfaceCatalogEntry {
 }
 
 fn signature(path: &str) -> Signature {
-    if let Some(legacy_path) = legacy_migration_path(path) {
-        let mut signature = super::db_catalog::db_signature(legacy_path);
-        signature.id = format!("{}-v1", path.replace('.', "-"));
-        return signature;
-    }
     let named = |name: &str| TypeExpr::named(name, Vec::new());
     let option = |inner| TypeExpr::named("Option", vec![inner]);
     let result = |ok, err| TypeExpr::named("Result", vec![ok, err]);
@@ -605,20 +510,6 @@ fn signature(path: &str) -> Signature {
             result(named("DbHealth"), named("DbError")),
             vec!["db", "io.async"],
             vec![Ownership::Borrowed],
-        ),
-        "official.db.migration.apply" => (
-            vec![type_parameter("T", &[])],
-            vec![
-                parameter("connection", named("Connection")),
-                parameter(
-                    "plan",
-                    TypeExpr::named("MigrationPlan", vec![variable("T")]),
-                ),
-                parameter("deadline", named("Deadline")),
-            ],
-            result(named("MigrationReport"), named("MigrationError")),
-            vec!["db"],
-            vec![Ownership::BorrowedMut, Ownership::Borrowed, Ownership::Copy],
         ),
         "official.db.pool" => (
             Vec::new(),
@@ -858,20 +749,6 @@ fn signature(path: &str) -> Signature {
             parameters: ownership,
             result: Ownership::Owned,
         },
-    }
-}
-
-fn legacy_migration_path(path: &str) -> Option<&'static str> {
-    match path {
-        "official.db.migration.backup_before_migration" => {
-            Some("std.db.migration.backup_before_migration")
-        }
-        "official.db.migration.diff_to_table" => Some("std.db.migration.diff_to_table"),
-        "official.db.migration.render_summary" => Some("std.db.migration.render_summary"),
-        "official.db.migration.rollback_migration" => Some("std.db.migration.rollback_migration"),
-        "official.db.migration.validate_migration" => Some("std.db.migration.validate_migration"),
-        "official.db.migration.verify_migration" => Some("std.db.migration.verify_migration"),
-        _ => None,
     }
 }
 

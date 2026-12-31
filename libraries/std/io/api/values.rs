@@ -145,7 +145,6 @@ const VALUE_SURFACES: &[(&str, &str)] = &[
     ("std.io.buffered", "buffered"),
     ("std.io.read_line", "buffered"),
     ("std.io.stream.close", "stream"),
-    ("std.io.log_io", "audit"),
 ];
 
 const TYPE_SURFACES: &[(&str, &str, &str, &[&str])] = &[
@@ -195,7 +194,6 @@ const TYPE_SURFACES: &[(&str, &str, &str, &[&str])] = &[
     ),
     ("IoOpenMode", "effect", "libraries/std/io/src/options.rs", &[]),
     ("IoHandle", "effect", "runtime/hosts/io/src/file.rs", &[]),
-    ("IoLogEvent", "effect", "libraries/std/io/src/logging.rs", &[]),
     ("IoErrorKind", "file", "libraries/std/io/src/error.rs", &[]),
     ("BomHandling", "text", "libraries/std/io/src/text_stream.rs", &[]),
     (
@@ -382,7 +380,6 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
         "std.io.with_lines" => "reml_std_io_with_lines_v1",
         "std.io.with_stdin_lines" => "reml_std_io_with_stdin_lines_v1",
         "std.io.stream.close" => "reml_std_io_stream_close",
-        "std.io.log_io" => "reml_std_io_log_io",
         _ => return None,
     };
     let rust_only = if matches!(path, "std.io.format_error" | "std.io.eprintln_error") {
@@ -614,12 +611,6 @@ fn io_abi_shape(path: &str) -> AbiShape {
             vec![pointer("path"), string("text"), pointer("options")]
         }
         "std.io.stream.close" => vec![pointer("resource")],
-        "std.io.log_io" => vec![
-            string("event"),
-            pointer("path"),
-            pointer("duration"),
-            pointer("sink"),
-        ],
         _ => unreachable!("direct std.io ABI path"),
     };
     AbiShape::Explicit {
@@ -1037,7 +1028,6 @@ fn type_surface(
                 field("message", named("Str"), 1),
                 field("path", option(named("Path")), 2),
                 field("operation", option(named("Str")), 3),
-                field("capability", option(named("CapabilityId")), 4),
                 field(
                     "read_exact_eof",
                     option(TypeExpr::record(vec![
@@ -1050,7 +1040,7 @@ fn type_surface(
                             ty: TypeExpr::primitive(PrimitiveType::Int),
                         },
                     ])),
-                    5,
+                    4,
                 ),
             ],
         },
@@ -1110,16 +1100,6 @@ fn type_surface(
                 .iter()
                 .map(|(path, _)| SurfaceKey::from_category_path(StdlibCategory::Constructor, path))
                 .collect(),
-        },
-        "IoLogEvent" => TypeDeclarationKind::Record {
-            fields: vec![
-                field("operation", named("Str"), 0),
-                field("path", option(named("Path")), 1),
-                field("bytes", option(named("UInt64")), 2),
-                field("capability", option(named("CapabilityId")), 3),
-                field("severity", named("LogLevel"), 4),
-                field("message", option(named("Str")), 5),
-            ],
         },
         _ => TypeDeclarationKind::Opaque {
             layout_owner: layout_owner.into(),
@@ -1466,7 +1446,6 @@ fn io_dependencies(path: &str) -> Vec<RegistrationDependency> {
         "std.io.print" | "std.io.println" | "std.io.eprintln" => &[],
         "std.io.format_error" | "std.io.eprintln_error" => &["IoError"],
         "std.io.stdout" | "std.io.stderr" => &["Writer"],
-        "std.io.log_io" => &[],
         _ => unreachable!("fixed io path"),
     };
     names
@@ -1725,16 +1704,6 @@ fn io_signature(path: &str) -> Signature {
             vec![named("Writer"), string(), named("TextEncodeOptions")],
             result(int(), named("Diagnostic")),
         ),
-        "std.io.log_io" => (
-            vec![],
-            vec![
-                string(),
-                option(named("Path")),
-                named("Duration"),
-                named("AuditSink"),
-            ],
-            result(unit(), named("Diagnostic")),
-        ),
         _ => unreachable!("fixed io path"),
     };
     let type_parameters = type_parameters
@@ -1832,12 +1801,6 @@ fn io_signature(path: &str) -> Signature {
             "std.io.encode_stream" => {
                 vec![Ownership::BorrowedMut, Ownership::Copy, Ownership::Borrowed]
             }
-            "std.io.log_io" => vec![
-                Ownership::Copy,
-                Ownership::Borrowed,
-                Ownership::Borrowed,
-                Ownership::Borrowed,
-            ],
             _ => vec![Ownership::Owned; parameter_count],
         },
         result: Ownership::Owned,
@@ -1971,11 +1934,6 @@ fn io_signature(path: &str) -> Signature {
                 effects: vec!["io".into()],
                 open_row: None,
             }
-        } else if path == "std.io.log_io" {
-            EffectSet {
-                effects: vec!["audit".into()],
-                open_row: None,
-            }
         } else {
             EffectSet::default()
         },
@@ -2051,8 +2009,8 @@ mod tests {
     fn io_fg1_catalog_has_unique_entries_for_60_values_27_types_and_39_constructors() {
         let contract = catalog_contract();
         validate_frontend_contract_v3(&contract).expect("io frontend contract valid");
-        assert_eq!(contract.surfaces.len(), 126);
-        assert_eq!(contract.frontend.len(), 126);
+        assert_eq!(contract.surfaces.len(), 124);
+        assert_eq!(contract.frontend.len(), 124);
         let create_with = contract
             .surfaces
             .iter()
@@ -2073,14 +2031,14 @@ mod tests {
             vec![Ownership::BorrowedMut]
         );
         assert_eq!(read_line_signature.ownership.result, Ownership::Owned);
-        assert_eq!(contract.execution.len(), 60);
+        assert_eq!(contract.execution.len(), 59);
         assert_eq!(
             contract
                 .execution
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            55
+            54
         );
         assert!(contract.execution.iter().all(|entry| {
             entry.availability.engines.len() == 4
@@ -2129,7 +2087,7 @@ mod tests {
                 Availability::Supported
             );
         }
-        assert_eq!(contract.artifact_abis.len(), 60);
+        assert_eq!(contract.artifact_abis.len(), 59);
         assert_eq!(
             contract
                 .artifact_abis
@@ -2146,7 +2104,7 @@ mod tests {
                 .flat_map(|abi| &abi.providers)
                 .filter(|provider| provider.strength == ArtifactProviderStrength::WeakC)
                 .count(),
-            38
+            37
         );
         for (operation, symbol) in [
             (
@@ -2176,7 +2134,7 @@ mod tests {
                 .iter()
                 .filter(|surface| surface.category == StdlibCategory::Value)
                 .count(),
-            60
+            59
         );
         assert_eq!(
             contract
@@ -2184,7 +2142,7 @@ mod tests {
                 .iter()
                 .filter(|surface| surface.category == StdlibCategory::Type)
                 .count(),
-            27
+            26
         );
         assert_eq!(
             contract
@@ -2450,8 +2408,7 @@ mod tests {
                 ("message", 1),
                 ("path", 2),
                 ("operation", 3),
-                ("capability", 4),
-                ("read_exact_eof", 5),
+                ("read_exact_eof", 4),
             ]
         );
 
@@ -2557,7 +2514,6 @@ mod tests {
             "std.io.decode_stream",
             "std.io.encode_options_default",
             "std.io.encode_stream",
-            "std.io.log_io",
             "std.io.open",
         ] {
             let execution = contract
@@ -2606,16 +2562,6 @@ mod tests {
             signature("std.io.encode_stream").ownership.parameters,
             [Ownership::BorrowedMut, Ownership::Copy, Ownership::Borrowed]
         );
-        assert_eq!(
-            signature("std.io.log_io").ownership.parameters,
-            [
-                Ownership::Copy,
-                Ownership::Borrowed,
-                Ownership::Borrowed,
-                Ownership::Borrowed
-            ]
-        );
-        assert_eq!(signature("std.io.log_io").effects.effects, ["audit"]);
         assert_eq!(
             signature("std.io.open").effects.effects,
             ["io", "io.blocking"]

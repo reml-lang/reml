@@ -82,6 +82,37 @@ fn grouped_static_import_completion_is_owner_scoped_and_identity_backed() {
 }
 
 #[test]
+fn every_library_layer_offers_its_items() {
+    let source = "use base.intrinsics.{ho";
+    let context = static_item_completion_context(source, 0, source.len() as u32).unwrap();
+    assert_eq!(context.owner, "base.intrinsics");
+    let items = build_static_item_completion_items(&context);
+    let hold = items
+        .iter()
+        .find(|item| item.get("label") == Some(&json!("hold")))
+        .expect("hold completion");
+    assert_eq!(
+        hold.pointer("/data/canonicalPath"),
+        Some(&json!("base.intrinsics.hold"))
+    );
+
+    let source = "use base.intrinsics as C\nfn f() = C.null()\n";
+    let hover = build_standard_import_hover(source, 0, 23).expect("名前空間の情報");
+    assert!(hover["contents"]["value"]
+        .as_str()
+        .unwrap()
+        .contains("base.intrinsics"));
+    let edit = rename_import(source, "C\n", "Raw").expect("名前空間の名前変更");
+    assert_eq!(
+        edit["changes"]["file:///workspace/main.reml"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+}
+
+#[test]
 fn imported_static_alias_hover_reports_definition_identity() {
     let source = concat!(
         "use std.collections.{list.{push_back as append}}\n",
@@ -726,6 +757,96 @@ fn public_type_rename_preserves_aliases_and_updates_closed_consumers() {
     assert_eq!(lines(&facade), [1]);
     assert_eq!(lines(&consumer), [3, 7, 7, 9, 10, 10]);
     assert_eq!(lines(&direct), [1, 2, 2]);
+}
+
+/// 標準の `base.intrinsics.Held<T>` と同じ全パスの型だけを変え、標準の型は変えない。
+#[test]
+fn type_rename_keeps_the_standard_type_with_the_same_path() {
+    use super::super::{
+        hover::build_hover_response,
+        project::{file_uri, ProjectContext},
+        rename::build_rename_response,
+    };
+    use crate::lsp::session::DocumentStore;
+    use std::fs;
+
+    for layer in ["base", "layer"] {
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path().canonicalize().unwrap();
+        fs::create_dir(root.join("src")).unwrap();
+        fs::write(root.join("reml.toml"), "[build]\nentry = 'src/main.reml'\n").unwrap();
+        let owner = root.join("src/own.reml");
+        let consumer = root.join("src/main.reml");
+        let own = format!(
+            "module {layer}.intrinsics\npub struct Held {{ item: int }}\npub fn read(held: Held) -> int = held.item\n"
+        );
+        let main = format!(
+            concat!(
+                "module app\n",
+                "use package.{0}.intrinsics as Mine\n",
+                "use package.{0}.intrinsics.{{Held as Kept}}\n",
+                "use base.intrinsics as C\n",
+                "fn standard(value: Option<CPtr<C.Held<int>>>) -> bool = value == None\n",
+                "fn full(value: Mine.Held) -> int = Mine.read(value)\n",
+                "fn main() -> int = full(Kept {{ item: 1 }})\n",
+            ),
+            layer
+        );
+        fs::write(&owner, &own).unwrap();
+        fs::write(&consumer, &main).unwrap();
+        let project =
+            ProjectContext::initialize(Some(&json!({"rootUri": file_uri(&root).unwrap()})), &[])
+                .unwrap();
+        let mut documents = DocumentStore::new();
+        for (file, text) in [(&owner, &own), (&consumer, &main)] {
+            documents.apply_did_open(
+                serde_json::from_value(json!({
+                    "textDocument": {"uri": file_uri(file).unwrap(), "languageId": "reml", "version": 1, "text": text}
+                }))
+                .unwrap(),
+            );
+        }
+        let at = |file: &std::path::Path, text: &str, line: usize, spelling: &str| {
+            json!({
+                "textDocument": {"uri": file_uri(file).unwrap()},
+                "position": {"line": line, "character": text.lines().nth(line).unwrap().find(spelling).unwrap()},
+                "newName": "Owned",
+            })
+        };
+        let edit = build_rename_response(
+            JsonRpcId::Number(1),
+            Some(at(&owner, &own, 1, "Held")),
+            &documents,
+            &project,
+        )
+        .result
+        .unwrap();
+        let lines = |file: &std::path::Path| {
+            edit["changes"][file_uri(file).unwrap()]
+                .as_array()
+                .unwrap_or_else(|| panic!("{layer}: {edit}"))
+                .iter()
+                .map(|edit| edit["range"]["start"]["line"].as_u64().unwrap())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(lines(&owner), [1, 2], "{layer}");
+        assert_eq!(lines(&consumer), [2, 5], "{layer}");
+
+        let hover = build_hover_response(
+            JsonRpcId::Number(2),
+            Some(at(&consumer, &main, 6, "Kept")),
+            &documents,
+            &project,
+        )
+        .result
+        .unwrap();
+        assert!(
+            hover["contents"]["value"]
+                .as_str()
+                .is_some_and(|text| text.contains(&format!("{layer}.intrinsics.Held"))),
+            "{layer}: {hover}"
+        );
+    }
 }
 
 #[test]

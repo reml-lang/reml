@@ -3,7 +3,6 @@ module samples.language_impl_samples.pl0
 use std.collections.list as List
 use std.parse as Parse
 use std.text as Text
-use std.tools.test as Test
 
 /// PL/0 風サブセット: begin/end、代入、while/do、write、四則演算。
 type Token =
@@ -316,13 +315,18 @@ pub fn verify_loop(source: string) -> bool = expect_output(source, list3(3, 2, 1
 pub fn verify_precedence(source: string) -> bool = expect_output(source, list1(14))
 pub fn verify_error(source: string) -> bool = expect_error(source)
 
+fn check(passed: bool, message: string) -> bool {
+  if !passed { println(message) }
+  passed
+}
+
 fn main() -> int {
   let passed =
-    Test.check(expect_output("begin x := 3; while x do begin write x; x := x - 1 end end.", list3(3, 2, 1)), "pl0 loop case failed") &&
-    Test.check(expect_output("begin x := 2 + 3 * 4; write x end.", list1(14)), "pl0 precedence case failed") &&
-    Test.check(expect_error("begin x : 1 end."), "pl0 parse error case failed") &&
-    Test.check(expect_error("begin write missing end."), "pl0 scope error case failed") &&
-    Test.check(expect_error("begin write 1 / 0 end."), "pl0 division error case failed")
+    check(expect_output("begin x := 3; while x do begin write x; x := x - 1 end end.", list3(3, 2, 1)), "pl0 loop case failed") &&
+    check(expect_output("begin x := 2 + 3 * 4; write x end.", list1(14)), "pl0 precedence case failed") &&
+    check(expect_error("begin x : 1 end."), "pl0 parse error case failed") &&
+    check(expect_error("begin write missing end."), "pl0 scope error case failed") &&
+    check(expect_error("begin write 1 / 0 end."), "pl0 division error case failed")
   if passed then { let _ = println("pl0 result=ok"); 0 }
   else { let _ = println("pl0 result=ng"); 1 }
 }

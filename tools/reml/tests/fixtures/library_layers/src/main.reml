@@ -1,0 +1,17 @@
+module app.main
+use package.base.intrinsics as Mine
+use package.base.intrinsics.{Held}
+use package.vendor.gfx.{draw}
+use base.intrinsics as C
+
+fn empty(address: Option<CPtr<C.Held<int>>>) -> bool = address == None
+fn item(held: Mine.Held) -> int = held.item
+
+fn main() -> int = {
+  println("{Mine.null() + draw(2)}")
+  println(if empty(None) { "empty" } else { "set" })
+  let made = Held.make(5)
+  println("{item(Held { item: 4 })} {made.double()} {Mine.both(made).left.double()}")
+  println(match Mine.pick(true) with | .Chosen(n) -> "{n}" | .Nothing -> "none")
+  0
+}

@@ -26,8 +26,6 @@ pub(crate) const ROUTES: &[GeneratedV3Route] = &[
     GeneratedV3Route { id: 14023786006951312715, surface_key: "value:std.platform.system.env.config_dir", canonical_path: "std.platform.system.env.config_dir", route: "unsupported", abi_key: None, symbol: None, hook_key: None },
     GeneratedV3Route { id: 17238630453378518147, surface_key: "value:std.platform.system.env.get_env", canonical_path: "std.platform.system.env.get_env", route: "unsupported", abi_key: None, symbol: None, hook_key: None },
     GeneratedV3Route { id: 15524817036922050822, surface_key: "value:std.platform.system.env.get_temp_dir", canonical_path: "std.platform.system.env.get_temp_dir", route: "unsupported", abi_key: None, symbol: None, hook_key: None },
-    GeneratedV3Route { id: 5621442906259683222, surface_key: "value:std.platform.system.env.has_capability", canonical_path: "std.platform.system.env.has_capability", route: "direct_native", abi_key: Some("abi:value:std.platform.system.env.has_capability"), symbol: Some("reml_std_platform_system_env_has_capability"), hook_key: None },
-    GeneratedV3Route { id: 17930862002972250079, surface_key: "value:std.platform.system.env.platform_info", canonical_path: "std.platform.system.env.platform_info", route: "direct_native", abi_key: Some("abi:value:std.platform.system.env.platform_info"), symbol: Some("reml_std_platform_system_env_platform_info"), hook_key: None },
     GeneratedV3Route { id: 4943050004837092845, surface_key: "value:std.platform.system.env.remove_env", canonical_path: "std.platform.system.env.remove_env", route: "direct_native", abi_key: Some("abi:value:std.platform.system.env.remove_env"), symbol: Some("reml_std_platform_system_env_remove_env"), hook_key: None },
     GeneratedV3Route { id: 53209402056511191, surface_key: "value:std.platform.system.env.set_env", canonical_path: "std.platform.system.env.set_env", route: "direct_native", abi_key: Some("abi:value:std.platform.system.env.set_env"), symbol: Some("reml_std_platform_system_env_set_env_v1"), hook_key: None },
     GeneratedV3Route { id: 16818262722243813363, surface_key: "value:std.platform.system.memory.into_mapped", canonical_path: "std.platform.system.memory.into_mapped", route: "direct_native", abi_key: Some("abi:value:std.platform.system.memory.into_mapped"), symbol: Some("reml_std_platform_system_memory_into_mapped_v1"), hook_key: None },
@@ -85,17 +83,16 @@ pub(crate) struct GeneratedV3TypeLifecycle {
     pub drop_strategy: &'static str,
     pub retain_symbol: Option<&'static str>,
     pub release_symbol: Option<&'static str>,
-    pub backend_lowering_status: &'static str,
 }
 
 #[rustfmt::skip]
 pub(crate) const TYPE_LIFECYCLES: &[GeneratedV3TypeLifecycle] = &[
-    GeneratedV3TypeLifecycle { canonical_name: "std.platform.MappedMemory", source_name: "MappedMemory", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "scope-release", retain_symbol: None, release_symbol: Some("dec_ref"), backend_lowering_status: "connected-verified" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.platform.SharedMemory", source_name: "SharedMemory", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "scope-release", retain_symbol: None, release_symbol: Some("dec_ref"), backend_lowering_status: "connected-verified" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.platform.ProcessHandle", source_name: "ProcessHandle", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "scope-release", retain_symbol: None, release_symbol: Some("reml_std_platform_process_handle_drop_v1"), backend_lowering_status: "connected-verified" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.platform.SignalDetail", source_name: "SignalDetail", carrier: "refcounted-runtime-record", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-p13-027-e3" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.platform.SignalError", source_name: "SignalError", carrier: "refcounted-runtime-record", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-p13-027-e3" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.platform.SignalInfo", source_name: "SignalInfo", carrier: "refcounted-runtime-record", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-p13-027-e3" },
+    GeneratedV3TypeLifecycle { canonical_name: "std.platform.MappedMemory", source_name: "MappedMemory", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "scope-release", retain_symbol: None, release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.platform.SharedMemory", source_name: "SharedMemory", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "scope-release", retain_symbol: None, release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.platform.ProcessHandle", source_name: "ProcessHandle", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "scope-release", retain_symbol: None, release_symbol: Some("reml_std_platform_process_handle_drop_v1") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.platform.SignalDetail", source_name: "SignalDetail", carrier: "refcounted-runtime-record", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.platform.SignalError", source_name: "SignalError", carrier: "refcounted-runtime-record", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.platform.SignalInfo", source_name: "SignalInfo", carrier: "refcounted-runtime-record", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
 ];
 
 pub(crate) fn resolve_type_lifecycle(

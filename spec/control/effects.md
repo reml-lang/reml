@@ -303,8 +303,8 @@ API欄には操作群や参照名を示します。
 | `hardware` | ハードウェア固有命令・性能カウンタ | `std.platform.system.hardware.rdtsc` | `unsafe` 内のみ |
 | `native` | ABI/メモリ境界跨ぎのネイティブ操作 | `@intrinsic`, `std.interop.c.raw.*` | 許可（監査必須） |
 | `realtime` | リアルタイム制御 | `std.platform.system.realtime.set_scheduler_priority` | 許可（契約で制限可） |
-| `audit` | 監査ログ記録・参照義務 | `Diagnostics.audit_ctx.log`, `audited_syscall` | 許可（current contract では `@no_audit` による抑制不可） |
-| `security` | セキュリティポリシー適用・検証 | `Capability.enforce_security_policy` | 許可（契約で制限可） |
+| `audit` | 監査ログ記録・参照義務 | `audited_syscall`（内部） | 許可（`@no_audit` による抑制不可） |
+| `security` | セキュリティポリシー適用・検証 | `std.path` の経路の検査 | 許可（契約で制限可） |
 
 `thread` はOSスレッド、`fiber` は協調スケジューラ上の軽量スレッドで、別の効果です。
 
@@ -363,10 +363,7 @@ API名やlog levelが `debug` だから `debug` 効果を持つ、といった�
 | `unicode` | Unicode正規化等の高コスト処理 | [std.text](../../libraries/std/text/reference.md)、[std.time](../../libraries/std/time/reference.md) |
 | `time` | 高精度タイマ・時間計測 | [std.time](../../libraries/std/time/reference.md) |
 | `runtime` | ランタイム状態・Capability Registryの参照 | [std.system](../../libraries/std/system/reference.md)、[std.concurrency](../../libraries/std/concurrency/reference.md) |
-| `config` | 設定・スキーマの変更と検証 | [std.system](../../libraries/std/system/reference.md)、[std.encode](../../libraries/std/encode/reference.md) |
-| `migration` | データ移行計画の適用 | [std.db / official.db.migration](../../libraries/std/db/reference.md) |
 | `regex` | 正規表現エンジンの実行 | [std.text](../../libraries/std/text/reference.md) |
-| `privacy` | 匿名化・マスキングの適用 | [std.system](../../libraries/std/system/reference.md) |
 | `read` | 可変な格納位置にある現在値の読み取り | [`Slot` と `Buffer` の試験提供](../../libraries/std/collections/reference.md#20-slot-と-buffer-の試験提供) |
 | `rc` | 参照カウントの増減 | [std.collections](../../libraries/std/collections/reference.md) |
 | `jit` | JIT・動的コード生成 | [実行モード](../../compiler/execution/reference/execution-modes.md) |
@@ -394,19 +391,9 @@ API名やlog levelが `debug` だから `debug` 効果を持つ、といった�
 
 ただし、言語の効果行とCapability ID、descriptorの効果scopeは区別して読みます。
 
-[`std.system` の効果スコープの正準化](../../libraries/std/system/reference.md#2121-effect_scope--declared_effects-の正準運用)には `io.async` / `runtime.async`、`memory` / `mem` の置換があり、本章の区別や現在のregistryのscopeとの対応を実行台帳のF87で照合します。
+[内部契約の効果スコープの正準化](../../runtime/reference/diagnostics-audit-capabilities.md#2121-effect_scope--declared_effects-の正準運用)には `io.async` / `runtime.async`、`memory` / `mem` の置換があり、本章の区別や現在のregistryのscopeとの対応を実行台帳のF87で照合します。
 
 この差を解消するために、タグを黙って同一視しません。
-
-> **実装範囲と履歴（Phase 3-7）。** 旧メモでは、内部 `MigrationPlan` の利用時だけ `migration` 効果を発生させ、`--features experimental_migration` を明示してBetaでopt-inする方針でした。
->
-> 現在もCargo featureと、`runtime/core/src/config/migration.rs` のfeature付き公開は存在します。
->
-> 公開migration APIの配置・package依存・APIごとのfeature要件は [std.db](../../libraries/std/db/reference.md)を参照してください。
->
-> 内部モジュールと公開APIを同じ面とはせず、効果注釈に `migration` と書くことを、Cargo featureやpackage依存の有効化と解釈しません。
->
-> 今回feature付きビルドや移行処理は実行していません。
 
 <a name="f3-拡張効果タグの扱い"></a>
 
@@ -494,7 +481,7 @@ frontendが属性をTyped/MIRに保持することと、backendが要求を処�
 
 **純粋性とStageの診断。** Capability RegistryのStage契約が有効な環境では、一つの呼出しについて、効果の禁止条件とStage条件を別々に検査します。両方に違反する場合、`effects.purity.violated` に加え `effects.contract.stage_mismatch` が併発し得ます。
 
-たとえば `AtLeast(Stable)` を要求するAPIをbetaの制約下で使うStage違反は、`@pure` の有無だけで解消しません。条件と監査は [std.system §22](../../libraries/std/system/reference.md#22-stdsystemruntime-stage-と-capability-検証)を参照してください。
+たとえば `AtLeast(Stable)` を要求するAPIをbetaの制約下で使うStage違反は、`@pure` の有無だけで解消しません。条件と監査は [std.system §22](../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証)を参照してください。
 
 > **履歴と確認範囲。** 旧Phase 4の方針は、上記2コードを `diagnostic_keys` へ登録し、監査の `effect.stage.required/actual` で追跡するものでした。今回の選定入力で両診断・全監査経路の実装完了を確認したという意味ではありません。
 >
@@ -869,7 +856,7 @@ IDはASCIIのsegmentを `.` で接続した値とする。
 
 同じstageでも、別IDのgrantは代用できない。
 
-両方の比較に、[std.system §22](../../libraries/std/system/reference.md#22-stdsystemruntime-stage-と-capability-検証)の成熟度の順序 `Experimental < Beta < Stable` を用いる。権限属性用のコンパイル Stage を明示した場合はその値を使い、省略時は実行プロファイルの Stage を参照する。公開 `reml run --capability ID` は、指定した正準 ID を既定の `Stable` grant としてフロントエンドへ渡す。
+両方の比較に、[std.system §22](../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証)の成熟度の順序 `Experimental < Beta < Stable` を用いる。権限属性用のコンパイル Stage を明示した場合はその値を使い、省略時は実行プロファイルの Stage を参照する。公開 `reml run --capability ID` は、指定した正準 ID を既定の `Stable` grant としてフロントエンドへ渡す。
 
 複数の `@requires_capability` はANDであり、すべての要求を満たさなければならない。同一IDの重複指定は拒否する。
 
@@ -1012,15 +999,15 @@ Stage名の変更だけでは、効果集合や権限の条件を省略しませ
 
 両方の作用を持つAPIは、両方のタグを保持します。片方を付けることが、もう片方の義務を代替するわけではありません。
 
-監査テンプレートを通る `audited_syscall` などは、内部で `audit` を発生させます。[std.system §25.1](../../libraries/std/system/reference.md#251-システムプログラミング-capability-概要)の `audited_syscall` は内部providerのfunction-table契約であり、その名前の公開関数を任意に呼べることを示す例ではありません。
+監査テンプレートを通る `audited_syscall` などは、内部で `audit` を発生させます。[std.system §25.1](../../runtime/reference/diagnostics-audit-capabilities.md#251-システムプログラミング-capability-概要)の `audited_syscall` は内部providerのfunction-table契約であり、その名前の公開関数を任意に呼べることを示す例ではありません。
 
-公開する監査の型・APIと、セキュリティイベントの送出は [std.system §8](../../libraries/std/system/reference.md#8-stdsystemaudit-auditerror-と-auditpolicy)・[§13](../../libraries/std/system/reference.md#13-stdsystemaudit-プライバシー保護とセキュリティ)を参照してください。
+監査の型を公開する API はありません。監査の記録と、セキュリティイベントの送出は[内部契約 §8](../../runtime/reference/diagnostics-audit-capabilities.md#8-stdsystemaudit-auditerror-と-auditpolicy)・[§13](../../runtime/reference/diagnostics-audit-capabilities.md#13-stdsystemaudit-プライバシー保護とセキュリティ)を参照してください。
 
-**必須監査と抑止。** 全面抑止の `@no_audit` は撤回済みのUnsupported属性であり、`language.attribute.unsupported` で拒否します。必須監査を弱める安全な意味は定めていません。[未対応安全契約](../compile-time/attributes.md#6-未対応安全契約)と、[`std.system.audit` のイベント分類](../../libraries/std/system/reference.md#8-stdsystemaudit-auditerror-と-auditpolicy)に従います。
+**必須監査と抑止。** 全面抑止の `@no_audit` は撤回済みのUnsupported属性であり、`language.attribute.unsupported` で拒否します。必須監査を弱める安全な意味は定めていません。[未対応安全契約](../compile-time/attributes.md#6-未対応安全契約)と、[監査イベントの分類](../../runtime/reference/diagnostics-audit-capabilities.md#8-stdsystemaudit-auditerror-と-auditpolicy)に従います。
 
 `Mandatory` eventは、`AuditLevel::Off`・include/exclude・source属性で抑止できません。sourceの属性を拒否する規則と、実行時のevent分類・policy適用は別々に確認します。
 
-**診断と監査への接続。** `security + audit` の情報を、[std.systemの監査統合](../../libraries/std/system/reference.md#9-stdsystemaudit-diagnostics-との監査ログ統合)とCapability Registryへ対応付けます。
+**診断と監査への接続。** `security + audit` の情報を、[監査統合](../../runtime/reference/diagnostics-audit-capabilities.md#9-stdsystemaudit-diagnostics-との監査ログ統合)とCapability Registryへ対応付けます。
 
 従来の「複合診断文言を2-10で規定する」という案内については、具体的なcode・field・文言の定義先を実行台帳のF28で照合します。二つのタグを持つことだけから、新しい診断コードや、常に二件の診断が出るという規則を導きません。
 

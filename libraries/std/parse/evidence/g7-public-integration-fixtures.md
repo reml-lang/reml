@@ -2,25 +2,6 @@
 
 判定日時: `2026-08-25 21:59 JST`
 
-## fuzz callback・縮小・再現情報
-
-`tests/examples/practical/std_tools_test/fuzz/basic_ok.reml`は公開`reml test --engine mir --report json`でexit 0となり、`main_executed=true`、`operation_count=2`、`generated_count=4`、`max_cases=4`、`max_bytes=8`、`seed_hex=73656564`、`termination=exited`を返した。nested callback内の`Text.as_bytes`はcanonical `std.text.as_bytes`へ解決され、`std.tools.test.fuzz_bytes`のownerまで到達する。
-
-`docs/books/programming/examples/V12/probes/fuzz_failure.reml`は意図した失敗fixtureである。同一commandを2回実行し、両方ともexit 1、次のfailure artifactが完全一致した。
-
-| field | value |
-| --- | --- |
-| diagnostic code | `test.failed` |
-| seed | `6661696c7572652d73656564` |
-| original input | `4b67` |
-| shrunk input | empty byte sequence |
-| shrink attempts | `2` |
-| case index | `0` |
-| max cases / max bytes | `4` / `8` |
-| termination | `exited` |
-
-test reportは同じsource、engine、profile、report形式を含む`reproduction_command`を保存する。ここでいうartifactはchecked-in corpus fileではなく、公開`reml.test-report/1`内の構造化failure assertionである。
-
 ## V12-E004 List変更とnested settings
 
 `docs/books/programming/examples/V12/runnable/sprout_list_service.reml`を`V12-E004`として教材manifestへ登録した。`Settings { ports, enabled }`を持つnamed record `Service { name, settings }`を定義し、`service()`の公開型を`Parser<Service>`とした。tuple payloadからrecordを作るcallbackはnamed function `make_service`として渡す。

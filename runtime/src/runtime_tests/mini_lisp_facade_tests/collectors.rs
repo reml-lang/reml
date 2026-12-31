@@ -295,7 +295,7 @@ fn p50_compatibility_collectors_preserve_container_and_duplicate_key_contracts()
         assert!(unsafe { reml_is_ctor_tag(result, RESULT_TAG_ERR) });
         let error = unsafe { reml_adt_payload(result) };
         let kind = unsafe { reml_field_access(error, c"0".as_ptr()) };
-        let key = unsafe { reml_field_access(error, c"4".as_ptr()) };
+        let key = unsafe { reml_field_access(error, c"3".as_ptr()) };
         assert!(unsafe { reml_is_ctor_tag(kind, 2) });
         assert_eq!(
             unsafe { runtime_string_from_abi(reml_unbox_string(key)) },

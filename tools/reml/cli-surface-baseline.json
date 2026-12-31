@@ -63,6 +63,8 @@
     "libraries/std/db/reference.md",
     "libraries/std/encode/reference.md",
     "libraries/std/errors/reference.md",
+    "libraries/base/README.md",
+    "libraries/base/intrinsics/reference.md",
     "libraries/std/interop/reference.md",
     "libraries/std/io/reference.md",
     "libraries/std/math/reference.md",
@@ -75,11 +77,10 @@
     "libraries/std/testing/reference.md",
     "libraries/std/text/reference.md",
     "libraries/std/time/reference.md",
-    "libraries/std/tools/reference.md",
     "libraries/std/stdlib-overview.md",
     "libraries/std/stdlib-selection-and-layering.md"
   ],
-  "observed_form_count": 130,
+  "observed_form_count": 131,
   "unclassified_form_count": 0,
   "forms": [
     {
@@ -326,7 +327,7 @@
         },
         {
           "path": "docs/guides/ffi/ffi-build-integration-guide.md",
-          "line": 20
+          "line": 120
         }
       ]
     },
@@ -362,11 +363,11 @@
         },
         {
           "path": "compiler/execution/reference/execution-modes.md",
-          "line": 85
+          "line": 86
         },
         {
           "path": "compiler/execution/reference/execution-modes.md",
-          "line": 333
+          "line": 334
         },
         {
           "path": "docs/reference/ecosystem/community-content.md",
@@ -386,11 +387,11 @@
         },
         {
           "path": "libraries/std/io/reference.md",
-          "line": 1201
+          "line": 1149
         },
         {
           "path": "spec/boundaries/native-interop.md",
-          "line": 284
+          "line": 438
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
@@ -402,12 +403,16 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 680
+          "line": 678
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 723
         }
       ]
     },
     {
-      "form": "`reml cache inspect\\|prune --cache-dir <path>`",
+      "form": "`reml cache inspect\\|prune [--cache-dir <path>]`",
       "command_id": "cache",
       "implementation_stage": "experimental",
       "current_owner": "tools/reml",
@@ -426,7 +431,7 @@
       "sources": [
         {
           "path": "libraries/std/parse/reference.md",
-          "line": 2275
+          "line": 2258
         }
       ]
     },
@@ -450,7 +455,7 @@
       "sources": [
         {
           "path": "docs/guides/ffi/ffi-build-integration-guide.md",
-          "line": 20
+          "line": 120
         }
       ]
     },
@@ -462,7 +467,7 @@
       "sources": [
         {
           "path": "docs/guides/dsl/conductor-pattern.md",
-          "line": 63
+          "line": 62
         },
         {
           "path": "docs/guides/dsl/plugin-authoring.md",
@@ -474,7 +479,7 @@
         },
         {
           "path": "docs/reference/project/project-purpose.md",
-          "line": 263
+          "line": 266
         },
         {
           "path": "spec/boundaries/tests.md",
@@ -482,7 +487,7 @@
         },
         {
           "path": "spec/grammar/grammar.md",
-          "line": 486
+          "line": 490
         },
         {
           "path": "tools/reference/developer-toolchain.md",
@@ -506,7 +511,11 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 679
+          "line": 677
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 723
         }
       ]
     },
@@ -522,7 +531,7 @@
         },
         {
           "path": "docs/reference/project/glossary.md",
-          "line": 233
+          "line": 232
         },
         {
           "path": "libraries/plugins/official-plugins-overview.md",
@@ -590,7 +599,7 @@
       "sources": [
         {
           "path": "docs/guides/ffi/ffi-build-integration-guide.md",
-          "line": 28
+          "line": 128
         }
       ]
     },
@@ -636,6 +645,10 @@
       "implementation_stage": "experimental",
       "current_owner": "tools/reml",
       "sources": [
+        {
+          "path": "docs/reference/project/code-style-guide.md",
+          "line": 186
+        },
         {
           "path": "tools/reference/developer-toolchain.md",
           "line": 142
@@ -738,7 +751,7 @@
       "sources": [
         {
           "path": "compiler/execution/reference/execution-modes.md",
-          "line": 667
+          "line": 679
         },
         {
           "path": "docs/guides/tooling/reml-cli-current.ja.md",
@@ -821,10 +834,6 @@
           "line": 124
         },
         {
-          "path": "libraries/std/encode/reference.md",
-          "line": 153
-        },
-        {
           "path": "tools/reml/reference/package-manager-cli.md",
           "line": 140
         },
@@ -846,7 +855,7 @@
       "sources": [
         {
           "path": "libraries/plugins/extension-plugin-runtime.md",
-          "line": 1312
+          "line": 1295
         }
       ]
     },
@@ -862,7 +871,7 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 642
+          "line": 640
         }
       ]
     },
@@ -886,7 +895,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 640
+          "line": 638
         }
       ]
     },
@@ -902,7 +911,7 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 639
+          "line": 637
         }
       ]
     },
@@ -934,7 +943,7 @@
         },
         {
           "path": "spec/boundaries/dsl.md",
-          "line": 294
+          "line": 274
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
@@ -942,7 +951,7 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 682
+          "line": 680
         },
         {
           "path": "tools/reml/reference/registry-distribution.md",
@@ -1002,7 +1011,7 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 641
+          "line": 639
         }
       ]
     },
@@ -1014,7 +1023,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 633
+          "line": 631
         }
       ]
     },
@@ -1094,11 +1103,11 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 588
+          "line": 586
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 681
+          "line": 679
         },
         {
           "path": "tools/reml/reference/registry-distribution.md",
@@ -1142,7 +1151,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 576
+          "line": 574
         }
       ]
     },
@@ -1166,7 +1175,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 572
+          "line": 570
         }
       ]
     },
@@ -1190,7 +1199,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 568
+          "line": 566
         }
       ]
     },
@@ -1202,7 +1211,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 569
+          "line": 567
         }
       ]
     },
@@ -1214,7 +1223,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 575
+          "line": 573
         }
       ]
     },
@@ -1238,7 +1247,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 573
+          "line": 571
         }
       ]
     },
@@ -1262,7 +1271,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 571
+          "line": 569
         }
       ]
     },
@@ -1274,7 +1283,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 608
+          "line": 606
         }
       ]
     },
@@ -1286,7 +1295,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 570
+          "line": 568
         }
       ]
     },
@@ -1298,7 +1307,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 574
+          "line": 572
         }
       ]
     },
@@ -1310,7 +1319,7 @@
       "sources": [
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 562
+          "line": 560
         },
         {
           "path": "tools/reml/reference/registry-distribution.md",
@@ -1402,7 +1411,7 @@
       "sources": [
         {
           "path": "spec/control/effects.md",
-          "line": 844
+          "line": 859
         }
       ]
     },
@@ -1414,7 +1423,7 @@
       "sources": [
         {
           "path": "libraries/std/io/reference.md",
-          "line": 759
+          "line": 735
         }
       ]
     },
@@ -1426,7 +1435,7 @@
       "sources": [
         {
           "path": "libraries/std/concurrency/reference.md",
-          "line": 1138
+          "line": 979
         }
       ]
     },
@@ -1438,7 +1447,7 @@
       "sources": [
         {
           "path": "compiler/execution/reference/execution-modes.md",
-          "line": 23
+          "line": 24
         }
       ]
     },
@@ -1450,7 +1459,7 @@
       "sources": [
         {
           "path": "docs/guides/ffi/ffi-build-integration-guide.md",
-          "line": 20
+          "line": 120
         }
       ]
     },
@@ -1462,7 +1471,7 @@
       "sources": [
         {
           "path": "spec/boundaries/native-interop.md",
-          "line": 284
+          "line": 438
         }
       ]
     },
@@ -1474,7 +1483,7 @@
       "sources": [
         {
           "path": "compiler/execution/reference/execution-modes.md",
-          "line": 333
+          "line": 334
         }
       ]
     },
@@ -1486,7 +1495,7 @@
       "sources": [
         {
           "path": "compiler/execution/reference/execution-modes.md",
-          "line": 569
+          "line": 580
         }
       ]
     },
@@ -1498,7 +1507,31 @@
       "sources": [
         {
           "path": "compiler/execution/reference/execution-modes.md",
-          "line": 569
+          "line": 580
+        },
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 580
+        },
+        {
+          "path": "libraries/std/concurrency/reference.md",
+          "line": 160
+        }
+      ]
+    },
+    {
+      "form": "`reml run --memory-limit`",
+      "command_id": "run",
+      "implementation_stage": "implemented",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "docs/guides/dsl/conductor-pattern.md",
+          "line": 76
+        },
+        {
+          "path": "libraries/std/concurrency/reference.md",
+          "line": 727
         }
       ]
     },
@@ -1534,27 +1567,23 @@
         },
         {
           "path": "compiler/execution/reference/execution-modes.md",
-          "line": 27
+          "line": 28
         },
         {
           "path": "compiler/execution/reference/execution-modes.md",
-          "line": 29
+          "line": 30
         },
         {
           "path": "compiler/execution/reference/execution-modes.md",
-          "line": 73
+          "line": 74
         },
         {
           "path": "compiler/execution/reference/execution-modes.md",
-          "line": 112
+          "line": 113
         },
         {
           "path": "compiler/execution/reference/execution-modes.md",
-          "line": 667
-        },
-        {
-          "path": "compiler/execution/reference/execution-modes.md",
-          "line": 669
+          "line": 679
         },
         {
           "path": "compiler/execution/reference/execution-modes.md",
@@ -1562,7 +1591,11 @@
         },
         {
           "path": "compiler/execution/reference/execution-modes.md",
-          "line": 687
+          "line": 693
+        },
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 699
         },
         {
           "path": "docs/guides/compiler/webassembly.md",
@@ -1578,11 +1611,11 @@
         },
         {
           "path": "docs/reference/README.ja.md",
-          "line": 112
+          "line": 113
         },
         {
           "path": "docs/reference/README.md",
-          "line": 107
+          "line": 108
         },
         {
           "path": "docs/reference/project/code-style-guide.md",
@@ -1594,27 +1627,27 @@
         },
         {
           "path": "libraries/std/io/reference.md",
-          "line": 1193
+          "line": 1141
         },
         {
           "path": "libraries/std/io/reference.md",
-          "line": 1201
+          "line": 1149
         },
         {
           "path": "libraries/std/text/reference.md",
-          "line": 1466
+          "line": 1500
         },
         {
           "path": "spec/boundaries/native-interop.md",
-          "line": 284
+          "line": 438
         },
         {
           "path": "spec/control/effects.md",
-          "line": 858
+          "line": 873
         },
         {
           "path": "spec/control/effects.md",
-          "line": 858
+          "line": 873
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
@@ -1626,15 +1659,19 @@
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 527
+          "line": 525
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 688
+          "line": 686
         },
         {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 700
+          "line": 698
+        },
+        {
+          "path": "tools/reml/reference/package-manager-cli.md",
+          "line": 723
         }
       ]
     },
@@ -1646,7 +1683,7 @@
       "sources": [
         {
           "path": "libraries/std/concurrency/reference.md",
-          "line": 1155
+          "line": 996
         }
       ]
     },
@@ -1737,12 +1774,8 @@
           "line": 234
         },
         {
-          "path": "libraries/std/tools/reference.md",
-          "line": 274
-        },
-        {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 556
+          "line": 554
         }
       ]
     },
@@ -1753,12 +1786,8 @@
       "current_owner": "tools/reml",
       "sources": [
         {
-          "path": "libraries/std/tools/reference.md",
-          "line": 270
-        },
-        {
           "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 511
+          "line": 509
         }
       ]
     },
@@ -1770,7 +1799,7 @@
       "sources": [
         {
           "path": "libraries/std/io/reference.md",
-          "line": 132
+          "line": 125
         }
       ]
     },
@@ -1782,7 +1811,19 @@
       "sources": [
         {
           "path": "libraries/std/io/reference.md",
-          "line": 224
+          "line": 203
+        }
+      ]
+    },
+    {
+      "form": "`reml test --engine mir`",
+      "command_id": "test",
+      "implementation_stage": "experimental",
+      "current_owner": "tools/reml",
+      "sources": [
+        {
+          "path": "libraries/std/concurrency/reference.md",
+          "line": 541
         }
       ]
     },
@@ -1818,7 +1859,7 @@
       "sources": [
         {
           "path": "libraries/std/io/reference.md",
-          "line": 192
+          "line": 173
         }
       ]
     },
@@ -1847,22 +1888,6 @@
       ]
     },
     {
-      "form": "`reml test --update-snapshots --id TEST_ID --snapshot-name NAME --candidate FILE SOURCE`",
-      "command_id": "test",
-      "implementation_stage": "experimental",
-      "current_owner": "tools/reml",
-      "sources": [
-        {
-          "path": "libraries/std/tools/reference.md",
-          "line": 272
-        },
-        {
-          "path": "tools/reml/reference/package-manager-cli.md",
-          "line": 554
-        }
-      ]
-    },
-    {
       "form": "`reml test`",
       "command_id": "test",
       "implementation_stage": "experimental",
@@ -1870,7 +1895,11 @@
       "sources": [
         {
           "path": "compiler/execution/reference/execution-modes.md",
-          "line": 636
+          "line": 532
+        },
+        {
+          "path": "compiler/execution/reference/execution-modes.md",
+          "line": 648
         },
         {
           "path": "docs/reference/ecosystem/community-content.md",
@@ -1878,7 +1907,7 @@
         },
         {
           "path": "libraries/std/io/reference.md",
-          "line": 1133
+          "line": 1075
         },
         {
           "path": "tools/reference/developer-toolchain.md",
@@ -2118,7 +2147,7 @@
       "sources": [
         {
           "path": "libraries/std/text/reference.md",
-          "line": 884
+          "line": 930
         }
       ]
     },
@@ -2130,15 +2159,15 @@
       "sources": [
         {
           "path": "compiler/execution/reference/execution-modes.md",
-          "line": 23
+          "line": 24
         },
         {
           "path": "compiler/execution/reference/execution-modes.md",
-          "line": 269
+          "line": 270
         },
         {
           "path": "compiler/execution/reference/execution-modes.md",
-          "line": 274
+          "line": 275
         },
         {
           "path": "docs/README.ja.md",
@@ -2182,15 +2211,15 @@
         },
         {
           "path": "docs/reference/project/glossary.md",
+          "line": 232
+        },
+        {
+          "path": "docs/reference/project/glossary.md",
           "line": 233
         },
         {
           "path": "docs/reference/project/glossary.md",
-          "line": 234
-        },
-        {
-          "path": "docs/reference/project/glossary.md",
-          "line": 245
+          "line": 241
         },
         {
           "path": "libraries/plugins/core-parse/reference.md",

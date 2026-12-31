@@ -7,8 +7,6 @@
 //!
 //! See `docs/spec/3-10-core-dsl-foundation.md` for the original DSL foundation design.
 
-/// Minimal actor execution API.
-pub mod actor;
 /// Minimal garbage collection and root management API.
 pub mod gc;
 /// Object model and dispatch API.
@@ -24,11 +22,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 use crate::prelude::ensure::{DiagnosticSeverity, GuardDiagnostic, IntoDiagnostic};
-pub use crate::runtime::async_bridge::ActorSystem;
-pub use actor::{
-    Actor, ActorDefinition, ActorError, ActorErrorKind, MailboxBridge, SupervisionBridge,
-    SupervisorSpec,
-};
 pub use gc::{Gc, GcError, GcErrorKind, GcHeap, GcRef, GcStrategy, RootScope};
 pub use object::{
     ClassBuilder, DispatchError, DispatchErrorKind, DispatchKind, DispatchTable, MethodCache,

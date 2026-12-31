@@ -217,18 +217,6 @@ enum MaterializedIterValues<'a> {
 }
 
 #[cfg(feature = "iter_ffi_exports")]
-pub(crate) unsafe fn is_owned_materialized_iter(iter_ptr: *mut c_void) -> bool {
-    if iter_ptr.is_null() {
-        return false;
-    }
-    match unsafe { materialized_iter_values(iter_ptr) } {
-        MaterializedIterValues::Owned(_) => true,
-        MaterializedIterValues::Unsupported => unsafe { legacy_list_iter_view(iter_ptr) }.is_some(),
-        _ => false,
-    }
-}
-
-#[cfg(feature = "iter_ffi_exports")]
 pub(crate) unsafe fn is_bare_materialized_iter(iter_ptr: *mut c_void) -> bool {
     !iter_ptr.is_null()
         && unsafe { *(iter_ptr as *const u64) } == REML_COLLECTIONS_ITER_HANDLE_MAGIC

@@ -44,10 +44,10 @@ Keep shared types, constants, declarations, and re-exports in the [public entry 
 
 | Area | Implementation | What to check |
 | --- | --- | --- |
-| Value inspection and permissions | [inspect_abi](src/inspect_abi.rs), [schema_abi](src/schema_abi.rs), [capability_abi_decode](src/capability_abi_decode.rs), [runtime_bridge_abi](src/runtime_bridge_abi.rs) | Separate handle registration, data conversion, and permission checks. |
+| Value inspection and permissions | [capability_abi_decode](src/capability_abi_decode.rs) | Separate data conversion from permission checks. |
 | Native values | [native_value_ownership](src/native_value_ownership.rs), [native_value_access](src/native_value_access.rs), [native_value_codec](src/native_value_codec.rs) | Separate retaining and releasing references, field access, and byte conversion. |
 | Strings, numbers, and collections | [text_conversion_abi](src/text_conversion_abi.rs), [text_bytes_abi](src/text_bytes_abi.rs), [lowering_scalar_abi](src/lowering_scalar_abi.rs), [collections_iter_owner](src/collections_iter_owner.rs) | Preserve the order in which iterators and private state are released. |
-| Diagnostics and auditing | [diagnostic_payload_abi](src/diagnostic_payload_abi.rs), [audit_context_abi](src/audit_context_abi.rs), [diagnostics](src/diagnostics/mod.rs), [diagnostics_fallback](src/diagnostics/diagnostic_api.rs) | Separate event recording from diagnostic construction. Test both feature configurations. |
+| Diagnostics and auditing | [diagnostic_payload_abi](src/diagnostic_payload_abi.rs), [diagnostics](src/diagnostics/mod.rs), [diagnostics_fallback](src/diagnostics/diagnostic_api.rs) | Separate event recording from diagnostic construction. Test both feature configurations. |
 | System, I/O, and concurrency | `src/*_abi.rs` | Manage tasks, processes, and streams on the host side. |
 | Tests | [runtime_tests](src/runtime_tests/), module unit tests | Check ownership, release, and rejection behavior. |
 

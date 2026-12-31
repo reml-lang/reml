@@ -69,7 +69,7 @@
 | 互換性破綻 | `TargetProfile`、`DslCapabilityProfile` の更新が後方互換性を損なう恐れがある | 互換性ポリシーをRFCで事前審議し、`allow-abi-drift` 等の緩和策を提供する |
 | セキュリティ脆弱性 | レジストリ/CLIが攻撃に晒される | 署名・監査ログを義務化し、セキュリティレビューを標準化する |
 
-これらのリスクと、[技術リスクへの対応](#21-技術リスク軽減)、[CLIのビルド・互換性処理](../../../tools/reml/reference/package-manager-cli.md#33-reml-build)、[DSL profileの契約](../../../libraries/std/system/reference.md#27-stdsystemruntime-dsl-capability-utility)、[レジストリのセキュリティ・監査](../../../tools/reml/reference/registry-distribution.md#6-セキュリティ監査)との対応は実行台帳F649に残す。性能の評価基準、互換性の緩和条件、署名・監査の適用範囲をそれぞれ照合する。
+これらのリスクと、[技術リスクへの対応](#21-技術リスク軽減)、[CLIのビルド・互換性処理](../../../tools/reml/reference/package-manager-cli.md#33-reml-build)、[DSL profileの契約](../../../runtime/reference/diagnostics-audit-capabilities.md#27-stdsystemruntime-dsl-capability-utility)、[レジストリのセキュリティ・監査](../../../tools/reml/reference/registry-distribution.md#6-セキュリティ監査)との対応は実行台帳F649に残す。性能の評価基準、互換性の緩和条件、署名・監査の適用範囲をそれぞれ照合する。
 
 <a name="12-市場リスク"></a>
 
@@ -202,14 +202,14 @@ fail closedと、decisionの `fail` は区別する。必須fieldの欠落など
 
 | 項目 | 規則 |
 | --- | --- |
-| 操作ログ | `std.system.audit`（[std.system](../../../libraries/std/system/reference.md)）を利用し、CLI/レジストリ/ツールチェーンの操作ログを保持する |
+| 操作ログ | [監査の記録](../../../runtime/reference/diagnostics-audit-capabilities.md)を使い、CLI/レジストリ/ツールチェーンの操作ログを保持する |
 | 保持期間 | 180日 |
 | 延長が必要な場合 | リクエストを受け付ける |
 | プラグイン監査 | 拡張プラグインの監査契約を参照し、Capability ごとに責任者を割り当てる方針とする |
 
 旧参照先 `../notes/dsl/dsl-plugin-roadmap.md` に相当する運営手順と、責任者の割り当ては実行台帳F657に残す。
 
-[監査policyの契約](../../../libraries/std/system/reference.md#8-stdsystemaudit-auditerror-と-auditpolicy)、[CLIの監査ログ](../../../tools/reml/reference/package-manager-cli.md#52-監査ログ)、[レジストリの監査イベント](../../../tools/reml/reference/registry-distribution.md#61-監査イベント)、[拡張プラグインの監査](../../../libraries/plugins/extension-plugin-runtime.md#5-監査診断失敗分類)も読み合わせる。記録内容、保持・延長の適用、プラグインごとの方針と責任者をそれぞれ照合する。
+[監査policyの契約](../../../runtime/reference/diagnostics-audit-capabilities.md#8-stdsystemaudit-auditerror-と-auditpolicy)、[CLIの監査ログ](../../../tools/reml/reference/package-manager-cli.md#52-監査ログ)、[レジストリの監査イベント](../../../tools/reml/reference/registry-distribution.md#61-監査イベント)、[拡張プラグインの監査](../../../libraries/plugins/extension-plugin-runtime.md#5-監査診断失敗分類)も読み合わせる。記録内容、保持・延長の適用、プラグインごとの方針と責任者をそれぞれ照合する。
 
 <a name="42-データプライバシー"></a>
 
@@ -232,7 +232,7 @@ fail closedと、decisionの `fail` は区別する。必須fieldの欠落など
 | コミュニティイベントの参加登録データ | 本節の12ヶ月。 |
 | リージョンごとのレジストリデータ | [レジストリの `retention_policy`](../../../tools/reml/reference/registry-distribution.md#43-ライセンスと法令遵守)で示す。 |
 
-匿名化、ハッシュ化、暗号化それぞれの適用条件と、[監査の匿名化・秘匿化](../../../libraries/std/system/reference.md#13-stdsystemaudit-プライバシー保護とセキュリティ)、[digest等の適用範囲](../../../libraries/std/crypto-identity/reference.md#1-適用範囲)、[Community章のフィードバック収集](community-content.md#23-フィードバック収集)との対応は実行台帳F658に残す。匿名化とハッシュ化・鍵の関係、廃棄の対象・起算、共有の同意をそれぞれ照合する。
+匿名化、ハッシュ化、暗号化それぞれの適用条件と、[監査の匿名化・秘匿化](../../../runtime/reference/diagnostics-audit-capabilities.md#13-stdsystemaudit-プライバシー保護とセキュリティ)、[digest等の適用範囲](../../../libraries/std/crypto-identity/reference.md#1-適用範囲)、[Community章のフィードバック収集](community-content.md#23-フィードバック収集)との対応は実行台帳F658に残す。匿名化とハッシュ化・鍵の関係、廃棄の対象・起算、共有の同意をそれぞれ照合する。
 
 <a name="43-コンプライアンス報告"></a>
 

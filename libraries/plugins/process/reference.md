@@ -55,7 +55,7 @@ pub type ProcessCapability = {
 | `ProcessHandle` / `ThreadHandle` | OS 依存ハンドルをラップする。`Drop` 時の自動解放は行わず、明示的解放を推奨する |
 | `Signal` | [std.platform](../../std/platform/reference.md#35-signal) の `std.platform.system.signal` を正準とする |
 
-ここで示す関数 field と、[std.system §21.1](../../std/system/reference.md#211-capabilityhandle) の公開 opaque `ProcessCapability` の対応は、実行台帳の F678で追跡する。同課題では、上表の低レベルハンドルと、[std.platform §3.4](../../std/platform/reference.md#34-process)の公開 `ProcessHandle` の所有・drop・操作ごとの借用や消費も照合する。
+ここで示す関数 field と、[std.system §21.1](../../../runtime/reference/diagnostics-audit-capabilities.md#211-capabilityhandle) の公開 opaque `ProcessCapability` の対応は、実行台帳の F678で追跡する。同課題では、上表の低レベルハンドルと、[std.platform §3.4](../../std/platform/reference.md#34-process)の公開 `ProcessHandle` の所有・drop・操作ごとの借用や消費も照合する。
 
 <a name="2-プロセス生成と監査"></a>
 
@@ -83,7 +83,7 @@ pub enum StdioSpec = Inherit | Null | Pipe | File(Path)
 | 監査ログ | `AuditContext` を利用し、プロセス ID・コマンドライン・終了コードを記録する |
 | `CapabilitySecurity.effect_scope` | `audit` を含めることを推奨する |
 
-`Command.env` と `spawn_process` の第2引数 `Environment` の関係、[`std.platform`](../../std/platform/reference.md)の公開 `Command` / `SpawnOptions` との変換、追加のblocking効果を要する条件は、実行台帳の F679で追跡する。監査contextとキーの正本は [std.system §12](../../std/system/reference.md#12-stdsystemaudit-platform-監査コンテキスト)を参照し、イベント・記録時点・失敗時の情報は F680 で照合する。
+`Command.env` と `spawn_process` の第2引数 `Environment` の関係、[`std.platform`](../../std/platform/reference.md)の公開 `Command` / `SpawnOptions` との変換、追加のblocking効果を要する条件は、実行台帳の F679で追跡する。監査contextとキーの正本は [std.system §12](../../../runtime/reference/diagnostics-audit-capabilities.md#12-stdsystemaudit-platform-監査コンテキスト)を参照し、イベント・記録時点・失敗時の情報は F680 で照合する。
 
 <a name="21-spawn_process-の動作例"></a>
 

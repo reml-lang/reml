@@ -370,25 +370,6 @@ impl Parameter {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MigrationPlan<T> {
-    pub steps: Vec<T>,
-    pub fail_at: Option<usize>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MigrationReport {
-    pub applied_steps: usize,
-    pub committed: bool,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MigrationError {
-    pub code: &'static str,
-    pub failed_step: Option<usize>,
-    pub rolled_back: bool,
-}
-
 #[derive(Debug)]
 enum ResourceState {
     Connection,
@@ -923,38 +904,6 @@ impl InMemoryDbProvider {
         T::decode_row(row)
     }
 
-    pub fn apply_migration<T>(
-        &self,
-        connection: &mut Connection,
-        plan: &MigrationPlan<T>,
-        deadline: Instant,
-    ) -> Result<MigrationReport, MigrationError> {
-        self.validate_token(connection.token(), ResourceKind::Connection)
-            .map_err(|_| MigrationError {
-                code: "official.db.migration.invalid_connection",
-                failed_step: None,
-                rolled_back: true,
-            })?;
-        if deadline <= Instant::now() {
-            return Err(MigrationError {
-                code: "official.db.migration.deadline_exceeded",
-                failed_step: None,
-                rolled_back: true,
-            });
-        }
-        if let Some(index) = plan.fail_at.filter(|index| *index < plan.steps.len()) {
-            return Err(MigrationError {
-                code: "official.db.migration.step_failed",
-                failed_step: Some(index),
-                rolled_back: true,
-            });
-        }
-        Ok(MigrationReport {
-            applied_steps: plan.steps.len(),
-            committed: true,
-        })
-    }
-
     /// Fixture constructor for a statement owner until the query API is connected.
     pub fn fixture_statement(&self) -> Statement {
         let id = self.insert(ResourceState::Statement(PreparedStatement::new("fixture")));
@@ -1085,9 +1034,7 @@ enum OfficialDbAbiValue {
     Decoded(Vec<u8>),
     ExecuteResult(ExecuteResult),
     TransactionCallback(fn(&mut Transaction) -> Result<Vec<u8>, DbError>),
-    MigrationPlan(MigrationPlan<Vec<u8>>),
     DbResult(Result<Box<OfficialDbAbiValue>, DbError>),
-    MigrationResult(Result<MigrationReport, MigrationError>),
     Health(DbHealth),
     Unit,
 }
@@ -1341,43 +1288,6 @@ pub extern "C" fn official_db_query_close_v1(rows: *mut c_void) -> *mut c_void {
                 .close_query(rows)
                 .map(|()| OfficialDbAbiValue::Unit),
         )
-    })
-}
-
-#[export_name = "reml_official_db_migration_apply_v1"]
-pub extern "C" fn official_db_migration_apply_v1(
-    connection: *mut c_void,
-    plan: *mut c_void,
-    deadline: *mut c_void,
-) -> *mut c_void {
-    catch_abi(|| unsafe {
-        let Some(mut connection) = with_abi_value(connection, |value| match value {
-            OfficialDbAbiValue::Connection(connection) => {
-                let identity = connection.resource_identity();
-                Some(Connection::new(identity.id, identity.provider_generation))
-            }
-            _ => None,
-        })
-        .flatten() else {
-            return abi_boundary_error();
-        };
-        let Some(plan) = with_abi_value(plan, |value| match value {
-            OfficialDbAbiValue::MigrationPlan(value) => Some(value.clone()),
-            _ => None,
-        })
-        .flatten() else {
-            return abi_boundary_error();
-        };
-        let Some(deadline) = with_abi_value(deadline, |value| match value {
-            OfficialDbAbiValue::Deadline(Some(value)) => Some(*value),
-            _ => None,
-        })
-        .flatten() else {
-            return abi_boundary_error();
-        };
-        abi_value(OfficialDbAbiValue::MigrationResult(
-            ABI_PROVIDER.apply_migration(&mut connection, &plan, deadline),
-        ))
     })
 }
 
@@ -1731,52 +1641,6 @@ pub extern "C" fn official_db_transaction_with_transaction_v1(
     })
 }
 
-/// Exposes the P30 `std.db.migration` ABI as versioned `reml-official-db` 0.1 package symbols
-/// with the original payload semantics.
-#[export_name = "reml_official_db_migration_validate_migration_v1"]
-pub extern "C" fn official_db_migration_validate_migration_v1(
-    old: *mut c_void,
-    new: *mut c_void,
-) -> *mut c_void {
-    crate::reml_runtime_migration_validate_migration(old, new)
-}
-
-#[export_name = "reml_official_db_migration_render_summary_v1"]
-pub extern "C" fn official_db_migration_render_summary_v1(
-    diff: *mut c_void,
-    format: *mut c_void,
-) -> crate::parse::ffi::reml_string_t {
-    crate::reml_runtime_migration_render_summary(diff, format)
-}
-
-#[export_name = "reml_official_db_migration_diff_to_table_v2"]
-pub extern "C" fn official_db_migration_diff_to_table_v2(diff: *mut c_void) -> *mut c_void {
-    crate::reml_runtime_migration_diff_to_table(diff)
-}
-
-#[export_name = "reml_official_db_migration_verify_migration_v1"]
-pub extern "C" fn official_db_migration_verify_migration_v1(
-    old_data: crate::parse::ffi::reml_string_t,
-    new_data: crate::parse::ffi::reml_string_t,
-    schema: *mut c_void,
-) -> *mut c_void {
-    crate::reml_runtime_migration_verify_migration(old_data, new_data, schema)
-}
-
-#[export_name = "reml_official_db_migration_backup_before_migration_v1"]
-pub extern "C" fn official_db_migration_backup_before_migration_v1(
-    schema: *mut c_void,
-    data: crate::parse::ffi::reml_string_t,
-    backup_path: *mut c_void,
-) -> *mut c_void {
-    crate::reml_runtime_migration_backup_before_migration(schema, data, backup_path)
-}
-
-#[export_name = "reml_official_db_migration_rollback_migration_v1"]
-pub extern "C" fn official_db_migration_rollback_migration_v1(backup: *mut c_void) -> *mut c_void {
-    crate::reml_runtime_migration_rollback_migration(backup)
-}
-
 /// Releases a package ABI handle once and fails closed with zero for stale or null handles.
 #[export_name = "reml_official_db_value_release_v1"]
 pub extern "C" fn official_db_value_release_v1(value: *mut c_void) -> u8 {
@@ -1867,42 +1731,6 @@ mod tests {
             Parameter::named("bad-name!").unwrap_err().kind,
             DbErrorKind::InvalidParameter
         );
-    }
-
-    #[test]
-    fn migration_commits_or_rolls_back_without_partial_state() {
-        let provider = InMemoryDbProvider::new();
-        let mut connection = provider
-            .connect(
-                &SecretText::new("memory:migration"),
-                &ConnectOptions::default(),
-            )
-            .expect("connect");
-        let deadline = Instant::now() + Duration::from_secs(1);
-        let report = provider
-            .apply_migration(
-                &mut connection,
-                &MigrationPlan {
-                    steps: vec!["one", "two"],
-                    fail_at: None,
-                },
-                deadline,
-            )
-            .expect("apply");
-        assert_eq!(report.applied_steps, 2);
-        assert!(report.committed);
-        let failure = provider
-            .apply_migration(
-                &mut connection,
-                &MigrationPlan {
-                    steps: vec!["one", "two"],
-                    fail_at: Some(1),
-                },
-                deadline,
-            )
-            .unwrap_err();
-        assert_eq!(failure.failed_step, Some(1));
-        assert!(failure.rolled_back);
     }
 
     #[test]
@@ -2116,7 +1944,7 @@ mod tests {
     }
 
     #[test]
-    fn versioned_package_abi_covers_pool_query_and_migration_matrix() {
+    fn versioned_package_abi_covers_pool_and_query_matrix() {
         unsafe fn take_ok(pointer: *mut c_void) -> OfficialDbAbiValue {
             let value = unsafe { take_abi_value(pointer) }.expect("live ABI result");
             let OfficialDbAbiValue::DbResult(Ok(value)) = value else {
@@ -2180,28 +2008,6 @@ mod tests {
             OfficialDbAbiValue::Unit
         ));
 
-        let connection = ABI_PROVIDER
-            .connect(
-                &SecretText::new("memory:abi-migration"),
-                &ConnectOptions::default(),
-            )
-            .expect("migration connection");
-        let connection = abi_value(OfficialDbAbiValue::Connection(connection));
-        let plan = abi_value(OfficialDbAbiValue::MigrationPlan(MigrationPlan {
-            steps: vec![b"one".to_vec(), b"two".to_vec()],
-            fail_at: None,
-        }));
-        let deadline = abi_value(OfficialDbAbiValue::Deadline(Some(
-            Instant::now() + Duration::from_secs(1),
-        )));
-        let migration = official_db_migration_apply_v1(connection, plan, deadline);
-        let migration = unsafe { take_abi_value(migration) }.expect("migration result");
-        let OfficialDbAbiValue::MigrationResult(Ok(report)) = migration else {
-            panic!("migration report")
-        };
-        assert_eq!(report.applied_steps, 2);
-        assert!(report.committed);
-
         assert!(matches!(
             unsafe { take_ok(official_db_close_v1(statement)) },
             OfficialDbAbiValue::Unit
@@ -2211,21 +2017,9 @@ mod tests {
             OfficialDbAbiValue::Unit
         ));
 
-        for handle in [
-            url,
-            pool_options,
-            no_deadline,
-            parameter,
-            encoded,
-            plan,
-            deadline,
-        ] {
+        for handle in [url, pool_options, no_deadline, parameter, encoded] {
             assert_eq!(official_db_value_release_v1(handle), 1);
         }
-        assert!(matches!(
-            unsafe { take_ok(official_db_close_v1(connection)) },
-            OfficialDbAbiValue::Unit
-        ));
     }
 
     #[test]

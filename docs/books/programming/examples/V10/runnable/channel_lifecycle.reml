@@ -1,0 +1,22 @@
+module Book.V10.ChannelLifecycle
+
+use std.concurrency.channel as Channel
+
+fn is_pending(receiver: Receiver<int>) -> bool {
+  match Channel.try_receive(receiver) with
+    | Ok(TryReceiveState.Pending) -> true
+    | _ -> false
+}
+
+fn main() -> int {
+  let (sender, receiver) = Channel.bounded(1)
+  let accepted = Result.is_ok(Channel.try_send(sender, 7))
+  let rejected = Result.is_err(Channel.try_send(sender, 8))
+  let first = match Channel.try_receive(receiver) with
+    | Ok(TryReceiveState.Item(value)) -> value
+    | _ -> 0
+  let empty = is_pending(receiver)
+  Channel.close(sender)
+  let closed = !is_pending(receiver)
+  if accepted && rejected && first == 7 && empty && closed then 0 else 1
+}

@@ -26,7 +26,7 @@ use super::super::{
     move_sync_component, native_callback_context_record, native_closure_signature,
     native_io_diagnostic_result, native_io_error_result, native_parameter_ownership,
     native_record_boundary_plan, native_result_callback_error, native_service_handler_index,
-    native_source_callback_symbol, normalize_boxed_number, normalize_darwin_arm64_string_call_arg,
+    normalize_boxed_number,
     panic_flow, prepare_binding_ownership, propagating_io_symbol, register_call_decl,
     register_direct_call_decl, register_refcount_decls, register_unbox_decl,
     release_borrowed_call_temporary, release_inline_arc, release_native_record_result,
@@ -34,7 +34,7 @@ use super::super::{
     sanitize_llvm_ident, typed_closure, uses_collection_value_ptr_abi, uses_collection_void_result_abi,
     uses_native_launch_id, uses_owned_boxed_closure_result_abi, EmittedValue,
     LayoutBundleUse, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, MirExprKind,
-    NativeRecordBoundaryPlan, RecordBoundaryConversion, StdApiId, CHECK_CAPABILITY_SYMBOL,
+    NativeRecordBoundaryPlan, RecordBoundaryConversion, StdApiId,
     INTRINSIC_CALL, INTRINSIC_DEC_REF, INTRINSIC_INC_REF, INTRINSIC_TAKE_UNBOX_STRING,
     INTRINSIC_UNBOX_BOOL, INTRINSIC_UNBOX_I64, INTRINSIC_UNBOX_STRING,
 };
@@ -1767,9 +1767,7 @@ fn direct(
             || panic_flow::resource_callback_can_panic(&call_name)
             || matches!(
                 call_name.as_str(),
-                "reml_std_concurrency_actor_ask"
-                    | "reml_std_concurrency_actor_ask_with"
-                    | "reml_std_concurrency_task_first_ok_v1"
+                "reml_std_concurrency_task_first_ok_v1"
                     | "reml_std_concurrency_task_race_v2"
                     | "reml_std_concurrency_task_sleep_v1"
                     | "reml_std_concurrency_task_spawn_supervised"
@@ -2318,15 +2316,8 @@ fn direct_parameter_types(call_name: &str, ssa: &LlvmBuilder) -> Option<Vec<Stri
         Some(vec![ssa.pointer_type(), "i64".into(), ssa.pointer_type()])
     } else if matches!(
         call_name,
-        "reml_std_concurrency_actor_create_channel" | "reml_std_concurrency_actor_channel_metrics"
-    ) {
-        native_closure_signature(call_name, ssa).map(|(parameters, _)| parameters)
-    } else if matches!(
-        call_name,
         super::observe::FIELD
             | super::observe::ERROR
-            | "reml_std_system_runtime_describe_v1"
-            | CHECK_CAPABILITY_SYMBOL
     ) {
         native_closure_signature(call_name, ssa).map(|(parameters, _)| parameters)
     } else if call_name.starts_with("reml_std_interop_c_string_")
@@ -2346,39 +2337,6 @@ fn direct_parameter_types(call_name: &str, ssa: &LlvmBuilder) -> Option<Vec<Stri
             | "reml_std_encode_json_number_v1"
             | "reml_std_encode_json_object_v1"
             | "reml_std_encode_json_string_v1"
-            | "reml_std_encode_manifest_declared_effects_v1"
-            | "reml_std_encode_manifest_iter_dsl_v1"
-            | "reml_std_encode_manifest_load_manifest_v1"
-            | "reml_std_encode_manifest_update_dsl_signature_v1"
-            | "reml_std_encode_manifest_validate_manifest_v1"
-            | "reml_std_encode_schema_apply_patch_v1"
-            | "reml_std_encode_schema_as_metric_v1"
-            | "reml_std_encode_schema_auto_fix_quality_issues_v1"
-            | "reml_std_encode_schema_auto_version_schema_v1"
-            | "reml_std_encode_schema_auto_version_schema_v2"
-            | "reml_std_encode_schema_check_compatibility_v1"
-            | "reml_std_encode_schema_check_compatibility_v2"
-            | "reml_std_encode_schema_combine_patches_v1"
-            | "reml_std_encode_schema_merge_patches_v1"
-            | "reml_std_encode_schema_diff_v1"
-            | "reml_std_encode_schema_identity_patch_v1"
-            | "reml_std_encode_schema_infer_schema_v1"
-            | "reml_std_encode_schema_intersect_schemas_v1"
-            | "reml_std_encode_schema_map_schema_v1"
-            | "reml_std_encode_schema_prepare_mapping_v1"
-            | "reml_std_encode_schema_apply_mapping_v1"
-            | "reml_std_encode_schema_merge_stats_v1"
-            | "reml_std_encode_schema_plan_v1"
-            | "reml_std_encode_schema_project_schema_v1"
-            | "reml_std_encode_schema_replace_field_type_v1"
-            | "reml_std_encode_schema_schema_v1"
-            | "reml_std_encode_schema_set_description_v1"
-            | "reml_std_encode_schema_set_required_v1"
-            | "reml_std_encode_schema_transform_data_v1"
-            | "reml_std_encode_schema_transform_data_v2"
-            | "reml_std_encode_schema_union_schemas_v1"
-            | "reml_std_encode_schema_update_stats_v1"
-            | "reml_std_encode_schema_validate_data_quality_v1"
     ) {
         native_closure_signature(call_name, ssa).map(|(parameters, _)| parameters)
     } else if call_name.starts_with("reml_official_db_")
@@ -2434,16 +2392,11 @@ fn direct_abi(call_name: &str, ssa: &LlvmBuilder) -> DirectAbi {
         || call_name.starts_with("reml_official_text_")
         || matches!(
             call_name,
-            "Test_u002Eassert_eq"
-                | "Test_u002Ematcher_u002Eexact"
-                | "reml_std_testing_assert_equal_v1"
+            "reml_std_testing_assert_equal_v1"
                 | "reml_std_testing_assert_match_v1"
                 | ASSERTION_MISMATCH_SYMBOL
                 | "reml_std_encode_json_number_v1"
                 | "reml_official_db_query_bind_v2"
-                | "reml_std_concurrency_actor_reply"
-                | "reml_std_concurrency_actor_tell"
-                | "reml_std_concurrency_actor_send"
                 | "reml_std_concurrency_channel_send"
                 | "reml_std_concurrency_channel_try_send"
                 | "reml_std_concurrency_sync_mutex"
@@ -2592,7 +2545,7 @@ fn prepare_direct_argument(
     let force_this_arg = force_ptr_abi
         || (matches!(
             call_name,
-            "Test_u002Eassert_eq_case" | "Test_u002Eassert_round_trip_case"
+            "Test_u002Eassert_round_trip_case"
         ) && index >= 1);
     let arg_ty = if force_this_arg {
         ssa.pointer_type()
@@ -2705,18 +2658,9 @@ fn prepare_pointer_argument(
             return;
         }
     }
-    let actor_payload = index == 1
-        && matches!(
-            call_name,
-            "reml_std_concurrency_actor_tell"
-                | "reml_std_concurrency_actor_reply"
-                | "reml_std_concurrency_actor_send"
-        );
-    // Actorのメッセージと返信は保持・転送するだけで、型の内部表現を解釈しない。
     // Readerの具体型はコールバックだけが解釈する。ニュータイプの内部レコードも構造順で保持する。
     let buffered_reader = index == 0 && call_name == "reml_std_io_buffered_with_reader_v3";
     let record_plan = if preserves_list_pop_front_payload_layout(call_name)
-        || actor_payload
         || buffered_reader
         || stored_value
     {
@@ -2811,18 +2755,8 @@ fn prepare_scalar_argument(
     }
     value =
         coerce_emitted_value_to_llvm_type(value, &arg_ty, arg_source_ty, ssa, "direct call arg");
-    let needs_darwin_arm64_string_abi = call_name == "Lsp_u002Ediagnostic_related"
-        && matches!(index, 2 | 3 | 5)
-        && arg_ty == ssa.string_type()
-        && ssa.type_mapping.data_layout().description.contains("Fn32");
-    if needs_darwin_arm64_string_abi {
-        value = normalize_darwin_arm64_string_call_arg(value, ssa);
-        prepared.instrs.extend(value.instrs);
-        prepared.call_args.push((value.ty, value.operand));
-    } else {
-        prepared.instrs.extend(value.instrs);
-        prepared.call_args.push((arg_ty, value.operand));
-    }
+    prepared.instrs.extend(value.instrs);
+    prepared.call_args.push((arg_ty, value.operand));
     if let Some(operand) = borrowed_raw_string_operand {
         // When a nested call returning an owned `Str` supplies a borrowed argument,
         // release the buffer owner after the argument is consumed.
@@ -2914,7 +2848,7 @@ fn invoke_direct(
     let should_declare = !ssa.has_function_name(call_name)
         && !call_name.starts_with("__reml_module_binding_cached__");
     let target = if should_declare {
-        native_source_callback_symbol(call_name)
+        call_name
     } else {
         call_name
     };
@@ -2956,7 +2890,7 @@ fn convert_direct_result(
     let record_result_plan = if ssa.is_parse_result(ty)
         || matches!(
             call_name,
-            "reml_std_parse_parse_prefix_v1" | "reml_std_system_cli_parse" | "reml_std_io_log_io"
+            "reml_std_parse_parse_prefix_v1" | "reml_std_system_cli_parse"
         ) {
         // 実装がすでにReml側の配置で値を返すため、ここで並べ替えない。
         None

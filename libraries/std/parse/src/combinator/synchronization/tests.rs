@@ -1,6 +1,5 @@
 //! Compares synchronization search, restoration, and ownership with the original.
 use super::super::*;
-use std::panic::{catch_unwind, AssertUnwindSafe};
 fn run(text: &str, child: Parser<()>) -> (Reply<()>, usize) {
     let mut state = ParseState::new(
         text,

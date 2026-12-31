@@ -51,10 +51,6 @@ fn record_boundary_plan_preserves_result_and_nullable_option_branches() {
         Some(Plan::List(Box::new(Plan::Record("IoError".into()))))
     );
     assert_eq!(
-        Plan::for_type("ExecutionPlanDigest"),
-        Some(Plan::Record("ExecutionPlan".into()))
-    );
-    assert_eq!(
         Plan::for_type("CollectOutcome<List<IoError>>"),
         Some(Plan::Record("CollectOutcome".into()))
     );
@@ -331,31 +327,6 @@ fn structural_records_are_released_as_reml_arc_aggregates() {
         "ForeignFunction"
     ));
     assert!(super::super::is_reml_rc_aggregate_type_token("[FfiType]"));
-    assert!(super::super::is_reml_rc_aggregate_type_token(
-        "MigrationPlan<Json>"
-    ));
-    assert!(super::super::is_reml_rc_aggregate_type_token(
-        "MigrationCost"
-    ));
-    assert!(super::super::is_reml_rc_aggregate_type_token(
-        "BackupHandle"
-    ));
-    assert!(super::super::is_reml_rc_aggregate_type_token(
-        "TestMatcher<Int>"
-    ));
-    assert!(super::super::is_reml_rc_aggregate_type_token("TestAt"));
-    assert!(super::super::is_reml_rc_aggregate_type_token(
-        "ParserErrorExpectation"
-    ));
-    assert!(super::super::is_reml_rc_aggregate_type_token(
-        "ParserGoldenCase"
-    ));
-    assert!(super::super::is_reml_rc_aggregate_type_token(
-        "ParserExpectation<Int>"
-    ));
-    assert!(super::super::is_reml_rc_aggregate_type_token(
-        "ParserCase<Int>"
-    ));
     assert!(super::super::is_reml_rc_aggregate_type_token(
         "HistogramBucket"
     ));

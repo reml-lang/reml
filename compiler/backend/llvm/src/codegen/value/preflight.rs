@@ -74,12 +74,6 @@ const RULES: &[Rule] = &[
         label: "system",
         recovery: Recovery::TypedDefault,
     },
-    Rule {
-        lookup: builtin_api_routes::unsupported_tools_api,
-        code: "backend.lowering.unsupported_std_tools_api",
-        label: "tools",
-        recovery: Recovery::TypedDefault,
-    },
 ];
 
 fn resolve(id: Option<StdApiId>) -> Option<(&'static str, &'static Rule)> {

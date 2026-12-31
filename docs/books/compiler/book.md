@@ -1110,17 +1110,13 @@ wire型に実際のraw pointerやruntime resourceが入るわけではありま�
 
 ### 正準operation identityをsourceからconsumerまで保つ
 
-版同期追補で追加された具体例を、ここへ統合します。次の12 routeは、`compiler/contracts/data/stdlib_route_coverage.json`で同じsource pathを軸に追跡されています。
+版同期追補で追加された具体例を、ここへ統合します。`std.errors.diagnostic.builder`は、`compiler/contracts/data/stdlib_route_coverage.json`でsource pathを軸に追跡されています。
 
-- `std.tools.test.assert_snapshot`、`table_test`、`fuzz_bytes`
-- `std.errors.diagnostic.builder`、`std.system.diagnostics.emit`
-- `std.tools.lsp`のposition、range、diagnostic、publish encoding関連7 route
-
-coverageの各行は、frontend、MIR interpreter、runtime、LLVMのavailabilityと証拠を分けます。`validate_coverage`は12行という件数だけでなく、重複、canonical manifestへの所属、未監査layer、証拠path、owner、再開条件を検査します。
+coverageの各行は、frontend、MIR interpreter、runtime、LLVMのavailabilityと証拠を分けます。`validate_coverage`は件数だけでなく、重複、canonical manifestへの所属、未監査layer、証拠path、owner、再開条件を検査します。
 
 ```text
 source path
-  std.tools.test.assert_snapshot
+  std.errors.diagnostic.builder
         ↓ typecheckで正準StdApiIdへ解決
 shared MIR
   operation path + StdApiId
@@ -1131,7 +1127,7 @@ interpreter dispatch
 
 重要なのは、sourceの綴りを単に文字列として運ぶことではありません。`StdApiId`とoperation pathがcanonical manifest上で対応するかをconsumerも検証します。aliasや未知IDを既知の実装へ推測で丸めず、「frontendが受理した名前」と「interpreterがdispatchする名前」の一致をGateにします。
 
-12 routeがすべて同じ実装状態だという意味ではありません。coverageはlayerごとの`Supported`、`Unsupported`、`NotAudited`を別fieldに持ちます。frontendで型検査できるからといって、MIR実行・runtime・LLVMでも利用可能だと外挿しないための台帳です。
+どの標準操作も同じ実装状態だという意味ではありません。coverageはlayerごとの`Supported`、`Unsupported`、`NotAudited`を別fieldに持ちます。frontendで型検査できるからといって、MIR実行・runtime・LLVMでも利用可能だと外挿しないための台帳です。
 
 この区別はコレクション操作でも同じです。公開MIRの選定範囲ではMap/Setと有限List起点Iterの一部を実行できますが、Vec、Table、Cell、Refや未選定操作は別のavailabilityです。MIR interpreterの`Supported`をAOT、JIT、Wasmへコピーしません。正準IDをwireへ保持できたことと、選択engineがそのoperationを実装したことは別契約です。
 
@@ -1145,7 +1141,7 @@ shared MIRを変更するとき、frontendのunit testだけでは不十分で�
 - old/future/foreign schemaをpayload処理前に拒否します。
 - operation pathと正準IDの不一致をfail-closedにします。
 
-X0001はproducer成功、X0002はfrontendからbackendへのcurrent schema成功、X0003はfuture schema拒否を証明します。route coverage testは、選択した12 routeについてcanonical manifestと各layerの状態を照合します。成功例と拒否例が揃って初めて、Gateが存在するだけでなく機能していると判断できます。
+X0001はproducer成功、X0002はfrontendからbackendへのcurrent schema成功、X0003はfuture schema拒否を証明します。route coverage testは、選択したrouteについてcanonical manifestと各layerの状態を照合します。成功例と拒否例が揃って初めて、Gateが存在するだけでなく機能していると判断できます。
 
 次節では、frontendがMIRを公開してよい条件と、consumerがschema・operationを受理してよい条件を一つの失敗地図へまとめます。
 
@@ -1244,14 +1240,14 @@ flowchart TD
 
 巻頭同期追補の残りを、ここへ統合します。schemaがcurrentでも、consumerはoperation pathと`StdApiId`を正準manifest上で照合します。一致しなければ`execution.mir.operation_unresolved`として拒否します。正準operationとして妥当でも、MIR engineが未実装なら`execution.mir.operation_unsupported`です。
 
-たとえば`std.tools.lsp.server`は、未知名を似た既知routeへ丸めません。interpreterの検証testはoperation path、`StdApiId`、engine `mir`を診断detailsへ残します。さらにstage `prelink`とexpected ownerを確認し、codeが`execution.mir.operation_unsupported`になることを固定します。
+未知の標準操作の名前は、似た既知routeへ丸めません。interpreterの検証testはoperation path、`StdApiId`、engine `mir`を診断detailsへ残します。さらにstage `prelink`とexpected ownerを確認し、codeが`execution.mir.operation_unsupported`になることを固定します。
 
 この区別により、次の二つを混同しません。
 
 - operation identityが壊れていて解決できません。
 - identityは正しいものの、選択したengineでは利用できません。
 
-12 route coverageも、frontend受理を全engineの実装済み状態へ丸めず、layer別availabilityを保持します。source表記からshared MIRへ正準identityを保つことと、各consumerで実行可能であることは別のGateです。
+route coverageも、frontend受理を全engineの実装済み状態へ丸めず、layer別availabilityを保持します。source表記からshared MIRへ正準identityを保つことと、各consumerで実行可能であることは別のGateです。
 
 ### failure matrixから調査入口を選ぶ
 
@@ -19093,6 +19089,8 @@ runtime symbolの反対側へ立ち、raw ABI、embedding、capability、audit�
 
 > **2026-09-21 current差分:** runtime capability検証の現行名は `CapabilityRequirementSet` / `verify_requirement_set` である。旧名を持つABI/aliasは撤去対象で、embedding mapと明示DSL exportはgraphから独立して維持する。
 
+> **2026年12月の変更。** アクター、監査の型、設定の互換、環境情報の照会の公開 APIは、標準ライブラリを三層に分けたときに外しました。該当する節は、当時のソースの解説として残しています。現在の公開 API は [標準ライブラリの保守](../../../../libraries/std/maintenance.md) を参照してください。
+
 ## Runtimeを「標準関数の置き場」ではなく信頼境界として読む
 
 V11では、共有MIRがtarget固有のLLVM IRへ変わり、検証されたときだけruntimeとlinkされるところまでを読みました。本巻ではlinkの反対側へ立ちます。backendが`reml_*` symbolをcallした先で、raw pointerはどのようにRust値へ変わり、どのauthorityが必要かを誰が判定し、OS/plugin operationの成功と失敗をどの形式で返し、何をauditへ残すのか。これがruntime coreの問いです。
@@ -21409,6 +21407,8 @@ Reml runtime を読めるとは、公開関数の名前を知ることではあ�
 ## この巻への接続 {.volume-bridge}
 
 runtime共通契約をcollectionとdata/schemaへ適用し、共有、可変、lazy、collectorの時間モデルを分けます。
+
+> **2026年12月の変更。** スキーマと移行の公開 APIは、標準ライブラリを三層に分けたときに外しました。該当する節は、当時のソースの解説として残しています。現在の公開 API は [標準ライブラリの保守](../../../../libraries/std/maintenance.md) を参照してください。
 
 ## Collectionを「容器」ではなく値の時間軸として読む
 
@@ -24311,6 +24311,8 @@ data表現からtextへ進み、byte、scalar、grapheme、format、regex、docu
 ## runtime stdlib text・Unicode・format/regex・documentation
 
 基準コミット: `1c7eaf54e1e0d957eaa04a1e3d22f9ebbead3c77`
+
+> **2026年12月の変更。** 原文を保つ構文木（CST）の印字と、文書コメントの処理（`std.text.doc`）は、標準ライブラリを三層に分けたときに外しました。該当する節は、当時のソースの解説として残しています。現在の公開 API は [標準ライブラリの保守](../../../../libraries/std/maintenance.md) を参照してください。
 
 ## 0. 「一文字」を数える前に
 
@@ -27286,6 +27288,8 @@ empty match可能なpatternでspan/remainderを調べ、反復consumerが同じs
 ## runtime stdlib IO・path・time
 
 基準コミット: `1c7eaf54e1e0d957eaa04a1e3d22f9ebbead3c77`
+
+> **2026年12月の変更。** 入出力の記録（`log_io`、`log_io_event`）は、標準ライブラリを三層に分けたときに外しました。該当する節は、当時のソースの解説として残しています。現在の公開 API は [標準ライブラリの保守](../../../../libraries/std/maintenance.md) を参照してください。
 
 ## 0. 外部世界は再現できない——だから境界を設計する
 
@@ -32349,6 +32353,8 @@ parser combinator、embedded DSL、operator/plugin/FFI、Actor、GC、object、V
 
 基準コミット: `1c7eaf54e1e0d957eaa04a1e3d22f9ebbead3c77`
 
+> **2026年12月の変更。** 原文を保つ構文木（CST）を返す `run_with_cst`は、標準ライブラリを三層に分けたときに外しました。該当する節は、当時のソースの解説として残しています。現在の公開 API は [標準ライブラリの保守](../../../../libraries/std/maintenance.md) を参照してください。
+
 ## 0. parser combinatorは「関数を組み立てる言語」である
 
 設定fileから`timeout = 10 + 5 * 2`を読みたいとします。最終的に欲しいのはkeyと整数式を持つASTです。しかし解析器が最初から「設定file全体」という巨大な関数なら、数値、識別子、演算子、改行、error recoveryを再利用できません。parser combinatorは、文字列の一部分を認識する小さなparserを値として作り、それらを直列、選択、繰返し、変換で合成する方法です。「combinator」とは、部品を受け取って同種の新しい部品を返す構成子をいいます。
@@ -34335,6 +34341,8 @@ stream symbolがunavailable errorを返す現状は、半端なcontinuationを�
 ## runtime DSL・embedded LSP・test DSL
 
 基準コミット: `1c7eaf54e1e0d957eaa04a1e3d22f9ebbead3c77`
+
+> **2026年12月の変更。** アクター、組み込みの LSP、試験用 DSLは、標準ライブラリを三層に分けたときに外しました。該当する節は、当時のソースの解説として残しています。現在の公開 API は [標準ライブラリの保守](../../../../libraries/std/maintenance.md) を参照してください。
 
 ## 0. 「DSL runtime」はDSL言語処理系そのものではない
 

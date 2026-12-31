@@ -96,7 +96,7 @@ fn stdio_server_returns_initialize_response() {
             .and_then(|value| value.get("reml"))
             .and_then(|value| value.get("stdParseAvailabilityProvider"))
             .and_then(|value| value.get("operationCount")),
-        Some(&json!(209))
+        Some(&json!(207))
     );
     assert!(capabilities.get("signatureHelpProvider").is_some());
     let commands = capabilities

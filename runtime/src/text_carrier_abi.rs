@@ -1,11 +1,9 @@
 //! Opaque text and pretty-printing ownership and clones, plus native payloads for documents, regexes, and templates.
-use crate::tools_cst_owner_abi::cst_node_handle;
 use crate::{
-    dec_ref, net_string_from_value, p50_record_field, reml_box_float, reml_box_i64,
-    reml_foreign_owner_new, reml_foreign_owner_payload, reml_get_type_tag, reml_record_from,
-    runtime_box_string, runtime_build_guard_diagnostic_payload, runtime_build_ptr_list_payload,
-    runtime_collect_ptr_list, runtime_owned_list, runtime_owned_record, REML_TAG_ARRAY,
-    REML_TAG_FOREIGN_OWNER, REML_TAG_LIST,
+    dec_ref, reml_box_float, reml_box_i64, reml_foreign_owner_new, reml_foreign_owner_payload,
+    reml_get_type_tag, reml_record_from, runtime_box_string,
+    runtime_build_guard_diagnostic_payload, runtime_build_ptr_list_payload, runtime_owned_record,
+    REML_TAG_FOREIGN_OWNER,
 };
 use once_cell::sync::Lazy;
 use std::collections::BTreeSet;
@@ -23,8 +21,6 @@ pub(crate) static TEXT_LOCALE_OWNER_RELEASES: AtomicUsize = AtomicUsize::new(0);
 #[cfg(test)]
 pub(crate) static TEXT_DOC_OWNER_RELEASES: AtomicUsize = AtomicUsize::new(0);
 #[cfg(test)]
-pub(crate) static TEXT_CST_PRINTER_OWNER_RELEASES: AtomicUsize = AtomicUsize::new(0);
-#[cfg(test)]
 pub(crate) static TEXT_TEMPLATE_REGISTRY_OWNER_RELEASES: AtomicUsize = AtomicUsize::new(0);
 #[cfg(test)]
 pub(crate) static TEXT_OWNER_TEST_LOCK: Mutex<()> = Mutex::new(());
@@ -35,7 +31,6 @@ pub(crate) enum RuntimeTextOpaqueOwner {
     GraphemeSeq(crate::text::GraphemeSeq),
     Locale(crate::text::LocaleId),
     Doc(crate::text::Doc),
-    CstPrinter(crate::text::CstPrinter),
     TemplateFilterRegistry(crate::text::TemplateFilterRegistry),
 }
 
@@ -65,9 +60,6 @@ pub(crate) extern "C" fn release_text_opaque_owner(payload: *mut c_void) {
         }
         RuntimeTextOpaqueOwner::Doc(_) => {
             TEXT_DOC_OWNER_RELEASES.fetch_add(1, Ordering::SeqCst);
-        }
-        RuntimeTextOpaqueOwner::CstPrinter(_) => {
-            TEXT_CST_PRINTER_OWNER_RELEASES.fetch_add(1, Ordering::SeqCst);
         }
         RuntimeTextOpaqueOwner::TemplateFilterRegistry(_) => {
             TEXT_TEMPLATE_REGISTRY_OWNER_RELEASES.fetch_add(1, Ordering::SeqCst);
@@ -109,10 +101,6 @@ pub(crate) fn runtime_pretty_doc_owner(value: crate::text::Doc) -> *mut c_void {
     runtime_text_opaque_owner(RuntimeTextOpaqueOwner::Doc(value))
 }
 
-pub(crate) fn runtime_pretty_cst_printer_owner(value: crate::text::CstPrinter) -> *mut c_void {
-    runtime_text_opaque_owner(RuntimeTextOpaqueOwner::CstPrinter(value))
-}
-
 pub(crate) fn runtime_template_filter_registry_owner(
     value: crate::text::TemplateFilterRegistry,
 ) -> *mut c_void {
@@ -143,70 +131,6 @@ pub(crate) unsafe fn runtime_pretty_doc_clone(doc_ptr: *mut c_void) -> Option<cr
         RuntimeTextOpaqueOwner::Doc(doc) => Some(doc.clone()),
         _ => None,
     }
-}
-
-pub(crate) unsafe fn runtime_pretty_cst_printer_clone(
-    printer_ptr: *mut c_void,
-) -> Option<crate::text::CstPrinter> {
-    match unsafe { runtime_text_owner_payload(printer_ptr) }? {
-        RuntimeTextOpaqueOwner::CstPrinter(printer) => Some(*printer),
-        _ => None,
-    }
-}
-
-pub(crate) unsafe fn runtime_cst_node_clone(
-    node_ptr: *mut c_void,
-) -> Option<crate::parse::CstNode> {
-    if node_ptr.is_null() {
-        return None;
-    }
-    if let Some(handle) = unsafe { cst_node_handle(node_ptr) } {
-        return handle.clone_node();
-    }
-    let node = unsafe { &*(node_ptr as *mut crate::parse::CstNode) };
-    Some(node.clone())
-}
-
-pub(crate) unsafe fn runtime_doc_page_clone(page_ptr: *mut c_void) -> Option<crate::doc::DocPage> {
-    let items = p50_record_field(page_ptr, 0, 1)?;
-    if !items.is_null()
-        && !matches!(
-            unsafe { reml_get_type_tag(items) },
-            REML_TAG_LIST | REML_TAG_ARRAY
-        )
-    {
-        return None;
-    }
-    let items = unsafe { runtime_collect_ptr_list(items) }
-        .into_iter()
-        .map(|item| unsafe { decode_doc_item(item) })
-        .collect::<Option<Vec<_>>>()?;
-    Some(crate::doc::DocPage { items })
-}
-
-unsafe fn decode_doc_item(item: *mut c_void) -> Option<crate::doc::DocItem> {
-    let name = unsafe { net_string_from_value(p50_record_field(item, 0, 4)?) }?;
-    let summary = unsafe { net_string_from_value(p50_record_field(item, 1, 4)?) }?;
-    let body = unsafe { net_string_from_value(p50_record_field(item, 2, 4)?) }?;
-    let examples = p50_record_field(item, 3, 4)?;
-    if !examples.is_null()
-        && !matches!(
-            unsafe { reml_get_type_tag(examples) },
-            REML_TAG_LIST | REML_TAG_ARRAY
-        )
-    {
-        return None;
-    }
-    let examples = unsafe { runtime_collect_ptr_list(examples) }
-        .into_iter()
-        .map(|value| unsafe { net_string_from_value(value) })
-        .collect::<Option<Vec<_>>>()?;
-    Some(crate::doc::DocItem {
-        name,
-        summary,
-        body,
-        examples,
-    })
 }
 
 pub(crate) unsafe fn runtime_regex_options_clone(
@@ -257,47 +181,6 @@ pub(crate) unsafe fn runtime_template_program_clone(
     }
     let program = unsafe { &*(program_ptr as *mut crate::text::TemplateProgram) };
     Some(program.clone())
-}
-
-pub(crate) fn runtime_doc_error_kind_tag(kind: crate::doc::DocErrorKind) -> i64 {
-    match kind {
-        crate::doc::DocErrorKind::ParseFailed => 0,
-        crate::doc::DocErrorKind::RenderFailed => 1,
-        crate::doc::DocErrorKind::DoctestFailed => 2,
-    }
-}
-
-pub(crate) unsafe fn runtime_build_doc_error_payload(error: &crate::doc::DocError) -> *mut c_void {
-    let kind = unsafe { reml_box_i64(runtime_doc_error_kind_tag(error.kind)) };
-    let message = unsafe { runtime_box_string(&error.message) };
-    unsafe { runtime_owned_record(vec![kind, message]) }
-}
-
-pub(crate) unsafe fn runtime_build_doc_item_payload(item: &crate::doc::DocItem) -> *mut c_void {
-    let examples = item
-        .examples
-        .iter()
-        .map(|value| unsafe { runtime_box_string(value) })
-        .collect::<Vec<_>>();
-    let examples = unsafe { runtime_owned_list(examples) };
-    unsafe {
-        runtime_owned_record(vec![
-            runtime_box_string(&item.name),
-            runtime_box_string(&item.summary),
-            runtime_box_string(&item.body),
-            examples,
-        ])
-    }
-}
-
-pub(crate) unsafe fn runtime_build_doc_page_payload(page: &crate::doc::DocPage) -> *mut c_void {
-    let items = page
-        .items
-        .iter()
-        .map(|item| unsafe { runtime_build_doc_item_payload(item) })
-        .collect::<Vec<_>>();
-    let items = unsafe { runtime_owned_list(items) };
-    unsafe { runtime_owned_record(vec![items]) }
 }
 
 pub(crate) unsafe fn runtime_build_grapheme_stats_payload(
@@ -469,33 +352,7 @@ pub(crate) fn test_register_payload(payload: *mut c_void) {
 #[cfg(test)]
 mod text_carrier_boundary_tests {
     use super::*;
-    use crate::{
-        dec_ref, net_string_from_value, p50_record_field, reml_box_i64, runtime_collect_ptr_list,
-        runtime_owned_record,
-    };
-
-    #[test]
-    fn doc_page_decode_copies_fields_and_rejects_malformed_items() {
-        let page = crate::doc::DocPage {
-            items: vec![crate::doc::DocItem {
-                name: "name".to_owned(),
-                summary: "summary".to_owned(),
-                body: "body".to_owned(),
-                examples: vec!["first".to_owned(), "second".to_owned()],
-            }],
-        };
-        let native = unsafe { runtime_build_doc_page_payload(&page) };
-        let decoded = unsafe { runtime_doc_page_clone(native) }.expect("DocPage decode");
-        unsafe {
-            dec_ref(native);
-        }
-        assert_eq!(decoded, page);
-        let wrong_items = unsafe { runtime_owned_record(vec![reml_box_i64(1)]) };
-        assert!(unsafe { runtime_doc_page_clone(wrong_items) }.is_none());
-        unsafe {
-            dec_ref(wrong_items);
-        }
-    }
+    use crate::{dec_ref, net_string_from_value, p50_record_field, runtime_collect_ptr_list};
 
     #[test]
     fn regex_match_payload_retains_optional_entries_in_field_order() {

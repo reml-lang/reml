@@ -54,7 +54,7 @@ LLVM とネイティブランタイムを用意した環境では、通常は除
 
 - 次は同じ実行試験が読む `calls.reml` と `units.reml`。その後は型検査・LSP の入力、比較用の Markdown、実行経路の CSV に分ける。CSV は生成元と利用先の両方を調べる。
 - [手動ワークフロー](../../../.github/workflows/native-aot.yml) が呼ぶネイティブ AOT の検証器とツール準備を `dev/` にまとめる。OS ごとの実行引数、作業ディレクトリ、検証結果を維持する。ワークフローの起動条件だけの参照も調べる。
-- [API 索引の生成](../../stdlib_api/generate.mjs)、[大容量ファイルの扱い](../../scripts/repository_hygiene/policy.json)、[文書リンク検査](../../scripts/docs_link_integrity/check.mjs) は、計画書の配置を前提にしている。生成の入力、手順の説明、過去の証跡を分け、入力と検査対象の数が減っていないか確認する。
+- API 索引の生成、[大容量ファイルの扱い](../../scripts/repository_hygiene/policy.json)、[文書リンク検査](../../scripts/docs_link_integrity/check.mjs) は、計画書の配置を前提にしている。生成の入力、手順の説明、過去の証跡を分け、入力と検査対象の数が減っていないか確認する。
 
 <a name="lab"></a>
 

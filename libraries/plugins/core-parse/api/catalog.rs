@@ -33,12 +33,6 @@ const VALUES: &[&str] = &[
     "official.parse.tooling.update",
 ];
 
-pub(crate) fn canonical_value_path(id: reml_api_ids::StdApiId) -> Option<&'static str> {
-    VALUES
-        .iter()
-        .copied()
-        .find(|path| reml_api_ids::StdApiId::from_canonical_path(path) == id)
-}
 const ERRORS: &[&str] = &[
     "InvalidDocument",
     "InvalidChangeSet",
@@ -282,16 +276,12 @@ fn signature(path: &str) -> Signature {
             vec![
                 parameter("snapshot", snapshot),
                 parameter(
-                    "additional",
-                    named("List", vec![named("LspDiagnostic", vec![])]),
-                ),
-                parameter(
                     "related_documents",
                     named("List", vec![named("SourceDocument", vec![])]),
                 ),
             ],
             result(named("Str", vec![])),
-            vec![Ownership::Borrowed; 3],
+            vec![Ownership::Borrowed; 2],
         ),
         "official.parse.tooling.parse_document" => (
             vec![
@@ -371,9 +361,8 @@ fn execution(path: &str) -> ExecutionContractV3 {
 
 fn artifact_abi(path: &str) -> ArtifactAbiContractV3 {
     let logical = match path {
-        "official.parse.tooling.parse_document"
-        | "official.parse.tooling.encode_publish_diagnostics" => 3,
-        "official.parse.tooling.update" => 2,
+        "official.parse.tooling.parse_document" => 3,
+        "official.parse.tooling.encode_publish_diagnostics" | "official.parse.tooling.update" => 2,
         _ => 1,
     };
     let mut parameters = (0..logical)

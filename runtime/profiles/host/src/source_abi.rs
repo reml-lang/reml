@@ -52,87 +52,24 @@ fn decode_result(value: *mut c_void) -> *mut c_void {
 
 #[no_mangle]
 pub extern "C" fn reml_profile_host_capability_manifest_v2() -> *mut c_void {
-    source_owner(ProfileHostAbiValue::Manifest(CapabilityManifest::default()))
-}
-
-#[no_mangle]
-pub extern "C" fn reml_profile_host_capability_require_v2(
-    manifest: *mut c_void,
-    id: reml_string_t,
-    limits: *mut c_void,
-) -> *mut c_void {
-    let limit = crate::concurrency_resource_abi::resource_limit_set_from_source_value(limits)
-        .map_or(ManifestLimit::Invalid, ManifestLimit::Source);
-    let Some(id) = (unsafe { decode_id(id) }) else {
-        return null_mut();
-    };
-    let next = unsafe {
-        with_value_ref(source_token(manifest), |value| match value {
-            ProfileHostAbiValue::Manifest(manifest) => Some(manifest.with_limit(id, limit)),
-            _ => None,
-        })
-    }
-    .flatten();
-    next.map_or(null_mut(), |manifest| {
-        source_owner(ProfileHostAbiValue::Manifest(manifest))
-    })
+    source_owner(ProfileHostAbiValue::Manifest(CapabilityManifest))
 }
 
 #[no_mangle]
 pub extern "C" fn reml_profile_host_capability_instantiate_v2(
     manifest: *mut c_void,
 ) -> *mut c_void {
-    let declaration = unsafe {
-        with_value_ref(source_token(manifest), |value| match value {
-            ProfileHostAbiValue::Manifest(manifest) => Some(manifest.clone()),
-            _ => None,
+    let valid = unsafe {
+        with_value_ref(source_token(manifest), |value| {
+            matches!(value, ProfileHostAbiValue::Manifest(_))
         })
-    }
-    .flatten();
+    };
     unsafe { dec_ref(manifest) };
-    source_result(
-        declaration
-            .ok_or_else(failure)
-            .and_then(instantiate)
-            .map(ProfileHostAbiValue::Host),
-    )
-}
-
-#[no_mangle]
-pub extern "C" fn reml_profile_host_capability_query_v3(
-    host: *mut c_void,
-    id: reml_string_t,
-) -> *mut c_void {
-    reml_profile_host_capability_query_v2(source_token(host), id)
-}
-
-#[no_mangle]
-pub extern "C" fn reml_profile_host_capability_query_detail_v2(
-    host: *mut c_void,
-    id: reml_string_t,
-) -> *mut c_void {
-    reml_profile_host_capability_query_detail_v1(source_token(host), id)
-}
-
-#[no_mangle]
-pub extern "C" fn reml_profile_host_capability_request_v2(
-    host: *mut c_void,
-    id: reml_string_t,
-) -> *mut c_void {
-    decode_result(reml_profile_host_capability_request_v1(
-        source_token(host),
-        id,
-    ))
-}
-
-#[no_mangle]
-pub extern "C" fn reml_profile_host_capability_revoke_v2(
-    host: *mut c_void,
-    grant: *mut c_void,
-) -> *mut c_void {
-    let result = reml_profile_host_capability_revoke_v1(source_token(host), source_token(grant));
-    unsafe { dec_ref(grant) };
-    decode_result(result)
+    source_result(if valid == Some(true) {
+        Ok(ProfileHostAbiValue::Host(Host))
+    } else {
+        Err(failure())
+    })
 }
 
 #[no_mangle]
@@ -186,17 +123,8 @@ mod tests {
     use super::*;
     use crate::{
         inc_ref, p50_errors_record_fields, reml_adt_payload, reml_box_i64, reml_is_ctor_tag,
-        reml_std_concurrency_resource_cpu_quota_cores,
-        reml_std_concurrency_resource_memory_limit_hard, reml_unbox_i64, Map_u002Eempty_map,
-        RESULT_TAG_ERR, RESULT_TAG_OK,
+        reml_unbox_i64, RESULT_TAG_ERR, RESULT_TAG_OK,
     };
-
-    fn str_arg(text: &str) -> reml_string_t {
-        reml_string_t {
-            data: text.as_ptr(),
-            length: text.len() as i64,
-        }
-    }
 
     unsafe fn ok_payload(result: *mut c_void) -> *mut c_void {
         assert!(reml_is_ctor_tag(result, RESULT_TAG_OK));
@@ -207,59 +135,14 @@ mod tests {
     }
 
     #[test]
-    fn source_manifest_keeps_limits_after_inputs_are_released() {
-        use crate::runtime::std_concurrency_runtime::{CpuQuota, MemoryLimit};
-        use std::num::NonZeroU64;
-
-        let original = reml_profile_host_capability_manifest_v2();
-        let annotation = serde_json::json!({"provider": ["host", 4]});
-        let limits = unsafe {
-            let cpu = ok_payload(reml_std_concurrency_resource_cpu_quota_cores(2));
-            let memory = ok_payload(reml_std_concurrency_resource_memory_limit_hard(4096));
-            let map = crate::collections_map_abi::runtime_map_insert_owned_local(
-                Map_u002Eempty_map(),
-                runtime_box_string("case"),
-                crate::data_value_abi::runtime_json_value(crate::data::json::Json::from_serde(
-                    annotation.clone(),
-                )),
-            );
-            runtime_owned_record(vec![map, cpu, memory])
-        };
-        let required =
-            reml_profile_host_capability_require_v2(original, str_arg("storage"), limits);
+    fn source_host_shuts_down_once() {
+        let manifest = reml_profile_host_capability_manifest_v2();
         unsafe {
-            dec_ref(limits);
-            inc_ref(required);
-            let host = ok_payload(reml_profile_host_capability_instantiate_v2(required));
-            let source_limits = with_value_ref(source_token(required), |value| match value {
-                ProfileHostAbiValue::Manifest(manifest) => manifest.requirements["storage"].clone(),
-                _ => panic!("manifest"),
-            })
-            .unwrap();
-            let ManifestLimit::Source(source_limits) = source_limits else {
-                panic!("source limits");
-            };
-            assert_eq!(source_limits.cpu, Some(CpuQuota::cores(2).unwrap()));
-            assert_eq!(
-                source_limits.memory,
-                Some(MemoryLimit::hard(NonZeroU64::new(4096).unwrap()))
-            );
-            assert_eq!(source_limits.annotations["case"], annotation);
+            let host = ok_payload(reml_profile_host_capability_instantiate_v2(manifest));
             assert_eq!(
                 ok_payload(reml_profile_host_capability_shutdown_v2(host)),
                 null_mut()
             );
-            let empty = ok_payload(reml_profile_host_capability_instantiate_v2(original));
-            let detail = reml_profile_host_capability_query_detail_v2(empty, str_arg("storage"));
-            let error = p50_errors_record_fields(detail, 4).unwrap()[0];
-            let denial = p50_errors_record_fields(error, 6).unwrap()[2];
-            assert!(reml_is_ctor_tag(denial, DenialReason::PolicyDenied as i32));
-            dec_ref(detail);
-            assert_eq!(
-                ok_payload(reml_profile_host_capability_shutdown_v2(empty)),
-                null_mut()
-            );
-            dec_ref(required);
         }
     }
 

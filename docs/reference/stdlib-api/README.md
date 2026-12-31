@@ -1,2552 +1,2794 @@
 # Reml standard library API reference
 
-型名・関数名・互換名から定義元を探すための生成済み索引です。使用条件と実行環境ごとの対応範囲は、検索結果の定義元を参照してください。 [参照資料の目次](../README.md)
+型名・関数名から定義元を探すための索引です。契約データから `cargo xtask stdlib-contract generate` が生成します。使用条件と実行環境ごとの対応範囲は、定義元の文書を参照してください。 [参照資料の目次](../README.md)
 
-正準論理API 2,536件。物理surface 2,130件。移行関係 187件。
+標準ライブラリ 1860 件、公式パッケージと実行プロファイル 922 件を掲載しています。
 
-機械可読版は [JSON](api-reference.json) と [CSV](api-reference.csv)、検索UIは [HTML](index.html) を参照する。
+機械可読版は [JSON](api-reference.json)、検索画面は [HTML](index.html) です。検索画面はファイルを直接開いて使えます。
 
-一覧はドット表記の表示名を使います。ソースで使う名前が分かる項目には `sourcePath`（CSV では `source_path`）を掲載します。たとえば `std.text.TextPattern.Literal` は、ソース上では `TextPattern.Literal` と書きます。内部項目も収録し、JSON と CSV の `public` で公開範囲を示します。  [標準ライブラリの概要](../../../libraries/std/stdlib-overview.md)
+「名前」はソースに書く表記です。型と値の種類は、`use` で「場所」のモジュールを導入して使います。 [標準ライブラリの概要](../../../libraries/std/stdlib-overview.md)
 
-検索UIは表示用JSONをHTMLに埋め込んでおり、file://直接表示で外部fetchを必要としない。
-
-検索欄ではAPI名、用途、互換名から検索できる。検索索引には正準論理APIに加え、現在の公開マニフェストから導入できる呼び出し面を掲載する。結果の推奨パス、定義元、use文、依存パッケージ、選択した環境の対応を確認できる。
-
-| API | kind | family | product | reference |
-| --- | --- | --- | --- | --- |
-| `Box` | type | collections | portable-std | input-ready |
-| `Buffer` | type | collections | portable-std | input-ready |
-| `ClampError` | type | math | portable-std | input-ready |
-| `ClampError.NaNBound` | constructor | math | portable-std | input-ready |
-| `ClampError.ReversedBounds` | constructor | math | portable-std | input-ready |
-| `CollectFailure` | type | collections | portable-std | input-ready |
-| `FieldConversion` | type | encode | portable-std | input-ready |
-| `MappedMemory` | type | platform | portable-std | input-ready |
-| `MemoryError` | type | errors | portable-std | input-ready |
-| `MemoryErrorKind` | type | errors | portable-std | input-ready |
-| `MemoryProtection` | type | platform | portable-std | input-ready |
-| `MemoryReleaseStage` | type | errors | portable-std | input-ready |
-| `MmapFlags` | type | platform | portable-std | input-ready |
-| `MmapRequest` | type | platform | portable-std | input-ready |
-| `Never` | type | prelude | portable-std | input-ready |
-| `Option` | type | prelude | portable-std | input-ready |
-| `Ordering` | type | prelude | portable-std | pending |
-| `Ordering.Equal` | constructor | prelude | portable-std | pending |
-| `Ordering.Greater` | constructor | prelude | portable-std | pending |
-| `Ordering.Less` | constructor | prelude | portable-std | pending |
-| `PatchConflict` | type | encode | portable-std | input-ready |
-| `PatchConflict.Description` | constructor | encode | portable-std | input-ready |
-| `PatchConflict.FieldType` | constructor | encode | portable-std | input-ready |
-| `PatchConflict.Required` | constructor | encode | portable-std | input-ready |
-| `Range` | type | prelude | portable-std | input-ready |
-| `ReadView` | type | collections | portable-std | input-ready |
-| `RealTimeError` | type | system-runtime | portable-std | input-ready |
-| `RealTimeErrorKind` | type | system-runtime | portable-std | input-ready |
-| `RealTimeErrorKind.ClockFailed` | constructor | system-runtime | portable-std | input-ready |
-| `RealTimeErrorKind.DeadlineMissed` | constructor | system-runtime | portable-std | input-ready |
-| `RealTimeErrorKind.HandlerFailed` | constructor | system-runtime | portable-std | input-ready |
-| `RealTimeErrorKind.InvalidHandler` | constructor | system-runtime | portable-std | input-ready |
-| `RealTimeErrorKind.InvalidPolicy` | constructor | system-runtime | portable-std | input-ready |
-| `RealTimeErrorKind.PermissionDenied` | constructor | system-runtime | portable-std | input-ready |
-| `RealTimeErrorKind.SchedulerFailed` | constructor | system-runtime | portable-std | input-ready |
-| `RealTimeErrorKind.SelfWait` | constructor | system-runtime | portable-std | input-ready |
-| `RealTimeErrorKind.TimerOverflow` | constructor | system-runtime | portable-std | input-ready |
-| `RealTimeErrorKind.UnknownTimer` | constructor | system-runtime | portable-std | input-ready |
-| `RealTimeErrorKind.Unsupported` | constructor | system-runtime | portable-std | input-ready |
-| `RealTimeErrorKind.WorkerFailed` | constructor | system-runtime | portable-std | input-ready |
-| `RealTimeSchedulingPolicy` | type | system-runtime | portable-std | input-ready |
-| `RealTimeSchedulingPolicy.Fifo` | constructor | system-runtime | portable-std | input-ready |
-| `RealTimeSchedulingPolicy.Normal` | constructor | system-runtime | portable-std | input-ready |
-| `RealTimeSchedulingPolicy.RoundRobin` | constructor | system-runtime | portable-std | input-ready |
-| `RealTimeScopeError` | type | system-runtime | portable-std | input-ready |
-| `RealTimeScopeError.Body` | constructor | system-runtime | portable-std | input-ready |
-| `RealTimeScopeError.BodyAndRestore` | constructor | system-runtime | portable-std | input-ready |
-| `RealTimeScopeError.Restore` | constructor | system-runtime | portable-std | input-ready |
-| `RealTimeScopeError.Setup` | constructor | system-runtime | portable-std | input-ready |
-| `Record` | type | prelude | portable-std | input-ready |
-| `Result` | type | prelude | portable-std | input-ready |
-| `SchemaVersionError` | type | encode | portable-std | input-ready |
-| `SecureTemplate` | type | text | official-package | input-ready |
-| `SharedMemory` | type | platform | portable-std | input-ready |
-| `SharedMemoryRequest` | type | platform | portable-std | input-ready |
-| `Slot` | type | collections | portable-std | input-ready |
-| `StatisticsErrorKind.LengthMismatch` | constructor | math | portable-std | input-ready |
-| `StatisticsErrorKind.NonFiniteInput` | constructor | math | portable-std | input-ready |
-| `StatisticsErrorKind.ZeroVariance` | constructor | math | portable-std | input-ready |
-| `StreamAccessError` | type | parse | portable-std | input-ready |
-| `StreamAccessError.ContinuationAlreadyTaken` | constructor | parse | portable-std | input-ready |
-| `StreamAccessError.ContinuationUnavailable` | constructor | parse | portable-std | input-ready |
-| `StreamAccessError.CounterOutOfRange` | constructor | parse | portable-std | input-ready |
-| `StreamAccessError.InputModeMismatch` | constructor | parse | portable-std | input-ready |
-| `StreamAccessError.InvalidArgument` | constructor | parse | portable-std | input-ready |
-| `StreamAccessError.InvalidHandle` | constructor | parse | portable-std | input-ready |
-| `StreamAccessError.InvalidState` | constructor | parse | portable-std | input-ready |
-| `StreamAccessError.StaleContinuation` | constructor | parse | portable-std | input-ready |
-| `StreamAccessError.WrongGeneration` | constructor | parse | portable-std | input-ready |
-| `StreamState` | type | parse | portable-std | input-ready |
-| `StreamState.Backpressure` | constructor | parse | portable-std | input-ready |
-| `StreamState.Cancelled` | constructor | parse | portable-std | input-ready |
-| `StreamState.Complete` | constructor | parse | portable-std | input-ready |
-| `StreamState.Failed` | constructor | parse | portable-std | input-ready |
-| `StreamState.NeedMore` | constructor | parse | portable-std | input-ready |
-| `String` | type | prelude | portable-std | input-ready |
-| `TemplateFilters` | type | text | official-package | input-ready |
-| `TimerEvent` | type | system-runtime | portable-std | input-ready |
-| `TimerHandle` | type | system-runtime | portable-std | input-ready |
-| `TimerHandler` | type | system-runtime | portable-std | input-ready |
-| `Tuple` | type | prelude | portable-std | input-ready |
-| `ValidatedMapping` | type | encode | portable-std | input-ready |
-| `WaitOptions` | type | platform | portable-std | input-ready |
-| `official.archive.ArchiveEntry` | type | encoding | official-package | pending |
-| `official.archive.ArchiveEntryInfo` | type | encoding | official-package | pending |
-| `official.archive.ArchiveError` | type | encoding | official-package | pending |
-| `official.archive.ArchiveFormat` | type | encoding | official-package | pending |
-| `official.archive.ArchiveLimits` | type | encoding | official-package | pending |
-| `official.archive.ArchiveReader` | type | encoding | official-package | pending |
-| `official.archive.Compression` | type | encoding | official-package | pending |
-| `official.archive.CompressionReport` | type | encoding | official-package | pending |
-| `official.archive.CreateOptions` | type | encoding | official-package | pending |
-| `official.archive.ExtractPolicy` | type | encoding | official-package | pending |
-| `official.archive.ExtractReport` | type | encoding | official-package | pending |
-| `official.archive.close` | function | encoding | official-package | input-ready |
-| `official.archive.compress` | function | encoding | official-package | input-ready |
-| `official.archive.create` | function | encoding | official-package | input-ready |
-| `official.archive.decompress` | function | encoding | official-package | input-ready |
-| `official.archive.entries` | function | encoding | official-package | input-ready |
-| `official.archive.extract` | function | encoding | official-package | input-ready |
-| `official.archive.open` | function | encoding | official-package | input-ready |
-| `official.db.ConnectOptions` | type | database | official-package | pending |
-| `official.db.Connection` | type | database | official-package | pending |
-| `official.db.DbEncode` | type | database | official-package | pending |
-| `official.db.DbError` | type | database | official-package | pending |
-| `official.db.DbHealth` | type | database | official-package | pending |
-| `official.db.DbResource` | type | database | official-package | pending |
-| `official.db.MigrationError` | type | database | official-package | pending |
-| `official.db.MigrationPlan` | type | database | official-package | pending |
-| `official.db.MigrationReport` | type | database | official-package | pending |
-| `official.db.Parameter` | type | database | official-package | pending |
-| `official.db.Pool` | type | database | official-package | pending |
-| `official.db.PoolOptions` | type | database | official-package | pending |
-| `official.db.PooledConnection` | type | database | official-package | pending |
-| `official.db.RowStream` | type | database | official-package | pending |
-| `official.db.SecretText` | type | database | official-package | pending |
-| `official.db.Statement` | type | database | official-package | pending |
-| `official.db.acquire` | function | database | official-package | input-ready |
-| `official.db.close` | function | database | official-package | input-ready |
-| `official.db.connect` | function | database | official-package | input-ready |
-| `official.db.health` | function | database | official-package | input-ready |
-| `official.db.migration.apply` | function | database | official-package | input-ready |
-| `official.db.migration.backup_before_migration` | function | db | official-package | input-ready |
-| `official.db.migration.diff_to_table` | function | db | official-package | input-ready |
-| `official.db.migration.estimate_migration_cost` | function | db | official-package | input-ready |
-| `official.db.migration.render_summary` | function | db | official-package | input-ready |
-| `official.db.migration.rollback_migration` | function | db | official-package | input-ready |
-| `official.db.migration.validate_migration` | function | db | official-package | input-ready |
-| `official.db.migration.verify_migration` | function | db | official-package | input-ready |
-| `official.db.pool` | function | database | official-package | input-ready |
-| `official.db.query.bind` | function | database | official-package | input-ready |
-| `official.db.query.close` | function | database | official-package | input-ready |
-| `official.db.query.decode` | function | database | official-package | input-ready |
-| `official.db.query.execute` | function | database | official-package | input-ready |
-| `official.db.query.get` | function | database | official-package | input-ready |
-| `official.db.query.next` | function | database | official-package | input-ready |
-| `official.db.query.prepare` | function | database | official-package | input-ready |
-| `official.db.query.query` | function | database | official-package | input-ready |
-| `official.db.register_driver` | function | database | official-package | input-ready |
-| `official.db.release` | function | database | official-package | input-ready |
-| `official.db.transaction.begin` | function | database | official-package | input-ready |
-| `official.db.transaction.commit` | function | database | official-package | input-ready |
-| `official.db.transaction.rollback` | function | database | official-package | input-ready |
-| `official.db.transaction.rollback_to` | function | database | official-package | input-ready |
-| `official.db.transaction.savepoint` | function | database | official-package | input-ready |
-| `official.db.transaction.with_transaction` | function | database | official-package | input-ready |
-| `official.encode.Boundary` | type | encoding | official-package | pending |
-| `official.encode.MediaType` | type | encoding | official-package | pending |
-| `official.encode.MimeError` | type | encoding | official-package | pending |
-| `official.encode.MimePart` | type | encoding | official-package | pending |
-| `official.encode.MimePartReader` | type | encoding | official-package | pending |
-| `official.encode.MultipartLimits` | type | encoding | official-package | pending |
-| `official.encode.MultipartReader` | type | encoding | official-package | pending |
-| `official.encode.MultipartWriter` | type | encoding | official-package | pending |
-| `official.encode.TomlOptions` | type | encoding | official-package | pending |
-| `official.encode.mime.finish` | function | encoding | official-package | input-ready |
-| `official.encode.mime.format_media_type` | function | encoding | official-package | input-ready |
-| `official.encode.mime.multipart` | function | encoding | official-package | input-ready |
-| `official.encode.mime.next_part` | function | encoding | official-package | input-ready |
-| `official.encode.mime.parse_media_type` | function | encoding | official-package | input-ready |
-| `official.encode.mime.reader` | function | encoding | official-package | input-ready |
-| `official.encode.mime.write_part` | function | encoding | official-package | input-ready |
-| `official.encode.toml.decode` | function | encoding | official-package | input-ready |
-| `official.encode.toml.encode` | function | encoding | official-package | input-ready |
-| `official.locale.CollationOptions` | type | localization-gui-media-gpu | official-package | pending |
-| `official.locale.Collator` | type | localization-gui-media-gpu | official-package | pending |
-| `official.locale.Decimal` | type | localization-gui-media-gpu | official-package | pending |
-| `official.locale.LocaleError` | type | localization-gui-media-gpu | official-package | pending |
-| `official.locale.LocaleErrorKind` | type | localization-gui-media-gpu | official-package | pending |
-| `official.locale.LocaleErrorKind.CapabilityDenied` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.LocaleErrorKind.InvalidDecimal` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.LocaleErrorKind.InvalidLocale` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.LocaleErrorKind.InvalidOptions` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.LocaleErrorKind.InvalidPattern` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.LocaleErrorKind.LimitExceeded` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.LocaleErrorKind.MissingArgument` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.LocaleErrorKind.MissingMessage` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.LocaleErrorKind.ProviderUnavailable` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.LocaleErrorKind.SystemLocaleUnavailable` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.LocaleErrorKind.UnsupportedLocale` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.MessageCatalog` | type | localization-gui-media-gpu | official-package | pending |
-| `official.locale.MessageValue` | type | localization-gui-media-gpu | official-package | pending |
-| `official.locale.MessageValue.Boolean` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.MessageValue.Decimal` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.MessageValue.Integer` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.MessageValue.Text` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.PluralCategory` | type | localization-gui-media-gpu | official-package | pending |
-| `official.locale.PluralCategory.Few` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.PluralCategory.Many` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.PluralCategory.One` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.PluralCategory.Other` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.PluralCategory.Two` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.PluralCategory.Zero` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.PluralKind` | type | localization-gui-media-gpu | official-package | pending |
-| `official.locale.PluralKind.Cardinal` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.PluralKind.Ordinal` | constructor | localization-gui-media-gpu | official-package | pending |
-| `official.locale.collator` | function | localization-gui-media-gpu | official-package | input-ready |
-| `official.locale.compare` | function | localization-gui-media-gpu | official-package | input-ready |
-| `official.locale.data_version` | function | localization-gui-media-gpu | official-package | input-ready |
-| `official.locale.format_message` | function | localization-gui-media-gpu | official-package | input-ready |
-| `official.locale.parse` | function | localization-gui-media-gpu | official-package | input-ready |
-| `official.locale.plural_category` | function | localization-gui-media-gpu | official-package | input-ready |
-| `official.locale.system` | function | localization-gui-media-gpu | official-package | input-ready |
-| `official.math.Array` | type | math | official-package | pending |
-| `official.math.ArrayView` | type | math | official-package | pending |
-| `official.math.QuantileMethod` | type | math | official-package | pending |
-| `official.math.QuantileMethod.Higher` | constructor | math | official-package | pending |
-| `official.math.QuantileMethod.Linear` | constructor | math | official-package | pending |
-| `official.math.QuantileMethod.Lower` | constructor | math | official-package | pending |
-| `official.math.QuantileMethod.Midpoint` | constructor | math | official-package | pending |
-| `official.math.QuantileMethod.Nearest` | constructor | math | official-package | pending |
-| `official.math.Reducer` | type | math | official-package | pending |
-| `official.math.ShapeError` | type | math | official-package | pending |
-| `official.math.ShapeError.DimensionMismatch` | constructor | math | official-package | pending |
-| `official.math.ShapeError.ElementCountMismatch` | constructor | math | official-package | pending |
-| `official.math.ShapeError.LimitExceeded` | constructor | math | official-package | pending |
-| `official.math.ShapeError.RankMismatch` | constructor | math | official-package | pending |
-| `official.math.StatsError` | type | math | official-package | pending |
-| `official.math.StatsError.CallbackFailure` | constructor | math | official-package | pending |
-| `official.math.StatsError.EmptyInput` | constructor | math | official-package | pending |
-| `official.math.StatsError.InsufficientData` | constructor | math | official-package | pending |
-| `official.math.StatsError.InvalidProbability` | constructor | math | official-package | pending |
-| `official.math.StatsError.InvalidShape` | constructor | math | official-package | pending |
-| `official.math.StatsError.LimitExceeded` | constructor | math | official-package | pending |
-| `official.math.StatsError.NonFiniteInput` | constructor | math | official-package | pending |
-| `official.math.StatsError.ZeroVariance` | constructor | math | official-package | pending |
-| `official.math.StatsOptions` | type | math | official-package | pending |
-| `official.math.VarianceOptions` | type | math | official-package | pending |
-| `official.math.array.broadcast` | function | math | official-package | input-ready |
-| `official.math.array.correlation` | function | math | official-package | input-ready |
-| `official.math.array.map` | function | math | official-package | input-ready |
-| `official.math.array.quantile` | function | math | official-package | input-ready |
-| `official.math.array.reduce` | function | math | official-package | input-ready |
-| `official.math.mean` | function | math | official-package | input-ready |
-| `official.math.variance` | function | math | official-package | input-ready |
-| `official.net.http.Body` | type | network | official-package | pending |
-| `official.net.http.BodyReader` | type | network | official-package | pending |
-| `official.net.http.ClientOptions` | type | network | official-package | pending |
-| `official.net.http.HeaderName` | type | network | official-package | pending |
-| `official.net.http.RequestOptions` | type | network | official-package | pending |
-| `official.net.http.body` | function | network | official-package | input-ready |
-| `official.net.http.body_stream` | function | network | official-package | input-ready |
-| `official.net.http.client` | function | network | official-package | input-ready |
-| `official.net.http.close` | function | network | official-package | input-ready |
-| `official.net.http.get` | function | network | official-package | input-ready |
-| `official.net.http.get_json` | function | network | official-package | input-ready |
-| `official.net.http.header` | function | network | official-package | input-ready |
-| `official.net.http.query` | function | network | official-package | input-ready |
-| `official.net.http.read_body` | function | network | official-package | input-ready |
-| `official.net.http.request` | function | network | official-package | input-ready |
-| `official.net.http.send` | function | network | official-package | input-ready |
-| `official.net.tls.CertificateInfo` | type | network | official-package | pending |
-| `official.net.tls.TlsClient` | type | network | official-package | pending |
-| `official.net.tls.TlsClientOptions` | type | network | official-package | pending |
-| `official.net.tls.TlsError` | type | network | official-package | pending |
-| `official.net.tls.TlsStream` | type | network | official-package | pending |
-| `official.net.tls.client` | function | network | official-package | input-ready |
-| `official.net.tls.close` | function | network | official-package | input-ready |
-| `official.net.tls.connect` | function | network | official-package | input-ready |
-| `official.net.tls.negotiated_protocol` | function | network | official-package | input-ready |
-| `official.net.tls.peer_certificate` | function | network | official-package | input-ready |
-| `official.net.websocket.CloseCode` | type | network | official-package | pending |
-| `official.net.websocket.Message` | type | network | official-package | pending |
-| `official.net.websocket.Message.Binary` | constructor | network | official-package | pending |
-| `official.net.websocket.Message.Text` | constructor | network | official-package | pending |
-| `official.net.websocket.WebSocket` | type | network | official-package | pending |
-| `official.net.websocket.WebSocketError` | type | network | official-package | pending |
-| `official.net.websocket.WebSocketOptions` | type | network | official-package | pending |
-| `official.net.websocket.close` | function | network | official-package | input-ready |
-| `official.net.websocket.connect` | function | network | official-package | input-ready |
-| `official.net.websocket.ping` | function | network | official-package | input-ready |
-| `official.net.websocket.receive` | function | network | official-package | input-ready |
-| `official.net.websocket.send` | function | network | official-package | input-ready |
-| `official.net.websocket.upgrade` | function | network | official-package | input-ready |
-| `official.observe.Bridge` | type | observability | official-package | pending |
-| `official.observe.BridgeError` | type | observability | official-package | pending |
-| `official.observe.BridgeError.AlreadyDetached` | constructor | observability | official-package | pending |
-| `official.observe.BridgeError.AlreadyInstalled` | constructor | observability | official-package | pending |
-| `official.observe.BridgeError.DeadlineExpired` | constructor | observability | official-package | pending |
-| `official.observe.BridgeError.InvalidOptions` | constructor | observability | official-package | pending |
-| `official.observe.BridgeError.LimitExceeded` | constructor | observability | official-package | pending |
-| `official.observe.BridgeError.ProviderFailure` | constructor | observability | official-package | pending |
-| `official.observe.BridgeError.ProviderUnavailable` | constructor | observability | official-package | pending |
-| `official.observe.BridgeHandle` | type | observability | official-package | pending |
-| `official.observe.Counter` | type | observability | official-package | pending |
-| `official.observe.DiagnosticLogOptions` | type | observability | official-package | pending |
-| `official.observe.HeaderMap` | type | observability | official-package | pending |
-| `official.observe.Histogram` | type | observability | official-package | pending |
-| `official.observe.HistogramOptions` | type | observability | official-package | pending |
-| `official.observe.LogTraceOptions` | type | observability | official-package | pending |
-| `official.observe.MetricOptions` | type | observability | official-package | pending |
-| `official.observe.MetricValue` | type | observability | official-package | pending |
-| `official.observe.MetricValue.Bool` | constructor | observability | official-package | pending |
-| `official.observe.MetricValue.Float` | constructor | observability | official-package | pending |
-| `official.observe.MetricValue.Int` | constructor | observability | official-package | pending |
-| `official.observe.MetricValue.Text` | constructor | observability | official-package | pending |
-| `official.observe.ObserveError` | type | observability | official-package | pending |
-| `official.observe.ObserveError.AlreadyShutdown` | constructor | observability | official-package | pending |
-| `official.observe.ObserveError.DeadlineExpired` | constructor | observability | official-package | pending |
-| `official.observe.ObserveError.Internal` | constructor | observability | official-package | pending |
-| `official.observe.ObserveError.InvalidHandle` | constructor | observability | official-package | pending |
-| `official.observe.ObserveError.InvalidOptions` | constructor | observability | official-package | pending |
-| `official.observe.ObserveError.LimitExceeded` | constructor | observability | official-package | pending |
-| `official.observe.ObserveError.ProviderUnavailable` | constructor | observability | official-package | pending |
-| `official.observe.SecurityAuditOptions` | type | observability | official-package | pending |
-| `official.observe.Span` | type | observability | official-package | pending |
-| `official.observe.TraceContext` | type | observability | official-package | pending |
-| `official.observe.TraceError` | type | observability | official-package | pending |
-| `official.observe.TraceError.Internal` | constructor | observability | official-package | pending |
-| `official.observe.TraceError.InvalidCarrier` | constructor | observability | official-package | pending |
-| `official.observe.TraceError.InvalidContext` | constructor | observability | official-package | pending |
-| `official.observe.TraceError.LimitExceeded` | constructor | observability | official-package | pending |
-| `official.observe.TraceError.ProviderShutdown` | constructor | observability | official-package | pending |
-| `official.observe.bridge.detach` | function | observability | official-package | input-ready |
-| `official.observe.bridge.diagnostic_to_log` | function | observability | official-package | input-ready |
-| `official.observe.bridge.flush` | function | observability | official-package | input-ready |
-| `official.observe.bridge.install` | function | observability | official-package | input-ready |
-| `official.observe.bridge.log_to_trace` | function | observability | official-package | input-ready |
-| `official.observe.bridge.security_to_audit` | function | observability | official-package | input-ready |
-| `official.observe.metric.add` | function | observability | official-package | input-ready |
-| `official.observe.metric.counter` | function | observability | official-package | input-ready |
-| `official.observe.metric.histogram` | function | observability | official-package | input-ready |
-| `official.observe.metric.record` | function | observability | official-package | input-ready |
-| `official.observe.shutdown` | function | observability | official-package | input-ready |
-| `official.observe.trace.context` | function | observability | official-package | input-ready |
-| `official.observe.trace.event` | function | observability | official-package | input-ready |
-| `official.observe.trace.extract` | function | observability | official-package | input-ready |
-| `official.observe.trace.in_span` | function | observability | official-package | input-ready |
-| `official.observe.trace.inject` | function | observability | official-package | input-ready |
-| `official.observe.trace.span` | function | observability | official-package | input-ready |
-| `official.parse.tooling.concrete_tree` | function | parse | official-package | input-ready |
-| `official.parse.tooling.diagnostics` | function | parse | official-package | input-ready |
-| `official.parse.tooling.encode_publish_diagnostics` | function | parse | official-package | input-ready |
-| `official.parse.tooling.parse_document` | function | parse | official-package | input-ready |
-| `official.parse.tooling.source_map` | function | parse | official-package | input-ready |
-| `official.parse.tooling.update` | function | parse | official-package | input-ready |
-| `official.testing.benchmark.benchmark` | function | testing-tooling | official-package | input-ready |
-| `official.testing.doctest.discover` | function | testing-tooling | official-package | input-ready |
-| `official.testing.doctest.run` | function | testing-tooling | official-package | input-ready |
-| `official.testing.fuzz.target` | function | testing-tooling | official-package | input-ready |
-| `official.testing.property.property` | function | testing-tooling | official-package | input-ready |
-| `official.testing.property.run` | function | testing-tooling | official-package | input-ready |
-| `official.testing.snapshot.assert_snapshot` | function | testing-tooling | official-package | input-ready |
-| `official.text.Captures` | type | text | official-package | pending |
-| `official.text.Match` | type | text | official-package | pending |
-| `official.text.Regex` | type | text | official-package | pending |
-| `official.text.RegexError` | type | text | official-package | pending |
-| `official.text.RegexOptions` | type | text | official-package | pending |
-| `official.text.RenderOptions` | type | text | official-package | pending |
-| `official.text.Replacement` | type | text | official-package | pending |
-| `official.text.Replacement.Expand` | constructor | text | official-package | pending |
-| `official.text.Replacement.Literal` | constructor | text | official-package | pending |
-| `official.text.Template` | type | text | official-package | pending |
-| `official.text.TemplateError` | type | text | official-package | pending |
-| `official.text.TemplateLimits` | type | text | official-package | pending |
-| `official.text.TemplateValue` | type | text | official-package | pending |
-| `official.text.TemplateValue.Bool` | constructor | text | official-package | pending |
-| `official.text.TemplateValue.Float` | constructor | text | official-package | pending |
-| `official.text.TemplateValue.Int` | constructor | text | official-package | pending |
-| `official.text.TemplateValue.List` | constructor | text | official-package | pending |
-| `official.text.TemplateValue.Null` | constructor | text | official-package | pending |
-| `official.text.TemplateValue.Object` | constructor | text | official-package | pending |
-| `official.text.TemplateValue.Str` | constructor | text | official-package | pending |
-| `official.text.TemplateValue.UInt` | constructor | text | official-package | pending |
-| `official.text.regex.captures` | function | text | official-package | input-ready |
-| `official.text.regex.compile` | function | text | official-package | input-ready |
-| `official.text.regex.find` | function | text | official-package | input-ready |
-| `official.text.regex.is_match` | function | text | official-package | input-ready |
-| `official.text.regex.options.default` | function | text | official-package | input-ready |
-| `official.text.regex.replace` | function | text | official-package | input-ready |
-| `official.text.regex.run_mode.default` | function | text | official-package | input-ready |
-| `official.text.regex.to_diagnostic` | function | text | official-package | input-ready |
-| `official.text.template.compile` | function | text | official-package | input-ready |
-| `official.text.template.compile_with_capabilities` | function | text | official-package | input-ready |
-| `official.text.template.compile_with_filters` | function | text | official-package | input-ready |
-| `official.text.template.filters.empty` | function | text | official-package | input-ready |
-| `official.text.template.filters.register_pure` | function | text | official-package | input-ready |
-| `official.text.template.filters.register_secure` | function | text | official-package | input-ready |
-| `official.text.template.render` | function | text | official-package | input-ready |
-| `official.text.template.render_to_sink` | function | text | official-package | input-ready |
-| `official.text.template.render_to_sink_with_capabilities` | function | text | official-package | input-ready |
-| `official.text.template.render_with_capabilities` | function | text | official-package | input-ready |
-| `official.text.template.to_diagnostic` | function | text | official-package | input-ready |
-| `official.time.DateTimeParseError` | type | time | official-package | pending |
-| `official.time.LocalDateTime` | type | time | official-package | pending |
-| `official.time.LocalTimeError` | type | time | official-package | pending |
-| `official.time.LocalTimePolicy` | type | time | official-package | pending |
-| `official.time.LocalTimePolicy.Earlier` | constructor | time | official-package | pending |
-| `official.time.LocalTimePolicy.Later` | constructor | time | official-package | pending |
-| `official.time.LocalTimePolicy.Reject` | constructor | time | official-package | pending |
-| `official.time.OffsetDateTime` | type | time | official-package | pending |
-| `official.time.TimePrecision` | type | time | official-package | pending |
-| `official.time.TimePrecision.Auto` | constructor | time | official-package | pending |
-| `official.time.TimePrecision.Microseconds` | constructor | time | official-package | pending |
-| `official.time.TimePrecision.Milliseconds` | constructor | time | official-package | pending |
-| `official.time.TimePrecision.Nanoseconds` | constructor | time | official-package | pending |
-| `official.time.TimePrecision.Seconds` | constructor | time | official-package | pending |
-| `official.time.TimeZone` | type | time | official-package | pending |
-| `official.time.TimeZoneDatabase` | type | time | official-package | pending |
-| `official.time.TimeZoneDatabase.Embedded` | constructor | time | official-package | pending |
-| `official.time.TimeZoneDatabase.System` | constructor | time | official-package | pending |
-| `official.time.TimeZoneError` | type | time | official-package | pending |
-| `official.time.ZonedDateTime` | type | time | official-package | pending |
-| `official.time.civil.database_version` | function | time | official-package | input-ready |
-| `official.time.civil.format_iso8601` | function | time | official-package | input-ready |
-| `official.time.civil.in_zone` | function | time | official-package | input-ready |
-| `official.time.civil.load_zone` | function | time | official-package | input-ready |
-| `official.time.civil.parse_rfc3339` | function | time | official-package | input-ready |
-| `official.time.civil.resolve_local` | function | time | official-package | input-ready |
-| `official.time.civil.to_timestamp` | function | time | official-package | input-ready |
-| `profile.gpu.CommandBuffer` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gpu.DeviceLimits` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gpu.GpuDevice` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gpu.GpuDeviceInfo` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gpu.GpuError` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gpu.GpuErrorKind` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gpu.GpuErrorKind.Busy` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gpu.GpuErrorKind.Closed` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gpu.GpuErrorKind.Denied` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gpu.GpuErrorKind.InvalidCommands` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gpu.GpuErrorKind.InvalidDescriptor` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gpu.GpuErrorKind.InvalidLimits` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gpu.GpuErrorKind.ProviderFailure` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gpu.GpuErrorKind.ProviderMissing` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gpu.GpuErrorKind.Timeout` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gpu.GpuErrorKind.Unavailable` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gpu.GpuErrorKind.Unsupported` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gpu.Submission` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gpu.close` | function | localization-gui-media-gpu | runtime-profile | input-ready |
-| `profile.gpu.devices` | function | localization-gui-media-gpu | runtime-profile | input-ready |
-| `profile.gpu.open` | function | localization-gui-media-gpu | runtime-profile | input-ready |
-| `profile.gpu.submit` | function | localization-gui-media-gpu | runtime-profile | input-ready |
-| `profile.gpu.wait` | function | localization-gui-media-gpu | runtime-profile | input-ready |
-| `profile.gui.AccessibilityTree` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.Application` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.ApplicationOptions` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.Clipboard` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.EventStream` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.GuiError` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.GuiErrorKind` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.GuiErrorKind.Closed` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.GuiErrorKind.Denied` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.GuiErrorKind.InvalidOptions` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.GuiErrorKind.LimitExceeded` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.GuiErrorKind.ProviderFailure` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.GuiErrorKind.ProviderMissing` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.GuiErrorKind.Unavailable` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.GuiErrorKind.Unsupported` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.GuiErrorKind.WrongThread` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.GuiEvent` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.GuiEvent.CloseRequested` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.GuiEvent.RedrawRequested` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.GuiEvent.Wake` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.Notification` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.Window` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.WindowOptions` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.gui.accessibility` | function | localization-gui-media-gpu | runtime-profile | input-ready |
-| `profile.gui.application` | function | localization-gui-media-gpu | runtime-profile | input-ready |
-| `profile.gui.clipboard` | function | localization-gui-media-gpu | runtime-profile | input-ready |
-| `profile.gui.close` | function | localization-gui-media-gpu | runtime-profile | input-ready |
-| `profile.gui.dispatch` | function | localization-gui-media-gpu | runtime-profile | input-ready |
-| `profile.gui.events` | function | localization-gui-media-gpu | runtime-profile | input-ready |
-| `profile.gui.notify` | function | localization-gui-media-gpu | runtime-profile | input-ready |
-| `profile.gui.window` | function | localization-gui-media-gpu | runtime-profile | input-ready |
-| `profile.host.CapabilityGrant` | type | embedded-host | runtime-profile | pending |
-| `profile.host.CapabilityManifest` | type | embedded-host | runtime-profile | pending |
-| `profile.host.CapabilityStatus` | type | embedded-host | runtime-profile | pending |
-| `profile.host.CapabilityStatus.Denied` | constructor | embedded-host | runtime-profile | pending |
-| `profile.host.CapabilityStatus.Granted` | constructor | embedded-host | runtime-profile | pending |
-| `profile.host.CapabilityStatus.Unavailable` | constructor | embedded-host | runtime-profile | pending |
-| `profile.host.CapabilityStatus.Unsupported` | constructor | embedded-host | runtime-profile | pending |
-| `profile.host.EventLoop` | type | embedded-host | runtime-profile | pending |
-| `profile.host.EventLoopOptions` | type | embedded-host | runtime-profile | pending |
-| `profile.host.Host` | type | embedded-host | runtime-profile | pending |
-| `profile.host.HostError` | type | embedded-host | runtime-profile | pending |
-| `profile.host.HostErrorKind` | type | embedded-host | runtime-profile | pending |
-| `profile.host.HostErrorKind.CleanupFailed` | constructor | embedded-host | runtime-profile | pending |
-| `profile.host.HostErrorKind.Denied` | constructor | embedded-host | runtime-profile | pending |
-| `profile.host.HostErrorKind.HostFailure` | constructor | embedded-host | runtime-profile | pending |
-| `profile.host.HostErrorKind.QuotaExceeded` | constructor | embedded-host | runtime-profile | pending |
-| `profile.host.HostErrorKind.Timeout` | constructor | embedded-host | runtime-profile | pending |
-| `profile.host.HostErrorKind.Unavailable` | constructor | embedded-host | runtime-profile | pending |
-| `profile.host.HostErrorKind.Unsupported` | constructor | embedded-host | runtime-profile | pending |
-| `profile.host.capability.instantiate` | function | embedded-host | runtime-profile | input-ready |
-| `profile.host.capability.manifest` | function | embedded-host | runtime-profile | input-ready |
-| `profile.host.capability.query` | function | embedded-host | runtime-profile | input-ready |
-| `profile.host.capability.request` | function | embedded-host | runtime-profile | input-ready |
-| `profile.host.capability.require` | function | embedded-host | runtime-profile | input-ready |
-| `profile.host.capability.revoke` | function | embedded-host | runtime-profile | input-ready |
-| `profile.host.capability.shutdown` | function | embedded-host | runtime-profile | input-ready |
-| `profile.host.event.create_loop` | function | embedded-host | runtime-profile | input-ready |
-| `profile.host.event.post` | function | embedded-host | runtime-profile | input-ready |
-| `profile.host.event.receive` | function | embedded-host | runtime-profile | input-ready |
-| `profile.host.event.resume` | function | embedded-host | runtime-profile | input-ready |
-| `profile.host.event.suspend` | function | embedded-host | runtime-profile | input-ready |
-| `profile.host.event.terminate` | function | embedded-host | runtime-profile | input-ready |
-| `profile.media.DecoderOptions` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.media.MediaDecoder` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.media.MediaDecoderInfo` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.media.MediaError` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.media.MediaErrorKind` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.media.MediaErrorKind.Closed` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.media.MediaErrorKind.Denied` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.media.MediaErrorKind.InvalidFormat` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.media.MediaErrorKind.InvalidInput` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.media.MediaErrorKind.InvalidOptions` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.media.MediaErrorKind.LimitExceeded` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.media.MediaErrorKind.ProviderFailure` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.media.MediaErrorKind.ProviderMissing` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.media.MediaErrorKind.Unavailable` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.media.MediaErrorKind.Unsupported` | constructor | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.media.MediaFormat` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.media.MediaFrame` | type | localization-gui-media-gpu | runtime-profile | pending |
-| `profile.media.decode` | function | localization-gui-media-gpu | runtime-profile | input-ready |
-| `profile.media.decoder` | function | localization-gui-media-gpu | runtime-profile | input-ready |
-| `profile.media.decoders` | function | localization-gui-media-gpu | runtime-profile | input-ready |
-| `profile.media.finish` | function | localization-gui-media-gpu | runtime-profile | input-ready |
-| `profile.net.ConnectOptions` | type | network | runtime-profile | pending |
-| `profile.net.Datagram` | type | network | runtime-profile | pending |
-| `profile.net.ListenOptions` | type | network | runtime-profile | pending |
-| `profile.net.LocalListener` | type | network | runtime-profile | pending |
-| `profile.net.LocalSocketName` | type | network | runtime-profile | pending |
-| `profile.net.LocalStream` | type | network | runtime-profile | pending |
-| `profile.net.ShutdownDirection` | type | network | runtime-profile | pending |
-| `profile.net.ShutdownDirection.Both` | constructor | network | runtime-profile | pending |
-| `profile.net.ShutdownDirection.Read` | constructor | network | runtime-profile | pending |
-| `profile.net.ShutdownDirection.Write` | constructor | network | runtime-profile | pending |
-| `profile.net.SocketResource` | type | network | runtime-profile | pending |
-| `profile.net.UdpOptions` | type | network | runtime-profile | pending |
-| `profile.net.local.bind` | function | network | runtime-profile | input-ready |
-| `profile.net.local.connect` | function | network | runtime-profile | input-ready |
-| `profile.net.tcp.accept` | function | network | runtime-profile | input-ready |
-| `profile.net.tcp.bind` | function | network | runtime-profile | input-ready |
-| `profile.net.tcp.close` | function | network | runtime-profile | input-ready |
-| `profile.net.tcp.connect` | function | network | runtime-profile | input-ready |
-| `profile.net.tcp.local_address` | function | network | runtime-profile | input-ready |
-| `profile.net.tcp.read` | function | network | runtime-profile | input-ready |
-| `profile.net.tcp.shutdown` | function | network | runtime-profile | input-ready |
-| `profile.net.tcp.write` | function | network | runtime-profile | input-ready |
-| `profile.net.udp.bind` | function | network | runtime-profile | input-ready |
-| `profile.net.udp.close` | function | network | runtime-profile | input-ready |
-| `profile.net.udp.local_address` | function | network | runtime-profile | input-ready |
-| `profile.net.udp.receive_from` | function | network | runtime-profile | input-ready |
-| `profile.net.udp.send_to` | function | network | runtime-profile | input-ready |
-| `profile.package.fetch.cleanup_partial` | function | package-delivery | runtime-profile | input-ready |
-| `profile.package.fetch.extract` | function | package-delivery | runtime-profile | input-ready |
-| `profile.package.fetch.fetch` | function | package-delivery | runtime-profile | input-ready |
-| `profile.package.fetch.find_offline` | function | package-delivery | runtime-profile | input-ready |
-| `profile.package.fetch.store` | function | package-delivery | runtime-profile | input-ready |
-| `profile.package.fetch.verify` | function | package-delivery | runtime-profile | input-ready |
-| `profile.package.lock` | function | package-delivery | runtime-profile | input-ready |
-| `profile.package.read_manifest` | function | package-delivery | runtime-profile | input-ready |
-| `profile.package.resolve` | function | package-delivery | runtime-profile | input-ready |
-| `profile.package.security.advisories` | function | package-delivery | runtime-profile | input-ready |
-| `profile.package.security.deprecate` | function | package-delivery | runtime-profile | input-ready |
-| `profile.package.security.minimum_safe_version` | function | package-delivery | runtime-profile | input-ready |
-| `profile.package.security.promote` | function | package-delivery | runtime-profile | input-ready |
-| `profile.package.security.restore` | function | package-delivery | runtime-profile | input-ready |
-| `profile.package.security.verify_provenance` | function | package-delivery | runtime-profile | input-ready |
-| `profile.package.security.yank` | function | package-delivery | runtime-profile | input-ready |
-| `profile.package.update` | function | package-delivery | runtime-profile | input-ready |
-| `profile.package.validate` | function | package-delivery | runtime-profile | input-ready |
-| `profile.package.verify_profile` | function | package-delivery | runtime-profile | input-ready |
-| `profile.package.write_lockfile` | function | package-delivery | runtime-profile | input-ready |
-| `profile.service.ChildId` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.ChildSpec` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.ChildStatus` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.ChildStatus.Failed` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.ChildStatus.Running` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.ChildStatus.Starting` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.ChildStatus.Stopped` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.ChildStatus.Stopping` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.LifecycleError` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.LifecycleErrorKind` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.LifecycleErrorKind.Closed` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.LifecycleErrorKind.DeadlineExceeded` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.LifecycleErrorKind.InvalidOptions` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.LifecycleErrorKind.InvalidTransition` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.LifecycleErrorKind.ProviderFailure` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.Readiness` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.Readiness.Draining` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.Readiness.Ready` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.Readiness.Starting` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.Readiness.Stopped` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.ResponseStatus` | type | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.ResponseStatus.BadRequest` | constructor | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.ResponseStatus.Created` | constructor | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.ResponseStatus.InternalServerError` | constructor | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.ResponseStatus.NoContent` | constructor | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.ResponseStatus.NotFound` | constructor | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.ResponseStatus.Ok` | constructor | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.ResponseStatus.Other` | constructor | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.ResponseStatus.SeeOther` | constructor | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.ResponseStatusCode` | type | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.Router` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.ServeReason` | type | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.ServeReason.RequestLimitReached` | constructor | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.ServeReason.ShutdownRequested` | constructor | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.ServeReport` | type | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.Server` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.ServerOptions` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.ServiceError` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.ServiceErrorKind` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.ServiceErrorKind.BodyTooLarge` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.ServiceErrorKind.Closed` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.ServiceErrorKind.InvalidAddress` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.ServiceErrorKind.InvalidOptions` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.ServiceErrorKind.InvalidRoute` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.ServiceErrorKind.LimitExceeded` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.ServiceErrorKind.ProviderFailure` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.ServiceErrorKind.ProviderMissing` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.ServiceErrorKind.Unsupported` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.Shutdown` | type | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.ShutdownController` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.ShutdownOptions` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.ShutdownReason` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.ShutdownReason.Failure` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.ShutdownReason.ProviderStop` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.ShutdownReason.Requested` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.ShutdownReason.Signal` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.ShutdownReport` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.Supervisor` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.SupervisorError` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.SupervisorErrorKind` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.SupervisorErrorKind.CapacityExceeded` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.SupervisorErrorKind.Closed` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.SupervisorErrorKind.DeadlineExceeded` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.SupervisorErrorKind.InvalidChild` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.SupervisorErrorKind.InvalidOptions` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.SupervisorErrorKind.ProviderFailure` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.SupervisorEvent` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.SupervisorEventKind` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.SupervisorEventKind.ChildCreated` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.SupervisorEventKind.ChildFailed` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.SupervisorEventKind.ChildStarted` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.SupervisorEventKind.ChildStopped` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.SupervisorEventKind.QueueOverflow` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.SupervisorEventKind.SupervisorStopped` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.SupervisorOptions` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.SupervisorReport` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.Worker` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.WorkerError` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.WorkerErrorKind` | type | service-lifecycle | runtime-profile | pending |
-| `profile.service.WorkerErrorKind.DeadlineExceeded` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.WorkerErrorKind.ProviderFailure` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.WorkerErrorKind.StartFailed` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.WorkerErrorKind.Stopped` | constructor | service-lifecycle | runtime-profile | pending |
-| `profile.service.http.ResponseStatus.from_int` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.http.close` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.http.json` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.http.listen` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.http.read_body` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.http.route` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.http.router` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.http.safe_options` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.http.serve` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.http.text` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.lifecycle.await_stopped` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.lifecycle.begin_drain` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.lifecycle.controller` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.lifecycle.mark_ready` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.lifecycle.readiness` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.lifecycle.request_shutdown` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.supervisor.child` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.supervisor.events` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.supervisor.restart` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.supervisor.shutdown` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.supervisor.start_child` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.supervisor.status` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.supervisor.stop_child` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.service.supervisor.supervisor` | function | service-lifecycle | runtime-profile | input-ready |
-| `profile.system.signal.cancellation` | function | system-process-cli | runtime-profile | input-ready |
-| `profile.system.signal.close` | function | system-process-cli | runtime-profile | input-ready |
-| `profile.system.signal.receive` | function | system-process-cli | runtime-profile | input-ready |
-| `profile.system.signal.restore` | function | system-process-cli | runtime-profile | input-ready |
-| `profile.system.signal.subscribe` | function | system-process-cli | runtime-profile | input-ready |
-| `profile.system.signal.termination` | function | system-process-cli | runtime-profile | input-ready |
-| `profile.web.abort` | function | embedded-host | runtime-profile | input-ready |
-| `profile.web.body_stream` | function | embedded-host | runtime-profile | input-ready |
-| `profile.web.clone` | function | embedded-host | runtime-profile | input-ready |
-| `profile.web.fetch` | function | embedded-host | runtime-profile | input-ready |
-| `profile.web.load` | function | embedded-host | runtime-profile | input-ready |
-| `profile.web.parse_url` | function | embedded-host | runtime-profile | input-ready |
-| `profile.web.storage` | function | embedded-host | runtime-profile | input-ready |
-| `profile.web.store` | function | embedded-host | runtime-profile | input-ready |
-| `std.collections.BoundsError` | type | collections | portable-std | pending |
-| `std.collections.BoundsErrorKind` | type | collections | portable-std | pending |
-| `std.collections.BoundsErrorKind.IndexOutOfBounds` | constructor | collections | portable-std | pending |
-| `std.collections.BoundsErrorKind.InvalidRange` | constructor | collections | portable-std | pending |
-| `std.collections.BoundsErrorKind.NegativeIndex` | constructor | collections | portable-std | pending |
-| `std.collections.array.map` | function | collections | portable-std | input-ready |
-| `std.collections.buffer.borrow_at` | function | collections | portable-std | input-ready |
-| `std.collections.buffer.freeze` | function | collections | portable-std | input-ready |
-| `std.collections.buffer.from_iter` | function | collections | portable-std | input-ready |
-| `std.collections.buffer.generate` | function | collections | portable-std | input-ready |
-| `std.collections.buffer.get` | function | collections | portable-std | input-ready |
-| `std.collections.buffer.len` | function | collections | portable-std | input-ready |
-| `std.collections.buffer.max_by_key` | function | collections | portable-std | input-ready |
-| `std.collections.buffer.new` | function | collections | portable-std | input-ready |
-| `std.collections.buffer.pop` | function | collections | portable-std | input-ready |
-| `std.collections.buffer.push` | function | collections | portable-std | input-ready |
-| `std.collections.buffer.read_at` | function | collections | portable-std | input-ready |
-| `std.collections.buffer.reserve` | function | collections | portable-std | input-ready |
-| `std.collections.buffer.set` | function | collections | portable-std | input-ready |
-| `std.collections.buffer.share` | function | collections | portable-std | input-ready |
-| `std.collections.buffer.shrink_to_fit` | function | collections | portable-std | input-ready |
-| `std.collections.buffer.swap` | function | collections | portable-std | input-ready |
-| `std.collections.buffer.view` | function | collections | portable-std | input-ready |
-| `std.collections.buffer.with_capacity` | function | collections | portable-std | input-ready |
-| `std.collections.iter.CollectError` | type | collections | portable-std | input-ready |
-| `std.collections.iter.CollectErrorKind` | type | collections | portable-std | pending |
-| `std.collections.iter.CollectErrorKind.CapabilityDenied` | constructor | collections | portable-std | pending |
-| `std.collections.iter.CollectErrorKind.CapacityOverflow` | constructor | collections | portable-std | pending |
-| `std.collections.iter.CollectErrorKind.Custom` | constructor | collections | portable-std | pending |
-| `std.collections.iter.CollectErrorKind.DuplicateKey` | constructor | collections | portable-std | pending |
-| `std.collections.iter.CollectErrorKind.InvalidEncoding` | constructor | collections | portable-std | pending |
-| `std.collections.iter.CollectErrorKind.IteratorFailure` | constructor | collections | portable-std | pending |
-| `std.collections.iter.CollectErrorKind.OutOfMemory` | constructor | collections | portable-std | pending |
-| `std.collections.iter.CollectErrorKind.UnstableOrder` | constructor | collections | portable-std | pending |
-| `std.collections.iter.CollectOutcome` | type | collections | portable-std | input-ready |
-| `std.collections.iter.Collector` | type | collections | portable-std | input-ready |
-| `std.collections.iter.Generator` | type | collections | portable-std | input-ready |
-| `std.collections.iter.GeneratorError` | type | collections | portable-std | pending |
-| `std.collections.iter.GeneratorErrorKind` | type | collections | portable-std | pending |
-| `std.collections.iter.GeneratorErrorKind.AlreadyCompleted` | constructor | collections | portable-std | pending |
-| `std.collections.iter.GeneratorErrorKind.InvalidResume` | constructor | collections | portable-std | pending |
-| `std.collections.iter.GeneratorErrorKind.RuntimeViolation` | constructor | collections | portable-std | pending |
-| `std.collections.iter.GeneratorErrorKind.UnsafeGeneratorState` | constructor | collections | portable-std | pending |
-| `std.collections.iter.GeneratorState` | type | collections | portable-std | pending |
-| `std.collections.iter.GeneratorState.Complete` | constructor | collections | portable-std | pending |
-| `std.collections.iter.GeneratorState.Failed` | constructor | collections | portable-std | pending |
-| `std.collections.iter.GeneratorState.Yielded` | constructor | collections | portable-std | pending |
-| `std.collections.iter.Iter` | type | collections | portable-std | input-ready |
-| `std.collections.iter.TryCollectError` | type | collections | portable-std | input-ready |
-| `std.collections.iter.TryCollectError.Collector` | constructor | collections | portable-std | pending |
-| `std.collections.iter.TryCollectError.Item` | constructor | collections | portable-std | pending |
-| `std.collections.iter.TryCollectError.Iter` | constructor | collections | portable-std | pending |
-| `std.collections.iter.all` | function | collections | portable-std | input-ready |
-| `std.collections.iter.any` | function | collections | portable-std | input-ready |
-| `std.collections.iter.chunks` | function | collections | portable-std | input-ready |
-| `std.collections.iter.collect` | function | collections | portable-std | input-ready |
-| `std.collections.iter.collect_buffer` | function | collections | portable-std | input-ready |
-| `std.collections.iter.drop` | function | collections | portable-std | input-ready |
-| `std.collections.iter.empty` | function | collections | portable-std | input-ready |
-| `std.collections.iter.enumerate` | function | collections | portable-std | input-ready |
-| `std.collections.iter.filter` | function | collections | portable-std | input-ready |
-| `std.collections.iter.find` | function | collections | portable-std | input-ready |
-| `std.collections.iter.flat_map` | function | collections | portable-std | input-ready |
-| `std.collections.iter.fold` | function | collections | portable-std | input-ready |
-| `std.collections.iter.from_generator` | function | collections | portable-std | input-ready |
-| `std.collections.iter.map` | function | collections | portable-std | input-ready |
-| `std.collections.iter.once` | function | collections | portable-std | input-ready |
-| `std.collections.iter.take` | function | collections | portable-std | input-ready |
-| `std.collections.iter.try_collect` | function | collections | portable-std | input-ready |
-| `std.collections.iter.try_fold` | function | collections | portable-std | input-ready |
-| `std.collections.iter.try_unfold` | function | collections | portable-std | input-ready |
-| `std.collections.iter.windows` | function | collections | portable-std | input-ready |
-| `std.collections.iter.zip` | function | collections | portable-std | input-ready |
-| `std.collections.list.List` | type | collections | portable-std | input-ready |
-| `std.collections.list.any` | function | collections | portable-std | input-ready |
-| `std.collections.list.append` | function | collections | portable-std | input-ready |
-| `std.collections.list.contains` | function | collections | portable-std | input-ready |
-| `std.collections.list.empty` | function | collections | portable-std | input-ready |
-| `std.collections.list.filter` | function | collections | portable-std | input-ready |
-| `std.collections.list.find_index` | function | collections | portable-std | input-ready |
-| `std.collections.list.fold` | function | collections | portable-std | input-ready |
-| `std.collections.list.for_each` | function | collections | portable-std | input-ready |
-| `std.collections.list.from_iter` | function | collections | portable-std | input-ready |
-| `std.collections.list.get` | function | collections | portable-std | input-ready |
-| `std.collections.list.head` | function | collections | portable-std | input-ready |
-| `std.collections.list.insert` | function | collections | portable-std | input-ready |
-| `std.collections.list.is_empty` | function | collections | portable-std | input-ready |
-| `std.collections.list.len` | function | collections | portable-std | input-ready |
-| `std.collections.list.map` | function | collections | portable-std | input-ready |
-| `std.collections.list.pop_back` | function | collections | portable-std | input-ready |
-| `std.collections.list.pop_front` | function | collections | portable-std | input-ready |
-| `std.collections.list.push_back` | function | collections | portable-std | input-ready |
-| `std.collections.list.push_front` | function | collections | portable-std | input-ready |
-| `std.collections.list.range` | function | collections | portable-std | input-ready |
-| `std.collections.list.remove` | function | collections | portable-std | input-ready |
-| `std.collections.list.reverse` | function | collections | portable-std | input-ready |
-| `std.collections.list.singleton` | function | collections | portable-std | input-ready |
-| `std.collections.list.slice` | function | collections | portable-std | input-ready |
-| `std.collections.list.sort_by` | function | collections | portable-std | input-ready |
-| `std.collections.list.to_iter` | function | collections | portable-std | input-ready |
-| `std.collections.list.zip` | function | collections | portable-std | input-ready |
-| `std.collections.map.Map` | type | collections | portable-std | input-ready |
-| `std.collections.map.contains_key` | function | collections | portable-std | input-ready |
-| `std.collections.map.empty` | function | collections | portable-std | input-ready |
-| `std.collections.map.from_list` | function | collections | portable-std | input-ready |
-| `std.collections.map.from_pairs` | function | collections | portable-std | input-ready |
-| `std.collections.map.get` | function | collections | portable-std | input-ready |
-| `std.collections.map.insert` | function | collections | portable-std | input-ready |
-| `std.collections.map.keys` | function | collections | portable-std | input-ready |
-| `std.collections.map.len` | function | collections | portable-std | input-ready |
-| `std.collections.map.merge` | function | collections | portable-std | input-ready |
-| `std.collections.map.remove` | function | collections | portable-std | input-ready |
-| `std.collections.map.to_list` | function | collections | portable-std | input-ready |
-| `std.collections.map.update` | function | collections | portable-std | input-ready |
-| `std.collections.map.values` | function | collections | portable-std | input-ready |
-| `std.collections.read_view.borrow_at` | function | collections | portable-std | input-ready |
-| `std.collections.read_view.get` | function | collections | portable-std | input-ready |
-| `std.collections.read_view.len` | function | collections | portable-std | input-ready |
-| `std.collections.set.Set` | type | collections | portable-std | input-ready |
-| `std.collections.set.contains` | function | collections | portable-std | input-ready |
-| `std.collections.set.difference` | function | collections | portable-std | input-ready |
-| `std.collections.set.empty` | function | collections | portable-std | input-ready |
-| `std.collections.set.from_list` | function | collections | portable-std | input-ready |
-| `std.collections.set.insert` | function | collections | portable-std | input-ready |
-| `std.collections.set.intersection` | function | collections | portable-std | input-ready |
-| `std.collections.set.is_empty` | function | collections | portable-std | input-ready |
-| `std.collections.set.len` | function | collections | portable-std | input-ready |
-| `std.collections.set.to_list` | function | collections | portable-std | input-ready |
-| `std.collections.set.union` | function | collections | portable-std | input-ready |
-| `std.collections.slot.borrow` | function | collections | portable-std | input-ready |
-| `std.collections.slot.freeze` | function | collections | portable-std | input-ready |
-| `std.collections.slot.get` | function | collections | portable-std | input-ready |
-| `std.collections.slot.new` | function | collections | portable-std | input-ready |
-| `std.collections.slot.set` | function | collections | portable-std | input-ready |
-| `std.collections.slot.share` | function | collections | portable-std | input-ready |
-| `std.collections.table.Table` | type | collections | portable-std | input-ready |
-| `std.collections.table.contains_key` | function | collections | portable-std | input-ready |
-| `std.collections.table.freeze` | function | collections | portable-std | input-ready |
-| `std.collections.table.get` | function | collections | portable-std | input-ready |
-| `std.collections.table.insert` | function | collections | portable-std | input-ready |
-| `std.collections.table.iter` | function | collections | portable-std | input-ready |
-| `std.collections.table.len` | function | collections | portable-std | input-ready |
-| `std.collections.table.load_csv` | function | collections | portable-std | input-ready |
-| `std.collections.table.load_csv_with_header` | function | collections | portable-std | input-ready |
-| `std.collections.table.new_table` | function | collections | portable-std | input-ready |
-| `std.collections.table.remove` | function | collections | portable-std | input-ready |
-| `std.collections.table.share` | function | collections | portable-std | input-ready |
-| `std.collections.table.update` | function | collections | portable-std | input-ready |
-| `std.concurrency.ActorContext` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.ActorRef` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.ActorSystem` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.AdaptiveStrategy` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.AsyncError` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.AsyncErrorKind` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.AsyncErrorKind.ActorStopped` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorKind.Backpressure` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorKind.Cancelled` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorKind.ChannelClosed` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorKind.ChannelEmpty` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorKind.CleanupIncomplete` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorKind.CodecFailure` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorKind.InvalidChannelState` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorKind.InvalidConfiguration` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorKind.InvalidStreamState` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorKind.InvalidTaskState` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorKind.ResourceLimitExceeded` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorKind.RuntimeUnavailable` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorKind.TaskFailure` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorKind.Timeout` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorLink` | type | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorOrigin` | type | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorOrigin.Actor` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorOrigin.Capability` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorOrigin.Channel` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorOrigin.Config` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorOrigin.External` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorOrigin.Ffi` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorOrigin.Scheduler` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorOrigin.Task` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncErrorOrigin.Timer` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.AsyncStream` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.Atomic` | type | concurrency | portable-std | pending |
-| `std.concurrency.BackoffStrategy` | type | concurrency | portable-std | pending |
-| `std.concurrency.BackoffStrategy.Custom` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.BackoffStrategy.Exponential` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.BackoffStrategy.Linear` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.BackpressurePolicy` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.BackpressurePolicy.Block` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.BackpressurePolicy.Drop` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.BackpressurePolicy.DropOldest` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.Barrier` | type | concurrency | portable-std | pending |
-| `std.concurrency.CancelReason` | type | concurrency | portable-std | pending |
-| `std.concurrency.Cancellation` | type | concurrency | portable-std | pending |
-| `std.concurrency.ChannelId` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.ChannelMetricOptions` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.ChannelMetricsHandle` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.ChannelMetricsSample` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.Codec` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.CpuQuota` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.CpuQuotaNormalized` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.Deadline` | type | concurrency | portable-std | pending |
-| `std.concurrency.DslReceiver` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.DslSender` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.ErrorPropagationPolicy` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.ErrorPropagationPolicy.FailFast` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.ErrorPropagationPolicy.Isolate` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.ErrorPropagationPolicy.Retry` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.ExecutionPlan` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.ExecutionPlanDigest` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.ExecutionStrategy` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.ExecutionStrategy.Parallel` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.ExecutionStrategy.Serial` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.ExecutionStrategy.Streaming` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.LockError` | type | concurrency | portable-std | pending |
-| `std.concurrency.MemoryLimit` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.MemoryLimitResolved` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.MemoryOrder` | type | concurrency | portable-std | pending |
-| `std.concurrency.MemoryOrder.AcqRel` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.MemoryOrder.Acquire` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.MemoryOrder.Relaxed` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.MemoryOrder.Release` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.MemoryOrder.SeqCst` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.Mutex` | type | concurrency | portable-std | pending |
-| `std.concurrency.MutexGuard` | type | concurrency | portable-std | pending |
-| `std.concurrency.Once` | type | concurrency | portable-std | pending |
-| `std.concurrency.Permit` | type | concurrency | portable-std | pending |
-| `std.concurrency.ReadGuard` | type | concurrency | portable-std | pending |
-| `std.concurrency.ReceiveError` | type | concurrency | portable-std | pending |
-| `std.concurrency.Receiver` | type | concurrency | portable-std | pending |
-| `std.concurrency.ResourceLimitError` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.ResourceLimitError.ExceedsPhysicalMemory` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.ResourceLimitError.MissingBaseline` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.ResourceLimitError.PercentageOutOfRange` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.ResourceLimitError.SchedulingOverflow` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.ResourceLimitError.ZeroOrNegative` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.ResourceLimitSet` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.RestartStrategy` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.RetryPolicy` | type | concurrency | portable-std | pending |
-| `std.concurrency.RwLock` | type | concurrency | portable-std | pending |
-| `std.concurrency.SchedulerHandle` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.SchedulingPolicy` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.SchedulingPolicy.Auto` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.SchedulingPolicy.Explicit` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.Semaphore` | type | concurrency | portable-std | pending |
-| `std.concurrency.SendError` | type | concurrency | portable-std | pending |
-| `std.concurrency.Sender` | type | concurrency | portable-std | pending |
-| `std.concurrency.StreamBatch` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.StreamError` | type | concurrency | portable-std | pending |
-| `std.concurrency.StreamOrdering` | type | concurrency | portable-std | pending |
-| `std.concurrency.StreamOrdering.Preserve` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.StreamOrdering.Unordered` | constructor | concurrency | portable-std | pending |
-| `std.concurrency.Task` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.TaskScope` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.TaskScopeOptions` | type | concurrency | portable-std | input-ready |
-| `std.concurrency.TryReceiveError` | type | concurrency | portable-std | pending |
-| `std.concurrency.TrySendError` | type | concurrency | portable-std | pending |
-| `std.concurrency.WriteGuard` | type | concurrency | portable-std | pending |
-| `std.concurrency.actor.ask` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.actor.ask_with` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.actor.channel_metrics` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.actor.close_channel` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.actor.create_channel` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.actor.in_memory_system` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.actor.receive` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.actor.send` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.actor.snapshot_channel_metrics` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.actor.spawn_actor` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.actor.tell` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.atomic.compare_exchange` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.atomic.load` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.channel.bounded` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.channel.capacity` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.channel.close` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.channel.is_closed` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.channel.receive` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.channel.send` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.channel.try_receive` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.channel.try_send` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.resource.cpu_quota.cores` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.resource.cpu_quota.fraction` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.resource.cpu_quota.milli_cores` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.resource.cpu_quota.normalize` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.resource.memory_limit.hard` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.resource.memory_limit.mebibytes` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.resource.memory_limit.relative` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.resource.memory_limit.resolve` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.resource.resource_limit_set.new` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.stream.buffer` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.stream.cancel` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.stream.close` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.stream.collect` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.stream.filter` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.stream.from_iter` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.stream.from_receiver` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.stream.map` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.stream.next` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.stream.pipe` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.stream.request` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.stream.stream_batch.completed` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.stream.stream_batch.dropped` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.stream.stream_batch.items` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.stream.stream_batch.max_buffered` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.stream.stream_batch.pending` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.stream.with_plan` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.stream.with_resource_limits` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.sync.acquire` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.sync.barrier` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.sync.lock` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.sync.mutex` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.sync.once` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.sync.read` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.sync.rw_lock` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.sync.semaphore` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.sync.wait` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.sync.write` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.cancel` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.cancellation` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.first_ok` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.race` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.race_index` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.restart_strategy.permanent` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.result` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.sleep` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.spawn_supervised` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.task_scope.cancel` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.task_scope.join_all` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.task_scope.spawn` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.timeout` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.with_deadline` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.with_task_scope_options` | function | concurrency | portable-std | input-ready |
-| `std.concurrency.task.yield_now` | function | concurrency | portable-std | input-ready |
-| `std.crypto.digest.CryptoError` | type | random-crypto-identity | portable-std | pending |
-| `std.crypto.digest.CryptoError.Finalized` | constructor | random-crypto-identity | portable-std | pending |
-| `std.crypto.digest.CryptoError.InputTooLarge` | constructor | random-crypto-identity | portable-std | pending |
-| `std.crypto.digest.CryptoError.Internal` | constructor | random-crypto-identity | portable-std | pending |
-| `std.crypto.digest.CryptoError.InvalidEncoding` | constructor | random-crypto-identity | portable-std | pending |
-| `std.crypto.digest.CryptoError.InvalidLength` | constructor | random-crypto-identity | portable-std | pending |
-| `std.crypto.digest.CryptoError.UnsupportedAlgorithm` | constructor | random-crypto-identity | portable-std | pending |
-| `std.crypto.digest.Digest` | type | random-crypto-identity | portable-std | pending |
-| `std.crypto.digest.DigestAlgorithm` | type | random-crypto-identity | portable-std | pending |
-| `std.crypto.digest.DigestAlgorithm.Sha256` | constructor | random-crypto-identity | portable-std | pending |
-| `std.crypto.digest.DigestAlgorithm.Sha512` | constructor | random-crypto-identity | portable-std | pending |
-| `std.crypto.digest.DigestEncoding` | type | random-crypto-identity | portable-std | pending |
-| `std.crypto.digest.DigestEncoding.Hex` | constructor | random-crypto-identity | portable-std | pending |
-| `std.crypto.digest.Hasher` | type | random-crypto-identity | portable-std | pending |
-| `std.crypto.digest.SecretBytes` | type | random-crypto-identity | portable-std | pending |
-| `std.crypto.digest.constant_time_equal` | function | random-crypto-identity | portable-std | input-ready |
-| `std.crypto.digest.digest` | function | random-crypto-identity | portable-std | input-ready |
-| `std.crypto.digest.finish` | function | random-crypto-identity | portable-std | input-ready |
-| `std.crypto.digest.format` | function | random-crypto-identity | portable-std | input-ready |
-| `std.crypto.digest.hasher` | function | random-crypto-identity | portable-std | input-ready |
-| `std.crypto.digest.parse` | function | random-crypto-identity | portable-std | input-ready |
-| `std.crypto.digest.update` | function | random-crypto-identity | portable-std | input-ready |
-| `std.db.migration.BackupHandle` | type | db | portable-std | input-ready |
-| `std.db.migration.MigrationCost` | type | db | portable-std | input-ready |
-| `std.db.migration.MigrationError` | type | db | portable-std | input-ready |
-| `std.db.migration.MigrationPlan` | type | db | portable-std | input-ready |
-| `std.encode.Base64Options` | type | encode | portable-std | pending |
-| `std.encode.BinaryDecode` | type | encode | portable-std | pending |
-| `std.encode.BinaryEncode` | type | encode | portable-std | pending |
-| `std.encode.ChangeSet` | type | encode | portable-std | input-ready |
-| `std.encode.ColumnStats` | type | encode | portable-std | input-ready |
-| `std.encode.CompatibilityResult` | type | encode | portable-std | pending |
-| `std.encode.CsvOptions` | type | encode | portable-std | pending |
-| `std.encode.CsvReader` | type | encode | portable-std | pending |
-| `std.encode.DataError` | type | encode | portable-std | input-ready |
-| `std.encode.DataQualityRule` | type | encode | portable-std | input-ready |
-| `std.encode.DecodeError` | type | encode | portable-std | pending |
-| `std.encode.DslCategory` | type | encode | portable-std | input-ready |
-| `std.encode.DslEntry` | type | encode | portable-std | input-ready |
-| `std.encode.DslExportRef` | type | encode | portable-std | input-ready |
-| `std.encode.EncodeError` | type | encode | portable-std | pending |
-| `std.encode.Endian` | type | encode | portable-std | pending |
-| `std.encode.Endian.Big` | constructor | encode | portable-std | pending |
-| `std.encode.Endian.Little` | constructor | encode | portable-std | pending |
-| `std.encode.Field` | type | encode | portable-std | input-ready |
-| `std.encode.FieldAttribute` | type | encode | portable-std | input-ready |
-| `std.encode.FieldChange` | type | encode | portable-std | input-ready |
-| `std.encode.FieldMapping` | type | encode | portable-std | pending |
-| `std.encode.Json` | type | encode | portable-std | input-ready |
-| `std.encode.JsonDecodeOptions` | type | encode | portable-std | pending |
-| `std.encode.JsonDecoder` | type | encode | portable-std | pending |
-| `std.encode.JsonEncoder` | type | encode | portable-std | pending |
-| `std.encode.JsonLimits` | type | encode | portable-std | pending |
-| `std.encode.JsonWriteOptions` | type | encode | portable-std | pending |
-| `std.encode.LetterCase` | type | encode | portable-std | pending |
-| `std.encode.LetterCase.Lower` | constructor | encode | portable-std | pending |
-| `std.encode.LetterCase.Upper` | constructor | encode | portable-std | pending |
-| `std.encode.Manifest` | type | encode | portable-std | input-ready |
-| `std.encode.MappingError` | type | encode | portable-std | pending |
-| `std.encode.MetricPoint` | type | encode | portable-std | input-ready |
-| `std.encode.Patch` | type | encode | portable-std | input-ready |
-| `std.encode.QualityReport` | type | encode | portable-std | input-ready |
-| `std.encode.QualitySeverity` | type | encode | portable-std | input-ready |
-| `std.encode.QualitySeverity.Critical` | constructor | encode | portable-std | pending |
-| `std.encode.QualitySeverity.Error` | constructor | encode | portable-std | pending |
-| `std.encode.QualitySeverity.Info` | constructor | encode | portable-std | pending |
-| `std.encode.QualitySeverity.Warning` | constructor | encode | portable-std | pending |
-| `std.encode.QualityViolation` | type | encode | portable-std | input-ready |
-| `std.encode.Schema` | type | encode | portable-std | input-ready |
-| `std.encode.SchemaBuilder` | type | encode | portable-std | input-ready |
-| `std.encode.SchemaDiff` | type | encode | portable-std | input-ready |
-| `std.encode.SchemaRecord` | type | encode | portable-std | input-ready |
-| `std.encode.SchemaVersion` | type | encode | portable-std | pending |
-| `std.encode.TransformError` | type | encode | portable-std | pending |
-| `std.encode.TypeRef` | type | encode | portable-std | input-ready |
-| `std.encode.base64.decode` | function | encoding | portable-std | input-ready |
-| `std.encode.base64.encode` | function | encoding | portable-std | input-ready |
-| `std.encode.binary.read` | function | encoding | portable-std | input-ready |
-| `std.encode.binary.write` | function | encoding | portable-std | input-ready |
-| `std.encode.csv.read_record` | function | encoding | portable-std | input-ready |
-| `std.encode.csv.reader` | function | encoding | portable-std | input-ready |
-| `std.encode.csv.write_record` | function | encoding | portable-std | input-ready |
-| `std.encode.hex.decode` | function | encoding | portable-std | input-ready |
-| `std.encode.hex.encode` | function | encoding | portable-std | input-ready |
-| `std.encode.json.array` | function | encode | portable-std | input-ready |
-| `std.encode.json.bool` | function | encode | portable-std | input-ready |
-| `std.encode.json.decode` | function | encoding | portable-std | input-ready |
-| `std.encode.json.decoder` | function | encoding | portable-std | input-ready |
-| `std.encode.json.encode` | function | encoding | portable-std | input-ready |
-| `std.encode.json.encoder` | function | encoding | portable-std | input-ready |
-| `std.encode.json.null` | function | encode | portable-std | input-ready |
-| `std.encode.json.number` | function | encode | portable-std | input-ready |
-| `std.encode.json.object` | function | encode | portable-std | input-ready |
-| `std.encode.json.parse` | function | encoding | portable-std | input-ready |
-| `std.encode.json.read` | function | encoding | portable-std | input-ready |
-| `std.encode.json.string` | function | encode | portable-std | input-ready |
-| `std.encode.json.stringify` | function | encoding | portable-std | input-ready |
-| `std.encode.json.write` | function | encoding | portable-std | input-ready |
-| `std.encode.manifest.declared_effects` | function | encode | portable-std | input-ready |
-| `std.encode.manifest.iter_dsl` | function | encode | portable-std | input-ready |
-| `std.encode.manifest.load_manifest` | function | encode | portable-std | input-ready |
-| `std.encode.manifest.update_dsl_signature` | function | encode | portable-std | input-ready |
-| `std.encode.manifest.validate_manifest` | function | encode | portable-std | input-ready |
-| `std.encode.schema.apply_mapping` | function | encode | portable-std | input-ready |
-| `std.encode.schema.apply_patch` | function | encode | portable-std | input-ready |
-| `std.encode.schema.as_metric` | function | encode | portable-std | input-ready |
-| `std.encode.schema.auto_fix_quality_issues` | function | encode | portable-std | input-ready |
-| `std.encode.schema.auto_version_schema` | function | encode | portable-std | input-ready |
-| `std.encode.schema.check_compatibility` | function | encode | portable-std | input-ready |
-| `std.encode.schema.combine_patches` | function | encode | portable-std | input-ready |
-| `std.encode.schema.diff` | function | encode | portable-std | input-ready |
-| `std.encode.schema.identity_patch` | function | encode | portable-std | input-ready |
-| `std.encode.schema.infer_schema` | function | encode | portable-std | input-ready |
-| `std.encode.schema.intersect_schemas` | function | encode | portable-std | input-ready |
-| `std.encode.schema.map_schema` | function | encode | portable-std | input-ready |
-| `std.encode.schema.merge_patches` | function | encode | portable-std | input-ready |
-| `std.encode.schema.merge_stats` | function | encode | portable-std | input-ready |
-| `std.encode.schema.plan` | function | encode | portable-std | input-ready |
-| `std.encode.schema.prepare_mapping` | function | encode | portable-std | input-ready |
-| `std.encode.schema.project_schema` | function | encode | portable-std | input-ready |
-| `std.encode.schema.replace_field_type` | function | encode | portable-std | input-ready |
-| `std.encode.schema.schema` | function | encode | portable-std | input-ready |
-| `std.encode.schema.set_description` | function | encode | portable-std | input-ready |
-| `std.encode.schema.set_required` | function | encode | portable-std | input-ready |
-| `std.encode.schema.transform_data` | function | encode | portable-std | input-ready |
-| `std.encode.schema.union_schemas` | function | encode | portable-std | input-ready |
-| `std.encode.schema.update_stats` | function | encode | portable-std | input-ready |
-| `std.encode.schema.validate_data_quality` | function | encode | portable-std | input-ready |
-| `std.errors.CodeLocation` | type | errors | portable-std | pending |
-| `std.errors.IntoDiagnostic` | type | errors | portable-std | pending |
-| `std.errors.MemoryError` | type | errors | portable-std | input-ready |
-| `std.errors.MemoryErrorKind` | type | errors | portable-std | pending |
-| `std.errors.MemoryErrorKind.AlignmentError` | constructor | errors | portable-std | pending |
-| `std.errors.MemoryErrorKind.AlreadyExists` | constructor | errors | portable-std | pending |
-| `std.errors.MemoryErrorKind.InvalidArgument` | constructor | errors | portable-std | pending |
-| `std.errors.MemoryErrorKind.NotFound` | constructor | errors | portable-std | pending |
-| `std.errors.MemoryErrorKind.OutOfMemory` | constructor | errors | portable-std | pending |
-| `std.errors.MemoryErrorKind.PermissionDenied` | constructor | errors | portable-std | pending |
-| `std.errors.MemoryErrorKind.PolicyViolation` | constructor | errors | portable-std | pending |
-| `std.errors.MemoryErrorKind.Unsupported` | constructor | errors | portable-std | pending |
-| `std.errors.UnsafeError` | type | errors | portable-std | input-ready |
-| `std.errors.UnsafeErrorKind` | type | errors | portable-std | pending |
-| `std.errors.UnsafeErrorKind.DoubleFree` | constructor | errors | portable-std | pending |
-| `std.errors.UnsafeErrorKind.InvalidAlignment` | constructor | errors | portable-std | pending |
-| `std.errors.UnsafeErrorKind.MemoryLeak` | constructor | errors | portable-std | pending |
-| `std.errors.UnsafeErrorKind.NullPointer` | constructor | errors | portable-std | pending |
-| `std.errors.UnsafeErrorKind.OutOfBounds` | constructor | errors | portable-std | pending |
-| `std.errors.UnsafeErrorKind.UseAfterFree` | constructor | errors | portable-std | pending |
-| `std.errors.ValidationError` | type | errors | portable-std | input-ready |
-| `std.errors.availability.AvailabilityError` | type | errors | portable-std | pending |
-| `std.errors.availability.CapabilityInfo` | type | errors | portable-std | pending |
-| `std.errors.availability.DenialReason` | type | errors | portable-std | pending |
-| `std.errors.availability.DenialReason.MissingGrant` | constructor | errors | portable-std | pending |
-| `std.errors.availability.DenialReason.PolicyDenied` | constructor | errors | portable-std | pending |
-| `std.errors.availability.DenialReason.StageMismatch` | constructor | errors | portable-std | pending |
-| `std.errors.availability.ProfileId` | type | errors | portable-std | pending |
-| `std.errors.availability.UnavailableReason` | type | errors | portable-std | pending |
-| `std.errors.availability.UnavailableReason.FeatureDisabled` | constructor | errors | portable-std | pending |
-| `std.errors.availability.UnavailableReason.ProviderMissing` | constructor | errors | portable-std | pending |
-| `std.errors.availability.UnavailableReason.TemporarilyUnavailable` | constructor | errors | portable-std | pending |
-| `std.errors.availability.denied` | function | errors | portable-std | input-ready |
-| `std.errors.availability.require` | function | errors | portable-std | input-ready |
-| `std.errors.availability.unavailable` | function | errors | portable-std | input-ready |
-| `std.errors.availability.unsupported` | function | errors | portable-std | input-ready |
-| `std.errors.diagnostic.Diagnostic` | type | errors | portable-std | input-ready |
-| `std.errors.diagnostic.DiagnosticBuilder` | type | errors | portable-std | input-ready |
-| `std.errors.diagnostic.DiagnosticDomain` | type | errors | portable-std | input-ready |
-| `std.errors.diagnostic.DiagnosticDomain.Bridge` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.DiagnosticDomain.Config` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.DiagnosticDomain.Data` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.DiagnosticDomain.Effect` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.DiagnosticDomain.Io` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.DiagnosticDomain.Net` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.DiagnosticDomain.Parser` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.DiagnosticDomain.Path` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.DiagnosticDomain.Runtime` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.DiagnosticDomain.Target` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.DiagnosticDomain.Template` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.DiagnosticDomain.Text` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.DiagnosticDomain.Time` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.DiagnosticDomain.Type` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.DiagnosticNote` | type | errors | portable-std | pending |
-| `std.errors.diagnostic.DiagnosticStyle` | type | errors | portable-std | pending |
-| `std.errors.diagnostic.DiagnosticStyle.Compact` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.DiagnosticStyle.Human` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.DiagnosticStyle.Json` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.ExpectationSummary` | type | errors | portable-std | pending |
-| `std.errors.diagnostic.ExpectedToken` | type | errors | portable-std | pending |
-| `std.errors.diagnostic.FixIt` | type | errors | portable-std | pending |
-| `std.errors.diagnostic.FixIt.Delete` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.FixIt.Insert` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.FixIt.Replace` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.Hint` | type | errors | portable-std | input-ready |
-| `std.errors.diagnostic.Location` | type | errors | portable-std | pending |
-| `std.errors.diagnostic.Recoverability` | type | errors | portable-std | pending |
-| `std.errors.diagnostic.Recoverability.Fatal` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.Recoverability.Recoverable` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.RedactionPolicy` | type | errors | portable-std | pending |
-| `std.errors.diagnostic.RedactionPolicy.None` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.RedactionPolicy.Secrets` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.RedactionPolicy.Strict` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.Severity` | type | errors | portable-std | input-ready |
-| `std.errors.diagnostic.Severity.Error` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.Severity.Hint` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.Severity.Info` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.Severity.Warning` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.SeverityHint` | type | errors | portable-std | pending |
-| `std.errors.diagnostic.SeverityHint.Escalate` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.SeverityHint.Ignore` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.SeverityHint.Retry` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.SeverityHint.Rollback` | constructor | errors | portable-std | pending |
-| `std.errors.diagnostic.SpanLabel` | type | errors | portable-std | pending |
-| `std.errors.diagnostic.StructuredHint` | type | errors | portable-std | pending |
-| `std.errors.diagnostic.TraceFrame` | type | errors | portable-std | pending |
-| `std.errors.diagnostic.Uuid` | type | errors | portable-std | pending |
-| `std.errors.diagnostic.add_hint` | function | errors | portable-std | input-ready |
-| `std.errors.diagnostic.attach_audit` | function | errors | portable-std | input-ready |
-| `std.errors.diagnostic.builder` | function | errors | portable-std | input-ready |
-| `std.errors.diagnostic.emit` | function | errors | portable-std | input-ready |
-| `std.errors.diagnostic.finish` | function | errors | portable-std | input-ready |
-| `std.errors.diagnostic.from_error` | function | errors | portable-std | input-ready |
-| `std.errors.diagnostic.hint_text` | function | errors | portable-std | input-ready |
-| `std.errors.diagnostic.new_uuid` | function | errors | portable-std | input-ready |
-| `std.errors.diagnostic.redact` | function | errors | portable-std | input-ready |
-| `std.errors.diagnostic.render` | function | errors | portable-std | input-ready |
-| `std.errors.diagnostic.with_cause` | function | errors | portable-std | input-ready |
-| `std.errors.diagnostic.with_code` | function | errors | portable-std | input-ready |
-| `std.errors.diagnostic.with_context` | function | errors | portable-std | input-ready |
-| `std.errors.diagnostic.with_domain` | function | errors | portable-std | input-ready |
-| `std.errors.diagnostic.with_severity` | function | errors | portable-std | input-ready |
-| `std.errors.diagnostic.with_source` | function | errors | portable-std | input-ready |
-| `std.errors.diagnostic.with_span` | function | errors | portable-std | input-ready |
-| `std.errors.ensure` | function | errors | portable-std | input-ready |
-| `std.errors.ensure_not_null` | function | errors | portable-std | input-ready |
-| `std.errors.option.map` | function | errors | portable-std | input-ready |
-| `std.errors.option.none` | function | errors | portable-std | input-ready |
-| `std.errors.option.ok_or` | function | errors | portable-std | input-ready |
-| `std.errors.option.some` | function | errors | portable-std | input-ready |
-| `std.errors.result.and_then` | function | errors | portable-std | input-ready |
-| `std.errors.result.err` | function | errors | portable-std | input-ready |
-| `std.errors.result.is_err` | function | errors | portable-std | input-ready |
-| `std.errors.result.is_ok` | function | errors | portable-std | input-ready |
-| `std.errors.result.map` | function | errors | portable-std | input-ready |
-| `std.errors.result.map_error` | function | errors | portable-std | input-ready |
-| `std.errors.result.ok` | function | errors | portable-std | input-ready |
-| `std.errors.result.unwrap_or` | function | errors | portable-std | input-ready |
-| `std.identity.uuid.EntropyError` | type | random-crypto-identity | portable-std | pending |
-| `std.identity.uuid.EntropyError.Internal` | constructor | random-crypto-identity | portable-std | pending |
-| `std.identity.uuid.EntropyError.Unavailable` | constructor | random-crypto-identity | portable-std | pending |
-| `std.identity.uuid.IdentityError` | type | random-crypto-identity | portable-std | pending |
-| `std.identity.uuid.IdentityError.ClockUnavailable` | constructor | random-crypto-identity | portable-std | pending |
-| `std.identity.uuid.IdentityError.Entropy` | constructor | random-crypto-identity | portable-std | pending |
-| `std.identity.uuid.IdentityError.Internal` | constructor | random-crypto-identity | portable-std | pending |
-| `std.identity.uuid.IdentityError.InvalidTimestamp` | constructor | random-crypto-identity | portable-std | pending |
-| `std.identity.uuid.UuidError` | type | random-crypto-identity | portable-std | pending |
-| `std.identity.uuid.UuidError.InvalidEncoding` | constructor | random-crypto-identity | portable-std | pending |
-| `std.identity.uuid.UuidError.InvalidLength` | constructor | random-crypto-identity | portable-std | pending |
-| `std.identity.uuid.UuidError.InvalidVariant` | constructor | random-crypto-identity | portable-std | pending |
-| `std.identity.uuid.UuidError.InvalidVersion` | constructor | random-crypto-identity | portable-std | pending |
-| `std.identity.uuid.UuidStyle` | type | random-crypto-identity | portable-std | pending |
-| `std.identity.uuid.UuidStyle.Hyphenated` | constructor | random-crypto-identity | portable-std | pending |
-| `std.identity.uuid.UuidStyle.Simple` | constructor | random-crypto-identity | portable-std | pending |
-| `std.identity.uuid.format` | function | random-crypto-identity | portable-std | input-ready |
-| `std.identity.uuid.from_bytes` | function | random-crypto-identity | portable-std | input-ready |
-| `std.identity.uuid.parse` | function | random-crypto-identity | portable-std | input-ready |
-| `std.identity.uuid.to_bytes` | function | random-crypto-identity | portable-std | input-ready |
-| `std.identity.uuid.v4` | function | random-crypto-identity | portable-std | input-ready |
-| `std.identity.uuid.v7` | function | random-crypto-identity | portable-std | input-ready |
-| `std.interop.c.ConstPtr` | type | interop | portable-std | input-ready |
-| `std.interop.c.FfiArgs` | type | interop | portable-std | input-ready |
-| `std.interop.c.FfiCapability` | type | interop | portable-std | input-ready |
-| `std.interop.c.FfiError` | type | interop | portable-std | input-ready |
-| `std.interop.c.FfiErrorKind` | type | interop | portable-std | pending |
-| `std.interop.c.FfiErrorKind.CallFailed` | constructor | interop | portable-std | pending |
-| `std.interop.c.FfiErrorKind.InvalidArgument` | constructor | interop | portable-std | pending |
-| `std.interop.c.FfiErrorKind.InvalidSignature` | constructor | interop | portable-std | pending |
-| `std.interop.c.FfiErrorKind.LibraryNotFound` | constructor | interop | portable-std | pending |
-| `std.interop.c.FfiErrorKind.NullReturn` | constructor | interop | portable-std | pending |
-| `std.interop.c.FfiErrorKind.OwnershipViolation` | constructor | interop | portable-std | pending |
-| `std.interop.c.FfiErrorKind.SymbolNotFound` | constructor | interop | portable-std | pending |
-| `std.interop.c.FfiErrorKind.UnsupportedPlatform` | constructor | interop | portable-std | pending |
-| `std.interop.c.FfiFnSig` | type | interop | portable-std | input-ready |
-| `std.interop.c.FfiLibrary` | type | interop | portable-std | input-ready |
-| `std.interop.c.FfiRawFn` | type | interop | portable-std | input-ready |
-| `std.interop.c.FfiType` | type | interop | portable-std | input-ready |
-| `std.interop.c.FfiValue` | type | interop | portable-std | input-ready |
-| `std.interop.c.FfiWrapSpec` | type | interop | portable-std | input-ready |
-| `std.interop.c.FfiWrappedFn` | type | interop | portable-std | input-ready |
-| `std.interop.c.ForeignFunction` | type | interop | portable-std | input-ready |
-| `std.interop.c.LibraryHandle` | type | interop | portable-std | input-ready |
-| `std.interop.c.MutPtr` | type | interop | portable-std | input-ready |
-| `std.interop.c.NonNullPtr` | type | interop | portable-std | input-ready |
-| `std.interop.c.Ownership` | type | interop | portable-std | input-ready |
-| `std.interop.c.Ownership.Borrowed` | constructor | interop | portable-std | pending |
-| `std.interop.c.Ownership.Owned` | constructor | interop | portable-std | pending |
-| `std.interop.c.Ownership.Transferred` | constructor | interop | portable-std | pending |
-| `std.interop.c.Ptr` | type | interop | portable-std | input-ready |
-| `std.interop.c.bind_library` | function | interop | portable-std | input-ready |
-| `std.interop.c.call_ffi` | function | interop | portable-std | input-ready |
-| `std.interop.c.call_with_capability` | function | interop | portable-std | input-ready |
-| `std.interop.c.dsl.bind_library` | function | interop | portable-std | input-ready |
-| `std.interop.c.dsl.const_ptr` | function | interop | portable-std | input-ready |
-| `std.interop.c.dsl.double` | function | interop | portable-std | input-ready |
-| `std.interop.c.dsl.ffi_library.bind_fn` | function | interop | portable-std | input-ready |
-| `std.interop.c.dsl.fn_sig` | function | interop | portable-std | input-ready |
-| `std.interop.c.dsl.int` | function | interop | portable-std | input-ready |
-| `std.interop.c.dsl.ptr` | function | interop | portable-std | input-ready |
-| `std.interop.c.dsl.wrap` | function | interop | portable-std | input-ready |
-| `std.interop.c.get_function` | function | interop | portable-std | input-ready |
-| `std.interop.c.memory.ForeignPtr` | type | interop-platform | portable-std | pending |
-| `std.interop.c.raw.addr_of` | function | interop | portable-std | input-ready |
-| `std.interop.c.raw.bounds_check` | function | interop | portable-std | input-ready |
-| `std.interop.c.raw.check_alignment` | function | interop | portable-std | input-ready |
-| `std.interop.c.raw.copy_nonoverlapping` | function | interop | portable-std | input-ready |
-| `std.interop.c.raw.copy_to` | function | interop | portable-std | input-ready |
-| `std.interop.c.raw.debug_repr` | function | interop | portable-std | input-ready |
-| `std.interop.c.raw.fill` | function | interop | portable-std | input-ready |
-| `std.interop.c.raw.read` | function | interop | portable-std | input-ready |
-| `std.interop.c.raw.read_unaligned` | function | interop | portable-std | input-ready |
-| `std.interop.c.raw.require_non_null` | function | interop | portable-std | input-ready |
-| `std.interop.c.raw.span_from_raw_parts` | function | interop | portable-std | input-ready |
-| `std.interop.c.raw.span_split_at` | function | interop | portable-std | input-ready |
-| `std.interop.c.raw.write` | function | interop | portable-std | input-ready |
-| `std.interop.c.raw.write_unaligned` | function | interop | portable-std | input-ready |
-| `std.interop.ffi.DynamicLibrary` | type | interop-platform | portable-std | pending |
-| `std.interop.ffi.ForeignArena` | type | interop-platform | portable-std | pending |
-| `std.interop.ffi.ForeignFunction` | type | interop-platform | portable-std | pending |
-| `std.interop.ffi.ForeignLayout` | type | interop-platform | portable-std | pending |
-| `std.interop.ffi.ForeignValue` | type | interop-platform | portable-std | pending |
-| `std.interop.ffi.LibraryOptions` | type | interop-platform | portable-std | pending |
-| `std.interop.ffi.LibraryOptions.Local` | constructor | interop-platform | portable-std | pending |
-| `std.interop.ffi.arena` | function | interop-platform | portable-std | input-ready |
-| `std.interop.ffi.call` | function | interop-platform | portable-std | input-ready |
-| `std.interop.ffi.close` | function | interop-platform | portable-std | input-ready |
-| `std.interop.ffi.load` | function | interop-platform | portable-std | input-ready |
-| `std.interop.ffi.marshal` | function | interop-platform | portable-std | input-ready |
-| `std.interop.ffi.symbol` | function | interop-platform | portable-std | input-ready |
-| `std.interop.ffi.unmarshal` | function | interop-platform | portable-std | input-ready |
-| `std.interop.resource.BorrowedHandle` | type | interop-platform | portable-std | pending |
-| `std.interop.resource.OwnedHandle` | type | interop-platform | portable-std | pending |
-| `std.interop.resource.OwnershipTarget` | type | interop-platform | portable-std | pending |
-| `std.interop.resource.OwnershipTarget.NativeHost` | constructor | interop-platform | portable-std | pending |
-| `std.interop.resource.ResourceLimit` | type | interop-platform | portable-std | pending |
-| `std.interop.resource.TransferredHandle` | type | interop-platform | portable-std | pending |
-| `std.interop.resource.borrow` | function | interop-platform | portable-std | input-ready |
-| `std.interop.resource.close` | function | interop-platform | portable-std | input-ready |
-| `std.interop.resource.is_closed` | function | interop-platform | portable-std | input-ready |
-| `std.interop.resource.limit` | function | interop-platform | portable-std | input-ready |
-| `std.interop.resource.owned` | function | interop-platform | portable-std | input-ready |
-| `std.interop.resource.transfer` | function | interop-platform | portable-std | input-ready |
-| `std.io.BomHandling` | type | io | portable-std | pending |
-| `std.io.BomHandling.Auto` | constructor | io | portable-std | pending |
-| `std.io.BomHandling.Ignore` | constructor | io | portable-std | pending |
-| `std.io.BomHandling.Require` | constructor | io | portable-std | pending |
-| `std.io.BufferedReader` | type | io | portable-std | input-ready |
-| `std.io.Close` | type | io | portable-std | pending |
-| `std.io.File` | type | io | portable-std | input-ready |
-| `std.io.FileMetadata` | type | io | portable-std | input-ready |
-| `std.io.FileOptions` | type | io | portable-std | input-ready |
-| `std.io.InvalidSequenceStrategy` | type | io | portable-std | pending |
-| `std.io.InvalidSequenceStrategy.Error` | constructor | io | portable-std | pending |
-| `std.io.InvalidSequenceStrategy.Replace` | constructor | io | portable-std | pending |
-| `std.io.IoError` | type | io | portable-std | input-ready |
-| `std.io.IoErrorKind` | type | io | portable-std | input-ready |
-| `std.io.IoErrorKind.Closed` | constructor | io | portable-std | pending |
-| `std.io.IoErrorKind.ConnectionRefused` | constructor | io | portable-std | pending |
-| `std.io.IoErrorKind.Interrupted` | constructor | io | portable-std | pending |
-| `std.io.IoErrorKind.InvalidInput` | constructor | io | portable-std | pending |
-| `std.io.IoErrorKind.LimitExceeded` | constructor | io | portable-std | pending |
-| `std.io.IoErrorKind.NotFound` | constructor | io | portable-std | pending |
-| `std.io.IoErrorKind.OutOfMemory` | constructor | io | portable-std | pending |
-| `std.io.IoErrorKind.PermissionDenied` | constructor | io | portable-std | pending |
-| `std.io.IoErrorKind.SecurityViolation` | constructor | io | portable-std | pending |
-| `std.io.IoErrorKind.TimedOut` | constructor | io | portable-std | pending |
-| `std.io.IoErrorKind.UnexpectedEof` | constructor | io | portable-std | pending |
-| `std.io.IoErrorKind.UnsupportedPlatform` | constructor | io | portable-std | pending |
-| `std.io.IoErrorKind.WriteZero` | constructor | io | portable-std | pending |
-| `std.io.Permissions` | type | io | portable-std | input-ready |
-| `std.io.Reader` | type | io | portable-std | input-ready |
-| `std.io.TempDir` | type | io | portable-std | pending |
-| `std.io.TextDecodeOptions` | type | io | portable-std | input-ready |
-| `std.io.TextEncodeOptions` | type | io | portable-std | input-ready |
-| `std.io.Writer` | type | io | portable-std | input-ready |
-| `std.io.buffered` | function | io | portable-std | input-ready |
-| `std.io.create` | function | io | portable-std | input-ready |
-| `std.io.decode_options_default` | function | io | portable-std | input-ready |
-| `std.io.decode_stream` | function | io | portable-std | input-ready |
-| `std.io.encode_options_default` | function | io | portable-std | input-ready |
-| `std.io.encode_stream` | function | io | portable-std | input-ready |
-| `std.io.eprintln` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.fs.atomic_replace` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.fs.copy_file` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.fs.create_dir` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.fs.metadata` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.fs.move_path` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.fs.read_dir` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.fs.remove` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.fs.temp_dir` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.fs.walk` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.log_io` | function | io | portable-std | input-ready |
-| `std.io.open` | function | io | portable-std | input-ready |
-| `std.io.print` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.println` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.read_bytes` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.read_line` | function | io | portable-std | input-ready |
-| `std.io.read_stdin` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.read_text` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.reader_open` | function | io | portable-std | input-ready |
-| `std.io.stream.close` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.stream.copy` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.stream.flush` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.stream.open_reader` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.stream.open_writer` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.stream.read` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.stream.read_exact` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.stream.write` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.stream.write_all` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.sync_all` | function | io | portable-std | input-ready |
-| `std.io.sync_data` | function | io | portable-std | input-ready |
-| `std.io.with_reader` | function | io | portable-std | input-ready |
-| `std.io.with_stdin_lines` | function | io | portable-std | input-ready |
-| `std.io.with_writer` | function | io | portable-std | input-ready |
-| `std.io.write_bytes` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.write_text` | function | io-filesystem-path | portable-std | input-ready |
-| `std.io.writer_create` | function | io | portable-std | input-ready |
-| `std.math.ArithmeticError` | type | math | portable-std | pending |
-| `std.math.ArithmeticError.DivisionByZero` | constructor | math | portable-std | pending |
-| `std.math.ArithmeticError.Overflow` | constructor | math | portable-std | pending |
-| `std.math.DomainError` | type | math | portable-std | pending |
-| `std.math.DomainError.InvalidBase` | constructor | math | portable-std | pending |
-| `std.math.DomainError.NonFinite` | constructor | math | portable-std | pending |
-| `std.math.DomainError.NonPositiveValue` | constructor | math | portable-std | pending |
-| `std.math.Histogram` | type | math | portable-std | input-ready |
-| `std.math.HistogramBucket` | type | math | portable-std | input-ready |
-| `std.math.HistogramBucketState` | type | math | portable-std | input-ready |
-| `std.math.LinearModel` | type | math | portable-std | input-ready |
-| `std.math.NumericConversionError` | type | math | portable-std | pending |
-| `std.math.NumericConversionError.Inexact` | constructor | math | portable-std | pending |
-| `std.math.NumericConversionError.NonFinite` | constructor | math | portable-std | pending |
-| `std.math.NumericConversionError.OutOfRange` | constructor | math | portable-std | pending |
-| `std.math.RoundingMode` | type | math | portable-std | pending |
-| `std.math.RoundingMode.Ceiling` | constructor | math | portable-std | pending |
-| `std.math.RoundingMode.Floor` | constructor | math | portable-std | pending |
-| `std.math.RoundingMode.HalfAwayFromZero` | constructor | math | portable-std | pending |
-| `std.math.RoundingMode.NearestEven` | constructor | math | portable-std | pending |
-| `std.math.RoundingMode.TowardZero` | constructor | math | portable-std | pending |
-| `std.math.StatisticsError` | type | math | portable-std | pending |
-| `std.math.StatisticsErrorKind` | type | math | portable-std | pending |
-| `std.math.StatisticsErrorKind.InsufficientData` | constructor | math | portable-std | pending |
-| `std.math.StatisticsErrorKind.InvalidParameter` | constructor | math | portable-std | pending |
-| `std.math.StatisticsErrorKind.NumericalInstability` | constructor | math | portable-std | pending |
-| `std.math.abs` | function | math | portable-std | input-ready |
-| `std.math.acos` | function | math | portable-std | input-ready |
-| `std.math.asin` | function | math | portable-std | input-ready |
-| `std.math.atan` | function | math | portable-std | input-ready |
-| `std.math.atan2` | function | math | portable-std | input-ready |
-| `std.math.bits.count_ones` | function | math | portable-std | input-ready |
-| `std.math.bits.is_set` | function | math | portable-std | input-ready |
-| `std.math.bits.lowest_one_mask` | function | math | portable-std | input-ready |
-| `std.math.ceil` | function | math | portable-std | input-ready |
-| `std.math.checked.add` | function | math | portable-std | input-ready |
-| `std.math.checked.clamp` | function | math | portable-std | input-ready |
-| `std.math.checked.div` | function | math | portable-std | input-ready |
-| `std.math.checked.mul` | function | math | portable-std | input-ready |
-| `std.math.checked.sub` | function | math | portable-std | input-ready |
-| `std.math.clamp` | function | math | portable-std | input-ready |
-| `std.math.complex.Complex` | type | math | portable-std | input-ready |
-| `std.math.complex.abs` | function | math | portable-std | input-ready |
-| `std.math.complex.abs_squared` | function | math | portable-std | input-ready |
-| `std.math.complex.add` | function | math | portable-std | input-ready |
-| `std.math.complex.checked_div` | function | math | portable-std | input-ready |
-| `std.math.complex.conj` | function | math | portable-std | input-ready |
-| `std.math.complex.from_polar` | function | math | portable-std | input-ready |
-| `std.math.complex.is_finite` | function | math | portable-std | input-ready |
-| `std.math.complex.mul` | function | math | portable-std | input-ready |
-| `std.math.complex.new` | function | math | portable-std | input-ready |
-| `std.math.complex.sub` | function | math | portable-std | input-ready |
-| `std.math.complex.to_string` | function | math | portable-std | input-ready |
-| `std.math.convert.round_into` | function | math | portable-std | input-ready |
-| `std.math.convert.try_into` | function | math | portable-std | input-ready |
-| `std.math.correlation` | function | math | portable-std | input-ready |
-| `std.math.cos` | function | math | portable-std | input-ready |
-| `std.math.degrees` | function | math | portable-std | input-ready |
-| `std.math.exp` | function | math | portable-std | input-ready |
-| `std.math.floor` | function | math | portable-std | input-ready |
-| `std.math.fract` | function | math | portable-std | input-ready |
-| `std.math.histogram` | function | math | portable-std | input-ready |
-| `std.math.lerp` | function | math | portable-std | input-ready |
-| `std.math.linear_regression` | function | math | portable-std | input-ready |
-| `std.math.log` | function | math | portable-std | input-ready |
-| `std.math.max` | function | math | portable-std | input-ready |
-| `std.math.mean` | function | math | portable-std | input-ready |
-| `std.math.min` | function | math | portable-std | input-ready |
-| `std.math.percentile` | function | math | portable-std | input-ready |
-| `std.math.pow` | function | math | portable-std | input-ready |
-| `std.math.quantiles` | function | math | portable-std | input-ready |
-| `std.math.radians` | function | math | portable-std | input-ready |
-| `std.math.rolling_average` | function | math | portable-std | input-ready |
-| `std.math.round` | function | math | portable-std | input-ready |
-| `std.math.round_to` | function | math | portable-std | input-ready |
-| `std.math.saturating.add` | function | math | portable-std | input-ready |
-| `std.math.saturating.sub` | function | math | portable-std | input-ready |
-| `std.math.sign` | function | math | portable-std | input-ready |
-| `std.math.sin` | function | math | portable-std | input-ready |
-| `std.math.sin_cos` | function | math | portable-std | input-ready |
-| `std.math.sqrt` | function | math | portable-std | input-ready |
-| `std.math.tan` | function | math | portable-std | input-ready |
-| `std.math.truncate_to` | function | math | portable-std | input-ready |
-| `std.math.variance` | function | math | portable-std | input-ready |
-| `std.math.wrapping.add` | function | math | portable-std | input-ready |
-| `std.math.z_score` | function | math | portable-std | input-ready |
-| `std.net.AddressError` | type | network | portable-std | pending |
-| `std.net.Client` | type | net | portable-std | input-ready |
-| `std.net.ClientConfig` | type | net | portable-std | input-ready |
-| `std.net.Datagram` | type | net | portable-std | input-ready |
-| `std.net.HttpError` | type | net | portable-std | input-ready |
-| `std.net.HttpErrorKind` | type | net | portable-std | input-ready |
-| `std.net.HttpErrorKind.BodyTooLarge` | constructor | net | portable-std | pending |
-| `std.net.HttpErrorKind.ConnectionFailed` | constructor | net | portable-std | pending |
-| `std.net.HttpErrorKind.InvalidResponse` | constructor | net | portable-std | pending |
-| `std.net.HttpErrorKind.InvalidUrl` | constructor | net | portable-std | pending |
-| `std.net.HttpErrorKind.ProtocolViolation` | constructor | net | portable-std | pending |
-| `std.net.HttpErrorKind.RedirectLoop` | constructor | net | portable-std | pending |
-| `std.net.HttpErrorKind.Timeout` | constructor | net | portable-std | pending |
-| `std.net.HttpErrorKind.TlsUnavailable` | constructor | net | portable-std | pending |
-| `std.net.HttpMethod` | type | net | portable-std | input-ready |
-| `std.net.HttpMethod.Delete` | constructor | net | portable-std | pending |
-| `std.net.HttpMethod.Get` | constructor | net | portable-std | pending |
-| `std.net.HttpMethod.Head` | constructor | net | portable-std | pending |
-| `std.net.HttpMethod.Options` | constructor | net | portable-std | pending |
-| `std.net.HttpMethod.Patch` | constructor | net | portable-std | pending |
-| `std.net.HttpMethod.Post` | constructor | net | portable-std | pending |
-| `std.net.HttpMethod.Put` | constructor | net | portable-std | pending |
-| `HttpRequestProgress` | type | network | portable-std | input-ready |
-| `HttpRequestProgress.NotSent` | constructor | network | portable-std | input-ready |
-| `HttpRequestProgress.PossiblySent` | constructor | network | portable-std | input-ready |
-| `HttpRequestProgress.ResponseStarted` | constructor | network | portable-std | input-ready |
-| `HttpRequestProgress.Unknown` | constructor | network | portable-std | input-ready |
-| `std.net.IpAddress` | type | network | portable-std | pending |
-| `std.net.NetError` | type | net | portable-std | input-ready |
-| `std.net.NetErrorKind` | type | net | portable-std | input-ready |
-| `std.net.NetErrorKind.ConnectionRefused` | constructor | net | portable-std | pending |
-| `std.net.NetErrorKind.ConnectionReset` | constructor | net | portable-std | pending |
-| `std.net.NetErrorKind.DnsFailure` | constructor | net | portable-std | pending |
-| `std.net.NetErrorKind.InvalidAddress` | constructor | net | portable-std | pending |
-| `std.net.NetErrorKind.NetworkUnreachable` | constructor | net | portable-std | pending |
-| `std.net.NetErrorKind.PermissionDenied` | constructor | net | portable-std | pending |
-| `std.net.NetErrorKind.ProtocolViolation` | constructor | net | portable-std | pending |
-| `std.net.NetErrorKind.Timeout` | constructor | net | portable-std | pending |
-| `std.net.NetErrorKind.Unsupported` | constructor | net | portable-std | pending |
-| `std.net.Request` | type | net | portable-std | input-ready |
-| `std.net.ResolveError` | type | network | portable-std | pending |
-| `std.net.ResolveOptions` | type | network | portable-std | pending |
-| `std.net.Response` | type | net | portable-std | input-ready |
-| `std.net.ShutdownMode` | type | net | portable-std | input-ready |
-| `std.net.ShutdownMode.Both` | constructor | net | portable-std | pending |
-| `std.net.ShutdownMode.Read` | constructor | net | portable-std | pending |
-| `std.net.ShutdownMode.Write` | constructor | net | portable-std | pending |
-| `std.net.SocketAddr` | type | net | portable-std | input-ready |
-| `std.net.SocketAddress` | type | network | portable-std | pending |
-| `std.net.TcpListener` | type | net | portable-std | input-ready |
-| `std.net.TcpStream` | type | net | portable-std | input-ready |
-| `std.net.UdpSocket` | type | net | portable-std | input-ready |
-| `std.net.Url` | type | net | portable-std | input-ready |
-| `std.net.UrlAuthority` | type | net | portable-std | input-ready |
-| `std.net.UrlError` | type | net | portable-std | input-ready |
-| `std.net.UrlErrorKind` | type | net | portable-std | input-ready |
-| `std.net.UrlErrorKind.InvalidEncoding` | constructor | net | portable-std | pending |
-| `std.net.UrlErrorKind.InvalidFragment` | constructor | net | portable-std | pending |
-| `std.net.UrlErrorKind.InvalidHost` | constructor | net | portable-std | pending |
-| `std.net.UrlErrorKind.InvalidPath` | constructor | net | portable-std | pending |
-| `std.net.UrlErrorKind.InvalidPort` | constructor | net | portable-std | pending |
-| `std.net.UrlErrorKind.InvalidQuery` | constructor | net | portable-std | pending |
-| `std.net.UrlErrorKind.InvalidScheme` | constructor | net | portable-std | pending |
-| `std.net.UrlErrorKind.MissingAuthority` | constructor | net | portable-std | pending |
-| `std.net.UrlErrorKind.UnsupportedScheme` | constructor | net | portable-std | pending |
-| `std.net.UrlParts` | type | net | portable-std | input-ready |
-| `std.net.addr.format_socket` | function | network | portable-std | input-ready |
-| `std.net.addr.parse_ip` | function | network | portable-std | input-ready |
-| `std.net.addr.parse_socket` | function | network | portable-std | input-ready |
-| `std.net.http.try_client` | function | network | portable-std | input-ready |
-| `std.net.naming.error_kind` | function | network | portable-std | input-ready |
-| `std.net.naming.resolve` | function | network | portable-std | input-ready |
-| `std.net.naming.resolve_async` | function | network | portable-std | input-ready |
-| `std.net.naming.reverse` | function | network | portable-std | input-ready |
-| `std.net.socket.udp.close` | function | net | portable-std | input-ready |
-| `std.net.url.build` | function | network | portable-std | input-ready |
-| `std.net.url.parse` | function | network | portable-std | input-ready |
-| `std.net.url.resolve` | function | network | portable-std | input-ready |
-| `std.net.url.to_text` | function | net | portable-std | input-ready |
-| `std.observability.log.LogError` | type | observability | portable-std | pending |
-| `std.observability.log.LogError.Backpressure` | constructor | observability | portable-std | pending |
-| `std.observability.log.LogError.DeadlineExpired` | constructor | observability | portable-std | pending |
-| `std.observability.log.LogError.Internal` | constructor | observability | portable-std | pending |
-| `std.observability.log.LogError.InvalidEvent` | constructor | observability | portable-std | pending |
-| `std.observability.log.LogError.InvalidField` | constructor | observability | portable-std | pending |
-| `std.observability.log.LogError.LimitExceeded` | constructor | observability | portable-std | pending |
-| `std.observability.log.LogError.SerializationFailed` | constructor | observability | portable-std | pending |
-| `std.observability.log.LogError.SinkFailed` | constructor | observability | portable-std | pending |
-| `std.observability.log.LogEvent` | type | observability | portable-std | pending |
-| `std.observability.log.LogLevel` | type | observability | portable-std | pending |
-| `std.observability.log.LogLevel.Debug` | constructor | observability | portable-std | pending |
-| `std.observability.log.LogLevel.Error` | constructor | observability | portable-std | pending |
-| `std.observability.log.LogLevel.Info` | constructor | observability | portable-std | pending |
-| `std.observability.log.LogLevel.Warn` | constructor | observability | portable-std | pending |
-| `std.observability.log.LogValue` | type | observability | portable-std | pending |
-| `std.observability.log.debug` | function | observability | portable-std | input-ready |
-| `std.observability.log.emit` | function | observability | portable-std | input-ready |
-| `std.observability.log.error` | function | observability | portable-std | input-ready |
-| `std.observability.log.event` | function | observability | portable-std | input-ready |
-| `std.observability.log.field` | function | observability | portable-std | input-ready |
-| `std.observability.log.flush` | function | observability | portable-std | input-ready |
-| `std.observability.log.info` | function | observability | portable-std | input-ready |
-| `std.observability.log.warn` | function | observability | portable-std | input-ready |
-| `std.parse.BinaryUInt` | type | parse | portable-std | input-ready |
-| `std.parse.CommentPair` | type | parse | portable-std | input-ready |
-| `std.parse.ConfigTriviaProfile` | type | parse | portable-std | input-ready |
-| `std.parse.Continuation` | type | parse | portable-std | input-ready |
-| `std.parse.CstNode` | type | parse | portable-std | pending |
-| `std.parse.CstOutput` | type | parse | portable-std | pending |
-| `std.parse.DemandHint` | type | parse | portable-std | input-ready |
-| `std.parse.EmbeddedMode` | type | parse | portable-std | input-ready |
-| `std.parse.EmbeddedMode.Exclusive` | constructor | parse | portable-std | pending |
-| `std.parse.EmbeddedMode.ParallelSafe` | constructor | parse | portable-std | pending |
-| `std.parse.EmbeddedMode.SequentialOnly` | constructor | parse | portable-std | pending |
-| `std.parse.EmbeddedNode` | type | parse | portable-std | input-ready |
-| `std.parse.Feeder` | type | parse | portable-std | input-ready |
-| `std.parse.IdentifierProfile` | type | parse | portable-std | input-ready |
-| `std.parse.Input` | type | parse | portable-std | input-ready |
-| `std.parse.InputPosition` | type | parse | portable-std | input-ready |
-| `std.parse.LayoutProfile` | type | parse | portable-std | pending |
-| `std.parse.LexDiagnostic` | type | parse | portable-std | input-ready |
-| `std.parse.LexProfile` | type | parse | portable-std | input-ready |
-| `std.parse.LexerOutput` | type | parse | portable-std | input-ready |
-| `std.parse.LexerSpec` | type | parse | portable-std | input-ready |
-| `std.parse.Located` | type | parse | portable-std | input-ready |
-| `std.parse.OpBuilder` | type | parse | portable-std | input-ready |
-| `std.parse.ParseError` | type | parse | portable-std | input-ready |
-| `std.parse.ParseFixIt` | type | parse | portable-std | input-ready |
-| `std.parse.ParseLimits` | type | parse | portable-std | pending |
-| `std.parse.ParseResult` | type | parse | portable-std | input-ready |
-| `std.parse.ParseResultWithRest` | type | parse | portable-std | input-ready |
-| `std.parse.Parser` | type | parse | portable-std | input-ready |
-| `std.parse.ParserId` | type | parse | portable-std | input-ready |
-| `std.parse.ParserProfile` | type | parse | portable-std | input-ready |
-| `std.parse.PrecedenceBuilder` | type | parse | portable-std | pending |
-| `std.parse.RecoveryMode` | type | parse | portable-std | pending |
-| `std.parse.RecoveryProfile` | type | parse | portable-std | pending |
-| `std.parse.Reply` | type | parse | portable-std | input-ready |
-| `std.parse.Reply.Err` | constructor | parse | portable-std | pending |
-| `std.parse.Reply.Ok` | constructor | parse | portable-std | pending |
-| `std.parse.RunConfig` | type | parse | portable-std | input-ready |
-| `std.parse.RunConfigBuilder` | type | parse | portable-std | input-ready |
-| `std.parse.Span` | type | parse | portable-std | pending |
-| `std.parse.StreamOutcome` | type | parse | portable-std | pending |
-| `std.parse.StreamingConfig` | type | parse | portable-std | pending |
-| `std.parse.TokenView` | type | parse | portable-std | input-ready |
-| `std.parse.TypedToken` | type | parse | portable-std | input-ready |
-| `std.parse.and_then` | function | parse | portable-std | input-ready |
-| `std.parse.attempt` | function | parse | portable-std | input-ready |
-| `std.parse.between` | function | parse | portable-std | input-ready |
-| `std.parse.bol` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.any` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.bit_fields` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.bit_pattern` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.byte` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.byte_range` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.crc32` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.length_prefixed_u16_be` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.length_prefixed_u16_le` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.length_prefixed_u8` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.magic` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.remaining` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.signed` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.take` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.u16_be` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.u16_le` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.u32_be` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.u32_le` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.u8` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.unsigned_wide` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.varint` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.varint_wide` | function | parse | portable-std | input-ready |
-| `std.parse.bytes.zigzag` | function | parse | portable-std | input-ready |
-| `std.parse.chainl1` | function | parse | portable-std | input-ready |
-| `std.parse.chainr1` | function | parse | portable-std | input-ready |
-| `std.parse.char` | function | parse | portable-std | input-ready |
-| `std.parse.char_lit` | function | parse | portable-std | input-ready |
-| `std.parse.char_where` | function | parse | portable-std | input-ready |
-| `std.parse.choice` | function | parse | portable-std | input-ready |
-| `std.parse.column` | function | parse | portable-std | input-ready |
-| `std.parse.comment_block` | function | parse | portable-std | input-ready |
-| `std.parse.comment_line` | function | parse | portable-std | input-ready |
-| `std.parse.config_lexeme` | function | parse | portable-std | input-ready |
-| `std.parse.config_symbol` | function | parse | portable-std | input-ready |
-| `std.parse.config_trivia` | function | parse | portable-std | input-ready |
-| `std.parse.cst.run_with_cst` | function | parse | portable-std | input-ready |
-| `std.parse.cst.run_with_cst_shared` | function | parse | portable-std | input-ready |
-| `std.parse.cut` | function | parse | portable-std | input-ready |
-| `std.parse.cut_here` | function | parse | portable-std | input-ready |
-| `std.parse.delimited` | function | parse | portable-std | input-ready |
-| `std.parse.diagnostics_first_message` | function | parse | portable-std | input-ready |
-| `std.parse.do_notation` | function | parse | portable-std | input-ready |
-| `std.parse.eof` | function | parse | portable-std | input-ready |
-| `std.parse.eol` | function | parse | portable-std | input-ready |
-| `std.parse.expect_keyword` | function | parse | portable-std | input-ready |
-| `std.parse.expect_symbol` | function | parse | portable-std | input-ready |
-| `std.parse.fail` | function | parse | portable-std | input-ready |
-| `std.parse.fail_error` | function | parse | portable-std | input-ready |
-| `std.parse.fail_with_expectations` | function | parse | portable-std | input-ready |
-| `std.parse.float` | function | parse | portable-std | input-ready |
-| `std.parse.forbid_bidi_controls` | function | parse | portable-std | input-ready |
-| `std.parse.grapheme` | function | parse | portable-std | input-ready |
-| `std.parse.hspace0` | function | parse | portable-std | input-ready |
-| `std.parse.hspace1` | function | parse | portable-std | input-ready |
-| `std.parse.identifier` | function | parse | portable-std | input-ready |
-| `std.parse.identifier_profile.ascii_compat` | function | parse | portable-std | input-ready |
-| `std.parse.identifier_profile.unicode` | function | parse | portable-std | input-ready |
-| `std.parse.indent_eq` | function | parse | portable-std | input-ready |
-| `std.parse.indent_gt` | function | parse | portable-std | input-ready |
-| `std.parse.int` | function | parse | portable-std | input-ready |
-| `std.parse.int10` | function | parse | portable-std | input-ready |
-| `std.parse.int_auto` | function | parse | portable-std | input-ready |
-| `std.parse.keyword` | function | parse | portable-std | input-ready |
-| `std.parse.keyword_with` | function | parse | portable-std | input-ready |
-| `std.parse.label` | function | parse | portable-std | input-ready |
-| `std.parse.label_with` | function | parse | portable-std | input-ready |
-| `std.parse.layout` | function | parse | portable-std | input-ready |
-| `std.parse.layout_token` | function | parse | portable-std | input-ready |
-| `std.parse.leading` | function | parse | portable-std | input-ready |
-| `std.parse.lex_profile.new` | function | parse | portable-std | input-ready |
-| `std.parse.lexeme` | function | parse | portable-std | input-ready |
-| `std.parse.lexeme_with` | function | parse | portable-std | input-ready |
-| `std.parse.lexer_output.to_json` | function | parse | portable-std | input-ready |
-| `std.parse.lexer_spec.decode` | function | parse | portable-std | input-ready |
-| `std.parse.line_ending` | function | parse | portable-std | input-ready |
-| `std.parse.located` | function | parse | portable-std | input-ready |
-| `std.parse.location.map` | function | parse | portable-std | input-ready |
-| `std.parse.location.merge` | function | parse | portable-std | input-ready |
-| `std.parse.lookahead` | function | parse | portable-std | input-ready |
-| `std.parse.many` | function | parse | portable-std | input-ready |
-| `std.parse.many1` | function | parse | portable-std | input-ready |
-| `std.parse.many_till` | function | parse | portable-std | input-ready |
-| `std.parse.map` | function | parse | portable-std | input-ready |
-| `std.parse.map_with` | function | parse | portable-std | input-ready |
-| `std.parse.none_of` | function | parse | portable-std | input-ready |
-| `std.parse.not_followed_by` | function | parse | portable-std | input-ready |
-| `std.parse.numeric_overflow_error` | function | parse | portable-std | input-ready |
-| `std.parse.numeric_parse_error` | function | parse | portable-std | input-ready |
-| `std.parse.observe` | function | parse | portable-std | input-ready |
-| `std.parse.observe_bytes` | function | parse | portable-std | input-ready |
-| `std.parse.ok` | function | parse | portable-std | input-ready |
-| `std.parse.one_of` | function | parse | portable-std | input-ready |
-| `std.parse.op.op_builder.new` | function | parse | portable-std | input-ready |
-| `std.parse.op.precedence` | function | parse | portable-std | input-ready |
-| `std.parse.opt` | function | parse | portable-std | input-ready |
-| `std.parse.or` | function | parse | portable-std | input-ready |
-| `std.parse.or_with` | function | parse | portable-std | input-ready |
-| `std.parse.padded` | function | parse | portable-std | input-ready |
-| `std.parse.parse_all` | function | parse | portable-std | input-ready |
-| `std.parse.parse_f64` | function | parse | portable-std | input-ready |
-| `std.parse.parse_i64` | function | parse | portable-std | input-ready |
-| `std.parse.parse_limits.new` | function | parse | portable-std | input-ready |
-| `std.parse.parse_prefix` | function | parse | portable-std | input-ready |
-| `std.parse.parse_u64` | function | parse | portable-std | input-ready |
-| `std.parse.parser.cut` | function | parse | portable-std | input-ready |
-| `std.parse.parser.map` | function | parse | portable-std | input-ready |
-| `std.parse.parser.or` | function | parse | portable-std | input-ready |
-| `std.parse.parser.pure` | function | parse | portable-std | input-ready |
-| `std.parse.parser.recover` | function | parse | portable-std | input-ready |
-| `std.parse.parser.repeat` | function | parse | portable-std | input-ready |
-| `std.parse.parser.then` | function | parse | portable-std | input-ready |
-| `std.parse.peek` | function | parse | portable-std | input-ready |
-| `std.parse.position` | function | parse | portable-std | input-ready |
-| `std.parse.preceded` | function | parse | portable-std | input-ready |
-| `std.parse.recover` | function | parse | portable-std | input-ready |
-| `std.parse.recover_until` | function | parse | portable-std | input-ready |
-| `std.parse.recover_with_context` | function | parse | portable-std | input-ready |
-| `std.parse.recover_with_default` | function | parse | portable-std | input-ready |
-| `std.parse.recover_with_insert` | function | parse | portable-std | input-ready |
-| `std.parse.recovery.panic_block` | function | parse | portable-std | input-ready |
-| `std.parse.recovery.panic_until` | function | parse | portable-std | input-ready |
-| `std.parse.recovery.recover_missing` | function | parse | portable-std | input-ready |
-| `std.parse.recovery.sync_to` | function | parse | portable-std | input-ready |
-| `std.parse.recovery_mode.collect` | function | parse | portable-std | input-ready |
-| `std.parse.recovery_mode.fail_fast` | function | parse | portable-std | input-ready |
-| `std.parse.recovery_profile.new` | function | parse | portable-std | input-ready |
-| `std.parse.recovery_profile.with_sync_token` | function | parse | portable-std | input-ready |
-| `std.parse.recursive` | function | parse | portable-std | input-ready |
-| `std.parse.repeat` | function | parse | portable-std | input-ready |
-| `std.parse.require_nfc` | function | parse | portable-std | input-ready |
-| `std.parse.rule` | function | parse | portable-std | input-ready |
-| `std.parse.rule_with` | function | parse | portable-std | input-ready |
-| `std.parse.run` | function | parse | portable-std | input-ready |
-| `std.parse.run_bytes` | function | parse | portable-std | input-ready |
-| `std.parse.run_config.builder` | function | parse | portable-std | input-ready |
-| `std.parse.run_config.default` | function | parse | portable-std | input-ready |
-| `std.parse.run_config.with_lex` | function | parse | portable-std | input-ready |
-| `std.parse.run_config.with_limits` | function | parse | portable-std | input-ready |
-| `std.parse.run_config.with_recovery` | function | parse | portable-std | input-ready |
-| `std.parse.run_partial` | function | parse | portable-std | input-ready |
-| `std.parse.run_tokens` | function | parse | portable-std | input-ready |
-| `std.parse.satisfy` | function | parse | portable-std | input-ready |
-| `std.parse.sep_by` | function | parse | portable-std | input-ready |
-| `std.parse.sep_by1` | function | parse | portable-std | input-ready |
-| `std.parse.skip_l` | function | parse | portable-std | input-ready |
-| `std.parse.skip_l_with` | function | parse | portable-std | input-ready |
-| `std.parse.skip_many` | function | parse | portable-std | input-ready |
-| `std.parse.skip_r` | function | parse | portable-std | input-ready |
-| `std.parse.skip_r_with` | function | parse | portable-std | input-ready |
-| `std.parse.space` | function | parse | portable-std | input-ready |
-| `std.parse.spaces0` | function | parse | portable-std | input-ready |
-| `std.parse.span` | function | parse | portable-std | input-ready |
-| `std.parse.span.empty` | function | parse | portable-std | input-ready |
-| `std.parse.spanned` | function | parse | portable-std | input-ready |
-| `std.parse.stream.DemandHint` | function | parse | portable-std | input-ready |
-| `std.parse.stream.StreamOutcome` | function | parse | portable-std | input-ready |
-| `std.parse.stream.cancel` | function | parse | portable-std | input-ready |
-| `std.parse.stream.cancel_v2` | function | parse | portable-std | input-ready |
-| `std.parse.stream.config` | function | parse | portable-std | input-ready |
-| `std.parse.stream.config_v2` | function | parse | portable-std | input-ready |
-| `std.parse.stream.feed` | function | parse | portable-std | input-ready |
-| `std.parse.stream.feeder` | function | parse | portable-std | input-ready |
-| `std.parse.stream.feeder_bytes` | function | parse | portable-std | input-ready |
-| `std.parse.stream.feeder_error_v2` | function | parse | portable-std | input-ready |
-| `std.parse.stream.finish` | function | parse | portable-std | input-ready |
-| `std.parse.stream.finish_v2` | function | parse | portable-std | input-ready |
-| `std.parse.stream.received_bytes_v2` | function | parse | portable-std | input-ready |
-| `std.parse.stream.reclaimed_bytes_v2` | function | parse | portable-std | input-ready |
-| `std.parse.stream.rest_v2` | function | parse | portable-std | input-ready |
-| `std.parse.stream.resume` | function | parse | portable-std | input-ready |
-| `std.parse.stream.resume_bytes` | function | parse | portable-std | input-ready |
-| `std.parse.stream.resume_bytes_v2` | function | parse | portable-std | input-ready |
-| `std.parse.stream.resume_v2` | function | parse | portable-std | input-ready |
-| `std.parse.stream.run_stream` | function | parse | portable-std | input-ready |
-| `std.parse.stream.run_stream_v2` | function | parse | portable-std | input-ready |
-| `std.parse.stream.start` | function | parse | portable-std | input-ready |
-| `std.parse.stream.state` | function | parse | portable-std | input-ready |
-| `std.parse.stream.state_v2` | function | parse | portable-std | input-ready |
-| `std.parse.stream.status` | function | parse | portable-std | input-ready |
-| `std.parse.stream.status_v2` | function | parse | portable-std | input-ready |
-| `std.parse.stream.take_continuation` | function | parse | portable-std | input-ready |
-| `std.parse.stream.take_continuation_v2` | function | parse | portable-std | input-ready |
-| `std.parse.stream.to_result` | function | parse | portable-std | input-ready |
-| `std.parse.stream.to_result_v2` | function | parse | portable-std | input-ready |
-| `std.parse.string` | function | parse | portable-std | input-ready |
-| `std.parse.string_case_insensitive` | function | parse | portable-std | input-ready |
-| `std.parse.string_lit` | function | parse | portable-std | input-ready |
-| `std.parse.string_multiline` | function | parse | portable-std | input-ready |
-| `std.parse.string_raw` | function | parse | portable-std | input-ready |
-| `std.parse.string_raw_hash` | function | parse | portable-std | input-ready |
-| `std.parse.symbol` | function | parse | portable-std | input-ready |
-| `std.parse.symbol_with` | function | parse | portable-std | input-ready |
-| `std.parse.take` | function | parse | portable-std | input-ready |
-| `std.parse.take_codepoints` | function | parse | portable-std | input-ready |
-| `std.parse.take_while` | function | parse | portable-std | input-ready |
-| `std.parse.take_while1` | function | parse | portable-std | input-ready |
-| `std.parse.terminated` | function | parse | portable-std | input-ready |
-| `std.parse.then` | function | parse | portable-std | input-ready |
-| `std.parse.then_with` | function | parse | portable-std | input-ready |
-| `std.parse.till` | function | parse | portable-std | input-ready |
-| `std.parse.token` | function | parse | portable-std | input-ready |
-| `std.parse.token_any` | function | parse | portable-std | input-ready |
-| `std.parse.token_decode` | function | parse | portable-std | input-ready |
-| `std.parse.token_kind` | function | parse | portable-std | input-ready |
-| `std.parse.token_lexeme` | function | parse | portable-std | input-ready |
-| `std.parse.token_position` | function | parse | portable-std | input-ready |
-| `std.parse.token_view_any` | function | parse | portable-std | input-ready |
-| `std.parse.token_view_kind` | function | parse | portable-std | input-ready |
-| `std.parse.token_view_lexeme` | function | parse | portable-std | input-ready |
-| `std.parse.tokenize` | function | parse | portable-std | input-ready |
-| `std.parse.trace` | function | parse | portable-std | input-ready |
-| `std.parse.trim` | function | parse | portable-std | input-ready |
-| `std.parse.trim_with` | function | parse | portable-std | input-ready |
-| `std.parse.unicode_category` | function | parse | portable-std | input-ready |
-| `std.parse.unicode_property` | function | parse | portable-std | input-ready |
-| `std.parse.unicode_script` | function | parse | portable-std | input-ready |
-| `std.parse.vspace0` | function | parse | portable-std | input-ready |
-| `std.parse.warn_confusable` | function | parse | portable-std | input-ready |
-| `std.parse.whitespace` | function | parse | portable-std | input-ready |
-| `std.path.NATIVE` | function | path | portable-std | input-ready |
-| `std.path.POSIX` | function | path | portable-std | input-ready |
-| `std.path.Path` | type | path | portable-std | input-ready |
-| `std.path.PathBuf` | type | path | portable-std | input-ready |
-| `std.path.PathError` | type | path | portable-std | input-ready |
-| `std.path.PathErrorKind` | type | path | portable-std | pending |
-| `std.path.PathErrorKind.Empty` | constructor | path | portable-std | pending |
-| `std.path.PathErrorKind.InvalidEncoding` | constructor | path | portable-std | pending |
-| `std.path.PathErrorKind.InvalidPattern` | constructor | path | portable-std | pending |
-| `std.path.PathErrorKind.Io` | constructor | path | portable-std | pending |
-| `std.path.PathErrorKind.NullByte` | constructor | path | portable-std | pending |
-| `std.path.PathErrorKind.UnsupportedPlatform` | constructor | path | portable-std | pending |
-| `std.path.PathSecurityError` | type | path | portable-std | input-ready |
-| `std.path.PathSecurityErrorKind` | type | path | portable-std | input-ready |
-| `std.path.PathSecurityErrorKind.CapabilityDenied` | constructor | path | portable-std | pending |
-| `std.path.PathSecurityErrorKind.InvalidInput` | constructor | path | portable-std | pending |
-| `std.path.PathSecurityErrorKind.Io` | constructor | path | portable-std | pending |
-| `std.path.PathSecurityErrorKind.SandboxViolation` | constructor | path | portable-std | pending |
-| `std.path.PathSecurityErrorKind.SymlinkViolation` | constructor | path | portable-std | pending |
-| `std.path.PathStyle` | type | path | portable-std | input-ready |
-| `std.path.PathStyle.Native` | constructor | path | portable-std | pending |
-| `std.path.PathStyle.Posix` | constructor | path | portable-std | pending |
-| `std.path.PathStyle.Windows` | constructor | path | portable-std | pending |
-| `std.path.SecurityPolicy` | type | path | portable-std | input-ready |
-| `std.path.WINDOWS` | function | path | portable-std | input-ready |
-| `std.path.components` | function | io-filesystem-path | portable-std | input-ready |
-| `std.path.exists` | function | path | portable-std | input-ready |
-| `std.path.extension` | function | io-filesystem-path | portable-std | input-ready |
-| `std.path.filename` | function | io-filesystem-path | portable-std | input-ready |
-| `std.path.from_string` | function | path | portable-std | input-ready |
-| `std.path.is_absolute` | function | io-filesystem-path | portable-std | input-ready |
-| `std.path.is_safe_symlink` | function | path | portable-std | input-ready |
-| `std.path.join` | function | io-filesystem-path | portable-std | input-ready |
-| `std.path.join_paths_str` | function | path | portable-std | input-ready |
-| `std.path.normalize_lexically` | function | io-filesystem-path | portable-std | input-ready |
-| `std.path.parent` | function | io-filesystem-path | portable-std | input-ready |
-| `std.path.parse` | function | io-filesystem-path | portable-std | input-ready |
-| `std.path.path` | function | path | portable-std | input-ready |
-| `std.path.resolve_under` | function | io-filesystem-path | portable-std | input-ready |
-| `std.path.sandbox_path` | function | path | portable-std | input-ready |
-| `std.path.to_string` | function | path | portable-std | input-ready |
-| `std.path.validate_path` | function | path | portable-std | input-ready |
-| `std.platform.Command` | type | platform | runtime-profile | input-ready |
-| `std.platform.DaemonError` | type | platform | runtime-profile | input-ready |
-| `std.platform.DaemonErrorKind` | type | platform | runtime-profile | input-ready |
-| `std.platform.DaemonErrorKind.InvalidConfig` | constructor | platform | runtime-profile | pending |
-| `std.platform.DaemonErrorKind.IoFailure` | constructor | platform | runtime-profile | pending |
-| `std.platform.DaemonErrorKind.PermissionDenied` | constructor | platform | runtime-profile | pending |
-| `std.platform.DaemonErrorKind.Unsupported` | constructor | platform | runtime-profile | pending |
-| `std.platform.DaemonOptions` | type | platform | runtime-profile | input-ready |
-| `std.platform.EnvError` | type | platform | runtime-profile | input-ready |
-| `std.platform.EnvErrorKind` | type | platform | runtime-profile | input-ready |
-| `std.platform.EnvErrorKind.InvalidEncoding` | constructor | platform | runtime-profile | pending |
-| `std.platform.EnvErrorKind.IoFailure` | constructor | platform | runtime-profile | pending |
-| `std.platform.EnvErrorKind.NotFound` | constructor | platform | runtime-profile | pending |
-| `std.platform.EnvErrorKind.PermissionDenied` | constructor | platform | runtime-profile | pending |
-| `std.platform.EnvErrorKind.UnsupportedPlatform` | constructor | platform | runtime-profile | pending |
-| `std.platform.ExitStatus` | type | platform | runtime-profile | input-ready |
-| `std.platform.ProcessError` | type | platform | runtime-profile | input-ready |
-| `std.platform.ProcessErrorKind` | type | platform | runtime-profile | input-ready |
-| `std.platform.ProcessErrorKind.PermissionDenied` | constructor | platform | runtime-profile | pending |
-| `std.platform.ProcessErrorKind.SpawnFailed` | constructor | platform | runtime-profile | pending |
-| `std.platform.ProcessErrorKind.TerminatedBySignal` | constructor | platform | runtime-profile | pending |
-| `std.platform.ProcessErrorKind.TimedOut` | constructor | platform | runtime-profile | pending |
-| `std.platform.ProcessErrorKind.Unsupported` | constructor | platform | runtime-profile | pending |
-| `std.platform.ProcessHandle` | type | platform | runtime-profile | input-ready |
-| `std.platform.ProcessId` | type | platform | runtime-profile | input-ready |
-| `std.platform.Signal` | type | platform | runtime-profile | input-ready |
-| `std.platform.SignalDetail` | type | platform | runtime-profile | input-ready |
-| `std.platform.SignalError` | type | platform | runtime-profile | input-ready |
-| `std.platform.SignalErrorKind` | type | platform | portable-std | input-ready |
-| `std.platform.SignalErrorKind.InvalidSignal` | constructor | platform | portable-std | pending |
-| `std.platform.SignalErrorKind.PermissionDenied` | constructor | platform | portable-std | pending |
-| `std.platform.SignalErrorKind.RuntimeFailure` | constructor | platform | portable-std | pending |
-| `std.platform.SignalErrorKind.TimedOut` | constructor | platform | portable-std | pending |
-| `std.platform.SignalErrorKind.Unsupported` | constructor | platform | portable-std | pending |
-| `std.platform.SignalInfo` | type | platform | runtime-profile | input-ready |
-| `std.platform.SpawnOptions` | type | platform | runtime-profile | input-ready |
-| `std.platform.adapter` | function | interop-platform | runtime-profile | input-ready |
-| `std.platform.capability` | function | interop-platform | runtime-profile | input-ready |
-| `std.platform.close` | function | interop-platform | runtime-profile | input-ready |
-| `std.platform.invoke` | function | interop-platform | runtime-profile | input-ready |
-| `std.platform.mac.cocoa.foundation.nsstring_utf16_len` | function | platform | portable-std | input-ready |
-| `std.platform.open` | function | interop-platform | runtime-profile | input-ready |
-| `std.platform.posix.process.kill` | function | platform | portable-std | input-ready |
-| `std.platform.posix.process.spawn_handle` | function | platform | portable-std | input-ready |
-| `std.platform.require` | function | interop-platform | runtime-profile | input-ready |
-| `std.platform.system.daemon.daemonize` | function | platform | portable-std | input-ready |
-| `std.platform.system.daemon.write_pid_file` | function | platform | portable-std | input-ready |
-| `std.platform.system.env.has_capability` | function | platform | portable-std | input-ready |
-| `std.platform.system.env.platform_info` | function | platform | portable-std | input-ready |
-| `std.platform.system.env.remove_env` | function | platform | portable-std | input-ready |
-| `std.platform.system.env.set_env` | function | platform | portable-std | input-ready |
-| `std.platform.system.memory.into_mapped` | function | platform | portable-std | input-ready |
-| `std.platform.system.memory.into_shared` | function | platform | portable-std | input-ready |
-| `std.platform.system.memory.len` | function | platform | portable-std | input-ready |
-| `std.platform.system.memory.map_file` | function | platform | portable-std | input-ready |
-| `std.platform.system.memory.map_shared_buffer` | function | platform | portable-std | input-ready |
-| `std.platform.system.memory.mmap` | function | platform | portable-std | input-ready |
-| `std.platform.system.memory.munmap` | function | platform | portable-std | input-ready |
-| `std.platform.system.memory.read` | function | platform | portable-std | input-ready |
-| `std.platform.system.memory.remap` | function | platform | portable-std | input-ready |
-| `std.platform.system.memory.shared_close` | function | platform | portable-std | input-ready |
-| `std.platform.system.memory.shared_open` | function | platform | portable-std | input-ready |
-| `std.platform.system.memory.shared_read` | function | platform | portable-std | input-ready |
-| `std.platform.system.memory.shared_unlink` | function | platform | portable-std | input-ready |
-| `std.platform.system.memory.shared_write` | function | platform | portable-std | input-ready |
-| `std.platform.system.memory.unmap` | function | platform | portable-std | input-ready |
-| `std.platform.system.memory.write` | function | platform | portable-std | input-ready |
-| `std.platform.system.process.collected_output` | function | platform | portable-std | input-ready |
-| `std.platform.system.process.from_child` | function | platform | portable-std | input-ready |
-| `std.platform.system.process.into_child` | function | platform | portable-std | input-ready |
-| `std.platform.system.process.kill` | function | platform | portable-std | input-ready |
-| `std.platform.system.process.spawn_piped` | function | platform | portable-std | input-ready |
-| `std.platform.system.process.wait_with_options` | function | platform | portable-std | input-ready |
-| `std.platform.system.signal.from_runtime_info` | function | platform | portable-std | input-ready |
-| `std.platform.system.signal.raise` | function | platform | portable-std | input-ready |
-| `std.platform.system.signal.send` | function | platform | portable-std | input-ready |
-| `std.platform.system.signal.wait` | function | platform | portable-std | input-ready |
-| `std.random.RandomAlgorithm` | type | random-crypto-identity | portable-std | pending |
-| `std.random.RandomAlgorithm.Stable` | constructor | random-crypto-identity | portable-std | pending |
-| `std.random.RangeError` | type | random-crypto-identity | portable-std | pending |
-| `std.random.RangeError.Empty` | constructor | random-crypto-identity | portable-std | pending |
-| `std.random.RangeError.Overflow` | constructor | random-crypto-identity | portable-std | pending |
-| `std.random.RangeError.Reversed` | constructor | random-crypto-identity | portable-std | pending |
-| `std.random.Rng` | type | random-crypto-identity | portable-std | pending |
-| `std.random.SampleError` | type | random-crypto-identity | portable-std | pending |
-| `std.random.SampleError.AllocationFailed` | constructor | random-crypto-identity | portable-std | pending |
-| `std.random.SampleError.CountExceedsLength` | constructor | random-crypto-identity | portable-std | pending |
-| `std.random.SampleError.RngUnavailable` | constructor | random-crypto-identity | portable-std | pending |
-| `std.random.SecretText` | type | random-crypto-identity | portable-std | pending |
-| `std.random.TokenAlphabet` | type | random-crypto-identity | portable-std | pending |
-| `std.random.TokenAlphabet.Alphanumeric` | constructor | random-crypto-identity | portable-std | pending |
-| `std.random.TokenAlphabet.HexLower` | constructor | random-crypto-identity | portable-std | pending |
-| `std.random.TokenAlphabet.UrlSafe` | constructor | random-crypto-identity | portable-std | pending |
-| `std.random.float` | function | random-crypto-identity | portable-std | input-ready |
-| `std.random.int` | function | random-crypto-identity | portable-std | input-ready |
-| `std.random.next_u64` | function | random-crypto-identity | portable-std | input-ready |
-| `std.random.sample` | function | random-crypto-identity | portable-std | input-ready |
-| `std.random.secure.bytes` | function | random-crypto-identity | portable-std | input-ready |
-| `std.random.secure.token` | function | random-crypto-identity | portable-std | input-ready |
-| `std.random.seeded` | function | random-crypto-identity | portable-std | input-ready |
-| `std.random.shuffle` | function | random-crypto-identity | portable-std | input-ready |
-| `std.random.split` | function | random-crypto-identity | portable-std | input-ready |
-| `std.system.ActorRuntimeCapability` | type | system | portable-std | input-ready |
-| `std.system.AsyncCapability` | type | system | portable-std | input-ready |
-| `std.system.AuditCapability` | type | system | portable-std | input-ready |
-| `std.system.CapabilityRegistry` | type | system | portable-std | input-ready |
-| `std.system.EffectTag` | type | system | portable-std | input-ready |
-| `std.system.FiberCapability` | type | system | portable-std | input-ready |
-| `std.system.GcCapability` | type | system | portable-std | input-ready |
-| `std.system.HardwareCapability` | type | system | portable-std | input-ready |
-| `std.system.IoCapability` | type | system | portable-std | input-ready |
-| `std.system.MemoryCapability` | type | system | portable-std | input-ready |
-| `std.system.MetricsCapability` | type | system | portable-std | input-ready |
-| `std.system.PluginCapability` | type | system | portable-std | input-ready |
-| `std.system.ProcessCapability` | type | system | portable-std | input-ready |
-| `std.system.RealTimeCapability` | type | system | portable-std | input-ready |
-| `std.system.SecurityCapability` | type | system | portable-std | input-ready |
-| `std.system.SignalCapability` | type | system | portable-std | input-ready |
-| `std.system.SourceSpan` | type | system | portable-std | input-ready |
-| `std.system.Stage` | type | system | portable-std | input-ready |
-| `std.system.StageId` | type | system | portable-std | input-ready |
-| `std.system.StageId.Beta` | constructor | system | portable-std | pending |
-| `std.system.StageId.Experimental` | constructor | system | portable-std | pending |
-| `std.system.StageId.Stable` | constructor | system | portable-std | pending |
-| `std.system.SyscallCapability` | type | system | portable-std | input-ready |
-| `std.system.audit.AuditContext` | type | system | portable-std | input-ready |
-| `std.system.audit.AuditEnvelope` | type | system | portable-std | input-ready |
-| `std.system.audit.AuditError` | type | system | portable-std | input-ready |
-| `std.system.audit.AuditErrorKind` | type | system | portable-std | input-ready |
-| `std.system.audit.AuditErrorKind.Encoding` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditErrorKind.PolicyViolation` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditErrorKind.Transport` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditEvent` | type | system | portable-std | input-ready |
-| `std.system.audit.AuditEvent.AsyncSupervisorExhausted` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditEvent.AsyncSupervisorRestarted` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditEvent.CapabilityMismatch` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditEvent.ConfigCompatChanged` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditEvent.Custom` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditEvent.EnvMutation` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditEvent.FiberCompleted` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditEvent.FiberDropped` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditEvent.FiberParked` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditEvent.FiberSpawned` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditEvent.FiberWoken` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditEvent.FiberYielded` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditEvent.PipelineCompleted` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditEvent.PipelineFailed` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditEvent.PipelineStarted` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditLevel` | type | system | portable-std | input-ready |
-| `std.system.audit.AuditLevel.Debug` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditLevel.Error` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditLevel.Info` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditLevel.Off` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditLevel.Trace` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditLevel.Warning` | constructor | system | portable-std | input-ready |
-| `std.system.audit.AuditPolicy` | type | system | portable-std | input-ready |
-| `std.system.audit.AuditSink` | type | system | portable-std | input-ready |
-| `std.system.audit.apply_policy` | function | system | portable-std | input-ready |
-| `std.system.audit.emit` | function | system | portable-std | input-ready |
-| `std.system.audit.with_context` | function | system | portable-std | input-ready |
-| `std.system.cli.ArgDecoder` | type | system | portable-std | pending |
-| `std.system.cli.CliCommand` | type | system | portable-std | pending |
-| `std.system.cli.CliError` | type | system | portable-std | input-ready |
-| `std.system.cli.CliErrorKind` | type | system | portable-std | input-ready |
-| `std.system.cli.CliErrorKind.MissingArgument` | constructor | system | portable-std | input-ready |
-| `std.system.cli.CliErrorKind.UnknownCommand` | constructor | system | portable-std | input-ready |
-| `std.system.cli.CliErrorKind.UnknownFlag` | constructor | system | portable-std | input-ready |
-| `std.system.cli.CliErrorKind.ValueParseFailed` | constructor | system | portable-std | input-ready |
-| `std.system.cli.ExitCode` | type | system | portable-std | pending |
-| `std.system.cli.ValueDecoder` | type | system | portable-std | pending |
-| `std.system.cli.command` | function | system-process-cli | portable-std | input-ready |
-| `std.system.cli.dispatch` | function | system-process-cli | portable-std | input-ready |
-| `std.system.cli.flag` | function | system-process-cli | portable-std | input-ready |
-| `std.system.cli.map` | function | system-process-cli | portable-std | input-ready |
-| `std.system.cli.option` | function | system-process-cli | portable-std | input-ready |
-| `std.system.cli.parse` | function | system-process-cli | portable-std | input-ready |
-| `std.system.cli.positional` | function | system-process-cli | portable-std | input-ready |
-| `std.system.cli.render_help` | function | system-process-cli | portable-std | input-ready |
-| `std.system.cli.subcommand` | function | system-process-cli | portable-std | input-ready |
-| `std.system.cli.subcommands` | function | system-process-cli | portable-std | input-ready |
-| `std.system.cli.zip` | function | system-process-cli | portable-std | input-ready |
-| `std.system.config.CompatibilityLayer` | type | system | portable-std | input-ready |
-| `std.system.config.ConfigCompatibility` | type | system | portable-std | input-ready |
-| `std.system.config.ConfigFormat` | type | system | portable-std | input-ready |
-| `std.system.config.ConfigFormat.Json` | constructor | system | portable-std | input-ready |
-| `std.system.config.ConfigFormat.Toml` | constructor | system | portable-std | input-ready |
-| `std.system.config.ConfigSource` | type | system | portable-std | input-ready |
-| `std.system.config.ConfigSource.Cli` | constructor | system | portable-std | input-ready |
-| `std.system.config.ConfigSource.Default` | constructor | system | portable-std | input-ready |
-| `std.system.config.ConfigSource.Env` | constructor | system | portable-std | input-ready |
-| `std.system.config.ConfigSource.Manifest` | constructor | system | portable-std | input-ready |
-| `std.system.config.DuplicateKeyPolicy` | type | system | portable-std | input-ready |
-| `std.system.config.DuplicateKeyPolicy.CollectAll` | constructor | system | portable-std | input-ready |
-| `std.system.config.DuplicateKeyPolicy.Error` | constructor | system | portable-std | input-ready |
-| `std.system.config.DuplicateKeyPolicy.LastWriteWins` | constructor | system | portable-std | input-ready |
-| `std.system.config.KeyPolicy` | type | system | portable-std | input-ready |
-| `std.system.config.KeyPolicy.AllowAlpha` | constructor | system | portable-std | input-ready |
-| `std.system.config.KeyPolicy.AllowAlphaNumeric` | constructor | system | portable-std | input-ready |
-| `std.system.config.KeyPolicy.Forbid` | constructor | system | portable-std | input-ready |
-| `std.system.config.NumberCompatibility` | type | system | portable-std | input-ready |
-| `std.system.config.NumberCompatibility.AllowHexFloat` | constructor | system | portable-std | input-ready |
-| `std.system.config.NumberCompatibility.AllowLeadingPlus` | constructor | system | portable-std | input-ready |
-| `std.system.config.NumberCompatibility.Strict` | constructor | system | portable-std | input-ready |
-| `std.system.config.ResolveCompatOptions` | type | system | portable-std | input-ready |
-| `std.system.config.ResolvedConfigCompatibility` | type | system | portable-std | input-ready |
-| `std.system.config.TrailingCommaMode` | type | system | portable-std | input-ready |
-| `std.system.config.TrailingCommaMode.Arrays` | constructor | system | portable-std | input-ready |
-| `std.system.config.TrailingCommaMode.ArraysAndObjects` | constructor | system | portable-std | input-ready |
-| `std.system.config.TrailingCommaMode.Forbid` | constructor | system | portable-std | input-ready |
-| `std.system.config.TrailingCommaMode.Objects` | constructor | system | portable-std | input-ready |
-| `std.system.config.apply_diff` | function | system | portable-std | input-ready |
-| `std.system.config.compare` | function | system | portable-std | input-ready |
-| `std.system.config.compatibility_profile` | function | system | portable-std | input-ready |
-| `std.system.config.compatibility_profile_for_stage` | function | system | portable-std | input-ready |
-| `std.system.config.config_compatibility.default` | function | system | portable-std | input-ready |
-| `std.system.config.config_compatibility.stable` | function | system | portable-std | input-ready |
-| `std.system.config.load` | function | system | portable-std | input-ready |
-| `std.system.config.parse_yaml_stream` | function | system | portable-std | input-ready |
-| `std.system.config.resolve_compat` | function | system | portable-std | input-ready |
-| `std.system.config.validate` | function | system | portable-std | input-ready |
-| `std.system.config.with_compat` | function | system | portable-std | input-ready |
-| `std.system.diagnostics.emit` | function | system | portable-std | input-ready |
-| `std.system.env.cache_dir` | function | system-process-cli | portable-std | input-ready |
-| `std.system.env.config_dir` | function | system-process-cli | portable-std | input-ready |
-| `std.system.env.current_dir` | function | system-process-cli | portable-std | input-ready |
-| `std.system.env.current_exe` | function | system-process-cli | portable-std | input-ready |
-| `std.system.env.get` | function | system-process-cli | portable-std | input-ready |
-| `std.system.env.home_dir` | function | system-process-cli | portable-std | input-ready |
-| `std.system.env.temp_dir` | function | system-process-cli | portable-std | input-ready |
-| `std.system.inspect.ExecutionMetricsScope` | type | system | portable-std | input-ready |
-| `std.system.inspect.MetricsRegistry` | type | system | portable-std | input-ready |
-| `std.system.inspect.ResourceLimitDigest` | type | system | portable-std | input-ready |
-| `std.system.inspect.execution_metrics_scope.registry` | function | system | portable-std | input-ready |
-| `std.system.inspect.execution_metrics_scope.resolved_limits` | function | system | portable-std | input-ready |
-| `std.system.inspect.execution_metrics_scope.sub_scope` | function | system | portable-std | input-ready |
-| `std.system.process.Child` | type | system | portable-std | pending |
-| `std.system.process.OutputOptions` | type | system | portable-std | pending |
-| `std.system.process.ProcessOutput` | type | system | portable-std | pending |
-| `std.system.process.StdioOptions` | type | system | portable-std | pending |
-| `std.system.process.arg` | function | system-process-cli | portable-std | input-ready |
-| `std.system.process.args` | function | system-process-cli | portable-std | input-ready |
-| `std.system.process.command` | function | system-process-cli | portable-std | input-ready |
-| `std.system.process.cwd` | function | system-process-cli | portable-std | input-ready |
-| `std.system.process.env` | function | system-process-cli | portable-std | input-ready |
-| `std.system.process.exit_code` | function | system-process-cli | portable-std | input-ready |
-| `std.system.process.exit_signal` | function | system-process-cli | portable-std | input-ready |
-| `std.system.process.output` | function | system-process-cli | portable-std | input-ready |
-| `std.system.process.spawn` | function | system-process-cli | portable-std | input-ready |
-| `std.system.process.stdio` | function | system-process-cli | portable-std | input-ready |
-| `std.system.process.terminate` | function | system-process-cli | portable-std | input-ready |
-| `std.system.process.try_wait` | function | system-process-cli | portable-std | input-ready |
-| `std.system.process.wait` | function | system-process-cli | portable-std | input-ready |
-| `std.system.runtime.CapabilityDescriptor` | type | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityError` | type | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityErrorKind` | type | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityErrorKind.AlreadyRegistered` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityErrorKind.InvalidHandle` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityErrorKind.NotFound` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityErrorKind.SecurityViolation` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityErrorKind.StageViolation` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityErrorKind.UnsafeViolation` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityHandle` | type | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityHandle.Actor` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityHandle.Async` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityHandle.Audit` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityHandle.Fiber` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityHandle.Gc` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityHandle.Hardware` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityHandle.Io` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityHandle.Memory` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityHandle.Metrics` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityHandle.Plugin` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityHandle.Process` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityHandle.RealTime` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityHandle.Security` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityHandle.Signal` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityHandle.System` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityId` | type | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityProvider` | type | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityProvider.Core` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityProvider.ExternalBridge` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityProvider.Plugin` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityProvider.RuntimeComponent` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityRequirement` | type | system | portable-std | input-ready |
-| `std.system.runtime.CapabilityRequirementSet` | type | system | portable-std | input-ready |
-| `std.system.runtime.PlatformInfo` | type | system | portable-std | input-ready |
-| `std.system.runtime.PluginInvokeError` | type | system | portable-std | input-ready |
-| `std.system.runtime.RuntimeBridgeAuditSpec` | type | system | portable-std | input-ready |
-| `std.system.runtime.RuntimeBridgeDescriptor` | type | system | portable-std | input-ready |
-| `std.system.runtime.RuntimeBridgeError` | type | system | portable-std | input-ready |
-| `std.system.runtime.RuntimeBridgeError.AlreadyRegistered` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.RuntimeBridgeError.CapabilityViolation` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.RuntimeBridgeError.NotFound` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.RuntimeBridgeError.RegistryUnavailable` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.RuntimeBridgeError.ReloadFailure` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.RuntimeBridgeError.ReloadUnsupported` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.RuntimeBridgeError.StageViolation` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.RuntimeBridgeError.TargetMismatch` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.RuntimeBridgeHandle` | type | system | portable-std | input-ready |
-| `std.system.runtime.RuntimeBridgeId` | type | system | portable-std | input-ready |
-| `std.system.runtime.RuntimeBridgeReloadHandle` | type | system | portable-std | input-ready |
-| `std.system.runtime.RuntimeBridgeReloadSpec` | type | system | portable-std | input-ready |
-| `std.system.runtime.RuntimeCapability` | type | system | portable-std | input-ready |
-| `std.system.runtime.StageRequirement` | type | system | portable-std | input-ready |
-| `std.system.runtime.StageRequirement.AtLeast` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.StageRequirement.Exact` | constructor | system | portable-std | input-ready |
-| `std.system.runtime.TargetCapability` | type | system | portable-std | input-ready |
-| `std.system.runtime.acquire_bridge` | function | system | internal | input-ready |
-| `std.system.runtime.capability_name` | function | system | portable-std | input-ready |
-| `std.system.runtime.describe_bridge` | function | system | portable-std | input-ready |
-| `std.system.runtime.execution_scope` | function | system | internal | input-ready |
-| `std.system.runtime.family_tag` | function | system | internal | input-ready |
-| `std.system.runtime.get_capability_registry` | function | system | internal | input-ready |
-| `std.system.runtime.get_default_scheduler` | function | system | internal | input-ready |
-| `std.system.runtime.has_capability` | function | system | portable-std | input-ready |
-| `std.system.runtime.has_target_capability` | function | system | portable-std | input-ready |
-| `std.system.runtime.platform_capabilities` | function | system | portable-std | input-ready |
-| `std.system.runtime.platform_features` | function | system | portable-std | input-ready |
-| `std.system.runtime.platform_info` | function | system | portable-std | input-ready |
-| `std.system.runtime.platform_variant` | function | system | portable-std | input-ready |
-| `std.system.runtime.plugin.invoke` | function | system | portable-std | input-ready |
-| `std.system.runtime.realtime.cancel_timer` | function | system-runtime | portable-std | input-ready |
-| `std.system.runtime.realtime.create_timer` | function | system-runtime | portable-std | input-ready |
-| `std.system.runtime.realtime.release_timer` | function | system-runtime | portable-std | input-ready |
-| `std.system.runtime.realtime.sleep_precise` | function | system-runtime | portable-std | input-ready |
-| `std.system.runtime.realtime.wait_timer` | function | system-runtime | portable-std | input-ready |
-| `std.system.runtime.realtime.with_scheduler` | function | system-runtime | portable-std | input-ready |
-| `std.system.runtime.register_bridge` | function | system | internal | input-ready |
-| `std.system.runtime.runtime_capabilities` | function | system | portable-std | input-ready |
-| `std.system.runtime.target_capabilities` | function | system | portable-std | input-ready |
-| `std.system.runtime.verify_capability` | function | system | internal | input-ready |
-| `std.system.runtime.verify_capability_stage` | function | system | internal | input-ready |
-| `std.system.runtime.verify_requirement_set` | function | system | internal | input-ready |
-| `std.system.terminal.StandardStream` | type | system | portable-std | pending |
-| `std.system.terminal.StandardStream.Stderr` | constructor | system | portable-std | pending |
-| `std.system.terminal.StandardStream.Stdin` | constructor | system | portable-std | pending |
-| `std.system.terminal.StandardStream.Stdout` | constructor | system | portable-std | pending |
-| `std.system.terminal.TerminalError` | type | system | portable-std | pending |
-| `std.system.terminal.TerminalSize` | type | system | portable-std | pending |
-| `std.system.terminal.is_terminal` | function | system-process-cli | portable-std | input-ready |
-| `std.system.terminal.read_secret` | function | system-process-cli | portable-std | input-ready |
-| `std.system.terminal.size` | function | system-process-cli | portable-std | input-ready |
-| `std.testing.Pattern` | type | testing-tooling | portable-std | pending |
-| `std.testing.ReportFormat` | type | testing-tooling | portable-std | pending |
-| `std.testing.ReportFormat.Human` | constructor | testing-tooling | portable-std | pending |
-| `std.testing.ReportFormat.Json` | constructor | testing-tooling | portable-std | pending |
-| `std.testing.TestCase` | type | testing-tooling | portable-std | pending |
-| `std.testing.TestFailure` | type | testing-tooling | portable-std | pending |
-| `std.testing.TestGroup` | type | testing-tooling | portable-std | pending |
-| `std.testing.TestOptions` | type | testing-tooling | portable-std | pending |
-| `std.testing.TestReport` | type | testing-tooling | portable-std | pending |
-| `std.testing.TestSkip` | type | testing-tooling | portable-std | pending |
-| `std.testing.assert` | function | testing-tooling | portable-std | input-ready |
-| `std.testing.assert_equal` | function | testing-tooling | portable-std | input-ready |
-| `std.testing.assert_error` | function | testing-tooling | portable-std | input-ready |
-| `std.testing.assert_match` | function | testing-tooling | portable-std | input-ready |
-| `std.testing.fixture.CaptureLimits` | type | testing-tooling | portable-std | pending |
-| `std.testing.fixture.CapturedStdio` | type | testing-tooling | portable-std | pending |
-| `std.testing.fixture.FakeClock` | type | testing-tooling | portable-std | pending |
-| `std.testing.fixture.FakeNetwork` | type | testing-tooling | portable-std | pending |
-| `std.testing.fixture.Fixture` | type | testing-tooling | portable-std | pending |
-| `std.testing.fixture.TestContext` | type | testing-tooling | portable-std | pending |
-| `std.testing.fixture.capture_stdio` | function | testing-tooling | portable-std | input-ready |
-| `std.testing.fixture.cleanup` | function | testing-tooling | portable-std | input-ready |
-| `std.testing.fixture.fake_clock` | function | testing-tooling | portable-std | input-ready |
-| `std.testing.fixture.fake_network` | function | testing-tooling | portable-std | input-ready |
-| `std.testing.fixture.seeded_random` | function | testing-tooling | portable-std | input-ready |
-| `std.testing.fixture.temp_dir` | function | testing-tooling | portable-std | input-ready |
-| `std.testing.fixture.use` | function | testing-tooling | portable-std | input-ready |
-| `std.testing.group` | function | testing-tooling | portable-std | input-ready |
-| `std.testing.render` | function | testing-tooling | portable-std | input-ready |
-| `std.testing.run` | function | testing-tooling | portable-std | input-ready |
-| `std.testing.skip` | function | testing-tooling | portable-std | input-ready |
-| `std.testing.test` | function | testing-tooling | portable-std | input-ready |
-| `std.text.CstPrinter` | type | text | portable-std | input-ready |
-| `std.text.DecodeLimits` | type | text | portable-std | pending |
-| `std.text.Doc` | type | text | portable-std | input-ready |
-| `std.text.DocError` | type | text | portable-std | pending |
-| `std.text.DocErrorKind` | type | text | portable-std | pending |
-| `std.text.DocErrorKind.DoctestFailed` | constructor | text | portable-std | pending |
-| `std.text.DocErrorKind.ParseFailed` | constructor | text | portable-std | pending |
-| `std.text.DocErrorKind.RenderFailed` | constructor | text | portable-std | pending |
-| `std.text.DocItem` | type | text | portable-std | pending |
-| `std.text.DocPage` | type | text | portable-std | pending |
-| `std.text.Grapheme` | type | text | portable-std | input-ready |
-| `std.text.GraphemeSeq` | type | text | portable-std | input-ready |
-| `std.text.GraphemeStats` | type | text | portable-std | input-ready |
-| `std.text.LocaleId` | type | text | portable-std | input-ready |
-| `std.text.NormalizationForm` | type | text | portable-std | input-ready |
-| `std.text.NormalizationForm.Nfc` | constructor | text | portable-std | pending |
-| `std.text.NormalizationForm.Nfd` | constructor | text | portable-std | pending |
-| `std.text.NormalizationForm.Nfkc` | constructor | text | portable-std | pending |
-| `std.text.NormalizationForm.Nfkd` | constructor | text | portable-std | pending |
-| `std.text.RegexHandle` | type | text | portable-std | pending |
-| `std.text.RegexMatch` | type | text | portable-std | pending |
-| `std.text.RegexRunMode` | type | text | portable-std | pending |
-| `std.text.StringError` | type | text | portable-std | input-ready |
-| `std.text.TemplateFilterRegistry` | type | text | portable-std | pending |
-| `std.text.TextBuilder` | type | text | portable-std | input-ready |
-| `std.text.TextPattern` | type | text | portable-std | input-ready |
-| `std.text.TextPattern.GraphemeSeq` | constructor | text | portable-std | pending |
-| `std.text.TextPattern.Literal` | constructor | text | portable-std | pending |
-| `std.text.UnicodeError` | type | text | portable-std | input-ready |
-| `std.text.UnicodeErrorKind` | type | text | portable-std | input-ready |
-| `std.text.UnicodeErrorKind.DecodeFailure` | constructor | text | portable-std | pending |
-| `std.text.UnicodeErrorKind.EncodeFailure` | constructor | text | portable-std | pending |
-| `std.text.UnicodeErrorKind.InvalidIdentifier` | constructor | text | portable-std | pending |
-| `std.text.UnicodeErrorKind.InvalidRange` | constructor | text | portable-std | pending |
-| `std.text.UnicodeErrorKind.InvalidUtf8` | constructor | text | portable-std | pending |
-| `std.text.UnicodeErrorKind.UnsupportedLocale` | constructor | text | portable-std | pending |
-| `std.text.UnicodeErrorKind.UnsupportedScalar` | constructor | text | portable-std | pending |
-| `std.text.Utf8Decoder` | type | text | portable-std | pending |
-| `std.text.append` | function | text | portable-std | input-ready |
-| `std.text.builder.finish` | function | text | portable-std | input-ready |
-| `std.text.builder.new` | function | text | portable-std | input-ready |
-| `std.text.builder.push_str` | function | text | portable-std | input-ready |
-| `std.text.byte_len` | function | text | portable-std | input-ready |
-| `std.text.bytes.from_list` | function | text | portable-std | input-ready |
-| `std.text.char.is_alphabetic` | function | text | portable-std | input-ready |
-| `std.text.char.is_alphanumeric` | function | text | portable-std | input-ready |
-| `std.text.char.is_digit` | function | text | portable-std | input-ready |
-| `std.text.char.is_numeric` | function | text | portable-std | input-ready |
-| `std.text.char.is_punctuation` | function | text | portable-std | input-ready |
-| `std.text.char.is_symbol` | function | text | portable-std | input-ready |
-| `std.text.char.is_whitespace` | function | text | portable-std | input-ready |
-| `std.text.char.is_xid_continue` | function | text | portable-std | input-ready |
-| `std.text.char.is_xid_start` | function | text | portable-std | input-ready |
-| `std.text.char.utf8_len` | function | text | portable-std | input-ready |
-| `std.text.char_at` | function | text | portable-std | input-ready |
-| `std.text.contains` | function | text | portable-std | input-ready |
-| `std.text.convert.format_bool` | function | text | portable-std | input-ready |
-| `std.text.convert.format_float` | function | text | portable-std | input-ready |
-| `std.text.convert.format_int` | function | text | portable-std | input-ready |
-| `std.text.convert.parse_bool` | function | text | portable-std | input-ready |
-| `std.text.convert.parse_finite_float` | function | text | portable-std | input-ready |
-| `std.text.convert.parse_float` | function | text | portable-std | input-ready |
-| `std.text.convert.parse_int` | function | text | portable-std | input-ready |
-| `std.text.display_width` | function | text | portable-std | input-ready |
-| `std.text.doc.extract` | function | text | portable-std | input-ready |
-| `std.text.doc.render_html` | function | text | portable-std | input-ready |
-| `std.text.doc.render_markdown` | function | text | portable-std | input-ready |
-| `std.text.doc.run_doctest` | function | text | portable-std | input-ready |
-| `std.text.empty` | function | text | portable-std | input-ready |
-| `std.text.ends_with` | function | text | portable-std | input-ready |
-| `std.text.find` | function | text | portable-std | input-ready |
-| `std.text.from_char` | function | text | portable-std | input-ready |
-| `std.text.from_int` | function | text | portable-std | input-ready |
-| `std.text.generate` | function | text | portable-std | input-ready |
-| `std.text.is_empty` | function | text | portable-std | input-ready |
-| `std.text.join` | function | text | portable-std | input-ready |
-| `std.text.len` | function | text | portable-std | input-ready |
-| `std.text.lines` | function | text | portable-std | input-ready |
-| `std.text.log_grapheme_stats` | function | text | portable-std | input-ready |
-| `std.text.pretty.concat` | function | text | portable-std | input-ready |
-| `std.text.pretty.cst_doc` | function | text | portable-std | input-ready |
-| `std.text.pretty.cst_printer` | function | text | portable-std | input-ready |
-| `std.text.pretty.group` | function | text | portable-std | input-ready |
-| `std.text.pretty.line` | function | text | portable-std | input-ready |
-| `std.text.pretty.nest` | function | text | portable-std | input-ready |
-| `std.text.pretty.render` | function | text | portable-std | input-ready |
-| `std.text.pretty.softline` | function | text | portable-std | input-ready |
-| `std.text.pretty.text` | function | text | portable-std | input-ready |
-| `std.text.regex.run` | function | text | portable-std | input-ready |
-| `std.text.replace` | function | text | portable-std | input-ready |
-| `std.text.slice_by_byte` | function | text | portable-std | input-ready |
-| `std.text.slice_from_byte` | function | text | portable-std | input-ready |
-| `std.text.split` | function | text | portable-std | input-ready |
-| `std.text.split_once` | function | text | portable-std | input-ready |
-| `std.text.split_whitespace` | function | text | portable-std | input-ready |
-| `std.text.starts_with` | function | text | portable-std | input-ready |
-| `std.text.string.all` | function | text | portable-std | input-ready |
-| `std.text.string.char_at` | function | text | portable-std | input-ready |
-| `std.text.string.char_len` | function | text | portable-std | input-ready |
-| `std.text.string.repeat` | function | text | portable-std | input-ready |
-| `std.text.string.slice` | function | text | portable-std | input-ready |
-| `std.text.string.slice_from` | function | text | portable-std | input-ready |
-| `std.text.string.to_lowercase` | function | text | portable-std | input-ready |
-| `std.text.string.to_uppercase` | function | text | portable-std | input-ready |
-| `std.text.template.filter_registry.empty` | function | text | portable-std | input-ready |
-| `std.text.trim` | function | text | portable-std | input-ready |
-| `std.text.unicode.chars` | function | text | portable-std | input-ready |
-| `std.text.unicode.eq_bytes` | function | text | portable-std | input-ready |
-| `std.text.unicode.eq_codepoint` | function | text | portable-std | input-ready |
-| `std.text.unicode.grapheme.display_width` | function | text | portable-std | input-ready |
-| `std.text.unicode.grapheme.graphemes` | function | text | portable-std | input-ready |
-| `std.text.unicode.graphemes` | function | text | portable-std | input-ready |
-| `std.text.unicode.normalize` | function | text | portable-std | input-ready |
-| `std.text.unicode.prepare_identifier` | function | text | portable-std | input-ready |
-| `std.text.unicode.to_casefold` | function | text | portable-std | input-ready |
-| `std.text.utf8.decode` | function | text | portable-std | input-ready |
-| `std.text.utf8.decode_lossy` | function | text | portable-std | input-ready |
-| `std.text.utf8.decoder` | function | text | portable-std | input-ready |
-| `std.text.utf8.encode` | function | text | portable-std | input-ready |
-| `std.text.utf8.feed` | function | text | portable-std | input-ready |
-| `std.text.utf8.finish` | function | text | portable-std | input-ready |
-| `std.time.Duration` | type | time | portable-std | input-ready |
-| `std.time.Instant` | type | time | portable-std | pending |
-| `std.time.TimeError` | type | time | portable-std | input-ready |
-| `std.time.TimeErrorKind` | type | time | portable-std | pending |
-| `std.time.TimeErrorKind.InvalidFormat` | constructor | time | portable-std | pending |
-| `std.time.TimeErrorKind.InvalidTimezone` | constructor | time | portable-std | pending |
-| `std.time.TimeErrorKind.SystemClockUnavailable` | constructor | time | portable-std | pending |
-| `std.time.TimeErrorKind.TimeOverflow` | constructor | time | portable-std | pending |
-| `std.time.TimeFormat` | type | time | portable-std | input-ready |
-| `std.time.TimeFormat.Custom` | constructor | time | portable-std | pending |
-| `std.time.TimeFormat.Rfc3339` | constructor | time | portable-std | pending |
-| `std.time.TimeFormat.Unix` | constructor | time | portable-std | pending |
-| `std.time.TimeUnit` | type | time | portable-std | pending |
-| `std.time.TimeUnit.Microseconds` | constructor | time | portable-std | pending |
-| `std.time.TimeUnit.Milliseconds` | constructor | time | portable-std | pending |
-| `std.time.TimeUnit.Nanoseconds` | constructor | time | portable-std | pending |
-| `std.time.TimeUnit.Seconds` | constructor | time | portable-std | pending |
-| `std.time.Timer` | type | time | portable-std | pending |
-| `std.time.Timestamp` | type | time | portable-std | input-ready |
-| `std.time.Timezone` | type | time | portable-std | input-ready |
-| `std.time.add` | function | time | portable-std | input-ready |
-| `std.time.add_timestamp` | function | time | portable-std | input-ready |
-| `std.time.compare` | function | time | portable-std | input-ready |
-| `std.time.convert_timezone` | function | time | portable-std | input-ready |
-| `std.time.deadline.after` | function | time | portable-std | input-ready |
-| `std.time.deadline.has_expired` | function | time | portable-std | input-ready |
-| `std.time.deadline.remaining` | function | time | portable-std | input-ready |
-| `std.time.duration` | function | time | portable-std | input-ready |
-| `std.time.duration.from_millis` | function | time | portable-std | input-ready |
-| `std.time.duration.seconds` | function | time | portable-std | input-ready |
-| `std.time.elapsed` | function | time | portable-std | input-ready |
-| `std.time.format` | function | time | portable-std | input-ready |
-| `std.time.instant_now` | function | time | portable-std | input-ready |
-| `std.time.local` | function | time | portable-std | input-ready |
-| `std.time.now` | function | time | portable-std | input-ready |
-| `std.time.parse` | function | time | portable-std | input-ready |
-| `std.time.sleep` | function | time | portable-std | input-ready |
-| `std.time.sleep_until` | function | time | portable-std | input-ready |
-| `std.time.testing.advance` | function | time | portable-std | input-ready |
-| `std.time.testing.fake_clock` | function | time | portable-std | input-ready |
-| `std.time.timer` | function | time | portable-std | input-ready |
-| `std.time.timezone` | function | time | portable-std | input-ready |
-| `std.tools.ContextBridge` | type | tools | portable-std | input-ready |
-| `std.tools.ContextBridge.inherit` | function | tools | portable-std | input-ready |
-| `std.tools.DslExportSignature` | type | tools | portable-std | input-ready |
-| `std.tools.DslStageBounds` | type | tools | portable-std | input-ready |
-| `std.tools.OutputFormat` | type | tools | portable-std | input-ready |
-| `std.tools.OutputFormat.Human` | constructor | tools | portable-std | input-ready |
-| `std.tools.OutputFormat.Json` | constructor | tools | portable-std | input-ready |
-| `std.tools.OutputFormat.Markdown` | constructor | tools | portable-std | input-ready |
-| `std.tools.lsp.DiagnosticSeverity.Error` | function | tools | portable-std | input-ready |
-| `std.tools.lsp.DiagnosticSeverity.Hint` | function | tools | portable-std | input-ready |
-| `std.tools.lsp.DiagnosticSeverity.Information` | function | tools | portable-std | input-ready |
-| `std.tools.lsp.DiagnosticSeverity.Warning` | function | tools | portable-std | input-ready |
-| `std.tools.lsp.LspDiagnostic` | type | tools | portable-std | input-ready |
-| `std.tools.lsp.LspDiagnosticSeverity` | type | tools | portable-std | input-ready |
-| `std.tools.lsp.LspPosition` | type | tools | portable-std | input-ready |
-| `std.tools.lsp.LspRange` | type | tools | portable-std | input-ready |
-| `std.tools.lsp.LspServer` | type | tools | portable-std | input-ready |
-| `std.tools.lsp.diagnostic` | function | tools | portable-std | input-ready |
-| `std.tools.lsp.diagnostic_related` | function | tools | portable-std | input-ready |
-| `std.tools.lsp.encode_publish` | function | tools | portable-std | input-ready |
-| `std.tools.lsp.encode_publish_versioned` | function | tools | portable-std | input-ready |
-| `std.tools.lsp.position` | function | tools | portable-std | input-ready |
-| `std.tools.lsp.range` | function | tools | portable-std | input-ready |
-| `std.tools.lsp.server` | function | tools | portable-std | input-ready |
-| `std.tools.lsp.utf16_character` | function | tools | portable-std | input-ready |
-| `std.tools.syntax.DeriveModel` | type | tools | portable-std | input-ready |
-| `std.tools.syntax.LspCapabilities` | type | tools | portable-std | input-ready |
-| `std.tools.syntax.apply_standard_capabilities` | function | tools | portable-std | input-ready |
-| `std.tools.syntax.collect` | function | tools | portable-std | input-ready |
-| `std.tools.syntax.collect_with_source` | function | tools | portable-std | input-ready |
-| `std.tools.syntax.standard_capabilities` | function | tools | portable-std | input-ready |
-| `std.tools.test.ParserCase` | type | tools | portable-std | input-ready |
-| `std.tools.test.ParserErrorExpectation` | type | tools | portable-std | input-ready |
-| `std.tools.test.ParserExpectation` | type | tools | portable-std | input-ready |
-| `std.tools.test.ParserGoldenCase` | type | tools | portable-std | input-ready |
-| `std.tools.test.TestAt` | type | tools | portable-std | input-ready |
-| `std.tools.test.TestMatcher` | type | tools | portable-std | input-ready |
-| `std.tools.test.assert_eq_case` | function | tools | portable-std | input-ready |
-| `std.tools.test.assert_round_trip_case` | function | tools | portable-std | input-ready |
-| `std.tools.test.assert_snapshot` | function | tools | portable-std | input-ready |
-| `std.tools.test.at.offset` | function | tools | portable-std | input-ready |
-| `std.tools.test.case` | function | tools | portable-std | input-ready |
-| `std.tools.test.check` | function | tools | portable-std | input-ready |
-| `std.tools.test.error_expectation` | function | tools | portable-std | input-ready |
-| `std.tools.test.expectation.ast` | function | tools | portable-std | input-ready |
-| `std.tools.test.expectation.ast_rest` | function | tools | portable-std | input-ready |
-| `std.tools.test.expectation.ast_span` | function | tools | portable-std | input-ready |
-| `std.tools.test.expectation.error` | function | tools | portable-std | input-ready |
-| `std.tools.test.expectation.golden` | function | tools | portable-std | input-ready |
-| `std.tools.test.expectation.metrics` | function | tools | portable-std | input-ready |
-| `std.tools.test.expectation.recovered` | function | tools | portable-std | input-ready |
-| `std.tools.test.fail` | function | tools | portable-std | input-ready |
-| `std.tools.test.fuzz_bytes` | function | tools | portable-std | input-ready |
-| `std.tools.test.golden_case` | function | tools | portable-std | input-ready |
-| `std.tools.test.matcher.any` | function | tools | portable-std | input-ready |
-| `std.tools.test.matcher.exact` | function | tools | portable-std | input-ready |
-| `std.tools.test.matcher.list` | function | tools | portable-std | input-ready |
-| `std.tools.test.matcher.pattern` | function | tools | portable-std | input-ready |
-| `std.tools.test.matcher.record` | function | tools | portable-std | input-ready |
-| `std.tools.test.table_test` | function | tools | portable-std | input-ready |
-| `std.tools.test.test_parser` | function | tools | portable-std | input-ready |
+| 名前 | 種類 | 場所 |
+| --- | --- | --- |
+| `AbortController` | 型 | `profile.web` |
+| `AccessibilityTree` | 型 | `profile.gui` |
+| `AdaptiveStrategy` | 型 | `std.concurrency` |
+| `AddressError` | 型 | `std.net` |
+| `Advisory` | 型 | `profile.package` |
+| `AdvisoryDatabase` | 型 | `profile.package` |
+| `Application` | 型 | `profile.gui` |
+| `ApplicationOptions` | 型 | `profile.gui` |
+| `Arbitrary` | 型 | `official.testing` |
+| `ArchiveEntry` | 型 | `official.archive` |
+| `ArchiveEntryInfo` | 型 | `official.archive` |
+| `ArchiveError` | 型 | `official.archive` |
+| `ArchiveErrorKind` | 型 | `official.archive` |
+| `ArchiveErrorKind.DestinationExists` | 値の種類 | `official.archive.ArchiveErrorKind` |
+| `ArchiveErrorKind.DuplicatePath` | 値の種類 | `official.archive.ArchiveErrorKind` |
+| `ArchiveErrorKind.InvalidArchive` | 値の種類 | `official.archive.ArchiveErrorKind` |
+| `ArchiveErrorKind.InvalidPath` | 値の種類 | `official.archive.ArchiveErrorKind` |
+| `ArchiveErrorKind.InvalidValue` | 値の種類 | `official.archive.ArchiveErrorKind` |
+| `ArchiveErrorKind.IoFailure` | 値の種類 | `official.archive.ArchiveErrorKind` |
+| `ArchiveErrorKind.LimitExceeded` | 値の種類 | `official.archive.ArchiveErrorKind` |
+| `ArchiveErrorKind.PermissionDenied` | 値の種類 | `official.archive.ArchiveErrorKind` |
+| `ArchiveErrorKind.ReaderTerminal` | 値の種類 | `official.archive.ArchiveErrorKind` |
+| `ArchiveErrorKind.SpecialEntry` | 値の種類 | `official.archive.ArchiveErrorKind` |
+| `ArchiveErrorKind.SymlinkDenied` | 値の種類 | `official.archive.ArchiveErrorKind` |
+| `ArchiveErrorKind.UnsafeDestination` | 値の種類 | `official.archive.ArchiveErrorKind` |
+| `ArchiveErrorKind.UnsupportedFormat` | 値の種類 | `official.archive.ArchiveErrorKind` |
+| `ArchiveErrorKind.UnsupportedPlatform` | 値の種類 | `official.archive.ArchiveErrorKind` |
+| `ArchiveErrorKind.UnsupportedPolicy` | 値の種類 | `official.archive.ArchiveErrorKind` |
+| `ArchiveErrorKind.UnsupportedReader` | 値の種類 | `official.archive.ArchiveErrorKind` |
+| `ArchiveFormat` | 型 | `official.archive` |
+| `ArchiveFormat.Tar` | 値の種類 | `official.archive.ArchiveFormat` |
+| `ArchiveLimits` | 型 | `official.archive` |
+| `ArchiveReader` | 型 | `official.archive` |
+| `ArgDecoder` | 型 | `std.system.cli` |
+| `ArithmeticError` | 型 | `math` |
+| `ArithmeticError.DivisionByZero` | 値の種類 | `math` |
+| `ArithmeticError.InvalidShiftCount` | 値の種類 | `math` |
+| `ArithmeticError.NegativeExponent` | 値の種類 | `math` |
+| `ArithmeticError.Overflow` | 値の種類 | `math` |
+| `Array` | 型 | `official.math` |
+| `ArrayView` | 型 | `official.math` |
+| `ArtifactIdentity` | 型 | `profile.package` |
+| `ArtifactRef` | 型 | `profile.package` |
+| `AsyncError` | 型 | `std.concurrency` |
+| `AsyncErrorKind` | 型 | `std.concurrency` |
+| `AsyncErrorKind.Backpressure` | 値の種類 | `std.concurrency` |
+| `AsyncErrorKind.Cancelled` | 値の種類 | `std.concurrency` |
+| `AsyncErrorKind.ChannelClosed` | 値の種類 | `std.concurrency` |
+| `AsyncErrorKind.ChannelEmpty` | 値の種類 | `std.concurrency` |
+| `AsyncErrorKind.CleanupIncomplete` | 値の種類 | `std.concurrency` |
+| `AsyncErrorKind.CodecFailure` | 値の種類 | `std.concurrency` |
+| `AsyncErrorKind.InvalidChannelState` | 値の種類 | `std.concurrency` |
+| `AsyncErrorKind.InvalidConfiguration` | 値の種類 | `std.concurrency` |
+| `AsyncErrorKind.InvalidStreamState` | 値の種類 | `std.concurrency` |
+| `AsyncErrorKind.InvalidTaskState` | 値の種類 | `std.concurrency` |
+| `AsyncErrorKind.ResourceLimitExceeded` | 値の種類 | `std.concurrency` |
+| `AsyncErrorKind.RuntimeUnavailable` | 値の種類 | `std.concurrency` |
+| `AsyncErrorKind.TaskFailure` | 値の種類 | `std.concurrency` |
+| `AsyncErrorKind.Timeout` | 値の種類 | `std.concurrency` |
+| `AsyncErrorLink` | 型 | `std.concurrency` |
+| `AsyncErrorOrigin` | 型 | `std.concurrency` |
+| `AsyncErrorOrigin.Capability` | 値の種類 | `std.concurrency` |
+| `AsyncErrorOrigin.Channel` | 値の種類 | `std.concurrency` |
+| `AsyncErrorOrigin.Config` | 値の種類 | `std.concurrency` |
+| `AsyncErrorOrigin.External` | 値の種類 | `std.concurrency` |
+| `AsyncErrorOrigin.Ffi` | 値の種類 | `std.concurrency` |
+| `AsyncErrorOrigin.Scheduler` | 値の種類 | `std.concurrency` |
+| `AsyncErrorOrigin.Task` | 値の種類 | `std.concurrency` |
+| `AsyncErrorOrigin.Timer` | 値の種類 | `std.concurrency` |
+| `AsyncStream` | 型 | `std.concurrency` |
+| `Atomic` | 型 | `std.concurrency` |
+| `AtomicWriteDurability` | 型 | `std.io` |
+| `AtomicWriteDurability.Sync` | 値の種類 | `std.io` |
+| `AtomicWriteDurability.VisibilityOnly` | 値の種類 | `std.io` |
+| `AtomicWriteError` | 型 | `std.io` |
+| `AtomicWriteError.AfterReplace` | 値の種類 | `std.io` |
+| `AtomicWriteError.BeforeReplace` | 値の種類 | `std.io` |
+| `AudioBlock` | 型 | `profile.audio` |
+| `AudioChange` | 型 | `profile.audio` |
+| `AudioClip` | 型 | `profile.audio` |
+| `AudioCue` | 型 | `profile.audio` |
+| `AudioDuck` | 型 | `profile.audio` |
+| `AudioError` | 型 | `profile.audio` |
+| `AudioErrorKind` | 型 | `profile.audio` |
+| `AudioErrorKind.Capacity` | 値の種類 | `profile.audio.AudioErrorKind` |
+| `AudioErrorKind.Denied` | 値の種類 | `profile.audio.AudioErrorKind` |
+| `AudioErrorKind.Engine` | 値の種類 | `profile.audio.AudioErrorKind` |
+| `AudioErrorKind.File` | 値の種類 | `profile.audio.AudioErrorKind` |
+| `AudioErrorKind.Interrupted` | 値の種類 | `profile.audio.AudioErrorKind` |
+| `AudioErrorKind.Invalid` | 値の種類 | `profile.audio.AudioErrorKind` |
+| `AudioErrorKind.Malformed` | 値の種類 | `profile.audio.AudioErrorKind` |
+| `AudioErrorKind.NoDevice` | 値の種類 | `profile.audio.AudioErrorKind` |
+| `AudioErrorKind.ProviderMissing` | 値の種類 | `profile.audio.AudioErrorKind` |
+| `AudioErrorKind.StaleId` | 値の種類 | `profile.audio.AudioErrorKind` |
+| `AudioErrorKind.TooLate` | 値の種類 | `profile.audio.AudioErrorKind` |
+| `AudioErrorKind.Truncated` | 値の種類 | `profile.audio.AudioErrorKind` |
+| `AudioErrorKind.Unbounded` | 値の種類 | `profile.audio.AudioErrorKind` |
+| `AudioErrorKind.Unsupported` | 値の種類 | `profile.audio.AudioErrorKind` |
+| `AudioEventKind` | 型 | `profile.audio` |
+| `AudioEventKind.Cancelled` | 値の種類 | `profile.audio.AudioEventKind` |
+| `AudioEventKind.Ended` | 値の種類 | `profile.audio.AudioEventKind` |
+| `AudioEventKind.Started` | 値の種類 | `profile.audio.AudioEventKind` |
+| `AudioEventKind.Stopped` | 値の種類 | `profile.audio.AudioEventKind` |
+| `AudioFormat` | 型 | `profile.audio` |
+| `AudioGap` | 型 | `profile.audio` |
+| `AudioLevel` | 型 | `profile.audio` |
+| `AudioLoop` | 型 | `profile.audio` |
+| `AudioNode` | 型 | `profile.audio` |
+| `AudioNotice` | 型 | `profile.audio` |
+| `AudioPosition` | 型 | `profile.audio` |
+| `AudioRange` | 型 | `profile.audio` |
+| `AudioRender` | 型 | `profile.audio` |
+| `AudioSavedTake` | 型 | `profile.audio` |
+| `AudioSession` | 型 | `profile.audio` |
+| `AudioTake` | 型 | `profile.audio` |
+| `AudioTakeId` | 型 | `profile.audio` |
+| `AudioTakeReason` | 型 | `profile.audio` |
+| `AudioTakeReason.Cancelled` | 値の種類 | `profile.audio.AudioTakeReason` |
+| `AudioTakeReason.Interrupted` | 値の種類 | `profile.audio.AudioTakeReason` |
+| `AudioTakeReason.Limit` | 値の種類 | `profile.audio.AudioTakeReason` |
+| `AudioTakeReason.Manual` | 値の種類 | `profile.audio.AudioTakeReason` |
+| `AudioTakeReason.Missing` | 値の種類 | `profile.audio.AudioTakeReason` |
+| `AudioTakeResult` | 型 | `profile.audio` |
+| `AudioTrack` | 型 | `profile.audio` |
+| `AudioVoice` | 型 | `profile.audio` |
+| `BackoffStrategy` | 型 | `std.concurrency` |
+| `BackoffStrategy.Custom` | 値の種類 | `std.concurrency` |
+| `BackoffStrategy.Exponential` | 値の種類 | `std.concurrency` |
+| `BackoffStrategy.Linear` | 値の種類 | `std.concurrency` |
+| `BackpressurePolicy` | 型 | `std.concurrency` |
+| `BackpressurePolicy.Block` | 値の種類 | `std.concurrency` |
+| `BackpressurePolicy.Drop` | 値の種類 | `std.concurrency` |
+| `BackpressurePolicy.DropOldest` | 値の種類 | `std.concurrency` |
+| `Barrier` | 型 | `std.concurrency` |
+| `Base64Options` | 型 | `std.encode` |
+| `Benchmark` | 型 | `official.testing` |
+| `BenchmarkContext` | 型 | `official.testing` |
+| `BinaryDecode` | 型 | `std.encode` |
+| `BinaryEncode` | 型 | `std.encode` |
+| `BinaryUInt` | 型 | `parse` |
+| `Body` | 型 | `official.net` |
+| `BodyReader` | 型 | `official.net` |
+| `BomHandling` | 型 | `std.io` |
+| `BomHandling.Auto` | 値の種類 | `std.io` |
+| `BomHandling.Ignore` | 値の種類 | `std.io` |
+| `BomHandling.Require` | 値の種類 | `std.io` |
+| `Boundary` | 型 | `official.encode` |
+| `BoundsError` | 型 | `std.collections` |
+| `BoundsErrorKind` | 型 | `std.collections` |
+| `BoundsErrorKind.IndexOutOfBounds` | 値の種類 | `std.collections` |
+| `BoundsErrorKind.InvalidRange` | 値の種類 | `std.collections` |
+| `BoundsErrorKind.NegativeIndex` | 値の種類 | `std.collections` |
+| `Box` | 型 | `prelude` |
+| `Bridge` | 型 | `official.observe` |
+| `BridgeError` | 型 | `official.observe` |
+| `BridgeError.AlreadyDetached` | 値の種類 | `official.observe.BridgeError` |
+| `BridgeError.AlreadyInstalled` | 値の種類 | `official.observe.BridgeError` |
+| `BridgeError.DeadlineExpired` | 値の種類 | `official.observe.BridgeError` |
+| `BridgeError.InvalidOptions` | 値の種類 | `official.observe.BridgeError` |
+| `BridgeError.LimitExceeded` | 値の種類 | `official.observe.BridgeError` |
+| `BridgeError.ProviderFailure` | 値の種類 | `official.observe.BridgeError` |
+| `BridgeError.ProviderUnavailable` | 値の種類 | `official.observe.BridgeError` |
+| `BridgeHandle` | 型 | `official.observe` |
+| `Buffer` | 型 | `std.collections.buffer` |
+| `BufferedReader` | 型 | `std.io` |
+| `CMutPtr` | 型 | `base.intrinsics` |
+| `CPtr` | 型 | `base.intrinsics` |
+| `CacheEvidenceStatus` | 型 | `profile.package` |
+| `CacheEvidenceStatus.Missing` | 値の種類 | `profile.package` |
+| `CacheEvidenceStatus.Rejected` | 値の種類 | `profile.package` |
+| `CacheEvidenceStatus.Unchecked` | 値の種類 | `profile.package` |
+| `CacheEvidenceStatus.Verified` | 値の種類 | `profile.package` |
+| `CachedArtifact` | 型 | `profile.package` |
+| `CancelReason` | 型 | `std.concurrency` |
+| `Cancellation` | 型 | `std.concurrency` |
+| `Canvas` | 型 | `profile.gui` |
+| `CapabilityManifest` | 型 | `profile.host` |
+| `CaptureLimits` | 型 | `std.testing.fixture` |
+| `CapturedStdio` | 型 | `std.testing.fixture` |
+| `Captures` | 型 | `official.text` |
+| `CertificateInfo` | 型 | `official.net` |
+| `Child` | 型 | `std.system.process` |
+| `ChildId` | 型 | `profile.service` |
+| `ChildScopeError` | 型 | `std.system.process` |
+| `ChildScopeError.Body` | 値の種類 | `std.system.process.ChildScopeError` |
+| `ChildScopeError.Start` | 値の種類 | `std.system.process.ChildScopeError` |
+| `ChildScopeError.Wait` | 値の種類 | `std.system.process.ChildScopeError` |
+| `ChildSpec` | 型 | `profile.service` |
+| `ChildStatus` | 型 | `profile.service` |
+| `ChildStatus.Failed` | 値の種類 | `profile.service` |
+| `ChildStatus.Running` | 値の種類 | `profile.service` |
+| `ChildStatus.Starting` | 値の種類 | `profile.service` |
+| `ChildStatus.Stopped` | 値の種類 | `profile.service` |
+| `ChildStatus.Stopping` | 値の種類 | `profile.service` |
+| `ClampError` | 型 | `math` |
+| `ClampError.NaNBound` | 値の種類 | `math` |
+| `ClampError.ReversedBounds` | 値の種類 | `math` |
+| `CleanupReport` | 型 | `profile.package` |
+| `CliCommand` | 型 | `std.system.cli` |
+| `CliError` | 型 | `std.system.cli` |
+| `CliErrorKind` | 型 | `std.system.cli` |
+| `CliErrorKind.MissingArgument` | 値の種類 | `std.system.cli.CliErrorKind` |
+| `CliErrorKind.UnknownCommand` | 値の種類 | `std.system.cli.CliErrorKind` |
+| `CliErrorKind.UnknownFlag` | 値の種類 | `std.system.cli.CliErrorKind` |
+| `CliErrorKind.ValueParseFailed` | 値の種類 | `std.system.cli.CliErrorKind` |
+| `Client` | 型 | `std.net` |
+| `ClientConfig` | 型 | `std.net` |
+| `ClientOptions` | 型 | `official.net` |
+| `Clipboard` | 型 | `profile.gui` |
+| `CloneLimits` | 型 | `profile.web` |
+| `Close` | 型 | `std.io` |
+| `CloseCode` | 型 | `official.net` |
+| `CodeLocation` | 型 | `errors` |
+| `CollationOptions` | 型 | `official.locale` |
+| `Collator` | 型 | `official.locale` |
+| `CollectError` | 型 | `std.collections.iter` |
+| `CollectErrorKind` | 型 | `std.collections.iter` |
+| `CollectErrorKind.CapabilityDenied` | 値の種類 | `std.collections.iter` |
+| `CollectErrorKind.CapacityOverflow` | 値の種類 | `std.collections.iter` |
+| `CollectErrorKind.Custom` | 値の種類 | `std.collections.iter` |
+| `CollectErrorKind.DuplicateKey` | 値の種類 | `std.collections.iter` |
+| `CollectErrorKind.InvalidEncoding` | 値の種類 | `std.collections.iter` |
+| `CollectErrorKind.IteratorFailure` | 値の種類 | `std.collections.iter` |
+| `CollectErrorKind.OutOfMemory` | 値の種類 | `std.collections.iter` |
+| `CollectErrorKind.UnstableOrder` | 値の種類 | `std.collections.iter` |
+| `CollectFailure` | 型 | `std.collections.iter` |
+| `CollectOutcome` | 型 | `std.collections.iter` |
+| `Collector` | 型 | `std.collections.iter` |
+| `Column` | 型 | `official.db` |
+| `Command` | 型 | `std.platform` |
+| `CommandBuffer` | 型 | `profile.gpu` |
+| `CommentPair` | 型 | `parse` |
+| `Compression` | 型 | `official.archive` |
+| `CompressionReport` | 型 | `official.archive` |
+| `ConcreteSyntaxTree` | 型 | `official.parse` |
+| `ConfigTriviaProfile` | 型 | `parse` |
+| `ConnectOptions` | 型 | `official.db` |
+| `Connection` | 型 | `official.db` |
+| `ConstPtr` | 型 | `std.interop.c` |
+| `Continuation` | 型 | `parse` |
+| `Counter` | 型 | `official.observe` |
+| `CreateOptions` | 型 | `official.archive` |
+| `CryptoError` | 型 | `std.crypto.digest` |
+| `CryptoError.Finalized` | 値の種類 | `std.crypto.digest` |
+| `CryptoError.InputTooLarge` | 値の種類 | `std.crypto.digest` |
+| `CryptoError.Internal` | 値の種類 | `std.crypto.digest` |
+| `CryptoError.InvalidEncoding` | 値の種類 | `std.crypto.digest` |
+| `CryptoError.InvalidLength` | 値の種類 | `std.crypto.digest` |
+| `CryptoError.UnsupportedAlgorithm` | 値の種類 | `std.crypto.digest` |
+| `CsvOptions` | 型 | `std.encode` |
+| `CsvReadError` | 型 | `std.encode` |
+| `CsvReadMode` | 型 | `std.encode` |
+| `CsvReadMode.FailFast` | 値の種類 | `std.encode.CsvReadMode` |
+| `CsvReadMode.RecoverRecord` | 値の種類 | `std.encode.CsvReadMode` |
+| `CsvReader` | 型 | `std.encode` |
+| `DaemonError` | 型 | `std.platform` |
+| `DaemonErrorKind` | 型 | `std.platform` |
+| `DaemonErrorKind.InvalidConfig` | 値の種類 | `std.platform` |
+| `DaemonErrorKind.IoFailure` | 値の種類 | `std.platform` |
+| `DaemonErrorKind.PermissionDenied` | 値の種類 | `std.platform` |
+| `DaemonErrorKind.Unsupported` | 値の種類 | `std.platform` |
+| `DaemonOptions` | 型 | `std.platform` |
+| `Datagram` | 型 | `std.net` |
+| `DateTimeParseError` | 型 | `official.time` |
+| `DbDecode` | 型 | `official.db` |
+| `DbEncode` | 型 | `official.db` |
+| `DbError` | 型 | `official.db` |
+| `DbHealth` | 型 | `official.db` |
+| `DbResource` | 型 | `official.db` |
+| `DbSession` | 型 | `official.db` |
+| `Deadline` | 型 | `std.concurrency` |
+| `Decimal` | 型 | `official.locale` |
+| `DecodeError` | 型 | `std.encode` |
+| `DecodeLimits` | 型 | `std.text` |
+| `DecoderOptions` | 型 | `profile.media` |
+| `DemandHint` | 型 | `parse` |
+| `DeviceLimits` | 型 | `profile.gpu` |
+| `Diagnostic` | 型 | `std.errors.diagnostic` |
+| `DiagnosticBuilder` | 型 | `std.errors.diagnostic` |
+| `DiagnosticDomain` | 型 | `std.errors.diagnostic` |
+| `DiagnosticDomain.Bridge` | 値の種類 | `std.errors.diagnostic` |
+| `DiagnosticDomain.Config` | 値の種類 | `std.errors.diagnostic` |
+| `DiagnosticDomain.Data` | 値の種類 | `std.errors.diagnostic` |
+| `DiagnosticDomain.Effect` | 値の種類 | `std.errors.diagnostic` |
+| `DiagnosticDomain.Io` | 値の種類 | `std.errors.diagnostic` |
+| `DiagnosticDomain.Net` | 値の種類 | `std.errors.diagnostic` |
+| `DiagnosticDomain.Parser` | 値の種類 | `std.errors.diagnostic` |
+| `DiagnosticDomain.Path` | 値の種類 | `std.errors.diagnostic` |
+| `DiagnosticDomain.Runtime` | 値の種類 | `std.errors.diagnostic` |
+| `DiagnosticDomain.Target` | 値の種類 | `std.errors.diagnostic` |
+| `DiagnosticDomain.Template` | 値の種類 | `std.errors.diagnostic` |
+| `DiagnosticDomain.Text` | 値の種類 | `std.errors.diagnostic` |
+| `DiagnosticDomain.Time` | 値の種類 | `std.errors.diagnostic` |
+| `DiagnosticDomain.Type` | 値の種類 | `std.errors.diagnostic` |
+| `DiagnosticLogOptions` | 型 | `official.observe` |
+| `DiagnosticNote` | 型 | `std.errors.diagnostic` |
+| `DiagnosticStyle` | 型 | `std.errors.diagnostic` |
+| `DiagnosticStyle.Compact` | 値の種類 | `std.errors.diagnostic` |
+| `DiagnosticStyle.Human` | 値の種類 | `std.errors.diagnostic` |
+| `DiagnosticStyle.Json` | 値の種類 | `std.errors.diagnostic` |
+| `Digest` | 型 | `std.crypto.digest` |
+| `DigestAlgorithm` | 型 | `std.crypto.digest` |
+| `DigestAlgorithm.Sha256` | 値の種類 | `std.crypto.digest` |
+| `DigestAlgorithm.Sha512` | 値の種類 | `std.crypto.digest` |
+| `DigestEncoding` | 型 | `std.crypto.digest` |
+| `DigestEncoding.Hex` | 値の種類 | `std.crypto.digest` |
+| `DirectoryRoot` | 型 | `std.io` |
+| `DisplayColumnBias` | 型 | `std.text` |
+| `DisplayColumnBias.After` | 値の種類 | `std.text.DisplayColumnBias` |
+| `DisplayColumnBias.Before` | 値の種類 | `std.text.DisplayColumnBias` |
+| `Doc` | 型 | `std.text` |
+| `DocItem` | 型 | `std.text` |
+| `DocTest` | 型 | `official.testing` |
+| `DomainError` | 型 | `math` |
+| `DomainError.InvalidBase` | 値の種類 | `math` |
+| `DomainError.NonFinite` | 値の種類 | `math` |
+| `DomainError.NonPositiveValue` | 値の種類 | `math` |
+| `DownloadedArtifact` | 型 | `profile.package` |
+| `Driver` | 型 | `official.db` |
+| `Duration` | 型 | `std.time` |
+| `EmbeddedMode` | 型 | `parse` |
+| `EmbeddedMode.Exclusive` | 値の種類 | `parse` |
+| `EmbeddedMode.ParallelSafe` | 値の種類 | `parse` |
+| `EmbeddedMode.SequentialOnly` | 値の種類 | `parse` |
+| `EmbeddedNode` | 型 | `parse` |
+| `EncodeError` | 型 | `std.encode` |
+| `Endian` | 型 | `std.encode` |
+| `Endian.Big` | 値の種類 | `std.encode.Endian` |
+| `Endian.Little` | 値の種類 | `std.encode.Endian` |
+| `EntropyError` | 型 | `std.identity.uuid` |
+| `EntropyError.Internal` | 値の種類 | `std.identity.uuid` |
+| `EntropyError.Unavailable` | 値の種類 | `std.identity.uuid` |
+| `EnvError` | 型 | `std.platform` |
+| `EnvErrorKind` | 型 | `std.platform` |
+| `EnvErrorKind.InvalidEncoding` | 値の種類 | `std.platform` |
+| `EnvErrorKind.IoFailure` | 値の種類 | `std.platform` |
+| `EnvErrorKind.NotFound` | 値の種類 | `std.platform` |
+| `EnvErrorKind.PermissionDenied` | 値の種類 | `std.platform` |
+| `EnvErrorKind.UnsupportedPlatform` | 値の種類 | `std.platform` |
+| `ErrorPropagationPolicy` | 型 | `std.concurrency` |
+| `ErrorPropagationPolicy.FailFast` | 値の種類 | `std.concurrency` |
+| `ErrorPropagationPolicy.Isolate` | 値の種類 | `std.concurrency` |
+| `ErrorPropagationPolicy.Retry` | 値の種類 | `std.concurrency` |
+| `EventLoop` | 型 | `profile.host` |
+| `EventLoopOptions` | 型 | `profile.host` |
+| `EventStream` | 型 | `profile.gui` |
+| `ExecuteResult` | 型 | `official.db` |
+| `ExecutionGraph` | 型 | `std.concurrency` |
+| `ExecutionGraphDefinitionError` | 型 | `std.concurrency` |
+| `ExecutionGraphDefinitionError.CapabilityUnresolved` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphDefinitionError.Cycle` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphDefinitionError.ForeignGraph` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphDefinitionError.InvalidCallable` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphDefinitionError.InvalidCapacity` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphDefinitionError.MissingInput` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphDefinitionError.MissingOutput` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphDefinitionError.PortAlreadyConnected` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphDefinitionError.StaleHandle` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphDefinitionError.UnconnectedInput` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphDefinitionError.UnknownNode` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphDefinitionError.UnsupportedFanIn` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphDefinitionError.UnsupportedFanOut` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphDefinitionError.UnsupportedSetting` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphDefinitionError.UnsupportedTopology` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphError` | 型 | `std.concurrency` |
+| `ExecutionGraphError.BudgetExceeded` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphError.Cancelled` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphError.CleanupFailed` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphError.EngineUnsupported` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphError.NodeFailed` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphError.ResourceDenied` | 値の種類 | `std.concurrency` |
+| `ExecutionGraphError.Validation` | 値の種類 | `std.concurrency` |
+| `ExecutionPlan` | 型 | `std.concurrency` |
+| `ExecutionStrategy` | 型 | `std.concurrency` |
+| `ExecutionStrategy.Parallel` | 値の種類 | `std.concurrency` |
+| `ExecutionStrategy.Serial` | 値の種類 | `std.concurrency` |
+| `ExecutionStrategy.Streaming` | 値の種類 | `std.concurrency` |
+| `ExitCode` | 型 | `std.system.cli` |
+| `ExitStatus` | 型 | `std.platform` |
+| `ExpectationSummary` | 型 | `std.errors.diagnostic` |
+| `ExpectedToken` | 型 | `std.errors.diagnostic` |
+| `ExtractLimits` | 型 | `profile.package` |
+| `ExtractPolicy` | 型 | `official.archive` |
+| `ExtractReport` | 型 | `official.archive` |
+| `FakeClock` | 型 | `std.testing.fixture` |
+| `FakeNetwork` | 型 | `std.testing.fixture` |
+| `Feeder` | 型 | `parse` |
+| `FetchOptions` | 型 | `profile.package` |
+| `FfiArgs` | 型 | `std.interop.c` |
+| `FfiCapability` | 型 | `std.interop.c` |
+| `FfiError` | 型 | `std.interop.c` |
+| `FfiErrorKind` | 型 | `std.interop.c` |
+| `FfiErrorKind.CallFailed` | 値の種類 | `std.interop.c` |
+| `FfiErrorKind.InvalidArgument` | 値の種類 | `std.interop.c` |
+| `FfiErrorKind.InvalidSignature` | 値の種類 | `std.interop.c` |
+| `FfiErrorKind.LibraryNotFound` | 値の種類 | `std.interop.c` |
+| `FfiErrorKind.NullReturn` | 値の種類 | `std.interop.c` |
+| `FfiErrorKind.OwnershipViolation` | 値の種類 | `std.interop.c` |
+| `FfiErrorKind.PermissionDenied` | 値の種類 | `std.interop.c` |
+| `FfiErrorKind.SymbolNotFound` | 値の種類 | `std.interop.c` |
+| `FfiErrorKind.UnsupportedPlatform` | 値の種類 | `std.interop.c` |
+| `FfiFnSig` | 型 | `std.interop.c` |
+| `FfiLibrary` | 型 | `std.interop.c` |
+| `FfiRawFn` | 型 | `std.interop.c` |
+| `FfiType` | 型 | `std.interop.c` |
+| `FfiValue` | 型 | `std.interop.c` |
+| `FfiWrapSpec` | 型 | `std.interop.c` |
+| `FfiWrappedFn` | 型 | `std.interop.c` |
+| `File` | 型 | `std.io` |
+| `FileMetadata` | 型 | `std.io` |
+| `FileOptions` | 型 | `std.io` |
+| `FixIt` | 型 | `std.errors.diagnostic` |
+| `FixIt.Delete` | 値の種類 | `std.errors.diagnostic` |
+| `FixIt.Insert` | 値の種類 | `std.errors.diagnostic` |
+| `FixIt.Replace` | 値の種類 | `std.errors.diagnostic` |
+| `Fixture` | 型 | `std.testing.fixture` |
+| `ForeignFunction` | 型 | `std.interop.c` |
+| `FormattedMessage` | 型 | `official.locale` |
+| `FuzzTarget` | 型 | `official.testing` |
+| `GameBinding` | 型 | `profile.gui` |
+| `GameFrame` | 型 | `profile.gui` |
+| `GameTick` | 型 | `profile.gui` |
+| `Generator` | 型 | `std.collections.iter` |
+| `GeneratorError` | 型 | `std.collections.iter` |
+| `GeneratorErrorKind` | 型 | `std.collections.iter` |
+| `GeneratorErrorKind.AlreadyCompleted` | 値の種類 | `std.collections.iter` |
+| `GeneratorErrorKind.InvalidResume` | 値の種類 | `std.collections.iter` |
+| `GeneratorErrorKind.RuntimeViolation` | 値の種類 | `std.collections.iter` |
+| `GeneratorErrorKind.UnsafeGeneratorState` | 値の種類 | `std.collections.iter` |
+| `GeneratorState` | 型 | `std.collections.iter` |
+| `GeneratorState.Complete` | 値の種類 | `std.collections.iter` |
+| `GeneratorState.Failed` | 値の種類 | `std.collections.iter` |
+| `GeneratorState.Yielded` | 値の種類 | `std.collections.iter` |
+| `GpuBuffer` | 型 | `profile.gpu` |
+| `GpuDevice` | 型 | `profile.gpu` |
+| `GpuDeviceInfo` | 型 | `profile.gpu` |
+| `GpuError` | 型 | `profile.gpu` |
+| `GpuErrorKind` | 型 | `profile.gpu` |
+| `GpuErrorKind.Busy` | 値の種類 | `profile.gpu.GpuErrorKind` |
+| `GpuErrorKind.Closed` | 値の種類 | `profile.gpu.GpuErrorKind` |
+| `GpuErrorKind.Denied` | 値の種類 | `profile.gpu.GpuErrorKind` |
+| `GpuErrorKind.InvalidCommands` | 値の種類 | `profile.gpu.GpuErrorKind` |
+| `GpuErrorKind.InvalidDescriptor` | 値の種類 | `profile.gpu.GpuErrorKind` |
+| `GpuErrorKind.InvalidLimits` | 値の種類 | `profile.gpu.GpuErrorKind` |
+| `GpuErrorKind.ProviderFailure` | 値の種類 | `profile.gpu.GpuErrorKind` |
+| `GpuErrorKind.ProviderMissing` | 値の種類 | `profile.gpu.GpuErrorKind` |
+| `GpuErrorKind.Timeout` | 値の種類 | `profile.gpu.GpuErrorKind` |
+| `GpuErrorKind.Unavailable` | 値の種類 | `profile.gpu.GpuErrorKind` |
+| `GpuErrorKind.Unsupported` | 値の種類 | `profile.gpu.GpuErrorKind` |
+| `Grapheme` | 型 | `std.text` |
+| `GraphemeRange` | 型 | `std.text` |
+| `GraphemeSeq` | 型 | `std.text` |
+| `GraphemeStats` | 型 | `std.text` |
+| `GuiControl` | 型 | `profile.gui` |
+| `GuiError` | 型 | `profile.gui` |
+| `GuiErrorKind` | 型 | `profile.gui` |
+| `GuiErrorKind.Closed` | 値の種類 | `profile.gui.GuiErrorKind` |
+| `GuiErrorKind.Denied` | 値の種類 | `profile.gui.GuiErrorKind` |
+| `GuiErrorKind.InvalidOptions` | 値の種類 | `profile.gui.GuiErrorKind` |
+| `GuiErrorKind.LimitExceeded` | 値の種類 | `profile.gui.GuiErrorKind` |
+| `GuiErrorKind.ProviderFailure` | 値の種類 | `profile.gui.GuiErrorKind` |
+| `GuiErrorKind.ProviderMissing` | 値の種類 | `profile.gui.GuiErrorKind` |
+| `GuiErrorKind.Unavailable` | 値の種類 | `profile.gui.GuiErrorKind` |
+| `GuiErrorKind.Unsupported` | 値の種類 | `profile.gui.GuiErrorKind` |
+| `GuiErrorKind.WrongThread` | 値の種類 | `profile.gui.GuiErrorKind` |
+| `GuiEvent` | 型 | `profile.gui` |
+| `GuiEvent.CloseRequested` | 値の種類 | `profile.gui.GuiEvent` |
+| `GuiEvent.RedrawRequested` | 値の種類 | `profile.gui.GuiEvent` |
+| `GuiEvent.Wake` | 値の種類 | `profile.gui.GuiEvent` |
+| `GuiMessage` | 型 | `profile.gui` |
+| `GuiMessageKind` | 型 | `profile.gui` |
+| `GuiMessageKind.Activated` | 値の種類 | `profile.gui.GuiMessageKind` |
+| `GuiMessageKind.CloseNotice` | 値の種類 | `profile.gui.GuiMessageKind` |
+| `GuiMessageKind.CloseRequest` | 値の種類 | `profile.gui.GuiMessageKind` |
+| `GuiMessageKind.Closed` | 値の種類 | `profile.gui.GuiMessageKind` |
+| `GuiMessageKind.Command` | 値の種類 | `profile.gui.GuiMessageKind` |
+| `GuiMessageKind.Edited` | 値の種類 | `profile.gui.GuiMessageKind` |
+| `GuiMessageKind.Empty` | 値の種類 | `profile.gui.GuiMessageKind` |
+| `GuiMessageKind.End` | 値の種類 | `profile.gui.GuiMessageKind` |
+| `GuiMessageKind.Focus` | 値の種類 | `profile.gui.GuiMessageKind` |
+| `GuiMessageKind.InputLost` | 値の種類 | `profile.gui.GuiMessageKind` |
+| `GuiMessageKind.KeyDown` | 値の種類 | `profile.gui.GuiMessageKind` |
+| `GuiMessageKind.KeyUp` | 値の種類 | `profile.gui.GuiMessageKind` |
+| `GuiMessageKind.PointerDown` | 値の種類 | `profile.gui.GuiMessageKind` |
+| `GuiMessageKind.PointerMove` | 値の種類 | `profile.gui.GuiMessageKind` |
+| `GuiMessageKind.PointerUp` | 値の種類 | `profile.gui.GuiMessageKind` |
+| `GuiMessageKind.Redraw` | 値の種類 | `profile.gui.GuiMessageKind` |
+| `GuiMessageKind.Resize` | 値の種類 | `profile.gui.GuiMessageKind` |
+| `GuiMessageKind.Scroll` | 値の種類 | `profile.gui.GuiMessageKind` |
+| `GuiMessageKind.Wake` | 値の種類 | `profile.gui.GuiMessageKind` |
+| `GuiNode` | 型 | `profile.gui` |
+| `GuiRenderer` | 型 | `profile.gui` |
+| `GuiRenderer.Auto` | 値の種類 | `profile.gui.GuiRenderer` |
+| `GuiRenderer.Cpu` | 値の種類 | `profile.gui.GuiRenderer` |
+| `GuiRenderer.Gpu` | 値の種類 | `profile.gui.GuiRenderer` |
+| `GuiSelection` | 型 | `profile.gui` |
+| `Hasher` | 型 | `std.crypto.digest` |
+| `HeaderMap` | 型 | `official.observe` |
+| `HeaderName` | 型 | `official.net` |
+| `Hint` | 型 | `std.errors.diagnostic` |
+| `Histogram` | 型 | `math` |
+| `HistogramBucket` | 型 | `math` |
+| `HistogramBucketState` | 型 | `math` |
+| `HistogramOptions` | 型 | `official.observe` |
+| `Host` | 型 | `profile.host` |
+| `HostError` | 型 | `profile.host` |
+| `HostErrorKind` | 型 | `profile.host` |
+| `HostErrorKind.CleanupFailed` | 値の種類 | `profile.host` |
+| `HostErrorKind.Denied` | 値の種類 | `profile.host` |
+| `HostErrorKind.HostFailure` | 値の種類 | `profile.host` |
+| `HostErrorKind.QuotaExceeded` | 値の種類 | `profile.host` |
+| `HostErrorKind.Timeout` | 値の種類 | `profile.host` |
+| `HostErrorKind.Unavailable` | 値の種類 | `profile.host` |
+| `HostErrorKind.Unsupported` | 値の種類 | `profile.host` |
+| `HostMessage` | 型 | `profile.host` |
+| `HttpError` | 型 | `std.net` |
+| `HttpErrorKind` | 型 | `std.net` |
+| `HttpErrorKind.BodyTooLarge` | 値の種類 | `std.net` |
+| `HttpErrorKind.ConnectionFailed` | 値の種類 | `std.net` |
+| `HttpErrorKind.InvalidResponse` | 値の種類 | `std.net` |
+| `HttpErrorKind.InvalidUrl` | 値の種類 | `std.net` |
+| `HttpErrorKind.ProtocolViolation` | 値の種類 | `std.net` |
+| `HttpErrorKind.RedirectLoop` | 値の種類 | `std.net` |
+| `HttpErrorKind.Timeout` | 値の種類 | `std.net` |
+| `HttpErrorKind.TlsUnavailable` | 値の種類 | `std.net` |
+| `HttpMethod` | 型 | `std.net` |
+| `HttpMethod.Delete` | 値の種類 | `std.net` |
+| `HttpMethod.Get` | 値の種類 | `std.net` |
+| `HttpMethod.Head` | 値の種類 | `std.net` |
+| `HttpMethod.Options` | 値の種類 | `std.net` |
+| `HttpMethod.Patch` | 値の種類 | `std.net` |
+| `HttpMethod.Post` | 値の種類 | `std.net` |
+| `HttpMethod.Put` | 値の種類 | `std.net` |
+| `HttpRequestProgress` | 型 | `std.net` |
+| `HttpRequestProgress.NotSent` | 値の種類 | `std.net` |
+| `HttpRequestProgress.PossiblySent` | 値の種類 | `std.net` |
+| `HttpRequestProgress.ResponseStarted` | 値の種類 | `std.net` |
+| `HttpRequestProgress.Unknown` | 値の種類 | `std.net` |
+| `IdentifierProfile` | 型 | `parse` |
+| `IdentityError` | 型 | `std.identity.uuid` |
+| `IdentityError.ClockUnavailable` | 値の種類 | `std.identity.uuid` |
+| `IdentityError.Entropy` | 値の種類 | `std.identity.uuid` |
+| `IdentityError.Internal` | 値の種類 | `std.identity.uuid` |
+| `IdentityError.InvalidTimestamp` | 値の種類 | `std.identity.uuid` |
+| `Input` | 型 | `parse` |
+| `InputError` | 型 | `profile.service` |
+| `InputPort` | 型 | `std.concurrency` |
+| `InputPosition` | 型 | `parse` |
+| `Instant` | 型 | `std.time` |
+| `IntoDiagnostic` | 型 | `std.errors` |
+| `InvalidSequenceStrategy` | 型 | `std.io` |
+| `InvalidSequenceStrategy.Error` | 値の種類 | `std.io` |
+| `InvalidSequenceStrategy.Replace` | 値の種類 | `std.io` |
+| `IoError` | 型 | `std.io` |
+| `IoErrorKind` | 型 | `std.io` |
+| `IoErrorKind.AlreadyExists` | 値の種類 | `std.io` |
+| `IoErrorKind.BrokenPipe` | 値の種類 | `std.io` |
+| `IoErrorKind.Closed` | 値の種類 | `std.io` |
+| `IoErrorKind.ConnectionRefused` | 値の種類 | `std.io` |
+| `IoErrorKind.CrossDevice` | 値の種類 | `std.io` |
+| `IoErrorKind.Interrupted` | 値の種類 | `std.io` |
+| `IoErrorKind.InvalidInput` | 値の種類 | `std.io` |
+| `IoErrorKind.LimitExceeded` | 値の種類 | `std.io` |
+| `IoErrorKind.NotFound` | 値の種類 | `std.io` |
+| `IoErrorKind.OutOfMemory` | 値の種類 | `std.io` |
+| `IoErrorKind.OutsideRoot` | 値の種類 | `std.io` |
+| `IoErrorKind.PermissionDenied` | 値の種類 | `std.io` |
+| `IoErrorKind.SecurityViolation` | 値の種類 | `std.io` |
+| `IoErrorKind.SymlinkForbidden` | 値の種類 | `std.io` |
+| `IoErrorKind.TimedOut` | 値の種類 | `std.io` |
+| `IoErrorKind.UnexpectedEof` | 値の種類 | `std.io` |
+| `IoErrorKind.UnsupportedPlatform` | 値の種類 | `std.io` |
+| `IoErrorKind.WriteZero` | 値の種類 | `std.io` |
+| `IoHandle` | 型 | `std.io` |
+| `IoOpenMode` | 型 | `std.io` |
+| `IoOpenMode.Append` | 値の種類 | `std.io` |
+| `IoOpenMode.Create` | 値の種類 | `std.io` |
+| `IoOpenMode.CreateWith` | 値の種類 | `std.io` |
+| `IoOpenMode.Read` | 値の種類 | `std.io` |
+| `IoOpenMode.Truncate` | 値の種類 | `std.io` |
+| `IoOpenMode.Write` | 値の種類 | `std.io` |
+| `IpAddress` | 型 | `std.net` |
+| `Iter` | 型 | `std.collections.iter` |
+| `Json` | 型 | `std.encode` |
+| `JsonDecodeOptions` | 型 | `std.encode` |
+| `JsonDecoder` | 型 | `std.encode` |
+| `JsonEncoder` | 型 | `std.encode` |
+| `JsonLimits` | 型 | `std.encode` |
+| `JsonWriteOptions` | 型 | `std.encode` |
+| `LayoutProfile` | 型 | `parse` |
+| `LetterCase` | 型 | `std.encode` |
+| `LetterCase.Lower` | 値の種類 | `std.encode.LetterCase` |
+| `LetterCase.Upper` | 値の種類 | `std.encode.LetterCase` |
+| `LexDiagnostic` | 型 | `parse` |
+| `LexProfile` | 型 | `parse` |
+| `LexerOutput` | 型 | `parse` |
+| `LexerSpec` | 型 | `parse` |
+| `LibraryHandle` | 型 | `std.interop.c` |
+| `LifecycleError` | 型 | `profile.service` |
+| `LifecycleErrorKind` | 型 | `profile.service` |
+| `LifecycleErrorKind.Closed` | 値の種類 | `profile.service` |
+| `LifecycleErrorKind.DeadlineExceeded` | 値の種類 | `profile.service` |
+| `LifecycleErrorKind.InvalidOptions` | 値の種類 | `profile.service` |
+| `LifecycleErrorKind.InvalidTransition` | 値の種類 | `profile.service` |
+| `LifecycleErrorKind.ProviderFailure` | 値の種類 | `profile.service` |
+| `LinearModel` | 型 | `math` |
+| `List` | 型 | `std.collections.list` |
+| `ListenOptions` | 型 | `profile.net` |
+| `LocalDateTime` | 型 | `official.time` |
+| `LocalListener` | 型 | `profile.net` |
+| `LocalSocketName` | 型 | `profile.net` |
+| `LocalStream` | 型 | `profile.net` |
+| `LocalTimeError` | 型 | `official.time` |
+| `LocalTimePolicy` | 型 | `official.time` |
+| `LocalTimePolicy.Earlier` | 値の種類 | `official.time.LocalTimePolicy` |
+| `LocalTimePolicy.Later` | 値の種類 | `official.time.LocalTimePolicy` |
+| `LocalTimePolicy.Reject` | 値の種類 | `official.time.LocalTimePolicy` |
+| `LocaleError` | 型 | `official.locale` |
+| `LocaleErrorKind` | 型 | `official.locale` |
+| `LocaleErrorKind.CapabilityDenied` | 値の種類 | `official.locale.LocaleErrorKind` |
+| `LocaleErrorKind.InvalidDecimal` | 値の種類 | `official.locale.LocaleErrorKind` |
+| `LocaleErrorKind.InvalidLocale` | 値の種類 | `official.locale.LocaleErrorKind` |
+| `LocaleErrorKind.InvalidOptions` | 値の種類 | `official.locale.LocaleErrorKind` |
+| `LocaleErrorKind.InvalidPattern` | 値の種類 | `official.locale.LocaleErrorKind` |
+| `LocaleErrorKind.LimitExceeded` | 値の種類 | `official.locale.LocaleErrorKind` |
+| `LocaleErrorKind.MissingArgument` | 値の種類 | `official.locale.LocaleErrorKind` |
+| `LocaleErrorKind.MissingMessage` | 値の種類 | `official.locale.LocaleErrorKind` |
+| `LocaleErrorKind.ProviderUnavailable` | 値の種類 | `official.locale.LocaleErrorKind` |
+| `LocaleErrorKind.SystemLocaleUnavailable` | 値の種類 | `official.locale.LocaleErrorKind` |
+| `LocaleErrorKind.UnsupportedLocale` | 値の種類 | `official.locale.LocaleErrorKind` |
+| `LocaleId` | 型 | `std.text` |
+| `LocalizedDateTimeError` | 型 | `official.time` |
+| `Located` | 型 | `parse` |
+| `Location` | 型 | `std.errors.diagnostic` |
+| `LockError` | 型 | `std.concurrency` |
+| `Lockfile` | 型 | `profile.package` |
+| `LockfileStore` | 型 | `profile.package` |
+| `LockfileWriteOptions` | 型 | `profile.package` |
+| `LogBackpressure` | 型 | `std.observability.log` |
+| `LogBackpressureReason` | 型 | `std.observability.log` |
+| `LogBackpressureReason.Producers` | 値の種類 | `std.observability.log` |
+| `LogBackpressureReason.QueueBytes` | 値の種類 | `std.observability.log` |
+| `LogBackpressureReason.QueueCount` | 値の種類 | `std.observability.log` |
+| `LogError` | 型 | `std.observability.log` |
+| `LogError.Backpressure` | 値の種類 | `std.observability.log` |
+| `LogError.DeadlineExpired` | 値の種類 | `std.observability.log` |
+| `LogError.Internal` | 値の種類 | `std.observability.log` |
+| `LogError.InvalidEvent` | 値の種類 | `std.observability.log` |
+| `LogError.InvalidField` | 値の種類 | `std.observability.log` |
+| `LogError.LimitExceeded` | 値の種類 | `std.observability.log` |
+| `LogError.SerializationFailed` | 値の種類 | `std.observability.log` |
+| `LogError.SinkFailed` | 値の種類 | `std.observability.log` |
+| `LogEvent` | 型 | `std.observability.log` |
+| `LogLevel` | 型 | `std.observability.log` |
+| `LogLevel.Debug` | 値の種類 | `std.observability.log` |
+| `LogLevel.Error` | 値の種類 | `std.observability.log` |
+| `LogLevel.Info` | 値の種類 | `std.observability.log` |
+| `LogLevel.Warn` | 値の種類 | `std.observability.log` |
+| `LogTraceOptions` | 型 | `official.observe` |
+| `LogValue` | 型 | `std.observability.log` |
+| `ManifestValidationPolicy` | 型 | `profile.package` |
+| `Map` | 型 | `std.collections.map` |
+| `MappedMemory` | 型 | `std.platform` |
+| `Match` | 型 | `official.text` |
+| `MediaDecoder` | 型 | `profile.media` |
+| `MediaDecoderInfo` | 型 | `profile.media` |
+| `MediaError` | 型 | `profile.media` |
+| `MediaErrorKind` | 型 | `profile.media` |
+| `MediaErrorKind.Closed` | 値の種類 | `profile.media.MediaErrorKind` |
+| `MediaErrorKind.Denied` | 値の種類 | `profile.media.MediaErrorKind` |
+| `MediaErrorKind.InvalidFormat` | 値の種類 | `profile.media.MediaErrorKind` |
+| `MediaErrorKind.InvalidInput` | 値の種類 | `profile.media.MediaErrorKind` |
+| `MediaErrorKind.InvalidOptions` | 値の種類 | `profile.media.MediaErrorKind` |
+| `MediaErrorKind.LimitExceeded` | 値の種類 | `profile.media.MediaErrorKind` |
+| `MediaErrorKind.ProviderFailure` | 値の種類 | `profile.media.MediaErrorKind` |
+| `MediaErrorKind.ProviderMissing` | 値の種類 | `profile.media.MediaErrorKind` |
+| `MediaErrorKind.Unavailable` | 値の種類 | `profile.media.MediaErrorKind` |
+| `MediaErrorKind.Unsupported` | 値の種類 | `profile.media.MediaErrorKind` |
+| `MediaFormat` | 型 | `profile.media` |
+| `MediaFrame` | 型 | `profile.media` |
+| `MediaType` | 型 | `official.encode` |
+| `MemoryError` | 型 | `errors` |
+| `MemoryErrorKind` | 型 | `errors` |
+| `MemoryErrorKind.AlignmentError` | 値の種類 | `errors` |
+| `MemoryErrorKind.AlreadyExists` | 値の種類 | `errors` |
+| `MemoryErrorKind.InvalidArgument` | 値の種類 | `errors` |
+| `MemoryErrorKind.NotFound` | 値の種類 | `errors` |
+| `MemoryErrorKind.OutOfMemory` | 値の種類 | `errors` |
+| `MemoryErrorKind.PermissionDenied` | 値の種類 | `errors` |
+| `MemoryErrorKind.PolicyViolation` | 値の種類 | `errors` |
+| `MemoryErrorKind.SystemFailure` | 値の種類 | `errors` |
+| `MemoryErrorKind.Unsupported` | 値の種類 | `errors` |
+| `MemoryOrder` | 型 | `std.concurrency` |
+| `MemoryOrder.AcqRel` | 値の種類 | `std.concurrency.atomic` |
+| `MemoryOrder.Acquire` | 値の種類 | `std.concurrency.atomic` |
+| `MemoryOrder.Relaxed` | 値の種類 | `std.concurrency.atomic` |
+| `MemoryOrder.Release` | 値の種類 | `std.concurrency.atomic` |
+| `MemoryOrder.SeqCst` | 値の種類 | `std.concurrency.atomic` |
+| `MemoryProtection` | 型 | `std.platform` |
+| `MemoryProtection.ReadExecute` | 値の種類 | `std.platform` |
+| `MemoryProtection.ReadOnly` | 値の種類 | `std.platform` |
+| `MemoryProtection.ReadWrite` | 値の種類 | `std.platform` |
+| `MemoryProtection.ReadWriteExecute` | 値の種類 | `std.platform` |
+| `MemoryReleaseStage` | 型 | `errors` |
+| `MemoryReleaseStage.CloseBacking` | 値の種類 | `errors` |
+| `MemoryReleaseStage.Unmap` | 値の種類 | `errors` |
+| `Message` | 型 | `official.net` |
+| `Message.Binary` | 値の種類 | `official.net.Message` |
+| `Message.Text` | 値の種類 | `official.net.Message` |
+| `MessageCatalog` | 型 | `official.locale` |
+| `MessageValue` | 型 | `official.locale` |
+| `MessageValue.Boolean` | 値の種類 | `official.locale.MessageValue` |
+| `MessageValue.Decimal` | 値の種類 | `official.locale.MessageValue` |
+| `MessageValue.Integer` | 値の種類 | `official.locale.MessageValue` |
+| `MessageValue.Text` | 値の種類 | `official.locale.MessageValue` |
+| `MetricOptions` | 型 | `official.observe` |
+| `MetricValue` | 型 | `official.observe` |
+| `MetricValue.Bool` | 値の種類 | `official.observe.MetricValue` |
+| `MetricValue.Float` | 値の種類 | `official.observe.MetricValue` |
+| `MetricValue.Int` | 値の種類 | `official.observe.MetricValue` |
+| `MetricValue.Text` | 値の種類 | `official.observe.MetricValue` |
+| `MimeError` | 型 | `official.encode` |
+| `MimePart` | 型 | `official.encode` |
+| `MimePartReader` | 型 | `official.encode` |
+| `MmapFlags` | 型 | `std.platform` |
+| `MmapFlags.Anonymous` | 値の種類 | `std.platform` |
+| `MmapFlags.Custom` | 値の種類 | `std.platform` |
+| `MmapFlags.Fixed` | 値の種類 | `std.platform` |
+| `MmapFlags.HugePage` | 値の種類 | `std.platform` |
+| `MmapFlags.Private` | 値の種類 | `std.platform` |
+| `MmapFlags.Shared` | 値の種類 | `std.platform` |
+| `MmapRequest` | 型 | `std.platform` |
+| `MultipartLimits` | 型 | `official.encode` |
+| `MultipartReader` | 型 | `official.encode` |
+| `MultipartWriter` | 型 | `official.encode` |
+| `MutPtr` | 型 | `std.interop.c` |
+| `Mutex` | 型 | `std.concurrency` |
+| `MutexGuard` | 型 | `std.concurrency` |
+| `NetError` | 型 | `std.net` |
+| `NetErrorKind` | 型 | `std.net` |
+| `NetErrorKind.ConnectionRefused` | 値の種類 | `std.net` |
+| `NetErrorKind.ConnectionReset` | 値の種類 | `std.net` |
+| `NetErrorKind.DnsFailure` | 値の種類 | `std.net` |
+| `NetErrorKind.InvalidAddress` | 値の種類 | `std.net` |
+| `NetErrorKind.NetworkUnreachable` | 値の種類 | `std.net` |
+| `NetErrorKind.PermissionDenied` | 値の種類 | `std.net` |
+| `NetErrorKind.ProtocolViolation` | 値の種類 | `std.net` |
+| `NetErrorKind.Timeout` | 値の種類 | `std.net` |
+| `NetErrorKind.Unsupported` | 値の種類 | `std.net` |
+| `Never` | 型 | `prelude` |
+| `NonNullPtr` | 型 | `std.interop.c` |
+| `NormalizationForm` | 型 | `std.text` |
+| `NormalizationForm.Nfc` | 値の種類 | `std.text.NormalizationForm` |
+| `NormalizationForm.Nfd` | 値の種類 | `std.text.NormalizationForm` |
+| `NormalizationForm.Nfkc` | 値の種類 | `std.text.NormalizationForm` |
+| `NormalizationForm.Nfkd` | 値の種類 | `std.text.NormalizationForm` |
+| `Notification` | 型 | `profile.gui` |
+| `NumericConversionError` | 型 | `math` |
+| `NumericConversionError.Inexact` | 値の種類 | `math` |
+| `NumericConversionError.NonFinite` | 値の種類 | `math` |
+| `NumericConversionError.OutOfRange` | 値の種類 | `math` |
+| `ObserveError` | 型 | `official.observe` |
+| `ObserveError.AlreadyShutdown` | 値の種類 | `official.observe.ObserveError` |
+| `ObserveError.DeadlineExpired` | 値の種類 | `official.observe.ObserveError` |
+| `ObserveError.Internal` | 値の種類 | `official.observe.ObserveError` |
+| `ObserveError.InvalidHandle` | 値の種類 | `official.observe.ObserveError` |
+| `ObserveError.InvalidOptions` | 値の種類 | `official.observe.ObserveError` |
+| `ObserveError.LimitExceeded` | 値の種類 | `official.observe.ObserveError` |
+| `ObserveError.ProviderUnavailable` | 値の種類 | `official.observe.ObserveError` |
+| `OfflineCacheHit` | 型 | `profile.package` |
+| `OfflineCachePolicy` | 型 | `profile.package` |
+| `OffsetDateTime` | 型 | `official.time` |
+| `Once` | 型 | `std.concurrency` |
+| `OpBuilder` | 型 | `parse` |
+| `Option` | 型 | `prelude` |
+| `Ordering` | 型 | `prelude` |
+| `Ordering.Equal` | 値の種類 | `prelude` |
+| `Ordering.Greater` | 値の種類 | `prelude` |
+| `Ordering.Less` | 値の種類 | `prelude` |
+| `OutputOptions` | 型 | `std.system.process` |
+| `OutputPort` | 型 | `std.concurrency` |
+| `Ownership` | 型 | `std.interop.c` |
+| `Ownership.Borrowed` | 値の種類 | `std.interop.c` |
+| `Ownership.Owned` | 値の種類 | `std.interop.c` |
+| `Ownership.Transferred` | 値の種類 | `std.interop.c` |
+| `PackageCache` | 型 | `profile.package` |
+| `PackageError` | 型 | `profile.package` |
+| `PackageError.AdvisoryDatabaseInvalid` | 値の種類 | `profile.package` |
+| `PackageError.ArchiveRejected` | 値の種類 | `profile.package` |
+| `PackageError.CacheFailure` | 値の種類 | `profile.package` |
+| `PackageError.CapabilityDenied` | 値の種類 | `profile.package` |
+| `PackageError.Conflict` | 値の種類 | `profile.package` |
+| `PackageError.DowngradePermissionRequired` | 値の種類 | `profile.package` |
+| `PackageError.IntegrityMismatch` | 値の種類 | `profile.package` |
+| `PackageError.InvalidInput` | 値の種類 | `profile.package` |
+| `PackageError.IoFailure` | 値の種類 | `profile.package` |
+| `PackageError.LimitExceeded` | 値の種類 | `profile.package` |
+| `PackageError.LockfileInvalid` | 値の種類 | `profile.package` |
+| `PackageError.ManifestInvalid` | 値の種類 | `profile.package` |
+| `PackageError.NotFound` | 値の種類 | `profile.package` |
+| `PackageError.OfflineCacheMismatch` | 値の種類 | `profile.package` |
+| `PackageError.OfflineCacheMiss` | 値の種類 | `profile.package` |
+| `PackageError.OfflineEvidenceMissing` | 値の種類 | `profile.package` |
+| `PackageError.OfflineEvidenceRejected` | 値の種類 | `profile.package` |
+| `PackageError.OfflineRevocationUnavailable` | 値の種類 | `profile.package` |
+| `PackageError.ProfileMismatch` | 値の種類 | `profile.package` |
+| `PackageError.ProvenanceRejected` | 値の種類 | `profile.package` |
+| `PackageError.RegistryRejected` | 値の種類 | `profile.package` |
+| `PackageError.ReplayConflict` | 値の種類 | `profile.package` |
+| `PackageError.ResolutionFailed` | 値の種類 | `profile.package` |
+| `PackageError.RevisionMismatch` | 値の種類 | `profile.package` |
+| `PackageError.SignatureRejected` | 値の種類 | `profile.package` |
+| `PackageError.Timeout` | 値の種類 | `profile.package` |
+| `PackageError.UnsupportedTransport` | 値の種類 | `profile.package` |
+| `PackageIndex` | 型 | `profile.package` |
+| `PackageManifest` | 型 | `profile.package` |
+| `PackageName` | 型 | `profile.package` |
+| `PackageProfileId` | 型 | `profile.package` |
+| `PackageRelease` | 型 | `profile.package` |
+| `PackageRequirement` | 型 | `profile.package` |
+| `PackageResolution` | 型 | `profile.package` |
+| `PackageTree` | 型 | `profile.package` |
+| `PackageVersion` | 型 | `profile.package` |
+| `PaintImage` | 型 | `profile.gui` |
+| `PaintMesh` | 型 | `profile.gui` |
+| `PaintRect` | 型 | `profile.gui` |
+| `PaintScene` | 型 | `profile.gui` |
+| `PaintText` | 型 | `profile.gui` |
+| `ParallelError` | 型 | `std.concurrency` |
+| `ParallelError.InvalidSize` | 値の種類 | `std.concurrency` |
+| `ParallelError.OutOfMemory` | 値の種類 | `std.concurrency` |
+| `ParallelError.RuntimeUnavailable` | 値の種類 | `std.concurrency` |
+| `Parameter` | 型 | `official.db` |
+| `ParseError` | 型 | `parse` |
+| `ParseFixIt` | 型 | `parse` |
+| `ParseLimits` | 型 | `parse` |
+| `ParseResult` | 型 | `parse` |
+| `ParseResultWithRest` | 型 | `parse` |
+| `Parser` | 型 | `parse` |
+| `ParserId` | 型 | `parse` |
+| `ParserProfile` | 型 | `parse` |
+| `Path` | 型 | `std.path` |
+| `PathBuf` | 型 | `std.path` |
+| `PathError` | 型 | `std.path` |
+| `PathErrorKind` | 型 | `std.path` |
+| `PathErrorKind.Empty` | 値の種類 | `std.path` |
+| `PathErrorKind.InvalidEncoding` | 値の種類 | `std.path` |
+| `PathErrorKind.InvalidPattern` | 値の種類 | `std.path` |
+| `PathErrorKind.Io` | 値の種類 | `std.path` |
+| `PathErrorKind.MissingBaseContext` | 値の種類 | `std.path` |
+| `PathErrorKind.MixedAbsoluteRelative` | 値の種類 | `std.path` |
+| `PathErrorKind.NullByte` | 値の種類 | `std.path` |
+| `PathErrorKind.RootMismatch` | 値の種類 | `std.path` |
+| `PathErrorKind.StyleMismatch` | 値の種類 | `std.path` |
+| `PathErrorKind.UnsupportedPlatform` | 値の種類 | `std.path` |
+| `PathSecurityError` | 型 | `std.path` |
+| `PathSecurityErrorKind` | 型 | `std.path` |
+| `PathSecurityErrorKind.CapabilityDenied` | 値の種類 | `std.path` |
+| `PathSecurityErrorKind.InvalidInput` | 値の種類 | `std.path` |
+| `PathSecurityErrorKind.Io` | 値の種類 | `std.path` |
+| `PathSecurityErrorKind.SandboxViolation` | 値の種類 | `std.path` |
+| `PathSecurityErrorKind.SymlinkViolation` | 値の種類 | `std.path` |
+| `PathStyle` | 型 | `std.path` |
+| `PathStyle.Native` | 値の種類 | `std.path` |
+| `PathStyle.Posix` | 値の種類 | `std.path` |
+| `PathStyle.Windows` | 値の種類 | `std.path` |
+| `Pattern` | 型 | `std.testing` |
+| `Permissions` | 型 | `std.io` |
+| `Permit` | 型 | `std.concurrency` |
+| `PlanBuilder` | 型 | `std.concurrency` |
+| `PlanNode` | 型 | `std.concurrency` |
+| `PlanRunOptions` | 型 | `std.concurrency` |
+| `PlatformError` | 型 | `std.platform` |
+| `PlatformHandle` | 型 | `std.platform` |
+| `PlatformOperation` | 型 | `std.platform` |
+| `PlatformRequest` | 型 | `std.platform` |
+| `PluralCategory` | 型 | `official.locale` |
+| `PluralCategory.Few` | 値の種類 | `official.locale.PluralCategory` |
+| `PluralCategory.Many` | 値の種類 | `official.locale.PluralCategory` |
+| `PluralCategory.One` | 値の種類 | `official.locale.PluralCategory` |
+| `PluralCategory.Other` | 値の種類 | `official.locale.PluralCategory` |
+| `PluralCategory.Two` | 値の種類 | `official.locale.PluralCategory` |
+| `PluralCategory.Zero` | 値の種類 | `official.locale.PluralCategory` |
+| `PluralKind` | 型 | `official.locale` |
+| `PluralKind.Cardinal` | 値の種類 | `official.locale.PluralKind` |
+| `PluralKind.Ordinal` | 値の種類 | `official.locale.PluralKind` |
+| `Pool` | 型 | `official.db` |
+| `PoolOptions` | 型 | `official.db` |
+| `PooledConnection` | 型 | `official.db` |
+| `PortableAdapter` | 型 | `std.platform` |
+| `PrecedenceBuilder` | 型 | `parse` |
+| `ProcessError` | 型 | `std.platform` |
+| `ProcessErrorKind` | 型 | `std.platform` |
+| `ProcessErrorKind.PermissionDenied` | 値の種類 | `std.platform` |
+| `ProcessErrorKind.SpawnFailed` | 値の種類 | `std.platform` |
+| `ProcessErrorKind.TerminatedBySignal` | 値の種類 | `std.platform` |
+| `ProcessErrorKind.TimedOut` | 値の種類 | `std.platform` |
+| `ProcessErrorKind.Unsupported` | 値の種類 | `std.platform` |
+| `ProcessHandle` | 型 | `std.platform` |
+| `ProcessId` | 型 | `std.platform` |
+| `ProcessOutput` | 型 | `std.system.process` |
+| `PropertyOptions` | 型 | `official.testing` |
+| `PropertyReport` | 型 | `official.testing` |
+| `PropertyTest` | 型 | `official.testing` |
+| `Provenance` | 型 | `profile.package` |
+| `Ptr` | 型 | `std.interop.c` |
+| `QuantileMethod` | 型 | `official.math` |
+| `QuantileMethod.Higher` | 値の種類 | `official.math.QuantileMethod` |
+| `QuantileMethod.Linear` | 値の種類 | `official.math.QuantileMethod` |
+| `QuantileMethod.Lower` | 値の種類 | `official.math.QuantileMethod` |
+| `QuantileMethod.Midpoint` | 値の種類 | `official.math.QuantileMethod` |
+| `QuantileMethod.Nearest` | 値の種類 | `official.math.QuantileMethod` |
+| `QueryOptions` | 型 | `official.db` |
+| `Queue` | 型 | `std.collections.queue` |
+| `RandomAlgorithm` | 型 | `std.random` |
+| `RandomAlgorithm.Stable` | 値の種類 | `std.random` |
+| `Range` | 型 | `prelude` |
+| `RangeError` | 型 | `std.random` |
+| `RangeError.Empty` | 値の種類 | `std.random` |
+| `RangeError.Overflow` | 値の種類 | `std.random` |
+| `RangeError.Reversed` | 値の種類 | `std.random` |
+| `RangeInclusive` | 型 | `prelude` |
+| `ReadGuard` | 型 | `std.concurrency` |
+| `ReadView` | 型 | `std.collections.read_view` |
+| `Reader` | 型 | `std.io` |
+| `Readiness` | 型 | `profile.service` |
+| `Readiness.Draining` | 値の種類 | `profile.service` |
+| `Readiness.Ready` | 値の種類 | `profile.service` |
+| `Readiness.Starting` | 値の種類 | `profile.service` |
+| `Readiness.Stopped` | 値の種類 | `profile.service` |
+| `ReceiveError` | 型 | `std.concurrency` |
+| `Receiver` | 型 | `std.concurrency` |
+| `Record` | 型 | `prelude` |
+| `Recoverability` | 型 | `std.errors.diagnostic` |
+| `Recoverability.Fatal` | 値の種類 | `std.errors.diagnostic` |
+| `Recoverability.Recoverable` | 値の種類 | `std.errors.diagnostic` |
+| `RecoveryMode` | 型 | `parse` |
+| `RecoveryProfile` | 型 | `parse` |
+| `RedactionPolicy` | 型 | `std.errors.diagnostic` |
+| `RedactionPolicy.None` | 値の種類 | `std.errors.diagnostic` |
+| `RedactionPolicy.Secrets` | 値の種類 | `std.errors.diagnostic` |
+| `RedactionPolicy.Strict` | 値の種類 | `std.errors.diagnostic` |
+| `Reducer` | 型 | `official.math` |
+| `Regex` | 型 | `official.text` |
+| `RegexError` | 型 | `official.text` |
+| `RegexHandle` | 型 | `std.text` |
+| `RegexMatch` | 型 | `std.text` |
+| `RegexOptions` | 型 | `official.text` |
+| `RegexRunMode` | 型 | `std.text` |
+| `RegistryAuthority` | 型 | `profile.package` |
+| `RegistryMutationOptions` | 型 | `profile.package` |
+| `RegistryMutationReceipt` | 型 | `profile.package` |
+| `ReleaseChannel` | 型 | `profile.package` |
+| `ReleaseChannel.Beta` | 値の種類 | `profile.package` |
+| `ReleaseChannel.Canary` | 値の種類 | `profile.package` |
+| `ReleaseChannel.Stable` | 値の種類 | `profile.package` |
+| `RenderOptions` | 型 | `official.text` |
+| `Replacement` | 型 | `official.text` |
+| `Replacement.Expand` | 値の種類 | `official.text.Replacement` |
+| `Replacement.Literal` | 値の種類 | `official.text.Replacement` |
+| `Reply` | 型 | `parse` |
+| `Reply.Err` | 値の種類 | `parse` |
+| `Reply.Ok` | 値の種類 | `parse` |
+| `ReportFormat` | 型 | `std.testing` |
+| `ReportFormat.Human` | 値の種類 | `std.testing.ReportFormat` |
+| `ReportFormat.Json` | 値の種類 | `std.testing.ReportFormat` |
+| `Request` | 型 | `std.net` |
+| `RequestOptions` | 型 | `official.net` |
+| `ResolveError` | 型 | `std.net` |
+| `ResolveOptions` | 型 | `std.net` |
+| `ResolvePolicy` | 型 | `profile.package` |
+| `Response` | 型 | `std.net` |
+| `ResponseStatus` | 型 | `profile.service` |
+| `ResponseStatus.BadRequest` | 値の種類 | `profile.service` |
+| `ResponseStatus.Created` | 値の種類 | `profile.service` |
+| `ResponseStatus.InternalServerError` | 値の種類 | `profile.service` |
+| `ResponseStatus.NoContent` | 値の種類 | `profile.service` |
+| `ResponseStatus.NotFound` | 値の種類 | `profile.service` |
+| `ResponseStatus.Ok` | 値の種類 | `profile.service` |
+| `ResponseStatus.Other` | 値の種類 | `profile.service` |
+| `ResponseStatus.SeeOther` | 値の種類 | `profile.service` |
+| `ResponseStatusCode` | 型 | `profile.service` |
+| `RestartStrategy` | 型 | `std.concurrency` |
+| `Result` | 型 | `prelude` |
+| `RetryPolicy` | 型 | `std.concurrency` |
+| `Rng` | 型 | `std.random` |
+| `RootOpenOptions` | 型 | `std.io` |
+| `RootOpenOptions.AllowWithinRoot` | 値の種類 | `std.io` |
+| `RootOpenOptions.DenySymlinks` | 値の種類 | `std.io` |
+| `RoundingMode` | 型 | `math` |
+| `RoundingMode.Ceiling` | 値の種類 | `math` |
+| `RoundingMode.Floor` | 値の種類 | `math` |
+| `RoundingMode.HalfAwayFromZero` | 値の種類 | `math` |
+| `RoundingMode.NearestEven` | 値の種類 | `math` |
+| `RoundingMode.TowardZero` | 値の種類 | `math` |
+| `Route` | 型 | `profile.service` |
+| `Router` | 型 | `profile.service` |
+| `Row` | 型 | `official.db` |
+| `RowDecode` | 型 | `official.db` |
+| `RowStream` | 型 | `official.db` |
+| `RunConfig` | 型 | `parse` |
+| `RunConfigBuilder` | 型 | `parse` |
+| `RwLock` | 型 | `std.concurrency` |
+| `SampleError` | 型 | `std.random` |
+| `SampleError.AllocationFailed` | 値の種類 | `std.random` |
+| `SampleError.CountExceedsLength` | 値の種類 | `std.random` |
+| `SampleError.RngUnavailable` | 値の種類 | `std.random` |
+| `Savepoint` | 型 | `official.db` |
+| `SchedulerHandle` | 型 | `std.concurrency` |
+| `SchedulingPolicy` | 型 | `std.concurrency` |
+| `SchedulingPolicy.Auto` | 値の種類 | `std.concurrency` |
+| `SchedulingPolicy.Explicit` | 値の種類 | `std.concurrency` |
+| `SecretBytes` | 型 | `std.crypto.digest` |
+| `SecretText` | 型 | `std.random` |
+| `SecurityAuditOptions` | 型 | `official.observe` |
+| `SecurityPolicy` | 型 | `std.path` |
+| `Semaphore` | 型 | `std.concurrency` |
+| `SendError` | 型 | `std.concurrency` |
+| `Sender` | 型 | `std.concurrency` |
+| `ServeReason` | 型 | `profile.service` |
+| `ServeReason.RequestLimitReached` | 値の種類 | `profile.service` |
+| `ServeReason.ShutdownRequested` | 値の種類 | `profile.service` |
+| `ServeReport` | 型 | `profile.service` |
+| `Server` | 型 | `profile.service` |
+| `ServerOptions` | 型 | `profile.service` |
+| `ServiceError` | 型 | `profile.service` |
+| `ServiceErrorKind` | 型 | `profile.service` |
+| `ServiceErrorKind.BodyTooLarge` | 値の種類 | `profile.service` |
+| `ServiceErrorKind.Closed` | 値の種類 | `profile.service` |
+| `ServiceErrorKind.InvalidAddress` | 値の種類 | `profile.service` |
+| `ServiceErrorKind.InvalidOptions` | 値の種類 | `profile.service` |
+| `ServiceErrorKind.InvalidRoute` | 値の種類 | `profile.service` |
+| `ServiceErrorKind.InvalidStatus` | 値の種類 | `profile.service` |
+| `ServiceErrorKind.JsonEncodeFailed` | 値の種類 | `profile.service` |
+| `ServiceErrorKind.LimitExceeded` | 値の種類 | `profile.service` |
+| `ServiceErrorKind.ProviderFailure` | 値の種類 | `profile.service` |
+| `ServiceErrorKind.ProviderMissing` | 値の種類 | `profile.service` |
+| `ServiceErrorKind.Unsupported` | 値の種類 | `profile.service` |
+| `Set` | 型 | `std.collections.set` |
+| `Severity` | 型 | `std.errors.diagnostic` |
+| `Severity.Error` | 値の種類 | `std.errors.diagnostic` |
+| `Severity.Hint` | 値の種類 | `std.errors.diagnostic` |
+| `Severity.Info` | 値の種類 | `std.errors.diagnostic` |
+| `Severity.Warning` | 値の種類 | `std.errors.diagnostic` |
+| `SeverityHint` | 型 | `std.errors.diagnostic` |
+| `SeverityHint.Escalate` | 値の種類 | `std.errors.diagnostic` |
+| `SeverityHint.Ignore` | 値の種類 | `std.errors.diagnostic` |
+| `SeverityHint.Retry` | 値の種類 | `std.errors.diagnostic` |
+| `SeverityHint.Rollback` | 値の種類 | `std.errors.diagnostic` |
+| `ShapeError` | 型 | `official.math` |
+| `ShapeError.DimensionMismatch` | 値の種類 | `official.math.ShapeError` |
+| `ShapeError.ElementCountMismatch` | 値の種類 | `official.math.ShapeError` |
+| `ShapeError.LimitExceeded` | 値の種類 | `official.math.ShapeError` |
+| `ShapeError.RankMismatch` | 値の種類 | `official.math.ShapeError` |
+| `SharedMemory` | 型 | `std.platform` |
+| `SharedMemoryRequest` | 型 | `std.platform` |
+| `Shutdown` | 型 | `profile.service` |
+| `ShutdownController` | 型 | `profile.service` |
+| `ShutdownDirection` | 型 | `profile.net` |
+| `ShutdownDirection.Both` | 値の種類 | `profile.net` |
+| `ShutdownDirection.Read` | 値の種類 | `profile.net` |
+| `ShutdownDirection.Write` | 値の種類 | `profile.net` |
+| `ShutdownMode` | 型 | `std.net` |
+| `ShutdownMode.Both` | 値の種類 | `std.net` |
+| `ShutdownMode.Read` | 値の種類 | `std.net` |
+| `ShutdownMode.Write` | 値の種類 | `std.net` |
+| `ShutdownOptions` | 型 | `profile.service` |
+| `ShutdownReason` | 型 | `profile.service` |
+| `ShutdownReason.Failure` | 値の種類 | `profile.service` |
+| `ShutdownReason.ProviderStop` | 値の種類 | `profile.service` |
+| `ShutdownReason.Requested` | 値の種類 | `profile.service` |
+| `ShutdownReason.Signal` | 値の種類 | `profile.service` |
+| `ShutdownReport` | 型 | `profile.service` |
+| `Signal` | 型 | `std.platform` |
+| `SignalDetail` | 型 | `std.platform` |
+| `SignalError` | 型 | `std.platform` |
+| `SignalErrorKind` | 型 | `std.platform` |
+| `SignalErrorKind.InvalidSignal` | 値の種類 | `std.platform` |
+| `SignalErrorKind.PermissionDenied` | 値の種類 | `std.platform` |
+| `SignalErrorKind.RuntimeFailure` | 値の種類 | `std.platform` |
+| `SignalErrorKind.TimedOut` | 値の種類 | `std.platform` |
+| `SignalErrorKind.Unsupported` | 値の種類 | `std.platform` |
+| `SignalEvent` | 型 | `profile.system` |
+| `SignalInfo` | 型 | `std.platform` |
+| `SignalOptions` | 型 | `profile.system` |
+| `SignalSubscription` | 型 | `profile.system` |
+| `Slot` | 型 | `std.collections.slot` |
+| `Snapshot` | 型 | `official.testing` |
+| `SnapshotPolicy` | 型 | `official.testing` |
+| `SnapshotPolicy.Check` | 値の種類 | `official.testing.SnapshotPolicy` |
+| `SnapshotPolicy.Update` | 値の種類 | `official.testing.SnapshotPolicy` |
+| `SocketAddr` | 型 | `std.net` |
+| `SocketAddress` | 型 | `std.net` |
+| `SocketResource` | 型 | `profile.net` |
+| `SourceDocument` | 型 | `official.parse` |
+| `SourceMap` | 型 | `official.parse` |
+| `Span` | 型 | `parse` |
+| `SpanLabel` | 型 | `std.errors.diagnostic` |
+| `SpawnOptions` | 型 | `std.platform` |
+| `StandardStream` | 型 | `std.system.terminal` |
+| `StandardStream.Stderr` | 値の種類 | `std.system.terminal.StandardStream` |
+| `StandardStream.Stdin` | 値の種類 | `std.system.terminal.StandardStream` |
+| `StandardStream.Stdout` | 値の種類 | `std.system.terminal.StandardStream` |
+| `Statement` | 型 | `official.db` |
+| `StatisticsError` | 型 | `math` |
+| `StatisticsErrorKind` | 型 | `math` |
+| `StatisticsErrorKind.InsufficientData` | 値の種類 | `math` |
+| `StatisticsErrorKind.InvalidParameter` | 値の種類 | `math` |
+| `StatisticsErrorKind.LengthMismatch` | 値の種類 | `math` |
+| `StatisticsErrorKind.NonFiniteInput` | 値の種類 | `math` |
+| `StatisticsErrorKind.NumericalInstability` | 値の種類 | `math` |
+| `StatisticsErrorKind.ZeroVariance` | 値の種類 | `math` |
+| `StatsError` | 型 | `official.math` |
+| `StatsError.CallbackFailure` | 値の種類 | `official.math.StatsError` |
+| `StatsError.EmptyInput` | 値の種類 | `official.math.StatsError` |
+| `StatsError.InsufficientData` | 値の種類 | `official.math.StatsError` |
+| `StatsError.InvalidProbability` | 値の種類 | `official.math.StatsError` |
+| `StatsError.InvalidShape` | 値の種類 | `official.math.StatsError` |
+| `StatsError.LengthMismatch` | 値の種類 | `official.math.StatsError` |
+| `StatsError.LimitExceeded` | 値の種類 | `official.math.StatsError` |
+| `StatsError.NonFiniteInput` | 値の種類 | `official.math.StatsError` |
+| `StatsError.NumericalInstability` | 値の種類 | `official.math.StatsError` |
+| `StatsError.ZeroVariance` | 値の種類 | `official.math.StatsError` |
+| `StatsOptions` | 型 | `official.math` |
+| `StdioOptions` | 型 | `std.system.process` |
+| `Str` | 型 | `prelude` |
+| `StreamAccessError` | 型 | `parse` |
+| `StreamAccessError.ContinuationAlreadyTaken` | 値の種類 | `parse` |
+| `StreamAccessError.ContinuationUnavailable` | 値の種類 | `parse` |
+| `StreamAccessError.CounterOutOfRange` | 値の種類 | `parse` |
+| `StreamAccessError.InputModeMismatch` | 値の種類 | `parse` |
+| `StreamAccessError.InvalidArgument` | 値の種類 | `parse` |
+| `StreamAccessError.InvalidHandle` | 値の種類 | `parse` |
+| `StreamAccessError.InvalidState` | 値の種類 | `parse` |
+| `StreamAccessError.StaleContinuation` | 値の種類 | `parse` |
+| `StreamAccessError.WrongGeneration` | 値の種類 | `parse` |
+| `StreamBatch` | 型 | `std.concurrency` |
+| `StreamError` | 型 | `std.concurrency` |
+| `StreamOrdering` | 型 | `std.concurrency` |
+| `StreamOrdering.Preserve` | 値の種類 | `std.concurrency.stream` |
+| `StreamOrdering.Unordered` | 値の種類 | `std.concurrency.stream` |
+| `StreamOutcome` | 型 | `parse` |
+| `StreamState` | 型 | `parse` |
+| `StreamState.Backpressure` | 値の種類 | `parse` |
+| `StreamState.Cancelled` | 値の種類 | `parse` |
+| `StreamState.Complete` | 値の種類 | `parse` |
+| `StreamState.Failed` | 値の種類 | `parse` |
+| `StreamState.NeedMore` | 値の種類 | `parse` |
+| `StreamingConfig` | 型 | `parse` |
+| `StringError` | 型 | `std.text` |
+| `StructuredClone` | 型 | `profile.web` |
+| `StructuredHint` | 型 | `std.errors.diagnostic` |
+| `Submission` | 型 | `profile.gpu` |
+| `Supervisor` | 型 | `profile.service` |
+| `SupervisorError` | 型 | `profile.service` |
+| `SupervisorErrorKind` | 型 | `profile.service` |
+| `SupervisorErrorKind.CapacityExceeded` | 値の種類 | `profile.service` |
+| `SupervisorErrorKind.Closed` | 値の種類 | `profile.service` |
+| `SupervisorErrorKind.DeadlineExceeded` | 値の種類 | `profile.service` |
+| `SupervisorErrorKind.InvalidChild` | 値の種類 | `profile.service` |
+| `SupervisorErrorKind.InvalidOptions` | 値の種類 | `profile.service` |
+| `SupervisorErrorKind.ProviderFailure` | 値の種類 | `profile.service` |
+| `SupervisorEvent` | 型 | `profile.service` |
+| `SupervisorEventKind` | 型 | `profile.service` |
+| `SupervisorEventKind.ChildCreated` | 値の種類 | `profile.service` |
+| `SupervisorEventKind.ChildFailed` | 値の種類 | `profile.service` |
+| `SupervisorEventKind.ChildStarted` | 値の種類 | `profile.service` |
+| `SupervisorEventKind.ChildStopped` | 値の種類 | `profile.service` |
+| `SupervisorEventKind.QueueOverflow` | 値の種類 | `profile.service` |
+| `SupervisorEventKind.SupervisorStopped` | 値の種類 | `profile.service` |
+| `SupervisorOptions` | 型 | `profile.service` |
+| `SupervisorReport` | 型 | `profile.service` |
+| `SuspendToken` | 型 | `profile.host` |
+| `SymlinkInspection` | 型 | `std.io` |
+| `Table` | 型 | `std.collections.table` |
+| `Task` | 型 | `std.concurrency` |
+| `TaskScope` | 型 | `std.concurrency` |
+| `TaskScopeOptions` | 型 | `std.concurrency` |
+| `TcpListener` | 型 | `std.net` |
+| `TcpStream` | 型 | `std.net` |
+| `TempDir` | 型 | `std.io` |
+| `Template` | 型 | `official.text` |
+| `TemplateError` | 型 | `official.text` |
+| `TemplateFilterRegistry` | 型 | `std.text` |
+| `TemplateFilters` | 型 | `official.text` |
+| `TemplateLimits` | 型 | `official.text` |
+| `TemplateValue` | 型 | `official.text` |
+| `TemplateValue.Bool` | 値の種類 | `official.text.TemplateValue` |
+| `TemplateValue.Float` | 値の種類 | `official.text.TemplateValue` |
+| `TemplateValue.Int` | 値の種類 | `official.text.TemplateValue` |
+| `TemplateValue.List` | 値の種類 | `official.text.TemplateValue` |
+| `TemplateValue.Null` | 値の種類 | `official.text.TemplateValue` |
+| `TemplateValue.Object` | 値の種類 | `official.text.TemplateValue` |
+| `TemplateValue.Str` | 値の種類 | `official.text.TemplateValue` |
+| `TemplateValue.UInt` | 値の種類 | `official.text.TemplateValue` |
+| `TerminalError` | 型 | `std.system.terminal` |
+| `TerminalSize` | 型 | `std.system.terminal` |
+| `TestAttempt` | 型 | `std.testing` |
+| `TestCase` | 型 | `std.testing` |
+| `TestCaseResult` | 型 | `std.testing` |
+| `TestCaseStatus` | 型 | `std.testing` |
+| `TestCaseStatus.Excluded` | 値の種類 | `std.testing.TestCaseStatus` |
+| `TestCaseStatus.Failed` | 値の種類 | `std.testing.TestCaseStatus` |
+| `TestCaseStatus.NotRun` | 値の種類 | `std.testing.TestCaseStatus` |
+| `TestCaseStatus.Passed` | 値の種類 | `std.testing.TestCaseStatus` |
+| `TestCaseStatus.Skipped` | 値の種類 | `std.testing.TestCaseStatus` |
+| `TestContext` | 型 | `std.testing.fixture` |
+| `TestFailure` | 型 | `std.testing` |
+| `TestGroup` | 型 | `std.testing` |
+| `TestOptions` | 型 | `std.testing` |
+| `TestReport` | 型 | `std.testing` |
+| `TestSkip` | 型 | `std.testing` |
+| `TextBuilder` | 型 | `std.text` |
+| `TextChange` | 型 | `official.parse` |
+| `TextDecodeOptions` | 型 | `std.io` |
+| `TextEncodeOptions` | 型 | `std.io` |
+| `TextPattern` | 型 | `std.text` |
+| `TextPattern.GraphemeSeq` | 値の種類 | `std.text.TextPattern` |
+| `TextPattern.Literal` | 値の種類 | `std.text.TextPattern` |
+| `TextPositionError` | 型 | `std.text` |
+| `TextPositionErrorKind` | 型 | `std.text` |
+| `TextPositionErrorKind.InsideGrapheme` | 値の種類 | `std.text.TextPositionErrorKind` |
+| `TextPositionErrorKind.InsideScalar` | 値の種類 | `std.text.TextPositionErrorKind` |
+| `TextPositionErrorKind.OutOfBounds` | 値の種類 | `std.text.TextPositionErrorKind` |
+| `TextPositionErrorKind.Reversed` | 値の種類 | `std.text.TextPositionErrorKind` |
+| `TimeError` | 型 | `std.time` |
+| `TimeErrorKind` | 型 | `std.time` |
+| `TimeErrorKind.InvalidFormat` | 値の種類 | `std.time.TimeErrorKind` |
+| `TimeErrorKind.InvalidTimezone` | 値の種類 | `std.time.TimeErrorKind` |
+| `TimeErrorKind.SystemClockUnavailable` | 値の種類 | `std.time.TimeErrorKind` |
+| `TimeErrorKind.TimeOverflow` | 値の種類 | `std.time.TimeErrorKind` |
+| `TimeFormat` | 型 | `std.time` |
+| `TimeFormat.Custom` | 値の種類 | `std.time.TimeFormat` |
+| `TimeFormat.Rfc3339` | 値の種類 | `std.time.TimeFormat` |
+| `TimeFormat.Unix` | 値の種類 | `std.time.TimeFormat` |
+| `TimePrecision` | 型 | `official.time` |
+| `TimePrecision.Auto` | 値の種類 | `official.time.TimePrecision` |
+| `TimePrecision.Microseconds` | 値の種類 | `official.time.TimePrecision` |
+| `TimePrecision.Milliseconds` | 値の種類 | `official.time.TimePrecision` |
+| `TimePrecision.Nanoseconds` | 値の種類 | `official.time.TimePrecision` |
+| `TimePrecision.Seconds` | 値の種類 | `official.time.TimePrecision` |
+| `TimeUnit` | 型 | `std.time` |
+| `TimeUnit.Microseconds` | 値の種類 | `std.time.TimeUnit` |
+| `TimeUnit.Milliseconds` | 値の種類 | `std.time.TimeUnit` |
+| `TimeUnit.Nanoseconds` | 値の種類 | `std.time.TimeUnit` |
+| `TimeUnit.Seconds` | 値の種類 | `std.time.TimeUnit` |
+| `TimeZone` | 型 | `official.time` |
+| `TimeZoneDatabase` | 型 | `official.time` |
+| `TimeZoneDatabase.Embedded` | 値の種類 | `official.time.TimeZoneDatabase` |
+| `TimeZoneDatabase.System` | 値の種類 | `official.time.TimeZoneDatabase` |
+| `TimeZoneError` | 型 | `official.time` |
+| `Timer` | 型 | `std.time` |
+| `Timestamp` | 型 | `std.time` |
+| `Timezone` | 型 | `std.time` |
+| `TlsClient` | 型 | `official.net` |
+| `TlsClientOptions` | 型 | `official.net` |
+| `TlsError` | 型 | `official.net` |
+| `TlsStream` | 型 | `official.net` |
+| `TokenAlphabet` | 型 | `std.random` |
+| `TokenAlphabet.Alphanumeric` | 値の種類 | `std.random` |
+| `TokenAlphabet.HexLower` | 値の種類 | `std.random` |
+| `TokenAlphabet.UrlSafe` | 値の種類 | `std.random` |
+| `TokenView` | 型 | `parse` |
+| `TomlOptions` | 型 | `official.encode` |
+| `ToolingError` | 型 | `official.parse` |
+| `ToolingError.DescriptorMismatch` | 値の種類 | `official.parse.ToolingError` |
+| `ToolingError.InvalidChangeSet` | 値の種類 | `official.parse.ToolingError` |
+| `ToolingError.InvalidDocument` | 値の種類 | `official.parse.ToolingError` |
+| `ToolingError.LimitExceeded` | 値の種類 | `official.parse.ToolingError` |
+| `ToolingError.ParserFailure` | 値の種類 | `official.parse.ToolingError` |
+| `ToolingError.StaleSnapshot` | 値の種類 | `official.parse.ToolingError` |
+| `ToolingParse` | 型 | `official.parse` |
+| `ToolingParseOptions` | 型 | `official.parse` |
+| `TraceContext` | 型 | `official.observe` |
+| `TraceError` | 型 | `official.observe` |
+| `TraceError.Internal` | 値の種類 | `official.observe.TraceError` |
+| `TraceError.InvalidCarrier` | 値の種類 | `official.observe.TraceError` |
+| `TraceError.InvalidContext` | 値の種類 | `official.observe.TraceError` |
+| `TraceError.LimitExceeded` | 値の種類 | `official.observe.TraceError` |
+| `TraceError.ProviderShutdown` | 値の種類 | `official.observe.TraceError` |
+| `TraceFrame` | 型 | `std.errors.diagnostic` |
+| `Transaction` | 型 | `official.db` |
+| `TransactionOptions` | 型 | `official.db` |
+| `TrustPolicy` | 型 | `profile.package` |
+| `TryCollectError` | 型 | `std.collections.iter` |
+| `TryCollectError.Collector` | 値の種類 | `std.collections.iter` |
+| `TryCollectError.Item` | 値の種類 | `std.collections.iter` |
+| `TryCollectError.Iter` | 値の種類 | `std.collections.iter` |
+| `TryReceiveError` | 型 | `std.concurrency` |
+| `TryReceiveState` | 型 | `std.concurrency` |
+| `TryReceiveState.Closed` | 値の種類 | `std.concurrency.channel` |
+| `TryReceiveState.Item` | 値の種類 | `std.concurrency.channel` |
+| `TryReceiveState.Pending` | 値の種類 | `std.concurrency.channel` |
+| `TrySendError` | 型 | `std.concurrency` |
+| `Tuple` | 型 | `prelude` |
+| `TypedToken` | 型 | `parse` |
+| `UdpOptions` | 型 | `profile.net` |
+| `UdpSocket` | 型 | `std.net` |
+| `UnicodeError` | 型 | `std.text` |
+| `UnicodeErrorKind` | 型 | `std.text` |
+| `UnicodeErrorKind.DecodeFailure` | 値の種類 | `std.text.UnicodeErrorKind` |
+| `UnicodeErrorKind.EncodeFailure` | 値の種類 | `std.text.UnicodeErrorKind` |
+| `UnicodeErrorKind.InvalidIdentifier` | 値の種類 | `std.text.UnicodeErrorKind` |
+| `UnicodeErrorKind.InvalidRange` | 値の種類 | `std.text.UnicodeErrorKind` |
+| `UnicodeErrorKind.InvalidUtf8` | 値の種類 | `std.text.UnicodeErrorKind` |
+| `UnicodeErrorKind.UnsupportedLocale` | 値の種類 | `std.text.UnicodeErrorKind` |
+| `UnicodeErrorKind.UnsupportedScalar` | 値の種類 | `std.text.UnicodeErrorKind` |
+| `UnsafeError` | 型 | `errors` |
+| `UnsafeErrorKind` | 型 | `errors` |
+| `UnsafeErrorKind.DoubleFree` | 値の種類 | `errors` |
+| `UnsafeErrorKind.InvalidAlignment` | 値の種類 | `errors` |
+| `UnsafeErrorKind.MemoryLeak` | 値の種類 | `errors` |
+| `UnsafeErrorKind.NullPointer` | 値の種類 | `errors` |
+| `UnsafeErrorKind.OutOfBounds` | 値の種類 | `errors` |
+| `UnsafeErrorKind.UseAfterFree` | 値の種類 | `errors` |
+| `UpdateRequest` | 型 | `profile.package` |
+| `Url` | 型 | `std.net` |
+| `UrlAuthority` | 型 | `std.net` |
+| `UrlError` | 型 | `std.net` |
+| `UrlErrorKind` | 型 | `std.net` |
+| `UrlErrorKind.InvalidEncoding` | 値の種類 | `std.net` |
+| `UrlErrorKind.InvalidFragment` | 値の種類 | `std.net` |
+| `UrlErrorKind.InvalidHost` | 値の種類 | `std.net` |
+| `UrlErrorKind.InvalidPath` | 値の種類 | `std.net` |
+| `UrlErrorKind.InvalidPort` | 値の種類 | `std.net` |
+| `UrlErrorKind.InvalidQuery` | 値の種類 | `std.net` |
+| `UrlErrorKind.InvalidScheme` | 値の種類 | `std.net` |
+| `UrlErrorKind.MissingAuthority` | 値の種類 | `std.net` |
+| `UrlErrorKind.UnsupportedScheme` | 値の種類 | `std.net` |
+| `UrlParts` | 型 | `std.net` |
+| `Utf16Range` | 型 | `std.text` |
+| `Utf8ByteRange` | 型 | `std.text` |
+| `Utf8Decoder` | 型 | `std.text` |
+| `Uuid` | 型 | `std.errors.diagnostic` |
+| `UuidError` | 型 | `std.identity.uuid` |
+| `UuidError.InvalidEncoding` | 値の種類 | `std.identity.uuid` |
+| `UuidError.InvalidLength` | 値の種類 | `std.identity.uuid` |
+| `UuidError.InvalidVariant` | 値の種類 | `std.identity.uuid` |
+| `UuidError.InvalidVersion` | 値の種類 | `std.identity.uuid` |
+| `UuidStyle` | 型 | `std.identity.uuid` |
+| `UuidStyle.Hyphenated` | 値の種類 | `std.identity.uuid` |
+| `UuidStyle.Simple` | 値の種類 | `std.identity.uuid` |
+| `ValidatedManifest` | 型 | `profile.package` |
+| `ValidationError` | 型 | `errors` |
+| `ValueDecoder` | 型 | `std.system.cli` |
+| `VarianceOptions` | 型 | `official.math` |
+| `VerifiedArtifact` | 型 | `profile.package` |
+| `VersionReq` | 型 | `profile.package` |
+| `WaitOptions` | 型 | `std.platform` |
+| `WatchEvent` | 型 | `std.io` |
+| `WatchEvent.Created` | 値の種類 | `std.io` |
+| `WatchEvent.Deleted` | 値の種類 | `std.io` |
+| `WatchEvent.Modified` | 値の種類 | `std.io` |
+| `WatchEvent.RescanRequired` | 値の種類 | `std.io` |
+| `WatchLimits` | 型 | `std.io` |
+| `WatchStop` | 型 | `std.io` |
+| `Watcher` | 型 | `std.io` |
+| `WebError` | 型 | `profile.web` |
+| `WebErrorKind` | 型 | `profile.web` |
+| `WebErrorKind.Aborted` | 値の種類 | `profile.web` |
+| `WebErrorKind.BodyConsumed` | 値の種類 | `profile.web` |
+| `WebErrorKind.CapabilityDenied` | 値の種類 | `profile.web` |
+| `WebErrorKind.InvalidValue` | 値の種類 | `profile.web` |
+| `WebErrorKind.LimitExceeded` | 値の種類 | `profile.web` |
+| `WebErrorKind.ProviderFailure` | 値の種類 | `profile.web` |
+| `WebRequest` | 型 | `profile.web` |
+| `WebResponse` | 型 | `profile.web` |
+| `WebSocket` | 型 | `official.net` |
+| `WebSocketError` | 型 | `official.net` |
+| `WebSocketOptions` | 型 | `official.net` |
+| `WebStorage` | 型 | `profile.web` |
+| `WeightError` | 型 | `std.random` |
+| `WeightError.Empty` | 値の種類 | `std.random` |
+| `WeightError.NegativeWeight` | 値の種類 | `std.random` |
+| `WeightError.Overflow` | 値の種類 | `std.random` |
+| `WeightError.RngUnavailable` | 値の種類 | `std.random` |
+| `WeightError.ZeroTotal` | 値の種類 | `std.random` |
+| `Window` | 型 | `profile.gui` |
+| `WindowKey` | 型 | `profile.gui` |
+| `WindowOptions` | 型 | `profile.gui` |
+| `Worker` | 型 | `profile.service` |
+| `WorkerError` | 型 | `profile.service` |
+| `WorkerErrorKind` | 型 | `profile.service` |
+| `WorkerErrorKind.DeadlineExceeded` | 値の種類 | `profile.service` |
+| `WorkerErrorKind.ProviderFailure` | 値の種類 | `profile.service` |
+| `WorkerErrorKind.StartFailed` | 値の種類 | `profile.service` |
+| `WorkerErrorKind.Stopped` | 値の種類 | `profile.service` |
+| `WriteGuard` | 型 | `std.concurrency` |
+| `Writer` | 型 | `std.io` |
+| `ZonedDateTime` | 型 | `official.time` |
+| `base.intrinsics.Held` | 型 | `base.intrinsics` |
+| `base.intrinsics.as_const` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.atomic_compare_exchange` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.atomic_exchange` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.atomic_fetch_add` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.atomic_fetch_and` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.atomic_fetch_or` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.atomic_fetch_sub` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.atomic_fetch_xor` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.atomic_load` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.atomic_store` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.cast` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.cast_mut` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.hold` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.is_null` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.load_field_unchecked` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.load_unchecked` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.null` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.null_mut` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.offset` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.offset_mut` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.read_held` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.store_field_unchecked` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.store_unchecked` | 関数・値 | `base.intrinsics` |
+| `base.intrinsics.take_held` | 関数・値 | `base.intrinsics` |
+| `official.archive.close` | 関数・値 | `official.archive` |
+| `official.archive.compress` | 関数・値 | `official.archive` |
+| `official.archive.create` | 関数・値 | `official.archive` |
+| `official.archive.decompress` | 関数・値 | `official.archive` |
+| `official.archive.entries` | 関数・値 | `official.archive` |
+| `official.archive.extract` | 関数・値 | `official.archive` |
+| `official.archive.open` | 関数・値 | `official.archive` |
+| `official.db.acquire` | 関数・値 | `official.db` |
+| `official.db.close` | 関数・値 | `official.db` |
+| `official.db.connect` | 関数・値 | `official.db` |
+| `official.db.health` | 関数・値 | `official.db` |
+| `official.db.pool` | 関数・値 | `official.db` |
+| `official.db.query.bind` | 関数・値 | `official.db.query` |
+| `official.db.query.close` | 関数・値 | `official.db.query` |
+| `official.db.query.decode` | 関数・値 | `official.db.query` |
+| `official.db.query.execute` | 関数・値 | `official.db.query` |
+| `official.db.query.execute_with_args` | 関数・値 | `official.db.query` |
+| `official.db.query.get` | 関数・値 | `official.db.query` |
+| `official.db.query.get_bytes` | 関数・値 | `official.db.query` |
+| `official.db.query.next` | 関数・値 | `official.db.query` |
+| `official.db.query.parameter` | 関数・値 | `official.db.query` |
+| `official.db.query.prepare` | 関数・値 | `official.db.query` |
+| `official.db.query.query` | 関数・値 | `official.db.query` |
+| `official.db.query.query_with_args` | 関数・値 | `official.db.query` |
+| `official.db.register_driver` | 関数・値 | `official.db` |
+| `official.db.release` | 関数・値 | `official.db` |
+| `official.db.secret_text` | 関数・値 | `official.db` |
+| `official.db.transaction.begin` | 関数・値 | `official.db.transaction` |
+| `official.db.transaction.commit` | 関数・値 | `official.db.transaction` |
+| `official.db.transaction.rollback` | 関数・値 | `official.db.transaction` |
+| `official.db.transaction.rollback_to` | 関数・値 | `official.db.transaction` |
+| `official.db.transaction.savepoint` | 関数・値 | `official.db.transaction` |
+| `official.db.transaction.with_transaction` | 関数・値 | `official.db.transaction` |
+| `official.encode.mime.finish` | 関数・値 | `official.encode.mime` |
+| `official.encode.mime.format_media_type` | 関数・値 | `official.encode.mime` |
+| `official.encode.mime.multipart` | 関数・値 | `official.encode.mime` |
+| `official.encode.mime.next_part` | 関数・値 | `official.encode.mime` |
+| `official.encode.mime.parse_media_type` | 関数・値 | `official.encode.mime` |
+| `official.encode.mime.reader` | 関数・値 | `official.encode.mime` |
+| `official.encode.mime.write_part` | 関数・値 | `official.encode.mime` |
+| `official.encode.toml.decode` | 関数・値 | `official.encode.toml` |
+| `official.encode.toml.encode` | 関数・値 | `official.encode.toml` |
+| `official.locale.collator` | 関数・値 | `official.locale` |
+| `official.locale.compare` | 関数・値 | `official.locale` |
+| `official.locale.data_version` | 関数・値 | `official.locale` |
+| `official.locale.format_message` | 関数・値 | `official.locale` |
+| `official.locale.format_message_with_resolution` | 関数・値 | `official.locale` |
+| `official.locale.parse` | 関数・値 | `official.locale` |
+| `official.locale.plural_category` | 関数・値 | `official.locale` |
+| `official.locale.system` | 関数・値 | `official.locale` |
+| `official.math.array.broadcast` | 関数・値 | `official.math` |
+| `official.math.correlation` | 関数・値 | `official.math` |
+| `official.math.map` | 関数・値 | `official.math` |
+| `official.math.mean` | 関数・値 | `official.math` |
+| `official.math.quantile` | 関数・値 | `official.math` |
+| `official.math.reduce` | 関数・値 | `official.math` |
+| `official.math.variance` | 関数・値 | `official.math` |
+| `official.net.http.body` | 関数・値 | `official.net.http` |
+| `official.net.http.body_stream` | 関数・値 | `official.net.http` |
+| `official.net.http.client` | 関数・値 | `official.net.http` |
+| `official.net.http.close` | 関数・値 | `official.net.http` |
+| `official.net.http.get` | 関数・値 | `official.net.http` |
+| `official.net.http.get_json` | 関数・値 | `official.net.http` |
+| `official.net.http.header` | 関数・値 | `official.net.http` |
+| `official.net.http.query` | 関数・値 | `official.net.http` |
+| `official.net.http.read_body` | 関数・値 | `official.net.http` |
+| `official.net.http.request` | 関数・値 | `official.net.http` |
+| `official.net.http.send` | 関数・値 | `official.net.http` |
+| `official.net.tls.client` | 関数・値 | `official.net.tls` |
+| `official.net.tls.close` | 関数・値 | `official.net.tls` |
+| `official.net.tls.connect` | 関数・値 | `official.net.tls` |
+| `official.net.tls.negotiated_protocol` | 関数・値 | `official.net.tls` |
+| `official.net.tls.peer_certificate` | 関数・値 | `official.net.tls` |
+| `official.net.websocket.close` | 関数・値 | `official.net.websocket` |
+| `official.net.websocket.connect` | 関数・値 | `official.net.websocket` |
+| `official.net.websocket.ping` | 関数・値 | `official.net.websocket` |
+| `official.net.websocket.receive` | 関数・値 | `official.net.websocket` |
+| `official.net.websocket.send` | 関数・値 | `official.net.websocket` |
+| `official.net.websocket.upgrade` | 関数・値 | `official.net.websocket` |
+| `official.observe.bridge.detach` | 関数・値 | `official.observe` |
+| `official.observe.bridge.diagnostic_to_log` | 関数・値 | `official.observe` |
+| `official.observe.bridge.flush` | 関数・値 | `official.observe` |
+| `official.observe.bridge.install` | 関数・値 | `official.observe` |
+| `official.observe.bridge.log_to_trace` | 関数・値 | `official.observe` |
+| `official.observe.bridge.security_to_audit` | 関数・値 | `official.observe` |
+| `official.observe.metric.add` | 関数・値 | `official.observe` |
+| `official.observe.metric.counter` | 関数・値 | `official.observe` |
+| `official.observe.metric.histogram` | 関数・値 | `official.observe` |
+| `official.observe.metric.record` | 関数・値 | `official.observe` |
+| `official.observe.shutdown` | 関数・値 | `official.observe` |
+| `official.observe.trace.context` | 関数・値 | `official.observe` |
+| `official.observe.trace.event` | 関数・値 | `official.observe` |
+| `official.observe.trace.extract` | 関数・値 | `official.observe` |
+| `official.observe.trace.in_span` | 関数・値 | `official.observe` |
+| `official.observe.trace.inject` | 関数・値 | `official.observe` |
+| `official.observe.trace.span` | 関数・値 | `official.observe` |
+| `official.parse.tooling.concrete_tree` | 関数・値 | `official.parse` |
+| `official.parse.tooling.diagnostics` | 関数・値 | `official.parse` |
+| `official.parse.tooling.encode_publish_diagnostics` | 関数・値 | `official.parse` |
+| `official.parse.tooling.parse_document` | 関数・値 | `official.parse` |
+| `official.parse.tooling.source_map` | 関数・値 | `official.parse` |
+| `official.parse.tooling.update` | 関数・値 | `official.parse` |
+| `official.testing.CaseAttempt` | 型 | `official.testing` |
+| `official.testing.CasePolicy` | 型 | `official.testing` |
+| `official.testing.CaseReport` | 型 | `official.testing` |
+| `official.testing.CaseResult` | 型 | `official.testing` |
+| `official.testing.Counterexample` | 型 | `official.testing` |
+| `official.testing.TestFailure` | 型 | `official.testing` |
+| `official.testing.TestOptions` | 型 | `official.testing` |
+| `official.testing.TestReport` | 型 | `official.testing` |
+| `official.testing.benchmark.benchmark` | 関数・値 | `official.testing` |
+| `official.testing.doctest.discover` | 関数・値 | `official.testing` |
+| `official.testing.doctest.run` | 関数・値 | `official.testing` |
+| `official.testing.doctest.run_cases` | 関数・値 | `official.testing` |
+| `official.testing.fuzz.target` | 関数・値 | `official.testing` |
+| `official.testing.property.property` | 関数・値 | `official.testing` |
+| `official.testing.property.property_with_shrink` | 関数・値 | `official.testing` |
+| `official.testing.property.run` | 関数・値 | `official.testing` |
+| `official.testing.property.run_cases` | 関数・値 | `official.testing` |
+| `official.testing.snapshot.assert_snapshot` | 関数・値 | `official.testing` |
+| `official.text.regex.captures` | 関数・値 | `official.text` |
+| `official.text.regex.compile` | 関数・値 | `official.text` |
+| `official.text.regex.find` | 関数・値 | `official.text` |
+| `official.text.regex.is_match` | 関数・値 | `official.text` |
+| `official.text.regex.options.default` | 関数・値 | `official.text` |
+| `official.text.regex.replace` | 関数・値 | `official.text` |
+| `official.text.regex.run_mode.default` | 関数・値 | `official.text` |
+| `official.text.regex.to_diagnostic` | 関数・値 | `official.text` |
+| `official.text.template.compile` | 関数・値 | `official.text` |
+| `official.text.template.compile_with_filters` | 関数・値 | `official.text` |
+| `official.text.template.filters.empty` | 関数・値 | `official.text` |
+| `official.text.template.filters.register_pure` | 関数・値 | `official.text` |
+| `official.text.template.render` | 関数・値 | `official.text` |
+| `official.text.template.render_to_sink` | 関数・値 | `official.text` |
+| `official.text.template.to_diagnostic` | 関数・値 | `official.text` |
+| `official.time.civil.database_version` | 関数・値 | `official.time` |
+| `official.time.civil.format_iso8601` | 関数・値 | `official.time` |
+| `official.time.civil.format_localized` | 関数・値 | `official.time` |
+| `official.time.civil.in_zone` | 関数・値 | `official.time` |
+| `official.time.civil.load_zone` | 関数・値 | `official.time` |
+| `official.time.civil.local_datetime` | 関数・値 | `official.time` |
+| `official.time.civil.locale_data_version` | 関数・値 | `official.time` |
+| `official.time.civil.parse_rfc3339` | 関数・値 | `official.time` |
+| `official.time.civil.resolve_local` | 関数・値 | `official.time` |
+| `official.time.civil.to_timestamp` | 関数・値 | `official.time` |
+| `profile.audio.adjust` | 関数・値 | `profile.audio` |
+| `profile.audio.apply_mix` | 関数・値 | `profile.audio` |
+| `profile.audio.block_clip` | 関数・値 | `profile.audio` |
+| `profile.audio.bus_gain` | 関数・値 | `profile.audio` |
+| `profile.audio.check_graph` | 関数・値 | `profile.audio` |
+| `profile.audio.close` | 関数・値 | `profile.audio` |
+| `profile.audio.connect_output` | 関数・値 | `profile.audio` |
+| `profile.audio.control` | 関数・値 | `profile.audio` |
+| `profile.audio.decode` | 関数・値 | `profile.audio` |
+| `profile.audio.disconnect_output` | 関数・値 | `profile.audio` |
+| `profile.audio.duck` | 関数・値 | `profile.audio` |
+| `profile.audio.finish_input` | 関数・値 | `profile.audio` |
+| `profile.audio.input_level` | 関数・値 | `profile.audio` |
+| `profile.audio.next_frame` | 関数・値 | `profile.audio` |
+| `profile.audio.offline` | 関数・値 | `profile.audio` |
+| `profile.audio.open_track` | 関数・値 | `profile.audio` |
+| `profile.audio.pause_track` | 関数・値 | `profile.audio` |
+| `profile.audio.play` | 関数・値 | `profile.audio` |
+| `profile.audio.poll` | 関数・値 | `profile.audio` |
+| `profile.audio.pump` | 関数・値 | `profile.audio` |
+| `profile.audio.queue_output` | 関数・値 | `profile.audio` |
+| `profile.audio.read_block` | 関数・値 | `profile.audio` |
+| `profile.audio.release` | 関数・値 | `profile.audio` |
+| `profile.audio.remove_track` | 関数・値 | `profile.audio` |
+| `profile.audio.render_wav` | 関数・値 | `profile.audio` |
+| `profile.audio.save_take` | 関数・値 | `profile.audio` |
+| `profile.audio.seek_track` | 関数・値 | `profile.audio` |
+| `profile.audio.start_input` | 関数・値 | `profile.audio` |
+| `profile.audio.stop` | 関数・値 | `profile.audio` |
+| `profile.audio.stop_all` | 関数・値 | `profile.audio` |
+| `profile.audio.synth` | 関数・値 | `profile.audio` |
+| `profile.audio.track_position` | 関数・値 | `profile.audio` |
+| `profile.audio.wait_output` | 関数・値 | `profile.audio` |
+| `profile.audio.wake_at_remaining` | 関数・値 | `profile.audio` |
+| `profile.audio.waveform` | 関数・値 | `profile.audio` |
+| `profile.audio.write_chunk` | 関数・値 | `profile.audio` |
+| `profile.gpu.affine_into` | 関数・値 | `profile.gpu` |
+| `profile.gpu.close` | 関数・値 | `profile.gpu` |
+| `profile.gpu.devices` | 関数・値 | `profile.gpu` |
+| `profile.gpu.download` | 関数・値 | `profile.gpu` |
+| `profile.gpu.open` | 関数・値 | `profile.gpu` |
+| `profile.gpu.submit` | 関数・値 | `profile.gpu` |
+| `profile.gpu.upload` | 関数・値 | `profile.gpu` |
+| `profile.gpu.wait` | 関数・値 | `profile.gpu` |
+| `profile.gpu.with_device` | 関数・値 | `profile.gpu` |
+| `profile.gpu.zeros` | 関数・値 | `profile.gpu` |
+| `profile.gui.accessibility` | 関数・値 | `profile.gui` |
+| `profile.gui.activate` | 関数・値 | `profile.gui` |
+| `profile.gui.application` | 関数・値 | `profile.gui` |
+| `profile.gui.clipboard` | 関数・値 | `profile.gui` |
+| `profile.gui.close` | 関数・値 | `profile.gui` |
+| `profile.gui.compose` | 関数・値 | `profile.gui` |
+| `profile.gui.configure_game` | 関数・値 | `profile.gui` |
+| `profile.gui.controls` | 関数・値 | `profile.gui` |
+| `profile.gui.dispatch` | 関数・値 | `profile.gui` |
+| `profile.gui.events` | 関数・値 | `profile.gui` |
+| `profile.gui.fill` | 関数・値 | `profile.gui` |
+| `profile.gui.game_frame` | 関数・値 | `profile.gui` |
+| `profile.gui.layer` | 関数・値 | `profile.gui` |
+| `profile.gui.notify` | 関数・値 | `profile.gui` |
+| `profile.gui.paint_image` | 関数・値 | `profile.gui` |
+| `profile.gui.paint_scene` | 関数・値 | `profile.gui` |
+| `profile.gui.paint_text` | 関数・値 | `profile.gui` |
+| `profile.gui.receive` | 関数・値 | `profile.gui` |
+| `profile.gui.redraw` | 関数・値 | `profile.gui` |
+| `profile.gui.request_close` | 関数・値 | `profile.gui` |
+| `profile.gui.resolve_close` | 関数・値 | `profile.gui` |
+| `profile.gui.select_renderer` | 関数・値 | `profile.gui` |
+| `profile.gui.set_revision` | 関数・値 | `profile.gui` |
+| `profile.gui.stop_game` | 関数・値 | `profile.gui` |
+| `profile.gui.tree` | 関数・値 | `profile.gui` |
+| `profile.gui.window` | 関数・値 | `profile.gui` |
+| `profile.gui.window_key` | 関数・値 | `profile.gui` |
+| `profile.gui.with_frame` | 関数・値 | `profile.gui` |
+| `profile.host.capability.instantiate` | 関数・値 | `profile.host.capability` |
+| `profile.host.capability.manifest` | 関数・値 | `profile.host.capability` |
+| `profile.host.capability.shutdown` | 関数・値 | `profile.host.capability` |
+| `profile.host.event.create_loop` | 関数・値 | `profile.host.event` |
+| `profile.host.event.post` | 関数・値 | `profile.host.event` |
+| `profile.host.event.receive` | 関数・値 | `profile.host.event` |
+| `profile.host.event.resume` | 関数・値 | `profile.host.event` |
+| `profile.host.event.suspend` | 関数・値 | `profile.host.event` |
+| `profile.host.event.terminate` | 関数・値 | `profile.host.event` |
+| `profile.media.decode` | 関数・値 | `profile.media` |
+| `profile.media.decoder` | 関数・値 | `profile.media` |
+| `profile.media.decoders` | 関数・値 | `profile.media` |
+| `profile.media.finish` | 関数・値 | `profile.media` |
+| `profile.net.local.bind` | 関数・値 | `profile.net.local` |
+| `profile.net.local.connect` | 関数・値 | `profile.net.local` |
+| `profile.net.tcp.accept` | 関数・値 | `profile.net.tcp` |
+| `profile.net.tcp.bind` | 関数・値 | `profile.net.tcp` |
+| `profile.net.tcp.close` | 関数・値 | `profile.net.tcp` |
+| `profile.net.tcp.connect` | 関数・値 | `profile.net.tcp` |
+| `profile.net.tcp.local_address` | 関数・値 | `profile.net.tcp` |
+| `profile.net.tcp.read` | 関数・値 | `profile.net.tcp` |
+| `profile.net.tcp.shutdown` | 関数・値 | `profile.net.tcp` |
+| `profile.net.tcp.write` | 関数・値 | `profile.net.tcp` |
+| `profile.net.udp.bind` | 関数・値 | `profile.net.udp` |
+| `profile.net.udp.close` | 関数・値 | `profile.net.udp` |
+| `profile.net.udp.local_address` | 関数・値 | `profile.net.udp` |
+| `profile.net.udp.receive_from` | 関数・値 | `profile.net.udp` |
+| `profile.net.udp.send_to` | 関数・値 | `profile.net.udp` |
+| `profile.package.fetch.cleanup_partial` | 関数・値 | `profile.package.fetch` |
+| `profile.package.fetch.extract` | 関数・値 | `profile.package.fetch` |
+| `profile.package.fetch.fetch` | 関数・値 | `profile.package.fetch` |
+| `profile.package.fetch.find_offline` | 関数・値 | `profile.package.fetch` |
+| `profile.package.fetch.find_offline_with_evidence` | 関数・値 | `profile.package.fetch` |
+| `profile.package.fetch.store` | 関数・値 | `profile.package.fetch` |
+| `profile.package.fetch.store_with_evidence` | 関数・値 | `profile.package.fetch` |
+| `profile.package.fetch.verify` | 関数・値 | `profile.package.fetch` |
+| `profile.package.index_from_json` | 関数・値 | `profile.package` |
+| `profile.package.lock` | 関数・値 | `profile.package` |
+| `profile.package.lock_from_json` | 関数・値 | `profile.package` |
+| `profile.package.lock_json` | 関数・値 | `profile.package` |
+| `profile.package.read_manifest` | 関数・値 | `profile.package` |
+| `profile.package.resolve` | 関数・値 | `profile.package` |
+| `profile.package.resolve_with_lock` | 関数・値 | `profile.package` |
+| `profile.package.security.advisories` | 関数・値 | `profile.package.security` |
+| `profile.package.security.deprecate` | 関数・値 | `profile.package.security` |
+| `profile.package.security.minimum_safe_version` | 関数・値 | `profile.package.security` |
+| `profile.package.security.mutation_result` | 関数・値 | `profile.package.security` |
+| `profile.package.security.promote` | 関数・値 | `profile.package.security` |
+| `profile.package.security.restore` | 関数・値 | `profile.package.security` |
+| `profile.package.security.verify_provenance` | 関数・値 | `profile.package.security` |
+| `profile.package.security.yank` | 関数・値 | `profile.package.security` |
+| `profile.package.update` | 関数・値 | `profile.package` |
+| `profile.package.validate` | 関数・値 | `profile.package` |
+| `profile.package.verify_profile` | 関数・値 | `profile.package` |
+| `profile.package.write_lockfile` | 関数・値 | `profile.package` |
+| `profile.service.form.require_one` | 関数・値 | `profile.service` |
+| `profile.service.http.ResponseStatus.from_int` | 関数・値 | `profile.service` |
+| `profile.service.http.close` | 関数・値 | `profile.service` |
+| `profile.service.http.form` | 関数・値 | `profile.service` |
+| `profile.service.http.get` | 関数・値 | `profile.service` |
+| `profile.service.http.header` | 関数・値 | `profile.service` |
+| `profile.service.http.html` | 関数・値 | `profile.service` |
+| `profile.service.http.input_error` | 関数・値 | `profile.service` |
+| `profile.service.http.json` | 関数・値 | `profile.service` |
+| `profile.service.http.json_body` | 関数・値 | `profile.service` |
+| `profile.service.http.listen` | 関数・値 | `profile.service` |
+| `profile.service.http.post` | 関数・値 | `profile.service` |
+| `profile.service.http.query` | 関数・値 | `profile.service` |
+| `profile.service.http.read_body` | 関数・値 | `profile.service` |
+| `profile.service.http.redirect` | 関数・値 | `profile.service` |
+| `profile.service.http.route` | 関数・値 | `profile.service` |
+| `profile.service.http.router` | 関数・値 | `profile.service` |
+| `profile.service.http.routes` | 関数・値 | `profile.service` |
+| `profile.service.http.safe_options` | 関数・値 | `profile.service` |
+| `profile.service.http.serve` | 関数・値 | `profile.service` |
+| `profile.service.http.serve_at` | 関数・値 | `profile.service` |
+| `profile.service.http.text` | 関数・値 | `profile.service` |
+| `profile.service.lifecycle.await_stopped` | 関数・値 | `profile.service` |
+| `profile.service.lifecycle.begin_drain` | 関数・値 | `profile.service` |
+| `profile.service.lifecycle.controller` | 関数・値 | `profile.service` |
+| `profile.service.lifecycle.mark_ready` | 関数・値 | `profile.service` |
+| `profile.service.lifecycle.readiness` | 関数・値 | `profile.service` |
+| `profile.service.lifecycle.request_shutdown` | 関数・値 | `profile.service` |
+| `profile.service.supervisor.child` | 関数・値 | `profile.service` |
+| `profile.service.supervisor.events` | 関数・値 | `profile.service` |
+| `profile.service.supervisor.restart` | 関数・値 | `profile.service` |
+| `profile.service.supervisor.shutdown` | 関数・値 | `profile.service` |
+| `profile.service.supervisor.start_child` | 関数・値 | `profile.service` |
+| `profile.service.supervisor.status` | 関数・値 | `profile.service` |
+| `profile.service.supervisor.stop_child` | 関数・値 | `profile.service` |
+| `profile.service.supervisor.supervisor` | 関数・値 | `profile.service` |
+| `profile.system.signal.cancellation` | 関数・値 | `profile.system.signal` |
+| `profile.system.signal.close` | 関数・値 | `profile.system.signal` |
+| `profile.system.signal.receive` | 関数・値 | `profile.system.signal` |
+| `profile.system.signal.restore` | 関数・値 | `profile.system.signal` |
+| `profile.system.signal.subscribe` | 関数・値 | `profile.system.signal` |
+| `profile.system.signal.termination` | 関数・値 | `profile.system.signal` |
+| `profile.web.abort` | 関数・値 | `profile.web` |
+| `profile.web.body_stream` | 関数・値 | `profile.web` |
+| `profile.web.clone` | 関数・値 | `profile.web` |
+| `profile.web.fetch` | 関数・値 | `profile.web` |
+| `profile.web.load` | 関数・値 | `profile.web` |
+| `profile.web.parse_url` | 関数・値 | `profile.web` |
+| `profile.web.storage` | 関数・値 | `profile.web` |
+| `profile.web.store` | 関数・値 | `profile.web` |
+| `std.collections.array.map` | 関数・値 | `std.collections.array` |
+| `std.collections.buffer.borrow_at` | 関数・値 | `std.collections.buffer` |
+| `std.collections.buffer.freeze` | 関数・値 | `std.collections.buffer` |
+| `std.collections.buffer.from_iter` | 関数・値 | `std.collections.buffer` |
+| `std.collections.buffer.generate` | 関数・値 | `std.collections.buffer` |
+| `std.collections.buffer.get` | 関数・値 | `std.collections.buffer` |
+| `std.collections.buffer.len` | 関数・値 | `std.collections.buffer` |
+| `std.collections.buffer.max_by_key` | 関数・値 | `std.collections.buffer` |
+| `std.collections.buffer.new` | 関数・値 | `std.collections.buffer` |
+| `std.collections.buffer.pop` | 関数・値 | `std.collections.buffer` |
+| `std.collections.buffer.push` | 関数・値 | `std.collections.buffer` |
+| `std.collections.buffer.read_at` | 関数・値 | `std.collections.buffer` |
+| `std.collections.buffer.reserve` | 関数・値 | `std.collections.buffer` |
+| `std.collections.buffer.set` | 関数・値 | `std.collections.buffer` |
+| `std.collections.buffer.share` | 関数・値 | `std.collections.buffer` |
+| `std.collections.buffer.shrink_to_fit` | 関数・値 | `std.collections.buffer` |
+| `std.collections.buffer.swap` | 関数・値 | `std.collections.buffer` |
+| `std.collections.buffer.view` | 関数・値 | `std.collections.buffer` |
+| `std.collections.buffer.with_capacity` | 関数・値 | `std.collections.buffer` |
+| `std.collections.iter.IntoIter` | 型 | `std.collections.iter` |
+| `std.collections.iter.all` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.any` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.chunks` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.collect` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.collect_buffer` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.collect_list` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.collect_map` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.collect_set` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.collect_table` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.drop` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.empty` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.enumerate` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.filter` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.find` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.flat_map` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.fold` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.from_generator` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.map` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.max_with_key` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.once` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.range` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.take` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.try_collect` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.try_fold` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.try_unfold` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.unfold` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.windows` | 関数・値 | `std.collections.iter` |
+| `std.collections.iter.zip` | 関数・値 | `std.collections.iter` |
+| `std.collections.list.any` | 関数・値 | `std.collections.list` |
+| `std.collections.list.append` | 関数・値 | `std.collections.list` |
+| `std.collections.list.contains` | 関数・値 | `std.collections.list` |
+| `std.collections.list.empty` | 関数・値 | `std.collections.list` |
+| `std.collections.list.filter` | 関数・値 | `std.collections.list` |
+| `std.collections.list.find_index` | 関数・値 | `std.collections.list` |
+| `std.collections.list.fold` | 関数・値 | `std.collections.list` |
+| `std.collections.list.for_each` | 関数・値 | `std.collections.list` |
+| `std.collections.list.from_iter` | 関数・値 | `std.collections.list` |
+| `std.collections.list.get` | 関数・値 | `std.collections.list` |
+| `std.collections.list.head` | 関数・値 | `std.collections.list` |
+| `std.collections.list.insert` | 関数・値 | `std.collections.list` |
+| `std.collections.list.is_empty` | 関数・値 | `std.collections.list` |
+| `std.collections.list.iter` | 関数・値 | `std.collections.list` |
+| `std.collections.list.len` | 関数・値 | `std.collections.list` |
+| `std.collections.list.length` | 関数・値 | `std.collections.list` |
+| `std.collections.list.map` | 関数・値 | `std.collections.list` |
+| `std.collections.list.pop_back` | 関数・値 | `std.collections.list` |
+| `std.collections.list.pop_front` | 関数・値 | `std.collections.list` |
+| `std.collections.list.push_back` | 関数・値 | `std.collections.list` |
+| `std.collections.list.push_front` | 関数・値 | `std.collections.list` |
+| `std.collections.list.range` | 関数・値 | `std.collections.list` |
+| `std.collections.list.remove` | 関数・値 | `std.collections.list` |
+| `std.collections.list.reverse` | 関数・値 | `std.collections.list` |
+| `std.collections.list.singleton` | 関数・値 | `std.collections.list` |
+| `std.collections.list.slice` | 関数・値 | `std.collections.list` |
+| `std.collections.list.sort_by` | 関数・値 | `std.collections.list` |
+| `std.collections.list.to_iter` | 関数・値 | `std.collections.list` |
+| `std.collections.list.zip` | 関数・値 | `std.collections.list` |
+| `std.collections.map.contains` | 関数・値 | `std.collections.map` |
+| `std.collections.map.contains_key` | 関数・値 | `std.collections.map` |
+| `std.collections.map.empty` | 関数・値 | `std.collections.map` |
+| `std.collections.map.empty_map` | 関数・値 | `std.collections.map` |
+| `std.collections.map.from_list` | 関数・値 | `std.collections.map` |
+| `std.collections.map.from_pairs` | 関数・値 | `std.collections.map` |
+| `std.collections.map.get` | 関数・値 | `std.collections.map` |
+| `std.collections.map.insert` | 関数・値 | `std.collections.map` |
+| `std.collections.map.keys` | 関数・値 | `std.collections.map` |
+| `std.collections.map.len` | 関数・値 | `std.collections.map` |
+| `std.collections.map.merge` | 関数・値 | `std.collections.map` |
+| `std.collections.map.remove` | 関数・値 | `std.collections.map` |
+| `std.collections.map.to_list` | 関数・値 | `std.collections.map` |
+| `std.collections.map.update` | 関数・値 | `std.collections.map` |
+| `std.collections.map.values` | 関数・値 | `std.collections.map` |
+| `std.collections.queue.len` | 関数・値 | `std.collections.queue` |
+| `std.collections.queue.new` | 関数・値 | `std.collections.queue` |
+| `std.collections.queue.pop_front` | 関数・値 | `std.collections.queue` |
+| `std.collections.queue.push_back` | 関数・値 | `std.collections.queue` |
+| `std.collections.read_view.borrow_at` | 関数・値 | `std.collections.read_view` |
+| `std.collections.read_view.get` | 関数・値 | `std.collections.read_view` |
+| `std.collections.read_view.len` | 関数・値 | `std.collections.read_view` |
+| `std.collections.set.contains` | 関数・値 | `std.collections.set` |
+| `std.collections.set.difference` | 関数・値 | `std.collections.set` |
+| `std.collections.set.empty` | 関数・値 | `std.collections.set` |
+| `std.collections.set.empty_set` | 関数・値 | `std.collections.set` |
+| `std.collections.set.from_list` | 関数・値 | `std.collections.set` |
+| `std.collections.set.insert` | 関数・値 | `std.collections.set` |
+| `std.collections.set.intersection` | 関数・値 | `std.collections.set` |
+| `std.collections.set.is_empty` | 関数・値 | `std.collections.set` |
+| `std.collections.set.len` | 関数・値 | `std.collections.set` |
+| `std.collections.set.to_list` | 関数・値 | `std.collections.set` |
+| `std.collections.set.union` | 関数・値 | `std.collections.set` |
+| `std.collections.slot.borrow` | 関数・値 | `std.collections.slot` |
+| `std.collections.slot.freeze` | 関数・値 | `std.collections.slot` |
+| `std.collections.slot.get` | 関数・値 | `std.collections.slot` |
+| `std.collections.slot.new` | 関数・値 | `std.collections.slot` |
+| `std.collections.slot.set` | 関数・値 | `std.collections.slot` |
+| `std.collections.slot.share` | 関数・値 | `std.collections.slot` |
+| `std.collections.table.contains_key` | 関数・値 | `std.collections.table` |
+| `std.collections.table.freeze` | 関数・値 | `std.collections.table` |
+| `std.collections.table.get` | 関数・値 | `std.collections.table` |
+| `std.collections.table.insert` | 関数・値 | `std.collections.table` |
+| `std.collections.table.iter` | 関数・値 | `std.collections.table` |
+| `std.collections.table.len` | 関数・値 | `std.collections.table` |
+| `std.collections.table.load_csv` | 関数・値 | `std.collections.table` |
+| `std.collections.table.load_csv_with_header` | 関数・値 | `std.collections.table` |
+| `std.collections.table.new_table` | 関数・値 | `std.collections.table` |
+| `std.collections.table.remove` | 関数・値 | `std.collections.table` |
+| `std.collections.table.share` | 関数・値 | `std.collections.table` |
+| `std.collections.table.update` | 関数・値 | `std.collections.table` |
+| `std.concurrency.atomic.compare_exchange` | 関数・値 | `std.concurrency.atomic` |
+| `std.concurrency.atomic.exchange` | 関数・値 | `std.concurrency.atomic` |
+| `std.concurrency.atomic.fetch_add` | 関数・値 | `std.concurrency.atomic` |
+| `std.concurrency.atomic.fetch_sub` | 関数・値 | `std.concurrency.atomic` |
+| `std.concurrency.atomic.load` | 関数・値 | `std.concurrency.atomic` |
+| `std.concurrency.atomic.new` | 関数・値 | `std.concurrency.atomic` |
+| `std.concurrency.atomic.store` | 関数・値 | `std.concurrency.atomic` |
+| `std.concurrency.channel.bounded` | 関数・値 | `std.concurrency.channel` |
+| `std.concurrency.channel.capacity` | 関数・値 | `std.concurrency.channel` |
+| `std.concurrency.channel.close` | 関数・値 | `std.concurrency.channel` |
+| `std.concurrency.channel.is_closed` | 関数・値 | `std.concurrency.channel` |
+| `std.concurrency.channel.receive` | 関数・値 | `std.concurrency.channel` |
+| `std.concurrency.channel.send` | 関数・値 | `std.concurrency.channel` |
+| `std.concurrency.channel.try_receive` | 関数・値 | `std.concurrency.channel` |
+| `std.concurrency.channel.try_send` | 関数・値 | `std.concurrency.channel` |
+| `std.concurrency.parallel.generate` | 関数・値 | `std.concurrency.parallel` |
+| `std.concurrency.parallel.reduce_chunks` | 関数・値 | `std.concurrency.parallel` |
+| `std.concurrency.parallel.reduce_range` | 関数・値 | `std.concurrency.parallel` |
+| `std.concurrency.plan.builder.add_source` | 関数・値 | `std.concurrency.plan.builder` |
+| `std.concurrency.plan.builder.add_step` | 関数・値 | `std.concurrency.plan.builder` |
+| `std.concurrency.plan.builder.connect` | 関数・値 | `std.concurrency.plan.builder` |
+| `std.concurrency.plan.builder.create` | 関数・値 | `std.concurrency.plan.builder` |
+| `std.concurrency.plan.builder.finish` | 関数・値 | `std.concurrency.plan.builder` |
+| `std.concurrency.plan.builder.order_before` | 関数・値 | `std.concurrency.plan.builder` |
+| `std.concurrency.plan.fail_on_error` | 関数・値 | `std.concurrency.plan` |
+| `std.concurrency.plan.flow` | 関数・値 | `std.concurrency.plan` |
+| `std.concurrency.plan.run` | 関数・値 | `std.concurrency.plan` |
+| `std.concurrency.plan.then_step` | 関数・値 | `std.concurrency.plan` |
+| `std.concurrency.plan.validate` | 関数・値 | `std.concurrency.plan` |
+| `std.concurrency.stream.buffer` | 関数・値 | `std.concurrency.stream` |
+| `std.concurrency.stream.cancel` | 関数・値 | `std.concurrency.stream` |
+| `std.concurrency.stream.close` | 関数・値 | `std.concurrency.stream` |
+| `std.concurrency.stream.collect` | 関数・値 | `std.concurrency.stream` |
+| `std.concurrency.stream.filter` | 関数・値 | `std.concurrency.stream` |
+| `std.concurrency.stream.from_iter` | 関数・値 | `std.concurrency.stream` |
+| `std.concurrency.stream.from_receiver` | 関数・値 | `std.concurrency.stream` |
+| `std.concurrency.stream.map` | 関数・値 | `std.concurrency.stream` |
+| `std.concurrency.stream.next` | 関数・値 | `std.concurrency.stream` |
+| `std.concurrency.stream.pipe` | 関数・値 | `std.concurrency.stream` |
+| `std.concurrency.stream.prefetch` | 関数・値 | `std.concurrency.stream` |
+| `std.concurrency.stream.request` | 関数・値 | `std.concurrency.stream` |
+| `std.concurrency.stream.stream_batch.completed` | 関数・値 | `std.concurrency.stream.stream_batch` |
+| `std.concurrency.stream.stream_batch.dropped` | 関数・値 | `std.concurrency.stream.stream_batch` |
+| `std.concurrency.stream.stream_batch.items` | 関数・値 | `std.concurrency.stream.stream_batch` |
+| `std.concurrency.stream.stream_batch.max_buffered` | 関数・値 | `std.concurrency.stream.stream_batch` |
+| `std.concurrency.stream.stream_batch.pending` | 関数・値 | `std.concurrency.stream.stream_batch` |
+| `std.concurrency.stream.with_plan` | 関数・値 | `std.concurrency.stream` |
+| `std.concurrency.sync.acquire` | 関数・値 | `std.concurrency.sync` |
+| `std.concurrency.sync.barrier` | 関数・値 | `std.concurrency.sync` |
+| `std.concurrency.sync.lock` | 関数・値 | `std.concurrency.sync` |
+| `std.concurrency.sync.mutex` | 関数・値 | `std.concurrency.sync` |
+| `std.concurrency.sync.once` | 関数・値 | `std.concurrency.sync` |
+| `std.concurrency.sync.read` | 関数・値 | `std.concurrency.sync` |
+| `std.concurrency.sync.rw_lock` | 関数・値 | `std.concurrency.sync` |
+| `std.concurrency.sync.semaphore` | 関数・値 | `std.concurrency.sync` |
+| `std.concurrency.sync.try_acquire` | 関数・値 | `std.concurrency.sync` |
+| `std.concurrency.sync.try_lock` | 関数・値 | `std.concurrency.sync` |
+| `std.concurrency.sync.try_read` | 関数・値 | `std.concurrency.sync` |
+| `std.concurrency.sync.try_write` | 関数・値 | `std.concurrency.sync` |
+| `std.concurrency.sync.wait` | 関数・値 | `std.concurrency.sync` |
+| `std.concurrency.sync.with_lock` | 関数・値 | `std.concurrency.sync` |
+| `std.concurrency.sync.with_permit` | 関数・値 | `std.concurrency.sync` |
+| `std.concurrency.sync.write` | 関数・値 | `std.concurrency.sync` |
+| `std.concurrency.task.cancel` | 関数・値 | `std.concurrency.task` |
+| `std.concurrency.task.cancellation` | 関数・値 | `std.concurrency.task` |
+| `std.concurrency.task.first_ok` | 関数・値 | `std.concurrency.task` |
+| `std.concurrency.task.first_success` | 関数・値 | `std.concurrency.task` |
+| `std.concurrency.task.race` | 関数・値 | `std.concurrency.task` |
+| `std.concurrency.task.race_cancel_remaining` | 関数・値 | `std.concurrency.task` |
+| `std.concurrency.task.race_index` | 関数・値 | `std.concurrency.task` |
+| `std.concurrency.task.restart_strategy.permanent` | 関数・値 | `std.concurrency.task.restart_strategy` |
+| `std.concurrency.task.result` | 関数・値 | `std.concurrency.task` |
+| `std.concurrency.task.retry` | 関数・値 | `std.concurrency.task` |
+| `std.concurrency.task.sleep` | 関数・値 | `std.concurrency.task` |
+| `std.concurrency.task.spawn_supervised` | 関数・値 | `std.concurrency.task` |
+| `std.concurrency.task.task_scope.cancel` | 関数・値 | `std.concurrency.task.task_scope` |
+| `std.concurrency.task.task_scope.join_all` | 関数・値 | `std.concurrency.task.task_scope` |
+| `std.concurrency.task.task_scope.spawn` | 関数・値 | `std.concurrency.task.task_scope` |
+| `std.concurrency.task.timeout` | 関数・値 | `std.concurrency.task` |
+| `std.concurrency.task.try_race` | 関数・値 | `std.concurrency.task` |
+| `std.concurrency.task.with_deadline` | 関数・値 | `std.concurrency.task` |
+| `std.concurrency.task.with_task_scope_options` | 関数・値 | `std.concurrency.task` |
+| `std.concurrency.task.yield_now` | 関数・値 | `std.concurrency.task` |
+| `std.crypto.digest.constant_time_equal` | 関数・値 | `std.crypto.digest` |
+| `std.crypto.digest.digest` | 関数・値 | `std.crypto.digest` |
+| `std.crypto.digest.finish` | 関数・値 | `std.crypto.digest` |
+| `std.crypto.digest.format` | 関数・値 | `std.crypto.digest` |
+| `std.crypto.digest.hasher` | 関数・値 | `std.crypto.digest` |
+| `std.crypto.digest.parse` | 関数・値 | `std.crypto.digest` |
+| `std.crypto.digest.update` | 関数・値 | `std.crypto.digest` |
+| `std.encode.base64.decode` | 関数・値 | `std.encode.base64` |
+| `std.encode.base64.encode` | 関数・値 | `std.encode.base64` |
+| `std.encode.binary.read` | 関数・値 | `std.encode.binary` |
+| `std.encode.binary.read_f32` | 関数・値 | `std.encode.binary` |
+| `std.encode.binary.read_f64` | 関数・値 | `std.encode.binary` |
+| `std.encode.binary.read_i16` | 関数・値 | `std.encode.binary` |
+| `std.encode.binary.read_i32` | 関数・値 | `std.encode.binary` |
+| `std.encode.binary.read_i64` | 関数・値 | `std.encode.binary` |
+| `std.encode.binary.read_i8` | 関数・値 | `std.encode.binary` |
+| `std.encode.binary.read_u16` | 関数・値 | `std.encode.binary` |
+| `std.encode.binary.read_u32` | 関数・値 | `std.encode.binary` |
+| `std.encode.binary.read_u64` | 関数・値 | `std.encode.binary` |
+| `std.encode.binary.write` | 関数・値 | `std.encode.binary` |
+| `std.encode.csv.read_record` | 関数・値 | `std.encode.csv` |
+| `std.encode.csv.reader` | 関数・値 | `std.encode.csv` |
+| `std.encode.csv.reader_with_mode` | 関数・値 | `std.encode.csv` |
+| `std.encode.csv.write_record` | 関数・値 | `std.encode.csv` |
+| `std.encode.hex.decode` | 関数・値 | `std.encode.hex` |
+| `std.encode.hex.encode` | 関数・値 | `std.encode.hex` |
+| `std.encode.json.array` | 関数・値 | `std.encode.json` |
+| `std.encode.json.as_bool` | 関数・値 | `std.encode.json` |
+| `std.encode.json.as_float` | 関数・値 | `std.encode.json` |
+| `std.encode.json.as_int` | 関数・値 | `std.encode.json` |
+| `std.encode.json.as_string` | 関数・値 | `std.encode.json` |
+| `std.encode.json.bool` | 関数・値 | `std.encode.json` |
+| `std.encode.json.decode` | 関数・値 | `std.encode.json` |
+| `std.encode.json.decoder` | 関数・値 | `std.encode.json` |
+| `std.encode.json.encode` | 関数・値 | `std.encode.json` |
+| `std.encode.json.encoder` | 関数・値 | `std.encode.json` |
+| `std.encode.json.fields` | 関数・値 | `std.encode.json` |
+| `std.encode.json.get` | 関数・値 | `std.encode.json` |
+| `std.encode.json.is_null` | 関数・値 | `std.encode.json` |
+| `std.encode.json.item` | 関数・値 | `std.encode.json` |
+| `std.encode.json.items` | 関数・値 | `std.encode.json` |
+| `std.encode.json.null` | 関数・値 | `std.encode.json` |
+| `std.encode.json.number` | 関数・値 | `std.encode.json` |
+| `std.encode.json.object` | 関数・値 | `std.encode.json` |
+| `std.encode.json.parse` | 関数・値 | `std.encode.json` |
+| `std.encode.json.read` | 関数・値 | `std.encode.json` |
+| `std.encode.json.string` | 関数・値 | `std.encode.json` |
+| `std.encode.json.stringify` | 関数・値 | `std.encode.json` |
+| `std.encode.json.write` | 関数・値 | `std.encode.json` |
+| `std.errors.diagnostic.add_hint` | 関数・値 | `std.errors.diagnostic` |
+| `std.errors.diagnostic.builder` | 関数・値 | `std.errors.diagnostic` |
+| `std.errors.diagnostic.emit` | 関数・値 | `std.errors.diagnostic` |
+| `std.errors.diagnostic.finish` | 関数・値 | `std.errors.diagnostic` |
+| `std.errors.diagnostic.from_error` | 関数・値 | `std.errors.diagnostic` |
+| `std.errors.diagnostic.from_str` | 関数・値 | `std.errors.diagnostic` |
+| `std.errors.diagnostic.hint_text` | 関数・値 | `std.errors.diagnostic` |
+| `std.errors.diagnostic.new_uuid` | 関数・値 | `std.errors.diagnostic` |
+| `std.errors.diagnostic.redact` | 関数・値 | `std.errors.diagnostic` |
+| `std.errors.diagnostic.render` | 関数・値 | `std.errors.diagnostic` |
+| `std.errors.diagnostic.with_cause` | 関数・値 | `std.errors.diagnostic` |
+| `std.errors.diagnostic.with_code` | 関数・値 | `std.errors.diagnostic` |
+| `std.errors.diagnostic.with_context` | 関数・値 | `std.errors.diagnostic` |
+| `std.errors.diagnostic.with_domain` | 関数・値 | `std.errors.diagnostic` |
+| `std.errors.diagnostic.with_severity` | 関数・値 | `std.errors.diagnostic` |
+| `std.errors.diagnostic.with_source` | 関数・値 | `std.errors.diagnostic` |
+| `std.errors.diagnostic.with_span` | 関数・値 | `std.errors.diagnostic` |
+| `std.errors.ensure` | 関数・値 | `std.errors` |
+| `std.errors.ensure_not_null` | 関数・値 | `std.errors` |
+| `std.errors.option.and_then` | 関数・値 | `std.errors.option` |
+| `std.errors.option.map` | 関数・値 | `std.errors.option` |
+| `std.errors.option.none` | 関数・値 | `std.errors.option` |
+| `std.errors.option.ok_or` | 関数・値 | `std.errors.option` |
+| `std.errors.option.some` | 関数・値 | `std.errors.option` |
+| `std.errors.result.and_then` | 関数・値 | `std.errors.result` |
+| `std.errors.result.err` | 関数・値 | `std.errors.result` |
+| `std.errors.result.is_err` | 関数・値 | `std.errors.result` |
+| `std.errors.result.is_ok` | 関数・値 | `std.errors.result` |
+| `std.errors.result.map` | 関数・値 | `std.errors.result` |
+| `std.errors.result.map_error` | 関数・値 | `std.errors.result` |
+| `std.errors.result.ok` | 関数・値 | `std.errors.result` |
+| `std.errors.result.unwrap_or` | 関数・値 | `std.errors.result` |
+| `std.identity.uuid.format` | 関数・値 | `std.identity.uuid` |
+| `std.identity.uuid.from_bytes` | 関数・値 | `std.identity.uuid` |
+| `std.identity.uuid.parse` | 関数・値 | `std.identity.uuid` |
+| `std.identity.uuid.to_bytes` | 関数・値 | `std.identity.uuid` |
+| `std.identity.uuid.v4` | 関数・値 | `std.identity.uuid` |
+| `std.identity.uuid.v7` | 関数・値 | `std.identity.uuid` |
+| `std.interop.c.bind_library` | 関数・値 | `std.interop.c` |
+| `std.interop.c.call_ffi` | 関数・値 | `std.interop.c` |
+| `std.interop.c.call_with_capability` | 関数・値 | `std.interop.c` |
+| `std.interop.c.dsl.bind_library` | 関数・値 | `std.interop.c.dsl` |
+| `std.interop.c.dsl.bind_verified` | 関数・値 | `std.interop.c.dsl` |
+| `std.interop.c.dsl.const_ptr` | 関数・値 | `std.interop.c.dsl` |
+| `std.interop.c.dsl.double` | 関数・値 | `std.interop.c.dsl` |
+| `std.interop.c.dsl.ffi_library.bind_fn` | 関数・値 | `std.interop.c.dsl.ffi_library` |
+| `std.interop.c.dsl.fn_sig` | 関数・値 | `std.interop.c.dsl` |
+| `std.interop.c.dsl.int` | 関数・値 | `std.interop.c.dsl` |
+| `std.interop.c.dsl.ptr` | 関数・値 | `std.interop.c.dsl` |
+| `std.interop.c.dsl.void` | 関数・値 | `std.interop.c.dsl` |
+| `std.interop.c.dsl.wrap` | 関数・値 | `std.interop.c.dsl` |
+| `std.interop.c.get_function` | 関数・値 | `std.interop.c` |
+| `std.interop.c.memory.COutputBuffer` | 型 | `std.interop.c.memory` |
+| `std.interop.c.memory.COutputError` | 型 | `std.interop.c.memory` |
+| `std.interop.c.memory.COutputError.CallFailed` | 値の種類 | `std.interop.c.memory` |
+| `std.interop.c.memory.COutputError.Capacity` | 値の種類 | `std.interop.c.memory` |
+| `std.interop.c.memory.COutputError.InvalidLength` | 値の種類 | `std.interop.c.memory` |
+| `std.interop.c.memory.COutputError.InvalidTerminator` | 値の種類 | `std.interop.c.memory` |
+| `std.interop.c.memory.COutputError.InvalidUtf8` | 値の種類 | `std.interop.c.memory` |
+| `std.interop.c.memory.ForeignPtr` | 型 | `std.interop.c.memory` |
+| `std.interop.c.memory.with_output` | 関数・値 | `std.interop.c.memory` |
+| `std.interop.c.raw.addr_of` | 関数・値 | `std.interop.c.raw` |
+| `std.interop.c.raw.bounds_check` | 関数・値 | `std.interop.c.raw` |
+| `std.interop.c.raw.check_alignment` | 関数・値 | `std.interop.c.raw` |
+| `std.interop.c.raw.copy_nonoverlapping` | 関数・値 | `std.interop.c.raw` |
+| `std.interop.c.raw.copy_to` | 関数・値 | `std.interop.c.raw` |
+| `std.interop.c.raw.debug_repr` | 関数・値 | `std.interop.c.raw` |
+| `std.interop.c.raw.fill` | 関数・値 | `std.interop.c.raw` |
+| `std.interop.c.raw.read` | 関数・値 | `std.interop.c.raw` |
+| `std.interop.c.raw.read_unaligned` | 関数・値 | `std.interop.c.raw` |
+| `std.interop.c.raw.require_non_null` | 関数・値 | `std.interop.c.raw` |
+| `std.interop.c.raw.span_from_raw_parts` | 関数・値 | `std.interop.c.raw` |
+| `std.interop.c.raw.span_split_at` | 関数・値 | `std.interop.c.raw` |
+| `std.interop.c.raw.write` | 関数・値 | `std.interop.c.raw` |
+| `std.interop.c.raw.write_unaligned` | 関数・値 | `std.interop.c.raw` |
+| `std.interop.c.string.CStrView` | 型 | `std.interop.c.string` |
+| `std.interop.c.string.CString` | 型 | `std.interop.c.string` |
+| `std.interop.c.string.CStringError` | 型 | `std.interop.c.string` |
+| `std.interop.c.string.CStringError.Capacity` | 値の種類 | `std.interop.c.string` |
+| `std.interop.c.string.CStringError.ExpiredView` | 値の種類 | `std.interop.c.string` |
+| `std.interop.c.string.CStringError.InteriorNul` | 値の種類 | `std.interop.c.string` |
+| `std.interop.c.string.CStringError.InvalidRange` | 値の種類 | `std.interop.c.string` |
+| `std.interop.c.string.CStringError.InvalidUtf8` | 値の種類 | `std.interop.c.string` |
+| `std.interop.c.string.CStringError.MissingTerminator` | 値の種類 | `std.interop.c.string` |
+| `std.interop.c.string.append` | 関数・値 | `std.interop.c.string` |
+| `std.interop.c.string.from_c_string` | 関数・値 | `std.interop.c.string` |
+| `std.interop.c.string.to_c_string` | 関数・値 | `std.interop.c.string` |
+| `std.interop.c.string.validate_nul_terminated` | 関数・値 | `std.interop.c.string` |
+| `std.interop.c.string.with_c_string` | 関数・値 | `std.interop.c.string` |
+| `std.interop.c.string.with_chars` | 関数・値 | `std.interop.c.string` |
+| `std.interop.c.string.with_edit` | 関数・値 | `std.interop.c.string` |
+| `std.interop.c.string.with_output` | 関数・値 | `std.interop.c.string` |
+| `std.interop.c.string.with_raw_view` | 関数・値 | `std.interop.c.string` |
+| `std.interop.c.string.with_view` | 関数・値 | `std.interop.c.string` |
+| `std.interop.c.types.c_char` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.c_double` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.c_float` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.c_int` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.c_long` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.c_longlong` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.c_schar` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.c_short` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.c_uchar` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.c_uint` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.c_ulong` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.c_ulonglong` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.c_ushort` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.int16_t` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.int32_t` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.int64_t` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.int8_t` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.ptrdiff_t` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.size_t` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.uint16_t` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.uint32_t` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.uint64_t` | 型 | `std.interop.c.types` |
+| `std.interop.c.types.uint8_t` | 型 | `std.interop.c.types` |
+| `std.interop.ffi.DynamicLibrary` | 型 | `std.interop.ffi` |
+| `std.interop.ffi.ForeignArena` | 型 | `std.interop.ffi` |
+| `std.interop.ffi.ForeignFunction` | 型 | `std.interop.ffi` |
+| `std.interop.ffi.ForeignLayout` | 型 | `std.interop.ffi` |
+| `std.interop.ffi.ForeignValue` | 型 | `std.interop.ffi` |
+| `std.interop.ffi.LibraryOptions` | 型 | `std.interop.ffi` |
+| `std.interop.ffi.LibraryOptions.Local` | 値の種類 | `std.interop.ffi` |
+| `std.interop.ffi.VerifiedForeignFunction` | 型 | `std.interop.ffi` |
+| `std.interop.ffi.arena` | 関数・値 | `std.interop.ffi` |
+| `std.interop.ffi.bind_verified` | 関数・値 | `std.interop.ffi` |
+| `std.interop.ffi.call` | 関数・値 | `std.interop.ffi` |
+| `std.interop.ffi.call_verified` | 関数・値 | `std.interop.ffi` |
+| `std.interop.ffi.close` | 関数・値 | `std.interop.ffi` |
+| `std.interop.ffi.load` | 関数・値 | `std.interop.ffi` |
+| `std.interop.ffi.marshal` | 関数・値 | `std.interop.ffi` |
+| `std.interop.ffi.symbol` | 関数・値 | `std.interop.ffi` |
+| `std.interop.ffi.unmarshal` | 関数・値 | `std.interop.ffi` |
+| `std.interop.resource.BorrowedHandle` | 型 | `std.interop.resource` |
+| `std.interop.resource.OwnedHandle` | 型 | `std.interop.resource` |
+| `std.interop.resource.OwnershipTarget` | 型 | `std.interop.resource` |
+| `std.interop.resource.OwnershipTarget.NativeHost` | 値の種類 | `std.interop.resource` |
+| `std.interop.resource.ResourceLimit` | 型 | `std.interop.resource` |
+| `std.interop.resource.TransferredHandle` | 型 | `std.interop.resource` |
+| `std.interop.resource.borrow` | 関数・値 | `std.interop.resource` |
+| `std.interop.resource.close` | 関数・値 | `std.interop.resource` |
+| `std.interop.resource.is_closed` | 関数・値 | `std.interop.resource` |
+| `std.interop.resource.limit` | 関数・値 | `std.interop.resource` |
+| `std.interop.resource.owned` | 関数・値 | `std.interop.resource` |
+| `std.interop.resource.transfer` | 関数・値 | `std.interop.resource` |
+| `std.io.append_text` | 関数・値 | `std.io` |
+| `std.io.buffered` | 関数・値 | `std.io` |
+| `std.io.close_watcher` | 関数・値 | `std.io` |
+| `std.io.create` | 関数・値 | `std.io` |
+| `std.io.decode_options_default` | 関数・値 | `std.io` |
+| `std.io.decode_stream` | 関数・値 | `std.io` |
+| `std.io.dispatch_watcher` | 関数・値 | `std.io` |
+| `std.io.encode_options_default` | 関数・値 | `std.io` |
+| `std.io.encode_stream` | 関数・値 | `std.io` |
+| `std.io.eprintln` | 関数・値 | `std.io` |
+| `std.io.eprintln_error` | 関数・値 | `std.io` |
+| `std.io.format_error` | 関数・値 | `std.io` |
+| `std.io.fs.atomic_replace` | 関数・値 | `std.io.fs` |
+| `std.io.fs.copy_file` | 関数・値 | `std.io.fs` |
+| `std.io.fs.create_dir` | 関数・値 | `std.io.fs` |
+| `std.io.fs.inspect_symlink` | 関数・値 | `std.io.fs` |
+| `std.io.fs.metadata` | 関数・値 | `std.io.fs` |
+| `std.io.fs.move_path` | 関数・値 | `std.io.fs` |
+| `std.io.fs.open_root` | 関数・値 | `std.io.fs` |
+| `std.io.fs.open_under` | 関数・値 | `std.io.fs` |
+| `std.io.fs.read_dir` | 関数・値 | `std.io.fs` |
+| `std.io.fs.remove` | 関数・値 | `std.io.fs` |
+| `std.io.fs.same_file` | 関数・値 | `std.io.fs` |
+| `std.io.fs.temp_dir` | 関数・値 | `std.io.fs` |
+| `std.io.fs.walk` | 関数・値 | `std.io.fs` |
+| `std.io.fs.with_atomic_writer` | 関数・値 | `std.io.fs` |
+| `std.io.fs.write_atomic` | 関数・値 | `std.io.fs` |
+| `std.io.open` | 関数・値 | `std.io` |
+| `std.io.print` | 関数・値 | `std.io` |
+| `std.io.println` | 関数・値 | `std.io` |
+| `std.io.read_bytes` | 関数・値 | `std.io` |
+| `std.io.read_line` | 関数・値 | `std.io` |
+| `std.io.read_stdin` | 関数・値 | `std.io` |
+| `std.io.read_text` | 関数・値 | `std.io` |
+| `std.io.reader_open` | 関数・値 | `std.io` |
+| `std.io.request_watch_stop` | 関数・値 | `std.io` |
+| `std.io.stderr` | 関数・値 | `std.io` |
+| `std.io.stdout` | 関数・値 | `std.io` |
+| `std.io.stream.close` | 関数・値 | `std.io.stream` |
+| `std.io.stream.copy` | 関数・値 | `std.io.stream` |
+| `std.io.stream.flush` | 関数・値 | `std.io.stream` |
+| `std.io.stream.open_reader` | 関数・値 | `std.io.stream` |
+| `std.io.stream.open_writer` | 関数・値 | `std.io.stream` |
+| `std.io.stream.read` | 関数・値 | `std.io.stream` |
+| `std.io.stream.read_exact` | 関数・値 | `std.io.stream` |
+| `std.io.stream.write` | 関数・値 | `std.io.stream` |
+| `std.io.stream.write_all` | 関数・値 | `std.io.stream` |
+| `std.io.sync_all` | 関数・値 | `std.io` |
+| `std.io.sync_data` | 関数・値 | `std.io` |
+| `std.io.watch` | 関数・値 | `std.io` |
+| `std.io.watch_with_limits` | 関数・値 | `std.io` |
+| `std.io.with_lines` | 関数・値 | `std.io` |
+| `std.io.with_reader` | 関数・値 | `std.io` |
+| `std.io.with_stdin_lines` | 関数・値 | `std.io` |
+| `std.io.with_writer` | 関数・値 | `std.io` |
+| `std.io.write_bytes` | 関数・値 | `std.io` |
+| `std.io.write_text` | 関数・値 | `std.io` |
+| `std.io.write_text_with_options` | 関数・値 | `std.io` |
+| `std.io.writer_create` | 関数・値 | `std.io` |
+| `std.math.PI` | 関数・値 | `std.math` |
+| `std.math.TAU` | 関数・値 | `std.math` |
+| `std.math.abs` | 関数・値 | `std.math` |
+| `std.math.acos` | 関数・値 | `std.math` |
+| `std.math.asin` | 関数・値 | `std.math` |
+| `std.math.atan` | 関数・値 | `std.math` |
+| `std.math.atan2` | 関数・値 | `std.math` |
+| `std.math.bits.count_ones` | 関数・値 | `std.math.bits` |
+| `std.math.bits.is_set` | 関数・値 | `std.math.bits` |
+| `std.math.bits.logical_shift_right` | 関数・値 | `std.math.bits` |
+| `std.math.bits.lowest_one_mask` | 関数・値 | `std.math.bits` |
+| `std.math.bits.trailing_zeros` | 関数・値 | `std.math.bits` |
+| `std.math.ceil` | 関数・値 | `std.math` |
+| `std.math.checked.add` | 関数・値 | `std.math.checked` |
+| `std.math.checked.clamp` | 関数・値 | `std.math.checked` |
+| `std.math.checked.div` | 関数・値 | `std.math.checked` |
+| `std.math.checked.mul` | 関数・値 | `std.math.checked` |
+| `std.math.checked.pow` | 関数・値 | `std.math.checked` |
+| `std.math.checked.shl` | 関数・値 | `std.math.checked` |
+| `std.math.checked.shr` | 関数・値 | `std.math.checked` |
+| `std.math.checked.sub` | 関数・値 | `std.math.checked` |
+| `std.math.clamp` | 関数・値 | `std.math` |
+| `std.math.complex.Complex` | 型 | `math` |
+| `std.math.complex.abs` | 関数・値 | `std.math.complex` |
+| `std.math.complex.abs_squared` | 関数・値 | `std.math.complex` |
+| `std.math.complex.add` | 関数・値 | `std.math.complex` |
+| `std.math.complex.checked_div` | 関数・値 | `std.math.complex` |
+| `std.math.complex.conj` | 関数・値 | `std.math.complex` |
+| `std.math.complex.from_polar` | 関数・値 | `std.math.complex` |
+| `std.math.complex.is_finite` | 関数・値 | `std.math.complex` |
+| `std.math.complex.mul` | 関数・値 | `std.math.complex` |
+| `std.math.complex.new` | 関数・値 | `std.math.complex` |
+| `std.math.complex.sub` | 関数・値 | `std.math.complex` |
+| `std.math.complex.to_string` | 関数・値 | `std.math.complex` |
+| `std.math.convert.round_into` | 関数・値 | `std.math.convert` |
+| `std.math.convert.try_into` | 関数・値 | `std.math.convert` |
+| `std.math.correlation` | 関数・値 | `std.math` |
+| `std.math.cos` | 関数・値 | `std.math` |
+| `std.math.degrees` | 関数・値 | `std.math` |
+| `std.math.div_ceil` | 関数・値 | `std.math` |
+| `std.math.exp` | 関数・値 | `std.math` |
+| `std.math.floor` | 関数・値 | `std.math` |
+| `std.math.fract` | 関数・値 | `std.math` |
+| `std.math.histogram` | 関数・値 | `std.math` |
+| `std.math.is_finite` | 関数・値 | `std.math` |
+| `std.math.lerp` | 関数・値 | `std.math` |
+| `std.math.linear_regression` | 関数・値 | `std.math` |
+| `std.math.log` | 関数・値 | `std.math` |
+| `std.math.max` | 関数・値 | `std.math` |
+| `std.math.mean` | 関数・値 | `std.math` |
+| `std.math.min` | 関数・値 | `std.math` |
+| `std.math.modular.mul` | 関数・値 | `std.math.modular` |
+| `std.math.modular.pow` | 関数・値 | `std.math.modular` |
+| `std.math.percentile` | 関数・値 | `std.math` |
+| `std.math.pow` | 関数・値 | `std.math` |
+| `std.math.quantiles` | 関数・値 | `std.math` |
+| `std.math.radians` | 関数・値 | `std.math` |
+| `std.math.rolling_average` | 関数・値 | `std.math` |
+| `std.math.round` | 関数・値 | `std.math` |
+| `std.math.round_to` | 関数・値 | `std.math` |
+| `std.math.saturating.add` | 関数・値 | `std.math.saturating` |
+| `std.math.saturating.sub` | 関数・値 | `std.math.saturating` |
+| `std.math.sign` | 関数・値 | `std.math` |
+| `std.math.sin` | 関数・値 | `std.math` |
+| `std.math.sin_cos` | 関数・値 | `std.math` |
+| `std.math.sqrt` | 関数・値 | `std.math` |
+| `std.math.tan` | 関数・値 | `std.math` |
+| `std.math.truncate_to` | 関数・値 | `std.math` |
+| `std.math.variance` | 関数・値 | `std.math` |
+| `std.math.wrapping.add` | 関数・値 | `std.math.wrapping` |
+| `std.math.z_score` | 関数・値 | `std.math` |
+| `std.net.addr.format_socket` | 関数・値 | `std.net.addr` |
+| `std.net.addr.parse_ip` | 関数・値 | `std.net.addr` |
+| `std.net.addr.parse_socket` | 関数・値 | `std.net.addr` |
+| `std.net.http.client` | 関数・値 | `std.net.http` |
+| `std.net.http.request` | 関数・値 | `std.net.http` |
+| `std.net.http.try_client` | 関数・値 | `std.net.http` |
+| `std.net.naming.error_kind` | 関数・値 | `std.net.naming` |
+| `std.net.naming.resolve` | 関数・値 | `std.net.naming` |
+| `std.net.naming.resolve_async` | 関数・値 | `std.net.naming` |
+| `std.net.naming.reverse` | 関数・値 | `std.net.naming` |
+| `std.net.socket.tcp.accept` | 関数・値 | `std.net.socket.tcp` |
+| `std.net.socket.tcp.close` | 関数・値 | `std.net.socket.tcp` |
+| `std.net.socket.tcp.connect` | 関数・値 | `std.net.socket.tcp` |
+| `std.net.socket.tcp.listen` | 関数・値 | `std.net.socket.tcp` |
+| `std.net.socket.tcp.listener.close` | 関数・値 | `std.net.socket.tcp.listener` |
+| `std.net.socket.tcp.read` | 関数・値 | `std.net.socket.tcp` |
+| `std.net.socket.tcp.shutdown` | 関数・値 | `std.net.socket.tcp` |
+| `std.net.socket.tcp.write` | 関数・値 | `std.net.socket.tcp` |
+| `std.net.socket.udp.bind` | 関数・値 | `std.net.socket.udp` |
+| `std.net.socket.udp.close` | 関数・値 | `std.net.socket.udp` |
+| `std.net.socket.udp.recv_from` | 関数・値 | `std.net.socket.udp` |
+| `std.net.socket.udp.send_to` | 関数・値 | `std.net.socket.udp` |
+| `std.net.url.build` | 関数・値 | `std.net.url` |
+| `std.net.url.parse` | 関数・値 | `std.net.url` |
+| `std.net.url.resolve` | 関数・値 | `std.net.url` |
+| `std.net.url.to_text` | 関数・値 | `std.net.url` |
+| `std.observability.log.debug` | 関数・値 | `std.observability.log` |
+| `std.observability.log.emit` | 関数・値 | `std.observability.log` |
+| `std.observability.log.error` | 関数・値 | `std.observability.log` |
+| `std.observability.log.event` | 関数・値 | `std.observability.log` |
+| `std.observability.log.field` | 関数・値 | `std.observability.log` |
+| `std.observability.log.flush` | 関数・値 | `std.observability.log` |
+| `std.observability.log.info` | 関数・値 | `std.observability.log` |
+| `std.observability.log.warn` | 関数・値 | `std.observability.log` |
+| `std.parse.and_then` | 関数・値 | `std.parse` |
+| `std.parse.attempt` | 関数・値 | `std.parse` |
+| `std.parse.between` | 関数・値 | `std.parse` |
+| `std.parse.bol` | 関数・値 | `std.parse` |
+| `std.parse.bytes.any` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.bit_fields` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.bit_pattern` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.byte` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.byte_range` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.crc32` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.length_prefixed_u16_be` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.length_prefixed_u16_le` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.length_prefixed_u8` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.magic` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.remaining` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.signed` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.take` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.u16_be` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.u16_le` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.u32_be` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.u32_le` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.u8` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.unsigned_wide` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.varint` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.varint_wide` | 関数・値 | `std.parse.bytes` |
+| `std.parse.bytes.zigzag` | 関数・値 | `std.parse.bytes` |
+| `std.parse.chainl1` | 関数・値 | `std.parse` |
+| `std.parse.chainr1` | 関数・値 | `std.parse` |
+| `std.parse.char` | 関数・値 | `std.parse` |
+| `std.parse.char_lit` | 関数・値 | `std.parse` |
+| `std.parse.char_where` | 関数・値 | `std.parse` |
+| `std.parse.choice` | 関数・値 | `std.parse` |
+| `std.parse.column` | 関数・値 | `std.parse` |
+| `std.parse.comment_block` | 関数・値 | `std.parse` |
+| `std.parse.comment_line` | 関数・値 | `std.parse` |
+| `std.parse.config_lexeme` | 関数・値 | `std.parse` |
+| `std.parse.config_symbol` | 関数・値 | `std.parse` |
+| `std.parse.config_trivia` | 関数・値 | `std.parse` |
+| `std.parse.cut` | 関数・値 | `std.parse` |
+| `std.parse.cut_here` | 関数・値 | `std.parse` |
+| `std.parse.delimited` | 関数・値 | `std.parse` |
+| `std.parse.diagnostics_first_message` | 関数・値 | `std.parse` |
+| `std.parse.do_notation` | 関数・値 | `std.parse` |
+| `std.parse.eof` | 関数・値 | `std.parse` |
+| `std.parse.eol` | 関数・値 | `std.parse` |
+| `std.parse.expect_keyword` | 関数・値 | `std.parse` |
+| `std.parse.expect_symbol` | 関数・値 | `std.parse` |
+| `std.parse.fail` | 関数・値 | `std.parse` |
+| `std.parse.fail_error` | 関数・値 | `std.parse` |
+| `std.parse.fail_with_expectations` | 関数・値 | `std.parse` |
+| `std.parse.float` | 関数・値 | `std.parse` |
+| `std.parse.forbid_bidi_controls` | 関数・値 | `std.parse` |
+| `std.parse.grapheme` | 関数・値 | `std.parse` |
+| `std.parse.hspace0` | 関数・値 | `std.parse` |
+| `std.parse.hspace1` | 関数・値 | `std.parse` |
+| `std.parse.identifier` | 関数・値 | `std.parse` |
+| `std.parse.identifier_profile.ascii_compat` | 関数・値 | `std.parse.identifier_profile` |
+| `std.parse.identifier_profile.unicode` | 関数・値 | `std.parse.identifier_profile` |
+| `std.parse.indent_eq` | 関数・値 | `std.parse` |
+| `std.parse.indent_gt` | 関数・値 | `std.parse` |
+| `std.parse.int` | 関数・値 | `std.parse` |
+| `std.parse.int10` | 関数・値 | `std.parse` |
+| `std.parse.int_auto` | 関数・値 | `std.parse` |
+| `std.parse.keyword` | 関数・値 | `std.parse` |
+| `std.parse.keyword_with` | 関数・値 | `std.parse` |
+| `std.parse.label` | 関数・値 | `std.parse` |
+| `std.parse.label_with` | 関数・値 | `std.parse` |
+| `std.parse.layout` | 関数・値 | `std.parse` |
+| `std.parse.layout_token` | 関数・値 | `std.parse` |
+| `std.parse.leading` | 関数・値 | `std.parse` |
+| `std.parse.lex_profile.new` | 関数・値 | `std.parse.lex_profile` |
+| `std.parse.lexeme` | 関数・値 | `std.parse` |
+| `std.parse.lexeme_with` | 関数・値 | `std.parse` |
+| `std.parse.lexer_output.to_json` | 関数・値 | `std.parse.lexer_output` |
+| `std.parse.lexer_spec.decode` | 関数・値 | `std.parse.lexer_spec` |
+| `std.parse.line_ending` | 関数・値 | `std.parse` |
+| `std.parse.located` | 関数・値 | `std.parse` |
+| `std.parse.location.map` | 関数・値 | `std.parse.location` |
+| `std.parse.location.merge` | 関数・値 | `std.parse.location` |
+| `std.parse.lookahead` | 関数・値 | `std.parse` |
+| `std.parse.many` | 関数・値 | `std.parse` |
+| `std.parse.many1` | 関数・値 | `std.parse` |
+| `std.parse.many_till` | 関数・値 | `std.parse` |
+| `std.parse.map` | 関数・値 | `std.parse` |
+| `std.parse.map_with` | 関数・値 | `std.parse` |
+| `std.parse.none_of` | 関数・値 | `std.parse` |
+| `std.parse.not_followed_by` | 関数・値 | `std.parse` |
+| `std.parse.numeric_overflow_error` | 関数・値 | `std.parse` |
+| `std.parse.numeric_parse_error` | 関数・値 | `std.parse` |
+| `std.parse.observe` | 関数・値 | `std.parse` |
+| `std.parse.observe_bytes` | 関数・値 | `std.parse` |
+| `std.parse.ok` | 関数・値 | `std.parse` |
+| `std.parse.one_of` | 関数・値 | `std.parse` |
+| `std.parse.op.op_builder.new` | 関数・値 | `std.parse.op.op_builder` |
+| `std.parse.op.precedence` | 関数・値 | `std.parse.op` |
+| `std.parse.opt` | 関数・値 | `std.parse` |
+| `std.parse.or` | 関数・値 | `std.parse` |
+| `std.parse.or_with` | 関数・値 | `std.parse` |
+| `std.parse.padded` | 関数・値 | `std.parse` |
+| `std.parse.parse_all` | 関数・値 | `std.parse` |
+| `std.parse.parse_f64` | 関数・値 | `std.parse` |
+| `std.parse.parse_i64` | 関数・値 | `std.parse` |
+| `std.parse.parse_limits.default` | 関数・値 | `std.parse.parse_limits` |
+| `std.parse.parse_limits.new` | 関数・値 | `std.parse.parse_limits` |
+| `std.parse.parse_prefix` | 関数・値 | `std.parse` |
+| `std.parse.parse_u64` | 関数・値 | `std.parse` |
+| `std.parse.peek` | 関数・値 | `std.parse` |
+| `std.parse.position` | 関数・値 | `std.parse` |
+| `std.parse.preceded` | 関数・値 | `std.parse` |
+| `std.parse.recover` | 関数・値 | `std.parse` |
+| `std.parse.recover_until` | 関数・値 | `std.parse` |
+| `std.parse.recover_with_context` | 関数・値 | `std.parse` |
+| `std.parse.recover_with_default` | 関数・値 | `std.parse` |
+| `std.parse.recover_with_insert` | 関数・値 | `std.parse` |
+| `std.parse.recovery.panic_block` | 関数・値 | `std.parse.recovery` |
+| `std.parse.recovery.panic_until` | 関数・値 | `std.parse.recovery` |
+| `std.parse.recovery.recover_missing` | 関数・値 | `std.parse.recovery` |
+| `std.parse.recovery.sync_to` | 関数・値 | `std.parse.recovery` |
+| `std.parse.recovery_mode.collect` | 関数・値 | `std.parse.recovery_mode` |
+| `std.parse.recovery_mode.fail_fast` | 関数・値 | `std.parse.recovery_mode` |
+| `std.parse.recovery_profile.new` | 関数・値 | `std.parse.recovery_profile` |
+| `std.parse.recovery_profile.with_sync_token` | 関数・値 | `std.parse.recovery_profile` |
+| `std.parse.recursive` | 関数・値 | `std.parse` |
+| `std.parse.repeat` | 関数・値 | `std.parse` |
+| `std.parse.require_nfc` | 関数・値 | `std.parse` |
+| `std.parse.rule` | 関数・値 | `std.parse` |
+| `std.parse.rule_with` | 関数・値 | `std.parse` |
+| `std.parse.run` | 関数・値 | `std.parse` |
+| `std.parse.run_bytes` | 関数・値 | `std.parse` |
+| `std.parse.run_config.builder` | 関数・値 | `std.parse.run_config` |
+| `std.parse.run_config.default` | 関数・値 | `std.parse.run_config` |
+| `std.parse.run_config.with_lex` | 関数・値 | `std.parse.run_config` |
+| `std.parse.run_config.with_limits` | 関数・値 | `std.parse.run_config` |
+| `std.parse.run_config.with_recovery` | 関数・値 | `std.parse.run_config` |
+| `std.parse.run_partial` | 関数・値 | `std.parse` |
+| `std.parse.run_tokens` | 関数・値 | `std.parse` |
+| `std.parse.satisfy` | 関数・値 | `std.parse` |
+| `std.parse.sep_by` | 関数・値 | `std.parse` |
+| `std.parse.sep_by1` | 関数・値 | `std.parse` |
+| `std.parse.skip_l` | 関数・値 | `std.parse` |
+| `std.parse.skip_l_with` | 関数・値 | `std.parse` |
+| `std.parse.skip_many` | 関数・値 | `std.parse` |
+| `std.parse.skip_r` | 関数・値 | `std.parse` |
+| `std.parse.skip_r_with` | 関数・値 | `std.parse` |
+| `std.parse.space` | 関数・値 | `std.parse` |
+| `std.parse.spaces0` | 関数・値 | `std.parse` |
+| `std.parse.span` | 関数・値 | `std.parse` |
+| `std.parse.span.empty` | 関数・値 | `std.parse.span` |
+| `std.parse.spanned` | 関数・値 | `std.parse` |
+| `std.parse.stream.DemandHint` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.StreamOutcome` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.cancel` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.cancel_v2` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.config` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.config_v2` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.feeder` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.feeder_bytes` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.feeder_error_v2` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.finish` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.finish_v2` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.received_bytes_v2` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.reclaimed_bytes_v2` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.rest_v2` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.resume` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.resume_bytes` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.resume_bytes_v2` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.resume_v2` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.run_stream` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.run_stream_v2` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.state` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.state_v2` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.status` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.status_v2` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.take_continuation` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.take_continuation_v2` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.to_result` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.to_result_v2` | 関数・値 | `std.parse.stream` |
+| `std.parse.stream.with_lex` | 関数・値 | `std.parse.stream` |
+| `std.parse.string` | 関数・値 | `std.parse` |
+| `std.parse.string_case_insensitive` | 関数・値 | `std.parse` |
+| `std.parse.string_lit` | 関数・値 | `std.parse` |
+| `std.parse.string_multiline` | 関数・値 | `std.parse` |
+| `std.parse.string_raw` | 関数・値 | `std.parse` |
+| `std.parse.string_raw_hash` | 関数・値 | `std.parse` |
+| `std.parse.symbol` | 関数・値 | `std.parse` |
+| `std.parse.symbol_with` | 関数・値 | `std.parse` |
+| `std.parse.take` | 関数・値 | `std.parse` |
+| `std.parse.take_codepoints` | 関数・値 | `std.parse` |
+| `std.parse.take_while` | 関数・値 | `std.parse` |
+| `std.parse.take_while1` | 関数・値 | `std.parse` |
+| `std.parse.terminated` | 関数・値 | `std.parse` |
+| `std.parse.then` | 関数・値 | `std.parse` |
+| `std.parse.then_with` | 関数・値 | `std.parse` |
+| `std.parse.till` | 関数・値 | `std.parse` |
+| `std.parse.token` | 関数・値 | `std.parse` |
+| `std.parse.token_any` | 関数・値 | `std.parse` |
+| `std.parse.token_decode` | 関数・値 | `std.parse` |
+| `std.parse.token_kind` | 関数・値 | `std.parse` |
+| `std.parse.token_lexeme` | 関数・値 | `std.parse` |
+| `std.parse.token_position` | 関数・値 | `std.parse` |
+| `std.parse.token_view_any` | 関数・値 | `std.parse` |
+| `std.parse.token_view_kind` | 関数・値 | `std.parse` |
+| `std.parse.token_view_lexeme` | 関数・値 | `std.parse` |
+| `std.parse.tokenize` | 関数・値 | `std.parse` |
+| `std.parse.trace` | 関数・値 | `std.parse` |
+| `std.parse.trim` | 関数・値 | `std.parse` |
+| `std.parse.trim_with` | 関数・値 | `std.parse` |
+| `std.parse.unicode_category` | 関数・値 | `std.parse` |
+| `std.parse.unicode_property` | 関数・値 | `std.parse` |
+| `std.parse.unicode_script` | 関数・値 | `std.parse` |
+| `std.parse.vspace0` | 関数・値 | `std.parse` |
+| `std.parse.warn_confusable` | 関数・値 | `std.parse` |
+| `std.parse.whitespace` | 関数・値 | `std.parse` |
+| `std.path.NATIVE` | 関数・値 | `std.path` |
+| `std.path.POSIX` | 関数・値 | `std.path` |
+| `std.path.WINDOWS` | 関数・値 | `std.path` |
+| `std.path.components` | 関数・値 | `std.path` |
+| `std.path.exists` | 関数・値 | `std.path` |
+| `std.path.extension` | 関数・値 | `std.path` |
+| `std.path.filename` | 関数・値 | `std.path` |
+| `std.path.from_string` | 関数・値 | `std.path` |
+| `std.path.is_absolute` | 関数・値 | `std.path` |
+| `std.path.is_absolute_str` | 関数・値 | `std.path` |
+| `std.path.is_safe_symlink` | 関数・値 | `std.path` |
+| `std.path.join` | 関数・値 | `std.path` |
+| `std.path.join_paths_str` | 関数・値 | `std.path` |
+| `std.path.normalize` | 関数・値 | `std.path` |
+| `std.path.normalize_lexically` | 関数・値 | `std.path` |
+| `std.path.normalize_path_str` | 関数・値 | `std.path` |
+| `std.path.parent` | 関数・値 | `std.path` |
+| `std.path.parse` | 関数・値 | `std.path` |
+| `std.path.parse_with_style` | 関数・値 | `std.path` |
+| `std.path.path` | 関数・値 | `std.path` |
+| `std.path.path_with_style` | 関数・値 | `std.path` |
+| `std.path.relative_to` | 関数・値 | `std.path` |
+| `std.path.resolve_under` | 関数・値 | `std.path` |
+| `std.path.resolve_under_lexically` | 関数・値 | `std.path` |
+| `std.path.sandbox_path` | 関数・値 | `std.path` |
+| `std.path.to_string` | 関数・値 | `std.path` |
+| `std.path.validate_path` | 関数・値 | `std.path` |
+| `std.platform.adapter` | 関数・値 | `std.platform` |
+| `std.platform.close` | 関数・値 | `std.platform` |
+| `std.platform.invoke` | 関数・値 | `std.platform` |
+| `std.platform.mac.cocoa.foundation.nsstring_utf16_len` | 関数・値 | `std.platform.mac.cocoa.foundation` |
+| `std.platform.open` | 関数・値 | `std.platform` |
+| `std.platform.posix.process.kill` | 関数・値 | `std.platform.posix.process` |
+| `std.platform.posix.process.spawn` | 関数・値 | `std.platform.posix.process` |
+| `std.platform.posix.process.spawn_handle` | 関数・値 | `std.platform.posix.process` |
+| `std.platform.posix.process.wait` | 関数・値 | `std.platform.posix.process` |
+| `std.platform.system.daemon.daemonize` | 関数・値 | `std.platform.system.daemon` |
+| `std.platform.system.daemon.write_pid_file` | 関数・値 | `std.platform.system.daemon` |
+| `std.platform.system.env.cache_dir` | 関数・値 | `std.platform.system.env` |
+| `std.platform.system.env.config_dir` | 関数・値 | `std.platform.system.env` |
+| `std.platform.system.env.get_env` | 関数・値 | `std.platform.system.env` |
+| `std.platform.system.env.get_temp_dir` | 関数・値 | `std.platform.system.env` |
+| `std.platform.system.env.remove_env` | 関数・値 | `std.platform.system.env` |
+| `std.platform.system.env.set_env` | 関数・値 | `std.platform.system.env` |
+| `std.platform.system.memory.into_mapped` | 関数・値 | `std.platform.system.memory` |
+| `std.platform.system.memory.into_shared` | 関数・値 | `std.platform.system.memory` |
+| `std.platform.system.memory.len` | 関数・値 | `std.platform.system.memory` |
+| `std.platform.system.memory.map_file` | 関数・値 | `std.platform.system.memory` |
+| `std.platform.system.memory.map_shared_buffer` | 関数・値 | `std.platform.system.memory` |
+| `std.platform.system.memory.mmap` | 関数・値 | `std.platform.system.memory` |
+| `std.platform.system.memory.munmap` | 関数・値 | `std.platform.system.memory` |
+| `std.platform.system.memory.read` | 関数・値 | `std.platform.system.memory` |
+| `std.platform.system.memory.remap` | 関数・値 | `std.platform.system.memory` |
+| `std.platform.system.memory.shared_close` | 関数・値 | `std.platform.system.memory` |
+| `std.platform.system.memory.shared_open` | 関数・値 | `std.platform.system.memory` |
+| `std.platform.system.memory.shared_read` | 関数・値 | `std.platform.system.memory` |
+| `std.platform.system.memory.shared_unlink` | 関数・値 | `std.platform.system.memory` |
+| `std.platform.system.memory.shared_write` | 関数・値 | `std.platform.system.memory` |
+| `std.platform.system.memory.unmap` | 関数・値 | `std.platform.system.memory` |
+| `std.platform.system.memory.write` | 関数・値 | `std.platform.system.memory` |
+| `std.platform.system.process.collected_output` | 関数・値 | `std.platform.system.process` |
+| `std.platform.system.process.from_child` | 関数・値 | `std.platform.system.process` |
+| `std.platform.system.process.into_child` | 関数・値 | `std.platform.system.process` |
+| `std.platform.system.process.kill` | 関数・値 | `std.platform.system.process` |
+| `std.platform.system.process.spawn` | 関数・値 | `std.platform.system.process` |
+| `std.platform.system.process.spawn_piped` | 関数・値 | `std.platform.system.process` |
+| `std.platform.system.process.wait` | 関数・値 | `std.platform.system.process` |
+| `std.platform.system.process.wait_with_options` | 関数・値 | `std.platform.system.process` |
+| `std.platform.system.signal.from_runtime_info` | 関数・値 | `std.platform.system.signal` |
+| `std.platform.system.signal.raise` | 関数・値 | `std.platform.system.signal` |
+| `std.platform.system.signal.send` | 関数・値 | `std.platform.system.signal` |
+| `std.platform.system.signal.wait` | 関数・値 | `std.platform.system.signal` |
+| `std.random.float` | 関数・値 | `std.random` |
+| `std.random.int` | 関数・値 | `std.random` |
+| `std.random.next_u64` | 関数・値 | `std.random` |
+| `std.random.sample` | 関数・値 | `std.random` |
+| `std.random.secure.bytes` | 関数・値 | `std.random.secure` |
+| `std.random.secure.token` | 関数・値 | `std.random.secure` |
+| `std.random.seeded` | 関数・値 | `std.random` |
+| `std.random.shuffle` | 関数・値 | `std.random` |
+| `std.random.split` | 関数・値 | `std.random` |
+| `std.random.weighted_index` | 関数・値 | `std.random` |
+| `std.system.cli.command` | 関数・値 | `std.system.cli` |
+| `std.system.cli.dispatch` | 関数・値 | `std.system.cli` |
+| `std.system.cli.flag` | 関数・値 | `std.system.cli` |
+| `std.system.cli.map` | 関数・値 | `std.system.cli` |
+| `std.system.cli.option` | 関数・値 | `std.system.cli` |
+| `std.system.cli.parse` | 関数・値 | `std.system.cli` |
+| `std.system.cli.positional` | 関数・値 | `std.system.cli` |
+| `std.system.cli.render_help` | 関数・値 | `std.system.cli` |
+| `std.system.cli.subcommand` | 関数・値 | `std.system.cli` |
+| `std.system.cli.subcommands` | 関数・値 | `std.system.cli` |
+| `std.system.cli.zip` | 関数・値 | `std.system.cli` |
+| `std.system.env.cache_dir` | 関数・値 | `std.system.env` |
+| `std.system.env.config_dir` | 関数・値 | `std.system.env` |
+| `std.system.env.current_dir` | 関数・値 | `std.system.env` |
+| `std.system.env.current_exe` | 関数・値 | `std.system.env` |
+| `std.system.env.get` | 関数・値 | `std.system.env` |
+| `std.system.env.home_dir` | 関数・値 | `std.system.env` |
+| `std.system.env.temp_dir` | 関数・値 | `std.system.env` |
+| `std.system.process.arg` | 関数・値 | `std.system.process` |
+| `std.system.process.args` | 関数・値 | `std.system.process` |
+| `std.system.process.command` | 関数・値 | `std.system.process` |
+| `std.system.process.cwd` | 関数・値 | `std.system.process` |
+| `std.system.process.env` | 関数・値 | `std.system.process` |
+| `std.system.process.exit_code` | 関数・値 | `std.system.process` |
+| `std.system.process.exit_signal` | 関数・値 | `std.system.process` |
+| `std.system.process.output` | 関数・値 | `std.system.process` |
+| `std.system.process.spawn` | 関数・値 | `std.system.process` |
+| `std.system.process.stdio` | 関数・値 | `std.system.process` |
+| `std.system.process.terminate` | 関数・値 | `std.system.process` |
+| `std.system.process.try_wait` | 関数・値 | `std.system.process` |
+| `std.system.process.wait` | 関数・値 | `std.system.process` |
+| `std.system.process.with_child` | 関数・値 | `std.system.process` |
+| `std.system.terminal.is_terminal` | 関数・値 | `std.system.terminal` |
+| `std.system.terminal.read_secret` | 関数・値 | `std.system.terminal` |
+| `std.system.terminal.size` | 関数・値 | `std.system.terminal` |
+| `std.testing.assert` | 関数・値 | `std.testing` |
+| `std.testing.assert_equal` | 関数・値 | `std.testing` |
+| `std.testing.assert_error` | 関数・値 | `std.testing` |
+| `std.testing.assert_match` | 関数・値 | `std.testing` |
+| `std.testing.fixture.capture_stdio` | 関数・値 | `std.testing.fixture` |
+| `std.testing.fixture.cleanup` | 関数・値 | `std.testing.fixture` |
+| `std.testing.fixture.fake_clock` | 関数・値 | `std.testing.fixture` |
+| `std.testing.fixture.fake_network` | 関数・値 | `std.testing.fixture` |
+| `std.testing.fixture.seeded_random` | 関数・値 | `std.testing.fixture` |
+| `std.testing.fixture.temp_dir` | 関数・値 | `std.testing.fixture` |
+| `std.testing.fixture.use` | 関数・値 | `std.testing.fixture` |
+| `std.testing.group` | 関数・値 | `std.testing` |
+| `std.testing.render` | 関数・値 | `std.testing` |
+| `std.testing.run` | 関数・値 | `std.testing` |
+| `std.testing.run_with` | 関数・値 | `std.testing` |
+| `std.testing.skip` | 関数・値 | `std.testing` |
+| `std.testing.test` | 関数・値 | `std.testing` |
+| `std.testing.test_with_id` | 関数・値 | `std.testing` |
+| `std.text.append` | 関数・値 | `std.text` |
+| `std.text.builder.finish` | 関数・値 | `std.text.builder` |
+| `std.text.builder.new` | 関数・値 | `std.text.builder` |
+| `std.text.builder.push_str` | 関数・値 | `std.text.builder` |
+| `std.text.byte_len` | 関数・値 | `std.text` |
+| `std.text.bytes.at` | 関数・値 | `std.text.bytes` |
+| `std.text.bytes.from_list` | 関数・値 | `std.text.bytes` |
+| `std.text.bytes.get` | 関数・値 | `std.text.bytes` |
+| `std.text.bytes.len` | 関数・値 | `std.text.bytes` |
+| `std.text.bytes.slice_by_byte` | 関数・値 | `std.text.bytes` |
+| `std.text.char.is_alphabetic` | 関数・値 | `std.text.char` |
+| `std.text.char.is_alphanumeric` | 関数・値 | `std.text.char` |
+| `std.text.char.is_digit` | 関数・値 | `std.text.char` |
+| `std.text.char.is_numeric` | 関数・値 | `std.text.char` |
+| `std.text.char.is_punctuation` | 関数・値 | `std.text.char` |
+| `std.text.char.is_symbol` | 関数・値 | `std.text.char` |
+| `std.text.char.is_whitespace` | 関数・値 | `std.text.char` |
+| `std.text.char.is_xid_continue` | 関数・値 | `std.text.char` |
+| `std.text.char.is_xid_start` | 関数・値 | `std.text.char` |
+| `std.text.char.utf8_len` | 関数・値 | `std.text.char` |
+| `std.text.char_at` | 関数・値 | `std.text` |
+| `std.text.contains` | 関数・値 | `std.text` |
+| `std.text.convert.format_bool` | 関数・値 | `std.text.convert` |
+| `std.text.convert.format_float` | 関数・値 | `std.text.convert` |
+| `std.text.convert.format_int` | 関数・値 | `std.text.convert` |
+| `std.text.convert.parse_bool` | 関数・値 | `std.text.convert` |
+| `std.text.convert.parse_finite_float` | 関数・値 | `std.text.convert` |
+| `std.text.convert.parse_float` | 関数・値 | `std.text.convert` |
+| `std.text.convert.parse_int` | 関数・値 | `std.text.convert` |
+| `std.text.display_width` | 関数・値 | `std.text` |
+| `std.text.empty` | 関数・値 | `std.text` |
+| `std.text.ends_with` | 関数・値 | `std.text` |
+| `std.text.find` | 関数・値 | `std.text` |
+| `std.text.from_char` | 関数・値 | `std.text` |
+| `std.text.from_int` | 関数・値 | `std.text` |
+| `std.text.generate` | 関数・値 | `std.text` |
+| `std.text.is_empty` | 関数・値 | `std.text` |
+| `std.text.join` | 関数・値 | `std.text` |
+| `std.text.len` | 関数・値 | `std.text` |
+| `std.text.lines` | 関数・値 | `std.text` |
+| `std.text.log_grapheme_stats` | 関数・値 | `std.text` |
+| `std.text.pretty.concat` | 関数・値 | `std.text.pretty` |
+| `std.text.pretty.group` | 関数・値 | `std.text.pretty` |
+| `std.text.pretty.line` | 関数・値 | `std.text.pretty` |
+| `std.text.pretty.nest` | 関数・値 | `std.text.pretty` |
+| `std.text.pretty.render` | 関数・値 | `std.text.pretty` |
+| `std.text.pretty.softline` | 関数・値 | `std.text.pretty` |
+| `std.text.pretty.text` | 関数・値 | `std.text.pretty` |
+| `std.text.regex.compile` | 関数・値 | `std.text.regex` |
+| `std.text.regex.is_match` | 関数・値 | `std.text.regex` |
+| `std.text.regex.options.default` | 関数・値 | `std.text.regex.options` |
+| `std.text.regex.run` | 関数・値 | `std.text.regex` |
+| `std.text.regex.run_mode.default` | 関数・値 | `std.text.regex.run_mode` |
+| `std.text.regex.to_diagnostic` | 関数・値 | `std.text.regex` |
+| `std.text.replace` | 関数・値 | `std.text` |
+| `std.text.slice_by_byte` | 関数・値 | `std.text` |
+| `std.text.slice_from_byte` | 関数・値 | `std.text` |
+| `std.text.split` | 関数・値 | `std.text` |
+| `std.text.split_once` | 関数・値 | `std.text` |
+| `std.text.split_whitespace` | 関数・値 | `std.text` |
+| `std.text.starts_with` | 関数・値 | `std.text` |
+| `std.text.string.all` | 関数・値 | `std.text.string` |
+| `std.text.string.char_at` | 関数・値 | `std.text.string` |
+| `std.text.string.char_len` | 関数・値 | `std.text.string` |
+| `std.text.string.chars` | 関数・値 | `std.text.string` |
+| `std.text.string.is_empty` | 関数・値 | `std.text.string` |
+| `std.text.string.repeat` | 関数・値 | `std.text.string` |
+| `std.text.string.slice_by_scalar` | 関数・値 | `std.text.string` |
+| `std.text.string.slice_from_scalar` | 関数・値 | `std.text.string` |
+| `std.text.string.split` | 関数・値 | `std.text.string` |
+| `std.text.string.to_lowercase` | 関数・値 | `std.text.string` |
+| `std.text.string.to_uppercase` | 関数・値 | `std.text.string` |
+| `std.text.string.trim` | 関数・値 | `std.text.string` |
+| `std.text.template.compile` | 関数・値 | `std.text.template` |
+| `std.text.template.filter_registry.empty` | 関数・値 | `std.text.template.filter_registry` |
+| `std.text.template.render_to_string` | 関数・値 | `std.text.template` |
+| `std.text.template.to_diagnostic` | 関数・値 | `std.text.template` |
+| `std.text.trim` | 関数・値 | `std.text` |
+| `std.text.unicode.chars` | 関数・値 | `std.text.unicode` |
+| `std.text.unicode.display_column_to_utf8_byte` | 関数・値 | `std.text.unicode` |
+| `std.text.unicode.eq_bytes` | 関数・値 | `std.text.unicode` |
+| `std.text.unicode.eq_canonical` | 関数・値 | `std.text.unicode` |
+| `std.text.unicode.eq_codepoint` | 関数・値 | `std.text.unicode` |
+| `std.text.unicode.expand_utf8_byte_range_to_grapheme_boundaries` | 関数・値 | `std.text.unicode` |
+| `std.text.unicode.find_canonical` | 関数・値 | `std.text.unicode` |
+| `std.text.unicode.grapheme.display_width` | 関数・値 | `std.text.unicode.grapheme` |
+| `std.text.unicode.grapheme.graphemes` | 関数・値 | `std.text.unicode.grapheme` |
+| `std.text.unicode.grapheme.slice_by_grapheme` | 関数・値 | `std.text.unicode.grapheme` |
+| `std.text.unicode.grapheme_range_to_utf8_bytes` | 関数・値 | `std.text.unicode` |
+| `std.text.unicode.graphemes` | 関数・値 | `std.text.unicode` |
+| `std.text.unicode.normalize` | 関数・値 | `std.text.unicode` |
+| `std.text.unicode.prepare_identifier` | 関数・値 | `std.text.unicode` |
+| `std.text.unicode.to_casefold` | 関数・値 | `std.text.unicode` |
+| `std.text.unicode.utf16_range_to_utf8_bytes` | 関数・値 | `std.text.unicode` |
+| `std.text.unicode.utf8_bytes_to_grapheme_range` | 関数・値 | `std.text.unicode` |
+| `std.text.unicode.utf8_bytes_to_utf16_range` | 関数・値 | `std.text.unicode` |
+| `std.text.utf8.decode` | 関数・値 | `std.text.utf8` |
+| `std.text.utf8.decode_lossy` | 関数・値 | `std.text.utf8` |
+| `std.text.utf8.decoder` | 関数・値 | `std.text.utf8` |
+| `std.text.utf8.decoder_lossy` | 関数・値 | `std.text.utf8` |
+| `std.text.utf8.encode` | 関数・値 | `std.text.utf8` |
+| `std.text.utf8.feed` | 関数・値 | `std.text.utf8` |
+| `std.text.utf8.finish` | 関数・値 | `std.text.utf8` |
+| `std.time.add` | 関数・値 | `std.time` |
+| `std.time.add_timestamp` | 関数・値 | `std.time` |
+| `std.time.compare` | 関数・値 | `std.time` |
+| `std.time.convert_timezone` | 関数・値 | `std.time` |
+| `std.time.deadline.after` | 関数・値 | `std.time.deadline` |
+| `std.time.deadline.has_expired` | 関数・値 | `std.time.deadline` |
+| `std.time.deadline.remaining` | 関数・値 | `std.time.deadline` |
+| `std.time.duration` | 関数・値 | `std.time` |
+| `std.time.duration.from_millis` | 関数・値 | `std.time.duration` |
+| `std.time.duration.seconds` | 関数・値 | `std.time.duration` |
+| `std.time.elapsed` | 関数・値 | `std.time` |
+| `std.time.format` | 関数・値 | `std.time` |
+| `std.time.instant_now` | 関数・値 | `std.time` |
+| `std.time.local` | 関数・値 | `std.time` |
+| `std.time.now` | 関数・値 | `std.time` |
+| `std.time.parse` | 関数・値 | `std.time` |
+| `std.time.sleep` | 関数・値 | `std.time` |
+| `std.time.sleep_until` | 関数・値 | `std.time` |
+| `std.time.testing.advance` | 関数・値 | `std.time.testing` |
+| `std.time.testing.fake_clock` | 関数・値 | `std.time.testing` |
+| `std.time.timer` | 関数・値 | `std.time` |
+| `std.time.timezone` | 関数・値 | `std.time` |

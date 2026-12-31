@@ -83,7 +83,7 @@ CLIのコマンド情報を機械可読形式へ射影する契約は `reml.cli-
 
 [プロジェクトの目的](../../../docs/reference/project/project-purpose.md)が示す性能・安全性・段階的習得性を満たすため、CLI の設計では構造化診断を使い、入力の読み取りや順次検査は入力規模に対して線形時間を目標とする。
 
-CLI が出力する診断は `CliDiagnosticEnvelope` を共通で用いる。最小構造と診断・監査の分担は [std.system §34・§34.1](../../../libraries/std/system/reference.md#34-stdsystemdiagnostics-cli-診断と監査)を参照する。
+CLI が出力する診断は `CliDiagnosticEnvelope` を共通で用いる。最小構造と診断・監査の分担は [std.system §34・§34.1](../../../runtime/reference/diagnostics-audit-capabilities.md#34-stdsystemdiagnostics-cli-診断と監査)を参照する。
 
 | エラーに付与する情報 | 役割 |
 | --- | --- |
@@ -127,7 +127,7 @@ CLI が出力する診断は `CliDiagnosticEnvelope` を共通で用いる。最
 | 3 | ソースとDSL宣言を照合する | 公開宣言、効果、権限、Stageを検査する。不一致にはマニフェストの項目とソース宣言を示す |
 | 4 | 実際に使う設定を検証する | `run` はターゲット設定とCLIで解決した権限をマニフェストの要求と照合する。権限不足は `execution.capability.denied` を報告する |
 
-公開APIでは `validate_manifest` が構造検証の成否を返し、`prepare_manifest` が検証済みの値を返す。CLIがマニフェストから読み取る権限は要求として扱う。実行時の付与には `--capability` またはターゲットの設定を使う。 [読み込みと検証の公開API](../../../libraries/std/encode/reference.md#3-stdencodemanifest-側の主要-api)
+公開APIでは `validate_manifest` が構造検証の成否を返し、`prepare_manifest` が検証済みの値を返す。CLIがマニフェストから読み取る権限は要求として扱う。実行時の付与には `--capability` またはターゲットの設定を使う。 [読み込みと検証の公開API](manifest.md#3-stdencodemanifest-側の主要-api)
 
 lockファイルの現行名は `reml.lock` である。旧原稿の `manifest.lock` と「`reml.lock` 仮称」という表記は履歴として扱う。現行の `reml.lock/1` と言語プロファイルの条件は[依存ロックの形式](#24-言語profileとedition境界)を参照する。存在判定・不整合時の停止と、復元するグラフ・現行CLIのproject contextとの対応もF534に残す。
 
@@ -197,9 +197,9 @@ DSLの宣言とprofileの照合、未知capability、テンプレートへ反映
 | --- | --- |
 | `[dsl]` の宣言 | 記載された `capability` と `exports` を `DslCapabilityProfile` と突き合わせる |
 | 未登録capability | `dsl.capability.unknown` として記録し、`--allow-unknown-capability` が無い限りエラー扱いにする |
-| DSLコンパイルとテンプレート | `DslExportSignature` を参照し、`reml new` が出力するテンプレートに署名のstubを含める |
+| DSLコンパイルとテンプレート | 公開する宣言から得た情報を参照し、`reml new` が出力するテンプレートに署名のstubを含める |
 
-profile・互換レポートの責務は [std.system §27](../../../libraries/std/system/reference.md#27-stdsystemruntime-dsl-capability-utility)、manifest側のDSL metadataと効果の照合は [std.encode §2・§5](../../../libraries/std/encode/reference.md#5-dslmanifest-連携)を参照する。
+profile・互換レポートの責務は [std.system §27](../../../runtime/reference/diagnostics-audit-capabilities.md#27-stdsystemruntime-dsl-capability-utility)、manifest側のDSL metadataと効果の照合は [std.encode §2・§5](manifest.md#5-dslmanifest-連携)を参照する。
 
 `DslCapabilityProfile.sync` と公開操作、`capability` 表記とmanifestモデルの `capabilities`、結果を格納する `.extensions["dsl"]` の主体、現行のフラグ・署名stub生成との対応は実行台帳F391・F337・F430で照合する。ここで定める宣言の照合と、実行時のcapability付与を区別する。
 
@@ -499,8 +499,6 @@ event writerは各行をbounded serializeして直ちにflushし、consumerの�
 
 開始しなかった `skipped`、`not_run`、`excluded` のケースは、集約JSONで `attempt: 0` と空の `attempts` を持つ。NDJSONの `test_started` は、本体の実行へ進む時点で通知する。開始しなかったケースは `attempt: 0` の `test_finished` で通知する。再試行前に期限が切れた場合の通知も `attempt: 0` とし、集計時に先行の試行履歴を復元する。
 
-表形式・生成テストの子ケースは `<test-id>#<case-id>` を使う。親のテスト本体と子ケースをまとめて実行した場合、レポートの結果件数は親と子を含み、静的な選択件数は発見した宣言を数える。子ケースIDで選ぶと、対応するケースのコールバックを実行し、結果には同じ子ケースIDを使う。 [子ケースと再現用の添付](../../../libraries/std/tools/reference.md#53-snapshotとgoldencase)
-
 集約レポートやイベントストリームを生成する前の失敗時は、JSON・NDJSONともに開始前の診断を1件出力する。元のID指定、入力、失敗した段階、診断を保持し、選択まで到達した場合は選択の各件数も記録する。終了値は `2`。第一級テストのNDJSONでは `run_discovered` に選択段階の件数、`test_finished` に取得できた失敗段階、`run_finished` にシードを記録する。これらのフィールドを持たない旧v2ストリームは、該当情報が未観測として扱われる。
 
 CIとIDEでは同じ集計処理を使う。CIでは `reml_test_summary REPORT_PATH [PROCESS_EXIT_CODE]` で公開出力を読み取れる。標準入力を使う場合はパスを `-` とする。互換 `main` の候補・起動件数、第一級テストの宣言・選択件数、観測できた検査・操作件数を個別に記録する。互換v1の個別検査イベントは集約レポートの検査明細と同じものであり、重ねて計上しない。第一級テストの検査件数はケースごとの最終試行に記録された件数とし、NDJSONから取得した先行試行の添付と出力は履歴に保持する。取得できない数値は `null` とし、観測された0件と区別する。
@@ -526,7 +524,7 @@ smokeでは、sourceの検査と `main` の実行、観測した件数を分け�
 | --- | --- |
 | sourceの検査と起動 | 各sourceをfrontendで検査した後、同じ公開 `reml run` を子processとして選択engine・profileで起動する。frontend検査だけを `passed` としてはならない |
 | discoveryと実行件数 | source一件をmain smoke case一件としてdiscoverする。`ExecutionOutcome` がmain実行への到達を示す場合だけ `executed_count` を増やす。main未解決、engine/toolchain利用不能、outcome未発行は0件実行の成功にしない |
-| eventの回収 | `std.tools.test` eventを回収できるcaseでは、観測したassertion・test operationだけをcountする。観測不能な件数をsource文字列から推測しない |
+| 件数 | 観測できたassertionだけをcountする。観測不能な件数をsource文字列から推測しない |
 | エミュレーションを使用する場合 | `TargetCapability.coverage` を収集し、`summary.stats.emulator_runs` に記録する |
 
 smokeの互換結果は `reml.test-report/1` とする。第一級testの `reml.test-report/2` とは版・case単位・集計を区別する。v2 の契約は[第一級テストの結果](#7-reml-test-第一級test選択契約)を参照する。
@@ -547,13 +545,13 @@ smokeの互換結果は `reml.test-report/1` とする。第一級testの `reml.
 | target拒否 | `target_failure` |
 | runner/toolchain/outcome不足 | `infrastructure_error` |
 
-入力・lane・既定値と現行parser/選択経路の対応は実行台帳F542に残す。outcomeの到達判定、event入力と件数、再現情報、report/表示形式への情報保存は同台帳F543で照合する。[toolsのtest event](../../../libraries/std/tools/reference.md)と[testing章](../../../libraries/std/testing/reference.md)も併せて読む。
+入力・lane・既定値と現行parser/選択経路の対応は実行台帳F542に残す。outcomeの到達判定、event入力と件数、再現情報、report/表示形式への情報保存は同台帳F543で照合する。[testing章](../../../libraries/std/testing/reference.md)も併せて読む。
 
 #### スナップショットの候補と承認
 
-スナップショットの候補生成には `reml test --update-snapshots --id TEST_ID --snapshot-name NAME --candidate FILE SOURCE` を使う。ソースを1つ指定し、再試行なしで第一級テストを実行する。候補の生成後もテストの終了状態を保持するため、不一致のテストは終了コード1を返す。生成した候補のSHA-256は標準エラー出力に表示する。
+候補は `official.testing.snapshot` の `Update` で作る。差分と候補のSHA-256を確認してから適用する。
 
-`reml test --apply-snapshot FILE --approve-digest SHA256` は承認済み候補を1件適用する。適用結果はJSONで出力する。検証済みの候補についてケースID、保存先、差分、承認したダイジェストを記録する。結果が `applied` または `already_applied` の場合は終了コード0、`rejected` の場合は診断と終了コード1を返す。 [標準ツールのスナップショット](../../../libraries/std/tools/reference.md#53-snapshotとgoldencase) [公式パッケージのスナップショット](../../../libraries/plugins/testing/reference.md#5-snapshot-filesystem-policy)
+`reml test --apply-snapshot FILE --approve-digest SHA256` は承認済み候補を1件適用する。適用結果はJSONで出力する。検証済みの候補についてケースID、保存先、差分、承認したダイジェストを記録する。結果が `applied` または `already_applied` の場合は終了コード0、`rejected` の場合は診断と終了コード1を返す。 [公式パッケージのスナップショット](../../../libraries/plugins/testing/reference.md#5-snapshot-filesystem-policy)
 
 ## レジストリ・公開・拡張
 
@@ -771,7 +769,7 @@ capabilityの表記と公開型・manifest、実行前の確認と警告/拒否�
 | 形式 | ログをNDJSON形式で記録する |
 | 記録内容 | `run_id`、`timestamp`、`command`、`phase`、`diagnostic_id` を含める |
 
-`AuditEnvelope` の内容モデルは[std.system.audit](../../../libraries/std/system/reference.md#6-stdsystemaudit-auditenvelope)を参照する。上のログ形式への写像と、envelopeそのものの内容を区別する。
+`AuditEnvelope` の内容モデルは[監査の記録](../../../runtime/reference/diagnostics-audit-capabilities.md#6-stdsystemaudit-auditenvelope)を参照する。上のログ形式への写像と、envelopeそのものの内容を区別する。
 
 | `publish` / `registry login` の規約 | 内容 |
 | --- | --- |
@@ -813,7 +811,7 @@ pluginのintegrity検査と暗号署名の境界は[plugin runtime §4.1](../../
 | `CliDiagnosticEnvelope` のJSON Schema | [既存の Schema](../../../compiler/frontend/schemas/diagnostic.schema.json)との対応を整理し、[診断出力フォーマット](../../../docs/guides/tooling/diagnostic-format.md)の整形・運用規約と同期する |
 | 性能ベンチマーク | テストシナリオとしきい値を策定し、`build` / `test` の `--fail-on-performance` が参照する基準値を別途定義する |
 
-Schemaと表示・運用の分担は[std.system §34.1](../../../libraries/std/system/reference.md#341-clidiagnosticenvelope-の最小契約)を参照する。旧案内の `../guides/cli-workflow.md` は履歴として残し、現在の同期先と既存guide・Schemaの残件を実行台帳F564で追跡する。性能基準はF558とも接続する。
+Schemaと表示・運用の分担は[std.system §34.1](../../../runtime/reference/diagnostics-audit-capabilities.md#341-clidiagnosticenvelope-の最小契約)を参照する。旧案内の `../guides/cli-workflow.md` は履歴として残し、現在の同期先と既存guide・Schemaの残件を実行台帳F564で追跡する。性能基準はF558とも接続する。
 
 > メモ: 本章は Draft から Working Draft へ移行した。個別サブコマンドの詳細実装例および JSON スキーマは次版で追加予定。
 

@@ -6,18 +6,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_AVAILABILITY_DENIED_0 "reml_std_errors_availability_denied_v1"
-void* reml_std_errors_availability_denied_v1(reml_string_t capability, void* reason);
-#define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_AVAILABILITY_REQUIRE_0 "reml_std_errors_availability_require_v1"
-void* reml_std_errors_availability_require_v1(reml_string_t capability);
-#define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_AVAILABILITY_UNAVAILABLE_0 "reml_std_errors_availability_unavailable_v1"
-void* reml_std_errors_availability_unavailable_v1(reml_string_t capability, void* reason);
-#define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_AVAILABILITY_UNSUPPORTED_0 "reml_std_errors_availability_unsupported_v1"
-void* reml_std_errors_availability_unsupported_v1(reml_string_t capability, reml_string_t profile);
 #define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_DIAGNOSTIC_ADD_HINT_0 "reml_std_errors_diagnostic_add_hint_v1"
 void* reml_std_errors_diagnostic_add_hint_v1(void* builder, reml_string_t hint);
-#define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_DIAGNOSTIC_ATTACH_AUDIT_0 "reml_std_errors_diagnostic_attach_audit_v1"
-void* reml_std_errors_diagnostic_attach_audit_v1(void* builder, void* audit);
 #define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_DIAGNOSTIC_BUILDER_0 "reml_std_errors_diagnostic_builder_v1"
 void* reml_std_errors_diagnostic_builder_v1(reml_string_t message);
 #define REML_V3_SYMBOL_ERRORS_ABI_VALUE_STD_ERRORS_DIAGNOSTIC_EMIT_0 "reml_std_errors_diagnostic_emit_v1"

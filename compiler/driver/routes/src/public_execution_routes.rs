@@ -92,6 +92,6 @@ mod tests {
     fn rfcpeh_selected_routes_are_canonical_and_have_evidence() {
         let routes = routes();
         validate_routes(&routes).expect("RFCPEH routes valid");
-        assert_eq!(routes.entries.len(), 31);
+        assert_eq!(routes.entries.len(), 30);
     }
 }

@@ -17,7 +17,6 @@ pub(super) struct Settings<'a> {
     pub(super) effects: &'a TestEffectOptions,
     pub(super) profile: ExecutionProfileId,
     pub(super) infrastructure_timeout_ms: u64,
-    pub(super) selected_case: Option<&'a str>,
 }
 
 pub(super) struct FixtureRun {
@@ -93,9 +92,6 @@ pub(super) fn options(
         .or(Some(30_000));
     let mut environment = settings.environment.clone();
     environment.remove(NATIVE_TEST_CASE_ENV);
-    if let Some(case) = settings.selected_case {
-        environment.insert(NATIVE_TEST_CASE_ENV.into(), case.into());
-    }
     CompileRunOptions {
         source: source.to_path_buf(),
         source_modules: Vec::new(),
@@ -187,7 +183,6 @@ pub(super) fn classify(
         harness_symbol: descriptor.harness_symbol.clone(),
         assertions: oracle.assertions,
         attachments: oracle.attachments,
-        child_cases: oracle.child_cases,
         stdout: outcome.stdout,
         stderr: outcome.stderr,
         diagnostic_code: if semantic_divergence {

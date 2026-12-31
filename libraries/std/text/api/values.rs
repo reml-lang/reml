@@ -37,10 +37,6 @@ pub const VALUES: &[&str] = &[
     "std.text.convert.parse_float",
     "std.text.convert.parse_int",
     "std.text.display_width",
-    "std.text.doc.extract",
-    "std.text.doc.render_html",
-    "std.text.doc.render_markdown",
-    "std.text.doc.run_doctest",
     "std.text.empty",
     "std.text.ends_with",
     "std.text.find",
@@ -53,8 +49,6 @@ pub const VALUES: &[&str] = &[
     "std.text.lines",
     "std.text.log_grapheme_stats",
     "std.text.pretty.concat",
-    "std.text.pretty.cst_doc",
-    "std.text.pretty.cst_printer",
     "std.text.pretty.group",
     "std.text.pretty.line",
     "std.text.pretty.nest",
@@ -112,7 +106,6 @@ pub const VALUES: &[&str] = &[
 
 const OPAQUE_TYPES: &[(&str, &str)] = &[
     ("Doc", "pretty"),
-    ("CstPrinter", "pretty"),
     ("Grapheme", "grapheme"),
     ("GraphemeSeq", "grapheme"),
     ("LocaleId", "locale"),
@@ -224,12 +217,6 @@ const UNICODE_ERROR_KIND_CONSTRUCTORS: &[(&str, u32)] = &[
     ("UnicodeErrorKind::EncodeFailure", 6),
 ];
 
-const DOC_ERROR_KIND_CONSTRUCTORS: &[(&str, u32)] = &[
-    ("DocErrorKind::ParseFailed", 0),
-    ("DocErrorKind::RenderFailed", 1),
-    ("DocErrorKind::DoctestFailed", 2),
-];
-
 pub fn text_value_can_panic(path: &str) -> bool {
     matches!(
         path,
@@ -302,9 +289,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
             DISPLAY_COLUMN_BIAS_CONSTRUCTORS,
         ),
         record_type("DocItem", "doc", doc_item_fields()),
-        record_type("DocPage", "doc", doc_page_fields()),
-        record_type("DocError", "doc", doc_error_fields()),
-        sum_type("DocErrorKind", "doc", DOC_ERROR_KIND_CONSTRUCTORS),
         sum_type("TextPattern", "base", TEXT_PATTERN_CONSTRUCTORS),
         sum_type("NormalizationForm", "unicode", NORMALIZATION_CONSTRUCTORS),
         sum_type(
@@ -337,11 +321,6 @@ pub fn catalog_contract() -> StdlibContractV3 {
         UNICODE_ERROR_KIND_CONSTRUCTORS.iter().map(|(path, tag)| {
             constructor_surface(path, "UnicodeErrorKind", "unicode", *tag, false)
         }),
-    );
-    surfaces.extend(
-        DOC_ERROR_KIND_CONSTRUCTORS
-            .iter()
-            .map(|(path, tag)| constructor_surface(path, "DocErrorKind", "doc", *tag, false)),
     );
     surfaces.sort_by(|left, right| left.key.cmp(&right.key));
     let mut frontend = values().map(frontend).collect::<Vec<_>>();
@@ -480,29 +459,6 @@ fn doc_item_fields() -> Vec<RecordField> {
             "examples",
             TypeExpr::named("List", vec![TypeExpr::primitive(PrimitiveType::String)]),
         ),
-    ]
-    .into_iter()
-    .enumerate()
-    .map(|(layout_index, (name, ty))| RecordField {
-        name: name.into(),
-        ty,
-        layout_index,
-    })
-    .collect()
-}
-
-fn doc_page_fields() -> Vec<RecordField> {
-    vec![RecordField {
-        name: "items".into(),
-        ty: TypeExpr::named("List", vec![TypeExpr::named("DocItem", Vec::new())]),
-        layout_index: 0,
-    }]
-}
-
-fn doc_error_fields() -> Vec<RecordField> {
-    [
-        ("kind", TypeExpr::named("DocErrorKind", Vec::new())),
-        ("message", TypeExpr::primitive(PrimitiveType::String)),
     ]
     .into_iter()
     .enumerate()
@@ -758,20 +714,6 @@ fn portable_conversion_signature(path: &str) -> Option<Signature> {
             TypeExpr::primitive(PrimitiveType::Char),
         ),
         "std.text.display_width" => (vec![parameter("text", str_ty())], int_ty()),
-        "std.text.doc.extract" => (
-            vec![parameter("source", str_ty())],
-            TypeExpr::named(
-                "Result",
-                vec![
-                    TypeExpr::named("DocPage", Vec::new()),
-                    TypeExpr::named("DocError", Vec::new()),
-                ],
-            ),
-        ),
-        "std.text.doc.render_html" | "std.text.doc.render_markdown" => (
-            vec![parameter("page", TypeExpr::named("DocPage", Vec::new()))],
-            str_ty(),
-        ),
         "std.text.contains" => (
             vec![parameter("text", str_ty()), parameter("needle", str_ty())],
             bool_ty(),
@@ -900,14 +842,6 @@ fn portable_conversion_signature(path: &str) -> Option<Signature> {
             ],
             TypeExpr::named("Doc", Vec::new()),
         ),
-        "std.text.pretty.cst_doc" => (
-            vec![
-                parameter("printer", TypeExpr::named("CstPrinter", Vec::new())),
-                parameter("node", TypeExpr::named("CstNode", Vec::new())),
-            ],
-            TypeExpr::named("Doc", Vec::new()),
-        ),
-        "std.text.pretty.cst_printer" => (Vec::new(), TypeExpr::named("CstPrinter", Vec::new())),
         "std.text.pretty.group" => (
             vec![parameter("doc", TypeExpr::named("Doc", Vec::new()))],
             TypeExpr::named("Doc", Vec::new()),
@@ -1164,10 +1098,6 @@ fn direct_symbol(path: &str) -> Option<&'static str> {
         "std.text.convert.parse_finite_float" => "reml_std_text_convert_parse_finite_float_v1",
         "std.text.convert.parse_int" => "reml_std_text_convert_parse_int_v1",
         "std.text.display_width" => "reml_std_text_display_width_v1",
-        "std.text.doc.extract" => "reml_std_text_doc_extract_v1",
-        "std.text.doc.render_html" => "reml_std_text_doc_render_html_v1",
-        "std.text.doc.render_markdown" => "reml_std_text_doc_render_markdown_v1",
-        "std.text.doc.run_doctest" => "reml_std_text_doc_run_doctest_v1",
         "std.text.empty" => "reml_std_text_empty_v1",
         "std.text.ends_with" => "reml_std_text_ends_with_v1",
         "std.text.find" => "reml_std_text_find_v1",
@@ -1180,8 +1110,6 @@ fn direct_symbol(path: &str) -> Option<&'static str> {
         "std.text.lines" => "reml_std_text_lines_v1",
         "std.text.log_grapheme_stats" => "reml_std_text_log_grapheme_stats_v1",
         "std.text.pretty.concat" => "reml_std_text_pretty_concat_v1",
-        "std.text.pretty.cst_doc" => "reml_std_text_pretty_cst_doc_v1",
-        "std.text.pretty.cst_printer" => "reml_std_text_pretty_cst_printer_v1",
         "std.text.pretty.group" => "reml_std_text_pretty_group_v1",
         "std.text.pretty.line" => "reml_std_text_pretty_line_v1",
         "std.text.pretty.nest" => "reml_std_text_pretty_nest_v1",
@@ -1273,10 +1201,6 @@ fn execution_source(path: &str) -> &'static str {
             | "std.text.convert.parse_finite_float"
             | "std.text.convert.parse_int"
             | "std.text.display_width"
-            | "std.text.doc.extract"
-            | "std.text.doc.render_html"
-            | "std.text.doc.render_markdown"
-            | "std.text.doc.run_doctest"
             | "std.text.empty"
             | "std.text.ends_with"
             | "std.text.find"
@@ -1288,8 +1212,6 @@ fn execution_source(path: &str) -> &'static str {
             | "std.text.lines"
             | "std.text.log_grapheme_stats"
             | "std.text.pretty.concat"
-            | "std.text.pretty.cst_doc"
-            | "std.text.pretty.cst_printer"
             | "std.text.pretty.group"
             | "std.text.pretty.line"
             | "std.text.pretty.nest"
@@ -1744,23 +1666,13 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
             ptr_result(),
             Ownership::Owned,
         ),
-        "std.text.doc.extract" => (vec![string("source")], ptr_result(), Ownership::Owned),
-        "std.text.doc.run_doctest" => (vec![pointer("page")], ptr_result(), Ownership::Owned),
-        "std.text.doc.render_html" | "std.text.doc.render_markdown" => {
-            (vec![pointer("page")], str_result(), Ownership::Owned)
-        }
         "std.text.log_grapheme_stats" => (vec![string("text")], ptr_result(), Ownership::Owned),
         "std.text.pretty.concat" => (
             vec![pointer("left"), pointer("right")],
             ptr_result(),
             Ownership::Owned,
         ),
-        "std.text.pretty.cst_doc" => (
-            vec![pointer("printer"), pointer("node")],
-            ptr_result(),
-            Ownership::Owned,
-        ),
-        "std.text.pretty.cst_printer" | "std.text.pretty.line" | "std.text.pretty.softline" => {
+        "std.text.pretty.line" | "std.text.pretty.softline" => {
             (vec![], ptr_result(), Ownership::Owned)
         }
         "std.text.pretty.group" => (vec![pointer("doc")], ptr_result(), Ownership::Owned),
@@ -1872,9 +1784,6 @@ fn direct_abi(path: &str) -> Option<ArtifactAbiContractV3> {
                 contract: "a null string carrier means invalid scalar range, negative count, overflow, or the 16 MiB output bound was exceeded".into(),
             }
         }
-        "std.text.doc.extract" => FailureEnvelope::CheckedResult {
-            layout_id: "Result<DocPage,DocError>".into(),
-        },
         "std.text.bytes.slice_by_byte" => FailureEnvelope::CheckedResult {
             layout_id: "Result<Bytes,UnicodeError>".into(),
         },
@@ -1940,17 +1849,17 @@ mod tests {
     fn text_contract_has_unique_values_and_native_routes() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 159);
-        assert_eq!(contract.frontend.len(), 159);
-        assert_eq!(contract.execution.len(), 109);
-        assert_eq!(contract.artifact_abis.len(), 101);
+        assert_eq!(contract.surfaces.len(), 146);
+        assert_eq!(contract.frontend.len(), 146);
+        assert_eq!(contract.execution.len(), 103);
+        assert_eq!(contract.artifact_abis.len(), 95);
         assert_eq!(
             contract
                 .execution
                 .iter()
                 .filter(|entry| matches!(entry.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            101
+            95
         );
         assert_eq!(
             contract
@@ -1974,7 +1883,7 @@ mod tests {
                 .iter()
                 .filter(|entry| entry.category == StdlibCategory::Type)
                 .count(),
-            28
+            24
         );
         assert_eq!(
             contract
@@ -1982,7 +1891,7 @@ mod tests {
                 .iter()
                 .filter(|entry| entry.category == StdlibCategory::Constructor)
                 .count(),
-            22
+            19
         );
     }
 
@@ -2013,8 +1922,6 @@ mod tests {
             ("StringError", vec!["offset", "byte", "detail"]),
             ("UnicodeError", vec!["kind", "message", "offset", "phase"]),
             ("DocItem", vec!["name", "summary", "body", "examples"]),
-            ("DocPage", vec!["items"]),
-            ("DocError", vec!["kind", "message"]),
         ] {
             let surface = contract
                 .surfaces
@@ -2150,8 +2057,6 @@ mod tests {
             "std.text.pretty.concat",
             "std.text.pretty.nest",
             "std.text.pretty.group",
-            "std.text.pretty.cst_printer",
-            "std.text.pretty.cst_doc",
             "std.text.pretty.render",
             "std.text.pretty.line",
         ] {

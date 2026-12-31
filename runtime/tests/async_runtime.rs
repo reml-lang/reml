@@ -2,21 +2,16 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use reml_runtime::dsl::actor::{
-    ActorDefinition, ActorError, ActorErrorKind, ActorResult, MailboxBridge,
-};
-use reml_runtime::runtime::async_bridge::ActorSystem;
 use reml_runtime::runtime::std_concurrency_runtime::{
-    block_on, in_memory_actor_system, join, link, monitor, retry, send, sleep_async, spawn,
-    spawn_actor, timeout, timeout_cancelable, with_task_scope, with_task_scope_options,
-    AsyncErrorKind, AsyncErrorLink, AsyncErrorOrigin, AsyncStream, BackoffStrategy,
-    BackpressurePolicy, CpuQuota, ErrorPropagationPolicy, Future, ManagedScheduler, MemoryLimit,
-    ResourceLimitError, ResourceLimitSet, RestartStrategy, RetryPolicy, SchedulerHandle,
-    SchedulingPolicy, StreamBackpressurePolicy, TaskScopeOptions,
+    block_on, join, retry, sleep_async, spawn, timeout, timeout_cancelable, with_task_scope,
+    with_task_scope_options, AsyncErrorKind, AsyncErrorLink, AsyncErrorOrigin, AsyncStream,
+    BackoffStrategy, BackpressurePolicy, CpuQuota, ErrorPropagationPolicy, Future,
+    ManagedScheduler, MemoryLimit, ResourceLimitError, ResourceLimitSet, RestartStrategy,
+    RetryPolicy, SchedulerHandle, SchedulingPolicy, StreamBackpressurePolicy, TaskScopeOptions,
 };
 
 #[test]
-fn runtime_exposes_all_fifteen_canonical_async_error_kinds() {
+fn runtime_exposes_all_fourteen_canonical_async_error_kinds() {
     let kinds = [
         AsyncErrorKind::TaskFailure,
         AsyncErrorKind::Cancelled,
@@ -28,13 +23,12 @@ fn runtime_exposes_all_fifteen_canonical_async_error_kinds() {
         AsyncErrorKind::ChannelEmpty,
         AsyncErrorKind::ChannelClosed,
         AsyncErrorKind::InvalidChannelState,
-        AsyncErrorKind::ActorStopped,
         AsyncErrorKind::InvalidTaskState,
         AsyncErrorKind::InvalidStreamState,
         AsyncErrorKind::ResourceLimitExceeded,
         AsyncErrorKind::CleanupIncomplete,
     ];
-    assert_eq!(kinds.len(), 15);
+    assert_eq!(kinds.len(), 14);
     assert_eq!(
         kinds.map(|kind| kind as u32),
         core::array::from_fn(|i| i as u32)
@@ -44,8 +38,8 @@ fn runtime_exposes_all_fifteen_canonical_async_error_kinds() {
 #[test]
 fn runtime_payload_sum_tags_follow_contract_order() {
     assert_eq!(AsyncErrorOrigin::Task.tag(), 0);
-    assert_eq!(AsyncErrorOrigin::Capability("clock".into()).tag(), 5);
-    assert_eq!(AsyncErrorOrigin::External("host".into()).tag(), 8);
+    assert_eq!(AsyncErrorOrigin::Capability("clock".into()).tag(), 4);
+    assert_eq!(AsyncErrorOrigin::External("host".into()).tag(), 7);
     assert_eq!(BackpressurePolicy::Drop.tag(), 0);
     assert_eq!(BackpressurePolicy::DropOldest.tag(), 1);
     assert_eq!(BackpressurePolicy::Block.tag(), 2);
@@ -414,67 +408,6 @@ fn task_scope_cancels_and_joins_children_after_body_panics() {
 }
 
 #[test]
-fn actor_minimum_api_is_reachable() {
-    let system = in_memory_actor_system::<String>();
-    let definition = ActorDefinition::new(
-        "echo",
-        Arc::new(|_message: String| -> ActorResult<()> { Ok(()) }),
-    );
-    let actor = spawn_actor(&system, definition).expect("spawn_actor should succeed");
-    send(&actor, "ping".to_string()).expect("send should succeed");
-    let link_error = link(&actor, &actor).expect_err("unconnected link must fail closed");
-    assert_eq!(link_error.kind, AsyncErrorKind::RuntimeUnavailable);
-    let monitor_error = monitor(&actor).expect_err("unconnected monitor must fail closed");
-    assert_eq!(monitor_error.kind, AsyncErrorKind::RuntimeUnavailable);
-}
-
-#[test]
-fn full_actor_mailbox_rejects_messages_without_blocking() {
-    let system = ActorSystem::in_memory_with_capacity(1);
-    let definition = ActorDefinition::new(
-        "bounded",
-        Arc::new(|_message: String| -> ActorResult<()> { Ok(()) }),
-    );
-    let mailbox = system.spawn(definition, None).unwrap();
-    mailbox.send("first".to_string()).unwrap();
-    let error = mailbox
-        .send("overflow".to_string())
-        .expect_err("full mailbox must fail closed");
-    assert_eq!(error.kind, ActorErrorKind::MailboxUnavailable);
-    assert!(error.message.contains("capacity"));
-    assert_eq!(mailbox.receive().unwrap(), "first");
-}
-
-#[test]
-fn actor_receive_serializes_waiters_without_holding_the_core_mutex() {
-    let system = ActorSystem::in_memory_with_capacity(2);
-    let definition = ActorDefinition::new(
-        "concurrent-receive",
-        Arc::new(|_message: usize| -> ActorResult<()> { Ok(()) }),
-    );
-    let mailbox = system.spawn(definition, None).unwrap();
-    let first = mailbox.clone();
-    let second = mailbox.clone();
-    let barrier = Arc::new(std::sync::Barrier::new(3));
-    let first_barrier = Arc::clone(&barrier);
-    let first_waiter = std::thread::spawn(move || {
-        first_barrier.wait();
-        first.receive().unwrap()
-    });
-    let second_barrier = Arc::clone(&barrier);
-    let second_waiter = std::thread::spawn(move || {
-        second_barrier.wait();
-        second.receive().unwrap()
-    });
-    barrier.wait();
-    mailbox.send(10).unwrap();
-    mailbox.send(20).unwrap();
-    let mut received = vec![first_waiter.join().unwrap(), second_waiter.join().unwrap()];
-    received.sort();
-    assert_eq!(received, vec![10, 20]);
-}
-
-#[test]
 fn timeout_reports_metadata_on_expiry() {
     let finished = Arc::new(AtomicBool::new(false));
     let started = Instant::now();
@@ -513,36 +446,6 @@ fn cancelable_timeout_terminates_when_the_token_is_cancelled() {
     .expect_err("deadline must cancel work");
     assert_eq!(error.kind, AsyncErrorKind::Timeout);
     assert!(stopped.load(Ordering::Acquire));
-}
-
-#[test]
-fn send_maps_mailbox_unavailable_to_runtime_unavailable() {
-    let spawner = Arc::new(
-        |_def: ActorDefinition<String>, _supervision| -> ActorResult<MailboxBridge<String>> {
-            let send_fn = Arc::new(|_msg: String| -> ActorResult<()> {
-                Err(ActorError::new(
-                    ActorErrorKind::MailboxUnavailable,
-                    "mailbox unavailable",
-                ))
-            });
-            let recv_fn = Arc::new(|| -> ActorResult<String> {
-                Err(ActorError::new(
-                    ActorErrorKind::MailboxUnavailable,
-                    "mailbox unavailable",
-                ))
-            });
-            Ok(MailboxBridge::new(send_fn, recv_fn))
-        },
-    );
-    let system = ActorSystem::new(spawner);
-    let definition = ActorDefinition::new(
-        "unavailable",
-        Arc::new(|_message: String| -> ActorResult<()> { Ok(()) }),
-    );
-    let actor = spawn_actor(&system, definition).expect("spawn_actor should succeed");
-    let err = send(&actor, "ping".to_string()).expect_err("send should fail");
-    assert_eq!(err.kind, AsyncErrorKind::RuntimeUnavailable);
-    assert_eq!(err.metadata["async.origin"], "scheduler");
 }
 
 #[test]

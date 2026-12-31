@@ -3,10 +3,10 @@ use super::{
     reml_foreign_owner_payload, reml_get_type_tag, reml_is_ctor_tag,
     reml_runtime_collections_iter_checked_from_v1,
     reml_runtime_collections_iter_collect_checked_v1, reml_runtime_collections_iter_release_v1,
-    reml_unbox_string, runtime_box_iter_values, runtime_box_iter_values_owned,
-    runtime_collect_ptr_list, runtime_list_push_back_owned_local, runtime_string_from_abi,
-    with_checked_iter_values, Iter_u002Ecollect_list, List_u002Eempty, RemlRecord, REML_TAG_RECORD,
-    REML_TAG_STRING, RESULT_TAG_ERR,
+    reml_unbox_string, runtime_box_iter_values_owned, runtime_collect_ptr_list,
+    runtime_list_push_back_owned_local, runtime_string_from_abi, with_checked_iter_values,
+    Iter_u002Ecollect_list, List_u002Eempty, RemlRecord, REML_TAG_RECORD, REML_TAG_STRING,
+    RESULT_TAG_ERR,
 };
 use crate::buffer_abi::{
     reml_buffer_get_v1, reml_buffer_len_checked_v1, reml_std_collections_iter_collect_buffer_v1,
@@ -15,14 +15,20 @@ use crate::collections_container_abi::{
     reml_iter_collect_list_propagating, reml_iter_collect_set_propagating,
     reml_std_collections_iter_collect_set_export,
 };
-use crate::collections_error_abi::runtime_read_iterator_collector_audit;
-use crate::collections_map_abi::runtime_map_entries;
+use crate::collections_iter_owner::runtime_box_iter_values;
 use crate::collections_set_abi::runtime_set_values;
 use std::cell::Cell;
 use std::ffi::c_void;
 use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
+
+/// `CollectOutcome` の `value` を借用で返す。
+unsafe fn collected_value(result: *mut c_void) -> *mut c_void {
+    let outcome = unsafe { &*reml_adt_payload(result).cast::<RemlRecord>() };
+    assert_eq!(outcome.field_count, 1);
+    unsafe { *outcome.values }
+}
 
 thread_local! {
     static CHILD_RELEASES: Cell<usize> = const { Cell::new(0) };
@@ -112,19 +118,9 @@ fn collect_list_owns_elements_independently_of_source_and_iter() {
         unsafe { dec_ref(list) };
         let collected = collect(iter);
         assert!(unsafe { reml_is_ctor_tag(collected, 0) });
-        let outcome = unsafe { &*reml_adt_payload(collected).cast::<RemlRecord>() };
-        assert_eq!(outcome.field_count, 2);
-        let fields = unsafe { std::slice::from_raw_parts(outcome.values, 2) };
-        assert_eq!(unsafe { reml_get_type_tag(fields[1]) }, REML_TAG_RECORD);
-        let audit = unsafe { &*fields[1].cast::<RemlRecord>() };
-        assert_eq!(audit.field_count, 4);
-        let audit = unsafe { std::slice::from_raw_parts(audit.values, 4) };
-        assert!(audit[..3].iter().all(|value| value.is_null()));
-        assert_eq!(unsafe { runtime_map_entries(audit[3]) }, Some(Vec::new()));
-
         unsafe { dec_ref(iter) };
         assert_eq!(CHILD_RELEASES.get(), 0);
-        let values = unsafe { runtime_collect_ptr_list(fields[0]) };
+        let values = unsafe { runtime_collect_ptr_list(collected_value(collected)) };
         assert_eq!(values.len(), 3);
         for (value, expected) in values.into_iter().zip([1_u8, 2, 3]) {
             assert_eq!(
@@ -146,15 +142,14 @@ fn collect_list_returns_an_owned_stable_error_for_invalid_input() {
         let error = unsafe { reml_adt_payload(collected) };
         assert_eq!(unsafe { reml_get_type_tag(error) }, REML_TAG_RECORD);
         let error = unsafe { &*error.cast::<RemlRecord>() };
-        assert_eq!(error.field_count, 6);
-        let fields = unsafe { std::slice::from_raw_parts(error.values, 6) };
+        assert_eq!(error.field_count, 5);
+        let fields = unsafe { std::slice::from_raw_parts(error.values, 5) };
         assert!(unsafe { reml_is_ctor_tag(fields[0], 4) });
         assert_eq!(unsafe { reml_get_type_tag(fields[1]) }, REML_TAG_STRING);
         assert_eq!(
             unsafe { runtime_string_from_abi(reml_unbox_string(fields[1])) },
             "collections.iter.invalid_input"
         );
-        assert_eq!(unsafe { reml_get_type_tag(fields[3]) }, REML_TAG_RECORD);
         unsafe { dec_ref(collected) };
     }
     unsafe { dec_ref(invalid) };
@@ -165,9 +160,7 @@ fn collect_list_returns_empty_success_for_null_input() {
     for collect in COLLECT_LIST {
         let collected = collect(std::ptr::null_mut());
         assert!(unsafe { reml_is_ctor_tag(collected, 0) });
-        let outcome = unsafe { &*reml_adt_payload(collected).cast::<RemlRecord>() };
-        assert_eq!(outcome.field_count, 2);
-        assert!(unsafe { (*outcome.values).is_null() });
+        assert!(unsafe { collected_value(collected) }.is_null());
         unsafe { dec_ref(collected) };
     }
 }
@@ -204,7 +197,7 @@ fn collect_buffer_keeps_each_owner_until_the_buffer_is_released() {
 }
 
 #[test]
-fn collect_buffer_preserves_order_element_ownership_and_audit() {
+fn collect_buffer_preserves_order_element_ownership() {
     CHILD_RELEASES.set(0);
     let values = (0_u8..9)
         .map(|value| {
@@ -214,48 +207,17 @@ fn collect_buffer_preserves_order_element_ownership_and_audit() {
         .collect();
     let iter = runtime_box_iter_values_owned(values);
     unsafe {
-        #[cfg(feature = "iter_ffi_exports")]
-        {
-            use crate::collections_error_abi::runtime_box_iterator_collector_audit;
-            use reml_contracts::stdlib::IteratorCollectorAudit;
-
-            let source = IteratorCollectorAudit {
-                audit_id: Some("collect-buffer/test".into()),
-                change_set: Some(serde_json::json!({"step": 2})),
-                capability: Some("test.read".into()),
-                metadata:
-                    serde_json::json!({"source.label": "test", "collector.items_accepted": 37})
-                        .as_object()
-                        .unwrap()
-                        .clone(),
-            };
-            let audit = runtime_box_iterator_collector_audit(source);
-            crate::prelude::iter::ffi::merge_iterator_collector_audit(iter, audit);
-            dec_ref(audit);
-        }
-
         let result = reml_std_collections_iter_collect_buffer_v1(iter);
         assert!(reml_is_ctor_tag(result, 0));
         dec_ref(iter);
         assert_eq!(CHILD_RELEASES.get(), 0);
-        let outcome = &*reml_adt_payload(result).cast::<RemlRecord>();
-        assert_eq!(outcome.field_count, 2);
-        let buffer = *outcome.values;
+        let buffer = collected_value(result);
         assert_eq!(reml_buffer_len_checked_v1(buffer), 9);
         for expected in 0_u8..9 {
             let mut value = std::ptr::null_mut();
             assert!(reml_buffer_get_v1(buffer, i64::from(expected), &mut value));
             assert_eq!(*reml_foreign_owner_payload(value).cast::<u8>(), expected);
             dec_ref(value);
-        }
-        let audit = runtime_read_iterator_collector_audit(*outcome.values.add(1)).unwrap();
-        assert_eq!(audit.metadata["collector.items_accepted"], 9);
-        #[cfg(feature = "iter_ffi_exports")]
-        {
-            assert_eq!(audit.audit_id.as_deref(), Some("collect-buffer/test"));
-            assert_eq!(audit.change_set, Some(serde_json::json!({"step": 2})));
-            assert_eq!(audit.capability.as_deref(), Some("test.read"));
-            assert_eq!(audit.metadata["source.label"], "test");
         }
         dec_ref(result);
     }
@@ -267,20 +229,15 @@ fn collect_buffer_distinguishes_empty_and_invalid_input() {
     unsafe {
         let empty = reml_std_collections_iter_collect_buffer_v1(std::ptr::null_mut());
         assert!(reml_is_ctor_tag(empty, 0));
-        let outcome = &*reml_adt_payload(empty).cast::<RemlRecord>();
-        assert_eq!(reml_buffer_len_checked_v1(*outcome.values), 0);
-        let audit = runtime_read_iterator_collector_audit(*outcome.values.add(1)).unwrap();
-        assert_eq!(audit.metadata["collector.items_accepted"], 0);
+        assert_eq!(reml_buffer_len_checked_v1(collected_value(empty)), 0);
         dec_ref(empty);
 
         let invalid = reml_box_i64(42);
         let rejected = reml_std_collections_iter_collect_buffer_v1(invalid);
         assert!(reml_is_ctor_tag(rejected, RESULT_TAG_ERR));
         let error = &*reml_adt_payload(rejected).cast::<RemlRecord>();
-        assert_eq!(error.field_count, 6);
+        assert_eq!(error.field_count, 5);
         assert!(reml_is_ctor_tag(*error.values, 4));
-        let audit = runtime_read_iterator_collector_audit(*error.values.add(3)).unwrap();
-        assert_eq!(audit.metadata["collector.items_accepted"], 0);
         dec_ref(rejected);
         dec_ref(invalid);
     }
@@ -300,9 +257,7 @@ fn collect_set_deduplicates_distinct_string_owners_by_value_and_owns_result() {
         let result = collect(iter);
         assert!(unsafe { reml_is_ctor_tag(result, 0) });
         unsafe { dec_ref(iter) };
-        let outcome = unsafe { &*reml_adt_payload(result).cast::<RemlRecord>() };
-        assert_eq!(outcome.field_count, 2);
-        let values = unsafe { runtime_set_values(*outcome.values) }.unwrap();
+        let values = unsafe { runtime_set_values(collected_value(result)) }.unwrap();
         let text: Vec<_> = values
             .iter()
             .map(|&value| unsafe { runtime_string_from_abi(reml_unbox_string(value)) })
@@ -321,9 +276,8 @@ fn collect_set_distinguishes_empty_and_invalid_input() {
     ] {
         let empty = collect(std::ptr::null_mut());
         assert!(unsafe { reml_is_ctor_tag(empty, 0) });
-        let outcome = unsafe { &*reml_adt_payload(empty).cast::<RemlRecord>() };
         assert_eq!(
-            unsafe { runtime_set_values(*outcome.values) },
+            unsafe { runtime_set_values(collected_value(empty)) },
             Some(&[][..])
         );
         unsafe { dec_ref(empty) };
@@ -331,7 +285,7 @@ fn collect_set_distinguishes_empty_and_invalid_input() {
         let rejected = collect(invalid);
         assert!(unsafe { reml_is_ctor_tag(rejected, RESULT_TAG_ERR) });
         let error = unsafe { &*reml_adt_payload(rejected).cast::<RemlRecord>() };
-        assert_eq!(error.field_count, 6);
+        assert_eq!(error.field_count, 5);
         assert!(unsafe { reml_is_ctor_tag(*error.values, 4) });
         let message = unsafe { reml_unbox_string(*error.values.add(1)) };
         assert_eq!(

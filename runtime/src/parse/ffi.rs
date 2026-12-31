@@ -145,7 +145,6 @@ pub use versioned_runner::reml_parse_run_v2;
 mod cst_runner;
 #[cfg(test)]
 use cst_runner::lossless_cst_from_source;
-pub use cst_runner::reml_parse_run_with_cst;
 pub(crate) use cst_runner::run_tooling_cst;
 
 mod portable_runner;
@@ -277,7 +276,7 @@ mod registered_handles;
 #[cfg(test)]
 use stream_runtime::{
     reml_parse_stream_continuation, reml_parse_stream_continuation_v2,
-    runtime_parse_stream_cancel_id, runtime_stream_id,
+    runtime_parse_stream_cancel_id,
 };
 mod stream_runtime;
 pub use stream_runtime::{
@@ -347,6 +346,7 @@ pub use config_profiles::{
 
 mod run_config;
 #[cfg(test)]
+#[cfg(test)]
 use run_config::configured_limit;
 use run_config::default_run_config;
 #[cfg(test)]
@@ -357,6 +357,8 @@ pub use run_config::{
     reml_parse_run_config_release, reml_parse_run_config_retain, reml_parse_run_config_with_lex,
     reml_parse_run_config_with_limits, reml_parse_run_config_with_recovery,
 };
+#[cfg(test)]
+use stream_runtime::runtime_stream_id;
 
 mod lexer_output;
 pub use lexer_output::{
@@ -396,8 +398,6 @@ use std::ffi::{c_char, c_void};
 #[cfg(test)]
 use crate::parse::combinator::Reply;
 use crate::parse::combinator::{self, InputPosition, ParseError, Parser};
-
-use crate::run_config::RunConfig;
 
 use reml_parse_plan::{compose_binary, PlanDiagnostic, PlanNode};
 
@@ -504,7 +504,6 @@ extern "C" {
     // Use the target's c_char type to match native const char* and the other registry declarations.
     fn reml_string_register_owned_data(data: *const c_char);
     fn reml_string_release_checked(value: reml_string_t) -> bool;
-    fn reml_call(callee: *mut c_void, argc: i64, argv: *mut *mut c_void) -> *mut c_void;
     #[expect(
         dead_code,
         reason = "reserved parse array constructor for generated ABI adapters"
@@ -576,10 +575,6 @@ impl ParseValue {
 }
 
 impl Eq for ParseValue {}
-
-pub(crate) fn parse_value_from_ptr(ptr: *mut c_void) -> ParseValue {
-    ParseValue(ptr)
-}
 
 pub(crate) type FfiParser = Parser<ParseValue>;
 

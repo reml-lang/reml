@@ -3,10 +3,6 @@
 use super::*;
 use crate::stdlib::*;
 
-const MERGE_PATCHES: &str = "std.encode.schema.merge_patches";
-const PREPARE_MAPPING: &str = "std.encode.schema.prepare_mapping";
-const APPLY_MAPPING: &str = "std.encode.schema.apply_mapping";
-const N115_MAPPING_VALUES: &[&str] = &[PREPARE_MAPPING, APPLY_MAPPING];
 
 pub const VALUES: &[&str] = &[
     "std.encode.json.array",
@@ -23,38 +19,6 @@ pub const VALUES: &[&str] = &[
     "std.encode.json.string",
     "std.encode.json.stringify",
     "std.encode.json.write",
-    "std.encode.manifest.as_manifest",
-    "std.encode.manifest.declared_effects",
-    "std.encode.manifest.iter_dsl",
-    "std.encode.manifest.load_manifest",
-    "std.encode.manifest.prepare_manifest",
-    "std.encode.manifest.update_dsl_signature",
-    "std.encode.manifest.validate_manifest",
-    "std.encode.schema.apply_patch",
-    APPLY_MAPPING,
-    "std.encode.schema.as_metric",
-    "std.encode.schema.auto_fix_quality_issues",
-    "std.encode.schema.auto_version_schema",
-    "std.encode.schema.check_compatibility",
-    "std.encode.schema.combine_patches",
-    "std.encode.schema.diff",
-    "std.encode.schema.identity_patch",
-    "std.encode.schema.infer_schema",
-    "std.encode.schema.intersect_schemas",
-    "std.encode.schema.map_schema",
-    MERGE_PATCHES,
-    "std.encode.schema.merge_stats",
-    "std.encode.schema.plan",
-    PREPARE_MAPPING,
-    "std.encode.schema.project_schema",
-    "std.encode.schema.replace_field_type",
-    "std.encode.schema.schema",
-    "std.encode.schema.set_description",
-    "std.encode.schema.set_required",
-    "std.encode.schema.transform_data",
-    "std.encode.schema.union_schemas",
-    "std.encode.schema.update_stats",
-    "std.encode.schema.validate_data_quality",
     "std.encode.base64.decode",
     "std.encode.base64.encode",
     "std.encode.binary.read",
@@ -74,24 +38,6 @@ const P50_ENCODE_FIRST_VALUES: &[&str] = &[
     "std.encode.json.number",
     "std.encode.json.object",
     "std.encode.json.string",
-    "std.encode.manifest.declared_effects",
-    "std.encode.manifest.iter_dsl",
-];
-
-const P50_ENCODE_SECOND_VALUES: &[&str] = &[
-    "std.encode.manifest.load_manifest",
-    "std.encode.manifest.update_dsl_signature",
-    "std.encode.manifest.validate_manifest",
-    "std.encode.schema.apply_patch",
-    "std.encode.schema.as_metric",
-    "std.encode.schema.auto_fix_quality_issues",
-    "std.encode.schema.auto_version_schema",
-    "std.encode.schema.check_compatibility",
-];
-
-const N111_MANIFEST_VALUES: &[&str] = &[
-    "std.encode.manifest.as_manifest",
-    "std.encode.manifest.prepare_manifest",
 ];
 
 const N116_CSV_VALUES: &[&str] = &[
@@ -99,30 +45,6 @@ const N116_CSV_VALUES: &[&str] = &[
     "std.encode.csv.reader",
     "std.encode.csv.reader_with_mode",
 ];
-
-const P50_ENCODE_THIRD_VALUES: &[&str] = &[
-    "std.encode.schema.combine_patches",
-    "std.encode.schema.diff",
-    "std.encode.schema.identity_patch",
-    "std.encode.schema.infer_schema",
-    "std.encode.schema.intersect_schemas",
-    "std.encode.schema.map_schema",
-    "std.encode.schema.merge_stats",
-    "std.encode.schema.plan",
-];
-
-const P50_ENCODE_FOURTH_VALUES: &[&str] = &[
-    "std.encode.schema.project_schema",
-    "std.encode.schema.replace_field_type",
-    "std.encode.schema.schema",
-    "std.encode.schema.set_description",
-    "std.encode.schema.set_required",
-    "std.encode.schema.transform_data",
-    "std.encode.schema.union_schemas",
-    "std.encode.schema.update_stats",
-];
-
-const P50_ENCODE_FIFTH_VALUES: &[&str] = &["std.encode.schema.validate_data_quality"];
 
 const P50_ENCODE_CODEC_VALUES: &[&str] = &[
     "std.encode.base64.decode",
@@ -150,38 +72,7 @@ const P50_ENCODE_THIRD_CODEC_VALUES: &[&str] = &[
 const P50_ENCODE_FOURTH_CODEC_VALUES: &[&str] = &["std.encode.json.stringify"];
 
 const TYPES: &[(&str, &[&str], &str)] = &[
-    ("Manifest", &[], "manifest"),
-    ("ValidatedConfigManifest", &[], "manifest"),
-    ("DslEntry", &[], "manifest"),
-    ("DslCategory", &[], "manifest"),
-    ("DslExportRef", &[], "manifest"),
     ("Json", &[], "json"),
-    ("Schema", &["T"], "schema_build_quality"),
-    ("SchemaBuilder", &["T"], "schema_build_quality"),
-    ("SchemaRecord", &["T"], "schema_build_quality"),
-    ("Patch", &["T"], "schema_diff_patch"),
-    ("PatchConflict", &[], "schema_diff_patch"),
-    ("SchemaDiff", &["T"], "schema_diff_patch"),
-    ("ChangeSet", &[], "schema_diff_patch"),
-    ("DataQualityRule", &["T"], "schema_build_quality"),
-    ("QualitySeverity", &[], "schema_build_quality"),
-    ("QualityViolation", &[], "schema_build_quality"),
-    ("QualityReport", &[], "schema_build_quality"),
-    ("DataError", &[], "schema_build_quality"),
-    ("ColumnStats", &[], "schema_stats_advanced"),
-    ("MetricPoint", &["T"], "schema_stats_advanced"),
-    ("TypeRef", &["T"], "schema_diff_patch"),
-    ("FieldAttribute", &[], "schema_diff_patch"),
-    ("Field", &["T"], "schema_diff_patch"),
-    ("FieldChange", &["T"], "schema_diff_patch"),
-    ("SchemaVersion", &[], "schema_stats_advanced"),
-    ("SchemaVersionError", &[], "schema_stats_advanced"),
-    ("CompatibilityResult", &[], "schema_stats_advanced"),
-    ("FieldMapping", &[], "schema_stats_advanced"),
-    ("FieldConversion", &[], "schema_stats_advanced"),
-    ("ValidatedMapping", &["T", "U"], "schema_stats_advanced"),
-    ("MappingError", &[], "schema_stats_advanced"),
-    ("TransformError", &[], "schema_stats_advanced"),
     ("Base64Options", &[], "base64"),
     ("BinaryDecode", &[], "binary"),
     ("BinaryEncode", &[], "binary"),
@@ -200,25 +91,12 @@ const TYPES: &[(&str, &[&str], &str)] = &[
     ("JsonWriteOptions", &[], "json"),
 ];
 
-const QUALITY_SEVERITY_CONSTRUCTORS: &[(&str, u32)] = &[
-    ("QualitySeverity::Info", 0),
-    ("QualitySeverity::Warning", 1),
-    ("QualitySeverity::Error", 2),
-    ("QualitySeverity::Critical", 3),
-];
-
 const ENDIAN_CONSTRUCTORS: &[(&str, u32)] = &[("Endian::Big", 0), ("Endian::Little", 1)];
 const LETTER_CASE_CONSTRUCTORS: &[(&str, u32)] =
     &[("LetterCase::Lower", 0), ("LetterCase::Upper", 1)];
 const CSV_READ_MODE_CONSTRUCTORS: &[(&str, u32)] = &[
     ("CsvReadMode::FailFast", 0),
     ("CsvReadMode::RecoverRecord", 1),
-];
-
-const PATCH_CONFLICT_CONSTRUCTORS: &[(&str, u32)] = &[
-    ("PatchConflict::Required", 0),
-    ("PatchConflict::FieldType", 1),
-    ("PatchConflict::Description", 2),
 ];
 
 pub fn catalog_contract() -> StdlibContractV3 {
@@ -229,24 +107,20 @@ pub fn catalog_contract() -> StdlibContractV3 {
             .map(|(path, parameters, lane)| type_surface(path, parameters, lane)),
     );
     surfaces.extend(
-        QUALITY_SEVERITY_CONSTRUCTORS
+        ENDIAN_CONSTRUCTORS
             .iter()
-            .chain(ENDIAN_CONSTRUCTORS.iter())
             .chain(LETTER_CASE_CONSTRUCTORS.iter())
             .chain(CSV_READ_MODE_CONSTRUCTORS)
-            .chain(PATCH_CONFLICT_CONSTRUCTORS)
             .map(|(path, tag)| constructor_surface(path, *tag)),
     );
     surfaces.sort_by(|left, right| left.key.cmp(&right.key));
     let mut frontend = VALUES.iter().map(|path| frontend(path)).collect::<Vec<_>>();
     frontend.extend(TYPES.iter().map(|(path, _, _)| type_frontend(path)));
     frontend.extend(
-        QUALITY_SEVERITY_CONSTRUCTORS
+        ENDIAN_CONSTRUCTORS
             .iter()
-            .chain(ENDIAN_CONSTRUCTORS.iter())
             .chain(LETTER_CASE_CONSTRUCTORS.iter())
             .chain(CSV_READ_MODE_CONSTRUCTORS)
-            .chain(PATCH_CONFLICT_CONSTRUCTORS)
             .map(|(path, _)| constructor_frontend(path)),
     );
     frontend.sort_by(|left, right| left.surface_key.cmp(&right.surface_key));
@@ -256,18 +130,11 @@ pub fn catalog_contract() -> StdlibContractV3 {
         .collect::<Vec<_>>();
     let mut artifact_abis = P50_ENCODE_FIRST_VALUES
         .iter()
-        .chain(P50_ENCODE_SECOND_VALUES.iter())
-        .chain(P50_ENCODE_THIRD_VALUES.iter())
-        .chain(P50_ENCODE_FOURTH_VALUES.iter())
-        .chain(P50_ENCODE_FIFTH_VALUES.iter())
         .chain(P50_ENCODE_CODEC_VALUES.iter())
         .chain(P50_ENCODE_SECOND_CODEC_VALUES.iter())
         .chain(P50_ENCODE_THIRD_CODEC_VALUES.iter())
         .chain(P50_ENCODE_FOURTH_CODEC_VALUES.iter())
-        .chain(N111_MANIFEST_VALUES.iter())
         .chain(N116_CSV_VALUES)
-        .chain([&MERGE_PATCHES])
-        .chain(N115_MAPPING_VALUES)
         .map(|path| direct_abi(path))
         .collect::<Vec<_>>();
     execution.sort_by(|left, right| left.surface_key.cmp(&right.surface_key));
@@ -283,17 +150,9 @@ pub fn catalog_contract() -> StdlibContractV3 {
 }
 
 fn type_surface(path: &str, parameters: &[&str], lane: &str) -> SurfaceCatalogEntry {
-    let var = || TypeExpr::variable("T");
     let named = |name: &str, arguments| TypeExpr::named(name, arguments);
     let string = || TypeExpr::primitive(PrimitiveType::String);
     let boolean = || TypeExpr::primitive(PrimitiveType::Bool);
-    let unit = || TypeExpr::primitive(PrimitiveType::Unit);
-    let function = |parameters, result| TypeExpr::Function {
-        parameters,
-        result: Box::new(result),
-        effects: EffectSet::default(),
-    };
-    let field = || named("Field", vec![var()]);
     let record = |fields: Vec<(&str, TypeExpr)>| TypeDeclarationKind::Record {
         fields: fields
             .into_iter()
@@ -306,65 +165,6 @@ fn type_surface(path: &str, parameters: &[&str], lane: &str) -> SurfaceCatalogEn
             .collect(),
     };
     let declaration = match path {
-        "SchemaRecord" => TypeDeclarationKind::Alias {
-            target: named("Schema", vec![var()]),
-        },
-        "TypeRef" => TypeDeclarationKind::Opaque {
-            layout_owner: "runtime/core/src/data/schema.rs".into(),
-        },
-        "FieldAttribute" | "DslCategory" => TypeDeclarationKind::Alias { target: string() },
-        "DslExportRef" => record(vec![
-            ("name", string()),
-            (
-                "signature",
-                named(
-                    "Option",
-                    vec![named("DslExportSignature", vec![named("Json", vec![])])],
-                ),
-            ),
-        ]),
-        "DslEntry" => record(vec![
-            ("entry", named("Path", vec![])),
-            (
-                "exports",
-                named("List", vec![named("DslExportRef", vec![])]),
-            ),
-            ("kind", named("DslCategory", vec![])),
-            (
-                "expect_effects",
-                named("Set", vec![named("EffectTag", vec![])]),
-            ),
-            ("allow_prerelease", boolean()),
-            (
-                "capabilities",
-                named("List", vec![named("CapabilityId", vec![])]),
-            ),
-            ("summary", named("Option", vec![string()])),
-        ]),
-        "DataQualityRule" => record(vec![
-            ("name", string()),
-            ("description", string()),
-            (
-                "validator",
-                function(
-                    vec![var()],
-                    named("Result", vec![unit(), named("QualityViolation", vec![])]),
-                ),
-            ),
-            ("severity", named("QualitySeverity", vec![])),
-        ]),
-        "QualitySeverity" => TypeDeclarationKind::Sum {
-            constructors: QUALITY_SEVERITY_CONSTRUCTORS
-                .iter()
-                .map(|(path, _)| SurfaceKey::from_category_path(StdlibCategory::Constructor, path))
-                .collect(),
-        },
-        "PatchConflict" => TypeDeclarationKind::Sum {
-            constructors: PATCH_CONFLICT_CONSTRUCTORS
-                .iter()
-                .map(|(path, _)| SurfaceKey::from_category_path(StdlibCategory::Constructor, path))
-                .collect(),
-        },
         "Endian" => TypeDeclarationKind::Sum {
             constructors: ENDIAN_CONSTRUCTORS
                 .iter()
@@ -433,67 +233,9 @@ fn type_surface(path: &str, parameters: &[&str], lane: &str) -> SurfaceCatalogEn
         "JsonEncoder" => TypeDeclarationKind::Opaque {
             layout_owner: "runtime/src/encode_codec.rs::JsonEncoder".into(),
         },
-        "QualityViolation" => record(vec![("diagnostic", named("Diagnostic", vec![]))]),
-        "Field" => record(vec![
-            ("data_type", named("TypeRef", vec![var()])),
-            ("description", named("Option", vec![string()])),
-            ("name", string()),
-            ("required", boolean()),
-        ]),
-        "FieldChange" => record(vec![
-            ("name", string()),
-            ("previous", field()),
-            ("current", field()),
-            (
-                "attributes",
-                named("List", vec![named("FieldAttribute", vec![])]),
-            ),
-        ]),
-        "SchemaDiff" => record(vec![
-            ("added", named("List", vec![field()])),
-            ("removed", named("List", vec![field()])),
-            (
-                "modified",
-                named("List", vec![named("FieldChange", vec![var()])]),
-            ),
-        ]),
-        "MetricPoint" => record(vec![
-            ("name", string()),
-            ("value", var()),
-            ("timestamp", named("Timestamp", vec![])),
-            ("tags", named("Map", vec![string(), string()])),
-            ("audit_id", named("Option", vec![string()])),
-        ]),
-        "FieldMapping" => record(vec![("description", string())]),
-        "FieldConversion" => record(vec![
-            (
-                "convert",
-                function(
-                    vec![named("Json", vec![])],
-                    named("Result", vec![named("Json", vec![]), string()]),
-                ),
-            ),
-            ("source", string()),
-            ("target", string()),
-        ]),
-        "SchemaVersionError" => record(vec![("component", string()), ("version", string())]),
-        "MappingError" => record(vec![("code", string())]),
-        "TransformError" => record(vec![
-            ("code", string()),
-            ("field", named("Option", vec![string()])),
-            ("reason", string()),
-        ]),
         _ => TypeDeclarationKind::Opaque {
             layout_owner: match path {
-                "Manifest" => "runtime/core/src/config/manifest_bridge.rs",
-                "ValidatedConfigManifest" => "runtime/core/src/config/manifest_bridge.rs",
                 "Json" => "runtime/core/src/data/json.rs",
-                "Schema" | "SchemaBuilder" => "runtime/core/src/data/schema.rs",
-                "Patch" => "runtime/src/lib.rs::RuntimeSchemaPatchHandle",
-                "ChangeSet" => "runtime/core/src/data/change_set.rs",
-                "QualityReport" | "ColumnStats" | "DataError" => "runtime/core/src/data/quality_stats.rs",
-                "SchemaVersion" | "CompatibilityResult" => "runtime/core/src/data/schema.rs",
-                "ValidatedMapping" => "runtime/src/schema_mapping_abi.rs",
                 _ => unreachable!("std.encode の不透明型にレイアウトの担当がありません: {path}"),
             }
             .into(),
@@ -585,20 +327,6 @@ fn binary_trait_declaration(name: &str) -> TypeDeclarationKind {
 
 fn constructor_surface(path: &str, tag: u32) -> SurfaceCatalogEntry {
     let (owner, _) = path.split_once("::").expect("encode constructor owner");
-    let string = || TypeExpr::primitive(PrimitiveType::String);
-    let parameters = match path {
-        "PatchConflict::Required" => vec![
-            string(),
-            TypeExpr::primitive(PrimitiveType::Bool),
-            TypeExpr::primitive(PrimitiveType::Bool),
-        ],
-        "PatchConflict::FieldType" => vec![string(), string(), string()],
-        "PatchConflict::Description" => {
-            let description = TypeExpr::named("Option", vec![string()]);
-            vec![string(), description.clone(), description]
-        }
-        _ => Vec::new(),
-    };
     SurfaceCatalogEntry {
         key: SurfaceKey::from_category_path(StdlibCategory::Constructor, path),
         canonical_path: path.into(),
@@ -611,15 +339,14 @@ fn constructor_surface(path: &str, tag: u32) -> SurfaceCatalogEntry {
                 "Endian" => "binary",
                 "LetterCase" => "hex",
                 "CsvReadMode" => "csv",
-                "PatchConflict" => "schema_diff_patch",
-                _ => "schema_build_quality",
+                _ => unreachable!("fixed std.encode constructor owner: {owner}"),
             }
             .into(),
         ),
         aliases: Vec::new(),
         declaration: SurfaceDeclaration::Constructor(ConstructorDeclaration {
             owner_type: SurfaceKey::from_category_path(StdlibCategory::Type, owner),
-            parameters,
+            parameters: Vec::new(),
             tag_policy: ConstructorTagPolicy::Explicit,
             explicit_tag: Some(tag),
         }),
@@ -732,28 +459,19 @@ fn frontend(path: &str) -> FrontendSemantics {
 
 fn signature(path: &str) -> Option<Signature> {
     if !P50_ENCODE_FIRST_VALUES.contains(&path)
-        && !P50_ENCODE_SECOND_VALUES.contains(&path)
-        && !P50_ENCODE_THIRD_VALUES.contains(&path)
-        && !P50_ENCODE_FOURTH_VALUES.contains(&path)
-        && !P50_ENCODE_FIFTH_VALUES.contains(&path)
         && !P50_ENCODE_CODEC_VALUES.contains(&path)
         && !P50_ENCODE_SECOND_CODEC_VALUES.contains(&path)
         && !P50_ENCODE_THIRD_CODEC_VALUES.contains(&path)
         && !P50_ENCODE_FOURTH_CODEC_VALUES.contains(&path)
-        && !N111_MANIFEST_VALUES.contains(&path)
         && !N116_CSV_VALUES.contains(&path)
-        && path != MERGE_PATCHES
-        && !N115_MAPPING_VALUES.contains(&path)
     {
         return None;
     }
     let named = |name: &str, arguments| TypeExpr::named(name, arguments);
+    let var = || TypeExpr::variable("T");
     let string = || TypeExpr::primitive(PrimitiveType::String);
     let boolean = || TypeExpr::primitive(PrimitiveType::Bool);
     let json = || named("Json", vec![]);
-    let manifest = || named("Manifest", vec![]);
-    let var = || TypeExpr::variable("T");
-    let schema = || named("Schema", vec![var()]);
     let (type_parameters, parameters, result) = match path {
         "std.encode.json.null" => (vec![], vec![], json()),
         "std.encode.json.string" => (vec![], vec![string()], json()),
@@ -768,107 +486,6 @@ fn signature(path: &str) -> Option<Signature> {
         ),
         "std.encode.json.array" => (vec![], vec![named("List", vec![json()])], json()),
         "std.encode.json.object" => (vec![], vec![named("Map", vec![string(), json()])], json()),
-        "std.encode.manifest.declared_effects" => (
-            vec![],
-            vec![manifest(), string()],
-            named(
-                "Result",
-                vec![
-                    named("Set", vec![named("EffectTag", vec![])]),
-                    named("Diagnostic", vec![]),
-                ],
-            ),
-        ),
-        "std.encode.manifest.iter_dsl" => (
-            vec![],
-            vec![manifest()],
-            named(
-                "Iter",
-                vec![named("Tuple", vec![string(), named("DslEntry", vec![])])],
-            ),
-        ),
-        "std.encode.manifest.load_manifest" => (
-            vec![],
-            vec![named("Path", vec![])],
-            named("Result", vec![manifest(), named("Diagnostic", vec![])]),
-        ),
-        "std.encode.manifest.validate_manifest" => (
-            vec![],
-            vec![manifest()],
-            named(
-                "Result",
-                vec![
-                    TypeExpr::primitive(PrimitiveType::Unit),
-                    named("Diagnostic", vec![]),
-                ],
-            ),
-        ),
-        "std.encode.manifest.prepare_manifest" => (
-            vec![],
-            vec![manifest()],
-            named(
-                "Result",
-                vec![
-                    named("ValidatedConfigManifest", vec![]),
-                    named("Diagnostic", vec![]),
-                ],
-            ),
-        ),
-        "std.encode.manifest.as_manifest" => (
-            vec![],
-            vec![named("ValidatedConfigManifest", vec![])],
-            manifest(),
-        ),
-        "std.encode.manifest.update_dsl_signature" => (
-            vec![],
-            vec![
-                manifest(),
-                string(),
-                named("DslExportSignature", vec![json()]),
-            ],
-            manifest(),
-        ),
-        "std.encode.schema.apply_patch" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec![],
-            }],
-            vec![schema(), named("Patch", vec![var()])],
-            schema(),
-        ),
-        "std.encode.schema.as_metric" => (
-            vec![],
-            vec![named("ColumnStats", vec![])],
-            named(
-                "List",
-                vec![named(
-                    "MetricPoint",
-                    vec![TypeExpr::primitive(PrimitiveType::Float)],
-                )],
-            ),
-        ),
-        "std.encode.schema.auto_fix_quality_issues" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec![],
-            }],
-            vec![
-                var(),
-                named("List", vec![named("DataQualityRule", vec![var()])]),
-            ],
-            named("Result", vec![var(), named("DataError", vec![])]),
-        ),
-        "std.encode.schema.validate_data_quality" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec![],
-            }],
-            vec![
-                named("Iter", vec![var()]),
-                named("List", vec![named("DataQualityRule", vec![var()])]),
-            ],
-            named("QualityReport", vec![]),
-        ),
         "std.encode.base64.decode" => (
             vec![],
             vec![string(), named("Base64Options", vec![])],
@@ -1025,240 +642,6 @@ fn signature(path: &str) -> Option<Signature> {
             ),
         ),
         "std.encode.json.stringify" => (vec![], vec![named("Option", vec![json()])], string()),
-        "std.encode.schema.auto_version_schema" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec![],
-            }],
-            vec![schema(), schema()],
-            named(
-                "Result",
-                vec![
-                    named("SchemaVersion", vec![]),
-                    named("SchemaVersionError", vec![]),
-                ],
-            ),
-        ),
-        "std.encode.schema.check_compatibility" => (
-            vec![],
-            vec![
-                named("SchemaVersion", vec![]),
-                named("SchemaVersion", vec![]),
-            ],
-            named("CompatibilityResult", vec![]),
-        ),
-        "std.encode.schema.combine_patches" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec![],
-            }],
-            vec![named("Patch", vec![var()]), named("Patch", vec![var()])],
-            named("Patch", vec![var()]),
-        ),
-        MERGE_PATCHES => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec![],
-            }],
-            vec![named("Patch", vec![var()]), named("Patch", vec![var()])],
-            named(
-                "Result",
-                vec![named("Patch", vec![var()]), named("PatchConflict", vec![])],
-            ),
-        ),
-        "std.encode.schema.diff" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec![],
-            }],
-            vec![schema(), schema()],
-            named("SchemaDiff", vec![var()]),
-        ),
-        "std.encode.schema.identity_patch" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec![],
-            }],
-            vec![],
-            named("Patch", vec![var()]),
-        ),
-        "std.encode.schema.infer_schema" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec![],
-            }],
-            vec![named("Iter", vec![json()])],
-            named("Result", vec![schema(), named("DataError", vec![])]),
-        ),
-        "std.encode.schema.intersect_schemas" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec![],
-            }],
-            vec![named("List", vec![schema()])],
-            named("Option", vec![schema()]),
-        ),
-        "std.encode.schema.map_schema" => (
-            vec![
-                TypeParameter {
-                    name: "T".into(),
-                    constraints: vec![],
-                },
-                TypeParameter {
-                    name: "U".into(),
-                    constraints: vec![],
-                },
-            ],
-            vec![
-                named("Schema", vec![TypeExpr::variable("T")]),
-                named("Schema", vec![TypeExpr::variable("U")]),
-                named("FieldMapping", vec![]),
-            ],
-            named(
-                "Result",
-                vec![
-                    named("Schema", vec![TypeExpr::variable("U")]),
-                    named("MappingError", vec![]),
-                ],
-            ),
-        ),
-        PREPARE_MAPPING | APPLY_MAPPING => {
-            let source = TypeExpr::variable("T");
-            let target = TypeExpr::variable("U");
-            let plan = named("ValidatedMapping", vec![source.clone(), target.clone()]);
-            let result = |ok, err| named("Result", vec![ok, err]);
-            let function = |parameters, result| TypeExpr::Function {
-                parameters,
-                result: Box::new(result),
-                effects: EffectSet::default(),
-            };
-            let (parameters, output) = if path == PREPARE_MAPPING {
-                (
-                    vec![
-                        schema(),
-                        named("Schema", vec![target.clone()]),
-                        named("FieldMapping", vec![]),
-                        named("List", vec![named("FieldConversion", vec![])]),
-                        function(vec![source], result(json(), string())),
-                        function(vec![json()], result(target, string())),
-                    ],
-                    result(plan, named("MappingError", vec![])),
-                )
-            } else {
-                (
-                    vec![plan, source],
-                    result(target, named("TransformError", vec![])),
-                )
-            };
-            (
-                ["T", "U"]
-                    .iter()
-                    .map(|name| TypeParameter {
-                        name: (*name).into(),
-                        constraints: vec![],
-                    })
-                    .collect(),
-                parameters,
-                output,
-            )
-        }
-        "std.encode.schema.merge_stats" => (
-            vec![],
-            vec![named("ColumnStats", vec![]), named("ColumnStats", vec![])],
-            named("ColumnStats", vec![]),
-        ),
-        "std.encode.schema.plan" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec![],
-            }],
-            vec![schema(), schema()],
-            named("ChangeSet", vec![]),
-        ),
-        "std.encode.schema.project_schema" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec![],
-            }],
-            vec![schema(), named("List", vec![string()])],
-            schema(),
-        ),
-        "std.encode.schema.replace_field_type" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec![],
-            }],
-            vec![string(), string()],
-            named("Patch", vec![var()]),
-        ),
-        "std.encode.schema.schema" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec![],
-            }],
-            vec![
-                string(),
-                TypeExpr::Function {
-                    parameters: vec![named("SchemaBuilder", vec![var()])],
-                    result: Box::new(TypeExpr::primitive(PrimitiveType::Unit)),
-                    effects: EffectSet::default(),
-                },
-            ],
-            schema(),
-        ),
-        "std.encode.schema.set_description" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec![],
-            }],
-            vec![string(), named("Option", vec![string()])],
-            named("Patch", vec![var()]),
-        ),
-        "std.encode.schema.set_required" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec![],
-            }],
-            vec![string(), boolean()],
-            named("Patch", vec![var()]),
-        ),
-        "std.encode.schema.transform_data" => (
-            vec![
-                TypeParameter {
-                    name: "T".into(),
-                    constraints: vec![],
-                },
-                TypeParameter {
-                    name: "U".into(),
-                    constraints: vec![],
-                },
-            ],
-            vec![
-                TypeExpr::variable("T"),
-                named("Schema", vec![TypeExpr::variable("T")]),
-                named("Schema", vec![TypeExpr::variable("U")]),
-            ],
-            named(
-                "Result",
-                vec![TypeExpr::variable("U"), named("TransformError", vec![])],
-            ),
-        ),
-        "std.encode.schema.union_schemas" => (
-            vec![TypeParameter {
-                name: "T".into(),
-                constraints: vec![],
-            }],
-            vec![named("List", vec![schema()])],
-            schema(),
-        ),
-        "std.encode.schema.update_stats" => (
-            vec![],
-            vec![named("ColumnStats", vec![]), named("Iter", vec![json()])],
-            named(
-                "Result",
-                vec![named("ColumnStats", vec![]), named("Diagnostic", vec![])],
-            ),
-        ),
         _ => unreachable!("fixed P50 encode path"),
     };
     Some(Signature {
@@ -1288,16 +671,6 @@ fn signature(path: &str) -> Option<Signature> {
         ) {
             EffectSet {
                 effects: vec!["io".into()],
-                open_row: None,
-            }
-        } else if path == "std.encode.manifest.load_manifest" {
-            EffectSet {
-                effects: vec!["io".into(), "config".into()],
-                open_row: None,
-            }
-        } else if path == "std.encode.schema.infer_schema" {
-            EffectSet {
-                effects: vec!["audit".into()],
                 open_row: None,
             }
         } else {
@@ -1337,56 +710,6 @@ fn signature(path: &str) -> Option<Signature> {
                     Ownership::Borrowed,
                 ],
                 "std.encode.json.stringify" => vec![Ownership::Borrowed],
-                "std.encode.manifest.declared_effects" => {
-                    vec![Ownership::Borrowed, Ownership::Borrowed]
-                }
-                "std.encode.manifest.update_dsl_signature" => vec![
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                ],
-                "std.encode.schema.auto_fix_quality_issues" => {
-                    vec![Ownership::Borrowed, Ownership::Borrowed]
-                }
-                "std.encode.schema.apply_patch"
-                | "std.encode.schema.auto_version_schema"
-                | "std.encode.schema.check_compatibility"
-                | "std.encode.schema.combine_patches"
-                | MERGE_PATCHES
-                | APPLY_MAPPING
-                | "std.encode.schema.diff"
-                | "std.encode.schema.merge_stats"
-                | "std.encode.schema.plan" => {
-                    vec![Ownership::Borrowed, Ownership::Borrowed]
-                }
-                "std.encode.schema.identity_patch" => vec![],
-                "std.encode.schema.infer_schema" => vec![Ownership::Owned],
-                "std.encode.schema.intersect_schemas" => vec![Ownership::Borrowed],
-                "std.encode.schema.map_schema" => vec![
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                ],
-                "std.encode.schema.project_schema"
-                | "std.encode.schema.replace_field_type"
-                | "std.encode.schema.schema"
-                | "std.encode.schema.set_description"
-                | "std.encode.schema.set_required" => {
-                    vec![Ownership::Borrowed, Ownership::Borrowed]
-                }
-                "std.encode.schema.transform_data" => vec![
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                    Ownership::Borrowed,
-                ],
-                PREPARE_MAPPING => vec![Ownership::Borrowed; 6],
-                "std.encode.schema.union_schemas" => vec![Ownership::Borrowed],
-                "std.encode.schema.update_stats" => {
-                    vec![Ownership::Borrowed, Ownership::Owned]
-                }
-                "std.encode.schema.validate_data_quality" => {
-                    vec![Ownership::Owned, Ownership::Borrowed]
-                }
                 _ => vec![Ownership::Borrowed],
             },
             result: Ownership::Owned,
@@ -1395,35 +718,14 @@ fn signature(path: &str) -> Option<Signature> {
 }
 
 fn execution(path: &str) -> ExecutionContractV3 {
-    let owner = if N115_MAPPING_VALUES.contains(&path) {
-        "runtime/src/schema_mapping_abi.rs"
-    } else if path == MERGE_PATCHES {
-        "runtime/src/schema_patch_abi.rs"
-    } else if path.starts_with("std.encode.schema.") {
-        "runtime/native/src/std_encode_schema_exports.c"
-    } else {
-        "runtime/src"
-    };
+    let owner = "runtime/src";
     let connected = P50_ENCODE_FIRST_VALUES.contains(&path)
-        || P50_ENCODE_SECOND_VALUES.contains(&path)
-        || P50_ENCODE_THIRD_VALUES.contains(&path)
-        || P50_ENCODE_FOURTH_VALUES.contains(&path)
-        || P50_ENCODE_FIFTH_VALUES.contains(&path)
         || P50_ENCODE_CODEC_VALUES.contains(&path)
         || P50_ENCODE_SECOND_CODEC_VALUES.contains(&path)
         || P50_ENCODE_THIRD_CODEC_VALUES.contains(&path)
         || P50_ENCODE_FOURTH_CODEC_VALUES.contains(&path)
-        || N111_MANIFEST_VALUES.contains(&path)
-        || N116_CSV_VALUES.contains(&path)
-        || N115_MAPPING_VALUES.contains(&path)
-        || path == MERGE_PATCHES;
-    let owner_scope = if N115_MAPPING_VALUES.contains(&path) {
-        "N115"
-    } else if path == MERGE_PATCHES {
-        "N114"
-    } else if N111_MANIFEST_VALUES.contains(&path) {
-        "N111"
-    } else if N116_CSV_VALUES.contains(&path) {
+        || N116_CSV_VALUES.contains(&path);
+    let owner_scope = if N116_CSV_VALUES.contains(&path) {
         "N116"
     } else if P50_ENCODE_FOURTH_CODEC_VALUES.contains(&path) {
         "P50-encoding-portable-std-test-only-001"
@@ -1433,14 +735,6 @@ fn execution(path: &str) -> ExecutionContractV3 {
         "P50-encoding-portable-std-multi-layer-gap-003"
     } else if P50_ENCODE_CODEC_VALUES.contains(&path) {
         "P50-encoding-portable-std-multi-layer-gap-001"
-    } else if P50_ENCODE_FIFTH_VALUES.contains(&path) {
-        "P50-encode-portable-std-test-only-005"
-    } else if P50_ENCODE_FOURTH_VALUES.contains(&path) {
-        "P50-encode-portable-std-test-only-004"
-    } else if P50_ENCODE_THIRD_VALUES.contains(&path) {
-        "P50-encode-portable-std-test-only-003"
-    } else if P50_ENCODE_SECOND_VALUES.contains(&path) {
-        "P50-encode-portable-std-test-only-002"
     } else {
         "P50-encode-portable-std-test-only-001"
     };
@@ -1452,22 +746,7 @@ fn execution(path: &str) -> ExecutionContractV3 {
             }
         } else {
             ExecutionRouteV3::Unsupported {
-                reason: if matches!(
-                    path.rsplit('.').next(),
-                    Some(
-                        "schema"
-                            | "infer_schema"
-                            | "validate_data_quality"
-                            | "auto_fix_quality_issues"
-                            | "update_stats"
-                            | "merge_stats"
-                            | "as_metric"
-                    )
-                ) {
-                    "現存C facadeはstubまたはcanonical generic signatureと異なるためexact providerとして昇格できない".into()
-                } else {
-                    "canonical pathへjoin済みのLLVM/native providerがない".into()
-                },
+                reason: "canonical pathへjoin済みのLLVM/native providerがない".into(),
                 owner: owner.into(),
                 reopen_condition: "canonical signatureを満たすproviderとfamily fixtureを追加する"
                     .into(),
@@ -1475,11 +754,7 @@ fn execution(path: &str) -> ExecutionContractV3 {
         },
         availability: availability(connected, owner_scope),
         evidence_policy: EvidencePolicy {
-            fixtures: if N115_MAPPING_VALUES.contains(&path) {
-                vec!["tools/reml/tests/fixtures/schema-mapping.reml".into()]
-            } else if path == MERGE_PATCHES {
-                vec!["tools/reml/tests/fixtures/schema-patch-conflicts.reml".into()]
-            } else if N116_CSV_VALUES.contains(&path) {
+            fixtures: if N116_CSV_VALUES.contains(&path) {
                 vec![
                     "tools/reml/tests/fixtures/reliability/io/csv_record_recovery.reml"
                         .into(),
@@ -1573,44 +848,6 @@ fn direct_symbol(path: &str) -> &'static str {
         "std.encode.json.number" => "reml_std_encode_json_number_v1",
         "std.encode.json.object" => "reml_std_encode_json_object_v1",
         "std.encode.json.string" => "reml_std_encode_json_string_v1",
-        "std.encode.manifest.declared_effects" => "reml_std_encode_manifest_declared_effects_v1",
-        "std.encode.manifest.iter_dsl" => "reml_std_encode_manifest_iter_dsl_v1",
-        "std.encode.manifest.load_manifest" => "reml_std_encode_manifest_load_manifest_v1",
-        "std.encode.manifest.update_dsl_signature" => {
-            "reml_std_encode_manifest_update_dsl_signature_v1"
-        }
-        "std.encode.manifest.validate_manifest" => "reml_std_encode_manifest_validate_manifest_v1",
-        "std.encode.manifest.prepare_manifest" => "reml_std_encode_manifest_prepare_manifest_v1",
-        "std.encode.manifest.as_manifest" => "reml_std_encode_manifest_as_manifest_v1",
-        "std.encode.schema.apply_patch" => "reml_std_encode_schema_apply_patch_v1",
-        "std.encode.schema.as_metric" => "reml_std_encode_schema_as_metric_v1",
-        "std.encode.schema.auto_fix_quality_issues" => {
-            "reml_std_encode_schema_auto_fix_quality_issues_v1"
-        }
-        "std.encode.schema.auto_version_schema" => "reml_std_encode_schema_auto_version_schema_v2",
-        "std.encode.schema.check_compatibility" => "reml_std_encode_schema_check_compatibility_v2",
-        "std.encode.schema.combine_patches" => "reml_std_encode_schema_combine_patches_v1",
-        MERGE_PATCHES => "reml_std_encode_schema_merge_patches_v1",
-        PREPARE_MAPPING => "reml_std_encode_schema_prepare_mapping_v1",
-        APPLY_MAPPING => "reml_std_encode_schema_apply_mapping_v1",
-        "std.encode.schema.diff" => "reml_std_encode_schema_diff_v1",
-        "std.encode.schema.identity_patch" => "reml_std_encode_schema_identity_patch_v1",
-        "std.encode.schema.infer_schema" => "reml_std_encode_schema_infer_schema_v1",
-        "std.encode.schema.intersect_schemas" => "reml_std_encode_schema_intersect_schemas_v1",
-        "std.encode.schema.map_schema" => "reml_std_encode_schema_map_schema_v1",
-        "std.encode.schema.merge_stats" => "reml_std_encode_schema_merge_stats_v1",
-        "std.encode.schema.plan" => "reml_std_encode_schema_plan_v1",
-        "std.encode.schema.project_schema" => "reml_std_encode_schema_project_schema_v1",
-        "std.encode.schema.replace_field_type" => "reml_std_encode_schema_replace_field_type_v1",
-        "std.encode.schema.schema" => "reml_std_encode_schema_schema_v1",
-        "std.encode.schema.set_description" => "reml_std_encode_schema_set_description_v1",
-        "std.encode.schema.set_required" => "reml_std_encode_schema_set_required_v1",
-        "std.encode.schema.transform_data" => "reml_std_encode_schema_transform_data_v2",
-        "std.encode.schema.union_schemas" => "reml_std_encode_schema_union_schemas_v1",
-        "std.encode.schema.update_stats" => "reml_std_encode_schema_update_stats_v1",
-        "std.encode.schema.validate_data_quality" => {
-            "reml_std_encode_schema_validate_data_quality_v1"
-        }
         "std.encode.base64.decode" => "reml_std_encode_base64_decode_v1",
         "std.encode.base64.encode" => "reml_std_encode_base64_encode_v1",
         "std.encode.binary.read" => "reml_std_encode_binary_read_v1",
@@ -1658,60 +895,6 @@ fn direct_abi(path: &str) -> ArtifactAbiContractV3 {
         }
         "std.encode.json.array" => vec![value("values")],
         "std.encode.json.object" => vec![value("values")],
-        "std.encode.manifest.declared_effects" => {
-            vec![value("manifest"), value("dsl")]
-        }
-        "std.encode.manifest.iter_dsl" => vec![value("manifest")],
-        "std.encode.manifest.load_manifest" => vec![value("path")],
-        "std.encode.manifest.validate_manifest" => vec![value("manifest")],
-        "std.encode.manifest.prepare_manifest" => vec![value("manifest")],
-        "std.encode.manifest.as_manifest" => vec![value("validated")],
-        "std.encode.manifest.update_dsl_signature" => {
-            vec![value("manifest"), value("dsl"), value("signature")]
-        }
-        "std.encode.schema.apply_patch" => vec![value("schema"), value("patch")],
-        "std.encode.schema.as_metric" => vec![value("stats")],
-        "std.encode.schema.auto_fix_quality_issues" => {
-            vec![value("data"), value("rules")]
-        }
-        "std.encode.schema.auto_version_schema" => {
-            vec![value("old_schema"), value("new_schema")]
-        }
-        "std.encode.schema.check_compatibility" => {
-            vec![value("old_version"), value("new_version")]
-        }
-        "std.encode.schema.combine_patches" | MERGE_PATCHES => vec![value("left"), value("right")],
-        PREPARE_MAPPING => ["from", "to", "descriptor", "converters", "read", "write"]
-            .into_iter()
-            .map(value)
-            .collect(),
-        APPLY_MAPPING => vec![value("mapping"), value("input")],
-        "std.encode.schema.diff" => vec![value("old"), value("new")],
-        "std.encode.schema.identity_patch" => vec![],
-        "std.encode.schema.infer_schema" => vec![owned("samples")],
-        "std.encode.schema.intersect_schemas" => vec![value("schemas")],
-        "std.encode.schema.map_schema" => {
-            vec![value("from"), value("to"), value("mapping")]
-        }
-        "std.encode.schema.merge_stats" => vec![value("left"), value("right")],
-        "std.encode.schema.plan" => vec![value("old"), value("new")],
-        "std.encode.schema.project_schema" => vec![value("schema"), value("fields")],
-        "std.encode.schema.replace_field_type" => {
-            vec![value("field_name"), value("next_type")]
-        }
-        "std.encode.schema.schema" => vec![value("name"), value("build")],
-        "std.encode.schema.set_description" => {
-            vec![value("field_name"), value("description")]
-        }
-        "std.encode.schema.set_required" => vec![value("field_name"), value("required")],
-        "std.encode.schema.transform_data" => {
-            vec![value("data"), value("from_schema"), value("to_schema")]
-        }
-        "std.encode.schema.union_schemas" => vec![value("schemas")],
-        "std.encode.schema.update_stats" => vec![value("column"), owned("values")],
-        "std.encode.schema.validate_data_quality" => {
-            vec![owned("data"), value("rules")]
-        }
         "std.encode.base64.decode" => vec![string("input"), value("options")],
         "std.encode.base64.encode" => vec![value("input"), value("options")],
         "std.encode.binary.read" => vec![value("reader"), value("endian")],
@@ -1770,22 +953,8 @@ fn direct_abi(path: &str) -> ArtifactAbiContractV3 {
             symbol: direct_symbol(path).into(),
             role: ProviderRole::Canonical,
             strength: ArtifactProviderStrength::StrongRust,
-            abi_variant: if matches!(
-                path,
-                "std.encode.schema.auto_version_schema"
-                    | "std.encode.schema.check_compatibility"
-                    | "std.encode.schema.transform_data"
-            ) {
-                "std-encode-value-v2"
-            } else {
-                "std-encode-value-v1"
-            }
-            .into(),
-            source_owner: if N115_MAPPING_VALUES.contains(&path) {
-                "runtime/src/schema_mapping_abi.rs"
-            } else if path == MERGE_PATCHES {
-                "runtime/src/schema_patch_abi.rs"
-            } else if N116_CSV_VALUES.contains(&path) {
+            abi_variant: "std-encode-value-v1".into(),
+            source_owner: if N116_CSV_VALUES.contains(&path) {
                 "runtime/src/encode_codec/csv_reader.rs"
             } else if P50_ENCODE_CODEC_VALUES.contains(&path)
                 || P50_ENCODE_SECOND_CODEC_VALUES.contains(&path)
@@ -1799,11 +968,7 @@ fn direct_abi(path: &str) -> ArtifactAbiContractV3 {
             .into(),
             implementation_hook: None,
         }],
-        runtime_owner: if N115_MAPPING_VALUES.contains(&path) {
-            "runtime/src/schema_mapping_abi.rs"
-        } else if path == MERGE_PATCHES {
-            "runtime/src/schema_patch_abi.rs"
-        } else if N116_CSV_VALUES.contains(&path) {
+        runtime_owner: if N116_CSV_VALUES.contains(&path) {
             "runtime/src/encode_codec/csv_reader.rs"
         } else if P50_ENCODE_CODEC_VALUES.contains(&path)
             || P50_ENCODE_SECOND_CODEC_VALUES.contains(&path)
@@ -1826,8 +991,8 @@ mod tests {
     fn encode_contract_groups_74_values_into_10_lanes() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 135);
-        assert_eq!(contract.frontend.len(), 135);
+        assert_eq!(contract.surfaces.len(), 65);
+        assert_eq!(contract.frontend.len(), 65);
         assert_eq!(
             contract
                 .execution
@@ -1836,7 +1001,7 @@ mod tests {
                 .count(),
             0
         );
-        assert_eq!(contract.artifact_abis.len(), 74);
+        assert_eq!(contract.artifact_abis.len(), 42);
         assert_eq!(
             contract
                 .surfaces
@@ -1844,7 +1009,7 @@ mod tests {
                 .map(|entry| entry.subfamily.as_deref().unwrap())
                 .collect::<std::collections::BTreeSet<_>>()
                 .len(),
-            10
+            6
         );
         assert_eq!(
             contract
@@ -1852,91 +1017,8 @@ mod tests {
                 .iter()
                 .filter(|entry| entry.category == StdlibCategory::Type)
                 .count(),
-            48
+            17
         );
     }
 
-    #[test]
-    fn encode_manifest_schema_and_quality_types_preserve_public_record_boundaries() {
-        let contract = catalog_contract();
-        let declaration = |path: &str| {
-            &contract
-                .surfaces
-                .iter()
-                .find(|surface| {
-                    surface.category == StdlibCategory::Type && surface.canonical_path == path
-                })
-                .unwrap_or_else(|| panic!("std.encode.{path} type declaration"))
-                .declaration
-        };
-        let record_fields = |path: &str| match declaration(path) {
-            SurfaceDeclaration::Type(TypeDeclaration {
-                declaration: TypeDeclarationKind::Record { fields },
-                ..
-            }) => fields,
-            other => panic!("std.encode.{path} must be record: {other:?}"),
-        };
-
-        assert_eq!(
-            record_fields("DslEntry")
-                .iter()
-                .map(|field| field.name.as_str())
-                .collect::<Vec<_>>(),
-            [
-                "entry",
-                "exports",
-                "kind",
-                "expect_effects",
-                "allow_prerelease",
-                "capabilities",
-                "summary",
-            ]
-        );
-        assert_eq!(
-            record_fields("DataQualityRule")
-                .iter()
-                .map(|field| field.name.as_str())
-                .collect::<Vec<_>>(),
-            ["name", "description", "validator", "severity"]
-        );
-        assert_eq!(
-            record_fields("Field")
-                .iter()
-                .map(|field| field.name.as_str())
-                .collect::<Vec<_>>(),
-            ["data_type", "description", "name", "required"]
-        );
-        assert_eq!(
-            record_fields("FieldChange")
-                .iter()
-                .map(|field| field.name.as_str())
-                .collect::<Vec<_>>(),
-            ["name", "previous", "current", "attributes"]
-        );
-        assert_eq!(
-            record_fields("MetricPoint")
-                .iter()
-                .map(|field| field.name.as_str())
-                .collect::<Vec<_>>(),
-            ["name", "value", "timestamp", "tags", "audit_id"]
-        );
-
-        match declaration("SchemaRecord") {
-            SurfaceDeclaration::Type(TypeDeclaration {
-                declaration: TypeDeclarationKind::Alias { target },
-                ..
-            }) => assert_eq!(
-                target,
-                &TypeExpr::named("Schema", vec![TypeExpr::variable("T")])
-            ),
-            other => panic!("std.encode.SchemaRecord must alias Schema<T>: {other:?}"),
-        }
-        match declaration("TypeRef") {
-            SurfaceDeclaration::Type(TypeDeclaration {
-                declaration: TypeDeclarationKind::Opaque { layout_owner },
-                ..
-            }) => assert_eq!(layout_owner, "runtime/core/src/data/schema.rs"),
-            other => panic!("std.encode.TypeRef must be opaque: {other:?}"),
-        }
-    }
 }

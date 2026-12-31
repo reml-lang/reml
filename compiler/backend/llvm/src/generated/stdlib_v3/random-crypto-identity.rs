@@ -65,14 +65,13 @@ pub(crate) struct GeneratedV3TypeLifecycle {
     pub drop_strategy: &'static str,
     pub retain_symbol: Option<&'static str>,
     pub release_symbol: Option<&'static str>,
-    pub backend_lowering_status: &'static str,
 }
 
 #[rustfmt::skip]
 pub(crate) const TYPE_LIFECYCLES: &[GeneratedV3TypeLifecycle] = &[
-    GeneratedV3TypeLifecycle { canonical_name: "std.crypto.digest.Hasher", source_name: "Hasher", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "scope-release", retain_symbol: None, release_symbol: Some("reml_std_crypto_digest_hasher_release_v1"), backend_lowering_status: "connected-p50-c1" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.random.Rng", source_name: "Rng", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "scope-release", retain_symbol: None, release_symbol: Some("reml_std_random_rng_release_v1"), backend_lowering_status: "connected-p50-c1" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.random.SecretText", source_name: "SecretText", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-p50-c1" },
+    GeneratedV3TypeLifecycle { canonical_name: "std.crypto.digest.Hasher", source_name: "Hasher", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "scope-release", retain_symbol: None, release_symbol: Some("reml_std_crypto_digest_hasher_release_v1") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.random.Rng", source_name: "Rng", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "scope-release", retain_symbol: None, release_symbol: Some("reml_std_random_rng_release_v1") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.random.SecretText", source_name: "SecretText", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
 ];
 
 pub(crate) fn resolve_type_lifecycle(

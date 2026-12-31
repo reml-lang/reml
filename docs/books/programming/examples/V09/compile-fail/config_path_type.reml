@@ -1,10 +1,8 @@
 module Book.V09.ConfigPathType
 
-use std.system.config as Config
+use std.io.fs as Fs
 
-fn load_bad(schema: Schema<string>) -> Result<string, Diagnostic> {
-  Config.load(42, schema)
-}
+fn exists() -> bool = Result.is_ok(Fs.metadata(42))
 
 fn main() -> int {
   0

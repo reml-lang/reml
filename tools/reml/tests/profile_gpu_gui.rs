@@ -159,7 +159,7 @@ fn submit(device: &write GpuDevice, commands: CommandBuffer) -> Result<Submissio
 fn wait(submission: &write Submission, deadline: Deadline) -> Result<(), GpuError> !{gpu} { Gpu.wait(submission, deadline) }
 fn close(device: GpuDevice) -> Result<(), GpuError> !{gpu} { Gpu.close(device) }
 fn application(options: ApplicationOptions) -> Result<Application, GuiError> !{gui} { Gui.application(options) }
-fn clipboard(application: Application) -> Result<Clipboard, AvailabilityError> !{gui} { Gui.clipboard(application) }
+fn clipboard(application: Application) -> Result<Clipboard, GuiError> !{gui} { Gui.clipboard(application) }
 fn accessibility(window: Window) -> Result<AccessibilityTree, GuiError> !{gui} { Gui.accessibility(window) }
 fn window(application: &write Application, options: WindowOptions) -> Result<Window, GuiError> !{gui} { Gui.window(application, options) }
 fn events(application: Application) -> Result<EventStream<GuiEvent>, GuiError> !{gui} { Gui.events(application) }

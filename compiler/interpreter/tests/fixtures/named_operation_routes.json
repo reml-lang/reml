@@ -44,72 +44,12 @@
     "name": "std.encode.json.stringify"
   },
   {
-    "family": "schema",
-    "name": "std.encode.schema.schema"
-  },
-  {
-    "family": "schema",
-    "name": "std.db.migration.validate_migration"
-  },
-  {
     "family": "duration",
     "name": "std.time.duration.from_millis"
   },
   {
     "family": "duration",
     "name": "std.time.duration.seconds"
-  },
-  {
-    "family": "concurrency_actor",
-    "name": "std.concurrency.actor.create_channel"
-  },
-  {
-    "family": "concurrency_actor",
-    "name": "std.concurrency.actor.send"
-  },
-  {
-    "family": "concurrency_actor",
-    "name": "std.concurrency.actor.receive"
-  },
-  {
-    "family": "concurrency_actor",
-    "name": "std.concurrency.actor.close_channel"
-  },
-  {
-    "family": "concurrency_actor",
-    "name": "std.concurrency.actor.in_memory_system"
-  },
-  {
-    "family": "concurrency_actor",
-    "name": "std.concurrency.actor.spawn_actor"
-  },
-  {
-    "family": "concurrency_actor",
-    "name": "std.concurrency.actor.tell"
-  },
-  {
-    "family": "concurrency_actor",
-    "name": "std.concurrency.actor.ask"
-  },
-  {
-    "family": "concurrency_actor",
-    "name": "std.concurrency.actor.ask_with"
-  },
-  {
-    "family": "concurrency_resource",
-    "name": "std.concurrency.resource.memory_limit.mebibytes"
-  },
-  {
-    "family": "concurrency_resource",
-    "name": "std.concurrency.resource.memory_limit.hard"
-  },
-  {
-    "family": "concurrency_resource",
-    "name": "std.concurrency.resource.cpu_quota.cores"
-  },
-  {
-    "family": "concurrency_resource",
-    "name": "std.concurrency.resource.resource_limit_set.new"
   },
   {
     "family": "concurrency_plan",
@@ -162,10 +102,6 @@
   {
     "family": "concurrency_stream",
     "name": "std.concurrency.stream.with_plan"
-  },
-  {
-    "family": "concurrency_stream",
-    "name": "std.concurrency.stream.with_resource_limits"
   },
   {
     "family": "concurrency_stream",
@@ -288,10 +224,6 @@
     "name": "std.concurrency.task.with_task_scope_options"
   },
   {
-    "family": "test_execution",
-    "name": "std.tools.test.check"
-  },
-  {
     "family": "diagnostics",
     "name": "std.errors.diagnostic.builder"
   },
@@ -325,135 +257,7 @@
   },
   {
     "family": "diagnostics",
-    "name": "std.errors.diagnostic.attach_audit"
-  },
-  {
-    "family": "diagnostics",
     "name": "std.errors.diagnostic.finish"
-  },
-  {
-    "family": "diagnostics",
-    "name": "std.system.diagnostics.emit"
-  },
-  {
-    "family": "lsp",
-    "name": "std.tools.lsp.position"
-  },
-  {
-    "family": "lsp",
-    "name": "std.tools.lsp.utf16_character"
-  },
-  {
-    "family": "lsp",
-    "name": "std.tools.lsp.range"
-  },
-  {
-    "family": "lsp",
-    "name": "std.tools.lsp.diagnostic"
-  },
-  {
-    "family": "lsp",
-    "name": "std.tools.lsp.diagnostic_related"
-  },
-  {
-    "family": "lsp",
-    "name": "std.tools.lsp.encode_publish"
-  },
-  {
-    "family": "lsp",
-    "name": "std.tools.lsp.encode_publish_versioned"
-  },
-  {
-    "family": "test_execution",
-    "name": "std.tools.test.fail"
-  },
-  {
-    "family": "test_execution",
-    "name": "std.tools.test.assert_eq"
-  },
-  {
-    "family": "test_execution",
-    "name": "std.tools.test.assert_eq_case"
-  },
-  {
-    "family": "test_execution",
-    "name": "std.tools.test.assert_round_trip_case"
-  },
-  {
-    "family": "test_execution",
-    "name": "std.tools.test.assert_snapshot"
-  },
-  {
-    "family": "test_execution",
-    "name": "std.tools.test.table_test"
-  },
-  {
-    "family": "test_execution",
-    "name": "std.tools.test.fuzz_bytes"
-  },
-  {
-    "family": "test_expectation",
-    "name": "std.tools.test.matcher.any"
-  },
-  {
-    "family": "test_expectation",
-    "name": "std.tools.test.matcher.exact"
-  },
-  {
-    "family": "test_expectation",
-    "name": "std.tools.test.matcher.pattern"
-  },
-  {
-    "family": "test_expectation",
-    "name": "std.tools.test.matcher.list"
-  },
-  {
-    "family": "test_expectation",
-    "name": "std.tools.test.matcher.record"
-  },
-  {
-    "family": "test_expectation",
-    "name": "std.tools.test.at.offset"
-  },
-  {
-    "family": "test_expectation",
-    "name": "std.tools.test.expectation.ast"
-  },
-  {
-    "family": "test_expectation",
-    "name": "std.tools.test.expectation.ast_rest"
-  },
-  {
-    "family": "test_expectation",
-    "name": "std.tools.test.expectation.ast_span"
-  },
-  {
-    "family": "test_expectation",
-    "name": "std.tools.test.expectation.recovered"
-  },
-  {
-    "family": "test_expectation",
-    "name": "std.tools.test.expectation.metrics"
-  },
-  {
-    "family": "test_expectation",
-    "name": "std.tools.test.expectation.golden"
-  },
-  {
-    "family": "test_expectation",
-    "name": "std.tools.test.expectation.error"
-  },
-  {
-    "family": "test_expectation",
-    "name": "std.tools.test.golden_case"
-  },
-  {
-    "family": "test_expectation",
-    "name": "std.tools.test.error_expectation"
-  },
-  {
-    "family": "test_expectation",
-    "name": "std.tools.test.case"
   },
   {
     "family": "io",
@@ -594,14 +398,6 @@
   {
     "family": "text",
     "name": "std.text.len"
-  },
-  {
-    "family": "text_pretty",
-    "name": "std.text.pretty.cst_printer"
-  },
-  {
-    "family": "text_pretty",
-    "name": "std.text.pretty.cst_doc"
   },
   {
     "family": "text_pretty",
@@ -1340,14 +1136,6 @@
     "name": "std.parse.observe_bytes"
   },
   {
-    "family": "parse_run",
-    "name": "std.parse.cst.run_with_cst"
-  },
-  {
-    "family": "parse_run",
-    "name": "std.parse.cst.run_with_cst_shared"
-  },
-  {
     "family": "parse_stream",
     "name": "std.parse.stream.config"
   },
@@ -1470,10 +1258,6 @@
   {
     "family": "parse_stream",
     "name": "std.parse.stream.StreamOutcome"
-  },
-  {
-    "family": "test_execution",
-    "name": "std.tools.test.test_parser"
   },
   {
     "family": "math",
@@ -1630,10 +1414,6 @@
   {
     "family": "system",
     "name": "std.system.cli.parse"
-  },
-  {
-    "family": "system",
-    "name": "std.system.config.compatibility_profile"
   },
   {
     "family": "io",

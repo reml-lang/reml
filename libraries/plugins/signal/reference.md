@@ -55,7 +55,7 @@ pub type SignalCapability = {
 | `unmask` | `SignalMask` を受け取り、成功時は `Ok(())` を返す |
 | `wait` | `sigwait` / `signalfd` 相当の動作であり、タイムアウトへ対応する |
 
-両操作の署名は [std.system §25.1](../../std/system/reference.md#251-システムプログラミング-capability-概要) と同じである。ハンドラ内で許可される操作、マスクの所有・復元・失敗時の扱い、OS ごとの待機条件は、実行台帳の F699で追跡する。
+両操作の署名は [std.system §25.1](../../../runtime/reference/diagnostics-audit-capabilities.md#251-システムプログラミング-capability-概要) と同じである。ハンドラ内で許可される操作、マスクの所有・復元・失敗時の扱い、OS ごとの待機条件は、実行台帳の F699で追跡する。
 
 <a name="2-型定義低レベル"></a>
 
@@ -90,7 +90,7 @@ fn log_signal(event: string, info: SignalInfo, audit: AuditSink) -> Result<(), D
 | 監査の推奨 | シグナル送信（`send` / `raise`）・受信（`register_handler` / `wait`）の双方で監査ログを推奨する |
 | 導入の検討 | `SecurityPolicy` で許可されたシグナルのみ送信可能とする `SignalPolicy` の導入を検討する。`CapabilitySecurity.effect_scope` と連携する |
 
-共通の監査・ポリシー契約は [std.system §8](../../std/system/reference.md#8-stdsystemaudit-auditerror-と-auditpolicy)、監査コンテキストとキーは [同章§12](../../std/system/reference.md#12-stdsystemaudit-platform-監査コンテキスト)を参照する。
+共通の監査・ポリシー契約は [std.system §8](../../../runtime/reference/diagnostics-audit-capabilities.md#8-stdsystemaudit-auditerror-と-auditpolicy)、監査コンテキストとキーは [同章§12](../../../runtime/reference/diagnostics-audit-capabilities.md#12-stdsystemaudit-platform-監査コンテキスト)を参照する。
 
 記録する情報・時点、ハンドラ内から監査する経路、記録失敗時の結果と所有、`SignalPolicy` の採用か保留は、実行台帳の F701で追跡する。
 
@@ -104,7 +104,7 @@ fn log_signal(event: string, info: SignalInfo, audit: AuditSink) -> Result<(), D
 
 ### グレースフルシャットダウン
 
-`SIGTERM` のハンドラを登録し、通常の実行文脈で `signal.shutdown` の監査を記録する。ハンドラでは非同期安全性を確認した操作だけを実行する。割り当てを伴う監査データの構築や `AuditSink` の呼出しは、受信の通知を引き継いだ後に行う。監査には `signal` を記録し、送出には `emit(diag, sink)` を使う。 [公開の監査 sink 契約](../../std/system/reference.md#8-stdsystemaudit-auditerror-と-auditpolicy)
+`SIGTERM` のハンドラを登録し、通常の実行文脈で `signal.shutdown` の監査を記録する。ハンドラでは非同期安全性を確認した操作だけを実行する。割り当てを伴う監査データの構築や `AuditSink` の呼出しは、受信の通知を引き継いだ後に行う。監査には `signal` を記録し、送出には `emit(diag, sink)` を使う。 [公開の監査 sink 契約](../../../runtime/reference/diagnostics-audit-capabilities.md#8-stdsystemaudit-auditerror-と-auditpolicy)
 
 通知の引継ぎ方式、ハンドラが捕捉する値の寿命、`unsafe`・効果の条件は実行台帳の F702で追跡する。
 

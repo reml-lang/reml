@@ -25,11 +25,11 @@ fn typecheck_source(source: &str) -> TypecheckReport {
 fn canonical_file_operations_share_the_nominal_file_type() {
     let report = typecheck_source(
         r#"
-fn open_file(path: Path) -> Result<File, IoError> !{io, io_blocking} {
+fn open_file(path: Path) -> Result<File, IoError> !{io, io.blocking} {
   std.io.open(path)
 }
 
-fn sync_file(file: File) -> Result<(), IoError> !{write, io, io_blocking} {
+fn sync_file(file: File) -> Result<(), IoError> !{write, io, io.blocking} {
   std.io.sync_all(file)
 }
 "#,

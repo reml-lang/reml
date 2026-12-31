@@ -106,16 +106,6 @@ const VALUES: &[(&str, &str, Route)] = &[
         Route::Unsupported,
     ),
     (
-        "std.platform.system.env.has_capability",
-        "environment",
-        Route::Direct("reml_std_platform_system_env_has_capability", "native"),
-    ),
-    (
-        "std.platform.system.env.platform_info",
-        "environment",
-        Route::Direct("reml_std_platform_system_env_platform_info", "native"),
-    ),
-    (
         "std.platform.system.env.remove_env",
         "environment",
         Route::Direct("reml_std_platform_system_env_remove_env", "native"),
@@ -277,8 +267,6 @@ const AUTHORED_PLATFORM_VALUES: &[&str] = &[
     "std.platform.posix.process.spawn_handle",
     "std.platform.system.daemon.daemonize",
     "std.platform.system.daemon.write_pid_file",
-    "std.platform.system.env.has_capability",
-    "std.platform.system.env.platform_info",
     "std.platform.system.env.remove_env",
     "std.platform.system.env.set_env",
     "std.platform.system.process.collected_output",
@@ -337,7 +325,6 @@ fn platform_signature(path: &str) -> Signature {
     let named = |name: &str| TypeExpr::named(name, Vec::new());
     let string = || TypeExpr::primitive(PrimitiveType::String);
     let int = || TypeExpr::primitive(PrimitiveType::Int);
-    let bool_ty = || TypeExpr::primitive(PrimitiveType::Bool);
     let unit = || TypeExpr::primitive(PrimitiveType::Unit);
     let list = |item| TypeExpr::named("List", vec![item]);
     let result = |ok, error| TypeExpr::named("Result", vec![ok, error]);
@@ -375,28 +362,16 @@ fn platform_signature(path: &str) -> Signature {
             vec!["io", "security"],
             (vec![Ownership::Borrowed, Ownership::Copy], Ownership::Owned),
         ),
-        "std.platform.system.env.has_capability" => (
-            vec![named("CapabilityId")],
-            bool_ty(),
-            vec!["runtime"],
-            (vec![Ownership::Borrowed], Ownership::Copy),
-        ),
-        "std.platform.system.env.platform_info" => (
-            vec![],
-            named("PlatformInfo"),
-            vec!["runtime"],
-            (vec![], Ownership::Owned),
-        ),
         "std.platform.system.env.remove_env" => (
             vec![string()],
             result(unit(), named("EnvError")),
-            vec!["io", "security", "audit"],
+            vec!["io", "security"],
             (vec![Ownership::Borrowed], Ownership::Owned),
         ),
         "std.platform.system.env.set_env" => (
             vec![string(), string()],
             result(unit(), named("EnvError")),
-            vec!["io", "security", "audit"],
+            vec!["io", "security"],
             (
                 vec![Ownership::Borrowed, Ownership::Borrowed],
                 Ownership::Owned,
@@ -844,14 +819,6 @@ fn shape(path: &str) -> AbiShape {
             },
             Ownership::Owned,
         ),
-        "std.platform.system.env.platform_info" => (
-            Vec::new(),
-            AbiType::Pointer {
-                mutable: true,
-                pointee: "reml_value".into(),
-            },
-            Ownership::Owned,
-        ),
         "std.platform.system.daemon.write_pid_file" => (
             vec![
                 p(0, P::Ptr),
@@ -868,13 +835,6 @@ fn shape(path: &str) -> AbiShape {
                 pointee: "reml_value".into(),
             },
             Ownership::Owned,
-        ),
-        "std.platform.system.env.has_capability" => (
-            vec![p(0, P::Str)],
-            AbiType::Scalar {
-                scalar: AbiScalar::Bool,
-            },
-            Ownership::Copy,
         ),
         "std.platform.system.env.remove_env" => (
             vec![p(0, P::Str)],
@@ -1110,14 +1070,14 @@ mod tests {
     fn platform_values_classify_43_entries_as_39_supported_and_four_unsupported() {
         let contract = catalog_contract();
         validate_contract_v3(&contract).unwrap();
-        assert_eq!(contract.surfaces.len(), 43);
+        assert_eq!(contract.surfaces.len(), 41);
         assert_eq!(
             contract
                 .execution
                 .iter()
                 .filter(|e| matches!(e.route, ExecutionRouteV3::DirectNative { .. }))
                 .count(),
-            33
+            31
         );
         assert_eq!(
             contract
@@ -1135,7 +1095,7 @@ mod tests {
                 .count(),
             4
         );
-        assert_eq!(contract.artifact_abis.len(), 41);
+        assert_eq!(contract.artifact_abis.len(), 39);
     }
 
     #[test]
@@ -1209,7 +1169,6 @@ mod tests {
         }
         for path in [
             "std.platform.system.daemon.write_pid_file",
-            "std.platform.system.env.has_capability",
             "std.platform.system.env.remove_env",
             "std.platform.system.env.set_env",
         ] {

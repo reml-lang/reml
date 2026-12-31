@@ -1,6 +1,6 @@
 use super::*;
 use crate::{TestIoBehavior, TestIoOperation};
-use reml_runtime_core::audit::standard_io::{Event as IoAudit, LogMetadata, Severity};
+use reml_runtime_core::audit::standard_io::Event as IoAudit;
 use reml_text_core::utf8::{IncrementalDecoder, InvalidSequence, StreamError};
 use std::fs::{File, OpenOptions};
 use std::io::{self, BufRead, Read, Write};
@@ -178,52 +178,6 @@ fn effect_open_options(value: &MirValue) -> Result<(OpenMode, Option<u32>), Host
         _ => return Err(invalid()),
     };
     Ok((mode, None))
-}
-
-fn io_log_metadata(value: &MirValue) -> Option<LogMetadata> {
-    let MirValue::Record(fields) = value else {
-        return None;
-    };
-    let MirValue::Constructor { name, args } = fields.get("severity")? else {
-        return None;
-    };
-    if !args.is_empty() {
-        return None;
-    }
-    Some(LogMetadata {
-        operation: fields.get("operation")?.as_str()?.into(),
-        path: io_log_option(fields.get("path")?, |value| {
-            mir_any_path_text(value)
-                .or_else(|| value.as_str())
-                .map(str::to_owned)
-        })?,
-        bytes: io_log_option(fields.get("bytes")?, |value| match value {
-            MirValue::UInt(value) => u64::try_from(*value).ok(),
-            MirValue::Int(value) => u64::try_from(*value).ok(),
-            _ => None,
-        })?,
-        capability: io_log_option(fields.get("capability")?, |value| {
-            value.as_str().map(str::to_owned)
-        })?,
-        severity: Severity::from_name(constructor_leaf(name))?,
-        message: io_log_option(fields.get("message")?, |value| {
-            value.as_str().map(str::to_owned)
-        })?,
-    })
-}
-
-fn io_log_option<T>(
-    value: &MirValue,
-    decode: impl FnOnce(&MirValue) -> Option<T>,
-) -> Option<Option<T>> {
-    let MirValue::Constructor { name, args } = value else {
-        return None;
-    };
-    match (constructor_leaf(name), args.as_slice()) {
-        ("None", []) => Some(None),
-        ("Some", [value]) => decode(value).map(Some),
-        _ => None,
-    }
 }
 
 pub(super) fn test_io_attempt(
@@ -621,7 +575,6 @@ impl Machine<'_> {
             (operation @ ("flush" | "close"), handle) => {
                 self.effect_io_handle(operation, handle, None)
             }
-            ("log", event) => return self.effect_io_log(event),
             _ => Err((
                 "",
                 HostIoFailure::new("InvalidInput", "Io の操作または引数が無効です"),
@@ -854,29 +807,6 @@ impl Machine<'_> {
         self.resource_audit
             .push(serde_json::json!(IoAudit::file(operation, path, capability, grant.is_ok())));
         grant.map_err(|error| HostIoFailure::new("PermissionDenied", error.message))
-    }
-
-    fn effect_io_log(&mut self, event: &MirValue) -> Result<MirValue, MirDiagnostic> {
-        let metadata = match self.require_capability("audit.emit", CapabilityStage::Beta, format_args!("Io.log")) {
-            Ok(()) => io_log_metadata(event).ok_or_else(|| (
-                "io.invalid_input".to_owned(),
-                "Io.log には IoLogEvent が必要です".to_owned(),
-            )),
-            Err(error) => Err((error.code.into_string(), error.message.into_string())),
-        };
-        let metadata = match metadata {
-            Ok(metadata) => metadata,
-            Err((code, message)) => {
-                let mut diagnostic = mir_diagnostic_from_string(message);
-                if let MirValue::Record(fields) = &mut diagnostic {
-                    fields.insert("code".into(), mir_some(MirValue::String(code)));
-                }
-                return self.allocate(adt("Err", vec![diagnostic]));
-            }
-        };
-        let result = self.allocate(adt("Ok", vec![MirValue::Unit]))?;
-        self.resource_audit.push(serde_json::json!(IoAudit::log(metadata)));
-        Ok(result)
     }
 
     pub(crate) fn call_scoped_io(
@@ -2125,33 +2055,4 @@ mod tests {
         assert!(machine.active_io_handles.is_empty());
     }
 
-    #[test]
-    fn standard_io_audit_only_records_logs_allowed_by_stage() {
-        let program = test_program();
-        let mut options = InterpreterOptions::default();
-        options.grant_capability("audit.emit".into(), CapabilityStage::Experimental);
-        let mut machine = Machine::new(&program, options);
-        let event = MirValue::Record(BTreeMap::from([
-            ("operation".into(), MirValue::String("stage".into())),
-            ("path".into(), mir_none()),
-            ("bytes".into(), mir_none()),
-            ("capability".into(), mir_none()),
-            ("severity".into(), adt("LogLevel::Warn", Vec::new())),
-            ("message".into(), mir_none()),
-        ]));
-        let denied = machine.perform_standard_io("log", event.clone()).unwrap();
-        let Some(Some(MirValue::Record(diagnostic))) = adt_payload(&denied, "Err") else {
-            panic!("Stage不足の診断が必要");
-        };
-        assert_eq!(diagnostic["code"], mir_some(MirValue::String("execution.capability.stage_insufficient".into())));
-        assert!(machine.resource_audit.is_empty());
-
-        machine.options.grant_capability("audit.emit".into(), CapabilityStage::Beta);
-        let logged = machine.perform_standard_io("log", event).unwrap();
-        assert_eq!(adt_payload(&logged, "Ok"), Some(Some(MirValue::Unit)));
-        let [audit] = machine.resource_audit.as_slice() else {
-            panic!("監査は一回だけ必要");
-        };
-        assert_eq!(audit["metadata"]["severity"], "Warn");
-    }
 }

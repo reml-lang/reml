@@ -3773,18 +3773,6 @@ fn ch2_parse_201_reports_parse_recover_branch() {
     );
 }
 
-#[test]
-fn ch3_runtime_601_reports_runtime_bridge_stage_mismatch() {
-    let module = parse_example_module(
-        "tests/examples/practical/std_system_runtime/capability/stage_mismatch_regression.reml",
-    );
-    let report = TypecheckDriver::infer_module(Some(&module), &TypecheckConfig::default());
-    assert!(
-        has_violation(&report, "runtime.bridge.stage_mismatch"),
-        "RuntimeBridge.verify_stage mismatch should emit runtime.bridge.stage_mismatch diagnostic"
-    );
-}
-
 fn stmt_contains_array(stmt: &Stmt) -> bool {
     match &stmt.kind {
         StmtKind::Decl { decl } => decl_contains_array(decl),

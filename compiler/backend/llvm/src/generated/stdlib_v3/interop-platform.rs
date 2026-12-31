@@ -57,16 +57,15 @@ pub(crate) struct GeneratedV3TypeLifecycle {
     pub drop_strategy: &'static str,
     pub retain_symbol: Option<&'static str>,
     pub release_symbol: Option<&'static str>,
-    pub backend_lowering_status: &'static str,
 }
 
 #[rustfmt::skip]
 pub(crate) const TYPE_LIFECYCLES: &[GeneratedV3TypeLifecycle] = &[
-    GeneratedV3TypeLifecycle { canonical_name: "std.interop.ffi.DynamicLibrary", source_name: "std.interop.ffi.DynamicLibrary", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-verified" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.interop.ffi.ForeignArena", source_name: "std.interop.ffi.ForeignArena", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-verified" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.interop.ffi.ForeignFunction", source_name: "std.interop.ffi.ForeignFunction", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-verified" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.interop.ffi.VerifiedForeignFunction", source_name: "std.interop.ffi.VerifiedForeignFunction", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "native-verified-ffi" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.interop.ffi.ForeignValue", source_name: "std.interop.ffi.ForeignValue", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-verified" },
+    GeneratedV3TypeLifecycle { canonical_name: "std.interop.ffi.DynamicLibrary", source_name: "std.interop.ffi.DynamicLibrary", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.interop.ffi.ForeignArena", source_name: "std.interop.ffi.ForeignArena", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.interop.ffi.ForeignFunction", source_name: "std.interop.ffi.ForeignFunction", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.interop.ffi.VerifiedForeignFunction", source_name: "std.interop.ffi.VerifiedForeignFunction", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.interop.ffi.ForeignValue", source_name: "std.interop.ffi.ForeignValue", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
 ];
 
 pub(crate) fn resolve_type_lifecycle(

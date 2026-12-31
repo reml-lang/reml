@@ -4,11 +4,12 @@ use super::collections_error_abi::{runtime_bounds_error, runtime_bounds_error_wi
 use super::collections_iter_owner::RetainedIterInput;
 use super::collections_value_abi::runtime_collection_value_equals;
 use super::native_value_codec::RemlArray;
+#[cfg(test)]
+use super::reml_array_from;
 use super::{
-    callback, dec_ref, inc_ref, ok_result, reml_array_from, reml_box_i64,
-    reml_collection_value_compare, reml_get_type_tag, reml_tuple_from, reml_tuple_get,
-    reml_unbox_i64, List_u002Eempty, List_u002Eiter, List_u002Epush_back, List_u002Epush_front,
-    REML_TAG_ARRAY, REML_TAG_LIST,
+    callback, dec_ref, inc_ref, ok_result, reml_box_i64, reml_collection_value_compare,
+    reml_get_type_tag, reml_tuple_from, reml_tuple_get, reml_unbox_i64, List_u002Eempty,
+    List_u002Eiter, List_u002Epush_back, List_u002Epush_front, REML_TAG_ARRAY, REML_TAG_LIST,
 };
 use std::ffi::c_void;
 

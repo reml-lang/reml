@@ -128,7 +128,7 @@ CLI から確認できる版とコマンド情報は公開 CLI の契約に従�
 | 項目 | 構成・既定値 |
 | --- | --- |
 | 用途 | 学習・試作 |
-| 最小構成 | `std.parse` と `std.tools.test` |
+| 最小構成 | `std.parse` と `std.testing` |
 | `project.profile` | `"lite"` |
 | `config.compatibility.json` | `json-relaxed` |
 | `capabilities` | `[]` |

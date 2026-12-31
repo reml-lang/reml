@@ -22,7 +22,7 @@ HTTP のエラーには、その試行の要求が未送信と確認できた状
 
 ## N92 ネットワーク監査の相関と終了結果の集計
 
-2026-12-03 JST 採用。一回の HTTP 呼び出しに共通の `audit_id` を付け、要求・応答・終了の各イベントを対応付ける。途中で再送する場合は、同じ呼び出しの中で試行番号を区別する。要求・応答イベントは通信経過の追跡に使い、結果の集計では一回の呼び出しにつき終了イベントを一件だけ数える。 [Reml の `AuditEnvelope`](../../system/reference.md#6-stdsystemaudit-auditenvelope) [OpenTelemetry のログ相関](https://opentelemetry.io/docs/specs/otel/logs/data-model/#trace-context-fields) [Go の段階別トレース](https://pkg.go.dev/net/http/httptrace#ClientTrace) [NGINX の終了時ログ](https://nginx.org/en/docs/http/ngx_http_log_module.html#log_format)
+2026-12-03 JST 採用。一回の HTTP 呼び出しに共通の `audit_id` を付け、要求・応答・終了の各イベントを対応付ける。途中で再送する場合は、同じ呼び出しの中で試行番号を区別する。要求・応答イベントは通信経過の追跡に使い、結果の集計では一回の呼び出しにつき終了イベントを一件だけ数える。 [Reml の `AuditEnvelope`](../../../../runtime/reference/diagnostics-audit-capabilities.md#6-stdsystemaudit-auditenvelope) [OpenTelemetry のログ相関](https://opentelemetry.io/docs/specs/otel/logs/data-model/#trace-context-fields) [Go の段階別トレース](https://pkg.go.dev/net/http/httptrace#ClientTrace) [NGINX の終了時ログ](https://nginx.org/en/docs/http/ngx_http_log_module.html#log_format)
 
 終了イベントに、応答受信完了・通信失敗・期限切れ・利用者による取消しの結果と、分かっているステータスやバイト数を記録する。例えば `200` の応答ヘッダーの後に本文の受信が期限切れになった場合は、`net.status = 200` と期限切れの終了理由を両方残す。値が不明ならキーを `null` で残し、実測がゼロなら `0` を記録する。そのイベントの必須キーが完全に欠落した場合は `net.audit.missing_metadata` として警告する。 [ネットワーク監査の現行契約](../reference.md#10-監査ログと診断キー) [メタデータ欠落の運用](../../../../docs/guides/tooling/audit-metrics.md#net-監査メタデータ欠落の運用) [OpenTelemetry の HTTP スパン状態](https://opentelemetry.io/docs/specs/semconv/http/http-spans/#span-status)
 

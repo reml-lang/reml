@@ -31054,7 +31054,7 @@ V07では、Unicodeを含むテキストを扱い、読書記録のタイトル�
 
 ただし、これは全機能が同じ強さで利用できるという意味ではありません。現行の公開CLIでは、`reml test --engine mir --report json`を使うと、`reml.test-report/1`という版付き形式のJSON報告を得られます。
 
-通常プログラムに加え、`std.tools.test`のsnapshot、table、fuzz、`std.tools.lsp`、`DiagnosticBuilder`を使う本書の教材も公開MIR経路で実行できます。snapshotのverify/update分離、tableの行oracle、fuzzのseed・budget・failure artifact、LSP値のencode、builderの完成値までを個別の正・負fixtureで確認しています。この到達点から、他のengineや全LSP機能まで実装済みとは一般化しません。
+標準ライブラリの試験用の操作は`std.testing`にあります。本書では、二つの値を比べる`assert_equal`と、診断値を組み立てる`DiagnosticBuilder`を公開MIR経路で動かします。スナップショット、性質の試験、ファズは、別に取得する公式パッケージ`official.testing`が担当します。LSPの通信はライブラリの操作ではなく、`reml lsp`コマンドが受け持ちます。
 
 フォーマッタは`reml.formatter/1`として、選択した構文sliceのtoken間空白とindentを整え、未対応や不完全なsourceではlossless normalizationへ戻ります。CLIとLSPは同じ関数を使い、source SHAでstaleなRewritePlanを拒否します。選択したsliceの成功から全構文のcanonical layoutまで一般化しないようにします。
 
@@ -31635,24 +31635,31 @@ baseline: 263fa... + current worktree
 ```reml
 module Book.V08.TableSurface
 
-use std.tools.test as Test
+use std.testing as Testing
 
-fn main() -> int {
+fn checked() -> Result<(), std.testing.TestFailure> {
   let cases: List<{ input: string, expected: string }> = [
     { input : "alpha", expected : "alpha" },
     { input : "beta", expected : "beta" },
   ]
-  match Test.table_test(cases, value => value) with
+  for item in cases {
+    try Testing.assert_equal(item.input, item.expected)
+  }
+  Ok(())
+}
+
+fn main() -> int {
+  match checked() with
   | Ok(_) -> 0
   | Err(_) -> 1
 }
 ```
 
-この教材`V08-B002`の入力は、`alpha`と`beta`という二つのレコードです。各レコードの`input`を恒等関数へ渡し、その結果を`expected`と比較する契約を`Test.table_test`へ渡しています。APIが`Ok`を返せば終了値`0`、`Err`なら`1`を返すため、表全体の結果をプロセスの観測へ結び付ける形です。
+この教材`V08-B002`の入力は、`alpha`と`beta`という二つのレコードです。`for`で一行ずつ取り出し、`Testing.assert_equal`へ実際の値と期待値を渡します。一致すれば次の行へ進み、一致しなければ`try`が`TestFailure`を呼び出し元へ返します。`main`は、すべての行が一致したときに終了値`0`、途中で失敗したときに`1`を返します。
 
-2026年8月24日の公開`check`、MIR `test --report json`、MIR `run`はいずれも成功しました。test reportは`main_executed=true`、`termination=exited`を示し、`std.tools.test.table_test`のoperationと二行の比較結果を記録します。不一致を含む負fixtureでは終了値1となり、失敗したrow、expected、actualを同じoperationへ結び付けます。
+一致しなかった場合、`TestFailure`の診断には、実際の値と期待値の表示が`extensions`の`actual`と`expected`へ入ります。表示を作るために、比べる値の型には`Eq`と`Debug`の実装が必要です。診断コードは`testing.assertion_failed`です。
 
-したがって、この教材では二つの行が実行され、恒等関数の結果が期待値と比較されたところまでをcurrent truthとできます。ただし二行だけで表APIの全型や巨大表の性能まで保証しません。表を増やす前に、「どの境界を守る行か」と「失敗時にどの行だと分かるか」を答えられる状態にすることが、保守しやすい表形式テストの出発点です。
+この書き方は最初の失敗で止まります。すべての行を実行して結果を集めるには、行ごとに`Testing.test_with_id`でケースを作り、`Testing.run`へ渡します。表を増やす前に、「どの境界を守る行か」と「失敗時にどの行だと分かるか」を答えられる状態にすることが、保守しやすい表形式テストの出発点です。
 
 #### 4.2 プロパティで関係を表明する
 
@@ -31670,33 +31677,11 @@ fn main() -> int {
 
 ファズテストは、生成した多数の入力を同じオラクルへ渡し、手書きの例では届きにくい失敗を探す方法です。無制限に乱数を投げるのではなく、入力の種類、生成規則、実行予算、再現に必要な識別子を設定します。何を生成できるかが、実際に探索する入力空間の面になります。
 
-<!-- book-example: V08-B003 -->
-```reml
-module Book.V08.FuzzSurface
+ファズと性質の試験は、標準ライブラリではなく公式パッケージ`official.testing`の`fuzz`と`property`が提供します。使い方は[公式テストパッケージの参照資料](../../../../libraries/plugins/testing/reference.md)にあります。ここでは、どのツールでも決めておくことを整理します。
 
-use std.tools.test as Test
-use std.text as Text
+設定には三つの値があり、それぞれ役割が違います。シードは同じ疑似乱数系列を再現する手掛かりです。最大ケース数は一回の探索予算を、最大バイト数は一入力の大きさをそれぞれ制限します。ケース数を増やしても生成規則がASCIIだけならUnicode境界へは届かず、最大バイト数を増やしても構文上有効な入れ子を作れるとは限りません。予算と到達範囲を同じものとして扱わないことが大切です。
 
-fn main() -> int {
-  let seed = Text.utf8.encode("book-v08-seed")
-  let config = {
-    seed : seed,
-    max_cases : 8,
-    max_bytes : 16,
-  }
-  match Test.fuzz_bytes(config, _ => Ok(())) with
-  | Ok(_) -> 0
-  | Err(_) -> 1
-}
-```
-
-この教材`V08-B003`は、シード、最大ケース数、入力一件の最大バイト数を設定レコードへまとめています。シードには`"book-v08-seed"`を`Text.utf8.encode`でバイト列へ変換した値を用い、`max_cases = 8`、`max_bytes = 16`を指定します。生成された各バイト列を受け取るラムダは常に`Ok(())`を返すため、ここで示すのは失敗を発見する強いプロパティではなく、ファズAPIへ設定と評価関数を渡す型の面です。
-
-三つの値には別々の役割があります。シードは同じ疑似乱数系列を再現する手掛かりです。最大ケース数は一回の探索予算を、最大バイト数は一入力の大きさをそれぞれ制限します。ケース数を増やしても生成規則がASCIIだけならUnicode境界へは届かず、最大バイト数を増やしても構文上有効な入れ子を作れるとは限りません。予算と到達範囲を同じものとして扱わないことが大切です。
-
-2026年8月24日の公開`check`、MIR `test --report json`、MIR `run`はいずれも成功し、reportは`std.tools.test.fuzz_bytes`のoperation identity、seed、8件のcase budget、16 byteの入力budget、実行件数を記録しました。propertyを失敗させる負fixtureでは終了値1となり、case番号と再現入力をfailure artifactへ保存します。
-
-この観測は、指定budget内で生成入力がラムダへ渡されたことを証明しますが、全バイト列やUnicode、構文木を探索したことは証明しません。シードだけでは生成器の版や設定変更後に同じ入力を得られないことがあるため、発見済みの失敗は具体的な入力として回帰フィクスチャへ移します。探索を再開する情報と、同じ欠陥の再発を防ぐ情報を分けることで、ファズ結果を一回限りの偶然から保守可能なテストへ変えられます。
+ファズの成功が示すのは、指定した予算の中で生成した入力がオラクルを通ったことだけです。全バイト列やUnicode、構文木を探索したことにはなりません。シードだけでは生成器の版や設定変更後に同じ入力を得られないことがあるため、発見済みの失敗は具体的な入力として回帰フィクスチャへ移します。探索を再開する情報と、同じ欠陥の再発を防ぐ情報を分けることで、ファズ結果を一回限りの偶然から保守可能なテストへ変えられます。
 
 #### 4.4 ランダム生成とカバレッジ
 
@@ -31746,28 +31731,29 @@ fn main() -> int {
 
 したがって、ゴールデンは「以前の出力をそのまま正しいとみなすファイル」ではありません。根拠を持つ期待結果と、その変更を査読する工程を組み合わせたオラクルです。大量の出力を守れる利点は、差分の意味を人が判断できる形式と運用があって初めて生きます。
 
-#### 5.2 スナップショットの呼び出し面
+#### 5.2 短い正本をソースに書く
 
-スナップショットの呼び出しには、「どの正本と比べるか」を示す安定IDと、「今回得られた値」を渡します。安定IDはテスト関数名や一時パスに依存させず、出力の意味を表す名前にします。同じIDを無関係な二ケースで使い回すと、一方の更新が他方の期待値を上書きするためです。
+短い出力なら、正本をファイルに分けず、テストの中に書けます。期待値が入力のすぐそばにあるので、査読者は別のファイルを開かずに意味を確かめられます。
 
 <!-- book-example: V08-B001 -->
 ```reml
-module Book.V08.SnapshotSurface
+module Book.V08.GoldenText
 
-use std.tools.test as Test
+use std.testing as Testing
+
+fn session_status(open: bool) -> string = if open then "accepted" else "closed"
 
 fn main() -> int {
-  match Test.assert_snapshot("session_status", "accepted") with
+  let golden = "accepted"
+  match Testing.assert_equal(session_status(true), golden) with
   | Ok(_) -> 0
   | Err(_) -> 1
 }
 ```
 
-この教材`V08-B001`は、`Test.assert_snapshot`へ安定ID`"session_status"`と実際値`"accepted"`を渡します。APIが正本との一致を`Ok`で返せば終了値`0`、差異などを`Err`で返せば`1`となる形です。IDはセッション状態という出力の意味を示し、二つ目の引数は今回観測したテキストです。
+この教材`V08-B001`は、`session_status`の結果を、承認済みの文字列`"accepted"`と`Testing.assert_equal`で比べます。一致すれば終了値`0`、異なれば`1`です。期待値は実装の出力から作らず、仕様から書き起こします。
 
-2026年8月24日の公開`check`、MIR `test --report json`、MIR `run`はいずれも成功しました。reportは`std.tools.test.assert_snapshot`のoperation、ID、verify mode、`main_executed=true`、`termination=exited`を記録します。正本不在と不一致の負fixtureは失敗し、通常のverifyが正本を書き換えないこと、明示的updateだけがcandidateを生成することも別々に確認しています。
-
-この教材は、安定IDと実際値を渡して結果を`Result`として扱う実行例です。ただし一つの文字列一致から、binary snapshotや大規模差分表示まで保証したとは扱いません。次の「検証と更新を分ける」運用を読むための最小API境界として位置付けます。
+出力が長くなったら、正本をファイルへ移します。そのときは「どの正本と比べるか」を示す安定した名前が要ります。テスト関数名や一時パスに依存させず、出力の意味を表す名前にします。同じ名前を無関係な二ケースで使い回すと、一方の更新が他方の期待値を上書きするためです。ファイルの保存、比較、更新候補の作成と承認は、公式パッケージの`official.testing.snapshot`が担当します。
 
 #### 5.3 検証と更新を分ける
 
@@ -32185,7 +32171,7 @@ fn main() -> int {
 
 この分離には三つの利点があります。第一に、同じcore診断からCLIのrich snippet、LSPのrangeとrelated information、CIのJSONを生成できます。第二に、表示文言やredactionのtransport policyを変えても、診断コードや原因範囲の意味を保てます。第三に、値構築のテストと、各transportの配送・変換テストを別々に失敗分類できます。
 
-2026年8月24日の公開`check`、MIR `test --report json`、MIR `run`はいずれも成功し、`finish()`でmessage/codeを持つ診断値を完成させてmainが0へ到達しました。builderのsetterが元の値を変更しないこと、既定値、`finish`一回の確定、完成値とemit構造の分離は負fixtureとroute testでも確認しています。
+2026年8月24日の公開`check`、MIR `test --report json`、MIR `run`はいずれも成功し、`finish()`でmessage/codeを持つ診断値を完成させてmainが0へ到達しました。builderのsetterが元の値を変更しないこと、既定値、`finish`一回の確定は負fixtureとroute testでも確認しています。
 
 この教材が示すのは、診断を表示の副作用として作らず、再利用可能な値として完成させる実行可能なAPI境界です。ただし、この例自体はtransportへ送信しないため、CLI・LSP・CIへの配送成功までは別のroute testで判断します。
 
@@ -32411,30 +32397,9 @@ editorは`didOpen`、`didChange`、`didSave`でdocumentの状態を更新し、s
 
 診断には、計算に使ったdocument versionまたは内容identityを結びつけます。診断計算中に次の`didChange`が届いたなら、古い結果を新しいtextへpublishしないか、versionを確認して破棄・再計算します。閉じたdocumentや別URIに残った診断をclearするlifecycleも必要です。
 
-<!-- book-example: V08-B004 -->
-```reml
-module Book.V08.LspDiagnostic
+LSPの値を作る操作は、標準ライブラリにはありません。Remlのコードの診断は`reml lsp --stdio`が作り、上の変換も受け持ちます。自作の言語のためにLSPサーバーを書く場合は、`std.encode.json`でメッセージを組み立てます。そのときも、位置の変換を一つの関数に集め、JSONを組み立てる処理と分けて試験します。
 
-use std.tools.lsp as Lsp
-use std.collections.list as List
-
-fn main() -> string {
-  let diagnostic = Lsp.diagnostic(
-    Lsp.range(3, 10, 3, 28),
-    Lsp.DiagnosticSeverity.Error,
-    "placeholder count mismatch"
-  )
-  Lsp.encode_publish("file:///book/V08/sample.reml", List.singleton(diagnostic))
-}
-```
-
-ここでは `Lsp.diagnostic` を関数値として呼び出すので、引数はラベルを付けずに順番に渡します。
-
-教材V08-B004は、3行10文字目から3行28文字目までのrange、`Error` severity、人向けmessageを`Lsp.diagnostic`へ渡します。`Lsp.encode_publish`には、URIと診断1件を含む`List<LspDiagnostic>`を渡します。数値は変換済みの0始まりのLSP座標です。
-
-2026年8月24日の公開`check`、MIR `test --report json`、MIR `run`はいずれも成功し、診断値の構築、publish JSONのencode、`main` が `string` を返すことを確認しました。値helperの単体testではUTF-16位置、document version、related informationを検証しています。
-
-さらに`reml lsp --stdio`のprocess protocol testで、`initialize`、`didOpen`、version付き`didChange`、`publishDiagnostics`、code action、`shutdown`、`exit`を一連のsessionとして確認しました。これは実editor全種類、cancellation、restartを保証するものではありません。値のMIR実行、射影単体、server lifecycleを別の証拠として読みます。
+`reml lsp --stdio`のprocess protocol testは、`initialize`、`didOpen`、version付き`didChange`、`publishDiagnostics`、code action、`shutdown`、`exit`を一連のsessionとして確認しています。これは実editor全種類、cancellation、restartを保証するものではありません。射影の単体testとserver lifecycleを別の証拠として読みます。
 
 #### 10.5 editorからのfeedback
 
@@ -32660,7 +32625,7 @@ F系四件は、成功する出力ではなく拒否contractを守ります。F0
 
 表を横に読むとcoverage gapも分かります。E001は汎用的な0〜limit規則で、session minutesの1〜1440を直接網羅しません。E003は`minutes.non_positive`を通しますが、`minutes.too_large`は未検証です。E002は`Reml`と45の一例であり、他のtitleやboundary formatを保証しません。
 
-V08にはB系のsnapshot、table、fuzz、LSP、diagnostic builder教材もあります。2026年8月24日の再probeで五件すべてが公開MIR実行へ昇格しました。B001〜B003は`check-test-run`、B004〜B005は`check-run`としてmanifestに登録し、snapshot/table/fuzzのoperation oracleとLSP/builderの戻り値をそれぞれ確認します。
+V08にはB系の表形式の比較、正本との比較、diagnostic builderの教材もあります。B001とB002は`check-test-run`、B005は`check-run`としてmanifestに登録し、終了値で結果を確認します。
 
 良いinventoryでは、分類名を付けるだけでなく「どの入力を、どのengine・phaseで、何と比較し、何は未確認か」を一行で説明できます。
 
@@ -32674,7 +32639,7 @@ minutes規則の単体testでは、受理範囲1〜1440の両端と、その一�
 
 一つのmainへ四つのbool式を`&&`でまとめる形は簡潔ですが、途中結果とassertion件数が見えません。現行のtest reportもsourceを一件として数え、個々の式を独立したassertionにはしません。成熟したrunnerではtable-driven testへ移し、case IDと結果を別々に記録します。
 
-V08-B002では、`std.tools.test.table_test` を使った表形式テストを公開MIRで実行します。読書時間の境界をさらに詳しく検査するには、負値、0、1、1440、1441を名前付きのケースにして、値と診断コードを個別に観測します。
+V08-B002では、`std.testing.assert_equal`を行ごとに呼ぶ表形式テストを公開MIRで実行します。読書時間の境界をさらに詳しく検査するには、負値、0、1、1440、1441を名前付きのケースにして、値と診断コードを個別に観測します。
 
 int最大値やoverflowは、現在のarithmetic contractをこの章で別途probeしていないため一般には保証しません。追加するなら、minutes domainの範囲拒否と、int演算自体のoverflow挙動を別のtestへ分けます。
 
@@ -32746,23 +32711,21 @@ CIでも、局所確認と全体validatorに同じbinaryを渡し、そのbuild 
 - golden: 検証と更新を別の操作にすること。差分の理由を読む前に期待値を上書きする変更は差戻し。
 - test report: schema版、target、engine、binary identityを記録すること。異なるbinaryの結果を同じbaselineとして比較しない。
 - 実行段階: `check`、`test`、`run`を別の証拠として読むこと。source受理だけでmain実行やassertion成功を主張しない。
-- 実装状態: LSPやformatterの未検証surfaceをcurrentと書かないこと。V08-B001〜B005は2026年8月24日のpublic MIR probeでrunnableへ昇格済みだが、他engine・全構文・全clientへ一般化しない。
+- 実装状態: LSPやformatterの未検証surfaceをcurrentと書かないこと。V08-B001、B002、B005はpublic MIRで実行できるが、他engine・全構文・全clientへ一般化しない。
 
 差戻すときは「test不足」とだけ書かず、欠けた契約、必要なcase、期待oracle、再実行するcommandを示します。これにより、修正後の再査読でも同じ基準を使えます。
 
 #### 12.10 実装改善が及ぼす影響
 
-V08の旧check-only fixtureは、2026年8月24日の実装改善後に同じIDで再probeし、公開MIR実行へ昇格しました。古い拒否証拠を履歴として残し、現在の到達点と次の境界を次のように管理します。
+実装を変えたら、関係する教材を同じIDで再probeします。変更ごとに、どの教材で何を確かめるかを次のように管理します。
 
 | 実装の変更 | 再probeする教材 | 確認する到達点 |
 |---|---|---|
-| snapshotのMIR lowering | V08-B001 | 実装済み。verify/update分離、missing/mismatch |
-| table/fuzzのMIR lowering | V08-B002、B003 | 実装済み。row oracle、seed・budget・failure artifact |
-| LSP diagnostic encode | V08-B004 | 実装済み。publish payload、UTF-16、document version |
-| DiagnosticBuilder実行 | V08-B005 | 実装済み。immutable setter、既定値、finish、emit分離 |
+| `std.testing`の比較 | V08-B001、B002 | 一致と不一致、表示の実装の選択 |
+| DiagnosticBuilder実行 | V08-B005 | immutable setter、既定値、finish |
 | formatter transformation | V08-A003と関連source | `reml.formatter/1`選択slice、冪等性、意味保存、stale拒否 |
 
-今回の再probeでは、同じbinaryで`check`、`test`、`run`を独立実行し、main実行、operation実行、oracleまで到達したためmanifestを昇格しました。今後の改善でも同じ基準を使い、診断が消えただけでは機能動作の証拠にしません。
+再probeでは、同じbinaryで`check`、`test`、`run`を独立実行し、main実行、operation実行、oracleまで到達したことを確かめてからmanifestを更新します。診断が消えただけでは機能動作の証拠にしません。
 
 昇格したcaseについて、current gapを説明する本文、evidence note、manifest、保存artifactを同じ変更で同期します。教材validatorとschema検証を通し、章・巻の査読を開き直してからPDFを再生成します。古いPDFを配布物に残さないよう、生成元と成果物のrevisionを対応付けます。
 
@@ -33024,7 +32987,7 @@ test runnerの更新では、case discovery、filter、parallel order、exit agg
 
 昇格記録には、以前の`operation unresolved`診断、実装後の実値oracle、期待するfailure、resource behaviorを並べます。check-only caseを単に実行caseへ改名せず、どの保証が追加されたかを明示します。実行環境が未対応のplatformでは、対応済みと同じ成功を装わず、未実行理由を残します。
 
-runtime変更の影響は該当fixtureだけに閉じません。snapshot、table、fuzz、LSP、DiagnosticBuilderはV08のtracked boundaryです。各ownerの変更点から、出力形式、診断、補完、再現artifactを参照する章とcaseを逆引きします。影響がない項目も調査済みとして記録すると、見落としと非該当を区別できます。
+runtime変更の影響は該当fixtureだけに閉じません。`std.testing`、LSP、formatter、DiagnosticBuilderはV08のtracked boundaryです。各ownerの変更点から、出力形式、診断、補完、再現artifactを参照する章とcaseを逆引きします。影響がない項目も調査済みとして記録すると、見落としと非該当を区別できます。
 
 #### 15.7 Goldenの移行
 
@@ -33484,7 +33447,7 @@ CIはfirst failure artifactをretry前に保存し、binary、target、environme
 
 証拠は量ではなくchainで評価します。Reproduction manifestを入口に、case ID、fixture hash、command、binary revision、target、expected signal、artifact hashを結びます。Audit evidenceはclaimから実行、oracle、review、judgmentへ逆引きできる記録です。大量のlogを保存しても、どの判断を支えるかが分からなければchainは不完全です。secretやPIIを除去した後にも、case identityとfailure triggerが残ることを再確認します。
 
-本巻のcurrent truthでは、従来の`unit_limit`、`integration_report`、`negative_policy`に加え、snapshot、table、fuzz、LSP diagnostic、DiagnosticBuilderの五教材をpublic MIR経路で実行し、operationまたは戻り値oracleまで確認しています。manifestはB001〜B003を`check-test-run`、B004〜B005を`check-run`へ昇格させました。
+本巻では、`unit_limit`、`integration_report`、`negative_policy`に加え、`std.testing`による比較とDiagnosticBuilderの三教材をpublic MIR経路で実行し、終了値まで確認しています。
 
 Formatterは`reml.formatter/1`の選択構文slice、冪等性、意味保存、stale plan拒否、CLI/LSP一致を確認しました。LSPは`reml lsp --stdio`の公開processでinitializeからexitまでの最小sessionを通しています。診断wireはstable `4.0.0`、test reportの終了語彙は`exited`へ統一しました。
 
@@ -33521,7 +33484,7 @@ native既定は各1 MiBを保持し、超過後もpipeをdrainします。Golden
 
 継続教材は`session-report`です。読書セッションを表すテキストファイルを読み、題名と分数を検証し、設定に従って報告を生成します。CLIは入出力パス、検査専用モード、詳細度を受け取ります。設定ファイル、環境、コマンドラインの優先順位を解決し、タイムスタンプを記録します。出力は一時ファイルへ書いてから公開し、失敗時には途中成果物を残さず、意味のある終了値を返します。この小さなプログラムには実用CLIに必要な設計判断がほぼすべて現れます。
 
-Remlの現行実装には重要な境界があります。`std.io`、`std.path`、`std.system.flags`、`std.system.config`、`std.system.environment`、`std.time`のソースコード上の公開面は公開検査に合格します。選定した公開MIR sliceでは、Path、flags、config、scoped I/O、environment、timeを主処理まで実行できます。能力を付けない環境・時刻・I/Oは`capability_denied`で拒否され、MIR型契約違反は`engine_error`として基盤障害から分離されます。ファイルコピー、設定読み込み、フラグ解析にはネイティブ固定パイプラインの実行証拠もあります。
+Remlの現行実装には重要な境界があります。`std.io`、`std.path`、`std.system.cli`、`std.system.env`、`std.time`のソースコード上の公開面は公開検査に合格します。選定した公開MIR sliceでは、Path、flags、scoped I/O、environment、timeを主処理まで実行できます。能力を付けない環境・時刻・I/Oは`capability_denied`で拒否され、MIR型契約違反は`engine_error`として基盤障害から分離されます。ファイルコピー、フラグ解析にはネイティブ固定パイプラインの実行証拠もあります。
 
 現行公開`reml run --engine mir`では、選定した標準操作を実行できるようになりました。ただし、型検査、操作登録、実行エンジン対応、実行時能力は別々の契約です。本巻では成功例と、パストラバーサル、未知フラグ、不明設定プロファイル、能力不足、scoped handle失効の反例を対にして示します。未選定APIや未監査engineへ保証を広げません。
 
@@ -33743,7 +33706,6 @@ fn main() -> int {
 各段階で失敗したときの返却値、公開済み状態、途中成果物、保持中資源を記録してください。その記録を正常経路と照合し、「解析、正規化、認可、`open`を別の判断にする」という判断がソースコードのどこに現れるかを特定します。観測には基準ディレクトリ、構成要素、リンク方針、対象操作を使います。
 
 逆算しても説明できない状態があれば、そこは未確認です。「正規化だけでサンドボックス内だと断定しない」という停止条件を保ち、「許可済み対象を資源として取得し解放する」という次の課題へ引き渡します。
-
 
 ##### 2026年8月24日の現行観測
 
@@ -34004,7 +33966,7 @@ use std.io as IO
 use std.path as Path
 use std.system.env as Env
 
-fn copy_file(source: Path, destination: Path) -> Result<u64, IoError> !{io, io_blocking} {
+fn copy_file(source: Path, destination: Path) -> Result<u64, IoError> !{io, io.blocking} {
   IO.with_reader(source, reader => {
     IO.with_writer(destination, writer => {
       IO.stream.copy(reader, writer)
@@ -34012,7 +33974,7 @@ fn copy_file(source: Path, destination: Path) -> Result<u64, IoError> !{io, io_b
   })
 }
 
-fn main() -> int !{io, io_blocking, runtime} {
+fn main() -> int !{io, io.blocking, runtime} {
   let source = Path.from_string("docs/books/programming/examples/V09/fixtures/input.txt")
   match Env.get("REML_BOOK_V09_OUTPUT") with
   | Ok(Some(output)) -> if Result.is_ok(copy_file(source, Path.from_string(output))) then 0 else 1
@@ -34021,7 +33983,7 @@ fn main() -> int !{io, io_blocking, runtime} {
 }
 ```
 
-ソースコードは`!{io, io_blocking}`を宣言します。`with_reader`のクロージャ内で`with_writer`を呼び出して書き手を取得し、`std.io.stream.copy`を呼びます。内側のクロージャはreaderをキャプチャします。この教材の検証対象は公開CLIでの型検査です。実行時の入力はリポジトリ内のフィクスチャ、出力は`REML_BOOK_V09_OUTPUT`で渡したパスです。
+ソースコードは`!{io, io.blocking}`を宣言します。`with_reader`のクロージャ内で`with_writer`を呼び出して書き手を取得し、`std.io.stream.copy`を呼びます。内側のクロージャはreaderをキャプチャします。この教材の検証対象は公開CLIでの型検査です。実行時の入力はリポジトリ内のフィクスチャ、出力は`REML_BOOK_V09_OUTPUT`で渡したパスです。
 
 パス解析失敗は終了値2、出力環境変数の欠落は終了値3へ明示的に写像します。scoped reader/writerはコールバック終了時に失効し、コールバックが失敗した場合も後始末されます。
 
@@ -34034,7 +33996,6 @@ fn main() -> int !{io, io_blocking, runtime} {
 3. 読んだ量、書いた量、残り、最終内容のどれをテストで観測し、どれを証拠の非対象として残しますか。
 
 三問への答えが一つの因果関係になれば、「型検査を公開MIR実行の証拠にしない」という原則を守り、過剰な一般化を避けられます。次の査読対象は、I/Oを効果と能力の境界へ接続する点です。
-
 
 ##### 2026年8月24日の現行観測
 
@@ -34143,7 +34104,7 @@ fn main() -> int {
 
 #### 5.1 効果注釈の意味
 
-`!{io, io_blocking}` は単なる文書ではありません。関数が外部 I/O と同期阻害を行う可能性を呼び出し元へ伝え、純粋中核とシェルを分ける目印になります。非同期実行器内で同期阻害呼び出しを行う問題は V10 で扱いますが、今の段階でも同期阻害境界をシグネチャに残します。
+`!{io, io.blocking}` は単なる文書ではありません。関数が外部 I/O と同期阻害を行う可能性を呼び出し元へ伝え、純粋中核とシェルを分ける目印になります。非同期実行器内で同期阻害呼び出しを行う問題は V10 で扱いますが、今の段階でも同期阻害境界をシグネチャに残します。
 
 効果注釈は認可そのものではありません。`io` を宣言した関数が任意のパスを読めてよいわけではありません。効果は「何が起こり得るか」、能力は「どの資源や操作を許すか」、パス妥当性検査は「どの対象を許すか」を担当します。
 
@@ -34437,7 +34398,6 @@ fn main() -> int {
 
 引数の構文が受理されたあと、入力ファイル名や値が用途上の条件に合うかを検証します。次は、引数をほかの設定源と統合し、採用した値の由来を記録します。
 
-
 ##### 2026年8月24日の現行観測
 
 V09-B003は公開検査とMIR実行がともに終了値0です。正常解析、`get_flag=true`、未知フラグの`Err`を主処理で観測し、操作件数5です。
@@ -34592,28 +34552,48 @@ fn main() -> int {
 
 逆算しても説明できない状態があれば、そこは未確認です。「後勝ち規則だけで秘密情報や型妥当性を保証しない」という停止条件を保ち、「暗黙入力である環境を隔離する」という次の課題へ引き渡します。
 
-#### 9.4 現行設定公開面
+#### 9.4 設定を型へ読み込む
+
+標準ライブラリに、設定専用のモジュールはありません。形式を読む`std.encode.json`などの操作と、項目を調べる自分の関数を組み合わせます。
 
 <!-- book-example: V09-B004 -->
 ```reml
 module Book.V09.ConfigSurface
 
-use std.system.config as Config
+use std.encode.json as Json
 
-fn profile(name: string) -> Result<ConfigCompatibility, Diagnostic> {
-  Config.compatibility_profile(name)
+type Settings = { name: string, retries: int }
+
+fn load(text: string) -> Option<Settings> {
+  match Json.parse(text) with
+    | Err(_) -> None
+    | Ok(document) -> {
+        let name = Option.and_then(Json.get(document, "name"), Json.as_string)
+        let retries = Option.and_then(Json.get(document, "retries"), Json.as_int)
+        match (name, retries) with
+          | (Some(name), Some(retries)) ->
+              if retries >= 0 && retries <= 10 then Some({ name: name, retries: retries }) else None
+          | _ -> None
+      }
 }
 
 fn main() -> int {
-  if Result.is_ok(profile("toml-relaxed")) && Result.is_err(profile("unknown-profile")) then 0 else 1
+  let valid = load(r#"{"name":"daily","retries":3}"#)
+  let out_of_range = load(r#"{"name":"daily","retries":11}"#)
+  let missing = load(r#"{"name":"daily"}"#)
+  match (valid, out_of_range, missing) with
+    | (Some(settings), Option.None, Option.None) -> if settings.retries == 3 then 0 else 1
+    | _ -> 2
 }
 ```
 
-現行公開面には`compatibility_profile`、`load(Path, Schema<T>)`、`parse_yaml_stream`、`validate`、`compare`、`apply_diff`があります。フィクスチャは既知の`toml-relaxed`が`Ok`、未知プロファイルが`Err`となる最小契約を公開MIRで実行します。設定読み込みのネイティブ固定パイプライン証拠は別に存在します。
+`Json.parse`は文字列の構文を調べ、`Json.get`は項目を取り出し、`as_string`と`as_int`は種類が合うときだけ値を返します。`load`は、項目がそろい、`retries`が0から10までのときに`Settings`を返します。後の処理は`Settings`だけを受け取るので、項目の有無や範囲をもう一度調べる必要がありません。
+
+この例は失敗の理由を区別せずに`None`を返します。実用のプログラムでは`Result`を使い、構文の誤り、項目の欠落、範囲外を別々のエラーにします。
 
 ##### 読み解きの焦点
 
-「9.4 現行設定公開面」では、設定値とその由来を同時に扱う方法のうち、この見出しが受け持つ判断を切り出します。コードは入力値、分岐、返却値の順に追い、型検査できた範囲と実行して観測した範囲を分けて記録します。
+「9.4 設定を型へ読み込む」では、設定値とその由来を同時に扱う方法のうち、この見出しが受け持つ判断を切り出します。コードは入力値、分岐、返却値の順に追い、型検査できた範囲と実行して観測した範囲を分けて記録します。
 
 - 入力: この判断へ入る値、外部状態、前提条件
 - 判断: 既定値、設定ファイル、環境、CLIの優先順位を固定する
@@ -34622,10 +34602,7 @@ fn main() -> int {
 
 四点を同じ言葉で正常例と失敗例へ適用してください。返却値だけでなく、外部状態と保持中資源まで書くと、どの境界が判断したかを説明できます。次は、暗黙入力である環境を隔離するという接続へ進みます。
 
-
-##### 2026年8月24日の現行観測
-
-V09-B004は公開検査とMIR実行がともに終了値0です。既知・未知プロファイルの正負2操作を主処理で観測しました。
+V09-B004は、正しい設定、範囲外の値、項目の欠落の三つを主処理で確かめます。公開検査とMIR実行の終了値はともに0です。
 
 #### 9.5 Compile-fail: 読み込みのパス契約
 
@@ -34633,18 +34610,16 @@ V09-B004は公開検査とMIR実行がともに終了値0です。既知・未�
 ```reml
 module Book.V09.ConfigPathType
 
-use std.system.config as Config
+use std.io.fs as Fs
 
-fn load_bad(schema: Schema<string>) -> Result<string, Diagnostic> {
-  Config.load(42, schema)
-}
+fn exists() -> bool = Result.is_ok(Fs.metadata(42))
 
 fn main() -> int {
   0
 }
 ```
 
-設定読み込みへintを渡すソースコードは`type.mismatch`で拒否されます。実用コードではパスであることに加え、認可済み読み取りパス、大きさ上限、エンコーディング、スキーマバージョンを確認します。型検査は最初の防波堤であり、最後の妥当性検査ではありません。
+`std.io.fs.metadata`は`Path`を受け取ります。intを渡すソースコードは`type.mismatch`で拒否されます。実用コードではパスであることに加え、認可済み読み取りパス、大きさ上限、エンコーディング、スキーマバージョンを確認します。型検査は最初の防波堤であり、最後の妥当性検査ではありません。
 
 ##### 対照例を作る
 
@@ -34688,7 +34663,7 @@ fn main() -> int {
 
 利用者が相対パスを指定できる場合は、`std.io.fs.open_root` が返すルートを `open_under` に渡し、そのルートに読み取りを制約します。シンボリックリンクをたどる必要がなければ、既定の設定で拒否します。アクセス拒否や読み取り失敗と、読み取れた設定の形式・値の失敗を、別々の診断にできるようにします。
 
-`tests/examples/practical/std_system_config/config_load/canonical.reml` で、バッファ付きの読み手から `std.system.config.parse_yaml_stream` とスキーマへ設定を渡す部分を確認できます。`tests/examples/practical/std_system_config/runtime_api/canonical.reml` は読み込み、検証、比較、差分適用をつなぐ例です。入力ファイルと実行条件は `tests/examples/practical/std_system_config/` の各例で確認してください。
+設定の読み込みと、値の検査は別の関数にします。ファイルを読む関数は`IoError`を、内容を調べる関数は項目名と理由を返すと、利用者は直す場所を判断できます。
 
 ### 10. 環境を隔離する
 
@@ -34743,7 +34718,6 @@ V09 の `time_environment_surface.reml` は公開検査に合格します。能�
 各段階で失敗したときの返却値、公開済み状態、途中成果物、保持中資源を記録してください。その記録を正常経路と照合し、「必要な環境値を一度読み、明示的な値として内側へ渡す」という判断がソースコードのどこに現れるかを特定します。観測には参照キー、欠落、注入値、能力拒否を使います。
 
 逆算しても説明できない状態があれば、そこは未確認です。「開発機の環境をテストフィクスチャとみなさない」という停止条件を保ち、「時計も同じく注入可能な依存へ変える」という次の課題へ引き渡します。
-
 
 ##### 2026年8月24日の現行観測
 
@@ -34805,7 +34779,6 @@ fn main() -> int !{io, runtime, time} {
 3. 時刻源、タイムゾーン、形式、進み方のどれをテストで観測し、どれを証拠の非対象として残しますか。
 
 三問への答えが一つの因果関係になれば、「壁時計の差分をタイムアウト計測へ使わない」という判断基準を適用できます。次の査読対象は、失敗値を診断と終了値へ写すという接続です。
-
 
 ##### 2026年8月24日の現行観測
 
@@ -35788,7 +35761,6 @@ CLI=なし、環境=`0`、ファイル=`1440`、既定値=`60`の条件で`max_m
 
 提出物には前提、判断表、期待する観測、保証しない範囲を含め、結論だけの回答にしません。 この演習では、入力、判断、期待結果、失敗後状態を提出物へ含めてください。設計案が一つに決まらない場合は、採用した前提と、前提が変わったときに選び直す箇所を示します。
 
-
 ##### 2026年8月24日の現行観測
 
 2026年8月24日の更新後観測では、五教材は公開検査に合格し、必要能力と一時入力を与えた正例はすべてMIR主処理まで成功します。能力なしのI/O・環境・時刻は`capability_denied`、MIR型契約違反は`engine_error`です。この差を分類して答えてください。
@@ -35900,7 +35872,6 @@ Failing 書き手は累計 32 バイトまでは accept し、次の書き込み
 ##### 採点の観点
 
 自分の回答と比べるときは語句の一致ではなく、失敗後状態と証拠の選び方が契約に合うかを確認します。 解答例の結論だけでなく、「複数案のうち契約に適合する理由を説明する」という判断と、分類、優先順位、オラクル、非保証の観測方法がつながっているかを確認します。別案でも同じ契約と停止条件を満たせば妥当です。
-
 
 ##### 2026年8月24日の現行観測
 
@@ -36162,7 +36133,7 @@ Failing 書き手は累計 32 バイトまでは accept し、次の書き込み
 
 実用CLIは引数パーサーにファイル処理を足しただけのプログラムではありません。外部入力を型付き計画へ変え、パスを解析/正規化/認可し、資源を取得-利用-解放の生存期間へ閉じ込め、部分失敗後の状態を定義する小さなシステムです。
 
-ここでは「`Reader`/書き手と`with_reader`/`with_writer`は生存期間をソースコードの構造に表す」と捉えます。この境界では「Resultと`!{io, io_blocking}`は失敗と効果を呼び出し元へ見せる」と説明できます。判断の要点は「しかし型/効果だけでパス認可、能力スコープ、後始末失敗、永続性は保証されない」です。コミット地点と失敗対応表が必要です。
+ここでは「`Reader`/書き手と`with_reader`/`with_writer`は生存期間をソースコードの構造に表す」と捉えます。この境界では「Resultと`!{io, io.blocking}`は失敗と効果を呼び出し元へ見せる」と説明できます。判断の要点は「しかし型/効果だけでパス認可、能力スコープ、後始末失敗、永続性は保証されない」です。コミット地点と失敗対応表が必要です。
 
 引数、設定、環境、時刻はすべて入力です。設定元の優先順位と由来を保持し、上位の不正値を無通知で代替処理しません。壁時計と単調時計を使い分け、ドメインへ暗黙の状態を持ち込まず、テストフィクスチャから注入します。
 
@@ -36208,7 +36179,7 @@ read-only gateとして使います。
 
 本巻では並行処理を、同時に走る処理の数ではなく、複数の進行中の仕事が持つ契約として学びます。関数、Task、scheduler、取消、タイムアウト、channel、actor、ストリーム、backpressureを順に導入します。用語をAPI名だけで済ませず、各概念がどの状態を持ち、どのeventで状態が変わり、どこに失敗が現れるかを追います。継続教材は、V09の`session-report`を複数ファイルへ拡張した上限付きセッション pipelineです。入力を読み、解析し、集計し、結果を順序どおりに公開します。ただし同時実行数とqueue容量を制限し、取消し後に子taskを残しません。
 
-Remlの現行実装では、task、scope、timeout、bounded stream、actor channelと限定callback/ask sliceが公開MIRの主処理まで到達します。教材は`reml check`だけでなく`reml test --engine mir --report json`で`main_executed=true`、操作数、task/scope ID、pending数を確かめます。一方、nativeのstream constructor、actor callback bridgeは未接続経路をfail closedにし、MIR成功をnative、AOT、JIT、Wasmへ一般化しません。本書は型検査、engine実行、runtime責任層、対象targetを分けて表示します。
+Remlの現行実装では、task、scope、timeout、bounded stream、bounded channelが公開MIRの主処理まで到達します。教材は`reml check`だけでなく`reml test --engine mir --report json`で`main_executed=true`、操作数、task/scope ID、pending数を確かめます。一方、MIR成功をnative、AOT、JIT、Wasmへ一般化しません。本書は型検査、engine実行、runtime責任層、対象targetを分けて表示します。
 
 到達点は四つです。第一に、関数、Task、schedulerを別概念として説明し、spawnからjoinまでのresult 所有権を設計できます。第二に、構造化 concurrencyを使って子の生存期間を字句的スコープへ閉じ込め、取消と後始末をプロトコルとして扱えます。第三に、共有状態とメッセージ passingを比較し、channel、actor、ストリームのcapacityとbackpressureを決められます。第四に、競合を再現可能なテストへ変換し、throughputだけでなくlatency、公平性、資源上限を測定できます。
 
@@ -36216,7 +36187,7 @@ Remlの現行実装では、task、scope、timeout、bounded stream、actor chan
 
 並行処理を読むときは、まずTaskを箱として描き、親子関係、待機先、所有する資源を書き込みます。次に、実行順を一つだけ固定せず、二つのeventの順序が入れ替わる場合を考えます。どの順序でも不変条件が保たれ、成功・失敗・取消しの結果が一つだけ回収されることが目標です。
 
-現行性の表示にも注意してください。純粋模型3件に加え、spawn/join、scope、timeout、stream、actorの7教材が公開MIRで実行できます。各例は成功値だけでなく、二重join、timeout、capacity超過、empty/closed、resource limitを構造化結果として観測します。未選定のactor link/monitor/transportとnative未接続bridgeは境界のままです。
+現行性の表示にも注意してください。純粋模型3件に加え、spawn/join、scope、timeout、stream、channelの教材が公開MIRで実行できます。各例は成功値だけでなく、二重join、timeout、capacity超過、empty/closedを構造化結果として観測します。Actorは標準ライブラリの型ではありません。本書では、専用のTaskとchannelを組み合わせる設計として扱います。
 
 <!-- racpeh-current-edition-20260824 -->
 
@@ -37010,38 +36981,41 @@ channel設計ではメッセージ型だけでなく、producer数、consumer数
 
 対照例から「channel利用だけで共有状態がなくなると断定しない」という限界も説明できたら、「mailboxを持つActorへ進む」という次の問いへ移ります。
 
-#### 9.2 現行 actor channel 公開面
+#### 9.2 現行channel公開面
 
-<!-- book-example: V10-B005 -->
+`std.concurrency.channel`は、正のcapacityを持つFIFOのchannelを作ります。`bounded`は`Sender<T>`と`Receiver<T>`の組を返します。`try_send`と`try_receive`は待たずに結果を返し、`send`と`receive`は取消しの値を受け取って待ちます。`try_receive`の結果は、値がある`Item`、まだ空の`Pending`、閉じて空になった`Closed`の三つです。
+
+次の教材はcapacity 1でこれらの遷移を順に実行します。二件目の`try_send`は満杯のため失敗し、送れなかった値をエラーと一緒に返します。満杯を成功や黙示dropにしたり、空を値0へ潰したりしません。
+
+<!-- book-example: V10-E009 -->
 ```reml
-module Book.V10.ActorSurface
+module Book.V10.ChannelLifecycle
 
-use std.concurrency.actor as Actor
+use std.concurrency.channel as Channel
 
-fn identity_codec() -> Codec<int, int> {
-  "identity"
-}
-
-fn build() -> Result<(), AsyncError> {
-  match Actor.create_channel(4, identity_codec()) with
-    | Ok((sender, receiver)) -> {
-        let _: Result<(), AsyncError> = Actor.send(sender, 7)
-        let _: Result<int, AsyncError> = Actor.receive(receiver)
-        Ok(())
-      }
-    | Err(error) -> Err(error)
+fn is_pending(receiver: Receiver<int>) -> bool {
+  match Channel.try_receive(receiver) with
+    | Ok(TryReceiveState.Pending) -> true
+    | _ -> false
 }
 
 fn main() -> int {
-  0
+  let (sender, receiver) = Channel.bounded(1)
+  let accepted = Result.is_ok(Channel.try_send(sender, 7))
+  let rejected = Result.is_err(Channel.try_send(sender, 8))
+  let first = match Channel.try_receive(receiver) with
+    | Ok(TryReceiveState.Item(value)) -> value
+    | _ -> 0
+  let empty = is_pending(receiver)
+  Channel.close(sender)
+  let closed = !is_pending(receiver)
+  if accepted && rejected && first == 7 && empty && closed then 0 else 1
 }
 ```
 
-公開MIRのchannelは正のcapacity、identity codec、FIFOを扱い、満杯、open-empty、close、closed-emptyを区別します。`send`と`receive`の失敗carrierは`AsyncError`であり、満杯を成功や黙示dropにしたり、空を値0へ潰したりしません。次の教材はcapacity 1でこれらの遷移を順に実行します。
-
 ##### 査読で確かめる
 
-「9.2 現行 actor channel 公開面」の査読では、API名や処理順をなぞるだけでは足りません。送信成功、満杯、受信側終了、channel終了を別状態にし、未処理メッセージの扱いを決めます。
+「9.2 現行channel公開面」の査読では、API名や処理順をなぞるだけでは足りません。送信成功、満杯、受信側終了、channel終了を別状態にし、未処理メッセージの扱いを決めます。
 
 1. 入力値と外部状態のうち、信頼してよいものはどれですか。
 2. 「送信、受信、終了処理、容量超過の契約を定める」という判断を、どの型または状態遷移が表しますか。
@@ -37049,65 +37023,26 @@ fn main() -> int {
 
 三問への答えが一つの因果関係になれば、「channel利用だけで共有状態がなくなる」という過剰な一般化を避けられます。次の査読対象は、mailboxを持つActorへ進むという接続です。
 
-<!-- racpeh-current-edition-20260824 -->
-<!-- book-example: V10-E009 -->
-```reml
-module Book.V10.ActorChannelLifecycle
-
-use std.concurrency.actor as Actor
-
-fn identity_codec() -> Codec<int, int> {
-  "identity"
-}
-
-fn main() -> int {
-  match Actor.create_channel(1, identity_codec()) with
-    | Err(_) -> 10
-    | Ok((sender, receiver)) ->
-        match Actor.send(sender, 7) with
-          | Ok(()) ->
-              match Actor.send(sender, 8) with
-                | Err(_) ->
-                    match Actor.receive(receiver) with
-                      | Ok(7) ->
-                          match Actor.receive(receiver) with
-                            | Err(_) ->
-                                match Actor.close_channel(sender) with
-                                  | Err(_) -> 11
-                                  | Ok(()) ->
-                                      match Actor.receive(receiver) with
-                                        | Err(_) -> 0
-                                        | _ -> 12
-                            | _ -> 13
-                      | _ -> 14
-                | _ -> 15
-          | _ -> 16
-}
-```
-
-#### 9.3 Compile-fail: capacityの型
+#### 9.3 Compile-fail: メッセージの型
 
 <!-- book-example: V10-F004 -->
 ```reml
-module Book.V10.ActorCapacityType
+module Book.V10.ChannelMessageType
 
-use std.concurrency.actor as Actor
-
-fn identity_codec() -> Codec<int, int> {
-  "identity"
-}
+use std.concurrency.channel as Channel
 
 fn main() -> int {
-  let _ = Actor.create_channel("four", identity_codec())
+  let (sender, receiver): (Sender<int>, Receiver<int>) = Channel.bounded(4)
+  let _ = Channel.try_send(sender, "seven")
   0
 }
 ```
 
-capacityはintでありstringではないため`type.mismatch`になります。型がintでも負数や過大値を許すとは限らず、ドメイン妥当性検査は別に必要です。この境界では、0をrendezvousとして扱うか拒否するか、メモリ予算から上限をどう決めるかもAPI契約に含めます。
+channelの型は`Sender<int>`なので、stringを送ると`type.mismatch`になります。型検査が守るのはメッセージの型だけです。capacityの型は合っていても、過大な値がメモリ予算を超えることは防げません。上限をどう決めるかは、設計の中で別に示します。
 
 ##### 失敗から逆算する
 
-「9.3 Compile-fail: capacityの型」に関係する最後の操作から、処理を一段ずつ逆向きにたどります。送信成功、満杯、受信側終了、channel終了を別状態にし、未処理メッセージの扱いを決めます。
+「9.3 Compile-fail: メッセージの型」に関係する最後の操作から、処理を一段ずつ逆向きにたどります。送信成功、満杯、受信側終了、channel終了を別状態にし、未処理メッセージの扱いを決めます。
 
 各段階で失敗したときの返却値、公開済み状態、途中成果物、保持中資源を記録してください。その記録を正常経路と照合し、「送信、受信、終了処理、容量超過の契約を定める」という判断がソースコードのどこに現れるかを特定します。観測にはqueue長、送信結果、受信終了、順序を使います。
 
@@ -37117,7 +37052,7 @@ capacityはintでありstringではないため`type.mismatch`になります。
 
 senderがすべてdropされたとき、receiverはストリーム終端（end-of-stream）を観測できるべきです。空のqueueと閉じたqueueを同じ`None`で表す設計もありますが、一時的な空と永続的な終了（permanent end）を区別できなければ待ち続けてしまうという関係を押さえてください。send側もreceiverが閉じられた状態（closed）をエラーとして観測し、メッセージの所有権を呼び出し元へ戻すか破棄するかを決めます。
 
-複数producerのメッセージ順序は、各producer内だけ保証されるのか、全体としてFIFOなのでしょうか。この境界では、distributed transportを越えると重複（duplicate）や順序の入れ替え（reorder）も考慮すると説明できます。現行のin-memory narrow laneの性質を、そのままネットワークactorの保証へは拡張しません。
+複数producerのメッセージ順序は、各producer内だけ保証されるのか、全体としてFIFOなのでしょうか。この境界では、distributed transportを越えると重複（duplicate）や順序の入れ替え（reorder）も考慮すると説明できます。同じプロセスの中で動くchannelの性質を、そのままネットワーク越しの配送の保証へは拡張しません。
 
 ##### 読み解きの焦点
 
@@ -37168,15 +37103,17 @@ actor referenceはlocationや生存期間を隠すハンドルになり得ると
 
 対照例から「Actorなら競合も重複処理もないと考えない」という限界も説明できたら、複数値の流れと需要を扱うという次の問いへ進みます。
 
-#### 10.2 現行 spawn/askの限定
+#### 10.2 Taskとchannelで組み立てる
 
-在庫の問い合わせは商品コードと専用の返信先 `ReplyTo<int>` を渡します。actorは在庫数を `Actor.reply` で返し、呼び出し側の `ask` はその値を受け取ります。`ask_with` は受け取った在庫数に変換関数を1回適用します。`tell` は通知を届け、処理の完了を待つ場合は `ReplyTo<Unit>` を持つ要求を使います。
+標準ライブラリにActorの型はありません。Actorの性質は、Taskとchannelで組み立てられます。一つのTaskだけがメッセージを受け取り、状態を持ちます。channelがmailboxにあたり、返信はメッセージに入れた専用のchannelで受け取ります。
 
-返信の受付は1回です。期限が過ぎると `Timeout`、応答前にactorが停止すると `ActorStopped` を返します。異なる要求の返信が順不同で届いても、それぞれの要求元へ返ります。
+次の在庫の問い合わせでは、`StockRequest`に商品コードと返信先の`Sender<int>`を入れます。`serve`は要求を一件ずつ処理し、在庫数を返信先へ送ります。`ask`は容量1の返信用channelを作り、要求を送って返事を待ちます。要求ごとに返信先が違うので、返信の順番が入れ替わっても取り違えません。
+
+最後に`Channel.close`で受付を閉じると、`serve`は残りの要求を処理してから終わります。`scope`は、担当のTaskが終わるまで先へ進みません。待つ操作には`Task.cancellation`で得た取消しの値を渡し、scopeが取り消されたときに待ち続けないようにします。
 
 ##### 査読で確かめる
 
-「10.2 現行 spawn/askの限定」の査読では、API名や処理順をなぞるだけでは足りません。この語や判断を単独で暗記せず、直前の入力が何で、どの判断を経て、何を観測できるかという関係で読みます。
+「10.2 Taskとchannelで組み立てる」の査読では、API名や処理順をなぞるだけでは足りません。この語や判断を単独で暗記せず、直前の入力が何で、どの判断を経て、何を観測できるかという関係で読みます。
 
 1. 入力値と外部状態のうち、信頼してよいものはどれですか。
 2. 「mailbox、状態所有者、再起動範囲を分ける」という判断を、どの型または状態遷移が表しますか。
@@ -37184,44 +37121,48 @@ actor referenceはlocationや生存期間を隠すハンドルになり得ると
 
 三問への答えが一つの因果関係になれば、「Actorなら競合も重複処理もないと考えない」という判断基準を適用できます。次の査読対象は、複数値の流れと需要を扱うという接続です。
 
-<!-- racpeh-current-edition-20260824 -->
 <!-- book-example: V10-E010 -->
 ```reml
-module Book.V10.ActorCallbacksAsk
+module Book.V10.RequestReply
 
-use std.concurrency.actor as Actor
-use std.time.duration as Duration
+use std.concurrency.channel as Channel
+use std.concurrency.task as Task
 
-type InventoryMessage = GetStock(string, ReplyTo<int>) | Notice(string)
+type StockRequest = { sku: string, reply_to: Sender<int> }
 
-fn on_message(message: InventoryMessage, stock: int, _context: ActorContext) -> () {
-  match message with
-    | GetStock(sku, reply_to) -> {
-        let quantity = if sku == "A-17" then stock else 0
-        let _ = Actor.reply(reply_to, quantity)
-        ()
+fn serve(requests: Receiver<StockRequest>, stop: Cancellation) -> () {
+  match Channel.receive(requests, stop) with
+    | Ok(Some(request)) -> {
+        let quantity = if request.sku == "A-17" then 7 else 0
+        let _ = Channel.send(request.reply_to, quantity, stop)
+        serve(requests, stop)
       }
-    | Notice(_) -> ()
+    | _ -> ()
+}
+
+fn ask(service: Sender<StockRequest>, sku: string, stop: Cancellation) -> Option<int> {
+  let (reply_to, reply) = Channel.bounded(1)
+  match Channel.send(service, { sku: sku, reply_to: reply_to }, stop) with
+    | Err(_) -> None
+    | Ok(_) -> match Channel.receive(reply, stop) with
+      | Ok(quantity) -> quantity
+      | Err(_) -> None
 }
 
 fn main() -> int {
-  let system = Actor.in_memory_system()
-  match Actor.spawn_actor(system, () => 7, on_message) with
-    | Err(_) -> 10
-    | Ok(inventory) -> {
-        let timeout = Duration.from_millis(300)
-        let asked = Actor.ask(inventory, reply_to => GetStock("A-17", reply_to), timeout)
-        let transformed = Actor.ask_with(
-          inventory,
-          reply_to => GetStock("A-17", reply_to),
-          quantity => Ok(quantity + 1),
-          timeout
-        )
-        let told = Actor.tell(inventory, Notice("在庫を確認した"))
-        match (asked, transformed, told) with
-          | (Ok(7), Ok(8), Ok(())) -> 0
-          | _ -> 12
-      }
+  let (service, requests) = Channel.bounded(4)
+  let answers = scope jobs {
+    let stop = Task.cancellation(jobs)
+    let worker = spawn serve(requests, stop)
+    let known = ask(service, "A-17", stop)
+    let unknown = ask(service, "B-02", stop)
+    Channel.close(service)
+    join worker
+    (known, unknown)
+  }
+  match answers with
+    | (Some(7), Some(0)) -> 0
+    | _ -> 1
 }
 ```
 
@@ -37286,43 +37227,27 @@ collection は要素集合がすでに存在する値として扱えるのが判
 ```reml
 module Book.V10.StreamSurface
 
-use std.concurrency.resource
+use std.concurrency.stream as Stream
 
 fn build() -> AsyncStream<int> {
   let values: List<int> = [0, 1, 2, 3]
-  let stream = std.concurrency.stream.from_iter(values)
   let plan: ExecutionPlan = {
     strategy: ExecutionStrategy.Serial,
     backpressure: BackpressurePolicy.DropOldest,
     error: ErrorPropagationPolicy.FailFast,
     scheduling: SchedulingPolicy.Auto,
   }
-  let limits: ResourceLimitSet =
-    std.concurrency.resource.resource_limit_set.new(
-      match std.concurrency.resource.memory_limit.mebibytes(64) with
-      | Ok(limit) -> Some(limit)
-      | Err(_) -> None,
-      match std.concurrency.resource.cpu_quota.cores(1) with
-      | Ok(quota) -> Some(quota)
-      | Err(_) -> None
-    )
-  std.concurrency.stream.with_resource_limits(
-    std.concurrency.stream.with_plan(stream, plan),
-    limits
-  )
+  Stream.with_plan(Stream.from_iter(values), plan)
 }
 
 fn main() -> int {
-  let stream: AsyncStream<int> = build()
-  match std.concurrency.stream.request(stream, 1, 2) with
-    | Ok(batch) ->
-        if std.concurrency.stream.stream_batch.max_buffered(batch) <= 2 then 0
-        else 1
+  match Stream.request(build(), 1, 2) with
+    | Ok(batch) -> if Stream.stream_batch.max_buffered(batch) <= 2 then 0 else 1
     | Err(_) -> 2
 }
 ```
 
-有限配列からストリームを作り、需要0で現在の状態を照会できます。次の例では、最初の照会で5件が残り、廃棄は0件です。容量2で先読みすると、`DropOldest` が先頭の3件を廃棄します。その後の受信で `4` と `5` が得られます。保持量の上限を超えると `ResourceLimitExceeded`、閉鎖後に要求すると `InvalidStreamState` を返します。
+有限配列からストリームを作り、需要0で現在の状態を照会できます。次の例では、最初の照会で5件が残り、廃棄は0件です。容量2で先読みすると、`DropOldest` が先頭の3件を廃棄します。その後の受信で `4` と `5` が得られます。閉鎖後に要求すると `InvalidStreamState` を返します。
 
 ##### 査読で確かめる
 
@@ -37373,29 +37298,6 @@ fn main() -> int {
           | _ -> 7
       else 8
     | _ -> 9
-}
-```
-
-<!-- book-example: V10-E008 -->
-```reml
-module Book.V10.StreamResourceLimit
-
-use std.concurrency.resource
-
-fn main() -> int {
-  let source: List<int> = [10, 20]
-  let stream = std.concurrency.stream.from_iter(source)
-  let memory = std.concurrency.resource.memory_limit.hard(1)
-  let limits = std.concurrency.resource.resource_limit_set.new(
-    match memory with
-    | Ok(limit) -> Some(limit)
-    | Err(_) -> None,
-    None
-  )
-  let limited = std.concurrency.stream.with_resource_limits(stream, limits)
-  match std.concurrency.stream.request(limited, 1, 2) with
-    | Err(_) -> 0
-    | Ok(_) -> 1
 }
 ```
 
@@ -39008,9 +38910,9 @@ publisher Pが一時報告を同期している最中にshutdown 期限へ達し
 
 章を読み終えた時点で「API暗記だけで学習完了にしない」と言い切れることも重要です。最後の節からは、分冊横断査読とPDF QAへ進むという問いへ進みます。
 
-### 型付き実行グラフの設定と資源
+### 型付き実行グラフの設定
 
-V13で扱う型付き実行グラフは、`PlanRunOptions` で実行方針と資源上限を受け取ります。MIRランナーは対応する設定とCapabilityを最初のノードの前に検査し、ノードを直列に進めます。通信の設計を並行実行へ広げる場合は、この巻のchannel、取消し、逆圧の契約を個別に照合します。
+V13で扱う型付き実行グラフは、`PlanRunOptions` で実行方針を受け取ります。MIRランナーは対応する設定とCapabilityを最初のノードの前に検査し、ノードを直列に進めます。通信の設計を並行実行へ広げる場合は、この巻のchannel、取消し、逆圧の契約を個別に照合します。
 
 <div class="page-break"></div>
 
@@ -39052,7 +38954,7 @@ URL、HTTP、TCP、UDP、JSON、schema、再試行、冪等性、transactionは�
 - 固定パイプライン: 対象と入力を限定した専用経路でnative実行まで確認したもの
 - runtime責任層テスト: URLやsocketなど、実行時ライブラリが所有する処理を直接確認したもの
 
-副作用を持たないwire envelope（転送用の外包み）、再試行判断、transaction状態に加え、URL、JSON、空field schemaとmigration planの選定sliceは公開MIRで実行できます。一方、HTTPとhost socketは公開MIRではoperation単位の`execution.mir.operation_unsupported`として停止します。APIの存在、engine別の実行可否、native runtimeの限定証拠を分けて読みます。
+副作用を持たないwire envelope（転送用の外包み）、再試行判断、transaction状態に加え、URLとJSONの選定sliceは公開MIRで実行できます。一方、HTTPとhost socketは公開MIRではoperation単位の`execution.mir.operation_unsupported`として停止します。APIの存在、engine別の実行可否、native runtimeの限定証拠を分けて読みます。
 
 別の固定パイプラインでは、URLの往復変換、HTTP GET/POST、TCP/UDPのloopback、schemaの構築・差分・patch・plan、migrationのverify・backup・rollbackという限定経路がnative実行まで通ります。これは指定した入力と経路の証拠です。任意のURL、外部サービス、通信条件、schema、保存エンジンが同じように動くという保証ではありません。本巻では、これらを一括して「実装済み」と呼びません。
 
@@ -39271,7 +39173,7 @@ frame decoderのテストでは、一件を一度に渡す正常例だけでは�
 
 通信する双方は、常に同じ時点で更新されるとは限りません。新しい送信側と古い受信側、古い保存データと新しい読み手が同時に存在します。この章では、schemaの変更を「新しいコードで読めた」だけで判定せず、組合せごとの互換性として確認します。
 
-まず互換になり得る変更と破壊的変更を分け、次に現行Remlのschema・migration APIがどの証拠段階まで到達するかを確認します。最後に実際のconsumer（利用側）の期待を契約試験にし、snapshot更新を互換性判断の代わりにしない方法へ進みます。
+まず互換になり得る変更と破壊的変更を分け、次に、版の違うmessageを一つの型へ読み込む関数を書きます。最後に実際のconsumer（利用側）の期待を契約試験にし、snapshot更新を互換性判断の代わりにしない方法へ進みます。
 
 #### 3.1 Schema evolutionは更新順の組合せで考える
 
@@ -39287,39 +39189,56 @@ schema diffは項目の追加・削除・型変更といった構造差を見つ
 
 変更判断には、旧→新、新→旧、保存済み旧データ→新readerという対象行を持たせます。各行について、読めるかだけでなく、同じ意味として読めるか、未知項目をどうするか、失敗時にどの版を報告するかを記録します。
 
-#### 3.2 現行schema・migration APIの証拠範囲
+#### 3.2 版の違うmessageを一つの型へ読む
+
+標準ライブラリに、schemaの差分や移行を扱う操作はありません。版ごとの読み方は、JSONを読む操作を使って自分で書きます。
 
 <!-- book-example: V11-B005 -->
 ```reml
-module Book.V11.SchemaMigrationSurface
+module Book.V11.MessageVersions
 
-use std.encode.schema as Schema
-use std.db.migration as Migration
+use std.encode.json as Json
 
-fn build(name: string) -> Schema<Json> = Schema.schema(name, _builder => ())
+type Session = { title: string, minutes: int }
+
+fn read_session(text: string) -> Option<Session> {
+  let document = match Json.parse(text) with
+    | Ok(value) -> value
+    | Err(_) -> return None
+  let title = try Option.and_then(Json.get(document, "title"), Json.as_string)
+  let version = try Option.and_then(Json.get(document, "version"), Json.as_int)
+  if version == 1 then {
+    let hours = try Option.and_then(Json.get(document, "hours"), Json.as_int)
+    Some({ title: title, minutes: hours * 60 })
+  } else if version == 2 then {
+    let minutes = try Option.and_then(Json.get(document, "minutes"), Json.as_int)
+    Some({ title: title, minutes: minutes })
+  } else {
+    None
+  }
+}
+
+fn minutes(text: string) -> int {
+  match read_session(text) with
+    | Some(session) -> session.minutes
+    | .None -> -1
+}
 
 fn main() -> int {
-  let old = build("Session")
-  let next = build("Session")
-  let _: Result<MigrationPlan<Json>, MigrationError> =
-    Migration.validate_migration(old, next)
-  0
+  let old = minutes(r#"{"version":1,"title":"Reml","hours":2}"#)
+  let next = minutes(r#"{"version":2,"title":"Reml","minutes":45,"note":"evening"}"#)
+  let unknown = minutes(r#"{"version":3,"title":"Reml"}"#)
+  if old == 120 && next == 45 && unknown == -1 then 0 else 1
 }
 ```
 
-このコードは二つの公開面を組み合わせています。`std.encode.schema`はデータ構造のschemaを表し、`std.db.migration`は二つのschema間の移行計画を検査します。`build`は名前を受け取り、`Schema.schema`を使って`Schema<Json>`を返す小さな関数です。
+`Session`は、プログラムの中で使うただ一つの形です。単位は分に決めています。`read_session`は`version`を読み、版1の`hours`を60倍して分へ直し、版2の`minutes`はそのまま使います。項目名と単位の違いは、この関数の外へ出ません。
 
-`main`では`Session`という同名のschemaを`old`と`next`に作ります。続いて`Migration.validate_migration(old, next)`を呼び、その結果が`Result<MigrationPlan<Json>, MigrationError>`であることを型として確認します。終了値0は、このソースコード上での主処理の形を示します。
+版2の入力にある`note`は、読まずに無視します。新しいproducerが任意項目を足しても、このreaderは動き続けます。版3は知らない版なので、読める項目だけで推測せず`None`を返します。
 
-現行の公開経路では、このソースコードは`check`と`test`に加えて公開MIR実行も通ります。同名の空field schema二つから`MigrationPlan<Json>`を生成する最小planner sliceです。正準型は`MigrationPlan<T>`であり、型引数なしの別契約として扱いません。
+`main`は三つの入力を与え、120分、45分、拒否という結果を確かめます。公開`check`、`test`、MIR `run`の終了値はどれも0です。
 
-この成功はfield builder全操作や任意`T`のruntime migration実行を意味しません。schema名が異なる場合は`migration.schema.name_mismatch`を持つ構造化失敗となり、nativeのverify・backup・rollbackは引き続きfeature付きの限定laneです。
-
-別のnative固定パイプラインには、schemaのbuild、diff、patch、planと、migration planningの限定経路があります。そこでは用意した入力についてnative実行まで観測できます。ただし、各laneが証明するのは、特定のfield差分や狭いpayloadを扱う指定経路です。
-
-固定パイプラインの成功を、任意のgeneric schemaへ広げません。生成したschemaの業務上のquality（品質）、すべての変更の互換性、production database engine（実運用データベース）での適用、障害時の永続性も一括保証しません。構造差を計画にできることと、その計画を本番データへ安全に適用できることは別の段階です。
-
-この例には具体的な項目差分がないため、「同名schemaなら常に安全」という性質も示しません。実際の変更では、oldとnextの項目、型、default、意味、対象データを与え、差分、計画、適用前検査、backup、適用後verify、rollbackを別々に観測します。
+この例が示すのは読み込みの互換性だけです。保存済みデータの書き換え、書き換えの途中での停止、元へ戻す手順は扱いません。これらは第12章で、段階と停止条件を持つ計画として扱います。失敗の理由を利用者へ示すには、`Option`の代わりに、版の不一致と項目の欠落を分けたエラー型を返します。
 
 #### 3.3 Consumerの期待から互換性を検査する
 
@@ -40150,64 +40069,11 @@ rollback呼出し自体も失敗します。primary operation errorを捨てず�
 
 cancel時もtask停止とrollback完了を分け、connection処分まで待ちます。rollbackを万能な復元操作とせず、local storage、remote effect、business compensationの境界を明示します。
 
-#### 11.5 Compile-fail: migration data type
+#### 11.5 移行の道具が示す範囲
 
-migration検証では、old data、new data、Schemaが同じdata typeを扱う必要があります。この負例は、その対応が崩れたときにcompilerがどこで止めるかを示します。
+`official.db`パッケージには、名前と順序を持つ移行の手順を適用する`migration.apply`があります。適用済みの手順を記録し、同じ手順を二度実行しないための操作です。使い方と対応するdatabaseは、[公式DBパッケージの参照資料](../../../../libraries/std/db/reference.md)で確かめてください。
 
-<!-- book-example: V11-F004 -->
-```reml
-module Book.V11.MigrationDataType
-
-use std.db.migration as Migration
-use std.encode.schema as Schema
-
-fn schema() -> Schema<string> = Schema.schema("Session", _builder => ())
-
-fn main() -> int {
-  let _ = Migration.verify_migration("old", 1, schema())
-  0
-}
-```
-
-`schema()`の返却型は`Schema<string>`です。`Migration.verify_migration`へ渡すold/new dataも、この型変数に対応する`string`でなければなりません。しかし例ではold dataに`"old"`、new dataに`1`を渡しています。`int`と`string`を同じmigration data typeとして扱えないため、結果は`type.mismatch`です。
-
-停止位置はmigration実行前です。compilerはbackupを読んだりschema differenceを計算したりする前に、引数型と`Schema<string>`の対応が崩れていることを検出します。runtime validationへ進まないので、path、data内容、migration planの妥当性をこの例で確認したことにはなりません。
-
-この型制約は、異なるrepresentationを誤って比較する事故を防ぎます。たとえば旧sessionを文字列fixture、新sessionを整数versionとして渡し、偶然の文字列化で一致判定するような経路を許しません。型変換が必要なら、明示的なdecodeまたはmigration stepとして表します。
-
-一方、公開型schemeがgenericに見えることと、current runtime bridgeがすべての型引数で動くことは別です。current native verify laneは、generic全面の実行証拠ではなく、`Schema<string>`のequality/mismatchに限定されています。
-
-したがって、証拠を二段階に分けます。
-
-- compile-fail: `Schema<string>`と`int`の不一致を`type.mismatch`で拒否する
-- native verify lane: 選択したString fixtureの一致・不一致をruntimeで分類する
-
-この二つから、任意record、nested collection、binary dataのgeneric migrationが実動すると推論しません。型schemeはAPIが目指す関係を示し、runtime laneは現在固定されている実行範囲を示します。
-
-readerが確認すべきなのは「compileしたか」だけではありません。どの型関係をcompilerが証明し、どの具体fixtureをruntimeが実行し、どの型がまだ未検証かを分けます。これにより、型安全性の負例を実装範囲の過大な証拠へ変えずに済みます。
-
-#### 11.6 Current migration evidence
-
-current migration evidenceは役割の異なるlaneへ分かれます。各laneが固定入力と期待結果を持ちます。
-
-planning laneはempty、field added、removed、changedを分類します。実dataの書換えやtransaction commitの試験ではありません。
-
-verify laneは`Schema<string>`のequality/mismatchを分類します。任意の型引数やnested dataの実行証拠にはしません。
-
-backup/rollback laneは`string` の往復とinvalid pathを扱います。名前にrollbackがあってもdatabase transactionや外部effectの復元証明ではありません。
-
-後ろの二つのlaneでは、`experimental_migration`付きruntime staticlibの再buildがlink contractです。featureなしの古いartifactでは必要symbolがなく、source成功だけでは実行証拠になりません。
-
-証拠の読み方を表すと、次の境界になります。
-
-- planning: schema change categoryの選択fixture
-- verify: `Schema<string>` equality/mismatchのnative fixed lane
-- backup/rollback: `string` の往復とinvalid pathのnative fixed lane
-- compile-fail: migration data type mismatchの拒否
-
-これらからSQL atomicity、concurrent isolation、lock、crash recoveryが完成したとは言えません。実databaseとfault injectionの別ownerが必要です。
-
-本巻ではmigration APIをschema changeの運用境界として使い、一般transactionはstate modelとして説明します。migration evidenceでtransaction engineの空白を埋めません。
+手順を記録できることと、変更が安全であることは別です。移行の道具だけでは、business meaningの互換性、大量のdataを扱う時間、外部effectの復元は分かりません。本巻では一般のtransactionをstate modelとして説明し、移行の道具の成功でtransaction engineの保証を代用しません。
 
 ### 12. Schema Migration
 
@@ -40818,7 +40684,7 @@ testではthreshold直前・一致・超過、低圧縮/高圧縮payload、未�
 
 外部境界の機能は、sourceが存在すること、検査に通ること、実際にoperationが完了することを別の証拠として読みます。狭い成功を巻全体の保証へ一般化しません。
 
-この章ではpublic probe、fixed net pipeline、schema/migration lane、negative evidenceを比較します。それぞれが証明する対象、実行環境、oracle、証明しない範囲を揃え、current implementationについて安全に述べられる結論を組み立てます。
+この章ではpublic probe、fixed net pipeline、版の違うmessageのfixture、negative evidenceを比較します。それぞれが証明する対象、実行環境、oracle、証明しない範囲を揃え、current implementationについて安全に述べられる結論を組み立てます。
 
 #### 17.1 Public probe
 
@@ -40826,7 +40692,7 @@ public probeは読者が使うcommand/engineでbook fixtureを検査します。
 
 check passはsyntax、名前、型、effect/capability宣言の受理を示します。test passはharnessとreport生成を示しますが、operation実行や外部stateは証明しません。
 
-V11 baseline probeでは、URL、JSON、schema/migration surfaceのMIR runは未解決操作で、HTTP/socket surfaceは型契約不足で止まりました。その後のoperation単位の改修で、URL・JSON・空field schema/migration plannerは公開MIRで完遂するようになりました。HTTP client/requestとTCP/UDP host操作はdirect fixtureでfrontendを通過し、現在は`execution.mir.operation_unsupported`として対象operation IDを保持します。
+V11 baseline probeでは、URL、JSON surfaceのMIR runは未解決操作で、HTTP/socket surfaceは型契約不足で止まりました。その後のoperation単位の改修で、URL・JSONは公開MIRで完遂するようになりました。HTTP client/requestとTCP/UDP host操作はdirect fixtureでfrontendを通過し、現在は`execution.mir.operation_unsupported`として対象operation IDを保持します。
 
 recordにはsource digest、command、engine/target、exit、diagnostic、出力、実行日時を残します。失敗後の挙動を推測せず、check-only labelを本文・inventory・例で揃えます。
 
@@ -40848,21 +40714,13 @@ loopback成功はarbitrary host、DNS、proxy、TLS、internet、全socket optio
 
 failureはmalformed header、bind/connect error、timeout、partial data、cleanupを個別owner testで固定します。recordにはdigest、toolchain、target、command、helper、exit、出力、生成物を残し、古いbinaryを成功と数えません。
 
-#### 17.3 Schema/migration lane
+#### 17.3 版の違うdataを読む証拠
 
-schema/migration laneは「DB機能pass」ではなく、build、diff、patch、plan、verify、backup、rollbackを狭いownerへ分けた証拠です。
+V11-B005は、版1、版2、未知の版という三つの入力を一つのfixtureで確かめます。終了値だけでなく、単位を直した後の値と、未知の版を拒否することをoracleにしています。
 
-buildは選定したfieldからartifactを作る証拠です。diffは変更集合、patchは適用、planは順序・risk・approvalを扱う別operationです。build passからdiffの完全性やplan qualityを推測しません。
+この証拠が示すのは、選んだ三つの入力を正しく読めることです。保存済みdataの書き換え、途中で止まったときの再開、大きなdatasetの所要時間は示しません。
 
-input digest、operation、output artifact、oracleを対応付けます。diffは期待集合、patchは適用後equality、planはstep順序とfingerprintを検査し、exit 0だけをoracleにしません。
-
-verify ownerは`Schema<string>`のequality/mismatch、backup/rollbackは`string` の往復とinvalid pathに限定されます。`experimental_migration`付きstaticlibもcontractです。arbitrary row type、production transaction、large datasetは保証しません。
-
-generic signatureがあっても、runtimeでの任意型は保証しません。owner testが具体化した型、engine、feature、artifactをscopeとし、`Schema<T>`をgeneric全面実装へ読み替えません。
-
-String backupはproductionのencryption、retention、access control、point-in-time consistencyとは別です。rollbackもdestructive schema reversal全体へ一般化しません。
-
-昇格時は具体型とscenarioを一件ずつ追加し、old evidenceを置換せずscopeを広げます。failureとしてmismatch、artifact drift、invalid path、featureなし、restore corruptionを個別に固定し、どこまで再開できるかをoracleにします。
+移行を試すときは、対象のdatabaseで、適用前のdata、適用した手順、適用後のdataを対応付けます。input digest、operation、output artifact、oracleを記録し、exit 0だけをoracleにしません。
 
 #### 17.4 Negative evidence
 
@@ -40891,14 +40749,12 @@ edition changeではAPI追加だけでBook labelを変えません。読者のpu
 | HTTP | pass | operation unsupported | GET/POST/failure loopback pass | check-only |
 | TCP/UDP | pass | operation unsupported | lifecycle・TCP data-plane loopback pass | check-only |
 | JSON | pass | pass | MIR/native deterministic stringify | runnable |
-| schema | pass | pass（空field slice） | build/diff/patch/plan lanes | runnable-narrow |
-| migration | pass | pass（planner slice） | narrow experimental runtime lanes | runnable-narrow |
 
 check passはsource contract、MIR runはpublic engine到達性、selected evidenceは限定ownerの実動です。三列を互いに代用しません。
 
 pure wire/retry/transaction modelは同じbook sourceと期待値oracleがpublic MIRで通るため`runnable`です。ただしnetwork I/Oではなくpolicy/state transitionの範囲です。
 
-HTTPとhost socketはcheck passでもpublic MIRがoperation単位でunsupportedのため、fixed owner passがあっても`check-only`です。URL・JSON・schema/migrationは、availability正本で`supported`となった具体的operationだけを昇格させます。
+HTTPとhost socketはcheck passでもpublic MIRがoperation単位でunsupportedのため、fixed owner passがあっても`check-only`です。URLとJSONは、availability正本で`supported`となった具体的operationだけを昇格させます。
 
 #### 昇格の共通条件
 
@@ -41769,7 +41625,7 @@ migrationはexpand、bounded backfill、semantic verify、contract、cleanupへ�
 
 #### Evidenceの強さを表示する
 
-current Remlのevidenceも同じ原則で読みます。public check/test、public MIR run、native fixed loopback、runtime owner、experimental migration laneは異なる契約を証明します。本巻では6本のrunnable、2本のcheck-only、7本のoperation単位runtime-fail、4本のcompile-failを使い、この差を隠していません。
+current Remlのevidenceも同じ原則で読みます。public check/test、public MIR run、native fixed loopback、runtime ownerは異なる契約を証明します。本巻では6本のrunnable、2本のcheck-only、7本のoperation単位runtime-fail、3本のcompile-failを使い、この差を隠していません。
 
 sourceにsymbolがあること、型検査を通ること、固定helperで動くこと、public runtimeで任意inputを処理できることは別のevidence levelです。各claimへsource、target、command、value/error/resource oracle、非保証を対応させてください。実装が進んだときは同じfixtureと昇格条件で再検証し、証明できた保証だけを広げます。
 
@@ -42253,7 +42109,7 @@ service api <open-brace>
 - 固定パイプライン: 対象のparserと入力を限定し、生成物の実行まで確認したもの
 - 実行時責任層の試験: 合成器の状態遷移や安全条件をRust側で直接確認したもの
 
-たとえば`std.parse.run_with_cst`の代表経路は、現行の標準ライブラリ再構築で固定パイプラインのclose candidateです。これはCST付き解析の代表経路に実行証拠があるという意味です。任意のparser形状、損失のない描画、逐次入力、すべての対象環境まで一括して保証する印ではありません。本文と教材には、それぞれどの段階の証拠を使ったかを明記します。
+たとえば、回復操作の一つが公開MIRで動くことは、その入力と操作についての実行証拠です。任意のparser形状、逐次入力、すべての対象環境まで一括して保証する印ではありません。本文と教材には、それぞれどの段階の証拠を使ったかを明記します。
 
 したがって、本巻で学ぶもう一つの習慣は、APIが仕様にあること、型検査できること、選定入力で実行できること、利用目的に必要な情報が保たれることを分けることです。次章では、parserを書く前に、その小言語を誰が使い、成功時にどの値を必要とし、失敗時に何を直せなければならないかを決めます。
 
@@ -45118,7 +44974,7 @@ CSTはASTの単純な上位互換ではありません。保持情報が多い�
   valueのchild番号が変わり、意味処理まで壊れる
 ```
 
-意味処理は`SettingValue.Number(8080)`のようなASTを読み、source編集はCSTを読む方が安定します。current設計の`CstOutput<T>`も、意味値`ast: T`と`cst: CstNode`を同じ解析結果から観測する二面を持ちます。この内部表現の全fieldがそのまま公開Reml型であるとは一般化しませんが、責任を分ける方向を確認できます。
+意味処理は`SettingValue.Number(8080)`のようなASTを読み、source編集はCSTを読む方が安定します。両方が要るなら、parserの結果を、意味値とCSTを一つずつ持つレコードにします。同じ解析から二つを作れば、互いにずれません。
 
 ASTとCSTを別treeにするなら、両者を対応付けるlinkが必要です。単純な場合はspanで十分です。ASTのservice名spanから、対応するIdentifier tokenを見つけてrenameできます。しかしRecoveryと差分再解析が入ると、spanだけでは曖昧になります。
 
@@ -45182,39 +45038,21 @@ previewやfixedの出力がoriginalと違うのは損失ではありません。
 
 したがって「lossless CST」を採用する前に、対象入力、保持level、正常・回復時のrender mode、比較oracleを書きます。次節では、この契約を支えるCST APIがcurrent public surfaceでどこまで利用できるかを再確認します。
 
-#### 10.4 Current CST availability
+#### 10.4 CSTは自分の文法に合わせて作る
 
-CSTのcurrent availabilityは、公開名の型検査、通常のMIR command、generated compiled pipeline、render fidelityを分けて読みます。どれか一つが通っただけで、他の段階まで完了したとはみなしません。
+`std.parse`に、CSTを返す操作はありません。どの空白やcommentを残し、どのnodeへ付けるかは文法と用途で変わるためです。必要なときは、自分のparserの結果としてCSTの型を定義します。
 
-2026-08-25に、book fixtureとruntime smokeを再検証しました。
+最初に試すのは、意味値にsourceの範囲を付ける方法です。`Parse.spanned`は、内側のparserの値と、消費した範囲を一緒に返します。範囲があれば、元のsourceからその部分の綴りを切り出せます。renameや診断の下線は、多くの場合これで足ります。
 
-| 証拠 | 対象 | current結果 |
-| --- | --- | --- |
-| book check | V12-B002 `cst_surface.reml` | 全313教材の一部としてcheck成功 |
-| frontend check | identifier leaf render smoke | 診断0、終了値0 |
-| regular MIR run | V12 CST 2 probe | AST、保持level、source slice render、Recovery併用を検査して終了値0 |
-| generated fixed pipeline judgment | representative `run_with_cst` lane | repository handoffではexecution boundaryのclose candidate |
+commentや空白を編集後も保つ必要が出たら、token列を捨てずに持つ型へ進みます。その場合は、前節の表から保持levelを一つ選び、次の三つを先に決めます。
 
-通常MIRのCSTは`source-slice-lossless`保持levelです。成功時に消費済みsource sliceを所有し、`cst_doc`と`render`でbyte-for-byteに返します。これは、runtimeのtoken/trivia tree全体と同じ内部構造を持つと主張するものではありません。
+- triviaを前のtokenと後ろのtokenのどちらへ付けるか。
+- Recoveryで補ったtokenを、元sourceにあるtokenとどう区別するか。
+- 元の入力へ戻す関数と、round-tripの比較方法。
 
-一方、標準ライブラリ再構築のgenerated fixed pipelineは別の経路です。frontendからMIRを出し、LLVM backend、object生成、runtime link、生成binary実行までを固定したrepresentativeで、`CstOutput` field accessと`Pretty.cst_doc`を含むlaneがclose candidateになっています。この証拠はruntime・backend ownerが存在することを示します。
+型検査に通ること、実行できること、元の入力へ正しく戻ることは、別々に確かめます。CSTの値が返っても、comment、line ending、escapeの綴りが元どおりとは限りません。losslessを名乗るには、保持levelごとのround-trip fixtureが必要です。
 
-regular MIR commandとgenerated fixed pipelineを同じbadgeへまとめないことが重要です。
-
-```text
-公開sourceをcheckできる          yes
-regular MIRで選定sourceをrunできる yes
-generated compiled representative   close candidate
-選定source sliceをlosslessにrender   yes
-```
-
-generated laneと通常MIRは別の証拠です。通常MIRは選定probeでrunnableですが、fixed pipelineのclose candidateやruntime内部treeをその成功へ含めません。
-
-execution availabilityとrender fidelityも分けます。CSTを返してfieldへ到達できても、identifier、number、token span、comment、line endingが元入力どおりに描画されるとは限りません。前節のlossless契約を名乗るには、保持levelごとのround-trip fixtureがさらに必要です。
-
-この区別により、読者はunsupportedをparser grammarの誤りと誤診せず、同時に「CSTは何も実装されていない」とも誤解しません。採用判断はH001〜H003の要求から行い、教材badgeは利用する公開commandの証拠から決めます。
-
-未解決なのは`run_with_cst_shared`の共有入力寿命とruntime FFI CST handleのdispose契約です。generation/stale検出とidempotent releaseを設計するまで、通常の所有CSTの成功を共有・外部handleのlifecycleへ一般化しません。
+採用するかどうかは、H001〜H003の要求から決めます。CSTを使う機能がまだないなら、範囲付きのASTで始め、必要になった時点で広げます。
 
 #### 10.5 Batch parserは入力全体が揃ってから走る
 
@@ -45773,7 +45611,7 @@ cancel後は継続、buffer、checkpoint、memoが解放または再利用不能
 | stage/engine | どの証拠段階・実行系か |
 | availability | current、experimentalなどの表示根拠 |
 
-同じReml codeでもlaneが違えば主張は異なります。`V12-E003`はSprout serviceをpublic check・test・MIR runへ通すrunnableです。`V12-B002`はCST surfaceのcheck-onlyで、型検査成功をregular MIR実行成功へ広げません。`V12-F001`はmissing equalsのruntime-failで、exit 1と固有marker `V12_PARSE_MISSING_EQUALS`を期待します。`V12-S*`は本文抜粋のsync-onlyであり、抜粋単体の実行を証明しません。
+同じReml codeでもlaneが違えば主張は異なります。`V12-E003`はSprout serviceをpublic check・test・MIR runへ通すrunnableです。check-onlyの教材は、型検査の成功だけを示し、MIR実行の成功へ広げません。`V12-F001`はmissing equalsのruntime-failで、exit 1と固有marker `V12_PARSE_MISSING_EQUALS`を期待します。`V12-S*`は本文抜粋のsync-onlyであり、抜粋単体の実行を証明しません。
 
 負例は「何か失敗した」では足りません。compile error、capability不足、意図したparser failureのどれでもexit 1になり得ます。固有markerと終了値を組み合わせ、狙ったfailure pathへ到達したことを確認します。逆にrunnableはcheckだけで終えず、manifestが定めたtestとrunを通し、main処理まで成功した証拠を残します。
 
@@ -45925,9 +45763,9 @@ failureが見つかったら、不要なservice、setting、token、文字を削
 
 #### Current evidenceを分ける
 
-`std.tools.test.fuzz_bytes`は公開MIR callbackからownerへ到達します。success fixtureはseed `73656564`、4 cases、最大8 bytesの条件で実行して終了値0になります。意図的failure fixtureでは、同じseedから2回の実行で同じ元入力`4b67`、空のshrunk input、2 shrink attempts、`test.failed`、再現commandが一致します。
+ファズと性質の試験は、公式パッケージ`official.testing`の`fuzz`と`property`が提供します。標準ライブラリの操作ではないので、使うには依存へ追加します。設定、結果、失敗時に残る情報は[公式テストパッケージの参照資料](../../../../libraries/plugins/testing/reference.md)で確かめます。
 
-したがってSprout parser fuzzingでは、この節のproperty、generator、shrinker、corpus契約に加え、公開test reportのseed、budget、元入力、縮小結果、再現commandを受入oracleにできます。failure artifactはchecked-in corpusそのものではないため、人が原因を確認した最小caseだけを退行fixtureへ戻します。
+したがってSprout parser fuzzingでは、この節のproperty、generator、shrinker、corpus契約に加え、seed、budget、元入力、縮小結果、再現commandを受入oracleにできます。failure artifactはchecked-in corpusそのものではないため、人が原因を確認した最小caseだけを退行fixtureへ戻します。
 
 property-based testはexample testを置き換えません。exampleが契約の意味を教え、propertyが組合せを広げ、fuzzerが予想外の経路を探し、shrunk caseが新しいexampleと退行testへ戻ります。この循環を回すことで、見つけたbugが二度と匿名のrandom failureへ戻らなくなります。
 
@@ -46343,7 +46181,7 @@ editorの受入oracleは二層にします。正しさは「編集後のCST/AST/
 
 三つのproductで同じparser ruleを共有しても、出力契約を一つに混ぜません。起動時設定readerがlossless CSTの費用を常に負う必要はなく、editorのsynthetic nodeを実行設定へ流してもいけません。CSTからASTへのlinkには、どのCST nodeがどのAST valueを生んだかを追える対応を持たせます。
 
-2026-08-25時点で、`std.parse.cst.run_with_cst`はregular MIRへ接続され、専用probeがAST、保持level、改行を含むsource slice、Recovery併用をround-tripします。generated compiled representativeは別stageのclose candidateです。通常MIRの所有CST成功を、共有入力寿命、runtime FFI handle disposal、任意token/trivia treeへ一般化しません。
+`std.parse`にCSTを返す操作はありません。browser editorの案でCSTを使うなら、型、元の入力へ戻す関数、round-tripの試験を作る費用をproductの見積もりへ入れます。
 
 current LSPも範囲編集を文書へ反映した後に全文解析しており、部分木の選択的再利用は未接続です。したがってbrowser editor欄のincremental identityはproduct要件であって、現行保証ではありません。decision recordには「必要」と「すでに証明済み」を別欄で記録します。
 
@@ -46961,7 +46799,7 @@ corpusには`[]`、一要素、複数行、block/line comment、space variation�
 
 CSTを採らないproductにも影響はあります。AST-only formatterはcommentとraw spacingを捨てて全体をcanonical再生成することを明記し、comment保持formatterという名前では提供しません。実装方式の制約を利用者契約から隠さないためです。
 
-2026-08-25時点で`std.parse.cst.run_with_cst`はregular MIRへ接続され、専用probeがAST、`source-slice-lossless`保持level、改行を含む消費slice、Recovery併用をbyte round-tripします。これは任意token/trivia tree、共有入力寿命、FFI handle dispose、list専用CST形状を証明しないため、五oracleのうち未検証の構造を成功へ拡張しません。
+`std.parse`はCSTを作りません。五oracleは、自分で定義したCSTの型とrender関数に対して実行します。意味値と範囲の検査だけが通っている間は、CSTの検証済みとは書きません。
 
 Step 9の完了条件は、CST node/link、comma/comment owner、三render mode、五oracle、corpus、availability表示が一致することです。最後に、この受理集合拡張をversionとdocumentationへ閉じます。
 
@@ -47499,13 +47337,13 @@ operatorを増やすと短く書けますが、短さが意味を隠す場合が
 | 局所span | DSL内のどの文字列が値や失敗に対応するか |
 | 親・root識別子 | どのDSLの内側にあり、全体の起点は何か |
 | path・depth・edge | 入れ子をどの経路でたどったか |
-| mode・LSP有無 | どの解析方式と編集支援を要求するか |
+| mode | どの解析方式を要求するか |
 
 診断を返すときは、局所位置を受け入れ側へ投影し、利用者が見ているファイル位置をprimaryにします。同時に、元のDSL識別子、局所位置、親子経路をmetadataへ残します。これにより、LSPと監査ログが同じ失敗を追えます。終了境界が欠けた場合は受け入れ側が境界の失敗を所有し、内側の構文が不正ならDSL側の診断を位置写像で戻します。
 
 責任を混ぜると診断がずれます。受け入れ側が内側のoffsetから行と列を推測すると、indent除去後の位置を誤ります。DSL側がRemlファイル全体を知らなければ、入れ子の親宣言や関連位置を示せません。境界がsource mapと親子graphを持ち、両者を接続する必要があります。
 
-現行実装には、この契約を支える複数の証拠があります。公開CLIの`CliDslEmbedding`は、DSL識別子、span、mode、親、root、path、depth、edge、LSP経路の有無を出力できます。runtimeの埋め込みparser試験は、開始・終了境界、直接埋め込み、親を持つ入れ子、子parserの失敗位置、終了境界欠落の監査metadataを確認しています。
+現行実装には、この契約を支える複数の証拠があります。公開CLIの`CliDslEmbedding`は、DSL識別子、span、mode、親、root、path、depth、edgeを出力できます。runtimeの埋め込みparser試験は、開始・終了境界、直接埋め込み、親を持つ入れ子、子parserの失敗位置、終了境界欠落の監査metadataを確認しています。
 
 ただし、metadataが存在することと、すべてのeditor機能が自動的に委譲されることは別です。補完には局所文法とscope、hoverには対象領域のsymbol、renameには安定識別子、整形にはコメントや空白を保つ構文表現が必要です。現行の基本LSP経路から、これらが任意のDSLで完成しているとは推測しません。本文では公開CLIの観測、runtime責任層の試験、将来の豊富な委譲を別の証拠として扱います。
 
@@ -47716,7 +47554,7 @@ renameも文字列置換ではありません。nodeの表示名`source`と、�
 
 各機能には正しさのoracleがあります。補完候補は文法位置に合わない候補やscope外を含まないこと、hoverは正しい安定IDと版を示すこと、renameは対象参照だけを変えて再解析できること、整形はコメントを保持し、二回目で差分0になり、意味modelが変わらないことを確認します。
 
-現行実装には埋め込みDSLのmetadataと基本LSP routeを表す面があります。しかし、`has_lsp`が真であることだけで、任意のDSLに補完、hover、rename、整形が自動委譲されるとは扱いません。公開CLIで観測できる登録情報、runtime内部の埋め込み境界、個々のeditor機能のend-to-end証拠を分けます。
+現行実装には埋め込みDSLのmetadataがあります。しかし、登録されていることだけで、任意のDSLに補完、hover、rename、整形が自動委譲されるとは扱いません。公開CLIで観測できる登録情報、runtime内部の埋め込み境界、個々のeditor機能のend-to-end証拠を分けます。
 
 開発支援を先に考える目的は、機能一覧を膨らませることではありません。将来必要な情報を捨てず、まだ保証できない操作を安全に無効化し、完成した機能だけを狭い契約で公開することです。
 
@@ -47865,9 +47703,9 @@ fn main() -> int { 0 }
 
 キューを持つ設計では、容量に加えて、満杯時に送り手を待たせるかどうか、受け手が失敗したときに残りのデータをどう扱うかを記録します。容量が制限されると、処理速度の差が送り手にも伝わります。必要な方針を実行環境が受理するかは、グラフの型検査とは別に確認します。現在のMIRの計画ランナーはノードを直列に実行します。
 
-### 8. 能力、効果、資源上限
+### 8. 能力と効果
 
-グラフを動かす `std.concurrency.plan.run` には、グラフ、入力値、`PlanRunOptions` を渡します。下の例は直列実行・失敗時即停止を選び、メモリとCPUの上限を個別に作っています。公開の運用コードで上限を必須にする場合は、上限値の生成に失敗した時点でエラーを呼び出し元へ返します。この型検査例では定数をコンストラクタへ渡しています。
+グラフを動かす `std.concurrency.plan.run` には、グラフ、入力値、`PlanRunOptions` を渡します。下の例は、直列実行と、失敗時に直ちに止める方針を選びます。メモリやCPUの上限は、グラフの設定ではなく`reml run`の起動オプションで指定します。
 
 <!-- book-example: V13-B003 -->
 ```reml
@@ -47886,14 +47724,6 @@ fn options() -> PlanRunOptions = {
     scheduling: SchedulingPolicy.Auto,
     backpressure: BackpressurePolicy.Block,
   },
-  resources: std.concurrency.resource.resource_limit_set.new(
-    match std.concurrency.resource.memory_limit.mebibytes(128) with
-    | Ok(limit) -> Some(limit)
-    | Err(_) -> None,
-    match std.concurrency.resource.cpu_quota.cores(1) with
-    | Ok(quota) -> Some(quota)
-    | Err(_) -> None,
-  ),
 }
 
 fn main() -> int { 0 }
@@ -47980,7 +47810,7 @@ fn main() -> int { 0 }
 | `resolved_limits` digest | 実行時に適用した資源契約を照合する |
 | execution plan digest | 方針の版と実行記録を結ぶ |
 
-MIRの監査イベント `execution.graph.diagnostic` は、グラフID、診断コード、事前検査またはノード実行の段階を記録します。実行中の資源上限違反では、停止したノード、資源、実効上限、観測値を確認できます。
+MIRの監査イベント `execution.graph.diagnostic` は、グラフID、診断コード、事前検査またはノード実行の段階を記録します。
 
 経路は前向きと逆向きの両方を持たせます。コンパイル時には、ソース宣言から頂点・依存辺・通信路を作り、正準schemaの`nodes`、`edges`、`channels`として監査metadataへ残します。実行時には同じIDをeventへ付けます。調査時はeventのIDから依存graphを引き、宣言とspanへ戻ります。これで「遅かった」という観測から、どの通信路の逆圧、どの資源契約、どの宣言に対応するのかまで絞り込めます。
 
@@ -48182,7 +48012,7 @@ pluginを使うまでの流れを、一つの曖昧な「実行」にまとめ�
 | invoke | entrypoint contractに従ってrequestとresponseを交換する | 応答長違反、memory範囲外、fuel枯渇、trap | 呼び出し中だけ資源を消費 |
 | unload | 新規callの受け付けを止め、進行中callと資源を整理する | 終了待ち超過、解放失敗 | instanceと資源を解放 |
 
-現在のCLIには実験段階の `install`、`verify`、`dry-run` があります。 `verify` と `dry-run` は導入キャッシュを書き換えません。`install` が検証済みの成果物を導入記録に固定します。Remlソースから起動済みプラグインを呼ぶ公開入口は `std.system.runtime.plugin.invoke` です。実行形式ごとの条件を第15章で確認します。
+現在のCLIには実験段階の `install`、`verify`、`dry-run` があります。 `verify` と `dry-run` は導入キャッシュを書き換えません。`install` が検証済みの成果物を導入記録に固定します。Remlソースからプラグインを呼ぶ操作は、標準ライブラリにはありません。呼び出しはhostが受け持ちます。実行形式ごとの条件を第15章で確認します。
 
 #### 失敗は起きた段階の名前で報告する
 
@@ -48234,78 +48064,37 @@ memory上限は未指定なら64 MiB、最大256 MiBです。CPU上限は未指�
 
 #### 現行証拠を広げすぎない
 
-公開の `std.system.runtime.plugin.invoke` には、検証済みのsafe WASMと、明示承認を受けた署名付きnativeバイトABIの経路があります。WASMでは対象のホスト機能、エントリーポイント、資源上限を確認し、nativeではホストABIと信頼・承認条件も確認します。WASMの公開呼び出し例は `tests/examples/spec-gap-closure/plugin/extension-runtime-smoke/plugin-invoke-smoke.reml` にあります。
+hostの実装には、検証済みのsafe WASMと、明示承認を受けた署名付きnativeバイトABIの経路があります。WASMでは対象のホスト機能、エントリーポイント、資源上限を確認し、nativeではホストABIと信頼・承認条件も確認します。
 
 署名付きnativeバイトABIは、対応するホスト向けのLLVM AOTで利用できます。nativeコードはホストと同じプロセスで動くため、運用ではABIの版、発行元の信頼、進行中の呼び出しを終えてから解放する条件を確認します。対象トリプルと導入時の承認条件は `libraries/plugins/extension-plugin-runtime.md` の「ネイティブの公開バイト ABI」にあります。
 
 選定は「nativeの方が速そう」では終えません。WASMで要求性能を満たせるか、必要能力を明示importへ限定できるかを先に測ります。nativeだけが満たすOS連携や性能要件があり、`privileged`または`unsafe` profile、明示承認、追加監査、復旧手順まで用意できる場合に限って例外とします。
 
-### 16. Capability Registryをprogramから見る
+### 16. 必要な能力を宣言する
 
-pluginが供給した能力は、`std.system.runtime`の`has_capability`から問い合わせられます。これは「この実行時点のregistryに、そのIDが登録されているか」を返す観測面です。plugin全体が安全か、任意のentrypointを呼べるか、process終了まで登録が変わらないかを保証する証明ではありません。
+pluginが供給する能力が登録されているかを、Remlのprogramから問い合わせる操作はありません。programは必要な能力を宣言し、コンパイラーと起動時の検査がそろっているかを確かめます。programが途中で能力の有無を調べて動作を変えると、同じsourceの意味が環境ごとに変わり、不足が深い場所で見つかるためです。
 
-まず、能力の有無で終了codeを変える最小例を読みます。
+宣言は二か所にあります。関数には`@requires_capability`で能力のIDとStageを付け、公開入口には`@dsl_export`の`requires_capabilities`で必要な能力を並べます。第8章のV13-F002は、公開入口の宣言とノード関数の宣言が食い違うときに、`reml check`が拒否する例です。
 
-<!-- book-example: V13-B005 -->
-```reml
-module Book.V13.PluginCapability
+検査は三つの時点に分かれます。
 
-use std.system.runtime as Runtime
-
-fn main() -> int {
-  if Runtime.has_capability("plugin.demo.audit") then 0 else 1
-}
-```
-
-V13-B005は同一sourceをnative固定pipelineで再測定済みです。空のinstall cacheでは終了値`1`、署名・digest・manifestを検証したsafe bundle導入後は終了値`0`になり、どちらも`main`まで実行されます。したがって教材分類は`check-only`ではなく、環境差を正負一組で観測する`check-run`です。能力がsourceへ暗黙付与されないことと、検証済み導入状態が`plugin_bootstrap[]`を介してruntimeへ届くことを、同じsourceで分離して証明します。
-
-ここで証拠を二つに分けます。
-
-| 証拠 | 言えること | 言えないこと |
+| 時点 | 確かめること | 不足したとき |
 | --- | --- | --- |
-| V13-B005のclean/installed実行 | cache→`plugin_bootstrap[]`→runtime登録→queryと終了値がつながる | 任意の未検証artifactが安全であること |
-| `Plugin.invoke`公開WASM fixture | 検証済みartifactのload→invoke→unloadと失敗分類 | native routeや全WASI importの対応 |
+| `reml check` | 関数の要求と公開入口の宣言が合っているか | 診断を出し、実行へ進まない |
+| 起動時 | 宣言した能力が付与され、Stageが足りるか | 最初の処理を始める前に止まる |
+| pluginのload | 成果物のexport、ABI、許可範囲が宣言と合っているか | pluginを登録しない |
 
-同じsourceでも、clean cacheなら`plugin.demo.audit`は見つからず、上の例は`1`を返す側へ進みます。検証済みpluginを`install`し、frontendがcacheをbootstrapへ埋め込んだ実行では、登録後に`true`を観測できます。この正負一組が、sourceに能力が暗黙付与されていないことと、導入状態がruntimeへ届いたことを分けて示します。
+どの能力があるかを人が調べるときは、`reml capability list`と`reml capability describe`を使います。結果は診断や運用の手掛かりであり、programの分岐には使いません。
 
-#### `false`を異常と決めつけない
+#### なくても動く機能は設定で選ぶ
 
-能力問い合わせをfeature detectionとして使うときは、`false`の意味を利用側で決めます。
+能力がなくても別の方法で動かせる機能では、利用者がどちらを使うかを設定で選びます。programは選ばれた方法に必要な能力だけを要求します。こうすると、実行前に必要な能力が決まり、どちらの方法で動いたかも記録に残ります。
 
-| 要求の種類 | `false`時の扱い | 確認する場所 |
-| --- | --- | --- |
-| optional | 組込み実装や機能縮小へfallback | 機能入口の近く |
-| required | 起動を止め、不足IDをまとめて報告 | startup/admission境界 |
-| profile依存 | 現在profileで許可された代替だけを選択 | policy決定の直後 |
+fallbackを使う場合は、二つの方法が同じ結果契約を満たすかを試験します。性能や精度が下がるなら、それを利用者へ示します。必要な能力がないのに黙ってfallbackへ進む設計は、設定の誤りを隠すので避けます。
 
-requiredな能力を深いcall siteで一件ずつ調べると、処理を半分進めてから失敗するおそれがあります。起動時に要求集合をまとめ、足りないID、要求Stage、要求元を一つの診断にします。一方、optionalなら`false`は正常な分岐です。fallback側が同じ結果契約を満たすか、性能や精度が下がるならそれを利用者へ見えるようにするかも決めます。
+#### IDの綴りも検査する
 
-問い合わせ結果を永続cacheに保存してはいけません。install、revoke、profile変更、process再構成によってregistryの状態は変わり得ます。長寿命processで結果を保持する設計なら、registry generationや変更通知と組み合わせて古い判定を捨てる必要があります。ただし、generation/subscriptionは本節の現行公開source APIとして確定していません。現在の公開面だけを使うなら、admissionと実際の利用境界で再確認し、確認と利用の間に状態が変わる競合をpolicy側でも拒否します。
-
-#### 型が通ってもID検証は残る
-
-引数はstable IDを表す`string`であり、任意の型ではありません。次の負例は数値を渡します。
-
-<!-- book-example: V13-F004 -->
-```reml
-module Book.V13.PluginCapabilityType
-
-use std.system.runtime as Runtime
-
-fn main() -> int {
-  let _ = Runtime.has_capability(42)
-  0
-}
-```
-
-V13-F004は`type.mismatch`で拒否されます。これは第一の防壁です。しかし`"plugin.dmeo.audit"`のような綴り違いも型は`string`なので、型検査だけでは見つけられません。防壁は次の四段階で考えます。
-
-1. 型検査による`string -> bool`の呼び出し表面の確認
-2. registryによる文字列の正準化と既知stable IDの確認
-3. descriptorによるproviderと要求Stageの確認
-4. runtime policyによる現在profileでの利用許可の確認
-
-`has_capability`の`true`は、このうち現在registryから見える能力の存在を示します。呼び出し側が特定Stageやeffect scopeを要求するなら、契約を単純なboolだけに縮めず、起動時のrequirements検証やdescriptor照合へ進みます。観測面、登録面、利用許可面を分けることで、「名前は見えたが、必要な条件では使えない」という失敗を説明できます。
+能力のIDは文字列なので、`"plugin.dmeo.audit"`のような綴り違いは型検査だけでは見つかりません。宣言したIDは、既知のIDの一覧と照合します。名前が見つかっても、要求するStageや利用を許す範囲が足りなければ使えません。「知らない名前」「Stageが足りない」「許可されていない」を別々の失敗として報告すると、直す場所が分かります。
 
 ### 17. 静的検査と動的拡張
 
@@ -48384,7 +48173,7 @@ unknown pluginを受け入れるextension pointでも、unknown capabilityを無
 
 #### 6〜7: 外部artifactを最後に接続する
 
-第六段階ではsafe profileのWASM pluginをregistry fixtureから`install`します。registry metadata、manifest、artifact bytesを照合し、canonical digest、Ed25519署名envelope、trust set、失効・期限、entrypoint allowlist、`reml.bytes.v1`、memory、fuelを検査します。現行source-level `Plugin.invoke`はこの選定WASM sliceを公開実行できます。ただしfixtureが証明するのはlocal trust setと決定的registry経路であり、production marketplaceのTLS、鍵透明性、remote revocation配布、可用性ではありません。
+第六段階ではsafe profileのWASM pluginをregistry fixtureから`install`します。registry metadata、manifest、artifact bytesを照合し、canonical digest、Ed25519署名envelope、trust set、失効・期限、entrypoint allowlist、`reml.bytes.v1`、memory、fuelを検査します。fixtureが証明するのはlocal trust setと決定的registry経路であり、production marketplaceのTLS、鍵透明性、remote revocation配布、可用性ではありません。
 
 第七段階は成功を増やす段階ではなく、失敗を運用可能にする段階です。clean cacheでの能力不足、不正署名、approval不足、missing export、ABI不一致、fuel枯渇、trapを一件ずつ起こし、診断code、audit event、cleanupを確認します。wall-clock timeoutが必要なら、fuelとは別のownerとtestを用意します。「fuel testがあるから時間切れも安全」とは読み替えません。
 
@@ -48802,7 +48591,7 @@ Optional fieldのdefaultは「loaderが適当に補う値」ではありませ�
 
 Default適用後のnormalized request/descriptorをtest oracleにし、明示値とdefault値を区別するprovenanceも残します。新versionでdefaultを変えるならsemantic changeとしてcompatibility matrixへ記録します。
 
-現行runtimeは内部WASM bridge、install/cache/bootstrap、Reml sourceからの公開`Plugin.invoke`を一つの選定sliceとして接続しています。invoke前にversioned signature envelopeとlocal trust stateを検証し、entrypoint・payload・資源上限・cleanupを構造化された結果へまとめます。これは任意のnative plugin、任意のWASI import、hosted marketplace運用まで完成したという意味ではありません。
+現行runtimeは内部WASM bridge、install/cache/bootstrapを一つの選定sliceとして接続しています。Reml sourceからpluginを呼ぶ公開操作はありません。invoke前にversioned signature envelopeとlocal trust stateを検証し、entrypoint・payload・資源上限・cleanupを構造化された結果へまとめます。これは任意のnative plugin、任意のWASI import、hosted marketplace運用まで完成したという意味ではありません。
 
 Step 7の完了条件はmanifest fieldが揃うことだけではありません。Serializableなwire、秘密分類、二つのidentity、決定的provider選定、三つのmetadataとbytesの照合、versioned default、正負matrix、現行証拠境界が一つのcontractとして追跡できることです。
 
@@ -48944,7 +48733,7 @@ Documentationは実装後の紹介記事ではありません。利用者が同�
 
 Operator guideにはregistry outage時のfallback可否、鍵・pluginのrevocation、generation更新、drain、rollback条件、audit queryとrestricted metadataへのaccessを載せます。「再起動してください」で終わらず、どのcache・instance・in-flight callが残るかを確認するchecklistにします。
 
-Plugin author guideには`runtime_artifacts[]`、entrypoint allowlist、`reml.bytes.v1`、schema version、payload/memory/fuel budget、negative test kit、digest/署名、publisher metadata、release順を載せます。ただし内部WASM bridgeのcall例を、Reml sourceから呼べる公開`Plugin.invoke`として掲載しません。Current completionとdeferred APIを見出し直下で区別します。
+Plugin author guideには`runtime_artifacts[]`、entrypoint allowlist、`reml.bytes.v1`、schema version、payload/memory/fuel budget、negative test kit、digest/署名、publisher metadata、release順を載せます。ただし内部WASM bridgeのcall例を、Reml sourceから呼べる操作として掲載しません。Current completionとdeferred APIを見出し直下で区別します。
 
 ###### 再現cardを各手順へ付ける
 
@@ -49069,9 +48858,9 @@ Hostが`[1.2, 2.0)`、pluginが`[1.0, 1.5]`に対応しているなら、交差�
 
 証拠には少なくとも、sourceのfrontend受理、MIR/backend lowering、固定pipeline実行、runtime内部test、公開source APIという段階があります。ある段階の成功を別の段階の証拠として流用しません。
 
-V13-B004は `@dsl_export` の属性・可視性・型を、V13-B005はCapability照会の型を確認する例です。導入キャッシュからMIR起動時の登録と照会へつなぐ例、公開APIで実際に呼び出す例は `tests/examples/spec-gap-closure/plugin/extension-runtime-smoke/` にあります。
+V13-B004は `@dsl_export` の属性・可視性・型を確認する例です。V13-F002は、必要な能力の宣言が足りないときの拒否を確認する例です。
 
-したがって本文では「B005がrunした」とは書かず、「query固定経路が別証拠で接続済み」と書きます。内部bridgeの成功も公開API完成とは書きません。Current truthが変わったら、fixture manifest、本文claim、evidence、既知制約を一緒に更新します。
+したがって本文では「宣言の検査に通った」ことを「pluginが動いた」とは書きません。内部bridgeの成功も公開API完成とは書きません。Current truthが変わったら、fixture manifest、本文claim、evidence、既知制約を一緒に更新します。
 
 この十項目をreview checklistに入れ、該当なしとする場合にも理由を残します。典型的な設計失敗を避けたというclaimは、注意深く設計した意図ではなく、境界ごとの負testと追跡可能なartifactによって初めて支えられます。
 
@@ -49276,7 +49065,7 @@ Cached statusを許すなら、取得時刻、有効期限、最後に成功し�
 
 受入試験には、少なくともdigest不一致、未知鍵、失効鍵、署名済みの過剰権限、未許可import、memory/fuel/output超過、壊れたschema、trap反復、再入depth超過、検証後の差し替え、失効確認不能を含めます。各caseを、拒否stage、安定code、audit event、cleanup、再試行条件へ対応させます。
 
-現行の固定registry fixtureとruntime内部bridgeは、決定的なartifact検証、sandbox、ABI、resource境界の一部を確認できます。しかしproduction registryのTLS、実鍵の保管・rotation、外部失効serviceの可用性、公開source-level `Plugin.invoke`までを証明するものではありません。証拠の段階を明記することも脅威モデルの一部です。
+現行の固定registry fixtureとruntime内部bridgeは、決定的なartifact検証、sandbox、ABI、resource境界の一部を確認できます。しかしproduction registryのTLS、実鍵の保管・rotation、外部失効serviceの可用性までを証明するものではありません。証拠の段階を明記することも脅威モデルの一部です。
 
 よい脅威モデルは「安全です」と結論する文書ではありません。どの主体のどの行動から何を守り、どの防御が失敗し得て、そのとき何を観測してどう回復するかを説明する文書です。境界と証拠を更新するたびに台帳も更新すれば、security claimを実装と運用の現状と一致させ続けられます。
 
@@ -49708,7 +49497,7 @@ Cycleはcompile-time semantic checkで拒否できます。Resourceの単位は�
 
 一つの機能が段階ごとに異なる状態であっても矛盾ではありません。重要なのは、どこまで接続済みかを正確に示すことです。仕様が先行し、frontendが受理し、runtime内部では動くが公開source routeは未接続、という状態もあり得ます。
 
-V13-B004とV13-B005の証拠は型検査です。導入・起動後にCapabilityを照会する例と、ソースからWasmの公開APIを呼び出す例は、別の実行結果として確認します。
+V13-B004の証拠は型検査です。pluginの導入、起動、呼び出しは、runtimeの試験の結果として別に確認します。
 
 この否定的な境界記述は弱気な注記ではありません。次に必要な接続と、実装進展時に更新するclaimを明確にする設計情報です。
 
@@ -50454,7 +50243,7 @@ Shared bufferやzero-copyを導入すると、ownership、lifetime、aliasing、
 
 このcaseの受入条件は正常なecho一件ではありません。Integer正規化、checked end、current memory、copy前ceiling、decode budget、failure taxonomy、instance cleanup、retry/idempotency、import allowlist、zero-copy所有権を正負fixtureで確認します。
 
-現行runtime内部のWASM bridgeはdigest、sandbox、ABI、resourceを含む重要な証拠です。しかし、公開Reml sourceから任意のpluginを呼ぶ`Plugin.invoke`が完成している証拠ではありません。内部call boundaryのpassと公開routeを分けて記録します。
+現行runtime内部のWASM bridgeはdigest、sandbox、ABI、resourceを含む重要な証拠です。しかし、Reml sourceからpluginを呼べる証拠ではありません。そのための公開操作はありません。内部call boundaryのpassとして記録します。
 
 Linear memoryをuntrusted boundaryとして一貫して扱えば、小さなoffset/length APIでもinteger、memory、schema、resource、policy、lifecycleの全責任を明示できます。最適化はこの安全契約を保つ同値testと計測を得てから採用します。
 
@@ -50705,7 +50494,7 @@ Responseのoffsetとlengthを検証する順序を書きます。ABI幅のunsign
 
 #### 課題10: Evidence昇格計画
 
-以前current gapだった`Runtime.has_capability`がpublic MIRでrun可能になったと仮定します。影響symbolからfixture、manifest、evidence、本文、review、PDFまでimpact graphを作ります。
+check-onlyだったV13-B004が、public MIRでrun可能になったと仮定します。影響symbolからfixture、manifest、evidence、本文、review、PDFまでimpact graphを作ります。
 
 Check-only例をrunnableへ昇格する条件、期待value、public command、feature/target、全教材再検証、current/deferred記述を列挙します。一例の成功からplugin invokeやsecurity matrix全体を完成扱いしません。実装が再び退行した場合の降格条件も書きます。
 
@@ -50932,7 +50721,7 @@ Copy後に上限を検査する、guest offsetをhost pointerとして参照す�
 
 #### 10. Evidence昇格計画
 
-`Runtime.has_capability`がpublic MIRで実行可能になったなら、まずfresh CLI probeとowner testでroute、入力、期待value、target/featureを固定します。次に該当fixtureを`check-only`から`runnable`へ変更し、manifest validationと本文code blockを同期します。
+V13-B004がpublic MIRで実行可能になったなら、まずfresh CLI probeとowner testでroute、入力、期待value、target/featureを固定します。次に該当fixtureを`check-only`から`runnable`へ変更し、manifest validationと本文code blockを同期します。
 
 影響範囲はfixture、manifest、evidence/judgment、本文のcurrent boundary、chapter/volume review、handoff、全教材検証、volume manuscript、PDFです。Evidence rowにはcommand、件数、oracle、artifact hash、非証明範囲を置きます。
 

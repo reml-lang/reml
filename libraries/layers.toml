@@ -1,0 +1,273 @@
+# 標準ライブラリの層。`cargo xtask structure-check` が、契約、Reml のソース、依存するクレートと照合する。
+# 規則と直し方は std/layers.md にある。
+#
+# 下の層から上の層を使えない。下から順に並べる。
+#   base        `std` を書くのに要るもの
+#   std.value   値だけを扱う
+#   std.os      OS の機能を使う
+#   std.app     画像、描画、GPU、音声、窓
+#   vendor      外部ライブラリのバインディング
+#   package     独立したパッケージにするもの
+#   tool        開発ツールにするもの
+#   removed     外すもの
+
+# 契約に宣言がない、処理系が知っている型とトレイト。`base` とみなす。
+builtin_names = [
+  "AtomicInteger", "AtomicValue", "Bool", "Bytes", "CValue", "CollectionKey", "Copy", "Debug", "Eq",
+  "Float", "Float32", "Float64", "HeldValue", "Immutable", "Int", "Int16", "Int32", "Int64", "Int8",
+  "Integer", "MemoryOffset", "MemorySize", "Number", "Numeric", "Ord", "ReadOnlySlice", "Shareable",
+  "Show", "Signed", "Slice", "Text", "TryFrom", "UInt", "UInt16", "UInt32", "UInt64", "UInt8",
+  "USize", "WriteRef", "f32", "u8"
+]
+
+# 最も長く一致する行を使う。下位のモジュールは、行がなければ上位と同じ層になる。
+[modules]
+"base" = "base"
+"prelude" = "base"
+"std.collections.array" = "base"
+"std.collections.buffer" = "base"
+"std.collections.iter" = "base"
+"std.collections.list" = "base"
+"std.collections.map" = "base"
+"std.collections.read_view" = "base"
+"std.collections.slot" = "base"
+"std.concurrency.atomic" = "base"
+"std.errors.option" = "base"
+"std.errors.result" = "base"
+"std.math.bits" = "base"
+"std.math.checked" = "base"
+"std.math.convert" = "base"
+"std.math.saturating" = "base"
+"std.math.wrapping" = "base"
+
+"math" = "std.value"
+"parse" = "std.value"
+"official.encode" = "std.value"
+"std.collections" = "std.value"
+"std.crypto.digest" = "std.value"
+"std.encode" = "std.value"
+"std.errors" = "std.value"
+"std.identity.uuid" = "std.value"
+"std.math" = "std.value"
+"std.parse" = "std.value"
+"std.path" = "std.value"
+"std.system.cli" = "std.value"
+"std.text" = "std.value"
+
+"errors" = "std.os"
+"profile.net" = "std.os"
+"profile.system" = "std.os"
+"std.concurrency" = "std.os"
+"std.interop" = "std.os"
+"std.io" = "std.os"
+"std.net" = "std.os"
+"std.observability" = "std.os"
+"std.platform" = "std.os"
+"std.random" = "std.os"
+"std.system.env" = "std.os"
+"std.system.process" = "std.os"
+"std.system.terminal" = "std.os"
+"std.testing" = "std.os"
+"std.time" = "std.os"
+
+"profile" = "std.app"
+
+"official" = "package"
+"profile.service" = "package"
+
+"official.parse" = "tool"
+"official.testing" = "tool"
+"profile.package" = "tool"
+
+
+# モジュールと違う層に置く型。
+[types]
+ArithmeticError = "base"
+Atomic = "base"
+BoundsError = "base"
+BoundsErrorKind = "base"
+CMutPtr = "base"
+CPtr = "base"
+MemoryOrder = "base"
+NumericConversionError = "base"
+RoundingMode = "base"
+
+# 契約が使う効果の名前。`io.blocking` は `io` として調べる。`system` の効果は、`std.os` より前の層では使えない。
+[effects]
+value = ["diagnostic", "mem", "panic", "rc", "read", "security", "test", "unicode", "unsafe", "write"]
+system = [
+  "async", "audio", "db", "ffi", "gpu", "gui", "host", "io", "media", "memory", "net", "observe",
+  "platform", "process", "random", "registry", "runtime", "scheduler", "signal", "time", "web"
+]
+
+# `@link` で指定できる、OS が標準で備えるライブラリ。`base` は C ライブラリだけを使える。
+[c_libraries]
+macos = ["System", "c", "m"]
+linux = ["c", "m", "dl", "pthread"]
+windows = ["ucrt", "kernel32"]
+
+[system_libraries]
+macos = ["objc", "iconv", "pthread", "dl"]
+linux = ["rt", "asound", "wayland-client", "wayland-egl"]
+windows = ["advapi32", "bcrypt", "comctl32", "dwrite", "gdi32", "imm32", "ntdll", "ole32", "shell32", "synchronization", "user32", "userenv", "winmm", "ws2_32", "xinput"]
+
+[system_frameworks]
+macos = ["AppKit", "AudioToolbox", "CoreAudio", "CoreFoundation", "CoreGraphics", "CoreServices", "CoreText", "Foundation", "GameController", "ImageIO", "Metal", "QuartzCore", "UniformTypeIdentifiers", "UserNotifications"]
+
+# OS が標準で備えないが、今はランタイムがリンクするライブラリと、それを使うモジュールか層。`std` の条件に合わない。
+# pcre2-8 は、`match` の正規表現パターンに使う。macOS には付属するが、Linux と Windows にはない。
+[external_libraries]
+accesskit = ["profile.gui"]
+fontconfig = ["profile.gui"]
+"glib-2.0" = ["profile.gui"]
+"gobject-2.0" = ["profile.gui"]
+"pango-1.0" = ["profile.gui"]
+"pangoft2-1.0" = ["profile.gui"]
+"pcre2-8" = ["base"]
+reskia = ["profile.gui", "profile.media"]
+xkbcommon = ["profile.gui"]
+
+# ランタイムが直接依存する外部のクレートと、使ってよいソースの場所。`*` はどこでもよい。空は、ソースに名前が現れないもの。
+[crates]
+base64 = ["libraries/std/encode"]
+block2 = ["runtime/profiles/gpu", "runtime/profiles/gui"]
+ed25519-dalek = ["runtime/profiles/package", "runtime/src/runtime"]
+fixed_decimal = ["runtime/src/official_locale.rs"]
+getrandom = ["runtime/hosts/adapter", "runtime/src/official_archive/staging.rs"]
+glob = ["libraries/std/path", "runtime/hosts/io"]
+icu_calendar = ["runtime/src/official_time.rs"]
+icu_collator = ["runtime/src/official_locale.rs"]
+icu_datetime = ["runtime/src/official_time.rs"]
+icu_datetime_data = []
+icu_decimal = ["runtime/src/official_locale.rs"]
+icu_locale = ["runtime/src/official_locale.rs"]
+icu_plurals = ["runtime/src/official_locale.rs"]
+icu_properties = ["compiler/text-core/src", "runtime/src/text_scalar_abi.rs"]
+icu_provider = ["runtime/src/official_locale.rs"]
+idna = ["compiler/text-core/src"]
+indexmap = ["libraries/std/collections", "libraries/std/parse"]
+libc = [
+  "runtime/core/src",
+  "runtime/profiles/system",
+  "runtime/src/launch_capability_abi.rs",
+  "runtime/src/net_socket_abi.rs",
+  "runtime/src/official_archive/staging.rs",
+  "runtime/src/platform",
+  "runtime/src/runtime",
+  "runtime/src/stdlib/interop/native_ffi.rs",
+  "runtime/src/stdlib/io/file_changes.rs",
+  "runtime/src/system_process_abi.rs",
+  "runtime/src/system_terminal_abi.rs",
+  "runtime/src/testing.rs",
+]
+libloading = ["runtime/profiles/audio", "runtime/src/runtime"]
+notify = ["runtime/hosts/io"]
+num-bigint = ["libraries/std/numeric"]
+num-rational = ["libraries/std/numeric"]
+objc2 = ["runtime/profiles/audio", "runtime/profiles/gpu", "runtime/profiles/gui"]
+objc2-app-kit = ["runtime/profiles/gui"]
+objc2-core-foundation = ["runtime/profiles/gui", "runtime/profiles/media"]
+objc2-core-graphics = ["runtime/profiles/gui", "runtime/profiles/media"]
+objc2-foundation = ["runtime/profiles/audio", "runtime/profiles/gpu", "runtime/profiles/gui"]
+objc2-metal = ["runtime/profiles/gpu"]
+once_cell = ["*"]
+ordered-float = ["libraries/std/numeric"]
+regex = [
+  "libraries/std/parse",
+  "libraries/std/text",
+  "runtime/src/audit",
+  "runtime/src/official_text.rs",
+  "runtime/src/official_text/template/html.rs",
+]
+regex-syntax = ["libraries/std/parse", "libraries/std/text", "runtime/src/official_text.rs"]
+rust_decimal = ["libraries/std/numeric"]
+schemars = ["*"]
+semver = ["runtime/core/src"]
+serde = ["*"]
+serde_json = ["*"]
+serde_yaml = ["runtime/core/src"]
+sha2 = [
+  "libraries/std/parse",
+  "runtime/profiles/gui",
+  "runtime/profiles/package",
+  "runtime/src/crypto_digest.rs",
+  "runtime/src/official_net.rs",
+  "runtime/src/platform",
+  "runtime/src/runtime",
+]
+smallvec = ["libraries/std/parse"]
+tempfile = [
+  "libraries/std/io",
+  "runtime/profiles/audio",
+  "runtime/profiles/gui",
+  "runtime/profiles/package",
+  "runtime/src/platform",
+  "runtime/src/runtime",
+  "runtime/src/system_daemon_abi.rs",
+  "runtime/src/system_process_abi.rs",
+  "runtime/src/system_terminal_abi.rs",
+]
+thiserror = ["*"]
+time = ["*"]
+toml = ["runtime/core/src", "runtime/profiles/package", "runtime/src/official_encode.rs"]
+unicode-ident = [
+  "compiler/text-core/src",
+  "libraries/std/parse",
+  "runtime/src/official_text/template/syntax.rs",
+]
+unicode-normalization = [
+  "compiler/text-core/src",
+  "libraries/std/parse",
+  "libraries/std/text",
+  "runtime/src/official_archive/tar.rs",
+  "runtime/src/parse/ffi/text_literals.rs",
+  "runtime/src/parse/ffi/unicode_security.rs",
+]
+unicode-segmentation = [
+  "compiler/text-core/src",
+  "libraries/std/parse",
+  "libraries/std/text",
+  "runtime/profiles/gui",
+  "runtime/src/text_iteration_abi.rs",
+  "runtime/src/text_unicode_abi.rs",
+]
+unicode-width = ["compiler/text-core/src", "libraries/std/text", "runtime/src/text_unicode_abi.rs"]
+uuid = [
+  "runtime/src/crypto_digest.rs",
+  "runtime/src/diagnostics/diagnostic_api.rs",
+  "runtime/src/net_audit_abi.rs",
+  "runtime/src/net_http_audit.rs",
+]
+wasmtime = ["runtime/src/runtime"]
+
+# 今ある逆向きの参照。使う側の名前と、使われる型、モジュール、効果（`!{io}`）を1件ずつ書く。直したら消す。
+# 上の層の型を使う関数を `base` の外へ移すと消える。
+[exceptions.base]
+Collector = ["IntoDiagnostic"]
+"std.collections.iter.collect_set" = ["Set"]
+"std.collections.iter.collect_table" = ["Table"]
+"std.math.checked.clamp" = ["ClampError"]
+
+# 入出力と時刻を扱う部分を `std.os` へ移すと消える。
+[exceptions.operating-system]
+Diagnostic = ["Timestamp"]
+"official.encode.mime.finish" = ["Writer", "!{io}"]
+"official.encode.mime.next_part" = ["!{io}"]
+"official.encode.mime.reader" = ["Reader"]
+"official.encode.mime.write_part" = ["Writer", "!{io}"]
+"std.collections.table.load_csv" = ["!{io}"]
+"std.collections.table.load_csv_with_header" = ["!{io}"]
+"std.encode.binary.read" = ["Reader", "!{io}"]
+"std.encode.binary.write" = ["Writer", "!{io}"]
+"std.encode.csv.read_record" = ["!{io}"]
+"std.encode.csv.reader" = ["Reader"]
+"std.encode.csv.reader_with_mode" = ["Reader"]
+"std.encode.csv.write_record" = ["Writer", "!{io}"]
+"std.encode.json.read" = ["Reader", "!{io}"]
+"std.encode.json.write" = ["Writer", "!{io}"]
+"std.errors.diagnostic.emit" = ["!{io}"]
+"std.errors.diagnostic.new_uuid" = ["!{random}"]
+"std.identity.uuid.v4" = ["!{random}"]
+"std.identity.uuid.v7" = ["!{random}", "!{time}"]
+"std.path.exists" = ["IoError", "!{io}"]
+"std.path.is_safe_symlink" = ["!{io}"]

@@ -84,7 +84,6 @@
     {"kind": "named", "path": "AccessibilityTree"},
     {"kind": "named", "path": "Application"},
     {"kind": "named", "path": "ApplicationOptions"},
-    {"kind": "named", "path": "AvailabilityError", "owner": "std.errors"},
     {"kind": "named", "path": "Canvas"},
     {"kind": "named", "path": "Clipboard"},
     {"kind": "named", "path": "EventStream"},

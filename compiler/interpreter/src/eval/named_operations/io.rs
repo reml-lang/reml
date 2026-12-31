@@ -575,84 +575,6 @@ impl Machine<'_> {
         Self::value_from_flow(result)
     }
 
-    pub(super) fn call_io_log(
-        &mut self,
-        function: usize,
-        expr: &MirWireExpr,
-        args: Vec<MirValue>,
-    ) -> Result<MirValue, MirDiagnostic> {
-        let [event, path, duration, sink] = args.as_slice() else {
-            return self.io_log_error("io.audit.invalid_input", "log_io arguments are invalid");
-        };
-        let (Some(event), Some(duration)) = (event.as_str(), mir_timer_duration(duration)) else {
-            return self.io_log_error("io.audit.invalid_input", "log_io arguments are invalid");
-        };
-        if event.len() > 511
-            || !matches!(sink, MirValue::Closure(_))
-                && !matches!(sink, MirValue::String(name) if name.starts_with("@callable:"))
-        {
-            return self.io_log_error("io.audit.invalid_input", "log_io arguments are invalid");
-        }
-        let path_text = match path {
-            MirValue::Constructor { name, args } => match (constructor_leaf(name), args.as_slice())
-            {
-                ("None", []) => Some(""),
-                ("Some", [path]) => mir_any_path_text(path),
-                _ => None,
-            },
-            _ => None,
-        };
-        let Some(path_text) = path_text.filter(|path| path.len() <= 1023) else {
-            return self.io_log_error("io.audit.invalid_input", "log_io path is invalid");
-        };
-        let message = format!(
-            "io.log event={} path={} duration={}.{:09}",
-            event.split('\0').next().unwrap_or_default(),
-            path_text.split('\0').next().unwrap_or_default(),
-            duration.as_secs(),
-            duration.subsec_nanos(),
-        );
-        let approval = if self.find_effect_handler("Io", "log", true).is_some() {
-            let request = self.allocate(MirValue::Record(BTreeMap::from([
-                ("bytes".into(), mir_none()),
-                ("capability".into(), mir_none()),
-                (
-                    "message".into(),
-                    mir_some(MirValue::String(message.clone())),
-                ),
-                ("operation".into(), MirValue::String(event.into())),
-                ("path".into(), path.clone()),
-                ("severity".into(), adt("LogLevel::Info", Vec::new())),
-            ])))?;
-            self.eval_effect_operation(function, expr, "Io::log", true, request)
-        } else {
-            Ok(Flow::Continue(adt("Ok", vec![MirValue::Unit])))
-        };
-        let expression = expr.id;
-        let sink = sink.clone();
-        let result = self.after_value(approval, move |machine, approval| {
-            if adt_payload(&approval, "Err").is_some() {
-                return Ok(Flow::Continue(approval));
-            }
-            let expr = machine.expr(function, expression)?.clone();
-            let diagnostic = machine.allocate(io_log_diagnostic("io.audit", message))?;
-            let result = machine.invoke_callable(function, &expr, sink, vec![diagnostic]);
-            machine.after_value(result.map(Flow::Continue), |machine, delivered| {
-                if matches!(adt_payload(&delivered, "Ok"), Some(Some(MirValue::Unit))) {
-                    return Ok(Flow::Continue(delivered));
-                }
-                machine
-                    .io_log_error("io.audit.delivery_failed", "log_io audit sink failed")
-                    .map(Flow::Continue)
-            })
-        });
-        Self::value_from_flow(result)
-    }
-
-    fn io_log_error(&mut self, code: &str, message: &str) -> Result<MirValue, MirDiagnostic> {
-        self.allocate(adt("Err", vec![io_log_diagnostic(code, message.into())]))
-    }
-
     pub(super) fn effect_io_scope_method(
         &self,
         name: &str,
@@ -1401,16 +1323,3 @@ impl Machine<'_> {
     }
 }
 
-fn io_log_diagnostic(code: &str, message: String) -> MirValue {
-    let mut diagnostic = mir_diagnostic_from_string(message);
-    if let MirValue::Record(fields) = &mut diagnostic {
-        let code = MirValue::String(code.into());
-        fields.insert("code".into(), mir_some(code.clone()));
-        fields.insert("codes".into(), MirValue::Array(vec![code]));
-        fields.insert(
-            "domain".into(),
-            mir_some(adt("DiagnosticDomain::Io", Vec::new())),
-        );
-    }
-    diagnostic
-}

@@ -15,7 +15,7 @@ Parse Plugin は、プロジェクト単位で DSL のパーサー・スキー�
 | ステータス | ドラフト（再検討中／`std.parse` 拡張） |
 | プラグインID | `core.parse.plugin` |
 | 効果タグ | `effect {plugin}`, `effect {runtime}`, `effect {audit}`, `effect {security}` |
-| 依存モジュール | `std.parse`（[std.parse](../../std/parse/reference.md)）、`std.parse.embedded`（[std.parse](../../std/parse/reference.md)）、`std.system`（[std.system](../../std/system/reference.md)）、`std.tools`（[std.tools](../../std/tools/reference.md)） |
+| 依存モジュール | `std.parse`（[std.parse](../../std/parse/reference.md)）、`std.parse.embedded`（[std.parse](../../std/parse/reference.md)）、`std.system`（[std.system](../../std/system/reference.md)） |
 | 相互参照 | [Extension Plugin Runtime](../extension-plugin-runtime.md)（共通契約）、[開発用バンドルの検証](../../../docs/guides/dsl/plugin-authoring.md)（操作手順）、[std.parse §13 `std.parse.plugin`](../../std/parse/reference.md#13-stdparseplugin)（Capability 要求パターン） |
 
 このメタデータと、標準側の公開型・登録操作、個別操作の効果・権限、共通の導入判定との対応は、実行台帳F719で照合する。
@@ -80,7 +80,7 @@ pub type alias ParserPluginCapability = {
 
 | フィールド | 条件と扱い |
 | --- | --- |
-| `stage` | Capability Registry で検証する成熟度の要求を、`StageRequirement` で指定する。`Exact(stage)` は完全一致、`AtLeast(stage)` は下限を表す。たとえば `StageRequirement::AtLeast(Beta)` は `Beta` 以上を要求し、`verify_capability_stage` と連携する。型と検証の定義は[std.system §22](../../std/system/reference.md#22-stdsystemruntime-stage-と-capability-検証)、plugin 共通の型・境界表現は[拡張プラグインの共通ランタイム契約のパッケージとの境界](../extension-plugin-runtime.md#パッケージとの境界)を参照する。 |
+| `stage` | Capability Registry で検証する成熟度の要求を、`StageRequirement` で指定する。`Exact(stage)` は完全一致、`AtLeast(stage)` は下限を表す。たとえば `StageRequirement::AtLeast(Beta)` は `Beta` 以上を要求し、`verify_capability_stage` と連携する。型と検証の定義は[std.system §22](../../../runtime/reference/diagnostics-audit-capabilities.md#22-stdsystemruntime-stage-と-capability-検証)、plugin 共通の型・境界表現は[拡張プラグインの共通ランタイム契約のパッケージとの境界](../extension-plugin-runtime.md#パッケージとの境界)を参照する。 |
 | `effect_scope` | capability の登録・実行で発生する言語効果タグの集合であり、`with_capabilities` 契約と `effects.contract.stage_mismatch` 診断（[std.system](../../std/system/reference.md)）の根拠となる。parser の backtrack / cut / trace は、この集合へ `parser` 効果として追加せず、`CapabilityId` と `traits` で表現する。 |
 | `traits` | Capability 固有の性質を列挙する。たとえば cut 処理や、ハイライト用 semantic tokens を表す。DSL ガイドや IDE 連携での機能選択に利用する。 |
 
@@ -708,7 +708,7 @@ bundle 直 install（`--bundle`）は、開発・ローカル検証・オフラ�
 
 | 改訂案 | 整理・追記する内容 |
 | --- | --- |
-| DSL キットとの接続 | `std.parse.embedded` / `std.tools.*`（[std.parse](../../std/parse/reference.md)、[std.tools](../../std/tools/reference.md)）から利用する Capability を整理し、プラグイン導入時の互換性チェックを明文化する。 |
+| DSL キットとの接続 | `std.parse.embedded`（[std.parse](../../std/parse/reference.md)）から利用する Capability を整理し、プラグイン導入時の互換性チェックを明文化する。 |
 | 運用ガイドの更新 | 内蔵 DSL と外部 DSL の境界は[DSLの言語仕様](../../../spec/boundaries/dsl.md)を参照する。 |
 
 各案の具体化、採用・保留の判断とガイドへの反映範囲は、実行台帳F720で扱う。

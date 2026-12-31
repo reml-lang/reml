@@ -94,13 +94,6 @@ pub(super) fn prepare(
     if mode.inputs.is_empty() {
         errors.abort(Selection, "test.input.missing", "no source matched");
     }
-    if mode.update_snapshots && std::env::var_os("CI").is_some() {
-        errors.abort(
-            Setup,
-            "snapshot.update_ci_denied",
-            "snapshot updates are forbidden when CI is set",
-        );
-    }
     let resolved_target = execution.target_option.take().map(|target| {
         let selector = TargetSelector::from_options(Some(&target), None)
             .unwrap_or_else(|code| errors.abort(Setup, code, ""));

@@ -44,7 +44,7 @@ pub(in crate::stdlib) fn outcome(
     };
     unsafe {
         let path = (!path.is_null() && reml_get_type_tag(path) == REML_TAG_STRING).then_some(path);
-        reml_result_err_payload(io_error_record(kind, &message, path, Some(operation), None))
+        reml_result_err_payload(io_error_record(kind, &message, path, Some(operation)))
     }
 }
 

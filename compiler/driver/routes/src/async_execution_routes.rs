@@ -123,6 +123,6 @@ mod tests {
     fn racpeh_async_matrix_defines_engine_boundaries_for_all_selected_routes() {
         let rows = rows().expect("matrix parse");
         validate_rows(&rows).expect("matrix valid");
-        assert_eq!(rows.len(), 46);
+        assert_eq!(rows.len(), 26);
     }
 }

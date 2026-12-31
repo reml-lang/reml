@@ -20,7 +20,7 @@ pub(in super::super::super) fn apply_std_system_cli(
 
     registry.register(
         "argv",
-        Scheme::simple(Type::arrow(Vec::new(), list_of(str_ty.clone()))).with_effects(["runtime"]),
+        Scheme::simple(Type::arrow(Vec::new(), list_of(str_ty.clone()))).with_effects(["process"]),
     )?;
 
     registry.register_poly(

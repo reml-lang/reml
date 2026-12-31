@@ -1,7 +1,5 @@
 //! Compares recovery control, input, diagnostics, and ownership with the original implementations.
 use super::super::*;
-use super::{limits, sync_token};
-use std::panic::{catch_unwind, AssertUnwindSafe};
 #[test]
 fn public_recovery_preserves_sync_consumption_restoration_diagnostics_payload_and_saturation() {
     let cfg = RunConfig {

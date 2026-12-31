@@ -9,3 +9,7 @@
 ```sh
 cargo test --locked --manifest-path compiler/frontend/Cargo.toml --test standard_samples example_sources::
 ```
+
+## 保留している判断
+
+`TaskScope` で同時に動かすタスクの数と期限には、既定の上限がない。取消しの途中でタスクが増え続ける例が見つかったら、`TaskScopeOptions` に上限を加える。

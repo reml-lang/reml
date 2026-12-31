@@ -36,7 +36,7 @@ URL、HTTP、TCP、UDP、JSON、schema、再試行、冪等性、transactionは�
 - 固定パイプライン: 対象と入力を限定した専用経路でnative実行まで確認したもの
 - runtime責任層テスト: URLやsocketなど、実行時ライブラリが所有する処理を直接確認したもの
 
-副作用を持たないwire envelope（転送用の外包み）、再試行判断、transaction状態に加え、URL、JSON、空field schemaとmigration planの選定sliceは公開MIRで実行できます。一方、HTTPとhost socketは公開MIRではoperation単位の`execution.mir.operation_unsupported`として停止します。APIの存在、engine別の実行可否、native runtimeの限定証拠を分けて読みます。
+副作用を持たないwire envelope（転送用の外包み）、再試行判断、transaction状態に加え、URLとJSONの選定sliceは公開MIRで実行できます。一方、HTTPとhost socketは公開MIRではoperation単位の`execution.mir.operation_unsupported`として停止します。APIの存在、engine別の実行可否、native runtimeの限定証拠を分けて読みます。
 
 別の固定パイプラインでは、URLの往復変換、HTTP GET/POST、TCP/UDPのloopback、schemaの構築・差分・patch・plan、migrationのverify・backup・rollbackという限定経路がnative実行まで通ります。これは指定した入力と経路の証拠です。任意のURL、外部サービス、通信条件、schema、保存エンジンが同じように動くという保証ではありません。本巻では、これらを一括して「実装済み」と呼びません。
 
@@ -255,7 +255,7 @@ frame decoderのテストでは、一件を一度に渡す正常例だけでは�
 
 通信する双方は、常に同じ時点で更新されるとは限りません。新しい送信側と古い受信側、古い保存データと新しい読み手が同時に存在します。この章では、schemaの変更を「新しいコードで読めた」だけで判定せず、組合せごとの互換性として確認します。
 
-まず互換になり得る変更と破壊的変更を分け、次に現行Remlのschema・migration APIがどの証拠段階まで到達するかを確認します。最後に実際のconsumer（利用側）の期待を契約試験にし、snapshot更新を互換性判断の代わりにしない方法へ進みます。
+まず互換になり得る変更と破壊的変更を分け、次に、版の違うmessageを一つの型へ読み込む関数を書きます。最後に実際のconsumer（利用側）の期待を契約試験にし、snapshot更新を互換性判断の代わりにしない方法へ進みます。
 
 ### 3.1 Schema evolutionは更新順の組合せで考える
 
@@ -271,39 +271,56 @@ schema diffは項目の追加・削除・型変更といった構造差を見つ
 
 変更判断には、旧→新、新→旧、保存済み旧データ→新readerという対象行を持たせます。各行について、読めるかだけでなく、同じ意味として読めるか、未知項目をどうするか、失敗時にどの版を報告するかを記録します。
 
-### 3.2 現行schema・migration APIの証拠範囲
+### 3.2 版の違うmessageを一つの型へ読む
+
+標準ライブラリに、schemaの差分や移行を扱う操作はありません。版ごとの読み方は、JSONを読む操作を使って自分で書きます。
 
 <!-- book-example: V11-B005 -->
 ```reml
-module Book.V11.SchemaMigrationSurface
+module Book.V11.MessageVersions
 
-use std.encode.schema as Schema
-use std.db.migration as Migration
+use std.encode.json as Json
 
-fn build(name: string) -> Schema<Json> = Schema.schema(name, _builder => ())
+type Session = { title: string, minutes: int }
+
+fn read_session(text: string) -> Option<Session> {
+  let document = match Json.parse(text) with
+    | Ok(value) -> value
+    | Err(_) -> return None
+  let title = try Option.and_then(Json.get(document, "title"), Json.as_string)
+  let version = try Option.and_then(Json.get(document, "version"), Json.as_int)
+  if version == 1 then {
+    let hours = try Option.and_then(Json.get(document, "hours"), Json.as_int)
+    Some({ title: title, minutes: hours * 60 })
+  } else if version == 2 then {
+    let minutes = try Option.and_then(Json.get(document, "minutes"), Json.as_int)
+    Some({ title: title, minutes: minutes })
+  } else {
+    None
+  }
+}
+
+fn minutes(text: string) -> int {
+  match read_session(text) with
+    | Some(session) -> session.minutes
+    | .None -> -1
+}
 
 fn main() -> int {
-  let old = build("Session")
-  let next = build("Session")
-  let _: Result<MigrationPlan<Json>, MigrationError> =
-    Migration.validate_migration(old, next)
-  0
+  let old = minutes(r#"{"version":1,"title":"Reml","hours":2}"#)
+  let next = minutes(r#"{"version":2,"title":"Reml","minutes":45,"note":"evening"}"#)
+  let unknown = minutes(r#"{"version":3,"title":"Reml"}"#)
+  if old == 120 && next == 45 && unknown == -1 then 0 else 1
 }
 ```
 
-このコードは二つの公開面を組み合わせています。`std.encode.schema`はデータ構造のschemaを表し、`std.db.migration`は二つのschema間の移行計画を検査します。`build`は名前を受け取り、`Schema.schema`を使って`Schema<Json>`を返す小さな関数です。
+`Session`は、プログラムの中で使うただ一つの形です。単位は分に決めています。`read_session`は`version`を読み、版1の`hours`を60倍して分へ直し、版2の`minutes`はそのまま使います。項目名と単位の違いは、この関数の外へ出ません。
 
-`main`では`Session`という同名のschemaを`old`と`next`に作ります。続いて`Migration.validate_migration(old, next)`を呼び、その結果が`Result<MigrationPlan<Json>, MigrationError>`であることを型として確認します。終了値0は、このソースコード上での主処理の形を示します。
+版2の入力にある`note`は、読まずに無視します。新しいproducerが任意項目を足しても、このreaderは動き続けます。版3は知らない版なので、読める項目だけで推測せず`None`を返します。
 
-現行の公開経路では、このソースコードは`check`と`test`に加えて公開MIR実行も通ります。同名の空field schema二つから`MigrationPlan<Json>`を生成する最小planner sliceです。正準型は`MigrationPlan<T>`であり、型引数なしの別契約として扱いません。
+`main`は三つの入力を与え、120分、45分、拒否という結果を確かめます。公開`check`、`test`、MIR `run`の終了値はどれも0です。
 
-この成功はfield builder全操作や任意`T`のruntime migration実行を意味しません。schema名が異なる場合は`migration.schema.name_mismatch`を持つ構造化失敗となり、nativeのverify・backup・rollbackは引き続きfeature付きの限定laneです。
-
-別のnative固定パイプラインには、schemaのbuild、diff、patch、planと、migration planningの限定経路があります。そこでは用意した入力についてnative実行まで観測できます。ただし、各laneが証明するのは、特定のfield差分や狭いpayloadを扱う指定経路です。
-
-固定パイプラインの成功を、任意のgeneric schemaへ広げません。生成したschemaの業務上のquality（品質）、すべての変更の互換性、production database engine（実運用データベース）での適用、障害時の永続性も一括保証しません。構造差を計画にできることと、その計画を本番データへ安全に適用できることは別の段階です。
-
-この例には具体的な項目差分がないため、「同名schemaなら常に安全」という性質も示しません。実際の変更では、oldとnextの項目、型、default、意味、対象データを与え、差分、計画、適用前検査、backup、適用後verify、rollbackを別々に観測します。
+この例が示すのは読み込みの互換性だけです。保存済みデータの書き換え、書き換えの途中での停止、元へ戻す手順は扱いません。これらは第12章で、段階と停止条件を持つ計画として扱います。失敗の理由を利用者へ示すには、`Option`の代わりに、版の不一致と項目の欠落を分けたエラー型を返します。
 
 ### 3.3 Consumerの期待から互換性を検査する
 
@@ -1134,64 +1151,11 @@ rollback呼出し自体も失敗します。primary operation errorを捨てず�
 
 cancel時もtask停止とrollback完了を分け、connection処分まで待ちます。rollbackを万能な復元操作とせず、local storage、remote effect、business compensationの境界を明示します。
 
-### 11.5 Compile-fail: migration data type
+### 11.5 移行の道具が示す範囲
 
-migration検証では、old data、new data、Schemaが同じdata typeを扱う必要があります。この負例は、その対応が崩れたときにcompilerがどこで止めるかを示します。
+`official.db`パッケージには、名前と順序を持つ移行の手順を適用する`migration.apply`があります。適用済みの手順を記録し、同じ手順を二度実行しないための操作です。使い方と対応するdatabaseは、[公式DBパッケージの参照資料](../../../../libraries/std/db/reference.md)で確かめてください。
 
-<!-- book-example: V11-F004 -->
-```reml
-module Book.V11.MigrationDataType
-
-use std.db.migration as Migration
-use std.encode.schema as Schema
-
-fn schema() -> Schema<string> = Schema.schema("Session", _builder => ())
-
-fn main() -> int {
-  let _ = Migration.verify_migration("old", 1, schema())
-  0
-}
-```
-
-`schema()`の返却型は`Schema<string>`です。`Migration.verify_migration`へ渡すold/new dataも、この型変数に対応する`string`でなければなりません。しかし例ではold dataに`"old"`、new dataに`1`を渡しています。`int`と`string`を同じmigration data typeとして扱えないため、結果は`type.mismatch`です。
-
-停止位置はmigration実行前です。compilerはbackupを読んだりschema differenceを計算したりする前に、引数型と`Schema<string>`の対応が崩れていることを検出します。runtime validationへ進まないので、path、data内容、migration planの妥当性をこの例で確認したことにはなりません。
-
-この型制約は、異なるrepresentationを誤って比較する事故を防ぎます。たとえば旧sessionを文字列fixture、新sessionを整数versionとして渡し、偶然の文字列化で一致判定するような経路を許しません。型変換が必要なら、明示的なdecodeまたはmigration stepとして表します。
-
-一方、公開型schemeがgenericに見えることと、current runtime bridgeがすべての型引数で動くことは別です。current native verify laneは、generic全面の実行証拠ではなく、`Schema<string>`のequality/mismatchに限定されています。
-
-したがって、証拠を二段階に分けます。
-
-- compile-fail: `Schema<string>`と`int`の不一致を`type.mismatch`で拒否する
-- native verify lane: 選択したString fixtureの一致・不一致をruntimeで分類する
-
-この二つから、任意record、nested collection、binary dataのgeneric migrationが実動すると推論しません。型schemeはAPIが目指す関係を示し、runtime laneは現在固定されている実行範囲を示します。
-
-readerが確認すべきなのは「compileしたか」だけではありません。どの型関係をcompilerが証明し、どの具体fixtureをruntimeが実行し、どの型がまだ未検証かを分けます。これにより、型安全性の負例を実装範囲の過大な証拠へ変えずに済みます。
-
-### 11.6 Current migration evidence
-
-current migration evidenceは役割の異なるlaneへ分かれます。各laneが固定入力と期待結果を持ちます。
-
-planning laneはempty、field added、removed、changedを分類します。実dataの書換えやtransaction commitの試験ではありません。
-
-verify laneは`Schema<string>`のequality/mismatchを分類します。任意の型引数やnested dataの実行証拠にはしません。
-
-backup/rollback laneは`string` の往復とinvalid pathを扱います。名前にrollbackがあってもdatabase transactionや外部effectの復元証明ではありません。
-
-後ろの二つのlaneでは、`experimental_migration`付きruntime staticlibの再buildがlink contractです。featureなしの古いartifactでは必要symbolがなく、source成功だけでは実行証拠になりません。
-
-証拠の読み方を表すと、次の境界になります。
-
-- planning: schema change categoryの選択fixture
-- verify: `Schema<string>` equality/mismatchのnative fixed lane
-- backup/rollback: `string` の往復とinvalid pathのnative fixed lane
-- compile-fail: migration data type mismatchの拒否
-
-これらからSQL atomicity、concurrent isolation、lock、crash recoveryが完成したとは言えません。実databaseとfault injectionの別ownerが必要です。
-
-本巻ではmigration APIをschema changeの運用境界として使い、一般transactionはstate modelとして説明します。migration evidenceでtransaction engineの空白を埋めません。
+手順を記録できることと、変更が安全であることは別です。移行の道具だけでは、business meaningの互換性、大量のdataを扱う時間、外部effectの復元は分かりません。本巻では一般のtransactionをstate modelとして説明し、移行の道具の成功でtransaction engineの保証を代用しません。
 
 ## 12. Schema Migration
 
@@ -1802,7 +1766,7 @@ testではthreshold直前・一致・超過、低圧縮/高圧縮payload、未�
 
 外部境界の機能は、sourceが存在すること、検査に通ること、実際にoperationが完了することを別の証拠として読みます。狭い成功を巻全体の保証へ一般化しません。
 
-この章ではpublic probe、fixed net pipeline、schema/migration lane、negative evidenceを比較します。それぞれが証明する対象、実行環境、oracle、証明しない範囲を揃え、current implementationについて安全に述べられる結論を組み立てます。
+この章ではpublic probe、fixed net pipeline、版の違うmessageのfixture、negative evidenceを比較します。それぞれが証明する対象、実行環境、oracle、証明しない範囲を揃え、current implementationについて安全に述べられる結論を組み立てます。
 
 ### 17.1 Public probe
 
@@ -1810,7 +1774,7 @@ public probeは読者が使うcommand/engineでbook fixtureを検査します。
 
 check passはsyntax、名前、型、effect/capability宣言の受理を示します。test passはharnessとreport生成を示しますが、operation実行や外部stateは証明しません。
 
-V11 baseline probeでは、URL、JSON、schema/migration surfaceのMIR runは未解決操作で、HTTP/socket surfaceは型契約不足で止まりました。その後のoperation単位の改修で、URL・JSON・空field schema/migration plannerは公開MIRで完遂するようになりました。HTTP client/requestとTCP/UDP host操作はdirect fixtureでfrontendを通過し、現在は`execution.mir.operation_unsupported`として対象operation IDを保持します。
+V11 baseline probeでは、URL、JSON surfaceのMIR runは未解決操作で、HTTP/socket surfaceは型契約不足で止まりました。その後のoperation単位の改修で、URL・JSONは公開MIRで完遂するようになりました。HTTP client/requestとTCP/UDP host操作はdirect fixtureでfrontendを通過し、現在は`execution.mir.operation_unsupported`として対象operation IDを保持します。
 
 recordにはsource digest、command、engine/target、exit、diagnostic、出力、実行日時を残します。失敗後の挙動を推測せず、check-only labelを本文・inventory・例で揃えます。
 
@@ -1832,21 +1796,13 @@ loopback成功はarbitrary host、DNS、proxy、TLS、internet、全socket optio
 
 failureはmalformed header、bind/connect error、timeout、partial data、cleanupを個別owner testで固定します。recordにはdigest、toolchain、target、command、helper、exit、出力、生成物を残し、古いbinaryを成功と数えません。
 
-### 17.3 Schema/migration lane
+### 17.3 版の違うdataを読む証拠
 
-schema/migration laneは「DB機能pass」ではなく、build、diff、patch、plan、verify、backup、rollbackを狭いownerへ分けた証拠です。
+V11-B005は、版1、版2、未知の版という三つの入力を一つのfixtureで確かめます。終了値だけでなく、単位を直した後の値と、未知の版を拒否することをoracleにしています。
 
-buildは選定したfieldからartifactを作る証拠です。diffは変更集合、patchは適用、planは順序・risk・approvalを扱う別operationです。build passからdiffの完全性やplan qualityを推測しません。
+この証拠が示すのは、選んだ三つの入力を正しく読めることです。保存済みdataの書き換え、途中で止まったときの再開、大きなdatasetの所要時間は示しません。
 
-input digest、operation、output artifact、oracleを対応付けます。diffは期待集合、patchは適用後equality、planはstep順序とfingerprintを検査し、exit 0だけをoracleにしません。
-
-verify ownerは`Schema<string>`のequality/mismatch、backup/rollbackは`string` の往復とinvalid pathに限定されます。`experimental_migration`付きstaticlibもcontractです。arbitrary row type、production transaction、large datasetは保証しません。
-
-generic signatureがあっても、runtimeでの任意型は保証しません。owner testが具体化した型、engine、feature、artifactをscopeとし、`Schema<T>`をgeneric全面実装へ読み替えません。
-
-String backupはproductionのencryption、retention、access control、point-in-time consistencyとは別です。rollbackもdestructive schema reversal全体へ一般化しません。
-
-昇格時は具体型とscenarioを一件ずつ追加し、old evidenceを置換せずscopeを広げます。failureとしてmismatch、artifact drift、invalid path、featureなし、restore corruptionを個別に固定し、どこまで再開できるかをoracleにします。
+移行を試すときは、対象のdatabaseで、適用前のdata、適用した手順、適用後のdataを対応付けます。input digest、operation、output artifact、oracleを記録し、exit 0だけをoracleにしません。
 
 ### 17.4 Negative evidence
 
@@ -1875,14 +1831,12 @@ edition changeではAPI追加だけでBook labelを変えません。読者のpu
 | HTTP | pass | operation unsupported | GET/POST/failure loopback pass | check-only |
 | TCP/UDP | pass | operation unsupported | lifecycle・TCP data-plane loopback pass | check-only |
 | JSON | pass | pass | MIR/native deterministic stringify | runnable |
-| schema | pass | pass（空field slice） | build/diff/patch/plan lanes | runnable-narrow |
-| migration | pass | pass（planner slice） | narrow experimental runtime lanes | runnable-narrow |
 
 check passはsource contract、MIR runはpublic engine到達性、selected evidenceは限定ownerの実動です。三列を互いに代用しません。
 
 pure wire/retry/transaction modelは同じbook sourceと期待値oracleがpublic MIRで通るため`runnable`です。ただしnetwork I/Oではなくpolicy/state transitionの範囲です。
 
-HTTPとhost socketはcheck passでもpublic MIRがoperation単位でunsupportedのため、fixed owner passがあっても`check-only`です。URL・JSON・schema/migrationは、availability正本で`supported`となった具体的operationだけを昇格させます。
+HTTPとhost socketはcheck passでもpublic MIRがoperation単位でunsupportedのため、fixed owner passがあっても`check-only`です。URLとJSONは、availability正本で`supported`となった具体的operationだけを昇格させます。
 
 ### 昇格の共通条件
 
@@ -2753,7 +2707,7 @@ migrationはexpand、bounded backfill、semantic verify、contract、cleanupへ�
 
 ### Evidenceの強さを表示する
 
-current Remlのevidenceも同じ原則で読みます。public check/test、public MIR run、native fixed loopback、runtime owner、experimental migration laneは異なる契約を証明します。本巻では6本のrunnable、2本のcheck-only、7本のoperation単位runtime-fail、4本のcompile-failを使い、この差を隠していません。
+current Remlのevidenceも同じ原則で読みます。public check/test、public MIR run、native fixed loopback、runtime ownerは異なる契約を証明します。本巻では6本のrunnable、2本のcheck-only、7本のoperation単位runtime-fail、3本のcompile-failを使い、この差を隠していません。
 
 sourceにsymbolがあること、型検査を通ること、固定helperで動くこと、public runtimeで任意inputを処理できることは別のevidence levelです。各claimへsource、target、command、value/error/resource oracle、非保証を対応させてください。実装が進んだときは同じfixtureと昇格条件で再検証し、証明できた保証だけを広げます。
 

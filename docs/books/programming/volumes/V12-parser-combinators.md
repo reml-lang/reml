@@ -61,7 +61,7 @@ service api <open-brace>
 - 固定パイプライン: 対象のparserと入力を限定し、生成物の実行まで確認したもの
 - 実行時責任層の試験: 合成器の状態遷移や安全条件をRust側で直接確認したもの
 
-たとえば`std.parse.run_with_cst`の代表経路は、現行の標準ライブラリ再構築で固定パイプラインのclose candidateです。これはCST付き解析の代表経路に実行証拠があるという意味です。任意のparser形状、損失のない描画、逐次入力、すべての対象環境まで一括して保証する印ではありません。本文と教材には、それぞれどの段階の証拠を使ったかを明記します。
+たとえば、回復操作の一つが公開MIRで動くことは、その入力と操作についての実行証拠です。任意のparser形状、逐次入力、すべての対象環境まで一括して保証する印ではありません。本文と教材には、それぞれどの段階の証拠を使ったかを明記します。
 
 したがって、本巻で学ぶもう一つの習慣は、APIが仕様にあること、型検査できること、選定入力で実行できること、利用目的に必要な情報が保たれることを分けることです。次章では、parserを書く前に、その小言語を誰が使い、成功時にどの値を必要とし、失敗時に何を直せなければならないかを決めます。
 
@@ -2926,7 +2926,7 @@ CSTはASTの単純な上位互換ではありません。保持情報が多い�
   valueのchild番号が変わり、意味処理まで壊れる
 ```
 
-意味処理は`SettingValue.Number(8080)`のようなASTを読み、source編集はCSTを読む方が安定します。current設計の`CstOutput<T>`も、意味値`ast: T`と`cst: CstNode`を同じ解析結果から観測する二面を持ちます。この内部表現の全fieldがそのまま公開Reml型であるとは一般化しませんが、責任を分ける方向を確認できます。
+意味処理は`SettingValue.Number(8080)`のようなASTを読み、source編集はCSTを読む方が安定します。両方が要るなら、parserの結果を、意味値とCSTを一つずつ持つレコードにします。同じ解析から二つを作れば、互いにずれません。
 
 ASTとCSTを別treeにするなら、両者を対応付けるlinkが必要です。単純な場合はspanで十分です。ASTのservice名spanから、対応するIdentifier tokenを見つけてrenameできます。しかしRecoveryと差分再解析が入ると、spanだけでは曖昧になります。
 
@@ -2990,39 +2990,21 @@ previewやfixedの出力がoriginalと違うのは損失ではありません。
 
 したがって「lossless CST」を採用する前に、対象入力、保持level、正常・回復時のrender mode、比較oracleを書きます。次節では、この契約を支えるCST APIがcurrent public surfaceでどこまで利用できるかを再確認します。
 
-### 10.4 Current CST availability
+### 10.4 CSTは自分の文法に合わせて作る
 
-CSTのcurrent availabilityは、公開名の型検査、通常のMIR command、generated compiled pipeline、render fidelityを分けて読みます。どれか一つが通っただけで、他の段階まで完了したとはみなしません。
+`std.parse`に、CSTを返す操作はありません。どの空白やcommentを残し、どのnodeへ付けるかは文法と用途で変わるためです。必要なときは、自分のparserの結果としてCSTの型を定義します。
 
-2026-08-25に、book fixtureとruntime smokeを再検証しました。
+最初に試すのは、意味値にsourceの範囲を付ける方法です。`Parse.spanned`は、内側のparserの値と、消費した範囲を一緒に返します。範囲があれば、元のsourceからその部分の綴りを切り出せます。renameや診断の下線は、多くの場合これで足ります。
 
-| 証拠 | 対象 | current結果 |
-| --- | --- | --- |
-| book check | V12-B002 `cst_surface.reml` | 全313教材の一部としてcheck成功 |
-| frontend check | identifier leaf render smoke | 診断0、終了値0 |
-| regular MIR run | V12 CST 2 probe | AST、保持level、source slice render、Recovery併用を検査して終了値0 |
-| generated fixed pipeline judgment | representative `run_with_cst` lane | repository handoffではexecution boundaryのclose candidate |
+commentや空白を編集後も保つ必要が出たら、token列を捨てずに持つ型へ進みます。その場合は、前節の表から保持levelを一つ選び、次の三つを先に決めます。
 
-通常MIRのCSTは`source-slice-lossless`保持levelです。成功時に消費済みsource sliceを所有し、`cst_doc`と`render`でbyte-for-byteに返します。これは、runtimeのtoken/trivia tree全体と同じ内部構造を持つと主張するものではありません。
+- triviaを前のtokenと後ろのtokenのどちらへ付けるか。
+- Recoveryで補ったtokenを、元sourceにあるtokenとどう区別するか。
+- 元の入力へ戻す関数と、round-tripの比較方法。
 
-一方、標準ライブラリ再構築のgenerated fixed pipelineは別の経路です。frontendからMIRを出し、LLVM backend、object生成、runtime link、生成binary実行までを固定したrepresentativeで、`CstOutput` field accessと`Pretty.cst_doc`を含むlaneがclose candidateになっています。この証拠はruntime・backend ownerが存在することを示します。
+型検査に通ること、実行できること、元の入力へ正しく戻ることは、別々に確かめます。CSTの値が返っても、comment、line ending、escapeの綴りが元どおりとは限りません。losslessを名乗るには、保持levelごとのround-trip fixtureが必要です。
 
-regular MIR commandとgenerated fixed pipelineを同じbadgeへまとめないことが重要です。
-
-```text
-公開sourceをcheckできる          yes
-regular MIRで選定sourceをrunできる yes
-generated compiled representative   close candidate
-選定source sliceをlosslessにrender   yes
-```
-
-generated laneと通常MIRは別の証拠です。通常MIRは選定probeでrunnableですが、fixed pipelineのclose candidateやruntime内部treeをその成功へ含めません。
-
-execution availabilityとrender fidelityも分けます。CSTを返してfieldへ到達できても、identifier、number、token span、comment、line endingが元入力どおりに描画されるとは限りません。前節のlossless契約を名乗るには、保持levelごとのround-trip fixtureがさらに必要です。
-
-この区別により、読者はunsupportedをparser grammarの誤りと誤診せず、同時に「CSTは何も実装されていない」とも誤解しません。採用判断はH001〜H003の要求から行い、教材badgeは利用する公開commandの証拠から決めます。
-
-未解決なのは`run_with_cst_shared`の共有入力寿命とruntime FFI CST handleのdispose契約です。generation/stale検出とidempotent releaseを設計するまで、通常の所有CSTの成功を共有・外部handleのlifecycleへ一般化しません。
+採用するかどうかは、H001〜H003の要求から決めます。CSTを使う機能がまだないなら、範囲付きのASTで始め、必要になった時点で広げます。
 
 ### 10.5 Batch parserは入力全体が揃ってから走る
 
@@ -3581,7 +3563,7 @@ cancel後は継続、buffer、checkpoint、memoが解放または再利用不能
 | stage/engine | どの証拠段階・実行系か |
 | availability | current、experimentalなどの表示根拠 |
 
-同じReml codeでもlaneが違えば主張は異なります。`V12-E003`はSprout serviceをpublic check・test・MIR runへ通すrunnableです。`V12-B002`はCST surfaceのcheck-onlyで、型検査成功をregular MIR実行成功へ広げません。`V12-F001`はmissing equalsのruntime-failで、exit 1と固有marker `V12_PARSE_MISSING_EQUALS`を期待します。`V12-S*`は本文抜粋のsync-onlyであり、抜粋単体の実行を証明しません。
+同じReml codeでもlaneが違えば主張は異なります。`V12-E003`はSprout serviceをpublic check・test・MIR runへ通すrunnableです。check-onlyの教材は、型検査の成功だけを示し、MIR実行の成功へ広げません。`V12-F001`はmissing equalsのruntime-failで、exit 1と固有marker `V12_PARSE_MISSING_EQUALS`を期待します。`V12-S*`は本文抜粋のsync-onlyであり、抜粋単体の実行を証明しません。
 
 負例は「何か失敗した」では足りません。compile error、capability不足、意図したparser failureのどれでもexit 1になり得ます。固有markerと終了値を組み合わせ、狙ったfailure pathへ到達したことを確認します。逆にrunnableはcheckだけで終えず、manifestが定めたtestとrunを通し、main処理まで成功した証拠を残します。
 
@@ -3733,9 +3715,9 @@ failureが見つかったら、不要なservice、setting、token、文字を削
 
 ### Current evidenceを分ける
 
-`std.tools.test.fuzz_bytes`は公開MIR callbackからownerへ到達します。success fixtureはseed `73656564`、4 cases、最大8 bytesの条件で実行して終了値0になります。意図的failure fixtureでは、同じseedから2回の実行で同じ元入力`4b67`、空のshrunk input、2 shrink attempts、`test.failed`、再現commandが一致します。
+ファズと性質の試験は、公式パッケージ`official.testing`の`fuzz`と`property`が提供します。標準ライブラリの操作ではないので、使うには依存へ追加します。設定、結果、失敗時に残る情報は[公式テストパッケージの参照資料](../../../../libraries/plugins/testing/reference.md)で確かめます。
 
-したがってSprout parser fuzzingでは、この節のproperty、generator、shrinker、corpus契約に加え、公開test reportのseed、budget、元入力、縮小結果、再現commandを受入oracleにできます。failure artifactはchecked-in corpusそのものではないため、人が原因を確認した最小caseだけを退行fixtureへ戻します。
+したがってSprout parser fuzzingでは、この節のproperty、generator、shrinker、corpus契約に加え、seed、budget、元入力、縮小結果、再現commandを受入oracleにできます。failure artifactはchecked-in corpusそのものではないため、人が原因を確認した最小caseだけを退行fixtureへ戻します。
 
 property-based testはexample testを置き換えません。exampleが契約の意味を教え、propertyが組合せを広げ、fuzzerが予想外の経路を探し、shrunk caseが新しいexampleと退行testへ戻ります。この循環を回すことで、見つけたbugが二度と匿名のrandom failureへ戻らなくなります。
 
@@ -4151,7 +4133,7 @@ editorの受入oracleは二層にします。正しさは「編集後のCST/AST/
 
 三つのproductで同じparser ruleを共有しても、出力契約を一つに混ぜません。起動時設定readerがlossless CSTの費用を常に負う必要はなく、editorのsynthetic nodeを実行設定へ流してもいけません。CSTからASTへのlinkには、どのCST nodeがどのAST valueを生んだかを追える対応を持たせます。
 
-2026-08-25時点で、`std.parse.cst.run_with_cst`はregular MIRへ接続され、専用probeがAST、保持level、改行を含むsource slice、Recovery併用をround-tripします。generated compiled representativeは別stageのclose candidateです。通常MIRの所有CST成功を、共有入力寿命、runtime FFI handle disposal、任意token/trivia treeへ一般化しません。
+`std.parse`にCSTを返す操作はありません。browser editorの案でCSTを使うなら、型、元の入力へ戻す関数、round-tripの試験を作る費用をproductの見積もりへ入れます。
 
 current LSPも範囲編集を文書へ反映した後に全文解析しており、部分木の選択的再利用は未接続です。したがってbrowser editor欄のincremental identityはproduct要件であって、現行保証ではありません。decision recordには「必要」と「すでに証明済み」を別欄で記録します。
 
@@ -4769,7 +4751,7 @@ corpusには`[]`、一要素、複数行、block/line comment、space variation�
 
 CSTを採らないproductにも影響はあります。AST-only formatterはcommentとraw spacingを捨てて全体をcanonical再生成することを明記し、comment保持formatterという名前では提供しません。実装方式の制約を利用者契約から隠さないためです。
 
-2026-08-25時点で`std.parse.cst.run_with_cst`はregular MIRへ接続され、専用probeがAST、`source-slice-lossless`保持level、改行を含む消費slice、Recovery併用をbyte round-tripします。これは任意token/trivia tree、共有入力寿命、FFI handle dispose、list専用CST形状を証明しないため、五oracleのうち未検証の構造を成功へ拡張しません。
+`std.parse`はCSTを作りません。五oracleは、自分で定義したCSTの型とrender関数に対して実行します。意味値と範囲の検査だけが通っている間は、CSTの検証済みとは書きません。
 
 Step 9の完了条件は、CST node/link、comma/comment owner、三render mode、五oracle、corpus、availability表示が一致することです。最後に、この受理集合拡張をversionとdocumentationへ閉じます。
 

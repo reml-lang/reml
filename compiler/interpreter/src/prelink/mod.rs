@@ -405,19 +405,7 @@ impl ExecutableMirProgram {
 
     /// Executes a test harness whose validated return type is `Unit` or `Result<Unit, TestFailure>`.
     pub fn run_test(&self, entry: &str, options: InterpreterOptions) -> InterpreterOutcome {
-        self.run_test_with_child_start(entry, options, &mut |_| {})
-    }
-
-    pub fn run_test_with_child_start(
-        &self,
-        entry: &str,
-        options: InterpreterOptions,
-        on_child_test_start: &mut dyn FnMut(&str),
-    ) -> InterpreterOutcome {
-        let mut machine = Machine::new(self, options);
-        machine.report_child_cases = true;
-        machine.on_child_test_start = Some(on_child_test_start);
-        machine.run(entry, Vec::new(), true)
+        Machine::new(self, options).run(entry, Vec::new(), true)
     }
 
     /// Executes a validated graph directly on the same machine as an ordinary entry point.

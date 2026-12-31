@@ -1,7 +1,7 @@
 //! Compares plan selection, rule relocation, and registry and native owner lifetimes with the original.
 use super::super::*;
 use super::*;
-use reml_parse_plan::{compose_nary, NodeId};
+use reml_parse_plan::NodeId;
 
 fn plans(with_values: bool) -> Vec<RuntimePlanHandle> {
     (0..3)

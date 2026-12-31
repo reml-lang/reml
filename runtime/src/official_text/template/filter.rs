@@ -1,7 +1,5 @@
 use super::super::{error_field, string};
 use super::{invoke_callback, syntax::identifier, Failure, OwnedValue};
-use crate::runtime::api::check_capability_for_launch;
-use crate::stage::StageId;
 use std::collections::BTreeMap;
 use std::ffi::c_void;
 use std::ops::Range;
@@ -15,32 +13,6 @@ pub(in crate::official_text) struct FilterRegistry {
 #[derive(Clone, Debug)]
 struct Filter {
     callback: OwnedValue,
-    capability: Option<FilterCapability>,
-}
-
-#[derive(Clone, Debug)]
-pub(in crate::official_text) struct FilterCapability {
-    pub(in crate::official_text) id: String,
-    pub(in crate::official_text) stage: StageId,
-}
-
-impl FilterCapability {
-    fn check(&self, launch: u64, name: &str, span: Option<Range<usize>>) -> Result<(), Failure> {
-        check_capability_for_launch(launch, &self.id, self.stage, "native")
-            .map(|_| ())
-            .map_err(|failure| {
-                let code = "official.text.template.filter_capability_missing";
-                let message = format!(
-                    "フィルター `{name}` に必要な権限 `{}` を確認できません。 ({})",
-                    self.id,
-                    failure.kind.diagnostic_code(),
-                );
-                match span {
-                    Some(span) => Failure::at(code, message, span),
-                    None => Failure::new(code, message),
-                }
-            })
-    }
 }
 
 #[derive(Debug)]
@@ -51,14 +23,11 @@ pub(super) struct FilterCall {
 }
 
 impl FilterRegistry {
-    /// The caller enforces the callback's effect contract. A secure filter also
-    /// needs the grant from the current launch, both here and at invocation.
+    /// The caller enforces the callback's effect contract.
     pub(in crate::official_text) unsafe fn with_filter(
         &self,
         name: String,
         callback: *mut c_void,
-        capability: Option<FilterCapability>,
-        launch: u64,
     ) -> Result<Self, Failure> {
         if !identifier(&name) {
             return Err(Failure::new(
@@ -80,15 +49,11 @@ impl FilterRegistry {
                 format!("フィルター `{name}` の関数値が不正です。"),
             ));
         }
-        if let Some(required) = &capability {
-            required.check(launch, &name, None)?;
-        }
         let mut next = self.clone();
         next.names.insert(name, next.filters.len());
         unsafe { crate::inc_ref(callback) };
         next.filters.push(Filter {
             callback: OwnedValue(callback),
-            capability,
         });
         Ok(next)
     }
@@ -110,10 +75,6 @@ impl FilterRegistry {
         })
     }
 
-    pub(super) fn requires_capability(&self, call: &FilterCall) -> bool {
-        self.filters[call.index].capability.is_some()
-    }
-
     /// The input and argument values must remain live until the function returns.
     pub(super) unsafe fn apply(
         &self,
@@ -121,13 +82,9 @@ impl FilterRegistry {
         source: &str,
         value: *mut c_void,
         arguments: &[*mut c_void],
-        launch: u64,
     ) -> Result<OwnedValue, Failure> {
         let name = &source[call.name.clone()];
         let filter = &self.filters[call.index];
-        if let Some(required) = &filter.capability {
-            required.check(launch, name, Some(call.name.clone()))?;
-        }
         let list = OwnedValue(unsafe { crate::runtime_build_ptr_list_payload(arguments) });
         let result =
             unsafe { invoke_callback(filter.callback.as_ptr(), &mut [value, list.as_ptr()]) }

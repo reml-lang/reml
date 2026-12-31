@@ -3,8 +3,8 @@
 use super::*;
 use reml_contracts::stdlib::{
     v3::{
-        collections_iter_catalog_contract, errors_catalog_contract, system_audit_catalog_contract,
-        RecordLayout, SurfaceDeclaration, TypeDeclarationKind,
+        collections_iter_catalog_contract, errors_catalog_contract, RecordLayout,
+        SurfaceDeclaration, TypeDeclarationKind,
     },
     PrimitiveType, TypeExpr,
 };
@@ -70,7 +70,6 @@ pub(super) enum SequenceRuntime {
     Fold,
     TryFold,
     TryCollect,
-    TryCollectAudited,
     CollectList,
     CollectSet,
     CollectMap,
@@ -145,7 +144,6 @@ impl SequenceRuntime {
             Self::Fold => "reml_iter_fold_propagating",
             Self::TryFold => "reml_iter_try_fold_propagating",
             Self::TryCollect => "reml_iter_try_collect_propagating",
-            Self::TryCollectAudited => "reml_iter_try_collect_audited",
             Self::CollectList => "reml_iter_collect_list_propagating",
             Self::CollectSet => "reml_iter_collect_set_propagating",
             Self::CollectMap => "reml_iter_collect_map_propagating",
@@ -249,17 +247,13 @@ static DIAGNOSTIC_LAYOUT: LazyLock<RecordLayout> = LazyLock::new(|| {
 static COLLECTOR_CONTRACT: LazyLock<CollectorContract> = LazyLock::new(|| {
     let mut records = BTreeMap::new();
     let mut tags = BTreeMap::new();
-    for entry in collections_iter_catalog_contract()
-        .surfaces
-        .into_iter()
-        .chain(system_audit_catalog_contract().surfaces)
-    {
+    for entry in collections_iter_catalog_contract().surfaces {
         let path = entry.canonical_path;
         match entry.declaration {
             SurfaceDeclaration::Type(declaration)
                 if matches!(
                     path.as_str(),
-                    "CollectOutcome" | "CollectFailure" | "CollectError" | "AuditEnvelope"
+                    "CollectOutcome" | "CollectFailure" | "CollectError"
                 ) =>
             {
                 if let TypeDeclarationKind::Record { fields } = declaration.declaration {
@@ -364,28 +358,6 @@ impl TypeTable {
         Ok(Some(match token {
             "CollectErrorKind" => ScalarType::CollectErrorKind,
             "Json" => ScalarType::AuditJson,
-            reml_contracts::stdlib::v3::AUDIT_ENVELOPE_TYPE => {
-                self.collector_record("AuditEnvelope", None)?
-            }
-            "AuditEnvelope" => {
-                let standard = self.collector_record(token, None)?;
-                if let Some(fields) = self.named_fields.get(token).cloned() {
-                    let source = self.record(fields, level)?;
-                    if let (ScalarType::Record(source), ScalarType::Record(standard)) =
-                        (source, standard)
-                    {
-                        let source = &self.records[source];
-                        let standard = &self.records[standard];
-                        // Match legacy MIR short names to standard layouts while preserving user-defined layouts.
-                        if source.len() != standard.len()
-                            || !source.iter().all(|field| standard.contains(field))
-                        {
-                            return Ok(None);
-                        }
-                    }
-                }
-                standard
-            }
             "CollectError" => self.collector_record(token, None)?,
             _ => return Ok(None),
         }))
@@ -472,10 +444,6 @@ impl Lowerer<'_> {
         };
         use SequenceRuntime::*;
 
-        let runtime = match (runtime, args.len()) {
-            (TryCollect, 5) => TryCollectAudited,
-            _ => runtime,
-        };
         let mut values = Vec::new();
         let mut types = Vec::new();
         for arg in args {
@@ -574,10 +542,10 @@ impl Lowerer<'_> {
                 &[1]
             }
             (
-                TryCollect | TryCollectAudited,
-                [Iter(element), builder, Closure(push), Closure(finish), audit @ ..],
+                TryCollect,
+                [Iter(element), builder, Closure(push), Closure(finish)],
                 ScalarType::Result(result),
-            ) if matches!(audit, [] | [ScalarType::Int(INT64)]) => {
+            ) => {
                 let (ScalarType::Result(input), ScalarType::Record(failure)) =
                     (table.sequence_elements[*element], table.results[result][1])
                 else {
@@ -731,12 +699,9 @@ impl Lowerer<'_> {
         } else {
             ty
         });
-        if matches!(runtime, TryCollect | TryCollectAudited) {
+        if matches!(runtime, TryCollect) {
             // The runtime consumes the builder. Clean up the original reference as an ordinary temporary.
             self.retain(arguments[1]);
-        }
-        if matches!(runtime, TryCollectAudited) {
-            arguments.push(self.constant(1, ScalarType::Int(INT64)));
         }
         let layout = if typed_collection_symbol(runtime.symbol()).is_some() {
             let result_ty =
@@ -759,13 +724,7 @@ impl Lowerer<'_> {
         let call = Operation::SequenceCall(result, runtime, arguments, layout);
         if matches!(
             runtime,
-            Fold | TryFold
-                | TryCollect
-                | TryCollectAudited
-                | CollectList
-                | ListFromIter
-                | CollectSet
-                | CollectMap
+            Fold | TryFold | TryCollect | CollectList | ListFromIter | CollectSet | CollectMap
         ) {
             self.call_operation(call)?;
         } else {

@@ -42,7 +42,6 @@ pub(crate) const ROUTES: &[GeneratedV3Route] = &[
     GeneratedV3Route { id: 3474748742337759410, surface_key: "value:std.io.fs.walk", canonical_path: "std.io.fs.walk", route: "direct_native", abi_key: Some("abi:value:std.io.fs.walk"), symbol: Some("reml_std_io_fs_walk"), hook_key: None },
     GeneratedV3Route { id: 15180380371835330269, surface_key: "value:std.io.fs.with_atomic_writer", canonical_path: "std.io.fs.with_atomic_writer", route: "direct_native", abi_key: Some("abi:value:std.io.fs.with_atomic_writer"), symbol: Some("reml_std_io_fs_with_atomic_writer_v1"), hook_key: None },
     GeneratedV3Route { id: 15075376846862910346, surface_key: "value:std.io.fs.write_atomic", canonical_path: "std.io.fs.write_atomic", route: "direct_native", abi_key: Some("abi:value:std.io.fs.write_atomic"), symbol: Some("reml_std_io_fs_write_atomic"), hook_key: None },
-    GeneratedV3Route { id: 12915156672734401103, surface_key: "value:std.io.log_io", canonical_path: "std.io.log_io", route: "direct_native", abi_key: Some("abi:value:std.io.log_io"), symbol: Some("reml_std_io_log_io"), hook_key: None },
     GeneratedV3Route { id: 13560302683996047544, surface_key: "value:std.io.open", canonical_path: "std.io.open", route: "direct_native", abi_key: Some("abi:value:std.io.open"), symbol: Some("reml_std_io_open"), hook_key: None },
     GeneratedV3Route { id: 2541513218362185911, surface_key: "value:std.io.print", canonical_path: "std.io.print", route: "direct_native", abi_key: Some("abi:value:std.io.print"), symbol: Some("reml_std_io_print"), hook_key: None },
     GeneratedV3Route { id: 10389951990677666365, surface_key: "value:std.io.println", canonical_path: "std.io.println", route: "direct_native", abi_key: Some("abi:value:std.io.println"), symbol: Some("reml_std_io_println"), hook_key: None },
@@ -102,19 +101,18 @@ pub(crate) struct GeneratedV3TypeLifecycle {
     pub drop_strategy: &'static str,
     pub retain_symbol: Option<&'static str>,
     pub release_symbol: Option<&'static str>,
-    pub backend_lowering_status: &'static str,
 }
 
 #[rustfmt::skip]
 pub(crate) const TYPE_LIFECYCLES: &[GeneratedV3TypeLifecycle] = &[
-    GeneratedV3TypeLifecycle { canonical_name: "std.io.BomHandling", source_name: "BomHandling", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-generic-arc-p13-009-io-aot" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.io.InvalidSequenceStrategy", source_name: "InvalidSequenceStrategy", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-generic-arc-p13-009-io-aot" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.io.BufferedReader", source_name: "BufferedReader", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-verified" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.io.File", source_name: "File", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "scope-release", retain_symbol: None, release_symbol: Some("reml_std_io_file_drop_v1"), backend_lowering_status: "connected-verified-function-provider-residual" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.io.Reader", source_name: "Reader", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-verified" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.io.TextDecodeOptions", source_name: "TextDecodeOptions", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-verified" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.io.TextEncodeOptions", source_name: "TextEncodeOptions", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-verified" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.io.Writer", source_name: "Writer", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref"), backend_lowering_status: "connected-verified" },
+    GeneratedV3TypeLifecycle { canonical_name: "std.io.BomHandling", source_name: "BomHandling", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.io.InvalidSequenceStrategy", source_name: "InvalidSequenceStrategy", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.io.BufferedReader", source_name: "BufferedReader", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.io.File", source_name: "File", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "scope-release", retain_symbol: None, release_symbol: Some("reml_std_io_file_drop_v1") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.io.Reader", source_name: "Reader", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.io.TextDecodeOptions", source_name: "TextDecodeOptions", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.io.TextEncodeOptions", source_name: "TextEncodeOptions", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.io.Writer", source_name: "Writer", carrier: "typed-arc", clone_strategy: "retain", drop_strategy: "last-owner-release", retain_symbol: Some("inc_ref"), release_symbol: Some("dec_ref") },
 ];
 
 pub(crate) fn resolve_type_lifecycle(

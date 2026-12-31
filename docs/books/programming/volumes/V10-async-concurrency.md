@@ -10,7 +10,7 @@
 
 本巻では並行処理を、同時に走る処理の数ではなく、複数の進行中の仕事が持つ契約として学びます。関数、Task、scheduler、取消、タイムアウト、channel、actor、ストリーム、backpressureを順に導入します。用語をAPI名だけで済ませず、各概念がどの状態を持ち、どのeventで状態が変わり、どこに失敗が現れるかを追います。継続教材は、V09の`session-report`を複数ファイルへ拡張した上限付きセッション pipelineです。入力を読み、解析し、集計し、結果を順序どおりに公開します。ただし同時実行数とqueue容量を制限し、取消し後に子taskを残しません。
 
-Remlの現行実装では、task、scope、timeout、bounded stream、actor channelと限定callback/ask sliceが公開MIRの主処理まで到達します。教材は`reml check`だけでなく`reml test --engine mir --report json`で`main_executed=true`、操作数、task/scope ID、pending数を確かめます。一方、nativeのstream constructor、actor callback bridgeは未接続経路をfail closedにし、MIR成功をnative、AOT、JIT、Wasmへ一般化しません。本書は型検査、engine実行、runtime責任層、対象targetを分けて表示します。
+Remlの現行実装では、task、scope、timeout、bounded stream、bounded channelが公開MIRの主処理まで到達します。教材は`reml check`だけでなく`reml test --engine mir --report json`で`main_executed=true`、操作数、task/scope ID、pending数を確かめます。一方、MIR成功をnative、AOT、JIT、Wasmへ一般化しません。本書は型検査、engine実行、runtime責任層、対象targetを分けて表示します。
 
 到達点は四つです。第一に、関数、Task、schedulerを別概念として説明し、spawnからjoinまでのresult 所有権を設計できます。第二に、構造化 concurrencyを使って子の生存期間を字句的スコープへ閉じ込め、取消と後始末をプロトコルとして扱えます。第三に、共有状態とメッセージ passingを比較し、channel、actor、ストリームのcapacityとbackpressureを決められます。第四に、競合を再現可能なテストへ変換し、throughputだけでなくlatency、公平性、資源上限を測定できます。
 
@@ -18,7 +18,7 @@ Remlの現行実装では、task、scope、timeout、bounded stream、actor chan
 
 並行処理を読むときは、まずTaskを箱として描き、親子関係、待機先、所有する資源を書き込みます。次に、実行順を一つだけ固定せず、二つのeventの順序が入れ替わる場合を考えます。どの順序でも不変条件が保たれ、成功・失敗・取消しの結果が一つだけ回収されることが目標です。
 
-現行性の表示にも注意してください。純粋模型3件に加え、spawn/join、scope、timeout、stream、actorの7教材が公開MIRで実行できます。各例は成功値だけでなく、二重join、timeout、capacity超過、empty/closed、resource limitを構造化結果として観測します。未選定のactor link/monitor/transportとnative未接続bridgeは境界のままです。
+現行性の表示にも注意してください。純粋模型3件に加え、spawn/join、scope、timeout、stream、channelの教材が公開MIRで実行できます。各例は成功値だけでなく、二重join、timeout、capacity超過、empty/closedを構造化結果として観測します。Actorは標準ライブラリの型ではありません。本書では、専用のTaskとchannelを組み合わせる設計として扱います。
 
 <!-- racpeh-current-edition-20260824 -->
 
@@ -812,38 +812,41 @@ channel設計ではメッセージ型だけでなく、producer数、consumer数
 
 対照例から「channel利用だけで共有状態がなくなると断定しない」という限界も説明できたら、「mailboxを持つActorへ進む」という次の問いへ移ります。
 
-### 9.2 現行 actor channel 公開面
+### 9.2 現行channel公開面
 
-<!-- book-example: V10-B005 -->
+`std.concurrency.channel`は、正のcapacityを持つFIFOのchannelを作ります。`bounded`は`Sender<T>`と`Receiver<T>`の組を返します。`try_send`と`try_receive`は待たずに結果を返し、`send`と`receive`は取消しの値を受け取って待ちます。`try_receive`の結果は、値がある`Item`、まだ空の`Pending`、閉じて空になった`Closed`の三つです。
+
+次の教材はcapacity 1でこれらの遷移を順に実行します。二件目の`try_send`は満杯のため失敗し、送れなかった値をエラーと一緒に返します。満杯を成功や黙示dropにしたり、空を値0へ潰したりしません。
+
+<!-- book-example: V10-E009 -->
 ```reml
-module Book.V10.ActorSurface
+module Book.V10.ChannelLifecycle
 
-use std.concurrency.actor as Actor
+use std.concurrency.channel as Channel
 
-fn identity_codec() -> Codec<int, int> {
-  "identity"
-}
-
-fn build() -> Result<(), AsyncError> {
-  match Actor.create_channel(4, identity_codec()) with
-    | Ok((sender, receiver)) -> {
-        let _: Result<(), AsyncError> = Actor.send(sender, 7)
-        let _: Result<int, AsyncError> = Actor.receive(receiver)
-        Ok(())
-      }
-    | Err(error) -> Err(error)
+fn is_pending(receiver: Receiver<int>) -> bool {
+  match Channel.try_receive(receiver) with
+    | Ok(TryReceiveState.Pending) -> true
+    | _ -> false
 }
 
 fn main() -> int {
-  0
+  let (sender, receiver) = Channel.bounded(1)
+  let accepted = Result.is_ok(Channel.try_send(sender, 7))
+  let rejected = Result.is_err(Channel.try_send(sender, 8))
+  let first = match Channel.try_receive(receiver) with
+    | Ok(TryReceiveState.Item(value)) -> value
+    | _ -> 0
+  let empty = is_pending(receiver)
+  Channel.close(sender)
+  let closed = !is_pending(receiver)
+  if accepted && rejected && first == 7 && empty && closed then 0 else 1
 }
 ```
 
-公開MIRのchannelは正のcapacity、identity codec、FIFOを扱い、満杯、open-empty、close、closed-emptyを区別します。`send`と`receive`の失敗carrierは`AsyncError`であり、満杯を成功や黙示dropにしたり、空を値0へ潰したりしません。次の教材はcapacity 1でこれらの遷移を順に実行します。
-
 #### 査読で確かめる
 
-「9.2 現行 actor channel 公開面」の査読では、API名や処理順をなぞるだけでは足りません。送信成功、満杯、受信側終了、channel終了を別状態にし、未処理メッセージの扱いを決めます。
+「9.2 現行channel公開面」の査読では、API名や処理順をなぞるだけでは足りません。送信成功、満杯、受信側終了、channel終了を別状態にし、未処理メッセージの扱いを決めます。
 
 1. 入力値と外部状態のうち、信頼してよいものはどれですか。
 2. 「送信、受信、終了処理、容量超過の契約を定める」という判断を、どの型または状態遷移が表しますか。
@@ -851,65 +854,26 @@ fn main() -> int {
 
 三問への答えが一つの因果関係になれば、「channel利用だけで共有状態がなくなる」という過剰な一般化を避けられます。次の査読対象は、mailboxを持つActorへ進むという接続です。
 
-<!-- racpeh-current-edition-20260824 -->
-<!-- book-example: V10-E009 -->
-```reml
-module Book.V10.ActorChannelLifecycle
-
-use std.concurrency.actor as Actor
-
-fn identity_codec() -> Codec<int, int> {
-  "identity"
-}
-
-fn main() -> int {
-  match Actor.create_channel(1, identity_codec()) with
-    | Err(_) -> 10
-    | Ok((sender, receiver)) ->
-        match Actor.send(sender, 7) with
-          | Ok(()) ->
-              match Actor.send(sender, 8) with
-                | Err(_) ->
-                    match Actor.receive(receiver) with
-                      | Ok(7) ->
-                          match Actor.receive(receiver) with
-                            | Err(_) ->
-                                match Actor.close_channel(sender) with
-                                  | Err(_) -> 11
-                                  | Ok(()) ->
-                                      match Actor.receive(receiver) with
-                                        | Err(_) -> 0
-                                        | _ -> 12
-                            | _ -> 13
-                      | _ -> 14
-                | _ -> 15
-          | _ -> 16
-}
-```
-
-### 9.3 Compile-fail: capacityの型
+### 9.3 Compile-fail: メッセージの型
 
 <!-- book-example: V10-F004 -->
 ```reml
-module Book.V10.ActorCapacityType
+module Book.V10.ChannelMessageType
 
-use std.concurrency.actor as Actor
-
-fn identity_codec() -> Codec<int, int> {
-  "identity"
-}
+use std.concurrency.channel as Channel
 
 fn main() -> int {
-  let _ = Actor.create_channel("four", identity_codec())
+  let (sender, receiver): (Sender<int>, Receiver<int>) = Channel.bounded(4)
+  let _ = Channel.try_send(sender, "seven")
   0
 }
 ```
 
-capacityはintでありstringではないため`type.mismatch`になります。型がintでも負数や過大値を許すとは限らず、ドメイン妥当性検査は別に必要です。この境界では、0をrendezvousとして扱うか拒否するか、メモリ予算から上限をどう決めるかもAPI契約に含めます。
+channelの型は`Sender<int>`なので、stringを送ると`type.mismatch`になります。型検査が守るのはメッセージの型だけです。capacityの型は合っていても、過大な値がメモリ予算を超えることは防げません。上限をどう決めるかは、設計の中で別に示します。
 
 #### 失敗から逆算する
 
-「9.3 Compile-fail: capacityの型」に関係する最後の操作から、処理を一段ずつ逆向きにたどります。送信成功、満杯、受信側終了、channel終了を別状態にし、未処理メッセージの扱いを決めます。
+「9.3 Compile-fail: メッセージの型」に関係する最後の操作から、処理を一段ずつ逆向きにたどります。送信成功、満杯、受信側終了、channel終了を別状態にし、未処理メッセージの扱いを決めます。
 
 各段階で失敗したときの返却値、公開済み状態、途中成果物、保持中資源を記録してください。その記録を正常経路と照合し、「送信、受信、終了処理、容量超過の契約を定める」という判断がソースコードのどこに現れるかを特定します。観測にはqueue長、送信結果、受信終了、順序を使います。
 
@@ -919,7 +883,7 @@ capacityはintでありstringではないため`type.mismatch`になります。
 
 senderがすべてdropされたとき、receiverはストリーム終端（end-of-stream）を観測できるべきです。空のqueueと閉じたqueueを同じ`None`で表す設計もありますが、一時的な空と永続的な終了（permanent end）を区別できなければ待ち続けてしまうという関係を押さえてください。send側もreceiverが閉じられた状態（closed）をエラーとして観測し、メッセージの所有権を呼び出し元へ戻すか破棄するかを決めます。
 
-複数producerのメッセージ順序は、各producer内だけ保証されるのか、全体としてFIFOなのでしょうか。この境界では、distributed transportを越えると重複（duplicate）や順序の入れ替え（reorder）も考慮すると説明できます。現行のin-memory narrow laneの性質を、そのままネットワークactorの保証へは拡張しません。
+複数producerのメッセージ順序は、各producer内だけ保証されるのか、全体としてFIFOなのでしょうか。この境界では、distributed transportを越えると重複（duplicate）や順序の入れ替え（reorder）も考慮すると説明できます。同じプロセスの中で動くchannelの性質を、そのままネットワーク越しの配送の保証へは拡張しません。
 
 #### 読み解きの焦点
 
@@ -970,15 +934,17 @@ actor referenceはlocationや生存期間を隠すハンドルになり得ると
 
 対照例から「Actorなら競合も重複処理もないと考えない」という限界も説明できたら、複数値の流れと需要を扱うという次の問いへ進みます。
 
-### 10.2 現行 spawn/askの限定
+### 10.2 Taskとchannelで組み立てる
 
-在庫の問い合わせは商品コードと専用の返信先 `ReplyTo<int>` を渡します。actorは在庫数を `Actor.reply` で返し、呼び出し側の `ask` はその値を受け取ります。`ask_with` は受け取った在庫数に変換関数を1回適用します。`tell` は通知を届け、処理の完了を待つ場合は `ReplyTo<Unit>` を持つ要求を使います。
+標準ライブラリにActorの型はありません。Actorの性質は、Taskとchannelで組み立てられます。一つのTaskだけがメッセージを受け取り、状態を持ちます。channelがmailboxにあたり、返信はメッセージに入れた専用のchannelで受け取ります。
 
-返信の受付は1回です。期限が過ぎると `Timeout`、応答前にactorが停止すると `ActorStopped` を返します。異なる要求の返信が順不同で届いても、それぞれの要求元へ返ります。
+次の在庫の問い合わせでは、`StockRequest`に商品コードと返信先の`Sender<int>`を入れます。`serve`は要求を一件ずつ処理し、在庫数を返信先へ送ります。`ask`は容量1の返信用channelを作り、要求を送って返事を待ちます。要求ごとに返信先が違うので、返信の順番が入れ替わっても取り違えません。
+
+最後に`Channel.close`で受付を閉じると、`serve`は残りの要求を処理してから終わります。`scope`は、担当のTaskが終わるまで先へ進みません。待つ操作には`Task.cancellation`で得た取消しの値を渡し、scopeが取り消されたときに待ち続けないようにします。
 
 #### 査読で確かめる
 
-「10.2 現行 spawn/askの限定」の査読では、API名や処理順をなぞるだけでは足りません。この語や判断を単独で暗記せず、直前の入力が何で、どの判断を経て、何を観測できるかという関係で読みます。
+「10.2 Taskとchannelで組み立てる」の査読では、API名や処理順をなぞるだけでは足りません。この語や判断を単独で暗記せず、直前の入力が何で、どの判断を経て、何を観測できるかという関係で読みます。
 
 1. 入力値と外部状態のうち、信頼してよいものはどれですか。
 2. 「mailbox、状態所有者、再起動範囲を分ける」という判断を、どの型または状態遷移が表しますか。
@@ -986,44 +952,48 @@ actor referenceはlocationや生存期間を隠すハンドルになり得ると
 
 三問への答えが一つの因果関係になれば、「Actorなら競合も重複処理もないと考えない」という判断基準を適用できます。次の査読対象は、複数値の流れと需要を扱うという接続です。
 
-<!-- racpeh-current-edition-20260824 -->
 <!-- book-example: V10-E010 -->
 ```reml
-module Book.V10.ActorCallbacksAsk
+module Book.V10.RequestReply
 
-use std.concurrency.actor as Actor
-use std.time.duration as Duration
+use std.concurrency.channel as Channel
+use std.concurrency.task as Task
 
-type InventoryMessage = GetStock(string, ReplyTo<int>) | Notice(string)
+type StockRequest = { sku: string, reply_to: Sender<int> }
 
-fn on_message(message: InventoryMessage, stock: int, _context: ActorContext) -> () {
-  match message with
-    | GetStock(sku, reply_to) -> {
-        let quantity = if sku == "A-17" then stock else 0
-        let _ = Actor.reply(reply_to, quantity)
-        ()
+fn serve(requests: Receiver<StockRequest>, stop: Cancellation) -> () {
+  match Channel.receive(requests, stop) with
+    | Ok(Some(request)) -> {
+        let quantity = if request.sku == "A-17" then 7 else 0
+        let _ = Channel.send(request.reply_to, quantity, stop)
+        serve(requests, stop)
       }
-    | Notice(_) -> ()
+    | _ -> ()
+}
+
+fn ask(service: Sender<StockRequest>, sku: string, stop: Cancellation) -> Option<int> {
+  let (reply_to, reply) = Channel.bounded(1)
+  match Channel.send(service, { sku: sku, reply_to: reply_to }, stop) with
+    | Err(_) -> None
+    | Ok(_) -> match Channel.receive(reply, stop) with
+      | Ok(quantity) -> quantity
+      | Err(_) -> None
 }
 
 fn main() -> int {
-  let system = Actor.in_memory_system()
-  match Actor.spawn_actor(system, () => 7, on_message) with
-    | Err(_) -> 10
-    | Ok(inventory) -> {
-        let timeout = Duration.from_millis(300)
-        let asked = Actor.ask(inventory, reply_to => GetStock("A-17", reply_to), timeout)
-        let transformed = Actor.ask_with(
-          inventory,
-          reply_to => GetStock("A-17", reply_to),
-          quantity => Ok(quantity + 1),
-          timeout
-        )
-        let told = Actor.tell(inventory, Notice("在庫を確認した"))
-        match (asked, transformed, told) with
-          | (Ok(7), Ok(8), Ok(())) -> 0
-          | _ -> 12
-      }
+  let (service, requests) = Channel.bounded(4)
+  let answers = scope jobs {
+    let stop = Task.cancellation(jobs)
+    let worker = spawn serve(requests, stop)
+    let known = ask(service, "A-17", stop)
+    let unknown = ask(service, "B-02", stop)
+    Channel.close(service)
+    join worker
+    (known, unknown)
+  }
+  match answers with
+    | (Some(7), Some(0)) -> 0
+    | _ -> 1
 }
 ```
 
@@ -1088,43 +1058,27 @@ collection は要素集合がすでに存在する値として扱えるのが判
 ```reml
 module Book.V10.StreamSurface
 
-use std.concurrency.resource
+use std.concurrency.stream as Stream
 
 fn build() -> AsyncStream<int> {
   let values: List<int> = [0, 1, 2, 3]
-  let stream = std.concurrency.stream.from_iter(values)
   let plan: ExecutionPlan = {
     strategy: ExecutionStrategy.Serial,
     backpressure: BackpressurePolicy.DropOldest,
     error: ErrorPropagationPolicy.FailFast,
     scheduling: SchedulingPolicy.Auto,
   }
-  let limits: ResourceLimitSet =
-    std.concurrency.resource.resource_limit_set.new(
-      match std.concurrency.resource.memory_limit.mebibytes(64) with
-      | Ok(limit) -> Some(limit)
-      | Err(_) -> None,
-      match std.concurrency.resource.cpu_quota.cores(1) with
-      | Ok(quota) -> Some(quota)
-      | Err(_) -> None
-    )
-  std.concurrency.stream.with_resource_limits(
-    std.concurrency.stream.with_plan(stream, plan),
-    limits
-  )
+  Stream.with_plan(Stream.from_iter(values), plan)
 }
 
 fn main() -> int {
-  let stream: AsyncStream<int> = build()
-  match std.concurrency.stream.request(stream, 1, 2) with
-    | Ok(batch) ->
-        if std.concurrency.stream.stream_batch.max_buffered(batch) <= 2 then 0
-        else 1
+  match Stream.request(build(), 1, 2) with
+    | Ok(batch) -> if Stream.stream_batch.max_buffered(batch) <= 2 then 0 else 1
     | Err(_) -> 2
 }
 ```
 
-有限配列からストリームを作り、需要0で現在の状態を照会できます。次の例では、最初の照会で5件が残り、廃棄は0件です。容量2で先読みすると、`DropOldest` が先頭の3件を廃棄します。その後の受信で `4` と `5` が得られます。保持量の上限を超えると `ResourceLimitExceeded`、閉鎖後に要求すると `InvalidStreamState` を返します。
+有限配列からストリームを作り、需要0で現在の状態を照会できます。次の例では、最初の照会で5件が残り、廃棄は0件です。容量2で先読みすると、`DropOldest` が先頭の3件を廃棄します。その後の受信で `4` と `5` が得られます。閉鎖後に要求すると `InvalidStreamState` を返します。
 
 #### 査読で確かめる
 
@@ -1175,29 +1129,6 @@ fn main() -> int {
           | _ -> 7
       else 8
     | _ -> 9
-}
-```
-
-<!-- book-example: V10-E008 -->
-```reml
-module Book.V10.StreamResourceLimit
-
-use std.concurrency.resource
-
-fn main() -> int {
-  let source: List<int> = [10, 20]
-  let stream = std.concurrency.stream.from_iter(source)
-  let memory = std.concurrency.resource.memory_limit.hard(1)
-  let limits = std.concurrency.resource.resource_limit_set.new(
-    match memory with
-    | Ok(limit) -> Some(limit)
-    | Err(_) -> None,
-    None
-  )
-  let limited = std.concurrency.stream.with_resource_limits(stream, limits)
-  match std.concurrency.stream.request(limited, 1, 2) with
-    | Err(_) -> 0
-    | Ok(_) -> 1
 }
 ```
 
@@ -2810,6 +2741,6 @@ publisher Pが一時報告を同期している最中にshutdown 期限へ達し
 
 章を読み終えた時点で「API暗記だけで学習完了にしない」と言い切れることも重要です。最後の節からは、分冊横断査読とPDF QAへ進むという問いへ進みます。
 
-## 型付き実行グラフの設定と資源
+## 型付き実行グラフの設定
 
-V13で扱う型付き実行グラフは、`PlanRunOptions` で実行方針と資源上限を受け取ります。MIRランナーは対応する設定とCapabilityを最初のノードの前に検査し、ノードを直列に進めます。通信の設計を並行実行へ広げる場合は、この巻のchannel、取消し、逆圧の契約を個別に照合します。
+V13で扱う型付き実行グラフは、`PlanRunOptions` で実行方針を受け取ります。MIRランナーは対応する設定とCapabilityを最初のノードの前に検査し、ノードを直列に進めます。通信の設計を並行実行へ広げる場合は、この巻のchannel、取消し、逆圧の契約を個別に照合します。

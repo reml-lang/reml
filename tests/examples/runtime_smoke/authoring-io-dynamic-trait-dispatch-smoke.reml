@@ -2,7 +2,7 @@ module Runtime.Smoke.AuthoringIoDynamicTraitDispatch
 use std.io as IO
 
 fn exact<R: Reader>(reader: R, size: int) -> Result<bytes, IoError> !{io, write} { reader.read_exact(size) }
-fn main() -> int !{io, write, io_blocking, mem, panic, read} {
+fn main() -> int !{io, write, io.blocking, mem, panic, read} {
   match IO.reader_open("input.txt") with
   | Err(_) -> 1
   | Ok(reader) -> {

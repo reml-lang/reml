@@ -2,6 +2,8 @@
 
 > **2026-09-21 current差分:** runtime capability検証の現行名は `CapabilityRequirementSet` / `verify_requirement_set` である。旧名を持つABI/aliasは撤去対象で、embedding mapと明示DSL exportはgraphから独立して維持する。
 
+> **2026年12月の変更。** アクター、監査の型、設定の互換、環境情報の照会の公開 APIは、標準ライブラリを三層に分けたときに外しました。該当する節は、当時のソースの解説として残しています。現在の公開 API は [標準ライブラリの保守](../../../../libraries/std/maintenance.md) を参照してください。
+
 ## Runtimeを「標準関数の置き場」ではなく信頼境界として読む
 
 V11では、共有MIRがtarget固有のLLVM IRへ変わり、検証されたときだけruntimeとlinkされるところまでを読みました。本巻ではlinkの反対側へ立ちます。backendが`reml_*` symbolをcallした先で、raw pointerはどのようにRust値へ変わり、どのauthorityが必要かを誰が判定し、OS/plugin operationの成功と失敗をどの形式で返し、何をauditへ残すのか。これがruntime coreの問いです。

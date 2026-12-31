@@ -158,22 +158,6 @@ impl Machine<'_> {
                     "observe_bytes argument mismatch",
                 )),
             },
-            "std.parse.cst.run_with_cst" | "std.parse.cst.run_with_cst_shared" => {
-                match args.as_slice() {
-                    [MirValue::Parser(parser), MirValue::String(source), MirValue::Constructor { name, args: config }]
-                        if name == "RunConfig" =>
-                    {
-                        let value = self.run_parser_with_cst(parser, source, config)?;
-                        self.allocate(value)
-                    }
-                    _ => Err(at_expr(
-                        &self.program.functions[function].wire.name,
-                        expr,
-                        "execution.mir.type_contract_missing",
-                        "std.parse.cst.run_with_cst argument mismatch",
-                    )),
-                }
-            }
             "std.parse.diagnostics_first_message" => match args.as_slice() {
                 [MirValue::Record(result)] => {
                     let message = result

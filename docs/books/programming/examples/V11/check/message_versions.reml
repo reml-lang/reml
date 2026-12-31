@@ -1,0 +1,35 @@
+module Book.V11.MessageVersions
+
+use std.encode.json as Json
+
+type Session = { title: string, minutes: int }
+
+fn read_session(text: string) -> Option<Session> {
+  let document = match Json.parse(text) with
+    | Ok(value) -> value
+    | Err(_) -> return None
+  let title = try Option.and_then(Json.get(document, "title"), Json.as_string)
+  let version = try Option.and_then(Json.get(document, "version"), Json.as_int)
+  if version == 1 then {
+    let hours = try Option.and_then(Json.get(document, "hours"), Json.as_int)
+    Some({ title: title, minutes: hours * 60 })
+  } else if version == 2 then {
+    let minutes = try Option.and_then(Json.get(document, "minutes"), Json.as_int)
+    Some({ title: title, minutes: minutes })
+  } else {
+    None
+  }
+}
+
+fn minutes(text: string) -> int {
+  match read_session(text) with
+    | Some(session) -> session.minutes
+    | .None -> -1
+}
+
+fn main() -> int {
+  let old = minutes(r#"{"version":1,"title":"Reml","hours":2}"#)
+  let next = minutes(r#"{"version":2,"title":"Reml","minutes":45,"note":"evening"}"#)
+  let unknown = minutes(r#"{"version":3,"title":"Reml"}"#)
+  if old == 120 && next == 45 && unknown == -1 then 0 else 1
+}

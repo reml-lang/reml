@@ -377,8 +377,6 @@ pub(in super::super::super) fn apply_std_parse_execution(
     for canonical in [
         "std.parse.run",
         "std.parse.run_partial",
-        "std.parse.cst.run_with_cst",
-        "std.parse.cst.run_with_cst_shared",
         "std.parse.run_tokens",
         "std.parse.observe",
         "std.parse.diagnostics_first_message",
@@ -1438,7 +1436,7 @@ pub(in super::super::super) fn apply_std_parse_lexer_literals(
     )?;
     registry.register(
         "std.parse.warn_confusable",
-        Scheme::simple(Type::arrow(vec![str_ty.clone()], unit)).with_effects(["audit"]),
+        Scheme::simple(Type::arrow(vec![str_ty.clone()], unit)).with_effects(["diagnostic"]),
     )?;
     registry.register(
         "std.parse.numeric_overflow_error",

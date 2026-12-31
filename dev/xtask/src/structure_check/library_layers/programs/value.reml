@@ -1,0 +1,14 @@
+use std.collections.list as List
+use std.encode.json as Json
+use std.math as Math
+use std.math.linear as Linear
+use std.text as Text
+
+fn main() -> int {
+  let up = Linear.Vec3 { x: 0.0, y: Math.abs(-1.0), z: 0.0 }
+  let size = Text.len("ab") + List.len([1, 2])
+  let json = match Json.parse("[1]") with
+    | Ok(_) -> 1
+    | Err(_) -> 0
+  if up.y == 1.0 && size == 4 && json == 1 then 0 else 1
+}

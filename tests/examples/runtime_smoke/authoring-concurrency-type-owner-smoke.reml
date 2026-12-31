@@ -6,13 +6,12 @@ fn origin_code(value: AsyncErrorOrigin) -> int {
   match value with
   | AsyncErrorOrigin.Task -> 0
   | AsyncErrorOrigin.Channel -> 1
-  | AsyncErrorOrigin.Actor -> 2
-  | AsyncErrorOrigin.Scheduler -> 3
-  | AsyncErrorOrigin.Timer -> 4
-  | AsyncErrorOrigin.Capability(_) -> 5
-  | AsyncErrorOrigin.Ffi -> 6
-  | AsyncErrorOrigin.Config -> 7
-  | AsyncErrorOrigin.External(_) -> 8
+  | AsyncErrorOrigin.Scheduler -> 2
+  | AsyncErrorOrigin.Timer -> 3
+  | AsyncErrorOrigin.Capability(_) -> 4
+  | AsyncErrorOrigin.Ffi -> 5
+  | AsyncErrorOrigin.Config -> 6
+  | AsyncErrorOrigin.External(_) -> 7
 }
 
 fn backoff_code(value: BackoffStrategy) -> int {
@@ -41,7 +40,7 @@ fn main() -> int {
   let retained_policy = policy
   let kind = AsyncErrorKind.Timeout
   let pressure = BackpressurePolicy.Drop
-  let ok = origin_code(retained_origin) == 5 && backoff_code(retained_backoff) == 1 && policy_code(retained_policy) == 1
+  let ok = origin_code(retained_origin) == 4 && backoff_code(retained_backoff) == 1 && policy_code(retained_policy) == 1
   let _ = kind
   let _ = pressure
   println(label)

@@ -18,7 +18,7 @@ fn emit(event: LogEvent) -> Result<(), LogError> !{observe} {
   Log.emit(event)
 }
 
-fn flush(deadline: Deadline) -> Result<(), LogError> !{observe, io_async} {
+fn flush(deadline: Deadline) -> Result<(), LogError> !{observe, io.async} {
   Log.flush(deadline)
 }
 

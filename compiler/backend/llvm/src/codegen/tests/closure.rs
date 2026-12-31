@@ -146,60 +146,6 @@ fn platform_profile_generic_abi_keeps_logical_arguments_separate_from_descriptor
 }
 
 #[test]
-fn binding_encode_type_ref_emits_generic_refcount_operations() {
-    let (_codegen, mut builder) = test_builder();
-    let original = MirPattern {
-        ty: None,
-        kind: MirPatternKind::Var {
-            name: "original".into(),
-        },
-    };
-    let copied = MirPattern {
-        ty: None,
-        kind: MirPatternKind::Var {
-            name: "copied".into(),
-        },
-    };
-    let moved = bind_pattern_operand(
-        &original,
-        "%fresh".into(),
-        "ptr".into(),
-        Some("TypeRef<Json>"),
-        false,
-        &mut builder,
-    );
-    let retained = bind_pattern_operand(
-        &copied,
-        "%fresh".into(),
-        "ptr".into(),
-        Some("TypeRef<Json>"),
-        true,
-        &mut builder,
-    );
-    let released = emit_current_scope_managed_releases(None, &mut builder);
-    assert!(!format!("{moved:?}").contains("inc_ref"));
-    assert_eq!(format!("{retained:?}").matches("inc_ref").count(), 1);
-    assert_eq!(format!("{released:?}").matches("dec_ref").count(), 2);
-}
-
-#[test]
-fn db_migration_releases_its_residual_return_value_as_a_generic_reml_arc() {
-    for value_type in [
-        "Table<Str, Json>",
-        "Result<Unit, ValidationError>",
-        "Result<Str, MigrationError>",
-    ] {
-        let (_codegen, mut builder) = test_builder();
-        let released = builder.release_discarded_owned_value("%migration_result", Some(value_type));
-        assert_eq!(
-            format!("{released:?}").matches("dec_ref").count(),
-            1,
-            "{value_type} must use the generic Reml ARC drop path"
-        );
-    }
-}
-
-#[test]
 fn closure_bindings_move_fresh_values_retain_copies_and_release_both_owners() {
     let (_codegen, mut builder) = test_builder();
     let original = MirPattern {
@@ -240,7 +186,7 @@ fn closure_bindings_move_fresh_values_retain_copies_and_release_both_owners() {
 }
 
 #[test]
-fn managed_cli_inspect_graphics_and_capability_types_keep_typed_record_ownership() {
+fn managed_cli_and_graphics_types_keep_typed_record_ownership() {
     let (_codegen, mut builder) = test_builder();
     let types = [
         (
@@ -252,17 +198,6 @@ fn managed_cli_inspect_graphics_and_capability_types_keep_typed_record_ownership
         ("GuiError", "inc_ref", "dec_ref"),
         ("GpuError", "inc_ref", "dec_ref"),
         ("MediaError", "inc_ref", "dec_ref"),
-        ("ExecutionMetricsScope", "inc_ref", "dec_ref"),
-        (
-            "MetricsRegistry",
-            "reml_std_system_inspect_metrics_registry_retain_v1",
-            "reml_std_system_inspect_metrics_registry_release_v1",
-        ),
-        ("ResourceLimitDigest", "inc_ref", "dec_ref"),
-        ("CapabilityError", "inc_ref", "dec_ref"),
-        ("CapabilityHandle", "inc_ref", "dec_ref"),
-        ("CapabilityDescriptor", "inc_ref", "dec_ref"),
-        ("CapabilityProvider", "inc_ref", "dec_ref"),
     ];
     for (index, (source_ty, retain_symbol, _)) in types.iter().enumerate() {
         let original = MirPattern {
@@ -306,125 +241,6 @@ fn managed_cli_inspect_graphics_and_capability_types_keep_typed_record_ownership
     );
     for (source_ty, _, release_symbol) in types {
         assert!(released.contains(release_symbol), "{source_ty}: {released}");
-    }
-}
-
-#[test]
-fn generic_config_lowers_static_type_identity_as_a_hidden_argument() {
-    let (_codegen, mut builder) = test_builder();
-    let values = [
-        (1, "AppConfig", "old"),
-        (2, "AppConfig", "new"),
-        (3, "Schema<AppConfig>", "schema"),
-        (4, "ChangeSet", "diff"),
-        (5, "Int", "old_int"),
-        (6, "Int", "new_int"),
-        (7, "Schema<Int>", "int_schema"),
-        (8, "Path", "path"),
-        (9, "BufferedReader<Reader>", "reader"),
-    ]
-    .map(|(id, ty, summary)| MirExpr {
-        id,
-        span: None,
-        ty: ty.into(),
-        std_api_id: None,
-        runtime_call_id: None,
-        kind: MirExprKind::Identifier {
-            summary: summary.into(),
-        },
-    });
-    let expr_map = values
-        .iter()
-        .map(|expr| (expr.id, expr))
-        .collect::<HashMap<_, _>>();
-    let compare = emit_builtin_call(
-        BuiltinCallKind::ConfigCompare,
-        &[1, 2, 3],
-        &expr_map,
-        &mut builder,
-    )
-    .expect("config compare witness lowering");
-    let apply = emit_builtin_call(
-        BuiltinCallKind::ConfigApplyDiff,
-        &[1, 4, 3],
-        &expr_map,
-        &mut builder,
-    )
-    .expect("config apply witness lowering");
-    let type_id = stable_runtime_type_id("AppConfig").to_string();
-    let compare = compare
-        .instrs
-        .iter()
-        .map(LlvmInstr::describe)
-        .collect::<Vec<_>>()
-        .join("\n");
-    let apply = apply
-        .instrs
-        .iter()
-        .map(LlvmInstr::describe)
-        .collect::<Vec<_>>()
-        .join("\n");
-    assert!(compare.contains("@reml_std_system_config_compare"));
-    assert!(apply.contains("@reml_std_system_config_apply_diff"));
-    assert!(compare.contains(&format!("i64 {type_id}")), "{compare}");
-    assert!(apply.contains(&format!("i64 {type_id}")), "{apply}");
-
-    let scalar_compare = emit_builtin_call(
-        BuiltinCallKind::ConfigCompare,
-        &[5, 6, 7],
-        &expr_map,
-        &mut builder,
-    )
-    .expect("scalar config compare witness lowering");
-    let scalar_compare = scalar_compare
-        .instrs
-        .iter()
-        .map(LlvmInstr::describe)
-        .collect::<Vec<_>>()
-        .join("\n");
-    let call = scalar_compare
-        .find("@reml_std_system_config_compare")
-        .expect("compare call");
-    let cleanup = &scalar_compare[call..];
-    assert_eq!(
-        cleanup.matches("call void @dec_ref").count(),
-        3,
-        "{cleanup}"
-    );
-
-    for (kind, args, symbol) in [
-        (
-            BuiltinCallKind::ConfigLoad,
-            &[8, 3][..],
-            "reml_std_system_config_load",
-        ),
-        (
-            BuiltinCallKind::ConfigParseYamlStream,
-            &[9, 3][..],
-            "reml_std_system_config_parse_yaml_stream",
-        ),
-        (
-            BuiltinCallKind::ConfigValidate,
-            &[1, 3][..],
-            "reml_std_system_config_validate",
-        ),
-    ] {
-        let emitted = emit_builtin_call_with_result(
-            kind,
-            args,
-            &expr_map,
-            &mut builder,
-            Some("Result<AppConfig, Diagnostic>"),
-        )
-        .expect("config load/parse/validate witness lowering");
-        let rendered = emitted
-            .instrs
-            .iter()
-            .map(LlvmInstr::describe)
-            .collect::<Vec<_>>()
-            .join("\n");
-        assert!(rendered.contains(&format!("@{symbol}")), "{rendered}");
-        assert!(rendered.contains(&format!("i64 {type_id}")), "{rendered}");
     }
 }
 

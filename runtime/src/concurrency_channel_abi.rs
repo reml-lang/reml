@@ -1,20 +1,17 @@
 //! Typed channel endpoint and queue ownership, native entry points, and borrowed views.
 use super::{
-    config_string_from_value, dec_ref, inc_ref, p50_cancellation_requested, reml_adt_new,
-    reml_foreign_owner_new, reml_foreign_owner_payload, reml_get_type_tag, reml_result_ok_payload,
-    reml_tuple_from, REML_TAG_FOREIGN_OWNER,
+    dec_ref, inc_ref, p50_cancellation_requested, reml_adt_new, reml_foreign_owner_new,
+    reml_foreign_owner_payload, reml_get_type_tag, reml_result_ok_payload, reml_tuple_from,
+    REML_TAG_FOREIGN_OWNER,
 };
 use crate::async_error_abi::{p50_receive_error, p50_send_error};
 use crate::runtime::async_scheduler::worker_for_sync_wait;
-use reml_contracts::channel_metrics::{
-    ChannelMeasurements, ChannelObservations, MetricOptions, Subscription,
-};
 use std::{
     collections::VecDeque,
     ffi::c_void,
     sync::{
         atomic::{AtomicUsize, Ordering},
-        Arc, Condvar, Mutex, Weak,
+        Arc, Condvar, Mutex,
     },
     time::Duration,
 };
@@ -32,7 +29,6 @@ struct RuntimeP50ChannelInner {
     queue: VecDeque<usize>,
     closed: bool,
     receiver_alive: bool,
-    observations: ChannelObservations,
 }
 
 pub(super) struct RuntimeP50ChannelState {
@@ -86,7 +82,6 @@ impl Drop for RuntimeP50ChannelEndpoint {
                 inner.receiver_alive = false;
                 inner.closed = true;
                 let unread = std::mem::take(&mut inner.queue);
-                inner.observations.discarded(unread.len());
                 self.state.changed.notify_all();
                 drop(inner);
                 for value in unread {
@@ -132,7 +127,6 @@ pub extern "C" fn reml_std_concurrency_channel_bounded(capacity: i64) -> *mut c_
             queue: VecDeque::new(),
             closed: false,
             receiver_alive: true,
-            observations: ChannelObservations::default(),
         }),
         changed: Condvar::new(),
     });
@@ -188,7 +182,7 @@ pub extern "C" fn reml_std_concurrency_channel_send(
         .inner
         .lock()
         .expect("P50 channel mutex poisoned");
-    send_borrowed_value(&mut inner, &endpoint.state, value, true)
+    send_borrowed_value(&mut inner, &endpoint.state, value)
 }
 
 #[export_name = "reml_std_concurrency_channel_receive"]
@@ -206,13 +200,12 @@ pub extern "C" fn reml_std_concurrency_channel_receive(
     };
     let state = &endpoint.state;
     let mut inner = state.inner.lock().expect("P50 channel mutex poisoned");
-    let started = observation_time(&inner);
-    if let Some(result) = receive_queued_value(&mut inner, cancellation, started) {
+    if let Some(result) = receive_queued_value(&mut inner, cancellation) {
         return result;
     }
     let Ok(_worker) = worker_for_sync_wait() else {
         return unsafe {
-            p50_receive_error(13, "チャネル受信の待機用ワーカーを確保できません")
+            p50_receive_error(12, "チャネル受信の待機用ワーカーを確保できません")
         };
     };
     loop {
@@ -221,7 +214,7 @@ pub extern "C" fn reml_std_concurrency_channel_receive(
             .changed
             .wait_timeout(inner, Duration::from_millis(5))
             .expect("P50 channel mutex poisoned");
-        if let Some(result) = receive_queued_value(&mut inner, cancellation, started) {
+        if let Some(result) = receive_queued_value(&mut inner, cancellation) {
             return result;
         }
     }
@@ -239,8 +232,7 @@ pub extern "C" fn reml_std_concurrency_channel_try_receive(receiver: *mut c_void
         .inner
         .lock()
         .expect("P50 channel mutex poisoned");
-    let started = observation_time(&inner);
-    let (tag, payload) = match pop_observed(&mut inner, started) {
+    let (tag, payload) = match inner.queue.pop_front() {
         Some(value) => (TRY_RECEIVE_ITEM, value as *mut c_void),
         None if inner.closed => (TRY_RECEIVE_CLOSED, std::ptr::null_mut()),
         None => (TRY_RECEIVE_PENDING, std::ptr::null_mut()),
@@ -252,83 +244,12 @@ pub extern "C" fn reml_std_concurrency_channel_try_receive(receiver: *mut c_void
     }
 }
 
-pub(super) fn actor_receive_now(receiver: *mut c_void) -> *mut c_void {
-    let Some(endpoint) =
-        p50_channel_endpoint_from_value(receiver, RuntimeP50ChannelEndpointKind::Receiver)
-    else {
-        return unsafe { p50_receive_error(9, "invalid channel receiver") };
-    };
-    let mut inner = endpoint
-        .state
-        .inner
-        .lock()
-        .expect("P50 channel mutex poisoned");
-    let started = observation_time(&inner);
-    match pop_observed(&mut inner, started) {
-        Some(value) => unsafe { reml_result_ok_payload(value as *mut c_void) },
-        None if inner.closed => unsafe { p50_receive_error(8, "channel is closed") },
-        None => unsafe { p50_receive_error(7, "channel is empty") },
-    }
-}
-
 #[export_name = "reml_std_concurrency_channel_try_send"]
 pub extern "C" fn reml_std_concurrency_channel_try_send(
     sender: *mut c_void,
     value: *mut c_void,
 ) -> *mut c_void {
     reml_std_concurrency_channel_send(sender, value, std::ptr::null_mut())
-}
-
-#[export_name = "reml_std_concurrency_actor_create_channel"]
-pub extern "C" fn reml_std_concurrency_actor_create_channel(
-    capacity: i64,
-    codec: *mut c_void,
-) -> *mut c_void {
-    let identity = unsafe { config_string_from_value(codec) }
-        .ok()
-        .flatten()
-        .is_some_and(|codec| codec == "identity");
-    if !identity {
-        return unsafe { p50_receive_error(10, "unsupported actor channel codec") };
-    }
-    let endpoints = reml_std_concurrency_channel_bounded(capacity);
-    if endpoints.is_null() {
-        unsafe { p50_receive_error(4, "channel capacity must be positive") }
-    } else {
-        unsafe { reml_result_ok_payload(endpoints) }
-    }
-}
-
-#[export_name = "reml_std_concurrency_actor_send"]
-pub extern "C" fn reml_std_concurrency_actor_send(
-    sender: *mut c_void,
-    message: *mut c_void,
-) -> *mut c_void {
-    let result = if let Some(endpoint) =
-        p50_channel_endpoint_from_value(sender, RuntimeP50ChannelEndpointKind::Sender)
-    {
-        let mut inner = endpoint
-            .state
-            .inner
-            .lock()
-            .expect("P50 channel mutex poisoned");
-        send_borrowed_value(&mut inner, &endpoint.state, message, false)
-    } else {
-        unsafe { p50_receive_error(9, "invalid channel sender") }
-    };
-    unsafe { dec_ref(message) };
-    result
-}
-
-#[export_name = "reml_std_concurrency_actor_close_channel"]
-pub extern "C" fn reml_std_concurrency_actor_close_channel(sender: *mut c_void) -> *mut c_void {
-    let Some(endpoint) =
-        p50_channel_endpoint_from_value(sender, RuntimeP50ChannelEndpointKind::Sender)
-    else {
-        return unsafe { p50_receive_error(9, "invalid channel sender") };
-    };
-    endpoint.state.close();
-    unsafe { reml_result_ok_payload(std::ptr::null_mut()) }
 }
 
 /// Borrows an endpoint without retaining its `Arc` or taking another queue lock.
@@ -359,19 +280,6 @@ impl ChannelEndpointView<'_> {
             changed: &self.endpoint.state.changed,
         }
     }
-
-    pub(super) fn metrics_source(&self) -> Weak<RuntimeP50ChannelState> {
-        Arc::downgrade(&self.endpoint.state)
-    }
-
-    pub(super) fn subscribe_metrics(
-        &self,
-        options: MetricOptions,
-    ) -> crate::time::TimeResult<Subscription> {
-        let mut inner = self.endpoint.state.inner.lock().unwrap();
-        let started = crate::time::instant_now()?.total_nanoseconds();
-        Ok(inner.observations.subscribe(options, started))
-    }
 }
 
 /// Queue access boundary. The caller retains the guard until the native result is built.
@@ -383,8 +291,7 @@ pub(super) struct ChannelQueueGuard<'a> {
 
 impl ChannelQueueGuard<'_> {
     pub(super) fn pop_owned(&mut self) -> Option<usize> {
-        let started = observation_time(&self.inner);
-        pop_observed(&mut self.inner, started)
+        self.inner.queue.pop_front()
     }
     pub(super) fn is_closed(&self) -> bool {
         self.inner.closed
@@ -399,46 +306,13 @@ impl ChannelQueueGuard<'_> {
         self.capacity
     }
     pub(super) fn push_owned(&mut self, value: *mut c_void) {
-        let started = observation_time(&self.inner);
         self.inner.queue.push_back(value as usize);
-        let ended = observation_time(&self.inner);
-        self.inner.observations.sent(started, ended);
         self.changed.notify_all();
     }
 
     pub(super) fn discard_owned(&mut self, value: usize) {
-        self.inner.observations.discarded(1);
         unsafe { dec_ref(value as *mut c_void) };
     }
-}
-
-pub(super) fn typed_metrics_snapshot(
-    state: &RuntimeP50ChannelState,
-    subscription: &Subscription,
-) -> crate::time::TimeResult<(usize, ChannelMeasurements)> {
-    let inner = state.inner.lock().unwrap();
-    let now = crate::time::instant_now()?.total_nanoseconds();
-    let measurements = subscription.lock().unwrap().snapshot(now);
-    Ok((inner.queue.len(), measurements))
-}
-
-fn observation_time(inner: &RuntimeP50ChannelInner) -> Option<i128> {
-    inner
-        .observations
-        .is_collecting()
-        .then(|| {
-            crate::time::instant_now()
-                .ok()
-                .map(|now| now.total_nanoseconds())
-        })
-        .flatten()
-}
-
-fn pop_observed(inner: &mut RuntimeP50ChannelInner, started: Option<i128>) -> Option<usize> {
-    let value = inner.queue.pop_front()?;
-    let ended = observation_time(inner);
-    inner.observations.received(started, ended);
-    Some(value)
 }
 
 fn channel_endpoint_payloads(state: Arc<RuntimeP50ChannelState>) -> (*mut c_void, *mut c_void) {
@@ -480,7 +354,6 @@ fn send_borrowed_value(
     inner: &mut RuntimeP50ChannelInner,
     state: &RuntimeP50ChannelState,
     value: *mut c_void,
-    return_value_on_failure: bool,
 ) -> *mut c_void {
     let error = if inner.closed || !inner.receiver_alive {
         Some((8, "channel is closed"))
@@ -490,22 +363,10 @@ fn send_borrowed_value(
         None
     };
     if let Some((kind, message)) = error {
-        if !return_value_on_failure {
-            inner.observations.discarded(1);
-        }
-        return unsafe {
-            if return_value_on_failure {
-                p50_send_error(kind, message, value)
-            } else {
-                p50_receive_error(kind, message)
-            }
-        };
+        return unsafe { p50_send_error(kind, message, value) };
     }
-    let started = observation_time(inner);
     unsafe { inc_ref(value) };
     inner.queue.push_back(value as usize);
-    let ended = observation_time(inner);
-    inner.observations.sent(started, ended);
     state.changed.notify_all();
     unsafe { reml_result_ok_payload(std::ptr::null_mut()) }
 }
@@ -517,12 +378,11 @@ fn channel_receive_cancelled(cancellation: *mut c_void) -> bool {
 fn receive_queued_value(
     inner: &mut RuntimeP50ChannelInner,
     cancellation: *mut c_void,
-    started: Option<i128>,
 ) -> Option<*mut c_void> {
     if channel_receive_cancelled(cancellation) {
         return Some(unsafe { p50_receive_error(1, "channel receive cancelled") });
     }
-    if let Some(value) = pop_observed(inner, started) {
+    if let Some(value) = inner.queue.pop_front() {
         return Some(unsafe { reml_result_ok_payload(reml_option_some(value as *mut c_void)) });
     }
     inner
@@ -640,16 +500,5 @@ mod channel_boundary_tests {
             dec_ref(cancellation as *mut c_void);
             dec_ref(endpoints);
         }
-    }
-
-    #[test]
-    fn weak_metrics_references_do_not_keep_channel_endpoints_alive() {
-        let endpoints = reml_std_concurrency_channel_bounded(1);
-        let receiver = unsafe { reml_tuple_get(endpoints, 1) };
-        let source = receiver_view(receiver).unwrap().metrics_source();
-        assert_eq!(source.strong_count(), 2);
-        assert_eq!(source.upgrade().unwrap().capacity, 1);
-        unsafe { dec_ref(endpoints) };
-        assert!(source.upgrade().is_none());
     }
 }

@@ -25,6 +25,7 @@ use crate::span::Span;
 use indexmap::IndexMap;
 use once_cell::sync::OnceCell;
 use reml_analysis_model::semantic_query::SemanticDefinitionIdentity;
+use reml_contracts::stdlib_api::is_library_path;
 use serde::{Deserialize, Serialize};
 use smol_str::SmolStr;
 use thiserror::Error;
@@ -2079,7 +2080,7 @@ impl TypeEnv {
     pub(crate) fn public_builtin_values(&self) -> impl Iterator<Item = (&str, bool)> {
         self.bindings.iter().filter_map(|(name, binding)| {
             let metadata = self.binding_surfaces.get(name)?;
-            (name.starts_with("std.")
+            (is_library_path(name)
                 && matches!(
                     metadata.visibility,
                     SurfaceVisibility::Public | SurfaceVisibility::Prelude
@@ -2097,7 +2098,7 @@ impl TypeEnv {
         self.type_decl_surfaces
             .iter()
             .filter_map(|(name, metadata)| {
-                (name.starts_with("std.")
+                (is_library_path(name)
                     && matches!(
                         metadata.visibility,
                         SurfaceVisibility::Public | SurfaceVisibility::Prelude
@@ -2246,6 +2247,7 @@ impl TypeEnv {
             .collect()
     }
 
+    #[cfg(test)]
     pub(super) fn visible_type_declarations(
         &self,
     ) -> impl Iterator<Item = (&str, &TypeDeclBinding)> {

@@ -1110,7 +1110,7 @@ fn sync(file: File) !{io} = std.io.sync_all(file)
 fn std_io_blocking_call_with_io_and_io_blocking_effect_is_accepted() {
     let report = typecheck_source(
         r#"
-fn sync(file: File) !{io, io_blocking} = std.io.sync_all(file)
+fn sync(file: File) !{io, io.blocking} = std.io.sync_all(file)
 "#,
     );
     assert!(

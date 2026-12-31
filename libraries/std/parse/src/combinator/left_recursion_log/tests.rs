@@ -1,6 +1,6 @@
 //! Original left-recursion logging implementation and public memo alias contracts.
 use super::super::*;
-use super::{emit, enabled, meta_label};
+use super::emit;
 use std::sync::atomic::AtomicUsize;
 struct CountDrop(Arc<AtomicUsize>);
 impl Drop for CountDrop {

@@ -138,6 +138,6 @@ mod tests {
     fn selected_route_coverage_is_canonical_and_has_owners() {
         let coverage = coverage();
         validate_coverage(&coverage).expect("stdlib route coverage valid");
-        assert_eq!(coverage.entries.len(), 12);
+        assert_eq!(coverage.entries.len(), 1);
     }
 }

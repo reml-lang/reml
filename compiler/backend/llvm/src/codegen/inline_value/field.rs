@@ -16,9 +16,6 @@ pub(in crate::codegen) fn emit(node: &serde_json::Value, ssa: &mut LlvmBuilder) 
         if let Some(value) = ffi_constructor(target, field, ssa) {
             return value;
         }
-        if let Some(value) = lsp_constructor(target, field, ssa) {
-            return value;
-        }
         let target_value = emit_array_element_expr(target, ssa);
         if field == "value" && target_value.ty == parse_result_llvm_type(ssa) {
             return parse_result_value(target_value, ssa);
@@ -102,54 +99,6 @@ fn ffi_constructor(
         };
         if let Some(value) = kind.and_then(|kind| emit_inline_builtin_call(kind, &[], ssa)) {
             return Some(value);
-        }
-    }
-    None
-}
-
-fn lsp_constructor(
-    target: &serde_json::Value,
-    field: &str,
-    ssa: &mut LlvmBuilder,
-) -> Option<EmittedValue> {
-    if field == "server"
-        && extract_inline_ident_name(target)
-            .map(|name| name == "Lsp")
-            .unwrap_or(false)
-    {
-        if let Some(value) = emit_inline_builtin_call(BuiltinCallKind::LspServer, &[], ssa) {
-            return Some(value);
-        }
-    }
-    let inline_severity_kind = match field {
-        "Error" => Some(BuiltinCallKind::LspDiagnosticSeverityError),
-        "Warning" => Some(BuiltinCallKind::LspDiagnosticSeverityWarning),
-        "Information" => Some(BuiltinCallKind::LspDiagnosticSeverityInformation),
-        "Hint" => Some(BuiltinCallKind::LspDiagnosticSeverityHint),
-        _ => None,
-    };
-    if let Some(kind) = inline_severity_kind {
-        if let Some(parent_field) = target
-            .get("field")
-            .and_then(|value| value.as_str())
-            .or_else(|| {
-                target
-                    .get("field")
-                    .and_then(|value| value.get("name"))
-                    .and_then(|value| value.as_str())
-            })
-        {
-            if parent_field == "DiagnosticSeverity"
-                && extract_inline_ident_name(
-                    target.get("target").unwrap_or(&serde_json::Value::Null),
-                )
-                .map(|name| name == "Lsp")
-                .unwrap_or(false)
-            {
-                if let Some(value) = emit_inline_builtin_call(kind, &[], ssa) {
-                    return Some(value);
-                }
-            }
         }
     }
     None

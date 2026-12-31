@@ -151,7 +151,6 @@ pub(super) fn contract() -> StdlibContractV3 {
     let spec = "libraries/std/parse/reference.md";
     let mut surfaces = [
         ("Continuation", &["T"][..]),
-        ("CstNode", &[][..]),
         ("DemandHint", &[][..]),
         ("Feeder", &[][..]),
         ("IdentifierProfile", &[][..]),
@@ -247,26 +246,6 @@ pub(super) fn contract() -> StdlibContractV3 {
                     field("value", TypeExpr::Variable { name: "T".into() }, 2),
                     field("span", named("Span"), 0),
                     field("synthetic", named("Bool"), 1),
-                ],
-            },
-        }),
-    ));
-    // The runtime returns `CstOutput` as a two-field record, and existing Reml code
-    // reads `ast` and `cst` directly. The contract preserves that public shape.
-    surfaces.push(base(
-        "parse",
-        spec,
-        StdlibCategory::Type,
-        "CstOutput",
-        SurfaceDeclaration::Type(TypeDeclaration {
-            type_parameters: vec![TypeParameter {
-                name: "T".into(),
-                constraints: Vec::new(),
-            }],
-            declaration: TypeDeclarationKind::Record {
-                fields: vec![
-                    field("ast", TypeExpr::Variable { name: "T".into() }, 0),
-                    field("cst", named("CstNode"), 1),
                 ],
             },
         }),
@@ -561,27 +540,6 @@ mod tests {
                 ("memo_entries", 2),
             ]
         );
-    }
-
-    #[test]
-    fn cst_output_has_a_stable_public_record_shape() {
-        let contract = contract();
-        let fields = record_fields(&contract, "CstOutput");
-        assert_eq!(
-            fields
-                .iter()
-                .map(|field| (field.name.as_str(), field.layout_index))
-                .collect::<Vec<_>>(),
-            [("ast", 0), ("cst", 1)]
-        );
-        assert!(matches!(
-            &fields[0].ty,
-            TypeExpr::Variable { name } if name == "T"
-        ));
-        assert!(matches!(
-            &fields[1].ty,
-            TypeExpr::Named { path, arguments } if path == "CstNode" && arguments.is_empty()
-        ));
     }
 
     #[test]

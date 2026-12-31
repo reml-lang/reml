@@ -138,7 +138,7 @@ DSL エクスポートの補完・文書取得と自動修正の設計案を示�
 | --- | --- | --- |
 | 補完 | 標準構文、DSLエクスポート、ターゲットcapabilityを含めた候補 | `kind`、`detail`、`data` を含め、`data` にDSL IDを格納する |
 | 定義ジャンプ | ソース内定義、DSLエクスポート | DSLエクスポートは `dsl://` スキームの仮想URIで表し、公開したDSLの定義を参照できるようにする |
-| ドキュメント | `hover` 応答 | `Markdown` 形式で例とeffect情報を併記し、`std.text.doc` と整合する文書断片を参照できるようにする |
+| ドキュメント | `hover` 応答 | `Markdown` 形式で例とeffect情報を併記し |
 | コードアクション | `reml fmt` / `reml check` の提案結果 | 自動修正を提示する。`command = reml.applyFix` を介してCLIサブプロセスを呼び出す |
 
 文字列補間では、ホバーと `use` で導入したローカル別名の名前変更が補間式内の参照先に従う。たとえば `"compute {compute(21)}"` の補間式で導入した `compute` を使う場合、名前変更は式中の識別子を編集し、文字列本文の `compute` と同名の別の束縛は保持する。範囲はエスケープを含む元ソースから求め、LSPで使う位置単位に変換する。
@@ -166,7 +166,7 @@ DSLの仮想URIや返却metadataの具体的な形式は実行台帳F593で照�
 
 診断タグ `Unnecessary`、`Deprecated` と、ビルド・検査の情報を IDE 上で区別するための投影は連携の設計案に含める。
 
-envelopeの内容モデルは[std.system §34.1](../../libraries/std/system/reference.md#341-clidiagnosticenvelope-の最小契約)を参照する。CLI呼出しとenvelopeの変換、severity・tags・位置・付随情報を各出力先へ保存する対応は実行台帳F594に残す。診断を表示できることと、元の診断・監査情報を保って変換できることを区別する。
+envelopeの内容モデルは[std.system §34.1](../../runtime/reference/diagnostics-audit-capabilities.md#341-clidiagnosticenvelope-の最小契約)を参照する。CLI呼出しとenvelopeの変換、severity・tags・位置・付随情報を各出力先へ保存する対応は実行台帳F594に残す。診断を表示できることと、元の診断・監査情報を保って変換できることを区別する。
 
 ### IDE の実行設定
 
@@ -278,7 +278,7 @@ filesystem 走査には、次の上限と条件を設ける。
 
 第一級の `test` 宣言は `reml test` で探して選択する。従来の `main` によるスモークテストには `--compat-main` を指定する。実行到達と集計の規則は[テストの選択と結果](../reml/reference/package-manager-cli.md#34-reml-test)を参照する。
 
-MIR は `assert_snapshot`、`table_test`、`fuzz_bytes` を公開操作として実行する。各操作が返す結果や添付は [`std.tools.test`](../../libraries/std/tools/reference.md#5-stdtoolstest) に定める。snapshot については通常の検査、候補の生成、承認による適用を個別に行う。
+スナップショット、性質の検査、doctest は公式パッケージの [`official.testing`](../../libraries/plugins/testing/reference.md) を使う。スナップショットでは、通常の検査、候補の生成、承認による適用を個別に行う。
 
 テスト DSL の構想では `describe`、`it`、`async` を扱い、効果の制約を `TestPlan` に記録する。公開 LSP の検証は、[サーバーと起動条件](#11-サーバー責務)が示す入口で初期化から終了までのセッションを対象にする。テストと LSP の検証範囲は F602 に記録する。 実行台帳
 
@@ -294,9 +294,9 @@ MIR は `assert_snapshot`、`table_test`、`fuzz_bytes` を公開操作として
 | スレッド数 | `--parallel (auto\|n)` で制御する |
 | 隔離が必要なcase | `effect` に `RequiresIsolation` が含まれる場合は、自動的にシリアルキューへ移動する |
 
-スナップショット本体の候補は `--update-snapshots` で作り、承認済みの候補だけを `--apply-snapshot` で適用する。 [候補の生成と承認](../reml/reference/package-manager-cli.md#スナップショットの候補と承認)
+スナップショットの候補は [`official.testing.snapshot`](../../libraries/plugins/testing/reference.md#5-snapshot-filesystem-policy) の `Update` で作り、承認済みの候補だけを `--apply-snapshot` で適用する。 [候補の生成と承認](../reml/reference/package-manager-cli.md#スナップショットの候補と承認)
 
-並列・隔離とsnapshot更新の規約、および現行のlane・flag・fixture処理との対応は実行台帳F603に残す。[tools §5.3](../../libraries/std/tools/reference.md#53-snapshotとgoldencase)のverify・更新経路・CIの条件も照合する。
+並列・隔離とsnapshot更新の規約、および現行のlane・flag・fixture処理との対応は実行台帳F603に残す。
 
 <a name="43-レポート"></a>
 
@@ -390,7 +390,7 @@ reportの表示形式・診断通知・ターゲット情報と、現行のwrite
 
 | コマンド | 目的 | 記録・出力 |
 | --- | --- | --- |
-| `reml ai-suggest` | コード補完・リファクタ提案を取得する | `std.system.audit` を用いて利用ログを記録する |
+| `reml ai-suggest` | コード補完・リファクタ提案を取得する | 利用ログを記録する |
 | `reml ai-review` | 指定コミットまたは差分を解析する | 潜在的な互換性問題を `Diagnostic.domain = Review` として出力する |
 
 このコマンド体系・監査・診断と、現行CLIの実装段階および共通部品との対応は実行台帳F609に残す。提案の取得、利用ログ、レビュー結果の情報をそれぞれ照合する。
@@ -420,9 +420,7 @@ AI出力の確認と適用には、次の条件を設ける。
 | 追補する内容 | 同期・参照先 |
 | --- | --- |
 | LSP の JSON-RPC トランスクリプト例とテストケース | [LSP / IDE 連携ガイド](../../docs/guides/lsp/lsp-integration.md)と同期させる |
-| `std.tools.test` API とテストランナーの説明 | API の正本は [std.tools §5](../../libraries/std/tools/reference.md#5-stdtoolstest)とし、本章の[テストランナー](#4-テストランナー)との往復参照を整える |
 | プロファイラーの HTML レポート仕様と AI ツールの利用制限フロー | 付録として整理する |
 
 > メモ: 本章は Working Draft として、主要ツールの責務と CLI との統合ポイントを示す。詳細 API リファレンスは、個別ガイドと標準ライブラリの正準章の更新に合わせて拡張する。API 管理先の旧表記は「Chapter 3（3.10）」、このメモの旧表記は「Chapter 3」である。
 
-`std.tools.test` の既存面と、[`std.testing`](../../libraries/std/testing/reference.md)の正準公開面は、参照先の適用範囲に沿って読み分ける。追補・相互参照と現行の提供範囲の対応は実行台帳F611に残す。

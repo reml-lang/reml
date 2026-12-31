@@ -139,21 +139,6 @@ impl Machine<'_> {
                     "diagnostic add_hint arguments are invalid",
                 )),
             },
-            "std.errors.diagnostic.attach_audit" => match args.as_slice() {
-                [builder, audit] => self.call_diagnostic_builder_method(
-                    function,
-                    expr,
-                    "attach_audit",
-                    builder.clone(),
-                    vec![audit.clone()],
-                ),
-                _ => Err(at_expr(
-                    &self.program.functions[function].wire.name,
-                    expr,
-                    "diagnostics.builder.argument_invalid",
-                    "diagnostic attach_audit arguments are invalid",
-                )),
-            },
             "std.errors.diagnostic.finish" => match args.as_slice() {
                 [builder] => self.call_diagnostic_builder_method(
                     function,
@@ -167,19 +152,6 @@ impl Machine<'_> {
                     expr,
                     "diagnostics.builder.argument_invalid",
                     "diagnostic finish arguments are invalid",
-                )),
-            },
-            "std.system.diagnostics.emit" => match args.as_slice() {
-                [MirValue::Record(diagnostic)] => {
-                    self.emitted_diagnostics
-                        .push(mir_record_to_json(diagnostic));
-                    self.allocate(MirValue::Unit)
-                }
-                _ => Err(at_expr(
-                    &self.program.functions[function].wire.name,
-                    expr,
-                    "execution.mir.type_contract_missing",
-                    "std.system.diagnostics.emit requires a finished diagnostic",
                 )),
             },
             _ => Err(at_expr(

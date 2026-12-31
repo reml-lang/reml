@@ -425,7 +425,7 @@ Linux GNU arm64 の LLVM AOT は、リスト生成節の一時領域に必要な
 
 `collect_table` は同じ短絡・解放規則を使い、成功した Table に入力の訪問順を保持する。`table.iter` でその順序を観測できる。Table の格納操作は公開 MIR と macOS arm64 の LLVM AOT・LLVM JIT（`lli`）で提供する。QBE・Cranelift は、Table を生成する収集や CSV 読み込みを含めて、オブジェクト生成前に診断する。 [Table の収集結果と順序](../../../libraries/std/collections/reference.md#515-collect_table-current-runtime-abi)
 
-Map と Table の収集では、公開の監査フィールドから collector 名、成功時の順序、または重複時の失敗種別と表示用キーを読める。`Map.from_pairs` でも重複時に同じ Map の監査情報を返す。QBE と Cranelift は、比較に対応するキーと `Json` 値を持つ `Map` の `std.collections.map.get` と、取得した `Option<Json>` の `std.encode.json.stringify` を扱う。 [監査メタデータのキーと値](../../../libraries/std/system/reference.md#111-監査メタデータの最低要件)
+Map と Table の収集では、公開の監査フィールドから collector 名、成功時の順序、または重複時の失敗種別と表示用キーを読める。`Map.from_pairs` でも重複時に同じ Map の監査情報を返す。QBE と Cranelift は、比較に対応するキーと `Json` 値を持つ `Map` の `std.collections.map.get` と、取得した `Option<Json>` の `std.encode.json.stringify` を扱う。 [監査メタデータのキーと値](../../../runtime/reference/diagnostics-audit-capabilities.md#111-監査メタデータの最低要件)
 
 QBE と Cranelift の `std.errors.diagnostic.from_error` は、標準 `IntoDiagnostic<CollectError>` が解決された直接呼び出しを扱う。診断の `message`・`code`・`audit`・`audit_metadata` を読み取れる。未対応の辞書やフィールド型はオブジェクト生成前に診断する。 [収集エラーの診断への変換](../../../libraries/std/errors/reference.md#32-from_error-と文字列互換入口)
 

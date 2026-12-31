@@ -4,7 +4,7 @@ use super::super::{
     is_standard_import_path, normalize_entry_import_path, register_prelude_value_bindings,
     std_api_id_from_lowering_name, PackageReexports,
 };
-use super::{resolve_source_module_path, SourceModuleInput};
+use super::{resolve_source_module_path, source_visible_name, SourceModuleInput};
 use crate::parser::ast::{UseItem, UseTree};
 use crate::parser::path_syntax::{ModulePathAnchorSyntax, PathSyntaxNode};
 use crate::resolver::module_graph::{ModuleGraph, StaticItemKind};
@@ -117,7 +117,7 @@ impl SourceReexports {
                 .items
                 .iter()
                 .filter(|(_, kind)| **kind == StaticItemKind::Type)
-                .map(|(name, _)| (name.clone(), name.clone()))
+                .map(|(name, _)| (name.clone(), source_visible_name(name.clone())))
                 .collect(),
             ..Self::default()
         };
@@ -160,8 +160,7 @@ impl SourceReexports {
         let type_aliases = result
             .items
             .iter()
-            .filter(|(_, origin)| result.types.contains_key(*origin))
-            .map(|(alias, origin)| (alias.clone(), origin.clone()))
+            .filter_map(|(alias, origin)| Some((alias.clone(), result.types.get(origin)?.clone())))
             .collect::<Vec<_>>();
         result.types.extend(type_aliases);
         result

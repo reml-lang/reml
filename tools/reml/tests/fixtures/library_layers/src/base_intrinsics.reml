@@ -1,0 +1,19 @@
+// 標準の `base.intrinsics` と同じ名前でも、`package.base.intrinsics` として区別される。
+// `Held` は、標準の `Held<T>` と型引数の数も違う。
+module base.intrinsics
+pub use base.intrinsics.{null_mut}
+
+pub struct Held { item: int }
+pub type Choice =
+  | Nothing
+  | Chosen(int)
+pub type Pair<T> = { left: T, right: T }
+
+impl Held {
+  pub fn make(item: int) -> Held = Held { item: item }
+  pub fn double(self) -> int = self.item * 2
+}
+
+pub fn null() -> int = 40
+pub fn pick(flag: bool) -> Choice = if flag { .Chosen(7) } else { .Nothing }
+pub fn both(held: Held) -> Pair<Held> = { left: held, right: Held { item: 1 } }

@@ -11,7 +11,7 @@
 | ステータス | 正式仕様 |
 | 正準名 | `std.path` |
 | 効果タグ | `@pure`, `effect {io}`, `effect {io.blocking}`, `effect {security}`。適用する操作は各宣言に従う |
-| 契約参照モジュール | `std.errors.diagnostic`, `std.system.diagnostics`, `std.time`, `std.platform.*` |
+| 契約参照モジュール | `std.errors.diagnostic`, `std.time`, `std.platform.*` |
 | 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.io`](../io/reference.md), [`std.errors`](../errors/reference.md), [`std.system`](../system/reference.md) |
 
 正式仕様という分類と、個々のtarget・engineでの実装状況は区別する。公開MIRの実行範囲は[§7](#7-公開mirの字句path-slice)を参照する。

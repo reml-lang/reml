@@ -46,7 +46,7 @@ native 構文と内部実装の分担を確認する場合は[§8.3〜§8.4](#83
 
 公開契約は、[`std.system.*`](system/reference.md)、[`std.parse.*`](parse/reference.md)、[`std.io.*`](io/reference.md)、[`std.text.*`](text/reference.md)、[`std.concurrency.*`](concurrency/reference.md)、[`std.interop.*`](interop/reference.md)、[`std.platform.*`](platform/reference.md) の各公開章に残す。
 
-`internal -> std.*` の責務逆流を避け、公開層と実装層の境界を保つ。内部系列の位置付けは、[標準ライブラリの選定・階層化 §3.4](stdlib-selection-and-layering.md#34-内部系列)も参照する。
+`internal -> std.*` の責務逆流を避け、公開層と実装層の境界を保つ。内部系列の位置付けは、[標準ライブラリの選定・階層化 §4.4](stdlib-selection-and-layering.md#44-置かないもの)も参照する。
 
 ### 読み分けの原則
 
@@ -58,7 +58,7 @@ native 構文と内部実装の分担を確認する場合は[§8.3〜§8.4](#83
 
 `internal.runtime` は capability registry、bridge 実体、platform adapter を支える内部実装層である。
 
-公開側の capability / Stage 契約は [`std.system.runtime`](system/reference.md)、OS 固有契約との境界は [`std.platform`](platform/reference.md)を読み合わせる。本節では、それらを支える内部の保持・検証表現・接続を扱う。
+公開側の capability / Stage 契約は [能力の検査](../../runtime/reference/diagnostics-audit-capabilities.md)、OS 固有契約との境界は [`std.platform`](platform/reference.md)を読み合わせる。本節では、それらを支える内部の保持・検証表現・接続を扱う。
 
 ### 3.1 実装責務
 
@@ -103,7 +103,7 @@ fold(iter_ptr, init_raw, acc_tag, closure)
 
 ### 3.4 iterator metadata との接続
 
-`effect.stage.iterator.*` の内部保持と `IteratorDictInfo` の受け渡しは、この層で実体化する。保持する情報と伝播の公開契約は [std.system §23](system/reference.md#23-stdsystemruntime-iterator-stage-監査と辞書メタデータ)、診断・監査への出力契約は[同§23.1](system/reference.md#231-診断監査への出力)を参照する。
+`effect.stage.iterator.*` の内部保持と `IteratorDictInfo` の受け渡しは、この層で実体化する。保持する情報と伝播の公開契約は [std.system §23](../../runtime/reference/diagnostics-audit-capabilities.md#23-stdsystemruntime-iterator-stage-監査と辞書メタデータ)、診断・監査への出力契約は[同§23.1](../../runtime/reference/diagnostics-audit-capabilities.md#231-診断監査への出力)を参照する。
 
 diagnostics や audit へ出す前の backend 内部表現は、ここで管理してよい。外部へ出力する際は利用者向け語彙へ正規化し、正規化前の内部表現を外部へ露出してはならない。
 
@@ -186,7 +186,7 @@ generator の状態・操作は [std.collections §10.1](collections/reference.m
 
 ### 8.3 native escape hatch 実装境界
 
-`native.embed` / `native.asm` / `native.llvm_ir` のような危険機能は、公開 Capability ID 自体は [std.system §22.2](system/reference.md#222-native-escape-hatch-capability) に残し、本節では実装実体だけを扱う。
+`native.embed` / `native.asm` / `native.llvm_ir` のような危険機能は、公開 Capability ID 自体は [std.system §22.2](../../runtime/reference/diagnostics-audit-capabilities.md#222-native-escape-hatch-capability) に残し、本節では実装実体だけを扱う。
 
 | 機能 | 本節で扱う実装責務 | 公開面との境界 |
 | --- | --- | --- |
@@ -200,14 +200,14 @@ generator の状態・操作は [std.collections §10.1](collections/reference.m
 
 | 担当する系列 | 責務 |
 | --- | --- |
-| `std.system.runtime` / `std.system.inspect` | Capability ID、Stage、effect_scope、diagnostics / audit で使う公開 metadata |
+| 能力の検査 / 計測の読み取り | Capability ID、Stage、effect_scope、diagnostics / audit で使う公開 metadata |
 | `internal.interop` | 実際の埋め込み ABI、asm / IR verifier、target / linker / codegen との接続、backend 差分の吸収 |
 
 ## 9. `internal.resource`
 
 `internal.resource` は resource limit 正規化、RunConfig / execution graph / Sandbox 間の共有表現、監査用 digest を扱う内部実装層である。
 
-利用者向け facade の公開契約は `std.*` 側に置く。現在の資源制限 API は [std.concurrency §11の `std.concurrency.resource`](concurrency/reference.md#11-stdconcurrencytask-executionplan--dsl-orchestration)で確認し、本節は正規化と共有表現の内部正本として読む。
+利用者向け facade の公開契約は `std.*` 側に置く。資源制限の公開 API はない。本節は正規化と共有表現の内部正本として読む。
 
 ### 9.1 方針
 
@@ -302,4 +302,4 @@ Remlからは型付きのAPIを使う。CLIの入力形式は[実行時の資源
 | --- | --- |
 | CLI / plan / サンドボックス | 実行ホストで基準値を採取し、共通の型と換算処理で解決する。実行開始時に選んだ値を実行側へ渡し、MIRの計画は同じホスト基準を使う |
 | 診断と監査 | 元の宣言、基準値と出所、`hard_bytes`、`soft_bytes`、`scheduler_slots`、`share` を保持する。適用先に別の上限がある場合は適用した値も保持する |
-| 公開系列・ツール | `std.concurrency`、`std.system.runtime`、CLI / LSP は、本節を resource limit の内部正本として参照する |
+| 公開系列・ツール | `std.concurrency`、能力の検査、CLI / LSP は、本節を resource limit の内部正本として参照する |

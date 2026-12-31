@@ -1,11 +1,27 @@
 module Book.V09.ConfigSurface
 
-use std.system.config as Config
+use std.encode.json as Json
 
-fn profile(name: string) -> Result<ConfigCompatibility, Diagnostic> {
-  Config.compatibility_profile(name)
+type Settings = { name: string, retries: int }
+
+fn load(text: string) -> Option<Settings> {
+  match Json.parse(text) with
+    | Err(_) -> None
+    | Ok(document) -> {
+        let name = Option.and_then(Json.get(document, "name"), Json.as_string)
+        let retries = Option.and_then(Json.get(document, "retries"), Json.as_int)
+        match (name, retries) with
+          | (Some(name), Some(retries)) ->
+              if retries >= 0 && retries <= 10 then Some({ name: name, retries: retries }) else None
+          | _ -> None
+      }
 }
 
 fn main() -> int {
-  if Result.is_ok(profile("toml-relaxed")) && Result.is_err(profile("unknown-profile")) then 0 else 1
+  let valid = load(r#"{"name":"daily","retries":3}"#)
+  let out_of_range = load(r#"{"name":"daily","retries":11}"#)
+  let missing = load(r#"{"name":"daily"}"#)
+  match (valid, out_of_range, missing) with
+    | (Some(settings), Option.None, Option.None) -> if settings.retries == 3 then 0 else 1
+    | _ -> 2
 }

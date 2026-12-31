@@ -4,7 +4,6 @@ use super::super::{
     emit_parse_string_ptr_arg, emit_value_expr, library_callbacks, parse_result_llvm_type,
     BuiltinCallKind, EmittedValue, LlvmBuilder, LlvmInstr, MirExpr, MirExprId, INTRINSIC_PARSE_EOF,
     INTRINSIC_PARSE_RUN, INTRINSIC_PARSE_RUN_CONFIG_DEFAULT, INTRINSIC_PARSE_RUN_PARTIAL,
-    INTRINSIC_PARSE_RUN_WITH_CST,
 };
 use std::collections::HashMap;
 
@@ -14,7 +13,6 @@ pub(in crate::codegen) fn handles(kind: BuiltinCallKind) -> bool {
         BuiltinCallKind::ParseEof
             | BuiltinCallKind::ParseRun
             | BuiltinCallKind::ParseRunPartial
-            | BuiltinCallKind::ParseRunWithCst
             | BuiltinCallKind::ParseRunConfigDefault
     )
 }
@@ -22,9 +20,7 @@ pub(in crate::codegen) fn handles(kind: BuiltinCallKind) -> bool {
 fn arity_is_valid(kind: BuiltinCallKind, arity: usize) -> bool {
     match kind {
         BuiltinCallKind::ParseEof | BuiltinCallKind::ParseRunConfigDefault => arity == 0,
-        BuiltinCallKind::ParseRun
-        | BuiltinCallKind::ParseRunPartial
-        | BuiltinCallKind::ParseRunWithCst => arity >= 2,
+        BuiltinCallKind::ParseRun | BuiltinCallKind::ParseRunPartial => arity >= 2,
         _ => false,
     }
 }
@@ -41,9 +37,7 @@ pub(in crate::codegen) fn emit(
         BuiltinCallKind::ParseEof | BuiltinCallKind::ParseRunConfigDefault => {
             constructor(kind, ssa)
         }
-        BuiltinCallKind::ParseRun
-        | BuiltinCallKind::ParseRunPartial
-        | BuiltinCallKind::ParseRunWithCst => run(kind, args, ssa),
+        BuiltinCallKind::ParseRun | BuiltinCallKind::ParseRunPartial => run(kind, args, ssa),
         _ => unreachable!("shared parse lowering called for an unsupported builtin"),
     }
 }
@@ -81,9 +75,7 @@ pub(in crate::codegen) fn emit_inline(
             if index == 0
                 && matches!(
                     kind,
-                    BuiltinCallKind::ParseRun
-                        | BuiltinCallKind::ParseRunPartial
-                        | BuiltinCallKind::ParseRunWithCst
+                    BuiltinCallKind::ParseRun | BuiltinCallKind::ParseRunPartial
                 )
             {
                 emit_inline_parse_parser_value(arg, ssa)
@@ -127,11 +119,6 @@ fn run_abi(kind: BuiltinCallKind, wasm: bool) -> (&'static str, &'static str, &'
             INTRINSIC_PARSE_RUN_PARTIAL,
             "parse.run_partial",
             "parse_run_partial",
-        ),
-        BuiltinCallKind::ParseRunWithCst => (
-            INTRINSIC_PARSE_RUN_WITH_CST,
-            "parse.run_with_cst",
-            "parse_run_with_cst",
         ),
         _ => unreachable!(),
     }

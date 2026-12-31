@@ -60,14 +60,13 @@ pub(crate) struct GeneratedV3TypeLifecycle {
     pub drop_strategy: &'static str,
     pub retain_symbol: Option<&'static str>,
     pub release_symbol: Option<&'static str>,
-    pub backend_lowering_status: &'static str,
 }
 
 #[rustfmt::skip]
 pub(crate) const TYPE_LIFECYCLES: &[GeneratedV3TypeLifecycle] = &[
-    GeneratedV3TypeLifecycle { canonical_name: "std.testing.fixture.Fixture", source_name: "Fixture", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "consume-or-scope-cleanup", retain_symbol: None, release_symbol: Some("reml_std_testing_fixture_release_v1"), backend_lowering_status: "contract-projected-p50-testing-c1" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.testing.TestCase", source_name: "TestCase", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "consume-or-scope-cleanup", retain_symbol: None, release_symbol: Some("reml_std_testing_case_release_v1"), backend_lowering_status: "contract-projected-p50-testing-c1" },
-    GeneratedV3TypeLifecycle { canonical_name: "std.testing.TestGroup", source_name: "TestGroup", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "consume-or-scope-cleanup", retain_symbol: None, release_symbol: Some("reml_std_testing_group_release_v1"), backend_lowering_status: "contract-projected-p50-testing-c1" },
+    GeneratedV3TypeLifecycle { canonical_name: "std.testing.fixture.Fixture", source_name: "Fixture", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "consume-or-scope-cleanup", retain_symbol: None, release_symbol: Some("reml_std_testing_fixture_release_v1") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.testing.TestCase", source_name: "TestCase", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "consume-or-scope-cleanup", retain_symbol: None, release_symbol: Some("reml_std_testing_case_release_v1") },
+    GeneratedV3TypeLifecycle { canonical_name: "std.testing.TestGroup", source_name: "TestGroup", carrier: "unique-owned-handle", clone_strategy: "forbidden", drop_strategy: "consume-or-scope-cleanup", retain_symbol: None, release_symbol: Some("reml_std_testing_group_release_v1") },
 ];
 
 pub(crate) fn resolve_type_lifecycle(

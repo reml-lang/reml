@@ -4,8 +4,6 @@ std.net.url.build,url,pure,registered,unknown,present,yes,default,none,owner-tes
 std.net.url.to_text,url,pure,registered,unknown,present,yes,default,none,type/check-only,portable-mir-candidate
 std.encode.json.stringify,json,pure,registered,unsupported,present,unknown,default,none,public-cli-failure,portable-mir-candidate
 std.encode.json.constructors,json,pure,registered,partial-unknown,present,unknown,default,none,type/check-only,portable-mir-candidate
-std.encode.schema.schema,schema,pure-callback,registered,unsupported,present,yes,default,none,public-cli-failure,reopen-decision-required
-std.db.migration.validate_migration,migration,pure,registered,blocked-before-call,present,yes,experimental_migration,none,type/check-only,reopen-and-type-decision-required
 std.net.http.client,http,pure-config,registered,not-reached,present,yes,default,none,type-contract-failure,reachability-fixture-required
 std.net.http.request,http,effect-net,registered,not-reached,present,yes,default,net.http.client,type-contract-failure,loopback-policy-required
 std.net.socket.tcp.connect,tcp,effect-net,registered,not-reached,present,yes,default,net.tcp.connect,type-contract-failure,reachability-fixture-required

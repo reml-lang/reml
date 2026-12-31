@@ -4,12 +4,42 @@ use super::{
     reml_result_ok_payload, runtime_box_string, RemlRecord, REML_TAG_RECORD,
 };
 use crate::capability_abi_decode::capability_abi_string_from_ptr;
-#[cfg(test)]
-use crate::runtime_bridge_abi::BridgeAbiUnitResultHandle;
-use crate::runtime_bridge_abi::{
-    bridge_abi_error_result, bridge_abi_ok_result, bridge_abi_optional_c_string,
-};
-use std::ffi::{c_char, c_void};
+use std::ffi::{c_char, c_void, CStr};
+
+/// 互換の C ABI が返す、値を持たない結果。
+#[repr(C)]
+#[derive(Debug)]
+struct BridgeAbiUnitResultHandle {
+    ok: bool,
+    error: Option<String>,
+}
+
+fn bridge_abi_ok_result() -> *mut c_void {
+    Box::into_raw(Box::new(BridgeAbiUnitResultHandle {
+        ok: true,
+        error: None,
+    }))
+    .cast()
+}
+
+fn bridge_abi_error_result(error: impl Into<String>) -> *mut c_void {
+    Box::into_raw(Box::new(BridgeAbiUnitResultHandle {
+        ok: false,
+        error: Some(error.into()),
+    }))
+    .cast()
+}
+
+unsafe fn bridge_abi_optional_c_string(ptr: *const c_char) -> Option<String> {
+    if ptr.is_null() {
+        return None;
+    }
+    unsafe { CStr::from_ptr(ptr) }
+        .to_str()
+        .ok()
+        .map(str::to_owned)
+}
+
 fn daemon_error_kind_tag(kind: crate::system::daemon::DaemonErrorKind) -> i32 {
     match kind {
         crate::system::daemon::DaemonErrorKind::Unsupported => 0,
@@ -204,8 +234,8 @@ mod daemon_runtime_tests {
         let written = unsafe { reml_runtime_daemon_write_pid_file(pid_path.as_ptr(), 4242) };
         assert!(!written.is_null());
         let written = unsafe { Box::from_raw(written as *mut BridgeAbiUnitResultHandle) };
-        assert!(written.ok());
-        assert!(written.error().is_none());
+        assert!(written.ok);
+        assert!(written.error.is_none());
 
         let daemonized = unsafe {
             reml_runtime_daemon_daemonize(
@@ -217,8 +247,8 @@ mod daemon_runtime_tests {
         };
         assert!(!daemonized.is_null());
         let daemonized = unsafe { Box::from_raw(daemonized as *mut BridgeAbiUnitResultHandle) };
-        assert!(!daemonized.ok());
-        assert!(daemonized.error().is_some());
+        assert!(!daemonized.ok);
+        assert!(daemonized.error.is_some());
     }
 
     #[test]
@@ -262,8 +292,8 @@ mod daemon_boundary_tests {
     fn bridge_error(value: *mut c_void) -> String {
         assert!(!value.is_null());
         let result = unsafe { Box::from_raw(value as *mut BridgeAbiUnitResultHandle) };
-        assert!(!result.ok());
-        (*result).into_error().unwrap()
+        assert!(!result.ok);
+        result.error.unwrap()
     }
     fn native_error(value: *mut c_void) -> String {
         assert!(unsafe { reml_is_ctor_tag(value, RESULT_TAG_ERR) });

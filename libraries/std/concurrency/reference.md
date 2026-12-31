@@ -1,19 +1,19 @@
 # `std.concurrency`
 
-> 正準名: `std.concurrency`, `std.concurrency.task`, `std.concurrency.stream`, `std.concurrency.actor`, `std.concurrency.sync`, `std.concurrency.atomic`, `std.concurrency.channel`, `std.concurrency.plan`, `std.concurrency.resource`
+> 正準名: `std.concurrency`, `std.concurrency.task`, `std.concurrency.stream`, `std.concurrency.sync`, `std.concurrency.atomic`, `std.concurrency.channel`, `std.concurrency.plan`
 >
-> 目的: `std.concurrency` として、task / stream / actor / sync の通常利用面を整理し、runtime・diagnostics・audit・parse との境界を定義する。
+> 目的: `std.concurrency` として、task / stream / sync の通常利用面を整理し、runtime・diagnostics・audit・parse との境界を定義する。
 
-本章は、非同期タスク（task）の実行、ストリーム（stream）への要素供給、アクター（actor）の通信、同期操作（sync）の契約をまとめる。まず[§1の責務分担](#1-位置付け)で関連する正本を確認し、[§2](#2-本章の読み方)から必要な領域へ進む。実行基盤の実体と、利用者が扱う型・操作の契約は分けて読む。
+本章は、非同期タスク（task）の実行、ストリーム（stream）への要素供給、同期操作（sync）の契約をまとめる。まず[§1の責務分担](#1-位置付け)で関連する正本を確認し、[§2](#2-本章の読み方)から必要な領域へ進む。実行基盤の実体と、利用者が扱う型・操作の契約は分けて読む。
 
 ## 0. 仕様メタデータ
 
 | 項目 | 内容 |
 | --- | --- |
 | ステータス | 正式仕様 |
-| 正準名 | `std.concurrency`, `std.concurrency.task`, `std.concurrency.stream`, `std.concurrency.actor`, `std.concurrency.sync`, `std.concurrency.atomic`, `std.concurrency.channel`, `std.concurrency.plan`, `std.concurrency.resource` |
-| 効果タグ | `effect {io.async}`, `effect {runtime}`, `effect {audit}` |
-| 契約参照モジュール | `std.errors.result`, `std.errors.diagnostic`, `std.system.runtime`, `std.system.diagnostics`, `std.system.audit`, `std.time` |
+| 正準名 | `std.concurrency`, `std.concurrency.task`, `std.concurrency.stream`, `std.concurrency.sync`, `std.concurrency.atomic`, `std.concurrency.channel`, `std.concurrency.plan` |
+| 効果タグ | `effect {io.async}`, `effect {runtime}` |
+| 契約参照モジュール | `std.errors.result`, `std.errors.diagnostic`, `std.time` |
 | 相互参照 | [標準ライブラリ overview](../stdlib-overview.md), [`std.system`](../system/reference.md), [`std.parse`](../parse/reference.md), [`std.collections`](../collections/reference.md) |
 
 「正式仕様」は文書の成熟度を示す。個別APIの公開条件や実装状況、engine / targetごとの提供・検証範囲は、各節と対応記録で確認する。
@@ -26,16 +26,15 @@
 
 ## 1. 位置付け
 
-本章は `std.concurrency` の正本章である。`std.concurrency` は、タスクとそのscope、取消し（cancellation）、タイムアウト（timeout）、再試行（retry）、アクターとメールボックス、非同期ストリームを扱う利用者向け系列である。
+本章は `std.concurrency` の正本章である。`std.concurrency` は、タスクとそのscope、取消し（cancellation）、タイムアウト（timeout）、再試行（retry）、非同期ストリームを扱う利用者向け系列である。
 
 本章の操作を支える制度や、他の正本が定める意味は、次のように読み分ける。
 
 | 確認すること | 本章との分担 | 定義・参照先 |
 | --- | --- | --- |
-| capability registry、Stage検証、セキュリティ検査（security gate）、bridgeの注入 | 実行条件と実行環境への接続は `std.system.runtime` を参照する | [std.system](../system/reference.md) |
+| capability registry、Stage検証、セキュリティ検査（security gate）、bridgeの注入 | 実行条件と実行環境への接続は能力の検査を参照する | [std.system](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 | 診断値の意味（diagnosticsの意味論） | 診断値の意味は `std.errors.diagnostic` を参照する | [std.errors](../errors/reference.md) |
-| 診断の提示・送出（report / sink / transport） | 提示・送出の契約は `std.system.diagnostics` を参照する | [std.system](../system/reference.md) |
-| audit eventとmetadataの命名規則 | `std.system.audit` を参照する | [std.system](../system/reference.md) |
+| 診断の提示・送出（report / sink / transport） | 提示・送出の契約は診断の出力を参照する | [std.system](../../../runtime/reference/diagnostics-audit-capabilities.md) |
 | executor / scheduler / fiberの実装実体 | 公開利用面に置かず、internal 系列へ委ねる | [internal](../internal.md#7-internalasync) |
 
 最後の行は、実行基盤の実装実体を指す。利用者が扱う `Task`、`Fiber`などのハンドルや効果の契約は、本章の[§9](#9-stdconcurrencytask-task--taskscope-契約)・[§13](#13-stdconcurrencytask-fiber--thread-効果)などで確認する。実装をinternalへ委ねても、利用者が観測する公開型・操作の意味は本章で確認する。
@@ -53,9 +52,8 @@
 | 旧系列からの移行と他章への委譲 | [§5](#5-互換注記) |
 | `AsyncStream`の位置付けと`std.collections.iter`との接続 | [§6](#6-stdconcurrencystream-asyncstream-の位置付け)・[§7](#7-stdconcurrencystream-stdcollectionsiter-との接続) |
 | Stage / Capability、タスクのscope、高度な非同期パターン | [§8](#8-stdconcurrency-stage--capability-契約)・[§9](#9-stdconcurrencytask-task--taskscope-契約)・[§10](#10-stdconcurrencytask-高度な非同期パターン) |
-| 実行計画（execution plan）、資源制限（resource limit）、DSL orchestration | [§11](#11-stdconcurrencytask-executionplan--dsl-orchestration) |
+| 実行計画（execution plan）、DSL orchestration | [§11](#11-stdconcurrencytask-executionplan--dsl-orchestration) |
 | `AsyncError`とFiber / Thread効果 | [§12](#12-stdconcurrencytask-asyncerror-契約)・[§13](#13-stdconcurrencytask-fiber--thread-効果) |
-| actor / mailbox / supervisor / transport | [§14](#std-concurrency-actor) |
 | timeoutと診断への統合 | [§15](#15-stdconcurrencytask-runconfigextensionstime-と-timeout-統合)・[§16](#16-stdconcurrencytask-asyncerror-の診断統合) |
 | 深い名前空間から明示的にimportする高度なtask API | [§17](#17-p30-advanced-public-task-境界) |
 
@@ -70,9 +68,8 @@
 | task scope | `TaskScope` | [§9](#9-stdconcurrencytask-task--taskscope-契約) |
 | taskの生成・取消し・待合せ | 構文の `scope`、`spawn`、`join`、標準関数の `cancel`、`result` | [§9](#9-stdconcurrencytask-task--taskscope-契約)、取消しは[§4.3](#43-stream-pullpipeと同期owner)も参照 |
 | 非同期stream | `AsyncStream` | [§6](#6-stdconcurrencystream-asyncstream-の位置付け) |
-| 実行計画と資源上限 | `with_execution_plan`, `with_resource_limits` | [§11](#11-stdconcurrencytask-executionplan--dsl-orchestration)、streamへの適用は[§7](#7-stdconcurrencystream-stdcollectionsiter-との接続) |
+| 実行計画 | `with_execution_plan` | [§11](#11-stdconcurrencytask-executionplan--dsl-orchestration)、streamへの適用は[§7](#7-stdconcurrencystream-stdcollectionsiter-との接続) |
 | 非同期の失敗 | `AsyncError` | [§12](#12-stdconcurrencytask-asyncerror-契約) |
-| actorの通信 | Actor / Mailbox / Transport | [§14](#std-concurrency-actor) |
 | 協調実行の効果 | Fiber / Thread 効果 | [§13](#13-stdconcurrencytask-fiber--thread-効果) |
 
 `scope`、`spawn`、`join`、`race` は[言語の構文](../../../spec/control/suspended-computation.md#c61-非同期処理とタスク-async--await--spawn--join)である。標準ライブラリは、取消しを値として受け取る `result`、時間待ち、枝の数が実行時に決まる競争などを関数で提供する（§9）。
@@ -89,11 +86,9 @@
 | `std.concurrency.channel` | bounded channelの生成・送受信・close、非blocking操作 | [§4.1](#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面)・[§4.2](#42-非blocking-channelとchannel-backed-stream) |
 | `std.concurrency.task` | `Task`, `TaskScope`, `sleep`, `result`, `cancel`, `timeout`, `race`, `first_ok`, `retry` | [§9〜§10](#9-stdconcurrencytask-task--taskscope-契約)。構文の `join` と標準関数の `result` の区別は§9に従う |
 | `std.concurrency.stream` | `AsyncStream<T>`、backpressure、`Iter<T>`との接続面 | [§6〜§7](#6-stdconcurrencystream-asyncstream-の位置付け)。現行の有限sourceと将来の変換案を読み分ける |
-| `std.concurrency.actor` | actor / mailbox / supervisor / transport | [§14](#std-concurrency-actor) |
 | `std.concurrency.sync` | semaphore / mutexなどの同期操作とowner | [§4.3](#43-stream-pullpipeと同期owner) |
 | `std.concurrency.plan` | execution graph / DSL orchestrationの実行計画 | [§11](#11-stdconcurrencytask-executionplan--dsl-orchestration) |
 | `std.concurrency.parallel` | `generate`、`reduce_chunks`、`reduce_range` | [§18](#18-添字と区間を使った並列処理) |
-| `std.concurrency.resource` | `CpuQuota`、`MemoryLimit`、`ResourceLimitSet`と資源制限の正規化 | [§11](#11-stdconcurrencytask-executionplan--dsl-orchestration) |
 
 初期案内の「channel / semaphore / mutex / atomic facade の入口候補」は、現行の名前空間・署名をまだ反映していない。atomicとchannelの正準面は`std.concurrency.atomic` / `std.concurrency.channel`として[§4.1](#41-stdconcurrencyatomic--stdconcurrencychannel-の最小実行面)、非blocking操作とstream接続は§4.2、`std.concurrency.sync`の同期操作は§4.3を参照する。
 
@@ -182,7 +177,7 @@ fn main() -> int = {
 | 開いていて空 | 値が届くか、閉鎖または取消しまで待つ |
 | 閉じていて空 | `Ok(None)` |
 | 取り出し前に取消しを確認した | `Err(Cancelled)`。未受信の値はキューに残る |
-| 資源制限により受信待ちを開始できない | `Err(ResourceLimitExceeded)` |
+| 上限により受信待ちを開始できない | `Err(ResourceLimitExceeded)` |
 
 **closeと保持。** `close`はすべてのendpointへ即時に反映される。最後のsenderまたはreceiverの破棄もchannelをcloseする。キュー内の値は、receiveまたは最終stateの破棄まで所有される。
 
@@ -254,7 +249,7 @@ fn stream.cancel<T>(stream: AsyncStream<T>, reason: CancelReason) -> () // effec
 | `CancelReason`の値 | 意味 |
 | --- | --- |
 | `None` | 利用者要求 |
-| `Some(text)` | 監査用理由 |
+| `Some(text)` | 取り消した理由 |
 
 終端と失敗、stream/callbackの保持・値の移送、ready batchの範囲、上限と失敗条件の組合せ、理由情報の対応は実行台帳F406・F420で照合する。型・署名の登録と、実行時の情報保持・所有・engine / targetごとの検証範囲を分けて確認する。
 
@@ -428,7 +423,6 @@ pub type StreamBatch<T>
 
 fn from_iter<T>(values: List<T>) -> AsyncStream<T> where T: Shareable
 fn with_plan<T>(stream: AsyncStream<T>, plan: ExecutionPlan) -> AsyncStream<T>
-fn with_resource_limits<T>(stream: AsyncStream<T>, limits: ResourceLimitSet) -> AsyncStream<T>
 fn request<T>(stream: AsyncStream<T>, demand: int, capacity: int) -> Result<StreamBatch<T>, AsyncError>
 fn prefetch<T>(stream: AsyncStream<T>, capacity: int) -> Result<StreamBatch<T>, AsyncError>
 fn close<T>(stream: AsyncStream<T>) -> Result<(), AsyncError>
@@ -471,8 +465,6 @@ G4の有限source入口は配列literalを直接受ける。旧`List<T>`表現�
 
 - close後の`request`と`prefetch`。
 - 二重`close`。
-
-**保持量の制限。** `with_resource_limits`は、実行ownerが保持量を制限するための上限である。constructor handleだけを返して適用済みとはみなさない。
 
 **将来の相互変換案。** 将来的な統合点として、次の変換APIを想定する。
 
@@ -524,12 +516,12 @@ fn result<T>(task: Task<T>) -> Result<T, AsyncError> !{scheduler}
 fn timeout<T>(duration: Duration, work: () -> T) -> Result<T, AsyncError>           // scheduler、io.timer と work の効果
 fn race<T>(works: List<() -> T>) -> Option<T>                                      // scheduler と works の効果
 fn first_ok<T, E>(works: List<() -> Result<T, E>>) -> Result<T, List<E>>            // scheduler と works の効果
-fn spawn_supervised<T>(work: () -> T, strategy: &RestartStrategy, scheduler: &SchedulerHandle) -> Result<Task<T>, AsyncError> // scheduler、io.timer、audit と work の効果
+fn spawn_supervised<T>(work: () -> T, strategy: &RestartStrategy, scheduler: &SchedulerHandle) -> Result<Task<T>, AsyncError> // scheduler、io.timer と work の効果
 fn restart_strategy.permanent(max_restarts: int, within: Duration) -> Result<RestartStrategy, AsyncError>
-fn with_task_scope_options<T>(options: TaskScopeOptions, body: fn(&TaskScope) -> Result<T, AsyncError>) -> Result<T, AsyncError> // `effect {io.async, io.timer, audit}`
+fn with_task_scope_options<T>(options: TaskScopeOptions, body: fn(&TaskScope) -> Result<T, AsyncError>) -> Result<T, AsyncError> // `effect {io.async, io.timer}`
 fn task_scope.spawn<T>(scope: &TaskScope, work: () -> T) -> Task<T>                 // scheduler と work の効果
 fn task_scope.join_all(scope: &TaskScope) -> Result<(), AsyncError>                 // `effect {io.async, io.timer}`
-fn task_scope.cancel(scope: &TaskScope) -> ()                                       // `effect {io.async, audit}`
+fn task_scope.cancel(scope: &TaskScope) -> ()                                       // `effect {io.async}`
 ```
 
 `TaskScope` の値には `jobs.spawn(work)`、`jobs.join_all()`、`jobs.cancel()` のようにメソッドの形で書ける。
@@ -692,7 +684,7 @@ fn main() -> int {
 
 ## 11. `std.concurrency.task`: ExecutionPlan / DSL orchestration
 
-次の宣言断片は、実行設定と資源制限に関する9型・9関数を示す。設定値、正規化結果、公開失敗の契約は後続の説明に従う。
+次の宣言断片は、実行設定の型を示す。設定値と失敗の契約は後続の説明に従う。
 
 ```reml
 type ExecutionPlan = {
@@ -705,41 +697,6 @@ type ExecutionPlan = {
 enum ExecutionStrategy = Serial | Parallel { max_concurrency: Option<int> } | Streaming
 enum ErrorPropagationPolicy = FailFast | Isolate { circuit_breaker: Option<Duration> } | Retry { policy: RetryPolicy }
 enum SchedulingPolicy = Auto | Explicit(SchedulerHandle)
-
-type ExecutionPlanDigest = ExecutionPlan
-
-type ResourceLimitSet = {
-  memory: Option<MemoryLimit>,
-  cpu: Option<CpuQuota>,
-  annotations: Map<string, Json>,
-}
-
-opaque type MemoryLimit
-
-type MemoryLimitResolved = {
-  declaration: MemoryLimit,
-  hard_bytes: int,
-  soft_bytes: Option<int>,
-}
-
-enum ResourceLimitError =
-  ZeroOrNegative
-  | PercentageOutOfRange { min: float, max: float }
-  | MissingBaseline
-  | ExceedsPhysicalMemory { requested: u64, available: u64 }
-  | SchedulingOverflow { requested: u16, available: u16 }
-
-fn cpu_quota.cores(cores: int) -> Result<CpuQuota, ResourceLimitError>
-fn cpu_quota.fraction(share: float) -> Result<CpuQuota, ResourceLimitError>
-fn cpu_quota.milli_cores(milli_cores: int) -> Result<CpuQuota, ResourceLimitError>
-fn cpu_quota.normalize(quota: CpuQuota, logical_cores: int, scheduler_parallelism: int) -> Result<CpuQuotaNormalized, ResourceLimitError>
-fn memory_limit.hard(bytes: int) -> Result<MemoryLimit, ResourceLimitError>
-fn memory_limit.mebibytes(mebibytes: int) -> Result<MemoryLimit, ResourceLimitError>
-fn memory_limit.relative(percent_of_physical: float) -> Result<MemoryLimit, ResourceLimitError>
-fn memory_limit.relative_effective(percent_of_effective: float) -> Result<MemoryLimit, ResourceLimitError>
-fn memory_limit.resolve(limit: MemoryLimit, total_physical: Option<int>) -> Result<MemoryLimitResolved, ResourceLimitError>
-fn memory_limit.resolve_with_environment(limit: MemoryLimit, total_physical: Option<int>, environment_limit: Option<int>) -> Result<MemoryLimitResolved, ResourceLimitError>
-fn resource_limit_set.new(memory: Option<MemoryLimit>, cpu: Option<CpuQuota>) -> ResourceLimitSet
 ```
 
 **schedulerの選択。** `SchedulingPolicy`のtagとpayloadは次のとおりである。
@@ -759,27 +716,7 @@ fn resource_limit_set.new(memory: Option<MemoryLimit>, cpu: Option<CpuQuota>) ->
 | `TaskScopeOptions` | 利用者構築可能なnominal readonly input record |
 | `TaskScope` | 構文の`scope 名前`と`with_task_scope_options`だけが生成する。callbackと`task_scope.*`はscopeをborrow-useする |
 
-**実行設定と監査snapshot。** `ExecutionPlan`は、DSL / execution graph実行におけるasync側の正準設定面である。`PlanRunOptions`からこの構造を参照する。
-
-`ExecutionPlanDigest`は、現行v1では`ExecutionPlan`と同じ4 fieldを値として保存する監査snapshot aliasである。runtime内部のscheduler handleやmutable identityは含めない。同じ4 fieldを保存するaliasと、handleを含めないsnapshotをどう対応させるかは未確定である。実行台帳F411・F423で継続照合する。
-
-**資源宣言と正規化結果。** `MemoryLimit`は、内部表現を公開せず、値を所有する公開型（opaque owned value）である。[internal.resource](../internal.md)の4 variantの意味論をprovider内部に保持する。`MemoryLimitResolved`の整数fieldは正値を要求し、正規化operationだけが生成する。
-
-資源APIの入力条件は次のとおりである。
-
-| 操作 | 入力条件 |
-| --- | --- |
-| `hard`、`mebibytes`、`cores`、`milli_cores` | 公開`int`の0・負値・表現範囲外を`ResourceLimitError`へ返す |
-| `memory_limit.relative` | 物理メモリ基準。有限な0.01以上1.0以下を受理する |
-| `memory_limit.relative_effective` | 実行環境基準。有限な0.01以上1.0以下を受理する |
-| `cpu_quota.fraction` | 有限な0.05以上1.0以下だけを受理する |
-| `resolve` | 物理メモリのバイト数を受け取る。割合の計算に必要な基準値が欠けていれば `MissingBaseline` を返す |
-| `resolve_with_environment` | 物理メモリのバイト数と環境上限を受け取り、小さい方を実行環境基準にする。`environment_limit = None` は環境からの上限がないことを指定する。`Some` はいずれも正値を要求する |
-| `normalize` | 論理コア数とスケジューラの並列幅を正値として検証する。割合指定は並列幅を分母とし、積の端数を切り上げて枠数にする |
-
-物理メモリが16 GiBで環境上限が4 GiBの場合、25%は物理メモリ基準で4 GiB、実行環境基準で1 GiBになる。絶対値を指定する場合は、たとえば `memory_limit.mebibytes(512)` を使う。スケジューラの並列幅が6の場合、CPUの25%は2枠になる。
-
-`ResourceLimitSet`は、利用者構築可能なreadonly inputである。`resource_limit_set.new`で省略された`annotations`は空Mapになる。`ResourceLimitError`のvariantとpayloadは、`internal.resource`と一致させる。
+**実行設定。** `ExecutionPlan`は、DSL / execution graph実行におけるasync側の正準設定面である。`PlanRunOptions`からこの構造を参照する。
 
 **設定の失敗と共有境界。** 次の不正な設定は、`AsyncErrorKind.InvalidConfiguration`とする。
 
@@ -787,17 +724,17 @@ fn resource_limit_set.new(memory: Option<MemoryLimit>, cpu: Option<CpuQuota>) ->
 - `RetryPolicy.max_attempts = 0`（`retry` を呼んだとき）。
 - 不正なwatermark設定。
 
-CLI、型付き実行計画、Wasmtimeの実行ホストは同じ正規化規則を使う。MIRの型付き実行計画は、正規化したメモリ上限を計画内で計上する割り当ての予算に適用する。外側の予算も適用される。現在のMIRの計画ランナーは直列でノードを実行するため、CPUの上限を解決した上で実行枠を1とする。監査には宣言、分母とその出所、換算後の値、外側の予算を適用した値を記録する。
+`reml run --memory-limit` と `--cpu-quota` は、プログラム全体の上限を指定する。
 
 MIRはグラフ本体とノード関数が要求するCapabilityのIDとStageを、最初のノードを開始する前に検査する。付与がないときは `execution.capability.denied`、付与されたStageが低いときは `execution.capability.stage_insufficient` を使う。未対応の実行設定は `execution.graph.setting_unsupported` を返し、診断に設定項目・要求値・指定値を保持する。
 
-グラフの失敗は `execution.graph.diagnostic` の監査イベントに診断コード・グラフID・段階を記録する。実行前の段階は `preflight`、ノード実行中は `execute` とする。実行中の資源上限違反では、停止したノード、資源、実効上限と観測値を記録する。グラフのメモリ上限は、グラフ内で計上済みの割り当て量と、拒否した割り当てを含めた観測値をバイト単位で記録する。`plan.run` の呼び出し元が `BudgetExceeded` を処理した場合も監査から参照できる。
+グラフの失敗は `execution.graph.diagnostic` の監査イベントに診断コード・グラフID・段階を記録する。実行前の段階は `preflight`、ノード実行中は `execute` とする。実行中の資源上限違反では、停止したノード、資源、実効上限と観測値を記録する。
 
 高度APIの結果・取消、planのfieldとsnapshot、数値境界・失敗payload、正規化とconsumerへの接続はF411・F423で照合する。公開契約の宣言、保存fixtureの結果、engine / targetごとの実行証拠を分けて確認する。
 
 ## 12. `std.concurrency.task`: `AsyncError` 契約
 
-`AsyncError`は本章の公開エラー面であり、runtime / actor / channel / timerの失敗を同じ語彙へ正規化する。次の宣言片は、エラー本体、原因リンク、発生源、分類を示す。
+`AsyncError`は本章の公開エラー面であり、runtime / channel / timerの失敗を同じ語彙へ正規化する。次の宣言片は、エラー本体、原因リンク、発生源、分類を示す。
 
 ```reml
 type AsyncError = {
@@ -816,7 +753,7 @@ type AsyncErrorLink = {
   metadata: Map<string, Json>,
 }
 
-enum AsyncErrorOrigin = Task | Channel | Actor | Scheduler | Timer | Capability(string) | Ffi | Config | External(string)
+enum AsyncErrorOrigin = Task | Channel | Scheduler | Timer | Capability(string) | Ffi | Config | External(string)
 enum AsyncErrorKind =
   TaskFailure
   | Cancelled
@@ -828,19 +765,18 @@ enum AsyncErrorKind =
   | ChannelEmpty
   | ChannelClosed
   | InvalidChannelState
-  | ActorStopped
   | InvalidTaskState
   | InvalidStreamState
   | ResourceLimitExceeded
   | CleanupIncomplete
 ```
 
-**エラーの分類。** frontend、canonical manifest、MIR engine、runtimeは、宣言に挙げた15分類を同じ正準集合として扱う。本文で区別する条件は次のとおりである。
+**エラーの分類。** frontend、canonical manifest、MIR engine、runtimeは、宣言に挙げた14分類を同じ正準集合として扱う。本文で区別する条件は次のとおりである。
 
 | 分類 | 表す条件 |
 | --- | --- |
 | `Backpressure` | 容量超過 |
-| `ChannelEmpty` | Actor互換受信やチャネルを供給元とするストリームで、一度の確認では値を取得できない |
+| `ChannelEmpty` | チャネルを供給元とするストリームで、一度の確認では値を取得できない |
 | `ChannelClosed` | channelのclose後 |
 | `Invalid*State` | handleまたはstate遷移の違反 |
 | `ResourceLimitExceeded` | 上限違反 |
@@ -848,7 +784,7 @@ enum AsyncErrorKind =
 
 `ResourceLimitExceeded`と`CleanupIncomplete`は、上限違反とscope終了処理の未完了という分類を、文字列だけに縮約せずに伝える。
 
-**原因列と発生源。** `cause`は、原因となったエラーを逆時系列の因果列として保持する。各要素の`AsyncErrorLink.origin`により、scheduler / actor / capability起点を識別できるようにする。`origin`は原因リンクのfieldであり、エラー本体とは分けて読む。
+**原因列と発生源。** `cause`は、原因となったエラーを逆時系列の因果列として保持する。各要素の`AsyncErrorLink.origin`により、scheduler / capability起点を識別できるようにする。`origin`は原因リンクのfieldであり、エラー本体とは分けて読む。
 
 **診断への連携。** `AsyncError`は[`std.system`](../system/reference.md)への射影を前提とする。`metadata["diagnostic_id"]`を持つ場合は、診断の重複を避ける。公開診断型と変換の共通契約は[`std.errors`](../errors/reference.md)、本章のdiagnosticsへの統合は[§16](#16-stdconcurrencytask-asyncerror-の診断統合)を参照する。
 
@@ -879,179 +815,9 @@ effect Thread : fiber stage Experimental {
 
 **実装との照合。** 原因列と診断への射影・重複回避は[§12](#12-stdconcurrencytask-asyncerror-契約)と[§16](#16-stdconcurrencytask-asyncerror-の診断統合)を参照する。本節の宣言片の構文と`T`の束縛、`Fiber<T>`の提供境界・回収契約は、実行台帳F412・F424でF99・F34等と照合を継続する。
 
-## 14. `std.concurrency.actor`: Actor / Mailbox / Transport {#std-concurrency-actor}
-
-次の宣言片は、actorの参照・実行基盤・callback contextの型と、生成、送信、要求/応答（request/reply）、監視、transport登録の公開契約を示す。
-
-```reml
-type ActorId = Uuid
-type ActorRef<Message>
-type ActorSystem
-type ActorContext
-type ReplyTo<Reply>
-type TransportHandle
-
-fn spawn_actor<Message, State>(system: ActorSystem, init: fn() -> State, on_message: fn(Message, State, ActorContext) -> ()) -> Result<ActorRef<Message>, AsyncError> // `effect {io.async}`
-fn tell<Message>(target: ActorRef<Message>, message: Message) -> Result<(), AsyncError>            // `effect {io.async}`
-fn ask<Message, Reply>(target: ActorRef<Message>, make_message: fn(ReplyTo<Reply>) -> Message, timeout: Duration) -> Result<Reply, AsyncError> // `effect {io.async, io.timer}`
-fn ask_with<Message, Reply, Output>(target: ActorRef<Message>, make_message: fn(ReplyTo<Reply>) -> Message, decode_reply: fn(Reply) -> Result<Output, AsyncError>, timeout: Duration) -> Result<Output, AsyncError> // `effect {io.async, io.timer}`
-fn reply<Reply>(target: ReplyTo<Reply>, value: Reply) -> bool // `effect {io.async}`
-fn stop(context: ActorContext) -> Result<(), AsyncError> // `effect {io.async}`
-fn link(l: ActorRef<Any>, r: ActorRef<Any>) -> Result<(), AsyncError>                              // `effect {io.async}`
-fn monitor(actor: ActorRef<Any>) -> ExitStatus                                                     // `effect {io.async}`
-fn register_transport(system: &ActorSystem, transport: TransportHandle) -> Result<(), AsyncError>  // `effect {io.async, audit}`
-```
-
-**送信と要求/応答。** actor参照を使う入口は次のように区別する。
-
-| 入口 | 役割と型の境界 |
-| --- | --- |
-| `tell` | `ActorRef`向け送信の正準名。現行registryの`std.concurrency.actor.send`は`DslSender<T>` channel向けであり、同名で型だけを差し替えない |
-| `ask` | 実行時に要求専用の `ReplyTo<Reply>` を作って `make_message` に渡し、actorが返した `Reply` を届ける |
-| `ask_with` | 受理した返信に変換関数を1回適用し、その結果を届ける |
-| `reply` | 返信を受理したら `true`。一度返信した、期限が過ぎた、またはactorが停止した場合は `false` |
-| `stop` | ハンドラ内で自分のactorを停止し、未確定の要求を終了させる |
-
-`ask` と `ask_with` は、呼び出した時点で期限を計り始め、返信まで待つ。返信順が要求順と異なる場合も、それぞれの値は元の要求を待つ呼び出しに届く。返信を受理する前に期限が過ぎると `Timeout`、actorが停止すると `ActorStopped` を [§12の `AsyncError`](#12-stdconcurrencytask-asyncerror-契約) で返す。返信を受理した後の重複返信や、期限切れ・停止後の遅延返信は、確定した結果を変えない。期限切れ後もハンドラは処理を続けられる。処理の完了だけを待つ場合は `Unit` の返信を使う。
-
-**公開値の所有と寿命。**
-
-| 公開値 | 所有・利用・終了の契約 |
-| --- | --- |
-| `ActorSystem` | runtime factoryだけが生成する、内部表現を公開しない一意な所有者（opaque unique owner）。暗黙copy/cloneを禁止し、scope離脱時はversioned dropでregistryから除去する。null、異種token、二重解放、解放後利用はfail closedにする |
-| `ActorRef<Message>` | actor本体を所有しない、clone可能なmailbox参照。参照dropだけでactorを停止しない。`Message`型が異なる参照間の暗黙変換を禁止し、actor停止後の送信とrequestは`AsyncError`にする |
-| `ActorContext` | メッセージ処理関数（handler callback）の呼出し中だけ有効な、借用するcapability（borrowed capability）。literal構築、clone、callback外への保存、別taskへの持出しを許さない |
-| `ReplyTo<Reply>` | 要求ごとにランタイムが作る内部表現非公開の返信先。複数箇所から参照しても、同じ返信先が受理する値は最初の1件 |
-
-`ActorSystem`は、[`std.system`](../system/reference.md)で扱うruntime capability tokenのうち、`"runtime.async"`と`"runtime.actor.mailbox"`を必須とする。未登録なら`AsyncErrorKind.RuntimeUnavailable`を返す。
-
-**mailbox設定とtransport。** mailboxの高水位・低水位、`ask_timeout`、overflow policyは、actor system configの正準設定とする。これらのmailbox設定の変更は監査対象である。
-
-分散transportは`DistributedActor`と`SecurityCapability::Network`を要求する。暗号化されていないtransportは、少なくともwarningを出す。
-
-### 14.1 representative note
-
-**実装時点の記録。** 次の表は、frontend、MIR、nativeへの接続を記録した各時点の履歴である。
-
-| 時点・段階 | 対象 | 記録された範囲 |
-| --- | --- | --- |
-| 2026-03-27・frontend binding | `std.concurrency.actor.create_channel`、`send`、`receive`、`channel_metrics`、`snapshot_channel_metrics` | 安定公開面として受理する |
-| 2026-08-24・G5 | `ActorRef` / `ActorSystem`、`spawn_actor` / `tell` / `ask` / `ask_with`のMIR representative | handlerをmessageごとに一度だけ呼び、`ask_with` decoderも一度だけ評価する |
-| 2026-09-10・P50 | `in_memory_system`、`ask`、`ask_with`のcanonical native ABI | messageをReml ownerのretain/releaseを保つgeneric carrierで運び、`ask_with`は`ask`の成功payloadにdecoderを一度だけ適用する |
-| 2026-09-10・P50後続slice | `spawn_actor` / `tell`のcanonical native ABI | initializerをspawn時に一度だけ、handlerをmessageごとに一度だけ呼ぶ。callback、state、messageのReml ownerをactor mailboxの寿命と同期する |
-
-**ローカルの要求と応答。** actorが受理した各メッセージについて、ハンドラを1回呼び出す。ハンドラは処理を終えてから `()` を返す。待っている間も、別のactorの処理は進む。各要求の結果は、ハンドラが返信先に渡した値で確定する。分散通信での再送や重複実行はtransportの契約で定める。 [型付き返信先を使う書籍例](../../../docs/books/programming/examples/V10/runnable/actor_callbacks_ask.reml)
-
-**公開条件と監査。** native C FFIのcallback bridgeはG6/G7で別途監査する。MIR対応をnative対応とみなさない。次段のAPIがruntime内部に先行して存在しても、監視関係や終了通知に接続する前に、成功を返してはならない。`link` / `monitor`は、公開条件が揃うまでfail closedとする。
-
-**実装との照合。** 上の履歴と現在の経路について、handlerの完了、request/replyのcorrelation、公開値の寿命・失敗分類・capabilityの対応を実行台帳F413・F424で照合する。
-
-### 14.2 channel representative contract
-
-次の宣言片は、codecと送受信の端点（endpoint）の型、およびchannelの生成・送受信・終了の契約を示す。
-
-```reml
-type Codec<S, R>
-type DslSender<T>
-type DslReceiver<T>
-
-fn create_channel<S, R>(capacity: int, codec: Codec<S, R>) -> Result<(DslSender<S>, DslReceiver<R>), AsyncError>
-fn send<T>(sender: DslSender<T>, message: T) -> Result<(), AsyncError>
-fn receive<T>(receiver: DslReceiver<T>) -> Result<T, AsyncError>
-fn close_channel<T>(sender: DslSender<T>) -> Result<(), AsyncError>
-```
-
-**endpointとcodec。** `DslSender<T>`と`DslReceiver<T>`は、runtimeだけが生成する、内部表現を公開しない固有の型を持つendpoint（opaque nominal endpoint）である。公開`id` fieldやrecord literalからの偽造を禁止する。
-
-| endpoint | 複製と利用の契約 |
-| --- | --- |
-| `DslSender<T>` | clone可能なsender |
-| `DslReceiver<T>` | 複製できないreceiver（move-only）。単一consumerとする |
-
-`Codec<S,R>`の最終形は、符号化と復号（encode/decode）の型を保持し、内部表現を公開しないcodecである。typed factoryが未公開の現段階では、`"identity"`文字列入力をM4までの互換面として維持する。factoryとcarrierが接続される前に、aliasだけを削除しない。
-
-**capacityとpollの結果。** capacityは、正の有限値として実効化する。満杯・空・close後の結果は、次のように区別する。エラー分類は[§12の`AsyncError`](#12-stdconcurrencytask-asyncerror-契約)に従う。
-
-| 条件 | 公開の `send` / `receive` | 決定的な一回poll経路 |
-| --- | --- | --- |
-| 満杯のsend | 空くまで待つ | `Backpressure` |
-| 空でopenなreceive | 届くまで待つ | `ChannelEmpty` |
-| closedで空のreceive | `ChannelClosed` | `ChannelClosed` |
-
-満杯・空・close後の結果を、黙示的なdrop、成功、値`0`へ置き換えてはならない。codecを実装しないengineは、identity codecへ黙って切り替えず（silent fallbackせず）、`CodecFailure`またはoperation unsupportedを返す。
-
-**実装laneと互換面。**
-
-| lane・時点 | carrierと接続範囲 | codecの範囲 |
-| --- | --- | --- |
-| historical MIR/native互換lane | 単一channel handle。このhandleを正準`(DslSender<S>, DslReceiver<R>)` tupleの実装証拠として扱わない | 文字列`"identity"`で構成する。それ以外は`CodecFailure`で拒否する（fail closed） |
-| 2026-09-10・P50 | 正準`create_channel`、`send`、`receive`、`close_channel`を、既存のtyped sender/receiver endpointとtuple producerへ接続した | 現段階では互換`"identity"`だけを受理し、それ以外は`AsyncError`へfail closedにする |
-
-historical channel handleは、専用domainの登録制tokenである。versioned release/dropでchannel stateを破棄し、null、異種token、二重解放、解放後のsend/receive/close、channel解放後のmetrics snapshotはfail closedにする。
-
-決定的MIR engineは、一回pollしても解消しないfull/empty-open pendingを、それぞれ`Backpressure` / `ChannelEmpty`の構造化errorへ射影する。値`0`や空成功にはしない。再pollのためにschedulerが待機中の処理を起こす仕組み（wake）は、G6の担当範囲で扱う。
-
-**namespaceの移行。** `std.concurrency.actor.create_channel/send/receive`は、2026-08-24時点の互換公開面である。`send`の引数は`ActorRef`ではなく`DslSender<T>`である。channel専用namespaceへ移行する場合は、互換alias、edition note、正負fixtureを同時に用意してから行う。
-
-### 14.3 channel metrics型契約
-
-次の宣言片は、観測用のlabel、収集設定、購読用handle、snapshotと、それらを扱う2つのAPIを示す。
-
-```reml
-type ChannelId = string
-
-type ChannelMetricOptions = {
-  collect_dropped_messages: bool,
-  collect_producer_latency: bool,
-  collect_consumer_latency: bool,
-  collect_throughput: bool,
-}
-
-type Measurement<T> = Measured(T) | Disabled | NoSamples
-
-type ChannelMetricsHandle
-
-type ChannelMetricsSample = {
-  queue_depth: int,
-  dropped_messages: Measurement<int>,
-  producer_latency_p95: Measurement<Duration>,
-  consumer_latency_p95: Measurement<Duration>,
-  throughput_per_sec: Measurement<float>,
-  observed_at: Timestamp,
-}
-
-fn channel_metrics<T>(receiver: DslReceiver<T>, channel_id: ChannelId, options: ChannelMetricOptions) -> Result<ChannelMetricsHandle, AsyncError> // `effect {io.async, metrics}`
-fn snapshot_channel_metrics(metrics: ChannelMetricsHandle) -> Result<ChannelMetricsSample, AsyncError> // `effect {io.async, metrics}`
-```
-
-**公開値の役割と寿命。**
-
-| 公開値 | 契約 |
-| --- | --- |
-| `ChannelId` | runtime resource identityではなく、利用者が指定する非空の観測label。現行`string` aliasを維持し、空文字、埋込みNUL、実装上限を超えるlabelは`channel_metrics`で拒否する |
-| `ChannelMetricOptions` | 4項目が必須の不変レコード。項目ごとに独立して収集を切り替える。未対応の実行系は有効な計測を要求された場合にエラーを返す |
-| `ChannelMetricsHandle` | metricの購読を所有し、内部表現を公開しない一意なhandle（opaque unique handle）。暗黙copy/cloneは禁止し、drop時に購読を解除する。channel自体は所有しない |
-| `ChannelMetricsSample` | 独立して値を所有する、変更不能なsnapshot（owned immutable snapshot）。handle解放後も有効。record literalも許可するが、観測由来であることはruntime生成値だけが保証する |
-
-**生成時の引数。** `channel_metrics`の公開署名は、receiver、label、optionsの3引数である。公開生成手段のない内部`ExecutionMetricsScope`を要求しない。観測scopeとの関連付けは、runtime内部で行う。
-
-**値と時計。** `queue_depth` は照会時にキューに残る件数を返す。レイテンシとスループットは単調時計を使い、`observed_at` はスナップショットを作った時点の実時間を返す。 [時計の共通契約](../time/reference.md)
-
-| 収集対象 | 実測値 | 標本不足になる条件 |
-| --- | --- | --- |
-| 送信・受信のp95 | 成功した送信・受信ごとに、操作開始からキューの更新までの時間を記録する。各購読について直近256件までを小さい順に並べ、95パーセンタイルの順位を切り上げて選ぶ | 対象の操作が成功した標本がまだない |
-| スループット | 購読開始から取り出した件数を経過秒数で割る。観測時間があり、取り出しが0件なら `Measured(0.0)` | 単調時計の経過時間がまだない |
-| 廃棄数 | 購読開始からチャネルが処分したメッセージを数える。廃棄0件は `Measured(0)`。呼び出し側へ値を返した送信失敗は廃棄数に含めない | 該当なし |
-
-無効にした項目は `Disabled`、標本不足は `NoSamples` を返す。数値の集計には `Measured(value)` の値を使い、保存と表示ではそれぞれのケースを保つ。
-
-**実装時点の記録。** 2026-09-10 P50で、`channel_metrics`はtyped receiverを弱参照するRC管理済みunique handleへ接続した。`snapshot_channel_metrics`はそのhandleをborrow-useし、6 fieldを正準順で持ち、独立して値を所有するsampleを返す。zero `Duration`を`{seconds, nanos}`、wall-clock `Timestamp`をtime runtimeと同じinternal carrierで表す。stale・異種・解放済みhandleは`AsyncError`へfail closedにする。historical runtimeの4 field placeholderを、正準6 field snapshotとして扱わない。
-
-**実装との照合。** endpointの所有とpoll/codec、metric設定の実効化、snapshotの寿命と時刻carrierについて、実行台帳F414・F425で照合を継続する。
-
 ## 15. `std.concurrency.task`: `RunConfig.extensions["time"]` と timeout 統合
 
-**時計の提供元。** `std.concurrency.task`は、timeout / sleep / scheduler deadlineの判定に、[`std.time`](../time/reference.md)の`ClockProvider`を利用する。このproviderの実行環境への導入とgate判定は、[std.system §28 `std.system.runtime`](../system/reference.md#28-stdsystemruntime-time-provider-注入)と読み合わせる。
+**時計の提供元。** `std.concurrency.task`は、timeout / sleep / scheduler deadlineの判定に、[`std.time`](../time/reference.md)の`ClockProvider`を利用する。このproviderの実行環境への導入とgate判定は、[能力の検査](../../../runtime/reference/diagnostics-audit-capabilities.md#28-stdsystemruntime-time-provider-注入)と読み合わせる。
 
 **設定の優先順位。** `RunConfig.extensions["time"]`が指定されている場合、async実行基盤は、指定されたtime設定を最優先で解釈する。環境変数ベースの時計初期化より先に適用する。
 
@@ -1148,7 +914,6 @@ type AsyncDiagnosticExtension = {
 | metadata key | 保持する情報 |
 | --- | --- |
 | `async.supervisor.id`、`async.supervisor.name` | supervisorの識別子と名前 |
-| `async.supervisor.actor` | 関連するactor |
 | `async.supervisor.restart_count`、`async.supervisor.strategy` | 再起動回数と再起動方針 |
 
 **Stage差分。** Stage差分を伴う場合は、`stage_required`（要求されたStage）と`stage_actual`（実際のStage）を併記する。runtime / diagnostics側では、この情報を`effect.stage.*`語彙へも射影できるようにする。
@@ -1163,7 +928,7 @@ type AsyncDiagnosticExtension = {
 
 | API | 正準契約 |
 | --- | --- |
-| `spawn_supervised` | `fn<T>(() -> T, &RestartStrategy, &SchedulerHandle) -> Result<Task<T>, AsyncError>`。`scheduler`、`io.timer`、`audit` と渡した関数の効果を検査する。strategy / schedulerは借用し、関数は所有権移動とする |
+| `spawn_supervised` | `fn<T>(() -> T, &RestartStrategy, &SchedulerHandle) -> Result<Task<T>, AsyncError>`。`scheduler`、`io.timer` と渡した関数の効果を検査する。strategy / schedulerは借用し、関数は所有権移動とする |
 | `task_scope.spawn` | `fn<T>(&TaskScope, () -> T) -> Task<T>`。`scheduler` と渡した関数の効果を検査する。scopeは借用し、生成したtaskの所有権はscopeへ登録する |
 
 **scopeの終了とprovider接続。** scope離脱時に、scopeが所有するchildを終了状態（terminal state）へ進める保証を回避してはならない。LLVM AOTとdirect runtimeは、両APIをcanonical direct providerへ接続する。`task_scope.spawn`はchildをscope所有リストへ登録し、scope離脱時のjoin / cancel保証と同じ状態を共有する。
@@ -1268,6 +1033,5 @@ authorityと実source/Typed/MIRの対応、request後の順序、観測結果の
 | --- | --- |
 | 旧`2-10-core-async-ffi-unsafe.md`のAsync節 | 本章で扱う |
 | 旧async系列 | 公開契約の参照先を、本章の`std.concurrency`とする |
-| runtime registry / Stage / securityの説明 | [std.system.runtime](../system/reference.md)参照へ整理する |
-| `AsyncError`のdiagnostics射影と、report / auditの運用規約 | 射影は[std.errors.diagnostic](../errors/reference.md)へ、運用規約は[std.system.diagnostics / std.system.audit](../system/reference.md)へ委譲する |
+| `AsyncError`のdiagnostics射影と、report / auditの運用規約 | 射影は[std.errors.diagnostic](../errors/reference.md)へ、運用規約は[診断と監査の内部契約](../../../runtime/reference/diagnostics-audit-capabilities.md)へ委譲する |
 | FFI / raw境界 | [std.interop.*](../interop/reference.md)へ分離する |

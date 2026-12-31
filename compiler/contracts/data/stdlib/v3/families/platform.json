@@ -1736,34 +1736,6 @@
         "specificationOwner": "libraries/std/platform/reference.md"
       },
       {
-        "key": "value:std.platform.system.env.has_capability",
-        "canonicalPath": "std.platform.system.env.has_capability",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.platform.system.env",
-        "catalogFamily": "platform",
-        "subfamily": "environment",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/platform/reference.md"
-      },
-      {
-        "key": "value:std.platform.system.env.platform_info",
-        "canonicalPath": "std.platform.system.env.platform_info",
-        "category": "value",
-        "stability": "stable",
-        "namespace": "std.platform.system.env",
-        "catalogFamily": "platform",
-        "subfamily": "environment",
-        "aliases": [],
-        "declaration": {
-          "kind": "value_identity"
-        },
-        "specificationOwner": "libraries/std/platform/reference.md"
-      },
-      {
         "key": "value:std.platform.system.env.remove_env",
         "canonicalPath": "std.platform.system.env.remove_env",
         "category": "value",
@@ -3239,80 +3211,6 @@
         "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_platform"
       },
       {
-        "surfaceKey": "value:std.platform.system.env.has_capability",
-        "signature": {
-          "id": "std-platform-system-env-has_capability-v2",
-          "typeParameters": [],
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "named",
-                "path": "CapabilityId",
-                "arguments": []
-              }
-            }
-          ],
-          "result": {
-            "kind": "primitive",
-            "primitive": "bool"
-          },
-          "effects": {
-            "effects": [
-              "runtime"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [
-              "borrowed"
-            ],
-            "result": "copy"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_platform"
-      },
-      {
-        "surfaceKey": "value:std.platform.system.env.platform_info",
-        "signature": {
-          "id": "std-platform-system-env-platform_info-v2",
-          "typeParameters": [],
-          "parameters": [],
-          "result": {
-            "kind": "named",
-            "path": "PlatformInfo",
-            "arguments": []
-          },
-          "effects": {
-            "effects": [
-              "runtime"
-            ],
-            "openRow": null
-          },
-          "ownership": {
-            "parameters": [],
-            "result": "owned"
-          }
-        },
-        "binding": {
-          "kind": "generated"
-        },
-        "registrationPhase": "dependent_value",
-        "dependsOn": [],
-        "produces": [],
-        "aliases": [],
-        "fingerprintPolicy": "exact",
-        "sourceOwner": "compiler/analysis/src/typeck/driver/stdlib_surface/values/contract.rs::apply_stdlib_contract_platform"
-      },
-      {
         "surfaceKey": "value:std.platform.system.env.remove_env",
         "signature": {
           "id": "std-platform-system-env-remove_env-v2",
@@ -3344,8 +3242,7 @@
           "effects": {
             "effects": [
               "io",
-              "security",
-              "audit"
+              "security"
             ],
             "openRow": null
           },
@@ -3405,8 +3302,7 @@
           "effects": {
             "effects": [
               "io",
-              "security",
-              "audit"
+              "security"
             ],
             "openRow": null
           },
@@ -5935,152 +5831,6 @@
                 "reason": "exact providerがないためfail-closed",
                 "owner": "SIC2-W13-platform-environment-FG5",
                 "evidence": [],
-                "reopenCondition": "target providerまたはavailabilityが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "runtime/src/lib.rs::runtime_abi_tests"
-          ],
-          "requiredEngines": [],
-          "owner": "SIC2-W13-platform-environment-FG5"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm"
-      },
-      {
-        "surfaceKey": "value:std.platform.system.env.has_capability",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.platform.system.env.has_capability"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact providerをnative profileで確認",
-                "owner": "SIC2-W13-platform-environment-FG5",
-                "evidence": [
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "target providerまたはavailabilityが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact providerをnative profileで確認",
-                "owner": "SIC2-W13-platform-environment-FG5",
-                "evidence": [
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "target providerまたはavailabilityが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact providerをnative profileで確認",
-                "owner": "SIC2-W13-platform-environment-FG5",
-                "evidence": [
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "target providerまたはavailabilityが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact providerをnative profileで確認",
-                "owner": "SIC2-W13-platform-environment-FG5",
-                "evidence": [
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "target providerまたはavailabilityが変化する"
-              }
-            }
-          ],
-          "requiredFeatures": []
-        },
-        "evidencePolicy": {
-          "fixtures": [
-            "runtime/src/lib.rs::runtime_abi_tests"
-          ],
-          "requiredEngines": [],
-          "owner": "SIC2-W13-platform-environment-FG5"
-        },
-        "nativeFallback": {
-          "kind": "none"
-        },
-        "backendOwner": "compiler/backend/llvm"
-      },
-      {
-        "surfaceKey": "value:std.platform.system.env.platform_info",
-        "route": {
-          "kind": "direct_native",
-          "abi_key": "abi:value:std.platform.system.env.platform_info"
-        },
-        "availability": {
-          "engines": [
-            {
-              "engine": "frontend",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact providerをnative profileで確認",
-                "owner": "SIC2-W13-platform-environment-FG5",
-                "evidence": [
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "target providerまたはavailabilityが変化する"
-              }
-            },
-            {
-              "engine": "llvm_aot",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact providerをnative profileで確認",
-                "owner": "SIC2-W13-platform-environment-FG5",
-                "evidence": [
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "target providerまたはavailabilityが変化する"
-              }
-            },
-            {
-              "engine": "direct_runtime",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact providerをnative profileで確認",
-                "owner": "SIC2-W13-platform-environment-FG5",
-                "evidence": [
-                  "runtime/src/lib.rs"
-                ],
-                "reopenCondition": "target providerまたはavailabilityが変化する"
-              }
-            }
-          ],
-          "targets": [
-            {
-              "target": "native",
-              "availability": {
-                "status": "supported",
-                "reason": "current exact providerをnative profileで確認",
-                "owner": "SIC2-W13-platform-environment-FG5",
-                "evidence": [
-                  "runtime/src/lib.rs"
-                ],
                 "reopenCondition": "target providerまたはavailabilityが変化する"
               }
             }
@@ -8747,88 +8497,6 @@
             "symbol": "reml_std_platform_system_daemon_write_pid_file_v2",
             "role": "canonical",
             "strength": "platform_specific",
-            "abiVariant": "std-platform-v1",
-            "sourceOwner": "runtime/src/lib.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/platform",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.platform.system.env.has_capability",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.platform.system.env.has_capability"
-        },
-        "logicalOperation": "std.platform.system.env.has_capability",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [
-            {
-              "name": "arg0",
-              "ty": {
-                "kind": "struct",
-                "layout_id": "reml_string_t"
-              },
-              "ownership": "copy"
-            }
-          ],
-          "result": {
-            "kind": "scalar",
-            "scalar": "bool"
-          },
-          "result_ownership": "copy",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_platform_system_env_has_capability",
-            "role": "canonical",
-            "strength": "strong_rust",
-            "abiVariant": "std-platform-v1",
-            "sourceOwner": "runtime/src/lib.rs",
-            "implementationHook": null
-          }
-        ],
-        "runtimeOwner": "runtime/src/platform",
-        "nativeOwner": "runtime/src/lib.rs"
-      },
-      {
-        "abiKey": "abi:value:std.platform.system.env.platform_info",
-        "owner": {
-          "kind": "surface",
-          "key": "value:std.platform.system.env.platform_info"
-        },
-        "logicalOperation": "std.platform.system.env.platform_info",
-        "callingConvention": "c",
-        "shape": {
-          "kind": "explicit",
-          "parameters": [],
-          "result": {
-            "kind": "pointer",
-            "mutable": true,
-            "pointee": "reml_value"
-          },
-          "result_ownership": "owned",
-          "failure": {
-            "kind": "none"
-          }
-        },
-        "providers": [
-          {
-            "artifact": "rust_staticlib",
-            "target": "native",
-            "featureCondition": [],
-            "symbol": "reml_std_platform_system_env_platform_info",
-            "role": "canonical",
-            "strength": "strong_rust",
             "abiVariant": "std-platform-v1",
             "sourceOwner": "runtime/src/lib.rs",
             "implementationHook": null

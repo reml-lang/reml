@@ -1,7 +1,6 @@
 //! Map value operations that borrow only the diagnostic location and allocator.
 use super::super::*;
 use super::ValueOperationContext;
-use reml_contracts::stdlib::PairCollectorKind;
 
 pub(in crate::eval) fn call(
     context: &mut ValueOperationContext<'_>,
@@ -159,11 +158,9 @@ pub(in crate::eval) fn call(
                         name: "Ok".into(),
                         args: vec![MirValue::Map(entries)],
                     },
-                    Err(MapEntriesError::Duplicate(key)) => collect_duplicate_key(
-                        key,
-                        PairCollectorKind::Map,
-                        "Map.from_pairs rejected duplicate key",
-                    ),
+                    Err(MapEntriesError::Duplicate(key)) => {
+                        collect_duplicate_key(key, "Map.from_pairs rejected duplicate key")
+                    }
                     Err(MapEntriesError::InvalidTuple(_)) => adt(
                         "Err",
                         vec![collect_error_record(

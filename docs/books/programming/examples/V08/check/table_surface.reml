@@ -1,13 +1,20 @@
 module Book.V08.TableSurface
 
-use std.tools.test as Test
+use std.testing as Testing
 
-fn main() -> int {
+fn checked() -> Result<(), std.testing.TestFailure> {
   let cases: List<{ input: string, expected: string }> = [
     { input : "alpha", expected : "alpha" },
     { input : "beta", expected : "beta" },
   ]
-  match Test.table_test(cases, value => value) with
+  for item in cases {
+    try Testing.assert_equal(item.input, item.expected)
+  }
+  Ok(())
+}
+
+fn main() -> int {
+  match checked() with
   | Ok(_) -> 0
   | Err(_) -> 1
 }

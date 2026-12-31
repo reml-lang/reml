@@ -887,7 +887,7 @@ fn read(reader: Reader) -> Result<bool, IoError> {
     && buffer[2] == (255 as u8) && buffer[3] == marker)
 }
 
-fn main() -> int !{io, write, io_blocking, mem, panic, read} {
+fn main() -> int !{io, write, io.blocking, mem, panic, read} {
   match std.io.with_reader(std.path.from_string("bytes.bin"), read) with
   | Ok(true) -> 42
   | _ -> 1
@@ -958,7 +958,7 @@ fn check_stream_read(engine: &str) {
         std::fs::write(
             &source,
             format!(
-                "{panic_source}\nfn main() -> int !{{io, io_blocking, read, write, panic}} {{ {body} }}\n"
+                "{panic_source}\nfn main() -> int !{{io, io.blocking, read, write, panic}} {{ {body} }}\n"
             ),
         )
         .unwrap();
@@ -2082,167 +2082,6 @@ fn first_class_ndjson_flushes_started_event_before_runner_completion() {
 }
 
 #[test]
-fn first_class_table_case_id_selects_one_advanced_case() {
-    let temp = tempfile::tempdir().expect("advanced test workspace");
-    let source = temp.path().join("advanced.reml");
-    std::fs::write(
-        &source,
-        "module Advanced.Cases\nuse std.tools.test as Test\nfn render(value: string) -> string { value }\ntest table_cases { let cases: List<{ input: string, expected: string }> = [{ input: \"a\", expected: \"a\" }, { input: \"b\", expected: \"b\" }]; let result = Test.table_test(cases, render); expect true }\n",
-    )
-    .expect("write advanced source");
-    let list = run(&[
-        "test",
-        "--list",
-        "--report",
-        "json",
-        source.to_str().unwrap(),
-    ]);
-    assert_eq!(
-        list.status.code(),
-        Some(0),
-        "stdout={} stderr={}",
-        String::from_utf8_lossy(&list.stdout),
-        String::from_utf8_lossy(&list.stderr)
-    );
-    let artifact: reml_contracts::testing::TestDiscoveryArtifact =
-        serde_json::from_slice(&list.stdout).expect("advanced discovery");
-    let case_id = format!("{}#row-1", artifact.tests[0].id);
-    let output = run(&[
-        "test",
-        "--id",
-        &case_id,
-        "--report",
-        "json",
-        source.to_str().unwrap(),
-    ]);
-    assert_eq!(
-        output.status.code(),
-        Some(0),
-        "stdout={} stderr={}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-    let report: serde_json::Value =
-        serde_json::from_slice(&output.stdout).expect("advanced report");
-    assert_eq!(report["tests"][0]["test_id"], case_id);
-    assert_eq!(report["tests"][0]["case_id"], case_id);
-    assert_eq!(
-        report["tests"][0]["attachments"].as_array().unwrap().len(),
-        1
-    );
-    assert_eq!(report["tests"][0]["attachments"][0]["name"], "row-1");
-    assert_eq!(report["tests"][0]["attachments"][0]["kind"], "property");
-}
-
-#[test]
-fn first_class_reports_table_and_generated_child_attempts() {
-    use reml_contracts::testing::summary::{read_test_run, TestRunData};
-    use reml_contracts::testing::{TestReportV2, TestStatus};
-
-    let temp = tempfile::tempdir().expect("子ケースの作業領域");
-    let table = "first-class-table-cases.reml";
-    let fuzz = "first-class-generated-cases.reml";
-    std::fs::write(
-        temp.path().join(table),
-        include_str!("fixtures/first-class-table-cases.reml"),
-    )
-    .unwrap();
-    std::fs::write(
-        temp.path().join(fuzz),
-        include_str!("fixtures/first-class-generated-cases.reml"),
-    )
-    .unwrap();
-    let run_tests = |engine: &str, source: &str, options: &[&str]| {
-        Command::new(env!("CARGO_BIN_EXE_reml"))
-            .current_dir(temp.path())
-            .args(["test", "--engine", engine, "--profile", "normal"])
-            .args(options)
-            .arg(source)
-            .output()
-            .unwrap()
-    };
-    let table_id = "workspace::first-class-table-cases.reml::table_cases";
-    let row_id = format!("{table_id}#row-1");
-    let fuzz_pass_id = "workspace::first-class-generated-cases.reml::generated_cases#fuzz-case-1";
-    let fuzz_id = "workspace::first-class-generated-cases.reml::generated_cases#fuzz-case-2";
-    for engine in [
-        "mir",
-        #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-        "aot",
-    ] {
-        let json = run_tests(engine, table, &["--retry", "1", "--report", "json"]);
-        assert_eq!(
-            json.status.code(),
-            Some(1),
-            "{engine}: {}",
-            String::from_utf8_lossy(&json.stderr)
-        );
-        let report: TestReportV2 = serde_json::from_slice(&json.stdout).unwrap();
-        let [parent, failed, unstarted, passed] = report.tests.as_slice() else {
-            panic!("{engine}: 親テストと3つの子ケースが必要");
-        };
-        assert_eq!(parent.test_id, table_id);
-        assert_eq!(failed.test_id, format!("{table_id}#row-0"));
-        assert_eq!(failed.status, TestStatus::Failed);
-        assert_eq!(failed.attempts.len(), 2);
-        assert_eq!(
-            failed.attempts[0].diagnostic_code.as_deref(),
-            Some("testing.assertion_failed")
-        );
-        assert_eq!(failed.attempts[0].attachments[0].metadata["row_index"], 0);
-        assert_eq!(unstarted.test_id, row_id);
-        assert_eq!(unstarted.status, TestStatus::NotRun);
-        assert_eq!(unstarted.reason.as_deref(), Some("earlier_case_failed"));
-        assert!(unstarted.attempts.is_empty());
-        assert_eq!(passed.test_id, format!("{table_id}#table-1-row-0"));
-        assert_eq!(passed.status, TestStatus::Passed);
-
-        let ndjson = run_tests(engine, table, &["--retry", "1", "--report", "ndjson"]);
-        assert_eq!(ndjson.status.code(), Some(1));
-        let summary = read_test_run(std::str::from_utf8(&ndjson.stdout).unwrap(), Some(1)).unwrap();
-        let TestRunData::FirstClass(run) = summary.run else {
-            panic!("第一級テストの集計が必要")
-        };
-        assert_eq!(run.tests, report.tests);
-
-        let selected = run_tests(engine, table, &["--id", &row_id, "--report", "json"]);
-        assert_eq!(
-            selected.status.code(),
-            Some(0),
-            "{engine}: {}",
-            String::from_utf8_lossy(&selected.stderr)
-        );
-        let selected: TestReportV2 = serde_json::from_slice(&selected.stdout).unwrap();
-        assert_eq!((selected.counts.passed, selected.counts.excluded), (1, 2));
-        assert_eq!(selected.tests[0].test_id, row_id);
-
-        let generated_pass = run_tests(engine, fuzz, &["--id", fuzz_pass_id, "--report", "json"]);
-        assert_eq!(generated_pass.status.code(), Some(0));
-        let generated_pass: TestReportV2 = serde_json::from_slice(&generated_pass.stdout).unwrap();
-        assert_eq!(generated_pass.tests[0].test_id, fuzz_pass_id);
-        assert_eq!(generated_pass.tests[0].status, TestStatus::Passed);
-        assert_eq!(generated_pass.counts.excluded, 2);
-
-        let generated = run_tests(engine, fuzz, &["--id", fuzz_id, "--report", "json"]);
-        assert_eq!(generated.status.code(), Some(1));
-        let generated: TestReportV2 = serde_json::from_slice(&generated.stdout).unwrap();
-        let failure = &generated.tests[0];
-        assert_eq!(failure.test_id, fuzz_id);
-        assert_eq!(failure.status, TestStatus::Failed);
-        assert_eq!(generated.counts.excluded, 2);
-        let attachment = &failure.attempts[0].attachments[0];
-        assert_eq!(attachment.metadata["case_index"], 2);
-        assert_eq!(attachment.metadata["seed_hex"], "41");
-        assert_eq!(attachment.metadata["original_hex"], "5a");
-        assert_eq!(attachment.metadata["shrunk_hex"], "5a");
-        assert_eq!(
-            attachment.metadata["callback_diagnostic_code"],
-            "testing.assertion_failed"
-        );
-    }
-}
-
-#[test]
 fn first_class_exact_ignored_test_reports_a_skip_without_starting() {
     let temp = tempfile::tempdir().expect("テストの作業領域");
     let source = temp.path().join("cases.reml");
@@ -3113,62 +2952,6 @@ test appended_file {
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 #[test]
-fn io_log_helper_reaches_the_handler_and_delivers_a_typed_diagnostic() {
-    let source = r#"
-use std.io as Fs
-use std.time.duration as Duration
-
-fn sink(diag: Diagnostic) -> Result<Unit, AuditError> {
-  if diag.message == "io.log event=scope path= duration=0.001000000" then Ok(())
-  else Err({ kind : AuditErrorKind.Transport, message : "invalid diagnostic" })
-}
-
-fn deliver() -> int {
-  let emit = Fs.log_io
-  match emit("scope", None, Duration.from_millis(1), sink) with
-  | Ok(_) -> 40
-  | Err(_) -> 1
-}
-
-fn main() -> int = handle deliver() with handler Io {
-  operation open(_, _, _) { 2 }
-  operation read(_, _, _) { 3 }
-  operation write(_, _, _) { 4 }
-  operation flush(_, _) { 5 }
-  operation close(_, _) { 6 }
-  operation log(event, resume) {
-    if event.operation == "scope" then resume(Ok(())) + 2 else 7
-  }
-  return value { value }
-}
-"#;
-    for engine in ["mir", "aot"] {
-        let output = run(&[
-            "run",
-            "--engine",
-            engine,
-            "--experimental-effects",
-            "--effect-stage",
-            "beta",
-            "--capability",
-            "runtime.io",
-            "--capability",
-            "audit.emit",
-            "-c",
-            source,
-        ]);
-        assert_eq!(
-            output.status.code(),
-            Some(42),
-            "engine={engine} stdout={} stderr={}",
-            String::from_utf8_lossy(&output.stdout),
-            String::from_utf8_lossy(&output.stderr)
-        );
-    }
-}
-
-#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-#[test]
 fn standard_io_opens_the_resolved_path_with_the_filesystem_grant() {
     let directory = tempfile::tempdir().unwrap();
     let root = directory.path().join("allowed");
@@ -3277,79 +3060,6 @@ fn main() -> int {
 
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 #[test]
-fn standard_io_log_has_the_same_structured_audit_in_mir_and_aot() {
-    let temp = tempfile::tempdir().expect("監査検証の作業領域");
-    let source = temp.path().join("io-log.reml");
-    std::fs::write(
-        &source,
-        r#"
-use std.path as Path
-
-fn main() -> int {
-  let count: u64 = 18446744073709551615
-  let event: IoLogEvent = {
-    operation : "roundtrip", path : Some(Path.from_string("監査.txt")),
-    bytes : Some(count), capability : Some("io.fs.read"),
-    severity : LogLevel.Warn, message : Some("記録\n二行目"),
-  }
-  match perform Io.log(event) with | Ok(_) -> 42 | Err(_) -> 1
-}
-"#,
-    )
-    .unwrap();
-    let expected = serde_json::json!({
-        "event": "io.effect.log", "capability": "audit.emit", "blocking": false,
-        "metadata": {
-            "operation": "roundtrip", "path": "監査.txt", "bytes": u64::MAX,
-            "capability": "io.fs.read", "severity": "Warn", "message": "記録\n二行目"
-        },
-    });
-    for engine in ["mir", "aot"] {
-        let outcome_path = temp.path().join(format!("{engine}.json"));
-        let output = Command::new(env!("CARGO_BIN_EXE_reml"))
-            .current_dir(temp.path())
-            .args([
-                "run",
-                "--engine",
-                engine,
-                "--profile",
-                "debug",
-                "--experimental-effects",
-                "--effect-stage",
-                "beta",
-                "--capability",
-                "runtime.io",
-                "--capability",
-                "audit.emit",
-                "--outcome-contract-version",
-                "2",
-                "--outcome",
-            ])
-            .arg(&outcome_path)
-            .arg(&source)
-            .output()
-            .unwrap();
-        assert_eq!(
-            output.status.code(),
-            Some(42),
-            "{}",
-            String::from_utf8_lossy(&output.stderr)
-        );
-        let outcome: serde_json::Value =
-            serde_json::from_slice(&std::fs::read(outcome_path).unwrap()).unwrap();
-        let logs: Vec<_> = outcome["audit"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .filter(|entry| entry["event"] == "io.effect.log")
-            .collect();
-        assert_eq!(logs, [&expected]);
-        assert_eq!(outcome["stderr"], "");
-    }
-}
-
-#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-#[test]
 fn standard_io_close_failure_is_reported_as_a_secondary_diagnostic() {
     let directory = tempfile::tempdir().unwrap();
     std::fs::write(directory.path().join("input.txt"), b"data").unwrap();
@@ -3374,7 +3084,6 @@ fn scoped() -> Result<int, IoError> {
         let _ = Fs.println("close")
         resume(Err(close_error))
       }
-      operation log(_, _) { Ok(5) }
       return value { value }
     }
   }
@@ -3443,25 +3152,14 @@ fn main() -> int !{} =
     operation write(_, _, _) { 1 }
     operation flush(_, _) { 1 }
     operation close(_, _) { 1 }
-    operation log(_, _) { 1 }
     return value { 0 }
   }
-"#;
-    let direct_log = r#"
-fn main() -> int !{audit} {
-  let event: IoLogEvent = {
-    operation: "test", path: None, bytes: None, capability: None,
-    severity: LogLevel.Info, message: None,
-  }
-  let _ = perform Io.log(event)
-  42
-}
 "#;
     let directory = tempfile::tempdir().unwrap();
     let outcome_path = directory.path().join("outcome.json");
     for (source, denied) in [
         (
-            direct_open.replace("$EFFECTS", "io, io.blocking, security, audit"),
+            direct_open.replace("$EFFECTS", "io, io.blocking, security"),
             false,
         ),
         (direct_open.replace("$EFFECTS", "io"), true),
@@ -3470,7 +3168,6 @@ fn main() -> int !{audit} {
             handled_open.replace("$HANDLER", "let _ = perform Io.open(path, mode)\n42"),
             true,
         ),
-        (direct_log.to_owned(), false),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_reml"))
             .current_dir(directory.path())
@@ -3510,7 +3207,7 @@ fn main() -> int !{audit} {
                     .any(|diagnostic| {
                         diagnostic["code"] == "effects.contract.mismatch"
                             && diagnostic["message"].as_str().is_some_and(|message| {
-                                ["io.blocking", "security", "audit"]
+                                ["io.blocking", "security"]
                                     .iter()
                                     .all(|effect| message.contains(effect))
                             })
@@ -4214,7 +3911,7 @@ fn engine_inspection_distinguishes_jit_unavailability_causes() {
         serde_json::from_slice(&output.stdout).expect("engine inspection JSON");
     assert_eq!(
         value["std_parse_availability"]["operation_count"],
-        serde_json::json!(209)
+        serde_json::json!(207)
     );
     assert_eq!(
         value["std_parse_availability"]["engines"][0]["status"],
@@ -5137,79 +4834,13 @@ fn test_runner_separates_engine_contract_and_capability_policy() {
 
 #[cfg(unix)]
 #[test]
-fn compat_mir_events_keep_v1_shape_and_preserve_report_details() {
-    let temp = tempfile::tempdir().expect("テストの作業領域");
-    let events = temp.path().join("events.ndjson");
-    std::fs::write(
-        temp.path().join("compat.reml"),
-        r#"
-use std.tools.test as Test
-fn render(value: string) -> string = value
-fn main() -> int {
-    let result = Test.table_test([{ input: "a", expected: "a" }], render)
-    match result with
-        | Ok(_) -> 0
-        | Err(_) -> 1
-}
-"#,
-    )
-    .unwrap();
-    let run = Command::new(env!("CARGO_BIN_EXE_reml"))
-        .current_dir(temp.path())
-        .args(["run", "--engine", "mir", "compat.reml"])
-        .env("REML_TEST_EVENTS_PATH", &events)
-        .output()
-        .unwrap();
-    assert!(
-        run.status.success(),
-        "{}",
-        String::from_utf8_lossy(&run.stderr)
-    );
-    let records = std::fs::read_to_string(&events).unwrap();
-    assert_eq!(records.lines().count(), 1);
-    let event: serde_json::Value = serde_json::from_str(records.trim()).unwrap();
-    assert_eq!(event["schema_version"], 1);
-    assert_eq!(event["case"], "row-0");
-    assert!(event.get("details").is_none());
-
-    let run = Command::new(env!("CARGO_BIN_EXE_reml"))
-        .current_dir(temp.path())
-        .args([
-            "test",
-            "--compat-main",
-            "--engine",
-            "mir",
-            "--report",
-            "json",
-            "compat.reml",
-        ])
-        .output()
-        .unwrap();
-    assert!(
-        run.status.success(),
-        "{}",
-        String::from_utf8_lossy(&run.stderr)
-    );
-    let report: serde_json::Value = serde_json::from_slice(&run.stdout).unwrap();
-    assert_eq!(report["summary"]["executed_count"], 1);
-    assert_eq!(report["summary"]["assertion_count"], 1);
-    let assertion = &report["cases"][0]["assertions"][0];
-    assert_eq!(assertion["id"], "row-0");
-    assert_eq!(
-        assertion["details"]["operation"],
-        "std.tools.test.table_test"
-    );
-}
-
-#[cfg(unix)]
-#[test]
-fn test_runner_reports_named_assertion_operation_and_reproduction_identity() {
+fn test_runner_reports_the_reproduction_identity() {
     let directory = tempfile::tempdir().expect("temp directory");
     let tool = fake_internal_tool(directory.path());
     let source = directory.path().join("check-pass.reml");
     std::fs::write(
         &source,
-        "fn main() -> bool { Test.check(true, case = \"named-check\") }",
+        "fn main() -> bool { true }",
     )
     .expect("check source");
 
@@ -5240,14 +4871,8 @@ fn test_runner_reports_named_assertion_operation_and_reproduction_identity() {
     );
     let report: serde_json::Value = serde_json::from_slice(&output.stdout).expect("report JSON");
     let case = &report["cases"][0];
-    assert_eq!(case["assertions"][0]["id"], "named-check");
-    assert_eq!(case["assertions"][0]["status"], "passed");
-    assert_eq!(
-        case["operations"][0]["operation_path"],
-        "std.tools.test.check"
-    );
-    assert_eq!(case["counts"]["assertion_count"], 1);
-    assert_eq!(case["counts"]["operation_count"], 1);
+    assert_eq!(case["counts"]["assertion_count"], 0);
+    assert_eq!(case["counts"]["operation_count"], 0);
     assert_eq!(case["execution"]["termination"], "exited");
     assert_eq!(case["reproduction"]["options"]["engine"], "mir");
     assert_eq!(
@@ -5270,19 +4895,6 @@ fn test_runner_reports_named_assertion_operation_and_reproduction_identity() {
             .map(str::len),
         Some(64)
     );
-}
-
-#[test]
-fn test_runner_rejects_snapshot_update_in_ci_even_with_legacy_override() {
-    let output = Command::new(env!("CARGO_BIN_EXE_reml"))
-        .args(["test", "--compat-main", "unused.reml", "--update-snapshots"])
-        .env("CI", "1")
-        .env("REML_ALLOW_SNAPSHOT_UPDATE", "1")
-        .output()
-        .expect("test command");
-    assert_eq!(output.status.code(), Some(2));
-    assert!(String::from_utf8_lossy(&output.stderr)
-        .contains("snapshot.update_ci_denied: snapshot updates are forbidden when CI is set"));
 }
 
 #[test]
@@ -7061,30 +6673,6 @@ fn transact(connection: &write Connection, options: TransactionOptions) -> Resul
   Db.transaction.with_transaction(connection, options, _transaction => Ok(1))
 }
 
-fn migration_validate<T>(old: Schema<T>, next_schema: Schema<T>) -> Result<MigrationPlan<T>, MigrationError> {
-  Db.migration.validate_migration(old, next_schema)
-}
-
-fn migration_backup<T>(schema: Schema<T>, data: T, backup_path: Path) -> Result<BackupHandle, MigrationError> {
-  Db.migration.backup_before_migration(schema, data, backup_path)
-}
-
-fn migration_rollback(backup: BackupHandle) -> Result<Json, MigrationError> {
-  Db.migration.rollback_migration(backup)
-}
-
-fn migration_verify<T>(old_data: T, new_data: T, schema: Schema<T>) -> Result<(), ValidationError> {
-  Db.migration.verify_migration(old_data, new_data, schema)
-}
-
-fn migration_summary(diff: ChangeSet, format: OutputFormat) -> string {
-  Db.migration.render_summary(diff, format)
-}
-
-fn migration_table(diff: ChangeSet) -> Table<string, Json> {
-  Db.migration.diff_to_table(diff)
-}
-
 fn main() -> i64 { 0 }
 "#,
     )
@@ -7402,11 +6990,7 @@ fn profile_host_resolved_artifact_reaches_aot_without_core_registration() {
 use package(HostProfile).profile.host as HostProfile
 
 fn manifest() -> CapabilityManifest { HostProfile.capability.manifest() }
-fn require_capability(manifest: CapabilityManifest, id: CapabilityId, limits: ResourceLimitSet) -> CapabilityManifest { HostProfile.capability.require(manifest, id, limits) }
 fn instantiate(manifest: CapabilityManifest) -> Result<Host, HostError> { HostProfile.capability.instantiate(manifest) }
-fn query(host: Host, id: CapabilityId) -> CapabilityStatus { HostProfile.capability.query(host, id) }
-fn request(host: &write Host, id: CapabilityId) -> Result<CapabilityGrant, HostError> { HostProfile.capability.request(host, id) }
-fn revoke(host: &write Host, grant: CapabilityGrant) -> Result<(), HostError> { HostProfile.capability.revoke(host, grant) }
 fn shutdown(host: Host) -> Result<(), HostError> { HostProfile.capability.shutdown(host) }
 fn create_loop(options: EventLoopOptions) -> EventLoop { HostProfile.event.create_loop(options) }
 fn post(event_loop: &write EventLoop, message: int) -> Result<(), HostError> { HostProfile.event.post(event_loop, message) }
@@ -7524,8 +7108,7 @@ fn profile_platform_resolved_artifact_reaches_darwin_aot_without_core_registrati
         r#"module Profiles.PlatformConsumer
 use package(PlatformProfile).std.platform as Platform
 
-fn capability(id: CapabilityId) -> CapabilityStatus { Platform.capability(id) }
-fn require_capability(id: CapabilityId) -> Result<CapabilityInfo, AvailabilityError> { Platform.require(id) }
+fn query(error: PlatformError) -> PlatformError { error }
 fn main() -> i64 { 0 }
 "#,
     )

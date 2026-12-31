@@ -153,7 +153,8 @@ fn qualified_import_member(
     qualified_import_root(tokens, selected)
         .and_then(|root| root.lexeme.as_deref())
         .is_some_and(|owner| {
-            owner == "std" || imports.iter().any(|binding| binding.local.name == owner)
+            reml_api_ids::is_library_layer(owner)
+                || imports.iter().any(|binding| binding.local.name == owner)
         })
 }
 

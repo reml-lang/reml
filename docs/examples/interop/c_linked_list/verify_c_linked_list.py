@@ -89,7 +89,7 @@ int32_t *example_cell_from(int32_t (*callback)(void)) {
 """
 
 VALUE_ABI_REML = """
-use std.interop.c.pointer as C
+use base.intrinsics as C
 use std.interop.c.dsl as Dsl
 use std.interop.c.function.{bind_fn_ptr, free_callback}
 struct Span { first: CMutPtr<i32>, last: CPtr<i32>, count: i64 }

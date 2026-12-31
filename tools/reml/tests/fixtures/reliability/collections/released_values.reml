@@ -5,7 +5,7 @@ use std.collections.list as List
 use std.collections.map as Map
 use std.collections.table as Table
 use std.errors.result as Q
-use std.interop.c.pointer as C
+use base.intrinsics as C
 
 struct Zone { version: i64 }
 struct Statistics { blocks: u32, used: u64, peak: u64, allocated: u64 }

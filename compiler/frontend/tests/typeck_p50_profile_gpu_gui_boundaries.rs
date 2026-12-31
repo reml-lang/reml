@@ -282,7 +282,7 @@ fn run(config: ApplicationOptions, options: WindowOptions) -> Result<(), GuiErro
 fn gui_frame_requires_clock_and_file_effects_separately() {
     for (call, effects) in [
         ("Time.instant_now()", "time"),
-        ("Fs.metadata(path)", "io, io_blocking"),
+        ("Fs.metadata(path)", "io, io.blocking"),
     ] {
         let source = format!(
             r#"use package(ProfileFixture).profile.gui as Gui
@@ -356,7 +356,7 @@ fn affine(device: &write GpuDevice, dst: &GpuBuffer<f32>, src: &GpuBuffer<f32>) 
 
 const GUI_CONSUMER: &str = r#"use package(ProfileFixture).profile.gui as Gui
 fn application(options: &ApplicationOptions) -> Result<Application, GuiError> !{gui} { Gui.application(options) }
-fn clipboard(application: &Application) -> Result<Clipboard, AvailabilityError> !{gui} { Gui.clipboard(application) }
+fn clipboard(application: &Application) -> Result<Clipboard, GuiError> !{gui} { Gui.clipboard(application) }
 fn accessibility(window: &Window) -> Result<AccessibilityTree, GuiError> !{gui} { Gui.accessibility(window) }
 fn window(application: &write Application, options: &WindowOptions) -> Result<Window, GuiError> !{gui} { Gui.window(application, options) }
 fn events(application: &Application) -> Result<EventStream<GuiEvent>, GuiError> !{gui} { Gui.events(application) }
@@ -411,7 +411,7 @@ fn bad(info: GpuDeviceInfo, limits: DeviceLimits) -> Result<OwnedDevice<GpuDevic
 "#;
     assert!(!resolved_profile_report("reml-profile-gpu", old_gpu));
     let borrowed_gui = r#"use package(ProfileFixture).profile.gui as Gui
-fn reuse(application: Application) -> (Application, Result<Clipboard, AvailabilityError>) !{gui} { let result = Gui.clipboard(application); (application, result) }
+fn reuse(application: Application) -> (Application, Result<Clipboard, GuiError>) !{gui} { let result = Gui.clipboard(application); (application, result) }
 "#;
     assert!(resolved_profile_report("reml-profile-gui", borrowed_gui));
 }

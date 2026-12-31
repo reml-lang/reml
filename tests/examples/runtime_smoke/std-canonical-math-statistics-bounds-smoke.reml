@@ -58,14 +58,10 @@ fn diagnostic_status() -> int {
         | Some(code) ->
           if code != "math.statistics.length_mismatch" then 13
           else if diagnostic.message != error.message then 14
-          else {
-            match Map.get(diagnostic.audit_metadata, "numeric.statistics.kind") with
-              | Some(_) -> 0
-              | .None -> 15
-          }
+          else 0
         | .None -> 12
     }
-    | Ok(_) -> 16
+    | Ok(_) -> 15
 }
 
 fn main() -> int {

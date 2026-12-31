@@ -12,4 +12,4 @@ reml run --engine mir .
 
 ## テスト
 
-`reml.toml` の `[build].entry` を `src/dsl_test.reml` に変更して同じコマンドを実行します。表形式テストは有効な設定、値を欠いた設定、閉じ括弧の後ろに余分な入力がある設定を照合します。スナップショットは `snapshots/lite-config.snap` を使います。両方が通ると `table:ok`、`snapshot:ok` の2行を表示します。
+`reml.toml` の `[build].entry` を `src/dsl_test.reml` に変更して同じコマンドを実行します。テストは有効な設定、値を欠いた設定、閉じ括弧の後ろに余分な入力がある設定を照合します。すべて通ると `table:ok` を表示します。通らない入力があれば、期待した結果と実際の結果を表示し、その件数を終了コードとして返します。

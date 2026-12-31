@@ -123,23 +123,6 @@ fn p50_parse_test_only_005_preserves_unit_profile_cst_ownership_and_failures() {
     assert!(!symbol_ok.value.is_null());
     assert!(super::super::reml_parse_result_release(symbol_ok));
 
-    let cst_parser = reml_std_parse_string_v1(&string_arg("node"));
-    let cst_result =
-        super::super::reml_parse_run_with_cst(cst_parser, &string_arg("node"), std::ptr::null());
-    reml_parse_parser_release(cst_parser);
-    assert_eq!(
-        string_from_value(field_ptr(cst_result.value, 0)),
-        Some("node".into())
-    );
-    let cst = field_ptr(cst_result.value, 1);
-    unsafe { inc_ref(cst) };
-    assert!(super::super::reml_parse_result_release(cst_result));
-    assert_eq!(
-        unsafe { super::super::reml_get_type_tag(cst) },
-        crate::REML_TAG_FOREIGN_OWNER
-    );
-    unsafe { dec_ref(cst) };
-
     for parser in [
         unicode_sequence,
         line_sequence,

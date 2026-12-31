@@ -32,6 +32,8 @@ struct Dependency {
     kind: Option<String>,
 }
 
+pub(crate) use library_layers::check_executables;
+
 pub fn run() -> Result<(), Box<dyn Error>> {
     let repository = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
@@ -49,7 +51,7 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         "compiler/backend/wasm/src/lib.rs",
         "tools/reml/Cargo.toml",
         "compiler/analysis/model/src/lib.rs",
-        "libraries/std/api/ids/src/lib.rs",
+        "compiler/contracts/ids/src/lib.rs",
         "tools/reml/src/cli/mod.rs",
         "compiler/execution/src/engines/mod.rs",
         "compiler/interpreter/src/prelink/mod.rs",
@@ -102,6 +104,7 @@ pub fn run() -> Result<(), Box<dyn Error>> {
     check_cli_source_intake(repository)?;
     check_dependencies(repository)?;
     layers::check(repository)?;
+    library_layers::check(repository)?;
     ci::check(repository)?;
     println!("structure-check: passed");
     Ok(())
@@ -109,6 +112,7 @@ pub fn run() -> Result<(), Box<dyn Error>> {
 
 mod ci;
 mod layers;
+mod library_layers;
 mod research_inputs;
 
 fn check_ffi_source_intake(repository: &Path) -> Result<(), Box<dyn Error>> {
@@ -294,6 +298,12 @@ fn check_contract_owners(source: &str, inventory: &str) -> Result<(), Box<dyn Er
 }
 
 fn cargo_metadata(repository: &Path, manifest: &str) -> Result<Metadata, Box<dyn Error>> {
+    Ok(serde_json::from_slice(&metadata_json(
+        repository, manifest,
+    )?)?)
+}
+
+fn metadata_json(repository: &Path, manifest: &str) -> Result<Vec<u8>, Box<dyn Error>> {
     let output = Command::new("cargo")
         .args([
             "metadata",
@@ -314,7 +324,7 @@ fn cargo_metadata(repository: &Path, manifest: &str) -> Result<Metadata, Box<dyn
         )
         .into());
     }
-    Ok(serde_json::from_slice(&output.stdout)?)
+    Ok(output.stdout)
 }
 
 fn check_dependencies(repository: &Path) -> Result<(), Box<dyn Error>> {
@@ -369,7 +379,7 @@ fn check_dependencies(repository: &Path) -> Result<(), Box<dyn Error>> {
             standalone.as_slice(),
         ),
         (
-            "libraries/std/api/ids/Cargo.toml",
+            "compiler/contracts/ids/Cargo.toml",
             "reml_api_ids",
             standalone.as_slice(),
         ),

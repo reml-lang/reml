@@ -10,18 +10,11 @@
       "retention": "regenerate from docs/books/programming/volumes and verify with dev/books/build.mjs"
     },
     {
-      "pathPrefix": "libraries/std/api/implementation-ledger.json",
-      "maxFiles": 1,
-      "owner": "libraries/std/api",
-      "purpose": "標準 API 索引・実装追跡・契約検査に使う 2,419 候補の台帳",
-      "retention": "API 契約の入力として保持し、dev/stdlib_api/run.mjs で検査する"
-    },
-    {
       "pathPrefix": "docs/reference/stdlib-api/api-reference.json",
       "maxFiles": 1,
-      "owner": "libraries/std/api",
+      "owner": "dev/xtask/src/stdlib_contract",
       "purpose": "Web版の標準APIリファレンスとLSPのAPI検索が共用する生成データ",
-      "retention": "標準APIの契約データを更新したときに dev/stdlib_api/generate_p70_stdlib_reference.py で再生成する"
+      "retention": "標準APIの契約データを更新したときに cargo xtask stdlib-contract generate で再生成する"
     }
   ],
   "generatedWorkflowPrefixes": [

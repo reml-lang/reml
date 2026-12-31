@@ -32,8 +32,6 @@ use reml_contracts::execution::runtime_operation;
 mod generated_v3_collections;
 #[path = "generated/stdlib_v3/concurrency.rs"]
 mod generated_v3_concurrency;
-#[path = "generated/stdlib_v3/db.rs"]
-mod generated_v3_db;
 #[path = "generated/stdlib_v3/encode.rs"]
 mod generated_v3_encode;
 #[path = "generated/stdlib_v3/errors.rs"]
@@ -42,6 +40,8 @@ mod generated_v3_errors;
 mod generated_v3_interop;
 #[path = "generated/stdlib_v3/interop-platform.rs"]
 mod generated_v3_interop_platform;
+#[path = "generated/stdlib_v3/intrinsics.rs"]
+mod generated_v3_intrinsics;
 #[path = "generated/stdlib_v3/io.rs"]
 mod generated_v3_io;
 #[path = "generated/stdlib_v3/math.rs"]
@@ -66,8 +66,6 @@ mod generated_v3_testing_tooling;
 mod generated_v3_text;
 #[path = "generated/stdlib_v3/time.rs"]
 mod generated_v3_time;
-#[path = "generated/stdlib_v3/tools.rs"]
-mod generated_v3_tools;
 
 /// Contract lookup for diagnosing unimplemented collections routes before generic closure fallback.
 pub(super) fn unsupported_collections_api(id: StdApiId) -> Option<&'static str> {
@@ -158,14 +156,6 @@ pub(super) fn unsupported_system_api(id: StdApiId) -> Option<&'static str> {
         .map(|route| route.canonical_path)
 }
 
-/// Contract lookup for diagnosing frontend-only tools routes before generic closure fallback.
-pub(super) fn unsupported_tools_api(id: StdApiId) -> Option<&'static str> {
-    generated_v3_tools::ROUTES
-        .iter()
-        .find(|route| route.id == id.0 && route.route == "unsupported")
-        .map(|route| route.canonical_path)
-}
-
 #[cfg(test)]
 fn generated_v3_routes(
 ) -> impl Iterator<Item = (u64, &'static str, &'static str, Option<&'static str>)> {
@@ -202,8 +192,6 @@ const PARSE_CUSTOM_HANDLERS: &[BuiltinCallKind] = &[
     BuiltinCallKind::LexConfigLexeme,
     BuiltinCallKind::LexConfigSymbol,
     BuiltinCallKind::LexConfigTrivia,
-    BuiltinCallKind::ParseRunWithCst,
-    BuiltinCallKind::ParseRunWithCst,
     BuiltinCallKind::ParseCut,
     BuiltinCallKind::ParseCutHere,
     BuiltinCallKind::ParseDelimited,
@@ -390,8 +378,8 @@ pub(super) fn resolve(id: StdApiId) -> Option<BuiltinCallKind> {
     if let Some(hook) = generated_v3_interop::resolve_custom_hook(id.0) {
         return custom_hooks::resolve_interop_custom_hook(hook);
     }
-    if let Some(hook) = generated_v3_tools::resolve_custom_hook(id.0) {
-        return custom_hooks::resolve_tools_custom_hook(hook);
+    if let Some(hook) = generated_v3_intrinsics::resolve_custom_hook(id.0) {
+        return custom_hooks::resolve_intrinsics_custom_hook(hook);
     }
     if let Some(hook) = generated_v3_system::resolve_custom_hook(id.0) {
         return custom_hooks::resolve_system_custom_hook(hook);
@@ -404,9 +392,6 @@ pub(super) fn resolve(id: StdApiId) -> Option<BuiltinCallKind> {
     }
     if let Some(hook) = generated_v3_io::resolve_custom_hook(id.0) {
         return custom_hooks::resolve_io_custom_hook(hook);
-    }
-    if let Some(hook) = generated_v3_text::resolve_custom_hook(id.0) {
-        return custom_hooks::resolve_text_custom_hook(hook);
     }
     if let Some(hook) = generated_v3_parse::resolve_custom_hook(id.0) {
         if let Some((_, handler)) = PARSE_CUSTOM_EXPLICIT_HANDLERS

@@ -236,3 +236,11 @@ pub fn provider_members(package: &str) -> &'static [ProviderMember] {
 pub fn provider_contract(package: &str) -> Option<&'static StdlibContractV3> {
     CATALOGS.get(package).map(|catalog| &catalog.contract)
 }
+
+/// 全パッケージの名前、名前空間、契約を返す。
+pub fn provider_contracts(
+) -> impl Iterator<Item = (&'static str, &'static str, &'static StdlibContractV3)> {
+    PROVIDERS
+        .iter()
+        .map(|&(package, namespace, _)| (package, namespace, &CATALOGS[package].contract))
+}

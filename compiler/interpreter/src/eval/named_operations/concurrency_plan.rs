@@ -2,79 +2,6 @@
 use super::super::*;
 
 impl Machine<'_> {
-    fn execute_graph_with_limits(
-        &mut self,
-        graph_id: &str,
-        input: MirValue,
-        fail_on_error: bool,
-        limits: &reml_contracts::resource_limits::ResourceLimitSet,
-    ) -> Result<MirValue, MirDiagnostic> {
-        if limits.memory.is_none() && limits.cpu.is_none() {
-            return self.execute_execution_graph(graph_id, input, fail_on_error);
-        }
-        let baselines = self.options.resource_baselines;
-        let resolved = limits.resolve(baselines).map_err(|(dimension, error)| {
-            let declaration = match dimension {
-                "memory" => limits.memory.as_ref().map(|limit| limit.declaration_json()),
-                _ => limits.cpu.as_ref().map(|quota| quota.declaration_json()),
-            };
-            self.resource_audit.push(serde_json::json!({
-                "event": "execution.graph.resource_limit_rejected",
-                "graph_id": graph_id,
-                "dimension": dimension,
-                "reason": error.name(),
-                "declaration": declaration,
-                "baselines": baselines,
-            }));
-            graph_diagnostic(
-                MirDiagnostic::new("execution.graph.resource_denied", error.to_string())
-                    .with_detail("resource", dimension)
-                    .with_detail("reason", error.name())
-                    .with_detail("declaration", serde_json::json!(declaration)),
-                graph_id,
-                "preflight",
-            )
-        })?;
-        let enclosing_budget = self.options.budget.max_allocation_bytes;
-        let allocation_start = self.usage.allocation_bytes;
-        let mut audit = resolved.audit();
-        audit["consumer"] = serde_json::json!("mir_graph");
-        audit["graph_id"] = serde_json::json!(graph_id);
-        let local_memory_limit = resolved.memory.map(|memory| {
-            memory.hard_bytes.min(enclosing_budget.saturating_sub(allocation_start))
-        });
-        if let Some(bytes) = local_memory_limit {
-            self.options.budget.max_allocation_bytes = allocation_start.saturating_add(bytes);
-            audit["applied_allocation_bytes"] = serde_json::json!(bytes);
-        }
-        if resolved.cpu.is_some() {
-            audit["applied_scheduler_slots"] = serde_json::json!(1);
-        }
-        self.resource_audit.push(audit);
-        let result = self.execute_execution_graph(graph_id, input, fail_on_error);
-        self.options.budget.max_allocation_bytes = enclosing_budget;
-        result.map_err(|mut diagnostic| {
-            if let Some(limit) = local_memory_limit.filter(|_| {
-                diagnostic.details.get("resource").and_then(serde_json::Value::as_str)
-                    == Some("allocation")
-            }) {
-                if let Some(observed) = diagnostic
-                    .details
-                    .get("observed")
-                    .and_then(serde_json::Value::as_u64)
-                {
-                    diagnostic = diagnostic
-                        .with_detail("observed", observed.saturating_sub(allocation_start));
-                }
-                diagnostic = diagnostic
-                    .with_detail("limit", limit)
-                    .with_detail("used", self.usage.allocation_bytes.saturating_sub(allocation_start))
-                    .with_detail("unit", "bytes");
-            }
-            diagnostic
-        })
-    }
-
     pub(in crate::eval) fn call_concurrency_plan_operation(
         &mut self,
         function: usize,
@@ -183,7 +110,7 @@ impl Machine<'_> {
             "std.concurrency.plan.run" => match args.as_slice() {
                 [graph, input, options] => {
                     let resolved_graph = self.resolve_execution_graph_handle(graph);
-                    let limits = validate_plan_run_options(options).map_err(|diagnostic| {
+                    validate_plan_run_options(options).map_err(|diagnostic| {
                         if let Ok((graph_id, _)) = &resolved_graph {
                             let diagnostic = graph_diagnostic(diagnostic, graph_id, "preflight");
                             self.audit_graph_diagnostic(&diagnostic);
@@ -192,11 +119,10 @@ impl Machine<'_> {
                         diagnostic
                     })?;
                     let (graph_id, fail_on_error) = resolved_graph?;
-                    let result = self.execute_graph_with_limits(
+                    let result = self.execute_execution_graph(
                         &graph_id,
                         input.clone(),
                         fail_on_error,
-                        &limits,
                     );
                     match result {
                         Ok(value) => self.allocate(adt("Ok", vec![value])),

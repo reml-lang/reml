@@ -16,12 +16,12 @@
 | 規則と適合例、標準ライブラリ | `cargo xtask test spec/effects`、`cargo xtask test libraries/std/parse` |
 | 方式間の比較と配布 | `cargo xtask test tests/parity`、`cargo xtask distribution check` |
 | 文書・書籍・サイト | `cargo xtask docs check`、`cargo xtask docs build` |
-| コンパイラの依存関係と試験入力の配置 | `cargo xtask structure-check` |
+| コンパイラの依存関係、[標準ライブラリの層](../libraries/std/layers.md)、試験入力の配置 | `cargo xtask structure-check` |
 | 標準ライブラリの宣言、実装と生成物 | `cargo xtask stdlib-contract check` |
 | [std.parse の確認済み操作](../libraries/std/parse/api/README.md) | `cargo xtask parse-evidence check` |
 | ネイティブライブラリと出典 | `cargo xtask native-sources check` |
 
-詳しい手順は[標準 API の検査](stdlib_api/README.md)、[ネイティブ AOT の検証](ci/native-aot/README.md)、[LLVM と MLIR の比較](xtask/mlir/README.md)、[公式サイトの生成](../docs/site/generator/README.ja.md)を参照してください。
+詳しい手順は[標準ライブラリの保守](../libraries/std/maintenance.md)、[ネイティブ AOT の検証](ci/native-aot/README.md)、[LLVM と MLIR の比較](xtask/mlir/README.md)、[公式サイトの生成](../docs/site/generator/README.ja.md)を参照してください。
 
 ## 試験の入力を置く場所
 

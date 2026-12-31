@@ -1,5 +1,5 @@
 // 番地の計算に箱を使わないことと、評価の途中で失敗しても値が変わらないことを確かめる。
-use std.interop.c.pointer as C
+use base.intrinsics as C
 struct Node { v: i32, w: f64 }
 extern "C" {
   fn calloc(count: u64, size: u64) -> CMutPtr<u8>;

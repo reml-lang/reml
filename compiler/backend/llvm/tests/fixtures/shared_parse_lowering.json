@@ -78,35 +78,5 @@
     "kind": "ParseRunPartial",
     "operand": "%parse_run_partial2",
     "type": "ptr"
-  },
-  {
-    "counter": 2,
-    "declarations": [
-      "declare {ptr, ptr} @reml_std_parse_run_with_cst(ptr, ptr, ptr)"
-    ],
-    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg1\" }, Call { result: Some(\"%parse_run_with_cst2\"), ret_ty: \"{ptr, ptr}\", callee: \"@reml_std_parse_run_with_cst\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%str_arg1\"), (\"ptr\", \"null\")] }]",
-    "kind": "ParseRunWithCst",
-    "operand": "%parse_run_with_cst2",
-    "type": "{ptr, ptr}"
-  },
-  {
-    "counter": 2,
-    "declarations": [
-      "declare {ptr, ptr} @reml_std_parse_run_with_cst(ptr, ptr, ptr)"
-    ],
-    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg1\" }, Call { result: Some(\"%parse_run_with_cst2\"), ret_ty: \"{ptr, ptr}\", callee: \"@reml_std_parse_run_with_cst\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%str_arg1\"), (\"ptr\", \"%arg2\")] }]",
-    "kind": "ParseRunWithCst",
-    "operand": "%parse_run_with_cst2",
-    "type": "{ptr, ptr}"
-  },
-  {
-    "counter": 2,
-    "declarations": [
-      "declare {ptr, ptr} @reml_std_parse_run_with_cst(ptr, ptr, ptr)"
-    ],
-    "instructions": "[Alloca { result: \"%str_arg1\", ty: \"{ptr, i64}\" }, Store { ty: \"{ptr, i64}\", ptr: \"%str_arg1\", value: \"%arg1\" }, Call { result: Some(\"%parse_run_with_cst2\"), ret_ty: \"{ptr, ptr}\", callee: \"@reml_std_parse_run_with_cst\", args: [(\"ptr\", \"%arg0\"), (\"ptr\", \"%str_arg1\"), (\"ptr\", \"%arg2\")] }]",
-    "kind": "ParseRunWithCst",
-    "operand": "%parse_run_with_cst2",
-    "type": "{ptr, ptr}"
   }
 ]

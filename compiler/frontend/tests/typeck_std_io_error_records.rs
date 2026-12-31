@@ -29,7 +29,6 @@ fn kind(error: IoError) -> IoErrorKind { error.kind }
 fn message(error: IoError) -> string { error.message }
 fn path(error: IoError) -> Option<Path> { error.path }
 fn operation(error: IoError) -> Option<string> { error.operation }
-fn capability(error: IoError) -> Option<CapabilityId> { error.capability }
 fn read_exact_eof(error: IoError) -> Option<{partial: bytes, requested: int}> {
   error.read_exact_eof
 }

@@ -20,15 +20,15 @@
 
 <!-- BEGIN GENERATED STD.PARSE AVAILABILITY -->
 schema: `reml.std.parse.availability/1`<br>
-source SHA-256: `e6cd1a901894af5a26a01db70408af0f04b761ece944be7bea5e1f52cf3d4f03`<br>
-operation count: `209`
+source SHA-256: `d7920c32b044722c5a80e2ba01bdb0e2dba0315d9b1bca9daf22f5c714b691af`<br>
+operation count: `207`
 
 | engine | status | evidence stage | coverage | reason code | tracking | fallback |
 | --- | --- | --- | ---: | --- | --- | --- |
-| `mir` | `supported` | `public_e2e` | 209 / 209 | `std.parse.availability.public_e2e_verified` | `PH1-PH6` | prohibited |
-| `native_aot` | `supported` | `public_e2e` | 209 / 209 | `std.parse.availability.public_e2e_verified` | `PH1-PH6` | prohibited |
-| `llvm_jit` | `supported` | `public_e2e` | 209 / 209 | `std.parse.availability.public_e2e_verified` | `PH7-J` | prohibited |
-| `wasm` | `unsupported` | `public_e2e` | 4 / 209 | `target.wasm.partial_provider_coverage` | `PH7-W` | prohibited |
+| `mir` | `supported` | `public_e2e` | 207 / 207 | `std.parse.availability.public_e2e_verified` | `PH1-PH6` | prohibited |
+| `native_aot` | `supported` | `public_e2e` | 207 / 207 | `std.parse.availability.public_e2e_verified` | `PH1-PH6` | prohibited |
+| `llvm_jit` | `supported` | `public_e2e` | 207 / 207 | `std.parse.availability.public_e2e_verified` | `PH7-J` | prohibited |
+| `wasm` | `unsupported` | `public_e2e` | 4 / 207 | `target.wasm.partial_provider_coverage` | `PH7-W` | prohibited |
 <!-- END GENERATED STD.PARSE AVAILABILITY -->
 
 ## 2. grammarの組み立て
@@ -53,13 +53,11 @@ kind / lexeme / span / channelをまとめて必要とするときは`token_view
 
 ## 5. lossless CSTとownership
 
-formatter/LSPは`run_with_cst`を使い、ASTだけからsourceを再構成しない。green treeはimmutableで、trivia、不正token、missing/syntheticを区別する。source由来tokenは元source sliceを参照し、synthetic textだけがowned textを持つ。handleはgeneration付きで、stale/double/cross-runtime useを拒否する。read-only red-tree facadeとrelative Green v2の内部基盤はoccurrence identity、suffix subtree共有、stale generation拒否を持つが、公開`std.parse.cst` APIではない。
+formatter/LSPは処理系の内部のCSTを使い、ASTだけからsourceを再構成しない。green treeはimmutableで、trivia、不正token、missing/syntheticを区別する。source由来tokenは元source sliceを参照し、synthetic textだけがowned textを持つ。handleはgeneration付きで、stale/double/cross-runtime useを拒否する。read-only red-tree facadeとrelative Green v2の内部基盤はoccurrence identity、suffix subtree共有、stale generation拒否を持つが、公開 API ではない。
 
 内部canonical editはUTF-8 byte境界を検証し、invalid editではsource / generationを変更しない。relative line-local routeはfull oracle differential、adoption / latency / retained gateを通過し、tree・diagnostic・consumer cacheを同一generationへpublishする。
 
 frontend LSPでは`initializationOptions.reml.incrementalCst: true`を指定した場合だけexperimental routeを利用できる。`didChange`のUTF-16 rangeをvalidated byte editへ変換し、semantic-token / document formatter cacheをgeneration単位で無効化する。parser diagnosticはfull parser oracleから再生成する。通常利用と公開`std.parse` APIでは引き続きfull reparseが正準である。
-
-例: [cst_lossless.reml](../../../tests/examples/practical/std_parse/cst_lossless.reml)。
 
 ## 6. grammar analysis
 
@@ -127,7 +125,7 @@ text cursorと公開spanはUTF-8 byte offset、lineは1-based、columnはUnicode
 | incremental editor | `initializationOptions.reml.incrementalCst: true` とLSP `didChange` | UTF-16 edit → relative Green v2 → full-parser diagnostic oracle | LSP-only experimental opt-in |
 | typed token | [std-parse-typed-token-ph6-smoke.reml](../../../tests/examples/runtime_smoke/std-parse-typed-token-ph6-smoke.reml) | frontend → MIR / native AOT / LLVM JIT → owned `TypedToken<T>` | public API |
 | binary breadth | [std-parse-binary-breadth-ph6-smoke.reml](../../../tests/examples/runtime_smoke/std-parse-binary-breadth-ph6-smoke.reml) | frontend → MIR / native AOT / LLVM JIT → wide / bit / varint result | public API |
-| LLVM JIT | [json_subset.reml](../../../tests/examples/practical/std_parse/json_subset.reml) と上記public fixtures | frontend → ORC JIT → observable differential | 209 / 209 supported、fallback禁止 |
-| Core Wasm | [std-parse-wasm-callback-free-ph7-smoke.reml](../../../tests/examples/runtime_smoke/std-parse-wasm-callback-free-ph7-smoke.reml) | callback-free portable provider → Core Wasm runner → native-normalized outcome | 4 / 209 covered、全体はunsupported |
+| LLVM JIT | [json_subset.reml](../../../tests/examples/practical/std_parse/json_subset.reml) と上記public fixtures | frontend → ORC JIT → observable differential | 207 / 207 supported、fallback禁止 |
+| Core Wasm | [std-parse-wasm-callback-free-ph7-smoke.reml](../../../tests/examples/runtime_smoke/std-parse-wasm-callback-free-ph7-smoke.reml) | callback-free portable provider → Core Wasm runner → native-normalized outcome | 4 / 207 covered、全体はunsupported |
 
 このセットは「例が存在する」ことではなく、public sourceから対象engineの観測結果までをrelease gateで再実行するための正準入口である。Wasmは上記4 operationの証拠を残る205 operationへ外挿しない。

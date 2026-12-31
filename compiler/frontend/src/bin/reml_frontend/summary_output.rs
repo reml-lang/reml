@@ -129,9 +129,9 @@ fn extract_cli_dsl_embedding(expr: &reml_frontend::parser::ast::Expr) -> Option<
         return None;
     }
 
-    let (dsl_id, mode, has_lsp) = collect_embedding_arguments(args);
+    let (dsl_id, mode) = collect_embedding_arguments(args);
     let dsl_id = dsl_id?;
-    embedding_record(dsl_id, mode, has_lsp, &expr.span)
+    embedding_record(dsl_id, mode, &expr.span)
 }
 
 fn matches_identifier_expr(expr: &reml_frontend::parser::ast::Expr, expected: &str) -> bool {
@@ -152,10 +152,6 @@ fn extract_string_literal(expr: &reml_frontend::parser::ast::Expr) -> Option<Str
         }) => Some(value.clone()),
         _ => None,
     }
-}
-
-fn matches_none_literal(expr: &reml_frontend::parser::ast::Expr) -> bool {
-    matches!(&expr.kind, ExprKind::Identifier(ident) if ident.name == "None")
 }
 
 fn extract_embedded_mode(expr: &reml_frontend::parser::ast::Expr) -> Option<String> {
@@ -249,10 +245,9 @@ pub(super) fn render_command_line(program_name: &str, raw_args: &[String]) -> St
 
 fn collect_embedding_arguments(
     args: &[reml_frontend::parser::ast::Expr],
-) -> (Option<String>, Option<String>, bool) {
+) -> (Option<String>, Option<String>) {
     let mut dsl_id = None;
     let mut mode = None;
-    let mut has_lsp = false;
     for arg in args {
         let ExprKind::Assign { target, value } = &arg.kind else {
             continue;
@@ -263,17 +258,15 @@ fn collect_embedding_arguments(
         match name {
             "dsl_id" => dsl_id = extract_string_literal(value),
             "mode" => mode = extract_embedded_mode(value),
-            "lsp" => has_lsp = !matches_none_literal(value),
             _ => {}
         }
     }
 
-    (dsl_id, mode, has_lsp)
+    (dsl_id, mode)
 }
 fn embedding_record(
     dsl_id: String,
     mode: Option<String>,
-    has_lsp: bool,
     span: &reml_frontend::span::Span,
 ) -> Option<CliDslEmbedding> {
     Some(CliDslEmbedding {
@@ -285,7 +278,6 @@ fn embedding_record(
         span: Some(json!(span)),
         mode,
         parent_id: None,
-        has_lsp,
     })
 }
 

@@ -1,6 +1,6 @@
 // 値を C に預け、読み出し、取り戻す。失敗した確認の番号を終了値で返す。
 use std.interop.c.function.FnPtr
-use std.interop.c.pointer as C
+use base.intrinsics as C
 
 type Point = { x: int, name: string }
 type Id = new int

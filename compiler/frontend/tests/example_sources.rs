@@ -14,24 +14,6 @@ const ROOT: &str = "tests/examples";
 /// Paths under `ROOT` and every code the sample reports.
 const REJECTED: &[(&str, &[&str])] = &[
     (
-        "practical/std_system_runtime/capability/stage_mismatch_regression.reml",
-        &[
-            "call.named_arg.indirect",
-            "language.scope.unresolved_ident",
-            "runtime.bridge.stage_mismatch",
-        ],
-    ),
-    // The compiler does not accept named arguments for standard library functions yet.
-    // Remove these two entries when it does.
-    (
-        "practical/std_tools_lsp/basic_diagnostics_ok.reml",
-        &["call.named_arg.indirect"],
-    ),
-    (
-        "runtime_smoke/std-canonical-tools-lsp-smoke.reml",
-        &["call.named_arg.indirect"],
-    ),
-    (
         "runtime_smoke/authoring-collections-ref-get-unique-invalid.reml",
         &[
             "type.shareable.requires_owned_transfer",
@@ -41,15 +23,6 @@ const REJECTED: &[(&str, &[&str])] = &[
     (
         "runtime_smoke/authoring-io-dynamic-trait-scope-smoke.reml",
         &["ownership.scoped_io.borrow_escape"],
-    ),
-    // These operations are not public.
-    (
-        "runtime_smoke/authoring-system-fourth-operation-unsupported.reml",
-        &["language.scope.unresolved_ident"],
-    ),
-    (
-        "runtime_smoke/authoring-system-fifth-operation-unsupported.reml",
-        &["language.scope.unresolved_ident"],
     ),
     // This sample needs a runtime stage that the default configuration does not grant.
     (

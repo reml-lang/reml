@@ -12,7 +12,7 @@ use crate::stdlib::{
 };
 
 use super::{
-    AbiKey, AbiOwnerKey, AbiParameter, AbiScalar, AbiShape, AbiType, ArtifactAbiContractV3,
+    AbiKey, AbiOwnerKey, AbiParameter, AbiShape, AbiType, ArtifactAbiContractV3,
     ArtifactKind, ArtifactProvider, ArtifactProviderStrength, ExecutionContractV3,
     ExecutionRouteV3, FailureEnvelope, FingerprintPolicy, FrontendSemantics, ProviderRole,
     RecordField, RegistrationPhase, StdlibContractV3, SurfaceCatalogEntry, SurfaceDeclaration,
@@ -26,12 +26,9 @@ pub const ABI_VARIANT: &str = "reml-profile-platform-0.1-v1";
 const SPEC_OWNER: &str = "libraries/std/platform/reference.md";
 const VALUE_PATHS: &[&str] = &[
     "std.platform.adapter",
-    "std.platform.capability",
-    "std.platform.capability_detail",
     "std.platform.close",
     "std.platform.invoke",
     "std.platform.open",
-    "std.platform.require",
 ];
 pub fn catalog_contract() -> StdlibContractV3 {
     let mut surfaces = vec![
@@ -106,12 +103,9 @@ pub fn catalog_contract() -> StdlibContractV3 {
 pub fn direct_symbol(path: &str) -> Option<&'static str> {
     match path {
         "std.platform.adapter" => Some("reml_profile_platform_adapter_v1"),
-        "std.platform.capability" => Some("reml_profile_platform_capability_v2"),
-        "std.platform.capability_detail" => Some("reml_profile_platform_capability_detail_v1"),
         "std.platform.close" => Some("reml_profile_platform_close_v1"),
         "std.platform.invoke" => Some("reml_profile_platform_invoke_v1"),
         "std.platform.open" => Some("reml_profile_platform_open_v1"),
-        "std.platform.require" => Some("reml_profile_platform_require_v2"),
         _ => None,
     }
 }
@@ -133,17 +127,6 @@ fn signature(path: &str) -> Signature {
             ),
             vec!["platform"],
             vec![Ownership::Owned],
-        ),
-        "std.platform.capability" | "std.platform.capability_detail" => (
-            Vec::new(),
-            vec![parameter("id", named("CapabilityId"))],
-            if path.ends_with(".capability_detail") {
-                named("CapabilityStatusDetail")
-            } else {
-                named("CapabilityStatus")
-            },
-            vec!["runtime"],
-            vec![Ownership::Borrowed],
         ),
         "std.platform.close" => (
             vec![tp("T", &["PlatformHandle"])],
@@ -176,13 +159,6 @@ fn signature(path: &str) -> Signature {
             )],
             result(var("T"), named("PlatformError")),
             vec!["platform"],
-            vec![Ownership::Borrowed],
-        ),
-        "std.platform.require" => (
-            Vec::new(),
-            vec![parameter("id", named("CapabilityId"))],
-            result(named("CapabilityInfo"), named("AvailabilityError")),
-            vec!["runtime"],
             vec![Ownership::Borrowed],
         ),
         _ => unreachable!("fixed platform profile path"),
@@ -294,31 +270,8 @@ fn value_abi(path: &str) -> ArtifactAbiContractV3 {
         },
         ownership: Ownership::Borrowed,
     };
-    let capability_id = || AbiParameter {
-        name: "id".into(),
-        ty: AbiType::Struct {
-            layout_id: "reml_string_t".into(),
-        },
-        ownership: Ownership::Borrowed,
-    };
-    let availability = matches!(
-        path,
-        "std.platform.capability" | "std.platform.capability_detail" | "std.platform.require"
-    );
     let parameters = match path {
         "std.platform.adapter" => vec![value("handle", Ownership::Owned), descriptor()],
-        "std.platform.capability" | "std.platform.capability_detail" | "std.platform.require" => {
-            vec![
-                capability_id(),
-                AbiParameter {
-                    name: "launch_id".into(),
-                    ty: AbiType::Scalar {
-                        scalar: AbiScalar::U64,
-                    },
-                    ownership: Ownership::Borrowed,
-                },
-            ]
-        }
         "std.platform.close" => vec![value("handle", Ownership::Owned), descriptor()],
         "std.platform.invoke" => vec![
             value("handle", Ownership::BorrowedMut),
@@ -339,11 +292,7 @@ fn value_abi(path: &str) -> ArtifactAbiContractV3 {
             parameters,
             result: AbiType::Pointer {
                 mutable: true,
-                pointee: if availability {
-                    "reml_value"
-                } else {
-                    "reml_profile_platform_value_v1"
-                }
+                pointee: "reml_profile_platform_value_v1"
                 .into(),
             },
             result_ownership: Ownership::Owned,
@@ -358,11 +307,7 @@ fn value_abi(path: &str) -> ArtifactAbiContractV3 {
                 .into(),
             role: ProviderRole::Canonical,
             strength: ArtifactProviderStrength::StrongRust,
-            abi_variant: if availability {
-                "reml-profile-platform-capability-status-v2"
-            } else {
-                ABI_VARIANT
-            }
+            abi_variant: ABI_VARIANT
             .into(),
             source_owner: "runtime/profiles/platform/src/mod.rs".into(),
             implementation_hook: Some(format!("{PROFILE_ID}@0.1.0")),
@@ -468,10 +413,10 @@ mod tests {
     fn platform_profile_catalog_is_independent_complete_and_versioned() {
         let profile = catalog_contract();
         super::super::validate_contract_v3(&profile).expect("platform profile contract valid");
-        assert_eq!(profile.surfaces.len(), 12);
-        assert_eq!(profile.frontend.len(), 12);
-        assert_eq!(profile.execution.len(), 7);
-        assert_eq!(profile.artifact_abis.len(), 7);
+        assert_eq!(profile.surfaces.len(), 9);
+        assert_eq!(profile.frontend.len(), 9);
+        assert_eq!(profile.execution.len(), 4);
+        assert_eq!(profile.artifact_abis.len(), 4);
         assert!(profile
             .surfaces
             .iter()

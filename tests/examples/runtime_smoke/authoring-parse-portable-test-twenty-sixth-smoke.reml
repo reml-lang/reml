@@ -18,7 +18,7 @@ fn no_char(result: ParseResult<char>) -> bool {
   match result.value with | Option.None -> true | Some(_) -> false
 }
 
-fn main() -> int !{audit, io} {
+fn main() -> int !{diagnostic, io} {
   let config = Parse.run_config.default()
 
   let trace_ok = has_text(Parse.run(Parse.trace(Parse.string("trace")), "trace", config), "trace")

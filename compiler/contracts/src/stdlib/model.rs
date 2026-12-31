@@ -278,10 +278,12 @@ fn validate_non_empty(entry: &StdlibEntryV2) -> Result<(), StdlibContractValidat
             });
         }
     }
-    if entry.category == StdlibCategory::Value && !entry.canonical_path.starts_with("std.") {
+    if entry.category == StdlibCategory::Value
+        && !crate::stdlib_api::is_library_path(&entry.canonical_path)
+    {
         return Err(StdlibContractValidationError::InvalidSignature {
             canonical_path: entry.canonical_path.clone(),
-            reason: "value canonical pathはstd.*である必要があります".into(),
+            reason: "value canonical pathは標準ライブラリの層にある必要があります".into(),
         });
     }
     Ok(())

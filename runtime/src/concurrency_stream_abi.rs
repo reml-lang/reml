@@ -1,12 +1,11 @@
 //! Stream sources, bounded buffers, native owners, opaque batches, and public entry points.
 use super::concurrency_channel_abi::{receiver_view, sender_view, ChannelQueueGuard};
-use super::concurrency_resource_abi::memory_limit_from_value;
 use super::{
     dec_ref, inc_ref, p50_cancellation_requested, p50_receive_error, p50_record_field,
     reml_foreign_owner_new, reml_foreign_owner_payload, reml_get_type_tag, reml_is_ctor_tag,
     reml_result_ok_payload, reml_unbox_bool, runtime_build_ptr_list_payload,
-    runtime_collect_ptr_list, runtime_config_unit_payload, runtime_list_push_back_owned_local,
-    List_u002Eempty, REML_TAG_ARRAY, REML_TAG_FOREIGN_OWNER, REML_TAG_LIST,
+    runtime_collect_ptr_list, runtime_config_unit_payload, REML_TAG_ARRAY, REML_TAG_FOREIGN_OWNER,
+    REML_TAG_LIST,
 };
 use std::{collections::VecDeque, ffi::c_void, sync::Mutex};
 
@@ -46,7 +45,6 @@ struct RuntimeP50StreamInner {
     dropped: usize,
     max_buffered: usize,
     policy: RuntimeP50Backpressure,
-    memory_limit: Option<usize>,
 }
 
 struct RuntimeP50Stream {
@@ -99,9 +97,6 @@ impl Drop for RuntimeP50Stream {
         for value in inner.buffered.drain(..) {
             unsafe { dec_ref(value as *mut c_void) };
         }
-        if let Some(memory_limit) = inner.memory_limit.take() {
-            unsafe { dec_ref(memory_limit as *mut c_void) };
-        }
     }
 }
 
@@ -146,7 +141,6 @@ fn p50_stream_owner(source: RuntimeP50StreamSource) -> *mut c_void {
             dropped: 0,
             max_buffered: 0,
             policy: RuntimeP50Backpressure::Block,
-            memory_limit: None,
         }),
     })) as *mut c_void;
     unsafe { reml_foreign_owner_new(payload, release_p50_stream as *mut c_void) }
@@ -336,14 +330,6 @@ pub extern "C" fn reml_runtime_std_concurrency_stream_with_plan(
     std::ptr::null_mut()
 }
 
-#[export_name = "std_u002Econcurrency_u002Estream_u002Ewith_resource_limits"]
-pub extern "C" fn reml_runtime_std_concurrency_stream_with_resource_limits(
-    _stream: *mut c_void,
-    _limits: *mut c_void,
-) -> *mut c_void {
-    std::ptr::null_mut()
-}
-
 #[export_name = "reml_std_concurrency_stream_from_receiver"]
 pub extern "C" fn reml_std_concurrency_stream_from_receiver(receiver: *mut c_void) -> *mut c_void {
     if receiver_view(receiver).is_none() {
@@ -410,7 +396,7 @@ fn finite_stream_batch(
         return unsafe { p50_receive_error(6, "stream capacity and demand are invalid") };
     }
     let Some(stream_handle) = p50_stream_from_value(stream) else {
-        return unsafe { p50_receive_error(12, "stream handle is invalid") };
+        return unsafe { p50_receive_error(11, "stream handle is invalid") };
     };
     let capacity = usize::try_from(capacity).unwrap_or(usize::MAX);
     let mut inner = stream_handle
@@ -418,20 +404,13 @@ fn finite_stream_batch(
         .lock()
         .expect("P50 stream mutex poisoned");
     if inner.cancelled || matches!(inner.source, RuntimeP50StreamSource::Closed) {
-        return unsafe { p50_receive_error(12, "stream is closed or cancelled") };
+        return unsafe { p50_receive_error(11, "stream is closed or cancelled") };
     }
-    let memory_limit_bytes = match resolve_stream_memory(inner.memory_limit) {
-        Ok(bytes) => bytes,
-        Err(error) => return error.payload(),
-    };
-    let mut buffer = match FiniteBuffer::borrow(&mut inner) {
-        Ok(buffer) => buffer,
-        Err(error) => return error.payload(),
+    let Some(mut buffer) = FiniteBuffer::borrow(&mut inner) else {
+        return unsafe { p50_receive_error(11, "request requires a finite from_iter stream") };
     };
     if !matches!(action, FiniteBatchAction::Snapshot) {
-        if let Err(error) = buffer.fill(capacity, memory_limit_bytes) {
-            return error.payload();
-        }
+        buffer.fill(capacity);
     }
     let batch = match action {
         FiniteBatchAction::Request(demand) => buffer.take_batch(demand),
@@ -443,14 +422,14 @@ fn finite_stream_batch(
 #[export_name = "reml_std_concurrency_stream_close"]
 pub extern "C" fn reml_std_concurrency_stream_close(stream: *mut c_void) -> *mut c_void {
     let Some(stream_handle) = p50_stream_from_value(stream) else {
-        return unsafe { p50_receive_error(12, "stream handle is invalid") };
+        return unsafe { p50_receive_error(11, "stream handle is invalid") };
     };
     let mut inner = stream_handle
         .inner
         .lock()
         .expect("P50 stream mutex poisoned");
     if matches!(inner.source, RuntimeP50StreamSource::Closed) {
-        return unsafe { p50_receive_error(12, "stream is already closed") };
+        return unsafe { p50_receive_error(11, "stream is already closed") };
     }
     let mut source = std::mem::replace(&mut inner.source, RuntimeP50StreamSource::Closed);
     release_p50_stream_source(&mut source);
@@ -523,38 +502,6 @@ pub extern "C" fn reml_std_concurrency_stream_with_plan(
         .lock()
         .expect("P50 stream mutex poisoned")
         .policy = policy;
-    unsafe { inc_ref(stream) };
-    stream
-}
-
-#[export_name = "reml_std_concurrency_stream_with_resource_limits"]
-pub extern "C" fn reml_std_concurrency_stream_with_resource_limits(
-    stream: *mut c_void,
-    limits: *mut c_void,
-) -> *mut c_void {
-    let Some(stream_handle) = p50_stream_from_value(stream) else {
-        return std::ptr::null_mut();
-    };
-    let Some(memory) = p50_record_field(limits, 0, 3) else {
-        return std::ptr::null_mut();
-    };
-    if !memory.is_null() && memory_limit_from_value(memory).is_none() {
-        return std::ptr::null_mut();
-    }
-    let mut inner = stream_handle
-        .inner
-        .lock()
-        .expect("P50 stream mutex poisoned");
-    if !memory.is_null() {
-        unsafe { inc_ref(memory) };
-    }
-    if let Some(previous) = inner.memory_limit.replace(memory as usize) {
-        unsafe { dec_ref(previous as *mut c_void) };
-    }
-    if memory.is_null() {
-        inner.memory_limit = None;
-    }
-    drop(inner);
     unsafe { inc_ref(stream) };
     stream
 }
@@ -644,7 +591,7 @@ pub extern "C" fn reml_std_concurrency_stream_collect(
             return unsafe { p50_receive_error(1, "stream collect cancelled") };
         }
         if p50_stream_from_value(stream).is_none() {
-            return unsafe { p50_receive_error(12, "invalid stream") };
+            return unsafe { p50_receive_error(11, "invalid stream") };
         }
         collect_owned_list(stream, limit, cancellation)
     })
@@ -675,7 +622,7 @@ pub extern "C" fn reml_std_concurrency_stream_pipe(
 ) -> *mut c_void {
     crate::callback::propagating(|| {
         if p50_stream_from_value(stream).is_none() {
-            return unsafe { p50_receive_error(12, "invalid stream") };
+            return unsafe { p50_receive_error(11, "invalid stream") };
         }
         let Some(endpoint) = sender_view(sender) else {
             return unsafe { p50_receive_error(9, "invalid pipe sender") };
@@ -716,55 +663,6 @@ pub(super) fn stream_batch_counts(value: *mut c_void) -> Option<(usize, usize)> 
     p50_stream_batch_from_value(value).map(|batch| (batch.items.len(), batch.pending))
 }
 
-#[derive(Clone, Copy)]
-enum StreamRequestError {
-    InvalidMemory,
-    MissingBaseline,
-    NonFinite,
-    MemoryExceeded,
-}
-
-impl StreamRequestError {
-    fn payload(self) -> *mut c_void {
-        let (kind, message) = match self {
-            Self::InvalidMemory => (4, "stream memory limit is invalid"),
-            Self::MissingBaseline => (4, "stream memory limit baseline is unavailable"),
-            Self::NonFinite => (12, "request requires a finite from_iter stream"),
-            Self::MemoryExceeded => (13, "stream memory limit exceeded"),
-        };
-        unsafe { p50_receive_error(kind, message) }
-    }
-}
-
-fn resolve_stream_memory(memory: Option<usize>) -> Result<Option<u64>, StreamRequestError> {
-    match memory {
-        Some(memory) => {
-            let memory = memory_limit_from_value(memory as *mut c_void)
-                .ok_or(StreamRequestError::InvalidMemory)?;
-            use reml_contracts::resource_limits::ResourceLimitError;
-            let resolved = memory.resolve(None).or_else(|error| {
-                if error == ResourceLimitError::MissingBaseline {
-                    memory.resolve_with_baselines(
-                        reml_runtime_core::resource_limits::host_baselines().memory,
-                    )
-                } else {
-                    Err(error)
-                }
-            });
-            resolved
-                .map(|limit| Some(limit.hard_bytes))
-                .map_err(|error| {
-                    if error == ResourceLimitError::MissingBaseline {
-                        StreamRequestError::MissingBaseline
-                    } else {
-                        StreamRequestError::InvalidMemory
-                    }
-                })
-        }
-        None => Ok(None),
-    }
-}
-
 /// Borrows only the finite source, buffer, and counters from the locked state.
 struct FiniteBuffer<'a> {
     source: &'a mut VecDeque<usize>,
@@ -781,7 +679,7 @@ enum BufferRoom {
 }
 
 impl<'a> FiniteBuffer<'a> {
-    fn borrow(inner: &'a mut RuntimeP50StreamInner) -> Result<Self, StreamRequestError> {
+    fn borrow(inner: &'a mut RuntimeP50StreamInner) -> Option<Self> {
         let RuntimeP50StreamInner {
             source,
             buffered,
@@ -791,9 +689,9 @@ impl<'a> FiniteBuffer<'a> {
             ..
         } = inner;
         let RuntimeP50StreamSource::Finite(source) = source else {
-            return Err(StreamRequestError::NonFinite);
+            return None;
         };
-        Ok(Self {
+        Some(Self {
             source,
             buffered,
             dropped,
@@ -826,30 +724,16 @@ impl<'a> FiniteBuffer<'a> {
         }
     }
 
-    fn fill(
-        &mut self,
-        capacity: usize,
-        memory_limit_bytes: Option<u64>,
-    ) -> Result<(), StreamRequestError> {
+    fn fill(&mut self, capacity: usize) {
         while let Some(value) = self.source.pop_front() {
             match self.make_room(value, capacity) {
                 BufferRoom::Blocked => break,
                 BufferRoom::Discarded => continue,
                 BufferRoom::Available => {}
             }
-            let buffered_bytes = self
-                .buffered
-                .len()
-                .saturating_add(1)
-                .saturating_mul(std::mem::size_of::<usize>());
-            if memory_limit_bytes.is_some_and(|limit| buffered_bytes as u64 > limit) {
-                self.source.push_front(value);
-                return Err(StreamRequestError::MemoryExceeded);
-            }
             self.buffered.push_back(value);
             *self.max_buffered = (*self.max_buffered).max(self.buffered.len());
         }
-        Ok(())
     }
 
     fn take_batch(&mut self, demand: usize) -> *mut c_void {
@@ -943,7 +827,7 @@ fn read_stream_value(stream: *mut c_void) -> Result<Option<*mut c_void>, StreamS
             message: "stream is cancelled",
         }),
         P50StreamNext::Invalid => Err(StreamStop {
-            kind: 12,
+            kind: 11,
             message: "invalid stream state",
         }),
     }
@@ -952,14 +836,7 @@ fn read_stream_value(stream: *mut c_void) -> Result<Option<*mut c_void>, StreamS
 #[cfg(test)]
 mod stream_boundary_tests {
     use super::*;
-    use crate::{reml_adt_payload, reml_box_i64, reml_field_access, reml_unbox_i64};
-    use std::sync::atomic::{AtomicUsize, Ordering};
-    static RELEASES: AtomicUsize = AtomicUsize::new(0);
-
-    unsafe extern "C" fn release_child(payload: *mut c_void) {
-        let value = unsafe { Box::from_raw(payload.cast::<u8>()) };
-        RELEASES.fetch_add(*value as usize, Ordering::SeqCst);
-    }
+    use crate::{reml_adt_payload, reml_box_i64, reml_unbox_i64};
 
     #[test]
     fn finite_stream_backpressure_preserves_order_pending_items_and_batch_ownership() {
@@ -1036,59 +913,5 @@ mod stream_boundary_tests {
             dec_ref(completed);
             dec_ref(stream);
         }
-    }
-
-    #[test]
-    fn stream_restores_source_and_preserves_counter_order_on_memory_rejection() {
-        RELEASES.store(0, Ordering::SeqCst);
-        let old = unsafe {
-            reml_foreign_owner_new(
-                Box::into_raw(Box::new(10_u8)).cast(),
-                release_child as *mut c_void,
-            )
-        };
-        let new = unsafe {
-            reml_foreign_owner_new(
-                Box::into_raw(Box::new(20_u8)).cast(),
-                release_child as *mut c_void,
-            )
-        };
-        let stream = owned_finite_stream(VecDeque::from([new as usize]));
-        let limit_result = crate::reml_std_concurrency_resource_memory_limit_hard(1);
-        assert!(unsafe { reml_is_ctor_tag(limit_result, 0) });
-        let memory = unsafe { reml_adt_payload(limit_result) };
-        unsafe {
-            inc_ref(memory);
-            dec_ref(limit_result);
-        }
-        {
-            let mut inner = p50_stream_from_value(stream).unwrap().inner.lock().unwrap();
-            inner.buffered.push_back(old as usize);
-            inner.memory_limit = Some(memory as usize);
-            inner.policy = RuntimeP50Backpressure::DropOldest;
-            inner.max_buffered = 7;
-        }
-        let rejected = reml_std_concurrency_stream_request(stream, 1, 1);
-        assert!(unsafe { reml_is_ctor_tag(rejected, 1) });
-        let error = unsafe { reml_adt_payload(rejected) };
-        assert!(unsafe { reml_is_ctor_tag(reml_field_access(error, c"0".as_ptr()), 13) });
-        assert_eq!(RELEASES.load(Ordering::SeqCst), 10);
-        {
-            let inner = p50_stream_from_value(stream).unwrap().inner.lock().unwrap();
-            assert!(inner.buffered.is_empty());
-            assert_eq!((inner.dropped, inner.max_buffered), (1, 7));
-            let RuntimeP50StreamSource::Finite(source) = &inner.source else {
-                panic!("有限source")
-            };
-            assert_eq!(
-                source.iter().copied().collect::<Vec<_>>(),
-                vec![new as usize]
-            );
-        }
-        unsafe {
-            dec_ref(rejected);
-            dec_ref(stream);
-        }
-        assert_eq!(RELEASES.load(Ordering::SeqCst), 30);
     }
 }

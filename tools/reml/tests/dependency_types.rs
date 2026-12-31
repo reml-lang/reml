@@ -975,7 +975,7 @@ fn c_calls_a_function_of_a_dependency() {
     let workspace = Workspace::new().publish(
         "order",
         r#"module order
-use std.interop.c.pointer as C
+use base.intrinsics as C
 use std.interop.c.function.FnPtr
 pub fn descending(a: CPtr<i64>, b: CPtr<i64>) -> i32 = unsafe {
   let x = C.load_unchecked(a)
@@ -991,7 +991,7 @@ pub fn pointer() -> FnPtr<(CPtr<i64>, CPtr<i64>), i32> = descending
         &["order"],
         r#"module app
 use package(Order).order as Order
-use std.interop.c.pointer as C
+use base.intrinsics as C
 use std.interop.c.function.FnPtr
 extern "C" {
   fn malloc(size: u64) -> CMutPtr<i64>;
@@ -1011,4 +1011,37 @@ fn main() -> int { let _ = println("{sorted(Order.descending)} {sorted(Order.poi
 "#,
         "30 30\n",
     );
+}
+
+/// 標準の `base.intrinsics.Held<T>` と同じ全パスの型も、依存の型として受け渡せる。
+#[test]
+fn a_dependency_module_may_share_its_name_with_the_standard_library() {
+    let library = r#"module base.intrinsics
+pub trait Named { fn name(self) -> string }
+pub struct Held { item: int }
+pub type Choice =
+  | Nothing
+  | Chosen(Held)
+impl Held { pub fn double(self) -> int = self.item * 2 }
+impl Named for Held { fn name(self) -> string = "held {self.item}" }
+pub fn held(item: int) -> Held = Held { item: item }
+pub fn pick(held: Held) -> Choice = .Chosen(held)
+pub let first: Held = Held { item: 1 }
+"#;
+    let app = r#"module app
+use package(Layered).base.intrinsics as Mine
+use package(Layered).base.intrinsics.{Held, Named, held, first}
+use base.intrinsics as C
+fn empty(address: Option<CPtr<C.Held<int>>>) -> bool = address == None
+fn double(value: Mine.Held) -> int = value.double()
+fn main() -> int {
+  let value = held(4)
+  println(if empty(None) { "{double(value)} {value.name()} {first.item}" } else { "" })
+  println(match Mine.pick(value) with | .Chosen(value) -> "{value.item}" | .Nothing -> "none")
+  0
+}
+"#;
+    Workspace::new()
+        .publish("layered", library, &[])
+        .assert_output(&["layered"], app, "8 held 4 1\n4\n");
 }

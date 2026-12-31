@@ -36,8 +36,6 @@ int reml_std_concurrency_task_scope_finish_registered(
 }
 
 static int file_owner_release_count = 0;
-static int audit_delivery_count = 0;
-static void* retained_audit_diagnostic = NULL;
 
 static void count_file_owner_release(void* payload) {
     file_owner_release_count += 1;
@@ -58,6 +56,12 @@ static void write_repeated_fixture(const char* path, unsigned char byte, size_t 
         assert(fputc((int)byte, file) != EOF);
     }
     assert(fclose(file) == 0);
+}
+
+/* File owner の中身は「FILE を先頭に持つファイル」への参照で始まる。 */
+static FILE* native_file(void* owner) {
+    FILE** const* owned = reml_foreign_owner_payload(owner);
+    return owned == NULL || *owned == NULL ? NULL : **owned;
 }
 
 static void assert_string_equals(void* value, const char* expected) {
@@ -86,19 +90,16 @@ static void assert_io_error_kind(void* payload, int32_t expected_tag) {
     assert(payload != NULL);
     assert(reml_get_type_tag(payload) == REML_TAG_RECORD);
     reml_record_t* error = (reml_record_t*)payload;
-    assert(error->field_count == 6);
+    assert(error->field_count == 5);
     assert(reml_is_ctor_tag(error->values[0], expected_tag));
-    assert(error->values[2] == NULL);
-    assert(error->values[3] == NULL);
-    assert(error->values[4] == NULL);
-    assert(error->values[5] == NULL || expected_tag == 7);
+    assert(error->values[4] == NULL || expected_tag == 7);
 }
 
 static void assert_read_exact_eof(void* result, int64_t requested, const void* partial, size_t length) {
     assert(reml_is_ctor_Err(result));
     reml_record_t* error = reml_ctor_payload_Err(result);
     assert_io_error_kind(error, 7);
-    reml_record_t* detail = error->values[5];
+    reml_record_t* detail = error->values[4];
     assert(detail != NULL);
     assert(reml_get_type_tag(detail) == REML_TAG_RECORD);
     assert(detail->field_count == 2);
@@ -116,7 +117,7 @@ static void assert_io_diagnostic(
     assert(payload != NULL);
     assert(reml_get_type_tag(payload) == REML_TAG_RECORD);
     reml_record_t* diagnostic = (reml_record_t*)payload;
-    assert(diagnostic->field_count == 23);
+    assert(diagnostic->field_count == 21);
     assert_string_equals(diagnostic->values[0], "4.0.0");
     assert_string_equals(diagnostic->values[2], expected_message);
     assert(reml_is_ctor_tag(diagnostic->values[3], 0));
@@ -128,28 +129,7 @@ static void assert_io_diagnostic(
     assert(reml_get_type_tag(diagnostic->values[9]) == REML_TAG_RECORD);
     assert(reml_is_ctor_tag(diagnostic->values[18], 1));
     assert(reml_get_type_tag(diagnostic->values[19]) == REML_TAG_MAP);
-    assert(reml_get_type_tag(diagnostic->values[20]) == REML_TAG_MAP);
-    assert(reml_get_type_tag(diagnostic->values[21]) == REML_TAG_RECORD);
-    assert(reml_get_type_tag(diagnostic->values[22]) == REML_TAG_RECORD);
-}
-
-static void* audit_sink_ok(void* env, int64_t argc, void** argv) {
-    (void)env;
-    assert(argc == 1);
-    assert(argv != NULL);
-    assert_io_diagnostic(argv[0], "io.audit", "io.log event=scope.audit path=build/test_std_io_source.bin duration=17.000000023");
-    audit_delivery_count += 1;
-    assert(retained_audit_diagnostic == NULL);
-    retained_audit_diagnostic = argv[0];
-    inc_ref(retained_audit_diagnostic);
-    return reml_result_ok_payload(NULL);
-}
-
-static void* audit_sink_error(void* env, int64_t argc, void** argv) {
-    (void)env;
-    assert(argc == 1);
-    assert(argv != NULL && argv[0] != NULL);
-    return reml_result_err_payload(reml_box_i64(7));
+    assert(reml_get_type_tag(diagnostic->values[20]) == REML_TAG_RECORD);
 }
 
 static void* escaped_scoped_reader = NULL;
@@ -165,7 +145,7 @@ static void* scoped_reader_callback(void* env, int64_t argc, void** argv) {
     assert(argc == 1);
     assert(argv != NULL);
     assert(reml_get_type_tag(argv[0]) == REML_TAG_FOREIGN_OWNER);
-    FILE* file = (FILE*)reml_foreign_owner_payload(argv[0]);
+    FILE* file = native_file(argv[0]);
     assert(file != NULL);
 #if !defined(_WIN32)
     scoped_reader_fd = fileno(file);
@@ -181,7 +161,7 @@ static void* scoped_reader_error_callback(void* env, int64_t argc, void** argv) 
     (void)env;
     assert(argc == 1);
     assert(argv != NULL);
-    FILE* file = (FILE*)reml_foreign_owner_payload(argv[0]);
+    FILE* file = native_file(argv[0]);
     assert(file != NULL);
 #if !defined(_WIN32)
     scoped_reader_fd = fileno(file);
@@ -192,7 +172,7 @@ static void* scoped_reader_error_callback(void* env, int64_t argc, void** argv) 
 static void* scoped_reader_panic_callback(void* env, int64_t argc, void** argv) {
     (void)env;
     assert(argc == 1 && argv != NULL);
-    FILE* file = (FILE*)reml_foreign_owner_payload(argv[0]);
+    FILE* file = native_file(argv[0]);
     assert(file != NULL);
 #if !defined(_WIN32)
     scoped_reader_fd = fileno(file);
@@ -209,7 +189,7 @@ static void* scoped_writer_callback(void* env, int64_t argc, void** argv) {
     assert(argc == 1);
     assert(argv != NULL);
     assert(reml_get_type_tag(argv[0]) == REML_TAG_FOREIGN_OWNER);
-    FILE* file = (FILE*)reml_foreign_owner_payload(argv[0]);
+    FILE* file = native_file(argv[0]);
     assert(file != NULL);
 #if !defined(_WIN32)
     scoped_writer_fd = fileno(file);
@@ -252,7 +232,7 @@ static void verify_buffered_failure_lifetime(int64_t capacity, int32_t tag, bool
     reml_record_t* failure = reml_ctor_payload_Err(result);
     assert(failure->field_count == 2);
     reml_record_t* cause = failure->values[0];
-    assert(cause->field_count == 6 && reml_is_ctor_tag(cause->values[1], tag));
+    assert(cause->field_count == 5 && reml_is_ctor_tag(cause->values[0], tag));
     assert(failure->values[1] == reader);
     dec_ref(reader);
     assert(file_owner_release_count == released && *offset == 7);
@@ -384,55 +364,13 @@ int main(void) {
     void* source = reml_box_string(source_text);
     void* destination = reml_box_string(destination_text);
 
-    char log_event_buffer[] = "scope.audit";
-    reml_string_t log_event = {
-        log_event_buffer,
-        (int64_t)(sizeof(log_event_buffer) - 1),
-    };
-    void* log_path = reml_box_string(source_text);
-    void* duration_fields[2] = {reml_box_i64(17), reml_box_i64(23)};
-    void* log_duration = reml_record_from(2, duration_fields);
-    dec_ref(duration_fields[0]);
-    dec_ref(duration_fields[1]);
-    void* log_sink = reml_closure_new(NULL, (void*)audit_sink_ok);
-    void* log_result = reml_std_io_log_io(log_event, log_path, log_duration, log_sink);
-    assert(reml_is_ctor_Ok(log_result));
-    assert(audit_delivery_count == 1);
-    memset(log_event_buffer, 'x', sizeof(log_event_buffer) - 1);
-    void* invalid_log = reml_std_io_log_io((reml_string_t){NULL, -1}, NULL, log_duration, log_sink);
-    assert(reml_is_ctor_Err(invalid_log));
-    assert_io_diagnostic(
-        reml_ctor_payload_Err(invalid_log),
-        "io.audit.invalid_input",
-        "log_io arguments are invalid");
-    void* failing_sink = reml_closure_new(NULL, (void*)audit_sink_error);
-    void* failed_delivery = reml_std_io_log_io(
-        (reml_string_t){"scope.audit", 11}, NULL, log_duration, failing_sink);
-    assert(reml_is_ctor_Err(failed_delivery));
-    assert_io_diagnostic(
-        reml_ctor_payload_Err(failed_delivery),
-        "io.audit.delivery_failed",
-        "log_io audit sink failed");
-    assert_io_diagnostic(
-        retained_audit_diagnostic,
-        "io.audit",
-        "io.log event=scope.audit path=build/test_std_io_source.bin duration=17.000000023");
-    dec_ref(retained_audit_diagnostic);
-    retained_audit_diagnostic = NULL;
-    dec_ref(failed_delivery);
-    dec_ref(failing_sink);
-    dec_ref(invalid_log);
-    dec_ref(log_result);
-    dec_ref(log_sink);
-    dec_ref(log_duration);
-    dec_ref(log_path);
 
     void* open_result = reml_std_io_open(source);
     assert(reml_is_ctor_Ok(open_result));
     void* open_owner = reml_ctor_payload_Ok(open_result);
     assert(reml_get_type_tag(open_owner) == REML_TAG_FOREIGN_OWNER);
 #if !defined(_WIN32)
-    int open_fd = fileno((FILE*)reml_foreign_owner_payload(open_owner));
+    int open_fd = fileno(native_file(open_owner));
 #endif
     dec_ref(open_result);
 #if !defined(_WIN32)
@@ -450,7 +388,7 @@ int main(void) {
     void* create_result = reml_std_io_create(create_path_value, create_options);
     assert(reml_is_ctor_Ok(create_result));
     void* created_owner = reml_ctor_payload_Ok(create_result);
-    FILE* created_file = (FILE*)reml_foreign_owner_payload(created_owner);
+    FILE* created_file = native_file(created_owner);
     assert(created_file != NULL);
     assert(fwrite("ok", 1, 2, created_file) == 2);
     void* sync_data_result = reml_std_io_sync_data(created_owner);
@@ -547,7 +485,7 @@ int main(void) {
     inc_ref(scoped_reader_result);
     dec_ref(scoped_reader_result);
     assert(escaped_scoped_reader != NULL);
-    assert(reml_foreign_owner_payload(escaped_scoped_reader) == NULL);
+    assert(native_file(escaped_scoped_reader) == NULL);
     void* expired_line = reml_std_io_read_line(
         reml_ctor_payload_Ok(escaped_scoped_buffered));
     assert(reml_is_ctor_Err(expired_line));
@@ -576,7 +514,7 @@ int main(void) {
     assert(reml_is_ctor_Ok(scoped_writer_result));
     assert(reml_unbox_i64(reml_ctor_payload_Ok(scoped_writer_result)) == 6);
     assert(escaped_scoped_writer != NULL);
-    assert(reml_foreign_owner_payload(escaped_scoped_writer) == NULL);
+    assert(native_file(escaped_scoped_writer) == NULL);
     void* closed_sync_all = reml_std_io_sync_all(escaped_scoped_writer);
     void* closed_sync_data = reml_std_io_sync_data(escaped_scoped_writer);
     assert(reml_is_ctor_Err(closed_sync_all));
@@ -690,7 +628,7 @@ int main(void) {
     assert(reml_is_ctor_Ok(reader_result));
     void* reader_owner = reml_ctor_payload_Ok(reader_result);
     assert(reml_get_type_tag(reader_owner) == REML_TAG_FOREIGN_OWNER);
-    FILE* reader_file = (FILE*)reml_foreign_owner_payload(reader_owner);
+    FILE* reader_file = native_file(reader_owner);
     assert(reader_file != NULL);
     assert(fgetc(reader_file) == fixture[0]);
 #if !defined(_WIN32)
@@ -824,7 +762,7 @@ int main(void) {
     assert(reml_is_ctor_Ok(writer_result));
     void* writer_owner = reml_ctor_payload_Ok(writer_result);
     assert(reml_get_type_tag(writer_owner) == REML_TAG_FOREIGN_OWNER);
-    FILE* writer_file = (FILE*)reml_foreign_owner_payload(writer_owner);
+    FILE* writer_file = native_file(writer_owner);
     assert(writer_file != NULL);
     void* wrote_bytes = reml_std_io_writer_write_v1(writer_owner, independent_bytes);
     assert(reml_is_ctor_Ok(wrote_bytes));
@@ -912,7 +850,7 @@ int main(void) {
     assert(reml_is_ctor_Ok(line_buffered_result));
     void* line_buffered = reml_ctor_payload_Ok(line_buffered_result);
 #if !defined(_WIN32)
-    int line_fd = fileno((FILE*)reml_foreign_owner_payload(
+    int line_fd = fileno(native_file(
         reml_ctor_payload_Ok(line_reader_result)));
 #endif
     /* Retains the Result's shared owner and releases the original reader owner first. */
@@ -1089,7 +1027,7 @@ int main(void) {
     assert(reml_is_ctor_Ok(decode_reader_result));
     void* decode_reader = reml_ctor_payload_Ok(decode_reader_result);
 #if !defined(_WIN32)
-    int decode_reader_fd = fileno((FILE*)reml_foreign_owner_payload(decode_reader));
+    int decode_reader_fd = fileno(native_file(decode_reader));
 #endif
     void* decoded_result = reml_std_io_decode_stream(decode_reader, decode_options);
     assert(reml_is_ctor_Ok(decoded_result));
@@ -1119,7 +1057,7 @@ int main(void) {
     reml_record_t* invalid_start = invalid_span->values[0];
     assert(reml_unbox_i64(invalid_start->values[0]) == 1);
 
-    rewind((FILE*)reml_foreign_owner_payload(invalid_decode_reader));
+    rewind(native_file(invalid_decode_reader));
     void* replace_fields[4] = {
         reml_box_i64(256),
         reml_adt_new(0, NULL),
@@ -1137,7 +1075,7 @@ int main(void) {
 
     reml_record_t* replace_record = replace_options;
     for (int64_t cap = 4; cap <= 5; ++cap) {
-        rewind((FILE*)reml_foreign_owner_payload(invalid_decode_reader));
+        rewind(native_file(invalid_decode_reader));
         void* cap_value = reml_box_i64(cap);
         void* fields[4] = {
             replace_record->values[0],
@@ -1173,13 +1111,13 @@ int main(void) {
     assert(reml_is_ctor_Err(limited_result));
     assert_io_diagnostic(reml_ctor_payload_Err(limited_result), "io.limit_exceeded",
         "decode_stream decoded output exceeds max_output_bytes");
-    assert(ftell((FILE*)reml_foreign_owner_payload(large_reader)) == 256);
+    assert(ftell(native_file(large_reader)) == 256);
     dec_ref(limited_result);
     dec_ref(limited_options);
     dec_ref(limit_value);
     dec_ref(large_reader_result);
 
-    rewind((FILE*)reml_foreign_owner_payload(invalid_decode_reader));
+    rewind(native_file(invalid_decode_reader));
     void* require_fields[4] = {
         reml_box_i64(256),
         reml_adt_new(1, NULL),
@@ -1200,7 +1138,7 @@ int main(void) {
 
     /* Rejects an invalid tag or a payload-bearing enum before reading and retains the input owner. */
     for (int variant = 0; variant < 2; ++variant) {
-        rewind((FILE*)reml_foreign_owner_payload(decode_reader));
+        rewind(native_file(decode_reader));
         void* payload = variant == 1 ? reml_box_i64(7) : NULL;
         void* fields[4] = { reml_box_i64(256), reml_adt_new(variant == 0 ? 3 : 0, payload), reml_adt_new(0, NULL), NULL };
         dec_ref(payload);
@@ -1212,7 +1150,7 @@ int main(void) {
             reml_ctor_payload_Err(failure),
             "io.invalid_input",
             "decode_stream expects a Reader and TextDecodeOptions");
-        assert(ftell((FILE*)reml_foreign_owner_payload(decode_reader)) == 0);
+        assert(ftell(native_file(decode_reader)) == 0);
         dec_ref(failure);
         dec_ref(options);
     }
@@ -1232,7 +1170,7 @@ int main(void) {
     assert(reml_is_ctor_Ok(encode_writer_result));
     void* encode_writer = reml_ctor_payload_Ok(encode_writer_result);
 #if !defined(_WIN32)
-    int encode_writer_fd = fileno((FILE*)reml_foreign_owner_payload(encode_writer));
+    int encode_writer_fd = fileno(native_file(encode_writer));
 #endif
     reml_string_t encoded_text = {"hello", 5};
     void* encoded_result =
@@ -1407,7 +1345,7 @@ int main(void) {
         reml_std_io_reader_open(reml_unbox_string(fs_a_value));
     assert(reml_is_ctor_Ok(close_reader_result));
     void* close_reader = reml_ctor_payload_Ok(close_reader_result);
-    int close_reader_fd = fileno((FILE*)reml_foreign_owner_payload(close_reader));
+    int close_reader_fd = fileno(native_file(close_reader));
     void* close_reader_once = reml_std_io_stream_close(close_reader);
     assert(reml_is_ctor_Ok(close_reader_once));
     errno = 0;
@@ -1561,7 +1499,7 @@ int main(void) {
     uint64_t before = reml_panic_generation();
     assert(reml_io_with_reader_propagating(source, panic_closure) == NULL);
     assert(reml_panic_generation() != before);
-    assert(reml_foreign_owner_payload(escaped_scoped_reader) == NULL);
+    assert(native_file(escaped_scoped_reader) == NULL);
 #if !defined(_WIN32)
     errno = 0;
     assert(fcntl(scoped_reader_fd, F_GETFD) == -1);

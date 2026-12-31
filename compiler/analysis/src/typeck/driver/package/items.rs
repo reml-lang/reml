@@ -1782,7 +1782,6 @@ fn parse_dictionaries(
                         target_ty: String::new(),
                         explicit_arguments: Vec::new(),
                         methods: Vec::new(),
-                        collect_error_audit: false,
                         external: None,
                     }
                 })

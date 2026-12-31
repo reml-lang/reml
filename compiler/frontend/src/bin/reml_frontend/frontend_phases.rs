@@ -31,8 +31,6 @@ use reml_frontend::{
         uses_embedded_module, RuntimeCapability, TypecheckConfig, TypecheckDriver, TypecheckReport,
     },
 };
-use reml_runtime::test as runtime_test;
-use reml_runtime_core::audit::AuditEvent;
 use reml_runtime_core::config::ValidatedManifest;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -97,9 +95,7 @@ pub(super) struct ProcessedDiagnostics {
     pub(super) unfiltered_exit_code: CliExitCode,
     pub(super) warning_is_failure: bool,
     pub(super) can_publish_mir: bool,
-    pub(super) test_audit_events: Vec<AuditEvent>,
     pub(super) filter_stats: FilterStats,
-    pub(super) test_diags: Vec<Value>,
 }
 pub(super) struct PublicationRequest<'a> {
     pub(super) ast: Option<&'a Path>,
@@ -331,8 +327,6 @@ pub(super) fn process_diagnostics(
             &mut diagnostics_entries,
         );
     }
-    let mut test_diags = diagnostic_pipeline::take_test_diagnostics();
-    diagnostics_entries.append(&mut test_diags);
     let diagnostic_exit_code = determine_exit_code(&diagnostics_entries);
     let unfiltered_exit_code = if !syntax_accepted {
         CliExitCode::failure()
@@ -348,7 +342,6 @@ pub(super) fn process_diagnostics(
         && report.can_publish_mir()
         && !diagnostics_have_errors(&diagnostics_entries)
         && !warning_is_failure;
-    let test_audit_events = runtime_test::take_test_audit_events();
     let mut filter_stats = FilterStats::default();
     if let Some(filter) = policy.filter {
         diagnostics_entries =
@@ -366,9 +359,7 @@ pub(super) fn process_diagnostics(
         unfiltered_exit_code,
         warning_is_failure,
         can_publish_mir,
-        test_audit_events,
         filter_stats,
-        test_diags,
     }
 }
 

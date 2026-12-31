@@ -48,10 +48,7 @@ struct VerifiedArtifact {
 
 enum OfficialApi {
     Bytes,
-    RealTime {
-        timer: realtime_plugin::TimerApiV1,
-        scheduler: Option<realtime_plugin::SchedulerApiV1>,
-    },
+    RealTime(realtime_plugin::TimerApiV1),
     Process(resource_plugin::ProcessPipeApiV1),
     Memory(resource_plugin::MemoryMappingApiV1),
     Hardware(resource_plugin::HardwareCounterApiV1),
@@ -104,12 +101,17 @@ impl Instance {
             ));
         }
         let official_api = match id {
-            realtime_plugin::PLUGIN_ID => OfficialApi::RealTime {
-                timer: load_timer_api(&library, image)?,
-                scheduler: realtime_plugin::declares_scheduler(entrypoints)
-                    .then(|| load_resource_api(&library, image, realtime_plugin::SCHEDULER_SYMBOL))
-                    .transpose()?,
-            },
+            realtime_plugin::PLUGIN_ID => {
+                if realtime_plugin::declares_scheduler(entrypoints) {
+                    // 宣言した入口が実体にあることだけを確かめる。
+                    load_resource_api::<realtime_plugin::SchedulerApiV1>(
+                        &library,
+                        image,
+                        realtime_plugin::SCHEDULER_SYMBOL,
+                    )?;
+                }
+                OfficialApi::RealTime(load_timer_api(&library, image)?)
+            }
             resource_plugin::PROCESS_ID => OfficialApi::Process(load_resource_api(
                 &library,
                 image,
@@ -164,26 +166,13 @@ impl Instance {
         &self,
         call: impl FnOnce(realtime_plugin::TimerApiV1, *mut c_void) -> T,
     ) -> Result<T, PluginError> {
-        let OfficialApi::RealTime { timer, .. } = self.official_api else {
+        let OfficialApi::RealTime(timer) = self.official_api else {
             return Err(error(Code::MissingExport, "公式タイマーABIがありません。"));
         };
         let context = self
             .context
             .ok_or_else(|| error(Code::InternalState, "ネイティブ状態は終了済みです。"))?;
         Ok(call(timer, context.as_ptr()))
-    }
-
-    pub(super) fn scheduler(&self) -> Result<realtime_plugin::SchedulerApiV1, PluginError> {
-        match self.official_api {
-            OfficialApi::RealTime {
-                scheduler: Some(api),
-                ..
-            } => Ok(api),
-            _ => Err(error(
-                Code::MissingExport,
-                "公式スケジューラーABIがありません。",
-            )),
-        }
     }
 
     pub(super) fn process_pipes(&self) -> Result<resource_plugin::ProcessPipeApiV1, PluginError> {

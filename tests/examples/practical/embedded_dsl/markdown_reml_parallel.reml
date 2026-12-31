@@ -32,9 +32,7 @@ let reml_block = embedded_dsl(
   start: "```reml",
   end: "```",
   parser: reml_stmt,
-  lsp: None,
-  mode: EmbeddedMode.ParallelSafe,
-  context: std.tools.ContextBridge.inherit(["scope", "type_env"])
+  mode: EmbeddedMode.ParallelSafe
 )
 
 let markdown = Parse.rule("markdown", reml_block.map(_ => ()))

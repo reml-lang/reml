@@ -52,7 +52,6 @@ fn change_paths<T>(
                     &error.cause.to_string(),
                     path_field(path),
                     Some(operation),
-                    None,
                 ))
             }
         }
@@ -100,7 +99,6 @@ fn atomic_writer_error(destination: Value, operation: &str, error: io::Error) ->
             &error.to_string(),
             path_field(destination),
             Some(operation),
-            None,
         ))
     }
 }

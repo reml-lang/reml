@@ -19,29 +19,18 @@
     {"surfaceKey": "type:PlatformHandle", "canonicalPath": "std.platform.PlatformHandle", "declarationKind": "trait"},
     {"surfaceKey": "type:PortableAdapter", "canonicalPath": "std.platform.PortableAdapter<T>", "declarationKind": "trait"},
     {"surfaceKey": "type:PlatformError", "canonicalPath": "std.platform.PlatformError", "declarationKind": "operation-generated-readonly-record"},
-    {"surfaceKey": "type:CapabilityStatus", "canonicalPath": "std.platform.CapabilityStatus", "declarationKind": "sum"},
     {"surfaceKey": "type:PlatformOperation", "canonicalPath": "std.platform.PlatformOperation<U>", "declarationKind": "opaque-typed-descriptor"},
     {"surfaceKey": "type:PlatformRequest", "canonicalPath": "std.platform.PlatformRequest<T>", "declarationKind": "opaque-typed-descriptor"}
   ],
   "constructors": [
-    {"surfaceKey": "constructor:CapabilityStatus::Granted", "tag": 0},
-    {"surfaceKey": "constructor:CapabilityStatus::Denied", "tag": 1},
-    {"surfaceKey": "constructor:CapabilityStatus::Unsupported", "tag": 2},
-    {"surfaceKey": "constructor:CapabilityStatus::Unavailable", "tag": 3}
   ],
   "values": [
     "std.platform.adapter",
-    "std.platform.capability",
     "std.platform.close",
     "std.platform.invoke",
-    "std.platform.open",
-    "std.platform.require"
+    "std.platform.open"
   ],
   "referencedTypes": [
-    {"kind": "named", "path": "AvailabilityError", "owner": "std.errors"},
-    {"kind": "named", "path": "CapabilityId", "owner": "std.system.runtime"},
-    {"kind": "named", "path": "CapabilityInfo", "owner": "std.errors"},
-    {"kind": "named", "path": "CapabilityStatus", "owner": "reml-profile-platform"},
     {"kind": "named", "path": "PlatformError", "owner": "reml-profile-platform"},
     {"kind": "named", "path": "PlatformHandle", "owner": "reml-profile-platform"},
     {"kind": "named", "path": "PlatformOperation", "owner": "reml-profile-platform"},
@@ -72,11 +61,9 @@
     },
     "routes": [
       {"path": "std.platform.adapter", "symbol": "reml_profile_platform_adapter_v1", "descriptorBundleRequired": true},
-      {"path": "std.platform.capability", "symbol": "reml_profile_platform_capability_v1", "descriptorBundleRequired": false},
       {"path": "std.platform.close", "symbol": "reml_profile_platform_close_v1", "descriptorBundleRequired": true},
       {"path": "std.platform.invoke", "symbol": "reml_profile_platform_invoke_v1", "descriptorBundleRequired": true},
-      {"path": "std.platform.open", "symbol": "reml_profile_platform_open_v1", "descriptorBundleRequired": true},
-      {"path": "std.platform.require", "symbol": "reml_profile_platform_require_v1", "descriptorBundleRequired": false}
+      {"path": "std.platform.open", "symbol": "reml_profile_platform_open_v1", "descriptorBundleRequired": true}
     ],
     "activation": "frontend-issued StdApiId after resolved runtime-profile artifact validation",
     "coreGeneratedRouteIncluded": false
@@ -86,7 +73,6 @@
     "runtimeOwner": "runtime/profiles/platform/src/mod.rs",
     "ambientOsAuthority": false,
     "ambientProfileFallback": false,
-    "capabilityRegistry": "read-only std.system.runtime snapshot",
     "supportedTarget": "aarch64-apple-darwin",
     "unsupportedTargets": ["wasm32-*", "wasi-*"],
     "notAuditedTargets": ["linux-*", "windows-*"],

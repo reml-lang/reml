@@ -2,7 +2,7 @@
 use super::*;
 use crate::parse::ffi::{
     dec_ref, reml_box_i64, reml_parse_bytes_take, reml_parse_parser_release,
-    reml_std_parse_string_v1, reml_unbox_i64, string_from_ptr, RunConfig,
+    reml_std_parse_string_v1, reml_unbox_i64, string_from_ptr,
 };
 
 #[test]

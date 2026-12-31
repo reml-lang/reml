@@ -24,10 +24,10 @@ fn check(source: &str) -> TypecheckReport {
 fn official_db_does_not_resolve_as_a_compiler_builtin() {
     let report = check(
         r#"
-use package(DbPackage).official.db.migration as Migration
+use package(DbPackage).official.db as Db
 
-fn relocate(plan: MigrationPlan<Json>) -> Result<MigrationCost, MigrationError> {
-  Migration.estimate_migration_cost(plan)
+fn release(connection: PooledConnection) -> Result<(), DbError> {
+  Db.release(connection)
 }
 "#,
     );
@@ -36,21 +36,6 @@ fn relocate(plan: MigrationPlan<Json>) -> Result<MigrationCost, MigrationError> 
         !report.violations.is_empty(),
         "official package artifactなしにofficial.dbをbuiltin解決してはならない"
     );
-}
-
-#[test]
-fn std_db_migration_preserves_placement_compatibility() {
-    let report = check(
-        r#"
-use std.db.migration as Migration
-
-fn retained(plan: MigrationPlan<Json>) -> Result<MigrationCost, MigrationError> {
-  Migration.estimate_migration_cost(plan)
-}
-"#,
-    );
-
-    assert!(report.violations.is_empty(), "{:?}", report.violations);
 }
 
 #[test]
@@ -177,30 +162,6 @@ fn rollback_to(transaction: &write Transaction, savepoint: Savepoint) -> Result<
 fn transact(connection: &write Connection, options: TransactionOptions) -> Result<int, DbError> {
   Db.transaction.with_transaction(connection, options, _transaction => Ok(1))
 }
-
-fn migration_validate<T>(old: Schema<T>, next_schema: Schema<T>) -> Result<MigrationPlan<T>, MigrationError> {
-  Db.migration.validate_migration(old, next_schema)
-}
-
-fn migration_backup<T>(schema: Schema<T>, data: T, backup_path: Path) -> Result<BackupHandle, MigrationError> {
-  Db.migration.backup_before_migration(schema, data, backup_path)
-}
-
-fn migration_rollback<T>(backup: BackupHandle) -> Result<T, MigrationError> {
-  Db.migration.rollback_migration(backup)
-}
-
-fn migration_verify<T>(old_data: T, new_data: T, schema: Schema<T>) -> Result<(), ValidationError> {
-  Db.migration.verify_migration(old_data, new_data, schema)
-}
-
-fn migration_summary(diff: ChangeSet, format: OutputFormat) -> string {
-  Db.migration.render_summary(diff, format)
-}
-
-fn migration_table(diff: ChangeSet) -> Table<string, Json> {
-  Db.migration.diff_to_table(diff)
-}
 "#,
     );
     assert!(
@@ -238,12 +199,6 @@ fn migration_table(diff: ChangeSet) -> Table<string, Json> {
         "official.db.transaction.rollback_to",
         "official.db.transaction.savepoint",
         "official.db.transaction.with_transaction",
-        "official.db.migration.backup_before_migration",
-        "official.db.migration.diff_to_table",
-        "official.db.migration.render_summary",
-        "official.db.migration.rollback_migration",
-        "official.db.migration.validate_migration",
-        "official.db.migration.verify_migration",
     ] {
         let id = StdApiId::from_canonical_path(path);
         let observed = output

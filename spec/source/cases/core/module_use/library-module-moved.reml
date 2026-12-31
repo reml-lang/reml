@@ -1,0 +1,4 @@
+// 別の層へ移した標準モジュールは、古い名前では使えない。
+use std.interop.c.pointer as C
+
+fn main() -> int = 0
